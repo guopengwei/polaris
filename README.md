@@ -130,3 +130,7 @@ pnpm deploy:promote
 ## Questions
 
 If you have any questions, please open an issue.
+
+## Contributing
+
+Read [AGENTS.md](./AGENTS.md) for project structure, tooling, and contribution guidelines.
