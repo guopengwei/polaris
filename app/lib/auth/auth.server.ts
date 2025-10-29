@@ -1,13 +1,14 @@
-import { env } from "cloudflare:workers";
 import { type BetterAuthOptions, betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { admin } from "better-auth/plugins";
 import { cache } from "react";
+import { env as runtimeEnv } from "cloudflare:workers";
+import { env as appEnv, isDevelopment, isProduction } from "~/lib/env.server";
 import { db } from "~/lib/database/db.server";
 
 const options = {
-  baseURL: env.BETTER_AUTH_URL,
-  trustedOrigins: [env.BETTER_AUTH_URL],
+  baseURL: appEnv.BETTER_AUTH_URL,
+  trustedOrigins: [appEnv.BETTER_AUTH_URL],
   plugins: [
     admin({
       defaultRole: "user",
@@ -20,16 +21,16 @@ const options = {
     provider: "sqlite",
   }),
   secondaryStorage: {
-    get: async (key) => await env.APP_KV.get(`_auth:${key}`, "json"),
+    get: async (key) => await runtimeEnv.APP_KV.get(`_auth:${key}`, "json"),
     set: async (key, value) =>
-      await env.APP_KV.put(`_auth:${key}`, JSON.stringify(value)),
-    delete: async (key) => await env.APP_KV.delete(`_auth:${key}`),
+      await runtimeEnv.APP_KV.put(`_auth:${key}`, JSON.stringify(value)),
+    delete: async (key) => await runtimeEnv.APP_KV.delete(`_auth:${key}`),
   },
   emailAndPassword: {
     enabled: true,
     requireEmailVerification: true,
     sendResetPassword: async ({ user, url, token }) => {
-      if (env.ENVIRONMENT === "development") {
+      if (isDevelopment) {
         console.log("Send email to reset password");
         console.log("User", user);
         console.log("URL", url);
@@ -43,7 +44,7 @@ const options = {
     sendOnSignUp: true,
     autoSignInAfterVerification: true,
     sendVerificationEmail: async ({ user, url, token }) => {
-      if (env.ENVIRONMENT === "development") {
+      if (isDevelopment) {
         console.log("Send email to verify email address");
         console.log(user, url, token);
       } else {
@@ -53,12 +54,12 @@ const options = {
   },
   socialProviders: {
     github: {
-      clientId: env.GITHUB_CLIENT_ID || "",
-      clientSecret: env.GITHUB_CLIENT_SECRET || "",
+      clientId: appEnv.GITHUB_CLIENT_ID || "",
+      clientSecret: appEnv.GITHUB_CLIENT_SECRET || "",
     },
     google: {
-      clientId: env.GOOGLE_CLIENT_ID || "",
-      clientSecret: env.GOOGLE_CLIENT_SECRET || "",
+      clientId: appEnv.GOOGLE_CLIENT_ID || "",
+      clientSecret: appEnv.GOOGLE_CLIENT_SECRET || "",
     },
   },
   account: {
@@ -85,9 +86,30 @@ const options = {
     max: 10, // max requests in the window
   },
   advanced: {
+    cookiePrefix: "polaris",
+    defaultCookieAttributes: {
+      secure: isProduction,
+      sameSite: isProduction ? "strict" : "lax",
+      path: "/",
+      httpOnly: true,
+    },
+    useSecureCookies: isProduction,
     ipAddress: {
       ipAddressHeaders: ["cf-connecting-ip", "x-forwarded-for", "x-real-ip"],
     },
+  },
+  session: {
+    expiresIn: appEnv.SESSION_MAX_AGE_SECONDS,
+    updateAge: appEnv.SESSION_UPDATE_AGE_SECONDS,
+    freshAge: appEnv.SESSION_FRESH_AGE_SECONDS,
+    cookieCache: {
+      enabled: appEnv.SESSION_COOKIE_CACHE_MAX_AGE_SECONDS > 0,
+      maxAge: appEnv.SESSION_COOKIE_CACHE_MAX_AGE_SECONDS,
+    },
+    storeSessionInDatabase: true,
+  },
+  onAPIError: {
+    errorURL: "/api/better-error",
   },
 } satisfies BetterAuthOptions;
 
@@ -116,7 +138,7 @@ export const deleteUserImageFromR2 = async (imageUrl: string | null) => {
       r2ObjectKey = r2ObjectKey.substring(0, queryParamIndex);
     }
     if (r2ObjectKey) {
-      await env.R2.delete(r2ObjectKey);
+      await runtimeEnv.R2.delete(r2ObjectKey);
     }
   }
 };

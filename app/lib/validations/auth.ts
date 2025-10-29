@@ -47,12 +47,15 @@ export const signInSchema = z.discriminatedUnion(
       email: emailSchema,
       password: passwordSchema,
       provider: z.literal("sign-in"),
+      redirectTo: z.string().optional(),
     }),
     z.object({
       provider: z.literal("google"),
+      redirectTo: z.string().optional(),
     }),
     z.object({
       provider: z.literal("github"),
+      redirectTo: z.string().optional(),
     }),
   ],
   { errorMap: customSignInErrorMap },

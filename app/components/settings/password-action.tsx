@@ -2,6 +2,7 @@ import { getFormProps, getInputProps, useForm } from "@conform-to/react";
 import { getZodConstraint, parseWithZod } from "@conform-to/zod";
 import { useEffect, useState } from "react";
 import { useFetcher } from "react-router";
+import { toast } from "sonner";
 
 import { Button } from "~/components/ui/button";
 import {
@@ -15,11 +16,12 @@ import {
   DialogTrigger,
 } from "~/components/ui/dialog";
 import { changePasswordSchema } from "~/lib/validations/auth";
-import type { clientAction } from "~/routes/settings/password";
+import type { action as changePasswordAction } from "~/routes/settings/password";
 import { LoadingButton, PasswordField } from "../forms";
 
 export function ChangePassword() {
-  const fetcher = useFetcher<typeof clientAction>({ key: "change-password" });
+  const fetcher =
+    useFetcher<typeof changePasswordAction>({ key: "change-password" });
   const isPending = fetcher.state !== "idle";
   const [open, setOpen] = useState(false);
 
@@ -32,8 +34,17 @@ export function ChangePassword() {
   });
 
   useEffect(() => {
-    if (fetcher.data?.status === "success") {
+    if (!fetcher.data) {
+      return;
+    }
+    if (fetcher.data.status === "success") {
+      toast.success(
+        fetcher.data.message ||
+          "Password changed successfully! Other sessions revoked.",
+      );
       setOpen(false);
+    } else if (fetcher.data.status === "error") {
+      toast.error(fetcher.data.message || "An unexpected error occurred.");
     }
   }, [fetcher.data]);
 
@@ -54,7 +65,7 @@ export function ChangePassword() {
         </DialogHeader>
         <fetcher.Form
           method="post"
-          action="." // Ensure action posts to the current route's clientAction
+          action="." // Submit to the route action for server-side validation
           className="space-y-4"
           {...getFormProps(form)}
         >

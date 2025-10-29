@@ -10,7 +10,7 @@ import { deleteUserImageFromR2, serverAuth } from "~/lib/auth/auth.server";
 import { AppInfo } from "~/lib/config";
 import { getAvatarUrl } from "~/lib/utils";
 import { accountSchema } from "~/lib/validations/settings";
-import { requireUser } from "~/middlewares/auth-guard";
+import { ensureFreshSession } from "~/middlewares/auth-guard";
 import type { Route } from "./+types/account";
 
 export const meta: Route.MetaFunction = () => {
@@ -28,7 +28,8 @@ export async function action({ request, context }: Route.ActionArgs) {
 
     const headers = request.headers;
     const { cloudflare } = context;
-    const { user } = requireUser();
+    const session = ensureFreshSession(request);
+    const { user } = session;
     const { intent } = submission.value;
     let message = "";
 

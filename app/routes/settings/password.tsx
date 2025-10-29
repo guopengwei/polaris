@@ -1,42 +1,71 @@
 import { parseWithZod } from "@conform-to/zod";
-import { href, Link } from "react-router";
-import { toast } from "sonner";
+import { data, href, Link } from "react-router";
 
 import { ChangePassword } from "~/components/settings/password-action";
 import { SettingRow } from "~/components/settings/setting-row";
 import { SettingsLayout } from "~/components/settings/settings-layout";
 import { buttonVariants } from "~/components/ui/button";
-import { authClient } from "~/lib/auth/auth.client";
+import { serverAuth } from "~/lib/auth/auth.server";
 import { AppInfo } from "~/lib/config";
 import { cn } from "~/lib/utils";
 import { changePasswordSchema } from "~/lib/validations/auth";
+import { ensureFreshSession } from "~/middlewares/auth-guard";
 import type { Route } from "./+types/password";
 
 export const meta: Route.MetaFunction = () => {
   return [{ title: `Password - ${AppInfo.name}` }];
 };
 
-export async function clientAction({ request }: Route.ClientActionArgs) {
+export async function action({ request }: Route.ActionArgs) {
   const formData = await request.formData();
   const submission = parseWithZod(formData, { schema: changePasswordSchema });
 
   if (submission.status !== "success") {
-    return submission.reply();
+    return data(
+      { status: "error", message: "Invalid form data." },
+      { status: 400 },
+    );
   }
 
-  const result = await authClient.changePassword({
-    newPassword: submission.value.newPassword,
-    currentPassword: submission.value.currentPassword,
-    revokeOtherSessions: true,
-  });
+  try {
+    ensureFreshSession(request);
+    await serverAuth.api.changePassword({
+      headers: request.headers,
+      body: {
+        currentPassword: submission.value.currentPassword,
+        newPassword: submission.value.newPassword,
+        revokeOtherSessions: true,
+      },
+      asResponse: false,
+    });
+    return data(
+      {
+        status: "success",
+        message: "Password changed successfully! Other sessions revoked.",
+      },
+      { status: 200 },
+    );
+  } catch (error) {
+    if (error instanceof Response) {
+      let message = "An unexpected error occurred.";
+      try {
+        const payload = (await error.clone().json()) as {
+          error?: { message?: string };
+          message?: string;
+        };
+        message = payload?.error?.message ?? payload?.message ?? message;
+      } catch {
+        // ignore JSON parsing errors
+      }
+      return data({ status: "error", message }, { status: error.status });
+    }
 
-  if (result.error) {
-    toast.error(result.error.message || "An unexpected error occurred.");
-    return { status: "error" };
+    console.error("Change password error:", error);
+    return data(
+      { status: "error", message: "An unexpected error occurred." },
+      { status: 500 },
+    );
   }
-
-  toast.success("Password changed successfully! Other sessions revoked.");
-  return { status: "success" };
 }
 
 export default function ChangePasswordRoute() {

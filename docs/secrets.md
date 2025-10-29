@@ -7,6 +7,7 @@ This project uses a manifest-driven workflow to keep local environment files, Wr
 - `vars` entries are non-secret values that may live in Wrangler config (e.g. `ENVIRONMENT`, callback URLs).
 - `secrets` entries are sensitive values delivered via `.dev.vars` and `wrangler secret put`.
 - Whenever you add or remove keys, run `pnpm env:generate` to regenerate `.dev.vars.example`.
+- Session lifetimes are governed by `SESSION_MAX_AGE_SECONDS`, `SESSION_UPDATE_AGE_SECONDS`, `SESSION_FRESH_AGE_SECONDS`, and `SESSION_COOKIE_CACHE_MAX_AGE_SECONDS`. Tune these to match security policy before production rollouts.
 
 ## 2. Local Development
 - Bootstrap a local file with `cp .dev.vars.example .dev.vars` and fill in real values.

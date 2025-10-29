@@ -1,6 +1,6 @@
 import { getFormProps, getInputProps, useForm } from "@conform-to/react";
 import { getZodConstraint, parseWithZod } from "@conform-to/zod";
-import { Form, Link, redirect, useNavigation } from "react-router";
+import { Form, Link, redirect, useNavigation, useSearchParams } from "react-router";
 import { toast } from "sonner";
 
 import { AuthLayout } from "~/components/auth-layout";
@@ -23,6 +23,12 @@ export async function clientAction({ request }: Route.ClientActionArgs) {
     return toast.error("Invalid form data.");
   }
 
+  const redirectCandidate = submission.value.redirectTo;
+  const redirectTo =
+    redirectCandidate && redirectCandidate.startsWith("/")
+      ? redirectCandidate
+      : "/home";
+
   switch (submission.value.provider) {
     case "sign-in": {
       const { email, password } = submission.value;
@@ -41,7 +47,7 @@ export async function clientAction({ request }: Route.ClientActionArgs) {
       const { provider } = submission.value;
       const { error } = await authClient.signIn.social({
         provider,
-        callbackURL: "/home",
+        callbackURL: redirectTo,
       });
       if (error) {
         return toast.error(error.message || `${provider} sign in failed.`);
@@ -53,7 +59,7 @@ export async function clientAction({ request }: Route.ClientActionArgs) {
       return toast.error("Invalid login method.");
   }
 
-  return redirect("/home");
+  return redirect(redirectTo);
 }
 
 export default function SignInRoute() {
@@ -64,6 +70,10 @@ export default function SignInRoute() {
     constraint: getZodConstraint(signInSchema),
     shouldRevalidate: "onInput",
   });
+
+  const [searchParams] = useSearchParams();
+  const redirectTarget = searchParams.get("redirectTo") || "/home";
+  const requiresReauth = searchParams.get("reason") === "reauth";
 
   const navigation = useNavigation();
   const isPending = (provider: string) =>
@@ -76,6 +86,11 @@ export default function SignInRoute() {
       title="Sign in to your account"
       description="Welcome back! Please sign in to continue."
     >
+      {requiresReauth && (
+        <div className="mb-4 rounded-md border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">
+          Your session expired for a sensitive action. Please sign in again to continue.
+        </div>
+      )}
       {/* Sign in form */}
       <Form method="post" className="grid gap-4" {...getFormProps(form)}>
         <InputField
@@ -112,6 +127,7 @@ export default function SignInRoute() {
           errors={fields.password.errors}
         />
         <input type="hidden" name="provider" value="sign-in" />
+        <input type="hidden" name="redirectTo" value={redirectTarget} />
         <LoadingButton
           buttonText="Sign In"
           loadingText="Signing in..."
@@ -131,6 +147,7 @@ export default function SignInRoute() {
           {SOCIAL_PROVIDER_CONFIGS.map((config) => (
             <Form key={config.id} method="post">
               <input type="hidden" name="provider" value={config.id} />
+              <input type="hidden" name="redirectTo" value={redirectTarget} />
               <Button
                 variant="outline"
                 className="w-full"
