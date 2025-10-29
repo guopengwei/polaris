@@ -1,9 +1,18 @@
 import { sql } from "drizzle-orm";
-import { index, integer, sqliteTable, text } from "drizzle-orm/sqlite-core";
+import {
+  check,
+  index,
+  integer,
+  real,
+  sqliteTable,
+  text,
+  uniqueIndex,
+} from "drizzle-orm/sqlite-core";
 
-// Better auth tables
-// Added indexes based on the table provided by Better auth
-// https://www.better-auth.com/docs/concepts/database
+// ---------------------------------------------------------------------------
+// Better Auth core tables
+// ---------------------------------------------------------------------------
+
 export const user = sqliteTable(
   "user",
   {
@@ -21,7 +30,16 @@ export const user = sqliteTable(
     createdAt: integer("createdAt", { mode: "timestamp" }).notNull(),
     updatedAt: integer("updatedAt", { mode: "timestamp" }).notNull(),
   },
-  (table) => [index("user_email_idx").on(table.email)],
+  (table) => [
+    index("user_email_idx").on(table.email),
+    check(
+      "user_email_format_check",
+      sql`
+        instr(${table.email}, '@') > 1
+        AND instr(substr(${table.email}, instr(${table.email}, '@') + 1), '.') > 1
+      `,
+    ),
+  ],
 );
 
 export const session = sqliteTable(
@@ -34,7 +52,7 @@ export const session = sqliteTable(
     userAgent: text("userAgent"),
     userId: text("userId")
       .notNull()
-      .references(() => user.id),
+      .references(() => user.id, { onDelete: "cascade" }),
     impersonatedBy: text("impersonatedBy"),
     createdAt: integer("createdAt", { mode: "timestamp" }).notNull(),
     updatedAt: integer("updatedAt", { mode: "timestamp" }).notNull(),
@@ -42,6 +60,11 @@ export const session = sqliteTable(
   (table) => [
     index("session_userId_idx").on(table.userId),
     index("session_token_idx").on(table.token),
+    index("session_expires_at_idx").on(table.expiresAt),
+    check(
+      "session_expires_after_created",
+      sql`${table.expiresAt} >= ${table.createdAt}`,
+    ),
   ],
 );
 
@@ -53,7 +76,7 @@ export const account = sqliteTable(
     providerId: text("providerId").notNull(),
     userId: text("userId")
       .notNull()
-      .references(() => user.id),
+      .references(() => user.id, { onDelete: "cascade" }),
     accessToken: text("accessToken"),
     refreshToken: text("refreshToken"),
     idToken: text("idToken"),
@@ -98,10 +121,969 @@ export const rateLimit = sqliteTable(
     count: integer("count"),
     lastRequest: integer("lastRequest"),
   },
-  (table) => [index("rateLimit_key_idx").on(table.key)],
+  (table) => [
+    index("rateLimit_key_idx").on(table.key),
+    index("rateLimit_last_request_idx").on(table.lastRequest),
+    index("rateLimit_count_idx").on(table.count),
+  ],
 );
 
-// Todo tables
+// ---------------------------------------------------------------------------
+// Patient core data
+// ---------------------------------------------------------------------------
+
+export const patientProfiles = sqliteTable(
+  "patient_profiles",
+  {
+    patientId: text("patient_id")
+      .primaryKey()
+      .references(() => user.id, { onDelete: "cascade" }),
+    preferredName: text("preferred_name"),
+    dateOfBirth: text("date_of_birth"),
+    primaryDiagnosis: text("primary_diagnosis"),
+    diagnosisStage: text("diagnosis_stage"),
+    careFacility: text("care_facility"),
+    oncologyLead: text("oncology_lead"),
+    metadata: text("metadata"),
+    carePlanVersion: integer("care_plan_version").notNull().default(1),
+    createdAt: integer("created_at", { mode: "timestamp" }).notNull(),
+    updatedAt: integer("updated_at", { mode: "timestamp" }).notNull(),
+  },
+  (table) => [
+    index("patient_profiles_dob_idx").on(table.dateOfBirth),
+    index("patient_profiles_care_plan_idx").on(table.carePlanVersion),
+  ],
+);
+
+export const careTeamMembers = sqliteTable(
+  "care_team_members",
+  {
+    id: text("id").primaryKey(),
+    patientId: text("patient_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    memberEmail: text("member_email").notNull(),
+    memberName: text("member_name"),
+    relationship: text("relationship"),
+    role: text("role", {
+      enum: ["caregiver", "clinician", "researcher", "support"],
+    }).notNull(),
+    status: text("status", {
+      enum: ["invited", "active", "revoked"],
+    })
+      .notNull()
+      .default("invited"),
+    invitedBy: text("invited_by").references(() => user.id, {
+      onDelete: "set null",
+    }),
+    invitedAt: integer("invited_at", { mode: "timestamp" }).notNull(),
+    respondedAt: integer("responded_at", { mode: "timestamp" }),
+    revokedAt: integer("revoked_at", { mode: "timestamp" }),
+    createdAt: integer("created_at", { mode: "timestamp" }).notNull(),
+    updatedAt: integer("updated_at", { mode: "timestamp" }).notNull(),
+  },
+  (table) => [
+    index("care_team_members_patient_idx").on(table.patientId),
+    uniqueIndex("care_team_unique_invite").on(
+      table.patientId,
+      table.memberEmail,
+    ),
+  ],
+);
+
+// ---------------------------------------------------------------------------
+// Document management & ingestion pipeline
+// ---------------------------------------------------------------------------
+
+export const documents = sqliteTable(
+  "documents",
+  {
+    id: text("id").primaryKey(),
+    patientId: text("patient_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    title: text("title"),
+    documentType: text("document_type"),
+    sourceType: text("source_type").notNull().default("upload"),
+    storageKey: text("storage_key").notNull(),
+    checksum: text("checksum").notNull(),
+    contentType: text("content_type").notNull(),
+    sizeBytes: integer("size_bytes").notNull(),
+    status: text("status", {
+      enum: ["pending", "processing", "ready", "failed", "archived"],
+    })
+      .notNull()
+      .default("pending"),
+    priority: text("priority", { enum: ["standard", "high"] })
+      .notNull()
+      .default("standard"),
+    version: integer("version").notNull().default(1),
+    uploadedBy: text("uploaded_by").references(() => user.id, {
+      onDelete: "set null",
+    }),
+    uploadedAt: integer("uploaded_at", { mode: "timestamp" }).notNull(),
+    archivedAt: integer("archived_at", { mode: "timestamp" }),
+    metadata: text("metadata"),
+    createdAt: integer("created_at", { mode: "timestamp" }).notNull(),
+    updatedAt: integer("updated_at", { mode: "timestamp" }).notNull(),
+  },
+  (table) => [
+    uniqueIndex("documents_storage_unique").on(table.storageKey),
+    index("documents_patient_idx").on(table.patientId),
+    index("documents_status_idx").on(table.status),
+  ],
+);
+
+export const documentProcessingJobs = sqliteTable(
+  "document_processing_jobs",
+  {
+    id: text("id").primaryKey(),
+    documentId: text("document_id")
+      .notNull()
+      .references(() => documents.id, { onDelete: "cascade" }),
+    patientId: text("patient_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    jobType: text("job_type").notNull(),
+    status: text("status", {
+      enum: ["queued", "processing", "completed", "failed", "canceled"],
+    })
+      .notNull()
+      .default("queued"),
+    priority: text("priority", { enum: ["low", "standard", "high"] })
+      .notNull()
+      .default("standard"),
+    attempts: integer("attempts").notNull().default(0),
+    maxAttempts: integer("max_attempts").notNull().default(5),
+    lastError: text("last_error"),
+    traceId: text("trace_id"),
+    payload: text("payload"),
+    queuedAt: integer("queued_at", { mode: "timestamp" }).notNull(),
+    startedAt: integer("started_at", { mode: "timestamp" }),
+    completedAt: integer("completed_at", { mode: "timestamp" }),
+    updatedAt: integer("updated_at", { mode: "timestamp" }).notNull(),
+  },
+  (table) => [
+    index("document_processing_jobs_document_idx").on(table.documentId),
+    index("document_processing_jobs_status_idx").on(table.status),
+    index("document_processing_jobs_type_idx").on(table.jobType),
+  ],
+);
+
+export const documentInsights = sqliteTable(
+  "document_insights",
+  {
+    jobId: text("job_id")
+      .primaryKey()
+      .references(() => documentProcessingJobs.id, { onDelete: "cascade" }),
+    documentId: text("document_id")
+      .notNull()
+      .references(() => documents.id, { onDelete: "cascade" }),
+    patientId: text("patient_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    summary: text("summary"),
+    highlights: text("highlights"),
+    extractedText: text("extracted_text"),
+    insightMetadata: text("insight_metadata"),
+    tokenCount: integer("token_count"),
+    createdAt: integer("created_at", { mode: "timestamp" }).notNull(),
+    updatedAt: integer("updated_at", { mode: "timestamp" }).notNull(),
+  },
+  (table) => [
+    index("document_insights_patient_idx").on(table.patientId),
+    index("document_insights_document_idx").on(table.documentId),
+  ],
+);
+
+export const documentEntities = sqliteTable(
+  "document_entities",
+  {
+    id: text("id").primaryKey(),
+    documentId: text("document_id")
+      .notNull()
+      .references(() => documents.id, { onDelete: "cascade" }),
+    patientId: text("patient_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    jobId: text("job_id")
+      .notNull()
+      .references(() => documentProcessingJobs.id, { onDelete: "cascade" }),
+    entityType: text("entity_type").notNull(),
+    value: text("value").notNull(),
+    confidence: real("confidence"),
+    metadata: text("metadata"),
+    createdAt: integer("created_at", { mode: "timestamp" }).notNull(),
+    updatedAt: integer("updated_at", { mode: "timestamp" }).notNull(),
+  },
+  (table) => [
+    index("document_entities_job_idx").on(table.jobId),
+    index("document_entities_patient_idx").on(table.patientId),
+    index("document_entities_type_idx").on(table.entityType),
+  ],
+);
+
+export const documentAuditEntries = sqliteTable(
+  "document_audit_entries",
+  {
+    id: text("id").primaryKey(),
+    documentId: text("document_id")
+      .notNull()
+      .references(() => documents.id, { onDelete: "cascade" }),
+    action: text("action").notNull(),
+    actorId: text("actor_id").references(() => user.id, {
+      onDelete: "set null",
+    }),
+    notes: text("notes"),
+    createdAt: integer("created_at", { mode: "timestamp" }).notNull(),
+  },
+  (table) => [index("document_audit_document_idx").on(table.documentId)],
+);
+
+// ---------------------------------------------------------------------------
+// AI companion & contextual intelligence
+// ---------------------------------------------------------------------------
+
+export const assistantSessions = sqliteTable(
+  "assistant_sessions",
+  {
+    id: text("id").primaryKey(),
+    patientId: text("patient_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    sessionType: text("session_type", {
+      enum: ["patient", "careteam", "admin"],
+    })
+      .notNull()
+      .default("patient"),
+    status: text("status", { enum: ["active", "archived"] })
+      .notNull()
+      .default("active"),
+    contextVersion: integer("context_version").notNull().default(1),
+    startedAt: integer("started_at", { mode: "timestamp" }).notNull(),
+    lastActiveAt: integer("last_active_at", { mode: "timestamp" }).notNull(),
+    archivedAt: integer("archived_at", { mode: "timestamp" }),
+  },
+  (table) => [
+    index("assistant_sessions_patient_idx").on(table.patientId),
+    index("assistant_sessions_status_idx").on(table.status),
+  ],
+);
+
+export const assistantMessages = sqliteTable(
+  "assistant_messages",
+  {
+    id: text("id").primaryKey(),
+    sessionId: text("session_id")
+      .notNull()
+      .references(() => assistantSessions.id, { onDelete: "cascade" }),
+    patientId: text("patient_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    role: text("role", { enum: ["user", "assistant", "system"] }).notNull(),
+    content: text("content").notNull(),
+    tokenCount: integer("token_count"),
+    metadata: text("metadata"),
+    createdAt: integer("created_at", { mode: "timestamp" }).notNull(),
+  },
+  (table) => [
+    index("assistant_messages_session_idx").on(table.sessionId),
+    index("assistant_messages_patient_idx").on(table.patientId),
+    index("assistant_messages_role_idx").on(table.role),
+  ],
+);
+
+export const assistantUsageDaily = sqliteTable(
+  "assistant_usage_daily",
+  {
+    id: text("id").primaryKey(),
+    patientId: text("patient_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    usageDate: text("usage_date").notNull(),
+    prompts: integer("prompts").notNull().default(0),
+    responses: integer("responses").notNull().default(0),
+    tokensPrompt: integer("tokens_prompt").notNull().default(0),
+    tokensCompletion: integer("tokens_completion").notNull().default(0),
+    createdAt: integer("created_at", { mode: "timestamp" }).notNull(),
+    updatedAt: integer("updated_at", { mode: "timestamp" }).notNull(),
+  },
+  (table) => [
+    uniqueIndex("assistant_usage_daily_unique").on(
+      table.patientId,
+      table.usageDate,
+    ),
+    index("assistant_usage_daily_date_idx").on(table.usageDate),
+  ],
+);
+
+export const assistantRateLimits = sqliteTable(
+  "assistant_rate_limits",
+  {
+    id: text("id").primaryKey(),
+    bucketKey: text("bucket_key").notNull(),
+    windowStart: integer("window_start", { mode: "timestamp" }).notNull(),
+    windowEnd: integer("window_end", { mode: "timestamp" }).notNull(),
+    allowance: integer("allowance").notNull(),
+    used: integer("used").notNull().default(0),
+    metadata: text("metadata"),
+    createdAt: integer("created_at", { mode: "timestamp" }).notNull(),
+    updatedAt: integer("updated_at", { mode: "timestamp" }).notNull(),
+  },
+  (table) => [
+    uniqueIndex("assistant_rate_limits_unique").on(
+      table.bucketKey,
+      table.windowStart,
+      table.windowEnd,
+    ),
+  ],
+);
+
+export const patientContextSnapshots = sqliteTable(
+  "patient_context_snapshots",
+  {
+    id: text("id").primaryKey(),
+    patientId: text("patient_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    snapshotLevel: text("snapshot_level").notNull(),
+    inputHash: text("input_hash").notNull(),
+    documentIds: text("document_ids"),
+    documentCount: integer("document_count").notNull(),
+    summary: text("summary").notNull(),
+    metadata: text("metadata"),
+    tokenCount: integer("token_count"),
+    generatedAt: integer("generated_at", { mode: "timestamp" }).notNull(),
+    lastAccessedAt: integer("last_accessed_at", {
+      mode: "timestamp",
+    }).notNull(),
+    createdAt: integer("created_at", { mode: "timestamp" }).notNull(),
+  },
+  (table) => [
+    uniqueIndex("patient_context_snapshot_unique").on(
+      table.patientId,
+      table.snapshotLevel,
+      table.inputHash,
+    ),
+    index("patient_context_snapshot_accessed_idx").on(table.lastAccessedAt),
+  ],
+);
+
+export const llmCacheEntries = sqliteTable(
+  "llm_cache_entries",
+  {
+    cacheKey: text("cache_key").primaryKey(),
+    namespace: text("namespace").notNull(),
+    payload: text("payload").notNull(),
+    version: integer("version").notNull().default(1),
+    expiresAt: integer("expires_at", { mode: "timestamp" }),
+    createdAt: integer("created_at", { mode: "timestamp" }).notNull(),
+    updatedAt: integer("updated_at", { mode: "timestamp" }).notNull(),
+  },
+  (table) => [
+    index("llm_cache_namespace_idx").on(table.namespace),
+    index("llm_cache_expires_idx").on(table.expiresAt),
+  ],
+);
+
+export const aiTasks = sqliteTable(
+  "ai_tasks",
+  {
+    id: text("id").primaryKey(),
+    patientId: text("patient_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    taskType: text("task_type").notNull(),
+    status: text("status", {
+      enum: ["queued", "processing", "completed", "failed"],
+    })
+      .notNull()
+      .default("queued"),
+    priority: text("priority", { enum: ["background", "interactive"] })
+      .notNull()
+      .default("interactive"),
+    attempts: integer("attempts").notNull().default(0),
+    lastError: text("last_error"),
+    idempotencyKey: text("idempotency_key"),
+    payload: text("payload"),
+    traceId: text("trace_id"),
+    queuedAt: integer("queued_at", { mode: "timestamp" }).notNull(),
+    startedAt: integer("started_at", { mode: "timestamp" }),
+    completedAt: integer("completed_at", { mode: "timestamp" }),
+    updatedAt: integer("updated_at", { mode: "timestamp" }).notNull(),
+  },
+  (table) => [
+    uniqueIndex("ai_tasks_idempotency_unique").on(table.idempotencyKey),
+    index("ai_tasks_patient_idx").on(table.patientId),
+    index("ai_tasks_status_idx").on(table.status),
+  ],
+);
+
+export const aiTaskOutputs = sqliteTable(
+  "ai_task_outputs",
+  {
+    taskId: text("task_id")
+      .primaryKey()
+      .references(() => aiTasks.id, { onDelete: "cascade" }),
+    artifactType: text("artifact_type").notNull(),
+    artifactKey: text("artifact_key"),
+    result: text("result").notNull(),
+    metadata: text("metadata"),
+    createdAt: integer("created_at", { mode: "timestamp" }).notNull(),
+    updatedAt: integer("updated_at", { mode: "timestamp" }).notNull(),
+  },
+  (table) => [index("ai_task_outputs_artifact_idx").on(table.artifactType)],
+);
+
+// ---------------------------------------------------------------------------
+// Patient experience: timeline, biomarkers, self-reports
+// ---------------------------------------------------------------------------
+
+export const timelineEvents = sqliteTable(
+  "timeline_events",
+  {
+    id: text("id").primaryKey(),
+    patientId: text("patient_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    documentId: text("document_id").references(() => documents.id, {
+      onDelete: "set null",
+    }),
+    sourceJobId: text("source_job_id").references(
+      () => documentProcessingJobs.id,
+      {
+        onDelete: "set null",
+      },
+    ),
+    eventType: text("event_type").notNull(),
+    eventDate: text("event_date").notNull(),
+    title: text("title").notNull(),
+    description: text("description").notNull().default(""),
+    metadata: text("metadata"),
+    createdAt: integer("created_at", { mode: "timestamp" }).notNull(),
+    updatedAt: integer("updated_at", { mode: "timestamp" }).notNull(),
+  },
+  (table) => [
+    index("timeline_events_patient_idx").on(table.patientId),
+    index("timeline_events_type_idx").on(table.eventType),
+    index("timeline_events_date_idx").on(table.eventDate),
+  ],
+);
+
+export const biomarkerResults = sqliteTable(
+  "biomarker_results",
+  {
+    id: text("id").primaryKey(),
+    patientId: text("patient_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    documentId: text("document_id").references(() => documents.id, {
+      onDelete: "set null",
+    }),
+    sourceJobId: text("source_job_id").references(
+      () => documentProcessingJobs.id,
+      {
+        onDelete: "set null",
+      },
+    ),
+    biomarker: text("biomarker").notNull(),
+    value: real("value").notNull(),
+    unit: text("unit").notNull().default(""),
+    referenceMin: real("reference_min"),
+    referenceMax: real("reference_max"),
+    isFlagged: integer("is_flagged", { mode: "boolean" }).default(false),
+    observedAt: text("observed_at").notNull(),
+    createdAt: integer("created_at", { mode: "timestamp" }).notNull(),
+    updatedAt: integer("updated_at", { mode: "timestamp" }).notNull(),
+  },
+  (table) => [
+    index("biomarker_results_patient_idx").on(table.patientId),
+    index("biomarker_results_name_idx").on(table.biomarker),
+    index("biomarker_results_observed_idx").on(table.observedAt),
+  ],
+);
+
+export const patientSelfReports = sqliteTable(
+  "patient_self_reports",
+  {
+    id: text("id").primaryKey(),
+    patientId: text("patient_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    recordedAt: text("recorded_at").notNull(),
+    category: text("category").notNull(),
+    symptom: text("symptom"),
+    severity: text("severity"),
+    notes: text("notes"),
+    metadata: text("metadata"),
+    createdAt: integer("created_at", { mode: "timestamp" }).notNull(),
+    updatedAt: integer("updated_at", { mode: "timestamp" }).notNull(),
+  },
+  (table) => [
+    index("patient_self_reports_patient_idx").on(table.patientId),
+    index("patient_self_reports_recorded_idx").on(table.recordedAt),
+  ],
+);
+
+// ---------------------------------------------------------------------------
+// Clinical intelligence & research
+// ---------------------------------------------------------------------------
+
+export const clinicalTrialMatches = sqliteTable(
+  "clinical_trial_matches",
+  {
+    id: text("id").primaryKey(),
+    patientId: text("patient_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    nctId: text("nct_id").notNull(),
+    trialTitle: text("trial_title").notNull(),
+    trialStatus: text("trial_status"),
+    location: text("location"),
+    decision: text("decision").notNull(),
+    rankingScore: integer("ranking_score").notNull(),
+    rationale: text("rationale"),
+    matchedCriteria: text("matched_criteria"),
+    missingInformation: text("missing_information"),
+    contextHash: text("context_hash"),
+    matchedAt: integer("matched_at", { mode: "timestamp" }).notNull(),
+    createdAt: integer("created_at", { mode: "timestamp" }).notNull(),
+  },
+  (table) => [
+    index("clinical_trial_matches_patient_idx").on(table.patientId),
+    index("clinical_trial_matches_decision_idx").on(table.decision),
+    index("clinical_trial_matches_ranking_idx").on(table.rankingScore),
+  ],
+);
+
+export const guidelineAssessments = sqliteTable(
+  "guideline_assessments",
+  {
+    id: text("id").primaryKey(),
+    patientId: text("patient_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    guidelineName: text("guideline_name").notNull(),
+    complianceScore: integer("compliance_score"),
+    overallAssessment: text("overall_assessment"),
+    summary: text("summary"),
+    recommendations: text("recommendations"),
+    gaps: text("gaps"),
+    education: text("education"),
+    contextHash: text("context_hash").notNull(),
+    analyzedAt: integer("analyzed_at", { mode: "timestamp" }).notNull(),
+    createdAt: integer("created_at", { mode: "timestamp" }).notNull(),
+  },
+  (table) => [
+    index("guideline_assessments_patient_idx").on(table.patientId),
+    uniqueIndex("guideline_assessment_unique").on(
+      table.patientId,
+      table.guidelineName,
+      table.contextHash,
+    ),
+  ],
+);
+
+export const deepResearchRequests = sqliteTable(
+  "deep_research_requests",
+  {
+    id: text("id").primaryKey(),
+    patientId: text("patient_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    requestedBy: text("requested_by")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    documentId: text("document_id").references(() => documents.id, {
+      onDelete: "set null",
+    }),
+    topic: text("topic"),
+    status: text("status", {
+      enum: ["queued", "processing", "completed", "failed", "canceled"],
+    })
+      .notNull()
+      .default("queued"),
+    priority: text("priority", { enum: ["standard", "urgent"] })
+      .notNull()
+      .default("standard"),
+    metadata: text("metadata"),
+    traceId: text("trace_id"),
+    error: text("error"),
+    createdAt: integer("created_at", { mode: "timestamp" }).notNull(),
+    updatedAt: integer("updated_at", { mode: "timestamp" }).notNull(),
+    startedAt: integer("started_at", { mode: "timestamp" }),
+    completedAt: integer("completed_at", { mode: "timestamp" }),
+  },
+  (table) => [
+    index("deep_research_requests_patient_idx").on(table.patientId),
+    index("deep_research_requests_status_idx").on(table.status),
+  ],
+);
+
+export const deepResearchSections = sqliteTable(
+  "deep_research_sections",
+  {
+    id: text("id").primaryKey(),
+    requestId: text("request_id")
+      .notNull()
+      .references(() => deepResearchRequests.id, { onDelete: "cascade" }),
+    sectionKey: text("section_key").notNull(),
+    title: text("title").notNull(),
+    content: text("content").notNull(),
+    ordering: integer("ordering").notNull().default(0),
+    createdAt: integer("created_at", { mode: "timestamp" }).notNull(),
+    updatedAt: integer("updated_at", { mode: "timestamp" }).notNull(),
+  },
+  (table) => [
+    index("deep_research_sections_request_idx").on(table.requestId),
+    index("deep_research_sections_key_idx").on(table.sectionKey),
+  ],
+);
+
+export const deepResearchTrials = sqliteTable(
+  "deep_research_trials",
+  {
+    id: text("id").primaryKey(),
+    requestId: text("request_id")
+      .notNull()
+      .references(() => deepResearchRequests.id, { onDelete: "cascade" }),
+    nctId: text("nct_id").notNull(),
+    title: text("title").notNull(),
+    phase: text("phase"),
+    status: text("status"),
+    sponsor: text("sponsor"),
+    location: text("location"),
+    rationale: text("rationale"),
+    matchLevel: text("match_level"),
+    createdAt: integer("created_at", { mode: "timestamp" }).notNull(),
+    updatedAt: integer("updated_at", { mode: "timestamp" }).notNull(),
+  },
+  (table) => [
+    index("deep_research_trials_request_idx").on(table.requestId),
+    index("deep_research_trials_nct_idx").on(table.nctId),
+  ],
+);
+
+// ---------------------------------------------------------------------------
+// Data contribution & rewards
+// ---------------------------------------------------------------------------
+
+export const dataCampaigns = sqliteTable(
+  "data_campaigns",
+  {
+    id: text("id").primaryKey(),
+    title: text("title").notNull(),
+    description: text("description").notNull(),
+    campaignType: text("campaign_type", {
+      enum: ["academic", "commercial"],
+    }).notNull(),
+    organizationName: text("organization_name").notNull(),
+    rewardType: text("reward_type").notNull().default("tango_amazon_gift_card"),
+    rewardAmountCents: integer("reward_amount_cents").notNull().default(0),
+    rewardCurrency: text("reward_currency").notNull().default("USD"),
+    startDate: text("start_date").notNull(),
+    endDate: text("end_date"),
+    status: text("status").notNull().default("active"),
+    eligibilityCriteria: text("eligibility_criteria").notNull(),
+    dataSnapshotVersion: text("data_snapshot_version"),
+    metadata: text("metadata"),
+    createdBy: text("created_by").references(() => user.id, {
+      onDelete: "set null",
+    }),
+    approvedBy: text("approved_by").references(() => user.id, {
+      onDelete: "set null",
+    }),
+    approvedAt: integer("approved_at", { mode: "timestamp" }),
+    createdAt: integer("created_at", { mode: "timestamp" }).notNull(),
+    updatedAt: integer("updated_at", { mode: "timestamp" }).notNull(),
+  },
+  (table) => [
+    index("data_campaigns_status_idx").on(table.status),
+    index("data_campaigns_start_idx").on(table.startDate),
+  ],
+);
+
+export const patientConsents = sqliteTable(
+  "patient_consents",
+  {
+    id: text("id").primaryKey(),
+    patientId: text("patient_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    campaignId: text("campaign_id")
+      .notNull()
+      .references(() => dataCampaigns.id, { onDelete: "cascade" }),
+    consentGiven: integer("consent_given", { mode: "boolean" }).notNull(),
+    consentDate: integer("consent_date", { mode: "timestamp" }).notNull(),
+    consentFormVersion: text("consent_form_version"),
+    payloadHash: text("payload_hash"),
+    metadata: text("metadata"),
+    revokedAt: integer("revoked_at", { mode: "timestamp" }),
+    revokeReason: text("revoke_reason"),
+    createdAt: integer("created_at", { mode: "timestamp" }).notNull(),
+    updatedAt: integer("updated_at", { mode: "timestamp" }).notNull(),
+  },
+  (table) => [
+    uniqueIndex("patient_consents_unique").on(
+      table.patientId,
+      table.campaignId,
+    ),
+    index("patient_consents_status_idx").on(table.consentGiven),
+  ],
+);
+
+export const consentEvents = sqliteTable(
+  "consent_events",
+  {
+    id: text("id").primaryKey(),
+    consentId: text("consent_id")
+      .notNull()
+      .references(() => patientConsents.id, { onDelete: "cascade" }),
+    eventType: text("event_type").notNull(),
+    payload: text("payload"),
+    createdAt: integer("created_at", { mode: "timestamp" }).notNull(),
+  },
+  (table) => [index("consent_events_consent_idx").on(table.consentId)],
+);
+
+export const rewardLedgerEntries = sqliteTable(
+  "reward_ledger_entries",
+  {
+    id: text("id").primaryKey(),
+    patientId: text("patient_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    campaignId: text("campaign_id")
+      .notNull()
+      .references(() => dataCampaigns.id, { onDelete: "cascade" }),
+    consentId: text("consent_id")
+      .notNull()
+      .references(() => patientConsents.id, { onDelete: "cascade" }),
+    entryType: text("entry_type").notNull(),
+    status: text("status").notNull().default("pending"),
+    amountCents: integer("amount_cents").notNull(),
+    currency: text("currency").notNull().default("USD"),
+    reference: text("reference"),
+    notes: text("notes"),
+    createdAt: integer("created_at", { mode: "timestamp" }).notNull(),
+    updatedAt: integer("updated_at", { mode: "timestamp" }).notNull(),
+  },
+  (table) => [
+    index("reward_ledger_patient_idx").on(table.patientId),
+    index("reward_ledger_campaign_idx").on(table.campaignId),
+    index("reward_ledger_status_idx").on(table.status),
+  ],
+);
+
+export const paymentBatches = sqliteTable(
+  "payment_batches",
+  {
+    id: text("id").primaryKey(),
+    processor: text("processor").notNull(),
+    status: text("status", {
+      enum: ["pending", "submitted", "reconciled", "failed", "canceled"],
+    })
+      .notNull()
+      .default("pending"),
+    submittedBy: text("submitted_by").references(() => user.id, {
+      onDelete: "set null",
+    }),
+    submittedAt: integer("submitted_at", { mode: "timestamp" }),
+    notes: text("notes"),
+    metadata: text("metadata"),
+    retryAttempts: integer("retry_attempts").notNull().default(0),
+    createdAt: integer("created_at", { mode: "timestamp" }).notNull(),
+    updatedAt: integer("updated_at", { mode: "timestamp" }).notNull(),
+  },
+  (table) => [index("payment_batches_status_idx").on(table.status)],
+);
+
+export const paymentBatchItems = sqliteTable(
+  "payment_batch_items",
+  {
+    id: text("id").primaryKey(),
+    batchId: text("batch_id")
+      .notNull()
+      .references(() => paymentBatches.id, { onDelete: "cascade" }),
+    ledgerEntryId: text("ledger_entry_id")
+      .notNull()
+      .references(() => rewardLedgerEntries.id, { onDelete: "cascade" }),
+    status: text("status", {
+      enum: ["pending", "processing", "failed", "completed"],
+    })
+      .notNull()
+      .default("pending"),
+    amountCents: integer("amount_cents").notNull(),
+    currency: text("currency").notNull().default("USD"),
+    errorCode: text("error_code"),
+    errorMessage: text("error_message"),
+    metadata: text("metadata"),
+    updatedAt: integer("updated_at", { mode: "timestamp" }).notNull(),
+    createdAt: integer("created_at", { mode: "timestamp" }).notNull(),
+  },
+  (table) => [
+    index("payment_batch_items_batch_idx").on(table.batchId),
+    index("payment_batch_items_status_idx").on(table.status),
+  ],
+);
+
+export const dataExports = sqliteTable(
+  "data_exports",
+  {
+    id: text("id").primaryKey(),
+    patientId: text("patient_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    campaignId: text("campaign_id")
+      .notNull()
+      .references(() => dataCampaigns.id, { onDelete: "cascade" }),
+    exportDate: integer("export_date", { mode: "timestamp" }).notNull(),
+    dataTypes: text("data_types").notNull(),
+    anonymizedData: text("anonymized_data"),
+    recordCount: integer("record_count").notNull(),
+    paymentStatus: text("payment_status").notNull().default("pending"),
+    paymentReference: text("payment_reference"),
+    createdAt: integer("created_at", { mode: "timestamp" }).notNull(),
+  },
+  (table) => [
+    index("data_exports_patient_idx").on(table.patientId),
+    index("data_exports_campaign_idx").on(table.campaignId),
+  ],
+);
+
+export const campaignDocuments = sqliteTable(
+  "campaign_documents",
+  {
+    id: text("id").primaryKey(),
+    campaignId: text("campaign_id")
+      .notNull()
+      .references(() => dataCampaigns.id, { onDelete: "cascade" }),
+    documentType: text("document_type").notNull(),
+    storageKey: text("storage_key").notNull(),
+    version: integer("version").notNull().default(1),
+    uploadedBy: text("uploaded_by").references(() => user.id, {
+      onDelete: "set null",
+    }),
+    uploadedAt: integer("uploaded_at", { mode: "timestamp" }).notNull(),
+  },
+  (table) => [index("campaign_documents_campaign_idx").on(table.campaignId)],
+);
+
+export const campaignCohortFilters = sqliteTable(
+  "campaign_cohort_filters",
+  {
+    id: text("id").primaryKey(),
+    campaignId: text("campaign_id")
+      .notNull()
+      .references(() => dataCampaigns.id, { onDelete: "cascade" }),
+    jsonFilter: text("json_filter").notNull(),
+    description: text("description"),
+    createdBy: text("created_by")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    createdAt: integer("created_at", { mode: "timestamp" }).notNull(),
+  },
+  (table) => [
+    index("campaign_cohort_filters_campaign_idx").on(table.campaignId),
+  ],
+);
+
+export const campaignMatches = sqliteTable(
+  "campaign_matches",
+  {
+    id: text("id").primaryKey(),
+    campaignId: text("campaign_id")
+      .notNull()
+      .references(() => dataCampaigns.id, { onDelete: "cascade" }),
+    patientId: text("patient_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    eligibilityStatus: text("eligibility_status").notNull().default("matched"),
+    matchReason: text("match_reason"),
+    matchedAt: integer("matched_at", { mode: "timestamp" }).notNull(),
+    updatedAt: integer("updated_at", { mode: "timestamp" }).notNull(),
+  },
+  (table) => [
+    index("campaign_matches_campaign_idx").on(table.campaignId),
+    uniqueIndex("campaign_matches_unique").on(
+      table.campaignId,
+      table.patientId,
+    ),
+  ],
+);
+
+export const campaignExportJobs = sqliteTable(
+  "campaign_export_jobs",
+  {
+    id: text("id").primaryKey(),
+    campaignId: text("campaign_id")
+      .notNull()
+      .references(() => dataCampaigns.id, { onDelete: "cascade" }),
+    status: text("status").notNull(),
+    requestedBy: text("requested_by")
+      .notNull()
+      .references(() => user.id, { onDelete: "set null" }),
+    priority: text("priority").notNull().default("standard"),
+    recordCount: integer("record_count"),
+    estimatedSizeBytes: integer("estimated_size_bytes"),
+    exportUrl: text("export_url"),
+    validationReportKey: text("validation_report_key"),
+    encryptionKeyId: text("encryption_key_id"),
+    errorCode: text("error_code"),
+    errorMessage: text("error_message"),
+    createdAt: integer("created_at", { mode: "timestamp" }).notNull(),
+    startedAt: integer("started_at", { mode: "timestamp" }),
+    completedAt: integer("completed_at", { mode: "timestamp" }),
+  },
+  (table) => [
+    index("campaign_export_jobs_campaign_idx").on(table.campaignId),
+    index("campaign_export_jobs_status_idx").on(table.status),
+  ],
+);
+
+export const campaignExportResults = sqliteTable("campaign_export_results", {
+  jobId: text("job_id")
+    .primaryKey()
+    .references(() => campaignExportJobs.id, { onDelete: "cascade" }),
+  piiFindings: text("pii_findings"),
+  completenessScore: real("completeness_score"),
+  anonymizationScore: real("anonymization_score"),
+  validationSummary: text("validation_summary"),
+  generatedAt: integer("generated_at", { mode: "timestamp" }).notNull(),
+});
+
+// ---------------------------------------------------------------------------
+// Shared infrastructure helpers
+// ---------------------------------------------------------------------------
+
+export const integrationDeadLetters = sqliteTable(
+  "integration_dead_letters",
+  {
+    id: text("id").primaryKey(),
+    queueName: text("queue_name").notNull(),
+    payload: text("payload").notNull(),
+    lastError: text("last_error"),
+    attempts: integer("attempts").notNull().default(0),
+    status: text("status", { enum: ["pending", "resolved"] })
+      .notNull()
+      .default("pending"),
+    acknowledgedBy: text("acknowledged_by").references(() => user.id, {
+      onDelete: "set null",
+    }),
+    acknowledgedAt: integer("acknowledged_at", { mode: "timestamp" }),
+    createdAt: integer("created_at", { mode: "timestamp" }).notNull(),
+    updatedAt: integer("updated_at", { mode: "timestamp" }).notNull(),
+  },
+  (table) => [
+    index("integration_dead_letters_queue_idx").on(table.queueName),
+    index("integration_dead_letters_status_idx").on(table.status),
+  ],
+);
+
+// ---------------------------------------------------------------------------
+// Legacy template support (will be deprecated once new UX lands)
+// ---------------------------------------------------------------------------
+
 export const todo = sqliteTable(
   "todo",
   {
@@ -110,7 +1092,9 @@ export const todo = sqliteTable(
     userId: text("userId")
       .notNull()
       .references(() => user.id, { onDelete: "cascade" }),
-    completed: integer("completed").notNull().default(0),
+    completed: integer("completed", { mode: "boolean" })
+      .notNull()
+      .default(false),
     createdAt: integer("createdAt", { mode: "timestamp" })
       .default(sql`(unixepoch())`)
       .notNull(),
@@ -118,6 +1102,11 @@ export const todo = sqliteTable(
   (table) => [index("todo_userId_idx").on(table.userId)],
 );
 
-// Type
+// ---------------------------------------------------------------------------
+// Exported helper types
+// ---------------------------------------------------------------------------
+
 export type SelectTodo = typeof todo.$inferSelect;
 export type InsertTodo = typeof todo.$inferInsert;
+export type SelectDocument = typeof documents.$inferSelect;
+export type SelectPatientProfile = typeof patientProfiles.$inferSelect;

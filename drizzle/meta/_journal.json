@@ -15,6 +15,13 @@
       "when": 1753687283107,
       "tag": "0001_fearless_captain_america",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1761708325632,
+      "tag": "0002_old_shiver_man",
+      "breakpoints": true
     }
   ]
 }
