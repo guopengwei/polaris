@@ -1,0 +1,354 @@
+import { and, desc, eq } from "drizzle-orm";
+import { z } from "zod";
+
+import { documents, documentProcessingJobs, documentInsights, aiTasks } from "~/lib/database/schema";
+
+import { createWorkerContext, type WorkerContext } from "@workers/shared/context";
+import { HttpError } from "@workers/shared/errors";
+import { applyCors, created, handleCorsPreflight, jsonResponse, noContent, problemResponse, readJsonBody, type CorsConfig } from "@workers/shared/http";
+import { composeMiddleware, createRequestMetricsMiddleware, type Handler, type Middleware } from "@workers/shared/middleware";
+import { Router, type RouteContext } from "@workers/shared/router";
+import { getWorkerDb } from "@workers/shared/database";
+import { createDocumentQueueMessage, enqueueDocumentMessage, createAiQueueMessage, enqueueAiMessage } from "@workers/shared/queues";
+
+export type ApiWorkerEnv = Env & {
+  DOCUMENT_QUEUE: Queue;
+  AI_QUEUE: Queue;
+  ALLOWED_ORIGINS?: string;
+};
+
+type ApiContext = WorkerContext<ApiWorkerEnv>;
+type ApiRouteContext = RouteContext<ApiWorkerEnv>;
+type InsertDocument = typeof documents.$inferInsert;
+type InsertDocumentJob = typeof documentProcessingJobs.$inferInsert;
+type InsertAiTask = typeof aiTasks.$inferInsert;
+
+const router = new Router<ApiWorkerEnv>();
+
+const documentCreateSchema = z.object({
+  patientId: z.string().min(8),
+  title: z.string().min(1).optional(),
+  documentType: z.string().min(1).optional(),
+  storageKey: z.string().min(1),
+  checksum: z.string().min(16),
+  contentType: z.string().min(3),
+  sizeBytes: z.coerce.number().int().positive(),
+  priority: z.enum(["standard", "high"]).default("standard"),
+  uploadedBy: z.string().min(1),
+  metadata: z.record(z.unknown()).optional(),
+});
+
+const aiAggregateSchema = z.object({
+  patientId: z.string().min(8),
+  taskType: z.string().min(3).default("document_summary"),
+  priority: z.enum(["background", "interactive"]).default("interactive"),
+  documentIds: z.array(z.string().min(8)).default([]),
+  metadata: z.record(z.unknown()).optional(),
+  idempotencyKey: z.string().min(8).optional(),
+});
+
+function resolveCorsConfig(env: ApiWorkerEnv): CorsConfig {
+  const origins = env.ALLOWED_ORIGINS ?? "http://localhost:5173";
+  const allowOrigins = origins
+    .split(",")
+    .map((origin) => origin.trim())
+    .filter(Boolean);
+
+  if (allowOrigins.length === 0) {
+    throw new HttpError(500, "ALLOWED_ORIGINS must contain at least one origin", {
+      code: "cors_not_configured",
+      expose: false,
+    });
+  }
+
+  return {
+    allowOrigins,
+    allowMethods: ["GET", "POST", "OPTIONS"],
+    allowHeaders: [
+      "content-type",
+      "authorization",
+      "x-request-id",
+      "traceparent",
+      "trace-id",
+    ],
+    allowCredentials: true,
+    maxAgeSeconds: 86400,
+  } satisfies CorsConfig;
+}
+
+const corsMiddleware: Middleware<ApiWorkerEnv> = async (context, next) => {
+  const config = resolveCorsConfig(context.env);
+  if (context.request.method === "OPTIONS") {
+    const response = handleCorsPreflight(context.request, config);
+    return response ?? noContent();
+  }
+  const response = await next();
+  return applyCors(response, context.request, config);
+};
+
+const errorMiddleware: Middleware<ApiWorkerEnv> = async (context, next) => {
+  try {
+    return await next();
+  } catch (error) {
+    const failure = error instanceof Error ? error : new Error(String(error));
+    context.logger.error("Request failed", {
+      error: failure.message,
+      stack: failure.stack,
+      path: new URL(context.request.url).pathname,
+    });
+    const config = resolveCorsConfig(context.env);
+    const problem = problemResponse(failure, context.request);
+    return applyCors(problem, context.request, config);
+  }
+};
+
+async function handleHealth(context: ApiContext) {
+  const db = getWorkerDb(context.env);
+  const now = Math.floor(Date.now() / 1000);
+  await db.select({ count: documents.id }).from(documents).limit(1);
+
+  const status = {
+    status: "ok" as const,
+    timestamp: now,
+    queues: {
+      document: Boolean(context.env.DOCUMENT_QUEUE),
+      ai: Boolean(context.env.AI_QUEUE),
+    },
+  };
+
+  return jsonResponse(status);
+}
+
+async function handleCreateDocument(context: ApiContext) {
+  const payload = documentCreateSchema.parse(await readJsonBody(context.request));
+  const db = getWorkerDb(context.env);
+  const now = new Date();
+  const documentId = crypto.randomUUID();
+  const jobId = crypto.randomUUID();
+
+  const documentRecord: InsertDocument = {
+    id: documentId,
+    patientId: payload.patientId,
+    title: payload.title ?? null,
+    documentType: payload.documentType ?? null,
+    storageKey: payload.storageKey,
+    checksum: payload.checksum,
+    contentType: payload.contentType,
+    sizeBytes: payload.sizeBytes,
+    status: "pending",
+    priority: payload.priority,
+    version: 1,
+    uploadedBy: payload.uploadedBy,
+    uploadedAt: now,
+    archivedAt: null,
+    metadata: payload.metadata ? JSON.stringify(payload.metadata) : null,
+    createdAt: now,
+    updatedAt: now,
+  };
+
+  await db.insert(documents).values(documentRecord);
+
+  const jobRecord: InsertDocumentJob = {
+    id: jobId,
+    documentId,
+    patientId: payload.patientId,
+    jobType: "ingest",
+    status: "queued",
+    priority: payload.priority === "high" ? "high" : "standard",
+    attempts: 0,
+    maxAttempts: 5,
+    lastError: null,
+    traceId: context.traceId,
+    payload: JSON.stringify({ checksum: payload.checksum, contentType: payload.contentType }),
+    queuedAt: now,
+    updatedAt: now,
+    startedAt: null,
+    completedAt: null,
+  };
+
+  await db.insert(documentProcessingJobs).values(jobRecord);
+
+  const queue = context.env.DOCUMENT_QUEUE;
+  if (!queue) {
+    throw new HttpError(500, "Document queue binding is not configured", {
+      code: "document_queue_missing",
+      expose: false,
+    });
+  }
+
+  const message = createDocumentQueueMessage({
+    jobId,
+    documentId,
+    patientId: payload.patientId,
+    storageKey: payload.storageKey,
+    checksum: payload.checksum,
+    contentType: payload.contentType,
+    sizeBytes: payload.sizeBytes,
+    priority: payload.priority,
+    metadata: {
+      title: payload.title,
+      uploadedBy: payload.uploadedBy,
+    },
+  });
+  await enqueueDocumentMessage(queue, message);
+
+  return created({
+    documentId,
+    jobId,
+    status: "queued",
+  });
+}
+
+function parseJsonRecord(value: string | null): Record<string, unknown> | null {
+  if (!value) return null;
+  try {
+    return JSON.parse(value) as Record<string, unknown>;
+  } catch (error) {
+    console.warn("Failed to parse JSON payload", error);
+    return null;
+  }
+}
+
+async function handleGetDocument(context: ApiRouteContext) {
+  const documentId = context.params.id;
+  if (!documentId) {
+    throw new HttpError(400, "Document id is required", {
+      code: "document_id_missing",
+    });
+  }
+  const db = getWorkerDb(context.env);
+
+  const [document] = await db
+    .select()
+    .from(documents)
+    .where(eq(documents.id, documentId))
+    .limit(1);
+  if (!document) {
+    throw new HttpError(404, "Document not found", {
+      code: "document_not_found",
+    });
+  }
+
+  const [latestJob] = await db
+    .select()
+    .from(documentProcessingJobs)
+    .where(eq(documentProcessingJobs.documentId, documentId))
+    .orderBy(desc(documentProcessingJobs.queuedAt))
+    .limit(1);
+
+  const insight = await db
+    .select()
+    .from(documentInsights)
+    .where(eq(documentInsights.documentId, documentId))
+    .limit(1);
+
+  const insightRecord = insight.length > 0 ? insight[0] : null;
+
+  return jsonResponse({
+    document: {
+      ...document,
+      metadata: parseJsonRecord(document.metadata),
+    },
+    latestJob: latestJob ?? null,
+    insight:
+      insightRecord != null
+        ? {
+            ...insightRecord,
+            insightMetadata: parseJsonRecord(insightRecord.insightMetadata),
+          }
+        : null,
+  });
+}
+
+async function handleAggregateAssistant(context: ApiContext) {
+  const payload = aiAggregateSchema.parse(await readJsonBody(context.request));
+  const db = getWorkerDb(context.env);
+  const queue = context.env.AI_QUEUE;
+  if (!queue) {
+    throw new HttpError(500, "AI queue binding is not configured", {
+      code: "ai_queue_missing",
+      expose: false,
+    });
+  }
+
+  if (payload.idempotencyKey) {
+    const existing = await db
+      .select()
+      .from(aiTasks)
+      .where(and(eq(aiTasks.idempotencyKey, payload.idempotencyKey), eq(aiTasks.patientId, payload.patientId)))
+      .limit(1);
+    if (existing.length > 0) {
+      const task = existing[0];
+      if (task) {
+        return jsonResponse({
+          taskId: task.id,
+          status: task.status,
+        }, { status: 200 });
+      }
+    }
+  }
+
+  const now = new Date();
+  const taskId = crypto.randomUUID();
+
+  const taskRecord: InsertAiTask = {
+    id: taskId,
+    patientId: payload.patientId,
+    taskType: payload.taskType,
+    status: "queued",
+    priority: payload.priority,
+    attempts: 0,
+    lastError: null,
+    idempotencyKey: payload.idempotencyKey ?? null,
+    payload: JSON.stringify({
+      documentIds: payload.documentIds,
+      metadata: payload.metadata ?? {},
+    }),
+    traceId: context.traceId,
+    queuedAt: now,
+    updatedAt: now,
+    startedAt: null,
+    completedAt: null,
+  };
+
+  await db.insert(aiTasks).values(taskRecord);
+
+  const message = createAiQueueMessage({
+    taskId,
+    patientId: payload.patientId,
+    taskType: payload.taskType,
+    priority: payload.priority,
+    documentIds: payload.documentIds,
+    payload: {
+      metadata: payload.metadata ?? {},
+    },
+  });
+  await enqueueAiMessage(queue, message);
+
+  return jsonResponse({
+    taskId,
+    status: "queued" as const,
+  }, { status: 202 });
+}
+
+router.get("/health", handleHealth);
+router.post("/v1/documents", handleCreateDocument);
+router.get("/v1/documents/:id", handleGetDocument);
+router.post("/v1/assistant/aggregate", handleAggregateAssistant);
+
+const handler: Handler<ApiWorkerEnv> = async (context) => {
+  return router.handle(context);
+};
+
+const composed = composeMiddleware(handler, [
+  errorMiddleware,
+  createRequestMetricsMiddleware<ApiWorkerEnv>(),
+  corsMiddleware,
+]);
+
+export default {
+  async fetch(request: Request, env: ApiWorkerEnv, execution: ExecutionContext) {
+    const context = createWorkerContext("api-worker", request, env, execution);
+    return composed(context);
+  },
+};

@@ -5,6 +5,7 @@ import path from "node:path";
 import initSqlJs, { type Database as SqlJsDatabase, type Statement } from "sql.js";
 import { drizzle } from "drizzle-orm/d1";
 import type { DrizzleD1Database } from "drizzle-orm/d1";
+import type { Queue } from "@cloudflare/workers-types";
 
 import * as schema from "~/lib/database/schema";
 
@@ -235,12 +236,34 @@ function createMemoryR2(): R2Bucket {
   } as unknown as R2Bucket;
 }
 
+function createMemoryQueue() {
+  const messages: unknown[] = [];
+  return {
+    async send(body: unknown) {
+      messages.push(body);
+    },
+    async sendBatch(batch: { body: unknown }[]) {
+      for (const item of batch) {
+        messages.push(item.body);
+      }
+    },
+    drain() {
+      const drained = [...messages];
+      messages.length = 0;
+      return drained;
+    },
+  } as unknown as Queue & { drain(): unknown[] };
+}
+
 export async function createTestContext() {
   const SQL: SqlJsStatic = await sqlJsPromise;
   const sqlite = new SQL.Database();
   const d1 = new SqlJsD1Database(sqlite);
   await applyMigrations(d1);
   await applySeed(d1);
+
+  const documentQueue = createMemoryQueue();
+  const aiQueue = createMemoryQueue();
 
   const env: Env = {
     APP_KV: createMemoryKV(),
@@ -253,6 +276,9 @@ export async function createTestContext() {
     SESSION_FRESH_AGE_SECONDS: "300",
     SESSION_COOKIE_CACHE_MAX_AGE_SECONDS: "300",
   } as Env;
+
+  (env as Env & { DOCUMENT_QUEUE: Queue }).DOCUMENT_QUEUE = documentQueue;
+  (env as Env & { AI_QUEUE: Queue }).AI_QUEUE = aiQueue;
 
   const secretEnv = env as Env & {
     BETTER_AUTH_SECRET: string;
@@ -274,6 +300,10 @@ export async function createTestContext() {
     env: secretEnv,
     sqlite,
     db,
+    queues: {
+      document: documentQueue,
+      ai: aiQueue,
+    },
     dispose() {
       sqlite.close();
     },
@@ -287,6 +317,10 @@ export async function createTestContext() {
     };
     sqlite: SqlJsDatabase;
     db: DrizzleD1Database<typeof schema>;
+    queues: {
+      document: Queue & { drain(): unknown[] };
+      ai: Queue & { drain(): unknown[] };
+    };
     dispose: () => void;
   };
 }

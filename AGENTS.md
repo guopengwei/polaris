@@ -38,6 +38,7 @@
 
 ## Environment & Deployment Notes
 - `wrangler.jsonc` is ignored by default. Copy from `wrangler.jsonc.example`, customise resource IDs, and regenerate types (`pnpm typegen`) whenever bindings change.
+- Additional workers live in `wrangler.api.jsonc`, `wrangler.doc.jsonc`, and `wrangler.ai.jsonc`; keep queue names (`polaris-documents`, `polaris-ai-tasks`) aligned across configs.
 - Define config/secrets once in `config/env.manifest.json`. Keep `.dev.vars` in sync with `pnpm env:generate` (updates the example) and validate with `pnpm env:check`.
 - Push rotated secrets to Cloudflare with `pnpm env:push -- --env <environment>`; use `--dry-run` to review the commands before sending values.
 - Use `pnpm deploy` for the primary worker once the multi-worker architecture is reinstated; additional deploy scripts will be introduced alongside new workers.

@@ -1,18 +1,65 @@
 import { env as runtimeEnv } from "cloudflare:workers";
 
+export type QueueRegistry = Readonly<{
+  document?: Queue;
+  ai?: Queue;
+}>;
+
+export type ServiceRegistry = Readonly<{
+  api?: Fetcher;
+  doc?: Fetcher;
+  ai?: Fetcher;
+}>;
+
 export type BindingRegistry = Readonly<{
   kv: KVNamespace;
   db: D1Database;
   r2: R2Bucket;
+  queues: QueueRegistry;
+  services: ServiceRegistry;
 }>;
 
 const registryCache = new WeakMap<object, BindingRegistry>();
+
+function resolveQueueBinding(env: Env, key: "DOCUMENT_QUEUE" | "AI_QUEUE"): Queue | undefined {
+  if (key in env) {
+    const record = env as unknown as Record<string, unknown>;
+    const value = record[key];
+    if (value && typeof (value as Queue).sendBatch === "function") {
+      return value as Queue;
+    }
+  }
+  return undefined;
+}
+
+function resolveServiceBinding(
+  env: Env,
+  key: "API_SERVICE" | "DOC_SERVICE" | "AI_SERVICE",
+): Fetcher | undefined {
+  if (key in env) {
+    const record = env as unknown as Record<string, unknown>;
+    const value = record[key];
+    if (value && typeof (value as Fetcher).fetch === "function") {
+      return value as Fetcher;
+    }
+  }
+  return undefined;
+}
 
 function createRegistry(env: Env): BindingRegistry {
   const registry: BindingRegistry = Object.freeze({
     kv: env.APP_KV,
     db: env.DB,
     r2: env.R2,
+    queues: Object.freeze({
+      document: resolveQueueBinding(env, "DOCUMENT_QUEUE"),
+      ai: resolveQueueBinding(env, "AI_QUEUE"),
+    }),
+    services: Object.freeze({
+      api: resolveServiceBinding(env, "API_SERVICE"),
+      doc: resolveServiceBinding(env, "DOC_SERVICE"),
+      ai: resolveServiceBinding(env, "AI_SERVICE"),
+    }),
   });
 
   registryCache.set(env as unknown as object, registry);
@@ -42,4 +89,15 @@ export function getKvBinding(env: Env = runtimeEnv): KVNamespace {
 
 export function getR2Binding(env: Env = runtimeEnv): R2Bucket {
   return getBindingRegistry(env).r2;
+}
+
+export function getQueueBinding(env: Env, queue: keyof QueueRegistry): Queue | undefined {
+  return getBindingRegistry(env).queues[queue];
+}
+
+export function getServiceBinding(
+  env: Env,
+  service: keyof ServiceRegistry,
+): Fetcher | undefined {
+  return getBindingRegistry(env).services[service];
 }
