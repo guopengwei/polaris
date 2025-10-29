@@ -60,11 +60,15 @@ pnpm install
 Run an initial database migration:
 
 ```bash
+pnpm env:generate
 cp .dev.vars.example .dev.vars
+pnpm env:check
 cp wrangler.jsonc.example wrangler.jsonc
 pnpm db:apply
 pnpm db:seed
 ```
+
+Refer to [`docs/secrets.md`](./docs/secrets.md) for the full secrets and environment workflow.
 
 If you modify the Drizzle ORM schema, please run `pnpm db:generate` first. If you need to delete the generated SQL migrations, execute `pnpm db:drop` and select the SQL migration you wish to remove.
 

@@ -1,8 +1,26 @@
-ENVIRONMENT = "development" # development | production
+# Polaris local development variables
+# Generated via `pnpm env:generate` from config/env.manifest.json.
+# Copy to ".dev.vars" and update the placeholder values.
 
-BETTER_AUTH_SECRET = "3ebc25b381e87193f29ffea6b6d380dd"
-BETTER_AUTH_URL = "http://localhost:8787"
-GITHUB_CLIENT_ID = "..."
-GITHUB_CLIENT_SECRET = "..."
-GOOGLE_CLIENT_ID = "..."
-GOOGLE_CLIENT_SECRET = "..."
+# Non-secret configuration
+# Runtime environment label used for conditional logging or feature flags.
+ENVIRONMENT="development"
+
+# Public origin for Better Auth callbacks and cookie scoping.
+BETTER_AUTH_URL="http://localhost:5173"
+
+# Secrets – never commit real credentials to source control.
+# 32+ character secret used by Better Auth to sign and encrypt sessions.
+BETTER_AUTH_SECRET="replace-with-better-auth-secret"
+
+# GitHub OAuth client identifier.
+GITHUB_CLIENT_ID="replace-with-github-client-id"
+
+# GitHub OAuth client secret.
+GITHUB_CLIENT_SECRET="replace-with-github-client-secret"
+
+# Google OAuth client identifier.
+GOOGLE_CLIENT_ID="replace-with-google-client-id"
+
+# Google OAuth client secret.
+GOOGLE_CLIENT_SECRET="replace-with-google-client-secret"

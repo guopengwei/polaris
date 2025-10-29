@@ -37,6 +37,8 @@
 - Highlight data migrations or wrangler configuration changes in PR notes, including rollout and rollback considerations.
 
 ## Environment & Deployment Notes
-- `wrangler.jsonc` is ignored by default. Copy from `wrangler.jsonc.example`, set secrets via `wrangler secret put`, and regenerate types (`pnpm typegen`) whenever bindings change.
+- `wrangler.jsonc` is ignored by default. Copy from `wrangler.jsonc.example`, customise resource IDs, and regenerate types (`pnpm typegen`) whenever bindings change.
+- Define config/secrets once in `config/env.manifest.json`. Keep `.dev.vars` in sync with `pnpm env:generate` (updates the example) and validate with `pnpm env:check`.
+- Push rotated secrets to Cloudflare with `pnpm env:push -- --env <environment>`; use `--dry-run` to review the commands before sending values.
 - Use `pnpm deploy` for the primary worker once the multi-worker architecture is reinstated; additional deploy scripts will be introduced alongside new workers.
-- Secrets (APP_KV, DB IDs, OAuth credentials) must never be committed. Store local development values in `.dev.vars` (ignored).
+- Secrets (APP_KV, DB IDs, OAuth credentials) must never be committed. `.dev.vars` is gitignored; do not copy it into shared repos or PRs.

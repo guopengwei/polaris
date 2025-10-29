@@ -1,0 +1,146 @@
+#!/usr/bin/env node
+
+import { existsSync } from "node:fs";
+import { readFile } from "node:fs/promises";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { spawn } from "node:child_process";
+
+const __filename = fileURLToPath(import.meta.url);
+const projectRoot = dirname(dirname(dirname(__filename)));
+
+const manifestPath = join(projectRoot, "config/env.manifest.json");
+const devVarsPath = join(projectRoot, ".dev.vars");
+
+function parseArgs(argv) {
+  const options = {
+    env: undefined,
+    dryRun: false,
+  };
+
+  for (let index = 0; index < argv.length; index += 1) {
+    const arg = argv[index];
+    if (arg === "--") {
+      continue;
+    } else if (arg === "--env" || arg === "-e") {
+      options.env = argv[index + 1];
+      index += 1;
+    } else if (arg === "--dry-run") {
+      options.dryRun = true;
+    } else {
+      console.warn(`Unknown argument "${arg}"`);
+    }
+  }
+
+  return options;
+}
+
+function parseEnv(content) {
+  const map = new Map();
+  for (const rawLine of content.split("\n")) {
+    const line = rawLine.trim();
+    if (line.length === 0 || line.startsWith("#")) {
+      continue;
+    }
+    const match = line.match(/^([A-Za-z0-9_]+)\s*=\s*(.*)$/);
+    if (!match) {
+      continue;
+    }
+    const [, key, rawValue] = match;
+    let value = rawValue.trim();
+    if (value.startsWith('"') && value.endsWith('"')) {
+      value = value.slice(1, -1);
+    } else if (value.startsWith("'") && value.endsWith("'")) {
+      value = value.slice(1, -1);
+    }
+    map.set(key, value);
+  }
+  return map;
+}
+
+async function loadManifest() {
+  const raw = await readFile(manifestPath, "utf8");
+  return JSON.parse(raw);
+}
+
+async function loadDevVars() {
+  if (!existsSync(devVarsPath)) {
+    throw new Error(
+      ".dev.vars not found. Run `cp .dev.vars.example .dev.vars` and fill secret values first.",
+    );
+  }
+  const raw = await readFile(devVarsPath, "utf8");
+  return parseEnv(raw);
+}
+
+function buildCommandArgs(secretName, envName) {
+  const args = ["exec", "wrangler", "secret", "put", secretName];
+  if (envName) {
+    args.push("--env", envName);
+  }
+  return args;
+}
+
+async function pushSecret(secretName, value, envName, dryRun) {
+  const args = buildCommandArgs(secretName, envName);
+  if (dryRun) {
+    console.log(`ℹ️  [dry-run] pnpm ${args.join(" ")} <<< ${secretName.length} chars`);
+    return;
+  }
+
+  console.log(`➡️  Setting secret ${secretName}${envName ? ` (env: ${envName})` : ""}`);
+  const child = spawn("pnpm", args, {
+    cwd: projectRoot,
+    stdio: ["pipe", "inherit", "inherit"],
+  });
+
+  await new Promise((resolve, reject) => {
+    child.once("error", reject);
+    child.once("exit", (code) => {
+      if (code === 0) {
+        resolve();
+      } else {
+        reject(new Error(`wrangler exited with code ${code}`));
+      }
+    });
+    child.stdin.write(value);
+    child.stdin.write("\n");
+    child.stdin.end();
+  });
+}
+
+async function main() {
+  const { env, dryRun } = parseArgs(process.argv.slice(2));
+
+  const manifest = await loadManifest();
+  const devVars = await loadDevVars();
+
+  const secrets = manifest.secrets ?? [];
+  if (secrets.length === 0) {
+    console.log("No secrets defined in the manifest.");
+    return;
+  }
+
+  const missing = [];
+  for (const entry of secrets) {
+    if (!devVars.has(entry.name) || devVars.get(entry.name) === "") {
+      missing.push(entry.name);
+    }
+  }
+
+  if (missing.length > 0) {
+    throw new Error(
+      `Missing secrets in .dev.vars: ${missing.join(", ")}. Fill them before pushing.`,
+    );
+  }
+
+  for (const entry of secrets) {
+    const value = devVars.get(entry.name);
+    await pushSecret(entry.name, value, env, dryRun);
+  }
+}
+
+main().catch((error) => {
+  console.error("Failed to push secrets", error);
+  process.exitCode = 1;
+});
