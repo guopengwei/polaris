@@ -1,0 +1,258 @@
+import type { WorkerLogger } from "@workers/shared/logger";
+
+import { CircuitBreaker, CircuitBreakerOpenError } from "@workers/shared/circuit-breaker";
+import { EncryptedLlmCache, hashFingerprint, type LlmCacheReadResult } from "@workers/shared/llm-cache";
+
+import { AiResponseError, AiTransportError } from "../errors";
+
+type FetchLike = (input: RequestInfo, init?: RequestInit) => Promise<Response>;
+
+interface GeminiAdapterOptions {
+  readonly env: Env;
+  readonly logger: WorkerLogger;
+  readonly cache: EncryptedLlmCache;
+  readonly breaker: CircuitBreaker;
+  readonly fetcher?: FetchLike;
+  readonly apiKey?: string;
+  readonly timeoutMs?: number;
+  readonly model?: string;
+}
+
+export interface GeminiPromptConfig {
+  readonly namespace: string;
+  readonly prompt: string;
+  readonly context?: string;
+  readonly metadata?: Record<string, unknown>;
+  readonly ttlSeconds?: number;
+  readonly temperature?: number;
+  readonly maxOutputTokens?: number;
+  readonly model?: string;
+}
+
+export interface GeminiResult {
+  readonly text: string;
+  readonly cached: boolean;
+  readonly cacheKey: string;
+  readonly model: string;
+  readonly metadata: Record<string, unknown>;
+}
+
+type GeminiResponse = {
+  readonly candidates?: Array<{
+    readonly content?: {
+      readonly parts?: Array<{
+        readonly text?: string;
+      }>;
+    };
+  }>;
+  readonly promptFeedback?: Record<string, unknown>;
+};
+
+const DEFAULT_MODEL = "gemini-2.0-flash";
+const DEFAULT_TIMEOUT_MS = 90_000;
+
+export class GeminiAdapter {
+  private readonly env: Env;
+  private readonly logger: WorkerLogger;
+  private readonly cache: EncryptedLlmCache;
+  private readonly breaker: CircuitBreaker;
+  private readonly fetcher: FetchLike;
+  private readonly apiKey: string;
+  private readonly timeoutMs: number;
+  private readonly defaultModel: string;
+
+  constructor(options: GeminiAdapterOptions) {
+    this.env = options.env;
+    this.logger = options.logger.child({ system: "gemini-adapter" });
+    this.cache = options.cache;
+    this.breaker = options.breaker;
+    this.fetcher = options.fetcher ?? fetch;
+    this.apiKey = options.apiKey ?? resolveApiKey(options.env);
+    this.timeoutMs = options.timeoutMs ?? DEFAULT_TIMEOUT_MS;
+    this.defaultModel = options.model ?? DEFAULT_MODEL;
+  }
+
+  async generateText(config: GeminiPromptConfig): Promise<GeminiResult> {
+    const model = config.model ?? this.defaultModel;
+    const fingerprint = await hashFingerprint([
+      model,
+      config.prompt,
+      config.context ?? "",
+      config.metadata ?? {},
+    ]);
+    const cacheHit = await this.cache.read(config.namespace, fingerprint);
+    if (cacheHit) {
+      this.logger.debug("Gemini cache hit", {
+        namespace: config.namespace,
+        cacheKey: cacheHit.cacheKey,
+        model,
+      });
+      return toGeminiResult(cacheHit, model, true);
+    }
+
+    try {
+      const result = await this.breaker.execute(() =>
+        this.invokeModel(model, config, fingerprint),
+      );
+      await this.cache.write({
+        namespace: config.namespace,
+        fingerprint,
+        response: result.text,
+        metadata: {
+          model,
+          fingerprint,
+          promptMetadata: config.metadata ?? {},
+          cachedAt: new Date().toISOString(),
+        },
+        ttlSeconds: config.ttlSeconds,
+      });
+      return { ...result, cached: false };
+    } catch (error) {
+      if (error instanceof CircuitBreakerOpenError) {
+        throw new AiTransportError("Gemini circuit breaker open", {
+          retryable: true,
+          cause: error,
+        });
+      }
+      throw error;
+    }
+  }
+
+  private async invokeModel(
+    model: string,
+    config: GeminiPromptConfig,
+    fingerprint: string,
+  ): Promise<GeminiResult> {
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), this.timeoutMs);
+
+    const body = buildRequestBody(config.prompt, config.context);
+    const url = new URL(
+      `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
+    );
+    url.searchParams.set("key", this.apiKey);
+
+    const startedAt = Date.now();
+    let response: Response | null = null;
+    try {
+      response = await this.fetcher(url.toString(), {
+        method: "POST",
+        headers: {
+          "content-type": "application/json",
+        },
+        body: JSON.stringify(body),
+        signal: controller.signal,
+      });
+    } catch (error) {
+      if (error instanceof Error && error.name === "AbortError") {
+        throw new AiTransportError("Gemini request timed out", { retryable: true, cause: error });
+      }
+      throw new AiTransportError("Gemini transport failure", { retryable: true, cause: error });
+    } finally {
+      clearTimeout(timeoutId);
+    }
+
+    if (!response.ok) {
+      const retryable = response.status >= 500 || response.status === 408 || response.status === 429;
+      const message = await safeReadError(response);
+      throw new AiResponseError(
+        `Gemini API returned ${response.status}: ${message}`,
+        { status: response.status, retryable },
+      );
+    }
+
+    const payload = (await response.json()) as GeminiResponse;
+    const text = extractText(payload);
+    if (!text) {
+      throw new AiResponseError("Gemini response did not include text output", {
+        status: response.status,
+        retryable: false,
+      });
+    }
+
+    const elapsedMs = Date.now() - startedAt;
+    this.logger.info("Gemini request completed", {
+      model,
+      durationMs: elapsedMs,
+      fingerprint,
+    });
+
+    return {
+      text,
+      cached: false,
+      cacheKey: fingerprint,
+      model,
+      metadata: {
+        promptMetadata: config.metadata ?? {},
+        promptFeedback: payload.promptFeedback ?? null,
+        durationMs: elapsedMs,
+      },
+    };
+  }
+}
+
+function resolveApiKey(env: Env): string {
+  const record = env as Record<string, unknown>;
+  const value = record.GEMINI_API_KEY;
+  if (typeof value !== "string" || value.length === 0) {
+    throw new Error("GEMINI_API_KEY must be configured for GeminiAdapter");
+  }
+  return value;
+}
+
+function buildRequestBody(prompt: string, context?: string) {
+  const contents = [{ parts: [{ text: prompt }] }];
+  const systemInstruction = context
+    ? {
+        parts: [{ text: context }],
+      }
+    : undefined;
+  return {
+    contents,
+    systemInstruction,
+    generationConfig: {
+      temperature: 0.35,
+      maxOutputTokens: 768,
+      responseMimeType: "text/plain",
+    },
+  };
+}
+
+function extractText(response: GeminiResponse): string | null {
+  const [candidate] = response.candidates ?? [];
+  if (!candidate?.content?.parts) {
+    return null;
+  }
+  for (const part of candidate.content.parts) {
+    if (typeof part?.text === "string" && part.text.trim().length > 0) {
+      return part.text.trim();
+    }
+  }
+  return null;
+}
+
+async function safeReadError(response: Response): Promise<string> {
+  try {
+    const data = await response.json();
+    if (typeof data?.error?.message === "string") {
+      return data.error.message;
+    }
+    return JSON.stringify(data);
+  } catch {
+    try {
+      return await response.text();
+    } catch {
+      return "unknown error";
+    }
+  }
+}
+
+function toGeminiResult(hit: LlmCacheReadResult, model: string, cached: boolean): GeminiResult {
+  return {
+    text: hit.response,
+    cached,
+    cacheKey: hit.cacheKey,
+    model,
+    metadata: hit.metadata ?? {},
+  };
+}

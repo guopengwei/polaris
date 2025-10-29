@@ -26,3 +26,9 @@ This project uses a manifest-driven workflow to keep local environment files, Wr
 - Non-secret config (e.g. `BETTER_AUTH_URL`) remains in `wrangler.jsonc.example`; copy the file locally and customise IDs as needed.
 - Secrets never belong in `wrangler.jsonc`. If you rotate a key, update `.dev.vars`, rerun `pnpm env:push`, and inform the team.
 - CI workflows can call `pnpm env:check` to assert that all keys are present before running integration tests that depend on secrets.
+
+## 5. Gemini & LLM Cache Secrets
+- `GEMINI_API_KEY` and `LLM_CACHE_ENCRYPTION_KEYS` are required for the Phase 4 AI pipeline. Both live in the manifest under `secrets`.
+- Generate a fresh 32-byte key for each cache envelope version (base64 encoded). Update `LLM_CACHE_ENCRYPTION_KEYS` with `vX:key` entries and bump `LLM_CACHE_ACTIVE_KEY_VERSION` when rotating.
+- Run `pnpm vitest run tests/llm-cache.test.ts` after changing keys to confirm the cache can decrypt legacy payloads.
+- The Gemini adapter falls back to cached responses; keep `LLM_CACHE_DEFAULT_TTL_SECONDS` aligned with product requirements (default 24h).

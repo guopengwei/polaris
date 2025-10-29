@@ -8,8 +8,8 @@
 ## Worker Responsibilities
 - **App Worker** – React Router entry point. Delegates authenticated mutations to the API worker via service bindings while serving SSR/UI.
 - **API Worker** – Public HTTP surface for patient, document, and assistant features. Owns queue scheduling, creates `document_processing_jobs`, and ensures contract-tested routes under `/v1/*`.
-- **Document Worker** – Consumes document ingestion jobs, enriches metadata, writes insights, and emits follow-up AI tasks.
-- **AI Worker** – Consumes AI aggregation jobs, runs Gemini adapters (stubbed for now), persists summaries, and marks tasks complete.
+- **Document Worker** – Streams document payloads from R2, validates checksums, chunks content, persists enriched insights, and emits follow-up AI tasks with chunk manifests.
+- **AI Worker** – Consumes AI aggregation jobs, executes the Gemini adapter with circuit breaker + encrypted caching, persists summaries, and marks tasks complete.
 
 ## Shared Runtime Modules
 - `@workers/shared/bindings` – single registry for kv/db/r2 queues/service bindings.

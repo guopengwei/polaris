@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { eq } from "drizzle-orm";
 import type { MessageBatch } from "@cloudflare/workers-types";
 
@@ -66,6 +66,8 @@ let dispose: () => void;
 let apiWorker: ApiWorkerModule["default"];
 let docWorker: DocWorkerModule["default"];
 let aiWorker: AiWorkerModule["default"];
+let originalFetch: typeof fetch | undefined;
+let geminiFetchMock: ReturnType<typeof vi.fn>;
 
   beforeAll(async () => {
     const context = await createTestContext();
@@ -74,6 +76,38 @@ let aiWorker: AiWorkerModule["default"];
     queues = context.queues;
     dispose = context.dispose;
     (globalThis as Record<string, unknown>).__CLOUDFLARE_ENV__ = env;
+
+    originalFetch = globalThis.fetch;
+    const geminiPayload = {
+      candidates: [
+        {
+          content: {
+            parts: [{ text: "Mocked Gemini summary for integration test." }],
+          },
+        },
+      ],
+    };
+
+    geminiFetchMock = vi.fn(async (input: RequestInfo, init?: RequestInit) => {
+      const url =
+        typeof input === "string"
+          ? input
+          : input instanceof Request
+            ? input.url
+            : "";
+      if (url.includes("generativelanguage.googleapis.com")) {
+        return new Response(JSON.stringify(geminiPayload), {
+          status: 200,
+          headers: { "content-type": "application/json" },
+        });
+      }
+      if (typeof originalFetch === "function") {
+        return originalFetch(input as never, init);
+      }
+      throw new Error("Unexpected fetch call in test environment");
+    });
+
+    globalThis.fetch = geminiFetchMock as unknown as typeof fetch;
 
     const apiModule = (await import("@workers/api")) as ApiWorkerModule;
     const docModule = (await import("@workers/doc")) as DocWorkerModule;
@@ -86,22 +120,34 @@ let aiWorker: AiWorkerModule["default"];
 
   afterAll(() => {
     delete (globalThis as Record<string, unknown>).__CLOUDFLARE_ENV__;
+    if (originalFetch) {
+      globalThis.fetch = originalFetch;
+    }
     dispose?.();
   });
 
   it("processes a document ingestion roundtrip", async () => {
+    const sampleDocumentBody = Array.from({ length: 40 }, (_, index) =>
+      `Section ${index + 1}: Patient exhibits stable vitals with therapy adjustment notes.`,
+    ).join("\n\n");
+    const encoder = new TextEncoder();
+    const documentBytes = encoder.encode(sampleDocumentBody);
+    const checksum = "45dbede5b81f1f38c8084f9ce010c47a5f8479c769e4aa8764f9715bd2b3c3fb";
+
     const documentPayload = {
       patientId: "nt2AZZSr3ci6OWUpEG38f7GZwUBJ01CZ",
       title: "Oncology Report",
       documentType: "clinical_report",
       storageKey: "documents/patient-1/report.pdf",
-      checksum: "2f7f3b61c8e34d0098f28fda6a914a32",
+      checksum,
       contentType: "application/pdf",
-      sizeBytes: 2048,
+      sizeBytes: documentBytes.byteLength,
       priority: "standard" as const,
       uploadedBy: "F9CgW4v5USKvUNTIGBiafa6xrgDjaOhS",
       metadata: { notes: "Initial upload" },
     };
+
+    await env.R2.put(documentPayload.storageKey, sampleDocumentBody);
 
     const request = new Request("https://api.test/v1/documents", {
       method: "POST",
@@ -149,13 +195,22 @@ let aiWorker: AiWorkerModule["default"];
       .select()
       .from(documentInsights)
       .where(eq(documentInsights.documentId, body.documentId));
-    expect(insight?.summary).toMatch(/Processed/);
+    expect(insight?.summary).toContain("Oncology Report");
+    expect(insight?.tokenCount).toBeGreaterThan(0);
+    const insightMeta = JSON.parse(insight?.insightMetadata ?? "{}") as {
+      chunkManifest?: Array<{ id: string }>;
+      chunkCount?: number;
+    };
+    expect(insightMeta.chunkCount).toBeGreaterThan(1);
+    expect(insightMeta.chunkManifest?.length).toBeGreaterThan(1);
 
     const [taskOutput] = await db
       .select()
       .from(aiTaskOutputs)
       .where(eq(aiTaskOutputs.taskId, aiMessage.taskId));
     expect(taskOutput?.artifactType).toBe("summary");
+    const taskResult = JSON.parse(taskOutput?.result ?? "{}") as { summary?: string; cached?: boolean };
+    expect(taskResult.summary).toContain("Mocked Gemini summary");
 
     const getRequest = new Request(`https://api.test/v1/documents/${body.documentId}`);
     const getResponse = await apiWorker.fetch(
@@ -169,6 +224,6 @@ let aiWorker: AiWorkerModule["default"];
       insight: { summary: string };
     };
     expect(documentDetail.document.status).toBe("ready");
-    expect(documentDetail.insight.summary).toMatch(/Processed/);
+    expect(documentDetail.insight.summary).toContain("Oncology Report");
   });
 });

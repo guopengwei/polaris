@@ -5,7 +5,7 @@ import path from "node:path";
 import initSqlJs, { type Database as SqlJsDatabase, type Statement } from "sql.js";
 import { drizzle } from "drizzle-orm/d1";
 import type { DrizzleD1Database } from "drizzle-orm/d1";
-import type { Queue } from "@cloudflare/workers-types";
+import type { Queue, R2Bucket, R2Checksums, R2ObjectBody } from "@cloudflare/workers-types";
 
 import * as schema from "~/lib/database/schema";
 
@@ -219,19 +219,71 @@ function createMemoryKV(): KVNamespace {
   } as unknown as KVNamespace;
 }
 
+async function normalizeR2Value(
+  value: Parameters<R2Bucket["put"]>[1],
+): Promise<Uint8Array> {
+  if (typeof value === "string") {
+    return new TextEncoder().encode(value);
+  }
+  if (value instanceof ArrayBuffer) {
+    return new Uint8Array(value);
+  }
+  if (ArrayBuffer.isView(value)) {
+    return new Uint8Array(value.buffer.slice(value.byteOffset, value.byteOffset + value.byteLength));
+  }
+  if (value && typeof (value as { arrayBuffer?: () => Promise<ArrayBuffer> }).arrayBuffer === "function") {
+    const buffer = await (value as { arrayBuffer: () => Promise<ArrayBuffer> }).arrayBuffer();
+    return new Uint8Array(buffer);
+  }
+  throw new Error("Unsupported R2 value type in test environment");
+}
+
 function createMemoryR2(): R2Bucket {
+  const store = new Map<string, Uint8Array>();
+
+  function createObject(key: string, payload: Uint8Array): R2ObjectBody {
+    const arrayBuffer = async () => payload.buffer.slice(0);
+    return {
+      key,
+      size: payload.byteLength,
+      etag: `"${key}"`,
+      httpEtag: `"${key}"`,
+      checksums: {} as R2Checksums,
+      range: undefined,
+      uploaded: new Date(),
+      httpMetadata: undefined,
+      customMetadata: undefined,
+      body: null,
+      text: async () => new TextDecoder().decode(payload),
+      json: async () => JSON.parse(new TextDecoder().decode(payload)),
+      arrayBuffer,
+      readable: new ReadableStream({
+        start(controller) {
+          controller.enqueue(payload);
+          controller.close();
+        },
+      }),
+    } as unknown as R2ObjectBody;
+  }
+
   return {
-    async head(_key: string) {
-      return null;
+    async head(key: string) {
+      const value = store.get(key);
+      if (!value) return null;
+      return createObject(key, value);
     },
-    async get(_key: string) {
-      return null;
+    async get(key: string) {
+      const value = store.get(key);
+      if (!value) return null;
+      return createObject(key, value);
     },
-    async put(key: string) {
-      return { key } as R2Object;
+    async put(key: string, value: Parameters<R2Bucket["put"]>[1]) {
+      const bytes = await normalizeR2Value(value);
+      store.set(key, bytes);
+      return createObject(key, bytes);
     },
-    async delete(_key: string) {
-      return;
+    async delete(key: string) {
+      store.delete(key);
     },
   } as unknown as R2Bucket;
 }
@@ -286,6 +338,10 @@ export async function createTestContext() {
     GITHUB_CLIENT_SECRET: string;
     GOOGLE_CLIENT_ID: string;
     GOOGLE_CLIENT_SECRET: string;
+    GEMINI_API_KEY: string;
+    LLM_CACHE_ENCRYPTION_KEYS: string;
+    LLM_CACHE_ACTIVE_KEY_VERSION: string;
+    LLM_CACHE_DEFAULT_TTL_SECONDS: string;
   };
 
   secretEnv.BETTER_AUTH_SECRET = "integration-test-secret-32chars!!";
@@ -293,6 +349,11 @@ export async function createTestContext() {
   secretEnv.GITHUB_CLIENT_SECRET = "github-client-secret";
   secretEnv.GOOGLE_CLIENT_ID = "google-client-id";
   secretEnv.GOOGLE_CLIENT_SECRET = "google-client-secret";
+  secretEnv.GEMINI_API_KEY = "test-gemini-api-key";
+  secretEnv.LLM_CACHE_ENCRYPTION_KEYS =
+    "v1:MTIzNDU2Nzg5MDEyMzQ1Njc4OTAxMjM0NTY3ODkwMTI=";
+  secretEnv.LLM_CACHE_ACTIVE_KEY_VERSION = "1";
+  secretEnv.LLM_CACHE_DEFAULT_TTL_SECONDS = "86400";
 
   const db = drizzle(env.DB, { schema });
 
@@ -314,6 +375,10 @@ export async function createTestContext() {
       GITHUB_CLIENT_SECRET: string;
       GOOGLE_CLIENT_ID: string;
       GOOGLE_CLIENT_SECRET: string;
+      GEMINI_API_KEY: string;
+      LLM_CACHE_ENCRYPTION_KEYS: string;
+      LLM_CACHE_ACTIVE_KEY_VERSION: string;
+      LLM_CACHE_DEFAULT_TTL_SECONDS: string;
     };
     sqlite: SqlJsDatabase;
     db: DrizzleD1Database<typeof schema>;

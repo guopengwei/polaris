@@ -36,3 +36,15 @@ GOOGLE_CLIENT_ID="replace-with-google-client-id"
 
 # Google OAuth client secret.
 GOOGLE_CLIENT_SECRET="replace-with-google-client-secret"
+
+# Gemini API key for AI worker interactions with Google AI Studio.
+GEMINI_API_KEY="replace-with-gemini-api-key"
+
+# Comma separated list of envelope keys: e.g. "v1:base64key,v2:base64key".
+LLM_CACHE_ENCRYPTION_KEYS="v1:replace-with-32-byte-base64-key"
+
+# Active envelope version used for new cache writes.
+LLM_CACHE_ACTIVE_KEY_VERSION="1"
+
+# Default cache TTL in seconds for Gemini responses.
+LLM_CACHE_DEFAULT_TTL_SECONDS="86400"

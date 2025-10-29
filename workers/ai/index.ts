@@ -1,11 +1,7 @@
 import type { MessageBatch } from "@cloudflare/workers-types";
-import { inArray, eq, sql } from "drizzle-orm";
+import { eq, inArray, sql } from "drizzle-orm";
 
-import {
-  aiTaskOutputs,
-  aiTasks,
-  documentInsights,
-} from "~/lib/database/schema";
+import { aiTaskOutputs, aiTasks, documentInsights, documents } from "~/lib/database/schema";
 
 import { createWorkerContext, type WorkerContext } from "@workers/shared/context";
 import { HttpError, isHttpError } from "@workers/shared/errors";
@@ -20,12 +16,69 @@ import { Router, type RouteContext } from "@workers/shared/router";
 import { getWorkerDb } from "@workers/shared/database";
 import { assertAiQueueMessage, type AiQueueMessage } from "@workers/shared/queues";
 import type { WorkerLogger } from "@workers/shared/logger";
+import { CircuitBreaker } from "@workers/shared/circuit-breaker";
+import { EncryptedLlmCache } from "@workers/shared/llm-cache";
+
+import { GeminiAdapter } from "./adapters/gemini";
+import { isRetryableError } from "./errors";
 
 export type AiWorkerEnv = Env;
 
 type AiContext = WorkerContext<AiWorkerEnv>;
 type AiRouteContext = RouteContext<AiWorkerEnv>;
 type InsertAiTaskOutput = typeof aiTaskOutputs.$inferInsert;
+
+type DocumentPromptContext = {
+  documentId: string;
+  title: string | null;
+  summary: string | null;
+  checksum: string;
+  priority: "standard" | "high";
+  updatedAt: Date | null;
+  metadata: Record<string, unknown> | null;
+};
+
+const SYSTEM_CONTEXT = [
+  "You are the Polaris oncology assistant.",
+  "Create concise, clinically responsible summaries that surface key findings, abnormal results, and next steps.",
+  "Avoid speculation, do not diagnose, and recommend consulting the care team for decisions.",
+  "Reference document titles when possible and keep the response under 300 words.",
+].join(" ");
+
+const cacheRegistry = new WeakMap<Env, Promise<EncryptedLlmCache>>();
+const breakerRegistry = new WeakMap<Env, CircuitBreaker>();
+
+function getCircuitBreaker(env: Env): CircuitBreaker {
+  const existing = breakerRegistry.get(env);
+  if (existing) {
+    return existing;
+  }
+  const breaker = new CircuitBreaker({
+    name: "gemini",
+    failureThreshold: 3,
+    successThreshold: 2,
+    cooldownMs: 15_000,
+    maxCooldownMs: 5 * 60_000,
+  });
+  breakerRegistry.set(env, breaker);
+  return breaker;
+}
+
+function getCachedLlm(env: Env): Promise<EncryptedLlmCache> {
+  const existing = cacheRegistry.get(env);
+  if (existing) {
+    return existing;
+  }
+  const pending = EncryptedLlmCache.fromEnv(env);
+  cacheRegistry.set(env, pending);
+  return pending;
+}
+
+async function createGeminiAdapter(env: AiWorkerEnv, logger: WorkerLogger): Promise<GeminiAdapter> {
+  const cache = await getCachedLlm(env);
+  const breaker = getCircuitBreaker(env);
+  return new GeminiAdapter({ env, cache, breaker, logger });
+}
 
 const router = new Router<AiWorkerEnv>();
 
@@ -63,19 +116,138 @@ async function markTaskFailure(env: AiWorkerEnv, message: AiQueueMessage, error:
     .where(eq(aiTasks.id, message.taskId));
 }
 
-async function resolveInsightSummaries(env: AiWorkerEnv, message: AiQueueMessage): Promise<string[]> {
-  if (!message.documentIds || message.documentIds.length === 0) {
-    return ["No document context provided"];
+async function loadDocumentContext(
+  env: AiWorkerEnv,
+  documentIds: readonly string[],
+): Promise<DocumentPromptContext[]> {
+  if (documentIds.length === 0) {
+    return [];
   }
   const db = getWorkerDb(env);
-  const records = await db
-    .select({ summary: documentInsights.summary })
+
+  const docs = await db
+    .select({
+      id: documents.id,
+      title: documents.title,
+      checksum: documents.checksum,
+      priority: documents.priority,
+      updatedAt: documents.updatedAt,
+    })
+    .from(documents)
+    .where(inArray(documents.id, documentIds as string[]));
+
+  const insights = await db
+    .select({
+      documentId: documentInsights.documentId,
+      summary: documentInsights.summary,
+      insightMetadata: documentInsights.insightMetadata,
+      updatedAt: documentInsights.updatedAt,
+    })
     .from(documentInsights)
-    .where(inArray(documentInsights.documentId, message.documentIds));
-  if (records.length === 0) {
-    return ["No insights available for requested documents"];
+    .where(inArray(documentInsights.documentId, documentIds as string[]));
+
+  const insightByDocument = new Map(
+    insights.map((record) => [record.documentId, record]),
+  );
+
+  const orderedDocs = [...docs].sort((a, b) => {
+    const aIndex = documentIds.indexOf(a.id);
+    const bIndex = documentIds.indexOf(b.id);
+    return aIndex - bIndex;
+  });
+
+  return orderedDocs.map((doc) => {
+    const insight = insightByDocument.get(doc.id);
+    return {
+      documentId: doc.id,
+      title: doc.title,
+      summary: insight?.summary ?? null,
+      checksum: doc.checksum,
+      priority: (doc.priority ?? "standard") as "standard" | "high",
+      updatedAt:
+        typeof doc.updatedAt === "number"
+          ? new Date(doc.updatedAt)
+          : insight?.updatedAt
+            ? new Date(insight.updatedAt)
+            : null,
+      metadata: parseMetadataRecord(insight?.insightMetadata ?? null),
+    };
+  });
+}
+
+function parseMetadataRecord(value: unknown): Record<string, unknown> | null {
+  if (typeof value !== "string" || value.trim().length === 0) {
+    return null;
   }
-  return records.map((record) => record.summary ?? "");
+  try {
+    const parsed = JSON.parse(value) as unknown;
+    if (parsed && typeof parsed === "object") {
+      return parsed as Record<string, unknown>;
+    }
+  } catch (error) {
+    console.warn("Failed to parse insight metadata", error);
+  }
+  return null;
+}
+
+function buildSummaryPrompt(
+  patientId: string,
+  documentsContext: DocumentPromptContext[],
+  message: AiQueueMessage,
+): { prompt: string; metadata: Record<string, unknown> } {
+  if (documentsContext.length === 0) {
+    return {
+      prompt: `No document summaries were available for patient ${patientId}. Provide a generic reminder encouraging the care team to upload records.`,
+      metadata: {
+        documents: [],
+        fallback: true,
+      },
+    };
+  }
+
+  const sections = documentsContext.map((document, index) => {
+    const heading = document.title ?? `Document ${index + 1}`;
+    const summary =
+      document.summary && document.summary.trim().length > 0
+        ? document.summary.trim()
+        : "No prior summary available. Highlight key findings once processed.";
+    return [
+      `• Title: ${heading}`,
+      `  Checksum: ${document.checksum}`,
+      `  Priority: ${document.priority}`,
+      `  Summary: ${summary}`,
+    ].join("\n");
+  });
+
+  const prompt = [
+    `Patient ID: ${patientId}`,
+    `Task Type: ${message.taskType}`,
+    "",
+    "Document context:",
+    sections.join("\n\n"),
+    "",
+    "Compose a cohesive summary that references documents when relevant, surfaces actionable findings, and states uncertainties clearly.",
+  ].join("\n");
+
+  return {
+    prompt,
+    metadata: {
+      documents: documentsContext.map((document) => ({
+        documentId: document.documentId,
+        checksum: document.checksum,
+        priority: document.priority,
+        hasSummary: Boolean(document.summary),
+      })),
+      fallback: false,
+    },
+  };
+}
+
+function resolveCacheTtl(priority: "background" | "interactive"): number {
+  if (priority === "interactive") {
+    return 60 * 60 * 6; // 6 hours
+  }
+  return 60 * 60 * 24; // 24 hours
 }
 
 async function processAiMessage(env: AiWorkerEnv, message: AiQueueMessage, logger: WorkerLogger) {
@@ -105,16 +277,41 @@ async function processAiMessage(env: AiWorkerEnv, message: AiQueueMessage, logge
   }
 
   try {
-    const summaries = await resolveInsightSummaries(env, message);
-    const combinedSummary = summaries.filter(Boolean).join("\n\n");
+    const adapter = await createGeminiAdapter(env, logger);
+    const documentIds = message.documentIds ?? [];
+    const context = await loadDocumentContext(env, documentIds);
+    const prompt = buildSummaryPrompt(message.patientId, context, message);
+
+    const result = await adapter.generateText({
+      namespace: `document_summary/${message.patientId}`,
+      prompt: prompt.prompt,
+      context: SYSTEM_CONTEXT,
+      metadata: {
+        ...prompt.metadata,
+        patientId: message.patientId,
+        taskId: message.taskId,
+        priority: message.priority,
+        traceId: message.traceId,
+      },
+      ttlSeconds: resolveCacheTtl(message.priority),
+    });
 
     const artifact: InsertAiTaskOutput = {
       taskId: message.taskId,
       artifactType: "summary",
       artifactKey: message.documentIds?.join(",") ?? "ad-hoc",
-      result: JSON.stringify({ summary: combinedSummary }),
+      result: JSON.stringify({
+        summary: result.text,
+        cached: result.cached,
+        model: result.model,
+        documents: context,
+      }),
       metadata: JSON.stringify({
         documentCount: message.documentIds?.length ?? 0,
+        cacheKey: result.cacheKey,
+        cached: result.cached,
+        model: result.model,
+        promptMetadata: result.metadata,
         generatedAt: now.toISOString(),
       }),
       createdAt: now,
@@ -138,7 +335,11 @@ async function processAiMessage(env: AiWorkerEnv, message: AiQueueMessage, logge
       .set({ status: "completed", completedAt: now, updatedAt: now, attempts: taskRow.attempts })
       .where(eq(aiTasks.id, message.taskId));
 
-    logger.info("AI task completed", { taskId: message.taskId });
+    logger.info("AI task completed", {
+      taskId: message.taskId,
+      cached: result.cached,
+      model: result.model,
+    });
   } catch (error) {
     const failure = error instanceof Error ? error : new Error(String(error));
     logger.error("AI task failed", { taskId: message.taskId, error: failure.message, stack: failure.stack });
@@ -162,11 +363,20 @@ async function handleQueue(
       msg.ack();
     } catch (error) {
       const failure = error instanceof Error ? error : new Error(String(error));
-      msg.retry({ delaySeconds: 30 });
-      if (!isHttpError(failure)) {
-        context.logger.error("Retrying AI task after unexpected error", {
+      const retryable = isRetryableError(failure) || !isHttpError(failure);
+      if (retryable) {
+        msg.retry({ delaySeconds: 30 });
+        context.logger.error("Retrying AI task after error", {
           taskId: payload.taskId,
           error: failure.message,
+          retryable: true,
+        });
+      } else {
+        msg.ack();
+        context.logger.error("AI task failed without retry", {
+          taskId: payload.taskId,
+          error: failure.message,
+          retryable: false,
         });
       }
     }
