@@ -1,0 +1,292 @@
+import { Buffer } from "node:buffer";
+import { readFile, readdir } from "node:fs/promises";
+import path from "node:path";
+
+import initSqlJs, { type Database as SqlJsDatabase, type Statement } from "sql.js";
+import { drizzle } from "drizzle-orm/d1";
+import type { DrizzleD1Database } from "drizzle-orm/d1";
+
+import * as schema from "~/lib/database/schema";
+
+type SqlJsStatic = Awaited<ReturnType<typeof initSqlJs>>;
+
+const projectRoot = process.cwd();
+const migrationsDir = path.join(projectRoot, "drizzle");
+const seedFile = path.join(projectRoot, "app", "lib", "database", "seed.sql");
+
+const sqlJsPromise = initSqlJs({
+  locateFile(file: string) {
+    return path.join(projectRoot, "node_modules", "sql.js", "dist", file);
+  },
+});
+
+type D1Result<T = Record<string, unknown>> = {
+  results: T[];
+  success: boolean;
+  meta: { duration: number };
+};
+
+class SqlJsD1PreparedStatement {
+  readonly sql: string;
+
+  constructor(
+    private readonly db: SqlJsDatabase,
+    query: string,
+    private readonly boundValues: unknown[] = [],
+  ) {
+    this.sql = query;
+  }
+
+  bind(...values: unknown[]): SqlJsD1PreparedStatement {
+    return new SqlJsD1PreparedStatement(this.db, this.sql, values);
+  }
+
+  async first<T = Record<string, unknown>>(column?: string): Promise<T | null> {
+    const rows = await this.#getRows();
+    if (rows.length === 0) return null;
+    if (column) {
+      const firstRow = rows[0] as Record<string, unknown>;
+      return (firstRow[column] ?? null) as T | null;
+    }
+    return rows[0] as T;
+  }
+
+  async all<T = Record<string, unknown>>(): Promise<D1Result<T>> {
+    const rows = (await this.#getRows()) as T[];
+    return { results: rows, success: true, meta: { duration: 0 } };
+  }
+
+  async raw<T = unknown[]>(options?: { columnNames?: boolean }): Promise<T[] | [string[], ...T[]]> {
+    return this.#withStatement((stmt) => {
+      const columns = stmt.getColumnNames();
+      const rows: unknown[][] = [];
+      while (stmt.step()) {
+        rows.push(stmt.get());
+      }
+      return options?.columnNames ? ([columns, ...rows] as [string[], ...T[]]) : (rows as T[]);
+    });
+  }
+
+  async run(): Promise<D1Result> {
+    this.#withStatement((stmt) => {
+      while (stmt.step()) {
+        // exhaust to mimic D1 run semantics
+      }
+    });
+    return { results: [], success: true, meta: { duration: 0 } };
+  }
+
+  async #getRows(): Promise<Record<string, unknown>[]> {
+    return this.#withStatement((stmt) => {
+      const rows: Record<string, unknown>[] = [];
+      while (stmt.step()) {
+        rows.push(stmt.getAsObject());
+      }
+      return rows;
+    });
+  }
+
+  #withStatement<T>(callback: (statement: Statement) => T): T {
+    const stmt = this.db.prepare(this.sql);
+    try {
+      if (this.boundValues.length > 0) {
+        stmt.bind(this.boundValues);
+      }
+      return callback(stmt);
+    } finally {
+      stmt.free();
+    }
+  }
+}
+
+class SqlJsD1DatabaseSession {
+  constructor(private readonly db: SqlJsDatabase) {}
+
+  prepare(query: string) {
+    return new SqlJsD1PreparedStatement(this.db, query);
+  }
+
+  batch(statements: SqlJsD1PreparedStatement[]) {
+    return new SqlJsD1Database(this.db).batch(statements);
+  }
+
+  getBookmark(): string | null {
+    return null;
+  }
+}
+
+class SqlJsD1Database {
+  constructor(private readonly db: SqlJsDatabase) {}
+
+  prepare(query: string) {
+    return new SqlJsD1PreparedStatement(this.db, query);
+  }
+
+  async batch(statements: SqlJsD1PreparedStatement[]): Promise<D1Result[]> {
+    const results: D1Result[] = [];
+    for (const statement of statements) {
+      if (typeof statement.all === "function") {
+        results.push(await statement.all());
+      } else {
+        results.push({ results: [], success: true, meta: { duration: 0 } });
+      }
+    }
+    return results;
+  }
+
+  async exec(query: string) {
+    if (!query.trim()) return { results: [], success: true, meta: { duration: 0 } };
+    this.db.exec(query);
+    return { results: [], success: true, meta: { duration: 0 } };
+  }
+
+  withSession() {
+    return new SqlJsD1DatabaseSession(this.db);
+  }
+
+  dump() {
+    return Promise.resolve(this.db.export().buffer);
+  }
+}
+
+function cleanSql(source: string) {
+  return source
+    .split("\n")
+    .filter((line) => !line.trim().startsWith("--"))
+    .map((line) => line.replace(/-->.*$/, ""))
+    .join("\n");
+}
+
+async function applyMigrations(db: SqlJsD1Database) {
+  const files = (await readdir(migrationsDir)).filter((file) => file.endsWith(".sql"));
+  files.sort();
+  await db.exec("PRAGMA foreign_keys = ON;");
+  for (const file of files) {
+    const contents = await readFile(path.join(migrationsDir, file), "utf8");
+    const sql = cleanSql(contents).trim();
+    if (sql.length === 0) continue;
+    await db.exec(sql);
+  }
+}
+
+async function applySeed(db: SqlJsD1Database) {
+  const contents = await readFile(seedFile, "utf8");
+  const sql = cleanSql(contents).trim();
+  if (sql.length === 0) return;
+  await db.exec(sql);
+}
+
+function createMemoryKV(): KVNamespace {
+  const store = new Map<string, string>();
+  return {
+    async get(key: string, type?: "text" | "json" | "arrayBuffer") {
+      const value = store.get(key);
+      if (value == null) return null;
+      if (type === "json") return JSON.parse(value);
+      if (type === "arrayBuffer") return new TextEncoder().encode(value).buffer;
+      return value;
+    },
+    async getWithMetadata(key: string) {
+      const value = store.get(key);
+      return { value: value ?? null, metadata: null } as const;
+    },
+    async put(key: string, value: string | ArrayBuffer | Uint8Array | { arrayBuffer(): Promise<ArrayBuffer> }) {
+      if (typeof value === "string") {
+        store.set(key, value);
+        return;
+      }
+      if (value instanceof ArrayBuffer) {
+        store.set(key, Buffer.from(value).toString("utf8"));
+        return;
+      }
+      if (value instanceof Uint8Array) {
+        store.set(key, Buffer.from(value).toString("utf8"));
+        return;
+      }
+      const buffer = await value.arrayBuffer();
+      store.set(key, Buffer.from(buffer).toString("utf8"));
+    },
+    async delete(key: string) {
+      store.delete(key);
+    },
+    async list() {
+      return {
+        keys: Array.from(store.keys()).map((name) => ({ name, expiration: null, metadata: null })),
+        list_complete: true,
+      } as const;
+    },
+  } as unknown as KVNamespace;
+}
+
+function createMemoryR2(): R2Bucket {
+  return {
+    async head(_key: string) {
+      return null;
+    },
+    async get(_key: string) {
+      return null;
+    },
+    async put(key: string) {
+      return { key } as R2Object;
+    },
+    async delete(_key: string) {
+      return;
+    },
+  } as unknown as R2Bucket;
+}
+
+export async function createTestContext() {
+  const SQL: SqlJsStatic = await sqlJsPromise;
+  const sqlite = new SQL.Database();
+  const d1 = new SqlJsD1Database(sqlite);
+  await applyMigrations(d1);
+  await applySeed(d1);
+
+  const env: Env = {
+    APP_KV: createMemoryKV(),
+    R2: createMemoryR2(),
+    DB: d1 as unknown as D1Database,
+    ENVIRONMENT: "development",
+    BETTER_AUTH_URL: "http://localhost:5173",
+    SESSION_MAX_AGE_SECONDS: "1209600",
+    SESSION_UPDATE_AGE_SECONDS: "43200",
+    SESSION_FRESH_AGE_SECONDS: "300",
+    SESSION_COOKIE_CACHE_MAX_AGE_SECONDS: "300",
+  } as Env;
+
+  const secretEnv = env as Env & {
+    BETTER_AUTH_SECRET: string;
+    GITHUB_CLIENT_ID: string;
+    GITHUB_CLIENT_SECRET: string;
+    GOOGLE_CLIENT_ID: string;
+    GOOGLE_CLIENT_SECRET: string;
+  };
+
+  secretEnv.BETTER_AUTH_SECRET = "integration-test-secret-32chars!!";
+  secretEnv.GITHUB_CLIENT_ID = "github-client-id";
+  secretEnv.GITHUB_CLIENT_SECRET = "github-client-secret";
+  secretEnv.GOOGLE_CLIENT_ID = "google-client-id";
+  secretEnv.GOOGLE_CLIENT_SECRET = "google-client-secret";
+
+  const db = drizzle(env.DB, { schema });
+
+  return {
+    env: secretEnv,
+    sqlite,
+    db,
+    dispose() {
+      sqlite.close();
+    },
+  } as {
+    env: Env & {
+      BETTER_AUTH_SECRET: string;
+      GITHUB_CLIENT_ID: string;
+      GITHUB_CLIENT_SECRET: string;
+      GOOGLE_CLIENT_ID: string;
+      GOOGLE_CLIENT_SECRET: string;
+    };
+    sqlite: SqlJsDatabase;
+    db: DrizzleD1Database<typeof schema>;
+    dispose: () => void;
+  };
+}

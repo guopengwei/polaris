@@ -1,8 +1,18 @@
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
 import tsconfigPaths from "vite-tsconfig-paths";
 import { defineConfig } from "vitest/config";
 
+const rootDir = fileURLToPath(new URL("./", import.meta.url));
+
 export default defineConfig({
   plugins: [tsconfigPaths()],
+  resolve: {
+    alias: {
+      "cloudflare:workers": path.join(rootDir, "tests", "mocks", "cloudflare-workers.ts"),
+    },
+  },
   test: {
     environment: "jsdom",
     globals: true,

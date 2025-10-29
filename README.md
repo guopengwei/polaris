@@ -72,6 +72,14 @@ Refer to [`docs/secrets.md`](./docs/secrets.md) for the full secrets and environ
 
 If you modify the Drizzle ORM schema, please run `pnpm db:generate` first. If you need to delete the generated SQL migrations, execute `pnpm db:drop` and select the SQL migration you wish to remove.
 
+### Testing
+
+Run the Vitest suite, which now includes in-memory D1 integration checks for the Better Auth flows and Drizzle migrations:
+
+```bash
+pnpm test
+```
+
 Start the development server with HMR:
 
 ```bash

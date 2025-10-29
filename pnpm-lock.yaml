@@ -79,7 +79,7 @@ importers:
         version: 4.1.0
       drizzle-orm:
         specifier: ~0.44.6
-        version: 0.44.6(@cloudflare/workers-types@4.20251011.0)(gel@2.1.0)(kysely@0.28.7)
+        version: 0.44.6(@cloudflare/workers-types@4.20251011.0)(gel@2.1.0)(kysely@0.28.7)(sql.js@1.13.0)
       isbot:
         specifier: ^5.1.31
         version: 5.1.31
@@ -162,6 +162,9 @@ importers:
       react-test-renderer:
         specifier: ^19.2.0
         version: 19.2.0(react@19.2.0)
+      sql.js:
+        specifier: ^1.13.0
+        version: 1.13.0
       tailwindcss:
         specifier: ^4.1.14
         version: 4.1.14
@@ -3242,6 +3245,9 @@ packages:
     resolution: {integrity: sha512-UcjcJOWknrNkF6PLX83qcHM6KHgVKNkV62Y8a5uYDVv9ydGQVwAHMKqHdJje1VTWpljG0WYpCDhrCdAOYH4TWg==}
     engines: {node: '>= 10.x'}
 
+  sql.js@1.13.0:
+    resolution: {integrity: sha512-RJbVP1HRDlUUXahJ7VMTcu9Rm1Nzw+EBpoPr94vnbD4LwR715F3CcxE2G2k45PewcaZ57pjetYa+LoSJLAASgA==}
+
   stackback@0.0.2:
     resolution: {integrity: sha512-1XMJE5fQo1jGH6Y/7ebnwPOBEkIEnT4QF32d5R1+VXdXveM0IBMJt8zfaxX1P3QhVwrYe+576+jkANtSS2mBbw==}
 
@@ -5685,11 +5691,12 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  drizzle-orm@0.44.6(@cloudflare/workers-types@4.20251011.0)(gel@2.1.0)(kysely@0.28.7):
+  drizzle-orm@0.44.6(@cloudflare/workers-types@4.20251011.0)(gel@2.1.0)(kysely@0.28.7)(sql.js@1.13.0):
     optionalDependencies:
       '@cloudflare/workers-types': 4.20251011.0
       gel: 2.1.0
       kysely: 0.28.7
+      sql.js: 1.13.0
 
   eastasianwidth@0.2.0: {}
 
@@ -6510,6 +6517,8 @@ snapshots:
       react: 19.2.0
 
   split2@4.2.0: {}
+
+  sql.js@1.13.0: {}
 
   stackback@0.0.2: {}
 
