@@ -1,3 +1,5 @@
+import type { BindingRegistry } from "@workers/shared/bindings";
+import { getBindingRegistry } from "@workers/shared/bindings";
 import { createRequestHandler, RouterContextProvider } from "react-router";
 
 declare module "react-router" {
@@ -5,6 +7,7 @@ declare module "react-router" {
     cloudflare: {
       env: Env;
       ctx: ExecutionContext;
+      bindings: BindingRegistry;
     };
   }
 }
@@ -21,7 +24,7 @@ export default {
       return await requestHandler(
         request,
         Object.assign(context, {
-          cloudflare: { env, ctx },
+          cloudflare: { env, ctx, bindings: getBindingRegistry(env) },
         }),
       );
     } catch (error) {
