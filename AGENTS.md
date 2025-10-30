@@ -4,6 +4,7 @@
 - `app/` contains all React Router routes, loaders, and UI components. Co-locate route-specific assets with their route.
 - `app/lib/` holds shared server helpers (auth, database, runtime configuration).
 - `workers/` defines Cloudflare Worker entrypoints and shared runtime utilities. Cross-worker primitives live under `workers/shared/`.
+- `workers/notifications/` owns reminder scheduling and delivery queue handling; it relies on shared context + queue helpers under `@workers/shared/*`.
 - `workers/shared/bindings.ts` is the single source of truth for Cloudflare bindings (D1, KV, R2, etc.). Add new resources here before referencing them in any worker or server module.
 - `drizzle/` stores SQL migrations generated via `drizzle-kit`; runtime schema is exposed from `app/lib/database/schema.ts`.
 - `.github/workflows/` houses CI pipelines (lint, typecheck, tests). Update them whenever tooling commands change.
@@ -13,6 +14,7 @@
 - Generate Worker and route types before typechecking: `cp wrangler.jsonc.example wrangler.jsonc && pnpm typegen`.
 - Lint and typecheck via `pnpm lint` (Biome + TypeScript). Use `pnpm lint:fix` for safe auto-fixes and formatting.
 - Run tests with `pnpm test` or `pnpm test:watch`; coverage is available through `pnpm test:coverage`.
+- Reminder pipeline integration tests live in `tests/reminders.integration.test.ts`; execute with `pnpm vitest run tests/reminders.integration.test.ts` when modifying schedules, queues, or notifications worker code.
 - Build production assets with `pnpm build`.
 - Install Git hooks by running `pnpm prepare` (installs Lefthook). Pre-commit hooks run Biome (`pnpm check`) and `pnpm typecheck`; commit messages are validated by Commitlint.
 
@@ -43,3 +45,4 @@
 - Push rotated secrets to Cloudflare with `pnpm env:push -- --env <environment>`; use `--dry-run` to review the commands before sending values.
 - Use `pnpm deploy` for the primary worker once the multi-worker architecture is reinstated; additional deploy scripts will be introduced alongside new workers.
 - Secrets (APP_KV, DB IDs, OAuth credentials) must never be committed. `.dev.vars` is gitignored; do not copy it into shared repos or PRs.
+- Provision the notifications queue (`polaris-notifications`) before deploying reminders: update `wrangler.notifications.jsonc`, copy bindings into `wrangler.jsonc.example`, and rerun `pnpm typegen` to surface the new `NOTIFICATION_QUEUE` binding locally. Smoke-test the cron + queue handlers with `pnpm vitest run tests/reminders.integration.test.ts`.

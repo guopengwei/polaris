@@ -124,8 +124,24 @@
     "queuedAt": 1761724280000
   }
   ```
+- **`ReminderQueueMessage`**
+  ```json
+  {
+    "version": 1,
+    "deliveryId": "rem_delivery_123",
+    "scheduleId": "rem_sched_daily_digest",
+    "patientId": "nt2AZZSr3ci6OWUpEG38f7GZwUBJ01CZ",
+    "cadence": "daily",
+    "channels": ["email"],
+    "scheduledFor": 1761724800,
+    "metadata": {
+      "template": "daily_digest_v1"
+    }
+  }
+  ```
 
 ## Health Endpoints
 - `GET /health` (API) – returns queue bindings and DB readiness markers.
 - `GET /health` (Document) – includes the latest queued job ids.
 - `GET /health` (AI) – returns pending AI task identifiers.
+- `GET /health` (Notifications) – exposes queue binding status and the next reminder schedule evaluation timestamp.
