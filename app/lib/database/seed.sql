@@ -319,6 +319,80 @@ INSERT INTO assistant_sessions (
   NULL
 );
 
+-- ---------------------------------------------------------------------------
+-- Reminders & notifications
+-- ---------------------------------------------------------------------------
+
+INSERT INTO reminder_schedules (
+  id,
+  patient_id,
+  schedule_type,
+  cadence,
+  send_minutes,
+  timezone,
+  channels,
+  active,
+  next_run_at,
+  last_run_at,
+  metadata,
+  created_at,
+  updated_at
+) VALUES (
+  'rem_sched_daily_digest',
+  'nt2AZZSr3ci6OWUpEG38f7GZwUBJ01CZ',
+  'daily_digest',
+  'daily',
+  480,
+  'UTC',
+  '["email","sms"]',
+  1,
+  1704351600,
+  NULL,
+  '{"template":"daily_digest_v1"}',
+  1704330000,
+  1704330000
+);
+
+INSERT INTO reminder_deliveries (
+  id,
+  schedule_id,
+  patient_id,
+  channel,
+  status,
+  scheduled_for,
+  sent_at,
+  payload,
+  error,
+  created_at,
+  updated_at
+) VALUES
+(
+  'rem_delivery_001',
+  'rem_sched_daily_digest',
+  'nt2AZZSr3ci6OWUpEG38f7GZwUBJ01CZ',
+  'email',
+  'sent',
+  1704265200,
+  1704265500,
+  '{"subject":"Your daily Polaris summary"}',
+  NULL,
+  1704265200,
+  1704265500
+),
+(
+  'rem_delivery_002',
+  'rem_sched_daily_digest',
+  'nt2AZZSr3ci6OWUpEG38f7GZwUBJ01CZ',
+  'sms',
+  'sent',
+  1704265200,
+  1704265500,
+  '{"message":"Reminder: review today''s care summary"}',
+  NULL,
+  1704265200,
+  1704265500
+);
+
 INSERT INTO assistant_messages (
   id,
   session_id,

@@ -1,10 +1,10 @@
 #!/usr/bin/env node
 
+import { spawn } from "node:child_process";
 import { existsSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { spawn } from "node:child_process";
 
 const __filename = fileURLToPath(import.meta.url);
 const projectRoot = dirname(dirname(dirname(__filename)));
@@ -21,7 +21,6 @@ function parseArgs(argv) {
   for (let index = 0; index < argv.length; index += 1) {
     const arg = argv[index];
     if (arg === "--") {
-      continue;
     } else if (arg === "--env" || arg === "-e") {
       options.env = argv[index + 1];
       index += 1;
@@ -84,11 +83,15 @@ function buildCommandArgs(secretName, envName) {
 async function pushSecret(secretName, value, envName, dryRun) {
   const args = buildCommandArgs(secretName, envName);
   if (dryRun) {
-    console.log(`ℹ️  [dry-run] pnpm ${args.join(" ")} <<< ${secretName.length} chars`);
+    console.log(
+      `ℹ️  [dry-run] pnpm ${args.join(" ")} <<< ${secretName.length} chars`,
+    );
     return;
   }
 
-  console.log(`➡️  Setting secret ${secretName}${envName ? ` (env: ${envName})` : ""}`);
+  console.log(
+    `➡️  Setting secret ${secretName}${envName ? ` (env: ${envName})` : ""}`,
+  );
   const child = spawn("pnpm", args, {
     cwd: projectRoot,
     stdio: ["pipe", "inherit", "inherit"],

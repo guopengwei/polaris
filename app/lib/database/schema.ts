@@ -626,6 +626,69 @@ export const patientSelfReports = sqliteTable(
 );
 
 // ---------------------------------------------------------------------------
+// Reminders & notifications
+// ---------------------------------------------------------------------------
+
+export const reminderSchedules = sqliteTable(
+  "reminder_schedules",
+  {
+    id: text("id").primaryKey(),
+    patientId: text("patient_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    scheduleType: text("schedule_type").notNull(),
+    cadence: text("cadence").notNull(),
+    sendMinutes: integer("send_minutes").notNull(),
+    timezone: text("timezone").notNull().default("UTC"),
+    channels: text("channels").notNull(),
+    active: integer("active", { mode: "boolean" }).notNull().default(true),
+    nextRunAt: integer("next_run_at", { mode: "timestamp" }),
+    lastRunAt: integer("last_run_at", { mode: "timestamp" }),
+    metadata: text("metadata"),
+    createdAt: integer("created_at", { mode: "timestamp" }).notNull(),
+    updatedAt: integer("updated_at", { mode: "timestamp" }).notNull(),
+  },
+  (table) => [
+    uniqueIndex("reminder_schedule_patient_type_unique").on(
+      table.patientId,
+      table.scheduleType,
+    ),
+    index("reminder_schedule_next_run_idx").on(table.nextRunAt),
+    index("reminder_schedule_active_idx").on(table.active),
+  ],
+);
+
+export const reminderDeliveries = sqliteTable(
+  "reminder_deliveries",
+  {
+    id: text("id").primaryKey(),
+    scheduleId: text("schedule_id")
+      .notNull()
+      .references(() => reminderSchedules.id, { onDelete: "cascade" }),
+    patientId: text("patient_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    channel: text("channel").notNull(),
+    status: text("status", {
+      enum: ["pending", "queued", "sent", "failed", "canceled"],
+    })
+      .notNull()
+      .default("pending"),
+    scheduledFor: integer("scheduled_for", { mode: "timestamp" }).notNull(),
+    sentAt: integer("sent_at", { mode: "timestamp" }),
+    payload: text("payload"),
+    error: text("error"),
+    createdAt: integer("created_at", { mode: "timestamp" }).notNull(),
+    updatedAt: integer("updated_at", { mode: "timestamp" }).notNull(),
+  },
+  (table) => [
+    index("reminder_deliveries_schedule_idx").on(table.scheduleId),
+    index("reminder_deliveries_status_idx").on(table.status),
+    index("reminder_deliveries_scheduled_idx").on(table.scheduledFor),
+  ],
+);
+
+// ---------------------------------------------------------------------------
 // Clinical intelligence & research
 // ---------------------------------------------------------------------------
 

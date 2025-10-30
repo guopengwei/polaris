@@ -3,6 +3,7 @@ import { env as runtimeEnv } from "cloudflare:workers";
 export type QueueRegistry = Readonly<{
   document?: Queue;
   ai?: Queue;
+  notification?: Queue;
 }>;
 
 export type ServiceRegistry = Readonly<{
@@ -21,7 +22,10 @@ export type BindingRegistry = Readonly<{
 
 const registryCache = new WeakMap<object, BindingRegistry>();
 
-function resolveQueueBinding(env: Env, key: "DOCUMENT_QUEUE" | "AI_QUEUE"): Queue | undefined {
+function resolveQueueBinding(
+  env: Env,
+  key: "DOCUMENT_QUEUE" | "AI_QUEUE" | "NOTIFICATION_QUEUE",
+): Queue | undefined {
   if (key in env) {
     const record = env as unknown as Record<string, unknown>;
     const value = record[key];
@@ -54,6 +58,7 @@ function createRegistry(env: Env): BindingRegistry {
     queues: Object.freeze({
       document: resolveQueueBinding(env, "DOCUMENT_QUEUE"),
       ai: resolveQueueBinding(env, "AI_QUEUE"),
+      notification: resolveQueueBinding(env, "NOTIFICATION_QUEUE"),
     }),
     services: Object.freeze({
       api: resolveServiceBinding(env, "API_SERVICE"),
@@ -91,7 +96,10 @@ export function getR2Binding(env: Env = runtimeEnv): R2Bucket {
   return getBindingRegistry(env).r2;
 }
 
-export function getQueueBinding(env: Env, queue: keyof QueueRegistry): Queue | undefined {
+export function getQueueBinding(
+  env: Env,
+  queue: keyof QueueRegistry,
+): Queue | undefined {
   return getBindingRegistry(env).queues[queue];
 }
 

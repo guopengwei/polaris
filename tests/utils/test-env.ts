@@ -1,11 +1,18 @@
 import { Buffer } from "node:buffer";
-import { readFile, readdir } from "node:fs/promises";
+import { readdir, readFile } from "node:fs/promises";
 import path from "node:path";
-
-import initSqlJs, { type Database as SqlJsDatabase, type Statement } from "sql.js";
-import { drizzle } from "drizzle-orm/d1";
+import type {
+  Queue,
+  R2Bucket,
+  R2Checksums,
+  R2ObjectBody,
+} from "@cloudflare/workers-types";
 import type { DrizzleD1Database } from "drizzle-orm/d1";
-import type { Queue, R2Bucket, R2Checksums, R2ObjectBody } from "@cloudflare/workers-types";
+import { drizzle } from "drizzle-orm/d1";
+import initSqlJs, {
+  type Database as SqlJsDatabase,
+  type Statement,
+} from "sql.js";
 
 import * as schema from "~/lib/database/schema";
 
@@ -57,14 +64,18 @@ class SqlJsD1PreparedStatement {
     return { results: rows, success: true, meta: { duration: 0 } };
   }
 
-  async raw<T = unknown[]>(options?: { columnNames?: boolean }): Promise<T[] | [string[], ...T[]]> {
+  async raw<T = unknown[]>(options?: {
+    columnNames?: boolean;
+  }): Promise<T[] | [string[], ...T[]]> {
     return this.#withStatement((stmt) => {
       const columns = stmt.getColumnNames();
       const rows: unknown[][] = [];
       while (stmt.step()) {
         rows.push(stmt.get());
       }
-      return options?.columnNames ? ([columns, ...rows] as [string[], ...T[]]) : (rows as T[]);
+      return options?.columnNames
+        ? ([columns, ...rows] as [string[], ...T[]])
+        : (rows as T[]);
     });
   }
 
@@ -136,7 +147,8 @@ class SqlJsD1Database {
   }
 
   async exec(query: string) {
-    if (!query.trim()) return { results: [], success: true, meta: { duration: 0 } };
+    if (!query.trim())
+      return { results: [], success: true, meta: { duration: 0 } };
     this.db.exec(query);
     return { results: [], success: true, meta: { duration: 0 } };
   }
@@ -159,7 +171,9 @@ function cleanSql(source: string) {
 }
 
 async function applyMigrations(db: SqlJsD1Database) {
-  const files = (await readdir(migrationsDir)).filter((file) => file.endsWith(".sql"));
+  const files = (await readdir(migrationsDir)).filter((file) =>
+    file.endsWith(".sql"),
+  );
   files.sort();
   await db.exec("PRAGMA foreign_keys = ON;");
   for (const file of files) {
@@ -191,7 +205,14 @@ function createMemoryKV(): KVNamespace {
       const value = store.get(key);
       return { value: value ?? null, metadata: null } as const;
     },
-    async put(key: string, value: string | ArrayBuffer | Uint8Array | { arrayBuffer(): Promise<ArrayBuffer> }) {
+    async put(
+      key: string,
+      value:
+        | string
+        | ArrayBuffer
+        | Uint8Array
+        | { arrayBuffer(): Promise<ArrayBuffer> },
+    ) {
       if (typeof value === "string") {
         store.set(key, value);
         return;
@@ -212,7 +233,11 @@ function createMemoryKV(): KVNamespace {
     },
     async list() {
       return {
-        keys: Array.from(store.keys()).map((name) => ({ name, expiration: null, metadata: null })),
+        keys: Array.from(store.keys()).map((name) => ({
+          name,
+          expiration: null,
+          metadata: null,
+        })),
         list_complete: true,
       } as const;
     },
@@ -229,10 +254,18 @@ async function normalizeR2Value(
     return new Uint8Array(value);
   }
   if (ArrayBuffer.isView(value)) {
-    return new Uint8Array(value.buffer.slice(value.byteOffset, value.byteOffset + value.byteLength));
+    return new Uint8Array(
+      value.buffer.slice(value.byteOffset, value.byteOffset + value.byteLength),
+    );
   }
-  if (value && typeof (value as { arrayBuffer?: () => Promise<ArrayBuffer> }).arrayBuffer === "function") {
-    const buffer = await (value as { arrayBuffer: () => Promise<ArrayBuffer> }).arrayBuffer();
+  if (
+    value &&
+    typeof (value as { arrayBuffer?: () => Promise<ArrayBuffer> })
+      .arrayBuffer === "function"
+  ) {
+    const buffer = await (
+      value as { arrayBuffer: () => Promise<ArrayBuffer> }
+    ).arrayBuffer();
     return new Uint8Array(buffer);
   }
   throw new Error("Unsupported R2 value type in test environment");
@@ -307,6 +340,16 @@ function createMemoryQueue() {
   } as unknown as Queue & { drain(): unknown[] };
 }
 
+function createServiceStub(): Fetcher {
+  return {
+    fetch: async () =>
+      new Response("service stub not implemented", { status: 501 }),
+    connect() {
+      throw new Error("service stub connect not implemented");
+    },
+  } as unknown as Fetcher;
+}
+
 export async function createTestContext() {
   const SQL: SqlJsStatic = await sqlJsPromise;
   const sqlite = new SQL.Database();
@@ -316,18 +359,33 @@ export async function createTestContext() {
 
   const documentQueue = createMemoryQueue();
   const aiQueue = createMemoryQueue();
+  const notificationQueue = createMemoryQueue();
 
-  const env: Env = {
+  const env = {
     APP_KV: createMemoryKV(),
     R2: createMemoryR2(),
     DB: d1 as unknown as D1Database,
     ENVIRONMENT: "development",
     BETTER_AUTH_URL: "http://localhost:5173",
+    ALLOWED_ORIGINS: "http://localhost:5173",
     SESSION_MAX_AGE_SECONDS: "1209600",
     SESSION_UPDATE_AGE_SECONDS: "43200",
     SESSION_FRESH_AGE_SECONDS: "300",
     SESSION_COOKIE_CACHE_MAX_AGE_SECONDS: "300",
-  } as Env;
+    BETTER_AUTH_SECRET: "",
+    GITHUB_CLIENT_ID: "",
+    GITHUB_CLIENT_SECRET: "",
+    GOOGLE_CLIENT_ID: "",
+    GOOGLE_CLIENT_SECRET: "",
+    GEMINI_API_KEY: "",
+    LLM_CACHE_ENCRYPTION_KEYS: "",
+    LLM_CACHE_ACTIVE_KEY_VERSION: "",
+    LLM_CACHE_DEFAULT_TTL_SECONDS: "",
+    API_SERVICE: createServiceStub(),
+    DOC_SERVICE: createServiceStub(),
+    AI_SERVICE: createServiceStub(),
+    NOTIFICATION_QUEUE: notificationQueue,
+  } as unknown as Env;
 
   (env as Env & { DOCUMENT_QUEUE: Queue }).DOCUMENT_QUEUE = documentQueue;
   (env as Env & { AI_QUEUE: Queue }).AI_QUEUE = aiQueue;
@@ -364,6 +422,7 @@ export async function createTestContext() {
     queues: {
       document: documentQueue,
       ai: aiQueue,
+      notification: notificationQueue,
     },
     dispose() {
       sqlite.close();
@@ -385,6 +444,7 @@ export async function createTestContext() {
     queues: {
       document: Queue & { drain(): unknown[] };
       ai: Queue & { drain(): unknown[] };
+      notification: Queue & { drain(): unknown[] };
     };
     dispose: () => void;
   };

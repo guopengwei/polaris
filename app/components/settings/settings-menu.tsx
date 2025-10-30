@@ -1,4 +1,5 @@
 import {
+  BellIcon,
   HardDriveIcon,
   KeyIcon,
   Link2Icon,
@@ -31,6 +32,11 @@ const menuItems: MenuItem[] = [
     title: "Connections",
     url: href("/settings/connections"),
     icon: Link2Icon,
+  },
+  {
+    title: "Notifications",
+    url: href("/settings/notifications"),
+    icon: BellIcon,
   },
   {
     title: "Sessions",

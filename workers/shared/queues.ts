@@ -32,6 +32,19 @@ export const aiQueueMessageSchema = z.object({
 
 export type AiQueueMessage = z.infer<typeof aiQueueMessageSchema>;
 
+export const reminderQueueMessageSchema = z.object({
+  version: z.literal(1),
+  deliveryId: z.string().min(8),
+  scheduleId: z.string().min(8),
+  patientId: z.string().min(8),
+  cadence: z.string().min(3),
+  channels: z.array(z.string().min(2)).nonempty(),
+  scheduledFor: z.number().int().nonnegative(),
+  metadata: z.record(z.unknown()).optional(),
+});
+
+export type ReminderQueueMessage = z.infer<typeof reminderQueueMessageSchema>;
+
 const QUEUE_MESSAGE_VERSION = 1 as const;
 
 export function createDocumentQueueMessage(
@@ -64,12 +77,29 @@ export function createAiQueueMessage(
   });
 }
 
+export function createReminderQueueMessage(
+  input: Omit<ReminderQueueMessage, "version"> & {
+    readonly metadata?: Record<string, unknown>;
+  },
+): ReminderQueueMessage {
+  return reminderQueueMessageSchema.parse({
+    version: QUEUE_MESSAGE_VERSION,
+    ...input,
+  });
+}
+
 export function assertDocumentMessage(body: unknown): DocumentQueueMessage {
   return documentQueueMessageSchema.parse(body);
 }
 
 export function assertAiQueueMessage(body: unknown): AiQueueMessage {
   return aiQueueMessageSchema.parse(body);
+}
+
+export function assertReminderQueueMessage(
+  body: unknown,
+): ReminderQueueMessage {
+  return reminderQueueMessageSchema.parse(body);
 }
 
 export async function enqueueDocumentMessage(
@@ -79,11 +109,24 @@ export async function enqueueDocumentMessage(
   await queue.send(message);
 }
 
-export async function enqueueAiMessage(queue: Queue, message: AiQueueMessage): Promise<void> {
+export async function enqueueAiMessage(
+  queue: Queue,
+  message: AiQueueMessage,
+): Promise<void> {
   await queue.send(message);
 }
 
-export async function enqueueAiBatch(queue: Queue, batch: AiQueueMessage[]): Promise<void> {
+export async function enqueueAiBatch(
+  queue: Queue,
+  batch: AiQueueMessage[],
+): Promise<void> {
   if (batch.length === 0) return;
   await queue.sendBatch(batch.map((item) => ({ body: item })));
+}
+
+export async function enqueueReminderMessage(
+  queue: Queue,
+  message: ReminderQueueMessage,
+): Promise<void> {
+  await queue.send(message);
 }

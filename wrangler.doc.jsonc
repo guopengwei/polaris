@@ -31,11 +31,7 @@
     }
   ],
   "queues": {
-    "consumers": [
-      { "queue": "polaris-documents" }
-    ],
-    "producers": [
-      { "queue": "polaris-ai-tasks", "binding": "AI_QUEUE" }
-    ]
+    "consumers": [{ "queue": "polaris-documents" }],
+    "producers": [{ "queue": "polaris-ai-tasks", "binding": "AI_QUEUE" }]
   }
 }

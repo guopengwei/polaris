@@ -18,8 +18,6 @@
     }
   ],
   "queues": {
-    "consumers": [
-      { "queue": "polaris-ai-tasks" }
-    ]
+    "consumers": [{ "queue": "polaris-ai-tasks" }]
   }
 }

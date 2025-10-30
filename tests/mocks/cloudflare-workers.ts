@@ -1,4 +1,6 @@
-const env: Env = (globalThis as any).__CLOUDFLARE_ENV__;
+const env: Env | undefined = (
+  globalThis as typeof globalThis & { __CLOUDFLARE_ENV__?: Env }
+).__CLOUDFLARE_ENV__;
 
 if (!env) {
   throw new Error(

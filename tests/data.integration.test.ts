@@ -1,6 +1,5 @@
-import { describe, expect, it, beforeAll, afterAll } from "vitest";
-
 import { and, eq } from "drizzle-orm";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import {
   account,
@@ -43,11 +42,14 @@ describe("data migrations", () => {
       where: eq(patientProfiles.patientId, "nt2AZZSr3ci6OWUpEG38f7GZwUBJ01CZ"),
     });
     expect(profile?.primaryDiagnosis).toMatch(/colorectal cancer/i);
+    if (!profile) {
+      throw new Error("Patient profile not seeded");
+    }
 
     const caregivers = await db
       .select()
       .from(careTeamMembers)
-      .where(eq(careTeamMembers.patientId, profile!.patientId));
+      .where(eq(careTeamMembers.patientId, profile.patientId));
     expect(caregivers).toHaveLength(1);
     expect(caregivers[0]?.memberEmail).toBe("caregiver@example.com");
   });

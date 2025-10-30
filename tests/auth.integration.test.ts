@@ -1,5 +1,4 @@
-import { beforeAll, afterAll, describe, expect, it, vi } from "vitest";
-
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { createTestContext } from "./utils/test-env";
 
 describe("auth integration", () => {
@@ -12,7 +11,9 @@ describe("auth integration", () => {
     dispose = context.dispose;
 
     vi.resetModules();
-    (globalThis as any).__CLOUDFLARE_ENV__ = context.env;
+    (
+      globalThis as typeof globalThis & { __CLOUDFLARE_ENV__?: Env }
+    ).__CLOUDFLARE_ENV__ = context.env;
 
     ({ serverAuth } = await import("~/lib/auth/auth.server"));
   });
@@ -20,7 +21,8 @@ describe("auth integration", () => {
   afterAll(() => {
     dispose?.();
     vi.resetModules();
-    delete (globalThis as any).__CLOUDFLARE_ENV__;
+    delete (globalThis as typeof globalThis & { __CLOUDFLARE_ENV__?: Env })
+      .__CLOUDFLARE_ENV__;
   });
 
   it("signs in seeded admin user and returns active session list", async () => {
@@ -39,10 +41,14 @@ describe("auth integration", () => {
     expect(cookieHeader).toBeTruthy();
 
     const sessionHeaders = new Headers({ cookie: cookieHeader ?? "" });
-    const sessions = await serverAuth.api.listSessions({ headers: sessionHeaders });
+    const sessions = await serverAuth.api.listSessions({
+      headers: sessionHeaders,
+    });
     expect(sessions.length).toBeGreaterThan(0);
     expect(
-      sessions.some((session) => session.userId === "F9CgW4v5USKvUNTIGBiafa6xrgDjaOhS"),
+      sessions.some(
+        (session) => session.userId === "F9CgW4v5USKvUNTIGBiafa6xrgDjaOhS",
+      ),
     ).toBe(true);
   });
 

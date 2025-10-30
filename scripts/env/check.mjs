@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 
-import { readFile } from "node:fs/promises";
 import { existsSync } from "node:fs";
+import { readFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -96,7 +96,9 @@ async function main() {
   }
 
   if (extraKeys.length > 0) {
-    console.warn("⚠️  Extra keys found in .dev.vars that are not in the manifest:");
+    console.warn(
+      "⚠️  Extra keys found in .dev.vars that are not in the manifest:",
+    );
     for (const key of extraKeys) {
       console.warn(`  - ${key}`);
     }

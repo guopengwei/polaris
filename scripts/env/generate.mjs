@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 
 import { readFile, writeFile } from "node:fs/promises";
-import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 
 /**
  * Generates `.dev.vars.example` from `config/env.manifest.json`.
@@ -78,7 +78,7 @@ async function main() {
   const lines = [
     "# Polaris local development variables",
     "# Generated via `pnpm env:generate` from config/env.manifest.json.",
-    "# Copy to \".dev.vars\" and update the placeholder values.",
+    '# Copy to ".dev.vars" and update the placeholder values.',
     "",
   ];
 
