@@ -1,26 +1,23 @@
 import { randomUUID } from "node:crypto";
-import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
-import { eq } from "drizzle-orm";
 import type { MessageBatch } from "@cloudflare/workers-types";
-
+import type { AiWorkerEnv } from "@workers/ai";
 import type { ApiWorkerEnv } from "@workers/api";
 import type { DocumentWorkerEnv } from "@workers/doc";
-import type { AiWorkerEnv } from "@workers/ai";
-
+import {
+  type AiQueueMessage,
+  assertAiQueueMessage,
+  assertDocumentMessage,
+  type DocumentQueueMessage,
+} from "@workers/shared/queues";
+import { eq } from "drizzle-orm";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import {
   aiTaskOutputs,
   documentInsights,
   documentProcessingJobs,
   documents,
 } from "~/lib/database/schema";
-
 import { createTestContext } from "./utils/test-env";
-import {
-  assertAiQueueMessage,
-  assertDocumentMessage,
-  type AiQueueMessage,
-  type DocumentQueueMessage,
-} from "@workers/shared/queues";
 
 type ApiWorkerModule = typeof import("@workers/api");
 type DocWorkerModule = typeof import("@workers/doc");
@@ -59,15 +56,15 @@ function createMessageBatch<T>(items: T[]): MessageBatch<T> {
 }
 
 describe("worker mesh integration", () => {
-let env: Awaited<ReturnType<typeof createTestContext>>["env"];
-let db: Awaited<ReturnType<typeof createTestContext>>["db"];
-let queues: Awaited<ReturnType<typeof createTestContext>>["queues"];
-let dispose: () => void;
-let apiWorker: ApiWorkerModule["default"];
-let docWorker: DocWorkerModule["default"];
-let aiWorker: AiWorkerModule["default"];
-let originalFetch: typeof fetch | undefined;
-let geminiFetchMock: ReturnType<typeof vi.fn>;
+  let env: Awaited<ReturnType<typeof createTestContext>>["env"];
+  let db: Awaited<ReturnType<typeof createTestContext>>["db"];
+  let queues: Awaited<ReturnType<typeof createTestContext>>["queues"];
+  let dispose: () => void;
+  let apiWorker: ApiWorkerModule["default"];
+  let docWorker: DocWorkerModule["default"];
+  let aiWorker: AiWorkerModule["default"];
+  let originalFetch: typeof fetch | undefined;
+  let geminiFetchMock: ReturnType<typeof vi.fn>;
 
   beforeAll(async () => {
     const context = await createTestContext();
@@ -127,12 +124,15 @@ let geminiFetchMock: ReturnType<typeof vi.fn>;
   });
 
   it("processes a document ingestion roundtrip", async () => {
-    const sampleDocumentBody = Array.from({ length: 40 }, (_, index) =>
-      `Section ${index + 1}: Patient exhibits stable vitals with therapy adjustment notes.`,
+    const sampleDocumentBody = Array.from(
+      { length: 40 },
+      (_, index) =>
+        `Section ${index + 1}: Patient exhibits stable vitals with therapy adjustment notes.`,
     ).join("\n\n");
     const encoder = new TextEncoder();
     const documentBytes = encoder.encode(sampleDocumentBody);
-    const checksum = "45dbede5b81f1f38c8084f9ce010c47a5f8479c769e4aa8764f9715bd2b3c3fb";
+    const checksum =
+      "45dbede5b81f1f38c8084f9ce010c47a5f8479c769e4aa8764f9715bd2b3c3fb";
 
     const documentPayload = {
       patientId: "nt2AZZSr3ci6OWUpEG38f7GZwUBJ01CZ",
@@ -156,28 +156,48 @@ let geminiFetchMock: ReturnType<typeof vi.fn>;
     });
 
     const execution = createExecutionContext();
-    const response = await apiWorker.fetch(request, env as unknown as ApiWorkerEnv, execution);
+    const response = await apiWorker.fetch(
+      request,
+      env as unknown as ApiWorkerEnv,
+      execution,
+    );
     await execution.flush();
 
     expect(response.status).toBe(201);
-    const body = (await response.json()) as { documentId: string; jobId: string };
+    const body = (await response.json()) as {
+      documentId: string;
+      jobId: string;
+    };
     expect(body.documentId).toBeDefined();
     expect(body.jobId).toBeDefined();
 
-    const documentMessages = queues.document.drain().map((message) =>
-      assertDocumentMessage(message),
-    );
+    const documentMessages = queues.document
+      .drain()
+      .map((message) => assertDocumentMessage(message));
     expect(documentMessages).toHaveLength(1);
 
     const docBatch = createMessageBatch<DocumentQueueMessage>(documentMessages);
-    await docWorker.queue(docBatch, env as unknown as DocumentWorkerEnv, createExecutionContext());
+    await docWorker.queue(
+      docBatch,
+      env as unknown as DocumentWorkerEnv,
+      createExecutionContext(),
+    );
 
-    const aiMessages = queues.ai.drain().map((message) => assertAiQueueMessage(message));
+    const aiMessages = queues.ai
+      .drain()
+      .map((message) => assertAiQueueMessage(message));
     expect(aiMessages).toHaveLength(1);
-    const aiMessage = aiMessages[0]!;
+    const aiMessage = aiMessages[0];
+    if (!aiMessage) {
+      throw new Error("AI queue did not receive a message");
+    }
 
     const aiBatch = createMessageBatch<AiQueueMessage>(aiMessages);
-    await aiWorker.queue(aiBatch, env as unknown as AiWorkerEnv, createExecutionContext());
+    await aiWorker.queue(
+      aiBatch,
+      env as unknown as AiWorkerEnv,
+      createExecutionContext(),
+    );
 
     const [dbDocument] = await db
       .select()
@@ -209,10 +229,15 @@ let geminiFetchMock: ReturnType<typeof vi.fn>;
       .from(aiTaskOutputs)
       .where(eq(aiTaskOutputs.taskId, aiMessage.taskId));
     expect(taskOutput?.artifactType).toBe("summary");
-    const taskResult = JSON.parse(taskOutput?.result ?? "{}") as { summary?: string; cached?: boolean };
+    const taskResult = JSON.parse(taskOutput?.result ?? "{}") as {
+      summary?: string;
+      cached?: boolean;
+    };
     expect(taskResult.summary).toContain("Mocked Gemini summary");
 
-    const getRequest = new Request(`https://api.test/v1/documents/${body.documentId}`);
+    const getRequest = new Request(
+      `https://api.test/v1/documents/${body.documentId}`,
+    );
     const getResponse = await apiWorker.fetch(
       getRequest,
       env as unknown as ApiWorkerEnv,

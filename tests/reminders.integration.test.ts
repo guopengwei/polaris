@@ -1,0 +1,415 @@
+import { randomUUID } from "node:crypto";
+import type { MessageBatch } from "@cloudflare/workers-types";
+import type { NotificationWorkerEnv } from "@workers/notifications";
+import {
+  assertReminderQueueMessage,
+  createReminderQueueMessage,
+} from "@workers/shared/queues";
+import { eq } from "drizzle-orm";
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { reminderDeliveries, reminderSchedules } from "~/lib/database/schema";
+import {
+  calculateNextRun,
+  parseChannels,
+  serialiseChannels,
+} from "~/lib/services/patient-reminders";
+import { createTestContext } from "./utils/test-env";
+
+type TestContext = Awaited<ReturnType<typeof createTestContext>>;
+type ReminderServicesModule =
+  typeof import("~/lib/services/patient-reminders.server");
+type NotificationWorkerModule = typeof import("@workers/notifications");
+type PatientDashboardModule =
+  typeof import("~/lib/services/patient-dashboard.server");
+
+const PATIENT_ID = "nt2AZZSr3ci6OWUpEG38f7GZwUBJ01CZ";
+
+let context: TestContext;
+let reminderServices: ReminderServicesModule;
+let notificationWorkerModule: NotificationWorkerModule;
+let patientDashboardModule: PatientDashboardModule;
+let env: NotificationWorkerEnv;
+
+beforeAll(async () => {
+  context = await createTestContext();
+  (
+    globalThis as typeof globalThis & { __CLOUDFLARE_ENV__?: Env }
+  ).__CLOUDFLARE_ENV__ = context.env;
+  reminderServices = await import("~/lib/services/patient-reminders.server");
+  notificationWorkerModule = (await import(
+    "@workers/notifications"
+  )) as NotificationWorkerModule;
+  patientDashboardModule = await import(
+    "~/lib/services/patient-dashboard.server"
+  );
+  env = context.env as NotificationWorkerEnv;
+});
+
+afterAll(() => {
+  delete (globalThis as typeof globalThis & { __CLOUDFLARE_ENV__?: Env })
+    .__CLOUDFLARE_ENV__;
+  context.dispose();
+});
+
+beforeEach(async () => {
+  const { db, queues } = context;
+  await db.delete(reminderDeliveries).run();
+  await db.delete(reminderSchedules).run();
+  queues.notification.drain();
+});
+
+function createExecutionContext() {
+  const tasks: Promise<unknown>[] = [];
+  const execution: ExecutionContext & { flush(): Promise<void> } = {
+    waitUntil(promise: Promise<unknown>) {
+      tasks.push(promise);
+    },
+    passThroughOnException() {
+      // noop in tests
+    },
+    async flush() {
+      await Promise.all(tasks);
+    },
+  } as ExecutionContext & { flush(): Promise<void> };
+  return execution;
+}
+
+function createMessageBatch<T>(items: T[]): MessageBatch<T> {
+  return {
+    queue: "test-queue",
+    messages: items.map((body) => ({
+      id: randomUUID(),
+      timestamp: new Date(),
+      attempts: 0,
+      body,
+      ack() {},
+      retry() {},
+    })),
+    ackAll() {},
+    retryAll() {},
+  } as MessageBatch<T>;
+}
+
+describe("patient reminder services", () => {
+  it("creates or updates reminder schedules with next run calculation", async () => {
+    const { updateReminderSettings } = reminderServices;
+    const { db } = context;
+
+    const settings = await updateReminderSettings(PATIENT_ID, {
+      enabled: true,
+      cadence: "daily",
+      sendMinutes: 480,
+      timezone: "UTC",
+      channels: ["email", "sms"],
+    });
+
+    expect(settings.enabled).toBe(true);
+    expect(settings.channels).toEqual(["email", "sms"]);
+    expect(settings.nextRunAt).toBeTruthy();
+
+    const [schedule] = await db
+      .select()
+      .from(reminderSchedules)
+      .where(eq(reminderSchedules.patientId, PATIENT_ID))
+      .limit(1);
+
+    expect(schedule).toBeDefined();
+    expect(schedule?.active).toBe(true);
+    expect(parseChannels(schedule?.channels)).toEqual(["email", "sms"]);
+    expect(schedule?.nextRunAt).not.toBeNull();
+    expect(schedule?.sendMinutes).toBe(480);
+  });
+
+  it("preserves previous channels when disabling reminders with empty selection", async () => {
+    const { updateReminderSettings } = reminderServices;
+    const { db } = context;
+
+    const initial = await updateReminderSettings(PATIENT_ID, {
+      enabled: true,
+      cadence: "weekly",
+      sendMinutes: 600,
+      timezone: "UTC",
+      channels: ["email", "push"],
+    });
+
+    expect(initial.channels).toEqual(["email", "push"]);
+
+    const updated = await updateReminderSettings(PATIENT_ID, {
+      enabled: false,
+      cadence: "weekly",
+      sendMinutes: 600,
+      timezone: "UTC",
+      channels: [],
+    });
+
+    expect(updated.enabled).toBe(false);
+    expect(updated.channels).toEqual(["email", "push"]);
+    expect(updated.nextRunAt).toBeNull();
+
+    const [schedule] = await db
+      .select()
+      .from(reminderSchedules)
+      .where(eq(reminderSchedules.patientId, PATIENT_ID))
+      .limit(1);
+
+    expect(schedule?.active).toBe(false);
+    expect(parseChannels(schedule?.channels)).toEqual(["email", "push"]);
+    expect(schedule?.nextRunAt).toBeNull();
+  });
+
+  it("returns reminder state with deliveries and defaults", async () => {
+    const { getReminderState } = reminderServices;
+    const { db } = context;
+    const scheduleId = "rem_sched_test";
+    const now = new Date();
+
+    await db.insert(reminderSchedules).values({
+      id: scheduleId,
+      patientId: PATIENT_ID,
+      scheduleType: "daily_digest",
+      cadence: "daily",
+      sendMinutes: 480,
+      timezone: "UTC",
+      channels: serialiseChannels(["email"]),
+      active: true,
+      nextRunAt: now,
+      lastRunAt: null,
+      metadata: JSON.stringify({ template: "daily_digest_v1" }),
+      createdAt: now,
+      updatedAt: now,
+    });
+
+    await db.insert(reminderDeliveries).values({
+      id: "delivery_001",
+      scheduleId,
+      patientId: PATIENT_ID,
+      channel: "email",
+      status: "sent",
+      scheduledFor: now,
+      sentAt: now,
+      payload: JSON.stringify({ digest: 1 }),
+      error: null,
+      createdAt: now,
+      updatedAt: now,
+    });
+
+    const state = await getReminderState(PATIENT_ID);
+    expect(state.settings.enabled).toBe(true);
+    expect(state.settings.scheduleId).toBe(scheduleId);
+    expect(state.deliveries).toHaveLength(1);
+    const [delivery] = state.deliveries;
+    expect(delivery).toBeDefined();
+    expect(delivery?.status).toBe("sent");
+  });
+});
+
+describe("patient dashboard services", () => {
+  it("returns overview data with seeded metrics", async () => {
+    const { getPatientDashboardOverview } = patientDashboardModule;
+
+    const overview = await getPatientDashboardOverview(PATIENT_ID);
+
+    expect(overview.patient.id).toBe(PATIENT_ID);
+    expect(overview.metrics.totalDocuments).toBeGreaterThanOrEqual(1);
+    expect(overview.recentDocuments.length).toBeGreaterThanOrEqual(1);
+    expect(overview.recentTimeline.length).toBeGreaterThanOrEqual(1);
+    expect(overview.biomarkerHighlights.length).toBeGreaterThanOrEqual(1);
+    expect(overview.assistantSummary).toHaveProperty("activeSession");
+  });
+});
+
+describe("notification worker integration", () => {
+  it("enqueues due schedules and advances the next run", async () => {
+    const { db } = context;
+    const worker = notificationWorkerModule.default;
+
+    const runNow = new Date(Date.now() - 60_000);
+    const scheduleId = "rem_sched_queue";
+    await db.insert(reminderSchedules).values({
+      id: scheduleId,
+      patientId: PATIENT_ID,
+      scheduleType: "daily_digest",
+      cadence: "daily",
+      sendMinutes: 480,
+      timezone: "UTC",
+      channels: serialiseChannels(["email", "sms"]),
+      active: true,
+      nextRunAt: runNow,
+      lastRunAt: null,
+      metadata: JSON.stringify({ template: "daily_digest_v1" }),
+      createdAt: new Date(Date.now() - 120_000),
+      updatedAt: new Date(Date.now() - 120_000),
+    });
+
+    const controller = {
+      scheduledTime: Date.now(),
+      cron: "*/15 * * * *",
+      noRetry() {},
+    } as ScheduledController;
+
+    const execution = createExecutionContext();
+    await worker.scheduled(controller, env, execution);
+    await execution.flush();
+
+    const messages = context.queues.notification
+      .drain()
+      .map((message) => assertReminderQueueMessage(message));
+
+    expect(messages).toHaveLength(2);
+    for (const message of messages) {
+      expect(message.scheduleId).toBe(scheduleId);
+      expect(message.patientId).toBe(PATIENT_ID);
+      expect(message.channels).toHaveLength(1);
+    }
+
+    const deliveries = await db
+      .select()
+      .from(reminderDeliveries)
+      .where(eq(reminderDeliveries.scheduleId, scheduleId));
+
+    expect(deliveries).toHaveLength(2);
+    deliveries.forEach((delivery) => {
+      expect(delivery.status).toBe("queued");
+      expect(delivery.sentAt).toBeNull();
+    });
+
+    const [schedule] = await db
+      .select()
+      .from(reminderSchedules)
+      .where(eq(reminderSchedules.id, scheduleId));
+
+    if (!schedule) {
+      throw new Error("Reminder schedule missing after cron run");
+    }
+
+    expect(schedule.lastRunAt).not.toBeNull();
+    expect(schedule.nextRunAt).not.toBeNull();
+    const lastRunAt =
+      schedule.lastRunAt != null ? new Date(schedule.lastRunAt) : null;
+    const nextRunAt =
+      schedule.nextRunAt != null ? new Date(schedule.nextRunAt) : null;
+    if (lastRunAt && nextRunAt) {
+      const expectedNext = calculateNextRun({
+        cadence: "daily",
+        sendMinutes: schedule.sendMinutes,
+        referenceDate: lastRunAt,
+      });
+      expect(
+        Math.abs(expectedNext.getTime() - nextRunAt.getTime()),
+      ).toBeLessThan(1_000);
+    }
+  });
+
+  it("marks deliveries as sent when queue messages are processed", async () => {
+    const { db } = context;
+    const worker = notificationWorkerModule.default;
+
+    const scheduleId = "rem_sched_queue_process";
+    const deliveryId = "delivery_to_process";
+    const scheduledFor = new Date(Date.now() - 30_000);
+
+    await db.insert(reminderSchedules).values({
+      id: scheduleId,
+      patientId: PATIENT_ID,
+      scheduleType: "daily_digest",
+      cadence: "daily",
+      sendMinutes: 480,
+      timezone: "UTC",
+      channels: serialiseChannels(["email"]),
+      active: true,
+      nextRunAt: scheduledFor,
+      lastRunAt: scheduledFor,
+      metadata: JSON.stringify({ template: "daily_digest_v1" }),
+      createdAt: scheduledFor,
+      updatedAt: scheduledFor,
+    });
+
+    await db.insert(reminderDeliveries).values({
+      id: deliveryId,
+      scheduleId,
+      patientId: PATIENT_ID,
+      channel: "email",
+      status: "queued",
+      scheduledFor,
+      sentAt: null,
+      payload: JSON.stringify({ digest: 1 }),
+      error: null,
+      createdAt: scheduledFor,
+      updatedAt: scheduledFor,
+    });
+
+    const message = createReminderQueueMessage({
+      deliveryId,
+      scheduleId,
+      patientId: PATIENT_ID,
+      cadence: "daily",
+      channels: ["email"],
+      scheduledFor: Math.floor(scheduledFor.getTime() / 1000),
+      metadata: { template: "daily_digest_v1" },
+    });
+
+    const batch = createMessageBatch([message]);
+    const execution = createExecutionContext();
+    await worker.queue(batch, env, execution);
+    await execution.flush();
+
+    const [delivery] = await db
+      .select()
+      .from(reminderDeliveries)
+      .where(eq(reminderDeliveries.id, deliveryId));
+
+    expect(delivery?.status).toBe("sent");
+    expect(delivery?.sentAt).not.toBeNull();
+  });
+
+  it("disables schedules that have no valid channels", async () => {
+    const { db } = context;
+    const worker = notificationWorkerModule.default;
+    const scheduleId = "rem_sched_disable";
+
+    await db.insert(reminderSchedules).values({
+      id: scheduleId,
+      patientId: PATIENT_ID,
+      scheduleType: "daily_digest",
+      cadence: "daily",
+      sendMinutes: 480,
+      timezone: "UTC",
+      channels: "[]",
+      active: true,
+      nextRunAt: new Date(Date.now() - 60_000),
+      lastRunAt: null,
+      metadata: JSON.stringify({ template: "daily_digest_v1" }),
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    });
+
+    const controller = {
+      scheduledTime: Date.now(),
+      cron: "*/15 * * * *",
+      noRetry() {},
+    } as ScheduledController;
+
+    const execution = createExecutionContext();
+    await worker.scheduled(controller, env, execution);
+    await execution.flush();
+
+    const [schedule] = await db
+      .select()
+      .from(reminderSchedules)
+      .where(eq(reminderSchedules.id, scheduleId));
+
+    if (!schedule) {
+      throw new Error("Reminder schedule missing after disable");
+    }
+
+    expect(schedule.active).toBe(false);
+    expect(schedule.updatedAt).not.toBeNull();
+
+    const deliveries = await db
+      .select()
+      .from(reminderDeliveries)
+      .where(eq(reminderDeliveries.scheduleId, scheduleId));
+
+    expect(deliveries).toHaveLength(0);
+  });
+});
