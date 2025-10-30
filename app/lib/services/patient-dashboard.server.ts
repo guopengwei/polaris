@@ -1,0 +1,611 @@
+import { and, desc, eq, gte, inArray, sql } from "drizzle-orm";
+
+import { db } from "~/lib/database/db.server";
+import {
+  assistantSessions,
+  assistantUsageDaily,
+  biomarkerResults,
+  careTeamMembers,
+  documentAuditEntries,
+  documentEntities,
+  documentInsights,
+  documentProcessingJobs,
+  documents,
+  patientProfiles,
+  patientSelfReports,
+  timelineEvents,
+} from "~/lib/database/schema";
+
+type DocumentJobStatus = (typeof documentProcessingJobs.$inferSelect)["status"];
+type DocumentPriority = (typeof documents.$inferSelect)["priority"];
+type DocumentStatus = (typeof documents.$inferSelect)["status"];
+type AssistantSession = typeof assistantSessions.$inferSelect;
+type AssistantUsageRow = typeof assistantUsageDaily.$inferSelect;
+type CareTeamMember = typeof careTeamMembers.$inferSelect;
+
+export type PatientDocumentSummary = {
+  id: string;
+  title: string | null;
+  documentType: string | null;
+  sourceType: string;
+  status: DocumentStatus;
+  priority: DocumentPriority;
+  uploadedAt: string;
+  storageKey: string;
+  checksum: string;
+  latestJob?: {
+    id: string;
+    status: DocumentJobStatus;
+    queuedAt: string;
+    completedAt: string | null;
+    attempts: number;
+    lastError: string | null;
+  };
+  insight?: {
+    summary: string | null;
+    highlights: string[];
+    tokenCount: number | null;
+  };
+};
+
+export type PatientTimelineEvent = {
+  id: string;
+  eventType: string;
+  eventDate: string;
+  title: string;
+  description: string;
+  documentId: string | null;
+};
+
+export type PatientBiomarkerReading = {
+  id: string;
+  biomarker: string;
+  value: number;
+  unit: string;
+  referenceMin: number | null;
+  referenceMax: number | null;
+  isFlagged: boolean;
+  observedAt: string;
+  documentId: string | null;
+};
+
+export type PatientSelfReport = {
+  id: string;
+  recordedAt: string;
+  category: string;
+  symptom: string | null;
+  severity: string | null;
+  notes: string | null;
+};
+
+export type PatientOverviewMetrics = {
+  totalDocuments: number;
+  pendingDocuments: number;
+  readyDocuments: number;
+  activeCareTeam: number;
+  upcomingEvents: number;
+  trackedBiomarkers: number;
+  assistantPromptsThisWeek: number;
+  assistantResponsesThisWeek: number;
+};
+
+export type PatientOverviewData = {
+  patient: {
+    id: string;
+    name: string;
+    preferredName: string | null;
+  };
+  metrics: PatientOverviewMetrics;
+  recentDocuments: PatientDocumentSummary[];
+  recentTimeline: PatientTimelineEvent[];
+  biomarkerHighlights: PatientBiomarkerReading[];
+  selfReportHighlights: PatientSelfReport[];
+  assistantSummary: {
+    lastSessionAt: string | null;
+    activeSession: boolean;
+  };
+};
+
+type DocumentsQueryOptions = {
+  limit?: number;
+  status?: DocumentStatus;
+};
+
+function toEpochMillis(value: unknown) {
+  if (value == null) return null;
+  if (typeof value === "number") {
+    return value < 1_000_000_000_000 ? value * 1000 : value;
+  }
+  if (typeof value === "string") {
+    const numeric = Number(value);
+    if (!Number.isNaN(numeric)) {
+      return numeric < 1_000_000_000_000 ? numeric * 1000 : numeric;
+    }
+    const parsed = Date.parse(value);
+    if (!Number.isNaN(parsed)) {
+      return parsed;
+    }
+  }
+  if (value instanceof Date) {
+    return value.getTime();
+  }
+  return null;
+}
+
+function toIsoString(value: unknown) {
+  const epochMillis = toEpochMillis(value);
+  return epochMillis ? new Date(epochMillis).toISOString() : null;
+}
+
+function safeParseJson<T>(value: string | null | undefined): T | null {
+  if (!value) return null;
+  try {
+    return JSON.parse(value) as T;
+  } catch (error) {
+    console.warn("Failed to parse JSON payload", { error });
+    return null;
+  }
+}
+
+function reduceLatestJobs(
+  rows: Array<{
+    id: string;
+    documentId: string;
+    status: DocumentJobStatus;
+    queuedAt: Date | number | string | null;
+    completedAt: Date | number | string | null;
+    attempts: number;
+    lastError: string | null;
+  }>,
+) {
+  const map = new Map<string, PatientDocumentSummary["latestJob"]>();
+  for (const row of rows) {
+    if (map.has(row.documentId)) {
+      continue;
+    }
+    map.set(row.documentId, {
+      id: row.id,
+      status: row.status,
+      queuedAt: toIsoString(row.queuedAt) ?? new Date().toISOString(),
+      completedAt: toIsoString(row.completedAt),
+      attempts: row.attempts,
+      lastError: row.lastError,
+    });
+  }
+  return map;
+}
+
+function reduceInsights(
+  rows: Array<{
+    documentId: string;
+    summary: string | null;
+    highlights: string | null;
+    tokenCount: number | null;
+  }>,
+) {
+  const map = new Map<string, PatientDocumentSummary["insight"]>();
+  for (const row of rows) {
+    if (map.has(row.documentId)) {
+      continue;
+    }
+    map.set(row.documentId, {
+      summary: row.summary,
+      highlights: safeParseJson<string[]>(row.highlights) ?? [],
+      tokenCount: row.tokenCount,
+    });
+  }
+  return map;
+}
+
+export async function getPatientDocuments(
+  patientId: string,
+  { limit = 50, status }: DocumentsQueryOptions = {},
+): Promise<PatientDocumentSummary[]> {
+  const baseWhere = eq(documents.patientId, patientId);
+  const where = status
+    ? and(baseWhere, eq(documents.status, status))
+    : baseWhere;
+
+  const rows = await db.query.documents.findMany({
+    where,
+    orderBy: (document, { desc: orderDesc }) => [
+      orderDesc(document.uploadedAt),
+      orderDesc(document.createdAt),
+    ],
+    limit,
+  });
+
+  if (rows.length === 0) {
+    return [];
+  }
+
+  const documentIds = rows.map((row) => row.id);
+
+  const [jobRows, insightRows] = await Promise.all([
+    db
+      .select({
+        id: documentProcessingJobs.id,
+        documentId: documentProcessingJobs.documentId,
+        status: documentProcessingJobs.status,
+        queuedAt: documentProcessingJobs.queuedAt,
+        completedAt: documentProcessingJobs.completedAt,
+        attempts: documentProcessingJobs.attempts,
+        lastError: documentProcessingJobs.lastError,
+      })
+      .from(documentProcessingJobs)
+      .where(inArray(documentProcessingJobs.documentId, documentIds))
+      .orderBy(desc(documentProcessingJobs.queuedAt)),
+    db
+      .select({
+        documentId: documentInsights.documentId,
+        summary: documentInsights.summary,
+        highlights: documentInsights.highlights,
+        tokenCount: documentInsights.tokenCount,
+      })
+      .from(documentInsights)
+      .where(inArray(documentInsights.documentId, documentIds)),
+  ]);
+
+  const latestJobMap = reduceLatestJobs(jobRows);
+  const insightMap = reduceInsights(insightRows);
+
+  return rows.map((row) => ({
+    id: row.id,
+    title: row.title,
+    documentType: row.documentType,
+    sourceType: row.sourceType,
+    status: row.status,
+    priority: row.priority,
+    uploadedAt:
+      toIsoString(row.uploadedAt) ?? new Date(row.createdAt).toISOString(),
+    storageKey: row.storageKey,
+    checksum: row.checksum,
+    latestJob: latestJobMap.get(row.id),
+    insight: insightMap.get(row.id),
+  }));
+}
+
+export async function getPatientDocumentDetail(
+  patientId: string,
+  documentId: string,
+) {
+  const document = await db.query.documents.findFirst({
+    where: and(
+      eq(documents.id, documentId),
+      eq(documents.patientId, patientId),
+    ),
+  });
+
+  if (!document) {
+    return null;
+  }
+
+  const [jobs, insight, auditTrail, entities] = await Promise.all([
+    db
+      .select({
+        id: documentProcessingJobs.id,
+        status: documentProcessingJobs.status,
+        jobType: documentProcessingJobs.jobType,
+        priority: documentProcessingJobs.priority,
+        queuedAt: documentProcessingJobs.queuedAt,
+        startedAt: documentProcessingJobs.startedAt,
+        completedAt: documentProcessingJobs.completedAt,
+        attempts: documentProcessingJobs.attempts,
+        lastError: documentProcessingJobs.lastError,
+      })
+      .from(documentProcessingJobs)
+      .where(
+        and(
+          eq(documentProcessingJobs.documentId, documentId),
+          eq(documentProcessingJobs.patientId, patientId),
+        ),
+      )
+      .orderBy(desc(documentProcessingJobs.queuedAt)),
+    db.query.documentInsights.findFirst({
+      where: eq(documentInsights.documentId, documentId),
+    }),
+    db.query.documentAuditEntries.findMany({
+      where: eq(documentAuditEntries.documentId, documentId),
+      orderBy: (entry, { desc: orderDesc }) => [orderDesc(entry.createdAt)],
+    }),
+    db.query.documentEntities.findMany({
+      where: eq(documentEntities.documentId, documentId),
+    }),
+  ]);
+
+  const insightHighlights = insight?.highlights
+    ? (safeParseJson<string[]>(insight.highlights) ?? [])
+    : [];
+
+  const normalizedDocument = {
+    ...document,
+    uploadedAt: toIsoString(document.uploadedAt),
+    archivedAt: toIsoString(document.archivedAt),
+    createdAt: toIsoString(document.createdAt),
+    updatedAt: toIsoString(document.updatedAt),
+  };
+
+  return {
+    document: normalizedDocument,
+    jobs: jobs.map((job) => ({
+      ...job,
+      queuedAt: toIsoString(job.queuedAt),
+      startedAt: toIsoString(job.startedAt),
+      completedAt: toIsoString(job.completedAt),
+    })),
+    insight: insight
+      ? {
+          ...insight,
+          highlights: insightHighlights,
+          createdAt: toIsoString(insight.createdAt),
+          updatedAt: toIsoString(insight.updatedAt),
+        }
+      : null,
+    auditTrail: auditTrail.map((entry) => ({
+      ...entry,
+      createdAt: toIsoString(entry.createdAt),
+    })),
+    entities: entities.map((entity) => ({
+      ...entity,
+      createdAt: toIsoString(entity.createdAt),
+      updatedAt: toIsoString(entity.updatedAt),
+    })),
+  };
+}
+
+export async function getPatientTimeline(
+  patientId: string,
+  { limit = 50 }: { limit?: number } = {},
+): Promise<PatientTimelineEvent[]> {
+  const rows = await db.query.timelineEvents.findMany({
+    where: eq(timelineEvents.patientId, patientId),
+    orderBy: (event, { desc: orderDesc }) => [
+      orderDesc(event.eventDate),
+      orderDesc(event.createdAt),
+    ],
+    limit,
+  });
+
+  return rows.map((row) => ({
+    id: row.id,
+    eventType: row.eventType,
+    eventDate: row.eventDate,
+    title: row.title,
+    description: row.description,
+    documentId: row.documentId,
+  }));
+}
+
+export async function getPatientBiomarkers(
+  patientId: string,
+  { limit = 100 }: { limit?: number } = {},
+): Promise<PatientBiomarkerReading[]> {
+  const rows = await db.query.biomarkerResults.findMany({
+    where: eq(biomarkerResults.patientId, patientId),
+    orderBy: (result, { desc: orderDesc }) => [
+      orderDesc(result.observedAt),
+      orderDesc(result.createdAt),
+    ],
+    limit,
+  });
+
+  return rows.map((row) => ({
+    id: row.id,
+    biomarker: row.biomarker,
+    value: row.value,
+    unit: row.unit,
+    referenceMin: row.referenceMin,
+    referenceMax: row.referenceMax,
+    isFlagged: Boolean(row.isFlagged),
+    observedAt: row.observedAt,
+    documentId: row.documentId,
+  }));
+}
+
+export async function getPatientSelfReports(
+  patientId: string,
+  { limit = 30 }: { limit?: number } = {},
+): Promise<PatientSelfReport[]> {
+  const rows = await db.query.patientSelfReports.findMany({
+    where: eq(patientSelfReports.patientId, patientId),
+    orderBy: (report, { desc: orderDesc }) => [
+      orderDesc(report.recordedAt),
+      orderDesc(report.createdAt),
+    ],
+    limit,
+  });
+
+  return rows.map((row) => ({
+    id: row.id,
+    recordedAt: row.recordedAt,
+    category: row.category,
+    symptom: row.symptom,
+    severity: row.severity,
+    notes: row.notes,
+  }));
+}
+
+function computeAssistantTotals(rows: AssistantUsageRow[]) {
+  return rows.reduce(
+    (acc, row) => {
+      acc.prompts += row.prompts ?? 0;
+      acc.responses += row.responses ?? 0;
+      return acc;
+    },
+    { prompts: 0, responses: 0 },
+  );
+}
+
+function countActiveCareTeam(rows: CareTeamMember[]) {
+  return rows.filter((member) => member.status === "active").length;
+}
+
+function countUpcomingEvents(rows: Array<{ eventDate: string }>) {
+  const today = new Date().toISOString().slice(0, 10);
+  return rows.filter((event) => event.eventDate >= today).length;
+}
+
+function uniqueBiomarkers(rows: Array<{ biomarker: string }>) {
+  return new Set(rows.map((row) => row.biomarker)).size;
+}
+
+function calculateStartOfWeek(): string {
+  const now = new Date();
+  const day = now.getUTCDay();
+  const diff = now.getUTCDate() - day;
+  const start = new Date(
+    Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), diff),
+  );
+  return start.toISOString().slice(0, 10);
+}
+
+export async function getPatientDashboardOverview(
+  patientId: string,
+): Promise<PatientOverviewData> {
+  const startOfWeek = calculateStartOfWeek();
+
+  const [
+    profile,
+    recentDocuments,
+    timeline,
+    biomarkers,
+    selfReports,
+    careTeam,
+    assistantUsage,
+    assistantSession,
+    documentMetrics,
+  ] = await Promise.all([
+    db.query.patientProfiles.findFirst({
+      where: eq(patientProfiles.patientId, patientId),
+    }),
+    getPatientDocuments(patientId, { limit: 6 }),
+    getPatientTimeline(patientId, { limit: 6 }),
+    getPatientBiomarkers(patientId, { limit: 6 }),
+    getPatientSelfReports(patientId, { limit: 3 }),
+    db.query.careTeamMembers.findMany({
+      where: eq(careTeamMembers.patientId, patientId),
+    }),
+    db
+      .select()
+      .from(assistantUsageDaily)
+      .where(
+        and(
+          eq(assistantUsageDaily.patientId, patientId),
+          gte(assistantUsageDaily.usageDate, startOfWeek),
+        ),
+      ),
+    db.query.assistantSessions.findFirst({
+      where: and(
+        eq(assistantSessions.patientId, patientId),
+        eq(assistantSessions.status, "active"),
+      ),
+      orderBy: (session, { desc: orderDesc }) => [
+        orderDesc(session.lastActiveAt),
+      ],
+    }),
+    db
+      .select({
+        total: sql<number>`count(*)`,
+        pending: sql<number>`sum(CASE WHEN ${documents.status} in ('pending','processing') THEN 1 ELSE 0 END)`,
+        ready: sql<number>`sum(CASE WHEN ${documents.status} = 'ready' THEN 1 ELSE 0 END)`,
+      })
+      .from(documents)
+      .where(eq(documents.patientId, patientId)),
+  ]);
+
+  const metricsRow = documentMetrics.at(0);
+  const total = metricsRow?.total ?? 0;
+  const pending = metricsRow?.pending ?? 0;
+  const ready = metricsRow?.ready ?? 0;
+  const assistantTotals = computeAssistantTotals(assistantUsage);
+
+  return {
+    patient: {
+      id: patientId,
+      name: profile?.preferredName ?? "",
+      preferredName: profile?.preferredName ?? null,
+    },
+    metrics: {
+      totalDocuments: total,
+      pendingDocuments: pending,
+      readyDocuments: ready,
+      activeCareTeam: countActiveCareTeam(careTeam),
+      upcomingEvents: countUpcomingEvents(timeline),
+      trackedBiomarkers: uniqueBiomarkers(biomarkers),
+      assistantPromptsThisWeek: assistantTotals.prompts,
+      assistantResponsesThisWeek: assistantTotals.responses,
+    },
+    recentDocuments,
+    recentTimeline: timeline,
+    biomarkerHighlights: biomarkers,
+    selfReportHighlights: selfReports,
+    assistantSummary: {
+      lastSessionAt: assistantSession
+        ? toIsoString((assistantSession as AssistantSession).lastActiveAt)
+        : null,
+      activeSession: Boolean(assistantSession),
+    },
+  };
+}
+
+export async function getAssistantSummary(patientId: string) {
+  const startOfWeek = calculateStartOfWeek();
+  const [usageRows, session] = await Promise.all([
+    db
+      .select()
+      .from(assistantUsageDaily)
+      .where(
+        and(
+          eq(assistantUsageDaily.patientId, patientId),
+          gte(assistantUsageDaily.usageDate, startOfWeek),
+        ),
+      ),
+    db.query.assistantSessions.findFirst({
+      where: and(
+        eq(assistantSessions.patientId, patientId),
+        eq(assistantSessions.status, "active"),
+      ),
+      orderBy: (entry, { desc: orderDesc }) => [orderDesc(entry.lastActiveAt)],
+    }),
+  ]);
+
+  const totals = computeAssistantTotals(usageRows);
+
+  return {
+    active: Boolean(session),
+    lastSessionAt: session
+      ? toIsoString((session as AssistantSession).lastActiveAt)
+      : null,
+    promptsThisWeek: totals.prompts,
+    responsesThisWeek: totals.responses,
+  };
+}
+
+export async function getDocumentStatusSummary(patientId: string) {
+  const rows = await db
+    .select({
+      status: documents.status,
+      count: sql<number>`count(*)`,
+    })
+    .from(documents)
+    .where(eq(documents.patientId, patientId))
+    .groupBy(documents.status);
+
+  const perStatus: Record<DocumentStatus, number> = {
+    pending: 0,
+    processing: 0,
+    ready: 0,
+    failed: 0,
+    archived: 0,
+  };
+
+  let total = 0;
+  for (const row of rows) {
+    const key = row.status as DocumentStatus;
+    const value = row.count ?? 0;
+    perStatus[key] = value;
+    total += value;
+  }
+
+  return { total, perStatus };
+}

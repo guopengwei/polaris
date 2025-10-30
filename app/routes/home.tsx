@@ -1,4 +1,9 @@
-import { ListTodoIcon, type LucideIcon, UserCogIcon } from "lucide-react";
+import {
+  LayoutDashboardIcon,
+  ListTodoIcon,
+  type LucideIcon,
+  UserCogIcon,
+} from "lucide-react";
 import { href, Link } from "react-router";
 
 import { useAuthUser } from "~/hooks/use-auth-user";
@@ -19,6 +24,12 @@ export const meta: Route.MetaFunction = () => {
 export default function HomeRoute(_: Route.ComponentProps) {
   const { user } = useAuthUser();
   const navLinks: NavLink[] = [
+    {
+      to: href("/dashboard"),
+      icon: LayoutDashboardIcon,
+      label: "Patient Dashboard",
+      description: "Review documents, biomarkers, and care timeline",
+    },
     {
       to: href("/todos"),
       icon: ListTodoIcon,

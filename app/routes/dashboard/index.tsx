@@ -1,0 +1,481 @@
+import { format, formatDistanceToNowStrict, parseISO } from "date-fns";
+import {
+  ActivityIcon,
+  CalendarClockIcon,
+  FileTextIcon,
+  NotebookPenIcon,
+  UsersIcon,
+} from "lucide-react";
+import { Suspense } from "react";
+import { Await, data, href } from "react-router";
+
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "~/components/ui/card";
+import { Skeleton } from "~/components/ui/skeleton";
+import {
+  getPatientDashboardOverview,
+  type PatientOverviewData,
+} from "~/lib/services/patient-dashboard.server";
+import { requireUser } from "~/middlewares/auth-guard";
+import type { Route } from "./+types/index";
+
+export const meta: Route.MetaFunction = () => [{ title: "Patient Overview" }];
+
+export const handle = {
+  breadcrumb: () => ({ label: "Overview", to: href("/dashboard") }),
+};
+
+export async function loader(_: Route.LoaderArgs) {
+  const { user } = requireUser();
+  return data({ overviewPromise: getPatientDashboardOverview(user.id) });
+}
+
+export default function DashboardOverviewRoute({
+  loaderData: { overviewPromise },
+}: Route.ComponentProps) {
+  return (
+    <Suspense fallback={<OverviewSkeleton />}>
+      <Await resolve={overviewPromise} errorElement={<OverviewError />}>
+        {(overview: PatientOverviewData) => (
+          <OverviewContent overview={overview} />
+        )}
+      </Await>
+    </Suspense>
+  );
+}
+
+function OverviewContent({ overview }: { overview: PatientOverviewData }) {
+  const {
+    patient,
+    metrics,
+    recentDocuments,
+    recentTimeline,
+    biomarkerHighlights,
+    selfReportHighlights,
+    assistantSummary,
+  } = overview;
+
+  const displayName = patient.preferredName || patient.name || "there";
+
+  return (
+    <div className="space-y-8">
+      <HeroSection
+        name={displayName}
+        metrics={metrics}
+        assistantSummary={assistantSummary}
+      />
+
+      <MetricCards metrics={metrics} />
+
+      <div className="grid gap-6 lg:grid-cols-2">
+        <RecentDocumentsPanel documents={recentDocuments} />
+        <TimelinePanel events={recentTimeline} />
+      </div>
+
+      <div className="grid gap-6 lg:grid-cols-2">
+        <BiomarkerPanel biomarkers={biomarkerHighlights} />
+        <SelfReportPanel
+          selfReports={selfReportHighlights}
+          assistantSummary={assistantSummary}
+        />
+      </div>
+    </div>
+  );
+}
+
+function HeroSection({
+  name,
+  metrics,
+  assistantSummary,
+}: {
+  name: string;
+  metrics: PatientOverviewData["metrics"];
+  assistantSummary: PatientOverviewData["assistantSummary"];
+}) {
+  const pendingText = metrics.pendingDocuments === 1 ? "document" : "documents";
+
+  return (
+    <Card className="border border-primary/30 bg-gradient-to-r from-primary/10 via-background to-background shadow-md">
+      <CardHeader>
+        <CardDescription className="font-semibold text-primary text-xs uppercase tracking-wide">
+          Welcome back
+        </CardDescription>
+        <CardTitle className="text-2xl sm:text-3xl">
+          {`Hi, ${name}. Here’s what’s happening right now.`}
+        </CardTitle>
+      </CardHeader>
+      <CardContent className="grid gap-4 sm:grid-cols-3">
+        <div>
+          <p className="text-muted-foreground text-sm">Pending reviews</p>
+          <p className="font-semibold text-xl">
+            {metrics.pendingDocuments} {pendingText}
+          </p>
+        </div>
+        <div>
+          <p className="text-muted-foreground text-sm">Upcoming events</p>
+          <p className="font-semibold text-xl">
+            {metrics.upcomingEvents || "None"}
+          </p>
+        </div>
+        <div>
+          <p className="text-muted-foreground text-sm">Assistant status</p>
+          <p className="font-semibold text-xl">
+            {assistantSummary.activeSession ? "Ready" : "Waking up"}
+          </p>
+        </div>
+      </CardContent>
+    </Card>
+  );
+}
+
+function MetricCards({ metrics }: { metrics: PatientOverviewData["metrics"] }) {
+  const items = [
+    {
+      label: "Total documents",
+      value: metrics.totalDocuments,
+      icon: FileTextIcon,
+    },
+    {
+      label: "Team members",
+      value: metrics.activeCareTeam,
+      icon: UsersIcon,
+    },
+    {
+      label: "Biomarkers tracked",
+      value: metrics.trackedBiomarkers,
+      icon: ActivityIcon,
+    },
+    {
+      label: "Assistant responses (7d)",
+      value: metrics.assistantResponsesThisWeek,
+      icon: NotebookPenIcon,
+    },
+  ];
+
+  return (
+    <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      {items.map((item) => (
+        <Card key={item.label} className="bg-card/60">
+          <CardContent className="flex items-center justify-between gap-3 py-6">
+            <div>
+              <p className="text-muted-foreground text-xs uppercase tracking-wide">
+                {item.label}
+              </p>
+              <p className="mt-2 font-semibold text-2xl">{item.value}</p>
+            </div>
+            <item.icon className="size-5 text-muted-foreground" aria-hidden />
+          </CardContent>
+        </Card>
+      ))}
+    </div>
+  );
+}
+
+function RecentDocumentsPanel({
+  documents,
+}: {
+  documents: PatientOverviewData["recentDocuments"];
+}) {
+  return (
+    <Card className="h-full">
+      <CardHeader>
+        <CardTitle className="flex items-center gap-2 text-base">
+          <FileTextIcon className="size-4" />
+          Latest documents
+        </CardTitle>
+        <CardDescription>
+          Tracking the most recent uploads and processing state.
+        </CardDescription>
+      </CardHeader>
+      <CardContent className="space-y-4">
+        {documents.length === 0 ? (
+          <EmptyState message="No documents ingested yet." />
+        ) : (
+          <ul className="space-y-3">
+            {documents.map((doc) => (
+              <li
+                key={doc.id}
+                className="flex items-start justify-between gap-3"
+              >
+                <div>
+                  <p className="font-medium text-sm">
+                    {doc.title || doc.documentType || "Untitled document"}
+                  </p>
+                  <p className="text-muted-foreground text-xs">
+                    Uploaded{" "}
+                    {formatDistanceToNowStrict(parseISO(doc.uploadedAt), {
+                      addSuffix: true,
+                    })}
+                  </p>
+                  {doc.insight?.summary && (
+                    <p className="mt-2 line-clamp-2 text-muted-foreground text-xs">
+                      {doc.insight.summary}
+                    </p>
+                  )}
+                </div>
+                <StatusBadge status={doc.status} />
+              </li>
+            ))}
+          </ul>
+        )}
+      </CardContent>
+    </Card>
+  );
+}
+
+function TimelinePanel({
+  events,
+}: {
+  events: PatientOverviewData["recentTimeline"];
+}) {
+  return (
+    <Card className="h-full">
+      <CardHeader>
+        <CardTitle className="flex items-center gap-2 text-base">
+          <CalendarClockIcon className="size-4" />
+          Recent timeline events
+        </CardTitle>
+        <CardDescription>
+          Key milestones and activities for your care plan.
+        </CardDescription>
+      </CardHeader>
+      <CardContent className="space-y-4">
+        {events.length === 0 ? (
+          <EmptyState message="No timeline events yet." />
+        ) : (
+          <ul className="space-y-3">
+            {events.map((event) => (
+              <li
+                key={event.id}
+                className="rounded-md border border-border/60 p-3"
+              >
+                <p className="font-medium text-sm">{event.title}</p>
+                <p className="text-muted-foreground text-xs">
+                  {format(parseISO(`${event.eventDate}T00:00:00Z`), "PPP")}
+                </p>
+                <p className="mt-2 line-clamp-3 text-muted-foreground text-sm">
+                  {event.description}
+                </p>
+              </li>
+            ))}
+          </ul>
+        )}
+      </CardContent>
+    </Card>
+  );
+}
+
+function BiomarkerPanel({
+  biomarkers,
+}: {
+  biomarkers: PatientOverviewData["biomarkerHighlights"];
+}) {
+  return (
+    <Card className="h-full">
+      <CardHeader>
+        <CardTitle className="flex items-center gap-2 text-base">
+          <ActivityIcon className="size-4" />
+          Biomarker highlights
+        </CardTitle>
+        <CardDescription>
+          Latest lab values and flags the assistant is monitoring.
+        </CardDescription>
+      </CardHeader>
+      <CardContent className="space-y-4">
+        {biomarkers.length === 0 ? (
+          <EmptyState message="No biomarker data captured." />
+        ) : (
+          <ul className="space-y-3">
+            {biomarkers.map((marker) => (
+              <li
+                key={marker.id}
+                className="flex items-center justify-between rounded-md border border-border/60 p-3"
+              >
+                <div>
+                  <p className="font-medium text-sm">{marker.biomarker}</p>
+                  <p className="text-muted-foreground text-xs">
+                    Observed{" "}
+                    {format(parseISO(`${marker.observedAt}T00:00:00Z`), "PPP")}
+                  </p>
+                </div>
+                <div className="text-right">
+                  <p
+                    className={`font-semibold ${marker.isFlagged ? "text-destructive" : ""}`}
+                  >
+                    {marker.value} {marker.unit}
+                  </p>
+                  {(marker.referenceMin || marker.referenceMax) && (
+                    <p className="text-muted-foreground text-xs">
+                      Range {marker.referenceMin ?? "-"}–
+                      {marker.referenceMax ?? "-"}
+                    </p>
+                  )}
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
+      </CardContent>
+    </Card>
+  );
+}
+
+function SelfReportPanel({
+  selfReports,
+  assistantSummary,
+}: {
+  selfReports: PatientOverviewData["selfReportHighlights"];
+  assistantSummary: PatientOverviewData["assistantSummary"];
+}) {
+  return (
+    <Card className="h-full">
+      <CardHeader>
+        <CardTitle className="flex items-center gap-2 text-base">
+          <NotebookPenIcon className="size-4" />
+          Self-reported notes
+        </CardTitle>
+        <CardDescription>
+          Recent symptom tracking and assistant follow-up prompts.
+        </CardDescription>
+      </CardHeader>
+      <CardContent className="space-y-4">
+        {selfReports.length === 0 ? (
+          <EmptyState message="No self-reported updates yet." />
+        ) : (
+          <ul className="space-y-3">
+            {selfReports.map((report) => (
+              <li
+                key={report.id}
+                className="rounded-md border border-border/60 p-3"
+              >
+                <div className="flex items-center justify-between gap-4">
+                  <p className="font-medium text-sm">{report.category}</p>
+                  <p className="text-muted-foreground text-xs">
+                    {format(parseISO(`${report.recordedAt}T00:00:00Z`), "PPP")}
+                  </p>
+                </div>
+                {report.symptom && (
+                  <p className="mt-1 text-muted-foreground text-xs">
+                    Symptom: {report.symptom}
+                  </p>
+                )}
+                {report.notes && (
+                  <p className="mt-2 text-sm leading-relaxed">{report.notes}</p>
+                )}
+              </li>
+            ))}
+          </ul>
+        )}
+
+        <div className="rounded-md border border-primary/40 border-dashed bg-primary/5 p-3 text-primary text-xs">
+          {assistantSummary.activeSession ? (
+            <p>
+              The assistant last checked in{" "}
+              {assistantSummary.lastSessionAt
+                ? formatDistanceToNowStrict(
+                    parseISO(assistantSummary.lastSessionAt),
+                    { addSuffix: true },
+                  )
+                : "recently"}
+              .
+            </p>
+          ) : (
+            <p>
+              Start a conversation with your assistant to summarise these notes.
+            </p>
+          )}
+        </div>
+      </CardContent>
+    </Card>
+  );
+}
+
+function StatusBadge({ status }: { status: string }) {
+  const colors: Record<string, string> = {
+    pending: "bg-amber-100 text-amber-900",
+    processing: "bg-amber-100 text-amber-900",
+    ready: "bg-emerald-100 text-emerald-900",
+    failed: "bg-rose-100 text-rose-900",
+    archived: "bg-muted text-muted-foreground",
+  };
+  const style = colors[status] ?? "bg-muted text-muted-foreground";
+  return (
+    <span
+      className={`inline-flex items-center rounded-full px-3 py-1 font-medium text-xs ${style}`}
+    >
+      {status}
+    </span>
+  );
+}
+
+function EmptyState({ message }: { message: string }) {
+  return (
+    <div className="flex flex-col items-center justify-center gap-2 rounded-md border border-border/60 border-dashed py-8 text-center text-muted-foreground text-sm">
+      {message}
+    </div>
+  );
+}
+
+function OverviewSkeleton() {
+  const metricPlaceholders = ["metric-a", "metric-b", "metric-c", "metric-d"];
+  const panelPlaceholders = ["panel-a", "panel-b", "panel-c", "panel-d"];
+  const cardPlaceholders = ["card-a", "card-b", "card-c"];
+  return (
+    <div className="space-y-8">
+      <Card>
+        <CardHeader>
+          <Skeleton className="h-4 w-28" />
+          <Skeleton className="h-8 w-72" />
+        </CardHeader>
+        <CardContent className="grid gap-4 sm:grid-cols-3">
+          <Skeleton className="h-12" />
+          <Skeleton className="h-12" />
+          <Skeleton className="h-12" />
+        </CardContent>
+      </Card>
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        {metricPlaceholders.map((key) => (
+          <Card key={key}>
+            <CardContent className="py-6">
+              <Skeleton className="h-3 w-20" />
+              <Skeleton className="mt-3 h-7 w-12" />
+            </CardContent>
+          </Card>
+        ))}
+      </div>
+      <div className="grid gap-6 lg:grid-cols-2">
+        {panelPlaceholders.map((key) => (
+          <Card key={key}>
+            <CardHeader>
+              <Skeleton className="h-5 w-40" />
+              <Skeleton className="h-4 w-52" />
+            </CardHeader>
+            <CardContent className="space-y-3">
+              {cardPlaceholders.map((cardKey) => (
+                <Skeleton key={cardKey} className="h-16" />
+              ))}
+            </CardContent>
+          </Card>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function OverviewError() {
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>Unable to load dashboard</CardTitle>
+        <CardDescription>
+          Please refresh the page or try again in a few moments.
+        </CardDescription>
+      </CardHeader>
+    </Card>
+  );
+}

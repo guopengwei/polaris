@@ -14,13 +14,28 @@ export default [
     route("home", "routes/home.tsx"),
     route("todos", "routes/todos.tsx"),
 
+    ...prefix("dashboard", [
+      layout("routes/dashboard/layout.tsx", [
+        index("routes/dashboard/index.tsx"),
+        route("documents", "routes/dashboard/documents/index.tsx"),
+        route(
+          "documents/:documentId",
+          "routes/dashboard/documents.$documentId.tsx",
+        ),
+        route("timeline", "routes/dashboard/timeline.tsx"),
+        route("biomarkers", "routes/dashboard/biomarkers.tsx"),
+        route("self-reports", "routes/dashboard/self-reports.tsx"),
+      ]),
+    ]),
+
     ...prefix("settings", [
       layout("routes/settings/layout.tsx", [
         route("account", "routes/settings/account.tsx"),
         route("appearance", "routes/settings/appearance.tsx"),
+        route("connections", "routes/settings/connections.tsx"),
+        route("notifications", "routes/settings/notifications.tsx"),
         route("sessions", "routes/settings/sessions.tsx"),
         route("password", "routes/settings/password.tsx"),
-        route("connections", "routes/settings/connections.tsx"),
       ]),
     ]),
   ]),
