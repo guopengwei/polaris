@@ -24,6 +24,7 @@
     "env:generate": "node ./scripts/env/generate.mjs",
     "env:check": "node ./scripts/env/check.mjs",
     "env:push": "node ./scripts/env/push-secrets.mjs",
+    "loadtest": "node ./scripts/perf/loadtest.mjs",
     "db:drop": "drizzle-kit drop",
     "db:generate": "drizzle-kit generate",
     "db:apply": "wrangler d1 migrations apply DB --local",

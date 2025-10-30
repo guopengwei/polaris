@@ -14,6 +14,7 @@
 - Generate Worker and route types before typechecking: `cp wrangler.jsonc.example wrangler.jsonc && pnpm typegen`.
 - Lint and typecheck via `pnpm lint` (Biome + TypeScript). Use `pnpm lint:fix` for safe auto-fixes and formatting.
 - Run tests with `pnpm test` or `pnpm test:watch`; coverage is available through `pnpm test:coverage`.
+- Stress test the API/document ingestion pipeline with `pnpm loadtest` (see `docs/operations/load-test.md` for parameters and prerequisites).
 - Reminder pipeline integration tests live in `tests/reminders.integration.test.ts`; execute with `pnpm vitest run tests/reminders.integration.test.ts` when modifying schedules, queues, or notifications worker code.
 - Build production assets with `pnpm build`.
 - Install Git hooks by running `pnpm prepare` (installs Lefthook). Pre-commit hooks run Biome (`pnpm check`) and `pnpm typecheck`; commit messages are validated by Commitlint.
@@ -45,6 +46,7 @@
 - Define config/secrets once in `config/env.manifest.json`. Keep `.dev.vars` in sync with `pnpm env:generate` (updates the example) and validate with `pnpm env:check`.
 - Bind an Analytics Engine dataset named `polaris-metrics` (or equivalent) to `METRICS` in every `wrangler*.jsonc`; local tests stub this binding via `tests/utils/test-env.ts`.
 - Provision the payments queue (`polaris-payments`) and set `PAYMENT_PROVIDER_BASE_URL`/`PAYMENT_PROVIDER_KEY` secrets before enabling automated payouts. The worker’s contract is exercised in `tests/payments.worker.test.ts`.
+- Import the SLO dashboard template (`docs/operations/dashboards/polaris-slo.jsonc`) into the Cloudflare Analytics account and follow the launch runbooks under `docs/operations/`.
 - Push rotated secrets to Cloudflare with `pnpm env:push -- --env <environment>`; use `--dry-run` to review the commands before sending values.
 - Use `pnpm deploy` for the primary worker once the multi-worker architecture is reinstated; additional deploy scripts will be introduced alongside new workers.
 - Secrets (APP_KV, DB IDs, OAuth credentials) must never be committed. `.dev.vars` is gitignored; do not copy it into shared repos or PRs.

@@ -38,6 +38,8 @@
   - Requires `STREAMING_ALERT_MAX_BYTES`, `STREAMING_ALERT_MAX_DURATION_MS`.
   - Alerts Triage channel and logs to metrics dataset.
 - Both monitors share a tiny `createAnalyticsClient` helper to reduce boilerplate.
+- **SLO dashboards:** import `docs/operations/dashboards/polaris-slo.jsonc` through the Cloudflare Analytics UI to visualise SLO burn rates. Refer to `docs/operations/slo-dashboard.md` for import instructions and panel descriptions.
+- **Operational playbooks:** load testing, security review, rollback, and the go/no-go checklist live under `docs/operations/`. Runbooks should be reviewed during each release rehearsal.
 
 ## Payments Worker
 - **Queue:** provision `polaris-payments` with bindings
