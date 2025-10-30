@@ -10,7 +10,12 @@ export default defineConfig({
   plugins: [tsconfigPaths()],
   resolve: {
     alias: {
-      "cloudflare:workers": path.join(rootDir, "tests", "mocks", "cloudflare-workers.ts"),
+      "cloudflare:workers": path.join(
+        rootDir,
+        "tests",
+        "mocks",
+        "cloudflare-workers.ts",
+      ),
     },
   },
   test: {

@@ -1,4 +1,3 @@
-import type { Handler } from "./middleware";
 import type { WorkerContext } from "./context";
 
 type HttpMethod =
@@ -65,7 +64,11 @@ export class Router<RuntimeEnv extends Env> {
   readonly #routes: Route<RuntimeEnv>[] = [];
 
   on(path: string, handler: RouteHandler<RuntimeEnv>): this;
-  on(method: HttpMethod | "*", path: string, handler: RouteHandler<RuntimeEnv>): this;
+  on(
+    method: HttpMethod | "*",
+    path: string,
+    handler: RouteHandler<RuntimeEnv>,
+  ): this;
   on(
     methodOrPath: HttpMethod | "*" | string,
     pathOrHandler: string | RouteHandler<RuntimeEnv>,
@@ -147,7 +150,11 @@ export class Router<RuntimeEnv extends Env> {
     return new Response("Not Found", { status: 404 });
   }
 
-  #addRoute(method: HttpMethod | "*", path: string, handler: RouteHandler<RuntimeEnv>) {
+  #addRoute(
+    method: HttpMethod | "*",
+    path: string,
+    handler: RouteHandler<RuntimeEnv>,
+  ) {
     const { pattern, keys } = compilePath(path);
     this.#routes.push({
       method,

@@ -1,10 +1,10 @@
+import { env as runtimeEnv } from "cloudflare:workers";
 import { type BetterAuthOptions, betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { admin } from "better-auth/plugins";
 import { cache } from "react";
-import { env as runtimeEnv } from "cloudflare:workers";
-import { env as appEnv, isDevelopment, isProduction } from "~/lib/env.server";
 import { db } from "~/lib/database/db.server";
+import { env as appEnv, isDevelopment, isProduction } from "~/lib/env.server";
 
 const options = {
   baseURL: appEnv.BETTER_AUTH_URL,

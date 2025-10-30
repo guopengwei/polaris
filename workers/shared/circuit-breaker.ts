@@ -44,7 +44,10 @@ export class CircuitBreaker {
     this.failureThreshold = Math.max(1, options.failureThreshold ?? 5);
     this.successThreshold = Math.max(1, options.successThreshold ?? 2);
     this.baseCooldownMs = Math.max(1000, options.cooldownMs ?? 10_000);
-    this.maxCooldownMs = Math.max(this.baseCooldownMs, options.maxCooldownMs ?? 120_000);
+    this.maxCooldownMs = Math.max(
+      this.baseCooldownMs,
+      options.maxCooldownMs ?? 120_000,
+    );
     this.jitterRatio = Math.min(Math.max(options.jitterRatio ?? 0.25, 0), 1);
     this.clock = options.clock ?? (() => Date.now());
     this.random = options.random ?? Math.random;

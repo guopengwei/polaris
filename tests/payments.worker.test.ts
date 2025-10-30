@@ -58,7 +58,9 @@ describe("payments worker", () => {
   beforeAll(async () => {
     context = await createTestContext();
     dispose = context.dispose;
-    (globalThis as typeof globalThis & { __CLOUDFLARE_ENV__?: unknown }).__CLOUDFLARE_ENV__ = context.env;
+    (
+      globalThis as typeof globalThis & { __CLOUDFLARE_ENV__?: unknown }
+    ).__CLOUDFLARE_ENV__ = context.env;
     env = context.env as PaymentWorkerEnv;
     paymentModule = (await import("@workers/payments")).default;
     originalFetch = globalThis.fetch;
@@ -91,7 +93,8 @@ describe("payments worker", () => {
 
   afterAll(() => {
     dispose?.();
-    delete (globalThis as typeof globalThis & { __CLOUDFLARE_ENV__?: unknown }).__CLOUDFLARE_ENV__;
+    delete (globalThis as typeof globalThis & { __CLOUDFLARE_ENV__?: unknown })
+      .__CLOUDFLARE_ENV__;
     if (originalFetch) {
       globalThis.fetch = originalFetch;
     }

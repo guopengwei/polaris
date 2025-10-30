@@ -1,9 +1,7 @@
-import { afterEach, describe, expect, it } from "vitest";
-import { eq } from "drizzle-orm";
-
-import { llmCacheEntries } from "~/lib/database/schema";
-
 import { EncryptedLlmCache, hashFingerprint } from "@workers/shared/llm-cache";
+import { eq } from "drizzle-orm";
+import { afterEach, describe, expect, it } from "vitest";
+import { llmCacheEntries } from "~/lib/database/schema";
 
 import { createTestContext } from "./utils/test-env";
 
@@ -21,7 +19,10 @@ describe("EncryptedLlmCache", () => {
     const context = await createTestContext();
     contexts.push(context);
     const cache = await EncryptedLlmCache.fromEnv(context.env);
-    const fingerprint = await hashFingerprint(["patient-1", { task: "summary" }]);
+    const fingerprint = await hashFingerprint([
+      "patient-1",
+      { task: "summary" },
+    ]);
 
     await cache.write({
       namespace: "test",

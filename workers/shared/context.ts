@@ -1,4 +1,4 @@
-import { getBindingRegistry, type BindingRegistry } from "./bindings";
+import { type BindingRegistry, getBindingRegistry } from "./bindings";
 import { createLogger, type LogMeta, type WorkerLogger } from "./logger";
 
 export interface WorkerContext<Env> {
@@ -22,7 +22,8 @@ function extractTraceId(request: Request, fallback: string): string {
       return parts[1];
     }
   }
-  const traceId = request.headers.get("x-trace-id") ?? request.headers.get("trace-id");
+  const traceId =
+    request.headers.get("x-trace-id") ?? request.headers.get("trace-id");
   return traceId ?? fallback;
 }
 

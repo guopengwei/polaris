@@ -87,6 +87,30 @@
   - Inserts (or reuses) a record in `ai_tasks`.
   - Publishes an `AiQueueMessage` to `polaris-ai-tasks` via `AI_QUEUE`.
 
+## `POST /v1/payments/batches`
+- **Purpose:** Aggregate pending reward ledger entries into a payout batch and enqueue reconciliation.
+- **Request Body:**
+  ```json
+  {
+    "campaignId": "campaign_001",
+    "submittedBy": "F9CgW4v5USKvUNTIGBiafa6xrgDjaOhS",
+    "processor": "tango"
+  }
+  ```
+- **Response:** `201 Created`
+  ```json
+  {
+    "batchId": "ce0f4a72-0e7a-4d1d-9583-6e70c7db5e5c",
+    "queued": true,
+    "itemCount": 12
+  }
+  ```
+- **Fallback:** Returns `200 OK` with `{ "status": "noop", "queued": false, "itemCount": 0 }` when no pending ledger entries exist.
+- **Side Effects:**
+  - Writes a `payment_batches` record and corresponding `payment_batch_items` within a D1 transaction.
+  - Publishes a `PaymentQueueMessage` to `polaris-payments` via `PAYMENT_QUEUE` when configured; emits a structured log if the binding is absent.
+  - Records Analytics metrics under `payments.batch_created` along with queue telemetry.
+
 ## Queue Message Schemas
 - **`DocumentQueueMessage`**
   ```json
@@ -122,6 +146,21 @@
     },
     "traceId": "1d6ddd94-622f-4d55-8f9d-1b044d0c4ea0",
     "queuedAt": 1761724280000
+  }
+  ```
+- **`PaymentQueueMessage`**
+  ```json
+  {
+    "version": 1,
+    "batchId": "ce0f4a72-0e7a-4d1d-9583-6e70c7db5e5c",
+    "processor": "tango",
+    "submittedBy": "F9CgW4v5USKvUNTIGBiafa6xrgDjaOhS",
+    "metadata": {
+      "campaignId": "campaign_001",
+      "itemCount": 12
+    },
+    "traceId": "83bcf98f-4680-4906-a673-574035c8e3d1",
+    "queuedAt": 1761724270000
   }
   ```
 - **`ReminderQueueMessage`**

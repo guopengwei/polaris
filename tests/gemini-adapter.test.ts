@@ -1,11 +1,9 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
-
+import { GeminiAdapter } from "@workers/ai/adapters/gemini";
+import { AiResponseError } from "@workers/ai/errors";
 import { CircuitBreaker } from "@workers/shared/circuit-breaker";
 import { EncryptedLlmCache } from "@workers/shared/llm-cache";
 import { createLogger } from "@workers/shared/logger";
-
-import { GeminiAdapter } from "@workers/ai/adapters/gemini";
-import { AiResponseError } from "@workers/ai/errors";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { createTestContext } from "./utils/test-env";
 
@@ -23,7 +21,10 @@ describe("GeminiAdapter", () => {
     const context = await createTestContext();
     contexts.push(context);
     const cache = await EncryptedLlmCache.fromEnv(context.env);
-    const breaker = new CircuitBreaker({ failureThreshold: 3, successThreshold: 1 });
+    const breaker = new CircuitBreaker({
+      failureThreshold: 3,
+      successThreshold: 1,
+    });
     const logger = createLogger("test-ai");
 
     const payload = {
@@ -75,7 +76,10 @@ describe("GeminiAdapter", () => {
     const context = await createTestContext();
     contexts.push(context);
     const cache = await EncryptedLlmCache.fromEnv(context.env);
-    const breaker = new CircuitBreaker({ failureThreshold: 3, successThreshold: 1 });
+    const breaker = new CircuitBreaker({
+      failureThreshold: 3,
+      successThreshold: 1,
+    });
     const logger = createLogger("test-ai");
 
     const fetchSpy = vi.fn().mockResolvedValue(

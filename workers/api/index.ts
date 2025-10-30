@@ -14,6 +14,7 @@ import {
   problemResponse,
   readJsonBody,
 } from "@workers/shared/http";
+import { createMetricsDispatcher } from "@workers/shared/metrics";
 import {
   composeMiddleware,
   createRequestMetricsMiddleware,
@@ -23,22 +24,28 @@ import {
 import {
   createAiQueueMessage,
   createDocumentQueueMessage,
+  createPaymentQueueMessage,
   enqueueAiMessage,
   enqueueDocumentMessage,
+  enqueuePaymentMessage,
 } from "@workers/shared/queues";
 import { type RouteContext, Router } from "@workers/shared/router";
-import { and, desc, eq } from "drizzle-orm";
+import { and, desc, eq, isNull } from "drizzle-orm";
 import { z } from "zod";
 import {
   aiTasks,
   documentInsights,
   documentProcessingJobs,
   documents,
+  paymentBatches,
+  paymentBatchItems,
+  rewardLedgerEntries,
 } from "~/lib/database/schema";
 
 export type ApiWorkerEnv = Env & {
   DOCUMENT_QUEUE: Queue;
   AI_QUEUE: Queue;
+  PAYMENT_QUEUE?: Queue;
   ALLOWED_ORIGINS?: string;
 };
 
@@ -70,6 +77,12 @@ const aiAggregateSchema = z.object({
   documentIds: z.array(z.string().min(8)).default([]),
   metadata: z.record(z.unknown()).optional(),
   idempotencyKey: z.string().min(8).optional(),
+});
+
+const paymentBatchSchema = z.object({
+  campaignId: z.string().min(8),
+  submittedBy: z.string().min(8),
+  processor: z.string().min(3).default("tango"),
 });
 
 function resolveCorsConfig(env: ApiWorkerEnv): CorsConfig {
@@ -376,10 +389,139 @@ async function handleAggregateAssistant(context: ApiContext) {
   );
 }
 
+async function handleCreatePaymentBatch(context: ApiContext) {
+  const payload = paymentBatchSchema.parse(await readJsonBody(context.request));
+  const logger = context.withMeta({ campaignId: payload.campaignId });
+  const metrics = createMetricsDispatcher({
+    dataset: context.bindings.metrics,
+    scope: "api",
+    logger,
+  });
+  const db = getWorkerDb(context.env);
+
+  const ledgerEntries = await db
+    .select({
+      ledgerEntryId: rewardLedgerEntries.id,
+      amountCents: rewardLedgerEntries.amountCents,
+      currency: rewardLedgerEntries.currency,
+      patientId: rewardLedgerEntries.patientId,
+    })
+    .from(rewardLedgerEntries)
+    .leftJoin(
+      paymentBatchItems,
+      eq(paymentBatchItems.ledgerEntryId, rewardLedgerEntries.id),
+    )
+    .where(
+      and(
+        eq(rewardLedgerEntries.campaignId, payload.campaignId),
+        eq(rewardLedgerEntries.status, "pending"),
+        isNull(paymentBatchItems.id),
+      ),
+    )
+    .all();
+
+  if (ledgerEntries.length === 0) {
+    logger.info("No pending ledger entries for campaign", {
+      campaignId: payload.campaignId,
+    });
+    return jsonResponse({
+      status: "noop" as const,
+      queued: false,
+      itemCount: 0,
+    });
+  }
+
+  const now = new Date();
+  const batchId = crypto.randomUUID();
+
+  await db.transaction(async (tx) => {
+    await tx.insert(paymentBatches).values({
+      id: batchId,
+      processor: payload.processor,
+      status: "pending",
+      submittedBy: payload.submittedBy,
+      submittedAt: now,
+      notes: null,
+      metadata: JSON.stringify({ campaignId: payload.campaignId }),
+      retryAttempts: 0,
+      createdAt: now,
+      updatedAt: now,
+    });
+
+    const batchItems: (typeof paymentBatchItems.$inferInsert)[] =
+      ledgerEntries.map((entry) => ({
+        id: crypto.randomUUID(),
+        batchId,
+        ledgerEntryId: entry.ledgerEntryId,
+        status: "pending",
+        amountCents: entry.amountCents,
+        currency: entry.currency,
+        errorCode: null,
+        errorMessage: null,
+        metadata: null,
+        createdAt: now,
+        updatedAt: now,
+      }));
+
+    await tx.insert(paymentBatchItems).values(batchItems);
+  });
+
+  metrics.record("payments.batch_created", {
+    dims: { processor: payload.processor, campaignId: payload.campaignId },
+    values: { itemCount: ledgerEntries.length },
+    traceId: context.traceId,
+    requestId: context.requestId,
+  });
+
+  let queued = false;
+  if (context.env.PAYMENT_QUEUE) {
+    const message = createPaymentQueueMessage({
+      batchId,
+      processor: payload.processor,
+      submittedBy: payload.submittedBy,
+      metadata: {
+        campaignId: payload.campaignId,
+        itemCount: ledgerEntries.length,
+      },
+    });
+    await enqueuePaymentMessage(context.env.PAYMENT_QUEUE, message);
+    queued = true;
+    metrics.queueJob({
+      queue: "PAYMENT_QUEUE",
+      jobType: "payment_batch",
+      status: "queued",
+      durationMs: 0,
+      attempts: 0,
+      traceId: context.traceId,
+      requestId: context.requestId,
+    });
+  } else {
+    logger.warn("PAYMENT_QUEUE binding missing; batch not queued", {
+      batchId,
+    });
+  }
+
+  logger.info("Created payment batch", {
+    batchId,
+    queued,
+    itemCount: ledgerEntries.length,
+  });
+
+  return jsonResponse(
+    {
+      batchId,
+      queued,
+      itemCount: ledgerEntries.length,
+    },
+    { status: 201 },
+  );
+}
+
 router.get("/health", handleHealth);
 router.post("/v1/documents", handleCreateDocument);
 router.get("/v1/documents/:id", handleGetDocument);
 router.post("/v1/assistant/aggregate", handleAggregateAssistant);
+router.post("/v1/payments/batches", handleCreatePaymentBatch);
 
 const handler: Handler<ApiWorkerEnv> = async (context) => {
   return router.handle(context);

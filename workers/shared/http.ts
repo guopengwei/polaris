@@ -82,10 +82,15 @@ export function problemResponse(error: unknown, request?: Request): Response {
 function normaliseHeaderValues(values?: readonly string[]): string {
   const list = values?.map((value) => value.trim()).filter(Boolean);
   if (!list || list.length === 0) return "";
-  return Array.from(new Set(list.map((value) => value.toLowerCase()))).join(", ");
+  return Array.from(new Set(list.map((value) => value.toLowerCase()))).join(
+    ", ",
+  );
 }
 
-function resolveAllowedOrigin(request: Request, config: CorsConfig): string | null {
+function resolveAllowedOrigin(
+  request: Request,
+  config: CorsConfig,
+): string | null {
   const requestOrigin = request.headers.get("origin");
   const allowOrigins = config.allowOrigins.map((origin) => origin.trim());
 
@@ -112,12 +117,16 @@ export function buildCorsHeaders(
     headers.set("access-control-allow-credentials", "true");
   }
 
-  const methods = normaliseHeaderValues(config.allowMethods ?? defaultCorsMethods);
+  const methods = normaliseHeaderValues(
+    config.allowMethods ?? defaultCorsMethods,
+  );
   if (methods) {
     headers.set("access-control-allow-methods", methods);
   }
 
-  const allowHeaders = normaliseHeaderValues(config.allowHeaders ?? defaultCorsHeaders);
+  const allowHeaders = normaliseHeaderValues(
+    config.allowHeaders ?? defaultCorsHeaders,
+  );
   if (allowHeaders) {
     headers.set("access-control-allow-headers", allowHeaders);
   }
@@ -153,7 +162,11 @@ export function handleCorsPreflight(
   return new Response(null, { status: 204, headers });
 }
 
-export function applyCors(response: Response, request: Request, config: CorsConfig): Response {
+export function applyCors(
+  response: Response,
+  request: Request,
+  config: CorsConfig,
+): Response {
   const headers = buildCorsHeaders(request, config);
   if (!headers) {
     return response;

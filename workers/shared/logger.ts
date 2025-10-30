@@ -19,7 +19,9 @@ const consoleByLevel: Record<LogLevel, (...args: unknown[]) => void> = {
   error: console.error.bind(console),
 };
 
-function serialiseMeta(meta: LogMeta | undefined): Record<string, unknown> | undefined {
+function serialiseMeta(
+  meta: LogMeta | undefined,
+): Record<string, unknown> | undefined {
   if (!meta) return undefined;
   try {
     return JSON.parse(JSON.stringify(meta));
@@ -28,7 +30,13 @@ function serialiseMeta(meta: LogMeta | undefined): Record<string, unknown> | und
   }
 }
 
-function emitLog(level: LogLevel, scope: string, base: LogMeta, message: string, meta?: LogMeta) {
+function emitLog(
+  level: LogLevel,
+  scope: string,
+  base: LogMeta,
+  message: string,
+  meta?: LogMeta,
+) {
   const logger = consoleByLevel[level] ?? console.log.bind(console);
   const mergedMeta = { scope, ...base, ...meta };
   const payload = serialiseMeta(mergedMeta);
@@ -39,7 +47,10 @@ function emitLog(level: LogLevel, scope: string, base: LogMeta, message: string,
   }
 }
 
-export function createLogger(scope: string, baseMeta: LogMeta = {}): WorkerLogger {
+export function createLogger(
+  scope: string,
+  baseMeta: LogMeta = {},
+): WorkerLogger {
   function withBoundMeta(additional: LogMeta): WorkerLogger {
     const nextMeta = { ...baseMeta, ...additional };
     return createLogger(scope, nextMeta);

@@ -15,18 +15,34 @@ const serverEnvSchema = z.object({
   GOOGLE_CLIENT_ID: z.string().min(1),
   GOOGLE_CLIENT_SECRET: z.string().min(1),
 
-  SESSION_MAX_AGE_SECONDS: z.coerce.number().int().positive().default(60 * 60 * 24 * 14),
-  SESSION_UPDATE_AGE_SECONDS: z.coerce.number().int().positive().default(60 * 60 * 12),
-  SESSION_FRESH_AGE_SECONDS: z.coerce.number().int().nonnegative().default(5 * 60),
-  SESSION_COOKIE_CACHE_MAX_AGE_SECONDS: z
-    .coerce.number()
+  SESSION_MAX_AGE_SECONDS: z.coerce
+    .number()
+    .int()
+    .positive()
+    .default(60 * 60 * 24 * 14),
+  SESSION_UPDATE_AGE_SECONDS: z.coerce
+    .number()
+    .int()
+    .positive()
+    .default(60 * 60 * 12),
+  SESSION_FRESH_AGE_SECONDS: z.coerce
+    .number()
+    .int()
+    .nonnegative()
+    .default(5 * 60),
+  SESSION_COOKIE_CACHE_MAX_AGE_SECONDS: z.coerce
+    .number()
     .int()
     .nonnegative()
     .default(5 * 60),
   GEMINI_API_KEY: z.string().min(1),
   LLM_CACHE_ENCRYPTION_KEYS: z.string().min(1),
   LLM_CACHE_ACTIVE_KEY_VERSION: z.coerce.number().int().positive().default(1),
-  LLM_CACHE_DEFAULT_TTL_SECONDS: z.coerce.number().int().positive().default(24 * 60 * 60),
+  LLM_CACHE_DEFAULT_TTL_SECONDS: z.coerce
+    .number()
+    .int()
+    .positive()
+    .default(24 * 60 * 60),
 
   // Add other server-only variables here...
 });

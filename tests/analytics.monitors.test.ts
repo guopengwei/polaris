@@ -30,7 +30,11 @@ describe("analytics monitors", () => {
       .fn()
       .mockResolvedValueOnce(
         makeResponse([
-          { request_tokens: 5_000_000, response_tokens: 2_000_000, call_count: 42 },
+          {
+            request_tokens: 5_000_000,
+            response_tokens: 2_000_000,
+            call_count: 42,
+          },
         ]),
       )
       .mockResolvedValueOnce(

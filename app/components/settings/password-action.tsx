@@ -20,8 +20,9 @@ import type { action as changePasswordAction } from "~/routes/settings/password"
 import { LoadingButton, PasswordField } from "../forms";
 
 export function ChangePassword() {
-  const fetcher =
-    useFetcher<typeof changePasswordAction>({ key: "change-password" });
+  const fetcher = useFetcher<typeof changePasswordAction>({
+    key: "change-password",
+  });
   const isPending = fetcher.state !== "idle";
   const [open, setOpen] = useState(false);
 
