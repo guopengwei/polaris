@@ -374,6 +374,7 @@ export async function createTestContext() {
   const documentQueue = createMemoryQueue();
   const aiQueue = createMemoryQueue();
   const notificationQueue = createMemoryQueue();
+  const paymentQueue = createMemoryQueue();
   const metricsDataset = createMetricsDataset();
 
   const env = {
@@ -400,6 +401,7 @@ export async function createTestContext() {
     DOC_SERVICE: createServiceStub(),
     AI_SERVICE: createServiceStub(),
     NOTIFICATION_QUEUE: notificationQueue,
+    PAYMENT_QUEUE: paymentQueue,
     METRICS: metricsDataset,
   } as unknown as Env;
 
@@ -439,6 +441,7 @@ export async function createTestContext() {
       document: documentQueue,
       ai: aiQueue,
       notification: notificationQueue,
+      payment: paymentQueue,
     },
     metrics: metricsDataset,
     dispose() {
@@ -462,6 +465,7 @@ export async function createTestContext() {
       document: Queue & { drain(): unknown[] };
       ai: Queue & { drain(): unknown[] };
       notification: Queue & { drain(): unknown[] };
+      payment: Queue & { drain(): unknown[] };
     };
     metrics: AnalyticsEngineDataset & {
       drain(): AnalyticsEngineDataPoint[];

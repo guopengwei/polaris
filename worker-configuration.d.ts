@@ -29,6 +29,7 @@ declare namespace Cloudflare {
 		DOC_SERVICE: Fetcher /* polaris-doc */;
 		AI_SERVICE: Fetcher /* polaris-ai */;
 		NOTIFICATION_QUEUE: Queue /* polaris-notifications */;
+		PAYMENT_QUEUE?: Queue /* polaris-payments */;
 		METRICS?: AnalyticsEngineDataset;
 		ALERTS_WEBHOOK_URL?: string;
 		ANALYTICS_ACCOUNT_ID?: string;

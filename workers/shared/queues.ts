@@ -45,6 +45,18 @@ export const reminderQueueMessageSchema = z.object({
 
 export type ReminderQueueMessage = z.infer<typeof reminderQueueMessageSchema>;
 
+export const paymentQueueMessageSchema = z.object({
+  version: z.literal(1),
+  batchId: z.string().min(8),
+  processor: z.string().min(3),
+  submittedBy: z.string().min(8),
+  traceId: z.string().min(8).optional(),
+  queuedAt: z.number().int().nonnegative().optional(),
+  metadata: z.record(z.unknown()).optional(),
+});
+
+export type PaymentQueueMessage = z.infer<typeof paymentQueueMessageSchema>;
+
 const QUEUE_MESSAGE_VERSION = 1 as const;
 
 export function createDocumentQueueMessage(
@@ -88,6 +100,21 @@ export function createReminderQueueMessage(
   });
 }
 
+export function createPaymentQueueMessage(
+  input: Omit<PaymentQueueMessage, "version" | "traceId" | "queuedAt"> & {
+    readonly traceId?: string;
+    readonly queuedAt?: number;
+    readonly metadata?: Record<string, unknown>;
+  },
+): PaymentQueueMessage {
+  return paymentQueueMessageSchema.parse({
+    version: QUEUE_MESSAGE_VERSION,
+    traceId: input.traceId ?? crypto.randomUUID(),
+    queuedAt: input.queuedAt ?? Date.now(),
+    ...input,
+  });
+}
+
 export function assertDocumentMessage(body: unknown): DocumentQueueMessage {
   return documentQueueMessageSchema.parse(body);
 }
@@ -100,6 +127,10 @@ export function assertReminderQueueMessage(
   body: unknown,
 ): ReminderQueueMessage {
   return reminderQueueMessageSchema.parse(body);
+}
+
+export function assertPaymentQueueMessage(body: unknown): PaymentQueueMessage {
+  return paymentQueueMessageSchema.parse(body);
 }
 
 export async function enqueueDocumentMessage(
@@ -127,6 +158,13 @@ export async function enqueueAiBatch(
 export async function enqueueReminderMessage(
   queue: Queue,
   message: ReminderQueueMessage,
+): Promise<void> {
+  await queue.send(message);
+}
+
+export async function enqueuePaymentMessage(
+  queue: Queue,
+  message: PaymentQueueMessage,
 ): Promise<void> {
   await queue.send(message);
 }

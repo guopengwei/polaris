@@ -39,7 +39,8 @@
   "queues": {
     "producers": [
       { "queue": "polaris-documents", "binding": "DOCUMENT_QUEUE" },
-      { "queue": "polaris-ai-tasks", "binding": "AI_QUEUE" }
+      { "queue": "polaris-ai-tasks", "binding": "AI_QUEUE" },
+      { "queue": "polaris-payments", "binding": "PAYMENT_QUEUE" }
     ]
   },
   "vars": {

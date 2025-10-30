@@ -4,6 +4,7 @@ export type QueueRegistry = Readonly<{
   document?: Queue;
   ai?: Queue;
   notification?: Queue;
+  payment?: Queue;
 }>;
 
 export type ServiceRegistry = Readonly<{
@@ -25,7 +26,7 @@ const registryCache = new WeakMap<object, BindingRegistry>();
 
 function resolveQueueBinding(
   env: Env,
-  key: "DOCUMENT_QUEUE" | "AI_QUEUE" | "NOTIFICATION_QUEUE",
+  key: "DOCUMENT_QUEUE" | "AI_QUEUE" | "NOTIFICATION_QUEUE" | "PAYMENT_QUEUE",
 ): Queue | undefined {
   if (key in env) {
     const record = env as unknown as Record<string, unknown>;
@@ -78,6 +79,7 @@ function createRegistry(env: Env): BindingRegistry {
       document: resolveQueueBinding(env, "DOCUMENT_QUEUE"),
       ai: resolveQueueBinding(env, "AI_QUEUE"),
       notification: resolveQueueBinding(env, "NOTIFICATION_QUEUE"),
+      payment: resolveQueueBinding(env, "PAYMENT_QUEUE"),
     }),
     services: Object.freeze({
       api: resolveServiceBinding(env, "API_SERVICE"),
