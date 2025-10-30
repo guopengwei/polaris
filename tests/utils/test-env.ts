@@ -340,6 +340,20 @@ function createMemoryQueue() {
   } as unknown as Queue & { drain(): unknown[] };
 }
 
+function createMetricsDataset() {
+  const points: AnalyticsEngineDataPoint[] = [];
+  return {
+    writeDataPoint(point: AnalyticsEngineDataPoint) {
+      points.push(point);
+    },
+    drain() {
+      const snapshot = [...points];
+      points.length = 0;
+      return snapshot;
+    },
+  } as AnalyticsEngineDataset & { drain(): AnalyticsEngineDataPoint[] };
+}
+
 function createServiceStub(): Fetcher {
   return {
     fetch: async () =>
@@ -360,6 +374,7 @@ export async function createTestContext() {
   const documentQueue = createMemoryQueue();
   const aiQueue = createMemoryQueue();
   const notificationQueue = createMemoryQueue();
+  const metricsDataset = createMetricsDataset();
 
   const env = {
     APP_KV: createMemoryKV(),
@@ -385,6 +400,7 @@ export async function createTestContext() {
     DOC_SERVICE: createServiceStub(),
     AI_SERVICE: createServiceStub(),
     NOTIFICATION_QUEUE: notificationQueue,
+    METRICS: metricsDataset,
   } as unknown as Env;
 
   (env as Env & { DOCUMENT_QUEUE: Queue }).DOCUMENT_QUEUE = documentQueue;
@@ -424,6 +440,7 @@ export async function createTestContext() {
       ai: aiQueue,
       notification: notificationQueue,
     },
+    metrics: metricsDataset,
     dispose() {
       sqlite.close();
     },
@@ -445,6 +462,9 @@ export async function createTestContext() {
       document: Queue & { drain(): unknown[] };
       ai: Queue & { drain(): unknown[] };
       notification: Queue & { drain(): unknown[] };
+    };
+    metrics: AnalyticsEngineDataset & {
+      drain(): AnalyticsEngineDataPoint[];
     };
     dispose: () => void;
   };

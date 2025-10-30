@@ -1,4 +1,3 @@
-import type { Buffer as NodeBuffer } from "node:buffer";
 import { eq } from "drizzle-orm";
 
 import { llmCacheEntries } from "~/lib/database/schema";
@@ -6,6 +5,7 @@ import { llmCacheEntries } from "~/lib/database/schema";
 import { getWorkerDb } from "./database";
 
 type CryptoKeyRegistry = Map<number, CryptoKey>;
+type NodeBufferCtor = typeof import("node:buffer").Buffer;
 
 const BASE64_REGEX = /^[A-Za-z0-9+/=]+$/u;
 
@@ -48,19 +48,26 @@ export class UnknownCacheKeyVersionError extends Error {
 export class EncryptedLlmCache {
   private readonly config: CacheConfig;
 
-  private constructor(private readonly env: Env, config: CacheConfig) {
+  private constructor(
+    private readonly env: Env,
+    config: CacheConfig,
+  ) {
     this.config = config;
   }
 
   static async fromEnv(env: Env): Promise<EncryptedLlmCache> {
     const keysValue = getEnvString(env, "LLM_CACHE_ENCRYPTION_KEYS");
-    const activeVersion = parseVersion(getEnvString(env, "LLM_CACHE_ACTIVE_KEY_VERSION", "1"));
+    const activeVersion = parseVersion(
+      getEnvString(env, "LLM_CACHE_ACTIVE_KEY_VERSION", "1"),
+    );
     const defaultTtlSeconds = Number.parseInt(
       getEnvString(env, "LLM_CACHE_DEFAULT_TTL_SECONDS", "86400"),
       10,
     );
     if (!Number.isFinite(defaultTtlSeconds) || defaultTtlSeconds <= 0) {
-      throw new Error("LLM_CACHE_DEFAULT_TTL_SECONDS must be a positive integer");
+      throw new Error(
+        "LLM_CACHE_DEFAULT_TTL_SECONDS must be a positive integer",
+      );
     }
 
     const keyPairs = keysValue
@@ -70,7 +77,9 @@ export class EncryptedLlmCache {
       .map(parseKeyEntry);
 
     if (keyPairs.length === 0) {
-      throw new Error("LLM_CACHE_ENCRYPTION_KEYS must contain at least one key");
+      throw new Error(
+        "LLM_CACHE_ENCRYPTION_KEYS must contain at least one key",
+      );
     }
 
     const cryptoKeys = await importCryptoKeys(keyPairs);
@@ -87,7 +96,10 @@ export class EncryptedLlmCache {
     return new EncryptedLlmCache(env, config);
   }
 
-  async read(namespace: string, fingerprint: string): Promise<LlmCacheReadResult | null> {
+  async read(
+    namespace: string,
+    fingerprint: string,
+  ): Promise<LlmCacheReadResult | null> {
     const key = buildPrimaryKey(namespace, fingerprint);
     const db = getWorkerDb(this.env);
     const records = await db
@@ -100,7 +112,10 @@ export class EncryptedLlmCache {
       return null;
     }
 
-    const record = records[0]!;
+    const record = records[0];
+    if (!record) {
+      return null;
+    }
     if (record.expiresAt != null) {
       const expires = new Date(record.expiresAt);
       if (expires.getTime() <= Date.now()) {
@@ -137,9 +152,14 @@ export class EncryptedLlmCache {
       throw new UnknownCacheKeyVersionError(this.config.activeVersion);
     }
 
-    const envelope = await encryptEnvelope(cryptoKey, this.config.activeVersion, input.response, {
-      metadata: input.metadata,
-    });
+    const envelope = await encryptEnvelope(
+      cryptoKey,
+      this.config.activeVersion,
+      input.response,
+      {
+        metadata: input.metadata,
+      },
+    );
 
     const now = new Date();
     const expiresAt = new Date(now.getTime() + ttlSeconds * 1000);
@@ -169,7 +189,9 @@ export class EncryptedLlmCache {
   }
 }
 
-export async function hashFingerprint(parts: (string | Record<string, unknown>)[]): Promise<string> {
+export async function hashFingerprint(
+  parts: (string | Record<string, unknown>)[],
+): Promise<string> {
   const encoder = new TextEncoder();
   const data = parts
     .map((item) => {
@@ -178,12 +200,12 @@ export async function hashFingerprint(parts: (string | Record<string, unknown>)[
     })
     .join("|");
   const buffer = encoder.encode(data);
-  const digest = await crypto.subtle.digest("SHA-256", buffer);
+  const digest = await crypto.subtle.digest("SHA-256", toArrayBuffer(buffer));
   return bytesToBase64(new Uint8Array(digest));
 }
 
 function getEnvString(env: Env, key: string, fallback?: string): string {
-  const record = env as Record<string, unknown>;
+  const record = env as unknown as Record<string, unknown>;
   const value = record[key];
   if (value == null) {
     if (fallback !== undefined) {
@@ -206,7 +228,9 @@ function parseVersion(value: string): number {
 }
 
 function parseKeyEntry(entry: string): { version: number; secret: Uint8Array } {
-  const [rawVersion, rawKey] = entry.split(":").map((segment) => segment.trim());
+  const [rawVersion, rawKey] = entry
+    .split(":")
+    .map((segment) => segment.trim());
   if (!rawVersion || !rawKey) {
     throw new Error(`Invalid key entry "${entry}"`);
   }
@@ -216,15 +240,25 @@ function parseKeyEntry(entry: string): { version: number; secret: Uint8Array } {
   }
   const secret = base64ToBytes(rawKey);
   if (secret.byteLength !== 32) {
-    throw new Error(`Encryption key for v${version} must be 32 bytes (256 bits)`);
+    throw new Error(
+      `Encryption key for v${version} must be 32 bytes (256 bits)`,
+    );
   }
   return { version, secret };
 }
 
-async function importCryptoKeys(entries: { version: number; secret: Uint8Array }[]): Promise<CryptoKeyRegistry> {
+async function importCryptoKeys(
+  entries: { version: number; secret: Uint8Array }[],
+): Promise<CryptoKeyRegistry> {
   const registry: CryptoKeyRegistry = new Map();
   for (const entry of entries) {
-    const key = await crypto.subtle.importKey("raw", entry.secret, "AES-GCM", false, ["encrypt", "decrypt"]);
+    const key = await crypto.subtle.importKey(
+      "raw",
+      toArrayBuffer(entry.secret),
+      "AES-GCM",
+      false,
+      ["encrypt", "decrypt"],
+    );
     registry.set(entry.version, key);
   }
   return registry;
@@ -239,7 +273,9 @@ function parseEnvelope(payload: string): CacheEnvelope {
   try {
     envelope = JSON.parse(payload) as CacheEnvelope;
   } catch (error) {
-    throw new Error(`Failed to parse LLM cache payload: ${(error as Error).message}`);
+    throw new Error(
+      `Failed to parse LLM cache payload: ${(error as Error).message}`,
+    );
   }
 
   if (typeof envelope.version !== "number") {
@@ -263,7 +299,11 @@ async function encryptEnvelope(
   const encoder = new TextEncoder();
   const data = encoder.encode(plaintext);
   const nonce = crypto.getRandomValues(new Uint8Array(12));
-  const ciphertext = await crypto.subtle.encrypt({ name: "AES-GCM", iv: nonce }, key, data);
+  const ciphertext = await crypto.subtle.encrypt(
+    { name: "AES-GCM", iv: toArrayBuffer(nonce) },
+    key,
+    toArrayBuffer(data),
+  );
   const cipherBytes = new Uint8Array(ciphertext);
   return {
     version,
@@ -273,16 +313,23 @@ async function encryptEnvelope(
   };
 }
 
-async function decryptEnvelope(key: CryptoKey, envelope: CacheEnvelope): Promise<string> {
+async function decryptEnvelope(
+  key: CryptoKey,
+  envelope: CacheEnvelope,
+): Promise<string> {
   const nonce = base64ToBytes(envelope.nonce);
   const cipherBytes = base64ToBytes(envelope.ciphertext);
-  const plaintext = await crypto.subtle.decrypt({ name: "AES-GCM", iv: nonce }, key, cipherBytes);
+  const plaintext = await crypto.subtle.decrypt(
+    { name: "AES-GCM", iv: toArrayBuffer(nonce) },
+    key,
+    toArrayBuffer(cipherBytes),
+  );
   const decoder = new TextDecoder();
   return decoder.decode(plaintext);
 }
 
 function bytesToBase64(bytes: Uint8Array): string {
-  const bufferCtor = (globalThis as { Buffer?: NodeBuffer }).Buffer;
+  const bufferCtor = (globalThis as { Buffer?: NodeBufferCtor }).Buffer;
   if (bufferCtor) {
     return bufferCtor.from(bytes).toString("base64");
   }
@@ -294,7 +341,7 @@ function bytesToBase64(bytes: Uint8Array): string {
 }
 
 function base64ToBytes(base64: string): Uint8Array {
-  const bufferCtor = (globalThis as { Buffer?: NodeBuffer }).Buffer;
+  const bufferCtor = (globalThis as { Buffer?: NodeBufferCtor }).Buffer;
   if (bufferCtor) {
     return new Uint8Array(bufferCtor.from(base64, "base64"));
   }
@@ -304,4 +351,17 @@ function base64ToBytes(base64: string): Uint8Array {
     bytes[index] = binary.charCodeAt(index);
   }
   return bytes;
+}
+
+function toArrayBuffer(view: Uint8Array): ArrayBuffer {
+  const source = view.buffer;
+  if (source instanceof ArrayBuffer) {
+    if (view.byteOffset === 0 && view.byteLength === source.byteLength) {
+      return source;
+    }
+    return source.slice(view.byteOffset, view.byteOffset + view.byteLength);
+  }
+  const copy = new Uint8Array(view.byteLength);
+  copy.set(view);
+  return copy.buffer;
 }

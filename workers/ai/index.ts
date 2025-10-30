@@ -1,30 +1,34 @@
 import type { MessageBatch } from "@cloudflare/workers-types";
-import { eq, inArray, sql } from "drizzle-orm";
-
-import { aiTaskOutputs, aiTasks, documentInsights, documents } from "~/lib/database/schema";
-
-import { createWorkerContext, type WorkerContext } from "@workers/shared/context";
+import { CircuitBreaker } from "@workers/shared/circuit-breaker";
+import { createWorkerContext } from "@workers/shared/context";
+import { getWorkerDb } from "@workers/shared/database";
 import { HttpError, isHttpError } from "@workers/shared/errors";
 import { jsonResponse } from "@workers/shared/http";
+import { EncryptedLlmCache } from "@workers/shared/llm-cache";
+import type { WorkerLogger } from "@workers/shared/logger";
 import {
   composeMiddleware,
   createErrorMiddleware,
   createRequestMetricsMiddleware,
   type Handler,
 } from "@workers/shared/middleware";
-import { Router, type RouteContext } from "@workers/shared/router";
-import { getWorkerDb } from "@workers/shared/database";
-import { assertAiQueueMessage, type AiQueueMessage } from "@workers/shared/queues";
-import type { WorkerLogger } from "@workers/shared/logger";
-import { CircuitBreaker } from "@workers/shared/circuit-breaker";
-import { EncryptedLlmCache } from "@workers/shared/llm-cache";
+import {
+  type AiQueueMessage,
+  assertAiQueueMessage,
+} from "@workers/shared/queues";
+import { type RouteContext, Router } from "@workers/shared/router";
+import { eq, inArray, sql } from "drizzle-orm";
+import {
+  aiTaskOutputs,
+  aiTasks,
+  documentInsights,
+  documents,
+} from "~/lib/database/schema";
 
 import { GeminiAdapter } from "./adapters/gemini";
 import { isRetryableError } from "./errors";
 
 export type AiWorkerEnv = Env;
-
-type AiContext = WorkerContext<AiWorkerEnv>;
 type AiRouteContext = RouteContext<AiWorkerEnv>;
 type InsertAiTaskOutput = typeof aiTaskOutputs.$inferInsert;
 
@@ -74,7 +78,10 @@ function getCachedLlm(env: Env): Promise<EncryptedLlmCache> {
   return pending;
 }
 
-async function createGeminiAdapter(env: AiWorkerEnv, logger: WorkerLogger): Promise<GeminiAdapter> {
+async function createGeminiAdapter(
+  env: AiWorkerEnv,
+  logger: WorkerLogger,
+): Promise<GeminiAdapter> {
   const cache = await getCachedLlm(env);
   const breaker = getCircuitBreaker(env);
   return new GeminiAdapter({ env, cache, breaker, logger });
@@ -84,7 +91,10 @@ const router = new Router<AiWorkerEnv>();
 
 const composedFetchHandler: Handler<AiWorkerEnv> = composeMiddleware(
   (context) => router.handle(context),
-  [createErrorMiddleware<AiWorkerEnv>(), createRequestMetricsMiddleware<AiWorkerEnv>()],
+  [
+    createErrorMiddleware<AiWorkerEnv>(),
+    createRequestMetricsMiddleware<AiWorkerEnv>({ scope: "ai" }),
+  ],
 );
 
 router.get("/health", handleHealth);
@@ -103,7 +113,11 @@ async function handleHealth(context: AiRouteContext) {
   });
 }
 
-async function markTaskFailure(env: AiWorkerEnv, message: AiQueueMessage, error: Error) {
+async function markTaskFailure(
+  env: AiWorkerEnv,
+  message: AiQueueMessage,
+  error: Error,
+) {
   const db = getWorkerDb(env);
   const now = new Date();
   await db
@@ -250,7 +264,11 @@ function resolveCacheTtl(priority: "background" | "interactive"): number {
   return 60 * 60 * 24; // 24 hours
 }
 
-async function processAiMessage(env: AiWorkerEnv, message: AiQueueMessage, logger: WorkerLogger) {
+async function processAiMessage(
+  env: AiWorkerEnv,
+  message: AiQueueMessage,
+  logger: WorkerLogger,
+) {
   const db = getWorkerDb(env);
   const now = new Date();
 
@@ -332,7 +350,12 @@ async function processAiMessage(env: AiWorkerEnv, message: AiQueueMessage, logge
 
     await db
       .update(aiTasks)
-      .set({ status: "completed", completedAt: now, updatedAt: now, attempts: taskRow.attempts })
+      .set({
+        status: "completed",
+        completedAt: now,
+        updatedAt: now,
+        attempts: taskRow.attempts,
+      })
       .where(eq(aiTasks.id, message.taskId));
 
     logger.info("AI task completed", {
@@ -342,7 +365,11 @@ async function processAiMessage(env: AiWorkerEnv, message: AiQueueMessage, logge
     });
   } catch (error) {
     const failure = error instanceof Error ? error : new Error(String(error));
-    logger.error("AI task failed", { taskId: message.taskId, error: failure.message, stack: failure.stack });
+    logger.error("AI task failed", {
+      taskId: message.taskId,
+      error: failure.message,
+      stack: failure.stack,
+    });
     await markTaskFailure(env, message, failure);
     throw failure;
   }
@@ -353,7 +380,12 @@ async function handleQueue(
   env: AiWorkerEnv,
   execution: ExecutionContext,
 ) {
-  const context = createWorkerContext("ai-worker", new Request("https://queue.internal"), env, execution);
+  const context = createWorkerContext(
+    "ai-worker",
+    new Request("https://queue.internal"),
+    env,
+    execution,
+  );
 
   for (const msg of batch.messages) {
     const payload = assertAiQueueMessage(msg.body);
@@ -388,7 +420,11 @@ export default {
     const context = createWorkerContext("ai-worker", request, env, execution);
     return composedFetchHandler(context);
   },
-  async queue(batch: MessageBatch<AiQueueMessage>, env: AiWorkerEnv, execution: ExecutionContext) {
+  async queue(
+    batch: MessageBatch<AiQueueMessage>,
+    env: AiWorkerEnv,
+    execution: ExecutionContext,
+  ) {
     await handleQueue(batch, env, execution);
   },
 };

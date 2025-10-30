@@ -47,6 +47,14 @@
     }
   ],
 
+  // Analytics Engine dataset for structured metrics.
+  "analytics_engine_datasets": [
+    {
+      "binding": "METRICS",
+      "dataset": "polaris-metrics"
+    }
+  ],
+
   "services": [
     { "binding": "API_SERVICE", "service": "polaris-api" },
     { "binding": "DOC_SERVICE", "service": "polaris-doc" },

@@ -1,6 +1,12 @@
 import { getFormProps, getInputProps, useForm } from "@conform-to/react";
 import { getZodConstraint, parseWithZod } from "@conform-to/zod";
-import { Form, Link, redirect, useNavigation, useSearchParams } from "react-router";
+import {
+  Form,
+  Link,
+  redirect,
+  useNavigation,
+  useSearchParams,
+} from "react-router";
 import { toast } from "sonner";
 
 import { AuthLayout } from "~/components/auth-layout";
@@ -24,10 +30,9 @@ export async function clientAction({ request }: Route.ClientActionArgs) {
   }
 
   const redirectCandidate = submission.value.redirectTo;
-  const redirectTo =
-    redirectCandidate && redirectCandidate.startsWith("/")
-      ? redirectCandidate
-      : "/home";
+  const redirectTo = redirectCandidate?.startsWith("/")
+    ? redirectCandidate
+    : "/home";
 
   switch (submission.value.provider) {
     case "sign-in": {
@@ -87,8 +92,9 @@ export default function SignInRoute() {
       description="Welcome back! Please sign in to continue."
     >
       {requiresReauth && (
-        <div className="mb-4 rounded-md border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">
-          Your session expired for a sensitive action. Please sign in again to continue.
+        <div className="mb-4 rounded-md border border-amber-300 bg-amber-50 p-3 text-amber-900 text-sm">
+          Your session expired for a sensitive action. Please sign in again to
+          continue.
         </div>
       )}
       {/* Sign in form */}

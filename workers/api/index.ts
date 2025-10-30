@@ -1,15 +1,40 @@
+import {
+  createWorkerContext,
+  type WorkerContext,
+} from "@workers/shared/context";
+import { getWorkerDb } from "@workers/shared/database";
+import { HttpError } from "@workers/shared/errors";
+import {
+  applyCors,
+  type CorsConfig,
+  created,
+  handleCorsPreflight,
+  jsonResponse,
+  noContent,
+  problemResponse,
+  readJsonBody,
+} from "@workers/shared/http";
+import {
+  composeMiddleware,
+  createRequestMetricsMiddleware,
+  type Handler,
+  type Middleware,
+} from "@workers/shared/middleware";
+import {
+  createAiQueueMessage,
+  createDocumentQueueMessage,
+  enqueueAiMessage,
+  enqueueDocumentMessage,
+} from "@workers/shared/queues";
+import { type RouteContext, Router } from "@workers/shared/router";
 import { and, desc, eq } from "drizzle-orm";
 import { z } from "zod";
-
-import { documents, documentProcessingJobs, documentInsights, aiTasks } from "~/lib/database/schema";
-
-import { createWorkerContext, type WorkerContext } from "@workers/shared/context";
-import { HttpError } from "@workers/shared/errors";
-import { applyCors, created, handleCorsPreflight, jsonResponse, noContent, problemResponse, readJsonBody, type CorsConfig } from "@workers/shared/http";
-import { composeMiddleware, createRequestMetricsMiddleware, type Handler, type Middleware } from "@workers/shared/middleware";
-import { Router, type RouteContext } from "@workers/shared/router";
-import { getWorkerDb } from "@workers/shared/database";
-import { createDocumentQueueMessage, enqueueDocumentMessage, createAiQueueMessage, enqueueAiMessage } from "@workers/shared/queues";
+import {
+  aiTasks,
+  documentInsights,
+  documentProcessingJobs,
+  documents,
+} from "~/lib/database/schema";
 
 export type ApiWorkerEnv = Env & {
   DOCUMENT_QUEUE: Queue;
@@ -55,10 +80,14 @@ function resolveCorsConfig(env: ApiWorkerEnv): CorsConfig {
     .filter(Boolean);
 
   if (allowOrigins.length === 0) {
-    throw new HttpError(500, "ALLOWED_ORIGINS must contain at least one origin", {
-      code: "cors_not_configured",
-      expose: false,
-    });
+    throw new HttpError(
+      500,
+      "ALLOWED_ORIGINS must contain at least one origin",
+      {
+        code: "cors_not_configured",
+        expose: false,
+      },
+    );
   }
 
   return {
@@ -120,7 +149,9 @@ async function handleHealth(context: ApiContext) {
 }
 
 async function handleCreateDocument(context: ApiContext) {
-  const payload = documentCreateSchema.parse(await readJsonBody(context.request));
+  const payload = documentCreateSchema.parse(
+    await readJsonBody(context.request),
+  );
   const db = getWorkerDb(context.env);
   const now = new Date();
   const documentId = crypto.randomUUID();
@@ -159,7 +190,10 @@ async function handleCreateDocument(context: ApiContext) {
     maxAttempts: 5,
     lastError: null,
     traceId: context.traceId,
-    payload: JSON.stringify({ checksum: payload.checksum, contentType: payload.contentType }),
+    payload: JSON.stringify({
+      checksum: payload.checksum,
+      contentType: payload.contentType,
+    }),
     queuedAt: now,
     updatedAt: now,
     startedAt: null,
@@ -275,15 +309,23 @@ async function handleAggregateAssistant(context: ApiContext) {
     const existing = await db
       .select()
       .from(aiTasks)
-      .where(and(eq(aiTasks.idempotencyKey, payload.idempotencyKey), eq(aiTasks.patientId, payload.patientId)))
+      .where(
+        and(
+          eq(aiTasks.idempotencyKey, payload.idempotencyKey),
+          eq(aiTasks.patientId, payload.patientId),
+        ),
+      )
       .limit(1);
     if (existing.length > 0) {
       const task = existing[0];
       if (task) {
-        return jsonResponse({
-          taskId: task.id,
-          status: task.status,
-        }, { status: 200 });
+        return jsonResponse(
+          {
+            taskId: task.id,
+            status: task.status,
+          },
+          { status: 200 },
+        );
       }
     }
   }
@@ -325,10 +367,13 @@ async function handleAggregateAssistant(context: ApiContext) {
   });
   await enqueueAiMessage(queue, message);
 
-  return jsonResponse({
-    taskId,
-    status: "queued" as const,
-  }, { status: 202 });
+  return jsonResponse(
+    {
+      taskId,
+      status: "queued" as const,
+    },
+    { status: 202 },
+  );
 }
 
 router.get("/health", handleHealth);
@@ -342,12 +387,16 @@ const handler: Handler<ApiWorkerEnv> = async (context) => {
 
 const composed = composeMiddleware(handler, [
   errorMiddleware,
-  createRequestMetricsMiddleware<ApiWorkerEnv>(),
+  createRequestMetricsMiddleware<ApiWorkerEnv>({ scope: "api" }),
   corsMiddleware,
 ]);
 
 export default {
-  async fetch(request: Request, env: ApiWorkerEnv, execution: ExecutionContext) {
+  async fetch(
+    request: Request,
+    env: ApiWorkerEnv,
+    execution: ExecutionContext,
+  ) {
     const context = createWorkerContext("api-worker", request, env, execution);
     return composed(context);
   },

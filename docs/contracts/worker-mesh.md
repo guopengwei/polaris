@@ -19,6 +19,7 @@
 - `@workers/shared/http` – JSON/problemdetail helpers + CORS utilities.
 - `@workers/shared/middleware` – composable error + metrics middleware chain.
 - `@workers/shared/queues` – zod-validated message factories for document, AI, and reminder queues.
+- `@workers/shared/metrics` – lightweight Analytics Engine client used by middleware/queues to emit structured events into the `METRICS` dataset.
 - `@workers/shared/router` – tiny typed router with dynamic params + wildcard support.
 
 ## Queue Topology Decisions
@@ -38,4 +39,5 @@
 ## Implementation Notes
 - Service bindings exposed via `wrangler.jsonc` (`API_SERVICE`, `DOC_SERVICE`, `AI_SERVICE`).
 - Queue wiring defined in `wrangler.api.jsonc`, `wrangler.doc.jsonc`, `wrangler.ai.jsonc`, and `wrangler.notifications.jsonc`.
+- Every worker binds `METRICS` to a shared Analytics Engine dataset (`polaris-metrics` placeholder). Local tests stub the dataset via `tests/utils/test-env.ts`.
 - Contract coverage enforced by `tests/worker.pipeline.test.ts` exercising the end-to-end queue roundtrip.

@@ -1,5 +1,6 @@
 import type { BindingRegistry } from "@workers/shared/bindings";
 import { getBindingRegistry } from "@workers/shared/bindings";
+import { createMetricsDispatcher } from "@workers/shared/metrics";
 import { createRequestHandler, RouterContextProvider } from "react-router";
 
 declare module "react-router" {
@@ -19,16 +20,37 @@ const requestHandler = createRequestHandler(
 
 export default {
   async fetch(request, env, ctx) {
+    const bindings = getBindingRegistry(env);
+    const metrics = createMetricsDispatcher({
+      dataset: bindings.metrics,
+      scope: "app",
+    });
+    const start = Date.now();
     try {
       const context = new RouterContextProvider();
-      return await requestHandler(
+      const response = await requestHandler(
         request,
         Object.assign(context, {
-          cloudflare: { env, ctx, bindings: getBindingRegistry(env) },
+          cloudflare: { env, ctx, bindings },
         }),
       );
+      metrics.httpRequest({
+        method: request.method,
+        path: new URL(request.url).pathname,
+        status: response.status,
+        durationMs: Date.now() - start,
+      });
+      return response;
     } catch (error) {
-      console.error(error);
+      const failure = error instanceof Error ? error : new Error(String(error));
+      console.error(failure);
+      metrics.httpRequest({
+        method: request.method,
+        path: new URL(request.url).pathname,
+        status: 500,
+        durationMs: Date.now() - start,
+        error: failure.message,
+      });
       return new Response("An unexpected error occurred", { status: 500 });
     }
   },

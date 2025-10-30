@@ -1,7 +1,13 @@
+import {
+  type CircuitBreaker,
+  CircuitBreakerOpenError,
+} from "@workers/shared/circuit-breaker";
+import {
+  type EncryptedLlmCache,
+  hashFingerprint,
+  type LlmCacheReadResult,
+} from "@workers/shared/llm-cache";
 import type { WorkerLogger } from "@workers/shared/logger";
-
-import { CircuitBreaker, CircuitBreakerOpenError } from "@workers/shared/circuit-breaker";
-import { EncryptedLlmCache, hashFingerprint, type LlmCacheReadResult } from "@workers/shared/llm-cache";
 
 import { AiResponseError, AiTransportError } from "../errors";
 
@@ -145,15 +151,24 @@ export class GeminiAdapter {
       });
     } catch (error) {
       if (error instanceof Error && error.name === "AbortError") {
-        throw new AiTransportError("Gemini request timed out", { retryable: true, cause: error });
+        throw new AiTransportError("Gemini request timed out", {
+          retryable: true,
+          cause: error,
+        });
       }
-      throw new AiTransportError("Gemini transport failure", { retryable: true, cause: error });
+      throw new AiTransportError("Gemini transport failure", {
+        retryable: true,
+        cause: error,
+      });
     } finally {
       clearTimeout(timeoutId);
     }
 
     if (!response.ok) {
-      const retryable = response.status >= 500 || response.status === 408 || response.status === 429;
+      const retryable =
+        response.status >= 500 ||
+        response.status === 408 ||
+        response.status === 429;
       const message = await safeReadError(response);
       throw new AiResponseError(
         `Gemini API returned ${response.status}: ${message}`,
@@ -192,7 +207,7 @@ export class GeminiAdapter {
 }
 
 function resolveApiKey(env: Env): string {
-  const record = env as Record<string, unknown>;
+  const record = env as unknown as Record<string, unknown>;
   const value = record.GEMINI_API_KEY;
   if (typeof value !== "string" || value.length === 0) {
     throw new Error("GEMINI_API_KEY must be configured for GeminiAdapter");
@@ -233,7 +248,9 @@ function extractText(response: GeminiResponse): string | null {
 
 async function safeReadError(response: Response): Promise<string> {
   try {
-    const data = await response.json();
+    const data = (await response.json()) as {
+      error?: { message?: unknown };
+    };
     if (typeof data?.error?.message === "string") {
       return data.error.message;
     }
@@ -247,7 +264,11 @@ async function safeReadError(response: Response): Promise<string> {
   }
 }
 
-function toGeminiResult(hit: LlmCacheReadResult, model: string, cached: boolean): GeminiResult {
+function toGeminiResult(
+  hit: LlmCacheReadResult,
+  model: string,
+  cached: boolean,
+): GeminiResult {
   return {
     text: hit.response,
     cached,

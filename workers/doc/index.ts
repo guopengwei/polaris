@@ -1,14 +1,9 @@
 import type { MessageBatch } from "@cloudflare/workers-types";
-import { desc, eq, sql } from "drizzle-orm";
-
 import {
-  aiTasks,
-  documentInsights,
-  documentProcessingJobs,
-  documents,
-} from "~/lib/database/schema";
-
-import { createWorkerContext, type WorkerContext } from "@workers/shared/context";
+  createWorkerContext,
+  type WorkerContext,
+} from "@workers/shared/context";
+import { getWorkerDb } from "@workers/shared/database";
 import { HttpError, isHttpError } from "@workers/shared/errors";
 import { jsonResponse } from "@workers/shared/http";
 import {
@@ -17,14 +12,20 @@ import {
   createRequestMetricsMiddleware,
   type Handler,
 } from "@workers/shared/middleware";
-import { Router, type RouteContext } from "@workers/shared/router";
-import { getWorkerDb } from "@workers/shared/database";
 import {
   assertDocumentMessage,
   createAiQueueMessage,
-  enqueueAiMessage,
   type DocumentQueueMessage,
+  enqueueAiMessage,
 } from "@workers/shared/queues";
+import { type RouteContext, Router } from "@workers/shared/router";
+import { desc, eq, sql } from "drizzle-orm";
+import {
+  aiTasks,
+  documentInsights,
+  documentProcessingJobs,
+  documents,
+} from "~/lib/database/schema";
 
 export type DocumentWorkerEnv = Env & {
   AI_QUEUE?: Queue;
@@ -57,7 +58,10 @@ const router = new Router<DocumentWorkerEnv>();
 
 const composedFetchHandler: Handler<DocumentWorkerEnv> = composeMiddleware(
   (context) => router.handle(context),
-  [createErrorMiddleware<DocumentWorkerEnv>(), createRequestMetricsMiddleware<DocumentWorkerEnv>()],
+  [
+    createErrorMiddleware<DocumentWorkerEnv>(),
+    createRequestMetricsMiddleware<DocumentWorkerEnv>({ scope: "doc" }),
+  ],
 );
 
 router.get("/health", handleHealth);
@@ -66,9 +70,29 @@ function contextLoggerFactory(context: DocContext) {
   return context.logger.child({ worker: "doc" });
 }
 
-async function computeSha256Hex(data: ArrayBuffer | Uint8Array): Promise<string> {
+async function computeSha256Hex(
+  data: ArrayBuffer | Uint8Array,
+): Promise<string> {
   const buffer = data instanceof Uint8Array ? data : new Uint8Array(data);
-  const digest = await crypto.subtle.digest("SHA-256", buffer);
+  let arrayBuffer: ArrayBuffer;
+  if (buffer.buffer instanceof ArrayBuffer) {
+    if (
+      buffer.byteOffset === 0 &&
+      buffer.byteLength === buffer.buffer.byteLength
+    ) {
+      arrayBuffer = buffer.buffer;
+    } else {
+      arrayBuffer = buffer.buffer.slice(
+        buffer.byteOffset,
+        buffer.byteOffset + buffer.byteLength,
+      );
+    }
+  } else {
+    const copy = new Uint8Array(buffer.byteLength);
+    copy.set(buffer);
+    arrayBuffer = copy.buffer;
+  }
+  const digest = await crypto.subtle.digest("SHA-256", arrayBuffer);
   const bytes = new Uint8Array(digest);
   return Array.from(bytes)
     .map((byte) => byte.toString(16).padStart(2, "0"))
@@ -99,7 +123,8 @@ function summariseDocument(title: string | null, text: string): string {
 
   const heading = title ?? "document";
   const summaryBody = sentences.slice(0, 3).join(" ");
-  const truncated = summaryBody.length > 480 ? `${summaryBody.slice(0, 477)}…` : summaryBody;
+  const truncated =
+    summaryBody.length > 480 ? `${summaryBody.slice(0, 477)}…` : summaryBody;
   return `${heading}: ${truncated}`;
 }
 
@@ -165,13 +190,17 @@ async function ingestDocumentContent(
   const text = decoder.decode(buffer);
   const chunkManifest = await createChunkManifest(message.documentId, text);
   const summary = summariseDocument(documentTitle, text);
-  const extractedText = chunkManifest.length > 0 ? chunkManifest[0]?.preview ?? null : null;
+  const extractedText =
+    chunkManifest.length > 0 ? (chunkManifest[0]?.preview ?? null) : null;
 
   return {
     summary,
     extractedText,
     chunkManifest,
-    tokenCount: chunkManifest.reduce((total, chunk) => total + chunk.tokenEstimate, 0),
+    tokenCount: chunkManifest.reduce(
+      (total, chunk) => total + chunk.tokenEstimate,
+      0,
+    ),
   };
 }
 
@@ -324,10 +353,7 @@ async function enqueueAiFollowUp(
     completedAt: null,
   };
 
-  await db
-    .insert(aiTasks)
-    .values(task)
-    .onConflictDoNothing();
+  await db.insert(aiTasks).values(task).onConflictDoNothing();
 
   const aiMessage = createAiQueueMessage({
     taskId,
@@ -359,7 +385,10 @@ async function processDocumentMessage(
 ): Promise<void> {
   const db = getWorkerDb(env);
   const now = new Date();
-  const jobLogger = logger.child({ jobId: message.jobId, documentId: message.documentId });
+  const jobLogger = logger.child({
+    jobId: message.jobId,
+    documentId: message.documentId,
+  });
 
   await db
     .update(documentProcessingJobs)
@@ -390,7 +419,11 @@ async function processDocumentMessage(
       });
     }
 
-    const ingestion = await ingestDocumentContent(env, message, document.title ?? null);
+    const ingestion = await ingestDocumentContent(
+      env,
+      message,
+      document.title ?? null,
+    );
     await upsertDocumentInsight(env, message, document, ingestion);
     await completeJob(env, message, job?.attempts ?? 1);
     await enqueueAiFollowUp(env, message, ingestion.chunkManifest);
@@ -442,7 +475,11 @@ async function handleQueue(
 }
 
 export default {
-  async fetch(request: Request, env: DocumentWorkerEnv, execution: ExecutionContext) {
+  async fetch(
+    request: Request,
+    env: DocumentWorkerEnv,
+    execution: ExecutionContext,
+  ) {
     const context = createWorkerContext("doc-worker", request, env, execution);
     return composedFetchHandler(context);
   },

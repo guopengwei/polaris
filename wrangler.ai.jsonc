@@ -17,6 +17,12 @@
       "migrations_dir": "drizzle"
     }
   ],
+  "analytics_engine_datasets": [
+    {
+      "binding": "METRICS",
+      "dataset": "polaris-metrics"
+    }
+  ],
   "queues": {
     "consumers": [{ "queue": "polaris-ai-tasks" }]
   }

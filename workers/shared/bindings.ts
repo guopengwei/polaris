@@ -16,6 +16,7 @@ export type BindingRegistry = Readonly<{
   kv: KVNamespace;
   db: D1Database;
   r2: R2Bucket;
+  metrics?: AnalyticsEngineDataset;
   queues: QueueRegistry;
   services: ServiceRegistry;
 }>;
@@ -50,11 +51,29 @@ function resolveServiceBinding(
   return undefined;
 }
 
+function resolveAnalyticsBinding(
+  env: Env,
+  key: "METRICS",
+): AnalyticsEngineDataset | undefined {
+  if (key in env) {
+    const record = env as unknown as Record<string, unknown>;
+    const value = record[key];
+    if (
+      value &&
+      typeof (value as AnalyticsEngineDataset).writeDataPoint === "function"
+    ) {
+      return value as AnalyticsEngineDataset;
+    }
+  }
+  return undefined;
+}
+
 function createRegistry(env: Env): BindingRegistry {
   const registry: BindingRegistry = Object.freeze({
     kv: env.APP_KV,
     db: env.DB,
     r2: env.R2,
+    metrics: resolveAnalyticsBinding(env, "METRICS"),
     queues: Object.freeze({
       document: resolveQueueBinding(env, "DOCUMENT_QUEUE"),
       ai: resolveQueueBinding(env, "AI_QUEUE"),

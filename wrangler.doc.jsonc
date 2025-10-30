@@ -30,6 +30,12 @@
       "preview_id": "app_kv_preview_id"
     }
   ],
+  "analytics_engine_datasets": [
+    {
+      "binding": "METRICS",
+      "dataset": "polaris-metrics"
+    }
+  ],
   "queues": {
     "consumers": [{ "queue": "polaris-documents" }],
     "producers": [{ "queue": "polaris-ai-tasks", "binding": "AI_QUEUE" }]
