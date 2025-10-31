@@ -47,6 +47,7 @@
 - Bind an Analytics Engine dataset named `polaris-metrics` (or equivalent) to `METRICS` in every `wrangler*.jsonc`; local tests stub this binding via `tests/utils/test-env.ts`.
 - Provision the payments queue (`polaris-payments`) and set `PAYMENT_PROVIDER_BASE_URL`/`PAYMENT_PROVIDER_KEY` secrets before enabling automated payouts. The worker’s contract is exercised in `tests/payments.worker.test.ts`.
 - Import the SLO dashboard template (`docs/operations/dashboards/polaris-slo.jsonc`) into the Cloudflare Analytics account and follow the launch runbooks under `docs/operations/`.
+- See `docs/operations/local-development.md` for the end-to-end local setup workflow and `docs/operations/cloudflare-deployment.md` for staging/production release steps.
 - Push rotated secrets to Cloudflare with `pnpm env:push -- --env <environment>`; use `--dry-run` to review the commands before sending values.
 - Use `pnpm deploy` for the primary worker once the multi-worker architecture is reinstated; additional deploy scripts will be introduced alongside new workers.
 - Secrets (APP_KV, DB IDs, OAuth credentials) must never be committed. `.dev.vars` is gitignored; do not copy it into shared repos or PRs.
