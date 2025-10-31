@@ -96,10 +96,15 @@ wrangler versions deploy --hash <HASH>   # promote specific hash
 ---
 
 ## 6. CI/CD Recommendations
-- Automate `pnpm lint`, `pnpm test`, and `pnpm build` before deployment.
+- Automate `pnpm lint`, `pnpm test`, and `pnpm build` before deployment. The existing pipeline in `.github/workflows/pull-request-validation.yaml` is a good template (checkout → pnpm install → `pnpm typegen` → `pnpm lint` → `pnpm test`).
 - Use environment-specific API tokens tied to minimal scopes (Workers KV, D1, Queues, etc.).
 - Cache `pnpm` store between jobs to speed up builds.
 - Gate production deploys behind manual approvals referencing the Launch Checklist.
+- For automated releases, extend GitHub Actions with a deploy job that:
+  1. Completes the validation steps above.
+  2. Builds assets (`pnpm build`) and archives them as workflow artefacts if needed.
+  3. Runs Wrangler deploy commands with environment-scoped secrets (e.g., `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, per-environment `METRICS` dataset IDs).
+  4. Publishes the promoted worker hash back to the release ticket or Slack via workflow outputs.
 
 ---
 
