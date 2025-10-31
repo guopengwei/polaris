@@ -118,7 +118,7 @@ jobs:
         run: pnpm wrangler versions list --environment "${DEPLOY_ENV}" | tee wrangler-versions.txt
 
       - name: 📎 Upload deployment metadata
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v5
         with:
           name: wrangler-versions-${{ inputs.environment }}
           path: wrangler-versions.txt
