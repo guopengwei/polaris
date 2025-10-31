@@ -97,6 +97,7 @@ wrangler versions deploy --hash <HASH>   # promote specific hash
 
 ## 6. CI/CD Recommendations
 - Automate `pnpm lint`, `pnpm test`, and `pnpm build` before deployment. The existing pipeline in `.github/workflows/pull-request-validation.yaml` is a good template (checkout → pnpm install → `pnpm typegen` → `pnpm lint` → `pnpm test`).
+- Use the deployment workflow `.github/workflows/deploy.yaml` to promote releases via `workflow_dispatch`. It validates, builds, and runs the Wrangler deploy commands against the chosen Cloudflare environment.
 - Use environment-specific API tokens tied to minimal scopes (Workers KV, D1, Queues, etc.).
 - Cache `pnpm` store between jobs to speed up builds.
 - Gate production deploys behind manual approvals referencing the Launch Checklist.
