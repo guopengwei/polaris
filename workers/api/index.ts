@@ -165,6 +165,14 @@ async function handleCreateDocument(context: ApiContext) {
   const payload = documentCreateSchema.parse(
     await readJsonBody(context.request),
   );
+  const queue = context.env.DOCUMENT_QUEUE;
+  if (!queue) {
+    throw new HttpError(500, "Document queue binding is not configured", {
+      code: "document_queue_missing",
+      expose: false,
+    });
+  }
+
   const db = getWorkerDb(context.env);
   const now = new Date();
   const documentId = crypto.randomUUID();
@@ -190,8 +198,6 @@ async function handleCreateDocument(context: ApiContext) {
     updatedAt: now,
   };
 
-  await db.insert(documents).values(documentRecord);
-
   const jobRecord: InsertDocumentJob = {
     id: jobId,
     documentId,
@@ -213,15 +219,10 @@ async function handleCreateDocument(context: ApiContext) {
     completedAt: null,
   };
 
-  await db.insert(documentProcessingJobs).values(jobRecord);
-
-  const queue = context.env.DOCUMENT_QUEUE;
-  if (!queue) {
-    throw new HttpError(500, "Document queue binding is not configured", {
-      code: "document_queue_missing",
-      expose: false,
-    });
-  }
+  await db.transaction(async (tx) => {
+    await tx.insert(documents).values(documentRecord);
+    await tx.insert(documentProcessingJobs).values(jobRecord);
+  });
 
   const message = createDocumentQueueMessage({
     jobId,
@@ -237,7 +238,41 @@ async function handleCreateDocument(context: ApiContext) {
       uploadedBy: payload.uploadedBy,
     },
   });
-  await enqueueDocumentMessage(queue, message);
+
+  try {
+    await enqueueDocumentMessage(queue, message);
+  } catch (error) {
+    const failure = error instanceof Error ? error : new Error(String(error));
+    const failureTime = new Date();
+    await db.transaction(async (tx) => {
+      await tx
+        .update(documentProcessingJobs)
+        .set({
+          status: "failed",
+          lastError: failure.message,
+          updatedAt: failureTime,
+        })
+        .where(eq(documentProcessingJobs.id, jobId));
+      await tx
+        .update(documents)
+        .set({ status: "failed", updatedAt: failureTime })
+        .where(eq(documents.id, documentId));
+    });
+    context.logger.error("Failed to enqueue document ingestion job", {
+      documentId,
+      jobId,
+      error: failure.message,
+    });
+    throw new HttpError(
+      503,
+      "Failed to enqueue document for processing. Please retry shortly.",
+      {
+        code: "document_enqueue_failed",
+        expose: false,
+        cause: failure,
+      },
+    );
+  }
 
   return created({
     documentId,
@@ -309,7 +344,6 @@ async function handleGetDocument(context: ApiRouteContext) {
 
 async function handleAggregateAssistant(context: ApiContext) {
   const payload = aiAggregateSchema.parse(await readJsonBody(context.request));
-  const db = getWorkerDb(context.env);
   const queue = context.env.AI_QUEUE;
   if (!queue) {
     throw new HttpError(500, "AI queue binding is not configured", {
@@ -318,31 +352,7 @@ async function handleAggregateAssistant(context: ApiContext) {
     });
   }
 
-  if (payload.idempotencyKey) {
-    const existing = await db
-      .select()
-      .from(aiTasks)
-      .where(
-        and(
-          eq(aiTasks.idempotencyKey, payload.idempotencyKey),
-          eq(aiTasks.patientId, payload.patientId),
-        ),
-      )
-      .limit(1);
-    if (existing.length > 0) {
-      const task = existing[0];
-      if (task) {
-        return jsonResponse(
-          {
-            taskId: task.id,
-            status: task.status,
-          },
-          { status: 200 },
-        );
-      }
-    }
-  }
-
+  const db = getWorkerDb(context.env);
   const now = new Date();
   const taskId = crypto.randomUUID();
 
@@ -366,10 +376,43 @@ async function handleAggregateAssistant(context: ApiContext) {
     completedAt: null,
   };
 
-  await db.insert(aiTasks).values(taskRecord);
+  const decision = await db.transaction(async (tx) => {
+    if (payload.idempotencyKey) {
+      const [existing] = await tx
+        .select({ id: aiTasks.id, status: aiTasks.status })
+        .from(aiTasks)
+        .where(
+          and(
+            eq(aiTasks.idempotencyKey, payload.idempotencyKey),
+            eq(aiTasks.patientId, payload.patientId),
+          ),
+        )
+        .limit(1);
+      if (existing) {
+        return {
+          taskId: existing.id,
+          status: existing.status,
+          inserted: false,
+        } as const;
+      }
+    }
+
+    await tx.insert(aiTasks).values(taskRecord);
+    return { taskId, status: "queued" as const, inserted: true } as const;
+  });
+
+  if (!decision.inserted) {
+    return jsonResponse(
+      {
+        taskId: decision.taskId,
+        status: decision.status,
+      },
+      { status: 200 },
+    );
+  }
 
   const message = createAiQueueMessage({
-    taskId,
+    taskId: decision.taskId,
     patientId: payload.patientId,
     taskType: payload.taskType,
     priority: payload.priority,
@@ -378,11 +421,38 @@ async function handleAggregateAssistant(context: ApiContext) {
       metadata: payload.metadata ?? {},
     },
   });
-  await enqueueAiMessage(queue, message);
+
+  try {
+    await enqueueAiMessage(queue, message);
+  } catch (error) {
+    const failure = error instanceof Error ? error : new Error(String(error));
+    const failureTime = new Date();
+    await db
+      .update(aiTasks)
+      .set({
+        status: "failed",
+        lastError: failure.message,
+        updatedAt: failureTime,
+      })
+      .where(eq(aiTasks.id, decision.taskId));
+    context.logger.error("Failed to enqueue AI aggregation task", {
+      taskId: decision.taskId,
+      error: failure.message,
+    });
+    throw new HttpError(
+      503,
+      "Failed to enqueue AI task. Please retry shortly.",
+      {
+        code: "ai_enqueue_failed",
+        expose: false,
+        cause: failure,
+      },
+    );
+  }
 
   return jsonResponse(
     {
-      taskId,
+      taskId: decision.taskId,
       status: "queued" as const,
     },
     { status: 202 },

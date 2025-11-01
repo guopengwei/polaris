@@ -4,6 +4,14 @@ Complete this checklist before promoting Phase 6 changes to production. Capture 
 
 ---
 
+## Cloudflare Resources
+- [ ] D1 databases created for staging and production; `wrangler d1 info` output attached and migrations applied (`pnpm db:apply-prod` + `wrangler d1 migrations apply DB --remote --env staging`).
+- [ ] R2 buckets created per environment; smoke-test object read/write evidence captured.
+- [ ] `wrangler*.jsonc` bindings updated (without secrets) and `pnpm typegen` re-run after binding changes.
+- [ ] `.dev.vars` / secrets validated against `config/env.manifest.json`; `pnpm env:check` output stored with release notes.
+
+---
+
 ## Observability & SLOs
 - [ ] SLO dashboard imported and dashboards labelled (`polaris_slo_prod`, `polaris_slo_staging`).
 - [ ] Cost monitor (`workers/analytics/cost-monitor.ts`) executed in staging – alert received in Slack/Teams.

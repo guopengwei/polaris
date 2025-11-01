@@ -140,7 +140,7 @@ describe("worker mesh integration", () => {
       documentType: "clinical_report",
       storageKey: "documents/patient-1/report.pdf",
       checksum,
-      contentType: "application/pdf",
+      contentType: "text/plain",
       sizeBytes: documentBytes.byteLength,
       priority: "standard" as const,
       uploadedBy: "F9CgW4v5USKvUNTIGBiafa6xrgDjaOhS",

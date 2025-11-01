@@ -27,6 +27,124 @@ This template implements a complete authentication system using Better Auth with
 - 📁 Cloudflare KV for caching
 - 📖 [React Router docs](https://reactrouter.com/)
 
+## System Architecture
+
+The Polaris deployment runs entirely on Cloudflare Workers. Traffic enters through the edge, and each worker shares bindings for stateful services (D1, R2, KV, queues, analytics). The diagrams below capture the main components and their critical flows.
+
+### Overview
+```
+                               +-----------+
+                               |  Browser  |
+                               +-----------+
+                                      |
+                                      v
+        +-----------------------------------------------------------------+
+        |                    Cloudflare Workers Edge                      |
+        |                                                                 |
+        |  +----------------------+            +----------------------+   |
+        |  | App Worker           |<---------->| KV Namespace (APP_KV)|   |
+        |  | (React Router UI)    |            +----------------------+   |
+        |  +----------+-----------+                       ^              |
+        |             |  loader/mutation HTTP             | sessions     |
+        |             v                                   |              |
+        |  +----------------------+        queue events   |              |
+        |  | API Worker           |-----------------------+              |
+        |  | (mutations, auth)    |                       |              |
+        |  +----+--------+---+----+                       |              |
+        |       |        |   |                            |              |
+        |       |        |   |              +-------------------------+  |
+        |       |        |   +------------->| Document Worker         |  |
+        |       |        |                  | (ingestion, chunking)   |  |
+        |       |        |                  +-----------+-------------+  |
+        |       |        |                              |                |
+        |       |        +------------------------------+                |
+        |       |                          +-------------------------+   |
+        |       +------------------------->| AI Worker (Gemini)      |   |
+        |                                  +-------------------------+   |
+        |       +------------------------->| Notifications Worker    |   |
+        |                                  +-------------------------+   |
+        |       +------------------------->| Payments Worker         |   |
+        |                                  +-------------------------+   |
+        |                                                                 |
+        |  +--------------+        +---------------+      +-------------+ |
+        |  | D1 Database  |<-------| R2 Bucket     |<-----| Document UIs| |
+        |  +--------------+        +---------------+      +-------------+ |
+        |          ^                       ^                     ^        |
+        |          | SQL + metadata        | binary storage      | metrics |
+        |          |                       |                     |         |
+        |  +-----------------------------------------------+               |
+        |  | Analytics Engine Dataset (polaris-metrics)    |               |
+        |  +-----------------------------------------------+               |
+        +-----------------------------------------------------------------+
+```
+
+### Critical Path: User Requests & Sessions
+```
++-----------+      1. HTTPS request       +--------------------+
+|  Browser  | --------------------------> |  App Worker (UI)   |
++-----------+                             +----------+---------+
+            2. mutation fetch                        |
+            -----------------------------------------+
+                                                    v
+                                        +-----------------------+
+                                        | API Worker (auth/API) |
+                                        +----+------------------+
+                                             | 3. session lookup
+                                             v
+                                       +-------------+
+                                       | APP_KV KV  |
+                                       +-------------+
+                                             |
+                                             | 4. SQL read/write
+                                             v
+                                       +-------------+
+                                       |   D1 DB     |
+                                       +-------------+
+```
+
+### Critical Path: Document Ingestion & AI Summaries
+```
+1. Upload metadata via API Worker
+2. API enqueues ingestion job on the document queue
+
++-----------+        ingest payload         +----------------------+
+|  API      | ----------------------------> |  Document Worker     |
+|  Worker   |                                | (stream from R2)     |
++-----+-----+                                +----------+----------+
+      | 3. R2 fetch via binding                         |
+      v                                                 v
++-------------+                                +-----------------+
+|  R2 Bucket  |<------------------------------- | Chunk & Manifest|
++-------------+                                +-----------------+
+      |                                                 |
+      | 4. Persist insights + manifest                  |
+      v                                                 v
++-------------+                                +-----------------+
+|   D1 DB     |<--------------------------------| AI Worker (LLM)|
++-------------+    5. summaries + status        +-----------------+
+```
+
+### Critical Path: Reminders & Payments
+```
+1. API Worker schedules work on queues
+2. Background workers consume events and call downstream integrations
+
+        +-------------+      enqueue reminder       +----------------------+
+        | API Worker  | --------------------------> | Notifications Worker |
+        +------+------+                              +----------+----------+
+               |  enqueue payout                               |
+               v                                                v
+        +-------------+                               +-------------------+
+        | Payments Q  | --> +-------------------+ --> | Payments Worker   |
+        +-------------+     | External Provider |     +-------------------+
+               |            +-------------------+             |
+               | metrics & status updates                     |
+               v                                              v
+        +-------------+                               +-------------------+
+        | Analytics   |<------------------------------| D1 DB (statuses)  |
+        +-------------+                               +-------------------+
+```
+
 ## Demo
 
 Here's a preview of the app:
@@ -113,12 +231,43 @@ pnpm build
 
 Deployment is done using the Wrangler CLI.
 
-Use the following commands to create the D1 database and KV cache for Better Auth sessions. Remember to replace the `db` and `kv` configurations in the `wrangler.toml` file with the data generated by these commands:
+### Provision Cloudflare resources
 
-```bash
-npx wrangler d1 create rr7-better-auth
-npx wrangler kv namespace create APP_KV
-```
+1. Copy the example Wrangler config and update it with your account IDs:
+   ```bash
+   cp wrangler.jsonc.example wrangler.jsonc
+   ```
+2. Create a D1 database for each environment (Cloudflare generates unique IDs – capture both the primary and preview UUIDs):
+   ```bash
+   npx wrangler d1 create rr7-better-auth
+   # Optional: create a staging database
+   npx wrangler d1 create rr7-better-auth-staging
+   ```
+   - Paste the returned `database_uuid` (and `uuid` for the preview binding) into the `d1_databases` blocks inside `wrangler*.jsonc`.
+   - If you need to look up the IDs again, run `npx wrangler d1 list` or `npx wrangler d1 info <NAME>`.
+3. Apply migrations to the new database before the first deploy:
+   ```bash
+   pnpm db:apply-prod                             # remote migrations against production
+   npx wrangler d1 migrations apply DB --remote --env staging
+   ```
+4. Create the R2 bucket that backs document storage (use distinct buckets per environment when possible):
+   ```bash
+   npx wrangler r2 bucket create rr7-better-auth
+   npx wrangler r2 bucket create rr7-better-auth-staging
+   ```
+   - Update the `r2_buckets` section in each `wrangler*.jsonc` with the bucket names you created.
+   - Validate access by running `npx wrangler r2 object list rr7-better-auth`.
+5. Create the KV namespace that Better Auth sessions use:
+   ```bash
+   npx wrangler kv namespace create APP_KV
+   npx wrangler kv namespace create --preview APP_KV_PREVIEW
+   ```
+   - Store the namespace IDs in the `kv_namespaces` block.
+6. Regenerate typing information for the updated bindings:
+   ```bash
+   pnpm typegen
+   ```
+7. Commit the `wrangler*.jsonc` updates **without** real IDs; keep production values in a secure store and apply them via deployment pipelines.
 
 To deploy directly to production:
 

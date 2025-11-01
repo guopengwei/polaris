@@ -395,7 +395,9 @@ async function handleQueue(
       msg.ack();
     } catch (error) {
       const failure = error instanceof Error ? error : new Error(String(error));
-      const retryable = isRetryableError(failure) || !isHttpError(failure);
+      const retryable =
+        isRetryableError(failure) ||
+        (isHttpError(failure) && failure.status >= 500);
       if (retryable) {
         msg.retry({ delaySeconds: 30 });
         context.logger.error("Retrying AI task after error", {

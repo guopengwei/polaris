@@ -22,6 +22,7 @@ export default defineConfig({
     environment: "jsdom",
     globals: true,
     reporters: ["default"],
+    pool: "threads",
     coverage: {
       enabled: false,
     },

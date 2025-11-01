@@ -43,107 +43,124 @@ async function enqueueDueReminders(
   );
   const logger = context.logger;
   const db = getWorkerDb(env);
-  const now = new Date();
+  let processed = 0;
+  const maxIterations = 20;
 
-  const dueSchedules = await db
-    .select()
-    .from(reminderSchedules)
-    .where(
-      and(
-        eq(reminderSchedules.active, true),
-        isNotNull(reminderSchedules.nextRunAt),
-        lte(reminderSchedules.nextRunAt, now),
-      ),
-    )
-    .orderBy(reminderSchedules.nextRunAt)
-    .limit(MAX_SCHEDULE_BATCH);
+  for (let iteration = 0; iteration < maxIterations; iteration += 1) {
+    const now = new Date();
+    const dueSchedules = await db
+      .select()
+      .from(reminderSchedules)
+      .where(
+        and(
+          eq(reminderSchedules.active, true),
+          isNotNull(reminderSchedules.nextRunAt),
+          lte(reminderSchedules.nextRunAt, now),
+        ),
+      )
+      .orderBy(reminderSchedules.nextRunAt)
+      .limit(MAX_SCHEDULE_BATCH);
 
-  if (dueSchedules.length === 0) {
-    logger.debug("No reminder schedules due at this run.");
-    return;
-  }
-
-  for (const schedule of dueSchedules) {
-    const channels = parseChannels(schedule.channels);
-    if (channels.length === 0) {
-      await db
-        .update(reminderSchedules)
-        .set({ active: false, updatedAt: now })
-        .where(eq(reminderSchedules.id, schedule.id));
-      logger.warn("Disabled reminder schedule without channels", {
-        scheduleId: schedule.id,
-        patientId: schedule.patientId,
-      });
-      continue;
+    if (dueSchedules.length === 0) {
+      if (iteration === 0) {
+        logger.debug("No reminder schedules due at this run.");
+      }
+      break;
     }
 
-    const scheduledForDate = toDate(schedule.nextRunAt) ?? now;
-    const metadata = schedule.metadata
-      ? parseMaybeJson(schedule.metadata)
-      : undefined;
+    for (const schedule of dueSchedules) {
+      const channels = parseChannels(schedule.channels);
+      if (channels.length === 0) {
+        await db
+          .update(reminderSchedules)
+          .set({ active: false, updatedAt: now })
+          .where(eq(reminderSchedules.id, schedule.id));
+        logger.warn("Disabled reminder schedule without channels", {
+          scheduleId: schedule.id,
+          patientId: schedule.patientId,
+        });
+        continue;
+      }
 
-    for (const channel of channels) {
-      const deliveryId = crypto.randomUUID();
+      const scheduledForDate = toDate(schedule.nextRunAt) ?? now;
+      const metadata = schedule.metadata
+        ? parseMaybeJson(schedule.metadata)
+        : undefined;
 
-      await db
-        .insert(reminderDeliveries)
-        .values({
-          id: deliveryId,
+      for (const channel of channels) {
+        const deliveryId = crypto.randomUUID();
+
+        await db
+          .insert(reminderDeliveries)
+          .values({
+            id: deliveryId,
+            scheduleId: schedule.id,
+            patientId: schedule.patientId,
+            channel,
+            status: "queued",
+            scheduledFor: scheduledForDate,
+            sentAt: null,
+            payload: schedule.metadata,
+            error: null,
+            createdAt: now,
+            updatedAt: now,
+          })
+          .onConflictDoUpdate({
+            target: [reminderDeliveries.id],
+            set: {
+              status: "queued",
+              updatedAt: now,
+              error: null,
+            },
+          });
+
+        const message = createReminderQueueMessage({
+          deliveryId,
+          scheduleId: schedule.id,
+          patientId: schedule.patientId,
+          cadence: schedule.cadence,
+          channels: [channel],
+          scheduledFor: Math.floor(scheduledForDate.getTime() / 1000),
+          metadata,
+        });
+
+        await enqueueReminderMessage(queue, message);
+
+        logger.info("Queued reminder delivery", {
+          deliveryId,
           scheduleId: schedule.id,
           patientId: schedule.patientId,
           channel,
-          status: "queued",
-          scheduledFor: scheduledForDate,
-          sentAt: null,
-          payload: schedule.metadata,
-          error: null,
-          createdAt: now,
+          scheduledFor: scheduledForDate.toISOString(),
+        });
+      }
+
+      const nextRunDate = calculateNextRun({
+        cadence: (schedule.cadence as ReminderCadence) ?? "daily",
+        sendMinutes: schedule.sendMinutes,
+        referenceDate: scheduledForDate,
+      });
+
+      await db
+        .update(reminderSchedules)
+        .set({
+          lastRunAt: scheduledForDate,
+          nextRunAt: nextRunDate,
           updatedAt: now,
         })
-        .onConflictDoUpdate({
-          target: [reminderDeliveries.id],
-          set: {
-            status: "queued",
-            updatedAt: now,
-            error: null,
-          },
-        });
-
-      const message = createReminderQueueMessage({
-        deliveryId,
-        scheduleId: schedule.id,
-        patientId: schedule.patientId,
-        cadence: schedule.cadence,
-        channels: [channel],
-        scheduledFor: Math.floor(scheduledForDate.getTime() / 1000),
-        metadata,
-      });
-
-      await enqueueReminderMessage(queue, message);
-
-      logger.info("Queued reminder delivery", {
-        deliveryId,
-        scheduleId: schedule.id,
-        patientId: schedule.patientId,
-        channel,
-        scheduledFor: scheduledForDate.toISOString(),
-      });
+        .where(eq(reminderSchedules.id, schedule.id));
     }
 
-    const nextRunDate = calculateNextRun({
-      cadence: (schedule.cadence as ReminderCadence) ?? "daily",
-      sendMinutes: schedule.sendMinutes,
-      referenceDate: scheduledForDate,
-    });
+    processed += dueSchedules.length;
+    if (dueSchedules.length < MAX_SCHEDULE_BATCH) {
+      break;
+    }
+  }
 
-    await db
-      .update(reminderSchedules)
-      .set({
-        lastRunAt: scheduledForDate,
-        nextRunAt: nextRunDate,
-        updatedAt: now,
-      })
-      .where(eq(reminderSchedules.id, schedule.id));
+  if (processed > 0) {
+    logger.info("Reminder scheduling pass completed", {
+      processedSchedules: processed,
+    });
   }
 }
 

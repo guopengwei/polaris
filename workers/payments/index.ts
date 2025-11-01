@@ -39,6 +39,25 @@ function computeRetryDelay(attempt: number): number {
   return Math.min(delay, 30 * 60);
 }
 
+function parseBatchMetadata(
+  value: string | null | undefined,
+): Record<string, unknown> {
+  if (!value) {
+    return {};
+  }
+  try {
+    const parsed = JSON.parse(value) as unknown;
+    if (parsed && typeof parsed === "object") {
+      return parsed as Record<string, unknown>;
+    }
+  } catch (error) {
+    console.warn("Failed to parse payment batch metadata", {
+      error: error instanceof Error ? error.message : String(error),
+    });
+  }
+  return {};
+}
+
 function resolveProviderBaseUrl(env: PaymentWorkerEnv): string {
   const baseUrl = (env as unknown as Record<string, unknown>)
     .PAYMENT_PROVIDER_BASE_URL;
@@ -158,34 +177,95 @@ async function processPaymentMessage(
   message: PaymentQueueMessage,
   metrics: MetricsDispatcher,
   logger: ReturnType<typeof createWorkerContext>["logger"],
+  attempts: number,
 ) {
   const db = getWorkerDb(env);
-  const batch = await fetchPaymentBatch(env, message.batchId);
-  if (!batch) {
+  const batchData = await fetchPaymentBatch(env, message.batchId);
+  if (!batchData) {
     logger.warn("Payment batch not found", { batchId: message.batchId });
     return;
   }
 
-  const providerResult = await submitPaymentBatch(env, message);
+  const baseMetadata = parseBatchMetadata(batchData.batch.metadata);
+  const metadataWithoutLastError: Record<string, unknown> = {
+    ...baseMetadata,
+  };
+  delete metadataWithoutLastError.lastError;
+  let providerResult: Awaited<ReturnType<typeof submitPaymentBatch>>;
+  try {
+    providerResult = await submitPaymentBatch(env, message);
+  } catch (error) {
+    const failure =
+      error instanceof PaymentProviderError
+        ? error
+        : new PaymentProviderError(String(error));
+    const failureTime = new Date();
+    const errorMetadata = {
+      ...baseMetadata,
+      lastError: {
+        message: failure.message,
+        retryable: failure.retryable,
+        attempts,
+        occurredAt: failureTime.toISOString(),
+      },
+    };
+
+    await db
+      .update(paymentBatches)
+      .set({
+        retryAttempts: attempts,
+        status: failure.retryable ? "pending" : "failed",
+        updatedAt: failureTime,
+        metadata: JSON.stringify(errorMetadata),
+      })
+      .where(eq(paymentBatches.id, message.batchId));
+
+    if (!failure.retryable) {
+      await db
+        .update(paymentBatchItems)
+        .set({
+          status: "failed",
+          errorCode: "provider_error",
+          errorMessage: failure.message,
+          updatedAt: failureTime,
+        })
+        .where(eq(paymentBatchItems.batchId, message.batchId));
+    }
+
+    throw failure;
+  }
 
   const now = new Date();
+  const providerStatus =
+    providerResult.status === "reconciled" ? "reconciled" : "submitted";
+  const successMetadata = {
+    ...metadataWithoutLastError,
+    provider: {
+      status: providerResult.status ?? "submitted",
+      reference: providerResult.reference ?? null,
+      submittedAt: now.toISOString(),
+    },
+  };
+
   await db
     .update(paymentBatches)
     .set({
-      status:
-        providerResult.status === "reconciled" ? "reconciled" : "submitted",
+      status: providerStatus,
       submittedAt: now,
       retryAttempts: 0,
       updatedAt: now,
+      metadata: JSON.stringify(successMetadata),
     })
     .where(eq(paymentBatches.id, message.batchId));
 
   await db
     .update(paymentBatchItems)
     .set({
-      status:
-        providerResult.status === "reconciled" ? "completed" : "processing",
+      status: providerStatus === "reconciled" ? "completed" : "processing",
       updatedAt: now,
+      metadata: providerResult.reference
+        ? JSON.stringify({ providerReference: providerResult.reference })
+        : null,
     })
     .where(eq(paymentBatchItems.batchId, message.batchId));
 
@@ -195,7 +275,7 @@ async function processPaymentMessage(
       status: providerResult.status ?? "submitted",
     },
     values: {
-      itemCount: batch.items.length,
+      itemCount: batchData.items.length,
     },
   });
 }
@@ -226,7 +306,13 @@ async function handleQueue(
     });
     const start = context.now();
     try {
-      await processPaymentMessage(env, payload, metrics, logger);
+      await processPaymentMessage(
+        env,
+        payload,
+        metrics,
+        logger,
+        message.attempts,
+      );
       metrics.queueJob({
         queue: "PAYMENT_QUEUE",
         jobType: "payment_batch",

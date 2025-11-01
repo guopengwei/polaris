@@ -111,6 +111,23 @@ function normaliseText(input: string): string {
   return input.replace(/\r\n/gu, "\n").trim();
 }
 
+function normaliseContentType(contentType: string): string {
+  return contentType.split(";")[0]?.trim().toLowerCase() ?? "";
+}
+
+function isTextContentType(contentType: string): boolean {
+  const normalised = normaliseContentType(contentType);
+  if (normalised.startsWith("text/")) {
+    return true;
+  }
+  return [
+    "application/json",
+    "application/javascript",
+    "application/xml",
+    "application/x-www-form-urlencoded",
+  ].includes(normalised);
+}
+
 function summariseDocument(title: string | null, text: string): string {
   const normalised = normaliseText(text);
   if (!normalised) {
@@ -186,6 +203,18 @@ async function ingestDocumentContent(
     });
   }
 
+  if (!isTextContentType(message.contentType)) {
+    const label = documentTitle ?? "Document";
+    const sizeKb = Math.max(1, Math.round(message.sizeBytes / 1024));
+    const summary = `${label}: ${message.contentType} file uploaded (~${sizeKb} KB). Text extraction deferred for manual review.`;
+    return {
+      summary,
+      extractedText: null,
+      chunkManifest: [],
+      tokenCount: 0,
+    };
+  }
+
   const decoder = new TextDecoder();
   const text = decoder.decode(buffer);
   const chunkManifest = await createChunkManifest(message.documentId, text);
@@ -255,6 +284,8 @@ async function upsertDocumentInsight(
     priority: message.priority,
     chunkCount: ingestion.chunkManifest.length,
     chunkManifest: ingestion.chunkManifest,
+    contentType: message.contentType,
+    textual: ingestion.chunkManifest.length > 0,
   } satisfies Record<string, unknown>;
 
   const insight: InsertDocumentInsight = {
@@ -315,6 +346,7 @@ async function enqueueAiFollowUp(
   env: DocumentWorkerEnv,
   message: DocumentQueueMessage,
   manifest: ChunkManifestEntry[],
+  logger: QueueLogger,
 ) {
   const queue = env.AI_QUEUE;
   if (!queue) {
@@ -328,6 +360,8 @@ async function enqueueAiFollowUp(
   const taskPriority: "background" | "interactive" =
     ingestPriority === "high" ? "interactive" : "background";
 
+  const idempotencyKey = `doc:${message.documentId}`;
+
   const task: InsertAiTask = {
     id: taskId,
     patientId: message.patientId,
@@ -336,7 +370,7 @@ async function enqueueAiFollowUp(
     priority: taskPriority,
     attempts: 0,
     lastError: null,
-    idempotencyKey: `doc:${message.documentId}`,
+    idempotencyKey,
     payload: JSON.stringify({
       documentId: message.documentId,
       jobId: message.jobId,
@@ -355,8 +389,15 @@ async function enqueueAiFollowUp(
 
   await db.insert(aiTasks).values(task).onConflictDoNothing();
 
+  const [existing] = await db
+    .select({ id: aiTasks.id })
+    .from(aiTasks)
+    .where(eq(aiTasks.idempotencyKey, idempotencyKey))
+    .limit(1);
+  const resolvedTaskId = existing?.id ?? taskId;
+
   const aiMessage = createAiQueueMessage({
-    taskId,
+    taskId: resolvedTaskId,
     patientId: message.patientId,
     taskType: task.taskType,
     priority: taskPriority,
@@ -375,7 +416,24 @@ async function enqueueAiFollowUp(
     },
   });
 
-  await enqueueAiMessage(queue, aiMessage);
+  try {
+    await enqueueAiMessage(queue, aiMessage);
+  } catch (error) {
+    const failure = error instanceof Error ? error : new Error(String(error));
+    const failureTime = new Date();
+    await db
+      .update(aiTasks)
+      .set({
+        status: "failed",
+        lastError: failure.message,
+        updatedAt: failureTime,
+      })
+      .where(eq(aiTasks.id, resolvedTaskId));
+    logger.error("Failed to enqueue AI follow-up task", {
+      taskId: resolvedTaskId,
+      error: failure.message,
+    });
+  }
 }
 
 async function processDocumentMessage(
@@ -426,7 +484,7 @@ async function processDocumentMessage(
     );
     await upsertDocumentInsight(env, message, document, ingestion);
     await completeJob(env, message, job?.attempts ?? 1);
-    await enqueueAiFollowUp(env, message, ingestion.chunkManifest);
+    await enqueueAiFollowUp(env, message, ingestion.chunkManifest, jobLogger);
     jobLogger.info("Document ingestion completed", {
       chunks: ingestion.chunkManifest.length,
       tokenCount: ingestion.tokenCount,
@@ -463,9 +521,19 @@ async function handleQueue(
       msg.ack();
     } catch (error) {
       const failure = error instanceof Error ? error : new Error(String(error));
-      msg.retry({ delaySeconds: 30 });
-      if (!isHttpError(failure)) {
-        logger.error("Retrying message after unexpected error", {
+      const httpStatus = isHttpError(failure) ? failure.status : undefined;
+      const deterministic =
+        httpStatus !== undefined && httpStatus >= 400 && httpStatus < 500;
+      if (deterministic) {
+        msg.ack();
+        logger.warn("Dropping document job after non-retryable error", {
+          error: failure.message,
+          jobId: payload.jobId,
+          status: httpStatus,
+        });
+      } else {
+        msg.retry({ delaySeconds: 30 });
+        logger.error("Retrying document job after error", {
           error: failure.message,
           jobId: payload.jobId,
         });

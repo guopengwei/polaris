@@ -23,7 +23,50 @@ Use this guide when promoting Polaris from local/staging builds to production. I
    pnpm env:push -- --env staging   # dry-run + confirmation
    pnpm env:push -- --env production
    ```
-4. Validate queue, KV, R2, D1 bindings in each `wrangler*.jsonc` file. Do not commit real IDs; maintain them locally or via secrets manager.
+4. Provision Cloudflare resources (details below) and update `wrangler*.jsonc` bindings:
+   - D1 databases (`d1_databases`)
+   - R2 buckets (`r2_buckets`)
+   - KV namespaces (`kv_namespaces`)
+   - Queues and Analytics datasets
+   Do not commit live IDs; keep them in the deployment pipeline or secret manager.
+
+### 2.1 Provision Cloudflare D1
+1. Duplicate the example Wrangler config if needed:
+   ```bash
+   cp wrangler.jsonc.example wrangler.jsonc
+   ```
+2. Create a database per environment (names are scoped per account):
+   ```bash
+   npx wrangler d1 create rr7-better-auth              # production
+   npx wrangler d1 create rr7-better-auth-staging      # staging
+   ```
+   The command prints a `database_uuid`. Record it together with the preview UUID returned under `uuid`.
+3. Paste the UUIDs into the `d1_databases` blocks of every relevant `wrangler*.jsonc` and regenerate types:
+   ```bash
+   pnpm typegen
+   ```
+4. Apply migrations to the new database before you deploy:
+   ```bash
+   pnpm db:apply-prod                             # production binding
+   npx wrangler d1 migrations apply DB --remote --env staging
+   ```
+   - Use `npx wrangler d1 info <NAME>` or `npx wrangler d1 list` to confirm bindings.
+   - Capture the output from `npx wrangler d1 migrations list DB --remote --env <env>` as evidence in the launch ticket.
+
+### 2.2 Provision Cloudflare R2
+1. Create buckets for each environment (choose the appropriate jurisdiction for compliance requirements):
+   ```bash
+   npx wrangler r2 bucket create rr7-better-auth
+   npx wrangler r2 bucket create rr7-better-auth-staging
+   ```
+2. Update `wrangler*.jsonc` `r2_buckets` entries with the new bucket names/bindings and run `pnpm typegen`.
+3. Validate access by uploading and listing a test object:
+   ```bash
+   echo "smoke-test" | npx wrangler r2 object put rr7-better-auth/test.txt
+   npx wrangler r2 object get rr7-better-auth/test.txt
+   npx wrangler r2 object delete rr7-better-auth/test.txt
+   ```
+4. Ensure retention/SLA requirements are documented (e.g., versioning, lifecycle policies) in the release ticket.
 
 ---
 
@@ -37,11 +80,11 @@ pnpm build
 
 ### 3.2 Apply Database Migrations
 ```bash
-# Staging
-pnpm db:apply-prod --env staging
-
 # Production (during maintenance window)
-pnpm db:apply-prod --env production
+pnpm db:apply-prod
+
+# Staging (run manually with the staging environment flag)
+npx wrangler d1 migrations apply DB --remote --env staging
 ```
 
 ### 3.3 Deploy Workers

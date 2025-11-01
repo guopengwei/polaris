@@ -132,7 +132,7 @@ export class GeminiAdapter {
     const controller = new AbortController();
     const timeoutId = setTimeout(() => controller.abort(), this.timeoutMs);
 
-    const body = buildRequestBody(config.prompt, config.context);
+    const body = buildRequestBody(config);
     const url = new URL(
       `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
     );
@@ -215,22 +215,32 @@ function resolveApiKey(env: Env): string {
   return value;
 }
 
-function buildRequestBody(prompt: string, context?: string) {
-  const contents = [{ parts: [{ text: prompt }] }];
-  const systemInstruction = context
-    ? {
-        parts: [{ text: context }],
-      }
-    : undefined;
-  return {
-    contents,
-    systemInstruction,
+function buildRequestBody(config: GeminiPromptConfig) {
+  const contents = [{ parts: [{ text: config.prompt }] }];
+  const body: {
+    contents: Array<{ parts: Array<{ text: string }> }>;
+    systemInstruction?: { parts: Array<{ text: string }> };
     generationConfig: {
-      temperature: 0.35,
-      maxOutputTokens: 768,
+      temperature: number;
+      maxOutputTokens: number;
+      responseMimeType: string;
+    };
+  } = {
+    contents,
+    generationConfig: {
+      temperature: config.temperature ?? 0.35,
+      maxOutputTokens: config.maxOutputTokens ?? 768,
       responseMimeType: "text/plain",
     },
   };
+
+  if (config.context) {
+    body.systemInstruction = {
+      parts: [{ text: config.context }],
+    };
+  }
+
+  return body;
 }
 
 function extractText(response: GeminiResponse): string | null {
