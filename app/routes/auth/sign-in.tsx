@@ -47,7 +47,6 @@ export async function clientAction({ request }: Route.ClientActionArgs) {
       break;
     }
 
-    case "github":
     case "google": {
       const { provider } = submission.value;
       const { error } = await authClient.signIn.social({

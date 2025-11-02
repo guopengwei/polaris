@@ -9,6 +9,9 @@ ENVIRONMENT="development"
 # Public origin for Better Auth callbacks and cookie scoping.
 BETTER_AUTH_URL="http://localhost:5173"
 
+# Comma-separated list of origins allowed by worker CORS policies.
+ALLOWED_ORIGINS="http://localhost:5173"
+
 # Absolute session lifetime in seconds before requiring reauthentication (default 14 days).
 SESSION_MAX_AGE_SECONDS="1209600"
 
@@ -21,15 +24,48 @@ SESSION_FRESH_AGE_SECONDS="300"
 # Client cookie cache lifetime for session payloads; set to 0 to disable cookie caching.
 SESSION_COOKIE_CACHE_MAX_AGE_SECONDS="300"
 
+# Active encryption envelope version used for new LLM cache writes.
+LLM_CACHE_ACTIVE_KEY_VERSION="1"
+
+# Default TTL (seconds) applied to cached LLM responses.
+LLM_CACHE_DEFAULT_TTL_SECONDS="86400"
+
+# Cloudflare account identifier used by the cost/streaming monitors when querying Analytics Engine.
+ANALYTICS_ACCOUNT_ID="replace-with-analytics-account-id"
+
+# USD cost applied per 1K Gemini tokens when estimating spend.
+COST_RATE_GEMINI_PER_1K_TOKENS="0.002"
+
+# USD cost applied per 1M Worker requests for cost monitoring.
+COST_RATE_WORKER_PER_MILLION_REQUESTS="0.15"
+
+# USD cost applied per 1M D1 queries for cost monitoring.
+COST_RATE_D1_PER_MILLION_QUERIES="1.00"
+
+# USD cost applied per 1M R2 operations for cost monitoring.
+COST_RATE_R2_PER_MILLION_OPERATIONS="0.36"
+
+# Alert threshold (USD) for the rolling cost monitor window.
+COST_ALERT_THRESHOLD_USD="250"
+
+# Rolling window (hours) analysed by the cost monitor.
+COST_WINDOW_HOURS="24"
+
+# Maximum allowed streaming payload size (bytes) before alerts are triggered.
+STREAMING_ALERT_MAX_BYTES="104857600"
+
+# Maximum allowed streaming job duration in milliseconds before alerts are triggered.
+STREAMING_ALERT_MAX_DURATION_MS="600000"
+
+# Base URL for the external payment provider API.
+PAYMENT_PROVIDER_BASE_URL="replace-with-payment-provider-base-url"
+
+# Default SKU used when issuing Amazon gift card payouts.
+AMAZON_GIFT_CARD_SKU="polaris-amazon-digital"
+
 # Secrets – never commit real credentials to source control.
 # 32+ character secret used by Better Auth to sign and encrypt sessions.
 BETTER_AUTH_SECRET="replace-with-better-auth-secret"
-
-# GitHub OAuth client identifier.
-GITHUB_CLIENT_ID="replace-with-github-client-id"
-
-# GitHub OAuth client secret.
-GITHUB_CLIENT_SECRET="replace-with-github-client-secret"
 
 # Google OAuth client identifier.
 GOOGLE_CLIENT_ID="replace-with-google-client-id"
@@ -37,14 +73,20 @@ GOOGLE_CLIENT_ID="replace-with-google-client-id"
 # Google OAuth client secret.
 GOOGLE_CLIENT_SECRET="replace-with-google-client-secret"
 
-# Gemini API key for AI worker interactions with Google AI Studio.
+# Google AI Studio API key used by the Gemini adapter.
 GEMINI_API_KEY="replace-with-gemini-api-key"
 
-# Comma separated list of envelope keys: e.g. "v1:base64key,v2:base64key".
-LLM_CACHE_ENCRYPTION_KEYS="v1:replace-with-32-byte-base64-key"
+# Comma-separated list of versioned base64 envelope keys (e.g. v1:base64key,v2:base64key).
+LLM_CACHE_ENCRYPTION_KEYS="replace-with-llm-cache-encryption-keys"
 
-# Active envelope version used for new cache writes.
-LLM_CACHE_ACTIVE_KEY_VERSION="1"
+# Webhook endpoint for observability alerts (e.g. Slack, Teams).
+ALERTS_WEBHOOK_URL="replace-with-alerts-webhook-url"
 
-# Default cache TTL in seconds for Gemini responses.
-LLM_CACHE_DEFAULT_TTL_SECONDS="86400"
+# API token granting access to the Analytics Engine query API.
+ANALYTICS_API_TOKEN="replace-with-analytics-api-token"
+
+# API key used to submit payment batches to the external rewards provider.
+PAYMENT_PROVIDER_KEY="replace-with-payment-provider-key"
+
+# Shared secret for validating inbound payment provider webhook callbacks.
+PAYMENT_WEBHOOK_SECRET="replace-with-payment-webhook-secret"

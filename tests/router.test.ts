@@ -27,8 +27,6 @@ const baseEnv: Env = {
   SESSION_FRESH_AGE_SECONDS: "300",
   SESSION_COOKIE_CACHE_MAX_AGE_SECONDS: "300",
   BETTER_AUTH_SECRET: "secret",
-  GITHUB_CLIENT_ID: "client-id",
-  GITHUB_CLIENT_SECRET: "client-secret",
   GOOGLE_CLIENT_ID: "google-id",
   GOOGLE_CLIENT_SECRET: "google-secret",
   GEMINI_API_KEY: "gemini-key",

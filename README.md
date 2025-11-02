@@ -8,7 +8,7 @@ This template implements a complete authentication system using Better Auth with
 
 - 📧 **Email and Password Authentication** - Secure login with email and password
 - 🔑 **Password Recovery** - Forgot password and reset password functionality
-- 🔄 **Social Login** - Sign in with Google and GitHub accounts
+- 🔄 **Social Login** - Sign in with Google accounts
 - 👤 **Session Management** - Secure session handling with Cloudflare KV storage
 - 🗑️ **Account Management** - Including account deletion functionality
 - 👑 **Admin Panel** - Complete admin dashboard with user management, role-based access control
@@ -30,6 +30,14 @@ This template implements a complete authentication system using Better Auth with
 ## System Architecture
 
 The Polaris deployment runs entirely on Cloudflare Workers. Traffic enters through the edge, and each worker shares bindings for stateful services (D1, R2, KV, queues, analytics). The diagrams below capture the main components and their critical flows.
+
+### Worker Responsibilities
+
+- **App / API** – React Router UI and mutation endpoints share transactional access to D1. The API worker wraps document + job inserts in a single transaction and fails fast if queue bindings are missing so uploads never stall.
+- **Document ingestion** – Validates checksums, extracts content when possible, and records placeholder summaries for binary payloads while still dispatching downstream AI work.
+- **AI pipeline** – Queues AI summaries with idempotent keys, honours Gemini model parameters, and only retries on known transient failures.
+- **Notifications** – Scheduled runs drain overdue reminder schedules in capped batches, logging throughput for observability.
+- **Payments** – Pushes batch metadata + provider outcomes into D1, tracks retry attempts, and escalates non-retryable errors via alerts.
 
 ### Overview
 ```
@@ -69,13 +77,24 @@ The Polaris deployment runs entirely on Cloudflare Workers. Traffic enters throu
         |  +--------------+        +---------------+      +-------------+ |
         |  | D1 Database  |<-------| R2 Bucket     |<-----| Document UIs| |
         |  +--------------+        +---------------+      +-------------+ |
-        |          ^                       ^                     ^        |
-        |          | SQL + metadata        | binary storage      | metrics |
-        |          |                       |                     |         |
-        |  +-----------------------------------------------+               |
-        |  | Analytics Engine Dataset (polaris-metrics)    |               |
-        |  +-----------------------------------------------+               |
-        +-----------------------------------------------------------------+
+       |          ^                       ^                     ^        |
+       |          | SQL + metadata        | binary storage      | metrics |
+       |          |                       |                     |         |
+       |  +-----------------------------------------------+               |
+       |  | Analytics Engine Dataset (polaris-metrics)    |               |
+       |  +-----------------------------------------------+               |
+       +-----------------------------------------------------------------+
+
+## 🧪 Testing
+
+Run the full quality gates before shipping:
+
+```bash
+pnpm lint                 # biome + tsc
+pnpm vitest run           # uses the Vitest threads pool for stability
+```
+
+Individual specs can still be targeted (e.g. `pnpm vitest run tests/documents.binary-ingest.test.ts`) when iterating on a specific worker or queue flow.
 ```
 
 ### Critical Path: User Requests & Sessions

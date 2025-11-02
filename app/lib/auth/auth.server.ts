@@ -53,10 +53,6 @@ const options = {
     },
   },
   socialProviders: {
-    github: {
-      clientId: appEnv.GITHUB_CLIENT_ID || "",
-      clientSecret: appEnv.GITHUB_CLIENT_SECRET || "",
-    },
     google: {
       clientId: appEnv.GOOGLE_CLIENT_ID || "",
       clientSecret: appEnv.GOOGLE_CLIENT_SECRET || "",
@@ -66,7 +62,7 @@ const options = {
     accountLinking: {
       enabled: true,
       allowDifferentEmails: true,
-      trustedProviders: ["google", "github"],
+      trustedProviders: ["google"],
     },
   },
   user: {

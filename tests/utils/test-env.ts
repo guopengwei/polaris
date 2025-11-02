@@ -389,8 +389,6 @@ export async function createTestContext() {
     SESSION_FRESH_AGE_SECONDS: "300",
     SESSION_COOKIE_CACHE_MAX_AGE_SECONDS: "300",
     BETTER_AUTH_SECRET: "",
-    GITHUB_CLIENT_ID: "",
-    GITHUB_CLIENT_SECRET: "",
     GOOGLE_CLIENT_ID: "",
     GOOGLE_CLIENT_SECRET: "",
     GEMINI_API_KEY: "",
@@ -410,8 +408,6 @@ export async function createTestContext() {
 
   const secretEnv = env as Env & {
     BETTER_AUTH_SECRET: string;
-    GITHUB_CLIENT_ID: string;
-    GITHUB_CLIENT_SECRET: string;
     GOOGLE_CLIENT_ID: string;
     GOOGLE_CLIENT_SECRET: string;
     GEMINI_API_KEY: string;
@@ -421,8 +417,6 @@ export async function createTestContext() {
   };
 
   secretEnv.BETTER_AUTH_SECRET = "integration-test-secret-32chars!!";
-  secretEnv.GITHUB_CLIENT_ID = "github-client-id";
-  secretEnv.GITHUB_CLIENT_SECRET = "github-client-secret";
   secretEnv.GOOGLE_CLIENT_ID = "google-client-id";
   secretEnv.GOOGLE_CLIENT_SECRET = "google-client-secret";
   secretEnv.GEMINI_API_KEY = "test-gemini-api-key";
@@ -450,8 +444,6 @@ export async function createTestContext() {
   } as {
     env: Env & {
       BETTER_AUTH_SECRET: string;
-      GITHUB_CLIENT_ID: string;
-      GITHUB_CLIENT_SECRET: string;
       GOOGLE_CLIENT_ID: string;
       GOOGLE_CLIENT_SECRET: string;
       GEMINI_API_KEY: string;
