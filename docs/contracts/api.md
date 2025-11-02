@@ -14,7 +14,7 @@
     "contentType": "application/pdf",
     "sizeBytes": 2048,
     "priority": "standard",
-    "uploadedBy": "F9CgW4v5USKvUNTIGBiafa6xrgDjaOhS",
+    "uploadedBy": "admin_user_default",
     "metadata": { "notes": "Initial upload" }
   }
   ```
@@ -93,7 +93,7 @@
   ```json
   {
     "campaignId": "campaign_001",
-    "submittedBy": "F9CgW4v5USKvUNTIGBiafa6xrgDjaOhS",
+    "submittedBy": "admin_user_default",
     "processor": "tango"
   }
   ```
@@ -128,7 +128,7 @@
     "queuedAt": 1761724270000,
     "metadata": {
       "title": "Oncology Report",
-      "uploadedBy": "F9CgW4v5USKvUNTIGBiafa6xrgDjaOhS"
+      "uploadedBy": "admin_user_default"
     }
   }
   ```
@@ -154,7 +154,7 @@
     "version": 1,
     "batchId": "ce0f4a72-0e7a-4d1d-9583-6e70c7db5e5c",
     "processor": "tango",
-    "submittedBy": "F9CgW4v5USKvUNTIGBiafa6xrgDjaOhS",
+    "submittedBy": "admin_user_default",
     "metadata": {
       "campaignId": "campaign_001",
       "itemCount": 12

@@ -1,5 +1,6 @@
 -- Polaris bootstrap seed data.
 -- Local D1 database can be seeded using `pnpm db:seed` after copying wrangler.jsonc.
+-- Provision the default admin login separately via `pnpm db:create-admin`.
 
 PRAGMA foreign_keys = ON;
 
@@ -27,19 +28,6 @@ INSERT INTO "user" (
   1,
   NULL,
   'user',
-  0,
-  NULL,
-  NULL,
-  1704067200,
-  1704067200
-),
-(
-  'F9CgW4v5USKvUNTIGBiafa6xrgDjaOhS',
-  'Jane Smith',
-  'admin@example.com',
-  1,
-  NULL,
-  'admin',
   0,
   NULL,
   NULL,
@@ -74,21 +62,6 @@ INSERT INTO account (
   NULL,
   NULL,
   '9eef0c5c41fddc1869f3e27dd52b8aea:5c25fec52b69576c13cbd06e013d2fe5fba3742ef9128cc98fa70e6ba9f8206a564bbdeaee23c8a295f96246d5ca465db86b025185924447eef94b3f6801dcb4',
-  1704067200,
-  1704067200
-),
-(
-  'W8Oa8UCI6sKswFaF8uzIKkmRfP3HRIaD',
-  'admin@example.com',
-  'credential',
-  'F9CgW4v5USKvUNTIGBiafa6xrgDjaOhS',
-  NULL,
-  NULL,
-  NULL,
-  NULL,
-  NULL,
-  NULL,
-  'b47e2466463c1b19d5a58f3e15775889:3f35be608e65080399c90ebe4731176a5c91d976da03ad08b22d065e56f1f1db5eea6e3ef71451f7bc6b58398e3ffa03acc3ca193d5997a4881897503c29a4a5',
   1704067200,
   1704067200
 );
@@ -145,7 +118,7 @@ INSERT INTO care_team_members (
   'Spouse',
   'caregiver',
   'active',
-  'F9CgW4v5USKvUNTIGBiafa6xrgDjaOhS',
+  'nt2AZZSr3ci6OWUpEG38f7GZwUBJ01CZ',
   1704240000,
   1704326400,
   NULL,
@@ -189,7 +162,7 @@ INSERT INTO documents (
   'ready',
   'standard',
   1,
-  'F9CgW4v5USKvUNTIGBiafa6xrgDjaOhS',
+  'nt2AZZSr3ci6OWUpEG38f7GZwUBJ01CZ',
   1704240000,
   NULL,
   '{"pages":12}',
@@ -290,7 +263,7 @@ INSERT INTO document_audit_entries (
   'daudit_001',
   'doc_001',
   'ingested',
-  'F9CgW4v5USKvUNTIGBiafa6xrgDjaOhS',
+  'nt2AZZSr3ci6OWUpEG38f7GZwUBJ01CZ',
   'Initial ingestion completed successfully.',
   1704243720
 );
@@ -712,7 +685,7 @@ INSERT INTO deep_research_requests (
 ) VALUES (
   'drreq_001',
   'nt2AZZSr3ci6OWUpEG38f7GZwUBJ01CZ',
-  'F9CgW4v5USKvUNTIGBiafa6xrgDjaOhS',
+  'nt2AZZSr3ci6OWUpEG38f7GZwUBJ01CZ',
   'doc_001',
   'Second-line therapy landscape',
   'completed',
@@ -813,8 +786,8 @@ INSERT INTO data_campaigns (
   '{"diagnosis":["colorectal"],"stage":["II","III"]}',
   'v1',
   '{"contact":"research@polaris.health"}',
-  'F9CgW4v5USKvUNTIGBiafa6xrgDjaOhS',
-  'F9CgW4v5USKvUNTIGBiafa6xrgDjaOhS',
+  'nt2AZZSr3ci6OWUpEG38f7GZwUBJ01CZ',
+  'nt2AZZSr3ci6OWUpEG38f7GZwUBJ01CZ',
   1704153600,
   1704153600,
   1704153600
@@ -905,7 +878,7 @@ INSERT INTO payment_batches (
   'batch_001',
   'tango-card',
   'pending',
-  'F9CgW4v5USKvUNTIGBiafa6xrgDjaOhS',
+  'nt2AZZSr3ci6OWUpEG38f7GZwUBJ01CZ',
   NULL,
   'Initial batch for January incentives.',
   '{"payout_window":"2024-01"}',
@@ -978,7 +951,7 @@ INSERT INTO campaign_documents (
   'terms',
   'campaigns/campaign_001/terms_v1.pdf',
   1,
-  'F9CgW4v5USKvUNTIGBiafa6xrgDjaOhS',
+  'nt2AZZSr3ci6OWUpEG38f7GZwUBJ01CZ',
   1704153600
 );
 
@@ -994,7 +967,7 @@ INSERT INTO campaign_cohort_filters (
   'campaign_001',
   '{"stage":["II","III"],"age_range":["35-65"]}',
   'Initial eligibility filter.',
-  'F9CgW4v5USKvUNTIGBiafa6xrgDjaOhS',
+  'nt2AZZSr3ci6OWUpEG38f7GZwUBJ01CZ',
   1704153600
 );
 
@@ -1036,7 +1009,7 @@ INSERT INTO campaign_export_jobs (
   'campexport_001',
   'campaign_001',
   'completed',
-  'F9CgW4v5USKvUNTIGBiafa6xrgDjaOhS',
+  'nt2AZZSr3ci6OWUpEG38f7GZwUBJ01CZ',
   'standard',
   10,
   81920,

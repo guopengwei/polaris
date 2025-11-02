@@ -1,6 +1,7 @@
 import { Buffer } from "node:buffer";
 import { readdir, readFile } from "node:fs/promises";
 import path from "node:path";
+import { hashPassword } from "better-auth/crypto";
 import type { DrizzleD1Database } from "drizzle-orm/d1";
 import { drizzle } from "drizzle-orm/d1";
 import initSqlJs, {
@@ -8,6 +9,7 @@ import initSqlJs, {
   type Statement,
 } from "sql.js";
 
+import adminDefaults from "~/lib/auth/admin-defaults.json";
 import * as schema from "~/lib/database/schema";
 
 type SqlJsStatic = Awaited<ReturnType<typeof initSqlJs>>;
@@ -358,6 +360,71 @@ function createServiceStub(): Fetcher {
   } as unknown as Fetcher;
 }
 
+const ADMIN_ACCOUNT_ROW_ID = "admin_account_credential";
+
+async function ensureDefaultAdmin(
+  db: DrizzleD1Database<typeof schema>,
+): Promise<void> {
+  const now = new Date();
+  const passwordHash = await hashPassword(adminDefaults.password);
+
+  await db
+    .insert(schema.user)
+    .values({
+      id: adminDefaults.id,
+      name: adminDefaults.name,
+      email: adminDefaults.email,
+      emailVerified: true,
+      image: null,
+      role: "admin",
+      banned: false,
+      banReason: null,
+      banExpires: null,
+      createdAt: now,
+      updatedAt: now,
+    })
+    .onConflictDoUpdate({
+      target: schema.user.id,
+      set: {
+        name: adminDefaults.name,
+        email: adminDefaults.email,
+        emailVerified: true,
+        role: "admin",
+        banned: false,
+        banReason: null,
+        banExpires: null,
+        updatedAt: now,
+      },
+    });
+
+  await db
+    .insert(schema.account)
+    .values({
+      id: ADMIN_ACCOUNT_ROW_ID,
+      accountId: adminDefaults.email,
+      providerId: "credential",
+      userId: adminDefaults.id,
+      accessToken: null,
+      refreshToken: null,
+      idToken: null,
+      accessTokenExpiresAt: null,
+      refreshTokenExpiresAt: null,
+      scope: null,
+      password: passwordHash,
+      createdAt: now,
+      updatedAt: now,
+    })
+    .onConflictDoUpdate({
+      target: schema.account.id,
+      set: {
+        accountId: adminDefaults.email,
+        userId: adminDefaults.id,
+        password: passwordHash,
+        updatedAt: now,
+      },
+    });
+}
+
 export async function createTestContext() {
   const SQL: SqlJsStatic = await sqlJsPromise;
   const sqlite = new SQL.Database();
@@ -420,6 +487,8 @@ export async function createTestContext() {
   secretEnv.LLM_CACHE_DEFAULT_TTL_SECONDS = "86400";
 
   const db = drizzle(env.DB, { schema });
+
+  await ensureDefaultAdmin(db);
 
   return {
     env: secretEnv,

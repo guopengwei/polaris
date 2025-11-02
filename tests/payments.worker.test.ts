@@ -10,6 +10,7 @@ import {
   it,
   vi,
 } from "vitest";
+import adminDefaults from "~/lib/auth/admin-defaults.json";
 import { paymentBatches, paymentBatchItems } from "~/lib/database/schema";
 
 import { createTestContext } from "./utils/test-env";
@@ -30,6 +31,8 @@ function createExecutionContext() {
   } as ExecutionContext & { flush(): Promise<void> };
   return context;
 }
+
+const ADMIN_ID = adminDefaults.id;
 
 function createMessageBatch<T>(items: T[]): MessageBatch<T> {
   return {
@@ -117,7 +120,7 @@ describe("payments worker", () => {
     const queueMessage = createPaymentQueueMessage({
       batchId: "batch_001",
       processor: "tango-card",
-      submittedBy: "F9CgW4v5USKvUNTIGBiafa6xrgDjaOhS",
+      submittedBy: ADMIN_ID,
     });
     const batch = createMessageBatch([queueMessage]);
     const execution = createExecutionContext();
@@ -149,7 +152,7 @@ describe("payments worker", () => {
     const queueMessage = createPaymentQueueMessage({
       batchId: "batch_001",
       processor: "tango-card",
-      submittedBy: "F9CgW4v5USKvUNTIGBiafa6xrgDjaOhS",
+      submittedBy: ADMIN_ID,
     });
     const batch = createMessageBatch([queueMessage]);
     const execution = createExecutionContext();

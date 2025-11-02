@@ -10,6 +10,7 @@ import {
 } from "@workers/shared/queues";
 import { eq } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+import adminDefaults from "~/lib/auth/admin-defaults.json";
 import {
   aiTaskOutputs,
   documentInsights,
@@ -142,7 +143,7 @@ describe("worker mesh integration", () => {
       contentType: "text/plain",
       sizeBytes: documentBytes.byteLength,
       priority: "standard" as const,
-      uploadedBy: "F9CgW4v5USKvUNTIGBiafa6xrgDjaOhS",
+      uploadedBy: adminDefaults.id,
       metadata: { notes: "Initial upload" },
     };
 

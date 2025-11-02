@@ -1,0 +1,6 @@
+{
+  "id": "admin_user_default",
+  "email": "admin@example.com",
+  "name": "Polaris Admin",
+  "password": "admin@8899"
+}

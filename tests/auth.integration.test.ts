@@ -1,4 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+import adminDefaults from "~/lib/auth/admin-defaults.json";
 import { createTestContext } from "./utils/test-env";
 
 describe("auth integration", () => {
@@ -29,8 +30,8 @@ describe("auth integration", () => {
     const headers = new Headers();
     const response = await serverAuth.api.signInEmail({
       body: {
-        email: "admin@example.com",
-        password: "admin@8899",
+        email: adminDefaults.email,
+        password: adminDefaults.password,
       },
       headers,
       asResponse: true,
@@ -46,9 +47,7 @@ describe("auth integration", () => {
     });
     expect(sessions.length).toBeGreaterThan(0);
     expect(
-      sessions.some(
-        (session) => session.userId === "F9CgW4v5USKvUNTIGBiafa6xrgDjaOhS",
-      ),
+      sessions.some((session) => session.userId === adminDefaults.id),
     ).toBe(true);
   });
 

@@ -4,6 +4,7 @@ import type { ApiWorkerEnv } from "@workers/api";
 import { assertPaymentQueueMessage } from "@workers/shared/queues";
 import { eq } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import adminDefaults from "~/lib/auth/admin-defaults.json";
 import {
   paymentBatches,
   paymentBatchItems,
@@ -15,7 +16,7 @@ import { createTestContext } from "./utils/test-env";
 const PATIENT_ID = "nt2AZZSr3ci6OWUpEG38f7GZwUBJ01CZ";
 const CAMPAIGN_ID = "campaign_001";
 const CONSENT_ID = "consent_001";
-const ADMIN_ID = "F9CgW4v5USKvUNTIGBiafa6xrgDjaOhS";
+const ADMIN_ID = adminDefaults.id;
 
 describe("api payments", () => {
   let context: Awaited<ReturnType<typeof createTestContext>>;

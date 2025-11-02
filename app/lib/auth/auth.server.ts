@@ -5,6 +5,7 @@ import { admin } from "better-auth/plugins";
 import { cache } from "react";
 import { db } from "~/lib/database/db.server";
 import { env as appEnv, isDevelopment, isProduction } from "~/lib/env.server";
+import adminDefaults from "./admin-defaults.json";
 
 const options = {
   baseURL: appEnv.BETTER_AUTH_URL,
@@ -13,7 +14,7 @@ const options = {
     admin({
       defaultRole: "user",
       adminRoles: ["admin"],
-      adminUserIds: ["F9CgW4v5USKvUNTIGBiafa6xrgDjaOhS"],
+      adminUserIds: [adminDefaults.id],
       impersonationSessionDuration: 60 * 60 * 24, // 1 day
     }),
   ],

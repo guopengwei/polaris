@@ -232,11 +232,12 @@ Your application will be available at `http://localhost:5173`.
 - `pnpm db:apply-prod` - Apply migrations to production database
 - `pnpm db:drop` - Remove generated SQL migrations (interactive)
 - `pnpm db:seed` - Seed local database with initial data from `app/lib/database/seed.sql`
+- `pnpm db:create-admin` - Create or reset the default admin account in the local D1 database
 - `pnpm db:seed-prod` - Seed production database with initial data from `app/lib/database/seed.sql`
 
-#### Default Users (from seed.sql)
-- **Regular User**: `john@example.com` / `user@9900`
-- **Admin User**: `admin@example.com` / `admin@8899`
+#### Default Users
+- **Regular User**: `john@example.com` / `user@9900` (seeded via `seed.sql`)
+- **Admin User**: run `pnpm db:create-admin` to provision `admin@example.com` / `admin@8899`
 
 ## Building for Production
 

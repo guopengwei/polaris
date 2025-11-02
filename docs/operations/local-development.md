@@ -42,6 +42,8 @@ pnpm typegen                            # regen worker & route typings
 ```bash
 pnpm db:apply   # applies drizzle migrations to local D1
 pnpm db:seed    # optional: seeds baseline users/content
+pnpm db:create-admin  # provisions the default admin login locally
+- Default admin credentials live in `app/lib/auth/admin-defaults.json`. The current defaults are `admin@example.com` / `admin@8899`. Override via `pnpm db:create-admin --email=... --password=...` or `ADMIN_*` env vars before running the script.
 ```
 Re-run `pnpm db:apply` after generating new migrations (`pnpm db:generate`). Use `pnpm db:drop` if you need to wipe generated SQL (interactive).
 
@@ -99,6 +101,7 @@ pnpm test
 | Generate Drizzle migration | `pnpm db:generate` |
 | Apply migrations (remote) | `pnpm db:apply-prod` |
 | Seed database locally | `pnpm db:seed` |
+| Create default admin account | `pnpm db:create-admin` |
 | Refresh worker typings | `pnpm typegen` |
 
 ---
