@@ -1,4 +1,3 @@
-import type { MessageBatch } from "@cloudflare/workers-types";
 import {
   createWorkerContext,
   type WorkerContext,

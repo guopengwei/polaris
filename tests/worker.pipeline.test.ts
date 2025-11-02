@@ -1,5 +1,4 @@
 import { randomUUID } from "node:crypto";
-import type { MessageBatch } from "@cloudflare/workers-types";
 import type { AiWorkerEnv } from "@workers/ai";
 import type { ApiWorkerEnv } from "@workers/api";
 import type { DocumentWorkerEnv } from "@workers/doc";

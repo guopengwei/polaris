@@ -1,4 +1,3 @@
-import type { MessageBatch } from "@cloudflare/workers-types";
 import { createWorkerContext } from "@workers/shared/context";
 import { getWorkerDb } from "@workers/shared/database";
 import { jsonResponse } from "@workers/shared/http";

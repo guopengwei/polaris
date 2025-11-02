@@ -1,4 +1,3 @@
-import type { MessageBatch } from "@cloudflare/workers-types";
 import { CircuitBreaker } from "@workers/shared/circuit-breaker";
 import { createWorkerContext } from "@workers/shared/context";
 import { getWorkerDb } from "@workers/shared/database";

@@ -22,11 +22,7 @@
       "@workers/*": ["./workers/*"]
     },
     "rootDirs": [".", "./.react-router/types"],
-    "types": [
-      "@react-router/cloudflare",
-      "@cloudflare/workers-types",
-      "vite/client"
-    ],
+    "types": ["@react-router/cloudflare", "vite/client"],
 
     "allowJs": true,
     "esModuleInterop": true,

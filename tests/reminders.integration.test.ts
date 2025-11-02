@@ -1,5 +1,4 @@
 import { randomUUID } from "node:crypto";
-import type { MessageBatch } from "@cloudflare/workers-types";
 import type { NotificationWorkerEnv } from "@workers/notifications";
 import {
   assertReminderQueueMessage,

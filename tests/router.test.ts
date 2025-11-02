@@ -15,9 +15,16 @@ const dbStub = {
 } as unknown as D1Database;
 
 const fetcherStub = { fetch: vi.fn() } as unknown as Fetcher;
-const queueStub = { sendBatch: vi.fn() } as unknown as Queue;
+const queueStub: Queue = {
+  send: vi.fn(async () => {}),
+  sendBatch: vi.fn(async () => {}),
+};
 
-const baseEnv: Env = {
+const metricsStub: AnalyticsEngineDataset = {
+  writeDataPoint: vi.fn(),
+};
+
+const baseEnv = {
   APP_KV: kvStub,
   ALLOWED_ORIGINS: "http://localhost:5173",
   ENVIRONMENT: "test",
@@ -38,24 +45,27 @@ const baseEnv: Env = {
   API_SERVICE: fetcherStub,
   DOC_SERVICE: fetcherStub,
   AI_SERVICE: fetcherStub,
+  METRICS: metricsStub,
+  ALERTS_WEBHOOK_URL: "",
+  ANALYTICS_ACCOUNT_ID: "",
+  ANALYTICS_API_TOKEN: "",
+  COST_RATE_GEMINI_PER_1K_TOKENS: "",
+  COST_RATE_WORKER_PER_MILLION_REQUESTS: "",
+  COST_RATE_D1_PER_MILLION_QUERIES: "",
+  COST_RATE_R2_PER_MILLION_OPERATIONS: "",
+  COST_ALERT_THRESHOLD_USD: "",
+  COST_WINDOW_HOURS: "",
+  STREAMING_ALERT_MAX_BYTES: "",
+  STREAMING_ALERT_MAX_DURATION_MS: "",
+  PAYMENT_PROVIDER_KEY: "",
+  PAYMENT_PROVIDER_BASE_URL: "",
+  PAYMENT_WEBHOOK_SECRET: "",
+  AMAZON_GIFT_CARD_SKU: "",
   NOTIFICATION_QUEUE: queueStub,
   PAYMENT_QUEUE: undefined,
-  METRICS: undefined,
-  ALERTS_WEBHOOK_URL: undefined,
-  ANALYTICS_ACCOUNT_ID: undefined,
-  ANALYTICS_API_TOKEN: undefined,
-  COST_RATE_GEMINI_PER_1K_TOKENS: undefined,
-  COST_RATE_WORKER_PER_MILLION_REQUESTS: undefined,
-  COST_RATE_D1_PER_MILLION_QUERIES: undefined,
-  COST_RATE_R2_PER_MILLION_OPERATIONS: undefined,
-  COST_ALERT_THRESHOLD_USD: undefined,
-  COST_WINDOW_HOURS: undefined,
-  STREAMING_ALERT_MAX_BYTES: undefined,
-  STREAMING_ALERT_MAX_DURATION_MS: undefined,
-  PAYMENT_PROVIDER_KEY: undefined,
-  PAYMENT_PROVIDER_BASE_URL: undefined,
-  PAYMENT_WEBHOOK_SECRET: undefined,
-  AMAZON_GIFT_CARD_SKU: undefined,
+} as Env & {
+  NOTIFICATION_QUEUE?: Queue;
+  PAYMENT_QUEUE?: Queue;
 };
 
 const bindingStub: BindingRegistry = Object.freeze({

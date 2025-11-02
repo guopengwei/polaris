@@ -1,5 +1,4 @@
 import { createHash, randomUUID } from "node:crypto";
-import type { MessageBatch } from "@cloudflare/workers-types";
 import {
   type AiQueueMessage,
   createDocumentQueueMessage,

@@ -1,5 +1,4 @@
 import { randomUUID } from "node:crypto";
-import type { MessageBatch } from "@cloudflare/workers-types";
 import { createPaymentQueueMessage } from "@workers/shared/queues";
 import { eq } from "drizzle-orm";
 import {
@@ -144,8 +143,8 @@ describe("payments worker", () => {
   });
 
   it("acknowledges non-retryable failures without provider config", async () => {
-    delete env.PAYMENT_PROVIDER_BASE_URL;
-    delete env.PAYMENT_PROVIDER_KEY;
+    env.PAYMENT_PROVIDER_BASE_URL = "";
+    env.PAYMENT_PROVIDER_KEY = "";
 
     const queueMessage = createPaymentQueueMessage({
       batchId: "batch_001",

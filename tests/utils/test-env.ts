@@ -1,12 +1,6 @@
 import { Buffer } from "node:buffer";
 import { readdir, readFile } from "node:fs/promises";
 import path from "node:path";
-import type {
-  Queue,
-  R2Bucket,
-  R2Checksums,
-  R2ObjectBody,
-} from "@cloudflare/workers-types";
 import type { DrizzleD1Database } from "drizzle-orm/d1";
 import { drizzle } from "drizzle-orm/d1";
 import initSqlJs, {

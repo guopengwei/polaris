@@ -1,4 +1,3 @@
-import type { MessageBatch } from "@cloudflare/workers-types";
 import { createAlertDispatcher } from "@workers/shared/alerts";
 import { createWorkerContext } from "@workers/shared/context";
 import { getWorkerDb } from "@workers/shared/database";
@@ -396,7 +395,7 @@ async function handleFetch(
       return jsonResponse({
         status: "ok" as const,
         pendingBatches,
-        queueBound: Boolean(env.PAYMENT_QUEUE),
+        queueBound: Boolean(context.bindings.queues.payment),
       });
     }
     throw new HttpError(404, "Not Found");

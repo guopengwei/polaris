@@ -25,8 +25,6 @@ cp wrangler.jsonc.example wrangler.jsonc # worker bindings for local dev
 pnpm typegen                            # regen worker & route typings
 ```
 
-Populate `.dev.vars` using `Polaris_messed_up/.dev.vars` as a reference; never commit the file.
-
 ### 2.1 Configure Google OAuth (Local)
 1. Create an OAuth 2.0 Client ID in the Google Cloud Console (`APIs & Services` → `Credentials`).
 2. Set the **Authorized JavaScript origins** to `http://localhost:5173` (must match `BETTER_AUTH_URL` in `.dev.vars`).
@@ -62,8 +60,8 @@ Re-run `pnpm db:apply` after generating new migrations (`pnpm db:generate`). Use
   ```
   Useful for queue or cron debugging without the UI.
 
-- **Multiple workers**  
-  Use the per-worker configs:  
+- **Multiple workers**
+  Use the per-worker configs:
   `wrangler dev --config wrangler.api.jsonc`, `wrangler.dev --config wrangler.doc.jsonc`, etc.
 
 ---
