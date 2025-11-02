@@ -68,6 +68,22 @@ Use this guide when promoting Polaris from local/staging builds to production. I
    ```
 4. Ensure retention/SLA requirements are documented (e.g., versioning, lifecycle policies) in the release ticket.
 
+### 2.3 Configure Google OAuth Redirects
+1. In the Google Cloud Console, open `APIs & Services` → `Credentials` and create (or edit) the OAuth 2.0 Client ID used by Polaris.
+2. Add each environment domain to **Authorized JavaScript origins**; they must align with the deployed `BETTER_AUTH_URL`, for example:
+   - `https://polaris-staging.example.com`
+   - `https://polaris.example.com`
+   - Include the Workers.dev fallbacks (e.g., `https://polaris-staging.<account>.workers.dev`) if you rely on them for testing.
+3. Add the matching **Authorized redirect URIs** for every origin using the Better Auth callback path:
+   - `https://polaris-staging.example.com/api/auth/callback/google`
+   - `https://polaris.example.com/api/auth/callback/google`
+4. Store the resulting `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` as Cloudflare secrets per environment:
+   ```bash
+   pnpm env:push -- --env staging   # includes GOOGLE_CLIENT_* values
+   pnpm env:push -- --env production
+   ```
+5. Redeploy or restart workers so the updated credentials are in effect before running smoke tests.
+
 ---
 
 ## 3. Deployment Workflow

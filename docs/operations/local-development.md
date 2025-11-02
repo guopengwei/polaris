@@ -27,6 +27,17 @@ pnpm typegen                            # regen worker & route typings
 
 Populate `.dev.vars` using `Polaris_messed_up/.dev.vars` as a reference; never commit the file.
 
+### 2.1 Configure Google OAuth (Local)
+1. Create an OAuth 2.0 Client ID in the Google Cloud Console (`APIs & Services` → `Credentials`).
+2. Set the **Authorized JavaScript origins** to `http://localhost:5173` (must match `BETTER_AUTH_URL` in `.dev.vars`).
+3. Add the **Authorized redirect URI** `http://localhost:5173/api/auth/callback/google`.
+4. Copy the generated credentials into `.dev.vars`:
+   ```
+   GOOGLE_CLIENT_ID=xxx.apps.googleusercontent.com
+   GOOGLE_CLIENT_SECRET=your-secret
+   ```
+5. Restart `pnpm dev` so Better Auth picks up the new secrets.
+
 ---
 
 ## 3. Database & Seed Data
