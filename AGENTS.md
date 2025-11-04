@@ -1,54 +1,16 @@
 # Repository Guidelines
 
-## Project Structure
-- `app/` contains all React Router routes, loaders, and UI components. Co-locate route-specific assets with their route.
-- `app/lib/` holds shared server helpers (auth, database, runtime configuration).
-- `workers/` defines Cloudflare Worker entrypoints and shared runtime utilities. Cross-worker primitives live under `workers/shared/`.
-- `workers/notifications/` owns reminder scheduling and delivery queue handling; it relies on shared context + queue helpers under `@workers/shared/*`.
-- `workers/shared/bindings.ts` is the single source of truth for Cloudflare bindings (D1, KV, R2, etc.). Add new resources here before referencing them in any worker or server module.
-- `drizzle/` stores SQL migrations generated via `drizzle-kit`; runtime schema is exposed from `app/lib/database/schema.ts`.
-- `.github/workflows/` houses CI pipelines (lint, typecheck, tests). Update them whenever tooling commands change.
+## Project Structure & Module Organization
+`app/` holds React Router routes, loaders, and UI; keep route-specific assets beside their component. Shared server helpers (auth, database, runtime config) live in `app/lib/`, while Worker entrypoints and utilities live in `workers/` with cross-worker primitives under `workers/shared/`. Use `workers/shared/bindings.ts` as the canonical binding registry before referencing Cloudflare resources anywhere else. SQL migrations stay under `drizzle/`, runtime schemas under `app/lib/database/schema.ts`, and CI workflows under `.github/workflows/`. Docs for ops and load testing live in `docs/operations/`.
 
-## Tooling & Commands
-- Install dependencies with `pnpm install --frozen-lockfile`.
-- Generate Worker and route types before typechecking: `cp wrangler.jsonc.example wrangler.jsonc && pnpm typegen`.
-- Lint and typecheck via `pnpm lint` (Biome + TypeScript). Use `pnpm lint:fix` for safe auto-fixes and formatting.
-- Run tests with `pnpm test` or `pnpm test:watch`; coverage is available through `pnpm test:coverage`.
-- Stress test the API/document ingestion pipeline with `pnpm loadtest` (see `docs/operations/load-test.md` for parameters and prerequisites).
-- Reminder pipeline integration tests live in `tests/reminders.integration.test.ts`; execute with `pnpm vitest run tests/reminders.integration.test.ts` when modifying schedules, queues, or notifications worker code.
-- Build production assets with `pnpm build`.
-- Install Git hooks by running `pnpm prepare` (installs Lefthook). Pre-commit hooks run Biome (`pnpm check`) and `pnpm typecheck`; commit messages are validated by Commitlint.
+## Build, Test, and Development Commands
+Install dependencies with `pnpm install --frozen-lockfile`. Before typechecking, copy bindings and generate worker types via `cp wrangler.jsonc.example wrangler.jsonc && pnpm typegen`. Run lint + type checks with `pnpm lint` (use `pnpm lint:fix` for autofixes). Execute the full test suite with `pnpm test`; target reminder integration via `pnpm vitest run tests/reminders.integration.test.ts`. Produce production assets using `pnpm build`, and stress the ingestion pipeline with `pnpm loadtest`. Deploy workers with `pnpm deploy` once bindings are configured.
 
-## Coding Conventions
-- Prefer functional React components and hooks; keep files `kebab-case` aligned with the feature name.
-- Use Biome defaults (2-space indent, double quotes). Run `pnpm format` before submitting larger UI changes.
-- Access Cloudflare bindings through `@workers/shared/bindings` helpers (`getBindingRegistry`, `getDatabaseBinding`, etc.) instead of touching `env` directly. When new bindings are required:
-  1. Add them to `workers/shared/bindings.ts`.
-  2. Regenerate runtime types with `pnpm typegen`.
-  3. Update relevant `wrangler.*.jsonc` files (do not commit secrets).
-- Keep shared TypeScript aliases in sync (`tsconfig.json` uses `~/*` for app code and `@workers/*` for worker utilities).
+## Coding Style & Naming Conventions
+Use functional React components, Biome’s defaults (2-space indent, double quotes), and kebab-case filenames for route modules. Shared TS aliases mirror `~/*` for app code and `@workers/*` for worker utilities. Access bindings only through the helpers exported from `@workers/shared/bindings`; update that file and rerun `pnpm typegen` whenever new resources are introduced.
 
-## Testing Expectations
-- Name specs `*.test.ts` / `*.test.tsx` and mirror production paths for discoverability.
-- Use Vitest + jsdom for component and loader tests. Add integration helpers under `tests/` as they’re created.
-- Ensure `pnpm lint` and `pnpm test` succeed locally before pushing; the CI pipeline runs both on every PR.
+## Testing Guidelines
+Vitest with jsdom powers component and loader tests; integration helpers live under `tests/`. Name specs `*.test.ts` or `*.test.tsx`, mirroring production paths. Reminder, payments, and worker pipelines have dedicated specs in `tests/` (e.g., `tests/payments.worker.test.ts`). Ensure `pnpm lint` and `pnpm test` pass before opening a PR; add coverage via `pnpm test:coverage` when validating larger changes.
 
-## Git & Review Workflow
-- Follow Conventional Commit syntax (enforced by Commitlint). Example: `feat: add patient trial summary route`.
-- Keep commits focused; aim for one logical change per commit. Phase tasks should land as separate commits.
-- Pull requests should describe behaviour changes, list affected workers/routes, and mention any new bindings or environment variables.
-- Highlight data migrations or wrangler configuration changes in PR notes, including rollout and rollback considerations.
-
-## Environment & Deployment Notes
-- `wrangler.jsonc` is ignored by default. Copy from `wrangler.jsonc.example`, customise resource IDs, and regenerate types (`pnpm typegen`) whenever bindings change.
-- Additional workers live in `wrangler.api.jsonc`, `wrangler.doc.jsonc`, and `wrangler.ai.jsonc`; keep queue names (`polaris-documents`, `polaris-ai-tasks`) aligned across configs.
-- Additional workers live in `wrangler.api.jsonc`, `wrangler.doc.jsonc`, `wrangler.ai.jsonc`, `wrangler.notifications.jsonc`, `wrangler.payments.jsonc`, `wrangler.analytics-cost.jsonc`, and `wrangler.analytics-stream.jsonc`; keep queue and dataset bindings (`polaris-documents`, `polaris-ai-tasks`, `polaris-notifications`, `polaris-payments`, `polaris-metrics`) aligned across configs.
-- Define config/secrets once in `config/env.manifest.json`. Keep `.dev.vars` in sync with `pnpm env:generate` (updates the example) and validate with `pnpm env:check`.
-- Bind an Analytics Engine dataset named `polaris-metrics` (or equivalent) to `METRICS` in every `wrangler*.jsonc`; local tests stub this binding via `tests/utils/test-env.ts`.
-- Provision the payments queue (`polaris-payments`) and set `PAYMENT_PROVIDER_BASE_URL`/`PAYMENT_PROVIDER_KEY` secrets before enabling automated payouts. The worker’s contract is exercised in `tests/payments.worker.test.ts`.
-- Import the SLO dashboard template (`docs/operations/dashboards/polaris-slo.jsonc`) into the Cloudflare Analytics account and follow the launch runbooks under `docs/operations/`.
-- See `docs/operations/local-development.md` for the end-to-end local setup workflow and `docs/operations/cloudflare-deployment.md` for staging/production release steps.
-- Push rotated secrets to Cloudflare with `pnpm env:push -- --env <environment>`; use `--dry-run` to review the commands before sending values.
-- Use `pnpm deploy` for the primary worker once the multi-worker architecture is reinstated; additional deploy scripts will be introduced alongside new workers.
-- Secrets (APP_KV, DB IDs, OAuth credentials) must never be committed. `.dev.vars` is gitignored; do not copy it into shared repos or PRs.
-- Provision the notifications queue (`polaris-notifications`) before deploying reminders: update `wrangler.notifications.jsonc`, copy bindings into `wrangler.jsonc.example`, and rerun `pnpm typegen` to surface the new `NOTIFICATION_QUEUE` binding locally. Smoke-test the cron + queue handlers with `pnpm vitest run tests/reminders.integration.test.ts`.
+## Commit & Pull Request Guidelines
+Commits must follow Conventional Commits (`feat:`, `fix:`, etc.) and run cleanly with Lefthook (`pnpm prepare` installs hooks running `pnpm check` and `pnpm typecheck`). PRs should summarize behavior changes, list affected routes/workers, mention new bindings or wrangler updates, and flag rollout or rollback considerations (migrations, queues, secrets). Reference relevant tests (`pnpm vitest …`) and include screenshots for UI shifts when possible.
