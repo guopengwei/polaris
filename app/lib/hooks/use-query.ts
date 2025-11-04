@@ -59,7 +59,7 @@ interface SmartMutationOptions<TData, TVariables, TContext>
 export function useSmartMutation<
   TData = unknown,
   TVariables = void,
-  TContext = unknown,
+  TContext = { previousData: Record<string, any> },
 >({
   invalidateQueries = [],
   updateCache,
@@ -91,7 +91,8 @@ export function useSmartMutation<
         updateCache(queryClient, variables, {} as TData);
       }
 
-      return { previousData, ...originalContext };
+      // Return a context with the snapshot value merged with original context
+      return { ...originalContext, previousData } as TContext;
     },
     onError: (err, variables, context) => {
       // Rollback on error
@@ -103,7 +104,7 @@ export function useSmartMutation<
       }
 
       // Call original onError if provided
-      options.onError?.(err, variables, context);
+      options.onError?.(err, variables, context, undefined);
     },
     onSettled: (data, error, variables, context) => {
       // Invalidate and refetch
@@ -112,7 +113,7 @@ export function useSmartMutation<
       });
 
       // Call original onSettled if provided
-      options.onSettled?.(data, error, variables, context);
+      options.onSettled?.(data, error, variables, context, undefined);
     },
   });
 }

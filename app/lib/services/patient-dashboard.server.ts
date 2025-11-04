@@ -24,6 +24,11 @@ type AssistantSession = typeof assistantSessions.$inferSelect;
 type AssistantUsageRow = typeof assistantUsageDaily.$inferSelect;
 type CareTeamMember = typeof careTeamMembers.$inferSelect;
 
+export type DocumentStatusSummary = {
+  total: number;
+  perStatus: Record<DocumentStatus, number>;
+};
+
 export type PatientDocumentSummary = {
   id: string;
   title: string | null;
@@ -107,7 +112,7 @@ export type PatientOverviewData = {
   };
 };
 
-type DocumentsQueryOptions = {
+export type DocumentsQueryOptions = {
   limit?: number;
   status?: DocumentStatus;
 };

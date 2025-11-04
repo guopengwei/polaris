@@ -80,7 +80,12 @@ export function NotificationPreferences({
     if (!localPreferences) return;
 
     try {
-      await updatePreferences.mutateAsync(localPreferences);
+      await updatePreferences.mutateAsync({
+        enabled: localPreferences.enabled,
+        categories: localPreferences.categories,
+        frequency: localPreferences.frequency,
+        digestTime: localPreferences.digestTime,
+      });
       setHasChanges(false);
       success("Notification preferences updated successfully");
     } catch (err) {
