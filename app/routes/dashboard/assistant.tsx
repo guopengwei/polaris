@@ -31,6 +31,7 @@ import {
   CardHeader,
   CardTitle,
 } from "~/components/ui/card";
+import { estimateTokenUsage } from "~/lib/assistant/token-estimator";
 import {
   type AssistantChatMessage,
   type AssistantPromptSuggestion,
@@ -39,7 +40,6 @@ import {
   createAssistantMessage,
   createAssistantSessionRecord,
   ensureAssistantSession,
-  estimateTokenUsage,
   fetchAssistantContext,
   generatePromptSuggestions,
   getAssistantSession,
@@ -1052,3 +1052,5 @@ function chunkForStreaming(content: string) {
 
   return chunks;
 }
+
+export { RouteErrorBoundary as ErrorBoundary } from "~/components/ui/error-boundary";

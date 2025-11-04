@@ -21,9 +21,9 @@ export const user = sqliteTable(
     email: text("email").notNull().unique(),
     emailVerified: integer("emailVerified", { mode: "boolean" }).notNull(),
     image: text("image"),
-    role: text("role", { enum: ["user", "admin"] })
+    role: text("role", { enum: ["patient", "caregiver", "admin"] })
       .notNull()
-      .default("user"),
+      .default("patient"),
     banned: integer("banned", { mode: "boolean" }).notNull().default(false),
     banReason: text("banReason"),
     banExpires: integer("banExpires", { mode: "timestamp" }),
@@ -32,6 +32,7 @@ export const user = sqliteTable(
   },
   (table) => [
     index("user_email_idx").on(table.email),
+    index("user_role_idx").on(table.role),
     check(
       "user_email_format_check",
       sql`
@@ -166,7 +167,7 @@ export const careTeamMembers = sqliteTable(
     memberName: text("member_name"),
     relationship: text("relationship"),
     role: text("role", {
-      enum: ["caregiver", "clinician", "researcher", "support"],
+      enum: ["caregiver", "researcher", "support"],
     }).notNull(),
     status: text("status", {
       enum: ["invited", "active", "revoked"],
@@ -188,6 +189,138 @@ export const careTeamMembers = sqliteTable(
       table.patientId,
       table.memberEmail,
     ),
+  ],
+);
+
+export const patientCaregivers = sqliteTable(
+  "patient_caregivers",
+  {
+    id: text("id").primaryKey(),
+    patientId: text("patient_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    caregiverId: text("caregiver_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    status: text("status", {
+      enum: ["pending", "accepted", "revoked"],
+    })
+      .notNull()
+      .default("pending"),
+    relationship: text("relationship"),
+    invitedBy: text("invited_by").references(() => user.id, {
+      onDelete: "set null",
+    }),
+    invitedAt: integer("invited_at", { mode: "timestamp" }).notNull(),
+    acceptedAt: integer("accepted_at", { mode: "timestamp" }),
+    revokedAt: integer("revoked_at", { mode: "timestamp" }),
+    deletedAt: integer("deleted_at", { mode: "timestamp" }),
+    createdAt: integer("created_at", { mode: "timestamp" }).notNull(),
+    updatedAt: integer("updated_at", { mode: "timestamp" }).notNull(),
+  },
+  (table) => [
+    uniqueIndex("patient_caregivers_unique").on(
+      table.patientId,
+      table.caregiverId,
+    ),
+    index("patient_caregivers_patient_idx").on(table.patientId),
+    index("patient_caregivers_caregiver_idx").on(table.caregiverId),
+    index("patient_caregivers_status_idx").on(table.status),
+  ],
+);
+
+// ---------------------------------------------------------------------------
+// Messaging subsystem
+// ---------------------------------------------------------------------------
+
+export const messageThreads = sqliteTable(
+  "message_threads",
+  {
+    id: text("id").primaryKey(),
+    patientId: text("patient_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    caregiverId: text("caregiver_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    relationshipId: text("relationship_id")
+      .notNull()
+      .references(() => patientCaregivers.id, { onDelete: "cascade" }),
+    lastMessageAt: integer("last_message_at", { mode: "timestamp" }),
+    lastMessagePreview: text("last_message_preview"),
+    unreadCountPatient: integer("unread_count_patient").notNull().default(0),
+    unreadCountCaregiver: integer("unread_count_caregiver")
+      .notNull()
+      .default(0),
+    archivedByPatient: integer("archived_by_patient", { mode: "boolean" })
+      .notNull()
+      .default(false),
+    archivedByCaregiver: integer("archived_by_caregiver", { mode: "boolean" })
+      .notNull()
+      .default(false),
+    createdAt: integer("created_at", { mode: "timestamp" }).notNull(),
+    updatedAt: integer("updated_at", { mode: "timestamp" }).notNull(),
+  },
+  (table) => [
+    uniqueIndex("message_threads_relationship_unique").on(table.relationshipId),
+    index("message_threads_patient_idx").on(table.patientId),
+    index("message_threads_caregiver_idx").on(table.caregiverId),
+    index("message_threads_last_message_idx").on(table.lastMessageAt),
+  ],
+);
+
+export const messages = sqliteTable(
+  "messages",
+  {
+    id: text("id").primaryKey(),
+    threadId: text("thread_id")
+      .notNull()
+      .references(() => messageThreads.id, { onDelete: "cascade" }),
+    senderId: text("sender_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    senderRole: text("sender_role", {
+      enum: ["patient", "caregiver"],
+    }).notNull(),
+    content: text("content").notNull(),
+    contentType: text("content_type").notNull().default("text/markdown"),
+    readByPatient: integer("read_by_patient", { mode: "boolean" })
+      .notNull()
+      .default(false),
+    readByCaregiver: integer("read_by_caregiver", { mode: "boolean" })
+      .notNull()
+      .default(false),
+    readByPatientAt: integer("read_by_patient_at", { mode: "timestamp" }),
+    readByCaregiverAt: integer("read_by_caregiver_at", { mode: "timestamp" }),
+    editedAt: integer("edited_at", { mode: "timestamp" }),
+    deletedAt: integer("deleted_at", { mode: "timestamp" }),
+    metadata: text("metadata"),
+    createdAt: integer("created_at", { mode: "timestamp" }).notNull(),
+    updatedAt: integer("updated_at", { mode: "timestamp" }).notNull(),
+  },
+  (table) => [
+    index("messages_thread_idx").on(table.threadId),
+    index("messages_sender_idx").on(table.senderId),
+    index("messages_created_idx").on(table.createdAt),
+  ],
+);
+
+export const messageAttachments = sqliteTable(
+  "message_attachments",
+  {
+    id: text("id").primaryKey(),
+    messageId: text("message_id")
+      .notNull()
+      .references(() => messages.id, { onDelete: "cascade" }),
+    fileName: text("file_name").notNull(),
+    fileSize: integer("file_size").notNull(),
+    mimeType: text("mime_type").notNull(),
+    storageKey: text("storage_key").notNull(),
+    createdAt: integer("created_at", { mode: "timestamp" }).notNull(),
+  },
+  (table) => [
+    index("message_attachments_message_idx").on(table.messageId),
+    index("message_attachments_storage_idx").on(table.storageKey),
   ],
 );
 
@@ -1107,9 +1240,9 @@ export const campaignExportJobs = sqliteTable(
       .notNull()
       .references(() => dataCampaigns.id, { onDelete: "cascade" }),
     status: text("status").notNull(),
-    requestedBy: text("requested_by")
-      .notNull()
-      .references(() => user.id, { onDelete: "set null" }),
+    requestedBy: text("requested_by").references(() => user.id, {
+      onDelete: "set null",
+    }),
     priority: text("priority").notNull().default("standard"),
     recordCount: integer("record_count"),
     estimatedSizeBytes: integer("estimated_size_bytes"),
@@ -1164,6 +1297,65 @@ export const integrationDeadLetters = sqliteTable(
   (table) => [
     index("integration_dead_letters_queue_idx").on(table.queueName),
     index("integration_dead_letters_status_idx").on(table.status),
+  ],
+);
+
+// ---------------------------------------------------------------------------
+// Email notifications system
+// ---------------------------------------------------------------------------
+
+export const emailNotifications = sqliteTable(
+  "email_notifications",
+  {
+    id: text("id").primaryKey(),
+    to: text("to").notNull(),
+    subject: text("subject").notNull(),
+    template: text("template").notNull(),
+    data: text("data"), // JSON string
+    priority: text("priority", { enum: ["low", "normal", "high"] })
+      .notNull()
+      .default("normal"),
+    scheduledAt: integer("scheduled_at", { mode: "timestamp" }),
+    status: text("status", {
+      enum: ["pending", "sent", "failed", "cancelled"],
+    })
+      .notNull()
+      .default("pending"),
+    retryCount: integer("retry_count").notNull().default(0),
+    lastError: text("last_error"),
+    createdAt: integer("created_at", { mode: "timestamp" }).notNull(),
+    sentAt: integer("sent_at", { mode: "timestamp" }),
+  },
+  (table) => [
+    index("email_notifications_to_idx").on(table.to),
+    index("email_notifications_status_idx").on(table.status),
+    index("email_notifications_priority_idx").on(table.priority),
+    index("email_notifications_scheduled_at_idx").on(table.scheduledAt),
+    index("email_notifications_created_at_idx").on(table.createdAt),
+  ],
+);
+
+export const notificationPreferences = sqliteTable(
+  "notification_preferences",
+  {
+    userId: text("user_id")
+      .primaryKey()
+      .references(() => user.id, { onDelete: "cascade" }),
+    email: text("email").notNull(),
+    enabled: integer("enabled", { mode: "boolean" }).notNull().default(true),
+    categories: text("categories").notNull().default("{}"), // JSON string with category preferences
+    frequency: text("frequency", {
+      enum: ["immediate", "daily", "weekly", "never"],
+    })
+      .notNull()
+      .default("daily"),
+    digestTime: text("digest_time").notNull().default("09:00"), // HH:MM format
+    createdAt: integer("created_at", { mode: "timestamp" }).notNull(),
+    updatedAt: integer("updated_at", { mode: "timestamp" }).notNull(),
+  },
+  (table) => [
+    index("notification_preferences_email_idx").on(table.email),
+    index("notification_preferences_enabled_idx").on(table.enabled),
   ],
 );
 

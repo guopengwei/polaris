@@ -1,0 +1,253 @@
+import {
+  BarChart3Icon,
+  CheckCircleIcon,
+  ClockIcon,
+  MailIcon,
+  TrendingUpIcon,
+  XCircleIcon,
+} from "lucide-react";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "~/components/ui/card";
+import { Progress } from "~/components/ui/progress";
+import { useNotificationStats } from "~/lib/hooks/use-email-notifications";
+import { cn } from "~/lib/utils";
+
+interface NotificationStatsProps {
+  userId: string;
+  className?: string;
+}
+
+export function NotificationStats({
+  userId,
+  className,
+}: NotificationStatsProps) {
+  const { data: stats, isLoading, error } = useNotificationStats();
+
+  if (error) {
+    return (
+      <Card className={className}>
+        <CardHeader>
+          <CardTitle className="text-red-600">Error</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <p className="text-muted-foreground">
+            Failed to load notification statistics.
+          </p>
+        </CardContent>
+      </Card>
+    );
+  }
+
+  const successRate = stats ? (stats.delivered / stats.total) * 100 : 0;
+  const failureRate = stats ? (stats.failed / stats.total) * 100 : 0;
+
+  return (
+    <div
+      className={cn(
+        "grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-4",
+        className,
+      )}
+    >
+      {/* Total Sent */}
+      <Card>
+        <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+          <CardTitle className="font-medium text-sm">Total Sent</CardTitle>
+          <MailIcon className="h-4 w-4 text-muted-foreground" />
+        </CardHeader>
+        <CardContent>
+          <div className="font-bold text-2xl">{stats?.total || 0}</div>
+          <p className="text-muted-foreground text-xs">
+            All time email notifications
+          </p>
+        </CardContent>
+      </Card>
+
+      {/* Successfully Delivered */}
+      <Card>
+        <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+          <CardTitle className="font-medium text-sm">Delivered</CardTitle>
+          <CheckCircleIcon className="h-4 w-4 text-green-600" />
+        </CardHeader>
+        <CardContent>
+          <div className="font-bold text-2xl text-green-600">
+            {stats?.delivered || 0}
+          </div>
+          <p className="text-muted-foreground text-xs">
+            {successRate.toFixed(1)}% success rate
+          </p>
+          <Progress value={successRate} className="mt-2" />
+        </CardContent>
+      </Card>
+
+      {/* Failed */}
+      <Card>
+        <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+          <CardTitle className="font-medium text-sm">Failed</CardTitle>
+          <XCircleIcon className="h-4 w-4 text-red-600" />
+        </CardHeader>
+        <CardContent>
+          <div className="font-bold text-2xl text-red-600">
+            {stats?.failed || 0}
+          </div>
+          <p className="text-muted-foreground text-xs">
+            {failureRate.toFixed(1)}% failure rate
+          </p>
+          <Progress
+            value={failureRate}
+            className="mt-2"
+            indicatorColor="bg-red-500"
+          />
+        </CardContent>
+      </Card>
+
+      {/* Pending */}
+      <Card>
+        <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+          <CardTitle className="font-medium text-sm">Pending</CardTitle>
+          <ClockIcon className="h-4 w-4 text-yellow-600" />
+        </CardHeader>
+        <CardContent>
+          <div className="font-bold text-2xl text-yellow-600">
+            {stats?.pending || 0}
+          </div>
+          <p className="text-muted-foreground text-xs">Awaiting delivery</p>
+        </CardContent>
+      </Card>
+
+      {/* Recent Activity Chart */}
+      <Card className="md:col-span-2 lg:col-span-4">
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <BarChart3Icon className="h-5 w-5" />
+            Recent Activity
+          </CardTitle>
+          <CardDescription>
+            Email notification activity over the last 7 days
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          {isLoading ? (
+            <div className="h-64 w-full animate-pulse rounded bg-muted" />
+          ) : stats?.recentActivity && stats.recentActivity.length > 0 ? (
+            <div className="space-y-4">
+              <div className="flex items-center justify-between text-sm">
+                <span className="text-muted-foreground">Daily Activity</span>
+                <div className="flex items-center gap-4">
+                  <div className="flex items-center gap-1">
+                    <div className="h-3 w-3 rounded-full bg-green-500" />
+                    <span>Sent</span>
+                  </div>
+                  <div className="flex items-center gap-1">
+                    <div className="h-3 w-3 rounded-full bg-red-500" />
+                    <span>Failed</span>
+                  </div>
+                </div>
+              </div>
+              <div className="space-y-2">
+                {stats.recentActivity.map((activity, index) => {
+                  const total = activity.sent + activity.failed;
+                  const successPercentage =
+                    total > 0 ? (activity.sent / total) * 100 : 0;
+
+                  return (
+                    <div key={index} className="flex items-center gap-4">
+                      <div className="w-20 text-muted-foreground text-sm">
+                        {new Date(activity.date).toLocaleDateString()}
+                      </div>
+                      <div className="flex-1">
+                        <div className="mb-1 flex items-center gap-2">
+                          <Progress
+                            value={successPercentage}
+                            className="flex-1"
+                          />
+                          <span className="min-w-12 text-muted-foreground text-sm">
+                            {total}
+                          </span>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <div className="flex items-center gap-1 text-green-600 text-xs">
+                            <CheckCircleIcon className="h-3 w-3" />
+                            {activity.sent}
+                          </div>
+                          {activity.failed > 0 && (
+                            <div className="flex items-center gap-1 text-red-600 text-xs">
+                              <XCircleIcon className="h-3 w-3" />
+                              {activity.failed}
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          ) : (
+            <div className="flex h-64 items-center justify-center text-muted-foreground">
+              <div className="text-center">
+                <BarChart3Icon className="mx-auto mb-4 h-12 w-12 opacity-50" />
+                <p>No recent activity</p>
+                <p className="text-sm">
+                  Your notification activity will appear here
+                </p>
+              </div>
+            </div>
+          )}
+        </CardContent>
+      </Card>
+
+      {/* Quick Stats */}
+      <Card className="md:col-span-2 lg:col-span-4">
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <TrendingUpIcon className="h-5 w-5" />
+            Performance Metrics
+          </CardTitle>
+          <CardDescription>
+            Email delivery performance indicators
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
+            <div className="text-center">
+              <div className="font-bold text-2xl text-green-600">
+                {successRate.toFixed(1)}%
+              </div>
+              <p className="text-muted-foreground text-sm">
+                Delivery Success Rate
+              </p>
+            </div>
+            <div className="text-center">
+              <div className="font-bold text-2xl text-blue-600">
+                {stats?.delivered && stats?.total
+                  ? Math.round(
+                      (stats.delivered /
+                        Math.max(
+                          ...stats.recentActivity.map((d) => d.sent + d.failed),
+                        )) *
+                        10,
+                    ) / 10
+                  : 0}
+                /day
+              </div>
+              <p className="text-muted-foreground text-sm">
+                Average Daily Emails
+              </p>
+            </div>
+            <div className="text-center">
+              <div className="font-bold text-2xl text-purple-600">
+                {failureRate > 0 ? "Needs Attention" : "Good"}
+              </div>
+              <p className="text-muted-foreground text-sm">System Health</p>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+    </div>
+  );
+}

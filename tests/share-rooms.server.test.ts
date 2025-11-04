@@ -18,7 +18,7 @@ describe("share rooms service", () => {
   });
 
   afterAll(() => {
-    context.dispose();
+    context?.dispose();
   });
 
   beforeEach(async () => {
@@ -37,7 +37,7 @@ describe("share rooms service", () => {
       name: "Test User",
       emailVerified: true,
       image: null,
-      role: "user",
+      role: "patient",
       banned: false,
       banReason: null,
       banExpires: null,
@@ -71,10 +71,10 @@ describe("share rooms service", () => {
       {
         id: randomUUID(),
         patientId,
-        memberEmail: "clinician@example.com",
+        memberEmail: "support@example.com",
         memberName: "Dr. Lee",
         relationship: "Oncologist",
-        role: "clinician",
+        role: "support",
         status: "invited",
         invitedBy: patientId,
         invitedAt: now,
@@ -87,10 +87,10 @@ describe("share rooms service", () => {
 
     const rooms = await getShareRooms(patientId);
     const caregiverRoom = rooms.find((room) => room.id === "caregiver");
-    const clinicianRoom = rooms.find((room) => room.id === "clinician");
+    const supportRoom = rooms.find((room) => room.id === "support");
 
     expect(caregiverRoom?.members).toHaveLength(1);
-    expect(clinicianRoom?.members).toHaveLength(1);
+    expect(supportRoom?.members).toHaveLength(1);
   });
 
   it("invites new members and reactivates revoked ones", async () => {
@@ -133,7 +133,7 @@ describe("share rooms service", () => {
       patientId,
       actorId,
       email: "room@example.com",
-      role: "clinician",
+      role: "support",
     });
 
     await updateShareRoomMemberStatus({ memberId, status: "active" });

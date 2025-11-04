@@ -19,7 +19,7 @@ type PatientHeaderProps = {
   onCareModeChange: (mode: "patient" | "caregiver") => void;
   careTeamSummary: {
     caregivers: number;
-    clinicians: number;
+    supportTeam: number;
   };
   quickActions?: Array<{
     label: string;
@@ -160,7 +160,7 @@ function CareModeToggle({
 function CareTeamSummaryPill({
   summary,
 }: {
-  summary: { caregivers: number; clinicians: number };
+  summary: { caregivers: number; supportTeam: number };
 }) {
   return (
     <div className="inline-flex items-center gap-2 rounded-full border border-border/60 bg-muted/40 px-4 py-1.5 text-muted-foreground text-xs">
@@ -168,7 +168,7 @@ function CareTeamSummaryPill({
       <span className="font-medium text-foreground">Care circle</span>
       <span>{summary.caregivers} caregivers</span>
       <span aria-hidden>•</span>
-      <span>{summary.clinicians} clinicians</span>
+      <span>{summary.supportTeam} support team</span>
     </div>
   );
 }

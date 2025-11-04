@@ -35,7 +35,7 @@ describe("document actions", () => {
   afterAll(() => {
     delete (globalThis as typeof globalThis & { __CLOUDFLARE_ENV__?: unknown })
       .__CLOUDFLARE_ENV__;
-    context.dispose();
+    context?.dispose();
   });
 
   beforeEach(async () => {
@@ -63,7 +63,7 @@ describe("document actions", () => {
       email: `${patientId}@example.com`,
       emailVerified: true,
       image: null,
-      role: "user",
+      role: "patient",
       banned: false,
       banReason: null,
       banExpires: null,

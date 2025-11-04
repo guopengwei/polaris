@@ -30,7 +30,7 @@ describe("clinical trials service", () => {
   afterAll(() => {
     delete (globalThis as typeof globalThis & { __CLOUDFLARE_ENV__?: unknown })
       .__CLOUDFLARE_ENV__;
-    context.dispose();
+    context?.dispose();
   });
 
   beforeEach(async () => {
@@ -51,7 +51,7 @@ describe("clinical trials service", () => {
       name: "Trial Patient",
       emailVerified: true,
       image: null,
-      role: "user",
+      role: "patient",
       banned: false,
       banReason: null,
       banExpires: null,

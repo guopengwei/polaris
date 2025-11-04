@@ -1,0 +1,211 @@
+import { useMemo, type ReactNode } from "react";
+import { VirtualScroll, type VirtualScrollItem } from "./virtual-scroll";
+import { cn } from "~/lib/utils";
+
+export interface Column<T> {
+  key: keyof T;
+  header: string;
+  render?: (value: any, item: T, index: number) => ReactNode;
+  className?: string;
+  width?: string;
+  minWidth?: string;
+}
+
+interface VirtualTableProps<T> {
+  data: T[];
+  columns: Column<T>[];
+  itemHeight?: number;
+  className?: string;
+  height?: number | string;
+  onRowClick?: (item: T, index: number) => void;
+  emptyState?: ReactNode;
+  loading?: boolean;
+  estimatedItemHeight?: number;
+}
+
+export function VirtualTable<T extends Record<string, any>>({
+  data,
+  columns,
+  itemHeight = 60,
+  className,
+  height = "400px",
+  onRowClick,
+  emptyState,
+  loading = false,
+  estimatedItemHeight
+}: VirtualTableProps<T>) {
+  // Transform data for virtual scroll
+  const items = useMemo(() =>
+    data.map((item, index) => ({
+      id: item.id || index,
+      height: itemHeight,
+      data: item
+    })),
+    [data, itemHeight]
+  );
+
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center h-96">
+        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
+      </div>
+    );
+  }
+
+  if (data.length === 0 && emptyState) {
+    return (
+      <div className={cn("flex items-center justify-center h-96", className)}>
+        {emptyState}
+      </div>
+    );
+  }
+
+  return (
+    <div className={cn("border rounded-lg overflow-hidden", className)}>
+      {/* Header */}
+      <div className="bg-muted/50 border-b">
+        <div className="grid divide-x" style={{
+          gridTemplateColumns: columns.map(col => col.width || '1fr').join(' ')
+        }}>
+          {columns.map((column) => (
+            <div
+              key={String(column.key)}
+              className={cn(
+                "px-4 py-3 text-sm font-medium text-muted-foreground",
+                column.className
+              )}
+              style={{ minWidth: column.minWidth }}
+            >
+              {column.header}
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* Virtualized body */}
+      <VirtualScroll
+        items={items}
+        itemHeight={itemHeight}
+        estimatedItemHeight={estimatedItemHeight}
+        height={height}
+        renderItem={({ data: item, index }) => (
+          <VirtualTableRow
+            item={item}
+            columns={columns}
+            index={index}
+            onClick={onRowClick}
+          />
+        )}
+      />
+    </div>
+  );
+}
+
+interface VirtualTableRowProps<T> {
+  item: T;
+  columns: Column<T>[];
+  index: number;
+  onClick?: (item: T, index: number) => void;
+}
+
+function VirtualTableRow<T extends Record<string, any>>({
+  item,
+  columns,
+  index,
+  onClick
+}: VirtualTableRowProps<T>) {
+  const handleClick = () => {
+    onClick?.(item, index);
+  };
+
+  return (
+    <div
+      className={cn(
+        "border-b hover:bg-muted/30 transition-colors cursor-pointer",
+        "grid divide-x group"
+      )}
+      style={{
+        gridTemplateColumns: columns.map(col => col.width || '1fr').join(' ')
+      }}
+      onClick={handleClick}
+    >
+      {columns.map((column) => {
+        const value = item[column.key];
+        const content = column.render ? column.render(value, item, index) : value;
+
+        return (
+          <div
+            key={String(column.key)}
+            className={cn(
+              "px-4 py-3 text-sm",
+              column.className,
+              "group-hover:bg-muted/30"
+            )}
+          >
+            {content}
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+// Mobile-optimized virtual card view for responsive design
+interface VirtualCardViewProps<T> {
+  data: T[];
+  renderItem: (item: T, index: number) => ReactNode;
+  itemHeight?: number;
+  className?: string;
+  height?: number | string;
+  emptyState?: ReactNode;
+  loading?: boolean;
+}
+
+export function VirtualCardView<T>({
+  data,
+  renderItem,
+  itemHeight = 120,
+  className,
+  height = "400px",
+  emptyState,
+  loading = false
+}: VirtualCardViewProps<T>) {
+  const items = useMemo(() =>
+    data.map((item, index) => ({
+      id: item.id || index,
+      height: itemHeight,
+      data: item
+    })),
+    [data, itemHeight]
+  );
+
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center h-96">
+        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
+      </div>
+    );
+  }
+
+  if (data.length === 0 && emptyState) {
+    return (
+      <div className={cn("flex items-center justify-center h-96", className)}>
+        {emptyState}
+      </div>
+    );
+  }
+
+  return (
+    <VirtualScroll
+      items={items}
+      itemHeight={itemHeight}
+      height={height}
+      className={cn("space-y-3 p-4", className)}
+      renderItem={({ data: item, index }) => (
+        <div className="w-full">
+          {renderItem(item, index)}
+        </div>
+      )}
+    />
+  );
+}

@@ -1,3 +1,22 @@
+CREATE TABLE `account` (
+	`id` text PRIMARY KEY NOT NULL,
+	`accountId` text NOT NULL,
+	`providerId` text NOT NULL,
+	`userId` text NOT NULL,
+	`accessToken` text,
+	`refreshToken` text,
+	`idToken` text,
+	`accessTokenExpiresAt` integer,
+	`refreshTokenExpiresAt` integer,
+	`scope` text,
+	`password` text,
+	`createdAt` integer NOT NULL,
+	`updatedAt` integer NOT NULL,
+	FOREIGN KEY (`userId`) REFERENCES `user`(`id`) ON UPDATE no action ON DELETE cascade
+);
+--> statement-breakpoint
+CREATE INDEX `account_userId_idx` ON `account` (`userId`);--> statement-breakpoint
+CREATE INDEX `account_providerId_accountId_idx` ON `account` (`providerId`,`accountId`);--> statement-breakpoint
 CREATE TABLE `ai_task_outputs` (
 	`task_id` text PRIMARY KEY NOT NULL,
 	`artifact_type` text NOT NULL,
@@ -140,7 +159,7 @@ CREATE TABLE `campaign_export_jobs` (
 	`id` text PRIMARY KEY NOT NULL,
 	`campaign_id` text NOT NULL,
 	`status` text NOT NULL,
-	`requested_by` text NOT NULL,
+	`requested_by` text,
 	`priority` text DEFAULT 'standard' NOT NULL,
 	`record_count` integer,
 	`estimated_size_bytes` integer,
@@ -330,6 +349,22 @@ CREATE TABLE `deep_research_trials` (
 --> statement-breakpoint
 CREATE INDEX `deep_research_trials_request_idx` ON `deep_research_trials` (`request_id`);--> statement-breakpoint
 CREATE INDEX `deep_research_trials_nct_idx` ON `deep_research_trials` (`nct_id`);--> statement-breakpoint
+CREATE TABLE `document_annotations` (
+	`id` text PRIMARY KEY NOT NULL,
+	`document_id` text NOT NULL,
+	`patient_id` text NOT NULL,
+	`author_id` text,
+	`excerpt` text,
+	`body` text NOT NULL,
+	`created_at` integer NOT NULL,
+	`updated_at` integer NOT NULL,
+	FOREIGN KEY (`document_id`) REFERENCES `documents`(`id`) ON UPDATE no action ON DELETE cascade,
+	FOREIGN KEY (`patient_id`) REFERENCES `user`(`id`) ON UPDATE no action ON DELETE cascade,
+	FOREIGN KEY (`author_id`) REFERENCES `user`(`id`) ON UPDATE no action ON DELETE set null
+);
+--> statement-breakpoint
+CREATE INDEX `document_annotations_document_idx` ON `document_annotations` (`document_id`);--> statement-breakpoint
+CREATE INDEX `document_annotations_patient_idx` ON `document_annotations` (`patient_id`);--> statement-breakpoint
 CREATE TABLE `document_audit_entries` (
 	`id` text PRIMARY KEY NOT NULL,
 	`document_id` text NOT NULL,
@@ -428,6 +463,26 @@ CREATE TABLE `documents` (
 CREATE UNIQUE INDEX `documents_storage_unique` ON `documents` (`storage_key`);--> statement-breakpoint
 CREATE INDEX `documents_patient_idx` ON `documents` (`patient_id`);--> statement-breakpoint
 CREATE INDEX `documents_status_idx` ON `documents` (`status`);--> statement-breakpoint
+CREATE TABLE `email_notifications` (
+	`id` text PRIMARY KEY NOT NULL,
+	`to` text NOT NULL,
+	`subject` text NOT NULL,
+	`template` text NOT NULL,
+	`data` text,
+	`priority` text DEFAULT 'normal' NOT NULL,
+	`scheduled_at` integer,
+	`status` text DEFAULT 'pending' NOT NULL,
+	`retry_count` integer DEFAULT 0 NOT NULL,
+	`last_error` text,
+	`created_at` integer NOT NULL,
+	`sent_at` integer
+);
+--> statement-breakpoint
+CREATE INDEX `email_notifications_to_idx` ON `email_notifications` (`to`);--> statement-breakpoint
+CREATE INDEX `email_notifications_status_idx` ON `email_notifications` (`status`);--> statement-breakpoint
+CREATE INDEX `email_notifications_priority_idx` ON `email_notifications` (`priority`);--> statement-breakpoint
+CREATE INDEX `email_notifications_scheduled_at_idx` ON `email_notifications` (`scheduled_at`);--> statement-breakpoint
+CREATE INDEX `email_notifications_created_at_idx` ON `email_notifications` (`created_at`);--> statement-breakpoint
 CREATE TABLE `guideline_assessments` (
 	`id` text PRIMARY KEY NOT NULL,
 	`patient_id` text NOT NULL,
@@ -474,6 +529,100 @@ CREATE TABLE `llm_cache_entries` (
 --> statement-breakpoint
 CREATE INDEX `llm_cache_namespace_idx` ON `llm_cache_entries` (`namespace`);--> statement-breakpoint
 CREATE INDEX `llm_cache_expires_idx` ON `llm_cache_entries` (`expires_at`);--> statement-breakpoint
+CREATE TABLE `message_attachments` (
+	`id` text PRIMARY KEY NOT NULL,
+	`message_id` text NOT NULL,
+	`file_name` text NOT NULL,
+	`file_size` integer NOT NULL,
+	`mime_type` text NOT NULL,
+	`storage_key` text NOT NULL,
+	`created_at` integer NOT NULL,
+	FOREIGN KEY (`message_id`) REFERENCES `messages`(`id`) ON UPDATE no action ON DELETE cascade
+);
+--> statement-breakpoint
+CREATE INDEX `message_attachments_message_idx` ON `message_attachments` (`message_id`);--> statement-breakpoint
+CREATE INDEX `message_attachments_storage_idx` ON `message_attachments` (`storage_key`);--> statement-breakpoint
+CREATE TABLE `message_threads` (
+	`id` text PRIMARY KEY NOT NULL,
+	`patient_id` text NOT NULL,
+	`caregiver_id` text NOT NULL,
+	`relationship_id` text NOT NULL,
+	`last_message_at` integer,
+	`last_message_preview` text,
+	`unread_count_patient` integer DEFAULT 0 NOT NULL,
+	`unread_count_caregiver` integer DEFAULT 0 NOT NULL,
+	`archived_by_patient` integer DEFAULT false NOT NULL,
+	`archived_by_caregiver` integer DEFAULT false NOT NULL,
+	`created_at` integer NOT NULL,
+	`updated_at` integer NOT NULL,
+	FOREIGN KEY (`patient_id`) REFERENCES `user`(`id`) ON UPDATE no action ON DELETE cascade,
+	FOREIGN KEY (`caregiver_id`) REFERENCES `user`(`id`) ON UPDATE no action ON DELETE cascade,
+	FOREIGN KEY (`relationship_id`) REFERENCES `patient_caregivers`(`id`) ON UPDATE no action ON DELETE cascade
+);
+--> statement-breakpoint
+CREATE UNIQUE INDEX `message_threads_relationship_unique` ON `message_threads` (`relationship_id`);--> statement-breakpoint
+CREATE INDEX `message_threads_patient_idx` ON `message_threads` (`patient_id`);--> statement-breakpoint
+CREATE INDEX `message_threads_caregiver_idx` ON `message_threads` (`caregiver_id`);--> statement-breakpoint
+CREATE INDEX `message_threads_last_message_idx` ON `message_threads` (`last_message_at`);--> statement-breakpoint
+CREATE TABLE `messages` (
+	`id` text PRIMARY KEY NOT NULL,
+	`thread_id` text NOT NULL,
+	`sender_id` text NOT NULL,
+	`sender_role` text NOT NULL,
+	`content` text NOT NULL,
+	`content_type` text DEFAULT 'text/markdown' NOT NULL,
+	`read_by_patient` integer DEFAULT false NOT NULL,
+	`read_by_caregiver` integer DEFAULT false NOT NULL,
+	`read_by_patient_at` integer,
+	`read_by_caregiver_at` integer,
+	`edited_at` integer,
+	`deleted_at` integer,
+	`metadata` text,
+	`created_at` integer NOT NULL,
+	`updated_at` integer NOT NULL,
+	FOREIGN KEY (`thread_id`) REFERENCES `message_threads`(`id`) ON UPDATE no action ON DELETE cascade,
+	FOREIGN KEY (`sender_id`) REFERENCES `user`(`id`) ON UPDATE no action ON DELETE cascade
+);
+--> statement-breakpoint
+CREATE INDEX `messages_thread_idx` ON `messages` (`thread_id`);--> statement-breakpoint
+CREATE INDEX `messages_sender_idx` ON `messages` (`sender_id`);--> statement-breakpoint
+CREATE INDEX `messages_created_idx` ON `messages` (`created_at`);--> statement-breakpoint
+CREATE TABLE `notification_preferences` (
+	`user_id` text PRIMARY KEY NOT NULL,
+	`email` text NOT NULL,
+	`enabled` integer DEFAULT true NOT NULL,
+	`categories` text DEFAULT '{}' NOT NULL,
+	`frequency` text DEFAULT 'daily' NOT NULL,
+	`digest_time` text DEFAULT '09:00' NOT NULL,
+	`created_at` integer NOT NULL,
+	`updated_at` integer NOT NULL,
+	FOREIGN KEY (`user_id`) REFERENCES `user`(`id`) ON UPDATE no action ON DELETE cascade
+);
+--> statement-breakpoint
+CREATE INDEX `notification_preferences_email_idx` ON `notification_preferences` (`email`);--> statement-breakpoint
+CREATE INDEX `notification_preferences_enabled_idx` ON `notification_preferences` (`enabled`);--> statement-breakpoint
+CREATE TABLE `patient_caregivers` (
+	`id` text PRIMARY KEY NOT NULL,
+	`patient_id` text NOT NULL,
+	`caregiver_id` text NOT NULL,
+	`status` text DEFAULT 'pending' NOT NULL,
+	`relationship` text,
+	`invited_by` text,
+	`invited_at` integer NOT NULL,
+	`accepted_at` integer,
+	`revoked_at` integer,
+	`deleted_at` integer,
+	`created_at` integer NOT NULL,
+	`updated_at` integer NOT NULL,
+	FOREIGN KEY (`patient_id`) REFERENCES `user`(`id`) ON UPDATE no action ON DELETE cascade,
+	FOREIGN KEY (`caregiver_id`) REFERENCES `user`(`id`) ON UPDATE no action ON DELETE cascade,
+	FOREIGN KEY (`invited_by`) REFERENCES `user`(`id`) ON UPDATE no action ON DELETE set null
+);
+--> statement-breakpoint
+CREATE UNIQUE INDEX `patient_caregivers_unique` ON `patient_caregivers` (`patient_id`,`caregiver_id`);--> statement-breakpoint
+CREATE INDEX `patient_caregivers_patient_idx` ON `patient_caregivers` (`patient_id`);--> statement-breakpoint
+CREATE INDEX `patient_caregivers_caregiver_idx` ON `patient_caregivers` (`caregiver_id`);--> statement-breakpoint
+CREATE INDEX `patient_caregivers_status_idx` ON `patient_caregivers` (`status`);--> statement-breakpoint
 CREATE TABLE `patient_consents` (
 	`id` text PRIMARY KEY NOT NULL,
 	`patient_id` text NOT NULL,
@@ -577,6 +726,55 @@ CREATE TABLE `payment_batches` (
 );
 --> statement-breakpoint
 CREATE INDEX `payment_batches_status_idx` ON `payment_batches` (`status`);--> statement-breakpoint
+CREATE TABLE `rateLimit` (
+	`id` text PRIMARY KEY NOT NULL,
+	`key` text,
+	`count` integer,
+	`lastRequest` integer
+);
+--> statement-breakpoint
+CREATE INDEX `rateLimit_key_idx` ON `rateLimit` (`key`);--> statement-breakpoint
+CREATE INDEX `rateLimit_last_request_idx` ON `rateLimit` (`lastRequest`);--> statement-breakpoint
+CREATE INDEX `rateLimit_count_idx` ON `rateLimit` (`count`);--> statement-breakpoint
+CREATE TABLE `reminder_deliveries` (
+	`id` text PRIMARY KEY NOT NULL,
+	`schedule_id` text NOT NULL,
+	`patient_id` text NOT NULL,
+	`channel` text NOT NULL,
+	`status` text DEFAULT 'pending' NOT NULL,
+	`scheduled_for` integer NOT NULL,
+	`sent_at` integer,
+	`payload` text,
+	`error` text,
+	`created_at` integer NOT NULL,
+	`updated_at` integer NOT NULL,
+	FOREIGN KEY (`schedule_id`) REFERENCES `reminder_schedules`(`id`) ON UPDATE no action ON DELETE cascade,
+	FOREIGN KEY (`patient_id`) REFERENCES `user`(`id`) ON UPDATE no action ON DELETE cascade
+);
+--> statement-breakpoint
+CREATE INDEX `reminder_deliveries_schedule_idx` ON `reminder_deliveries` (`schedule_id`);--> statement-breakpoint
+CREATE INDEX `reminder_deliveries_status_idx` ON `reminder_deliveries` (`status`);--> statement-breakpoint
+CREATE INDEX `reminder_deliveries_scheduled_idx` ON `reminder_deliveries` (`scheduled_for`);--> statement-breakpoint
+CREATE TABLE `reminder_schedules` (
+	`id` text PRIMARY KEY NOT NULL,
+	`patient_id` text NOT NULL,
+	`schedule_type` text NOT NULL,
+	`cadence` text NOT NULL,
+	`send_minutes` integer NOT NULL,
+	`timezone` text DEFAULT 'UTC' NOT NULL,
+	`channels` text NOT NULL,
+	`active` integer DEFAULT true NOT NULL,
+	`next_run_at` integer,
+	`last_run_at` integer,
+	`metadata` text,
+	`created_at` integer NOT NULL,
+	`updated_at` integer NOT NULL,
+	FOREIGN KEY (`patient_id`) REFERENCES `user`(`id`) ON UPDATE no action ON DELETE cascade
+);
+--> statement-breakpoint
+CREATE UNIQUE INDEX `reminder_schedule_patient_type_unique` ON `reminder_schedules` (`patient_id`,`schedule_type`);--> statement-breakpoint
+CREATE INDEX `reminder_schedule_next_run_idx` ON `reminder_schedules` (`next_run_at`);--> statement-breakpoint
+CREATE INDEX `reminder_schedule_active_idx` ON `reminder_schedules` (`active`);--> statement-breakpoint
 CREATE TABLE `reward_ledger_entries` (
 	`id` text PRIMARY KEY NOT NULL,
 	`patient_id` text NOT NULL,
@@ -598,6 +796,24 @@ CREATE TABLE `reward_ledger_entries` (
 CREATE INDEX `reward_ledger_patient_idx` ON `reward_ledger_entries` (`patient_id`);--> statement-breakpoint
 CREATE INDEX `reward_ledger_campaign_idx` ON `reward_ledger_entries` (`campaign_id`);--> statement-breakpoint
 CREATE INDEX `reward_ledger_status_idx` ON `reward_ledger_entries` (`status`);--> statement-breakpoint
+CREATE TABLE `session` (
+	`id` text PRIMARY KEY NOT NULL,
+	`expiresAt` integer NOT NULL,
+	`token` text NOT NULL,
+	`ipAddress` text,
+	`userAgent` text,
+	`userId` text NOT NULL,
+	`impersonatedBy` text,
+	`createdAt` integer NOT NULL,
+	`updatedAt` integer NOT NULL,
+	FOREIGN KEY (`userId`) REFERENCES `user`(`id`) ON UPDATE no action ON DELETE cascade,
+	CONSTRAINT "session_expires_after_created" CHECK("session"."expiresAt" >= "session"."createdAt")
+);
+--> statement-breakpoint
+CREATE UNIQUE INDEX `session_token_unique` ON `session` (`token`);--> statement-breakpoint
+CREATE INDEX `session_userId_idx` ON `session` (`userId`);--> statement-breakpoint
+CREATE INDEX `session_token_idx` ON `session` (`token`);--> statement-breakpoint
+CREATE INDEX `session_expires_at_idx` ON `session` (`expiresAt`);--> statement-breakpoint
 CREATE TABLE `timeline_events` (
 	`id` text PRIMARY KEY NOT NULL,
 	`patient_id` text NOT NULL,
@@ -618,52 +834,7 @@ CREATE TABLE `timeline_events` (
 CREATE INDEX `timeline_events_patient_idx` ON `timeline_events` (`patient_id`);--> statement-breakpoint
 CREATE INDEX `timeline_events_type_idx` ON `timeline_events` (`event_type`);--> statement-breakpoint
 CREATE INDEX `timeline_events_date_idx` ON `timeline_events` (`event_date`);--> statement-breakpoint
-PRAGMA foreign_keys=OFF;--> statement-breakpoint
-CREATE TABLE `__new_account` (
-	`id` text PRIMARY KEY NOT NULL,
-	`accountId` text NOT NULL,
-	`providerId` text NOT NULL,
-	`userId` text NOT NULL,
-	`accessToken` text,
-	`refreshToken` text,
-	`idToken` text,
-	`accessTokenExpiresAt` integer,
-	`refreshTokenExpiresAt` integer,
-	`scope` text,
-	`password` text,
-	`createdAt` integer NOT NULL,
-	`updatedAt` integer NOT NULL,
-	FOREIGN KEY (`userId`) REFERENCES `user`(`id`) ON UPDATE no action ON DELETE cascade
-);
---> statement-breakpoint
-INSERT INTO `__new_account`("id", "accountId", "providerId", "userId", "accessToken", "refreshToken", "idToken", "accessTokenExpiresAt", "refreshTokenExpiresAt", "scope", "password", "createdAt", "updatedAt") SELECT "id", "accountId", "providerId", "userId", "accessToken", "refreshToken", "idToken", "accessTokenExpiresAt", "refreshTokenExpiresAt", "scope", "password", "createdAt", "updatedAt" FROM `account`;--> statement-breakpoint
-DROP TABLE `account`;--> statement-breakpoint
-ALTER TABLE `__new_account` RENAME TO `account`;--> statement-breakpoint
-PRAGMA foreign_keys=ON;--> statement-breakpoint
-CREATE INDEX `account_userId_idx` ON `account` (`userId`);--> statement-breakpoint
-CREATE INDEX `account_providerId_accountId_idx` ON `account` (`providerId`,`accountId`);--> statement-breakpoint
-CREATE TABLE `__new_session` (
-	`id` text PRIMARY KEY NOT NULL,
-	`expiresAt` integer NOT NULL,
-	`token` text NOT NULL,
-	`ipAddress` text,
-	`userAgent` text,
-	`userId` text NOT NULL,
-	`impersonatedBy` text,
-	`createdAt` integer NOT NULL,
-	`updatedAt` integer NOT NULL,
-	FOREIGN KEY (`userId`) REFERENCES `user`(`id`) ON UPDATE no action ON DELETE cascade,
-	CONSTRAINT "session_expires_after_created" CHECK("__new_session"."expiresAt" >= "__new_session"."createdAt")
-);
---> statement-breakpoint
-INSERT INTO `__new_session`("id", "expiresAt", "token", "ipAddress", "userAgent", "userId", "impersonatedBy", "createdAt", "updatedAt") SELECT "id", "expiresAt", "token", "ipAddress", "userAgent", "userId", "impersonatedBy", "createdAt", "updatedAt" FROM `session`;--> statement-breakpoint
-DROP TABLE `session`;--> statement-breakpoint
-ALTER TABLE `__new_session` RENAME TO `session`;--> statement-breakpoint
-CREATE UNIQUE INDEX `session_token_unique` ON `session` (`token`);--> statement-breakpoint
-CREATE INDEX `session_userId_idx` ON `session` (`userId`);--> statement-breakpoint
-CREATE INDEX `session_token_idx` ON `session` (`token`);--> statement-breakpoint
-CREATE INDEX `session_expires_at_idx` ON `session` (`expiresAt`);--> statement-breakpoint
-CREATE TABLE `__new_todo` (
+CREATE TABLE `todo` (
 	`id` integer PRIMARY KEY AUTOINCREMENT NOT NULL,
 	`title` text NOT NULL,
 	`userId` text NOT NULL,
@@ -672,32 +843,35 @@ CREATE TABLE `__new_todo` (
 	FOREIGN KEY (`userId`) REFERENCES `user`(`id`) ON UPDATE no action ON DELETE cascade
 );
 --> statement-breakpoint
-INSERT INTO `__new_todo`("id", "title", "userId", "completed", "createdAt") SELECT "id", "title", "userId", "completed", "createdAt" FROM `todo`;--> statement-breakpoint
-DROP TABLE `todo`;--> statement-breakpoint
-ALTER TABLE `__new_todo` RENAME TO `todo`;--> statement-breakpoint
 CREATE INDEX `todo_userId_idx` ON `todo` (`userId`);--> statement-breakpoint
-CREATE INDEX `rateLimit_last_request_idx` ON `rateLimit` (`lastRequest`);--> statement-breakpoint
-CREATE INDEX `rateLimit_count_idx` ON `rateLimit` (`count`);--> statement-breakpoint
-CREATE TABLE `__new_user` (
+CREATE TABLE `user` (
 	`id` text PRIMARY KEY NOT NULL,
 	`name` text NOT NULL,
 	`email` text NOT NULL,
 	`emailVerified` integer NOT NULL,
 	`image` text,
-	`role` text DEFAULT 'user' NOT NULL,
+	`role` text DEFAULT 'patient' NOT NULL,
 	`banned` integer DEFAULT false NOT NULL,
 	`banReason` text,
 	`banExpires` integer,
 	`createdAt` integer NOT NULL,
 	`updatedAt` integer NOT NULL,
 	CONSTRAINT "user_email_format_check" CHECK(
-        instr("__new_user"."email", '@') > 1
-        AND instr(substr("__new_user"."email", instr("__new_user"."email", '@') + 1), '.') > 1
+        instr("user"."email", '@') > 1
+        AND instr(substr("user"."email", instr("user"."email", '@') + 1), '.') > 1
       )
 );
 --> statement-breakpoint
-INSERT INTO `__new_user`("id", "name", "email", "emailVerified", "image", "role", "banned", "banReason", "banExpires", "createdAt", "updatedAt") SELECT "id", "name", "email", "emailVerified", "image", "role", "banned", "banReason", "banExpires", "createdAt", "updatedAt" FROM `user`;--> statement-breakpoint
-DROP TABLE `user`;--> statement-breakpoint
-ALTER TABLE `__new_user` RENAME TO `user`;--> statement-breakpoint
 CREATE UNIQUE INDEX `user_email_unique` ON `user` (`email`);--> statement-breakpoint
-CREATE INDEX `user_email_idx` ON `user` (`email`);
+CREATE INDEX `user_email_idx` ON `user` (`email`);--> statement-breakpoint
+CREATE INDEX `user_role_idx` ON `user` (`role`);--> statement-breakpoint
+CREATE TABLE `verification` (
+	`id` text PRIMARY KEY NOT NULL,
+	`identifier` text NOT NULL,
+	`value` text NOT NULL,
+	`expiresAt` integer NOT NULL,
+	`createdAt` integer,
+	`updatedAt` integer
+);
+--> statement-breakpoint
+CREATE INDEX `verification_identifier_idx` ON `verification` (`identifier`);

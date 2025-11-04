@@ -1,0 +1,352 @@
+import { BarChartIcon, BellIcon, CalendarIcon, MailIcon } from "lucide-react";
+import { useState } from "react";
+import { Badge } from "~/components/ui/badge";
+import { Button } from "~/components/ui/button";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "~/components/ui/card";
+import { Input } from "~/components/ui/input";
+import { Label } from "~/components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "~/components/ui/select";
+import { Switch } from "~/components/ui/switch";
+import { useToast } from "~/components/ui/toast";
+import {
+  useNotificationPreferences,
+  useTestEmail,
+} from "~/lib/hooks/use-email-notifications";
+import { cn } from "~/lib/utils";
+
+interface NotificationPreferencesProps {
+  className?: string;
+}
+
+export function NotificationPreferences({
+  className,
+}: NotificationPreferencesProps) {
+  const { preferences, isLoading, updatePreferences } =
+    useNotificationPreferences();
+  const { mutate: testEmail, isPending: isTestEmailPending } = useTestEmail();
+  const { success, error } = useToast();
+
+  const [localPreferences, setLocalPreferences] = useState(preferences);
+  const [hasChanges, setHasChanges] = useState(false);
+
+  const handleCategoryToggle = (
+    category: keyof NonNullable<typeof localPreferences>["categories"],
+  ) => {
+    setLocalPreferences((prev) => {
+      if (!prev) return prev;
+      const updated = {
+        ...prev,
+        categories: {
+          ...prev.categories,
+          [category]: !prev.categories[category],
+        },
+      };
+      setHasChanges(true);
+      return updated;
+    });
+  };
+
+  const handleFrequencyChange = (frequency: string) => {
+    setLocalPreferences((prev) => {
+      if (!prev) return prev;
+      const updated = { ...prev, frequency: frequency as any };
+      setHasChanges(true);
+      return updated;
+    });
+  };
+
+  const handleDigestTimeChange = (digestTime: string) => {
+    setLocalPreferences((prev) => {
+      if (!prev) return prev;
+      const updated = { ...prev, digestTime };
+      setHasChanges(true);
+      return updated;
+    });
+  };
+
+  const handleSave = async () => {
+    if (!localPreferences) return;
+
+    try {
+      await updatePreferences.mutateAsync();
+      setHasChanges(false);
+      success("Notification preferences updated successfully");
+    } catch (err) {
+      error("Failed to update preferences");
+    }
+  };
+
+  const handleTestEmail = async () => {
+    try {
+      await testEmail({
+        template: "test_notification",
+        data: {
+          firstName: "Test User",
+          email: localPreferences?.email || "",
+        },
+      });
+      success("Test email sent successfully");
+    } catch (err) {
+      error("Failed to send test email");
+    }
+  };
+
+  if (isLoading || !localPreferences) {
+    return (
+      <Card className={className}>
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <BellIcon className="h-5 w-5" />
+            Notification Preferences
+          </CardTitle>
+          <CardDescription>
+            Manage your email notification settings
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <div className="space-y-4">
+            <div className="h-8 w-1/3 animate-pulse rounded bg-muted" />
+            <div className="h-4 w-2/3 animate-pulse rounded bg-muted" />
+            <div className="h-4 w-1/2 animate-pulse rounded bg-muted" />
+          </div>
+        </CardContent>
+      </Card>
+    );
+  }
+
+  return (
+    <div className={cn("space-y-6", className)}>
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <BellIcon className="h-5 w-5" />
+            Notification Preferences
+          </CardTitle>
+          <CardDescription>
+            Choose which notifications you'd like to receive and how often
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-6">
+          {/* Email Settings */}
+          <div className="flex items-center justify-between">
+            <div className="space-y-1">
+              <Label className="font-medium text-base">
+                Email Notifications
+              </Label>
+              <p className="text-muted-foreground text-sm">
+                Receive notifications via email at {localPreferences.email}
+              </p>
+            </div>
+            <div className="flex items-center gap-2">
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={handleTestEmail}
+                disabled={isTestEmailPending || !localPreferences.enabled}
+              >
+                {isTestEmailPending ? "Sending..." : "Test Email"}
+              </Button>
+              <Switch
+                checked={localPreferences.enabled}
+                onCheckedChange={(enabled) => {
+                  setLocalPreferences((prev) =>
+                    prev ? { ...prev, enabled } : prev,
+                  );
+                  setHasChanges(true);
+                }}
+              />
+            </div>
+          </div>
+
+          {/* Frequency Settings */}
+          <div className="space-y-3">
+            <Label className="font-medium text-base">Email Frequency</Label>
+            <Select
+              value={localPreferences.frequency}
+              onValueChange={handleFrequencyChange}
+              disabled={!localPreferences.enabled}
+            >
+              <SelectTrigger>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="immediate">
+                  <div className="flex items-center gap-2">
+                    <MailIcon className="h-4 w-4" />
+                    Send immediately
+                  </div>
+                </SelectItem>
+                <SelectItem value="daily">
+                  <div className="flex items-center gap-2">
+                    <CalendarIcon className="h-4 w-4" />
+                    Daily digest
+                  </div>
+                </SelectItem>
+                <SelectItem value="weekly">
+                  <div className="flex items-center gap-2">
+                    <BarChartIcon className="h-4 w-4" />
+                    Weekly summary
+                  </div>
+                </SelectItem>
+                <SelectItem value="never">Never</SelectItem>
+              </SelectContent>
+            </Select>
+
+            {(localPreferences.frequency === "daily" ||
+              localPreferences.frequency === "weekly") && (
+              <div className="space-y-2">
+                <Label htmlFor="digest-time">Digest Time</Label>
+                <Input
+                  id="digest-time"
+                  type="time"
+                  value={localPreferences.digestTime || "09:00"}
+                  onChange={(e) => handleDigestTimeChange(e.target.value)}
+                  disabled={!localPreferences.enabled}
+                />
+              </div>
+            )}
+          </div>
+
+          {/* Category Settings */}
+          <div className="space-y-4">
+            <Label className="font-medium text-base">
+              Notification Categories
+            </Label>
+            <div className="space-y-3">
+              <CategoryItem
+                title="Appointments"
+                description="Appointment reminders and confirmations"
+                icon={<CalendarIcon className="h-4 w-4" />}
+                enabled={localPreferences.categories.appointments}
+                onToggle={() => handleCategoryToggle("appointments")}
+                disabled={!localPreferences.enabled}
+              />
+              <CategoryItem
+                title="Documents"
+                description="New documents and medical records"
+                icon={<MailIcon className="h-4 w-4" />}
+                enabled={localPreferences.categories.documents}
+                onToggle={() => handleCategoryToggle("documents")}
+                disabled={!localPreferences.enabled}
+              />
+              <CategoryItem
+                title="Messages"
+                description="New messages from healthcare providers"
+                icon={<BellIcon className="h-4 w-4" />}
+                enabled={localPreferences.categories.messages}
+                onToggle={() => handleCategoryToggle("messages")}
+                disabled={!localPreferences.enabled}
+              />
+              <CategoryItem
+                title="Biomarkers"
+                description="Lab results and health metrics"
+                icon={<BarChartIcon className="h-4 w-4" />}
+                enabled={localPreferences.categories.biomarkers}
+                onToggle={() => handleCategoryToggle("biomarkers")}
+                disabled={!localPreferences.enabled}
+              />
+              <CategoryItem
+                title="System Updates"
+                description="Platform updates and maintenance notices"
+                icon={<BellIcon className="h-4 w-4" />}
+                enabled={localPreferences.categories.system}
+                onToggle={() => handleCategoryToggle("system")}
+                disabled={!localPreferences.enabled}
+              />
+              <CategoryItem
+                title="Marketing"
+                description="Health tips and platform features"
+                icon={<MailIcon className="h-4 w-4" />}
+                enabled={localPreferences.categories.marketing}
+                onToggle={() => handleCategoryToggle("marketing")}
+                disabled={!localPreferences.enabled}
+              />
+            </div>
+          </div>
+
+          {/* Save Button */}
+          {hasChanges && (
+            <div className="flex items-center justify-between border-t pt-4">
+              <p className="text-muted-foreground text-sm">
+                You have unsaved changes
+              </p>
+              <div className="flex gap-2">
+                <Button
+                  variant="outline"
+                  onClick={() => {
+                    setLocalPreferences(preferences);
+                    setHasChanges(false);
+                  }}
+                >
+                  Cancel
+                </Button>
+                <Button
+                  onClick={handleSave}
+                  disabled={updatePreferences.isPending}
+                >
+                  {updatePreferences.isPending ? "Saving..." : "Save Changes"}
+                </Button>
+              </div>
+            </div>
+          )}
+        </CardContent>
+      </Card>
+    </div>
+  );
+}
+
+interface CategoryItemProps {
+  title: string;
+  description: string;
+  icon: React.ReactNode;
+  enabled: boolean;
+  onToggle: () => void;
+  disabled?: boolean;
+}
+
+function CategoryItem({
+  title,
+  description,
+  icon,
+  enabled,
+  onToggle,
+  disabled = false,
+}: CategoryItemProps) {
+  return (
+    <div className="flex items-center justify-between rounded-lg border p-4">
+      <div className="flex items-center gap-3">
+        <div
+          className={cn(
+            "rounded-md p-2",
+            enabled
+              ? "bg-primary/10 text-primary"
+              : "bg-muted text-muted-foreground",
+          )}
+        >
+          {icon}
+        </div>
+        <div>
+          <h4 className="font-medium">{title}</h4>
+          <p className="text-muted-foreground text-sm">{description}</p>
+        </div>
+      </div>
+      <Switch
+        checked={enabled}
+        onCheckedChange={onToggle}
+        disabled={disabled}
+      />
+    </div>
+  );
+}

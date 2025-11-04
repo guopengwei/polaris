@@ -1,4 +1,4 @@
-import { env as cloudflareEnv } from "cloudflare:workers";
+import type { Env } from "@workers/shared/bindings";
 import { z } from "zod";
 
 /**
@@ -46,9 +46,22 @@ const serverEnvSchema = z.object({
 });
 
 /**
+ * Get the Cloudflare environment (with fallback for tests)
+ */
+function getCloudflareEnv(): Env {
+  try {
+    const envModule = require("cloudflare:workers");
+    return envModule.env as Env;
+  } catch {
+    throw new Error("cloudflare:workers context not available");
+  }
+}
+
+/**
  * Validated server environment variables
  */
 export const env = (() => {
+  const cloudflareEnv = getCloudflareEnv();
   const parsed = serverEnvSchema.safeParse(cloudflareEnv);
 
   if (parsed.success === false) {

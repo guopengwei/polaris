@@ -1,5 +1,6 @@
 import { format, parseISO } from "date-fns";
 import {
+  ActivityIcon,
   CalendarIcon,
   CalendarRangeIcon,
   ClockIcon,
@@ -27,6 +28,10 @@ import {
   SelectValue,
 } from "~/components/ui/select";
 import { Skeleton } from "~/components/ui/skeleton";
+import {
+  type TimelineEvent,
+  TimelineVisualization,
+} from "~/components/ui/timeline-visualization";
 import {
   getPatientTimeline,
   type PatientTimelineEvent,
@@ -73,9 +78,25 @@ export default function TimelineRoute({
   );
 }
 
+// Helper function to convert PatientTimelineEvent to TimelineEvent format
+function convertToTimelineEvent(event: PatientTimelineEvent): TimelineEvent {
+  return {
+    id: event.id,
+    date: event.eventDate,
+    title: event.title,
+    description: event.description,
+    type: event.eventType as TimelineEvent["type"],
+    status: "completed", // Default status for existing events
+    metadata: {
+      documentId: event.documentId,
+    },
+  };
+}
+
 function TimelineView({ events }: { events: PatientTimelineEvent[] }) {
   const filterSelectId = useId();
   const [eventType, setEventType] = useState<string>("all");
+  const [viewMode, setViewMode] = useState<"classic" | "enhanced">("classic");
 
   const eventTypes = useMemo(() => {
     const set = new Set(events.map((event) => event.eventType));
@@ -113,6 +134,12 @@ function TimelineView({ events }: { events: PatientTimelineEvent[] }) {
     window.print();
   };
 
+  // Convert events for enhanced view
+  const enhancedEvents = useMemo(
+    () => filteredEvents.map(convertToTimelineEvent),
+    [filteredEvents],
+  );
+
   return (
     <div className="space-y-6">
       <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
@@ -137,6 +164,21 @@ function TimelineView({ events }: { events: PatientTimelineEvent[] }) {
               ))}
             </SelectContent>
           </Select>
+          <Button
+            variant={viewMode === "enhanced" ? "default" : "outline"}
+            size="sm"
+            onClick={() => setViewMode("enhanced")}
+            className="gap-2"
+          >
+            <ActivityIcon className="size-4" aria-hidden /> Enhanced View
+          </Button>
+          <Button
+            variant={viewMode === "classic" ? "default" : "outline"}
+            size="sm"
+            onClick={() => setViewMode("classic")}
+          >
+            Classic View
+          </Button>
           <p className="text-muted-foreground text-sm">
             Showing {filteredEvents.length} of {events.length} events.
           </p>
@@ -166,6 +208,17 @@ function TimelineView({ events }: { events: PatientTimelineEvent[] }) {
           No events match this filter. Upload documents or add reports to build
           your care timeline.
         </p>
+      ) : viewMode === "enhanced" ? (
+        <TimelineVisualization
+          events={enhancedEvents}
+          onEventClick={(event) => {
+            console.log("Enhanced timeline event clicked:", event);
+            // Handle enhanced event clicks
+          }}
+          initialFilter={eventType === "all" ? [] : [eventType]}
+          showFilters={false} // Using our custom filter
+          exportable={false} // Using our custom export
+        />
       ) : (
         <TimelineGroupedList groups={groupedEvents} />
       )}
@@ -322,3 +375,5 @@ function TimelineSkeleton() {
     </div>
   );
 }
+
+export { RouteErrorBoundary as ErrorBoundary } from "~/components/ui/error-boundary";

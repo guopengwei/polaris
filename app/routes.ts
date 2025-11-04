@@ -11,12 +11,16 @@ export default [
 
   // User routes
   layout("routes/layout.tsx", [
-    route("home", "routes/home.tsx"),
     route("todos", "routes/todos.tsx"),
 
     ...prefix("dashboard", [
       layout("routes/dashboard/layout.tsx", [
         index("routes/dashboard/index.tsx"),
+        route("assistant", "routes/dashboard/assistant.tsx"),
+        route("trials", "routes/dashboard/trials.tsx"),
+        route("guidelines", "routes/dashboard/guidelines.tsx"),
+        route("data-marketplace", "routes/dashboard/data-marketplace.tsx"),
+        route("share-rooms", "routes/dashboard/share-rooms.tsx"),
         route("documents", "routes/dashboard/documents/index.tsx"),
         route(
           "documents/:documentId",

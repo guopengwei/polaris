@@ -32,7 +32,7 @@ export async function clientAction({ request }: Route.ClientActionArgs) {
   const redirectCandidate = submission.value.redirectTo;
   const redirectTo = redirectCandidate?.startsWith("/")
     ? redirectCandidate
-    : "/home";
+    : "/dashboard";
 
   switch (submission.value.provider) {
     case "sign-in": {
@@ -76,7 +76,7 @@ export default function SignInRoute() {
   });
 
   const [searchParams] = useSearchParams();
-  const redirectTarget = searchParams.get("redirectTo") || "/home";
+  const redirectTarget = searchParams.get("redirectTo") || "/dashboard";
   const requiresReauth = searchParams.get("reason") === "reauth";
 
   const navigation = useNavigation();

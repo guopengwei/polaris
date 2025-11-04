@@ -1,0 +1,417 @@
+import { randomUUID } from "node:crypto";
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
+
+import {
+  messages,
+  messageThreads,
+  patientCaregivers,
+  user,
+} from "~/lib/database/schema";
+import {
+  getOrCreateThread,
+  getThreadMessages,
+  getUserThreads,
+  markMessagesAsRead,
+  sendMessage,
+  toggleThreadArchive,
+} from "~/lib/services/messaging.server";
+
+import { createTestContext } from "./utils/test-env";
+
+describe("messaging service", () => {
+  let context: Awaited<ReturnType<typeof createTestContext>>;
+
+  beforeAll(async () => {
+    context = await createTestContext();
+  });
+
+  afterAll(() => {
+    context?.dispose();
+  });
+
+  beforeEach(async () => {
+    const { db } = context;
+    await db.delete(messages).run();
+    await db.delete(messageThreads).run();
+    await db.delete(patientCaregivers).run();
+    await db.delete(user).run();
+  });
+
+  async function seedPatientAndCaregiver() {
+    const { db } = context;
+    const patientId = randomUUID();
+    const caregiverId = randomUUID();
+
+    await db.insert(user).values([
+      {
+        id: patientId,
+        email: "patient@example.com",
+        name: "Test Patient",
+        emailVerified: true,
+        image: null,
+        role: "patient",
+        banned: false,
+        banReason: null,
+        banExpires: null,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      },
+      {
+        id: caregiverId,
+        email: "caregiver@example.com",
+        name: "Test Caregiver",
+        emailVerified: true,
+        image: null,
+        role: "caregiver",
+        banned: false,
+        banReason: null,
+        banExpires: null,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      },
+    ]);
+
+    const relationshipId = randomUUID();
+    const now = new Date();
+
+    await db.insert(patientCaregivers).values({
+      id: relationshipId,
+      patientId,
+      caregiverId,
+      status: "accepted",
+      relationship: "Family",
+      invitedBy: patientId,
+      invitedAt: now,
+      acceptedAt: now,
+      revokedAt: null,
+      deletedAt: null,
+      createdAt: now,
+      updatedAt: now,
+    });
+
+    return { patientId, caregiverId, relationshipId };
+  }
+
+  it("creates a message thread for accepted relationship", async () => {
+    const { patientId, relationshipId } = await seedPatientAndCaregiver();
+
+    const thread = await getOrCreateThread({
+      relationshipId,
+      userId: patientId,
+    });
+
+    expect(thread.id).toBeTruthy();
+    expect(thread.patientId).toBe(patientId);
+    expect(thread.patient.email).toBe("patient@example.com");
+    expect(thread.caregiver.email).toBe("caregiver@example.com");
+  });
+
+  it("returns existing thread if already created", async () => {
+    const { patientId, relationshipId } = await seedPatientAndCaregiver();
+
+    const thread1 = await getOrCreateThread({
+      relationshipId,
+      userId: patientId,
+    });
+
+    const thread2 = await getOrCreateThread({
+      relationshipId,
+      userId: patientId,
+    });
+
+    expect(thread1.id).toBe(thread2.id);
+  });
+
+  it("allows patient to send message", async () => {
+    const { patientId, relationshipId } = await seedPatientAndCaregiver();
+
+    const thread = await getOrCreateThread({
+      relationshipId,
+      userId: patientId,
+    });
+
+    const message = await sendMessage({
+      threadId: thread.id,
+      senderId: patientId,
+      senderRole: "patient",
+      content: "Hello, this is a test message.",
+    });
+
+    expect(message.id).toBeTruthy();
+    expect(message.content).toBe("Hello, this is a test message.");
+    expect(message.senderRole).toBe("patient");
+    expect(message.readByPatient).toBe(true);
+    expect(message.readByCaregiver).toBe(false);
+  });
+
+  it("allows caregiver to send message", async () => {
+    const { caregiverId, relationshipId } = await seedPatientAndCaregiver();
+
+    const thread = await getOrCreateThread({
+      relationshipId,
+      userId: caregiverId,
+    });
+
+    const message = await sendMessage({
+      threadId: thread.id,
+      senderId: caregiverId,
+      senderRole: "caregiver",
+      content: "Hello from caregiver.",
+    });
+
+    expect(message.senderRole).toBe("caregiver");
+    expect(message.readByPatient).toBe(false);
+    expect(message.readByCaregiver).toBe(true);
+  });
+
+  it("updates thread metadata when message sent", async () => {
+    const { patientId, relationshipId } = await seedPatientAndCaregiver();
+
+    const thread = await getOrCreateThread({
+      relationshipId,
+      userId: patientId,
+    });
+
+    await sendMessage({
+      threadId: thread.id,
+      senderId: patientId,
+      senderRole: "patient",
+      content: "Test message content",
+    });
+
+    const { db } = context;
+    const updatedThread = await db.query.messageThreads.findFirst({
+      where: (threads, { eq }) => eq(threads.id, thread.id),
+    });
+
+    expect(updatedThread?.lastMessagePreview).toBe("Test message content");
+    expect(updatedThread?.lastMessageAt).toBeTruthy();
+    expect(updatedThread?.unreadCountCaregiver).toBe(1);
+  });
+
+  it("retrieves messages in a thread", async () => {
+    const { patientId, caregiverId, relationshipId } =
+      await seedPatientAndCaregiver();
+
+    const thread = await getOrCreateThread({
+      relationshipId,
+      userId: patientId,
+    });
+
+    await sendMessage({
+      threadId: thread.id,
+      senderId: patientId,
+      senderRole: "patient",
+      content: "Message 1",
+    });
+
+    await sendMessage({
+      threadId: thread.id,
+      senderId: caregiverId,
+      senderRole: "caregiver",
+      content: "Message 2",
+    });
+
+    const threadMessages = await getThreadMessages({
+      threadId: thread.id,
+      userId: patientId,
+    });
+
+    expect(threadMessages).toHaveLength(2);
+    expect(threadMessages[0]?.content).toBe("Message 2"); // Newest first
+    expect(threadMessages[1]?.content).toBe("Message 1");
+  });
+
+  it("marks messages as read by patient", async () => {
+    const { patientId, caregiverId, relationshipId } =
+      await seedPatientAndCaregiver();
+
+    const thread = await getOrCreateThread({
+      relationshipId,
+      userId: patientId,
+    });
+
+    await sendMessage({
+      threadId: thread.id,
+      senderId: caregiverId,
+      senderRole: "caregiver",
+      content: "Message from caregiver",
+    });
+
+    await markMessagesAsRead({
+      threadId: thread.id,
+      userId: patientId,
+      userRole: "patient",
+    });
+
+    const threadMessages = await getThreadMessages({
+      threadId: thread.id,
+      userId: patientId,
+    });
+
+    expect(threadMessages[0]?.readByPatient).toBe(true);
+    expect(threadMessages[0]?.readByPatientAt).toBeTruthy();
+
+    const { db } = context;
+    const updatedThread = await db.query.messageThreads.findFirst({
+      where: (threads, { eq }) => eq(threads.id, thread.id),
+    });
+
+    expect(updatedThread?.unreadCountPatient).toBe(0);
+  });
+
+  it("marks messages as read by caregiver", async () => {
+    const { patientId, caregiverId, relationshipId } =
+      await seedPatientAndCaregiver();
+
+    const thread = await getOrCreateThread({
+      relationshipId,
+      userId: caregiverId,
+    });
+
+    await sendMessage({
+      threadId: thread.id,
+      senderId: patientId,
+      senderRole: "patient",
+      content: "Message from patient",
+    });
+
+    await markMessagesAsRead({
+      threadId: thread.id,
+      userId: caregiverId,
+      userRole: "caregiver",
+    });
+
+    const { db } = context;
+    const updatedThread = await db.query.messageThreads.findFirst({
+      where: (threads, { eq }) => eq(threads.id, thread.id),
+    });
+
+    expect(updatedThread?.unreadCountCaregiver).toBe(0);
+  });
+
+  it("lists all threads for a patient", async () => {
+    const { patientId, relationshipId } = await seedPatientAndCaregiver();
+
+    await getOrCreateThread({
+      relationshipId,
+      userId: patientId,
+    });
+
+    const threads = await getUserThreads({
+      userId: patientId,
+      userRole: "patient",
+    });
+
+    expect(threads).toHaveLength(1);
+    expect(threads[0]?.patient.email).toBe("patient@example.com");
+  });
+
+  it("lists all threads for a caregiver", async () => {
+    const { caregiverId, relationshipId } = await seedPatientAndCaregiver();
+
+    await getOrCreateThread({
+      relationshipId,
+      userId: caregiverId,
+    });
+
+    const threads = await getUserThreads({
+      userId: caregiverId,
+      userRole: "caregiver",
+    });
+
+    expect(threads).toHaveLength(1);
+    expect(threads[0]?.caregiver.email).toBe("caregiver@example.com");
+  });
+
+  it("archives and unarchives threads", async () => {
+    const { patientId, relationshipId } = await seedPatientAndCaregiver();
+
+    const thread = await getOrCreateThread({
+      relationshipId,
+      userId: patientId,
+    });
+
+    // Archive
+    await toggleThreadArchive({
+      threadId: thread.id,
+      userId: patientId,
+      userRole: "patient",
+      archived: true,
+    });
+
+    let threads = await getUserThreads({
+      userId: patientId,
+      userRole: "patient",
+      includeArchived: false,
+    });
+
+    expect(threads).toHaveLength(0);
+
+    threads = await getUserThreads({
+      userId: patientId,
+      userRole: "patient",
+      includeArchived: true,
+    });
+
+    expect(threads).toHaveLength(1);
+
+    // Unarchive
+    await toggleThreadArchive({
+      threadId: thread.id,
+      userId: patientId,
+      userRole: "patient",
+      archived: false,
+    });
+
+    threads = await getUserThreads({
+      userId: patientId,
+      userRole: "patient",
+      includeArchived: false,
+    });
+
+    expect(threads).toHaveLength(1);
+  });
+
+  it("validates message content length", async () => {
+    const { patientId, relationshipId } = await seedPatientAndCaregiver();
+
+    const thread = await getOrCreateThread({
+      relationshipId,
+      userId: patientId,
+    });
+
+    // Empty message
+    await expect(
+      sendMessage({
+        threadId: thread.id,
+        senderId: patientId,
+        senderRole: "patient",
+        content: "   ",
+      }),
+    ).rejects.toThrow("empty");
+
+    // Too long message
+    const longContent = "a".repeat(10001);
+    await expect(
+      sendMessage({
+        threadId: thread.id,
+        senderId: patientId,
+        senderRole: "patient",
+        content: longContent,
+      }),
+    ).rejects.toThrow("too long");
+  });
+
+  it("prevents unauthorized users from accessing thread", async () => {
+    const { relationshipId } = await seedPatientAndCaregiver();
+    const unauthorizedId = randomUUID();
+
+    await expect(
+      getOrCreateThread({
+        relationshipId,
+        userId: unauthorizedId,
+      }),
+    ).rejects.toThrow("not part of this relationship");
+  });
+});

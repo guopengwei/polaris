@@ -40,7 +40,7 @@ export const LandingContent = {
         description:
           "Key lab values, treatment milestones, and AI summaries sit side-by-side so you always know the latest.",
         helper:
-          "Timeline, biomarker trends, and documents stay synchronised for you and your clinician.",
+          "Timeline, biomarker trends, and documents stay synchronised for you and your care team.",
       },
       {
         stage: "03",
@@ -54,7 +54,7 @@ export const LandingContent = {
         stage: "04",
         title: "Share & decide together",
         description:
-          "Invite caregivers or clinicians into a controlled workspace, or contribute anonymised data to research on your terms.",
+          "Invite caregivers or support team members into a controlled workspace, or contribute anonymised data to research on your terms.",
         helper:
           "You choose who sees what—consent is granular, revocable, and logged.",
       },
@@ -97,7 +97,7 @@ export const LandingContent = {
         body: "Every recommendation cites the source document, NCCN guidance, or trial criteria that informed it.",
       },
       {
-        label: "Clinician-aligned",
+        label: "Expert-aligned",
         body: "Developed with oncology experts and aligned to NCCN standards so conversations stay evidence-based.",
       },
     ],

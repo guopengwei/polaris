@@ -30,6 +30,7 @@ import {
   CardHeader,
   CardTitle,
 } from "~/components/ui/card";
+import { CardField, ResponsiveCard } from "~/components/ui/data-table";
 import {
   Dialog,
   DialogClose,
@@ -270,35 +271,154 @@ function BiomarkersTable({
           charting.
         </p>
       ) : (
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead className="whitespace-nowrap">Biomarker</TableHead>
-              <TableHead className="w-[12rem]">Trend</TableHead>
-              <TableHead className="whitespace-nowrap text-right">
-                Latest value
-              </TableHead>
-              <TableHead className="whitespace-nowrap text-right">
-                Reference range
-              </TableHead>
-              <TableHead className="whitespace-nowrap">Last observed</TableHead>
-              <TableHead>Status</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
+        <>
+          {/* Mobile: Card layout */}
+          <div className="space-y-3 sm:hidden">
             {filteredKeys.map((key) => {
               const history = (grouped[key] ?? []).slice();
               if (history.length === 0) {
                 return null;
               }
               return (
-                <BiomarkerRow key={key} biomarker={key} history={history} />
+                <BiomarkerCardView
+                  key={key}
+                  biomarker={key}
+                  history={history}
+                />
               );
             })}
-          </TableBody>
-        </Table>
+          </div>
+          {/* Desktop: Table layout */}
+          <Table className="hidden sm:table">
+            <TableHeader>
+              <TableRow>
+                <TableHead className="whitespace-nowrap">Biomarker</TableHead>
+                <TableHead className="w-[12rem]">Trend</TableHead>
+                <TableHead className="whitespace-nowrap text-right">
+                  Latest value
+                </TableHead>
+                <TableHead className="whitespace-nowrap text-right">
+                  Reference range
+                </TableHead>
+                <TableHead className="whitespace-nowrap">
+                  Last observed
+                </TableHead>
+                <TableHead>Status</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {filteredKeys.map((key) => {
+                const history = (grouped[key] ?? []).slice();
+                if (history.length === 0) {
+                  return null;
+                }
+                return (
+                  <BiomarkerRow key={key} biomarker={key} history={history} />
+                );
+              })}
+            </TableBody>
+          </Table>
+        </>
       )}
     </div>
+  );
+}
+
+function BiomarkerCardView({
+  biomarker,
+  history,
+}: {
+  biomarker: string;
+  history: PatientBiomarkerReading[];
+}) {
+  const sortedDesc = history
+    .slice()
+    .sort((a, b) => (a.observedAt < b.observedAt ? 1 : -1));
+  const sortedAsc = history
+    .slice()
+    .sort((a, b) => (a.observedAt > b.observedAt ? 1 : -1));
+
+  const latest = sortedDesc[0];
+  if (!latest) {
+    return null;
+  }
+
+  const observedDate = parseObservedAt(latest.observedAt);
+  const relativeObserved = formatDistanceToNowStrict(observedDate, {
+    addSuffix: true,
+  });
+  const status = resolveThresholdStatus(
+    latest.value,
+    latest.referenceMin,
+    latest.referenceMax,
+  );
+
+  const sparkPoints = sortedAsc.map((reading) => ({
+    value: reading.value,
+    label: format(parseObservedAt(reading.observedAt), "MMM d"),
+    isFlagged: reading.isFlagged,
+  }));
+
+  const sparklineLabel = `${biomarker} trend with ${sortedAsc.length} reading${
+    sortedAsc.length === 1 ? "" : "s"
+  }; latest value ${latest.value} ${latest.unit}`.trim();
+
+  return (
+    <ResponsiveCard>
+      <div className="mb-3 flex items-start justify-between">
+        <div>
+          <h3 className="font-semibold text-foreground">{biomarker}</h3>
+          <p className="text-muted-foreground text-xs">
+            {history.length} reading{history.length === 1 ? "" : "s"}
+          </p>
+        </div>
+        <Badge variant={status.variant}>{status.label}</Badge>
+      </div>
+
+      <div className="mb-3">
+        <Sparkline
+          points={sparkPoints}
+          thresholdMin={latest.referenceMin}
+          thresholdMax={latest.referenceMax}
+          aria-label={sparklineLabel}
+          className="text-primary"
+        />
+      </div>
+
+      <CardField
+        label="Latest value"
+        value={
+          <div className="text-right">
+            <div className="font-semibold">
+              {latest.value} {latest.unit}
+            </div>
+            {latest.isFlagged && (
+              <div className="text-destructive text-xs">Flagged sample</div>
+            )}
+          </div>
+        }
+      />
+      <CardField
+        label="Reference range"
+        value={renderRange(latest.referenceMin, latest.referenceMax)}
+      />
+      <CardField
+        label="Last observed"
+        value={
+          <div className="text-right">
+            <div>{format(observedDate, "PPP")}</div>
+            <div className="text-muted-foreground text-xs">
+              {relativeObserved}
+            </div>
+          </div>
+        }
+      />
+      {status.helper && (
+        <p className="mt-2 text-muted-foreground text-xs italic">
+          {status.helper}
+        </p>
+      )}
+    </ResponsiveCard>
   );
 }
 
@@ -642,3 +762,5 @@ function BiomarkerSkeleton() {
     </div>
   );
 }
+
+export { RouteErrorBoundary as ErrorBoundary } from "~/components/ui/error-boundary";

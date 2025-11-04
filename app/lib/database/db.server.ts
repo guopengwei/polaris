@@ -1,9 +1,17 @@
 import { getDatabaseBinding } from "@workers/shared/bindings";
 import { drizzle } from "drizzle-orm/d1";
-import { env } from "~/lib/env.server";
 import * as schema from "./schema";
 
+// Create db instance without eagerly accessing env
 export const db = drizzle(getDatabaseBinding(), {
   schema,
-  logger: env.ENVIRONMENT === "development",
+  logger: false, // Will be set dynamically based on environment
 });
+
+/**
+ * Set database logger based on environment
+ * This needs to be called after env is available
+ */
+export function setDbLogger(enabled: boolean) {
+  (db as any).config.logger = enabled;
+}

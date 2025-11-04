@@ -23,7 +23,7 @@ describe("guideline assessments service", () => {
   afterAll(() => {
     delete (globalThis as typeof globalThis & { __CLOUDFLARE_ENV__?: unknown })
       .__CLOUDFLARE_ENV__;
-    context.dispose();
+    context?.dispose();
   });
 
   beforeEach(async () => {
@@ -42,7 +42,7 @@ describe("guideline assessments service", () => {
       name: "Guideline Patient",
       emailVerified: true,
       image: null,
-      role: "user",
+      role: "patient",
       banned: false,
       banReason: null,
       banExpires: null,

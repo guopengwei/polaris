@@ -937,3 +937,5 @@ function formatRelative(input: string) {
     return input;
   }
 }
+
+export { RouteErrorBoundary as ErrorBoundary } from "~/components/ui/error-boundary";

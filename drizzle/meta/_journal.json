@@ -4,37 +4,9 @@
   "entries": [
     {
       "idx": 0,
-      "version": "6",
-      "when": 1734415092696,
-      "tag": "0000_nice_omega_red",
-      "breakpoints": true
-    },
-    {
-      "idx": 1,
-      "version": "6",
-      "when": 1753687283107,
-      "tag": "0001_fearless_captain_america",
-      "breakpoints": true
-    },
-    {
-      "idx": 2,
-      "version": "6",
-      "when": 1761708325632,
-      "tag": "0002_old_shiver_man",
-      "breakpoints": true
-    },
-    {
-      "idx": 3,
       "version": "7",
-      "when": 1761791627974,
-      "tag": "0003_bold_reminder_signal",
-      "breakpoints": true
-    },
-    {
-      "idx": 4,
-      "version": "7",
-      "when": 1762150800000,
-      "tag": "0004_patient_annotations_bridge",
+      "when": 1762258000000,
+      "tag": "0001_consolidated_schema",
       "breakpoints": true
     }
   ]

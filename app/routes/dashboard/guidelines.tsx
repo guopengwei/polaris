@@ -356,3 +356,5 @@ function formatRelative(date: string) {
     return date;
   }
 }
+
+export { RouteErrorBoundary as ErrorBoundary } from "~/components/ui/error-boundary";

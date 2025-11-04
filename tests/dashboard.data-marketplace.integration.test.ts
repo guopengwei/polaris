@@ -53,7 +53,7 @@ describe("dashboard data marketplace loader", () => {
       name: "Market Tester",
       emailVerified: true,
       image: null,
-      role: "user",
+      role: "patient",
       banned: false,
       banReason: null,
       banExpires: null,

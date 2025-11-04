@@ -481,3 +481,5 @@ function ReportsSkeleton() {
     </div>
   );
 }
+
+export { RouteErrorBoundary as ErrorBoundary } from "~/components/ui/error-boundary";

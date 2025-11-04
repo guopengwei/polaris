@@ -47,7 +47,7 @@ beforeAll(async () => {
 afterAll(() => {
   delete (globalThis as typeof globalThis & { __CLOUDFLARE_ENV__?: Env })
     .__CLOUDFLARE_ENV__;
-  context.dispose();
+  context?.dispose();
 });
 
 beforeEach(async () => {

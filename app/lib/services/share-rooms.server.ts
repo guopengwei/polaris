@@ -5,7 +5,7 @@ import { careTeamMembers } from "~/lib/database/schema";
 
 type CareTeamMemberRecord = typeof careTeamMembers.$inferSelect;
 
-export type ShareRoomRole = "caregiver" | "clinician" | "researcher";
+export type ShareRoomRole = "caregiver" | "researcher" | "support";
 
 export type ShareRoomMember = {
   id: string;
@@ -34,9 +34,10 @@ const ROOM_METADATA: Record<
     label: "Caregiver room",
     description: "Secure space for family members and friends supporting you.",
   },
-  clinician: {
-    label: "Clinician room",
-    description: "Invite oncologists or nurses for document-ready summaries.",
+  support: {
+    label: "Support room",
+    description:
+      "Invite medical professionals or support staff for care coordination.",
   },
   researcher: {
     label: "Research room",

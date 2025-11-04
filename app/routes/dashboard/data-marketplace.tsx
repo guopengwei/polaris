@@ -20,7 +20,18 @@ import { Badge } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "~/components/ui/card";
 import { Checkbox } from "~/components/ui/checkbox";
+import {
+  CardField,
+  DataTable,
+  DataTableBody,
+  DataTableCell,
+  DataTableHead,
+  DataTableHeader,
+  DataTableRow,
+  ResponsiveCard,
+} from "~/components/ui/data-table";
 import { Label } from "~/components/ui/label";
+import { StatusBadge } from "~/components/ui/status-badge";
 import {
   type CampaignConsent,
   type DataExportRecord,
@@ -363,53 +374,79 @@ export default function DataMarketplaceRoute({
                       will appear here.
                     </p>
                   ) : (
-                    <div className="overflow-x-auto">
-                      <table className="w-full border border-border/50 text-left text-sm">
+                    <>
+                      {/* Mobile: Card layout */}
+                      <div className="space-y-3 sm:hidden">
+                        {selectedRewards.map((entry) => (
+                          <ResponsiveCard key={entry.id}>
+                            <CardField
+                              label="Amount"
+                              value={
+                                <span className="font-semibold text-foreground">
+                                  ${(entry.amountCents / 100).toFixed(2)}{" "}
+                                  {entry.currency}
+                                </span>
+                              }
+                            />
+                            <CardField
+                              label="Type"
+                              value={
+                                <span className="capitalize">
+                                  {entry.entryType}
+                                </span>
+                              }
+                            />
+                            <CardField
+                              label="Status"
+                              value={
+                                <StatusBadge status={entry.status as any}>
+                                  {entry.status}
+                                </StatusBadge>
+                              }
+                            />
+                            <CardField
+                              label="Notes"
+                              value={entry.notes ?? "—"}
+                            />
+                          </ResponsiveCard>
+                        ))}
+                      </div>
+                      {/* Desktop: Table layout */}
+                      <DataTable className="hidden sm:block">
                         <caption className="sr-only">
                           Reward ledger entries for the selected campaign
                         </caption>
-                        <thead className="bg-muted/40 text-muted-foreground text-xs uppercase">
-                          <tr>
-                            <th scope="col" className="px-3 py-2">
-                              Amount
-                            </th>
-                            <th scope="col" className="px-3 py-2">
-                              Type
-                            </th>
-                            <th scope="col" className="px-3 py-2">
-                              Status
-                            </th>
-                            <th scope="col" className="px-3 py-2">
-                              Notes
-                            </th>
-                          </tr>
-                        </thead>
-                        <tbody>
+                        <DataTableHeader>
+                          <DataTableRow>
+                            <DataTableHead>Amount</DataTableHead>
+                            <DataTableHead>Type</DataTableHead>
+                            <DataTableHead>Status</DataTableHead>
+                            <DataTableHead>Notes</DataTableHead>
+                          </DataTableRow>
+                        </DataTableHeader>
+                        <DataTableBody>
                           {selectedRewards.map((entry) => (
-                            <tr
-                              key={entry.id}
-                              className="border-border/40 border-t"
-                            >
-                              <td className="px-3 py-2 font-medium text-foreground">
+                            <DataTableRow key={entry.id}>
+                              <DataTableCell className="font-medium text-foreground">
                                 ${(entry.amountCents / 100).toFixed(2)}{" "}
                                 {entry.currency}
-                              </td>
-                              <td className="px-3 py-2 text-muted-foreground capitalize">
+                              </DataTableCell>
+                              <DataTableCell className="capitalize">
                                 {entry.entryType}
-                              </td>
-                              <td className="px-3 py-2">
-                                <Badge variant="outline" className="capitalize">
+                              </DataTableCell>
+                              <DataTableCell>
+                                <StatusBadge status={entry.status as any}>
                                   {entry.status}
-                                </Badge>
-                              </td>
-                              <td className="px-3 py-2 text-muted-foreground text-xs">
+                                </StatusBadge>
+                              </DataTableCell>
+                              <DataTableCell className="text-xs">
                                 {entry.notes ?? "—"}
-                              </td>
-                            </tr>
+                              </DataTableCell>
+                            </DataTableRow>
                           ))}
-                        </tbody>
-                      </table>
-                    </div>
+                        </DataTableBody>
+                      </DataTable>
+                    </>
                   )}
                 </div>
 
@@ -423,58 +460,77 @@ export default function DataMarketplaceRoute({
                       you’ll see records with payment references.
                     </p>
                   ) : (
-                    <div className="overflow-x-auto">
-                      <table className="w-full border border-border/50 text-left text-xs">
+                    <>
+                      {/* Mobile: Card layout */}
+                      <div className="space-y-3 sm:hidden">
+                        {selectedExports.map((entry) => (
+                          <ResponsiveCard key={entry.id}>
+                            <CardField
+                              label="Exported"
+                              value={new Date(
+                                entry.exportDate,
+                              ).toLocaleDateString()}
+                            />
+                            <CardField
+                              label="Data types"
+                              value={entry.dataTypes.join(", ")}
+                            />
+                            <CardField
+                              label="Records"
+                              value={entry.recordCount.toString()}
+                            />
+                            <CardField
+                              label="Payment status"
+                              value={
+                                <span className="capitalize">
+                                  {entry.paymentStatus}
+                                </span>
+                              }
+                            />
+                            <CardField
+                              label="Reference"
+                              value={entry.paymentReference ?? "—"}
+                            />
+                          </ResponsiveCard>
+                        ))}
+                      </div>
+                      {/* Desktop: Table layout */}
+                      <DataTable className="hidden sm:block">
                         <caption className="sr-only">
                           Export history for the selected campaign
                         </caption>
-                        <thead className="bg-muted/40 text-muted-foreground uppercase">
-                          <tr>
-                            <th scope="col" className="px-3 py-2">
-                              Exported
-                            </th>
-                            <th scope="col" className="px-3 py-2">
-                              Data types
-                            </th>
-                            <th scope="col" className="px-3 py-2">
-                              Records
-                            </th>
-                            <th scope="col" className="px-3 py-2">
-                              Payment status
-                            </th>
-                            <th scope="col" className="px-3 py-2">
-                              Reference
-                            </th>
-                          </tr>
-                        </thead>
-                        <tbody>
+                        <DataTableHeader>
+                          <DataTableRow>
+                            <DataTableHead>Exported</DataTableHead>
+                            <DataTableHead>Data types</DataTableHead>
+                            <DataTableHead>Records</DataTableHead>
+                            <DataTableHead>Payment status</DataTableHead>
+                            <DataTableHead>Reference</DataTableHead>
+                          </DataTableRow>
+                        </DataTableHeader>
+                        <DataTableBody>
                           {selectedExports.map((entry) => (
-                            <tr
-                              key={entry.id}
-                              className="border-border/40 border-t"
-                            >
-                              <td className="px-3 py-2 text-foreground">
+                            <DataTableRow key={entry.id}>
+                              <DataTableCell>
                                 {new Date(
                                   entry.exportDate,
                                 ).toLocaleDateString()}
-                              </td>
-                              <td className="px-3 py-2 text-muted-foreground">
+                              </DataTableCell>
+                              <DataTableCell>
                                 {entry.dataTypes.join(", ")}
-                              </td>
-                              <td className="px-3 py-2 text-muted-foreground">
-                                {entry.recordCount}
-                              </td>
-                              <td className="px-3 py-2 text-muted-foreground capitalize">
+                              </DataTableCell>
+                              <DataTableCell>{entry.recordCount}</DataTableCell>
+                              <DataTableCell className="capitalize">
                                 {entry.paymentStatus}
-                              </td>
-                              <td className="px-3 py-2 text-muted-foreground">
+                              </DataTableCell>
+                              <DataTableCell>
                                 {entry.paymentReference ?? "—"}
-                              </td>
-                            </tr>
+                              </DataTableCell>
+                            </DataTableRow>
                           ))}
-                        </tbody>
-                      </table>
-                    </div>
+                        </DataTableBody>
+                      </DataTable>
+                    </>
                   )}
                 </div>
               </div>
@@ -508,57 +564,77 @@ export default function DataMarketplaceRoute({
               No payment batches have been created yet.
             </p>
           ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full border border-border/50 text-left text-sm">
+            <>
+              {/* Mobile: Card layout */}
+              <div className="space-y-3 sm:hidden">
+                {paymentBatches.map((batch) => (
+                  <ResponsiveCard key={batch.id}>
+                    <CardField
+                      label="Batch"
+                      value={
+                        <span className="font-semibold text-foreground">
+                          {batch.id}
+                        </span>
+                      }
+                    />
+                    <CardField label="Processor" value={batch.processor} />
+                    <CardField label="Items" value={batch.itemCount} />
+                    <CardField
+                      label="Submitted"
+                      value={
+                        batch.submittedAt
+                          ? new Date(batch.submittedAt).toLocaleDateString()
+                          : "—"
+                      }
+                    />
+                    <CardField
+                      label="Status"
+                      value={
+                        <StatusBadge status={batch.status as any}>
+                          {batch.status}
+                        </StatusBadge>
+                      }
+                    />
+                  </ResponsiveCard>
+                ))}
+              </div>
+              {/* Desktop: Table layout */}
+              <DataTable className="hidden sm:block">
                 <caption className="sr-only">
                   Recent payment batches submitted for marketplace payouts
                 </caption>
-                <thead className="bg-muted/40 text-muted-foreground text-xs uppercase">
-                  <tr>
-                    <th scope="col" className="px-3 py-2">
-                      Batch
-                    </th>
-                    <th scope="col" className="px-3 py-2">
-                      Processor
-                    </th>
-                    <th scope="col" className="px-3 py-2">
-                      Items
-                    </th>
-                    <th scope="col" className="px-3 py-2">
-                      Submitted
-                    </th>
-                    <th scope="col" className="px-3 py-2">
-                      Status
-                    </th>
-                  </tr>
-                </thead>
-                <tbody>
+                <DataTableHeader>
+                  <DataTableRow>
+                    <DataTableHead>Batch</DataTableHead>
+                    <DataTableHead>Processor</DataTableHead>
+                    <DataTableHead>Items</DataTableHead>
+                    <DataTableHead>Submitted</DataTableHead>
+                    <DataTableHead>Status</DataTableHead>
+                  </DataTableRow>
+                </DataTableHeader>
+                <DataTableBody>
                   {paymentBatches.map((batch) => (
-                    <tr key={batch.id} className="border-border/40 border-t">
-                      <td className="px-3 py-2 font-medium text-foreground">
+                    <DataTableRow key={batch.id}>
+                      <DataTableCell className="font-medium text-foreground">
                         {batch.id}
-                      </td>
-                      <td className="px-3 py-2 text-muted-foreground">
-                        {batch.processor}
-                      </td>
-                      <td className="px-3 py-2 text-muted-foreground">
-                        {batch.itemCount}
-                      </td>
-                      <td className="px-3 py-2 text-muted-foreground">
+                      </DataTableCell>
+                      <DataTableCell>{batch.processor}</DataTableCell>
+                      <DataTableCell>{batch.itemCount}</DataTableCell>
+                      <DataTableCell>
                         {batch.submittedAt
                           ? new Date(batch.submittedAt).toLocaleDateString()
                           : "—"}
-                      </td>
-                      <td className="px-3 py-2">
-                        <Badge variant="outline" className="capitalize">
+                      </DataTableCell>
+                      <DataTableCell>
+                        <StatusBadge status={batch.status as any}>
                           {batch.status}
-                        </Badge>
-                      </td>
-                    </tr>
+                        </StatusBadge>
+                      </DataTableCell>
+                    </DataTableRow>
                   ))}
-                </tbody>
-              </table>
-            </div>
+                </DataTableBody>
+              </DataTable>
+            </>
           )}
         </CardContent>
       </Card>
@@ -628,3 +704,5 @@ function TipCard({
     </div>
   );
 }
+
+export { RouteErrorBoundary as ErrorBoundary } from "~/components/ui/error-boundary";

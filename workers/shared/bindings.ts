@@ -1,4 +1,6 @@
-import { env as runtimeEnv } from "cloudflare:workers";
+import type { Env } from "cloudflare:workers";
+
+export type { Env } from "cloudflare:workers";
 
 export type QueueRegistry = Readonly<{
   document?: Queue;
@@ -102,18 +104,31 @@ export function getBindingRegistry(env: Env): BindingRegistry {
 }
 
 export function getRuntimeBindings(): BindingRegistry {
-  return getBindingRegistry(runtimeEnv);
+  const { env } = require("cloudflare:workers");
+  return getBindingRegistry(env as Env);
 }
 
-export function getDatabaseBinding(env: Env = runtimeEnv): D1Database {
+export function getDatabaseBinding(env?: Env): D1Database {
+  if (!env) {
+    const { env: runtimeEnv } = require("cloudflare:workers");
+    return getBindingRegistry(runtimeEnv as Env).db;
+  }
   return getBindingRegistry(env).db;
 }
 
-export function getKvBinding(env: Env = runtimeEnv): KVNamespace {
+export function getKvBinding(env?: Env): KVNamespace {
+  if (!env) {
+    const { env: runtimeEnv } = require("cloudflare:workers");
+    return getBindingRegistry(runtimeEnv as Env).kv;
+  }
   return getBindingRegistry(env).kv;
 }
 
-export function getR2Binding(env: Env = runtimeEnv): R2Bucket {
+export function getR2Binding(env?: Env): R2Bucket {
+  if (!env) {
+    const { env: runtimeEnv } = require("cloudflare:workers");
+    return getBindingRegistry(runtimeEnv as Env).r2;
+  }
   return getBindingRegistry(env).r2;
 }
 

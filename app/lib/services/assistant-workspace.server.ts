@@ -1,11 +1,17 @@
 import { add, format } from "date-fns";
-import { and, asc, eq, inArray, sql } from "drizzle-orm";
-
+import { and, asc, eq, inArray, isNull, sql } from "drizzle-orm";
+import {
+  buildRoleAwareWelcomeMessage,
+  getRoleAwarePromptSuggestions,
+} from "~/lib/assistant/prompts";
+import { estimateTokenCount } from "~/lib/assistant/token-estimator";
 import { db } from "~/lib/database/db.server";
 import {
   assistantMessages,
   assistantSessions,
   assistantUsageDaily,
+  patientCaregivers,
+  user,
 } from "~/lib/database/schema";
 import {
   getPatientBiomarkers,
@@ -154,11 +160,19 @@ export async function getAssistantThreadMessages(
 
 export async function ensureAssistantSession(
   patientId: string,
+  options?: {
+    actorId?: string;
+    actorRole?: "patient" | "caregiver";
+  },
 ): Promise<AssistantSessionRecord> {
+  const actorRole = options?.actorRole || "patient";
+  const sessionType = actorRole === "caregiver" ? "careteam" : "patient";
+
   const existing = await db.query.assistantSessions.findFirst({
     where: and(
       eq(assistantSessions.patientId, patientId),
       eq(assistantSessions.status, "active"),
+      eq(assistantSessions.sessionType, sessionType),
     ),
     orderBy: (session, { desc: orderDesc }) => [
       orderDesc(session.lastActiveAt),
@@ -169,54 +183,28 @@ export async function ensureAssistantSession(
     return existing;
   }
 
-  const now = new Date();
-  const sessionId = crypto.randomUUID();
-
-  await db.insert(assistantSessions).values({
-    id: sessionId,
-    patientId,
-    sessionType: "patient",
-    status: "active",
-    contextVersion: 1,
-    startedAt: now,
-    lastActiveAt: now,
-    archivedAt: null,
-  });
-
-  const welcomeMessage = buildWelcomeMessage(now);
-
-  await db.insert(assistantMessages).values({
-    id: crypto.randomUUID(),
-    sessionId,
-    patientId,
-    role: "assistant",
-    content: welcomeMessage,
-    tokenCount: estimateTokenCount(welcomeMessage),
-    metadata: JSON.stringify({ type: "welcome" }),
-    createdAt: now,
-  });
-
-  const created = await db.query.assistantSessions.findFirst({
-    where: eq(assistantSessions.id, sessionId),
-  });
-
-  if (!created) {
-    throw new Error("Assistant session initialization failed");
-  }
-
-  return created;
+  // Create new session with role awareness
+  return createAssistantSessionRecord(patientId, options);
 }
 
 export async function createAssistantSessionRecord(
   patientId: string,
+  options?: {
+    actorId?: string;
+    actorRole?: "patient" | "caregiver";
+  },
 ): Promise<AssistantSessionRecord> {
   const now = new Date();
   const sessionId = crypto.randomUUID();
 
+  // Determine session type based on actor role
+  const actorRole = options?.actorRole || "patient";
+  const sessionType = actorRole === "caregiver" ? "careteam" : "patient";
+
   await db.insert(assistantSessions).values({
     id: sessionId,
     patientId,
-    sessionType: "patient",
+    sessionType,
     status: "active",
     contextVersion: 1,
     startedAt: now,
@@ -224,7 +212,34 @@ export async function createAssistantSessionRecord(
     archivedAt: null,
   });
 
-  const welcomeMessage = buildWelcomeMessage(now);
+  // Get patient and caregiver info for context
+  let patientName: string | undefined;
+  let caregiverRelationship: string | undefined;
+
+  if (actorRole === "caregiver" && options?.actorId) {
+    const [patientData, relationshipData] = await Promise.all([
+      db.query.user.findFirst({
+        where: eq(user.id, patientId),
+      }),
+      db.query.patientCaregivers.findFirst({
+        where: and(
+          eq(patientCaregivers.patientId, patientId),
+          eq(patientCaregivers.caregiverId, options.actorId),
+          eq(patientCaregivers.status, "accepted"),
+          isNull(patientCaregivers.deletedAt),
+        ),
+      }),
+    ]);
+
+    patientName = patientData?.name ?? undefined;
+    caregiverRelationship = relationshipData?.relationship ?? undefined;
+  }
+
+  const welcomeMessage = buildRoleAwareWelcomeMessage(
+    actorRole,
+    now,
+    patientName,
+  );
 
   await db.insert(assistantMessages).values({
     id: crypto.randomUUID(),
@@ -233,7 +248,12 @@ export async function createAssistantSessionRecord(
     role: "assistant",
     content: welcomeMessage,
     tokenCount: estimateTokenCount(welcomeMessage),
-    metadata: JSON.stringify({ type: "welcome" }),
+    metadata: JSON.stringify({
+      type: "welcome",
+      actorRole,
+      patientName,
+      caregiverRelationship,
+    }),
     createdAt: now,
   });
 
@@ -298,6 +318,25 @@ export async function getAssistantSession(
   });
 }
 
+/**
+ * Verify that a caregiver has access to a patient's data.
+ */
+export async function verifyCaregiverAccess(
+  caregiverId: string,
+  patientId: string,
+): Promise<boolean> {
+  const relationship = await db.query.patientCaregivers.findFirst({
+    where: and(
+      eq(patientCaregivers.caregiverId, caregiverId),
+      eq(patientCaregivers.patientId, patientId),
+      eq(patientCaregivers.status, "accepted"),
+      isNull(patientCaregivers.deletedAt),
+    ),
+  });
+
+  return relationship !== undefined;
+}
+
 export async function fetchAssistantContext(
   patientId: string,
 ): Promise<AssistantWorkspaceContext> {
@@ -318,30 +357,12 @@ export async function fetchAssistantContext(
 
 export function generatePromptSuggestions(
   context: AssistantWorkspaceContext,
+  userRole?: "patient" | "caregiver",
 ): AssistantPromptSuggestion[] {
-  const suggestions: AssistantPromptSuggestion[] = [
-    {
-      id: "care-digest",
-      category: "care",
-      title: "Summarize today's care plan",
-      prompt:
-        "Give me a concise summary of today's care plan and anything new I should know.",
-    },
-    {
-      id: "logistics-prep",
-      category: "logistics",
-      title: "Prep for next appointment",
-      prompt:
-        "What should I prepare and bring for my next appointment based on recent notes?",
-    },
-    {
-      id: "education-drug",
-      category: "education",
-      title: "Medication overview",
-      prompt:
-        "Walk me through the key side effects and watch-outs for my current medications.",
-    },
-  ];
+  // Use role-aware suggestions from prompts module
+  const baseSuggestions = getRoleAwarePromptSuggestions(userRole || "patient");
+
+  const suggestions: AssistantPromptSuggestion[] = [...baseSuggestions];
 
   const flaggedBiomarkers = context.biomarkers.filter(
     (reading) => reading.isFlagged,
@@ -560,7 +581,7 @@ function createNextSteps(context: AssistantWorkspaceContext) {
   const flagged = context.biomarkers.filter((reading) => reading.isFlagged);
   if (flagged.length > 0) {
     steps.unshift(
-      `Review the flagged biomarker trend for ${escapeMarkdown(flagged[0]?.biomarker ?? "your biomarker")} and decide if a clinician message is needed.`,
+      `Review the flagged biomarker trend for ${escapeMarkdown(flagged[0]?.biomarker ?? "your biomarker")} and decide if a message to the care team is needed.`,
     );
   }
 
@@ -586,7 +607,7 @@ function getUpcomingTimelineEvent(
   return upcoming ?? null;
 }
 
-function buildWelcomeMessage(createdAt: Date) {
+function _buildWelcomeMessage(createdAt: Date) {
   return [
     "Hi there! I'm your Polaris assistant.",
     "",
@@ -618,16 +639,6 @@ function createHeadingFromPrompt(prompt: string) {
   }
   const capitalized = cleaned.charAt(0).toUpperCase() + cleaned.slice(1);
   return capitalized.length > 48 ? `${capitalized.slice(0, 48)}…` : capitalized;
-}
-
-function estimateTokenCount(text: string | null | undefined) {
-  if (!text) return null;
-  const words = text.trim().split(/\s+/).length;
-  return Math.max(1, Math.round(words * 1.3));
-}
-
-export function estimateTokenUsage(text: string | null | undefined) {
-  return estimateTokenCount(text) ?? 0;
 }
 
 function toIsoString(value: Date | string | number | null) {

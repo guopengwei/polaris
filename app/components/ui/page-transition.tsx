@@ -1,0 +1,236 @@
+import { type ReactNode, useEffect, useState } from "react";
+import { useLocation } from "react-router";
+import { cn } from "~/lib/utils";
+
+interface PageTransitionProps {
+  children: ReactNode;
+  className?: string;
+  duration?: number;
+  type?: "fade" | "slide" | "scale" | "slide-up";
+}
+
+export function PageTransition({
+  children,
+  className,
+  duration = 300,
+  type = "fade",
+}: PageTransitionProps) {
+  const location = useLocation();
+  const [isTransitioning, setIsTransitioning] = useState(false);
+  const [displayChildren, setDisplayChildren] = useState(children);
+  const [currentKey, setCurrentKey] = useState(location.key);
+
+  useEffect(() => {
+    if (location.key !== currentKey) {
+      setIsTransitioning(true);
+
+      const timer = setTimeout(() => {
+        setDisplayChildren(children);
+        setCurrentKey(location.key);
+        setIsTransitioning(false);
+      }, duration / 2);
+
+      return () => clearTimeout(timer);
+    } else {
+      setDisplayChildren(children);
+    }
+  }, [children, location.key, currentKey, duration]);
+
+  const getTransitionClasses = () => {
+    switch (type) {
+      case "slide":
+        return cn(
+          "transition-all ease-in-out",
+          isTransitioning
+            ? "opacity-0 -translate-x-4"
+            : "opacity-100 translate-x-0"
+        );
+      case "slide-up":
+        return cn(
+          "transition-all ease-in-out",
+          isTransitioning
+            ? "opacity-0 translate-y-4"
+            : "opacity-100 translate-y-0"
+        );
+      case "scale":
+        return cn(
+          "transition-all ease-in-out",
+          isTransitioning
+            ? "opacity-0 scale-95"
+            : "opacity-100 scale-100"
+        );
+      case "fade":
+      default:
+        return cn(
+          "transition-opacity ease-in-out",
+          isTransitioning ? "opacity-0" : "opacity-100"
+        );
+    }
+  };
+
+  return (
+    <div
+      className={cn(getTransitionClasses(), className)}
+      style={{ transitionDuration: `${duration}ms` }}
+    >
+      {displayChildren}
+    </div>
+  );
+}
+
+// Stagger transition for list items
+interface StaggerTransitionProps {
+  children: ReactNode[];
+  className?: string;
+  staggerDelay?: number;
+  initialDelay?: number;
+  type?: "fade" | "slide-up" | "scale";
+}
+
+export function StaggerTransition({
+  children,
+  className,
+  staggerDelay = 100,
+  initialDelay = 0,
+  type = "fade",
+}: StaggerTransitionProps) {
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    const timer = setTimeout(() => setMounted(true), initialDelay);
+    return () => clearTimeout(timer);
+  }, [initialDelay]);
+
+  const getItemClasses = (index: number) => {
+    const delay = index * staggerDelay;
+
+    switch (type) {
+      case "slide-up":
+        return cn(
+          "transition-all ease-out duration-500",
+          mounted
+            ? "opacity-100 translate-y-0"
+            : "opacity-0 translate-y-8"
+        );
+      case "scale":
+        return cn(
+          "transition-all ease-out duration-500",
+          mounted
+            ? "opacity-100 scale-100"
+            : "opacity-0 scale-95"
+        );
+      case "fade":
+      default:
+        return cn(
+          "transition-opacity ease-out duration-500",
+          mounted ? "opacity-100" : "opacity-0"
+        );
+    }
+  };
+
+  return (
+    <div className={className}>
+      {children.map((child, index) => (
+        <div
+          key={index}
+          className={getItemClasses(index)}
+          style={{
+            transitionDelay: `${index * staggerDelay}ms`,
+          }}
+        >
+          {child}
+        </div>
+      ))}
+    </div>
+  );
+}
+
+// Animated container that triggers on mount
+interface AnimatedContainerProps {
+  children: ReactNode;
+  className?: string;
+  delay?: number;
+  type?: "fade" | "slide-up" | "scale" | "bounce";
+}
+
+export function AnimatedContainer({
+  children,
+  className,
+  delay = 0,
+  type = "fade",
+}: AnimatedContainerProps) {
+  const [visible, setVisible] = useState(false);
+
+  useEffect(() => {
+    const timer = setTimeout(() => setVisible(true), delay);
+    return () => clearTimeout(timer);
+  }, [delay]);
+
+  const getAnimationClasses = () => {
+    switch (type) {
+      case "slide-up":
+        return cn(
+          "transition-all ease-out duration-700",
+          visible
+            ? "opacity-100 translate-y-0"
+            : "opacity-0 translate-y-8"
+        );
+      case "scale":
+        return cn(
+          "transition-all ease-out duration-500",
+          visible
+            ? "opacity-100 scale-100"
+            : "opacity-0 scale-95"
+        );
+      case "bounce":
+        return cn(
+          "transition-all ease-out duration-700",
+          visible
+            ? "opacity-100 scale-100"
+            : "opacity-0 scale-0"
+        );
+      case "fade":
+      default:
+        return cn(
+          "transition-opacity ease-out duration-500",
+          visible ? "opacity-100" : "opacity-0"
+        );
+    }
+  };
+
+  return (
+    <div className={cn(getAnimationClasses(), className)}>
+      {children}
+    </div>
+  );
+}
+
+// Layout transition for preserving layout during route changes
+interface LayoutTransitionProps {
+  children: ReactNode;
+  className?: string;
+}
+
+export function LayoutTransition({ children, className }: LayoutTransitionProps) {
+  return (
+    <div className={cn("layout-transition", className)}>
+      {children}
+      <style>{`
+        .layout-transition {
+          animation: layoutEnter 0.3s ease-out;
+        }
+
+        @keyframes layoutEnter {
+          from {
+            opacity: 0;
+            transform: translateY(10px);
+          }
+          to {
+            opacity: 1;
+            transform: translateY(0);
+          }
+        }
+      `}</style>
+    </div>
+  );
+}

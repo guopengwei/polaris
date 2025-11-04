@@ -1,0 +1,276 @@
+import { randomUUID } from "node:crypto";
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
+
+import { patientCaregivers, user } from "~/lib/database/schema";
+import {
+  acceptInvitation,
+  getCaregiverPatients,
+  getPatientCaregivers,
+  hasCaregiverAccess,
+  inviteCaregiver,
+  revokeAccess,
+} from "~/lib/services/caregiver-access.server";
+
+import { createTestContext } from "./utils/test-env";
+
+describe("caregiver access service", () => {
+  let context: Awaited<ReturnType<typeof createTestContext>>;
+
+  beforeAll(async () => {
+    context = await createTestContext();
+  });
+
+  afterAll(() => {
+    context?.dispose();
+  });
+
+  beforeEach(async () => {
+    const { db } = context;
+    await db.delete(patientCaregivers).run();
+    await db.delete(user).run();
+  });
+
+  async function seedPatient() {
+    const { db } = context;
+    const patientId = randomUUID();
+
+    await db.insert(user).values({
+      id: patientId,
+      email: "patient@example.com",
+      name: "Test Patient",
+      emailVerified: true,
+      image: null,
+      role: "patient",
+      banned: false,
+      banReason: null,
+      banExpires: null,
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    });
+
+    return patientId;
+  }
+
+  async function seedCaregiver() {
+    const { db } = context;
+    const caregiverId = randomUUID();
+
+    await db.insert(user).values({
+      id: caregiverId,
+      email: "caregiver@example.com",
+      name: "Test Caregiver",
+      emailVerified: true,
+      image: null,
+      role: "caregiver",
+      banned: false,
+      banReason: null,
+      banExpires: null,
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    });
+
+    return caregiverId;
+  }
+
+  it("invites a caregiver and creates pending relationship", async () => {
+    const patientId = await seedPatient();
+    const _caregiverId = await seedCaregiver();
+
+    const result = await inviteCaregiver({
+      patientId,
+      caregiverEmail: "caregiver@example.com",
+      relationship: "Spouse",
+      invitedBy: patientId,
+    });
+
+    expect(result.relationshipId).toBeTruthy();
+    expect(result.isNewCaregiver).toBe(false);
+
+    const relationships = await getPatientCaregivers(patientId);
+    expect(relationships).toHaveLength(1);
+    expect(relationships[0]?.status).toBe("pending");
+    expect(relationships[0]?.relationship).toBe("Spouse");
+  });
+
+  it("creates a new caregiver user if email not found", async () => {
+    const patientId = await seedPatient();
+
+    const result = await inviteCaregiver({
+      patientId,
+      caregiverEmail: "newcaregiver@example.com",
+      relationship: "Friend",
+      invitedBy: patientId,
+    });
+
+    expect(result.isNewCaregiver).toBe(true);
+
+    const { db } = context;
+    const newUser = await db.query.user.findFirst({
+      where: (user, { eq }) => eq(user.email, "newcaregiver@example.com"),
+    });
+
+    expect(newUser).toBeTruthy();
+    expect(newUser?.role).toBe("caregiver");
+  });
+
+  it("allows caregiver to accept invitation", async () => {
+    const patientId = await seedPatient();
+    const caregiverId = await seedCaregiver();
+
+    const { relationshipId } = await inviteCaregiver({
+      patientId,
+      caregiverEmail: "caregiver@example.com",
+      relationship: "Family",
+      invitedBy: patientId,
+    });
+
+    await acceptInvitation({
+      relationshipId,
+      caregiverId,
+    });
+
+    const relationships = await getPatientCaregivers(patientId);
+    expect(relationships[0]?.status).toBe("accepted");
+    expect(relationships[0]?.acceptedAt).toBeTruthy();
+  });
+
+  it("verifies caregiver has access after acceptance", async () => {
+    const patientId = await seedPatient();
+    const caregiverId = await seedCaregiver();
+
+    const { relationshipId } = await inviteCaregiver({
+      patientId,
+      caregiverEmail: "caregiver@example.com",
+      invitedBy: patientId,
+    });
+
+    // Before acceptance
+    const beforeAccess = await hasCaregiverAccess({
+      caregiverId,
+      patientId,
+    });
+    expect(beforeAccess).toBe(false);
+
+    // After acceptance
+    await acceptInvitation({ relationshipId, caregiverId });
+
+    const afterAccess = await hasCaregiverAccess({
+      caregiverId,
+      patientId,
+    });
+    expect(afterAccess).toBe(true);
+  });
+
+  it("revokes caregiver access", async () => {
+    const patientId = await seedPatient();
+    const caregiverId = await seedCaregiver();
+
+    const { relationshipId } = await inviteCaregiver({
+      patientId,
+      caregiverEmail: "caregiver@example.com",
+      invitedBy: patientId,
+    });
+
+    await acceptInvitation({ relationshipId, caregiverId });
+
+    // Revoke access
+    await revokeAccess({
+      relationshipId,
+      actorId: patientId,
+    });
+
+    const access = await hasCaregiverAccess({
+      caregiverId,
+      patientId,
+    });
+    expect(access).toBe(false);
+
+    const relationships = await getPatientCaregivers(patientId);
+    expect(relationships[0]?.status).toBe("revoked");
+    expect(relationships[0]?.revokedAt).toBeTruthy();
+  });
+
+  it("lists all patients for a caregiver", async () => {
+    const patient1Id = await seedPatient();
+    const caregiverId = await seedCaregiver();
+
+    // Create second patient
+    const { db } = context;
+    const patient2Id = randomUUID();
+    await db.insert(user).values({
+      id: patient2Id,
+      email: "patient2@example.com",
+      name: "Test Patient 2",
+      emailVerified: true,
+      image: null,
+      role: "patient",
+      banned: false,
+      banReason: null,
+      banExpires: null,
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    });
+
+    // Invite caregiver to both patients
+    const { relationshipId: rel1 } = await inviteCaregiver({
+      patientId: patient1Id,
+      caregiverEmail: "caregiver@example.com",
+      invitedBy: patient1Id,
+    });
+
+    const { relationshipId: rel2 } = await inviteCaregiver({
+      patientId: patient2Id,
+      caregiverEmail: "caregiver@example.com",
+      invitedBy: patient2Id,
+    });
+
+    // Accept both
+    await acceptInvitation({ relationshipId: rel1, caregiverId });
+    await acceptInvitation({ relationshipId: rel2, caregiverId });
+
+    const patients = await getCaregiverPatients(caregiverId);
+    expect(patients).toHaveLength(2);
+    expect(patients.every((p) => p.status === "accepted")).toBe(true);
+  });
+
+  it("prevents duplicate invitations", async () => {
+    const patientId = await seedPatient();
+    await seedCaregiver();
+
+    await inviteCaregiver({
+      patientId,
+      caregiverEmail: "caregiver@example.com",
+      invitedBy: patientId,
+    });
+
+    // Second invitation should throw
+    await expect(
+      inviteCaregiver({
+        patientId,
+        caregiverEmail: "caregiver@example.com",
+        invitedBy: patientId,
+      }),
+    ).rejects.toThrow();
+  });
+
+  it("filters out revoked relationships from active list", async () => {
+    const patientId = await seedPatient();
+    const caregiverId = await seedCaregiver();
+
+    const { relationshipId } = await inviteCaregiver({
+      patientId,
+      caregiverEmail: "caregiver@example.com",
+      invitedBy: patientId,
+    });
+
+    await acceptInvitation({ relationshipId, caregiverId });
+    await revokeAccess({ relationshipId, actorId: patientId });
+
+    const access = await hasCaregiverAccess({
+      caregiverId,
+      patientId,
+    });
+
+    expect(access).toBe(false);
+  });
+});
