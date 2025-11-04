@@ -340,6 +340,30 @@ export const documentAuditEntries = sqliteTable(
   (table) => [index("document_audit_document_idx").on(table.documentId)],
 );
 
+export const documentAnnotations = sqliteTable(
+  "document_annotations",
+  {
+    id: text("id").primaryKey(),
+    documentId: text("document_id")
+      .notNull()
+      .references(() => documents.id, { onDelete: "cascade" }),
+    patientId: text("patient_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    authorId: text("author_id").references(() => user.id, {
+      onDelete: "set null",
+    }),
+    excerpt: text("excerpt"),
+    body: text("body").notNull(),
+    createdAt: integer("created_at", { mode: "timestamp" }).notNull(),
+    updatedAt: integer("updated_at", { mode: "timestamp" }).notNull(),
+  },
+  (table) => [
+    index("document_annotations_document_idx").on(table.documentId),
+    index("document_annotations_patient_idx").on(table.patientId),
+  ],
+);
+
 // ---------------------------------------------------------------------------
 // AI companion & contextual intelligence
 // ---------------------------------------------------------------------------

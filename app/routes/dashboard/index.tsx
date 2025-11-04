@@ -6,9 +6,13 @@ import {
   NotebookPenIcon,
   UsersIcon,
 } from "lucide-react";
-import { Suspense } from "react";
-import { Await, data, href } from "react-router";
+import { type ReactNode, Suspense, useMemo } from "react";
+import { Await, data, href, Link } from "react-router";
 
+import { AiTipBadge } from "~/components/patient/ai-tip-badge";
+import { AssistantSummaryCard } from "~/components/patient/assistant-summary-card";
+import { WorkspaceActionCard } from "~/components/patient/workspace/workspace-action-card";
+import { Button } from "~/components/ui/button";
 import {
   Card,
   CardContent,
@@ -17,6 +21,12 @@ import {
   CardTitle,
 } from "~/components/ui/card";
 import { Skeleton } from "~/components/ui/skeleton";
+import {
+  composeBiomarkerSummary,
+  composeSelfReportSummary,
+  formatBiomarkerDate,
+  formatSelfReportRecordedDate,
+} from "~/lib/patient-insights/summaries";
 import {
   getPatientDashboardOverview,
   type PatientOverviewData,
@@ -78,7 +88,10 @@ function OverviewContent({ overview }: { overview: PatientOverviewData }) {
       </div>
 
       <div className="grid gap-6 lg:grid-cols-2">
-        <BiomarkerPanel biomarkers={biomarkerHighlights} />
+        <BiomarkerPanel
+          biomarkers={biomarkerHighlights}
+          assistantSummary={assistantSummary}
+        />
         <SelfReportPanel
           selfReports={selfReportHighlights}
           assistantSummary={assistantSummary}
@@ -194,7 +207,19 @@ function RecentDocumentsPanel({
       </CardHeader>
       <CardContent className="space-y-4">
         {documents.length === 0 ? (
-          <EmptyState message="No documents ingested yet." />
+          <CoachState
+            title="No documents yet"
+            description="Upload a record or connect your portal to unlock instant summaries and timeline entries."
+            action={{
+              label: "Upload document",
+              to: href("/dashboard/documents"),
+            }}
+          >
+            <AiTipBadge>
+              Polaris auto-extracts diagnoses, medications, and biomarkers so
+              they appear across the hub within seconds.
+            </AiTipBadge>
+          </CoachState>
         ) : (
           <ul className="space-y-3">
             {documents.map((doc) => (
@@ -246,7 +271,20 @@ function TimelinePanel({
       </CardHeader>
       <CardContent className="space-y-4">
         {events.length === 0 ? (
-          <EmptyState message="No timeline events yet." />
+          <CoachState
+            title="Build your timeline"
+            description="As documents arrive we add key milestones automatically. You can also add visits or treatments manually."
+            action={{ label: "Open timeline", to: href("/dashboard/timeline") }}
+          >
+            <WorkspaceActionCard
+              title="Need a visit brief?"
+              description="Start a timeline entry to generate a printable summary for your next appointment."
+              cta={{
+                label: "Create timeline entry",
+                to: href("/dashboard/timeline"),
+              }}
+            />
+          </CoachState>
         ) : (
           <ul className="space-y-3">
             {events.map((event) => (
@@ -272,9 +310,33 @@ function TimelinePanel({
 
 function BiomarkerPanel({
   biomarkers,
+  assistantSummary,
 }: {
   biomarkers: PatientOverviewData["biomarkerHighlights"];
+  assistantSummary: PatientOverviewData["assistantSummary"];
 }) {
+  const summary = useMemo(
+    () => composeBiomarkerSummary(biomarkers),
+    [biomarkers],
+  );
+
+  const meta = useMemo(
+    () => [
+      {
+        label:
+          summary.trackedCount === 1
+            ? "tracked biomarker"
+            : "tracked biomarkers",
+        value: String(summary.trackedCount),
+      },
+      {
+        label: summary.flaggedCount === 1 ? "flagged value" : "flagged values",
+        value: String(summary.flaggedCount),
+      },
+    ],
+    [summary.flaggedCount, summary.trackedCount],
+  );
+
   return (
     <Card className="h-full">
       <CardHeader>
@@ -287,8 +349,27 @@ function BiomarkerPanel({
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
+        <AssistantSummaryCard
+          summary={summary.summary}
+          tone={summary.tone}
+          updatedAt={summary.updatedAt}
+          assistantActive={assistantSummary.activeSession}
+          meta={meta}
+        />
         {biomarkers.length === 0 ? (
-          <EmptyState message="No biomarker data captured." />
+          <CoachState
+            title="Track your first biomarker"
+            description="Log a recent lab result to watch trends and let the assistant flag important changes."
+            action={{
+              label: "Log biomarker",
+              to: href("/dashboard/biomarkers"),
+            }}
+          >
+            <AiTipBadge tone="warning">
+              Bring baseline labs from the last 90 days—Polaris will highlight
+              out-of-range values instantly.
+            </AiTipBadge>
+          </CoachState>
         ) : (
           <ul className="space-y-3">
             {biomarkers.map((marker) => (
@@ -299,8 +380,7 @@ function BiomarkerPanel({
                 <div>
                   <p className="font-medium text-sm">{marker.biomarker}</p>
                   <p className="text-muted-foreground text-xs">
-                    Observed{" "}
-                    {format(parseISO(`${marker.observedAt}T00:00:00Z`), "PPP")}
+                    Observed {formatBiomarkerDate(marker.observedAt)}
                   </p>
                 </div>
                 <div className="text-right">
@@ -332,6 +412,41 @@ function SelfReportPanel({
   selfReports: PatientOverviewData["selfReportHighlights"];
   assistantSummary: PatientOverviewData["assistantSummary"];
 }) {
+  const summary = useMemo(
+    () => composeSelfReportSummary(selfReports),
+    [selfReports],
+  );
+
+  const meta = useMemo(() => {
+    const items: Array<{ label: string; value: string }> = [
+      {
+        label: summary.entriesCount === 1 ? "entry logged" : "entries logged",
+        value: String(summary.entriesCount),
+      },
+      {
+        label:
+          summary.categoriesCount === 1
+            ? "category tracked"
+            : "categories tracked",
+        value: String(summary.categoriesCount),
+      },
+    ];
+    if (summary.highSeverityCount > 0) {
+      items.push({
+        label:
+          summary.highSeverityCount === 1
+            ? "high severity note"
+            : "high severity notes",
+        value: String(summary.highSeverityCount),
+      });
+    }
+    return items;
+  }, [
+    summary.categoriesCount,
+    summary.entriesCount,
+    summary.highSeverityCount,
+  ]);
+
   return (
     <Card className="h-full">
       <CardHeader>
@@ -344,8 +459,27 @@ function SelfReportPanel({
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
+        <AssistantSummaryCard
+          summary={summary.summary}
+          tone={summary.tone}
+          updatedAt={summary.updatedAt}
+          assistantActive={assistantSummary.activeSession}
+          meta={meta}
+        />
         {selfReports.length === 0 ? (
-          <EmptyState message="No self-reported updates yet." />
+          <CoachState
+            title="Capture how you’re feeling"
+            description="Short daily notes help your care team see what’s working. Start with symptoms, mood, or medication effects."
+            action={{
+              label: "Add self report",
+              to: href("/dashboard/self-reports"),
+            }}
+          >
+            <AiTipBadge tone="success">
+              Sharing a pattern with caregivers? Tag your note so they receive
+              the update in their briefing.
+            </AiTipBadge>
+          </CoachState>
         ) : (
           <ul className="space-y-3">
             {selfReports.map((report) => (
@@ -356,7 +490,7 @@ function SelfReportPanel({
                 <div className="flex items-center justify-between gap-4">
                   <p className="font-medium text-sm">{report.category}</p>
                   <p className="text-muted-foreground text-xs">
-                    {format(parseISO(`${report.recordedAt}T00:00:00Z`), "PPP")}
+                    {formatSelfReportRecordedDate(report.recordedAt)}
                   </p>
                 </div>
                 {report.symptom && (
@@ -371,25 +505,6 @@ function SelfReportPanel({
             ))}
           </ul>
         )}
-
-        <div className="rounded-md border border-primary/40 border-dashed bg-primary/5 p-3 text-primary text-xs">
-          {assistantSummary.activeSession ? (
-            <p>
-              The assistant last checked in{" "}
-              {assistantSummary.lastSessionAt
-                ? formatDistanceToNowStrict(
-                    parseISO(assistantSummary.lastSessionAt),
-                    { addSuffix: true },
-                  )
-                : "recently"}
-              .
-            </p>
-          ) : (
-            <p>
-              Start a conversation with your assistant to summarise these notes.
-            </p>
-          )}
-        </div>
       </CardContent>
     </Card>
   );
@@ -413,10 +528,31 @@ function StatusBadge({ status }: { status: string }) {
   );
 }
 
-function EmptyState({ message }: { message: string }) {
+type CoachStateProps = {
+  title: string;
+  description: string;
+  action?: {
+    label: string;
+    to: string;
+  };
+  children?: ReactNode;
+};
+
+function CoachState({ title, description, action, children }: CoachStateProps) {
   return (
-    <div className="flex flex-col items-center justify-center gap-2 rounded-md border border-border/60 border-dashed py-8 text-center text-muted-foreground text-sm">
-      {message}
+    <div className="space-y-4 rounded-xl border border-border/60 border-dashed bg-muted/20 p-6 text-sm">
+      <div className="space-y-1">
+        <h3 className="font-semibold text-base text-foreground">{title}</h3>
+        <p className="text-muted-foreground leading-relaxed">{description}</p>
+      </div>
+      {children ? <div className="space-y-3">{children}</div> : null}
+      {action ? (
+        <Button size="sm" className="gap-2 self-start" asChild>
+          <Link to={action.to} prefetch="intent">
+            {action.label}
+          </Link>
+        </Button>
+      ) : null}
     </div>
   );
 }

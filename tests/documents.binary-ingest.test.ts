@@ -192,4 +192,114 @@ describe("document worker binary ingest", () => {
       chunkIds: [],
     });
   });
+
+  it("preserves high priority metadata on binary document ingestion jobs", async () => {
+    const { env, db } = context;
+    const patientId = randomUUID();
+    const documentId = randomUUID();
+    const jobId = randomUUID();
+    const storageKey = `docs/${documentId}.pdf`;
+    const payload = Buffer.from(binaryHeader, "utf8");
+    const checksum = createHash("sha256").update(payload).digest("hex");
+    const now = new Date();
+
+    await env.R2.put(storageKey, payload);
+
+    await db.insert(user).values({
+      id: patientId,
+      name: "High Priority Patient",
+      email: `${patientId}@example.com`,
+      emailVerified: true,
+      image: null,
+      role: "user",
+      banned: false,
+      banReason: null,
+      banExpires: null,
+      createdAt: now,
+      updatedAt: now,
+    });
+
+    await db.insert(documents).values({
+      id: documentId,
+      patientId,
+      title: "Urgent pathology",
+      documentType: "application/pdf",
+      sourceType: "upload",
+      storageKey,
+      checksum,
+      contentType: "application/pdf",
+      sizeBytes: payload.byteLength,
+      status: "pending",
+      priority: "high",
+      version: 1,
+      uploadedBy: patientId,
+      uploadedAt: now,
+      archivedAt: null,
+      metadata: null,
+      createdAt: now,
+      updatedAt: now,
+    });
+
+    await db.insert(documentProcessingJobs).values({
+      id: jobId,
+      documentId,
+      patientId,
+      jobType: "ingest",
+      status: "queued",
+      priority: "high",
+      attempts: 0,
+      maxAttempts: 5,
+      lastError: null,
+      traceId: randomUUID(),
+      payload: JSON.stringify({
+        checksum,
+        contentType: "application/pdf",
+      }),
+      queuedAt: now,
+      updatedAt: now,
+      startedAt: null,
+      completedAt: null,
+    });
+
+    const message = createDocumentQueueMessage({
+      jobId,
+      documentId,
+      patientId,
+      storageKey,
+      checksum,
+      contentType: "application/pdf",
+      sizeBytes: payload.byteLength,
+      priority: "high",
+    });
+
+    const batch: MessageBatch<typeof message> = {
+      queue: "documents",
+      messages: [
+        {
+          id: randomUUID(),
+          timestamp: new Date(),
+          attempts: 0,
+          body: message,
+          ack() {},
+          retry() {},
+        },
+      ],
+      ackAll() {},
+      retryAll() {},
+    };
+
+    await docWorker.queue(batch, env, {
+      waitUntil() {},
+      passThroughOnException() {},
+      props: {},
+    });
+
+    const [updatedJob] = await db
+      .select()
+      .from(documentProcessingJobs)
+      .where(eq(documentProcessingJobs.id, jobId))
+      .limit(1);
+
+    expect(updatedJob?.priority).toBe("high");
+  });
 });

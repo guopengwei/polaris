@@ -1,8 +1,16 @@
 import { format, parseISO } from "date-fns";
-import { CalendarIcon, ClockIcon } from "lucide-react";
-import { Suspense } from "react";
+import {
+  CalendarIcon,
+  CalendarRangeIcon,
+  ClockIcon,
+  DownloadIcon,
+  FilterIcon,
+  PrinterIcon,
+} from "lucide-react";
+import { Suspense, useId, useMemo, useState } from "react";
 import { Await, data, href } from "react-router";
 
+import { Button } from "~/components/ui/button";
 import {
   Card,
   CardContent,
@@ -10,6 +18,14 @@ import {
   CardHeader,
   CardTitle,
 } from "~/components/ui/card";
+import { Label } from "~/components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "~/components/ui/select";
 import { Skeleton } from "~/components/ui/skeleton";
 import {
   getPatientTimeline,
@@ -48,7 +64,7 @@ export default function TimelineRoute({
         <Suspense fallback={<TimelineSkeleton />}>
           <Await resolve={timelinePromise}>
             {(events: PatientTimelineEvent[]) => (
-              <TimelineList events={events} />
+              <TimelineView events={events} />
             )}
           </Await>
         </Suspense>
@@ -57,47 +73,227 @@ export default function TimelineRoute({
   );
 }
 
-function TimelineList({ events }: { events: PatientTimelineEvent[] }) {
-  if (events.length === 0) {
-    return (
-      <p className="text-muted-foreground text-sm">
-        No events recorded yet. Upload documents or add reports to build your
-        care timeline.
-      </p>
-    );
-  }
+function TimelineView({ events }: { events: PatientTimelineEvent[] }) {
+  const filterSelectId = useId();
+  const [eventType, setEventType] = useState<string>("all");
+
+  const eventTypes = useMemo(() => {
+    const set = new Set(events.map((event) => event.eventType));
+    return Array.from(set).sort((a, b) => a.localeCompare(b));
+  }, [events]);
+
+  const filteredEvents = useMemo(() => {
+    if (eventType === "all") return events;
+    return events.filter((event) => event.eventType === eventType);
+  }, [eventType, events]);
+
+  const groupedEvents = useMemo(
+    () => groupTimelineEvents(filteredEvents),
+    [filteredEvents],
+  );
+
+  const exportCsv = () => {
+    if (typeof window === "undefined") return;
+    const csv = buildTimelineCsv(filteredEvents);
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `polaris-timeline-${new Date()
+      .toISOString()
+      .slice(0, 10)}.csv`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+  };
+
+  const handlePrint = () => {
+    if (typeof window === "undefined") return;
+    window.print();
+  };
 
   return (
-    <ol className="relative space-y-6 border-border/60 border-s pl-6">
-      {events.map((event) => (
-        <li key={event.id} className="group">
-          <span className="absolute left-[-0.6rem] mt-1 flex size-3 rounded-full border border-background bg-primary" />
-          <div className="rounded-lg border border-border/60 bg-muted/40 p-4 transition group-hover:border-primary/60">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <div>
-                <p className="font-semibold text-sm">{event.title}</p>
-                <p className="text-muted-foreground text-xs capitalize">
-                  {event.eventType}
-                </p>
-              </div>
-              <time className="flex items-center gap-1 text-muted-foreground text-xs">
-                <ClockIcon className="size-3" aria-hidden />
-                {format(parseISO(`${event.eventDate}T00:00:00Z`), "PPP")}
-              </time>
-            </div>
-            <p className="mt-3 text-muted-foreground text-sm leading-relaxed">
-              {event.description}
-            </p>
-            {event.documentId && (
-              <p className="mt-3 text-primary text-xs">
-                Linked document · {event.documentId}
-              </p>
-            )}
-          </div>
-        </li>
-      ))}
-    </ol>
+    <div className="space-y-6">
+      <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+        <div className="flex flex-wrap items-center gap-3">
+          <Label htmlFor={filterSelectId} className="sr-only">
+            Filter timeline events
+          </Label>
+          <Select value={eventType} onValueChange={setEventType}>
+            <SelectTrigger id={filterSelectId} className="w-60">
+              <SelectValue placeholder="Filter by event type" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">
+                <span className="flex items-center gap-2">
+                  <FilterIcon className="size-4" aria-hidden /> All events
+                </span>
+              </SelectItem>
+              {eventTypes.map((type) => (
+                <SelectItem key={type} value={type}>
+                  {formatEventType(type)}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+          <p className="text-muted-foreground text-sm">
+            Showing {filteredEvents.length} of {events.length} events.
+          </p>
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={handlePrint}
+            className="gap-2"
+          >
+            <PrinterIcon className="size-4" aria-hidden /> Print itinerary
+          </Button>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={exportCsv}
+            className="gap-2"
+          >
+            <DownloadIcon className="size-4" aria-hidden /> Export CSV
+          </Button>
+        </div>
+      </div>
+
+      {filteredEvents.length === 0 ? (
+        <p className="rounded-lg border border-border/60 border-dashed bg-muted/20 p-6 text-muted-foreground text-sm">
+          No events match this filter. Upload documents or add reports to build
+          your care timeline.
+        </p>
+      ) : (
+        <TimelineGroupedList groups={groupedEvents} />
+      )}
+    </div>
   );
+}
+
+type TimelineGroup = {
+  label: string;
+  events: PatientTimelineEvent[];
+};
+
+function TimelineGroupedList({ groups }: { groups: TimelineGroup[] }) {
+  return (
+    <div className="space-y-8">
+      {groups.map((group) => (
+        <section key={group.label} className="space-y-4">
+          <h3 className="flex items-center gap-2 text-muted-foreground text-xs uppercase tracking-wide">
+            <CalendarRangeIcon className="size-4" aria-hidden />
+            {group.label}
+          </h3>
+          <ol className="relative space-y-6 border-border/60 border-s pl-6">
+            {group.events.map((event) => (
+              <TimelineEventItem key={event.id} event={event} />
+            ))}
+          </ol>
+        </section>
+      ))}
+    </div>
+  );
+}
+
+function TimelineEventItem({ event }: { event: PatientTimelineEvent }) {
+  const eventDate = parseISO(`${event.eventDate}T00:00:00Z`);
+  const formattedDate = Number.isNaN(eventDate.getTime())
+    ? event.eventDate
+    : format(eventDate, "PPP");
+
+  return (
+    <li className="group">
+      <span className="absolute left-[-0.6rem] mt-1 flex size-3 rounded-full border border-background bg-primary" />
+      <div className="rounded-lg border border-border/60 bg-muted/40 p-4 transition group-hover:border-primary/60">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <p className="font-semibold text-sm">{event.title}</p>
+            <p className="text-muted-foreground text-xs capitalize">
+              {formatEventType(event.eventType)}
+            </p>
+          </div>
+          <time className="flex items-center gap-1 text-muted-foreground text-xs">
+            <ClockIcon className="size-3" aria-hidden />
+            {formattedDate}
+          </time>
+        </div>
+        <p className="mt-3 text-muted-foreground text-sm leading-relaxed">
+          {event.description}
+        </p>
+        {event.documentId && (
+          <p className="mt-3 text-primary text-xs">
+            Linked document · {event.documentId}
+          </p>
+        )}
+      </div>
+    </li>
+  );
+}
+
+function groupTimelineEvents(events: PatientTimelineEvent[]): TimelineGroup[] {
+  const buckets = new Map<
+    string,
+    { events: PatientTimelineEvent[]; sortKey: number }
+  >();
+
+  for (const event of events) {
+    const parsed = parseISO(`${event.eventDate}T00:00:00Z`);
+    const isValid = !Number.isNaN(parsed.getTime());
+    const label = isValid ? format(parsed, "MMMM yyyy") : "Unscheduled";
+    const sortKey = isValid ? parsed.getTime() : Number.MIN_SAFE_INTEGER;
+    if (!buckets.has(label)) {
+      buckets.set(label, { events: [event], sortKey });
+    } else {
+      const bucket = buckets.get(label);
+      if (bucket) {
+        bucket.events.push(event);
+        if (sortKey > bucket.sortKey) {
+          bucket.sortKey = sortKey;
+        }
+      }
+    }
+  }
+
+  return Array.from(buckets.entries())
+    .sort((a, b) => b[1].sortKey - a[1].sortKey)
+    .map(([label, bucket]) => ({ label, events: bucket.events }));
+}
+
+function buildTimelineCsv(events: PatientTimelineEvent[]) {
+  const header = ["Date", "Type", "Title", "Description", "Document ID"];
+  const rows = events.map((event) => {
+    const parsed = parseISO(`${event.eventDate}T00:00:00Z`);
+    const dateValue = Number.isNaN(parsed.getTime())
+      ? event.eventDate
+      : format(parsed, "yyyy-MM-dd");
+    return [
+      dateValue,
+      formatEventType(event.eventType),
+      event.title,
+      event.description,
+      event.documentId ?? "",
+    ]
+      .map(csvEscape)
+      .join(",");
+  });
+  return [header.join(","), ...rows].join("\n");
+}
+
+function csvEscape(value: string) {
+  const normalized = value ?? "";
+  const escaped = normalized.replaceAll('"', '""');
+  return `"${escaped}"`;
+}
+
+function formatEventType(value: string) {
+  return value
+    .split(/[_\-\s]+/)
+    .filter(Boolean)
+    .map((segment) => segment.charAt(0).toUpperCase() + segment.slice(1))
+    .join(" ");
 }
 
 function TimelineSkeleton() {
@@ -111,9 +307,18 @@ function TimelineSkeleton() {
   ];
   return (
     <div className="space-y-4">
-      {placeholders.map((key) => (
-        <Skeleton key={key} className="h-20 w-full" />
-      ))}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <Skeleton className="h-9 w-60" />
+        <div className="flex gap-2">
+          <Skeleton className="h-9 w-28" />
+          <Skeleton className="h-9 w-28" />
+        </div>
+      </div>
+      <div className="space-y-4">
+        {placeholders.map((key) => (
+          <Skeleton key={key} className="h-20 w-full" />
+        ))}
+      </div>
     </div>
   );
 }

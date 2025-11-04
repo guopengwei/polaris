@@ -29,6 +29,13 @@
       "when": 1761791627974,
       "tag": "0003_bold_reminder_signal",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1762150800000,
+      "tag": "0004_patient_annotations_bridge",
+      "breakpoints": true
     }
   ]
 }

@@ -1,12 +1,14 @@
 import { eq } from "drizzle-orm";
+import { CalendarClockIcon, UploadCloudIcon, UsersIcon } from "lucide-react";
 import type { CSSProperties } from "react";
+import { useMemo, useState } from "react";
 import { data, href, Outlet } from "react-router";
 
 import { PatientHeader } from "~/components/patient/layout/header";
 import { PatientSidebar } from "~/components/patient/layout/sidebar";
 import { SidebarInset, SidebarProvider } from "~/components/ui/sidebar";
 import { db } from "~/lib/database/db.server";
-import { patientProfiles } from "~/lib/database/schema";
+import { careTeamMembers, patientProfiles } from "~/lib/database/schema";
 import { getAssistantSummary } from "~/lib/services/patient-dashboard.server";
 import { requireAuth, requireUser } from "~/middlewares/auth-guard";
 import type { Route } from "./+types/layout";
@@ -20,30 +22,67 @@ export const handle = {
 export async function loader(_: Route.LoaderArgs) {
   const { user } = requireUser();
 
-  const [profile, assistant] = await Promise.all([
+  const [profile, assistant, careTeam] = await Promise.all([
     db.query.patientProfiles.findFirst({
       where: eq(patientProfiles.patientId, user.id),
     }),
     getAssistantSummary(user.id),
+    db.query.careTeamMembers.findMany({
+      where: eq(careTeamMembers.patientId, user.id),
+    }),
   ]);
+
+  const caregivers = careTeam.filter(
+    (member) => member.role === "caregiver" && member.status === "active",
+  ).length;
+  const clinicians = careTeam.filter(
+    (member) => member.role === "clinician" && member.status === "active",
+  ).length;
 
   return data({
     user,
     profile,
     assistant,
+    careTeamSummary: {
+      caregivers,
+      clinicians,
+    },
   });
 }
 
 export default function DashboardLayout({ loaderData }: Route.ComponentProps) {
-  const { user, profile, assistant } = loaderData;
+  const { user, profile, assistant, careTeamSummary } = loaderData;
   const preferredName = profile?.preferredName ?? user.name ?? "there";
+  const [careMode, setCareMode] = useState<"patient" | "caregiver">("patient");
+
+  const quickActions = useMemo(
+    () => [
+      {
+        label: "Upload document",
+        to: href("/dashboard/documents"),
+        icon: <UploadCloudIcon className="size-4" aria-hidden />,
+      },
+      {
+        label: "Review timeline",
+        to: href("/dashboard/timeline"),
+        icon: <CalendarClockIcon className="size-4" aria-hidden />,
+      },
+      {
+        label: "Invite caregiver",
+        to: href("/settings/account"),
+        icon: <UsersIcon className="size-4" aria-hidden />,
+      },
+    ],
+    [],
+  );
 
   return (
     <SidebarProvider
       defaultOpen
       style={
         {
-          "--sidebar-width": "calc(var(--spacing) * 64)",
+          "--sidebar-width": "18rem",
+          "--sidebar-width-icon": "3.5rem",
         } as CSSProperties
       }
     >
@@ -53,9 +92,15 @@ export default function DashboardLayout({ loaderData }: Route.ComponentProps) {
           greeting={`Hi, ${preferredName}!`}
           assistantActive={assistant?.active ?? false}
           lastAssistantSession={assistant?.lastSessionAt}
+          assistantPrompts={assistant?.promptsThisWeek ?? 0}
+          assistantResponses={assistant?.responsesThisWeek ?? 0}
+          careMode={careMode}
+          onCareModeChange={setCareMode}
+          careTeamSummary={careTeamSummary}
+          quickActions={quickActions}
         />
         <div className="flex flex-1 flex-col bg-muted/10">
-          <div className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-6 px-4 py-6 sm:px-8">
+          <div className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-8 px-4 py-8 sm:px-8 lg:px-12">
             <Outlet />
           </div>
         </div>

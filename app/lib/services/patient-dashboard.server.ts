@@ -6,6 +6,7 @@ import {
   assistantUsageDaily,
   biomarkerResults,
   careTeamMembers,
+  documentAnnotations,
   documentAuditEntries,
   documentEntities,
   documentInsights,
@@ -265,6 +266,10 @@ export async function getPatientDocuments(
   }));
 }
 
+import type { DocumentAnnotationRecord } from "~/lib/services/document-annotations.server";
+
+export type DocumentAnnotation = DocumentAnnotationRecord;
+
 export async function getPatientDocumentDetail(
   patientId: string,
   documentId: string,
@@ -280,38 +285,63 @@ export async function getPatientDocumentDetail(
     return null;
   }
 
-  const [jobs, insight, auditTrail, entities] = await Promise.all([
-    db
-      .select({
-        id: documentProcessingJobs.id,
-        status: documentProcessingJobs.status,
-        jobType: documentProcessingJobs.jobType,
-        priority: documentProcessingJobs.priority,
-        queuedAt: documentProcessingJobs.queuedAt,
-        startedAt: documentProcessingJobs.startedAt,
-        completedAt: documentProcessingJobs.completedAt,
-        attempts: documentProcessingJobs.attempts,
-        lastError: documentProcessingJobs.lastError,
-      })
-      .from(documentProcessingJobs)
-      .where(
-        and(
-          eq(documentProcessingJobs.documentId, documentId),
-          eq(documentProcessingJobs.patientId, patientId),
-        ),
-      )
-      .orderBy(desc(documentProcessingJobs.queuedAt)),
-    db.query.documentInsights.findFirst({
-      where: eq(documentInsights.documentId, documentId),
-    }),
-    db.query.documentAuditEntries.findMany({
-      where: eq(documentAuditEntries.documentId, documentId),
-      orderBy: (entry, { desc: orderDesc }) => [orderDesc(entry.createdAt)],
-    }),
-    db.query.documentEntities.findMany({
-      where: eq(documentEntities.documentId, documentId),
-    }),
-  ]);
+  const [jobs, insightRows, auditTrail, entities, annotations] =
+    await Promise.all([
+      db
+        .select({
+          id: documentProcessingJobs.id,
+          status: documentProcessingJobs.status,
+          jobType: documentProcessingJobs.jobType,
+          priority: documentProcessingJobs.priority,
+          queuedAt: documentProcessingJobs.queuedAt,
+          startedAt: documentProcessingJobs.startedAt,
+          completedAt: documentProcessingJobs.completedAt,
+          attempts: documentProcessingJobs.attempts,
+          lastError: documentProcessingJobs.lastError,
+        })
+        .from(documentProcessingJobs)
+        .where(
+          and(
+            eq(documentProcessingJobs.documentId, documentId),
+            eq(documentProcessingJobs.patientId, patientId),
+          ),
+        )
+        .orderBy(desc(documentProcessingJobs.queuedAt)),
+      db
+        .select({
+          documentId: documentInsights.documentId,
+          summary: documentInsights.summary,
+          highlights: documentInsights.highlights,
+          tokenCount: documentInsights.tokenCount,
+          extractedText: documentInsights.extractedText,
+          createdAt: documentInsights.createdAt,
+          updatedAt: documentInsights.updatedAt,
+        })
+        .from(documentInsights)
+        .where(eq(documentInsights.documentId, documentId))
+        .limit(1),
+      db.query.documentAuditEntries.findMany({
+        where: eq(documentAuditEntries.documentId, documentId),
+        orderBy: (entry, { desc: orderDesc }) => [orderDesc(entry.createdAt)],
+      }),
+      db.query.documentEntities.findMany({
+        where: eq(documentEntities.documentId, documentId),
+      }),
+      db
+        .select({
+          id: documentAnnotations.id,
+          excerpt: documentAnnotations.excerpt,
+          body: documentAnnotations.body,
+          authorId: documentAnnotations.authorId,
+          createdAt: documentAnnotations.createdAt,
+          updatedAt: documentAnnotations.updatedAt,
+        })
+        .from(documentAnnotations)
+        .where(eq(documentAnnotations.documentId, documentId))
+        .orderBy(desc(documentAnnotations.createdAt)),
+    ]);
+
+  const insight = insightRows.at(0);
 
   const insightHighlights = insight?.highlights
     ? (safeParseJson<string[]>(insight.highlights) ?? [])
@@ -349,6 +379,14 @@ export async function getPatientDocumentDetail(
       ...entity,
       createdAt: toIsoString(entity.createdAt),
       updatedAt: toIsoString(entity.updatedAt),
+    })),
+    annotations: annotations.map((annotation) => ({
+      id: annotation.id,
+      excerpt: annotation.excerpt,
+      body: annotation.body,
+      authorId: annotation.authorId,
+      createdAt: toIsoString(annotation.createdAt) ?? new Date().toISOString(),
+      updatedAt: toIsoString(annotation.updatedAt) ?? new Date().toISOString(),
     })),
   };
 }
@@ -400,6 +438,106 @@ export async function getPatientBiomarkers(
     observedAt: row.observedAt,
     documentId: row.documentId,
   }));
+}
+
+export async function createBiomarkerReading({
+  patientId,
+  biomarker,
+  value,
+  unit,
+  referenceMin,
+  referenceMax,
+  observedAt,
+}: {
+  patientId: string;
+  biomarker: string;
+  value: number;
+  unit?: string;
+  referenceMin: number | null;
+  referenceMax: number | null;
+  observedAt: Date;
+}): Promise<PatientBiomarkerReading> {
+  const now = new Date();
+  const observedAtKey = observedAt.toISOString().slice(0, 10);
+  const entryId = crypto.randomUUID();
+  const normalizedUnit = unit?.trim() ?? "";
+  const isFlagged =
+    (referenceMin != null && value < referenceMin) ||
+    (referenceMax != null && value > referenceMax);
+
+  await db.insert(biomarkerResults).values({
+    id: entryId,
+    patientId,
+    biomarker,
+    value,
+    unit: normalizedUnit,
+    referenceMin,
+    referenceMax,
+    isFlagged,
+    observedAt: observedAtKey,
+    createdAt: now,
+    updatedAt: now,
+  });
+
+  return {
+    id: entryId,
+    biomarker,
+    value,
+    unit: normalizedUnit,
+    referenceMin,
+    referenceMax,
+    isFlagged,
+    observedAt: observedAtKey,
+    documentId: null,
+  };
+}
+
+export async function createSelfReportEntry({
+  patientId,
+  category,
+  recordedAt,
+  symptom,
+  severity,
+  notes,
+}: {
+  patientId: string;
+  category: string;
+  recordedAt: Date;
+  symptom: string | null;
+  severity: string | null;
+  notes: string | null;
+}): Promise<PatientSelfReport> {
+  const now = new Date();
+  const entryId = crypto.randomUUID();
+  const recordedAtIso = new Date(
+    Date.UTC(
+      recordedAt.getUTCFullYear(),
+      recordedAt.getUTCMonth(),
+      recordedAt.getUTCDate(),
+    ),
+  ).toISOString();
+
+  await db.insert(patientSelfReports).values({
+    id: entryId,
+    patientId,
+    category,
+    symptom,
+    severity,
+    notes,
+    recordedAt: recordedAtIso,
+    metadata: null,
+    createdAt: now,
+    updatedAt: now,
+  });
+
+  return {
+    id: entryId,
+    recordedAt: recordedAtIso,
+    category,
+    symptom,
+    severity,
+    notes,
+  };
 }
 
 export async function getPatientSelfReports(

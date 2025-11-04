@@ -1,0 +1,152 @@
+import { describe, expect, it } from "vitest";
+
+import {
+  composeBiomarkerSummary,
+  composeSelfReportSummary,
+  formatSelfReportRecordedDate,
+} from "~/lib/patient-insights/summaries";
+import type {
+  PatientBiomarkerReading,
+  PatientSelfReport,
+} from "~/lib/services/patient-dashboard.server";
+import { selfReportEntrySchema } from "~/lib/validations/patient-insights";
+
+describe("patient insights summaries", () => {
+  describe("composeBiomarkerSummary", () => {
+    it("surfaces a critical tone when flagged biomarkers are present", () => {
+      const readings: PatientBiomarkerReading[] = [
+        {
+          id: "bm-1",
+          biomarker: "CA-125",
+          value: 72,
+          unit: "U/mL",
+          referenceMin: 0,
+          referenceMax: 35,
+          isFlagged: true,
+          observedAt: "2024-02-10",
+          documentId: null,
+        },
+        {
+          id: "bm-2",
+          biomarker: "CRP",
+          value: 4,
+          unit: "mg/L",
+          referenceMin: 0,
+          referenceMax: 5,
+          isFlagged: false,
+          observedAt: "2024-01-15",
+          documentId: null,
+        },
+      ];
+
+      const summary = composeBiomarkerSummary(readings);
+      expect(summary.tone).toBe("critical");
+      expect(summary.flaggedCount).toBe(1);
+      expect(summary.summary).toContain("CA-125");
+    });
+
+    it("returns an informational tone when values are in range", () => {
+      const readings: PatientBiomarkerReading[] = [
+        {
+          id: "bm-3",
+          biomarker: "CEA",
+          value: 1.6,
+          unit: "ng/mL",
+          referenceMin: 0,
+          referenceMax: 3,
+          isFlagged: false,
+          observedAt: "2024-03-04",
+          documentId: null,
+        },
+      ];
+
+      const summary = composeBiomarkerSummary(readings);
+      expect(summary.tone).toBe("info");
+      expect(summary.flaggedCount).toBe(0);
+      expect(summary.summary).toContain("CEA");
+    });
+  });
+
+  describe("composeSelfReportSummary", () => {
+    it("elevates tone when high severity notes exist", () => {
+      const reports: PatientSelfReport[] = [
+        {
+          id: "sr-1",
+          recordedAt: "2024-02-05T00:00:00Z",
+          category: "symptom",
+          symptom: "Fatigue",
+          severity: "severe",
+          notes: "Fatigue worsening despite rest.",
+        },
+        {
+          id: "sr-2",
+          recordedAt: "2024-02-02T00:00:00Z",
+          category: "mood",
+          symptom: null,
+          severity: "mild",
+          notes: "Mood steady.",
+        },
+      ];
+
+      const summary = composeSelfReportSummary(reports);
+      expect(summary.tone).toBe("critical");
+      expect(summary.highSeverityCount).toBe(1);
+      expect(summary.summary).toContain("Fatigue");
+    });
+
+    it("keeps tone to warning when only moderate notes exist", () => {
+      const reports: PatientSelfReport[] = [
+        {
+          id: "sr-3",
+          recordedAt: "2024-02-01T00:00:00Z",
+          category: "symptom",
+          symptom: "Nausea",
+          severity: "moderate",
+          notes: "Mild nausea after meals.",
+        },
+      ];
+
+      const summary = composeSelfReportSummary(reports);
+      expect(summary.tone).toBe("warning");
+      expect(summary.highSeverityCount).toBe(0);
+    });
+  });
+
+  describe("formatSelfReportRecordedDate", () => {
+    it("returns a friendly date when input is ISO formatted", () => {
+      expect(formatSelfReportRecordedDate("2024-02-05T00:00:00Z")).toBe(
+        "February 5th, 2024",
+      );
+    });
+
+    it("returns the original value when parsing fails", () => {
+      expect(formatSelfReportRecordedDate("unknown-date")).toBe("unknown-date");
+    });
+  });
+
+  describe("selfReportEntrySchema", () => {
+    it("requires either a note or symptom", () => {
+      const result = selfReportEntrySchema.safeParse({
+        intent: "self-report:create",
+        category: "symptom",
+        recordedAt: "2024-02-10",
+        notes: undefined,
+      });
+
+      expect(result.success).toBe(false);
+    });
+
+    it("accepts entries with a note but no symptom", () => {
+      const result = selfReportEntrySchema.safeParse({
+        intent: "self-report:create",
+        category: "mood",
+        recordedAt: "2024-02-11",
+        symptom: undefined,
+        severity: "mild",
+        notes: "Energy levels improving.",
+      });
+
+      expect(result.success).toBe(true);
+    });
+  });
+});

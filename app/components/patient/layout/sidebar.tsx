@@ -3,8 +3,12 @@ import {
   ActivityIcon,
   CalendarClockIcon,
   FileTextIcon,
+  FlaskConicalIcon,
   LayoutDashboardIcon,
   NotebookPenIcon,
+  ScaleIcon,
+  ShieldCheckIcon,
+  SparklesIcon,
 } from "lucide-react";
 import type { ComponentProps } from "react";
 import { href, NavLink, useMatch } from "react-router";
@@ -38,6 +42,31 @@ const navItems: NavItem[] = [
     to: href("/dashboard"),
     icon: LayoutDashboardIcon,
     end: true,
+  },
+  {
+    label: "Assistant",
+    to: "/dashboard/assistant",
+    icon: SparklesIcon,
+  },
+  {
+    label: "Trials",
+    to: "/dashboard/trials",
+    icon: FlaskConicalIcon,
+  },
+  {
+    label: "Guidelines",
+    to: "/dashboard/guidelines",
+    icon: ScaleIcon,
+  },
+  {
+    label: "Data Marketplace",
+    to: "/dashboard/data-marketplace",
+    icon: SparklesIcon,
+  },
+  {
+    label: "Share Rooms",
+    to: "/dashboard/share-rooms",
+    icon: ShieldCheckIcon,
   },
   {
     label: "Documents",

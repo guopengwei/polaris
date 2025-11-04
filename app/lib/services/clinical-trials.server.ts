@@ -1,0 +1,286 @@
+import { desc, eq, inArray } from "drizzle-orm";
+
+import { db } from "~/lib/database/db.server";
+import {
+  clinicalTrialMatches,
+  deepResearchRequests,
+  deepResearchTrials,
+} from "~/lib/database/schema";
+
+type ClinicalTrialMatchRecord = typeof clinicalTrialMatches.$inferSelect;
+type DeepResearchTrialRecord = typeof deepResearchTrials.$inferSelect;
+type DeepResearchRequestRecord = typeof deepResearchRequests.$inferSelect;
+
+export type TrialSource = "match" | "deep_research";
+
+export type TrialMatch = {
+  id: string;
+  nctId: string;
+  title: string;
+  phase?: string | null;
+  status: string | null;
+  sponsor?: string | null;
+  location: string | null;
+  decision: string;
+  rankingScore: number;
+  rationale: string | null;
+  matchedCriteria: string[];
+  missingInformation: string[];
+  contextHash?: string | null;
+  matchedAt: string | null;
+  source: TrialSource;
+  matchLevel?: string | null;
+};
+
+export type TrialEligibilityStats = {
+  topScore: number | null;
+  averageScore: number | null;
+  totalTrials: number;
+  byDecision: Record<string, number>;
+};
+
+const MATCH_LEVEL_TO_SCORE: Record<string, number> = {
+  high: 92,
+  medium: 76,
+  low: 58,
+};
+
+export async function getPatientTrialMatches(
+  patientId: string,
+): Promise<TrialMatch[]> {
+  const [recommendations, research] = await Promise.all([
+    db.query.clinicalTrialMatches.findMany({
+      where: eq(clinicalTrialMatches.patientId, patientId),
+      orderBy: (trial, { desc: orderDesc }) => [
+        orderDesc(trial.rankingScore),
+        orderDesc(trial.matchedAt),
+      ],
+    }),
+    fetchDeepResearchTrials(patientId),
+  ]);
+
+  const normalizedRecommendations = recommendations.map((trial) =>
+    normalizeMatch(trial),
+  );
+
+  const normalizedResearch = research.map(({ trial, request }) =>
+    normalizeResearchTrial(trial, request),
+  );
+
+  return [...normalizedRecommendations, ...normalizedResearch].sort(
+    (a, b) => (b.rankingScore ?? 0) - (a.rankingScore ?? 0),
+  );
+}
+
+export function computeTrialEligibilityStats(
+  trials: TrialMatch[],
+): TrialEligibilityStats {
+  if (trials.length === 0) {
+    return {
+      topScore: null,
+      averageScore: null,
+      totalTrials: 0,
+      byDecision: {},
+    };
+  }
+
+  let totalScore = 0;
+  let counted = 0;
+  const byDecision: Record<string, number> = {};
+  let topScore: number | null = null;
+
+  for (const trial of trials) {
+    if (typeof trial.rankingScore === "number") {
+      totalScore += trial.rankingScore;
+      counted += 1;
+      if (topScore == null || trial.rankingScore > topScore) {
+        topScore = trial.rankingScore;
+      }
+    }
+    const decisionKey = trial.decision ?? "unsorted";
+    byDecision[decisionKey] = (byDecision[decisionKey] ?? 0) + 1;
+  }
+
+  return {
+    topScore,
+    averageScore: counted > 0 ? Math.round(totalScore / counted) : null,
+    totalTrials: trials.length,
+    byDecision,
+  };
+}
+
+export function buildTrialShareSummary({
+  patientName,
+  trials,
+  selectedIds,
+}: {
+  patientName?: string | null;
+  trials: TrialMatch[];
+  selectedIds: string[];
+}): string {
+  const selectedSet = new Set(selectedIds);
+  const selectedTrials = trials.filter((trial) => selectedSet.has(trial.id));
+
+  if (selectedTrials.length === 0) {
+    throw new Error("At least one trial must be selected to build a summary.");
+  }
+
+  const introName = patientName ? `${patientName}'s` : "Patient";
+  const lines: string[] = [`${introName} clinical trial shortlist`, ""];
+
+  for (const trial of selectedTrials) {
+    const criteriaText = trial.matchedCriteria.length
+      ? `Matched: ${trial.matchedCriteria.join(", ")}.`
+      : null;
+    const missingText = trial.missingInformation.length
+      ? `Missing: ${trial.missingInformation.join(", ")}.`
+      : null;
+    const locationText = trial.location ? `Location: ${trial.location}.` : null;
+    const sponsorText = trial.sponsor ? `Sponsor: ${trial.sponsor}.` : null;
+    const scoreText =
+      typeof trial.rankingScore === "number"
+        ? `Score ${trial.rankingScore}/100`
+        : null;
+
+    const summaryParts = [
+      scoreText,
+      trial.status ? `Status: ${trial.status}` : null,
+      locationText,
+      sponsorText,
+      criteriaText,
+      missingText,
+      trial.rationale ?? null,
+    ].filter(Boolean);
+
+    lines.push(
+      `• ${trial.title} (NCT ${trial.nctId}) — ${summaryParts.join(" ")}`,
+    );
+  }
+
+  lines.push(
+    "",
+    "Prepared via Polaris trial wizard. Reach out if you need expanded eligibility details or next steps.",
+  );
+
+  return lines.join("\n");
+}
+
+async function fetchDeepResearchTrials(patientId: string) {
+  const requests = await db.query.deepResearchRequests.findMany({
+    where: eq(deepResearchRequests.patientId, patientId),
+  });
+  if (requests.length === 0) {
+    return [];
+  }
+
+  const requestIds = requests.map((req) => req.id);
+  const trials = await db
+    .select()
+    .from(deepResearchTrials)
+    .where(inArray(deepResearchTrials.requestId, requestIds))
+    .orderBy(desc(deepResearchTrials.createdAt));
+
+  const requestLookup = new Map<string, DeepResearchRequestRecord>();
+  for (const request of requests) {
+    requestLookup.set(request.id, request);
+  }
+
+  return trials
+    .map((trial) => {
+      const request = requestLookup.get(trial.requestId);
+      if (!request) return null;
+      return { trial, request };
+    })
+    .filter(
+      (
+        entry,
+      ): entry is {
+        trial: DeepResearchTrialRecord;
+        request: DeepResearchRequestRecord;
+      } => entry !== null,
+    );
+}
+
+function normalizeMatch(trial: ClinicalTrialMatchRecord): TrialMatch {
+  return {
+    id: trial.id,
+    nctId: trial.nctId,
+    title: trial.trialTitle,
+    status: trial.trialStatus,
+    location: trial.location,
+    decision: trial.decision,
+    rankingScore: sanitizeScore(trial.rankingScore),
+    rationale: trial.rationale,
+    matchedCriteria: parseJsonArray(trial.matchedCriteria),
+    missingInformation: parseJsonArray(trial.missingInformation),
+    contextHash: trial.contextHash,
+    matchedAt: toIsoString(trial.matchedAt),
+    source: "match",
+  };
+}
+
+function normalizeResearchTrial(
+  trial: DeepResearchTrialRecord,
+  request: DeepResearchRequestRecord,
+): TrialMatch {
+  const inferredScore = trial.matchLevel
+    ? (MATCH_LEVEL_TO_SCORE[trial.matchLevel] ?? 68)
+    : 68;
+
+  return {
+    id: trial.id,
+    nctId: trial.nctId,
+    title: trial.title,
+    phase: trial.phase,
+    status: trial.status,
+    sponsor: trial.sponsor,
+    location: trial.location,
+    decision: request.status ?? "reviewing",
+    rankingScore: inferredScore,
+    rationale: trial.rationale ?? request.topic ?? null,
+    matchedCriteria: trial.rationale
+      ? extractCriteriaFromText(trial.rationale)
+      : [],
+    missingInformation: [],
+    contextHash: request.traceId ?? null,
+    matchedAt: toIsoString(request.completedAt ?? request.updatedAt),
+    source: "deep_research",
+    matchLevel: trial.matchLevel ?? null,
+  };
+}
+
+function parseJsonArray(value: string | null | undefined) {
+  if (!value) return [];
+  try {
+    const parsed = JSON.parse(value);
+    return Array.isArray(parsed) ? parsed.map((entry) => String(entry)) : [];
+  } catch {
+    return [];
+  }
+}
+
+function toIsoString(value: number | Date | null | undefined) {
+  if (value == null) return null;
+  if (value instanceof Date) {
+    return value.toISOString();
+  }
+  if (typeof value === "number") {
+    const millis = value < 1_000_000_000_000 ? value * 1000 : value;
+    return new Date(millis).toISOString();
+  }
+  return null;
+}
+
+function sanitizeScore(value: number | null | undefined) {
+  if (typeof value !== "number" || Number.isNaN(value)) return 0;
+  return Math.max(0, Math.min(100, Math.round(value)));
+}
+
+function extractCriteriaFromText(input: string) {
+  if (!input) return [];
+  const delimiter = /[,.;]/;
+  return input
+    .split(delimiter)
+    .map((fragment) => fragment.trim())
+    .filter((fragment) => fragment.length > 0);
+}
