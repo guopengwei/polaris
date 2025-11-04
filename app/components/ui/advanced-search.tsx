@@ -99,7 +99,7 @@ export function AdvancedSearch<T extends Record<string, any>>({
         if (matches.length > 0) {
           const match = matches[0];
           if (match?.value && match?.indices && match.indices.length > 0) {
-            const [start, end] = match.indices[0];
+            const [start, end] = match.indices?.[0] || [0, 0];
             return match.value.substring(start, end + 1);
           }
         }

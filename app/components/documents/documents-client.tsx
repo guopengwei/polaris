@@ -116,7 +116,8 @@ function DocumentStatusFilters({
         const count =
           status.key === "all"
             ? Object.values(statusSummary.counts).reduce<number>(
-                (sum: number, count: number) => sum + count,
+                (sum: number, count: number | unknown) =>
+                  sum + (typeof count === "number" ? count : 0),
                 0,
               )
             : statusSummary.counts[status.key] || 0;
@@ -242,7 +243,7 @@ function DocumentsTable({
         ),
       },
       {
-        key: "actions",
+        key: "actions" as keyof PatientDocumentSummary,
         header: "",
         width: "60px",
         render: (_, doc) => (

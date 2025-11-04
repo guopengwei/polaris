@@ -103,7 +103,7 @@ export function useSmartMutation<
       }
 
       // Call original onError if provided
-      options.onError?.(err, variables, context);
+      options.onError?.(err, variables, context, undefined);
     },
     onSettled: (data, error, variables, context) => {
       // Invalidate and refetch
@@ -112,7 +112,7 @@ export function useSmartMutation<
       });
 
       // Call original onSettled if provided
-      options.onSettled?.(data, error, variables, context);
+      options.onSettled?.(data, error, variables, context, undefined);
     },
   });
 }

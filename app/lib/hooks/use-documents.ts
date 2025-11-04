@@ -1,5 +1,4 @@
 import {
-  type DocumentStatusSummary,
   getDocumentStatusSummary,
   getPatientDocuments,
   type PatientDocumentSummary,
@@ -10,7 +9,7 @@ import { useInfiniteScroll, usePrefetch, useSmartQuery } from "./use-query";
 export function useDocuments(patientId: string, status?: string) {
   return useSmartQuery<PatientDocumentSummary[]>({
     key: ["documents", patientId, status],
-    fetcher: () => getPatientDocuments(patientId, status),
+    fetcher: () => getPatientDocuments(patientId, status || undefined),
     staleTime: 2 * 60 * 1000, // 2 minutes - documents change frequently
     cacheTime: 5 * 60 * 1000, // 5 minutes cache
     retry: 3,
@@ -20,7 +19,7 @@ export function useDocuments(patientId: string, status?: string) {
 // Hook for infinite scrolling documents
 export function useInfiniteDocuments(patientId: string, status?: string) {
   const fetcher = async (page: number, pageSize: number) => {
-    const documents = await getPatientDocuments(patientId, status);
+    const documents = await getPatientDocuments(patientId, status || undefined);
     const startIndex = (page - 1) * pageSize;
     const endIndex = startIndex + pageSize;
 
@@ -57,7 +56,7 @@ export function useDocumentPrefetch() {
   const prefetchDocuments = (patientId: string, status?: string) => {
     prefetch(
       ["documents", patientId, status],
-      () => getPatientDocuments(patientId, status),
+      () => getPatientDocuments(patientId, status || undefined),
       { staleTime: 2 * 60 * 1000 },
     );
   };

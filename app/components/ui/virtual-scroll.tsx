@@ -76,7 +76,7 @@ export function VirtualScroll({
     let right = items.length - 1;
     while (left <= right) {
       const mid = Math.floor((left + right) / 2);
-      if (itemMetadata[mid].offset <= scrollTop) {
+      if (itemMetadata[mid]?.offset <= scrollTop) {
         start = mid;
         left = mid + 1;
       } else {
@@ -87,7 +87,7 @@ export function VirtualScroll({
     // Find end index based on visible area
     const visibleEnd = scrollTop + containerHeight;
     end = start;
-    while (end < items.length && itemMetadata[end].offset < visibleEnd) {
+    while (end < items.length && itemMetadata[end]?.offset < visibleEnd) {
       end++;
     }
 
@@ -136,14 +136,14 @@ export function VirtualScroll({
       const metadata = itemMetadata[i];
 
       result.push({
-        item,
+        item: item!,
         index: i,
         style: {
           position: 'absolute',
-          top: metadata.offset,
+          top: metadata?.offset,
           left: 0,
           right: 0,
-          height: metadata.height
+          height: metadata?.height
         }
       });
     }

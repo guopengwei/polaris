@@ -37,7 +37,7 @@ export function VirtualTable<T extends Record<string, any>>({
   // Transform data for virtual scroll
   const items = useMemo(() =>
     data.map((item, index) => ({
-      id: item.id || index,
+      id: (item as any).id || index,
       height: itemHeight,
       data: item
     })),
@@ -92,7 +92,7 @@ export function VirtualTable<T extends Record<string, any>>({
           <VirtualTableRow
             item={item}
             columns={columns}
-            index={index}
+            index={index || 0}
             onClick={onRowClick}
           />
         )}
@@ -172,7 +172,7 @@ export function VirtualCardView<T>({
 }: VirtualCardViewProps<T>) {
   const items = useMemo(() =>
     data.map((item, index) => ({
-      id: item.id || index,
+      id: (item as any).id || index,
       height: itemHeight,
       data: item
     })),
@@ -203,7 +203,7 @@ export function VirtualCardView<T>({
       className={cn("space-y-3 p-4", className)}
       renderItem={({ data: item, index }) => (
         <div className="w-full">
-          {renderItem(item, index)}
+          {renderItem(item, index || 0)}
         </div>
       )}
     />
