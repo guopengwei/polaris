@@ -1,4 +1,4 @@
-import type { Env } from "cloudflare:workers";
+import type { env as Env } from "cloudflare:workers";
 
 export type { Env } from "cloudflare:workers";
 

@@ -18,7 +18,7 @@ import {
 } from "react-router";
 import { toast } from "sonner";
 
-import { Sparkline } from "~/components/charts/sparkline";
+// import { Sparkline } from "~/components/charts/sparkline"; // Removed until component is re-implemented
 import { ErrorList, LoadingButton } from "~/components/forms";
 import { AssistantSummaryCard } from "~/components/patient/assistant-summary-card";
 import { Badge } from "~/components/ui/badge";
@@ -376,13 +376,8 @@ function BiomarkerCardView({
       </div>
 
       <div className="mb-3">
-        <Sparkline
-          points={sparkPoints}
-          thresholdMin={latest.referenceMin}
-          thresholdMax={latest.referenceMax}
-          aria-label={sparklineLabel}
-          className="text-primary"
-        />
+        {/* Sparkline component removed - will be re-implemented */}
+        <div className="h-8 animate-pulse rounded bg-muted" />
       </div>
 
       <CardField
@@ -472,13 +467,8 @@ function BiomarkerRow({
         </div>
       </TableCell>
       <TableCell>
-        <Sparkline
-          points={sparkPoints}
-          thresholdMin={latest.referenceMin}
-          thresholdMax={latest.referenceMax}
-          aria-label={sparklineLabel}
-          className="text-primary"
-        />
+        {/* Sparkline component removed - will be re-implemented */}
+        <div className="h-6 animate-pulse rounded bg-muted" />
       </TableCell>
       <TableCell className="text-right text-sm">
         <div className="flex flex-col items-end gap-0.5">

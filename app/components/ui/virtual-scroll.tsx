@@ -76,7 +76,7 @@ export function VirtualScroll({
     let right = items.length - 1;
     while (left <= right) {
       const mid = Math.floor((left + right) / 2);
-      if (itemMetadata[mid]?.offset <= scrollTop) {
+      if (itemMetadata[mid] && itemMetadata[mid].offset <= scrollTop) {
         start = mid;
         left = mid + 1;
       } else {

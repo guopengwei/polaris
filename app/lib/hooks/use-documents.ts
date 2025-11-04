@@ -1,4 +1,5 @@
 import {
+  type DocumentStatusSummary,
   getDocumentStatusSummary,
   getPatientDocuments,
   type PatientDocumentSummary,

@@ -17,7 +17,7 @@ export const handle = {
 };
 
 export async function loader({ context, request }: Route.LoaderArgs) {
-  const user = requireUser(context);
+  const user = requireUser();
   const sp = new URL(request.url).searchParams;
   const status = sp.get("status");
 

@@ -80,7 +80,7 @@ export function NotificationPreferences({
     if (!localPreferences) return;
 
     try {
-      await updatePreferences.mutateAsync();
+      await updatePreferences.mutateAsync(localPreferences);
       setHasChanges(false);
       success("Notification preferences updated successfully");
     } catch (err) {
@@ -90,7 +90,7 @@ export function NotificationPreferences({
 
   const handleTestEmail = async () => {
     try {
-      await testEmail({
+      await testEmail.mutateAsync({
         template: "test_notification",
         data: {
           firstName: "Test User",

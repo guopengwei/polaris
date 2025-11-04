@@ -88,7 +88,7 @@ function convertToTimelineEvent(event: PatientTimelineEvent): TimelineEvent {
     type: event.eventType as TimelineEvent["type"],
     status: "completed", // Default status for existing events
     metadata: {
-      documentId: event.documentId,
+      documentId: event.documentId || undefined,
     },
   };
 }

@@ -70,7 +70,7 @@ export function useSmartMutation<
 
   return useMutation({
     ...options,
-    onMutate: async (variables) => {
+    onMutate: async (variables, context) => {
       // Cancel any outgoing refetches
       await queryClient.cancelQueries({ queryKey: invalidateQueries });
 
@@ -84,14 +84,14 @@ export function useSmartMutation<
       );
 
       // Call the original onMutate if provided
-      const context = await options.onMutate?.(variables);
+      const originalContext = await options.onMutate?.(variables, context);
 
       // Optimistically update cache
       if (updateCache) {
         updateCache(queryClient, variables, {} as TData);
       }
 
-      return { ...context, previousData };
+      return { previousData, ...originalContext };
     },
     onError: (err, variables, context) => {
       // Rollback on error
@@ -103,7 +103,7 @@ export function useSmartMutation<
       }
 
       // Call original onError if provided
-      options.onError?.(err, variables, context, undefined);
+      options.onError?.(err, variables, context);
     },
     onSettled: (data, error, variables, context) => {
       // Invalidate and refetch
@@ -112,7 +112,7 @@ export function useSmartMutation<
       });
 
       // Call original onSettled if provided
-      options.onSettled?.(data, error, variables, context, undefined);
+      options.onSettled?.(data, error, variables, context);
     },
   });
 }
@@ -190,7 +190,7 @@ export function useInfiniteScroll<TData>({
     hasMore: result.data?.hasMore || false,
     totalCount: result.data?.totalCount || 0,
     loadMore,
-    isLoadingMore: result.isFetching && result.data?.pages.length > 0,
+    isLoadingMore: result.isFetching && (result.data?.pages?.length || 0) > 0,
   };
 }
 
