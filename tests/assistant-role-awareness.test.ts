@@ -1,7 +1,15 @@
 import { randomUUID } from "node:crypto";
+import type { Env } from "@workers/shared/bindings";
 import { and, eq } from "drizzle-orm";
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
-
+import {
+  afterAll,
+  afterEach,
+  beforeAll,
+  beforeEach,
+  describe,
+  expect,
+  it,
+} from "vitest";
 import {
   buildRoleAwareSystemPrompt,
   buildRoleAwareWelcomeMessage,
@@ -19,26 +27,35 @@ import {
   ensureAssistantSession,
   verifyCaregiverAccess,
 } from "~/lib/services/assistant-workspace.server";
-
 import { createTestContext } from "./utils/test-env";
 
 describe("assistant role awareness", () => {
   let context: Awaited<ReturnType<typeof createTestContext>>;
+  const runtime = globalThis as typeof globalThis & {
+    __CLOUDFLARE_ENV__?: Env;
+  };
 
   beforeAll(async () => {
     context = await createTestContext();
+    runtime.__CLOUDFLARE_ENV__ = context.env;
   });
 
   afterAll(() => {
     context?.dispose();
+    delete runtime.__CLOUDFLARE_ENV__;
   });
 
   beforeEach(async () => {
+    runtime.__CLOUDFLARE_ENV__ = context.env;
     const { db } = context;
     await db.delete(assistantMessages).run();
     await db.delete(assistantSessions).run();
     await db.delete(patientCaregivers).run();
     await db.delete(user).run();
+  });
+
+  afterEach(() => {
+    runtime.__CLOUDFLARE_ENV__ = context.env;
   });
 
   async function seedPatientAndCaregiver() {

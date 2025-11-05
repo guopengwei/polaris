@@ -1,30 +1,47 @@
 import { randomUUID } from "node:crypto";
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
-
+import type { Env } from "@workers/shared/bindings";
+import {
+  afterAll,
+  afterEach,
+  beforeAll,
+  beforeEach,
+  describe,
+  expect,
+  it,
+} from "vitest";
 import { careTeamMembers, user } from "~/lib/database/schema";
 import {
   getShareRooms,
   inviteShareRoomMember,
   updateShareRoomMemberStatus,
 } from "~/lib/services/share-rooms.server";
-
 import { createTestContext } from "./utils/test-env";
 
 describe("share rooms service", () => {
   let context: Awaited<ReturnType<typeof createTestContext>>;
+  const runtime = globalThis as typeof globalThis & {
+    __CLOUDFLARE_ENV__?: Env;
+  };
 
   beforeAll(async () => {
     context = await createTestContext();
+    runtime.__CLOUDFLARE_ENV__ = context.env;
   });
 
   afterAll(() => {
     context?.dispose();
+    delete runtime.__CLOUDFLARE_ENV__;
   });
 
   beforeEach(async () => {
+    runtime.__CLOUDFLARE_ENV__ = context.env;
     const { db } = context;
     await db.delete(careTeamMembers).run();
     await db.delete(user).run();
+  });
+
+  afterEach(() => {
+    runtime.__CLOUDFLARE_ENV__ = context.env;
   });
 
   async function seedUser() {

@@ -1,4 +1,4 @@
-import type { Env } from "@workers/shared/bindings";
+import { type Env, getRuntimeEnv } from "@workers/shared/bindings";
 import { z } from "zod";
 
 /**
@@ -49,12 +49,7 @@ const serverEnvSchema = z.object({
  * Get the Cloudflare environment (with fallback for tests)
  */
 function getCloudflareEnv(): Env {
-  try {
-    const envModule = require("cloudflare:workers");
-    return envModule.env as Env;
-  } catch {
-    throw new Error("cloudflare:workers context not available");
-  }
+  return getRuntimeEnv();
 }
 
 /**

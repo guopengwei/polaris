@@ -309,6 +309,20 @@ export async function getThreadMessages({
     offset,
   });
 
+  messageList.sort((a, b) => {
+    const createdDiff = b.createdAt.getTime() - a.createdAt.getTime();
+    if (createdDiff !== 0) {
+      return createdDiff;
+    }
+
+    const updatedDiff = b.updatedAt.getTime() - a.updatedAt.getTime();
+    if (updatedDiff !== 0) {
+      return updatedDiff;
+    }
+
+    return b.id.localeCompare(a.id);
+  });
+
   return messageList.map((msg) => ({
     id: msg.id,
     threadId: msg.threadId,

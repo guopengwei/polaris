@@ -50,7 +50,7 @@ When discussing test results or biomarkers:
 
   welcomeMessage: `Hi there! I'm your Polaris assistant.
 
-I can summarize documents, prep you for appointments, and keep caregivers up to speed.
+I can summarize documents, prep you for appointments, and keep your care team up to speed.
 Ask me anything—I'll keep this space updated (last refreshed {date}).`,
 
   summaryPrefix: "Here's what I found",

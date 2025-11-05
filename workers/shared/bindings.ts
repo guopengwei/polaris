@@ -36,6 +36,8 @@ export type BindingRegistry = Readonly<{
   services: ServiceRegistry;
 }>;
 
+type GlobalRuntimeEnv = typeof globalThis & { __CLOUDFLARE_ENV__?: Env };
+
 const registryCache = new WeakMap<object, BindingRegistry>();
 
 function resolveQueueBinding(
@@ -115,31 +117,43 @@ export function getBindingRegistry(env: Env): BindingRegistry {
   return createRegistry(env);
 }
 
-export function getRuntimeBindings(): BindingRegistry {
+function resolveRuntimeEnv(): Env {
+  const globalEnv = (globalThis as GlobalRuntimeEnv).__CLOUDFLARE_ENV__;
+  if (globalEnv) {
+    return globalEnv;
+  }
+
+  // Fallback to Cloudflare runtime bindings when running outside tests.
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
   const { env } = require("cloudflare:workers");
-  return getBindingRegistry(env as Env);
+  return env as Env;
+}
+
+export function getRuntimeBindings(): BindingRegistry {
+  return getBindingRegistry(resolveRuntimeEnv());
+}
+
+export function getRuntimeEnv(): Env {
+  return resolveRuntimeEnv();
 }
 
 export function getDatabaseBinding(env?: Env): D1Database {
   if (!env) {
-    const { env: runtimeEnv } = require("cloudflare:workers");
-    return getBindingRegistry(runtimeEnv as Env).db;
+    return getBindingRegistry(resolveRuntimeEnv()).db;
   }
   return getBindingRegistry(env).db;
 }
 
 export function getKvBinding(env?: Env): KVNamespace {
   if (!env) {
-    const { env: runtimeEnv } = require("cloudflare:workers");
-    return getBindingRegistry(runtimeEnv as Env).kv;
+    return getBindingRegistry(resolveRuntimeEnv()).kv;
   }
   return getBindingRegistry(env).kv;
 }
 
 export function getR2Binding(env?: Env): R2Bucket {
   if (!env) {
-    const { env: runtimeEnv } = require("cloudflare:workers");
-    return getBindingRegistry(runtimeEnv as Env).r2;
+    return getBindingRegistry(resolveRuntimeEnv()).r2;
   }
   return getBindingRegistry(env).r2;
 }

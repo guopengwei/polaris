@@ -40,9 +40,9 @@ export function UsersTable({ data }: { data: UsersData }) {
 
   const handleDeleteRows = () => {
     const selectedRows = table.getSelectedRowModel().rows;
-    const updatedData = tableData.filter(
-      (item) => !selectedRows.some((row) => row.original.id === item.id),
-    );
+    const updatedData = tableData.filter((item: UserItem) => {
+      return !selectedRows.some((row) => row.original.id === item.id);
+    });
     setTableData(updatedData);
     table.resetRowSelection();
   };
