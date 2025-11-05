@@ -1,6 +1,7 @@
 import { Slot } from "@radix-ui/react-slot";
 import { cva, type VariantProps } from "class-variance-authority";
 import { Loader2 } from "lucide-react";
+import { Children } from "react";
 import type * as React from "react";
 
 import { cn } from "~/lib/utils";
@@ -52,7 +53,29 @@ function Button({
   disabled,
   ...props
 }: ButtonProps) {
+  if (import.meta.env.DEV && asChild) {
+    const childCount = Children.count(children);
+    if (childCount !== 1) {
+      console.error(
+        "Button with asChild expects exactly one child element.",
+        { childCount, children },
+      );
+    }
+  }
   const Comp = asChild ? Slot : "button";
+
+  if (asChild) {
+    return (
+      <Comp
+        data-slot="button"
+        className={cn(buttonVariants({ variant, size, className }))}
+        disabled={disabled || loading}
+        {...props}
+      >
+        {children}
+      </Comp>
+    );
+  }
 
   return (
     <Comp

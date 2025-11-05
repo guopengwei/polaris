@@ -1,4 +1,5 @@
 import * as DropdownMenuPrimitive from "@radix-ui/react-dropdown-menu";
+import { Children } from "react";
 import { CheckIcon, ChevronRightIcon, CircleIcon } from "lucide-react";
 import type * as React from "react";
 
@@ -19,13 +20,26 @@ function DropdownMenuPortal({
 }
 
 function DropdownMenuTrigger({
+  children,
   ...props
 }: React.ComponentProps<typeof DropdownMenuPrimitive.Trigger>) {
+  if (import.meta.env.DEV && props.asChild) {
+    const childCount = Children.count(children);
+    if (childCount !== 1) {
+      console.error(
+        "DropdownMenuTrigger with asChild expects exactly one child element.",
+        { childCount, children },
+      );
+    }
+  }
+
   return (
     <DropdownMenuPrimitive.Trigger
       data-slot="dropdown-menu-trigger"
       {...props}
-    />
+    >
+      {children}
+    </DropdownMenuPrimitive.Trigger>
   );
 }
 

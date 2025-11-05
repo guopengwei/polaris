@@ -10,7 +10,6 @@ import {
 import { href, Link } from "react-router";
 
 import { AppLogo } from "~/components/app-logo";
-import { ColorSchemeToggle } from "~/components/color-scheme-toggle";
 import { Badge } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
 import { AppInfo } from "~/lib/config";
@@ -136,7 +135,6 @@ export default function LandingRoute() {
             </span>
           </Link>
           <div className="flex items-center gap-3">
-            <ColorSchemeToggle />
             <Button asChild variant="ghost">
               <Link to={href("/auth/sign-in")}>Sign in</Link>
             </Button>

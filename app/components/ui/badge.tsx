@@ -1,4 +1,5 @@
 import { Slot } from "@radix-ui/react-slot";
+import { Children } from "react";
 import { cva, type VariantProps } from "class-variance-authority";
 import type * as React from "react";
 
@@ -33,6 +34,16 @@ function Badge({
 }: React.ComponentProps<"span"> &
   VariantProps<typeof badgeVariants> & { asChild?: boolean }) {
   const Comp = asChild ? Slot : "span";
+
+  if (import.meta.env.DEV && asChild) {
+    const childCount = Children.count(props.children);
+    if (childCount !== 1) {
+      console.error(
+        "Badge with asChild expects exactly one child element.",
+        { childCount, children: props.children },
+      );
+    }
+  }
 
   return (
     <Comp

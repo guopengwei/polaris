@@ -1,5 +1,6 @@
 import { Slot } from "@radix-ui/react-slot";
 import { ChevronRight, MoreHorizontal } from "lucide-react";
+import { Children } from "react";
 import type * as React from "react";
 
 import { cn } from "~/lib/utils";
@@ -39,6 +40,16 @@ function BreadcrumbLink({
   asChild?: boolean;
 }) {
   const Comp = asChild ? Slot : "a";
+
+  if (import.meta.env.DEV && asChild) {
+    const childCount = Children.count(props.children);
+    if (childCount !== 1) {
+      console.error(
+        "BreadcrumbLink with asChild expects exactly one child element.",
+        { childCount, children: props.children },
+      );
+    }
+  }
 
   return (
     <Comp

@@ -1,3 +1,5 @@
+import { env as cloudflareModuleEnv } from "cloudflare:workers";
+
 type WorkerEnv = Cloudflare.Env & {
   APP_KV: KVNamespace;
   DB: D1Database;
@@ -123,10 +125,13 @@ function resolveRuntimeEnv(): Env {
     return globalEnv;
   }
 
-  // Fallback to Cloudflare runtime bindings when running outside tests.
-  // eslint-disable-next-line @typescript-eslint/no-require-imports
-  const { env } = require("cloudflare:workers");
-  return env as Env;
+  if (cloudflareModuleEnv) {
+    return cloudflareModuleEnv as Env;
+  }
+
+  throw new Error(
+    "Cloudflare runtime bindings are unavailable. Set __CLOUDFLARE_ENV__ or ensure cloudflare:workers can be imported.",
+  );
 }
 
 export function getRuntimeBindings(): BindingRegistry {

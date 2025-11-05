@@ -397,6 +397,16 @@ function SidebarGroupLabel({
 }: React.ComponentProps<"div"> & { asChild?: boolean }) {
   const Comp = asChild ? Slot : "div";
 
+  if (import.meta.env.DEV && asChild) {
+    const childCount = React.Children.count(props.children);
+    if (childCount !== 1) {
+      console.error(
+        "SidebarGroupLabel with asChild expects exactly one child element.",
+        { childCount, children: props.children },
+      );
+    }
+  }
+
   return (
     <Comp
       data-slot="sidebar-group-label"
@@ -417,6 +427,16 @@ function SidebarGroupAction({
   ...props
 }: React.ComponentProps<"button"> & { asChild?: boolean }) {
   const Comp = asChild ? Slot : "button";
+
+  if (import.meta.env.DEV && asChild) {
+    const childCount = React.Children.count(props.children);
+    if (childCount !== 1) {
+      console.error(
+        "SidebarGroupAction with asChild expects exactly one child element.",
+        { childCount, children: props.children },
+      );
+    }
+  }
 
   return (
     <Comp
@@ -508,6 +528,16 @@ function SidebarMenuButton({
   const Comp = asChild ? Slot : "button";
   const { isMobile, state } = useSidebar();
 
+  if (import.meta.env.DEV && asChild) {
+    const childCount = React.Children.count(props.children);
+    if (childCount !== 1) {
+      console.error(
+        "SidebarMenuButton with asChild expects exactly one child element.",
+        { childCount, children: props.children },
+      );
+    }
+  }
+
   const button = (
     <Comp
       data-slot="sidebar-menu-button"
@@ -552,6 +582,16 @@ function SidebarMenuAction({
   showOnHover?: boolean;
 }) {
   const Comp = asChild ? Slot : "button";
+
+  if (import.meta.env.DEV && asChild) {
+    const childCount = React.Children.count(props.children);
+    if (childCount !== 1) {
+      console.error(
+        "SidebarMenuAction with asChild expects exactly one child element.",
+        { childCount, children: props.children },
+      );
+    }
+  }
 
   return (
     <Comp
@@ -675,6 +715,16 @@ function SidebarMenuSubButton({
   isActive?: boolean;
 }) {
   const Comp = asChild ? Slot : "a";
+
+  if (import.meta.env.DEV && asChild) {
+    const childCount = React.Children.count(props.children);
+    if (childCount !== 1) {
+      console.error(
+        "SidebarMenuSubButton with asChild expects exactly one child element.",
+        { childCount, children: props.children },
+      );
+    }
+  }
 
   return (
     <Comp
