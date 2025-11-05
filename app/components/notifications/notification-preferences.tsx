@@ -1,6 +1,5 @@
 import { BarChartIcon, BellIcon, CalendarIcon, MailIcon } from "lucide-react";
-import { useState } from "react";
-import { Badge } from "~/components/ui/badge";
+import { useId, useState } from "react";
 import { Button } from "~/components/ui/button";
 import {
   Card,
@@ -24,6 +23,7 @@ import {
   useNotificationPreferences,
   useTestEmail,
 } from "~/lib/hooks/use-email-notifications";
+import type { NotificationPreference } from "~/lib/services/email-notifications.server";
 import { cn } from "~/lib/utils";
 
 interface NotificationPreferencesProps {
@@ -35,11 +35,13 @@ export function NotificationPreferences({
 }: NotificationPreferencesProps) {
   const { preferences, isLoading, updatePreferences } =
     useNotificationPreferences();
-  const { mutate: testEmail, isPending: isTestEmailPending } = useTestEmail();
+  const { mutateAsync: sendTestEmail, isPending: isTestEmailPending } =
+    useTestEmail();
   const { success, error } = useToast();
 
   const [localPreferences, setLocalPreferences] = useState(preferences);
   const [hasChanges, setHasChanges] = useState(false);
+  const digestTimeId = useId();
 
   const handleCategoryToggle = (
     category: keyof NonNullable<typeof localPreferences>["categories"],
@@ -58,10 +60,12 @@ export function NotificationPreferences({
     });
   };
 
-  const handleFrequencyChange = (frequency: string) => {
+  const handleFrequencyChange = (
+    frequency: NotificationPreference["frequency"],
+  ) => {
     setLocalPreferences((prev) => {
       if (!prev) return prev;
-      const updated = { ...prev, frequency: frequency as any };
+      const updated = { ...prev, frequency };
       setHasChanges(true);
       return updated;
     });
@@ -81,21 +85,23 @@ export function NotificationPreferences({
 
     try {
       await updatePreferences.mutateAsync({
-        enabled: localPreferences.enabled,
-        categories: localPreferences.categories,
-        frequency: localPreferences.frequency,
-        digestTime: localPreferences.digestTime,
+        ...localPreferences,
       });
       setHasChanges(false);
       success("Notification preferences updated successfully");
     } catch (err) {
       error("Failed to update preferences");
+      if (err instanceof Error) {
+        console.error(`Failed to update preferences: ${err.message}`);
+      } else {
+        console.error("Failed to update preferences", err);
+      }
     }
   };
 
   const handleTestEmail = async () => {
     try {
-      await testEmail.mutateAsync({
+      await sendTestEmail({
         template: "test_notification",
         data: {
           firstName: "Test User",
@@ -104,6 +110,9 @@ export function NotificationPreferences({
       });
       success("Test email sent successfully");
     } catch (err) {
+      if (err instanceof Error) {
+        console.error("Failed to send test email", err);
+      }
       error("Failed to send test email");
     }
   };
@@ -180,7 +189,11 @@ export function NotificationPreferences({
             <Label className="font-medium text-base">Email Frequency</Label>
             <Select
               value={localPreferences.frequency}
-              onValueChange={handleFrequencyChange}
+              onValueChange={(value) =>
+                handleFrequencyChange(
+                  value as NotificationPreference["frequency"],
+                )
+              }
               disabled={!localPreferences.enabled}
             >
               <SelectTrigger>
@@ -212,9 +225,9 @@ export function NotificationPreferences({
             {(localPreferences.frequency === "daily" ||
               localPreferences.frequency === "weekly") && (
               <div className="space-y-2">
-                <Label htmlFor="digest-time">Digest Time</Label>
+                <Label htmlFor={digestTimeId}>Digest Time</Label>
                 <Input
-                  id="digest-time"
+                  id={digestTimeId}
                   type="time"
                   value={localPreferences.digestTime || "09:00"}
                   onChange={(e) => handleDigestTimeChange(e.target.value)}

@@ -1,6 +1,6 @@
 import { formatDistanceToNowStrict, parseISO } from "date-fns";
 import { ArrowUpRightIcon } from "lucide-react";
-import { Fragment, useMemo } from "react";
+import { useMemo } from "react";
 import { Link } from "react-router";
 
 import { Button } from "~/components/ui/button";
@@ -15,7 +15,11 @@ import {
   useDocumentStatusSummary,
   useDocuments,
 } from "~/lib/hooks/use-documents";
-import type { PatientDocumentSummary } from "~/lib/services/patient-dashboard.server";
+import type {
+  DocumentStatus,
+  DocumentStatusSummary,
+  PatientDocumentSummary,
+} from "~/lib/services/patient-dashboard.server";
 
 const statuses = [
   { key: "all", label: "All" },
@@ -29,8 +33,8 @@ const statuses = [
 type StatusKey = (typeof statuses)[number]["key"];
 
 function isDocumentStatus(
-  value: string | null,
-): value is Exclude<StatusKey, "all"> {
+  value: string | null | undefined,
+): value is DocumentStatus {
   return (
     value === "pending" ||
     value === "processing" ||
@@ -49,9 +53,9 @@ export function DocumentsClient({
   patientId,
   initialStatus,
 }: DocumentsClientProps) {
-  const status =
+  const status: DocumentStatus | null =
     initialStatus === "all" || !isDocumentStatus(initialStatus)
-      ? undefined
+      ? null
       : initialStatus;
 
   // Use smart caching hooks
@@ -62,11 +66,8 @@ export function DocumentsClient({
     refetch: refetchDocuments,
   } = useDocuments(patientId, status);
 
-  const {
-    data: statusSummary,
-    isLoading: statusLoading,
-    refetch: refetchStatusSummary,
-  } = useDocumentStatusSummary(patientId);
+  const { data: statusSummary, isLoading: statusLoading } =
+    useDocumentStatusSummary(patientId);
 
   if (documentsError) {
     return (
@@ -89,7 +90,6 @@ export function DocumentsClient({
       <DocumentStatusFilters
         currentStatus={status || "all"}
         statusSummary={statusSummary}
-        patientId={patientId}
       />
 
       {/* Documents Table */}
@@ -101,11 +101,9 @@ export function DocumentsClient({
 function DocumentStatusFilters({
   currentStatus,
   statusSummary,
-  patientId,
 }: {
-  currentStatus?: string;
-  statusSummary?: any;
-  patientId: string;
+  currentStatus: StatusKey;
+  statusSummary?: DocumentStatusSummary;
 }) {
   if (!statusSummary)
     return <div className="h-12 animate-pulse rounded bg-muted" />;
@@ -113,19 +111,14 @@ function DocumentStatusFilters({
   return (
     <div className="flex flex-wrap gap-2">
       {statuses.map((status) => {
-        const count =
-          status.key === "all"
-            ? Object.values(statusSummary.counts).reduce<number>(
-                (sum: number, count: number | unknown) =>
-                  sum + (typeof count === "number" ? count : 0),
-                0,
-              )
-            : statusSummary.counts[status.key] || 0;
+        const count = isDocumentStatus(status.key)
+          ? (statusSummary.perStatus[status.key] ?? 0)
+          : Object.values(statusSummary.perStatus).reduce<number>(
+              (sum, value) => sum + value,
+              0,
+            );
 
-        const isActive =
-          currentStatus === status.key ||
-          (!currentStatus && status.key === "all") ||
-          (currentStatus === undefined && status.key === "all");
+        const isActive = currentStatus === status.key;
 
         return (
           <Button
@@ -163,7 +156,7 @@ function DocumentsTable({
         header: "Document",
         width: "1fr",
         minWidth: "200px",
-        render: (value, doc) => (
+        render: (_value, doc) => (
           <div>
             <p className="truncate font-medium text-sm">
               {doc.title || doc.documentType || "Untitled document"}
@@ -178,8 +171,8 @@ function DocumentsTable({
         key: "status",
         header: "Status",
         width: "120px",
-        render: (value) => (
-          <StatusBadge status={value as any}>{value}</StatusBadge>
+        render: (_value, doc) => (
+          <StatusBadge status={doc.status}>{doc.status}</StatusBadge>
         ),
       },
       {
@@ -204,7 +197,7 @@ function DocumentsTable({
         key: "latestJob",
         header: "Latest job",
         width: "160px",
-        render: (value, doc) => (
+        render: (_value, doc) => (
           <span className="text-muted-foreground text-xs">
             {doc.latestJob ? (
               <span className="flex flex-col gap-1">
@@ -232,7 +225,7 @@ function DocumentsTable({
         header: "Insight summary",
         width: "2fr",
         minWidth: "200px",
-        render: (value, doc) => (
+        render: (_value, doc) => (
           <span className="text-xs">
             {doc.insight?.summary ? (
               <span className="line-clamp-2">{doc.insight.summary}</span>
@@ -283,7 +276,7 @@ function DocumentsTable({
             {doc.documentType ?? "Unknown type"}
           </p>
         </div>
-        <StatusBadge status={doc.status as any}>{doc.status}</StatusBadge>
+        <StatusBadge status={doc.status}>{doc.status}</StatusBadge>
       </div>
 
       <CardField
@@ -363,23 +356,34 @@ function DocumentsTable({
   );
 }
 
+const STATUS_SKELETON_KEYS = [
+  "status-1",
+  "status-2",
+  "status-3",
+  "status-4",
+  "status-5",
+  "status-6",
+] as const;
+
+const DOCUMENT_SKELETON_KEYS = [
+  "doc-1",
+  "doc-2",
+  "doc-3",
+  "doc-4",
+  "doc-5",
+] as const;
+
 function DocumentsSkeleton() {
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap gap-2">
-        {Array.from({ length: 6 }).map((_, i) => (
-          <div
-            key={`status-skeleton-${i}`}
-            className="h-8 w-20 animate-pulse rounded bg-muted"
-          />
+        {STATUS_SKELETON_KEYS.map((key) => (
+          <div key={key} className="h-8 w-20 animate-pulse rounded bg-muted" />
         ))}
       </div>
       <div className="space-y-3">
-        {Array.from({ length: 5 }).map((_, i) => (
-          <div
-            key={`doc-skeleton-${i}`}
-            className="h-32 animate-pulse rounded bg-muted"
-          />
+        {DOCUMENT_SKELETON_KEYS.map((key) => (
+          <div key={key} className="h-32 animate-pulse rounded bg-muted" />
         ))}
       </div>
     </div>

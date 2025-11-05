@@ -18,7 +18,7 @@ import {
 } from "react-router";
 import { toast } from "sonner";
 
-// import { Sparkline } from "~/components/charts/sparkline"; // Removed until component is re-implemented
+import { Sparkline } from "~/components/charts/sparkline";
 import { ErrorList, LoadingButton } from "~/components/forms";
 import { AssistantSummaryCard } from "~/components/patient/assistant-summary-card";
 import { Badge } from "~/components/ui/badge";
@@ -331,14 +331,10 @@ function BiomarkerCardView({
   biomarker: string;
   history: PatientBiomarkerReading[];
 }) {
-  const sortedDesc = history
+  const sorted = history
     .slice()
-    .sort((a, b) => (a.observedAt < b.observedAt ? 1 : -1));
-  const sortedAsc = history
-    .slice()
-    .sort((a, b) => (a.observedAt > b.observedAt ? 1 : -1));
-
-  const latest = sortedDesc[0];
+    .sort((a, b) => (a.observedAt < b.observedAt ? -1 : 1));
+  const latest = sorted[sorted.length - 1];
   if (!latest) {
     return null;
   }
@@ -353,16 +349,6 @@ function BiomarkerCardView({
     latest.referenceMax,
   );
 
-  const sparkPoints = sortedAsc.map((reading) => ({
-    value: reading.value,
-    label: format(parseObservedAt(reading.observedAt), "MMM d"),
-    isFlagged: reading.isFlagged,
-  }));
-
-  const sparklineLabel = `${biomarker} trend with ${sortedAsc.length} reading${
-    sortedAsc.length === 1 ? "" : "s"
-  }; latest value ${latest.value} ${latest.unit}`.trim();
-
   return (
     <ResponsiveCard>
       <div className="mb-3 flex items-start justify-between">
@@ -375,9 +361,11 @@ function BiomarkerCardView({
         <Badge variant={status.variant}>{status.label}</Badge>
       </div>
 
-      <div className="mb-3">
-        {/* Sparkline component removed - will be re-implemented */}
-        <div className="h-8 animate-pulse rounded bg-muted" />
+      <div className="mb-3 h-12">
+        <Sparkline
+          values={sorted.map((reading) => reading.value)}
+          ariaLabel={`Biomarker trend for ${biomarker}`}
+        />
       </div>
 
       <CardField
@@ -424,14 +412,10 @@ function BiomarkerRow({
   biomarker: string;
   history: PatientBiomarkerReading[];
 }) {
-  const sortedDesc = history
+  const sorted = history
     .slice()
-    .sort((a, b) => (a.observedAt < b.observedAt ? 1 : -1));
-  const sortedAsc = history
-    .slice()
-    .sort((a, b) => (a.observedAt > b.observedAt ? 1 : -1));
-
-  const latest = sortedDesc[0];
+    .sort((a, b) => (a.observedAt < b.observedAt ? -1 : 1));
+  const latest = sorted[sorted.length - 1];
   if (!latest) {
     return null;
   }
@@ -446,16 +430,6 @@ function BiomarkerRow({
     latest.referenceMax,
   );
 
-  const sparkPoints = sortedAsc.map((reading) => ({
-    value: reading.value,
-    label: format(parseObservedAt(reading.observedAt), "MMM d"),
-    isFlagged: reading.isFlagged,
-  }));
-
-  const sparklineLabel = `${biomarker} trend with ${sortedAsc.length} reading${
-    sortedAsc.length === 1 ? "" : "s"
-  }; latest value ${latest.value} ${latest.unit}`.trim();
-
   return (
     <TableRow>
       <TableCell>
@@ -467,8 +441,12 @@ function BiomarkerRow({
         </div>
       </TableCell>
       <TableCell>
-        {/* Sparkline component removed - will be re-implemented */}
-        <div className="h-6 animate-pulse rounded bg-muted" />
+        <div className="h-10 min-w-[96px]">
+          <Sparkline
+            values={sorted.map((reading) => reading.value)}
+            ariaLabel={`Biomarker trend for ${biomarker}`}
+          />
+        </div>
       </TableCell>
       <TableCell className="text-right text-sm">
         <div className="flex flex-col items-end gap-0.5">

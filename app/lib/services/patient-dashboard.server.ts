@@ -19,7 +19,7 @@ import {
 
 type DocumentJobStatus = (typeof documentProcessingJobs.$inferSelect)["status"];
 type DocumentPriority = (typeof documents.$inferSelect)["priority"];
-type DocumentStatus = (typeof documents.$inferSelect)["status"];
+export type DocumentStatus = (typeof documents.$inferSelect)["status"];
 type AssistantSession = typeof assistantSessions.$inferSelect;
 type AssistantUsageRow = typeof assistantUsageDaily.$inferSelect;
 type CareTeamMember = typeof careTeamMembers.$inferSelect;

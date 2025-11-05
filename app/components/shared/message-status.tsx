@@ -1,4 +1,4 @@
-import { Check, CheckCheck, Clock, Send } from "lucide-react";
+import { Check, CheckCheck, Clock } from "lucide-react";
 import { cn } from "~/lib/utils";
 
 interface MessageStatusProps {

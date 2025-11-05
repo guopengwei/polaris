@@ -1,6 +1,18 @@
-import type { Env } from "cloudflare:workers";
+type WorkerEnv = Cloudflare.Env & {
+  APP_KV: KVNamespace;
+  DB: D1Database;
+  R2: R2Bucket;
+  METRICS?: AnalyticsEngineDataset;
+  DOCUMENT_QUEUE?: Queue;
+  AI_QUEUE?: Queue;
+  NOTIFICATION_QUEUE?: Queue;
+  PAYMENT_QUEUE?: Queue;
+  API_SERVICE?: Fetcher;
+  DOC_SERVICE?: Fetcher;
+  AI_SERVICE?: Fetcher;
+};
 
-export type { Env } from "cloudflare:workers";
+export type Env = WorkerEnv;
 
 export type QueueRegistry = Readonly<{
   document?: Queue;

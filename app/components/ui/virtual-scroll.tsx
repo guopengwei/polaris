@@ -87,7 +87,11 @@ export function VirtualScroll({
     // Find end index based on visible area
     const visibleEnd = scrollTop + containerHeight;
     end = start;
-    while (end < items.length && itemMetadata[end]?.offset < visibleEnd) {
+    while (end < items.length) {
+      const metadata = itemMetadata[end];
+      if (!metadata || metadata.offset >= visibleEnd) {
+        break;
+      }
       end++;
     }
 
@@ -172,4 +176,3 @@ export function VirtualScroll({
     </div>
   );
 }
-

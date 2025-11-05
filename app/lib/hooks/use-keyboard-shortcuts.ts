@@ -1,5 +1,4 @@
 import { useCallback, useEffect } from "react";
-import { cn } from "~/lib/utils";
 
 interface KeyboardShortcut {
   key: string;

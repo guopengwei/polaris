@@ -25,22 +25,23 @@ import {
   SelectValue,
 } from "~/components/ui/select";
 import { useEmailNotifications } from "~/lib/hooks/use-email-notifications";
-import { cn } from "~/lib/utils";
 
 interface NotificationHistoryProps {
   userId: string;
   className?: string;
 }
 
+type HistoryStatusFilter = "all" | "sent" | "failed" | "pending" | "cancelled";
+
 export function NotificationHistory({
-  userId,
+  userId: _userId,
   className,
 }: NotificationHistoryProps) {
-  const [statusFilter, setStatusFilter] = useState<string>("all");
+  const [statusFilter, setStatusFilter] = useState<HistoryStatusFilter>("all");
   const [searchQuery, setSearchQuery] = useState("");
 
   const { data, isLoading, error } = useEmailNotifications({
-    status: statusFilter === "all" ? undefined : (statusFilter as any),
+    status: statusFilter === "all" ? undefined : statusFilter,
     limit: 50,
   });
 
@@ -125,7 +126,12 @@ export function NotificationHistory({
               onChange={(e) => setSearchQuery(e.target.value)}
             />
           </div>
-          <Select value={statusFilter} onValueChange={setStatusFilter}>
+          <Select
+            value={statusFilter}
+            onValueChange={(value) =>
+              setStatusFilter(value as HistoryStatusFilter)
+            }
+          >
             <SelectTrigger className="w-full sm:w-48">
               <SelectValue placeholder="Filter by status" />
             </SelectTrigger>
@@ -142,9 +148,15 @@ export function NotificationHistory({
         {/* Notification List */}
         {isLoading ? (
           <div className="space-y-3">
-            {Array.from({ length: 5 }).map((_, i) => (
+            {[
+              "skeleton-1",
+              "skeleton-2",
+              "skeleton-3",
+              "skeleton-4",
+              "skeleton-5",
+            ].map((key) => (
               <div
-                key={i}
+                key={key}
                 className="h-20 w-full animate-pulse rounded bg-muted"
               />
             ))}

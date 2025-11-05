@@ -1,4 +1,5 @@
 import {
+  type DocumentStatus,
   type DocumentStatusSummary,
   type DocumentsQueryOptions,
   getDocumentStatusSummary,
@@ -7,14 +8,47 @@ import {
 } from "~/lib/services/patient-dashboard.server";
 import { useInfiniteScroll, usePrefetch, useSmartQuery } from "./use-query";
 
+type DocumentQueryInput =
+  | DocumentsQueryOptions
+  | DocumentStatus
+  | null
+  | undefined;
+
+function normalizeDocumentQuery(
+  input: DocumentQueryInput,
+  fallbackLimit?: number,
+): DocumentsQueryOptions | undefined {
+  if (!input) {
+    return fallbackLimit ? { limit: fallbackLimit } : undefined;
+  }
+
+  if (typeof input === "string") {
+    const options: DocumentsQueryOptions = { status: input };
+    if (fallbackLimit) {
+      options.limit = fallbackLimit;
+    }
+    return options;
+  }
+
+  if (fallbackLimit && typeof input.limit === "undefined") {
+    return { ...input, limit: fallbackLimit };
+  }
+
+  return input;
+}
+
 // Hook for fetching documents with smart caching
-export function useDocuments(
-  patientId: string,
-  status?: DocumentsQueryOptions,
-) {
+export function useDocuments(patientId: string, status?: DocumentQueryInput) {
+  const normalized = normalizeDocumentQuery(status);
+
   return useSmartQuery<PatientDocumentSummary[]>({
-    key: ["documents", patientId, status],
-    fetcher: () => getPatientDocuments(patientId, status || undefined),
+    key: [
+      "documents",
+      patientId,
+      normalized?.status ?? null,
+      normalized?.limit ?? null,
+    ],
+    fetcher: () => getPatientDocuments(patientId, normalized),
     staleTime: 2 * 60 * 1000, // 2 minutes - documents change frequently
     cacheTime: 5 * 60 * 1000, // 5 minutes cache
     retry: 3,
@@ -24,16 +58,23 @@ export function useDocuments(
 // Hook for infinite scrolling documents
 export function useInfiniteDocuments(
   patientId: string,
-  status?: DocumentsQueryOptions,
+  status?: DocumentQueryInput,
 ) {
   const fetcher = async (page: number, pageSize: number) => {
-    const documents = await getPatientDocuments(patientId, status || undefined);
+    const baseOptions = normalizeDocumentQuery(status);
+    const requestedLimit =
+      typeof baseOptions?.limit === "number" && !Number.isNaN(baseOptions.limit)
+        ? baseOptions.limit
+        : undefined;
+    const limit = Math.max(page * pageSize, requestedLimit ?? 0);
+    const options = baseOptions ? { ...baseOptions, limit } : { limit };
+    const documents = await getPatientDocuments(patientId, options);
     const startIndex = (page - 1) * pageSize;
     const endIndex = startIndex + pageSize;
 
     return {
       data: documents.slice(startIndex, endIndex),
-      hasMore: endIndex < documents.length,
+      hasMore: documents.length === limit,
       totalCount: documents.length,
     };
   };
@@ -63,11 +104,17 @@ export function useDocumentPrefetch() {
 
   const prefetchDocuments = (
     patientId: string,
-    status?: DocumentsQueryOptions,
+    status?: DocumentQueryInput,
   ) => {
+    const normalized = normalizeDocumentQuery(status);
     prefetch(
-      ["documents", patientId, status],
-      () => getPatientDocuments(patientId, status || undefined),
+      [
+        "documents",
+        patientId,
+        normalized?.status ?? null,
+        normalized?.limit ?? null,
+      ],
+      () => getPatientDocuments(patientId, normalized),
       { staleTime: 2 * 60 * 1000 },
     );
   };

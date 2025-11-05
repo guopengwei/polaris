@@ -20,7 +20,6 @@ export function useNotificationPreferences() {
 
   const updatePreferences = useSmartMutation<
     NotificationPreference,
-    Error,
     NotificationPreference
   >({
     mutationFn: async (newPreferences) => {
@@ -49,7 +48,7 @@ export function useNotificationPreferences() {
 
 // Hook for email notification history
 export function useEmailNotifications(options?: {
-  status?: "sent" | "failed" | "pending";
+  status?: "sent" | "failed" | "pending" | "cancelled";
   limit?: number;
   offset?: number;
 }) {
@@ -76,10 +75,9 @@ export function useEmailNotifications(options?: {
 export function useTestEmail() {
   return useSmartMutation<
     void,
-    Error,
     {
       template: string;
-      data: Record<string, any>;
+      data: Record<string, unknown>;
     }
   >({
     mutationFn: async ({ template, data }) => {

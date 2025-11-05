@@ -5,7 +5,7 @@ export interface EmailNotification {
   to: string;
   subject: string;
   template: string;
-  data?: Record<string, any>;
+  data?: Record<string, unknown>;
   priority?: "low" | "normal" | "high";
   scheduledAt?: string;
   sentAt?: string;
@@ -272,7 +272,7 @@ export class EmailNotificationService {
   async sendTemplatedEmail(
     to: string,
     templateId: string,
-    data: Record<string, any>,
+    data: Record<string, unknown>,
     options: {
       priority?: EmailNotification["priority"];
       scheduledAt?: string;
@@ -284,7 +284,6 @@ export class EmailNotificationService {
     }
 
     const subject = this.replaceTemplateVariables(template.subject, data);
-    const htmlBody = this.replaceTemplateVariables(template.htmlBody, data);
 
     return this.sendNotification({
       to,
@@ -387,16 +386,16 @@ export class EmailNotificationService {
 
   private async getPendingNotifications(): Promise<EmailNotification[]> {
     try {
-      const results = await this.env.DB.prepare(`
+      const { results } = await this.env.DB.prepare(`
         SELECT * FROM email_notifications
         WHERE status = 'pending'
         ORDER BY priority DESC, created_at ASC
         LIMIT 100
       `).all();
 
-      return results.map((row: any) => ({
+      return (results ?? []).map((row) => ({
         ...row,
-        data: JSON.parse(row.data as string),
+        data: row.data ? JSON.parse(row.data as string) : undefined,
       })) as EmailNotification[];
     } catch (error) {
       console.error("Failed to get pending notifications:", error);
@@ -504,7 +503,7 @@ export class EmailNotificationService {
 
   private replaceTemplateVariables(
     template: string,
-    data: Record<string, any>,
+    data: Record<string, unknown>,
   ): string {
     let result = template;
 

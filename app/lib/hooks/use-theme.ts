@@ -152,7 +152,7 @@ export { ThemeProvider } from "~/components/ui/theme-provider";
 
 // Hook for theme transitions
 export function useThemeTransition() {
-  const { effectiveTheme } = useTheme();
+  useTheme();
 
   const addTransition = () => {
     const style = document.createElement("style");

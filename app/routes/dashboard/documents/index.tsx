@@ -16,7 +16,7 @@ export const handle = {
   breadcrumb: () => ({ label: "Documents", to: "../documents" }),
 };
 
-export async function loader({ context, request }: Route.LoaderArgs) {
+export async function loader({ request }: Route.LoaderArgs) {
   const user = requireUser();
   const sp = new URL(request.url).searchParams;
   const status = sp.get("status");

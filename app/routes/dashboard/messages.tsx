@@ -22,7 +22,6 @@ import { Button } from "~/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "~/components/ui/card";
 import { RouteErrorBoundary } from "~/components/ui/error-boundary";
 import { Separator } from "~/components/ui/separator";
-import { SkeletonList } from "~/components/ui/skeleton";
 import { Textarea } from "~/components/ui/textarea";
 import type {
   Message,
@@ -379,7 +378,7 @@ function MessageThread({
   // Optimistic message from form data
   const optimisticMessage = fetcher.formData
     ? {
-        id: "temp-" + Date.now(),
+        id: `temp-${Date.now()}`,
         content: fetcher.formData.get("content") as string,
         senderId: userId,
         senderRole: userRole,
@@ -399,8 +398,13 @@ function MessageThread({
 
   // Auto-scroll when new messages arrive or optimistic message is added
   useEffect(() => {
-    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, [messages.length, optimisticMessage]);
+    const node = messagesEndRef.current;
+    if (messages.length === 0 && !optimisticMessage) {
+      return;
+    }
+
+    node?.scrollIntoView({ behavior: "smooth" });
+  }, [messagesEndRef, messages.length, optimisticMessage]);
 
   return (
     <Card className="flex flex-col border-border/70 bg-background">

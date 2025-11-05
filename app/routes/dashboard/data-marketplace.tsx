@@ -31,6 +31,7 @@ import {
   ResponsiveCard,
 } from "~/components/ui/data-table";
 import { Label } from "~/components/ui/label";
+import type { StatusBadgeProps } from "~/components/ui/status-badge";
 import { StatusBadge } from "~/components/ui/status-badge";
 import {
   type CampaignConsent,
@@ -68,6 +69,36 @@ export const handle = {
     to: MARKETPLACE_ROUTE,
   }),
 };
+
+type StatusVariant = StatusBadgeProps["status"];
+
+function resolveStatusBadge(status: string): StatusVariant {
+  const normalized = status.toLowerCase();
+
+  switch (normalized) {
+    case "pending":
+    case "processing":
+    case "ready":
+    case "failed":
+    case "archived":
+    case "completed":
+    case "queued":
+    case "active":
+    case "accepted":
+    case "revoked":
+    case "invited":
+    case "canceled":
+      return normalized as StatusVariant;
+    case "cancelled":
+      return "canceled";
+    case "paid":
+      return "completed";
+    case "submitted":
+      return "processing";
+    default:
+      return "pending";
+  }
+}
 
 export async function loader(_: LoaderFunctionArgs) {
   const { user } = requireUser();
@@ -399,7 +430,9 @@ export default function DataMarketplaceRoute({
                             <CardField
                               label="Status"
                               value={
-                                <StatusBadge status={entry.status as any}>
+                                <StatusBadge
+                                  status={resolveStatusBadge(entry.status)}
+                                >
                                   {entry.status}
                                 </StatusBadge>
                               }
@@ -435,7 +468,9 @@ export default function DataMarketplaceRoute({
                                 {entry.entryType}
                               </DataTableCell>
                               <DataTableCell>
-                                <StatusBadge status={entry.status as any}>
+                                <StatusBadge
+                                  status={resolveStatusBadge(entry.status)}
+                                >
                                   {entry.status}
                                 </StatusBadge>
                               </DataTableCell>
@@ -590,7 +625,7 @@ export default function DataMarketplaceRoute({
                     <CardField
                       label="Status"
                       value={
-                        <StatusBadge status={batch.status as any}>
+                        <StatusBadge status={resolveStatusBadge(batch.status)}>
                           {batch.status}
                         </StatusBadge>
                       }
@@ -626,7 +661,7 @@ export default function DataMarketplaceRoute({
                           : "—"}
                       </DataTableCell>
                       <DataTableCell>
-                        <StatusBadge status={batch.status as any}>
+                        <StatusBadge status={resolveStatusBadge(batch.status)}>
                           {batch.status}
                         </StatusBadge>
                       </DataTableCell>

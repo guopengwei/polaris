@@ -13,5 +13,13 @@ export const db = drizzle(getDatabaseBinding(), {
  * This needs to be called after env is available
  */
 export function setDbLogger(enabled: boolean) {
-  (db as any).config.logger = enabled;
+  const configurableDb = db as typeof db & {
+    config?: {
+      logger?: boolean;
+    };
+  };
+
+  if (configurableDb.config) {
+    configurableDb.config.logger = enabled;
+  }
 }

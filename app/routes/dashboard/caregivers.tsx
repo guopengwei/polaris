@@ -1,13 +1,11 @@
 import { formatDistanceToNowStrict, parseISO } from "date-fns";
 import {
-  CheckCircle2Icon,
   ClockIcon,
   MailPlusIcon,
   ShieldIcon,
   UserCheckIcon,
   UsersIcon,
   UserXIcon,
-  XCircleIcon,
 } from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
 import type {
@@ -19,13 +17,11 @@ import { data, useFetcher, useRevalidator } from "react-router";
 import { toast } from "sonner";
 
 import { WorkspaceActionCard } from "~/components/patient/workspace/workspace-action-card";
-import { Badge } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "~/components/ui/card";
 import { Input } from "~/components/ui/input";
 import { Label } from "~/components/ui/label";
 import { Separator } from "~/components/ui/separator";
-import { SkeletonList } from "~/components/ui/skeleton";
 import { StatusBadge } from "~/components/ui/status-badge";
 import {
   type CaregiverRelationshipWithUsers,
@@ -182,7 +178,7 @@ export default function CaregiversRoute({
   // Optimistic invitation from form data
   const optimisticInvite = inviteFetcher.formData
     ? {
-        id: "temp-" + Date.now(),
+        id: `temp-${Date.now()}`,
         patientId: "", // Will be filled by server
         caregiverId: "temp",
         status: "pending" as const,

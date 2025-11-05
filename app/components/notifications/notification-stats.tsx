@@ -23,7 +23,7 @@ interface NotificationStatsProps {
 }
 
 export function NotificationStats({
-  userId,
+  userId: _userId,
   className,
 }: NotificationStatsProps) {
   const { data: stats, isLoading, error } = useNotificationStats();
@@ -149,13 +149,16 @@ export function NotificationStats({
                 </div>
               </div>
               <div className="space-y-2">
-                {stats.recentActivity.map((activity, index) => {
+                {stats.recentActivity.map((activity) => {
                   const total = activity.sent + activity.failed;
                   const successPercentage =
                     total > 0 ? (activity.sent / total) * 100 : 0;
 
                   return (
-                    <div key={index} className="flex items-center gap-4">
+                    <div
+                      key={`${activity.date}-${activity.sent}-${activity.failed}`}
+                      className="flex items-center gap-4"
+                    >
                       <div className="w-20 text-muted-foreground text-sm">
                         {new Date(activity.date).toLocaleDateString()}
                       </div>

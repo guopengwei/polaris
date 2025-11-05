@@ -1,4 +1,5 @@
 import {
+  type QueryClient,
   type QueryKey,
   type UseMutationOptions,
   type UseQueryOptions,
@@ -41,79 +42,116 @@ export function useSmartQuery<TData>({
 }
 
 // Smart mutation hook with optimistic updates
-interface SmartMutationOptions<TData, TVariables, TContext>
+type SmartMutationContext = {
+  previousData?: Record<string, unknown>;
+};
+
+interface SmartMutationOptions<TData, TVariables>
   extends Omit<
-    UseMutationOptions<TData, Error, TVariables, TContext>,
-    "mutationFn"
+    UseMutationOptions<TData, Error, TVariables, SmartMutationContext>,
+    "mutationFn" | "onMutate" | "onError" | "onSettled"
   > {
   mutationFn: (variables: TVariables) => Promise<TData>;
   invalidateQueries?: QueryKey[];
-  updateCache?: (queryClient: any, variables: TVariables, data: TData) => void;
-  rollbackCache?: (
-    queryClient: any,
+  updateCache?: (
+    queryClient: QueryClient,
     variables: TVariables,
-    context?: TContext,
+    data: TData,
+  ) => void;
+  rollbackCache?: (
+    queryClient: QueryClient,
+    variables: TVariables,
+    context: SmartMutationContext,
+  ) => void;
+  onMutate?: (
+    variables: TVariables,
+  ) =>
+    | Promise<SmartMutationContext | undefined>
+    | SmartMutationContext
+    | undefined;
+  onError?: (
+    error: Error,
+    variables: TVariables,
+    context: SmartMutationContext,
+  ) => void;
+  onSettled?: (
+    data: TData | undefined,
+    error: Error | null,
+    variables: TVariables,
+    context: SmartMutationContext,
   ) => void;
 }
 
-export function useSmartMutation<
-  TData = unknown,
-  TVariables = void,
-  TContext = { previousData: Record<string, any> },
->({
+export function useSmartMutation<TData = unknown, TVariables = void>({
   invalidateQueries = [],
   updateCache,
   rollbackCache,
+  mutationFn,
+  onMutate: customOnMutate,
+  onError: customOnError,
+  onSettled: customOnSettled,
   ...options
-}: SmartMutationOptions<TData, TVariables, TContext>) {
+}: SmartMutationOptions<TData, TVariables>) {
   const queryClient = useQueryClient();
 
-  return useMutation({
+  return useMutation<TData, Error, TVariables, SmartMutationContext>({
     ...options,
-    onMutate: async (variables, context) => {
+    mutationFn,
+    onMutate: async (variables) => {
       // Cancel any outgoing refetches
-      await queryClient.cancelQueries({ queryKey: invalidateQueries });
+      await Promise.all(
+        invalidateQueries.map((queryKey) =>
+          queryClient.cancelQueries({ queryKey }),
+        ),
+      );
 
       // Snapshot the previous value
-      const previousData = invalidateQueries.reduce(
+      const previousData = invalidateQueries.reduce<Record<string, unknown>>(
         (acc, queryKey) => {
           acc[JSON.stringify(queryKey)] = queryClient.getQueryData(queryKey);
           return acc;
         },
-        {} as Record<string, any>,
+        {},
       );
 
       // Call the original onMutate if provided
-      const originalContext = await options.onMutate?.(variables, context);
+      const originalContext = (await customOnMutate?.(variables)) ?? undefined;
 
       // Optimistically update cache
       if (updateCache) {
-        updateCache(queryClient, variables, {} as TData);
+        updateCache(queryClient, variables, undefined as unknown as TData);
       }
 
       // Return a context with the snapshot value merged with original context
-      return { ...originalContext, previousData } as TContext;
+      return {
+        ...(originalContext ?? {}),
+        previousData,
+      };
     },
     onError: (err, variables, context) => {
+      const safeContext: SmartMutationContext = context ?? {};
       // Rollback on error
-      if (rollbackCache && context?.previousData) {
-        Object.entries(context.previousData).forEach(([queryKeyStr, data]) => {
-          const queryKey = JSON.parse(queryKeyStr);
-          queryClient.setQueryData(queryKey, data);
-        });
+      if (rollbackCache && safeContext.previousData) {
+        Object.entries(safeContext.previousData).forEach(
+          ([queryKeyStr, data]) => {
+            const queryKey = JSON.parse(queryKeyStr);
+            queryClient.setQueryData(queryKey, data);
+          },
+        );
       }
 
       // Call original onError if provided
-      options.onError?.(err, variables, context, undefined);
+      customOnError?.(err, variables, safeContext);
     },
     onSettled: (data, error, variables, context) => {
+      const safeContext: SmartMutationContext = context ?? {};
       // Invalidate and refetch
       invalidateQueries.forEach((queryKey) => {
         queryClient.invalidateQueries({ queryKey });
       });
 
       // Call original onSettled if provided
-      options.onSettled?.(data, error, variables, context, undefined);
+      customOnSettled?.(data, error ?? null, variables, safeContext);
     },
   });
 }
@@ -125,7 +163,6 @@ export function useInfiniteScroll<TData>({
   initialPage = 1,
   pageSize = 20,
   staleTime = 5 * 60 * 1000,
-  getNextPageParam: customGetNextPageParam,
 }: {
   key: QueryKey;
   fetcher: (
@@ -139,7 +176,6 @@ export function useInfiniteScroll<TData>({
   initialPage?: number;
   pageSize?: number;
   staleTime?: number;
-  getNextPageParam?: (lastPage: any, allPages: any[]) => number | undefined;
 }) {
   const result = useQuery({
     queryKey: [...key, "infinite"],
@@ -180,7 +216,7 @@ export function useInfiniteScroll<TData>({
     const lastPage = result.data.pages.length;
     const nextPage = initialPage + lastPage;
 
-    const pageData = await fetcher(nextPage, pageSize);
+    await fetcher(nextPage, pageSize);
 
     result.refetch();
   }, [result.data?.pages, result, fetcher, initialPage, pageSize]);
@@ -230,7 +266,7 @@ export function useCacheUtils() {
   );
 
   const setData = useCallback(
-    (key: QueryKey, data: any) => {
+    (key: QueryKey, data: unknown) => {
       queryClient.setQueryData(key, data);
     },
     [queryClient],

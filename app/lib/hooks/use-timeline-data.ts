@@ -132,14 +132,14 @@ export function useFilteredTimeline(
     // Filter by types
     if (filters?.types && filters.types.length > 0) {
       filtered = filtered.filter((event) =>
-        filters.types!.includes(event.type),
+        filters.types?.includes(event.type),
       );
     }
 
     // Filter by status
     if (filters?.status && filters.status.length > 0) {
       filtered = filtered.filter(
-        (event) => event.status && filters.status!.includes(event.status),
+        (event) => event.status && filters.status?.includes(event.status),
       );
     }
 
