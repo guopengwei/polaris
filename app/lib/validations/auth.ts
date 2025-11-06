@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+import { signUpRoleSchema } from "~/lib/constants/roles";
+
 type passwordSchemaType = z.infer<typeof passwordSchema>;
 
 interface PasswordConfirmationInput {
@@ -64,6 +66,7 @@ export const signUpSchema = z.object({
     .string({ message: "Name is required." })
     .min(3, "Name must be at least 3 characters long.")
     .trim(),
+  role: signUpRoleSchema,
 });
 
 export const forgetPasswordSchema = z.object({

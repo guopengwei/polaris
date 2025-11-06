@@ -9,6 +9,7 @@ import {
   expect,
   it,
 } from "vitest";
+import { CAREGIVER_ROLE_VALUES } from "~/lib/constants/roles";
 import {
   messages,
   messageThreads,
@@ -79,7 +80,7 @@ describe("messaging service", () => {
         name: "Test Caregiver",
         emailVerified: true,
         image: null,
-        role: "caregiver",
+        role: DEFAULT_CAREGIVER_ROLE,
         banned: false,
         banReason: null,
         banExpires: null,
@@ -432,3 +433,4 @@ describe("messaging service", () => {
     ).rejects.toThrow("not part of this relationship");
   });
 });
+const DEFAULT_CAREGIVER_ROLE = CAREGIVER_ROLE_VALUES[0];

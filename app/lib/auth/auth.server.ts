@@ -1,18 +1,23 @@
 import { env as runtimeEnv } from "cloudflare:workers";
 import { type BetterAuthOptions, betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
+import { createFieldAttribute } from "better-auth/db";
 import { admin } from "better-auth/plugins";
 import { cache } from "react";
+import { userRoleSchema } from "~/lib/constants/roles";
 import { db } from "~/lib/database/db.server";
 import { env as appEnv, isDevelopment, isProduction } from "~/lib/env.server";
 import adminDefaults from "./admin-defaults.json";
+
+// biome-ignore lint/suspicious/noExplicitAny: Better Auth types expect a ZodType interface here
+const roleValidator = userRoleSchema as unknown as any;
 
 const options = {
   baseURL: appEnv.BETTER_AUTH_URL,
   trustedOrigins: [appEnv.BETTER_AUTH_URL],
   plugins: [
     admin({
-      defaultRole: "user",
+      defaultRole: "patient",
       adminRoles: ["admin"],
       adminUserIds: [adminDefaults.id],
       impersonationSessionDuration: 60 * 60 * 24, // 1 day
@@ -67,6 +72,15 @@ const options = {
     },
   },
   user: {
+    additionalFields: {
+      role: createFieldAttribute("string", {
+        required: true,
+        validator: {
+          input: roleValidator,
+          output: roleValidator,
+        },
+      }),
+    },
     deleteUser: {
       enabled: true,
       afterDelete: async (user) => {

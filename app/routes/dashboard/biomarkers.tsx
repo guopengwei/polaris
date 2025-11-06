@@ -12,6 +12,7 @@ import {
   Await,
   data,
   href,
+  redirect,
   useFetcher,
   useRevalidator,
   useRouteLoaderData,
@@ -52,6 +53,7 @@ import {
   TableHeader,
   TableRow,
 } from "~/components/ui/table";
+import { isPatientRole } from "~/lib/constants/roles";
 import { composeBiomarkerSummary } from "~/lib/patient-insights/summaries";
 import {
   createBiomarkerReading,
@@ -94,6 +96,9 @@ export const handle = {
 
 export async function loader(_: Route.LoaderArgs) {
   const { user } = requireUser();
+  if (!isPatientRole(user.role)) {
+    throw redirect("/dashboard/caregiver");
+  }
   return data({
     biomarkersPromise: getPatientBiomarkers(user.id, { limit: 200 }),
   });
@@ -101,6 +106,9 @@ export async function loader(_: Route.LoaderArgs) {
 
 export async function action({ request }: Route.ActionArgs) {
   const { user } = requireUser();
+  if (!isPatientRole(user.role)) {
+    throw redirect("/dashboard/caregiver");
+  }
   const formData = await request.formData();
   const submission = parseWithZod(formData, { schema: biomarkerEntrySchema });
 

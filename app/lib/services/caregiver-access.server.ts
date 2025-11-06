@@ -73,7 +73,7 @@ export async function inviteCaregiver({
       email: trimmedEmail,
       name: trimmedEmail.split("@")[0] ?? "Caregiver",
       emailVerified: false,
-      role: "caregiver",
+      role: "caregiver_support",
       banned: false,
       banReason: null,
       banExpires: null,

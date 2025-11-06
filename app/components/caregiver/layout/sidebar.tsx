@@ -6,7 +6,7 @@ import {
   UsersIcon,
 } from "lucide-react";
 import type { ComponentProps } from "react";
-import { href, NavLink, useMatch } from "react-router";
+import { NavLink, useMatch } from "react-router";
 
 import { AppLogo } from "~/components/app-logo";
 import {
@@ -32,7 +32,7 @@ type NavItem = {
 const navItems: NavItem[] = [
   {
     label: "Overview",
-    to: href("/dashboard"),
+    to: "/dashboard/caregiver",
     icon: LayoutDashboardIcon,
     end: true,
   },

@@ -11,6 +11,7 @@ import {
   Await,
   data,
   href,
+  redirect,
   useFetcher,
   useRevalidator,
   useRouteLoaderData,
@@ -46,6 +47,7 @@ import {
   SelectValue,
 } from "~/components/ui/select";
 import { Skeleton } from "~/components/ui/skeleton";
+import { isPatientRole } from "~/lib/constants/roles";
 import {
   capitalize,
   composeSelfReportSummary,
@@ -93,6 +95,9 @@ export const handle = {
 
 export async function loader(_: Route.LoaderArgs) {
   const { user } = requireUser();
+  if (!isPatientRole(user.role)) {
+    throw redirect("/dashboard/caregiver");
+  }
   return data({
     reportsPromise: getPatientSelfReports(user.id, { limit: 120 }),
   });
@@ -100,6 +105,9 @@ export async function loader(_: Route.LoaderArgs) {
 
 export async function action({ request }: Route.ActionArgs) {
   const { user } = requireUser();
+  if (!isPatientRole(user.role)) {
+    throw redirect("/dashboard/caregiver");
+  }
   const formData = await request.formData();
   const submission = parseWithZod(formData, { schema: selfReportEntrySchema });
 

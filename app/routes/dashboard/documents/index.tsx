@@ -1,4 +1,4 @@
-import { data } from "react-router";
+import { data, redirect } from "react-router";
 import { DocumentsClient } from "~/components/documents/documents-client";
 import {
   Card,
@@ -7,6 +7,7 @@ import {
   CardHeader,
   CardTitle,
 } from "~/components/ui/card";
+import { isPatientRole } from "~/lib/constants/roles";
 import { requireUser } from "~/middlewares/auth-guard";
 import type { Route } from "./+types/index";
 
@@ -17,12 +18,15 @@ export const handle = {
 };
 
 export async function loader({ request }: Route.LoaderArgs) {
-  const user = requireUser();
+  const session = requireUser();
+  if (!session.user || !isPatientRole(session.user.role)) {
+    throw redirect("/dashboard/caregiver");
+  }
   const sp = new URL(request.url).searchParams;
   const status = sp.get("status");
 
   return data({
-    patientId: user.user?.id || "",
+    patientId: session.user.id,
     initialStatus: status ?? "all",
   });
 }

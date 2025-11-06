@@ -8,6 +8,7 @@ import {
   text,
   uniqueIndex,
 } from "drizzle-orm/sqlite-core";
+import { USER_ROLE_VALUES } from "~/lib/constants/roles";
 
 // ---------------------------------------------------------------------------
 // Better Auth core tables
@@ -21,9 +22,7 @@ export const user = sqliteTable(
     email: text("email").notNull().unique(),
     emailVerified: integer("emailVerified", { mode: "boolean" }).notNull(),
     image: text("image"),
-    role: text("role", { enum: ["patient", "caregiver", "admin"] })
-      .notNull()
-      .default("patient"),
+    role: text("role", { enum: USER_ROLE_VALUES }).notNull(),
     banned: integer("banned", { mode: "boolean" }).notNull().default(false),
     banReason: text("banReason"),
     banExpires: integer("banExpires", { mode: "timestamp" }),

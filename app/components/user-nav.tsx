@@ -15,6 +15,7 @@ import {
   DropdownMenuTrigger,
 } from "~/components/ui/dropdown-menu";
 import { useAuthUser } from "~/hooks/use-auth-user";
+import { getRoleDisplayName, isValidUserRole } from "~/lib/constants/roles";
 import { getAvatarUrl } from "~/lib/utils";
 import { Button } from "./ui/button";
 
@@ -26,6 +27,9 @@ export function UserNav() {
   const initials = user?.name?.slice(0, 2);
   const alt = user?.name ?? "User avatar";
   const avatar = avatarUrl || placeholderUrl;
+  const roleLabel = isValidUserRole(user.role)
+    ? getRoleDisplayName(user.role)
+    : undefined;
 
   return (
     <DropdownMenu>
@@ -51,6 +55,11 @@ export function UserNav() {
               <span className="truncate text-muted-foreground text-xs">
                 {user.email}
               </span>
+              {roleLabel ? (
+                <span className="truncate text-[10px] text-muted-foreground uppercase tracking-wide">
+                  {roleLabel}
+                </span>
+              ) : null}
             </div>
           </div>
         </DropdownMenuLabel>

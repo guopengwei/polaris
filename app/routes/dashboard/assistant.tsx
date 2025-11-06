@@ -32,6 +32,7 @@ import {
   CardTitle,
 } from "~/components/ui/card";
 import { estimateTokenUsage } from "~/lib/assistant/token-estimator";
+import { isPatientRole } from "~/lib/constants/roles";
 import {
   type AssistantChatMessage,
   type AssistantPromptSuggestion,
@@ -104,6 +105,9 @@ export const handle = {
 
 export async function loader({ request }: LoaderFunctionArgs) {
   const { user } = requireUser();
+  if (!isPatientRole(user.role)) {
+    throw redirect("/dashboard/caregiver");
+  }
   const url = new URL(request.url);
   const requestedSessionId = url.searchParams.get("sessionId");
 
@@ -113,7 +117,7 @@ export async function loader({ request }: LoaderFunctionArgs) {
     fetchAssistantContext(user.id),
   ]);
 
-  const suggestions = generatePromptSuggestions(context);
+  const suggestions = generatePromptSuggestions(context, "patient");
 
   const firstDocument = context.documents.at(0) ?? null;
 
@@ -160,6 +164,9 @@ export async function loader({ request }: LoaderFunctionArgs) {
 
 export async function action({ request }: ActionFunctionArgs) {
   const { user } = requireUser();
+  if (!isPatientRole(user.role)) {
+    throw redirect("/dashboard/caregiver");
+  }
   const formData = await request.formData();
   const intent = String(formData.get("_intent") ?? "");
 

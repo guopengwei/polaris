@@ -9,7 +9,13 @@ import {
 import type { ReactNode } from "react";
 import { useMemo } from "react";
 import type { LoaderFunctionArgs, MetaFunction } from "react-router";
-import { data, useNavigate, useRouteLoaderData, useSubmit } from "react-router";
+import {
+  data,
+  redirect,
+  useNavigate,
+  useRouteLoaderData,
+  useSubmit,
+} from "react-router";
 import { toast } from "sonner";
 
 import { ProgressRing } from "~/components/patient/progress-ring";
@@ -18,6 +24,7 @@ import { Badge } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "~/components/ui/card";
 import { Separator } from "~/components/ui/separator";
+import { isPatientRole } from "~/lib/constants/roles";
 import {
   computeGuidelineStats,
   type GuidelineAssessment,
@@ -58,6 +65,9 @@ export const handle = {
 
 export async function loader(_: LoaderFunctionArgs) {
   const { user } = requireUser();
+  if (!isPatientRole(user.role)) {
+    throw redirect("/dashboard/caregiver");
+  }
   const assessments = await getGuidelineAssessments(user.id);
   const stats = computeGuidelineStats(assessments);
 

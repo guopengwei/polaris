@@ -7,7 +7,7 @@ import {
   UsersIcon,
 } from "lucide-react";
 import { type ReactNode, Suspense, useMemo } from "react";
-import { Await, data, href, Link } from "react-router";
+import { Await, data, href, Link, redirect } from "react-router";
 
 import { AiTipBadge } from "~/components/patient/ai-tip-badge";
 import { AssistantSummaryCard } from "~/components/patient/assistant-summary-card";
@@ -21,6 +21,7 @@ import {
   CardTitle,
 } from "~/components/ui/card";
 import { Skeleton } from "~/components/ui/skeleton";
+import { isPatientRole } from "~/lib/constants/roles";
 import {
   composeBiomarkerSummary,
   composeSelfReportSummary,
@@ -42,6 +43,9 @@ export const handle = {
 
 export async function loader(_: Route.LoaderArgs) {
   const { user } = requireUser();
+  if (!isPatientRole(user.role)) {
+    throw redirect("/dashboard/caregiver");
+  }
   return data({ overviewPromise: getPatientDashboardOverview(user.id) });
 }
 

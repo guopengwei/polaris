@@ -1,3 +1,10 @@
+import {
+  type CaregiverRole,
+  isCaregiverRole,
+  isPatientRole,
+  isValidUserRole,
+  type UserRole,
+} from "~/lib/constants/roles";
 import { hasCaregiverAccess } from "~/lib/services/caregiver-access.server";
 
 /**
@@ -6,9 +13,12 @@ import { hasCaregiverAccess } from "~/lib/services/caregiver-access.server";
  */
 export function assertPatient(user: {
   id: string;
-  role: string;
-}): asserts user is { id: string; role: "patient" } {
-  if (user.role !== "patient") {
+  role: unknown;
+}): asserts user is {
+  id: string;
+  role: "patient";
+} {
+  if (!isPatientRole(user.role)) {
     throw new Error("This action is only available to patients.");
   }
 }
@@ -19,9 +29,9 @@ export function assertPatient(user: {
  */
 export function assertCaregiver(user: {
   id: string;
-  role: string;
-}): asserts user is { id: string; role: "caregiver" } {
-  if (user.role !== "caregiver") {
+  role: unknown;
+}): asserts user is { id: string; role: CaregiverRole } {
+  if (!isCaregiverRole(user.role)) {
     throw new Error("This action is only available to caregivers.");
   }
 }
@@ -69,21 +79,25 @@ export async function assertPatientDataAccess({
   patientId,
 }: {
   userId: string;
-  userRole: string;
+  userRole: unknown;
   patientId: string;
 }): Promise<void> {
+  const normalizedRole: UserRole = isValidUserRole(userRole)
+    ? userRole
+    : "patient";
+
   // Admins have access to all data
-  if (userRole === "admin") {
+  if (normalizedRole === "admin") {
     return;
   }
 
   // Patients have access to their own data
-  if (userRole === "patient" && userId === patientId) {
+  if (isPatientRole(normalizedRole) && userId === patientId) {
     return;
   }
 
   // Caregivers need accepted access
-  if (userRole === "caregiver") {
+  if (isCaregiverRole(normalizedRole)) {
     const hasAccess = await hasCaregiverAccess({
       patientId,
       caregiverId: userId,
@@ -106,7 +120,7 @@ export async function canAccessPatientData({
   patientId,
 }: {
   userId: string;
-  userRole: string;
+  userRole: unknown;
   patientId: string;
 }): Promise<boolean> {
   try {

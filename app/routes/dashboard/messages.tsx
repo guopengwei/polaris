@@ -23,6 +23,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "~/components/ui/card";
 import { RouteErrorBoundary } from "~/components/ui/error-boundary";
 import { Separator } from "~/components/ui/separator";
 import { Textarea } from "~/components/ui/textarea";
+import { toCareRole } from "~/lib/constants/roles";
 import type {
   Message,
   MessageThreadWithParticipants,
@@ -63,7 +64,7 @@ export async function loader({ request }: LoaderFunctionArgs) {
   const relationshipId = url.searchParams.get("relationshipId");
   const threadId = url.searchParams.get("threadId");
 
-  const userRole = user.role === "patient" ? "patient" : "caregiver";
+  const userRole = toCareRole(user.role);
 
   // Get all threads for the user
   const threads = await getUserThreads({
@@ -139,7 +140,7 @@ export async function action({ request }: ActionFunctionArgs) {
       return data({ error: "Invalid request" }, { status: 400 });
     }
 
-    const senderRole = user.role === "patient" ? "patient" : "caregiver";
+    const senderRole = toCareRole(user.role);
 
     try {
       await sendMessage({

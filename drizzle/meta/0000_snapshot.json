@@ -1,7 +1,7 @@
 {
   "version": "6",
   "dialect": "sqlite",
-  "id": "f09d64cf-0b7d-40a7-adfe-93506f012c61",
+  "id": "b41fa04b-cb0e-4540-9762-8d130e00f1bb",
   "prevId": "00000000-0000-0000-0000-000000000000",
   "tables": {
     "account": {
@@ -6066,8 +6066,7 @@
           "type": "text",
           "primaryKey": false,
           "notNull": true,
-          "autoincrement": false,
-          "default": "'patient'"
+          "autoincrement": false
         },
         "banned": {
           "name": "banned",

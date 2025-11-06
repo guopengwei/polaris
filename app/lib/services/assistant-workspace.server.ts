@@ -5,6 +5,7 @@ import {
   getRoleAwarePromptSuggestions,
 } from "~/lib/assistant/prompts";
 import { estimateTokenCount } from "~/lib/assistant/token-estimator";
+import { mapCarePersonaToUserRole, type UserRole } from "~/lib/constants/roles";
 import { db } from "~/lib/database/db.server";
 import {
   assistantMessages,
@@ -236,7 +237,7 @@ export async function createAssistantSessionRecord(
   }
 
   const welcomeMessage = buildRoleAwareWelcomeMessage(
-    actorRole,
+    mapCarePersonaToUserRole(actorRole),
     now,
     patientName,
   );
@@ -357,10 +358,10 @@ export async function fetchAssistantContext(
 
 export function generatePromptSuggestions(
   context: AssistantWorkspaceContext,
-  userRole?: "patient" | "caregiver",
+  userRole?: UserRole,
 ): AssistantPromptSuggestion[] {
   // Use role-aware suggestions from prompts module
-  const baseSuggestions = getRoleAwarePromptSuggestions(userRole || "patient");
+  const baseSuggestions = getRoleAwarePromptSuggestions(userRole ?? "patient");
 
   const suggestions: AssistantPromptSuggestion[] = [...baseSuggestions];
 

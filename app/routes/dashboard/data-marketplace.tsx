@@ -12,7 +12,7 @@ import {
 } from "lucide-react";
 import { useId, useMemo, useState } from "react";
 import type { LoaderFunctionArgs, MetaFunction } from "react-router";
-import { data, useNavigate, useRouteLoaderData } from "react-router";
+import { data, redirect, useNavigate, useRouteLoaderData } from "react-router";
 import { toast } from "sonner";
 
 import { WorkspaceActionCard } from "~/components/patient/workspace/workspace-action-card";
@@ -33,6 +33,7 @@ import {
 import { Label } from "~/components/ui/label";
 import type { StatusBadgeProps } from "~/components/ui/status-badge";
 import { StatusBadge } from "~/components/ui/status-badge";
+import { isPatientRole } from "~/lib/constants/roles";
 import {
   type CampaignConsent,
   type DataExportRecord,
@@ -102,6 +103,9 @@ function resolveStatusBadge(status: string): StatusVariant {
 
 export async function loader(_: LoaderFunctionArgs) {
   const { user } = requireUser();
+  if (!isPatientRole(user.role)) {
+    throw redirect("/dashboard/caregiver");
+  }
   const snapshot = await getMarketplaceSnapshot(user.id);
 
   return data<LoaderData>({

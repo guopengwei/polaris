@@ -16,6 +16,7 @@ import {
   getPromptTemplate,
   getRoleAwarePromptSuggestions,
 } from "~/lib/assistant/prompts";
+import { CAREGIVER_ROLE_VALUES } from "~/lib/constants/roles";
 import {
   assistantMessages,
   assistantSessions,
@@ -83,7 +84,7 @@ describe("assistant role awareness", () => {
         name: "Jane Caregiver",
         emailVerified: true,
         image: null,
-        role: "caregiver",
+        role: DEFAULT_CAREGIVER_ROLE,
         banned: false,
         banReason: null,
         banExpires: null,
@@ -123,7 +124,7 @@ describe("assistant role awareness", () => {
     });
 
     it("returns caregiver template", () => {
-      const template = getPromptTemplate("caregiver");
+      const template = getPromptTemplate(DEFAULT_CAREGIVER_ROLE);
 
       expect(template.systemPrompt).toContain("caregiver");
       expect(template.systemPrompt).toContain("monitoring");
@@ -152,7 +153,7 @@ describe("assistant role awareness", () => {
 
     it("generates caregiver welcome message with patient name", () => {
       const message = buildRoleAwareWelcomeMessage(
-        "caregiver",
+        DEFAULT_CAREGIVER_ROLE,
         new Date("2025-01-15"),
         "John Doe",
       );
@@ -174,7 +175,7 @@ describe("assistant role awareness", () => {
 
     it("generates caregiver system prompt with patient context", () => {
       const prompt = buildRoleAwareSystemPrompt(
-        "caregiver",
+        DEFAULT_CAREGIVER_ROLE,
         "John Doe",
         "Spouse",
       );
@@ -198,7 +199,7 @@ describe("assistant role awareness", () => {
     });
 
     it("provides caregiver-specific suggestions", () => {
-      const suggestions = getRoleAwarePromptSuggestions("caregiver");
+      const suggestions = getRoleAwarePromptSuggestions(DEFAULT_CAREGIVER_ROLE);
 
       expect(suggestions.length).toBeGreaterThan(0);
       expect(suggestions.some((s) => s.title.includes("status"))).toBe(true);
@@ -353,3 +354,4 @@ describe("assistant role awareness", () => {
     });
   });
 });
+const DEFAULT_CAREGIVER_ROLE = CAREGIVER_ROLE_VALUES[0];

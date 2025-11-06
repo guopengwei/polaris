@@ -1,9 +1,13 @@
+import {
+  getRolePersona,
+  isCaregiverRole,
+  type UserRole,
+} from "~/lib/constants/roles";
+
 /**
  * Role-specific prompt templates for the AI assistant.
  * These templates adjust the assistant's persona, tone, and focus based on the user's role.
  */
-
-export type UserRole = "patient" | "caregiver" | "admin";
 
 export type PromptTemplate = {
   systemPrompt: string;
@@ -162,7 +166,9 @@ What would you like to review? (last updated {date})`,
  * Get the appropriate prompt template for a given user role.
  */
 export function getPromptTemplate(role: UserRole): PromptTemplate {
-  switch (role) {
+  const persona = getRolePersona(role);
+
+  switch (persona) {
     case "patient":
       return PATIENT_PROMPT_TEMPLATE;
     case "caregiver":
@@ -208,7 +214,7 @@ export function buildRoleAwareSystemPrompt(
   let prompt = template.systemPrompt;
 
   // Add patient context for caregiver role
-  if (role === "caregiver" && patientName) {
+  if (isCaregiverRole(role) && patientName) {
     prompt += `\n\nPatient context:
 - Patient name: ${patientName}`;
 
@@ -232,7 +238,7 @@ export function getRoleAwarePromptSuggestions(role: UserRole): Array<{
   title: string;
   prompt: string;
 }> {
-  if (role === "caregiver") {
+  if (isCaregiverRole(role)) {
     return [
       {
         id: "status-update",

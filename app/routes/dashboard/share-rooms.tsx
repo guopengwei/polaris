@@ -13,6 +13,7 @@ import type {
 } from "react-router";
 import {
   data,
+  redirect,
   useFetcher,
   useRevalidator,
   useRouteLoaderData,
@@ -27,6 +28,7 @@ import { Checkbox } from "~/components/ui/checkbox";
 import { Input } from "~/components/ui/input";
 import { Label } from "~/components/ui/label";
 import { Separator } from "~/components/ui/separator";
+import { isPatientRole } from "~/lib/constants/roles";
 import {
   getShareRooms,
   inviteShareRoomMember,
@@ -65,6 +67,9 @@ export const handle = {
 
 export async function loader(_: LoaderFunctionArgs) {
   const { user } = requireUser();
+  if (!isPatientRole(user.role)) {
+    throw redirect("/dashboard/caregiver");
+  }
   const rooms = await getShareRooms(user.id);
 
   return data<LoaderData>({
@@ -77,6 +82,9 @@ export async function loader(_: LoaderFunctionArgs) {
 
 export async function action({ request }: ActionFunctionArgs) {
   const { user } = requireUser();
+  if (!isPatientRole(user.role)) {
+    throw redirect("/dashboard/caregiver");
+  }
   const formData = await request.formData();
   const intent = formData.get("_intent");
 

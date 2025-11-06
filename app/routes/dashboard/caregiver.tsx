@@ -1,0 +1,356 @@
+import { formatDistanceToNowStrict, parseISO } from "date-fns";
+import { CalendarClockIcon, CheckCircle2Icon, UsersIcon } from "lucide-react";
+import { useMemo } from "react";
+import type { LoaderFunctionArgs, MetaFunction } from "react-router";
+import { data, Link, redirect } from "react-router";
+
+import { Badge } from "~/components/ui/badge";
+import { Button } from "~/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "~/components/ui/card";
+import { Separator } from "~/components/ui/separator";
+import { isCaregiverRole, toCareRole } from "~/lib/constants/roles";
+import {
+  type CaregiverRelationshipWithUsers,
+  getCaregiverPatients,
+} from "~/lib/services/caregiver-access.server";
+import {
+  getUserThreads,
+  type MessageThreadWithParticipants,
+} from "~/lib/services/messaging.server";
+import { requireUser } from "~/middlewares/auth-guard";
+
+type LoaderData = {
+  caregiver: {
+    id: string;
+    name: string;
+    email: string;
+  };
+  patients: CaregiverRelationshipWithUsers[];
+  threads: MessageThreadWithParticipants[];
+};
+
+export const meta: MetaFunction = () => [{ title: "Caregiver Overview" }];
+
+export const handle = {
+  breadcrumb: () => ({ label: "Overview", to: "/dashboard/caregiver" }),
+};
+
+export async function loader(_: LoaderFunctionArgs) {
+  const { user } = requireUser();
+  if (!isCaregiverRole(user.role)) {
+    throw redirect("/dashboard");
+  }
+
+  const [patients, threads] = await Promise.all([
+    getCaregiverPatients(user.id),
+    getUserThreads({
+      userId: user.id,
+      userRole: toCareRole(user.role),
+      includeArchived: false,
+    }),
+  ]);
+  return data<LoaderData>({
+    caregiver: {
+      id: user.id,
+      name: user.name ?? "Caregiver",
+      email: user.email,
+    },
+    patients,
+    threads,
+  });
+}
+
+export default function CaregiverOverviewRoute({
+  loaderData,
+}: {
+  loaderData: LoaderData;
+}) {
+  const { caregiver, patients, threads } = loaderData;
+  const stats = useMemo(
+    () => deriveCaregiverStats(patients, threads),
+    [patients, threads],
+  );
+
+  return (
+    <div className="space-y-6">
+      <Card className="border-primary/40 bg-primary/10">
+        <CardHeader className="space-y-2">
+          <CardTitle className="flex flex-wrap items-center gap-2 text-xl">
+            <UsersIcon className="size-5 text-primary" aria-hidden />
+            {`Welcome back, ${caregiver.name}!`}
+          </CardTitle>
+          <p className="text-muted-foreground text-sm leading-relaxed">
+            You’re supporting {stats.activeCount}{" "}
+            {stats.activeCount === 1 ? "patient" : "patients"} with active
+            access. Keep tabs on new updates, unread messages, and invitations
+            below.
+          </p>
+        </CardHeader>
+      </Card>
+
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <MetricCard
+          title="Active patients"
+          value={stats.activeCount}
+          description="Secure access granted"
+          icon={CheckCircle2Icon}
+        />
+        <MetricCard
+          title="Pending invitations"
+          value={stats.pendingCount}
+          description="Waiting for your response"
+          icon={CalendarClockIcon}
+        />
+        <MetricCard
+          title="Unread threads"
+          value={stats.unreadThreads}
+          description="Messages needing attention"
+          icon={UsersIcon}
+        />
+      </div>
+
+      <PatientSections
+        accepted={stats.accepted}
+        pending={stats.pending}
+        unreadThreads={stats.unreadThreadIds}
+      />
+    </div>
+  );
+}
+
+function MetricCard({
+  title,
+  value,
+  description,
+  icon: Icon,
+}: {
+  title: string;
+  value: number;
+  description: string;
+  icon: typeof UsersIcon;
+}) {
+  return (
+    <Card className="border-border/60 bg-card/80">
+      <CardContent className="flex items-center gap-3 py-6">
+        <div className="rounded-full border border-primary/50 bg-primary/10 p-2 text-primary">
+          <Icon className="size-5" aria-hidden />
+        </div>
+        <div className="space-y-1">
+          <p className="text-muted-foreground text-xs uppercase tracking-wide">
+            {title}
+          </p>
+          <p className="font-semibold text-2xl">{value}</p>
+          <p className="text-muted-foreground text-xs">{description}</p>
+        </div>
+      </CardContent>
+    </Card>
+  );
+}
+
+function PatientSections({
+  accepted,
+  pending,
+  unreadThreads,
+}: {
+  accepted: CaregiverRelationshipWithUsers[];
+  pending: CaregiverRelationshipWithUsers[];
+  unreadThreads: Set<string>;
+}) {
+  return (
+    <div className="grid gap-6 lg:grid-cols-2">
+      <Card className="border-border/70 bg-background">
+        <CardHeader className="flex flex-col gap-2">
+          <CardTitle className="flex items-center gap-2 font-semibold text-lg">
+            Active patients ({accepted.length})
+          </CardTitle>
+          <p className="text-muted-foreground text-sm">
+            Secure access granted and messaging enabled.
+          </p>
+        </CardHeader>
+        <CardContent className="grid gap-4">
+          {accepted.length === 0 ? (
+            <EmptyState
+              title="No active patients yet"
+              description="When patients accept your invitation, you’ll see them here."
+            />
+          ) : (
+            accepted.map((relationship) => (
+              <PatientRow
+                key={relationship.id}
+                relationship={relationship}
+                unreadThreads={unreadThreads}
+              />
+            ))
+          )}
+        </CardContent>
+      </Card>
+
+      <Card className="border-border/70 bg-background">
+        <CardHeader className="flex flex-col gap-2">
+          <CardTitle className="flex items-center gap-2 font-semibold text-lg">
+            Pending invitations ({pending.length})
+          </CardTitle>
+          <p className="text-muted-foreground text-sm">
+            Accept access to view their health updates and collaborate.
+          </p>
+        </CardHeader>
+        <CardContent className="grid gap-4">
+          {pending.length === 0 ? (
+            <EmptyState
+              title="All caught up"
+              description="You have no pending invitations right now."
+            />
+          ) : (
+            pending.map((relationship) => (
+              <PendingRow key={relationship.id} relationship={relationship} />
+            ))
+          )}
+        </CardContent>
+      </Card>
+    </div>
+  );
+}
+
+function PatientRow({
+  relationship,
+  unreadThreads,
+}: {
+  relationship: CaregiverRelationshipWithUsers;
+  unreadThreads: Set<string>;
+}) {
+  const hasUnread = unreadThreads.has(relationship.id);
+
+  return (
+    <div className="rounded-lg border border-border/60 bg-muted/20 p-4 shadow-xs">
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <p className="font-semibold text-sm">{relationship.patient.name}</p>
+          <p className="text-muted-foreground text-xs">
+            {relationship.patient.email}
+          </p>
+          {relationship.relationship ? (
+            <p className="mt-1 text-muted-foreground text-xs">
+              Relationship: {relationship.relationship}
+            </p>
+          ) : null}
+        </div>
+        <Badge variant={hasUnread ? "destructive" : "default"}>
+          {hasUnread ? "Unread messages" : "Up to date"}
+        </Badge>
+      </div>
+      <Separator className="my-3" />
+      <div className="flex flex-wrap items-center gap-3 text-muted-foreground text-xs">
+        <span>
+          Joined{" "}
+          {formatRelativeDate(
+            relationship.acceptedAt ?? relationship.updatedAt,
+          )}
+        </span>
+        <span>Invited {formatRelativeDate(relationship.invitedAt)}</span>
+      </div>
+      <div className="mt-4 flex flex-wrap gap-2">
+        <Button variant="secondary" size="sm" asChild>
+          <Link
+            to={`/dashboard/messages?relationshipId=${relationship.id}`}
+            prefetch="intent"
+          >
+            View messages
+          </Link>
+        </Button>
+        <Button variant="outline" size="sm" asChild>
+          <Link to={"/dashboard/patients"} prefetch="intent">
+            Manage access
+          </Link>
+        </Button>
+      </div>
+    </div>
+  );
+}
+
+function PendingRow({
+  relationship,
+}: {
+  relationship: CaregiverRelationshipWithUsers;
+}) {
+  return (
+    <div className="rounded-lg border border-border/60 border-dashed bg-muted/10 p-4">
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <p className="font-semibold text-sm">{relationship.patient.name}</p>
+          <p className="text-muted-foreground text-xs">
+            {relationship.patient.email}
+          </p>
+          {relationship.relationship ? (
+            <p className="mt-1 text-muted-foreground text-xs">
+              Relationship: {relationship.relationship}
+            </p>
+          ) : null}
+        </div>
+        <Badge variant="outline">Invitation pending</Badge>
+      </div>
+      <Separator className="my-3" />
+      <p className="text-muted-foreground text-xs">
+        Invited {formatRelativeDate(relationship.invitedAt)}
+      </p>
+      <div className="mt-4 flex flex-wrap gap-2">
+        <Button variant="default" size="sm" asChild>
+          <Link to={"/dashboard/patients"} prefetch="intent">
+            Review invitation
+          </Link>
+        </Button>
+      </div>
+    </div>
+  );
+}
+
+function EmptyState({
+  title,
+  description,
+}: {
+  title: string;
+  description: string;
+}) {
+  return (
+    <div className="rounded-lg border border-border/60 bg-muted/10 p-6 text-center">
+      <p className="font-medium text-sm">{title}</p>
+      <p className="mt-1 text-muted-foreground text-xs">{description}</p>
+    </div>
+  );
+}
+
+function deriveCaregiverStats(
+  patients: CaregiverRelationshipWithUsers[],
+  threads: MessageThreadWithParticipants[],
+) {
+  const accepted = patients.filter((p) => p.status === "accepted");
+  const pending = patients.filter((p) => p.status === "pending");
+  const unreadThreadIds = new Set(
+    threads
+      .filter((thread) => thread.unreadCountCaregiver > 0)
+      .map((thread) => thread.relationshipId),
+  );
+
+  return {
+    activeCount: accepted.length,
+    pendingCount: pending.length,
+    unreadThreads: unreadThreadIds.size,
+    unreadThreadIds,
+    accepted,
+    pending,
+  };
+}
+
+function formatRelativeDate(input: Date | string | number | null | undefined) {
+  if (!input) {
+    return "just now";
+  }
+  let date: Date;
+  if (input instanceof Date) {
+    date = input;
+  } else if (typeof input === "string") {
+    date = parseISO(input);
+  } else {
+    date = new Date(input);
+  }
+  return formatDistanceToNowStrict(date, { addSuffix: true });
+}

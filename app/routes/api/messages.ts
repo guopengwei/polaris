@@ -1,6 +1,6 @@
 import type { ActionFunctionArgs, LoaderFunctionArgs } from "react-router";
 import { data } from "react-router";
-
+import { toCareRole } from "~/lib/constants/roles";
 import {
   deleteMessage,
   getOrCreateThread,
@@ -65,7 +65,7 @@ export async function loader({ request }: LoaderFunctionArgs) {
 
   // Get all threads for user
   const includeArchived = url.searchParams.get("includeArchived") === "true";
-  const userRole = user.role === "patient" ? "patient" : "caregiver";
+  const userRole = toCareRole(user.role);
 
   try {
     const threads = await getUserThreads({
@@ -98,7 +98,7 @@ export async function action({ request }: ActionFunctionArgs) {
       );
     }
 
-    const senderRole = user.role === "patient" ? "patient" : "caregiver";
+    const senderRole = toCareRole(user.role);
 
     try {
       const message = await sendMessage({
@@ -124,7 +124,7 @@ export async function action({ request }: ActionFunctionArgs) {
       return data({ error: "Thread ID is required." }, { status: 400 });
     }
 
-    const userRole = user.role === "patient" ? "patient" : "caregiver";
+    const userRole = toCareRole(user.role);
 
     try {
       await markMessagesAsRead({
@@ -150,7 +150,7 @@ export async function action({ request }: ActionFunctionArgs) {
       return data({ error: "Thread ID is required." }, { status: 400 });
     }
 
-    const userRole = user.role === "patient" ? "patient" : "caregiver";
+    const userRole = toCareRole(user.role);
 
     try {
       await toggleThreadArchive({

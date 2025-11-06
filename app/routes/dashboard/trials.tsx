@@ -17,6 +17,7 @@ import type {
 } from "react-router";
 import {
   data,
+  redirect,
   useFetcher,
   useNavigate,
   useRouteLoaderData,
@@ -31,6 +32,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "~/components/ui/card";
 import { Checkbox } from "~/components/ui/checkbox";
 import { Label } from "~/components/ui/label";
 import { Separator } from "~/components/ui/separator";
+import { isPatientRole } from "~/lib/constants/roles";
 import {
   buildTrialShareSummary,
   computeTrialEligibilityStats,
@@ -96,6 +98,9 @@ export const handle = {
 
 export async function loader(_: LoaderFunctionArgs) {
   const { user } = requireUser();
+  if (!isPatientRole(user.role)) {
+    throw redirect("/dashboard/caregiver");
+  }
   const trials = await getPatientTrialMatches(user.id);
   const stats = computeTrialEligibilityStats(trials);
 
@@ -135,6 +140,9 @@ export async function loader(_: LoaderFunctionArgs) {
 
 export async function action({ request }: ActionFunctionArgs) {
   const { user } = requireUser();
+  if (!isPatientRole(user.role)) {
+    throw redirect("/dashboard/caregiver");
+  }
   const formData = await request.formData();
   const intent = formData.get("_intent");
 

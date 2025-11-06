@@ -8,6 +8,7 @@ import { CaregiverSidebar } from "~/components/caregiver/layout/sidebar";
 import { PatientHeader } from "~/components/patient/layout/header";
 import { PatientSidebar } from "~/components/patient/layout/sidebar";
 import { SidebarInset, SidebarProvider } from "~/components/ui/sidebar";
+import { isCaregiverRole } from "~/lib/constants/roles";
 import { db } from "~/lib/database/db.server";
 import {
   careTeamMembers,
@@ -28,7 +29,7 @@ export async function loader(_: Route.LoaderArgs) {
   const { user } = requireUser();
 
   // If user is a caregiver, load caregiver-specific data
-  if (user.role === "caregiver") {
+  if (isCaregiverRole(user.role)) {
     const patientCount = await db.query.patientCaregivers.findMany({
       where: eq(patientCaregivers.caregiverId, user.id),
     });

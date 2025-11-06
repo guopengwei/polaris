@@ -850,7 +850,7 @@ CREATE TABLE `user` (
 	`email` text NOT NULL,
 	`emailVerified` integer NOT NULL,
 	`image` text,
-	`role` text DEFAULT 'patient' NOT NULL,
+	`role` text NOT NULL,
 	`banned` integer DEFAULT false NOT NULL,
 	`banReason` text,
 	`banExpires` integer,

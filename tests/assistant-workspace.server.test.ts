@@ -105,7 +105,7 @@ describe("assistant workspace services", () => {
       ],
     };
 
-    const suggestions = generatePromptSuggestions(context);
+    const suggestions = generatePromptSuggestions(context, "patient");
     expect(suggestions).not.toHaveLength(0);
     expect(suggestions[0]?.id).toMatch(/^biomarker-/);
     expect(suggestions[0]?.prompt).toContain("WBC");

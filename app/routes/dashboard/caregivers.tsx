@@ -23,6 +23,7 @@ import { Input } from "~/components/ui/input";
 import { Label } from "~/components/ui/label";
 import { Separator } from "~/components/ui/separator";
 import { StatusBadge } from "~/components/ui/status-badge";
+import { isPatientRole } from "~/lib/constants/roles";
 import {
   type CaregiverRelationshipWithUsers,
   getPatientCaregivers,
@@ -55,7 +56,7 @@ export async function loader(_: LoaderFunctionArgs) {
   const { user } = requireUser();
 
   // Only patients can manage their caregivers via this route
-  if (user.role !== "patient") {
+  if (!isPatientRole(user.role)) {
     throw new Response("Not Found", { status: 404 });
   }
 
@@ -75,7 +76,7 @@ export async function action({ request }: ActionFunctionArgs) {
   const intent = formData.get("_intent");
 
   if (intent === "invite-caregiver") {
-    if (user.role !== "patient") {
+    if (!isPatientRole(user.role)) {
       return data(
         { error: "Only patients can invite caregivers." },
         { status: 403 },
@@ -196,7 +197,7 @@ export default function CaregiversRoute({
           id: "temp",
           name: inviteFetcher.formData.get("email") as string,
           email: inviteFetcher.formData.get("email") as string,
-          role: "caregiver" as const,
+          role: "caregiver_support" as const,
           emailVerified: false,
           image: null,
           banned: false,

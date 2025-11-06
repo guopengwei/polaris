@@ -1,6 +1,7 @@
 import type { ActionFunctionArgs } from "react-router";
 import { data } from "react-router";
 
+import { isCaregiverRole, isPatientRole } from "~/lib/constants/roles";
 import { assertPatient } from "~/lib/guards/caregiver-guards.server";
 import {
   acceptInvitation,
@@ -27,7 +28,7 @@ export async function action({ request }: ActionFunctionArgs) {
 
   if (actionType === "invite") {
     // Only patients can invite caregivers
-    assertPatient(user as { id: string; role: string });
+    assertPatient(user);
 
     const caregiverEmail = formData.get("caregiverEmail");
     const relationship = formData.get("relationship");
@@ -61,7 +62,7 @@ export async function action({ request }: ActionFunctionArgs) {
 
   if (actionType === "accept") {
     // Only caregivers can accept invitations
-    if (user.role !== "caregiver") {
+    if (!isCaregiverRole(user.role)) {
       return data(
         { error: "Only caregivers can accept invitations." },
         { status: 403 },
@@ -115,13 +116,13 @@ export async function action({ request }: ActionFunctionArgs) {
 export async function loader() {
   const { user } = requireUser();
 
-  if (user.role === "patient") {
+  if (isPatientRole(user.role)) {
     // Return list of caregivers for this patient
     const caregivers = await getPatientCaregivers(user.id);
     return data({ caregivers, patients: [] });
   }
 
-  if (user.role === "caregiver") {
+  if (isCaregiverRole(user.role)) {
     // Return list of patients this caregiver has access to
     const patients = await getCaregiverPatients(user.id);
     return data({ caregivers: [], patients });

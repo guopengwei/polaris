@@ -1,5 +1,5 @@
 import { CircleFadingPlusIcon } from "lucide-react";
-import { href, Link, Outlet } from "react-router";
+import { href, Link, Outlet, redirect } from "react-router";
 import { AppLogo } from "~/components/app-logo";
 import { ColorSchemeToggle } from "~/components/color-scheme-toggle";
 import { QueryClientProviderWrapper } from "~/components/providers/query-client-provider";
@@ -7,6 +7,7 @@ import { Button } from "~/components/ui/button";
 import { PageTransition } from "~/components/ui/page-transition";
 import { ToastProvider } from "~/components/ui/toast";
 import { UserNav } from "~/components/user-nav";
+import { isValidUserRole } from "~/lib/constants/roles";
 import { ThemeProvider } from "~/lib/hooks/use-theme";
 import { requireAuth, requireUser } from "~/middlewares/auth-guard";
 import type { Route } from "./+types/layout";
@@ -14,7 +15,14 @@ import type { Route } from "./+types/layout";
 export const middleware = [requireAuth];
 
 export async function loader(_: Route.LoaderArgs) {
-  return requireUser();
+  const session = requireUser();
+  const { user } = session;
+
+  if (!isValidUserRole(user.role)) {
+    throw redirect("/auth/complete-profile?reason=role_required");
+  }
+
+  return session;
 }
 
 export default function AuthenticatedLayout(_: Route.ComponentProps) {

@@ -9,6 +9,7 @@ import {
   expect,
   it,
 } from "vitest";
+import { CAREGIVER_ROLE_VALUES } from "~/lib/constants/roles";
 import { patientCaregivers, user } from "~/lib/database/schema";
 import {
   acceptInvitation,
@@ -78,7 +79,7 @@ describe("caregiver access service", () => {
       name: "Test Caregiver",
       emailVerified: true,
       image: null,
-      role: "caregiver",
+      role: DEFAULT_CAREGIVER_ROLE,
       banned: false,
       banReason: null,
       banExpires: null,
@@ -127,7 +128,7 @@ describe("caregiver access service", () => {
     });
 
     expect(newUser).toBeTruthy();
-    expect(newUser?.role).toBe("caregiver");
+    expect(newUser?.role).toBe(DEFAULT_CAREGIVER_ROLE);
   });
 
   it("allows caregiver to accept invitation", async () => {
@@ -291,3 +292,4 @@ describe("caregiver access service", () => {
     expect(access).toBe(false);
   });
 });
+const DEFAULT_CAREGIVER_ROLE = CAREGIVER_ROLE_VALUES[0];

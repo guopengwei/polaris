@@ -9,7 +9,7 @@ import {
   PrinterIcon,
 } from "lucide-react";
 import { Suspense, useId, useMemo, useState } from "react";
-import { Await, data, href } from "react-router";
+import { Await, data, href, redirect } from "react-router";
 
 import { Button } from "~/components/ui/button";
 import {
@@ -32,6 +32,7 @@ import {
   type TimelineEvent,
   TimelineVisualization,
 } from "~/components/ui/timeline-visualization";
+import { isPatientRole } from "~/lib/constants/roles";
 import {
   getPatientTimeline,
   type PatientTimelineEvent,
@@ -47,6 +48,9 @@ export const handle = {
 
 export async function loader(_: Route.LoaderArgs) {
   const { user } = requireUser();
+  if (!isPatientRole(user.role)) {
+    throw redirect("/dashboard/caregiver");
+  }
   return data({
     timelinePromise: getPatientTimeline(user.id, { limit: 120 }),
   });

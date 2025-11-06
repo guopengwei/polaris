@@ -13,6 +13,7 @@ import { Badge } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "~/components/ui/card";
 import { Separator } from "~/components/ui/separator";
+import { isCaregiverRole } from "~/lib/constants/roles";
 import {
   type CaregiverRelationshipWithUsers,
   getCaregiverPatients,
@@ -43,7 +44,7 @@ export async function loader(_: LoaderFunctionArgs) {
   const { user } = requireUser();
 
   // Only caregivers can access this route
-  if (user.role !== "caregiver") {
+  if (!isCaregiverRole(user.role)) {
     throw new Response("Not Found", { status: 404 });
   }
 

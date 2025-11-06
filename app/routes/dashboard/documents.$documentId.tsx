@@ -20,6 +20,7 @@ import {
   type FetcherWithComponents,
   href,
   Link,
+  redirect,
   useFetcher,
   useRevalidator,
 } from "react-router";
@@ -42,6 +43,7 @@ import {
   TableHeader,
   TableRow,
 } from "~/components/ui/table";
+import { isPatientRole } from "~/lib/constants/roles";
 import {
   DocumentActionError,
   type DocumentQueueEnv,
@@ -78,6 +80,9 @@ export const handle = {
 
 export async function loader({ params }: Route.LoaderArgs) {
   const { user } = requireUser();
+  if (!isPatientRole(user.role)) {
+    throw redirect("/dashboard/caregiver");
+  }
   const documentId = params.documentId;
 
   if (!documentId) {
@@ -102,6 +107,9 @@ type DocumentActionFetcher = FetcherWithComponents<DocumentActionResponse>;
 
 export async function action({ request, params, context }: Route.ActionArgs) {
   const { user } = requireUser();
+  if (!isPatientRole(user.role)) {
+    throw redirect("/dashboard/caregiver");
+  }
   const documentId = params.documentId;
 
   if (!documentId) {
