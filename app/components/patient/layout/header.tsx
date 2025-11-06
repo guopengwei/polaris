@@ -126,13 +126,13 @@ function CareModeToggle({
 }) {
   const modes: Array<{ id: "patient" | "caregiver"; label: string }> = [
     { id: "patient", label: "Patient view" },
-    { id: "caregiver", label: "Caregiver view" },
+    { id: "caregiver", label: "Support team view" },
   ];
 
   return (
     <fieldset className="inline-flex rounded-full border border-border/60 bg-background/60 p-1 text-xs shadow-sm">
       <legend className="sr-only">
-        Toggle between patient and caregiver view
+        Toggle between patient and support team view
       </legend>
       {modes.map((mode) => {
         const isActive = value === mode.id;
@@ -166,9 +166,9 @@ function CareTeamSummaryPill({
     <div className="inline-flex items-center gap-2 rounded-full border border-border/60 bg-muted/40 px-4 py-1.5 text-muted-foreground text-xs">
       <UsersIcon className="size-3.5" aria-hidden />
       <span className="font-medium text-foreground">Care circle</span>
-      <span>{summary.caregivers} caregivers</span>
+      <span>{summary.caregivers} support team members</span>
       <span aria-hidden>•</span>
-      <span>{summary.supportTeam} support team</span>
+      <span>{summary.supportTeam} clinical partners</span>
     </div>
   );
 }

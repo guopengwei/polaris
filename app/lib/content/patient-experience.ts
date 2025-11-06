@@ -2,7 +2,7 @@ export const LandingContent = {
   hero: {
     title: "A calmer companion for every cancer journey.",
     subtitle:
-      "Polaris gathers your records, highlights what needs attention, and keeps caregivers aligned so decisions feel grounded—not rushed.",
+      "Polaris gathers your records, highlights what needs attention, and keeps your support team aligned so decisions feel grounded—not rushed.",
     primaryCta: { label: "Sign in", to: "/auth/sign-in" },
     secondaryCta: { label: "Explore the journey", to: "#journey" },
     reassurance:
@@ -54,14 +54,14 @@ export const LandingContent = {
         stage: "04",
         title: "Share & decide together",
         description:
-          "Invite caregivers or support team members into a controlled workspace, or contribute anonymised data to research on your terms.",
+          "Invite support team members into a controlled workspace, or contribute anonymised data to research on your terms.",
         helper:
           "You choose who sees what—consent is granular, revocable, and logged.",
       },
     ],
   },
   careNetwork: {
-    heading: "Support for caregivers, too",
+    heading: "Support for your team, too",
     lead: "Cancer doesn’t happen to one person. Polaris keeps everyone aligned without creating more work for you.",
     points: [
       {
@@ -70,19 +70,22 @@ export const LandingContent = {
       },
       {
         title: "Private notes",
-        body: "Capture how you’re feeling, add questions, or record doctor advice—caregivers see only what you share.",
+        body: "Capture how you’re feeling, add questions, or record doctor advice—support team members see only what you share.",
       },
       {
         title: "Emergency clarity",
         body: "Print or export a one-page treatment overview for urgent visits or new specialists.",
       },
     ],
-    note: "Switch between patient and caregiver modes anytime. Polaris adapts language, suggestions, and alerts to match the role you’re in.",
+    note: "Switch between patient and support team modes anytime. Polaris adapts language, suggestions, and alerts to match the role you’re in.",
   },
   metrics: [
     { label: "Minutes saved before appointments", value: "36" },
     { label: "Documents translated into plain language", value: "1,200+" },
-    { label: "Caregivers invited to Polaris workspaces", value: "900+" },
+    {
+      label: "Support team members invited to Polaris workspaces",
+      value: "900+",
+    },
   ],
   trust: {
     heading: "Built to earn your trust",
@@ -113,7 +116,7 @@ export const LandingContent = {
       },
       {
         title: "Audit-ready history",
-        body: "Every document download, AI run, and caregiver share is logged so you can reference it or export it later.",
+        body: "Every document download, AI run, and support team share is logged so you can reference it or export it later.",
       },
       {
         title: "Transparent AI costs",

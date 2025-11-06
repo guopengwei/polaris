@@ -54,7 +54,7 @@ export async function inviteCaregiver({
 }): Promise<{ relationshipId: string; isNewCaregiver: boolean }> {
   const trimmedEmail = caregiverEmail.trim().toLowerCase();
   if (!trimmedEmail) {
-    throw new Error("Caregiver email is required.");
+    throw new Error("Support team member email is required.");
   }
 
   // Check if caregiver user exists
@@ -71,7 +71,7 @@ export async function inviteCaregiver({
     await db.insert(user).values({
       id: caregiverId,
       email: trimmedEmail,
-      name: trimmedEmail.split("@")[0] ?? "Caregiver",
+      name: trimmedEmail.split("@")[0] ?? "Support Team Member",
       emailVerified: false,
       role: "caregiver_support",
       banned: false,

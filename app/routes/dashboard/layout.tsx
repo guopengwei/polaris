@@ -88,7 +88,7 @@ export default function DashboardLayout({ loaderData }: Route.ComponentProps) {
         icon: <CalendarClockIcon className="size-4" aria-hidden />,
       },
       {
-        label: "Invite caregiver",
+        label: "Invite support team member",
         to: href("/settings/account"),
         icon: <UsersIcon className="size-4" aria-hidden />,
       },

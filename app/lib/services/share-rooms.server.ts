@@ -31,11 +31,11 @@ const ROOM_METADATA: Record<
   { label: string; description: string }
 > = {
   caregiver: {
-    label: "Caregiver room",
+    label: "Support team room",
     description: "Secure space for family members and friends supporting you.",
   },
   support: {
-    label: "Support room",
+    label: "Care staff room",
     description:
       "Invite medical professionals or support staff for care coordination.",
   },

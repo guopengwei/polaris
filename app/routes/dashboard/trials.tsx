@@ -83,7 +83,7 @@ const WIZARD_STEPS = [
     id: "share",
     title: "Share summary",
     description:
-      "Generate a briefing you can send to caregivers or clinicians.",
+      "Generate a briefing you can send to support team members or clinicians.",
   },
 ] as const;
 
@@ -774,7 +774,7 @@ function ShareStep({
           </CardTitle>
           <p className="text-muted-foreground text-sm leading-relaxed">
             Select which trials to highlight and generate a clipboard-ready
-            briefing for caregivers or clinicians.
+            briefing for support team members or clinicians.
           </p>
         </div>
         <div className="flex flex-wrap gap-2">

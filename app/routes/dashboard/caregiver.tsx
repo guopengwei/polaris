@@ -29,7 +29,7 @@ type LoaderData = {
   threads: MessageThreadWithParticipants[];
 };
 
-export const meta: MetaFunction = () => [{ title: "Caregiver Overview" }];
+export const meta: MetaFunction = () => [{ title: "Support Team Overview" }];
 
 export const handle = {
   breadcrumb: () => ({ label: "Overview", to: "/dashboard/caregiver" }),
@@ -52,7 +52,7 @@ export async function loader(_: LoaderFunctionArgs) {
   return data<LoaderData>({
     caregiver: {
       id: user.id,
-      name: user.name ?? "Caregiver",
+      name: user.name ?? "Support Team Member",
       email: user.email,
     },
     patients,

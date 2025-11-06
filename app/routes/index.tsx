@@ -1,8 +1,11 @@
 import {
   ArrowRightIcon,
+  BrainCircuitIcon,
   CheckCircleIcon,
+  FlaskConicalIcon,
   HeartHandshakeIcon,
   MessageSquareIcon,
+  SearchIcon,
   ShieldCheckIcon,
   SparklesIcon,
   UsersIcon,
@@ -17,28 +20,28 @@ import type { Route } from "./+types";
 
 const forPatients = [
   {
-    icon: HeartHandshakeIcon,
-    title: "Invite Your Care Team",
+    icon: BrainCircuitIcon,
+    title: "AI-Powered Research Analysis",
     description:
-      "Bring family and friends into your health journey. One-click invitations with full control over who sees what.",
+      "Our advanced AI continuously analyzes the latest research, clinical guidelines, and treatment options—working 24/7 to identify opportunities for better outcomes.",
   },
   {
-    icon: MessageSquareIcon,
-    title: "Stay Connected",
+    icon: FlaskConicalIcon,
+    title: "Smart Trial Matching",
     description:
-      "Secure messaging with your caregivers. Share updates, ask questions, and coordinate care—all in one place.",
+      "Get automatically matched with clinical trials that could offer better treatment options. Our AI evaluates your health profile against thousands of trials in real-time.",
+  },
+  {
+    icon: HeartHandshakeIcon,
+    title: "Your Support Team, Always There",
+    description:
+      "You're never alone in your journey. Invite family and friends to help navigate appointments, track treatments, and make informed decisions together.",
   },
   {
     icon: SparklesIcon,
-    title: "AI That Understands You",
+    title: "Your Personal Health Navigator",
     description:
-      "Your personal health assistant explains test results, preps you for appointments, and answers questions 24/7.",
-  },
-  {
-    icon: ShieldCheckIcon,
-    title: "Your Data, Your Control",
-    description:
-      "Track everything in one secure place. Upload documents, log symptoms, monitor biomarkers. You decide who has access.",
+      "An AI assistant that knows your complete health story—explains test results, prepares you for doctor visits, and helps you understand your treatment options.",
   },
 ];
 
@@ -57,7 +60,7 @@ const forCaregivers = [
   },
   {
     icon: SparklesIcon,
-    title: "AI Assistant for Caregivers",
+    title: "AI Assistant for Support Teams",
     description:
       "Get data-driven insights, trend analysis, and prep for doctor visits. Know what questions to ask.",
   },
@@ -72,21 +75,21 @@ const forCaregivers = [
 const testimonials = [
   {
     quote:
-      "Finally, a way to keep my sister updated without endless phone calls. She can see my lab results and we can message right in the app.",
+      "Polaris matched me with a clinical trial I never would have found on my own. The AI explained how it could help my specific case, and my family was there to help me make the decision. It gave us hope.",
     author: "Sarah M.",
     role: "Cancer Patient",
   },
   {
     quote:
-      "As a caregiver for my mom, Polaris helps me track her medications and symptoms. The AI assistant helps me understand what's normal and what needs attention.",
+      "The AI research analysis found a new treatment approach that my mom's doctor hadn't mentioned yet. We brought it to her appointment and it completely changed her treatment plan for the better.",
     author: "David L.",
-    role: "Family Caregiver",
+    role: "Supporting His Mother",
   },
   {
     quote:
-      "I can finally sleep knowing my dad's caregivers have access to his health info. The messaging feature means I'm always in the loop.",
+      "Every week, Polaris shows us the latest research relevant to my dad's condition. We feel empowered knowing we're not missing out on potentially life-changing treatments. The support team dashboard keeps our whole family informed.",
     author: "Jennifer K.",
-    role: "Daughter & Remote Caregiver",
+    role: "Daughter & Care Coordinator",
   },
 ];
 
@@ -95,13 +98,13 @@ const howItWorks = [
     step: "1",
     title: "Create Your Account",
     description:
-      "Sign up as a patient or caregiver. It takes less than 2 minutes.",
+      "Sign up as a patient or support team member. It takes less than 2 minutes.",
   },
   {
     step: "2",
     title: "Connect Your Care Team",
     description:
-      "Patients: Invite family, friends, or caregivers. Caregivers: Accept invitations from patients.",
+      "Patients: Invite family, friends, or support team members. Support team: Accept invitations from patients.",
   },
   {
     step: "3",
@@ -113,11 +116,13 @@ const howItWorks = [
 
 export const meta: Route.MetaFunction = () => {
   return [
-    { title: `${AppInfo.name} · Your Health, Your Care Team, Together` },
+    {
+      title: `${AppInfo.name} · Navigate Your Treatment Journey with AI & Support`,
+    },
     {
       name: "description",
       content:
-        "Empower patients and caregivers to coordinate care together. Secure messaging, AI assistance, and complete health tracking in one platform.",
+        "Advanced AI continuously analyzes the latest research and matches you with clinical trials. Combined with your support team, Polaris helps you find better treatment options and navigate your health journey with confidence.",
     },
   ];
 };
@@ -155,19 +160,21 @@ export default function LandingRoute() {
                 variant="outline"
                 className="mb-6 border-primary/50 bg-primary/5 text-primary"
               >
-                🎉 Now with Caregiver Support
+                AI-Driven Research & Trial Matching
               </Badge>
               <h1 className="mb-6 font-bold text-5xl leading-tight tracking-tight sm:text-6xl lg:text-7xl">
-                Your health journey,
+                Navigate your treatment journey
                 <br />
                 <span className="bg-gradient-to-r from-primary to-primary/60 bg-clip-text text-transparent">
-                  powered by your care team
+                  with confidence and hope
                 </span>
               </h1>
               <p className="mb-8 text-lg text-muted-foreground leading-relaxed sm:text-xl">
-                Polaris brings patients and caregivers together. Track health
-                data, message securely, and coordinate care—all in one
-                beautiful, easy-to-use platform.
+                Polaris combines advanced AI research analysis with your
+                dedicated support team to help you find better treatment
+                options. Our system continuously analyzes the latest clinical
+                research and matches you with trials that could change your
+                outcome.
               </p>
               <div className="flex flex-col items-center justify-center gap-4 sm:flex-row">
                 <Button size="lg" asChild className="w-full sm:w-auto">
@@ -211,11 +218,13 @@ export default function LandingRoute() {
                 For Patients
               </Badge>
               <h2 className="mb-4 font-bold text-3xl sm:text-4xl">
-                Take control of your health journey
+                We're here to help you find better treatment options
               </h2>
               <p className="mx-auto max-w-2xl text-lg text-muted-foreground">
-                Everything you need to manage your health and keep your loved
-                ones informed—in one secure place.
+                Combining cutting-edge AI research analysis with the support of
+                your loved ones, Polaris guides you through every step of your
+                treatment journey—from understanding your diagnosis to finding
+                clinical trials that could offer hope.
               </p>
             </div>
             <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
@@ -247,12 +256,130 @@ export default function LandingRoute() {
           </div>
         </section>
 
-        {/* For Caregivers Section */}
+        {/* AI System Highlight Section */}
+        <section className="px-4 py-20 sm:px-6 lg:px-8">
+          <div className="mx-auto max-w-7xl">
+            <div className="grid items-center gap-12 lg:grid-cols-2">
+              <div>
+                <Badge variant="outline" className="mb-4">
+                  Advanced AI Technology
+                </Badge>
+                <h2 className="mb-6 font-bold text-3xl sm:text-4xl">
+                  Our AI never stops working for you
+                </h2>
+                <div className="space-y-4 text-muted-foreground leading-relaxed">
+                  <p>
+                    While you focus on your health, our advanced AI system is
+                    constantly analyzing:
+                  </p>
+                  <ul className="space-y-3">
+                    <li className="flex items-start gap-3">
+                      <CheckCircleIcon className="mt-1 size-5 shrink-0 text-primary" />
+                      <span>
+                        <strong className="text-foreground">
+                          Latest Clinical Research:
+                        </strong>{" "}
+                        Scanning thousands of new studies daily to identify
+                        breakthrough treatments and emerging therapies
+                      </span>
+                    </li>
+                    <li className="flex items-start gap-3">
+                      <CheckCircleIcon className="mt-1 size-5 shrink-0 text-primary" />
+                      <span>
+                        <strong className="text-foreground">
+                          Clinical Trial Matching:
+                        </strong>{" "}
+                        Evaluating your health profile against active clinical
+                        trials to find opportunities that could offer better
+                        outcomes
+                      </span>
+                    </li>
+                    <li className="flex items-start gap-3">
+                      <CheckCircleIcon className="mt-1 size-5 shrink-0 text-primary" />
+                      <span>
+                        <strong className="text-foreground">
+                          Treatment Guidelines:
+                        </strong>{" "}
+                        Comparing your care plan against the latest clinical
+                        guidelines to ensure you're getting optimal treatment
+                      </span>
+                    </li>
+                    <li className="flex items-start gap-3">
+                      <CheckCircleIcon className="mt-1 size-5 shrink-0 text-primary" />
+                      <span>
+                        <strong className="text-foreground">
+                          Personalized Insights:
+                        </strong>{" "}
+                        Translating complex medical data into clear, actionable
+                        information tailored to your unique situation
+                      </span>
+                    </li>
+                  </ul>
+                </div>
+                <div className="mt-8">
+                  <Button size="lg" asChild>
+                    <Link to={href("/auth/sign-up")}>
+                      Experience AI-Powered Care
+                      <ArrowRightIcon className="ml-2 size-4" />
+                    </Link>
+                  </Button>
+                </div>
+              </div>
+              <div className="relative">
+                <div className="rounded-2xl border border-border/60 bg-gradient-to-br from-primary/5 via-background to-primary/10 p-8 shadow-lg">
+                  <div className="space-y-6">
+                    <div className="flex items-start gap-4 rounded-xl border border-border/60 bg-background p-4 shadow-sm">
+                      <div className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-primary/10">
+                        <SearchIcon className="size-5 text-primary" />
+                      </div>
+                      <div>
+                        <div className="mb-1 font-semibold text-foreground text-sm">
+                          Research Analysis
+                        </div>
+                        <div className="text-muted-foreground text-xs">
+                          Analyzing 12,847 new studies this week
+                        </div>
+                      </div>
+                    </div>
+                    <div className="flex items-start gap-4 rounded-xl border border-border/60 bg-background p-4 shadow-sm">
+                      <div className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-primary/10">
+                        <FlaskConicalIcon className="size-5 text-primary" />
+                      </div>
+                      <div>
+                        <div className="mb-1 font-semibold text-foreground text-sm">
+                          Trial Matching
+                        </div>
+                        <div className="text-muted-foreground text-xs">
+                          Found 3 relevant clinical trials for your profile
+                        </div>
+                      </div>
+                    </div>
+                    <div className="flex items-start gap-4 rounded-xl border border-border/60 bg-background p-4 shadow-sm">
+                      <div className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-primary/10">
+                        <BrainCircuitIcon className="size-5 text-primary" />
+                      </div>
+                      <div>
+                        <div className="mb-1 font-semibold text-foreground text-sm">
+                          Personalized Insights
+                        </div>
+                        <div className="text-muted-foreground text-xs">
+                          New treatment guideline update available
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* For Support Teams Section */}
         <section className="px-4 py-20 sm:px-6 lg:px-8">
           <div className="mx-auto max-w-7xl">
             <div className="mb-12 text-center">
               <Badge variant="outline" className="mb-4">
-                For Caregivers
+                For Support Teams
               </Badge>
               <h2 className="mb-4 font-bold text-3xl sm:text-4xl">
                 Support the ones you love with confidence
@@ -283,7 +410,7 @@ export default function LandingRoute() {
             <div className="mt-12 text-center">
               <Button size="lg" variant="outline" asChild>
                 <Link to={href("/auth/sign-up")}>
-                  Join as a Caregiver
+                  Join the Support Team
                   <ArrowRightIcon className="ml-2 size-4" />
                 </Link>
               </Button>
@@ -335,10 +462,11 @@ export default function LandingRoute() {
           <div className="mx-auto max-w-7xl">
             <div className="mb-16 text-center">
               <h2 className="mb-4 font-bold text-3xl sm:text-4xl">
-                Loved by patients and caregivers
+                Real stories of hope and better outcomes
               </h2>
               <p className="mx-auto max-w-2xl text-lg text-muted-foreground">
-                Real stories from real people using Polaris to coordinate care.
+                Patients and families who discovered new treatment options
+                through Polaris's AI-driven research and trial matching.
               </p>
             </div>
             <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
@@ -378,11 +506,12 @@ export default function LandingRoute() {
         <section className="bg-gradient-to-r from-primary/10 via-primary/5 to-primary/10 px-4 py-20 sm:px-6 lg:px-8">
           <div className="mx-auto max-w-4xl text-center">
             <h2 className="mb-6 font-bold text-3xl sm:text-4xl lg:text-5xl">
-              Ready to transform how you coordinate care?
+              Start your journey to better treatment options today
             </h2>
             <p className="mb-8 text-lg text-muted-foreground sm:text-xl">
-              Join thousands of patients and caregivers already using Polaris to
-              manage health together.
+              Join patients who are discovering new hope through AI-driven
+              research analysis and clinical trial matching—backed by the
+              support of their loved ones every step of the way.
             </p>
             <div className="flex flex-col items-center justify-center gap-4 sm:flex-row">
               <Button size="lg" asChild className="w-full sm:w-auto">
@@ -417,7 +546,8 @@ export default function LandingRoute() {
                 <span className="font-semibold text-lg">{AppInfo.name}</span>
               </div>
               <p className="text-muted-foreground text-sm">
-                Empowering patients and caregivers to coordinate care together.
+                Helping patients navigate their treatment journey with AI-driven
+                research and the support of loved ones.
               </p>
             </div>
             <div>
@@ -432,7 +562,7 @@ export default function LandingRoute() {
                 </li>
                 <li>
                   <Link to="#" className="hover:text-foreground">
-                    For Caregivers
+                    For Support Teams
                   </Link>
                 </li>
                 <li>

@@ -761,8 +761,8 @@ function EmptyState() {
           Start a conversation
         </p>
         <p>
-          Ask about documents, prep for upcoming visits, or request
-          caregiver-ready summaries.
+          Ask about documents, prep for upcoming visits, or request support
+          team-ready summaries.
         </p>
       </div>
     </div>

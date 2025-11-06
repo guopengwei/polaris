@@ -1,12 +1,14 @@
 # Polaris Web Platform
 
-Polaris delivers patient- and caregiver-facing workflows on Cloudflare Workers with a React Router front end. The repo pairs a multi-worker edge stack (notifications, payments, analytics) with a D1-backed API and Drizzle migrations.
+Polaris delivers patient- and support team-facing workflows on Cloudflare Workers with a React Router front end. The repo pairs a multi-worker edge stack (notifications, payments, analytics) with a D1-backed API and Drizzle migrations.
+
+> **Terminology note:** The product UI now uses the phrase “support team” wherever patients collaborate with others. Internal modules, database tables, and service names still use the historical `caregiver` label for continuity. When updating code, prefer the existing `caregiver*` identifiers unless there is a strong reason to migrate the underlying model.
 
 ## Recent Updates
 
-**Caregiver Model Refactor (Nov 2025)**: Transitioned from clinician-centric to caregiver-first model with:
-- Patient-caregiver relationships with invitation workflow
-- Secure messaging between patients and caregivers
+**Support Team Model (UI terminology refresh, Nov 2025)**: Transitioned the product copy from “caregiver” to “support team” while retaining existing caregiver-focused data structures:
+- Patient ↔ caregiver (support team) relationships with invitation workflow
+- Secure messaging between patients and their support team
 - Role-aware AI assistant with appropriate personas
 - Comprehensive access controls and authorization guards
 
@@ -14,24 +16,24 @@ See [REFACTOR_SUMMARY.md](./REFACTOR_SUMMARY.md) for complete implementation det
 
 ## Repository Layout
 - `app/`: Route modules, loaders, UI components, and co-located assets.
-  - `app/routes/dashboard/`: Patient and caregiver dashboards, including messaging and patient management.
-  - `app/components/caregiver/`: Caregiver-specific UI components (sidebar, layouts).
+- `app/routes/dashboard/`: Patient and caregiver (support team) dashboards, including messaging and patient management.
+- `app/components/caregiver/`: Support team-facing UI components (sidebar, layouts). Filenames retain the `caregiver` prefix for internal consistency.
   - `app/components/patient/`: Patient-specific UI components and workspace.
 - `app/lib/`: Shared server helpers (auth, database, bindings) plus `database/schema.ts`.
-  - `app/lib/services/`: Business logic (caregiver-access, messaging, assistant-workspace).
+- `app/lib/services/`: Business logic (caregiver-access, messaging, assistant-workspace).
   - `app/lib/guards/`: Authorization guards for role-based access control.
   - `app/lib/assistant/`: AI assistant prompts and role-aware templates.
 - `workers/`: Worker entrypoints; cross-worker utilities reside in `workers/shared/` with bindings defined in `workers/shared/bindings.ts`.
 - `drizzle/`: SQL migrations generated via `drizzle-kit`; seed data under `app/lib/database/`.
-- `tests/`: Vitest specs, including caregiver access, messaging, and assistant role awareness tests.
+- `tests/`: Vitest specs, including caregiver access (support team), messaging, and assistant role awareness tests.
 - `docs/`: Operational guides (`docs/operations/local-development.md`, `cloudflare-deployment.md`, etc.).
 - `.github/workflows/`: CI pipelines for lint, typecheck, and tests.
 
 ## User Roles
 
 Polaris supports three user roles:
-- **Patient**: Manages personal health data, invites caregivers, uses AI assistant
-- **Caregiver**: Monitors patient health data (with permission), secure messaging, role-aware AI assistant
+- **Patient**: Manages personal health data, invites support team members, uses AI assistant
+- **Support Team Member** (internally `caregiver_*`): Monitors patient health data (with permission), participates in secure messaging, leverages role-aware AI assistant tools
 - **Admin**: Platform administration and user management
 
 ## Getting Started
@@ -39,7 +41,7 @@ Polaris supports three user roles:
 2. `pnpm install --frozen-lockfile`
 3. Generate env artifacts: `pnpm env:generate && cp .dev.vars.example .dev.vars && pnpm env:check`.
 4. Copy worker bindings and regenerate types: `cp wrangler.jsonc.example wrangler.jsonc && pnpm typegen`.
-5. Apply database migrations: `pnpm db:push` (includes caregiver and messaging tables).
+5. Apply database migrations: `pnpm db:push` (includes caregiver/support team and messaging tables).
 6. Start local dev with `pnpm dev` (React Router dev server + Workers dev).
 
 ## Key Scripts

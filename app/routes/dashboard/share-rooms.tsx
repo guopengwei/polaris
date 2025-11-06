@@ -205,9 +205,12 @@ export default function ShareRoomsRoute({
       <div className="flex flex-col gap-6">
         <WorkspaceActionCard
           title="No share rooms available"
-          description="Once you add caregivers or support team members, secure rooms will appear here for quick sharing."
+          description="Once you add support team members, secure rooms will appear here for quick sharing."
           icon={<ShieldIcon className="size-5" aria-hidden />}
-          cta={{ label: "Invite caregivers", to: "/settings/connections" }}
+          cta={{
+            label: "Invite support team members",
+            to: "/settings/connections",
+          }}
         />
       </div>
     );
@@ -225,9 +228,8 @@ export default function ShareRoomsRoute({
             Secure share rooms
           </CardTitle>
           <p className="text-muted-foreground text-sm leading-relaxed">
-            {preferredName}, keep caregivers and support team aligned without
-            oversharing. Toggle rooms, invite new members, and revoke access
-            instantly.
+            {preferredName}, keep your support team aligned without oversharing.
+            Toggle rooms, invite new members, and revoke access instantly.
           </p>
         </CardHeader>
         <CardContent
@@ -293,7 +295,7 @@ export default function ShareRoomsRoute({
                     id={emailInputId}
                     name="email"
                     type="email"
-                    placeholder="caregiver@example.com"
+                    placeholder="support@example.com"
                     required
                   />
                 </div>
@@ -420,7 +422,7 @@ export default function ShareRoomsRoute({
         <CardContent className="grid gap-4 md:grid-cols-3">
           <TipCard
             title="Granular control"
-            description="Add caregivers to caregiver rooms only. Support staff never see your private notes unless you invite them."
+            description="Add support team members to shared rooms only. Support staff never see your private notes unless you invite them."
           />
           <TipCard
             title="Immutable history"

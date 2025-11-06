@@ -58,7 +58,7 @@ export const ROLE_DESCRIPTIONS: Record<SignUpRole, string> = {
 
 export const ROLE_DISPLAY_LABELS: Record<UserRole, string> = {
   patient: "Patient or Family Member",
-  caregiver_support: "Support Team Caregiver",
+  caregiver_support: "Support Team Member",
   caregiver_family_doctor: "Family Doctor",
   caregiver_oncologist: "Oncologist",
   admin: "Administrator",

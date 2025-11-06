@@ -43,11 +43,11 @@ type LoaderData = {
 
 const CAREGIVERS_ROUTE = "/dashboard/caregivers" as const;
 
-export const meta: MetaFunction = () => [{ title: "My Caregivers" }];
+export const meta: MetaFunction = () => [{ title: "My Support Team" }];
 
 export const handle = {
   breadcrumb: () => ({
-    label: "Caregivers",
+    label: "Support Team",
     to: CAREGIVERS_ROUTE,
   }),
 };
@@ -78,7 +78,7 @@ export async function action({ request }: ActionFunctionArgs) {
   if (intent === "invite-caregiver") {
     if (!isPatientRole(user.role)) {
       return data(
-        { error: "Only patients can invite caregivers." },
+        { error: "Only patients can invite support team members." },
         { status: 403 },
       );
     }
@@ -169,7 +169,7 @@ export default function CaregiversRoute({
     if (revokeFetcher.data.status === "success") {
       toast.success("Access revoked");
       revalidator.revalidate();
-      setLiveMessage("Caregiver access revoked.");
+      setLiveMessage("Support team access revoked.");
     } else if (revokeFetcher.data.error) {
       toast.error(revokeFetcher.data.error);
       setLiveMessage(revokeFetcher.data.error);
@@ -239,7 +239,7 @@ export default function CaregiversRoute({
         <CardHeader className="space-y-2">
           <CardTitle className="flex items-center gap-2 text-xl">
             <UsersIcon className="size-5 text-primary" aria-hidden />
-            My Caregivers
+            My Support Team
           </CardTitle>
           <p className="text-muted-foreground text-sm leading-relaxed">
             {patient.name}, invite family members or friends to access your
@@ -255,7 +255,7 @@ export default function CaregiversRoute({
           <CardHeader className="space-y-2">
             <CardTitle className="flex items-center gap-2 text-lg">
               <MailPlusIcon className="size-5 text-primary" aria-hidden />
-              Invite a Caregiver
+              Invite a Support Team Member
             </CardTitle>
             <p className="text-muted-foreground text-sm">
               Send an invitation email. They'll need to create an account or
@@ -275,7 +275,7 @@ export default function CaregiversRoute({
                   id={emailInputId}
                   name="email"
                   type="email"
-                  placeholder="caregiver@example.com"
+                  placeholder="support@example.com"
                   required
                 />
               </div>
@@ -302,7 +302,7 @@ export default function CaregiversRoute({
           pendingInvites.length === 0 &&
           revokedCaregivers.length === 0 ? (
             <WorkspaceActionCard
-              title="No caregivers yet"
+              title="No support team members yet"
               description="Invite someone to support you by sharing your health data securely."
               icon={<ShieldIcon className="size-5" aria-hidden />}
             />
@@ -314,10 +314,11 @@ export default function CaregiversRoute({
               <CardHeader className="flex flex-col gap-2">
                 <CardTitle className="flex items-center gap-2 text-lg">
                   <UserCheckIcon className="size-5 text-primary" aria-hidden />
-                  Active Caregivers ({activeCaregivers.length})
+                  Active Support Team ({activeCaregivers.length})
                 </CardTitle>
                 <p className="text-muted-foreground text-sm">
-                  These caregivers have accepted and can access your data.
+                  These support team members have accepted and can access your
+                  data.
                 </p>
               </CardHeader>
               <CardContent className="space-y-4">
@@ -369,7 +370,7 @@ export default function CaregiversRoute({
                   Revoked Access ({revokedCaregivers.length})
                 </CardTitle>
                 <p className="text-muted-foreground text-sm">
-                  These caregivers no longer have access.
+                  These support team members no longer have access.
                 </p>
               </CardHeader>
               <CardContent className="space-y-4">

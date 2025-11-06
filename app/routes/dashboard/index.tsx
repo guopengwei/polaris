@@ -480,8 +480,8 @@ function SelfReportPanel({
             }}
           >
             <AiTipBadge tone="success">
-              Sharing a pattern with caregivers? Tag your note so they receive
-              the update in their briefing.
+              Sharing a pattern with your support team? Tag your note so they
+              receive the update in their briefing.
             </AiTipBadge>
           </CoachState>
         ) : (

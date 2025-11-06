@@ -87,7 +87,7 @@ export default function PatientsRoute({
       {acceptedPatients.length === 0 && pendingInvites.length === 0 ? (
         <WorkspaceActionCard
           title="No patients yet"
-          description="Wait for a patient to invite you as their caregiver. Once they accept, you'll see them here."
+          description="Wait for a patient to invite you to their support team. Once they accept, you'll see them here."
           icon={<UserIcon className="size-5" aria-hidden />}
         />
       ) : null}

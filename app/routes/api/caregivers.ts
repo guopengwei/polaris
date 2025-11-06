@@ -34,7 +34,10 @@ export async function action({ request }: ActionFunctionArgs) {
     const relationship = formData.get("relationship");
 
     if (typeof caregiverEmail !== "string") {
-      return data({ error: "Caregiver email is required." }, { status: 400 });
+      return data(
+        { error: "Support team member email is required." },
+        { status: 400 },
+      );
     }
 
     try {
@@ -55,7 +58,9 @@ export async function action({ request }: ActionFunctionArgs) {
       });
     } catch (error) {
       const message =
-        error instanceof Error ? error.message : "Failed to invite caregiver.";
+        error instanceof Error
+          ? error.message
+          : "Failed to invite support team member.";
       return data({ error: message }, { status: 400 });
     }
   }
@@ -64,7 +69,7 @@ export async function action({ request }: ActionFunctionArgs) {
     // Only caregivers can accept invitations
     if (!isCaregiverRole(user.role)) {
       return data(
-        { error: "Only caregivers can accept invitations." },
+        { error: "Only support team members can accept invitations." },
         { status: 403 },
       );
     }

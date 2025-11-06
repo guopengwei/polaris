@@ -87,7 +87,7 @@ export function CaregiverSidebar({
           <AppLogo />
           <div className="flex flex-col text-xs">
             <span className="font-semibold text-muted-foreground uppercase tracking-wide">
-              Caregiver Hub
+              Support Team Hub
             </span>
             <span className="text-muted-foreground/80">
               {patientCount} {patientCount === 1 ? "patient" : "patients"}
@@ -106,7 +106,7 @@ export function CaregiverSidebar({
         <div className="mx-1 rounded-lg border border-border/60 bg-sidebar-accent/40 p-3 text-sidebar-foreground shadow-sm">
           <div className="flex items-center gap-2">
             <HeartHandshakeIcon className="size-4 text-primary" aria-hidden />
-            <p className="font-medium text-sm">Caregiver Role</p>
+            <p className="font-medium text-sm">Support Team Role</p>
           </div>
           <p className="mt-2 text-muted-foreground text-xs leading-relaxed">
             You have access to patient health data and can communicate securely

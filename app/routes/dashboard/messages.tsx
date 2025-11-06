@@ -215,7 +215,7 @@ export default function MessagesRoute({
           </CardTitle>
           <p className="text-muted-foreground text-sm leading-relaxed">
             {userRole === "patient"
-              ? "Communicate securely with your caregivers."
+              ? "Communicate securely with your support team."
               : "Communicate securely with your patients."}
           </p>
         </CardHeader>
@@ -226,8 +226,8 @@ export default function MessagesRoute({
           title="No conversations yet"
           description={
             userRole === "patient"
-              ? "Start by inviting a caregiver to your care team."
-              : "Wait for a patient to invite you as their caregiver."
+              ? "Start by inviting a support team member to your care circle."
+              : "Wait for a patient to invite you to their support team."
           }
           icon={<UsersIcon className="size-5" aria-hidden />}
         />
