@@ -89,7 +89,7 @@ export type PatientOverviewMetrics = {
   upcomingEvents: number;
   trackedBiomarkers: number;
   assistantPromptsThisWeek: number;
-  assistantResponsesThisWeek: number;
+  selfReportsThisWeek: number;
 };
 
 export type PatientOverviewData = {
@@ -599,6 +599,7 @@ export async function getPatientDashboardOverview(
   patientId: string,
 ): Promise<PatientOverviewData> {
   const startOfWeek = calculateStartOfWeek();
+  const startOfWeekDateTime = `${startOfWeek}T00:00:00.000Z`;
 
   const [
     profile,
@@ -607,6 +608,7 @@ export async function getPatientDashboardOverview(
     timelineEventTotals,
     biomarkers,
     selfReports,
+    selfReportsThisWeekTotals,
     assistantUsage,
     assistantSession,
     documentMetrics,
@@ -622,6 +624,15 @@ export async function getPatientDashboardOverview(
       .where(eq(timelineEvents.patientId, patientId)),
     getPatientBiomarkers(patientId, { limit: 6 }),
     getPatientSelfReports(patientId, { limit: 3 }),
+    db
+      .select({ total: sql<number>`count(*)` })
+      .from(patientSelfReports)
+      .where(
+        and(
+          eq(patientSelfReports.patientId, patientId),
+          gte(patientSelfReports.recordedAt, startOfWeekDateTime),
+        ),
+      ),
     db
       .select()
       .from(assistantUsageDaily)
@@ -656,6 +667,7 @@ export async function getPatientDashboardOverview(
   const ready = metricsRow?.ready ?? 0;
   const assistantTotals = computeAssistantTotals(assistantUsage);
   const totalTimelineEvents = timelineEventTotals.at(0)?.total ?? 0;
+  const selfReportsThisWeek = selfReportsThisWeekTotals.at(0)?.total ?? 0;
 
   return {
     patient: {
@@ -671,7 +683,7 @@ export async function getPatientDashboardOverview(
       upcomingEvents: countUpcomingEvents(timeline),
       trackedBiomarkers: uniqueBiomarkers(biomarkers),
       assistantPromptsThisWeek: assistantTotals.prompts,
-      assistantResponsesThisWeek: assistantTotals.responses,
+      selfReportsThisWeek,
     },
     recentDocuments,
     recentTimeline: timeline,

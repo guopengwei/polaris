@@ -84,15 +84,19 @@ export async function action({ request, params, context }: Route.ActionArgs) {
   }
 }
 
-async function parseBody(request: Request) {
+async function parseBody(
+  request: Request,
+): Promise<Record<string, unknown>> {
   const contentType = request.headers.get("content-type") ?? "";
   if (contentType.includes("application/json")) {
     const json = await request.json();
-    return typeof json === "object" && json !== null ? json : {};
+    return typeof json === "object" && json !== null
+      ? (json as Record<string, unknown>)
+      : {};
   }
   if (contentType.includes("form")) {
     const formData = await request.formData();
-    return Object.fromEntries(formData);
+    return Object.fromEntries(formData.entries());
   }
   return {};
 }

@@ -109,43 +109,50 @@ export function DocumentUploadPanel({ onUploadComplete }: DocumentUploadPanelPro
       });
 
       xhr.addEventListener("load", () => {
-        try {
-          const response = JSON.parse(xhr.responseText) as DocumentMutationResponse;
-          if (xhr.status >= 200 && xhr.status < 300 && response.status === "success") {
-            mutateUpload(id, (entry) => ({
-              ...entry,
-              status: "success",
-              progress: 100,
-              warning: response.warnings?.at(0),
-            }));
-            if (response.warnings?.length) {
-              toast.warning(`${file.name}: ${response.warnings[0]}`);
-            } else {
-              toast.success(`${file.name} uploaded successfully.`);
-            }
-            onUploadComplete?.();
-            scheduleRemoval(id);
-            return;
-          }
-          const message =
-            response?.message || "Upload failed. Please try again.";
-          mutateUpload(id, (entry) => ({
-            ...entry,
-            status: "error",
-            error: message,
-          }));
-          toast.error(`${file.name}: ${message}`);
-          scheduleRemoval(id, 6000);
-        } catch (error) {
-          console.error("Upload response parse failed", error);
-          mutateUpload(id, (entry) => ({
-            ...entry,
-            status: "error",
-            error: "Unexpected server response.",
-          }));
-          toast.error(`${file.name}: Upload failed. Please try again.`);
-          scheduleRemoval(id, 6000);
+        const { body: response, parseError } = safeParseDocumentResponse(xhr);
+
+        if (!response && parseError) {
+          console.warn("Upload response parse failed", parseError);
         }
+
+        if (xhr.status >= 200 && xhr.status < 300 && response?.status === "success") {
+          mutateUpload(id, (entry) => ({
+            ...entry,
+            status: "success",
+            progress: 100,
+            warning: response?.warnings?.at(0),
+          }));
+          if (response?.warnings?.length) {
+            toast.warning(`${file.name}: ${response.warnings[0]}`);
+          } else {
+            toast.success(`${file.name} uploaded successfully.`);
+          }
+          onUploadComplete?.();
+          scheduleRemoval(id);
+          return;
+        }
+
+        const traceSuffix = response?.traceId ? ` (trace ${response.traceId})` : "";
+        const message =
+          response?.message ||
+          (parseError ? "Unexpected server response." : null) ||
+          xhr.statusText ||
+          "Upload failed. Please try again.";
+        const errorMessage = `${message}${traceSuffix}`;
+        if (response?.traceId) {
+          console.error("[documents.upload]", {
+            traceId: response.traceId,
+            fileName: file.name,
+            status: xhr.status,
+          });
+        }
+        mutateUpload(id, (entry) => ({
+          ...entry,
+          status: "error",
+          error: errorMessage,
+        }));
+        toast.error(`${file.name}: ${errorMessage}`);
+        scheduleRemoval(id, 6000);
       });
 
       xhr.addEventListener("error", () => {
@@ -322,4 +329,32 @@ function formatBytes(bytes: number) {
   if (bytes < 1024) return `${bytes} B`;
   if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+}
+
+function safeParseDocumentResponse(
+  xhr: XMLHttpRequest,
+): { body: DocumentMutationResponse | null; parseError?: unknown } {
+  if (xhr.response && typeof xhr.response === "object") {
+    return { body: xhr.response as DocumentMutationResponse };
+  }
+
+  const canReadResponseText =
+    !xhr.responseType || xhr.responseType === "" || xhr.responseType === "text";
+  if (!canReadResponseText) {
+    return {
+      body: null,
+      parseError: new Error(`Unsupported responseType: ${xhr.responseType}`),
+    };
+  }
+
+  const text = typeof xhr.responseText === "string" ? xhr.responseText.trim() : "";
+  if (!text || text === "undefined") {
+    return { body: null };
+  }
+
+  try {
+    return { body: JSON.parse(text) as DocumentMutationResponse };
+  } catch (error) {
+    return { body: null, parseError: error };
+  }
 }

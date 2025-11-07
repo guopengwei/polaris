@@ -75,6 +75,7 @@ export default [
     route("auth/*", "routes/api/better.tsx"),
     route("color-scheme", "routes/api/color-scheme.ts"),
     route("messages", "routes/api/messages.ts"),
+    route("chat", "routes/api/chat.ts"),
     route("caregivers", "routes/api/caregivers.ts"),
     route("documents", "routes/api/documents.ts"),
     route("documents/:documentId", "routes/api/documents.$documentId.ts"),

@@ -81,7 +81,7 @@ export function DocumentRowActions({ documentId, onDeleted }: DocumentRowActions
             }}
             className="text-destructive focus:text-destructive"
           >
-            <TrashIcon className="mr-2 size-4" />
+            <Trash className="mr-2 size-4" />
             Delete
           </DropdownMenuItem>
         </DropdownMenuContent>

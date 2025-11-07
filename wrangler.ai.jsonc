@@ -11,9 +11,8 @@
   "d1_databases": [
     {
       "binding": "DB",
-      "database_name": "polaris-db",
-      "database_id": "d1_db_id",
-      "preview_database_id": "d1_db_preview_id",
+      "database_name": "polaris-prod-db",
+      "database_id": "d8e10e0b-4b4d-40e1-a509-2192810428c8",
       "migrations_dir": "drizzle"
     }
   ],

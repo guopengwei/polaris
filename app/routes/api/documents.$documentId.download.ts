@@ -1,8 +1,7 @@
+import { db } from "~/lib/database/db.server";
+import { assertPatientAccess } from "~/lib/services/patient-access.server";
 import { requireAuth, requireUser } from "~/middlewares/auth-guard";
 import type { Route } from "./+types/documents.$documentId.download";
-import { assertPatientAccess } from "./patients.$patientId.documents";
-
-import { db } from "~/lib/database/db.server";
 
 export const middleware = [requireAuth];
 

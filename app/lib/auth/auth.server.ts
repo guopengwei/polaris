@@ -42,7 +42,19 @@ const options = {
         console.log("URL", url);
         console.log("Token", token);
       } else {
-        // Send email to user ...
+        const { sendPasswordResetEmail } = await import(
+          "~/lib/services/email-sender.server"
+        );
+
+        const firstName = user.name?.split(" ")[0] || "there";
+
+        await sendPasswordResetEmail({
+          to: user.email,
+          firstName,
+          resetUrl: url,
+        }).catch((error) => {
+          console.error("Failed to send password reset email:", error);
+        });
       }
     },
   },
@@ -54,7 +66,19 @@ const options = {
         console.log("Send email to verify email address");
         console.log(user, url, token);
       } else {
-        // Send email to user ...
+        const { sendVerificationEmail } = await import(
+          "~/lib/services/email-sender.server"
+        );
+
+        const firstName = user.name?.split(" ")[0] || "there";
+
+        await sendVerificationEmail({
+          to: user.email,
+          firstName,
+          verificationUrl: url,
+        }).catch((error) => {
+          console.error("Failed to send verification email:", error);
+        });
       }
     },
   },
@@ -100,7 +124,7 @@ const options = {
     cookiePrefix: "polaris",
     defaultCookieAttributes: {
       secure: isProduction,
-      sameSite: isProduction ? "strict" : "lax",
+      sameSite: "lax", // Must be "lax" for OAuth to work (Google redirects)
       path: "/",
       httpOnly: true,
     },

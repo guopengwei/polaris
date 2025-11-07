@@ -1,12 +1,12 @@
+import { useChat } from "@ai-sdk/react";
+import { DefaultChatTransport } from "ai";
 import { formatDistanceToNowStrict, parseISO } from "date-fns";
 import {
   MessageSquareIcon,
   PlusIcon,
   SparklesIcon,
-  UserRoundIcon,
 } from "lucide-react";
-import type { ReactElement, ReactNode } from "react";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import type {
   ActionFunctionArgs,
   LoaderFunctionArgs,
@@ -18,7 +18,6 @@ import {
   NavLink,
   redirect,
   useNavigate,
-  useRevalidator,
   useRouteLoaderData,
 } from "react-router";
 import { toast } from "sonner";
@@ -31,24 +30,34 @@ import {
   CardHeader,
   CardTitle,
 } from "~/components/ui/card";
-import { estimateTokenUsage } from "~/lib/assistant/token-estimator";
+import {
+  Conversation,
+  ConversationContent,
+  ConversationScrollButton,
+} from "~/components/ai-elements/conversation";
+import { Message, MessageContent } from "~/components/ai-elements/message";
+import { MessageResponse } from "~/components/ai-elements/response";
+import {
+  PromptInput,
+  PromptInputBody,
+  PromptInputFooter,
+  PromptInputSubmit,
+  PromptInputTextarea,
+  PromptInputTools,
+  type PromptInputMessage,
+} from "~/components/ai-elements/prompt-input";
+import { Suggestion, Suggestions } from "~/components/ai-elements/suggestion";
 import { isPatientRole } from "~/lib/constants/roles";
 import {
-  type AssistantChatMessage,
   type AssistantPromptSuggestion,
   type AssistantThreadSummary,
   archiveAssistantSession,
-  createAssistantMessage,
   createAssistantSessionRecord,
   ensureAssistantSession,
   fetchAssistantContext,
   generatePromptSuggestions,
-  getAssistantSession,
   getAssistantThreadMessages,
   listAssistantThreads,
-  synthesizeAssistantReply,
-  touchAssistantSession,
-  updateUsageCounters,
 } from "~/lib/services/assistant-workspace.server";
 import { cn } from "~/lib/utils";
 import { requireAuth, requireUser } from "~/middlewares/auth-guard";
@@ -82,9 +91,16 @@ type AssistantWorkspaceInsights = {
 type LoaderData = {
   threads: AssistantThreadSummary[];
   activeSessionId: string | null;
-  messages: AssistantChatMessage[];
+  messages: Array<{
+    id: string;
+    role: "user" | "assistant" | "system";
+    content: string;
+    createdAt: string;
+    tokenEstimate: number | null;
+  }>;
   suggestions: AssistantPromptSuggestion[];
   insights: AssistantWorkspaceInsights;
+  userName: string;
 };
 
 const ASSISTANT_ROUTE = "/dashboard/assistant" as const;
@@ -159,6 +175,7 @@ export async function loader({ request }: LoaderFunctionArgs) {
     messages,
     suggestions,
     insights,
+    userName: user.name,
   });
 }
 
@@ -184,84 +201,6 @@ export async function action({ request }: ActionFunctionArgs) {
     return redirect(ASSISTANT_ROUTE);
   }
 
-  if (intent === "send-message") {
-    const sessionId = String(formData.get("sessionId") ?? "");
-    const prompt = String(formData.get("message") ?? "").trim();
-
-    if (!sessionId) {
-      return data({ error: "Missing session id" }, { status: 400 });
-    }
-
-    if (prompt.length === 0) {
-      return data({ error: "Message cannot be empty" }, { status: 400 });
-    }
-
-    const session = await getAssistantSession(user.id, sessionId);
-    if (!session || session.status === "archived") {
-      return data({ error: "Session is no longer available" }, { status: 404 });
-    }
-
-    const now = new Date();
-    const userMessageId = crypto.randomUUID();
-
-    await createAssistantMessage({
-      id: userMessageId,
-      sessionId,
-      patientId: user.id,
-      role: "user",
-      content: prompt,
-      metadata: JSON.stringify({ source: "workspace" }),
-      createdAt: now,
-    });
-
-    const context = await fetchAssistantContext(user.id);
-    const assistantReply = await synthesizeAssistantReply(
-      user.id,
-      prompt,
-      context,
-    );
-
-    const assistantMessageId = crypto.randomUUID();
-    await createAssistantMessage({
-      id: assistantMessageId,
-      sessionId,
-      patientId: user.id,
-      role: "assistant",
-      content: assistantReply.content,
-      metadata: JSON.stringify({
-        source: "workspace",
-        ...assistantReply.metadata,
-      }),
-      tokenCount: assistantReply.tokenEstimate,
-      createdAt: new Date(),
-    });
-
-    await touchAssistantSession(user.id, sessionId);
-    await updateUsageCounters(user.id, {
-      prompts: 1,
-      responses: 1,
-      tokensPrompt: estimateTokenUsage(prompt),
-      tokensCompletion:
-        assistantReply.tokenEstimate ??
-        estimateTokenUsage(assistantReply.content),
-    });
-
-    if (request.headers.get("accept")?.includes("text/event-stream")) {
-      return streamAssistantResponse({
-        content: assistantReply.content,
-        messageId: assistantMessageId,
-      });
-    }
-
-    return data(
-      {
-        assistantMessageId,
-        content: assistantReply.content,
-      },
-      { status: 200 },
-    );
-  }
-
   return data({ error: "Unsupported action" }, { status: 400 });
 }
 
@@ -278,15 +217,10 @@ export default function AssistantWorkspaceRoute({
     messages: initialMessages,
     suggestions,
     insights,
+    userName,
   } = loaderData;
-  const [messages, setMessages] = useState(initialMessages);
-  const [draft, setDraft] = useState("");
-  const [isStreaming, setIsStreaming] = useState(false);
-  const [streamingMessageId, setStreamingMessageId] = useState<string | null>(
-    null,
-  );
 
-  const revalidator = useRevalidator();
+  const [input, setInput] = useState("");
   const navigate = useNavigate();
   const layoutData =
     useRouteLoaderData<DashboardLayoutLoaderData>("routes/dashboard/layout") ??
@@ -295,9 +229,29 @@ export default function AssistantWorkspaceRoute({
   const activeThread =
     threads.find((thread) => thread.id === activeSessionId) ?? null;
 
-  useEffect(() => {
-    setMessages(initialMessages);
+  // Convert initial messages to AI SDK format (filter out system messages)
+  const convertedInitialMessages = useMemo(() => {
+    return initialMessages
+      .filter((msg) => msg.role !== "system")
+      .map((msg) => ({
+        id: msg.id,
+        role: msg.role as "user" | "assistant",
+        parts: [{ type: "text" as const, text: msg.content }],
+        createdAt: new Date(msg.createdAt),
+      }));
   }, [initialMessages]);
+
+  // Use AI SDK's useChat hook
+  const { messages, sendMessage, status, error } = useChat({
+    id: activeSessionId || undefined,
+    messages: convertedInitialMessages,
+    transport: new DefaultChatTransport({
+      api: "/api/chat",
+      body: {
+        sessionId: activeSessionId,
+      },
+    }),
+  });
 
   useEffect(() => {
     if (!activeThread && threads.length > 0) {
@@ -310,208 +264,284 @@ export default function AssistantWorkspaceRoute({
     }
   }, [activeThread, navigate, threads]);
 
-  const messagesEndRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    if (messages.length === 0) return;
-    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, [messages]);
+    if (error) {
+      toast.error("Failed to send message. Please try again.");
+    }
+  }, [error]);
 
   const assistantStats = layoutData?.assistant ?? null;
+  const isStreaming = status === "streaming";
 
-  const handleSuggestion = useCallback((prompt: string) => {
-    setDraft((current) => (current ? `${current} ${prompt}` : prompt));
-  }, []);
-
-  const handleSendMessage = useCallback(async () => {
-    if (!activeSessionId) {
-      toast.error("Select a conversation before sending a message.");
-      return;
-    }
-    const trimmed = draft.trim();
-    if (!trimmed) {
-      return;
-    }
-
-    const optimisticId = crypto.randomUUID();
-    const timestamp = new Date().toISOString();
-
-    setMessages((prev) => [
-      ...prev,
-      {
-        id: optimisticId,
-        role: "user",
-        content: trimmed,
-        createdAt: timestamp,
-        tokenEstimate: estimateTokenUsage(trimmed),
-      },
-    ]);
-    setDraft("");
-    setIsStreaming(true);
-
-    try {
-      const response = await streamAssistantFromServer({
-        sessionId: activeSessionId,
-        message: trimmed,
-        onChunk(chunk, messageId) {
-          setStreamingMessageId(messageId);
-          setMessages((prev) => {
-            const existing = prev.find((msg) => msg.id === messageId);
-            if (existing) {
-              return prev.map((msg) =>
-                msg.id === messageId
-                  ? {
-                      ...msg,
-                      content: msg.content + chunk,
-                    }
-                  : msg,
-              );
-            }
-            return [
-              ...prev,
-              {
-                id: messageId,
-                role: "assistant",
-                content: chunk,
-                createdAt: new Date().toISOString(),
-                tokenEstimate: null,
-              },
-            ];
-          });
-        },
-        onComplete(payload) {
-          if (!payload) return;
-          setMessages((prev) =>
-            prev.map((msg) =>
-              msg.id === payload.messageId
-                ? { ...msg, content: payload.content }
-                : msg,
-            ),
-          );
-        },
-      });
-
-      if (!response.ok && response.error) {
-        toast.error(response.error);
+  const handleSuggestion = useCallback(
+    (prompt: string) => {
+      const trimmed = prompt.trim();
+      if (!trimmed) {
+        return;
       }
-    } catch (error) {
-      console.error("Assistant workspace streaming error", error);
-      toast.error("We couldn't reach the assistant. Please try again.");
-    } finally {
-      setIsStreaming(false);
-      setStreamingMessageId(null);
-      revalidator.revalidate();
-    }
-  }, [activeSessionId, draft, revalidator]);
+
+      if (!activeSessionId) {
+        toast.error("Select a conversation before sending a message.");
+        return;
+      }
+
+      if (isStreaming) {
+        toast.info("Please wait for the current response to finish.");
+        return;
+      }
+
+      setInput("");
+      sendMessage({ text: trimmed });
+    },
+    [activeSessionId, isStreaming, sendMessage]
+  );
+
+  const handleSubmit = useCallback(
+    (message: PromptInputMessage) => {
+      const hasText = Boolean(message.text);
+
+      if (!hasText) {
+        return;
+      }
+
+      if (!activeSessionId) {
+        toast.error("Select a conversation before sending a message.");
+        return;
+      }
+
+      if (message.text) {
+        sendMessage({ text: message.text });
+        setInput("");
+      }
+    },
+    [activeSessionId, sendMessage]
+  );
+
+  const topSuggestions = useMemo(
+    () => suggestions.slice(0, 8),
+    [suggestions]
+  );
 
   return (
     <div className="flex flex-col gap-6">
-      <Card className="border-sky-200/60 bg-sky-50 dark:border-sky-500/30 dark:bg-sky-950/20">
-        <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+      {/* Hero Header with Gradient */}
+      <Card className="relative overflow-hidden border-sky-200/60 bg-gradient-to-br from-sky-50 via-white to-indigo-50 dark:border-sky-500/30 dark:from-sky-950/40 dark:via-slate-900 dark:to-indigo-950/40">
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(56,189,248,0.1),transparent_50%)]" />
+        <CardHeader className="relative flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
           <div className="space-y-2">
             <CardTitle className="flex items-center gap-2 text-xl">
-              <SparklesIcon className="size-5 text-sky-500" aria-hidden />
-              Assistant workspace
+              <div className="flex size-8 items-center justify-center rounded-lg bg-gradient-to-br from-sky-400 to-indigo-500 shadow-lg">
+                <SparklesIcon className="size-4 text-white" aria-hidden />
+              </div>
+              <span className="bg-gradient-to-r from-sky-600 to-indigo-600 bg-clip-text text-transparent dark:from-sky-400 dark:to-indigo-400">
+                AI Assistant Workspace
+              </span>
             </CardTitle>
-            <CardDescription>
-              Continue conversations, tap quick prompts, and stream real-time
-              markdown responses.
+            <CardDescription className="text-slate-600 dark:text-slate-400">
+              Continue conversations, tap quick prompts, and stream real-time AI responses with intelligent context awareness.
             </CardDescription>
           </div>
           <AssistantStats assistant={assistantStats} insights={insights} />
         </CardHeader>
       </Card>
 
-      <div className="grid gap-6 lg:grid-cols-[20rem,1fr]">
-        <aside className="flex flex-col gap-5">
-          <Card>
-            <CardHeader className="flex flex-row items-center justify-between">
-              <CardTitle className="text-base">Conversations</CardTitle>
-              <Form method="post">
-                <input type="hidden" name="_intent" value="create-session" />
-                <Button type="submit" size="sm" variant="outline">
-                  <PlusIcon className="mr-2 size-4" aria-hidden />
-                  New chat
-                </Button>
-              </Form>
-            </CardHeader>
-            <CardContent className="flex flex-col gap-2">
-              {threads.length === 0 ? (
-                <p className="text-muted-foreground text-sm">
-                  No conversations yet. Start a new chat to begin.
-                </p>
-              ) : (
-                <div className="flex flex-col gap-2">
-                  {threads.map((thread) => (
-                    <ThreadLink
-                      key={thread.id}
-                      thread={thread}
-                      isActive={thread.id === activeSessionId}
-                    />
-                  ))}
-                </div>
-              )}
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader>
-              <CardTitle className="text-base">Quick prompts</CardTitle>
-              <CardDescription>
-                Drop one into the composer to jump-start the assistant.
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="flex flex-col gap-3">
-              <PromptSuggestionList
-                suggestions={suggestions}
-                onSuggestion={handleSuggestion}
-              />
-            </CardContent>
-          </Card>
-        </aside>
-
-        <section className="flex min-h-[28rem] flex-col rounded-xl border border-border/70 bg-background shadow-sm">
-          <header className="flex items-center gap-3 border-border/60 border-b px-5 py-4">
-            <MessageSquareIcon className="size-5 text-sky-500" aria-hidden />
+      <div className="grid gap-6 lg:grid-cols-[minmax(16rem,22rem)_minmax(0,1fr)]">
+        {/* Sidebar - Conversations */}
+        <Card className="order-2 self-start border-slate-200 shadow-sm dark:border-slate-800 lg:order-1 lg:sticky lg:top-24">
+          <CardHeader className="flex flex-row items-center justify-between gap-3 border-b border-slate-100 pb-4 dark:border-slate-800">
             <div>
-              <p className="font-semibold">
-                {activeThread ? activeThread.title : "Conversation"}
-              </p>
-              <p className="text-muted-foreground text-xs">
-                {activeThread?.lastActiveAt
-                  ? `Updated ${formatDistanceToNowStrict(
-                      parseISO(activeThread.lastActiveAt),
-                      {
-                        addSuffix: true,
-                      },
-                    )}`
-                  : "Waiting for first message"}
-              </p>
+              <CardTitle className="text-base font-semibold">Conversations</CardTitle>
+              <CardDescription className="text-xs">
+                Jump back into a previous thread or start fresh.
+              </CardDescription>
             </div>
+            <Form method="post">
+              <input type="hidden" name="_intent" value="create-session" />
+              <Button
+                type="submit"
+                size="icon"
+                className="size-9 rounded-lg bg-gradient-to-br from-sky-500 to-indigo-600 text-white shadow-md transition-all hover:shadow-lg hover:scale-105"
+              >
+                <PlusIcon className="size-4" aria-hidden />
+                <span className="sr-only">Start a new chat</span>
+              </Button>
+            </Form>
+          </CardHeader>
+          <CardContent className="flex flex-col gap-2 p-3 lg:max-h-[calc(100vh-20rem)] lg:overflow-y-auto lg:pr-1">
+            {threads.length === 0 ? (
+              <div className="flex flex-col items-center justify-center gap-3 py-8 text-center">
+                <div className="flex size-12 items-center justify-center rounded-full bg-sky-100 dark:bg-sky-950/50">
+                  <MessageSquareIcon className="size-5 text-sky-600 dark:text-sky-400" />
+                </div>
+                <p className="text-muted-foreground text-sm">
+                  No conversations yet. Start a new chat to begin your AI-powered journey.
+                </p>
+              </div>
+            ) : (
+              <div className="flex flex-col gap-2">
+                {threads.map((thread) => (
+                  <ThreadLink
+                    key={thread.id}
+                    thread={thread}
+                    isActive={thread.id === activeSessionId}
+                  />
+                ))}
+              </div>
+            )}
+          </CardContent>
+        </Card>
+
+        {/* Main Chat Area */}
+        <section className="order-1 flex min-h-[55vh] flex-col rounded-2xl border border-slate-200 bg-white shadow-lg dark:border-slate-800 dark:bg-slate-900 lg:order-2 lg:h-[calc(100vh-12rem)]">
+          {/* Chat Header */}
+          <header className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-100 bg-gradient-to-r from-slate-50 to-white px-6 py-4 dark:border-slate-800 dark:from-slate-900 dark:to-slate-900/50">
+            <div className="flex items-center gap-3">
+              <div className="flex size-10 items-center justify-center rounded-full bg-gradient-to-br from-sky-400 to-indigo-500 shadow-md">
+                <MessageSquareIcon className="size-5 text-white" aria-hidden />
+              </div>
+              <div>
+                <p className="font-semibold text-slate-900 dark:text-white">
+                  {activeThread ? activeThread.title : "New Conversation"}
+                </p>
+                <p className="text-muted-foreground text-xs">
+                  {activeThread?.lastActiveAt
+                    ? `Updated ${formatDistanceToNowStrict(
+                        parseISO(activeThread.lastActiveAt),
+                        { addSuffix: true },
+                      )}`
+                    : "Ready for your first message"}
+                </p>
+              </div>
+            </div>
+            {activeThread ? (
+              <div className="flex items-center gap-2">
+                <span className="rounded-full bg-gradient-to-r from-sky-100 to-indigo-100 px-3 py-1.5 font-medium text-sky-700 text-xs shadow-sm dark:from-sky-950 dark:to-indigo-950 dark:text-sky-300">
+                  {activeThread.messageCount} messages
+                </span>
+              </div>
+            ) : null}
           </header>
 
-          <div className="flex flex-1 flex-col gap-4 overflow-y-auto px-5 py-4">
-            {messages.length === 0 ? (
-              <EmptyState />
-            ) : (
-              messages.map((message) => (
-                <MessageBubble
-                  key={message.id}
-                  message={message}
-                  isStreaming={streamingMessageId === message.id && isStreaming}
-                />
-              ))
-            )}
-            <div ref={messagesEndRef} />
+          {/* Messages Area */}
+          <div className="flex flex-1 flex-col overflow-hidden bg-gradient-to-b from-slate-50/50 to-white dark:from-slate-900/50 dark:to-slate-900">
+            <Conversation>
+              <ConversationContent className="gap-6 p-6">
+                {messages.length === 0 ? (
+                  <EmptyState />
+                ) : (
+                  <>
+                    {messages.map((message) => (
+                      <Message key={message.id} from={message.role}>
+                        {/* Avatar */}
+                        {message.role === "assistant" && (
+                          <div className="flex size-8 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-sky-400 to-indigo-500 shadow-md">
+                            <SparklesIcon className="size-4 text-white" />
+                          </div>
+                        )}
+
+                        <MessageContent className={cn(
+                          message.role === "user"
+                            ? "rounded-2xl bg-gradient-to-br from-sky-500 to-indigo-600 px-5 py-3.5 text-white shadow-lg"
+                            : "rounded-2xl bg-white px-5 py-3.5 shadow-sm ring-1 ring-slate-200 dark:bg-slate-800 dark:ring-slate-700"
+                        )}>
+                          {message.parts.map((part, index) => {
+                            if (part.type === "text") {
+                              return message.role === "assistant" ? (
+                                <MessageResponse key={index} className="text-slate-700 dark:text-slate-200">
+                                  {part.text}
+                                </MessageResponse>
+                              ) : (
+                                <div key={index} className="whitespace-pre-wrap leading-relaxed">
+                                  {part.text}
+                                </div>
+                              );
+                            }
+                            return null;
+                          })}
+                        </MessageContent>
+
+                        {/* Avatar for user */}
+                        {message.role === "user" && (
+                          <div className="flex size-8 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-indigo-400 to-purple-500 font-semibold text-white text-xs shadow-md">
+                            {userName?.charAt(0).toUpperCase() || "U"}
+                          </div>
+                        )}
+                      </Message>
+                    ))}
+
+                    {/* Streaming Indicator */}
+                    {isStreaming && (
+                      <div className="flex items-start gap-3 opacity-70">
+                        <div className="flex size-8 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-sky-400 to-indigo-500 shadow-md">
+                          <SparklesIcon className="size-4 animate-pulse text-white" />
+                        </div>
+                        <div className="rounded-2xl bg-white px-5 py-3.5 shadow-sm ring-1 ring-slate-200 dark:bg-slate-800 dark:ring-slate-700">
+                          <div className="flex items-center gap-1.5">
+                            <div className="size-2 animate-bounce rounded-full bg-sky-500 [animation-delay:-0.3s]" />
+                            <div className="size-2 animate-bounce rounded-full bg-sky-500 [animation-delay:-0.15s]" />
+                            <div className="size-2 animate-bounce rounded-full bg-sky-500" />
+                          </div>
+                        </div>
+                      </div>
+                    )}
+                  </>
+                )}
+              </ConversationContent>
+              <ConversationScrollButton className="shadow-lg ring-1 ring-slate-200 dark:ring-slate-700" />
+            </Conversation>
           </div>
 
-          <footer className="border-border/60 border-t bg-muted/40 px-5 py-4">
-            <Composer
-              value={draft}
-              onChange={setDraft}
-              onSend={handleSendMessage}
-              isStreaming={isStreaming}
-            />
-          </footer>
+          {/* Suggestions Bar */}
+          {topSuggestions.length > 0 && messages.length === 0 ? (
+            <div className="border-t border-slate-100 bg-gradient-to-r from-slate-50 to-white px-6 py-4 dark:border-slate-800 dark:from-slate-900 dark:to-slate-900/50">
+              <p className="mb-3 flex items-center gap-2 text-muted-foreground text-[0.65rem] font-semibold uppercase tracking-[0.2em]">
+                <SparklesIcon className="size-3" />
+                Quick Prompts
+              </p>
+              <Suggestions className="mt-3">
+                {topSuggestions.map((suggestion) => (
+                  <Suggestion
+                    className="min-w-[11rem] max-w-[16rem] truncate rounded-xl border-slate-200 bg-white px-4 py-2.5 text-left text-slate-700 shadow-sm transition-all hover:scale-105 hover:border-sky-300 hover:bg-gradient-to-r hover:from-sky-50 hover:to-indigo-50 hover:shadow-md dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:border-sky-600"
+                    disabled={isStreaming}
+                    key={suggestion.id}
+                    onClick={() => handleSuggestion(suggestion.prompt)}
+                    suggestion={suggestion.prompt}
+                    title={suggestion.prompt}
+                    variant="outline"
+                  >
+                    <span className="block truncate font-medium text-sm">{suggestion.prompt}</span>
+                  </Suggestion>
+                ))}
+              </Suggestions>
+            </div>
+          ) : null}
+
+          {/* Input Area */}
+          <div className="border-t border-slate-100 bg-white px-6 pb-8 pt-6 dark:border-slate-800 dark:bg-slate-900">
+            <PromptInput
+              groupClassName="flex-wrap gap-3 rounded-2xl border border-slate-200 bg-slate-50/80 px-4 py-4 shadow-sm focus-within:border-sky-400 focus-within:ring-2 focus-within:ring-sky-100 dark:border-slate-700 dark:bg-slate-900/60 dark:focus-within:border-sky-700 dark:focus-within:ring-slate-800"
+              onSubmit={handleSubmit}
+            >
+              <PromptInputBody>
+                <PromptInputTextarea
+                  onChange={(event) => setInput(event.target.value)}
+                  placeholder="Ask the assistant for summaries, next steps, or follow-ups…"
+                  value={input}
+                  className="min-h-[5.5rem] max-h-32 flex-1 resize-y border-0 bg-transparent px-0 py-0 text-base text-slate-900 placeholder:text-slate-500 focus-visible:ring-0 focus-visible:ring-offset-0 dark:text-white dark:placeholder:text-slate-400"
+                />
+              </PromptInputBody>
+              <PromptInputFooter
+                align="inline-end"
+                className="mt-0 self-end !mr-0 gap-0 pl-0 pr-0"
+              >
+                <PromptInputSubmit
+                  disabled={!input.trim() || isStreaming}
+                  status={status}
+                  className="h-12 w-12 shrink-0 rounded-xl bg-gradient-to-br from-sky-500 to-indigo-600 text-white shadow-md transition-all hover:scale-105 hover:shadow-lg disabled:opacity-50 disabled:hover:scale-100"
+                />
+              </PromptInputFooter>
+            </PromptInput>
+          </div>
         </section>
       </div>
     </div>
@@ -525,51 +555,87 @@ function AssistantStats({
   assistant: DashboardLayoutLoaderData["assistant"];
   insights: AssistantWorkspaceInsights;
 }) {
-  const status = assistant?.active ? "Assistant online" : "Assistant idle";
+  const isActive = assistant?.active ?? false;
   const metrics = [
     {
-      label: "Prompts this week",
+      label: "Prompts",
+      sublabel: "this week",
       value: assistant?.promptsThisWeek ?? 0,
+      color: "from-sky-400 to-blue-500",
     },
     {
-      label: "Responses this week",
+      label: "Responses",
+      sublabel: "this week",
       value: assistant?.responsesThisWeek ?? 0,
+      color: "from-indigo-400 to-purple-500",
     },
     {
-      label: "Flagged biomarkers",
+      label: "Flagged",
+      sublabel: "biomarkers",
       value: insights.flaggedBiomarkers,
+      color: "from-amber-400 to-orange-500",
     },
   ];
 
   return (
-    <div className="flex flex-col gap-2 text-slate-700 text-sm dark:text-slate-200">
-      <span className="font-semibold text-sky-600 text-xs uppercase tracking-wide dark:text-sky-300">
-        {status}
-      </span>
-      <div className="grid grid-cols-3 gap-4">
+    <div className="flex flex-col gap-3">
+      <div className="flex items-center gap-2">
+        <div className={cn(
+          "size-2 rounded-full shadow-sm",
+          isActive ? "animate-pulse bg-green-500" : "bg-slate-400"
+        )} />
+        <span className="font-semibold text-slate-700 text-xs uppercase tracking-wide dark:text-slate-300">
+          {isActive ? "Online & Ready" : "Idle"}
+        </span>
+      </div>
+
+      <div className="grid grid-cols-3 gap-3">
         {metrics.map((metric) => (
           <div
             key={metric.label}
-            className="rounded-lg bg-white/60 px-3 py-2 text-center shadow-sm dark:bg-slate-900/40"
+            className="group relative overflow-hidden rounded-xl bg-white p-3 text-center shadow-sm ring-1 ring-slate-200 transition-all hover:shadow-md dark:bg-slate-800 dark:ring-slate-700"
           >
-            <span className="font-semibold text-base">{metric.value}</span>
-            <p className="text-muted-foreground text-xs">{metric.label}</p>
+            <div className={cn(
+              "absolute inset-0 bg-gradient-to-br opacity-0 transition-opacity group-hover:opacity-10",
+              metric.color
+            )} />
+            <div className="relative">
+              <div className="mb-1 font-bold text-2xl text-slate-900 dark:text-white">
+                {metric.value}
+              </div>
+              <div className="text-muted-foreground text-[0.65rem] font-medium uppercase tracking-wider">
+                {metric.label}
+              </div>
+              <div className="text-muted-foreground text-[0.6rem]">
+                {metric.sublabel}
+              </div>
+            </div>
           </div>
         ))}
       </div>
-      {insights.latestDocument ? (
-        <p className="text-muted-foreground text-xs">
-          Latest doc:{" "}
-          <strong>{insights.latestDocument.title ?? "Untitled"}</strong> (
-          {insights.latestDocument.status})
-        </p>
-      ) : null}
-      {insights.upcomingEvent ? (
-        <p className="text-muted-foreground text-xs">
-          Next timeline event: <strong>{insights.upcomingEvent.title}</strong>{" "}
-          on {new Date(insights.upcomingEvent.eventDate).toLocaleDateString()}
-        </p>
-      ) : null}
+
+      {(insights.latestDocument || insights.upcomingEvent) && (
+        <div className="space-y-1.5 rounded-lg bg-white/50 p-3 backdrop-blur-sm dark:bg-slate-800/50">
+          {insights.latestDocument && (
+            <div className="flex items-start gap-2 text-xs">
+              <div className="mt-0.5 size-1.5 shrink-0 rounded-full bg-sky-500" />
+              <p className="text-slate-600 dark:text-slate-400">
+                Latest doc: <span className="font-semibold text-slate-900 dark:text-white">{insights.latestDocument.title ?? "Untitled"}</span>
+                <span className="text-muted-foreground"> ({insights.latestDocument.status})</span>
+              </p>
+            </div>
+          )}
+          {insights.upcomingEvent && (
+            <div className="flex items-start gap-2 text-xs">
+              <div className="mt-0.5 size-1.5 shrink-0 rounded-full bg-indigo-500" />
+              <p className="text-slate-600 dark:text-slate-400">
+                Next event: <span className="font-semibold text-slate-900 dark:text-white">{insights.upcomingEvent.title}</span>
+                <span className="text-muted-foreground"> on {new Date(insights.upcomingEvent.eventDate).toLocaleDateString()}</span>
+              </p>
+            </div>
+          )}
+        </div>
+      )}
     </div>
   );
 }
@@ -587,477 +653,84 @@ function ThreadLink({
       prefetch="intent"
       className={({ isPending }) =>
         cn(
-          "flex flex-col gap-1 rounded-lg border px-3 py-2 transition hover:border-sky-300 hover:bg-sky-50",
+          "group relative flex flex-col gap-1.5 overflow-hidden rounded-xl border px-4 py-3 transition-all duration-200",
           isActive
-            ? "border-sky-400 bg-sky-50 font-medium shadow-sm"
-            : "border-border/60 bg-background",
-          isPending ? "opacity-70" : "",
+            ? "border-sky-400 bg-gradient-to-r from-sky-50 to-indigo-50 shadow-md ring-1 ring-sky-200 dark:from-sky-950/50 dark:to-indigo-950/50 dark:ring-sky-800"
+            : "border-slate-200 bg-white hover:border-sky-300 hover:bg-gradient-to-r hover:from-slate-50 hover:to-sky-50 hover:shadow-sm dark:border-slate-700 dark:bg-slate-800 dark:hover:border-sky-700",
+          isPending ? "opacity-70" : ""
         )
       }
     >
-      <span className="text-sm">{thread.title}</span>
-      <span className="text-muted-foreground text-xs">
-        {thread.messageCount} messages · Updated{" "}
-        {formatRelative(thread.lastActiveAt)}
-      </span>
+      <div className={cn(
+        "absolute left-0 top-0 h-full w-1 transition-all",
+        isActive ? "bg-gradient-to-b from-sky-500 to-indigo-600" : "bg-transparent"
+      )} />
+
+      <div className="flex items-start justify-between gap-2">
+        <span className={cn(
+          "truncate font-medium text-sm leading-snug",
+          isActive ? "text-slate-900 dark:text-white" : "text-slate-700 group-hover:text-slate-900 dark:text-slate-200 dark:group-hover:text-white"
+        )}>
+          {thread.title}
+        </span>
+        {isActive && (
+          <div className="size-2 shrink-0 rounded-full bg-sky-500 shadow-sm" />
+        )}
+      </div>
+
+      <div className="flex items-center gap-1.5 text-muted-foreground text-xs">
+        <MessageSquareIcon className="size-3" />
+        <span>{thread.messageCount} messages</span>
+        <span>·</span>
+        <span>
+          {formatDistanceToNowStrict(parseISO(thread.lastActiveAt), {
+            addSuffix: true,
+          })}
+        </span>
+      </div>
     </NavLink>
-  );
-}
-
-function PromptSuggestionList({
-  suggestions,
-  onSuggestion,
-}: {
-  suggestions: AssistantPromptSuggestion[];
-  onSuggestion(prompt: string): void;
-}) {
-  const grouped = useMemo(() => {
-    return suggestions.reduce<Record<string, AssistantPromptSuggestion[]>>(
-      (acc, suggestion) => {
-        const bucket = acc[suggestion.category] ?? [];
-        bucket.push(suggestion);
-        acc[suggestion.category] = bucket;
-        return acc;
-      },
-      {},
-    );
-  }, [suggestions]);
-
-  if (suggestions.length === 0) {
-    return (
-      <p className="text-muted-foreground text-sm">
-        Prompts will appear here as we learn more about your care plan.
-      </p>
-    );
-  }
-
-  return (
-    <>
-      {Object.entries(grouped).map(([category, items]) => (
-        <div key={category} className="flex flex-col gap-2">
-          <p className="font-semibold text-muted-foreground text-xs uppercase tracking-wide">
-            {category}
-          </p>
-          <div className="flex flex-wrap gap-2">
-            {items.map((item) => (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => onSuggestion(item.prompt)}
-                className="rounded-full border border-sky-200/70 bg-sky-50 px-3 py-2 text-left font-medium text-sky-800 text-xs shadow-sm transition hover:border-sky-300 hover:bg-sky-100 dark:border-sky-500/40 dark:bg-sky-900/30 dark:text-sky-100"
-              >
-                {item.title}
-              </button>
-            ))}
-          </div>
-        </div>
-      ))}
-    </>
-  );
-}
-
-function MessageBubble({
-  message,
-  isStreaming,
-}: {
-  message: AssistantChatMessage;
-  isStreaming: boolean;
-}) {
-  const isAssistant = message.role === "assistant";
-  const avatar = isAssistant ? (
-    <div className="flex size-9 shrink-0 items-center justify-center rounded-full bg-sky-500/10 text-sky-600 dark:bg-sky-900/30 dark:text-sky-200">
-      <SparklesIcon className="size-4" aria-hidden />
-    </div>
-  ) : (
-    <div className="flex size-9 shrink-0 items-center justify-center rounded-full bg-slate-200 text-slate-700 dark:bg-slate-700/70 dark:text-slate-100">
-      <UserRoundIcon className="size-4" aria-hidden />
-    </div>
-  );
-
-  return (
-    <div
-      className={cn(
-        "flex gap-4 rounded-xl border px-4 py-3 shadow-sm",
-        isAssistant
-          ? "border-sky-200/70 bg-white dark:border-sky-500/40 dark:bg-slate-900/40"
-          : "border-border/60 bg-muted/50 dark:bg-slate-900/60",
-      )}
-    >
-      {avatar}
-      <div className="flex flex-1 flex-col gap-2">
-        <div className="flex items-center justify-between">
-          <span className="font-semibold text-sm">
-            {isAssistant ? "Assistant" : "You"}
-          </span>
-          <span className="text-muted-foreground text-xs">
-            {formatRelative(message.createdAt)}
-          </span>
-        </div>
-        <div className="prose prose-sm dark:prose-invert max-w-none">
-          {isAssistant ? (
-            <StreamingMarkdown content={message.content} />
-          ) : (
-            <p className="whitespace-pre-wrap leading-relaxed">
-              {message.content}
-            </p>
-          )}
-        </div>
-        {isStreaming && isAssistant ? (
-          <span className="text-sky-500 text-xs">Streaming response…</span>
-        ) : null}
-      </div>
-    </div>
-  );
-}
-
-function StreamingMarkdown({ content }: { content: string }) {
-  const blocks = useMemo(() => parseMarkdown(content), [content]);
-  return (
-    <div className="flex flex-col gap-3 text-sm leading-relaxed">{blocks}</div>
-  );
-}
-
-function Composer({
-  value,
-  onChange,
-  onSend,
-  isStreaming,
-}: {
-  value: string;
-  onChange(value: string): void;
-  onSend(): void;
-  isStreaming: boolean;
-}) {
-  return (
-    <div className="flex flex-col gap-3">
-      <textarea
-        value={value}
-        onChange={(event) => onChange(event.target.value)}
-        rows={3}
-        placeholder="Ask the assistant for summaries, next steps, or follow-ups…"
-        className="w-full resize-none rounded-lg border border-border/60 bg-background px-3 py-2 text-sm shadow-sm focus:border-sky-400 focus:outline-none focus:ring-2 focus:ring-sky-200 disabled:opacity-70"
-        disabled={isStreaming}
-      />
-      <div className="flex items-center justify-end gap-2 text-muted-foreground text-xs">
-        <span>{value.trim().length} characters</span>
-        <Button
-          type="button"
-          onClick={onSend}
-          disabled={isStreaming || value.trim().length === 0}
-        >
-          {isStreaming ? "Assistant typing…" : "Send"}
-        </Button>
-      </div>
-    </div>
   );
 }
 
 function EmptyState() {
   return (
-    <div className="flex flex-1 flex-col items-center justify-center gap-4 text-center text-muted-foreground text-sm">
-      <SparklesIcon className="size-10 text-sky-400" aria-hidden />
-      <div className="space-y-2">
-        <p className="font-semibold text-base text-slate-800 dark:text-slate-100">
-          Start a conversation
+    <div className="flex flex-1 flex-col items-center justify-center gap-6 px-6 py-12 text-center">
+      {/* Animated Icon */}
+      <div className="relative">
+        <div className="absolute inset-0 animate-ping rounded-full bg-sky-400 opacity-20" />
+        <div className="relative flex size-20 items-center justify-center rounded-2xl bg-gradient-to-br from-sky-400 via-indigo-500 to-purple-600 shadow-2xl">
+          <SparklesIcon className="size-10 animate-pulse text-white" aria-hidden />
+        </div>
+      </div>
+
+      {/* Content */}
+      <div className="max-w-md space-y-3">
+        <h3 className="bg-gradient-to-r from-slate-900 to-slate-700 bg-clip-text font-bold text-2xl text-transparent dark:from-white dark:to-slate-300">
+          Start Your Conversation
+        </h3>
+        <p className="text-balance text-slate-600 leading-relaxed dark:text-slate-400">
+          Ask about your documents, prepare for upcoming visits, or request support team-ready summaries. Your AI assistant is here to help you every step of the way.
         </p>
-        <p>
-          Ask about documents, prep for upcoming visits, or request support
-          team-ready summaries.
-        </p>
+      </div>
+
+      {/* Feature Pills */}
+      <div className="flex flex-wrap items-center justify-center gap-2">
+        {[
+          "Document Analysis",
+          "Visit Preparation",
+          "Health Summaries",
+          "Biomarker Insights",
+        ].map((feature) => (
+          <div
+            key={feature}
+            className="rounded-full border border-sky-200 bg-gradient-to-r from-sky-50 to-indigo-50 px-4 py-2 text-sky-700 text-xs font-medium shadow-sm dark:border-sky-800 dark:from-sky-950/50 dark:to-indigo-950/50 dark:text-sky-300"
+          >
+            {feature}
+          </div>
+        ))}
       </div>
     </div>
   );
-}
-
-function formatRelative(date: string) {
-  try {
-    return formatDistanceToNowStrict(parseISO(date), { addSuffix: true });
-  } catch {
-    return date;
-  }
-}
-
-function parseMarkdown(content: string): ReactElement[] {
-  const lines = content.split("\n");
-  const nodes: ReactElement[] = [];
-  const blockKeyCounts = new Map<string, number>();
-  let listBuffer: string[] = [];
-
-  const nextKey = (prefix: string) => {
-    const count = blockKeyCounts.get(prefix) ?? 0;
-    blockKeyCounts.set(prefix, count + 1);
-    return `${prefix}-${count}`;
-  };
-
-  const slugify = (value: string) =>
-    value
-      .trim()
-      .toLowerCase()
-      .replace(/[^a-z0-9]+/g, "-")
-      .replace(/^-+|-+$/g, "")
-      .slice(0, 32);
-
-  function flushList() {
-    if (listBuffer.length === 0) return;
-    const listKey = nextKey("list");
-    const itemCounts = new Map<string, number>();
-
-    nodes.push(
-      <ul key={listKey} className="list-disc space-y-1 pl-5">
-        {listBuffer.map((item) => {
-          const base = slugify(item) || "item";
-          const count = itemCounts.get(base) ?? 0;
-          itemCounts.set(base, count + 1);
-          const itemKey = `${listKey}-${base}-${count}`;
-          return <li key={itemKey}>{renderInlineMarkdown(item)}</li>;
-        })}
-      </ul>,
-    );
-    listBuffer = [];
-  }
-
-  for (const rawLine of lines) {
-    const trimmed = rawLine.trimEnd();
-    if (trimmed.startsWith("- ")) {
-      listBuffer.push(trimmed.slice(2));
-      continue;
-    }
-
-    flushList();
-
-    if (trimmed.length === 0) {
-      nodes.push(<span key={nextKey("spacer")} className="block h-2" />);
-      continue;
-    }
-
-    if (trimmed === "---") {
-      nodes.push(<hr key={nextKey("divider")} className="border-border/60" />);
-      continue;
-    }
-
-    if (trimmed.startsWith("## ")) {
-      nodes.push(
-        <h3 key={nextKey("heading")} className="font-semibold text-base">
-          {renderInlineMarkdown(trimmed.slice(3))}
-        </h3>,
-      );
-      continue;
-    }
-
-    if (trimmed.startsWith("# ")) {
-      nodes.push(
-        <h2 key={nextKey("heading")} className="font-semibold text-lg">
-          {renderInlineMarkdown(trimmed.slice(2))}
-        </h2>,
-      );
-      continue;
-    }
-
-    nodes.push(
-      <p key={nextKey("paragraph")} className="whitespace-pre-wrap">
-        {renderInlineMarkdown(trimmed)}
-      </p>,
-    );
-  }
-
-  flushList();
-  return nodes;
-}
-
-function renderInlineMarkdown(text: string): ReactNode {
-  const elements: ReactNode[] = [];
-  const pattern = /(\*\*[^*]+\*\*|_[^_]+_|`[^`]+`)/g;
-  let lastIndex = 0;
-  let keyIndex = 0;
-  let match: RegExpExecArray | null = pattern.exec(text);
-
-  while (match) {
-    if (match.index > lastIndex) {
-      elements.push(text.slice(lastIndex, match.index));
-    }
-
-    const token = match[0] ?? "";
-    if (token.startsWith("**")) {
-      elements.push(
-        <strong key={`strong-${keyIndex++}`}>{token.slice(2, -2)}</strong>,
-      );
-    } else if (token.startsWith("_")) {
-      elements.push(<em key={`em-${keyIndex++}`}>{token.slice(1, -1)}</em>);
-    } else if (token.startsWith("`")) {
-      elements.push(
-        <code
-          key={`code-${keyIndex++}`}
-          className="rounded bg-muted px-1 py-0.5"
-        >
-          {token.slice(1, -1)}
-        </code>,
-      );
-    }
-
-    lastIndex = match.index + token.length;
-    match = pattern.exec(text);
-  }
-
-  if (lastIndex < text.length) {
-    elements.push(text.slice(lastIndex));
-  }
-
-  return <>{elements}</>;
-}
-
-async function streamAssistantFromServer({
-  sessionId,
-  message,
-  onChunk,
-  onComplete,
-}: {
-  sessionId: string;
-  message: string;
-  onChunk(chunk: string, messageId: string): void;
-  onComplete(payload: { messageId: string; content: string } | null): void;
-}) {
-  const formData = new FormData();
-  formData.append("_intent", "send-message");
-  formData.append("sessionId", sessionId);
-  formData.append("message", message);
-
-  const response = await fetch(ASSISTANT_ROUTE, {
-    method: "POST",
-    body: formData,
-    headers: {
-      Accept: "text/event-stream",
-    },
-  });
-
-  if (!response.ok) {
-    const errorText = await response.text();
-    return { ok: false, error: errorText };
-  }
-
-  const assistantId =
-    response.headers.get("X-Assistant-Message-Id") ?? crypto.randomUUID();
-
-  if (!response.body) {
-    return { ok: false, error: "No response body" };
-  }
-
-  const reader = response.body.getReader();
-  const decoder = new TextDecoder();
-  let buffer = "";
-  let donePayload: { messageId: string; content: string } | null = null;
-
-  while (true) {
-    const { value, done } = await reader.read();
-    if (done) break;
-    buffer += decoder.decode(value, { stream: true });
-
-    let boundary = buffer.indexOf("\n\n");
-    while (boundary !== -1) {
-      const rawEvent = buffer.slice(0, boundary);
-      buffer = buffer.slice(boundary + 2);
-      const parsed = parseSseEvent(rawEvent);
-      if (parsed?.event === "chunk") {
-        try {
-          const payload = JSON.parse(parsed.data) as { chunk: string };
-          if (payload.chunk) {
-            onChunk(payload.chunk, assistantId);
-          }
-        } catch {
-          // ignore parsing errors
-        }
-      } else if (parsed?.event === "done") {
-        try {
-          const payload = JSON.parse(parsed.data) as {
-            messageId: string;
-            content: string;
-          };
-          donePayload = {
-            messageId: payload.messageId ?? assistantId,
-            content: payload.content,
-          };
-        } catch {
-          donePayload = { messageId: assistantId, content: "" };
-        }
-      }
-      boundary = buffer.indexOf("\n\n");
-    }
-  }
-
-  if (donePayload) {
-    onComplete(donePayload);
-  }
-
-  return { ok: true };
-}
-
-function parseSseEvent(input: string) {
-  const lines = input.split("\n");
-  let eventType = "message";
-  let data = "";
-
-  for (const line of lines) {
-    if (line.startsWith("event:")) {
-      eventType = line.slice(6).trim();
-    } else if (line.startsWith("data:")) {
-      data += line.slice(5).trimStart();
-    }
-  }
-
-  return { event: eventType, data };
-}
-
-function streamAssistantResponse({
-  content,
-  messageId,
-}: {
-  content: string;
-  messageId: string;
-}) {
-  const encoder = new TextEncoder();
-  const chunks = chunkForStreaming(content);
-
-  const stream = new ReadableStream({
-    start(controller) {
-      let index = 0;
-      const enqueue = () => {
-        if (index < chunks.length) {
-          const payload = JSON.stringify({ chunk: chunks[index] });
-          controller.enqueue(
-            encoder.encode(`event: chunk\ndata: ${payload}\n\n`),
-          );
-          index += 1;
-          setTimeout(enqueue, 120);
-        } else {
-          const payload = JSON.stringify({ messageId, content });
-          controller.enqueue(
-            encoder.encode(`event: done\ndata: ${payload}\n\n`),
-          );
-          controller.close();
-        }
-      };
-      enqueue();
-    },
-  });
-
-  return new Response(stream, {
-    status: 200,
-    headers: {
-      "Content-Type": "text/event-stream",
-      "Cache-Control": "no-cache, no-transform",
-      Connection: "keep-alive",
-      "X-Assistant-Message-Id": messageId,
-    },
-  });
-}
-
-function chunkForStreaming(content: string) {
-  const chunkSize = 220;
-  const chunks: string[] = [];
-  for (let index = 0; index < content.length; index += chunkSize) {
-    chunks.push(content.slice(index, index + chunkSize));
-  }
-
-  return chunks;
 }
 
 export { RouteErrorBoundary as ErrorBoundary } from "~/components/ui/error-boundary";

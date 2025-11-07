@@ -49,6 +49,7 @@ export type UploadPatientDocumentOptions = {
   env: Env;
   title?: string | null;
   documentType?: string | null;
+  traceId?: string;
 };
 
 export type UploadPatientDocumentResult = {
@@ -63,27 +64,60 @@ export async function uploadPatientDocument({
   env,
   title,
   documentType,
+  traceId,
 }: UploadPatientDocumentOptions): Promise<UploadPatientDocumentResult> {
+  const resolvedTraceId = traceId ?? crypto.randomUUID();
+  const log = createDocumentUploadLogger(resolvedTraceId);
+  log.info("begin_upload", {
+    patientId,
+    actorId,
+    fileName: file.name,
+    sizeBytes: file.size,
+    mimeType: file.type,
+    title,
+    documentType,
+  });
+
   validateFileBasics(file);
+  log.info("validated_basics", {
+    sizeBytes: file.size,
+    mimeType: file.type,
+  });
+
   const warnings: string[] = [];
   const magicCheck = await validateFileSignature(file);
+  log.info("signature_check_completed", {
+    valid: magicCheck.valid,
+    warning: magicCheck.warning,
+    error: magicCheck.error,
+  });
   if (!magicCheck.valid) {
+    log.warn("signature_invalid", { error: magicCheck.error });
     throw new DocumentStorageError(magicCheck.error ?? "Unsupported file signature", 400);
   }
   if (magicCheck.warning) {
     warnings.push(magicCheck.warning);
+    log.warn("signature_warning", { warning: magicCheck.warning });
   }
 
   const fileBuffer = await readFileBuffer(file);
+  log.info("file_buffer_loaded", { byteLength: fileBuffer.byteLength });
   const checksum = await hashSha256Hex(fileBuffer);
+  log.info("checksum_computed", { checksum });
 
   await assertNoDuplicate(patientId, checksum);
+  log.info("duplicate_check_passed", { patientId, checksum });
 
   const sanitizedName = sanitizeFilename(file.name || "document");
   const resolvedTitle = resolveTitle(title, sanitizedName);
   const resolvedDocumentType =
     documentType?.trim() ||
     (file.type && file.type.length <= 120 ? file.type : null);
+  log.info("metadata_resolved", {
+    sanitizedName,
+    resolvedTitle,
+    resolvedDocumentType,
+  });
 
   const documentId = crypto.randomUUID();
   const storageKey = buildStorageKey(patientId, sanitizedName, documentId);
@@ -92,6 +126,7 @@ export async function uploadPatientDocument({
   const queue = env.DOCUMENT_QUEUE;
 
   if (!queue) {
+    log.error("queue_missing", { binding: "DOCUMENT_QUEUE" });
     throw new DocumentStorageError(
       "Document queue is not configured. Contact support.",
       503,
@@ -108,6 +143,7 @@ export async function uploadPatientDocument({
       uploadedBy: patientId,
     },
   });
+  log.info("binary_persisted", { storageKey, sizeBytes: file.size });
 
   await db.transaction(async (tx) => {
     await tx.insert(documents).values({
@@ -134,6 +170,7 @@ export async function uploadPatientDocument({
       createdAt: now,
       updatedAt: now,
     });
+    log.info("document_record_created", { documentId });
 
     await tx.insert(documentProcessingJobs).values({
       id: jobId,
@@ -155,6 +192,7 @@ export async function uploadPatientDocument({
       completedAt: null,
       updatedAt: now,
     });
+    log.info("processing_job_created", { jobId, documentId });
 
     await tx.insert(documentAuditEntries).values({
       id: crypto.randomUUID(),
@@ -164,6 +202,7 @@ export async function uploadPatientDocument({
       notes: `Uploaded ${sanitizedName}`,
       createdAt: now,
     });
+    log.info("audit_entry_recorded", { documentId });
   });
 
   const queueMessage = createDocumentQueueMessage({
@@ -184,8 +223,14 @@ export async function uploadPatientDocument({
 
   try {
     await enqueueDocumentMessage(queue, queueMessage);
+    log.info("queue_enqueue_succeeded", { jobId, documentId });
   } catch (error) {
     const failure = error instanceof Error ? error : new Error(String(error));
+    log.error("queue_enqueue_failed", {
+      jobId,
+      documentId,
+      message: failure.message,
+    });
     await markDocumentAsFailed(documentId, jobId, failure.message);
     throw new DocumentStorageError(
       "Failed to enqueue document. Please try again shortly.",
@@ -193,6 +238,10 @@ export async function uploadPatientDocument({
     );
   }
 
+  log.info("upload_completed", {
+    documentId,
+    warnings: warnings.length,
+  });
   return { documentId, warnings };
 }
 
@@ -284,6 +333,40 @@ export async function deletePatientDocument({
   await db
     .delete(documents)
     .where(and(eq(documents.id, documentId), eq(documents.patientId, patientId)));
+}
+
+function createDocumentUploadLogger(traceId: string) {
+  const scope = "[documents.upload]";
+  return {
+    info(event: string, details?: Record<string, unknown>) {
+      emitDocumentUploadLog("info", scope, traceId, event, details);
+    },
+    warn(event: string, details?: Record<string, unknown>) {
+      emitDocumentUploadLog("warn", scope, traceId, event, details);
+    },
+    error(event: string, details?: Record<string, unknown>) {
+      emitDocumentUploadLog("error", scope, traceId, event, details);
+    },
+  };
+}
+
+function emitDocumentUploadLog(
+  level: "info" | "warn" | "error",
+  scope: string,
+  traceId: string,
+  event: string,
+  details?: Record<string, unknown>,
+) {
+  const payload = { traceId, event, ...details };
+  if (level === "warn") {
+    console.warn(scope, payload);
+    return;
+  }
+  if (level === "error") {
+    console.error(scope, payload);
+    return;
+  }
+  console.log(scope, payload);
 }
 
 function validateFileBasics(file: File) {

@@ -3,4 +3,5 @@ export type DocumentMutationResponse = {
   message: string;
   documentId?: string;
   warnings?: string[];
+  traceId?: string;
 };

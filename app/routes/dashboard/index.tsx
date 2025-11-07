@@ -167,8 +167,8 @@ function MetricCards({ metrics }: { metrics: PatientOverviewData["metrics"] }) {
       icon: ActivityIcon,
     },
     {
-      label: "AI Insights This Week",
-      value: metrics.assistantResponsesThisWeek,
+      label: "Self Reports This Week",
+      value: metrics.selfReportsThisWeek,
       icon: NotebookPenIcon,
     },
   ];
