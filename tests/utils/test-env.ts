@@ -445,6 +445,7 @@ export async function createTestContext() {
     ENVIRONMENT: "development",
     BETTER_AUTH_URL: "http://localhost:5173",
     ALLOWED_ORIGINS: "http://localhost:5173",
+    API_AUTH_TOKEN: "test-token",
     SESSION_MAX_AGE_SECONDS: "1209600",
     SESSION_UPDATE_AGE_SECONDS: "43200",
     SESSION_FRESH_AGE_SECONDS: "300",

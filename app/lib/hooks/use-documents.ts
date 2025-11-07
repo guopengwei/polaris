@@ -1,10 +1,8 @@
-import {
-  type DocumentStatus,
-  type DocumentStatusSummary,
-  type DocumentsQueryOptions,
-  getDocumentStatusSummary,
-  getPatientDocuments,
-  type PatientDocumentSummary,
+import type {
+  DocumentStatus,
+  DocumentStatusSummary,
+  DocumentsQueryOptions,
+  PatientDocumentSummary,
 } from "~/lib/services/patient-dashboard.server";
 import { useInfiniteScroll, usePrefetch, useSmartQuery } from "./use-query";
 
@@ -13,6 +11,8 @@ type DocumentQueryInput =
   | DocumentStatus
   | null
   | undefined;
+
+const DOCUMENTS_ENDPOINT = "/api/patients" as const;
 
 function normalizeDocumentQuery(
   input: DocumentQueryInput,
@@ -37,6 +37,60 @@ function normalizeDocumentQuery(
   return input;
 }
 
+async function fetchJson<T>(path: string): Promise<T> {
+  const response = await fetch(path);
+  if (!response.ok) {
+    const message = await safeErrorMessage(response);
+    throw new Error(message);
+  }
+  return (await response.json()) as T;
+}
+
+async function safeErrorMessage(response: Response): Promise<string> {
+  try {
+    const payload = (await response.clone().json()) as { error?: string };
+    if (payload?.error) {
+      return payload.error;
+    }
+  } catch (_error) {
+    // ignore JSON parsing issues and fall back to status text
+  }
+  return response.statusText || "Request failed";
+}
+
+function buildDocumentsUrl(
+  patientId: string,
+  options?: DocumentsQueryOptions,
+): string {
+  const search = new URLSearchParams();
+  if (options?.status) {
+    search.set("status", options.status);
+  }
+  if (typeof options?.limit === "number") {
+    search.set("limit", String(options.limit));
+  }
+  const query = search.toString();
+  const base = `${DOCUMENTS_ENDPOINT}/${patientId}/documents`;
+  return query ? `${base}?${query}` : base;
+}
+
+function buildStatusSummaryUrl(patientId: string): string {
+  return `${DOCUMENTS_ENDPOINT}/${patientId}/documents/status-summary`;
+}
+
+async function requestPatientDocuments(
+  patientId: string,
+  options?: DocumentsQueryOptions,
+) {
+  const url = buildDocumentsUrl(patientId, options);
+  return fetchJson<PatientDocumentSummary[]>(url);
+}
+
+async function requestDocumentStatusSummary(patientId: string) {
+  const url = buildStatusSummaryUrl(patientId);
+  return fetchJson<DocumentStatusSummary>(url);
+}
+
 // Hook for fetching documents with smart caching
 export function useDocuments(patientId: string, status?: DocumentQueryInput) {
   const normalized = normalizeDocumentQuery(status);
@@ -48,9 +102,9 @@ export function useDocuments(patientId: string, status?: DocumentQueryInput) {
       normalized?.status ?? null,
       normalized?.limit ?? null,
     ],
-    fetcher: () => getPatientDocuments(patientId, normalized),
-    staleTime: 2 * 60 * 1000, // 2 minutes - documents change frequently
-    cacheTime: 5 * 60 * 1000, // 5 minutes cache
+    fetcher: () => requestPatientDocuments(patientId, normalized),
+    staleTime: 2 * 60 * 1000,
+    cacheTime: 5 * 60 * 1000,
     retry: 3,
   });
 }
@@ -68,7 +122,7 @@ export function useInfiniteDocuments(
         : undefined;
     const limit = Math.max(page * pageSize, requestedLimit ?? 0);
     const options = baseOptions ? { ...baseOptions, limit } : { limit };
-    const documents = await getPatientDocuments(patientId, options);
+    const documents = await requestPatientDocuments(patientId, options);
     const startIndex = (page - 1) * pageSize;
     const endIndex = startIndex + pageSize;
 
@@ -91,10 +145,10 @@ export function useInfiniteDocuments(
 export function useDocumentStatusSummary(patientId: string) {
   return useSmartQuery<DocumentStatusSummary>({
     key: ["document-status-summary", patientId],
-    fetcher: () => getDocumentStatusSummary(patientId),
-    staleTime: 30 * 1000, // 30 seconds - status changes frequently
-    cacheTime: 2 * 60 * 1000, // 2 minutes cache
-    refetchOnWindowFocus: true, // Refetch on focus for status updates
+    fetcher: () => requestDocumentStatusSummary(patientId),
+    staleTime: 30 * 1000,
+    cacheTime: 2 * 60 * 1000,
+    refetchOnWindowFocus: true,
   });
 }
 
@@ -114,7 +168,7 @@ export function useDocumentPrefetch() {
         normalized?.status ?? null,
         normalized?.limit ?? null,
       ],
-      () => getPatientDocuments(patientId, normalized),
+      () => requestPatientDocuments(patientId, normalized),
       { staleTime: 2 * 60 * 1000 },
     );
   };
@@ -122,7 +176,7 @@ export function useDocumentPrefetch() {
   const prefetchStatusSummary = (patientId: string) => {
     prefetch(
       ["document-status-summary", patientId],
-      () => getDocumentStatusSummary(patientId),
+      () => requestDocumentStatusSummary(patientId),
       { staleTime: 30 * 1000 },
     );
   };

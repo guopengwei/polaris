@@ -109,13 +109,19 @@ export default function CompleteProfileRoute({
   return (
     <AuthLayout
       title={`Hi ${user.name}, let’s personalize Polaris`}
-      description="Choose the option that describes how you’re involved in care so we can show the right dashboard."
+      description="Tell us if you’re the patient or part of their support team so we can tailor the dashboard."
     >
       <Form method="post" className="grid gap-4" {...getFormProps(form)}>
         <ErrorList errors={form.errors} />
         <fieldset className="grid gap-3 rounded-lg border border-border/60 bg-card/80 px-4 py-4">
-          <legend className="font-semibold text-sm">Select your role</legend>
-          <div className="grid gap-2">
+          <legend className="font-semibold text-sm">
+            Select the role that fits you best
+          </legend>
+          <p className="-mt-2 text-muted-foreground text-xs">
+            Support Team includes family, friends, and health professionals
+            helping manage care.
+          </p>
+          <div className="grid gap-2 md:grid-cols-2">
             {SIGN_UP_ROLE_OPTIONS.map((option) => {
               const inputProps = getInputProps(fields.role, {
                 type: "radio",
@@ -127,19 +133,16 @@ export default function CompleteProfileRoute({
                 <label
                   key={option.value}
                   htmlFor={id}
-                  className="group relative flex cursor-pointer flex-col gap-1 rounded-md border border-border/60 bg-card px-4 py-3 transition-colors focus-within:border-primary/80 focus-within:ring-2 focus-within:ring-primary/20 hover:border-primary/70 hover:bg-primary/5"
+                  className="group relative flex cursor-pointer items-start gap-3 rounded-md border border-border/70 bg-card px-4 py-3 text-left transition-colors focus-within:border-primary/80 focus-within:ring-2 focus-within:ring-primary/20 hover:border-primary/70 hover:bg-primary/5"
                 >
                   <input {...inputProps} id={id} className="peer sr-only" />
-                  <span className="flex items-center justify-between gap-2 font-medium text-sm">
-                    {option.label}
-                    <span className="text-muted-foreground text-xs uppercase tracking-wide">
-                      {option.persona}
+                  <div className="flex flex-1 flex-col gap-1">
+                    <span className="font-medium text-sm">{option.label}</span>
+                    <span className="text-muted-foreground text-xs leading-relaxed">
+                      {option.description}
                     </span>
-                  </span>
-                  <span className="text-muted-foreground text-xs leading-relaxed">
-                    {option.description}
-                  </span>
-                  <span className="pointer-events-none absolute inset-y-2 right-3 grid size-6 place-items-center rounded-full border border-border/80 bg-background font-semibold text-transparent text-xs transition peer-checked:border-primary peer-checked:bg-primary peer-checked:text-background peer-focus-visible:border-primary peer-focus-visible:ring-2 peer-focus-visible:ring-primary/30">
+                  </div>
+                  <span className="pointer-events-none mt-1 grid size-6 place-items-center rounded-full border border-border/80 bg-background font-semibold text-transparent text-xs transition peer-checked:border-primary peer-checked:bg-primary peer-checked:text-background peer-focus-visible:border-primary peer-focus-visible:ring-2 peer-focus-visible:ring-primary/30">
                     ✓
                   </span>
                 </label>

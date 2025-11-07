@@ -5,12 +5,15 @@ import { patientCaregivers, user } from "~/lib/database/schema";
 
 export type CaregiverRelationshipStatus = "pending" | "accepted" | "revoked";
 
+export type CaregiverAccessLevel = "view" | "edit";
+
 export type CaregiverRelationship = {
   id: string;
   patientId: string;
   caregiverId: string;
   status: CaregiverRelationshipStatus;
   relationship: string | null;
+  accessLevel: CaregiverAccessLevel;
   invitedBy: string | null;
   invitedAt: Date;
   acceptedAt: Date | null;
@@ -131,6 +134,7 @@ export async function inviteCaregiver({
     caregiverId: caregiver.id,
     status: "pending",
     relationship: relationship ?? null,
+    accessLevel: "view",
     invitedBy,
     invitedAt: now,
     acceptedAt: null,
@@ -236,6 +240,7 @@ export async function getPatientCaregivers(
       caregiverId: patientCaregivers.caregiverId,
       status: patientCaregivers.status,
       relationship: patientCaregivers.relationship,
+      accessLevel: patientCaregivers.accessLevel,
       invitedBy: patientCaregivers.invitedBy,
       invitedAt: patientCaregivers.invitedAt,
       acceptedAt: patientCaregivers.acceptedAt,
@@ -276,6 +281,7 @@ export async function getPatientCaregivers(
       caregiverId: r.caregiverId,
       status: r.status as CaregiverRelationshipStatus,
       relationship: r.relationship,
+      accessLevel: r.accessLevel as CaregiverAccessLevel,
       invitedBy: r.invitedBy,
       invitedAt: r.invitedAt,
       acceptedAt: r.acceptedAt,
@@ -310,6 +316,7 @@ export async function getCaregiverPatients(
       caregiverId: patientCaregivers.caregiverId,
       status: patientCaregivers.status,
       relationship: patientCaregivers.relationship,
+      accessLevel: patientCaregivers.accessLevel,
       invitedBy: patientCaregivers.invitedBy,
       invitedAt: patientCaregivers.invitedAt,
       acceptedAt: patientCaregivers.acceptedAt,
@@ -350,6 +357,7 @@ export async function getCaregiverPatients(
       caregiverId: r.caregiverId,
       status: r.status as CaregiverRelationshipStatus,
       relationship: r.relationship,
+      accessLevel: r.accessLevel as CaregiverAccessLevel,
       invitedBy: r.invitedBy,
       invitedAt: r.invitedAt,
       acceptedAt: r.acceptedAt,
@@ -369,6 +377,38 @@ export async function getCaregiverPatients(
       },
     };
   });
+}
+
+export async function updateCaregiverAccessLevel({
+  relationshipId,
+  actorId,
+  accessLevel,
+}: {
+  relationshipId: string;
+  actorId: string;
+  accessLevel: CaregiverAccessLevel;
+}): Promise<void> {
+  const relationship = await db.query.patientCaregivers.findFirst({
+    where: eq(patientCaregivers.id, relationshipId),
+  });
+
+  if (!relationship) {
+    throw new Error("Relationship not found.");
+  }
+
+  if (relationship.patientId !== actorId) {
+    throw new Error("Only the patient can update support team permissions.");
+  }
+
+  if (relationship.accessLevel === accessLevel) {
+    return;
+  }
+
+  const now = new Date();
+  await db
+    .update(patientCaregivers)
+    .set({ accessLevel, updatedAt: now })
+    .where(eq(patientCaregivers.id, relationshipId));
 }
 
 /**
@@ -407,6 +447,7 @@ export async function getRelationship(
       caregiverId: patientCaregivers.caregiverId,
       status: patientCaregivers.status,
       relationship: patientCaregivers.relationship,
+      accessLevel: patientCaregivers.accessLevel,
       invitedBy: patientCaregivers.invitedBy,
       invitedAt: patientCaregivers.invitedAt,
       acceptedAt: patientCaregivers.acceptedAt,
@@ -444,6 +485,7 @@ export async function getRelationship(
     caregiverId: r.caregiverId,
     status: r.status as CaregiverRelationshipStatus,
     relationship: r.relationship,
+    accessLevel: r.accessLevel as CaregiverAccessLevel,
     invitedBy: r.invitedBy,
     invitedAt: r.invitedAt,
     acceptedAt: r.acceptedAt,

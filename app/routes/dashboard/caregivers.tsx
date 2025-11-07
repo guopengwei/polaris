@@ -23,12 +23,15 @@ import { Input } from "~/components/ui/input";
 import { Label } from "~/components/ui/label";
 import { Separator } from "~/components/ui/separator";
 import { StatusBadge } from "~/components/ui/status-badge";
+import { Switch } from "~/components/ui/switch";
 import { isPatientRole } from "~/lib/constants/roles";
 import {
+  type CaregiverAccessLevel,
   type CaregiverRelationshipWithUsers,
   getPatientCaregivers,
   inviteCaregiver,
   revokeAccess,
+  updateCaregiverAccessLevel,
 } from "~/lib/services/caregiver-access.server";
 import { requireAuth, requireUser } from "~/middlewares/auth-guard";
 
@@ -42,7 +45,6 @@ type LoaderData = {
 };
 
 const CAREGIVERS_ROUTE = "/dashboard/caregivers" as const;
-
 export const meta: MetaFunction = () => [{ title: "My Support Team" }];
 
 export const handle = {
@@ -109,6 +111,33 @@ export async function action({ request }: ActionFunctionArgs) {
     }
   }
 
+  if (intent === "update-access-level") {
+    const relationshipId = formData.get("relationshipId");
+    const accessLevel = formData.get("accessLevel");
+
+    if (
+      typeof relationshipId !== "string" ||
+      !isCaregiverAccessLevel(accessLevel)
+    ) {
+      return data({ error: "Invalid request." }, { status: 400 });
+    }
+
+    try {
+      await updateCaregiverAccessLevel({
+        relationshipId,
+        actorId: user.id,
+        accessLevel,
+      });
+      return data({ status: "success" });
+    } catch (error) {
+      const message =
+        error instanceof Error
+          ? error.message
+          : "Unable to update support team permissions.";
+      return data({ status: "error", error: message }, { status: 400 });
+    }
+  }
+
   if (intent === "revoke-access") {
     const relationshipId = formData.get("relationshipId");
     if (typeof relationshipId !== "string") {
@@ -145,6 +174,10 @@ export default function CaregiversRoute({
     status?: "success" | "error";
     error?: string;
   }>();
+  const accessFetcher = useFetcher<{
+    status?: "success" | "error";
+    error?: string;
+  }>();
   const revalidator = useRevalidator();
   const inviteFormRef = useRef<HTMLFormElement>(null);
   const [liveMessage, setLiveMessage] = useState<string | null>(null);
@@ -176,6 +209,18 @@ export default function CaregiversRoute({
     }
   }, [revalidator, revokeFetcher.data, revokeFetcher.state]);
 
+  useEffect(() => {
+    if (accessFetcher.state !== "idle" || !accessFetcher.data) return;
+    if (accessFetcher.data.status === "success") {
+      toast.success("Support team permissions updated");
+      revalidator.revalidate();
+      setLiveMessage("Support team permissions updated.");
+    } else if (accessFetcher.data.error) {
+      toast.error(accessFetcher.data.error);
+      setLiveMessage(accessFetcher.data.error);
+    }
+  }, [accessFetcher.data, accessFetcher.state, revalidator]);
+
   // Optimistic invitation from form data
   const optimisticInvite = inviteFetcher.formData
     ? {
@@ -186,6 +231,7 @@ export default function CaregiversRoute({
         relationship: inviteFetcher.formData.get("relationship") as
           | string
           | null,
+        accessLevel: "view" as CaregiverAccessLevel,
         invitedBy: "",
         invitedAt: new Date(),
         acceptedAt: null,
@@ -327,6 +373,7 @@ export default function CaregiversRoute({
                     key={caregiver.id}
                     caregiver={caregiver}
                     fetcher={revokeFetcher}
+                    accessFetcher={accessFetcher}
                   />
                 ))}
               </CardContent>
@@ -351,6 +398,7 @@ export default function CaregiversRoute({
                     key={caregiver.id}
                     caregiver={caregiver}
                     fetcher={revokeFetcher}
+                    accessFetcher={accessFetcher}
                     isOptimistic={caregiver.id.startsWith("temp-")}
                   />
                 ))}
@@ -379,6 +427,7 @@ export default function CaregiversRoute({
                     key={caregiver.id}
                     caregiver={caregiver}
                     fetcher={revokeFetcher}
+                    accessFetcher={accessFetcher}
                   />
                 ))}
               </CardContent>
@@ -393,13 +442,40 @@ export default function CaregiversRoute({
 function CaregiverCard({
   caregiver,
   fetcher,
+  accessFetcher,
   isOptimistic = false,
 }: {
   caregiver: CaregiverRelationshipWithUsers;
   fetcher: ReturnType<typeof useFetcher>;
+  accessFetcher: ReturnType<typeof useFetcher>;
   isOptimistic?: boolean;
 }) {
   const isRevoking = fetcher.formData?.get("relationshipId") === caregiver.id;
+  const accessForm = accessFetcher.formData;
+  const isUpdatingAccess = accessForm?.get("relationshipId") === caregiver.id;
+  const requestedAccess = isUpdatingAccess
+    ? accessForm?.get("accessLevel")
+    : null;
+  const effectiveAccessLevel =
+    isUpdatingAccess && isCaregiverAccessLevel(requestedAccess)
+      ? requestedAccess
+      : caregiver.accessLevel;
+  const canEdit = effectiveAccessLevel === "edit";
+
+  const handleAccessToggle = (nextLevel: CaregiverAccessLevel) => {
+    if (!isUpdatingAccess && nextLevel === caregiver.accessLevel) {
+      return;
+    }
+
+    accessFetcher.submit(
+      {
+        _intent: "update-access-level",
+        relationshipId: caregiver.id,
+        accessLevel: nextLevel,
+      },
+      { method: "post" },
+    );
+  };
 
   return (
     <div
@@ -425,6 +501,35 @@ function CaregiverCard({
           {caregiver.status}
         </StatusBadge>
       </div>
+      {caregiver.status !== "revoked" && !isOptimistic ? (
+        <div className="mt-3 flex flex-wrap items-center gap-3 rounded-lg border border-border/60 bg-background px-3 py-2">
+          <div className="flex-1">
+            <p className="font-semibold text-foreground text-sm">
+              {canEdit ? "Can edit data" : "View-only access"}
+            </p>
+            <p className="text-muted-foreground text-xs">
+              {canEdit
+                ? "This member can add or modify your data."
+                : "This member can view updates but can’t edit them."}
+            </p>
+          </div>
+          <div className="flex items-center gap-2">
+            <span className="text-muted-foreground text-xs">Edit rights</span>
+            <Switch
+              checked={canEdit}
+              onCheckedChange={(checked) =>
+                handleAccessToggle(checked ? "edit" : "view")
+              }
+              disabled={Boolean(isUpdatingAccess)}
+              aria-label={
+                canEdit
+                  ? `Disable edit rights for ${caregiver.caregiver.name}`
+                  : `Enable edit rights for ${caregiver.caregiver.name}`
+              }
+            />
+          </div>
+        </div>
+      ) : null}
       <Separator className="my-3" />
       <div className="flex flex-wrap items-center gap-3 text-muted-foreground text-xs">
         <span>Invited {formatRelative(caregiver.invitedAt.toISOString())}</span>
@@ -475,3 +580,9 @@ function formatRelative(date: string | null) {
 }
 
 export { RouteErrorBoundary as ErrorBoundary } from "~/components/ui/error-boundary";
+
+function isCaregiverAccessLevel(
+  value: FormDataEntryValue | null,
+): value is CaregiverAccessLevel {
+  return value === "view" || value === "edit";
+}

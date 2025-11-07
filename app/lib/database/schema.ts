@@ -207,6 +207,11 @@ export const patientCaregivers = sqliteTable(
       .notNull()
       .default("pending"),
     relationship: text("relationship"),
+    accessLevel: text("access_level", {
+      enum: ["view", "edit"],
+    })
+      .notNull()
+      .default("view"),
     invitedBy: text("invited_by").references(() => user.id, {
       onDelete: "set null",
     }),

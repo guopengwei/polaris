@@ -7,7 +7,6 @@ import {
   LayoutDashboardIcon,
   NotebookPenIcon,
   ScaleIcon,
-  ShieldCheckIcon,
   SparklesIcon,
 } from "lucide-react";
 import type { ComponentProps } from "react";
@@ -44,34 +43,14 @@ const navItems: NavItem[] = [
     end: true,
   },
   {
-    label: "Assistant",
-    to: "/dashboard/assistant",
-    icon: SparklesIcon,
-  },
-  {
-    label: "Trials",
-    to: "/dashboard/trials",
-    icon: FlaskConicalIcon,
-  },
-  {
-    label: "Guidelines",
-    to: "/dashboard/guidelines",
-    icon: ScaleIcon,
-  },
-  {
-    label: "Data Marketplace",
-    to: "/dashboard/data-marketplace",
-    icon: SparklesIcon,
-  },
-  {
-    label: "Share Rooms",
-    to: "/dashboard/share-rooms",
-    icon: ShieldCheckIcon,
-  },
-  {
-    label: "Documents",
+    label: "Document Hub",
     to: href("/dashboard/documents"),
     icon: FileTextIcon,
+  },
+  {
+    label: "Self Reports",
+    to: href("/dashboard/self-reports"),
+    icon: NotebookPenIcon,
   },
   {
     label: "Timeline",
@@ -84,10 +63,25 @@ const navItems: NavItem[] = [
     icon: ActivityIcon,
   },
   {
-    label: "Self Reports",
-    to: href("/dashboard/self-reports"),
-    icon: NotebookPenIcon,
+    label: "Guidelines",
+    to: "/dashboard/guidelines",
+    icon: ScaleIcon,
   },
+  {
+    label: "Trials",
+    to: "/dashboard/trials",
+    icon: FlaskConicalIcon,
+  },
+  {
+    label: "Assistant",
+    to: "/dashboard/assistant",
+    icon: SparklesIcon,
+  },
+  {
+    label: "R&D Contribution",
+    to: "/dashboard/data-marketplace",
+    icon: SparklesIcon,
+  }
 ];
 
 function SidebarNavItem({ item }: { item: NavItem }) {

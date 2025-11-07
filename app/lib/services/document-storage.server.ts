@@ -1,0 +1,421 @@
+import { createDocumentQueueMessage, enqueueDocumentMessage } from "@workers/shared/queues";
+import { and, eq } from "drizzle-orm";
+
+import type { Env } from "@workers/shared/bindings";
+import { db } from "~/lib/database/db.server";
+import {
+  documentAuditEntries,
+  documentProcessingJobs,
+  documents,
+} from "~/lib/database/schema";
+
+const MAX_DOCUMENT_SIZE_BYTES = 50 * 1024 * 1024; // 50MB
+const ALLOWED_MIME_TYPES = new Set([
+  "application/pdf",
+  "image/jpeg",
+  "image/png",
+  "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+]);
+
+type FileSignature = {
+  mime: string;
+  signature: number[];
+};
+
+const FILE_SIGNATURES: FileSignature[] = [
+  { mime: "application/pdf", signature: [0x25, 0x50, 0x44, 0x46] }, // %PDF
+  { mime: "image/jpeg", signature: [0xff, 0xd8, 0xff] },
+  {
+    mime: "image/png",
+    signature: [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a],
+  },
+  { mime: "application/vnd.openxmlformats-officedocument.wordprocessingml.document", signature: [0x50, 0x4b, 0x03, 0x04] }, // PK..
+];
+
+export class DocumentStorageError extends Error {
+  constructor(
+    message: string,
+    public readonly statusCode = 400,
+  ) {
+    super(message);
+    this.name = "DocumentStorageError";
+  }
+}
+
+export type UploadPatientDocumentOptions = {
+  patientId: string;
+  actorId: string;
+  file: File;
+  env: Env;
+  title?: string | null;
+  documentType?: string | null;
+};
+
+export type UploadPatientDocumentResult = {
+  documentId: string;
+  warnings: string[];
+};
+
+export async function uploadPatientDocument({
+  patientId,
+  actorId,
+  file,
+  env,
+  title,
+  documentType,
+}: UploadPatientDocumentOptions): Promise<UploadPatientDocumentResult> {
+  validateFileBasics(file);
+  const warnings: string[] = [];
+  const magicCheck = await validateFileSignature(file);
+  if (!magicCheck.valid) {
+    throw new DocumentStorageError(magicCheck.error ?? "Unsupported file signature", 400);
+  }
+  if (magicCheck.warning) {
+    warnings.push(magicCheck.warning);
+  }
+
+  const fileBuffer = await readFileBuffer(file);
+  const checksum = await hashSha256Hex(fileBuffer);
+
+  await assertNoDuplicate(patientId, checksum);
+
+  const sanitizedName = sanitizeFilename(file.name || "document");
+  const resolvedTitle = resolveTitle(title, sanitizedName);
+  const resolvedDocumentType =
+    documentType?.trim() ||
+    (file.type && file.type.length <= 120 ? file.type : null);
+
+  const documentId = crypto.randomUUID();
+  const storageKey = buildStorageKey(patientId, sanitizedName, documentId);
+  const now = new Date();
+  const jobId = crypto.randomUUID();
+  const queue = env.DOCUMENT_QUEUE;
+
+  if (!queue) {
+    throw new DocumentStorageError(
+      "Document queue is not configured. Contact support.",
+      503,
+    );
+  }
+
+  await env.R2.put(storageKey, fileBuffer, {
+    httpMetadata: {
+      contentType: file.type || "application/octet-stream",
+      contentDisposition: buildContentDisposition(sanitizedName),
+    },
+    customMetadata: {
+      filename: sanitizedName,
+      uploadedBy: patientId,
+    },
+  });
+
+  await db.transaction(async (tx) => {
+    await tx.insert(documents).values({
+      id: documentId,
+      patientId,
+      title: resolvedTitle,
+      documentType: resolvedDocumentType,
+      sourceType: "upload",
+      storageKey,
+      checksum,
+      contentType: file.type || "application/octet-stream",
+      sizeBytes: file.size,
+      status: "pending",
+      priority: "standard",
+      version: 1,
+      uploadedBy: actorId,
+      uploadedAt: now,
+      archivedAt: null,
+      metadata: JSON.stringify({
+        originalFileName: file.name,
+        sanitizedFileName: sanitizedName,
+        warnings: warnings.length ? warnings : undefined,
+      }),
+      createdAt: now,
+      updatedAt: now,
+    });
+
+    await tx.insert(documentProcessingJobs).values({
+      id: jobId,
+      documentId,
+      patientId,
+      jobType: "ingest",
+      status: "queued",
+      priority: "standard",
+      attempts: 0,
+      maxAttempts: 5,
+      lastError: null,
+      traceId: crypto.randomUUID(),
+      payload: JSON.stringify({
+        checksum,
+        contentType: file.type || "application/octet-stream",
+      }),
+      queuedAt: now,
+      startedAt: null,
+      completedAt: null,
+      updatedAt: now,
+    });
+
+    await tx.insert(documentAuditEntries).values({
+      id: crypto.randomUUID(),
+      documentId,
+      action: "upload",
+      actorId,
+      notes: `Uploaded ${sanitizedName}`,
+      createdAt: now,
+    });
+  });
+
+  const queueMessage = createDocumentQueueMessage({
+    jobId,
+    documentId,
+    patientId,
+    storageKey,
+    checksum,
+    contentType: file.type || "application/octet-stream",
+    sizeBytes: file.size,
+    priority: "standard",
+    metadata: {
+      title: resolvedTitle,
+      documentType: resolvedDocumentType,
+      uploadedBy: actorId,
+    },
+  });
+
+  try {
+    await enqueueDocumentMessage(queue, queueMessage);
+  } catch (error) {
+    const failure = error instanceof Error ? error : new Error(String(error));
+    await markDocumentAsFailed(documentId, jobId, failure.message);
+    throw new DocumentStorageError(
+      "Failed to enqueue document. Please try again shortly.",
+      503,
+    );
+  }
+
+  return { documentId, warnings };
+}
+
+export type UpdatePatientDocumentOptions = {
+  patientId: string;
+  documentId: string;
+  actorId: string;
+  title?: string | null;
+  documentType?: string | null;
+};
+
+export async function updatePatientDocumentMetadata({
+  patientId,
+  documentId,
+  actorId,
+  title,
+  documentType,
+}: UpdatePatientDocumentOptions) {
+  const normalizedTitle = normalizeOptionalField(title, 200);
+  const normalizedType = normalizeOptionalField(documentType, 120);
+  if (typeof normalizedTitle === "undefined" && typeof normalizedType === "undefined") {
+    throw new DocumentStorageError("No metadata changes detected.", 400);
+  }
+
+  const now = new Date();
+  const result = await db
+    .update(documents)
+    .set({
+      ...(typeof normalizedTitle !== "undefined" ? { title: normalizedTitle } : null),
+      ...(typeof normalizedType !== "undefined" ? {
+        documentType: normalizedType,
+      } : null),
+      updatedAt: now,
+    })
+    .where(and(eq(documents.id, documentId), eq(documents.patientId, patientId)))
+    .returning();
+
+  const updatedRecord = result.at(0);
+  if (!updatedRecord) {
+    throw new DocumentStorageError("Document not found.", 404);
+  }
+
+  const changeSummary = [
+    typeof normalizedTitle !== "undefined"
+      ? `title → ${normalizedTitle ?? "untitled"}`
+      : null,
+    typeof normalizedType !== "undefined"
+      ? `type → ${normalizedType ?? "unspecified"}`
+      : null,
+  ]
+    .filter(Boolean)
+    .join(", ");
+
+  await db.insert(documentAuditEntries).values({
+    id: crypto.randomUUID(),
+    documentId,
+    action: "metadata_update",
+    actorId,
+    notes: changeSummary || "Metadata updated",
+    createdAt: now,
+  });
+
+  return updatedRecord;
+}
+
+export type DeletePatientDocumentOptions = {
+  patientId: string;
+  documentId: string;
+  env: Env;
+};
+
+export async function deletePatientDocument({
+  patientId,
+  documentId,
+  env,
+}: DeletePatientDocumentOptions) {
+  const record = await db.query.documents.findFirst({
+    where: and(eq(documents.id, documentId), eq(documents.patientId, patientId)),
+  });
+
+  if (!record) {
+    throw new DocumentStorageError("Document not found.", 404);
+  }
+
+  await env.R2.delete(record.storageKey).catch((error) => {
+    console.warn("Failed to delete document binary", { documentId, error });
+  });
+
+  await db
+    .delete(documents)
+    .where(and(eq(documents.id, documentId), eq(documents.patientId, patientId)));
+}
+
+function validateFileBasics(file: File) {
+  if (!file || file.size === 0) {
+    throw new DocumentStorageError("File is required.", 400);
+  }
+  if (file.size > MAX_DOCUMENT_SIZE_BYTES) {
+    throw new DocumentStorageError(
+      `File exceeds ${Math.floor(MAX_DOCUMENT_SIZE_BYTES / (1024 * 1024))}MB limit.`,
+      400,
+    );
+  }
+  if (!ALLOWED_MIME_TYPES.has(file.type)) {
+    throw new DocumentStorageError(
+      "Unsupported file type. Upload PDF, JPEG, PNG, or DOCX files.",
+      400,
+    );
+  }
+}
+
+async function validateFileSignature(
+  file: File,
+): Promise<{ valid: boolean; warning?: string; error?: string }> {
+  const maxLength = Math.max(...FILE_SIGNATURES.map((sig) => sig.signature.length));
+  const buffer = new Uint8Array(await readFileBuffer(file)).subarray(
+    0,
+    maxLength + 4,
+  );
+  for (const sig of FILE_SIGNATURES) {
+    let matches = true;
+    for (let index = 0; index < sig.signature.length; index++) {
+      if (buffer[index] !== sig.signature[index]) {
+        matches = false;
+        break;
+      }
+    }
+    if (matches) {
+      if (file.type === sig.mime) {
+        return { valid: true };
+      }
+      return {
+        valid: true,
+        warning: `Detected ${sig.mime} content although the file was declared as ${file.type}.`,
+      };
+    }
+  }
+  return {
+    valid: false,
+    error: "File signature not recognised. Upload a PDF, JPEG, PNG, or DOCX file.",
+  };
+}
+
+async function assertNoDuplicate(patientId: string, checksum: string) {
+  const existing = await db.query.documents.findFirst({
+    where: and(eq(documents.patientId, patientId), eq(documents.checksum, checksum)),
+  });
+  if (existing) {
+    throw new DocumentStorageError(
+      "This file has already been uploaded. Check your document list.",
+      409,
+    );
+  }
+}
+
+async function markDocumentAsFailed(documentId: string, jobId: string, error: string) {
+  const now = new Date();
+  await db
+    .update(documentProcessingJobs)
+    .set({ status: "failed", lastError: error, updatedAt: now })
+    .where(eq(documentProcessingJobs.id, jobId));
+  await db
+    .update(documents)
+    .set({ status: "failed", updatedAt: now })
+    .where(eq(documents.id, documentId));
+}
+
+function sanitizeFilename(filename: string) {
+  return filename
+    .replace(/[^a-zA-Z0-9._-]/g, "_")
+    .replace(/_{2,}/g, "_")
+    .substring(0, 255);
+}
+
+function resolveTitle(title: string | null | undefined, fallback: string) {
+  const candidate = title ?? "";
+  const trimmed = candidate.trim();
+  if (trimmed.length > 0) {
+    return trimmed.slice(0, 200);
+  }
+  const withoutExtension = fallback.replace(/\.[^/.]+$/, "");
+  return withoutExtension || "Untitled document";
+}
+
+function buildStorageKey(patientId: string, filename: string, documentId: string) {
+  return `documents/${patientId}/${documentId}-${filename}`;
+}
+
+function buildContentDisposition(filename: string) {
+  const escaped = filename.replace(/"/g, "'");
+  return `attachment; filename="${escaped}"`;
+}
+
+async function hashSha256Hex(buffer: ArrayBuffer) {
+  const digest = await crypto.subtle.digest("SHA-256", buffer);
+  const bytes = new Uint8Array(digest);
+  return Array.from(bytes)
+    .map((byte) => byte.toString(16).padStart(2, "0"))
+    .join("");
+}
+
+function normalizeOptionalField(value: string | null | undefined, maxLength: number) {
+  if (typeof value === "undefined") {
+    return undefined;
+  }
+  if (value === null) {
+    return null;
+  }
+  const trimmed = value.trim();
+  if (!trimmed) {
+    return null;
+  }
+  return trimmed.slice(0, maxLength);
+}
+
+async function readFileBuffer(file: File) {
+  if (typeof file.arrayBuffer === "function") {
+    try {
+      return await file.arrayBuffer();
+    } catch {
+      // fall back to Response-based approach
+    }
+  }
+  const response = new Response(file);
+  return response.arrayBuffer();
+}

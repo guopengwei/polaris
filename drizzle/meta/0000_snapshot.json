@@ -1479,6 +1479,14 @@
           "notNull": false,
           "autoincrement": false
         },
+        "access_level": {
+          "name": "access_level",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "'view'"
+        },
         "role": {
           "name": "role",
           "type": "text",

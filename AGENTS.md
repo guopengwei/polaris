@@ -1,16 +1,37 @@
 # Repository Guidelines
 
 ## Project Structure & Module Organization
-`app/` holds React Router routes, loaders, and UI; keep route-specific assets beside their component. Shared server helpers (auth, database, runtime config) live in `app/lib/`, while Worker entrypoints and utilities live in `workers/` with cross-worker primitives under `workers/shared/`. Use `workers/shared/bindings.ts` as the canonical binding registry before referencing Cloudflare resources anywhere else. SQL migrations stay under `drizzle/`, runtime schemas under `app/lib/database/schema.ts`, and CI workflows under `.github/workflows/`. Docs for ops and load testing live in `docs/operations/`.
+- `app/` hosts React Router loaders, UI, and lib helpers; `app/routes` mirrors URLs, `app/components` stores primitives, and `app/lib` holds domain utilities.
+- Static assets live in `public/`; shared styles originate from `app/styles` and are only imported through `app/root.tsx`.
+- Tests sit in `tests/` for feature suites or beside code as `*.test.ts[x]`.
+- Data and infra assets live in `drizzle/`, `scripts/`, `workers/`, and the `wrangler*.jsonc` files, while `docs/` and `PRD.md` capture product context.
 
 ## Build, Test, and Development Commands
-Install dependencies with `pnpm install --frozen-lockfile`. Before typechecking, copy bindings and generate worker types via `cp wrangler.jsonc.example wrangler.jsonc && pnpm typegen`. Run lint + type checks with `pnpm lint` (use `pnpm lint:fix` for autofixes). Execute the full test suite with `pnpm test`; target reminder integration via `pnpm vitest run tests/reminders.integration.test.ts`. Produce production assets using `pnpm build`, and stress the ingestion pipeline with `pnpm loadtest`. Deploy workers with `pnpm deploy` once bindings are configured.
+- `pnpm dev` starts the local dev server with HMR; `pnpm preview` serves the production bundle.
+- `pnpm build` compiles the client + server output and is required before `pnpm deploy` or `pnpm deploy:version`.
+- Quality gates: `pnpm typecheck`, `pnpm check`, `pnpm format`, and the aggregated `pnpm lint`.
+- Testing commands: `pnpm test`, `pnpm test:watch`, and `pnpm test:coverage`.
+- Data helpers: `pnpm db:generate`, `pnpm db:apply`, and `pnpm env:generate`.
 
 ## Coding Style & Naming Conventions
-Use functional React components, Biome’s defaults (2-space indent, double quotes), and kebab-case filenames for route modules. Shared TS aliases mirror `~/*` for app code and `@workers/*` for worker utilities. Access bindings only through the helpers exported from `@workers/shared/bindings`; update that file and rerun `pnpm typegen` whenever new resources are introduced.
+- TypeScript-first with 2-space indent, `strict` mode, and ES modules; avoid `any` unless paired with a TODO.
+- Components use PascalCase, hooks camelCase, and directories kebab-case; constants belong in `app/lib/<domain>`.
+- Tailwind drives layout; extract repeated class sets into `clsx`/`cva` helpers.
+- Biome owns lint + format; Lefthook runs Biome and `tsc` on staged files before commits land.
 
 ## Testing Guidelines
-Vitest with jsdom powers component and loader tests; integration helpers live under `tests/`. Name specs `*.test.ts` or `*.test.tsx`, mirroring production paths. Reminder, payments, and worker pipelines have dedicated specs in `tests/` (e.g., `tests/payments.worker.test.ts`). Ensure `pnpm lint` and `pnpm test` pass before opening a PR; add coverage via `pnpm test:coverage` when validating larger changes.
+- Use Vitest with React Testing Library; mock network calls at the module boundary instead of inside components.
+- Name suites after the route or module and keep assertions behavior-focused.
+- Fixtures belong in `tests/fixtures` or colocated `__mocks__`; reset D1 locally with `pnpm db:drop && pnpm db:generate`.
+- Record the `pnpm test` (and coverage) output in each PR when logic shifts.
 
 ## Commit & Pull Request Guidelines
-Commits must follow Conventional Commits (`feat:`, `fix:`, etc.) and run cleanly with Lefthook (`pnpm prepare` installs hooks running `pnpm check` and `pnpm typecheck`). PRs should summarize behavior changes, list affected routes/workers, mention new bindings or wrangler updates, and flag rollout or rollback considerations (migrations, queues, secrets). Reference relevant tests (`pnpm vitest …`) and include screenshots for UI shifts when possible.
+- Follow Conventional Commits (`feat(tracking): record exports`), enforced by commitlint.
+- Squash WIP commits; keep summaries imperative under ~72 characters.
+- PRs need a concise summary, linked issue, screenshots for UI work, and the list of commands executed.
+- Call out schema, env, or worker changes so reviewers can run the correct `pnpm db:*` or `env:*` scripts.
+
+## Security & Environment
+- Never commit secrets; reference binding names and store values in Wrangler or the encrypted vault.
+- Run `pnpm env:check` before deploying to verify bindings and analytics configs.
+- Rotate tokens with `scripts/env/push-secrets.mjs` and document the change for traceability.

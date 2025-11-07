@@ -5,7 +5,6 @@ import {
   assistantSessions,
   assistantUsageDaily,
   biomarkerResults,
-  careTeamMembers,
   documentAnnotations,
   documentAuditEntries,
   documentEntities,
@@ -22,8 +21,6 @@ type DocumentPriority = (typeof documents.$inferSelect)["priority"];
 export type DocumentStatus = (typeof documents.$inferSelect)["status"];
 type AssistantSession = typeof assistantSessions.$inferSelect;
 type AssistantUsageRow = typeof assistantUsageDaily.$inferSelect;
-type CareTeamMember = typeof careTeamMembers.$inferSelect;
-
 export type DocumentStatusSummary = {
   total: number;
   perStatus: Record<DocumentStatus, number>;
@@ -88,7 +85,7 @@ export type PatientOverviewMetrics = {
   totalDocuments: number;
   pendingDocuments: number;
   readyDocuments: number;
-  activeCareTeam: number;
+  timelineEventsTracked: number;
   upcomingEvents: number;
   trackedBiomarkers: number;
   assistantPromptsThisWeek: number;
@@ -579,10 +576,6 @@ function computeAssistantTotals(rows: AssistantUsageRow[]) {
   );
 }
 
-function countActiveCareTeam(rows: CareTeamMember[]) {
-  return rows.filter((member) => member.status === "active").length;
-}
-
 function countUpcomingEvents(rows: Array<{ eventDate: string }>) {
   const today = new Date().toISOString().slice(0, 10);
   return rows.filter((event) => event.eventDate >= today).length;
@@ -611,9 +604,9 @@ export async function getPatientDashboardOverview(
     profile,
     recentDocuments,
     timeline,
+    timelineEventTotals,
     biomarkers,
     selfReports,
-    careTeam,
     assistantUsage,
     assistantSession,
     documentMetrics,
@@ -623,11 +616,12 @@ export async function getPatientDashboardOverview(
     }),
     getPatientDocuments(patientId, { limit: 6 }),
     getPatientTimeline(patientId, { limit: 6 }),
+    db
+      .select({ total: sql<number>`count(*)` })
+      .from(timelineEvents)
+      .where(eq(timelineEvents.patientId, patientId)),
     getPatientBiomarkers(patientId, { limit: 6 }),
     getPatientSelfReports(patientId, { limit: 3 }),
-    db.query.careTeamMembers.findMany({
-      where: eq(careTeamMembers.patientId, patientId),
-    }),
     db
       .select()
       .from(assistantUsageDaily)
@@ -661,6 +655,7 @@ export async function getPatientDashboardOverview(
   const pending = metricsRow?.pending ?? 0;
   const ready = metricsRow?.ready ?? 0;
   const assistantTotals = computeAssistantTotals(assistantUsage);
+  const totalTimelineEvents = timelineEventTotals.at(0)?.total ?? 0;
 
   return {
     patient: {
@@ -672,7 +667,7 @@ export async function getPatientDashboardOverview(
       totalDocuments: total,
       pendingDocuments: pending,
       readyDocuments: ready,
-      activeCareTeam: countActiveCareTeam(careTeam),
+      timelineEventsTracked: totalTimelineEvents,
       upcomingEvents: countUpcomingEvents(timeline),
       trackedBiomarkers: uniqueBiomarkers(biomarkers),
       assistantPromptsThisWeek: assistantTotals.prompts,

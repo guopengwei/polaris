@@ -9,16 +9,32 @@ import {
   useSetColorScheme,
 } from "~/lib/color-scheme/components";
 import { AppInfo } from "~/lib/config";
-import UiDark from "/images/ui-dark.png";
-import UiLight from "/images/ui-light.png";
-import UiSystem from "/images/ui-system.png";
 import type { Route } from "./+types/appearance";
 
-const THEME_IMAGES = {
-  light: UiLight,
-  dark: UiDark,
-  system: UiSystem,
-} as const;
+const THEME_PREVIEWS: Record<
+  ColorScheme,
+  { container: string; card: string; pill: string; accent: string }
+> = {
+  light: {
+    container: "bg-gradient-to-br from-white via-slate-50 to-slate-100",
+    card: "bg-white/80 border border-slate-200/80",
+    pill: "bg-slate-200/90",
+    accent: "bg-primary/80 text-white",
+  },
+  dark: {
+    container: "bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900",
+    card: "bg-slate-900/80 border border-slate-800",
+    pill: "bg-slate-700",
+    accent: "bg-white/10 text-white",
+  },
+  system: {
+    container:
+      "bg-gradient-to-br from-slate-900 via-indigo-900/60 to-slate-100 text-slate-900",
+    card: "bg-white/80 border border-slate-200/60",
+    pill: "bg-indigo-500/20",
+    accent: "bg-indigo-600/80 text-white",
+  },
+};
 
 export const meta: Route.MetaFunction = () => {
   return [{ title: `Appearance - ${AppInfo.name}` }];
@@ -43,13 +59,21 @@ export default function AppearanceRoute() {
         {ColorSchemeSchema.shape.colorScheme.options.map((value) => (
           <label key={value} htmlFor={value} className="relative">
             <RadioGroupItem id={value} value={value} className="peer sr-only" />
-            <img
-              src={THEME_IMAGES[value]}
-              alt={value}
-              width={220}
-              height={160}
-              className="relative cursor-pointer overflow-hidden rounded-lg border border-input shadow-xs outline-none transition-[color,box-shadow] peer-focus-visible:ring-[3px] peer-focus-visible:ring-ring/50 peer-data-disabled:cursor-not-allowed peer-data-[state=checked]:border-ring peer-data-[state=checked]:bg-accent peer-data-disabled:opacity-50"
-            />
+            <div
+              aria-hidden
+              className={`relative h-40 w-full cursor-pointer overflow-hidden rounded-lg border border-input shadow-xs outline-none transition-[color,box-shadow] peer-focus-visible:ring-[3px] peer-focus-visible:ring-ring/50 peer-data-disabled:cursor-not-allowed peer-data-[state=checked]:border-ring peer-data-[state=checked]:bg-accent peer-data-disabled:opacity-50 ${THEME_PREVIEWS[value].container}`}
+            >
+              <div className="flex h-full flex-col gap-3 p-4 text-xs text-muted-foreground">
+                <div className={`h-3 w-16 rounded-full ${THEME_PREVIEWS[value].pill}`} />
+                <div
+                  className={`h-6 w-4/5 rounded-md ${THEME_PREVIEWS[value].card}`}
+                />
+                <div className="mt-auto flex gap-2">
+                  <div className={`h-8 flex-1 rounded-md ${THEME_PREVIEWS[value].card}`} />
+                  <div className={`h-8 flex-1 rounded-md ${THEME_PREVIEWS[value].accent}`} />
+                </div>
+              </div>
+            </div>
             <span className="group mt-2 flex items-center gap-1 peer-data-[state=unchecked]:text-muted-foreground/70">
               <CheckIcon
                 size={16}

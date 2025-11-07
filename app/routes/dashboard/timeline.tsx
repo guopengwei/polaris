@@ -40,7 +40,9 @@ import {
 import { requireUser } from "~/middlewares/auth-guard";
 import type { Route } from "./+types/timeline";
 
-export const meta: Route.MetaFunction = () => [{ title: "Timeline" }];
+export const meta: Route.MetaFunction = () => [
+  { title: "Your Health Timeline" },
+];
 
 export const handle = {
   breadcrumb: () => ({ label: "Timeline", to: href("/dashboard/timeline") }),
@@ -63,10 +65,11 @@ export default function TimelineRoute({
     <Card>
       <CardHeader>
         <CardTitle className="flex items-center gap-2 text-xl">
-          <CalendarIcon className="size-5" /> Timeline
+          <CalendarIcon className="size-5" /> Your Health Timeline
         </CardTitle>
         <CardDescription>
-          Clinical events, documents, and milestones in chronological order.
+          A chronological view of your health journey, including key events,
+          documents, and milestones.
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -194,7 +197,7 @@ function TimelineView({ events }: { events: PatientTimelineEvent[] }) {
             onClick={handlePrint}
             className="gap-2"
           >
-            <PrinterIcon className="size-4" aria-hidden /> Print itinerary
+            <PrinterIcon className="size-4" aria-hidden /> Print Timeline
           </Button>
           <Button
             variant="outline"
@@ -209,8 +212,8 @@ function TimelineView({ events }: { events: PatientTimelineEvent[] }) {
 
       {filteredEvents.length === 0 ? (
         <p className="rounded-lg border border-border/60 border-dashed bg-muted/20 p-6 text-muted-foreground text-sm">
-          No events match this filter. Upload documents or add reports to build
-          your care timeline.
+          No events match this filter. Your timeline will build automatically as
+          you add documents and other health information.
         </p>
       ) : viewMode === "enhanced" ? (
         <TimelineVisualization
@@ -281,9 +284,7 @@ function TimelineEventItem({ event }: { event: PatientTimelineEvent }) {
           {event.description}
         </p>
         {event.documentId && (
-          <p className="mt-3 text-primary text-xs">
-            Linked document · {event.documentId}
-          </p>
+          <p className="mt-3 text-primary text-xs">Source: Linked Document</p>
         )}
       </div>
     </li>

@@ -29,7 +29,7 @@ type LoaderData = {
   threads: MessageThreadWithParticipants[];
 };
 
-export const meta: MetaFunction = () => [{ title: "Support Team Overview" }];
+export const meta: MetaFunction = () => [{ title: "Support Team Dashboard" }];
 
 export const handle = {
   breadcrumb: () => ({ label: "Overview", to: "/dashboard/caregiver" }),
@@ -81,9 +81,9 @@ export default function CaregiverOverviewRoute({
           </CardTitle>
           <p className="text-muted-foreground text-sm leading-relaxed">
             You’re supporting {stats.activeCount}{" "}
-            {stats.activeCount === 1 ? "patient" : "patients"} with active
-            access. Keep tabs on new updates, unread messages, and invitations
-            below.
+            {stats.activeCount === 1 ? "patient" : "patients"}. This is your
+            space to manage invitations, review updates, and communicate
+            securely.
           </p>
         </CardHeader>
       </Card>
@@ -92,7 +92,7 @@ export default function CaregiverOverviewRoute({
         <MetricCard
           title="Active patients"
           value={stats.activeCount}
-          description="Secure access granted"
+          description="You have secure access"
           icon={CheckCircle2Icon}
         />
         <MetricCard
@@ -104,7 +104,7 @@ export default function CaregiverOverviewRoute({
         <MetricCard
           title="Unread threads"
           value={stats.unreadThreads}
-          description="Messages needing attention"
+          description="New messages to review"
           icon={UsersIcon}
         />
       </div>
@@ -164,14 +164,14 @@ function PatientSections({
             Active patients ({accepted.length})
           </CardTitle>
           <p className="text-muted-foreground text-sm">
-            Secure access granted and messaging enabled.
+            You have secure access to the following patients.
           </p>
         </CardHeader>
         <CardContent className="grid gap-4">
           {accepted.length === 0 ? (
             <EmptyState
-              title="No active patients yet"
-              description="When patients accept your invitation, you’ll see them here."
+              title="Ready to Support"
+              description="Once a patient accepts your invitation to join their care team, they will appear here."
             />
           ) : (
             accepted.map((relationship) => (
@@ -191,7 +191,8 @@ function PatientSections({
             Pending invitations ({pending.length})
           </CardTitle>
           <p className="text-muted-foreground text-sm">
-            Accept access to view their health updates and collaborate.
+            Accept these invitations to begin collaborating on their health
+            journey.
           </p>
         </CardHeader>
         <CardContent className="grid gap-4">

@@ -151,7 +151,10 @@ describe("worker mesh integration", () => {
 
     const request = new Request("https://api.test/v1/documents", {
       method: "POST",
-      headers: { "content-type": "application/json" },
+      headers: {
+        "content-type": "application/json",
+        authorization: "Bearer test-token",
+      },
       body: JSON.stringify(documentPayload),
     });
 
@@ -238,6 +241,7 @@ describe("worker mesh integration", () => {
     const getRequest = new Request(
       `https://api.test/v1/documents/${body.documentId}`,
     );
+    getRequest.headers.set("authorization", "Bearer test-token");
     const getResponse = await apiWorker.fetch(
       getRequest,
       env as unknown as ApiWorkerEnv,

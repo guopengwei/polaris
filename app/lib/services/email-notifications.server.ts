@@ -1,4 +1,13 @@
 import type { Env } from "@workers/shared/bindings";
+import { and, count, desc, eq } from "drizzle-orm";
+import { z } from "zod";
+
+import { db } from "~/lib/database/db.server";
+import {
+  emailNotifications,
+  notificationPreferences,
+  user,
+} from "~/lib/database/schema";
 
 export interface EmailNotification {
   id: string;
@@ -12,6 +21,7 @@ export interface EmailNotification {
   status: "pending" | "sent" | "failed" | "cancelled";
   retryCount?: number;
   lastError?: string;
+  createdAt?: string;
 }
 
 export interface EmailTemplate {
@@ -206,6 +216,342 @@ const emailTemplates: Record<string, EmailTemplate> = {
     category: "marketing",
   },
 };
+
+const DEFAULT_DIGEST_TIME = "09:00" as const;
+
+const DEFAULT_NOTIFICATION_CATEGORIES: NotificationPreference["categories"] = {
+  appointments: true,
+  documents: true,
+  messages: true,
+  biomarkers: true,
+  system: true,
+  marketing: false,
+};
+
+const preferenceUpdateSchema = z.object({
+  email: z.string().email().min(3),
+  enabled: z.boolean(),
+  categories: z.object({
+    appointments: z.boolean(),
+    documents: z.boolean(),
+    messages: z.boolean(),
+    biomarkers: z.boolean(),
+    system: z.boolean(),
+    marketing: z.boolean(),
+  }),
+  frequency: z.enum(["immediate", "daily", "weekly", "never"]),
+  digestTime: z
+    .string()
+    .regex(/^\d{2}:\d{2}$/) // HH:MM
+    .default(DEFAULT_DIGEST_TIME),
+});
+
+export type NotificationPreferenceUpdateInput = z.infer<
+  typeof preferenceUpdateSchema
+>;
+
+function ensureCategories(
+  categories?: Partial<NotificationPreference["categories"]> | null,
+): NotificationPreference["categories"] {
+  return {
+    appointments: Boolean(
+      categories?.appointments ?? DEFAULT_NOTIFICATION_CATEGORIES.appointments,
+    ),
+    documents: Boolean(
+      categories?.documents ?? DEFAULT_NOTIFICATION_CATEGORIES.documents,
+    ),
+    messages: Boolean(
+      categories?.messages ?? DEFAULT_NOTIFICATION_CATEGORIES.messages,
+    ),
+    biomarkers: Boolean(
+      categories?.biomarkers ?? DEFAULT_NOTIFICATION_CATEGORIES.biomarkers,
+    ),
+    system: Boolean(
+      categories?.system ?? DEFAULT_NOTIFICATION_CATEGORIES.system,
+    ),
+    marketing: Boolean(
+      categories?.marketing ?? DEFAULT_NOTIFICATION_CATEGORIES.marketing,
+    ),
+  };
+}
+
+function parseCategoriesPayload(value: string | null | undefined) {
+  if (!value) return DEFAULT_NOTIFICATION_CATEGORIES;
+  try {
+    const parsed = JSON.parse(value) as Partial<
+      NotificationPreference["categories"]
+    > | null;
+    return ensureCategories(parsed ?? undefined);
+  } catch (error) {
+    console.warn("Failed to parse notification categories", { error });
+    return DEFAULT_NOTIFICATION_CATEGORIES;
+  }
+}
+
+function toIsoTimestamp(
+  value: number | Date | null | undefined,
+): string | null {
+  if (!value) return null;
+  if (value instanceof Date) return value.toISOString();
+  if (typeof value === "number") {
+    const millis = value < 1_000_000_000_000 ? value * 1000 : value;
+    return new Date(millis).toISOString();
+  }
+  return null;
+}
+
+function normaliseDigestTime(value?: string | null): string {
+  if (!value || !/^\d{2}:\d{2}$/.test(value)) {
+    return DEFAULT_DIGEST_TIME;
+  }
+  return value;
+}
+
+function mapPreferenceRow(
+  row: typeof notificationPreferences.$inferSelect,
+): NotificationPreference {
+  return {
+    userId: row.userId,
+    email: row.email,
+    enabled: Boolean(row.enabled),
+    categories: parseCategoriesPayload(row.categories),
+    frequency:
+      (row.frequency as NotificationPreference["frequency"]) ?? "daily",
+    digestTime: normaliseDigestTime(row.digestTime),
+  };
+}
+
+async function resolveUserEmail(userId: string): Promise<string> {
+  const account = await db.query.user.findFirst({
+    where: eq(user.id, userId),
+  });
+  if (!account) {
+    throw new Error("User not found for notification preferences");
+  }
+  return account.email;
+}
+
+function createDefaultPreference(
+  userId: string,
+  emailAddress: string,
+): NotificationPreference {
+  return {
+    userId,
+    email: emailAddress,
+    enabled: true,
+    categories: { ...DEFAULT_NOTIFICATION_CATEGORIES },
+    frequency: "daily",
+    digestTime: DEFAULT_DIGEST_TIME,
+  };
+}
+
+export async function getNotificationPreferencesForUser(
+  userId: string,
+): Promise<NotificationPreference> {
+  const row = await db.query.notificationPreferences.findFirst({
+    where: eq(notificationPreferences.userId, userId),
+  });
+
+  if (!row) {
+    const emailAddress = await resolveUserEmail(userId);
+    return createDefaultPreference(userId, emailAddress);
+  }
+
+  return mapPreferenceRow(row);
+}
+
+export async function updateNotificationPreferencesForUser(
+  userId: string,
+  input: NotificationPreferenceUpdateInput,
+): Promise<NotificationPreference> {
+  const parsed = preferenceUpdateSchema.parse(input);
+
+  const now = new Date();
+  await db
+    .insert(notificationPreferences)
+    .values({
+      userId,
+      email: parsed.email,
+      enabled: parsed.enabled,
+      categories: JSON.stringify(parsed.categories),
+      frequency: parsed.frequency,
+      digestTime: parsed.digestTime,
+      createdAt: now,
+      updatedAt: now,
+    })
+    .onConflictDoUpdate({
+      target: notificationPreferences.userId,
+      set: {
+        email: parsed.email,
+        enabled: parsed.enabled,
+        categories: JSON.stringify(parsed.categories),
+        frequency: parsed.frequency,
+        digestTime: parsed.digestTime,
+        updatedAt: now,
+      },
+    });
+
+  return {
+    userId,
+    email: parsed.email,
+    enabled: parsed.enabled,
+    categories: parsed.categories,
+    frequency: parsed.frequency,
+    digestTime: parsed.digestTime,
+  };
+}
+
+export async function listEmailNotificationsForUser({
+  userId,
+  status,
+  limit = 20,
+  offset = 0,
+}: {
+  userId: string;
+  status?: EmailNotification["status"];
+  limit?: number;
+  offset?: number;
+}): Promise<{ notifications: EmailNotification[]; total: number }> {
+  const emailAddress = await resolveUserEmail(userId);
+
+  const safeLimit = Math.min(Math.max(limit, 1), 100);
+  const safeOffset = Math.max(offset, 0);
+
+  const whereClause = status
+    ? and(
+        eq(emailNotifications.to, emailAddress),
+        eq(emailNotifications.status, status),
+      )
+    : eq(emailNotifications.to, emailAddress);
+
+  const [rows, totalRows] = await Promise.all([
+    db
+      .select()
+      .from(emailNotifications)
+      .where(whereClause)
+      .orderBy(desc(emailNotifications.createdAt))
+      .limit(safeLimit)
+      .offset(safeOffset),
+    db
+      .select({ value: count(emailNotifications.id) })
+      .from(emailNotifications)
+      .where(whereClause),
+  ]);
+
+  const notifications = rows.map((row) => ({
+    id: row.id,
+    to: row.to,
+    subject: row.subject,
+    template: row.template,
+    data: row.data
+      ? (JSON.parse(row.data) as Record<string, unknown>)
+      : undefined,
+    priority: row.priority,
+    scheduledAt: toIsoTimestamp(row.scheduledAt) ?? undefined,
+    sentAt: toIsoTimestamp(row.sentAt) ?? undefined,
+    status: row.status as EmailNotification["status"],
+    retryCount: row.retryCount ?? 0,
+    lastError: row.lastError ?? undefined,
+    createdAt: toIsoTimestamp(row.createdAt) ?? undefined,
+  }));
+
+  return {
+    notifications,
+    total: totalRows.at(0)?.value ?? 0,
+  };
+}
+
+export async function getNotificationStatsForUser(userId: string) {
+  const emailAddress = await resolveUserEmail(userId);
+
+  const statusBuckets = await db
+    .select({
+      status: emailNotifications.status,
+      value: count(emailNotifications.id),
+    })
+    .from(emailNotifications)
+    .where(eq(emailNotifications.to, emailAddress))
+    .groupBy(emailNotifications.status);
+
+  const recentRows = await db
+    .select({
+      status: emailNotifications.status,
+      createdAt: emailNotifications.createdAt,
+    })
+    .from(emailNotifications)
+    .where(eq(emailNotifications.to, emailAddress))
+    .orderBy(desc(emailNotifications.createdAt))
+    .limit(50);
+
+  const statusMap = new Map<EmailNotification["status"], number>();
+  for (const bucket of statusBuckets) {
+    statusMap.set(bucket.status as EmailNotification["status"], bucket.value);
+  }
+
+  const activity = new Map<string, { sent: number; failed: number }>();
+  for (const row of recentRows) {
+    const iso = toIsoTimestamp(row.createdAt);
+    if (!iso) continue;
+    const dayKey = iso.slice(0, 10);
+    const existing = activity.get(dayKey) ?? { sent: 0, failed: 0 };
+    if (row.status === "sent") {
+      existing.sent += 1;
+    } else if (row.status === "failed") {
+      existing.failed += 1;
+    }
+    activity.set(dayKey, existing);
+  }
+
+  const recentActivity = Array.from(activity.entries())
+    .sort(([a], [b]) => (a > b ? -1 : 1))
+    .map(([date, value]) => ({ date, ...value }));
+
+  const sent = statusMap.get("sent") ?? 0;
+  const failed = statusMap.get("failed") ?? 0;
+  const pending = statusMap.get("pending") ?? 0;
+  const cancelled = statusMap.get("cancelled") ?? 0;
+  const total = sent + failed + pending + cancelled;
+
+  return {
+    sent,
+    failed,
+    pending,
+    delivered: sent,
+    total,
+    recentActivity,
+  };
+}
+
+export function listEmailTemplates(): EmailTemplate[] {
+  return Object.values(emailTemplates);
+}
+
+export async function queueTestEmailForUser(
+  userId: string,
+  payload: { template: string; data?: Record<string, unknown> },
+): Promise<void> {
+  const emailAddress = await resolveUserEmail(userId);
+  const template = emailTemplates[payload.template];
+  if (!template) {
+    throw new Error("Unknown email template");
+  }
+
+  const now = new Date();
+  await db.insert(emailNotifications).values({
+    id: crypto.randomUUID(),
+    to: emailAddress,
+    subject: `Test: ${template.subject.replace(/{{.*?}}/g, "sample")}`,
+    template: payload.template,
+    data: payload.data ? JSON.stringify(payload.data) : null,
+    priority: "normal",
+    scheduledAt: null,
+    status: "pending",
+    retryCount: 0,
+    lastError: null,
+    createdAt: now,
+    sentAt: null,
+  });
+}
 
 // Service functions
 export class EmailNotificationService {

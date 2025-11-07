@@ -1,7 +1,7 @@
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { CalendarClockIcon, UploadCloudIcon, UsersIcon } from "lucide-react";
 import type { CSSProperties } from "react";
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 import { data, href, Outlet } from "react-router";
 
 import { CaregiverSidebar } from "~/components/caregiver/layout/sidebar";
@@ -10,11 +10,7 @@ import { PatientSidebar } from "~/components/patient/layout/sidebar";
 import { SidebarInset, SidebarProvider } from "~/components/ui/sidebar";
 import { isCaregiverRole } from "~/lib/constants/roles";
 import { db } from "~/lib/database/db.server";
-import {
-  careTeamMembers,
-  patientCaregivers,
-  patientProfiles,
-} from "~/lib/database/schema";
+import { patientCaregivers, patientProfiles } from "~/lib/database/schema";
 import { getAssistantSummary } from "~/lib/services/patient-dashboard.server";
 import { requireAuth, requireUser } from "~/middlewares/auth-guard";
 import type { Route } from "./+types/layout";
@@ -47,17 +43,15 @@ export async function loader(_: Route.LoaderArgs) {
       where: eq(patientProfiles.patientId, user.id),
     }),
     getAssistantSummary(user.id),
-    db.query.careTeamMembers.findMany({
-      where: eq(careTeamMembers.patientId, user.id),
+    db.query.patientCaregivers.findMany({
+      where: and(
+        eq(patientCaregivers.patientId, user.id),
+        eq(patientCaregivers.status, "accepted"),
+      ),
     }),
   ]);
 
-  const caregivers = careTeam.filter(
-    (member) => member.role === "caregiver" && member.status === "active",
-  ).length;
-  const supportTeam = careTeam.filter(
-    (member) => member.role === "support" && member.status === "active",
-  ).length;
+  const supportTeamMembers = careTeam.length;
 
   return data({
     user,
@@ -65,15 +59,13 @@ export async function loader(_: Route.LoaderArgs) {
     profile,
     assistant,
     careTeamSummary: {
-      caregivers,
-      supportTeam,
+      supportTeamMembers,
     },
   });
 }
 
 export default function DashboardLayout({ loaderData }: Route.ComponentProps) {
   const { user } = loaderData;
-  const [careMode, setCareMode] = useState<"patient" | "caregiver">("patient");
 
   const quickActions = useMemo(
     () => [
@@ -89,7 +81,7 @@ export default function DashboardLayout({ loaderData }: Route.ComponentProps) {
       },
       {
         label: "Invite support team member",
-        to: href("/settings/account"),
+        to: href("/dashboard/caregivers"),
         icon: <UsersIcon className="size-4" aria-hidden />,
       },
     ],
@@ -149,8 +141,6 @@ export default function DashboardLayout({ loaderData }: Route.ComponentProps) {
           lastAssistantSession={assistant?.lastSessionAt}
           assistantPrompts={assistant?.promptsThisWeek ?? 0}
           assistantResponses={assistant?.responsesThisWeek ?? 0}
-          careMode={careMode}
-          onCareModeChange={setCareMode}
           careTeamSummary={careTeamSummary}
           quickActions={quickActions}
         />

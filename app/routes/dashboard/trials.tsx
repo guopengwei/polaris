@@ -71,23 +71,24 @@ const TRIALS_ROUTE = "/dashboard/trials" as const;
 const WIZARD_STEPS = [
   {
     id: "eligibility",
-    title: "Assess eligibility",
-    description: "Review top matches and criteria confidence.",
+    title: "Assess Eligibility",
+    description: "Review your top matches and see how your profile aligns.",
   },
   {
     id: "filters",
-    title: "Filter & shortlist",
-    description: "Apply location and readiness filters to refine results.",
+    title: "Filter & Shortlist",
+    description:
+      "Use filters like location and trial phase to narrow your list.",
   },
   {
     id: "share",
-    title: "Share summary",
+    title: "Share Summary",
     description:
-      "Generate a briefing you can send to support team members or clinicians.",
+      "Generate a shareable summary for your doctor or support team.",
   },
 ] as const;
 
-export const meta: MetaFunction = () => [{ title: "Clinical trial discovery" }];
+export const meta: MetaFunction = () => [{ title: "Clinical Trial Discovery" }];
 
 export const handle = {
   breadcrumb: () => ({
@@ -275,8 +276,8 @@ export default function TrialsRoute({
     return (
       <div className="flex flex-col gap-6">
         <WorkspaceActionCard
-          title="No trial recommendations yet"
-          description="Once Polaris analyses your records and matches criteria, potential trials will appear here with eligibility details."
+          title="Finding Your Trial Matches"
+          description="As Polaris analyzes your health records, potential clinical trials that match your unique profile will appear here."
           icon={<BeakerIcon className="size-5" aria-hidden />}
           cta={{
             label: "Return to documents",
@@ -295,7 +296,7 @@ export default function TrialsRoute({
         <CardHeader className="space-y-2">
           <CardTitle className="flex items-center gap-2 text-xl">
             <FlaskConicalIcon className="size-5 text-primary" aria-hidden />
-            Clinical trial discovery wizard
+            Clinical Trial Discovery Wizard
           </CardTitle>
           <p className="text-muted-foreground text-sm leading-relaxed">
             {preferredName}, these matches blend Polaris recommendations with
@@ -436,11 +437,11 @@ function EligibilityStep({
         <div className="space-y-2">
           <CardTitle className="flex items-center gap-2 text-lg">
             <SparklesIcon className="size-5 text-primary" aria-hidden />
-            Eligibility overview
+            Your Top Matches
           </CardTitle>
           <p className="text-muted-foreground text-sm leading-relaxed">
-            Polaris analysed {totalTrials} trials and highlighted the strongest
-            matches based on biomarkers, stage, and documented preferences.
+            Polaris analyzed {totalTrials} trials and highlighted these strong
+            matches based on your unique health profile.
           </p>
         </div>
         <Button onClick={onNext} variant="default" className="mt-2 sm:mt-0">
@@ -451,12 +452,8 @@ function EligibilityStep({
         <div className="flex flex-col items-center gap-4 rounded-xl border border-border/60 bg-muted/40 p-4">
           <ProgressRing
             value={stats.topScore ?? 0}
-            label="Top match readiness"
-            caption={
-              stats.averageScore
-                ? `Average cohort score ${stats.averageScore}/100`
-                : undefined
-            }
+            label="Top Match Score"
+            caption={`Average score for all matches: ${stats.averageScore}/100`}
             tone="emerald"
           />
           <div className="flex flex-col gap-2 text-muted-foreground text-xs">
@@ -517,7 +514,7 @@ function EligibilityStep({
                 />
                 <EligibilityDetail
                   icon={<ClipboardIcon className="size-4" aria-hidden />}
-                  label="Information still needed"
+                  label="Next Steps / Missing Info"
                   value={
                     topTrial.missingInformation.length > 0
                       ? topTrial.missingInformation.join(", ")
@@ -536,13 +533,13 @@ function EligibilityStep({
 
           <div className="rounded-xl border border-border/60 bg-muted/30 p-4 text-sm leading-relaxed">
             <p className="font-medium text-foreground">
-              How Polaris scores trials
+              How Polaris Scores Your Matches
             </p>
             <p className="mt-1 text-muted-foreground">
-              Factors include molecular criteria, stage, prior therapies, and
-              geographic fit. Trials flagged as “high readiness” typically
-              require only one or two additional data points before you can
-              apply.
+              Our scoring considers your biomarkers, condition stage, prior
+              therapies, and location. Trials with a high score are often a
+              strong fit and may require only a few more details to confirm
+              eligibility.
             </p>
           </div>
         </div>
@@ -588,7 +585,7 @@ function FilterStep({
         <div className="space-y-2">
           <CardTitle className="flex items-center gap-2 text-lg">
             <FilterIcon className="size-5 text-primary" aria-hidden />
-            Filter & shortlist
+            Filter & Shortlist
           </CardTitle>
           <p className="text-muted-foreground text-sm leading-relaxed">
             Showing {trials.length} of {rawTrialsCount} matches. Select trials
@@ -597,7 +594,7 @@ function FilterStep({
         </div>
         <div className="flex flex-wrap gap-2">
           <Button variant="secondary" onClick={onSelectAll}>
-            Select filtered
+            Select All Filtered
           </Button>
           <Button variant="ghost" onClick={onClearSelection}>
             Clear selection
@@ -770,7 +767,7 @@ function ShareStep({
         <div className="space-y-2">
           <CardTitle className="flex items-center gap-2 text-lg">
             <ClipboardIcon className="size-5 text-primary" aria-hidden />
-            Shareable summary
+            Shareable Summary
           </CardTitle>
           <p className="text-muted-foreground text-sm leading-relaxed">
             Select which trials to highlight and generate a clipboard-ready
@@ -793,11 +790,11 @@ function ShareStep({
       </CardHeader>
       <CardContent className="space-y-5">
         <div className="rounded-xl border border-border/70 bg-muted/30 p-4 text-sm leading-relaxed">
-          <p className="font-medium text-foreground">Why share summaries?</p>
+          <p className="font-medium text-foreground">Why Share This Summary?</p>
           <p className="mt-1 text-muted-foreground">
-            Polaris bundles trial highlights, readiness scores, and missing
-            information so your care team can respond quickly. You can also hand
-            this summary to the assistant for tailored next steps.
+            This summary bundles trial highlights, eligibility scores, and key
+            details so your care team can act quickly. You can also give this
+            summary to the Polaris Assistant to get help with next steps.
           </p>
           <Button variant="link" className="px-0" onClick={onNavigateAssistant}>
             Open assistant workspace

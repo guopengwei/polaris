@@ -4,7 +4,6 @@ import {
   CalendarClockIcon,
   FileTextIcon,
   NotebookPenIcon,
-  UsersIcon,
 } from "lucide-react";
 import { type ReactNode, Suspense, useMemo } from "react";
 import { Await, data, href, Link, redirect } from "react-router";
@@ -35,7 +34,7 @@ import {
 import { requireUser } from "~/middlewares/auth-guard";
 import type { Route } from "./+types/index";
 
-export const meta: Route.MetaFunction = () => [{ title: "Patient Overview" }];
+export const meta: Route.MetaFunction = () => [{ title: "Your Dashboard" }];
 
 export const handle = {
   breadcrumb: () => ({ label: "Overview", to: href("/dashboard") }),
@@ -123,7 +122,7 @@ function HeroSection({
           Welcome back
         </CardDescription>
         <CardTitle className="text-2xl sm:text-3xl">
-          {`Hi, ${name}. Here’s what’s happening right now.`}
+          {`Hi, ${name}. Here’s your current health summary.`}
         </CardTitle>
       </CardHeader>
       <CardContent className="grid gap-4 sm:grid-cols-3">
@@ -158,9 +157,9 @@ function MetricCards({ metrics }: { metrics: PatientOverviewData["metrics"] }) {
       icon: FileTextIcon,
     },
     {
-      label: "Team members",
-      value: metrics.activeCareTeam,
-      icon: UsersIcon,
+      label: "Timeline events tracked",
+      value: metrics.timelineEventsTracked,
+      icon: CalendarClockIcon,
     },
     {
       label: "Biomarkers tracked",
@@ -168,7 +167,7 @@ function MetricCards({ metrics }: { metrics: PatientOverviewData["metrics"] }) {
       icon: ActivityIcon,
     },
     {
-      label: "Assistant responses (7d)",
+      label: "AI Insights This Week",
       value: metrics.assistantResponsesThisWeek,
       icon: NotebookPenIcon,
     },
@@ -206,14 +205,14 @@ function RecentDocumentsPanel({
           Latest documents
         </CardTitle>
         <CardDescription>
-          Tracking the most recent uploads and processing state.
+          Your most recently added documents and their status.
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
         {documents.length === 0 ? (
           <CoachState
-            title="No documents yet"
-            description="Upload a record or connect your portal to unlock instant summaries and timeline entries."
+            title="Build Your Health Record"
+            description="Start by uploading your first medical record. Polaris will automatically organize it and generate summaries and timeline entries for you."
             action={{
               label: "Upload document",
               to: href("/dashboard/documents"),
@@ -270,14 +269,14 @@ function TimelinePanel({
           Recent timeline events
         </CardTitle>
         <CardDescription>
-          Key milestones and activities for your care plan.
+          Key milestones and activities from your health journey.
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
         {events.length === 0 ? (
           <CoachState
-            title="Build your timeline"
-            description="As documents arrive we add key milestones automatically. You can also add visits or treatments manually."
+            title="Your Health Timeline Starts Here"
+            description="As you add documents, key milestones will appear automatically. You can also add your own events, like appointments or treatments."
             action={{ label: "Open timeline", to: href("/dashboard/timeline") }}
           >
             <WorkspaceActionCard
@@ -349,7 +348,7 @@ function BiomarkerPanel({
           Biomarker highlights
         </CardTitle>
         <CardDescription>
-          Latest lab values and flags the assistant is monitoring.
+          Your latest lab results and AI-powered insights.
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
@@ -363,7 +362,7 @@ function BiomarkerPanel({
         {biomarkers.length === 0 ? (
           <CoachState
             title="Track your first biomarker"
-            description="Log a recent lab result to watch trends and let the assistant flag important changes."
+            description="Log a recent lab result to track trends and get AI-powered alerts on important changes."
             action={{
               label: "Log biomarker",
               to: href("/dashboard/biomarkers"),
@@ -459,7 +458,7 @@ function SelfReportPanel({
           Self-reported notes
         </CardTitle>
         <CardDescription>
-          Recent symptom tracking and assistant follow-up prompts.
+          Your recent symptom entries and notes.
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">

@@ -8,12 +8,7 @@ export const USER_ROLE_VALUES = [
   "admin",
 ] as const;
 
-export const SIGN_UP_ROLE_VALUES = [
-  "patient",
-  "caregiver_support",
-  "caregiver_family_doctor",
-  "caregiver_oncologist",
-] as const;
+export const SIGN_UP_ROLE_VALUES = ["patient", "caregiver_support"] as const;
 
 export const PATIENT_ROLE_VALUES = ["patient"] as const;
 export const CAREGIVER_ROLE_VALUES = [
@@ -39,26 +34,20 @@ export const ROLE_PERSONA_MAP: Record<UserRole, RolePersona> = {
 };
 
 export const ROLE_LABELS: Record<SignUpRole, string> = {
-  patient: "Patient or Family Member",
-  caregiver_support: "Support Team Member",
-  caregiver_family_doctor: "Family Doctor / PCP",
-  caregiver_oncologist: "Oncologist or Specialist",
+  patient: "Patient or Family",
+  caregiver_support: "Support Team",
 };
 
 export const ROLE_DESCRIPTIONS: Record<SignUpRole, string> = {
   patient:
-    "I’m living with cancer or helping a loved one manage their care directly.",
+    "I’m living with cancer or helping my family manage our treatment journey.",
   caregiver_support:
-    "I’m part of the patient’s support network (nurse, navigator, care coordinator, etc.).",
-  caregiver_family_doctor:
-    "I’m a family or primary care doctor partnering with the patient on their care.",
-  caregiver_oncologist:
-    "I’m an oncologist or specialist overseeing treatment and outcomes.",
+    "I’m part of the patient’s support network — family, friends, or care professionals.",
 };
 
 export const ROLE_DISPLAY_LABELS: Record<UserRole, string> = {
   patient: "Patient or Family Member",
-  caregiver_support: "Support Team Member",
+  caregiver_support: "Support Team",
   caregiver_family_doctor: "Family Doctor",
   caregiver_oncologist: "Oncologist",
   admin: "Administrator",

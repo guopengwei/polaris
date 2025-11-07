@@ -1,0 +1,13 @@
+<svg width="48" height="48" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- North Star Symbol - White version for dark backgrounds -->
+  <g id="star">
+    <!-- Outer star points -->
+    <path d="M24 4L25.5 14.5L32 8L28.5 17.5L38 16L31 23L40 26L30 28L35 36L26 31L24 40L22 31L13 36L18 28L8 26L17 23L10 16L19.5 17.5L16 8L22.5 14.5L24 4Z" fill="white" opacity="0.95"/>
+
+    <!-- Inner bright core -->
+    <circle cx="24" cy="24" r="6" fill="white"/>
+
+    <!-- Center dot -->
+    <circle cx="24" cy="24" r="2.5" fill="#3B82F6"/>
+  </g>
+</svg>

@@ -5,9 +5,9 @@ import { GoogleIcon } from "~/components/icons";
  * App info
  */
 export const AppInfo = {
-  name: "React Router(v7) x Better Auth",
+  name: "Polaris",
   description:
-    "This is a template that can be deployed on Cloudflare Workers, built with React Router v7 (Remix), Better Auth, Drizzle ORM, and D1.",
+    "Polaris unifies AI-assisted care navigation, patient collaboration, and clinical research workflows on Cloudflare Workers.",
 } as const;
 
 /**

@@ -1,5 +1,5 @@
 import { BarChartIcon, BellIcon, CalendarIcon, MailIcon } from "lucide-react";
-import { useId, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import { Button } from "~/components/ui/button";
 import {
   Card,
@@ -42,6 +42,12 @@ export function NotificationPreferences({
   const [localPreferences, setLocalPreferences] = useState(preferences);
   const [hasChanges, setHasChanges] = useState(false);
   const digestTimeId = useId();
+
+  useEffect(() => {
+    if (!preferences) return;
+    if (hasChanges) return;
+    setLocalPreferences(preferences);
+  }, [preferences, hasChanges]);
 
   const handleCategoryToggle = (
     category: keyof NonNullable<typeof localPreferences>["categories"],

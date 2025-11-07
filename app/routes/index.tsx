@@ -2,12 +2,9 @@ import {
   ArrowRightIcon,
   BrainCircuitIcon,
   CheckCircleIcon,
-  FlaskConicalIcon,
+  FileTextIcon,
   HeartHandshakeIcon,
   MessageSquareIcon,
-  SearchIcon,
-  ShieldCheckIcon,
-  SparklesIcon,
   UsersIcon,
 } from "lucide-react";
 import { href, Link } from "react-router";
@@ -21,27 +18,21 @@ import type { Route } from "./+types";
 const forPatients = [
   {
     icon: BrainCircuitIcon,
-    title: "AI-Powered Research Analysis",
+    title: "Personalized AI Health Companion",
     description:
-      "Our advanced AI continuously analyzes the latest research, clinical guidelines, and treatment options—working 24/7 to identify opportunities for better outcomes.",
-  },
-  {
-    icon: FlaskConicalIcon,
-    title: "Smart Trial Matching",
-    description:
-      "Get automatically matched with clinical trials that could offer better treatment options. Our AI evaluates your health profile against thousands of trials in real-time.",
+      "Your AI assistant understands your complete health story. It analyzes research, explains test results, prepares you for doctor visits, and identifies personalized treatment options and clinical trials.",
   },
   {
     icon: HeartHandshakeIcon,
     title: "Your Support Team, Always There",
     description:
-      "You're never alone in your journey. Invite family and friends to help navigate appointments, track treatments, and make informed decisions together.",
+      "You're never alone. Invite family and friends to help navigate appointments, track treatments, and make informed decisions together.",
   },
   {
-    icon: SparklesIcon,
-    title: "Your Personal Health Navigator",
+    icon: FileTextIcon,
+    title: "Centralized Document Hub",
     description:
-      "An AI assistant that knows your complete health story—explains test results, prepares you for doctor visits, and helps you understand your treatment options.",
+      "Securely upload, organize, and share all your medical documents. From lab results to imaging reports, have everything in one place for easy access.",
   },
 ];
 
@@ -59,16 +50,10 @@ const forCaregivers = [
       "Direct messaging with patients. Get real-time updates on symptoms, medications, and appointments.",
   },
   {
-    icon: SparklesIcon,
+    icon: BrainCircuitIcon,
     title: "AI Assistant for Support Teams",
     description:
       "Get data-driven insights, trend analysis, and prep for doctor visits. Know what questions to ask.",
-  },
-  {
-    icon: ShieldCheckIcon,
-    title: "Secure & Private",
-    description:
-      "Access only what patients share with you. Everything is encrypted and HIPAA-ready.",
   },
 ];
 
@@ -133,11 +118,8 @@ export default function LandingRoute() {
       {/* Header */}
       <header className="sticky top-0 z-50 border-border/40 border-b bg-background/80 backdrop-blur-sm">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-4 sm:px-6 lg:px-8">
-          <Link to="/" className="flex items-center gap-3">
+          <Link to="/">
             <AppLogo />
-            <span className="font-semibold text-lg tracking-tight">
-              {AppInfo.name}
-            </span>
           </Link>
           <div className="flex items-center gap-3">
             <Button asChild variant="ghost">
@@ -163,18 +145,17 @@ export default function LandingRoute() {
                 AI-Driven Research & Trial Matching
               </Badge>
               <h1 className="mb-6 font-bold text-5xl leading-tight tracking-tight sm:text-6xl lg:text-7xl">
-                Navigate your treatment journey
+                Master Your Health Journey
                 <br />
                 <span className="bg-gradient-to-r from-primary to-primary/60 bg-clip-text text-transparent">
-                  with confidence and hope
+                  Powered by AI, Driven by You
                 </span>
               </h1>
               <p className="mb-8 text-lg text-muted-foreground leading-relaxed sm:text-xl">
-                Polaris combines advanced AI research analysis with your
-                dedicated support team to help you find better treatment
-                options. Our system continuously analyzes the latest clinical
-                research and matches you with trials that could change your
-                outcome.
+                Polaris puts you and your family in control. Our AI provides the
+                deep, personalized insights you need to move beyond passive
+                acceptance and make confident, informed decisions about your
+                health. It's your journey. Lead it.
               </p>
               <div className="flex flex-col items-center justify-center gap-4 sm:flex-row">
                 <Button size="lg" asChild className="w-full sm:w-auto">
@@ -227,7 +208,7 @@ export default function LandingRoute() {
                 clinical trials that could offer hope.
               </p>
             </div>
-            <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="grid grid-cols-1 gap-8 md:grid-cols-3">
               {forPatients.map((feature) => (
                 <div
                   key={feature.title}
@@ -256,124 +237,6 @@ export default function LandingRoute() {
           </div>
         </section>
 
-        {/* AI System Highlight Section */}
-        <section className="px-4 py-20 sm:px-6 lg:px-8">
-          <div className="mx-auto max-w-7xl">
-            <div className="grid items-center gap-12 lg:grid-cols-2">
-              <div>
-                <Badge variant="outline" className="mb-4">
-                  Advanced AI Technology
-                </Badge>
-                <h2 className="mb-6 font-bold text-3xl sm:text-4xl">
-                  Our AI never stops working for you
-                </h2>
-                <div className="space-y-4 text-muted-foreground leading-relaxed">
-                  <p>
-                    While you focus on your health, our advanced AI system is
-                    constantly analyzing:
-                  </p>
-                  <ul className="space-y-3">
-                    <li className="flex items-start gap-3">
-                      <CheckCircleIcon className="mt-1 size-5 shrink-0 text-primary" />
-                      <span>
-                        <strong className="text-foreground">
-                          Latest Clinical Research:
-                        </strong>{" "}
-                        Scanning thousands of new studies daily to identify
-                        breakthrough treatments and emerging therapies
-                      </span>
-                    </li>
-                    <li className="flex items-start gap-3">
-                      <CheckCircleIcon className="mt-1 size-5 shrink-0 text-primary" />
-                      <span>
-                        <strong className="text-foreground">
-                          Clinical Trial Matching:
-                        </strong>{" "}
-                        Evaluating your health profile against active clinical
-                        trials to find opportunities that could offer better
-                        outcomes
-                      </span>
-                    </li>
-                    <li className="flex items-start gap-3">
-                      <CheckCircleIcon className="mt-1 size-5 shrink-0 text-primary" />
-                      <span>
-                        <strong className="text-foreground">
-                          Treatment Guidelines:
-                        </strong>{" "}
-                        Comparing your care plan against the latest clinical
-                        guidelines to ensure you're getting optimal treatment
-                      </span>
-                    </li>
-                    <li className="flex items-start gap-3">
-                      <CheckCircleIcon className="mt-1 size-5 shrink-0 text-primary" />
-                      <span>
-                        <strong className="text-foreground">
-                          Personalized Insights:
-                        </strong>{" "}
-                        Translating complex medical data into clear, actionable
-                        information tailored to your unique situation
-                      </span>
-                    </li>
-                  </ul>
-                </div>
-                <div className="mt-8">
-                  <Button size="lg" asChild>
-                    <Link to={href("/auth/sign-up")}>
-                      Experience AI-Powered Care
-                      <ArrowRightIcon className="ml-2 size-4" />
-                    </Link>
-                  </Button>
-                </div>
-              </div>
-              <div className="relative">
-                <div className="rounded-2xl border border-border/60 bg-gradient-to-br from-primary/5 via-background to-primary/10 p-8 shadow-lg">
-                  <div className="space-y-6">
-                    <div className="flex items-start gap-4 rounded-xl border border-border/60 bg-background p-4 shadow-sm">
-                      <div className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-primary/10">
-                        <SearchIcon className="size-5 text-primary" />
-                      </div>
-                      <div>
-                        <div className="mb-1 font-semibold text-foreground text-sm">
-                          Research Analysis
-                        </div>
-                        <div className="text-muted-foreground text-xs">
-                          Analyzing 12,847 new studies this week
-                        </div>
-                      </div>
-                    </div>
-                    <div className="flex items-start gap-4 rounded-xl border border-border/60 bg-background p-4 shadow-sm">
-                      <div className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-primary/10">
-                        <FlaskConicalIcon className="size-5 text-primary" />
-                      </div>
-                      <div>
-                        <div className="mb-1 font-semibold text-foreground text-sm">
-                          Trial Matching
-                        </div>
-                        <div className="text-muted-foreground text-xs">
-                          Found 3 relevant clinical trials for your profile
-                        </div>
-                      </div>
-                    </div>
-                    <div className="flex items-start gap-4 rounded-xl border border-border/60 bg-background p-4 shadow-sm">
-                      <div className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-primary/10">
-                        <BrainCircuitIcon className="size-5 text-primary" />
-                      </div>
-                      <div>
-                        <div className="mb-1 font-semibold text-foreground text-sm">
-                          Personalized Insights
-                        </div>
-                        <div className="text-muted-foreground text-xs">
-                          New treatment guideline update available
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
-
         {/* For Support Teams Section */}
         <section className="px-4 py-20 sm:px-6 lg:px-8">
           <div className="mx-auto max-w-7xl">
@@ -389,7 +252,7 @@ export default function LandingRoute() {
                 the tools and insights to provide the best support possible.
               </p>
             </div>
-            <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="grid grid-cols-1 gap-8 md:grid-cols-3">
               {forCaregivers.map((feature) => (
                 <div
                   key={feature.title}
@@ -541,9 +404,8 @@ export default function LandingRoute() {
         <div className="mx-auto max-w-7xl">
           <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
             <div>
-              <div className="mb-4 flex items-center gap-3">
+              <div className="mb-4">
                 <AppLogo />
-                <span className="font-semibold text-lg">{AppInfo.name}</span>
               </div>
               <p className="text-muted-foreground text-sm">
                 Helping patients navigate their treatment journey with AI-driven

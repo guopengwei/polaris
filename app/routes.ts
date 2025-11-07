@@ -20,12 +20,15 @@ export default [
         route("trials", "routes/dashboard/trials.tsx"),
         route("guidelines", "routes/dashboard/guidelines.tsx"),
         route("data-marketplace", "routes/dashboard/data-marketplace.tsx"),
-        route("share-rooms", "routes/dashboard/share-rooms.tsx"),
         route("documents", "routes/dashboard/documents/index.tsx"),
         route(
           "documents/:documentId",
           "routes/dashboard/documents.$documentId.tsx",
         ),
+        route("messages", "routes/dashboard/messages.tsx"),
+        route("caregivers", "routes/dashboard/caregivers.tsx"),
+        route("caregiver", "routes/dashboard/caregiver.tsx"),
+        route("patients", "routes/dashboard/patients.tsx"),
         route("timeline", "routes/dashboard/timeline.tsx"),
         route("biomarkers", "routes/dashboard/biomarkers.tsx"),
         route("self-reports", "routes/dashboard/self-reports.tsx"),
@@ -71,6 +74,34 @@ export default [
     route("auth/error", "routes/api/better-error.tsx"),
     route("auth/*", "routes/api/better.tsx"),
     route("color-scheme", "routes/api/color-scheme.ts"),
+    route("messages", "routes/api/messages.ts"),
+    route("caregivers", "routes/api/caregivers.ts"),
+    route("documents", "routes/api/documents.ts"),
+    route("documents/:documentId", "routes/api/documents.$documentId.ts"),
+    route(
+      "documents/:documentId/download",
+      "routes/api/documents.$documentId.download.ts",
+    ),
+    route(
+      "documents/:documentId/export",
+      "routes/api/documents.$documentId.export.ts",
+    ),
+    route("notifications", "routes/api/notifications.ts"),
+    route(
+      "notifications/preferences",
+      "routes/api/notifications.preferences.ts",
+    ),
+    route("notifications/templates", "routes/api/notifications.templates.ts"),
+    route("notifications/stats", "routes/api/notifications.stats.ts"),
+    route("notifications/test", "routes/api/notifications.test.ts"),
+    route(
+      "patients/:patientId/documents",
+      "routes/api/patients.$patientId.documents.ts",
+    ),
+    route(
+      "patients/:patientId/documents/status-summary",
+      "routes/api/patients.$patientId.documents.status-summary.ts",
+    ),
   ]),
 
   // Not found

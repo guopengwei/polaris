@@ -47,6 +47,7 @@ export type ApiWorkerEnv = Env & {
   AI_QUEUE: Queue;
   PAYMENT_QUEUE?: Queue;
   ALLOWED_ORIGINS?: string;
+  API_AUTH_TOKEN?: string;
 };
 
 type ApiContext = WorkerContext<ApiWorkerEnv>;
@@ -56,6 +57,65 @@ type InsertDocumentJob = typeof documentProcessingJobs.$inferInsert;
 type InsertAiTask = typeof aiTasks.$inferInsert;
 
 const router = new Router<ApiWorkerEnv>();
+
+const HEALTH_PATH = "/health" as const;
+
+function timingSafeEqual(a: string, b: string): boolean {
+  if (a.length !== b.length) return false;
+  let result = 0;
+  for (let index = 0; index < a.length; index++) {
+    result |= a.charCodeAt(index) ^ b.charCodeAt(index);
+  }
+  return result === 0;
+}
+
+function resolveAuthToken(request: Request): string | null {
+  const header = request.headers.get("authorization");
+  if (header) {
+    const [scheme, value] = header.split(" ", 2);
+    if (scheme?.toLowerCase() === "bearer" && value) {
+      return value.trim();
+    }
+    if (!value && scheme) {
+      return scheme.trim();
+    }
+  }
+
+  const apiKey = request.headers.get("x-api-key");
+  return apiKey?.trim() || null;
+}
+
+const authMiddleware: Middleware<ApiWorkerEnv> = async (context, next) => {
+  if (context.request.method === "OPTIONS") {
+    return next();
+  }
+
+  const pathname = new URL(context.request.url).pathname;
+  if (pathname === HEALTH_PATH) {
+    return next();
+  }
+
+  const secret = (context.env as Env & { API_AUTH_TOKEN?: string })
+    .API_AUTH_TOKEN;
+
+  if (!secret) {
+    context.logger.error("API_AUTH_TOKEN binding missing");
+    throw new HttpError(500, "API authentication is not configured", {
+      code: "api_auth_missing",
+      expose: false,
+    });
+  }
+
+  const provided = resolveAuthToken(context.request);
+  if (!provided || !timingSafeEqual(provided, secret)) {
+    throw new HttpError(401, "Unauthorized", {
+      code: "api_auth_invalid",
+      expose: true,
+    });
+  }
+
+  return next();
+};
 
 const documentCreateSchema = z.object({
   patientId: z.string().min(8),
@@ -601,6 +661,7 @@ const composed = composeMiddleware(handler, [
   errorMiddleware,
   createRequestMetricsMiddleware<ApiWorkerEnv>({ scope: "api" }),
   corsMiddleware,
+  authMiddleware,
 ]);
 
 export default {

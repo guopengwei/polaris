@@ -4,6 +4,7 @@ type WorkerEnv = Cloudflare.Env & {
   APP_KV: KVNamespace;
   DB: D1Database;
   R2: R2Bucket;
+  API_AUTH_TOKEN?: string;
   METRICS?: AnalyticsEngineDataset;
   DOCUMENT_QUEUE?: Queue;
   AI_QUEUE?: Queue;

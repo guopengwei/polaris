@@ -11,7 +11,7 @@ import { isPatientRole } from "~/lib/constants/roles";
 import { requireUser } from "~/middlewares/auth-guard";
 import type { Route } from "./+types/index";
 
-export const meta: Route.MetaFunction = () => [{ title: "Documents" }];
+export const meta: Route.MetaFunction = () => [{ title: "Document Hub" }];
 
 export const handle = {
   breadcrumb: () => ({ label: "Documents", to: "../documents" }),
@@ -39,9 +39,10 @@ export default function DocumentsRoute({
       <Card>
         <CardHeader>
           <div>
-            <CardTitle className="text-xl">Documents</CardTitle>
+            <CardTitle className="text-xl">Your Document Hub</CardTitle>
             <CardDescription>
-              Monitor ingestion progress and track AI insights as they arrive.
+              This is your central space for all health records. Track their
+              status and see AI-powered insights as they're generated.
             </CardDescription>
           </div>
         </CardHeader>

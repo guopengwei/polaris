@@ -3,8 +3,8 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import {
   account,
-  careTeamMembers,
   documents,
+  patientCaregivers,
   patientProfiles,
   user,
 } from "~/lib/database/schema";
@@ -47,11 +47,15 @@ describe("data migrations", () => {
     }
 
     const caregivers = await db
-      .select()
-      .from(careTeamMembers)
-      .where(eq(careTeamMembers.patientId, profile.patientId));
+      .select({
+        caregiverEmail: user.email,
+        status: patientCaregivers.status,
+      })
+      .from(patientCaregivers)
+      .innerJoin(user, eq(patientCaregivers.caregiverId, user.id))
+      .where(eq(patientCaregivers.patientId, profile.patientId));
     expect(caregivers).toHaveLength(1);
-    expect(caregivers[0]?.memberEmail).toBe("caregiver@example.com");
+    expect(caregivers[0]?.caregiverEmail).toBe("caregiver@example.com");
   });
 
   it("seeds Better Auth account credentials", async () => {

@@ -9,13 +9,7 @@ import {
 import type { ReactNode } from "react";
 import { useMemo } from "react";
 import type { LoaderFunctionArgs, MetaFunction } from "react-router";
-import {
-  data,
-  redirect,
-  useNavigate,
-  useRouteLoaderData,
-  useSubmit,
-} from "react-router";
+import { data, redirect, useNavigate, useSubmit } from "react-router";
 import { toast } from "sonner";
 
 import { ProgressRing } from "~/components/patient/progress-ring";
@@ -35,12 +29,6 @@ import { requireAuth, requireUser } from "~/middlewares/auth-guard";
 
 export const middleware = [requireAuth];
 
-type DashboardLayoutLoaderData = {
-  profile?: {
-    preferredName: string | null;
-  } | null;
-};
-
 type LoaderData = {
   assessments: GuidelineAssessment[];
   stats: GuidelineSummaryStats;
@@ -49,12 +37,9 @@ type LoaderData = {
   };
 };
 
-const LAYOUT_ROUTE_ID = "routes/dashboard/layout";
 const GUIDELINES_ROUTE = "/dashboard/guidelines" as const;
 
-export const meta: MetaFunction = () => [
-  { title: "NCCN guideline comparison" },
-];
+export const meta: MetaFunction = () => [{ title: "Your Guideline Analysis" }];
 
 export const handle = {
   breadcrumb: () => ({
@@ -85,11 +70,7 @@ export default function GuidelinesRoute({
 }: {
   loaderData: LoaderData;
 }) {
-  const { assessments, stats, patient } = loaderData;
-  const layoutData =
-    useRouteLoaderData<DashboardLayoutLoaderData>(LAYOUT_ROUTE_ID) ?? null;
-  const preferredName =
-    layoutData?.profile?.preferredName ?? patient.name ?? "there";
+  const { assessments, stats } = loaderData;
   const navigate = useNavigate();
   const submit = useSubmit();
 
@@ -106,8 +87,8 @@ export default function GuidelinesRoute({
     return (
       <div className="flex flex-col gap-6">
         <WorkspaceActionCard
-          title="No guideline assessments yet"
-          description="As Polaris reviews more documents, NCCN guideline comparisons will appear here with compliance details."
+          title="Ready for Your Guideline Analysis"
+          description="As you add more health records, Polaris will compare your care plan against established clinical guidelines and show you how it aligns."
           icon={<ScaleIcon className="size-5" aria-hidden />}
           cta={{ label: "Upload documents", to: "/dashboard/documents" }}
         />
@@ -122,12 +103,13 @@ export default function GuidelinesRoute({
           <div className="space-y-2">
             <CardTitle className="flex items-center gap-2 text-xl">
               <ScaleIcon className="size-5 text-primary" aria-hidden />
-              NCCN guideline comparison
+              Guideline Analysis
             </CardTitle>
             <p className="text-muted-foreground text-sm leading-relaxed">
-              {preferredName}, Polaris translated NCCN guidance into actionable
-              scorecards so you can see where care plans align and where
-              follow-up is needed.
+              Polaris translates established clinical guidelines (from sources
+              like NCCN) into actionable scorecards. This helps you see how your
+              care plan aligns and where you might need to follow up with your
+              doctor.
             </p>
           </div>
           <div className="flex flex-wrap gap-2">
@@ -145,7 +127,7 @@ export default function GuidelinesRoute({
           <div className="flex flex-col items-center gap-4 rounded-xl border border-border/60 bg-muted/30 p-4 text-center">
             <ProgressRing
               value={stats.averageScore ?? 0}
-              label="Average compliance"
+              label="Average Alignment"
               tone={readinessTone as "primary" | "emerald" | "sky" | "amber"}
               caption={
                 stats.total > 0
@@ -177,18 +159,19 @@ export default function GuidelinesRoute({
 
           <div className="flex flex-col gap-3 rounded-xl border border-border/60 bg-background p-5 shadow-sm">
             <p className="font-medium text-foreground text-sm">
-              How Polaris checks compliance
+              How This Analysis Works
             </p>
             <p className="text-muted-foreground text-sm leading-relaxed">
-              We align your documented therapies, biomarkers, and follow-up plan
-              against the NCCN pathway for your cancer type. Scorecards
-              highlight what’s on track, what’s partially complete, and which
-              guideline components need follow-up.
+              We compare your documented therapies, biomarkers, and follow-up
+              plans against the established clinical pathway for your condition.
+              The scorecards highlight what’s on track, what’s partially
+              complete, and which parts of the guideline may require a
+              discussion with your doctor.
             </p>
             <div className="flex flex-wrap gap-2">
               <Badge variant="outline">NCCN-referenced</Badge>
               <Badge variant="outline">Document sourced</Badge>
-              <Badge variant="outline">Care team ready</Badge>
+              <Badge variant="outline">Ready to Share</Badge>
             </div>
             <div className="flex flex-wrap gap-2">
               <Button
@@ -240,7 +223,7 @@ function GuidelineCard({ assessment }: { assessment: GuidelineAssessment }) {
             {assessment.guidelineName}
           </h3>
           <p className="text-muted-foreground text-sm">
-            Compliance score {assessment.complianceScore ?? "n/a"} / 100
+            Alignment Score: {assessment.complianceScore ?? "n/a"} / 100
           </p>
         </div>
         <Badge variant="secondary" className="capitalize">
@@ -252,12 +235,12 @@ function GuidelineCard({ assessment }: { assessment: GuidelineAssessment }) {
         <div className="flex flex-col items-center justify-center gap-3 rounded-lg border border-border/60 bg-muted/30 p-4">
           <ProgressRing
             value={assessment.complianceScore ?? 0}
-            label="Guideline readiness"
+            label="Guideline Alignment"
             tone={tone}
             size={140}
           />
           <span className="text-muted-foreground text-xs">
-            Assessed {formatRelative(assessment.analyzedAt)}
+            Updated {formatRelative(assessment.analyzedAt)}
           </span>
         </div>
 

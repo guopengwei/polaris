@@ -1,8 +1,10 @@
 import { formatDistanceToNowStrict, parseISO } from "date-fns";
 import { ArrowUpRightIcon } from "lucide-react";
-import { useMemo } from "react";
+import { useCallback, useMemo } from "react";
 import { Link } from "react-router";
 
+import { DocumentRowActions } from "~/components/documents/document-row-actions";
+import { DocumentUploadPanel } from "~/components/documents/document-upload-panel";
 import { Button } from "~/components/ui/button";
 import { CardField, ResponsiveCard } from "~/components/ui/data-table";
 import { StatusBadge } from "~/components/ui/status-badge";
@@ -66,13 +68,23 @@ export function DocumentsClient({
     refetch: refetchDocuments,
   } = useDocuments(patientId, status);
 
-  const { data: statusSummary, isLoading: statusLoading } =
-    useDocumentStatusSummary(patientId);
+  const {
+    data: statusSummary,
+    isLoading: statusLoading,
+    refetch: refetchStatusSummary,
+  } = useDocumentStatusSummary(patientId);
+
+  const handleDocumentsChanged = useCallback(() => {
+    refetchDocuments();
+    refetchStatusSummary();
+  }, [refetchDocuments, refetchStatusSummary]);
 
   if (documentsError) {
     return (
       <div className="py-12 text-center">
-        <p className="mb-4 text-red-500">Failed to load documents</p>
+        <p className="mb-4 text-red-500">
+          There was an issue loading your documents.
+        </p>
         <Button onClick={() => refetchDocuments()} variant="outline">
           Try Again
         </Button>
@@ -86,6 +98,7 @@ export function DocumentsClient({
 
   return (
     <div className="space-y-6">
+      <DocumentUploadPanel onUploadComplete={handleDocumentsChanged} />
       {/* Status Filters */}
       <DocumentStatusFilters
         currentStatus={status || "all"}
@@ -93,7 +106,10 @@ export function DocumentsClient({
       />
 
       {/* Documents Table */}
-      <DocumentsTable documents={documents} />
+      <DocumentsTable
+        documents={documents}
+        onDocumentDeleted={handleDocumentsChanged}
+      />
     </div>
   );
 }
@@ -145,8 +161,10 @@ function DocumentStatusFilters({
 
 function DocumentsTable({
   documents,
+  onDocumentDeleted,
 }: {
   documents: PatientDocumentSummary[];
+  onDocumentDeleted: () => void;
 }) {
   // Define columns for virtual table
   const columns = useMemo<Column<PatientDocumentSummary>[]>(
@@ -195,7 +213,7 @@ function DocumentsTable({
       },
       {
         key: "latestJob",
-        header: "Latest job",
+        header: "AI Status",
         width: "160px",
         render: (_value, doc) => (
           <span className="text-muted-foreground text-xs">
@@ -205,7 +223,7 @@ function DocumentsTable({
                   {doc.latestJob.status}
                 </span>
                 <span>
-                  Queued{" "}
+                  Waiting for analysis{" "}
                   {doc.latestJob.queuedAt
                     ? formatDistanceToNowStrict(
                         parseISO(doc.latestJob.queuedAt),
@@ -222,7 +240,7 @@ function DocumentsTable({
       },
       {
         key: "insight",
-        header: "Insight summary",
+        header: "AI Insight",
         width: "2fr",
         minWidth: "200px",
         render: (_value, doc) => (
@@ -241,22 +259,22 @@ function DocumentsTable({
         width: "60px",
         render: (_, doc) => (
           <div className="text-right">
-            <Button variant="ghost" size="icon" asChild>
-              <Link to={`../documents/${doc.id}`}>
-                <ArrowUpRightIcon className="size-4" />
-                <span className="sr-only">View document detail</span>
-              </Link>
-            </Button>
+            <DocumentRowActions
+              documentId={doc.id}
+              onDeleted={onDocumentDeleted}
+            />
           </div>
         ),
       },
     ],
-    [],
+    [onDocumentDeleted],
   );
 
   const emptyState = (
     <div className="flex flex-col items-center justify-center gap-2 py-12 text-muted-foreground text-sm">
-      <p>No documents found for this filter.</p>
+      <p>
+        No documents match your current filter. Try selecting another status.
+      </p>
     </div>
   );
 
@@ -291,12 +309,12 @@ function DocumentsTable({
       />
       {doc.latestJob && (
         <CardField
-          label="Latest job"
+          label="AI Status"
           value={
             <div className="text-right">
               <div className="font-medium">{doc.latestJob.status}</div>
               <div className="text-muted-foreground text-xs">
-                Queued{" "}
+                Waiting for analysis{" "}
                 {doc.latestJob.queuedAt
                   ? formatDistanceToNowStrict(
                       parseISO(doc.latestJob.queuedAt),
@@ -310,16 +328,27 @@ function DocumentsTable({
       )}
       {doc.insight?.summary && (
         <div className="mt-3 border-t pt-3">
-          <p className="mb-1 text-muted-foreground text-xs">AI Insight:</p>
+          <p className="mb-1 text-muted-foreground text-xs">AI Insight</p>
           <p className="line-clamp-3 text-sm">{doc.insight.summary}</p>
         </div>
       )}
-      <Button variant="outline" size="sm" className="mt-3 w-full" asChild>
-        <Link to={`../documents/${doc.id}`}>
-          View Details
-          <ArrowUpRightIcon className="ml-2 size-4" />
-        </Link>
-      </Button>
+      <div className="mt-3 flex gap-2">
+        <Button variant="outline" size="sm" className="flex-1" asChild>
+          <Link to={`../documents/${doc.id}`}>
+            View Details
+            <ArrowUpRightIcon className="ml-2 size-4" />
+          </Link>
+        </Button>
+        <Button variant="ghost" size="sm" className="flex-1" asChild>
+          <a
+            href={`/api/documents/${doc.id}/download`}
+            target="_blank"
+            rel="noreferrer"
+          >
+            Download
+          </a>
+        </Button>
+      </div>
     </ResponsiveCard>
   );
 

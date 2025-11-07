@@ -33,6 +33,7 @@ describe("api payments", () => {
       AI_QUEUE: context.queues.ai,
       PAYMENT_QUEUE: context.queues.payment,
       ALLOWED_ORIGINS: "http://localhost:5173",
+      API_AUTH_TOKEN: "test-token",
     };
     (
       globalThis as typeof globalThis & { __CLOUDFLARE_ENV__?: Env }
@@ -66,7 +67,10 @@ describe("api payments", () => {
 
     const request = new Request("https://api.test/v1/payments/batches", {
       method: "POST",
-      headers: { "content-type": "application/json" },
+      headers: {
+        "content-type": "application/json",
+        authorization: "Bearer test-token",
+      },
       body: JSON.stringify({
         campaignId: CAMPAIGN_ID,
         submittedBy: ADMIN_ID,

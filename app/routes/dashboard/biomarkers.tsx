@@ -85,7 +85,7 @@ type DashboardLayoutLoaderData = {
   } | null;
 };
 
-export const meta: Route.MetaFunction = () => [{ title: "Biomarkers" }];
+export const meta: Route.MetaFunction = () => [{ title: "Biomarker Tracking" }];
 
 export const handle = {
   breadcrumb: () => ({
@@ -165,11 +165,11 @@ export default function BiomarkersRoute({
         <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between sm:gap-6">
           <div className="space-y-2">
             <CardTitle className="flex items-center gap-2 text-xl">
-              <ActivityIcon className="size-5" /> Biomarkers
+              <ActivityIcon className="size-5" /> Biomarker Tracking
             </CardTitle>
             <CardDescription>
-              Track trends, reference ranges, and receive alerts when values
-              drift outside thresholds.
+              Track your lab results over time, see how they compare to
+              reference ranges, and get AI-powered alerts on important changes.
             </CardDescription>
           </div>
           <BiomarkerEntryDialog />
@@ -206,13 +206,16 @@ function BiomarkersView({ readings }: { readings: PatientBiomarkerReading[] }) {
         value: String(summary.trackedCount),
       },
       {
-        label: summary.flaggedCount === 1 ? "flagged value" : "flagged values",
+        label:
+          summary.flaggedCount === 1
+            ? "value outside range"
+            : "values outside range",
         value: String(summary.flaggedCount),
       },
     ];
     if (assistant) {
       items.push({
-        label: "assistant responses this week",
+        label: "AI insights this week",
         value: String(assistant.responsesThisWeek ?? 0),
       });
     }
@@ -261,7 +264,7 @@ function BiomarkersTable({
         <div className="text-muted-foreground text-sm">
           Showing {filteredKeys.length} biomarker
           {filteredKeys.length === 1 ? "" : "s"} · {readings.length} total
-          readings · {flaggedCount} flagged
+          readings · {flaggedCount} outside range
         </div>
         <Button
           variant={showFlaggedOnly ? "default" : "outline"}
@@ -269,14 +272,14 @@ function BiomarkersTable({
           onClick={() => setShowFlaggedOnly((current) => !current)}
         >
           <AlertTriangleIcon className="mr-2 size-4" aria-hidden />
-          {showFlaggedOnly ? "Show all" : "Flagged only"}
+          {showFlaggedOnly ? "Show all" : "Outside Range Only"}
         </Button>
       </div>
 
       {filteredKeys.length === 0 ? (
         <p className="rounded-lg border border-border/70 border-dashed bg-muted/30 p-6 text-center text-muted-foreground text-sm">
-          No biomarker readings match this filter yet. Add a reading to begin
-          charting.
+          No results for this filter. Add your first lab result to start
+          tracking your trends.
         </p>
       ) : (
         <>
@@ -308,9 +311,7 @@ function BiomarkersTable({
                 <TableHead className="whitespace-nowrap text-right">
                   Reference range
                 </TableHead>
-                <TableHead className="whitespace-nowrap">
-                  Last observed
-                </TableHead>
+                <TableHead className="whitespace-nowrap">Date</TableHead>
                 <TableHead>Status</TableHead>
               </TableRow>
             </TableHeader>
@@ -384,7 +385,9 @@ function BiomarkerCardView({
               {latest.value} {latest.unit}
             </div>
             {latest.isFlagged && (
-              <div className="text-destructive text-xs">Flagged sample</div>
+              <div className="text-destructive text-xs">
+                Outside reference range
+              </div>
             )}
           </div>
         }
@@ -394,7 +397,7 @@ function BiomarkerCardView({
         value={renderRange(latest.referenceMin, latest.referenceMax)}
       />
       <CardField
-        label="Last observed"
+        label="Date"
         value={
           <div className="text-right">
             <div>{format(observedDate, "PPP")}</div>
@@ -462,7 +465,9 @@ function BiomarkerRow({
             {latest.value} {latest.unit}
           </span>
           {latest.isFlagged ? (
-            <span className="text-destructive text-xs">Flagged sample</span>
+            <span className="text-destructive text-xs">
+              Outside reference range
+            </span>
           ) : null}
         </div>
       </TableCell>
@@ -558,8 +563,8 @@ function BiomarkerEntryDialog() {
         <DialogHeader>
           <DialogTitle>Add biomarker reading</DialogTitle>
           <DialogDescription>
-            Capture a new lab value to keep trends current and highlight
-            threshold changes instantly.
+            Log a new lab result to keep your trends up-to-date and get
+            immediate feedback on how it compares to reference ranges.
           </DialogDescription>
         </DialogHeader>
         <fetcher.Form
@@ -605,7 +610,9 @@ function BiomarkerEntryDialog() {
 
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-2">
-              <Label htmlFor={fields.referenceMin.id}>Reference min</Label>
+              <Label htmlFor={fields.referenceMin.id}>
+                Reference Range (Min)
+              </Label>
               <Input
                 inputMode="decimal"
                 placeholder="Optional"
@@ -614,7 +621,9 @@ function BiomarkerEntryDialog() {
               <ErrorList errors={fields.referenceMin.errors} />
             </div>
             <div className="space-y-2">
-              <Label htmlFor={fields.referenceMax.id}>Reference max</Label>
+              <Label htmlFor={fields.referenceMax.id}>
+                Reference Range (Max)
+              </Label>
               <Input
                 inputMode="decimal"
                 placeholder="Optional"
@@ -688,9 +697,9 @@ function resolveThresholdStatus(
 ): ThresholdStatus {
   if (min == null && max == null) {
     return {
-      label: "Baseline only",
+      label: "No Range Set",
       variant: "outline",
-      helper: "No thresholds configured",
+      helper: "Reference range not provided",
     };
   }
   if (max != null && value > max) {

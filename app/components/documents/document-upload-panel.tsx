@@ -1,0 +1,325 @@
+import {
+  AlertTriangle,
+  CheckCircle,
+  FileText,
+  Loader2,
+  ShieldCheck,
+  UploadCloud,
+  XCircle,
+} from "lucide-react";
+import {
+  type DragEvent,
+  type FormEvent,
+  useCallback,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
+import { toast } from "sonner";
+
+import type { DocumentMutationResponse } from "~/types/documents";
+
+type UploadStatus = "pending" | "uploading" | "success" | "error";
+
+type UploadEntry = {
+  id: string;
+  fileName: string;
+  size: number;
+  progress: number;
+  status: UploadStatus;
+  error?: string;
+  warning?: string;
+};
+
+const ACCEPTED_MIME_TYPES = [
+  "application/pdf",
+  "image/jpeg",
+  "image/png",
+  "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+];
+
+const MAX_FILE_SIZE_MB = 50;
+
+type DocumentUploadPanelProps = {
+  onUploadComplete?: () => void;
+};
+
+export function DocumentUploadPanel({ onUploadComplete }: DocumentUploadPanelProps) {
+  const inputRef = useRef<HTMLInputElement>(null);
+  const [uploads, setUploads] = useState<Map<string, UploadEntry>>(new Map());
+  const [isDragging, setIsDragging] = useState(false);
+
+  const uploadList = useMemo(() => Array.from(uploads.values()), [uploads]);
+
+  const handleFileSelect = useCallback((event: FormEvent<HTMLInputElement>) => {
+    const files = event.currentTarget.files;
+    if (!files) return;
+    queueFiles(files);
+    event.currentTarget.value = "";
+  }, []);
+
+  const mutateUpload = useCallback((id: string, updater: (entry: UploadEntry) => UploadEntry) => {
+    setUploads((prev) => {
+      const entry = prev.get(id);
+      if (!entry) return prev;
+      const next = new Map(prev);
+      next.set(id, updater(entry));
+      return next;
+    });
+  }, []);
+
+  const scheduleRemoval = useCallback((id: string, delay = 4000) => {
+    setTimeout(() => {
+      setUploads((prev) => {
+        if (!prev.has(id)) return prev;
+        const next = new Map(prev);
+        next.delete(id);
+        return next;
+      });
+    }, delay);
+  }, []);
+
+  const startUpload = useCallback(
+    (file: File) => {
+      if (!isFileAllowed(file)) {
+        toast.error(`${file.name} is not an accepted file type.`);
+        return;
+      }
+      if (file.size > MAX_FILE_SIZE_MB * 1024 * 1024) {
+        toast.error(`${file.name} exceeds the ${MAX_FILE_SIZE_MB}MB limit.`);
+        return;
+      }
+
+      const id = crypto.randomUUID();
+      setUploads((prev) =>
+        new Map(prev).set(id, {
+          id,
+          fileName: file.name,
+          size: file.size,
+          progress: 0,
+          status: "uploading",
+        }),
+      );
+
+      const xhr = new XMLHttpRequest();
+      xhr.upload.addEventListener("progress", (event) => {
+        if (!event.lengthComputable) return;
+        const percent = Math.round((event.loaded / event.total) * 100);
+        mutateUpload(id, (entry) => ({ ...entry, progress: percent }));
+      });
+
+      xhr.addEventListener("load", () => {
+        try {
+          const response = JSON.parse(xhr.responseText) as DocumentMutationResponse;
+          if (xhr.status >= 200 && xhr.status < 300 && response.status === "success") {
+            mutateUpload(id, (entry) => ({
+              ...entry,
+              status: "success",
+              progress: 100,
+              warning: response.warnings?.at(0),
+            }));
+            if (response.warnings?.length) {
+              toast.warning(`${file.name}: ${response.warnings[0]}`);
+            } else {
+              toast.success(`${file.name} uploaded successfully.`);
+            }
+            onUploadComplete?.();
+            scheduleRemoval(id);
+            return;
+          }
+          const message =
+            response?.message || "Upload failed. Please try again.";
+          mutateUpload(id, (entry) => ({
+            ...entry,
+            status: "error",
+            error: message,
+          }));
+          toast.error(`${file.name}: ${message}`);
+          scheduleRemoval(id, 6000);
+        } catch (error) {
+          console.error("Upload response parse failed", error);
+          mutateUpload(id, (entry) => ({
+            ...entry,
+            status: "error",
+            error: "Unexpected server response.",
+          }));
+          toast.error(`${file.name}: Upload failed. Please try again.`);
+          scheduleRemoval(id, 6000);
+        }
+      });
+
+      xhr.addEventListener("error", () => {
+        mutateUpload(id, (entry) => ({
+          ...entry,
+          status: "error",
+          error: "Could not reach the server.",
+        }));
+        toast.error(`${file.name}: Upload failed. Please try again.`);
+        scheduleRemoval(id, 6000);
+      });
+
+      const formData = new FormData();
+      formData.append("file", file);
+      formData.append("title", file.name);
+      formData.append("documentType", file.type);
+      xhr.open("POST", "/api/documents");
+      xhr.send(formData);
+    },
+    [mutateUpload, onUploadComplete, scheduleRemoval],
+  );
+
+  const queueFiles = useCallback(
+    (files: FileList | File[]) => {
+      Array.from(files).forEach((file) => startUpload(file));
+    },
+    [startUpload],
+  );
+
+  const handleDrag = useCallback(
+    (event: DragEvent<HTMLDivElement>) => {
+      event.preventDefault();
+      event.stopPropagation();
+      if (event.type === "dragenter" || event.type === "dragover") {
+        setIsDragging(true);
+      } else if (event.type === "dragleave") {
+        setIsDragging(false);
+      }
+    },
+    [],
+  );
+
+  const handleDrop = useCallback(
+    (event: DragEvent<HTMLDivElement>) => {
+      event.preventDefault();
+      event.stopPropagation();
+      setIsDragging(false);
+      if (event.dataTransfer.files && event.dataTransfer.files.length > 0) {
+        queueFiles(event.dataTransfer.files);
+      }
+    },
+    [queueFiles],
+  );
+
+  const acceptAttr = ACCEPTED_MIME_TYPES.join(",");
+
+  return (
+    <section className="space-y-4 rounded-lg border border-border/60 bg-muted/10 p-4">
+      <div
+        className={`rounded-lg border-2 border-dashed p-6 text-center transition ${
+          isDragging ? "border-primary bg-primary/5" : "border-border/70 bg-background"
+        }`}
+        onDragEnter={handleDrag}
+        onDragOver={handleDrag}
+        onDragLeave={handleDrag}
+        onDrop={handleDrop}
+      >
+        <input
+          ref={inputRef}
+          type="file"
+          accept={acceptAttr}
+          multiple
+          className="hidden"
+          onChange={handleFileSelect}
+        />
+        <UploadCloud className="mx-auto mb-4 size-10 text-muted-foreground" />
+        <p className="text-sm text-muted-foreground">
+          Drag and drop documents here, or{" "}
+          <button
+            type="button"
+            className="font-semibold text-primary underline-offset-2 hover:underline"
+            onClick={() => inputRef.current?.click()}
+          >
+            browse files
+          </button>
+        </p>
+        <p className="mt-2 text-xs text-muted-foreground">
+          Accepts PDF, JPEG, PNG, DOCX · up to {MAX_FILE_SIZE_MB}MB each
+        </p>
+      </div>
+
+      <div className="grid gap-4 text-sm md:grid-cols-2">
+        <div className="flex items-start gap-3 rounded-lg border border-border/50 bg-background p-3">
+          <FileText className="mt-1 size-5 text-primary" />
+          <div>
+            <p className="font-semibold">Smart triage</p>
+            <p className="text-muted-foreground">
+              Documents are queued for AI extraction immediately after upload.
+            </p>
+          </div>
+        </div>
+        <div className="flex items-start gap-3 rounded-lg border border-border/50 bg-background p-3">
+          <ShieldCheck className="mt-1 size-5 text-emerald-500" />
+          <div>
+            <p className="font-semibold">Secure storage</p>
+            <p className="text-muted-foreground">
+              Files are encrypted at rest and never leave your Cloudflare region.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      {uploadList.length > 0 ? (
+        <div className="space-y-2 rounded-lg border border-border/60 bg-background p-3">
+          {uploadList.map((entry) => (
+            <UploadRow key={entry.id} entry={entry} />
+          ))}
+        </div>
+      ) : null}
+    </section>
+  );
+}
+
+function UploadRow({ entry }: { entry: UploadEntry }) {
+  const statusIcon = {
+    uploading: <Loader2 className="size-4 animate-spin text-primary" />,
+    pending: <Loader2 className="size-4 animate-spin text-primary" />,
+    success: <CheckCircle className="size-4 text-emerald-500" />,
+    error: <XCircle className="size-4 text-destructive" />,
+  }[entry.status];
+
+  return (
+    <div className="space-y-2 rounded border border-border/60 p-3 text-sm">
+      <div className="flex items-center justify-between gap-3">
+        <div>
+          <p className="font-medium">{entry.fileName}</p>
+          <p className="text-xs text-muted-foreground">{formatBytes(entry.size)}</p>
+        </div>
+        {statusIcon}
+      </div>
+      <div className="h-1.5 w-full rounded-full bg-muted">
+        <div
+          className={`h-1.5 rounded-full ${
+            entry.status === "error"
+              ? "bg-destructive"
+              : entry.status === "success"
+                ? "bg-emerald-500"
+                : "bg-primary"
+          } transition-all`}
+          style={{ width: `${entry.progress}%` }}
+        />
+      </div>
+      {entry.error ? (
+        <p className="flex items-center gap-2 text-xs text-destructive">
+          <AlertTriangle className="size-3" />
+          {entry.error}
+        </p>
+      ) : null}
+      {entry.warning ? (
+        <p className="flex items-center gap-2 text-xs text-amber-600">
+          <AlertTriangle className="size-3" />
+          {entry.warning}
+        </p>
+      ) : null}
+    </div>
+  );
+}
+
+function isFileAllowed(file: File) {
+  return ACCEPTED_MIME_TYPES.includes(file.type);
+}
+
+function formatBytes(bytes: number) {
+  if (bytes < 1024) return `${bytes} B`;
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+}

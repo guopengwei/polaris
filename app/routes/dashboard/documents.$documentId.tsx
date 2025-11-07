@@ -2,10 +2,12 @@ import { format, formatDistanceToNowStrict, parseISO } from "date-fns";
 import {
   ArrowLeftIcon,
   CalendarClockIcon,
+  DownloadIcon,
   FileTextIcon,
   HistoryIcon,
   ListChecksIcon,
   SparklesIcon,
+  Trash,
 } from "lucide-react";
 import {
   type FormEvent,
@@ -22,8 +24,10 @@ import {
   Link,
   redirect,
   useFetcher,
+  useNavigate,
   useRevalidator,
 } from "react-router";
+import { toast } from "sonner";
 
 import { WorkspaceViewToggle } from "~/components/patient/workspace/workspace-view-toggle";
 import { Badge } from "~/components/ui/badge";
@@ -43,6 +47,19 @@ import {
   TableHeader,
   TableRow,
 } from "~/components/ui/table";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "~/components/ui/alert-dialog";
+import { Input } from "~/components/ui/input";
+import { Label } from "~/components/ui/label";
 import { isPatientRole } from "~/lib/constants/roles";
 import {
   DocumentActionError,
@@ -57,6 +74,7 @@ import {
 } from "~/lib/services/document-annotations.server";
 import { getPatientDocumentDetail } from "~/lib/services/patient-dashboard.server";
 import { requireUser } from "~/middlewares/auth-guard";
+import type { DocumentMutationResponse } from "~/types/documents";
 import type { Route } from "./+types/documents.$documentId";
 
 type DocumentDetail = Awaited<ReturnType<typeof getPatientDocumentDetail>>;
@@ -211,12 +229,17 @@ export default function DocumentDetailRoute({
   const retryFetcher = useFetcher<DocumentActionResponse>();
   const priorityFetcher = useFetcher<DocumentActionResponse>();
   const annotationFetcher = useFetcher<DocumentActionResponse>();
+  const metadataFetcher = useFetcher<DocumentMutationResponse>();
+  const deleteFetcher = useFetcher<DocumentMutationResponse>();
   const revalidator = useRevalidator();
+  const navigate = useNavigate();
   const [annotationList, setAnnotationList] =
     useState<DocumentAnnotationModel[]>(annotations);
   const retryWasSubmitting = useRef(false);
   const priorityWasSubmitting = useRef(false);
   const annotationWasSubmitting = useRef(false);
+  const metadataWasSubmitting = useRef(false);
+  const deleteWasSubmitting = useRef(false);
   const optimisticAnnotationId = useRef<string | null>(null);
 
   useEffect(() => {
@@ -270,6 +293,32 @@ export default function DocumentDetailRoute({
     annotationWasSubmitting.current = isSubmitting;
   }, [annotationFetcher.state, annotationFetcher.data, revalidator]);
 
+  useEffect(() => {
+    const isSubmitting = metadataFetcher.state !== "idle";
+    if (metadataWasSubmitting.current && !isSubmitting) {
+      if (metadataFetcher.data?.status === "success") {
+        toast.success(metadataFetcher.data.message);
+        revalidator.revalidate();
+      } else if (metadataFetcher.data?.status === "error") {
+        toast.error(metadataFetcher.data.message);
+      }
+    }
+    metadataWasSubmitting.current = isSubmitting;
+  }, [metadataFetcher.state, metadataFetcher.data, revalidator]);
+
+  useEffect(() => {
+    const isSubmitting = deleteFetcher.state !== "idle";
+    if (deleteWasSubmitting.current && !isSubmitting) {
+      if (deleteFetcher.data?.status === "success") {
+        toast.success(deleteFetcher.data.message || "Document deleted.");
+        navigate("/dashboard/documents");
+      } else if (deleteFetcher.data?.status === "error") {
+        toast.error(deleteFetcher.data.message);
+      }
+    }
+    deleteWasSubmitting.current = isSubmitting;
+  }, [deleteFetcher.state, deleteFetcher.data, navigate]);
+
   const handleAnnotationOptimistic = useCallback(
     (entry: DocumentAnnotationModel) => {
       optimisticAnnotationId.current = entry.id;
@@ -287,6 +336,8 @@ export default function DocumentDetailRoute({
   );
   const documentTitle =
     document.title || document.documentType || "Untitled document";
+  const documentDownloadUrl = `/api/documents/${document.id}/download`;
+  const documentInlineUrl = `${documentDownloadUrl}?disposition=inline`;
 
   return (
     <div className="space-y-6">
@@ -313,6 +364,8 @@ export default function DocumentDetailRoute({
           annotationFetcher={annotationFetcher}
           onAddAnnotationOptimistic={handleAnnotationOptimistic}
           currentUserId={document.patientId}
+          documentUrl={documentInlineUrl}
+          downloadUrl={documentDownloadUrl}
         />
         <DocumentSummaryPanel
           document={document}
@@ -320,6 +373,9 @@ export default function DocumentDetailRoute({
           lastTouched={lastTouched}
           retryFetcher={retryFetcher}
           priorityFetcher={priorityFetcher}
+          metadataFetcher={metadataFetcher}
+          deleteFetcher={deleteFetcher}
+          downloadUrl={documentDownloadUrl}
         />
       </div>
 
@@ -348,6 +404,8 @@ function DocumentPreviewPanel({
   annotationFetcher,
   onAddAnnotationOptimistic,
   currentUserId,
+  documentUrl,
+  downloadUrl,
 }: {
   documentTitle: string;
   uploadedAt: string;
@@ -360,22 +418,37 @@ function DocumentPreviewPanel({
   annotationFetcher: DocumentActionFetcher;
   onAddAnnotationOptimistic: (annotation: DocumentAnnotationModel) => void;
   currentUserId: string;
+  documentUrl?: string;
+  downloadUrl: string;
 }) {
-  const [viewMode, setViewMode] = useState<"summary" | "full-text">("summary");
+  const [viewMode, setViewMode] = useState<
+    "summary" | "full-text" | "document"
+  >("summary");
   const [note, setNote] = useState("");
   const [excerptInput, setExcerptInput] = useState("");
   const [localError, setLocalError] = useState<string | null>(null);
-  const viewModes = useMemo(
-    () => [
+  const viewModes = useMemo(() => {
+    const modes: Array<{
+      id: "summary" | "full-text" | "document";
+      label: string;
+      description: string;
+    }> = [
       {
         id: "summary",
         label: "Summary",
         description: "Plain language insight",
       },
       { id: "full-text", label: "Full text", description: "Clinical notes" },
-    ],
-    [],
-  );
+    ];
+    if (documentUrl) {
+      modes.push({
+        id: "document",
+        label: "Original",
+        description: "Inline viewer",
+      });
+    }
+    return modes;
+  }, [documentUrl]);
   const highlightItems = useMemo(
     () => buildHighlightItems(highlights),
     [highlights],
@@ -393,6 +466,12 @@ function DocumentPreviewPanel({
       }
     }
   }, [annotationFetcher.data, annotationFetcher.formData]);
+
+  useEffect(() => {
+    if (viewMode === "document" && !documentUrl) {
+      setViewMode("summary");
+    }
+  }, [viewMode, documentUrl]);
 
   const handleUseSelection = useCallback(() => {
     if (typeof window === "undefined") return;
@@ -445,7 +524,9 @@ function DocumentPreviewPanel({
           value={viewMode}
           onChange={(mode) =>
             setViewMode(
-              mode === "summary" || mode === "full-text" ? mode : "summary",
+              mode === "summary" || mode === "full-text" || mode === "document"
+                ? mode
+                : "summary",
             )
           }
           modes={viewModes}
@@ -486,7 +567,7 @@ function DocumentPreviewPanel({
               </div>
             ) : null}
           </div>
-        ) : (
+        ) : viewMode === "full-text" ? (
           <div className="rounded-lg border border-border/70 bg-muted/20">
             {extractedText ? (
               <pre className="max-h-[28rem] overflow-y-auto whitespace-pre-wrap p-4 text-sm leading-relaxed">
@@ -499,7 +580,23 @@ function DocumentPreviewPanel({
               </div>
             )}
           </div>
-        )}
+        ) : documentUrl ? (
+          <div className="rounded-lg border border-border/70 bg-muted/10">
+            <iframe
+              src={documentUrl}
+              title="Document viewer"
+              className="h-[28rem] w-full rounded-lg border-0 bg-white"
+            />
+            <div className="border-t border-border/50 bg-background px-4 py-2 text-right text-xs text-muted-foreground">
+              <a
+                href={downloadUrl}
+                className="font-medium text-primary underline-offset-4 hover:underline"
+              >
+                Download original
+              </a>
+            </div>
+          </div>
+        ) : null}
         <section className="space-y-3">
           <annotationFetcher.Form
             method="POST"
@@ -613,12 +710,18 @@ function DocumentSummaryPanel({
   lastTouched,
   retryFetcher,
   priorityFetcher,
+  metadataFetcher,
+  deleteFetcher,
+  downloadUrl,
 }: {
   document: DocumentDetailData["document"];
   uploadedAt: string;
   lastTouched: string;
   retryFetcher: DocumentActionFetcher;
   priorityFetcher: DocumentActionFetcher;
+  metadataFetcher: FetcherWithComponents<DocumentMutationResponse>;
+  deleteFetcher: FetcherWithComponents<DocumentMutationResponse>;
+  downloadUrl: string;
 }) {
   const archivedDisplay = document.archivedAt
     ? format(parseISO(document.archivedAt), "PPP p")
@@ -634,6 +737,26 @@ function DocumentSummaryPanel({
       : "High priority moves the document to the expedited queue.";
   const isRetrying = retryFetcher.state !== "idle";
   const isUpdatingPriority = priorityFetcher.state !== "idle";
+  const isSavingMetadata = metadataFetcher.state !== "idle";
+  const isDeletingDocument = deleteFetcher.state !== "idle";
+  const inlineUrl = `${downloadUrl}?disposition=inline`;
+  const [titleValue, setTitleValue] = useState(document.title ?? "");
+  const [typeValue, setTypeValue] = useState(document.documentType ?? "");
+  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
+
+  useEffect(() => {
+    setTitleValue(document.title ?? "");
+    setTypeValue(document.documentType ?? "");
+  }, [document.documentType, document.id, document.title]);
+
+  useEffect(() => {
+    if (
+      deleteFetcher.state === "idle" &&
+      deleteFetcher.data?.status === "success"
+    ) {
+      setDeleteDialogOpen(false);
+    }
+  }, [deleteFetcher.state, deleteFetcher.data]);
 
   return (
     <Card className="h-full">
@@ -664,6 +787,57 @@ function DocumentSummaryPanel({
             <MetadataItem label="Archived" value={archivedDisplay} />
           ) : null}
         </div>
+        <div className="flex flex-wrap gap-2">
+          <Button variant="secondary" size="sm" asChild>
+            <a href={downloadUrl} download>
+              <DownloadIcon className="mr-2 size-4" />
+              Download original
+            </a>
+          </Button>
+          <Button variant="outline" size="sm" asChild>
+            <a href={inlineUrl} target="_blank" rel="noreferrer">
+              Open in new tab
+            </a>
+          </Button>
+        </div>
+
+        <section className="space-y-3 rounded-lg border border-border/70 bg-muted/20 p-4">
+          <p className="font-semibold text-sm">Document details</p>
+          <metadataFetcher.Form
+            method="PATCH"
+            action={`/api/documents/${document.id}`}
+            className="space-y-3"
+          >
+            <div className="space-y-1">
+              <Label htmlFor="document-title" className="text-xs uppercase">
+                Title
+              </Label>
+              <Input
+                id="document-title"
+                name="title"
+                value={titleValue ?? ""}
+                onChange={(event) => setTitleValue(event.target.value)}
+                placeholder="e.g. MRI report"
+              />
+            </div>
+            <div className="space-y-1">
+              <Label htmlFor="document-type" className="text-xs uppercase">
+                Document type
+              </Label>
+              <Input
+                id="document-type"
+                name="documentType"
+                value={typeValue ?? ""}
+                onChange={(event) => setTypeValue(event.target.value)}
+                placeholder="Lab result, imaging, referral…"
+              />
+            </div>
+            <Button type="submit" size="sm" disabled={isSavingMetadata}>
+              {isSavingMetadata ? "Saving…" : "Save changes"}
+            </Button>
+          </metadataFetcher.Form>
+        </section>
+
         <div className="space-y-3 rounded-lg border border-border/70 bg-muted/30 p-4 text-xs">
           <div className="space-y-2">
             <retryFetcher.Form method="POST" className="flex flex-col gap-2">
@@ -720,6 +894,56 @@ function DocumentSummaryPanel({
                 {priorityFetcher.data.message}
               </p>
             ) : null}
+          </div>
+        </div>
+
+        <div className="rounded-lg border border-destructive/30 bg-destructive/5 p-4 text-sm">
+          <div className="flex items-center justify-between">
+            <div>
+              <p className="font-semibold text-destructive">Danger zone</p>
+              <p className="text-xs text-destructive/80">
+                Deleting removes this document and associated insights.
+              </p>
+            </div>
+            <AlertDialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
+              <AlertDialogTrigger asChild>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  className="border-destructive/40 text-destructive hover:bg-destructive/10"
+                >
+                  <Trash className="mr-2 size-4" />
+                  Delete document
+                </Button>
+              </AlertDialogTrigger>
+              <AlertDialogContent>
+                <AlertDialogHeader>
+                  <AlertDialogTitle>Delete this document?</AlertDialogTitle>
+                  <AlertDialogDescription>
+                    This action cannot be undone. The original file, annotations, and AI
+                    insights will be removed.
+                  </AlertDialogDescription>
+                </AlertDialogHeader>
+                <AlertDialogFooter>
+                  <AlertDialogCancel disabled={isDeletingDocument}>
+                    Cancel
+                  </AlertDialogCancel>
+                  <AlertDialogAction
+                    className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                    disabled={isDeletingDocument}
+                    onClick={() =>
+                      deleteFetcher.submit(null, {
+                        method: "DELETE",
+                        action: `/api/documents/${document.id}`,
+                      })
+                    }
+                  >
+                    {isDeletingDocument ? "Deleting…" : "Delete"}
+                  </AlertDialogAction>
+                </AlertDialogFooter>
+              </AlertDialogContent>
+            </AlertDialog>
           </div>
         </div>
       </CardContent>
