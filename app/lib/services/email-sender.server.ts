@@ -1,6 +1,15 @@
 import { env } from "cloudflare:workers";
 import type { Env } from "@workers/shared/bindings";
 
+type EmailWorkerEnv = Env & {
+  EMAIL_SENDER_NAME?: string;
+  EMAIL_SENDER_ADDRESS?: string;
+};
+
+type MailChannelsResponse = {
+  id?: string;
+};
+
 export interface EmailMessage {
   to: string;
   subject: string;
@@ -22,8 +31,10 @@ export async function sendEmail(
   message: EmailMessage,
 ): Promise<EmailSendResult> {
   try {
-    const senderName = env.EMAIL_SENDER_NAME || "Polaris Health";
-    const senderAddress = env.EMAIL_SENDER_ADDRESS || "support@polaris.dpath.ai";
+    const runtimeEnv = env as EmailWorkerEnv;
+    const senderName = runtimeEnv.EMAIL_SENDER_NAME ?? "Polaris Health";
+    const senderAddress =
+      runtimeEnv.EMAIL_SENDER_ADDRESS ?? "support@polaris.dpath.ai";
 
     // Create the email message using MailChannels API (Cloudflare's email sending service)
     const emailPayload = {
@@ -76,11 +87,11 @@ export async function sendEmail(
     }
 
     // MailChannels returns the message ID on success
-    const result = await response.json();
+    const result = (await response.json()) as MailChannelsResponse;
 
     return {
       success: true,
-      messageId: result.id || crypto.randomUUID(),
+      messageId: result.id ?? crypto.randomUUID(),
     };
   } catch (error) {
     console.error("Email sending error:", error);

@@ -1,7 +1,9 @@
-import { createDocumentQueueMessage, enqueueDocumentMessage } from "@workers/shared/queues";
-import { and, eq } from "drizzle-orm";
-
 import type { Env } from "@workers/shared/bindings";
+import {
+  createDocumentQueueMessage,
+  enqueueDocumentMessage,
+} from "@workers/shared/queues";
+import { and, eq } from "drizzle-orm";
 import { db } from "~/lib/database/db.server";
 import {
   documentAuditEntries,
@@ -29,7 +31,10 @@ const FILE_SIGNATURES: FileSignature[] = [
     mime: "image/png",
     signature: [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a],
   },
-  { mime: "application/vnd.openxmlformats-officedocument.wordprocessingml.document", signature: [0x50, 0x4b, 0x03, 0x04] }, // PK..
+  {
+    mime: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    signature: [0x50, 0x4b, 0x03, 0x04],
+  }, // PK..
 ];
 
 export class DocumentStorageError extends Error {
@@ -93,7 +98,10 @@ export async function uploadPatientDocument({
   });
   if (!magicCheck.valid) {
     log.warn("signature_invalid", { error: magicCheck.error });
-    throw new DocumentStorageError(magicCheck.error ?? "Unsupported file signature", 400);
+    throw new DocumentStorageError(
+      magicCheck.error ?? "Unsupported file signature",
+      400,
+    );
   }
   if (magicCheck.warning) {
     warnings.push(magicCheck.warning);
@@ -182,7 +190,7 @@ export async function uploadPatientDocument({
       attempts: 0,
       maxAttempts: 5,
       lastError: null,
-      traceId: crypto.randomUUID(),
+      traceId: resolvedTraceId,
       payload: JSON.stringify({
         checksum,
         contentType: file.type || "application/octet-stream",
@@ -214,6 +222,7 @@ export async function uploadPatientDocument({
     contentType: file.type || "application/octet-stream",
     sizeBytes: file.size,
     priority: "standard",
+    traceId: resolvedTraceId,
     metadata: {
       title: resolvedTitle,
       documentType: resolvedDocumentType,
@@ -221,14 +230,25 @@ export async function uploadPatientDocument({
     },
   });
 
+  log.info("queue_enqueue_attempt", {
+    jobId,
+    documentId,
+    messageTraceId: queueMessage.traceId,
+  });
+
   try {
     await enqueueDocumentMessage(queue, queueMessage);
-    log.info("queue_enqueue_succeeded", { jobId, documentId });
+    log.info("queue_enqueue_succeeded", {
+      jobId,
+      documentId,
+      messageTraceId: queueMessage.traceId,
+    });
   } catch (error) {
     const failure = error instanceof Error ? error : new Error(String(error));
     log.error("queue_enqueue_failed", {
       jobId,
       documentId,
+      messageTraceId: queueMessage.traceId,
       message: failure.message,
     });
     await markDocumentAsFailed(documentId, jobId, failure.message);
@@ -262,7 +282,10 @@ export async function updatePatientDocumentMetadata({
 }: UpdatePatientDocumentOptions) {
   const normalizedTitle = normalizeOptionalField(title, 200);
   const normalizedType = normalizeOptionalField(documentType, 120);
-  if (typeof normalizedTitle === "undefined" && typeof normalizedType === "undefined") {
+  if (
+    typeof normalizedTitle === "undefined" &&
+    typeof normalizedType === "undefined"
+  ) {
     throw new DocumentStorageError("No metadata changes detected.", 400);
   }
 
@@ -270,13 +293,19 @@ export async function updatePatientDocumentMetadata({
   const result = await db
     .update(documents)
     .set({
-      ...(typeof normalizedTitle !== "undefined" ? { title: normalizedTitle } : null),
-      ...(typeof normalizedType !== "undefined" ? {
-        documentType: normalizedType,
-      } : null),
+      ...(typeof normalizedTitle !== "undefined"
+        ? { title: normalizedTitle }
+        : null),
+      ...(typeof normalizedType !== "undefined"
+        ? {
+            documentType: normalizedType,
+          }
+        : null),
       updatedAt: now,
     })
-    .where(and(eq(documents.id, documentId), eq(documents.patientId, patientId)))
+    .where(
+      and(eq(documents.id, documentId), eq(documents.patientId, patientId)),
+    )
     .returning();
 
   const updatedRecord = result.at(0);
@@ -319,7 +348,10 @@ export async function deletePatientDocument({
   env,
 }: DeletePatientDocumentOptions) {
   const record = await db.query.documents.findFirst({
-    where: and(eq(documents.id, documentId), eq(documents.patientId, patientId)),
+    where: and(
+      eq(documents.id, documentId),
+      eq(documents.patientId, patientId),
+    ),
   });
 
   if (!record) {
@@ -332,7 +364,9 @@ export async function deletePatientDocument({
 
   await db
     .delete(documents)
-    .where(and(eq(documents.id, documentId), eq(documents.patientId, patientId)));
+    .where(
+      and(eq(documents.id, documentId), eq(documents.patientId, patientId)),
+    );
 }
 
 function createDocumentUploadLogger(traceId: string) {
@@ -357,7 +391,7 @@ function emitDocumentUploadLog(
   event: string,
   details?: Record<string, unknown>,
 ) {
-  const payload = { traceId, event, ...details };
+  const payload = { traceId, event, ...(details ?? {}) };
   if (level === "warn") {
     console.warn(scope, payload);
     return;
@@ -390,7 +424,9 @@ function validateFileBasics(file: File) {
 async function validateFileSignature(
   file: File,
 ): Promise<{ valid: boolean; warning?: string; error?: string }> {
-  const maxLength = Math.max(...FILE_SIGNATURES.map((sig) => sig.signature.length));
+  const maxLength = Math.max(
+    ...FILE_SIGNATURES.map((sig) => sig.signature.length),
+  );
   const buffer = new Uint8Array(await readFileBuffer(file)).subarray(
     0,
     maxLength + 4,
@@ -415,13 +451,17 @@ async function validateFileSignature(
   }
   return {
     valid: false,
-    error: "File signature not recognised. Upload a PDF, JPEG, PNG, or DOCX file.",
+    error:
+      "File signature not recognised. Upload a PDF, JPEG, PNG, or DOCX file.",
   };
 }
 
 async function assertNoDuplicate(patientId: string, checksum: string) {
   const existing = await db.query.documents.findFirst({
-    where: and(eq(documents.patientId, patientId), eq(documents.checksum, checksum)),
+    where: and(
+      eq(documents.patientId, patientId),
+      eq(documents.checksum, checksum),
+    ),
   });
   if (existing) {
     throw new DocumentStorageError(
@@ -431,7 +471,11 @@ async function assertNoDuplicate(patientId: string, checksum: string) {
   }
 }
 
-async function markDocumentAsFailed(documentId: string, jobId: string, error: string) {
+async function markDocumentAsFailed(
+  documentId: string,
+  jobId: string,
+  error: string,
+) {
   const now = new Date();
   await db
     .update(documentProcessingJobs)
@@ -460,7 +504,11 @@ function resolveTitle(title: string | null | undefined, fallback: string) {
   return withoutExtension || "Untitled document";
 }
 
-function buildStorageKey(patientId: string, filename: string, documentId: string) {
+function buildStorageKey(
+  patientId: string,
+  filename: string,
+  documentId: string,
+) {
   return `documents/${patientId}/${documentId}-${filename}`;
 }
 
@@ -477,7 +525,10 @@ async function hashSha256Hex(buffer: ArrayBuffer) {
     .join("");
 }
 
-function normalizeOptionalField(value: string | null | undefined, maxLength: number) {
+function normalizeOptionalField(
+  value: string | null | undefined,
+  maxLength: number,
+) {
   if (typeof value === "undefined") {
     return undefined;
   }

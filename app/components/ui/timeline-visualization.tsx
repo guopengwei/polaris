@@ -1,5 +1,6 @@
 import { useState, useMemo } from "react";
 import { format, parseISO, isWithinInterval, differenceInDays } from "date-fns";
+import { motion } from "framer-motion";
 import {
   CalendarIcon,
   FileTextIcon,
@@ -20,6 +21,7 @@ import {
   DropdownMenuTrigger,
 } from "~/components/ui/dropdown-menu";
 import { cn } from "~/lib/utils";
+import { staggerContainer, staggerItem } from "~/lib/motion/patterns";
 
 export interface TimelineEvent {
   id: string;
@@ -205,11 +207,22 @@ export function TimelineVisualization({
           </div>
         ) : (
           <div className="relative">
-            {/* Timeline line */}
-            <div className="absolute left-6 top-0 bottom-0 w-0.5 bg-border" />
+            {/* Timeline line - animated */}
+            <motion.div
+              className="absolute left-6 top-0 bottom-0 w-0.5 bg-border"
+              initial={{ scaleY: 0 }}
+              animate={{ scaleY: 1 }}
+              transition={{ duration: 0.5, ease: "easeOut" }}
+              style={{ transformOrigin: "top" }}
+            />
 
             {/* Timeline events */}
-            <div className="space-y-6">
+            <motion.div
+              className="space-y-6"
+              variants={staggerContainer({ staggerChildren: 0.1, delayChildren: 0.3 })}
+              initial="hidden"
+              animate="show"
+            >
               {filteredEvents.map((event, index) => {
                 const eventConfig = eventTypes[event.type];
                 const Icon = eventConfig.icon;
@@ -217,25 +230,40 @@ export function TimelineVisualization({
                 const daysAgo = differenceInDays(new Date(), eventDate);
 
                 return (
-                  <div key={event.id} className="relative flex items-start gap-4 group">
-                    {/* Timeline dot */}
-                    <div className={cn(
-                      "relative z-10 flex items-center justify-center w-12 h-12 rounded-full border-2 bg-background transition-colors group-hover:scale-110",
-                      eventConfig.color
-                    )}>
+                  <motion.div
+                    key={event.id}
+                    className="relative flex items-start gap-4 group"
+                    variants={staggerItem}
+                  >
+                    {/* Timeline dot - animated */}
+                    <motion.div
+                      className={cn(
+                        "relative z-10 flex items-center justify-center w-12 h-12 rounded-full border-2 bg-background transition-colors",
+                        eventConfig.color
+                      )}
+                      whileHover={{ scale: 1.1 }}
+                      transition={{ type: "spring", stiffness: 300, damping: 20 }}
+                    >
                       <Icon className="h-5 w-5" />
-                    </div>
+                    </motion.div>
 
                     {/* Event content */}
                     <div className="flex-1 min-w-0 pb-6">
-                      <div className={cn(
-                        "flex items-start justify-between p-4 rounded-lg border transition-colors cursor-pointer",
-                        "hover:bg-muted/50",
-                        event.status === "cancelled" && "opacity-60",
-                        event.status === "upcoming" && "border-dashed"
-                      )}
-                      onClick={() => onEventClick?.(event)}
-                    >
+                      <motion.div
+                        className={cn(
+                          "flex items-start justify-between p-4 rounded-lg border transition-colors cursor-pointer",
+                          "hover:bg-muted/50",
+                          event.status === "cancelled" && "opacity-60",
+                          event.status === "upcoming" && "border-dashed"
+                        )}
+                        onClick={() => onEventClick?.(event)}
+                        whileHover={{
+                          y: -4,
+                          boxShadow: "0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06)"
+                        }}
+                        whileTap={{ scale: 0.98 }}
+                        transition={{ type: "spring", stiffness: 300, damping: 24 }}
+                      >
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center gap-2 mb-2">
                           <h3 className="font-semibold truncate">{event.title}</h3>
@@ -282,13 +310,13 @@ export function TimelineVisualization({
                           )}
                         </div>
                       </div>
+                    </motion.div>
                     </div>
-                  </div>
-                </div>
-              );
-            })}
+                  </motion.div>
+                );
+              })}
+            </motion.div>
           </div>
-        </div>
         )}
       </CardContent>
     </Card>

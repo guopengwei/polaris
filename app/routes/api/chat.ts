@@ -1,8 +1,11 @@
 import { createGoogleGenerativeAI } from "@ai-sdk/google";
-import { streamText, type UIMessage, convertToModelMessages } from "ai";
+import { convertToModelMessages, streamText, type UIMessage } from "ai";
 import type { ActionFunctionArgs } from "react-router";
 import { data } from "react-router";
+import { buildRoleAwareSystemPrompt } from "~/lib/assistant/prompts";
+import { estimateTokenUsage } from "~/lib/assistant/token-estimator";
 import { isPatientRole } from "~/lib/constants/roles";
+import { env } from "~/lib/env.server";
 import {
   createAssistantMessage,
   fetchAssistantContext,
@@ -11,9 +14,6 @@ import {
   updateUsageCounters,
 } from "~/lib/services/assistant-workspace.server";
 import { requireAuth, requireUser } from "~/middlewares/auth-guard";
-import { estimateTokenUsage } from "~/lib/assistant/token-estimator";
-import { buildRoleAwareSystemPrompt } from "~/lib/assistant/prompts";
-import { env } from "~/lib/env.server";
 
 export const middleware = [requireAuth];
 
@@ -113,8 +113,9 @@ export async function action({ request }: ActionFunctionArgs) {
           prompts: 1,
           responses: 1,
           tokensPrompt:
-            ("promptTokens" in usage ? (usage.promptTokens as number) : undefined) ||
-            estimateTokenUsage(userMessageContent),
+            ("promptTokens" in usage
+              ? (usage.promptTokens as number)
+              : undefined) || estimateTokenUsage(userMessageContent),
           tokensCompletion:
             ("completionTokens" in usage
               ? (usage.completionTokens as number)
@@ -129,14 +130,15 @@ export async function action({ request }: ActionFunctionArgs) {
     });
   } catch (error) {
     console.error("Chat API error:", error);
-    return data(
-      { error: "Failed to process chat request" },
-      { status: 500 },
-    );
+    return data({ error: "Failed to process chat request" }, { status: 500 });
   }
 }
 
-function buildContextPrompt(context: ReturnType<typeof fetchAssistantContext> extends Promise<infer T> ? T : never): string {
+function buildContextPrompt(
+  context: ReturnType<typeof fetchAssistantContext> extends Promise<infer T>
+    ? T
+    : never,
+): string {
   const sections: string[] = [];
 
   sections.push("## Current Patient Context\n");

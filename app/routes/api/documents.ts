@@ -34,7 +34,10 @@ export async function action({ request, context }: Route.ActionArgs) {
   });
 
   if (!isPatientRole(user.role)) {
-    log.warn("non_patient_upload_attempt", { userId: user.id, role: user.role });
+    log.warn("non_patient_upload_attempt", {
+      userId: user.id,
+      role: user.role,
+    });
     return data<DocumentMutationResponse>(
       {
         status: "error",

@@ -349,6 +349,11 @@ async function enqueueAiFollowUp(
 ) {
   const queue = env.AI_QUEUE;
   if (!queue) {
+    logger.warn("AI queue binding missing; skipping follow-up task", {
+      documentId: message.documentId,
+      jobId: message.jobId,
+      traceId: message.traceId,
+    });
     return;
   }
 
@@ -401,6 +406,7 @@ async function enqueueAiFollowUp(
     taskType: task.taskType,
     priority: taskPriority,
     documentIds: [message.documentId],
+    traceId: message.traceId,
     metadata: {
       sourceJobId: message.jobId,
       chunkCount: manifest.length,
@@ -415,8 +421,23 @@ async function enqueueAiFollowUp(
     },
   });
 
+  const enqueueStartedAt = Date.now();
+  logger.info("Enqueuing AI follow-up task", {
+    taskId: resolvedTaskId,
+    documentId: message.documentId,
+    jobId: message.jobId,
+    patientId: message.patientId,
+    priority: taskPriority,
+    messageTraceId: aiMessage.traceId,
+  });
+
   try {
     await enqueueAiMessage(queue, aiMessage);
+    logger.info("AI follow-up task enqueued", {
+      taskId: resolvedTaskId,
+      documentId: message.documentId,
+      enqueueDurationMs: Date.now() - enqueueStartedAt,
+    });
   } catch (error) {
     const failure = error instanceof Error ? error : new Error(String(error));
     const failureTime = new Date();
@@ -445,6 +466,15 @@ async function processDocumentMessage(
   const jobLogger = logger.child({
     jobId: message.jobId,
     documentId: message.documentId,
+    traceId: message.traceId,
+  });
+  const processingStartedAt = Date.now();
+
+  jobLogger.info("Starting document ingestion job", {
+    storageKey: message.storageKey,
+    patientId: message.patientId,
+    priority: message.priority,
+    queuedAt: message.queuedAt,
   });
 
   await db
@@ -476,17 +506,25 @@ async function processDocumentMessage(
       });
     }
 
+    const ingestionStartedAt = Date.now();
     const ingestion = await ingestDocumentContent(
       env,
       message,
       document.title ?? null,
     );
+    jobLogger.info("Document payload ingested", {
+      chunkCount: ingestion.chunkManifest.length,
+      tokenCount: ingestion.tokenCount,
+      ingestionDurationMs: Date.now() - ingestionStartedAt,
+      textual: ingestion.chunkManifest.length > 0,
+    });
     await upsertDocumentInsight(env, message, document, ingestion);
     await completeJob(env, message, job?.attempts ?? 1);
     await enqueueAiFollowUp(env, message, ingestion.chunkManifest, jobLogger);
     jobLogger.info("Document ingestion completed", {
       chunks: ingestion.chunkManifest.length,
       tokenCount: ingestion.tokenCount,
+      processingDurationMs: Date.now() - processingStartedAt,
     });
     return;
   } catch (error) {
@@ -512,12 +550,28 @@ async function handleQueue(
     execution,
   );
   const logger = contextLoggerFactory(context);
+  logger.info("Received document queue batch", {
+    batchSize: batch.messages.length,
+    queue: batch.queue,
+  });
 
   for (const msg of batch.messages) {
     const payload = assertDocumentMessage(msg.body);
+    logger.info("Processing document queue message", {
+      messageId: msg.id,
+      attempts: msg.attempts,
+      jobId: payload.jobId,
+      documentId: payload.documentId,
+      traceId: payload.traceId,
+    });
     try {
       await processDocumentMessage(env, payload, logger);
       msg.ack();
+      logger.info("Document queue message acknowledged", {
+        messageId: msg.id,
+        jobId: payload.jobId,
+        documentId: payload.documentId,
+      });
     } catch (error) {
       const failure = error instanceof Error ? error : new Error(String(error));
       const httpStatus = isHttpError(failure) ? failure.status : undefined;

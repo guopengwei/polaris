@@ -2,8 +2,8 @@ import { data } from "react-router";
 
 import { isPatientRole } from "~/lib/constants/roles";
 import {
-  deletePatientDocument,
   DocumentStorageError,
+  deletePatientDocument,
   updatePatientDocumentMetadata,
 } from "~/lib/services/document-storage.server";
 import { requireAuth, requireUser } from "~/middlewares/auth-guard";
@@ -84,9 +84,7 @@ export async function action({ request, params, context }: Route.ActionArgs) {
   }
 }
 
-async function parseBody(
-  request: Request,
-): Promise<Record<string, unknown>> {
+async function parseBody(request: Request): Promise<Record<string, unknown>> {
   const contentType = request.headers.get("content-type") ?? "";
   if (contentType.includes("application/json")) {
     const json = await request.json();

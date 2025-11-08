@@ -81,7 +81,7 @@ const navItems: NavItem[] = [
     label: "R&D Contribution",
     to: "/dashboard/data-marketplace",
     icon: SparklesIcon,
-  }
+  },
 ];
 
 function SidebarNavItem({ item }: { item: NavItem }) {

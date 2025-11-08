@@ -1,3 +1,4 @@
+import { motion } from "framer-motion";
 import {
   ArrowRightIcon,
   BrainCircuitIcon,
@@ -13,6 +14,19 @@ import { AppLogo } from "~/components/app-logo";
 import { Badge } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
 import { AppInfo } from "~/lib/config";
+import {
+  FadeIn,
+  MotionListItem,
+  ScaleIn,
+  ScrollReveal,
+  StaggerGrid,
+} from "~/lib/motion";
+import {
+  buttonPulse,
+  fadeInUp,
+  hoverLift,
+  staggerItem,
+} from "~/lib/motion/patterns";
 import type { Route } from "./+types";
 
 const forPatients = [
@@ -138,55 +152,82 @@ export default function LandingRoute() {
           <div className="-z-10 absolute inset-0 bg-[radial-gradient(45rem_50rem_at_top,theme(colors.primary.100),transparent)] opacity-20 dark:opacity-10" />
           <div className="mx-auto max-w-7xl">
             <div className="mx-auto max-w-3xl text-center">
-              <Badge
-                variant="outline"
-                className="mb-6 border-primary/50 bg-primary/5 text-primary"
+              <FadeIn delay={0.1}>
+                <Badge
+                  variant="outline"
+                  className="mb-6 border-primary/50 bg-primary/5 text-primary"
+                >
+                  AI-Driven Research & Trial Matching
+                </Badge>
+              </FadeIn>
+              <motion.h1
+                {...fadeInUp({ delay: 0.2 })}
+                className="mb-6 font-bold text-5xl leading-tight tracking-tight sm:text-6xl lg:text-7xl"
               >
-                AI-Driven Research & Trial Matching
-              </Badge>
-              <h1 className="mb-6 font-bold text-5xl leading-tight tracking-tight sm:text-6xl lg:text-7xl">
                 Master Your Health Journey
                 <br />
                 <span className="bg-gradient-to-r from-primary to-primary/60 bg-clip-text text-transparent">
                   Powered by AI, Driven by You
                 </span>
-              </h1>
-              <p className="mb-8 text-lg text-muted-foreground leading-relaxed sm:text-xl">
+              </motion.h1>
+              <motion.p
+                {...fadeInUp({ delay: 0.3 })}
+                className="mb-8 text-lg text-muted-foreground leading-relaxed sm:text-xl"
+              >
                 Polaris puts you and your family in control. Our AI provides the
                 deep, personalized insights you need to move beyond passive
                 acceptance and make confident, informed decisions about your
                 health. It's your journey. Lead it.
-              </p>
-              <div className="flex flex-col items-center justify-center gap-4 sm:flex-row">
-                <Button size="lg" asChild className="w-full sm:w-auto">
-                  <Link to={href("/auth/sign-up")}>
-                    Start Free Today
-                    <ArrowRightIcon className="ml-2 size-5" />
-                  </Link>
-                </Button>
-                <Button
-                  size="lg"
-                  variant="outline"
-                  asChild
-                  className="w-full sm:w-auto"
+              </motion.p>
+              <motion.div
+                {...fadeInUp({ delay: 0.4 })}
+                className="flex flex-col items-center justify-center gap-4 sm:flex-row"
+              >
+                <motion.div {...hoverLift} className="w-full sm:w-auto">
+                  <Button size="lg" asChild className="w-full">
+                    <Link to={href("/auth/sign-up")}>
+                      Start Free Today
+                      <ArrowRightIcon className="ml-2 size-5" />
+                    </Link>
+                  </Button>
+                </motion.div>
+                <motion.div {...hoverLift} className="w-full sm:w-auto">
+                  <Button
+                    size="lg"
+                    variant="outline"
+                    asChild
+                    className="w-full"
+                  >
+                    <Link to="#how-it-works">See How It Works</Link>
+                  </Button>
+                </motion.div>
+              </motion.div>
+              <motion.div
+                {...fadeInUp({ delay: 0.5 })}
+                className="mt-8 flex flex-wrap items-center justify-center gap-6 text-muted-foreground text-sm"
+              >
+                <motion.div
+                  {...fadeInUp({ delay: 0.6 })}
+                  className="flex items-center gap-2"
                 >
-                  <Link to="#how-it-works">See How It Works</Link>
-                </Button>
-              </div>
-              <div className="mt-8 flex flex-wrap items-center justify-center gap-6 text-muted-foreground text-sm">
-                <div className="flex items-center gap-2">
                   <CheckCircleIcon className="size-5 text-primary" />
                   <span>Free to start</span>
-                </div>
-                <div className="flex items-center gap-2">
+                </motion.div>
+                <motion.div
+                  {...fadeInUp({ delay: 0.7 })}
+                  className="flex items-center gap-2"
+                >
                   <CheckCircleIcon className="size-5 text-primary" />
                   <span>No credit card needed</span>
-                </div>
-                <div className="flex items-center gap-2">
+                </motion.div>
+                <motion.div
+                  {...fadeInUp({ delay: 0.8 })}
+                  className="flex items-center gap-2"
+                >
                   <CheckCircleIcon className="size-5 text-primary" />
                   <span>HIPAA-ready security</span>
-                </div>
-              </div>
+                </motion.div>
+              </motion.div>
             </div>
           </div>
         </section>
@@ -194,7 +235,7 @@ export default function LandingRoute() {
         {/* For Patients Section */}
         <section className="bg-muted/30 px-4 py-20 sm:px-6 lg:px-8">
           <div className="mx-auto max-w-7xl">
-            <div className="mb-12 text-center">
+            <ScrollReveal className="mb-12 text-center">
               <Badge variant="outline" className="mb-4">
                 For Patients
               </Badge>
@@ -207,40 +248,47 @@ export default function LandingRoute() {
                 treatment journey—from understanding your diagnosis to finding
                 clinical trials that could offer hope.
               </p>
-            </div>
-            <div className="grid grid-cols-1 gap-8 md:grid-cols-3">
-              {forPatients.map((feature) => (
-                <div
-                  key={feature.title}
-                  className="flex flex-col gap-4 rounded-2xl border border-border/60 bg-background p-6 shadow-sm transition-shadow hover:shadow-md"
-                >
-                  <div className="flex size-12 items-center justify-center rounded-xl bg-primary/10">
-                    <feature.icon className="size-6 text-primary" />
-                  </div>
-                  <h3 className="font-semibold text-foreground text-lg">
-                    {feature.title}
-                  </h3>
-                  <p className="text-muted-foreground text-sm leading-relaxed">
-                    {feature.description}
-                  </p>
-                </div>
+            </ScrollReveal>
+            <StaggerGrid
+              staggerDelay={0.15}
+              className="grid grid-cols-1 gap-8 md:grid-cols-3"
+            >
+              {forPatients.map((feature, index) => (
+                <MotionListItem key={feature.title}>
+                  <motion.div
+                    {...hoverLift}
+                    className="flex h-full flex-col gap-4 rounded-2xl border border-border/60 bg-background p-6 shadow-sm"
+                  >
+                    <div className="flex size-12 items-center justify-center rounded-xl bg-primary/10">
+                      <feature.icon className="size-6 text-primary" />
+                    </div>
+                    <h3 className="font-semibold text-foreground text-lg">
+                      {feature.title}
+                    </h3>
+                    <p className="text-muted-foreground text-sm leading-relaxed">
+                      {feature.description}
+                    </p>
+                  </motion.div>
+                </MotionListItem>
               ))}
-            </div>
-            <div className="mt-12 text-center">
-              <Button size="lg" asChild>
-                <Link to={href("/auth/sign-up")}>
-                  Get Started as a Patient
-                  <ArrowRightIcon className="ml-2 size-4" />
-                </Link>
-              </Button>
-            </div>
+            </StaggerGrid>
+            <ScrollReveal delay={0.3} className="mt-12 text-center">
+              <motion.div {...hoverLift} className="inline-block">
+                <Button size="lg" asChild>
+                  <Link to={href("/auth/sign-up")}>
+                    Get Started as a Patient
+                    <ArrowRightIcon className="ml-2 size-4" />
+                  </Link>
+                </Button>
+              </motion.div>
+            </ScrollReveal>
           </div>
         </section>
 
         {/* For Support Teams Section */}
         <section className="px-4 py-20 sm:px-6 lg:px-8">
           <div className="mx-auto max-w-7xl">
-            <div className="mb-12 text-center">
+            <ScrollReveal className="mb-12 text-center">
               <Badge variant="outline" className="mb-4">
                 For Support Teams
               </Badge>
@@ -251,33 +299,40 @@ export default function LandingRoute() {
                 Whether you're caring for family or friends, Polaris gives you
                 the tools and insights to provide the best support possible.
               </p>
-            </div>
-            <div className="grid grid-cols-1 gap-8 md:grid-cols-3">
+            </ScrollReveal>
+            <StaggerGrid
+              staggerDelay={0.15}
+              className="grid grid-cols-1 gap-8 md:grid-cols-3"
+            >
               {forCaregivers.map((feature) => (
-                <div
-                  key={feature.title}
-                  className="flex flex-col gap-4 rounded-2xl border border-border/60 bg-background p-6 shadow-sm transition-shadow hover:shadow-md"
-                >
-                  <div className="flex size-12 items-center justify-center rounded-xl bg-primary/10">
-                    <feature.icon className="size-6 text-primary" />
-                  </div>
-                  <h3 className="font-semibold text-foreground text-lg">
-                    {feature.title}
-                  </h3>
-                  <p className="text-muted-foreground text-sm leading-relaxed">
-                    {feature.description}
-                  </p>
-                </div>
+                <MotionListItem key={feature.title}>
+                  <motion.div
+                    {...hoverLift}
+                    className="flex h-full flex-col gap-4 rounded-2xl border border-border/60 bg-background p-6 shadow-sm"
+                  >
+                    <div className="flex size-12 items-center justify-center rounded-xl bg-primary/10">
+                      <feature.icon className="size-6 text-primary" />
+                    </div>
+                    <h3 className="font-semibold text-foreground text-lg">
+                      {feature.title}
+                    </h3>
+                    <p className="text-muted-foreground text-sm leading-relaxed">
+                      {feature.description}
+                    </p>
+                  </motion.div>
+                </MotionListItem>
               ))}
-            </div>
-            <div className="mt-12 text-center">
-              <Button size="lg" variant="outline" asChild>
-                <Link to={href("/auth/sign-up")}>
-                  Join the Support Team
-                  <ArrowRightIcon className="ml-2 size-4" />
-                </Link>
-              </Button>
-            </div>
+            </StaggerGrid>
+            <ScrollReveal delay={0.3} className="mt-12 text-center">
+              <motion.div {...hoverLift} className="inline-block">
+                <Button size="lg" variant="outline" asChild>
+                  <Link to={href("/auth/sign-up")}>
+                    Join the Support Team
+                    <ArrowRightIcon className="ml-2 size-4" />
+                  </Link>
+                </Button>
+              </motion.div>
+            </ScrollReveal>
           </div>
         </section>
 
@@ -288,7 +343,7 @@ export default function LandingRoute() {
           className="bg-muted/30 px-4 py-20 sm:px-6 lg:px-8"
         >
           <div className="mx-auto max-w-7xl">
-            <div className="mb-16 text-center">
+            <ScrollReveal className="mb-16 text-center">
               <h2 className="mb-4 font-bold text-3xl sm:text-4xl">
                 Get started in minutes
               </h2>
@@ -296,14 +351,19 @@ export default function LandingRoute() {
                 No complicated setup. No training required. Just sign up and
                 start coordinating care.
               </p>
-            </div>
-            <div className="grid gap-8 lg:grid-cols-3">
+            </ScrollReveal>
+            <StaggerGrid
+              staggerDelay={0.2}
+              className="grid gap-8 lg:grid-cols-3"
+            >
               {howItWorks.map((item, index) => (
-                <div key={item.step} className="relative">
+                <MotionListItem key={item.step} className="relative">
                   <div className="flex flex-col items-center text-center">
-                    <div className="mb-6 flex size-16 items-center justify-center rounded-full border-4 border-primary/20 bg-primary font-bold text-3xl text-primary-foreground">
-                      {item.step}
-                    </div>
+                    <ScaleIn delay={0.2 * index}>
+                      <div className="mb-6 flex size-16 items-center justify-center rounded-full border-4 border-primary/20 bg-primary font-bold text-3xl text-primary-foreground">
+                        {item.step}
+                      </div>
+                    </ScaleIn>
                     <h3 className="mb-3 font-semibold text-foreground text-xl">
                       {item.title}
                     </h3>
@@ -314,16 +374,16 @@ export default function LandingRoute() {
                   {index < howItWorks.length - 1 && (
                     <div className="-right-4 absolute top-8 hidden h-0.5 w-8 bg-primary/20 lg:block" />
                   )}
-                </div>
+                </MotionListItem>
               ))}
-            </div>
+            </StaggerGrid>
           </div>
         </section>
 
         {/* Testimonials */}
         <section className="px-4 py-20 sm:px-6 lg:px-8">
           <div className="mx-auto max-w-7xl">
-            <div className="mb-16 text-center">
+            <ScrollReveal className="mb-16 text-center">
               <h2 className="mb-4 font-bold text-3xl sm:text-4xl">
                 Real stories of hope and better outcomes
               </h2>
@@ -331,71 +391,87 @@ export default function LandingRoute() {
                 Patients and families who discovered new treatment options
                 through Polaris's AI-driven research and trial matching.
               </p>
-            </div>
-            <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
+            </ScrollReveal>
+            <StaggerGrid
+              staggerDelay={0.15}
+              className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3"
+            >
               {testimonials.map((testimonial) => (
-                <div
-                  key={testimonial.author}
-                  className="flex flex-col gap-4 rounded-2xl border border-border/60 bg-background p-6 shadow-sm"
-                >
-                  <div className="flex gap-1">
-                    {Array.from({ length: 5 }, (_, i) => (
-                      <span
-                        key={`star-${testimonial.author}-${i}`}
-                        className="text-lg text-primary"
-                      >
-                        ★
-                      </span>
-                    ))}
-                  </div>
-                  <p className="text-foreground leading-relaxed">
-                    "{testimonial.quote}"
-                  </p>
-                  <div className="mt-auto border-border/60 border-t pt-4">
-                    <p className="font-semibold text-foreground text-sm">
-                      {testimonial.author}
+                <MotionListItem key={testimonial.author}>
+                  <motion.div
+                    {...hoverLift}
+                    className="flex h-full flex-col gap-4 rounded-2xl border border-border/60 bg-background p-6 shadow-sm"
+                  >
+                    <div className="flex gap-1">
+                      {Array.from({ length: 5 }, (_, i) => (
+                        <span
+                          key={`star-${testimonial.author}-${i}`}
+                          className="text-lg text-primary"
+                        >
+                          ★
+                        </span>
+                      ))}
+                    </div>
+                    <p className="text-foreground leading-relaxed">
+                      "{testimonial.quote}"
                     </p>
-                    <p className="text-muted-foreground text-xs">
-                      {testimonial.role}
-                    </p>
-                  </div>
-                </div>
+                    <div className="mt-auto border-border/60 border-t pt-4">
+                      <p className="font-semibold text-foreground text-sm">
+                        {testimonial.author}
+                      </p>
+                      <p className="text-muted-foreground text-xs">
+                        {testimonial.role}
+                      </p>
+                    </div>
+                  </motion.div>
+                </MotionListItem>
               ))}
-            </div>
+            </StaggerGrid>
           </div>
         </section>
 
         {/* CTA Section */}
         <section className="bg-gradient-to-r from-primary/10 via-primary/5 to-primary/10 px-4 py-20 sm:px-6 lg:px-8">
-          <div className="mx-auto max-w-4xl text-center">
-            <h2 className="mb-6 font-bold text-3xl sm:text-4xl lg:text-5xl">
+          <ScrollReveal className="mx-auto max-w-4xl text-center">
+            <motion.h2
+              {...fadeInUp({ delay: 0.1 })}
+              className="mb-6 font-bold text-3xl sm:text-4xl lg:text-5xl"
+            >
               Start your journey to better treatment options today
-            </h2>
-            <p className="mb-8 text-lg text-muted-foreground sm:text-xl">
+            </motion.h2>
+            <motion.p
+              {...fadeInUp({ delay: 0.2 })}
+              className="mb-8 text-lg text-muted-foreground sm:text-xl"
+            >
               Join patients who are discovering new hope through AI-driven
               research analysis and clinical trial matching—backed by the
               support of their loved ones every step of the way.
-            </p>
-            <div className="flex flex-col items-center justify-center gap-4 sm:flex-row">
-              <Button size="lg" asChild className="w-full sm:w-auto">
-                <Link to={href("/auth/sign-up")}>
-                  Start Free Today
-                  <ArrowRightIcon className="ml-2 size-5" />
-                </Link>
-              </Button>
-              <Button
-                size="lg"
-                variant="outline"
-                asChild
-                className="w-full sm:w-auto"
-              >
-                <Link to={href("/auth/sign-in")}>Sign In</Link>
-              </Button>
-            </div>
-            <p className="mt-6 text-muted-foreground text-sm">
+            </motion.p>
+            <motion.div
+              {...fadeInUp({ delay: 0.3 })}
+              className="flex flex-col items-center justify-center gap-4 sm:flex-row"
+            >
+              <motion.div {...hoverLift} className="w-full sm:w-auto">
+                <Button size="lg" asChild className="w-full">
+                  <Link to={href("/auth/sign-up")}>
+                    Start Free Today
+                    <ArrowRightIcon className="ml-2 size-5" />
+                  </Link>
+                </Button>
+              </motion.div>
+              <motion.div {...hoverLift} className="w-full sm:w-auto">
+                <Button size="lg" variant="outline" asChild className="w-full">
+                  <Link to={href("/auth/sign-in")}>Sign In</Link>
+                </Button>
+              </motion.div>
+            </motion.div>
+            <motion.p
+              {...fadeInUp({ delay: 0.4 })}
+              className="mt-6 text-muted-foreground text-sm"
+            >
               Free to start • No credit card required • Cancel anytime
-            </p>
-          </div>
+            </motion.p>
+          </ScrollReveal>
         </section>
       </main>
 

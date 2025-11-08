@@ -30,23 +30,6 @@ import {
 import { toast } from "sonner";
 
 import { WorkspaceViewToggle } from "~/components/patient/workspace/workspace-view-toggle";
-import { Badge } from "~/components/ui/badge";
-import { Button } from "~/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "~/components/ui/card";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "~/components/ui/table";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -58,8 +41,25 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "~/components/ui/alert-dialog";
+import { Badge } from "~/components/ui/badge";
+import { Button } from "~/components/ui/button";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "~/components/ui/card";
 import { Input } from "~/components/ui/input";
 import { Label } from "~/components/ui/label";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "~/components/ui/table";
 import { isPatientRole } from "~/lib/constants/roles";
 import {
   DocumentActionError,
@@ -587,7 +587,7 @@ function DocumentPreviewPanel({
               title="Document viewer"
               className="h-[28rem] w-full rounded-lg border-0 bg-white"
             />
-            <div className="border-t border-border/50 bg-background px-4 py-2 text-right text-xs text-muted-foreground">
+            <div className="border-border/50 border-t bg-background px-4 py-2 text-right text-muted-foreground text-xs">
               <a
                 href={downloadUrl}
                 className="font-medium text-primary underline-offset-4 hover:underline"
@@ -901,11 +901,14 @@ function DocumentSummaryPanel({
           <div className="flex items-center justify-between">
             <div>
               <p className="font-semibold text-destructive">Danger zone</p>
-              <p className="text-xs text-destructive/80">
+              <p className="text-destructive/80 text-xs">
                 Deleting removes this document and associated insights.
               </p>
             </div>
-            <AlertDialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
+            <AlertDialog
+              open={deleteDialogOpen}
+              onOpenChange={setDeleteDialogOpen}
+            >
               <AlertDialogTrigger asChild>
                 <Button
                   type="button"
@@ -921,8 +924,8 @@ function DocumentSummaryPanel({
                 <AlertDialogHeader>
                   <AlertDialogTitle>Delete this document?</AlertDialogTitle>
                   <AlertDialogDescription>
-                    This action cannot be undone. The original file, annotations, and AI
-                    insights will be removed.
+                    This action cannot be undone. The original file,
+                    annotations, and AI insights will be removed.
                   </AlertDialogDescription>
                 </AlertDialogHeader>
                 <AlertDialogFooter>

@@ -28,7 +28,8 @@ export async function loader({ params, request, context }: Route.LoaderArgs) {
   }
 
   const url = new URL(request.url);
-  const disposition = url.searchParams.get("disposition") === "inline" ? "inline" : "attachment";
+  const disposition =
+    url.searchParams.get("disposition") === "inline" ? "inline" : "attachment";
   const filename = buildDownloadFilename(record.title, record.storageKey);
 
   return new Response(object.body, {

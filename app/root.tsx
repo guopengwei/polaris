@@ -1,3 +1,4 @@
+import { AnimatePresence, motion } from "framer-motion";
 import { useEffect } from "react";
 import {
   data,
@@ -6,6 +7,7 @@ import {
   Outlet,
   Scripts,
   ScrollRestoration,
+  useLocation,
 } from "react-router";
 import { getToast } from "remix-toast";
 import { toast as notify, Toaster } from "sonner";
@@ -20,6 +22,7 @@ import {
 import { parseColorScheme } from "./lib/color-scheme/server";
 import { getPublicEnv } from "./lib/env.server";
 import { requestMiddleware } from "./lib/http.server";
+import { pageFade } from "./lib/motion/patterns";
 import stylesheet from "./styles/app.css?url";
 
 export const links: Route.LinksFunction = () => [
@@ -82,6 +85,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
 export default function App({ loaderData }: Route.ComponentProps) {
   const { ENV, toast } = loaderData;
   const nonce = useNonce();
+  const location = useLocation();
 
   useEffect(() => {
     if (toast?.type === "error") {
@@ -94,7 +98,18 @@ export default function App({ loaderData }: Route.ComponentProps) {
 
   return (
     <>
-      <Outlet />
+      <AnimatePresence mode="wait">
+        <motion.div
+          key={location.pathname}
+          variants={pageFade}
+          initial="initial"
+          animate="animate"
+          exit="exit"
+          transition={{ duration: 0.2 }}
+        >
+          <Outlet />
+        </motion.div>
+      </AnimatePresence>
       <script
         nonce={nonce}
         // biome-ignore lint/security/noDangerouslySetInnerHtml: false positive

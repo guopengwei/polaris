@@ -44,7 +44,9 @@ type DocumentUploadPanelProps = {
   onUploadComplete?: () => void;
 };
 
-export function DocumentUploadPanel({ onUploadComplete }: DocumentUploadPanelProps) {
+export function DocumentUploadPanel({
+  onUploadComplete,
+}: DocumentUploadPanelProps) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [uploads, setUploads] = useState<Map<string, UploadEntry>>(new Map());
   const [isDragging, setIsDragging] = useState(false);
@@ -58,15 +60,18 @@ export function DocumentUploadPanel({ onUploadComplete }: DocumentUploadPanelPro
     event.currentTarget.value = "";
   }, []);
 
-  const mutateUpload = useCallback((id: string, updater: (entry: UploadEntry) => UploadEntry) => {
-    setUploads((prev) => {
-      const entry = prev.get(id);
-      if (!entry) return prev;
-      const next = new Map(prev);
-      next.set(id, updater(entry));
-      return next;
-    });
-  }, []);
+  const mutateUpload = useCallback(
+    (id: string, updater: (entry: UploadEntry) => UploadEntry) => {
+      setUploads((prev) => {
+        const entry = prev.get(id);
+        if (!entry) return prev;
+        const next = new Map(prev);
+        next.set(id, updater(entry));
+        return next;
+      });
+    },
+    [],
+  );
 
   const scheduleRemoval = useCallback((id: string, delay = 4000) => {
     setTimeout(() => {
@@ -115,7 +120,11 @@ export function DocumentUploadPanel({ onUploadComplete }: DocumentUploadPanelPro
           console.warn("Upload response parse failed", parseError);
         }
 
-        if (xhr.status >= 200 && xhr.status < 300 && response?.status === "success") {
+        if (
+          xhr.status >= 200 &&
+          xhr.status < 300 &&
+          response?.status === "success"
+        ) {
           mutateUpload(id, (entry) => ({
             ...entry,
             status: "success",
@@ -132,7 +141,9 @@ export function DocumentUploadPanel({ onUploadComplete }: DocumentUploadPanelPro
           return;
         }
 
-        const traceSuffix = response?.traceId ? ` (trace ${response.traceId})` : "";
+        const traceSuffix = response?.traceId
+          ? ` (trace ${response.traceId})`
+          : "";
         const message =
           response?.message ||
           (parseError ? "Unexpected server response." : null) ||
@@ -182,18 +193,15 @@ export function DocumentUploadPanel({ onUploadComplete }: DocumentUploadPanelPro
     [startUpload],
   );
 
-  const handleDrag = useCallback(
-    (event: DragEvent<HTMLDivElement>) => {
-      event.preventDefault();
-      event.stopPropagation();
-      if (event.type === "dragenter" || event.type === "dragover") {
-        setIsDragging(true);
-      } else if (event.type === "dragleave") {
-        setIsDragging(false);
-      }
-    },
-    [],
-  );
+  const handleDrag = useCallback((event: DragEvent<HTMLDivElement>) => {
+    event.preventDefault();
+    event.stopPropagation();
+    if (event.type === "dragenter" || event.type === "dragover") {
+      setIsDragging(true);
+    } else if (event.type === "dragleave") {
+      setIsDragging(false);
+    }
+  }, []);
 
   const handleDrop = useCallback(
     (event: DragEvent<HTMLDivElement>) => {
@@ -213,7 +221,9 @@ export function DocumentUploadPanel({ onUploadComplete }: DocumentUploadPanelPro
     <section className="space-y-4 rounded-lg border border-border/60 bg-muted/10 p-4">
       <div
         className={`rounded-lg border-2 border-dashed p-6 text-center transition ${
-          isDragging ? "border-primary bg-primary/5" : "border-border/70 bg-background"
+          isDragging
+            ? "border-primary bg-primary/5"
+            : "border-border/70 bg-background"
         }`}
         onDragEnter={handleDrag}
         onDragOver={handleDrag}
@@ -229,7 +239,7 @@ export function DocumentUploadPanel({ onUploadComplete }: DocumentUploadPanelPro
           onChange={handleFileSelect}
         />
         <UploadCloud className="mx-auto mb-4 size-10 text-muted-foreground" />
-        <p className="text-sm text-muted-foreground">
+        <p className="text-muted-foreground text-sm">
           Drag and drop documents here, or{" "}
           <button
             type="button"
@@ -239,7 +249,7 @@ export function DocumentUploadPanel({ onUploadComplete }: DocumentUploadPanelPro
             browse files
           </button>
         </p>
-        <p className="mt-2 text-xs text-muted-foreground">
+        <p className="mt-2 text-muted-foreground text-xs">
           Accepts PDF, JPEG, PNG, DOCX · up to {MAX_FILE_SIZE_MB}MB each
         </p>
       </div>
@@ -259,7 +269,8 @@ export function DocumentUploadPanel({ onUploadComplete }: DocumentUploadPanelPro
           <div>
             <p className="font-semibold">Secure storage</p>
             <p className="text-muted-foreground">
-              Files are encrypted at rest and never leave your Cloudflare region.
+              Files are encrypted at rest and never leave your Cloudflare
+              region.
             </p>
           </div>
         </div>
@@ -289,7 +300,9 @@ function UploadRow({ entry }: { entry: UploadEntry }) {
       <div className="flex items-center justify-between gap-3">
         <div>
           <p className="font-medium">{entry.fileName}</p>
-          <p className="text-xs text-muted-foreground">{formatBytes(entry.size)}</p>
+          <p className="text-muted-foreground text-xs">
+            {formatBytes(entry.size)}
+          </p>
         </div>
         {statusIcon}
       </div>
@@ -306,13 +319,13 @@ function UploadRow({ entry }: { entry: UploadEntry }) {
         />
       </div>
       {entry.error ? (
-        <p className="flex items-center gap-2 text-xs text-destructive">
+        <p className="flex items-center gap-2 text-destructive text-xs">
           <AlertTriangle className="size-3" />
           {entry.error}
         </p>
       ) : null}
       {entry.warning ? (
-        <p className="flex items-center gap-2 text-xs text-amber-600">
+        <p className="flex items-center gap-2 text-amber-600 text-xs">
           <AlertTriangle className="size-3" />
           {entry.warning}
         </p>
@@ -331,15 +344,15 @@ function formatBytes(bytes: number) {
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 }
 
-function safeParseDocumentResponse(
-  xhr: XMLHttpRequest,
-): { body: DocumentMutationResponse | null; parseError?: unknown } {
+function safeParseDocumentResponse(xhr: XMLHttpRequest): {
+  body: DocumentMutationResponse | null;
+  parseError?: unknown;
+} {
   if (xhr.response && typeof xhr.response === "object") {
     return { body: xhr.response as DocumentMutationResponse };
   }
 
-  const canReadResponseText =
-    !xhr.responseType || xhr.responseType === "" || xhr.responseType === "text";
+  const canReadResponseText = !xhr.responseType || xhr.responseType === "text";
   if (!canReadResponseText) {
     return {
       body: null,
@@ -347,7 +360,8 @@ function safeParseDocumentResponse(
     };
   }
 
-  const text = typeof xhr.responseText === "string" ? xhr.responseText.trim() : "";
+  const text =
+    typeof xhr.responseText === "string" ? xhr.responseText.trim() : "";
   if (!text || text === "undefined") {
     return { body: null };
   }

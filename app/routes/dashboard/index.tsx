@@ -1,4 +1,5 @@
 import { format, formatDistanceToNowStrict, parseISO } from "date-fns";
+import { motion } from "framer-motion";
 import {
   ActivityIcon,
   CalendarClockIcon,
@@ -21,6 +22,13 @@ import {
 } from "~/components/ui/card";
 import { Skeleton } from "~/components/ui/skeleton";
 import { isPatientRole } from "~/lib/constants/roles";
+import { FadeIn, MotionListItem, StaggerGrid } from "~/lib/motion";
+import {
+  fadeInUp,
+  hoverLift,
+  skeletonPulse,
+  staggerItem,
+} from "~/lib/motion/patterns";
 import {
   composeBiomarkerSummary,
   composeSelfReportSummary,
@@ -85,21 +93,37 @@ function OverviewContent({ overview }: { overview: PatientOverviewData }) {
 
       <MetricCards metrics={metrics} />
 
-      <div className="grid gap-6 lg:grid-cols-2">
-        <RecentDocumentsPanel documents={recentDocuments} />
-        <TimelinePanel events={recentTimeline} />
-      </div>
+      <StaggerGrid
+        staggerDelay={0.15}
+        delayChildren={0.5}
+        className="grid gap-6 lg:grid-cols-2"
+      >
+        <MotionListItem>
+          <RecentDocumentsPanel documents={recentDocuments} />
+        </MotionListItem>
+        <MotionListItem>
+          <TimelinePanel events={recentTimeline} />
+        </MotionListItem>
+      </StaggerGrid>
 
-      <div className="grid gap-6 lg:grid-cols-2">
-        <BiomarkerPanel
-          biomarkers={biomarkerHighlights}
-          assistantSummary={assistantSummary}
-        />
-        <SelfReportPanel
-          selfReports={selfReportHighlights}
-          assistantSummary={assistantSummary}
-        />
-      </div>
+      <StaggerGrid
+        staggerDelay={0.15}
+        delayChildren={0.7}
+        className="grid gap-6 lg:grid-cols-2"
+      >
+        <MotionListItem>
+          <BiomarkerPanel
+            biomarkers={biomarkerHighlights}
+            assistantSummary={assistantSummary}
+          />
+        </MotionListItem>
+        <MotionListItem>
+          <SelfReportPanel
+            selfReports={selfReportHighlights}
+            assistantSummary={assistantSummary}
+          />
+        </MotionListItem>
+      </StaggerGrid>
     </div>
   );
 }
@@ -116,36 +140,38 @@ function HeroSection({
   const pendingText = metrics.pendingDocuments === 1 ? "document" : "documents";
 
   return (
-    <Card className="border border-primary/30 bg-gradient-to-r from-primary/10 via-background to-background shadow-md">
-      <CardHeader>
-        <CardDescription className="font-semibold text-primary text-xs uppercase tracking-wide">
-          Welcome back
-        </CardDescription>
-        <CardTitle className="text-2xl sm:text-3xl">
-          {`Hi, ${name}. Here’s your current health summary.`}
-        </CardTitle>
-      </CardHeader>
-      <CardContent className="grid gap-4 sm:grid-cols-3">
-        <div>
-          <p className="text-muted-foreground text-sm">Pending reviews</p>
-          <p className="font-semibold text-xl">
-            {metrics.pendingDocuments} {pendingText}
-          </p>
-        </div>
-        <div>
-          <p className="text-muted-foreground text-sm">Upcoming events</p>
-          <p className="font-semibold text-xl">
-            {metrics.upcomingEvents || "None"}
-          </p>
-        </div>
-        <div>
-          <p className="text-muted-foreground text-sm">Assistant status</p>
-          <p className="font-semibold text-xl">
-            {assistantSummary.activeSession ? "Ready" : "Waking up"}
-          </p>
-        </div>
-      </CardContent>
-    </Card>
+    <FadeIn delay={0.1}>
+      <Card className="border border-primary/30 bg-gradient-to-r from-primary/10 via-background to-background shadow-md">
+        <CardHeader>
+          <CardDescription className="font-semibold text-primary text-xs uppercase tracking-wide">
+            Welcome back
+          </CardDescription>
+          <CardTitle className="text-2xl sm:text-3xl">
+            {`Hi, ${name}. Here's your current health summary.`}
+          </CardTitle>
+        </CardHeader>
+        <CardContent className="grid gap-4 sm:grid-cols-3">
+          <motion.div {...fadeInUp({ delay: 0.2 })}>
+            <p className="text-muted-foreground text-sm">Pending reviews</p>
+            <p className="font-semibold text-xl">
+              {metrics.pendingDocuments} {pendingText}
+            </p>
+          </motion.div>
+          <motion.div {...fadeInUp({ delay: 0.3 })}>
+            <p className="text-muted-foreground text-sm">Upcoming events</p>
+            <p className="font-semibold text-xl">
+              {metrics.upcomingEvents || "None"}
+            </p>
+          </motion.div>
+          <motion.div {...fadeInUp({ delay: 0.4 })}>
+            <p className="text-muted-foreground text-sm">Assistant status</p>
+            <p className="font-semibold text-xl">
+              {assistantSummary.activeSession ? "Ready" : "Waking up"}
+            </p>
+          </motion.div>
+        </CardContent>
+      </Card>
+    </FadeIn>
   );
 }
 
@@ -174,21 +200,32 @@ function MetricCards({ metrics }: { metrics: PatientOverviewData["metrics"] }) {
   ];
 
   return (
-    <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+    <StaggerGrid
+      staggerDelay={0.1}
+      delayChildren={0.2}
+      className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4"
+    >
       {items.map((item) => (
-        <Card key={item.label} className="bg-card/60">
-          <CardContent className="flex items-center justify-between gap-3 py-6">
-            <div>
-              <p className="text-muted-foreground text-xs uppercase tracking-wide">
-                {item.label}
-              </p>
-              <p className="mt-2 font-semibold text-2xl">{item.value}</p>
-            </div>
-            <item.icon className="size-5 text-muted-foreground" aria-hidden />
-          </CardContent>
-        </Card>
+        <MotionListItem key={item.label}>
+          <motion.div {...hoverLift} className="h-full">
+            <Card className="h-full bg-card/60">
+              <CardContent className="flex items-center justify-between gap-3 py-6">
+                <div>
+                  <p className="text-muted-foreground text-xs uppercase tracking-wide">
+                    {item.label}
+                  </p>
+                  <p className="mt-2 font-semibold text-2xl">{item.value}</p>
+                </div>
+                <item.icon
+                  className="size-5 text-muted-foreground"
+                  aria-hidden
+                />
+              </CardContent>
+            </Card>
+          </motion.div>
+        </MotionListItem>
       ))}
-    </div>
+    </StaggerGrid>
   );
 }
 
@@ -568,21 +605,35 @@ function OverviewSkeleton() {
     <div className="space-y-8">
       <Card>
         <CardHeader>
-          <Skeleton className="h-4 w-28" />
-          <Skeleton className="h-8 w-72" />
+          <motion.div {...skeletonPulse}>
+            <Skeleton className="h-4 w-28" />
+          </motion.div>
+          <motion.div {...skeletonPulse}>
+            <Skeleton className="h-8 w-72" />
+          </motion.div>
         </CardHeader>
         <CardContent className="grid gap-4 sm:grid-cols-3">
-          <Skeleton className="h-12" />
-          <Skeleton className="h-12" />
-          <Skeleton className="h-12" />
+          <motion.div {...skeletonPulse}>
+            <Skeleton className="h-12" />
+          </motion.div>
+          <motion.div {...skeletonPulse}>
+            <Skeleton className="h-12" />
+          </motion.div>
+          <motion.div {...skeletonPulse}>
+            <Skeleton className="h-12" />
+          </motion.div>
         </CardContent>
       </Card>
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {metricPlaceholders.map((key) => (
           <Card key={key}>
             <CardContent className="py-6">
-              <Skeleton className="h-3 w-20" />
-              <Skeleton className="mt-3 h-7 w-12" />
+              <motion.div {...skeletonPulse}>
+                <Skeleton className="h-3 w-20" />
+              </motion.div>
+              <motion.div {...skeletonPulse}>
+                <Skeleton className="mt-3 h-7 w-12" />
+              </motion.div>
             </CardContent>
           </Card>
         ))}
@@ -591,12 +642,18 @@ function OverviewSkeleton() {
         {panelPlaceholders.map((key) => (
           <Card key={key}>
             <CardHeader>
-              <Skeleton className="h-5 w-40" />
-              <Skeleton className="h-4 w-52" />
+              <motion.div {...skeletonPulse}>
+                <Skeleton className="h-5 w-40" />
+              </motion.div>
+              <motion.div {...skeletonPulse}>
+                <Skeleton className="h-4 w-52" />
+              </motion.div>
             </CardHeader>
             <CardContent className="space-y-3">
               {cardPlaceholders.map((cardKey) => (
-                <Skeleton key={cardKey} className="h-16" />
+                <motion.div key={cardKey} {...skeletonPulse}>
+                  <Skeleton className="h-16" />
+                </motion.div>
               ))}
             </CardContent>
           </Card>

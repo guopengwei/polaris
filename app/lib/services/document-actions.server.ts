@@ -111,8 +111,15 @@ export async function enqueueDocumentRetry({
   actorId,
   env,
 }: RetryOptions) {
+  const traceId = crypto.randomUUID();
+  const log = createDocumentRetryLogger(traceId, {
+    patientId,
+    documentId,
+    actorId,
+  });
   const queue = env.DOCUMENT_QUEUE;
   if (!queue) {
+    log.error("queue_missing", { binding: "DOCUMENT_QUEUE" });
     throw new DocumentActionError(
       "Document queue is not configured. Please contact support.",
       503,
@@ -120,6 +127,10 @@ export async function enqueueDocumentRetry({
   }
 
   const document = await getDocumentOrThrow(patientId, documentId);
+  log.info("document_loaded_for_retry", {
+    priority: document.priority,
+    status: document.status,
+  });
   const now = new Date();
   const jobId = crypto.randomUUID();
 
@@ -134,7 +145,7 @@ export async function enqueueDocumentRetry({
       attempts: 0,
       maxAttempts: 5,
       lastError: null,
-      traceId: crypto.randomUUID(),
+      traceId,
       payload: JSON.stringify({
         checksum: document.checksum,
         contentType: document.contentType,
@@ -164,6 +175,7 @@ export async function enqueueDocumentRetry({
       createdAt: now,
     });
   });
+  log.info("retry_job_persisted", { jobId });
 
   const message = createDocumentQueueMessage({
     jobId,
@@ -174,6 +186,7 @@ export async function enqueueDocumentRetry({
     contentType: document.contentType,
     sizeBytes: document.sizeBytes,
     priority: document.priority,
+    traceId,
     metadata: {
       title: document.title,
       documentType: document.documentType,
@@ -181,8 +194,13 @@ export async function enqueueDocumentRetry({
     },
   });
 
+  log.info("retry_enqueue_attempt", { jobId, messageTraceId: message.traceId });
   try {
     await enqueueDocumentMessage(queue, message);
+    log.info("retry_enqueue_succeeded", {
+      jobId,
+      messageTraceId: message.traceId,
+    });
   } catch (error) {
     const failure = error instanceof Error ? error : new Error(String(error));
 
@@ -195,6 +213,11 @@ export async function enqueueDocumentRetry({
       })
       .where(eq(documentProcessingJobs.id, jobId));
 
+    log.error("retry_enqueue_failed", {
+      jobId,
+      messageTraceId: message.traceId,
+      error: failure.message,
+    });
     throw new DocumentActionError(
       "Failed to enqueue document. Please try again shortly.",
       502,
@@ -203,3 +226,41 @@ export async function enqueueDocumentRetry({
 }
 
 export type { DocumentQueueEnv };
+
+function createDocumentRetryLogger(
+  traceId: string,
+  context: { patientId: string; documentId: string; actorId: string },
+) {
+  const scope = "[documents.retry]";
+  return {
+    info(event: string, details?: Record<string, unknown>) {
+      emitDocumentRetryLog("info", scope, traceId, context, event, details);
+    },
+    warn(event: string, details?: Record<string, unknown>) {
+      emitDocumentRetryLog("warn", scope, traceId, context, event, details);
+    },
+    error(event: string, details?: Record<string, unknown>) {
+      emitDocumentRetryLog("error", scope, traceId, context, event, details);
+    },
+  };
+}
+
+function emitDocumentRetryLog(
+  level: "info" | "warn" | "error",
+  scope: string,
+  traceId: string,
+  context: { patientId: string; documentId: string; actorId: string },
+  event: string,
+  details?: Record<string, unknown>,
+) {
+  const payload = { traceId, event, ...context, ...(details ?? {}) };
+  if (level === "warn") {
+    console.warn(scope, payload);
+    return;
+  }
+  if (level === "error") {
+    console.error(scope, payload);
+    return;
+  }
+  console.log(scope, payload);
+}

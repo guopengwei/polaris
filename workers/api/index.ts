@@ -227,11 +227,25 @@ async function handleCreateDocument(context: ApiContext) {
   );
   const queue = context.env.DOCUMENT_QUEUE;
   if (!queue) {
+    context.logger.error("Document queue binding missing during upload", {
+      traceId: context.traceId,
+    });
     throw new HttpError(500, "Document queue binding is not configured", {
       code: "document_queue_missing",
       expose: false,
     });
   }
+
+  context.logger.info("Received document upload request", {
+    traceId: context.traceId,
+    patientId: payload.patientId,
+    storageKey: payload.storageKey,
+    sizeBytes: payload.sizeBytes,
+    priority: payload.priority,
+    contentType: payload.contentType,
+    uploadedBy: payload.uploadedBy,
+    hasMetadata: Boolean(payload.metadata),
+  });
 
   const db = getWorkerDb(context.env);
   const now = new Date();
@@ -284,6 +298,13 @@ async function handleCreateDocument(context: ApiContext) {
     await tx.insert(documentProcessingJobs).values(jobRecord);
   });
 
+  context.logger.info("Document ingestion job persisted", {
+    traceId: context.traceId,
+    documentId,
+    jobId,
+    storageKey: payload.storageKey,
+  });
+
   const message = createDocumentQueueMessage({
     jobId,
     documentId,
@@ -293,10 +314,20 @@ async function handleCreateDocument(context: ApiContext) {
     contentType: payload.contentType,
     sizeBytes: payload.sizeBytes,
     priority: payload.priority,
+    traceId: context.traceId,
     metadata: {
       title: payload.title,
       uploadedBy: payload.uploadedBy,
     },
+  });
+
+  const enqueueStartedAt = Date.now();
+  context.logger.info("Enqueuing document ingestion job", {
+    traceId: context.traceId,
+    documentId,
+    jobId,
+    queueBindingPresent: Boolean(queue),
+    messageTraceId: message.traceId,
   });
 
   try {
@@ -333,6 +364,14 @@ async function handleCreateDocument(context: ApiContext) {
       },
     );
   }
+
+  context.logger.info("Document ingestion job enqueued", {
+    traceId: context.traceId,
+    documentId,
+    jobId,
+    messageTraceId: message.traceId,
+    enqueueDurationMs: Date.now() - enqueueStartedAt,
+  });
 
   return created({
     documentId,
@@ -406,11 +445,24 @@ async function handleAggregateAssistant(context: ApiContext) {
   const payload = aiAggregateSchema.parse(await readJsonBody(context.request));
   const queue = context.env.AI_QUEUE;
   if (!queue) {
+    context.logger.error("AI queue binding missing during aggregate request", {
+      traceId: context.traceId,
+    });
     throw new HttpError(500, "AI queue binding is not configured", {
       code: "ai_queue_missing",
       expose: false,
     });
   }
+
+  context.logger.info("Received AI aggregate request", {
+    traceId: context.traceId,
+    patientId: payload.patientId,
+    taskType: payload.taskType,
+    priority: payload.priority,
+    documentCount: payload.documentIds.length,
+    hasMetadata: Boolean(payload.metadata),
+    idempotencyKey: payload.idempotencyKey,
+  });
 
   const db = getWorkerDb(context.env);
   const now = new Date();
@@ -462,6 +514,12 @@ async function handleAggregateAssistant(context: ApiContext) {
   });
 
   if (!decision.inserted) {
+    context.logger.info("Reused existing AI aggregate task", {
+      traceId: context.traceId,
+      taskId: decision.taskId,
+      status: decision.status,
+      idempotencyKey: payload.idempotencyKey,
+    });
     return jsonResponse(
       {
         taskId: decision.taskId,
@@ -476,10 +534,20 @@ async function handleAggregateAssistant(context: ApiContext) {
     patientId: payload.patientId,
     taskType: payload.taskType,
     priority: payload.priority,
+    traceId: context.traceId,
     documentIds: payload.documentIds,
     payload: {
       metadata: payload.metadata ?? {},
     },
+  });
+
+  const enqueueStartedAt = Date.now();
+  context.logger.info("Enqueuing AI aggregate task", {
+    traceId: context.traceId,
+    taskId: decision.taskId,
+    patientId: payload.patientId,
+    priority: payload.priority,
+    messageTraceId: message.traceId,
   });
 
   try {
@@ -509,6 +577,13 @@ async function handleAggregateAssistant(context: ApiContext) {
       },
     );
   }
+
+  context.logger.info("AI aggregate task enqueued", {
+    traceId: context.traceId,
+    taskId: decision.taskId,
+    enqueueDurationMs: Date.now() - enqueueStartedAt,
+    messageTraceId: message.traceId,
+  });
 
   return jsonResponse(
     {

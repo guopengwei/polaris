@@ -63,14 +63,20 @@ export default function AppearanceRoute() {
               aria-hidden
               className={`relative h-40 w-full cursor-pointer overflow-hidden rounded-lg border border-input shadow-xs outline-none transition-[color,box-shadow] peer-focus-visible:ring-[3px] peer-focus-visible:ring-ring/50 peer-data-disabled:cursor-not-allowed peer-data-[state=checked]:border-ring peer-data-[state=checked]:bg-accent peer-data-disabled:opacity-50 ${THEME_PREVIEWS[value].container}`}
             >
-              <div className="flex h-full flex-col gap-3 p-4 text-xs text-muted-foreground">
-                <div className={`h-3 w-16 rounded-full ${THEME_PREVIEWS[value].pill}`} />
+              <div className="flex h-full flex-col gap-3 p-4 text-muted-foreground text-xs">
+                <div
+                  className={`h-3 w-16 rounded-full ${THEME_PREVIEWS[value].pill}`}
+                />
                 <div
                   className={`h-6 w-4/5 rounded-md ${THEME_PREVIEWS[value].card}`}
                 />
                 <div className="mt-auto flex gap-2">
-                  <div className={`h-8 flex-1 rounded-md ${THEME_PREVIEWS[value].card}`} />
-                  <div className={`h-8 flex-1 rounded-md ${THEME_PREVIEWS[value].accent}`} />
+                  <div
+                    className={`h-8 flex-1 rounded-md ${THEME_PREVIEWS[value].card}`}
+                  />
+                  <div
+                    className={`h-8 flex-1 rounded-md ${THEME_PREVIEWS[value].accent}`}
+                  />
                 </div>
               </div>
             </div>

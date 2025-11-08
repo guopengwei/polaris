@@ -1,7 +1,7 @@
 import { data } from "react-router";
+import { assertPatientAccess } from "~/lib/services/patient-access.server";
 import type { DocumentStatus } from "~/lib/services/patient-dashboard.server";
 import { getPatientDocuments } from "~/lib/services/patient-dashboard.server";
-import { assertPatientAccess } from "~/lib/services/patient-access.server";
 import { requireAuth, requireUser } from "~/middlewares/auth-guard";
 import type { Route } from "./+types/patients.$patientId.documents";
 

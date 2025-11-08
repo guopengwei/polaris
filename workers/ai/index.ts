@@ -270,6 +270,7 @@ async function processAiMessage(
 ) {
   const db = getWorkerDb(env);
   const now = new Date();
+  const processingStartedAt = Date.now();
 
   await db
     .update(aiTasks)
@@ -292,6 +293,13 @@ async function processAiMessage(
       code: "ai_task_missing",
     });
   }
+
+  logger.info("Starting AI task processing", {
+    patientId: message.patientId,
+    documentCount: message.documentIds?.length ?? 0,
+    priority: message.priority,
+    traceId: message.traceId,
+  });
 
   try {
     const adapter = await createGeminiAdapter(env, logger);
@@ -361,6 +369,7 @@ async function processAiMessage(
       taskId: message.taskId,
       cached: result.cached,
       model: result.model,
+      processingDurationMs: Date.now() - processingStartedAt,
     });
   } catch (error) {
     const failure = error instanceof Error ? error : new Error(String(error));
@@ -385,13 +394,31 @@ async function handleQueue(
     env,
     execution,
   );
+  context.logger.info("Received AI queue batch", {
+    batchSize: batch.messages.length,
+    queue: batch.queue,
+  });
 
   for (const msg of batch.messages) {
     const payload = assertAiQueueMessage(msg.body);
+    const jobLogger = context.logger.child({
+      taskId: payload.taskId,
+      traceId: payload.traceId,
+    });
+    jobLogger.info("Processing AI queue message", {
+      messageId: msg.id,
+      attempts: msg.attempts,
+      patientId: payload.patientId,
+      documentCount: payload.documentIds?.length ?? 0,
+      priority: payload.priority,
+    });
     try {
-      const jobLogger = context.logger.child({ taskId: payload.taskId });
       await processAiMessage(env, payload, jobLogger);
       msg.ack();
+      jobLogger.info("AI queue message acknowledged", {
+        messageId: msg.id,
+        taskId: payload.taskId,
+      });
     } catch (error) {
       const failure = error instanceof Error ? error : new Error(String(error));
       const retryable =
@@ -399,15 +426,15 @@ async function handleQueue(
         (isHttpError(failure) && failure.status >= 500);
       if (retryable) {
         msg.retry({ delaySeconds: 30 });
-        context.logger.error("Retrying AI task after error", {
-          taskId: payload.taskId,
+        jobLogger.error("Retrying AI task after error", {
+          messageId: msg.id,
           error: failure.message,
           retryable: true,
         });
       } else {
         msg.ack();
-        context.logger.error("AI task failed without retry", {
-          taskId: payload.taskId,
+        jobLogger.error("AI task failed without retry", {
+          messageId: msg.id,
           error: failure.message,
           retryable: false,
         });

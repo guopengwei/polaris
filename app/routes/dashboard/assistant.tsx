@@ -1,11 +1,7 @@
 import { useChat } from "@ai-sdk/react";
 import { DefaultChatTransport } from "ai";
 import { formatDistanceToNowStrict, parseISO } from "date-fns";
-import {
-  MessageSquareIcon,
-  PlusIcon,
-  SparklesIcon,
-} from "lucide-react";
+import { MessageSquareIcon, PlusIcon, SparklesIcon } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type {
   ActionFunctionArgs,
@@ -21,7 +17,23 @@ import {
   useRouteLoaderData,
 } from "react-router";
 import { toast } from "sonner";
-
+import {
+  Conversation,
+  ConversationContent,
+  ConversationScrollButton,
+} from "~/components/ai-elements/conversation";
+import { Message, MessageContent } from "~/components/ai-elements/message";
+import {
+  PromptInput,
+  PromptInputBody,
+  PromptInputFooter,
+  type PromptInputMessage,
+  PromptInputSubmit,
+  PromptInputTextarea,
+  PromptInputTools,
+} from "~/components/ai-elements/prompt-input";
+import { MessageResponse } from "~/components/ai-elements/response";
+import { Suggestion, Suggestions } from "~/components/ai-elements/suggestion";
 import { Button } from "~/components/ui/button";
 import {
   Card,
@@ -30,23 +42,6 @@ import {
   CardHeader,
   CardTitle,
 } from "~/components/ui/card";
-import {
-  Conversation,
-  ConversationContent,
-  ConversationScrollButton,
-} from "~/components/ai-elements/conversation";
-import { Message, MessageContent } from "~/components/ai-elements/message";
-import { MessageResponse } from "~/components/ai-elements/response";
-import {
-  PromptInput,
-  PromptInputBody,
-  PromptInputFooter,
-  PromptInputSubmit,
-  PromptInputTextarea,
-  PromptInputTools,
-  type PromptInputMessage,
-} from "~/components/ai-elements/prompt-input";
-import { Suggestion, Suggestions } from "~/components/ai-elements/suggestion";
 import { isPatientRole } from "~/lib/constants/roles";
 import {
   type AssistantPromptSuggestion,
@@ -293,7 +288,7 @@ export default function AssistantWorkspaceRoute({
       setInput("");
       sendMessage({ text: trimmed });
     },
-    [activeSessionId, isStreaming, sendMessage]
+    [activeSessionId, isStreaming, sendMessage],
   );
 
   const handleSubmit = useCallback(
@@ -314,13 +309,10 @@ export default function AssistantWorkspaceRoute({
         setInput("");
       }
     },
-    [activeSessionId, sendMessage]
+    [activeSessionId, sendMessage],
   );
 
-  const topSuggestions = useMemo(
-    () => suggestions.slice(0, 8),
-    [suggestions]
-  );
+  const topSuggestions = useMemo(() => suggestions.slice(0, 8), [suggestions]);
 
   return (
     <div className="flex flex-col gap-6">
@@ -338,7 +330,8 @@ export default function AssistantWorkspaceRoute({
               </span>
             </CardTitle>
             <CardDescription className="text-slate-600 dark:text-slate-400">
-              Continue conversations, tap quick prompts, and stream real-time AI responses with intelligent context awareness.
+              Continue conversations, tap quick prompts, and stream real-time AI
+              responses with intelligent context awareness.
             </CardDescription>
           </div>
           <AssistantStats assistant={assistantStats} insights={insights} />
@@ -347,10 +340,12 @@ export default function AssistantWorkspaceRoute({
 
       <div className="grid gap-6 lg:grid-cols-[minmax(16rem,22rem)_minmax(0,1fr)]">
         {/* Sidebar - Conversations */}
-        <Card className="order-2 self-start border-slate-200 shadow-sm dark:border-slate-800 lg:order-1 lg:sticky lg:top-24">
-          <CardHeader className="flex flex-row items-center justify-between gap-3 border-b border-slate-100 pb-4 dark:border-slate-800">
+        <Card className="order-2 self-start border-slate-200 shadow-sm lg:sticky lg:top-24 lg:order-1 dark:border-slate-800">
+          <CardHeader className="flex flex-row items-center justify-between gap-3 border-slate-100 border-b pb-4 dark:border-slate-800">
             <div>
-              <CardTitle className="text-base font-semibold">Conversations</CardTitle>
+              <CardTitle className="font-semibold text-base">
+                Conversations
+              </CardTitle>
               <CardDescription className="text-xs">
                 Jump back into a previous thread or start fresh.
               </CardDescription>
@@ -360,7 +355,7 @@ export default function AssistantWorkspaceRoute({
               <Button
                 type="submit"
                 size="icon"
-                className="size-9 rounded-lg bg-gradient-to-br from-sky-500 to-indigo-600 text-white shadow-md transition-all hover:shadow-lg hover:scale-105"
+                className="size-9 rounded-lg bg-gradient-to-br from-sky-500 to-indigo-600 text-white shadow-md transition-all hover:scale-105 hover:shadow-lg"
               >
                 <PlusIcon className="size-4" aria-hidden />
                 <span className="sr-only">Start a new chat</span>
@@ -374,7 +369,8 @@ export default function AssistantWorkspaceRoute({
                   <MessageSquareIcon className="size-5 text-sky-600 dark:text-sky-400" />
                 </div>
                 <p className="text-muted-foreground text-sm">
-                  No conversations yet. Start a new chat to begin your AI-powered journey.
+                  No conversations yet. Start a new chat to begin your
+                  AI-powered journey.
                 </p>
               </div>
             ) : (
@@ -392,9 +388,9 @@ export default function AssistantWorkspaceRoute({
         </Card>
 
         {/* Main Chat Area */}
-        <section className="order-1 flex min-h-[55vh] flex-col rounded-2xl border border-slate-200 bg-white shadow-lg dark:border-slate-800 dark:bg-slate-900 lg:order-2 lg:h-[calc(100vh-12rem)]">
+        <section className="order-1 flex min-h-[55vh] flex-col rounded-2xl border border-slate-200 bg-white shadow-lg lg:order-2 lg:h-[calc(100vh-12rem)] dark:border-slate-800 dark:bg-slate-900">
           {/* Chat Header */}
-          <header className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-100 bg-gradient-to-r from-slate-50 to-white px-6 py-4 dark:border-slate-800 dark:from-slate-900 dark:to-slate-900/50">
+          <header className="flex flex-wrap items-center justify-between gap-4 border-slate-100 border-b bg-gradient-to-r from-slate-50 to-white px-6 py-4 dark:border-slate-800 dark:from-slate-900 dark:to-slate-900/50">
             <div className="flex items-center gap-3">
               <div className="flex size-10 items-center justify-center rounded-full bg-gradient-to-br from-sky-400 to-indigo-500 shadow-md">
                 <MessageSquareIcon className="size-5 text-white" aria-hidden />
@@ -439,19 +435,27 @@ export default function AssistantWorkspaceRoute({
                           </div>
                         )}
 
-                        <MessageContent className={cn(
-                          message.role === "user"
-                            ? "rounded-2xl bg-gradient-to-br from-sky-500 to-indigo-600 px-5 py-3.5 text-white shadow-lg"
-                            : "rounded-2xl bg-white px-5 py-3.5 shadow-sm ring-1 ring-slate-200 dark:bg-slate-800 dark:ring-slate-700"
-                        )}>
+                        <MessageContent
+                          className={cn(
+                            message.role === "user"
+                              ? "rounded-2xl bg-gradient-to-br from-sky-500 to-indigo-600 px-5 py-3.5 text-white shadow-lg"
+                              : "rounded-2xl bg-white px-5 py-3.5 shadow-sm ring-1 ring-slate-200 dark:bg-slate-800 dark:ring-slate-700",
+                          )}
+                        >
                           {message.parts.map((part, index) => {
                             if (part.type === "text") {
                               return message.role === "assistant" ? (
-                                <MessageResponse key={index} className="text-slate-700 dark:text-slate-200">
+                                <MessageResponse
+                                  key={index}
+                                  className="text-slate-700 dark:text-slate-200"
+                                >
                                   {part.text}
                                 </MessageResponse>
                               ) : (
-                                <div key={index} className="whitespace-pre-wrap leading-relaxed">
+                                <div
+                                  key={index}
+                                  className="whitespace-pre-wrap leading-relaxed"
+                                >
                                   {part.text}
                                 </div>
                               );
@@ -493,8 +497,8 @@ export default function AssistantWorkspaceRoute({
 
           {/* Suggestions Bar */}
           {topSuggestions.length > 0 && messages.length === 0 ? (
-            <div className="border-t border-slate-100 bg-gradient-to-r from-slate-50 to-white px-6 py-4 dark:border-slate-800 dark:from-slate-900 dark:to-slate-900/50">
-              <p className="mb-3 flex items-center gap-2 text-muted-foreground text-[0.65rem] font-semibold uppercase tracking-[0.2em]">
+            <div className="border-slate-100 border-t bg-gradient-to-r from-slate-50 to-white px-6 py-4 dark:border-slate-800 dark:from-slate-900 dark:to-slate-900/50">
+              <p className="mb-3 flex items-center gap-2 font-semibold text-[0.65rem] text-muted-foreground uppercase tracking-[0.2em]">
                 <SparklesIcon className="size-3" />
                 Quick Prompts
               </p>
@@ -509,7 +513,9 @@ export default function AssistantWorkspaceRoute({
                     title={suggestion.prompt}
                     variant="outline"
                   >
-                    <span className="block truncate font-medium text-sm">{suggestion.prompt}</span>
+                    <span className="block truncate font-medium text-sm">
+                      {suggestion.prompt}
+                    </span>
                   </Suggestion>
                 ))}
               </Suggestions>
@@ -517,7 +523,7 @@ export default function AssistantWorkspaceRoute({
           ) : null}
 
           {/* Input Area */}
-          <div className="border-t border-slate-100 bg-white px-6 pb-8 pt-6 dark:border-slate-800 dark:bg-slate-900">
+          <div className="border-slate-100 border-t bg-white px-6 pt-6 pb-8 dark:border-slate-800 dark:bg-slate-900">
             <PromptInput
               groupClassName="flex-wrap gap-3 rounded-2xl border border-slate-200 bg-slate-50/80 px-4 py-4 shadow-sm focus-within:border-sky-400 focus-within:ring-2 focus-within:ring-sky-100 dark:border-slate-700 dark:bg-slate-900/60 dark:focus-within:border-sky-700 dark:focus-within:ring-slate-800"
               onSubmit={handleSubmit}
@@ -527,12 +533,12 @@ export default function AssistantWorkspaceRoute({
                   onChange={(event) => setInput(event.target.value)}
                   placeholder="Ask the assistant for summaries, next steps, or follow-ups…"
                   value={input}
-                  className="min-h-[5.5rem] max-h-32 flex-1 resize-y border-0 bg-transparent px-0 py-0 text-base text-slate-900 placeholder:text-slate-500 focus-visible:ring-0 focus-visible:ring-offset-0 dark:text-white dark:placeholder:text-slate-400"
+                  className="max-h-32 min-h-[5.5rem] flex-1 resize-y border-0 bg-transparent px-0 py-0 text-base text-slate-900 placeholder:text-slate-500 focus-visible:ring-0 focus-visible:ring-offset-0 dark:text-white dark:placeholder:text-slate-400"
                 />
               </PromptInputBody>
               <PromptInputFooter
                 align="inline-end"
-                className="mt-0 self-end !mr-0 gap-0 pl-0 pr-0"
+                className="!mr-0 mt-0 gap-0 self-end pr-0 pl-0"
               >
                 <PromptInputSubmit
                   disabled={!input.trim() || isStreaming}
@@ -580,10 +586,12 @@ function AssistantStats({
   return (
     <div className="flex flex-col gap-3">
       <div className="flex items-center gap-2">
-        <div className={cn(
-          "size-2 rounded-full shadow-sm",
-          isActive ? "animate-pulse bg-green-500" : "bg-slate-400"
-        )} />
+        <div
+          className={cn(
+            "size-2 rounded-full shadow-sm",
+            isActive ? "animate-pulse bg-green-500" : "bg-slate-400",
+          )}
+        />
         <span className="font-semibold text-slate-700 text-xs uppercase tracking-wide dark:text-slate-300">
           {isActive ? "Online & Ready" : "Idle"}
         </span>
@@ -595,18 +603,20 @@ function AssistantStats({
             key={metric.label}
             className="group relative overflow-hidden rounded-xl bg-white p-3 text-center shadow-sm ring-1 ring-slate-200 transition-all hover:shadow-md dark:bg-slate-800 dark:ring-slate-700"
           >
-            <div className={cn(
-              "absolute inset-0 bg-gradient-to-br opacity-0 transition-opacity group-hover:opacity-10",
-              metric.color
-            )} />
+            <div
+              className={cn(
+                "absolute inset-0 bg-gradient-to-br opacity-0 transition-opacity group-hover:opacity-10",
+                metric.color,
+              )}
+            />
             <div className="relative">
               <div className="mb-1 font-bold text-2xl text-slate-900 dark:text-white">
                 {metric.value}
               </div>
-              <div className="text-muted-foreground text-[0.65rem] font-medium uppercase tracking-wider">
+              <div className="font-medium text-[0.65rem] text-muted-foreground uppercase tracking-wider">
                 {metric.label}
               </div>
-              <div className="text-muted-foreground text-[0.6rem]">
+              <div className="text-[0.6rem] text-muted-foreground">
                 {metric.sublabel}
               </div>
             </div>
@@ -620,8 +630,14 @@ function AssistantStats({
             <div className="flex items-start gap-2 text-xs">
               <div className="mt-0.5 size-1.5 shrink-0 rounded-full bg-sky-500" />
               <p className="text-slate-600 dark:text-slate-400">
-                Latest doc: <span className="font-semibold text-slate-900 dark:text-white">{insights.latestDocument.title ?? "Untitled"}</span>
-                <span className="text-muted-foreground"> ({insights.latestDocument.status})</span>
+                Latest doc:{" "}
+                <span className="font-semibold text-slate-900 dark:text-white">
+                  {insights.latestDocument.title ?? "Untitled"}
+                </span>
+                <span className="text-muted-foreground">
+                  {" "}
+                  ({insights.latestDocument.status})
+                </span>
               </p>
             </div>
           )}
@@ -629,8 +645,17 @@ function AssistantStats({
             <div className="flex items-start gap-2 text-xs">
               <div className="mt-0.5 size-1.5 shrink-0 rounded-full bg-indigo-500" />
               <p className="text-slate-600 dark:text-slate-400">
-                Next event: <span className="font-semibold text-slate-900 dark:text-white">{insights.upcomingEvent.title}</span>
-                <span className="text-muted-foreground"> on {new Date(insights.upcomingEvent.eventDate).toLocaleDateString()}</span>
+                Next event:{" "}
+                <span className="font-semibold text-slate-900 dark:text-white">
+                  {insights.upcomingEvent.title}
+                </span>
+                <span className="text-muted-foreground">
+                  {" "}
+                  on{" "}
+                  {new Date(
+                    insights.upcomingEvent.eventDate,
+                  ).toLocaleDateString()}
+                </span>
               </p>
             </div>
           )}
@@ -657,20 +682,28 @@ function ThreadLink({
           isActive
             ? "border-sky-400 bg-gradient-to-r from-sky-50 to-indigo-50 shadow-md ring-1 ring-sky-200 dark:from-sky-950/50 dark:to-indigo-950/50 dark:ring-sky-800"
             : "border-slate-200 bg-white hover:border-sky-300 hover:bg-gradient-to-r hover:from-slate-50 hover:to-sky-50 hover:shadow-sm dark:border-slate-700 dark:bg-slate-800 dark:hover:border-sky-700",
-          isPending ? "opacity-70" : ""
+          isPending ? "opacity-70" : "",
         )
       }
     >
-      <div className={cn(
-        "absolute left-0 top-0 h-full w-1 transition-all",
-        isActive ? "bg-gradient-to-b from-sky-500 to-indigo-600" : "bg-transparent"
-      )} />
+      <div
+        className={cn(
+          "absolute top-0 left-0 h-full w-1 transition-all",
+          isActive
+            ? "bg-gradient-to-b from-sky-500 to-indigo-600"
+            : "bg-transparent",
+        )}
+      />
 
       <div className="flex items-start justify-between gap-2">
-        <span className={cn(
-          "truncate font-medium text-sm leading-snug",
-          isActive ? "text-slate-900 dark:text-white" : "text-slate-700 group-hover:text-slate-900 dark:text-slate-200 dark:group-hover:text-white"
-        )}>
+        <span
+          className={cn(
+            "truncate font-medium text-sm leading-snug",
+            isActive
+              ? "text-slate-900 dark:text-white"
+              : "text-slate-700 group-hover:text-slate-900 dark:text-slate-200 dark:group-hover:text-white",
+          )}
+        >
           {thread.title}
         </span>
         {isActive && (
@@ -699,7 +732,10 @@ function EmptyState() {
       <div className="relative">
         <div className="absolute inset-0 animate-ping rounded-full bg-sky-400 opacity-20" />
         <div className="relative flex size-20 items-center justify-center rounded-2xl bg-gradient-to-br from-sky-400 via-indigo-500 to-purple-600 shadow-2xl">
-          <SparklesIcon className="size-10 animate-pulse text-white" aria-hidden />
+          <SparklesIcon
+            className="size-10 animate-pulse text-white"
+            aria-hidden
+          />
         </div>
       </div>
 
@@ -709,7 +745,9 @@ function EmptyState() {
           Start Your Conversation
         </h3>
         <p className="text-balance text-slate-600 leading-relaxed dark:text-slate-400">
-          Ask about your documents, prepare for upcoming visits, or request support team-ready summaries. Your AI assistant is here to help you every step of the way.
+          Ask about your documents, prepare for upcoming visits, or request
+          support team-ready summaries. Your AI assistant is here to help you
+          every step of the way.
         </p>
       </div>
 
@@ -723,7 +761,7 @@ function EmptyState() {
         ].map((feature) => (
           <div
             key={feature}
-            className="rounded-full border border-sky-200 bg-gradient-to-r from-sky-50 to-indigo-50 px-4 py-2 text-sky-700 text-xs font-medium shadow-sm dark:border-sky-800 dark:from-sky-950/50 dark:to-indigo-950/50 dark:text-sky-300"
+            className="rounded-full border border-sky-200 bg-gradient-to-r from-sky-50 to-indigo-50 px-4 py-2 font-medium text-sky-700 text-xs shadow-sm dark:border-sky-800 dark:from-sky-950/50 dark:to-indigo-950/50 dark:text-sky-300"
           >
             {feature}
           </div>

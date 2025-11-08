@@ -1,13 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { eq } from "drizzle-orm";
-import {
-  afterAll,
-  beforeAll,
-  beforeEach,
-  describe,
-  expect,
-  it,
-} from "vitest";
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 
 import {
   documentAuditEntries,
@@ -125,9 +118,9 @@ describe("document storage service", () => {
       .select()
       .from(documentAuditEntries)
       .where(eq(documentAuditEntries.documentId, documentId));
-    expect(auditEntries.some((entry) => entry.action === "metadata_update")).toBe(
-      true,
-    );
+    expect(
+      auditEntries.some((entry) => entry.action === "metadata_update"),
+    ).toBe(true);
   });
 
   it("deletes document and removes binary", async () => {

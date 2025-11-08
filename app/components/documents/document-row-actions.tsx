@@ -1,8 +1,7 @@
+import { Loader2, MoreHorizontal, Trash } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Link, useFetcher } from "react-router";
 import { toast } from "sonner";
-
-import { Button } from "~/components/ui/button";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -13,6 +12,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "~/components/ui/alert-dialog";
+import { Button } from "~/components/ui/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -20,14 +20,16 @@ import {
   DropdownMenuTrigger,
 } from "~/components/ui/dropdown-menu";
 import type { DocumentMutationResponse } from "~/types/documents";
-import { Loader2, MoreHorizontal, Trash } from "lucide-react";
 
 type DocumentRowActionsProps = {
   documentId: string;
   onDeleted?: () => void;
 };
 
-export function DocumentRowActions({ documentId, onDeleted }: DocumentRowActionsProps) {
+export function DocumentRowActions({
+  documentId,
+  onDeleted,
+}: DocumentRowActionsProps) {
   const [confirmOpen, setConfirmOpen] = useState(false);
   const deleteFetcher = useFetcher<DocumentMutationResponse>();
   const wasSubmitting = useRef(false);
@@ -51,7 +53,11 @@ export function DocumentRowActions({ documentId, onDeleted }: DocumentRowActions
     <>
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <Button variant="ghost" size="icon" aria-label="Open document actions">
+          <Button
+            variant="ghost"
+            size="icon"
+            aria-label="Open document actions"
+          >
             {isDeleting ? (
               <Loader2 className="size-4 animate-spin" />
             ) : (
@@ -92,8 +98,8 @@ export function DocumentRowActions({ documentId, onDeleted }: DocumentRowActions
           <AlertDialogHeader>
             <AlertDialogTitle>Delete document?</AlertDialogTitle>
             <AlertDialogDescription>
-              This removes the document from your hub. AI insights and annotations linked
-              to it will also be discarded.
+              This removes the document from your hub. AI insights and
+              annotations linked to it will also be discarded.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
