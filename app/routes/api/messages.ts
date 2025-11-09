@@ -10,9 +10,7 @@ import {
   sendMessage,
   toggleThreadArchive,
 } from "~/lib/services/messaging.server";
-import { requireAuth, requireUser } from "~/middlewares/auth-guard";
-
-export const middleware = [requireAuth];
+import { requireUser } from "~/middlewares/auth-guard";
 
 /**
  * Messaging API endpoints
@@ -22,8 +20,8 @@ export const middleware = [requireAuth];
  * - POST with action=archive: Archive/unarchive thread
  * - POST with action=delete: Delete a message
  */
-export async function loader({ request }: LoaderFunctionArgs) {
-  const { user } = requireUser();
+export async function loader({ request, context }: LoaderFunctionArgs) {
+  const { user } = await requireUser(request.headers);
   const url = new URL(request.url);
   const threadId = url.searchParams.get("threadId");
   const relationshipId = url.searchParams.get("relationshipId");
@@ -81,8 +79,9 @@ export async function loader({ request }: LoaderFunctionArgs) {
   }
 }
 
-export async function action({ request }: ActionFunctionArgs) {
-  const { user } = requireUser();
+export async function action({ request, context }: ActionFunctionArgs) {
+  const { user } = await requireUser(request.headers);
+
   const formData = await request.formData();
   const actionType = formData.get("action");
 

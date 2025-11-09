@@ -153,8 +153,9 @@ export async function uploadPatientDocument({
   });
   log.info("binary_persisted", { storageKey, sizeBytes: file.size });
 
-  await db.transaction(async (tx) => {
-    await tx.insert(documents).values({
+  // Use D1 batch API instead of transactions (D1 doesn't support SQL BEGIN/COMMIT)
+  await db.batch([
+    db.insert(documents).values({
       id: documentId,
       patientId,
       title: resolvedTitle,
@@ -177,10 +178,8 @@ export async function uploadPatientDocument({
       }),
       createdAt: now,
       updatedAt: now,
-    });
-    log.info("document_record_created", { documentId });
-
-    await tx.insert(documentProcessingJobs).values({
+    }),
+    db.insert(documentProcessingJobs).values({
       id: jobId,
       documentId,
       patientId,
@@ -199,19 +198,20 @@ export async function uploadPatientDocument({
       startedAt: null,
       completedAt: null,
       updatedAt: now,
-    });
-    log.info("processing_job_created", { jobId, documentId });
-
-    await tx.insert(documentAuditEntries).values({
+    }),
+    db.insert(documentAuditEntries).values({
       id: crypto.randomUUID(),
       documentId,
       action: "upload",
       actorId,
       notes: `Uploaded ${sanitizedName}`,
       createdAt: now,
-    });
-    log.info("audit_entry_recorded", { documentId });
-  });
+    }),
+  ]);
+
+  log.info("document_record_created", { documentId });
+  log.info("processing_job_created", { jobId, documentId });
+  log.info("audit_entry_recorded", { documentId });
 
   const queueMessage = createDocumentQueueMessage({
     jobId,

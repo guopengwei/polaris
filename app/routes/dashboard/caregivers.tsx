@@ -33,9 +33,7 @@ import {
   revokeAccess,
   updateCaregiverAccessLevel,
 } from "~/lib/services/caregiver-access.server";
-import { requireAuth, requireUser } from "~/middlewares/auth-guard";
-
-export const middleware = [requireAuth];
+import { requireUser } from "~/middlewares/auth-guard";
 
 type LoaderData = {
   caregivers: CaregiverRelationshipWithUsers[];
@@ -54,8 +52,8 @@ export const handle = {
   }),
 };
 
-export async function loader(_: LoaderFunctionArgs) {
-  const { user } = requireUser();
+export async function loader({ request }: LoaderFunctionArgs) {
+  const { user } = await requireUser(request.headers);
 
   // Only patients can manage their caregivers via this route
   if (!isPatientRole(user.role)) {
@@ -72,8 +70,9 @@ export async function loader(_: LoaderFunctionArgs) {
   });
 }
 
-export async function action({ request }: ActionFunctionArgs) {
-  const { user } = requireUser();
+export async function action({ request, context }: ActionFunctionArgs) {
+  const { user } = await requireUser(request.headers);
+
   const formData = await request.formData();
   const intent = formData.get("_intent");
 

@@ -35,8 +35,8 @@ export const handle = {
   breadcrumb: () => ({ label: "Overview", to: "/dashboard/caregiver" }),
 };
 
-export async function loader(_: LoaderFunctionArgs) {
-  const { user } = requireUser();
+export async function loader({ request }: LoaderFunctionArgs) {
+  const { user } = await requireUser(request.headers);
   if (!isCaregiverRole(user.role)) {
     throw redirect("/dashboard");
   }

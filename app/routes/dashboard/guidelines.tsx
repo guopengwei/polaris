@@ -25,9 +25,7 @@ import {
   type GuidelineSummaryStats,
   getGuidelineAssessments,
 } from "~/lib/services/guideline-assessments.server";
-import { requireAuth, requireUser } from "~/middlewares/auth-guard";
-
-export const middleware = [requireAuth];
+import { requireUser } from "~/middlewares/auth-guard";
 
 type LoaderData = {
   assessments: GuidelineAssessment[];
@@ -48,8 +46,8 @@ export const handle = {
   }),
 };
 
-export async function loader(_: LoaderFunctionArgs) {
-  const { user } = requireUser();
+export async function loader({ request }: LoaderFunctionArgs) {
+  const { user } = await requireUser(request.headers);
   if (!isPatientRole(user.role)) {
     throw redirect("/dashboard/caregiver");
   }

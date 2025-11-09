@@ -9,13 +9,11 @@ import { ToastProvider } from "~/components/ui/toast";
 import { UserNav } from "~/components/user-nav";
 import { isValidUserRole } from "~/lib/constants/roles";
 import { ThemeProvider } from "~/lib/hooks/use-theme";
-import { requireAuth, requireUser } from "~/middlewares/auth-guard";
+import { requireUser } from "~/middlewares/auth-guard";
 import type { Route } from "./+types/layout";
 
-export const middleware = [requireAuth];
-
-export async function loader(_: Route.LoaderArgs) {
-  const session = requireUser();
+export async function loader({ request }: Route.LoaderArgs) {
+  const session = await requireUser(request.headers);
   const { user } = session;
 
   if (!isValidUserRole(user.role)) {

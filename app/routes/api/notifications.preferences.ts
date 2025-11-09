@@ -5,18 +5,18 @@ import {
   type NotificationPreferenceUpdateInput,
   updateNotificationPreferencesForUser,
 } from "~/lib/services/email-notifications.server";
-import { requireAuth, requireUser } from "~/middlewares/auth-guard";
+import { requireUser } from "~/middlewares/auth-guard";
 import type { Route } from "./+types/notifications.preferences";
 
-export const middleware = [requireAuth];
-
-export async function loader(_: Route.LoaderArgs) {
-  const { user } = requireUser();
+export async function loader({ request }: Route.LoaderArgs) {
+  const { user } = await requireUser(request.headers);
   const preferences = await getNotificationPreferencesForUser(user.id);
   return data(preferences);
 }
 
-export async function action({ request }: ActionFunctionArgs) {
+export async function action({ request, context }: ActionFunctionArgs) {
+  const { user } = await requireUser(request.headers);
+
   if (request.method.toUpperCase() !== "PUT") {
     return data({ error: "Method not allowed" }, { status: 405 });
   }
@@ -27,8 +27,6 @@ export async function action({ request }: ActionFunctionArgs) {
   } catch (_error) {
     return data({ error: "Invalid JSON payload" }, { status: 400 });
   }
-
-  const { user } = requireUser();
   try {
     const preferences = await updateNotificationPreferencesForUser(
       user.id,

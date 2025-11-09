@@ -2,13 +2,11 @@ import { data, href, Outlet, redirect } from "react-router";
 import { AppHeader } from "~/components/admin/layout/header";
 import { AppSidebar } from "~/components/admin/layout/sidebar";
 import { SidebarInset, SidebarProvider } from "~/components/ui/sidebar";
-import { requireAuth, requireUser } from "~/middlewares/auth-guard";
+import { requireUser } from "~/middlewares/auth-guard";
 import type { Route } from "./+types/layout";
 
-export const middleware = [requireAuth];
-
-export async function loader(_: Route.LoaderArgs) {
-  const user = requireUser();
+export async function loader({ request }: Route.LoaderArgs) {
+  const user = await requireUser(request.headers);
   if (user.user.role !== "admin") throw redirect(href("/dashboard"));
   return data(user);
 }

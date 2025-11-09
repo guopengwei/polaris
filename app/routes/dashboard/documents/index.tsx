@@ -17,8 +17,8 @@ export const handle = {
   breadcrumb: () => ({ label: "Documents", to: "../documents" }),
 };
 
-export async function loader({ request }: Route.LoaderArgs) {
-  const session = requireUser();
+export async function loader({ request, context }: Route.LoaderArgs) {
+  const session = await requireUser(request.headers);
   if (!session.user || !isPatientRole(session.user.role)) {
     throw redirect("/dashboard/caregiver");
   }

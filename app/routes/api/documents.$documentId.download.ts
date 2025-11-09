@@ -1,12 +1,10 @@
 import { db } from "~/lib/database/db.server";
 import { assertPatientAccess } from "~/lib/services/patient-access.server";
-import { requireAuth, requireUser } from "~/middlewares/auth-guard";
+import { requireUser } from "~/middlewares/auth-guard";
 import type { Route } from "./+types/documents.$documentId.download";
 
-export const middleware = [requireAuth];
-
 export async function loader({ params, request, context }: Route.LoaderArgs) {
-  const { user } = requireUser();
+  const { user } = await requireUser(request.headers);
   const documentId = params.documentId;
   if (!documentId) {
     return new Response("Missing document reference.", { status: 400 });

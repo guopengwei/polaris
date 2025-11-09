@@ -33,7 +33,7 @@ const baseEnv = {
   SESSION_UPDATE_AGE_SECONDS: "43200",
   SESSION_FRESH_AGE_SECONDS: "300",
   SESSION_COOKIE_CACHE_MAX_AGE_SECONDS: "300",
-  API_AUTH_TOKEN: "test-token",
+  API_AUTH_TOKEN: "X8Upas+vjmlOHl/LrUDpjywpapo6fOgKFAzO6TH4pfrfUxTp5tqTLxH6Gy3FAfQS",
   BETTER_AUTH_SECRET: "secret",
   GOOGLE_CLIENT_ID: "google-id",
   GOOGLE_CLIENT_SECRET: "google-secret",
@@ -62,12 +62,10 @@ const baseEnv = {
   PAYMENT_PROVIDER_BASE_URL: "",
   PAYMENT_WEBHOOK_SECRET: "",
   AMAZON_GIFT_CARD_SKU: "",
-  NOTIFICATION_QUEUE: queueStub,
-  PAYMENT_QUEUE: undefined,
-} as Env & {
-  NOTIFICATION_QUEUE?: Queue;
-  PAYMENT_QUEUE?: Queue;
-};
+  DOCUMENT_QUEUE: queueStub,
+  AI_QUEUE: queueStub,
+  PAYMENT_QUEUE: queueStub,
+} as Env;
 
 const bindingStub: BindingRegistry = Object.freeze({
   kv: baseEnv.APP_KV,
@@ -75,9 +73,9 @@ const bindingStub: BindingRegistry = Object.freeze({
   r2: baseEnv.R2,
   metrics: baseEnv.METRICS,
   queues: Object.freeze({
-    document: undefined,
-    ai: undefined,
-    notification: baseEnv.NOTIFICATION_QUEUE,
+    document: baseEnv.DOCUMENT_QUEUE,
+    ai: baseEnv.AI_QUEUE,
+    notification: undefined,
     payment: baseEnv.PAYMENT_QUEUE,
   }),
   services: Object.freeze({

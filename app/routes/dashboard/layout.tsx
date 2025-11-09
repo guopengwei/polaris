@@ -12,17 +12,15 @@ import { isCaregiverRole } from "~/lib/constants/roles";
 import { db } from "~/lib/database/db.server";
 import { patientCaregivers, patientProfiles } from "~/lib/database/schema";
 import { getAssistantSummary } from "~/lib/services/patient-dashboard.server";
-import { requireAuth, requireUser } from "~/middlewares/auth-guard";
+import { requireUser } from "~/middlewares/auth-guard";
 import type { Route } from "./+types/layout";
-
-export const middleware = [requireAuth];
 
 export const handle = {
   breadcrumb: () => ({ label: "Dashboard", to: href("/dashboard") }),
 };
 
-export async function loader(_: Route.LoaderArgs) {
-  const { user } = requireUser();
+export async function loader({ request }: Route.LoaderArgs) {
+  const { user } = await requireUser(request.headers);
 
   // If user is a caregiver, load caregiver-specific data
   if (isCaregiverRole(user.role)) {

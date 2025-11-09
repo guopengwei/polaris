@@ -1,23 +1,34 @@
-import { AsyncLocalStorage } from "node:async_hooks";
 import type { MiddlewareFunction, RouterContextProvider } from "react-router";
 import { createContext, href, redirect } from "react-router";
 import { type AuthServerSession, serverAuth } from "~/lib/auth/auth.server";
 import { env as appEnv } from "~/lib/env.server";
 
-const authStorage = new AsyncLocalStorage<AuthServerSession>();
 export const authContext = createContext<AuthServerSession>();
 
-export function getCurrentSession(): AuthServerSession {
-  return authStorage.getStore() ?? null;
+// Get current session explicitly from request headers
+export async function getCurrentSession(
+  headers: Headers,
+): Promise<AuthServerSession> {
+  try {
+    const session = await serverAuth.api.getSession({ headers });
+    return session;
+  } catch (error) {
+    console.error("Error getting session:", error);
+    return null;
+  }
 }
 
-export function getCurrentUser() {
-  const session = getCurrentSession();
+// Get current user (nullable) - explicit header-based auth
+export async function getCurrentUser(headers: Headers) {
+  const session = await getCurrentSession(headers);
   return session?.user ?? null;
 }
 
-export function requireUser(): NonNullable<AuthServerSession> {
-  const session = getCurrentSession();
+// Require authenticated user - throws error if not found
+export async function requireUser(
+  headers: Headers,
+): Promise<NonNullable<AuthServerSession>> {
+  const session = await getCurrentSession(headers);
   if (!session) {
     throw new Error(
       "requireUser() called but no authenticated user found. " +
@@ -49,10 +60,10 @@ function toEpochMillis(value: unknown) {
   return 0;
 }
 
-export function ensureFreshSession(
+export async function ensureFreshSession(
   request: Request,
-): NonNullable<AuthServerSession> {
-  const session = requireUser();
+): Promise<NonNullable<AuthServerSession>> {
+  const session = await requireUser(request.headers);
   const freshnessWindowMs = appEnv.SESSION_FRESH_AGE_SECONDS * 1000;
 
   if (freshnessWindowMs <= 0) {
@@ -99,10 +110,13 @@ async function processSession(
   return session;
 }
 
+// NOTE: Middleware works for loaders but NOT for actions (React Router v7 bug)
+// Actions with middleware enabled don't execute their handler code
+// WORKAROUND: Disable middleware on routes with actions, use manual auth checks
 export const requireAuth: MiddlewareFunction = async (
   { request, context },
   next,
 ) => {
   const session = await processSession(request, context, true);
-  return authStorage.run(session, next);
+  return await next();
 };

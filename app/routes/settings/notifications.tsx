@@ -35,7 +35,7 @@ import {
   reminderSettingsSchema,
   updateReminderSettings,
 } from "~/lib/services/patient-reminders.server";
-import { ensureFreshSession, requireUser } from "~/middlewares/auth-guard";
+import { requireUser } from "~/middlewares/auth-guard";
 import type { Route } from "./+types/notifications";
 
 const timezoneOptions = [
@@ -49,8 +49,8 @@ const timezoneOptions = [
 
 export const meta: Route.MetaFunction = () => [{ title: "Notifications" }];
 
-export async function loader({}: Route.LoaderArgs) {
-  const { user } = requireUser();
+export async function loader({ request }: Route.LoaderArgs) {
+  const { user } = await requireUser(request.headers);
   const reminders = await getReminderState(user.id);
   return data({ reminders });
 }
@@ -75,9 +75,8 @@ function minutesToTimeString(minutes: number): string {
   return `${hours}:${mins}`;
 }
 
-export async function action({ request }: Route.ActionArgs) {
-  const session = ensureFreshSession(request);
-  const { user } = session;
+export async function action({ request, context }: Route.ActionArgs) {
+  const { user } = await requireUser(request.headers);
 
   const formData = await request.clone().formData();
   const intent = formData.get("intent");

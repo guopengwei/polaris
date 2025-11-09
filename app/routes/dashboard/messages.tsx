@@ -35,9 +35,7 @@ import {
   markMessagesAsRead,
   sendMessage,
 } from "~/lib/services/messaging.server";
-import { requireAuth, requireUser } from "~/middlewares/auth-guard";
-
-export const middleware = [requireAuth];
+import { requireUser } from "~/middlewares/auth-guard";
 
 type LoaderData = {
   threads: MessageThreadWithParticipants[];
@@ -58,8 +56,8 @@ export const handle = {
   }),
 };
 
-export async function loader({ request }: LoaderFunctionArgs) {
-  const { user } = requireUser();
+export async function loader({ request, context }: LoaderFunctionArgs) {
+  const { user } = await requireUser(request.headers);
   const url = new URL(request.url);
   const relationshipId = url.searchParams.get("relationshipId");
   const threadId = url.searchParams.get("threadId");
@@ -127,8 +125,9 @@ export async function loader({ request }: LoaderFunctionArgs) {
   });
 }
 
-export async function action({ request }: ActionFunctionArgs) {
-  const { user } = requireUser();
+export async function action({ request, context }: ActionFunctionArgs) {
+  const { user } = await requireUser(request.headers);
+
   const formData = await request.formData();
   const actionType = formData.get("action");
 

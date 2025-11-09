@@ -9,14 +9,16 @@ import { serverAuth } from "~/lib/auth/auth.server";
 import { AppInfo } from "~/lib/config";
 import { cn } from "~/lib/utils";
 import { changePasswordSchema } from "~/lib/validations/auth";
-import { ensureFreshSession } from "~/middlewares/auth-guard";
+import { requireUser } from "~/middlewares/auth-guard";
 import type { Route } from "./+types/password";
 
 export const meta: Route.MetaFunction = () => {
   return [{ title: `Password - ${AppInfo.name}` }];
 };
 
-export async function action({ request }: Route.ActionArgs) {
+export async function action({ request, context }: Route.ActionArgs) {
+  await requireUser(request.headers);
+
   const formData = await request.formData();
   const submission = parseWithZod(formData, { schema: changePasswordSchema });
 
@@ -28,7 +30,6 @@ export async function action({ request }: Route.ActionArgs) {
   }
 
   try {
-    ensureFreshSession(request);
     await serverAuth.api.changePassword({
       headers: request.headers,
       body: {

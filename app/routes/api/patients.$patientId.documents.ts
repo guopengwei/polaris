@@ -2,10 +2,8 @@ import { data } from "react-router";
 import { assertPatientAccess } from "~/lib/services/patient-access.server";
 import type { DocumentStatus } from "~/lib/services/patient-dashboard.server";
 import { getPatientDocuments } from "~/lib/services/patient-dashboard.server";
-import { requireAuth, requireUser } from "~/middlewares/auth-guard";
+import { requireUser } from "~/middlewares/auth-guard";
 import type { Route } from "./+types/patients.$patientId.documents";
-
-export const middleware = [requireAuth];
 
 const ALLOWED_STATUSES: ReadonlySet<DocumentStatus> = new Set([
   "pending",
@@ -15,8 +13,8 @@ const ALLOWED_STATUSES: ReadonlySet<DocumentStatus> = new Set([
   "archived",
 ]);
 
-export async function loader({ params, request }: Route.LoaderArgs) {
-  const { user } = requireUser();
+export async function loader({ params, request, context }: Route.LoaderArgs) {
+  const { user } = await requireUser(request.headers);
   const patientId = params.patientId;
   if (!patientId) {
     return data({ error: "Patient id is required" }, { status: 400 });

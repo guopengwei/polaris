@@ -1,12 +1,10 @@
 import { type ActionFunctionArgs, data } from "react-router";
 
 import { queueTestEmailForUser } from "~/lib/services/email-notifications.server";
-import { requireAuth, requireUser } from "~/middlewares/auth-guard";
+import { requireUser } from "~/middlewares/auth-guard";
 import type { Route } from "./+types/notifications.test";
 
-export const middleware = [requireAuth];
-
-export async function action({ request }: ActionFunctionArgs) {
+export async function action({ request, context }: ActionFunctionArgs) {
   if (request.method.toUpperCase() !== "POST") {
     return data({ error: "Method not allowed" }, { status: 405 });
   }
@@ -22,7 +20,7 @@ export async function action({ request }: ActionFunctionArgs) {
     return data({ error: "Template is required" }, { status: 400 });
   }
 
-  const { user } = requireUser();
+  const { user } = await requireUser(request.headers);
   try {
     await queueTestEmailForUser(user.id, {
       template: payload.template,

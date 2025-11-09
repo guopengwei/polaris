@@ -48,8 +48,8 @@ export const handle = {
   breadcrumb: () => ({ label: "Timeline", to: href("/dashboard/timeline") }),
 };
 
-export async function loader(_: Route.LoaderArgs) {
-  const { user } = requireUser();
+export async function loader({ request }: Route.LoaderArgs) {
+  const { user } = await requireUser(request.headers);
   if (!isPatientRole(user.role)) {
     throw redirect("/dashboard/caregiver");
   }

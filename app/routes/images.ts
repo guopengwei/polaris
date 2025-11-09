@@ -1,10 +1,12 @@
-import { requireAuth, requireUser } from "~/middlewares/auth-guard";
+import { requireUser } from "~/middlewares/auth-guard";
 import type { Route } from "./+types/images";
 
-export const middleware = [requireAuth];
-
-export const loader = async ({ params, context }: Route.LoaderArgs) => {
-  requireUser();
+export const loader = async ({
+  params,
+  request,
+  context,
+}: Route.LoaderArgs) => {
+  await requireUser(request.headers);
   const key = params["*"];
   if (!key || key.includes("..") || key.startsWith("/") || key === "") {
     return new Response(null, { status: 400 });

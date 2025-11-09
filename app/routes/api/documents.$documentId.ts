@@ -6,14 +6,13 @@ import {
   deletePatientDocument,
   updatePatientDocumentMetadata,
 } from "~/lib/services/document-storage.server";
-import { requireAuth, requireUser } from "~/middlewares/auth-guard";
+import { requireUser } from "~/middlewares/auth-guard";
 import type { DocumentMutationResponse } from "~/types/documents";
 import type { Route } from "./+types/documents.$documentId";
 
-export const middleware = [requireAuth];
-
 export async function action({ request, params, context }: Route.ActionArgs) {
-  const { user } = requireUser();
+  const { user } = await requireUser(request.headers);
+
   if (!params.documentId) {
     return data<DocumentMutationResponse>(
       { status: "error", message: "Document reference is missing." },

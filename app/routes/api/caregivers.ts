@@ -1,4 +1,4 @@
-import type { ActionFunctionArgs } from "react-router";
+import type { ActionFunctionArgs, LoaderFunctionArgs } from "react-router";
 import { data } from "react-router";
 
 import { isCaregiverRole, isPatientRole } from "~/lib/constants/roles";
@@ -10,9 +10,7 @@ import {
   inviteCaregiver,
   revokeAccess,
 } from "~/lib/services/caregiver-access.server";
-import { requireAuth, requireUser } from "~/middlewares/auth-guard";
-
-export const middleware = [requireAuth];
+import { requireUser } from "~/middlewares/auth-guard";
 
 /**
  * Caregiver API endpoints
@@ -21,8 +19,9 @@ export const middleware = [requireAuth];
  * - POST with action=revoke: Revoke access (patient or caregiver)
  * - GET: List caregivers for patient or patients for caregiver
  */
-export async function action({ request }: ActionFunctionArgs) {
-  const { user } = requireUser();
+export async function action({ request, context }: ActionFunctionArgs) {
+  const { user } = await requireUser(request.headers);
+
   const formData = await request.formData();
   const actionType = formData.get("action");
 
@@ -118,8 +117,8 @@ export async function action({ request }: ActionFunctionArgs) {
   return data({ error: "Invalid action." }, { status: 400 });
 }
 
-export async function loader() {
-  const { user } = requireUser();
+export async function loader({ request }: LoaderFunctionArgs) {
+  const { user } = await requireUser(request.headers);
 
   if (isPatientRole(user.role)) {
     // Return list of caregivers for this patient

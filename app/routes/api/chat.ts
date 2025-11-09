@@ -13,14 +13,12 @@ import {
   touchAssistantSession,
   updateUsageCounters,
 } from "~/lib/services/assistant-workspace.server";
-import { requireAuth, requireUser } from "~/middlewares/auth-guard";
-
-export const middleware = [requireAuth];
+import { requireUser } from "~/middlewares/auth-guard";
 
 export const maxDuration = 30;
 
-export async function action({ request }: ActionFunctionArgs) {
-  const { user } = requireUser();
+export async function action({ request, context }: ActionFunctionArgs) {
+  const { user } = await requireUser(request.headers);
 
   if (!isPatientRole(user.role)) {
     return data({ error: "Unauthorized" }, { status: 403 });

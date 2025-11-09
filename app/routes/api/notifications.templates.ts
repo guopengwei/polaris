@@ -1,11 +1,10 @@
 import { data } from "react-router";
 
 import { listEmailTemplates } from "~/lib/services/email-notifications.server";
-import { requireAuth } from "~/middlewares/auth-guard";
+import { requireUser } from "~/middlewares/auth-guard";
 import type { Route } from "./+types/notifications.templates";
 
-export const middleware = [requireAuth];
-
-export async function loader(_: Route.LoaderArgs) {
+export async function loader({ request }: Route.LoaderArgs) {
+  await requireUser(request.headers);
   return data(listEmailTemplates());
 }

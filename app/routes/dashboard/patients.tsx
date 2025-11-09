@@ -18,9 +18,7 @@ import {
   type CaregiverRelationshipWithUsers,
   getCaregiverPatients,
 } from "~/lib/services/caregiver-access.server";
-import { requireAuth, requireUser } from "~/middlewares/auth-guard";
-
-export const middleware = [requireAuth];
+import { requireUser } from "~/middlewares/auth-guard";
 
 type LoaderData = {
   patients: CaregiverRelationshipWithUsers[];
@@ -40,8 +38,8 @@ export const handle = {
   }),
 };
 
-export async function loader(_: LoaderFunctionArgs) {
-  const { user } = requireUser();
+export async function loader({ request }: LoaderFunctionArgs) {
+  const { user } = await requireUser(request.headers);
 
   // Only caregivers can access this route
   if (!isCaregiverRole(user.role)) {

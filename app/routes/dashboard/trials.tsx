@@ -40,9 +40,7 @@ import {
   type TrialEligibilityStats,
   type TrialMatch,
 } from "~/lib/services/clinical-trials.server";
-import { requireAuth, requireUser } from "~/middlewares/auth-guard";
-
-export const middleware = [requireAuth];
+import { requireUser } from "~/middlewares/auth-guard";
 
 type DashboardLayoutLoaderData = {
   profile?: {
@@ -97,8 +95,8 @@ export const handle = {
   }),
 };
 
-export async function loader(_: LoaderFunctionArgs) {
-  const { user } = requireUser();
+export async function loader({ request }: LoaderFunctionArgs) {
+  const { user } = await requireUser(request.headers);
   if (!isPatientRole(user.role)) {
     throw redirect("/dashboard/caregiver");
   }
@@ -139,8 +137,9 @@ export async function loader(_: LoaderFunctionArgs) {
   });
 }
 
-export async function action({ request }: ActionFunctionArgs) {
-  const { user } = requireUser();
+export async function action({ request, context }: ActionFunctionArgs) {
+  const { user } = await requireUser(request.headers);
+
   if (!isPatientRole(user.role)) {
     throw redirect("/dashboard/caregiver");
   }

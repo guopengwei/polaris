@@ -2,10 +2,10 @@ import { formatISO } from "date-fns";
 import { data, type LoaderFunctionArgs } from "react-router";
 
 import { getPatientDocumentDetail } from "~/lib/services/patient-dashboard.server";
-import { requireAuth, requireUser } from "~/middlewares/auth-guard";
+import { requireUser } from "~/middlewares/auth-guard";
 
-export async function loader({ params, request }: LoaderFunctionArgs) {
-  const { user } = requireUser();
+export async function loader({ params, request, context }: LoaderFunctionArgs) {
+  const { user } = await requireUser(request.headers);
   const documentId = params.documentId;
 
   if (!documentId) {
@@ -41,8 +41,6 @@ export async function loader({ params, request }: LoaderFunctionArgs) {
     },
   });
 }
-
-export const middleware = [requireAuth];
 
 function escapeCsvCell(value: string) {
   if (value.includes('"') || value.includes(",") || value.includes("\n")) {

@@ -41,9 +41,7 @@ import {
   type MarketplaceSnapshot,
   type RewardLedgerEntry,
 } from "~/lib/services/data-marketplace.server";
-import { requireAuth, requireUser } from "~/middlewares/auth-guard";
-
-export const middleware = [requireAuth];
+import { requireUser } from "~/middlewares/auth-guard";
 
 type DashboardLayoutLoaderData = {
   profile?: {
@@ -101,8 +99,8 @@ function resolveStatusBadge(status: string): StatusVariant {
   }
 }
 
-export async function loader(_: LoaderFunctionArgs) {
-  const { user } = requireUser();
+export async function loader({ request }: LoaderFunctionArgs) {
+  const { user } = await requireUser(request.headers);
   if (!isPatientRole(user.role)) {
     throw redirect("/dashboard/caregiver");
   }

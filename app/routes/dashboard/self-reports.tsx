@@ -93,8 +93,8 @@ export const handle = {
   }),
 };
 
-export async function loader(_: Route.LoaderArgs) {
-  const { user } = requireUser();
+export async function loader({ request }: Route.LoaderArgs) {
+  const { user } = await requireUser(request.headers);
   if (!isPatientRole(user.role)) {
     throw redirect("/dashboard/caregiver");
   }
@@ -103,8 +103,9 @@ export async function loader(_: Route.LoaderArgs) {
   });
 }
 
-export async function action({ request }: Route.ActionArgs) {
-  const { user } = requireUser();
+export async function action({ request, context }: Route.ActionArgs) {
+  const { user } = await requireUser(request.headers);
+
   if (!isPatientRole(user.role)) {
     throw redirect("/dashboard/caregiver");
   }

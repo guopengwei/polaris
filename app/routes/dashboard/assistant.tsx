@@ -55,9 +55,7 @@ import {
   listAssistantThreads,
 } from "~/lib/services/assistant-workspace.server";
 import { cn } from "~/lib/utils";
-import { requireAuth, requireUser } from "~/middlewares/auth-guard";
-
-export const middleware = [requireAuth];
+import { requireUser } from "~/middlewares/auth-guard";
 
 type DashboardLayoutLoaderData = {
   assistant: {
@@ -114,8 +112,8 @@ export const handle = {
   }),
 };
 
-export async function loader({ request }: LoaderFunctionArgs) {
-  const { user } = requireUser();
+export async function loader({ request, context }: LoaderFunctionArgs) {
+  const { user } = await requireUser(request.headers);
   if (!isPatientRole(user.role)) {
     throw redirect("/dashboard/caregiver");
   }
@@ -123,19 +121,20 @@ export async function loader({ request }: LoaderFunctionArgs) {
   const requestedSessionId = url.searchParams.get("sessionId");
 
   const ensuredSession = await ensureAssistantSession(user.id);
-  const [threads, context] = await Promise.all([
+  const [threads, assistantContext] = await Promise.all([
     listAssistantThreads(user.id),
     fetchAssistantContext(user.id),
   ]);
 
-  const suggestions = generatePromptSuggestions(context, "patient");
+  const suggestions = generatePromptSuggestions(assistantContext, "patient");
 
-  const firstDocument = context.documents.at(0) ?? null;
+  const firstDocument = assistantContext.documents.at(0) ?? null;
 
   const insights: AssistantWorkspaceInsights = {
-    flaggedBiomarkers: context.biomarkers.filter((b) => b.isFlagged).length,
+    flaggedBiomarkers: assistantContext.biomarkers.filter((b) => b.isFlagged)
+      .length,
     upcomingEvent:
-      context.timeline
+      assistantContext.timeline
         .slice()
         .sort((a, b) => a.eventDate.localeCompare(b.eventDate))
         .find((event) => new Date(event.eventDate) >= new Date()) ?? null,
@@ -174,8 +173,9 @@ export async function loader({ request }: LoaderFunctionArgs) {
   });
 }
 
-export async function action({ request }: ActionFunctionArgs) {
-  const { user } = requireUser();
+export async function action({ request, context }: ActionFunctionArgs) {
+  const { user } = await requireUser(request.headers);
+
   if (!isPatientRole(user.role)) {
     throw redirect("/dashboard/caregiver");
   }

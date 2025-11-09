@@ -36,6 +36,36 @@ Polaris supports three user roles:
 - **Support Team Member** (internally `caregiver_*`): Monitors patient health data (with permission), participates in secure messaging, leverages role-aware AI assistant tools
 - **Admin**: Platform administration and user management
 
+## Authentication Architecture
+
+Polaris uses **explicit header-based authentication** consistently across all routes. React Router middleware has been intentionally removed due to a framework bug where actions with middleware enabled don't execute their handler code.
+
+### Auth Pattern
+
+All protected routes use explicit authentication checks:
+
+```typescript
+export async function loader({ request }: Route.LoaderArgs) {
+  const { user } = await requireUser(request.headers);
+  // route logic...
+}
+
+export async function action({ request }: Route.ActionArgs) {
+  const { user } = await requireUser(request.headers);
+  // action logic...
+}
+```
+
+### Available Auth Functions
+
+From `app/middlewares/auth-guard.ts`:
+- `getCurrentSession(headers: Headers)`: Returns session or null (no error)
+- `getCurrentUser(headers: Headers)`: Returns user or null (no error)
+- `requireUser(headers: Headers)`: Returns session or throws error
+- `ensureFreshSession(request: Request)`: Validates session freshness, redirects if stale
+
+All auth functions accept `request.headers` to ensure explicit, testable authentication without relying on framework middleware.
+
 ## Getting Started
 1. Install prerequisites (Node ≥ 18.19, pnpm ≥ 9, Wrangler CLI ≥ 4.42).
 2. `pnpm install --frozen-lockfile`
