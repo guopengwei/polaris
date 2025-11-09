@@ -19,7 +19,10 @@ import { requireUser } from "~/middlewares/auth-guard";
  * - POST with action=revoke: Revoke access (patient or caregiver)
  * - GET: List caregivers for patient or patients for caregiver
  */
-export async function action({ request, context }: ActionFunctionArgs) {
+export async function action({
+  request,
+  context: _context,
+}: ActionFunctionArgs) {
   const { user } = await requireUser(request.headers);
 
   const formData = await request.formData();

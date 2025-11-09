@@ -1364,25 +1364,56 @@ export const notificationPreferences = sqliteTable(
 );
 
 // ---------------------------------------------------------------------------
-// Legacy template support (will be deprecated once new UX lands)
+// Task Management
 // ---------------------------------------------------------------------------
 
 export const todo = sqliteTable(
   "todo",
   {
-    id: integer("id").primaryKey({ autoIncrement: true }),
+    id: text("id").primaryKey(),
     title: text("title").notNull(),
-    userId: text("userId")
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    patientId: text("patient_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    createdBy: text("created_by")
       .notNull()
       .references(() => user.id, { onDelete: "cascade" }),
     completed: integer("completed", { mode: "boolean" })
       .notNull()
       .default(false),
-    createdAt: integer("createdAt", { mode: "timestamp" })
-      .default(sql`(unixepoch())`)
-      .notNull(),
+    dueDate: integer("due_date", { mode: "timestamp" }),
+    priority: text("priority", {
+      enum: ["low", "normal", "high", "urgent"],
+    })
+      .notNull()
+      .default("normal"),
+    category: text("category", {
+      enum: [
+        "medication",
+        "appointment",
+        "exercise",
+        "diet",
+        "lab_work",
+        "other",
+      ],
+    })
+      .notNull()
+      .default("other"),
+    notes: text("notes"),
+    createdAt: integer("created_at", { mode: "timestamp" }).notNull(),
+    updatedAt: integer("updated_at", { mode: "timestamp" }).notNull(),
+    deletedAt: integer("deleted_at", { mode: "timestamp" }),
   },
-  (table) => [index("todo_userId_idx").on(table.userId)],
+  (table) => [
+    index("todo_user_idx").on(table.userId),
+    index("todo_patient_idx").on(table.patientId),
+    index("todo_due_date_idx").on(table.dueDate),
+    index("todo_priority_idx").on(table.priority),
+    index("todo_completed_idx").on(table.completed),
+  ],
 );
 
 // ---------------------------------------------------------------------------

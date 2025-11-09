@@ -13,7 +13,11 @@ const ALLOWED_STATUSES: ReadonlySet<DocumentStatus> = new Set([
   "archived",
 ]);
 
-export async function loader({ params, request, context }: Route.LoaderArgs) {
+export async function loader({
+  params,
+  request,
+  context: _context,
+}: Route.LoaderArgs) {
   const { user } = await requireUser(request.headers);
   const patientId = params.patientId;
   if (!patientId) {

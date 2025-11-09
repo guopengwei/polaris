@@ -103,7 +103,7 @@ export async function loader({ request }: Route.LoaderArgs) {
   });
 }
 
-export async function action({ request, context }: Route.ActionArgs) {
+export async function action({ request, context: _context }: Route.ActionArgs) {
   const { user } = await requireUser(request.headers);
 
   if (!isPatientRole(user.role)) {

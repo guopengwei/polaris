@@ -14,7 +14,10 @@ export async function loader({ request }: Route.LoaderArgs) {
   return data(preferences);
 }
 
-export async function action({ request, context }: ActionFunctionArgs) {
+export async function action({
+  request,
+  context: _context,
+}: ActionFunctionArgs) {
   const { user } = await requireUser(request.headers);
 
   if (request.method.toUpperCase() !== "PUT") {

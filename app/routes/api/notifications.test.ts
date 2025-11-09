@@ -4,7 +4,10 @@ import { queueTestEmailForUser } from "~/lib/services/email-notifications.server
 import { requireUser } from "~/middlewares/auth-guard";
 import type { Route } from "./+types/notifications.test";
 
-export async function action({ request, context }: ActionFunctionArgs) {
+export async function action({
+  request,
+  context: _context,
+}: ActionFunctionArgs) {
   if (request.method.toUpperCase() !== "POST") {
     return data({ error: "Method not allowed" }, { status: 405 });
   }

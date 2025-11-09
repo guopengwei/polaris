@@ -17,7 +17,10 @@ import { requireUser } from "~/middlewares/auth-guard";
 
 export const maxDuration = 30;
 
-export async function action({ request, context }: ActionFunctionArgs) {
+export async function action({
+  request,
+  context: _context,
+}: ActionFunctionArgs) {
   const { user } = await requireUser(request.headers);
 
   if (!isPatientRole(user.role)) {

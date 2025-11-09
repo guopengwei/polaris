@@ -33,6 +33,19 @@ INSERT INTO "user" (
   NULL,
   1704067200,
   1704067200
+),
+(
+  'caregiver_123456789',
+  'Alex Doe',
+  'caregiver@example.com',
+  1,
+  NULL,
+  'caregiver',
+  0,
+  NULL,
+  NULL,
+  1704067200,
+  1704067200
 );
 
 INSERT INTO account (
@@ -118,6 +131,34 @@ INSERT INTO care_team_members (
   'Spouse',
   'caregiver',
   'active',
+  'nt2AZZSr3ci6OWUpEG38f7GZwUBJ01CZ',
+  1704240000,
+  1704326400,
+  NULL,
+  1704240000,
+  1704326400
+);
+
+INSERT INTO patient_caregivers (
+  id,
+  patient_id,
+  caregiver_id,
+  status,
+  relationship,
+  access_level,
+  invited_by,
+  invited_at,
+  accepted_at,
+  revoked_at,
+  created_at,
+  updated_at
+) VALUES (
+  'pc_001',
+  'nt2AZZSr3ci6OWUpEG38f7GZwUBJ01CZ',
+  'caregiver_123456789',
+  'accepted',
+  'Spouse',
+  'view',
   'nt2AZZSr3ci6OWUpEG38f7GZwUBJ01CZ',
   1704240000,
   1704326400,

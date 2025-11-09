@@ -1,0 +1,354 @@
+import type { Env } from "@workers/shared/bindings";
+import { and, eq, gt, isNull, lte, sql } from "drizzle-orm";
+
+import { db } from "~/lib/database/db.server";
+import {
+  careTeamMembers,
+  emailNotifications,
+  notificationPreferences,
+  patientCaregivers,
+  todo,
+  user,
+} from "~/lib/database/schema";
+
+interface TodoReminderData {
+  todoId: string;
+  title: string;
+  dueDate: Date;
+  priority: string;
+  category: string;
+  notes: string | null;
+  patientId: string;
+  patientEmail: string;
+  patientFirstName: string;
+}
+
+interface CaregiverInfo {
+  email: string;
+  firstName: string;
+}
+
+const PRIORITY_COLORS: Record<string, string> = {
+  low: "#64748b",
+  normal: "#0891b2",
+  high: "#f59e0b",
+  urgent: "#dc2626",
+};
+
+/**
+ * Check if an email notification was already sent for a specific todo and template
+ */
+async function wasReminderSent(
+  todoId: string,
+  template: string,
+): Promise<boolean> {
+  const existing = await db
+    .select()
+    .from(emailNotifications)
+    .where(
+      and(
+        sql`json_extract(${emailNotifications.data}, '$.todoId') = ${todoId}`,
+        eq(emailNotifications.template, template),
+        eq(emailNotifications.status, "sent"),
+      ),
+    )
+    .limit(1);
+
+  return existing.length > 0;
+}
+
+/**
+ * Get caregivers for a patient who should receive notifications
+ */
+async function getPatientCaregivers(
+  patientId: string,
+): Promise<CaregiverInfo[]> {
+  // Get caregivers from patient_caregivers table
+  const caregivers = await db
+    .select({
+      email: user.email,
+      firstName: user.name,
+    })
+    .from(patientCaregivers)
+    .innerJoin(user, eq(patientCaregivers.caregiverId, user.id))
+    .where(
+      and(
+        eq(patientCaregivers.patientId, patientId),
+        eq(patientCaregivers.status, "accepted"),
+      ),
+    );
+
+  // Get care team members
+  const careTeam = await db
+    .select({
+      email: user.email,
+      firstName: user.name,
+    })
+    .from(careTeamMembers)
+    .innerJoin(user, eq(careTeamMembers.memberEmail, user.email))
+    .where(
+      and(
+        eq(careTeamMembers.patientId, patientId),
+        eq(careTeamMembers.status, "active"),
+      ),
+    );
+
+  return [...caregivers, ...careTeam];
+}
+
+/**
+ * Check if user has notifications enabled for tasks category
+ */
+async function hasTasksNotificationsEnabled(
+  userEmail: string,
+): Promise<boolean> {
+  const prefs = await db
+    .select()
+    .from(notificationPreferences)
+    .where(eq(notificationPreferences.email, userEmail))
+    .limit(1);
+
+  if (prefs.length === 0) return true; // Default to enabled
+
+  const pref = prefs[0];
+  if (!pref?.enabled) return false;
+  if (pref.frequency === "never") return false;
+
+  // Parse categories JSON
+  try {
+    const categories = JSON.parse(pref.categories || "{}") as {
+      tasks?: boolean;
+    };
+    return categories.tasks !== false;
+  } catch {
+    return true; // Default to enabled if parsing fails
+  }
+}
+
+/**
+ * Queue an email notification for a todo reminder
+ */
+async function queueTodoReminderEmail(
+  recipientEmail: string,
+  recipientFirstName: string,
+  todoData: TodoReminderData,
+  template: "todo_created" | "todo_due_soon" | "todo_due_urgent",
+  env?: Env,
+) {
+  // Check if notifications are enabled for this user
+  const hasNotificationsEnabled =
+    await hasTasksNotificationsEnabled(recipientEmail);
+  if (!hasNotificationsEnabled) {
+    console.log(
+      `Skipping todo reminder for ${recipientEmail} - notifications disabled`,
+    );
+    return;
+  }
+
+  // Check if reminder was already sent
+  const alreadySent = await wasReminderSent(todoData.todoId, template);
+  if (alreadySent) {
+    console.log(
+      `Skipping todo reminder for ${todoData.todoId} - already sent ${template}`,
+    );
+    return;
+  }
+
+  const emailData = {
+    firstName: recipientFirstName,
+    title: todoData.title,
+    dueDate: todoData.dueDate.toLocaleString("en-US", {
+      dateStyle: "full",
+      timeStyle: "short",
+    }),
+    priority: todoData.priority,
+    priorityColor: PRIORITY_COLORS[todoData.priority] || PRIORITY_COLORS.normal,
+    category: todoData.category.replace("_", " "),
+    notes: todoData.notes,
+    todosUrl: `${process.env.PUBLIC_URL || "https://app.polaris.health"}/todos`,
+    todoId: todoData.todoId,
+  };
+
+  // Queue email notification in database
+  await db.insert(emailNotifications).values({
+    id: crypto.randomUUID(),
+    to: recipientEmail,
+    subject: "",
+    template,
+    priority: template === "todo_due_urgent" ? "high" : "normal",
+    status: "pending",
+    data: JSON.stringify(emailData),
+    createdAt: new Date(),
+  });
+
+  console.log(
+    `Queued ${template} email for ${recipientEmail} - Todo: ${todoData.title}`,
+  );
+}
+
+/**
+ * Process todos due in 24 hours (send "due soon" reminders)
+ */
+async function processDueSoonReminders(env?: Env) {
+  const now = new Date();
+  const in24Hours = new Date(now.getTime() + 24 * 60 * 60 * 1000);
+  const in23Hours = new Date(now.getTime() + 23 * 60 * 60 * 1000);
+
+  // Find todos due in approximately 24 hours (between 23-24 hours)
+  const dueSoonTodos = await db
+    .select({
+      id: todo.id,
+      title: todo.title,
+      dueDate: todo.dueDate,
+      priority: todo.priority,
+      category: todo.category,
+      notes: todo.notes,
+      patientId: todo.patientId,
+      patientEmail: user.email,
+      patientFirstName: user.name,
+    })
+    .from(todo)
+    .innerJoin(user, eq(todo.patientId, user.id))
+    .where(
+      and(
+        isNull(todo.deletedAt),
+        eq(todo.completed, false),
+        gt(todo.dueDate, in23Hours),
+        lte(todo.dueDate, in24Hours),
+      ),
+    );
+
+  console.log(`Found ${dueSoonTodos.length} todos due in 24 hours`);
+
+  for (const todoItem of dueSoonTodos) {
+    if (!todoItem.dueDate) continue;
+
+    const todoData: TodoReminderData = {
+      todoId: todoItem.id,
+      title: todoItem.title,
+      dueDate:
+        todoItem.dueDate instanceof Date
+          ? todoItem.dueDate
+          : new Date(Number(todoItem.dueDate) * 1000),
+      priority: todoItem.priority,
+      category: todoItem.category,
+      notes: todoItem.notes,
+      patientId: todoItem.patientId,
+      patientEmail: todoItem.patientEmail,
+      patientFirstName: todoItem.patientFirstName || "there",
+    };
+
+    // Send reminder to patient
+    await queueTodoReminderEmail(
+      todoData.patientEmail,
+      todoData.patientFirstName,
+      todoData,
+      "todo_due_soon",
+      env,
+    );
+
+    // Send reminder to caregivers/support team
+    const caregivers = await getPatientCaregivers(todoData.patientId);
+    for (const caregiver of caregivers) {
+      await queueTodoReminderEmail(
+        caregiver.email,
+        caregiver.firstName || "there",
+        todoData,
+        "todo_due_soon",
+        env,
+      );
+    }
+  }
+}
+
+/**
+ * Process todos due in 1 hour (send "urgent" reminders)
+ */
+async function processDueUrgentReminders(env?: Env) {
+  const now = new Date();
+  const in1Hour = new Date(now.getTime() + 60 * 60 * 1000);
+  const in30Minutes = new Date(now.getTime() + 30 * 60 * 1000);
+
+  // Find todos due in approximately 1 hour (between 30 min - 1 hour)
+  const dueUrgentTodos = await db
+    .select({
+      id: todo.id,
+      title: todo.title,
+      dueDate: todo.dueDate,
+      priority: todo.priority,
+      category: todo.category,
+      notes: todo.notes,
+      patientId: todo.patientId,
+      patientEmail: user.email,
+      patientFirstName: user.name,
+    })
+    .from(todo)
+    .innerJoin(user, eq(todo.patientId, user.id))
+    .where(
+      and(
+        isNull(todo.deletedAt),
+        eq(todo.completed, false),
+        gt(todo.dueDate, in30Minutes),
+        lte(todo.dueDate, in1Hour),
+      ),
+    );
+
+  console.log(`Found ${dueUrgentTodos.length} todos due in 1 hour`);
+
+  for (const todoItem of dueUrgentTodos) {
+    if (!todoItem.dueDate) continue;
+
+    const todoData: TodoReminderData = {
+      todoId: todoItem.id,
+      title: todoItem.title,
+      dueDate:
+        todoItem.dueDate instanceof Date
+          ? todoItem.dueDate
+          : new Date(Number(todoItem.dueDate) * 1000),
+      priority: todoItem.priority,
+      category: todoItem.category,
+      notes: todoItem.notes,
+      patientId: todoItem.patientId,
+      patientEmail: todoItem.patientEmail,
+      patientFirstName: todoItem.patientFirstName || "there",
+    };
+
+    // Send urgent reminder to patient
+    await queueTodoReminderEmail(
+      todoData.patientEmail,
+      todoData.patientFirstName,
+      todoData,
+      "todo_due_urgent",
+      env,
+    );
+
+    // Send urgent reminder to caregivers/support team
+    const caregivers = await getPatientCaregivers(todoData.patientId);
+    for (const caregiver of caregivers) {
+      await queueTodoReminderEmail(
+        caregiver.email,
+        caregiver.firstName || "there",
+        todoData,
+        "todo_due_urgent",
+        env,
+      );
+    }
+  }
+}
+
+/**
+ * Main function to process all todo reminders
+ * This should be called by a scheduled cron job (every hour)
+ */
+export async function processTodoReminders(env?: Env) {
+  console.log("[Todo Reminders] Starting scheduled job...");
+
+  try {
+    await processDueSoonReminders(env);
+    await processDueUrgentReminders(env);
+    console.log("[Todo Reminders] Job completed successfully");
+  } catch (error) {
+    console.error("[Todo Reminders] Job failed:", error);
+    throw error;
+  }
+}

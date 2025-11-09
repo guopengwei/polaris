@@ -4,7 +4,11 @@ import { data, type LoaderFunctionArgs } from "react-router";
 import { getPatientDocumentDetail } from "~/lib/services/patient-dashboard.server";
 import { requireUser } from "~/middlewares/auth-guard";
 
-export async function loader({ params, request, context }: LoaderFunctionArgs) {
+export async function loader({
+  params,
+  request,
+  context: _context,
+}: LoaderFunctionArgs) {
   const { user } = await requireUser(request.headers);
   const documentId = params.documentId;
 

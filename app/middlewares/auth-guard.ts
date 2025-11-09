@@ -117,6 +117,6 @@ export const requireAuth: MiddlewareFunction = async (
   { request, context },
   next,
 ) => {
-  const session = await processSession(request, context, true);
+  await processSession(request, context, true);
   return await next();
 };

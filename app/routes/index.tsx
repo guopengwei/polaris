@@ -21,12 +21,7 @@ import {
   ScrollReveal,
   StaggerGrid,
 } from "~/lib/motion";
-import {
-  buttonPulse,
-  fadeInUp,
-  hoverLift,
-  staggerItem,
-} from "~/lib/motion/patterns";
+import { fadeInUp, hoverLift } from "~/lib/motion/patterns";
 import type { Route } from "./+types";
 
 const forPatients = [
@@ -253,7 +248,7 @@ export default function LandingRoute() {
               staggerDelay={0.15}
               className="grid grid-cols-1 gap-8 md:grid-cols-3"
             >
-              {forPatients.map((feature, index) => (
+              {forPatients.map((feature, _index) => (
                 <MotionListItem key={feature.title}>
                   <motion.div
                     {...hoverLift}

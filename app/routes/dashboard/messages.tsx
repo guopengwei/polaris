@@ -56,7 +56,10 @@ export const handle = {
   }),
 };
 
-export async function loader({ request, context }: LoaderFunctionArgs) {
+export async function loader({
+  request,
+  context: _context,
+}: LoaderFunctionArgs) {
   const { user } = await requireUser(request.headers);
   const url = new URL(request.url);
   const relationshipId = url.searchParams.get("relationshipId");
@@ -125,7 +128,10 @@ export async function loader({ request, context }: LoaderFunctionArgs) {
   });
 }
 
-export async function action({ request, context }: ActionFunctionArgs) {
+export async function action({
+  request,
+  context: _context,
+}: ActionFunctionArgs) {
   const { user } = await requireUser(request.headers);
 
   const formData = await request.formData();

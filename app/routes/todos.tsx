@@ -1,34 +1,108 @@
-import { getFormProps, getInputProps, useForm } from "@conform-to/react";
-import { getZodConstraint, parseWithZod } from "@conform-to/zod";
-import { and, eq, sql } from "drizzle-orm";
-import { data, Form, useNavigation } from "react-router";
-
-import { LoadingButton } from "~/components/forms";
+import { parseWithZod } from "@conform-to/zod";
+import { endOfWeek, isPast, isToday } from "date-fns";
+import { and, desc, eq, isNull, or, sql } from "drizzle-orm";
+import { Plus } from "lucide-react";
+import { useState } from "react";
+import { data, useSearchParams } from "react-router";
+import { TodoFilters } from "~/components/todos/todo-filters";
+import { TodoForm } from "~/components/todos/todo-form";
 import { TodoItem } from "~/components/todos/todo-item";
-import { Input } from "~/components/ui/input";
+import { Button } from "~/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "~/components/ui/dialog";
 import { AppInfo } from "~/lib/config";
 import { db } from "~/lib/database/db.server";
-import { type SelectTodo, todo } from "~/lib/database/schema";
+import {
+  careTeamMembers,
+  emailNotifications,
+  patientCaregivers,
+  type SelectTodo,
+  todo,
+  user,
+} from "~/lib/database/schema";
 import { formatDate } from "~/lib/utils";
 import { todoSchema } from "~/lib/validations/todo";
 import { requireUser } from "~/middlewares/auth-guard";
 import type { Route } from "./+types/todos";
 
 export const meta: Route.MetaFunction = () => {
-  return [{ title: `Todo List - ${AppInfo.name}` }];
+  return [{ title: `Tasks - ${AppInfo.name}` }];
 };
 
 export async function loader({ request }: Route.LoaderArgs) {
-  const { user } = await requireUser(request.headers);
-  const todos = await db.query.todo.findMany({
-    where: eq(todo.userId, user.id),
-    orderBy: (todo, { desc }) => [desc(todo.createdAt)],
+  const { user: currentUser } = await requireUser(request.headers);
+
+  // Determine if user is patient or support team
+  const isPatient = currentUser.role === "patient";
+
+  // Get todos based on user role
+  let todos: SelectTodo[];
+
+  if (isPatient) {
+    // Patients see their own todos
+    todos = await db
+      .select()
+      .from(todo)
+      .where(and(eq(todo.patientId, currentUser.id), isNull(todo.deletedAt)))
+      .orderBy(desc(todo.createdAt));
+  } else {
+    // Support team sees todos for all their patients
+    const patientIds = await db
+      .select({ patientId: patientCaregivers.patientId })
+      .from(patientCaregivers)
+      .where(
+        and(
+          eq(patientCaregivers.caregiverId, currentUser.id),
+          eq(patientCaregivers.status, "accepted"),
+        ),
+      );
+
+    const careTeamPatientIds = await db
+      .select({ patientId: careTeamMembers.patientId })
+      .from(careTeamMembers)
+      .where(
+        and(
+          eq(careTeamMembers.memberEmail, currentUser.email),
+          eq(careTeamMembers.status, "active"),
+        ),
+      );
+
+    const allPatientIds = [
+      ...patientIds.map((p) => p.patientId),
+      ...careTeamPatientIds.map((p) => p.patientId),
+    ];
+
+    if (allPatientIds.length > 0) {
+      todos = await db
+        .select()
+        .from(todo)
+        .where(
+          and(
+            or(...allPatientIds.map((id) => eq(todo.patientId, id))),
+            isNull(todo.deletedAt),
+          ),
+        )
+        .orderBy(desc(todo.createdAt));
+    } else {
+      todos = [];
+    }
+  }
+
+  return data({
+    todos,
+    currentUserId: currentUser.id,
+    isPatient,
   });
-  return data({ todos });
 }
 
-export async function action({ request, context }: Route.ActionArgs) {
-  const { user } = await requireUser(request.headers);
+export async function action({ request, context: _context }: Route.ActionArgs) {
+  const { user: currentUser } = await requireUser(request.headers);
 
   const formData = await request.formData();
   const submission = parseWithZod(formData, { schema: todoSchema });
@@ -37,35 +111,96 @@ export async function action({ request, context }: Route.ActionArgs) {
     return data(submission.reply(), { status: 400 });
   }
 
+  const now = new Date();
+
   switch (submission.value.intent) {
-    case "create":
+    case "create": {
+      const todoId = crypto.randomUUID();
+      const isPatient = currentUser.role === "patient";
+      const patientId = isPatient ? currentUser.id : submission.value.patientId;
+
       await db.insert(todo).values({
+        id: todoId,
         title: submission.value.title,
-        userId: user.id,
+        userId: patientId,
+        patientId,
+        createdBy: currentUser.id,
+        dueDate: submission.value.dueDate
+          ? new Date(submission.value.dueDate)
+          : null,
+        priority: submission.value.priority || "normal",
+        category: submission.value.category || "other",
+        notes: submission.value.notes || null,
+        completed: false,
+        createdAt: now,
+        updatedAt: now,
       });
+
+      // Queue email notification
+      const patient = await db
+        .select({ email: user.email, name: user.name })
+        .from(user)
+        .where(eq(user.id, patientId))
+        .limit(1);
+
+      if (patient.length > 0 && patient[0]) {
+        const priorityColors: Record<string, string> = {
+          low: "#64748b",
+          normal: "#0891b2",
+          high: "#f59e0b",
+          urgent: "#dc2626",
+        };
+
+        const emailData = {
+          firstName: patient[0].name || "there",
+          title: submission.value.title,
+          dueDate: submission.value.dueDate
+            ? new Date(submission.value.dueDate).toLocaleString("en-US", {
+                dateStyle: "full",
+                timeStyle: "short",
+              })
+            : undefined,
+          priority: submission.value.priority || "normal",
+          priorityColor:
+            priorityColors[submission.value.priority || "normal"] ||
+            priorityColors.normal,
+          category: (submission.value.category || "other").replace("_", " "),
+          notes: submission.value.notes || undefined,
+          createdByName: currentUser.name,
+          todosUrl: `${process.env.PUBLIC_URL || "https://app.polaris.health"}/todos`,
+          todoId,
+        };
+
+        await db.insert(emailNotifications).values({
+          id: crypto.randomUUID(),
+          to: patient[0].email,
+          subject: "",
+          template: "todo_created",
+          priority: "normal",
+          status: "pending",
+          data: JSON.stringify(emailData),
+          createdAt: now,
+        });
+      }
       break;
+    }
     case "delete":
       await db
-        .delete(todo)
-        .where(
-          and(
-            eq(todo.id, Number(submission.value.id)),
-            eq(todo.userId, user.id),
-          ),
-        );
+        .update(todo)
+        .set({
+          deletedAt: now,
+          updatedAt: now,
+        })
+        .where(eq(todo.id, submission.value.id));
       break;
     case "toggle":
       await db
         .update(todo)
         .set({
           completed: sql`CASE WHEN completed = 0 THEN 1 ELSE 0 END`,
+          updatedAt: now,
         })
-        .where(
-          and(
-            eq(todo.id, Number(submission.value.id)),
-            eq(todo.userId, user.id),
-          ),
-        );
+        .where(eq(todo.id, submission.value.id));
       break;
   }
 
@@ -73,65 +208,141 @@ export async function action({ request, context }: Route.ActionArgs) {
 }
 
 export default function TodosRoute({
-  loaderData: { todos },
+  loaderData: { todos, currentUserId },
   actionData,
 }: Route.ComponentProps) {
-  const [form, fields] = useForm({
-    onValidate({ formData }) {
-      return parseWithZod(formData, { schema: todoSchema });
-    },
-    lastResult: actionData,
-    constraint: getZodConstraint(todoSchema),
-    shouldRevalidate: "onInput",
-  });
+  const [searchParams, setSearchParams] = useSearchParams();
+  const [isDialogOpen, setIsDialogOpen] = useState(false);
 
-  const navigation = useNavigation();
-  const isSubmitting =
-    navigation.state !== "idle" &&
-    navigation.formData?.get("intent") === "create";
+  const filter =
+    (searchParams.get("filter") as
+      | "all"
+      | "overdue"
+      | "today"
+      | "week"
+      | "completed") || "all";
+  const priority = searchParams.get("priority") || undefined;
+  const category = searchParams.get("category") || undefined;
+
+  // Filter todos based on current filter
+  const filteredTodos = todos.filter((t) => {
+    // Apply completion filter
+    switch (filter) {
+      case "completed":
+        if (!t.completed) return false;
+        break;
+      case "overdue":
+      case "today":
+      case "week":
+        if (t.completed) return false;
+        break;
+    }
+
+    // Apply date filter
+    if (t.dueDate) {
+      const dueDate =
+        t.dueDate instanceof Date
+          ? t.dueDate
+          : new Date(Number(t.dueDate) * 1000);
+      switch (filter) {
+        case "overdue":
+          if (!isPast(dueDate)) return false;
+          break;
+        case "today":
+          if (!isToday(dueDate)) return false;
+          break;
+        case "week": {
+          const weekEnd = endOfWeek(new Date());
+          if (dueDate > weekEnd) return false;
+          break;
+        }
+      }
+    } else if (
+      filter === "overdue" ||
+      filter === "today" ||
+      filter === "week"
+    ) {
+      return false; // No due date, so can't match these filters
+    }
+
+    // Apply priority filter
+    if (priority && t.priority !== priority) return false;
+
+    // Apply category filter
+    if (category && t.category !== category) return false;
+
+    return true;
+  });
 
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
-        <h1 className="font-semibold text-base">Todo List</h1>
-        <div className="font-mono text-muted-foreground text-sm">
-          Today is {formatDate(new Date(), "MMMM d, yyyy")}
+        <div>
+          <h1 className="font-semibold text-base">Tasks</h1>
+          <p className="text-muted-foreground text-sm">
+            {formatDate(new Date(), "MMMM d, yyyy")}
+          </p>
         </div>
+
+        <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
+          <DialogTrigger asChild>
+            <Button size="sm">
+              <Plus className="mr-2 h-4 w-4" />
+              Add Task
+            </Button>
+          </DialogTrigger>
+          <DialogContent className="sm:max-w-[500px]">
+            <DialogHeader>
+              <DialogTitle>Create New Task</DialogTitle>
+              <DialogDescription>
+                Add a new task with details, priority, and due date.
+              </DialogDescription>
+            </DialogHeader>
+            <TodoForm patientId={currentUserId} actionData={actionData} />
+          </DialogContent>
+        </Dialog>
       </div>
 
-      <Form method="POST" className="space-y-2" {...getFormProps(form)}>
-        <div className="flex gap-2">
-          <Input
-            placeholder="Add a todo"
-            {...getInputProps(fields.title, { type: "text" })}
-          />
-          <input
-            defaultValue="create"
-            {...getInputProps(fields.intent, { type: "hidden" })}
-          />
-          <LoadingButton
-            buttonText="Add"
-            loadingText="Adding..."
-            isPending={isSubmitting}
-          />
-        </div>
-        {fields.title.errors && (
-          <p
-            className="mt-2 text-destructive text-xs"
-            role="alert"
-            aria-live="polite"
-          >
-            {fields.title.errors.join(", ")}
-          </p>
-        )}
-      </Form>
+      <TodoFilters
+        currentFilter={filter}
+        onFilterChange={(newFilter) => {
+          const newParams = new URLSearchParams(searchParams);
+          newParams.set("filter", newFilter);
+          setSearchParams(newParams);
+        }}
+        currentPriority={priority}
+        onPriorityChange={(newPriority) => {
+          const newParams = new URLSearchParams(searchParams);
+          if (newPriority) {
+            newParams.set("priority", newPriority);
+          } else {
+            newParams.delete("priority");
+          }
+          setSearchParams(newParams);
+        }}
+        currentCategory={category}
+        onCategoryChange={(newCategory) => {
+          const newParams = new URLSearchParams(searchParams);
+          if (newCategory) {
+            newParams.set("category", newCategory);
+          } else {
+            newParams.delete("category");
+          }
+          setSearchParams(newParams);
+        }}
+      />
 
-      {todos.length === 0 ? (
-        <p className="text-muted-foreground text-sm">No todos found</p>
+      {filteredTodos.length === 0 ? (
+        <div className="flex flex-col items-center justify-center rounded-lg border border-dashed p-12 text-center">
+          <p className="text-muted-foreground text-sm">No tasks found</p>
+          <p className="text-muted-foreground text-xs">
+            Try adjusting your filters or create a new task.
+          </p>
+        </div>
       ) : (
         <ul className="divide-y overflow-hidden rounded-lg border shadow-xs">
-          {todos.map((todo: SelectTodo) => (
-            <TodoItem key={todo.id} todo={todo} />
+          {filteredTodos.map((t: SelectTodo) => (
+            <TodoItem key={t.id} todo={t} />
           ))}
         </ul>
       )}

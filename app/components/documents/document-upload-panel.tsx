@@ -53,13 +53,6 @@ export function DocumentUploadPanel({
 
   const uploadList = useMemo(() => Array.from(uploads.values()), [uploads]);
 
-  const handleFileSelect = useCallback((event: FormEvent<HTMLInputElement>) => {
-    const files = event.currentTarget.files;
-    if (!files) return;
-    queueFiles(files);
-    event.currentTarget.value = "";
-  }, []);
-
   const mutateUpload = useCallback(
     (id: string, updater: (entry: UploadEntry) => UploadEntry) => {
       setUploads((prev) => {
@@ -188,9 +181,21 @@ export function DocumentUploadPanel({
 
   const queueFiles = useCallback(
     (files: FileList | File[]) => {
-      Array.from(files).forEach((file) => startUpload(file));
+      Array.from(files).forEach((file) => {
+        startUpload(file);
+      });
     },
     [startUpload],
+  );
+
+  const handleFileSelect = useCallback(
+    (event: FormEvent<HTMLInputElement>) => {
+      const files = event.currentTarget.files;
+      if (!files) return;
+      queueFiles(files);
+      event.currentTarget.value = "";
+    },
+    [queueFiles],
   );
 
   const handleDrag = useCallback((event: DragEvent<HTMLDivElement>) => {
@@ -220,6 +225,8 @@ export function DocumentUploadPanel({
   return (
     <section className="space-y-4 rounded-lg border border-border/60 bg-muted/10 p-4">
       <div
+        role="button"
+        tabIndex={0}
         className={`rounded-lg border-2 border-dashed p-6 text-center transition ${
           isDragging
             ? "border-primary bg-primary/5"
@@ -229,6 +236,13 @@ export function DocumentUploadPanel({
         onDragOver={handleDrag}
         onDragLeave={handleDrag}
         onDrop={handleDrop}
+        onClick={() => inputRef.current?.click()}
+        onKeyDown={(e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            inputRef.current?.click();
+          }
+        }}
       >
         <input
           ref={inputRef}

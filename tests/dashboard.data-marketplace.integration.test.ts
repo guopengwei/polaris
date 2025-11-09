@@ -172,6 +172,7 @@ describe("dashboard data marketplace loader", () => {
         id: patientId,
         email: `${patientId}@example.com`,
         name: "Market Tester",
+        role: "patient" as const,
       },
       session: {
         id: randomUUID(),

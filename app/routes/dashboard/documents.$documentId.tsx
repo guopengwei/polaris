@@ -13,6 +13,7 @@ import {
   type FormEvent,
   useCallback,
   useEffect,
+  useId,
   useMemo,
   useRef,
   useState,
@@ -744,11 +745,13 @@ function DocumentSummaryPanel({
   const [titleValue, setTitleValue] = useState(document.title ?? "");
   const [typeValue, setTypeValue] = useState(document.documentType ?? "");
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
+  const titleInputId = useId();
+  const typeInputId = useId();
 
   useEffect(() => {
     setTitleValue(document.title ?? "");
     setTypeValue(document.documentType ?? "");
-  }, [document.documentType, document.id, document.title]);
+  }, [document.documentType, document.title]);
 
   useEffect(() => {
     if (
@@ -810,11 +813,11 @@ function DocumentSummaryPanel({
             className="space-y-3"
           >
             <div className="space-y-1">
-              <Label htmlFor="document-title" className="text-xs uppercase">
+              <Label htmlFor={titleInputId} className="text-xs uppercase">
                 Title
               </Label>
               <Input
-                id="document-title"
+                id={titleInputId}
                 name="title"
                 value={titleValue ?? ""}
                 onChange={(event) => setTitleValue(event.target.value)}
@@ -822,11 +825,11 @@ function DocumentSummaryPanel({
               />
             </div>
             <div className="space-y-1">
-              <Label htmlFor="document-type" className="text-xs uppercase">
+              <Label htmlFor={typeInputId} className="text-xs uppercase">
                 Document type
               </Label>
               <Input
-                id="document-type"
+                id={typeInputId}
                 name="documentType"
                 value={typeValue ?? ""}
                 onChange={(event) => setTypeValue(event.target.value)}

@@ -10,7 +10,7 @@ const NOTIFICATION_STATUSES = [
   "cancelled",
 ] as const;
 
-export async function loader({ request, context }: Route.LoaderArgs) {
+export async function loader({ request, context: _context }: Route.LoaderArgs) {
   const { user } = await requireUser(request.headers);
   const url = new URL(request.url);
   const status = url.searchParams.get("status");

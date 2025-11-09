@@ -43,6 +43,7 @@ export interface NotificationPreference {
     documents: boolean;
     messages: boolean;
     biomarkers: boolean;
+    tasks: boolean;
     system: boolean;
     marketing: boolean;
   };
@@ -215,6 +216,108 @@ const emailTemplates: Record<string, EmailTemplate> = {
     ],
     category: "marketing",
   },
+
+  todo_created: {
+    id: "todo_created",
+    name: "Task Created",
+    subject: "New Task: {{title}}",
+    htmlBody: `
+      <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
+        <h2 style="color: #0891b2;">New Task Added</h2>
+        <p>Hi {{firstName}},</p>
+        <p>A new task has been added {{#if createdByName}}by {{createdByName}}{{/if}}:</p>
+        <div style="background: #ecfeff; padding: 20px; border-radius: 8px; margin: 20px 0; border-left: 4px solid #0891b2;">
+          <h3>{{title}}</h3>
+          {{#if dueDate}}<p><strong>Due:</strong> {{dueDate}}</p>{{/if}}
+          {{#if priority}}<p><strong>Priority:</strong> <span style="text-transform: uppercase; color: {{#if priorityColor}}{{priorityColor}}{{else}}#64748b{{/if}}">{{priority}}</span></p>{{/if}}
+          {{#if category}}<p><strong>Category:</strong> {{category}}</p>{{/if}}
+          {{#if notes}}<p><strong>Notes:</strong> {{notes}}</p>{{/if}}
+        </div>
+        <p><a href="{{todosUrl}}" style="background: #0891b2; color: white; padding: 12px 24px; text-decoration: none; border-radius: 6px;">View Tasks</a></p>
+        <p>Best regards,<br>The Polaris Health Team</p>
+      </div>
+    `,
+    variables: [
+      "firstName",
+      "title",
+      "dueDate",
+      "priority",
+      "priorityColor",
+      "category",
+      "notes",
+      "createdByName",
+      "todosUrl",
+    ],
+    category: "transactional",
+  },
+
+  todo_due_soon: {
+    id: "todo_due_soon",
+    name: "Task Due Soon",
+    subject: "Reminder: {{title}} due in 24 hours",
+    htmlBody: `
+      <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
+        <h2 style="color: #f59e0b;">Task Due Soon</h2>
+        <p>Hi {{firstName}},</p>
+        <p>This is a reminder that the following task is due in 24 hours:</p>
+        <div style="background: #fffbeb; padding: 20px; border-radius: 8px; margin: 20px 0; border-left: 4px solid #f59e0b;">
+          <h3>{{title}}</h3>
+          <p><strong>Due:</strong> {{dueDate}}</p>
+          {{#if priority}}<p><strong>Priority:</strong> <span style="text-transform: uppercase; color: {{#if priorityColor}}{{priorityColor}}{{else}}#64748b{{/if}}">{{priority}}</span></p>{{/if}}
+          {{#if category}}<p><strong>Category:</strong> {{category}}</p>{{/if}}
+          {{#if notes}}<p><strong>Notes:</strong> {{notes}}</p>{{/if}}
+        </div>
+        <p>Don't forget to complete this task before the deadline!</p>
+        <p><a href="{{todosUrl}}" style="background: #f59e0b; color: white; padding: 12px 24px; text-decoration: none; border-radius: 6px;">View Tasks</a></p>
+        <p>Best regards,<br>The Polaris Health Team</p>
+      </div>
+    `,
+    variables: [
+      "firstName",
+      "title",
+      "dueDate",
+      "priority",
+      "priorityColor",
+      "category",
+      "notes",
+      "todosUrl",
+    ],
+    category: "alert",
+  },
+
+  todo_due_urgent: {
+    id: "todo_due_urgent",
+    name: "Task Due Urgently",
+    subject: "Urgent: {{title}} due in 1 hour",
+    htmlBody: `
+      <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
+        <h2 style="color: #dc2626;">Urgent Task Reminder</h2>
+        <p>Hi {{firstName}},</p>
+        <p><strong>This task is due in 1 hour:</strong></p>
+        <div style="background: #fef2f2; padding: 20px; border-radius: 8px; margin: 20px 0; border-left: 4px solid #dc2626;">
+          <h3>{{title}}</h3>
+          <p><strong>Due:</strong> {{dueDate}}</p>
+          {{#if priority}}<p><strong>Priority:</strong> <span style="text-transform: uppercase; color: {{#if priorityColor}}{{priorityColor}}{{else}}#64748b{{/if}}">{{priority}}</span></p>{{/if}}
+          {{#if category}}<p><strong>Category:</strong> {{category}}</p>{{/if}}
+          {{#if notes}}<p><strong>Notes:</strong> {{notes}}</p>{{/if}}
+        </div>
+        <p>Please complete this task as soon as possible!</p>
+        <p><a href="{{todosUrl}}" style="background: #dc2626; color: white; padding: 12px 24px; text-decoration: none; border-radius: 6px;">View Tasks</a></p>
+        <p>Best regards,<br>The Polaris Health Team</p>
+      </div>
+    `,
+    variables: [
+      "firstName",
+      "title",
+      "dueDate",
+      "priority",
+      "priorityColor",
+      "category",
+      "notes",
+      "todosUrl",
+    ],
+    category: "alert",
+  },
 };
 
 const DEFAULT_DIGEST_TIME = "09:00" as const;
@@ -224,6 +327,7 @@ const DEFAULT_NOTIFICATION_CATEGORIES: NotificationPreference["categories"] = {
   documents: true,
   messages: true,
   biomarkers: true,
+  tasks: true,
   system: true,
   marketing: false,
 };
@@ -236,6 +340,7 @@ const preferenceUpdateSchema = z.object({
     documents: z.boolean(),
     messages: z.boolean(),
     biomarkers: z.boolean(),
+    tasks: z.boolean(),
     system: z.boolean(),
     marketing: z.boolean(),
   }),
@@ -266,6 +371,7 @@ function ensureCategories(
     biomarkers: Boolean(
       categories?.biomarkers ?? DEFAULT_NOTIFICATION_CATEGORIES.biomarkers,
     ),
+    tasks: Boolean(categories?.tasks ?? DEFAULT_NOTIFICATION_CATEGORIES.tasks),
     system: Boolean(
       categories?.system ?? DEFAULT_NOTIFICATION_CATEGORIES.system,
     ),

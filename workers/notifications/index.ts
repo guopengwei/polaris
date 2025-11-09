@@ -10,6 +10,7 @@ import {
 } from "@workers/shared/queues";
 import { and, eq, isNotNull, lte } from "drizzle-orm";
 import { reminderDeliveries, reminderSchedules } from "~/lib/database/schema";
+import { processTodoReminders } from "~/lib/jobs/todo-reminders.server";
 import {
   calculateNextRun,
   parseChannels,
@@ -264,7 +265,15 @@ export default {
     execution: ExecutionContext,
   ) {
     controller;
+    // Process patient care reminders
     await enqueueDueReminders(env, execution);
+
+    // Process todo reminders (check for upcoming due dates)
+    try {
+      await processTodoReminders(env);
+    } catch (error) {
+      console.error("[Todo Reminders] Failed to process:", error);
+    }
   },
 };
 

@@ -23,12 +23,7 @@ import {
 import { Skeleton } from "~/components/ui/skeleton";
 import { isPatientRole } from "~/lib/constants/roles";
 import { FadeIn, MotionListItem, StaggerGrid } from "~/lib/motion";
-import {
-  fadeInUp,
-  hoverLift,
-  skeletonPulse,
-  staggerItem,
-} from "~/lib/motion/patterns";
+import { fadeInUp, hoverLift, skeletonPulse } from "~/lib/motion/patterns";
 import {
   composeBiomarkerSummary,
   composeSelfReportSummary,

@@ -16,7 +16,7 @@ export const meta: Route.MetaFunction = () => {
   return [{ title: `Password - ${AppInfo.name}` }];
 };
 
-export async function action({ request, context }: Route.ActionArgs) {
+export async function action({ request, context: _context }: Route.ActionArgs) {
   await requireUser(request.headers);
 
   const formData = await request.formData();

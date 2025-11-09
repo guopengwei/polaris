@@ -20,7 +20,10 @@ import { requireUser } from "~/middlewares/auth-guard";
  * - POST with action=archive: Archive/unarchive thread
  * - POST with action=delete: Delete a message
  */
-export async function loader({ request, context }: LoaderFunctionArgs) {
+export async function loader({
+  request,
+  context: _context,
+}: LoaderFunctionArgs) {
   const { user } = await requireUser(request.headers);
   const url = new URL(request.url);
   const threadId = url.searchParams.get("threadId");
@@ -79,7 +82,10 @@ export async function loader({ request, context }: LoaderFunctionArgs) {
   }
 }
 
-export async function action({ request, context }: ActionFunctionArgs) {
+export async function action({
+  request,
+  context: _context,
+}: ActionFunctionArgs) {
   const { user } = await requireUser(request.headers);
 
   const formData = await request.formData();

@@ -33,7 +33,8 @@ describe("api payments", () => {
       AI_QUEUE: context.queues.ai,
       PAYMENT_QUEUE: context.queues.payment,
       ALLOWED_ORIGINS: "http://localhost:5173",
-      API_AUTH_TOKEN: "X8Upas+vjmlOHl/LrUDpjywpapo6fOgKFAzO6TH4pfrfUxTp5tqTLxH6Gy3FAfQS",
+      API_AUTH_TOKEN:
+        "X8Upas+vjmlOHl/LrUDpjywpapo6fOgKFAzO6TH4pfrfUxTp5tqTLxH6Gy3FAfQS",
     };
     (
       globalThis as typeof globalThis & { __CLOUDFLARE_ENV__?: Env }
@@ -69,7 +70,8 @@ describe("api payments", () => {
       method: "POST",
       headers: {
         "content-type": "application/json",
-        authorization: "Bearer test-token",
+        authorization:
+          "Bearer X8Upas+vjmlOHl/LrUDpjywpapo6fOgKFAzO6TH4pfrfUxTp5tqTLxH6Gy3FAfQS",
       },
       body: JSON.stringify({
         campaignId: CAMPAIGN_ID,

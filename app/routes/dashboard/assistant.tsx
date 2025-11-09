@@ -30,7 +30,6 @@ import {
   type PromptInputMessage,
   PromptInputSubmit,
   PromptInputTextarea,
-  PromptInputTools,
 } from "~/components/ai-elements/prompt-input";
 import { MessageResponse } from "~/components/ai-elements/response";
 import { Suggestion, Suggestions } from "~/components/ai-elements/suggestion";
@@ -112,7 +111,10 @@ export const handle = {
   }),
 };
 
-export async function loader({ request, context }: LoaderFunctionArgs) {
+export async function loader({
+  request,
+  context: _context,
+}: LoaderFunctionArgs) {
   const { user } = await requireUser(request.headers);
   if (!isPatientRole(user.role)) {
     throw redirect("/dashboard/caregiver");
@@ -173,7 +175,10 @@ export async function loader({ request, context }: LoaderFunctionArgs) {
   });
 }
 
-export async function action({ request, context }: ActionFunctionArgs) {
+export async function action({
+  request,
+  context: _context,
+}: ActionFunctionArgs) {
   const { user } = await requireUser(request.headers);
 
   if (!isPatientRole(user.role)) {
@@ -444,16 +449,17 @@ export default function AssistantWorkspaceRoute({
                         >
                           {message.parts.map((part, index) => {
                             if (part.type === "text") {
+                              const key = `${message.id}-part-${index}`;
                               return message.role === "assistant" ? (
                                 <MessageResponse
-                                  key={index}
+                                  key={key}
                                   className="text-slate-700 dark:text-slate-200"
                                 >
                                   {part.text}
                                 </MessageResponse>
                               ) : (
                                 <div
-                                  key={index}
+                                  key={key}
                                   className="whitespace-pre-wrap leading-relaxed"
                                 >
                                   {part.text}

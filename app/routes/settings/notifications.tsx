@@ -75,7 +75,7 @@ function minutesToTimeString(minutes: number): string {
   return `${hours}:${mins}`;
 }
 
-export async function action({ request, context }: Route.ActionArgs) {
+export async function action({ request, context: _context }: Route.ActionArgs) {
   const { user } = await requireUser(request.headers);
 
   const formData = await request.clone().formData();
