@@ -21,6 +21,7 @@ This project uses a manifest-driven workflow to keep local environment files, Wr
   - Specific environment (e.g. `production`): `pnpm env:push -- --env production`
 - Use `--dry-run` to inspect the commands without sending values: `pnpm env:push -- --dry-run`.
 - The script pipes values directly to `wrangler secret put` so nothing is echoed to the terminal history.
+- Secrets are fanned out to every checked-in `wrangler*.jsonc` file (app, API, AI, doc, analytics, etc.), ensuring all Workers share the same secret set without manual duplication.
 
 ## 4. Operational Tips
 - Non-secret config (e.g. `BETTER_AUTH_URL`) remains in `wrangler.jsonc.example`; copy the file locally and customise IDs as needed.

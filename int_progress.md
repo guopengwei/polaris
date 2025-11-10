@@ -28,7 +28,7 @@ For each of these files, the following steps were taken:
 The following pages and components still need to be internationalized:
 
 - **Dashboard Pages**:
-    - `app/routes/dashboard/assistant.tsx`
+    - ~~`app/routes/dashboard/assistant.tsx`~~ (done)
     - `app/routes/dashboard/biomarkers.tsx`
     - `app/routes/dashboard/caregivers.tsx`
     - `app/routes/dashboard/data-marketplace.tsx`
@@ -55,3 +55,9 @@ The following pages and components still need to be internationalized:
 ## Next Steps
 
 The next step is to continue with the internationalization of the remaining dashboard pages. Given the large number of files, it is recommended to proceed one feature at a time.
+
+Notes on Assistant Page i18n (dashboard/assistant.tsx):
+- Added `dashboard.assistant` translation blocks to `app/lib/i18n/dictionaries.ts` for all locales. English copy is used as placeholders where translations are not yet available.
+- Removed the temporary local fallback from the component; it now reads `useTranslations().dashboard.assistant!` directly.
+- Localized UI text: hero title/description, sidebar labels, empty states, header labels (updated time, messages count), input placeholder, toast messages, and stats badges (online/idle, prompts/responses/flagged, latest doc, next event).
+- Breadcrumb continues to use the layout translator hook.

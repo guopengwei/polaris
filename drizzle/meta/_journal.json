@@ -15,6 +15,13 @@
       "when": 1762478813444,
       "tag": "0001_support_team_permissions",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1762566963000,
+      "tag": "0002_enhance_todos",
+      "breakpoints": true
     }
   ]
 }
