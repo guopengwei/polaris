@@ -13,6 +13,7 @@ import {
   SelectValue,
 } from "~/components/ui/select";
 import { Textarea } from "~/components/ui/textarea";
+import { useTranslations } from "~/lib/i18n/context";
 import { todoSchema } from "~/lib/validations/todo";
 
 interface TodoFormProps {
@@ -21,6 +22,9 @@ interface TodoFormProps {
 }
 
 export function TodoForm({ patientId, actionData }: TodoFormProps) {
+  const {
+    todos: { form: t, filters },
+  } = useTranslations();
   const [form, fields] = useForm({
     onValidate({ formData }) {
       return parseWithZod(formData, { schema: todoSchema });
@@ -58,10 +62,10 @@ export function TodoForm({ patientId, actionData }: TodoFormProps) {
       />
 
       <div className="space-y-2">
-        <Label htmlFor={title.id}>Task Title</Label>
+        <Label htmlFor={title.id}>{t.taskTitle}</Label>
         <Input
           {...getInputProps(title, { type: "text" })}
-          placeholder="Enter task description"
+          placeholder={t.taskTitlePlaceholder}
         />
         {fields.title?.errors && (
           <p className="text-destructive text-xs" role="alert">
@@ -72,7 +76,7 @@ export function TodoForm({ patientId, actionData }: TodoFormProps) {
 
       <div className="grid grid-cols-2 gap-4">
         <div className="space-y-2">
-          <Label htmlFor={priority.id}>Priority</Label>
+          <Label htmlFor={priority.id}>{t.priority}</Label>
           <Select
             name={priority.name}
             defaultValue={
@@ -82,13 +86,13 @@ export function TodoForm({ patientId, actionData }: TodoFormProps) {
             }
           >
             <SelectTrigger>
-              <SelectValue placeholder="Select priority" />
+              <SelectValue placeholder={t.selectPriority} />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="low">Low</SelectItem>
-              <SelectItem value="normal">Normal</SelectItem>
-              <SelectItem value="high">High</SelectItem>
-              <SelectItem value="urgent">Urgent</SelectItem>
+              <SelectItem value="low">{filters.low}</SelectItem>
+              <SelectItem value="normal">{filters.normal}</SelectItem>
+              <SelectItem value="high">{filters.high}</SelectItem>
+              <SelectItem value="urgent">{filters.urgent}</SelectItem>
             </SelectContent>
           </Select>
           {fields.priority?.errors && (
@@ -99,7 +103,7 @@ export function TodoForm({ patientId, actionData }: TodoFormProps) {
         </div>
 
         <div className="space-y-2">
-          <Label htmlFor={category.id}>Category</Label>
+          <Label htmlFor={category.id}>{t.category}</Label>
           <Select
             name={category.name}
             defaultValue={
@@ -109,15 +113,15 @@ export function TodoForm({ patientId, actionData }: TodoFormProps) {
             }
           >
             <SelectTrigger>
-              <SelectValue placeholder="Select category" />
+              <SelectValue placeholder={t.selectCategory} />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="medication">Medication</SelectItem>
-              <SelectItem value="appointment">Appointment</SelectItem>
-              <SelectItem value="exercise">Exercise</SelectItem>
-              <SelectItem value="diet">Diet</SelectItem>
-              <SelectItem value="lab_work">Lab Work</SelectItem>
-              <SelectItem value="other">Other</SelectItem>
+              <SelectItem value="medication">{filters.medication}</SelectItem>
+              <SelectItem value="appointment">{filters.appointment}</SelectItem>
+              <SelectItem value="exercise">{filters.exercise}</SelectItem>
+              <SelectItem value="diet">{filters.diet}</SelectItem>
+              <SelectItem value="lab_work">{filters.labWork}</SelectItem>
+              <SelectItem value="other">{filters.other}</SelectItem>
             </SelectContent>
           </Select>
           {fields.category?.errors && (
@@ -129,7 +133,7 @@ export function TodoForm({ patientId, actionData }: TodoFormProps) {
       </div>
 
       <div className="space-y-2">
-        <Label htmlFor={dueDate.id}>Due Date (Optional)</Label>
+        <Label htmlFor={dueDate.id}>{t.dueDate}</Label>
         <Input {...getInputProps(dueDate, { type: "datetime-local" })} />
         {fields.dueDate?.errors && (
           <p className="text-destructive text-xs" role="alert">
@@ -139,10 +143,10 @@ export function TodoForm({ patientId, actionData }: TodoFormProps) {
       </div>
 
       <div className="space-y-2">
-        <Label htmlFor={notes.id}>Notes (Optional)</Label>
+        <Label htmlFor={notes.id}>{t.notes}</Label>
         <Textarea
           {...getInputProps(notes, { type: "text" })}
-          placeholder="Add additional details or instructions"
+          placeholder={t.notesPlaceholder}
           rows={3}
         />
         {fields.notes?.errors && (
@@ -153,8 +157,8 @@ export function TodoForm({ patientId, actionData }: TodoFormProps) {
       </div>
 
       <LoadingButton
-        buttonText="Add Task"
-        loadingText="Adding..."
+        buttonText={t.addTask}
+        loadingText={t.addingTask}
         isPending={isSubmitting}
         className="w-full"
       />

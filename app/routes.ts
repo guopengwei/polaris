@@ -41,6 +41,7 @@ export default [
         route("appearance", "routes/settings/appearance.tsx"),
         route("connections", "routes/settings/connections.tsx"),
         route("notifications", "routes/settings/notifications.tsx"),
+        route("email-notifications", "routes/settings/email-notifications.tsx"),
         route("sessions", "routes/settings/sessions.tsx"),
         route("password", "routes/settings/password.tsx"),
       ]),
@@ -74,6 +75,7 @@ export default [
     route("auth/error", "routes/api/better-error.tsx"),
     route("auth/*", "routes/api/better.tsx"),
     route("color-scheme", "routes/api/color-scheme.ts"),
+    route("language", "routes/api/language.ts"),
     route("messages", "routes/api/messages.ts"),
     route("chat", "routes/api/chat.ts"),
     route("caregivers", "routes/api/caregivers.ts"),
@@ -102,6 +104,10 @@ export default [
     route(
       "patients/:patientId/documents/status-summary",
       "routes/api/patients.$patientId.documents.status-summary.ts",
+    ),
+    route(
+      "patients/:patientId/todos",
+      "routes/api/patients.$patientId.todos.ts",
     ),
   ]),
 

@@ -7,6 +7,7 @@ import {
   Outlet,
   Scripts,
   ScrollRestoration,
+  useLoaderData,
   useLocation,
 } from "react-router";
 import { getToast } from "remix-toast";
@@ -22,6 +23,9 @@ import {
 import { parseColorScheme } from "./lib/color-scheme/server";
 import { getPublicEnv } from "./lib/env.server";
 import { requestMiddleware } from "./lib/http.server";
+import { getLanguageMetadata } from "./lib/i18n/config";
+import { I18nProvider } from "./lib/i18n/context";
+import { resolveRequestLanguage } from "./lib/i18n/server";
 import { pageFade } from "./lib/motion/patterns";
 import stylesheet from "./styles/app.css?url";
 
@@ -46,17 +50,29 @@ export async function loader({ request }: Route.LoaderArgs) {
   await requestMiddleware(request);
   const colorScheme = await parseColorScheme(request);
   const { toast, headers } = await getToast(request);
+  const { language, setCookie } = await resolveRequestLanguage(request);
 
-  return data({ ENV: getPublicEnv(), colorScheme, toast }, { headers });
+  const responseHeaders = new Headers(headers);
+  if (setCookie) {
+    responseHeaders.append("Set-Cookie", setCookie);
+  }
+
+  return data(
+    { ENV: getPublicEnv(), colorScheme, toast, language },
+    { headers: responseHeaders },
+  );
 }
 
 export function Layout({ children }: { children: React.ReactNode }) {
   const nonce = useNonce();
   const colorScheme = useColorScheme();
+  const { language } = useLoaderData<typeof loader>();
+  const languageMetadata = getLanguageMetadata(language);
 
   return (
     <html
-      lang="en"
+      lang={language}
+      dir={languageMetadata.direction}
       className={`${colorScheme === "dark" ? "dark" : ""} touch-manipulation overflow-x-hidden`}
       suppressHydrationWarning
     >
@@ -72,11 +88,13 @@ export function Layout({ children }: { children: React.ReactNode }) {
         <link rel="stylesheet" href={stylesheet} precedence="high" />
       </head>
       <body>
-        <ProgressBar />
-        {children}
-        <ScrollRestoration nonce={nonce} />
-        <Scripts nonce={nonce} />
-        <Toaster position="top-center" theme={colorScheme} />
+        <I18nProvider language={language}>
+          <ProgressBar />
+          {children}
+          <ScrollRestoration nonce={nonce} />
+          <Scripts nonce={nonce} />
+          <Toaster position="top-center" theme={colorScheme} />
+        </I18nProvider>
       </body>
     </html>
   );

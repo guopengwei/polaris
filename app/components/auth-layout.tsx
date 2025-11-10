@@ -1,6 +1,9 @@
 import { ArrowLeftIcon } from "lucide-react";
 import { Link } from "react-router";
+
+import { LanguageSwitcher } from "~/components/language-switcher";
 import { Button } from "~/components/ui/button";
+import { useTranslations } from "~/lib/i18n/context";
 
 export function AuthLayout({
   title,
@@ -11,13 +14,18 @@ export function AuthLayout({
   description: string;
   children: React.ReactNode;
 }) {
+  const { common } = useTranslations();
+
   return (
     <div className="flex h-screen w-full items-center justify-center px-4">
       <Button variant="ghost" size="sm" className="fixed top-4 left-4" asChild>
         <Link to="/">
-          <ArrowLeftIcon className="size-4" /> Home
+          <ArrowLeftIcon className="size-4" /> {common.home}
         </Link>
       </Button>
+      <div className="fixed top-4 right-4">
+        <LanguageSwitcher size="sm" />
+      </div>
       <div className="mx-auto w-[300px] sm:w-[360px]">
         <div className="flex flex-col gap-6">
           <div className="flex flex-col items-center gap-1 text-center">

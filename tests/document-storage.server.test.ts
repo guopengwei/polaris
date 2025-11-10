@@ -65,6 +65,7 @@ describe("document storage service", () => {
     expect(storedDocument).toBeDefined();
     const queuedJobs = queues.document.drain();
     expect(queuedJobs).toHaveLength(1);
+    // biome-ignore lint/style/noNonNullAssertion: checked by toBeDefined above
     const r2Object = await env.R2.head(storedDocument!.storageKey);
     expect(r2Object).not.toBeNull();
   });
@@ -143,6 +144,7 @@ describe("document storage service", () => {
       where: (fields, { eq }) => eq(fields.id, documentId),
     });
     expect(deleted ?? null).toBeNull();
+    // biome-ignore lint/style/noNonNullAssertion: checked by toBeDefined above
     const binary = await env.R2.head(stored!.storageKey);
     expect(binary).toBeNull();
   });

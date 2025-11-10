@@ -22,6 +22,7 @@ import {
 } from "~/components/ui/card";
 import { Skeleton } from "~/components/ui/skeleton";
 import { isPatientRole } from "~/lib/constants/roles";
+import { useTranslations } from "~/lib/i18n/context";
 import { FadeIn, MotionListItem, StaggerGrid } from "~/lib/motion";
 import { fadeInUp, hoverLift, skeletonPulse } from "~/lib/motion/patterns";
 import {
@@ -40,7 +41,10 @@ import type { Route } from "./+types/index";
 export const meta: Route.MetaFunction = () => [{ title: "Your Dashboard" }];
 
 export const handle = {
-  breadcrumb: () => ({ label: "Overview", to: href("/dashboard") }),
+  breadcrumb: (t: (key: string) => string) => ({
+    label: t("dashboard.overview.breadcrumb"),
+    to: href("/dashboard"),
+  }),
 };
 
 export async function loader({ request }: Route.LoaderArgs) {
@@ -132,36 +136,41 @@ function HeroSection({
   metrics: PatientOverviewData["metrics"];
   assistantSummary: PatientOverviewData["assistantSummary"];
 }) {
-  const pendingText = metrics.pendingDocuments === 1 ? "document" : "documents";
+  const translations = useTranslations().dashboard;
+  const t = translations.overview;
+  const pendingText = metrics.pendingDocuments === 1 ? t.document : t.documents;
 
   return (
     <FadeIn delay={0.1}>
       <Card className="border border-primary/30 bg-gradient-to-r from-primary/10 via-background to-background shadow-md">
         <CardHeader>
           <CardDescription className="font-semibold text-primary text-xs uppercase tracking-wide">
-            Welcome back
+            {t.welcomeBack}
           </CardDescription>
           <CardTitle className="text-2xl sm:text-3xl">
-            {`Hi, ${name}. Here's your current health summary.`}
+            {`${translations.greeting.replace(
+              "{name}",
+              name,
+            )} ${t.healthSummary}`}
           </CardTitle>
         </CardHeader>
         <CardContent className="grid gap-4 sm:grid-cols-3">
           <motion.div {...fadeInUp({ delay: 0.2 })}>
-            <p className="text-muted-foreground text-sm">Pending reviews</p>
+            <p className="text-muted-foreground text-sm">{t.pendingReviews}</p>
             <p className="font-semibold text-xl">
               {metrics.pendingDocuments} {pendingText}
             </p>
           </motion.div>
           <motion.div {...fadeInUp({ delay: 0.3 })}>
-            <p className="text-muted-foreground text-sm">Upcoming events</p>
+            <p className="text-muted-foreground text-sm">{t.upcomingEvents}</p>
             <p className="font-semibold text-xl">
-              {metrics.upcomingEvents || "None"}
+              {metrics.upcomingEvents || t.none}
             </p>
           </motion.div>
           <motion.div {...fadeInUp({ delay: 0.4 })}>
-            <p className="text-muted-foreground text-sm">Assistant status</p>
+            <p className="text-muted-foreground text-sm">{t.assistantStatus}</p>
             <p className="font-semibold text-xl">
-              {assistantSummary.activeSession ? "Ready" : "Waking up"}
+              {assistantSummary.activeSession ? t.ready : t.wakingUp}
             </p>
           </motion.div>
         </CardContent>
@@ -171,24 +180,25 @@ function HeroSection({
 }
 
 function MetricCards({ metrics }: { metrics: PatientOverviewData["metrics"] }) {
+  const t = useTranslations().dashboard.overview;
   const items = [
     {
-      label: "Total documents",
+      label: t.totalDocuments,
       value: metrics.totalDocuments,
       icon: FileTextIcon,
     },
     {
-      label: "Timeline events tracked",
+      label: t.timelineEventsTracked,
       value: metrics.timelineEventsTracked,
       icon: CalendarClockIcon,
     },
     {
-      label: "Biomarkers tracked",
+      label: t.biomarkersTracked,
       value: metrics.trackedBiomarkers,
       icon: ActivityIcon,
     },
     {
-      label: "Self Reports This Week",
+      label: t.selfReportsThisWeek,
       value: metrics.selfReportsThisWeek,
       icon: NotebookPenIcon,
     },
@@ -229,31 +239,27 @@ function RecentDocumentsPanel({
 }: {
   documents: PatientOverviewData["recentDocuments"];
 }) {
+  const t = useTranslations().dashboard.overview;
   return (
     <Card className="h-full">
       <CardHeader>
         <CardTitle className="flex items-center gap-2 text-base">
           <FileTextIcon className="size-4" />
-          Latest documents
+          {t.latestDocuments}
         </CardTitle>
-        <CardDescription>
-          Your most recently added documents and their status.
-        </CardDescription>
+        <CardDescription>{t.latestDocumentsDescription}</CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
         {documents.length === 0 ? (
           <CoachState
-            title="Build Your Health Record"
-            description="Start by uploading your first medical record. Polaris will automatically organize it and generate summaries and timeline entries for you."
+            title={t.buildYourHealthRecord}
+            description={t.buildYourHealthRecordDescription}
             action={{
-              label: "Upload document",
+              label: t.uploadDocumentAction,
               to: href("/dashboard/documents"),
             }}
           >
-            <AiTipBadge>
-              Polaris auto-extracts diagnoses, medications, and biomarkers so
-              they appear across the hub within seconds.
-            </AiTipBadge>
+            <AiTipBadge>{t.autoExtractTip}</AiTipBadge>
           </CoachState>
         ) : (
           <ul className="space-y-3">
@@ -264,10 +270,10 @@ function RecentDocumentsPanel({
               >
                 <div>
                   <p className="font-medium text-sm">
-                    {doc.title || doc.documentType || "Untitled document"}
+                    {doc.title || doc.documentType || t.untitledDocument}
                   </p>
                   <p className="text-muted-foreground text-xs">
-                    Uploaded{" "}
+                    {t.uploaded}{" "}
                     {formatDistanceToNowStrict(parseISO(doc.uploadedAt), {
                       addSuffix: true,
                     })}
@@ -293,29 +299,28 @@ function TimelinePanel({
 }: {
   events: PatientOverviewData["recentTimeline"];
 }) {
+  const t = useTranslations().dashboard.overview;
   return (
     <Card className="h-full">
       <CardHeader>
         <CardTitle className="flex items-center gap-2 text-base">
           <CalendarClockIcon className="size-4" />
-          Recent timeline events
+          {t.recentTimelineEvents}
         </CardTitle>
-        <CardDescription>
-          Key milestones and activities from your health journey.
-        </CardDescription>
+        <CardDescription>{t.recentTimelineEventsDescription}</CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
         {events.length === 0 ? (
           <CoachState
-            title="Your Health Timeline Starts Here"
-            description="As you add documents, key milestones will appear automatically. You can also add your own events, like appointments or treatments."
-            action={{ label: "Open timeline", to: href("/dashboard/timeline") }}
+            title={t.timelineStartsHere}
+            description={t.timelineStartsHereDescription}
+            action={{ label: t.openTimeline, to: href("/dashboard/timeline") }}
           >
             <WorkspaceActionCard
-              title="Need a visit brief?"
-              description="Start a timeline entry to generate a printable summary for your next appointment."
+              title={t.visitBrief}
+              description={t.visitBriefDescription}
               cta={{
-                label: "Create timeline entry",
+                label: t.createTimelineEntry,
                 to: href("/dashboard/timeline"),
               }}
             />
@@ -345,13 +350,18 @@ function TimelinePanel({
 
 function BiomarkerPanel({
   biomarkers,
+
   assistantSummary,
 }: {
   biomarkers: PatientOverviewData["biomarkerHighlights"];
+
   assistantSummary: PatientOverviewData["assistantSummary"];
 }) {
+  const t = useTranslations().dashboard.overview;
+
   const summary = useMemo(
     () => composeBiomarkerSummary(biomarkers),
+
     [biomarkers],
   );
 
@@ -359,17 +369,31 @@ function BiomarkerPanel({
     () => [
       {
         label:
-          summary.trackedCount === 1
-            ? "tracked biomarker"
-            : "tracked biomarkers",
+          summary.trackedCount === 1 ? t.trackedBiomarker : t.trackedBiomarkers,
+
         value: String(summary.trackedCount),
       },
+
       {
-        label: summary.flaggedCount === 1 ? "flagged value" : "flagged values",
+        label: summary.flaggedCount === 1 ? t.flaggedValue : t.flaggedValues,
+
         value: String(summary.flaggedCount),
       },
     ],
-    [summary.flaggedCount, summary.trackedCount],
+
+    [
+      summary.flaggedCount,
+
+      summary.trackedCount,
+
+      t.flaggedValue,
+
+      t.flaggedValues,
+
+      t.trackedBiomarker,
+
+      t.trackedBiomarkers,
+    ],
   );
 
   return (
@@ -377,12 +401,13 @@ function BiomarkerPanel({
       <CardHeader>
         <CardTitle className="flex items-center gap-2 text-base">
           <ActivityIcon className="size-4" />
-          Biomarker highlights
+
+          {t.biomarkerHighlights}
         </CardTitle>
-        <CardDescription>
-          Your latest lab results and AI-powered insights.
-        </CardDescription>
+
+        <CardDescription>{t.biomarkerHighlightsDescription}</CardDescription>
       </CardHeader>
+
       <CardContent className="space-y-4">
         <AssistantSummaryCard
           summary={summary.summary}
@@ -391,19 +416,18 @@ function BiomarkerPanel({
           assistantActive={assistantSummary.activeSession}
           meta={meta}
         />
+
         {biomarkers.length === 0 ? (
           <CoachState
-            title="Track your first biomarker"
-            description="Log a recent lab result to track trends and get AI-powered alerts on important changes."
+            title={t.trackFirstBiomarker}
+            description={t.trackFirstBiomarkerDescription}
             action={{
-              label: "Log biomarker",
+              label: t.logBiomarker,
+
               to: href("/dashboard/biomarkers"),
             }}
           >
-            <AiTipBadge tone="warning">
-              Bring baseline labs from the last 90 days—Polaris will highlight
-              out-of-range values instantly.
-            </AiTipBadge>
+            <AiTipBadge tone="warning">{t.baselineLabsTip}</AiTipBadge>
           </CoachState>
         ) : (
           <ul className="space-y-3">
@@ -414,19 +438,24 @@ function BiomarkerPanel({
               >
                 <div>
                   <p className="font-medium text-sm">{marker.biomarker}</p>
+
                   <p className="text-muted-foreground text-xs">
-                    Observed {formatBiomarkerDate(marker.observedAt)}
+                    {t.observed} {formatBiomarkerDate(marker.observedAt)}
                   </p>
                 </div>
+
                 <div className="text-right">
                   <p
-                    className={`font-semibold ${marker.isFlagged ? "text-destructive" : ""}`}
+                    className={`font-semibold ${
+                      marker.isFlagged ? "text-destructive" : ""
+                    }`}
                   >
                     {marker.value} {marker.unit}
                   </p>
+
                   {(marker.referenceMin || marker.referenceMax) && (
                     <p className="text-muted-foreground text-xs">
-                      Range {marker.referenceMin ?? "-"}–
+                      {t.range} {marker.referenceMin ?? "-"}–
                       {marker.referenceMax ?? "-"}
                     </p>
                   )}
@@ -442,44 +471,69 @@ function BiomarkerPanel({
 
 function SelfReportPanel({
   selfReports,
+
   assistantSummary,
 }: {
   selfReports: PatientOverviewData["selfReportHighlights"];
+
   assistantSummary: PatientOverviewData["assistantSummary"];
 }) {
+  const t = useTranslations().dashboard.overview;
+
   const summary = useMemo(
     () => composeSelfReportSummary(selfReports),
+
     [selfReports],
   );
 
   const meta = useMemo(() => {
     const items: Array<{ label: string; value: string }> = [
       {
-        label: summary.entriesCount === 1 ? "entry logged" : "entries logged",
+        label: summary.entriesCount === 1 ? t.entryLogged : t.entriesLogged,
+
         value: String(summary.entriesCount),
       },
+
       {
         label:
           summary.categoriesCount === 1
-            ? "category tracked"
-            : "categories tracked",
+            ? t.categoryTracked
+            : t.categoriesTracked,
+
         value: String(summary.categoriesCount),
       },
     ];
+
     if (summary.highSeverityCount > 0) {
       items.push({
         label:
           summary.highSeverityCount === 1
-            ? "high severity note"
-            : "high severity notes",
+            ? t.highSeverityNote
+            : t.highSeverityNotes,
+
         value: String(summary.highSeverityCount),
       });
     }
+
     return items;
   }, [
     summary.categoriesCount,
+
     summary.entriesCount,
+
     summary.highSeverityCount,
+
+    t.categoriesTracked,
+
+    t.categoryTracked,
+
+    t.entriesLogged,
+
+    t.entryLogged,
+
+    t.highSeverityNote,
+
+    t.highSeverityNotes,
   ]);
 
   return (
@@ -487,12 +541,13 @@ function SelfReportPanel({
       <CardHeader>
         <CardTitle className="flex items-center gap-2 text-base">
           <NotebookPenIcon className="size-4" />
-          Self-reported notes
+
+          {t.selfReportedNotes}
         </CardTitle>
-        <CardDescription>
-          Your recent symptom entries and notes.
-        </CardDescription>
+
+        <CardDescription>{t.selfReportedNotesDescription}</CardDescription>
       </CardHeader>
+
       <CardContent className="space-y-4">
         <AssistantSummaryCard
           summary={summary.summary}
@@ -501,19 +556,18 @@ function SelfReportPanel({
           assistantActive={assistantSummary.activeSession}
           meta={meta}
         />
+
         {selfReports.length === 0 ? (
           <CoachState
-            title="Capture how you’re feeling"
-            description="Short daily notes help your care team see what’s working. Start with symptoms, mood, or medication effects."
+            title={t.captureHowYouFeel}
+            description={t.captureHowYouFeelDescription}
             action={{
-              label: "Add self report",
+              label: t.addSelfReport,
+
               to: href("/dashboard/self-reports"),
             }}
           >
-            <AiTipBadge tone="success">
-              Sharing a pattern with your support team? Tag your note so they
-              receive the update in their briefing.
-            </AiTipBadge>
+            <AiTipBadge tone="success">{t.sharingPatternTip}</AiTipBadge>
           </CoachState>
         ) : (
           <ul className="space-y-3">
@@ -524,15 +578,18 @@ function SelfReportPanel({
               >
                 <div className="flex items-center justify-between gap-4">
                   <p className="font-medium text-sm">{report.category}</p>
+
                   <p className="text-muted-foreground text-xs">
                     {formatSelfReportRecordedDate(report.recordedAt)}
                   </p>
                 </div>
+
                 {report.symptom && (
                   <p className="mt-1 text-muted-foreground text-xs">
-                    Symptom: {report.symptom}
+                    {t.symptom} {report.symptom}
                   </p>
                 )}
+
                 {report.notes && (
                   <p className="mt-2 text-sm leading-relaxed">{report.notes}</p>
                 )}
@@ -659,13 +716,12 @@ function OverviewSkeleton() {
 }
 
 function OverviewError() {
+  const t = useTranslations().dashboard.overview;
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Unable to load dashboard</CardTitle>
-        <CardDescription>
-          Please refresh the page or try again in a few moments.
-        </CardDescription>
+        <CardTitle>{t.unableToLoadDashboard}</CardTitle>
+        <CardDescription>{t.unableToLoadDashboardDescription}</CardDescription>
       </CardHeader>
     </Card>
   );

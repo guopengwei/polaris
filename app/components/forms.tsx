@@ -7,6 +7,7 @@ import type { buttonVariants } from "~/components/ui/button";
 import { Button } from "~/components/ui/button";
 import { Input } from "~/components/ui/input";
 import { Label } from "~/components/ui/label";
+import { useTranslations } from "~/lib/i18n/context";
 import { cn } from "~/lib/utils";
 
 export type ListOfErrors = Array<string | null | undefined> | null | undefined;
@@ -78,6 +79,9 @@ export function PasswordField({
   className,
 }: FormFieldProps) {
   const [isVisible, setIsVisible] = useState(false);
+  const {
+    common: { passwordField },
+  } = useTranslations();
   const fallbackId = useId();
   const id = inputProps.id || fallbackId;
   const errorId = errors?.length ? `${id}-error` : undefined;
@@ -101,7 +105,7 @@ export function PasswordField({
           size="icon"
           onClick={() => setIsVisible(!isVisible)}
           className="absolute inset-y-0 right-0 flex h-full items-center justify-center pr-3 text-muted-foreground/80 hover:bg-transparent"
-          aria-label={isVisible ? "Hide password" : "Show password"}
+          aria-label={isVisible ? passwordField.hide : passwordField.show}
           tabIndex={-1}
         >
           {isVisible ? (

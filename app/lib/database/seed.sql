@@ -1115,13 +1115,23 @@ INSERT INTO integration_dead_letters (
 INSERT INTO todo (
   id,
   title,
-  userId,
+  user_id,
+  patient_id,
+  created_by,
   completed,
-  createdAt
+  priority,
+  category,
+  created_at,
+  updated_at
 ) VALUES (
   1,
   'Review onboarding checklist',
   'nt2AZZSr3ci6OWUpEG38f7GZwUBJ01CZ',
+  'nt2AZZSr3ci6OWUpEG38f7GZwUBJ01CZ',
+  'nt2AZZSr3ci6OWUpEG38f7GZwUBJ01CZ',
   0,
+  'normal',
+  'other',
+  1704067200,
   1704067200
 );

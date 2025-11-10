@@ -81,6 +81,8 @@ import type { Route } from "./+types/documents.$documentId";
 type DocumentDetail = Awaited<ReturnType<typeof getPatientDocumentDetail>>;
 type DocumentDetailData = Exclude<DocumentDetail, null>;
 
+import { useTranslations } from "~/lib/i18n/context";
+
 export const meta: Route.MetaFunction = ({ data: loaderData }) => {
   const detail = loaderData as DocumentDetail | undefined;
   const title = detail?.document?.title ?? "Document";
@@ -88,10 +90,18 @@ export const meta: Route.MetaFunction = ({ data: loaderData }) => {
 };
 
 export const handle = {
-  breadcrumb: (loaderData: DocumentDetail | undefined) => {
-    const label = loaderData?.document?.title ?? "Document detail";
+  breadcrumb: (
+    loaderData: DocumentDetail | undefined,
+    t: (key: string) => string,
+  ) => {
+    const label =
+      loaderData?.document?.title ??
+      t("dashboard.documents.detail.documentDetail");
     return [
-      { label: "Documents", to: href("/dashboard/documents") },
+      {
+        label: t("dashboard.documents.detail.breadcrumb"),
+        to: href("/dashboard/documents"),
+      },
       { label },
     ];
   },
@@ -226,6 +236,7 @@ export default function DocumentDetailRoute({
 }: {
   loaderData: DocumentDetailData;
 }) {
+  const { documents: t } = useTranslations().dashboard;
   const { document, jobs, insight, auditTrail, entities, annotations } =
     loaderData;
   const retryFetcher = useFetcher<DocumentActionResponse>();
@@ -347,7 +358,7 @@ export default function DocumentDetailRoute({
         <Button variant="ghost" size="sm" asChild>
           <Link to={href("/dashboard/documents")} prefetch="intent">
             <ArrowLeftIcon className="mr-2 size-4" aria-hidden />
-            Back to documents
+            {t.detail.backToDocuments}
           </Link>
         </Button>
         <DocumentStatusBadge status={document.status} />
@@ -423,6 +434,7 @@ function DocumentPreviewPanel({
   documentUrl?: string;
   downloadUrl: string;
 }) {
+  const { detail: t } = useTranslations().dashboard.documents;
   const [viewMode, setViewMode] = useState<
     "summary" | "full-text" | "document"
   >("summary");
@@ -437,20 +449,24 @@ function DocumentPreviewPanel({
     }> = [
       {
         id: "summary",
-        label: "Summary",
+        label: t.assistantQuickTake,
         description: "Plain language insight",
       },
-      { id: "full-text", label: "Full text", description: "Clinical notes" },
+      {
+        id: "full-text",
+        label: t.fullText,
+        description: t.clinicalNotes,
+      },
     ];
     if (documentUrl) {
       modes.push({
         id: "document",
-        label: "Original",
-        description: "Inline viewer",
+        label: t.original,
+        description: t.inlineViewer,
       });
     }
     return modes;
-  }, [documentUrl]);
+  }, [documentUrl, t]);
   const highlightItems = useMemo(
     () => buildHighlightItems(highlights),
     [highlights],
@@ -518,7 +534,7 @@ function DocumentPreviewPanel({
           {documentTitle}
         </CardTitle>
         <CardDescription>
-          Uploaded {uploadedAt} · Source {sourceType}
+          {t.uploaded} {uploadedAt} · {t.source} {sourceType}
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
@@ -538,28 +554,28 @@ function DocumentPreviewPanel({
             <div className="rounded-lg border border-primary/30 bg-primary/5 p-4 text-primary text-sm">
               <div className="flex items-center gap-2 font-medium">
                 <SparklesIcon className="size-4" aria-hidden />
-                Assistant quick take
+                {t.assistantQuickTake}
               </div>
               {insightSummary ? (
                 <p className="mt-2 text-primary/90 leading-relaxed">
                   {insightSummary}
                 </p>
               ) : (
-                <p className="mt-2 text-primary/80">
-                  This document has not been summarised yet. Retry ingestion to
-                  generate a narrative view.
-                </p>
+                <p className="mt-2 text-primary/80">{t.notSummarized}</p>
               )}
               {tokenCount ? (
                 <p className="mt-2 text-primary/70 text-xs">
-                  {tokenCount.toLocaleString()} tokens processed
+                  {t.tokensProcessed.replace(
+                    "{count}",
+                    tokenCount.toLocaleString(),
+                  )}
                 </p>
               ) : null}
             </div>
             {highlightItems.length ? (
               <div className="rounded-lg border border-border/60 bg-muted/30 p-4 text-sm">
                 <p className="font-semibold text-foreground text-sm">
-                  Highlighted findings
+                  {t.highlightedFindings}
                 </p>
                 <ul className="mt-2 list-disc space-y-1 pl-5 text-muted-foreground text-sm">
                   {highlightItems.map((item) => (
@@ -577,8 +593,7 @@ function DocumentPreviewPanel({
               </pre>
             ) : (
               <div className="p-6 text-muted-foreground text-sm">
-                Structured text is not yet available for this document. Retry
-                ingestion once OCR has completed.
+                {t.structuredTextNotAvailable}
               </div>
             )}
           </div>
@@ -594,7 +609,7 @@ function DocumentPreviewPanel({
                 href={downloadUrl}
                 className="font-medium text-primary underline-offset-4 hover:underline"
               >
-                Download original
+                {t.downloadOriginal}
               </a>
             </div>
           </div>
@@ -610,32 +625,30 @@ function DocumentPreviewPanel({
               name="body"
               value={note}
               onChange={(event) => setNote(event.target.value)}
-              placeholder="Add a note or observation…"
+              placeholder={t.addNotePlaceholder}
               className="min-h-24 w-full rounded-md border border-border/70 bg-background px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60"
               maxLength={2000}
             />
             <div className="space-y-2">
               <label className="flex items-center justify-between font-medium text-muted-foreground text-xs">
-                <span>Context (optional)</span>
+                <span>{t.contextOptional}</span>
                 <button
                   type="button"
                   onClick={handleUseSelection}
                   className="rounded-full border border-border/60 px-2 py-1 text-[11px] text-muted-foreground uppercase tracking-wide transition hover:bg-muted/40"
                 >
-                  Use selected text
+                  {t.useSelectedText}
                 </button>
               </label>
               <textarea
                 name="excerpt"
                 value={excerptInput}
                 onChange={(event) => setExcerptInput(event.target.value)}
-                placeholder="Paste relevant excerpt or let Polaris capture a highlight."
+                placeholder={t.pasteExcerptPlaceholder}
                 className="min-h-16 w-full rounded-md border border-border/70 bg-background px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60"
                 maxLength={500}
               />
-              <p className="text-muted-foreground text-xs">
-                Max 500 characters. Selection is saved with your note.
-              </p>
+              <p className="text-muted-foreground text-xs">{t.maxCharacters}</p>
             </div>
             <div className="flex items-center justify-between gap-3">
               <div className="space-y-1 text-xs">
@@ -660,19 +673,16 @@ function DocumentPreviewPanel({
                 disabled={isSavingAnnotation}
                 className="min-w-28"
               >
-                {isSavingAnnotation ? "Saving…" : "Save note"}
+                {isSavingAnnotation ? t.saving : t.saveNote}
               </Button>
             </div>
           </annotationFetcher.Form>
           <div className="space-y-2">
             <p className="font-semibold text-foreground text-sm">
-              Notes & highlights
+              {t.notesAndHighlights}
             </p>
             {annotations.length === 0 ? (
-              <p className="text-muted-foreground text-sm">
-                No annotations yet. Capture takeaways or questions to discuss
-                with your care team.
-              </p>
+              <p className="text-muted-foreground text-sm">{t.noAnnotations}</p>
             ) : (
               <ul className="space-y-3">
                 {annotations.map((annotation) => (
@@ -687,7 +697,7 @@ function DocumentPreviewPanel({
                     ) : null}
                     <p className="mt-2 text-foreground">{annotation.body}</p>
                     <p className="mt-2 text-muted-foreground text-xs">
-                      Added{" "}
+                      {t.added}{" "}
                       {formatDistanceToNowStrict(
                         parseISO(annotation.createdAt),
                         {
@@ -725,18 +735,19 @@ function DocumentSummaryPanel({
   deleteFetcher: FetcherWithComponents<DocumentMutationResponse>;
   downloadUrl: string;
 }) {
+  const { detail: t } = useTranslations().dashboard.documents;
   const archivedDisplay = document.archivedAt
     ? format(parseISO(document.archivedAt), "PPP p")
     : null;
   const nextPriority = document.priority === "high" ? "standard" : "high";
   const priorityLabel =
     document.priority === "high"
-      ? "Return to standard priority"
-      : "Escalate to high priority";
+      ? t.returnToStandardPriority
+      : t.escalateToHighPriority;
   const priorityHelp =
     document.priority === "high"
-      ? "Standard priority routes the document through the usual batch queue."
-      : "High priority moves the document to the expedited queue.";
+      ? t.standardPriorityDescription
+      : t.highPriorityDescription;
   const isRetrying = retryFetcher.state !== "idle";
   const isUpdatingPriority = priorityFetcher.state !== "idle";
   const isSavingMetadata = metadataFetcher.state !== "idle";
@@ -767,46 +778,46 @@ function DocumentSummaryPanel({
       <CardHeader>
         <CardTitle className="flex items-center gap-2 text-base">
           <CalendarClockIcon className="size-4" />
-          Document metadata
+          {t.documentMetadata}
         </CardTitle>
-        <CardDescription>Operational details and tracking.</CardDescription>
+        <CardDescription>{t.operationalDetails}</CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
         <div className="flex flex-wrap items-center gap-2">
           <Badge variant="outline" className="uppercase tracking-wide">
-            {document.priority} priority
+            {document.priority} {t.priority}
           </Badge>
           <Badge variant="outline" className="uppercase tracking-wide">
-            v{document.version}
+            {t.version.replace("{version}", document.version.toString())}
           </Badge>
         </div>
         <div className="grid gap-3 text-sm">
-          <MetadataItem label="Uploaded" value={uploadedAt} />
+          <MetadataItem label={t.uploadedLabel} value={uploadedAt} />
           <MetadataItem
-            label="Checksum"
+            label={t.checksum}
             value={document.checksum.slice(0, 12)}
           />
-          <MetadataItem label="Last update" value={lastTouched} />
+          <MetadataItem label={t.lastUpdate} value={lastTouched} />
           {archivedDisplay ? (
-            <MetadataItem label="Archived" value={archivedDisplay} />
+            <MetadataItem label={t.archived} value={archivedDisplay} />
           ) : null}
         </div>
         <div className="flex flex-wrap gap-2">
           <Button variant="secondary" size="sm" asChild>
             <a href={downloadUrl} download>
               <DownloadIcon className="mr-2 size-4" />
-              Download original
+              {t.downloadOriginalButton}
             </a>
           </Button>
           <Button variant="outline" size="sm" asChild>
             <a href={inlineUrl} target="_blank" rel="noreferrer">
-              Open in new tab
+              {t.openInNewTab}
             </a>
           </Button>
         </div>
 
         <section className="space-y-3 rounded-lg border border-border/70 bg-muted/20 p-4">
-          <p className="font-semibold text-sm">Document details</p>
+          <p className="font-semibold text-sm">{t.documentDetails}</p>
           <metadataFetcher.Form
             method="PATCH"
             action={`/api/documents/${document.id}`}
@@ -814,30 +825,30 @@ function DocumentSummaryPanel({
           >
             <div className="space-y-1">
               <Label htmlFor={titleInputId} className="text-xs uppercase">
-                Title
+                {t.titleLabel}
               </Label>
               <Input
                 id={titleInputId}
                 name="title"
                 value={titleValue ?? ""}
                 onChange={(event) => setTitleValue(event.target.value)}
-                placeholder="e.g. MRI report"
+                placeholder={t.titlePlaceholder}
               />
             </div>
             <div className="space-y-1">
               <Label htmlFor={typeInputId} className="text-xs uppercase">
-                Document type
+                {t.documentTypeLabel}
               </Label>
               <Input
                 id={typeInputId}
                 name="documentType"
                 value={typeValue ?? ""}
                 onChange={(event) => setTypeValue(event.target.value)}
-                placeholder="Lab result, imaging, referral…"
+                placeholder={t.documentTypePlaceholder}
               />
             </div>
             <Button type="submit" size="sm" disabled={isSavingMetadata}>
-              {isSavingMetadata ? "Saving…" : "Save changes"}
+              {isSavingMetadata ? t.saving : t.saveChanges}
             </Button>
           </metadataFetcher.Form>
         </section>
@@ -853,11 +864,10 @@ function DocumentSummaryPanel({
                 className="justify-start gap-2"
                 disabled={isRetrying}
               >
-                {isRetrying ? "Re-queuing…" : "Retry ingestion"}
+                {isRetrying ? t.requeuing : t.retryIngestion}
               </Button>
               <p className="text-muted-foreground text-xs">
-                Re-sends this document to the ingestion queue. Use if it is
-                stuck in processing or recently failed.
+                {t.retryIngestionDescription}
               </p>
             </retryFetcher.Form>
             {retryFetcher.data ? (
@@ -883,7 +893,7 @@ function DocumentSummaryPanel({
                 className="justify-start gap-2"
                 disabled={isUpdatingPriority}
               >
-                {isUpdatingPriority ? "Updating…" : priorityLabel}
+                {isUpdatingPriority ? t.updating : priorityLabel}
               </Button>
               <p className="text-muted-foreground text-xs">{priorityHelp}</p>
             </priorityFetcher.Form>
@@ -904,9 +914,9 @@ function DocumentSummaryPanel({
         <div className="rounded-lg border border-destructive/30 bg-destructive/5 p-4 text-sm">
           <div className="flex items-center justify-between">
             <div>
-              <p className="font-semibold text-destructive">Danger zone</p>
+              <p className="font-semibold text-destructive">{t.dangerZone}</p>
               <p className="text-destructive/80 text-xs">
-                Deleting removes this document and associated insights.
+                {t.dangerZoneDescription}
               </p>
             </div>
             <AlertDialog
@@ -921,20 +931,19 @@ function DocumentSummaryPanel({
                   className="border-destructive/40 text-destructive hover:bg-destructive/10"
                 >
                   <Trash className="mr-2 size-4" />
-                  Delete document
+                  {t.deleteDocument}
                 </Button>
               </AlertDialogTrigger>
               <AlertDialogContent>
                 <AlertDialogHeader>
-                  <AlertDialogTitle>Delete this document?</AlertDialogTitle>
+                  <AlertDialogTitle>{t.deleteDocumentTitle}</AlertDialogTitle>
                   <AlertDialogDescription>
-                    This action cannot be undone. The original file,
-                    annotations, and AI insights will be removed.
+                    {t.deleteDocumentDescription}
                   </AlertDialogDescription>
                 </AlertDialogHeader>
                 <AlertDialogFooter>
                   <AlertDialogCancel disabled={isDeletingDocument}>
-                    Cancel
+                    {t.cancel}
                   </AlertDialogCancel>
                   <AlertDialogAction
                     className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
@@ -946,7 +955,7 @@ function DocumentSummaryPanel({
                       })
                     }
                   >
-                    {isDeletingDocument ? "Deleting…" : "Delete"}
+                    {isDeletingDocument ? t.deleting : t.delete}
                   </AlertDialogAction>
                 </AlertDialogFooter>
               </AlertDialogContent>
@@ -978,6 +987,7 @@ function MetadataItem({
 }
 
 function InsightCard({ insight }: { insight: DocumentDetailData["insight"] }) {
+  const { detail: t } = useTranslations().dashboard.documents;
   const highlightItems = insight?.highlights
     ? buildHighlightItems(insight.highlights)
     : [];
@@ -985,17 +995,13 @@ function InsightCard({ insight }: { insight: DocumentDetailData["insight"] }) {
     <Card className="h-full">
       <CardHeader>
         <CardTitle className="flex items-center gap-2 text-base">
-          <SparklesIcon className="size-4" /> AI insight
+          <SparklesIcon className="size-4" /> {t.aiInsight}
         </CardTitle>
-        <CardDescription>
-          Summaries generated from the enriched document contents.
-        </CardDescription>
+        <CardDescription>{t.summariesGenerated}</CardDescription>
       </CardHeader>
       <CardContent className="space-y-3 text-sm">
         {!insight ? (
-          <p className="text-muted-foreground">
-            This document has not been processed by the assistant yet.
-          </p>
+          <p className="text-muted-foreground">{t.notProcessed}</p>
         ) : (
           <>
             {insight.summary && (
@@ -1009,7 +1015,10 @@ function InsightCard({ insight }: { insight: DocumentDetailData["insight"] }) {
               </ul>
             ) : null}
             <p className="text-muted-foreground text-xs">
-              Tokens processed: {insight.tokenCount ?? 0}
+              {t.tokensProcessedLabel.replace(
+                "{count}",
+                (insight.tokenCount ?? 0).toString(),
+              )}
             </p>
           </>
         )}
@@ -1019,30 +1028,27 @@ function InsightCard({ insight }: { insight: DocumentDetailData["insight"] }) {
 }
 
 function JobHistory({ jobs }: { jobs: DocumentDetailData["jobs"] }) {
+  const { detail: t } = useTranslations().dashboard.documents;
   return (
     <Card className="h-full">
       <CardHeader>
         <CardTitle className="flex items-center gap-2 text-base">
-          <ListChecksIcon className="size-4" /> Processing history
+          <ListChecksIcon className="size-4" /> {t.processingHistory}
         </CardTitle>
-        <CardDescription>
-          Queue attempts, retries, and error information.
-        </CardDescription>
+        <CardDescription>{t.queueAttempts}</CardDescription>
       </CardHeader>
       <CardContent>
         {jobs.length === 0 ? (
-          <p className="text-muted-foreground text-sm">
-            No jobs have been recorded for this document yet.
-          </p>
+          <p className="text-muted-foreground text-sm">{t.noJobs}</p>
         ) : (
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Queued</TableHead>
-                <TableHead>Status</TableHead>
-                <TableHead>Attempts</TableHead>
-                <TableHead>Completed</TableHead>
-                <TableHead>Error</TableHead>
+                <TableHead>{t.queued}</TableHead>
+                <TableHead>{t.status}</TableHead>
+                <TableHead>{t.attempts}</TableHead>
+                <TableHead>{t.completed}</TableHead>
+                <TableHead>{t.error}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -1082,19 +1088,16 @@ function EntitiesCard({
 }: {
   entities: DocumentDetailData["entities"];
 }) {
+  const { detail: t } = useTranslations().dashboard.documents;
   return (
     <Card className="h-full">
       <CardHeader>
-        <CardTitle className="text-base">Extracted entities</CardTitle>
-        <CardDescription>
-          Structured values captured during analysis.
-        </CardDescription>
+        <CardTitle className="text-base">{t.extractedEntities}</CardTitle>
+        <CardDescription>{t.structuredValues}</CardDescription>
       </CardHeader>
       <CardContent className="space-y-4 text-sm">
         {entities.length === 0 ? (
-          <p className="text-muted-foreground">
-            No structured entities were extracted.
-          </p>
+          <p className="text-muted-foreground">{t.noEntities}</p>
         ) : (
           <>
             <div className="flex flex-wrap gap-2">
@@ -1113,9 +1116,9 @@ function EntitiesCard({
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Type</TableHead>
-                  <TableHead>Value</TableHead>
-                  <TableHead>Confidence</TableHead>
+                  <TableHead>{t.type}</TableHead>
+                  <TableHead>{t.value}</TableHead>
+                  <TableHead>{t.confidence}</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -1148,6 +1151,7 @@ function RevisionHistoryCard({
   auditTrail: DocumentDetailData["auditTrail"];
   documentId: string;
 }) {
+  const { detail: t } = useTranslations().dashboard.documents;
   return (
     <Card className="h-full">
       <CardHeader>
@@ -1155,24 +1159,20 @@ function RevisionHistoryCard({
           <div>
             <CardTitle className="flex items-center gap-2 text-base">
               <HistoryIcon className="size-4" />
-              Revision history
+              {t.revisionHistory}
             </CardTitle>
-            <CardDescription>
-              Logged actions and version events for this document.
-            </CardDescription>
+            <CardDescription>{t.loggedActions}</CardDescription>
           </div>
           <Button variant="outline" size="sm" asChild>
             <a href={`/api/documents/${documentId}/export?format=csv`} download>
-              Export audit (CSV)
+              {t.exportAudit}
             </a>
           </Button>
         </div>
       </CardHeader>
       <CardContent className="space-y-4 text-sm">
         {auditTrail.length === 0 ? (
-          <p className="text-muted-foreground">
-            No revision events recorded yet.
-          </p>
+          <p className="text-muted-foreground">{t.noRevisions}</p>
         ) : (
           <ol className="relative space-y-4 border-border/60 border-s pl-5">
             {auditTrail.map((entry) => (

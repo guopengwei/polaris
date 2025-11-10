@@ -133,7 +133,7 @@ async function queueTodoReminderEmail(
   recipientFirstName: string,
   todoData: TodoReminderData,
   template: "todo_created" | "todo_due_soon" | "todo_due_urgent",
-  env?: Env,
+  _env?: Env,
 ) {
   // Check if notifications are enabled for this user
   const hasNotificationsEnabled =

@@ -6,6 +6,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "~/components/ui/dropdown-menu";
+import { useTranslations } from "~/lib/i18n/context";
 import { cn } from "~/lib/utils";
 
 interface TodoFiltersProps {
@@ -19,32 +20,6 @@ interface TodoFiltersProps {
   onCategoryChange: (category: string | undefined) => void;
 }
 
-const filters = [
-  { value: "all" as const, label: "All Tasks" },
-  { value: "overdue" as const, label: "Overdue" },
-  { value: "today" as const, label: "Due Today" },
-  { value: "week" as const, label: "This Week" },
-  { value: "completed" as const, label: "Completed" },
-];
-
-const priorities = [
-  { value: undefined, label: "All Priorities" },
-  { value: "urgent", label: "Urgent" },
-  { value: "high", label: "High" },
-  { value: "normal", label: "Normal" },
-  { value: "low", label: "Low" },
-];
-
-const categories = [
-  { value: undefined, label: "All Categories" },
-  { value: "medication", label: "Medication" },
-  { value: "appointment", label: "Appointment" },
-  { value: "exercise", label: "Exercise" },
-  { value: "diet", label: "Diet" },
-  { value: "lab_work", label: "Lab Work" },
-  { value: "other", label: "Other" },
-];
-
 export function TodoFilters({
   currentFilter,
   onFilterChange,
@@ -53,12 +28,42 @@ export function TodoFilters({
   currentCategory,
   onCategoryChange,
 }: TodoFiltersProps) {
+  const {
+    todos: { filters: t },
+  } = useTranslations();
+
+  const filters = [
+    { value: "all" as const, label: t.allTasks },
+    { value: "overdue" as const, label: t.overdue },
+    { value: "today" as const, label: t.dueToday },
+    { value: "week" as const, label: t.thisWeek },
+    { value: "completed" as const, label: t.completed },
+  ];
+
+  const priorities = [
+    { value: undefined, label: t.allPriorities },
+    { value: "urgent", label: t.urgent },
+    { value: "high", label: t.high },
+    { value: "normal", label: t.normal },
+    { value: "low", label: t.low },
+  ];
+
+  const categories = [
+    { value: undefined, label: t.allCategories },
+    { value: "medication", label: t.medication },
+    { value: "appointment", label: t.appointment },
+    { value: "exercise", label: t.exercise },
+    { value: "diet", label: t.diet },
+    { value: "lab_work", label: t.labWork },
+    { value: "other", label: t.other },
+  ];
+
   const selectedPriorityLabel =
     priorities.find((p) => p.value === currentPriority)?.label ||
-    "All Priorities";
+    t.allPriorities;
   const selectedCategoryLabel =
     categories.find((c) => c.value === currentCategory)?.label ||
-    "All Categories";
+    t.allCategories;
 
   return (
     <div className="flex flex-wrap items-center gap-2">

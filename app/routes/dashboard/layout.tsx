@@ -11,12 +11,16 @@ import { SidebarInset, SidebarProvider } from "~/components/ui/sidebar";
 import { isCaregiverRole } from "~/lib/constants/roles";
 import { db } from "~/lib/database/db.server";
 import { patientCaregivers, patientProfiles } from "~/lib/database/schema";
+import { useTranslations } from "~/lib/i18n/context";
 import { getAssistantSummary } from "~/lib/services/patient-dashboard.server";
 import { requireUser } from "~/middlewares/auth-guard";
 import type { Route } from "./+types/layout";
 
 export const handle = {
-  breadcrumb: () => ({ label: "Dashboard", to: href("/dashboard") }),
+  breadcrumb: (t: (key: string) => string) => ({
+    label: t("dashboard.title"),
+    to: href("/dashboard"),
+  }),
 };
 
 export async function loader({ request }: Route.LoaderArgs) {
@@ -63,27 +67,28 @@ export async function loader({ request }: Route.LoaderArgs) {
 }
 
 export default function DashboardLayout({ loaderData }: Route.ComponentProps) {
+  const { dashboard: t } = useTranslations();
   const { user } = loaderData;
 
   const quickActions = useMemo(
     () => [
       {
-        label: "Upload document",
+        label: t.uploadDocument,
         to: href("/dashboard/documents"),
         icon: <UploadCloudIcon className="size-4" aria-hidden />,
       },
       {
-        label: "Review timeline",
+        label: t.reviewTimeline,
         to: href("/dashboard/timeline"),
         icon: <CalendarClockIcon className="size-4" aria-hidden />,
       },
       {
-        label: "Invite support team member",
+        label: t.inviteSupportTeam,
         to: href("/dashboard/caregivers"),
         icon: <UsersIcon className="size-4" aria-hidden />,
       },
     ],
-    [],
+    [t],
   );
 
   // Caregiver layout
@@ -134,7 +139,7 @@ export default function DashboardLayout({ loaderData }: Route.ComponentProps) {
       <PatientSidebar profile={profile} />
       <SidebarInset>
         <PatientHeader
-          greeting={`Hi, ${preferredName}!`}
+          greeting={t.greeting.replace("{preferredName}", preferredName)}
           assistantActive={assistant?.active ?? false}
           lastAssistantSession={assistant?.lastSessionAt}
           assistantPrompts={assistant?.promptsThisWeek ?? 0}

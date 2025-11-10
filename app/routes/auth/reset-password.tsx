@@ -8,6 +8,7 @@ import { LoadingButton, PasswordField } from "~/components/forms";
 import { useIsPending } from "~/hooks/use-is-pending";
 import { authClient } from "~/lib/auth/auth.client";
 import { AppInfo } from "~/lib/config";
+import { useTranslations } from "~/lib/i18n/context";
 import { resetPasswordSchema } from "~/lib/validations/auth";
 import type { Route } from "./+types/reset-password";
 
@@ -46,6 +47,9 @@ export async function clientAction({ request }: Route.ClientActionArgs) {
 export default function ResetPasswordRoute({
   loaderData: { token },
 }: Route.ComponentProps) {
+  const {
+    auth: { common: authCommon, resetPassword },
+  } = useTranslations();
   const [form, fields] = useForm({
     onValidate({ formData }) {
       return parseWithZod(formData, { schema: resetPasswordSchema });
@@ -60,35 +64,35 @@ export default function ResetPasswordRoute({
 
   return (
     <AuthLayout
-      title="Reset your password"
-      description="Enter your new password below, minimum 8 characters, maximum 32 characters."
+      title={resetPassword.title}
+      description={resetPassword.description}
     >
       <Form method="post" className="grid gap-4" {...getFormProps(form)}>
         <input type="hidden" name="token" value={token} />
         <PasswordField
-          labelProps={{ children: "New Password" }}
+          labelProps={{ children: authCommon.newPasswordLabel }}
           inputProps={{
             ...getInputProps(fields.newPassword, { type: "password" }),
           }}
           errors={fields.newPassword.errors}
         />
         <PasswordField
-          labelProps={{ children: "Confirm New Password" }}
+          labelProps={{ children: authCommon.confirmPasswordLabel }}
           inputProps={{
             ...getInputProps(fields.confirmPassword, { type: "password" }),
           }}
           errors={fields.confirmPassword.errors}
         />
         <LoadingButton
-          buttonText="Reset Password"
-          loadingText="Resetting password..."
+          buttonText={resetPassword.button}
+          loadingText={resetPassword.buttonLoading}
           isPending={isPending}
         />
       </Form>
 
       <div className="text-center text-sm">
         <Link to="/auth/sign-in" className="text-primary hover:underline">
-          ← Back to sign in
+          {authCommon.backToSignIn}
         </Link>
       </div>
     </AuthLayout>

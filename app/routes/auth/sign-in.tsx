@@ -14,6 +14,7 @@ import { InputField, LoadingButton, PasswordField } from "~/components/forms";
 import { Button } from "~/components/ui/button";
 import { authClient } from "~/lib/auth/auth.client";
 import { AppInfo, SOCIAL_PROVIDER_CONFIGS } from "~/lib/config";
+import { useTranslations } from "~/lib/i18n/context";
 import { signInSchema } from "~/lib/validations/auth";
 import type { Route } from "./+types/sign-in";
 
@@ -67,6 +68,9 @@ export async function clientAction({ request }: Route.ClientActionArgs) {
 }
 
 export default function SignInRoute() {
+  const {
+    auth: { common: authCommon, signIn },
+  } = useTranslations();
   const [form, fields] = useForm({
     onValidate({ formData }) {
       return parseWithZod(formData, { schema: signInSchema });
@@ -86,23 +90,19 @@ export default function SignInRoute() {
   const isSignInPending = isPending("sign-in");
 
   return (
-    <AuthLayout
-      title="Sign in to your account"
-      description="Welcome back! Please sign in to continue."
-    >
+    <AuthLayout title={signIn.title} description={signIn.description}>
       {requiresReauth && (
         <div className="mb-4 rounded-md border border-amber-300 bg-amber-50 p-3 text-amber-900 text-sm">
-          Your session expired for a sensitive action. Please sign in again to
-          continue.
+          {authCommon.sessionExpired}
         </div>
       )}
       {/* Sign in form */}
       <Form method="post" className="grid gap-4" {...getFormProps(form)}>
         <InputField
-          labelProps={{ children: "Email" }}
+          labelProps={{ children: authCommon.emailLabel }}
           inputProps={{
             ...getInputProps(fields.email, { type: "email" }),
-            placeholder: "john@doe.com",
+            placeholder: authCommon.emailPlaceholder,
             autoComplete: "email",
             enterKeyHint: "next",
           }}
@@ -113,19 +113,19 @@ export default function SignInRoute() {
             className: "flex items-center justify-between",
             children: (
               <>
-                <span>Password</span>
+                <span>{authCommon.passwordLabel}</span>
                 <Link
                   to="/auth/forget-password"
                   className="font-normal text-muted-foreground hover:underline"
                 >
-                  Forgot your password?
+                  {authCommon.forgotPasswordLink}
                 </Link>
               </>
             ),
           }}
           inputProps={{
             ...getInputProps(fields.password, { type: "password" }),
-            placeholder: "••••••••••",
+            placeholder: authCommon.passwordPlaceholder,
             autoComplete: "current-password",
             enterKeyHint: "done",
           }}
@@ -134,15 +134,15 @@ export default function SignInRoute() {
         <input type="hidden" name="provider" value="sign-in" />
         <input type="hidden" name="redirectTo" value={redirectTarget} />
         <LoadingButton
-          buttonText="Sign In"
-          loadingText="Signing in..."
+          buttonText={signIn.button}
+          loadingText={signIn.buttonLoading}
           isPending={isSignInPending}
         />
       </Form>
 
       <div className="relative text-center text-xs after:absolute after:inset-0 after:top-1/2 after:z-0 after:flex after:items-center after:border-border after:border-t">
         <span className="relative z-10 bg-background px-2 text-muted-foreground">
-          Or continue with
+          {authCommon.orContinue}
         </span>
       </div>
 
@@ -160,7 +160,10 @@ export default function SignInRoute() {
               >
                 <config.icon className="size-4" />
                 <span>
-                  Login with <span className="capitalize">{config.name}</span>
+                  {authCommon.socialLoginWith.replace(
+                    "{provider}",
+                    config.name,
+                  )}
                 </span>
               </Button>
             </Form>
@@ -170,9 +173,9 @@ export default function SignInRoute() {
 
       {/* Sign up */}
       <div className="text-center text-sm">
-        Don&apos;t have an account?{" "}
+        {signIn.noAccount}{" "}
         <Link to="/auth/sign-up" className="text-primary hover:underline">
-          Sign up
+          {signIn.noAccountCta}
         </Link>
       </div>
     </AuthLayout>

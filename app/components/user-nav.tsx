@@ -16,10 +16,12 @@ import {
 } from "~/components/ui/dropdown-menu";
 import { useAuthUser } from "~/hooks/use-auth-user";
 import { getRoleDisplayName, isValidUserRole } from "~/lib/constants/roles";
+import { useTranslations } from "~/lib/i18n/context";
 import { getAvatarUrl } from "~/lib/utils";
 import { Button } from "./ui/button";
 
 export function UserNav() {
+  const { userNav: t } = useTranslations();
   const { user } = useAuthUser();
   const navigate = useNavigate();
   const submit = useSubmit();
@@ -70,7 +72,7 @@ export function UserNav() {
           }}
         >
           <HomeIcon />
-          Home Page
+          {t.homePage}
         </DropdownMenuItem>
         <DropdownMenuItem
           onClick={() => {
@@ -78,7 +80,7 @@ export function UserNav() {
           }}
         >
           <UserCogIcon />
-          Account Settings
+          {t.accountSettings}
         </DropdownMenuItem>
         {user.role === "admin" && (
           <DropdownMenuItem
@@ -87,7 +89,7 @@ export function UserNav() {
             }}
           >
             <CircleGaugeIcon />
-            Admin Panel
+            {t.adminPanel}
           </DropdownMenuItem>
         )}
         <DropdownMenuSeparator />
@@ -99,7 +101,7 @@ export function UserNav() {
           }}
         >
           <LogOutIcon />
-          Log out
+          {t.logout}
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>

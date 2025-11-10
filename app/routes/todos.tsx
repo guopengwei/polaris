@@ -26,6 +26,7 @@ import {
   todo,
   user,
 } from "~/lib/database/schema";
+import { useTranslations } from "~/lib/i18n/context";
 import { formatDate } from "~/lib/utils";
 import { todoSchema } from "~/lib/validations/todo";
 import { requireUser } from "~/middlewares/auth-guard";
@@ -211,6 +212,7 @@ export default function TodosRoute({
   loaderData: { todos, currentUserId },
   actionData,
 }: Route.ComponentProps) {
+  const { todos: t } = useTranslations();
   const [searchParams, setSearchParams] = useSearchParams();
   const [isDialogOpen, setIsDialogOpen] = useState(false);
 
@@ -278,7 +280,7 @@ export default function TodosRoute({
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="font-semibold text-base">Tasks</h1>
+          <h1 className="font-semibold text-base">{t.title}</h1>
           <p className="text-muted-foreground text-sm">
             {formatDate(new Date(), "MMMM d, yyyy")}
           </p>
@@ -288,15 +290,13 @@ export default function TodosRoute({
           <DialogTrigger asChild>
             <Button size="sm">
               <Plus className="mr-2 h-4 w-4" />
-              Add Task
+              {t.addTask}
             </Button>
           </DialogTrigger>
           <DialogContent className="sm:max-w-[500px]">
             <DialogHeader>
-              <DialogTitle>Create New Task</DialogTitle>
-              <DialogDescription>
-                Add a new task with details, priority, and due date.
-              </DialogDescription>
+              <DialogTitle>{t.createTaskTitle}</DialogTitle>
+              <DialogDescription>{t.createTaskDescription}</DialogDescription>
             </DialogHeader>
             <TodoForm patientId={currentUserId} actionData={actionData} />
           </DialogContent>
@@ -334,9 +334,9 @@ export default function TodosRoute({
 
       {filteredTodos.length === 0 ? (
         <div className="flex flex-col items-center justify-center rounded-lg border border-dashed p-12 text-center">
-          <p className="text-muted-foreground text-sm">No tasks found</p>
+          <p className="text-muted-foreground text-sm">{t.noTasksFound}</p>
           <p className="text-muted-foreground text-xs">
-            Try adjusting your filters or create a new task.
+            {t.noTasksFoundDetail}
           </p>
         </div>
       ) : (

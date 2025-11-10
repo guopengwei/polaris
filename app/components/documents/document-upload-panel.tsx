@@ -198,7 +198,7 @@ export function DocumentUploadPanel({
     [queueFiles],
   );
 
-  const handleDrag = useCallback((event: DragEvent<HTMLDivElement>) => {
+  const handleDrag = useCallback((event: DragEvent<HTMLButtonElement>) => {
     event.preventDefault();
     event.stopPropagation();
     if (event.type === "dragenter" || event.type === "dragover") {
@@ -209,7 +209,7 @@ export function DocumentUploadPanel({
   }, []);
 
   const handleDrop = useCallback(
-    (event: DragEvent<HTMLDivElement>) => {
+    (event: DragEvent<HTMLButtonElement>) => {
       event.preventDefault();
       event.stopPropagation();
       setIsDragging(false);
@@ -224,10 +224,9 @@ export function DocumentUploadPanel({
 
   return (
     <section className="space-y-4 rounded-lg border border-border/60 bg-muted/10 p-4">
-      <div
-        role="button"
-        tabIndex={0}
-        className={`rounded-lg border-2 border-dashed p-6 text-center transition ${
+      <button
+        type="button"
+        className={`w-full rounded-lg border-2 border-dashed p-6 text-center transition ${
           isDragging
             ? "border-primary bg-primary/5"
             : "border-border/70 bg-background"
@@ -237,12 +236,6 @@ export function DocumentUploadPanel({
         onDragLeave={handleDrag}
         onDrop={handleDrop}
         onClick={() => inputRef.current?.click()}
-        onKeyDown={(e) => {
-          if (e.key === "Enter" || e.key === " ") {
-            e.preventDefault();
-            inputRef.current?.click();
-          }
-        }}
       >
         <input
           ref={inputRef}
@@ -266,7 +259,7 @@ export function DocumentUploadPanel({
         <p className="mt-2 text-muted-foreground text-xs">
           Accepts PDF, JPEG, PNG, DOCX · up to {MAX_FILE_SIZE_MB}MB each
         </p>
-      </div>
+      </button>
 
       <div className="grid gap-4 text-sm md:grid-cols-2">
         <div className="flex items-start gap-3 rounded-lg border border-border/50 bg-background p-3">

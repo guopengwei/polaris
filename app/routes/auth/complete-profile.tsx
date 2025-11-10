@@ -19,6 +19,7 @@ import {
   type SignUpRole,
   signUpRoleSchema,
 } from "~/lib/constants/roles";
+import { useTranslations } from "~/lib/i18n/context";
 
 const completeProfileSchema = z.object({
   role: signUpRoleSchema,
@@ -96,6 +97,9 @@ export default function CompleteProfileRoute({
 }: {
   loaderData: LoaderData;
 }) {
+  const {
+    auth: { completeProfile, signUp },
+  } = useTranslations();
   const { user, defaultRole } = loaderData;
   const [form, fields] = useForm({
     defaultValue: { role: defaultRole },
@@ -108,18 +112,17 @@ export default function CompleteProfileRoute({
 
   return (
     <AuthLayout
-      title={`Hi ${user.name}, let’s personalize Polaris`}
-      description="Tell us if you’re the patient or part of their support team so we can tailor the dashboard."
+      title={completeProfile.titleTemplate.replace("{name}", user.name)}
+      description={completeProfile.description}
     >
       <Form method="post" className="grid gap-4" {...getFormProps(form)}>
         <ErrorList errors={form.errors} />
         <fieldset className="grid gap-3 rounded-lg border border-border/60 bg-card/80 px-4 py-4">
           <legend className="font-semibold text-sm">
-            Select the role that fits you best
+            {completeProfile.roleLegend}
           </legend>
           <p className="-mt-2 text-muted-foreground text-xs">
-            Support Team includes family, friends, and health professionals
-            helping manage care.
+            {completeProfile.roleHelper}
           </p>
           <div className="grid gap-2 md:grid-cols-2">
             {SIGN_UP_ROLE_OPTIONS.map((option) => {
@@ -128,6 +131,7 @@ export default function CompleteProfileRoute({
                 value: option.value,
               });
               const id = `${inputProps.id}-${option.value}`;
+              const copy = signUp.roles[option.value];
 
               return (
                 <label
@@ -137,9 +141,9 @@ export default function CompleteProfileRoute({
                 >
                   <input {...inputProps} id={id} className="peer sr-only" />
                   <div className="flex flex-1 flex-col gap-1">
-                    <span className="font-medium text-sm">{option.label}</span>
+                    <span className="font-medium text-sm">{copy.label}</span>
                     <span className="text-muted-foreground text-xs leading-relaxed">
-                      {option.description}
+                      {copy.description}
                     </span>
                   </div>
                   <span className="pointer-events-none mt-1 grid size-6 place-items-center rounded-full border border-border/80 bg-background font-semibold text-transparent text-xs transition peer-checked:border-primary peer-checked:bg-primary peer-checked:text-background peer-focus-visible:border-primary peer-focus-visible:ring-2 peer-focus-visible:ring-primary/30">
@@ -152,8 +156,8 @@ export default function CompleteProfileRoute({
           <ErrorList errors={fields.role.errors} />
         </fieldset>
         <LoadingButton
-          buttonText="Save and continue"
-          loadingText="Updating role..."
+          buttonText={completeProfile.button}
+          loadingText={completeProfile.buttonLoading}
           isPending={isPending}
         />
       </Form>

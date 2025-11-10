@@ -1,4 +1,5 @@
 import { ErrorDisplay } from "~/components/error-boundary";
+import { useTranslations } from "~/lib/i18n/context";
 import type { Route } from "./+types/not-found";
 
 export const meta: Route.MetaFunction = () => [{ title: "Not Found" }];
@@ -16,10 +17,6 @@ export default function NotFound() {
 }
 
 export function ErrorBoundary() {
-  return (
-    <ErrorDisplay
-      message="Oops! Page Not Found."
-      detail="It seems like the page you're looking for does not exist or might have been removed."
-    />
-  );
+  const { notFound } = useTranslations();
+  return <ErrorDisplay message={notFound.message} detail={notFound.detail} />;
 }

@@ -8,6 +8,7 @@ import { InputField, LoadingButton } from "~/components/forms";
 import { useIsPending } from "~/hooks/use-is-pending";
 import { authClient } from "~/lib/auth/auth.client";
 import { AppInfo } from "~/lib/config";
+import { useTranslations } from "~/lib/i18n/context";
 import { forgetPasswordSchema } from "~/lib/validations/auth";
 import type { Route } from "./+types/forget-password";
 
@@ -34,6 +35,9 @@ export async function clientAction({ request }: Route.ClientActionArgs) {
 }
 
 export default function ForgetPasswordRoute() {
+  const {
+    auth: { common: authCommon, forgotPassword },
+  } = useTranslations();
   const [form, fields] = useForm({
     onValidate({ formData }) {
       return parseWithZod(formData, { schema: forgetPasswordSchema });
@@ -48,28 +52,28 @@ export default function ForgetPasswordRoute() {
 
   return (
     <AuthLayout
-      title="Forgot your password?"
-      description="Enter your email address and we will send you a password reset link."
+      title={forgotPassword.title}
+      description={forgotPassword.description}
     >
       <Form method="post" className="grid gap-4" {...getFormProps(form)}>
         <InputField
           inputProps={{
             ...getInputProps(fields.email, { type: "email" }),
-            placeholder: "Enter your email",
+            placeholder: forgotPassword.placeholder,
             autoComplete: "email",
           }}
           errors={fields.email.errors}
         />
         <LoadingButton
-          buttonText="Send reset link"
-          loadingText="Sending reset link..."
+          buttonText={forgotPassword.button}
+          loadingText={forgotPassword.buttonLoading}
           isPending={isPending}
         />
       </Form>
 
       <div className="text-center text-sm">
         <Link to="/auth/sign-in" className="text-primary hover:underline">
-          ← Back to sign in
+          {authCommon.backToSignIn}
         </Link>
       </div>
     </AuthLayout>

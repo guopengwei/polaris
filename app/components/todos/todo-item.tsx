@@ -7,9 +7,13 @@ import { TodoPriorityBadge } from "~/components/todos/todo-priority-badge";
 import { Button } from "~/components/ui/button";
 import { Checkbox } from "~/components/ui/checkbox";
 import type { SelectTodo } from "~/lib/database/schema";
+import { useTranslations } from "~/lib/i18n/context";
 import { cn } from "~/lib/utils";
 
 export function TodoItem({ todo }: { todo: SelectTodo }) {
+  const {
+    todos: { item: t },
+  } = useTranslations();
   const fetcher = useFetcher();
   const [isChecked, setIsChecked] = useState(Boolean(todo.completed));
   const [isExpanded, setIsExpanded] = useState(false);
@@ -125,8 +129,10 @@ export function TodoItem({ todo }: { todo: SelectTodo }) {
               >
                 <Clock className="h-3 w-3" />
                 {isOverdue
-                  ? `Overdue by ${formatDistanceToNow(dueDate)}`
-                  : `Due ${formatDistanceToNow(dueDate, { addSuffix: true })}`}
+                  ? `${t.overdueBy} ${formatDistanceToNow(dueDate)}`
+                  : `${t.due} ${formatDistanceToNow(dueDate, {
+                      addSuffix: true,
+                    })}`}
               </span>
             )}
           </div>

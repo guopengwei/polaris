@@ -1,23 +1,15 @@
 import { formatDistanceToNowStrict, parseISO } from "date-fns";
 import { CalendarClockIcon, CheckCircle2Icon, UsersIcon } from "lucide-react";
 import { useMemo } from "react";
-import type { LoaderFunctionArgs, MetaFunction } from "react-router";
-import { data, Link, redirect } from "react-router";
+import { Link } from "react-router";
 
 import { Badge } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "~/components/ui/card";
 import { Separator } from "~/components/ui/separator";
-import { isCaregiverRole, toCareRole } from "~/lib/constants/roles";
-import {
-  type CaregiverRelationshipWithUsers,
-  getCaregiverPatients,
-} from "~/lib/services/caregiver-access.server";
-import {
-  getUserThreads,
-  type MessageThreadWithParticipants,
-} from "~/lib/services/messaging.server";
-import { requireUser } from "~/middlewares/auth-guard";
+import type { CaregiverRelationshipWithUsers } from "~/lib/services/caregiver-access.server";
+import type { MessageThreadWithParticipants } from "~/lib/services/messaging.server";
+import type { Route } from "./+types/caregiver";
 
 type LoaderData = {
   caregiver: {
@@ -29,42 +21,27 @@ type LoaderData = {
   threads: MessageThreadWithParticipants[];
 };
 
-export const meta: MetaFunction = () => [{ title: "Support Team Dashboard" }];
+import { useTranslations } from "~/lib/i18n/context";
+
+export const meta: Route.MetaFunction = () => [
+  { title: "Caregiver Dashboard" },
+];
 
 export const handle = {
-  breadcrumb: () => ({ label: "Overview", to: "/dashboard/caregiver" }),
+  breadcrumb: (t: (key: string) => string) => ({
+    label: t("dashboard.caregiver.breadcrumb"),
+    to: "/dashboard/caregiver",
+  }),
 };
 
-export async function loader({ request }: LoaderFunctionArgs) {
-  const { user } = await requireUser(request.headers);
-  if (!isCaregiverRole(user.role)) {
-    throw redirect("/dashboard");
-  }
-
-  const [patients, threads] = await Promise.all([
-    getCaregiverPatients(user.id),
-    getUserThreads({
-      userId: user.id,
-      userRole: toCareRole(user.role),
-      includeArchived: false,
-    }),
-  ]);
-  return data<LoaderData>({
-    caregiver: {
-      id: user.id,
-      name: user.name ?? "Support Team Member",
-      email: user.email,
-    },
-    patients,
-    threads,
-  });
-}
+// ...
 
 export default function CaregiverOverviewRoute({
   loaderData,
 }: {
   loaderData: LoaderData;
 }) {
+  const { caregiver: t } = useTranslations().dashboard;
   const { caregiver, patients, threads } = loaderData;
   const stats = useMemo(
     () => deriveCaregiverStats(patients, threads),
@@ -77,34 +54,37 @@ export default function CaregiverOverviewRoute({
         <CardHeader className="space-y-2">
           <CardTitle className="flex flex-wrap items-center gap-2 text-xl">
             <UsersIcon className="size-5 text-primary" aria-hidden />
-            {`Welcome back, ${caregiver.name}!`}
+            {t.welcomeBack.replace("{name}", caregiver.name)}
           </CardTitle>
           <p className="text-muted-foreground text-sm leading-relaxed">
-            You’re supporting {stats.activeCount}{" "}
-            {stats.activeCount === 1 ? "patient" : "patients"}. This is your
-            space to manage invitations, review updates, and communicate
-            securely.
+            {stats.activeCount === 1
+              ? t.supportingPatient.replace("{count}", "1")
+              : t.supportingPatients.replace(
+                  "{count}",
+                  stats.activeCount.toString(),
+                )}{" "}
+            {t.description}
           </p>
         </CardHeader>
       </Card>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         <MetricCard
-          title="Active patients"
+          title={t.activePatients}
           value={stats.activeCount}
-          description="You have secure access"
+          description={t.secureAccess}
           icon={CheckCircle2Icon}
         />
         <MetricCard
-          title="Pending invitations"
+          title={t.pendingInvitations}
           value={stats.pendingCount}
-          description="Waiting for your response"
+          description={t.waitingResponse}
           icon={CalendarClockIcon}
         />
         <MetricCard
-          title="Unread threads"
+          title={t.unreadThreads}
           value={stats.unreadThreads}
-          description="New messages to review"
+          description={t.newMessages}
           icon={UsersIcon}
         />
       </div>
@@ -156,22 +136,26 @@ function PatientSections({
   pending: CaregiverRelationshipWithUsers[];
   unreadThreads: Set<string>;
 }) {
+  const { caregiver: t } = useTranslations().dashboard;
   return (
     <div className="grid gap-6 lg:grid-cols-2">
       <Card className="border-border/70 bg-background">
         <CardHeader className="flex flex-col gap-2">
           <CardTitle className="flex items-center gap-2 font-semibold text-lg">
-            Active patients ({accepted.length})
+            {t.activePatientsCount.replace(
+              "{count}",
+              accepted.length.toString(),
+            )}
           </CardTitle>
           <p className="text-muted-foreground text-sm">
-            You have secure access to the following patients.
+            {t.secureAccessDescription}
           </p>
         </CardHeader>
         <CardContent className="grid gap-4">
           {accepted.length === 0 ? (
             <EmptyState
-              title="Ready to Support"
-              description="Once a patient accepts your invitation to join their care team, they will appear here."
+              title={t.readyToSupport}
+              description={t.readyToSupportDescription}
             />
           ) : (
             accepted.map((relationship) => (
@@ -188,18 +172,18 @@ function PatientSections({
       <Card className="border-border/70 bg-background">
         <CardHeader className="flex flex-col gap-2">
           <CardTitle className="flex items-center gap-2 font-semibold text-lg">
-            Pending invitations ({pending.length})
+            {t.pendingInvitationsCount.replace(
+              "{count}",
+              pending.length.toString(),
+            )}
           </CardTitle>
-          <p className="text-muted-foreground text-sm">
-            Accept these invitations to begin collaborating on their health
-            journey.
-          </p>
+          <p className="text-muted-foreground text-sm">{t.acceptInvitations}</p>
         </CardHeader>
         <CardContent className="grid gap-4">
           {pending.length === 0 ? (
             <EmptyState
-              title="All caught up"
-              description="You have no pending invitations right now."
+              title={t.allCaughtUp}
+              description={t.noPendingInvitations}
             />
           ) : (
             pending.map((relationship) => (
@@ -219,6 +203,7 @@ function PatientRow({
   relationship: CaregiverRelationshipWithUsers;
   unreadThreads: Set<string>;
 }) {
+  const { caregiver: t } = useTranslations().dashboard;
   const hasUnread = unreadThreads.has(relationship.id);
 
   return (
@@ -231,23 +216,25 @@ function PatientRow({
           </p>
           {relationship.relationship ? (
             <p className="mt-1 text-muted-foreground text-xs">
-              Relationship: {relationship.relationship}
+              {t.relationship} {relationship.relationship}
             </p>
           ) : null}
         </div>
         <Badge variant={hasUnread ? "destructive" : "default"}>
-          {hasUnread ? "Unread messages" : "Up to date"}
+          {hasUnread ? t.unreadMessages : t.upToDate}
         </Badge>
       </div>
       <Separator className="my-3" />
       <div className="flex flex-wrap items-center gap-3 text-muted-foreground text-xs">
         <span>
-          Joined{" "}
+          {t.joined}{" "}
           {formatRelativeDate(
             relationship.acceptedAt ?? relationship.updatedAt,
           )}
         </span>
-        <span>Invited {formatRelativeDate(relationship.invitedAt)}</span>
+        <span>
+          {t.invited} {formatRelativeDate(relationship.invitedAt)}
+        </span>
       </div>
       <div className="mt-4 flex flex-wrap gap-2">
         <Button variant="secondary" size="sm" asChild>
@@ -255,12 +242,12 @@ function PatientRow({
             to={`/dashboard/messages?relationshipId=${relationship.id}`}
             prefetch="intent"
           >
-            View messages
+            {t.viewMessages}
           </Link>
         </Button>
         <Button variant="outline" size="sm" asChild>
           <Link to={"/dashboard/patients"} prefetch="intent">
-            Manage access
+            {t.manageAccess}
           </Link>
         </Button>
       </div>
@@ -273,6 +260,7 @@ function PendingRow({
 }: {
   relationship: CaregiverRelationshipWithUsers;
 }) {
+  const { caregiver: t } = useTranslations().dashboard;
   return (
     <div className="rounded-lg border border-border/60 border-dashed bg-muted/10 p-4">
       <div className="flex flex-wrap items-start justify-between gap-3">
@@ -283,20 +271,20 @@ function PendingRow({
           </p>
           {relationship.relationship ? (
             <p className="mt-1 text-muted-foreground text-xs">
-              Relationship: {relationship.relationship}
+              {t.relationship} {relationship.relationship}
             </p>
           ) : null}
         </div>
-        <Badge variant="outline">Invitation pending</Badge>
+        <Badge variant="outline">{t.invitationPending}</Badge>
       </div>
       <Separator className="my-3" />
       <p className="text-muted-foreground text-xs">
-        Invited {formatRelativeDate(relationship.invitedAt)}
+        {t.invited} {formatRelativeDate(relationship.invitedAt)}
       </p>
       <div className="mt-4 flex flex-wrap gap-2">
         <Button variant="default" size="sm" asChild>
           <Link to={"/dashboard/patients"} prefetch="intent">
-            Review invitation
+            {t.reviewInvitation}
           </Link>
         </Button>
       </div>
@@ -342,8 +330,9 @@ function deriveCaregiverStats(
 }
 
 function formatRelativeDate(input: Date | string | number | null | undefined) {
+  const { caregiver: t } = useTranslations().dashboard;
   if (!input) {
-    return "just now";
+    return t.justNow;
   }
   let date: Date;
   if (input instanceof Date) {

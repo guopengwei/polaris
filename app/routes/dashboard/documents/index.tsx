@@ -8,13 +8,17 @@ import {
   CardTitle,
 } from "~/components/ui/card";
 import { isPatientRole } from "~/lib/constants/roles";
+import { useTranslations } from "~/lib/i18n/context";
 import { requireUser } from "~/middlewares/auth-guard";
 import type { Route } from "./+types/index";
 
-export const meta: Route.MetaFunction = () => [{ title: "Document Hub" }];
+export const meta: Route.MetaFunction = () => [{ title: "Documents" }];
 
 export const handle = {
-  breadcrumb: () => ({ label: "Documents", to: "../documents" }),
+  breadcrumb: (t: (key: string) => string) => ({
+    label: t("dashboard.documents.breadcrumb"),
+    to: "../documents",
+  }),
 };
 
 export async function loader({ request, context: _context }: Route.LoaderArgs) {
@@ -34,16 +38,14 @@ export async function loader({ request, context: _context }: Route.LoaderArgs) {
 export default function DocumentsRoute({
   loaderData: { patientId, initialStatus },
 }: Route.ComponentProps) {
+  const { documents: t } = useTranslations().dashboard;
   return (
     <div className="space-y-6">
       <Card>
         <CardHeader>
           <div>
-            <CardTitle className="text-xl">Your Document Hub</CardTitle>
-            <CardDescription>
-              This is your central space for all health records. Track their
-              status and see AI-powered insights as they're generated.
-            </CardDescription>
+            <CardTitle className="text-xl">{t.pageTitle}</CardTitle>
+            <CardDescription>{t.pageDescription}</CardDescription>
           </div>
         </CardHeader>
         <CardContent>
