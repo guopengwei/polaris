@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 
 import { spawn } from "node:child_process";
-import { existsSync } from "node:fs";
+import { existsSync, readdirSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -11,6 +11,21 @@ const projectRoot = dirname(dirname(dirname(__filename)));
 
 const manifestPath = join(projectRoot, "config/env.manifest.json");
 const devVarsPath = join(projectRoot, ".dev.vars");
+const wranglerConfigSuffix = ".jsonc";
+
+function findWranglerConfigs() {
+  const entries = readdirSync(projectRoot, { withFileTypes: true });
+  return entries
+    .filter(
+      (entry) =>
+        entry.isFile() &&
+        entry.name.startsWith("wrangler") &&
+        entry.name.endsWith(wranglerConfigSuffix) &&
+        !entry.name.endsWith(".jsonc.example"),
+    )
+    .map((entry) => entry.name)
+    .sort();
+}
 
 function parseArgs(argv) {
   const options = {
@@ -72,25 +87,33 @@ async function loadDevVars() {
   return parseEnv(raw);
 }
 
-function buildCommandArgs(secretName, envName) {
-  const args = ["exec", "wrangler", "secret", "put", secretName];
+function buildCommandArgs(secretName, envName, configPath) {
+  const args = ["exec", "wrangler"];
+  if (configPath) {
+    args.push("--config", configPath);
+  }
+  args.push("secret", "put", secretName);
   if (envName) {
     args.push("--env", envName);
   }
   return args;
 }
 
-async function pushSecret(secretName, value, envName, dryRun) {
-  const args = buildCommandArgs(secretName, envName);
+async function pushSecret(secretName, value, envName, configPath, dryRun) {
+  const args = buildCommandArgs(secretName, envName, configPath);
   if (dryRun) {
     console.log(
-      `ℹ️  [dry-run] pnpm ${args.join(" ")} <<< ${secretName.length} chars`,
+      `ℹ️  [dry-run] pnpm ${args.join(
+        " ",
+      )} <<< ${secretName.length} chars (config: ${configPath})`,
     );
     return;
   }
 
   console.log(
-    `➡️  Setting secret ${secretName}${envName ? ` (env: ${envName})` : ""}`,
+    `➡️  Setting secret ${secretName} (config: ${configPath}${
+      envName ? `, env: ${envName}` : ""
+    })`,
   );
   const child = spawn("pnpm", args, {
     cwd: projectRoot,
@@ -117,6 +140,10 @@ async function main() {
 
   const manifest = await loadManifest();
   const devVars = await loadDevVars();
+  const wranglerConfigs = findWranglerConfigs();
+  if (wranglerConfigs.length === 0) {
+    throw new Error("No wrangler*.jsonc files found to receive secrets.");
+  }
 
   const secrets = manifest.secrets ?? [];
   if (secrets.length === 0) {
@@ -137,9 +164,11 @@ async function main() {
     );
   }
 
-  for (const entry of secrets) {
-    const value = devVars.get(entry.name);
-    await pushSecret(entry.name, value, env, dryRun);
+  for (const config of wranglerConfigs) {
+    for (const entry of secrets) {
+      const value = devVars.get(entry.name);
+      await pushSecret(entry.name, value, env, config, dryRun);
+    }
   }
 }
 

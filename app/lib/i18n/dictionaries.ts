@@ -146,6 +146,54 @@ export type TranslationDictionary = {
       show: string;
       hide: string;
     };
+    assistant?: {
+      breadcrumb: string;
+      heroTitle: string;
+      heroDescription: string;
+      sidebar: {
+        title: string;
+        description: string;
+        newChatAria: string;
+        empty: string;
+      };
+      header: {
+        newConversation: string;
+        updatedAgo: string; // {distance}
+        readyFirstMessage: string;
+        messagesCount: string; // {count}
+      };
+      input: {
+        placeholder: string;
+      };
+      toasts: {
+        sendFailed: string;
+        selectConversation: string;
+        waitStreaming: string;
+      };
+      stats: {
+        online: string;
+        idle: string;
+        prompts: string;
+        responses: string;
+        thisWeek: string;
+        flagged: string;
+        biomarkers: string;
+        latestDoc: string;
+        untitled: string;
+        nextEvent: string;
+        onDate: string;
+      };
+      empty: {
+        title: string;
+        description: string;
+        features: {
+          documentAnalysis: string;
+          visitPreparation: string;
+          healthSummaries: string;
+          biomarkerInsights: string;
+        };
+      };
+    };
   };
   landing: LandingCopy;
   auth: AuthCopy;
@@ -391,6 +439,54 @@ export type TranslationDictionary = {
         loggedActions: string;
         exportAudit: string;
         noRevisions: string;
+      };
+    };
+    assistant?: {
+      breadcrumb: string;
+      heroTitle: string;
+      heroDescription: string;
+      sidebar: {
+        title: string;
+        description: string;
+        newChatAria: string;
+        empty: string;
+      };
+      header: {
+        newConversation: string;
+        updatedAgo: string; // {distance}
+        readyFirstMessage: string;
+        messagesCount: string; // {count}
+      };
+      input: {
+        placeholder: string;
+      };
+      toasts: {
+        sendFailed: string;
+        selectConversation: string;
+        waitStreaming: string;
+      };
+      stats: {
+        online: string;
+        idle: string;
+        prompts: string;
+        responses: string;
+        thisWeek: string;
+        flagged: string;
+        biomarkers: string;
+        latestDoc: string;
+        untitled: string;
+        nextEvent: string;
+        onDate: string;
+      };
+      empty: {
+        title: string;
+        description: string;
+        features: {
+          documentAnalysis: string;
+          visitPreparation: string;
+          healthSummaries: string;
+          biomarkerInsights: string;
+        };
       };
     };
   };
@@ -927,6 +1023,58 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
           noRevisions: "No revision events recorded yet.",
         },
       },
+      assistant: {
+        breadcrumb: "Assistant",
+        heroTitle: "AI Assistant Workspace",
+        heroDescription:
+          "Continue conversations, tap quick prompts, and stream real-time AI responses with intelligent context awareness.",
+        sidebar: {
+          title: "Conversations",
+          description: "Jump back into a previous thread or start fresh.",
+          newChatAria: "Start a new chat",
+          empty:
+            "No conversations yet. Start a new chat to begin your AI-powered journey.",
+        },
+        header: {
+          newConversation: "New Conversation",
+          updatedAgo: "Updated {distance}",
+          readyFirstMessage: "Ready for your first message",
+          messagesCount: "{count} messages",
+        },
+        input: {
+          placeholder:
+            "Ask the assistant for summaries, next steps, or follow-ups…",
+        },
+        toasts: {
+          sendFailed: "Failed to send message. Please try again.",
+          selectConversation: "Select a conversation before sending a message.",
+          waitStreaming: "Please wait for the current response to finish.",
+        },
+        stats: {
+          online: "Online & Ready",
+          idle: "Idle",
+          prompts: "Prompts",
+          responses: "Responses",
+          thisWeek: "this week",
+          flagged: "Flagged",
+          biomarkers: "biomarkers",
+          latestDoc: "Latest doc:",
+          untitled: "Untitled",
+          nextEvent: "Next event:",
+          onDate: "on",
+        },
+        empty: {
+          title: "Start Your Conversation",
+          description:
+            "Ask about your documents, prepare for upcoming visits, or request support team-ready summaries. Your AI assistant is here to help you every step of the way.",
+          features: {
+            documentAnalysis: "Document Analysis",
+            visitPreparation: "Visit Preparation",
+            healthSummaries: "Health Summaries",
+            biomarkerInsights: "Biomarker Insights",
+          },
+        },
+      },
     },
   },
   zh: {
@@ -1420,6 +1568,58 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
           loggedActions: "此文档的日志操作和版本事件。",
           exportAudit: "导出审计（CSV）",
           noRevisions: "尚无修订事件记录。",
+        },
+      },
+      assistant: {
+        breadcrumb: "Assistant",
+        heroTitle: "AI Assistant Workspace",
+        heroDescription:
+          "Continue conversations, tap quick prompts, and stream real-time AI responses with intelligent context awareness.",
+        sidebar: {
+          title: "Conversations",
+          description: "Jump back into a previous thread or start fresh.",
+          newChatAria: "Start a new chat",
+          empty:
+            "No conversations yet. Start a new chat to begin your AI-powered journey.",
+        },
+        header: {
+          newConversation: "New Conversation",
+          updatedAgo: "Updated {distance}",
+          readyFirstMessage: "Ready for your first message",
+          messagesCount: "{count} messages",
+        },
+        input: {
+          placeholder:
+            "Ask the assistant for summaries, next steps, or follow-ups…",
+        },
+        toasts: {
+          sendFailed: "Failed to send message. Please try again.",
+          selectConversation: "Select a conversation before sending a message.",
+          waitStreaming: "Please wait for the current response to finish.",
+        },
+        stats: {
+          online: "Online & Ready",
+          idle: "Idle",
+          prompts: "Prompts",
+          responses: "Responses",
+          thisWeek: "this week",
+          flagged: "Flagged",
+          biomarkers: "biomarkers",
+          latestDoc: "Latest doc:",
+          untitled: "Untitled",
+          nextEvent: "Next event:",
+          onDate: "on",
+        },
+        empty: {
+          title: "Start Your Conversation",
+          description:
+            "Ask about your documents, prepare for upcoming visits, or request support team-ready summaries. Your AI assistant is here to help you every step of the way.",
+          features: {
+            documentAnalysis: "Document Analysis",
+            visitPreparation: "Visit Preparation",
+            healthSummaries: "Health Summaries",
+            biomarkerInsights: "Biomarker Insights",
+          },
         },
       },
     },
@@ -1963,6 +2163,58 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
           noRevisions: "Aucun événement de révision enregistré pour le moment.",
         },
       },
+      assistant: {
+        breadcrumb: "Assistant",
+        heroTitle: "AI Assistant Workspace",
+        heroDescription:
+          "Continue conversations, tap quick prompts, and stream real-time AI responses with intelligent context awareness.",
+        sidebar: {
+          title: "Conversations",
+          description: "Jump back into a previous thread or start fresh.",
+          newChatAria: "Start a new chat",
+          empty:
+            "No conversations yet. Start a new chat to begin your AI-powered journey.",
+        },
+        header: {
+          newConversation: "New Conversation",
+          updatedAgo: "Updated {distance}",
+          readyFirstMessage: "Ready for your first message",
+          messagesCount: "{count} messages",
+        },
+        input: {
+          placeholder:
+            "Ask the assistant for summaries, next steps, or follow-ups…",
+        },
+        toasts: {
+          sendFailed: "Failed to send message. Please try again.",
+          selectConversation: "Select a conversation before sending a message.",
+          waitStreaming: "Please wait for the current response to finish.",
+        },
+        stats: {
+          online: "Online & Ready",
+          idle: "Idle",
+          prompts: "Prompts",
+          responses: "Responses",
+          thisWeek: "this week",
+          flagged: "Flagged",
+          biomarkers: "biomarkers",
+          latestDoc: "Latest doc:",
+          untitled: "Untitled",
+          nextEvent: "Next event:",
+          onDate: "on",
+        },
+        empty: {
+          title: "Start Your Conversation",
+          description:
+            "Ask about your documents, prepare for upcoming visits, or request support team-ready summaries. Your AI assistant is here to help you every step of the way.",
+          features: {
+            documentAnalysis: "Document Analysis",
+            visitPreparation: "Visit Preparation",
+            healthSummaries: "Health Summaries",
+            biomarkerInsights: "Biomarker Insights",
+          },
+        },
+      },
     },
   },
   de: {
@@ -2500,6 +2752,58 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
           noRevisions: "Noch keine Revisionsereignisse erfasst.",
         },
       },
+      assistant: {
+        breadcrumb: "Assistant",
+        heroTitle: "AI Assistant Workspace",
+        heroDescription:
+          "Continue conversations, tap quick prompts, and stream real-time AI responses with intelligent context awareness.",
+        sidebar: {
+          title: "Conversations",
+          description: "Jump back into a previous thread or start fresh.",
+          newChatAria: "Start a new chat",
+          empty:
+            "No conversations yet. Start a new chat to begin your AI-powered journey.",
+        },
+        header: {
+          newConversation: "New Conversation",
+          updatedAgo: "Updated {distance}",
+          readyFirstMessage: "Ready for your first message",
+          messagesCount: "{count} messages",
+        },
+        input: {
+          placeholder:
+            "Ask the assistant for summaries, next steps, or follow-ups…",
+        },
+        toasts: {
+          sendFailed: "Failed to send message. Please try again.",
+          selectConversation: "Select a conversation before sending a message.",
+          waitStreaming: "Please wait for the current response to finish.",
+        },
+        stats: {
+          online: "Online & Ready",
+          idle: "Idle",
+          prompts: "Prompts",
+          responses: "Responses",
+          thisWeek: "this week",
+          flagged: "Flagged",
+          biomarkers: "biomarkers",
+          latestDoc: "Latest doc:",
+          untitled: "Untitled",
+          nextEvent: "Next event:",
+          onDate: "on",
+        },
+        empty: {
+          title: "Start Your Conversation",
+          description:
+            "Ask about your documents, prepare for upcoming visits, or request support team-ready summaries. Your AI assistant is here to help you every step of the way.",
+          features: {
+            documentAnalysis: "Document Analysis",
+            visitPreparation: "Visit Preparation",
+            healthSummaries: "Health Summaries",
+            biomarkerInsights: "Biomarker Insights",
+          },
+        },
+      },
     },
   },
   ja: {
@@ -3028,6 +3332,58 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
           noRevisions: "まだ改訂イベントは記録されていません。",
         },
       },
+      assistant: {
+        breadcrumb: "Assistant",
+        heroTitle: "AI Assistant Workspace",
+        heroDescription:
+          "Continue conversations, tap quick prompts, and stream real-time AI responses with intelligent context awareness.",
+        sidebar: {
+          title: "Conversations",
+          description: "Jump back into a previous thread or start fresh.",
+          newChatAria: "Start a new chat",
+          empty:
+            "No conversations yet. Start a new chat to begin your AI-powered journey.",
+        },
+        header: {
+          newConversation: "New Conversation",
+          updatedAgo: "Updated {distance}",
+          readyFirstMessage: "Ready for your first message",
+          messagesCount: "{count} messages",
+        },
+        input: {
+          placeholder:
+            "Ask the assistant for summaries, next steps, or follow-ups…",
+        },
+        toasts: {
+          sendFailed: "Failed to send message. Please try again.",
+          selectConversation: "Select a conversation before sending a message.",
+          waitStreaming: "Please wait for the current response to finish.",
+        },
+        stats: {
+          online: "Online & Ready",
+          idle: "Idle",
+          prompts: "Prompts",
+          responses: "Responses",
+          thisWeek: "this week",
+          flagged: "Flagged",
+          biomarkers: "biomarkers",
+          latestDoc: "Latest doc:",
+          untitled: "Untitled",
+          nextEvent: "Next event:",
+          onDate: "on",
+        },
+        empty: {
+          title: "Start Your Conversation",
+          description:
+            "Ask about your documents, prepare for upcoming visits, or request support team-ready summaries. Your AI assistant is here to help you every step of the way.",
+          features: {
+            documentAnalysis: "Document Analysis",
+            visitPreparation: "Visit Preparation",
+            healthSummaries: "Health Summaries",
+            biomarkerInsights: "Biomarker Insights",
+          },
+        },
+      },
     },
   },
   ko: {
@@ -3543,6 +3899,58 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
           loggedActions: "이 문서에 대한 기록된 작업 및 버전 이벤트입니다.",
           exportAudit: "감사 내보내기(CSV)",
           noRevisions: "아직 기록된 개정 이벤트가 없습니다.",
+        },
+      },
+      assistant: {
+        breadcrumb: "Assistant",
+        heroTitle: "AI Assistant Workspace",
+        heroDescription:
+          "Continue conversations, tap quick prompts, and stream real-time AI responses with intelligent context awareness.",
+        sidebar: {
+          title: "Conversations",
+          description: "Jump back into a previous thread or start fresh.",
+          newChatAria: "Start a new chat",
+          empty:
+            "No conversations yet. Start a new chat to begin your AI-powered journey.",
+        },
+        header: {
+          newConversation: "New Conversation",
+          updatedAgo: "Updated {distance}",
+          readyFirstMessage: "Ready for your first message",
+          messagesCount: "{count} messages",
+        },
+        input: {
+          placeholder:
+            "Ask the assistant for summaries, next steps, or follow-ups…",
+        },
+        toasts: {
+          sendFailed: "Failed to send message. Please try again.",
+          selectConversation: "Select a conversation before sending a message.",
+          waitStreaming: "Please wait for the current response to finish.",
+        },
+        stats: {
+          online: "Online & Ready",
+          idle: "Idle",
+          prompts: "Prompts",
+          responses: "Responses",
+          thisWeek: "this week",
+          flagged: "Flagged",
+          biomarkers: "biomarkers",
+          latestDoc: "Latest doc:",
+          untitled: "Untitled",
+          nextEvent: "Next event:",
+          onDate: "on",
+        },
+        empty: {
+          title: "Start Your Conversation",
+          description:
+            "Ask about your documents, prepare for upcoming visits, or request support team-ready summaries. Your AI assistant is here to help you every step of the way.",
+          features: {
+            documentAnalysis: "Document Analysis",
+            visitPreparation: "Visit Preparation",
+            healthSummaries: "Health Summaries",
+            biomarkerInsights: "Biomarker Insights",
+          },
         },
       },
     },
@@ -4075,6 +4483,58 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
             "Tindakan yang dicatat dan peristiwa versi untuk dokumen ini.",
           exportAudit: "Ekspor audit (CSV)",
           noRevisions: "Belum ada peristiwa revisi yang tercatat.",
+        },
+      },
+      assistant: {
+        breadcrumb: "Assistant",
+        heroTitle: "AI Assistant Workspace",
+        heroDescription:
+          "Continue conversations, tap quick prompts, and stream real-time AI responses with intelligent context awareness.",
+        sidebar: {
+          title: "Conversations",
+          description: "Jump back into a previous thread or start fresh.",
+          newChatAria: "Start a new chat",
+          empty:
+            "No conversations yet. Start a new chat to begin your AI-powered journey.",
+        },
+        header: {
+          newConversation: "New Conversation",
+          updatedAgo: "Updated {distance}",
+          readyFirstMessage: "Ready for your first message",
+          messagesCount: "{count} messages",
+        },
+        input: {
+          placeholder:
+            "Ask the assistant for summaries, next steps, or follow-ups…",
+        },
+        toasts: {
+          sendFailed: "Failed to send message. Please try again.",
+          selectConversation: "Select a conversation before sending a message.",
+          waitStreaming: "Please wait for the current response to finish.",
+        },
+        stats: {
+          online: "Online & Ready",
+          idle: "Idle",
+          prompts: "Prompts",
+          responses: "Responses",
+          thisWeek: "this week",
+          flagged: "Flagged",
+          biomarkers: "biomarkers",
+          latestDoc: "Latest doc:",
+          untitled: "Untitled",
+          nextEvent: "Next event:",
+          onDate: "on",
+        },
+        empty: {
+          title: "Start Your Conversation",
+          description:
+            "Ask about your documents, prepare for upcoming visits, or request support team-ready summaries. Your AI assistant is here to help you every step of the way.",
+          features: {
+            documentAnalysis: "Document Analysis",
+            visitPreparation: "Visit Preparation",
+            healthSummaries: "Health Summaries",
+            biomarkerInsights: "Biomarker Insights",
+          },
         },
       },
     },
@@ -4611,6 +5071,58 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
           noRevisions: "Belum ada peristiwa semakan yang direkodkan.",
         },
       },
+      assistant: {
+        breadcrumb: "Assistant",
+        heroTitle: "AI Assistant Workspace",
+        heroDescription:
+          "Continue conversations, tap quick prompts, and stream real-time AI responses with intelligent context awareness.",
+        sidebar: {
+          title: "Conversations",
+          description: "Jump back into a previous thread or start fresh.",
+          newChatAria: "Start a new chat",
+          empty:
+            "No conversations yet. Start a new chat to begin your AI-powered journey.",
+        },
+        header: {
+          newConversation: "New Conversation",
+          updatedAgo: "Updated {distance}",
+          readyFirstMessage: "Ready for your first message",
+          messagesCount: "{count} messages",
+        },
+        input: {
+          placeholder:
+            "Ask the assistant for summaries, next steps, or follow-ups…",
+        },
+        toasts: {
+          sendFailed: "Failed to send message. Please try again.",
+          selectConversation: "Select a conversation before sending a message.",
+          waitStreaming: "Please wait for the current response to finish.",
+        },
+        stats: {
+          online: "Online & Ready",
+          idle: "Idle",
+          prompts: "Prompts",
+          responses: "Responses",
+          thisWeek: "this week",
+          flagged: "Flagged",
+          biomarkers: "biomarkers",
+          latestDoc: "Latest doc:",
+          untitled: "Untitled",
+          nextEvent: "Next event:",
+          onDate: "on",
+        },
+        empty: {
+          title: "Start Your Conversation",
+          description:
+            "Ask about your documents, prepare for upcoming visits, or request support team-ready summaries. Your AI assistant is here to help you every step of the way.",
+          features: {
+            documentAnalysis: "Document Analysis",
+            visitPreparation: "Visit Preparation",
+            healthSummaries: "Health Summaries",
+            biomarkerInsights: "Biomarker Insights",
+          },
+        },
+      },
     },
   },
   th: {
@@ -5115,6 +5627,58 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
           loggedActions: "การดำเนินการที่บันทึกและเหตุการณ์เวอร์ชันสำหรับเอกสารนี้",
           exportAudit: "ส่งออกการตรวจสอบ (CSV)",
           noRevisions: "ยังไม่มีการบันทึกเหตุการณ์การแก้ไข",
+        },
+      },
+      assistant: {
+        breadcrumb: "Assistant",
+        heroTitle: "AI Assistant Workspace",
+        heroDescription:
+          "Continue conversations, tap quick prompts, and stream real-time AI responses with intelligent context awareness.",
+        sidebar: {
+          title: "Conversations",
+          description: "Jump back into a previous thread or start fresh.",
+          newChatAria: "Start a new chat",
+          empty:
+            "No conversations yet. Start a new chat to begin your AI-powered journey.",
+        },
+        header: {
+          newConversation: "New Conversation",
+          updatedAgo: "Updated {distance}",
+          readyFirstMessage: "Ready for your first message",
+          messagesCount: "{count} messages",
+        },
+        input: {
+          placeholder:
+            "Ask the assistant for summaries, next steps, or follow-ups…",
+        },
+        toasts: {
+          sendFailed: "Failed to send message. Please try again.",
+          selectConversation: "Select a conversation before sending a message.",
+          waitStreaming: "Please wait for the current response to finish.",
+        },
+        stats: {
+          online: "Online & Ready",
+          idle: "Idle",
+          prompts: "Prompts",
+          responses: "Responses",
+          thisWeek: "this week",
+          flagged: "Flagged",
+          biomarkers: "biomarkers",
+          latestDoc: "Latest doc:",
+          untitled: "Untitled",
+          nextEvent: "Next event:",
+          onDate: "on",
+        },
+        empty: {
+          title: "Start Your Conversation",
+          description:
+            "Ask about your documents, prepare for upcoming visits, or request support team-ready summaries. Your AI assistant is here to help you every step of the way.",
+          features: {
+            documentAnalysis: "Document Analysis",
+            visitPreparation: "Visit Preparation",
+            healthSummaries: "Health Summaries",
+            biomarkerInsights: "Biomarker Insights",
+          },
         },
       },
     },
@@ -5653,6 +6217,58 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
           noRevisions: "Chưa có sự kiện sửa đổi nào được ghi lại.",
         },
       },
+      assistant: {
+        breadcrumb: "Assistant",
+        heroTitle: "AI Assistant Workspace",
+        heroDescription:
+          "Continue conversations, tap quick prompts, and stream real-time AI responses with intelligent context awareness.",
+        sidebar: {
+          title: "Conversations",
+          description: "Jump back into a previous thread or start fresh.",
+          newChatAria: "Start a new chat",
+          empty:
+            "No conversations yet. Start a new chat to begin your AI-powered journey.",
+        },
+        header: {
+          newConversation: "New Conversation",
+          updatedAgo: "Updated {distance}",
+          readyFirstMessage: "Ready for your first message",
+          messagesCount: "{count} messages",
+        },
+        input: {
+          placeholder:
+            "Ask the assistant for summaries, next steps, or follow-ups…",
+        },
+        toasts: {
+          sendFailed: "Failed to send message. Please try again.",
+          selectConversation: "Select a conversation before sending a message.",
+          waitStreaming: "Please wait for the current response to finish.",
+        },
+        stats: {
+          online: "Online & Ready",
+          idle: "Idle",
+          prompts: "Prompts",
+          responses: "Responses",
+          thisWeek: "this week",
+          flagged: "Flagged",
+          biomarkers: "biomarkers",
+          latestDoc: "Latest doc:",
+          untitled: "Untitled",
+          nextEvent: "Next event:",
+          onDate: "on",
+        },
+        empty: {
+          title: "Start Your Conversation",
+          description:
+            "Ask about your documents, prepare for upcoming visits, or request support team-ready summaries. Your AI assistant is here to help you every step of the way.",
+          features: {
+            documentAnalysis: "Document Analysis",
+            visitPreparation: "Visit Preparation",
+            healthSummaries: "Health Summaries",
+            biomarkerInsights: "Biomarker Insights",
+          },
+        },
+      },
     },
   },
   ar: {
@@ -6173,6 +6789,58 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
           loggedActions: "الإجراءات المسجلة وأحداث الإصدار لهذا المستند.",
           exportAudit: "تصدير التدقيق (CSV)",
           noRevisions: "لم يتم تسجيل أي أحداث مراجعة بعد.",
+        },
+      },
+      assistant: {
+        breadcrumb: "Assistant",
+        heroTitle: "AI Assistant Workspace",
+        heroDescription:
+          "Continue conversations, tap quick prompts, and stream real-time AI responses with intelligent context awareness.",
+        sidebar: {
+          title: "Conversations",
+          description: "Jump back into a previous thread or start fresh.",
+          newChatAria: "Start a new chat",
+          empty:
+            "No conversations yet. Start a new chat to begin your AI-powered journey.",
+        },
+        header: {
+          newConversation: "New Conversation",
+          updatedAgo: "Updated {distance}",
+          readyFirstMessage: "Ready for your first message",
+          messagesCount: "{count} messages",
+        },
+        input: {
+          placeholder:
+            "Ask the assistant for summaries, next steps, or follow-ups…",
+        },
+        toasts: {
+          sendFailed: "Failed to send message. Please try again.",
+          selectConversation: "Select a conversation before sending a message.",
+          waitStreaming: "Please wait for the current response to finish.",
+        },
+        stats: {
+          online: "Online & Ready",
+          idle: "Idle",
+          prompts: "Prompts",
+          responses: "Responses",
+          thisWeek: "this week",
+          flagged: "Flagged",
+          biomarkers: "biomarkers",
+          latestDoc: "Latest doc:",
+          untitled: "Untitled",
+          nextEvent: "Next event:",
+          onDate: "on",
+        },
+        empty: {
+          title: "Start Your Conversation",
+          description:
+            "Ask about your documents, prepare for upcoming visits, or request support team-ready summaries. Your AI assistant is here to help you every step of the way.",
+          features: {
+            documentAnalysis: "Document Analysis",
+            visitPreparation: "Visit Preparation",
+            healthSummaries: "Health Summaries",
+            biomarkerInsights: "Biomarker Insights",
+          },
         },
       },
     },

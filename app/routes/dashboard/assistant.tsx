@@ -42,6 +42,7 @@ import {
   CardTitle,
 } from "~/components/ui/card";
 import { isPatientRole } from "~/lib/constants/roles";
+import { useTranslations } from "~/lib/i18n/context";
 import {
   type AssistantPromptSuggestion,
   type AssistantThreadSummary,
@@ -105,8 +106,9 @@ function getAssistantSessionPath(sessionId?: string | null) {
 export const meta: MetaFunction = () => [{ title: "Assistant Workspace" }];
 
 export const handle = {
-  breadcrumb: () => ({
-    label: "Assistant",
+  // Accepts `t` translator from layout like other routes
+  breadcrumb: (t: (key: string) => string) => ({
+    label: t("dashboard.assistant.breadcrumb"),
     to: ASSISTANT_ROUTE,
   }),
 };
@@ -221,6 +223,11 @@ export default function AssistantWorkspaceRoute({
   } = loaderData;
 
   const [input, setInput] = useState("");
+  const t = useTranslations().dashboard.assistant;
+
+  if (!t) {
+    throw new Error("Assistant translations not found");
+  }
   const navigate = useNavigate();
   const layoutData =
     useRouteLoaderData<DashboardLayoutLoaderData>("routes/dashboard/layout") ??
@@ -266,9 +273,9 @@ export default function AssistantWorkspaceRoute({
 
   useEffect(() => {
     if (error) {
-      toast.error("Failed to send message. Please try again.");
+      toast.error(t.toasts.sendFailed);
     }
-  }, [error]);
+  }, [error, t.toasts.sendFailed]);
 
   const assistantStats = layoutData?.assistant ?? null;
   const isStreaming = status === "streaming";
@@ -281,19 +288,25 @@ export default function AssistantWorkspaceRoute({
       }
 
       if (!activeSessionId) {
-        toast.error("Select a conversation before sending a message.");
+        toast.error(t.toasts.selectConversation);
         return;
       }
 
       if (isStreaming) {
-        toast.info("Please wait for the current response to finish.");
+        toast.info(t.toasts.waitStreaming);
         return;
       }
 
       setInput("");
       sendMessage({ text: trimmed });
     },
-    [activeSessionId, isStreaming, sendMessage],
+    [
+      activeSessionId,
+      isStreaming,
+      sendMessage,
+      t.toasts.selectConversation,
+      t.toasts.waitStreaming,
+    ],
   );
 
   const handleSubmit = useCallback(
@@ -305,7 +318,7 @@ export default function AssistantWorkspaceRoute({
       }
 
       if (!activeSessionId) {
-        toast.error("Select a conversation before sending a message.");
+        toast.error(t.toasts.selectConversation);
         return;
       }
 
@@ -314,7 +327,7 @@ export default function AssistantWorkspaceRoute({
         setInput("");
       }
     },
-    [activeSessionId, sendMessage],
+    [activeSessionId, sendMessage, t.toasts.selectConversation],
   );
 
   const topSuggestions = useMemo(() => suggestions.slice(0, 8), [suggestions]);
@@ -331,12 +344,11 @@ export default function AssistantWorkspaceRoute({
                 <SparklesIcon className="size-4 text-white" aria-hidden />
               </div>
               <span className="bg-gradient-to-r from-sky-600 to-indigo-600 bg-clip-text text-transparent dark:from-sky-400 dark:to-indigo-400">
-                AI Assistant Workspace
+                {t.heroTitle}
               </span>
             </CardTitle>
             <CardDescription className="text-slate-600 dark:text-slate-400">
-              Continue conversations, tap quick prompts, and stream real-time AI
-              responses with intelligent context awareness.
+              {t.heroDescription}
             </CardDescription>
           </div>
           <AssistantStats assistant={assistantStats} insights={insights} />
@@ -349,10 +361,10 @@ export default function AssistantWorkspaceRoute({
           <CardHeader className="flex flex-row items-center justify-between gap-3 border-slate-100 border-b pb-4 dark:border-slate-800">
             <div>
               <CardTitle className="font-semibold text-base">
-                Conversations
+                {t.sidebar.title}
               </CardTitle>
               <CardDescription className="text-xs">
-                Jump back into a previous thread or start fresh.
+                {t.sidebar.description}
               </CardDescription>
             </div>
             <Form method="post">
@@ -363,7 +375,7 @@ export default function AssistantWorkspaceRoute({
                 className="size-9 rounded-lg bg-gradient-to-br from-sky-500 to-indigo-600 text-white shadow-md transition-all hover:scale-105 hover:shadow-lg"
               >
                 <PlusIcon className="size-4" aria-hidden />
-                <span className="sr-only">Start a new chat</span>
+                <span className="sr-only">{t.sidebar.newChatAria}</span>
               </Button>
             </Form>
           </CardHeader>
@@ -374,8 +386,7 @@ export default function AssistantWorkspaceRoute({
                   <MessageSquareIcon className="size-5 text-sky-600 dark:text-sky-400" />
                 </div>
                 <p className="text-muted-foreground text-sm">
-                  No conversations yet. Start a new chat to begin your
-                  AI-powered journey.
+                  {t.sidebar.empty}
                 </p>
               </div>
             ) : (
@@ -402,22 +413,28 @@ export default function AssistantWorkspaceRoute({
               </div>
               <div>
                 <p className="font-semibold text-slate-900 dark:text-white">
-                  {activeThread ? activeThread.title : "New Conversation"}
+                  {activeThread ? activeThread.title : t.header.newConversation}
                 </p>
                 <p className="text-muted-foreground text-xs">
                   {activeThread?.lastActiveAt
-                    ? `Updated ${formatDistanceToNowStrict(
-                        parseISO(activeThread.lastActiveAt),
-                        { addSuffix: true },
-                      )}`
-                    : "Ready for your first message"}
+                    ? t.header.updatedAgo.replace(
+                        "{distance}",
+                        formatDistanceToNowStrict(
+                          parseISO(activeThread.lastActiveAt),
+                          { addSuffix: true },
+                        ),
+                      )
+                    : t.header.readyFirstMessage}
                 </p>
               </div>
             </div>
             {activeThread ? (
               <div className="flex items-center gap-2">
                 <span className="rounded-full bg-gradient-to-r from-sky-100 to-indigo-100 px-3 py-1.5 font-medium text-sky-700 text-xs shadow-sm dark:from-sky-950 dark:to-indigo-950 dark:text-sky-300">
-                  {activeThread.messageCount} messages
+                  {t.header.messagesCount.replace(
+                    "{count}",
+                    String(activeThread.messageCount),
+                  )}
                 </span>
               </div>
             ) : null}
@@ -537,7 +554,7 @@ export default function AssistantWorkspaceRoute({
               <PromptInputBody>
                 <PromptInputTextarea
                   onChange={(event) => setInput(event.target.value)}
-                  placeholder="Ask the assistant for summaries, next steps, or follow-ups…"
+                  placeholder={t.input.placeholder}
                   value={input}
                   className="max-h-32 min-h-[5.5rem] flex-1 resize-y border-0 bg-transparent px-0 py-0 text-base text-slate-900 placeholder:text-slate-500 focus-visible:ring-0 focus-visible:ring-offset-0 dark:text-white dark:placeholder:text-slate-400"
                 />
@@ -567,23 +584,28 @@ function AssistantStats({
   assistant: DashboardLayoutLoaderData["assistant"];
   insights: AssistantWorkspaceInsights;
 }) {
+  const t = useTranslations().dashboard.assistant;
+
+  if (!t) {
+    throw new Error("Assistant translations not found");
+  }
   const isActive = assistant?.active ?? false;
   const metrics = [
     {
-      label: "Prompts",
-      sublabel: "this week",
+      label: t.stats.prompts,
+      sublabel: t.stats.thisWeek,
       value: assistant?.promptsThisWeek ?? 0,
       color: "from-sky-400 to-blue-500",
     },
     {
-      label: "Responses",
-      sublabel: "this week",
+      label: t.stats.responses,
+      sublabel: t.stats.thisWeek,
       value: assistant?.responsesThisWeek ?? 0,
       color: "from-indigo-400 to-purple-500",
     },
     {
-      label: "Flagged",
-      sublabel: "biomarkers",
+      label: t.stats.flagged,
+      sublabel: t.stats.biomarkers,
       value: insights.flaggedBiomarkers,
       color: "from-amber-400 to-orange-500",
     },
@@ -599,7 +621,7 @@ function AssistantStats({
           )}
         />
         <span className="font-semibold text-slate-700 text-xs uppercase tracking-wide dark:text-slate-300">
-          {isActive ? "Online & Ready" : "Idle"}
+          {isActive ? t.stats.online : t.stats.idle}
         </span>
       </div>
 
@@ -636,9 +658,9 @@ function AssistantStats({
             <div className="flex items-start gap-2 text-xs">
               <div className="mt-0.5 size-1.5 shrink-0 rounded-full bg-sky-500" />
               <p className="text-slate-600 dark:text-slate-400">
-                Latest doc:{" "}
+                {t.stats.latestDoc}{" "}
                 <span className="font-semibold text-slate-900 dark:text-white">
-                  {insights.latestDocument.title ?? "Untitled"}
+                  {insights.latestDocument.title ?? t.stats.untitled}
                 </span>
                 <span className="text-muted-foreground">
                   {" "}
@@ -651,13 +673,13 @@ function AssistantStats({
             <div className="flex items-start gap-2 text-xs">
               <div className="mt-0.5 size-1.5 shrink-0 rounded-full bg-indigo-500" />
               <p className="text-slate-600 dark:text-slate-400">
-                Next event:{" "}
+                {t.stats.nextEvent}{" "}
                 <span className="font-semibold text-slate-900 dark:text-white">
                   {insights.upcomingEvent.title}
                 </span>
                 <span className="text-muted-foreground">
                   {" "}
-                  on{" "}
+                  {t.stats.onDate}{" "}
                   {new Date(
                     insights.upcomingEvent.eventDate,
                   ).toLocaleDateString()}
@@ -678,6 +700,11 @@ function ThreadLink({
   thread: AssistantThreadSummary;
   isActive: boolean;
 }) {
+  const t = useTranslations().dashboard.assistant;
+
+  if (!t) {
+    throw new Error("Assistant translations not found");
+  }
   return (
     <NavLink
       to={getAssistantSessionPath(thread.id)}
@@ -719,7 +746,12 @@ function ThreadLink({
 
       <div className="flex items-center gap-1.5 text-muted-foreground text-xs">
         <MessageSquareIcon className="size-3" />
-        <span>{thread.messageCount} messages</span>
+        <span>
+          {t.header.messagesCount.replace(
+            "{count}",
+            String(thread.messageCount),
+          )}
+        </span>
         <span>·</span>
         <span>
           {formatDistanceToNowStrict(parseISO(thread.lastActiveAt), {
@@ -732,6 +764,11 @@ function ThreadLink({
 }
 
 function EmptyState() {
+  const t = useTranslations().dashboard.assistant;
+
+  if (!t) {
+    throw new Error("Assistant translations not found");
+  }
   return (
     <div className="flex flex-1 flex-col items-center justify-center gap-6 px-6 py-12 text-center">
       {/* Animated Icon */}
@@ -748,22 +785,20 @@ function EmptyState() {
       {/* Content */}
       <div className="max-w-md space-y-3">
         <h3 className="bg-gradient-to-r from-slate-900 to-slate-700 bg-clip-text font-bold text-2xl text-transparent dark:from-white dark:to-slate-300">
-          Start Your Conversation
+          {t.empty.title}
         </h3>
         <p className="text-balance text-slate-600 leading-relaxed dark:text-slate-400">
-          Ask about your documents, prepare for upcoming visits, or request
-          support team-ready summaries. Your AI assistant is here to help you
-          every step of the way.
+          {t.empty.description}
         </p>
       </div>
 
       {/* Feature Pills */}
       <div className="flex flex-wrap items-center justify-center gap-2">
         {[
-          "Document Analysis",
-          "Visit Preparation",
-          "Health Summaries",
-          "Biomarker Insights",
+          t.empty.features.documentAnalysis,
+          t.empty.features.visitPreparation,
+          t.empty.features.healthSummaries,
+          t.empty.features.biomarkerInsights,
         ].map((feature) => (
           <div
             key={feature}
