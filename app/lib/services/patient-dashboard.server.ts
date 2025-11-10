@@ -1,4 +1,4 @@
-import { and, desc, eq, gte, inArray, sql } from "drizzle-orm";
+import { and, desc, eq, gte, inArray, isNull, sql } from "drizzle-orm";
 
 import { db } from "~/lib/database/db.server";
 import {
@@ -14,6 +14,7 @@ import {
   patientProfiles,
   patientSelfReports,
   timelineEvents,
+  todo,
 } from "~/lib/database/schema";
 
 type DocumentJobStatus = (typeof documentProcessingJobs.$inferSelect)["status"];
@@ -81,6 +82,23 @@ export type PatientSelfReport = {
   notes: string | null;
 };
 
+export type PatientTodo = {
+  id: string;
+  title: string;
+  completed: boolean;
+  dueDate: string | null;
+  priority: "low" | "normal" | "high" | "urgent";
+  category:
+    | "medication"
+    | "appointment"
+    | "exercise"
+    | "diet"
+    | "lab_work"
+    | "other";
+  notes: string | null;
+  createdAt: string;
+};
+
 export type PatientOverviewMetrics = {
   totalDocuments: number;
   pendingDocuments: number;
@@ -90,6 +108,8 @@ export type PatientOverviewMetrics = {
   trackedBiomarkers: number;
   assistantPromptsThisWeek: number;
   selfReportsThisWeek: number;
+  pendingTodos: number;
+  overdueTodos: number;
 };
 
 export type PatientOverviewData = {
@@ -103,6 +123,7 @@ export type PatientOverviewData = {
   recentTimeline: PatientTimelineEvent[];
   biomarkerHighlights: PatientBiomarkerReading[];
   selfReportHighlights: PatientSelfReport[];
+  todos: PatientTodo[];
   assistantSummary: {
     lastSessionAt: string | null;
     activeSession: boolean;
@@ -600,6 +621,7 @@ export async function getPatientDashboardOverview(
 ): Promise<PatientOverviewData> {
   const startOfWeek = calculateStartOfWeek();
   const startOfWeekDateTime = `${startOfWeek}T00:00:00.000Z`;
+  const now = new Date();
 
   const [
     profile,
@@ -612,6 +634,7 @@ export async function getPatientDashboardOverview(
     assistantUsage,
     assistantSession,
     documentMetrics,
+    todosData,
   ] = await Promise.all([
     db.query.patientProfiles.findFirst({
       where: eq(patientProfiles.patientId, patientId),
@@ -659,6 +682,12 @@ export async function getPatientDashboardOverview(
       })
       .from(documents)
       .where(eq(documents.patientId, patientId)),
+    db
+      .select()
+      .from(todo)
+      .where(and(eq(todo.patientId, patientId), isNull(todo.deletedAt)))
+      .orderBy(desc(todo.dueDate), desc(todo.createdAt))
+      .limit(6),
   ]);
 
   const metricsRow = documentMetrics.at(0);
@@ -668,6 +697,27 @@ export async function getPatientDashboardOverview(
   const assistantTotals = computeAssistantTotals(assistantUsage);
   const totalTimelineEvents = timelineEventTotals.at(0)?.total ?? 0;
   const selfReportsThisWeek = selfReportsThisWeekTotals.at(0)?.total ?? 0;
+
+  // Process todos
+  const todos: PatientTodo[] = todosData.map((t) => ({
+    id: t.id,
+    title: t.title,
+    completed: t.completed,
+    dueDate: t.dueDate ? toIsoString(t.dueDate) : null,
+    priority: t.priority,
+    category: t.category,
+    notes: t.notes,
+    createdAt: toIsoString(t.createdAt) ?? new Date().toISOString(),
+  }));
+
+  // Calculate todo metrics
+  const pendingTodos = todos.filter((t) => !t.completed).length;
+  const overdueTodos = todos.filter(
+    (t) =>
+      !t.completed &&
+      t.dueDate &&
+      new Date(t.dueDate).getTime() < now.getTime(),
+  ).length;
 
   return {
     patient: {
@@ -684,11 +734,14 @@ export async function getPatientDashboardOverview(
       trackedBiomarkers: uniqueBiomarkers(biomarkers),
       assistantPromptsThisWeek: assistantTotals.prompts,
       selfReportsThisWeek,
+      pendingTodos,
+      overdueTodos,
     },
     recentDocuments,
     recentTimeline: timeline,
     biomarkerHighlights: biomarkers,
     selfReportHighlights: selfReports,
+    todos,
     assistantSummary: {
       lastSessionAt: assistantSession
         ? toIsoString((assistantSession as AssistantSession).lastActiveAt)

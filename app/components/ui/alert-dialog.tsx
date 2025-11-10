@@ -50,10 +50,21 @@ function AlertDialogContent({
   className,
   ...props
 }: React.ComponentProps<typeof AlertDialogPrimitive.Content>) {
+  // Filter out event handlers that conflict between HTML and Framer Motion
+  const {
+    onDrag,
+    onDragStart,
+    onDragEnd,
+    onAnimationStart,
+    onAnimationIteration,
+    onAnimationEnd,
+    ...safeProps
+  } = props;
+
   return (
     <AlertDialogPortal>
       <AlertDialogOverlay />
-      <AlertDialogPrimitive.Content asChild {...props}>
+      <AlertDialogPrimitive.Content asChild>
         <motion.div
           data-slot="alert-dialog-content"
           className={cn(
@@ -64,6 +75,7 @@ function AlertDialogContent({
           initial="hidden"
           animate="show"
           exit="exit"
+          {...safeProps}
         />
       </AlertDialogPrimitive.Content>
     </AlertDialogPortal>

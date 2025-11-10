@@ -223,6 +223,9 @@ describe("messaging service", () => {
       content: "Message 1",
     });
 
+    // Add a delay to ensure different timestamps (database timestamps are in seconds)
+    await new Promise((resolve) => setTimeout(resolve, 1100));
+
     await sendMessage({
       threadId: thread.id,
       senderId: caregiverId,

@@ -8,6 +8,7 @@ import {
   BreadcrumbPage,
   BreadcrumbSeparator,
 } from "~/components/ui/breadcrumb";
+import { useTranslations } from "~/lib/i18n/context";
 
 export interface BreadcrumbItemInfo {
   label: string;
@@ -19,7 +20,9 @@ export interface ProcessedBreadcrumbItem extends BreadcrumbItemInfo {
 }
 
 interface RouteHandleWithBreadcrumb {
-  breadcrumb: (routeData: unknown) => BreadcrumbItemInfo | BreadcrumbItemInfo[];
+  breadcrumb: (
+    t: (key: string) => string,
+  ) => BreadcrumbItemInfo | BreadcrumbItemInfo[];
 }
 
 function routeHasBreadcrumb(
@@ -35,15 +38,30 @@ function routeHasBreadcrumb(
 
 export const Breadcrumbs: React.FC = () => {
   const matches = useMatches();
+  const translations = useTranslations();
 
   const items = useMemo(() => {
+    // Create a translation function that mimics the expected interface
+    const t = (key: string) => {
+      const keys = key.split(".");
+      let result: unknown = translations;
+      for (const k of keys) {
+        if (result && typeof result === "object" && k in result) {
+          result = (result as Record<string, unknown>)[k];
+        } else {
+          return key;
+        }
+      }
+      return typeof result === "string" ? result : key;
+    };
+
     const relevantMatches = matches.filter(routeHasBreadcrumb);
 
     // Flatten all breadcrumb items
     const allItems: ProcessedBreadcrumbItem[] = [];
 
     for (const match of relevantMatches) {
-      const itemInfo = match.handle.breadcrumb(match.data);
+      const itemInfo = match.handle.breadcrumb(t);
       const itemsArray = Array.isArray(itemInfo) ? itemInfo : [itemInfo];
 
       for (const item of itemsArray) {
@@ -61,7 +79,7 @@ export const Breadcrumbs: React.FC = () => {
     }
 
     return allItems;
-  }, [matches]);
+  }, [matches, translations]);
 
   return (
     <Breadcrumb>

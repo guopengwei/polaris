@@ -31,7 +31,9 @@
     "db:apply-prod": "wrangler d1 migrations apply DB --remote",
     "db:seed": "wrangler d1 execute DB --local --file=./app/lib/database/seed.sql",
     "db:create-admin": "node ./scripts/db/create-admin.mjs",
-    "db:seed-prod": "wrangler d1 execute DB --remote --file=./app/lib/database/seed.sql"
+    "db:seed-prod": "wrangler d1 execute DB --remote --file=./app/lib/database/seed.sql",
+    "queue:process": "vitest run scripts/process-queue-local.test.ts",
+    "queue:process-stuck": "vitest run scripts/process-stuck-document.test.ts"
   },
   "dependencies": {
     "@ai-sdk/google": "^2.0.29",

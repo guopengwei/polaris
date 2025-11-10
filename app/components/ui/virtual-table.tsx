@@ -122,7 +122,7 @@ function VirtualTableRow<T extends Record<string, any>>({
     <div
       className={cn(
         "border-b hover:bg-muted/30 transition-colors cursor-pointer",
-        "grid divide-x group"
+        "grid divide-x group items-center"
       )}
       style={{
         gridTemplateColumns: columns.map(col => col.width || '1fr').join(' ')
@@ -137,7 +137,7 @@ function VirtualTableRow<T extends Record<string, any>>({
           <div
             key={String(column.key)}
             className={cn(
-              "px-4 py-3 text-sm",
+              "px-4 py-3 text-sm flex items-center",
               column.className,
               "group-hover:bg-muted/30"
             )}

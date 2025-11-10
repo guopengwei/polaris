@@ -1,9 +1,18 @@
-import { format, formatDistanceToNowStrict, parseISO } from "date-fns";
+import {
+  format,
+  formatDistanceToNowStrict,
+  isPast,
+  isToday,
+  parseISO,
+} from "date-fns";
 import { motion } from "framer-motion";
 import {
   ActivityIcon,
   CalendarClockIcon,
+  CheckCircle2Icon,
+  CircleIcon,
   FileTextIcon,
+  ListTodoIcon,
   NotebookPenIcon,
 } from "lucide-react";
 import { type ReactNode, Suspense, useMemo } from "react";
@@ -78,6 +87,7 @@ function OverviewContent({ overview }: { overview: PatientOverviewData }) {
     biomarkerHighlights,
     selfReportHighlights,
     assistantSummary,
+    todos,
   } = overview;
 
   const displayName = patient.preferredName || patient.name || "there";
@@ -107,15 +117,25 @@ function OverviewContent({ overview }: { overview: PatientOverviewData }) {
 
       <StaggerGrid
         staggerDelay={0.15}
-        delayChildren={0.7}
+        delayChildren={0.65}
         className="grid gap-6 lg:grid-cols-2"
       >
+        <MotionListItem>
+          <TodoPanel todos={todos} />
+        </MotionListItem>
         <MotionListItem>
           <BiomarkerPanel
             biomarkers={biomarkerHighlights}
             assistantSummary={assistantSummary}
           />
         </MotionListItem>
+      </StaggerGrid>
+
+      <StaggerGrid
+        staggerDelay={0.15}
+        delayChildren={0.8}
+        className="grid gap-6 lg:grid-cols-2"
+      >
         <MotionListItem>
           <SelfReportPanel
             selfReports={selfReportHighlights}
@@ -149,7 +169,7 @@ function HeroSection({
           </CardDescription>
           <CardTitle className="text-2xl sm:text-3xl">
             {`${translations.greeting.replace(
-              "{name}",
+              "{preferredName}",
               name,
             )} ${t.healthSummary}`}
           </CardTitle>
@@ -342,6 +362,97 @@ function TimelinePanel({
               </li>
             ))}
           </ul>
+        )}
+      </CardContent>
+    </Card>
+  );
+}
+
+function TodoPanel({ todos }: { todos: PatientOverviewData["todos"] }) {
+  const { todos: todosT } = useTranslations();
+  const pendingTodos = todos.filter((t) => !t.completed);
+  const overdueTodos = pendingTodos.filter(
+    (t) => t.dueDate && isPast(parseISO(t.dueDate)),
+  );
+
+  return (
+    <Card className="h-full">
+      <CardHeader>
+        <CardTitle className="flex items-center gap-2 text-base">
+          <ListTodoIcon className="size-4" />
+          {todosT.title}
+        </CardTitle>
+        <CardDescription>
+          {pendingTodos.length === 0
+            ? "All caught up!"
+            : `${pendingTodos.length} pending${overdueTodos.length > 0 ? `, ${overdueTodos.length} overdue` : ""}`}
+        </CardDescription>
+      </CardHeader>
+      <CardContent className="space-y-4">
+        {todos.length === 0 ? (
+          <CoachState
+            title="No tasks yet"
+            description="Create your first task to keep track of important actions."
+            action={{ label: todosT.addTask, to: href("/todos") }}
+          />
+        ) : (
+          <ul className="space-y-2">
+            {todos.slice(0, 5).map((todo) => {
+              const dueDate = todo.dueDate ? parseISO(todo.dueDate) : null;
+              const isOverdue = dueDate && isPast(dueDate) && !todo.completed;
+              const isDueToday = dueDate && isToday(dueDate);
+
+              return (
+                <li
+                  key={todo.id}
+                  className="flex items-start gap-3 rounded-md border border-border/60 p-3"
+                >
+                  {todo.completed ? (
+                    <CheckCircle2Icon className="mt-0.5 size-4 text-emerald-600" />
+                  ) : (
+                    <CircleIcon className="mt-0.5 size-4 text-muted-foreground" />
+                  )}
+                  <div className="flex-1">
+                    <p
+                      className={`font-medium text-sm ${
+                        todo.completed
+                          ? "text-muted-foreground line-through"
+                          : ""
+                      }`}
+                    >
+                      {todo.title}
+                    </p>
+                    {dueDate && (
+                      <p
+                        className={`text-xs ${
+                          isOverdue
+                            ? "text-red-600"
+                            : isDueToday
+                              ? "text-orange-600"
+                              : "text-muted-foreground"
+                        }`}
+                      >
+                        {isOverdue
+                          ? `Overdue by ${formatDistanceToNowStrict(dueDate)}`
+                          : isDueToday
+                            ? "Due today"
+                            : `Due ${formatDistanceToNowStrict(dueDate, {
+                                addSuffix: true,
+                              })}`}
+                      </p>
+                    )}
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+        {todos.length > 0 && (
+          <Button size="sm" variant="outline" className="w-full" asChild>
+            <Link to={href("/todos")} prefetch="intent">
+              View all tasks
+            </Link>
+          </Button>
         )}
       </CardContent>
     </Card>

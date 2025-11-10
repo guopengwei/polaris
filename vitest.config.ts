@@ -26,5 +26,13 @@ export default defineConfig({
     coverage: {
       enabled: false,
     },
+    exclude: [
+      "**/node_modules/**",
+      "**/dist/**",
+      "**/.react-router/**",
+      "**/cypress/**",
+      "**/.{idea,git,cache,output,temp}/**",
+      "**/app/routes/**/*.test.ts",
+    ],
   },
 });

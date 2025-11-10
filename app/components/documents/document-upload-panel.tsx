@@ -248,13 +248,9 @@ export function DocumentUploadPanel({
         <UploadCloud className="mx-auto mb-4 size-10 text-muted-foreground" />
         <p className="text-muted-foreground text-sm">
           Drag and drop documents here, or{" "}
-          <button
-            type="button"
-            className="font-semibold text-primary underline-offset-2 hover:underline"
-            onClick={() => inputRef.current?.click()}
-          >
+          <span className="font-semibold text-primary underline-offset-2 hover:underline">
             browse files
-          </button>
+          </span>
         </p>
         <p className="mt-2 text-muted-foreground text-xs">
           Accepts PDF, JPEG, PNG, DOCX · up to {MAX_FILE_SIZE_MB}MB each
