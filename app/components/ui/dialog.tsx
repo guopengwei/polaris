@@ -35,9 +35,8 @@ function DialogOverlay({
   ...props
 }: React.ComponentProps<typeof DialogPrimitive.Overlay>) {
   return (
-    <DialogPrimitive.Overlay asChild {...props}>
+    <DialogPrimitive.Overlay data-slot="dialog-overlay" {...props}>
       <motion.div
-        data-slot="dialog-overlay"
         className={cn("fixed inset-0 z-50 bg-black/50", className)}
         variants={modalBackdrop}
         initial="hidden"
@@ -56,10 +55,20 @@ function DialogContent({
 }: React.ComponentProps<typeof DialogPrimitive.Content> & {
   showCloseButton?: boolean;
 }) {
+  const {
+    onDrag: _onDrag,
+    onDragStart: _onDragStart,
+    onDragEnd: _onDragEnd,
+    onAnimationStart: _onAnimationStart,
+    onAnimationIteration: _onAnimationIteration,
+    onAnimationEnd: _onAnimationEnd,
+    ...contentProps
+  } = props;
+
   return (
     <DialogPortal data-slot="dialog-portal">
       <DialogOverlay />
-      <DialogPrimitive.Content asChild {...props}>
+      <DialogPrimitive.Content {...contentProps}>
         <motion.div
           data-slot="dialog-content"
           className={cn(

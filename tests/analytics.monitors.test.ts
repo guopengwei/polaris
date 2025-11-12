@@ -90,9 +90,12 @@ describe("analytics monitors", () => {
 
   it("alerts when document ingestion failure rate exceeds threshold", async () => {
     const context = await createTestContext();
-    context.env.ANALYTICS_ACCOUNT_ID = "acct_1";
-    context.env.ANALYTICS_API_TOKEN = "token";
-    context.env.DOC_FAILURE_ALERT_THRESHOLD = "0.05";
+    const env = {
+      ...context.env,
+      ANALYTICS_ACCOUNT_ID: "acct_1",
+      ANALYTICS_API_TOKEN: "token",
+      DOC_FAILURE_ALERT_THRESHOLD: "0.05",
+    } as unknown as typeof context.env;
 
     const fetchMock = vi.fn(async () => {
       return new Response(
@@ -116,7 +119,7 @@ describe("analytics monitors", () => {
       logger: createLogger("test"),
     });
 
-    const summary = await runDocIngestionCheck(context.env, {
+    const summary = await runDocIngestionCheck(env, {
       fetchImpl: fetchMock,
       alerts,
       metrics,
@@ -130,9 +133,12 @@ describe("analytics monitors", () => {
 
   it("does not alert when failure rate stays below configured threshold", async () => {
     const context = await createTestContext();
-    context.env.ANALYTICS_ACCOUNT_ID = "acct_1";
-    context.env.ANALYTICS_API_TOKEN = "token";
-    context.env.DOC_FAILURE_ALERT_THRESHOLD = "0.2";
+    const env = {
+      ...context.env,
+      ANALYTICS_ACCOUNT_ID: "acct_1",
+      ANALYTICS_API_TOKEN: "token",
+      DOC_FAILURE_ALERT_THRESHOLD: "0.2",
+    } as unknown as typeof context.env;
 
     const fetchMock = vi.fn(async () => {
       return new Response(
@@ -156,7 +162,7 @@ describe("analytics monitors", () => {
       logger: createLogger("test"),
     });
 
-    const summary = await runDocIngestionCheck(context.env, {
+    const summary = await runDocIngestionCheck(env, {
       fetchImpl: fetchMock,
       alerts,
       metrics,
