@@ -122,8 +122,9 @@ function VirtualTableRow<T extends Record<string, any>>({
   return (
     <div
       className={cn(
-        "border-b hover:bg-muted/30 transition-colors cursor-pointer",
-        "grid group items-center"
+        "border-b hover:bg-muted/30 transition-colors",
+        "grid group",
+        onClick ? "cursor-pointer" : "cursor-default"
       )}
       style={{
         gridTemplateColumns: columns.map(col => col.width || '1fr').join(' ')
