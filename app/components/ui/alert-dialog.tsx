@@ -33,9 +33,8 @@ function AlertDialogOverlay({
   ...props
 }: React.ComponentProps<typeof AlertDialogPrimitive.Overlay>) {
   return (
-    <AlertDialogPrimitive.Overlay asChild {...props}>
+    <AlertDialogPrimitive.Overlay data-slot="alert-dialog-overlay" {...props}>
       <motion.div
-        data-slot="alert-dialog-overlay"
         className={cn("fixed inset-0 z-50 bg-black/50", className)}
         variants={modalBackdrop}
         initial="hidden"
@@ -48,23 +47,24 @@ function AlertDialogOverlay({
 
 function AlertDialogContent({
   className,
+  children,
   ...props
 }: React.ComponentProps<typeof AlertDialogPrimitive.Content>) {
   // Filter out event handlers that conflict between HTML and Framer Motion
   const {
-    onDrag,
-    onDragStart,
-    onDragEnd,
-    onAnimationStart,
-    onAnimationIteration,
-    onAnimationEnd,
-    ...safeProps
+    onDrag: _onDrag,
+    onDragStart: _onDragStart,
+    onDragEnd: _onDragEnd,
+    onAnimationStart: _onAnimationStart,
+    onAnimationIteration: _onAnimationIteration,
+    onAnimationEnd: _onAnimationEnd,
+    ...contentProps
   } = props;
 
   return (
     <AlertDialogPortal>
       <AlertDialogOverlay />
-      <AlertDialogPrimitive.Content asChild>
+      <AlertDialogPrimitive.Content {...contentProps}>
         <motion.div
           data-slot="alert-dialog-content"
           className={cn(
@@ -75,8 +75,9 @@ function AlertDialogContent({
           initial="hidden"
           animate="show"
           exit="exit"
-          {...safeProps}
-        />
+        >
+          {children}
+        </motion.div>
       </AlertDialogPrimitive.Content>
     </AlertDialogPortal>
   );

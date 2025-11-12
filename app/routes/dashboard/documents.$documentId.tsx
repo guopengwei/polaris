@@ -1218,8 +1218,10 @@ function DocumentSummaryPanel({
                   size="sm"
                   className="border-destructive/40 text-destructive hover:bg-destructive/10"
                 >
-                  <Trash className="mr-2 size-4" />
-                  {t.deleteDocument}
+                  <span className="flex items-center">
+                    <Trash className="mr-2 size-4" />
+                    {t.deleteDocument}
+                  </span>
                 </Button>
               </AlertDialogTrigger>
               <AlertDialogContent>

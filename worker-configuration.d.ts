@@ -7,7 +7,7 @@ declare namespace Cloudflare {
 	}
 	interface Env {
 		APP_KV: KVNamespace;
-		DOC_FAILURE_ALERT_THRESHOLD: string;
+		DOC_FAILURE_ALERT_THRESHOLD: "0.1";
 		ENVIRONMENT: string;
 		BETTER_AUTH_URL: string;
 		ALLOWED_ORIGINS: string;

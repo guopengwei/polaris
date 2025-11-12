@@ -90,8 +90,10 @@ export function DocumentRowActions({
             }}
             className="text-destructive focus:text-destructive"
           >
-            <Trash className="mr-2 size-4" />
-            Delete
+            <span className="flex items-center">
+              <Trash className="mr-2 size-4" />
+              Delete
+            </span>
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>

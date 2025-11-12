@@ -33,9 +33,8 @@ function SheetOverlay({
   ...props
 }: React.ComponentProps<typeof SheetPrimitive.Overlay>) {
   return (
-    <SheetPrimitive.Overlay asChild {...props}>
+    <SheetPrimitive.Overlay data-slot="sheet-overlay" {...props}>
       <motion.div
-        data-slot="sheet-overlay"
         className={cn("fixed inset-0 z-50 bg-black/50", className)}
         variants={modalBackdrop}
         initial="hidden"
@@ -67,6 +66,16 @@ function SheetContent({
 }: React.ComponentProps<typeof SheetPrimitive.Content> & {
   side?: "top" | "right" | "bottom" | "left";
 }) {
+  const {
+    onDrag: _onDrag,
+    onDragStart: _onDragStart,
+    onDragEnd: _onDragEnd,
+    onAnimationStart: _onAnimationStart,
+    onAnimationIteration: _onAnimationIteration,
+    onAnimationEnd: _onAnimationEnd,
+    ...contentProps
+  } = props;
+
   const variants: Variants =
     side === "left"
       ? sheetSlideRight
@@ -79,7 +88,7 @@ function SheetContent({
   return (
     <SheetPortal>
       <SheetOverlay />
-      <SheetPrimitive.Content asChild {...props}>
+      <SheetPrimitive.Content {...contentProps}>
         <motion.div
           data-slot="sheet-content"
           className={cn(

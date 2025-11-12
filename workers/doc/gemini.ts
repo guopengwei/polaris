@@ -282,7 +282,13 @@ function buildPrompt(title: string | null) {
 function extractResponseMarkdown(
   response: Awaited<ReturnType<GoogleGenAI["models"]["generateContent"]>>,
 ) {
-  const inlineText = response.text;
+  const inlineValue = (
+    response as {
+      text?: string | (() => string | null | undefined);
+    }
+  ).text;
+  const inlineText =
+    typeof inlineValue === "function" ? inlineValue() : inlineValue;
   if (typeof inlineText === "string" && inlineText.trim()) {
     return inlineText;
   }
