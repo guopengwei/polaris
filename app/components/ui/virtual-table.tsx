@@ -2,6 +2,14 @@ import { useMemo, type ReactNode } from "react";
 import { VirtualScroll, type VirtualScrollItem } from "./virtual-scroll";
 import { cn } from "~/lib/utils";
 
+// Helper to extract text content from React nodes for tooltips
+function extractTextContent(content: ReactNode): string {
+  if (typeof content === 'string' || typeof content === 'number') {
+    return String(content);
+  }
+  return '';
+}
+
 export interface Column<T> {
   key: keyof T;
   header: string;
@@ -72,10 +80,15 @@ export function VirtualTable<T extends Record<string, any>>({
               key={String(column.key)}
               className={cn(
                 "px-4 py-3 text-sm font-medium text-muted-foreground",
+                "overflow-hidden text-ellipsis whitespace-nowrap",
                 idx !== 0 && "border-l",
                 column.className
               )}
-              style={{ minWidth: column.minWidth }}
+              style={{
+                minWidth: column.minWidth,
+                maxWidth: column.width || 'auto'
+              }}
+              title={column.header}
             >
               {column.header}
             </div>
@@ -134,18 +147,29 @@ function VirtualTableRow<T extends Record<string, any>>({
       {columns.map((column, idx) => {
         const value = item[column.key];
         const content = column.render ? column.render(value, item, index) : value;
+        const textContent = extractTextContent(content);
 
         return (
           <div
             key={String(column.key)}
             className={cn(
               "px-4 py-3 text-sm flex items-start",
+              "overflow-hidden",
               idx !== 0 && "border-l",
               column.className,
               "group-hover:bg-muted/30"
             )}
+            style={{
+              minWidth: column.minWidth,
+              maxWidth: column.width || 'auto'
+            }}
           >
-            {content}
+            <div
+              className="w-full overflow-hidden text-ellipsis"
+              title={textContent || undefined}
+            >
+              {content}
+            </div>
           </div>
         );
       })}
