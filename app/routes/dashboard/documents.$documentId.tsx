@@ -279,22 +279,33 @@ export default function DocumentDetailRoute({
   useEffect(() => {
     const isSubmitting = retryFetcher.state !== "idle";
     if (retryWasSubmitting.current && !isSubmitting) {
-      if (retryFetcher.data?.status === "success") {
+      if (
+        retryFetcher.data?.status === "success" &&
+        deleteFetcher.data?.status !== "success"
+      ) {
         revalidator.revalidate();
       }
     }
     retryWasSubmitting.current = isSubmitting;
-  }, [retryFetcher.state, retryFetcher.data, revalidator]);
+  }, [retryFetcher.state, retryFetcher.data, revalidator, deleteFetcher.data]);
 
   useEffect(() => {
     const isSubmitting = priorityFetcher.state !== "idle";
     if (priorityWasSubmitting.current && !isSubmitting) {
-      if (priorityFetcher.data?.status === "success") {
+      if (
+        priorityFetcher.data?.status === "success" &&
+        deleteFetcher.data?.status !== "success"
+      ) {
         revalidator.revalidate();
       }
     }
     priorityWasSubmitting.current = isSubmitting;
-  }, [priorityFetcher.state, priorityFetcher.data, revalidator]);
+  }, [
+    priorityFetcher.state,
+    priorityFetcher.data,
+    revalidator,
+    deleteFetcher.data,
+  ]);
 
   useEffect(() => {
     const isSubmitting = annotationFetcher.state !== "idle";
@@ -311,7 +322,9 @@ export default function DocumentDetailRoute({
           return [annotation, ...withoutOptimistic];
         });
         optimisticAnnotationId.current = null;
-        revalidator.revalidate();
+        if (deleteFetcher.data?.status !== "success") {
+          revalidator.revalidate();
+        }
       } else if (result?.status === "error" && optimisticAnnotationId.current) {
         setAnnotationList((prev) =>
           prev.filter((item) => item.id !== optimisticAnnotationId.current),
@@ -320,27 +333,39 @@ export default function DocumentDetailRoute({
       }
     }
     annotationWasSubmitting.current = isSubmitting;
-  }, [annotationFetcher.state, annotationFetcher.data, revalidator]);
+  }, [
+    annotationFetcher.state,
+    annotationFetcher.data,
+    revalidator,
+    deleteFetcher.data,
+  ]);
 
   useEffect(() => {
     const isSubmitting = metadataFetcher.state !== "idle";
     if (metadataWasSubmitting.current && !isSubmitting) {
       if (metadataFetcher.data?.status === "success") {
         toast.success(metadataFetcher.data.message);
-        revalidator.revalidate();
+        if (deleteFetcher.data?.status !== "success") {
+          revalidator.revalidate();
+        }
       } else if (metadataFetcher.data?.status === "error") {
         toast.error(metadataFetcher.data.message);
       }
     }
     metadataWasSubmitting.current = isSubmitting;
-  }, [metadataFetcher.state, metadataFetcher.data, revalidator]);
+  }, [
+    metadataFetcher.state,
+    metadataFetcher.data,
+    revalidator,
+    deleteFetcher.data,
+  ]);
 
   useEffect(() => {
     const isSubmitting = deleteFetcher.state !== "idle";
     if (deleteWasSubmitting.current && !isSubmitting) {
       if (deleteFetcher.data?.status === "success") {
         toast.success(deleteFetcher.data.message || "Document deleted.");
-        navigate("/dashboard/documents");
+        navigate("/dashboard/documents", { replace: true });
       } else if (deleteFetcher.data?.status === "error") {
         toast.error(deleteFetcher.data.message);
       }
@@ -353,26 +378,40 @@ export default function DocumentDetailRoute({
     if (markdownWasSubmitting.current && !isSubmitting) {
       if (markdownFetcher.data?.status === "success") {
         toast.success(markdownFetcher.data.message);
-        revalidator.revalidate();
+        if (deleteFetcher.data?.status !== "success") {
+          revalidator.revalidate();
+        }
       } else if (markdownFetcher.data?.status === "error") {
         toast.error(markdownFetcher.data.message);
       }
     }
     markdownWasSubmitting.current = isSubmitting;
-  }, [markdownFetcher.state, markdownFetcher.data, revalidator]);
+  }, [
+    markdownFetcher.state,
+    markdownFetcher.data,
+    revalidator,
+    deleteFetcher.data,
+  ]);
 
   useEffect(() => {
     const isSubmitting = reprocessFetcher.state !== "idle";
     if (reprocessWasSubmitting.current && !isSubmitting) {
       if (reprocessFetcher.data?.status === "success") {
         toast.success(reprocessFetcher.data.message);
-        revalidator.revalidate();
+        if (deleteFetcher.data?.status !== "success") {
+          revalidator.revalidate();
+        }
       } else if (reprocessFetcher.data?.status === "error") {
         toast.error(reprocessFetcher.data.message);
       }
     }
     reprocessWasSubmitting.current = isSubmitting;
-  }, [reprocessFetcher.state, reprocessFetcher.data, revalidator]);
+  }, [
+    reprocessFetcher.state,
+    reprocessFetcher.data,
+    revalidator,
+    deleteFetcher.data,
+  ]);
 
   const handleAnnotationOptimistic = useCallback(
     (entry: DocumentAnnotationModel) => {
