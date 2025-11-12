@@ -64,14 +64,15 @@ export function VirtualTable<T extends Record<string, any>>({
     <div className={cn("border rounded-lg overflow-hidden", className)}>
       {/* Header */}
       <div className="bg-muted/50 border-b">
-        <div className="grid divide-x" style={{
+        <div className="grid" style={{
           gridTemplateColumns: columns.map(col => col.width || '1fr').join(' ')
         }}>
-          {columns.map((column) => (
+          {columns.map((column, idx) => (
             <div
               key={String(column.key)}
               className={cn(
                 "px-4 py-3 text-sm font-medium text-muted-foreground",
+                idx !== 0 && "border-l",
                 column.className
               )}
               style={{ minWidth: column.minWidth }}
@@ -122,14 +123,14 @@ function VirtualTableRow<T extends Record<string, any>>({
     <div
       className={cn(
         "border-b hover:bg-muted/30 transition-colors cursor-pointer",
-        "grid divide-x group items-center"
+        "grid group items-center"
       )}
       style={{
         gridTemplateColumns: columns.map(col => col.width || '1fr').join(' ')
       }}
       onClick={handleClick}
     >
-      {columns.map((column) => {
+      {columns.map((column, idx) => {
         const value = item[column.key];
         const content = column.render ? column.render(value, item, index) : value;
 
@@ -137,7 +138,8 @@ function VirtualTableRow<T extends Record<string, any>>({
           <div
             key={String(column.key)}
             className={cn(
-              "px-4 py-3 text-sm flex items-center",
+              "px-4 py-3 text-sm flex items-start",
+              idx !== 0 && "border-l",
               column.className,
               "group-hover:bg-muted/30"
             )}

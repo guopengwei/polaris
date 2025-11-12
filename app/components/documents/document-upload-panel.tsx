@@ -17,6 +17,10 @@ import {
 } from "react";
 import { toast } from "sonner";
 
+import {
+  SUPPORTED_DOCUMENT_MIME_SET,
+  SUPPORTED_DOCUMENT_MIME_TYPES,
+} from "~/lib/documents/ingest-strategy";
 import type { DocumentMutationResponse } from "~/types/documents";
 
 type UploadStatus = "pending" | "uploading" | "success" | "error";
@@ -30,13 +34,6 @@ type UploadEntry = {
   error?: string;
   warning?: string;
 };
-
-const ACCEPTED_MIME_TYPES = [
-  "application/pdf",
-  "image/jpeg",
-  "image/png",
-  "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-];
 
 const MAX_FILE_SIZE_MB = 50;
 
@@ -220,7 +217,7 @@ export function DocumentUploadPanel({
     [queueFiles],
   );
 
-  const acceptAttr = ACCEPTED_MIME_TYPES.join(",");
+  const acceptAttr = SUPPORTED_DOCUMENT_MIME_TYPES.join(",");
 
   return (
     <section className="space-y-4 rounded-lg border border-border/60 bg-muted/10 p-4">
@@ -253,7 +250,7 @@ export function DocumentUploadPanel({
           </span>
         </p>
         <p className="mt-2 text-muted-foreground text-xs">
-          Accepts PDF, JPEG, PNG, DOCX · up to {MAX_FILE_SIZE_MB}MB each
+          Accepts PDF, JPEG, PNG · up to {MAX_FILE_SIZE_MB}MB each
         </p>
       </button>
 
@@ -338,7 +335,7 @@ function UploadRow({ entry }: { entry: UploadEntry }) {
 }
 
 function isFileAllowed(file: File) {
-  return ACCEPTED_MIME_TYPES.includes(file.type);
+  return SUPPORTED_DOCUMENT_MIME_SET.has(file.type);
 }
 
 function formatBytes(bytes: number) {

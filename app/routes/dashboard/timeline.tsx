@@ -10,6 +10,15 @@ import {
 } from "lucide-react";
 import { Suspense, useId, useMemo, useState } from "react";
 import { Await, data, href, redirect } from "react-router";
+import { useTranslations } from "~/lib/i18n/context";
+
+function useTimelineTranslations() {
+  const translations = useTranslations().dashboard.timeline;
+  if (!translations) {
+    throw new Error("Missing dashboard.timeline translations");
+  }
+  return translations;
+}
 
 import { Button } from "~/components/ui/button";
 import {
@@ -45,7 +54,10 @@ export const meta: Route.MetaFunction = () => [
 ];
 
 export const handle = {
-  breadcrumb: () => ({ label: "Timeline", to: href("/dashboard/timeline") }),
+  breadcrumb: (t: (key: string) => string) => ({
+    label: t("dashboard.timeline.breadcrumb"),
+    to: href("/dashboard/timeline"),
+  }),
 };
 
 export async function loader({ request }: Route.LoaderArgs) {
@@ -61,16 +73,15 @@ export async function loader({ request }: Route.LoaderArgs) {
 export default function TimelineRoute({
   loaderData: { timelinePromise },
 }: Route.ComponentProps) {
+  const t = useTranslations().dashboard.timeline;
+  if (!t) throw new Error("Timeline translations not found");
   return (
     <Card>
       <CardHeader>
         <CardTitle className="flex items-center gap-2 text-xl">
-          <CalendarIcon className="size-5" /> Your Health Timeline
+          <CalendarIcon className="size-5" /> {t.pageTitle}
         </CardTitle>
-        <CardDescription>
-          A chronological view of your health journey, including key events,
-          documents, and milestones.
-        </CardDescription>
+        <CardDescription>{t.pageDescription}</CardDescription>
       </CardHeader>
       <CardContent>
         <Suspense fallback={<TimelineSkeleton />}>
@@ -101,6 +112,7 @@ function convertToTimelineEvent(event: PatientTimelineEvent): TimelineEvent {
 }
 
 function TimelineView({ events }: { events: PatientTimelineEvent[] }) {
+  const t = useTimelineTranslations();
   const filterSelectId = useId();
   const [eventType, setEventType] = useState<string>("all");
   const [viewMode, setViewMode] = useState<"classic" | "enhanced">("classic");
@@ -116,13 +128,13 @@ function TimelineView({ events }: { events: PatientTimelineEvent[] }) {
   }, [eventType, events]);
 
   const groupedEvents = useMemo(
-    () => groupTimelineEvents(filteredEvents),
-    [filteredEvents],
+    () => groupTimelineEvents(filteredEvents, t.group.unscheduled),
+    [filteredEvents, t.group.unscheduled],
   );
 
   const exportCsv = () => {
     if (typeof window === "undefined") return;
-    const csv = buildTimelineCsv(filteredEvents);
+    const csv = buildTimelineCsv(filteredEvents, t.csv.headers);
     const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
@@ -152,16 +164,17 @@ function TimelineView({ events }: { events: PatientTimelineEvent[] }) {
       <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
         <div className="flex flex-wrap items-center gap-3">
           <Label htmlFor={filterSelectId} className="sr-only">
-            Filter timeline events
+            {t.filters.label}
           </Label>
           <Select value={eventType} onValueChange={setEventType}>
             <SelectTrigger id={filterSelectId} className="w-60">
-              <SelectValue placeholder="Filter by event type" />
+              <SelectValue placeholder={t.filters.placeholder} />
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="all">
                 <span className="flex items-center gap-2">
-                  <FilterIcon className="size-4" aria-hidden /> All events
+                  <FilterIcon className="size-4" aria-hidden />
+                  {t.filters.allEvents}
                 </span>
               </SelectItem>
               {eventTypes.map((type) => (
@@ -177,17 +190,20 @@ function TimelineView({ events }: { events: PatientTimelineEvent[] }) {
             onClick={() => setViewMode("enhanced")}
             className="gap-2"
           >
-            <ActivityIcon className="size-4" aria-hidden /> Enhanced View
+            <ActivityIcon className="size-4" aria-hidden />
+            {t.views.enhanced}
           </Button>
           <Button
             variant={viewMode === "classic" ? "default" : "outline"}
             size="sm"
             onClick={() => setViewMode("classic")}
           >
-            Classic View
+            {t.views.classic}
           </Button>
           <p className="text-muted-foreground text-sm">
-            Showing {filteredEvents.length} of {events.length} events.
+            {t.showingCount
+              .replace("{filtered}", String(filteredEvents.length))
+              .replace("{total}", String(events.length))}
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -197,7 +213,8 @@ function TimelineView({ events }: { events: PatientTimelineEvent[] }) {
             onClick={handlePrint}
             className="gap-2"
           >
-            <PrinterIcon className="size-4" aria-hidden /> Print Timeline
+            <PrinterIcon className="size-4" aria-hidden />
+            {t.actions.print}
           </Button>
           <Button
             variant="outline"
@@ -205,15 +222,15 @@ function TimelineView({ events }: { events: PatientTimelineEvent[] }) {
             onClick={exportCsv}
             className="gap-2"
           >
-            <DownloadIcon className="size-4" aria-hidden /> Export CSV
+            <DownloadIcon className="size-4" aria-hidden />
+            {t.actions.exportCsv}
           </Button>
         </div>
       </div>
 
       {filteredEvents.length === 0 ? (
         <p className="rounded-lg border border-border/60 border-dashed bg-muted/20 p-6 text-muted-foreground text-sm">
-          No events match this filter. Your timeline will build automatically as
-          you add documents and other health information.
+          {t.empty}
         </p>
       ) : viewMode === "enhanced" ? (
         <TimelineVisualization
@@ -259,6 +276,7 @@ function TimelineGroupedList({ groups }: { groups: TimelineGroup[] }) {
 }
 
 function TimelineEventItem({ event }: { event: PatientTimelineEvent }) {
+  const t = useTimelineTranslations();
   const eventDate = parseISO(`${event.eventDate}T00:00:00Z`);
   const formattedDate = Number.isNaN(eventDate.getTime())
     ? event.eventDate
@@ -284,14 +302,17 @@ function TimelineEventItem({ event }: { event: PatientTimelineEvent }) {
           {event.description}
         </p>
         {event.documentId && (
-          <p className="mt-3 text-primary text-xs">Source: Linked Document</p>
+          <p className="mt-3 text-primary text-xs">{t.event.sourceLinked}</p>
         )}
       </div>
     </li>
   );
 }
 
-function groupTimelineEvents(events: PatientTimelineEvent[]): TimelineGroup[] {
+function groupTimelineEvents(
+  events: PatientTimelineEvent[],
+  unscheduledLabel: string,
+): TimelineGroup[] {
   const buckets = new Map<
     string,
     { events: PatientTimelineEvent[]; sortKey: number }
@@ -300,7 +321,7 @@ function groupTimelineEvents(events: PatientTimelineEvent[]): TimelineGroup[] {
   for (const event of events) {
     const parsed = parseISO(`${event.eventDate}T00:00:00Z`);
     const isValid = !Number.isNaN(parsed.getTime());
-    const label = isValid ? format(parsed, "MMMM yyyy") : "Unscheduled";
+    const label = isValid ? format(parsed, "MMMM yyyy") : unscheduledLabel;
     const sortKey = isValid ? parsed.getTime() : Number.MIN_SAFE_INTEGER;
     if (!buckets.has(label)) {
       buckets.set(label, { events: [event], sortKey });
@@ -320,8 +341,23 @@ function groupTimelineEvents(events: PatientTimelineEvent[]): TimelineGroup[] {
     .map(([label, bucket]) => ({ label, events: bucket.events }));
 }
 
-function buildTimelineCsv(events: PatientTimelineEvent[]) {
-  const header = ["Date", "Type", "Title", "Description", "Document ID"];
+function buildTimelineCsv(
+  events: PatientTimelineEvent[],
+  headers: {
+    date: string;
+    type: string;
+    title: string;
+    description: string;
+    documentId: string;
+  },
+) {
+  const localizedHeader = [
+    headers.date,
+    headers.type,
+    headers.title,
+    headers.description,
+    headers.documentId,
+  ];
   const rows = events.map((event) => {
     const parsed = parseISO(`${event.eventDate}T00:00:00Z`);
     const dateValue = Number.isNaN(parsed.getTime())
@@ -337,7 +373,7 @@ function buildTimelineCsv(events: PatientTimelineEvent[]) {
       .map(csvEscape)
       .join(",");
   });
-  return [header.join(","), ...rows].join("\n");
+  return [localizedHeader.join(","), ...rows].join("\n");
 }
 
 function csvEscape(value: string) {

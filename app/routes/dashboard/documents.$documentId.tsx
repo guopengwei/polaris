@@ -30,7 +30,7 @@ import {
 } from "react-router";
 import { toast } from "sonner";
 
-import { WorkspaceViewToggle } from "~/components/patient/workspace/workspace-view-toggle";
+import { Streamdown } from "streamdown";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -61,6 +61,8 @@ import {
   TableHeader,
   TableRow,
 } from "~/components/ui/table";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "~/components/ui/tabs";
+import { Textarea } from "~/components/ui/textarea";
 import { isPatientRole } from "~/lib/constants/roles";
 import {
   DocumentActionError,
@@ -91,8 +93,8 @@ export const meta: Route.MetaFunction = ({ data: loaderData }) => {
 
 export const handle = {
   breadcrumb: (
-    loaderData: DocumentDetail | undefined,
     t: (key: string) => string,
+    loaderData?: DocumentDetail | undefined,
   ) => {
     const label =
       loaderData?.document?.title ??
@@ -120,6 +122,11 @@ export async function loader({ params, request }: Route.LoaderArgs) {
 
   const detail = await getPatientDocumentDetail(user.id, documentId);
   if (!detail) {
+    console.log("[documents.$documentId] Document not found", {
+      documentId,
+      userId: user.id,
+      userRole: user.role,
+    });
     throw new Response("Document not found", { status: 404 });
   }
 
@@ -244,6 +251,8 @@ export default function DocumentDetailRoute({
   const annotationFetcher = useFetcher<DocumentActionResponse>();
   const metadataFetcher = useFetcher<DocumentMutationResponse>();
   const deleteFetcher = useFetcher<DocumentMutationResponse>();
+  const markdownFetcher = useFetcher<DocumentMutationResponse>();
+  const reprocessFetcher = useFetcher<DocumentMutationResponse>();
   const revalidator = useRevalidator();
   const navigate = useNavigate();
   const [annotationList, setAnnotationList] =
@@ -254,6 +263,13 @@ export default function DocumentDetailRoute({
   const metadataWasSubmitting = useRef(false);
   const deleteWasSubmitting = useRef(false);
   const optimisticAnnotationId = useRef<string | null>(null);
+  const markdownWasSubmitting = useRef(false);
+  const reprocessWasSubmitting = useRef(false);
+  const [markdownDraft, setMarkdownDraft] = useState(insight?.markdown ?? "");
+
+  useEffect(() => {
+    setMarkdownDraft(insight?.markdown ?? "");
+  }, [insight?.markdown]);
 
   useEffect(() => {
     setAnnotationList(annotations);
@@ -332,6 +348,32 @@ export default function DocumentDetailRoute({
     deleteWasSubmitting.current = isSubmitting;
   }, [deleteFetcher.state, deleteFetcher.data, navigate]);
 
+  useEffect(() => {
+    const isSubmitting = markdownFetcher.state !== "idle";
+    if (markdownWasSubmitting.current && !isSubmitting) {
+      if (markdownFetcher.data?.status === "success") {
+        toast.success(markdownFetcher.data.message);
+        revalidator.revalidate();
+      } else if (markdownFetcher.data?.status === "error") {
+        toast.error(markdownFetcher.data.message);
+      }
+    }
+    markdownWasSubmitting.current = isSubmitting;
+  }, [markdownFetcher.state, markdownFetcher.data, revalidator]);
+
+  useEffect(() => {
+    const isSubmitting = reprocessFetcher.state !== "idle";
+    if (reprocessWasSubmitting.current && !isSubmitting) {
+      if (reprocessFetcher.data?.status === "success") {
+        toast.success(reprocessFetcher.data.message);
+        revalidator.revalidate();
+      } else if (reprocessFetcher.data?.status === "error") {
+        toast.error(reprocessFetcher.data.message);
+      }
+    }
+    reprocessWasSubmitting.current = isSubmitting;
+  }, [reprocessFetcher.state, reprocessFetcher.data, revalidator]);
+
   const handleAnnotationOptimistic = useCallback(
     (entry: DocumentAnnotationModel) => {
       optimisticAnnotationId.current = entry.id;
@@ -351,6 +393,66 @@ export default function DocumentDetailRoute({
     document.title || document.documentType || "Untitled document";
   const documentDownloadUrl = `/api/documents/${document.id}/download`;
   const documentInlineUrl = `${documentDownloadUrl}?disposition=inline`;
+  const extractionMetadata = insight?.extractionMetadata ?? null;
+  const isMarkdownSubmitting = markdownFetcher.state !== "idle";
+  const isReprocessing = reprocessFetcher.state !== "idle";
+  const markdownHasContent = markdownDraft.trim().length > 0;
+  const isMarkdownDirty = markdownDraft !== (insight?.markdown ?? "");
+  const canSaveMarkdown = markdownHasContent && isMarkdownDirty;
+  const canMarkReviewed = markdownHasContent;
+  const isGeminiExtraction =
+    insight?.extractionMethod?.startsWith("gemini") ?? false;
+  const handleMarkdownSave = useCallback(() => {
+    if (!markdownHasContent) {
+      toast.error("Add markdown content before saving.");
+      return;
+    }
+    const formData = new FormData();
+    formData.set("markdown", markdownDraft);
+    if (insight?.summary) {
+      formData.set("summary", insight.summary);
+    }
+    markdownFetcher.submit(formData, {
+      method: "patch",
+      action: `/api/documents/${document.id}/markdown`,
+    });
+  }, [
+    document.id,
+    insight?.summary,
+    markdownDraft,
+    markdownFetcher,
+    markdownHasContent,
+  ]);
+
+  const handleMarkReviewed = useCallback(() => {
+    if (!markdownHasContent) {
+      toast.error("Add markdown content before marking as reviewed.");
+      return;
+    }
+    const formData = new FormData();
+    formData.set("markdown", markdownDraft);
+    if (insight?.summary) {
+      formData.set("summary", insight.summary);
+    }
+    markdownFetcher.submit(formData, {
+      method: "patch",
+      action: `/api/documents/${document.id}/markdown`,
+    });
+  }, [
+    document.id,
+    insight?.summary,
+    markdownDraft,
+    markdownFetcher,
+    markdownHasContent,
+  ]);
+
+  const handleReprocess = useCallback(() => {
+    const formData = new FormData();
+    reprocessFetcher.submit(formData, {
+      method: "post",
+      action: `/api/documents/${document.id}/reprocess`,
+    });
+  }, [document.id, reprocessFetcher]);
 
   return (
     <div className="space-y-6">
@@ -371,7 +473,18 @@ export default function DocumentDetailRoute({
           insightSummary={insight?.summary ?? null}
           tokenCount={insight?.tokenCount ?? null}
           highlights={insight?.highlights ?? []}
+          markdown={insight?.markdown ?? null}
           extractedText={insight?.extractedText ?? null}
+          reviewedAt={insight?.reviewedAt ?? null}
+          reviewedBy={insight?.reviewedBy ?? null}
+          isGeminiExtraction={isGeminiExtraction}
+          markdownDraft={markdownDraft}
+          onMarkdownChange={setMarkdownDraft}
+          onMarkdownSave={handleMarkdownSave}
+          onMarkReviewed={handleMarkReviewed}
+          isMarkdownSaving={isMarkdownSubmitting}
+          canSaveMarkdown={canSaveMarkdown}
+          canMarkReviewed={canMarkReviewed}
           sourceType={document.sourceType}
           annotations={annotationList}
           annotationFetcher={annotationFetcher}
@@ -388,6 +501,10 @@ export default function DocumentDetailRoute({
           priorityFetcher={priorityFetcher}
           metadataFetcher={metadataFetcher}
           deleteFetcher={deleteFetcher}
+          insight={insight}
+          extractionMetadata={extractionMetadata}
+          onRequestReprocess={handleReprocess}
+          isReprocessing={isReprocessing}
           downloadUrl={documentDownloadUrl}
         />
       </div>
@@ -411,7 +528,18 @@ function DocumentPreviewPanel({
   insightSummary,
   tokenCount,
   highlights,
+  markdown,
   extractedText,
+  reviewedAt,
+  reviewedBy,
+  isGeminiExtraction,
+  markdownDraft,
+  onMarkdownChange,
+  onMarkdownSave,
+  onMarkReviewed,
+  isMarkdownSaving,
+  canSaveMarkdown,
+  canMarkReviewed,
   sourceType,
   annotations,
   annotationFetcher,
@@ -425,7 +553,18 @@ function DocumentPreviewPanel({
   insightSummary: string | null;
   tokenCount: number | null;
   highlights: string[];
+  markdown: string | null;
   extractedText: string | null;
+  reviewedAt: string | null;
+  reviewedBy: string | null;
+  isGeminiExtraction: boolean;
+  markdownDraft: string;
+  onMarkdownChange: (value: string) => void;
+  onMarkdownSave: () => void;
+  onMarkReviewed: () => void;
+  isMarkdownSaving: boolean;
+  canSaveMarkdown: boolean;
+  canMarkReviewed: boolean;
   sourceType: string;
   annotations: DocumentAnnotationModel[];
   annotationFetcher: DocumentActionFetcher;
@@ -435,38 +574,10 @@ function DocumentPreviewPanel({
   downloadUrl: string;
 }) {
   const { detail: t } = useTranslations().dashboard.documents;
-  const [viewMode, setViewMode] = useState<
-    "summary" | "full-text" | "document"
-  >("summary");
+  const [tabValue, setTabValue] = useState("quick-take");
   const [note, setNote] = useState("");
   const [excerptInput, setExcerptInput] = useState("");
   const [localError, setLocalError] = useState<string | null>(null);
-  const viewModes = useMemo(() => {
-    const modes: Array<{
-      id: "summary" | "full-text" | "document";
-      label: string;
-      description: string;
-    }> = [
-      {
-        id: "summary",
-        label: t.assistantQuickTake,
-        description: "Plain language insight",
-      },
-      {
-        id: "full-text",
-        label: t.fullText,
-        description: t.clinicalNotes,
-      },
-    ];
-    if (documentUrl) {
-      modes.push({
-        id: "document",
-        label: t.original,
-        description: t.inlineViewer,
-      });
-    }
-    return modes;
-  }, [documentUrl, t]);
   const highlightItems = useMemo(
     () => buildHighlightItems(highlights),
     [highlights],
@@ -486,10 +597,10 @@ function DocumentPreviewPanel({
   }, [annotationFetcher.data, annotationFetcher.formData]);
 
   useEffect(() => {
-    if (viewMode === "document" && !documentUrl) {
-      setViewMode("summary");
+    if (tabValue === "original" && !documentUrl) {
+      setTabValue("quick-take");
     }
-  }, [viewMode, documentUrl]);
+  }, [tabValue, documentUrl]);
 
   const handleUseSelection = useCallback(() => {
     if (typeof window === "undefined") return;
@@ -526,6 +637,18 @@ function DocumentPreviewPanel({
     [excerptInput, currentUserId, onAddAnnotationOptimistic],
   );
 
+  const reviewedLabel = useMemo(() => {
+    if (!reviewedAt) return "Not reviewed yet.";
+    const distance = formatDistanceToNowStrict(parseISO(reviewedAt), {
+      addSuffix: true,
+    });
+    const reviewer =
+      reviewedBy && reviewedBy !== currentUserId
+        ? " · Reviewed by care team"
+        : "";
+    return `Reviewed ${distance}${reviewer}`;
+  }, [reviewedAt, reviewedBy, currentUserId]);
+
   return (
     <Card className="h-full overflow-hidden">
       <CardHeader>
@@ -538,19 +661,26 @@ function DocumentPreviewPanel({
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
-        <WorkspaceViewToggle
-          value={viewMode}
-          onChange={(mode) =>
-            setViewMode(
-              mode === "summary" || mode === "full-text" || mode === "document"
-                ? mode
-                : "summary",
-            )
-          }
-          modes={viewModes}
-        />
-        {viewMode === "summary" ? (
-          <div className="space-y-4">
+        <Tabs value={tabValue} onValueChange={setTabValue}>
+          <TabsList className="flex flex-wrap gap-2">
+            <TabsTrigger value="quick-take" className="min-w-[120px] flex-1">
+              {t.assistantQuickTake}
+            </TabsTrigger>
+            <TabsTrigger value="full-text" className="min-w-[120px] flex-1">
+              {t.fullText}
+            </TabsTrigger>
+            {documentUrl ? (
+              <TabsTrigger value="original" className="min-w-[120px] flex-1">
+                {t.original}
+              </TabsTrigger>
+            ) : null}
+            {isGeminiExtraction ? (
+              <TabsTrigger value="review" className="min-w-[120px] flex-1">
+                Review
+              </TabsTrigger>
+            ) : null}
+          </TabsList>
+          <TabsContent value="quick-take" className="space-y-4">
             <div className="rounded-lg border border-primary/30 bg-primary/5 p-4 text-primary text-sm">
               <div className="flex items-center gap-2 font-medium">
                 <SparklesIcon className="size-4" aria-hidden />
@@ -584,36 +714,83 @@ function DocumentPreviewPanel({
                 </ul>
               </div>
             ) : null}
-          </div>
-        ) : viewMode === "full-text" ? (
-          <div className="rounded-lg border border-border/70 bg-muted/20">
-            {extractedText ? (
-              <pre className="max-h-[28rem] overflow-y-auto whitespace-pre-wrap p-4 text-sm leading-relaxed">
-                {extractedText}
-              </pre>
-            ) : (
-              <div className="p-6 text-muted-foreground text-sm">
-                {t.structuredTextNotAvailable}
-              </div>
-            )}
-          </div>
-        ) : documentUrl ? (
-          <div className="rounded-lg border border-border/70 bg-muted/10">
-            <iframe
-              src={documentUrl}
-              title="Document viewer"
-              className="h-[28rem] w-full rounded-lg border-0 bg-white"
-            />
-            <div className="border-border/50 border-t bg-background px-4 py-2 text-right text-muted-foreground text-xs">
-              <a
-                href={downloadUrl}
-                className="font-medium text-primary underline-offset-4 hover:underline"
-              >
-                {t.downloadOriginal}
-              </a>
+          </TabsContent>
+          <TabsContent value="full-text">
+            <div className="rounded-lg border border-border/70 bg-muted/20 p-4">
+              {markdown ? (
+                <div className="prose max-w-none text-foreground text-sm">
+                  <Streamdown>{markdown}</Streamdown>
+                </div>
+              ) : extractedText ? (
+                <pre className="max-h-[28rem] overflow-y-auto whitespace-pre-wrap text-sm leading-relaxed">
+                  {extractedText}
+                </pre>
+              ) : (
+                <p className="text-muted-foreground text-sm">
+                  {t.structuredTextNotAvailable}
+                </p>
+              )}
             </div>
-          </div>
-        ) : null}
+          </TabsContent>
+          {documentUrl ? (
+            <TabsContent value="original">
+              <div className="rounded-lg border border-border/70 bg-muted/10">
+                <iframe
+                  src={documentUrl}
+                  title="Document viewer"
+                  className="h-[28rem] w-full rounded-lg border-0 bg-white"
+                />
+                <div className="border-border/50 border-t bg-background px-4 py-2 text-right text-muted-foreground text-xs">
+                  <a
+                    href={downloadUrl}
+                    className="font-medium text-primary underline-offset-4 hover:underline"
+                  >
+                    {t.downloadOriginal}
+                  </a>
+                </div>
+              </div>
+            </TabsContent>
+          ) : null}
+          {isGeminiExtraction ? (
+            <TabsContent value="review">
+              <div className="space-y-3 rounded-lg border border-border/70 bg-muted/20 p-4">
+                <p className="text-muted-foreground text-sm">
+                  Edit the markdown summary below. Changes will replace the
+                  Gemini output shown in the Full Text tab.
+                </p>
+                <Textarea
+                  value={markdownDraft}
+                  onChange={(event) => onMarkdownChange(event.target.value)}
+                  rows={14}
+                  className="resize-none text-sm"
+                  placeholder="Add the cleaned-up markdown you want patients and assistants to read."
+                />
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <p className="text-muted-foreground text-xs">
+                    {reviewedLabel}
+                  </p>
+                  <div className="flex flex-wrap gap-2">
+                    <Button
+                      variant="secondary"
+                      size="sm"
+                      onClick={onMarkReviewed}
+                      disabled={!canMarkReviewed || isMarkdownSaving}
+                    >
+                      {isMarkdownSaving ? "Saving…" : "Mark as reviewed"}
+                    </Button>
+                    <Button
+                      size="sm"
+                      onClick={onMarkdownSave}
+                      disabled={!canSaveMarkdown || isMarkdownSaving}
+                    >
+                      {isMarkdownSaving ? "Saving…" : "Save changes"}
+                    </Button>
+                  </div>
+                </div>
+              </div>
+            </TabsContent>
+          ) : null}
+        </Tabs>
         <section className="space-y-3">
           <annotationFetcher.Form
             method="POST"
@@ -725,6 +902,10 @@ function DocumentSummaryPanel({
   metadataFetcher,
   deleteFetcher,
   downloadUrl,
+  insight,
+  extractionMetadata,
+  onRequestReprocess,
+  isReprocessing,
 }: {
   document: DocumentDetailData["document"];
   uploadedAt: string;
@@ -734,6 +915,10 @@ function DocumentSummaryPanel({
   metadataFetcher: FetcherWithComponents<DocumentMutationResponse>;
   deleteFetcher: FetcherWithComponents<DocumentMutationResponse>;
   downloadUrl: string;
+  insight: DocumentDetailData["insight"];
+  extractionMetadata: Record<string, unknown> | null;
+  onRequestReprocess: () => void;
+  isReprocessing: boolean;
 }) {
   const { detail: t } = useTranslations().dashboard.documents;
   const archivedDisplay = document.archivedAt
@@ -753,6 +938,36 @@ function DocumentSummaryPanel({
   const isSavingMetadata = metadataFetcher.state !== "idle";
   const isDeletingDocument = deleteFetcher.state !== "idle";
   const inlineUrl = `${downloadUrl}?disposition=inline`;
+  const extractionInfo = extractionMetadata as {
+    latencyMs?: number;
+    sizeBytes?: number;
+    model?: string;
+    ingestStrategy?: string;
+  } | null;
+  const extractionLatency =
+    typeof extractionInfo?.latencyMs === "number"
+      ? formatLatency(extractionInfo.latencyMs)
+      : null;
+  const extractionSize =
+    typeof extractionInfo?.sizeBytes === "number"
+      ? formatFileSize(extractionInfo.sizeBytes)
+      : null;
+  const extractionModel =
+    typeof extractionInfo?.model === "string" ? extractionInfo.model : null;
+  const extractionStrategy =
+    typeof extractionInfo?.ingestStrategy === "string"
+      ? extractionInfo.ingestStrategy
+      : null;
+  const extractionUpdated = insight?.updatedAt
+    ? formatDistanceToNowStrict(parseISO(insight.updatedAt), {
+        addSuffix: true,
+      })
+    : null;
+  const reviewedDistance = insight?.reviewedAt
+    ? formatDistanceToNowStrict(parseISO(insight.reviewedAt), {
+        addSuffix: true,
+      })
+    : null;
   const [titleValue, setTitleValue] = useState(document.title ?? "");
   const [typeValue, setTypeValue] = useState(document.documentType ?? "");
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
@@ -814,7 +1029,80 @@ function DocumentSummaryPanel({
               {t.openInNewTab}
             </a>
           </Button>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={onRequestReprocess}
+            disabled={isReprocessing}
+          >
+            {isReprocessing ? "Reprocessing…" : "Reprocess with Gemini"}
+          </Button>
         </div>
+
+        {insight ? (
+          <section className="space-y-3 rounded-lg border border-border/70 bg-muted/30 p-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <Badge variant="outline">
+                {formatExtractionMethodLabel(insight.extractionMethod)}
+              </Badge>
+              {extractionUpdated ? (
+                <p className="text-muted-foreground text-xs">
+                  Updated {extractionUpdated}
+                </p>
+              ) : null}
+            </div>
+            <dl className="grid gap-3 text-sm sm:grid-cols-2">
+              {extractionModel ? (
+                <div>
+                  <dt className="text-muted-foreground text-xs uppercase tracking-[0.2em]">
+                    Model
+                  </dt>
+                  <dd className="font-medium text-foreground">
+                    {extractionModel}
+                  </dd>
+                </div>
+              ) : null}
+              {extractionLatency ? (
+                <div>
+                  <dt className="text-muted-foreground text-xs uppercase tracking-[0.2em]">
+                    Latency
+                  </dt>
+                  <dd className="font-medium text-foreground">
+                    {extractionLatency}
+                  </dd>
+                </div>
+              ) : null}
+              {extractionSize ? (
+                <div>
+                  <dt className="text-muted-foreground text-xs uppercase tracking-[0.2em]">
+                    File Size
+                  </dt>
+                  <dd className="font-medium text-foreground">
+                    {extractionSize}
+                  </dd>
+                </div>
+              ) : null}
+              {extractionStrategy ? (
+                <div>
+                  <dt className="text-muted-foreground text-xs uppercase tracking-[0.2em]">
+                    Strategy
+                  </dt>
+                  <dd className="font-medium text-foreground">
+                    {formatExtractionMethodLabel(extractionStrategy)}
+                  </dd>
+                </div>
+              ) : null}
+              <div>
+                <dt className="text-muted-foreground text-xs uppercase tracking-[0.2em]">
+                  Reviewed
+                </dt>
+                <dd className="font-medium text-foreground">
+                  {reviewedDistance ?? "Not reviewed"}
+                </dd>
+              </div>
+            </dl>
+          </section>
+        ) : null}
 
         <section className="space-y-3 rounded-lg border border-border/70 bg-muted/20 p-4">
           <p className="font-semibold text-sm">{t.documentDetails}</p>
@@ -984,6 +1272,40 @@ function MetadataItem({
       </p>
     </div>
   );
+}
+
+function formatExtractionMethodLabel(method: string | null | undefined) {
+  if (!method) return "Manual review";
+  switch (method) {
+    case "gemini_pdf":
+      return "Gemini PDF";
+    case "gemini_image":
+      return "Gemini Image";
+    case "manual_review":
+      return "Manual review";
+    default:
+      return method
+        .split("_")
+        .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
+        .join(" ");
+  }
+}
+
+function formatLatency(latencyMs: number) {
+  if (latencyMs < 1_000) {
+    return `${latencyMs.toFixed(0)} ms`;
+  }
+  return `${(latencyMs / 1_000).toFixed(1)} s`;
+}
+
+function formatFileSize(bytes: number) {
+  if (bytes < 1_024) {
+    return `${bytes.toFixed(0)} B`;
+  }
+  if (bytes < 1_048_576) {
+    return `${(bytes / 1_024).toFixed(1)} KB`;
+  }
+  return `${(bytes / 1_048_576).toFixed(1)} MB`;
 }
 
 function InsightCard({ insight }: { insight: DocumentDetailData["insight"] }) {

@@ -8,6 +8,7 @@ import {
   UserIcon,
 } from "lucide-react";
 import { href, NavLink } from "react-router";
+import { useTranslations } from "~/lib/i18n/context";
 
 import { cn } from "~/lib/utils";
 
@@ -17,40 +18,44 @@ interface MenuItem {
   icon: LucideIcon;
 }
 
-const menuItems: MenuItem[] = [
-  {
-    title: "Account",
-    url: href("/settings/account"),
-    icon: UserIcon,
-  },
-  {
-    title: "Appearance",
-    url: href("/settings/appearance"),
-    icon: SunMoonIcon,
-  },
-  {
-    title: "Connections",
-    url: href("/settings/connections"),
-    icon: Link2Icon,
-  },
-  {
-    title: "Notifications",
-    url: href("/settings/notifications"),
-    icon: BellIcon,
-  },
-  {
-    title: "Sessions",
-    url: href("/settings/sessions"),
-    icon: HardDriveIcon,
-  },
-  {
-    title: "Password",
-    url: href("/settings/password"),
-    icon: KeyIcon,
-  },
-];
+function useMenuItems(): MenuItem[] {
+  const t = useTranslations().dashboard.settings?.menu;
+  return [
+    {
+      title: t?.account ?? "Account",
+      url: href("/settings/account"),
+      icon: UserIcon,
+    },
+    {
+      title: t?.appearance ?? "Appearance",
+      url: href("/settings/appearance"),
+      icon: SunMoonIcon,
+    },
+    {
+      title: t?.connections ?? "Connections",
+      url: href("/settings/connections"),
+      icon: Link2Icon,
+    },
+    {
+      title: t?.notifications ?? "Notifications",
+      url: href("/settings/notifications"),
+      icon: BellIcon,
+    },
+    {
+      title: t?.sessions ?? "Sessions",
+      url: href("/settings/sessions"),
+      icon: HardDriveIcon,
+    },
+    {
+      title: t?.password ?? "Password",
+      url: href("/settings/password"),
+      icon: KeyIcon,
+    },
+  ];
+}
 
 export function Menu() {
+  const menuItems = useMenuItems();
   return (
     <div className="pb-12">
       <div className="relative flex gap-6 overflow-x-auto sm:gap-8">

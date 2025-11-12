@@ -9,6 +9,7 @@ export const documentQueueMessageSchema = z.object({
   checksum: z.string().min(16),
   contentType: z.string().min(3),
   sizeBytes: z.number().int().nonnegative(),
+  ingestStrategy: z.enum(["gemini_pdf", "gemini_image"]),
   priority: z.enum(["standard", "high"]).default("standard"),
   traceId: z.string().min(8),
   queuedAt: z.number().int().nonnegative(),

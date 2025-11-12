@@ -9,6 +9,7 @@ import {
   useSetColorScheme,
 } from "~/lib/color-scheme/components";
 import { AppInfo } from "~/lib/config";
+import { useTranslations } from "~/lib/i18n/context";
 import type { Route } from "./+types/appearance";
 
 const THEME_PREVIEWS: Record<
@@ -43,11 +44,12 @@ export const meta: Route.MetaFunction = () => {
 export default function AppearanceRoute() {
   const setColorScheme = useSetColorScheme();
   const colorScheme = useColorScheme();
+  const t = useTranslations().dashboard.settings?.pages.appearance;
 
   return (
     <SettingsLayout
-      title="Appearance"
-      description="Customize the appearance of the app. Automatically switch between day and night themes."
+      title={t?.title ?? "Appearance"}
+      description={t?.description}
     >
       <RadioGroup
         className="grid grid-cols-3 gap-4 py-4 sm:gap-6"

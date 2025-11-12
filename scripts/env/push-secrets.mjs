@@ -87,6 +87,46 @@ async function loadDevVars() {
   return parseEnv(raw);
 }
 
+/**
+ * Sleep for a given number of milliseconds
+ */
+function sleep(ms) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+/**
+ * Retry a function with exponential backoff
+ */
+async function retryWithBackoff(fn, options = {}) {
+  const {
+    maxRetries = 3,
+    initialDelay = 1000,
+    maxDelay = 10000,
+    backoffFactor = 2,
+    onRetry = () => {},
+  } = options;
+
+  let lastError;
+  for (let attempt = 0; attempt <= maxRetries; attempt++) {
+    try {
+      return await fn();
+    } catch (error) {
+      lastError = error;
+
+      if (attempt < maxRetries) {
+        const delay = Math.min(
+          initialDelay * backoffFactor ** attempt,
+          maxDelay,
+        );
+        onRetry(error, attempt + 1, delay);
+        await sleep(delay);
+      }
+    }
+  }
+
+  throw lastError;
+}
+
 function buildCommandArgs(secretName, envName, configPath) {
   const args = ["exec", "wrangler"];
   if (configPath) {
@@ -115,24 +155,40 @@ async function pushSecret(secretName, value, envName, configPath, dryRun) {
       envName ? `, env: ${envName}` : ""
     })`,
   );
-  const child = spawn("pnpm", args, {
-    cwd: projectRoot,
-    stdio: ["pipe", "inherit", "inherit"],
-  });
 
-  await new Promise((resolve, reject) => {
-    child.once("error", reject);
-    child.once("exit", (code) => {
-      if (code === 0) {
-        resolve();
-      } else {
-        reject(new Error(`wrangler exited with code ${code}`));
-      }
-    });
-    child.stdin.write(value);
-    child.stdin.write("\n");
-    child.stdin.end();
-  });
+  await retryWithBackoff(
+    () => {
+      return new Promise((resolve, reject) => {
+        const child = spawn("pnpm", args, {
+          cwd: projectRoot,
+          stdio: ["pipe", "inherit", "inherit"],
+        });
+
+        child.once("error", reject);
+        child.once("exit", (code) => {
+          if (code === 0) {
+            resolve();
+          } else {
+            reject(new Error(`wrangler exited with code ${code}`));
+          }
+        });
+        child.stdin.write(value);
+        child.stdin.write("\n");
+        child.stdin.end();
+      });
+    },
+    {
+      maxRetries: 3,
+      initialDelay: 2000,
+      maxDelay: 10000,
+      backoffFactor: 2,
+      onRetry: (error, attempt, delay) => {
+        console.log(
+          `   ⚠️  Retry ${attempt}/3 after ${delay}ms (${error.message})`,
+        );
+      },
+    },
+  );
 }
 
 async function main() {

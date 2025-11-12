@@ -14,6 +14,18 @@ import { useId, useMemo, useState } from "react";
 import type { LoaderFunctionArgs, MetaFunction } from "react-router";
 import { data, redirect, useNavigate, useRouteLoaderData } from "react-router";
 import { toast } from "sonner";
+import { useTranslations } from "~/lib/i18n/context";
+import type { TranslationDictionary } from "~/lib/i18n/dictionaries";
+
+function useMarketplaceTranslations(): NonNullable<
+  TranslationDictionary["dashboard"]["marketplace"]
+> {
+  const translations = useTranslations().dashboard.marketplace;
+  if (!translations) {
+    throw new Error("Missing dashboard.marketplace translations");
+  }
+  return translations;
+}
 
 import { WorkspaceActionCard } from "~/components/patient/workspace/workspace-action-card";
 import { Badge } from "~/components/ui/badge";
@@ -63,8 +75,8 @@ export const meta: MetaFunction = () => [
 ];
 
 export const handle = {
-  breadcrumb: () => ({
-    label: "Data marketplace",
+  breadcrumb: (t: (key: string) => string) => ({
+    label: t("dashboard.marketplace.breadcrumb"),
     to: MARKETPLACE_ROUTE,
   }),
 };
@@ -182,15 +194,17 @@ export default function DataMarketplaceRoute({
   const activeConsentPanelId = selectedCampaign
     ? `${consentPanelId}-${selectedCampaign.id}`
     : `${consentPanelId}-none`;
+  // Explicit typing to ensure marketplace keys are strongly typed even when optional in dictionary
+  const t = useMarketplaceTranslations();
 
   if (campaigns.length === 0) {
     return (
       <div className="flex flex-col gap-6">
         <WorkspaceActionCard
-          title="No contribution campaigns available"
-          description="You’ll see eligible research campaigns here once Polaris has enough structured data to match you."
+          title={t.empty.title}
+          description={t.empty.description}
           icon={<ScanIcon className="size-5" aria-hidden />}
-          cta={{ label: "Review documents", to: "/dashboard/documents" }}
+          cta={{ label: t.empty.cta, to: "/dashboard/documents" }}
         />
       </div>
     );
@@ -203,11 +217,10 @@ export default function DataMarketplaceRoute({
           <div className="space-y-2">
             <CardTitle className="flex items-center gap-2 text-xl">
               <CoinsIcon className="size-5 text-primary" aria-hidden />
-              Data contribution marketplace
+              {t.pageTitle}
             </CardTitle>
             <p className="text-muted-foreground text-sm leading-relaxed">
-              {preferredName}, Polaris lets you opt into research on your terms.
-              Review campaigns, control consent, and track payouts in one place.
+              {t.pageDescriptionTemplate.replace("{name}", preferredName)}
             </p>
           </div>
           <Badge
@@ -215,56 +228,58 @@ export default function DataMarketplaceRoute({
             className="flex items-center gap-1 text-xs"
           >
             <ShieldCheckIcon className="size-4" aria-hidden />
-            {matches} active matches
+            {t.header.matches.replace("{count}", String(matches))}
           </Badge>
         </CardHeader>
         <CardContent className="grid gap-4 md:grid-cols-[220px,1fr]">
           <div className="flex flex-col items-center gap-3 rounded-xl border border-border/60 bg-muted/30 p-4 text-center">
             <SparklesIcon className="size-6 text-primary" aria-hidden />
-            <p className="font-medium text-sm">Three-step safety</p>
+            <p className="font-medium text-sm">{t.safety.title}</p>
             <ul className="space-y-2 text-muted-foreground text-xs">
               <li className="flex items-center gap-2">
                 <LockIcon className="size-3.5" aria-hidden />
-                Consent cockpit controls every share.
+                {t.safety.bullets.consent}
               </li>
               <li className="flex items-center gap-2">
                 <TimerIcon className="size-3.5" aria-hidden />
-                Transparent payout statuses.
+                {t.safety.bullets.payout}
               </li>
               <li className="flex items-center gap-2">
                 <ListChecksIcon className="size-3.5" aria-hidden />
-                Full export history & audit trail.
+                {t.safety.bullets.exports}
               </li>
             </ul>
           </div>
 
           <div className="rounded-xl border border-border/60 bg-background p-5 shadow-sm">
             <p className="font-medium text-foreground text-sm">
-              How we protect your data
+              {t.protection.title}
             </p>
             <p className="mt-2 text-muted-foreground text-sm leading-relaxed">
-              Every campaign publish the organization, reward, data types
-              requested, and processing timeline. You can revoke consent
-              instantly and we push payout updates to the payments queue once
-              batches reconcile.
+              {t.protection.description}
             </p>
             <div className="mt-4 flex flex-wrap gap-2 text-muted-foreground text-xs">
-              <Badge variant="outline">Consent logged</Badge>
-              <Badge variant="outline">Payout tracked</Badge>
-              <Badge variant="outline">Export audited</Badge>
+              <Badge variant="outline">
+                {t.protection.badges.consentLogged}
+              </Badge>
+              <Badge variant="outline">
+                {t.protection.badges.payoutTracked}
+              </Badge>
+              <Badge variant="outline">
+                {t.protection.badges.exportAudited}
+              </Badge>
             </div>
             <Button
               variant="link"
               className="px-0"
               onClick={() => {
-                toast.message("Need help?", {
-                  description:
-                    "The assistant can draft questions for the research coordinator.",
+                toast.message(t.protection.assistant.toastTitle, {
+                  description: t.protection.assistant.toastDescription,
                 });
                 navigate("/dashboard/assistant");
               }}
             >
-              Ask Polaris assistant to review consent text
+              {t.protection.assistant.button}
             </Button>
           </div>
         </CardContent>
@@ -274,10 +289,10 @@ export default function DataMarketplaceRoute({
         <Card className="h-fit border-border/70 bg-background">
           <CardHeader className="space-y-2">
             <CardTitle id={tablistLabelId} className="text-lg">
-              Campaigns
+              {t.campaigns.title}
             </CardTitle>
             <p className="text-muted-foreground text-sm">
-              Browse eligible programs, then toggle consent whenever you need.
+              {t.campaigns.description}
             </p>
           </CardHeader>
           <CardContent
@@ -309,14 +324,17 @@ export default function DataMarketplaceRoute({
                         id={`${campaign.id}-summary`}
                         className="text-muted-foreground text-xs leading-relaxed"
                       >
-                        {campaign.organizationName ?? "Independent study"}
+                        {campaign.organizationName ??
+                          t.campaigns.organizationFallback}
                       </p>
                     </div>
                     <Badge
                       variant={consent?.consentGiven ? "secondary" : "outline"}
                       className="capitalize"
                     >
-                      {consent?.consentGiven ? "Consented" : "Review"}
+                      {consent?.consentGiven
+                        ? t.campaigns.badge.consented
+                        : t.campaigns.badge.review}
                     </Badge>
                   </div>
                   <p className="text-muted-foreground text-xs leading-relaxed">
@@ -325,7 +343,10 @@ export default function DataMarketplaceRoute({
                   <div className="flex flex-wrap gap-2 text-[11px] text-muted-foreground">
                     {campaign.rewardValue ? (
                       <Badge variant="outline">
-                        Reward ${(campaign.rewardValue / 100).toFixed(2)}
+                        {t.campaigns.rewardLabel.replace(
+                          "{amount}",
+                          (campaign.rewardValue / 100).toFixed(2),
+                        )}
                       </Badge>
                     ) : null}
                     <Badge variant="outline">{campaign.status}</Badge>
@@ -345,11 +366,10 @@ export default function DataMarketplaceRoute({
           <CardHeader className="space-y-2">
             <CardTitle className="flex items-center gap-2 text-lg">
               <FileCheckIcon className="size-5 text-primary" aria-hidden />
-              Consent cockpit
+              {t.consent.title}
             </CardTitle>
             <p className="text-muted-foreground text-sm">
-              Grant, review, or revoke access for the selected campaign. Changes
-              take effect immediately.
+              {t.consent.description}
             </p>
           </CardHeader>
           <CardContent className="space-y-6">
@@ -399,12 +419,11 @@ export default function DataMarketplaceRoute({
 
                 <div className="space-y-3">
                   <h3 className="font-semibold text-foreground text-sm">
-                    Reward ledger
+                    {t.consent.rewardLedger.title}
                   </h3>
                   {selectedRewards.length === 0 ? (
                     <p className="text-muted-foreground text-xs">
-                      No payouts recorded yet. As batches reconcile, entries
-                      will appear here.
+                      {t.consent.rewardLedger.empty}
                     </p>
                   ) : (
                     <>
@@ -453,10 +472,18 @@ export default function DataMarketplaceRoute({
                         </caption>
                         <DataTableHeader>
                           <DataTableRow>
-                            <DataTableHead>Amount</DataTableHead>
-                            <DataTableHead>Type</DataTableHead>
-                            <DataTableHead>Status</DataTableHead>
-                            <DataTableHead>Notes</DataTableHead>
+                            <DataTableHead>
+                              {t.consent.rewardLedger.table.amount}
+                            </DataTableHead>
+                            <DataTableHead>
+                              {t.consent.rewardLedger.table.type}
+                            </DataTableHead>
+                            <DataTableHead>
+                              {t.consent.rewardLedger.table.status}
+                            </DataTableHead>
+                            <DataTableHead>
+                              {t.consent.rewardLedger.table.notes}
+                            </DataTableHead>
                           </DataTableRow>
                         </DataTableHeader>
                         <DataTableBody>
@@ -489,12 +516,11 @@ export default function DataMarketplaceRoute({
 
                 <div className="space-y-3">
                   <h3 className="font-semibold text-foreground text-sm">
-                    Transparency timeline
+                    {t.consent.exports.title}
                   </h3>
                   {selectedExports.length === 0 ? (
                     <p className="text-muted-foreground text-xs">
-                      No exports have been performed yet. Once data is shared,
-                      you’ll see records with payment references.
+                      {t.consent.exports.empty}
                     </p>
                   ) : (
                     <>
@@ -588,7 +614,7 @@ export default function DataMarketplaceRoute({
         <CardHeader className="space-y-2">
           <CardTitle className="flex items-center gap-2 text-lg">
             <ArrowDownToLineIcon className="size-5 text-primary" aria-hidden />
-            Payment batches
+            {t.consent.batches.title}
           </CardTitle>
           <p className="text-muted-foreground text-sm">
             Payments flow through the Polaris payments queue. You can review the
@@ -638,15 +664,25 @@ export default function DataMarketplaceRoute({
               {/* Desktop: Table layout */}
               <DataTable className="hidden sm:block">
                 <caption className="sr-only">
-                  Recent payment batches submitted for marketplace payouts
+                  {t.consent.batches.caption}
                 </caption>
                 <DataTableHeader>
                   <DataTableRow>
-                    <DataTableHead>Batch</DataTableHead>
-                    <DataTableHead>Processor</DataTableHead>
-                    <DataTableHead>Items</DataTableHead>
-                    <DataTableHead>Submitted</DataTableHead>
-                    <DataTableHead>Status</DataTableHead>
+                    <DataTableHead>
+                      {t.consent.batches.table.batch}
+                    </DataTableHead>
+                    <DataTableHead>
+                      {t.consent.batches.table.processor}
+                    </DataTableHead>
+                    <DataTableHead>
+                      {t.consent.batches.table.items}
+                    </DataTableHead>
+                    <DataTableHead>
+                      {t.consent.batches.table.submitted}
+                    </DataTableHead>
+                    <DataTableHead>
+                      {t.consent.batches.table.status}
+                    </DataTableHead>
                   </DataTableRow>
                 </DataTableHeader>
                 <DataTableBody>
@@ -680,24 +716,22 @@ export default function DataMarketplaceRoute({
         <CardHeader className="space-y-2">
           <CardTitle className="flex items-center gap-2 text-lg">
             <InfoIcon className="size-5 text-primary" aria-hidden />
-            Marketplace tips
+            {t.tips.title}
           </CardTitle>
-          <p className="text-muted-foreground text-sm">
-            Stay in control with these quick reminders.
-          </p>
+          <p className="text-muted-foreground text-sm">{t.tips.description}</p>
         </CardHeader>
         <CardContent className="grid gap-4 md:grid-cols-3">
           <TipCard
-            title="Review consent PDFs"
-            description="Each campaign links to its legally binding consent text. Polaris stores every version for audit readiness."
+            title={t.tips.entries.reviewConsent.title}
+            description={t.tips.entries.reviewConsent.description}
           />
           <TipCard
-            title="Track payouts"
-            description="Pending payouts move to submitted once the payments worker enqueues the batch. We notify you in the assistant panel."
+            title={t.tips.entries.trackPayouts.title}
+            description={t.tips.entries.trackPayouts.description}
           />
           <TipCard
-            title="Control exports"
-            description="You can download your own export history or revoke sharing at any time. Polaris updates all partners automatically."
+            title={t.tips.entries.controlExports.title}
+            description={t.tips.entries.controlExports.description}
           />
         </CardContent>
       </Card>
@@ -706,21 +740,22 @@ export default function DataMarketplaceRoute({
 }
 
 function ConsentBadge({ consent }: { consent: CampaignConsent | null }) {
+  const t = useMarketplaceTranslations();
   if (!consent) {
     return (
       <Badge variant="outline" className="capitalize">
-        Pending review
+        {t.consent.status.pending}
       </Badge>
     );
   }
 
   return consent.consentGiven ? (
     <Badge variant="secondary" className="capitalize">
-      Active consent
+      {t.consent.status.active}
     </Badge>
   ) : (
     <Badge variant="outline" className="capitalize">
-      Revoked
+      {t.consent.status.revoked}
     </Badge>
   );
 }

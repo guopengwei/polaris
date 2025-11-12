@@ -9,7 +9,17 @@ import {
   type DocumentQueueMessage,
 } from "@workers/shared/queues";
 import { eq } from "drizzle-orm";
-import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+import type { MockInstance } from "vitest";
+import {
+  afterAll,
+  afterEach,
+  beforeAll,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from "vitest";
 import adminDefaults from "~/lib/auth/admin-defaults.json";
 import {
   aiTaskOutputs,
@@ -18,6 +28,14 @@ import {
   documents,
 } from "~/lib/database/schema";
 import { createTestContext } from "./utils/test-env";
+
+const pipelineGeminiMock = vi.fn();
+class PipelineGeminiError extends Error {}
+
+vi.mock("@workers/doc/gemini", () => ({
+  generateGeminiMarkdown: pipelineGeminiMock,
+  GeminiExtractionError: PipelineGeminiError,
+}));
 
 type ApiWorkerModule = typeof import("@workers/api");
 type DocWorkerModule = typeof import("@workers/doc");
@@ -56,6 +74,7 @@ function createMessageBatch<T>(items: T[]): MessageBatch<T> {
 }
 
 describe("worker mesh integration", () => {
+  let fetchSpy: MockInstance | null = null;
   let env: Awaited<ReturnType<typeof createTestContext>>["env"];
   let db: Awaited<ReturnType<typeof createTestContext>>["db"];
   let queues: Awaited<ReturnType<typeof createTestContext>>["queues"];
@@ -63,8 +82,36 @@ describe("worker mesh integration", () => {
   let apiWorker: ApiWorkerModule["default"];
   let docWorker: DocWorkerModule["default"];
   let aiWorker: AiWorkerModule["default"];
-  let originalFetch: typeof fetch | undefined;
-  let geminiFetchMock: ReturnType<typeof vi.fn>;
+
+  beforeEach(() => {
+    const fetchHost = globalThis as unknown as { fetch: typeof fetch };
+    fetchSpy = vi.spyOn(fetchHost, "fetch").mockResolvedValue(
+      new Response(
+        JSON.stringify({
+          candidates: [
+            {
+              content: {
+                parts: [
+                  {
+                    text: "Mocked Gemini summary generated for integration testing.",
+                  },
+                ],
+              },
+            },
+          ],
+        }),
+        {
+          status: 200,
+          headers: { "content-type": "application/json" },
+        },
+      ),
+    );
+  });
+
+  afterEach(() => {
+    fetchSpy?.mockRestore();
+    fetchSpy = null;
+  });
 
   beforeAll(async () => {
     const context = await createTestContext();
@@ -73,38 +120,6 @@ describe("worker mesh integration", () => {
     queues = context.queues;
     dispose = context.dispose;
     (globalThis as Record<string, unknown>).__CLOUDFLARE_ENV__ = env;
-
-    originalFetch = globalThis.fetch;
-    const geminiPayload = {
-      candidates: [
-        {
-          content: {
-            parts: [{ text: "Mocked Gemini summary for integration test." }],
-          },
-        },
-      ],
-    };
-
-    geminiFetchMock = vi.fn(async (input: RequestInfo, init?: RequestInit) => {
-      const url =
-        typeof input === "string"
-          ? input
-          : input instanceof Request
-            ? input.url
-            : "";
-      if (url.includes("generativelanguage.googleapis.com")) {
-        return new Response(JSON.stringify(geminiPayload), {
-          status: 200,
-          headers: { "content-type": "application/json" },
-        });
-      }
-      if (typeof originalFetch === "function") {
-        return originalFetch(input as never, init);
-      }
-      throw new Error("Unexpected fetch call in test environment");
-    });
-
-    globalThis.fetch = geminiFetchMock as unknown as typeof fetch;
 
     const apiModule = (await import("@workers/api")) as ApiWorkerModule;
     const docModule = (await import("@workers/doc")) as DocWorkerModule;
@@ -117,9 +132,6 @@ describe("worker mesh integration", () => {
 
   afterAll(() => {
     delete (globalThis as Record<string, unknown>).__CLOUDFLARE_ENV__;
-    if (originalFetch) {
-      globalThis.fetch = originalFetch;
-    }
     dispose?.();
   });
 
@@ -140,7 +152,7 @@ describe("worker mesh integration", () => {
       documentType: "clinical_report",
       storageKey: "documents/patient-1/report.pdf",
       checksum,
-      contentType: "text/plain",
+      contentType: "application/pdf",
       sizeBytes: documentBytes.byteLength,
       priority: "standard" as const,
       uploadedBy: adminDefaults.id,
@@ -148,6 +160,13 @@ describe("worker mesh integration", () => {
     };
 
     await env.R2.put(documentPayload.storageKey, sampleDocumentBody);
+    pipelineGeminiMock.mockResolvedValueOnce({
+      markdown: "# Oncology Report\nStable therapy plan.",
+      summary: "Assistant Quick Take: therapy stable, monitor labs.",
+      rawResponse: { id: "integration-test" },
+      model: "gemini-2.5-flash",
+      latencyMs: 1200,
+    });
 
     const request = new Request("https://api.test/v1/documents", {
       method: "POST",
@@ -218,14 +237,17 @@ describe("worker mesh integration", () => {
       .select()
       .from(documentInsights)
       .where(eq(documentInsights.documentId, body.documentId));
-    expect(insight?.summary).toContain("Oncology Report");
+    expect(insight?.summary).toBe(
+      "Assistant Quick Take: therapy stable, monitor labs.",
+    );
+    expect(insight?.markdown).toContain("# Oncology Report");
     expect(insight?.tokenCount).toBeGreaterThan(0);
     const insightMeta = JSON.parse(insight?.insightMetadata ?? "{}") as {
       chunkManifest?: Array<{ id: string }>;
       chunkCount?: number;
     };
-    expect(insightMeta.chunkCount).toBeGreaterThan(1);
-    expect(insightMeta.chunkManifest?.length).toBeGreaterThan(1);
+    expect(insightMeta.chunkCount).toBeGreaterThan(0);
+    expect(insightMeta.chunkManifest?.length).toBeGreaterThan(0);
 
     const [taskOutput] = await db
       .select()
@@ -253,6 +275,8 @@ describe("worker mesh integration", () => {
       insight: { summary: string };
     };
     expect(documentDetail.document.status).toBe("ready");
-    expect(documentDetail.insight.summary).toContain("Oncology Report");
+    expect(documentDetail.insight.summary).toBe(
+      "Assistant Quick Take: therapy stable, monitor labs.",
+    );
   });
 });

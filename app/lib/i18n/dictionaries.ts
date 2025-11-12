@@ -374,6 +374,24 @@ export type TranslationDictionary = {
         original: string;
         inlineViewer: string;
         structuredTextNotAvailable: string;
+        reviewTab: string;
+        reviewInstructions: string;
+        reviewPlaceholder: string;
+        markAsReviewed: string;
+        notReviewedYet: string;
+        reviewStatusNotReviewed: string;
+        reviewedByCareTeam: string;
+        reprocessWithGemini: string;
+        reprocessing: string;
+        extractionDetails: string;
+        extractionModelLabel: string;
+        extractionLatencyLabel: string;
+        extractionFileSizeLabel: string;
+        extractionStrategyLabel: string;
+        extractionReviewedLabel: string;
+        manualReviewLabel: string;
+        geminiPdfLabel: string;
+        geminiImageLabel: string;
         downloadOriginal: string;
         addNotePlaceholder: string;
         contextOptional: string;
@@ -486,6 +504,581 @@ export type TranslationDictionary = {
           visitPreparation: string;
           healthSummaries: string;
           biomarkerInsights: string;
+        };
+      };
+    };
+    messages?: {
+      breadcrumb: string;
+      pageTitle: string;
+      pageDescriptionPatient: string;
+      pageDescriptionCaregiver: string;
+      threadsTitle: string;
+      emptyThreads: {
+        title: string;
+        descriptionPatient: string;
+        descriptionCaregiver: string;
+      };
+      selectThread: {
+        title: string;
+        description: string;
+      };
+      threadItem: {
+        noMessages: string;
+      };
+      input: {
+        label: string;
+        placeholder: string;
+        shortcutHint: string;
+        sendAria: string;
+      };
+      toasts: {
+        sent: string;
+        sentLive: string;
+        sendFailed: string;
+      };
+    };
+    caregivers?: {
+      breadcrumb: string;
+      pageTitle: string;
+      pageDescriptionTemplate: string; // {name}
+      invite: {
+        title: string;
+        description: string;
+        form: {
+          emailLabel: string;
+          emailPlaceholder: string;
+          relationshipLabel: string;
+          relationshipPlaceholder: string;
+          sendButton: string;
+        };
+      };
+      empty: {
+        title: string;
+        description: string;
+      };
+      active: {
+        title: string; // may include {count}
+        description: string;
+      };
+      pending: {
+        title: string; // may include {count}
+        description: string;
+      };
+      revoked: {
+        title: string; // may include {count}
+        description?: string;
+      };
+      card: {
+        access: {
+          canEditTitle: string;
+          canEditDescription: string;
+          viewOnlyTitle: string;
+          viewOnlyDescription: string;
+          editToggleLabel: string;
+          editToggleAriaEnable: string; // {name}
+          editToggleAriaDisable: string; // {name}
+        };
+        meta: {
+          invited: string; // Invited {time}
+          accepted: string; // Accepted {time}
+          revoked: string; // Revoked {time}
+        };
+        revokeButton: string;
+        sendingInvitation: string;
+        pending: string;
+        status: {
+          pending: string;
+          accepted: string;
+          revoked: string;
+        };
+      };
+      toasts: {
+        inviteSent: string;
+        accessRevoked: string;
+        permissionsUpdated: string;
+      };
+    };
+    patients?: {
+      breadcrumb: string;
+      pageTitle: string;
+      pageDescriptionTemplate: string; // {name}
+      empty: {
+        title: string;
+        description: string;
+      };
+      active: {
+        title: string; // may include {count}
+        description: string;
+      };
+      pending: {
+        title: string; // may include {count}
+        description: string;
+      };
+      card: {
+        relationshipPrefix: string; // e.g., "Relationship: {relationship}"
+        status: {
+          pending: string;
+          accepted: string;
+          revoked: string;
+        };
+        meta: {
+          invited: string; // Invited {time}
+          accepted: string; // Accepted {time}
+        };
+        actions: {
+          message: string;
+          acceptInvitation: string;
+        };
+        pending: string;
+      };
+    };
+    timeline?: {
+      breadcrumb: string;
+      pageTitle: string;
+      pageDescription: string;
+      filters: {
+        label: string;
+        placeholder: string;
+        allEvents: string;
+      };
+      views: {
+        enhanced: string;
+        classic: string;
+      };
+      showingCount: string; // Showing {filtered} of {total} events.
+      actions: {
+        print: string;
+        exportCsv: string;
+      };
+      empty: string;
+      group: {
+        unscheduled: string;
+      };
+      event: {
+        sourceLinked: string;
+      };
+      csv: {
+        headers: {
+          date: string;
+          type: string;
+          title: string;
+          description: string;
+          documentId: string;
+        };
+      };
+    };
+    selfReports?: {
+      breadcrumb: string;
+      pageTitle: string;
+      pageDescription: string;
+      filter: {
+        label: string;
+        placeholder: string;
+        all: string;
+      };
+      empty: string;
+      list: {
+        symptom: string; // e.g., "Symptom: {value}"
+        severity: string; // e.g., "Severity: {value}"
+      };
+      dialog: {
+        trigger: string;
+        title: string;
+        description: string;
+        form: {
+          categoryLabel: string;
+          categoryPlaceholder: string;
+          recordedLabel: string;
+          symptomLabel: string;
+          symptomPlaceholder: string;
+          severityLabel: string;
+          severityPlaceholder: string;
+          notesLabel: string;
+          notesPlaceholder: string;
+          saveButton: string;
+          saving: string;
+          cancel: string;
+        };
+      };
+      toasts: {
+        saved: string;
+        saveError: string;
+        invalid: string;
+      };
+    };
+    trials?: {
+      breadcrumb: string;
+      pageTitle: string;
+      pageDescriptionTemplate: string; // {name}
+      empty: {
+        title: string;
+        description: string;
+        ctaLabel: string;
+      };
+      wizard: {
+        eligibility: { title: string; description: string };
+        filters: { title: string; description: string };
+        share: { title: string; description: string };
+      };
+      hero: {
+        title: string;
+        descriptionTemplate: string; // {name}
+      };
+      eligibility: {
+        headerTitle: string;
+        headerDescriptionTemplate: string; // {total}
+        continueToFilters: string;
+        labels: {
+          location: string;
+          score: string;
+          matchedCriteria: string;
+          noCriteria: string;
+          nextSteps: string;
+          nothingOutstanding: string;
+          matchedOn: string; // Matched {time}
+        };
+        infoTitle: string;
+        infoDescription: string;
+        badge: {
+          recommendation: string;
+          research: string;
+        };
+        statusUnknown: string;
+      };
+      filters: {
+        headerTitle: string;
+        subtextTemplate: string; // Showing {shown} of {total} matches...
+        actions: {
+          selectAllFiltered: string;
+          clearSelection: string;
+          continueToShare: string;
+        };
+        groups: {
+          location: string;
+          decision: string;
+          status: string;
+          all: string;
+        };
+        card: {
+          sourceRecommendation: string;
+          sourceResearch: string;
+          statusUnknown: string;
+          phasePrefix: string; // Phase {phase}
+          remote: string;
+          scoreLabel: string; // Score {score}
+          includeInSummary: string;
+          selected: string;
+          addToSummary: string;
+        };
+        empty: string;
+      };
+      share: {
+        headerTitle: string;
+        headerDescription: string;
+        actions: {
+          back: string;
+          preparing: string;
+          copySummary: string; // Copy summary ({count})
+        };
+        info: {
+          title: string;
+          description: string;
+          openAssistant: string;
+        };
+        selectedTrials: string;
+        adjustFilters: string;
+        summaryPreview: string;
+        readyBadge: string;
+        placeholder: string;
+        toasts: {
+          copied: string;
+          readyTitle: string;
+          readyDescription: string;
+          selectAtLeastOne: string;
+        };
+      };
+    };
+    biomarkers?: {
+      breadcrumb: string;
+      pageTitle: string;
+      pageDescription: string;
+      header: {
+        showingTemplate: string; // Showing {biomarkers} biomarker(s) · {readings} total readings · {flagged} outside range
+        toggleAll: string;
+        toggleFlaggedOnly: string;
+      };
+      empty: string;
+      table: {
+        biomarker: string;
+        trend: string;
+        latestValue: string;
+        referenceRange: string;
+        date: string;
+        status: string;
+      };
+      card: {
+        readingsCount: string; // "{count} reading(s)"
+        trendAria: string; // "Biomarker trend for {biomarker}"
+        latestValue: string;
+        referenceRange: string;
+        date: string;
+        status: string;
+      };
+      status: {
+        noRange: string;
+        noRangeHelper: string;
+        above: string;
+        aboveHelper: string; // Target ≤ {max}
+        below: string;
+        belowHelper: string; // Target ≥ {min}
+        within: string;
+        withinHelper: string;
+      };
+      dialog: {
+        trigger: string;
+        title: string;
+        description: string;
+        form: {
+          biomarkerLabel: string;
+          biomarkerPlaceholder: string;
+          valueLabel: string;
+          unitLabel: string;
+          unitPlaceholder: string;
+          refMinLabel: string;
+          refMaxLabel: string;
+          optionalPlaceholder: string;
+          observedLabel: string;
+          saveButton: string;
+          saving: string;
+          cancel: string;
+        };
+      };
+      toasts: {
+        saved: string; // "Biomarker reading saved." or "{biomarker} reading saved."
+        saveError: string;
+        invalid: string;
+      };
+    };
+    guidelines?: {
+      breadcrumb: string;
+      pageTitle: string;
+      pageDescription: string;
+      empty: { title: string; description: string; cta: string };
+      header: {
+        badgePending: string;
+        updated: string;
+        ringAverageLabel: string;
+        ringAverageCaption: string;
+        aligned: string;
+        partial: string;
+        needsAttention: string;
+      };
+      howItWorks: {
+        title: string;
+        description: string;
+        badges: { nccn: string; sourced: string; readyToShare: string };
+        actions: {
+          askAssistant: string;
+          askAssistantToastTitle: string;
+          askAssistantToastDesc: string;
+          reviewDocuments: string;
+        };
+      };
+      card: {
+        alignmentLabel: string;
+        updated: string;
+        sections: {
+          summary: string;
+          recommendations: string;
+          gaps: string;
+          education: string;
+        };
+        statusPending: string;
+        alignmentScore: string;
+      };
+    };
+    settings?: {
+      menu: {
+        account: string;
+        appearance: string;
+        connections: string;
+        notifications: string;
+        sessions: string;
+        password: string;
+      };
+      pages: {
+        account: {
+          title: string;
+          avatar: string;
+          clickToChange: string;
+          nameEmail: string;
+          currentSignIn: string;
+          signedInAs: string;
+          deleteAccount: string;
+          deleteDescription: string;
+        };
+        appearance: { title: string; description: string };
+        connections: { title: string; description: string };
+        notifications: {
+          title: string;
+          description: string;
+          form: {
+            cardTitle: string;
+            cardDescription: string;
+            enableLabel: string;
+            enableDescription: string;
+            cadenceLabel: string;
+            sendTimeLabel: string;
+            timezoneLabel: string;
+            timezoneFootnote: string;
+            channelsLabel: string;
+            cadenceOptions: { daily: string; weekly: string; monthly: string };
+            channelNames: { email: string; sms: string; push: string };
+            save: string;
+            saving: string;
+          };
+          upcoming: {
+            title: string;
+            description: string;
+            nextReminder: string;
+            disabled: string;
+            recentTitle: string;
+            recentEmpty: string;
+          };
+        };
+        email: {
+          title: string;
+          description: string;
+          cardTitle: string;
+          cardDescription: string;
+          save: string;
+          saving: string;
+          enableLabel: string;
+          enableDescription: string;
+          frequencyLabel: string;
+          frequencyHelp: string;
+          digestTimeLabel: string;
+          digestTimeHelp: string;
+          categoriesLabel: string;
+          categoriesDescription: string;
+          frequencyOptions: {
+            instant: string;
+            daily: string;
+            weekly: string;
+            never: string;
+          };
+          categories: {
+            appointments: { name: string; description: string };
+            documents: { name: string; description: string };
+            messages: { name: string; description: string };
+            biomarkers: { name: string; description: string };
+            tasks: { name: string; description: string };
+            system: { name: string; description: string };
+            marketing: { name: string; description: string };
+          };
+        };
+        password: {
+          title: string;
+          changeTitle: string;
+          changeDescription: string;
+          resetTitle: string;
+          resetDescription: string;
+          resetCta: string;
+        };
+        sessions: { title: string; description: string };
+      };
+    };
+    marketplace?: {
+      breadcrumb: string;
+      pageTitle: string;
+      pageDescriptionTemplate: string; // {name}
+      empty: {
+        title: string;
+        description: string;
+        cta: string;
+      };
+      header: {
+        matches: string; // {count} active matches
+      };
+      safety: {
+        title: string;
+        bullets: {
+          consent: string;
+          payout: string;
+          exports: string;
+        };
+      };
+      protection: {
+        title: string;
+        description: string;
+        badges: {
+          consentLogged: string;
+          payoutTracked: string;
+          exportAudited: string;
+        };
+        assistant: {
+          button: string;
+          toastTitle: string;
+          toastDescription: string;
+        };
+      };
+      campaigns: {
+        title: string;
+        description: string;
+        organizationFallback: string;
+        badge: {
+          consented: string;
+          review: string;
+        };
+        rewardLabel: string; // Reward {amount}
+      };
+      consent: {
+        title: string;
+        description: string;
+        status: {
+          pending: string;
+          active: string;
+          revoked: string;
+        };
+        rewardLedger: {
+          title: string;
+          empty: string;
+          table: {
+            amount: string;
+            type: string;
+            status: string;
+            notes: string;
+          };
+        };
+        exports: {
+          title: string;
+          empty: string;
+          table: {
+            exported: string;
+            dataTypes: string;
+            records: string;
+            paymentStatus: string;
+          };
+        };
+        batches: {
+          title: string;
+          caption: string;
+          table: {
+            batch: string;
+            processor: string;
+            items: string;
+            submitted: string;
+            status: string;
+          };
+        };
+      };
+      tips: {
+        title: string;
+        description: string;
+        entries: {
+          reviewConsent: { title: string; description: string };
+          trackPayouts: { title: string; description: string };
+          controlExports: { title: string; description: string };
         };
       };
     };
@@ -946,6 +1539,26 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
           inlineViewer: "Inline viewer",
           structuredTextNotAvailable:
             "Structured text is not yet available for this document. Retry ingestion once OCR has completed.",
+          reviewTab: "Review",
+          reviewInstructions:
+            "Edit the markdown summary below. Changes will replace the Gemini output shown in the Full Text tab.",
+          reviewPlaceholder:
+            "Add the cleaned-up markdown you want patients and assistants to read.",
+          markAsReviewed: "Mark as reviewed",
+          notReviewedYet: "Not reviewed yet.",
+          reviewStatusNotReviewed: "Not reviewed",
+          reviewedByCareTeam: "Reviewed by care team",
+          reprocessWithGemini: "Reprocess with Gemini",
+          reprocessing: "Reprocessing…",
+          extractionDetails: "Extraction details",
+          extractionModelLabel: "Model",
+          extractionLatencyLabel: "Latency",
+          extractionFileSizeLabel: "File size",
+          extractionStrategyLabel: "Strategy",
+          extractionReviewedLabel: "Reviewed",
+          manualReviewLabel: "Manual review",
+          geminiPdfLabel: "Gemini PDF",
+          geminiImageLabel: "Gemini Image",
           downloadOriginal: "Download original",
           addNotePlaceholder: "Add a note or observation…",
           contextOptional: "Context (optional)",
@@ -1072,6 +1685,686 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
             visitPreparation: "Visit Preparation",
             healthSummaries: "Health Summaries",
             biomarkerInsights: "Biomarker Insights",
+          },
+        },
+      },
+      messages: {
+        breadcrumb: "Messages",
+        pageTitle: "Secure Messaging",
+        pageDescriptionPatient: "Communicate securely with your support team.",
+        pageDescriptionCaregiver: "Communicate securely with your patients.",
+        threadsTitle: "Conversations",
+        emptyThreads: {
+          title: "No conversations yet",
+          descriptionPatient:
+            "Start by inviting a support team member to your care circle.",
+          descriptionCaregiver:
+            "Wait for a patient to invite you to their support team.",
+        },
+        selectThread: {
+          title: "Select a conversation",
+          description: "Choose a conversation from the list to view messages.",
+        },
+        threadItem: {
+          noMessages: "No messages yet",
+        },
+        input: {
+          label: "Type your message",
+          placeholder: "Type your message... (Cmd/Ctrl + Enter to send)",
+          shortcutHint: "Press Cmd/Ctrl + Enter to send",
+          sendAria: "Send message",
+        },
+        toasts: {
+          sent: "Message sent",
+          sentLive: "Message sent successfully",
+          sendFailed: "Failed to send message",
+        },
+      },
+      caregivers: {
+        breadcrumb: "Support Team",
+        pageTitle: "My Support Team",
+        pageDescriptionTemplate:
+          "{name}, invite family members or friends to access your health data securely. You control who sees what and can revoke access anytime.",
+        invite: {
+          title: "Invite a Support Team Member",
+          description:
+            "Send an invitation email. They'll need to create an account or sign in to accept.",
+          form: {
+            emailLabel: "Email",
+            emailPlaceholder: "support@example.com",
+            relationshipLabel: "Relationship (optional)",
+            relationshipPlaceholder: "Mom, spouse, friend…",
+            sendButton: "Send Invitation",
+          },
+        },
+        empty: {
+          title: "No support team members yet",
+          description:
+            "Invite someone to support you by sharing your health data securely.",
+        },
+        active: {
+          title: "Active Support Team ({count})",
+          description:
+            "These support team members have accepted and can access your data.",
+        },
+        pending: {
+          title: "Pending Invitations ({count})",
+          description:
+            "Waiting for support team members to accept their invitations.",
+        },
+        revoked: {
+          title: "Revoked Access ({count})",
+          description: "These support team members no longer have access.",
+        },
+        card: {
+          access: {
+            canEditTitle: "Can edit data",
+            canEditDescription: "This member can add or modify your data.",
+            viewOnlyTitle: "View-only access",
+            viewOnlyDescription:
+              "This member can view updates but can’t edit them.",
+            editToggleLabel: "Edit rights",
+            editToggleAriaEnable: "Enable edit rights for {name}",
+            editToggleAriaDisable: "Disable edit rights for {name}",
+          },
+          meta: {
+            invited: "Invited {time}",
+            accepted: "Accepted {time}",
+            revoked: "Revoked {time}",
+          },
+          revokeButton: "Revoke Access",
+          sendingInvitation: "Sending invitation...",
+          pending: "pending",
+          status: {
+            pending: "Pending",
+            accepted: "Accepted",
+            revoked: "Revoked",
+          },
+        },
+        toasts: {
+          inviteSent: "Invitation sent",
+          accessRevoked: "Access revoked",
+          permissionsUpdated: "Support team permissions updated",
+        },
+      },
+      patients: {
+        breadcrumb: "My Patients",
+        pageTitle: "My Patients",
+        pageDescriptionTemplate:
+          "{name}, you have secure access to the health data of patients who have invited you. You can view their health records and communicate via secure messaging.",
+        empty: {
+          title: "No patients yet",
+          description:
+            "Wait for a patient to invite you to their support team. Once they accept, you'll see them here.",
+        },
+        active: {
+          title: "Active Patients ({count})",
+          description:
+            "You have access to these patients' health data and messaging.",
+        },
+        pending: {
+          title: "Pending Invitations ({count})",
+          description:
+            "These patients have invited you but you haven't accepted yet.",
+        },
+        card: {
+          relationshipPrefix: "Relationship: {relationship}",
+          status: {
+            pending: "Pending",
+            accepted: "Accepted",
+            revoked: "Revoked",
+          },
+          meta: { invited: "Invited {time}", accepted: "Accepted {time}" },
+          actions: {
+            message: "Message",
+            acceptInvitation: "Accept Invitation",
+          },
+          pending: "pending",
+        },
+      },
+      timeline: {
+        breadcrumb: "Timeline",
+        pageTitle: "Your Health Timeline",
+        pageDescription:
+          "A chronological view of your health journey, including key events, documents, and milestones.",
+        filters: {
+          label: "Filter timeline events",
+          placeholder: "Filter by event type",
+          allEvents: "All events",
+        },
+        views: { enhanced: "Enhanced View", classic: "Classic View" },
+        showingCount: "Showing {filtered} of {total} events.",
+        actions: { print: "Print Timeline", exportCsv: "Export CSV" },
+        empty:
+          "No events match this filter. Your timeline will build automatically as you add documents and other health information.",
+        group: { unscheduled: "Unscheduled" },
+        event: { sourceLinked: "Source: Linked Document" },
+        csv: {
+          headers: {
+            date: "Date",
+            type: "Type",
+            title: "Title",
+            description: "Description",
+            documentId: "Document ID",
+          },
+        },
+      },
+      selfReports: {
+        breadcrumb: "Self reports",
+        pageTitle: "Self-reported notes",
+        pageDescription:
+          "Daily symptoms, wellbeing updates, and patient-entered notes.",
+        filter: {
+          label: "Filter self reports",
+          placeholder: "Filter by category",
+          all: "All categories",
+        },
+        empty:
+          "No self reports available for this filter. Add a new note to keep the assistant in the loop.",
+        list: { symptom: "Symptom: {value}", severity: "Severity: {value}" },
+        dialog: {
+          trigger: "Add note",
+          title: "Add self report",
+          description:
+            "Log a quick update so the assistant and your care team can monitor trends between visits.",
+          form: {
+            categoryLabel: "Category",
+            categoryPlaceholder: "e.g. symptom, mood",
+            recordedLabel: "Recorded on",
+            symptomLabel: "Symptom (optional)",
+            symptomPlaceholder: "What changed?",
+            severityLabel: "Severity",
+            severityPlaceholder: "Select severity",
+            notesLabel: "Notes",
+            notesPlaceholder:
+              "Share what you noticed, how you feel, or anything worth flagging.",
+            saveButton: "Save note",
+            saving: "Saving...",
+            cancel: "Cancel",
+          },
+        },
+        toasts: {
+          saved: "Self report captured.",
+          saveError: "We couldn't save that note. Please try again.",
+          invalid: "Check the highlighted fields and try again.",
+        },
+      },
+      trials: {
+        breadcrumb: "Trials",
+        pageTitle: "Clinical Trial Discovery",
+        pageDescriptionTemplate:
+          "{name}, these matches blend Polaris recommendations with deep research. Walk through eligibility, apply filters, and create a summary you can share confidently.",
+        empty: {
+          title: "Finding Your Trial Matches",
+          description:
+            "As Polaris analyzes your health records, potential clinical trials that match your unique profile will appear here.",
+          ctaLabel: "Return to documents",
+        },
+        wizard: {
+          eligibility: {
+            title: "Assess Eligibility",
+            description:
+              "Review your top matches and see how your profile aligns.",
+          },
+          filters: {
+            title: "Filter & Shortlist",
+            description:
+              "Use filters like location and trial phase to narrow your list.",
+          },
+          share: {
+            title: "Share Summary",
+            description:
+              "Generate a shareable summary for your doctor or support team.",
+          },
+        },
+        hero: {
+          title: "Clinical Trial Discovery Wizard",
+          descriptionTemplate:
+            "{name}, these matches blend Polaris recommendations with deep research. Walk through eligibility, apply filters, and create a summary you can share confidently.",
+        },
+        eligibility: {
+          headerTitle: "Your Top Matches",
+          headerDescriptionTemplate:
+            "Polaris analyzed {total} trials and highlighted these strong matches based on your unique health profile.",
+          continueToFilters: "Continue to filters",
+          labels: {
+            location: "Location",
+            score: "Score",
+            matchedCriteria: "Matched criteria",
+            noCriteria: "No criteria listed",
+            nextSteps: "Next Steps / Missing Info",
+            nothingOutstanding: "Nothing outstanding",
+            matchedOn: "Matched {time}",
+          },
+          infoTitle: "How Polaris Scores Your Matches",
+          infoDescription:
+            "Our scoring considers your biomarkers, condition stage, prior therapies, and location. Trials with a high score are often a strong fit and may require only a few more details to confirm eligibility.",
+          badge: {
+            recommendation: "Polaris recommendation",
+            research: "Deep research",
+          },
+          statusUnknown: "Status unknown",
+        },
+        filters: {
+          headerTitle: "Filter & Shortlist",
+          subtextTemplate:
+            "Showing {shown} of {total} matches. Select trials you want to include in your shareable summary.",
+          actions: {
+            selectAllFiltered: "Select All Filtered",
+            clearSelection: "Clear selection",
+            continueToShare: "Continue to share",
+          },
+          groups: {
+            location: "Location",
+            decision: "Decision",
+            status: "Status",
+            all: "All",
+          },
+          card: {
+            sourceRecommendation: "Recommendation",
+            sourceResearch: "Deep research",
+            statusUnknown: "Status unknown",
+            phasePrefix: "Phase {phase}",
+            remote: "Remote",
+            scoreLabel: "Score {score}",
+            includeInSummary: "Include in summary",
+            selected: "Selected",
+            addToSummary: "Add to summary",
+          },
+          empty:
+            "No trials match the current filters. Try broadening the criteria.",
+        },
+        share: {
+          headerTitle: "Shareable Summary",
+          headerDescription:
+            "Select which trials to highlight and generate a clipboard-ready briefing for support team members or clinicians.",
+          actions: {
+            back: "Back",
+            preparing: "Preparing…",
+            copySummary: "Copy summary ({count})",
+          },
+          info: {
+            title: "Why Share This Summary?",
+            description:
+              "This summary bundles trial highlights, eligibility scores, and key details so your care team can act quickly. You can also give this summary to the Polaris Assistant to get help with next steps.",
+            openAssistant: "Open assistant workspace",
+          },
+          selectedTrials: "Selected trials",
+          adjustFilters:
+            "Adjust filters to see trials you can include in the summary.",
+          summaryPreview: "Summary preview",
+          readyBadge: "Ready to share",
+          placeholder:
+            "Select trials and choose “Copy summary” to generate a shareable briefing.",
+          toasts: {
+            copied: "Summary copied to clipboard.",
+            readyTitle: "Summary ready",
+            readyDescription: "Copy manually from the preview below.",
+            selectAtLeastOne: "Select at least one trial to include.",
+          },
+        },
+      },
+      guidelines: {
+        breadcrumb: "Guidelines",
+        pageTitle: "Guideline Analysis",
+        pageDescription:
+          "Polaris translates established clinical guidelines (from sources like NCCN) into actionable scorecards. This helps you see how your care plan aligns and where you might need to follow up with your doctor.",
+        empty: {
+          title: "Ready for Your Guideline Analysis",
+          description:
+            "As you add more health records, Polaris will compare your care plan against established clinical guidelines and show you how it aligns.",
+          cta: "Upload documents",
+        },
+        header: {
+          badgePending: "insight pending",
+          updated: "Updated {time}",
+          ringAverageLabel: "Average Alignment",
+          ringAverageCaption: "Average score for all: {avg}/100",
+          aligned: "aligned",
+          partial: "partial progress",
+          needsAttention: "need attention",
+        },
+        howItWorks: {
+          title: "How This Analysis Works",
+          description:
+            "We compare your documented therapies, biomarkers, and follow-up plans against the established clinical pathway for your condition. The scorecards highlight what’s on track, what’s partially complete, and which parts of the guideline may require a discussion with your doctor.",
+          badges: {
+            nccn: "NCCN-referenced",
+            sourced: "Document sourced",
+            readyToShare: "Ready to Share",
+          },
+          actions: {
+            askAssistant: "Ask the assistant",
+            askAssistantToastTitle: "Assistant ready",
+            askAssistantToastDesc:
+              "Tell the assistant which guideline to deep dive and it will draft talking points.",
+            reviewDocuments: "Review source documents",
+          },
+        },
+        card: {
+          alignmentLabel: "Guideline Alignment",
+          updated: "Updated {time}",
+          sections: {
+            summary: "Summary",
+            recommendations: "Recommendations",
+            gaps: "Gaps to address",
+            education: "Education",
+          },
+          statusPending: "status pending",
+          alignmentScore: "Alignment Score: {score} / 100",
+        },
+      },
+      marketplace: {
+        breadcrumb: "Data marketplace",
+        pageTitle: "Data contribution marketplace",
+        pageDescriptionTemplate:
+          "{name}, Polaris lets you opt into research on your terms. Review campaigns, control consent, and track payouts in one place.",
+        empty: {
+          title: "No contribution campaigns available",
+          description:
+            "You’ll see eligible research campaigns here once Polaris has enough structured data to match you.",
+          cta: "Review documents",
+        },
+        header: { matches: "{count} active matches" },
+        safety: {
+          title: "Three-step safety",
+          bullets: {
+            consent: "Consent cockpit controls every share.",
+            payout: "Transparent payout statuses.",
+            exports: "Full export history & audit trail.",
+          },
+        },
+        protection: {
+          title: "How we protect your data",
+          description:
+            "Every campaign publish the organization, reward, data types requested, and processing timeline. You can revoke consent instantly and we push payout updates to the payments queue once batches reconcile.",
+          badges: {
+            consentLogged: "Consent logged",
+            payoutTracked: "Payout tracked",
+            exportAudited: "Export audited",
+          },
+          assistant: {
+            button: "Ask Polaris assistant to review consent text",
+            toastTitle: "Need help?",
+            toastDescription:
+              "The assistant can draft questions for the research coordinator.",
+          },
+        },
+        campaigns: {
+          title: "Campaigns",
+          description:
+            "Browse eligible programs, then toggle consent whenever you need.",
+          organizationFallback: "Independent study",
+          badge: { consented: "Consented", review: "Review" },
+          rewardLabel: "Reward {amount}",
+        },
+        consent: {
+          title: "Consent cockpit",
+          description:
+            "Grant, review, or revoke access for the selected campaign. Changes take effect immediately.",
+          status: {
+            pending: "Pending review",
+            active: "Active consent",
+            revoked: "Revoked",
+          },
+          rewardLedger: {
+            title: "Reward ledger",
+            empty:
+              "No payouts recorded yet. As batches reconcile, entries will appear here.",
+            table: {
+              amount: "Amount",
+              type: "Type",
+              status: "Status",
+              notes: "Notes",
+            },
+          },
+          exports: {
+            title: "Transparency timeline",
+            empty:
+              "No exports have been performed yet. Once data is shared, you’ll see records with payment references.",
+            table: {
+              exported: "Exported",
+              dataTypes: "Data types",
+              records: "Records",
+              paymentStatus: "Payment status",
+            },
+          },
+          batches: {
+            title: "Payment batches",
+            caption: "Recent payment batches submitted for marketplace payouts",
+            table: {
+              batch: "Batch",
+              processor: "Processor",
+              items: "Items",
+              submitted: "Submitted",
+              status: "Status",
+            },
+          },
+        },
+        tips: {
+          title: "Marketplace tips",
+          description: "Stay in control with these quick reminders.",
+          entries: {
+            reviewConsent: {
+              title: "Review consent PDFs",
+              description:
+                "Each campaign links to its legally binding consent text. Polaris stores every version for audit readiness.",
+            },
+            trackPayouts: {
+              title: "Track payouts",
+              description:
+                "Pending payouts move to submitted once the payments worker enqueues the batch. We notify you in the assistant panel.",
+            },
+            controlExports: {
+              title: "Control exports",
+              description:
+                "You can download your own export history or revoke sharing at any time. Polaris updates all partners automatically.",
+            },
+          },
+        },
+      },
+      biomarkers: {
+        breadcrumb: "Biomarkers",
+        pageTitle: "Biomarker Tracking",
+        pageDescription:
+          "Track your lab results over time, see how they compare to reference ranges, and get AI-powered alerts on important changes.",
+        header: {
+          showingTemplate:
+            "Showing {biomarkers} biomarker(s) · {readings} total readings · {flagged} outside range",
+          toggleAll: "Show all",
+          toggleFlaggedOnly: "Outside Range Only",
+        },
+        empty:
+          "No results for this filter. Add your first lab result to start tracking your trends.",
+        table: {
+          biomarker: "Biomarker",
+          trend: "Trend",
+          latestValue: "Latest value",
+          referenceRange: "Reference range",
+          date: "Date",
+          status: "Status",
+        },
+        card: {
+          readingsCount: "{count} reading(s)",
+          trendAria: "Biomarker trend for {biomarker}",
+          latestValue: "Latest value",
+          referenceRange: "Reference range",
+          date: "Date",
+          status: "Status",
+        },
+        status: {
+          noRange: "No Range Set",
+          noRangeHelper: "Reference range not provided",
+          above: "Above range",
+          aboveHelper: "Target ≤ {max}",
+          below: "Below range",
+          belowHelper: "Target ≥ {min}",
+          within: "Within range",
+          withinHelper: "On target",
+        },
+        dialog: {
+          trigger: "Add reading",
+          title: "Add biomarker reading",
+          description:
+            "Log a new lab result to keep your trends up-to-date and get immediate feedback on how it compares to reference ranges.",
+          form: {
+            biomarkerLabel: "Biomarker",
+            biomarkerPlaceholder: "e.g. CA-125",
+            valueLabel: "Value",
+            unitLabel: "Unit",
+            unitPlaceholder: "mg/dL",
+            refMinLabel: "Reference Range (Min)",
+            refMaxLabel: "Reference Range (Max)",
+            optionalPlaceholder: "Optional",
+            observedLabel: "Observed on",
+            saveButton: "Save reading",
+            saving: "Saving...",
+            cancel: "Cancel",
+          },
+        },
+        toasts: {
+          saved: "Biomarker reading saved.",
+          saveError: "We couldn't save that biomarker reading. Try again.",
+          invalid: "Please review the highlighted fields.",
+        },
+      },
+
+      settings: {
+        menu: {
+          account: "Account",
+          appearance: "Appearance",
+          connections: "Connections",
+          notifications: "Notifications",
+          sessions: "Sessions",
+          password: "Password",
+        },
+        pages: {
+          account: {
+            title: "Account",
+            avatar: "Avatar",
+            clickToChange: "Click avatar to change profile picture.",
+            nameEmail: "Name & Email address",
+            currentSignIn: "Current sign in",
+            signedInAs: "You are signed in as {email}",
+            deleteAccount: "Delete account",
+            deleteDescription: "Permanently delete your account.",
+          },
+          appearance: {
+            title: "Appearance",
+            description:
+              "Customize the appearance of the app. Automatically switch between day and night themes.",
+          },
+          connections: {
+            title: "Connections",
+            description:
+              "You can connect your account to third-party services below.",
+          },
+          notifications: {
+            title: "Notifications",
+            description:
+              "Choose how Polaris should remind you about care updates.",
+            form: {
+              cardTitle: "Reminder preferences",
+              cardDescription:
+                "Configure cadence, delivery channels, and reminder times.",
+              enableLabel: "Enable reminders",
+              enableDescription:
+                "Reminders include daily digests of documents, AI summaries, and trial matches.",
+              cadenceLabel: "Cadence",
+              sendTimeLabel: "Reminder time (UTC)",
+              timezoneLabel: "Timezone",
+              timezoneFootnote:
+                "Timezone selection is stored for future localisation.",
+              channelsLabel: "Delivery channels",
+              cadenceOptions: {
+                daily: "Daily",
+                weekly: "Weekly",
+                monthly: "Monthly",
+              },
+              channelNames: { email: "Email", sms: "SMS", push: "Push" },
+              save: "Save preferences",
+              saving: "Saving...",
+            },
+            upcoming: {
+              title: "Upcoming schedule",
+              description: "Track the next planned send and recent deliveries.",
+              nextReminder: "Next reminder",
+              disabled: "Reminders are currently disabled.",
+              recentTitle: "Recent deliveries",
+              recentEmpty: "No reminder deliveries recorded yet.",
+            },
+          },
+          email: {
+            title: "Email Notifications",
+            description:
+              "Manage your email notification preferences and subscription.",
+            cardTitle: "Email Settings",
+            cardDescription:
+              "Configure how and when you receive email notifications.",
+            save: "Save Preferences",
+            saving: "Saving...",
+            enableLabel: "Enable Email Notifications",
+            enableDescription: "Receive email notifications from Polaris",
+            frequencyLabel: "Notification Frequency",
+            frequencyHelp: "Choose how often you want to receive notifications",
+            digestTimeLabel: "Digest Time",
+            digestTimeHelp: "What time would you like to receive your digest?",
+            categoriesLabel: "Notification Categories",
+            categoriesDescription:
+              "Choose which types of notifications you want to receive.",
+            frequencyOptions: {
+              instant: "Immediate",
+              daily: "Daily",
+              weekly: "Weekly",
+              never: "Never",
+            },
+            categories: {
+              appointments: {
+                name: "Appointments",
+                description:
+                  "Receive notifications about upcoming appointments",
+              },
+              documents: {
+                name: "Documents",
+                description: "Get notified when new documents are uploaded",
+              },
+              messages: {
+                name: "Messages",
+                description: "Alerts for new messages from your care team",
+              },
+              biomarkers: {
+                name: "Biomarkers",
+                description: "Notifications for biomarker results and alerts",
+              },
+              tasks: {
+                name: "Tasks & Reminders",
+                description: "Reminders for tasks and due dates",
+              },
+              system: {
+                name: "System Notifications",
+                description:
+                  "Important system updates and account notifications",
+              },
+              marketing: {
+                name: "Marketing & Updates",
+                description: "Product updates, tips, and newsletters",
+              },
+            },
+          },
+          password: {
+            title: "Password",
+            changeTitle: "Change your password",
+            changeDescription:
+              "If you have already set your password, you can update it here. If you have forgotten your password, please reset it below.",
+            resetTitle: "Reset your password",
+            resetDescription:
+              "If you have forgotten your password, you can reset it here. Alternatively, if have signed up via Github / Google and more, you can set your password here too.",
+            resetCta: "Reset password ↗",
+          },
+          sessions: {
+            title: "Sessions",
+            description:
+              "If necessary, you can sign out of all other browser sessions. Some of your recent sessions are listed below, but this list may not be complete. If you think your account has been compromised, you should also update your password.",
           },
         },
       },
@@ -1501,6 +2794,25 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
           inlineViewer: "内联查看器",
           structuredTextNotAvailable:
             "此文档的结构化文本尚不可用。OCR完成后重试提取。",
+          reviewTab: "审阅",
+          reviewInstructions:
+            "在下方编辑 Markdown 摘要。更改内容将替换“全文”选项卡中显示的 Gemini 输出。",
+          reviewPlaceholder: "添加整理后的 Markdown，供患者和助手查看。",
+          markAsReviewed: "标记为已审阅",
+          notReviewedYet: "尚未审阅。",
+          reviewStatusNotReviewed: "未审阅",
+          reviewedByCareTeam: "护理团队已审阅",
+          reprocessWithGemini: "使用 Gemini 重新处理",
+          reprocessing: "正在重新处理…",
+          extractionDetails: "提取详情",
+          extractionModelLabel: "模型",
+          extractionLatencyLabel: "延迟",
+          extractionFileSizeLabel: "文件大小",
+          extractionStrategyLabel: "策略",
+          extractionReviewedLabel: "审阅状态",
+          manualReviewLabel: "手动审阅",
+          geminiPdfLabel: "Gemini PDF",
+          geminiImageLabel: "Gemini 图像",
           downloadOriginal: "下载原始文件",
           addNotePlaceholder: "添加注释或观察...",
           contextOptional: "上下文（可选）",
@@ -1619,6 +2931,686 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
             visitPreparation: "Visit Preparation",
             healthSummaries: "Health Summaries",
             biomarkerInsights: "Biomarker Insights",
+          },
+        },
+      },
+      messages: {
+        breadcrumb: "Messages",
+        pageTitle: "Secure Messaging",
+        pageDescriptionPatient: "Communicate securely with your support team.",
+        pageDescriptionCaregiver: "Communicate securely with your patients.",
+        threadsTitle: "Conversations",
+        emptyThreads: {
+          title: "No conversations yet",
+          descriptionPatient:
+            "Start by inviting a support team member to your care circle.",
+          descriptionCaregiver:
+            "Wait for a patient to invite you to their support team.",
+        },
+        selectThread: {
+          title: "Select a conversation",
+          description: "Choose a conversation from the list to view messages.",
+        },
+        threadItem: {
+          noMessages: "No messages yet",
+        },
+        input: {
+          label: "Type your message",
+          placeholder: "Type your message... (Cmd/Ctrl + Enter to send)",
+          shortcutHint: "Press Cmd/Ctrl + Enter to send",
+          sendAria: "Send message",
+        },
+        toasts: {
+          sent: "Message sent",
+          sentLive: "Message sent successfully",
+          sendFailed: "Failed to send message",
+        },
+      },
+      caregivers: {
+        breadcrumb: "Support Team",
+        pageTitle: "My Support Team",
+        pageDescriptionTemplate:
+          "{name}, invite family members or friends to access your health data securely. You control who sees what and can revoke access anytime.",
+        invite: {
+          title: "Invite a Support Team Member",
+          description:
+            "Send an invitation email. They'll need to create an account or sign in to accept.",
+          form: {
+            emailLabel: "Email",
+            emailPlaceholder: "support@example.com",
+            relationshipLabel: "Relationship (optional)",
+            relationshipPlaceholder: "Mom, spouse, friend…",
+            sendButton: "Send Invitation",
+          },
+        },
+        empty: {
+          title: "No support team members yet",
+          description:
+            "Invite someone to support you by sharing your health data securely.",
+        },
+        active: {
+          title: "Active Support Team ({count})",
+          description:
+            "These support team members have accepted and can access your data.",
+        },
+        pending: {
+          title: "Pending Invitations ({count})",
+          description:
+            "Waiting for support team members to accept their invitations.",
+        },
+        revoked: {
+          title: "Revoked Access ({count})",
+          description: "These support team members no longer have access.",
+        },
+        card: {
+          access: {
+            canEditTitle: "Can edit data",
+            canEditDescription: "This member can add or modify your data.",
+            viewOnlyTitle: "View-only access",
+            viewOnlyDescription:
+              "This member can view updates but can’t edit them.",
+            editToggleLabel: "Edit rights",
+            editToggleAriaEnable: "Enable edit rights for {name}",
+            editToggleAriaDisable: "Disable edit rights for {name}",
+          },
+          meta: {
+            invited: "Invited {time}",
+            accepted: "Accepted {time}",
+            revoked: "Revoked {time}",
+          },
+          revokeButton: "Revoke Access",
+          sendingInvitation: "Sending invitation...",
+          pending: "pending",
+          status: {
+            pending: "Pending",
+            accepted: "Accepted",
+            revoked: "Revoked",
+          },
+        },
+        toasts: {
+          inviteSent: "Invitation sent",
+          accessRevoked: "Access revoked",
+          permissionsUpdated: "Support team permissions updated",
+        },
+      },
+      patients: {
+        breadcrumb: "My Patients",
+        pageTitle: "My Patients",
+        pageDescriptionTemplate:
+          "{name}, you have secure access to the health data of patients who have invited you. You can view their health records and communicate via secure messaging.",
+        empty: {
+          title: "No patients yet",
+          description:
+            "Wait for a patient to invite you to their support team. Once they accept, you'll see them here.",
+        },
+        active: {
+          title: "Active Patients ({count})",
+          description:
+            "You have access to these patients' health data and messaging.",
+        },
+        pending: {
+          title: "Pending Invitations ({count})",
+          description:
+            "These patients have invited you but you haven't accepted yet.",
+        },
+        card: {
+          relationshipPrefix: "Relationship: {relationship}",
+          status: {
+            pending: "Pending",
+            accepted: "Accepted",
+            revoked: "Revoked",
+          },
+          meta: { invited: "Invited {time}", accepted: "Accepted {time}" },
+          actions: {
+            message: "Message",
+            acceptInvitation: "Accept Invitation",
+          },
+          pending: "pending",
+        },
+      },
+      timeline: {
+        breadcrumb: "Timeline",
+        pageTitle: "Your Health Timeline",
+        pageDescription:
+          "A chronological view of your health journey, including key events, documents, and milestones.",
+        filters: {
+          label: "Filter timeline events",
+          placeholder: "Filter by event type",
+          allEvents: "All events",
+        },
+        views: { enhanced: "Enhanced View", classic: "Classic View" },
+        showingCount: "Showing {filtered} of {total} events.",
+        actions: { print: "Print Timeline", exportCsv: "Export CSV" },
+        empty:
+          "No events match this filter. Your timeline will build automatically as you add documents and other health information.",
+        group: { unscheduled: "Unscheduled" },
+        event: { sourceLinked: "Source: Linked Document" },
+        csv: {
+          headers: {
+            date: "Date",
+            type: "Type",
+            title: "Title",
+            description: "Description",
+            documentId: "Document ID",
+          },
+        },
+      },
+      selfReports: {
+        breadcrumb: "Self reports",
+        pageTitle: "Self-reported notes",
+        pageDescription:
+          "Daily symptoms, wellbeing updates, and patient-entered notes.",
+        filter: {
+          label: "Filter self reports",
+          placeholder: "Filter by category",
+          all: "All categories",
+        },
+        empty:
+          "No self reports available for this filter. Add a new note to keep the assistant in the loop.",
+        list: { symptom: "Symptom: {value}", severity: "Severity: {value}" },
+        dialog: {
+          trigger: "Add note",
+          title: "Add self report",
+          description:
+            "Log a quick update so the assistant and your care team can monitor trends between visits.",
+          form: {
+            categoryLabel: "Category",
+            categoryPlaceholder: "e.g. symptom, mood",
+            recordedLabel: "Recorded on",
+            symptomLabel: "Symptom (optional)",
+            symptomPlaceholder: "What changed?",
+            severityLabel: "Severity",
+            severityPlaceholder: "Select severity",
+            notesLabel: "Notes",
+            notesPlaceholder:
+              "Share what you noticed, how you feel, or anything worth flagging.",
+            saveButton: "Save note",
+            saving: "Saving...",
+            cancel: "Cancel",
+          },
+        },
+        toasts: {
+          saved: "Self report captured.",
+          saveError: "We couldn't save that note. Please try again.",
+          invalid: "Check the highlighted fields and try again.",
+        },
+      },
+      trials: {
+        breadcrumb: "Trials",
+        pageTitle: "Clinical Trial Discovery",
+        pageDescriptionTemplate:
+          "{name}, these matches blend Polaris recommendations with deep research. Walk through eligibility, apply filters, and create a summary you can share confidently.",
+        empty: {
+          title: "Finding Your Trial Matches",
+          description:
+            "As Polaris analyzes your health records, potential clinical trials that match your unique profile will appear here.",
+          ctaLabel: "Return to documents",
+        },
+        wizard: {
+          eligibility: {
+            title: "Assess Eligibility",
+            description:
+              "Review your top matches and see how your profile aligns.",
+          },
+          filters: {
+            title: "Filter & Shortlist",
+            description:
+              "Use filters like location and trial phase to narrow your list.",
+          },
+          share: {
+            title: "Share Summary",
+            description:
+              "Generate a shareable summary for your doctor or support team.",
+          },
+        },
+        hero: {
+          title: "Clinical Trial Discovery Wizard",
+          descriptionTemplate:
+            "{name}, these matches blend Polaris recommendations with deep research. Walk through eligibility, apply filters, and create a summary you can share confidently.",
+        },
+        eligibility: {
+          headerTitle: "Your Top Matches",
+          headerDescriptionTemplate:
+            "Polaris analyzed {total} trials and highlighted these strong matches based on your unique health profile.",
+          continueToFilters: "Continue to filters",
+          labels: {
+            location: "Location",
+            score: "Score",
+            matchedCriteria: "Matched criteria",
+            noCriteria: "No criteria listed",
+            nextSteps: "Next Steps / Missing Info",
+            nothingOutstanding: "Nothing outstanding",
+            matchedOn: "Matched {time}",
+          },
+          infoTitle: "How Polaris Scores Your Matches",
+          infoDescription:
+            "Our scoring considers your biomarkers, condition stage, prior therapies, and location. Trials with a high score are often a strong fit and may require only a few more details to confirm eligibility.",
+          badge: {
+            recommendation: "Polaris recommendation",
+            research: "Deep research",
+          },
+          statusUnknown: "Status unknown",
+        },
+        filters: {
+          headerTitle: "Filter & Shortlist",
+          subtextTemplate:
+            "Showing {shown} of {total} matches. Select trials you want to include in your shareable summary.",
+          actions: {
+            selectAllFiltered: "Select All Filtered",
+            clearSelection: "Clear selection",
+            continueToShare: "Continue to share",
+          },
+          groups: {
+            location: "Location",
+            decision: "Decision",
+            status: "Status",
+            all: "All",
+          },
+          card: {
+            sourceRecommendation: "Recommendation",
+            sourceResearch: "Deep research",
+            statusUnknown: "Status unknown",
+            phasePrefix: "Phase {phase}",
+            remote: "Remote",
+            scoreLabel: "Score {score}",
+            includeInSummary: "Include in summary",
+            selected: "Selected",
+            addToSummary: "Add to summary",
+          },
+          empty:
+            "No trials match the current filters. Try broadening the criteria.",
+        },
+        share: {
+          headerTitle: "Shareable Summary",
+          headerDescription:
+            "Select which trials to highlight and generate a clipboard-ready briefing for support team members or clinicians.",
+          actions: {
+            back: "Back",
+            preparing: "Preparing…",
+            copySummary: "Copy summary ({count})",
+          },
+          info: {
+            title: "Why Share This Summary?",
+            description:
+              "This summary bundles trial highlights, eligibility scores, and key details so your care team can act quickly. You can also give this summary to the Polaris Assistant to get help with next steps.",
+            openAssistant: "Open assistant workspace",
+          },
+          selectedTrials: "Selected trials",
+          adjustFilters:
+            "Adjust filters to see trials you can include in the summary.",
+          summaryPreview: "Summary preview",
+          readyBadge: "Ready to share",
+          placeholder:
+            "Select trials and choose “Copy summary” to generate a shareable briefing.",
+          toasts: {
+            copied: "Summary copied to clipboard.",
+            readyTitle: "Summary ready",
+            readyDescription: "Copy manually from the preview below.",
+            selectAtLeastOne: "Select at least one trial to include.",
+          },
+        },
+      },
+      guidelines: {
+        breadcrumb: "Guidelines",
+        pageTitle: "Guideline Analysis",
+        pageDescription:
+          "Polaris translates established clinical guidelines (from sources like NCCN) into actionable scorecards. This helps you see how your care plan aligns and where you might need to follow up with your doctor.",
+        empty: {
+          title: "Ready for Your Guideline Analysis",
+          description:
+            "As you add more health records, Polaris will compare your care plan against established clinical guidelines and show you how it aligns.",
+          cta: "Upload documents",
+        },
+        header: {
+          badgePending: "insight pending",
+          updated: "Updated {time}",
+          ringAverageLabel: "Average Alignment",
+          ringAverageCaption: "Average score for all: {avg}/100",
+          aligned: "aligned",
+          partial: "partial progress",
+          needsAttention: "need attention",
+        },
+        howItWorks: {
+          title: "How This Analysis Works",
+          description:
+            "We compare your documented therapies, biomarkers, and follow-up plans against the established clinical pathway for your condition. The scorecards highlight what’s on track, what’s partially complete, and which parts of the guideline may require a discussion with your doctor.",
+          badges: {
+            nccn: "NCCN-referenced",
+            sourced: "Document sourced",
+            readyToShare: "Ready to Share",
+          },
+          actions: {
+            askAssistant: "Ask the assistant",
+            askAssistantToastTitle: "Assistant ready",
+            askAssistantToastDesc:
+              "Tell the assistant which guideline to deep dive and it will draft talking points.",
+            reviewDocuments: "Review source documents",
+          },
+        },
+        card: {
+          alignmentLabel: "Guideline Alignment",
+          updated: "Updated {time}",
+          sections: {
+            summary: "Summary",
+            recommendations: "Recommendations",
+            gaps: "Gaps to address",
+            education: "Education",
+          },
+          statusPending: "status pending",
+          alignmentScore: "Alignment Score: {score} / 100",
+        },
+      },
+      marketplace: {
+        breadcrumb: "Data marketplace",
+        pageTitle: "Data contribution marketplace",
+        pageDescriptionTemplate:
+          "{name}, Polaris lets you opt into research on your terms. Review campaigns, control consent, and track payouts in one place.",
+        empty: {
+          title: "No contribution campaigns available",
+          description:
+            "You’ll see eligible research campaigns here once Polaris has enough structured data to match you.",
+          cta: "Review documents",
+        },
+        header: { matches: "{count} active matches" },
+        safety: {
+          title: "Three-step safety",
+          bullets: {
+            consent: "Consent cockpit controls every share.",
+            payout: "Transparent payout statuses.",
+            exports: "Full export history & audit trail.",
+          },
+        },
+        protection: {
+          title: "How we protect your data",
+          description:
+            "Every campaign publish the organization, reward, data types requested, and processing timeline. You can revoke consent instantly and we push payout updates to the payments queue once batches reconcile.",
+          badges: {
+            consentLogged: "Consent logged",
+            payoutTracked: "Payout tracked",
+            exportAudited: "Export audited",
+          },
+          assistant: {
+            button: "Ask Polaris assistant to review consent text",
+            toastTitle: "Need help?",
+            toastDescription:
+              "The assistant can draft questions for the research coordinator.",
+          },
+        },
+        campaigns: {
+          title: "Campaigns",
+          description:
+            "Browse eligible programs, then toggle consent whenever you need.",
+          organizationFallback: "Independent study",
+          badge: { consented: "Consented", review: "Review" },
+          rewardLabel: "Reward {amount}",
+        },
+        consent: {
+          title: "Consent cockpit",
+          description:
+            "Grant, review, or revoke access for the selected campaign. Changes take effect immediately.",
+          status: {
+            pending: "Pending review",
+            active: "Active consent",
+            revoked: "Revoked",
+          },
+          rewardLedger: {
+            title: "Reward ledger",
+            empty:
+              "No payouts recorded yet. As batches reconcile, entries will appear here.",
+            table: {
+              amount: "Amount",
+              type: "Type",
+              status: "Status",
+              notes: "Notes",
+            },
+          },
+          exports: {
+            title: "Transparency timeline",
+            empty:
+              "No exports have been performed yet. Once data is shared, you’ll see records with payment references.",
+            table: {
+              exported: "Exported",
+              dataTypes: "Data types",
+              records: "Records",
+              paymentStatus: "Payment status",
+            },
+          },
+          batches: {
+            title: "Payment batches",
+            caption: "Recent payment batches submitted for marketplace payouts",
+            table: {
+              batch: "Batch",
+              processor: "Processor",
+              items: "Items",
+              submitted: "Submitted",
+              status: "Status",
+            },
+          },
+        },
+        tips: {
+          title: "Marketplace tips",
+          description: "Stay in control with these quick reminders.",
+          entries: {
+            reviewConsent: {
+              title: "Review consent PDFs",
+              description:
+                "Each campaign links to its legally binding consent text. Polaris stores every version for audit readiness.",
+            },
+            trackPayouts: {
+              title: "Track payouts",
+              description:
+                "Pending payouts move to submitted once the payments worker enqueues the batch. We notify you in the assistant panel.",
+            },
+            controlExports: {
+              title: "Control exports",
+              description:
+                "You can download your own export history or revoke sharing at any time. Polaris updates all partners automatically.",
+            },
+          },
+        },
+      },
+      biomarkers: {
+        breadcrumb: "Biomarkers",
+        pageTitle: "Biomarker Tracking",
+        pageDescription:
+          "Track your lab results over time, see how they compare to reference ranges, and get AI-powered alerts on important changes.",
+        header: {
+          showingTemplate:
+            "Showing {biomarkers} biomarker(s) · {readings} total readings · {flagged} outside range",
+          toggleAll: "Show all",
+          toggleFlaggedOnly: "Outside Range Only",
+        },
+        empty:
+          "No results for this filter. Add your first lab result to start tracking your trends.",
+        table: {
+          biomarker: "Biomarker",
+          trend: "Trend",
+          latestValue: "Latest value",
+          referenceRange: "Reference range",
+          date: "Date",
+          status: "Status",
+        },
+        card: {
+          readingsCount: "{count} reading(s)",
+          trendAria: "Biomarker trend for {biomarker}",
+          latestValue: "Latest value",
+          referenceRange: "Reference range",
+          date: "Date",
+          status: "Status",
+        },
+        status: {
+          noRange: "No Range Set",
+          noRangeHelper: "Reference range not provided",
+          above: "Above range",
+          aboveHelper: "Target ≤ {max}",
+          below: "Below range",
+          belowHelper: "Target ≥ {min}",
+          within: "Within range",
+          withinHelper: "On target",
+        },
+        dialog: {
+          trigger: "Add reading",
+          title: "Add biomarker reading",
+          description:
+            "Log a new lab result to keep your trends up-to-date and get immediate feedback on how it compares to reference ranges.",
+          form: {
+            biomarkerLabel: "Biomarker",
+            biomarkerPlaceholder: "e.g. CA-125",
+            valueLabel: "Value",
+            unitLabel: "Unit",
+            unitPlaceholder: "mg/dL",
+            refMinLabel: "Reference Range (Min)",
+            refMaxLabel: "Reference Range (Max)",
+            optionalPlaceholder: "Optional",
+            observedLabel: "Observed on",
+            saveButton: "Save reading",
+            saving: "Saving...",
+            cancel: "Cancel",
+          },
+        },
+        toasts: {
+          saved: "Biomarker reading saved.",
+          saveError: "We couldn't save that biomarker reading. Try again.",
+          invalid: "Please review the highlighted fields.",
+        },
+      },
+
+      settings: {
+        menu: {
+          account: "Account",
+          appearance: "Appearance",
+          connections: "Connections",
+          notifications: "Notifications",
+          sessions: "Sessions",
+          password: "Password",
+        },
+        pages: {
+          account: {
+            title: "Account",
+            avatar: "Avatar",
+            clickToChange: "Click avatar to change profile picture.",
+            nameEmail: "Name & Email address",
+            currentSignIn: "Current sign in",
+            signedInAs: "You are signed in as {email}",
+            deleteAccount: "Delete account",
+            deleteDescription: "Permanently delete your account.",
+          },
+          appearance: {
+            title: "Appearance",
+            description:
+              "Customize the appearance of the app. Automatically switch between day and night themes.",
+          },
+          connections: {
+            title: "Connections",
+            description:
+              "You can connect your account to third-party services below.",
+          },
+          notifications: {
+            title: "Notifications",
+            description:
+              "Choose how Polaris should remind you about care updates.",
+            form: {
+              cardTitle: "Reminder preferences",
+              cardDescription:
+                "Configure cadence, delivery channels, and reminder times.",
+              enableLabel: "Enable reminders",
+              enableDescription:
+                "Reminders include daily digests of documents, AI summaries, and trial matches.",
+              cadenceLabel: "Cadence",
+              sendTimeLabel: "Reminder time (UTC)",
+              timezoneLabel: "Timezone",
+              timezoneFootnote:
+                "Timezone selection is stored for future localisation.",
+              channelsLabel: "Delivery channels",
+              cadenceOptions: {
+                daily: "Daily",
+                weekly: "Weekly",
+                monthly: "Monthly",
+              },
+              channelNames: { email: "Email", sms: "SMS", push: "Push" },
+              save: "Save preferences",
+              saving: "Saving...",
+            },
+            upcoming: {
+              title: "Upcoming schedule",
+              description: "Track the next planned send and recent deliveries.",
+              nextReminder: "Next reminder",
+              disabled: "Reminders are currently disabled.",
+              recentTitle: "Recent deliveries",
+              recentEmpty: "No reminder deliveries recorded yet.",
+            },
+          },
+          email: {
+            title: "Email Notifications",
+            description:
+              "Manage your email notification preferences and subscription.",
+            cardTitle: "Email Settings",
+            cardDescription:
+              "Configure how and when you receive email notifications.",
+            save: "Save Preferences",
+            saving: "Saving...",
+            enableLabel: "Enable Email Notifications",
+            enableDescription: "Receive email notifications from Polaris",
+            frequencyLabel: "Notification Frequency",
+            frequencyHelp: "Choose how often you want to receive notifications",
+            digestTimeLabel: "Digest Time",
+            digestTimeHelp: "What time would you like to receive your digest?",
+            categoriesLabel: "Notification Categories",
+            categoriesDescription:
+              "Choose which types of notifications you want to receive.",
+            frequencyOptions: {
+              instant: "Immediate",
+              daily: "Daily",
+              weekly: "Weekly",
+              never: "Never",
+            },
+            categories: {
+              appointments: {
+                name: "Appointments",
+                description:
+                  "Receive notifications about upcoming appointments",
+              },
+              documents: {
+                name: "Documents",
+                description: "Get notified when new documents are uploaded",
+              },
+              messages: {
+                name: "Messages",
+                description: "Alerts for new messages from your care team",
+              },
+              biomarkers: {
+                name: "Biomarkers",
+                description: "Notifications for biomarker results and alerts",
+              },
+              tasks: {
+                name: "Tasks & Reminders",
+                description: "Reminders for tasks and due dates",
+              },
+              system: {
+                name: "System Notifications",
+                description:
+                  "Important system updates and account notifications",
+              },
+              marketing: {
+                name: "Marketing & Updates",
+                description: "Product updates, tips, and newsletters",
+              },
+            },
+          },
+          password: {
+            title: "Password",
+            changeTitle: "Change your password",
+            changeDescription:
+              "If you have already set your password, you can update it here. If you have forgotten your password, please reset it below.",
+            resetTitle: "Reset your password",
+            resetDescription:
+              "If you have forgotten your password, you can reset it here. Alternatively, if have signed up via Github / Google and more, you can set your password here too.",
+            resetCta: "Reset password ↗",
+          },
+          sessions: {
+            title: "Sessions",
+            description:
+              "If necessary, you can sign out of all other browser sessions. Some of your recent sessions are listed below, but this list may not be complete. If you think your account has been compromised, you should also update your password.",
           },
         },
       },
@@ -2083,6 +4075,26 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
           inlineViewer: "Visionneuse en ligne",
           structuredTextNotAvailable:
             "Le texte structuré n'est pas encore disponible pour ce document. Réessayez l'ingestion une fois l'OCR terminée.",
+          reviewTab: "Révision",
+          reviewInstructions:
+            "Modifiez ci-dessous le résumé en Markdown. Les changements remplaceront la sortie Gemini affichée dans l'onglet Texte intégral.",
+          reviewPlaceholder:
+            "Ajoutez le Markdown nettoyé que vous souhaitez partager avec les patients et l'assistant.",
+          markAsReviewed: "Marquer comme relu",
+          notReviewedYet: "Pas encore relu.",
+          reviewStatusNotReviewed: "Non relu",
+          reviewedByCareTeam: "Relu par l'équipe de soins",
+          reprocessWithGemini: "Retraiter avec Gemini",
+          reprocessing: "Retraitement…",
+          extractionDetails: "Détails de l'extraction",
+          extractionModelLabel: "Modèle",
+          extractionLatencyLabel: "Latence",
+          extractionFileSizeLabel: "Taille du fichier",
+          extractionStrategyLabel: "Stratégie",
+          extractionReviewedLabel: "Relecture",
+          manualReviewLabel: "Relecture manuelle",
+          geminiPdfLabel: "PDF Gemini",
+          geminiImageLabel: "Image Gemini",
           downloadOriginal: "Télécharger l'original",
           addNotePlaceholder: "Ajouter une note ou une observation...",
           contextOptional: "Contexte (facultatif)",
@@ -2212,6 +4224,686 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
             visitPreparation: "Visit Preparation",
             healthSummaries: "Health Summaries",
             biomarkerInsights: "Biomarker Insights",
+          },
+        },
+      },
+      messages: {
+        breadcrumb: "Messages",
+        pageTitle: "Secure Messaging",
+        pageDescriptionPatient: "Communicate securely with your support team.",
+        pageDescriptionCaregiver: "Communicate securely with your patients.",
+        threadsTitle: "Conversations",
+        emptyThreads: {
+          title: "No conversations yet",
+          descriptionPatient:
+            "Start by inviting a support team member to your care circle.",
+          descriptionCaregiver:
+            "Wait for a patient to invite you to their support team.",
+        },
+        selectThread: {
+          title: "Select a conversation",
+          description: "Choose a conversation from the list to view messages.",
+        },
+        threadItem: {
+          noMessages: "No messages yet",
+        },
+        input: {
+          label: "Type your message",
+          placeholder: "Type your message... (Cmd/Ctrl + Enter to send)",
+          shortcutHint: "Press Cmd/Ctrl + Enter to send",
+          sendAria: "Send message",
+        },
+        toasts: {
+          sent: "Message sent",
+          sentLive: "Message sent successfully",
+          sendFailed: "Failed to send message",
+        },
+      },
+      caregivers: {
+        breadcrumb: "Support Team",
+        pageTitle: "My Support Team",
+        pageDescriptionTemplate:
+          "{name}, invite family members or friends to access your health data securely. You control who sees what and can revoke access anytime.",
+        invite: {
+          title: "Invite a Support Team Member",
+          description:
+            "Send an invitation email. They'll need to create an account or sign in to accept.",
+          form: {
+            emailLabel: "Email",
+            emailPlaceholder: "support@example.com",
+            relationshipLabel: "Relationship (optional)",
+            relationshipPlaceholder: "Mom, spouse, friend…",
+            sendButton: "Send Invitation",
+          },
+        },
+        empty: {
+          title: "No support team members yet",
+          description:
+            "Invite someone to support you by sharing your health data securely.",
+        },
+        active: {
+          title: "Active Support Team ({count})",
+          description:
+            "These support team members have accepted and can access your data.",
+        },
+        pending: {
+          title: "Pending Invitations ({count})",
+          description:
+            "Waiting for support team members to accept their invitations.",
+        },
+        revoked: {
+          title: "Revoked Access ({count})",
+          description: "These support team members no longer have access.",
+        },
+        card: {
+          access: {
+            canEditTitle: "Can edit data",
+            canEditDescription: "This member can add or modify your data.",
+            viewOnlyTitle: "View-only access",
+            viewOnlyDescription:
+              "This member can view updates but can’t edit them.",
+            editToggleLabel: "Edit rights",
+            editToggleAriaEnable: "Enable edit rights for {name}",
+            editToggleAriaDisable: "Disable edit rights for {name}",
+          },
+          meta: {
+            invited: "Invited {time}",
+            accepted: "Accepted {time}",
+            revoked: "Revoked {time}",
+          },
+          revokeButton: "Revoke Access",
+          sendingInvitation: "Sending invitation...",
+          pending: "pending",
+          status: {
+            pending: "Pending",
+            accepted: "Accepted",
+            revoked: "Revoked",
+          },
+        },
+        toasts: {
+          inviteSent: "Invitation sent",
+          accessRevoked: "Access revoked",
+          permissionsUpdated: "Support team permissions updated",
+        },
+      },
+      patients: {
+        breadcrumb: "My Patients",
+        pageTitle: "My Patients",
+        pageDescriptionTemplate:
+          "{name}, you have secure access to the health data of patients who have invited you. You can view their health records and communicate via secure messaging.",
+        empty: {
+          title: "No patients yet",
+          description:
+            "Wait for a patient to invite you to their support team. Once they accept, you'll see them here.",
+        },
+        active: {
+          title: "Active Patients ({count})",
+          description:
+            "You have access to these patients' health data and messaging.",
+        },
+        pending: {
+          title: "Pending Invitations ({count})",
+          description:
+            "These patients have invited you but you haven't accepted yet.",
+        },
+        card: {
+          relationshipPrefix: "Relationship: {relationship}",
+          status: {
+            pending: "Pending",
+            accepted: "Accepted",
+            revoked: "Revoked",
+          },
+          meta: { invited: "Invited {time}", accepted: "Accepted {time}" },
+          actions: {
+            message: "Message",
+            acceptInvitation: "Accept Invitation",
+          },
+          pending: "pending",
+        },
+      },
+      timeline: {
+        breadcrumb: "Timeline",
+        pageTitle: "Your Health Timeline",
+        pageDescription:
+          "A chronological view of your health journey, including key events, documents, and milestones.",
+        filters: {
+          label: "Filter timeline events",
+          placeholder: "Filter by event type",
+          allEvents: "All events",
+        },
+        views: { enhanced: "Enhanced View", classic: "Classic View" },
+        showingCount: "Showing {filtered} of {total} events.",
+        actions: { print: "Print Timeline", exportCsv: "Export CSV" },
+        empty:
+          "No events match this filter. Your timeline will build automatically as you add documents and other health information.",
+        group: { unscheduled: "Unscheduled" },
+        event: { sourceLinked: "Source: Linked Document" },
+        csv: {
+          headers: {
+            date: "Date",
+            type: "Type",
+            title: "Title",
+            description: "Description",
+            documentId: "Document ID",
+          },
+        },
+      },
+      selfReports: {
+        breadcrumb: "Self reports",
+        pageTitle: "Self-reported notes",
+        pageDescription:
+          "Daily symptoms, wellbeing updates, and patient-entered notes.",
+        filter: {
+          label: "Filter self reports",
+          placeholder: "Filter by category",
+          all: "All categories",
+        },
+        empty:
+          "No self reports available for this filter. Add a new note to keep the assistant in the loop.",
+        list: { symptom: "Symptom: {value}", severity: "Severity: {value}" },
+        dialog: {
+          trigger: "Add note",
+          title: "Add self report",
+          description:
+            "Log a quick update so the assistant and your care team can monitor trends between visits.",
+          form: {
+            categoryLabel: "Category",
+            categoryPlaceholder: "e.g. symptom, mood",
+            recordedLabel: "Recorded on",
+            symptomLabel: "Symptom (optional)",
+            symptomPlaceholder: "What changed?",
+            severityLabel: "Severity",
+            severityPlaceholder: "Select severity",
+            notesLabel: "Notes",
+            notesPlaceholder:
+              "Share what you noticed, how you feel, or anything worth flagging.",
+            saveButton: "Save note",
+            saving: "Saving...",
+            cancel: "Cancel",
+          },
+        },
+        toasts: {
+          saved: "Self report captured.",
+          saveError: "We couldn't save that note. Please try again.",
+          invalid: "Check the highlighted fields and try again.",
+        },
+      },
+      trials: {
+        breadcrumb: "Trials",
+        pageTitle: "Clinical Trial Discovery",
+        pageDescriptionTemplate:
+          "{name}, these matches blend Polaris recommendations with deep research. Walk through eligibility, apply filters, and create a summary you can share confidently.",
+        empty: {
+          title: "Finding Your Trial Matches",
+          description:
+            "As Polaris analyzes your health records, potential clinical trials that match your unique profile will appear here.",
+          ctaLabel: "Return to documents",
+        },
+        wizard: {
+          eligibility: {
+            title: "Assess Eligibility",
+            description:
+              "Review your top matches and see how your profile aligns.",
+          },
+          filters: {
+            title: "Filter & Shortlist",
+            description:
+              "Use filters like location and trial phase to narrow your list.",
+          },
+          share: {
+            title: "Share Summary",
+            description:
+              "Generate a shareable summary for your doctor or support team.",
+          },
+        },
+        hero: {
+          title: "Clinical Trial Discovery Wizard",
+          descriptionTemplate:
+            "{name}, these matches blend Polaris recommendations with deep research. Walk through eligibility, apply filters, and create a summary you can share confidently.",
+        },
+        eligibility: {
+          headerTitle: "Your Top Matches",
+          headerDescriptionTemplate:
+            "Polaris analyzed {total} trials and highlighted these strong matches based on your unique health profile.",
+          continueToFilters: "Continue to filters",
+          labels: {
+            location: "Location",
+            score: "Score",
+            matchedCriteria: "Matched criteria",
+            noCriteria: "No criteria listed",
+            nextSteps: "Next Steps / Missing Info",
+            nothingOutstanding: "Nothing outstanding",
+            matchedOn: "Matched {time}",
+          },
+          infoTitle: "How Polaris Scores Your Matches",
+          infoDescription:
+            "Our scoring considers your biomarkers, condition stage, prior therapies, and location. Trials with a high score are often a strong fit and may require only a few more details to confirm eligibility.",
+          badge: {
+            recommendation: "Polaris recommendation",
+            research: "Deep research",
+          },
+          statusUnknown: "Status unknown",
+        },
+        filters: {
+          headerTitle: "Filter & Shortlist",
+          subtextTemplate:
+            "Showing {shown} of {total} matches. Select trials you want to include in your shareable summary.",
+          actions: {
+            selectAllFiltered: "Select All Filtered",
+            clearSelection: "Clear selection",
+            continueToShare: "Continue to share",
+          },
+          groups: {
+            location: "Location",
+            decision: "Decision",
+            status: "Status",
+            all: "All",
+          },
+          card: {
+            sourceRecommendation: "Recommendation",
+            sourceResearch: "Deep research",
+            statusUnknown: "Status unknown",
+            phasePrefix: "Phase {phase}",
+            remote: "Remote",
+            scoreLabel: "Score {score}",
+            includeInSummary: "Include in summary",
+            selected: "Selected",
+            addToSummary: "Add to summary",
+          },
+          empty:
+            "No trials match the current filters. Try broadening the criteria.",
+        },
+        share: {
+          headerTitle: "Shareable Summary",
+          headerDescription:
+            "Select which trials to highlight and generate a clipboard-ready briefing for support team members or clinicians.",
+          actions: {
+            back: "Back",
+            preparing: "Preparing…",
+            copySummary: "Copy summary ({count})",
+          },
+          info: {
+            title: "Why Share This Summary?",
+            description:
+              "This summary bundles trial highlights, eligibility scores, and key details so your care team can act quickly. You can also give this summary to the Polaris Assistant to get help with next steps.",
+            openAssistant: "Open assistant workspace",
+          },
+          selectedTrials: "Selected trials",
+          adjustFilters:
+            "Adjust filters to see trials you can include in the summary.",
+          summaryPreview: "Summary preview",
+          readyBadge: "Ready to share",
+          placeholder:
+            "Select trials and choose “Copy summary” to generate a shareable briefing.",
+          toasts: {
+            copied: "Summary copied to clipboard.",
+            readyTitle: "Summary ready",
+            readyDescription: "Copy manually from the preview below.",
+            selectAtLeastOne: "Select at least one trial to include.",
+          },
+        },
+      },
+      guidelines: {
+        breadcrumb: "Guidelines",
+        pageTitle: "Guideline Analysis",
+        pageDescription:
+          "Polaris translates established clinical guidelines (from sources like NCCN) into actionable scorecards. This helps you see how your care plan aligns and where you might need to follow up with your doctor.",
+        empty: {
+          title: "Ready for Your Guideline Analysis",
+          description:
+            "As you add more health records, Polaris will compare your care plan against established clinical guidelines and show you how it aligns.",
+          cta: "Upload documents",
+        },
+        header: {
+          badgePending: "insight pending",
+          updated: "Updated {time}",
+          ringAverageLabel: "Average Alignment",
+          ringAverageCaption: "Average score for all: {avg}/100",
+          aligned: "aligned",
+          partial: "partial progress",
+          needsAttention: "need attention",
+        },
+        howItWorks: {
+          title: "How This Analysis Works",
+          description:
+            "We compare your documented therapies, biomarkers, and follow-up plans against the established clinical pathway for your condition. The scorecards highlight what’s on track, what’s partially complete, and which parts of the guideline may require a discussion with your doctor.",
+          badges: {
+            nccn: "NCCN-referenced",
+            sourced: "Document sourced",
+            readyToShare: "Ready to Share",
+          },
+          actions: {
+            askAssistant: "Ask the assistant",
+            askAssistantToastTitle: "Assistant ready",
+            askAssistantToastDesc:
+              "Tell the assistant which guideline to deep dive and it will draft talking points.",
+            reviewDocuments: "Review source documents",
+          },
+        },
+        card: {
+          alignmentLabel: "Guideline Alignment",
+          updated: "Updated {time}",
+          sections: {
+            summary: "Summary",
+            recommendations: "Recommendations",
+            gaps: "Gaps to address",
+            education: "Education",
+          },
+          statusPending: "status pending",
+          alignmentScore: "Alignment Score: {score} / 100",
+        },
+      },
+      marketplace: {
+        breadcrumb: "Data marketplace",
+        pageTitle: "Data contribution marketplace",
+        pageDescriptionTemplate:
+          "{name}, Polaris lets you opt into research on your terms. Review campaigns, control consent, and track payouts in one place.",
+        empty: {
+          title: "No contribution campaigns available",
+          description:
+            "You’ll see eligible research campaigns here once Polaris has enough structured data to match you.",
+          cta: "Review documents",
+        },
+        header: { matches: "{count} active matches" },
+        safety: {
+          title: "Three-step safety",
+          bullets: {
+            consent: "Consent cockpit controls every share.",
+            payout: "Transparent payout statuses.",
+            exports: "Full export history & audit trail.",
+          },
+        },
+        protection: {
+          title: "How we protect your data",
+          description:
+            "Every campaign publish the organization, reward, data types requested, and processing timeline. You can revoke consent instantly and we push payout updates to the payments queue once batches reconcile.",
+          badges: {
+            consentLogged: "Consent logged",
+            payoutTracked: "Payout tracked",
+            exportAudited: "Export audited",
+          },
+          assistant: {
+            button: "Ask Polaris assistant to review consent text",
+            toastTitle: "Need help?",
+            toastDescription:
+              "The assistant can draft questions for the research coordinator.",
+          },
+        },
+        campaigns: {
+          title: "Campaigns",
+          description:
+            "Browse eligible programs, then toggle consent whenever you need.",
+          organizationFallback: "Independent study",
+          badge: { consented: "Consented", review: "Review" },
+          rewardLabel: "Reward {amount}",
+        },
+        consent: {
+          title: "Consent cockpit",
+          description:
+            "Grant, review, or revoke access for the selected campaign. Changes take effect immediately.",
+          status: {
+            pending: "Pending review",
+            active: "Active consent",
+            revoked: "Revoked",
+          },
+          rewardLedger: {
+            title: "Reward ledger",
+            empty:
+              "No payouts recorded yet. As batches reconcile, entries will appear here.",
+            table: {
+              amount: "Amount",
+              type: "Type",
+              status: "Status",
+              notes: "Notes",
+            },
+          },
+          exports: {
+            title: "Transparency timeline",
+            empty:
+              "No exports have been performed yet. Once data is shared, you’ll see records with payment references.",
+            table: {
+              exported: "Exported",
+              dataTypes: "Data types",
+              records: "Records",
+              paymentStatus: "Payment status",
+            },
+          },
+          batches: {
+            title: "Payment batches",
+            caption: "Recent payment batches submitted for marketplace payouts",
+            table: {
+              batch: "Batch",
+              processor: "Processor",
+              items: "Items",
+              submitted: "Submitted",
+              status: "Status",
+            },
+          },
+        },
+        tips: {
+          title: "Marketplace tips",
+          description: "Stay in control with these quick reminders.",
+          entries: {
+            reviewConsent: {
+              title: "Review consent PDFs",
+              description:
+                "Each campaign links to its legally binding consent text. Polaris stores every version for audit readiness.",
+            },
+            trackPayouts: {
+              title: "Track payouts",
+              description:
+                "Pending payouts move to submitted once the payments worker enqueues the batch. We notify you in the assistant panel.",
+            },
+            controlExports: {
+              title: "Control exports",
+              description:
+                "You can download your own export history or revoke sharing at any time. Polaris updates all partners automatically.",
+            },
+          },
+        },
+      },
+      biomarkers: {
+        breadcrumb: "Biomarkers",
+        pageTitle: "Biomarker Tracking",
+        pageDescription:
+          "Track your lab results over time, see how they compare to reference ranges, and get AI-powered alerts on important changes.",
+        header: {
+          showingTemplate:
+            "Showing {biomarkers} biomarker(s) · {readings} total readings · {flagged} outside range",
+          toggleAll: "Show all",
+          toggleFlaggedOnly: "Outside Range Only",
+        },
+        empty:
+          "No results for this filter. Add your first lab result to start tracking your trends.",
+        table: {
+          biomarker: "Biomarker",
+          trend: "Trend",
+          latestValue: "Latest value",
+          referenceRange: "Reference range",
+          date: "Date",
+          status: "Status",
+        },
+        card: {
+          readingsCount: "{count} reading(s)",
+          trendAria: "Biomarker trend for {biomarker}",
+          latestValue: "Latest value",
+          referenceRange: "Reference range",
+          date: "Date",
+          status: "Status",
+        },
+        status: {
+          noRange: "No Range Set",
+          noRangeHelper: "Reference range not provided",
+          above: "Above range",
+          aboveHelper: "Target ≤ {max}",
+          below: "Below range",
+          belowHelper: "Target ≥ {min}",
+          within: "Within range",
+          withinHelper: "On target",
+        },
+        dialog: {
+          trigger: "Add reading",
+          title: "Add biomarker reading",
+          description:
+            "Log a new lab result to keep your trends up-to-date and get immediate feedback on how it compares to reference ranges.",
+          form: {
+            biomarkerLabel: "Biomarker",
+            biomarkerPlaceholder: "e.g. CA-125",
+            valueLabel: "Value",
+            unitLabel: "Unit",
+            unitPlaceholder: "mg/dL",
+            refMinLabel: "Reference Range (Min)",
+            refMaxLabel: "Reference Range (Max)",
+            optionalPlaceholder: "Optional",
+            observedLabel: "Observed on",
+            saveButton: "Save reading",
+            saving: "Saving...",
+            cancel: "Cancel",
+          },
+        },
+        toasts: {
+          saved: "Biomarker reading saved.",
+          saveError: "We couldn't save that biomarker reading. Try again.",
+          invalid: "Please review the highlighted fields.",
+        },
+      },
+
+      settings: {
+        menu: {
+          account: "Account",
+          appearance: "Appearance",
+          connections: "Connections",
+          notifications: "Notifications",
+          sessions: "Sessions",
+          password: "Password",
+        },
+        pages: {
+          account: {
+            title: "Account",
+            avatar: "Avatar",
+            clickToChange: "Click avatar to change profile picture.",
+            nameEmail: "Name & Email address",
+            currentSignIn: "Current sign in",
+            signedInAs: "You are signed in as {email}",
+            deleteAccount: "Delete account",
+            deleteDescription: "Permanently delete your account.",
+          },
+          appearance: {
+            title: "Appearance",
+            description:
+              "Customize the appearance of the app. Automatically switch between day and night themes.",
+          },
+          connections: {
+            title: "Connections",
+            description:
+              "You can connect your account to third-party services below.",
+          },
+          notifications: {
+            title: "Notifications",
+            description:
+              "Choose how Polaris should remind you about care updates.",
+            form: {
+              cardTitle: "Reminder preferences",
+              cardDescription:
+                "Configure cadence, delivery channels, and reminder times.",
+              enableLabel: "Enable reminders",
+              enableDescription:
+                "Reminders include daily digests of documents, AI summaries, and trial matches.",
+              cadenceLabel: "Cadence",
+              sendTimeLabel: "Reminder time (UTC)",
+              timezoneLabel: "Timezone",
+              timezoneFootnote:
+                "Timezone selection is stored for future localisation.",
+              channelsLabel: "Delivery channels",
+              cadenceOptions: {
+                daily: "Daily",
+                weekly: "Weekly",
+                monthly: "Monthly",
+              },
+              channelNames: { email: "Email", sms: "SMS", push: "Push" },
+              save: "Save preferences",
+              saving: "Saving...",
+            },
+            upcoming: {
+              title: "Upcoming schedule",
+              description: "Track the next planned send and recent deliveries.",
+              nextReminder: "Next reminder",
+              disabled: "Reminders are currently disabled.",
+              recentTitle: "Recent deliveries",
+              recentEmpty: "No reminder deliveries recorded yet.",
+            },
+          },
+          email: {
+            title: "Email Notifications",
+            description:
+              "Manage your email notification preferences and subscription.",
+            cardTitle: "Email Settings",
+            cardDescription:
+              "Configure how and when you receive email notifications.",
+            save: "Save Preferences",
+            saving: "Saving...",
+            enableLabel: "Enable Email Notifications",
+            enableDescription: "Receive email notifications from Polaris",
+            frequencyLabel: "Notification Frequency",
+            frequencyHelp: "Choose how often you want to receive notifications",
+            digestTimeLabel: "Digest Time",
+            digestTimeHelp: "What time would you like to receive your digest?",
+            categoriesLabel: "Notification Categories",
+            categoriesDescription:
+              "Choose which types of notifications you want to receive.",
+            frequencyOptions: {
+              instant: "Immediate",
+              daily: "Daily",
+              weekly: "Weekly",
+              never: "Never",
+            },
+            categories: {
+              appointments: {
+                name: "Appointments",
+                description:
+                  "Receive notifications about upcoming appointments",
+              },
+              documents: {
+                name: "Documents",
+                description: "Get notified when new documents are uploaded",
+              },
+              messages: {
+                name: "Messages",
+                description: "Alerts for new messages from your care team",
+              },
+              biomarkers: {
+                name: "Biomarkers",
+                description: "Notifications for biomarker results and alerts",
+              },
+              tasks: {
+                name: "Tasks & Reminders",
+                description: "Reminders for tasks and due dates",
+              },
+              system: {
+                name: "System Notifications",
+                description:
+                  "Important system updates and account notifications",
+              },
+              marketing: {
+                name: "Marketing & Updates",
+                description: "Product updates, tips, and newsletters",
+              },
+            },
+          },
+          password: {
+            title: "Password",
+            changeTitle: "Change your password",
+            changeDescription:
+              "If you have already set your password, you can update it here. If you have forgotten your password, please reset it below.",
+            resetTitle: "Reset your password",
+            resetDescription:
+              "If you have forgotten your password, you can reset it here. Alternatively, if have signed up via Github / Google and more, you can set your password here too.",
+            resetCta: "Reset password ↗",
+          },
+          sessions: {
+            title: "Sessions",
+            description:
+              "If necessary, you can sign out of all other browser sessions. Some of your recent sessions are listed below, but this list may not be complete. If you think your account has been compromised, you should also update your password.",
           },
         },
       },
@@ -2672,6 +5364,26 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
           inlineViewer: "Inline-Viewer",
           structuredTextNotAvailable:
             "Strukturierter Text ist für dieses Dokument noch nicht verfügbar. Versuchen Sie die Erfassung erneut, sobald die OCR abgeschlossen ist.",
+          reviewTab: "Überprüfung",
+          reviewInstructions:
+            'Bearbeiten Sie unten die Markdown-Zusammenfassung. Änderungen ersetzen die im Tab "Volltext" angezeigte Gemini-Ausgabe.',
+          reviewPlaceholder:
+            "Fügen Sie das bereinigte Markdown hinzu, das Patient:innen und der Assistent sehen sollen.",
+          markAsReviewed: "Als geprüft markieren",
+          notReviewedYet: "Noch nicht geprüft.",
+          reviewStatusNotReviewed: "Nicht geprüft",
+          reviewedByCareTeam: "Vom Pflegeteam geprüft",
+          reprocessWithGemini: "Mit Gemini erneut verarbeiten",
+          reprocessing: "Wird erneut verarbeitet…",
+          extractionDetails: "Extraktionsdetails",
+          extractionModelLabel: "Modell",
+          extractionLatencyLabel: "Latenz",
+          extractionFileSizeLabel: "Dateigröße",
+          extractionStrategyLabel: "Strategie",
+          extractionReviewedLabel: "Geprüft",
+          manualReviewLabel: "Manuelle Prüfung",
+          geminiPdfLabel: "Gemini PDF",
+          geminiImageLabel: "Gemini Bild",
           downloadOriginal: "Original herunterladen",
           addNotePlaceholder: "Fügen Sie eine Notiz oder Beobachtung hinzu...",
           contextOptional: "Kontext (optional)",
@@ -2801,6 +5513,686 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
             visitPreparation: "Visit Preparation",
             healthSummaries: "Health Summaries",
             biomarkerInsights: "Biomarker Insights",
+          },
+        },
+      },
+      messages: {
+        breadcrumb: "Messages",
+        pageTitle: "Secure Messaging",
+        pageDescriptionPatient: "Communicate securely with your support team.",
+        pageDescriptionCaregiver: "Communicate securely with your patients.",
+        threadsTitle: "Conversations",
+        emptyThreads: {
+          title: "No conversations yet",
+          descriptionPatient:
+            "Start by inviting a support team member to your care circle.",
+          descriptionCaregiver:
+            "Wait for a patient to invite you to their support team.",
+        },
+        selectThread: {
+          title: "Select a conversation",
+          description: "Choose a conversation from the list to view messages.",
+        },
+        threadItem: {
+          noMessages: "No messages yet",
+        },
+        input: {
+          label: "Type your message",
+          placeholder: "Type your message... (Cmd/Ctrl + Enter to send)",
+          shortcutHint: "Press Cmd/Ctrl + Enter to send",
+          sendAria: "Send message",
+        },
+        toasts: {
+          sent: "Message sent",
+          sentLive: "Message sent successfully",
+          sendFailed: "Failed to send message",
+        },
+      },
+      caregivers: {
+        breadcrumb: "Support Team",
+        pageTitle: "My Support Team",
+        pageDescriptionTemplate:
+          "{name}, invite family members or friends to access your health data securely. You control who sees what and can revoke access anytime.",
+        invite: {
+          title: "Invite a Support Team Member",
+          description:
+            "Send an invitation email. They'll need to create an account or sign in to accept.",
+          form: {
+            emailLabel: "Email",
+            emailPlaceholder: "support@example.com",
+            relationshipLabel: "Relationship (optional)",
+            relationshipPlaceholder: "Mom, spouse, friend…",
+            sendButton: "Send Invitation",
+          },
+        },
+        empty: {
+          title: "No support team members yet",
+          description:
+            "Invite someone to support you by sharing your health data securely.",
+        },
+        active: {
+          title: "Active Support Team ({count})",
+          description:
+            "These support team members have accepted and can access your data.",
+        },
+        pending: {
+          title: "Pending Invitations ({count})",
+          description:
+            "Waiting for support team members to accept their invitations.",
+        },
+        revoked: {
+          title: "Revoked Access ({count})",
+          description: "These support team members no longer have access.",
+        },
+        card: {
+          access: {
+            canEditTitle: "Can edit data",
+            canEditDescription: "This member can add or modify your data.",
+            viewOnlyTitle: "View-only access",
+            viewOnlyDescription:
+              "This member can view updates but can’t edit them.",
+            editToggleLabel: "Edit rights",
+            editToggleAriaEnable: "Enable edit rights for {name}",
+            editToggleAriaDisable: "Disable edit rights for {name}",
+          },
+          meta: {
+            invited: "Invited {time}",
+            accepted: "Accepted {time}",
+            revoked: "Revoked {time}",
+          },
+          revokeButton: "Revoke Access",
+          sendingInvitation: "Sending invitation...",
+          pending: "pending",
+          status: {
+            pending: "Pending",
+            accepted: "Accepted",
+            revoked: "Revoked",
+          },
+        },
+        toasts: {
+          inviteSent: "Invitation sent",
+          accessRevoked: "Access revoked",
+          permissionsUpdated: "Support team permissions updated",
+        },
+      },
+      patients: {
+        breadcrumb: "My Patients",
+        pageTitle: "My Patients",
+        pageDescriptionTemplate:
+          "{name}, you have secure access to the health data of patients who have invited you. You can view their health records and communicate via secure messaging.",
+        empty: {
+          title: "No patients yet",
+          description:
+            "Wait for a patient to invite you to their support team. Once they accept, you'll see them here.",
+        },
+        active: {
+          title: "Active Patients ({count})",
+          description:
+            "You have access to these patients' health data and messaging.",
+        },
+        pending: {
+          title: "Pending Invitations ({count})",
+          description:
+            "These patients have invited you but you haven't accepted yet.",
+        },
+        card: {
+          relationshipPrefix: "Relationship: {relationship}",
+          status: {
+            pending: "Pending",
+            accepted: "Accepted",
+            revoked: "Revoked",
+          },
+          meta: { invited: "Invited {time}", accepted: "Accepted {time}" },
+          actions: {
+            message: "Message",
+            acceptInvitation: "Accept Invitation",
+          },
+          pending: "pending",
+        },
+      },
+      timeline: {
+        breadcrumb: "Timeline",
+        pageTitle: "Your Health Timeline",
+        pageDescription:
+          "A chronological view of your health journey, including key events, documents, and milestones.",
+        filters: {
+          label: "Filter timeline events",
+          placeholder: "Filter by event type",
+          allEvents: "All events",
+        },
+        views: { enhanced: "Enhanced View", classic: "Classic View" },
+        showingCount: "Showing {filtered} of {total} events.",
+        actions: { print: "Print Timeline", exportCsv: "Export CSV" },
+        empty:
+          "No events match this filter. Your timeline will build automatically as you add documents and other health information.",
+        group: { unscheduled: "Unscheduled" },
+        event: { sourceLinked: "Source: Linked Document" },
+        csv: {
+          headers: {
+            date: "Date",
+            type: "Type",
+            title: "Title",
+            description: "Description",
+            documentId: "Document ID",
+          },
+        },
+      },
+      selfReports: {
+        breadcrumb: "Self reports",
+        pageTitle: "Self-reported notes",
+        pageDescription:
+          "Daily symptoms, wellbeing updates, and patient-entered notes.",
+        filter: {
+          label: "Filter self reports",
+          placeholder: "Filter by category",
+          all: "All categories",
+        },
+        empty:
+          "No self reports available for this filter. Add a new note to keep the assistant in the loop.",
+        list: { symptom: "Symptom: {value}", severity: "Severity: {value}" },
+        dialog: {
+          trigger: "Add note",
+          title: "Add self report",
+          description:
+            "Log a quick update so the assistant and your care team can monitor trends between visits.",
+          form: {
+            categoryLabel: "Category",
+            categoryPlaceholder: "e.g. symptom, mood",
+            recordedLabel: "Recorded on",
+            symptomLabel: "Symptom (optional)",
+            symptomPlaceholder: "What changed?",
+            severityLabel: "Severity",
+            severityPlaceholder: "Select severity",
+            notesLabel: "Notes",
+            notesPlaceholder:
+              "Share what you noticed, how you feel, or anything worth flagging.",
+            saveButton: "Save note",
+            saving: "Saving...",
+            cancel: "Cancel",
+          },
+        },
+        toasts: {
+          saved: "Self report captured.",
+          saveError: "We couldn't save that note. Please try again.",
+          invalid: "Check the highlighted fields and try again.",
+        },
+      },
+      trials: {
+        breadcrumb: "Trials",
+        pageTitle: "Clinical Trial Discovery",
+        pageDescriptionTemplate:
+          "{name}, these matches blend Polaris recommendations with deep research. Walk through eligibility, apply filters, and create a summary you can share confidently.",
+        empty: {
+          title: "Finding Your Trial Matches",
+          description:
+            "As Polaris analyzes your health records, potential clinical trials that match your unique profile will appear here.",
+          ctaLabel: "Return to documents",
+        },
+        wizard: {
+          eligibility: {
+            title: "Assess Eligibility",
+            description:
+              "Review your top matches and see how your profile aligns.",
+          },
+          filters: {
+            title: "Filter & Shortlist",
+            description:
+              "Use filters like location and trial phase to narrow your list.",
+          },
+          share: {
+            title: "Share Summary",
+            description:
+              "Generate a shareable summary for your doctor or support team.",
+          },
+        },
+        hero: {
+          title: "Clinical Trial Discovery Wizard",
+          descriptionTemplate:
+            "{name}, these matches blend Polaris recommendations with deep research. Walk through eligibility, apply filters, and create a summary you can share confidently.",
+        },
+        eligibility: {
+          headerTitle: "Your Top Matches",
+          headerDescriptionTemplate:
+            "Polaris analyzed {total} trials and highlighted these strong matches based on your unique health profile.",
+          continueToFilters: "Continue to filters",
+          labels: {
+            location: "Location",
+            score: "Score",
+            matchedCriteria: "Matched criteria",
+            noCriteria: "No criteria listed",
+            nextSteps: "Next Steps / Missing Info",
+            nothingOutstanding: "Nothing outstanding",
+            matchedOn: "Matched {time}",
+          },
+          infoTitle: "How Polaris Scores Your Matches",
+          infoDescription:
+            "Our scoring considers your biomarkers, condition stage, prior therapies, and location. Trials with a high score are often a strong fit and may require only a few more details to confirm eligibility.",
+          badge: {
+            recommendation: "Polaris recommendation",
+            research: "Deep research",
+          },
+          statusUnknown: "Status unknown",
+        },
+        filters: {
+          headerTitle: "Filter & Shortlist",
+          subtextTemplate:
+            "Showing {shown} of {total} matches. Select trials you want to include in your shareable summary.",
+          actions: {
+            selectAllFiltered: "Select All Filtered",
+            clearSelection: "Clear selection",
+            continueToShare: "Continue to share",
+          },
+          groups: {
+            location: "Location",
+            decision: "Decision",
+            status: "Status",
+            all: "All",
+          },
+          card: {
+            sourceRecommendation: "Recommendation",
+            sourceResearch: "Deep research",
+            statusUnknown: "Status unknown",
+            phasePrefix: "Phase {phase}",
+            remote: "Remote",
+            scoreLabel: "Score {score}",
+            includeInSummary: "Include in summary",
+            selected: "Selected",
+            addToSummary: "Add to summary",
+          },
+          empty:
+            "No trials match the current filters. Try broadening the criteria.",
+        },
+        share: {
+          headerTitle: "Shareable Summary",
+          headerDescription:
+            "Select which trials to highlight and generate a clipboard-ready briefing for support team members or clinicians.",
+          actions: {
+            back: "Back",
+            preparing: "Preparing…",
+            copySummary: "Copy summary ({count})",
+          },
+          info: {
+            title: "Why Share This Summary?",
+            description:
+              "This summary bundles trial highlights, eligibility scores, and key details so your care team can act quickly. You can also give this summary to the Polaris Assistant to get help with next steps.",
+            openAssistant: "Open assistant workspace",
+          },
+          selectedTrials: "Selected trials",
+          adjustFilters:
+            "Adjust filters to see trials you can include in the summary.",
+          summaryPreview: "Summary preview",
+          readyBadge: "Ready to share",
+          placeholder:
+            "Select trials and choose “Copy summary” to generate a shareable briefing.",
+          toasts: {
+            copied: "Summary copied to clipboard.",
+            readyTitle: "Summary ready",
+            readyDescription: "Copy manually from the preview below.",
+            selectAtLeastOne: "Select at least one trial to include.",
+          },
+        },
+      },
+      guidelines: {
+        breadcrumb: "Guidelines",
+        pageTitle: "Guideline Analysis",
+        pageDescription:
+          "Polaris translates established clinical guidelines (from sources like NCCN) into actionable scorecards. This helps you see how your care plan aligns and where you might need to follow up with your doctor.",
+        empty: {
+          title: "Ready for Your Guideline Analysis",
+          description:
+            "As you add more health records, Polaris will compare your care plan against established clinical guidelines and show you how it aligns.",
+          cta: "Upload documents",
+        },
+        header: {
+          badgePending: "insight pending",
+          updated: "Updated {time}",
+          ringAverageLabel: "Average Alignment",
+          ringAverageCaption: "Average score for all: {avg}/100",
+          aligned: "aligned",
+          partial: "partial progress",
+          needsAttention: "need attention",
+        },
+        howItWorks: {
+          title: "How This Analysis Works",
+          description:
+            "We compare your documented therapies, biomarkers, and follow-up plans against the established clinical pathway for your condition. The scorecards highlight what’s on track, what’s partially complete, and which parts of the guideline may require a discussion with your doctor.",
+          badges: {
+            nccn: "NCCN-referenced",
+            sourced: "Document sourced",
+            readyToShare: "Ready to Share",
+          },
+          actions: {
+            askAssistant: "Ask the assistant",
+            askAssistantToastTitle: "Assistant ready",
+            askAssistantToastDesc:
+              "Tell the assistant which guideline to deep dive and it will draft talking points.",
+            reviewDocuments: "Review source documents",
+          },
+        },
+        card: {
+          alignmentLabel: "Guideline Alignment",
+          updated: "Updated {time}",
+          sections: {
+            summary: "Summary",
+            recommendations: "Recommendations",
+            gaps: "Gaps to address",
+            education: "Education",
+          },
+          statusPending: "status pending",
+          alignmentScore: "Alignment Score: {score} / 100",
+        },
+      },
+      marketplace: {
+        breadcrumb: "Data marketplace",
+        pageTitle: "Data contribution marketplace",
+        pageDescriptionTemplate:
+          "{name}, Polaris lets you opt into research on your terms. Review campaigns, control consent, and track payouts in one place.",
+        empty: {
+          title: "No contribution campaigns available",
+          description:
+            "You’ll see eligible research campaigns here once Polaris has enough structured data to match you.",
+          cta: "Review documents",
+        },
+        header: { matches: "{count} active matches" },
+        safety: {
+          title: "Three-step safety",
+          bullets: {
+            consent: "Consent cockpit controls every share.",
+            payout: "Transparent payout statuses.",
+            exports: "Full export history & audit trail.",
+          },
+        },
+        protection: {
+          title: "How we protect your data",
+          description:
+            "Every campaign publish the organization, reward, data types requested, and processing timeline. You can revoke consent instantly and we push payout updates to the payments queue once batches reconcile.",
+          badges: {
+            consentLogged: "Consent logged",
+            payoutTracked: "Payout tracked",
+            exportAudited: "Export audited",
+          },
+          assistant: {
+            button: "Ask Polaris assistant to review consent text",
+            toastTitle: "Need help?",
+            toastDescription:
+              "The assistant can draft questions for the research coordinator.",
+          },
+        },
+        campaigns: {
+          title: "Campaigns",
+          description:
+            "Browse eligible programs, then toggle consent whenever you need.",
+          organizationFallback: "Independent study",
+          badge: { consented: "Consented", review: "Review" },
+          rewardLabel: "Reward {amount}",
+        },
+        consent: {
+          title: "Consent cockpit",
+          description:
+            "Grant, review, or revoke access for the selected campaign. Changes take effect immediately.",
+          status: {
+            pending: "Pending review",
+            active: "Active consent",
+            revoked: "Revoked",
+          },
+          rewardLedger: {
+            title: "Reward ledger",
+            empty:
+              "No payouts recorded yet. As batches reconcile, entries will appear here.",
+            table: {
+              amount: "Amount",
+              type: "Type",
+              status: "Status",
+              notes: "Notes",
+            },
+          },
+          exports: {
+            title: "Transparency timeline",
+            empty:
+              "No exports have been performed yet. Once data is shared, you’ll see records with payment references.",
+            table: {
+              exported: "Exported",
+              dataTypes: "Data types",
+              records: "Records",
+              paymentStatus: "Payment status",
+            },
+          },
+          batches: {
+            title: "Payment batches",
+            caption: "Recent payment batches submitted for marketplace payouts",
+            table: {
+              batch: "Batch",
+              processor: "Processor",
+              items: "Items",
+              submitted: "Submitted",
+              status: "Status",
+            },
+          },
+        },
+        tips: {
+          title: "Marketplace tips",
+          description: "Stay in control with these quick reminders.",
+          entries: {
+            reviewConsent: {
+              title: "Review consent PDFs",
+              description:
+                "Each campaign links to its legally binding consent text. Polaris stores every version for audit readiness.",
+            },
+            trackPayouts: {
+              title: "Track payouts",
+              description:
+                "Pending payouts move to submitted once the payments worker enqueues the batch. We notify you in the assistant panel.",
+            },
+            controlExports: {
+              title: "Control exports",
+              description:
+                "You can download your own export history or revoke sharing at any time. Polaris updates all partners automatically.",
+            },
+          },
+        },
+      },
+      biomarkers: {
+        breadcrumb: "Biomarkers",
+        pageTitle: "Biomarker Tracking",
+        pageDescription:
+          "Track your lab results over time, see how they compare to reference ranges, and get AI-powered alerts on important changes.",
+        header: {
+          showingTemplate:
+            "Showing {biomarkers} biomarker(s) · {readings} total readings · {flagged} outside range",
+          toggleAll: "Show all",
+          toggleFlaggedOnly: "Outside Range Only",
+        },
+        empty:
+          "No results for this filter. Add your first lab result to start tracking your trends.",
+        table: {
+          biomarker: "Biomarker",
+          trend: "Trend",
+          latestValue: "Latest value",
+          referenceRange: "Reference range",
+          date: "Date",
+          status: "Status",
+        },
+        card: {
+          readingsCount: "{count} reading(s)",
+          trendAria: "Biomarker trend for {biomarker}",
+          latestValue: "Latest value",
+          referenceRange: "Reference range",
+          date: "Date",
+          status: "Status",
+        },
+        status: {
+          noRange: "No Range Set",
+          noRangeHelper: "Reference range not provided",
+          above: "Above range",
+          aboveHelper: "Target ≤ {max}",
+          below: "Below range",
+          belowHelper: "Target ≥ {min}",
+          within: "Within range",
+          withinHelper: "On target",
+        },
+        dialog: {
+          trigger: "Add reading",
+          title: "Add biomarker reading",
+          description:
+            "Log a new lab result to keep your trends up-to-date and get immediate feedback on how it compares to reference ranges.",
+          form: {
+            biomarkerLabel: "Biomarker",
+            biomarkerPlaceholder: "e.g. CA-125",
+            valueLabel: "Value",
+            unitLabel: "Unit",
+            unitPlaceholder: "mg/dL",
+            refMinLabel: "Reference Range (Min)",
+            refMaxLabel: "Reference Range (Max)",
+            optionalPlaceholder: "Optional",
+            observedLabel: "Observed on",
+            saveButton: "Save reading",
+            saving: "Saving...",
+            cancel: "Cancel",
+          },
+        },
+        toasts: {
+          saved: "Biomarker reading saved.",
+          saveError: "We couldn't save that biomarker reading. Try again.",
+          invalid: "Please review the highlighted fields.",
+        },
+      },
+
+      settings: {
+        menu: {
+          account: "Account",
+          appearance: "Appearance",
+          connections: "Connections",
+          notifications: "Notifications",
+          sessions: "Sessions",
+          password: "Password",
+        },
+        pages: {
+          account: {
+            title: "Account",
+            avatar: "Avatar",
+            clickToChange: "Click avatar to change profile picture.",
+            nameEmail: "Name & Email address",
+            currentSignIn: "Current sign in",
+            signedInAs: "You are signed in as {email}",
+            deleteAccount: "Delete account",
+            deleteDescription: "Permanently delete your account.",
+          },
+          appearance: {
+            title: "Appearance",
+            description:
+              "Customize the appearance of the app. Automatically switch between day and night themes.",
+          },
+          connections: {
+            title: "Connections",
+            description:
+              "You can connect your account to third-party services below.",
+          },
+          notifications: {
+            title: "Notifications",
+            description:
+              "Choose how Polaris should remind you about care updates.",
+            form: {
+              cardTitle: "Reminder preferences",
+              cardDescription:
+                "Configure cadence, delivery channels, and reminder times.",
+              enableLabel: "Enable reminders",
+              enableDescription:
+                "Reminders include daily digests of documents, AI summaries, and trial matches.",
+              cadenceLabel: "Cadence",
+              sendTimeLabel: "Reminder time (UTC)",
+              timezoneLabel: "Timezone",
+              timezoneFootnote:
+                "Timezone selection is stored for future localisation.",
+              channelsLabel: "Delivery channels",
+              cadenceOptions: {
+                daily: "Daily",
+                weekly: "Weekly",
+                monthly: "Monthly",
+              },
+              channelNames: { email: "Email", sms: "SMS", push: "Push" },
+              save: "Save preferences",
+              saving: "Saving...",
+            },
+            upcoming: {
+              title: "Upcoming schedule",
+              description: "Track the next planned send and recent deliveries.",
+              nextReminder: "Next reminder",
+              disabled: "Reminders are currently disabled.",
+              recentTitle: "Recent deliveries",
+              recentEmpty: "No reminder deliveries recorded yet.",
+            },
+          },
+          email: {
+            title: "Email Notifications",
+            description:
+              "Manage your email notification preferences and subscription.",
+            cardTitle: "Email Settings",
+            cardDescription:
+              "Configure how and when you receive email notifications.",
+            save: "Save Preferences",
+            saving: "Saving...",
+            enableLabel: "Enable Email Notifications",
+            enableDescription: "Receive email notifications from Polaris",
+            frequencyLabel: "Notification Frequency",
+            frequencyHelp: "Choose how often you want to receive notifications",
+            digestTimeLabel: "Digest Time",
+            digestTimeHelp: "What time would you like to receive your digest?",
+            categoriesLabel: "Notification Categories",
+            categoriesDescription:
+              "Choose which types of notifications you want to receive.",
+            frequencyOptions: {
+              instant: "Immediate",
+              daily: "Daily",
+              weekly: "Weekly",
+              never: "Never",
+            },
+            categories: {
+              appointments: {
+                name: "Appointments",
+                description:
+                  "Receive notifications about upcoming appointments",
+              },
+              documents: {
+                name: "Documents",
+                description: "Get notified when new documents are uploaded",
+              },
+              messages: {
+                name: "Messages",
+                description: "Alerts for new messages from your care team",
+              },
+              biomarkers: {
+                name: "Biomarkers",
+                description: "Notifications for biomarker results and alerts",
+              },
+              tasks: {
+                name: "Tasks & Reminders",
+                description: "Reminders for tasks and due dates",
+              },
+              system: {
+                name: "System Notifications",
+                description:
+                  "Important system updates and account notifications",
+              },
+              marketing: {
+                name: "Marketing & Updates",
+                description: "Product updates, tips, and newsletters",
+              },
+            },
+          },
+          password: {
+            title: "Password",
+            changeTitle: "Change your password",
+            changeDescription:
+              "If you have already set your password, you can update it here. If you have forgotten your password, please reset it below.",
+            resetTitle: "Reset your password",
+            resetDescription:
+              "If you have forgotten your password, you can reset it here. Alternatively, if have signed up via Github / Google and more, you can set your password here too.",
+            resetCta: "Reset password ↗",
+          },
+          sessions: {
+            title: "Sessions",
+            description:
+              "If necessary, you can sign out of all other browser sessions. Some of your recent sessions are listed below, but this list may not be complete. If you think your account has been compromised, you should also update your password.",
           },
         },
       },
@@ -3255,6 +6647,26 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
           inlineViewer: "インラインビューア",
           structuredTextNotAvailable:
             "このドキュメントの構造化テキストはまだ利用できません。OCRが完了したら、取り込みを再試行してください。",
+          reviewTab: "レビュー",
+          reviewInstructions:
+            "下のMarkdown要約を編集してください。変更内容は「全文」タブに表示されるGeminiの出力を置き換えます。",
+          reviewPlaceholder:
+            "患者とアシスタントに読んでほしい整形済みMarkdownを入力してください。",
+          markAsReviewed: "レビュー済みにする",
+          notReviewedYet: "まだレビューされていません。",
+          reviewStatusNotReviewed: "未レビュー",
+          reviewedByCareTeam: "ケアチームがレビュー済み",
+          reprocessWithGemini: "Geminiで再処理",
+          reprocessing: "再処理中…",
+          extractionDetails: "抽出の詳細",
+          extractionModelLabel: "モデル",
+          extractionLatencyLabel: "レイテンシ",
+          extractionFileSizeLabel: "ファイルサイズ",
+          extractionStrategyLabel: "戦略",
+          extractionReviewedLabel: "レビュー状況",
+          manualReviewLabel: "手動レビュー",
+          geminiPdfLabel: "Gemini PDF",
+          geminiImageLabel: "Gemini 画像",
           downloadOriginal: "オリジナルをダウンロード",
           addNotePlaceholder: "メモや観察を追加...",
           contextOptional: "コンテキスト（オプション）",
@@ -3381,6 +6793,686 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
             visitPreparation: "Visit Preparation",
             healthSummaries: "Health Summaries",
             biomarkerInsights: "Biomarker Insights",
+          },
+        },
+      },
+      messages: {
+        breadcrumb: "Messages",
+        pageTitle: "Secure Messaging",
+        pageDescriptionPatient: "Communicate securely with your support team.",
+        pageDescriptionCaregiver: "Communicate securely with your patients.",
+        threadsTitle: "Conversations",
+        emptyThreads: {
+          title: "No conversations yet",
+          descriptionPatient:
+            "Start by inviting a support team member to your care circle.",
+          descriptionCaregiver:
+            "Wait for a patient to invite you to their support team.",
+        },
+        selectThread: {
+          title: "Select a conversation",
+          description: "Choose a conversation from the list to view messages.",
+        },
+        threadItem: {
+          noMessages: "No messages yet",
+        },
+        input: {
+          label: "Type your message",
+          placeholder: "Type your message... (Cmd/Ctrl + Enter to send)",
+          shortcutHint: "Press Cmd/Ctrl + Enter to send",
+          sendAria: "Send message",
+        },
+        toasts: {
+          sent: "Message sent",
+          sentLive: "Message sent successfully",
+          sendFailed: "Failed to send message",
+        },
+      },
+      caregivers: {
+        breadcrumb: "Support Team",
+        pageTitle: "My Support Team",
+        pageDescriptionTemplate:
+          "{name}, invite family members or friends to access your health data securely. You control who sees what and can revoke access anytime.",
+        invite: {
+          title: "Invite a Support Team Member",
+          description:
+            "Send an invitation email. They'll need to create an account or sign in to accept.",
+          form: {
+            emailLabel: "Email",
+            emailPlaceholder: "support@example.com",
+            relationshipLabel: "Relationship (optional)",
+            relationshipPlaceholder: "Mom, spouse, friend…",
+            sendButton: "Send Invitation",
+          },
+        },
+        empty: {
+          title: "No support team members yet",
+          description:
+            "Invite someone to support you by sharing your health data securely.",
+        },
+        active: {
+          title: "Active Support Team ({count})",
+          description:
+            "These support team members have accepted and can access your data.",
+        },
+        pending: {
+          title: "Pending Invitations ({count})",
+          description:
+            "Waiting for support team members to accept their invitations.",
+        },
+        revoked: {
+          title: "Revoked Access ({count})",
+          description: "These support team members no longer have access.",
+        },
+        card: {
+          access: {
+            canEditTitle: "Can edit data",
+            canEditDescription: "This member can add or modify your data.",
+            viewOnlyTitle: "View-only access",
+            viewOnlyDescription:
+              "This member can view updates but can’t edit them.",
+            editToggleLabel: "Edit rights",
+            editToggleAriaEnable: "Enable edit rights for {name}",
+            editToggleAriaDisable: "Disable edit rights for {name}",
+          },
+          meta: {
+            invited: "Invited {time}",
+            accepted: "Accepted {time}",
+            revoked: "Revoked {time}",
+          },
+          revokeButton: "Revoke Access",
+          sendingInvitation: "Sending invitation...",
+          pending: "pending",
+          status: {
+            pending: "Pending",
+            accepted: "Accepted",
+            revoked: "Revoked",
+          },
+        },
+        toasts: {
+          inviteSent: "Invitation sent",
+          accessRevoked: "Access revoked",
+          permissionsUpdated: "Support team permissions updated",
+        },
+      },
+      patients: {
+        breadcrumb: "My Patients",
+        pageTitle: "My Patients",
+        pageDescriptionTemplate:
+          "{name}, you have secure access to the health data of patients who have invited you. You can view their health records and communicate via secure messaging.",
+        empty: {
+          title: "No patients yet",
+          description:
+            "Wait for a patient to invite you to their support team. Once they accept, you'll see them here.",
+        },
+        active: {
+          title: "Active Patients ({count})",
+          description:
+            "You have access to these patients' health data and messaging.",
+        },
+        pending: {
+          title: "Pending Invitations ({count})",
+          description:
+            "These patients have invited you but you haven't accepted yet.",
+        },
+        card: {
+          relationshipPrefix: "Relationship: {relationship}",
+          status: {
+            pending: "Pending",
+            accepted: "Accepted",
+            revoked: "Revoked",
+          },
+          meta: { invited: "Invited {time}", accepted: "Accepted {time}" },
+          actions: {
+            message: "Message",
+            acceptInvitation: "Accept Invitation",
+          },
+          pending: "pending",
+        },
+      },
+      timeline: {
+        breadcrumb: "Timeline",
+        pageTitle: "Your Health Timeline",
+        pageDescription:
+          "A chronological view of your health journey, including key events, documents, and milestones.",
+        filters: {
+          label: "Filter timeline events",
+          placeholder: "Filter by event type",
+          allEvents: "All events",
+        },
+        views: { enhanced: "Enhanced View", classic: "Classic View" },
+        showingCount: "Showing {filtered} of {total} events.",
+        actions: { print: "Print Timeline", exportCsv: "Export CSV" },
+        empty:
+          "No events match this filter. Your timeline will build automatically as you add documents and other health information.",
+        group: { unscheduled: "Unscheduled" },
+        event: { sourceLinked: "Source: Linked Document" },
+        csv: {
+          headers: {
+            date: "Date",
+            type: "Type",
+            title: "Title",
+            description: "Description",
+            documentId: "Document ID",
+          },
+        },
+      },
+      selfReports: {
+        breadcrumb: "Self reports",
+        pageTitle: "Self-reported notes",
+        pageDescription:
+          "Daily symptoms, wellbeing updates, and patient-entered notes.",
+        filter: {
+          label: "Filter self reports",
+          placeholder: "Filter by category",
+          all: "All categories",
+        },
+        empty:
+          "No self reports available for this filter. Add a new note to keep the assistant in the loop.",
+        list: { symptom: "Symptom: {value}", severity: "Severity: {value}" },
+        dialog: {
+          trigger: "Add note",
+          title: "Add self report",
+          description:
+            "Log a quick update so the assistant and your care team can monitor trends between visits.",
+          form: {
+            categoryLabel: "Category",
+            categoryPlaceholder: "e.g. symptom, mood",
+            recordedLabel: "Recorded on",
+            symptomLabel: "Symptom (optional)",
+            symptomPlaceholder: "What changed?",
+            severityLabel: "Severity",
+            severityPlaceholder: "Select severity",
+            notesLabel: "Notes",
+            notesPlaceholder:
+              "Share what you noticed, how you feel, or anything worth flagging.",
+            saveButton: "Save note",
+            saving: "Saving...",
+            cancel: "Cancel",
+          },
+        },
+        toasts: {
+          saved: "Self report captured.",
+          saveError: "We couldn't save that note. Please try again.",
+          invalid: "Check the highlighted fields and try again.",
+        },
+      },
+      trials: {
+        breadcrumb: "Trials",
+        pageTitle: "Clinical Trial Discovery",
+        pageDescriptionTemplate:
+          "{name}, these matches blend Polaris recommendations with deep research. Walk through eligibility, apply filters, and create a summary you can share confidently.",
+        empty: {
+          title: "Finding Your Trial Matches",
+          description:
+            "As Polaris analyzes your health records, potential clinical trials that match your unique profile will appear here.",
+          ctaLabel: "Return to documents",
+        },
+        wizard: {
+          eligibility: {
+            title: "Assess Eligibility",
+            description:
+              "Review your top matches and see how your profile aligns.",
+          },
+          filters: {
+            title: "Filter & Shortlist",
+            description:
+              "Use filters like location and trial phase to narrow your list.",
+          },
+          share: {
+            title: "Share Summary",
+            description:
+              "Generate a shareable summary for your doctor or support team.",
+          },
+        },
+        hero: {
+          title: "Clinical Trial Discovery Wizard",
+          descriptionTemplate:
+            "{name}, these matches blend Polaris recommendations with deep research. Walk through eligibility, apply filters, and create a summary you can share confidently.",
+        },
+        eligibility: {
+          headerTitle: "Your Top Matches",
+          headerDescriptionTemplate:
+            "Polaris analyzed {total} trials and highlighted these strong matches based on your unique health profile.",
+          continueToFilters: "Continue to filters",
+          labels: {
+            location: "Location",
+            score: "Score",
+            matchedCriteria: "Matched criteria",
+            noCriteria: "No criteria listed",
+            nextSteps: "Next Steps / Missing Info",
+            nothingOutstanding: "Nothing outstanding",
+            matchedOn: "Matched {time}",
+          },
+          infoTitle: "How Polaris Scores Your Matches",
+          infoDescription:
+            "Our scoring considers your biomarkers, condition stage, prior therapies, and location. Trials with a high score are often a strong fit and may require only a few more details to confirm eligibility.",
+          badge: {
+            recommendation: "Polaris recommendation",
+            research: "Deep research",
+          },
+          statusUnknown: "Status unknown",
+        },
+        filters: {
+          headerTitle: "Filter & Shortlist",
+          subtextTemplate:
+            "Showing {shown} of {total} matches. Select trials you want to include in your shareable summary.",
+          actions: {
+            selectAllFiltered: "Select All Filtered",
+            clearSelection: "Clear selection",
+            continueToShare: "Continue to share",
+          },
+          groups: {
+            location: "Location",
+            decision: "Decision",
+            status: "Status",
+            all: "All",
+          },
+          card: {
+            sourceRecommendation: "Recommendation",
+            sourceResearch: "Deep research",
+            statusUnknown: "Status unknown",
+            phasePrefix: "Phase {phase}",
+            remote: "Remote",
+            scoreLabel: "Score {score}",
+            includeInSummary: "Include in summary",
+            selected: "Selected",
+            addToSummary: "Add to summary",
+          },
+          empty:
+            "No trials match the current filters. Try broadening the criteria.",
+        },
+        share: {
+          headerTitle: "Shareable Summary",
+          headerDescription:
+            "Select which trials to highlight and generate a clipboard-ready briefing for support team members or clinicians.",
+          actions: {
+            back: "Back",
+            preparing: "Preparing…",
+            copySummary: "Copy summary ({count})",
+          },
+          info: {
+            title: "Why Share This Summary?",
+            description:
+              "This summary bundles trial highlights, eligibility scores, and key details so your care team can act quickly. You can also give this summary to the Polaris Assistant to get help with next steps.",
+            openAssistant: "Open assistant workspace",
+          },
+          selectedTrials: "Selected trials",
+          adjustFilters:
+            "Adjust filters to see trials you can include in the summary.",
+          summaryPreview: "Summary preview",
+          readyBadge: "Ready to share",
+          placeholder:
+            "Select trials and choose “Copy summary” to generate a shareable briefing.",
+          toasts: {
+            copied: "Summary copied to clipboard.",
+            readyTitle: "Summary ready",
+            readyDescription: "Copy manually from the preview below.",
+            selectAtLeastOne: "Select at least one trial to include.",
+          },
+        },
+      },
+      guidelines: {
+        breadcrumb: "Guidelines",
+        pageTitle: "Guideline Analysis",
+        pageDescription:
+          "Polaris translates established clinical guidelines (from sources like NCCN) into actionable scorecards. This helps you see how your care plan aligns and where you might need to follow up with your doctor.",
+        empty: {
+          title: "Ready for Your Guideline Analysis",
+          description:
+            "As you add more health records, Polaris will compare your care plan against established clinical guidelines and show you how it aligns.",
+          cta: "Upload documents",
+        },
+        header: {
+          badgePending: "insight pending",
+          updated: "Updated {time}",
+          ringAverageLabel: "Average Alignment",
+          ringAverageCaption: "Average score for all: {avg}/100",
+          aligned: "aligned",
+          partial: "partial progress",
+          needsAttention: "need attention",
+        },
+        howItWorks: {
+          title: "How This Analysis Works",
+          description:
+            "We compare your documented therapies, biomarkers, and follow-up plans against the established clinical pathway for your condition. The scorecards highlight what’s on track, what’s partially complete, and which parts of the guideline may require a discussion with your doctor.",
+          badges: {
+            nccn: "NCCN-referenced",
+            sourced: "Document sourced",
+            readyToShare: "Ready to Share",
+          },
+          actions: {
+            askAssistant: "Ask the assistant",
+            askAssistantToastTitle: "Assistant ready",
+            askAssistantToastDesc:
+              "Tell the assistant which guideline to deep dive and it will draft talking points.",
+            reviewDocuments: "Review source documents",
+          },
+        },
+        card: {
+          alignmentLabel: "Guideline Alignment",
+          updated: "Updated {time}",
+          sections: {
+            summary: "Summary",
+            recommendations: "Recommendations",
+            gaps: "Gaps to address",
+            education: "Education",
+          },
+          statusPending: "status pending",
+          alignmentScore: "Alignment Score: {score} / 100",
+        },
+      },
+      marketplace: {
+        breadcrumb: "Data marketplace",
+        pageTitle: "Data contribution marketplace",
+        pageDescriptionTemplate:
+          "{name}, Polaris lets you opt into research on your terms. Review campaigns, control consent, and track payouts in one place.",
+        empty: {
+          title: "No contribution campaigns available",
+          description:
+            "You’ll see eligible research campaigns here once Polaris has enough structured data to match you.",
+          cta: "Review documents",
+        },
+        header: { matches: "{count} active matches" },
+        safety: {
+          title: "Three-step safety",
+          bullets: {
+            consent: "Consent cockpit controls every share.",
+            payout: "Transparent payout statuses.",
+            exports: "Full export history & audit trail.",
+          },
+        },
+        protection: {
+          title: "How we protect your data",
+          description:
+            "Every campaign publish the organization, reward, data types requested, and processing timeline. You can revoke consent instantly and we push payout updates to the payments queue once batches reconcile.",
+          badges: {
+            consentLogged: "Consent logged",
+            payoutTracked: "Payout tracked",
+            exportAudited: "Export audited",
+          },
+          assistant: {
+            button: "Ask Polaris assistant to review consent text",
+            toastTitle: "Need help?",
+            toastDescription:
+              "The assistant can draft questions for the research coordinator.",
+          },
+        },
+        campaigns: {
+          title: "Campaigns",
+          description:
+            "Browse eligible programs, then toggle consent whenever you need.",
+          organizationFallback: "Independent study",
+          badge: { consented: "Consented", review: "Review" },
+          rewardLabel: "Reward {amount}",
+        },
+        consent: {
+          title: "Consent cockpit",
+          description:
+            "Grant, review, or revoke access for the selected campaign. Changes take effect immediately.",
+          status: {
+            pending: "Pending review",
+            active: "Active consent",
+            revoked: "Revoked",
+          },
+          rewardLedger: {
+            title: "Reward ledger",
+            empty:
+              "No payouts recorded yet. As batches reconcile, entries will appear here.",
+            table: {
+              amount: "Amount",
+              type: "Type",
+              status: "Status",
+              notes: "Notes",
+            },
+          },
+          exports: {
+            title: "Transparency timeline",
+            empty:
+              "No exports have been performed yet. Once data is shared, you’ll see records with payment references.",
+            table: {
+              exported: "Exported",
+              dataTypes: "Data types",
+              records: "Records",
+              paymentStatus: "Payment status",
+            },
+          },
+          batches: {
+            title: "Payment batches",
+            caption: "Recent payment batches submitted for marketplace payouts",
+            table: {
+              batch: "Batch",
+              processor: "Processor",
+              items: "Items",
+              submitted: "Submitted",
+              status: "Status",
+            },
+          },
+        },
+        tips: {
+          title: "Marketplace tips",
+          description: "Stay in control with these quick reminders.",
+          entries: {
+            reviewConsent: {
+              title: "Review consent PDFs",
+              description:
+                "Each campaign links to its legally binding consent text. Polaris stores every version for audit readiness.",
+            },
+            trackPayouts: {
+              title: "Track payouts",
+              description:
+                "Pending payouts move to submitted once the payments worker enqueues the batch. We notify you in the assistant panel.",
+            },
+            controlExports: {
+              title: "Control exports",
+              description:
+                "You can download your own export history or revoke sharing at any time. Polaris updates all partners automatically.",
+            },
+          },
+        },
+      },
+      biomarkers: {
+        breadcrumb: "Biomarkers",
+        pageTitle: "Biomarker Tracking",
+        pageDescription:
+          "Track your lab results over time, see how they compare to reference ranges, and get AI-powered alerts on important changes.",
+        header: {
+          showingTemplate:
+            "Showing {biomarkers} biomarker(s) · {readings} total readings · {flagged} outside range",
+          toggleAll: "Show all",
+          toggleFlaggedOnly: "Outside Range Only",
+        },
+        empty:
+          "No results for this filter. Add your first lab result to start tracking your trends.",
+        table: {
+          biomarker: "Biomarker",
+          trend: "Trend",
+          latestValue: "Latest value",
+          referenceRange: "Reference range",
+          date: "Date",
+          status: "Status",
+        },
+        card: {
+          readingsCount: "{count} reading(s)",
+          trendAria: "Biomarker trend for {biomarker}",
+          latestValue: "Latest value",
+          referenceRange: "Reference range",
+          date: "Date",
+          status: "Status",
+        },
+        status: {
+          noRange: "No Range Set",
+          noRangeHelper: "Reference range not provided",
+          above: "Above range",
+          aboveHelper: "Target ≤ {max}",
+          below: "Below range",
+          belowHelper: "Target ≥ {min}",
+          within: "Within range",
+          withinHelper: "On target",
+        },
+        dialog: {
+          trigger: "Add reading",
+          title: "Add biomarker reading",
+          description:
+            "Log a new lab result to keep your trends up-to-date and get immediate feedback on how it compares to reference ranges.",
+          form: {
+            biomarkerLabel: "Biomarker",
+            biomarkerPlaceholder: "e.g. CA-125",
+            valueLabel: "Value",
+            unitLabel: "Unit",
+            unitPlaceholder: "mg/dL",
+            refMinLabel: "Reference Range (Min)",
+            refMaxLabel: "Reference Range (Max)",
+            optionalPlaceholder: "Optional",
+            observedLabel: "Observed on",
+            saveButton: "Save reading",
+            saving: "Saving...",
+            cancel: "Cancel",
+          },
+        },
+        toasts: {
+          saved: "Biomarker reading saved.",
+          saveError: "We couldn't save that biomarker reading. Try again.",
+          invalid: "Please review the highlighted fields.",
+        },
+      },
+
+      settings: {
+        menu: {
+          account: "Account",
+          appearance: "Appearance",
+          connections: "Connections",
+          notifications: "Notifications",
+          sessions: "Sessions",
+          password: "Password",
+        },
+        pages: {
+          account: {
+            title: "Account",
+            avatar: "Avatar",
+            clickToChange: "Click avatar to change profile picture.",
+            nameEmail: "Name & Email address",
+            currentSignIn: "Current sign in",
+            signedInAs: "You are signed in as {email}",
+            deleteAccount: "Delete account",
+            deleteDescription: "Permanently delete your account.",
+          },
+          appearance: {
+            title: "Appearance",
+            description:
+              "Customize the appearance of the app. Automatically switch between day and night themes.",
+          },
+          connections: {
+            title: "Connections",
+            description:
+              "You can connect your account to third-party services below.",
+          },
+          notifications: {
+            title: "Notifications",
+            description:
+              "Choose how Polaris should remind you about care updates.",
+            form: {
+              cardTitle: "Reminder preferences",
+              cardDescription:
+                "Configure cadence, delivery channels, and reminder times.",
+              enableLabel: "Enable reminders",
+              enableDescription:
+                "Reminders include daily digests of documents, AI summaries, and trial matches.",
+              cadenceLabel: "Cadence",
+              sendTimeLabel: "Reminder time (UTC)",
+              timezoneLabel: "Timezone",
+              timezoneFootnote:
+                "Timezone selection is stored for future localisation.",
+              channelsLabel: "Delivery channels",
+              cadenceOptions: {
+                daily: "Daily",
+                weekly: "Weekly",
+                monthly: "Monthly",
+              },
+              channelNames: { email: "Email", sms: "SMS", push: "Push" },
+              save: "Save preferences",
+              saving: "Saving...",
+            },
+            upcoming: {
+              title: "Upcoming schedule",
+              description: "Track the next planned send and recent deliveries.",
+              nextReminder: "Next reminder",
+              disabled: "Reminders are currently disabled.",
+              recentTitle: "Recent deliveries",
+              recentEmpty: "No reminder deliveries recorded yet.",
+            },
+          },
+          email: {
+            title: "Email Notifications",
+            description:
+              "Manage your email notification preferences and subscription.",
+            cardTitle: "Email Settings",
+            cardDescription:
+              "Configure how and when you receive email notifications.",
+            save: "Save Preferences",
+            saving: "Saving...",
+            enableLabel: "Enable Email Notifications",
+            enableDescription: "Receive email notifications from Polaris",
+            frequencyLabel: "Notification Frequency",
+            frequencyHelp: "Choose how often you want to receive notifications",
+            digestTimeLabel: "Digest Time",
+            digestTimeHelp: "What time would you like to receive your digest?",
+            categoriesLabel: "Notification Categories",
+            categoriesDescription:
+              "Choose which types of notifications you want to receive.",
+            frequencyOptions: {
+              instant: "Immediate",
+              daily: "Daily",
+              weekly: "Weekly",
+              never: "Never",
+            },
+            categories: {
+              appointments: {
+                name: "Appointments",
+                description:
+                  "Receive notifications about upcoming appointments",
+              },
+              documents: {
+                name: "Documents",
+                description: "Get notified when new documents are uploaded",
+              },
+              messages: {
+                name: "Messages",
+                description: "Alerts for new messages from your care team",
+              },
+              biomarkers: {
+                name: "Biomarkers",
+                description: "Notifications for biomarker results and alerts",
+              },
+              tasks: {
+                name: "Tasks & Reminders",
+                description: "Reminders for tasks and due dates",
+              },
+              system: {
+                name: "System Notifications",
+                description:
+                  "Important system updates and account notifications",
+              },
+              marketing: {
+                name: "Marketing & Updates",
+                description: "Product updates, tips, and newsletters",
+              },
+            },
+          },
+          password: {
+            title: "Password",
+            changeTitle: "Change your password",
+            changeDescription:
+              "If you have already set your password, you can update it here. If you have forgotten your password, please reset it below.",
+            resetTitle: "Reset your password",
+            resetDescription:
+              "If you have forgotten your password, you can reset it here. Alternatively, if have signed up via Github / Google and more, you can set your password here too.",
+            resetCta: "Reset password ↗",
+          },
+          sessions: {
+            title: "Sessions",
+            description:
+              "If necessary, you can sign out of all other browser sessions. Some of your recent sessions are listed below, but this list may not be complete. If you think your account has been compromised, you should also update your password.",
           },
         },
       },
@@ -3827,6 +7919,26 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
           inlineViewer: "인라인 뷰어",
           structuredTextNotAvailable:
             "이 문서에 대한 구조화된 텍스트는 아직 사용할 수 없습니다. OCR이 완료되면 수집을 다시 시도하세요.",
+          reviewTab: "검토",
+          reviewInstructions:
+            "아래에서 Markdown 요약을 수정하세요. 변경 사항은 전체 텍스트 탭에 표시되는 Gemini 결과를 대체합니다.",
+          reviewPlaceholder:
+            "환자와 어시스턴트가 읽을 수 있도록 정리된 Markdown을 입력하세요.",
+          markAsReviewed: "검토 완료로 표시",
+          notReviewedYet: "아직 검토되지 않았습니다.",
+          reviewStatusNotReviewed: "미검토",
+          reviewedByCareTeam: "케어팀 검토 완료",
+          reprocessWithGemini: "Gemini로 다시 처리",
+          reprocessing: "다시 처리 중…",
+          extractionDetails: "추출 세부정보",
+          extractionModelLabel: "모델",
+          extractionLatencyLabel: "지연 시간",
+          extractionFileSizeLabel: "파일 크기",
+          extractionStrategyLabel: "전략",
+          extractionReviewedLabel: "검토 여부",
+          manualReviewLabel: "수동 검토",
+          geminiPdfLabel: "Gemini PDF",
+          geminiImageLabel: "Gemini 이미지",
           downloadOriginal: "원본 다운로드",
           addNotePlaceholder: "메모 또는 관찰 추가...",
           contextOptional: "컨텍스트(선택 사항)",
@@ -3950,6 +8062,686 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
             visitPreparation: "Visit Preparation",
             healthSummaries: "Health Summaries",
             biomarkerInsights: "Biomarker Insights",
+          },
+        },
+      },
+      messages: {
+        breadcrumb: "Messages",
+        pageTitle: "Secure Messaging",
+        pageDescriptionPatient: "Communicate securely with your support team.",
+        pageDescriptionCaregiver: "Communicate securely with your patients.",
+        threadsTitle: "Conversations",
+        emptyThreads: {
+          title: "No conversations yet",
+          descriptionPatient:
+            "Start by inviting a support team member to your care circle.",
+          descriptionCaregiver:
+            "Wait for a patient to invite you to their support team.",
+        },
+        selectThread: {
+          title: "Select a conversation",
+          description: "Choose a conversation from the list to view messages.",
+        },
+        threadItem: {
+          noMessages: "No messages yet",
+        },
+        input: {
+          label: "Type your message",
+          placeholder: "Type your message... (Cmd/Ctrl + Enter to send)",
+          shortcutHint: "Press Cmd/Ctrl + Enter to send",
+          sendAria: "Send message",
+        },
+        toasts: {
+          sent: "Message sent",
+          sentLive: "Message sent successfully",
+          sendFailed: "Failed to send message",
+        },
+      },
+      caregivers: {
+        breadcrumb: "Support Team",
+        pageTitle: "My Support Team",
+        pageDescriptionTemplate:
+          "{name}, invite family members or friends to access your health data securely. You control who sees what and can revoke access anytime.",
+        invite: {
+          title: "Invite a Support Team Member",
+          description:
+            "Send an invitation email. They'll need to create an account or sign in to accept.",
+          form: {
+            emailLabel: "Email",
+            emailPlaceholder: "support@example.com",
+            relationshipLabel: "Relationship (optional)",
+            relationshipPlaceholder: "Mom, spouse, friend…",
+            sendButton: "Send Invitation",
+          },
+        },
+        empty: {
+          title: "No support team members yet",
+          description:
+            "Invite someone to support you by sharing your health data securely.",
+        },
+        active: {
+          title: "Active Support Team ({count})",
+          description:
+            "These support team members have accepted and can access your data.",
+        },
+        pending: {
+          title: "Pending Invitations ({count})",
+          description:
+            "Waiting for support team members to accept their invitations.",
+        },
+        revoked: {
+          title: "Revoked Access ({count})",
+          description: "These support team members no longer have access.",
+        },
+        card: {
+          access: {
+            canEditTitle: "Can edit data",
+            canEditDescription: "This member can add or modify your data.",
+            viewOnlyTitle: "View-only access",
+            viewOnlyDescription:
+              "This member can view updates but can’t edit them.",
+            editToggleLabel: "Edit rights",
+            editToggleAriaEnable: "Enable edit rights for {name}",
+            editToggleAriaDisable: "Disable edit rights for {name}",
+          },
+          meta: {
+            invited: "Invited {time}",
+            accepted: "Accepted {time}",
+            revoked: "Revoked {time}",
+          },
+          revokeButton: "Revoke Access",
+          sendingInvitation: "Sending invitation...",
+          pending: "pending",
+          status: {
+            pending: "Pending",
+            accepted: "Accepted",
+            revoked: "Revoked",
+          },
+        },
+        toasts: {
+          inviteSent: "Invitation sent",
+          accessRevoked: "Access revoked",
+          permissionsUpdated: "Support team permissions updated",
+        },
+      },
+      patients: {
+        breadcrumb: "My Patients",
+        pageTitle: "My Patients",
+        pageDescriptionTemplate:
+          "{name}, you have secure access to the health data of patients who have invited you. You can view their health records and communicate via secure messaging.",
+        empty: {
+          title: "No patients yet",
+          description:
+            "Wait for a patient to invite you to their support team. Once they accept, you'll see them here.",
+        },
+        active: {
+          title: "Active Patients ({count})",
+          description:
+            "You have access to these patients' health data and messaging.",
+        },
+        pending: {
+          title: "Pending Invitations ({count})",
+          description:
+            "These patients have invited you but you haven't accepted yet.",
+        },
+        card: {
+          relationshipPrefix: "Relationship: {relationship}",
+          status: {
+            pending: "Pending",
+            accepted: "Accepted",
+            revoked: "Revoked",
+          },
+          meta: { invited: "Invited {time}", accepted: "Accepted {time}" },
+          actions: {
+            message: "Message",
+            acceptInvitation: "Accept Invitation",
+          },
+          pending: "pending",
+        },
+      },
+      timeline: {
+        breadcrumb: "Timeline",
+        pageTitle: "Your Health Timeline",
+        pageDescription:
+          "A chronological view of your health journey, including key events, documents, and milestones.",
+        filters: {
+          label: "Filter timeline events",
+          placeholder: "Filter by event type",
+          allEvents: "All events",
+        },
+        views: { enhanced: "Enhanced View", classic: "Classic View" },
+        showingCount: "Showing {filtered} of {total} events.",
+        actions: { print: "Print Timeline", exportCsv: "Export CSV" },
+        empty:
+          "No events match this filter. Your timeline will build automatically as you add documents and other health information.",
+        group: { unscheduled: "Unscheduled" },
+        event: { sourceLinked: "Source: Linked Document" },
+        csv: {
+          headers: {
+            date: "Date",
+            type: "Type",
+            title: "Title",
+            description: "Description",
+            documentId: "Document ID",
+          },
+        },
+      },
+      selfReports: {
+        breadcrumb: "Self reports",
+        pageTitle: "Self-reported notes",
+        pageDescription:
+          "Daily symptoms, wellbeing updates, and patient-entered notes.",
+        filter: {
+          label: "Filter self reports",
+          placeholder: "Filter by category",
+          all: "All categories",
+        },
+        empty:
+          "No self reports available for this filter. Add a new note to keep the assistant in the loop.",
+        list: { symptom: "Symptom: {value}", severity: "Severity: {value}" },
+        dialog: {
+          trigger: "Add note",
+          title: "Add self report",
+          description:
+            "Log a quick update so the assistant and your care team can monitor trends between visits.",
+          form: {
+            categoryLabel: "Category",
+            categoryPlaceholder: "e.g. symptom, mood",
+            recordedLabel: "Recorded on",
+            symptomLabel: "Symptom (optional)",
+            symptomPlaceholder: "What changed?",
+            severityLabel: "Severity",
+            severityPlaceholder: "Select severity",
+            notesLabel: "Notes",
+            notesPlaceholder:
+              "Share what you noticed, how you feel, or anything worth flagging.",
+            saveButton: "Save note",
+            saving: "Saving...",
+            cancel: "Cancel",
+          },
+        },
+        toasts: {
+          saved: "Self report captured.",
+          saveError: "We couldn't save that note. Please try again.",
+          invalid: "Check the highlighted fields and try again.",
+        },
+      },
+      trials: {
+        breadcrumb: "Trials",
+        pageTitle: "Clinical Trial Discovery",
+        pageDescriptionTemplate:
+          "{name}, these matches blend Polaris recommendations with deep research. Walk through eligibility, apply filters, and create a summary you can share confidently.",
+        empty: {
+          title: "Finding Your Trial Matches",
+          description:
+            "As Polaris analyzes your health records, potential clinical trials that match your unique profile will appear here.",
+          ctaLabel: "Return to documents",
+        },
+        wizard: {
+          eligibility: {
+            title: "Assess Eligibility",
+            description:
+              "Review your top matches and see how your profile aligns.",
+          },
+          filters: {
+            title: "Filter & Shortlist",
+            description:
+              "Use filters like location and trial phase to narrow your list.",
+          },
+          share: {
+            title: "Share Summary",
+            description:
+              "Generate a shareable summary for your doctor or support team.",
+          },
+        },
+        hero: {
+          title: "Clinical Trial Discovery Wizard",
+          descriptionTemplate:
+            "{name}, these matches blend Polaris recommendations with deep research. Walk through eligibility, apply filters, and create a summary you can share confidently.",
+        },
+        eligibility: {
+          headerTitle: "Your Top Matches",
+          headerDescriptionTemplate:
+            "Polaris analyzed {total} trials and highlighted these strong matches based on your unique health profile.",
+          continueToFilters: "Continue to filters",
+          labels: {
+            location: "Location",
+            score: "Score",
+            matchedCriteria: "Matched criteria",
+            noCriteria: "No criteria listed",
+            nextSteps: "Next Steps / Missing Info",
+            nothingOutstanding: "Nothing outstanding",
+            matchedOn: "Matched {time}",
+          },
+          infoTitle: "How Polaris Scores Your Matches",
+          infoDescription:
+            "Our scoring considers your biomarkers, condition stage, prior therapies, and location. Trials with a high score are often a strong fit and may require only a few more details to confirm eligibility.",
+          badge: {
+            recommendation: "Polaris recommendation",
+            research: "Deep research",
+          },
+          statusUnknown: "Status unknown",
+        },
+        filters: {
+          headerTitle: "Filter & Shortlist",
+          subtextTemplate:
+            "Showing {shown} of {total} matches. Select trials you want to include in your shareable summary.",
+          actions: {
+            selectAllFiltered: "Select All Filtered",
+            clearSelection: "Clear selection",
+            continueToShare: "Continue to share",
+          },
+          groups: {
+            location: "Location",
+            decision: "Decision",
+            status: "Status",
+            all: "All",
+          },
+          card: {
+            sourceRecommendation: "Recommendation",
+            sourceResearch: "Deep research",
+            statusUnknown: "Status unknown",
+            phasePrefix: "Phase {phase}",
+            remote: "Remote",
+            scoreLabel: "Score {score}",
+            includeInSummary: "Include in summary",
+            selected: "Selected",
+            addToSummary: "Add to summary",
+          },
+          empty:
+            "No trials match the current filters. Try broadening the criteria.",
+        },
+        share: {
+          headerTitle: "Shareable Summary",
+          headerDescription:
+            "Select which trials to highlight and generate a clipboard-ready briefing for support team members or clinicians.",
+          actions: {
+            back: "Back",
+            preparing: "Preparing…",
+            copySummary: "Copy summary ({count})",
+          },
+          info: {
+            title: "Why Share This Summary?",
+            description:
+              "This summary bundles trial highlights, eligibility scores, and key details so your care team can act quickly. You can also give this summary to the Polaris Assistant to get help with next steps.",
+            openAssistant: "Open assistant workspace",
+          },
+          selectedTrials: "Selected trials",
+          adjustFilters:
+            "Adjust filters to see trials you can include in the summary.",
+          summaryPreview: "Summary preview",
+          readyBadge: "Ready to share",
+          placeholder:
+            "Select trials and choose “Copy summary” to generate a shareable briefing.",
+          toasts: {
+            copied: "Summary copied to clipboard.",
+            readyTitle: "Summary ready",
+            readyDescription: "Copy manually from the preview below.",
+            selectAtLeastOne: "Select at least one trial to include.",
+          },
+        },
+      },
+      guidelines: {
+        breadcrumb: "Guidelines",
+        pageTitle: "Guideline Analysis",
+        pageDescription:
+          "Polaris translates established clinical guidelines (from sources like NCCN) into actionable scorecards. This helps you see how your care plan aligns and where you might need to follow up with your doctor.",
+        empty: {
+          title: "Ready for Your Guideline Analysis",
+          description:
+            "As you add more health records, Polaris will compare your care plan against established clinical guidelines and show you how it aligns.",
+          cta: "Upload documents",
+        },
+        header: {
+          badgePending: "insight pending",
+          updated: "Updated {time}",
+          ringAverageLabel: "Average Alignment",
+          ringAverageCaption: "Average score for all: {avg}/100",
+          aligned: "aligned",
+          partial: "partial progress",
+          needsAttention: "need attention",
+        },
+        howItWorks: {
+          title: "How This Analysis Works",
+          description:
+            "We compare your documented therapies, biomarkers, and follow-up plans against the established clinical pathway for your condition. The scorecards highlight what’s on track, what’s partially complete, and which parts of the guideline may require a discussion with your doctor.",
+          badges: {
+            nccn: "NCCN-referenced",
+            sourced: "Document sourced",
+            readyToShare: "Ready to Share",
+          },
+          actions: {
+            askAssistant: "Ask the assistant",
+            askAssistantToastTitle: "Assistant ready",
+            askAssistantToastDesc:
+              "Tell the assistant which guideline to deep dive and it will draft talking points.",
+            reviewDocuments: "Review source documents",
+          },
+        },
+        card: {
+          alignmentLabel: "Guideline Alignment",
+          updated: "Updated {time}",
+          sections: {
+            summary: "Summary",
+            recommendations: "Recommendations",
+            gaps: "Gaps to address",
+            education: "Education",
+          },
+          statusPending: "status pending",
+          alignmentScore: "Alignment Score: {score} / 100",
+        },
+      },
+      marketplace: {
+        breadcrumb: "Data marketplace",
+        pageTitle: "Data contribution marketplace",
+        pageDescriptionTemplate:
+          "{name}, Polaris lets you opt into research on your terms. Review campaigns, control consent, and track payouts in one place.",
+        empty: {
+          title: "No contribution campaigns available",
+          description:
+            "You’ll see eligible research campaigns here once Polaris has enough structured data to match you.",
+          cta: "Review documents",
+        },
+        header: { matches: "{count} active matches" },
+        safety: {
+          title: "Three-step safety",
+          bullets: {
+            consent: "Consent cockpit controls every share.",
+            payout: "Transparent payout statuses.",
+            exports: "Full export history & audit trail.",
+          },
+        },
+        protection: {
+          title: "How we protect your data",
+          description:
+            "Every campaign publish the organization, reward, data types requested, and processing timeline. You can revoke consent instantly and we push payout updates to the payments queue once batches reconcile.",
+          badges: {
+            consentLogged: "Consent logged",
+            payoutTracked: "Payout tracked",
+            exportAudited: "Export audited",
+          },
+          assistant: {
+            button: "Ask Polaris assistant to review consent text",
+            toastTitle: "Need help?",
+            toastDescription:
+              "The assistant can draft questions for the research coordinator.",
+          },
+        },
+        campaigns: {
+          title: "Campaigns",
+          description:
+            "Browse eligible programs, then toggle consent whenever you need.",
+          organizationFallback: "Independent study",
+          badge: { consented: "Consented", review: "Review" },
+          rewardLabel: "Reward {amount}",
+        },
+        consent: {
+          title: "Consent cockpit",
+          description:
+            "Grant, review, or revoke access for the selected campaign. Changes take effect immediately.",
+          status: {
+            pending: "Pending review",
+            active: "Active consent",
+            revoked: "Revoked",
+          },
+          rewardLedger: {
+            title: "Reward ledger",
+            empty:
+              "No payouts recorded yet. As batches reconcile, entries will appear here.",
+            table: {
+              amount: "Amount",
+              type: "Type",
+              status: "Status",
+              notes: "Notes",
+            },
+          },
+          exports: {
+            title: "Transparency timeline",
+            empty:
+              "No exports have been performed yet. Once data is shared, you’ll see records with payment references.",
+            table: {
+              exported: "Exported",
+              dataTypes: "Data types",
+              records: "Records",
+              paymentStatus: "Payment status",
+            },
+          },
+          batches: {
+            title: "Payment batches",
+            caption: "Recent payment batches submitted for marketplace payouts",
+            table: {
+              batch: "Batch",
+              processor: "Processor",
+              items: "Items",
+              submitted: "Submitted",
+              status: "Status",
+            },
+          },
+        },
+        tips: {
+          title: "Marketplace tips",
+          description: "Stay in control with these quick reminders.",
+          entries: {
+            reviewConsent: {
+              title: "Review consent PDFs",
+              description:
+                "Each campaign links to its legally binding consent text. Polaris stores every version for audit readiness.",
+            },
+            trackPayouts: {
+              title: "Track payouts",
+              description:
+                "Pending payouts move to submitted once the payments worker enqueues the batch. We notify you in the assistant panel.",
+            },
+            controlExports: {
+              title: "Control exports",
+              description:
+                "You can download your own export history or revoke sharing at any time. Polaris updates all partners automatically.",
+            },
+          },
+        },
+      },
+      biomarkers: {
+        breadcrumb: "Biomarkers",
+        pageTitle: "Biomarker Tracking",
+        pageDescription:
+          "Track your lab results over time, see how they compare to reference ranges, and get AI-powered alerts on important changes.",
+        header: {
+          showingTemplate:
+            "Showing {biomarkers} biomarker(s) · {readings} total readings · {flagged} outside range",
+          toggleAll: "Show all",
+          toggleFlaggedOnly: "Outside Range Only",
+        },
+        empty:
+          "No results for this filter. Add your first lab result to start tracking your trends.",
+        table: {
+          biomarker: "Biomarker",
+          trend: "Trend",
+          latestValue: "Latest value",
+          referenceRange: "Reference range",
+          date: "Date",
+          status: "Status",
+        },
+        card: {
+          readingsCount: "{count} reading(s)",
+          trendAria: "Biomarker trend for {biomarker}",
+          latestValue: "Latest value",
+          referenceRange: "Reference range",
+          date: "Date",
+          status: "Status",
+        },
+        status: {
+          noRange: "No Range Set",
+          noRangeHelper: "Reference range not provided",
+          above: "Above range",
+          aboveHelper: "Target ≤ {max}",
+          below: "Below range",
+          belowHelper: "Target ≥ {min}",
+          within: "Within range",
+          withinHelper: "On target",
+        },
+        dialog: {
+          trigger: "Add reading",
+          title: "Add biomarker reading",
+          description:
+            "Log a new lab result to keep your trends up-to-date and get immediate feedback on how it compares to reference ranges.",
+          form: {
+            biomarkerLabel: "Biomarker",
+            biomarkerPlaceholder: "e.g. CA-125",
+            valueLabel: "Value",
+            unitLabel: "Unit",
+            unitPlaceholder: "mg/dL",
+            refMinLabel: "Reference Range (Min)",
+            refMaxLabel: "Reference Range (Max)",
+            optionalPlaceholder: "Optional",
+            observedLabel: "Observed on",
+            saveButton: "Save reading",
+            saving: "Saving...",
+            cancel: "Cancel",
+          },
+        },
+        toasts: {
+          saved: "Biomarker reading saved.",
+          saveError: "We couldn't save that biomarker reading. Try again.",
+          invalid: "Please review the highlighted fields.",
+        },
+      },
+
+      settings: {
+        menu: {
+          account: "Account",
+          appearance: "Appearance",
+          connections: "Connections",
+          notifications: "Notifications",
+          sessions: "Sessions",
+          password: "Password",
+        },
+        pages: {
+          account: {
+            title: "Account",
+            avatar: "Avatar",
+            clickToChange: "Click avatar to change profile picture.",
+            nameEmail: "Name & Email address",
+            currentSignIn: "Current sign in",
+            signedInAs: "You are signed in as {email}",
+            deleteAccount: "Delete account",
+            deleteDescription: "Permanently delete your account.",
+          },
+          appearance: {
+            title: "Appearance",
+            description:
+              "Customize the appearance of the app. Automatically switch between day and night themes.",
+          },
+          connections: {
+            title: "Connections",
+            description:
+              "You can connect your account to third-party services below.",
+          },
+          notifications: {
+            title: "Notifications",
+            description:
+              "Choose how Polaris should remind you about care updates.",
+            form: {
+              cardTitle: "Reminder preferences",
+              cardDescription:
+                "Configure cadence, delivery channels, and reminder times.",
+              enableLabel: "Enable reminders",
+              enableDescription:
+                "Reminders include daily digests of documents, AI summaries, and trial matches.",
+              cadenceLabel: "Cadence",
+              sendTimeLabel: "Reminder time (UTC)",
+              timezoneLabel: "Timezone",
+              timezoneFootnote:
+                "Timezone selection is stored for future localisation.",
+              channelsLabel: "Delivery channels",
+              cadenceOptions: {
+                daily: "Daily",
+                weekly: "Weekly",
+                monthly: "Monthly",
+              },
+              channelNames: { email: "Email", sms: "SMS", push: "Push" },
+              save: "Save preferences",
+              saving: "Saving...",
+            },
+            upcoming: {
+              title: "Upcoming schedule",
+              description: "Track the next planned send and recent deliveries.",
+              nextReminder: "Next reminder",
+              disabled: "Reminders are currently disabled.",
+              recentTitle: "Recent deliveries",
+              recentEmpty: "No reminder deliveries recorded yet.",
+            },
+          },
+          email: {
+            title: "Email Notifications",
+            description:
+              "Manage your email notification preferences and subscription.",
+            cardTitle: "Email Settings",
+            cardDescription:
+              "Configure how and when you receive email notifications.",
+            save: "Save Preferences",
+            saving: "Saving...",
+            enableLabel: "Enable Email Notifications",
+            enableDescription: "Receive email notifications from Polaris",
+            frequencyLabel: "Notification Frequency",
+            frequencyHelp: "Choose how often you want to receive notifications",
+            digestTimeLabel: "Digest Time",
+            digestTimeHelp: "What time would you like to receive your digest?",
+            categoriesLabel: "Notification Categories",
+            categoriesDescription:
+              "Choose which types of notifications you want to receive.",
+            frequencyOptions: {
+              instant: "Immediate",
+              daily: "Daily",
+              weekly: "Weekly",
+              never: "Never",
+            },
+            categories: {
+              appointments: {
+                name: "Appointments",
+                description:
+                  "Receive notifications about upcoming appointments",
+              },
+              documents: {
+                name: "Documents",
+                description: "Get notified when new documents are uploaded",
+              },
+              messages: {
+                name: "Messages",
+                description: "Alerts for new messages from your care team",
+              },
+              biomarkers: {
+                name: "Biomarkers",
+                description: "Notifications for biomarker results and alerts",
+              },
+              tasks: {
+                name: "Tasks & Reminders",
+                description: "Reminders for tasks and due dates",
+              },
+              system: {
+                name: "System Notifications",
+                description:
+                  "Important system updates and account notifications",
+              },
+              marketing: {
+                name: "Marketing & Updates",
+                description: "Product updates, tips, and newsletters",
+              },
+            },
+          },
+          password: {
+            title: "Password",
+            changeTitle: "Change your password",
+            changeDescription:
+              "If you have already set your password, you can update it here. If you have forgotten your password, please reset it below.",
+            resetTitle: "Reset your password",
+            resetDescription:
+              "If you have forgotten your password, you can reset it here. Alternatively, if have signed up via Github / Google and more, you can set your password here too.",
+            resetCta: "Reset password ↗",
+          },
+          sessions: {
+            title: "Sessions",
+            description:
+              "If necessary, you can sign out of all other browser sessions. Some of your recent sessions are listed below, but this list may not be complete. If you think your account has been compromised, you should also update your password.",
           },
         },
       },
@@ -4407,6 +9199,26 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
           inlineViewer: "Penampil inline",
           structuredTextNotAvailable:
             "Teks terstruktur belum tersedia untuk dokumen ini. Coba lagi penyerapan setelah OCR selesai.",
+          reviewTab: "Tinjauan",
+          reviewInstructions:
+            "Edit ringkasan Markdown di bawah ini. Perubahan akan menggantikan output Gemini yang ditampilkan pada tab Teks Lengkap.",
+          reviewPlaceholder:
+            "Tambahkan Markdown yang sudah dirapikan untuk dibaca pasien dan asisten.",
+          markAsReviewed: "Tandai sudah ditinjau",
+          notReviewedYet: "Belum ditinjau.",
+          reviewStatusNotReviewed: "Belum ditinjau",
+          reviewedByCareTeam: "Ditinjau oleh tim perawatan",
+          reprocessWithGemini: "Proses ulang dengan Gemini",
+          reprocessing: "Sedang memproses ulang…",
+          extractionDetails: "Detail ekstraksi",
+          extractionModelLabel: "Model",
+          extractionLatencyLabel: "Latensi",
+          extractionFileSizeLabel: "Ukuran berkas",
+          extractionStrategyLabel: "Strategi",
+          extractionReviewedLabel: "Status peninjauan",
+          manualReviewLabel: "Tinjauan manual",
+          geminiPdfLabel: "Gemini PDF",
+          geminiImageLabel: "Gambar Gemini",
           downloadOriginal: "Unduh asli",
           addNotePlaceholder: "Tambahkan catatan atau observasi...",
           contextOptional: "Konteks (opsional)",
@@ -4534,6 +9346,686 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
             visitPreparation: "Visit Preparation",
             healthSummaries: "Health Summaries",
             biomarkerInsights: "Biomarker Insights",
+          },
+        },
+      },
+      messages: {
+        breadcrumb: "Messages",
+        pageTitle: "Secure Messaging",
+        pageDescriptionPatient: "Communicate securely with your support team.",
+        pageDescriptionCaregiver: "Communicate securely with your patients.",
+        threadsTitle: "Conversations",
+        emptyThreads: {
+          title: "No conversations yet",
+          descriptionPatient:
+            "Start by inviting a support team member to your care circle.",
+          descriptionCaregiver:
+            "Wait for a patient to invite you to their support team.",
+        },
+        selectThread: {
+          title: "Select a conversation",
+          description: "Choose a conversation from the list to view messages.",
+        },
+        threadItem: {
+          noMessages: "No messages yet",
+        },
+        input: {
+          label: "Type your message",
+          placeholder: "Type your message... (Cmd/Ctrl + Enter to send)",
+          shortcutHint: "Press Cmd/Ctrl + Enter to send",
+          sendAria: "Send message",
+        },
+        toasts: {
+          sent: "Message sent",
+          sentLive: "Message sent successfully",
+          sendFailed: "Failed to send message",
+        },
+      },
+      caregivers: {
+        breadcrumb: "Support Team",
+        pageTitle: "My Support Team",
+        pageDescriptionTemplate:
+          "{name}, invite family members or friends to access your health data securely. You control who sees what and can revoke access anytime.",
+        invite: {
+          title: "Invite a Support Team Member",
+          description:
+            "Send an invitation email. They'll need to create an account or sign in to accept.",
+          form: {
+            emailLabel: "Email",
+            emailPlaceholder: "support@example.com",
+            relationshipLabel: "Relationship (optional)",
+            relationshipPlaceholder: "Mom, spouse, friend…",
+            sendButton: "Send Invitation",
+          },
+        },
+        empty: {
+          title: "No support team members yet",
+          description:
+            "Invite someone to support you by sharing your health data securely.",
+        },
+        active: {
+          title: "Active Support Team ({count})",
+          description:
+            "These support team members have accepted and can access your data.",
+        },
+        pending: {
+          title: "Pending Invitations ({count})",
+          description:
+            "Waiting for support team members to accept their invitations.",
+        },
+        revoked: {
+          title: "Revoked Access ({count})",
+          description: "These support team members no longer have access.",
+        },
+        card: {
+          access: {
+            canEditTitle: "Can edit data",
+            canEditDescription: "This member can add or modify your data.",
+            viewOnlyTitle: "View-only access",
+            viewOnlyDescription:
+              "This member can view updates but can’t edit them.",
+            editToggleLabel: "Edit rights",
+            editToggleAriaEnable: "Enable edit rights for {name}",
+            editToggleAriaDisable: "Disable edit rights for {name}",
+          },
+          meta: {
+            invited: "Invited {time}",
+            accepted: "Accepted {time}",
+            revoked: "Revoked {time}",
+          },
+          revokeButton: "Revoke Access",
+          sendingInvitation: "Sending invitation...",
+          pending: "pending",
+          status: {
+            pending: "Pending",
+            accepted: "Accepted",
+            revoked: "Revoked",
+          },
+        },
+        toasts: {
+          inviteSent: "Invitation sent",
+          accessRevoked: "Access revoked",
+          permissionsUpdated: "Support team permissions updated",
+        },
+      },
+      patients: {
+        breadcrumb: "My Patients",
+        pageTitle: "My Patients",
+        pageDescriptionTemplate:
+          "{name}, you have secure access to the health data of patients who have invited you. You can view their health records and communicate via secure messaging.",
+        empty: {
+          title: "No patients yet",
+          description:
+            "Wait for a patient to invite you to their support team. Once they accept, you'll see them here.",
+        },
+        active: {
+          title: "Active Patients ({count})",
+          description:
+            "You have access to these patients' health data and messaging.",
+        },
+        pending: {
+          title: "Pending Invitations ({count})",
+          description:
+            "These patients have invited you but you haven't accepted yet.",
+        },
+        card: {
+          relationshipPrefix: "Relationship: {relationship}",
+          status: {
+            pending: "Pending",
+            accepted: "Accepted",
+            revoked: "Revoked",
+          },
+          meta: { invited: "Invited {time}", accepted: "Accepted {time}" },
+          actions: {
+            message: "Message",
+            acceptInvitation: "Accept Invitation",
+          },
+          pending: "pending",
+        },
+      },
+      timeline: {
+        breadcrumb: "Timeline",
+        pageTitle: "Your Health Timeline",
+        pageDescription:
+          "A chronological view of your health journey, including key events, documents, and milestones.",
+        filters: {
+          label: "Filter timeline events",
+          placeholder: "Filter by event type",
+          allEvents: "All events",
+        },
+        views: { enhanced: "Enhanced View", classic: "Classic View" },
+        showingCount: "Showing {filtered} of {total} events.",
+        actions: { print: "Print Timeline", exportCsv: "Export CSV" },
+        empty:
+          "No events match this filter. Your timeline will build automatically as you add documents and other health information.",
+        group: { unscheduled: "Unscheduled" },
+        event: { sourceLinked: "Source: Linked Document" },
+        csv: {
+          headers: {
+            date: "Date",
+            type: "Type",
+            title: "Title",
+            description: "Description",
+            documentId: "Document ID",
+          },
+        },
+      },
+      selfReports: {
+        breadcrumb: "Self reports",
+        pageTitle: "Self-reported notes",
+        pageDescription:
+          "Daily symptoms, wellbeing updates, and patient-entered notes.",
+        filter: {
+          label: "Filter self reports",
+          placeholder: "Filter by category",
+          all: "All categories",
+        },
+        empty:
+          "No self reports available for this filter. Add a new note to keep the assistant in the loop.",
+        list: { symptom: "Symptom: {value}", severity: "Severity: {value}" },
+        dialog: {
+          trigger: "Add note",
+          title: "Add self report",
+          description:
+            "Log a quick update so the assistant and your care team can monitor trends between visits.",
+          form: {
+            categoryLabel: "Category",
+            categoryPlaceholder: "e.g. symptom, mood",
+            recordedLabel: "Recorded on",
+            symptomLabel: "Symptom (optional)",
+            symptomPlaceholder: "What changed?",
+            severityLabel: "Severity",
+            severityPlaceholder: "Select severity",
+            notesLabel: "Notes",
+            notesPlaceholder:
+              "Share what you noticed, how you feel, or anything worth flagging.",
+            saveButton: "Save note",
+            saving: "Saving...",
+            cancel: "Cancel",
+          },
+        },
+        toasts: {
+          saved: "Self report captured.",
+          saveError: "We couldn't save that note. Please try again.",
+          invalid: "Check the highlighted fields and try again.",
+        },
+      },
+      trials: {
+        breadcrumb: "Trials",
+        pageTitle: "Clinical Trial Discovery",
+        pageDescriptionTemplate:
+          "{name}, these matches blend Polaris recommendations with deep research. Walk through eligibility, apply filters, and create a summary you can share confidently.",
+        empty: {
+          title: "Finding Your Trial Matches",
+          description:
+            "As Polaris analyzes your health records, potential clinical trials that match your unique profile will appear here.",
+          ctaLabel: "Return to documents",
+        },
+        wizard: {
+          eligibility: {
+            title: "Assess Eligibility",
+            description:
+              "Review your top matches and see how your profile aligns.",
+          },
+          filters: {
+            title: "Filter & Shortlist",
+            description:
+              "Use filters like location and trial phase to narrow your list.",
+          },
+          share: {
+            title: "Share Summary",
+            description:
+              "Generate a shareable summary for your doctor or support team.",
+          },
+        },
+        hero: {
+          title: "Clinical Trial Discovery Wizard",
+          descriptionTemplate:
+            "{name}, these matches blend Polaris recommendations with deep research. Walk through eligibility, apply filters, and create a summary you can share confidently.",
+        },
+        eligibility: {
+          headerTitle: "Your Top Matches",
+          headerDescriptionTemplate:
+            "Polaris analyzed {total} trials and highlighted these strong matches based on your unique health profile.",
+          continueToFilters: "Continue to filters",
+          labels: {
+            location: "Location",
+            score: "Score",
+            matchedCriteria: "Matched criteria",
+            noCriteria: "No criteria listed",
+            nextSteps: "Next Steps / Missing Info",
+            nothingOutstanding: "Nothing outstanding",
+            matchedOn: "Matched {time}",
+          },
+          infoTitle: "How Polaris Scores Your Matches",
+          infoDescription:
+            "Our scoring considers your biomarkers, condition stage, prior therapies, and location. Trials with a high score are often a strong fit and may require only a few more details to confirm eligibility.",
+          badge: {
+            recommendation: "Polaris recommendation",
+            research: "Deep research",
+          },
+          statusUnknown: "Status unknown",
+        },
+        filters: {
+          headerTitle: "Filter & Shortlist",
+          subtextTemplate:
+            "Showing {shown} of {total} matches. Select trials you want to include in your shareable summary.",
+          actions: {
+            selectAllFiltered: "Select All Filtered",
+            clearSelection: "Clear selection",
+            continueToShare: "Continue to share",
+          },
+          groups: {
+            location: "Location",
+            decision: "Decision",
+            status: "Status",
+            all: "All",
+          },
+          card: {
+            sourceRecommendation: "Recommendation",
+            sourceResearch: "Deep research",
+            statusUnknown: "Status unknown",
+            phasePrefix: "Phase {phase}",
+            remote: "Remote",
+            scoreLabel: "Score {score}",
+            includeInSummary: "Include in summary",
+            selected: "Selected",
+            addToSummary: "Add to summary",
+          },
+          empty:
+            "No trials match the current filters. Try broadening the criteria.",
+        },
+        share: {
+          headerTitle: "Shareable Summary",
+          headerDescription:
+            "Select which trials to highlight and generate a clipboard-ready briefing for support team members or clinicians.",
+          actions: {
+            back: "Back",
+            preparing: "Preparing…",
+            copySummary: "Copy summary ({count})",
+          },
+          info: {
+            title: "Why Share This Summary?",
+            description:
+              "This summary bundles trial highlights, eligibility scores, and key details so your care team can act quickly. You can also give this summary to the Polaris Assistant to get help with next steps.",
+            openAssistant: "Open assistant workspace",
+          },
+          selectedTrials: "Selected trials",
+          adjustFilters:
+            "Adjust filters to see trials you can include in the summary.",
+          summaryPreview: "Summary preview",
+          readyBadge: "Ready to share",
+          placeholder:
+            "Select trials and choose “Copy summary” to generate a shareable briefing.",
+          toasts: {
+            copied: "Summary copied to clipboard.",
+            readyTitle: "Summary ready",
+            readyDescription: "Copy manually from the preview below.",
+            selectAtLeastOne: "Select at least one trial to include.",
+          },
+        },
+      },
+      guidelines: {
+        breadcrumb: "Guidelines",
+        pageTitle: "Guideline Analysis",
+        pageDescription:
+          "Polaris translates established clinical guidelines (from sources like NCCN) into actionable scorecards. This helps you see how your care plan aligns and where you might need to follow up with your doctor.",
+        empty: {
+          title: "Ready for Your Guideline Analysis",
+          description:
+            "As you add more health records, Polaris will compare your care plan against established clinical guidelines and show you how it aligns.",
+          cta: "Upload documents",
+        },
+        header: {
+          badgePending: "insight pending",
+          updated: "Updated {time}",
+          ringAverageLabel: "Average Alignment",
+          ringAverageCaption: "Average score for all: {avg}/100",
+          aligned: "aligned",
+          partial: "partial progress",
+          needsAttention: "need attention",
+        },
+        howItWorks: {
+          title: "How This Analysis Works",
+          description:
+            "We compare your documented therapies, biomarkers, and follow-up plans against the established clinical pathway for your condition. The scorecards highlight what’s on track, what’s partially complete, and which parts of the guideline may require a discussion with your doctor.",
+          badges: {
+            nccn: "NCCN-referenced",
+            sourced: "Document sourced",
+            readyToShare: "Ready to Share",
+          },
+          actions: {
+            askAssistant: "Ask the assistant",
+            askAssistantToastTitle: "Assistant ready",
+            askAssistantToastDesc:
+              "Tell the assistant which guideline to deep dive and it will draft talking points.",
+            reviewDocuments: "Review source documents",
+          },
+        },
+        card: {
+          alignmentLabel: "Guideline Alignment",
+          updated: "Updated {time}",
+          sections: {
+            summary: "Summary",
+            recommendations: "Recommendations",
+            gaps: "Gaps to address",
+            education: "Education",
+          },
+          statusPending: "status pending",
+          alignmentScore: "Alignment Score: {score} / 100",
+        },
+      },
+      marketplace: {
+        breadcrumb: "Data marketplace",
+        pageTitle: "Data contribution marketplace",
+        pageDescriptionTemplate:
+          "{name}, Polaris lets you opt into research on your terms. Review campaigns, control consent, and track payouts in one place.",
+        empty: {
+          title: "No contribution campaigns available",
+          description:
+            "You’ll see eligible research campaigns here once Polaris has enough structured data to match you.",
+          cta: "Review documents",
+        },
+        header: { matches: "{count} active matches" },
+        safety: {
+          title: "Three-step safety",
+          bullets: {
+            consent: "Consent cockpit controls every share.",
+            payout: "Transparent payout statuses.",
+            exports: "Full export history & audit trail.",
+          },
+        },
+        protection: {
+          title: "How we protect your data",
+          description:
+            "Every campaign publish the organization, reward, data types requested, and processing timeline. You can revoke consent instantly and we push payout updates to the payments queue once batches reconcile.",
+          badges: {
+            consentLogged: "Consent logged",
+            payoutTracked: "Payout tracked",
+            exportAudited: "Export audited",
+          },
+          assistant: {
+            button: "Ask Polaris assistant to review consent text",
+            toastTitle: "Need help?",
+            toastDescription:
+              "The assistant can draft questions for the research coordinator.",
+          },
+        },
+        campaigns: {
+          title: "Campaigns",
+          description:
+            "Browse eligible programs, then toggle consent whenever you need.",
+          organizationFallback: "Independent study",
+          badge: { consented: "Consented", review: "Review" },
+          rewardLabel: "Reward {amount}",
+        },
+        consent: {
+          title: "Consent cockpit",
+          description:
+            "Grant, review, or revoke access for the selected campaign. Changes take effect immediately.",
+          status: {
+            pending: "Pending review",
+            active: "Active consent",
+            revoked: "Revoked",
+          },
+          rewardLedger: {
+            title: "Reward ledger",
+            empty:
+              "No payouts recorded yet. As batches reconcile, entries will appear here.",
+            table: {
+              amount: "Amount",
+              type: "Type",
+              status: "Status",
+              notes: "Notes",
+            },
+          },
+          exports: {
+            title: "Transparency timeline",
+            empty:
+              "No exports have been performed yet. Once data is shared, you’ll see records with payment references.",
+            table: {
+              exported: "Exported",
+              dataTypes: "Data types",
+              records: "Records",
+              paymentStatus: "Payment status",
+            },
+          },
+          batches: {
+            title: "Payment batches",
+            caption: "Recent payment batches submitted for marketplace payouts",
+            table: {
+              batch: "Batch",
+              processor: "Processor",
+              items: "Items",
+              submitted: "Submitted",
+              status: "Status",
+            },
+          },
+        },
+        tips: {
+          title: "Marketplace tips",
+          description: "Stay in control with these quick reminders.",
+          entries: {
+            reviewConsent: {
+              title: "Review consent PDFs",
+              description:
+                "Each campaign links to its legally binding consent text. Polaris stores every version for audit readiness.",
+            },
+            trackPayouts: {
+              title: "Track payouts",
+              description:
+                "Pending payouts move to submitted once the payments worker enqueues the batch. We notify you in the assistant panel.",
+            },
+            controlExports: {
+              title: "Control exports",
+              description:
+                "You can download your own export history or revoke sharing at any time. Polaris updates all partners automatically.",
+            },
+          },
+        },
+      },
+      biomarkers: {
+        breadcrumb: "Biomarkers",
+        pageTitle: "Biomarker Tracking",
+        pageDescription:
+          "Track your lab results over time, see how they compare to reference ranges, and get AI-powered alerts on important changes.",
+        header: {
+          showingTemplate:
+            "Showing {biomarkers} biomarker(s) · {readings} total readings · {flagged} outside range",
+          toggleAll: "Show all",
+          toggleFlaggedOnly: "Outside Range Only",
+        },
+        empty:
+          "No results for this filter. Add your first lab result to start tracking your trends.",
+        table: {
+          biomarker: "Biomarker",
+          trend: "Trend",
+          latestValue: "Latest value",
+          referenceRange: "Reference range",
+          date: "Date",
+          status: "Status",
+        },
+        card: {
+          readingsCount: "{count} reading(s)",
+          trendAria: "Biomarker trend for {biomarker}",
+          latestValue: "Latest value",
+          referenceRange: "Reference range",
+          date: "Date",
+          status: "Status",
+        },
+        status: {
+          noRange: "No Range Set",
+          noRangeHelper: "Reference range not provided",
+          above: "Above range",
+          aboveHelper: "Target ≤ {max}",
+          below: "Below range",
+          belowHelper: "Target ≥ {min}",
+          within: "Within range",
+          withinHelper: "On target",
+        },
+        dialog: {
+          trigger: "Add reading",
+          title: "Add biomarker reading",
+          description:
+            "Log a new lab result to keep your trends up-to-date and get immediate feedback on how it compares to reference ranges.",
+          form: {
+            biomarkerLabel: "Biomarker",
+            biomarkerPlaceholder: "e.g. CA-125",
+            valueLabel: "Value",
+            unitLabel: "Unit",
+            unitPlaceholder: "mg/dL",
+            refMinLabel: "Reference Range (Min)",
+            refMaxLabel: "Reference Range (Max)",
+            optionalPlaceholder: "Optional",
+            observedLabel: "Observed on",
+            saveButton: "Save reading",
+            saving: "Saving...",
+            cancel: "Cancel",
+          },
+        },
+        toasts: {
+          saved: "Biomarker reading saved.",
+          saveError: "We couldn't save that biomarker reading. Try again.",
+          invalid: "Please review the highlighted fields.",
+        },
+      },
+
+      settings: {
+        menu: {
+          account: "Account",
+          appearance: "Appearance",
+          connections: "Connections",
+          notifications: "Notifications",
+          sessions: "Sessions",
+          password: "Password",
+        },
+        pages: {
+          account: {
+            title: "Account",
+            avatar: "Avatar",
+            clickToChange: "Click avatar to change profile picture.",
+            nameEmail: "Name & Email address",
+            currentSignIn: "Current sign in",
+            signedInAs: "You are signed in as {email}",
+            deleteAccount: "Delete account",
+            deleteDescription: "Permanently delete your account.",
+          },
+          appearance: {
+            title: "Appearance",
+            description:
+              "Customize the appearance of the app. Automatically switch between day and night themes.",
+          },
+          connections: {
+            title: "Connections",
+            description:
+              "You can connect your account to third-party services below.",
+          },
+          notifications: {
+            title: "Notifications",
+            description:
+              "Choose how Polaris should remind you about care updates.",
+            form: {
+              cardTitle: "Reminder preferences",
+              cardDescription:
+                "Configure cadence, delivery channels, and reminder times.",
+              enableLabel: "Enable reminders",
+              enableDescription:
+                "Reminders include daily digests of documents, AI summaries, and trial matches.",
+              cadenceLabel: "Cadence",
+              sendTimeLabel: "Reminder time (UTC)",
+              timezoneLabel: "Timezone",
+              timezoneFootnote:
+                "Timezone selection is stored for future localisation.",
+              channelsLabel: "Delivery channels",
+              cadenceOptions: {
+                daily: "Daily",
+                weekly: "Weekly",
+                monthly: "Monthly",
+              },
+              channelNames: { email: "Email", sms: "SMS", push: "Push" },
+              save: "Save preferences",
+              saving: "Saving...",
+            },
+            upcoming: {
+              title: "Upcoming schedule",
+              description: "Track the next planned send and recent deliveries.",
+              nextReminder: "Next reminder",
+              disabled: "Reminders are currently disabled.",
+              recentTitle: "Recent deliveries",
+              recentEmpty: "No reminder deliveries recorded yet.",
+            },
+          },
+          email: {
+            title: "Email Notifications",
+            description:
+              "Manage your email notification preferences and subscription.",
+            cardTitle: "Email Settings",
+            cardDescription:
+              "Configure how and when you receive email notifications.",
+            save: "Save Preferences",
+            saving: "Saving...",
+            enableLabel: "Enable Email Notifications",
+            enableDescription: "Receive email notifications from Polaris",
+            frequencyLabel: "Notification Frequency",
+            frequencyHelp: "Choose how often you want to receive notifications",
+            digestTimeLabel: "Digest Time",
+            digestTimeHelp: "What time would you like to receive your digest?",
+            categoriesLabel: "Notification Categories",
+            categoriesDescription:
+              "Choose which types of notifications you want to receive.",
+            frequencyOptions: {
+              instant: "Immediate",
+              daily: "Daily",
+              weekly: "Weekly",
+              never: "Never",
+            },
+            categories: {
+              appointments: {
+                name: "Appointments",
+                description:
+                  "Receive notifications about upcoming appointments",
+              },
+              documents: {
+                name: "Documents",
+                description: "Get notified when new documents are uploaded",
+              },
+              messages: {
+                name: "Messages",
+                description: "Alerts for new messages from your care team",
+              },
+              biomarkers: {
+                name: "Biomarkers",
+                description: "Notifications for biomarker results and alerts",
+              },
+              tasks: {
+                name: "Tasks & Reminders",
+                description: "Reminders for tasks and due dates",
+              },
+              system: {
+                name: "System Notifications",
+                description:
+                  "Important system updates and account notifications",
+              },
+              marketing: {
+                name: "Marketing & Updates",
+                description: "Product updates, tips, and newsletters",
+              },
+            },
+          },
+          password: {
+            title: "Password",
+            changeTitle: "Change your password",
+            changeDescription:
+              "If you have already set your password, you can update it here. If you have forgotten your password, please reset it below.",
+            resetTitle: "Reset your password",
+            resetDescription:
+              "If you have forgotten your password, you can reset it here. Alternatively, if have signed up via Github / Google and more, you can set your password here too.",
+            resetCta: "Reset password ↗",
+          },
+          sessions: {
+            title: "Sessions",
+            description:
+              "If necessary, you can sign out of all other browser sessions. Some of your recent sessions are listed below, but this list may not be complete. If you think your account has been compromised, you should also update your password.",
           },
         },
       },
@@ -4993,6 +10485,26 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
           inlineViewer: "Pemapar sebaris",
           structuredTextNotAvailable:
             "Teks berstruktur belum tersedia untuk dokumen ini. Cuba lagi pengambilan setelah OCR selesai.",
+          reviewTab: "Semakan",
+          reviewInstructions:
+            "Edit ringkasan Markdown di bawah. Perubahan akan menggantikan output Gemini yang dipaparkan pada tab Teks Penuh.",
+          reviewPlaceholder:
+            "Tambah Markdown yang telah dikemas kini untuk dibaca pesakit dan pembantu.",
+          markAsReviewed: "Tandakan sebagai disemak",
+          notReviewedYet: "Belum disemak.",
+          reviewStatusNotReviewed: "Belum disemak",
+          reviewedByCareTeam: "Disemak oleh pasukan penjagaan",
+          reprocessWithGemini: "Proses semula dengan Gemini",
+          reprocessing: "Sedang memproses semula…",
+          extractionDetails: "Butiran pengekstrakan",
+          extractionModelLabel: "Model",
+          extractionLatencyLabel: "Kelewatan",
+          extractionFileSizeLabel: "Saiz fail",
+          extractionStrategyLabel: "Strategi",
+          extractionReviewedLabel: "Status semakan",
+          manualReviewLabel: "Semakan manual",
+          geminiPdfLabel: "Gemini PDF",
+          geminiImageLabel: "Imej Gemini",
           downloadOriginal: "Muat turun asal",
           addNotePlaceholder: "Tambah nota atau pemerhatian...",
           contextOptional: "Konteks (pilihan)",
@@ -5120,6 +10632,686 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
             visitPreparation: "Visit Preparation",
             healthSummaries: "Health Summaries",
             biomarkerInsights: "Biomarker Insights",
+          },
+        },
+      },
+      messages: {
+        breadcrumb: "Messages",
+        pageTitle: "Secure Messaging",
+        pageDescriptionPatient: "Communicate securely with your support team.",
+        pageDescriptionCaregiver: "Communicate securely with your patients.",
+        threadsTitle: "Conversations",
+        emptyThreads: {
+          title: "No conversations yet",
+          descriptionPatient:
+            "Start by inviting a support team member to your care circle.",
+          descriptionCaregiver:
+            "Wait for a patient to invite you to their support team.",
+        },
+        selectThread: {
+          title: "Select a conversation",
+          description: "Choose a conversation from the list to view messages.",
+        },
+        threadItem: {
+          noMessages: "No messages yet",
+        },
+        input: {
+          label: "Type your message",
+          placeholder: "Type your message... (Cmd/Ctrl + Enter to send)",
+          shortcutHint: "Press Cmd/Ctrl + Enter to send",
+          sendAria: "Send message",
+        },
+        toasts: {
+          sent: "Message sent",
+          sentLive: "Message sent successfully",
+          sendFailed: "Failed to send message",
+        },
+      },
+      caregivers: {
+        breadcrumb: "Support Team",
+        pageTitle: "My Support Team",
+        pageDescriptionTemplate:
+          "{name}, invite family members or friends to access your health data securely. You control who sees what and can revoke access anytime.",
+        invite: {
+          title: "Invite a Support Team Member",
+          description:
+            "Send an invitation email. They'll need to create an account or sign in to accept.",
+          form: {
+            emailLabel: "Email",
+            emailPlaceholder: "support@example.com",
+            relationshipLabel: "Relationship (optional)",
+            relationshipPlaceholder: "Mom, spouse, friend…",
+            sendButton: "Send Invitation",
+          },
+        },
+        empty: {
+          title: "No support team members yet",
+          description:
+            "Invite someone to support you by sharing your health data securely.",
+        },
+        active: {
+          title: "Active Support Team ({count})",
+          description:
+            "These support team members have accepted and can access your data.",
+        },
+        pending: {
+          title: "Pending Invitations ({count})",
+          description:
+            "Waiting for support team members to accept their invitations.",
+        },
+        revoked: {
+          title: "Revoked Access ({count})",
+          description: "These support team members no longer have access.",
+        },
+        card: {
+          access: {
+            canEditTitle: "Can edit data",
+            canEditDescription: "This member can add or modify your data.",
+            viewOnlyTitle: "View-only access",
+            viewOnlyDescription:
+              "This member can view updates but can’t edit them.",
+            editToggleLabel: "Edit rights",
+            editToggleAriaEnable: "Enable edit rights for {name}",
+            editToggleAriaDisable: "Disable edit rights for {name}",
+          },
+          meta: {
+            invited: "Invited {time}",
+            accepted: "Accepted {time}",
+            revoked: "Revoked {time}",
+          },
+          revokeButton: "Revoke Access",
+          sendingInvitation: "Sending invitation...",
+          pending: "pending",
+          status: {
+            pending: "Pending",
+            accepted: "Accepted",
+            revoked: "Revoked",
+          },
+        },
+        toasts: {
+          inviteSent: "Invitation sent",
+          accessRevoked: "Access revoked",
+          permissionsUpdated: "Support team permissions updated",
+        },
+      },
+      patients: {
+        breadcrumb: "My Patients",
+        pageTitle: "My Patients",
+        pageDescriptionTemplate:
+          "{name}, you have secure access to the health data of patients who have invited you. You can view their health records and communicate via secure messaging.",
+        empty: {
+          title: "No patients yet",
+          description:
+            "Wait for a patient to invite you to their support team. Once they accept, you'll see them here.",
+        },
+        active: {
+          title: "Active Patients ({count})",
+          description:
+            "You have access to these patients' health data and messaging.",
+        },
+        pending: {
+          title: "Pending Invitations ({count})",
+          description:
+            "These patients have invited you but you haven't accepted yet.",
+        },
+        card: {
+          relationshipPrefix: "Relationship: {relationship}",
+          status: {
+            pending: "Pending",
+            accepted: "Accepted",
+            revoked: "Revoked",
+          },
+          meta: { invited: "Invited {time}", accepted: "Accepted {time}" },
+          actions: {
+            message: "Message",
+            acceptInvitation: "Accept Invitation",
+          },
+          pending: "pending",
+        },
+      },
+      timeline: {
+        breadcrumb: "Timeline",
+        pageTitle: "Your Health Timeline",
+        pageDescription:
+          "A chronological view of your health journey, including key events, documents, and milestones.",
+        filters: {
+          label: "Filter timeline events",
+          placeholder: "Filter by event type",
+          allEvents: "All events",
+        },
+        views: { enhanced: "Enhanced View", classic: "Classic View" },
+        showingCount: "Showing {filtered} of {total} events.",
+        actions: { print: "Print Timeline", exportCsv: "Export CSV" },
+        empty:
+          "No events match this filter. Your timeline will build automatically as you add documents and other health information.",
+        group: { unscheduled: "Unscheduled" },
+        event: { sourceLinked: "Source: Linked Document" },
+        csv: {
+          headers: {
+            date: "Date",
+            type: "Type",
+            title: "Title",
+            description: "Description",
+            documentId: "Document ID",
+          },
+        },
+      },
+      selfReports: {
+        breadcrumb: "Self reports",
+        pageTitle: "Self-reported notes",
+        pageDescription:
+          "Daily symptoms, wellbeing updates, and patient-entered notes.",
+        filter: {
+          label: "Filter self reports",
+          placeholder: "Filter by category",
+          all: "All categories",
+        },
+        empty:
+          "No self reports available for this filter. Add a new note to keep the assistant in the loop.",
+        list: { symptom: "Symptom: {value}", severity: "Severity: {value}" },
+        dialog: {
+          trigger: "Add note",
+          title: "Add self report",
+          description:
+            "Log a quick update so the assistant and your care team can monitor trends between visits.",
+          form: {
+            categoryLabel: "Category",
+            categoryPlaceholder: "e.g. symptom, mood",
+            recordedLabel: "Recorded on",
+            symptomLabel: "Symptom (optional)",
+            symptomPlaceholder: "What changed?",
+            severityLabel: "Severity",
+            severityPlaceholder: "Select severity",
+            notesLabel: "Notes",
+            notesPlaceholder:
+              "Share what you noticed, how you feel, or anything worth flagging.",
+            saveButton: "Save note",
+            saving: "Saving...",
+            cancel: "Cancel",
+          },
+        },
+        toasts: {
+          saved: "Self report captured.",
+          saveError: "We couldn't save that note. Please try again.",
+          invalid: "Check the highlighted fields and try again.",
+        },
+      },
+      trials: {
+        breadcrumb: "Trials",
+        pageTitle: "Clinical Trial Discovery",
+        pageDescriptionTemplate:
+          "{name}, these matches blend Polaris recommendations with deep research. Walk through eligibility, apply filters, and create a summary you can share confidently.",
+        empty: {
+          title: "Finding Your Trial Matches",
+          description:
+            "As Polaris analyzes your health records, potential clinical trials that match your unique profile will appear here.",
+          ctaLabel: "Return to documents",
+        },
+        wizard: {
+          eligibility: {
+            title: "Assess Eligibility",
+            description:
+              "Review your top matches and see how your profile aligns.",
+          },
+          filters: {
+            title: "Filter & Shortlist",
+            description:
+              "Use filters like location and trial phase to narrow your list.",
+          },
+          share: {
+            title: "Share Summary",
+            description:
+              "Generate a shareable summary for your doctor or support team.",
+          },
+        },
+        hero: {
+          title: "Clinical Trial Discovery Wizard",
+          descriptionTemplate:
+            "{name}, these matches blend Polaris recommendations with deep research. Walk through eligibility, apply filters, and create a summary you can share confidently.",
+        },
+        eligibility: {
+          headerTitle: "Your Top Matches",
+          headerDescriptionTemplate:
+            "Polaris analyzed {total} trials and highlighted these strong matches based on your unique health profile.",
+          continueToFilters: "Continue to filters",
+          labels: {
+            location: "Location",
+            score: "Score",
+            matchedCriteria: "Matched criteria",
+            noCriteria: "No criteria listed",
+            nextSteps: "Next Steps / Missing Info",
+            nothingOutstanding: "Nothing outstanding",
+            matchedOn: "Matched {time}",
+          },
+          infoTitle: "How Polaris Scores Your Matches",
+          infoDescription:
+            "Our scoring considers your biomarkers, condition stage, prior therapies, and location. Trials with a high score are often a strong fit and may require only a few more details to confirm eligibility.",
+          badge: {
+            recommendation: "Polaris recommendation",
+            research: "Deep research",
+          },
+          statusUnknown: "Status unknown",
+        },
+        filters: {
+          headerTitle: "Filter & Shortlist",
+          subtextTemplate:
+            "Showing {shown} of {total} matches. Select trials you want to include in your shareable summary.",
+          actions: {
+            selectAllFiltered: "Select All Filtered",
+            clearSelection: "Clear selection",
+            continueToShare: "Continue to share",
+          },
+          groups: {
+            location: "Location",
+            decision: "Decision",
+            status: "Status",
+            all: "All",
+          },
+          card: {
+            sourceRecommendation: "Recommendation",
+            sourceResearch: "Deep research",
+            statusUnknown: "Status unknown",
+            phasePrefix: "Phase {phase}",
+            remote: "Remote",
+            scoreLabel: "Score {score}",
+            includeInSummary: "Include in summary",
+            selected: "Selected",
+            addToSummary: "Add to summary",
+          },
+          empty:
+            "No trials match the current filters. Try broadening the criteria.",
+        },
+        share: {
+          headerTitle: "Shareable Summary",
+          headerDescription:
+            "Select which trials to highlight and generate a clipboard-ready briefing for support team members or clinicians.",
+          actions: {
+            back: "Back",
+            preparing: "Preparing…",
+            copySummary: "Copy summary ({count})",
+          },
+          info: {
+            title: "Why Share This Summary?",
+            description:
+              "This summary bundles trial highlights, eligibility scores, and key details so your care team can act quickly. You can also give this summary to the Polaris Assistant to get help with next steps.",
+            openAssistant: "Open assistant workspace",
+          },
+          selectedTrials: "Selected trials",
+          adjustFilters:
+            "Adjust filters to see trials you can include in the summary.",
+          summaryPreview: "Summary preview",
+          readyBadge: "Ready to share",
+          placeholder:
+            "Select trials and choose “Copy summary” to generate a shareable briefing.",
+          toasts: {
+            copied: "Summary copied to clipboard.",
+            readyTitle: "Summary ready",
+            readyDescription: "Copy manually from the preview below.",
+            selectAtLeastOne: "Select at least one trial to include.",
+          },
+        },
+      },
+      guidelines: {
+        breadcrumb: "Guidelines",
+        pageTitle: "Guideline Analysis",
+        pageDescription:
+          "Polaris translates established clinical guidelines (from sources like NCCN) into actionable scorecards. This helps you see how your care plan aligns and where you might need to follow up with your doctor.",
+        empty: {
+          title: "Ready for Your Guideline Analysis",
+          description:
+            "As you add more health records, Polaris will compare your care plan against established clinical guidelines and show you how it aligns.",
+          cta: "Upload documents",
+        },
+        header: {
+          badgePending: "insight pending",
+          updated: "Updated {time}",
+          ringAverageLabel: "Average Alignment",
+          ringAverageCaption: "Average score for all: {avg}/100",
+          aligned: "aligned",
+          partial: "partial progress",
+          needsAttention: "need attention",
+        },
+        howItWorks: {
+          title: "How This Analysis Works",
+          description:
+            "We compare your documented therapies, biomarkers, and follow-up plans against the established clinical pathway for your condition. The scorecards highlight what’s on track, what’s partially complete, and which parts of the guideline may require a discussion with your doctor.",
+          badges: {
+            nccn: "NCCN-referenced",
+            sourced: "Document sourced",
+            readyToShare: "Ready to Share",
+          },
+          actions: {
+            askAssistant: "Ask the assistant",
+            askAssistantToastTitle: "Assistant ready",
+            askAssistantToastDesc:
+              "Tell the assistant which guideline to deep dive and it will draft talking points.",
+            reviewDocuments: "Review source documents",
+          },
+        },
+        card: {
+          alignmentLabel: "Guideline Alignment",
+          updated: "Updated {time}",
+          sections: {
+            summary: "Summary",
+            recommendations: "Recommendations",
+            gaps: "Gaps to address",
+            education: "Education",
+          },
+          statusPending: "status pending",
+          alignmentScore: "Alignment Score: {score} / 100",
+        },
+      },
+      marketplace: {
+        breadcrumb: "Data marketplace",
+        pageTitle: "Data contribution marketplace",
+        pageDescriptionTemplate:
+          "{name}, Polaris lets you opt into research on your terms. Review campaigns, control consent, and track payouts in one place.",
+        empty: {
+          title: "No contribution campaigns available",
+          description:
+            "You’ll see eligible research campaigns here once Polaris has enough structured data to match you.",
+          cta: "Review documents",
+        },
+        header: { matches: "{count} active matches" },
+        safety: {
+          title: "Three-step safety",
+          bullets: {
+            consent: "Consent cockpit controls every share.",
+            payout: "Transparent payout statuses.",
+            exports: "Full export history & audit trail.",
+          },
+        },
+        protection: {
+          title: "How we protect your data",
+          description:
+            "Every campaign publish the organization, reward, data types requested, and processing timeline. You can revoke consent instantly and we push payout updates to the payments queue once batches reconcile.",
+          badges: {
+            consentLogged: "Consent logged",
+            payoutTracked: "Payout tracked",
+            exportAudited: "Export audited",
+          },
+          assistant: {
+            button: "Ask Polaris assistant to review consent text",
+            toastTitle: "Need help?",
+            toastDescription:
+              "The assistant can draft questions for the research coordinator.",
+          },
+        },
+        campaigns: {
+          title: "Campaigns",
+          description:
+            "Browse eligible programs, then toggle consent whenever you need.",
+          organizationFallback: "Independent study",
+          badge: { consented: "Consented", review: "Review" },
+          rewardLabel: "Reward {amount}",
+        },
+        consent: {
+          title: "Consent cockpit",
+          description:
+            "Grant, review, or revoke access for the selected campaign. Changes take effect immediately.",
+          status: {
+            pending: "Pending review",
+            active: "Active consent",
+            revoked: "Revoked",
+          },
+          rewardLedger: {
+            title: "Reward ledger",
+            empty:
+              "No payouts recorded yet. As batches reconcile, entries will appear here.",
+            table: {
+              amount: "Amount",
+              type: "Type",
+              status: "Status",
+              notes: "Notes",
+            },
+          },
+          exports: {
+            title: "Transparency timeline",
+            empty:
+              "No exports have been performed yet. Once data is shared, you’ll see records with payment references.",
+            table: {
+              exported: "Exported",
+              dataTypes: "Data types",
+              records: "Records",
+              paymentStatus: "Payment status",
+            },
+          },
+          batches: {
+            title: "Payment batches",
+            caption: "Recent payment batches submitted for marketplace payouts",
+            table: {
+              batch: "Batch",
+              processor: "Processor",
+              items: "Items",
+              submitted: "Submitted",
+              status: "Status",
+            },
+          },
+        },
+        tips: {
+          title: "Marketplace tips",
+          description: "Stay in control with these quick reminders.",
+          entries: {
+            reviewConsent: {
+              title: "Review consent PDFs",
+              description:
+                "Each campaign links to its legally binding consent text. Polaris stores every version for audit readiness.",
+            },
+            trackPayouts: {
+              title: "Track payouts",
+              description:
+                "Pending payouts move to submitted once the payments worker enqueues the batch. We notify you in the assistant panel.",
+            },
+            controlExports: {
+              title: "Control exports",
+              description:
+                "You can download your own export history or revoke sharing at any time. Polaris updates all partners automatically.",
+            },
+          },
+        },
+      },
+      biomarkers: {
+        breadcrumb: "Biomarkers",
+        pageTitle: "Biomarker Tracking",
+        pageDescription:
+          "Track your lab results over time, see how they compare to reference ranges, and get AI-powered alerts on important changes.",
+        header: {
+          showingTemplate:
+            "Showing {biomarkers} biomarker(s) · {readings} total readings · {flagged} outside range",
+          toggleAll: "Show all",
+          toggleFlaggedOnly: "Outside Range Only",
+        },
+        empty:
+          "No results for this filter. Add your first lab result to start tracking your trends.",
+        table: {
+          biomarker: "Biomarker",
+          trend: "Trend",
+          latestValue: "Latest value",
+          referenceRange: "Reference range",
+          date: "Date",
+          status: "Status",
+        },
+        card: {
+          readingsCount: "{count} reading(s)",
+          trendAria: "Biomarker trend for {biomarker}",
+          latestValue: "Latest value",
+          referenceRange: "Reference range",
+          date: "Date",
+          status: "Status",
+        },
+        status: {
+          noRange: "No Range Set",
+          noRangeHelper: "Reference range not provided",
+          above: "Above range",
+          aboveHelper: "Target ≤ {max}",
+          below: "Below range",
+          belowHelper: "Target ≥ {min}",
+          within: "Within range",
+          withinHelper: "On target",
+        },
+        dialog: {
+          trigger: "Add reading",
+          title: "Add biomarker reading",
+          description:
+            "Log a new lab result to keep your trends up-to-date and get immediate feedback on how it compares to reference ranges.",
+          form: {
+            biomarkerLabel: "Biomarker",
+            biomarkerPlaceholder: "e.g. CA-125",
+            valueLabel: "Value",
+            unitLabel: "Unit",
+            unitPlaceholder: "mg/dL",
+            refMinLabel: "Reference Range (Min)",
+            refMaxLabel: "Reference Range (Max)",
+            optionalPlaceholder: "Optional",
+            observedLabel: "Observed on",
+            saveButton: "Save reading",
+            saving: "Saving...",
+            cancel: "Cancel",
+          },
+        },
+        toasts: {
+          saved: "Biomarker reading saved.",
+          saveError: "We couldn't save that biomarker reading. Try again.",
+          invalid: "Please review the highlighted fields.",
+        },
+      },
+
+      settings: {
+        menu: {
+          account: "Account",
+          appearance: "Appearance",
+          connections: "Connections",
+          notifications: "Notifications",
+          sessions: "Sessions",
+          password: "Password",
+        },
+        pages: {
+          account: {
+            title: "Account",
+            avatar: "Avatar",
+            clickToChange: "Click avatar to change profile picture.",
+            nameEmail: "Name & Email address",
+            currentSignIn: "Current sign in",
+            signedInAs: "You are signed in as {email}",
+            deleteAccount: "Delete account",
+            deleteDescription: "Permanently delete your account.",
+          },
+          appearance: {
+            title: "Appearance",
+            description:
+              "Customize the appearance of the app. Automatically switch between day and night themes.",
+          },
+          connections: {
+            title: "Connections",
+            description:
+              "You can connect your account to third-party services below.",
+          },
+          notifications: {
+            title: "Notifications",
+            description:
+              "Choose how Polaris should remind you about care updates.",
+            form: {
+              cardTitle: "Reminder preferences",
+              cardDescription:
+                "Configure cadence, delivery channels, and reminder times.",
+              enableLabel: "Enable reminders",
+              enableDescription:
+                "Reminders include daily digests of documents, AI summaries, and trial matches.",
+              cadenceLabel: "Cadence",
+              sendTimeLabel: "Reminder time (UTC)",
+              timezoneLabel: "Timezone",
+              timezoneFootnote:
+                "Timezone selection is stored for future localisation.",
+              channelsLabel: "Delivery channels",
+              cadenceOptions: {
+                daily: "Daily",
+                weekly: "Weekly",
+                monthly: "Monthly",
+              },
+              channelNames: { email: "Email", sms: "SMS", push: "Push" },
+              save: "Save preferences",
+              saving: "Saving...",
+            },
+            upcoming: {
+              title: "Upcoming schedule",
+              description: "Track the next planned send and recent deliveries.",
+              nextReminder: "Next reminder",
+              disabled: "Reminders are currently disabled.",
+              recentTitle: "Recent deliveries",
+              recentEmpty: "No reminder deliveries recorded yet.",
+            },
+          },
+          email: {
+            title: "Email Notifications",
+            description:
+              "Manage your email notification preferences and subscription.",
+            cardTitle: "Email Settings",
+            cardDescription:
+              "Configure how and when you receive email notifications.",
+            save: "Save Preferences",
+            saving: "Saving...",
+            enableLabel: "Enable Email Notifications",
+            enableDescription: "Receive email notifications from Polaris",
+            frequencyLabel: "Notification Frequency",
+            frequencyHelp: "Choose how often you want to receive notifications",
+            digestTimeLabel: "Digest Time",
+            digestTimeHelp: "What time would you like to receive your digest?",
+            categoriesLabel: "Notification Categories",
+            categoriesDescription:
+              "Choose which types of notifications you want to receive.",
+            frequencyOptions: {
+              instant: "Immediate",
+              daily: "Daily",
+              weekly: "Weekly",
+              never: "Never",
+            },
+            categories: {
+              appointments: {
+                name: "Appointments",
+                description:
+                  "Receive notifications about upcoming appointments",
+              },
+              documents: {
+                name: "Documents",
+                description: "Get notified when new documents are uploaded",
+              },
+              messages: {
+                name: "Messages",
+                description: "Alerts for new messages from your care team",
+              },
+              biomarkers: {
+                name: "Biomarkers",
+                description: "Notifications for biomarker results and alerts",
+              },
+              tasks: {
+                name: "Tasks & Reminders",
+                description: "Reminders for tasks and due dates",
+              },
+              system: {
+                name: "System Notifications",
+                description:
+                  "Important system updates and account notifications",
+              },
+              marketing: {
+                name: "Marketing & Updates",
+                description: "Product updates, tips, and newsletters",
+              },
+            },
+          },
+          password: {
+            title: "Password",
+            changeTitle: "Change your password",
+            changeDescription:
+              "If you have already set your password, you can update it here. If you have forgotten your password, please reset it below.",
+            resetTitle: "Reset your password",
+            resetDescription:
+              "If you have forgotten your password, you can reset it here. Alternatively, if have signed up via Github / Google and more, you can set your password here too.",
+            resetCta: "Reset password ↗",
+          },
+          sessions: {
+            title: "Sessions",
+            description:
+              "If necessary, you can sign out of all other browser sessions. Some of your recent sessions are listed below, but this list may not be complete. If you think your account has been compromised, you should also update your password.",
           },
         },
       },
@@ -5557,6 +11749,25 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
           inlineViewer: "โปรแกรมดูในหน้า",
           structuredTextNotAvailable:
             "ยังไม่มีข้อความที่มีโครงสร้างสำหรับเอกสารนี้ ลองนำเข้าอีกครั้งหลังจาก OCR เสร็จสิ้น",
+          reviewTab: "ตรวจทาน",
+          reviewInstructions:
+            "แก้ไขสรุป Markdown ด้านล่าง การเปลี่ยนแปลงจะเข้ามาแทนที่ผลลัพธ์ของ Gemini ที่แสดงในแท็บข้อความเต็ม",
+          reviewPlaceholder: "เพิ่ม Markdown ที่จัดรูปแบบเรียบร้อยเพื่อให้ผู้ป่วยและผู้ช่วยอ่าน",
+          markAsReviewed: "ทำเครื่องหมายว่ารีวิวแล้ว",
+          notReviewedYet: "ยังไม่ได้รีวิว",
+          reviewStatusNotReviewed: "ยังไม่รีวิว",
+          reviewedByCareTeam: "ทีมดูแลได้รีวิวแล้ว",
+          reprocessWithGemini: "ประมวลผลใหม่ด้วย Gemini",
+          reprocessing: "กำลังประมวลผลใหม่…",
+          extractionDetails: "รายละเอียดการดึงข้อมูล",
+          extractionModelLabel: "โมเดล",
+          extractionLatencyLabel: "เวลาแฝง",
+          extractionFileSizeLabel: "ขนาดไฟล์",
+          extractionStrategyLabel: "กลยุทธ์",
+          extractionReviewedLabel: "สถานะการรีวิว",
+          manualReviewLabel: "รีวิวด้วยตนเอง",
+          geminiPdfLabel: "Gemini PDF",
+          geminiImageLabel: "ภาพ Gemini",
           downloadOriginal: "ดาวน์โหลดต้นฉบับ",
           addNotePlaceholder: "เพิ่มบันทึกหรือข้อสังเกต...",
           contextOptional: "บริบท (ไม่บังคับ)",
@@ -5678,6 +11889,685 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
             visitPreparation: "Visit Preparation",
             healthSummaries: "Health Summaries",
             biomarkerInsights: "Biomarker Insights",
+          },
+        },
+      },
+      messages: {
+        breadcrumb: "Messages",
+        pageTitle: "Secure Messaging",
+        pageDescriptionPatient: "Communicate securely with your support team.",
+        pageDescriptionCaregiver: "Communicate securely with your patients.",
+        threadsTitle: "Conversations",
+        emptyThreads: {
+          title: "No conversations yet",
+          descriptionPatient:
+            "Start by inviting a support team member to your care circle.",
+          descriptionCaregiver:
+            "Wait for a patient to invite you to their support team.",
+        },
+        selectThread: {
+          title: "Select a conversation",
+          description: "Choose a conversation from the list to view messages.",
+        },
+        threadItem: {
+          noMessages: "No messages yet",
+        },
+        input: {
+          label: "Type your message",
+          placeholder: "Type your message... (Cmd/Ctrl + Enter to send)",
+          shortcutHint: "Press Cmd/Ctrl + Enter to send",
+          sendAria: "Send message",
+        },
+        toasts: {
+          sent: "Message sent",
+          sentLive: "Message sent successfully",
+          sendFailed: "Failed to send message",
+        },
+      },
+      caregivers: {
+        breadcrumb: "Support Team",
+        pageTitle: "My Support Team",
+        pageDescriptionTemplate:
+          "{name}, invite family members or friends to access your health data securely. You control who sees what and can revoke access anytime.",
+        invite: {
+          title: "Invite a Support Team Member",
+          description:
+            "Send an invitation email. They'll need to create an account or sign in to accept.",
+          form: {
+            emailLabel: "Email",
+            emailPlaceholder: "support@example.com",
+            relationshipLabel: "Relationship (optional)",
+            relationshipPlaceholder: "Mom, spouse, friend…",
+            sendButton: "Send Invitation",
+          },
+        },
+        empty: {
+          title: "No support team members yet",
+          description:
+            "Invite someone to support you by sharing your health data securely.",
+        },
+        active: {
+          title: "Active Support Team ({count})",
+          description:
+            "These support team members have accepted and can access your data.",
+        },
+        pending: {
+          title: "Pending Invitations ({count})",
+          description:
+            "Waiting for support team members to accept their invitations.",
+        },
+        revoked: {
+          title: "Revoked Access ({count})",
+        },
+        card: {
+          access: {
+            canEditTitle: "Can edit data",
+            canEditDescription: "This member can add or modify your data.",
+            viewOnlyTitle: "View-only access",
+            viewOnlyDescription:
+              "This member can view updates but can’t edit them.",
+            editToggleLabel: "Edit rights",
+            editToggleAriaEnable: "Enable edit rights for {name}",
+            editToggleAriaDisable: "Disable edit rights for {name}",
+          },
+          meta: {
+            invited: "Invited {time}",
+            accepted: "Accepted {time}",
+            revoked: "Revoked {time}",
+          },
+          revokeButton: "Revoke Access",
+          sendingInvitation: "Sending invitation...",
+          pending: "pending",
+          status: {
+            pending: "Pending",
+            accepted: "Accepted",
+            revoked: "Revoked",
+          },
+        },
+        toasts: {
+          inviteSent: "Invitation sent",
+          accessRevoked: "Access revoked",
+          permissionsUpdated: "Support team permissions updated",
+        },
+      },
+      patients: {
+        breadcrumb: "My Patients",
+        pageTitle: "My Patients",
+        pageDescriptionTemplate:
+          "{name}, you have secure access to the health data of patients who have invited you. You can view their health records and communicate via secure messaging.",
+        empty: {
+          title: "No patients yet",
+          description:
+            "Wait for a patient to invite you to their support team. Once they accept, you'll see them here.",
+        },
+        active: {
+          title: "Active Patients ({count})",
+          description:
+            "You have access to these patients' health data and messaging.",
+        },
+        pending: {
+          title: "Pending Invitations ({count})",
+          description:
+            "These patients have invited you but you haven't accepted yet.",
+        },
+        card: {
+          relationshipPrefix: "Relationship: {relationship}",
+          status: {
+            pending: "Pending",
+            accepted: "Accepted",
+            revoked: "Revoked",
+          },
+          meta: { invited: "Invited {time}", accepted: "Accepted {time}" },
+          actions: {
+            message: "Message",
+            acceptInvitation: "Accept Invitation",
+          },
+          pending: "pending",
+        },
+      },
+      timeline: {
+        breadcrumb: "Timeline",
+        pageTitle: "Your Health Timeline",
+        pageDescription:
+          "A chronological view of your health journey, including key events, documents, and milestones.",
+        filters: {
+          label: "Filter timeline events",
+          placeholder: "Filter by event type",
+          allEvents: "All events",
+        },
+        views: { enhanced: "Enhanced View", classic: "Classic View" },
+        showingCount: "Showing {filtered} of {total} events.",
+        actions: { print: "Print Timeline", exportCsv: "Export CSV" },
+        empty:
+          "No events match this filter. Your timeline will build automatically as you add documents and other health information.",
+        group: { unscheduled: "Unscheduled" },
+        event: { sourceLinked: "Source: Linked Document" },
+        csv: {
+          headers: {
+            date: "Date",
+            type: "Type",
+            title: "Title",
+            description: "Description",
+            documentId: "Document ID",
+          },
+        },
+      },
+      selfReports: {
+        breadcrumb: "Self reports",
+        pageTitle: "Self-reported notes",
+        pageDescription:
+          "Daily symptoms, wellbeing updates, and patient-entered notes.",
+        filter: {
+          label: "Filter self reports",
+          placeholder: "Filter by category",
+          all: "All categories",
+        },
+        empty:
+          "No self reports available for this filter. Add a new note to keep the assistant in the loop.",
+        list: { symptom: "Symptom: {value}", severity: "Severity: {value}" },
+        dialog: {
+          trigger: "Add note",
+          title: "Add self report",
+          description:
+            "Log a quick update so the assistant and your care team can monitor trends between visits.",
+          form: {
+            categoryLabel: "Category",
+            categoryPlaceholder: "e.g. symptom, mood",
+            recordedLabel: "Recorded on",
+            symptomLabel: "Symptom (optional)",
+            symptomPlaceholder: "What changed?",
+            severityLabel: "Severity",
+            severityPlaceholder: "Select severity",
+            notesLabel: "Notes",
+            notesPlaceholder:
+              "Share what you noticed, how you feel, or anything worth flagging.",
+            saveButton: "Save note",
+            saving: "Saving...",
+            cancel: "Cancel",
+          },
+        },
+        toasts: {
+          saved: "Self report captured.",
+          saveError: "We couldn't save that note. Please try again.",
+          invalid: "Check the highlighted fields and try again.",
+        },
+      },
+      trials: {
+        breadcrumb: "Trials",
+        pageTitle: "Clinical Trial Discovery",
+        pageDescriptionTemplate:
+          "{name}, these matches blend Polaris recommendations with deep research. Walk through eligibility, apply filters, and create a summary you can share confidently.",
+        empty: {
+          title: "Finding Your Trial Matches",
+          description:
+            "As Polaris analyzes your health records, potential clinical trials that match your unique profile will appear here.",
+          ctaLabel: "Return to documents",
+        },
+        wizard: {
+          eligibility: {
+            title: "Assess Eligibility",
+            description:
+              "Review your top matches and see how your profile aligns.",
+          },
+          filters: {
+            title: "Filter & Shortlist",
+            description:
+              "Use filters like location and trial phase to narrow your list.",
+          },
+          share: {
+            title: "Share Summary",
+            description:
+              "Generate a shareable summary for your doctor or support team.",
+          },
+        },
+        hero: {
+          title: "Clinical Trial Discovery Wizard",
+          descriptionTemplate:
+            "{name}, these matches blend Polaris recommendations with deep research. Walk through eligibility, apply filters, and create a summary you can share confidently.",
+        },
+        eligibility: {
+          headerTitle: "Your Top Matches",
+          headerDescriptionTemplate:
+            "Polaris analyzed {total} trials and highlighted these strong matches based on your unique health profile.",
+          continueToFilters: "Continue to filters",
+          labels: {
+            location: "Location",
+            score: "Score",
+            matchedCriteria: "Matched criteria",
+            noCriteria: "No criteria listed",
+            nextSteps: "Next Steps / Missing Info",
+            nothingOutstanding: "Nothing outstanding",
+            matchedOn: "Matched {time}",
+          },
+          infoTitle: "How Polaris Scores Your Matches",
+          infoDescription:
+            "Our scoring considers your biomarkers, condition stage, prior therapies, and location. Trials with a high score are often a strong fit and may require only a few more details to confirm eligibility.",
+          badge: {
+            recommendation: "Polaris recommendation",
+            research: "Deep research",
+          },
+          statusUnknown: "Status unknown",
+        },
+        filters: {
+          headerTitle: "Filter & Shortlist",
+          subtextTemplate:
+            "Showing {shown} of {total} matches. Select trials you want to include in your shareable summary.",
+          actions: {
+            selectAllFiltered: "Select All Filtered",
+            clearSelection: "Clear selection",
+            continueToShare: "Continue to share",
+          },
+          groups: {
+            location: "Location",
+            decision: "Decision",
+            status: "Status",
+            all: "All",
+          },
+          card: {
+            sourceRecommendation: "Recommendation",
+            sourceResearch: "Deep research",
+            statusUnknown: "Status unknown",
+            phasePrefix: "Phase {phase}",
+            remote: "Remote",
+            scoreLabel: "Score {score}",
+            includeInSummary: "Include in summary",
+            selected: "Selected",
+            addToSummary: "Add to summary",
+          },
+          empty:
+            "No trials match the current filters. Try broadening the criteria.",
+        },
+        share: {
+          headerTitle: "Shareable Summary",
+          headerDescription:
+            "Select which trials to highlight and generate a clipboard-ready briefing for support team members or clinicians.",
+          actions: {
+            back: "Back",
+            preparing: "Preparing…",
+            copySummary: "Copy summary ({count})",
+          },
+          info: {
+            title: "Why Share This Summary?",
+            description:
+              "This summary bundles trial highlights, eligibility scores, and key details so your care team can act quickly. You can also give this summary to the Polaris Assistant to get help with next steps.",
+            openAssistant: "Open assistant workspace",
+          },
+          selectedTrials: "Selected trials",
+          adjustFilters:
+            "Adjust filters to see trials you can include in the summary.",
+          summaryPreview: "Summary preview",
+          readyBadge: "Ready to share",
+          placeholder:
+            "Select trials and choose “Copy summary” to generate a shareable briefing.",
+          toasts: {
+            copied: "Summary copied to clipboard.",
+            readyTitle: "Summary ready",
+            readyDescription: "Copy manually from the preview below.",
+            selectAtLeastOne: "Select at least one trial to include.",
+          },
+        },
+      },
+      guidelines: {
+        breadcrumb: "Guidelines",
+        pageTitle: "Guideline Analysis",
+        pageDescription:
+          "Polaris translates established clinical guidelines (from sources like NCCN) into actionable scorecards. This helps you see how your care plan aligns and where you might need to follow up with your doctor.",
+        empty: {
+          title: "Ready for Your Guideline Analysis",
+          description:
+            "As you add more health records, Polaris will compare your care plan against established clinical guidelines and show you how it aligns.",
+          cta: "Upload documents",
+        },
+        header: {
+          badgePending: "insight pending",
+          updated: "Updated {time}",
+          ringAverageLabel: "Average Alignment",
+          ringAverageCaption: "Average score for all: {avg}/100",
+          aligned: "aligned",
+          partial: "partial progress",
+          needsAttention: "need attention",
+        },
+        howItWorks: {
+          title: "How This Analysis Works",
+          description:
+            "We compare your documented therapies, biomarkers, and follow-up plans against the established clinical pathway for your condition. The scorecards highlight what’s on track, what’s partially complete, and which parts of the guideline may require a discussion with your doctor.",
+          badges: {
+            nccn: "NCCN-referenced",
+            sourced: "Document sourced",
+            readyToShare: "Ready to Share",
+          },
+          actions: {
+            askAssistant: "Ask the assistant",
+            askAssistantToastTitle: "Assistant ready",
+            askAssistantToastDesc:
+              "Tell the assistant which guideline to deep dive and it will draft talking points.",
+            reviewDocuments: "Review source documents",
+          },
+        },
+        card: {
+          alignmentLabel: "Guideline Alignment",
+          updated: "Updated {time}",
+          sections: {
+            summary: "Summary",
+            recommendations: "Recommendations",
+            gaps: "Gaps to address",
+            education: "Education",
+          },
+          statusPending: "status pending",
+          alignmentScore: "Alignment Score: {score} / 100",
+        },
+      },
+      marketplace: {
+        breadcrumb: "Data marketplace",
+        pageTitle: "Data contribution marketplace",
+        pageDescriptionTemplate:
+          "{name}, Polaris lets you opt into research on your terms. Review campaigns, control consent, and track payouts in one place.",
+        empty: {
+          title: "No contribution campaigns available",
+          description:
+            "You’ll see eligible research campaigns here once Polaris has enough structured data to match you.",
+          cta: "Review documents",
+        },
+        header: { matches: "{count} active matches" },
+        safety: {
+          title: "Three-step safety",
+          bullets: {
+            consent: "Consent cockpit controls every share.",
+            payout: "Transparent payout statuses.",
+            exports: "Full export history & audit trail.",
+          },
+        },
+        protection: {
+          title: "How we protect your data",
+          description:
+            "Every campaign publish the organization, reward, data types requested, and processing timeline. You can revoke consent instantly and we push payout updates to the payments queue once batches reconcile.",
+          badges: {
+            consentLogged: "Consent logged",
+            payoutTracked: "Payout tracked",
+            exportAudited: "Export audited",
+          },
+          assistant: {
+            button: "Ask Polaris assistant to review consent text",
+            toastTitle: "Need help?",
+            toastDescription:
+              "The assistant can draft questions for the research coordinator.",
+          },
+        },
+        campaigns: {
+          title: "Campaigns",
+          description:
+            "Browse eligible programs, then toggle consent whenever you need.",
+          organizationFallback: "Independent study",
+          badge: { consented: "Consented", review: "Review" },
+          rewardLabel: "Reward {amount}",
+        },
+        consent: {
+          title: "Consent cockpit",
+          description:
+            "Grant, review, or revoke access for the selected campaign. Changes take effect immediately.",
+          status: {
+            pending: "Pending review",
+            active: "Active consent",
+            revoked: "Revoked",
+          },
+          rewardLedger: {
+            title: "Reward ledger",
+            empty:
+              "No payouts recorded yet. As batches reconcile, entries will appear here.",
+            table: {
+              amount: "Amount",
+              type: "Type",
+              status: "Status",
+              notes: "Notes",
+            },
+          },
+          exports: {
+            title: "Transparency timeline",
+            empty:
+              "No exports have been performed yet. Once data is shared, you’ll see records with payment references.",
+            table: {
+              exported: "Exported",
+              dataTypes: "Data types",
+              records: "Records",
+              paymentStatus: "Payment status",
+            },
+          },
+          batches: {
+            title: "Payment batches",
+            caption: "Recent payment batches submitted for marketplace payouts",
+            table: {
+              batch: "Batch",
+              processor: "Processor",
+              items: "Items",
+              submitted: "Submitted",
+              status: "Status",
+            },
+          },
+        },
+        tips: {
+          title: "Marketplace tips",
+          description: "Stay in control with these quick reminders.",
+          entries: {
+            reviewConsent: {
+              title: "Review consent PDFs",
+              description:
+                "Each campaign links to its legally binding consent text. Polaris stores every version for audit readiness.",
+            },
+            trackPayouts: {
+              title: "Track payouts",
+              description:
+                "Pending payouts move to submitted once the payments worker enqueues the batch. We notify you in the assistant panel.",
+            },
+            controlExports: {
+              title: "Control exports",
+              description:
+                "You can download your own export history or revoke sharing at any time. Polaris updates all partners automatically.",
+            },
+          },
+        },
+      },
+      biomarkers: {
+        breadcrumb: "Biomarkers",
+        pageTitle: "Biomarker Tracking",
+        pageDescription:
+          "Track your lab results over time, see how they compare to reference ranges, and get AI-powered alerts on important changes.",
+        header: {
+          showingTemplate:
+            "Showing {biomarkers} biomarker(s) · {readings} total readings · {flagged} outside range",
+          toggleAll: "Show all",
+          toggleFlaggedOnly: "Outside Range Only",
+        },
+        empty:
+          "No results for this filter. Add your first lab result to start tracking your trends.",
+        table: {
+          biomarker: "Biomarker",
+          trend: "Trend",
+          latestValue: "Latest value",
+          referenceRange: "Reference range",
+          date: "Date",
+          status: "Status",
+        },
+        card: {
+          readingsCount: "{count} reading(s)",
+          trendAria: "Biomarker trend for {biomarker}",
+          latestValue: "Latest value",
+          referenceRange: "Reference range",
+          date: "Date",
+          status: "Status",
+        },
+        status: {
+          noRange: "No Range Set",
+          noRangeHelper: "Reference range not provided",
+          above: "Above range",
+          aboveHelper: "Target ≤ {max}",
+          below: "Below range",
+          belowHelper: "Target ≥ {min}",
+          within: "Within range",
+          withinHelper: "On target",
+        },
+        dialog: {
+          trigger: "Add reading",
+          title: "Add biomarker reading",
+          description:
+            "Log a new lab result to keep your trends up-to-date and get immediate feedback on how it compares to reference ranges.",
+          form: {
+            biomarkerLabel: "Biomarker",
+            biomarkerPlaceholder: "e.g. CA-125",
+            valueLabel: "Value",
+            unitLabel: "Unit",
+            unitPlaceholder: "mg/dL",
+            refMinLabel: "Reference Range (Min)",
+            refMaxLabel: "Reference Range (Max)",
+            optionalPlaceholder: "Optional",
+            observedLabel: "Observed on",
+            saveButton: "Save reading",
+            saving: "Saving...",
+            cancel: "Cancel",
+          },
+        },
+        toasts: {
+          saved: "Biomarker reading saved.",
+          saveError: "We couldn't save that biomarker reading. Try again.",
+          invalid: "Please review the highlighted fields.",
+        },
+      },
+
+      settings: {
+        menu: {
+          account: "Account",
+          appearance: "Appearance",
+          connections: "Connections",
+          notifications: "Notifications",
+          sessions: "Sessions",
+          password: "Password",
+        },
+        pages: {
+          account: {
+            title: "Account",
+            avatar: "Avatar",
+            clickToChange: "Click avatar to change profile picture.",
+            nameEmail: "Name & Email address",
+            currentSignIn: "Current sign in",
+            signedInAs: "You are signed in as {email}",
+            deleteAccount: "Delete account",
+            deleteDescription: "Permanently delete your account.",
+          },
+          appearance: {
+            title: "Appearance",
+            description:
+              "Customize the appearance of the app. Automatically switch between day and night themes.",
+          },
+          connections: {
+            title: "Connections",
+            description:
+              "You can connect your account to third-party services below.",
+          },
+          notifications: {
+            title: "Notifications",
+            description:
+              "Choose how Polaris should remind you about care updates.",
+            form: {
+              cardTitle: "Reminder preferences",
+              cardDescription:
+                "Configure cadence, delivery channels, and reminder times.",
+              enableLabel: "Enable reminders",
+              enableDescription:
+                "Reminders include daily digests of documents, AI summaries, and trial matches.",
+              cadenceLabel: "Cadence",
+              sendTimeLabel: "Reminder time (UTC)",
+              timezoneLabel: "Timezone",
+              timezoneFootnote:
+                "Timezone selection is stored for future localisation.",
+              channelsLabel: "Delivery channels",
+              cadenceOptions: {
+                daily: "Daily",
+                weekly: "Weekly",
+                monthly: "Monthly",
+              },
+              channelNames: { email: "Email", sms: "SMS", push: "Push" },
+              save: "Save preferences",
+              saving: "Saving...",
+            },
+            upcoming: {
+              title: "Upcoming schedule",
+              description: "Track the next planned send and recent deliveries.",
+              nextReminder: "Next reminder",
+              disabled: "Reminders are currently disabled.",
+              recentTitle: "Recent deliveries",
+              recentEmpty: "No reminder deliveries recorded yet.",
+            },
+          },
+          email: {
+            title: "Email Notifications",
+            description:
+              "Manage your email notification preferences and subscription.",
+            cardTitle: "Email Settings",
+            cardDescription:
+              "Configure how and when you receive email notifications.",
+            save: "Save Preferences",
+            saving: "Saving...",
+            enableLabel: "Enable Email Notifications",
+            enableDescription: "Receive email notifications from Polaris",
+            frequencyLabel: "Notification Frequency",
+            frequencyHelp: "Choose how often you want to receive notifications",
+            digestTimeLabel: "Digest Time",
+            digestTimeHelp: "What time would you like to receive your digest?",
+            categoriesLabel: "Notification Categories",
+            categoriesDescription:
+              "Choose which types of notifications you want to receive.",
+            frequencyOptions: {
+              instant: "Immediate",
+              daily: "Daily",
+              weekly: "Weekly",
+              never: "Never",
+            },
+            categories: {
+              appointments: {
+                name: "Appointments",
+                description:
+                  "Receive notifications about upcoming appointments",
+              },
+              documents: {
+                name: "Documents",
+                description: "Get notified when new documents are uploaded",
+              },
+              messages: {
+                name: "Messages",
+                description: "Alerts for new messages from your care team",
+              },
+              biomarkers: {
+                name: "Biomarkers",
+                description: "Notifications for biomarker results and alerts",
+              },
+              tasks: {
+                name: "Tasks & Reminders",
+                description: "Reminders for tasks and due dates",
+              },
+              system: {
+                name: "System Notifications",
+                description:
+                  "Important system updates and account notifications",
+              },
+              marketing: {
+                name: "Marketing & Updates",
+                description: "Product updates, tips, and newsletters",
+              },
+            },
+          },
+          password: {
+            title: "Password",
+            changeTitle: "Change your password",
+            changeDescription:
+              "If you have already set your password, you can update it here. If you have forgotten your password, please reset it below.",
+            resetTitle: "Reset your password",
+            resetDescription:
+              "If you have forgotten your password, you can reset it here. Alternatively, if have signed up via Github / Google and more, you can set your password here too.",
+            resetCta: "Reset password ↗",
+          },
+          sessions: {
+            title: "Sessions",
+            description:
+              "If necessary, you can sign out of all other browser sessions. Some of your recent sessions are listed below, but this list may not be complete. If you think your account has been compromised, you should also update your password.",
           },
         },
       },
@@ -6137,6 +13027,26 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
           inlineViewer: "Trình xem nội tuyến",
           structuredTextNotAvailable:
             "Văn bản có cấu trúc chưa có sẵn cho tài liệu này. Thử lại quá trình nhập liệu sau khi OCR hoàn tất.",
+          reviewTab: "Xem lại",
+          reviewInstructions:
+            "Chỉnh sửa bản tóm tắt Markdown bên dưới. Các thay đổi sẽ thay thế kết quả Gemini hiển thị ở tab Toàn văn.",
+          reviewPlaceholder:
+            "Thêm Markdown đã tinh chỉnh để bệnh nhân và trợ lý có thể đọc.",
+          markAsReviewed: "Đánh dấu đã xem",
+          notReviewedYet: "Chưa được xem lại.",
+          reviewStatusNotReviewed: "Chưa xem",
+          reviewedByCareTeam: "Được đội ngũ chăm sóc xem lại",
+          reprocessWithGemini: "Xử lý lại bằng Gemini",
+          reprocessing: "Đang xử lý lại…",
+          extractionDetails: "Chi tiết trích xuất",
+          extractionModelLabel: "Mô hình",
+          extractionLatencyLabel: "Độ trễ",
+          extractionFileSizeLabel: "Kích thước tệp",
+          extractionStrategyLabel: "Chiến lược",
+          extractionReviewedLabel: "Trạng thái xem lại",
+          manualReviewLabel: "Xem lại thủ công",
+          geminiPdfLabel: "Gemini PDF",
+          geminiImageLabel: "Hình ảnh Gemini",
           downloadOriginal: "Tải xuống bản gốc",
           addNotePlaceholder: "Thêm ghi chú hoặc quan sát...",
           contextOptional: "Bối cảnh (tùy chọn)",
@@ -6266,6 +13176,685 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
             visitPreparation: "Visit Preparation",
             healthSummaries: "Health Summaries",
             biomarkerInsights: "Biomarker Insights",
+          },
+        },
+      },
+      messages: {
+        breadcrumb: "Messages",
+        pageTitle: "Secure Messaging",
+        pageDescriptionPatient: "Communicate securely with your support team.",
+        pageDescriptionCaregiver: "Communicate securely with your patients.",
+        threadsTitle: "Conversations",
+        emptyThreads: {
+          title: "No conversations yet",
+          descriptionPatient:
+            "Start by inviting a support team member to your care circle.",
+          descriptionCaregiver:
+            "Wait for a patient to invite you to their support team.",
+        },
+        selectThread: {
+          title: "Select a conversation",
+          description: "Choose a conversation from the list to view messages.",
+        },
+        threadItem: {
+          noMessages: "No messages yet",
+        },
+        input: {
+          label: "Type your message",
+          placeholder: "Type your message... (Cmd/Ctrl + Enter to send)",
+          shortcutHint: "Press Cmd/Ctrl + Enter to send",
+          sendAria: "Send message",
+        },
+        toasts: {
+          sent: "Message sent",
+          sentLive: "Message sent successfully",
+          sendFailed: "Failed to send message",
+        },
+      },
+      caregivers: {
+        breadcrumb: "Support Team",
+        pageTitle: "My Support Team",
+        pageDescriptionTemplate:
+          "{name}, invite family members or friends to access your health data securely. You control who sees what and can revoke access anytime.",
+        invite: {
+          title: "Invite a Support Team Member",
+          description:
+            "Send an invitation email. They'll need to create an account or sign in to accept.",
+          form: {
+            emailLabel: "Email",
+            emailPlaceholder: "support@example.com",
+            relationshipLabel: "Relationship (optional)",
+            relationshipPlaceholder: "Mom, spouse, friend…",
+            sendButton: "Send Invitation",
+          },
+        },
+        empty: {
+          title: "No support team members yet",
+          description:
+            "Invite someone to support you by sharing your health data securely.",
+        },
+        active: {
+          title: "Active Support Team ({count})",
+          description:
+            "These support team members have accepted and can access your data.",
+        },
+        pending: {
+          title: "Pending Invitations ({count})",
+          description:
+            "Waiting for support team members to accept their invitations.",
+        },
+        revoked: {
+          title: "Revoked Access ({count})",
+        },
+        card: {
+          access: {
+            canEditTitle: "Can edit data",
+            canEditDescription: "This member can add or modify your data.",
+            viewOnlyTitle: "View-only access",
+            viewOnlyDescription:
+              "This member can view updates but can’t edit them.",
+            editToggleLabel: "Edit rights",
+            editToggleAriaEnable: "Enable edit rights for {name}",
+            editToggleAriaDisable: "Disable edit rights for {name}",
+          },
+          meta: {
+            invited: "Invited {time}",
+            accepted: "Accepted {time}",
+            revoked: "Revoked {time}",
+          },
+          revokeButton: "Revoke Access",
+          sendingInvitation: "Sending invitation...",
+          pending: "pending",
+          status: {
+            pending: "Pending",
+            accepted: "Accepted",
+            revoked: "Revoked",
+          },
+        },
+        toasts: {
+          inviteSent: "Invitation sent",
+          accessRevoked: "Access revoked",
+          permissionsUpdated: "Support team permissions updated",
+        },
+      },
+      patients: {
+        breadcrumb: "My Patients",
+        pageTitle: "My Patients",
+        pageDescriptionTemplate:
+          "{name}, you have secure access to the health data of patients who have invited you. You can view their health records and communicate via secure messaging.",
+        empty: {
+          title: "No patients yet",
+          description:
+            "Wait for a patient to invite you to their support team. Once they accept, you'll see them here.",
+        },
+        active: {
+          title: "Active Patients ({count})",
+          description:
+            "You have access to these patients' health data and messaging.",
+        },
+        pending: {
+          title: "Pending Invitations ({count})",
+          description:
+            "These patients have invited you but you haven't accepted yet.",
+        },
+        card: {
+          relationshipPrefix: "Relationship: {relationship}",
+          status: {
+            pending: "Pending",
+            accepted: "Accepted",
+            revoked: "Revoked",
+          },
+          meta: { invited: "Invited {time}", accepted: "Accepted {time}" },
+          actions: {
+            message: "Message",
+            acceptInvitation: "Accept Invitation",
+          },
+          pending: "pending",
+        },
+      },
+      timeline: {
+        breadcrumb: "Timeline",
+        pageTitle: "Your Health Timeline",
+        pageDescription:
+          "A chronological view of your health journey, including key events, documents, and milestones.",
+        filters: {
+          label: "Filter timeline events",
+          placeholder: "Filter by event type",
+          allEvents: "All events",
+        },
+        views: { enhanced: "Enhanced View", classic: "Classic View" },
+        showingCount: "Showing {filtered} of {total} events.",
+        actions: { print: "Print Timeline", exportCsv: "Export CSV" },
+        empty:
+          "No events match this filter. Your timeline will build automatically as you add documents and other health information.",
+        group: { unscheduled: "Unscheduled" },
+        event: { sourceLinked: "Source: Linked Document" },
+        csv: {
+          headers: {
+            date: "Date",
+            type: "Type",
+            title: "Title",
+            description: "Description",
+            documentId: "Document ID",
+          },
+        },
+      },
+      selfReports: {
+        breadcrumb: "Self reports",
+        pageTitle: "Self-reported notes",
+        pageDescription:
+          "Daily symptoms, wellbeing updates, and patient-entered notes.",
+        filter: {
+          label: "Filter self reports",
+          placeholder: "Filter by category",
+          all: "All categories",
+        },
+        empty:
+          "No self reports available for this filter. Add a new note to keep the assistant in the loop.",
+        list: { symptom: "Symptom: {value}", severity: "Severity: {value}" },
+        dialog: {
+          trigger: "Add note",
+          title: "Add self report",
+          description:
+            "Log a quick update so the assistant and your care team can monitor trends between visits.",
+          form: {
+            categoryLabel: "Category",
+            categoryPlaceholder: "e.g. symptom, mood",
+            recordedLabel: "Recorded on",
+            symptomLabel: "Symptom (optional)",
+            symptomPlaceholder: "What changed?",
+            severityLabel: "Severity",
+            severityPlaceholder: "Select severity",
+            notesLabel: "Notes",
+            notesPlaceholder:
+              "Share what you noticed, how you feel, or anything worth flagging.",
+            saveButton: "Save note",
+            saving: "Saving...",
+            cancel: "Cancel",
+          },
+        },
+        toasts: {
+          saved: "Self report captured.",
+          saveError: "We couldn't save that note. Please try again.",
+          invalid: "Check the highlighted fields and try again.",
+        },
+      },
+      trials: {
+        breadcrumb: "Trials",
+        pageTitle: "Clinical Trial Discovery",
+        pageDescriptionTemplate:
+          "{name}, these matches blend Polaris recommendations with deep research. Walk through eligibility, apply filters, and create a summary you can share confidently.",
+        empty: {
+          title: "Finding Your Trial Matches",
+          description:
+            "As Polaris analyzes your health records, potential clinical trials that match your unique profile will appear here.",
+          ctaLabel: "Return to documents",
+        },
+        wizard: {
+          eligibility: {
+            title: "Assess Eligibility",
+            description:
+              "Review your top matches and see how your profile aligns.",
+          },
+          filters: {
+            title: "Filter & Shortlist",
+            description:
+              "Use filters like location and trial phase to narrow your list.",
+          },
+          share: {
+            title: "Share Summary",
+            description:
+              "Generate a shareable summary for your doctor or support team.",
+          },
+        },
+        hero: {
+          title: "Clinical Trial Discovery Wizard",
+          descriptionTemplate:
+            "{name}, these matches blend Polaris recommendations with deep research. Walk through eligibility, apply filters, and create a summary you can share confidently.",
+        },
+        eligibility: {
+          headerTitle: "Your Top Matches",
+          headerDescriptionTemplate:
+            "Polaris analyzed {total} trials and highlighted these strong matches based on your unique health profile.",
+          continueToFilters: "Continue to filters",
+          labels: {
+            location: "Location",
+            score: "Score",
+            matchedCriteria: "Matched criteria",
+            noCriteria: "No criteria listed",
+            nextSteps: "Next Steps / Missing Info",
+            nothingOutstanding: "Nothing outstanding",
+            matchedOn: "Matched {time}",
+          },
+          infoTitle: "How Polaris Scores Your Matches",
+          infoDescription:
+            "Our scoring considers your biomarkers, condition stage, prior therapies, and location. Trials with a high score are often a strong fit and may require only a few more details to confirm eligibility.",
+          badge: {
+            recommendation: "Polaris recommendation",
+            research: "Deep research",
+          },
+          statusUnknown: "Status unknown",
+        },
+        filters: {
+          headerTitle: "Filter & Shortlist",
+          subtextTemplate:
+            "Showing {shown} of {total} matches. Select trials you want to include in your shareable summary.",
+          actions: {
+            selectAllFiltered: "Select All Filtered",
+            clearSelection: "Clear selection",
+            continueToShare: "Continue to share",
+          },
+          groups: {
+            location: "Location",
+            decision: "Decision",
+            status: "Status",
+            all: "All",
+          },
+          card: {
+            sourceRecommendation: "Recommendation",
+            sourceResearch: "Deep research",
+            statusUnknown: "Status unknown",
+            phasePrefix: "Phase {phase}",
+            remote: "Remote",
+            scoreLabel: "Score {score}",
+            includeInSummary: "Include in summary",
+            selected: "Selected",
+            addToSummary: "Add to summary",
+          },
+          empty:
+            "No trials match the current filters. Try broadening the criteria.",
+        },
+        share: {
+          headerTitle: "Shareable Summary",
+          headerDescription:
+            "Select which trials to highlight and generate a clipboard-ready briefing for support team members or clinicians.",
+          actions: {
+            back: "Back",
+            preparing: "Preparing…",
+            copySummary: "Copy summary ({count})",
+          },
+          info: {
+            title: "Why Share This Summary?",
+            description:
+              "This summary bundles trial highlights, eligibility scores, and key details so your care team can act quickly. You can also give this summary to the Polaris Assistant to get help with next steps.",
+            openAssistant: "Open assistant workspace",
+          },
+          selectedTrials: "Selected trials",
+          adjustFilters:
+            "Adjust filters to see trials you can include in the summary.",
+          summaryPreview: "Summary preview",
+          readyBadge: "Ready to share",
+          placeholder:
+            "Select trials and choose “Copy summary” to generate a shareable briefing.",
+          toasts: {
+            copied: "Summary copied to clipboard.",
+            readyTitle: "Summary ready",
+            readyDescription: "Copy manually from the preview below.",
+            selectAtLeastOne: "Select at least one trial to include.",
+          },
+        },
+      },
+      guidelines: {
+        breadcrumb: "Guidelines",
+        pageTitle: "Guideline Analysis",
+        pageDescription:
+          "Polaris translates established clinical guidelines (from sources like NCCN) into actionable scorecards. This helps you see how your care plan aligns and where you might need to follow up with your doctor.",
+        empty: {
+          title: "Ready for Your Guideline Analysis",
+          description:
+            "As you add more health records, Polaris will compare your care plan against established clinical guidelines and show you how it aligns.",
+          cta: "Upload documents",
+        },
+        header: {
+          badgePending: "insight pending",
+          updated: "Updated {time}",
+          ringAverageLabel: "Average Alignment",
+          ringAverageCaption: "Average score for all: {avg}/100",
+          aligned: "aligned",
+          partial: "partial progress",
+          needsAttention: "need attention",
+        },
+        howItWorks: {
+          title: "How This Analysis Works",
+          description:
+            "We compare your documented therapies, biomarkers, and follow-up plans against the established clinical pathway for your condition. The scorecards highlight what’s on track, what’s partially complete, and which parts of the guideline may require a discussion with your doctor.",
+          badges: {
+            nccn: "NCCN-referenced",
+            sourced: "Document sourced",
+            readyToShare: "Ready to Share",
+          },
+          actions: {
+            askAssistant: "Ask the assistant",
+            askAssistantToastTitle: "Assistant ready",
+            askAssistantToastDesc:
+              "Tell the assistant which guideline to deep dive and it will draft talking points.",
+            reviewDocuments: "Review source documents",
+          },
+        },
+        card: {
+          alignmentLabel: "Guideline Alignment",
+          updated: "Updated {time}",
+          sections: {
+            summary: "Summary",
+            recommendations: "Recommendations",
+            gaps: "Gaps to address",
+            education: "Education",
+          },
+          statusPending: "status pending",
+          alignmentScore: "Alignment Score: {score} / 100",
+        },
+      },
+      marketplace: {
+        breadcrumb: "Data marketplace",
+        pageTitle: "Data contribution marketplace",
+        pageDescriptionTemplate:
+          "{name}, Polaris lets you opt into research on your terms. Review campaigns, control consent, and track payouts in one place.",
+        empty: {
+          title: "No contribution campaigns available",
+          description:
+            "You’ll see eligible research campaigns here once Polaris has enough structured data to match you.",
+          cta: "Review documents",
+        },
+        header: { matches: "{count} active matches" },
+        safety: {
+          title: "Three-step safety",
+          bullets: {
+            consent: "Consent cockpit controls every share.",
+            payout: "Transparent payout statuses.",
+            exports: "Full export history & audit trail.",
+          },
+        },
+        protection: {
+          title: "How we protect your data",
+          description:
+            "Every campaign publish the organization, reward, data types requested, and processing timeline. You can revoke consent instantly and we push payout updates to the payments queue once batches reconcile.",
+          badges: {
+            consentLogged: "Consent logged",
+            payoutTracked: "Payout tracked",
+            exportAudited: "Export audited",
+          },
+          assistant: {
+            button: "Ask Polaris assistant to review consent text",
+            toastTitle: "Need help?",
+            toastDescription:
+              "The assistant can draft questions for the research coordinator.",
+          },
+        },
+        campaigns: {
+          title: "Campaigns",
+          description:
+            "Browse eligible programs, then toggle consent whenever you need.",
+          organizationFallback: "Independent study",
+          badge: { consented: "Consented", review: "Review" },
+          rewardLabel: "Reward {amount}",
+        },
+        consent: {
+          title: "Consent cockpit",
+          description:
+            "Grant, review, or revoke access for the selected campaign. Changes take effect immediately.",
+          status: {
+            pending: "Pending review",
+            active: "Active consent",
+            revoked: "Revoked",
+          },
+          rewardLedger: {
+            title: "Reward ledger",
+            empty:
+              "No payouts recorded yet. As batches reconcile, entries will appear here.",
+            table: {
+              amount: "Amount",
+              type: "Type",
+              status: "Status",
+              notes: "Notes",
+            },
+          },
+          exports: {
+            title: "Transparency timeline",
+            empty:
+              "No exports have been performed yet. Once data is shared, you’ll see records with payment references.",
+            table: {
+              exported: "Exported",
+              dataTypes: "Data types",
+              records: "Records",
+              paymentStatus: "Payment status",
+            },
+          },
+          batches: {
+            title: "Payment batches",
+            caption: "Recent payment batches submitted for marketplace payouts",
+            table: {
+              batch: "Batch",
+              processor: "Processor",
+              items: "Items",
+              submitted: "Submitted",
+              status: "Status",
+            },
+          },
+        },
+        tips: {
+          title: "Marketplace tips",
+          description: "Stay in control with these quick reminders.",
+          entries: {
+            reviewConsent: {
+              title: "Review consent PDFs",
+              description:
+                "Each campaign links to its legally binding consent text. Polaris stores every version for audit readiness.",
+            },
+            trackPayouts: {
+              title: "Track payouts",
+              description:
+                "Pending payouts move to submitted once the payments worker enqueues the batch. We notify you in the assistant panel.",
+            },
+            controlExports: {
+              title: "Control exports",
+              description:
+                "You can download your own export history or revoke sharing at any time. Polaris updates all partners automatically.",
+            },
+          },
+        },
+      },
+      biomarkers: {
+        breadcrumb: "Biomarkers",
+        pageTitle: "Biomarker Tracking",
+        pageDescription:
+          "Track your lab results over time, see how they compare to reference ranges, and get AI-powered alerts on important changes.",
+        header: {
+          showingTemplate:
+            "Showing {biomarkers} biomarker(s) · {readings} total readings · {flagged} outside range",
+          toggleAll: "Show all",
+          toggleFlaggedOnly: "Outside Range Only",
+        },
+        empty:
+          "No results for this filter. Add your first lab result to start tracking your trends.",
+        table: {
+          biomarker: "Biomarker",
+          trend: "Trend",
+          latestValue: "Latest value",
+          referenceRange: "Reference range",
+          date: "Date",
+          status: "Status",
+        },
+        card: {
+          readingsCount: "{count} reading(s)",
+          trendAria: "Biomarker trend for {biomarker}",
+          latestValue: "Latest value",
+          referenceRange: "Reference range",
+          date: "Date",
+          status: "Status",
+        },
+        status: {
+          noRange: "No Range Set",
+          noRangeHelper: "Reference range not provided",
+          above: "Above range",
+          aboveHelper: "Target ≤ {max}",
+          below: "Below range",
+          belowHelper: "Target ≥ {min}",
+          within: "Within range",
+          withinHelper: "On target",
+        },
+        dialog: {
+          trigger: "Add reading",
+          title: "Add biomarker reading",
+          description:
+            "Log a new lab result to keep your trends up-to-date and get immediate feedback on how it compares to reference ranges.",
+          form: {
+            biomarkerLabel: "Biomarker",
+            biomarkerPlaceholder: "e.g. CA-125",
+            valueLabel: "Value",
+            unitLabel: "Unit",
+            unitPlaceholder: "mg/dL",
+            refMinLabel: "Reference Range (Min)",
+            refMaxLabel: "Reference Range (Max)",
+            optionalPlaceholder: "Optional",
+            observedLabel: "Observed on",
+            saveButton: "Save reading",
+            saving: "Saving...",
+            cancel: "Cancel",
+          },
+        },
+        toasts: {
+          saved: "Biomarker reading saved.",
+          saveError: "We couldn't save that biomarker reading. Try again.",
+          invalid: "Please review the highlighted fields.",
+        },
+      },
+
+      settings: {
+        menu: {
+          account: "Account",
+          appearance: "Appearance",
+          connections: "Connections",
+          notifications: "Notifications",
+          sessions: "Sessions",
+          password: "Password",
+        },
+        pages: {
+          account: {
+            title: "Account",
+            avatar: "Avatar",
+            clickToChange: "Click avatar to change profile picture.",
+            nameEmail: "Name & Email address",
+            currentSignIn: "Current sign in",
+            signedInAs: "You are signed in as {email}",
+            deleteAccount: "Delete account",
+            deleteDescription: "Permanently delete your account.",
+          },
+          appearance: {
+            title: "Appearance",
+            description:
+              "Customize the appearance of the app. Automatically switch between day and night themes.",
+          },
+          connections: {
+            title: "Connections",
+            description:
+              "You can connect your account to third-party services below.",
+          },
+          notifications: {
+            title: "Notifications",
+            description:
+              "Choose how Polaris should remind you about care updates.",
+            form: {
+              cardTitle: "Reminder preferences",
+              cardDescription:
+                "Configure cadence, delivery channels, and reminder times.",
+              enableLabel: "Enable reminders",
+              enableDescription:
+                "Reminders include daily digests of documents, AI summaries, and trial matches.",
+              cadenceLabel: "Cadence",
+              sendTimeLabel: "Reminder time (UTC)",
+              timezoneLabel: "Timezone",
+              timezoneFootnote:
+                "Timezone selection is stored for future localisation.",
+              channelsLabel: "Delivery channels",
+              cadenceOptions: {
+                daily: "Daily",
+                weekly: "Weekly",
+                monthly: "Monthly",
+              },
+              channelNames: { email: "Email", sms: "SMS", push: "Push" },
+              save: "Save preferences",
+              saving: "Saving...",
+            },
+            upcoming: {
+              title: "Upcoming schedule",
+              description: "Track the next planned send and recent deliveries.",
+              nextReminder: "Next reminder",
+              disabled: "Reminders are currently disabled.",
+              recentTitle: "Recent deliveries",
+              recentEmpty: "No reminder deliveries recorded yet.",
+            },
+          },
+          email: {
+            title: "Email Notifications",
+            description:
+              "Manage your email notification preferences and subscription.",
+            cardTitle: "Email Settings",
+            cardDescription:
+              "Configure how and when you receive email notifications.",
+            save: "Save Preferences",
+            saving: "Saving...",
+            enableLabel: "Enable Email Notifications",
+            enableDescription: "Receive email notifications from Polaris",
+            frequencyLabel: "Notification Frequency",
+            frequencyHelp: "Choose how often you want to receive notifications",
+            digestTimeLabel: "Digest Time",
+            digestTimeHelp: "What time would you like to receive your digest?",
+            categoriesLabel: "Notification Categories",
+            categoriesDescription:
+              "Choose which types of notifications you want to receive.",
+            frequencyOptions: {
+              instant: "Immediate",
+              daily: "Daily",
+              weekly: "Weekly",
+              never: "Never",
+            },
+            categories: {
+              appointments: {
+                name: "Appointments",
+                description:
+                  "Receive notifications about upcoming appointments",
+              },
+              documents: {
+                name: "Documents",
+                description: "Get notified when new documents are uploaded",
+              },
+              messages: {
+                name: "Messages",
+                description: "Alerts for new messages from your care team",
+              },
+              biomarkers: {
+                name: "Biomarkers",
+                description: "Notifications for biomarker results and alerts",
+              },
+              tasks: {
+                name: "Tasks & Reminders",
+                description: "Reminders for tasks and due dates",
+              },
+              system: {
+                name: "System Notifications",
+                description:
+                  "Important system updates and account notifications",
+              },
+              marketing: {
+                name: "Marketing & Updates",
+                description: "Product updates, tips, and newsletters",
+              },
+            },
+          },
+          password: {
+            title: "Password",
+            changeTitle: "Change your password",
+            changeDescription:
+              "If you have already set your password, you can update it here. If you have forgotten your password, please reset it below.",
+            resetTitle: "Reset your password",
+            resetDescription:
+              "If you have forgotten your password, you can reset it here. Alternatively, if have signed up via Github / Google and more, you can set your password here too.",
+            resetCta: "Reset password ↗",
+          },
+          sessions: {
+            title: "Sessions",
+            description:
+              "If necessary, you can sign out of all other browser sessions. Some of your recent sessions are listed below, but this list may not be complete. If you think your account has been compromised, you should also update your password.",
           },
         },
       },
@@ -6716,6 +14305,26 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
           inlineViewer: "عارض مضمن",
           structuredTextNotAvailable:
             "النص المهيكل غير متوفر لهذا المستند بعد. أعد محاولة الاستيعاب بمجرد اكتمال التعرف الضوئي على الحروف.",
+          reviewTab: "مراجعة",
+          reviewInstructions:
+            "حرّر ملخص Markdown أدناه. ستستبدل التغييرات مخرجات Gemini الظاهرة في تبويب النص الكامل.",
+          reviewPlaceholder:
+            "أضف نسخة Markdown المنسقة التي تريد أن يقرأها المرضى والمساعد.",
+          markAsReviewed: "وضع علامة تمت المراجعة",
+          notReviewedYet: "لم تتم المراجعة بعد.",
+          reviewStatusNotReviewed: "غير مُراجع",
+          reviewedByCareTeam: "مراجع من فريق الرعاية",
+          reprocessWithGemini: "إعادة المعالجة عبر Gemini",
+          reprocessing: "جارٍ إعادة المعالجة…",
+          extractionDetails: "تفاصيل الاستخراج",
+          extractionModelLabel: "النموذج",
+          extractionLatencyLabel: "زمن الاستجابة",
+          extractionFileSizeLabel: "حجم الملف",
+          extractionStrategyLabel: "الاستراتيجية",
+          extractionReviewedLabel: "المراجعة",
+          manualReviewLabel: "مراجعة يدوية",
+          geminiPdfLabel: "Gemini PDF",
+          geminiImageLabel: "صورة Gemini",
           downloadOriginal: "تنزيل الأصلي",
           addNotePlaceholder: "أضف ملاحظة أو ملاحظة...",
           contextOptional: "السياق (اختياري)",
@@ -6840,6 +14449,685 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
             visitPreparation: "Visit Preparation",
             healthSummaries: "Health Summaries",
             biomarkerInsights: "Biomarker Insights",
+          },
+        },
+      },
+      messages: {
+        breadcrumb: "Messages",
+        pageTitle: "Secure Messaging",
+        pageDescriptionPatient: "Communicate securely with your support team.",
+        pageDescriptionCaregiver: "Communicate securely with your patients.",
+        threadsTitle: "Conversations",
+        emptyThreads: {
+          title: "No conversations yet",
+          descriptionPatient:
+            "Start by inviting a support team member to your care circle.",
+          descriptionCaregiver:
+            "Wait for a patient to invite you to their support team.",
+        },
+        selectThread: {
+          title: "Select a conversation",
+          description: "Choose a conversation from the list to view messages.",
+        },
+        threadItem: {
+          noMessages: "No messages yet",
+        },
+        input: {
+          label: "Type your message",
+          placeholder: "Type your message... (Cmd/Ctrl + Enter to send)",
+          shortcutHint: "Press Cmd/Ctrl + Enter to send",
+          sendAria: "Send message",
+        },
+        toasts: {
+          sent: "Message sent",
+          sentLive: "Message sent successfully",
+          sendFailed: "Failed to send message",
+        },
+      },
+      caregivers: {
+        breadcrumb: "Support Team",
+        pageTitle: "My Support Team",
+        pageDescriptionTemplate:
+          "{name}, invite family members or friends to access your health data securely. You control who sees what and can revoke access anytime.",
+        invite: {
+          title: "Invite a Support Team Member",
+          description:
+            "Send an invitation email. They'll need to create an account or sign in to accept.",
+          form: {
+            emailLabel: "Email",
+            emailPlaceholder: "support@example.com",
+            relationshipLabel: "Relationship (optional)",
+            relationshipPlaceholder: "Mom, spouse, friend…",
+            sendButton: "Send Invitation",
+          },
+        },
+        empty: {
+          title: "No support team members yet",
+          description:
+            "Invite someone to support you by sharing your health data securely.",
+        },
+        active: {
+          title: "Active Support Team ({count})",
+          description:
+            "These support team members have accepted and can access your data.",
+        },
+        pending: {
+          title: "Pending Invitations ({count})",
+          description:
+            "Waiting for support team members to accept their invitations.",
+        },
+        revoked: {
+          title: "Revoked Access ({count})",
+        },
+        card: {
+          access: {
+            canEditTitle: "Can edit data",
+            canEditDescription: "This member can add or modify your data.",
+            viewOnlyTitle: "View-only access",
+            viewOnlyDescription:
+              "This member can view updates but can’t edit them.",
+            editToggleLabel: "Edit rights",
+            editToggleAriaEnable: "Enable edit rights for {name}",
+            editToggleAriaDisable: "Disable edit rights for {name}",
+          },
+          meta: {
+            invited: "Invited {time}",
+            accepted: "Accepted {time}",
+            revoked: "Revoked {time}",
+          },
+          revokeButton: "Revoke Access",
+          sendingInvitation: "Sending invitation...",
+          pending: "pending",
+          status: {
+            pending: "Pending",
+            accepted: "Accepted",
+            revoked: "Revoked",
+          },
+        },
+        toasts: {
+          inviteSent: "Invitation sent",
+          accessRevoked: "Access revoked",
+          permissionsUpdated: "Support team permissions updated",
+        },
+      },
+      patients: {
+        breadcrumb: "My Patients",
+        pageTitle: "My Patients",
+        pageDescriptionTemplate:
+          "{name}, you have secure access to the health data of patients who have invited you. You can view their health records and communicate via secure messaging.",
+        empty: {
+          title: "No patients yet",
+          description:
+            "Wait for a patient to invite you to their support team. Once they accept, you'll see them here.",
+        },
+        active: {
+          title: "Active Patients ({count})",
+          description:
+            "You have access to these patients' health data and messaging.",
+        },
+        pending: {
+          title: "Pending Invitations ({count})",
+          description:
+            "These patients have invited you but you haven't accepted yet.",
+        },
+        card: {
+          relationshipPrefix: "Relationship: {relationship}",
+          status: {
+            pending: "Pending",
+            accepted: "Accepted",
+            revoked: "Revoked",
+          },
+          meta: { invited: "Invited {time}", accepted: "Accepted {time}" },
+          actions: {
+            message: "Message",
+            acceptInvitation: "Accept Invitation",
+          },
+          pending: "pending",
+        },
+      },
+      timeline: {
+        breadcrumb: "Timeline",
+        pageTitle: "Your Health Timeline",
+        pageDescription:
+          "A chronological view of your health journey, including key events, documents, and milestones.",
+        filters: {
+          label: "Filter timeline events",
+          placeholder: "Filter by event type",
+          allEvents: "All events",
+        },
+        views: { enhanced: "Enhanced View", classic: "Classic View" },
+        showingCount: "Showing {filtered} of {total} events.",
+        actions: { print: "Print Timeline", exportCsv: "Export CSV" },
+        empty:
+          "No events match this filter. Your timeline will build automatically as you add documents and other health information.",
+        group: { unscheduled: "Unscheduled" },
+        event: { sourceLinked: "Source: Linked Document" },
+        csv: {
+          headers: {
+            date: "Date",
+            type: "Type",
+            title: "Title",
+            description: "Description",
+            documentId: "Document ID",
+          },
+        },
+      },
+      selfReports: {
+        breadcrumb: "Self reports",
+        pageTitle: "Self-reported notes",
+        pageDescription:
+          "Daily symptoms, wellbeing updates, and patient-entered notes.",
+        filter: {
+          label: "Filter self reports",
+          placeholder: "Filter by category",
+          all: "All categories",
+        },
+        empty:
+          "No self reports available for this filter. Add a new note to keep the assistant in the loop.",
+        list: { symptom: "Symptom: {value}", severity: "Severity: {value}" },
+        dialog: {
+          trigger: "Add note",
+          title: "Add self report",
+          description:
+            "Log a quick update so the assistant and your care team can monitor trends between visits.",
+          form: {
+            categoryLabel: "Category",
+            categoryPlaceholder: "e.g. symptom, mood",
+            recordedLabel: "Recorded on",
+            symptomLabel: "Symptom (optional)",
+            symptomPlaceholder: "What changed?",
+            severityLabel: "Severity",
+            severityPlaceholder: "Select severity",
+            notesLabel: "Notes",
+            notesPlaceholder:
+              "Share what you noticed, how you feel, or anything worth flagging.",
+            saveButton: "Save note",
+            saving: "Saving...",
+            cancel: "Cancel",
+          },
+        },
+        toasts: {
+          saved: "Self report captured.",
+          saveError: "We couldn't save that note. Please try again.",
+          invalid: "Check the highlighted fields and try again.",
+        },
+      },
+      trials: {
+        breadcrumb: "Trials",
+        pageTitle: "Clinical Trial Discovery",
+        pageDescriptionTemplate:
+          "{name}, these matches blend Polaris recommendations with deep research. Walk through eligibility, apply filters, and create a summary you can share confidently.",
+        empty: {
+          title: "Finding Your Trial Matches",
+          description:
+            "As Polaris analyzes your health records, potential clinical trials that match your unique profile will appear here.",
+          ctaLabel: "Return to documents",
+        },
+        wizard: {
+          eligibility: {
+            title: "Assess Eligibility",
+            description:
+              "Review your top matches and see how your profile aligns.",
+          },
+          filters: {
+            title: "Filter & Shortlist",
+            description:
+              "Use filters like location and trial phase to narrow your list.",
+          },
+          share: {
+            title: "Share Summary",
+            description:
+              "Generate a shareable summary for your doctor or support team.",
+          },
+        },
+        hero: {
+          title: "Clinical Trial Discovery Wizard",
+          descriptionTemplate:
+            "{name}, these matches blend Polaris recommendations with deep research. Walk through eligibility, apply filters, and create a summary you can share confidently.",
+        },
+        eligibility: {
+          headerTitle: "Your Top Matches",
+          headerDescriptionTemplate:
+            "Polaris analyzed {total} trials and highlighted these strong matches based on your unique health profile.",
+          continueToFilters: "Continue to filters",
+          labels: {
+            location: "Location",
+            score: "Score",
+            matchedCriteria: "Matched criteria",
+            noCriteria: "No criteria listed",
+            nextSteps: "Next Steps / Missing Info",
+            nothingOutstanding: "Nothing outstanding",
+            matchedOn: "Matched {time}",
+          },
+          infoTitle: "How Polaris Scores Your Matches",
+          infoDescription:
+            "Our scoring considers your biomarkers, condition stage, prior therapies, and location. Trials with a high score are often a strong fit and may require only a few more details to confirm eligibility.",
+          badge: {
+            recommendation: "Polaris recommendation",
+            research: "Deep research",
+          },
+          statusUnknown: "Status unknown",
+        },
+        filters: {
+          headerTitle: "Filter & Shortlist",
+          subtextTemplate:
+            "Showing {shown} of {total} matches. Select trials you want to include in your shareable summary.",
+          actions: {
+            selectAllFiltered: "Select All Filtered",
+            clearSelection: "Clear selection",
+            continueToShare: "Continue to share",
+          },
+          groups: {
+            location: "Location",
+            decision: "Decision",
+            status: "Status",
+            all: "All",
+          },
+          card: {
+            sourceRecommendation: "Recommendation",
+            sourceResearch: "Deep research",
+            statusUnknown: "Status unknown",
+            phasePrefix: "Phase {phase}",
+            remote: "Remote",
+            scoreLabel: "Score {score}",
+            includeInSummary: "Include in summary",
+            selected: "Selected",
+            addToSummary: "Add to summary",
+          },
+          empty:
+            "No trials match the current filters. Try broadening the criteria.",
+        },
+        share: {
+          headerTitle: "Shareable Summary",
+          headerDescription:
+            "Select which trials to highlight and generate a clipboard-ready briefing for support team members or clinicians.",
+          actions: {
+            back: "Back",
+            preparing: "Preparing…",
+            copySummary: "Copy summary ({count})",
+          },
+          info: {
+            title: "Why Share This Summary?",
+            description:
+              "This summary bundles trial highlights, eligibility scores, and key details so your care team can act quickly. You can also give this summary to the Polaris Assistant to get help with next steps.",
+            openAssistant: "Open assistant workspace",
+          },
+          selectedTrials: "Selected trials",
+          adjustFilters:
+            "Adjust filters to see trials you can include in the summary.",
+          summaryPreview: "Summary preview",
+          readyBadge: "Ready to share",
+          placeholder:
+            "Select trials and choose “Copy summary” to generate a shareable briefing.",
+          toasts: {
+            copied: "Summary copied to clipboard.",
+            readyTitle: "Summary ready",
+            readyDescription: "Copy manually from the preview below.",
+            selectAtLeastOne: "Select at least one trial to include.",
+          },
+        },
+      },
+      guidelines: {
+        breadcrumb: "Guidelines",
+        pageTitle: "Guideline Analysis",
+        pageDescription:
+          "Polaris translates established clinical guidelines (from sources like NCCN) into actionable scorecards. This helps you see how your care plan aligns and where you might need to follow up with your doctor.",
+        empty: {
+          title: "Ready for Your Guideline Analysis",
+          description:
+            "As you add more health records, Polaris will compare your care plan against established clinical guidelines and show you how it aligns.",
+          cta: "Upload documents",
+        },
+        header: {
+          badgePending: "insight pending",
+          updated: "Updated {time}",
+          ringAverageLabel: "Average Alignment",
+          ringAverageCaption: "Average score for all: {avg}/100",
+          aligned: "aligned",
+          partial: "partial progress",
+          needsAttention: "need attention",
+        },
+        howItWorks: {
+          title: "How This Analysis Works",
+          description:
+            "We compare your documented therapies, biomarkers, and follow-up plans against the established clinical pathway for your condition. The scorecards highlight what’s on track, what’s partially complete, and which parts of the guideline may require a discussion with your doctor.",
+          badges: {
+            nccn: "NCCN-referenced",
+            sourced: "Document sourced",
+            readyToShare: "Ready to Share",
+          },
+          actions: {
+            askAssistant: "Ask the assistant",
+            askAssistantToastTitle: "Assistant ready",
+            askAssistantToastDesc:
+              "Tell the assistant which guideline to deep dive and it will draft talking points.",
+            reviewDocuments: "Review source documents",
+          },
+        },
+        card: {
+          alignmentLabel: "Guideline Alignment",
+          updated: "Updated {time}",
+          sections: {
+            summary: "Summary",
+            recommendations: "Recommendations",
+            gaps: "Gaps to address",
+            education: "Education",
+          },
+          statusPending: "status pending",
+          alignmentScore: "Alignment Score: {score} / 100",
+        },
+      },
+      marketplace: {
+        breadcrumb: "Data marketplace",
+        pageTitle: "Data contribution marketplace",
+        pageDescriptionTemplate:
+          "{name}, Polaris lets you opt into research on your terms. Review campaigns, control consent, and track payouts in one place.",
+        empty: {
+          title: "No contribution campaigns available",
+          description:
+            "You’ll see eligible research campaigns here once Polaris has enough structured data to match you.",
+          cta: "Review documents",
+        },
+        header: { matches: "{count} active matches" },
+        safety: {
+          title: "Three-step safety",
+          bullets: {
+            consent: "Consent cockpit controls every share.",
+            payout: "Transparent payout statuses.",
+            exports: "Full export history & audit trail.",
+          },
+        },
+        protection: {
+          title: "How we protect your data",
+          description:
+            "Every campaign publish the organization, reward, data types requested, and processing timeline. You can revoke consent instantly and we push payout updates to the payments queue once batches reconcile.",
+          badges: {
+            consentLogged: "Consent logged",
+            payoutTracked: "Payout tracked",
+            exportAudited: "Export audited",
+          },
+          assistant: {
+            button: "Ask Polaris assistant to review consent text",
+            toastTitle: "Need help?",
+            toastDescription:
+              "The assistant can draft questions for the research coordinator.",
+          },
+        },
+        campaigns: {
+          title: "Campaigns",
+          description:
+            "Browse eligible programs, then toggle consent whenever you need.",
+          organizationFallback: "Independent study",
+          badge: { consented: "Consented", review: "Review" },
+          rewardLabel: "Reward {amount}",
+        },
+        consent: {
+          title: "Consent cockpit",
+          description:
+            "Grant, review, or revoke access for the selected campaign. Changes take effect immediately.",
+          status: {
+            pending: "Pending review",
+            active: "Active consent",
+            revoked: "Revoked",
+          },
+          rewardLedger: {
+            title: "Reward ledger",
+            empty:
+              "No payouts recorded yet. As batches reconcile, entries will appear here.",
+            table: {
+              amount: "Amount",
+              type: "Type",
+              status: "Status",
+              notes: "Notes",
+            },
+          },
+          exports: {
+            title: "Transparency timeline",
+            empty:
+              "No exports have been performed yet. Once data is shared, you’ll see records with payment references.",
+            table: {
+              exported: "Exported",
+              dataTypes: "Data types",
+              records: "Records",
+              paymentStatus: "Payment status",
+            },
+          },
+          batches: {
+            title: "Payment batches",
+            caption: "Recent payment batches submitted for marketplace payouts",
+            table: {
+              batch: "Batch",
+              processor: "Processor",
+              items: "Items",
+              submitted: "Submitted",
+              status: "Status",
+            },
+          },
+        },
+        tips: {
+          title: "Marketplace tips",
+          description: "Stay in control with these quick reminders.",
+          entries: {
+            reviewConsent: {
+              title: "Review consent PDFs",
+              description:
+                "Each campaign links to its legally binding consent text. Polaris stores every version for audit readiness.",
+            },
+            trackPayouts: {
+              title: "Track payouts",
+              description:
+                "Pending payouts move to submitted once the payments worker enqueues the batch. We notify you in the assistant panel.",
+            },
+            controlExports: {
+              title: "Control exports",
+              description:
+                "You can download your own export history or revoke sharing at any time. Polaris updates all partners automatically.",
+            },
+          },
+        },
+      },
+      biomarkers: {
+        breadcrumb: "Biomarkers",
+        pageTitle: "Biomarker Tracking",
+        pageDescription:
+          "Track your lab results over time, see how they compare to reference ranges, and get AI-powered alerts on important changes.",
+        header: {
+          showingTemplate:
+            "Showing {biomarkers} biomarker(s) · {readings} total readings · {flagged} outside range",
+          toggleAll: "Show all",
+          toggleFlaggedOnly: "Outside Range Only",
+        },
+        empty:
+          "No results for this filter. Add your first lab result to start tracking your trends.",
+        table: {
+          biomarker: "Biomarker",
+          trend: "Trend",
+          latestValue: "Latest value",
+          referenceRange: "Reference range",
+          date: "Date",
+          status: "Status",
+        },
+        card: {
+          readingsCount: "{count} reading(s)",
+          trendAria: "Biomarker trend for {biomarker}",
+          latestValue: "Latest value",
+          referenceRange: "Reference range",
+          date: "Date",
+          status: "Status",
+        },
+        status: {
+          noRange: "No Range Set",
+          noRangeHelper: "Reference range not provided",
+          above: "Above range",
+          aboveHelper: "Target ≤ {max}",
+          below: "Below range",
+          belowHelper: "Target ≥ {min}",
+          within: "Within range",
+          withinHelper: "On target",
+        },
+        dialog: {
+          trigger: "Add reading",
+          title: "Add biomarker reading",
+          description:
+            "Log a new lab result to keep your trends up-to-date and get immediate feedback on how it compares to reference ranges.",
+          form: {
+            biomarkerLabel: "Biomarker",
+            biomarkerPlaceholder: "e.g. CA-125",
+            valueLabel: "Value",
+            unitLabel: "Unit",
+            unitPlaceholder: "mg/dL",
+            refMinLabel: "Reference Range (Min)",
+            refMaxLabel: "Reference Range (Max)",
+            optionalPlaceholder: "Optional",
+            observedLabel: "Observed on",
+            saveButton: "Save reading",
+            saving: "Saving...",
+            cancel: "Cancel",
+          },
+        },
+        toasts: {
+          saved: "Biomarker reading saved.",
+          saveError: "We couldn't save that biomarker reading. Try again.",
+          invalid: "Please review the highlighted fields.",
+        },
+      },
+
+      settings: {
+        menu: {
+          account: "Account",
+          appearance: "Appearance",
+          connections: "Connections",
+          notifications: "Notifications",
+          sessions: "Sessions",
+          password: "Password",
+        },
+        pages: {
+          account: {
+            title: "Account",
+            avatar: "Avatar",
+            clickToChange: "Click avatar to change profile picture.",
+            nameEmail: "Name & Email address",
+            currentSignIn: "Current sign in",
+            signedInAs: "You are signed in as {email}",
+            deleteAccount: "Delete account",
+            deleteDescription: "Permanently delete your account.",
+          },
+          appearance: {
+            title: "Appearance",
+            description:
+              "Customize the appearance of the app. Automatically switch between day and night themes.",
+          },
+          connections: {
+            title: "Connections",
+            description:
+              "You can connect your account to third-party services below.",
+          },
+          notifications: {
+            title: "Notifications",
+            description:
+              "Choose how Polaris should remind you about care updates.",
+            form: {
+              cardTitle: "Reminder preferences",
+              cardDescription:
+                "Configure cadence, delivery channels, and reminder times.",
+              enableLabel: "Enable reminders",
+              enableDescription:
+                "Reminders include daily digests of documents, AI summaries, and trial matches.",
+              cadenceLabel: "Cadence",
+              sendTimeLabel: "Reminder time (UTC)",
+              timezoneLabel: "Timezone",
+              timezoneFootnote:
+                "Timezone selection is stored for future localisation.",
+              channelsLabel: "Delivery channels",
+              cadenceOptions: {
+                daily: "Daily",
+                weekly: "Weekly",
+                monthly: "Monthly",
+              },
+              channelNames: { email: "Email", sms: "SMS", push: "Push" },
+              save: "Save preferences",
+              saving: "Saving...",
+            },
+            upcoming: {
+              title: "Upcoming schedule",
+              description: "Track the next planned send and recent deliveries.",
+              nextReminder: "Next reminder",
+              disabled: "Reminders are currently disabled.",
+              recentTitle: "Recent deliveries",
+              recentEmpty: "No reminder deliveries recorded yet.",
+            },
+          },
+          email: {
+            title: "Email Notifications",
+            description:
+              "Manage your email notification preferences and subscription.",
+            cardTitle: "Email Settings",
+            cardDescription:
+              "Configure how and when you receive email notifications.",
+            save: "Save Preferences",
+            saving: "Saving...",
+            enableLabel: "Enable Email Notifications",
+            enableDescription: "Receive email notifications from Polaris",
+            frequencyLabel: "Notification Frequency",
+            frequencyHelp: "Choose how often you want to receive notifications",
+            digestTimeLabel: "Digest Time",
+            digestTimeHelp: "What time would you like to receive your digest?",
+            categoriesLabel: "Notification Categories",
+            categoriesDescription:
+              "Choose which types of notifications you want to receive.",
+            frequencyOptions: {
+              instant: "Immediate",
+              daily: "Daily",
+              weekly: "Weekly",
+              never: "Never",
+            },
+            categories: {
+              appointments: {
+                name: "Appointments",
+                description:
+                  "Receive notifications about upcoming appointments",
+              },
+              documents: {
+                name: "Documents",
+                description: "Get notified when new documents are uploaded",
+              },
+              messages: {
+                name: "Messages",
+                description: "Alerts for new messages from your care team",
+              },
+              biomarkers: {
+                name: "Biomarkers",
+                description: "Notifications for biomarker results and alerts",
+              },
+              tasks: {
+                name: "Tasks & Reminders",
+                description: "Reminders for tasks and due dates",
+              },
+              system: {
+                name: "System Notifications",
+                description:
+                  "Important system updates and account notifications",
+              },
+              marketing: {
+                name: "Marketing & Updates",
+                description: "Product updates, tips, and newsletters",
+              },
+            },
+          },
+          password: {
+            title: "Password",
+            changeTitle: "Change your password",
+            changeDescription:
+              "If you have already set your password, you can update it here. If you have forgotten your password, please reset it below.",
+            resetTitle: "Reset your password",
+            resetDescription:
+              "If you have forgotten your password, you can reset it here. Alternatively, if have signed up via Github / Google and more, you can set your password here too.",
+            resetCta: "Reset password ↗",
+          },
+          sessions: {
+            title: "Sessions",
+            description:
+              "If necessary, you can sign out of all other browser sessions. Some of your recent sessions are listed below, but this list may not be complete. If you think your account has been compromised, you should also update your password.",
           },
         },
       },

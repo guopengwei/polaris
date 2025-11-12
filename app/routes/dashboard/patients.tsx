@@ -7,6 +7,15 @@ import {
 } from "lucide-react";
 import type { LoaderFunctionArgs, MetaFunction } from "react-router";
 import { data, Link } from "react-router";
+import { useTranslations } from "~/lib/i18n/context";
+
+function usePatientTranslations() {
+  const translations = useTranslations().dashboard.patients;
+  if (!translations) {
+    throw new Error("Missing dashboard.patients translations");
+  }
+  return translations;
+}
 
 import { WorkspaceActionCard } from "~/components/patient/workspace/workspace-action-card";
 import { Badge } from "~/components/ui/badge";
@@ -32,8 +41,8 @@ const PATIENTS_ROUTE = "/dashboard/patients" as const;
 export const meta: MetaFunction = () => [{ title: "My Patients" }];
 
 export const handle = {
-  breadcrumb: () => ({
-    label: "My Patients",
+  breadcrumb: (t: (key: string) => string) => ({
+    label: t("dashboard.patients.breadcrumb"),
     to: PATIENTS_ROUTE,
   }),
 };
@@ -62,6 +71,7 @@ export default function PatientsRoute({
   loaderData: LoaderData;
 }) {
   const { patients, caregiver } = loaderData;
+  const t = usePatientTranslations();
 
   const acceptedPatients = patients.filter((p) => p.status === "accepted");
   const pendingInvites = patients.filter((p) => p.status === "pending");
@@ -72,20 +82,18 @@ export default function PatientsRoute({
         <CardHeader className="space-y-2">
           <CardTitle className="flex items-center gap-2 text-xl">
             <HeartHandshakeIcon className="size-5 text-primary" aria-hidden />
-            My Patients
+            {t.pageTitle}
           </CardTitle>
           <p className="text-muted-foreground text-sm leading-relaxed">
-            {caregiver.name}, you have secure access to the health data of
-            patients who have invited you. You can view their health records and
-            communicate via secure messaging.
+            {t.pageDescriptionTemplate.replace("{name}", caregiver.name ?? "")}
           </p>
         </CardHeader>
       </Card>
 
       {acceptedPatients.length === 0 && pendingInvites.length === 0 ? (
         <WorkspaceActionCard
-          title="No patients yet"
-          description="Wait for a patient to invite you to their support team. Once they accept, you'll see them here."
+          title={t.empty.title}
+          description={t.empty.description}
           icon={<UserIcon className="size-5" aria-hidden />}
         />
       ) : null}
@@ -96,10 +104,13 @@ export default function PatientsRoute({
           <CardHeader className="flex flex-col gap-2">
             <CardTitle className="flex items-center gap-2 text-lg">
               <CheckCircle2Icon className="size-5 text-primary" aria-hidden />
-              Active Patients ({acceptedPatients.length})
+              {t.active.title.replace(
+                "{count}",
+                String(acceptedPatients.length),
+              )}
             </CardTitle>
             <p className="text-muted-foreground text-sm">
-              You have access to these patients' health data and messaging.
+              {t.active.description}
             </p>
           </CardHeader>
           <CardContent className="grid gap-4 md:grid-cols-2">
@@ -115,10 +126,13 @@ export default function PatientsRoute({
         <Card className="border-border/70 bg-background">
           <CardHeader className="flex flex-col gap-2">
             <CardTitle className="flex items-center gap-2 text-lg">
-              Pending Invitations ({pendingInvites.length})
+              {t.pending.title.replace(
+                "{count}",
+                String(pendingInvites.length),
+              )}
             </CardTitle>
             <p className="text-muted-foreground text-sm">
-              These patients have invited you but you haven't accepted yet.
+              {t.pending.description}
             </p>
           </CardHeader>
           <CardContent className="grid gap-4 md:grid-cols-2">
@@ -137,6 +151,7 @@ function PatientCard({
 }: {
   relationship: CaregiverRelationshipWithUsers;
 }) {
+  const t = usePatientTranslations();
   const statusVariant = {
     pending: "outline" as const,
     accepted: "default" as const,
@@ -155,12 +170,15 @@ function PatientCard({
           </p>
           {relationship.relationship ? (
             <p className="mt-1 text-muted-foreground text-xs">
-              Relationship: {relationship.relationship}
+              {t.card.relationshipPrefix.replace(
+                "{relationship}",
+                relationship.relationship,
+              )}
             </p>
           ) : null}
         </div>
         <Badge variant={statusVariant} className="capitalize">
-          {relationship.status}
+          {t.card.status[relationship.status] ?? relationship.status}
         </Badge>
       </div>
 
@@ -168,11 +186,23 @@ function PatientCard({
 
       <div className="flex flex-wrap items-center gap-3 text-muted-foreground text-xs">
         <span>
-          Invited {formatRelative(relationship.invitedAt.toISOString())}
+          {t.card.meta.invited.replace(
+            "{time}",
+            formatRelative(
+              relationship.invitedAt.toISOString(),
+              t.card.pending ?? "pending",
+            ),
+          )}
         </span>
         {relationship.acceptedAt ? (
           <span>
-            Accepted {formatRelative(relationship.acceptedAt.toISOString())}
+            {t.card.meta.accepted.replace(
+              "{time}",
+              formatRelative(
+                relationship.acceptedAt.toISOString(),
+                t.card.pending ?? "pending",
+              ),
+            )}
           </span>
         ) : null}
       </div>
@@ -185,7 +215,7 @@ function PatientCard({
               prefetch="intent"
             >
               <MessageSquareIcon className="mr-2 size-4" />
-              Message
+              {t.card.actions.message}
             </Link>
           </Button>
         </div>
@@ -199,7 +229,7 @@ function PatientCard({
               value={relationship.id}
             />
             <Button type="submit" variant="default" size="sm">
-              Accept Invitation
+              {t.card.actions.acceptInvitation}
             </Button>
           </form>
         </div>
@@ -208,12 +238,12 @@ function PatientCard({
   );
 }
 
-function formatRelative(date: string | null) {
-  if (!date) return "pending";
+function formatRelative(date: string | null, fallback: string) {
+  if (!date) return fallback;
   try {
     return formatDistanceToNowStrict(parseISO(date), { addSuffix: true });
   } catch {
-    return date;
+    return fallback;
   }
 }
 

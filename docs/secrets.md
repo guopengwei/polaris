@@ -18,10 +18,29 @@ This project uses a manifest-driven workflow to keep local environment files, Wr
 - Ensure `.dev.vars` contains up-to-date values for all secrets.
 - Push secrets to your Cloudflare environment:
   - Development / default environment: `pnpm env:push`
-  - Specific environment (e.g. `production`): `pnpm env:push -- --env production`
+  - Staging: `pnpm env:push:staging`
+  - Production: `pnpm env:push:production`
+  - Custom environment: `pnpm env:push -- --env <environment>`
 - Use `--dry-run` to inspect the commands without sending values: `pnpm env:push -- --dry-run`.
 - The script pipes values directly to `wrangler secret put` so nothing is echoed to the terminal history.
 - Secrets are fanned out to every checked-in `wrangler*.jsonc` file (app, API, AI, doc, analytics, etc.), ensuring all Workers share the same secret set without manual duplication.
+
+## 3.1 Managing Environment Variables (Non-Secrets)
+Unlike secrets, non-secret environment variables must be defined directly in `wrangler*.jsonc` files under the `vars` section. There is no CLI command to push them.
+
+To update environment variables:
+1. Edit the appropriate `wrangler*.jsonc` file(s)
+2. Add or modify the `vars` section:
+   ```jsonc
+   "vars": {
+     "ENVIRONMENT": "production",
+     "BETTER_AUTH_URL": "https://polaris.dpath.ai",
+     "ALLOWED_ORIGINS": "https://polaris.dpath.ai"
+   }
+   ```
+3. Redeploy the worker: `pnpm deploy:all` or `wrangler deploy --config wrangler.x.jsonc`
+
+**Note:** The main app (`wrangler.jsonc`) and API worker (`wrangler.api.jsonc`) already have comprehensive `vars` configured. Other workers may only need a subset of variables.
 
 ## 4. Operational Tips
 - Non-secret config (e.g. `BETTER_AUTH_URL`) remains in `wrangler.jsonc.example`; copy the file locally and customise IDs as needed.

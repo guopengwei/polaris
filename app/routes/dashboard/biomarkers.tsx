@@ -18,6 +18,15 @@ import {
   useRouteLoaderData,
 } from "react-router";
 import { toast } from "sonner";
+import { useTranslations } from "~/lib/i18n/context";
+
+function useBiomarkerTranslations() {
+  const translations = useTranslations().dashboard.biomarkers;
+  if (!translations) {
+    throw new Error("Missing dashboard.biomarkers translations");
+  }
+  return translations;
+}
 
 import { Sparkline } from "~/components/charts/sparkline";
 import { ErrorList, LoadingButton } from "~/components/forms";
@@ -88,8 +97,8 @@ type DashboardLayoutLoaderData = {
 export const meta: Route.MetaFunction = () => [{ title: "Biomarker Tracking" }];
 
 export const handle = {
-  breadcrumb: () => ({
-    label: "Biomarkers",
+  breadcrumb: (t: (key: string) => string) => ({
+    label: t("dashboard.biomarkers.breadcrumb"),
     to: href("/dashboard/biomarkers"),
   }),
 };
@@ -117,7 +126,7 @@ export async function action({ request, context: _context }: Route.ActionArgs) {
     return data<BiomarkerActionResponse>(
       {
         status: "error",
-        message: "Please review the highlighted fields.",
+        message: "",
         submission: submission.reply(),
       },
       { status: 400 },
@@ -139,7 +148,7 @@ export async function action({ request, context: _context }: Route.ActionArgs) {
     return data<BiomarkerActionResponse>(
       {
         status: "success",
-        message: `${entry.biomarker} reading saved.`,
+        message: "",
         submission: submission.reply({ resetForm: true }),
       },
       { status: 200 },
@@ -149,7 +158,7 @@ export async function action({ request, context: _context }: Route.ActionArgs) {
     return data<BiomarkerActionResponse>(
       {
         status: "error",
-        message: "We couldn't save that biomarker reading. Try again.",
+        message: "",
         submission: submission.reply(),
       },
       { status: 500 },
@@ -160,18 +169,16 @@ export async function action({ request, context: _context }: Route.ActionArgs) {
 export default function BiomarkersRoute({
   loaderData: { biomarkersPromise },
 }: Route.ComponentProps) {
+  const t = useBiomarkerTranslations();
   return (
     <Card>
       <CardHeader>
         <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between sm:gap-6">
           <div className="space-y-2">
             <CardTitle className="flex items-center gap-2 text-xl">
-              <ActivityIcon className="size-5" /> Biomarker Tracking
+              <ActivityIcon className="size-5" /> {t.pageTitle}
             </CardTitle>
-            <CardDescription>
-              Track your lab results over time, see how they compare to
-              reference ranges, and get AI-powered alerts on important changes.
-            </CardDescription>
+            <CardDescription>{t.pageDescription}</CardDescription>
           </div>
           <BiomarkerEntryDialog />
         </div>
@@ -190,6 +197,7 @@ export default function BiomarkersRoute({
 }
 
 function BiomarkersView({ readings }: { readings: PatientBiomarkerReading[] }) {
+  const td = useTranslations().dashboard;
   const layoutData =
     useRouteLoaderData<DashboardLayoutLoaderData>("routes/dashboard/layout") ??
     null;
@@ -202,26 +210,36 @@ function BiomarkersView({ readings }: { readings: PatientBiomarkerReading[] }) {
       {
         label:
           summary.trackedCount === 1
-            ? "tracked biomarker"
-            : "tracked biomarkers",
+            ? td.overview.trackedBiomarker
+            : td.overview.trackedBiomarkers,
         value: String(summary.trackedCount),
       },
       {
         label:
           summary.flaggedCount === 1
-            ? "value outside range"
-            : "values outside range",
+            ? td.overview.flaggedValue
+            : td.overview.flaggedValues,
         value: String(summary.flaggedCount),
       },
     ];
     if (assistant) {
       items.push({
-        label: "AI insights this week",
+        label: `${td.assistant?.stats.responses ?? "Responses"} ${td.assistant?.stats.thisWeek ?? "this week"}`,
         value: String(assistant.responsesThisWeek ?? 0),
       });
     }
     return items;
-  }, [assistant, summary.flaggedCount, summary.trackedCount]);
+  }, [
+    assistant,
+    summary.flaggedCount,
+    summary.trackedCount,
+    td.assistant?.stats?.responses,
+    td.assistant?.stats?.thisWeek,
+    td.overview.flaggedValue,
+    td.overview.flaggedValues,
+    td.overview.trackedBiomarker,
+    td.overview.trackedBiomarkers,
+  ]);
 
   return (
     <div className="space-y-5">
@@ -242,6 +260,7 @@ function BiomarkersTable({
 }: {
   readings: PatientBiomarkerReading[];
 }) {
+  const t = useBiomarkerTranslations();
   const [showFlaggedOnly, setShowFlaggedOnly] = useState(false);
   const grouped = useMemo(() => groupByBiomarker(readings), [readings]);
 
@@ -263,9 +282,10 @@ function BiomarkersTable({
     <div className="space-y-4">
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
         <div className="text-muted-foreground text-sm">
-          Showing {filteredKeys.length} biomarker
-          {filteredKeys.length === 1 ? "" : "s"} · {readings.length} total
-          readings · {flaggedCount} outside range
+          {t.header.showingTemplate
+            .replace("{biomarkers}", String(filteredKeys.length))
+            .replace("{readings}", String(readings.length))
+            .replace("{flagged}", String(flaggedCount))}
         </div>
         <Button
           variant={showFlaggedOnly ? "default" : "outline"}
@@ -273,7 +293,7 @@ function BiomarkersTable({
           onClick={() => setShowFlaggedOnly((current) => !current)}
         >
           <AlertTriangleIcon className="mr-2 size-4" aria-hidden />
-          {showFlaggedOnly ? "Show all" : "Outside Range Only"}
+          {showFlaggedOnly ? t.header.toggleAll : t.header.toggleFlaggedOnly}
         </Button>
       </div>
 
@@ -304,16 +324,20 @@ function BiomarkersTable({
           <Table className="hidden sm:table">
             <TableHeader>
               <TableRow>
-                <TableHead className="whitespace-nowrap">Biomarker</TableHead>
-                <TableHead className="w-[12rem]">Trend</TableHead>
+                <TableHead className="whitespace-nowrap">
+                  {t.table.biomarker}
+                </TableHead>
+                <TableHead className="w-[12rem]">{t.table.trend}</TableHead>
                 <TableHead className="whitespace-nowrap text-right">
-                  Latest value
+                  {t.table.latestValue}
                 </TableHead>
                 <TableHead className="whitespace-nowrap text-right">
-                  Reference range
+                  {t.table.referenceRange}
                 </TableHead>
-                <TableHead className="whitespace-nowrap">Date</TableHead>
-                <TableHead>Status</TableHead>
+                <TableHead className="whitespace-nowrap">
+                  {t.table.date}
+                </TableHead>
+                <TableHead>{t.table.status}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -341,6 +365,7 @@ function BiomarkerCardView({
   biomarker: string;
   history: PatientBiomarkerReading[];
 }) {
+  const t = useBiomarkerTranslations();
   const sorted = history
     .slice()
     .sort((a, b) => (a.observedAt < b.observedAt ? -1 : 1));
@@ -365,7 +390,7 @@ function BiomarkerCardView({
         <div>
           <h3 className="font-semibold text-foreground">{biomarker}</h3>
           <p className="text-muted-foreground text-xs">
-            {history.length} reading{history.length === 1 ? "" : "s"}
+            {t.card.readingsCount.replace("{count}", String(history.length))}
           </p>
         </div>
         <Badge variant={status.variant}>{status.label}</Badge>
@@ -374,31 +399,29 @@ function BiomarkerCardView({
       <div className="mb-3 h-12">
         <Sparkline
           values={sorted.map((reading) => reading.value)}
-          ariaLabel={`Biomarker trend for ${biomarker}`}
+          ariaLabel={t.card.trendAria.replace("{biomarker}", biomarker)}
         />
       </div>
 
       <CardField
-        label="Latest value"
+        label={t.card.latestValue}
         value={
           <div className="text-right">
             <div className="font-semibold">
               {latest.value} {latest.unit}
             </div>
             {latest.isFlagged && (
-              <div className="text-destructive text-xs">
-                Outside reference range
-              </div>
+              <div className="text-destructive text-xs">{t.table.status}</div>
             )}
           </div>
         }
       />
       <CardField
-        label="Reference range"
+        label={t.card.referenceRange}
         value={renderRange(latest.referenceMin, latest.referenceMax)}
       />
       <CardField
-        label="Date"
+        label={t.card.date}
         value={
           <div className="text-right">
             <div>{format(observedDate, "PPP")}</div>
@@ -424,6 +447,7 @@ function BiomarkerRow({
   biomarker: string;
   history: PatientBiomarkerReading[];
 }) {
+  const t = useBiomarkerTranslations();
   const sorted = history
     .slice()
     .sort((a, b) => (a.observedAt < b.observedAt ? -1 : 1));
@@ -448,7 +472,7 @@ function BiomarkerRow({
         <div className="flex flex-col">
           <span className="font-medium text-sm">{biomarker}</span>
           <span className="text-muted-foreground text-xs">
-            {history.length} reading{history.length === 1 ? "" : "s"}
+            {t.card.readingsCount.replace("{count}", String(history.length))}
           </span>
         </div>
       </TableCell>
@@ -456,7 +480,7 @@ function BiomarkerRow({
         <div className="h-10 min-w-[96px]">
           <Sparkline
             values={sorted.map((reading) => reading.value)}
-            ariaLabel={`Biomarker trend for ${biomarker}`}
+            ariaLabel={t.card.trendAria.replace("{biomarker}", biomarker)}
           />
         </div>
       </TableCell>
@@ -466,9 +490,7 @@ function BiomarkerRow({
             {latest.value} {latest.unit}
           </span>
           {latest.isFlagged ? (
-            <span className="text-destructive text-xs">
-              Outside reference range
-            </span>
+            <span className="text-destructive text-xs">{t.table.status}</span>
           ) : null}
         </div>
       </TableCell>

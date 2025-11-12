@@ -17,6 +17,16 @@ import {
   useRouteLoaderData,
 } from "react-router";
 import { toast } from "sonner";
+import { useTranslations } from "~/lib/i18n/context";
+
+function useSelfReportTranslations() {
+  const translations = useTranslations().dashboard.selfReports;
+  if (!translations) {
+    throw new Error("Missing dashboard.selfReports translations");
+  }
+  return translations;
+}
+
 import { ErrorList, LoadingButton } from "~/components/forms";
 import { AssistantSummaryCard } from "~/components/patient/assistant-summary-card";
 import { Button } from "~/components/ui/button";
@@ -87,8 +97,8 @@ type DashboardLayoutLoaderData = {
 export const meta: Route.MetaFunction = () => [{ title: "Self reports" }];
 
 export const handle = {
-  breadcrumb: () => ({
-    label: "Self reports",
+  breadcrumb: (t: (key: string) => string) => ({
+    label: t("dashboard.selfReports.breadcrumb"),
     to: href("/dashboard/self-reports"),
   }),
 };
@@ -116,7 +126,8 @@ export async function action({ request, context: _context }: Route.ActionArgs) {
     return data<SelfReportActionResponse>(
       {
         status: "error",
-        message: "Check the highlighted fields and try again.",
+        // client shows localized fallback if not provided
+        message: "",
         submission: submission.reply(),
       },
       { status: 400 },
@@ -137,7 +148,7 @@ export async function action({ request, context: _context }: Route.ActionArgs) {
     return data<SelfReportActionResponse>(
       {
         status: "success",
-        message: "Self report added.",
+        message: "",
         submission: submission.reply({ resetForm: true }),
       },
       { status: 200 },
@@ -147,7 +158,7 @@ export async function action({ request, context: _context }: Route.ActionArgs) {
     return data<SelfReportActionResponse>(
       {
         status: "error",
-        message: "We couldn't save that note. Try again.",
+        message: "",
         submission: submission.reply(),
       },
       { status: 500 },
@@ -158,17 +169,17 @@ export async function action({ request, context: _context }: Route.ActionArgs) {
 export default function SelfReportsRoute({
   loaderData: { reportsPromise },
 }: Route.ComponentProps) {
+  const t = useTranslations().dashboard.selfReports;
+  if (!t) throw new Error("Self-reports translations not found");
   return (
     <Card>
       <CardHeader>
         <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between sm:gap-6">
           <div className="space-y-2">
             <CardTitle className="flex items-center gap-2 text-xl">
-              <NotebookPenIcon className="size-5" /> Self-reported notes
+              <NotebookPenIcon className="size-5" /> {t.pageTitle}
             </CardTitle>
-            <CardDescription>
-              Daily symptoms, wellbeing updates, and patient-entered notes.
-            </CardDescription>
+            <CardDescription>{t.pageDescription}</CardDescription>
           </div>
           <SelfReportEntryDialog />
         </div>
@@ -187,6 +198,7 @@ export default function SelfReportsRoute({
 }
 
 function SelfReportsView({ reports }: { reports: PatientSelfReport[] }) {
+  const td = useTranslations().dashboard;
   const layoutData =
     useRouteLoaderData<DashboardLayoutLoaderData>("routes/dashboard/layout") ??
     null;
@@ -196,14 +208,17 @@ function SelfReportsView({ reports }: { reports: PatientSelfReport[] }) {
   const meta = useMemo(() => {
     const items: Array<{ label: string; value: string }> = [
       {
-        label: summary.entriesCount === 1 ? "entry logged" : "entries logged",
+        label:
+          summary.entriesCount === 1
+            ? td.overview.entryLogged
+            : td.overview.entriesLogged,
         value: String(summary.entriesCount),
       },
       {
         label:
           summary.categoriesCount === 1
-            ? "category tracked"
-            : "categories tracked",
+            ? td.overview.categoryTracked
+            : td.overview.categoriesTracked,
         value: String(summary.categoriesCount),
       },
     ];
@@ -211,19 +226,20 @@ function SelfReportsView({ reports }: { reports: PatientSelfReport[] }) {
       items.push({
         label:
           summary.highSeverityCount === 1
-            ? "high severity note"
-            : "high severity notes",
+            ? td.overview.highSeverityNote
+            : td.overview.highSeverityNotes,
         value: String(summary.highSeverityCount),
       });
     }
     if (assistant) {
       items.push({
-        label: "assistant prompts this week",
+        label: `${td.assistant?.stats.prompts ?? "Prompts"} ${td.assistant?.stats.thisWeek ?? "this week"}`,
         value: String(assistant.promptsThisWeek ?? 0),
       });
     }
     return items;
   }, [
+    td,
     assistant,
     summary.categoriesCount,
     summary.entriesCount,
@@ -245,6 +261,7 @@ function SelfReportsView({ reports }: { reports: PatientSelfReport[] }) {
 }
 
 function ReportsList({ reports }: { reports: PatientSelfReport[] }) {
+  const t = useSelfReportTranslations();
   const selectId = useId();
   const [category, setCategory] = useState<string>("all");
   const categories = useMemo(() => {
@@ -263,14 +280,14 @@ function ReportsList({ reports }: { reports: PatientSelfReport[] }) {
   return (
     <div className="space-y-4">
       <Label htmlFor={selectId} className="sr-only">
-        Filter self reports
+        {t.filter.label}
       </Label>
       <Select value={category} onValueChange={setCategory}>
         <SelectTrigger id={selectId} className="w-60">
-          <SelectValue placeholder="Filter by category" />
+          <SelectValue placeholder={t.filter.placeholder} />
         </SelectTrigger>
         <SelectContent>
-          <SelectItem value="all">All categories</SelectItem>
+          <SelectItem value="all">{t.filter.all}</SelectItem>
           {categories.map((cat) => (
             <SelectItem key={cat} value={cat}>
               {cat}
@@ -281,8 +298,7 @@ function ReportsList({ reports }: { reports: PatientSelfReport[] }) {
 
       {filtered.length === 0 ? (
         <p className="rounded-lg border border-border/60 border-dashed bg-muted/30 p-6 text-center text-muted-foreground text-sm">
-          No self reports available for this filter. Add a new note to keep the
-          assistant in the loop.
+          {t.empty}
         </p>
       ) : (
         <ul className="space-y-3">
@@ -298,12 +314,12 @@ function ReportsList({ reports }: { reports: PatientSelfReport[] }) {
                   </p>
                   {report.symptom && (
                     <p className="text-muted-foreground text-xs">
-                      Symptom: {report.symptom}
+                      {t.list.symptom.replace("{value}", report.symptom)}
                     </p>
                   )}
                   {report.severity && (
                     <p className="text-muted-foreground text-xs">
-                      Severity: {report.severity}
+                      {t.list.severity.replace("{value}", report.severity)}
                     </p>
                   )}
                 </div>
@@ -328,6 +344,7 @@ function SelfReportEntryDialog() {
   const fetcher = useFetcher<SelfReportActionResponse>({
     key: "self-report-entry",
   });
+  const t = useSelfReportTranslations();
   const revalidator = useRevalidator();
   const [open, setOpen] = useState(false);
   const [liveMessage, setLiveMessage] = useState<string | null>(null);
@@ -355,19 +372,21 @@ function SelfReportEntryDialog() {
       return;
     }
     if (fetcher.data.status === "success") {
-      toast.success(fetcher.data.message || "Self report captured.");
-      setLiveMessage(fetcher.data.message || "Self report captured.");
+      toast.success(fetcher.data.message || t.toasts.saved);
+      setLiveMessage(fetcher.data.message || t.toasts.saved);
       setOpen(false);
       revalidator.revalidate();
     } else if (fetcher.data.status === "error") {
-      toast.error(
-        fetcher.data.message || "We couldn't save that note. Please try again.",
-      );
-      setLiveMessage(
-        fetcher.data.message || "We couldn't save that note. Please try again.",
-      );
+      toast.error(fetcher.data.message || t.toasts.saveError);
+      setLiveMessage(fetcher.data.message || t.toasts.saveError);
     }
-  }, [fetcher.state, fetcher.data, revalidator]);
+  }, [
+    fetcher.state,
+    fetcher.data,
+    revalidator,
+    t.toasts.saveError,
+    t.toasts.saved,
+  ]);
 
   return (
     <Dialog
@@ -381,7 +400,7 @@ function SelfReportEntryDialog() {
       <DialogTrigger asChild>
         <Button size="sm">
           <PlusIcon className="mr-2 size-4" aria-hidden />
-          Add note
+          {t.dialog.trigger}
         </Button>
       </DialogTrigger>
       <DialogContent className="sm:max-w-md">
@@ -389,11 +408,8 @@ function SelfReportEntryDialog() {
           {liveMessage}
         </div>
         <DialogHeader>
-          <DialogTitle>Add self report</DialogTitle>
-          <DialogDescription>
-            Log a quick update so the assistant and your care team can monitor
-            trends between visits.
-          </DialogDescription>
+          <DialogTitle>{t.dialog.title}</DialogTitle>
+          <DialogDescription>{t.dialog.description}</DialogDescription>
         </DialogHeader>
         <fetcher.Form
           method="post"
@@ -407,25 +423,31 @@ function SelfReportEntryDialog() {
 
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-2">
-              <Label htmlFor={fields.category.id}>Category</Label>
+              <Label htmlFor={fields.category.id}>
+                {t.dialog.form.categoryLabel}
+              </Label>
               <Input
-                placeholder="e.g. symptom, mood"
+                placeholder={t.dialog.form.categoryPlaceholder}
                 autoComplete="off"
                 {...getInputProps(fields.category, { type: "text" })}
               />
               <ErrorList errors={fields.category.errors} />
             </div>
             <div className="space-y-2">
-              <Label htmlFor={fields.recordedAt.id}>Recorded on</Label>
+              <Label htmlFor={fields.recordedAt.id}>
+                {t.dialog.form.recordedLabel}
+              </Label>
               <Input {...getInputProps(fields.recordedAt, { type: "date" })} />
               <ErrorList errors={fields.recordedAt.errors} />
             </div>
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor={fields.symptom.id}>Symptom (optional)</Label>
+            <Label htmlFor={fields.symptom.id}>
+              {t.dialog.form.symptomLabel}
+            </Label>
             <Input
-              placeholder="What changed?"
+              placeholder={t.dialog.form.symptomPlaceholder}
               autoComplete="off"
               {...getInputProps(fields.symptom, { type: "text" })}
             />
@@ -433,12 +455,14 @@ function SelfReportEntryDialog() {
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor={fields.severity.id}>Severity</Label>
+            <Label htmlFor={fields.severity.id}>
+              {t.dialog.form.severityLabel}
+            </Label>
             <select
               className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60"
               {...getInputProps(fields.severity, { type: "text" })}
             >
-              <option value="">Select severity</option>
+              <option value="">{t.dialog.form.severityPlaceholder}</option>
               {SELF_REPORT_SEVERITY_OPTIONS.map((option) => (
                 <option key={option} value={option}>
                   {capitalize(option)}
@@ -449,10 +473,10 @@ function SelfReportEntryDialog() {
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor={fields.notes.id}>Notes</Label>
+            <Label htmlFor={fields.notes.id}>{t.dialog.form.notesLabel}</Label>
             <textarea
               className="min-h-28 w-full rounded-md border border-border/70 bg-background px-3 py-2 text-sm leading-relaxed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60"
-              placeholder="Share what you noticed, how you feel, or anything worth flagging."
+              placeholder={t.dialog.form.notesPlaceholder}
               maxLength={2000}
               {...getInputProps(fields.notes, { type: "text" })}
             />
@@ -462,12 +486,12 @@ function SelfReportEntryDialog() {
           <DialogFooter className="flex items-center gap-2">
             <DialogClose asChild>
               <Button type="button" variant="outline" disabled={isSubmitting}>
-                Cancel
+                {t.dialog.form.cancel}
               </Button>
             </DialogClose>
             <LoadingButton
-              buttonText="Save note"
-              loadingText="Saving..."
+              buttonText={t.dialog.form.saveButton}
+              loadingText={t.dialog.form.saving}
               isPending={isSubmitting}
             />
           </DialogFooter>

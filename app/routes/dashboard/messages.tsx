@@ -13,6 +13,15 @@ import {
   useSearchParams,
 } from "react-router";
 import { toast } from "sonner";
+import { useTranslations } from "~/lib/i18n/context";
+
+function useMessagesTranslations() {
+  const translations = useTranslations().dashboard.messages;
+  if (!translations) {
+    throw new Error("Missing dashboard.messages translations");
+  }
+  return translations;
+}
 
 import { WorkspaceActionCard } from "~/components/patient/workspace/workspace-action-card";
 import { MessageStatus } from "~/components/shared/message-status";
@@ -50,8 +59,8 @@ const MESSAGES_ROUTE = "/dashboard/messages" as const;
 export const meta: MetaFunction = () => [{ title: "Messages" }];
 
 export const handle = {
-  breadcrumb: () => ({
-    label: "Messages",
+  breadcrumb: (t: (key: string) => string) => ({
+    label: t("dashboard.messages.breadcrumb"),
     to: MESSAGES_ROUTE,
   }),
 };
@@ -177,6 +186,7 @@ export default function MessagesRoute({
     userRole,
     userId,
   } = loaderData;
+  const t = useMessagesTranslations();
   const [_searchParams, setSearchParams] = useSearchParams();
   const sendFetcher = useFetcher<{
     status?: "success" | "error";
@@ -189,14 +199,21 @@ export default function MessagesRoute({
   useEffect(() => {
     if (sendFetcher.state !== "idle" || !sendFetcher.data) return;
     if (sendFetcher.data.status === "success") {
-      toast.success("Message sent");
+      toast.success(t.toasts.sent);
       revalidator.revalidate();
-      setLiveMessage("Message sent successfully");
+      setLiveMessage(t.toasts.sentLive);
     } else if (sendFetcher.data.error) {
-      toast.error(sendFetcher.data.error);
-      setLiveMessage(sendFetcher.data.error);
+      toast.error(sendFetcher.data.error ?? t.toasts.sendFailed);
+      setLiveMessage(sendFetcher.data.error ?? t.toasts.sendFailed);
     }
-  }, [sendFetcher.data, sendFetcher.state, revalidator]);
+  }, [
+    sendFetcher.data,
+    sendFetcher.state,
+    revalidator,
+    t.toasts.sent,
+    t.toasts.sentLive,
+    t.toasts.sendFailed,
+  ]);
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -216,23 +233,23 @@ export default function MessagesRoute({
         <CardHeader className="space-y-2">
           <CardTitle className="flex items-center gap-2 text-xl">
             <MessageSquareIcon className="size-5 text-primary" aria-hidden />
-            Secure Messaging
+            {t.pageTitle}
           </CardTitle>
           <p className="text-muted-foreground text-sm leading-relaxed">
             {userRole === "patient"
-              ? "Communicate securely with your support team."
-              : "Communicate securely with your patients."}
+              ? t.pageDescriptionPatient
+              : t.pageDescriptionCaregiver}
           </p>
         </CardHeader>
       </Card>
 
       {threads.length === 0 ? (
         <WorkspaceActionCard
-          title="No conversations yet"
+          title={t.emptyThreads.title}
           description={
             userRole === "patient"
-              ? "Start by inviting a support team member to your care circle."
-              : "Wait for a patient to invite you to their support team."
+              ? t.emptyThreads.descriptionPatient
+              : t.emptyThreads.descriptionCaregiver
           }
           icon={<UsersIcon className="size-5" aria-hidden />}
         />
@@ -241,7 +258,7 @@ export default function MessagesRoute({
           {/* Thread List */}
           <Card className="border-border/70 bg-background">
             <CardHeader>
-              <CardTitle className="text-base">Conversations</CardTitle>
+              <CardTitle className="text-base">{t.threadsTitle}</CardTitle>
             </CardHeader>
             <CardContent className="space-y-2">
               {threads.map((thread) => (
@@ -270,8 +287,8 @@ export default function MessagesRoute({
             <Card className="border-border/70 bg-background">
               <CardContent className="flex min-h-[400px] items-center justify-center">
                 <WorkspaceActionCard
-                  title="Select a conversation"
-                  description="Choose a conversation from the list to view messages."
+                  title={t.selectThread.title}
+                  description={t.selectThread.description}
                   icon={<MessageSquareIcon className="size-5" aria-hidden />}
                 />
               </CardContent>
@@ -294,6 +311,7 @@ function ThreadListItem({
   userRole: "patient" | "caregiver";
   onClick: () => void;
 }) {
+  const t = useMessagesTranslations();
   const otherUser = userRole === "patient" ? thread.caregiver : thread.patient;
   const unreadCount =
     userRole === "patient"
@@ -319,7 +337,7 @@ function ThreadListItem({
             </p>
           ) : (
             <p className="mt-1 text-muted-foreground text-xs italic">
-              No messages yet
+              {t.threadItem.noMessages}
             </p>
           )}
         </div>
@@ -359,6 +377,7 @@ function MessageThread({
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const messageInputId = useId();
   const [isTyping, setIsTyping] = useState(false);
+  const t = useMessagesTranslations();
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -476,13 +495,13 @@ function MessageThread({
           <input type="hidden" name="threadId" value={thread.id} />
           <div className="flex gap-2">
             <label htmlFor={messageInputId} className="sr-only">
-              Type your message
+              {t.input.label}
             </label>
             <Textarea
               ref={textareaRef}
               id={messageInputId}
               name="content"
-              placeholder="Type your message... (Cmd/Ctrl + Enter to send)"
+              placeholder={t.input.placeholder}
               className="min-h-[80px] resize-none"
               onKeyDown={handleKeyDown}
               onChange={(e) => setIsTyping(e.target.value.length > 0)}
@@ -493,13 +512,13 @@ function MessageThread({
               size="icon"
               loading={fetcher.state !== "idle"}
               className="shrink-0"
-              aria-label="Send message"
+              aria-label={t.input.sendAria}
             >
               <SendIcon className="size-4" aria-hidden="true" />
             </Button>
           </div>
           <p className="mt-2 text-muted-foreground text-xs">
-            Press Cmd/Ctrl + Enter to send
+            {t.input.shortcutHint}
           </p>
         </fetcher.Form>
       </div>

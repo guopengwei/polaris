@@ -10,14 +10,12 @@ import {
   documentProcessingJobs,
   documents,
 } from "~/lib/database/schema";
+import {
+  resolveGeminiIngestStrategy,
+  SUPPORTED_DOCUMENT_MIME_SET,
+} from "~/lib/documents/ingest-strategy";
 
 const MAX_DOCUMENT_SIZE_BYTES = 50 * 1024 * 1024; // 50MB
-const ALLOWED_MIME_TYPES = new Set([
-  "application/pdf",
-  "image/jpeg",
-  "image/png",
-  "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-]);
 
 type FileSignature = {
   mime: string;
@@ -31,10 +29,6 @@ const FILE_SIGNATURES: FileSignature[] = [
     mime: "image/png",
     signature: [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a],
   },
-  {
-    mime: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-    signature: [0x50, 0x4b, 0x03, 0x04],
-  }, // PK..
 ];
 
 export class DocumentStorageError extends Error {
@@ -84,9 +78,21 @@ export async function uploadPatientDocument({
   });
 
   validateFileBasics(file);
+  const ingestStrategy = resolveGeminiIngestStrategy(file.type || "");
+  if (!ingestStrategy) {
+    log.error("ingest_strategy_unresolvable", {
+      fileType: file.type,
+      fileName: file.name,
+    });
+    throw new DocumentStorageError(
+      "This file type cannot be processed automatically.",
+      400,
+    );
+  }
   log.info("validated_basics", {
     sizeBytes: file.size,
     mimeType: file.type,
+    ingestStrategy,
   });
 
   const warnings: string[] = [];
@@ -193,6 +199,7 @@ export async function uploadPatientDocument({
       payload: JSON.stringify({
         checksum,
         contentType: file.type || "application/octet-stream",
+        ingestStrategy,
       }),
       queuedAt: now,
       startedAt: null,
@@ -221,6 +228,7 @@ export async function uploadPatientDocument({
     checksum,
     contentType: file.type || "application/octet-stream",
     sizeBytes: file.size,
+    ingestStrategy,
     priority: "standard",
     traceId: resolvedTraceId,
     metadata: {
@@ -413,9 +421,9 @@ function validateFileBasics(file: File) {
       400,
     );
   }
-  if (!ALLOWED_MIME_TYPES.has(file.type)) {
+  if (!SUPPORTED_DOCUMENT_MIME_SET.has(file.type)) {
     throw new DocumentStorageError(
-      "Unsupported file type. Upload PDF, JPEG, PNG, or DOCX files.",
+      "Unsupported file type. Upload PDF, JPEG, or PNG files.",
       400,
     );
   }
@@ -451,8 +459,7 @@ async function validateFileSignature(
   }
   return {
     valid: false,
-    error:
-      "File signature not recognised. Upload a PDF, JPEG, PNG, or DOCX file.",
+    error: "File signature not recognised. Upload a PDF, JPEG, or PNG file.",
   };
 }
 

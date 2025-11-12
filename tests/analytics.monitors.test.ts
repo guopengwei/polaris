@@ -1,4 +1,5 @@
 import { runCostCheck } from "@workers/analytics/cost-monitor";
+import { runDocIngestionCheck } from "@workers/analytics/doc-ingestion-monitor";
 import { runStreamingCheck } from "@workers/analytics/streaming-monitor";
 import { createLogger } from "@workers/shared/logger";
 import { createMetricsDispatcher } from "@workers/shared/metrics";
@@ -85,5 +86,83 @@ describe("analytics monitors", () => {
     });
     expect(fetchMock).toHaveBeenCalledTimes(1);
     expect(summary.alertTriggered).toBe(true);
+  });
+
+  it("alerts when document ingestion failure rate exceeds threshold", async () => {
+    const context = await createTestContext();
+    context.env.ANALYTICS_ACCOUNT_ID = "acct_1";
+    context.env.ANALYTICS_API_TOKEN = "token";
+    context.env.DOC_FAILURE_ALERT_THRESHOLD = "0.05";
+
+    const fetchMock = vi.fn(async () => {
+      return new Response(
+        JSON.stringify({
+          result: [
+            {
+              total_count: 100,
+              failure_count: 4,
+              manual_review_count: 3,
+            },
+          ],
+        }),
+        { status: 200, headers: { "content-type": "application/json" } },
+      );
+    });
+
+    const alerts = { notify: vi.fn().mockResolvedValue(undefined) };
+    const metrics = createMetricsDispatcher({
+      dataset: context.metrics,
+      scope: "analytics",
+      logger: createLogger("test"),
+    });
+
+    const summary = await runDocIngestionCheck(context.env, {
+      fetchImpl: fetchMock,
+      alerts,
+      metrics,
+    });
+
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(summary.alertTriggered).toBe(true);
+    expect(alerts.notify).toHaveBeenCalledTimes(1);
+    expect(summary.failureRate).toBeCloseTo(0.07);
+  });
+
+  it("does not alert when failure rate stays below configured threshold", async () => {
+    const context = await createTestContext();
+    context.env.ANALYTICS_ACCOUNT_ID = "acct_1";
+    context.env.ANALYTICS_API_TOKEN = "token";
+    context.env.DOC_FAILURE_ALERT_THRESHOLD = "0.2";
+
+    const fetchMock = vi.fn(async () => {
+      return new Response(
+        JSON.stringify({
+          result: [
+            {
+              total_count: 50,
+              failure_count: 2,
+              manual_review_count: 1,
+            },
+          ],
+        }),
+        { status: 200, headers: { "content-type": "application/json" } },
+      );
+    });
+
+    const alerts = { notify: vi.fn().mockResolvedValue(undefined) };
+    const metrics = createMetricsDispatcher({
+      dataset: context.metrics,
+      scope: "analytics",
+      logger: createLogger("test"),
+    });
+
+    const summary = await runDocIngestionCheck(context.env, {
+      fetchImpl: fetchMock,
+      alerts,
+      metrics,
+    });
+
+    expect(summary.alertTriggered).toBe(false);
+    expect(alerts.notify).not.toHaveBeenCalled();
   });
 });
