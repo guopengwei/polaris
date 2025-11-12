@@ -1,7 +1,7 @@
 import { formatDistanceToNowStrict, parseISO } from "date-fns";
 import { ArrowUpRightIcon } from "lucide-react";
 import { useCallback, useMemo } from "react";
-import { Link } from "react-router";
+import { href, Link } from "react-router";
 
 import { DocumentRowActions } from "~/components/documents/document-row-actions";
 import { DocumentUploadPanel } from "~/components/documents/document-upload-panel";
@@ -213,7 +213,7 @@ function DocumentsTable({
       },
       {
         key: "latestJob",
-        header: "AI Status",
+        header: "Queue Status",
         width: "160px",
         render: (_value, doc) => (
           <span className="text-muted-foreground text-xs">
@@ -240,7 +240,7 @@ function DocumentsTable({
       },
       {
         key: "insight",
-        header: "AI Insight",
+        header: "Summary",
         width: "2fr",
         minWidth: "200px",
         render: (_value, doc) => (
@@ -334,9 +334,15 @@ function DocumentsTable({
       )}
       <div className="mt-3 flex gap-2">
         <Button variant="outline" size="sm" className="flex-1" asChild>
-          <Link to={`../documents/${doc.id}`}>
-            View Details
-            <ArrowUpRightIcon className="ml-2 size-4" />
+          <Link
+            to={href("/dashboard/documents/:documentId", {
+              documentId: doc.id,
+            })}
+          >
+            <span className="flex items-center">
+              View Details
+              <ArrowUpRightIcon className="ml-2 size-4" />
+            </span>
           </Link>
         </Button>
         <Button variant="ghost" size="sm" className="flex-1" asChild>

@@ -15,6 +15,15 @@ import type {
 } from "react-router";
 import { data, useFetcher, useRevalidator } from "react-router";
 import { toast } from "sonner";
+import { useTranslations } from "~/lib/i18n/context";
+
+function useCaregiverTranslations() {
+  const translations = useTranslations().dashboard.caregivers;
+  if (!translations) {
+    throw new Error("Missing dashboard.caregivers translations");
+  }
+  return translations;
+}
 
 import { WorkspaceActionCard } from "~/components/patient/workspace/workspace-action-card";
 import { Button } from "~/components/ui/button";
@@ -46,8 +55,8 @@ const CAREGIVERS_ROUTE = "/dashboard/caregivers" as const;
 export const meta: MetaFunction = () => [{ title: "My Support Team" }];
 
 export const handle = {
-  breadcrumb: () => ({
-    label: "Support Team",
+  breadcrumb: (t: (key: string) => string) => ({
+    label: t("dashboard.caregivers.breadcrumb"),
     to: CAREGIVERS_ROUTE,
   }),
 };
@@ -168,6 +177,7 @@ export default function CaregiversRoute({
   loaderData: LoaderData;
 }) {
   const { caregivers, patient } = loaderData;
+  const t = useCaregiverTranslations();
   const inviteFetcher = useFetcher<{
     status?: "success" | "error";
     error?: string;
@@ -189,39 +199,54 @@ export default function CaregiversRoute({
   useEffect(() => {
     if (inviteFetcher.state !== "idle" || !inviteFetcher.data) return;
     if (inviteFetcher.data.status === "success") {
-      toast.success("Invitation sent");
+      toast.success(t.toasts.inviteSent);
       inviteFormRef.current?.reset();
       revalidator.revalidate();
-      setLiveMessage("Invitation sent.");
+      setLiveMessage(t.toasts.inviteSent);
     } else if (inviteFetcher.data.error) {
       toast.error(inviteFetcher.data.error);
       setLiveMessage(inviteFetcher.data.error);
     }
-  }, [inviteFetcher.data, inviteFetcher.state, revalidator]);
+  }, [
+    inviteFetcher.data,
+    inviteFetcher.state,
+    revalidator,
+    t.toasts.inviteSent,
+  ]);
 
   useEffect(() => {
     if (revokeFetcher.state !== "idle" || !revokeFetcher.data) return;
     if (revokeFetcher.data.status === "success") {
-      toast.success("Access revoked");
+      toast.success(t.toasts.accessRevoked);
       revalidator.revalidate();
-      setLiveMessage("Support team access revoked.");
+      setLiveMessage(t.toasts.accessRevoked);
     } else if (revokeFetcher.data.error) {
       toast.error(revokeFetcher.data.error);
       setLiveMessage(revokeFetcher.data.error);
     }
-  }, [revalidator, revokeFetcher.data, revokeFetcher.state]);
+  }, [
+    revalidator,
+    revokeFetcher.data,
+    revokeFetcher.state,
+    t.toasts.accessRevoked,
+  ]);
 
   useEffect(() => {
     if (accessFetcher.state !== "idle" || !accessFetcher.data) return;
     if (accessFetcher.data.status === "success") {
-      toast.success("Support team permissions updated");
+      toast.success(t.toasts.permissionsUpdated);
       revalidator.revalidate();
-      setLiveMessage("Support team permissions updated.");
+      setLiveMessage(t.toasts.permissionsUpdated);
     } else if (accessFetcher.data.error) {
       toast.error(accessFetcher.data.error);
       setLiveMessage(accessFetcher.data.error);
     }
-  }, [accessFetcher.data, accessFetcher.state, revalidator]);
+  }, [
+    accessFetcher.data,
+    accessFetcher.state,
+    revalidator,
+    t.toasts.permissionsUpdated,
+  ]);
 
   // Optimistic invitation from form data
   const optimisticInvite = inviteFetcher.formData
@@ -287,12 +312,10 @@ export default function CaregiversRoute({
         <CardHeader className="space-y-2">
           <CardTitle className="flex items-center gap-2 text-xl">
             <UsersIcon className="size-5 text-primary" aria-hidden />
-            My Support Team
+            {t.pageTitle}
           </CardTitle>
           <p className="text-muted-foreground text-sm leading-relaxed">
-            {patient.name}, invite family members or friends to access your
-            health data securely. You control who sees what and can revoke
-            access anytime.
+            {t.pageDescriptionTemplate.replace("{name}", patient.name ?? "")}
           </p>
         </CardHeader>
       </Card>
@@ -303,11 +326,10 @@ export default function CaregiversRoute({
           <CardHeader className="space-y-2">
             <CardTitle className="flex items-center gap-2 text-lg">
               <MailPlusIcon className="size-5 text-primary" aria-hidden />
-              Invite a Support Team Member
+              {t.invite.title}
             </CardTitle>
             <p className="text-muted-foreground text-sm">
-              Send an invitation email. They'll need to create an account or
-              sign in to accept.
+              {t.invite.description}
             </p>
           </CardHeader>
           <CardContent>
@@ -318,27 +340,27 @@ export default function CaregiversRoute({
             >
               <input type="hidden" name="_intent" value="invite-caregiver" />
               <div className="space-y-2">
-                <Label htmlFor={emailInputId}>Email</Label>
+                <Label htmlFor={emailInputId}>{t.invite.form.emailLabel}</Label>
                 <Input
                   id={emailInputId}
                   name="email"
                   type="email"
-                  placeholder="support@example.com"
+                  placeholder={t.invite.form.emailPlaceholder}
                   required
                 />
               </div>
               <div className="space-y-2">
                 <Label htmlFor={relationshipInputId}>
-                  Relationship (optional)
+                  {t.invite.form.relationshipLabel}
                 </Label>
                 <Input
                   id={relationshipInputId}
                   name="relationship"
-                  placeholder="Mom, spouse, friend…"
+                  placeholder={t.invite.form.relationshipPlaceholder}
                 />
               </div>
               <Button type="submit" loading={inviteFetcher.state !== "idle"}>
-                Send Invitation
+                {t.invite.form.sendButton}
               </Button>
             </inviteFetcher.Form>
           </CardContent>
@@ -350,8 +372,8 @@ export default function CaregiversRoute({
           pendingInvites.length === 0 &&
           revokedCaregivers.length === 0 ? (
             <WorkspaceActionCard
-              title="No support team members yet"
-              description="Invite someone to support you by sharing your health data securely."
+              title={t.empty.title}
+              description={t.empty.description}
               icon={<ShieldIcon className="size-5" aria-hidden />}
             />
           ) : null}
@@ -362,11 +384,13 @@ export default function CaregiversRoute({
               <CardHeader className="flex flex-col gap-2">
                 <CardTitle className="flex items-center gap-2 text-lg">
                   <UserCheckIcon className="size-5 text-primary" aria-hidden />
-                  Active Support Team ({activeCaregivers.length})
+                  {t.active.title.replace(
+                    "{count}",
+                    String(activeCaregivers.length),
+                  )}
                 </CardTitle>
                 <p className="text-muted-foreground text-sm">
-                  These support team members have accepted and can access your
-                  data.
+                  {t.active.description}
                 </p>
               </CardHeader>
               <CardContent className="space-y-4">
@@ -388,10 +412,13 @@ export default function CaregiversRoute({
               <CardHeader className="flex flex-col gap-2">
                 <CardTitle className="flex items-center gap-2 text-lg">
                   <ClockIcon className="size-5 text-primary" aria-hidden />
-                  Pending Invitations ({allPendingInvites.length})
+                  {t.pending.title.replace(
+                    "{count}",
+                    String(allPendingInvites.length),
+                  )}
                 </CardTitle>
                 <p className="text-muted-foreground text-sm">
-                  These invitations are waiting to be accepted.
+                  {t.pending.description}
                 </p>
               </CardHeader>
               <CardContent className="space-y-4">
@@ -417,10 +444,14 @@ export default function CaregiversRoute({
                     className="size-5 text-muted-foreground"
                     aria-hidden
                   />
-                  Revoked Access ({revokedCaregivers.length})
+                  {t.revoked.title.replace(
+                    "{count}",
+                    String(revokedCaregivers.length),
+                  )}
                 </CardTitle>
                 <p className="text-muted-foreground text-sm">
-                  These support team members no longer have access.
+                  {t.revoked.description ??
+                    "These support team members no longer have access."}
                 </p>
               </CardHeader>
               <CardContent className="space-y-4">
@@ -452,6 +483,7 @@ function CaregiverCard({
   accessFetcher: ReturnType<typeof useFetcher>;
   isOptimistic?: boolean;
 }) {
+  const t = useCaregiverTranslations();
   const isRevoking = fetcher.formData?.get("relationshipId") === caregiver.id;
   const accessForm = accessFetcher.formData;
   const isUpdatingAccess = accessForm?.get("relationshipId") === caregiver.id;
@@ -500,23 +532,27 @@ function CaregiverCard({
           ) : null}
         </div>
         <StatusBadge status={caregiver.status} pulse={isOptimistic}>
-          {caregiver.status}
+          {t.card.status[caregiver.status] ?? caregiver.status}
         </StatusBadge>
       </div>
       {caregiver.status !== "revoked" && !isOptimistic ? (
         <div className="mt-3 flex flex-wrap items-center gap-3 rounded-lg border border-border/60 bg-background px-3 py-2">
           <div className="flex-1">
             <p className="font-semibold text-foreground text-sm">
-              {canEdit ? "Can edit data" : "View-only access"}
+              {canEdit
+                ? t.card.access.canEditTitle
+                : t.card.access.viewOnlyTitle}
             </p>
             <p className="text-muted-foreground text-xs">
               {canEdit
-                ? "This member can add or modify your data."
-                : "This member can view updates but can’t edit them."}
+                ? t.card.access.canEditDescription
+                : t.card.access.viewOnlyDescription}
             </p>
           </div>
           <div className="flex items-center gap-2">
-            <span className="text-muted-foreground text-xs">Edit rights</span>
+            <span className="text-muted-foreground text-xs">
+              {t.card.access.editToggleLabel}
+            </span>
             <Switch
               checked={canEdit}
               onCheckedChange={(checked) =>
@@ -525,8 +561,14 @@ function CaregiverCard({
               disabled={Boolean(isUpdatingAccess)}
               aria-label={
                 canEdit
-                  ? `Disable edit rights for ${caregiver.caregiver.name}`
-                  : `Enable edit rights for ${caregiver.caregiver.name}`
+                  ? t.card.access.editToggleAriaDisable.replace(
+                      "{name}",
+                      caregiver.caregiver.name ?? "",
+                    )
+                  : t.card.access.editToggleAriaEnable.replace(
+                      "{name}",
+                      caregiver.caregiver.name ?? "",
+                    )
               }
             />
           </div>
@@ -534,15 +576,26 @@ function CaregiverCard({
       ) : null}
       <Separator className="my-3" />
       <div className="flex flex-wrap items-center gap-3 text-muted-foreground text-xs">
-        <span>Invited {formatRelative(caregiver.invitedAt.toISOString())}</span>
+        <span>
+          {t.card.meta.invited.replace(
+            "{time}",
+            formatRelative(caregiver.invitedAt.toISOString()),
+          )}
+        </span>
         {caregiver.acceptedAt ? (
           <span>
-            Accepted {formatRelative(caregiver.acceptedAt.toISOString())}
+            {t.card.meta.accepted.replace(
+              "{time}",
+              formatRelative(caregiver.acceptedAt.toISOString()),
+            )}
           </span>
         ) : null}
         {caregiver.revokedAt ? (
           <span>
-            Revoked {formatRelative(caregiver.revokedAt.toISOString())}
+            {t.card.meta.revoked.replace(
+              "{time}",
+              formatRelative(caregiver.revokedAt.toISOString()),
+            )}
           </span>
         ) : null}
       </div>
@@ -558,14 +611,14 @@ function CaregiverCard({
               loading={isRevoking}
               disabled={isRevoking}
             >
-              Revoke Access
+              {t.card.revokeButton}
             </Button>
           </fetcher.Form>
         </div>
       ) : null}
       {isOptimistic && (
         <p className="mt-3 text-muted-foreground text-xs italic">
-          Sending invitation...
+          {t.card.sendingInvitation}
         </p>
       )}
     </div>

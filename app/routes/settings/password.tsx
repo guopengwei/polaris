@@ -7,6 +7,7 @@ import { SettingsLayout } from "~/components/settings/settings-layout";
 import { buttonVariants } from "~/components/ui/button";
 import { serverAuth } from "~/lib/auth/auth.server";
 import { AppInfo } from "~/lib/config";
+import { useTranslations } from "~/lib/i18n/context";
 import { cn } from "~/lib/utils";
 import { changePasswordSchema } from "~/lib/validations/auth";
 import { requireUser } from "~/middlewares/auth-guard";
@@ -70,23 +71,30 @@ export async function action({ request, context: _context }: Route.ActionArgs) {
 }
 
 export default function ChangePasswordRoute() {
+  const t = useTranslations().dashboard.settings?.pages.password;
   return (
-    <SettingsLayout title="Password">
+    <SettingsLayout title={t?.title ?? "Password"}>
       <SettingRow
-        title="Change your password"
-        description="If you have already set your password, you can update it here. If you have forgotten your password, please reset it below."
+        title={t?.changeTitle ?? "Change your password"}
+        description={
+          t?.changeDescription ??
+          "If you have already set your password, you can update it here. If you have forgotten your password, please reset it below."
+        }
         action={<ChangePassword />}
       />
       <SettingRow
-        title="Reset your password"
-        description="If you have forgotten your password, you can reset it here. Alternatively, if have signed up via Github / Google and more, you can set your password here too."
+        title={t?.resetTitle ?? "Reset your password"}
+        description={
+          t?.resetDescription ??
+          "If you have forgotten your password, you can reset it here. Alternatively, if have signed up via Github / Google and more, you can set your password here too."
+        }
         action={
           <Link
             target="_blank"
             to={href("/auth/forget-password")}
             className={cn(buttonVariants({ variant: "outline", size: "sm" }))}
           >
-            Reset password ↗
+            {t?.resetCta ?? "Reset password ↗"}
           </Link>
         }
       />

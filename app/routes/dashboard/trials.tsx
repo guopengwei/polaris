@@ -33,6 +33,7 @@ import { Checkbox } from "~/components/ui/checkbox";
 import { Label } from "~/components/ui/label";
 import { Separator } from "~/components/ui/separator";
 import { isPatientRole } from "~/lib/constants/roles";
+import { useTranslations } from "~/lib/i18n/context";
 import {
   buildTrialShareSummary,
   computeTrialEligibilityStats,
@@ -41,6 +42,14 @@ import {
   type TrialMatch,
 } from "~/lib/services/clinical-trials.server";
 import { requireUser } from "~/middlewares/auth-guard";
+
+function useTrialsTranslations() {
+  const translations = useTranslations().dashboard.trials;
+  if (!translations) {
+    throw new Error("Missing dashboard.trials translations");
+  }
+  return translations;
+}
 
 type DashboardLayoutLoaderData = {
   profile?: {
@@ -89,8 +98,8 @@ const WIZARD_STEPS = [
 export const meta: MetaFunction = () => [{ title: "Clinical Trial Discovery" }];
 
 export const handle = {
-  breadcrumb: () => ({
-    label: "Trials",
+  breadcrumb: (t: (key: string) => string) => ({
+    label: t("dashboard.trials.breadcrumb"),
     to: TRIALS_ROUTE,
   }),
 };
@@ -158,10 +167,7 @@ export async function action({
     );
 
     if (selectedIds.length === 0) {
-      return data(
-        { error: "Select at least one trial to share." },
-        { status: 400 },
-      );
+      return data({ error: "" }, { status: 400 });
     }
 
     const trials = await getPatientTrialMatches(user.id);
@@ -175,10 +181,7 @@ export async function action({
       return data({ summary });
     } catch (error) {
       console.error("Trial summary generation error", error);
-      return data(
-        { error: "We couldn't prepare that summary. Please try again." },
-        { status: 500 },
-      );
+      return data({ error: "" }, { status: 500 });
     }
   }
 
@@ -193,6 +196,7 @@ export default function TrialsRoute({
   loaderData: LoaderData;
 }) {
   const { trials, stats, filters, patient } = loaderData;
+  const t = useTrialsTranslations();
   const layoutData =
     useRouteLoaderData<DashboardLayoutLoaderData>(ASSISTANT_ROUTE_ID) ?? null;
   const preferredName =
@@ -257,32 +261,37 @@ export default function TrialsRoute({
         navigator.clipboard
           .writeText(text)
           .then(() => {
-            toast.success("Summary copied to clipboard.");
+            toast.success(t.share.toasts.copied);
           })
           .catch(() => {
-            toast.message("Summary ready", {
-              description: "Copy manually from the preview below.",
+            toast.message(t.share.toasts.readyTitle, {
+              description: t.share.toasts.readyDescription,
             });
           });
       } else {
-        toast.message("Summary ready", {
-          description: "Copy manually from the preview below.",
+        toast.message(t.share.toasts.readyTitle, {
+          description: t.share.toasts.readyDescription,
         });
       }
     } else if (shareFetcher.data?.error) {
       toast.error(shareFetcher.data.error);
     }
-  }, [shareFetcher.data]);
+  }, [
+    shareFetcher.data,
+    t.share.toasts.copied,
+    t.share.toasts.readyDescription,
+    t.share.toasts.readyTitle,
+  ]);
 
   if (trials.length === 0) {
     return (
       <div className="flex flex-col gap-6">
         <WorkspaceActionCard
-          title="Finding Your Trial Matches"
-          description="As Polaris analyzes your health records, potential clinical trials that match your unique profile will appear here."
+          title={t.empty.title}
+          description={t.empty.description}
           icon={<BeakerIcon className="size-5" aria-hidden />}
           cta={{
-            label: "Return to documents",
+            label: t.empty.ctaLabel,
             to: "/dashboard/documents",
           }}
         />
@@ -298,18 +307,17 @@ export default function TrialsRoute({
         <CardHeader className="space-y-2">
           <CardTitle className="flex items-center gap-2 text-xl">
             <FlaskConicalIcon className="size-5 text-primary" aria-hidden />
-            Clinical Trial Discovery Wizard
+            {t.hero.title}
           </CardTitle>
           <p className="text-muted-foreground text-sm leading-relaxed">
-            {preferredName}, these matches blend Polaris recommendations with
-            deep research. Walk through eligibility, apply filters, and create a
-            summary you can share confidently.
+            {t.hero.descriptionTemplate.replace("{name}", preferredName)}
           </p>
         </CardHeader>
         <CardContent>
           <WizardProgress
             currentStep={currentStep}
             onStepChange={(step) => setCurrentStep(step)}
+            t={t}
           />
         </CardContent>
       </Card>
@@ -320,6 +328,7 @@ export default function TrialsRoute({
           stats={stats}
           totalTrials={trials.length}
           onNext={() => setCurrentStep("filters")}
+          t={t}
         />
       ) : null}
 
@@ -343,6 +352,7 @@ export default function TrialsRoute({
           onSelectAll={handleSelectAllFiltered}
           onClearSelection={handleClearSelection}
           onNext={() => setCurrentStep("share")}
+          t={t}
         />
       ) : null}
 
@@ -354,7 +364,7 @@ export default function TrialsRoute({
           onBack={() => setCurrentStep("filters")}
           onPreviewShare={() => {
             if (selectionCount === 0) {
-              toast.error("Select at least one trial to include.");
+              toast.error(t.share.toasts.selectAtLeastOne);
               return;
             }
             const formData = new FormData();
@@ -370,6 +380,7 @@ export default function TrialsRoute({
           shareFetcherState={shareFetcher.state}
           summaryPreview={summaryPreview}
           onNavigateAssistant={() => navigate("/dashboard/assistant")}
+          t={t}
         />
       ) : null}
     </div>
@@ -379,15 +390,23 @@ export default function TrialsRoute({
 function WizardProgress({
   currentStep,
   onStepChange,
+  t,
 }: {
   currentStep: TrialStep;
   onStepChange(step: TrialStep): void;
+  t: ReturnType<typeof useTranslations>["dashboard"]["trials"];
 }) {
   return (
     <div className="flex flex-col gap-4">
       <div className="grid gap-4 md:grid-cols-3">
         {WIZARD_STEPS.map((step) => {
           const isActive = currentStep === step.id;
+          const stepCopy =
+            step.id === "eligibility"
+              ? t?.wizard.eligibility
+              : step.id === "filters"
+                ? t?.wizard.filters
+                : t?.wizard.share;
           return (
             <button
               key={step.id}
@@ -409,10 +428,10 @@ function WizardProgress({
                     WIZARD_STEPS.indexOf(step) + 1
                   )}
                 </span>
-                {step.title}
+                {stepCopy?.title ?? step.title}
               </span>
               <span className="text-muted-foreground text-xs leading-relaxed">
-                {step.description}
+                {stepCopy?.description ?? step.description}
               </span>
             </button>
           );
@@ -427,11 +446,13 @@ function EligibilityStep({
   stats,
   totalTrials,
   onNext,
+  t,
 }: {
   topTrial: TrialMatch | null;
   stats: TrialEligibilityStats;
   totalTrials: number;
   onNext(): void;
+  t: ReturnType<typeof useTranslations>["dashboard"]["trials"];
 }) {
   return (
     <Card>
@@ -439,22 +460,25 @@ function EligibilityStep({
         <div className="space-y-2">
           <CardTitle className="flex items-center gap-2 text-lg">
             <SparklesIcon className="size-5 text-primary" aria-hidden />
-            Your Top Matches
+            {t?.eligibility.headerTitle ?? "Your Top Matches"}
           </CardTitle>
           <p className="text-muted-foreground text-sm leading-relaxed">
-            Polaris analyzed {totalTrials} trials and highlighted these strong
-            matches based on your unique health profile.
+            {t?.eligibility.headerDescriptionTemplate?.replace(
+              "{total}",
+              String(totalTrials),
+            ) ??
+              `Polaris analyzed ${totalTrials} trials and highlighted these strong matches based on your unique health profile.`}
           </p>
         </div>
         <Button onClick={onNext} variant="default" className="mt-2 sm:mt-0">
-          Continue to filters
+          {t?.eligibility.continueToFilters ?? "Continue to filters"}
         </Button>
       </CardHeader>
       <CardContent className="grid gap-6 lg:grid-cols-[280px,1fr]">
         <div className="flex flex-col items-center gap-4 rounded-xl border border-border/60 bg-muted/40 p-4">
           <ProgressRing
             value={stats.topScore ?? 0}
-            label="Top Match Score"
+            label={"Top Match Score"}
             caption={`Average score for all matches: ${stats.averageScore}/100`}
             tone="emerald"
           />
@@ -482,13 +506,16 @@ function EligibilityStep({
                   </h3>
                   <p className="text-muted-foreground text-sm">
                     NCT {topTrial.nctId} &middot;{" "}
-                    {topTrial.status ?? "Status unknown"}
+                    {topTrial.status ??
+                      t?.eligibility.statusUnknown ??
+                      "Status unknown"}
                   </p>
                 </div>
                 <Badge variant="secondary" className="capitalize">
                   {topTrial.source === "match"
-                    ? "Polaris recommendation"
-                    : "Deep research"}
+                    ? (t?.eligibility.badge.recommendation ??
+                      "Polaris recommendation")
+                    : (t?.eligibility.badge.research ?? "Deep research")}
                 </Badge>
               </div>
 
@@ -497,37 +524,46 @@ function EligibilityStep({
               <div className="grid gap-3 md:grid-cols-2">
                 <EligibilityDetail
                   icon={<CompassIcon className="size-4" aria-hidden />}
-                  label="Location"
+                  label={t?.eligibility.labels.location ?? "Location"}
                   value={topTrial.location ?? "Not specified"}
                 />
                 <EligibilityDetail
                   icon={<BeakerIcon className="size-4" aria-hidden />}
-                  label="Score"
+                  label={t?.eligibility.labels.score ?? "Score"}
                   value={`${topTrial.rankingScore}/100`}
                 />
                 <EligibilityDetail
                   icon={<FilterIcon className="size-4" aria-hidden />}
-                  label="Matched criteria"
+                  label={
+                    t?.eligibility.labels.matchedCriteria ?? "Matched criteria"
+                  }
                   value={
                     topTrial.matchedCriteria.length > 0
                       ? topTrial.matchedCriteria.join(", ")
-                      : "No criteria listed"
+                      : (t?.eligibility.labels.noCriteria ??
+                        "No criteria listed")
                   }
                 />
                 <EligibilityDetail
                   icon={<ClipboardIcon className="size-4" aria-hidden />}
-                  label="Next Steps / Missing Info"
+                  label={
+                    t?.eligibility.labels.nextSteps ??
+                    "Next Steps / Missing Info"
+                  }
                   value={
                     topTrial.missingInformation.length > 0
                       ? topTrial.missingInformation.join(", ")
-                      : "Nothing outstanding"
+                      : (t?.eligibility.labels.nothingOutstanding ??
+                        "Nothing outstanding")
                   }
                 />
               </div>
 
               {topTrial.matchedAt ? (
                 <p className="mt-4 text-muted-foreground text-xs">
-                  Matched {formatRelative(topTrial.matchedAt)}
+                  {(
+                    t?.eligibility.labels.matchedOn ?? "Matched {time}"
+                  ).replace("{time}", formatRelative(topTrial.matchedAt))}
                 </p>
               ) : null}
             </div>
@@ -535,13 +571,11 @@ function EligibilityStep({
 
           <div className="rounded-xl border border-border/60 bg-muted/30 p-4 text-sm leading-relaxed">
             <p className="font-medium text-foreground">
-              How Polaris Scores Your Matches
+              {t?.eligibility.infoTitle ?? "How Polaris Scores Your Matches"}
             </p>
             <p className="mt-1 text-muted-foreground">
-              Our scoring considers your biomarkers, condition stage, prior
-              therapies, and location. Trials with a high score are often a
-              strong fit and may require only a few more details to confirm
-              eligibility.
+              {t?.eligibility.infoDescription ??
+                "Our scoring considers your biomarkers, condition stage, prior therapies, and location. Trials with a high score are often a strong fit and may require only a few more details to confirm eligibility."}
             </p>
           </div>
         </div>
@@ -561,6 +595,7 @@ function FilterStep({
   onSelectAll,
   onClearSelection,
   onNext,
+  t,
 }: {
   trials: TrialMatch[];
   rawTrialsCount: number;
@@ -580,6 +615,7 @@ function FilterStep({
   onSelectAll(): void;
   onClearSelection(): void;
   onNext(): void;
+  t: ReturnType<typeof useTranslations>["dashboard"]["trials"];
 }) {
   return (
     <Card>
@@ -587,28 +623,34 @@ function FilterStep({
         <div className="space-y-2">
           <CardTitle className="flex items-center gap-2 text-lg">
             <FilterIcon className="size-5 text-primary" aria-hidden />
-            Filter & Shortlist
+            {t?.filters.headerTitle ?? "Filter & Shortlist"}
           </CardTitle>
           <p className="text-muted-foreground text-sm leading-relaxed">
-            Showing {trials.length} of {rawTrialsCount} matches. Select trials
-            you want to include in your shareable summary.
+            {(
+              t?.filters.subtextTemplate ??
+              "Showing {shown} of {total} matches. Select trials you want to include in your shareable summary."
+            )
+              .replace("{shown}", String(trials.length))
+              .replace("{total}", String(rawTrialsCount))}
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
           <Button variant="secondary" onClick={onSelectAll}>
-            Select All Filtered
+            {t?.filters.actions.selectAllFiltered ?? "Select All Filtered"}
           </Button>
           <Button variant="ghost" onClick={onClearSelection}>
-            Clear selection
+            {t?.filters.actions.clearSelection ?? "Clear selection"}
           </Button>
-          <Button onClick={onNext}>Continue to share</Button>
+          <Button onClick={onNext}>
+            {t?.filters.actions.continueToShare ?? "Continue to share"}
+          </Button>
         </div>
       </CardHeader>
       <CardContent className="space-y-5">
         <div className="flex flex-wrap gap-4">
-          <FilterGroup label="Location">
+          <FilterGroup label={t?.filters.groups.location ?? "Location"}>
             <FilterChip
-              label="All"
+              label={t?.filters.groups.all ?? "All"}
               active={activeFilters.location === "all"}
               onClick={() => onFilterChange({ location: "all" })}
             />
@@ -622,9 +664,9 @@ function FilterStep({
             ))}
           </FilterGroup>
 
-          <FilterGroup label="Decision">
+          <FilterGroup label={t?.filters.groups.decision ?? "Decision"}>
             <FilterChip
-              label="All"
+              label={t?.filters.groups.all ?? "All"}
               active={activeFilters.decision === "all"}
               onClick={() => onFilterChange({ decision: "all" })}
             />
@@ -638,9 +680,9 @@ function FilterStep({
             ))}
           </FilterGroup>
 
-          <FilterGroup label="Status">
+          <FilterGroup label={t?.filters.groups.status ?? "Status"}>
             <FilterChip
-              label="All"
+              label={t?.filters.groups.all ?? "All"}
               active={activeFilters.status === "all"}
               onClick={() => onFilterChange({ status: "all" })}
             />
@@ -670,8 +712,9 @@ function FilterStep({
                     </h3>
                     <Badge variant="outline" className="capitalize">
                       {trial.source === "match"
-                        ? "Recommendation"
-                        : "Deep research"}
+                        ? (t?.filters.card.sourceRecommendation ??
+                          "Recommendation")
+                        : (t?.filters.card.sourceResearch ?? "Deep research")}
                     </Badge>
                     {trial.matchLevel ? (
                       <Badge variant="secondary">{trial.matchLevel}</Badge>
@@ -679,8 +722,12 @@ function FilterStep({
                   </div>
                   <p className="text-muted-foreground text-sm leading-relaxed">
                     NCT {trial.nctId} &middot;{" "}
-                    {trial.status ?? "Status unknown"}
-                    {trial.phase ? ` &middot; Phase ${trial.phase}` : ""}
+                    {trial.status ??
+                      t?.filters.card.statusUnknown ??
+                      "Status unknown"}
+                    {trial.phase
+                      ? ` · ${(t?.filters.card.phasePrefix ?? "Phase {phase}").replace("{phase}", String(trial.phase))}`
+                      : ""}
                   </p>
 
                   <div className="flex flex-wrap gap-2 text-muted-foreground text-xs">
@@ -688,10 +735,13 @@ function FilterStep({
                       {trial.decision}
                     </Badge>
                     <Badge variant="outline">
-                      {trial.location ?? "Remote"}
+                      {trial.location ?? t?.filters.card.remote ?? "Remote"}
                     </Badge>
                     <Badge variant="outline">
-                      Score {Math.round(trial.rankingScore)}
+                      {(t?.filters.card.scoreLabel ?? "Score {score}").replace(
+                        "{score}",
+                        String(Math.round(trial.rankingScore)),
+                      )}
                     </Badge>
                   </div>
 
@@ -718,14 +768,16 @@ function FilterStep({
                       checked={isSelected}
                       onCheckedChange={() => onToggleTrial(trial.id)}
                     />
-                    Include in summary
+                    {t?.filters.card.includeInSummary ?? "Include in summary"}
                   </Label>
                   <Button
                     variant={isSelected ? "default" : "outline"}
                     size="sm"
                     onClick={() => onToggleTrial(trial.id)}
                   >
-                    {isSelected ? "Selected" : "Add to summary"}
+                    {isSelected
+                      ? (t?.filters.card.selected ?? "Selected")
+                      : (t?.filters.card.addToSummary ?? "Add to summary")}
                   </Button>
                 </div>
               </div>
@@ -735,7 +787,8 @@ function FilterStep({
 
         {trials.length === 0 ? (
           <div className="rounded-lg border border-border/60 border-dashed p-6 text-center text-muted-foreground text-sm">
-            No trials match the current filters. Try broadening the criteria.
+            {t?.filters.empty ??
+              "No trials match the current filters. Try broadening the criteria."}
           </div>
         ) : null}
       </CardContent>
@@ -752,6 +805,7 @@ function ShareStep({
   onBack,
   onPreviewShare,
   onNavigateAssistant,
+  t,
 }: {
   filteredTrials: TrialMatch[];
   selectedTrialIds: Set<string>;
@@ -761,6 +815,7 @@ function ShareStep({
   onBack(): void;
   onPreviewShare(): void;
   onNavigateAssistant(): void;
+  t: ReturnType<typeof useTranslations>["dashboard"]["trials"];
 }) {
   const selectionCount = selectedTrialIds.size;
   return (
@@ -769,42 +824,46 @@ function ShareStep({
         <div className="space-y-2">
           <CardTitle className="flex items-center gap-2 text-lg">
             <ClipboardIcon className="size-5 text-primary" aria-hidden />
-            Shareable Summary
+            {t?.share.headerTitle ?? "Shareable Summary"}
           </CardTitle>
           <p className="text-muted-foreground text-sm leading-relaxed">
-            Select which trials to highlight and generate a clipboard-ready
-            briefing for support team members or clinicians.
+            {t?.share.headerDescription ??
+              "Select which trials to highlight and generate a clipboard-ready briefing for support team members or clinicians."}
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
           <Button variant="ghost" onClick={onBack}>
-            Back
+            {t?.share.actions.back ?? "Back"}
           </Button>
           <Button
             onClick={onPreviewShare}
             disabled={selectionCount === 0 || shareFetcherState !== "idle"}
           >
             {shareFetcherState === "submitting"
-              ? "Preparing…"
-              : `Copy summary (${selectionCount})`}
+              ? (t?.share.actions.preparing ?? "Preparing…")
+              : (
+                  t?.share.actions.copySummary ?? "Copy summary ({count})"
+                ).replace("{count}", String(selectionCount))}
           </Button>
         </div>
       </CardHeader>
       <CardContent className="space-y-5">
         <div className="rounded-xl border border-border/70 bg-muted/30 p-4 text-sm leading-relaxed">
-          <p className="font-medium text-foreground">Why Share This Summary?</p>
+          <p className="font-medium text-foreground">
+            {t?.share.info.title ?? "Why Share This Summary?"}
+          </p>
           <p className="mt-1 text-muted-foreground">
-            This summary bundles trial highlights, eligibility scores, and key
-            details so your care team can act quickly. You can also give this
-            summary to the Polaris Assistant to get help with next steps.
+            {t?.share.info.description ?? ""}
           </p>
           <Button variant="link" className="px-0" onClick={onNavigateAssistant}>
-            Open assistant workspace
+            {t?.share.info.openAssistant ?? "Open assistant workspace"}
           </Button>
         </div>
 
         <div className="space-y-3">
-          <p className="font-medium text-sm">Selected trials</p>
+          <p className="font-medium text-sm">
+            {t?.share.selectedTrials ?? "Selected trials"}
+          </p>
           <div className="grid gap-3">
             {filteredTrials.map((trial) => {
               const isSelected = selectedTrialIds.has(trial.id);
@@ -834,7 +893,9 @@ function ShareStep({
                       className="text-muted-foreground text-xs"
                     >
                       NCT {trial.nctId} &middot;{" "}
-                      {trial.status ?? "Status unknown"}
+                      {trial.status ??
+                        t?.filters.card.statusUnknown ??
+                        "Status unknown"}
                     </p>
                     {trial.rationale ? (
                       <p className="text-muted-foreground text-xs leading-relaxed">
@@ -848,22 +909,28 @@ function ShareStep({
           </div>
           {filteredTrials.length === 0 ? (
             <p className="rounded-lg border border-border/60 border-dashed p-4 text-center text-muted-foreground text-xs">
-              Adjust filters to see trials you can include in the summary.
+              {t?.share.adjustFilters ??
+                "Adjust filters to see trials you can include in the summary."}
             </p>
           ) : null}
         </div>
 
         <div className="space-y-2">
           <div className="flex items-center justify-between">
-            <p className="font-medium text-sm">Summary preview</p>
+            <p className="font-medium text-sm">
+              {t?.share.summaryPreview ?? "Summary preview"}
+            </p>
             {summaryPreview ? (
-              <Badge variant="secondary">Ready to share</Badge>
+              <Badge variant="secondary">
+                {t?.share.readyBadge ?? "Ready to share"}
+              </Badge>
             ) : null}
           </div>
           <textarea
             readOnly
             value={
               summaryPreview ??
+              t?.share.placeholder ??
               "Select trials and choose “Copy summary” to generate a shareable briefing."
             }
             className="h-48 w-full resize-none rounded-lg border border-border/70 bg-muted/40 p-4 text-sm leading-relaxed"

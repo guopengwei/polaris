@@ -20,6 +20,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "~/components/ui/select";
+import { useTranslations } from "~/lib/i18n/context";
 import { getNotificationPreferencesForUser } from "~/lib/services/email-notifications.server";
 import { requireUser } from "~/middlewares/auth-guard";
 import type { Route } from "./+types/email-notifications";
@@ -37,6 +38,7 @@ export async function loader({ request }: Route.LoaderArgs) {
 export default function EmailNotificationSettingsRoute({
   loaderData: { preferences },
 }: Route.ComponentProps) {
+  const t = useTranslations().dashboard.settings?.pages.email;
   const fetcher = useFetcher();
   const frequencyId = useId();
   const digestTimeId = useId();
@@ -90,17 +92,18 @@ export default function EmailNotificationSettingsRoute({
 
   return (
     <SettingsLayout
-      title="Email Notifications"
-      description="Manage your email notification preferences and subscription."
+      title={t?.title ?? "Email Notifications"}
+      description={t?.description}
     >
       <div className="space-y-6 py-6">
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-base">
-              <Mail className="size-4" /> Email Settings
+              <Mail className="size-4" /> {t?.cardTitle ?? "Email Settings"}
             </CardTitle>
             <CardDescription>
-              Configure how and when you receive email notifications.
+              {t?.cardDescription ??
+                "Configure how and when you receive email notifications."}
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-6">
@@ -108,10 +111,11 @@ export default function EmailNotificationSettingsRoute({
               <div className="flex items-center justify-between">
                 <div className="space-y-0.5">
                   <Label className="font-medium text-base">
-                    Enable Email Notifications
+                    {t?.enableLabel ?? "Enable Email Notifications"}
                   </Label>
                   <p className="text-muted-foreground text-sm">
-                    Receive email notifications from Polaris
+                    {t?.enableDescription ??
+                      "Receive email notifications from Polaris"}
                   </p>
                 </div>
                 <Checkbox
@@ -123,7 +127,9 @@ export default function EmailNotificationSettingsRoute({
               {enabled && (
                 <>
                   <div className="space-y-2">
-                    <Label htmlFor={frequencyId}>Notification Frequency</Label>
+                    <Label htmlFor={frequencyId}>
+                      {t?.frequencyLabel ?? "Notification Frequency"}
+                    </Label>
                     <Select
                       value={frequency}
                       onValueChange={(value) =>
@@ -137,27 +143,30 @@ export default function EmailNotificationSettingsRoute({
                       </SelectTrigger>
                       <SelectContent>
                         <SelectItem value="immediate">
-                          Immediate - Send emails as events happen
+                          {t?.frequencyOptions.instant ?? "Immediate"}
                         </SelectItem>
                         <SelectItem value="daily">
-                          Daily Digest - Once per day
+                          {t?.frequencyOptions.daily ?? "Daily"}
                         </SelectItem>
                         <SelectItem value="weekly">
-                          Weekly Digest - Once per week
+                          {t?.frequencyOptions.weekly ?? "Weekly"}
                         </SelectItem>
                         <SelectItem value="never">
-                          Never - Disable all emails
+                          {t?.frequencyOptions.never ?? "Never"}
                         </SelectItem>
                       </SelectContent>
                     </Select>
                     <p className="text-muted-foreground text-xs">
-                      Choose how often you want to receive notifications
+                      {t?.frequencyHelp ??
+                        "Choose how often you want to receive notifications"}
                     </p>
                   </div>
 
                   {(frequency === "daily" || frequency === "weekly") && (
                     <div className="space-y-2">
-                      <Label htmlFor={digestTimeId}>Digest Time</Label>
+                      <Label htmlFor={digestTimeId}>
+                        {t?.digestTimeLabel ?? "Digest Time"}
+                      </Label>
                       <Input
                         id={digestTimeId}
                         type="time"
@@ -166,7 +175,8 @@ export default function EmailNotificationSettingsRoute({
                         className="max-w-[200px]"
                       />
                       <p className="text-muted-foreground text-xs">
-                        What time would you like to receive your digest?
+                        {t?.digestTimeHelp ??
+                          "What time would you like to receive your digest?"}
                       </p>
                     </div>
                   )}
@@ -180,10 +190,12 @@ export default function EmailNotificationSettingsRoute({
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2 text-base">
-                <BellIcon className="size-4" /> Notification Categories
+                <BellIcon className="size-4" />{" "}
+                {t?.categoriesLabel ?? "Notification Categories"}
               </CardTitle>
               <CardDescription>
-                Choose which types of notifications you want to receive.
+                {t?.categoriesDescription ??
+                  "Choose which types of notifications you want to receive."}
               </CardDescription>
             </CardHeader>
             <CardContent>
@@ -195,10 +207,14 @@ export default function EmailNotificationSettingsRoute({
                   >
                     <div className="space-y-0.5">
                       <Label className="font-medium">
-                        {categoryLabels[key as keyof typeof categories]}
+                        {t?.categories?.[key as keyof typeof categories]
+                          ?.name ??
+                          categoryLabels[key as keyof typeof categories]}
                       </Label>
                       <p className="text-muted-foreground text-sm">
-                        {categoryDescriptions[key as keyof typeof categories]}
+                        {t?.categories?.[key as keyof typeof categories]
+                          ?.description ??
+                          categoryDescriptions[key as keyof typeof categories]}
                       </p>
                     </div>
                     <Checkbox
@@ -219,7 +235,9 @@ export default function EmailNotificationSettingsRoute({
 
         <div className="flex justify-end">
           <Button onClick={handleSave} disabled={isSaving}>
-            {isSaving ? "Saving..." : "Save Preferences"}
+            {isSaving
+              ? (t?.saving ?? "Saving...")
+              : (t?.save ?? "Save Preferences")}
           </Button>
         </div>
       </div>

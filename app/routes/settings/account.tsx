@@ -8,6 +8,7 @@ import { SettingsLayout } from "~/components/settings/settings-layout";
 import { useAuthUser } from "~/hooks/use-auth-user";
 import { deleteUserImageFromR2, serverAuth } from "~/lib/auth/auth.server";
 import { AppInfo } from "~/lib/config";
+import { useTranslations } from "~/lib/i18n/context";
 import { getAvatarUrl } from "~/lib/utils";
 import { accountSchema } from "~/lib/validations/settings";
 import { requireUser } from "~/middlewares/auth-guard";
@@ -99,12 +100,15 @@ export async function action({ request, context }: Route.ActionArgs) {
 export default function AccountRoute() {
   const { user } = useAuthUser();
   const { avatarUrl, placeholderUrl } = getAvatarUrl(user.image, user.name);
+  const t = useTranslations().dashboard.settings?.pages.account;
 
   return (
-    <SettingsLayout title="Account">
+    <SettingsLayout title={t?.title ?? "Account"}>
       <SettingRow
-        title="Avatar"
-        description="Click avatar to change profile picture."
+        title={t?.avatar ?? "Avatar"}
+        description={
+          t?.clickToChange ?? "Click avatar to change profile picture."
+        }
         action={
           <AvatarCropper
             avatarUrl={avatarUrl}
@@ -113,17 +117,20 @@ export default function AccountRoute() {
         }
       />
       <SettingRow
-        title="Name & Email address"
+        title={t?.nameEmail ?? "Name & Email address"}
         description={`${user.name}, ${user.email}`}
       />
       <SettingRow
-        title="Current sign in"
-        description={`You are signed in as ${user.email}`}
+        title={t?.currentSignIn ?? "Current sign in"}
+        description={(t?.signedInAs ?? "You are signed in as {email}").replace(
+          "{email}",
+          user.email,
+        )}
         action={<SignOut />}
       />
       <SettingRow
-        title="Delete account"
-        description="Permanently delete your account."
+        title={t?.deleteAccount ?? "Delete account"}
+        description={t?.deleteDescription ?? "Permanently delete your account."}
         action={<DeleteAccount email={user.email} />}
       />
     </SettingsLayout>

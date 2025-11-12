@@ -41,6 +41,7 @@ import {
   paymentBatchItems,
   rewardLedgerEntries,
 } from "~/lib/database/schema";
+import { resolveGeminiIngestStrategy } from "~/lib/documents/ingest-strategy";
 
 export type ApiWorkerEnv = Env & {
   DOCUMENT_QUEUE: Queue;
@@ -247,6 +248,13 @@ async function handleCreateDocument(context: ApiContext) {
     hasMetadata: Boolean(payload.metadata),
   });
 
+  const ingestStrategy = resolveGeminiIngestStrategy(payload.contentType);
+  if (!ingestStrategy) {
+    throw new HttpError(415, "Unsupported document type for ingestion", {
+      code: "unsupported_mime_type",
+    });
+  }
+
   const db = getWorkerDb(context.env);
   const now = new Date();
   const documentId = crypto.randomUUID();
@@ -286,6 +294,7 @@ async function handleCreateDocument(context: ApiContext) {
     payload: JSON.stringify({
       checksum: payload.checksum,
       contentType: payload.contentType,
+      ingestStrategy,
     }),
     queuedAt: now,
     updatedAt: now,
@@ -313,6 +322,7 @@ async function handleCreateDocument(context: ApiContext) {
     checksum: payload.checksum,
     contentType: payload.contentType,
     sizeBytes: payload.sizeBytes,
+    ingestStrategy,
     priority: payload.priority,
     traceId: context.traceId,
     metadata: {

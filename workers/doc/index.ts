@@ -1,10 +1,18 @@
 import {
+  GeminiExtractionError,
+  generateGeminiMarkdown,
+} from "@workers/doc/gemini";
+import {
   createWorkerContext,
   type WorkerContext,
 } from "@workers/shared/context";
 import { getWorkerDb } from "@workers/shared/database";
 import { HttpError, isHttpError } from "@workers/shared/errors";
 import { jsonResponse } from "@workers/shared/http";
+import {
+  createMetricsDispatcher,
+  type MetricsDispatcher,
+} from "@workers/shared/metrics";
 import {
   composeMiddleware,
   createErrorMiddleware,
@@ -25,6 +33,11 @@ import {
   documentProcessingJobs,
   documents,
 } from "~/lib/database/schema";
+import type { ChunkManifestEntry } from "~/lib/documents/chunking";
+import {
+  type GeminiIngestStrategy,
+  resolveGeminiIngestStrategy,
+} from "~/lib/documents/ingest-strategy";
 
 export type DocumentWorkerEnv = Env & {
   AI_QUEUE?: Queue;
@@ -36,21 +49,17 @@ type InsertDocumentInsight = typeof documentInsights.$inferInsert;
 type InsertAiTask = typeof aiTasks.$inferInsert;
 
 type QueueLogger = ReturnType<typeof contextLoggerFactory>;
-type ChunkManifestEntry = {
-  id: string;
-  index: number;
-  checksum: string;
-  start: number;
-  end: number;
-  preview: string;
-  tokenEstimate: number;
-};
 
 type DocumentIngestionResult = {
   summary: string;
   extractedText: string | null;
+  markdown: string | null;
   chunkManifest: ChunkManifestEntry[];
   tokenCount: number;
+  extractionMethod: GeminiIngestStrategy | null;
+  extractionMetadata: Record<string, unknown> | null;
+  needsManualReview: boolean;
+  errorMessage?: string;
 };
 
 const router = new Router<DocumentWorkerEnv>();
@@ -67,6 +76,47 @@ router.get("/health", handleHealth);
 
 function contextLoggerFactory(context: DocContext) {
   return context.logger.child({ worker: "doc" });
+}
+
+function recordExtractionMetric(
+  metrics: MetricsDispatcher,
+  message: DocumentQueueMessage,
+  status: "success" | "manual_review" | "failed",
+  meta: {
+    strategy?: string | null;
+    extractionMethod?: string | null;
+    latencyMs?: number;
+    sizeBytes?: number;
+    error?: string;
+  },
+) {
+  metrics.record("doc.gemini_extraction", {
+    dims: {
+      status,
+      strategy: meta.strategy ?? "unknown",
+      extractionMethod: meta.extractionMethod ?? meta.strategy ?? "unknown",
+      contentType: message.contentType,
+      priority: message.priority ?? "standard",
+    },
+    values: {
+      latencyMs: meta.latencyMs ?? 0,
+      sizeBytes: meta.sizeBytes ?? 0,
+    },
+    traceId: message.traceId,
+    requestId: message.jobId,
+    error: meta.error,
+  });
+}
+
+function resolveNumber(
+  metadata: Record<string, unknown> | null | undefined,
+  key: string,
+): number | undefined {
+  if (!metadata) return undefined;
+  const value = metadata[key];
+  return typeof value === "number" && Number.isFinite(value)
+    ? value
+    : undefined;
 }
 
 async function computeSha256Hex(
@@ -114,36 +164,6 @@ function normaliseContentType(contentType: string): string {
   return contentType.split(";")[0]?.trim().toLowerCase() ?? "";
 }
 
-function isTextContentType(contentType: string): boolean {
-  const normalised = normaliseContentType(contentType);
-  if (normalised.startsWith("text/")) {
-    return true;
-  }
-  return [
-    "application/json",
-    "application/javascript",
-    "application/xml",
-    "application/x-www-form-urlencoded",
-  ].includes(normalised);
-}
-
-function summariseDocument(title: string | null, text: string): string {
-  const normalised = normaliseText(text);
-  if (!normalised) {
-    return `Document ${title ?? "content"} uploaded but contains no textual data.`;
-  }
-  const sentences = normalised
-    .split(/(?<=[.!?])\s+/u)
-    .map((segment) => segment.trim())
-    .filter(Boolean);
-
-  const heading = title ?? "document";
-  const summaryBody = sentences.slice(0, 3).join(" ");
-  const truncated =
-    summaryBody.length > 480 ? `${summaryBody.slice(0, 477)}…` : summaryBody;
-  return `${heading}: ${truncated}`;
-}
-
 async function createChunkManifest(
   documentId: string,
   text: string,
@@ -186,6 +206,7 @@ async function ingestDocumentContent(
   env: DocumentWorkerEnv,
   message: DocumentQueueMessage,
   documentTitle: string | null,
+  logger: QueueLogger,
 ): Promise<DocumentIngestionResult> {
   const object = await env.R2.get(message.storageKey);
   if (!object) {
@@ -201,35 +222,78 @@ async function ingestDocumentContent(
       code: "document_checksum_mismatch",
     });
   }
-
-  if (!isTextContentType(message.contentType)) {
-    const label = documentTitle ?? "Document";
-    const sizeKb = Math.max(1, Math.round(message.sizeBytes / 1024));
-    const summary = `${label}: ${message.contentType} file uploaded (~${sizeKb} KB). Text extraction deferred for manual review.`;
-    return {
-      summary,
-      extractedText: null,
-      chunkManifest: [],
-      tokenCount: 0,
-    };
+  const strategy =
+    message.ingestStrategy ?? resolveGeminiIngestStrategy(message.contentType);
+  if (!strategy) {
+    throw new HttpError(415, "Unsupported document type for ingestion", {
+      code: "unsupported_document_type",
+    });
   }
-
-  const decoder = new TextDecoder();
-  const text = decoder.decode(buffer);
-  const chunkManifest = await createChunkManifest(message.documentId, text);
-  const summary = summariseDocument(documentTitle, text);
-  const extractedText =
-    chunkManifest.length > 0 ? (chunkManifest[0]?.preview ?? null) : null;
-
-  return {
-    summary,
-    extractedText,
-    chunkManifest,
-    tokenCount: chunkManifest.reduce(
+  const apiKey = env.GEMINI_API_KEY;
+  if (!apiKey) {
+    throw new HttpError(503, "Gemini API key is not configured", {
+      code: "gemini_api_key_missing",
+      expose: false,
+    });
+  }
+  const mimeType = normaliseContentType(message.contentType);
+  try {
+    const gemini = await generateGeminiMarkdown({
+      apiKey,
+      buffer,
+      documentTitle,
+      mimeType,
+      ingestStrategy: strategy,
+      logger,
+    });
+    const markdown = gemini.markdown?.trim() ?? "";
+    const chunkManifest = markdown
+      ? await createChunkManifest(message.documentId, markdown)
+      : [];
+    const tokenCount = chunkManifest.reduce(
       (total, chunk) => total + chunk.tokenEstimate,
       0,
-    ),
-  };
+    );
+    return {
+      summary: gemini.summary,
+      extractedText: markdown || null,
+      markdown: markdown || null,
+      chunkManifest,
+      tokenCount,
+      extractionMethod: strategy,
+      extractionMetadata: {
+        model: gemini.model,
+        latencyMs: gemini.latencyMs,
+        sizeBytes: message.sizeBytes,
+        rawResponse: gemini.rawResponse,
+        ingestStrategy: strategy,
+        contentType: mimeType,
+      },
+      needsManualReview: false,
+    };
+  } catch (error) {
+    if (error instanceof GeminiExtractionError) {
+      const label = documentTitle ?? "Document";
+      const summary = `${label}: automatic extraction requires manual review.`;
+      return {
+        summary,
+        extractedText: null,
+        markdown: null,
+        chunkManifest: [],
+        tokenCount: 0,
+        extractionMethod: strategy,
+        extractionMetadata: {
+          sizeBytes: message.sizeBytes,
+          ingestStrategy: strategy,
+          contentType: mimeType,
+          error: error.message,
+        },
+        needsManualReview: true,
+        errorMessage: error.message,
+      };
+    }
+    throw error;
+  }
 }
 
 async function handleHealth(context: DocRouteContext) {
@@ -269,6 +333,27 @@ async function markJobFailure(
     .where(eq(documents.id, message.documentId));
 }
 
+async function markJobNeedsManualReview(
+  env: DocumentWorkerEnv,
+  message: DocumentQueueMessage,
+  reason: string,
+) {
+  const db = getWorkerDb(env);
+  const now = new Date();
+  await db
+    .update(documentProcessingJobs)
+    .set({
+      status: "needs_manual_review",
+      lastError: reason,
+      updatedAt: now,
+    })
+    .where(eq(documentProcessingJobs.id, message.jobId));
+  await db
+    .update(documents)
+    .set({ status: "failed", updatedAt: now })
+    .where(eq(documents.id, message.documentId));
+}
+
 async function upsertDocumentInsight(
   env: DocumentWorkerEnv,
   message: DocumentQueueMessage,
@@ -284,7 +369,9 @@ async function upsertDocumentInsight(
     chunkCount: ingestion.chunkManifest.length,
     chunkManifest: ingestion.chunkManifest,
     contentType: message.contentType,
-    textual: ingestion.chunkManifest.length > 0,
+    textual: Boolean(ingestion.markdown),
+    ingestStrategy: message.ingestStrategy,
+    needsManualReview: ingestion.needsManualReview,
   } satisfies Record<string, unknown>;
 
   const insight: InsertDocumentInsight = {
@@ -294,6 +381,11 @@ async function upsertDocumentInsight(
     summary: ingestion.summary,
     highlights: null,
     extractedText: ingestion.extractedText,
+    markdown: ingestion.markdown,
+    extractionMethod: ingestion.extractionMethod,
+    extractionMetadata: ingestion.extractionMetadata
+      ? JSON.stringify(ingestion.extractionMetadata)
+      : null,
     insightMetadata: JSON.stringify(insightMetadata),
     tokenCount: ingestion.tokenCount,
     createdAt: now,
@@ -309,6 +401,9 @@ async function upsertDocumentInsight(
         summary: insight.summary,
         insightMetadata: insight.insightMetadata,
         extractedText: insight.extractedText,
+        markdown: insight.markdown,
+        extractionMethod: insight.extractionMethod,
+        extractionMetadata: insight.extractionMetadata,
         tokenCount: insight.tokenCount,
         updatedAt: now,
       },
@@ -460,6 +555,7 @@ async function processDocumentMessage(
   env: DocumentWorkerEnv,
   message: DocumentQueueMessage,
   logger: QueueLogger,
+  metrics: MetricsDispatcher,
 ): Promise<void> {
   const db = getWorkerDb(env);
   const now = new Date();
@@ -511,16 +607,45 @@ async function processDocumentMessage(
       env,
       message,
       document.title ?? null,
+      jobLogger,
     );
     jobLogger.info("Document payload ingested", {
       chunkCount: ingestion.chunkManifest.length,
       tokenCount: ingestion.tokenCount,
       ingestionDurationMs: Date.now() - ingestionStartedAt,
-      textual: ingestion.chunkManifest.length > 0,
+      extractionMethod: ingestion.extractionMethod,
+      textual: Boolean(ingestion.markdown),
     });
     await upsertDocumentInsight(env, message, document, ingestion);
+    if (ingestion.needsManualReview) {
+      recordExtractionMetric(metrics, message, "manual_review", {
+        strategy: ingestion.extractionMethod ?? message.ingestStrategy,
+        extractionMethod: ingestion.extractionMethod,
+        sizeBytes: message.sizeBytes,
+        error: ingestion.errorMessage,
+      });
+      await markJobNeedsManualReview(
+        env,
+        message,
+        ingestion.errorMessage ?? "Gemini extraction failed",
+      );
+      jobLogger.warn("Document marked for manual review", {
+        reason: ingestion.errorMessage,
+      });
+      return;
+    }
+    recordExtractionMetric(metrics, message, "success", {
+      strategy: ingestion.extractionMethod ?? message.ingestStrategy,
+      extractionMethod: ingestion.extractionMethod,
+      latencyMs: resolveNumber(ingestion.extractionMetadata, "latencyMs"),
+      sizeBytes: message.sizeBytes,
+    });
     await completeJob(env, message, job?.attempts ?? 1);
-    await enqueueAiFollowUp(env, message, ingestion.chunkManifest, jobLogger);
+    if (ingestion.chunkManifest.length > 0) {
+      await enqueueAiFollowUp(env, message, ingestion.chunkManifest, jobLogger);
+    } else {
+      jobLogger.info("Skipping AI follow-up due to empty chunk manifest");
+    }
     jobLogger.info("Document ingestion completed", {
       chunks: ingestion.chunkManifest.length,
       tokenCount: ingestion.tokenCount,
@@ -529,6 +654,12 @@ async function processDocumentMessage(
     return;
   } catch (error) {
     const failure = error instanceof Error ? error : new Error(String(error));
+    recordExtractionMetric(metrics, message, "failed", {
+      strategy: message.ingestStrategy,
+      extractionMethod: message.ingestStrategy,
+      sizeBytes: message.sizeBytes,
+      error: failure.message,
+    });
     jobLogger.error("Document ingestion failed", {
       error: failure.message,
       stack: failure.stack,
@@ -550,6 +681,11 @@ async function handleQueue(
     execution,
   );
   const logger = contextLoggerFactory(context);
+  const metrics = createMetricsDispatcher({
+    dataset: context.bindings.metrics,
+    scope: "doc",
+    logger,
+  });
   logger.info("Received document queue batch", {
     batchSize: batch.messages.length,
     queue: batch.queue,
@@ -565,7 +701,7 @@ async function handleQueue(
       traceId: payload.traceId,
     });
     try {
-      await processDocumentMessage(env, payload, logger);
+      await processDocumentMessage(env, payload, logger, metrics);
       msg.ack();
       logger.info("Document queue message acknowledged", {
         messageId: msg.id,

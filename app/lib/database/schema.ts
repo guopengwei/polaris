@@ -383,7 +383,14 @@ export const documentProcessingJobs = sqliteTable(
       .references(() => user.id, { onDelete: "cascade" }),
     jobType: text("job_type").notNull(),
     status: text("status", {
-      enum: ["queued", "processing", "completed", "failed", "canceled"],
+      enum: [
+        "queued",
+        "processing",
+        "completed",
+        "failed",
+        "canceled",
+        "needs_manual_review",
+      ],
     })
       .notNull()
       .default("queued"),
@@ -422,8 +429,15 @@ export const documentInsights = sqliteTable(
     summary: text("summary"),
     highlights: text("highlights"),
     extractedText: text("extracted_text"),
+    markdown: text("markdown"),
+    extractionMethod: text("extraction_method"),
+    extractionMetadata: text("extraction_metadata"),
     insightMetadata: text("insight_metadata"),
     tokenCount: integer("token_count"),
+    reviewedAt: integer("reviewed_at", { mode: "timestamp" }),
+    reviewedBy: text("reviewed_by").references(() => user.id, {
+      onDelete: "set null",
+    }),
     createdAt: integer("created_at", { mode: "timestamp" }).notNull(),
     updatedAt: integer("updated_at", { mode: "timestamp" }).notNull(),
   },

@@ -10,6 +10,7 @@ import {
   documentProcessingJobs,
   documents,
 } from "~/lib/database/schema";
+import { resolveGeminiIngestStrategy } from "~/lib/documents/ingest-strategy";
 
 type DocumentPriority = (typeof documents.$inferSelect)["priority"];
 type DocumentQueueEnv = {
@@ -134,6 +135,16 @@ export async function enqueueDocumentRetry({
   const now = new Date();
   const jobId = crypto.randomUUID();
 
+  const ingestStrategy = resolveGeminiIngestStrategy(
+    document.contentType ?? "",
+  );
+  if (!ingestStrategy) {
+    throw new DocumentActionError(
+      "This document type cannot be reprocessed automatically.",
+      400,
+    );
+  }
+
   await db.transaction(async (tx) => {
     await tx.insert(documentProcessingJobs).values({
       id: jobId,
@@ -149,6 +160,7 @@ export async function enqueueDocumentRetry({
       payload: JSON.stringify({
         checksum: document.checksum,
         contentType: document.contentType,
+        ingestStrategy,
       }),
       queuedAt: now,
       startedAt: null,
@@ -185,6 +197,7 @@ export async function enqueueDocumentRetry({
     checksum: document.checksum,
     contentType: document.contentType,
     sizeBytes: document.sizeBytes,
+    ingestStrategy,
     priority: document.priority,
     traceId,
     metadata: {

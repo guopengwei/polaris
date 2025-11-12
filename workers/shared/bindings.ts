@@ -5,6 +5,7 @@ type WorkerEnv = Cloudflare.Env & {
   DB: D1Database;
   R2: R2Bucket;
   API_AUTH_TOKEN?: string;
+  GEMINI_API_KEY?: string;
   METRICS?: AnalyticsEngineDataset;
   DOCUMENT_QUEUE?: Queue;
   AI_QUEUE?: Queue;

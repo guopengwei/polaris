@@ -19,11 +19,12 @@ export interface ProcessedBreadcrumbItem extends BreadcrumbItemInfo {
   isCurrentPage: boolean;
 }
 
-interface RouteHandleWithBreadcrumb {
+type RouteHandleWithBreadcrumb<LoaderData = unknown> = {
   breadcrumb: (
     t: (key: string) => string,
+    loaderData?: LoaderData,
   ) => BreadcrumbItemInfo | BreadcrumbItemInfo[];
-}
+};
 
 function routeHasBreadcrumb(
   match: UIMatch<unknown, unknown>,
@@ -61,7 +62,7 @@ export const Breadcrumbs: React.FC = () => {
     const allItems: ProcessedBreadcrumbItem[] = [];
 
     for (const match of relevantMatches) {
-      const itemInfo = match.handle.breadcrumb(t);
+      const itemInfo = match.handle.breadcrumb(t, match.data);
       const itemsArray = Array.isArray(itemInfo) ? itemInfo : [itemInfo];
 
       for (const item of itemsArray) {

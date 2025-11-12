@@ -106,6 +106,28 @@ npx wrangler d1 migrations apply DB --remote --env staging
 ### 3.3 Deploy Workers
 There are multiple workers; deploy them individually or via CI.
 
+#### Option 1: Deploy All Workers at Once (Recommended)
+```bash
+# Deploy all workers to staging
+pnpm deploy:all:staging
+
+# Deploy all workers to production
+pnpm deploy:all:production
+
+# Dry-run to see what will be deployed
+pnpm deploy:all:dry-run
+
+# Deploy to default environment (production)
+pnpm deploy:all
+```
+
+The deploy-all script automatically:
+- Builds the React Router app
+- Finds all `wrangler*.jsonc` configs
+- Deploys each worker in the correct order
+- Reports deployment status for each worker
+
+#### Option 2: Deploy Workers Individually
 ```bash
 # App shell
 wrangler deploy --env staging
@@ -116,7 +138,18 @@ wrangler deploy --config wrangler.api.jsonc --env staging
 # Document worker
 wrangler deploy --config wrangler.doc.jsonc --env staging
 
-# Continue for AI, notifications, payments, analytics-cost, analytics-stream...
+# AI worker
+wrangler deploy --config wrangler.ai.jsonc --env staging
+
+# Notifications worker
+wrangler deploy --config wrangler.notifications.jsonc --env staging
+
+# Payments worker
+wrangler deploy --config wrangler.payments.jsonc --env staging
+
+# Analytics workers
+wrangler deploy --config wrangler.analytics-cost.jsonc --env staging
+wrangler deploy --config wrangler.analytics-stream.jsonc --env staging
 ```
 
 For production, substitute `--env production`. Capture each `deployment_id`/version hash returned by Wrangler.

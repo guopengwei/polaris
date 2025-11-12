@@ -305,6 +305,30 @@ export async function getPatientDocumentDetail(
   });
 
   if (!document) {
+    console.log("[getPatientDocumentDetail] No document found", {
+      documentId,
+      patientId,
+    });
+
+    // Check if document exists with different patientId (diagnostic)
+    const anyDocument = await db.query.documents.findFirst({
+      where: eq(documents.id, documentId),
+      columns: { id: true, patientId: true, uploadedBy: true, status: true },
+    });
+
+    if (anyDocument) {
+      console.log(
+        "[getPatientDocumentDetail] Document exists but patientId mismatch",
+        {
+          documentId,
+          requestedPatientId: patientId,
+          actualPatientId: anyDocument.patientId,
+          uploadedBy: anyDocument.uploadedBy,
+          status: anyDocument.status,
+        },
+      );
+    }
+
     return null;
   }
 
@@ -337,6 +361,11 @@ export async function getPatientDocumentDetail(
           highlights: documentInsights.highlights,
           tokenCount: documentInsights.tokenCount,
           extractedText: documentInsights.extractedText,
+          markdown: documentInsights.markdown,
+          extractionMethod: documentInsights.extractionMethod,
+          extractionMetadata: documentInsights.extractionMetadata,
+          reviewedAt: documentInsights.reviewedAt,
+          reviewedBy: documentInsights.reviewedBy,
           createdAt: documentInsights.createdAt,
           updatedAt: documentInsights.updatedAt,
         })
@@ -365,10 +394,13 @@ export async function getPatientDocumentDetail(
     ]);
 
   const insight = insightRows.at(0);
-
   const insightHighlights = insight?.highlights
     ? (safeParseJson<string[]>(insight.highlights) ?? [])
     : [];
+  const extractionMetadata = insight?.extractionMetadata
+    ? (safeParseJson<Record<string, unknown>>(insight.extractionMetadata) ??
+      null)
+    : null;
 
   const normalizedDocument = {
     ...document,
@@ -388,8 +420,16 @@ export async function getPatientDocumentDetail(
     })),
     insight: insight
       ? {
-          ...insight,
+          documentId: insight.documentId,
+          summary: insight.summary,
           highlights: insightHighlights,
+          tokenCount: insight.tokenCount,
+          extractedText: insight.extractedText,
+          markdown: insight.markdown,
+          extractionMethod: insight.extractionMethod,
+          extractionMetadata,
+          reviewedAt: toIsoString(insight.reviewedAt),
+          reviewedBy: insight.reviewedBy,
           createdAt: toIsoString(insight.createdAt),
           updatedAt: toIsoString(insight.updatedAt),
         }

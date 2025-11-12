@@ -11,6 +11,15 @@ import { useMemo } from "react";
 import type { LoaderFunctionArgs, MetaFunction } from "react-router";
 import { data, redirect, useNavigate, useSubmit } from "react-router";
 import { toast } from "sonner";
+import { useTranslations } from "~/lib/i18n/context";
+
+function useGuidelineTranslations() {
+  const translations = useTranslations().dashboard.guidelines;
+  if (!translations) {
+    throw new Error("Missing dashboard.guidelines translations");
+  }
+  return translations;
+}
 
 import { ProgressRing } from "~/components/patient/progress-ring";
 import { WorkspaceActionCard } from "~/components/patient/workspace/workspace-action-card";
@@ -40,8 +49,8 @@ const GUIDELINES_ROUTE = "/dashboard/guidelines" as const;
 export const meta: MetaFunction = () => [{ title: "Your Guideline Analysis" }];
 
 export const handle = {
-  breadcrumb: () => ({
-    label: "Guidelines",
+  breadcrumb: (t: (key: string) => string) => ({
+    label: t("dashboard.guidelines.breadcrumb"),
     to: GUIDELINES_ROUTE,
   }),
 };
@@ -68,6 +77,7 @@ export default function GuidelinesRoute({
 }: {
   loaderData: LoaderData;
 }) {
+  const t = useGuidelineTranslations();
   const { assessments, stats } = loaderData;
   const navigate = useNavigate();
   const submit = useSubmit();
@@ -85,10 +95,10 @@ export default function GuidelinesRoute({
     return (
       <div className="flex flex-col gap-6">
         <WorkspaceActionCard
-          title="Ready for Your Guideline Analysis"
-          description="As you add more health records, Polaris will compare your care plan against established clinical guidelines and show you how it aligns."
+          title={t.empty.title}
+          description={t.empty.description}
           icon={<ScaleIcon className="size-5" aria-hidden />}
-          cta={{ label: "Upload documents", to: "/dashboard/documents" }}
+          cta={{ label: t.empty.cta, to: "/dashboard/documents" }}
         />
       </div>
     );
@@ -101,22 +111,22 @@ export default function GuidelinesRoute({
           <div className="space-y-2">
             <CardTitle className="flex items-center gap-2 text-xl">
               <ScaleIcon className="size-5 text-primary" aria-hidden />
-              Guideline Analysis
+              {t.pageTitle}
             </CardTitle>
             <p className="text-muted-foreground text-sm leading-relaxed">
-              Polaris translates established clinical guidelines (from sources
-              like NCCN) into actionable scorecards. This helps you see how your
-              care plan aligns and where you might need to follow up with your
-              doctor.
+              {t.pageDescription}
             </p>
           </div>
           <div className="flex flex-wrap gap-2">
             <Badge variant="secondary" className="capitalize">
-              {latestAssessment?.overallAssessment ?? "insight pending"}
+              {latestAssessment?.overallAssessment ?? t.header.badgePending}
             </Badge>
             {latestAssessment ? (
               <span className="text-muted-foreground text-xs">
-                Updated {formatRelative(latestAssessment.analyzedAt)}
+                {t.header.updated.replace(
+                  "{time}",
+                  formatRelative(latestAssessment.analyzedAt),
+                )}
               </span>
             ) : null}
           </div>
@@ -125,11 +135,14 @@ export default function GuidelinesRoute({
           <div className="flex flex-col items-center gap-4 rounded-xl border border-border/60 bg-muted/30 p-4 text-center">
             <ProgressRing
               value={stats.averageScore ?? 0}
-              label="Average Alignment"
+              label={t.header.ringAverageLabel}
               tone={readinessTone as "primary" | "emerald" | "sky" | "amber"}
               caption={
                 stats.total > 0
-                  ? `${stats.total} guideline${stats.total === 1 ? "" : "s"} reviewed`
+                  ? t.header.ringAverageCaption.replace(
+                      "{avg}",
+                      String(stats.averageScore ?? 0),
+                    )
                   : undefined
               }
             />
@@ -138,57 +151,54 @@ export default function GuidelinesRoute({
                 <strong className="text-foreground">
                   {stats.compliantCount}
                 </strong>{" "}
-                aligned
+                {t.header.aligned}
               </span>
               <span>
                 <strong className="text-foreground">
                   {stats.partialCount}
                 </strong>{" "}
-                partial progress
+                {t.header.partial}
               </span>
               <span>
                 <strong className="text-foreground">
                   {stats.needsAttentionCount}
                 </strong>{" "}
-                need attention
+                {t.header.needsAttention}
               </span>
             </div>
           </div>
 
           <div className="flex flex-col gap-3 rounded-xl border border-border/60 bg-background p-5 shadow-sm">
             <p className="font-medium text-foreground text-sm">
-              How This Analysis Works
+              {t.howItWorks.title}
             </p>
             <p className="text-muted-foreground text-sm leading-relaxed">
-              We compare your documented therapies, biomarkers, and follow-up
-              plans against the established clinical pathway for your condition.
-              The scorecards highlight what’s on track, what’s partially
-              complete, and which parts of the guideline may require a
-              discussion with your doctor.
+              {t.howItWorks.description}
             </p>
             <div className="flex flex-wrap gap-2">
-              <Badge variant="outline">NCCN-referenced</Badge>
-              <Badge variant="outline">Document sourced</Badge>
-              <Badge variant="outline">Ready to Share</Badge>
+              <Badge variant="outline">{t.howItWorks.badges.nccn}</Badge>
+              <Badge variant="outline">{t.howItWorks.badges.sourced}</Badge>
+              <Badge variant="outline">
+                {t.howItWorks.badges.readyToShare}
+              </Badge>
             </div>
             <div className="flex flex-wrap gap-2">
               <Button
                 variant="secondary"
                 onClick={() => {
-                  toast.message("Assistant ready", {
-                    description:
-                      "Tell the assistant which guideline to deep dive and it will draft talking points.",
+                  toast.message(t.howItWorks.actions.askAssistantToastTitle, {
+                    description: t.howItWorks.actions.askAssistantToastDesc,
                   });
                   navigate("/dashboard/assistant");
                 }}
               >
-                Ask the assistant
+                {t.howItWorks.actions.askAssistant}
               </Button>
               <Button
                 variant="outline"
                 onClick={() => submit(null, { action: "/dashboard/documents" })}
               >
-                Review source documents
+                {t.howItWorks.actions.reviewDocuments}
               </Button>
             </div>
           </div>
@@ -205,6 +215,7 @@ export default function GuidelinesRoute({
 }
 
 function GuidelineCard({ assessment }: { assessment: GuidelineAssessment }) {
+  const t = useGuidelineTranslations();
   const bucket = assessment.overallAssessment?.toLowerCase() ?? "";
   const tone =
     bucket === "compliant"
@@ -221,11 +232,13 @@ function GuidelineCard({ assessment }: { assessment: GuidelineAssessment }) {
             {assessment.guidelineName}
           </h3>
           <p className="text-muted-foreground text-sm">
-            Alignment Score: {assessment.complianceScore ?? "n/a"} / 100
+            {(
+              t.card.alignmentScore ?? "Alignment Score: {score} / 100"
+            ).replace("{score}", String(assessment.complianceScore ?? "n/a"))}
           </p>
         </div>
         <Badge variant="secondary" className="capitalize">
-          {assessment.overallAssessment ?? "status pending"}
+          {assessment.overallAssessment ?? t.card.statusPending}
         </Badge>
       </div>
 
@@ -233,12 +246,15 @@ function GuidelineCard({ assessment }: { assessment: GuidelineAssessment }) {
         <div className="flex flex-col items-center justify-center gap-3 rounded-lg border border-border/60 bg-muted/30 p-4">
           <ProgressRing
             value={assessment.complianceScore ?? 0}
-            label="Guideline Alignment"
+            label={t.card.alignmentLabel}
             tone={tone}
             size={140}
           />
           <span className="text-muted-foreground text-xs">
-            Updated {formatRelative(assessment.analyzedAt)}
+            {t.card.updated.replace(
+              "{time}",
+              formatRelative(assessment.analyzedAt),
+            )}
           </span>
         </div>
 
@@ -246,7 +262,7 @@ function GuidelineCard({ assessment }: { assessment: GuidelineAssessment }) {
           {assessment.summary ? (
             <InfoSection
               icon={<SparklesIcon className="size-4" aria-hidden />}
-              title="Summary"
+              title={t.card.sections.summary}
               tone="info"
               items={[assessment.summary]}
             />
@@ -255,12 +271,12 @@ function GuidelineCard({ assessment }: { assessment: GuidelineAssessment }) {
           <div className="grid gap-4 md:grid-cols-2">
             <InfoSection
               icon={<CheckCircle2Icon className="size-4" aria-hidden />}
-              title="Recommendations"
+              title={t.card.sections.recommendations}
               items={assessment.recommendations}
             />
             <InfoSection
               icon={<InfoIcon className="size-4" aria-hidden />}
-              title="Gaps to address"
+              title={t.card.sections.gaps}
               tone="warning"
               items={assessment.gaps}
             />
@@ -268,7 +284,7 @@ function GuidelineCard({ assessment }: { assessment: GuidelineAssessment }) {
 
           <InfoSection
             icon={<GraduationCapIcon className="size-4" aria-hidden />}
-            title="Education"
+            title={t.card.sections.education}
             tone="education"
             items={assessment.education}
           />

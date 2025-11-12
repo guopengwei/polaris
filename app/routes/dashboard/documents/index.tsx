@@ -1,4 +1,4 @@
-import { data, redirect } from "react-router";
+import { data, href, redirect } from "react-router";
 import { DocumentsClient } from "~/components/documents/documents-client";
 import {
   Card,
@@ -17,7 +17,7 @@ export const meta: Route.MetaFunction = () => [{ title: "Documents" }];
 export const handle = {
   breadcrumb: (t: (key: string) => string) => ({
     label: t("dashboard.documents.breadcrumb"),
-    to: "../documents",
+    to: href("/dashboard/documents"),
   }),
 };
 

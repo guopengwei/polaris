@@ -11,6 +11,7 @@ import { useAuthUser } from "~/hooks/use-auth-user";
 import { authClient } from "~/lib/auth/auth.client";
 import { serverAuth } from "~/lib/auth/auth.server";
 import { AppInfo } from "~/lib/config";
+import { useTranslations } from "~/lib/i18n/context";
 import type { Route } from "./+types/sessions";
 
 export const meta: Route.MetaFunction = () => {
@@ -39,12 +40,10 @@ export async function clientAction(_: Route.ClientActionArgs) {
 export default function SessionsRoute({ loaderData }: Route.ComponentProps) {
   const { session } = useAuthUser();
   const navigate = useNavigate();
+  const t = useTranslations().dashboard.settings?.pages.sessions;
 
   return (
-    <SettingsLayout
-      title="Sessions"
-      description="If necessary, you can sign out of all other browser sessions. Some of your recent sessions are listed below, but this list may not be complete. If you think your account has been compromised, you should also update your password."
-    >
+    <SettingsLayout title={t?.title ?? "Sessions"} description={t?.description}>
       <div className="py-4">
         <Suspense
           fallback={

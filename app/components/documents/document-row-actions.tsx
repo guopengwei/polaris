@@ -1,6 +1,6 @@
 import { Loader2, MoreHorizontal, Trash } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import { Link, useFetcher } from "react-router";
+import { href, Link, useFetcher } from "react-router";
 import { toast } from "sonner";
 import {
   AlertDialog,
@@ -67,7 +67,10 @@ export function DocumentRowActions({
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
           <DropdownMenuItem asChild>
-            <Link to={`../documents/${documentId}`} prefetch="intent">
+            <Link
+              to={href("/dashboard/documents/:documentId", { documentId })}
+              prefetch="intent"
+            >
               View details
             </Link>
           </DropdownMenuItem>
@@ -115,15 +118,15 @@ export function DocumentRowActions({
               }
             >
               {isDeleting ? (
-                <>
+                <span className="flex items-center">
                   <Loader2 className="mr-2 size-4 animate-spin" />
                   Deleting…
-                </>
+                </span>
               ) : (
-                <>
+                <span className="flex items-center">
                   <Trash className="mr-2 size-4" />
                   Delete
-                </>
+                </span>
               )}
             </AlertDialogAction>
           </AlertDialogFooter>

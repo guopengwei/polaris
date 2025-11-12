@@ -4,6 +4,7 @@ import { ConnectionItem } from "~/components/settings/connection-item";
 import { SettingsLayout } from "~/components/settings/settings-layout";
 import { serverAuth } from "~/lib/auth/auth.server";
 import { AppInfo, SOCIAL_PROVIDER_CONFIGS } from "~/lib/config";
+import { useTranslations } from "~/lib/i18n/context";
 import { formatDate } from "~/lib/utils";
 import type { Route } from "./+types/connections";
 
@@ -21,6 +22,7 @@ export async function loader({ request }: Route.LoaderArgs) {
 export default function ConnectionsRoute({
   loaderData: { accounts },
 }: Route.ComponentProps) {
+  const t = useTranslations().dashboard.settings?.pages.connections;
   const connections = SOCIAL_PROVIDER_CONFIGS.map((config) => {
     const account = accounts.find((acc) => acc.providerId === config.id);
     return {
@@ -36,8 +38,8 @@ export default function ConnectionsRoute({
 
   return (
     <SettingsLayout
-      title="Connections"
-      description="You can connect your account to third-party services below."
+      title={t?.title ?? "Connections"}
+      description={t?.description}
     >
       <div className="py-4">
         <div className="divide-y overflow-hidden rounded-lg border shadow-xs">
