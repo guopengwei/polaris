@@ -106,7 +106,7 @@
     "@tailwindcss/vite": "^4.1.14",
     "@tanstack/react-query-devtools": "^5.90.2",
     "@types/jsdom": "^21.1.7",
-    "@types/node": "^24.7.0",
+    "@types/node": "^24.10.1",
     "@types/react": "^19.2.2",
     "@types/react-dom": "^19.2.1",
     "@types/react-test-renderer": "^19.1.0",
