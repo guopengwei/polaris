@@ -175,11 +175,17 @@ function DocumentsTable({
         width: "1fr",
         minWidth: "200px",
         render: (_value, doc) => (
-          <div>
-            <p className="truncate font-medium text-sm">
+          <div className="w-full">
+            <p
+              className="truncate font-medium text-sm"
+              title={doc.title || doc.documentType || "Untitled document"}
+            >
               {doc.title || doc.documentType || "Untitled document"}
             </p>
-            <p className="truncate text-muted-foreground text-xs">
+            <p
+              className="truncate text-muted-foreground text-xs"
+              title={doc.documentType ?? "Unknown type"}
+            >
               {doc.documentType ?? "Unknown type"}
             </p>
           </div>
@@ -215,28 +221,36 @@ function DocumentsTable({
         key: "latestJob",
         header: "Queue Status",
         width: "160px",
-        render: (_value, doc) => (
-          <span className="text-muted-foreground text-xs">
-            {doc.latestJob ? (
-              <span className="flex flex-col gap-1">
-                <span className="font-medium text-foreground">
-                  {doc.latestJob.status}
+        render: (_value, doc) => {
+          const queueText = doc.latestJob?.queuedAt
+            ? formatDistanceToNowStrict(parseISO(doc.latestJob.queuedAt), {
+                addSuffix: true,
+              })
+            : "n/a";
+          const fullText = doc.latestJob
+            ? `${doc.latestJob.status} - Waiting for analysis ${queueText}`
+            : "No pending jobs";
+
+          return (
+            <span className="block w-full text-muted-foreground text-xs">
+              {doc.latestJob ? (
+                <span
+                  className="flex flex-col gap-1 overflow-hidden"
+                  title={fullText}
+                >
+                  <span className="truncate font-medium text-foreground">
+                    {doc.latestJob.status}
+                  </span>
+                  <span className="truncate">
+                    Waiting for analysis {queueText}
+                  </span>
                 </span>
-                <span>
-                  Waiting for analysis{" "}
-                  {doc.latestJob.queuedAt
-                    ? formatDistanceToNowStrict(
-                        parseISO(doc.latestJob.queuedAt),
-                        { addSuffix: true },
-                      )
-                    : "n/a"}
-                </span>
-              </span>
-            ) : (
-              <span>–</span>
-            )}
-          </span>
-        ),
+              ) : (
+                <span title={fullText}>–</span>
+              )}
+            </span>
+          );
+        },
       },
       {
         key: "insight",
@@ -244,9 +258,11 @@ function DocumentsTable({
         width: "2fr",
         minWidth: "200px",
         render: (_value, doc) => (
-          <span className="text-xs">
+          <span className="block w-full text-xs">
             {doc.insight?.summary ? (
-              <span className="line-clamp-2">{doc.insight.summary}</span>
+              <span className="line-clamp-2" title={doc.insight.summary}>
+                {doc.insight.summary}
+              </span>
             ) : (
               <span className="text-muted-foreground">Awaiting AI insight</span>
             )}
