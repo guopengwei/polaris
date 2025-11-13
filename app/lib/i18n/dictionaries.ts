@@ -883,6 +883,12 @@ export type TranslationDictionary = {
           askAssistantToastTitle: string;
           askAssistantToastDesc: string;
           reviewDocuments: string;
+          restart: string;
+          restartPending: string;
+          restartToastTitle: string;
+          restartToastDescription: string;
+          restartToastErrorTitle: string;
+          restartToastErrorDescription: string;
         };
       };
       card: {
@@ -2041,6 +2047,14 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
             askAssistantToastDesc:
               "Tell the assistant which guideline to deep dive and it will draft talking points.",
             reviewDocuments: "Review source documents",
+            restart: "Restart guideline analysis",
+            restartPending: "Restarting...",
+            restartToastTitle: "Restart requested",
+            restartToastDescription:
+              "We're rebuilding the NCCN scorecards. Refresh this page in a bit to see updated results.",
+            restartToastErrorTitle: "Restart failed",
+            restartToastErrorDescription:
+              "We couldn't restart the guideline analysis. Try again in a minute or contact support.",
           },
         },
         card: {
@@ -3288,6 +3302,14 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
             askAssistantToastDesc:
               "Tell the assistant which guideline to deep dive and it will draft talking points.",
             reviewDocuments: "Review source documents",
+            restart: "Restart guideline analysis",
+            restartPending: "Restarting...",
+            restartToastTitle: "Restart requested",
+            restartToastDescription:
+              "We're rebuilding the NCCN scorecards. Refresh this page in a bit to see updated results.",
+            restartToastErrorTitle: "Restart failed",
+            restartToastErrorDescription:
+              "We couldn't restart the guideline analysis. Try again in a minute or contact support.",
           },
         },
         card: {
@@ -4582,6 +4604,14 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
             askAssistantToastDesc:
               "Tell the assistant which guideline to deep dive and it will draft talking points.",
             reviewDocuments: "Review source documents",
+            restart: "Restart guideline analysis",
+            restartPending: "Restarting...",
+            restartToastTitle: "Restart requested",
+            restartToastDescription:
+              "We're rebuilding the NCCN scorecards. Refresh this page in a bit to see updated results.",
+            restartToastErrorTitle: "Restart failed",
+            restartToastErrorDescription:
+              "We couldn't restart the guideline analysis. Try again in a minute or contact support.",
           },
         },
         card: {
@@ -5872,6 +5902,14 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
             askAssistantToastDesc:
               "Tell the assistant which guideline to deep dive and it will draft talking points.",
             reviewDocuments: "Review source documents",
+            restart: "Restart guideline analysis",
+            restartPending: "Restarting...",
+            restartToastTitle: "Restart requested",
+            restartToastDescription:
+              "We're rebuilding the NCCN scorecards. Refresh this page in a bit to see updated results.",
+            restartToastErrorTitle: "Restart failed",
+            restartToastErrorDescription:
+              "We couldn't restart the guideline analysis. Try again in a minute or contact support.",
           },
         },
         card: {
@@ -7153,6 +7191,14 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
             askAssistantToastDesc:
               "Tell the assistant which guideline to deep dive and it will draft talking points.",
             reviewDocuments: "Review source documents",
+            restart: "Restart guideline analysis",
+            restartPending: "Restarting...",
+            restartToastTitle: "Restart requested",
+            restartToastDescription:
+              "We're rebuilding the NCCN scorecards. Refresh this page in a bit to see updated results.",
+            restartToastErrorTitle: "Restart failed",
+            restartToastErrorDescription:
+              "We couldn't restart the guideline analysis. Try again in a minute or contact support.",
           },
         },
         card: {
@@ -8423,6 +8469,14 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
             askAssistantToastDesc:
               "Tell the assistant which guideline to deep dive and it will draft talking points.",
             reviewDocuments: "Review source documents",
+            restart: "Restart guideline analysis",
+            restartPending: "Restarting...",
+            restartToastTitle: "Restart requested",
+            restartToastDescription:
+              "We're rebuilding the NCCN scorecards. Refresh this page in a bit to see updated results.",
+            restartToastErrorTitle: "Restart failed",
+            restartToastErrorDescription:
+              "We couldn't restart the guideline analysis. Try again in a minute or contact support.",
           },
         },
         card: {
@@ -9708,6 +9762,14 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
             askAssistantToastDesc:
               "Tell the assistant which guideline to deep dive and it will draft talking points.",
             reviewDocuments: "Review source documents",
+            restart: "Restart guideline analysis",
+            restartPending: "Restarting...",
+            restartToastTitle: "Restart requested",
+            restartToastDescription:
+              "We're rebuilding the NCCN scorecards. Refresh this page in a bit to see updated results.",
+            restartToastErrorTitle: "Restart failed",
+            restartToastErrorDescription:
+              "We couldn't restart the guideline analysis. Try again in a minute or contact support.",
           },
         },
         card: {
@@ -10995,6 +11057,14 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
             askAssistantToastDesc:
               "Tell the assistant which guideline to deep dive and it will draft talking points.",
             reviewDocuments: "Review source documents",
+            restart: "Restart guideline analysis",
+            restartPending: "Restarting...",
+            restartToastTitle: "Restart requested",
+            restartToastDescription:
+              "We're rebuilding the NCCN scorecards. Refresh this page in a bit to see updated results.",
+            restartToastErrorTitle: "Restart failed",
+            restartToastErrorDescription:
+              "We couldn't restart the guideline analysis. Try again in a minute or contact support.",
           },
         },
         card: {
@@ -12252,6 +12322,14 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
             askAssistantToastDesc:
               "Tell the assistant which guideline to deep dive and it will draft talking points.",
             reviewDocuments: "Review source documents",
+            restart: "Restart guideline analysis",
+            restartPending: "Restarting...",
+            restartToastTitle: "Restart requested",
+            restartToastDescription:
+              "We're rebuilding the NCCN scorecards. Refresh this page in a bit to see updated results.",
+            restartToastErrorTitle: "Restart failed",
+            restartToastErrorDescription:
+              "We couldn't restart the guideline analysis. Try again in a minute or contact support.",
           },
         },
         card: {
@@ -13540,6 +13618,14 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
             askAssistantToastDesc:
               "Tell the assistant which guideline to deep dive and it will draft talking points.",
             reviewDocuments: "Review source documents",
+            restart: "Restart guideline analysis",
+            restartPending: "Restarting...",
+            restartToastTitle: "Restart requested",
+            restartToastDescription:
+              "We're rebuilding the NCCN scorecards. Refresh this page in a bit to see updated results.",
+            restartToastErrorTitle: "Restart failed",
+            restartToastErrorDescription:
+              "We couldn't restart the guideline analysis. Try again in a minute or contact support.",
           },
         },
         card: {
@@ -14814,6 +14900,14 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
             askAssistantToastDesc:
               "Tell the assistant which guideline to deep dive and it will draft talking points.",
             reviewDocuments: "Review source documents",
+            restart: "Restart guideline analysis",
+            restartPending: "Restarting...",
+            restartToastTitle: "Restart requested",
+            restartToastDescription:
+              "We're rebuilding the NCCN scorecards. Refresh this page in a bit to see updated results.",
+            restartToastErrorTitle: "Restart failed",
+            restartToastErrorDescription:
+              "We couldn't restart the guideline analysis. Try again in a minute or contact support.",
           },
         },
         card: {
