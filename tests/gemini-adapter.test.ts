@@ -50,6 +50,7 @@ describe("GeminiAdapter", () => {
       breaker,
       logger,
       fetcher: fetchSpy,
+      maxAttempts: 1,
     });
 
     const first = await adapter.generateText({
@@ -95,10 +96,63 @@ describe("GeminiAdapter", () => {
       breaker,
       logger,
       fetcher: fetchSpy,
+      maxAttempts: 1,
     });
 
     await expect(
       adapter.generateText({ namespace: "errors", prompt: "fail me" }),
     ).rejects.toBeInstanceOf(AiResponseError);
+  });
+
+  it("retries transient transport errors before failing the task", async () => {
+    const context = await createTestContext();
+    contexts.push(context);
+    const cache = await EncryptedLlmCache.fromEnv(context.env);
+    const breaker = new CircuitBreaker({
+      failureThreshold: 3,
+      successThreshold: 1,
+    });
+    const logger = createLogger("test-ai");
+
+    const payload = {
+      candidates: [
+        {
+          content: {
+            parts: [{ text: "Recovered summary" }],
+          },
+        },
+      ],
+    };
+
+    const fetchSpy = vi
+      .fn()
+      .mockRejectedValueOnce(new TypeError("network down"))
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify(payload), {
+          status: 200,
+          headers: { "content-type": "application/json" },
+        }),
+      );
+
+    const adapter = new GeminiAdapter({
+      env: context.env,
+      cache,
+      breaker,
+      logger,
+      fetcher: fetchSpy,
+      maxAttempts: 2,
+      backoffBaseMs: 1,
+      backoffMaxMs: 1,
+    });
+
+    const result = await adapter.generateText({
+      namespace: "retry",
+      prompt: "Summarise with retries",
+      metadata: { attempt: 1 },
+    });
+
+    expect(result.cached).toBe(false);
+    expect(result.text).toBe("Recovered summary");
+    expect(fetchSpy).toHaveBeenCalledTimes(2);
   });
 });

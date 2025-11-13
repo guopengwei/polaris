@@ -9,7 +9,7 @@ import {
 } from "@workers/shared/llm-cache";
 import type { WorkerLogger } from "@workers/shared/logger";
 
-import { AiResponseError, AiTransportError } from "../errors";
+import { AiResponseError, AiTransportError, isRetryableError } from "../errors";
 
 type FetchLike = (input: RequestInfo, init?: RequestInit) => Promise<Response>;
 
@@ -22,6 +22,9 @@ interface GeminiAdapterOptions {
   readonly apiKey?: string;
   readonly timeoutMs?: number;
   readonly model?: string;
+  readonly maxAttempts?: number;
+  readonly backoffBaseMs?: number;
+  readonly backoffMaxMs?: number;
 }
 
 export interface GeminiPromptConfig {
@@ -56,6 +59,10 @@ type GeminiResponse = {
 
 const DEFAULT_MODEL = "gemini-2.0-flash";
 const DEFAULT_TIMEOUT_MS = 90_000;
+const DEFAULT_MAX_ATTEMPTS = 3;
+const DEFAULT_BACKOFF_BASE_MS = 500;
+const DEFAULT_BACKOFF_MAX_MS = 5_000;
+const BACKOFF_JITTER_MS = 250;
 
 export class GeminiAdapter {
   private readonly env: Env;
@@ -66,6 +73,9 @@ export class GeminiAdapter {
   private readonly apiKey: string;
   private readonly timeoutMs: number;
   private readonly defaultModel: string;
+  private readonly maxAttempts: number;
+  private readonly backoffBaseMs: number;
+  private readonly backoffMaxMs: number;
 
   constructor(options: GeminiAdapterOptions) {
     this.env = options.env;
@@ -76,6 +86,24 @@ export class GeminiAdapter {
     this.apiKey = options.apiKey ?? resolveApiKey(options.env);
     this.timeoutMs = options.timeoutMs ?? DEFAULT_TIMEOUT_MS;
     this.defaultModel = options.model ?? DEFAULT_MODEL;
+    const resolvedMaxAttempts = resolvePositiveInteger(
+      options.maxAttempts,
+      DEFAULT_MAX_ATTEMPTS,
+      1,
+    );
+    const resolvedBackoffBase = resolvePositiveInteger(
+      options.backoffBaseMs,
+      DEFAULT_BACKOFF_BASE_MS,
+      1,
+    );
+    const resolvedBackoffMax = resolvePositiveInteger(
+      options.backoffMaxMs,
+      DEFAULT_BACKOFF_MAX_MS,
+      resolvedBackoffBase,
+    );
+    this.maxAttempts = resolvedMaxAttempts;
+    this.backoffBaseMs = resolvedBackoffBase;
+    this.backoffMaxMs = Math.max(resolvedBackoffBase, resolvedBackoffMax);
   }
 
   async generateText(config: GeminiPromptConfig): Promise<GeminiResult> {
@@ -98,7 +126,7 @@ export class GeminiAdapter {
 
     try {
       const result = await this.breaker.execute(() =>
-        this.invokeModel(model, config, fingerprint),
+        this.invokeWithRetry(model, config, fingerprint),
       );
       await this.cache.write({
         namespace: config.namespace,
@@ -122,6 +150,48 @@ export class GeminiAdapter {
       }
       throw error;
     }
+  }
+
+  private async invokeWithRetry(
+    model: string,
+    config: GeminiPromptConfig,
+    fingerprint: string,
+  ): Promise<GeminiResult> {
+    let attempt = 0;
+    let lastError: unknown;
+
+    while (attempt < this.maxAttempts) {
+      attempt += 1;
+      try {
+        return await this.invokeModel(model, config, fingerprint);
+      } catch (error) {
+        lastError = error;
+        const retryable = isRetryableError(error);
+        if (!retryable || attempt >= this.maxAttempts) {
+          throw error instanceof Error ? error : new Error(String(error));
+        }
+        const delayMs = this.computeBackoff(attempt);
+        this.logger.warn("Gemini request attempt failed", {
+          attempt,
+          delayMs,
+          maxAttempts: this.maxAttempts,
+          namespace: config.namespace,
+          model,
+          retryable,
+          error:
+            error instanceof Error
+              ? error.message
+              : typeof error === "string"
+                ? error
+                : "unknown error",
+        });
+        await delay(delayMs);
+      }
+    }
+
+    throw lastError instanceof Error
+      ? lastError
+      : new Error("Gemini request failed without an error");
   }
 
   private async invokeModel(
@@ -203,6 +273,15 @@ export class GeminiAdapter {
         durationMs: elapsedMs,
       },
     };
+  }
+
+  private computeBackoff(attempt: number): number {
+    const exponential = Math.min(
+      this.backoffMaxMs,
+      this.backoffBaseMs * 2 ** (attempt - 1),
+    );
+    const jitter = Math.random() * BACKOFF_JITTER_MS;
+    return Math.round(exponential + jitter);
   }
 }
 
@@ -286,4 +365,19 @@ function toGeminiResult(
     model,
     metadata: hit.metadata ?? {},
   };
+}
+
+function resolvePositiveInteger(
+  value: number | undefined,
+  fallback: number,
+  min = 1,
+): number {
+  if (typeof value === "number" && Number.isFinite(value) && value >= min) {
+    return Math.floor(value);
+  }
+  return fallback;
+}
+
+function delay(ms: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, ms));
 }
