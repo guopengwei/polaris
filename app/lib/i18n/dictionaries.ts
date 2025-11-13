@@ -378,6 +378,7 @@ export type TranslationDictionary = {
         reviewInstructions: string;
         reviewPlaceholder: string;
         markAsReviewed: string;
+        reviewOptionalLabel: string;
         notReviewedYet: string;
         reviewStatusNotReviewed: string;
         reviewedByCareTeam: string;
@@ -1545,6 +1546,7 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
           reviewPlaceholder:
             "Add the cleaned-up markdown you want patients and assistants to read.",
           markAsReviewed: "Mark as reviewed",
+          reviewOptionalLabel: "Optional step",
           notReviewedYet: "Not reviewed yet.",
           reviewStatusNotReviewed: "Not reviewed",
           reviewedByCareTeam: "Reviewed by care team",
@@ -2799,6 +2801,7 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
             "在下方编辑 Markdown 摘要。更改内容将替换“全文”选项卡中显示的 Gemini 输出。",
           reviewPlaceholder: "添加整理后的 Markdown，供患者和助手查看。",
           markAsReviewed: "标记为已审阅",
+          reviewOptionalLabel: "可选步骤",
           notReviewedYet: "尚未审阅。",
           reviewStatusNotReviewed: "未审阅",
           reviewedByCareTeam: "护理团队已审阅",
@@ -4081,6 +4084,7 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
           reviewPlaceholder:
             "Ajoutez le Markdown nettoyé que vous souhaitez partager avec les patients et l'assistant.",
           markAsReviewed: "Marquer comme relu",
+          reviewOptionalLabel: "Étape facultative",
           notReviewedYet: "Pas encore relu.",
           reviewStatusNotReviewed: "Non relu",
           reviewedByCareTeam: "Relu par l'équipe de soins",
@@ -5370,6 +5374,7 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
           reviewPlaceholder:
             "Fügen Sie das bereinigte Markdown hinzu, das Patient:innen und der Assistent sehen sollen.",
           markAsReviewed: "Als geprüft markieren",
+          reviewOptionalLabel: "Optionaler Schritt",
           notReviewedYet: "Noch nicht geprüft.",
           reviewStatusNotReviewed: "Nicht geprüft",
           reviewedByCareTeam: "Vom Pflegeteam geprüft",
@@ -6653,6 +6658,7 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
           reviewPlaceholder:
             "患者とアシスタントに読んでほしい整形済みMarkdownを入力してください。",
           markAsReviewed: "レビュー済みにする",
+          reviewOptionalLabel: "任意の手順",
           notReviewedYet: "まだレビューされていません。",
           reviewStatusNotReviewed: "未レビュー",
           reviewedByCareTeam: "ケアチームがレビュー済み",
@@ -7925,6 +7931,7 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
           reviewPlaceholder:
             "환자와 어시스턴트가 읽을 수 있도록 정리된 Markdown을 입력하세요.",
           markAsReviewed: "검토 완료로 표시",
+          reviewOptionalLabel: "선택 단계",
           notReviewedYet: "아직 검토되지 않았습니다.",
           reviewStatusNotReviewed: "미검토",
           reviewedByCareTeam: "케어팀 검토 완료",
@@ -9205,6 +9212,7 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
           reviewPlaceholder:
             "Tambahkan Markdown yang sudah dirapikan untuk dibaca pasien dan asisten.",
           markAsReviewed: "Tandai sudah ditinjau",
+          reviewOptionalLabel: "Langkah opsional",
           notReviewedYet: "Belum ditinjau.",
           reviewStatusNotReviewed: "Belum ditinjau",
           reviewedByCareTeam: "Ditinjau oleh tim perawatan",
@@ -10491,6 +10499,7 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
           reviewPlaceholder:
             "Tambah Markdown yang telah dikemas kini untuk dibaca pesakit dan pembantu.",
           markAsReviewed: "Tandakan sebagai disemak",
+          reviewOptionalLabel: "Langkah pilihan",
           notReviewedYet: "Belum disemak.",
           reviewStatusNotReviewed: "Belum disemak",
           reviewedByCareTeam: "Disemak oleh pasukan penjagaan",
@@ -11754,6 +11763,7 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
             "แก้ไขสรุป Markdown ด้านล่าง การเปลี่ยนแปลงจะเข้ามาแทนที่ผลลัพธ์ของ Gemini ที่แสดงในแท็บข้อความเต็ม",
           reviewPlaceholder: "เพิ่ม Markdown ที่จัดรูปแบบเรียบร้อยเพื่อให้ผู้ป่วยและผู้ช่วยอ่าน",
           markAsReviewed: "ทำเครื่องหมายว่ารีวิวแล้ว",
+          reviewOptionalLabel: "ขั้นตอนทางเลือก",
           notReviewedYet: "ยังไม่ได้รีวิว",
           reviewStatusNotReviewed: "ยังไม่รีวิว",
           reviewedByCareTeam: "ทีมดูแลได้รีวิวแล้ว",
@@ -13033,6 +13043,7 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
           reviewPlaceholder:
             "Thêm Markdown đã tinh chỉnh để bệnh nhân và trợ lý có thể đọc.",
           markAsReviewed: "Đánh dấu đã xem",
+          reviewOptionalLabel: "Bước tùy chọn",
           notReviewedYet: "Chưa được xem lại.",
           reviewStatusNotReviewed: "Chưa xem",
           reviewedByCareTeam: "Được đội ngũ chăm sóc xem lại",
@@ -14311,6 +14322,7 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
           reviewPlaceholder:
             "أضف نسخة Markdown المنسقة التي تريد أن يقرأها المرضى والمساعد.",
           markAsReviewed: "وضع علامة تمت المراجعة",
+          reviewOptionalLabel: "خطوة اختيارية",
           notReviewedYet: "لم تتم المراجعة بعد.",
           reviewStatusNotReviewed: "غير مُراجع",
           reviewedByCareTeam: "مراجع من فريق الرعاية",

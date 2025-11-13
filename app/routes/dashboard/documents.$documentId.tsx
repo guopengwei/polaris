@@ -809,14 +809,19 @@ function DocumentPreviewPanel({
                     {reviewedLabel}
                   </p>
                   <div className="flex flex-wrap gap-2">
-                    <Button
-                      variant="secondary"
-                      size="sm"
-                      onClick={onMarkReviewed}
-                      disabled={!canMarkReviewed || isMarkdownSaving}
-                    >
-                      {isMarkdownSaving ? "Saving…" : "Mark as reviewed"}
-                    </Button>
+                    <div className="flex flex-col gap-1">
+                      <Button
+                        variant="secondary"
+                        size="sm"
+                        onClick={onMarkReviewed}
+                        disabled={!canMarkReviewed || isMarkdownSaving}
+                      >
+                        {isMarkdownSaving ? "Saving…" : "Mark as reviewed"}
+                      </Button>
+                      <span className="font-semibold text-[11px] text-muted-foreground uppercase tracking-wide">
+                        {t.reviewOptionalLabel}
+                      </span>
+                    </div>
                     <Button
                       size="sm"
                       onClick={onMarkdownSave}

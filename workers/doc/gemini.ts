@@ -238,7 +238,7 @@ async function generateWithRetry(
         model: MODEL_NAME,
         contents,
         config: {
-          responseMimeType: "text/markdown",
+          responseMimeType: "text/plain",
         },
       });
     } catch (error) {
