@@ -1,6 +1,7 @@
 import { format, parseISO } from "date-fns";
 import {
   ActivityIcon,
+  ArrowUpRightIcon,
   CalendarIcon,
   CalendarRangeIcon,
   ClockIcon,
@@ -9,7 +10,7 @@ import {
   PrinterIcon,
 } from "lucide-react";
 import { Suspense, useId, useMemo, useState } from "react";
-import { Await, data, href, redirect } from "react-router";
+import { Await, data, href, Link, redirect } from "react-router";
 import { useTranslations } from "~/lib/i18n/context";
 
 function useTimelineTranslations() {
@@ -96,6 +97,33 @@ export default function TimelineRoute({
   );
 }
 
+const TIMELINE_VIEW_TYPES = [
+  "milestone",
+  "document",
+  "biomarker",
+  "appointment",
+  "treatment",
+  "alert",
+  "medication",
+  "diagnosis",
+  "test",
+  "scan",
+  "consultation",
+  "surgery",
+] as const;
+
+const TIMELINE_VIEW_TYPE_SET = new Set<string>(TIMELINE_VIEW_TYPES);
+
+function resolveTimelineEventType(
+  value?: string | null,
+): TimelineEvent["type"] {
+  const normalized = value?.toLowerCase();
+  if (normalized && TIMELINE_VIEW_TYPE_SET.has(normalized)) {
+    return normalized as TimelineEvent["type"];
+  }
+  return "document";
+}
+
 // Helper function to convert PatientTimelineEvent to TimelineEvent format
 function convertToTimelineEvent(event: PatientTimelineEvent): TimelineEvent {
   return {
@@ -103,7 +131,7 @@ function convertToTimelineEvent(event: PatientTimelineEvent): TimelineEvent {
     date: event.eventDate,
     title: event.title,
     description: event.description,
-    type: event.eventType as TimelineEvent["type"],
+    type: resolveTimelineEventType(event.eventType),
     status: "completed", // Default status for existing events
     metadata: {
       documentId: event.documentId || undefined,
@@ -302,7 +330,17 @@ function TimelineEventItem({ event }: { event: PatientTimelineEvent }) {
           {event.description}
         </p>
         {event.documentId && (
-          <p className="mt-3 text-primary text-xs">{t.event.sourceLinked}</p>
+          <p className="mt-3 text-xs">
+            <Link
+              to={href("/dashboard/documents/:documentId", {
+                documentId: event.documentId,
+              })}
+              className="inline-flex items-center gap-1 text-primary hover:underline"
+            >
+              {t.event.sourceLinked}
+              <ArrowUpRightIcon className="size-3" aria-hidden />
+            </Link>
+          </p>
         )}
       </div>
     </li>
