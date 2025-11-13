@@ -7,9 +7,19 @@ import {
   SparklesIcon,
 } from "lucide-react";
 import type { ReactNode } from "react";
-import { useMemo } from "react";
-import type { LoaderFunctionArgs, MetaFunction } from "react-router";
-import { data, redirect, useNavigate, useSubmit } from "react-router";
+import { useEffect, useMemo } from "react";
+import type {
+  ActionFunctionArgs,
+  LoaderFunctionArgs,
+  MetaFunction,
+} from "react-router";
+import {
+  data,
+  redirect,
+  useFetcher,
+  useNavigate,
+  useSubmit,
+} from "react-router";
 import { toast } from "sonner";
 import { useTranslations } from "~/lib/i18n/context";
 
@@ -28,6 +38,9 @@ import { Button } from "~/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "~/components/ui/card";
 import { Separator } from "~/components/ui/separator";
 import { isPatientRole } from "~/lib/constants/roles";
+import { db } from "~/lib/database/db.server";
+import { env } from "~/lib/env.server";
+import { runGuidelineAnalysis } from "~/lib/services/guideline-analysis.server";
 import {
   computeGuidelineStats,
   type GuidelineAssessment,
@@ -43,6 +56,16 @@ type LoaderData = {
     name: string | null;
   };
 };
+
+type ActionData =
+  | {
+      success: true;
+      refreshed: boolean;
+    }
+  | {
+      success: false;
+      error: string;
+    };
 
 const GUIDELINES_ROUTE = "/dashboard/guidelines" as const;
 
@@ -72,6 +95,39 @@ export async function loader({ request }: LoaderFunctionArgs) {
   });
 }
 
+export async function action({ request }: ActionFunctionArgs) {
+  const { user } = await requireUser(request.headers);
+  if (!isPatientRole(user.role)) {
+    throw redirect("/dashboard/caregiver");
+  }
+
+  const formData = await request.formData();
+  const intent = formData.get("intent");
+  if (intent !== "restart-guidelines") {
+    return data<ActionData>(
+      { success: false, error: "invalid_intent" },
+      { status: 400 },
+    );
+  }
+
+  try {
+    const refreshed = await runGuidelineAnalysis({
+      db,
+      patientId: user.id,
+      apiKey: env.GEMINI_API_KEY,
+      force: true,
+      logger: console,
+    });
+    return data<ActionData>({ success: true, refreshed });
+  } catch (error) {
+    console.error("Failed to restart guideline analysis", error);
+    return data<ActionData>(
+      { success: false, error: "restart_failed" },
+      { status: 500 },
+    );
+  }
+}
+
 export default function GuidelinesRoute({
   loaderData,
 }: {
@@ -81,6 +137,27 @@ export default function GuidelinesRoute({
   const { assessments, stats } = loaderData;
   const navigate = useNavigate();
   const submit = useSubmit();
+  const restartFetcher = useFetcher<typeof action>();
+  const isRestartingAnalysis = restartFetcher.state !== "idle";
+
+  useEffect(() => {
+    if (restartFetcher.state !== "idle") {
+      return;
+    }
+    const result = restartFetcher.data;
+    if (!result) {
+      return;
+    }
+    if (result.success) {
+      toast.success(t.howItWorks.actions.restartToastTitle, {
+        description: t.howItWorks.actions.restartToastDescription,
+      });
+    } else {
+      toast.error(t.howItWorks.actions.restartToastErrorTitle, {
+        description: t.howItWorks.actions.restartToastErrorDescription,
+      });
+    }
+  }, [restartFetcher.state, restartFetcher.data, t]);
 
   const latestAssessment = assessments.at(0) ?? null;
 
@@ -200,6 +277,14 @@ export default function GuidelinesRoute({
               >
                 {t.howItWorks.actions.reviewDocuments}
               </Button>
+              <restartFetcher.Form method="post" className="flex">
+                <input type="hidden" name="intent" value="restart-guidelines" />
+                <Button type="submit" disabled={isRestartingAnalysis}>
+                  {isRestartingAnalysis
+                    ? t.howItWorks.actions.restartPending
+                    : t.howItWorks.actions.restart}
+                </Button>
+              </restartFetcher.Form>
             </div>
           </div>
         </CardContent>
