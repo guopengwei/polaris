@@ -73,10 +73,12 @@
   "files": {
     "includes": [
       "**",
+      "!**/.wrangler/tmp/**/*",
       "!**/drizzle/**/*",
       "!**/.react-router/**/*",
       "!**/worker-configuration.d.ts",
-      "!**/components/ui/**/*"
+      "!**/components/ui/**/*",
+      "!old_system/**/*"
     ]
   }
 }

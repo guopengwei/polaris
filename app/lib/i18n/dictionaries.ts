@@ -1452,7 +1452,7 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
         flaggedValues: "flagged values",
         trackFirstBiomarker: "Track your first biomarker",
         trackFirstBiomarkerDescription:
-          "Log a recent lab result to track trends and get AI-powered alerts on important changes.",
+          "Documents you add now will auto-populate labs here. Log a reading manually if you want to capture something that isn’t in your chart yet.",
         logBiomarker: "Log biomarker",
         baselineLabsTip:
           "Bring baseline labs from the last 90 days—Polaris will highlight out-of-range values instantly.",
@@ -1828,7 +1828,7 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
         breadcrumb: "Timeline",
         pageTitle: "Your Health Timeline",
         pageDescription:
-          "A chronological view of your health journey, including key events, documents, and milestones.",
+          "Every processed document becomes a dated milestone automatically. Filter, export, or add your own events whenever you need more detail.",
         filters: {
           label: "Filter timeline events",
           placeholder: "Filter by event type",
@@ -1838,7 +1838,7 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
         showingCount: "Showing {filtered} of {total} events.",
         actions: { print: "Print Timeline", exportCsv: "Export CSV" },
         empty:
-          "No events match this filter. Your timeline will build automatically as you add documents and other health information.",
+          "No events match this filter. Polaris continues to add entries the moment new documents finish processing.",
         group: { unscheduled: "Unscheduled" },
         event: { sourceLinked: "Source: Linked Document" },
         csv: {
@@ -2012,10 +2012,10 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
         pageDescription:
           "Polaris translates established clinical guidelines (from sources like NCCN) into actionable scorecards. This helps you see how your care plan aligns and where you might need to follow up with your doctor.",
         empty: {
-          title: "Ready for Your Guideline Analysis",
+          title: "Guideline analysis in progress",
           description:
-            "As you add more health records, Polaris will compare your care plan against established clinical guidelines and show you how it aligns.",
-          cta: "Upload documents",
+            "We automatically compare your documented therapies against NCCN pathways as soon as new documents finish processing. Uploading additional records sharpens the scorecards.",
+          cta: "Open documents",
         },
         header: {
           badgePending: "insight pending",
@@ -2169,7 +2169,7 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
         breadcrumb: "Biomarkers",
         pageTitle: "Biomarker Tracking",
         pageDescription:
-          "Track your lab results over time, see how they compare to reference ranges, and get AI-powered alerts on important changes.",
+          "Labs pulled from your processed documents land here automatically so you can monitor trends, compare to reference ranges, and get alerts. Add a manual reading anytime.",
         header: {
           showingTemplate:
             "Showing {biomarkers} biomarker(s) · {readings} total readings · {flagged} outside range",
@@ -2177,7 +2177,7 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
           toggleFlaggedOnly: "Outside Range Only",
         },
         empty:
-          "No results for this filter. Add your first lab result to start tracking your trends.",
+          "No results for this filter. Recent documents will populate this table automatically—log a reading manually if you need something sooner.",
         table: {
           biomarker: "Biomarker",
           trend: "Trend",

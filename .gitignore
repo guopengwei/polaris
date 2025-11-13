@@ -7,3 +7,6 @@
 
 # Cloudflare
 .mf
+
+# Legacy Next.js export
+/old_system/
