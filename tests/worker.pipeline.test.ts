@@ -23,18 +23,29 @@ import {
 import adminDefaults from "~/lib/auth/admin-defaults.json";
 import {
   aiTaskOutputs,
+  biomarkerResults,
+  documentEntities,
   documentInsights,
   documentProcessingJobs,
   documents,
+  timelineEvents,
 } from "~/lib/database/schema";
 import { createTestContext } from "./utils/test-env";
 
 const pipelineGeminiMock = vi.fn();
+const structuredExtractionMock = vi.fn();
+const guidelineAnalysisMock = vi.fn();
 class PipelineGeminiError extends Error {}
 
 vi.mock("@workers/doc/gemini", () => ({
   generateGeminiMarkdown: pipelineGeminiMock,
   GeminiExtractionError: PipelineGeminiError,
+}));
+vi.mock("~/lib/documents/structured-extraction", () => ({
+  extractStructuredInsights: structuredExtractionMock,
+}));
+vi.mock("~/lib/services/guideline-analysis.server", () => ({
+  runGuidelineAnalysis: guidelineAnalysisMock,
 }));
 
 type ApiWorkerModule = typeof import("@workers/api");
@@ -84,6 +95,34 @@ describe("worker mesh integration", () => {
   let aiWorker: AiWorkerModule["default"];
 
   beforeEach(() => {
+    const structuredSample = {
+      clinicalImplications: "Key findings summarised.",
+      entities: {
+        diagnoses: ["Invasive ductal carcinoma"],
+        treatments: ["Adjuvant chemotherapy"],
+        medications: ["Letrozole"],
+      },
+      biomarkers: [
+        {
+          name: "CA 19-9",
+          value: 45.2,
+          unit: "U/mL",
+          observedAt: "2025-01-15",
+        },
+      ],
+      timelineEvents: [
+        {
+          eventType: "diagnosis",
+          eventDate: "2025-01-10",
+          title: "Pathology confirmation",
+          description: "Confirmed invasive ductal carcinoma of the breast.",
+        },
+      ],
+    };
+    structuredExtractionMock.mockReset();
+    structuredExtractionMock.mockResolvedValue(structuredSample);
+    guidelineAnalysisMock.mockReset();
+    guidelineAnalysisMock.mockResolvedValue(true);
     const fetchHost = globalThis as unknown as { fetch: typeof fetch };
     fetchSpy = vi.spyOn(fetchHost, "fetch").mockResolvedValue(
       new Response(
@@ -249,6 +288,26 @@ describe("worker mesh integration", () => {
     expect(insightMeta.chunkCount).toBeGreaterThan(0);
     expect(insightMeta.chunkManifest?.length).toBeGreaterThan(0);
 
+    const timelineRows = await db
+      .select()
+      .from(timelineEvents)
+      .where(eq(timelineEvents.documentId, body.documentId));
+    expect(timelineRows).toHaveLength(1);
+    expect(timelineRows[0]?.eventType).toBe("diagnosis");
+
+    const biomarkerRows = await db
+      .select()
+      .from(biomarkerResults)
+      .where(eq(biomarkerResults.documentId, body.documentId));
+    expect(biomarkerRows).toHaveLength(1);
+    expect(biomarkerRows[0]?.biomarker).toBe("CA 19-9");
+
+    const entityRows = await db
+      .select()
+      .from(documentEntities)
+      .where(eq(documentEntities.documentId, body.documentId));
+    expect(entityRows).toHaveLength(3);
+
     const [taskOutput] = await db
       .select()
       .from(aiTaskOutputs)
@@ -277,6 +336,12 @@ describe("worker mesh integration", () => {
     expect(documentDetail.document.status).toBe("ready");
     expect(documentDetail.insight.summary).toBe(
       "Assistant Quick Take: therapy stable, monitor labs.",
+    );
+
+    expect(guidelineAnalysisMock).toHaveBeenCalledWith(
+      expect.objectContaining({
+        patientId: documentPayload.patientId,
+      }),
     );
   });
 });

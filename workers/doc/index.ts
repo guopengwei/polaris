@@ -29,15 +29,23 @@ import { type RouteContext, Router } from "@workers/shared/router";
 import { desc, eq, sql } from "drizzle-orm";
 import {
   aiTasks,
+  biomarkerResults,
+  documentEntities,
   documentInsights,
   documentProcessingJobs,
   documents,
+  timelineEvents,
 } from "~/lib/database/schema";
 import type { ChunkManifestEntry } from "~/lib/documents/chunking";
 import {
   type GeminiIngestStrategy,
   resolveGeminiIngestStrategy,
 } from "~/lib/documents/ingest-strategy";
+import {
+  extractStructuredInsights,
+  type StructuredExtractionResult,
+} from "~/lib/documents/structured-extraction";
+import { runGuidelineAnalysis } from "~/lib/services/guideline-analysis.server";
 
 export type DocumentWorkerEnv = Env & {
   AI_QUEUE?: Queue;
@@ -105,6 +113,27 @@ function recordExtractionMetric(
     traceId: message.traceId,
     requestId: message.jobId,
     error: meta.error,
+  });
+}
+
+function recordGuidelineMetric(
+  metrics: MetricsDispatcher,
+  message: DocumentQueueMessage,
+  status: "completed" | "skipped" | "failed",
+  durationMs: number,
+  error?: string,
+) {
+  metrics.record("doc.guideline_analysis", {
+    dims: {
+      status,
+      priority: message.priority ?? "standard",
+    },
+    values: {
+      durationMs,
+    },
+    traceId: message.traceId,
+    requestId: message.jobId,
+    error,
   });
 }
 
@@ -359,10 +388,11 @@ async function upsertDocumentInsight(
   message: DocumentQueueMessage,
   _document: typeof documents.$inferSelect,
   ingestion: DocumentIngestionResult,
+  structured?: StructuredExtractionResult | null,
 ): Promise<InsertDocumentInsight> {
   const db = getWorkerDb(env);
   const now = new Date();
-  const insightMetadata = {
+  const insightMetadata: Record<string, unknown> = {
     checksum: message.checksum,
     storageKey: message.storageKey,
     priority: message.priority,
@@ -372,7 +402,20 @@ async function upsertDocumentInsight(
     textual: Boolean(ingestion.markdown),
     ingestStrategy: message.ingestStrategy,
     needsManualReview: ingestion.needsManualReview,
-  } satisfies Record<string, unknown>;
+  };
+  if (structured) {
+    insightMetadata.structuredExtraction = {
+      diagnoses: structured.entities.diagnoses.length,
+      treatments: structured.entities.treatments.length,
+      medications: structured.entities.medications.length,
+      biomarkers: structured.biomarkers.length,
+      timelineEvents: structured.timelineEvents.length,
+    };
+    if (structured.clinicalImplications) {
+      insightMetadata.clinicalImplications =
+        structured.clinicalImplications.slice(0, 10_000);
+    }
+  }
 
   const insight: InsertDocumentInsight = {
     jobId: message.jobId,
@@ -434,6 +477,97 @@ async function completeJob(
       updatedAt: now,
     })
     .where(eq(documentProcessingJobs.id, message.jobId));
+}
+
+async function persistStructuredData(
+  db: ReturnType<typeof getWorkerDb>,
+  message: DocumentQueueMessage,
+  structured: StructuredExtractionResult,
+  logger: QueueLogger,
+) {
+  const now = new Date();
+  const metadata = JSON.stringify({ source: "structured_extraction" });
+
+  await db
+    .delete(timelineEvents)
+    .where(eq(timelineEvents.documentId, message.documentId));
+  if (structured.timelineEvents.length > 0) {
+    const rows = structured.timelineEvents.map((event) => ({
+      id: crypto.randomUUID(),
+      patientId: message.patientId,
+      documentId: message.documentId,
+      sourceJobId: message.jobId,
+      eventType: event.eventType,
+      eventDate: event.eventDate,
+      title: event.title,
+      description: event.description ?? "",
+      metadata,
+      createdAt: now,
+      updatedAt: now,
+    }));
+    await db.insert(timelineEvents).values(rows);
+  }
+
+  await db
+    .delete(biomarkerResults)
+    .where(eq(biomarkerResults.documentId, message.documentId));
+  if (structured.biomarkers.length > 0) {
+    const rows = structured.biomarkers.map((biomarker) => ({
+      id: crypto.randomUUID(),
+      patientId: message.patientId,
+      documentId: message.documentId,
+      sourceJobId: message.jobId,
+      biomarker: biomarker.name,
+      value: biomarker.value,
+      unit: biomarker.unit ?? "",
+      referenceMin: null,
+      referenceMax: null,
+      isFlagged: false,
+      observedAt: biomarker.observedAt,
+      createdAt: now,
+      updatedAt: now,
+    }));
+    await db.insert(biomarkerResults).values(rows);
+  }
+
+  await db
+    .delete(documentEntities)
+    .where(eq(documentEntities.documentId, message.documentId));
+  const entityRows = [
+    ...structured.entities.diagnoses.map((value) => ({
+      entityType: "diagnosis",
+      value,
+    })),
+    ...structured.entities.treatments.map((value) => ({
+      entityType: "treatment",
+      value,
+    })),
+    ...structured.entities.medications.map((value) => ({
+      entityType: "medication",
+      value,
+    })),
+  ].map((entity) => ({
+    id: crypto.randomUUID(),
+    documentId: message.documentId,
+    patientId: message.patientId,
+    jobId: message.jobId,
+    entityType: entity.entityType,
+    value: entity.value,
+    confidence: null,
+    metadata,
+    createdAt: now,
+    updatedAt: now,
+  }));
+  if (entityRows.length > 0) {
+    await db.insert(documentEntities).values(entityRows);
+  }
+
+  logger.info("Structured data persisted", {
+    documentId: message.documentId,
+    timelineEvents: structured.timelineEvents.length,
+    biomarkers: structured.biomarkers.length,
+    entities: entityRows.length,
+  });
 }
 
 async function enqueueAiFollowUp(
@@ -558,6 +692,7 @@ async function processDocumentMessage(
   metrics: MetricsDispatcher,
 ): Promise<void> {
   const db = getWorkerDb(env);
+  const apiKey = env.GEMINI_API_KEY;
   const now = new Date();
   const jobLogger = logger.child({
     jobId: message.jobId,
@@ -616,7 +751,34 @@ async function processDocumentMessage(
       extractionMethod: ingestion.extractionMethod,
       textual: Boolean(ingestion.markdown),
     });
-    await upsertDocumentInsight(env, message, document, ingestion);
+    let structured: StructuredExtractionResult | null = null;
+    if (!ingestion.needsManualReview) {
+      const structuredInput =
+        ingestion.markdown ?? ingestion.extractedText ?? "";
+      if (structuredInput.trim().length > 0) {
+        try {
+          structured = await extractStructuredInsights({
+            apiKey,
+            documentTitle: document.title ?? null,
+            documentText: structuredInput,
+          });
+          jobLogger.info("Structured insights extracted", {
+            diagnoses: structured.entities.diagnoses.length,
+            treatments: structured.entities.treatments.length,
+            medications: structured.entities.medications.length,
+            biomarkers: structured.biomarkers.length,
+            timelineEvents: structured.timelineEvents.length,
+          });
+        } catch (error) {
+          const failure =
+            error instanceof Error ? error : new Error(String(error));
+          jobLogger.error("Structured extraction failed", {
+            error: failure.message,
+          });
+        }
+      }
+    }
+    await upsertDocumentInsight(env, message, document, ingestion, structured);
     if (ingestion.needsManualReview) {
       recordExtractionMetric(metrics, message, "manual_review", {
         strategy: ingestion.extractionMethod ?? message.ingestStrategy,
@@ -640,11 +802,39 @@ async function processDocumentMessage(
       latencyMs: resolveNumber(ingestion.extractionMetadata, "latencyMs"),
       sizeBytes: message.sizeBytes,
     });
+    if (structured) {
+      await persistStructuredData(db, message, structured, jobLogger);
+    }
     await completeJob(env, message, job?.attempts ?? 1);
     if (ingestion.chunkManifest.length > 0) {
       await enqueueAiFollowUp(env, message, ingestion.chunkManifest, jobLogger);
     } else {
       jobLogger.info("Skipping AI follow-up due to empty chunk manifest");
+    }
+    const guidelineStartedAt = Date.now();
+    try {
+      const updated = await runGuidelineAnalysis({
+        db,
+        patientId: message.patientId,
+        apiKey,
+        logger: jobLogger,
+      });
+      recordGuidelineMetric(
+        metrics,
+        message,
+        updated ? "completed" : "skipped",
+        Date.now() - guidelineStartedAt,
+      );
+    } catch (error) {
+      const failure = error instanceof Error ? error : new Error(String(error));
+      recordGuidelineMetric(
+        metrics,
+        message,
+        "failed",
+        Date.now() - guidelineStartedAt,
+        failure.message,
+      );
+      jobLogger.error("Guideline analysis failed", { error: failure.message });
     }
     jobLogger.info("Document ingestion completed", {
       chunks: ingestion.chunkManifest.length,

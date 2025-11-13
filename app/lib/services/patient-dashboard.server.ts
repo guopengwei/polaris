@@ -364,6 +364,7 @@ export async function getPatientDocumentDetail(
           markdown: documentInsights.markdown,
           extractionMethod: documentInsights.extractionMethod,
           extractionMetadata: documentInsights.extractionMetadata,
+          insightMetadata: documentInsights.insightMetadata,
           reviewedAt: documentInsights.reviewedAt,
           reviewedBy: documentInsights.reviewedBy,
           createdAt: documentInsights.createdAt,
@@ -401,6 +402,13 @@ export async function getPatientDocumentDetail(
     ? (safeParseJson<Record<string, unknown>>(insight.extractionMetadata) ??
       null)
     : null;
+  const insightMetadata = insight?.insightMetadata
+    ? (safeParseJson<Record<string, unknown>>(insight.insightMetadata) ?? null)
+    : null;
+  const clinicalImplications =
+    typeof insightMetadata?.clinicalImplications === "string"
+      ? insightMetadata.clinicalImplications
+      : null;
 
   const normalizedDocument = {
     ...document,
@@ -428,6 +436,8 @@ export async function getPatientDocumentDetail(
           markdown: insight.markdown,
           extractionMethod: insight.extractionMethod,
           extractionMetadata,
+          insightMetadata,
+          clinicalImplications,
           reviewedAt: toIsoString(insight.reviewedAt),
           reviewedBy: insight.reviewedBy,
           createdAt: toIsoString(insight.createdAt),

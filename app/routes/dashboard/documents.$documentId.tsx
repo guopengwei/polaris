@@ -514,6 +514,7 @@ export default function DocumentDetailRoute({
           highlights={insight?.highlights ?? []}
           markdown={insight?.markdown ?? null}
           extractedText={insight?.extractedText ?? null}
+          clinicalImplications={insight?.clinicalImplications ?? null}
           reviewedAt={insight?.reviewedAt ?? null}
           reviewedBy={insight?.reviewedBy ?? null}
           isGeminiExtraction={isGeminiExtraction}
@@ -569,6 +570,7 @@ function DocumentPreviewPanel({
   highlights,
   markdown,
   extractedText,
+  clinicalImplications,
   reviewedAt,
   reviewedBy,
   isGeminiExtraction,
@@ -594,6 +596,7 @@ function DocumentPreviewPanel({
   highlights: string[];
   markdown: string | null;
   extractedText: string | null;
+  clinicalImplications: string | null;
   reviewedAt: string | null;
   reviewedBy: string | null;
   isGeminiExtraction: boolean;
@@ -751,6 +754,16 @@ function DocumentPreviewPanel({
                     <li key={item.key}>{item.value}</li>
                   ))}
                 </ul>
+              </div>
+            ) : null}
+            {clinicalImplications ? (
+              <div className="rounded-lg border border-border/70 bg-background p-4 text-sm">
+                <p className="font-semibold text-foreground text-sm">
+                  {t.clinicalNotes}
+                </p>
+                <div className="prose mt-2 max-w-none text-muted-foreground text-sm">
+                  <Streamdown>{clinicalImplications}</Streamdown>
+                </div>
               </div>
             ) : null}
           </TabsContent>

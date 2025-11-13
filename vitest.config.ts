@@ -33,6 +33,7 @@ export default defineConfig({
       "**/cypress/**",
       "**/.{idea,git,cache,output,temp}/**",
       "**/app/routes/**/*.test.ts",
+      "**/old_system/**",
     ],
   },
 });

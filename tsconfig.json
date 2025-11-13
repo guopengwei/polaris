@@ -34,5 +34,6 @@
     "skipLibCheck": true,
     "strict": true,
     "verbatimModuleSyntax": true
-  }
+  },
+  "exclude": ["old_system"]
 }
