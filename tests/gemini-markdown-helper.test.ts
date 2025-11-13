@@ -89,6 +89,7 @@ describe("generateGeminiMarkdown helper", () => {
         fileUri: "files/doc.pdf",
       },
     });
+    expect(generateArgs?.config?.responseMimeType).toBe("text/plain");
 
     expect(result.summary).toBe("Therapy stable.");
     expect(result.markdown).toContain("## Findings");

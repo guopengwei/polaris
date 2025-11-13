@@ -35,6 +35,8 @@ export async function clientAction({ request }: Route.ClientActionArgs) {
     ? redirectCandidate
     : "/dashboard";
 
+  let shouldRedirectAfterAuth = false;
+
   switch (submission.value.provider) {
     case "sign-in": {
       const { email, password } = submission.value;
@@ -45,6 +47,7 @@ export async function clientAction({ request }: Route.ClientActionArgs) {
       if (error) {
         return toast.error(error.message || "Sign in failed.");
       }
+      shouldRedirectAfterAuth = true;
       break;
     }
 
@@ -64,7 +67,12 @@ export async function clientAction({ request }: Route.ClientActionArgs) {
       return toast.error("Invalid login method.");
   }
 
-  return redirect(redirectTo);
+  if (shouldRedirectAfterAuth) {
+    return redirect(redirectTo);
+  }
+
+  // For social logins Better Auth triggers a browser redirect itself.
+  return null;
 }
 
 export default function SignInRoute() {
