@@ -10,6 +10,11 @@ import {
   ClockIcon,
   FilterIcon,
   DownloadIcon,
+  FlaskConicalIcon,
+  ScanIcon,
+  StethoscopeIcon,
+  UsersIcon,
+  SyringeIcon,
 } from "lucide-react";
 import { Button } from "~/components/ui/button";
 import { Badge } from "~/components/ui/badge";
@@ -28,7 +33,19 @@ export interface TimelineEvent {
   date: string;
   title: string;
   description?: string;
-  type: "milestone" | "document" | "biomarker" | "appointment" | "treatment" | "alert" | "medication";
+  type:
+    | "milestone"
+    | "document"
+    | "biomarker"
+    | "appointment"
+    | "treatment"
+    | "alert"
+    | "medication"
+    | "diagnosis"
+    | "test"
+    | "scan"
+    | "consultation"
+    | "surgery";
   status?: "completed" | "pending" | "cancelled" | "upcoming";
   metadata?: {
     value?: string | number;
@@ -38,6 +55,87 @@ export interface TimelineEvent {
     appointmentId?: string;
     severity?: "low" | "medium" | "high";
   };
+}
+
+type EventIcon = typeof CalendarIcon;
+
+type EventStyle = {
+  icon: EventIcon;
+  badgeClass: string;
+  iconClass: string;
+};
+
+const FALLBACK_EVENT_STYLE: EventStyle = {
+  icon: FileTextIcon,
+  badgeClass: "bg-muted text-muted-foreground border-border",
+  iconClass: "text-muted-foreground",
+};
+
+const EVENT_STYLE_MAP = {
+  milestone: {
+    icon: CalendarIcon,
+    badgeClass: "bg-blue-100 text-blue-800 border-blue-200",
+    iconClass: "text-blue-600",
+  },
+  document: {
+    icon: FileTextIcon,
+    badgeClass: "bg-green-100 text-green-800 border-green-200",
+    iconClass: "text-green-600",
+  },
+  biomarker: {
+    icon: ActivityIcon,
+    badgeClass: "bg-purple-100 text-purple-800 border-purple-200",
+    iconClass: "text-purple-600",
+  },
+  appointment: {
+    icon: ClockIcon,
+    badgeClass: "bg-yellow-100 text-yellow-800 border-yellow-200",
+    iconClass: "text-yellow-600",
+  },
+  treatment: {
+    icon: CheckCircleIcon,
+    badgeClass: "bg-teal-100 text-teal-800 border-teal-200",
+    iconClass: "text-teal-600",
+  },
+  alert: {
+    icon: AlertCircleIcon,
+    badgeClass: "bg-red-100 text-red-800 border-red-200",
+    iconClass: "text-red-600",
+  },
+  medication: {
+    icon: FileTextIcon,
+    badgeClass: "bg-indigo-100 text-indigo-800 border-indigo-200",
+    iconClass: "text-indigo-600",
+  },
+  diagnosis: {
+    icon: StethoscopeIcon,
+    badgeClass: "bg-rose-100 text-rose-800 border-rose-200",
+    iconClass: "text-rose-600",
+  },
+  test: {
+    icon: FlaskConicalIcon,
+    badgeClass: "bg-orange-100 text-orange-800 border-orange-200",
+    iconClass: "text-orange-600",
+  },
+  scan: {
+    icon: ScanIcon,
+    badgeClass: "bg-cyan-100 text-cyan-800 border-cyan-200",
+    iconClass: "text-cyan-600",
+  },
+  consultation: {
+    icon: UsersIcon,
+    badgeClass: "bg-pink-100 text-pink-800 border-pink-200",
+    iconClass: "text-pink-600",
+  },
+  surgery: {
+    icon: SyringeIcon,
+    badgeClass: "bg-fuchsia-100 text-fuchsia-800 border-fuchsia-200",
+    iconClass: "text-fuchsia-600",
+  },
+} satisfies Record<TimelineEvent["type"], EventStyle>;
+
+function getEventStyle(type: TimelineEvent["type"]): EventStyle {
+  return EVENT_STYLE_MAP[type] ?? FALLBACK_EVENT_STYLE;
 }
 
 interface TimelineVisualizationProps {
@@ -95,17 +193,6 @@ export function TimelineVisualization({
     // Sort by date (newest first)
     return filtered.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
   }, [events, selectedTypes, dateRange]);
-
-  // Event type configurations
-  const eventTypes = {
-    milestone: { icon: CalendarIcon, color: "bg-blue-100 text-blue-800 border-blue-200" },
-    document: { icon: FileTextIcon, color: "bg-green-100 text-green-800 border-green-200" },
-    biomarker: { icon: ActivityIcon, color: "bg-purple-100 text-purple-800 border-purple-200" },
-    appointment: { icon: ClockIcon, color: "bg-yellow-100 text-yellow-800 border-yellow-200" },
-    treatment: { icon: CheckCircleIcon, color: "bg-teal-100 text-teal-800 border-teal-200" },
-    alert: { icon: AlertCircleIcon, color: "bg-red-100 text-red-800 border-red-200" },
-    medication: { icon: FileTextIcon, color: "bg-indigo-100 text-indigo-800 border-indigo-200" },
-  };
 
   // Get available event types from data
   const availableTypes = useMemo(() => {
@@ -224,7 +311,7 @@ export function TimelineVisualization({
               animate="show"
             >
               {filteredEvents.map((event, index) => {
-                const eventConfig = eventTypes[event.type];
+                const eventConfig = getEventStyle(event.type);
                 const Icon = eventConfig.icon;
                 const eventDate = parseISO(event.date);
                 const daysAgo = differenceInDays(new Date(), eventDate);
@@ -239,7 +326,7 @@ export function TimelineVisualization({
                     <motion.div
                       className={cn(
                         "relative z-10 flex items-center justify-center w-12 h-12 rounded-full border-2 bg-background transition-colors",
-                        eventConfig.color
+                        eventConfig.badgeClass
                       )}
                       whileHover={{ scale: 1.1 }}
                       transition={{ type: "spring", stiffness: 300, damping: 20 }}
@@ -335,26 +422,16 @@ export function CompactTimeline({ events, maxItems = 5, className }: CompactTime
     .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())
     .slice(0, maxItems);
 
-  const eventTypes = {
-    milestone: { icon: CalendarIcon, color: "text-blue-600" },
-    document: { icon: FileTextIcon, color: "text-green-600" },
-    biomarker: { icon: ActivityIcon, color: "text-purple-600" },
-    appointment: { icon: ClockIcon, color: "text-yellow-600" },
-    treatment: { icon: CheckCircleIcon, color: "text-teal-600" },
-    alert: { icon: AlertCircleIcon, color: "text-red-600" },
-    medication: { icon: FileTextIcon, color: "text-indigo-600" },
-  };
-
   return (
     <div className={cn("space-y-3", className)}>
       {sortedEvents.map((event) => {
-        const eventConfig = eventTypes[event.type];
+        const eventConfig = getEventStyle(event.type);
         const Icon = eventConfig.icon;
         const eventDate = parseISO(event.date);
 
         return (
           <div key={event.id} className="flex items-start gap-3">
-            <Icon className={cn("h-4 w-4 mt-0.5 flex-shrink-0", eventConfig.color)} />
+            <Icon className={cn("h-4 w-4 mt-0.5 flex-shrink-0", eventConfig.iconClass)} />
             <div className="flex-1 min-w-0">
               <p className="text-sm font-medium truncate">{event.title}</p>
               <p className="text-xs text-muted-foreground">
