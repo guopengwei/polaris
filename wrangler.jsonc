@@ -58,7 +58,8 @@
   "services": [
     { "binding": "API_SERVICE", "service": "polaris-api" },
     { "binding": "DOC_SERVICE", "service": "polaris-doc" },
-    { "binding": "AI_SERVICE", "service": "polaris-ai" }
+    { "binding": "AI_SERVICE", "service": "polaris-ai" },
+    { "binding": "GUIDELINE_SERVICE", "service": "polaris-guideline" }
   ],
 
   // Cloudflare Queues configuration.

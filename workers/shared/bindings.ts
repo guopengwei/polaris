@@ -14,6 +14,7 @@ type WorkerEnv = Cloudflare.Env & {
   API_SERVICE?: Fetcher;
   DOC_SERVICE?: Fetcher;
   AI_SERVICE?: Fetcher;
+  GUIDELINE_SERVICE?: Fetcher;
 };
 
 export type Env = WorkerEnv;
@@ -29,6 +30,7 @@ export type ServiceRegistry = Readonly<{
   api?: Fetcher;
   doc?: Fetcher;
   ai?: Fetcher;
+  guideline?: Fetcher;
 }>;
 
 export type BindingRegistry = Readonly<{
@@ -60,7 +62,7 @@ function resolveQueueBinding(
 
 function resolveServiceBinding(
   env: Env,
-  key: "API_SERVICE" | "DOC_SERVICE" | "AI_SERVICE",
+  key: "API_SERVICE" | "DOC_SERVICE" | "AI_SERVICE" | "GUIDELINE_SERVICE",
 ): Fetcher | undefined {
   if (key in env) {
     const record = env as unknown as Record<string, unknown>;
@@ -105,6 +107,7 @@ function createRegistry(env: Env): BindingRegistry {
       api: resolveServiceBinding(env, "API_SERVICE"),
       doc: resolveServiceBinding(env, "DOC_SERVICE"),
       ai: resolveServiceBinding(env, "AI_SERVICE"),
+      guideline: resolveServiceBinding(env, "GUIDELINE_SERVICE"),
     }),
   });
 

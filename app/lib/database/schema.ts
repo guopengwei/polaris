@@ -922,6 +922,82 @@ export const guidelineAssessments = sqliteTable(
   ],
 );
 
+export const guidelineAnalysisRuns = sqliteTable(
+  "guideline_analysis_runs",
+  {
+    id: text("id").primaryKey(),
+    patientId: text("patient_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    guidelineId: text("guideline_id").notNull(),
+    snapshotId: text("snapshot_id")
+      .notNull()
+      .references(() => patientContextSnapshots.id, { onDelete: "cascade" }),
+    contextHash: text("context_hash").notNull(),
+    summary: text("summary"),
+    sections: text("sections"),
+    analysis: text("analysis").notNull(),
+    status: text("status", {
+      enum: ["pending", "completed", "failed"],
+    })
+      .notNull()
+      .default("completed"),
+    model: text("model").notNull(),
+    latencyMs: integer("latency_ms").notNull().default(0),
+    metadata: text("metadata"),
+    generatedAt: integer("generated_at", { mode: "timestamp" }).notNull(),
+    createdAt: integer("created_at", { mode: "timestamp" }).notNull(),
+    updatedAt: integer("updated_at", { mode: "timestamp" }).notNull(),
+  },
+  (table) => [
+    uniqueIndex("guideline_analysis_unique").on(
+      table.patientId,
+      table.guidelineId,
+      table.contextHash,
+    ),
+    index("guideline_analysis_patient_idx").on(table.patientId),
+    index("guideline_analysis_guideline_idx").on(table.guidelineId),
+  ],
+);
+
+export const secondOpinionReports = sqliteTable(
+  "second_opinion_reports",
+  {
+    id: text("id").primaryKey(),
+    analysisRunId: text("analysis_run_id")
+      .notNull()
+      .references(() => guidelineAnalysisRuns.id, { onDelete: "cascade" }),
+    patientId: text("patient_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    guidelineId: text("guideline_id").notNull(),
+    contextHash: text("context_hash").notNull(),
+    questionHash: text("question_hash").notNull().default("default"),
+    questions: text("questions"),
+    report: text("report").notNull(),
+    status: text("status", {
+      enum: ["pending", "completed", "failed"],
+    })
+      .notNull()
+      .default("completed"),
+    model: text("model").notNull(),
+    latencyMs: integer("latency_ms").notNull().default(0),
+    metadata: text("metadata"),
+    generatedAt: integer("generated_at", { mode: "timestamp" }).notNull(),
+    createdAt: integer("created_at", { mode: "timestamp" }).notNull(),
+    updatedAt: integer("updated_at", { mode: "timestamp" }).notNull(),
+  },
+  (table) => [
+    uniqueIndex("second_opinion_unique").on(
+      table.patientId,
+      table.guidelineId,
+      table.contextHash,
+      table.questionHash,
+    ),
+    index("second_opinion_patient_idx").on(table.patientId),
+  ],
+);
+
 export const deepResearchRequests = sqliteTable(
   "deep_research_requests",
   {
