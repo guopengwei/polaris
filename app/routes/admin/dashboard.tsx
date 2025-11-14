@@ -12,7 +12,7 @@ import {
 import { Skeleton } from "~/components/ui/skeleton";
 import { useAuthAdmin } from "~/hooks/use-auth-user";
 import { db } from "~/lib/database/db.server";
-import { user } from "~/lib/database/schema";
+import { documentEntities, documents, user } from "~/lib/database/schema";
 import type { Route } from "./+types/dashboard";
 
 export const meta: Route.MetaFunction = () => [{ title: "Dashboard" }];
@@ -28,16 +28,23 @@ export async function loader(_: Route.LoaderArgs) {
     .get()
     .then((result) => result?.count ?? 0);
 
-  // TODO: replace with actual data
-  const totalContentPromise = new Promise<number>((resolve) =>
-    setTimeout(() => resolve(100), 30),
-  );
-  const categoriesCountPromise = new Promise<number>((resolve) =>
-    setTimeout(() => resolve(392), 60),
-  );
-  const tagsCountPromise = new Promise<number>((resolve) =>
-    setTimeout(() => resolve(678), 90),
-  );
+  const totalContentPromise = db
+    .select({ count: count(documents.id) })
+    .from(documents)
+    .get()
+    .then((result) => result?.count ?? 0);
+
+  const categoriesCountPromise = db
+    .selectDistinct({ documentType: documents.documentType })
+    .from(documents)
+    .all()
+    .then((result) => result.filter((r) => r.documentType != null).length);
+
+  const tagsCountPromise = db
+    .select({ count: count(documentEntities.id) })
+    .from(documentEntities)
+    .get()
+    .then((result) => result?.count ?? 0);
 
   return data({
     usersCountPromise,

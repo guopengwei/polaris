@@ -124,6 +124,7 @@ const documentCreateSchema = z.object({
   documentType: z.string().min(1).optional(),
   storageKey: z.string().min(1),
   checksum: z.string().min(16),
+  checksumAlgorithm: z.enum(["md5", "sha256"]).optional().default("sha256"),
   contentType: z.string().min(3),
   sizeBytes: z.coerce.number().int().positive(),
   priority: z.enum(["standard", "high"]).default("standard"),
@@ -320,6 +321,7 @@ async function handleCreateDocument(context: ApiContext) {
     patientId: payload.patientId,
     storageKey: payload.storageKey,
     checksum: payload.checksum,
+    checksumAlgorithm: payload.checksumAlgorithm ?? "sha256",
     contentType: payload.contentType,
     sizeBytes: payload.sizeBytes,
     ingestStrategy,
@@ -390,12 +392,22 @@ async function handleCreateDocument(context: ApiContext) {
   });
 }
 
-function parseJsonRecord(value: string | null): Record<string, unknown> | null {
+function parseJsonRecord(
+  value: string | null,
+  logger?: import("@workers/shared/logger").WorkerLogger,
+  field?: string,
+): Record<string, unknown> | null {
   if (!value) return null;
   try {
     return JSON.parse(value) as Record<string, unknown>;
   } catch (error) {
-    console.warn("Failed to parse JSON payload", error);
+    if (logger) {
+      logger.warn("Failed to parse JSON field", {
+        field,
+        error: error instanceof Error ? error.message : String(error),
+        valueLength: value.length,
+      });
+    }
     return null;
   }
 }
@@ -438,14 +450,22 @@ async function handleGetDocument(context: ApiRouteContext) {
   return jsonResponse({
     document: {
       ...document,
-      metadata: parseJsonRecord(document.metadata),
+      metadata: parseJsonRecord(
+        document.metadata,
+        context.logger,
+        "document.metadata",
+      ),
     },
     latestJob: latestJob ?? null,
     insight:
       insightRecord != null
         ? {
             ...insightRecord,
-            insightMetadata: parseJsonRecord(insightRecord.insightMetadata),
+            insightMetadata: parseJsonRecord(
+              insightRecord.insightMetadata,
+              context.logger,
+              "insight.metadata",
+            ),
           }
         : null,
   });

@@ -195,6 +195,7 @@ export async function enqueueDocumentRetry({
     patientId,
     storageKey: document.storageKey,
     checksum: document.checksum,
+    checksumAlgorithm: "sha256",
     contentType: document.contentType,
     sizeBytes: document.sizeBytes,
     ingestStrategy,
