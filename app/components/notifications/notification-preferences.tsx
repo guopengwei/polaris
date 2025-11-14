@@ -23,9 +23,9 @@ import {
   useNotificationPreferences,
   useTestEmail,
 } from "~/lib/hooks/use-email-notifications";
+import { useTranslations } from "~/lib/i18n/context";
 import type { NotificationPreference } from "~/lib/services/email-notifications.server";
 import { cn } from "~/lib/utils";
-import { useTranslations } from "~/lib/i18n/context";
 
 interface NotificationPreferencesProps {
   className?: string;
@@ -169,8 +169,7 @@ export function NotificationPreferences({
                 {t?.enableLabel ?? "Email Notifications"}
               </Label>
               <p className="text-muted-foreground text-sm">
-                {t?.enableDescription ??
-                  "Receive notifications via email at"}{" "}
+                {t?.enableDescription ?? "Receive notifications via email at"}{" "}
                 {localPreferences.email}
               </p>
             </div>

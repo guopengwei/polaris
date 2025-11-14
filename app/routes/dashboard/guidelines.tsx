@@ -272,7 +272,15 @@ export default function GuidelinesRoute({
         },
       );
     }
-  }, [analyzeFetcher.state, analyzeFetcher.data, revalidator]);
+  }, [
+    analyzeFetcher.state,
+    analyzeFetcher.data,
+    revalidator,
+    t.howItWorks.actions.analyzeToastTitle,
+    t.howItWorks.actions.analyzeToastDescription,
+    t.howItWorks.actions.analyzeToastErrorTitle,
+    t.howItWorks.actions.analyzeToastErrorDescription,
+  ]);
 
   const latestAssessment = assessments.at(0) ?? null;
   const readinessTone = useMemo(() => {
@@ -522,7 +530,15 @@ function GuidelineAnalysisCard({
         },
       );
     }
-  }, [secondOpinionFetcher.state, secondOpinionFetcher.data, onRefresh]);
+  }, [
+    secondOpinionFetcher.state,
+    secondOpinionFetcher.data,
+    onRefresh,
+    t.secondOpinion?.toasts.draftedTitle,
+    t.secondOpinion?.toasts.draftedDescription,
+    t.secondOpinion?.toasts.errorTitle,
+    t.secondOpinion?.toasts.errorDescription,
+  ]);
 
   return (
     <Card className="flex flex-col gap-4 border-border/70 bg-background p-5 shadow-sm">
@@ -551,9 +567,7 @@ function GuidelineAnalysisCard({
             />
           </div>
           <span className="text-muted-foreground text-xs">
-            {analysis.generatedAt
-              ? formatRelative(analysis.generatedAt)
-              : "—"}
+            {analysis.generatedAt ? formatRelative(analysis.generatedAt) : "—"}
           </span>
         </div>
 
@@ -605,9 +619,10 @@ function GuidelineAnalysisCard({
                 disabled={secondOpinionFetcher.state !== "idle"}
               >
                 {secondOpinionFetcher.state !== "idle"
-                  ? t.secondOpinion?.form.generating ??
-                    "Generating second opinion…"
-                  : t.secondOpinion?.form.generate ?? "Generate second opinion"}
+                  ? (t.secondOpinion?.form.generating ??
+                    "Generating second opinion…")
+                  : (t.secondOpinion?.form.generate ??
+                    "Generate second opinion")}
               </Button>
             </secondOpinionFetcher.Form>
             {analysis.secondOpinions.length > 0 ? (
@@ -634,11 +649,10 @@ function SecondOpinionDisplay({ report }: { report: SecondOpinionView }) {
     <div className="rounded-md border border-border/50 p-4 text-sm">
       <p className="text-muted-foreground text-xs">
         {report.generatedAt
-          ? (t.secondOpinion?.display.draftedAtTemplate ?? "Drafted {time}").replace(
-              "{time}",
-              formatRelative(report.generatedAt),
-            )
-          : t.secondOpinion?.display.recently ?? "recently"}
+          ? (
+              t.secondOpinion?.display.draftedAtTemplate ?? "Drafted {time}"
+            ).replace("{time}", formatRelative(report.generatedAt))
+          : (t.secondOpinion?.display.recently ?? "recently")}
       </p>
       <p className="mt-2 font-semibold">
         {t.secondOpinion?.display.clinicianOverview ?? "Clinician overview"}
@@ -657,8 +671,7 @@ function SecondOpinionDisplay({ report }: { report: SecondOpinionView }) {
       <div className="mt-3 grid gap-3 md:grid-cols-2">
         <OpinionList
           title={
-            t.secondOpinion?.display.recommendedActions ??
-            "Recommended actions"
+            t.secondOpinion?.display.recommendedActions ?? "Recommended actions"
           }
           items={payload.recommendedActions}
         />

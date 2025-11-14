@@ -1,12 +1,11 @@
 import { Loader2Icon, SparklesIcon } from "lucide-react";
 import { useId } from "react";
 import type { FetcherWithComponents } from "react-router";
-
-import { useTranslations } from "~/lib/i18n/context";
 import { Badge } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
 import { Label } from "~/components/ui/label";
 import { Textarea } from "~/components/ui/textarea";
+import { useTranslations } from "~/lib/i18n/context";
 
 type DeepSearchActionResponse = {
   success: boolean;
@@ -59,8 +58,7 @@ export function DeepSearchSearchForm({
           className="bg-slate-100 text-slate-900 dark:bg-slate-900/40 dark:text-slate-200"
         >
           <SparklesIcon className="mr-1 size-3.5" aria-hidden />
-          {t?.newSearch.badges.geminiWithSearch ??
-            "Gemini 2.5 + Google Search"}
+          {t?.newSearch.badges.geminiWithSearch ?? "Gemini 2.5 + Google Search"}
         </Badge>
         <span>{t?.newSearch.badges.rounds ?? "Rounds: 3"}</span>
         <span>

@@ -3,8 +3,8 @@ import {
   StatusBadge,
   type StatusBadgeProps,
 } from "~/components/ui/status-badge";
-import type { DeepSearchReportSummary } from "~/lib/services/deep-search-worker.server";
 import { useTranslations } from "~/lib/i18n/context";
+import type { DeepSearchReportSummary } from "~/lib/services/deep-search-worker.server";
 import { cn } from "~/lib/utils";
 
 type ReportCardProps = {
@@ -21,18 +21,17 @@ export function DeepSearchReportCard({
   onSelect,
 }: ReportCardProps) {
   const t = useTranslations().dashboard.deepSearch;
-  const statusLabels: Record<string, string> =
-    t?.reportCard?.status ?? {
-      queued: "Queued",
-      processing: "Processing",
-      completed: "Completed",
-      failed: "Failed",
-    };
+  const statusLabels: Record<string, string> = t?.reportCard?.status ?? {
+    queued: "Queued",
+    processing: "Processing",
+    completed: "Completed",
+    failed: "Failed",
+  };
   const completedLabel = report.completedAt
     ? formatDistanceToNowStrict(new Date(report.completedAt), {
         addSuffix: true,
       })
-    : t?.reportCard?.inProgress ?? "In progress";
+    : (t?.reportCard?.inProgress ?? "In progress");
   const statusLabel = statusLabels[report.status] ?? report.status;
   const badgeStatus: StatusBadgeProps["status"] = KNOWN_STATUSES.includes(
     report.status as (typeof KNOWN_STATUSES)[number],
@@ -71,9 +70,11 @@ export function DeepSearchReportCard({
         </span>
         <span>
           {report.status === "completed"
-            ? t?.reportCard?.readyLabel ?? "Report ready"
-            : (t?.reportCard?.roundProgressTemplate ??
-                "Round progress {done} / {total}")
+            ? (t?.reportCard?.readyLabel ?? "Report ready")
+            : (
+                t?.reportCard?.roundProgressTemplate ??
+                "Round progress {done} / {total}"
+              )
                 .replace("{done}", String(Math.min(report.totalRounds, 3)))
                 .replace("{total}", "3")}
         </span>

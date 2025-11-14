@@ -1,7 +1,6 @@
 import { ExternalLinkIcon } from "lucide-react";
-
-import type { DeepSearchCitationDetails } from "~/lib/services/deep-search-worker.server";
 import { useTranslations } from "~/lib/i18n/context";
+import type { DeepSearchCitationDetails } from "~/lib/services/deep-search-worker.server";
 import { cn } from "~/lib/utils";
 
 type CitationListProps = {

@@ -14,8 +14,8 @@ import {
   CollapsibleContent,
   CollapsibleTrigger,
 } from "~/components/ui/collapsible";
-import type { DeepSearchRoundDetails } from "~/lib/services/deep-search-worker.server";
 import { useTranslations } from "~/lib/i18n/context";
+import type { DeepSearchRoundDetails } from "~/lib/services/deep-search-worker.server";
 import { cn } from "~/lib/utils";
 
 type RoundBreakdownProps = {
@@ -42,7 +42,7 @@ export function RoundBreakdown({ round, defaultOpen }: RoundBreakdownProps) {
             <span className="text-muted-foreground text-xs">
               {round.completedAt
                 ? new Date(round.completedAt).toLocaleString()
-                : tv?.rounds?.inProgress ?? "In progress"}
+                : (tv?.rounds?.inProgress ?? "In progress")}
             </span>
           </div>
           <div className="flex items-center justify-between gap-4">
@@ -68,7 +68,7 @@ export function RoundBreakdown({ round, defaultOpen }: RoundBreakdownProps) {
             </CollapsibleTrigger>
           </div>
           <CardDescription className="text-xs">
-            {(tv?.rounds?.queryPrefix ?? "Query:") + " "}
+            {`${tv?.rounds?.queryPrefix ?? "Query:"} `}
             <span className="font-medium">{round.queryUsed}</span>
           </CardDescription>
         </CardHeader>
