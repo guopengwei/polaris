@@ -1355,132 +1355,132 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
     },
     landing: {
       hero: {
-        badge: "AI-Driven Research & Trial Matching",
-        title: "Master Your Health Journey",
-        highlight: "Powered by AI, Driven by You",
+        badge: "Guidance Through Research & Clinical Trials",
+        title: "Navigate Your Health Journey with Confidence",
+        highlight: "Your Journey, Your Decisions, Our Support",
         description:
-          "Polaris puts you and your family in control. Our AI provides deep, personalized insights so you can move beyond passive acceptance and make confident, informed decisions about your health.",
-        primaryCta: "Start Free Today",
-        secondaryCta: "See How It Works",
+          "Polaris is here to support you and your loved ones. Our compassionate AI offers clear, personalized insights, empowering you to make informed and confident decisions about your health, every step of the way.",
+        primaryCta: "Begin Your Journey",
+        secondaryCta: "Learn How We Help",
         trustBadges: [
-          "Free to start",
-          "No credit card needed",
-          "HIPAA-ready security",
+          "Always free to start",
+          "No credit card required",
+          "Your privacy is our priority",
         ],
       },
       patients: {
-        badge: "For Patients",
-        heading: "We're here to help you find better treatment options",
+        badge: "For Patients & Families",
+        heading: "Discovering better treatment options, together.",
         description:
-          "Combining cutting-edge AI research analysis with the support of your loved ones, Polaris guides you from understanding your diagnosis to finding clinical trials that could offer hope.",
-        cta: "Get Started as a Patient",
+          "By combining advanced AI analysis with the warmth of your support network, Polaris is your partner from understanding a diagnosis to exploring clinical trials that bring new hope.",
+        cta: "Start Your Patient Journey",
         features: {
           aiCompanion: {
-            title: "Personalized AI Health Companion",
+            title: "Your Personal AI Health Companion",
             description:
-              "Your AI assistant understands your complete health story. It analyzes research, explains test results, prepares you for doctor visits, and identifies personalized treatment options and clinical trials.",
+              "Your AI companion is here to listen and understand your complete health story. It helps clarify research, explain test results, prepare you for appointments, and gently guide you toward personalized treatment options and clinical trials.",
           },
           supportTeam: {
-            title: "Your Support Team, Always There",
+            title: "Your Circle of Support, Always Close",
             description:
-              "You're never alone. Invite family and friends to help navigate appointments, track treatments, and make informed decisions together.",
+              "You're never alone on this journey. Easily invite family and friends to help you manage appointments, track your progress, and make important decisions with you, together.",
           },
           documentHub: {
-            title: "Centralized Document Hub",
+            title: "Your Secure Document Hub",
             description:
-              "Securely upload, organize, and share medical documents. From lab results to imaging reports, have everything in one place for easy access.",
+              "A safe and simple place to upload, organize, and share your medical documents. From lab results to imaging reports, everything is organized and accessible whenever you need it.",
           },
         },
       },
       caregivers: {
-        badge: "For Support Teams",
-        heading: "Support the ones you love with confidence",
+        badge: "For Your Support Team",
+        heading: "Support the ones you love with clarity and confidence.",
         description:
-          "Whether you're caring for family or friends, Polaris gives you the tools and insights to provide the best support possible.",
-        cta: "Join the Support Team",
+          "Whether you're a family member, friend, or professional caregiver, Polaris provides the tools and insights you need to offer the best possible support.",
+        cta: "Join a Support Team",
         features: {
           monitor: {
-            title: "Monitor Multiple Patients",
+            title: "A Clear View of Their Journey",
             description:
-              "Dashboard view of all patients who've invited you. See status at a glance, no calls or texts needed.",
+              "A single, shared dashboard shows you the status of every patient who has invited you, so you can stay informed at a glance without needing to call or text.",
           },
           coordinate: {
-            title: "Coordinate Care Seamlessly",
+            title: "Seamless Care Coordination",
             description:
-              "Direct messaging with patients. Get real-time updates on symptoms, medications, and appointments.",
+              "Communicate directly and securely with patients. Receive real-time updates on symptoms, medications, and appointments, all in one place.",
           },
           assistant: {
-            title: "AI Assistant for Support Teams",
+            title: "An AI Assistant for Your Team",
             description:
-              "Get data-driven insights, trend analysis, and prep for doctor visits. Know what questions to ask.",
+              "Receive data-driven insights and trend analysis to prepare for doctor visits. Feel confident knowing what questions to ask and how to best support them.",
           },
         },
       },
       howItWorks: {
-        heading: "Get started in minutes",
+        heading: "Getting started is simple",
         description:
-          "No complicated setup. No training required. Just sign up and start coordinating care.",
+          "No complicated setup or training needed. Just a few easy steps to begin coordinating care.",
         steps: {
           create: {
             step: "1",
-            title: "Create your account",
+            title: "Create Your Account",
             description:
-              "Sign up as a patient or support team member. It takes less than 2 minutes.",
+              "Signing up as a patient or a support team member is quick and easy—it takes less than two minutes.",
           },
           connect: {
             step: "2",
-            title: "Connect your care team",
+            title: "Connect Your Care Circle",
             description:
-              "Patients invite family, friends, or support team members. Support teams accept invitations from patients.",
+              "Patients can invite family, friends, or caregivers to join their circle. Support team members simply accept the invitation to connect.",
           },
           manage: {
             step: "3",
-            title: "Start managing health together",
+            title: "Manage Your Health Journey, Together",
             description:
-              "Upload documents, track symptoms, message securely, and get AI-powered insights.",
+              "Begin uploading documents, tracking symptoms, messaging securely, and receiving helpful, AI-powered insights.",
           },
         },
       },
       testimonials: {
-        heading: "Real stories of hope and better outcomes",
+        heading: "Real stories of hope and empowerment",
         description:
-          "Patients and families who discovered new treatment options through Polaris's AI-driven research and trial matching.",
+          "Hear from patients and families who have found new paths forward with Polaris.",
         list: {
           sarah: {
             quote:
-              "Polaris matched me with a clinical trial I never would have found on my own. The AI explained how it could help my specific case, and my family was there to help me make the decision. It gave us hope.",
+              "Polaris found a clinical trial I never would have discovered on my own. The AI helped me understand how it could help my specific situation, and my family was right there to support my decision. It brought us so much hope.",
             author: "Sarah M.",
-            role: "Cancer Patient",
+            role: "Patient",
           },
           david: {
             quote:
-              "The AI research analysis found a new treatment approach that my mom's doctor hadn't mentioned yet. We brought it to her appointment and it completely changed her treatment plan for the better.",
+              "The AI analysis uncovered a new treatment approach that my mom's doctor hadn't considered. We brought the information to her next appointment, and it led to a positive change in her treatment plan.",
             author: "David L.",
-            role: "Supporting His Mother",
+            role: "Son & Supporter",
           },
           jennifer: {
             quote:
-              "Every week, Polaris shows us the latest research relevant to my dad's condition. We feel empowered knowing we're not missing potentially life-changing treatments. The support dashboard keeps our whole family informed.",
+              "Every week, Polaris provides the latest research relevant to my dad's condition. We feel so much more empowered knowing we're not missing out on potentially life-changing options. The dashboard keeps our whole family on the same page.",
             author: "Jennifer K.",
             role: "Daughter & Care Coordinator",
           },
         },
       },
       cta: {
-        heading: "Start your journey to better treatment options today",
+        heading: "Begin your journey toward better treatment options today.",
         description:
-          "Join patients discovering new hope through AI-driven research analysis and clinical trial matching—backed by the support of their loved ones every step of the way.",
-        primaryCta: "Start Free Today",
-        secondaryCta: "Sign In",
-        footnote: "Free to start • No credit card required • Cancel anytime",
+          "Join a community of patients finding new hope through AI-powered research and clinical trial matching, all while surrounded by the love and support of family and friends.",
+        primaryCta: "Start Your Journey Free",
+        secondaryCta: "Sign In to Your Account",
+        footnote: "Free to start • No credit card needed • You're in control",
       },
       footer: {
         description:
-          "Helping patients navigate their treatment journey with AI-driven research and the support of loved ones.",
+          "Helping you and your loved ones navigate the path to better health with compassionate AI and community support.",
         product: {
           title: "Product",
           links: {
-            patients: "For Patients",
+            patients: "For Patients & Families",
             support: "For Support Teams",
             features: "Features",
             pricing: "Pricing",
@@ -1489,9 +1489,9 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
         company: {
           title: "Company",
           links: {
-            about: "About",
-            privacy: "Privacy",
-            terms: "Terms",
+            about: "About Us",
+            privacy: "Privacy Policy",
+            terms: "Terms of Service",
             security: "Security",
           },
         },
@@ -1504,94 +1504,92 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
           },
         },
         legal:
-          "© {year} {app}. Built with Cloudflare Workers, Drizzle ORM, and React Router.",
+          "© {year} {app}. Built with care using Cloudflare Workers, Drizzle ORM, and React Router.",
       },
     },
     auth: {
       common: {
         emailLabel: "Email",
         passwordLabel: "Password",
-        nameLabel: "Name",
+        nameLabel: "Full Name",
         newPasswordLabel: "New Password",
         confirmPasswordLabel: "Confirm New Password",
-        emailPlaceholder: "john@doe.com",
-        passwordPlaceholder: "••••••••••",
-        namePlaceholder: "John Doe",
+        emailPlaceholder: "your.email@example.com",
+        passwordPlaceholder: "Enter your password",
+        namePlaceholder: "Enter your full name",
         forgotPasswordLink: "Forgot your password?",
-        backToSignIn: "← Back to sign in",
+        backToSignIn: "Back to Sign In",
         orContinue: "Or continue with",
-        socialLoginWith: "Login with {provider}",
+        socialLoginWith: "Continue with {provider}",
         sessionExpired:
-          "Your session expired for a sensitive action. Please sign in again to continue.",
+          "For your security, your session has expired. Please sign in again to continue.",
       },
       signIn: {
-        title: "Sign in to your account",
-        description: "Welcome back! Please sign in to continue.",
+        title: "Welcome Back",
+        description: "Sign in to your account to continue your journey.",
         button: "Sign In",
-        buttonLoading: "Signing in...",
+        buttonLoading: "Signing In...",
         noAccount: "Don't have an account?",
-        noAccountCta: "Sign up",
+        noAccountCta: "Create one now",
       },
       signUp: {
-        title: "Create your account",
+        title: "Create Your Account",
         description:
-          "Tell us if you're the patient or part of the support team so we can tailor Polaris.",
-        roleLegend: "Who’s signing up today?",
+          "Join our community to get personalized health insights and support. It’s free to start.",
+        roleLegend: "How are you joining us today?",
         roleHelper:
-          "Choose the role that fits best. Support Team includes family, friends, and care professionals who help manage treatment.",
+          "This helps us personalize your experience. 'Support Team' includes family, friends, and anyone helping with care.",
         roles: {
           patient: {
-            label: "Patient or Family",
+            label: "I'm a Patient or Family Member",
             description:
-              "I’m living with cancer or helping my family manage the treatment journey.",
+              "I'm navigating a health journey for myself or a loved one.",
           },
           caregiver_support: {
-            label: "Support Team",
-            description:
-              "I’m part of the patient’s support network — family, friends, or care professionals.",
+            label: "I'm a Member of a Support Team",
+            description: "I'm helping someone by providing care and support.",
           },
         },
-        button: "Sign Up",
-        buttonLoading: "Signing up...",
+        button: "Create Account",
+        buttonLoading: "Creating Account...",
         terms: {
-          template:
-            "By clicking continue, you agree to our {terms} and {privacy}.",
+          template: "By continuing, you agree to our {terms} and {privacy}.",
           termsLabel: "Terms of Service",
           privacyLabel: "Privacy Policy",
         },
         hasAccount: "Already have an account?",
-        hasAccountCta: "Sign in",
+        hasAccountCta: "Sign in here",
       },
       forgotPassword: {
-        title: "Forgot your password?",
+        title: "Forgot Your Password?",
         description:
-          "Enter your email address and we will send you a password reset link.",
-        placeholder: "Enter your email",
-        button: "Send reset link",
-        buttonLoading: "Sending reset link...",
+          "No problem. Enter your email address below and we'll send you a link to reset it.",
+        placeholder: "Enter your email address",
+        button: "Send Reset Link",
+        buttonLoading: "Sending...",
       },
       resetPassword: {
-        title: "Reset your password",
+        title: "Set a New Password",
         description:
-          "Enter your new password below, minimum 8 characters, maximum 32 characters.",
+          "Create a new, strong password for your account. It must be at least 8 characters long.",
         button: "Reset Password",
-        buttonLoading: "Resetting password...",
+        buttonLoading: "Resetting...",
       },
       completeProfile: {
-        titleTemplate: "Hi {name}, let’s personalize Polaris",
+        titleTemplate: "Welcome, {name}! Let's set up your profile.",
         description:
-          "Tell us if you’re the patient or part of the support team so we can tailor the dashboard.",
-        roleLegend: "Select the role that fits you best",
+          "A few more details will help us tailor your experience and connect you with the right resources.",
+        roleLegend: "What is your primary role?",
         roleHelper:
-          "Support Team includes family, friends, and health professionals helping manage care.",
-        button: "Save and continue",
-        buttonLoading: "Updating role...",
+          "This helps us understand how you'll be using Polaris. You can always change this later.",
+        button: "Complete Profile",
+        buttonLoading: "Saving...",
       },
     },
     notFound: {
-      message: "Oops! Page Not Found.",
+      message: "Oops! We can't find that page.",
       detail:
-        "It seems like the page you're looking for does not exist or might have been removed.",
+        "It looks like the page you're looking for doesn't exist or may have been moved. Let's get you back on track.",
     },
     todos: {
       title: "Tasks",
@@ -2903,123 +2901,128 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
     },
     landing: {
       hero: {
-        badge: "AI 驱动的科研与临床试验匹配",
-        title: "掌控你的康复旅程",
-        highlight: "AI 赋能，由你主导",
+        badge: "研究与临床试验指导",
+        title: "满怀信心地驾驭您的健康之旅",
+        highlight: "您的旅程，您的决定，我们的支持",
         description:
-          "Polaris 让你与家人真正掌握主动。AI 提供深入且个性化的洞察，帮助你跳脱被动接受，自信且清楚地做出健康决定。",
-        primaryCta: "立即免费体验",
-        secondaryCta: "了解运作方式",
-        trustBadges: ["免费使用", "无需信用卡", "符合 HIPAA 安全规范"],
+          "Polaris 在此为您和您所爱的人提供支持。我们富有同情心的人工智能提供清晰、个性化的见解，使您能够就您的健康做出明智而自信的决定，每一步都如此。",
+        primaryCta: "开始您的旅程",
+        secondaryCta: "了解我们如何提供帮助",
+        trustBadges: ["始终免费开始", "无需信用卡", "您的隐私是我们的首要任务"],
       },
       patients: {
-        badge: "患者专属",
-        heading: "我们协助你找到更合适的治疗选择",
+        badge: "致患者与家属",
+        heading: "共同探索更优治疗方案。",
         description:
-          "将前沿 AI 研究分析与家人支持结合，Polaris 陪你从理解诊断到寻找可能带来希望的临床试验。",
-        cta: "以患者身份开始",
+          "通过结合先进的 AI 分析与您支持网络的温暖，Polaris 成为您从理解诊断到探索带来新希望的临床试验的伙伴。",
+        cta: "开启您的患者之旅",
         features: {
           aiCompanion: {
-            title: "个性化 AI 健康助手",
+            title: "您的个人 AI 健康伴侣",
             description:
-              "助手理解你的完整病程，解读研究、说明检验结果、协助准备问诊，并寻找客制化治疗与临床试验。",
+              "您的 AI 伴侣在此倾听并理解您的完整健康故事。它帮助阐明研究，解释测试结果，为您准备预约，并温和地引导您走向个性化的治疗方案和临床试验。",
           },
           supportTeam: {
-            title: "随时在线的支持团队",
+            title: "您的支持圈，始终紧密",
             description:
-              "你永远不孤单。邀请家人好友一起管理预约、追踪治疗，并共同做出明智决定。",
+              "在这段旅程中，您从不孤单。轻松邀请家人和朋友帮助您管理预约，跟踪您的进展，并与您一同做出重要决定。",
           },
           documentHub: {
-            title: "集中式文件资料库",
+            title: "您的安全文档中心",
             description:
-              "安全上传、整理与分享所有医疗文件。从化验报告到影像资料，一处即可随时存取。",
+              "一个安全、简单的地方，用于上传、组织和分享您的医疗文档。从实验室结果到影像报告，一切都井然有序，随时需要随时访问。",
           },
         },
       },
       caregivers: {
-        badge: "支持团队",
-        heading: "更有信心地陪伴所爱之人",
+        badge: "为您的支持团队",
+        heading: "清晰而自信地支持您所爱的人。",
         description:
-          "无论你照顾家人或朋友，Polaris 都提供工具与洞察，帮助你给出最周到的支持。",
+          "无论您是家庭成员、朋友还是专业护理人员，Polaris 都为您提供所需的工具和见解，以提供最好的支持。",
         cta: "加入支持团队",
         features: {
           monitor: {
-            title: "同时关注多位患者",
+            title: "清晰了解他们的旅程",
             description:
-              "受邀患者集中在一个仪表板上，一眼掌握状态，无需电话或讯息确认。",
+              "一个单一、共享的仪表板向您显示邀请您的每位患者的状态，因此您无需致电或发短信即可一目了然地了解情况。",
           },
           coordinate: {
-            title: "顺畅协调照护",
-            description: "与患者即时沟通，随时掌握症状、用药与预约更新。",
+            title: "无缝护理协调",
+            description:
+              "与患者直接安全地沟通。在一个地方接收有关症状、药物和预约的实时更新。",
           },
           assistant: {
-            title: "支持团队专属 AI 助理",
+            title: "为您的团队配备的 AI 助手",
             description:
-              "取得数据洞察、趋势分析与就诊准备提示，清楚知道下一步该问什么。",
+              "接收数据驱动的见解和趋势分析，为医生访问做准备。知道该问什么问题以及如何最好地支持他们，让您充满信心。",
           },
         },
       },
       howItWorks: {
-        heading: "几分钟即可上手",
-        description: "无需复杂设置或培训，注册后立刻开始协同照护。",
+        heading: "入门很简单",
+        description:
+          "无需复杂的设置或培训。只需几个简单的步骤即可开始协调护理。",
         steps: {
           create: {
             step: "1",
-            title: "建立账户",
-            description: "以患者或支持团队身份注册，只需不到两分钟。",
+            title: "创建您的帐户",
+            description:
+              "作为患者或支持团队成员注册既快速又简单——只需不到两分钟。",
           },
           connect: {
             step: "2",
-            title: "连接照护团队",
-            description: "患者邀请家人好友加入；支持团队接受邀请即可。",
+            title: "连接您的护理圈",
+            description:
+              "患者可以邀请家人、朋友或护理人员加入他们的圈子。支持团队成员只需接受邀请即可连接。",
           },
           manage: {
             step: "3",
-            title: "共同管理健康",
-            description: "上传文件、追踪症状、安全沟通，并获取 AI 洞察。",
+            title: "共同管理您的健康之旅",
+            description:
+              "开始上传文档、跟踪症状、安全地发送消息以及接收有用的、由 AI 驱动的见解。",
           },
         },
       },
       testimonials: {
-        heading: "真实故事带来希望与更好结果",
-        description:
-          "患者与家庭透过 Polaris 的 AI 研究分析与试验匹配，找到新的治疗选择。",
+        heading: "希望与赋权的真实故事",
+        description: "听听通过 Polaris 找到新前进道路的患者和家属的讲述。",
         list: {
           sarah: {
             quote:
-              "Polaris 帮我找到一个原本绝不会注意到的临床试验。AI 说明它如何对我的情况有帮助，家人也陪在旁协助做决定，让我们重新看到希望。",
+              "Polaris 找到了一个我永远不会自己发现的临床试验。AI 帮助我了解它如何能帮助我的具体情况，我的家人就在那里支持我的决定。它给我们带来了如此多的希望。",
             author: "Sarah M.",
-            role: "癌症患者",
+            role: "患者",
           },
           david: {
             quote:
-              "AI 的研究分析发现了母亲主治医师尚未提及的治疗方向。我们带着结果去门诊，治疗计划因此往更好的方向调整。",
+              "AI 分析发现了一种我妈妈医生没有考虑到的新治疗方法。我们把信息带到她的下一次预约中，这导致了她治疗计划的积极改变。",
             author: "David L.",
-            role: "陪伴母亲的家属",
+            role: "儿子与支持者",
           },
           jennifer: {
             quote:
-              "每周 Polaris 都会呈现与父亲状况相关的最新研究。我们知道自己没有错过潜在关键的疗法，支持团队仪表板也让全家都能掌握进度。",
+              "每周，Polaris 都会提供与我父亲病情相关的最新研究。我们感到更有力量，因为我们知道我们没有错过潜在的改变生命的选择。仪表板让我们全家人都保持同步。",
             author: "Jennifer K.",
-            role: "女儿与照护协调者",
+            role: "女儿与护理协调员",
           },
         },
       },
       cta: {
-        heading: "现在就开启更佳治疗路径",
+        heading: "今天就开始您寻求更佳治疗方案的旅程。",
         description:
-          "加入越来越多的患者，透过 AI 研究分析与临床试验匹配找到新的希望，并在家人支持下迈出每一步。",
-        primaryCta: "立即免费体验",
-        secondaryCta: "登录",
-        footnote: "免费使用 · 无需信用卡 · 随时可取消",
+          "加入一个通过 AI 驱动的研究和临床试验匹配找到新希望的患者社区，同时被家人和朋友的爱与支持所包围。",
+        primaryCta: "免费开始您的旅程",
+        secondaryCta: "登录您的帐户",
+        footnote: "免费开始 • 无需信用卡 • 您尽在掌控",
       },
       footer: {
-        description: "以 AI 与家人支持，陪伴患者走过治疗旅程。",
+        description:
+          "通过富有同情心的人工智能和社区支持，帮助您和您所爱的人在通往更健康未来的道路上航行。",
         product: {
           title: "产品",
           links: {
-            patients: "患者方案",
-            support: "支持团队",
+            patients: "致患者与家属",
+            support: "致支持团队",
             features: "功能",
             pricing: "定价",
           },
@@ -3028,98 +3031,102 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
           title: "公司",
           links: {
             about: "关于我们",
-            privacy: "隐私",
-            terms: "条款",
+            privacy: "隐私政策",
+            terms: "服务条款",
             security: "安全",
           },
         },
         support: {
           title: "支持",
           links: {
-            docs: "技术文档",
+            docs: "文档",
             help: "帮助中心",
             contact: "联系我们",
           },
         },
         legal:
-          "© {year} {app}。基于 Cloudflare Workers、Drizzle ORM 与 React Router 构建。",
+          "© {year} {app}。用心使用 Cloudflare Workers、Drizzle ORM 和 React Router 构建。",
       },
     },
     auth: {
       common: {
-        emailLabel: "邮箱",
+        emailLabel: "电子邮件",
         passwordLabel: "密码",
-        nameLabel: "姓名",
+        nameLabel: "全名",
         newPasswordLabel: "新密码",
         confirmPasswordLabel: "确认新密码",
-        emailPlaceholder: "zhangsan@example.com",
-        passwordPlaceholder: "••••••••••",
-        namePlaceholder: "张三",
+        emailPlaceholder: "your.email@example.com",
+        passwordPlaceholder: "输入您的密码",
+        namePlaceholder: "输入您的全名",
         forgotPasswordLink: "忘记密码？",
-        backToSignIn: "← 返回登录",
-        orContinue: "或使用以下方式继续",
-        socialLoginWith: "使用 {provider} 登录",
-        sessionExpired: "由于敏感操作，你的会话已过期。请重新登录以继续。",
+        backToSignIn: "返回登录",
+        orContinue: "或继续使用",
+        socialLoginWith: "使用 {provider} 继续",
+        sessionExpired: "为了您的安全，您的会话已过期。请重新登录以继续。",
       },
       signIn: {
-        title: "登录你的账号",
-        description: "欢迎回来！请先登录。",
+        title: "欢迎回来",
+        description: "登录您的帐户以继续您的旅程。",
         button: "登录",
         buttonLoading: "正在登录...",
-        noAccount: "还没有账号？",
-        noAccountCta: "立即注册",
+        noAccount: "没有帐户？",
+        noAccountCta: "立即创建一个",
       },
       signUp: {
-        title: "创建你的账号",
-        description: "告诉我们你是患者还是支持团队成员，以便个性化 Polaris。",
-        roleLegend: "今天是谁在注册？",
+        title: "创建您的帐户",
+        description: "加入我们的社区，获取个性化的健康见解和支持。免费开始。",
+        roleLegend: "您今天以什么身份加入我们？",
         roleHelper:
-          "选择最贴合的身份。支持团队包含家人、朋友与协助治疗的专业人士。",
+          "这有助于我们为您提供个性化的体验。“支持团队”包括家人、朋友和任何帮助护理的人。",
         roles: {
           patient: {
-            label: "患者或家属",
-            description: "我正在与癌症共处，或协助家人管理治疗旅程。",
+            label: "我是患者或家庭成员",
+            description: "我正在为自己或亲人探索健康之旅。",
           },
           caregiver_support: {
-            label: "支持团队",
-            description: "我是患者支持网络的一员——家人、朋友或护理专业人员。",
+            label: "我是支持团队的成员",
+            description: "我正在通过提供护理和支持来帮助他人。",
           },
         },
-        button: "注册",
-        buttonLoading: "正在注册...",
+        button: "创建帐户",
+        buttonLoading: "正在创建帐户...",
         terms: {
-          template: "点击继续即表示你同意我们的 {terms} 与 {privacy}。",
+          template: "继续即表示您同意我们的{terms}和{privacy}。",
           termsLabel: "服务条款",
           privacyLabel: "隐私政策",
         },
-        hasAccount: "已经有账号？",
-        hasAccountCta: "登录",
+        hasAccount: "已有帐户？",
+        hasAccountCta: "在此登录",
       },
       forgotPassword: {
         title: "忘记密码？",
-        description: "输入邮箱地址，我们会寄出密码重设链接。",
-        placeholder: "输入邮箱",
-        button: "发送重设链接",
+        description:
+          "没问题。在下方输入您的电子邮件地址，我们将向您发送重置链接。",
+        placeholder: "输入您的电子邮件地址",
+        button: "发送重置链接",
         buttonLoading: "正在发送...",
       },
       resetPassword: {
-        title: "重设密码",
-        description: "请输入 8-32 个字符的新密码。",
+        title: "设置新密码",
+        description:
+          "为您的帐户创建一个新的、强大的密码。密码长度至少为8个字符。",
         button: "重设密码",
-        buttonLoading: "正在重设...",
+        buttonLoading: "正在重置...",
       },
       completeProfile: {
-        titleTemplate: "嗨 {name}，让我们为你定制 Polaris",
-        description: "告诉我们你是患者还是支持团队成员，以便我们个性化仪表板。",
-        roleLegend: "选择最适合你的身份",
-        roleHelper: "支持团队包含协助照护的家人、朋友与医疗专业人员。",
-        button: "保存并继续",
-        buttonLoading: "正在更新角色...",
+        titleTemplate: "欢迎，{name}！让我们来设置您的个人资料。",
+        description:
+          "更多一些细节将有助于我们为您量身定制体验，并将您与正确的资源联系起来。",
+        roleLegend: "您的主要角色是什么？",
+        roleHelper:
+          "这有助于我们了解您将如何使用Polaris。您可以随时更改此设置。",
+        button: "完成个人资料",
+        buttonLoading: "正在保存...",
       },
     },
     notFound: {
-      message: "哎呀！找不到此页面。",
-      detail: "您要查找的页面似乎不存在或已被删除。",
+      message: "哎呀！我们找不到那个页面。",
+      detail: "您要查找的页面似乎不存在或已被移动。让我们帮您回到正轨。",
     },
     todos: {
       title: "任务",
@@ -4416,202 +4423,203 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
     },
     landing: {
       hero: {
-        badge: "Recherche et essais cliniques propulsés par l’IA",
-        title: "Maîtrisez votre parcours de santé",
-        highlight: "Propulsé par l’IA, guidé par vous",
+        badge: "Conseils sur la recherche et les essais cliniques",
+        title: "Naviguez votre parcours de santé avec confiance",
+        highlight: "Votre parcours, vos décisions, notre soutien",
         description:
-          "Polaris remet les rênes entre vos mains. Notre IA livre des informations profondes et personnalisées pour dépasser l’acceptation passive et prendre des décisions éclairées avec assurance.",
-        primaryCta: "Essayez gratuitement dès aujourd’hui",
-        secondaryCta: "Voir le fonctionnement",
+          "Polaris est là pour vous soutenir, vous et vos proches. Notre IA compatissante offre des informations claires et personnalisées, vous permettant de prendre des décisions éclairées et confiantes concernant votre santé, à chaque étape.",
+        primaryCta: "Commencez votre parcours",
+        secondaryCta: "Découvrez comment nous aidons",
         trustBadges: [
-          "Accès gratuit au départ",
-          "Aucune carte requise",
-          "Sécurité conforme HIPAA",
+          "Toujours gratuit pour commencer",
+          "Aucune carte de crédit requise",
+          "Votre vie privée est notre priorité",
         ],
       },
       patients: {
-        badge: "Pour les patients",
-        heading:
-          "Nous vous aidons à trouver de meilleures options thérapeutiques",
+        badge: "Pour les patients et leurs familles",
+        heading: "Découvrir de meilleures options de traitement, ensemble.",
         description:
-          "En combinant l’analyse de recherche la plus récente et le soutien de vos proches, Polaris vous accompagne de la compréhension du diagnostic jusqu’à la découverte d’essais cliniques porteurs d’espoir.",
-        cta: "Commencer en tant que patient",
+          "En combinant une analyse IA avancée avec la chaleur de votre réseau de soutien, Polaris est votre partenaire pour comprendre un diagnostic et explorer des essais cliniques porteurs d'un nouvel espoir.",
+        cta: "Commencez votre parcours patient",
         features: {
           aiCompanion: {
-            title: "Compagnon santé IA personnalisé",
+            title: "Votre compagnon de santé IA personnel",
             description:
-              "Votre assistant IA comprend toute votre histoire médicale. Il analyse les publications, explique les résultats, prépare les rendez-vous et repère des traitements ainsi que des essais adaptés.",
+              "Votre compagnon IA est là pour écouter et comprendre votre histoire de santé complète. Il aide à clarifier la recherche, à expliquer les résultats des tests, à vous préparer pour les rendez-vous et à vous guider en douceur vers des options de traitement personnalisées et des essais cliniques.",
           },
           supportTeam: {
-            title: "Votre cercle de soutien, toujours présent",
+            title: "Votre cercle de soutien, toujours proche",
             description:
-              "Vous n’êtes jamais seul. Invitez famille et amis pour organiser les rendez-vous, suivre les traitements et décider ensemble.",
+              "Vous n'êtes jamais seul dans ce voyage. Invitez facilement votre famille et vos amis pour vous aider à gérer les rendez-vous, à suivre vos progrès et à prendre des décisions importantes avec vous, ensemble.",
           },
           documentHub: {
-            title: "Centre documentaire centralisé",
+            title: "Votre centre de documents sécurisé",
             description:
-              "Importez, classez et partagez vos dossiers en toute sécurité. Analyses, imageries et comptes rendus restent accessibles en un même endroit.",
+              "Un endroit sûr et simple pour télécharger, organiser et partager vos documents médicaux. Des résultats de laboratoire aux rapports d'imagerie, tout est organisé et accessible chaque fois que vous en avez besoin.",
           },
         },
       },
       caregivers: {
-        badge: "Pour les aidants",
-        heading: "Soutenez vos proches avec confiance",
+        badge: "Pour votre équipe de soutien",
+        heading: "Soutenez ceux que vous aimez avec clarté et confiance.",
         description:
-          "Qu’il s’agisse d’un membre de la famille ou d’un ami, Polaris offre les outils et les éclairages nécessaires pour fournir le meilleur accompagnement possible.",
-        cta: "Rejoindre l’équipe de soutien",
+          "Que vous soyez un membre de la famille, un ami ou un soignant professionnel, Polaris fournit les outils et les informations dont vous avez besoin pour offrir le meilleur soutien possible.",
+        cta: "Rejoindre une équipe de soutien",
         features: {
           monitor: {
-            title: "Suivez plusieurs patients",
+            title: "Une vue claire de leur parcours",
             description:
-              "Une vue tableau de bord pour chaque patient qui vous a invité. Surveillez la situation sans appels ni messages.",
+              "Un tableau de bord unique et partagé vous montre le statut de chaque patient qui vous a invité, afin que vous puissiez rester informé en un coup d'œil sans avoir besoin d'appeler ou d'envoyer un SMS.",
           },
           coordinate: {
-            title: "Coordonnez les soins sans friction",
+            title: "Coordination des soins transparente",
             description:
-              "Discutez directement avec les patients. Recevez des mises à jour en temps réel sur les symptômes, traitements et rendez-vous.",
+              "Communiquez directement et en toute sécurité avec les patients. Recevez des mises à jour en temps réel sur les symptômes, les médicaments et les rendez-vous, le tout en un seul endroit.",
           },
           assistant: {
-            title: "Assistant IA pour équipes de soutien",
+            title: "Un assistant IA pour votre équipe",
             description:
-              "Accédez aux tendances, aux analyses et aux rappels avant consultation pour savoir exactement quelles questions poser.",
+              "Recevez des informations basées sur les données et des analyses de tendances pour vous préparer aux visites chez le médecin. Soyez confiant en sachant quelles questions poser et comment les soutenir au mieux.",
           },
         },
       },
       howItWorks: {
-        heading: "Prêt en quelques minutes",
+        heading: "Démarrer est simple",
         description:
-          "Aucune configuration complexe ni formation. Inscrivez-vous et commencez à coordonner les soins immédiatement.",
+          "Aucune configuration compliquée ni formation requise. Juste quelques étapes faciles pour commencer à coordonner les soins.",
         steps: {
           create: {
             step: "1",
             title: "Créez votre compte",
             description:
-              "Inscrivez-vous en tant que patient ou membre du soutien en moins de deux minutes.",
+              "S'inscrire en tant que patient ou membre d'une équipe de soutien est rapide et facile - cela prend moins de deux minutes.",
           },
           connect: {
             step: "2",
-            title: "Connectez votre équipe",
+            title: "Connectez votre cercle de soins",
             description:
-              "Les patients invitent famille et amis. Les aidants acceptent simplement l’invitation.",
+              "Les patients peuvent inviter leur famille, leurs amis ou leurs soignants à rejoindre leur cercle. Les membres de l'équipe de soutien acceptent simplement l'invitation pour se connecter.",
           },
           manage: {
             step: "3",
-            title: "Gérez la santé ensemble",
+            title: "Gérez votre parcours de santé, ensemble",
             description:
-              "Importez des documents, suivez les symptômes, discutez en toute sécurité et profitez d’insights IA.",
+              "Commencez à télécharger des documents, à suivre les symptômes, à envoyer des messages en toute sécurité et à recevoir des informations utiles basées sur l'IA.",
           },
         },
       },
       testimonials: {
-        heading: "Des témoignages d’espoir et de meilleurs résultats",
+        heading: "Histoires réelles d'espoir et d'autonomisation",
         description:
-          "Des patients et familles qui ont découvert de nouvelles options grâce à la recherche et au matching d’essais cliniques par IA.",
+          "Écoutez les patients et les familles qui ont trouvé de nouvelles voies à suivre avec Polaris.",
         list: {
           sarah: {
             quote:
-              "Polaris m’a orientée vers un essai clinique que je n’aurais jamais trouvé seule. L’IA a expliqué en quoi il convenait à mon cas, et ma famille m’a aidée à décider. Cela nous a redonné espoir.",
+              "Polaris a trouvé un essai clinique que je n'aurais jamais découvert par moi-même. L'IA m'a aidé à comprendre comment cela pourrait aider ma situation spécifique, et ma famille était là pour soutenir ma décision. Cela nous a apporté tellement d'espoir.",
             author: "Sarah M.",
-            role: "Patiente atteinte de cancer",
+            role: "Patiente",
           },
           david: {
             quote:
-              "L’analyse IA a mis en lumière une nouvelle approche thérapeutique que le médecin de ma mère n’avait pas encore évoquée. Nous l’avons apportée en consultation et le plan de traitement s’en est trouvé amélioré.",
+              "L'analyse de l'IA a révélé une nouvelle approche de traitement que le médecin de ma mère n'avait pas envisagée. Nous avons apporté l'information à son prochain rendez-vous, et cela a entraîné un changement positif dans son plan de traitement.",
             author: "David L.",
-            role: "Accompagne sa mère",
+            role: "Fils et sympathisant",
           },
           jennifer: {
             quote:
-              "Chaque semaine, Polaris nous montre les recherches pertinentes pour l’état de mon père. Nous savons que nous ne passons pas à côté de traitements importants et notre famille reste synchronisée grâce au tableau de bord.",
+              "Chaque semaine, Polaris fournit les dernières recherches pertinentes sur l'état de mon père. Nous nous sentons tellement plus autonomes en sachant que nous ne manquons pas d'options potentiellement révolutionnaires. Le tableau de bord maintient toute notre famille sur la même longueur d'onde.",
             author: "Jennifer K.",
             role: "Fille et coordinatrice de soins",
           },
         },
       },
       cta: {
-        heading: "Entamez dès aujourd’hui un parcours de soins plus riche",
+        heading:
+          "Commencez votre voyage vers de meilleures options de traitement dès aujourd'hui.",
         description:
-          "Rejoignez les patients qui trouvent un nouvel espoir grâce à l’analyse de recherche et au matching d’essais cliniques par IA, soutenus par leurs proches à chaque étape.",
-        primaryCta: "Essayez gratuitement dès aujourd’hui",
-        secondaryCta: "Se connecter",
+          "Rejoignez une communauté de patients qui trouvent un nouvel espoir grâce à la recherche basée sur l'IA et à la mise en correspondance d'essais cliniques, tout en étant entourés de l'amour et du soutien de leur famille et de leurs amis.",
+        primaryCta: "Commencez votre voyage gratuitement",
+        secondaryCta: "Connectez-vous à votre compte",
         footnote:
-          "Offre gratuite • Sans carte bancaire • Résiliable à tout moment",
+          "Gratuit pour commencer • Aucune carte de crédit requise • Vous avez le contrôle",
       },
       footer: {
         description:
-          "Nous aidons les patients à naviguer leur parcours de soins grâce à l’IA et au soutien de leurs proches.",
+          "Aider vous et vos proches à naviguer sur le chemin d'une meilleure santé avec une IA compatissante et le soutien de la communauté.",
         product: {
           title: "Produit",
           links: {
-            patients: "Pour les patients",
-            support: "Pour les aidants",
-            features: "Fonctionnalités",
+            patients: "Pour les patients et les familles",
+            support: "Pour les équipes de soutien",
+            features: "Caractéristiques",
             pricing: "Tarifs",
           },
         },
         company: {
           title: "Entreprise",
           links: {
-            about: "À propos",
-            privacy: "Confidentialité",
-            terms: "Conditions",
+            about: "À propos de nous",
+            privacy: "Politique de confidentialité",
+            terms: "Conditions d'utilisation",
             security: "Sécurité",
           },
         },
         support: {
-          title: "Support",
+          title: "Soutien",
           links: {
             docs: "Documentation",
-            help: "Centre d’aide",
+            help: "Centre d'aide",
             contact: "Contactez-nous",
           },
         },
         legal:
-          "© {year} {app}. Construit avec Cloudflare Workers, Drizzle ORM et React Router.",
+          "© {year} {app}. Construit avec soin à l'aide de Cloudflare Workers, Drizzle ORM et React Router.",
       },
     },
     auth: {
       common: {
         emailLabel: "E-mail",
         passwordLabel: "Mot de passe",
-        nameLabel: "Nom",
+        nameLabel: "Nom complet",
         newPasswordLabel: "Nouveau mot de passe",
-        confirmPasswordLabel: "Confirmez le mot de passe",
-        emailPlaceholder: "prenom@exemple.com",
-        passwordPlaceholder: "••••••••••",
-        namePlaceholder: "Jean Dupont",
+        confirmPasswordLabel: "Confirmer le nouveau mot de passe",
+        emailPlaceholder: "votre.email@example.com",
+        passwordPlaceholder: "Saisissez votre mot de passe",
+        namePlaceholder: "Saisissez votre nom complet",
         forgotPasswordLink: "Mot de passe oublié ?",
-        backToSignIn: "← Retour à la connexion",
+        backToSignIn: "Retour à la connexion",
         orContinue: "Ou continuer avec",
-        socialLoginWith: "Se connecter avec {provider}",
+        socialLoginWith: "Continuer avec {provider}",
         sessionExpired:
-          "Votre session a expiré pour une action sensible. Veuillez vous reconnecter.",
+          "Pour votre sécurité, votre session a expiré. Veuillez vous reconnecter pour continuer.",
       },
       signIn: {
-        title: "Connectez-vous à votre compte",
-        description: "Ravi de vous revoir. Merci de vous identifier.",
+        title: "Bon retour parmi nous",
+        description:
+          "Connectez-vous à votre compte pour continuer votre parcours.",
         button: "Se connecter",
-        buttonLoading: "Connexion...",
-        noAccount: "Pas encore de compte ?",
-        noAccountCta: "Inscrivez-vous",
+        buttonLoading: "Connexion en cours...",
+        noAccount: "Vous n'avez pas de compte ?",
+        noAccountCta: "Créez-en un maintenant",
       },
       signUp: {
         title: "Créez votre compte",
         description:
-          "Indiquez si vous êtes le patient ou un membre de l’équipe de soutien afin de personnaliser Polaris.",
-        roleLegend: "Qui s’inscrit aujourd’hui ?",
+          "Rejoignez notre communauté pour obtenir des informations et un soutien personnalisés en matière de santé. Le démarrage est gratuit.",
+        roleLegend: "Comment nous rejoignez-vous aujourd'hui ?",
         roleHelper:
-          "Choisissez le rôle qui vous décrit le mieux. L’équipe de soutien inclut famille, amis ou professionnels de santé.",
+          "Cela nous aide à personnaliser votre expérience. L'équipe de soutien comprend la famille, les amis et toute personne aidant aux soins.",
         roles: {
           patient: {
-            label: "Patient ou proche",
+            label: "Je suis un patient ou un membre de la famille",
             description:
-              "Je vis avec le cancer ou j’aide ma famille à gérer notre parcours de soins.",
+              "Je navigue dans un parcours de santé pour moi-même ou un être cher.",
           },
           caregiver_support: {
-            label: "Équipe de soutien",
+            label: "Je suis membre d'une équipe de soutien",
             description:
-              "Je fais partie du réseau du patient — famille, amis ou professionnels.",
+              "J'aide quelqu'un en lui fournissant des soins et du soutien.",
           },
         },
         button: "Créer un compte",
@@ -4619,42 +4627,42 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
         terms: {
           template:
             "En continuant, vous acceptez nos {terms} et notre {privacy}.",
-          termsLabel: "Conditions d’utilisation",
+          termsLabel: "Conditions d'utilisation",
           privacyLabel: "Politique de confidentialité",
         },
-        hasAccount: "Déjà inscrit ?",
-        hasAccountCta: "Se connecter",
+        hasAccount: "Vous avez déjà un compte ?",
+        hasAccountCta: "Connectez-vous ici",
       },
       forgotPassword: {
         title: "Mot de passe oublié ?",
         description:
-          "Saisissez votre adresse e-mail et nous vous enverrons un lien de réinitialisation.",
-        placeholder: "Votre e-mail",
-        button: "Envoyer le lien",
+          "Aucun problème. Saisissez votre adresse e-mail ci-dessous et nous vous enverrons un lien pour le réinitialiser.",
+        placeholder: "Saisissez votre adresse e-mail",
+        button: "Envoyer le lien de réinitialisation",
         buttonLoading: "Envoi en cours...",
       },
       resetPassword: {
-        title: "Réinitialisez votre mot de passe",
+        title: "Définir un nouveau mot de passe",
         description:
-          "Choisissez un nouveau mot de passe entre 8 et 32 caractères.",
-        button: "Réinitialiser",
-        buttonLoading: "Réinitialisation...",
+          "Créez un nouveau mot de passe fort pour votre compte. Il doit comporter au moins 8 caractères.",
+        button: "Réinitialiser le mot de passe",
+        buttonLoading: "Réinitialisation en cours...",
       },
       completeProfile: {
-        titleTemplate: "Bonjour {name}, personnalisons Polaris",
+        titleTemplate: "Bienvenue, {name} ! Configurons votre profil.",
         description:
-          "Indiquez si vous êtes patient ou membre du soutien pour adapter votre tableau de bord.",
-        roleLegend: "Choisissez le rôle qui vous convient",
+          "Quelques détails supplémentaires nous aideront à personnaliser votre expérience et à vous mettre en contact avec les bonnes ressources.",
+        roleLegend: "Quel est votre rôle principal ?",
         roleHelper:
-          "L’équipe de soutien inclut famille, amis et professionnels impliqués.",
-        button: "Enregistrer et continuer",
-        buttonLoading: "Mise à jour du rôle...",
+          "Cela nous aide à comprendre comment vous utiliserez Polaris. Vous pouvez toujours modifier cela plus tard.",
+        button: "Compléter le profil",
+        buttonLoading: "Enregistrement en cours...",
       },
     },
     notFound: {
-      message: "Oups ! Page non trouvée.",
+      message: "Oups ! Nous ne trouvons pas cette page.",
       detail:
-        "Il semble que la page que vous recherchez n'existe pas ou a peut-être été supprimée.",
+        "Il semble que la page que vous recherchez n'existe pas ou a peut-être été déplacée. Remettons-vous sur la bonne voie.",
     },
     todos: {
       title: "Tâches",
@@ -5902,133 +5910,135 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
     },
     landing: {
       hero: {
-        badge: "KI-gestützte Forschung & Studienvermittlung",
-        title: "Behalte deine Gesundheitsreise im Griff",
-        highlight: "Von KI unterstützt, von dir bestimmt",
+        badge: "Anleitung durch Forschung & klinische Studien",
+        title: "Navigieren Sie Ihre Gesundheitsreise mit Zuversicht",
+        highlight: "Ihre Reise, Ihre Entscheidungen, unsere Unterstützung",
         description:
-          "Polaris gibt dir und deiner Familie die Kontrolle zurück. Unsere KI liefert tiefe, personalisierte Einblicke, damit du nicht länger nur reagierst, sondern fundierte Entscheidungen treffen kannst.",
-        primaryCta: "Heute kostenlos starten",
-        secondaryCta: "So funktioniert es",
+          "Polaris ist hier, um Sie und Ihre Lieben zu unterstützen. Unsere mitfühlende KI bietet klare, personalisierte Einblicke und befähigt Sie, informierte und zuversichtliche Entscheidungen über Ihre Gesundheit zu treffen, bei jedem Schritt des Weges.",
+        primaryCta: "Beginnen Sie Ihre Reise",
+        secondaryCta: "Erfahren Sie, wie wir helfen",
         trustBadges: [
-          "Kostenlos beginnen",
-          "Keine Kreditkarte nötig",
-          "HIPAA-konforme Sicherheit",
+          "Immer kostenlos starten",
+          "Keine Kreditkarte erforderlich",
+          "Ihre Privatsphäre ist unsere Priorität",
         ],
       },
       patients: {
-        badge: "Für Patient:innen",
-        heading: "Wir helfen dir, bessere Behandlungsoptionen zu finden",
+        badge: "Für Patienten & Familien",
+        heading: "Gemeinsam bessere Behandlungsoptionen entdecken.",
         description:
-          "Durch modernste KI-Forschung und das Netzwerk deiner Liebsten begleitet dich Polaris vom Verständnis der Diagnose bis zur Suche nach passenden klinischen Studien.",
-        cta: "Als Patient:in starten",
+          "Durch die Kombination fortschrittlicher KI-Analyse mit der Wärme Ihres Unterstützungsnetzwerks ist Polaris Ihr Partner vom Verständnis einer Diagnose bis zur Erkundung klinischer Studien, die neue Hoffnung bringen.",
+        cta: "Starten Sie Ihre Patientenreise",
         features: {
           aiCompanion: {
-            title: "Personalisierter KI-Gesundheitsbegleiter",
+            title: "Ihr persönlicher KI-Gesundheitsbegleiter",
             description:
-              "Dein KI-Assistent kennt deine Krankengeschichte, analysiert Studien, erklärt Befunde, bereitet Arzttermine vor und findet individuelle Therapien sowie Studien.",
+              "Ihr KI-Begleiter ist hier, um Ihre vollständige Gesundheitsgeschichte anzuhören und zu verstehen. Er hilft, Forschung zu klären, Testergebnisse zu erklären, Sie auf Termine vorzubereiten und Sie sanft zu personalisierten Behandlungsoptionen und klinischen Studien zu führen.",
           },
           supportTeam: {
-            title: "Dein Support-Team, immer erreichbar",
+            title: "Ihr Unterstützungskreis, immer nah",
             description:
-              "Du bist nicht allein. Lade Familie und Freund:innen ein, Termine zu koordinieren, Therapien zu verfolgen und gemeinsam zu entscheiden.",
+              "Sie sind auf dieser Reise nie allein. Laden Sie einfach Familie und Freunde ein, Ihnen bei der Verwaltung von Terminen, der Verfolgung Ihres Fortschritts und dem Treffen wichtiger Entscheidungen zu helfen, gemeinsam.",
           },
           documentHub: {
-            title: "Zentrales Dokumentencenter",
+            title: "Ihr sicherer Dokumenten-Hub",
             description:
-              "Lade medizinische Unterlagen sicher hoch, organisiere sie und teile sie. Laborwerte, Bildgebung und Berichte bleiben an einem Ort verfügbar.",
+              "Ein sicherer und einfacher Ort zum Hochladen, Organisieren und Teilen Ihrer medizinischen Dokumente. Von Laborergebnissen bis zu Bildgebungsberichten ist alles organisiert und jederzeit zugänglich, wenn Sie es brauchen.",
           },
         },
       },
       caregivers: {
-        badge: "Für Unterstützer:innen",
-        heading: "Begleite deine Liebsten mit Zuversicht",
+        badge: "Für Ihr Support-Team",
+        heading: "Unterstützen Sie Ihre Lieben mit Klarheit und Zuversicht.",
         description:
-          "Ob Familienmitglied oder Freund: Polaris liefert Werkzeuge und Einblicke, damit du bestmöglich unterstützen kannst.",
-        cta: "Support-Team beitreten",
+          "Ob Sie ein Familienmitglied, Freund oder professioneller Betreuer sind, Polaris bietet die Werkzeuge und Einblicke, die Sie benötigen, um die bestmögliche Unterstützung zu bieten.",
+        cta: "Einem Support-Team beitreten",
         features: {
           monitor: {
-            title: "Mehrere Patient:innen im Blick",
+            title: "Ein klarer Blick auf ihre Reise",
             description:
-              "Dashboard-Ansicht für alle, die dich eingeladen haben. Status auf einen Blick – ganz ohne Anrufe oder Nachrichten.",
+              "Ein einziges, gemeinsames Dashboard zeigt Ihnen den Status jedes Patienten, der Sie eingeladen hat, sodass Sie auf einen Blick informiert bleiben, ohne anrufen oder eine SMS schreiben zu müssen.",
           },
           coordinate: {
-            title: "Pflege mühelos koordinieren",
+            title: "Nahtlose Pflegekoordination",
             description:
-              "Direkte Nachrichten mit Patient:innen. Erhalte Echtzeit-Updates zu Symptomen, Medikamenten und Terminen.",
+              "Kommunizieren Sie direkt und sicher mit Patienten. Erhalten Sie Echtzeit-Updates zu Symptomen, Medikamenten und Terminen, alles an einem Ort.",
           },
           assistant: {
-            title: "KI-Assistent für Support-Teams",
+            title: "Ein KI-Assistent für Ihr Team",
             description:
-              "Erhalte datenbasierte Insights, Trendanalysen und Vorbereitungshilfen für Arztbesuche – inklusive Fragenleitfaden.",
+              "Erhalten Sie datengesteuerte Einblicke und Trendanalysen, um sich auf Arztbesuche vorzubereiten. Fühlen Sie sich sicher, weil Sie wissen, welche Fragen Sie stellen und wie Sie sie am besten unterstützen können.",
           },
         },
       },
       howItWorks: {
-        heading: "In Minuten einsatzbereit",
+        heading: "Der Einstieg ist einfach",
         description:
-          "Keine komplexe Einrichtung, keine Schulung. Einfach registrieren und mit der Koordination beginnen.",
+          "Keine komplizierte Einrichtung oder Schulung erforderlich. Nur ein paar einfache Schritte, um mit der Koordination der Pflege zu beginnen.",
         steps: {
           create: {
             step: "1",
-            title: "Konto erstellen",
+            title: "Erstellen Sie Ihr Konto",
             description:
-              "Registriere dich als Patient:in oder Unterstützer:in in unter zwei Minuten.",
+              "Die Anmeldung als Patient oder Support-Team-Mitglied ist schnell und einfach – es dauert weniger als zwei Minuten.",
           },
           connect: {
             step: "2",
-            title: "Team verbinden",
+            title: "Verbinden Sie Ihren Pflegekreis",
             description:
-              "Patient:innen laden Familie und Freund:innen ein. Unterstützer:innen akzeptieren die Einladung.",
+              "Patienten können Familie, Freunde oder Betreuer einladen, ihrem Kreis beizutreten. Support-Team-Mitglieder nehmen die Einladung einfach an, um sich zu verbinden.",
           },
           manage: {
             step: "3",
-            title: "Gesundheit gemeinsam managen",
+            title: "Managen Sie Ihre Gesundheitsreise gemeinsam",
             description:
-              "Dokumente hochladen, Symptome verfolgen, sicher chatten und KI-Insights erhalten.",
+              "Beginnen Sie mit dem Hochladen von Dokumenten, dem Verfolgen von Symptomen, dem sicheren Versenden von Nachrichten und dem Erhalt hilfreicher, KI-gestützter Einblicke.",
           },
         },
       },
       testimonials: {
-        heading: "Echte Geschichten voller Hoffnung",
+        heading: "Wahre Geschichten von Hoffnung und Ermächtigung",
         description:
-          "Patient:innen und Familien, die dank KI-Forschung neue Therapien und Studien gefunden haben.",
+          "Hören Sie von Patienten und Familien, die mit Polaris neue Wege nach vorne gefunden haben.",
         list: {
           sarah: {
             quote:
-              "Polaris hat mich auf eine klinische Studie aufmerksam gemacht, die ich selbst nie gefunden hätte. Die KI erklärte, warum sie zu meinem Fall passt, und meine Familie half bei der Entscheidung. Das schenkte uns Hoffnung.",
+              "Polaris hat eine klinische Studie für mich gefunden, die ich alleine nie entdeckt hätte. Die KI hat mir geholfen zu verstehen, wie sie meiner spezifischen Situation helfen könnte, und meine Familie war da, um meine Entscheidung zu unterstützen. Es hat uns so viel Hoffnung gebracht.",
             author: "Sarah M.",
-            role: "Krebspatientin",
+            role: "Patientin",
           },
           david: {
             quote:
-              "Die Analyse entdeckte einen neuen Therapieansatz, den der Arzt meiner Mutter noch nicht erwähnt hatte. Wir brachten ihn zum Termin mit – der Behandlungsplan wurde dadurch deutlich verbessert.",
+              "Die KI-Analyse deckte einen neuen Behandlungsansatz auf, den der Arzt meiner Mutter nicht in Betracht gezogen hatte. Wir brachten die Informationen zu ihrem nächsten Termin mit, und es führte zu einer positiven Veränderung in ihrem Behandlungsplan.",
             author: "David L.",
-            role: "Begleiter seiner Mutter",
+            role: "Sohn & Unterstützer",
           },
           jennifer: {
             quote:
-              "Jede Woche zeigt uns Polaris die aktuellste Forschung zu der Erkrankung meines Vaters. Wir fühlen uns sicher, nichts zu verpassen, und das Dashboard hält unsere ganze Familie informiert.",
+              "Jede Woche liefert Polaris die neuesten Forschungsergebnisse, die für den Zustand meines Vaters relevant sind. Wir fühlen uns so viel selbstbewusster, weil wir wissen, dass wir keine potenziell lebensverändernden Optionen verpassen. Das Dashboard hält unsere ganze Familie auf dem gleichen Stand.",
             author: "Jennifer K.",
-            role: "Tochter & Care-Coordinatorin",
+            role: "Tochter & Pflegekoordinatorin",
           },
         },
       },
       cta: {
-        heading: "Starte jetzt deinen Weg zu besseren Therapien",
+        heading:
+          "Beginnen Sie noch heute Ihre Reise zu besseren Behandlungsoptionen.",
         description:
-          "Schließe dich den Patient:innen an, die mit KI-Analysen und Studienmatching neue Hoffnung finden – unterstützt von ihren Liebsten.",
-        primaryCta: "Heute kostenlos starten",
-        secondaryCta: "Anmelden",
-        footnote: "Kostenlos • Keine Karte nötig • Jederzeit kündbar",
+          "Treten Sie einer Gemeinschaft von Patienten bei, die durch KI-gestützte Forschung und die Vermittlung klinischer Studien neue Hoffnung finden, umgeben von der Liebe und Unterstützung von Familie und Freunden.",
+        primaryCta: "Starten Sie Ihre Reise kostenlos",
+        secondaryCta: "Melden Sie sich bei Ihrem Konto an",
+        footnote:
+          "Kostenlos starten • Keine Kreditkarte erforderlich • Sie haben die Kontrolle",
       },
       footer: {
         description:
-          "Wir helfen Patient:innen, ihren Behandlungsweg mit KI und familiärer Unterstützung zu meistern.",
+          "Wir helfen Ihnen und Ihren Lieben, den Weg zu besserer Gesundheit mit mitfühlender KI und Gemeinschaftsunterstützung zu finden.",
         product: {
           title: "Produkt",
           links: {
-            patients: "Für Patient:innen",
-            support: "Für Unterstützer:innen",
+            patients: "Für Patienten & Familien",
+            support: "Für Support-Teams",
             features: "Funktionen",
             pricing: "Preise",
           },
@@ -6038,106 +6048,109 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
           links: {
             about: "Über uns",
             privacy: "Datenschutz",
-            terms: "Bedingungen",
+            terms: "Nutzungsbedingungen",
             security: "Sicherheit",
           },
         },
         support: {
-          title: "Support",
+          title: "Unterstützung",
           links: {
             docs: "Dokumentation",
-            help: "Hilfe-Center",
-            contact: "Kontakt",
+            help: "Hilfezentrum",
+            contact: "Kontaktieren Sie uns",
           },
         },
         legal:
-          "© {year} {app}. Erstellt mit Cloudflare Workers, Drizzle ORM und React Router.",
+          "© {year} {app}. Mit Sorgfalt erstellt mit Cloudflare Workers, Drizzle ORM und React Router.",
       },
     },
     auth: {
       common: {
         emailLabel: "E-Mail",
         passwordLabel: "Passwort",
-        nameLabel: "Name",
+        nameLabel: "Vollständiger Name",
         newPasswordLabel: "Neues Passwort",
-        confirmPasswordLabel: "Passwort bestätigen",
-        emailPlaceholder: "max@example.com",
-        passwordPlaceholder: "••••••••••",
-        namePlaceholder: "Max Mustermann",
+        confirmPasswordLabel: "Neues Passwort bestätigen",
+        emailPlaceholder: "deine.email@example.com",
+        passwordPlaceholder: "Geben Sie Ihr Passwort ein",
+        namePlaceholder: "Geben Sie Ihren vollständigen Namen ein",
         forgotPasswordLink: "Passwort vergessen?",
-        backToSignIn: "← Zurück zur Anmeldung",
+        backToSignIn: "Zurück zum Anmelden",
         orContinue: "Oder weiter mit",
-        socialLoginWith: "Anmelden mit {provider}",
+        socialLoginWith: "Weiter mit {provider}",
         sessionExpired:
-          "Deine Sitzung ist für eine sensible Aktion abgelaufen. Bitte erneut anmelden.",
+          "Zu Ihrer Sicherheit ist Ihre Sitzung abgelaufen. Bitte melden Sie sich erneut an, um fortzufahren.",
       },
       signIn: {
-        title: "Melde dich bei deinem Konto an",
-        description: "Willkommen zurück! Bitte melde dich an.",
+        title: "Willkommen zurück",
+        description:
+          "Melden Sie sich bei Ihrem Konto an, um Ihre Reise fortzusetzen.",
         button: "Anmelden",
-        buttonLoading: "Anmeldung läuft...",
-        noAccount: "Noch kein Konto?",
-        noAccountCta: "Registrieren",
+        buttonLoading: "Anmelden...",
+        noAccount: "Sie haben noch kein Konto?",
+        noAccountCta: "Jetzt eines erstellen",
       },
       signUp: {
-        title: "Erstelle dein Konto",
+        title: "Erstellen Sie Ihr Konto",
         description:
-          "Sag uns, ob du Patient:in oder Unterstützer:in bist, damit Polaris personalisiert werden kann.",
-        roleLegend: "Wer registriert sich heute?",
+          "Treten Sie unserer Community bei, um personalisierte Gesundheitsinformationen und Unterstützung zu erhalten. Der Einstieg ist kostenlos.",
+        roleLegend: "Wie treten Sie uns heute bei?",
         roleHelper:
-          "Wähle die Rolle, die am besten passt. Das Support-Team umfasst Familie, Freund:innen und Fachkräfte.",
+          "Dies hilft uns, Ihre Erfahrung zu personalisieren. „Support-Team“ umfasst Familie, Freunde und alle, die bei der Pflege helfen.",
         roles: {
           patient: {
-            label: "Patient:in oder Angehörige:r",
+            label: "Ich bin Patient oder Familienmitglied",
             description:
-              "Ich lebe mit Krebs oder unterstütze meine Familie bei unserer Behandlung.",
+              "Ich navigiere eine Gesundheitsreise für mich selbst oder einen geliebten Menschen.",
           },
           caregiver_support: {
-            label: "Support-Team",
+            label: "Ich bin Mitglied eines Support-Teams",
             description:
-              "Ich gehöre zum Netzwerk des Patienten – Familie, Freund:in oder Fachperson.",
+              "Ich helfe jemandem, indem ich Pflege und Unterstützung biete.",
           },
         },
-        button: "Registrieren",
-        buttonLoading: "Registrierung läuft...",
+        button: "Konto erstellen",
+        buttonLoading: "Konto wird erstellt...",
         terms: {
           template:
-            "Mit „Weiter“ stimmst du unseren {terms} und unserer {privacy} zu.",
+            "Indem Sie fortfahren, stimmen Sie unseren {terms} und {privacy} zu.",
           termsLabel: "Nutzungsbedingungen",
-          privacyLabel: "Datenschutzerklärung",
+          privacyLabel: "Datenschutzrichtlinie",
         },
-        hasAccount: "Bereits ein Konto?",
-        hasAccountCta: "Anmelden",
+        hasAccount: "Sie haben bereits ein Konto?",
+        hasAccountCta: "Hier anmelden",
       },
       forgotPassword: {
         title: "Passwort vergessen?",
         description:
-          "Gib deine E-Mail-Adresse ein und wir senden dir einen Link zum Zurücksetzen.",
-        placeholder: "E-Mail eingeben",
-        button: "Link senden",
-        buttonLoading: "Sende...",
+          "Kein Problem. Geben Sie unten Ihre E-Mail-Adresse ein und wir senden Ihnen einen Link zum Zurücksetzen.",
+        placeholder: "Geben Sie Ihre E-Mail-Adresse ein",
+        button: "Link zum Zurücksetzen senden",
+        buttonLoading: "Wird gesendet...",
       },
       resetPassword: {
-        title: "Setze dein Passwort zurück",
-        description: "Dein neues Passwort muss 8–32 Zeichen lang sein.",
+        title: "Neues Passwort festlegen",
+        description:
+          "Erstellen Sie ein neues, sicheres Passwort für Ihr Konto. Es muss mindestens 8 Zeichen lang sein.",
         button: "Passwort zurücksetzen",
         buttonLoading: "Wird zurückgesetzt...",
       },
       completeProfile: {
-        titleTemplate: "Hallo {name}, lass uns Polaris personalisieren",
+        titleTemplate:
+          "Willkommen, {name}! Lassen Sie uns Ihr Profil einrichten.",
         description:
-          "Sag uns, ob du Patient:in oder Teil des Support-Teams bist, damit wir das Dashboard anpassen können.",
-        roleLegend: "Wähle die passende Rolle",
+          "Einige weitere Details helfen uns, Ihre Erfahrung anzupassen und Sie mit den richtigen Ressourcen zu verbinden.",
+        roleLegend: "Was ist Ihre Hauptrolle?",
         roleHelper:
-          "Zum Support-Team zählen Familie, Freund:innen und Gesundheitsprofis.",
-        button: "Speichern und weiter",
-        buttonLoading: "Rolle wird aktualisiert...",
+          "Dies hilft uns zu verstehen, wie Sie Polaris verwenden werden. Sie können dies jederzeit später ändern.",
+        button: "Profil vervollständigen",
+        buttonLoading: "Wird gespeichert...",
       },
     },
     notFound: {
-      message: "Hoppla! Seite nicht gefunden.",
+      message: "Hoppla! Wir können diese Seite nicht finden.",
       detail:
-        "Die gesuchte Seite scheint nicht zu existieren oder wurde möglicherweise entfernt.",
+        "Es sieht so aus, als ob die von Ihnen gesuchte Seite nicht existiert oder verschoben wurde. Lassen Sie uns Ihnen wieder auf den richtigen Weg helfen.",
     },
     todos: {
       title: "Aufgaben",
@@ -7479,141 +7492,143 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
     },
     landing: {
       hero: {
-        badge: "AI による研究解析と臨床試験マッチング",
-        title: "自分の治療の旅を主導しよう",
-        highlight: "AI が支え、あなたが舵を取る",
+        badge: "研究と臨床試験に関するガイダンス",
+        title: "自信を持って健康の旅を進めましょう",
+        highlight: "あなたの旅、あなたの決断、私たちのサポート",
         description:
-          "Polaris はあなたと家族に主導権を取り戻します。AI が深く個別化された洞察を提供し、受け身ではなく自信をもって健康を選択できるようにします。",
-        primaryCta: "今すぐ無料で始める",
-        secondaryCta: "仕組みを見る",
+          "Polarisは、あなたとあなたの大切な人をサポートするためにここにいます。私たちの思いやりのあるAIは、明確でパーソナライズされた洞察を提供し、健康に関する情報に基づいた自信のある決断を、あらゆる段階で下せるようにします。",
+        primaryCta: "旅を始める",
+        secondaryCta: "私たちの支援について学ぶ",
         trustBadges: [
-          "無料で利用開始",
-          "クレジットカード不要",
-          "HIPAA に準拠したセキュリティ",
+          "いつでも無料で始められます",
+          "クレジットカードは必要ありません",
+          "あなたのプライバシーは私たちの最優先事項です",
         ],
       },
       patients: {
-        badge: "患者向け",
-        heading: "より良い治療選択を見つけるお手伝いをします",
+        badge: "患者様とご家族様へ",
+        heading: "より良い治療選択肢を一緒に見つけましょう。",
         description:
-          "最先端の AI 研究解析と大切な人のサポートを組み合わせ、診断の理解から希望につながる臨床試験探しまで Polaris が伴走します。",
-        cta: "患者として始める",
+          "高度なAI分析とサポートネットワークの温かさを組み合わせることで、Polarisは診断の理解から新しい希望をもたらす臨床試験の探索まで、あなたのパートナーとなります。",
+        cta: "患者の旅を始める",
         features: {
           aiCompanion: {
-            title: "パーソナライズされた AI ヘルスコンパニオン",
+            title: "あなたのパーソナルAIヘルスコンパニオン",
             description:
-              "AI アシスタントがあなたの全ての経過を把握。研究を読み解き、検査結果を説明し、受診準備を整え、個別の治療や臨床試験を提案します。",
+              "あなたのAIコンパニオンは、あなたの完全な健康履歴を聞き、理解するためにここにいます。研究を明確にし、検査結果を説明し、予約の準備をし、パーソナライズされた治療選択肢や臨床試験へと優しく導きます。",
           },
           supportTeam: {
-            title: "いつでもそばにいるサポートチーム",
+            title: "あなたのサポートサークル、いつも近くに",
             description:
-              "家族や友人を招待して、予約や治療の進捗を一緒に管理。大事な決断もみんなで納得して行えます。",
+              "この旅であなたは決して一人ではありません。家族や友人を簡単に招待して、予約の管理、進捗の追跡、そして重要な決断を一緒に行うのを手伝ってもらいましょう。",
           },
           documentHub: {
-            title: "医療ドキュメントを一元管理",
+            title: "あなたの安全なドキュメントハブ",
             description:
-              "検査結果から画像データまで、安全にアップロードして整理・共有。必要な情報をいつでもまとめて確認できます。",
+              "医療文書をアップロード、整理、共有するための安全でシンプルな場所です。検査結果から画像レポートまで、必要なときにいつでもすべてが整理され、アクセスできます。",
           },
         },
       },
       caregivers: {
-        badge: "サポートチーム向け",
-        heading: "大切な人を安心して支えられるように",
+        badge: "サポートチームの皆様へ",
+        heading: "明確さと自信を持って、大切な人をサポートしましょう。",
         description:
-          "家族でも友人でも、Polaris は最善のサポートを行うためのツールと洞察を提供します。",
-        cta: "サポートチームに参加",
+          "あなたが家族、友人、またはプロの介護者であっても、Polarisは最高のサポートを提供するために必要なツールと洞察を提供します。",
+        cta: "サポートチームに参加する",
         features: {
           monitor: {
-            title: "複数の患者を一目で把握",
+            title: "彼らの旅の明確なビュー",
             description:
-              "招待された患者をダッシュボードで一覧表示。電話やメッセージなしで状況を確認できます。",
+              "単一の共有ダッシュボードには、あなたを招待したすべての患者のステータスが表示されるため、電話やテキストメッセージを送信することなく、一目で最新情報を確認できます。",
           },
           coordinate: {
-            title: "ケアをスムーズに調整",
+            title: "シームレスなケア連携",
             description:
-              "患者と直接メッセージをやり取りし、症状・薬・予定をリアルタイムで共有。",
+              "患者と直接かつ安全に通信します。症状、投薬、予約に関するリアルタイムの更新をすべて1か所で受け取ります。",
           },
           assistant: {
-            title: "サポートチームのための AI アシスタント",
+            title: "あなたのチームのためのAIアシスタント",
             description:
-              "データに基づく洞察やトレンド、受診準備のポイントを提供し、聞くべき質問がすぐにわかります。",
+              "データに基づいた洞察と傾向分析を受け取り、医師の診察に備えます。何を質問し、どのように彼らを最もよくサポートするかを知っていることで、自信を持ってください。",
           },
         },
       },
       howItWorks: {
-        heading: "数分でスタート",
+        heading: "始めるのは簡単です",
         description:
-          "複雑な設定やトレーニングは不要。登録すればすぐにケアの調整を始められます。",
+          "複雑な設定やトレーニングは必要ありません。ケアの調整を開始するための簡単な手順がいくつかあります。",
         steps: {
           create: {
             step: "1",
-            title: "アカウント作成",
+            title: "アカウントを作成する",
             description:
-              "患者またはサポートメンバーとして登録。所要時間は 2 分以内です。",
+              "患者またはサポートチームのメンバーとしてサインアップするのは迅速かつ簡単です。2分もかかりません。",
           },
           connect: {
             step: "2",
-            title: "ケアチームをつなぐ",
+            title: "ケアサークルを接続する",
             description:
-              "患者は家族や友人を招待。サポート側は招待を承諾するだけです。",
+              "患者は家族、友人、または介護者をサークルに招待できます。サポートチームのメンバーは、招待を承諾するだけで接続できます。",
           },
           manage: {
             step: "3",
-            title: "一緒に健康を管理",
+            title: "一緒に健康の旅を管理する",
             description:
-              "書類のアップロード、症状トラッキング、安全なメッセージ、AI インサイトを活用。",
+              "ドキュメントのアップロード、症状の追跡、安全なメッセージング、そして役立つAI搭載の洞察の受信を開始します。",
           },
         },
       },
       testimonials: {
-        heading: "希望と成果につながったリアルな声",
+        heading: "希望とエンパワーメントの実際の物語",
         description:
-          "Polaris の AI 研究解析と試験マッチングで新しい選択肢を見つけた患者と家族のストーリーです。",
+          "Polarisで新しい道を見つけた患者様とご家族様の声をお聞きください。",
         list: {
           sarah: {
             quote:
-              "Polaris が、私一人では辿り着けなかった臨床試験を紹介してくれました。AI が私のケースにどう役立つか説明してくれ、家族も一緒に決断を支えてくれました。希望が戻りました。",
-            author: "Sarah M.",
-            role: "がん患者",
+              "Polarisは、自分では決して見つけられなかった臨床試験を見つけてくれました。AIは、それが私の特定の状況にどのように役立つかを理解するのを助けてくれ、私の家族は私の決断をサポートするためにそこにいました。それは私たちに多くの希望をもたらしました。",
+            author: "サラ・M",
+            role: "患者",
           },
           david: {
             quote:
-              "AI 解析が、母の主治医がまだ話していなかった新しい治療方針を見つけました。診察に持参したことで、治療計画が大きく良い方向に変わりました。",
-            author: "David L.",
-            role: "母を支える家族",
+              "AI分析により、母の医師が考慮していなかった新しい治療アプローチが明らかになりました。私たちはその情報を次の予約に持っていき、それが彼女の治療計画に前向きな変化をもたらしました。",
+            author: "デビッド・L",
+            role: "息子＆サポーター",
           },
           jennifer: {
             quote:
-              "毎週 Polaris が父の病状に関連する最新研究を届けてくれるので、重要な治療機会を逃していないと実感できます。サポート用ダッシュボードで家族全員が情報を共有できています。",
-            author: "Jennifer K.",
-            role: "娘・ケアコーディネーター",
+              "毎週、Polarisは父の状態に関連する最新の研究を提供してくれます。私たちは、人生を変える可能性のある選択肢を見逃していないことを知って、とても力づけられています。ダッシュボードは、私たちの家族全員を同じページに保ちます。",
+            author: "ジェニファー・K",
+            role: "娘＆ケアコーディネーター",
           },
         },
       },
       cta: {
-        heading: "今こそ、より良い治療への一歩を",
+        heading: "今日からより良い治療選択肢への旅を始めましょう。",
         description:
-          "AI 研究分析と臨床試験マッチングで新たな希望を見つけた患者たちに加わり、家族の支えとともに前進しましょう。",
-        primaryCta: "今すぐ無料で始める",
-        secondaryCta: "ログイン",
-        footnote: "無料で開始 • クレジットカード不要 • いつでも解約可",
+          "AI搭載の研究と臨床試験のマッチングを通じて新しい希望を見つけている患者のコミュニティに参加し、家族や友人の愛とサポートに囲まれましょう。",
+        primaryCta: "無料で旅を始める",
+        secondaryCta: "アカウントにサインイン",
+        footnote:
+          "無料で始められます • クレジットカードは必要ありません • あなたが管理します",
       },
       footer: {
-        description: "AI と家族の支えで、患者の治療の旅を導きます。",
+        description:
+          "思いやりのあるAIとコミュニティのサポートで、あなたとあなたの大切な人がより健康になるための道をナビゲートするのを助けます。",
         product: {
-          title: "プロダクト",
+          title: "製品",
           links: {
-            patients: "患者向け",
-            support: "サポートチーム向け",
-            features: "機能",
-            pricing: "料金",
+            patients: "患者様とご家族様へ",
+            support: "サポートチームの皆様へ",
+            features: "特徴",
+            pricing: "価格",
           },
         },
         company: {
-          title: "会社情報",
+          title: "会社",
           links: {
-            about: "会社概要",
-            privacy: "プライバシー",
+            about: "私たちについて",
+            privacy: "プライバシーポリシー",
             terms: "利用規約",
             security: "セキュリティ",
           },
@@ -7621,13 +7636,13 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
         support: {
           title: "サポート",
           links: {
-            docs: "ドキュメント",
+            docs: "ドキュメンテーション",
             help: "ヘルプセンター",
             contact: "お問い合わせ",
           },
         },
         legal:
-          "© {year} {app}。Cloudflare Workers、Drizzle ORM、React Router で構築されています。",
+          "© {year} {app}. Cloudflare Workers、Drizzle ORM、React Routerを使用して丁寧に構築されました。",
       },
     },
     auth: {
@@ -7637,82 +7652,84 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
         nameLabel: "氏名",
         newPasswordLabel: "新しいパスワード",
         confirmPasswordLabel: "新しいパスワードの確認",
-        emailPlaceholder: "taro@example.com",
-        passwordPlaceholder: "••••••••••",
-        namePlaceholder: "山田太郎",
+        emailPlaceholder: "your.email@example.com",
+        passwordPlaceholder: "パスワードを入力してください",
+        namePlaceholder: "氏名を入力してください",
         forgotPasswordLink: "パスワードをお忘れですか？",
-        backToSignIn: "← ログインに戻る",
-        orContinue: "または以下で続行",
-        socialLoginWith: "{provider} でログイン",
+        backToSignIn: "サインインに戻る",
+        orContinue: "または続ける",
+        socialLoginWith: "{provider} で続ける",
         sessionExpired:
-          "重要な操作のためセッションが期限切れになりました。再度ログインしてください。",
+          "セキュリティのため、セッションの有効期限が切れました。続行するには再度サインインしてください。",
       },
       signIn: {
-        title: "アカウントにログイン",
-        description: "お帰りなさい。ログインして続行してください。",
-        button: "ログイン",
-        buttonLoading: "ログイン中...",
-        noAccount: "アカウントをお持ちでない場合",
-        noAccountCta: "新規登録",
+        title: "おかえりなさい",
+        description: "アカウントにサインインして、旅を続けてください。",
+        button: "サインイン",
+        buttonLoading: "サインイン中...",
+        noAccount: "アカウントをお持ちではありませんか？",
+        noAccountCta: "今すぐ作成",
       },
       signUp: {
         title: "アカウントを作成",
         description:
-          "患者として参加するか、サポートチームかを教えてください。Polaris を最適化します。",
-        roleLegend: "今日はどなたが登録しますか？",
+          "私たちのコミュニティに参加して、パーソナライズされた健康に関する洞察とサポートを手に入れましょう。無料で始められます。",
+        roleLegend: "本日はどのような立場でご参加ですか？",
         roleHelper:
-          "最も近い役割を選択してください。サポートチームには家族・友人・医療従事者が含まれます。",
+          "これにより、お客様の体験をパーソナライズすることができます。「サポートチーム」には、家族、友人、およびケアを支援するすべての人が含まれます。",
         roles: {
           patient: {
-            label: "患者または家族",
+            label: "私は患者または家族です",
             description:
-              "がんと向き合っている、もしくは家族の治療を支援しています。",
+              "私自身または愛する人のために健康の旅をナビゲートしています。",
           },
           caregiver_support: {
-            label: "サポートチーム",
+            label: "私はサポートチームのメンバーです",
             description:
-              "患者を支えるネットワークの一員です（家族・友人・ケア専門職など）。",
+              "私はケアとサポートを提供することで誰かを助けています。",
           },
         },
-        button: "登録",
-        buttonLoading: "登録中...",
+        button: "アカウントを作成",
+        buttonLoading: "アカウントを作成中...",
         terms: {
           template:
-            "続行をクリックすると {terms} と {privacy} に同意したことになります。",
+            "続行することにより、お客様は当社の{terms}および{privacy}に同意したものとみなされます。",
           termsLabel: "利用規約",
           privacyLabel: "プライバシーポリシー",
         },
         hasAccount: "すでにアカウントをお持ちですか？",
-        hasAccountCta: "ログイン",
+        hasAccountCta: "こちらからサインイン",
       },
       forgotPassword: {
         title: "パスワードをお忘れですか？",
         description:
-          "メールアドレスを入力すると、リセット用リンクをお送りします。",
-        placeholder: "メールアドレス",
+          "問題ありません。以下にメールアドレスを入力してください。リセット用のリンクをお送りします。",
+        placeholder: "メールアドレスを入力してください",
         button: "リセットリンクを送信",
         buttonLoading: "送信中...",
       },
       resetPassword: {
-        title: "パスワードを再設定",
-        description: "8〜32 文字の新しいパスワードを入力してください。",
-        button: "パスワードを再設定",
-        buttonLoading: "再設定中...",
+        title: "新しいパスワードを設定",
+        description:
+          "アカウント用に新しい強力なパスワードを作成してください。8文字以上である必要があります。",
+        button: "パスワードをリセット",
+        buttonLoading: "リセット中...",
       },
       completeProfile: {
-        titleTemplate: "{name} さん、Polaris をあなた仕様にしましょう",
+        titleTemplate: "ようこそ、{name}さん！プロフィールを設定しましょう。",
         description:
-          "患者なのか、サポートチームなのかを教えていただくと、ダッシュボードを最適化できます。",
-        roleLegend: "自分に合う役割を選択",
+          "さらにいくつかの詳細情報をご提供いただくことで、お客様の体験を調整し、適切なリソースに接続することができます。",
+        roleLegend: "あなたの主な役割は何ですか？",
         roleHelper:
-          "サポートチームには、ケアに関わる家族・友人・医療スタッフが含まれます。",
-        button: "保存して続行",
-        buttonLoading: "役割を更新しています...",
+          "これにより、お客様がPolarisをどのように使用されるかを理解することができます。これは後でいつでも変更できます。",
+        button: "プロフィールを完成させる",
+        buttonLoading: "保存中...",
       },
     },
     notFound: {
-      message: "おっと！ページが見つかりません。",
-      detail: "お探しのページは存在しないか、削除された可能性があります。",
+      message: "おっと！そのページは見つかりません。",
+      detail:
+        "お探しのページは存在しないか、移動された可能性があります。元の場所に戻りましょう。",
     },
     todos: {
       title: "タスク",
@@ -9037,137 +9054,143 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
     },
     landing: {
       hero: {
-        badge: "AI 기반 연구 분석 & 임상시험 매칭",
-        title: "나의 치료 여정을 스스로 설계하세요",
-        highlight: "AI 가 돕고, 당신이 이끕니다",
+        badge: "연구 및 임상 시험 안내",
+        title: "자신감을 가지고 건강 여정을 탐색하세요",
+        highlight: "당신의 여정, 당신의 결정, 우리의 지원",
         description:
-          "Polaris 는 당신과 가족에게 주도권을 돌려드립니다. 맞춤형 인사이트를 제공해 수동적인 수용을 넘어, 확신을 가지고 건강을 선택할 수 있도록 돕습니다.",
-        primaryCta: "지금 무료로 시작하기",
-        secondaryCta: "동작 방식 보기",
-        trustBadges: ["무료 시작", "신용카드 불필요", "HIPAA 수준 보안"],
+          "Polaris는 당신과 당신의 사랑하는 사람들을 지원하기 위해 여기 있습니다. 우리의 공감하는 AI는 명확하고 개인화된 통찰력을 제공하여 건강에 대해 정보에 입각한 자신감 있는 결정을 내릴 수 있도록 모든 단계에서 힘을 실어줍니다.",
+        primaryCta: "여정 시작하기",
+        secondaryCta: "우리가 돕는 방법 알아보기",
+        trustBadges: [
+          "언제나 무료로 시작",
+          "신용카드 필요 없음",
+          "귀하의 개인 정보는 우리의 최우선 순위입니다",
+        ],
       },
       patients: {
-        badge: "환자용",
-        heading: "더 나은 치료 옵션을 찾도록 돕습니다",
+        badge: "환자 및 가족용",
+        heading: "더 나은 치료 옵션을 함께 발견합니다.",
         description:
-          "최신 AI 연구 분석과 가족의 응원을 결합해, Polaris 가 진단 이해부터 희망을 주는 임상시험 탐색까지 동행합니다.",
-        cta: "환자로 시작하기",
+          "첨단 AI 분석과 지원 네트워크의 따뜻함을 결합하여 Polaris는 진단 이해에서부터 새로운 희망을 가져다주는 임상 시험 탐색에 이르기까지 당신의 파트너입니다.",
+        cta: "환자 여정 시작하기",
         features: {
           aiCompanion: {
-            title: "맞춤형 AI 건강 파트너",
+            title: "개인 AI 건강 동반자",
             description:
-              "AI 어시스턴트가 전체 치료 기록을 이해하고, 연구를 해석하며, 검사 결과를 설명하고, 진료 준비와 맞춤 치료·임상시험을 제안합니다.",
+              "AI 동반자는 당신의 완전한 건강 이야기를 듣고 이해하기 위해 여기 있습니다. 연구를 명확히 하고, 검사 결과를 설명하고, 약속을 준비하고, 개인화된 치료 옵션과 임상 시험으로 부드럽게 안내합니다.",
           },
           supportTeam: {
-            title: "언제나 곁에 있는 지원팀",
+            title: "당신의 지원 서클, 항상 가까이에",
             description:
-              "혼자가 아닙니다. 가족과 친구를 초대해 일정과 치료를 함께 관리하고, 중요한 결정을 함께 내릴 수 있습니다.",
+              "이 여정에서 당신은 결코 혼자가 아닙니다. 가족과 친구를 쉽게 초대하여 약속을 관리하고, 진행 상황을 추적하고, 함께 중요한 결정을 내리는 데 도움을 받으세요.",
           },
           documentHub: {
-            title: "의료 문서 통합 보관",
+            title: "안전한 문서 허브",
             description:
-              "검사 결과부터 영상 자료까지 안전하게 업로드, 정리, 공유하여 한 곳에서 쉽고 빠르게 확인하세요.",
+              "의료 문서를 업로드, 정리, 공유할 수 있는 안전하고 간단한 장소입니다. 검사 결과부터 영상 보고서까지 모든 것이 정리되어 필요할 때마다 액세스할 수 있습니다.",
           },
         },
       },
       caregivers: {
         badge: "지원팀용",
-        heading: "사랑하는 사람을 더 든든하게 지원하세요",
+        heading: "명확하고 자신감 있게 사랑하는 사람을 지원하세요.",
         description:
-          "가족이든 친구든 Polaris 는 최선의 지원을 위한 도구와 통찰을 제공합니다.",
-        cta: "지원팀 합류하기",
+          "가족, 친구 또는 전문 간병인이든 Polaris는 최상의 지원을 제공하는 데 필요한 도구와 통찰력을 제공합니다.",
+        cta: "지원팀에 가입하기",
         features: {
           monitor: {
-            title: "여러 환자를 한눈에",
+            title: "그들의 여정에 대한 명확한 보기",
             description:
-              "나를 초대한 모든 환자를 대시보드에서 볼 수 있어 전화나 메시지 없이도 상태를 파악합니다.",
+              "단일 공유 대시보드는 당신을 초대한 모든 환자의 상태를 보여주므로 전화나 문자를 보낼 필요 없이 한눈에 정보를 얻을 수 있습니다.",
           },
           coordinate: {
-            title: "케어를 매끄럽게 조율",
+            title: "원활한 치료 조정",
             description:
-              "환자와 직접 메시지를 주고받으며 증상, 약물, 일정을 실시간으로 공유합니다.",
+              "환자와 직접적이고 안전하게 소통합니다. 증상, 약물, 약속에 대한 실시간 업데이트를 한 곳에서 받으세요.",
           },
           assistant: {
-            title: "지원팀을 위한 AI 어시스턴트",
+            title: "팀을 위한 AI 어시스턴트",
             description:
-              "데이터 기반 인사이트, 트렌드 분석, 진료 준비 포인트를 제공해 꼭 물어봐야 할 질문을 알려줍니다.",
+              "데이터 기반 통찰력과 추세 분석을 받아 의사 방문을 준비하세요. 어떤 질문을 해야 하고 어떻게 가장 잘 지원해야 하는지 알게 되어 자신감을 가지세요.",
           },
         },
       },
       howItWorks: {
-        heading: "몇 분이면 충분합니다",
+        heading: "시작하기는 간단합니다",
         description:
-          "복잡한 설정이나 교육이 필요 없습니다. 가입 후 바로 케어를 조율하세요.",
+          "복잡한 설정이나 교육이 필요하지 않습니다. 치료 조정을 시작하기 위한 몇 가지 간단한 단계만 거치면 됩니다.",
         steps: {
           create: {
             step: "1",
             title: "계정 만들기",
-            description: "환자 또는 지원팀으로 2분 이내 간편하게 가입합니다.",
+            description:
+              "환자 또는 지원팀 구성원으로 가입하는 것은 빠르고 쉽습니다. 2분도 채 걸리지 않습니다.",
           },
           connect: {
             step: "2",
-            title: "케어팀 연결",
+            title: "케어 서클 연결하기",
             description:
-              "환자가 가족과 친구를 초대하면 지원팀은 초대만 수락하면 됩니다.",
+              "환자는 가족, 친구 또는 간병인을 서클에 초대할 수 있습니다. 지원팀 구성원은 초대를 수락하기만 하면 연결됩니다.",
           },
           manage: {
             step: "3",
-            title: "함께 건강 관리",
+            title: "함께 건강 여정 관리하기",
             description:
-              "문서를 업로드하고, 증상을 기록하며, 안전하게 소통하고 AI 인사이트를 받습니다.",
+              "문서 업로드, 증상 추적, 안전한 메시지 전송, 유용한 AI 기반 통찰력 수신을 시작하세요.",
           },
         },
       },
       testimonials: {
-        heading: "희망과 더 나은 결과를 만든 실제 이야기",
+        heading: "희망과 역량 강화의 실제 이야기",
         description:
-          "Polaris 의 AI 연구 분석과 시험 매칭으로 새로운 치료 기회를 찾은 환자와 가족의 목소리입니다.",
+          "Polaris와 함께 새로운 길을 찾은 환자와 가족들의 이야기를 들어보세요.",
         list: {
           sarah: {
             quote:
-              "Polaris 덕분에 스스로는 절대 찾지 못했을 임상시험을 알게 되었습니다. AI 가 제 상황에 어떻게 도움이 되는지 설명했고, 가족과 함께 결정을 내릴 수 있었습니다. 다시 희망을 느꼈습니다.",
-            author: "Sarah M.",
-            role: "암 환자",
+              "Polaris는 제가 혼자서는 절대 발견하지 못했을 임상 시험을 찾아주었습니다. AI는 제 특정 상황에 어떻게 도움이 될 수 있는지 이해하는 데 도움을 주었고, 제 가족은 제 결정을 지지하기 위해 그곳에 있었습니다. 그것은 우리에게 많은 희망을 가져다주었습니다.",
+            author: "사라 M.",
+            role: "환자",
           },
           david: {
             quote:
-              "AI 분석이 어머니 담당의가 아직 언급하지 않은 새로운 치료법을 찾아냈습니다. 진료에 가져가 설명했더니 치료 계획이 훨씬 좋아졌습니다.",
-            author: "David L.",
-            role: "어머니를 돕는 가족",
+              "AI 분석은 어머니의 의사가 고려하지 않았던 새로운 치료법을 발견했습니다. 우리는 그 정보를 다음 약속에 가져갔고, 그것은 그녀의 치료 계획에 긍정적인 변화를 가져왔습니다.",
+            author: "데이비드 L.",
+            role: "아들 & 후원자",
           },
           jennifer: {
             quote:
-              "매주 Polaris 가 아버지 상태와 관련된 최신 연구를 요약해 줍니다. 중요한 치료 기회를 놓치지 않고 있다는 확신이 생겼고, 지원 대시보드 덕분에 가족 모두가 정보를 공유합니다.",
-            author: "Jennifer K.",
+              "매주 Polaris는 아버지의 상태와 관련된 최신 연구를 제공합니다. 우리는 잠재적으로 삶을 바꿀 수 있는 옵션을 놓치지 않고 있다는 것을 알고 훨씬 더 힘을 얻습니다. 대시보드는 우리 가족 모두를 같은 페이지에 있게 해줍니다.",
+            author: "제니퍼 K.",
             role: "딸 & 케어 코디네이터",
           },
         },
       },
       cta: {
-        heading: "지금 더 나은 치료 여정을 시작하세요",
+        heading: "오늘 더 나은 치료 옵션을 향한 여정을 시작하세요.",
         description:
-          "AI 연구 분석과 임상시험 매칭으로 새로운 희망을 얻은 환자들과 함께 하세요. 가족의 응원과 함께 매 순간을 나아갈 수 있습니다.",
-        primaryCta: "지금 무료로 시작하기",
-        secondaryCta: "로그인",
-        footnote: "무료 시작 • 카드 불필요 • 언제든 해지 가능",
+          "AI 기반 연구 및 임상 시험 매칭을 통해 새로운 희망을 찾는 환자 커뮤니티에 참여하고, 가족과 친구들의 사랑과 지원에 둘러싸여 보세요.",
+        primaryCta: "무료로 여정 시작하기",
+        secondaryCta: "계정에 로그인",
+        footnote: "무료로 시작 • 신용카드 필요 없음 • 당신이 통제합니다",
       },
       footer: {
-        description: "AI 와 가족의 지원으로 환자의 치료 여정을 안내합니다.",
+        description:
+          "공감하는 AI와 커뮤니티 지원을 통해 당신과 당신의 사랑하는 사람들이 더 나은 건강으로 가는 길을 탐색하도록 돕습니다.",
         product: {
           title: "제품",
           links: {
-            patients: "환자용",
+            patients: "환자 및 가족용",
             support: "지원팀용",
             features: "기능",
-            pricing: "요금제",
+            pricing: "가격",
           },
         },
         company: {
           title: "회사",
           links: {
             about: "회사 소개",
-            privacy: "개인정보",
-            terms: "이용약관",
+            privacy: "개인정보 보호정책",
+            terms: "서비스 약관",
             security: "보안",
           },
         },
@@ -9175,96 +9198,97 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
           title: "지원",
           links: {
             docs: "문서",
-            help: "헬프센터",
+            help: "도움말 센터",
             contact: "문의하기",
           },
         },
         legal:
-          "© {year} {app}. Cloudflare Workers, Drizzle ORM, React Router 로 구축되었습니다.",
+          "© {year} {app}. Cloudflare Workers, Drizzle ORM, React Router를 사용하여 정성껏 제작되었습니다.",
       },
     },
     auth: {
       common: {
         emailLabel: "이메일",
         passwordLabel: "비밀번호",
-        nameLabel: "이름",
+        nameLabel: "전체 이름",
         newPasswordLabel: "새 비밀번호",
-        confirmPasswordLabel: "비밀번호 확인",
-        emailPlaceholder: "kim@example.com",
-        passwordPlaceholder: "••••••••••",
-        namePlaceholder: "김폴라",
+        confirmPasswordLabel: "새 비밀번호 확인",
+        emailPlaceholder: "your.email@example.com",
+        passwordPlaceholder: "비밀번호를 입력하세요",
+        namePlaceholder: "전체 이름을 입력하세요",
         forgotPasswordLink: "비밀번호를 잊으셨나요?",
-        backToSignIn: "← 로그인으로 돌아가기",
+        backToSignIn: "로그인으로 돌아가기",
         orContinue: "또는 다음으로 계속",
-        socialLoginWith: "{provider}로 로그인",
+        socialLoginWith: "{provider}로 계속하기",
         sessionExpired:
-          "보안이 필요한 작업 때문에 세션이 만료되었습니다. 다시 로그인해 주세요.",
+          "보안을 위해 세션이 만료되었습니다. 계속하려면 다시 로그인하세요.",
       },
       signIn: {
-        title: "계정에 로그인",
-        description: "다시 오신 것을 환영합니다. 계속하려면 로그인하세요.",
+        title: "돌아오신 것을 환영합니다",
+        description: "계정에 로그인하여 여정을 계속하세요.",
         button: "로그인",
         buttonLoading: "로그인 중...",
         noAccount: "계정이 없으신가요?",
-        noAccountCta: "회원가입",
+        noAccountCta: "지금 만들기",
       },
       signUp: {
-        title: "계정을 만들어 보세요",
+        title: "계정 만들기",
         description:
-          "환자인지 지원팀인지 알려주시면 Polaris 를 맞춤 설정해 드립니다.",
-        roleLegend: "오늘 가입하는 분은 누구인가요?",
+          "커뮤니티에 가입하여 개인화된 건강 정보와 지원을 받으세요. 무료로 시작할 수 있습니다.",
+        roleLegend: "오늘 어떻게 참여하시나요?",
         roleHelper:
-          "가장 잘 맞는 역할을 선택하세요. 지원팀에는 가족, 친구, 의료 전문가가 포함됩니다.",
+          "이는 경험을 개인화하는 데 도움이 됩니다. '지원팀'에는 가족, 친구 및 치료를 돕는 모든 사람이 포함됩니다.",
         roles: {
           patient: {
-            label: "환자 또는 가족",
+            label: "저는 환자 또는 가족입니다",
             description:
-              "암과 함께 살고 있거나 가족의 치료 여정을 돕고 있습니다.",
+              "저 자신이나 사랑하는 사람을 위해 건강 여정을 탐색하고 있습니다.",
           },
           caregiver_support: {
-            label: "지원팀",
-            description:
-              "환자를 돕는 네트워크의 일원입니다 — 가족, 친구 또는 케어 전문가.",
+            label: "저는 지원팀의 일원입니다",
+            description: "저는 치료와 지원을 제공하여 누군가를 돕고 있습니다.",
           },
         },
-        button: "회원가입",
-        buttonLoading: "가입 중...",
+        button: "계정 만들기",
+        buttonLoading: "계정 만드는 중...",
         terms: {
-          template:
-            "계속 진행하면 {terms} 및 {privacy} 에 동의하는 것으로 간주됩니다.",
+          template: "계속하면 {terms} 및 {privacy}에 동의하는 것입니다.",
           termsLabel: "서비스 약관",
-          privacyLabel: "개인정보 처리방침",
+          privacyLabel: "개인정보 보호정책",
         },
         hasAccount: "이미 계정이 있으신가요?",
-        hasAccountCta: "로그인",
+        hasAccountCta: "여기서 로그인",
       },
       forgotPassword: {
-        title: "비밀번호 찾기",
-        description: "이메일 주소를 입력하면 재설정 링크를 보내드립니다.",
-        placeholder: "이메일 입력",
+        title: "비밀번호를 잊으셨나요?",
+        description:
+          "문제 없습니다. 아래에 이메일 주소를 입력하시면 재설정 링크를 보내드립니다.",
+        placeholder: "이메일 주소를 입력하세요",
         button: "재설정 링크 보내기",
-        buttonLoading: "전송 중...",
+        buttonLoading: "보내는 중...",
       },
       resetPassword: {
-        title: "비밀번호 재설정",
-        description: "8~32자의 새 비밀번호를 입력하세요.",
+        title: "새 비밀번호 설정",
+        description:
+          "계정에 대한 새롭고 강력한 비밀번호를 만드세요. 8자 이상이어야 합니다.",
         button: "비밀번호 재설정",
         buttonLoading: "재설정 중...",
       },
       completeProfile: {
-        titleTemplate: "{name}님, Polaris 를 맞춤 설정해 볼까요?",
+        titleTemplate: "환영합니다, {name}님! 프로필을 설정해 보겠습니다.",
         description:
-          "환자인지 지원팀인지 알려주시면 대시보드를 개인화해 드립니다.",
-        roleLegend: "나에게 맞는 역할 선택",
+          "몇 가지 세부 정보를 추가하면 경험을 맞춤화하고 올바른 리소스에 연결하는 데 도움이 됩니다.",
+        roleLegend: "주요 역할은 무엇인가요?",
         roleHelper:
-          "지원팀에는 가족, 친구, 의료진 등 케어를 돕는 모두가 포함됩니다.",
-        button: "저장하고 계속",
-        buttonLoading: "역할을 업데이트하는 중...",
+          "이는 Polaris를 어떻게 사용할지 이해하는 데 도움이 됩니다. 나중에 언제든지 변경할 수 있습니다.",
+        button: "프로필 완료",
+        buttonLoading: "저장 중...",
       },
     },
     notFound: {
-      message: "앗! 페이지를 찾을 수 없습니다.",
-      detail: "찾고 있는 페이지가 존재하지 않거나 제거되었을 수 있습니다.",
+      message: "앗! 해당 페이지를 찾을 수 없습니다.",
+      detail:
+        "찾으시는 페이지가 존재하지 않거나 이동되었을 수 있습니다. 다시 정상 궤도로 안내해 드리겠습니다.",
     },
     todos: {
       title: "작업",
@@ -10527,134 +10551,136 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
     },
     landing: {
       hero: {
-        badge: "Riset dan kecocokan uji klinis bertenaga AI",
-        title: "Kendalikan perjalanan kesehatanmu",
-        highlight: "Didukung AI, dipimpin olehmu",
+        badge: "Panduan Melalui Riset & Uji Klinis",
+        title: "Navigasi Perjalanan Kesehatan Anda dengan Percaya Diri",
+        highlight: "Perjalanan Anda, Keputusan Anda, Dukungan Kami",
         description:
-          "Polaris memberi kendali penuh kepada kamu dan keluarga. AI kami menghadirkan wawasan mendalam yang dipersonalisasi agar kamu dapat mengambil keputusan kesehatan dengan percaya diri.",
-        primaryCta: "Mulai gratis hari ini",
-        secondaryCta: "Lihat cara kerja",
+          "Polaris ada di sini untuk mendukung Anda dan orang yang Anda cintai. AI kami yang penuh kasih menawarkan wawasan yang jelas dan dipersonalisasi, memberdayakan Anda untuk membuat keputusan yang terinformasi dan percaya diri tentang kesehatan Anda, di setiap langkah.",
+        primaryCta: "Mulailah Perjalanan Anda",
+        secondaryCta: "Pelajari Cara Kami Membantu",
         trustBadges: [
-          "Gratis digunakan",
-          "Tanpa kartu kredit",
-          "Keamanan setara HIPAA",
+          "Selalu gratis untuk memulai",
+          "Tidak perlu kartu kredit",
+          "Privasi Anda adalah prioritas kami",
         ],
       },
       patients: {
-        badge: "Untuk pasien",
-        heading: "Kami bantu menemukan opsi perawatan yang lebih baik",
+        badge: "Untuk Pasien & Keluarga",
+        heading: "Menemukan pilihan pengobatan yang lebih baik, bersama-sama.",
         description:
-          "Dengan menggabungkan analisis riset AI dan dukungan orang terdekat, Polaris menemanimu dari memahami diagnosis hingga menjangkau uji klinis yang memberi harapan.",
-        cta: "Mulai sebagai pasien",
+          "Dengan menggabungkan analisis AI canggih dengan kehangatan jaringan dukungan Anda, Polaris adalah mitra Anda mulai dari memahami diagnosis hingga menjelajahi uji klinis yang membawa harapan baru.",
+        cta: "Mulai Perjalanan Pasien Anda",
         features: {
           aiCompanion: {
-            title: "Pendamping kesehatan AI pribadi",
+            title: "Pendamping Kesehatan AI Pribadi Anda",
             description:
-              "Asisten AI memahami riwayat lengkapmu, menganalisis riset, menjelaskan hasil tes, menyiapkan kunjungan dokter, dan mencari terapi atau uji klinis yang paling relevan.",
+              "Pendamping AI Anda ada di sini untuk mendengarkan dan memahami kisah kesehatan lengkap Anda. Ini membantu memperjelas penelitian, menjelaskan hasil tes, mempersiapkan Anda untuk janji temu, dan dengan lembut memandu Anda menuju pilihan pengobatan yang dipersonalisasi dan uji klinis.",
           },
           supportTeam: {
-            title: "Tim dukungan yang selalu hadir",
+            title: "Lingkaran Dukungan Anda, Selalu Dekat",
             description:
-              "Kamu tidak sendirian. Ajak keluarga dan sahabat untuk membantu mengatur janji, memantau terapi, dan mengambil keputusan bersama.",
+              "Anda tidak pernah sendirian dalam perjalanan ini. Undang keluarga dan teman dengan mudah untuk membantu Anda mengelola janji temu, melacak kemajuan Anda, dan membuat keputusan penting bersama Anda, bersama-sama.",
           },
           documentHub: {
-            title: "Pusat dokumen terpadu",
+            title: "Hub Dokumen Aman Anda",
             description:
-              "Unggah, rapikan, dan bagikan semua berkas medis secara aman. Dari hasil lab hingga imaging, semuanya tersedia di satu tempat.",
+              "Tempat yang aman dan sederhana untuk mengunggah, mengatur, dan berbagi dokumen medis Anda. Dari hasil lab hingga laporan pencitraan, semuanya diatur dan dapat diakses kapan pun Anda membutuhkannya.",
           },
         },
       },
       caregivers: {
-        badge: "Untuk tim pendukung",
-        heading: "Dukung orang tersayang dengan percaya diri",
+        badge: "Untuk Tim Dukungan Anda",
+        heading:
+          "Dukung orang yang Anda cintai dengan kejelasan dan keyakinan.",
         description:
-          "Baik kamu merawat keluarga maupun teman, Polaris memberi alat dan wawasan agar dukunganmu selalu maksimal.",
-        cta: "Gabung tim dukungan",
+          "Baik Anda anggota keluarga, teman, atau pengasuh profesional, Polaris menyediakan alat dan wawasan yang Anda butuhkan untuk menawarkan dukungan terbaik.",
+        cta: "Bergabung dengan Tim Dukungan",
         features: {
           monitor: {
-            title: "Pantau beberapa pasien",
+            title: "Pandangan Jelas tentang Perjalanan Mereka",
             description:
-              "Dasbor menampilkan seluruh pasien yang mengundangmu. Lihat status tanpa perlu telepon atau chat.",
+              "Dasbor tunggal yang dibagikan menunjukkan status setiap pasien yang telah mengundang Anda, sehingga Anda dapat tetap mendapat informasi sekilas tanpa perlu menelepon atau mengirim SMS.",
           },
           coordinate: {
-            title: "Koordinasi perawatan yang mulus",
+            title: "Koordinasi Perawatan yang Mulus",
             description:
-              "Kirim pesan langsung dengan pasien dan terima pembaruan gejala, obat, dan jadwal secara real time.",
+              "Berkomunikasi secara langsung dan aman dengan pasien. Terima pembaruan waktu nyata tentang gejala, obat-obatan, dan janji temu, semuanya di satu tempat.",
           },
           assistant: {
-            title: "Asisten AI untuk tim dukungan",
+            title: "Asisten AI untuk Tim Anda",
             description:
-              "Dapatkan insight berbasis data, analisis tren, dan panduan persiapan kunjungan agar tahu pertanyaan apa yang harus diajukan.",
+              "Terima wawasan berbasis data dan analisis tren untuk mempersiapkan kunjungan dokter. Merasa percaya diri mengetahui pertanyaan apa yang harus diajukan dan cara terbaik untuk mendukung mereka.",
           },
         },
       },
       howItWorks: {
-        heading: "Siap dipakai dalam hitungan menit",
+        heading: "Memulai itu sederhana",
         description:
-          "Tidak perlu konfigurasi rumit atau pelatihan panjang. Daftar dan langsung koordinasikan perawatan.",
+          "Tidak perlu penyiapan atau pelatihan yang rumit. Hanya beberapa langkah mudah untuk mulai mengoordinasikan perawatan.",
         steps: {
           create: {
             step: "1",
-            title: "Buat akunmu",
+            title: "Buat Akun Anda",
             description:
-              "Daftar sebagai pasien atau anggota dukungan. Kurang dari dua menit.",
+              "Mendaftar sebagai pasien atau anggota tim pendukung cepat dan mudah—hanya butuh waktu kurang dari dua menit.",
           },
           connect: {
             step: "2",
-            title: "Hubungkan tim perawatan",
+            title: "Hubungkan Lingkaran Perawatan Anda",
             description:
-              "Pasien mengundang keluarga/sahabat. Tim dukungan cukup menerima undangan.",
+              "Pasien dapat mengundang keluarga, teman, atau pengasuh untuk bergabung dengan lingkaran mereka. Anggota tim pendukung cukup menerima undangan untuk terhubung.",
           },
           manage: {
             step: "3",
-            title: "Kelola kesehatan bersama",
+            title: "Kelola Perjalanan Kesehatan Anda, Bersama",
             description:
-              "Unggah dokumen, catat gejala, kirim pesan aman, dan dapatkan wawasan bertenaga AI.",
+              "Mulai mengunggah dokumen, melacak gejala, mengirim pesan dengan aman, dan menerima wawasan bermanfaat yang didukung AI.",
           },
         },
       },
       testimonials: {
-        heading: "Kisah nyata penuh harapan",
+        heading: "Kisah nyata harapan dan pemberdayaan",
         description:
-          "Pasien dan keluarga yang menemukan opsi perawatan baru berkat riset AI dan pencocokan uji klinis dari Polaris.",
+          "Dengarkan dari pasien dan keluarga yang telah menemukan jalan baru ke depan dengan Polaris.",
         list: {
           sarah: {
             quote:
-              "Polaris menemukan uji klinis yang tak mungkin saya temukan sendiri. AI menjelaskan mengapa cocok untuk kasus saya dan keluarga membantu mengambil keputusan. Kami kembali punya harapan.",
+              "Polaris menemukan uji klinis yang tidak akan pernah saya temukan sendiri. AI membantu saya memahami bagaimana hal itu dapat membantu situasi spesifik saya, dan keluarga saya ada di sana untuk mendukung keputusan saya. Itu memberi kami begitu banyak harapan.",
             author: "Sarah M.",
-            role: "Pasien kanker",
+            role: "Pasien",
           },
           david: {
             quote:
-              "Analisis AI menemukan pendekatan terapi baru yang belum dibahas dokter mama. Kami membawanya ke janji temu dan rencana perawatannya berubah menjadi jauh lebih baik.",
+              "Analisis AI menemukan pendekatan pengobatan baru yang belum dipertimbangkan oleh dokter ibu saya. Kami membawa informasi tersebut ke janji temunya berikutnya, dan itu menghasilkan perubahan positif dalam rencana perawatannya.",
             author: "David L.",
-            role: "Mendampingi ibunya",
+            role: "Putra & Pendukung",
           },
           jennifer: {
             quote:
-              "Setiap minggu Polaris menunjukkan riset terbaru yang relevan dengan kondisi ayah saya. Kami yakin tidak melewatkan terapi penting dan dasbor dukungan membuat seluruh keluarga tetap sinkron.",
+              "Setiap minggu, Polaris memberikan penelitian terbaru yang relevan dengan kondisi ayah saya. Kami merasa jauh lebih berdaya mengetahui bahwa kami tidak melewatkan pilihan yang berpotensi mengubah hidup. Dasbor membuat seluruh keluarga kami berada di halaman yang sama.",
             author: "Jennifer K.",
-            role: "Anak & koordinator perawatan",
+            role: "Putri & Koordinator Perawatan",
           },
         },
       },
       cta: {
-        heading: "Mulai perjalanan menuju perawatan terbaik hari ini",
+        heading:
+          "Mulailah perjalanan Anda menuju pilihan pengobatan yang lebih baik hari ini.",
         description:
-          "Bergabunglah dengan pasien yang menemukan harapan baru melalui analisis riset dan pencocokan uji klinis berbasis AI, ditemani keluarga setiap langkah.",
-        primaryCta: "Mulai gratis hari ini",
-        secondaryCta: "Masuk",
+          "Bergabunglah dengan komunitas pasien yang menemukan harapan baru melalui penelitian yang didukung AI dan pencocokan uji klinis, semuanya sambil dikelilingi oleh cinta dan dukungan keluarga dan teman.",
+        primaryCta: "Mulai Perjalanan Anda Gratis",
+        secondaryCta: "Masuk ke Akun Anda",
         footnote:
-          "Gratis digunakan • Tanpa kartu kredit • Bisa berhenti kapan saja",
+          "Gratis untuk memulai • Tidak perlu kartu kredit • Anda yang mengontrol",
       },
       footer: {
         description:
-          "Kami membantu pasien menavigasi perjalanan perawatan dengan riset AI dan dukungan orang tercinta.",
+          "Membantu Anda dan orang yang Anda cintai menavigasi jalan menuju kesehatan yang lebih baik dengan AI yang penuh kasih dan dukungan komunitas.",
         product: {
           title: "Produk",
           links: {
-            patients: "Untuk pasien",
-            support: "Untuk tim dukungan",
+            patients: "Untuk Pasien & Keluarga",
+            support: "Untuk Tim Dukungan",
             features: "Fitur",
             pricing: "Harga",
           },
@@ -10662,107 +10688,109 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
         company: {
           title: "Perusahaan",
           links: {
-            about: "Tentang kami",
-            privacy: "Privasi",
-            terms: "Syarat",
+            about: "Tentang Kami",
+            privacy: "Kebijakan Privasi",
+            terms: "Ketentuan Layanan",
             security: "Keamanan",
           },
         },
         support: {
-          title: "Bantuan",
+          title: "Dukungan",
           links: {
             docs: "Dokumentasi",
-            help: "Pusat bantuan",
-            contact: "Hubungi kami",
+            help: "Pusat Bantuan",
+            contact: "Hubungi Kami",
           },
         },
         legal:
-          "© {year} {app}. Dibangun dengan Cloudflare Workers, Drizzle ORM, dan React Router.",
+          "© {year} {app}. Dibuat dengan hati-hati menggunakan Cloudflare Workers, Drizzle ORM, dan React Router.",
       },
     },
     auth: {
       common: {
         emailLabel: "Email",
-        passwordLabel: "Kata sandi",
-        nameLabel: "Nama",
-        newPasswordLabel: "Kata sandi baru",
-        confirmPasswordLabel: "Konfirmasi kata sandi",
-        emailPlaceholder: "andi@example.com",
-        passwordPlaceholder: "••••••••••",
-        namePlaceholder: "Andi Wijaya",
-        forgotPasswordLink: "Lupa kata sandi?",
-        backToSignIn: "← Kembali ke halaman masuk",
-        orContinue: "Atau lanjut dengan",
-        socialLoginWith: "Masuk dengan {provider}",
+        passwordLabel: "Kata Sandi",
+        nameLabel: "Nama Lengkap",
+        newPasswordLabel: "Kata Sandi Baru",
+        confirmPasswordLabel: "Konfirmasi Kata Sandi Baru",
+        emailPlaceholder: "email.anda@example.com",
+        passwordPlaceholder: "Masukkan kata sandi Anda",
+        namePlaceholder: "Masukkan nama lengkap Anda",
+        forgotPasswordLink: "Lupa kata sandi Anda?",
+        backToSignIn: "Kembali ke Halaman Masuk",
+        orContinue: "Atau lanjutkan dengan",
+        socialLoginWith: "Lanjutkan dengan {provider}",
         sessionExpired:
-          "Sesi Anda berakhir untuk tindakan sensitif. Silakan masuk kembali.",
+          "Untuk keamanan Anda, sesi Anda telah berakhir. Silakan masuk lagi untuk melanjutkan.",
       },
       signIn: {
-        title: "Masuk ke akun Anda",
-        description: "Selamat datang kembali! Silakan masuk untuk melanjutkan.",
+        title: "Selamat Datang Kembali",
+        description: "Masuk ke akun Anda untuk melanjutkan perjalanan Anda.",
         button: "Masuk",
-        buttonLoading: "Sedang masuk...",
+        buttonLoading: "Masuk...",
         noAccount: "Belum punya akun?",
-        noAccountCta: "Daftar",
+        noAccountCta: "Buat sekarang",
       },
       signUp: {
-        title: "Buat akun Anda",
+        title: "Buat Akun Anda",
         description:
-          "Beritahu kami apakah Anda pasien atau anggota dukungan agar Polaris dapat dipersonalisasi.",
-        roleLegend: "Siapa yang mendaftar hari ini?",
+          "Bergabunglah dengan komunitas kami untuk mendapatkan wawasan dan dukungan kesehatan yang dipersonalisasi. Gratis untuk memulai.",
+        roleLegend: "Bagaimana Anda bergabung dengan kami hari ini?",
         roleHelper:
-          "Pilih peran yang paling sesuai. Tim dukungan mencakup keluarga, teman, dan tenaga profesional yang membantu perawatan.",
+          "Ini membantu kami mempersonalisasi pengalaman Anda. 'Tim Dukungan' termasuk keluarga, teman, dan siapa pun yang membantu perawatan.",
         roles: {
           patient: {
-            label: "Pasien atau keluarga",
+            label: "Saya seorang Pasien atau Anggota Keluarga",
             description:
-              "Saya hidup dengan kanker atau membantu keluarga menjalani perawatan.",
+              "Saya sedang menavigasi perjalanan kesehatan untuk diri saya sendiri atau orang yang saya cintai.",
           },
           caregiver_support: {
-            label: "Tim dukungan",
+            label: "Saya adalah Anggota Tim Dukungan",
             description:
-              "Saya bagian dari jaringan dukungan pasien — keluarga, teman, atau tenaga profesional.",
+              "Saya membantu seseorang dengan memberikan perawatan dan dukungan.",
           },
         },
-        button: "Daftar",
-        buttonLoading: "Mendaftarkan...",
+        button: "Buat Akun",
+        buttonLoading: "Membuat Akun...",
         terms: {
           template:
             "Dengan melanjutkan, Anda menyetujui {terms} dan {privacy} kami.",
-          termsLabel: "Ketentuan layanan",
-          privacyLabel: "Kebijakan privasi",
+          termsLabel: "Ketentuan Layanan",
+          privacyLabel: "Kebijakan Privasi",
         },
         hasAccount: "Sudah punya akun?",
-        hasAccountCta: "Masuk",
+        hasAccountCta: "Masuk di sini",
       },
       forgotPassword: {
-        title: "Lupa kata sandi?",
-        description: "Masukkan email Anda dan kami akan mengirim tautan reset.",
-        placeholder: "Masukkan email",
-        button: "Kirim tautan reset",
+        title: "Lupa Kata Sandi Anda?",
+        description:
+          "Tidak masalah. Masukkan alamat email Anda di bawah ini dan kami akan mengirimi Anda tautan untuk meresetnya.",
+        placeholder: "Masukkan alamat email Anda",
+        button: "Kirim Tautan Reset",
         buttonLoading: "Mengirim...",
       },
       resetPassword: {
-        title: "Atur ulang kata sandi",
-        description: "Masukkan kata sandi baru (8-32 karakter).",
-        button: "Atur ulang",
-        buttonLoading: "Memproses...",
+        title: "Atur Kata Sandi Baru",
+        description:
+          "Buat kata sandi baru yang kuat untuk akun Anda. Harus terdiri dari minimal 8 karakter.",
+        button: "Reset Kata Sandi",
+        buttonLoading: "Mereset...",
       },
       completeProfile: {
-        titleTemplate: "Halo {name}, mari personalisasi Polaris",
+        titleTemplate: "Selamat datang, {name}! Mari kita siapkan profil Anda.",
         description:
-          "Beritahu kami apakah Anda pasien atau anggota dukungan agar dasbor disesuaikan.",
-        roleLegend: "Pilih peran yang paling cocok",
+          "Beberapa detail lagi akan membantu kami menyesuaikan pengalaman Anda dan menghubungkan Anda dengan sumber daya yang tepat.",
+        roleLegend: "Apa peran utama Anda?",
         roleHelper:
-          "Tim dukungan mencakup keluarga, teman, dan tenaga kesehatan yang membantu.",
-        button: "Simpan dan lanjutkan",
-        buttonLoading: "Memperbarui peran...",
+          "Ini membantu kami memahami bagaimana Anda akan menggunakan Polaris. Anda selalu dapat mengubahnya nanti.",
+        button: "Lengkapi Profil",
+        buttonLoading: "Menyimpan...",
       },
     },
     notFound: {
-      message: "Ups! Halaman tidak ditemukan.",
+      message: "Ups! Kami tidak dapat menemukan halaman itu.",
       detail:
-        "Sepertinya halaman yang Anda cari tidak ada atau mungkin telah dihapus.",
+        "Sepertinya halaman yang Anda cari tidak ada atau mungkin telah dipindahkan. Mari kita kembalikan Anda ke jalur yang benar.",
     },
     todos: {
       title: "Tugas",
@@ -11953,133 +11981,135 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
     },
     landing: {
       hero: {
-        badge: "Penyelidikan & padanan ujian klinikal dipacu AI",
-        title: "Kuasai perjalanan kesihatan anda",
-        highlight: "Dikuasakan AI, diterajui anda",
+        badge: "Panduan Melalui Penyelidikan & Ujian Klinikal",
+        title: "Navigasi Perjalanan Kesihatan Anda dengan Yakin",
+        highlight: "Perjalanan Anda, Keputusan Anda, Sokongan Kami",
         description:
-          "Polaris mengembalikan kawalan kepada anda dan keluarga. AI kami memberikan maklumat mendalam yang diperibadikan supaya anda boleh membuat keputusan kesihatan dengan yakin.",
-        primaryCta: "Mulakan percuma hari ini",
-        secondaryCta: "Lihat cara ia berfungsi",
+          "Polaris di sini untuk menyokong anda dan orang yang anda sayangi. AI kami yang prihatin menawarkan pandangan yang jelas dan diperibadikan, memperkasakan anda untuk membuat keputusan yang termaklum dan yakin tentang kesihatan anda, setiap langkah.",
+        primaryCta: "Mulakan Perjalanan Anda",
+        secondaryCta: "Ketahui Cara Kami Membantu",
         trustBadges: [
-          "Percuma untuk bermula",
+          "Sentiasa percuma untuk bermula",
           "Tiada kad kredit diperlukan",
-          "Keselamatan setara HIPAA",
+          "Privasi anda adalah keutamaan kami",
         ],
       },
       patients: {
-        badge: "Untuk pesakit",
-        heading: "Kami bantu anda temui pilihan rawatan yang lebih baik",
+        badge: "Untuk Pesakit & Keluarga",
+        heading: "Menemui pilihan rawatan yang lebih baik, bersama-sama.",
         description:
-          "Dengan menggabungkan analisis penyelidikan AI dan sokongan insan tersayang, Polaris memimpin anda daripada memahami diagnosis hingga menemui ujian klinikal yang membawa harapan.",
-        cta: "Mulakan sebagai pesakit",
+          "Dengan menggabungkan analisis AI lanjutan dengan kemesraan rangkaian sokongan anda, Polaris adalah rakan kongsi anda dari memahami diagnosis hingga meneroka ujian klinikal yang membawa harapan baru.",
+        cta: "Mulakan Perjalanan Pesakit Anda",
         features: {
           aiCompanion: {
-            title: "Rakan kesihatan AI peribadi",
+            title: "Rakan Kesihatan AI Peribadi Anda",
             description:
-              "Pembantu AI memahami keseluruhan sejarah kesihatan anda, menganalisis kajian, menerangkan keputusan ujian, menyediakan lawatan doktor dan mencari rawatan serta ujian klinikal yang paling sesuai.",
+              "Rakan AI anda di sini untuk mendengar dan memahami kisah kesihatan lengkap anda. Ia membantu menjelaskan penyelidikan, menerangkan keputusan ujian, menyediakan anda untuk janji temu, dan dengan lembut membimbing anda ke arah pilihan rawatan yang diperibadikan dan ujian klinikal.",
           },
           supportTeam: {
-            title: "Pasukan sokongan sentiasa bersama",
+            title: "Lingkaran Sokongan Anda, Sentiasa Dekat",
             description:
-              "Anda tidak keseorangan. Jemput keluarga dan rakan untuk membantu mengurus janji temu, menjejaki rawatan dan membuat keputusan bersama.",
+              "Anda tidak pernah bersendirian dalam perjalanan ini. Jemput keluarga dan rakan dengan mudah untuk membantu anda menguruskan janji temu, menjejaki kemajuan anda, dan membuat keputusan penting bersama anda, bersama-sama.",
           },
           documentHub: {
-            title: "Hab dokumen berpusat",
+            title: "Hab Dokumen Selamat Anda",
             description:
-              "Muat naik, susun dan kongsi semua dokumen perubatan dengan selamat. Segala keputusan makmal hingga gambar radiologi boleh diakses di satu tempat.",
+              "Tempat yang selamat dan mudah untuk memuat naik, menyusun, dan berkongsi dokumen perubatan anda. Daripada keputusan makmal hingga laporan pengimejan, semuanya tersusun dan boleh diakses pada bila-bila masa anda memerlukannya.",
           },
         },
       },
       caregivers: {
-        badge: "Untuk pasukan sokongan",
-        heading: "Sokong insan tersayang dengan keyakinan",
+        badge: "Untuk Pasukan Sokongan Anda",
+        heading: "Sokong orang yang anda sayangi dengan jelas dan yakin.",
         description:
-          "Sama ada anda menjaga keluarga atau rakan, Polaris menyediakan alat serta pandangan untuk memberi sokongan terbaik.",
-        cta: "Sertai pasukan sokongan",
+          "Sama ada anda ahli keluarga, rakan, atau penjaga profesional, Polaris menyediakan alat dan pandangan yang anda perlukan untuk menawarkan sokongan terbaik.",
+        cta: "Sertai Pasukan Sokongan",
         features: {
           monitor: {
-            title: "Pantau ramai pesakit",
+            title: "Pandangan Jelas tentang Perjalanan Mereka",
             description:
-              "Pandangan papan pemuka untuk semua pesakit yang menjemput anda. Lihat status tanpa panggilan atau mesej.",
+              "Papan pemuka tunggal yang dikongsi menunjukkan status setiap pesakit yang telah menjemput anda, jadi anda boleh sentiasa dimaklumkan sepintas lalu tanpa perlu menelefon atau menghantar teks.",
           },
           coordinate: {
-            title: "Koordinasi penjagaan tanpa halangan",
+            title: "Penyelarasan Penjagaan yang Lancar",
             description:
-              "Berhubung terus dengan pesakit dan terima kemas kini gejala, ubat serta janji temu secara masa nyata.",
+              "Berkomunikasi secara langsung dan selamat dengan pesakit. Terima kemas kini masa nyata tentang gejala, ubat-ubatan, dan janji temu, semuanya di satu tempat.",
           },
           assistant: {
-            title: "Pembantu AI untuk pasukan sokongan",
+            title: "Pembantu AI untuk Pasukan Anda",
             description:
-              "Dapatkan pandangan berasaskan data, analisis trend dan panduan persediaan sebelum temujanji supaya anda tahu soalan yang patut ditanya.",
+              "Terima pandangan berdasarkan data dan analisis trend untuk bersedia menghadapi lawatan doktor. Rasa yakin mengetahui soalan apa yang perlu ditanya dan cara terbaik untuk menyokong mereka.",
           },
         },
       },
       howItWorks: {
-        heading: "Sedia digunakan dalam beberapa minit",
+        heading: "Bermula adalah mudah",
         description:
-          "Tiada konfigurasi rumit atau latihan panjang. Daftar dan mula mengkoordinasi penjagaan serta-merta.",
+          "Tiada persediaan atau latihan yang rumit diperlukan. Hanya beberapa langkah mudah untuk mula menyelaraskan penjagaan.",
         steps: {
           create: {
             step: "1",
-            title: "Cipta akaun anda",
+            title: "Cipta Akaun Anda",
             description:
-              "Daftar sebagai pesakit atau ahli sokongan dalam masa kurang dua minit.",
+              "Mendaftar sebagai pesakit atau ahli pasukan sokongan adalah cepat dan mudah—ia mengambil masa kurang daripada dua minit.",
           },
           connect: {
             step: "2",
-            title: "Hubungkan pasukan penjagaan",
+            title: "Sambungkan Lingkaran Penjagaan Anda",
             description:
-              "Pesakit menjemput keluarga dan rakan. Pasukan sokongan hanya perlu menerima jemputan.",
+              "Pesakit boleh menjemput keluarga, rakan, atau penjaga untuk menyertai lingkaran mereka. Ahli pasukan sokongan hanya perlu menerima jemputan untuk berhubung.",
           },
           manage: {
             step: "3",
-            title: "Urus kesihatan bersama",
+            title: "Urus Perjalanan Kesihatan Anda, Bersama-sama",
             description:
-              "Muat naik dokumen, jejak gejala, berbual dengan selamat dan terima pandangan berkuasa AI.",
+              "Mula memuat naik dokumen, menjejaki gejala, menghantar mesej dengan selamat, dan menerima pandangan berguna yang dikuasakan oleh AI.",
           },
         },
       },
       testimonials: {
-        heading: "Kisah benar penuh harapan",
+        heading: "Kisah benar harapan dan pemerkasaan",
         description:
-          "Pesakit dan keluarga yang menemui pilihan rawatan baharu melalui analisis penyelidikan serta padanan ujian klinikal AI oleh Polaris.",
+          "Dengar daripada pesakit dan keluarga yang telah menemui jalan baru ke hadapan dengan Polaris.",
         list: {
           sarah: {
             quote:
-              "Polaris mencadangkan ujian klinikal yang tidak akan saya temui sendiri. AI menerangkan bagaimana ia sesuai dengan keadaan saya dan keluarga membantu membuat keputusan. Ia mengembalikan harapan kami.",
+              "Polaris menemui ujian klinikal yang tidak akan saya temui sendiri. AI membantu saya memahami bagaimana ia boleh membantu keadaan khusus saya, dan keluarga saya berada di sana untuk menyokong keputusan saya. Ia membawa kami begitu banyak harapan.",
             author: "Sarah M.",
-            role: "Pesakit kanser",
+            role: "Pesakit",
           },
           david: {
             quote:
-              "Analisis AI menemui pendekatan rawatan baharu yang belum disebut doktor ibu saya. Kami membawanya ke temujanji dan pelan rawatan berubah menjadi lebih baik.",
+              "Analisis AI mendedahkan pendekatan rawatan baru yang tidak dipertimbangkan oleh doktor ibu saya. Kami membawa maklumat itu ke janji temunya yang seterusnya, dan ia membawa kepada perubahan positif dalam pelan rawatannya.",
             author: "David L.",
-            role: "Menyokong ibunya",
+            role: "Anak & Penyokong",
           },
           jennifer: {
             quote:
-              "Setiap minggu Polaris berkongsi kajian terkini yang relevan dengan keadaan ayah saya. Kami yakin tidak terlepas rawatan penting dan papan pemuka sokongan memastikan seluruh keluarga maklum.",
+              "Setiap minggu, Polaris menyediakan penyelidikan terkini yang relevan dengan keadaan ayah saya. Kami berasa lebih berdaya kerana mengetahui kami tidak terlepas pilihan yang berpotensi mengubah hidup. Papan pemuka memastikan seluruh keluarga kami berada di halaman yang sama.",
             author: "Jennifer K.",
-            role: "Anak & koordinator penjagaan",
+            role: "Anak & Penyelaras Penjagaan",
           },
         },
       },
       cta: {
-        heading: "Mulakan perjalanan ke arah rawatan lebih baik hari ini",
+        heading:
+          "Mulakan perjalanan anda ke arah pilihan rawatan yang lebih baik hari ini.",
         description:
-          "Sertai pesakit yang menemui harapan baharu melalui analisis penyelidikan dan padanan ujian klinikal berasaskan AI, dengan sokongan keluarga setiap langkah.",
-        primaryCta: "Mulakan percuma hari ini",
-        secondaryCta: "Log masuk",
-        footnote: "Percuma • Tiada kad kredit • Boleh batal bila-bila masa",
+          "Sertai komuniti pesakit yang mencari harapan baru melalui penyelidikan yang dikuasakan oleh AI dan padanan ujian klinikal, semuanya sambil dikelilingi oleh kasih sayang dan sokongan keluarga dan rakan-rakan.",
+        primaryCta: "Mulakan Perjalanan Anda Secara Percuma",
+        secondaryCta: "Log Masuk ke Akaun Anda",
+        footnote:
+          "Percuma untuk bermula • Tiada kad kredit diperlukan • Anda yang mengawal",
       },
       footer: {
         description:
-          "Kami membantu pesakit merentasi perjalanan rawatan dengan AI dan sokongan insan tersayang.",
+          "Membantu anda dan orang yang anda sayangi menavigasi jalan ke arah kesihatan yang lebih baik dengan AI yang prihatin dan sokongan komuniti.",
         product: {
           title: "Produk",
           links: {
-            patients: "Untuk pesakit",
-            support: "Untuk pasukan sokongan",
+            patients: "Untuk Pesakit & Keluarga",
+            support: "Untuk Pasukan Sokongan",
             features: "Ciri-ciri",
             pricing: "Harga",
           },
@@ -12087,9 +12117,9 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
         company: {
           title: "Syarikat",
           links: {
-            about: "Tentang kami",
-            privacy: "Privasi",
-            terms: "Terma",
+            about: "Tentang Kami",
+            privacy: "Dasar Privasi",
+            terms: "Syarat Perkhidmatan",
             security: "Keselamatan",
           },
         },
@@ -12097,98 +12127,100 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
           title: "Sokongan",
           links: {
             docs: "Dokumentasi",
-            help: "Pusat bantuan",
-            contact: "Hubungi kami",
+            help: "Pusat Bantuan",
+            contact: "Hubungi Kami",
           },
         },
         legal:
-          "© {year} {app}. Dibangunkan menggunakan Cloudflare Workers, Drizzle ORM dan React Router.",
+          "© {year} {app}. Dibina dengan teliti menggunakan Cloudflare Workers, Drizzle ORM, dan React Router.",
       },
     },
     auth: {
       common: {
         emailLabel: "E-mel",
-        passwordLabel: "Kata laluan",
-        nameLabel: "Nama",
-        newPasswordLabel: "Kata laluan baharu",
-        confirmPasswordLabel: "Sahkan kata laluan",
-        emailPlaceholder: "akmal@example.com",
-        passwordPlaceholder: "••••••••••",
-        namePlaceholder: "Akmal Aziz",
-        forgotPasswordLink: "Terlupa kata laluan?",
-        backToSignIn: "← Kembali ke log masuk",
+        passwordLabel: "Kata Laluan",
+        nameLabel: "Nama Penuh",
+        newPasswordLabel: "Kata Laluan Baru",
+        confirmPasswordLabel: "Sahkan Kata Laluan Baru",
+        emailPlaceholder: "anda.email@example.com",
+        passwordPlaceholder: "Masukkan kata laluan anda",
+        namePlaceholder: "Masukkan nama penuh anda",
+        forgotPasswordLink: "Lupa kata laluan anda?",
+        backToSignIn: "Kembali ke Log Masuk",
         orContinue: "Atau teruskan dengan",
-        socialLoginWith: "Log masuk dengan {provider}",
+        socialLoginWith: "Teruskan dengan {provider}",
         sessionExpired:
-          "Sesi anda tamat untuk tindakan sensitif. Sila log masuk semula.",
+          "Untuk keselamatan anda, sesi anda telah tamat tempoh. Sila log masuk semula untuk meneruskan.",
       },
       signIn: {
-        title: "Log masuk ke akaun anda",
-        description: "Selamat kembali! Sila log masuk untuk meneruskan.",
-        button: "Log masuk",
-        buttonLoading: "Sedang log masuk...",
-        noAccount: "Belum ada akaun?",
-        noAccountCta: "Daftar",
+        title: "Selamat Kembali",
+        description:
+          "Log masuk ke akaun anda untuk meneruskan perjalanan anda.",
+        button: "Log Masuk",
+        buttonLoading: "Sedang Log Masuk...",
+        noAccount: "Tiada akaun?",
+        noAccountCta: "Buat satu sekarang",
       },
       signUp: {
-        title: "Cipta akaun anda",
+        title: "Cipta Akaun Anda",
         description:
-          "Maklumkan sama ada anda pesakit atau ahli sokongan supaya Polaris dapat diperibadikan.",
-        roleLegend: "Siapa yang mendaftar hari ini?",
+          "Sertai komuniti kami untuk mendapatkan pandangan dan sokongan kesihatan yang diperibadikan. Ianya percuma untuk bermula.",
+        roleLegend: "Bagaimana anda menyertai kami hari ini?",
         roleHelper:
-          "Pilih peranan yang paling sesuai. Pasukan sokongan merangkumi keluarga, rakan dan profesional penjagaan.",
+          "Ini membantu kami memperibadikan pengalaman anda. 'Pasukan Sokongan' termasuk keluarga, rakan, dan sesiapa sahaja yang membantu penjagaan.",
         roles: {
           patient: {
-            label: "Pesakit atau keluarga",
+            label: "Saya seorang Pesakit atau Ahli Keluarga",
             description:
-              "Saya hidup dengan kanser atau membantu keluarga mengurus rawatan.",
+              "Saya sedang melalui perjalanan kesihatan untuk diri sendiri atau orang yang disayangi.",
           },
           caregiver_support: {
-            label: "Pasukan sokongan",
+            label: "Saya adalah Ahli Pasukan Sokongan",
             description:
-              "Saya sebahagian daripada jaringan sokongan pesakit — keluarga, rakan atau profesional.",
+              "Saya membantu seseorang dengan memberikan penjagaan dan sokongan.",
           },
         },
-        button: "Daftar",
-        buttonLoading: "Mendaftar...",
+        button: "Cipta Akaun",
+        buttonLoading: "Mencipta Akaun...",
         terms: {
           template:
             "Dengan meneruskan, anda bersetuju dengan {terms} dan {privacy} kami.",
-          termsLabel: "Terma perkhidmatan",
-          privacyLabel: "Dasar privasi",
+          termsLabel: "Syarat Perkhidmatan",
+          privacyLabel: "Dasar Privasi",
         },
         hasAccount: "Sudah mempunyai akaun?",
-        hasAccountCta: "Log masuk",
+        hasAccountCta: "Log masuk di sini",
       },
       forgotPassword: {
-        title: "Terlupa kata laluan?",
+        title: "Lupa Kata Laluan Anda?",
         description:
-          "Masukkan alamat e-mel anda dan kami akan menghantar pautan set semula.",
-        placeholder: "Masukkan e-mel",
-        button: "Hantar pautan set semula",
+          "Tiada masalah. Masukkan alamat e-mel anda di bawah dan kami akan menghantar pautan untuk menetapkannya semula.",
+        placeholder: "Masukkan alamat e-mel anda",
+        button: "Hantar Pautan Tetapan Semula",
         buttonLoading: "Menghantar...",
       },
       resetPassword: {
-        title: "Tetapkan semula kata laluan",
-        description: "Masukkan kata laluan baharu (8-32 aksara).",
-        button: "Tetapkan semula",
-        buttonLoading: "Menetapkan...",
+        title: "Tetapkan Kata Laluan Baru",
+        description:
+          "Cipta kata laluan baru yang kukuh untuk akaun anda. Ia mestilah sekurang-kurangnya 8 aksara.",
+        button: "Tetapkan Semula Kata Laluan",
+        buttonLoading: "Menetapkan semula...",
       },
       completeProfile: {
-        titleTemplate: "Hai {name}, mari peribadikan Polaris",
+        titleTemplate: "Selamat datang, {name}! Mari sediakan profil anda.",
         description:
-          "Maklumkan sama ada anda pesakit atau ahli sokongan supaya papan pemuka disesuaikan.",
-        roleLegend: "Pilih peranan yang paling tepat",
+          "Beberapa butiran lanjut akan membantu kami menyesuaikan pengalaman anda dan menghubungkan anda dengan sumber yang betul.",
+        roleLegend: "Apakah peranan utama anda?",
         roleHelper:
-          "Pasukan sokongan merangkumi keluarga, rakan dan profesional kesihatan yang membantu.",
-        button: "Simpan dan teruskan",
-        buttonLoading: "Mengemas kini peranan...",
+          "Ini membantu kami memahami cara anda akan menggunakan Polaris. Anda sentiasa boleh mengubahnya kemudian.",
+        button: "Lengkapkan Profil",
+        buttonLoading: "Menyimpan...",
       },
     },
     notFound: {
-      message: "Alamak! Halaman tidak ditemui.",
+      message: "Alamak! Kami tidak dapat mencari halaman itu.",
       detail:
-        "Nampaknya halaman yang anda cari tidak wujud atau mungkin telah dialih keluar.",
+        "Nampaknya halaman yang anda cari tidak wujud atau mungkin telah dialihkan. Mari kami bantu anda kembali ke landasan yang betul.",
     },
     todos: {
       title: "Tugasan",
@@ -13393,124 +13425,131 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
     },
     landing: {
       hero: {
-        badge: "การวิจัยและการจับคู่ทดลองทางคลินิกด้วย AI",
-        title: "ควบคุมเส้นทางสุขภาพของคุณเอง",
-        highlight: "มี AI คอยหนุน แต่คุณคือผู้นำ",
+        badge: "คำแนะนำผ่านการวิจัยและการทดลองทางคลินิก",
+        title: "นำทางเส้นทางสุขภาพของคุณด้วยความมั่นใจ",
+        highlight: "การเดินทางของคุณ การตัดสินใจของคุณ การสนับสนุนของเรา",
         description:
-          "Polaris ส่งมอบอำนาจคืนให้คุณและครอบครัว AI ของเรามอบข้อมูลเชิงลึกที่ลึกซึ้งและตรงตัว เพื่อให้คุณตัดสินใจด้านสุขภาพได้อย่างมั่นใจ",
-        primaryCta: "เริ่มใช้ฟรีวันนี้",
-        secondaryCta: "ดูวิธีการทำงาน",
-        trustBadges: ["เริ่มใช้ฟรี", "ไม่ต้องใช้บัตรเครดิต", "ปลอดภัยตามมาตรฐาน HIPAA"],
+          "Polaris อยู่ที่นี่เพื่อสนับสนุนคุณและคนที่คุณรัก AI ที่มีความเห็นอกเห็นใจของเรานำเสนอข้อมูลเชิงลึกที่ชัดเจนและเป็นส่วนตัว trao quyềnให้คุณตัดสินใจอย่างมีข้อมูลและมั่นใจเกี่ยวกับสุขภาพของคุณในทุกขั้นตอน",
+        primaryCta: "เริ่มต้นการเดินทางของคุณ",
+        secondaryCta: "เรียนรู้วิธีที่เราช่วยเหลือ",
+        trustBadges: [
+          "เริ่มต้นฟรีเสมอ",
+          "ไม่ต้องใช้บัตรเครดิต",
+          "ความเป็นส่วนตัวของคุณคือสิ่งที่เราให้ความสำคัญสูงสุด",
+        ],
       },
       patients: {
-        badge: "สำหรับผู้ป่วย",
-        heading: "เราช่วยให้คุณค้นหาทางเลือกการรักษาที่ดีกว่า",
+        badge: "สำหรับผู้ป่วยและครอบครัว",
+        heading: "ค้นพบทางเลือกการรักษาที่ดีกว่าร่วมกัน",
         description:
-          "ผสานการวิเคราะห์งานวิจัยด้วย AI กับแรงสนับสนุนจากคนรอบตัว Polaris อยู่ข้างคุณตั้งแต่ทำความเข้าใจวินิจฉัยไปจนถึงค้นหาแหล่งทดลองที่ให้ความหวัง",
-        cta: "เริ่มต้นในฐานะผู้ป่วย",
+          "ด้วยการผสมผสานการวิเคราะห์ AI ขั้นสูงเข้ากับความอบอุ่นของเครือข่ายสนับสนุนของคุณ Polaris คือพันธมิตรของคุณตั้งแต่การทำความเข้าใจการวินิจฉัยไปจนถึงการสำรวจการทดลองทางคลินิกที่นำมาซึ่งความหวังใหม่",
+        cta: "เริ่มต้นการเดินทางของผู้ป่วยของคุณ",
         features: {
           aiCompanion: {
-            title: "ผู้ช่วยสุขภาพ AI ส่วนตัว",
+            title: "เพื่อนร่วมทางสุขภาพ AI ส่วนตัวของคุณ",
             description:
-              "ผู้ช่วย AI เข้าใจประวัติสุขภาพทั้งหมด วิเคราะห์งานวิจัย อธิบายผลตรวจ เตรียมตัวพบแพทย์ และค้นหาการรักษาหรือการทดลองที่เหมาะกับคุณที่สุด",
+              "เพื่อนร่วมทาง AI ของคุณพร้อมรับฟังและทำความเข้าใจเรื่องราวสุขภาพทั้งหมดของคุณ ช่วยชี้แจงการวิจัย อธิบายผลการทดสอบ เตรียมความพร้อมสำหรับการนัดหมาย และแนะนำคุณอย่างนุ่มนวลไปสู่ทางเลือกการรักษาและการทดลองทางคลินิกที่เป็นส่วนตัว",
           },
           supportTeam: {
-            title: "ทีมสนับสนุนที่อยู่เสมอ",
+            title: "แวดวงการสนับสนุนของคุณ อยู่ใกล้เสมอ",
             description:
-              "คุณไม่ต้องเดินลำพัง เชิญครอบครัวและเพื่อนมาช่วยจัดการนัดหมาย ติดตามการรักษา และตัดสินใจร่วมกัน",
+              "คุณไม่เคยอยู่คนเดียวในการเดินทางครั้งนี้ เชิญครอบครัวและเพื่อน ๆ มาช่วยจัดการการนัดหมาย ติดตามความคืบหน้า และตัดสินใจเรื่องสำคัญร่วมกับคุณได้อย่างง่ายดาย",
           },
           documentHub: {
-            title: "ศูนย์รวมเอกสารการแพทย์",
+            title: "ศูนย์รวมเอกสารที่ปลอดภัยของคุณ",
             description:
-              "อัปโหลด จัดระเบียบ และแชร์เอกสารทางการแพทย์อย่างปลอดภัย ทั้งผลแล็บและภาพถ่ายรังสีในที่เดียว",
+              "สถานที่ที่ปลอดภัยและเรียบง่ายในการอัปโหลด จัดระเบียบ และแบ่งปันเอกสารทางการแพทย์ของคุณ ตั้งแต่ผลตรวจทางห้องปฏิบัติการไปจนถึงรายงานภาพถ่ายทางการแพทย์ ทุกอย่างถูกจัดระเบียบและเข้าถึงได้ทุกเมื่อที่คุณต้องการ",
           },
         },
       },
       caregivers: {
-        badge: "สำหรับทีมสนับสนุน",
-        heading: "สนับสนุนคนที่คุณรักอย่างมั่นใจ",
+        badge: "สำหรับทีมสนับสนุนของคุณ",
+        heading: "สนับสนุนคนที่คุณรักด้วยความชัดเจนและความมั่นใจ",
         description:
-          "ไม่ว่าจะดูแลครอบครัวหรือเพื่อน Polaris มอบเครื่องมือและมุมมองเพื่อให้การดูแลดีที่สุด",
+          "ไม่ว่าคุณจะเป็นสมาชิกในครอบครัว เพื่อน หรือผู้ดูแลมืออาชีพ Polaris มีเครื่องมือและข้อมูลเชิงลึกที่คุณต้องการเพื่อมอบการสนับสนุนที่ดีที่สุดเท่าที่จะเป็นไปได้",
         cta: "เข้าร่วมทีมสนับสนุน",
         features: {
           monitor: {
-            title: "ดูแลผู้ป่วยหลายคนได้พร้อมกัน",
+            title: "มุมมองที่ชัดเจนเกี่ยวกับการเดินทางของพวกเขา",
             description:
-              "แดชบอร์ดรวมผู้ป่วยทุกคนที่เชิญคุณมา เห็นสถานะได้ทันทีโดยไม่ต้องโทรหรือแชต",
+              "แดชบอร์ดที่ใช้ร่วมกันเพียงแห่งเดียวจะแสดงสถานะของผู้ป่วยทุกคนที่เชิญคุณ คุณจึงสามารถรับทราบข้อมูลล่าสุดได้อย่างรวดเร็วโดยไม่จำเป็นต้องโทรหรือส่งข้อความ",
           },
           coordinate: {
-            title: "ประสานงานการดูแลอย่างลื่นไหล",
+            title: "การประสานงานการดูแลที่ราบรื่น",
             description:
-              "สนทนาโดยตรงกับผู้ป่วย รับอัปเดตอาการ ยา และนัดหมายแบบเรียลไทม์",
+              "สื่อสารโดยตรงและปลอดภัยกับผู้ป่วย รับข้อมูลอัปเดตตามเวลาจริงเกี่ยวกับอาการ ยา และการนัดหมาย ทั้งหมดในที่เดียว",
           },
           assistant: {
-            title: "ผู้ช่วย AI สำหรับทีมสนับสนุน",
+            title: "ผู้ช่วย AI สำหรับทีมของคุณ",
             description:
-              "รับอินไซต์จากข้อมูล การวิเคราะห์แนวโน้ม และคำแนะนำก่อนพบแพทย์ เพื่อรู้ว่าควรถามอะไร",
+              "รับข้อมูลเชิงลึกที่ขับเคลื่อนด้วยข้อมูลและการวิเคราะห์แนวโน้มเพื่อเตรียมพร้อมสำหรับการไปพบแพทย์ รู้สึกมั่นใจเมื่อรู้ว่าควรถามคำถามอะไรและจะสนับสนุนพวกเขาได้ดีที่สุดอย่างไร",
           },
         },
       },
       howItWorks: {
-        heading: "พร้อมใช้งานในไม่กี่นาที",
-        description: "ไม่ต้องตั้งค่าซับซ้อนหรือฝึกอบรมนาน แค่สมัครแล้วเริ่มประสานการดูแลได้ทันที",
+        heading: "การเริ่มต้นนั้นง่ายมาก",
+        description:
+          "ไม่จำเป็นต้องตั้งค่าหรือฝึกอบรมที่ซับซ้อน เพียงไม่กี่ขั้นตอนง่ายๆ ก็เริ่มประสานงานการดูแลได้แล้ว",
         steps: {
           create: {
             step: "1",
-            title: "สร้างบัญชี",
-            description: "สมัครในฐานะผู้ป่วยหรือทีมสนับสนุน ใช้เวลาไม่ถึง 2 นาที",
+            title: "สร้างบัญชีของคุณ",
+            description:
+              "การสมัครเป็นผู้ป่วยหรือสมาชิกทีมสนับสนุนนั้นรวดเร็วและง่ายดาย ใช้เวลาน้อยกว่าสองนาที",
           },
           connect: {
             step: "2",
-            title: "เชื่อมต่อทีมการดูแล",
-            description: "ผู้ป่วยเชิญครอบครัวและเพื่อน ทีมสนับสนุนเพียงตอบรับคำเชิญ",
+            title: "เชื่อมต่อแวดวงการดูแลของคุณ",
+            description:
+              "ผู้ป่วยสามารถเชิญครอบครัว เพื่อน หรือผู้ดูแลให้เข้าร่วมแวดวงของตนได้ สมาชิกทีมสนับสนุนเพียงแค่ยอมรับคำเชิญเพื่อเชื่อมต่อ",
           },
           manage: {
             step: "3",
-            title: "ดูแลสุขภาพร่วมกัน",
+            title: "จัดการเส้นทางสุขภาพของคุณร่วมกัน",
             description:
-              "อัปโหลดเอกสาร ติดตามอาการ สนทนาอย่างปลอดภัย และรับข้อมูลเชิงลึกจาก AI",
+              "เริ่มอัปโหลดเอกสาร ติดตามอาการ ส่งข้อความอย่างปลอดภัย และรับข้อมูลเชิงลึกที่เป็นประโยชน์ซึ่งขับเคลื่อนโดย AI",
           },
         },
       },
       testimonials: {
-        heading: "เรื่องจริงที่เติมเต็มด้วยความหวัง",
-        description:
-          "ผู้ป่วยและครอบครัวที่พบทางเลือกใหม่ผ่านการวิเคราะห์งานวิจัยและการจับคู่การทดลองของ Polaris",
+        heading: "เรื่องราวที่แท้จริงของความหวังและการเสริมพลัง",
+        description: "รับฟังจากผู้ป่วยและครอบครัวที่ได้ค้นพบเส้นทางใหม่ไปข้างหน้ากับ Polaris",
         list: {
           sarah: {
             quote:
-              "Polaris แนะนำการทดลองที่ฉันคงไม่เจอเอง AI อธิบายว่ามันช่วยกรณีของฉันได้อย่างไร และครอบครัวก็ช่วยตัดสินใจ มันทำให้เราเห็นความหวังอีกครั้ง",
-            author: "Sarah M.",
-            role: "ผู้ป่วยมะเร็ง",
+              "Polaris พบการทดลองทางคลินิกที่ฉันไม่มีทางค้นพบได้ด้วยตัวเอง AI ช่วยให้ฉันเข้าใจว่ามันจะช่วยสถานการณ์เฉพาะของฉันได้อย่างไร และครอบครัวของฉันก็อยู่ที่นั่นเพื่อสนับสนุนการตัดสินใจของฉัน มันทำให้เรามีความหวังมาก",
+            author: "ซาราห์ เอ็ม",
+            role: "ผู้ป่วย",
           },
           david: {
             quote:
-              "AI ค้นพบแนวทางรักษาใหม่ที่หมอของแม่ยังไม่ได้พูดถึง เราพาไปคุยในนัดถัดไปและแผนการรักษาก็ดีขึ้นมาก",
-            author: "David L.",
-            role: "ลูกชายที่ดูแลแม่",
+              "การวิเคราะห์ของ AI ได้เปิดเผยแนวทางการรักษาใหม่ที่แพทย์ของแม่ฉันไม่ได้พิจารณา เรานำข้อมูลไปในการนัดหมายครั้งต่อไปของเธอ และมันนำไปสู่การเปลี่ยนแปลงในเชิงบวกในแผนการรักษาของเธอ",
+            author: "เดวิด แอล",
+            role: "ลูกชายและผู้สนับสนุน",
           },
           jennifer: {
             quote:
-              "ทุกสัปดาห์ Polaris แสดงงานวิจัยล่าสุดที่เกี่ยวข้องกับอาการของพ่อ เรามั่นใจว่าไม่พลาดโอกาสรักษาที่สำคัญ และแดชบอร์ดช่วยให้ทุกคนในครอบครัวรับรู้ไปพร้อมกัน",
-            author: "Jennifer K.",
-            role: "ลูกสาว & ผู้ประสานงานการดูแล",
+              "ทุกสัปดาห์ Polaris จะให้ข้อมูลการวิจัยล่าสุดที่เกี่ยวข้องกับอาการของพ่อฉัน เรารู้สึกมีพลังมากขึ้นเมื่อรู้ว่าเราไม่ได้พลาดทางเลือกที่อาจเปลี่ยนแปลงชีวิตได้ แดชบอร์ดช่วยให้ทั้งครอบครัวของเราอยู่ในหน้าเดียวกัน",
+            author: "เจนนิเฟอร์ เค",
+            role: "ลูกสาวและผู้ประสานงานการดูแล",
           },
         },
       },
       cta: {
-        heading: "เริ่มต้นเส้นทางสู่การรักษาที่ดีกว่า",
+        heading: "เริ่มต้นการเดินทางของคุณสู่ทางเลือกการรักษาที่ดีกว่าวันนี้",
         description:
-          "เข้าร่วมผู้ป่วยที่ค้นพบความหวังใหม่ผ่านการวิเคราะห์งานวิจัยและการจับคู่ทดลองด้วย AI พร้อมแรงหนุนจากคนใกล้ตัวทุกก้าว",
-        primaryCta: "เริ่มใช้ฟรีวันนี้",
-        secondaryCta: "เข้าสู่ระบบ",
-        footnote: "ใช้ฟรี • ไม่ต้องใช้บัตรเครดิต • ยกเลิกได้ทุกเมื่อ",
+          "เข้าร่วมชุมชนของผู้ป่วยที่ค้นพบความหวังใหม่ผ่านการวิจัยที่ขับเคลื่อนด้วย AI และการจับคู่การทดลองทางคลินิก ทั้งหมดนี้ในขณะที่รายล้อมไปด้วยความรักและการสนับสนุนจากครอบครัวและเพื่อน ๆ",
+        primaryCta: "เริ่มต้นการเดินทางของคุณฟรี",
+        secondaryCta: "ลงชื่อเข้าใช้บัญชีของคุณ",
+        footnote: "เริ่มต้นฟรี • ไม่ต้องใช้บัตรเครดิต • คุณเป็นผู้ควบคุม",
       },
       footer: {
-        description: "ช่วยผู้ป่วยนำทางการรักษาด้วยการวิจัย AI และแรงสนับสนุนจากคนรัก",
+        description:
+          "ช่วยให้คุณและคนที่คุณรักนำทางไปสู่สุขภาพที่ดีขึ้นด้วย AI ที่มีความเห็นอกเห็นใจและการสนับสนุนจากชุมชน",
         product: {
           title: "ผลิตภัณฑ์",
           links: {
-            patients: "สำหรับผู้ป่วย",
+            patients: "สำหรับผู้ป่วยและครอบครัว",
             support: "สำหรับทีมสนับสนุน",
             features: "คุณสมบัติ",
             pricing: "ราคา",
@@ -13520,99 +13559,104 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
           title: "บริษัท",
           links: {
             about: "เกี่ยวกับเรา",
-            privacy: "ความเป็นส่วนตัว",
-            terms: "ข้อกำหนด",
+            privacy: "นโยบายความเป็นส่วนตัว",
+            terms: "ข้อกำหนดในการให้บริการ",
             security: "ความปลอดภัย",
           },
         },
         support: {
           title: "การสนับสนุน",
           links: {
-            docs: "เอกสาร",
+            docs: "เอกสารประกอบ",
             help: "ศูนย์ช่วยเหลือ",
             contact: "ติดต่อเรา",
           },
         },
         legal:
-          "© {year} {app}. พัฒนาโดย Cloudflare Workers, Drizzle ORM และ React Router.",
+          "© {year} {app} สร้างขึ้นด้วยความเอาใจใส่โดยใช้ Cloudflare Workers, Drizzle ORM และ React Router",
       },
     },
     auth: {
       common: {
         emailLabel: "อีเมล",
         passwordLabel: "รหัสผ่าน",
-        nameLabel: "ชื่อ",
+        nameLabel: "ชื่อเต็ม",
         newPasswordLabel: "รหัสผ่านใหม่",
-        confirmPasswordLabel: "ยืนยันรหัสผ่าน",
-        emailPlaceholder: "suda@example.com",
-        passwordPlaceholder: "••••••••••",
-        namePlaceholder: "สุดา สายใจ",
-        forgotPasswordLink: "ลืมรหัสผ่าน?",
-        backToSignIn: "← กลับไปหน้าเข้าสู่ระบบ",
-        orContinue: "หรือดำเนินต่อด้วย",
-        socialLoginWith: "เข้าสู่ระบบด้วย {provider}",
-        sessionExpired: "เซสชันหมดอายุเนื่องจากการดำเนินการที่สำคัญ กรุณาเข้าสู่ระบบอีกครั้ง",
+        confirmPasswordLabel: "ยืนยันรหัสผ่านใหม่",
+        emailPlaceholder: "your.email@example.com",
+        passwordPlaceholder: "ป้อนรหัสผ่านของคุณ",
+        namePlaceholder: "ป้อนชื่อเต็มของคุณ",
+        forgotPasswordLink: "ลืมรหัสผ่านของคุณ?",
+        backToSignIn: "กลับไปที่หน้าลงชื่อเข้าใช้",
+        orContinue: "หรือดำเนินการต่อด้วย",
+        socialLoginWith: "ดำเนินการต่อด้วย {provider}",
+        sessionExpired:
+          "เพื่อความปลอดภัยของคุณ เซสชันของคุณหมดอายุแล้ว โปรดลงชื่อเข้าใช้อีกครั้งเพื่อดำเนินการต่อ",
       },
       signIn: {
-        title: "เข้าสู่บัญชีของคุณ",
-        description: "ยินดีต้อนรับกลับ กรุณาเข้าสู่ระบบเพื่อดำเนินการต่อ",
-        button: "เข้าสู่ระบบ",
-        buttonLoading: "กำลังเข้าสู่ระบบ...",
-        noAccount: "ยังไม่มีบัญชี?",
-        noAccountCta: "สมัครสมาชิก",
+        title: "ยินดีต้อนรับกลับ",
+        description: "ลงชื่อเข้าใช้บัญชีของคุณเพื่อเดินทางต่อ",
+        button: "ลงชื่อเข้าใช้",
+        buttonLoading: "กำลังลงชื่อเข้าใช้...",
+        noAccount: "ไม่มีบัญชี?",
+        noAccountCta: "สร้างบัญชีตอนนี้",
       },
       signUp: {
         title: "สร้างบัญชีของคุณ",
-        description: "บอกเราว่าคุณเป็นผู้ป่วยหรือสมาชิกทีมสนับสนุนเพื่อให้ Polaris ปรับตามคุณ",
-        roleLegend: "วันนี้ใครกำลังลงทะเบียน?",
+        description:
+          "เข้าร่วมชุมชนของเราเพื่อรับข้อมูลเชิงลึกและการสนับสนุนด้านสุขภาพส่วนบุคคล เริ่มต้นได้ฟรี",
+        roleLegend: "วันนี้คุณเข้าร่วมกับเราในฐานะอะไร?",
         roleHelper:
-          "เลือกบทบาทที่ใกล้เคียงที่สุด ทีมสนับสนุนรวมถึงครอบครัว เพื่อน และผู้เชี่ยวชาญด้านการดูแล",
+          "ข้อมูลนี้ช่วยให้เราปรับเปลี่ยนประสบการณ์ของคุณให้เป็นส่วนตัว 'ทีมสนับสนุน' รวมถึงครอบครัว เพื่อน และทุกคนที่ช่วยดูแล",
         roles: {
           patient: {
-            label: "ผู้ป่วยหรือครอบครัว",
-            description: "ฉันกำลังต่อสู้กับมะเร็งหรือช่วยครอบครัววางแผนการรักษา",
+            label: "ฉันเป็นผู้ป่วยหรือสมาชิกในครอบครัว",
+            description: "ฉันกำลังเดินทางด้านสุขภาพเพื่อตัวเองหรือคนที่คุณรัก",
           },
           caregiver_support: {
-            label: "ทีมสนับสนุน",
-            description:
-              "ฉันเป็นส่วนหนึ่งของทีมสนับสนุนผู้ป่วย ทั้งครอบครัว เพื่อน หรือผู้เชี่ยวชาญ",
+            label: "ฉันเป็นสมาชิกของทีมสนับสนุน",
+            description: "ฉันกำลังช่วยเหลือใครบางคนโดยการให้การดูแลและการสนับสนุน",
           },
         },
-        button: "สมัครสมาชิก",
-        buttonLoading: "กำลังสมัคร...",
+        button: "สร้างบัญชี",
+        buttonLoading: "กำลังสร้างบัญชี...",
         terms: {
-          template: "เมื่อดำเนินการต่อ ถือว่าคุณยอมรับ {terms} และ {privacy} ของเรา",
-          termsLabel: "ข้อกำหนดการใช้บริการ",
+          template: "การดำเนินการต่อแสดงว่าคุณยอมรับ {terms} และ {privacy} ของเรา",
+          termsLabel: "ข้อกำหนดในการให้บริการ",
           privacyLabel: "นโยบายความเป็นส่วนตัว",
         },
-        hasAccount: "มีบัญชีแล้ว?",
-        hasAccountCta: "เข้าสู่ระบบ",
+        hasAccount: "มีบัญชีอยู่แล้ว?",
+        hasAccountCta: "ลงชื่อเข้าใช้ที่นี่",
       },
       forgotPassword: {
-        title: "ลืมรหัสผ่าน?",
-        description: "กรอกอีเมลของคุณ เราจะส่งลิงก์รีเซ็ตให้",
-        placeholder: "กรอกอีเมล",
+        title: "ลืมรหัสผ่านของคุณ?",
+        description: "ไม่มีปัญหา ป้อนที่อยู่อีเมลของคุณด้านล่างแล้วเราจะส่งลิงก์เพื่อรีเซ็ตให้คุณ",
+        placeholder: "ป้อนที่อยู่อีเมลของคุณ",
         button: "ส่งลิงก์รีเซ็ต",
         buttonLoading: "กำลังส่ง...",
       },
       resetPassword: {
-        title: "รีเซ็ตรหัสผ่าน",
-        description: "กรุณากรอกรหัสผ่านใหม่ 8-32 ตัวอักษร",
+        title: "ตั้งรหัสผ่านใหม่",
+        description:
+          "สร้างรหัสผ่านใหม่ที่คาดเดายากสำหรับบัญชีของคุณ ต้องมีความยาวอย่างน้อย 8 ตัวอักษร",
         button: "รีเซ็ตรหัสผ่าน",
         buttonLoading: "กำลังรีเซ็ต...",
       },
       completeProfile: {
-        titleTemplate: "สวัสดี {name} มาปรับ Polaris ให้ตรงใจคุณ",
-        description: "บอกเราว่าคุณเป็นผู้ป่วยหรือทีมสนับสนุน เพื่อให้แดชบอร์ดเหมาะกับคุณ",
-        roleLegend: "เลือกบทบาทที่เหมาะกับคุณที่สุด",
-        roleHelper: "ทีมสนับสนุนรวมทุกคนที่ช่วยดูแล ทั้งครอบครัว เพื่อน และบุคลากรการแพทย์",
-        button: "บันทึกและดำเนินการต่อ",
-        buttonLoading: "กำลังอัปเดตบทบาท...",
+        titleTemplate: "ยินดีต้อนรับ {name}! มาตั้งค่าโปรไฟล์ของคุณกัน",
+        description:
+          "รายละเอียดเพิ่มเติมเล็กน้อยจะช่วยให้เราปรับแต่งประสบการณ์ของคุณและเชื่อมต่อคุณกับแหล่งข้อมูลที่เหมาะสม",
+        roleLegend: "บทบาทหลักของคุณคืออะไร?",
+        roleHelper:
+          "ข้อมูลนี้ช่วยให้เราเข้าใจว่าคุณจะใช้ Polaris อย่างไร คุณสามารถเปลี่ยนแปลงได้ตลอดเวลาในภายหลัง",
+        button: "กรอกโปรไฟล์ให้สมบูรณ์",
+        buttonLoading: "กำลังบันทึก...",
       },
     },
     notFound: {
-      message: "อุ๊ย! ไม่พบหน้า",
-      detail: "ดูเหมือนว่าหน้าที่คุณกำลังมองหาไม่มีอยู่หรืออาจถูกลบไปแล้ว",
+      message: "อุ๊ย! เราไม่พบหน้านั้น",
+      detail:
+        "ดูเหมือนว่าหน้าที่คุณกำลังมองหาไม่มีอยู่หรืออาจถูกย้ายไปแล้ว ให้เราช่วยคุณกลับไปที่เส้นทางที่ถูกต้อง",
     },
     todos: {
       title: "งาน",
@@ -14784,143 +14828,147 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
     },
     landing: {
       hero: {
-        badge: "Nghiên cứu & ghép thử nghiệm lâm sàng bằng AI",
-        title: "Làm chủ hành trình sức khỏe của bạn",
-        highlight: "AI hỗ trợ, bạn quyết định",
+        badge: "Hướng dẫn qua Nghiên cứu & Thử nghiệm lâm sàng",
+        title: "Tự tin điều hướng hành trình sức khỏe của bạn",
+        highlight:
+          "Hành trình của bạn, Quyết định của bạn, Sự hỗ trợ của chúng tôi",
         description:
-          "Polaris trao lại quyền chủ động cho bạn và gia đình. AI cung cấp insight sâu sắc mang tính cá nhân hóa để bạn đưa ra quyết định y tế với sự tự tin.",
-        primaryCta: "Bắt đầu miễn phí hôm nay",
-        secondaryCta: "Xem cách hoạt động",
+          "Polaris ở đây để hỗ trợ bạn và những người thân yêu của bạn. AI nhân ái của chúng tôi cung cấp những hiểu biết rõ ràng, được cá nhân hóa, giúp bạn đưa ra những quyết định sáng suốt và tự tin về sức khỏe của mình, trên mọi chặng đường.",
+        primaryCta: "Bắt đầu hành trình của bạn",
+        secondaryCta: "Tìm hiểu cách chúng tôi giúp đỡ",
         trustBadges: [
-          "Miễn phí khi bắt đầu",
+          "Luôn miễn phí để bắt đầu",
           "Không cần thẻ tín dụng",
-          "Bảo mật đạt chuẩn HIPAA",
+          "Quyền riêng tư của bạn là ưu tiên hàng đầu của chúng tôi",
         ],
       },
       patients: {
-        badge: "Dành cho bệnh nhân",
-        heading: "Chúng tôi giúp bạn tìm phương án điều trị tốt hơn",
+        badge: "Dành cho bệnh nhân & gia đình",
+        heading: "Cùng nhau khám phá các lựa chọn điều trị tốt hơn.",
         description:
-          "Kết hợp phân tích nghiên cứu bằng AI và sự hỗ trợ từ người thân, Polaris đồng hành cùng bạn từ lúc hiểu chẩn đoán cho đến khi tìm thấy thử nghiệm lâm sàng mang lại hy vọng.",
-        cta: "Bắt đầu với tư cách bệnh nhân",
+          "Bằng cách kết hợp phân tích AI tiên tiến với sự ấm áp của mạng lưới hỗ trợ của bạn, Polaris là đối tác của bạn từ việc hiểu chẩn đoán đến khám phá các thử nghiệm lâm sàng mang lại hy vọng mới.",
+        cta: "Bắt đầu hành trình bệnh nhân của bạn",
         features: {
           aiCompanion: {
-            title: "Trợ lý sức khỏe AI cá nhân",
+            title: "Người bạn đồng hành sức khỏe AI cá nhân của bạn",
             description:
-              "Trợ lý AI hiểu toàn bộ hồ sơ của bạn, phân tích nghiên cứu, giải thích kết quả xét nghiệm, chuẩn bị cho buổi khám và tìm ra liệu pháp cùng thử nghiệm phù hợp nhất.",
+              "Người bạn đồng hành AI của bạn ở đây để lắng nghe và hiểu câu chuyện sức khỏe đầy đủ của bạn. Nó giúp làm rõ nghiên cứu, giải thích kết quả xét nghiệm, chuẩn bị cho các cuộc hẹn và nhẹ nhàng hướng dẫn bạn đến các lựa chọn điều trị được cá nhân hóa và thử nghiệm lâm sàng.",
           },
           supportTeam: {
-            title: "Đội ngũ hỗ trợ luôn đồng hành",
+            title: "Vòng tròn hỗ trợ của bạn, luôn ở gần",
             description:
-              "Bạn không bao giờ đơn độc. Hãy mời gia đình, bạn bè cùng quản lý lịch hẹn, theo dõi điều trị và ra quyết định chung.",
+              "Bạn không bao giờ đơn độc trên hành trình này. Dễ dàng mời gia đình và bạn bè giúp bạn quản lý các cuộc hẹn, theo dõi tiến trình của bạn và cùng bạn đưa ra những quyết định quan trọng.",
           },
           documentHub: {
-            title: "Trung tâm tài liệu tập trung",
+            title: "Trung tâm tài liệu an toàn của bạn",
             description:
-              "Tải lên, sắp xếp và chia sẻ toàn bộ hồ sơ y tế an toàn. Kết quả xét nghiệm đến hình ảnh chẩn đoán đều được lưu trữ tại một nơi.",
+              "Một nơi an toàn và đơn giản để tải lên, sắp xếp và chia sẻ tài liệu y tế của bạn. Từ kết quả phòng thí nghiệm đến báo cáo hình ảnh, mọi thứ đều được sắp xếp và có thể truy cập bất cứ khi nào bạn cần.",
           },
         },
       },
       caregivers: {
-        badge: "Dành cho người chăm sóc",
-        heading: "Hỗ trợ người thân với sự an tâm",
+        badge: "Dành cho nhóm hỗ trợ của bạn",
+        heading:
+          "Hỗ trợ những người bạn yêu thương một cách rõ ràng và tự tin.",
         description:
-          "Dù bạn là thành viên gia đình hay bạn bè, Polaris cung cấp công cụ và thông tin để hỗ trợ tốt nhất.",
-        cta: "Tham gia đội hỗ trợ",
+          "Cho dù bạn là thành viên gia đình, bạn bè hay người chăm sóc chuyên nghiệp, Polaris cung cấp các công cụ và hiểu biết bạn cần để cung cấp sự hỗ trợ tốt nhất có thể.",
+        cta: "Tham gia nhóm hỗ trợ",
         features: {
           monitor: {
-            title: "Theo dõi nhiều bệnh nhân",
+            title: "Một cái nhìn rõ ràng về hành trình của họ",
             description:
-              "Bảng điều khiển hiển thị mọi bệnh nhân đã mời bạn. Nắm bắt tình trạng chỉ trong một cái nhìn, không cần gọi điện hay nhắn tin.",
+              "Một bảng điều khiển chung, duy nhất cho bạn thấy trạng thái của mọi bệnh nhân đã mời bạn, vì vậy bạn có thể cập nhật thông tin nhanh chóng mà không cần gọi điện hay nhắn tin.",
           },
           coordinate: {
             title: "Phối hợp chăm sóc liền mạch",
             description:
-              "Nhắn tin trực tiếp với bệnh nhân, nhận cập nhật về triệu chứng, thuốc men và lịch hẹn theo thời gian thực.",
+              "Giao tiếp trực tiếp và an toàn với bệnh nhân. Nhận thông tin cập nhật theo thời gian thực về các triệu chứng, thuốc men và các cuộc hẹn, tất cả ở cùng một nơi.",
           },
           assistant: {
-            title: "Trợ lý AI cho đội hỗ trợ",
+            title: "Một trợ lý AI cho nhóm của bạn",
             description:
-              "Nhận insight dựa trên dữ liệu, phân tích xu hướng và gợi ý chuẩn bị trước buổi khám để biết cần hỏi điều gì.",
+              "Nhận thông tin chi tiết dựa trên dữ liệu và phân tích xu hướng để chuẩn bị cho các cuộc hẹn với bác sĩ. Cảm thấy tự tin khi biết nên hỏi câu hỏi gì và cách hỗ trợ họ tốt nhất.",
           },
         },
       },
       howItWorks: {
-        heading: "Sẵn sàng trong vài phút",
+        heading: "Bắt đầu thật đơn giản",
         description:
-          "Không cần thiết lập phức tạp hay đào tạo dài. Đăng ký là có thể bắt đầu phối hợp chăm sóc ngay.",
+          "Không cần thiết lập hoặc đào tạo phức tạp. Chỉ cần một vài bước đơn giản để bắt đầu phối hợp chăm sóc.",
         steps: {
           create: {
             step: "1",
-            title: "Tạo tài khoản",
+            title: "Tạo tài khoản của bạn",
             description:
-              "Đăng ký với tư cách bệnh nhân hoặc thành viên hỗ trợ. Chỉ mất chưa đến 2 phút.",
+              "Đăng ký làm bệnh nhân hoặc thành viên nhóm hỗ trợ rất nhanh chóng và dễ dàng—chỉ mất chưa đầy hai phút.",
           },
           connect: {
             step: "2",
-            title: "Kết nối đội ngũ chăm sóc",
+            title: "Kết nối vòng tròn chăm sóc của bạn",
             description:
-              "Bệnh nhân mời gia đình, bạn bè. Đội hỗ trợ chỉ cần chấp nhận lời mời.",
+              "Bệnh nhân có thể mời gia đình, bạn bè hoặc người chăm sóc tham gia vòng tròn của họ. Các thành viên trong nhóm hỗ trợ chỉ cần chấp nhận lời mời để kết nối.",
           },
           manage: {
             step: "3",
-            title: "Quản lý sức khỏe cùng nhau",
+            title: "Cùng nhau quản lý hành trình sức khỏe của bạn",
             description:
-              "Tải tài liệu, theo dõi triệu chứng, nhắn tin an toàn và nhận insight từ AI.",
+              "Bắt đầu tải lên tài liệu, theo dõi các triệu chứng, nhắn tin an toàn và nhận những hiểu biết hữu ích do AI cung cấp.",
           },
         },
       },
       testimonials: {
-        heading: "Những câu chuyện có thật đầy hy vọng",
+        heading: "Những câu chuyện có thật về hy vọng và sự trao quyền",
         description:
-          "Bệnh nhân và gia đình tìm thấy lựa chọn mới nhờ phân tích nghiên cứu và ghép thử nghiệm lâm sàng bằng AI của Polaris.",
+          "Lắng nghe từ những bệnh nhân và gia đình đã tìm thấy những con đường mới phía trước với Polaris.",
         list: {
           sarah: {
             quote:
-              "Polaris đã giới thiệu cho tôi một thử nghiệm mà tự tôi sẽ không bao giờ tìm thấy. AI giải thích vì sao nó phù hợp với trường hợp của tôi và gia đình giúp tôi đưa ra quyết định. Chúng tôi có lại hy vọng.",
+              "Polaris đã tìm thấy một thử nghiệm lâm sàng mà tôi sẽ không bao giờ tự mình khám phá được. AI đã giúp tôi hiểu nó có thể giúp ích cho tình huống cụ thể của tôi như thế nào, và gia đình tôi đã ở đó để ủng hộ quyết định của tôi. Điều đó đã mang lại cho chúng tôi rất nhiều hy vọng.",
             author: "Sarah M.",
-            role: "Bệnh nhân ung thư",
+            role: "Bệnh nhân",
           },
           david: {
             quote:
-              "Phân tích AI phát hiện một hướng điều trị mới mà bác sĩ của mẹ tôi chưa đề cập. Chúng tôi mang theo đến buổi hẹn và kế hoạch điều trị đã thay đổi tích cực.",
+              "Phân tích của AI đã phát hiện ra một phương pháp điều trị mới mà bác sĩ của mẹ tôi chưa xem xét. Chúng tôi đã mang thông tin đến cuộc hẹn tiếp theo của bà, và điều đó đã dẫn đến một sự thay đổi tích cực trong kế hoạch điều trị của bà.",
             author: "David L.",
-            role: "Người hỗ trợ mẹ",
+            role: "Con trai & Người hỗ trợ",
           },
           jennifer: {
             quote:
-              "Mỗi tuần Polaris gửi những nghiên cứu mới nhất liên quan đến tình trạng của bố tôi. Chúng tôi yên tâm rằng mình không bỏ lỡ cơ hội điều trị quan trọng và bảng điều khiển giúp cả gia đình nắm thông tin cùng lúc.",
+              "Hàng tuần, Polaris cung cấp nghiên cứu mới nhất liên quan đến tình trạng của bố tôi. Chúng tôi cảm thấy được trao quyền nhiều hơn khi biết rằng chúng tôi không bỏ lỡ các lựa chọn có khả năng thay đổi cuộc sống. Bảng điều khiển giúp cả gia đình chúng tôi luôn cập nhật.",
             author: "Jennifer K.",
-            role: "Con gái & điều phối viên chăm sóc",
+            role: "Con gái & Điều phối viên chăm sóc",
           },
         },
       },
       cta: {
-        heading: "Khởi đầu hành trình điều trị tốt hơn ngay hôm nay",
+        heading:
+          "Bắt đầu hành trình của bạn hướng tới các lựa chọn điều trị tốt hơn ngay hôm nay.",
         description:
-          "Gia nhập cộng đồng bệnh nhân tìm thấy hy vọng mới qua nghiên cứu và ghép thử nghiệm lâm sàng dựa trên AI, cùng sự đồng hành của gia đình ở mỗi bước.",
-        primaryCta: "Bắt đầu miễn phí hôm nay",
-        secondaryCta: "Đăng nhập",
-        footnote: "Miễn phí • Không cần thẻ tín dụng • Hủy bất cứ lúc nào",
+          "Tham gia cộng đồng bệnh nhân tìm thấy hy vọng mới thông qua nghiên cứu do AI cung cấp và kết hợp thử nghiệm lâm sàng, tất cả trong khi được bao quanh bởi tình yêu và sự hỗ trợ của gia đình và bạn bè.",
+        primaryCta: "Bắt đầu hành trình của bạn miễn phí",
+        secondaryCta: "Đăng nhập vào tài khoản của bạn",
+        footnote:
+          "Miễn phí để bắt đầu • Không cần thẻ tín dụng • Bạn nắm quyền kiểm soát",
       },
       footer: {
         description:
-          "Hỗ trợ bệnh nhân điều hướng hành trình điều trị với nghiên cứu AI và sự đồng hành của người thân.",
+          "Giúp bạn và những người thân yêu của bạn điều hướng con đường đến sức khỏe tốt hơn với AI nhân ái và hỗ trợ cộng đồng.",
         product: {
           title: "Sản phẩm",
           links: {
-            patients: "Cho bệnh nhân",
-            support: "Cho đội hỗ trợ",
+            patients: "Dành cho bệnh nhân & gia đình",
+            support: "Dành cho nhóm hỗ trợ",
             features: "Tính năng",
-            pricing: "Giá",
+            pricing: "Giá cả",
           },
         },
         company: {
           title: "Công ty",
           links: {
-            about: "Giới thiệu",
-            privacy: "Quyền riêng tư",
-            terms: "Điều khoản",
+            about: "Về chúng tôi",
+            privacy: "Chính sách bảo mật",
+            terms: "Điều khoản dịch vụ",
             security: "Bảo mật",
           },
         },
@@ -14929,97 +14977,98 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
           links: {
             docs: "Tài liệu",
             help: "Trung tâm trợ giúp",
-            contact: "Liên hệ",
+            contact: "Liên hệ chúng tôi",
           },
         },
         legal:
-          "© {year} {app}. Xây dựng bằng Cloudflare Workers, Drizzle ORM và React Router.",
+          "© {year} {app}. Được xây dựng cẩn thận bằng Cloudflare Workers, Drizzle ORM và React Router.",
       },
     },
     auth: {
       common: {
         emailLabel: "Email",
         passwordLabel: "Mật khẩu",
-        nameLabel: "Họ tên",
+        nameLabel: "Họ và tên",
         newPasswordLabel: "Mật khẩu mới",
-        confirmPasswordLabel: "Xác nhận mật khẩu",
-        emailPlaceholder: "minh@example.com",
-        passwordPlaceholder: "••••••••••",
-        namePlaceholder: "Minh Trần",
+        confirmPasswordLabel: "Xác nhận mật khẩu mới",
+        emailPlaceholder: "your.email@example.com",
+        passwordPlaceholder: "Nhập mật khẩu của bạn",
+        namePlaceholder: "Nhập họ và tên của bạn",
         forgotPasswordLink: "Quên mật khẩu?",
-        backToSignIn: "← Quay lại đăng nhập",
+        backToSignIn: "Quay lại Đăng nhập",
         orContinue: "Hoặc tiếp tục với",
-        socialLoginWith: "Đăng nhập bằng {provider}",
+        socialLoginWith: "Tiếp tục với {provider}",
         sessionExpired:
-          "Phiên của bạn đã hết hạn cho thao tác quan trọng. Vui lòng đăng nhập lại.",
+          "Vì lý do bảo mật, phiên của bạn đã hết hạn. Vui lòng đăng nhập lại để tiếp tục.",
       },
       signIn: {
-        title: "Đăng nhập tài khoản",
-        description: "Chào mừng trở lại! Vui lòng đăng nhập để tiếp tục.",
+        title: "Chào mừng trở lại",
+        description: "Đăng nhập vào tài khoản của bạn để tiếp tục hành trình.",
         button: "Đăng nhập",
         buttonLoading: "Đang đăng nhập...",
         noAccount: "Chưa có tài khoản?",
-        noAccountCta: "Đăng ký",
+        noAccountCta: "Tạo ngay bây giờ",
       },
       signUp: {
         title: "Tạo tài khoản của bạn",
         description:
-          "Cho chúng tôi biết bạn là bệnh nhân hay thành viên hỗ trợ để Polaris tùy chỉnh phù hợp.",
-        roleLegend: "Hôm nay ai đăng ký?",
+          "Tham gia cộng đồng của chúng tôi để nhận được những hiểu biết và hỗ trợ sức khỏe được cá nhân hóa. Bắt đầu miễn phí.",
+        roleLegend: "Hôm nay bạn tham gia với tư cách nào?",
         roleHelper:
-          "Chọn vai trò phù hợp nhất. Đội hỗ trợ gồm gia đình, bạn bè hoặc chuyên gia chăm sóc.",
+          "Điều này giúp chúng tôi cá nhân hóa trải nghiệm của bạn. 'Nhóm hỗ trợ' bao gồm gia đình, bạn bè và bất kỳ ai giúp đỡ chăm sóc.",
         roles: {
           patient: {
-            label: "Bệnh nhân hoặc người thân",
+            label: "Tôi là Bệnh nhân hoặc Thành viên gia đình",
             description:
-              "Tôi đang sống chung với ung thư hoặc hỗ trợ gia đình quản lý điều trị.",
+              "Tôi đang điều hướng một hành trình sức khỏe cho bản thân hoặc người thân.",
           },
           caregiver_support: {
-            label: "Đội hỗ trợ",
+            label: "Tôi là Thành viên của Nhóm hỗ trợ",
             description:
-              "Tôi là một phần của mạng lưới hỗ trợ bệnh nhân — gia đình, bạn bè hoặc chuyên gia.",
+              "Tôi đang giúp đỡ ai đó bằng cách cung cấp sự chăm sóc và hỗ trợ.",
           },
         },
-        button: "Đăng ký",
-        buttonLoading: "Đang đăng ký...",
+        button: "Tạo tài khoản",
+        buttonLoading: "Đang tạo tài khoản...",
         terms: {
           template:
-            "Bằng việc tiếp tục, bạn đồng ý với {terms} và {privacy} của chúng tôi.",
+            "Bằng cách tiếp tục, bạn đồng ý với {terms} và {privacy} của chúng tôi.",
           termsLabel: "Điều khoản dịch vụ",
           privacyLabel: "Chính sách bảo mật",
         },
         hasAccount: "Đã có tài khoản?",
-        hasAccountCta: "Đăng nhập",
+        hasAccountCta: "Đăng nhập tại đây",
       },
       forgotPassword: {
         title: "Quên mật khẩu?",
         description:
-          "Nhập email của bạn và chúng tôi sẽ gửi liên kết đặt lại mật khẩu.",
-        placeholder: "Nhập email",
+          "Không vấn đề gì. Nhập địa chỉ email của bạn dưới đây và chúng tôi sẽ gửi cho bạn một liên kết để đặt lại.",
+        placeholder: "Nhập địa chỉ email của bạn",
         button: "Gửi liên kết đặt lại",
         buttonLoading: "Đang gửi...",
       },
       resetPassword: {
-        title: "Đặt lại mật khẩu",
-        description: "Nhập mật khẩu mới gồm 8–32 ký tự.",
+        title: "Đặt mật khẩu mới",
+        description:
+          "Tạo một mật khẩu mới, mạnh cho tài khoản của bạn. Mật khẩu phải có ít nhất 8 ký tự.",
         button: "Đặt lại mật khẩu",
         buttonLoading: "Đang đặt lại...",
       },
       completeProfile: {
-        titleTemplate: "Chào {name}, hãy cá nhân hóa Polaris",
+        titleTemplate: "Chào mừng, {name}! Hãy thiết lập hồ sơ của bạn.",
         description:
-          "Cho biết bạn là bệnh nhân hay đội hỗ trợ để chúng tôi điều chỉnh bảng điều khiển.",
-        roleLegend: "Chọn vai trò phù hợp nhất",
+          "Một vài chi tiết nữa sẽ giúp chúng tôi điều chỉnh trải nghiệm của bạn và kết nối bạn với các nguồn lực phù hợp.",
+        roleLegend: "Vai trò chính của bạn là gì?",
         roleHelper:
-          "Đội hỗ trợ gồm gia đình, bạn bè và chuyên gia y tế đang giúp bạn.",
-        button: "Lưu và tiếp tục",
-        buttonLoading: "Đang cập nhật vai trò...",
+          "Điều này giúp chúng tôi hiểu cách bạn sẽ sử dụng Polaris. Bạn luôn có thể thay đổi điều này sau.",
+        button: "Hoàn thành hồ sơ",
+        buttonLoading: "Đang lưu...",
       },
     },
     notFound: {
-      message: "Ôi! Không tìm thấy trang.",
+      message: "Ôi! Chúng tôi không thể tìm thấy trang đó.",
       detail:
-        "Có vẻ như trang bạn đang tìm kiếm không tồn tại hoặc có thể đã bị xóa.",
+        "Có vẻ như trang bạn đang tìm kiếm không tồn tại hoặc có thể đã bị di chuyển. Hãy để chúng tôi giúp bạn quay lại đúng hướng.",
     },
     todos: {
       title: "Nhiệm vụ",
@@ -16080,142 +16129,143 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
     },
     landing: {
       hero: {
-        badge: "أبحاث وتجارب سريرية مدعومة بالذكاء الاصطناعي",
-        title: "تحكم في رحلتك الصحية",
-        highlight: "مدعوم بالذكاء الاصطناعي وموجّه بك",
+        badge: "إرشادات من خلال الأبحاث والتجارب السريرية",
+        title: "تنقل في رحلتك الصحية بثقة",
+        highlight: "رحلتك، قراراتك، دعمنا",
         description:
-          "يعيد Polaris السيطرة إليك وإلى عائلتك. يقدم الذكاء الاصطناعي رؤى عميقة وشخصية لتتخذ قرارات صحية واثقة بدلًا من الاكتفاء بالاستجابة.",
-        primaryCta: "ابدأ مجانًا اليوم",
-        secondaryCta: "اكتشف كيف يعمل",
+          "بولاريس هنا لدعمك أنت وأحبائك. تقدم منظومة الذكاء الاصطناعي المتعاطفة لدينا رؤى واضحة وشخصية، مما يمكّنك من اتخاذ قرارات مستنيرة وواثقة بشأن صحتك، في كل خطوة على الطريق.",
+        primaryCta: "ابدأ رحلتk",
+        secondaryCta: "تعرف على كيفية مساعدتنا",
         trustBadges: [
-          "مجاني للبدء",
+          "البدء مجاني دائمًا",
           "لا حاجة لبطاقة ائتمان",
-          "أمان متوافق مع HIPAA",
+          "خصوصيتك هي أولويتنا القصوى",
         ],
       },
       patients: {
-        badge: "للمرضى",
-        heading: "نساعدك في العثور على خيارات علاج أفضل",
+        badge: "للمرضى والعائلات",
+        heading: "اكتشاف خيارات علاج أفضل معًا.",
         description:
-          "من خلال دمج تحليلات الأبحاث المتقدمة مع دعم أحبائك، يرافقك Polaris من فهم التشخيص إلى العثور على تجارب سريرية تمنح الأمل.",
-        cta: "ابدأ كمريض",
+          "من خلال الجمع بين تحليل الذكاء الاصطناعي المتقدم ودفء شبكة الدعم الخاصة بك، فإن بولاريس هو شريكك من فهم التشخيص إلى استكشاف التجارب السريرية التي تجلب أملًا جديدًا.",
+        cta: "ابدأ رحلة المريض الخاصة بك",
         features: {
           aiCompanion: {
-            title: "مرافق صحي ذكي شخصي",
+            title: "رفيقك الصحي الشخصي بالذكاء الاصطناعي",
             description:
-              "يفهم مساعد الذكاء الاصطناعي تاريخك الصحي بالكامل، ويحلل الأبحاث، ويشرح نتائج الفحوصات، ويجهزك للمواعيد، ويحدد العلاجات والتجارب الأكثر ملاءمة لك.",
+              "رفيقك في الذكاء الاصطناعي موجود هنا للاستماع وفهم قصة صحتك الكاملة. يساعد في توضيح الأبحاث وشرح نتائج الاختبارات وإعدادك للمواعيد وإرشادك بلطف نحو خيارات العلاج الشخصية والتجارب السريرية.",
           },
           supportTeam: {
-            title: "فريق دعم دائمًا معك",
+            title: "دائرة دعمك، قريبة دائمًا",
             description:
-              "لن تكون وحدك. ادعُ العائلة والأصدقاء للمساعدة في مواعيدك ومتابعة العلاج واتخاذ القرارات معًا.",
+              "أنت لست وحدك أبدًا في هذه الرحلة. قم بدعوة العائلة والأصدقاء بسهولة لمساعدتك في إدارة المواعيد وتتبع تقدمك واتخاذ القرارات المهمة معك معًا.",
           },
           documentHub: {
-            title: "مركز مستندات موحد",
+            title: "مركز المستندات الآمن الخاص بك",
             description:
-              "قم برفع وتنظيم ومشاركة جميع مستنداتك الطبية بأمان. نتائج المختبر والتصوير متاحة في مكان واحد.",
+              "مكان آمن وبسيط لتحميل وتنظيم ومشاركة مستنداتك الطبية. من نتائج المختبر إلى تقارير التصوير، يتم تنظيم كل شيء ويمكن الوصول إليه متى احتجت إليه.",
           },
         },
       },
       caregivers: {
-        badge: "لفرق الدعم",
-        heading: "ادعم من تحب بثقة",
+        badge: "لفريق الدعم الخاص بك",
+        heading: "ادعم من تحب بوضوح وثقة.",
         description:
-          "سواء كنت تعتني بعائلتك أو أصدقائك، يوفر لك Polaris الأدوات والرؤى لتقديم أفضل دعم ممكن.",
+          "سواء كنت فردًا من العائلة أو صديقًا أو مقدم رعاية محترفًا، يوفر بولاريس الأدوات والرؤى التي تحتاجها لتقديم أفضل دعم ممكن.",
         cta: "انضم إلى فريق الدعم",
         features: {
           monitor: {
-            title: "راقب عدة مرضى",
+            title: "نظرة واضحة على رحلتهم",
             description:
-              "يعرض لك لوحة التحكم جميع المرضى الذين دعوك. اطّلع على حالتهم فورًا دون مكالمات أو رسائل.",
+              "تُظهر لك لوحة معلومات واحدة مشتركة حالة كل مريض دعاك، حتى تتمكن من البقاء على اطلاع في لمحة دون الحاجة إلى الاتصال أو إرسال رسالة نصية.",
           },
           coordinate: {
-            title: "نسّق الرعاية بسهولة",
+            title: "تنسيق رعاية سلس",
             description:
-              "تواصل مباشرة مع المرضى وتلق تحديثات فورية حول الأعراض والأدوية والمواعيد.",
+              "تواصل بشكل مباشر وآمن مع المرضى. احصل على تحديثات في الوقت الفعلي حول الأعراض والأدوية والمواعيد، كل ذلك في مكان واحد.",
           },
           assistant: {
-            title: "مساعد ذكاء اصطناعي لفرق الدعم",
+            title: "مساعد ذكاء اصطناعي لفريقك",
             description:
-              "احصل على رؤى مدعومة بالبيانات وتحليلات للاتجاهات ونصائح للاستعداد للمواعيد لتعرف الأسئلة التي يجب طرحها.",
+              "احصل على رؤى تعتمد على البيانات وتحليل الاتجاهات للتحضير لزيارات الطبيب. اشعر بالثقة مع العلم بالأسئلة التي يجب طرحها وكيفية دعمهم على أفضل وجه.",
           },
         },
       },
       howItWorks: {
-        heading: "جاهز للاستخدام خلال دقائق",
+        heading: "البدء بسيط",
         description:
-          "لا إعدادات معقدة ولا تدريب طويل. سجل وابدأ تنسيق الرعاية فورًا.",
+          "لا حاجة إلى إعداد أو تدريب معقد. فقط بضع خطوات سهلة لبدء تنسيق الرعاية.",
         steps: {
           create: {
             step: "1",
             title: "أنشئ حسابك",
-            description: "سجل كمريض أو عضو فريق دعم في أقل من دقيقتين.",
+            description:
+              "التسجيل كمريض أو عضو في فريق الدعم سريع وسهل - يستغرق أقل من دقيقتين.",
           },
           connect: {
             step: "2",
-            title: "واصل فريق الرعاية",
+            title: "เชื่อมต่อแวดวงการดูแลของคุณ",
             description:
-              "يدعو المرضى أحباءهم، ويقبل أعضاء الفريق الدعوة ببساطة.",
+              "يمكن للمرضى دعوة العائلة أو الأصدقاء أو مقدمي الرعاية للانضمام إلى دائرتهم. يقبل أعضاء فريق الدعم ببساطة الدعوة للاتصال.",
           },
           manage: {
             step: "3",
-            title: "أدر الصحة معًا",
+            title: "إدارة رحلتك الصحية معًا",
             description:
-              "ارفع المستندات، تتبع الأعراض، تواصل بأمان، واحصل على رؤى مدعومة بالذكاء الاصطناعي.",
+              "ابدأ في تحميل المستندات وتتبع الأعراض والمراسلة الآمنة وتلقي رؤى مفيدة مدعومة بالذكاء الاصطناعي.",
           },
         },
       },
       testimonials: {
-        heading: "قصص حقيقية عن الأمل ونتائج أفضل",
+        heading: "قصص حقيقية عن الأمل والتمكين",
         description:
-          "مرضى وعائلات اكتشفوا خيارات علاج جديدة بفضل تحليلات الأبحاث ومطابقة التجارب السريرية في Polaris.",
+          "استمع إلى المرضى والعائلات الذين وجدوا مسارات جديدة للمضي قدمًا مع بولاريس.",
         list: {
           sarah: {
             quote:
-              "وفّر لي Polaris تجربة سريرية لم أكن لأجدها بمفردي. شرح الذكاء الاصطناعي كيف يمكن أن تناسب حالتي وساعدتني عائلتي في القرار. منحنا ذلك أملًا جديدًا.",
-            author: "Sarah M.",
-            role: "مريضة سرطان",
+              "وجد بولاريس تجربة سريرية لم أكن لأكتشفها بمفردي أبدًا. ساعدني الذكاء الاصطناعي على فهم كيف يمكن أن يساعد وضعي المحدد، وكانت عائلتي هناك لدعم قراري. لقد جلب لنا الكثير من الأمل.",
+            author: "سارة م.",
+            role: "مريض",
           },
           david: {
             quote:
-              "كشف التحليل بالذكاء الاصطناعي خطة علاج جديدة لم يذكرها طبيب والدتي بعد. شاركناها في الموعد وتغيّرت خطتها للأفضل.",
-            author: "David L.",
-            role: "يدعم والدته",
+              "كشف تحليل الذكاء الاصطناعي عن نهج علاجي جديد لم يفكر فيه طبيب والدتي. أحضرنا المعلومات إلى موعدها التالي، وأدى ذلك إلى تغيير إيجابي في خطة علاجها.",
+            author: "ديفيد ل.",
+            role: "ابن وداعم",
           },
           jennifer: {
             quote:
-              "يعرض لنا Polaris أسبوعيًا أحدث الأبحاث المتعلقة بحالة والدي. نشعر أننا لا نفوّت العلاجات المهمة ولوحة الدعم تُبقي العائلة بأكملها على اطلاع.",
-            author: "Jennifer K.",
+              "يقدم بولاريس كل أسبوع أحدث الأبحاث ذات الصلة بحالة والدي. نشعر بمزيد من القوة مع العلم أننا لا نفوت الخيارات التي قد تغير حياتنا. تبقينا لوحة المعلومات جميعًا على نفس الصفحة.",
+            author: "جينيفر ك.",
             role: "ابنة ومنسقة رعاية",
           },
         },
       },
       cta: {
-        heading: "ابدأ رحلتك نحو خيارات علاج أفضل اليوم",
+        heading: "ابدأ رحلتك نحو خيارات علاج أفضل اليوم.",
         description:
-          "انضم إلى المرضى الذين وجدوا أملًا جديدًا عبر تحليلات الأبحاث ومطابقة التجارب السريرية بالذكاء الاصطناعي، مع دعم أحبائهم في كل خطوة.",
-        primaryCta: "ابدأ مجانًا اليوم",
-        secondaryCta: "تسجيل الدخول",
-        footnote: "مجاني • لا حاجة لبطاقة • يمكن الإلغاء في أي وقت",
+          "انضم إلى مجتمع من المرضى يجدون أملًا جديدًا من خلال الأبحاث المدعومة بالذكاء الاصطناعي ومطابقة التجارب السريرية، كل ذلك بينما تكون محاطًا بحب ودعم العائلة والأصدقاء.",
+        primaryCta: "ابدأ رحلتك مجانًا",
+        secondaryCta: "تسجيل الدخول إلى حسابك",
+        footnote: "البدء مجاني • لا حاجة لبطاقة ائتمان • أنت المتحكم",
       },
       footer: {
         description:
-          "نساعد المرضى في توجيه رحلتهم العلاجية عبر الذكاء الاصطناعي ودعم العائلة.",
+          "مساعدتك أنت وأحبائك على التنقل في طريق menujuสุขภาพที่ดีขึ้นด้วย AI ที่มีความเห็นอกเห็นใจและการสนับสนุนจากชุมชน.",
         product: {
           title: "المنتج",
           links: {
-            patients: "للمرضى",
+            patients: "للمرضى والعائلات",
             support: "لفرق الدعم",
             features: "الميزات",
-            pricing: "الأسعار",
+            pricing: "التسعير",
           },
         },
         company: {
           title: "الشركة",
           links: {
-            about: "من نحن",
-            privacy: "الخصوصية",
-            terms: "الشروط",
+            about: "معلومات عنا",
+            privacy: "سياسة الخصوصية",
+            terms: "شروط الخدمة",
             security: "الأمان",
           },
         },
@@ -16228,90 +16278,92 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
           },
         },
         legal:
-          "© {year} {app}. تم بناؤه باستخدام Cloudflare Workers وDrizzle ORM وReact Router.",
+          "© {year} {app}. تم إنشاؤه بعناية باستخدام Cloudflare Workers و Drizzle ORM و React Router.",
       },
     },
     auth: {
       common: {
         emailLabel: "البريد الإلكتروني",
         passwordLabel: "كلمة المرور",
-        nameLabel: "الاسم",
+        nameLabel: "الاسم الكامل",
         newPasswordLabel: "كلمة المرور الجديدة",
-        confirmPasswordLabel: "تأكيد كلمة المرور",
-        emailPlaceholder: "ahmad@example.com",
-        passwordPlaceholder: "••••••••••",
-        namePlaceholder: "أحمد علي",
+        confirmPasswordLabel: "تأكيد كلمة المرور الجديدة",
+        emailPlaceholder: "your.email@example.com",
+        passwordPlaceholder: "أدخل كلمة المرور الخاصة بك",
+        namePlaceholder: "أدخل اسمك الكامل",
         forgotPasswordLink: "هل نسيت كلمة المرور؟",
-        backToSignIn: "← العودة لتسجيل الدخول",
+        backToSignIn: "العودة إلى تسجيل الدخول",
         orContinue: "أو المتابعة عبر",
-        socialLoginWith: "تسجيل الدخول بواسطة {provider}",
+        socialLoginWith: "متابعة باستخدام {provider}",
         sessionExpired:
-          "انتهت جلستك بسبب إجراء حساس. يرجى تسجيل الدخول مرة أخرى.",
+          "لأمانك، انتهت صلاحية جلستك. يرجى تسجيل الدخول مرة أخرى للمتابعة.",
       },
       signIn: {
-        title: "سجّل دخولك إلى حسابك",
-        description: "مرحبًا بعودتك! سجّل الدخول للمتابعة.",
+        title: "مرحبًا بعودتك",
+        description: "سجل الدخول إلى حسابك لمواصلة رحلتك.",
         button: "تسجيل الدخول",
         buttonLoading: "جارٍ تسجيل الدخول...",
-        noAccount: "لا تملك حسابًا؟",
-        noAccountCta: "أنشئ حسابًا",
+        noAccount: "ليس لديك حساب؟",
+        noAccountCta: "أنشئ واحدًا الآن",
       },
       signUp: {
         title: "أنشئ حسابك",
         description:
-          "أخبرنا إن كنت المريض أم ضمن فريق الدعم لنخصّص تجربة Polaris لك.",
-        roleLegend: "من يقوم بالتسجيل اليوم؟",
+          "انضم إلى مجتمعنا للحصول على رؤى صحية ودعم شخصي. البدء مجاني.",
+        roleLegend: "كيف تنضم إلينا اليوم؟",
         roleHelper:
-          "اختر الدور الأنسب لك. يشمل فريق الدعم العائلة والأصدقاء والمتخصصين في الرعاية.",
+          "يساعدنا هذا في تخصيص تجربتك. يشمل 'فريق الدعم' العائلة والأصدقاء وأي شخص يساعد في الرعاية.",
         roles: {
           patient: {
-            label: "مريض أو فرد من العائلة",
-            description:
-              "أعيش مع السرطان أو أساعد عائلتي في إدارة رحلة العلاج.",
+            label: "أنا مريض أو فرد من العائلة",
+            description: "أنا أتصفح رحلة صحية لنفسي أو لأحد أفراد أسرتي.",
           },
           caregiver_support: {
-            label: "فريق الدعم",
-            description:
-              "أنا جزء من شبكة دعم المريض: عائلة أو أصدقاء أو مختصون.",
+            label: "أنا عضو في فريق دعم",
+            description: "أنا أساعد شخصًا ما من خلال تقديم الرعاية والدعم.",
           },
         },
         button: "إنشاء حساب",
         buttonLoading: "جارٍ إنشاء الحساب...",
         terms: {
-          template: "بالمتابعة، فإنك توافق على {terms} و{privacy} الخاصة بنا.",
+          template:
+            "من خلال المتابعة، فإنك توافق على {terms} و {privacy} الخاصة بنا.",
           termsLabel: "شروط الخدمة",
           privacyLabel: "سياسة الخصوصية",
         },
-        hasAccount: "لديك حساب بالفعل؟",
-        hasAccountCta: "تسجيل الدخول",
+        hasAccount: "هل لديك حساب بالفعل؟",
+        hasAccountCta: "تسجيل الدخول هنا",
       },
       forgotPassword: {
         title: "هل نسيت كلمة المرور؟",
-        description: "أدخل بريدك الإلكتروني وسنرسل رابط إعادة التعيين.",
-        placeholder: "أدخل البريد الإلكتروني",
-        button: "إرسال الرابط",
+        description:
+          "لا مشكلة. أدخل عنوان بريدك الإلكتروني أدناه وسنرسل لك رابطًا لإعادة تعيينه.",
+        placeholder: "أدخل عنوان بريدك الإلكتروني",
+        button: "إرسال رابط إعادة التعيين",
         buttonLoading: "جارٍ الإرسال...",
       },
       resetPassword: {
-        title: "إعادة تعيين كلمة المرور",
-        description: "أدخل كلمة مرور جديدة تتكون من 8 إلى 32 حرفًا.",
-        button: "إعادة التعيين",
-        buttonLoading: "جارٍ التعيين...",
+        title: "تعيين كلمة مرور جديدة",
+        description:
+          "أنشئ كلمة مرور جديدة وقوية لحسابك. يجب أن تتكون من 8 أحرف على الأقل.",
+        button: "إعادة تعيين كلمة المرور",
+        buttonLoading: "جارٍ إعادة التعيين...",
       },
       completeProfile: {
-        titleTemplate: "مرحبًا {name}، لنجعل Polaris مناسبًا لك",
+        titleTemplate: "مرحبًا بك، {name}! لنقم بإعداد ملفك الشخصي.",
         description:
-          "أخبرنا إن كنت المريض أو ضمن فريق الدعم كي نخصص لوحة التحكم.",
-        roleLegend: "اختر الدور الأنسب لك",
+          "ستساعدنا بعض التفاصيل الإضافية على تخصيص تجربتك وربطك بالموارد المناسبة.",
+        roleLegend: "ما هو دورك الأساسي؟",
         roleHelper:
-          "يشمل فريق الدعم العائلة والأصدقاء والمهنيين الصحيين الموثوقين.",
-        button: "حفظ ومتابعة",
-        buttonLoading: "جارٍ تحديث الدور...",
+          "يساعدنا هذا على فهم كيفية استخدامك لـ Polaris. يمكنك دائمًا تغيير هذا لاحقًا.",
+        button: "إكمال الملف الشخصي",
+        buttonLoading: "جارٍ الحفظ...",
       },
     },
     notFound: {
-      message: "عفوًا! الصفحة غير موجودة.",
-      detail: "يبدو أن الصفحة التي تبحث عنها غير موجودة أو ربما تمت إزالتها.",
+      message: "عفوًا! لا يمكننا العثور على تلك الصفحة.",
+      detail:
+        "يبدو أن الصفحة التي تبحث عنها غير موجودة أو ربما تم نقلها. دعنا نعيدك إلى المسار الصحيح.",
     },
     todos: {
       title: "المهام",
