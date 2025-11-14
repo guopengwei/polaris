@@ -3,12 +3,13 @@ import {
   createDocumentQueueMessage,
   enqueueDocumentMessage,
 } from "@workers/shared/queues";
-import { and, eq } from "drizzle-orm";
+import { and, eq, like } from "drizzle-orm";
 import { db } from "~/lib/database/db.server";
 import {
   documentAuditEntries,
   documentProcessingJobs,
   documents,
+  patientContextSnapshots,
 } from "~/lib/database/schema";
 import {
   resolveGeminiIngestStrategy,
@@ -369,6 +370,17 @@ export async function deletePatientDocument({
   await env.R2.delete(record.storageKey).catch((error) => {
     console.warn("Failed to delete document binary", { documentId, error });
   });
+
+  // Delete patient context snapshots that reference this document
+  // The documentIds field is a JSON array stored as text, so we use LIKE to match
+  await db
+    .delete(patientContextSnapshots)
+    .where(
+      and(
+        eq(patientContextSnapshots.patientId, patientId),
+        like(patientContextSnapshots.documentIds, `%"${documentId}"%`),
+      ),
+    );
 
   await db
     .delete(documents)

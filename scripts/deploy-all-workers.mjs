@@ -13,7 +13,7 @@ const projectRoot = dirname(dirname(__filename));
  */
 function findWranglerConfigs() {
   const entries = readdirSync(projectRoot, { withFileTypes: true });
-  const priorityOrder = ["wrangler.jsonc", "wrangler.deep-search.jsonc"];
+  const priorityOrder = ["wrangler.guideline.jsonc", "wrangler.deep-search.jsonc", "wrangler.jsonc"];
   return entries
     .filter(
       (entry) =>

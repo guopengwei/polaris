@@ -25,6 +25,7 @@ import {
   SelectValue,
 } from "~/components/ui/select";
 import { useEmailNotifications } from "~/lib/hooks/use-email-notifications";
+import { useI18n, useTranslations } from "~/lib/i18n/context";
 
 interface NotificationHistoryProps {
   userId: string;
@@ -37,8 +38,12 @@ export function NotificationHistory({
   userId: _userId,
   className,
 }: NotificationHistoryProps) {
+  const { language } = useI18n();
   const [statusFilter, setStatusFilter] = useState<HistoryStatusFilter>("all");
   const [searchQuery, setSearchQuery] = useState("");
+  const t =
+    useTranslations().dashboard.settings?.pages.notifications?.components
+      ?.history;
 
   const { data, isLoading, error } = useEmailNotifications({
     status: statusFilter === "all" ? undefined : statusFilter,
@@ -75,9 +80,20 @@ export function NotificationHistory({
       cancelled: "outline" as const,
     };
 
+    const label =
+      status === "sent"
+        ? t?.filterSent ?? "Sent"
+        : status === "failed"
+          ? t?.filterFailed ?? "Failed"
+          : status === "pending"
+            ? t?.filterPending ?? "Pending"
+            : status === "cancelled"
+              ? t?.filterCancelled ?? "Cancelled"
+              : status.charAt(0).toUpperCase() + status.slice(1);
+
     return (
       <Badge variant={variants[status as keyof typeof variants] || "outline"}>
-        {status.charAt(0).toUpperCase() + status.slice(1)}
+        {label}
       </Badge>
     );
   };
@@ -86,16 +102,52 @@ export function NotificationHistory({
     return (
       <Card className={className}>
         <CardHeader>
-          <CardTitle className="text-red-600">Error</CardTitle>
+          <CardTitle className="text-red-600">
+            {t?.errorTitle ?? "Error"}
+          </CardTitle>
         </CardHeader>
         <CardContent>
           <p className="text-muted-foreground">
-            Failed to load notification history.
+            {t?.errorDescription ?? "Failed to load notification history."}
           </p>
         </CardContent>
       </Card>
     );
   }
+
+  const localeTag =
+    language === "en"
+      ? "en-US"
+      : language === "zh"
+        ? "zh-CN"
+        : language === "fr"
+          ? "fr-FR"
+          : language === "de"
+            ? "de-DE"
+            : language === "ja"
+              ? "ja-JP"
+              : language === "ko"
+                ? "ko-KR"
+                : language === "id"
+                  ? "id-ID"
+                  : language === "ms"
+                    ? "ms-MY"
+                    : language === "th"
+                      ? "th-TH"
+                      : language === "vi"
+                        ? "vi-VN"
+                        : language === "ar"
+                          ? "ar-SA"
+                          : "en-US";
+
+  const fmtDateTime = (date: Date) =>
+    new Intl.DateTimeFormat(localeTag, {
+      year: "numeric",
+      month: "short",
+      day: "numeric",
+      hour: "numeric",
+      minute: "2-digit",
+    }).format(date);
 
   return (
     <Card className={className}>
@@ -104,14 +156,18 @@ export function NotificationHistory({
           <div>
             <CardTitle className="flex items-center gap-2">
               <MailIcon className="h-5 w-5" />
-              Email History
+              {t?.headerTitle ?? "Email History"}
             </CardTitle>
             <CardDescription>
-              View your email notification history and delivery status
+              {t?.headerDescription ??
+                "View your email notification history and delivery status"}
             </CardDescription>
           </div>
           <div className="text-muted-foreground text-sm">
-            {data?.total || 0} total notifications
+            {(t?.totalTemplate ?? "{count} total notifications").replace(
+              "{count}",
+              String(data?.total || 0),
+            )}
           </div>
         </div>
       </CardHeader>
@@ -121,7 +177,7 @@ export function NotificationHistory({
         <div className="flex flex-col gap-3 sm:flex-row">
           <div className="flex-1">
             <Input
-              placeholder="Search notifications..."
+              placeholder={t?.searchPlaceholder ?? "Search notifications..."}
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
             />
@@ -133,14 +189,20 @@ export function NotificationHistory({
             }
           >
             <SelectTrigger className="w-full sm:w-48">
-              <SelectValue placeholder="Filter by status" />
+              <SelectValue
+                placeholder={t?.statusPlaceholder ?? "Filter by status"}
+              />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">All Status</SelectItem>
-              <SelectItem value="sent">Sent</SelectItem>
-              <SelectItem value="failed">Failed</SelectItem>
-              <SelectItem value="pending">Pending</SelectItem>
-              <SelectItem value="cancelled">Cancelled</SelectItem>
+              <SelectItem value="all">{t?.filterAll ?? "All Status"}</SelectItem>
+              <SelectItem value="sent">{t?.filterSent ?? "Sent"}</SelectItem>
+              <SelectItem value="failed">{t?.filterFailed ?? "Failed"}</SelectItem>
+              <SelectItem value="pending">
+                {t?.filterPending ?? "Pending"}
+              </SelectItem>
+              <SelectItem value="cancelled">
+                {t?.filterCancelled ?? "Cancelled"}
+              </SelectItem>
             </SelectContent>
           </Select>
         </div>
@@ -164,11 +226,12 @@ export function NotificationHistory({
         ) : filteredNotifications.length === 0 ? (
           <div className="py-12 text-center text-muted-foreground">
             <MailIcon className="mx-auto mb-4 h-12 w-12 opacity-50" />
-            <p>No notifications found</p>
+            <p>{t?.emptyTitle ?? "No notifications found"}</p>
             <p className="text-sm">
               {searchQuery || statusFilter !== "all"
-                ? "Try adjusting your filters"
-                : "You'll see your email notifications here once they're sent"}
+                ? t?.emptyAdjustFilters ?? "Try adjusting your filters"
+                : t?.emptyWillAppear ??
+                  "You'll see your email notifications here once they're sent"}
             </p>
           </div>
         ) : (
@@ -188,7 +251,7 @@ export function NotificationHistory({
         {data && data.notifications.length < data.total && (
           <div className="pt-4 text-center">
             <Button variant="outline" disabled>
-              Load More (Coming Soon)
+              {t?.loadMore ?? "Load More (Coming Soon)"}
             </Button>
           </div>
         )}
@@ -217,10 +280,45 @@ function NotificationItem({
   getStatusBadge,
 }: NotificationItemProps) {
   const [isExpanded, setIsExpanded] = useState(false);
+  const t =
+    useTranslations().dashboard.settings?.pages.notifications?.components
+      ?.history;
+  const { language } = useI18n();
+
+  const localeTag =
+    language === "en"
+      ? "en-US"
+      : language === "zh"
+        ? "zh-CN"
+        : language === "fr"
+          ? "fr-FR"
+          : language === "de"
+            ? "de-DE"
+            : language === "ja"
+              ? "ja-JP"
+              : language === "ko"
+                ? "ko-KR"
+                : language === "id"
+                  ? "id-ID"
+                  : language === "ms"
+                    ? "ms-MY"
+                    : language === "th"
+                      ? "th-TH"
+                      : language === "vi"
+                        ? "vi-VN"
+                        : language === "ar"
+                          ? "ar-SA"
+                          : "en-US";
 
   const formatDate = (dateString: string) => {
     try {
-      return format(parseISO(dateString), "MMM d, yyyy 'at' h:mm a");
+      return new Intl.DateTimeFormat(localeTag, {
+        year: "numeric",
+        month: "short",
+        day: "numeric",
+        hour: "numeric",
+        minute: "2-digit",
+      }).format(parseISO(dateString));
     } catch {
       return dateString;
     }
@@ -236,12 +334,20 @@ function NotificationItem({
             {getStatusBadge(notification.status)}
           </div>
           <div className="flex flex-col gap-2 text-muted-foreground text-sm sm:flex-row sm:items-center">
-            <span>To: {notification.to}</span>
+            <span>
+              {(t?.item.toPrefix ?? "To: ") + notification.to}
+            </span>
             <span>•</span>
             <span>
               {notification.sentAt
-                ? `Sent ${formatDate(notification.sentAt)}`
-                : `Created ${formatDate(notification.createdAt)}`}
+                ? (t?.item.sentTemplate ?? "Sent {date}").replace(
+                    "{date}",
+                    formatDate(notification.sentAt),
+                  )
+                : (t?.item.createdTemplate ?? "Created {date}").replace(
+                    "{date}",
+                    formatDate(notification.createdAt),
+                  )}
             </span>
           </div>
         </div>
@@ -250,22 +356,27 @@ function NotificationItem({
           size="sm"
           onClick={() => setIsExpanded(!isExpanded)}
         >
-          {isExpanded ? "Show Less" : "Show More"}
+          {isExpanded
+            ? t?.item.showLess ?? "Show Less"
+            : t?.item.showMore ?? "Show More"}
         </Button>
       </div>
 
       {isExpanded && (
         <div className="space-y-2 border-t pt-3">
           <div className="text-sm">
-            <strong>Notification ID:</strong> {notification.id}
+            <strong>{t?.item.idLabel ?? "Notification ID:"}</strong>{" "}
+            {notification.id}
           </div>
           {notification.lastError && (
             <div className="text-red-600 text-sm">
-              <strong>Error:</strong> {notification.lastError}
+              <strong>{t?.item.errorLabel ?? "Error:"}</strong>{" "}
+              {notification.lastError}
             </div>
           )}
           <div className="text-muted-foreground text-sm">
-            <strong>Template:</strong> {notification.id.split("-")[0]}
+            <strong>{t?.item.templateLabel ?? "Template:"}</strong>{" "}
+            {notification.id.split("-")[0]}
           </div>
         </div>
       )}

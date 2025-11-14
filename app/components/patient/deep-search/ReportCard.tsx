@@ -4,19 +4,13 @@ import {
   type StatusBadgeProps,
 } from "~/components/ui/status-badge";
 import type { DeepSearchReportSummary } from "~/lib/services/deep-search-worker.server";
+import { useTranslations } from "~/lib/i18n/context";
 import { cn } from "~/lib/utils";
 
 type ReportCardProps = {
   report: DeepSearchReportSummary;
   isActive?: boolean;
   onSelect?: (reportId: string) => void;
-};
-
-const STATUS_LABELS: Record<string, string> = {
-  queued: "Queued",
-  processing: "Processing",
-  completed: "Completed",
-  failed: "Failed",
 };
 
 const KNOWN_STATUSES = ["queued", "processing", "completed", "failed"] as const;
@@ -26,12 +20,20 @@ export function DeepSearchReportCard({
   isActive,
   onSelect,
 }: ReportCardProps) {
+  const t = useTranslations().dashboard.deepSearch;
+  const statusLabels: Record<string, string> =
+    t?.reportCard?.status ?? {
+      queued: "Queued",
+      processing: "Processing",
+      completed: "Completed",
+      failed: "Failed",
+    };
   const completedLabel = report.completedAt
     ? formatDistanceToNowStrict(new Date(report.completedAt), {
         addSuffix: true,
       })
-    : "In progress";
-  const statusLabel = STATUS_LABELS[report.status] ?? report.status;
+    : t?.reportCard?.inProgress ?? "In progress";
+  const statusLabel = statusLabels[report.status] ?? report.status;
   const badgeStatus: StatusBadgeProps["status"] = KNOWN_STATUSES.includes(
     report.status as (typeof KNOWN_STATUSES)[number],
   )
@@ -64,11 +66,16 @@ export function DeepSearchReportCard({
         {report.userQuery}
       </p>
       <div className="mt-3 flex items-center justify-between text-muted-foreground text-xs">
-        <span>{report.citationCount} citations</span>
+        <span>
+          {report.citationCount} {t?.reportCard?.citationsLabel ?? "citations"}
+        </span>
         <span>
           {report.status === "completed"
-            ? "Report ready"
-            : `Round progress ${Math.min(report.totalRounds, 3)} / 3`}
+            ? t?.reportCard?.readyLabel ?? "Report ready"
+            : (t?.reportCard?.roundProgressTemplate ??
+                "Round progress {done} / {total}")
+                .replace("{done}", String(Math.min(report.totalRounds, 3)))
+                .replace("{total}", "3")}
         </span>
       </div>
     </button>

@@ -36,6 +36,13 @@
       "when": 1763010000000,
       "tag": "0004_guideline_analysis",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1763089261314,
+      "tag": "0005_cascade_delete_document_data",
+      "breakpoints": true
     }
   ]
 }

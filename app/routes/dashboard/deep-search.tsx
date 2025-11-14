@@ -14,6 +14,7 @@ import {
 } from "react-router";
 import { toast } from "sonner";
 
+import { useTranslations } from "~/lib/i18n/context";
 import { DeepSearchReportCard } from "~/components/patient/deep-search/ReportCard";
 import { DeepSearchReportViewer } from "~/components/patient/deep-search/ReportViewer";
 import { DeepSearchSearchForm } from "~/components/patient/deep-search/SearchForm";
@@ -58,8 +59,8 @@ type ActionResult = {
 export const meta: MetaFunction = () => [{ title: "Deep Search · Polaris" }];
 
 export const handle = {
-  breadcrumb: () => ({
-    label: "Deep Search",
+  breadcrumb: (t: (key: string) => string) => ({
+    label: t("dashboard.deepSearch.breadcrumb"),
     to: DEEP_SEARCH_ROUTE,
   }),
 };
@@ -131,6 +132,7 @@ export default function DeepSearchDashboardPage() {
   const fetcher = useFetcher<typeof action>();
   const navigate = useNavigate();
   const revalidator = useRevalidator();
+  const t = useTranslations().dashboard.deepSearch;
   const wasSubmitting = useRef(false);
 
   useEffect(() => {
@@ -138,7 +140,8 @@ export default function DeepSearchDashboardPage() {
     if (wasSubmitting.current && !isSubmitting && fetcher.data) {
       if (fetcher.data.success) {
         toast.success(
-          "Deep Search queued. We’ll notify you when it completes.",
+          t?.newSearch.toastSuccess ??
+            "Deep Search queued. We’ll notify you when it completes.",
         );
         revalidator.revalidate();
         if (fetcher.data.reportId) {
@@ -147,11 +150,11 @@ export default function DeepSearchDashboardPage() {
           });
         }
       } else if (fetcher.data.error) {
-        toast.error(fetcher.data.error);
+        toast.error(t?.newSearch.toastError ?? fetcher.data.error);
       }
     }
     wasSubmitting.current = isSubmitting;
-  }, [fetcher.state, fetcher.data, navigate, revalidator]);
+  }, [fetcher.state, fetcher.data, navigate, revalidator, t]);
 
   const handleSelectReport = (reportId: string) => {
     navigate(`${DEEP_SEARCH_ROUTE}?reportId=${reportId}`);
@@ -180,23 +183,77 @@ export default function DeepSearchDashboardPage() {
     <div className="space-y-8">
       <div className="space-y-2">
         <h1 className="font-semibold text-3xl tracking-tight">
-          Deep Search Research
+          {t?.pageTitle ?? "Deep Search Research"}
         </h1>
         <p className="text-muted-foreground">
-          Run an iterative Gemini + Google Search workflow to surface fresh
-          treatment options, clinical evidence, and citations tuned to your
-          profile.
+          {t?.pageDescription ??
+            "Run an iterative Gemini + Google Search workflow to surface fresh treatment options, clinical evidence, and citations tuned to your profile."}
         </p>
       </div>
 
       <div className="grid gap-6 lg:grid-cols-[360px,1fr]">
-        <div className="space-y-4">
+        {/* Mobile: Show form and results inline, previous searches at bottom */}
+        <div className="space-y-4 lg:hidden">
           <Card>
             <CardHeader>
-              <CardTitle>Start a new search</CardTitle>
+              <CardTitle>
+                {t?.newSearch.title ?? "Start a new search"}
+              </CardTitle>
               <CardDescription>
-                Describe the clinical question or decision you&apos;re
-                exploring.
+                {t?.newSearch.description ??
+                  "Describe the clinical question or decision you're exploring."}
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <DeepSearchSearchForm fetcher={fetcher} />
+            </CardContent>
+          </Card>
+
+          <DeepSearchReportViewer
+            report={viewerProps.report}
+            rounds={viewerProps.rounds}
+            citations={viewerProps.citations}
+          />
+
+          {!emptyState && (
+            <Card>
+              <CardHeader>
+                <CardTitle>
+                  {t?.previousSearches.title ?? "Previous searches"}
+                </CardTitle>
+                <CardDescription>
+                  {t?.previousSearches.description ??
+                    "Tap a report to view its full results."}
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <ScrollArea className="h-[300px] pr-2">
+                  <div className="space-y-3">
+                    {reports.map((report) => (
+                      <DeepSearchReportCard
+                        key={report.id}
+                        report={report}
+                        isActive={report.id === selectedReportId}
+                        onSelect={handleSelectReport}
+                      />
+                    ))}
+                  </div>
+                </ScrollArea>
+              </CardContent>
+            </Card>
+          )}
+        </div>
+
+        {/* Desktop: Original sidebar layout */}
+        <div className="hidden space-y-4 lg:block">
+          <Card>
+            <CardHeader>
+              <CardTitle>
+                {t?.newSearch.title ?? "Start a new search"}
+              </CardTitle>
+              <CardDescription>
+                {t?.newSearch.description ??
+                  "Describe the clinical question or decision you're exploring."}
               </CardDescription>
             </CardHeader>
             <CardContent>
@@ -206,16 +263,19 @@ export default function DeepSearchDashboardPage() {
 
           <Card className="h-full">
             <CardHeader>
-              <CardTitle>Previous searches</CardTitle>
+              <CardTitle>
+                {t?.previousSearches.title ?? "Previous searches"}
+              </CardTitle>
               <CardDescription>
-                Select a report to see full results, round breakdown, and
-                references.
+                {t?.previousSearches.description ??
+                  "Select a report to see full results, round breakdown, and references."}
               </CardDescription>
             </CardHeader>
             <CardContent className="flex h-full flex-col">
               {emptyState ? (
                 <p className="text-muted-foreground text-sm">
-                  No searches yet. Start your first Deep Search above.
+                  {t?.previousSearches.empty ??
+                    "No searches yet. Start your first Deep Search above."}
                 </p>
               ) : (
                 <ScrollArea className="h-[380px] pr-2">
@@ -235,7 +295,7 @@ export default function DeepSearchDashboardPage() {
           </Card>
         </div>
 
-        <div className="space-y-4">
+        <div className="hidden space-y-4 lg:block">
           <DeepSearchReportViewer
             report={viewerProps.report}
             rounds={viewerProps.rounds}
@@ -246,8 +306,8 @@ export default function DeepSearchDashboardPage() {
 
       <Separator />
       <p className="text-muted-foreground text-xs">
-        Deep Search currently runs three automated research rounds. Results are
-        not a substitute for medical advice.
+        {t?.reportViewer.disclaimer ??
+          "Deep Search currently runs three automated research rounds. Results are not a substitute for medical advice."}
       </p>
     </div>
   );

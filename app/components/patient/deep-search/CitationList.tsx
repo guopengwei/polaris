@@ -1,6 +1,7 @@
 import { ExternalLinkIcon } from "lucide-react";
 
 import type { DeepSearchCitationDetails } from "~/lib/services/deep-search-worker.server";
+import { useTranslations } from "~/lib/i18n/context";
 import { cn } from "~/lib/utils";
 
 type CitationListProps = {
@@ -12,10 +13,12 @@ export function DeepSearchCitationList({
   citations,
   className,
 }: CitationListProps) {
+  const t = useTranslations().dashboard.deepSearch;
   if (citations.length === 0) {
     return (
       <p className={cn("text-muted-foreground", "text-sm", className)}>
-        Citations will appear here once at least one round completes.
+        {t?.citations?.empty ??
+          "Citations will appear here once at least one round completes."}
       </p>
     );
   }
@@ -37,10 +40,14 @@ export function DeepSearchCitationList({
             {(citation.publicationDate || citation.accessedAt) && (
               <p>
                 {citation.publicationDate &&
-                  `Published ${citation.publicationDate}`}
+                  `${t?.citations?.publishedPrefix ?? "Published "}${
+                    citation.publicationDate
+                  }`}
                 {citation.publicationDate && citation.accessedAt && " · "}
                 {citation.accessedAt &&
-                  `Accessed ${new Date(citation.accessedAt).toLocaleDateString()}`}
+                  `${t?.citations?.accessedPrefix ?? "Accessed "}${new Date(
+                    citation.accessedAt,
+                  ).toLocaleDateString()}`}
               </p>
             )}
           </div>
@@ -51,7 +58,7 @@ export function DeepSearchCitationList({
               rel="noreferrer"
               className="inline-flex items-center gap-1 font-medium text-primary text-xs underline-offset-2 hover:underline"
             >
-              View source
+              {t?.citations?.viewSource ?? "View source"}
               <ExternalLinkIcon className="size-3.5" aria-hidden />
             </a>
           )}

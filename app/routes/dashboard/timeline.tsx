@@ -29,6 +29,7 @@ import {
   CardHeader,
   CardTitle,
 } from "~/components/ui/card";
+import { PullToRefresh } from "~/components/ui/pull-to-refresh";
 import { Label } from "~/components/ui/label";
 import {
   Select,
@@ -77,7 +78,8 @@ export default function TimelineRoute({
   const t = useTranslations().dashboard.timeline;
   if (!t) throw new Error("Timeline translations not found");
   return (
-    <Card>
+    <PullToRefresh>
+      <Card>
       <CardHeader>
         <CardTitle className="flex items-center gap-2 text-xl">
           <CalendarIcon className="size-5" /> {t.pageTitle}
@@ -94,6 +96,7 @@ export default function TimelineRoute({
         </Suspense>
       </CardContent>
     </Card>
+    </PullToRefresh>
   );
 }
 
@@ -189,13 +192,13 @@ function TimelineView({ events }: { events: PatientTimelineEvent[] }) {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-        <div className="flex flex-wrap items-center gap-3">
+      <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between lg:gap-4">
+        <div className="flex flex-wrap items-center gap-2 md:gap-3">
           <Label htmlFor={filterSelectId} className="sr-only">
             {t.filters.label}
           </Label>
           <Select value={eventType} onValueChange={setEventType}>
-            <SelectTrigger id={filterSelectId} className="w-60">
+            <SelectTrigger id={filterSelectId} className="w-full max-w-60 sm:w-60">
               <SelectValue placeholder={t.filters.placeholder} />
             </SelectTrigger>
             <SelectContent>
@@ -216,17 +219,20 @@ function TimelineView({ events }: { events: PatientTimelineEvent[] }) {
             variant={viewMode === "enhanced" ? "default" : "outline"}
             size="sm"
             onClick={() => setViewMode("enhanced")}
-            className="gap-2"
+            className="min-h-9 gap-2"
           >
             <ActivityIcon className="size-4" aria-hidden />
-            {t.views.enhanced}
+            <span className="hidden sm:inline">{t.views.enhanced}</span>
+            <span className="sm:hidden">Enhanced</span>
           </Button>
           <Button
             variant={viewMode === "classic" ? "default" : "outline"}
             size="sm"
             onClick={() => setViewMode("classic")}
+            className="min-h-9"
           >
-            {t.views.classic}
+            <span className="hidden sm:inline">{t.views.classic}</span>
+            <span className="sm:hidden">Classic</span>
           </Button>
           <p className="text-muted-foreground text-sm">
             {t.showingCount
@@ -239,19 +245,21 @@ function TimelineView({ events }: { events: PatientTimelineEvent[] }) {
             variant="outline"
             size="sm"
             onClick={handlePrint}
-            className="gap-2"
+            className="min-h-9 gap-2"
           >
             <PrinterIcon className="size-4" aria-hidden />
-            {t.actions.print}
+            <span className="hidden sm:inline">{t.actions.print}</span>
+            <span className="sm:hidden">Print</span>
           </Button>
           <Button
             variant="outline"
             size="sm"
             onClick={exportCsv}
-            className="gap-2"
+            className="min-h-9 gap-2"
           >
             <DownloadIcon className="size-4" aria-hidden />
-            {t.actions.exportCsv}
+            <span className="hidden sm:inline">{t.actions.exportCsv}</span>
+            <span className="sm:hidden">Export</span>
           </Button>
         </div>
       </div>
@@ -292,7 +300,7 @@ function TimelineGroupedList({ groups }: { groups: TimelineGroup[] }) {
             <CalendarRangeIcon className="size-4" aria-hidden />
             {group.label}
           </h3>
-          <ol className="relative space-y-6 border-border/60 border-s pl-6">
+          <ol className="relative space-y-4 border-border/60 border-s pl-4 md:space-y-6 md:pl-6">
             {group.events.map((event) => (
               <TimelineEventItem key={event.id} event={event} />
             ))}
@@ -312,10 +320,10 @@ function TimelineEventItem({ event }: { event: PatientTimelineEvent }) {
 
   return (
     <li className="group">
-      <span className="absolute left-[-0.6rem] mt-1 flex size-3 rounded-full border border-background bg-primary" />
-      <div className="rounded-lg border border-border/60 bg-muted/40 p-4 transition group-hover:border-primary/60">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div>
+      <span className="absolute left-[-0.5rem] mt-1 flex size-3 rounded-full border-2 border-background bg-primary md:left-[-0.6rem]" />
+      <div className="rounded-lg border border-border/60 bg-muted/40 p-3 transition group-hover:border-primary/60 md:p-4">
+        <div className="flex flex-col gap-2 md:flex-row md:items-center md:justify-between md:gap-3">
+          <div className="min-w-0 flex-1">
             <p className="font-semibold text-sm">{event.title}</p>
             <p className="text-muted-foreground text-xs capitalize">
               {formatEventType(event.eventType)}
@@ -326,7 +334,7 @@ function TimelineEventItem({ event }: { event: PatientTimelineEvent }) {
             {formattedDate}
           </time>
         </div>
-        <p className="mt-3 text-muted-foreground text-sm leading-relaxed">
+        <p className="mt-2 text-muted-foreground text-sm leading-relaxed md:mt-3">
           {event.description}
         </p>
         {event.documentId && (

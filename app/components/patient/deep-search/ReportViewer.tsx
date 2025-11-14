@@ -20,6 +20,7 @@ import type {
   DeepSearchReportView,
   DeepSearchRoundDetails,
 } from "~/lib/services/deep-search-worker.server";
+import { useTranslations } from "~/lib/i18n/context";
 import { DeepSearchCitationList } from "./CitationList";
 import { RoundBreakdown } from "./RoundBreakdown";
 
@@ -36,18 +37,22 @@ export function DeepSearchReportViewer({
   rounds,
   citations,
 }: ReportViewerProps) {
+  const t = useTranslations().dashboard.deepSearch;
   if (!report) {
     return (
       <Card>
         <CardHeader>
-          <CardTitle>Deep Search report</CardTitle>
+          <CardTitle>
+            {t?.reportViewer.emptyTitle ?? "Deep Search report"}
+          </CardTitle>
           <CardDescription>
-            Select a previous search to review results.
+            {t?.reportViewer.emptyDescription ??
+              "Select a previous search to review results."}
           </CardDescription>
         </CardHeader>
         <CardContent className="text-muted-foreground text-sm">
-          Start a new deep search to generate a tailored research report with
-          inline citations.
+          {t?.reportViewer.emptyHelper ??
+            "Start a new deep search to generate a tailored research report with inline citations."}
         </CardContent>
       </Card>
     );
@@ -71,7 +76,9 @@ export function DeepSearchReportViewer({
         <CardHeader className="space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="space-y-1">
-              <CardTitle className="text-2xl">Gemini Deep Search</CardTitle>
+              <CardTitle className="text-2xl">
+                {t?.reportViewer.headerTitle ?? "Gemini Deep Search"}
+              </CardTitle>
               <CardDescription className="text-sm">
                 {report.userQuery}
               </CardDescription>
@@ -84,10 +91,10 @@ export function DeepSearchReportViewer({
                 }
               >
                 {report.status === "completed"
-                  ? "Completed"
+                  ? t?.reportViewer.status?.completed ?? "Completed"
                   : report.status === "failed"
-                    ? "Failed"
-                    : "Researching"}
+                    ? t?.reportViewer.status?.failed ?? "Failed"
+                    : t?.reportViewer.status?.researching ?? "Researching"}
               </StatusBadge>
               <Badge variant="outline">
                 <SparklesIcon className="mr-1 size-3.5" aria-hidden />
@@ -97,7 +104,9 @@ export function DeepSearchReportViewer({
           </div>
           <div className="space-y-2">
             <div className="flex items-center justify-between font-medium text-muted-foreground text-xs">
-              <span>Round progress</span>
+              <span>
+                {t?.reportViewer.progressLabel ?? "Round progress"}
+              </span>
               <span>
                 {completedRounds}/{totalRounds}
               </span>
@@ -109,26 +118,35 @@ export function DeepSearchReportViewer({
 
       <Card>
         <CardHeader>
-          <CardTitle>Patient context</CardTitle>
+          <CardTitle>
+            {t?.reportViewer.patientContext?.title ?? "Patient context"}
+          </CardTitle>
           <CardDescription>
-            Snapshot + biomarkers shared with the research worker.
+            {t?.reportViewer.patientContext?.description ??
+              "Snapshot + biomarkers shared with the research worker."}
           </CardDescription>
         </CardHeader>
         <CardContent className="grid gap-4 md:grid-cols-2">
           <div className="rounded-lg border border-border/60 bg-muted/40 p-4 text-sm leading-relaxed">
             <p className="font-semibold text-muted-foreground text-xs uppercase tracking-wide">
-              Context snapshot
+              {t?.reportViewer.patientContext?.contextTitle ??
+                "Context snapshot"}
             </p>
             <p className="mt-2 text-foreground">
-              {report.contextSummary ?? "No context snapshot available."}
+              {report.contextSummary ??
+                t?.reportViewer.patientContext?.contextEmpty ??
+                "No context snapshot available."}
             </p>
           </div>
           <div className="rounded-lg border border-border/60 bg-muted/40 p-4 text-sm leading-relaxed">
             <p className="font-semibold text-muted-foreground text-xs uppercase tracking-wide">
-              Biomarker summary
+              {t?.reportViewer.patientContext?.biomarkerTitle ??
+                "Biomarker summary"}
             </p>
             <p className="mt-2 whitespace-pre-line text-foreground">
-              {report.biomarkerContext ?? "No biomarker data provided."}
+              {report.biomarkerContext ??
+                t?.reportViewer.patientContext?.biomarkerEmpty ??
+                "No biomarker data provided."}
             </p>
           </div>
         </CardContent>
@@ -136,16 +154,19 @@ export function DeepSearchReportViewer({
 
       <Card>
         <CardHeader>
-          <CardTitle>Research rounds</CardTitle>
+          <CardTitle>
+            {t?.reportViewer.rounds?.title ?? "Research rounds"}
+          </CardTitle>
           <CardDescription>
-            Each round builds on the previous one to surface higher-quality
-            evidence.
+            {t?.reportViewer.rounds?.description ??
+              "Each round builds on the previous one to surface higher-quality evidence."}
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
           {rounds.length === 0 && (
             <p className="text-muted-foreground text-sm">
-              Awaiting the first round results…
+              {t?.reportViewer.rounds?.awaitingFirst ??
+                "Awaiting the first round results…"}
             </p>
           )}
           {rounds.map((round, index) => (
@@ -157,7 +178,9 @@ export function DeepSearchReportViewer({
           ))}
           {rounds.length < totalRounds && (
             <p className="text-muted-foreground text-xs">
-              {totalRounds - rounds.length} round(s) still queued.
+              {(t?.reportViewer.rounds?.queuedTemplate ??
+                "{count} round(s) still queued."
+              ).replace("{count}", String(totalRounds - rounds.length))}
             </p>
           )}
         </CardContent>
@@ -165,10 +188,12 @@ export function DeepSearchReportViewer({
 
       <Card>
         <CardHeader>
-          <CardTitle>Main report</CardTitle>
+          <CardTitle>
+            {t?.reportViewer.mainReport?.title ?? "Main report"}
+          </CardTitle>
           <CardDescription>
-            Markdown export generated after all rounds finish. Includes inline
-            citations.
+            {t?.reportViewer.mainReport?.description ??
+              "Markdown export generated after all rounds finish. Includes inline citations."}
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -178,7 +203,8 @@ export function DeepSearchReportViewer({
               <Skeleton className="h-4 w-full" />
               <Skeleton className="h-4 w-11/12" />
               <p className="text-muted-foreground text-sm">
-                Final report will appear once all rounds are complete.
+                {t?.reportViewer.mainReport?.pending ??
+                  "Final report will appear once all rounds are complete."}
               </p>
             </div>
           ) : (
@@ -191,9 +217,12 @@ export function DeepSearchReportViewer({
 
       <Card>
         <CardHeader>
-          <CardTitle>References</CardTitle>
+          <CardTitle>
+            {t?.reportViewer.references?.title ?? "References"}
+          </CardTitle>
           <CardDescription>
-            Inline citations map to the source list below.
+            {t?.reportViewer.references?.description ??
+              "Inline citations map to the source list below."}
           </CardDescription>
         </CardHeader>
         <CardContent>

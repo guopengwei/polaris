@@ -15,6 +15,7 @@ import {
   CollapsibleTrigger,
 } from "~/components/ui/collapsible";
 import type { DeepSearchRoundDetails } from "~/lib/services/deep-search-worker.server";
+import { useTranslations } from "~/lib/i18n/context";
 import { cn } from "~/lib/utils";
 
 type RoundBreakdownProps = {
@@ -24,17 +25,24 @@ type RoundBreakdownProps = {
 
 export function RoundBreakdown({ round, defaultOpen }: RoundBreakdownProps) {
   const [open, setOpen] = useState(Boolean(defaultOpen));
+  const t = useTranslations().dashboard.deepSearch;
+  const tv = t?.reportViewer;
 
   return (
     <Card className="border-border/60">
       <Collapsible open={open} onOpenChange={setOpen}>
         <CardHeader className="space-y-1">
           <div className="flex items-center gap-2">
-            <Badge variant="outline">Round {round.roundNumber}</Badge>
+            <Badge variant="outline">
+              {(tv?.rounds?.badgeTemplate ?? "Round {n}").replace(
+                "{n}",
+                String(round.roundNumber),
+              )}
+            </Badge>
             <span className="text-muted-foreground text-xs">
               {round.completedAt
                 ? new Date(round.completedAt).toLocaleString()
-                : "In progress"}
+                : tv?.rounds?.inProgress ?? "In progress"}
             </span>
           </div>
           <div className="flex items-center justify-between gap-4">
@@ -53,12 +61,15 @@ export function RoundBreakdown({ round, defaultOpen }: RoundBreakdownProps) {
                   )}
                   aria-hidden
                 />
-                <span className="sr-only">Toggle round details</span>
+                <span className="sr-only">
+                  {tv?.rounds?.toggleDetails ?? "Toggle round details"}
+                </span>
               </button>
             </CollapsibleTrigger>
           </div>
           <CardDescription className="text-xs">
-            Query: <span className="font-medium">{round.queryUsed}</span>
+            {(tv?.rounds?.queryPrefix ?? "Query:") + " "}
+            <span className="font-medium">{round.queryUsed}</span>
           </CardDescription>
         </CardHeader>
         <CollapsibleContent>
@@ -66,7 +77,7 @@ export function RoundBreakdown({ round, defaultOpen }: RoundBreakdownProps) {
             {round.keyFindings.length > 0 && (
               <section className="space-y-2">
                 <p className="font-semibold text-muted-foreground text-xs uppercase tracking-wide">
-                  Key findings
+                  {tv?.rounds?.keyFindings ?? "Key findings"}
                 </p>
                 <ul className="space-y-2 text-muted-foreground text-sm leading-relaxed">
                   {round.keyFindings.map((finding) => {
@@ -102,7 +113,7 @@ export function RoundBreakdown({ round, defaultOpen }: RoundBreakdownProps) {
             {round.recommendations.length > 0 && (
               <section className="space-y-2">
                 <p className="font-semibold text-muted-foreground text-xs uppercase tracking-wide">
-                  Suggested next steps
+                  {tv?.rounds?.recommendationsTitle ?? "Suggested next steps"}
                 </p>
                 <ul className="space-y-2 text-muted-foreground text-sm">
                   {round.recommendations.map((rec) => {

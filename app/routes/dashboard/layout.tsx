@@ -7,6 +7,7 @@ import { data, href, Outlet } from "react-router";
 import { CaregiverSidebar } from "~/components/caregiver/layout/sidebar";
 import { PatientHeader } from "~/components/patient/layout/header";
 import { PatientSidebar } from "~/components/patient/layout/sidebar";
+import { BottomNavigation } from "~/components/ui/bottom-navigation";
 import { SidebarInset, SidebarProvider } from "~/components/ui/sidebar";
 import { isCaregiverRole } from "~/lib/constants/roles";
 import { db } from "~/lib/database/db.server";
@@ -148,10 +149,11 @@ export default function DashboardLayout({ loaderData }: Route.ComponentProps) {
           quickActions={quickActions}
         />
         <div className="flex flex-1 flex-col bg-muted/10">
-          <div className="flex w-full flex-1 flex-col gap-8 px-4 py-8 sm:px-8 lg:px-12 xl:px-16">
+          <div className="flex w-full flex-1 flex-col gap-8 px-4 py-8 pb-20 sm:px-8 md:pb-8 lg:px-12 xl:px-16">
             <Outlet />
           </div>
         </div>
+        <BottomNavigation />
       </SidebarInset>
     </SidebarProvider>
   );
