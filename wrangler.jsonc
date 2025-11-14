@@ -59,7 +59,8 @@
     { "binding": "API_SERVICE", "service": "polaris-api" },
     { "binding": "DOC_SERVICE", "service": "polaris-doc" },
     { "binding": "AI_SERVICE", "service": "polaris-ai" },
-    { "binding": "GUIDELINE_SERVICE", "service": "polaris-guideline" }
+    { "binding": "GUIDELINE_SERVICE", "service": "polaris-guideline" },
+    { "binding": "DEEP_SEARCH_SERVICE", "service": "polaris-deep-search" }
   ],
 
   // Cloudflare Queues configuration.
@@ -67,7 +68,8 @@
     "producers": [
       { "queue": "polaris-documents", "binding": "DOCUMENT_QUEUE" },
       { "queue": "polaris-ai-tasks", "binding": "AI_QUEUE" },
-      { "queue": "polaris-payments", "binding": "PAYMENT_QUEUE" }
+      { "queue": "polaris-payments", "binding": "PAYMENT_QUEUE" },
+      { "queue": "polaris-deep-search-tasks", "binding": "DEEP_SEARCH_QUEUE" }
     ]
   },
 

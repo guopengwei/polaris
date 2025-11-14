@@ -13,6 +13,7 @@ const projectRoot = dirname(dirname(__filename));
  */
 function findWranglerConfigs() {
   const entries = readdirSync(projectRoot, { withFileTypes: true });
+  const priorityOrder = ["wrangler.jsonc", "wrangler.deep-search.jsonc"];
   return entries
     .filter(
       (entry) =>
@@ -23,9 +24,13 @@ function findWranglerConfigs() {
     )
     .map((entry) => entry.name)
     .sort((a, b) => {
-      // Deploy main wrangler.jsonc first
-      if (a === "wrangler.jsonc") return -1;
-      if (b === "wrangler.jsonc") return 1;
+      const indexA = priorityOrder.indexOf(a);
+      const indexB = priorityOrder.indexOf(b);
+      if (indexA !== -1 || indexB !== -1) {
+        if (indexA === -1) return 1;
+        if (indexB === -1) return -1;
+        return indexA - indexB;
+      }
       return a.localeCompare(b);
     });
 }

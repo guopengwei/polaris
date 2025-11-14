@@ -710,6 +710,90 @@ export const aiTaskOutputs = sqliteTable(
   (table) => [index("ai_task_outputs_artifact_idx").on(table.artifactType)],
 );
 
+export const deepSearchReports = sqliteTable(
+  "deep_search_reports",
+  {
+    id: text("id").primaryKey(),
+    patientId: text("patient_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    patientSnapshotId: text("patient_snapshot_id").references(
+      () => patientContextSnapshots.id,
+      { onDelete: "set null" },
+    ),
+    userQuery: text("user_query").notNull(),
+    status: text("status", {
+      enum: ["queued", "processing", "completed", "failed"],
+    })
+      .notNull()
+      .default("queued"),
+    totalRounds: integer("total_rounds").notNull().default(3),
+    biomarkerContext: text("biomarker_context"),
+    fullReport: text("full_report"),
+    citationCount: integer("citation_count").notNull().default(0),
+    model: text("model").notNull().default("gemini-2.5-flash"),
+    metadata: text("metadata"),
+    startedAt: integer("started_at", { mode: "timestamp" }),
+    completedAt: integer("completed_at", { mode: "timestamp" }),
+    createdAt: integer("created_at", { mode: "timestamp" }).notNull(),
+    updatedAt: integer("updated_at", { mode: "timestamp" }).notNull(),
+  },
+  (table) => [
+    index("deep_search_reports_patient_idx").on(table.patientId),
+    index("deep_search_reports_status_idx").on(table.status),
+  ],
+);
+
+export const deepSearchRounds = sqliteTable(
+  "deep_search_rounds",
+  {
+    id: text("id").primaryKey(),
+    reportId: text("report_id")
+      .notNull()
+      .references(() => deepSearchReports.id, { onDelete: "cascade" }),
+    roundNumber: integer("round_number").notNull(),
+    queryUsed: text("query_used").notNull(),
+    searchResults: text("search_results"),
+    findingsSummary: text("findings_summary"),
+    sourceCount: integer("source_count").notNull().default(0),
+    completedAt: integer("completed_at", { mode: "timestamp" }),
+    createdAt: integer("created_at", { mode: "timestamp" }).notNull(),
+    updatedAt: integer("updated_at", { mode: "timestamp" }).notNull(),
+  },
+  (table) => [
+    uniqueIndex("deep_search_round_unique").on(
+      table.reportId,
+      table.roundNumber,
+    ),
+    index("deep_search_round_report_idx").on(table.reportId),
+  ],
+);
+
+export const deepSearchCitations = sqliteTable(
+  "deep_search_citations",
+  {
+    id: text("id").primaryKey(),
+    reportId: text("report_id")
+      .notNull()
+      .references(() => deepSearchReports.id, { onDelete: "cascade" }),
+    citationKey: text("citation_key").notNull(),
+    sourceTitle: text("source_title"),
+    sourceUrl: text("source_url"),
+    publicationDate: text("publication_date"),
+    authors: text("authors"),
+    accessedAt: integer("accessed_at", { mode: "timestamp" }),
+    createdAt: integer("created_at", { mode: "timestamp" }).notNull(),
+    updatedAt: integer("updated_at", { mode: "timestamp" }).notNull(),
+  },
+  (table) => [
+    uniqueIndex("deep_search_citation_unique").on(
+      table.reportId,
+      table.citationKey,
+    ),
+    index("deep_search_citation_report_idx").on(table.reportId),
+  ],
+);
+
 // ---------------------------------------------------------------------------
 // Patient experience: timeline, biomarkers, self-reports
 // ---------------------------------------------------------------------------
