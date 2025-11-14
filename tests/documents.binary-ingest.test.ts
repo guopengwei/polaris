@@ -103,8 +103,7 @@ describe("document worker binary ingest", () => {
       sourceType: "upload",
       storageKey,
       checksum,
-      
-      
+
       contentType: "application/pdf",
       sizeBytes: payload.byteLength,
       status: "pending",
@@ -131,8 +130,7 @@ describe("document worker binary ingest", () => {
       traceId: randomUUID(),
       payload: JSON.stringify({
         checksum,
-      
-        
+
         contentType: "application/pdf",
         ingestStrategy: "gemini_pdf",
       }),
@@ -149,8 +147,7 @@ describe("document worker binary ingest", () => {
       storageKey,
       checksum,
       checksumAlgorithm: "sha256",
-      
-      
+
       contentType: "application/pdf",
       sizeBytes: payload.byteLength,
       ingestStrategy: "gemini_pdf",
@@ -282,8 +279,7 @@ describe("document worker binary ingest", () => {
       sourceType: "upload",
       storageKey,
       checksum,
-      
-      
+
       contentType: "image/png",
       sizeBytes: payload.byteLength,
       status: "pending",
@@ -310,8 +306,7 @@ describe("document worker binary ingest", () => {
       traceId: randomUUID(),
       payload: JSON.stringify({
         checksum,
-      
-        
+
         contentType: "image/png",
         ingestStrategy: "gemini_image",
       }),
@@ -328,8 +323,7 @@ describe("document worker binary ingest", () => {
       storageKey,
       checksum,
       checksumAlgorithm: "sha256",
-      
-      
+
       contentType: "image/png",
       sizeBytes: payload.byteLength,
       ingestStrategy: "gemini_image",
@@ -416,8 +410,7 @@ describe("document worker binary ingest", () => {
       sourceType: "upload",
       storageKey,
       checksum,
-      
-      
+
       contentType: "application/pdf",
       sizeBytes: payload.byteLength,
       status: "pending",
@@ -444,8 +437,7 @@ describe("document worker binary ingest", () => {
       traceId: randomUUID(),
       payload: JSON.stringify({
         checksum,
-      
-        
+
         contentType: "application/pdf",
         ingestStrategy: "gemini_pdf",
       }),
@@ -462,8 +454,7 @@ describe("document worker binary ingest", () => {
       storageKey,
       checksum,
       checksumAlgorithm: "sha256",
-      
-      
+
       contentType: "application/pdf",
       sizeBytes: payload.byteLength,
       ingestStrategy: "gemini_pdf",
