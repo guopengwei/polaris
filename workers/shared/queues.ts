@@ -58,6 +58,24 @@ export const paymentQueueMessageSchema = z.object({
 
 export type PaymentQueueMessage = z.infer<typeof paymentQueueMessageSchema>;
 
+export const deepSearchQueueMessageSchema = z.object({
+  version: z.literal(1),
+  reportId: z.string().min(8),
+  patientId: z.string().min(8),
+  userQuery: z.string().min(3),
+  totalRounds: z.number().int().min(1).max(5).default(3),
+  snapshotId: z.string().min(8).optional(),
+  contextSummary: z.string().optional(),
+  biomarkerContext: z.string().optional(),
+  traceId: z.string().min(8),
+  queuedAt: z.number().int().nonnegative(),
+  metadata: z.record(z.unknown()).optional(),
+});
+
+export type DeepSearchQueueMessage = z.infer<
+  typeof deepSearchQueueMessageSchema
+>;
+
 const QUEUE_MESSAGE_VERSION = 1 as const;
 
 export function createDocumentQueueMessage(
@@ -116,6 +134,26 @@ export function createPaymentQueueMessage(
   });
 }
 
+export function createDeepSearchQueueMessage(
+  input: Omit<
+    DeepSearchQueueMessage,
+    "version" | "queuedAt" | "traceId" | "totalRounds"
+  > & {
+    readonly traceId?: string;
+    readonly queuedAt?: number;
+    readonly totalRounds?: number;
+    readonly metadata?: Record<string, unknown>;
+  },
+): DeepSearchQueueMessage {
+  return deepSearchQueueMessageSchema.parse({
+    version: QUEUE_MESSAGE_VERSION,
+    traceId: input.traceId ?? crypto.randomUUID(),
+    queuedAt: input.queuedAt ?? Date.now(),
+    totalRounds: input.totalRounds ?? 3,
+    ...input,
+  });
+}
+
 export function assertDocumentMessage(body: unknown): DocumentQueueMessage {
   return documentQueueMessageSchema.parse(body);
 }
@@ -132,6 +170,10 @@ export function assertReminderQueueMessage(
 
 export function assertPaymentQueueMessage(body: unknown): PaymentQueueMessage {
   return paymentQueueMessageSchema.parse(body);
+}
+
+export function assertDeepSearchMessage(body: unknown): DeepSearchQueueMessage {
+  return deepSearchQueueMessageSchema.parse(body);
 }
 
 export async function enqueueDocumentMessage(
@@ -166,6 +208,13 @@ export async function enqueueReminderMessage(
 export async function enqueuePaymentMessage(
   queue: Queue,
   message: PaymentQueueMessage,
+): Promise<void> {
+  await queue.send(message);
+}
+
+export async function enqueueDeepSearchMessage(
+  queue: Queue,
+  message: DeepSearchQueueMessage,
 ): Promise<void> {
   await queue.send(message);
 }

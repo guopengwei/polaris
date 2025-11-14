@@ -1,0 +1,354 @@
+import {
+  createDeepSearchQueueMessage,
+  enqueueDeepSearchMessage,
+} from "@workers/shared/queues";
+import { and, asc, desc, eq } from "drizzle-orm";
+import {
+  DEEP_SEARCH_MODEL,
+  MAX_DEEP_SEARCH_ROUNDS,
+} from "~/lib/constants/deep-search";
+import { db } from "~/lib/database/db.server";
+import {
+  biomarkerResults,
+  deepSearchCitations,
+  deepSearchReports,
+  deepSearchRounds,
+  patientContextSnapshots,
+} from "~/lib/database/schema";
+
+type EnvWithDeepSearchWorker = Env & {
+  DEEP_SEARCH_QUEUE?: Queue;
+  DEEP_SEARCH_SERVICE?: Fetcher;
+};
+
+export type DeepSearchReportSummary = {
+  id: string;
+  userQuery: string;
+  status: string;
+  totalRounds: number;
+  citationCount: number;
+  model: string;
+  startedAt: string | null;
+  completedAt: string | null;
+  createdAt: string;
+  updatedAt: string;
+};
+
+export type DeepSearchRoundDetails = {
+  id: string;
+  roundNumber: number;
+  queryUsed: string;
+  summary: string;
+  keyFindings: Array<{
+    statement: string;
+    rationale?: string;
+    focus?: string;
+    citationKeys: string[];
+  }>;
+  recommendations: Array<{
+    action: string;
+    citationKeys: string[];
+  }>;
+  sourceCount: number;
+  completedAt: string | null;
+};
+
+export type DeepSearchCitationDetails = {
+  id: string;
+  citationKey: string;
+  title: string;
+  url: string | null;
+  authors: string[];
+  publicationDate: string | null;
+  accessedAt: string | null;
+};
+
+export type DeepSearchReportView = {
+  report: DeepSearchReportSummary & {
+    biomarkerContext: string | null;
+    patientSnapshotId: string | null;
+    contextSummary: string | null;
+    fullReport: string | null;
+    metadata: Record<string, unknown> | null;
+  };
+  rounds: DeepSearchRoundDetails[];
+  citations: DeepSearchCitationDetails[];
+};
+
+export type DeepSearchContext = {
+  snapshotId: string | null;
+  contextSummary: string;
+  biomarkerContext: string;
+};
+
+export async function listDeepSearchReports(
+  patientId: string,
+  { limit = 25 }: { limit?: number } = {},
+): Promise<DeepSearchReportSummary[]> {
+  const rows = await db.query.deepSearchReports.findMany({
+    where: eq(deepSearchReports.patientId, patientId),
+    orderBy: (table, { desc: orderDesc }) => [orderDesc(table.createdAt)],
+    limit,
+  });
+
+  return rows.map((row) => ({
+    id: row.id,
+    userQuery: row.userQuery,
+    status: row.status,
+    totalRounds: row.totalRounds,
+    citationCount: row.citationCount,
+    model: row.model,
+    startedAt: toIsoString(row.startedAt),
+    completedAt: toIsoString(row.completedAt),
+    createdAt: toIsoString(row.createdAt) ?? new Date().toISOString(),
+    updatedAt: toIsoString(row.updatedAt) ?? new Date().toISOString(),
+  }));
+}
+
+export async function getDeepSearchReport(
+  patientId: string,
+  reportId: string,
+): Promise<DeepSearchReportView | null> {
+  const report = await db.query.deepSearchReports.findFirst({
+    where: and(
+      eq(deepSearchReports.id, reportId),
+      eq(deepSearchReports.patientId, patientId),
+    ),
+  });
+
+  if (!report) {
+    return null;
+  }
+
+  const [roundRows, citationRows, snapshot] = await Promise.all([
+    db
+      .select()
+      .from(deepSearchRounds)
+      .where(eq(deepSearchRounds.reportId, reportId))
+      .orderBy(asc(deepSearchRounds.roundNumber)),
+    db
+      .select()
+      .from(deepSearchCitations)
+      .where(eq(deepSearchCitations.reportId, reportId))
+      .orderBy(asc(deepSearchCitations.citationKey)),
+    report.patientSnapshotId
+      ? db.query.patientContextSnapshots.findFirst({
+          where: eq(patientContextSnapshots.id, report.patientSnapshotId),
+        })
+      : Promise.resolve(null),
+  ]);
+
+  return {
+    report: {
+      id: report.id,
+      userQuery: report.userQuery,
+      status: report.status,
+      totalRounds: report.totalRounds,
+      citationCount: report.citationCount,
+      model: report.model,
+      startedAt: toIsoString(report.startedAt),
+      completedAt: toIsoString(report.completedAt),
+      createdAt: toIsoString(report.createdAt) ?? new Date().toISOString(),
+      updatedAt: toIsoString(report.updatedAt) ?? new Date().toISOString(),
+      biomarkerContext: report.biomarkerContext,
+      patientSnapshotId: report.patientSnapshotId,
+      contextSummary: snapshot?.summary ?? null,
+      fullReport: report.fullReport,
+      metadata: safeJson(report.metadata),
+    },
+    rounds: roundRows.map((round) => {
+      const artifacts = parseRoundArtifacts(round.searchResults);
+      return {
+        id: round.id,
+        roundNumber: round.roundNumber,
+        queryUsed: round.queryUsed,
+        summary: round.findingsSummary ?? "",
+        keyFindings: artifacts.keyFindings,
+        recommendations: artifacts.recommendations,
+        sourceCount: round.sourceCount,
+        completedAt: toIsoString(round.completedAt),
+      };
+    }),
+    citations: citationRows.map((citation) => ({
+      id: citation.id,
+      citationKey: citation.citationKey,
+      title: citation.sourceTitle ?? "Untitled source",
+      url: citation.sourceUrl,
+      authors: parseAuthors(citation.authors),
+      publicationDate: citation.publicationDate,
+      accessedAt: toIsoString(citation.accessedAt),
+    })),
+  };
+}
+
+export async function triggerDeepSearch(
+  env: EnvWithDeepSearchWorker,
+  input: {
+    patientId: string;
+    requestedBy: string;
+    userQuery: string;
+    totalRounds?: number;
+    context?: DeepSearchContext;
+  },
+): Promise<{ reportId: string }> {
+  const queue = env.DEEP_SEARCH_QUEUE;
+  if (!queue) {
+    throw new Error("DEEP_SEARCH_QUEUE binding is not configured");
+  }
+
+  const context =
+    input.context ?? (await buildDeepSearchContext(input.patientId));
+  const totalRounds = clampRounds(input.totalRounds);
+  const now = new Date();
+  const reportId = crypto.randomUUID();
+
+  await db.insert(deepSearchReports).values({
+    id: reportId,
+    patientId: input.patientId,
+    patientSnapshotId: context.snapshotId,
+    userQuery: input.userQuery,
+    status: "queued",
+    totalRounds,
+    biomarkerContext: context.biomarkerContext,
+    citationCount: 0,
+    model: DEEP_SEARCH_MODEL,
+    metadata: JSON.stringify({
+      requestedBy: input.requestedBy,
+      queuedAt: now.toISOString(),
+    }),
+    createdAt: now,
+    updatedAt: now,
+  });
+
+  const message = createDeepSearchQueueMessage({
+    reportId,
+    patientId: input.patientId,
+    userQuery: input.userQuery,
+    totalRounds,
+    snapshotId: context.snapshotId ?? undefined,
+    contextSummary: context.contextSummary,
+    biomarkerContext: context.biomarkerContext,
+  });
+
+  await enqueueDeepSearchMessage(queue, message);
+  return { reportId };
+}
+
+export async function buildDeepSearchContext(
+  patientId: string,
+  { biomarkerLimit = 6 }: { biomarkerLimit?: number } = {},
+): Promise<DeepSearchContext> {
+  const [snapshot] = await db
+    .select()
+    .from(patientContextSnapshots)
+    .where(eq(patientContextSnapshots.patientId, patientId))
+    .orderBy(desc(patientContextSnapshots.generatedAt))
+    .limit(1);
+
+  const biomarkers = await db.query.biomarkerResults.findMany({
+    where: eq(biomarkerResults.patientId, patientId),
+    orderBy: (table, { desc: orderDesc }) => [
+      orderDesc(table.observedAt),
+      orderDesc(table.createdAt),
+    ],
+    limit: biomarkerLimit,
+  });
+
+  return {
+    snapshotId: snapshot?.id ?? null,
+    contextSummary:
+      snapshot?.summary ??
+      "No longitudinal patient summary captured. Include key history manually.",
+    biomarkerContext:
+      biomarkers.length > 0
+        ? formatBiomarkerSummary(biomarkers)
+        : "Recent biomarkers unavailable.",
+  };
+}
+
+function formatBiomarkerSummary(
+  rows: (typeof biomarkerResults.$inferSelect)[],
+): string {
+  return rows
+    .map((row) => {
+      const unit = row.unit ? ` ${row.unit}` : "";
+      const flag = row.isFlagged ? " ⚠️" : "";
+      return `${row.biomarker}: ${row.value}${unit}${flag} (observed ${row.observedAt})`;
+    })
+    .join("\n");
+}
+
+function clampRounds(value: number | undefined): number {
+  if (!value || Number.isNaN(value)) {
+    return MAX_DEEP_SEARCH_ROUNDS;
+  }
+  return Math.min(Math.max(Math.round(value), 1), MAX_DEEP_SEARCH_ROUNDS);
+}
+
+function parseRoundArtifacts(serialised: string | null) {
+  if (!serialised) {
+    return { keyFindings: [], recommendations: [] };
+  }
+  try {
+    const parsed = JSON.parse(serialised) as {
+      keyFindings?: DeepSearchRoundDetails["keyFindings"];
+      recommendations?: DeepSearchRoundDetails["recommendations"];
+    };
+    return {
+      keyFindings: Array.isArray(parsed.keyFindings) ? parsed.keyFindings : [],
+      recommendations: Array.isArray(parsed.recommendations)
+        ? parsed.recommendations
+        : [],
+    };
+  } catch {
+    return { keyFindings: [], recommendations: [] };
+  }
+}
+
+function parseAuthors(value: string | null): string[] {
+  if (!value) return [];
+  try {
+    const parsed = JSON.parse(value) as unknown;
+    if (Array.isArray(parsed)) {
+      return parsed
+        .map((author) =>
+          typeof author === "string" ? author.trim() : String(author),
+        )
+        .filter((author) => author.length > 0);
+    }
+  } catch {
+    // fall back to comma separated values
+  }
+  return value
+    .split(",")
+    .map((entry) => entry.trim())
+    .filter((entry) => entry.length > 0);
+}
+
+function safeJson(input: string | null) {
+  if (!input) return null;
+  try {
+    const parsed = JSON.parse(input) as Record<string, unknown>;
+    if (parsed && typeof parsed === "object") {
+      return parsed;
+    }
+  } catch {
+    return null;
+  }
+  return null;
+}
+
+function toIsoString(
+  value: number | Date | string | null | undefined,
+): string | null {
+  if (value == null) return null;
+  if (value instanceof Date) return value.toISOString();
+  if (typeof value === "number") {
+    return new Date(value).toISOString();
+  }
+  if (typeof value === "string") {
+    const parsed = Date.parse(value);
+    return Number.isNaN(parsed) ? value : new Date(parsed).toISOString();
+  }
+  return null;
+}

@@ -1,0 +1,402 @@
+import { GoogleGenAI } from "@google/genai";
+import {
+  createWorkerContext,
+  type WorkerContext,
+} from "@workers/shared/context";
+import { getWorkerDb } from "@workers/shared/database";
+import { jsonResponse } from "@workers/shared/http";
+import {
+  assertDeepSearchMessage,
+  type DeepSearchQueueMessage,
+} from "@workers/shared/queues";
+import { eq } from "drizzle-orm";
+import { DEEP_SEARCH_MODEL } from "~/lib/constants/deep-search";
+import {
+  deepSearchCitations,
+  deepSearchReports,
+  deepSearchRounds,
+} from "~/lib/database/schema";
+
+import {
+  type DeepSearchRoundResult,
+  generateDeepSearchReport,
+  getRoundObjective,
+  type RoundIntent,
+  runDeepSearchRound,
+} from "./gemini-grounding";
+
+export type DeepSearchWorkerEnv = Env & {
+  GEMINI_API_KEY?: string;
+};
+
+const ROUND_SEQUENCE: RoundIntent[] = ["broad", "deep_dive", "validation"];
+
+export default {
+  async fetch(request: Request, _env: DeepSearchWorkerEnv) {
+    const url = new URL(request.url);
+    if (url.pathname === "/health") {
+      return jsonResponse({ status: "ok" as const });
+    }
+    return new Response("Not found", { status: 404 });
+  },
+
+  async queue(
+    batch: MessageBatch<DeepSearchQueueMessage>,
+    env: DeepSearchWorkerEnv,
+    execution: ExecutionContext,
+  ) {
+    const context = createWorkerContext(
+      "deep-search-worker",
+      new Request("https://queue.internal"),
+      env,
+      execution,
+    );
+
+    for (const msg of batch.messages) {
+      const payload = assertDeepSearchMessage(msg.body);
+      try {
+        await processDeepSearchTask(context, payload);
+        msg.ack();
+      } catch (error) {
+        const failure =
+          error instanceof Error ? error : new Error(String(error));
+        context.logger.error("Deep search task failed", {
+          reportId: payload.reportId,
+          patientId: payload.patientId,
+          error: failure.message,
+        });
+        msg.retry({ delaySeconds: 120 });
+      }
+    }
+  },
+};
+
+async function processDeepSearchTask(
+  context: WorkerContext<DeepSearchWorkerEnv>,
+  message: DeepSearchQueueMessage,
+) {
+  const logger = context.logger.child({
+    reportId: message.reportId,
+    patientId: message.patientId,
+  });
+  const db = getWorkerDb(context.env);
+  const now = new Date();
+
+  const [existing] = await db
+    .select({
+      id: deepSearchReports.id,
+      status: deepSearchReports.status,
+      metadata: deepSearchReports.metadata,
+    })
+    .from(deepSearchReports)
+    .where(eq(deepSearchReports.id, message.reportId))
+    .limit(1);
+
+  if (!existing) {
+    throw new Error("Deep search report not found");
+  }
+
+  const totalRounds = clampRounds(message.totalRounds);
+  const metadataBase = {
+    ...(safeJson(existing.metadata) ?? {}),
+    queueTraceId: message.traceId,
+    contextChars: message.contextSummary?.length ?? 0,
+    biomarkerChars: message.biomarkerContext?.length ?? 0,
+    updatedAt: now.toISOString(),
+  };
+
+  await db
+    .update(deepSearchReports)
+    .set({
+      status: "processing",
+      totalRounds,
+      startedAt: now,
+      updatedAt: now,
+      metadata: JSON.stringify(metadataBase),
+      model: DEEP_SEARCH_MODEL,
+    })
+    .where(eq(deepSearchReports.id, message.reportId));
+
+  const client = createGeminiClient(context.env);
+  const roundResults: DeepSearchRoundResult[] = [];
+
+  try {
+    for (let index = 0; index < totalRounds; index += 1) {
+      const roundNumber = index + 1;
+      const intent = resolveRoundIntent(roundNumber);
+      const priorInsights = roundResults.map((round) => round.summary);
+      logger.info("Running deep search round", { roundNumber, intent });
+      const result = await runDeepSearchRound(client, {
+        roundNumber,
+        intent,
+        userQuery: message.userQuery,
+        patientContext: message.contextSummary,
+        biomarkerContext: message.biomarkerContext,
+        priorInsights,
+      });
+      roundResults.push(result);
+    }
+
+    const citationDirectory = buildCitationDirectory(roundResults);
+    await persistRoundSummaries(
+      db,
+      message.reportId,
+      roundResults,
+      citationDirectory.sourceIdToKey,
+    );
+    await persistCitations(db, message.reportId, citationDirectory.citations);
+
+    const finalReport = await generateDeepSearchReport(client, {
+      userQuery: message.userQuery,
+      patientContext: message.contextSummary,
+      biomarkerContext: message.biomarkerContext,
+      rounds: roundResults.map((round) => {
+        const objective = getRoundObjective(round.intent);
+        return {
+          roundNumber: round.roundNumber,
+          goalLabel: objective.label,
+          summary: round.summary,
+          keyFindings: round.keyFindings.map((finding) => ({
+            statement: finding.statement,
+            citationKeys: finding.sourceIds
+              .map((id) => citationDirectory.sourceIdToKey.get(id))
+              .filter((key): key is string => Boolean(key)),
+          })),
+          recommendations: round.recommendations.map((rec) => ({
+            action: rec.action,
+            citationKeys: rec.sourceIds
+              .map((id) => citationDirectory.sourceIdToKey.get(id))
+              .filter((key): key is string => Boolean(key)),
+          })),
+        };
+      }),
+      citations: citationDirectory.citations.map((citation) => ({
+        citationKey: citation.citationKey,
+        title: citation.title,
+        url: citation.url ?? undefined,
+        summary: citation.summary ?? undefined,
+        publicationDate: citation.publicationDate ?? undefined,
+        authors: citation.authors ?? undefined,
+      })),
+    });
+
+    const completedAt = new Date();
+    await db
+      .update(deepSearchReports)
+      .set({
+        status: "completed",
+        citationCount: citationDirectory.citations.length,
+        fullReport: finalReport,
+        completedAt,
+        updatedAt: completedAt,
+        metadata: JSON.stringify({
+          ...metadataBase,
+          completedAt: completedAt.toISOString(),
+          lastRoundCount: roundResults.length,
+        }),
+      })
+      .where(eq(deepSearchReports.id, message.reportId));
+
+    logger.info("Deep search report completed", {
+      totalRounds: roundResults.length,
+      citationCount: citationDirectory.citations.length,
+    });
+  } catch (error) {
+    const failure = error instanceof Error ? error : new Error(String(error));
+    await db
+      .update(deepSearchReports)
+      .set({
+        status: "failed",
+        updatedAt: new Date(),
+        metadata: JSON.stringify({
+          ...metadataBase,
+          error: failure.message,
+          failedAt: new Date().toISOString(),
+        }),
+      })
+      .where(eq(deepSearchReports.id, message.reportId));
+    throw failure;
+  }
+}
+
+function clampRounds(value: number | undefined): number {
+  if (!value || Number.isNaN(value)) {
+    return 3;
+  }
+  return Math.min(Math.max(Math.round(value), 1), 3);
+}
+
+function resolveRoundIntent(roundNumber: number): RoundIntent {
+  return ROUND_SEQUENCE[roundNumber - 1] ?? "validation";
+}
+
+function createGeminiClient(env: DeepSearchWorkerEnv): GoogleGenAI {
+  const apiKey = env.GEMINI_API_KEY;
+  if (!apiKey) {
+    throw new Error("GEMINI_API_KEY is not configured for deep search worker");
+  }
+  return new GoogleGenAI({ apiKey });
+}
+
+type CitationRecord = {
+  id: string;
+  citationKey: string;
+  title: string;
+  url?: string | null;
+  summary?: string | null;
+  publicationDate?: string | null;
+  accessedAt?: Date | null;
+  authors?: string[];
+};
+
+function buildCitationDirectory(rounds: DeepSearchRoundResult[]) {
+  const identityMap = new Map<string, string>();
+  const sourceIdToKey = new Map<string, string>();
+  const citations: CitationRecord[] = [];
+
+  for (const round of rounds) {
+    for (const source of round.sources) {
+      const identity = normaliseCitationIdentity(source);
+      let citationKey = identity ? identityMap.get(identity) : undefined;
+      if (!citationKey) {
+        citationKey = `[${citations.length + 1}]`;
+        citations.push({
+          id: crypto.randomUUID(),
+          citationKey,
+          title: source.title,
+          url: source.url ?? null,
+          summary: source.snippet ?? null,
+          publicationDate: source.publicationDate ?? null,
+          accessedAt: parseDate(source.accessedAt),
+          authors: source.authors,
+        });
+        if (identity) {
+          identityMap.set(identity, citationKey);
+        }
+      }
+      sourceIdToKey.set(source.id, citationKey);
+    }
+  }
+
+  return { citations, sourceIdToKey };
+}
+
+function normaliseCitationIdentity(
+  source: DeepSearchRoundResult["sources"][0],
+) {
+  if (source.url) {
+    try {
+      const url = new URL(source.url.trim());
+      url.hash = "";
+      return url.toString().toLowerCase();
+    } catch {
+      return source.url.trim().toLowerCase();
+    }
+  }
+  return `${source.title.toLowerCase()}::${source.publicationDate ?? ""}`;
+}
+
+async function persistRoundSummaries(
+  db: ReturnType<typeof getWorkerDb>,
+  reportId: string,
+  rounds: DeepSearchRoundResult[],
+  sourceIdToKey: Map<string, string>,
+) {
+  await db
+    .delete(deepSearchRounds)
+    .where(eq(deepSearchRounds.reportId, reportId));
+
+  const now = new Date();
+  const rows = rounds.map((round) => {
+    const keyFindings = round.keyFindings.map((finding) => ({
+      statement: finding.statement,
+      rationale: finding.rationale ?? undefined,
+      focus: finding.focus ?? undefined,
+      citationKeys: finding.sourceIds
+        .map((id) => sourceIdToKey.get(id))
+        .filter((key): key is string => Boolean(key)),
+    }));
+    const recommendations = round.recommendations.map((rec) => ({
+      action: rec.action,
+      citationKeys: rec.sourceIds
+        .map((id) => sourceIdToKey.get(id))
+        .filter((key): key is string => Boolean(key)),
+    }));
+    const sourceKeys = new Set([
+      ...keyFindings.flatMap((finding) => finding.citationKeys),
+      ...recommendations.flatMap((rec) => rec.citationKeys),
+    ]);
+    const summaryWithCitations =
+      sourceKeys.size > 0
+        ? `${round.summary.trim()} Sources: ${[...sourceKeys].join("")}`
+        : round.summary.trim();
+
+    return {
+      id: crypto.randomUUID(),
+      reportId,
+      roundNumber: round.roundNumber,
+      queryUsed: round.queryUsed,
+      findingsSummary: summaryWithCitations,
+      searchResults: JSON.stringify({ keyFindings, recommendations }),
+      sourceCount: round.sources.length,
+      completedAt: now,
+      createdAt: now,
+      updatedAt: now,
+    };
+  });
+
+  if (rows.length > 0) {
+    await db.insert(deepSearchRounds).values(rows);
+  }
+}
+
+async function persistCitations(
+  db: ReturnType<typeof getWorkerDb>,
+  reportId: string,
+  citations: CitationRecord[],
+) {
+  await db
+    .delete(deepSearchCitations)
+    .where(eq(deepSearchCitations.reportId, reportId));
+
+  const now = new Date();
+  if (citations.length === 0) {
+    return;
+  }
+  await db.insert(deepSearchCitations).values(
+    citations.map((citation) => ({
+      id: crypto.randomUUID(),
+      reportId,
+      citationKey: citation.citationKey,
+      sourceTitle: citation.title,
+      sourceUrl: citation.url ?? null,
+      publicationDate: citation.publicationDate,
+      authors: citation.authors ? JSON.stringify(citation.authors) : null,
+      accessedAt: citation.accessedAt ?? null,
+      createdAt: now,
+      updatedAt: now,
+    })),
+  );
+}
+
+function parseDate(input: string | undefined | null): Date | null {
+  if (!input) return null;
+  const parsed = Date.parse(input);
+  if (Number.isNaN(parsed)) {
+    return null;
+  }
+  return new Date(parsed);
+}
+
+function safeJson(value: string | null | undefined) {
+  if (!value) return null;
+  try {
+    const parsed = JSON.parse(value) as Record<string, unknown>;
+    if (parsed && typeof parsed === "object") {
+      return parsed;
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}

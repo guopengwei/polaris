@@ -1,0 +1,205 @@
+import { SparklesIcon } from "lucide-react";
+import { Streamdown } from "streamdown";
+
+import { Badge } from "~/components/ui/badge";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "~/components/ui/card";
+import { Progress } from "~/components/ui/progress";
+import { Skeleton } from "~/components/ui/skeleton";
+import {
+  StatusBadge,
+  type StatusBadgeProps,
+} from "~/components/ui/status-badge";
+import type {
+  DeepSearchCitationDetails,
+  DeepSearchReportView,
+  DeepSearchRoundDetails,
+} from "~/lib/services/deep-search-worker.server";
+import { DeepSearchCitationList } from "./CitationList";
+import { RoundBreakdown } from "./RoundBreakdown";
+
+type ReportViewerProps = {
+  report: DeepSearchReportView["report"] | null;
+  rounds: DeepSearchRoundDetails[];
+  citations: DeepSearchCitationDetails[];
+};
+
+const KNOWN_STATUSES = ["queued", "processing", "completed", "failed"] as const;
+
+export function DeepSearchReportViewer({
+  report,
+  rounds,
+  citations,
+}: ReportViewerProps) {
+  if (!report) {
+    return (
+      <Card>
+        <CardHeader>
+          <CardTitle>Deep Search report</CardTitle>
+          <CardDescription>
+            Select a previous search to review results.
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="text-muted-foreground text-sm">
+          Start a new deep search to generate a tailored research report with
+          inline citations.
+        </CardContent>
+      </Card>
+    );
+  }
+
+  const completedRounds = rounds.length;
+  const totalRounds = report.totalRounds || 3;
+  const progressValue =
+    totalRounds > 0 ? Math.min((completedRounds / totalRounds) * 100, 100) : 0;
+  const awaitingFinalReport =
+    report.status !== "completed" || !report.fullReport;
+  const badgeStatus: StatusBadgeProps["status"] = KNOWN_STATUSES.includes(
+    report.status as (typeof KNOWN_STATUSES)[number],
+  )
+    ? (report.status as StatusBadgeProps["status"])
+    : "pending";
+
+  return (
+    <div className="space-y-6">
+      <Card>
+        <CardHeader className="space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="space-y-1">
+              <CardTitle className="text-2xl">Gemini Deep Search</CardTitle>
+              <CardDescription className="text-sm">
+                {report.userQuery}
+              </CardDescription>
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              <StatusBadge
+                status={badgeStatus}
+                pulse={
+                  report.status === "processing" || report.status === "queued"
+                }
+              >
+                {report.status === "completed"
+                  ? "Completed"
+                  : report.status === "failed"
+                    ? "Failed"
+                    : "Researching"}
+              </StatusBadge>
+              <Badge variant="outline">
+                <SparklesIcon className="mr-1 size-3.5" aria-hidden />
+                {report.model}
+              </Badge>
+            </div>
+          </div>
+          <div className="space-y-2">
+            <div className="flex items-center justify-between font-medium text-muted-foreground text-xs">
+              <span>Round progress</span>
+              <span>
+                {completedRounds}/{totalRounds}
+              </span>
+            </div>
+            <Progress value={progressValue} />
+          </div>
+        </CardHeader>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>Patient context</CardTitle>
+          <CardDescription>
+            Snapshot + biomarkers shared with the research worker.
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="grid gap-4 md:grid-cols-2">
+          <div className="rounded-lg border border-border/60 bg-muted/40 p-4 text-sm leading-relaxed">
+            <p className="font-semibold text-muted-foreground text-xs uppercase tracking-wide">
+              Context snapshot
+            </p>
+            <p className="mt-2 text-foreground">
+              {report.contextSummary ?? "No context snapshot available."}
+            </p>
+          </div>
+          <div className="rounded-lg border border-border/60 bg-muted/40 p-4 text-sm leading-relaxed">
+            <p className="font-semibold text-muted-foreground text-xs uppercase tracking-wide">
+              Biomarker summary
+            </p>
+            <p className="mt-2 whitespace-pre-line text-foreground">
+              {report.biomarkerContext ?? "No biomarker data provided."}
+            </p>
+          </div>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>Research rounds</CardTitle>
+          <CardDescription>
+            Each round builds on the previous one to surface higher-quality
+            evidence.
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          {rounds.length === 0 && (
+            <p className="text-muted-foreground text-sm">
+              Awaiting the first round results…
+            </p>
+          )}
+          {rounds.map((round, index) => (
+            <RoundBreakdown
+              key={round.id}
+              round={round}
+              defaultOpen={index === 0}
+            />
+          ))}
+          {rounds.length < totalRounds && (
+            <p className="text-muted-foreground text-xs">
+              {totalRounds - rounds.length} round(s) still queued.
+            </p>
+          )}
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>Main report</CardTitle>
+          <CardDescription>
+            Markdown export generated after all rounds finish. Includes inline
+            citations.
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          {awaitingFinalReport ? (
+            <div className="space-y-3">
+              <Skeleton className="h-4 w-3/4" />
+              <Skeleton className="h-4 w-full" />
+              <Skeleton className="h-4 w-11/12" />
+              <p className="text-muted-foreground text-sm">
+                Final report will appear once all rounds are complete.
+              </p>
+            </div>
+          ) : (
+            <div className="prose prose-sm dark:prose-invert max-w-none">
+              <Streamdown>{report.fullReport ?? ""}</Streamdown>
+            </div>
+          )}
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>References</CardTitle>
+          <CardDescription>
+            Inline citations map to the source list below.
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <DeepSearchCitationList citations={citations} />
+        </CardContent>
+      </Card>
+    </div>
+  );
+}

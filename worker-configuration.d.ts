@@ -44,10 +44,12 @@ declare namespace Cloudflare {
 		DOC_SERVICE: Fetcher /* polaris-doc */;
 		AI_SERVICE: Fetcher /* polaris-ai */;
 		GUIDELINE_SERVICE: Fetcher /* polaris-guideline */;
+		DEEP_SEARCH_SERVICE: Fetcher /* polaris-deep-search */;
 		METRICS: AnalyticsEngineDataset;
 		DOCUMENT_QUEUE: Queue;
 		AI_QUEUE: Queue;
 		PAYMENT_QUEUE: Queue;
+		DEEP_SEARCH_QUEUE: Queue;
 	}
 }
 interface Env extends Cloudflare.Env {}

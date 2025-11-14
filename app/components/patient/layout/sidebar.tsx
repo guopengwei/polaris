@@ -7,6 +7,7 @@ import {
   LayoutDashboardIcon,
   NotebookPenIcon,
   ScaleIcon,
+  SearchIcon,
   SparklesIcon,
 } from "lucide-react";
 import type { ComponentProps } from "react";
@@ -66,6 +67,11 @@ const navItems: NavItem[] = [
     label: "Guidelines",
     to: "/dashboard/guidelines",
     icon: ScaleIcon,
+  },
+  {
+    label: "Deep Search",
+    to: "/dashboard/deep-search",
+    icon: SearchIcon,
   },
   {
     label: "Trials",

@@ -1,0 +1,407 @@
+import type { GoogleGenAI } from "@google/genai";
+
+import { DEEP_SEARCH_MODEL } from "~/lib/constants/deep-search";
+import { parseGeminiJson } from "~/lib/gemini/parse-json";
+import { getResponseText } from "~/lib/gemini/response";
+
+const MODEL_NAME = DEEP_SEARCH_MODEL;
+const GOOGLE_SEARCH_TOOL = { googleSearch: {} } as const;
+const MAX_PRIOR_INSIGHTS = 5;
+
+const ROUND_OBJECTIVES = {
+  broad: {
+    label: "Round 1 – Landscape Scan",
+    goal: "Survey the latest (≤36 months) treatment options, targeted therapies, and guideline-aligned care pathways relevant to the user question. Prioritise Phase II/III trials, FDA approvals, and consensus statements.",
+  },
+  deep_dive: {
+    label: "Round 2 – Deep Dive",
+    goal: "Focus on the top therapies or trials surfaced previously. Extract efficacy data, biomarker eligibility, line-of-therapy fit, and practical considerations for this patient profile.",
+  },
+  validation: {
+    label: "Round 3 – Case Studies & Verification",
+    goal: "Validate prior findings with case studies, registry data, or late-breaking trials that closely match the patient’s biomarkers/stage. Highlight safety considerations and quality-of-life outcomes.",
+  },
+} as const;
+
+export type RoundIntent = keyof typeof ROUND_OBJECTIVES;
+
+export type DeepSearchRoundInput = {
+  roundNumber: number;
+  intent: RoundIntent;
+  userQuery: string;
+  patientContext?: string;
+  biomarkerContext?: string;
+  priorInsights?: string[];
+};
+
+export type RoundFinding = {
+  statement: string;
+  rationale?: string;
+  focus?: string;
+  sourceIds: string[];
+};
+
+export type RoundRecommendation = {
+  action: string;
+  sourceIds: string[];
+};
+
+export type RoundSource = {
+  id: string;
+  title: string;
+  url?: string;
+  snippet?: string;
+  authors?: string[];
+  publicationDate?: string;
+  accessedAt?: string;
+  trialPhase?: string;
+};
+
+export type DeepSearchRoundResult = {
+  roundNumber: number;
+  intent: RoundIntent;
+  queryUsed: string;
+  summary: string;
+  keyFindings: RoundFinding[];
+  recommendations: RoundRecommendation[];
+  sources: RoundSource[];
+  rawResponse: string | null;
+};
+
+export type DeepSearchReportInput = {
+  userQuery: string;
+  patientContext?: string;
+  biomarkerContext?: string;
+  rounds: Array<{
+    roundNumber: number;
+    goalLabel: string;
+    summary: string;
+    keyFindings: Array<{
+      statement: string;
+      citationKeys: string[];
+    }>;
+    recommendations: Array<{
+      action: string;
+      citationKeys: string[];
+    }>;
+  }>;
+  citations: Array<{
+    citationKey: string;
+    title: string;
+    url?: string;
+    summary?: string;
+    publicationDate?: string;
+    authors?: string[];
+  }>;
+};
+
+type GeminiRoundPayload = {
+  queryUsed?: string;
+  roundSummary?: string;
+  keyFindings?: Array<{
+    statement?: string;
+    rationale?: string;
+    focus?: string;
+    sourceIds?: string[];
+  }>;
+  recommendations?: Array<{
+    action?: string;
+    sourceIds?: string[];
+  }>;
+  sources?: Array<{
+    id?: string;
+    title?: string;
+    url?: string;
+    snippet?: string;
+    authors?: string[];
+    publicationDate?: string;
+    accessedAt?: string;
+    trialPhase?: string;
+  }>;
+};
+
+export async function runDeepSearchRound(
+  client: GoogleGenAI,
+  input: DeepSearchRoundInput,
+): Promise<DeepSearchRoundResult> {
+  const prompt = buildRoundPrompt(input);
+  const response = await client.models.generateContent({
+    model: MODEL_NAME,
+    contents: [{ role: "user", parts: [{ text: prompt }] }],
+    config: {
+      temperature: determineTemperature(input.intent),
+      topP: 0.9,
+      topK: 40,
+      maxOutputTokens: 2048,
+      responseMimeType: "application/json",
+      tools: [GOOGLE_SEARCH_TOOL],
+    },
+  });
+
+  const raw = getResponseText(response);
+  const parsed = parseGeminiJson<GeminiRoundPayload>(raw);
+  if (!parsed) {
+    throw new Error("Gemini did not return structured round output");
+  }
+
+  const normalisedSources = normaliseSources(parsed.sources);
+  const keyFindings = normaliseFindings(parsed.keyFindings, normalisedSources);
+  const recommendations = normaliseRecommendations(
+    parsed.recommendations,
+    normalisedSources,
+  );
+
+  return {
+    roundNumber: input.roundNumber,
+    intent: input.intent,
+    queryUsed: parsed.queryUsed?.trim() || input.userQuery,
+    summary:
+      parsed.roundSummary?.trim() ??
+      "Unable to generate summary for this round.",
+    keyFindings,
+    recommendations,
+    sources: normalisedSources,
+    rawResponse: raw ?? null,
+  };
+}
+
+export async function generateDeepSearchReport(
+  client: GoogleGenAI,
+  input: DeepSearchReportInput,
+): Promise<string> {
+  const prompt = buildReportPrompt(input);
+  const response = await client.models.generateContent({
+    model: MODEL_NAME,
+    contents: [{ role: "user", parts: [{ text: prompt }] }],
+    config: {
+      temperature: 0.35,
+      topP: 0.95,
+      maxOutputTokens: 2048,
+    },
+  });
+  const text = getResponseText(response);
+  if (!text) {
+    throw new Error("Gemini did not return a final report");
+  }
+  return text.trim();
+}
+
+function buildRoundPrompt(input: DeepSearchRoundInput): string {
+  const objective = ROUND_OBJECTIVES[input.intent];
+  const prior =
+    input.priorInsights && input.priorInsights.length > 0
+      ? input.priorInsights
+          .slice(-MAX_PRIOR_INSIGHTS)
+          .map((insight, index) => `${index + 1}. ${insight}`)
+          .join("\n")
+      : "No prior findings recorded.";
+
+  return [
+    `${objective.label}`,
+    "",
+    "Context:",
+    `- Patient scenario: ${input.patientContext?.trim() || "Not provided."}`,
+    `- Biomarkers & labs: ${input.biomarkerContext?.trim() || "Not provided."}`,
+    `- User question: ${input.userQuery}`,
+    "",
+    "Round objective:",
+    objective.goal,
+    "",
+    "Prior findings to build on:",
+    prior,
+    "",
+    "Instructions:",
+    "- Use Google Search grounding to pull only reputable clinical sources published within the last 36 months whenever possible.",
+    "- Highlight biomarker eligibility, line-of-therapy fit, and notable adverse events.",
+    "- Capture concrete data (ORR, PFS, OS, cohort sizes) where available.",
+    "- Return JSON ONLY matching the schema at the end of this prompt.",
+    '- Reference sources by ID (e.g., "s1", "s2") within key findings and recommendations.',
+    "",
+    "JSON schema:",
+    `{
+  "queryUsed": "Focused search string you executed",
+  "roundSummary": "2-3 sentence summary referencing why the findings matter",
+  "keyFindings": [
+    {
+      "statement": "Concise clinical insight tailored to the patient",
+      "rationale": "Why this matters / biomarker fit",
+      "focus": "therapy|trial|diagnostic|supportive",
+      "sourceIds": ["s1","s2"]
+    }
+  ],
+  "recommendations": [
+    {
+      "action": "Actionable next step or question for the care team",
+      "sourceIds": ["s2"]
+    }
+  ],
+  "sources": [
+    {
+      "id": "s1",
+      "title": "Study or article title",
+      "url": "https://...",
+      "authors": ["Last, First"],
+      "publicationDate": "2024-05-01",
+      "accessedAt": "2024-07-10",
+      "snippet": "One-sentence why this source is relevant",
+      "trialPhase": "Phase II"
+    }
+  ]
+}`,
+  ].join("\n");
+}
+
+function buildReportPrompt(input: DeepSearchReportInput): string {
+  const sections = [
+    "You completed a three-round oncology research workflow. Craft a clinician-grade deep search report.",
+    "",
+    `Patient context: ${input.patientContext?.trim() || "Not provided."}`,
+    `Biomarker context: ${input.biomarkerContext?.trim() || "Not provided."}`,
+    `User question: ${input.userQuery}`,
+    "",
+    "Round findings:",
+    formatRoundSummaries(input),
+    "",
+    "Citation directory:",
+    formatCitationDirectory(input.citations),
+    "",
+    "Requirements:",
+    "- Output Markdown with the sections: Executive Summary, Treatment Options, Clinical Evidence, Case Studies & Trials, Recommendations.",
+    "- Reference citations using the provided keys exactly (e.g., [1], [2][3]). Do not invent new keys.",
+    "- Tie every recommendation to evidence or case data.",
+    "- Highlight biomarker alignment and recency for key findings.",
+    "- End each section with 2-3 bullet takeaways when appropriate.",
+  ];
+
+  return sections.join("\n");
+}
+
+function determineTemperature(intent: RoundIntent): number {
+  if (intent === "validation") return 0.25;
+  if (intent === "deep_dive") return 0.35;
+  return 0.45;
+}
+
+export function getRoundObjective(intent: RoundIntent) {
+  return ROUND_OBJECTIVES[intent] ?? ROUND_OBJECTIVES.broad;
+}
+
+function normaliseSources(
+  sources: GeminiRoundPayload["sources"],
+): RoundSource[] {
+  if (!Array.isArray(sources)) {
+    return [];
+  }
+  return sources
+    .map((source, index) => ({
+      id: (source?.id || `s${index + 1}`).trim(),
+      title: source?.title?.trim() ?? "Untitled source",
+      url: source?.url?.trim(),
+      snippet: source?.snippet?.trim(),
+      authors: Array.isArray(source?.authors)
+        ? source?.authors?.map((author) => author?.trim()).filter(Boolean)
+        : undefined,
+      publicationDate: source?.publicationDate?.trim(),
+      accessedAt: source?.accessedAt?.trim(),
+      trialPhase: source?.trialPhase?.trim(),
+    }))
+    .filter((source) => Boolean(source.id));
+}
+
+function normaliseFindings(
+  findings: GeminiRoundPayload["keyFindings"],
+  sources: RoundSource[],
+): RoundFinding[] {
+  if (!Array.isArray(findings)) {
+    return [];
+  }
+  const validIds = new Set(sources.map((source) => source.id));
+  return findings
+    .map((finding) => ({
+      statement: finding?.statement?.trim() ?? "",
+      rationale: finding?.rationale?.trim(),
+      focus: finding?.focus?.trim(),
+      sourceIds: (finding?.sourceIds ?? [])
+        .map((id) => id?.trim())
+        .filter((id): id is string => Boolean(id) && validIds.has(id)),
+    }))
+    .filter((finding) => finding.statement.length > 0);
+}
+
+function normaliseRecommendations(
+  recommendations: GeminiRoundPayload["recommendations"],
+  sources: RoundSource[],
+): RoundRecommendation[] {
+  if (!Array.isArray(recommendations)) {
+    return [];
+  }
+  const validIds = new Set(sources.map((source) => source.id));
+  return recommendations
+    .map((recommendation) => ({
+      action: recommendation?.action?.trim() ?? "",
+      sourceIds: (recommendation?.sourceIds ?? [])
+        .map((id) => id?.trim())
+        .filter((id): id is string => Boolean(id) && validIds.has(id)),
+    }))
+    .filter((recommendation) => recommendation.action.length > 0);
+}
+
+function formatRoundSummaries(input: DeepSearchReportInput): string {
+  if (input.rounds.length === 0) {
+    return "- No round data available.";
+  }
+
+  return input.rounds
+    .map((round) => {
+      const keyFindings = round.keyFindings
+        .map(
+          (finding) =>
+            `    - ${finding.statement}${
+              finding.citationKeys.length > 0
+                ? ` (${finding.citationKeys.join("")})`
+                : ""
+            }`,
+        )
+        .join("\n");
+      const recommendations = round.recommendations
+        .map(
+          (rec) =>
+            `    - ${rec.action}${
+              rec.citationKeys.length > 0
+                ? ` (${rec.citationKeys.join("")})`
+                : ""
+            }`,
+        )
+        .join("\n");
+      return [
+        `- Round ${round.roundNumber} (${round.goalLabel})`,
+        `  Summary: ${round.summary}`,
+        keyFindings ? `  Key Findings:\n${keyFindings}` : "",
+        recommendations ? `  Suggested Actions:\n${recommendations}` : "",
+      ]
+        .filter(Boolean)
+        .join("\n");
+    })
+    .join("\n");
+}
+
+function formatCitationDirectory(
+  citations: DeepSearchReportInput["citations"],
+): string {
+  if (citations.length === 0) {
+    return "- No citations collected; emphasise observational evidence.";
+  }
+  return citations
+    .map((citation) => {
+      const authors = citation.authors?.length
+        ? ` – ${citation.authors.join(", ")}`
+        : "";
+      const date = citation.publicationDate
+        ? ` (${citation.publicationDate})`
+        : "";
+      const summary = citation.summary ? ` — ${citation.summary}` : "";
+      const url = citation.url ? ` - ${citation.url}` : "";
+      return `${citation.citationKey}: ${citation.title}${authors}${date}${url}${summary}`;
+    })
+    .join("\n");
+}
