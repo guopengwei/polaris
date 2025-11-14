@@ -7,7 +7,7 @@ import { cache } from "react";
 import { userRoleSchema } from "~/lib/constants/roles";
 import { db } from "~/lib/database/db.server";
 import { env as appEnv, isDevelopment, isProduction } from "~/lib/env.server";
-import adminDefaults from "./admin-defaults.json";
+import { reportError } from "~/lib/utils/error-reporting.server";
 
 // biome-ignore lint/suspicious/noExplicitAny: Better Auth types expect a ZodType interface here
 const roleValidator = userRoleSchema as unknown as any;
@@ -19,7 +19,7 @@ const options = {
     admin({
       defaultRole: "patient",
       adminRoles: ["admin"],
-      adminUserIds: [adminDefaults.id],
+      adminUserIds: appEnv.ADMIN_USER_IDS,
       impersonationSessionDuration: 60 * 60 * 24, // 1 day
     }),
   ],
@@ -53,7 +53,11 @@ const options = {
           firstName,
           resetUrl: url,
         }).catch((error) => {
-          console.error("Failed to send password reset email:", error);
+          reportError("Failed to send password reset email", error, {
+            operation: "sendPasswordResetEmail",
+            email: user.email,
+            userId: user.id,
+          });
         });
       }
     },
@@ -77,7 +81,11 @@ const options = {
           firstName,
           verificationUrl: url,
         }).catch((error) => {
-          console.error("Failed to send verification email:", error);
+          reportError("Failed to send verification email", error, {
+            operation: "sendVerificationEmail",
+            email: user.email,
+            userId: user.id,
+          });
         });
       }
     },

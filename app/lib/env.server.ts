@@ -43,6 +43,13 @@ const serverEnvSchema = z.object({
     .positive()
     .default(24 * 60 * 60),
 
+  // Admin configuration
+  ADMIN_USER_IDS: z
+    .string()
+    .optional()
+    .default("admin_user_default")
+    .transform((val) => val.split(",").map((id) => id.trim())),
+
   // Add other server-only variables here...
 });
 

@@ -177,12 +177,29 @@ async function computeSha256Hex(
     .join("");
 }
 
-function checksumsMatch(expected: string, computed: string): boolean {
+/**
+ * Validates checksum match based on the algorithm used
+ * @param expected - The expected checksum value from the client
+ * @param computed - The computed SHA-256 checksum from the server
+ * @param algorithm - The hash algorithm used (defaults to sha256)
+ * @returns true if checksums match
+ */
+function checksumsMatch(
+  expected: string,
+  computed: string,
+  algorithm: "md5" | "sha256" = "sha256",
+): boolean {
   const normalisedExpected = expected.toLowerCase();
-  if (normalisedExpected.length === 32) {
-    return computed.startsWith(normalisedExpected);
+  const normalisedComputed = computed.toLowerCase();
+
+  // For MD5, we only check the prefix since server always computes SHA-256
+  // This is for backwards compatibility with old clients sending MD5
+  if (algorithm === "md5") {
+    return normalisedComputed.startsWith(normalisedExpected);
   }
-  return computed === normalisedExpected;
+
+  // For SHA-256, require exact match
+  return normalisedComputed === normalisedExpected;
 }
 
 function normaliseText(input: string): string {
@@ -246,7 +263,13 @@ async function ingestDocumentContent(
 
   const buffer = await object.arrayBuffer();
   const computedChecksum = await computeSha256Hex(buffer);
-  if (!checksumsMatch(message.checksum, computedChecksum)) {
+  if (
+    !checksumsMatch(
+      message.checksum,
+      computedChecksum,
+      message.checksumAlgorithm,
+    )
+  ) {
     throw new HttpError(422, "Document checksum mismatch", {
       code: "document_checksum_mismatch",
     });

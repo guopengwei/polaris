@@ -306,6 +306,15 @@ export const messages = sqliteTable(
     index("messages_thread_idx").on(table.threadId),
     index("messages_sender_idx").on(table.senderId),
     index("messages_created_idx").on(table.createdAt),
+    // Composite indexes for common query patterns
+    index("messages_thread_created_composite").on(
+      table.threadId,
+      table.createdAt,
+    ),
+    index("messages_thread_deleted_composite").on(
+      table.threadId,
+      table.deletedAt,
+    ),
   ],
 );
 
@@ -368,6 +377,16 @@ export const documents = sqliteTable(
     uniqueIndex("documents_storage_unique").on(table.storageKey),
     index("documents_patient_idx").on(table.patientId),
     index("documents_status_idx").on(table.status),
+    // Composite indexes for common query patterns
+    index("documents_patient_id_composite").on(table.patientId, table.id),
+    index("documents_patient_status_composite").on(
+      table.patientId,
+      table.status,
+    ),
+    index("documents_patient_uploaded_composite").on(
+      table.patientId,
+      table.uploadedAt,
+    ),
   ],
 );
 
@@ -1587,6 +1606,16 @@ export const todo = sqliteTable(
     index("todo_due_date_idx").on(table.dueDate),
     index("todo_priority_idx").on(table.priority),
     index("todo_completed_idx").on(table.completed),
+    // Composite indexes for common query patterns
+    index("todo_patient_deleted_composite").on(
+      table.patientId,
+      table.deletedAt,
+    ),
+    index("todo_patient_completed_composite").on(
+      table.patientId,
+      table.completed,
+    ),
+    index("todo_patient_due_composite").on(table.patientId, table.dueDate),
   ],
 );
 

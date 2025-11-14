@@ -15,6 +15,7 @@ import {
   resolveGeminiIngestStrategy,
   SUPPORTED_DOCUMENT_MIME_SET,
 } from "~/lib/documents/ingest-strategy";
+import { reportError, reportWarning } from "~/lib/utils/error-reporting.server";
 
 const MAX_DOCUMENT_SIZE_BYTES = 50 * 1024 * 1024; // 50MB
 
@@ -227,6 +228,7 @@ export async function uploadPatientDocument({
     patientId,
     storageKey,
     checksum,
+    checksumAlgorithm: "sha256",
     contentType: file.type || "application/octet-stream",
     sizeBytes: file.size,
     ingestStrategy,
@@ -368,7 +370,11 @@ export async function deletePatientDocument({
   }
 
   await env.R2.delete(record.storageKey).catch((error) => {
-    console.warn("Failed to delete document binary", { documentId, error });
+    reportWarning("Failed to delete document binary from R2", {
+      documentId,
+      storageKey: record.storageKey,
+      error: error instanceof Error ? error.message : String(error),
+    });
   });
 
   // Delete patient context snapshots that reference this document
@@ -408,19 +414,33 @@ function emitDocumentUploadLog(
   level: "info" | "warn" | "error",
   scope: string,
   traceId: string,
-  event: string,
+  eventName: string,
   details?: Record<string, unknown>,
 ) {
-  const payload = { traceId, event, ...(details ?? {}) };
-  if (level === "warn") {
-    console.warn(scope, payload);
-    return;
-  }
+  const context = {
+    traceId,
+    event: eventName,
+    operation: scope,
+    ...(details ?? {}),
+  };
+
   if (level === "error") {
-    console.error(scope, payload);
+    reportError(`${scope}: ${eventName}`, new Error(eventName), context);
     return;
   }
-  console.log(scope, payload);
+
+  if (level === "warn") {
+    reportWarning(`${scope}: ${eventName}`, context);
+    return;
+  }
+
+  // For info level, use console in structured format
+  // TODO: Replace with proper info-level logger when available
+  const logContext = { operation: scope, ...(details ?? {}) };
+  console.log(
+    `[INFO] ${scope}:`,
+    JSON.stringify({ event: eventName, ...logContext }),
+  );
 }
 
 function validateFileBasics(file: File) {

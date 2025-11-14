@@ -7,6 +7,7 @@ export const documentQueueMessageSchema = z.object({
   patientId: z.string().min(8),
   storageKey: z.string().min(1),
   checksum: z.string().min(16),
+  checksumAlgorithm: z.enum(["md5", "sha256"]).optional().default("sha256"),
   contentType: z.string().min(3),
   sizeBytes: z.number().int().nonnegative(),
   ingestStrategy: z.enum(["gemini_pdf", "gemini_image"]),
