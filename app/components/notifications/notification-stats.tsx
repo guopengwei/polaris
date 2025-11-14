@@ -15,8 +15,8 @@ import {
 } from "~/components/ui/card";
 import { Progress } from "~/components/ui/progress";
 import { useNotificationStats } from "~/lib/hooks/use-email-notifications";
-import { cn } from "~/lib/utils";
 import { useTranslations } from "~/lib/i18n/context";
+import { cn } from "~/lib/utils";
 
 interface NotificationStatsProps {
   userId: string;
@@ -271,8 +271,8 @@ export function NotificationStats({
             <div className="text-center">
               <div className="font-bold text-2xl text-purple-600">
                 {failureRate > 0
-                  ? t?.quick.healthNeedsAttention ?? "Needs Attention"
-                  : t?.quick.healthGood ?? "Good"}
+                  ? (t?.quick.healthNeedsAttention ?? "Needs Attention")
+                  : (t?.quick.healthGood ?? "Good")}
               </div>
               <p className="text-muted-foreground text-sm">
                 {t?.quick.systemHealth ?? "System Health"}

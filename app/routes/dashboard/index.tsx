@@ -22,7 +22,6 @@ import { AiTipBadge } from "~/components/patient/ai-tip-badge";
 import { AssistantSummaryCard } from "~/components/patient/assistant-summary-card";
 import { WorkspaceActionCard } from "~/components/patient/workspace/workspace-action-card";
 import { Button } from "~/components/ui/button";
-import { PullToRefresh } from "~/components/ui/pull-to-refresh";
 import {
   Card,
   CardContent,
@@ -30,6 +29,7 @@ import {
   CardHeader,
   CardTitle,
 } from "~/components/ui/card";
+import { PullToRefresh } from "~/components/ui/pull-to-refresh";
 import { Skeleton } from "~/components/ui/skeleton";
 import { isPatientRole } from "~/lib/constants/roles";
 import { useTranslations } from "~/lib/i18n/context";
@@ -96,55 +96,55 @@ function OverviewContent({ overview }: { overview: PatientOverviewData }) {
   return (
     <PullToRefresh>
       <div className="space-y-8">
-      <HeroSection
-        name={displayName}
-        metrics={metrics}
-        assistantSummary={assistantSummary}
-      />
+        <HeroSection
+          name={displayName}
+          metrics={metrics}
+          assistantSummary={assistantSummary}
+        />
 
-      <MetricCards metrics={metrics} />
+        <MetricCards metrics={metrics} />
 
-      <StaggerGrid
-        staggerDelay={0.15}
-        delayChildren={0.5}
-        className="grid gap-6 lg:grid-cols-2"
-      >
-        <MotionListItem>
-          <RecentDocumentsPanel documents={recentDocuments} />
-        </MotionListItem>
-        <MotionListItem>
-          <TimelinePanel events={recentTimeline} />
-        </MotionListItem>
-      </StaggerGrid>
+        <StaggerGrid
+          staggerDelay={0.15}
+          delayChildren={0.5}
+          className="grid gap-6 lg:grid-cols-2"
+        >
+          <MotionListItem>
+            <RecentDocumentsPanel documents={recentDocuments} />
+          </MotionListItem>
+          <MotionListItem>
+            <TimelinePanel events={recentTimeline} />
+          </MotionListItem>
+        </StaggerGrid>
 
-      <StaggerGrid
-        staggerDelay={0.15}
-        delayChildren={0.65}
-        className="grid gap-6 lg:grid-cols-2"
-      >
-        <MotionListItem>
-          <TodoPanel todos={todos} />
-        </MotionListItem>
-        <MotionListItem>
-          <BiomarkerPanel
-            biomarkers={biomarkerHighlights}
-            assistantSummary={assistantSummary}
-          />
-        </MotionListItem>
-      </StaggerGrid>
+        <StaggerGrid
+          staggerDelay={0.15}
+          delayChildren={0.65}
+          className="grid gap-6 lg:grid-cols-2"
+        >
+          <MotionListItem>
+            <TodoPanel todos={todos} />
+          </MotionListItem>
+          <MotionListItem>
+            <BiomarkerPanel
+              biomarkers={biomarkerHighlights}
+              assistantSummary={assistantSummary}
+            />
+          </MotionListItem>
+        </StaggerGrid>
 
-      <StaggerGrid
-        staggerDelay={0.15}
-        delayChildren={0.8}
-        className="grid gap-6 lg:grid-cols-2"
-      >
-        <MotionListItem>
-          <SelfReportPanel
-            selfReports={selfReportHighlights}
-            assistantSummary={assistantSummary}
-          />
-        </MotionListItem>
-      </StaggerGrid>
+        <StaggerGrid
+          staggerDelay={0.15}
+          delayChildren={0.8}
+          className="grid gap-6 lg:grid-cols-2"
+        >
+          <MotionListItem>
+            <SelfReportPanel
+              selfReports={selfReportHighlights}
+              assistantSummary={assistantSummary}
+            />
+          </MotionListItem>
+        </StaggerGrid>
       </div>
     </PullToRefresh>
   );
@@ -454,7 +454,7 @@ function TodoPanel({ todos }: { todos: PatientOverviewData["todos"] }) {
           <Button
             size="sm"
             variant="outline"
-            className="w-full min-h-10"
+            className="min-h-10 w-full"
             asChild
           >
             <Link to={href("/todos")} prefetch="intent">

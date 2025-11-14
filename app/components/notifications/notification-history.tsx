@@ -1,4 +1,4 @@
-import { format, parseISO } from "date-fns";
+import { parseISO } from "date-fns";
 import {
   AlertCircleIcon,
   CheckCircleIcon,
@@ -38,7 +38,6 @@ export function NotificationHistory({
   userId: _userId,
   className,
 }: NotificationHistoryProps) {
-  const { language } = useI18n();
   const [statusFilter, setStatusFilter] = useState<HistoryStatusFilter>("all");
   const [searchQuery, setSearchQuery] = useState("");
   const t =
@@ -82,13 +81,13 @@ export function NotificationHistory({
 
     const label =
       status === "sent"
-        ? t?.filterSent ?? "Sent"
+        ? (t?.filterSent ?? "Sent")
         : status === "failed"
-          ? t?.filterFailed ?? "Failed"
+          ? (t?.filterFailed ?? "Failed")
           : status === "pending"
-            ? t?.filterPending ?? "Pending"
+            ? (t?.filterPending ?? "Pending")
             : status === "cancelled"
-              ? t?.filterCancelled ?? "Cancelled"
+              ? (t?.filterCancelled ?? "Cancelled")
               : status.charAt(0).toUpperCase() + status.slice(1);
 
     return (
@@ -115,39 +114,7 @@ export function NotificationHistory({
     );
   }
 
-  const localeTag =
-    language === "en"
-      ? "en-US"
-      : language === "zh"
-        ? "zh-CN"
-        : language === "fr"
-          ? "fr-FR"
-          : language === "de"
-            ? "de-DE"
-            : language === "ja"
-              ? "ja-JP"
-              : language === "ko"
-                ? "ko-KR"
-                : language === "id"
-                  ? "id-ID"
-                  : language === "ms"
-                    ? "ms-MY"
-                    : language === "th"
-                      ? "th-TH"
-                      : language === "vi"
-                        ? "vi-VN"
-                        : language === "ar"
-                          ? "ar-SA"
-                          : "en-US";
-
-  const fmtDateTime = (date: Date) =>
-    new Intl.DateTimeFormat(localeTag, {
-      year: "numeric",
-      month: "short",
-      day: "numeric",
-      hour: "numeric",
-      minute: "2-digit",
-    }).format(date);
+  // No locale-specific formatting needed in this component; formatting occurs within NotificationItem.
 
   return (
     <Card className={className}>
@@ -194,9 +161,13 @@ export function NotificationHistory({
               />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">{t?.filterAll ?? "All Status"}</SelectItem>
+              <SelectItem value="all">
+                {t?.filterAll ?? "All Status"}
+              </SelectItem>
               <SelectItem value="sent">{t?.filterSent ?? "Sent"}</SelectItem>
-              <SelectItem value="failed">{t?.filterFailed ?? "Failed"}</SelectItem>
+              <SelectItem value="failed">
+                {t?.filterFailed ?? "Failed"}
+              </SelectItem>
               <SelectItem value="pending">
                 {t?.filterPending ?? "Pending"}
               </SelectItem>
@@ -229,9 +200,9 @@ export function NotificationHistory({
             <p>{t?.emptyTitle ?? "No notifications found"}</p>
             <p className="text-sm">
               {searchQuery || statusFilter !== "all"
-                ? t?.emptyAdjustFilters ?? "Try adjusting your filters"
-                : t?.emptyWillAppear ??
-                  "You'll see your email notifications here once they're sent"}
+                ? (t?.emptyAdjustFilters ?? "Try adjusting your filters")
+                : (t?.emptyWillAppear ??
+                  "You'll see your email notifications here once they're sent")}
             </p>
           </div>
         ) : (
@@ -334,9 +305,7 @@ function NotificationItem({
             {getStatusBadge(notification.status)}
           </div>
           <div className="flex flex-col gap-2 text-muted-foreground text-sm sm:flex-row sm:items-center">
-            <span>
-              {(t?.item.toPrefix ?? "To: ") + notification.to}
-            </span>
+            <span>{(t?.item.toPrefix ?? "To: ") + notification.to}</span>
             <span>•</span>
             <span>
               {notification.sentAt
@@ -357,8 +326,8 @@ function NotificationItem({
           onClick={() => setIsExpanded(!isExpanded)}
         >
           {isExpanded
-            ? t?.item.showLess ?? "Show Less"
-            : t?.item.showMore ?? "Show More"}
+            ? (t?.item.showLess ?? "Show Less")
+            : (t?.item.showMore ?? "Show More")}
         </Button>
       </div>
 

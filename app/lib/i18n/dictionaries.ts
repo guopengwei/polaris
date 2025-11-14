@@ -664,26 +664,26 @@ export type TranslationDictionary = {
         pending: string;
       };
     };
-      timeline?: {
-        breadcrumb: string;
-        pageTitle: string;
-        pageDescription: string;
-        dateRange?: {
-          all: string;
-          last3m: string;
-          last6m: string;
-          last1y: string;
-        };
-        dateAgo?: {
-          today: string;
-          daysAgoTemplate: string; // "{count} days ago"
-        };
-        moreEventsTemplate?: string; // "+{count} more events"
-        filters: {
-          label: string;
-          placeholder: string;
-          allEvents: string;
-        };
+    timeline?: {
+      breadcrumb: string;
+      pageTitle: string;
+      pageDescription: string;
+      dateRange?: {
+        all: string;
+        last3m: string;
+        last6m: string;
+        last1y: string;
+      };
+      dateAgo?: {
+        today: string;
+        daysAgoTemplate: string; // "{count} days ago"
+      };
+      moreEventsTemplate?: string; // "+{count} more events"
+      filters: {
+        label: string;
+        placeholder: string;
+        allEvents: string;
+      };
       eventTypes?: {
         milestone: string;
         document: string;
@@ -725,17 +725,17 @@ export type TranslationDictionary = {
       event: {
         sourceLinked: string;
       };
-        csv: {
-          headers: {
-            date: string;
-            type: string;
-            title: string;
-            description: string;
-            documentId: string;
-            status?: string;
-          };
+      csv: {
+        headers: {
+          date: string;
+          type: string;
+          title: string;
+          description: string;
+          documentId: string;
+          status?: string;
         };
       };
+    };
     selfReports?: {
       breadcrumb: string;
       pageTitle: string;
@@ -1669,7 +1669,11 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
       sidebarCaregiver: {
         supportHub: "Support Team Hub",
         patientsCountTemplate: "Patients ({count})",
-        items: { overview: "Overview", myPatients: "My Patients", messages: "Messages" },
+        items: {
+          overview: "Overview",
+          myPatients: "My Patients",
+          messages: "Messages",
+        },
         roleCard: {
           title: "Support Team Role",
           description:
@@ -2353,7 +2357,8 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
             rounds: "Rounds: 3",
             references: "References: inline citations + curated sources",
           },
-          toastSuccess: "Deep Search queued. We'll notify you when it completes.",
+          toastSuccess:
+            "Deep Search queued. We'll notify you when it completes.",
           toastError: "Unable to start deep search. Please try again.",
         },
         previousSearches: {
@@ -2378,7 +2383,8 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
           progressLabel: "Round progress",
           patientContext: {
             title: "Patient context",
-            description: "Snapshot + biomarkers shared with the research worker.",
+            description:
+              "Snapshot + biomarkers shared with the research worker.",
             contextTitle: "Context snapshot",
             contextEmpty: "No context snapshot available.",
             biomarkerTitle: "Biomarker summary",
@@ -2754,8 +2760,7 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
                   legendSent: "Sent",
                   legendFailed: "Failed",
                   emptyTitle: "No recent activity",
-                  emptySubtitle:
-                    "Your notification activity will appear here",
+                  emptySubtitle: "Your notification activity will appear here",
                 },
                 quick: {
                   title: "Performance Metrics",
@@ -3316,8 +3321,7 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
             },
             storage: {
               title: "安全存储",
-              description:
-                "文件静态加密，且不会离开你的 Cloudflare 区域。",
+              description: "文件静态加密，且不会离开你的 Cloudflare 区域。",
             },
           },
         },
@@ -3855,8 +3859,7 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
           },
           toasts: {
             draftedTitle: "已生成第二意见",
-            draftedDescription:
-              "我们已为该指南添加面向临床的意见。",
+            draftedDescription: "我们已为该指南添加面向临床的意见。",
             errorTitle: "无法生成第二意见",
             errorDescription: "请稍后再试。",
           },
@@ -3904,8 +3907,7 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
             restartToastErrorDescription:
               "无法重启指南分析，请稍后重试或联系支持。",
             analyzeToastTitle: "已开始指南分析",
-            analyzeToastDescription:
-              "正在重建 NCCN 对齐度，请稍后刷新查看。",
+            analyzeToastDescription: "正在重建 NCCN 对齐度，请稍后刷新查看。",
             analyzeToastErrorTitle: "无法开始分析",
             analyzeToastErrorDescription: "请重试或联系支持。",
           },
@@ -3953,14 +3955,16 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
           empty: "暂无搜索。请先发起一次深度搜索。",
         },
         reportViewer: {
-          disclaimer:
-            "深度搜索包含 3 个自动研究轮次。结果不构成医疗建议。",
+          disclaimer: "深度搜索包含 3 个自动研究轮次。结果不构成医疗建议。",
           emptyTitle: "深度搜索报告",
           emptyDescription: "选择一个以往搜索查看结果。",
-          emptyHelper:
-            "开始一个新的深度搜索以生成带内联引文的研究报告。",
+          emptyHelper: "开始一个新的深度搜索以生成带内联引文的研究报告。",
           headerTitle: "Gemini 深度搜索",
-          status: { completed: "已完成", failed: "失败", researching: "研究中" },
+          status: {
+            completed: "已完成",
+            failed: "失败",
+            researching: "研究中",
+          },
           progressLabel: "轮次进度",
           patientContext: {
             title: "患者上下文",
@@ -3972,8 +3976,7 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
           },
           rounds: {
             title: "研究轮次",
-            description:
-              "每一轮都基于上一轮，逐步发现质量更高的证据。",
+            description: "每一轮都基于上一轮，逐步发现质量更高的证据。",
             awaitingFirst: "等待第一轮结果…",
             queuedTemplate: "仍在排队 {count} 轮。",
             badgeTemplate: "第 {n} 轮",
@@ -3985,8 +3988,7 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
           },
           mainReport: {
             title: "主报告",
-            description:
-              "所有轮次完成后生成的 Markdown 导出，包含内联引文。",
+            description: "所有轮次完成后生成的 Markdown 导出，包含内联引文。",
             pending: "所有轮次完成后将显示最终报告。",
           },
           references: {
@@ -5476,8 +5478,7 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
             analyzeToastDescription:
               "Reconstruction de l’alignement NCCN en cours. Actualisez bientôt.",
             analyzeToastErrorTitle: "Impossible de démarrer l’analyse",
-            analyzeToastErrorDescription:
-              "Réessayez ou contactez le support.",
+            analyzeToastErrorDescription: "Réessayez ou contactez le support.",
           },
         },
         card: {
@@ -6346,7 +6347,8 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
         upload: {
           dragDrop: "Dokumente hierher ziehen und ablegen oder ",
           browse: "Dateien durchsuchen",
-          acceptsTemplate: "Unterstützt PDF, JPEG, PNG · jeweils bis zu {size} MB",
+          acceptsTemplate:
+            "Unterstützt PDF, JPEG, PNG · jeweils bis zu {size} MB",
           features: {
             triage: {
               title: "Intelligente Triage",
@@ -6983,7 +6985,8 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
         newSearch: {
           label: "Worüber sollen wir recherchieren?",
           title: "Neue Suche starten",
-          description: "Beschreiben Sie die klinische Fragestellung oder Entscheidung.",
+          description:
+            "Beschreiben Sie die klinische Fragestellung oder Entscheidung.",
           placeholder:
             "Beispiel: Zielgerichtete Therapien und Kombinationsstrategien für metastasierten ER+/HER2- Brustkrebs nach CDK4/6‑Progress.",
           button: "Tiefensuche starten",
@@ -6997,7 +7000,8 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
           },
           toastSuccess:
             "Tiefensuche in die Warteschlange gestellt. Wir benachrichtigen Sie nach Abschluss.",
-          toastError: "Tiefensuche konnte nicht gestartet werden. Bitte erneut versuchen.",
+          toastError:
+            "Tiefensuche konnte nicht gestartet werden. Bitte erneut versuchen.",
         },
         previousSearches: {
           title: "Frühere Suchen",
@@ -7009,7 +7013,8 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
           disclaimer:
             "Die Tiefensuche umfasst drei automatische Recherchedurchgänge. Ergebnisse ersetzen keine medizinische Beratung.",
           emptyTitle: "Tiefensuche‑Bericht",
-          emptyDescription: "Wählen Sie eine frühere Suche, um Ergebnisse anzuzeigen.",
+          emptyDescription:
+            "Wählen Sie eine frühere Suche, um Ergebnisse anzuzeigen.",
           emptyHelper:
             "Starten Sie eine neue Tiefensuche, um einen Bericht mit Inline‑Zitaten zu generieren.",
           headerTitle: "Gemini Tiefensuche",
@@ -7021,7 +7026,8 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
           progressLabel: "Rundenfortschritt",
           patientContext: {
             title: "Patientenkontext",
-            description: "Schnappschuss + Biomarker, die dem Recherche‑Worker übermittelt wurden.",
+            description:
+              "Schnappschuss + Biomarker, die dem Recherche‑Worker übermittelt wurden.",
             contextTitle: "Kontext‑Schnappschuss",
             contextEmpty: "Kein Kontext‑Schnappschuss verfügbar.",
             biomarkerTitle: "Biomarker‑Zusammenfassung",
@@ -7044,7 +7050,8 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
             title: "Hauptbericht",
             description:
               "Markdown‑Export, der nach Abschluss aller Runden erzeugt wird. Enthält Inline‑Zitate.",
-            pending: "Der Abschlussbericht erscheint, sobald alle Runden beendet sind.",
+            pending:
+              "Der Abschlussbericht erscheint, sobald alle Runden beendet sind.",
           },
           references: {
             title: "Referenzen",
@@ -7784,7 +7791,11 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
       sidebarCaregiver: {
         supportHub: "サポートチーム",
         patientsCountTemplate: "患者（{count}）",
-        items: { overview: "概要", myPatients: "担当患者", messages: "メッセージ" },
+        items: {
+          overview: "概要",
+          myPatients: "担当患者",
+          messages: "メッセージ",
+        },
         roleCard: {
           title: "サポートチームの役割",
           description:
@@ -8543,8 +8554,7 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
         newSearch: {
           label: "何を調査しますか？",
           title: "新しい検索を開始",
-          description:
-            "検討中の臨床的な疑問や判断を記述してください。",
+          description: "検討中の臨床的な疑問や判断を記述してください。",
           placeholder:
             "例：CDK4/6 進行後の転移性 ER+/HER2- 乳がんに対する分子標的治療と併用戦略を検討。",
           button: "ディープサーチを開始",
@@ -8558,13 +8568,15 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
           },
           toastSuccess:
             "ディープサーチをキューに追加しました。完了次第お知らせします。",
-          toastError: "ディープサーチを開始できませんでした。再試行してください。",
+          toastError:
+            "ディープサーチを開始できませんでした。再試行してください。",
         },
         previousSearches: {
           title: "過去の検索",
           description:
             "レポートを選択して、結果の全文・ラウンド別の内訳・参考文献を表示します。",
-          empty: "まだ検索がありません。まずはディープサーチを開始してください。",
+          empty:
+            "まだ検索がありません。まずはディープサーチを開始してください。",
         },
         reportViewer: {
           disclaimer:
@@ -8578,7 +8590,8 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
           progressLabel: "ラウンド進捗",
           patientContext: {
             title: "患者コンテキスト",
-            description: "リサーチワーカーに共有したスナップショットとバイオマーカー。",
+            description:
+              "リサーチワーカーに共有したスナップショットとバイオマーカー。",
             contextTitle: "コンテキスト スナップショット",
             contextEmpty: "スナップショットはありません。",
             biomarkerTitle: "バイオマーカー概要",
@@ -8880,8 +8893,7 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
                 },
                 activity: {
                   title: "最近のアクティビティ",
-                  description:
-                    "直近7日間のメール通知アクティビティ",
+                  description: "直近7日間のメール通知アクティビティ",
                   legendDaily: "日別アクティビティ",
                   legendSent: "送信",
                   legendFailed: "失敗",
@@ -8901,8 +8913,7 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
               },
               history: {
                 headerTitle: "メール履歴",
-                headerDescription:
-                  "メール通知の履歴と配信ステータスを表示",
+                headerDescription: "メール通知の履歴と配信ステータスを表示",
                 totalTemplate: "合計 {count} 件の通知",
                 searchPlaceholder: "通知を検索…",
                 statusPlaceholder: "ステータスで絞り込む",
@@ -8913,8 +8924,7 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
                 filterCancelled: "キャンセル済み",
                 emptyTitle: "通知が見つかりません",
                 emptyAdjustFilters: "フィルターを調整してください",
-                emptyWillAppear:
-                  "通知が送信されると、ここに表示されます",
+                emptyWillAppear: "通知が送信されると、ここに表示されます",
                 loadMore: "さらに読み込む（近日対応）",
                 item: {
                   toPrefix: "宛先: ",
@@ -10033,8 +10043,7 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
           },
           toastSuccess:
             "Carian Mendalam telah dimasukkan ke dalam giliran. Kami akan memaklumkan apabila selesai.",
-          toastError:
-            "Tidak dapat memulakan Carian Mendalam. Sila cuba lagi.",
+          toastError: "Tidak dapat memulakan Carian Mendalam. Sila cuba lagi.",
         },
         previousSearches: {
           title: "Carian terdahulu",
@@ -10083,7 +10092,8 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
             title: "Laporan utama",
             description:
               "Eksport Markdown yang dijana selepas semua pusingan selesai. Termasuk sitasi sebaris.",
-            pending: "Laporan akhir akan muncul selepas semua pusingan selesai.",
+            pending:
+              "Laporan akhir akan muncul selepas semua pusingan selesai.",
           },
           references: {
             title: "Rujukan",
@@ -10342,87 +10352,87 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
               save: "Save preferences",
               saving: "Saving...",
             },
-          upcoming: {
-            title: "Upcoming schedule",
-            description: "Track the next planned send and recent deliveries.",
-            nextReminder: "Next reminder",
-            disabled: "Reminders are currently disabled.",
-            recentTitle: "Recent deliveries",
-            recentEmpty: "No reminder deliveries recorded yet.",
-          },
-          components: {
-            stats: {
-              errorTitle: "Fehler",
-              errorDescription:
-                "Benachrichtigungsstatistiken konnten nicht geladen werden.",
-              cards: {
-                totalTitle: "Insgesamt gesendet",
-                totalSubtitle: "E‑Mail‑Benachrichtigungen gesamt",
-                deliveredTitle: "Zugestellt",
-                deliveredSubtitle: "Zustellquote {rate} %",
-                failedTitle: "Fehlgeschlagen",
-                failedSubtitle: "Fehlerrate {rate} %",
-                pendingTitle: "Ausstehend",
-                pendingSubtitle: "Wartet auf Zustellung",
+            upcoming: {
+              title: "Upcoming schedule",
+              description: "Track the next planned send and recent deliveries.",
+              nextReminder: "Next reminder",
+              disabled: "Reminders are currently disabled.",
+              recentTitle: "Recent deliveries",
+              recentEmpty: "No reminder deliveries recorded yet.",
+            },
+            components: {
+              stats: {
+                errorTitle: "Fehler",
+                errorDescription:
+                  "Benachrichtigungsstatistiken konnten nicht geladen werden.",
+                cards: {
+                  totalTitle: "Insgesamt gesendet",
+                  totalSubtitle: "E‑Mail‑Benachrichtigungen gesamt",
+                  deliveredTitle: "Zugestellt",
+                  deliveredSubtitle: "Zustellquote {rate} %",
+                  failedTitle: "Fehlgeschlagen",
+                  failedSubtitle: "Fehlerrate {rate} %",
+                  pendingTitle: "Ausstehend",
+                  pendingSubtitle: "Wartet auf Zustellung",
+                },
+                activity: {
+                  title: "Neueste Aktivität",
+                  description: "E‑Mail‑Benachrichtigungen der letzten 7 Tage",
+                  legendDaily: "Tägliche Aktivität",
+                  legendSent: "Gesendet",
+                  legendFailed: "Fehlgeschlagen",
+                  emptyTitle: "Keine jüngste Aktivität",
+                  emptySubtitle:
+                    "Ihre Benachrichtigungsaktivität erscheint hier",
+                },
+                quick: {
+                  title: "Leistungskennzahlen",
+                  description: "Kennzahlen zur E‑Mail‑Zustellung",
+                  successRate: "Zustellrate",
+                  avgDaily: "Durchschnittliche tägliche E‑Mails",
+                  perDaySuffix: "/Tag",
+                  systemHealth: "Systemzustand",
+                  healthGood: "Gut",
+                  healthNeedsAttention: "Benötigt Aufmerksamkeit",
+                },
               },
-              activity: {
-                title: "Neueste Aktivität",
-                description: "E‑Mail‑Benachrichtigungen der letzten 7 Tage",
-                legendDaily: "Tägliche Aktivität",
-                legendSent: "Gesendet",
-                legendFailed: "Fehlgeschlagen",
-                emptyTitle: "Keine jüngste Aktivität",
-                emptySubtitle:
-                  "Ihre Benachrichtigungsaktivität erscheint hier",
-              },
-              quick: {
-                title: "Leistungskennzahlen",
-                description: "Kennzahlen zur E‑Mail‑Zustellung",
-                successRate: "Zustellrate",
-                avgDaily: "Durchschnittliche tägliche E‑Mails",
-                perDaySuffix: "/Tag",
-                systemHealth: "Systemzustand",
-                healthGood: "Gut",
-                healthNeedsAttention: "Benötigt Aufmerksamkeit",
+              history: {
+                errorTitle: "Fehler",
+                errorDescription:
+                  "Benachrichtigungsverlauf konnte nicht geladen werden.",
+                headerTitle: "E‑Mail‑Verlauf",
+                headerDescription:
+                  "Verlauf Ihrer E‑Mail‑Benachrichtigungen und Zustellstatus anzeigen",
+                totalTemplate: "{count} Benachrichtigungen gesamt",
+                searchPlaceholder: "Benachrichtigungen durchsuchen…",
+                statusPlaceholder: "Nach Status filtern",
+                filterAll: "Alle Status",
+                filterSent: "Gesendet",
+                filterFailed: "Fehlgeschlagen",
+                filterPending: "Ausstehend",
+                filterCancelled: "Abgebrochen",
+                emptyTitle: "Keine Benachrichtigungen gefunden",
+                emptyAdjustFilters: "Passen Sie Ihre Filter an",
+                emptyWillAppear:
+                  "Sobald Benachrichtigungen gesendet wurden, erscheinen sie hier",
+                loadMore: "Mehr laden (kommt bald)",
+                item: {
+                  toPrefix: "An: ",
+                  sentTemplate: "Gesendet am {date}",
+                  createdTemplate: "Erstellt am {date}",
+                  showMore: "Mehr anzeigen",
+                  showLess: "Weniger anzeigen",
+                  idLabel: "Benachrichtigungs-ID:",
+                  errorLabel: "Fehler:",
+                  templateLabel: "Vorlage:",
+                },
               },
             },
-            history: {
-              errorTitle: "Fehler",
-              errorDescription:
-                "Benachrichtigungsverlauf konnte nicht geladen werden.",
-              headerTitle: "E‑Mail‑Verlauf",
-              headerDescription:
-                "Verlauf Ihrer E‑Mail‑Benachrichtigungen und Zustellstatus anzeigen",
-              totalTemplate: "{count} Benachrichtigungen gesamt",
-              searchPlaceholder: "Benachrichtigungen durchsuchen…",
-              statusPlaceholder: "Nach Status filtern",
-              filterAll: "Alle Status",
-              filterSent: "Gesendet",
-              filterFailed: "Fehlgeschlagen",
-              filterPending: "Ausstehend",
-              filterCancelled: "Abgebrochen",
-              emptyTitle: "Keine Benachrichtigungen gefunden",
-              emptyAdjustFilters: "Passen Sie Ihre Filter an",
-              emptyWillAppear:
-                "Sobald Benachrichtigungen gesendet wurden, erscheinen sie hier",
-              loadMore: "Mehr laden (kommt bald)",
-              item: {
-                toPrefix: "An: ",
-                sentTemplate: "Gesendet am {date}",
-                createdTemplate: "Erstellt am {date}",
-                showMore: "Mehr anzeigen",
-                showLess: "Weniger anzeigen",
-                idLabel: "Benachrichtigungs-ID:",
-                errorLabel: "Fehler:",
-                templateLabel: "Vorlage:",
-              },
-            },
           },
-        },
-        email: {
-          title: "Email Notifications",
-          description:
-            "Manage your email notification preferences and subscription.",
+          email: {
+            title: "Email Notifications",
+            description:
+              "Manage your email notification preferences and subscription.",
             cardTitle: "Email Settings",
             cardDescription:
               "Configure how and when you receive email notifications.",
@@ -11446,8 +11456,7 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
           },
           toasts: {
             draftedTitle: "สร้างความเห็นที่สองแล้ว",
-            draftedDescription:
-              "เราได้เพิ่มสรุปเชิงคลินิกสำหรับแนวทางนี้แล้ว",
+            draftedDescription: "เราได้เพิ่มสรุปเชิงคลินิกสำหรับแนวทางนี้แล้ว",
             errorTitle: "ไม่สามารถสร้างความเห็นที่สองได้",
             errorDescription: "โปรดลองอีกครั้งในอีกสักครู่",
           },
@@ -11498,8 +11507,7 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
             analyzeToastDescription:
               "กำลังสร้างการจัดแนว NCCN ใหม่ โปรดรีเฟรชหน้าในอีกสักครู่",
             analyzeToastErrorTitle: "ไม่สามารถเริ่มการวิเคราะห์ได้",
-            analyzeToastErrorDescription:
-              "โปรดลองอีกครั้งหรือติดต่อฝ่ายสนับสนุน",
+            analyzeToastErrorDescription: "โปรดลองอีกครั้งหรือติดต่อฝ่ายสนับสนุน",
           },
         },
         card: {
@@ -11523,8 +11531,7 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
         newSearch: {
           label: "ต้องการให้เราค้นหาเรื่องอะไร?",
           title: "เริ่มการค้นหาใหม่",
-          description:
-            "อธิบายคำถามทางคลินิกหรือการตัดสินใจที่คุณกำลังสำรวจ",
+          description: "อธิบายคำถามทางคลินิกหรือการตัดสินใจที่คุณกำลังสำรวจ",
           placeholder:
             "ตัวอย่าง: สำรวจการรักษาแบบมุ่งเป้าและกลยุทธ์การผสมผสานสำหรับมะเร็งเต้านม ER+/HER2- ระยะแพร่กระจายหลังจากล้มเหลวต่อ CDK4/6",
           button: "เริ่มการค้นหาเชิงลึก",
@@ -11536,25 +11543,21 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
             rounds: "รอบ: 3",
             references: "แหล่งอ้างอิง: การอ้างอิงแบบอินไลน์ + แหล่งข้อมูลคัดสรร",
           },
-          toastSuccess:
-            "เพิ่มการค้นหาเชิงลึกลงในคิวแล้ว เราจะแจ้งให้ทราบเมื่อเสร็จสิ้น",
-          toastError:
-            "ไม่สามารถเริ่มการค้นหาเชิงลึกได้ โปรดลองอีกครั้ง",
+          toastSuccess: "เพิ่มการค้นหาเชิงลึกลงในคิวแล้ว เราจะแจ้งให้ทราบเมื่อเสร็จสิ้น",
+          toastError: "ไม่สามารถเริ่มการค้นหาเชิงลึกได้ โปรดลองอีกครั้ง",
         },
         previousSearches: {
           title: "การค้นหาก่อนหน้า",
           description:
             "เลือกบทรายงานเพื่อดูผลลัพธ์ฉบับเต็ม รายละเอียดแต่ละรอบ และแหล่งอ้างอิง",
-          empty:
-            "ยังไม่มีการค้นหา เริ่มการค้นหาเชิงลึกครั้งแรกของคุณด้านบน",
+          empty: "ยังไม่มีการค้นหา เริ่มการค้นหาเชิงลึกครั้งแรกของคุณด้านบน",
         },
         reportViewer: {
           disclaimer:
             "การค้นหาเชิงลึกจะทำงานอัตโนมัติ 3 รอบ ผลลัพธ์ไม่ใช่คำแนะนำทางการแพทย์",
           emptyTitle: "รายงานการค้นหาเชิงลึก",
           emptyDescription: "เลือกการค้นหาก่อนหน้าเพื่อดูผลลัพธ์",
-          emptyHelper:
-            "เริ่มการค้นหาเชิงลึกใหม่เพื่อสร้างรายงานวิจัยพร้อมการอ้างอิงแบบอินไลน์",
+          emptyHelper: "เริ่มการค้นหาเชิงลึกใหม่เพื่อสร้างรายงานวิจัยพร้อมการอ้างอิงแบบอินไลน์",
           headerTitle: "Gemini การค้นหาเชิงลึก",
           status: {
             completed: "เสร็จสิ้น",
@@ -11564,8 +11567,7 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
           progressLabel: "ความคืบหน้าของรอบ",
           patientContext: {
             title: "บริบทของผู้ป่วย",
-            description:
-              "สแน็ปช็อตและข้อมูลชีวตัวบ่งชี้ที่แชร์กับตัวประมวลผลงานวิจัย",
+            description: "สแน็ปช็อตและข้อมูลชีวตัวบ่งชี้ที่แชร์กับตัวประมวลผลงานวิจัย",
             contextTitle: "สแน็ปช็อตบริบท",
             contextEmpty: "ยังไม่มีสแน็ปช็อตบริบท",
             biomarkerTitle: "สรุปชีวตัวบ่งชี้",
@@ -11573,8 +11575,7 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
           },
           rounds: {
             title: "รอบการวิจัย",
-            description:
-              "แต่ละรอบสร้างต่อจากรอบก่อนหน้าเพื่อค้นหาหลักฐานที่มีคุณภาพสูงขึ้น",
+            description: "แต่ละรอบสร้างต่อจากรอบก่อนหน้าเพื่อค้นหาหลักฐานที่มีคุณภาพสูงขึ้น",
             awaitingFirst: "รอผลลัพธ์ของรอบแรก…",
             queuedTemplate: "ยังค้างอยู่ {count} รอบ",
             badgeTemplate: "รอบ {n}",
@@ -11592,8 +11593,7 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
           },
           references: {
             title: "แหล่งอ้างอิง",
-            description:
-              "การอ้างอิงแบบอินไลน์เชื่อมโยงกับรายชื่อแหล่งที่มาด้านล่าง",
+            description: "การอ้างอิงแบบอินไลน์เชื่อมโยงกับรายชื่อแหล่งที่มาด้านล่าง",
           },
         },
         reportCard: {
@@ -11609,8 +11609,7 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
           roundProgressTemplate: "ความคืบหน้ารอบ {done} / {total}",
         },
         citations: {
-          empty:
-            "การอ้างอิงจะแสดงที่นี่เมื่ออย่างน้อยหนึ่งรอบเสร็จสิ้น",
+          empty: "การอ้างอิงจะแสดงที่นี่เมื่ออย่างน้อยหนึ่งรอบเสร็จสิ้น",
           viewSource: "ดูแหล่งที่มา",
           publishedPrefix: "เผยแพร่ ",
           accessedPrefix: "เข้าถึงเมื่อ ",
@@ -12974,7 +12973,8 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
           badges: {
             geminiWithSearch: "Gemini 2.5 + Google Search",
             rounds: "Vòng: 3",
-            references: "Tài liệu tham khảo: trích dẫn nội tuyến + nguồn chọn lọc",
+            references:
+              "Tài liệu tham khảo: trích dẫn nội tuyến + nguồn chọn lọc",
           },
           toastSuccess:
             "Tìm kiếm chuyên sâu đã vào hàng đợi. Chúng tôi sẽ thông báo khi hoàn tất.",
@@ -13049,8 +13049,7 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
           roundProgressTemplate: "Tiến độ vòng {done} / {total}",
         },
         citations: {
-          empty:
-            "Trích dẫn sẽ xuất hiện ở đây khi ít nhất một vòng hoàn tất.",
+          empty: "Trích dẫn sẽ xuất hiện ở đây khi ít nhất một vòng hoàn tất.",
           viewSource: "Xem nguồn",
           publishedPrefix: "Xuất bản ",
           accessedPrefix: "Truy cập ",
@@ -14380,8 +14379,7 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
           title: "عمليات البحث السابقة",
           description:
             "حدّد تقريرًا للاطّلاع على النتائج الكاملة وتفصيل الجولات والمراجع.",
-          empty:
-            "لا توجد عمليات بحث بعد. ابدأ البحث العميق الأول أعلاه.",
+          empty: "لا توجد عمليات بحث بعد. ابدأ البحث العميق الأول أعلاه.",
         },
         reportViewer: {
           disclaimer:
@@ -14408,8 +14406,7 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
           },
           rounds: {
             title: "جولات البحث",
-            description:
-              "كل جولة تُبنى على السابقة لاستخراج أدلّة أعلى جودة.",
+            description: "كل جولة تُبنى على السابقة لاستخراج أدلّة أعلى جودة.",
             awaitingFirst: "بانتظار نتائج الجولة الأولى…",
             queuedTemplate: "ما زال قيد الانتظار {count} جولة.",
             badgeTemplate: "جولة {n}",
@@ -14427,8 +14424,7 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
           },
           references: {
             title: "المراجع",
-            description:
-              "ترتبط الاقتباسات المضمّنة بقائمة المصادر أدناه.",
+            description: "ترتبط الاقتباسات المضمّنة بقائمة المصادر أدناه.",
           },
         },
         reportCard: {
@@ -14444,8 +14440,7 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
           roundProgressTemplate: "تقدّم الجولة {done} / {total}",
         },
         citations: {
-          empty:
-            "ستظهر الاقتباسات هنا بعد اكتمال جولة واحدة على الأقل.",
+          empty: "ستظهر الاقتباسات هنا بعد اكتمال جولة واحدة على الأقل.",
           viewSource: "عرض المصدر",
           publishedPrefix: "نُشر ",
           accessedPrefix: "تم الوصول في ",

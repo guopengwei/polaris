@@ -13,8 +13,6 @@ import {
   useRevalidator,
 } from "react-router";
 import { toast } from "sonner";
-
-import { useTranslations } from "~/lib/i18n/context";
 import { DeepSearchReportCard } from "~/components/patient/deep-search/ReportCard";
 import { DeepSearchReportViewer } from "~/components/patient/deep-search/ReportViewer";
 import { DeepSearchSearchForm } from "~/components/patient/deep-search/SearchForm";
@@ -28,6 +26,7 @@ import {
 import { ScrollArea } from "~/components/ui/scroll-area";
 import { Separator } from "~/components/ui/separator";
 import { isPatientRole } from "~/lib/constants/roles";
+import { useTranslations } from "~/lib/i18n/context";
 import {
   type DeepSearchReportSummary,
   type DeepSearchReportView,

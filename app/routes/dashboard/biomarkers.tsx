@@ -33,7 +33,6 @@ import { ErrorList, LoadingButton } from "~/components/forms";
 import { AssistantSummaryCard } from "~/components/patient/assistant-summary-card";
 import { Badge } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
-import { PullToRefresh } from "~/components/ui/pull-to-refresh";
 import {
   Card,
   CardContent,
@@ -54,6 +53,7 @@ import {
 } from "~/components/ui/dialog";
 import { Input } from "~/components/ui/input";
 import { Label } from "~/components/ui/label";
+import { PullToRefresh } from "~/components/ui/pull-to-refresh";
 import { Skeleton } from "~/components/ui/skeleton";
 import {
   Table,
@@ -174,27 +174,27 @@ export default function BiomarkersRoute({
   return (
     <PullToRefresh>
       <Card>
-      <CardHeader>
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between sm:gap-6">
-          <div className="space-y-2">
-            <CardTitle className="flex items-center gap-2 text-xl">
-              <ActivityIcon className="size-5" /> {t.pageTitle}
-            </CardTitle>
-            <CardDescription>{t.pageDescription}</CardDescription>
+        <CardHeader>
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between sm:gap-6">
+            <div className="space-y-2">
+              <CardTitle className="flex items-center gap-2 text-xl">
+                <ActivityIcon className="size-5" /> {t.pageTitle}
+              </CardTitle>
+              <CardDescription>{t.pageDescription}</CardDescription>
+            </div>
+            <BiomarkerEntryDialog />
           </div>
-          <BiomarkerEntryDialog />
-        </div>
-      </CardHeader>
-      <CardContent>
-        <Suspense fallback={<BiomarkerSkeleton />}>
-          <Await resolve={biomarkersPromise}>
-            {(readings: PatientBiomarkerReading[]) => (
-              <BiomarkersView readings={readings} />
-            )}
-          </Await>
-        </Suspense>
-      </CardContent>
-    </Card>
+        </CardHeader>
+        <CardContent>
+          <Suspense fallback={<BiomarkerSkeleton />}>
+            <Await resolve={biomarkersPromise}>
+              {(readings: PatientBiomarkerReading[]) => (
+                <BiomarkersView readings={readings} />
+              )}
+            </Await>
+          </Suspense>
+        </CardContent>
+      </Card>
     </PullToRefresh>
   );
 }
@@ -600,7 +600,9 @@ function BiomarkerEntryDialog() {
           {liveMessage}
         </div>
         <DialogHeader>
-          <DialogTitle>{t?.dialog?.title ?? "Add biomarker reading"}</DialogTitle>
+          <DialogTitle>
+            {t?.dialog?.title ?? "Add biomarker reading"}
+          </DialogTitle>
           <DialogDescription>{t?.dialog?.description}</DialogDescription>
         </DialogHeader>
         <fetcher.Form
@@ -618,7 +620,9 @@ function BiomarkerEntryDialog() {
               {t?.dialog?.form.biomarkerLabel ?? "Biomarker"}
             </Label>
             <Input
-              placeholder={t?.dialog?.form?.optionalPlaceholder ?? "e.g. CA-125"}
+              placeholder={
+                t?.dialog?.form?.optionalPlaceholder ?? "e.g. CA-125"
+              }
               autoComplete="off"
               {...getInputProps(fields.biomarker, { type: "text" })}
             />

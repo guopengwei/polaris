@@ -21,8 +21,8 @@ import {
   SUPPORTED_DOCUMENT_MIME_SET,
   SUPPORTED_DOCUMENT_MIME_TYPES,
 } from "~/lib/documents/ingest-strategy";
-import type { DocumentMutationResponse } from "~/types/documents";
 import { useTranslations } from "~/lib/i18n/context";
+import type { DocumentMutationResponse } from "~/types/documents";
 
 type UploadStatus = "pending" | "uploading" | "success" | "error";
 
@@ -252,7 +252,8 @@ export function DocumentUploadPanel({
           </span>
         </p>
         <p className="mt-2 text-muted-foreground text-xs">
-          {(tu?.acceptsTemplate ??
+          {(
+            tu?.acceptsTemplate ??
             "Accepts PDF, JPEG, PNG · up to {size}MB each"
           ).replace("{size}", String(MAX_FILE_SIZE_MB))}
         </p>

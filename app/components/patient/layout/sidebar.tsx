@@ -141,10 +141,9 @@ export function PatientSidebar({
               {sidebarT?.patientHub ?? "Patient Hub"}
             </span>
             <span className="text-muted-foreground/80">
-              {(sidebarT?.carePlanVersionTemplate ?? "Care plan v{version}").replace(
-                "{version}",
-                String(carePlanVersion),
-              )}
+              {(
+                sidebarT?.carePlanVersionTemplate ?? "Care plan v{version}"
+              ).replace("{version}", String(carePlanVersion))}
             </span>
           </div>
         </div>

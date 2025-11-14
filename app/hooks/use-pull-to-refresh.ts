@@ -33,7 +33,7 @@ export function usePullToRefresh({
 
       const target = e.target as HTMLElement;
       // Don't trigger on scrollable elements
-      if (target.closest('[data-pull-to-refresh-disable]')) return;
+      if (target.closest("[data-pull-to-refresh-disable]")) return;
 
       startY.current = e.touches[0]?.clientY ?? 0;
       currentY.current = startY.current;

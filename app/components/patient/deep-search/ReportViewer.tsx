@@ -15,12 +15,12 @@ import {
   StatusBadge,
   type StatusBadgeProps,
 } from "~/components/ui/status-badge";
+import { useTranslations } from "~/lib/i18n/context";
 import type {
   DeepSearchCitationDetails,
   DeepSearchReportView,
   DeepSearchRoundDetails,
 } from "~/lib/services/deep-search-worker.server";
-import { useTranslations } from "~/lib/i18n/context";
 import { DeepSearchCitationList } from "./CitationList";
 import { RoundBreakdown } from "./RoundBreakdown";
 
@@ -91,10 +91,10 @@ export function DeepSearchReportViewer({
                 }
               >
                 {report.status === "completed"
-                  ? t?.reportViewer.status?.completed ?? "Completed"
+                  ? (t?.reportViewer.status?.completed ?? "Completed")
                   : report.status === "failed"
-                    ? t?.reportViewer.status?.failed ?? "Failed"
-                    : t?.reportViewer.status?.researching ?? "Researching"}
+                    ? (t?.reportViewer.status?.failed ?? "Failed")
+                    : (t?.reportViewer.status?.researching ?? "Researching")}
               </StatusBadge>
               <Badge variant="outline">
                 <SparklesIcon className="mr-1 size-3.5" aria-hidden />
@@ -104,9 +104,7 @@ export function DeepSearchReportViewer({
           </div>
           <div className="space-y-2">
             <div className="flex items-center justify-between font-medium text-muted-foreground text-xs">
-              <span>
-                {t?.reportViewer.progressLabel ?? "Round progress"}
-              </span>
+              <span>{t?.reportViewer.progressLabel ?? "Round progress"}</span>
               <span>
                 {completedRounds}/{totalRounds}
               </span>
@@ -178,7 +176,8 @@ export function DeepSearchReportViewer({
           ))}
           {rounds.length < totalRounds && (
             <p className="text-muted-foreground text-xs">
-              {(t?.reportViewer.rounds?.queuedTemplate ??
+              {(
+                t?.reportViewer.rounds?.queuedTemplate ??
                 "{count} round(s) still queued."
               ).replace("{count}", String(totalRounds - rounds.length))}
             </p>

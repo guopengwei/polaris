@@ -29,8 +29,8 @@ import {
   CardHeader,
   CardTitle,
 } from "~/components/ui/card";
-import { PullToRefresh } from "~/components/ui/pull-to-refresh";
 import { Label } from "~/components/ui/label";
+import { PullToRefresh } from "~/components/ui/pull-to-refresh";
 import {
   Select,
   SelectContent,
@@ -80,22 +80,22 @@ export default function TimelineRoute({
   return (
     <PullToRefresh>
       <Card>
-      <CardHeader>
-        <CardTitle className="flex items-center gap-2 text-xl">
-          <CalendarIcon className="size-5" /> {t.pageTitle}
-        </CardTitle>
-        <CardDescription>{t.pageDescription}</CardDescription>
-      </CardHeader>
-      <CardContent>
-        <Suspense fallback={<TimelineSkeleton />}>
-          <Await resolve={timelinePromise}>
-            {(events: PatientTimelineEvent[]) => (
-              <TimelineView events={events} />
-            )}
-          </Await>
-        </Suspense>
-      </CardContent>
-    </Card>
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2 text-xl">
+            <CalendarIcon className="size-5" /> {t.pageTitle}
+          </CardTitle>
+          <CardDescription>{t.pageDescription}</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <Suspense fallback={<TimelineSkeleton />}>
+            <Await resolve={timelinePromise}>
+              {(events: PatientTimelineEvent[]) => (
+                <TimelineView events={events} />
+              )}
+            </Await>
+          </Suspense>
+        </CardContent>
+      </Card>
     </PullToRefresh>
   );
 }
@@ -198,7 +198,10 @@ function TimelineView({ events }: { events: PatientTimelineEvent[] }) {
             {t.filters.label}
           </Label>
           <Select value={eventType} onValueChange={setEventType}>
-            <SelectTrigger id={filterSelectId} className="w-full max-w-60 sm:w-60">
+            <SelectTrigger
+              id={filterSelectId}
+              className="w-full max-w-60 sm:w-60"
+            >
               <SelectValue placeholder={t.filters.placeholder} />
             </SelectTrigger>
             <SelectContent>
