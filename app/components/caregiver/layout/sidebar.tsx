@@ -19,6 +19,7 @@ import {
   SidebarMenuItem,
 } from "~/components/ui/sidebar";
 import { UserNav } from "~/components/user-nav";
+import { useTranslations } from "~/lib/i18n/context";
 
 type SidebarProps = ComponentProps<typeof Sidebar>;
 
@@ -29,24 +30,27 @@ type NavItem = {
   end?: boolean;
 };
 
-const navItems: NavItem[] = [
-  {
-    label: "Overview",
-    to: "/dashboard/caregiver",
-    icon: LayoutDashboardIcon,
-    end: true,
-  },
-  {
-    label: "My Patients",
-    to: "/dashboard/patients",
-    icon: UsersIcon,
-  },
-  {
-    label: "Messages",
-    to: "/dashboard/messages",
-    icon: MessageSquareIcon,
-  },
-];
+function useNavItems(): NavItem[] {
+  const t = useTranslations().dashboard.sidebarCaregiver?.items;
+  return [
+    {
+      label: t?.overview ?? "Overview",
+      to: "/dashboard/caregiver",
+      icon: LayoutDashboardIcon,
+      end: true,
+    },
+    {
+      label: t?.myPatients ?? "My Patients",
+      to: "/dashboard/patients",
+      icon: UsersIcon,
+    },
+    {
+      label: t?.messages ?? "Messages",
+      to: "/dashboard/messages",
+      icon: MessageSquareIcon,
+    },
+  ];
+}
 
 function SidebarNavItem({ item }: { item: NavItem }) {
   const match = useMatch({
@@ -76,6 +80,8 @@ export function CaregiverSidebar({
   patientCount = 0,
   ...props
 }: SidebarProps & { patientCount?: number }) {
+  const t = useTranslations().dashboard.sidebarCaregiver;
+  const navItems = useNavItems();
   return (
     <Sidebar
       variant="inset"
@@ -87,10 +93,13 @@ export function CaregiverSidebar({
           <AppLogo />
           <div className="flex flex-col text-xs">
             <span className="font-semibold text-muted-foreground uppercase tracking-wide">
-              Support Team Hub
+              {t?.supportHub ?? "Support Team Hub"}
             </span>
             <span className="text-muted-foreground/80">
-              {patientCount} {patientCount === 1 ? "patient" : "patients"}
+              {(t?.patientsCountTemplate ?? "Patients ({count})").replace(
+                "{count}",
+                String(patientCount),
+              )}
             </span>
           </div>
         </div>
@@ -106,11 +115,13 @@ export function CaregiverSidebar({
         <div className="mx-1 rounded-lg border border-border/60 bg-sidebar-accent/40 p-3 text-sidebar-foreground shadow-sm">
           <div className="flex items-center gap-2">
             <HeartHandshakeIcon className="size-4 text-primary" aria-hidden />
-            <p className="font-medium text-sm">Support Team Role</p>
+            <p className="font-medium text-sm">
+              {t?.roleCard.title ?? "Support Team Role"}
+            </p>
           </div>
           <p className="mt-2 text-muted-foreground text-xs leading-relaxed">
-            You have access to patient health data and can communicate securely
-            via messaging.
+            {t?.roleCard.description ??
+              "You have access to patient health data and can communicate securely via messaging."}
           </p>
         </div>
       </SidebarContent>

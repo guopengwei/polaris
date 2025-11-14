@@ -806,7 +806,7 @@ export const timelineEvents = sqliteTable(
       .notNull()
       .references(() => user.id, { onDelete: "cascade" }),
     documentId: text("document_id").references(() => documents.id, {
-      onDelete: "set null",
+      onDelete: "cascade",
     }),
     sourceJobId: text("source_job_id").references(
       () => documentProcessingJobs.id,
@@ -837,7 +837,7 @@ export const biomarkerResults = sqliteTable(
       .notNull()
       .references(() => user.id, { onDelete: "cascade" }),
     documentId: text("document_id").references(() => documents.id, {
-      onDelete: "set null",
+      onDelete: "cascade",
     }),
     sourceJobId: text("source_job_id").references(
       () => documentProcessingJobs.id,
@@ -1093,7 +1093,7 @@ export const deepResearchRequests = sqliteTable(
       .notNull()
       .references(() => user.id, { onDelete: "cascade" }),
     documentId: text("document_id").references(() => documents.id, {
-      onDelete: "set null",
+      onDelete: "cascade",
     }),
     topic: text("topic"),
     status: text("status", {

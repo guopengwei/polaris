@@ -16,6 +16,7 @@ import {
 import { Progress } from "~/components/ui/progress";
 import { useNotificationStats } from "~/lib/hooks/use-email-notifications";
 import { cn } from "~/lib/utils";
+import { useTranslations } from "~/lib/i18n/context";
 
 interface NotificationStatsProps {
   userId: string;
@@ -27,16 +28,21 @@ export function NotificationStats({
   className,
 }: NotificationStatsProps) {
   const { data: stats, isLoading, error } = useNotificationStats();
+  const t =
+    useTranslations().dashboard.settings?.pages.notifications?.components
+      ?.stats;
 
   if (error) {
     return (
       <Card className={className}>
         <CardHeader>
-          <CardTitle className="text-red-600">Error</CardTitle>
+          <CardTitle className="text-red-600">
+            {t?.errorTitle ?? "Error"}
+          </CardTitle>
         </CardHeader>
         <CardContent>
           <p className="text-muted-foreground">
-            Failed to load notification statistics.
+            {t?.errorDescription ?? "Failed to load notification statistics."}
           </p>
         </CardContent>
       </Card>
@@ -56,13 +62,15 @@ export function NotificationStats({
       {/* Total Sent */}
       <Card>
         <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-          <CardTitle className="font-medium text-sm">Total Sent</CardTitle>
+          <CardTitle className="font-medium text-sm">
+            {t?.cards.totalTitle ?? "Total Sent"}
+          </CardTitle>
           <MailIcon className="h-4 w-4 text-muted-foreground" />
         </CardHeader>
         <CardContent>
           <div className="font-bold text-2xl">{stats?.total || 0}</div>
           <p className="text-muted-foreground text-xs">
-            All time email notifications
+            {t?.cards.totalSubtitle ?? "All time email notifications"}
           </p>
         </CardContent>
       </Card>
@@ -70,7 +78,9 @@ export function NotificationStats({
       {/* Successfully Delivered */}
       <Card>
         <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-          <CardTitle className="font-medium text-sm">Delivered</CardTitle>
+          <CardTitle className="font-medium text-sm">
+            {t?.cards.deliveredTitle ?? "Delivered"}
+          </CardTitle>
           <CheckCircleIcon className="h-4 w-4 text-green-600" />
         </CardHeader>
         <CardContent>
@@ -78,7 +88,10 @@ export function NotificationStats({
             {stats?.delivered || 0}
           </div>
           <p className="text-muted-foreground text-xs">
-            {successRate.toFixed(1)}% success rate
+            {(t?.cards.deliveredSubtitle ?? "{rate}% success rate").replace(
+              "{rate}",
+              successRate.toFixed(1),
+            )}
           </p>
           <Progress value={successRate} className="mt-2" />
         </CardContent>
@@ -87,7 +100,9 @@ export function NotificationStats({
       {/* Failed */}
       <Card>
         <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-          <CardTitle className="font-medium text-sm">Failed</CardTitle>
+          <CardTitle className="font-medium text-sm">
+            {t?.cards.failedTitle ?? "Failed"}
+          </CardTitle>
           <XCircleIcon className="h-4 w-4 text-red-600" />
         </CardHeader>
         <CardContent>
@@ -95,7 +110,10 @@ export function NotificationStats({
             {stats?.failed || 0}
           </div>
           <p className="text-muted-foreground text-xs">
-            {failureRate.toFixed(1)}% failure rate
+            {(t?.cards.failedSubtitle ?? "{rate}% failure rate").replace(
+              "{rate}",
+              failureRate.toFixed(1),
+            )}
           </p>
           <Progress
             value={failureRate}
@@ -108,14 +126,18 @@ export function NotificationStats({
       {/* Pending */}
       <Card>
         <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-          <CardTitle className="font-medium text-sm">Pending</CardTitle>
+          <CardTitle className="font-medium text-sm">
+            {t?.cards.pendingTitle ?? "Pending"}
+          </CardTitle>
           <ClockIcon className="h-4 w-4 text-yellow-600" />
         </CardHeader>
         <CardContent>
           <div className="font-bold text-2xl text-yellow-600">
             {stats?.pending || 0}
           </div>
-          <p className="text-muted-foreground text-xs">Awaiting delivery</p>
+          <p className="text-muted-foreground text-xs">
+            {t?.cards.pendingSubtitle ?? "Awaiting delivery"}
+          </p>
         </CardContent>
       </Card>
 
@@ -124,10 +146,11 @@ export function NotificationStats({
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <BarChart3Icon className="h-5 w-5" />
-            Recent Activity
+            {t?.activity.title ?? "Recent Activity"}
           </CardTitle>
           <CardDescription>
-            Email notification activity over the last 7 days
+            {t?.activity.description ??
+              "Email notification activity over the last 7 days"}
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -136,15 +159,17 @@ export function NotificationStats({
           ) : stats?.recentActivity && stats.recentActivity.length > 0 ? (
             <div className="space-y-4">
               <div className="flex items-center justify-between text-sm">
-                <span className="text-muted-foreground">Daily Activity</span>
+                <span className="text-muted-foreground">
+                  {t?.activity.legendDaily ?? "Daily Activity"}
+                </span>
                 <div className="flex items-center gap-4">
                   <div className="flex items-center gap-1">
                     <div className="h-3 w-3 rounded-full bg-green-500" />
-                    <span>Sent</span>
+                    <span>{t?.activity.legendSent ?? "Sent"}</span>
                   </div>
                   <div className="flex items-center gap-1">
                     <div className="h-3 w-3 rounded-full bg-red-500" />
-                    <span>Failed</span>
+                    <span>{t?.activity.legendFailed ?? "Failed"}</span>
                   </div>
                 </div>
               </div>
@@ -194,9 +219,10 @@ export function NotificationStats({
             <div className="flex h-64 items-center justify-center text-muted-foreground">
               <div className="text-center">
                 <BarChart3Icon className="mx-auto mb-4 h-12 w-12 opacity-50" />
-                <p>No recent activity</p>
+                <p>{t?.activity.emptyTitle ?? "No recent activity"}</p>
                 <p className="text-sm">
-                  Your notification activity will appear here
+                  {t?.activity.emptySubtitle ??
+                    "Your notification activity will appear here"}
                 </p>
               </div>
             </div>
@@ -209,10 +235,10 @@ export function NotificationStats({
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <TrendingUpIcon className="h-5 w-5" />
-            Performance Metrics
+            {t?.quick.title ?? "Performance Metrics"}
           </CardTitle>
           <CardDescription>
-            Email delivery performance indicators
+            {t?.quick.description ?? "Email delivery performance indicators"}
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -222,7 +248,7 @@ export function NotificationStats({
                 {successRate.toFixed(1)}%
               </div>
               <p className="text-muted-foreground text-sm">
-                Delivery Success Rate
+                {t?.quick.successRate ?? "Delivery Success Rate"}
               </p>
             </div>
             <div className="text-center">
@@ -236,17 +262,21 @@ export function NotificationStats({
                         10,
                     ) / 10
                   : 0}
-                /day
+                {t?.quick.perDaySuffix ?? "/day"}
               </div>
               <p className="text-muted-foreground text-sm">
-                Average Daily Emails
+                {t?.quick.avgDaily ?? "Average Daily Emails"}
               </p>
             </div>
             <div className="text-center">
               <div className="font-bold text-2xl text-purple-600">
-                {failureRate > 0 ? "Needs Attention" : "Good"}
+                {failureRate > 0
+                  ? t?.quick.healthNeedsAttention ?? "Needs Attention"
+                  : t?.quick.healthGood ?? "Good"}
               </div>
-              <p className="text-muted-foreground text-sm">System Health</p>
+              <p className="text-muted-foreground text-sm">
+                {t?.quick.systemHealth ?? "System Health"}
+              </p>
             </div>
           </div>
         </CardContent>

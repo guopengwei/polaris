@@ -22,6 +22,7 @@ import {
   SUPPORTED_DOCUMENT_MIME_TYPES,
 } from "~/lib/documents/ingest-strategy";
 import type { DocumentMutationResponse } from "~/types/documents";
+import { useTranslations } from "~/lib/i18n/context";
 
 type UploadStatus = "pending" | "uploading" | "success" | "error";
 
@@ -47,6 +48,7 @@ export function DocumentUploadPanel({
   const inputRef = useRef<HTMLInputElement>(null);
   const [uploads, setUploads] = useState<Map<string, UploadEntry>>(new Map());
   const [isDragging, setIsDragging] = useState(false);
+  const tu = useTranslations().dashboard.documents.upload;
 
   const uploadList = useMemo(() => Array.from(uploads.values()), [uploads]);
 
@@ -244,13 +246,15 @@ export function DocumentUploadPanel({
         />
         <UploadCloud className="mx-auto mb-4 size-10 text-muted-foreground" />
         <p className="text-muted-foreground text-sm">
-          Drag and drop documents here, or{" "}
+          {tu?.dragDrop ?? "Drag and drop documents here, or "}{" "}
           <span className="font-semibold text-primary underline-offset-2 hover:underline">
-            browse files
+            {tu?.browse ?? "browse files"}
           </span>
         </p>
         <p className="mt-2 text-muted-foreground text-xs">
-          Accepts PDF, JPEG, PNG · up to {MAX_FILE_SIZE_MB}MB each
+          {(tu?.acceptsTemplate ??
+            "Accepts PDF, JPEG, PNG · up to {size}MB each"
+          ).replace("{size}", String(MAX_FILE_SIZE_MB))}
         </p>
       </button>
 
@@ -258,19 +262,24 @@ export function DocumentUploadPanel({
         <div className="flex items-start gap-3 rounded-lg border border-border/50 bg-background p-3">
           <FileText className="mt-1 size-5 text-primary" />
           <div>
-            <p className="font-semibold">Smart triage</p>
+            <p className="font-semibold">
+              {tu?.features?.triage.title ?? "Smart triage"}
+            </p>
             <p className="text-muted-foreground">
-              Documents are queued for AI extraction immediately after upload.
+              {tu?.features?.triage.description ??
+                "Documents are queued for AI extraction immediately after upload."}
             </p>
           </div>
         </div>
         <div className="flex items-start gap-3 rounded-lg border border-border/50 bg-background p-3">
           <ShieldCheck className="mt-1 size-5 text-emerald-500" />
           <div>
-            <p className="font-semibold">Secure storage</p>
+            <p className="font-semibold">
+              {tu?.features?.storage.title ?? "Secure storage"}
+            </p>
             <p className="text-muted-foreground">
-              Files are encrypted at rest and never leave your Cloudflare
-              region.
+              {tu?.features?.storage.description ??
+                "Files are encrypted at rest and never leave your Cloudflare region."}
             </p>
           </div>
         </div>

@@ -22,6 +22,7 @@ import { AiTipBadge } from "~/components/patient/ai-tip-badge";
 import { AssistantSummaryCard } from "~/components/patient/assistant-summary-card";
 import { WorkspaceActionCard } from "~/components/patient/workspace/workspace-action-card";
 import { Button } from "~/components/ui/button";
+import { PullToRefresh } from "~/components/ui/pull-to-refresh";
 import {
   Card,
   CardContent,
@@ -93,7 +94,8 @@ function OverviewContent({ overview }: { overview: PatientOverviewData }) {
   const displayName = patient.preferredName || patient.name || "there";
 
   return (
-    <div className="space-y-8">
+    <PullToRefresh>
+      <div className="space-y-8">
       <HeroSection
         name={displayName}
         metrics={metrics}
@@ -143,7 +145,8 @@ function OverviewContent({ overview }: { overview: PatientOverviewData }) {
           />
         </MotionListItem>
       </StaggerGrid>
-    </div>
+      </div>
+    </PullToRefresh>
   );
 }
 
@@ -448,7 +451,12 @@ function TodoPanel({ todos }: { todos: PatientOverviewData["todos"] }) {
           </ul>
         )}
         {todos.length > 0 && (
-          <Button size="sm" variant="outline" className="w-full" asChild>
+          <Button
+            size="sm"
+            variant="outline"
+            className="w-full min-h-10"
+            asChild
+          >
             <Link to={href("/todos")} prefetch="intent">
               View all tasks
             </Link>

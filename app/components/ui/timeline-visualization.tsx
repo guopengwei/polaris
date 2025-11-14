@@ -26,6 +26,7 @@ import {
   DropdownMenuTrigger,
 } from "~/components/ui/dropdown-menu";
 import { cn } from "~/lib/utils";
+import { useI18n, useTranslations } from "~/lib/i18n/context";
 import { staggerContainer, staggerItem } from "~/lib/motion/patterns";
 
 export interface TimelineEvent {
@@ -157,6 +158,41 @@ export function TimelineVisualization({
 }: TimelineVisualizationProps) {
   const [selectedTypes, setSelectedTypes] = useState<string[]>(initialFilter);
   const [dateRange, setDateRange] = useState<"all" | "3m" | "6m" | "1y">("all");
+  const tTimeline = useTranslations().dashboard.timeline;
+  const { language } = useI18n();
+
+  // Basic BCP47 mapping for Intl date formatting
+  const localeTag =
+    language === "en"
+      ? "en-US"
+      : language === "zh"
+      ? "zh-CN"
+      : language === "fr"
+      ? "fr-FR"
+      : language === "de"
+      ? "de-DE"
+      : language === "ja"
+      ? "ja-JP"
+      : language === "ko"
+      ? "ko-KR"
+      : language === "id"
+      ? "id-ID"
+      : language === "ms"
+      ? "ms-MY"
+      : language === "th"
+      ? "th-TH"
+      : language === "vi"
+      ? "vi-VN"
+      : language === "ar"
+      ? "ar-SA"
+      : "en-US";
+
+  const formatDateShort = (date: Date) =>
+    new Intl.DateTimeFormat(localeTag, {
+      year: "numeric",
+      month: "short",
+      day: "numeric",
+    }).format(date);
 
   // Filter events based on selected types and date range
   const filteredEvents = useMemo(() => {
@@ -202,8 +238,15 @@ export function TimelineVisualization({
 
   // Export timeline data
   const exportTimeline = () => {
+    const headers = [
+      tTimeline?.csv?.headers?.date ?? "Date",
+      tTimeline?.csv?.headers?.type ?? "Type",
+      tTimeline?.csv?.headers?.title ?? "Title",
+      tTimeline?.csv?.headers?.description ?? "Description",
+      tTimeline?.csv?.headers?.status ?? "Status",
+    ];
     const csvContent = [
-      ["Date", "Type", "Title", "Description", "Status"],
+      headers,
       ...filteredEvents.map(event => [
         format(parseISO(event.date), "yyyy-MM-dd"),
         event.type,
@@ -228,22 +271,26 @@ export function TimelineVisualization({
     <Card className={className}>
       <CardHeader>
         <div className="flex items-center justify-between">
-          <CardTitle>Patient Journey Timeline</CardTitle>
+          <CardTitle>
+            {useTranslations().dashboard.timeline?.pageTitle ??
+              "Patient Journey Timeline"}
+          </CardTitle>
           <div className="flex items-center gap-2">
             {showFilters && (
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
                   <Button variant="outline" size="sm" className="gap-2">
                     <FilterIcon className="h-4 w-4" />
-                    Filter ({selectedTypes.length || "All"})
+                    {useTranslations().dashboard.timeline?.filters.label ??
+                      "Filter timeline events"}
                   </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent>
-                  {availableTypes.map(type => (
+                  {availableTypes.map((type) => (
                     <DropdownMenuItem
                       key={type}
                       onClick={() => {
-                        setSelectedTypes(prev =>
+                        setSelectedTypes((prev) =>
                           prev.includes(type)
                             ? prev.filter(t => t !== type)
                             : [...prev, type]
@@ -255,7 +302,8 @@ export function TimelineVisualization({
                         "w-4 h-4 rounded",
                         selectedTypes.includes(type) ? "bg-primary" : "bg-muted"
                       )} />
-                      {type.charAt(0).toUpperCase() + type.slice(1)}
+                      {tTimeline?.eventTypes?.[type as keyof NonNullable<typeof tTimeline>["eventTypes"]] ??
+                        type.charAt(0).toUpperCase() + type.slice(1)}
                     </DropdownMenuItem>
                   ))}
                 </DropdownMenuContent>
@@ -265,21 +313,36 @@ export function TimelineVisualization({
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Button variant="outline" size="sm">
-                  {dateRange === "all" ? "All Time" : dateRange}
+                  {dateRange === "all"
+                    ? tTimeline?.dateRange?.all ?? "All Time"
+                    : dateRange === "3m"
+                      ? tTimeline?.dateRange?.last3m ?? "Last 3 Months"
+                      : dateRange === "6m"
+                        ? tTimeline?.dateRange?.last6m ?? "Last 6 Months"
+                        : tTimeline?.dateRange?.last1y ?? "Last Year"}
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent>
-                <DropdownMenuItem onClick={() => setDateRange("all")}>All Time</DropdownMenuItem>
-                <DropdownMenuItem onClick={() => setDateRange("3m")}>Last 3 Months</DropdownMenuItem>
-                <DropdownMenuItem onClick={() => setDateRange("6m")}>Last 6 Months</DropdownMenuItem>
-                <DropdownMenuItem onClick={() => setDateRange("1y")}>Last Year</DropdownMenuItem>
+                <DropdownMenuItem onClick={() => setDateRange("all")}>
+                  {tTimeline?.dateRange?.all ?? "All Time"}
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={() => setDateRange("3m")}>
+                  {tTimeline?.dateRange?.last3m ?? "Last 3 Months"}
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={() => setDateRange("6m")}>
+                  {tTimeline?.dateRange?.last6m ?? "Last 6 Months"}
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={() => setDateRange("1y")}>
+                  {tTimeline?.dateRange?.last1y ?? "Last Year"}
+                </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
 
             {exportable && (
               <Button variant="outline" size="sm" onClick={exportTimeline} className="gap-2">
                 <DownloadIcon className="h-4 w-4" />
-                Export
+                {useTranslations().dashboard.timeline?.actions.exportCsv ??
+                  "Export"}
               </Button>
             )}
           </div>
@@ -290,7 +353,10 @@ export function TimelineVisualization({
         {filteredEvents.length === 0 ? (
           <div className="text-center py-12 text-muted-foreground">
             <CalendarIcon className="h-12 w-12 mx-auto mb-4 opacity-50" />
-            <p>No timeline events found for the selected filters.</p>
+            <p>
+              {useTranslations().dashboard.timeline?.empty ??
+                "No timeline events found for the selected filters."}
+            </p>
           </div>
         ) : (
           <div className="relative">
@@ -356,7 +422,7 @@ export function TimelineVisualization({
                           <h3 className="font-semibold truncate">{event.title}</h3>
                           {event.status && (
                             <Badge variant={event.status === "completed" ? "default" : "secondary"}>
-                              {event.status}
+                              {tTimeline?.status?.[event.status] ?? event.status}
                             </Badge>
                           )}
                         </div>
@@ -370,9 +436,16 @@ export function TimelineVisualization({
                         <div className="flex items-center gap-4 text-xs text-muted-foreground">
                           <span className="flex items-center gap-1">
                             <CalendarIcon className="h-3 w-3" />
-                            {format(eventDate, "MMM d, yyyy")}
+                            {formatDateShort(eventDate)}
                           </span>
-                          <span>{daysAgo === 0 ? "Today" : `${daysAgo} days ago`}</span>
+                          <span>
+                            {daysAgo === 0
+                              ? tTimeline?.dateAgo?.today ?? "Today"
+                              : (tTimeline?.dateAgo?.daysAgoTemplate ?? "{count} days ago").replace(
+                                  "{count}",
+                                  String(daysAgo),
+                                )}
+                          </span>
 
                           {event.metadata?.value && (
                             <span className="flex items-center gap-1">
@@ -392,7 +465,7 @@ export function TimelineVisualization({
 
                           {event.metadata?.severity && (
                             <Badge variant={event.metadata.severity === "high" ? "destructive" : "secondary"} className="text-xs">
-                              {event.metadata.severity}
+                              {tTimeline?.severity?.[event.metadata.severity] ?? event.metadata.severity}
                             </Badge>
                           )}
                         </div>
@@ -418,6 +491,7 @@ interface CompactTimelineProps {
 }
 
 export function CompactTimeline({ events, maxItems = 5, className }: CompactTimelineProps) {
+  const tTimeline = useTranslations().dashboard.timeline;
   const sortedEvents = events
     .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())
     .slice(0, maxItems);
@@ -444,7 +518,10 @@ export function CompactTimeline({ events, maxItems = 5, className }: CompactTime
 
       {events.length > maxItems && (
         <p className="text-xs text-muted-foreground text-center pt-2">
-          +{events.length - maxItems} more events
+          {(tTimeline?.moreEventsTemplate ?? "+{count} more events").replace(
+            "{count}",
+            String(events.length - maxItems),
+          )}
         </p>
       )}
     </div>

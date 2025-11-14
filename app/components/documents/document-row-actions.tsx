@@ -103,8 +103,9 @@ export function DocumentRowActions({
           <AlertDialogHeader>
             <AlertDialogTitle>Delete document?</AlertDialogTitle>
             <AlertDialogDescription>
-              This removes the document from your hub. AI insights and
-              annotations linked to it will also be discarded.
+              This permanently removes the document and all associated data,
+              including timeline events, biomarkers, AI insights, annotations,
+              and cached summaries. This action cannot be undone.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

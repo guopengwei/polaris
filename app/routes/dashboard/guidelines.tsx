@@ -252,15 +252,25 @@ export default function GuidelinesRoute({
       return;
     }
     if (analyzeFetcher.data.success) {
-      toast.success("Guideline analysis started", {
-        description:
-          "Rebuilding NCCN alignment now. Refresh shortly for results.",
-      });
+      toast.success(
+        t.howItWorks.actions.analyzeToastTitle ?? "Guideline analysis started",
+        {
+          description:
+            t.howItWorks.actions.analyzeToastDescription ??
+            "Rebuilding NCCN alignment now. Refresh shortly for results.",
+        },
+      );
       revalidator.revalidate();
     } else {
-      toast.error("Unable to start analysis", {
-        description: "Please try again or contact support.",
-      });
+      toast.error(
+        t.howItWorks.actions.analyzeToastErrorTitle ??
+          "Unable to start analysis",
+        {
+          description:
+            t.howItWorks.actions.analyzeToastErrorDescription ??
+            "Please try again or contact support.",
+        },
+      );
     }
   }, [analyzeFetcher.state, analyzeFetcher.data, revalidator]);
 
@@ -308,21 +318,23 @@ export default function GuidelinesRoute({
             ) : null}
           </div>
         </CardHeader>
-        <CardContent className="grid gap-4 md:grid-cols-[220px,1fr]">
-          <div className="flex flex-col items-center gap-4 rounded-xl border border-border/60 bg-muted/30 p-4 text-center">
-            <ProgressRing
-              value={stats.averageScore ?? 0}
-              label={t.header.ringAverageLabel}
-              tone={readinessTone as "primary" | "emerald" | "sky" | "amber"}
-              caption={
-                stats.total > 0
-                  ? t.header.ringAverageCaption.replace(
-                      "{avg}",
-                      String(stats.averageScore ?? 0),
-                    )
-                  : undefined
-              }
-            />
+        <CardContent className="grid gap-4 md:grid-cols-[200px,1fr]">
+          <div className="flex flex-col items-center gap-3 rounded-xl border border-border/60 bg-muted/30 p-3 text-center md:p-4">
+            <div className="w-32 md:w-auto">
+              <ProgressRing
+                value={stats.averageScore ?? 0}
+                label={t.header.ringAverageLabel}
+                tone={readinessTone as "primary" | "emerald" | "sky" | "amber"}
+                caption={
+                  stats.total > 0
+                    ? t.header.ringAverageCaption.replace(
+                        "{avg}",
+                        String(stats.averageScore ?? 0),
+                      )
+                    : undefined
+                }
+              />
+            </div>
             <div className="flex flex-col gap-2 text-muted-foreground text-xs">
               <span>
                 <strong className="text-foreground">
@@ -409,13 +421,13 @@ function RecommendationsCard({
           NCCN guideline recommendations
         </CardTitle>
       </CardHeader>
-      <CardContent className="space-y-4">
+      <CardContent className="space-y-3 md:space-y-4">
         {recommendations.map((recommendation) => (
           <div
             key={recommendation.guidelineId}
-            className="flex flex-col gap-3 rounded-lg border border-border/60 p-4 md:flex-row md:items-center md:justify-between"
+            className="flex flex-col gap-3 rounded-lg border border-border/60 p-3 md:flex-row md:items-center md:justify-between md:p-4"
           >
-            <div>
+            <div className="min-w-0 flex-1">
               <p className="font-semibold text-sm">
                 {recommendation.guidelineId}
               </p>
@@ -430,7 +442,11 @@ function RecommendationsCard({
                 name="guidelineId"
                 value={recommendation.guidelineId}
               />
-              <Button type="submit" disabled={analyzeFetcher.state !== "idle"}>
+              <Button
+                type="submit"
+                disabled={analyzeFetcher.state !== "idle"}
+                className="w-full md:w-auto"
+              >
                 {analyzeFetcher.state !== "idle" ? "Starting…" : "Run analysis"}
               </Button>
             </analyzeFetcher.Form>
@@ -480,20 +496,31 @@ function GuidelineAnalysisCard({
   onRefresh: () => void;
 }) {
   const secondOpinionFetcher = useFetcher<ActionData>();
+  const t = useGuidelineTranslations();
 
   useEffect(() => {
     if (secondOpinionFetcher.state !== "idle" || !secondOpinionFetcher.data) {
       return;
     }
     if (secondOpinionFetcher.data.success) {
-      toast.success("Second opinion drafted", {
-        description: "We added a clinician-focused opinion for this guideline.",
-      });
+      toast.success(
+        t.secondOpinion?.toasts.draftedTitle ?? "Second opinion drafted",
+        {
+          description:
+            t.secondOpinion?.toasts.draftedDescription ??
+            "We added a clinician-focused opinion for this guideline.",
+        },
+      );
       onRefresh();
     } else {
-      toast.error("Unable to draft second opinion", {
-        description: "Please try again in a minute.",
-      });
+      toast.error(
+        t.secondOpinion?.toasts.errorTitle ?? "Unable to draft second opinion",
+        {
+          description:
+            t.secondOpinion?.toasts.errorDescription ??
+            "Please try again in a minute.",
+        },
+      );
     }
   }, [secondOpinionFetcher.state, secondOpinionFetcher.data, onRefresh]);
 
@@ -509,50 +536,52 @@ function GuidelineAnalysisCard({
           </p>
         </div>
         <Badge variant="secondary" className="capitalize">
-          {analysis.overallAssessment ?? "pending"}
+          {analysis.overallAssessment ?? t.card.statusPending}
         </Badge>
       </div>
 
       <div className="grid gap-4 lg:grid-cols-[160px,1fr]">
-        <div className="flex flex-col items-center justify-center gap-3 rounded-lg border border-border/60 bg-muted/30 p-4">
-          <ProgressRing
-            value={analysis.complianceScore ?? 0}
-            label="Guideline alignment"
-            tone={resolveTone(analysis.overallAssessment)}
-            size={140}
-          />
+        <div className="flex flex-col items-center justify-center gap-2 rounded-lg border border-border/60 bg-muted/30 p-3 md:p-4">
+          <div className="w-28 md:w-auto">
+            <ProgressRing
+              value={analysis.complianceScore ?? 0}
+              label={t.card.alignmentLabel}
+              tone={resolveTone(analysis.overallAssessment)}
+              size={120}
+            />
+          </div>
           <span className="text-muted-foreground text-xs">
             {analysis.generatedAt
               ? formatRelative(analysis.generatedAt)
-              : "Unknown"}
+              : "—"}
           </span>
         </div>
 
-        <div className="flex flex-col gap-4">
+        <div className="flex flex-col gap-3 md:gap-4">
           <InfoSection
             icon={<SparklesIcon className="size-4" aria-hidden />}
-            title="Recommendations"
+            title={t.card.sections.recommendations}
             tone="info"
             items={analysis.recommendations}
           />
-          <div className="grid gap-4 md:grid-cols-2">
+          <div className="grid gap-3 md:grid-cols-2 md:gap-4">
             <InfoSection
               icon={<CheckCircle2Icon className="size-4" aria-hidden />}
-              title="Gaps to address"
+              title={t.card.sections.gaps}
               tone="warning"
               items={analysis.gaps}
             />
             <InfoSection
               icon={<GraduationCapIcon className="size-4" aria-hidden />}
-              title="Education"
+              title={t.card.sections.education}
               tone="education"
               items={analysis.education}
             />
           </div>
-          <div className="rounded-lg border border-border/60 p-4">
+          <div className="rounded-lg border border-border/60 p-3 md:p-4">
             <p className="mb-2 flex items-center gap-2 font-medium text-sm">
               <LightbulbIcon className="size-4" aria-hidden />
-              AI second opinion
+              {t.secondOpinion?.title ?? "AI second opinion"}
             </p>
             <secondOpinionFetcher.Form method="post" className="space-y-3">
               <input type="hidden" name="intent" value="second-opinion" />
@@ -564,7 +593,10 @@ function GuidelineAnalysisCard({
               <input type="hidden" name="analysisRunId" value={analysis.id} />
               <Textarea
                 name="questions"
-                placeholder="Optional: list specific questions or concerns"
+                placeholder={
+                  t.secondOpinion?.form.placeholder ??
+                  "Optional: list specific questions or concerns"
+                }
                 rows={3}
               />
               <Button
@@ -573,8 +605,9 @@ function GuidelineAnalysisCard({
                 disabled={secondOpinionFetcher.state !== "idle"}
               >
                 {secondOpinionFetcher.state !== "idle"
-                  ? "Generating second opinion…"
-                  : "Generate second opinion"}
+                  ? t.secondOpinion?.form.generating ??
+                    "Generating second opinion…"
+                  : t.secondOpinion?.form.generate ?? "Generate second opinion"}
               </Button>
             </secondOpinionFetcher.Form>
             {analysis.secondOpinions.length > 0 ? (
@@ -592,6 +625,7 @@ function GuidelineAnalysisCard({
 }
 
 function SecondOpinionDisplay({ report }: { report: SecondOpinionView }) {
+  const t = useGuidelineTranslations();
   if (!report.report) {
     return null;
   }
@@ -599,28 +633,48 @@ function SecondOpinionDisplay({ report }: { report: SecondOpinionView }) {
   return (
     <div className="rounded-md border border-border/50 p-4 text-sm">
       <p className="text-muted-foreground text-xs">
-        Drafted{" "}
-        {report.generatedAt ? formatRelative(report.generatedAt) : "recently"}
+        {report.generatedAt
+          ? (t.secondOpinion?.display.draftedAtTemplate ?? "Drafted {time}").replace(
+              "{time}",
+              formatRelative(report.generatedAt),
+            )
+          : t.secondOpinion?.display.recently ?? "recently"}
       </p>
-      <p className="mt-2 font-semibold">Clinician overview</p>
+      <p className="mt-2 font-semibold">
+        {t.secondOpinion?.display.clinicianOverview ?? "Clinician overview"}
+      </p>
       <p className="text-muted-foreground">{payload.overview}</p>
       <div className="mt-3 grid gap-3 md:grid-cols-2">
-        <OpinionList title="Key findings" items={payload.keyFindings} />
-        <OpinionList title="Concerns" items={payload.concerns} />
+        <OpinionList
+          title={t.secondOpinion?.display.keyFindings ?? "Key findings"}
+          items={payload.keyFindings}
+        />
+        <OpinionList
+          title={t.secondOpinion?.display.concerns ?? "Concerns"}
+          items={payload.concerns}
+        />
       </div>
       <div className="mt-3 grid gap-3 md:grid-cols-2">
         <OpinionList
-          title="Recommended actions"
+          title={
+            t.secondOpinion?.display.recommendedActions ??
+            "Recommended actions"
+          }
           items={payload.recommendedActions}
         />
         <OpinionList
-          title="Questions for oncologist"
+          title={
+            t.secondOpinion?.display.questionsForOncologist ??
+            "Questions for oncologist"
+          }
           items={payload.questionsForOncologist}
         />
       </div>
       {report.questions.length > 0 ? (
         <div className="mt-3 text-muted-foreground text-xs">
-          Prompted with: {report.questions.join(", ")}
+          {(t.secondOpinion?.display.promptedWithPrefix ?? "Prompted with:") +
+            " " +
+            report.questions.join(", ")}
         </div>
       ) : null}
     </div>

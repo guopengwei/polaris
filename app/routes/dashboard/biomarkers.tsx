@@ -33,6 +33,7 @@ import { ErrorList, LoadingButton } from "~/components/forms";
 import { AssistantSummaryCard } from "~/components/patient/assistant-summary-card";
 import { Badge } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
+import { PullToRefresh } from "~/components/ui/pull-to-refresh";
 import {
   Card,
   CardContent,
@@ -171,7 +172,8 @@ export default function BiomarkersRoute({
 }: Route.ComponentProps) {
   const t = useBiomarkerTranslations();
   return (
-    <Card>
+    <PullToRefresh>
+      <Card>
       <CardHeader>
         <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between sm:gap-6">
           <div className="space-y-2">
@@ -193,6 +195,7 @@ export default function BiomarkersRoute({
         </Suspense>
       </CardContent>
     </Card>
+    </PullToRefresh>
   );
 }
 
@@ -291,9 +294,15 @@ function BiomarkersTable({
           variant={showFlaggedOnly ? "default" : "outline"}
           size="sm"
           onClick={() => setShowFlaggedOnly((current) => !current)}
+          className="min-h-9"
         >
           <AlertTriangleIcon className="mr-2 size-4" aria-hidden />
-          {showFlaggedOnly ? t.header.toggleAll : t.header.toggleFlaggedOnly}
+          <span className="hidden sm:inline">
+            {showFlaggedOnly ? t.header.toggleAll : t.header.toggleFlaggedOnly}
+          </span>
+          <span className="sm:hidden">
+            {showFlaggedOnly ? "All" : "Flagged"}
+          </span>
         </Button>
       </div>
 
@@ -542,6 +551,8 @@ function BiomarkerEntryDialog() {
     },
   );
 
+  const t = useBiomarkerTranslations();
+
   useEffect(() => {
     if (fetcher.state !== "idle" || !fetcher.data) {
       return;
@@ -574,9 +585,14 @@ function BiomarkerEntryDialog() {
       }}
     >
       <DialogTrigger asChild>
-        <Button size="sm">
+        <Button size="sm" className="min-h-9">
           <PlusIcon className="mr-2 size-4" aria-hidden />
-          Add reading
+          <span className="hidden sm:inline">
+            {t?.dialog?.trigger ?? "Add reading"}
+          </span>
+          <span className="sm:hidden">
+            {t?.dialog?.trigger?.split(" ")?.[0] ?? "Add"}
+          </span>
         </Button>
       </DialogTrigger>
       <DialogContent className="sm:max-w-md">
@@ -584,11 +600,8 @@ function BiomarkerEntryDialog() {
           {liveMessage}
         </div>
         <DialogHeader>
-          <DialogTitle>Add biomarker reading</DialogTitle>
-          <DialogDescription>
-            Log a new lab result to keep your trends up-to-date and get
-            immediate feedback on how it compares to reference ranges.
-          </DialogDescription>
+          <DialogTitle>{t?.dialog?.title ?? "Add biomarker reading"}</DialogTitle>
+          <DialogDescription>{t?.dialog?.description}</DialogDescription>
         </DialogHeader>
         <fetcher.Form
           method="post"
@@ -601,9 +614,11 @@ function BiomarkerEntryDialog() {
           />
 
           <div className="space-y-2">
-            <Label htmlFor={fields.biomarker.id}>Biomarker</Label>
+            <Label htmlFor={fields.biomarker.id}>
+              {t?.dialog?.form.biomarkerLabel ?? "Biomarker"}
+            </Label>
             <Input
-              placeholder="e.g. CA-125"
+              placeholder={t?.dialog?.form?.optionalPlaceholder ?? "e.g. CA-125"}
               autoComplete="off"
               {...getInputProps(fields.biomarker, { type: "text" })}
             />
@@ -612,7 +627,9 @@ function BiomarkerEntryDialog() {
 
           <div className="grid gap-4 sm:grid-cols-[minmax(0,1fr)_minmax(0,0.6fr)]">
             <div className="space-y-2">
-              <Label htmlFor={fields.value.id}>Value</Label>
+              <Label htmlFor={fields.value.id}>
+                {t?.dialog?.form.valueLabel ?? "Value"}
+              </Label>
               <Input
                 inputMode="decimal"
                 autoComplete="off"
@@ -621,9 +638,11 @@ function BiomarkerEntryDialog() {
               <ErrorList errors={fields.value.errors} />
             </div>
             <div className="space-y-2">
-              <Label htmlFor={fields.unit.id}>Unit</Label>
+              <Label htmlFor={fields.unit.id}>
+                {t?.dialog?.form.unitLabel ?? "Unit"}
+              </Label>
               <Input
-                placeholder="mg/dL"
+                placeholder={t?.dialog?.form?.optionalPlaceholder ?? "mg/dL"}
                 autoComplete="off"
                 {...getInputProps(fields.unit, { type: "text" })}
               />
@@ -634,22 +653,22 @@ function BiomarkerEntryDialog() {
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-2">
               <Label htmlFor={fields.referenceMin.id}>
-                Reference Range (Min)
+                {t?.dialog?.form.refMinLabel ?? "Reference Range (Min)"}
               </Label>
               <Input
                 inputMode="decimal"
-                placeholder="Optional"
+                placeholder={t?.dialog?.form?.optionalPlaceholder ?? "Optional"}
                 {...getInputProps(fields.referenceMin, { type: "text" })}
               />
               <ErrorList errors={fields.referenceMin.errors} />
             </div>
             <div className="space-y-2">
               <Label htmlFor={fields.referenceMax.id}>
-                Reference Range (Max)
+                {t?.dialog?.form.refMaxLabel ?? "Reference Range (Max)"}
               </Label>
               <Input
                 inputMode="decimal"
-                placeholder="Optional"
+                placeholder={t?.dialog?.form?.optionalPlaceholder ?? "Optional"}
                 {...getInputProps(fields.referenceMax, { type: "text" })}
               />
               <ErrorList errors={fields.referenceMax.errors} />
@@ -657,7 +676,9 @@ function BiomarkerEntryDialog() {
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor={fields.observedAt.id}>Observed on</Label>
+            <Label htmlFor={fields.observedAt.id}>
+              {t?.dialog?.form.observedLabel ?? "Observed on"}
+            </Label>
             <Input {...getInputProps(fields.observedAt, { type: "date" })} />
             <ErrorList errors={fields.observedAt.errors} />
           </div>
@@ -665,12 +686,12 @@ function BiomarkerEntryDialog() {
           <DialogFooter className="flex items-center gap-2">
             <DialogClose asChild>
               <Button type="button" variant="outline" disabled={isSubmitting}>
-                Cancel
+                {t?.dialog?.form.cancel ?? "Cancel"}
               </Button>
             </DialogClose>
             <LoadingButton
-              buttonText="Save reading"
-              loadingText="Saving..."
+              buttonText={t?.dialog?.form.saveButton ?? "Save reading"}
+              loadingText={t?.dialog?.form.saving ?? "Saving..."}
               isPending={isSubmitting}
             />
           </DialogFooter>

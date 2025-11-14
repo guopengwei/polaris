@@ -25,6 +25,7 @@ import {
 } from "~/components/ui/sidebar";
 import { UserNav } from "~/components/user-nav";
 import type { patientProfiles } from "~/lib/database/schema";
+import { useTranslations } from "~/lib/i18n/context";
 
 type SidebarProps = ComponentProps<typeof Sidebar>;
 type PatientProfile = typeof patientProfiles.$inferSelect | undefined;
@@ -36,59 +37,62 @@ type NavItem = {
   end?: boolean;
 };
 
-const navItems: NavItem[] = [
-  {
-    label: "Overview",
-    to: href("/dashboard"),
-    icon: LayoutDashboardIcon,
-    end: true,
-  },
-  {
-    label: "Document Hub",
-    to: href("/dashboard/documents"),
-    icon: FileTextIcon,
-  },
-  {
-    label: "Self Reports",
-    to: href("/dashboard/self-reports"),
-    icon: NotebookPenIcon,
-  },
-  {
-    label: "Timeline",
-    to: href("/dashboard/timeline"),
-    icon: CalendarClockIcon,
-  },
-  {
-    label: "Biomarkers",
-    to: href("/dashboard/biomarkers"),
-    icon: ActivityIcon,
-  },
-  {
-    label: "Guidelines",
-    to: "/dashboard/guidelines",
-    icon: ScaleIcon,
-  },
-  {
-    label: "Deep Search",
-    to: "/dashboard/deep-search",
-    icon: SearchIcon,
-  },
-  {
-    label: "Trials",
-    to: "/dashboard/trials",
-    icon: FlaskConicalIcon,
-  },
-  {
-    label: "Assistant",
-    to: "/dashboard/assistant",
-    icon: SparklesIcon,
-  },
-  {
-    label: "R&D Contribution",
-    to: "/dashboard/data-marketplace",
-    icon: SparklesIcon,
-  },
-];
+function useNavItems(): NavItem[] {
+  const t = useTranslations().dashboard.sidebar?.items;
+  return [
+    {
+      label: t?.overview ?? "Overview",
+      to: href("/dashboard"),
+      icon: LayoutDashboardIcon,
+      end: true,
+    },
+    {
+      label: t?.documents ?? "Document Hub",
+      to: href("/dashboard/documents"),
+      icon: FileTextIcon,
+    },
+    {
+      label: t?.selfReports ?? "Self Reports",
+      to: href("/dashboard/self-reports"),
+      icon: NotebookPenIcon,
+    },
+    {
+      label: t?.timeline ?? "Timeline",
+      to: href("/dashboard/timeline"),
+      icon: CalendarClockIcon,
+    },
+    {
+      label: t?.biomarkers ?? "Biomarkers",
+      to: href("/dashboard/biomarkers"),
+      icon: ActivityIcon,
+    },
+    {
+      label: t?.guidelines ?? "Guidelines",
+      to: "/dashboard/guidelines",
+      icon: ScaleIcon,
+    },
+    {
+      label: t?.deepSearch ?? "Deep Search",
+      to: "/dashboard/deep-search",
+      icon: SearchIcon,
+    },
+    {
+      label: t?.trials ?? "Trials",
+      to: "/dashboard/trials",
+      icon: FlaskConicalIcon,
+    },
+    {
+      label: t?.assistant ?? "Assistant",
+      to: "/dashboard/assistant",
+      icon: SparklesIcon,
+    },
+    {
+      label: t?.marketplace ?? "R&D Contribution",
+      to: "/dashboard/data-marketplace",
+      icon: SparklesIcon,
+    },
+  ];
+}
 
 function SidebarNavItem({ item }: { item: NavItem }) {
   const match = useMatch({
@@ -118,8 +122,10 @@ export function PatientSidebar({
   profile,
   ...props
 }: SidebarProps & { profile?: PatientProfile }) {
+  const sidebarT = useTranslations().dashboard.sidebar;
   const carePlanVersion = profile?.carePlanVersion ?? 1;
   const diagnosis = profile?.primaryDiagnosis ?? "Active care plan";
+  const navItems = useNavItems();
 
   return (
     <Sidebar
@@ -132,10 +138,13 @@ export function PatientSidebar({
           <AppLogo />
           <div className="flex flex-col text-xs">
             <span className="font-semibold text-muted-foreground uppercase tracking-wide">
-              Patient Hub
+              {sidebarT?.patientHub ?? "Patient Hub"}
             </span>
             <span className="text-muted-foreground/80">
-              Care plan v{carePlanVersion}
+              {(sidebarT?.carePlanVersionTemplate ?? "Care plan v{version}").replace(
+                "{version}",
+                String(carePlanVersion),
+              )}
             </span>
           </div>
         </div>

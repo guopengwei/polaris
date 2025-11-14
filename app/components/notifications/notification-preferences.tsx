@@ -25,6 +25,7 @@ import {
 } from "~/lib/hooks/use-email-notifications";
 import type { NotificationPreference } from "~/lib/services/email-notifications.server";
 import { cn } from "~/lib/utils";
+import { useTranslations } from "~/lib/i18n/context";
 
 interface NotificationPreferencesProps {
   className?: string;
@@ -35,6 +36,7 @@ export function NotificationPreferences({
 }: NotificationPreferencesProps) {
   const { preferences, isLoading, updatePreferences } =
     useNotificationPreferences();
+  const t = useTranslations().dashboard.settings?.pages.email;
   const { mutateAsync: sendTestEmail, isPending: isTestEmailPending } =
     useTestEmail();
   const { success, error } = useToast();
@@ -152,10 +154,11 @@ export function NotificationPreferences({
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <BellIcon className="h-5 w-5" />
-            Notification Preferences
+            {t?.title ?? "Notification Preferences"}
           </CardTitle>
           <CardDescription>
-            Choose which notifications you'd like to receive and how often
+            {t?.description ??
+              "Choose which notifications you'd like to receive and how often"}
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-6">
@@ -163,10 +166,12 @@ export function NotificationPreferences({
           <div className="flex items-center justify-between">
             <div className="space-y-1">
               <Label className="font-medium text-base">
-                Email Notifications
+                {t?.enableLabel ?? "Email Notifications"}
               </Label>
               <p className="text-muted-foreground text-sm">
-                Receive notifications via email at {localPreferences.email}
+                {t?.enableDescription ??
+                  "Receive notifications via email at"}{" "}
+                {localPreferences.email}
               </p>
             </div>
             <div className="flex items-center gap-2">
@@ -192,7 +197,9 @@ export function NotificationPreferences({
 
           {/* Frequency Settings */}
           <div className="space-y-3">
-            <Label className="font-medium text-base">Email Frequency</Label>
+            <Label className="font-medium text-base">
+              {t?.frequencyLabel ?? "Email Frequency"}
+            </Label>
             <Select
               value={localPreferences.frequency}
               onValueChange={(value) =>
@@ -209,29 +216,33 @@ export function NotificationPreferences({
                 <SelectItem value="immediate">
                   <div className="flex items-center gap-2">
                     <MailIcon className="h-4 w-4" />
-                    Send immediately
+                    {t?.frequencyOptions.instant ?? "Send immediately"}
                   </div>
                 </SelectItem>
                 <SelectItem value="daily">
                   <div className="flex items-center gap-2">
                     <CalendarIcon className="h-4 w-4" />
-                    Daily digest
+                    {t?.frequencyOptions.daily ?? "Daily digest"}
                   </div>
                 </SelectItem>
                 <SelectItem value="weekly">
                   <div className="flex items-center gap-2">
                     <BarChartIcon className="h-4 w-4" />
-                    Weekly summary
+                    {t?.frequencyOptions.weekly ?? "Weekly summary"}
                   </div>
                 </SelectItem>
-                <SelectItem value="never">Never</SelectItem>
+                <SelectItem value="never">
+                  {t?.frequencyOptions.never ?? "Never"}
+                </SelectItem>
               </SelectContent>
             </Select>
 
             {(localPreferences.frequency === "daily" ||
               localPreferences.frequency === "weekly") && (
               <div className="space-y-2">
-                <Label htmlFor={digestTimeId}>Digest Time</Label>
+                <Label htmlFor={digestTimeId}>
+                  {t?.digestTimeLabel ?? "Digest Time"}
+                </Label>
                 <Input
                   id={digestTimeId}
                   type="time"
@@ -246,52 +257,70 @@ export function NotificationPreferences({
           {/* Category Settings */}
           <div className="space-y-4">
             <Label className="font-medium text-base">
-              Notification Categories
+              {t?.categoriesLabel ?? "Notification Categories"}
             </Label>
             <div className="space-y-3">
               <CategoryItem
-                title="Appointments"
-                description="Appointment reminders and confirmations"
+                title={t?.categories.appointments.name ?? "Appointments"}
+                description={
+                  t?.categories.appointments.description ??
+                  "Appointment reminders and confirmations"
+                }
                 icon={<CalendarIcon className="h-4 w-4" />}
                 enabled={localPreferences.categories.appointments}
                 onToggle={() => handleCategoryToggle("appointments")}
                 disabled={!localPreferences.enabled}
               />
               <CategoryItem
-                title="Documents"
-                description="New documents and medical records"
+                title={t?.categories.documents.name ?? "Documents"}
+                description={
+                  t?.categories.documents.description ??
+                  "New documents and medical records"
+                }
                 icon={<MailIcon className="h-4 w-4" />}
                 enabled={localPreferences.categories.documents}
                 onToggle={() => handleCategoryToggle("documents")}
                 disabled={!localPreferences.enabled}
               />
               <CategoryItem
-                title="Messages"
-                description="New messages from healthcare providers"
+                title={t?.categories.messages.name ?? "Messages"}
+                description={
+                  t?.categories.messages.description ??
+                  "New messages from healthcare providers"
+                }
                 icon={<BellIcon className="h-4 w-4" />}
                 enabled={localPreferences.categories.messages}
                 onToggle={() => handleCategoryToggle("messages")}
                 disabled={!localPreferences.enabled}
               />
               <CategoryItem
-                title="Biomarkers"
-                description="Lab results and health metrics"
+                title={t?.categories.biomarkers.name ?? "Biomarkers"}
+                description={
+                  t?.categories.biomarkers.description ??
+                  "Lab results and health metrics"
+                }
                 icon={<BarChartIcon className="h-4 w-4" />}
                 enabled={localPreferences.categories.biomarkers}
                 onToggle={() => handleCategoryToggle("biomarkers")}
                 disabled={!localPreferences.enabled}
               />
               <CategoryItem
-                title="System Updates"
-                description="Platform updates and maintenance notices"
+                title={t?.categories.system.name ?? "System Updates"}
+                description={
+                  t?.categories.system.description ??
+                  "Platform updates and maintenance notices"
+                }
                 icon={<BellIcon className="h-4 w-4" />}
                 enabled={localPreferences.categories.system}
                 onToggle={() => handleCategoryToggle("system")}
                 disabled={!localPreferences.enabled}
               />
               <CategoryItem
-                title="Marketing"
-                description="Health tips and platform features"
+                title={t?.categories.marketing.name ?? "Marketing"}
+                description={
+                  t?.categories.marketing.description ??
+                  "Health tips and platform features"
+                }
                 icon={<MailIcon className="h-4 w-4" />}
                 enabled={localPreferences.categories.marketing}
                 onToggle={() => handleCategoryToggle("marketing")}

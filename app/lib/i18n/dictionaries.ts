@@ -257,6 +257,28 @@ export type TranslationDictionary = {
     reviewTimeline: string;
     inviteSupportTeam: string;
     greeting: string;
+    sidebar?: {
+      patientHub: string;
+      carePlanVersionTemplate: string; // Care plan v{version}
+      items: {
+        overview: string;
+        documents: string;
+        selfReports: string;
+        timeline: string;
+        biomarkers: string;
+        guidelines: string;
+        deepSearch: string;
+        trials: string;
+        assistant: string;
+        marketplace: string;
+      };
+    };
+    sidebarCaregiver?: {
+      supportHub: string;
+      patientsCountTemplate: string; // Patients ({count})
+      items: { overview: string; myPatients: string; messages: string };
+      roleCard: { title: string; description: string };
+    };
     overview: {
       title: string;
       breadcrumb: string;
@@ -355,6 +377,15 @@ export type TranslationDictionary = {
       breadcrumb: string;
       pageTitle: string;
       pageDescription: string;
+      upload?: {
+        dragDrop: string;
+        browse: string;
+        acceptsTemplate: string; // "Accepts PDF, JPEG, PNG · up to {size}MB each"
+        features: {
+          triage: { title: string; description: string };
+          storage: { title: string; description: string };
+        };
+      };
       detail: {
         metaTitle: string;
         metaTitleDocument: string;
@@ -633,14 +664,50 @@ export type TranslationDictionary = {
         pending: string;
       };
     };
-    timeline?: {
-      breadcrumb: string;
-      pageTitle: string;
-      pageDescription: string;
-      filters: {
-        label: string;
-        placeholder: string;
-        allEvents: string;
+      timeline?: {
+        breadcrumb: string;
+        pageTitle: string;
+        pageDescription: string;
+        dateRange?: {
+          all: string;
+          last3m: string;
+          last6m: string;
+          last1y: string;
+        };
+        dateAgo?: {
+          today: string;
+          daysAgoTemplate: string; // "{count} days ago"
+        };
+        moreEventsTemplate?: string; // "+{count} more events"
+        filters: {
+          label: string;
+          placeholder: string;
+          allEvents: string;
+        };
+      eventTypes?: {
+        milestone: string;
+        document: string;
+        biomarker: string;
+        appointment: string;
+        treatment: string;
+        alert: string;
+        medication: string;
+        diagnosis: string;
+        test: string;
+        scan: string;
+        consultation: string;
+        surgery: string;
+      };
+      status?: {
+        completed: string;
+        pending: string;
+        cancelled: string;
+        upcoming: string;
+      };
+      severity?: {
+        low: string;
+        medium: string;
+        high: string;
       };
       views: {
         enhanced: string;
@@ -658,16 +725,17 @@ export type TranslationDictionary = {
       event: {
         sourceLinked: string;
       };
-      csv: {
-        headers: {
-          date: string;
-          type: string;
-          title: string;
-          description: string;
-          documentId: string;
+        csv: {
+          headers: {
+            date: string;
+            type: string;
+            title: string;
+            description: string;
+            documentId: string;
+            status?: string;
+          };
         };
       };
-    };
     selfReports?: {
       breadcrumb: string;
       pageTitle: string;
@@ -860,50 +928,7 @@ export type TranslationDictionary = {
         invalid: string;
       };
     };
-    guidelines?: {
-      breadcrumb: string;
-      pageTitle: string;
-      pageDescription: string;
-      empty: { title: string; description: string; cta: string };
-      header: {
-        badgePending: string;
-        updated: string;
-        ringAverageLabel: string;
-        ringAverageCaption: string;
-        aligned: string;
-        partial: string;
-        needsAttention: string;
-      };
-      howItWorks: {
-        title: string;
-        description: string;
-        badges: { nccn: string; sourced: string; readyToShare: string };
-        actions: {
-          askAssistant: string;
-          askAssistantToastTitle: string;
-          askAssistantToastDesc: string;
-          reviewDocuments: string;
-          restart: string;
-          restartPending: string;
-          restartToastTitle: string;
-          restartToastDescription: string;
-          restartToastErrorTitle: string;
-          restartToastErrorDescription: string;
-        };
-      };
-      card: {
-        alignmentLabel: string;
-        updated: string;
-        sections: {
-          summary: string;
-          recommendations: string;
-          gaps: string;
-          education: string;
-        };
-        statusPending: string;
-        alignmentScore: string;
-      };
-    };
+    // NOTE: guidelines definitions are declared below (after deepSearch) to avoid duplication
     settings?: {
       menu: {
         account: string;
@@ -951,6 +976,69 @@ export type TranslationDictionary = {
             disabled: string;
             recentTitle: string;
             recentEmpty: string;
+          };
+          components?: {
+            stats?: {
+              errorTitle?: string;
+              errorDescription?: string;
+              cards: {
+                totalTitle: string;
+                totalSubtitle: string;
+                deliveredTitle: string;
+                deliveredSubtitle: string; // "{rate}% success rate"
+                failedTitle: string;
+                failedSubtitle: string; // "{rate}% failure rate"
+                pendingTitle: string;
+                pendingSubtitle: string;
+              };
+              activity: {
+                title: string;
+                description: string;
+                legendDaily: string;
+                legendSent: string;
+                legendFailed: string;
+                emptyTitle: string;
+                emptySubtitle: string;
+              };
+              quick: {
+                title: string;
+                description: string;
+                successRate: string;
+                avgDaily: string;
+                perDaySuffix: string; // "/day"
+                systemHealth: string;
+                healthGood: string;
+                healthNeedsAttention: string;
+              };
+            };
+            history?: {
+              errorTitle?: string;
+              errorDescription?: string;
+              headerTitle: string;
+              headerDescription: string;
+              totalTemplate: string; // "{count} total notifications"
+              searchPlaceholder: string;
+              statusPlaceholder: string;
+              filterAll: string;
+              filterSent: string;
+              filterFailed: string;
+              filterPending: string;
+              filterCancelled: string;
+              emptyTitle: string;
+              emptyAdjustFilters: string;
+              emptyWillAppear: string;
+              loadMore: string;
+              item: {
+                toPrefix: string; // "To: "
+                sentTemplate: string; // "Sent {date}"
+                createdTemplate: string; // "Created {date}"
+                showMore: string;
+                showLess: string;
+                idLabel: string;
+                errorLabel: string;
+                templateLabel: string;
+              };
+            };
           };
         };
         email: {
@@ -1087,6 +1175,158 @@ export type TranslationDictionary = {
           trackPayouts: { title: string; description: string };
           controlExports: { title: string; description: string };
         };
+      };
+    };
+    deepSearch?: {
+      breadcrumb: string;
+      pageTitle: string;
+      pageDescription: string;
+      newSearch: {
+        label: string;
+        title: string;
+        description: string;
+        placeholder: string;
+        button: string;
+        buttonLoading: string;
+        helper: string;
+        badges: {
+          geminiWithSearch: string;
+          rounds: string;
+          references: string;
+        };
+        toastSuccess: string;
+        toastError: string;
+      };
+      previousSearches: {
+        title: string;
+        description: string;
+        empty: string;
+      };
+      reportViewer: {
+        disclaimer: string;
+        emptyTitle?: string;
+        emptyDescription?: string;
+        emptyHelper?: string;
+        headerTitle?: string;
+        status?: { completed: string; failed: string; researching: string };
+        progressLabel?: string;
+        patientContext?: {
+          title: string;
+          description: string;
+          contextTitle: string;
+          contextEmpty: string;
+          biomarkerTitle: string;
+          biomarkerEmpty: string;
+        };
+        rounds?: {
+          title: string;
+          description: string;
+          awaitingFirst: string;
+          queuedTemplate: string; // "{count} round(s) still queued."
+          badgeTemplate: string; // "Round {n}"
+          inProgress: string;
+          toggleDetails: string;
+          queryPrefix: string; // "Query: "
+          keyFindings: string;
+          recommendationsTitle: string;
+        };
+        mainReport?: {
+          title: string;
+          description: string;
+          pending: string;
+        };
+        references?: { title: string; description: string };
+      };
+      reportCard?: {
+        status: {
+          queued: string;
+          processing: string;
+          completed: string;
+          failed: string;
+        };
+        inProgress: string;
+        citationsLabel: string;
+        readyLabel: string;
+        roundProgressTemplate: string; // "Round progress {done} / {total}"
+      };
+      citations?: {
+        empty: string;
+        viewSource: string;
+        publishedPrefix: string; // "Published "
+        accessedPrefix: string; // "Accessed "
+      };
+    };
+    guidelines?: {
+      breadcrumb: string;
+      pageTitle: string;
+      pageDescription: string;
+      empty: { title: string; description: string; cta: string };
+      secondOpinion?: {
+        title: string;
+        form: {
+          placeholder: string;
+          generate: string;
+          generating: string;
+        };
+        toasts: {
+          draftedTitle: string;
+          draftedDescription: string;
+          errorTitle: string;
+          errorDescription: string;
+        };
+        display: {
+          draftedAtTemplate: string; // Drafted {time}
+          recently: string;
+          clinicianOverview: string;
+          keyFindings: string;
+          concerns: string;
+          recommendedActions: string;
+          questionsForOncologist: string;
+          promptedWithPrefix: string; // Prompted with:
+        };
+      };
+      header: {
+        badgePending: string;
+        updated: string;
+        ringAverageLabel: string;
+        ringAverageCaption: string;
+        aligned: string;
+        partial: string;
+        needsAttention: string;
+      };
+      howItWorks: {
+        title: string;
+        description: string;
+        badges: { nccn: string; sourced: string; readyToShare: string };
+        actions: {
+          askAssistant: string;
+          askAssistantToastTitle: string;
+          askAssistantToastDesc: string;
+          reviewDocuments: string;
+          restart: string;
+          restartPending: string;
+          restartToastTitle: string;
+          restartToastDescription: string;
+          restartToastErrorTitle: string;
+          restartToastErrorDescription: string;
+          analyzeToastTitle?: string;
+          analyzeToastDescription?: string;
+          analyzeToastErrorTitle?: string;
+          analyzeToastErrorDescription?: string;
+        };
+      };
+      card: {
+        alignmentLabel: string;
+        updated: string;
+        noSummary?: string;
+        sections: {
+          summary: string;
+          recommendations: string;
+          gaps: string;
+          education: string;
+        };
+        statusPending: string;
+        alignmentScore: string;
       };
     };
   };
@@ -1410,6 +1650,32 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
       reviewTimeline: "Review timeline",
       inviteSupportTeam: "Invite support team member",
       greeting: "Hi, {preferredName}!",
+      sidebar: {
+        patientHub: "Patient Hub",
+        carePlanVersionTemplate: "Care plan v{version}",
+        items: {
+          overview: "Overview",
+          documents: "Document Hub",
+          selfReports: "Self Reports",
+          timeline: "Timeline",
+          biomarkers: "Biomarkers",
+          guidelines: "Guidelines",
+          deepSearch: "Deep Search",
+          trials: "Trials",
+          assistant: "Assistant",
+          marketplace: "R&D Contribution",
+        },
+      },
+      sidebarCaregiver: {
+        supportHub: "Support Team Hub",
+        patientsCountTemplate: "Patients ({count})",
+        items: { overview: "Overview", myPatients: "My Patients", messages: "Messages" },
+        roleCard: {
+          title: "Support Team Role",
+          description:
+            "You have access to patient health data and can communicate securely via messaging.",
+        },
+      },
       overview: {
         title: "Your Dashboard",
         breadcrumb: "Overview",
@@ -1525,6 +1791,23 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
         pageTitle: "Your Document Hub",
         pageDescription:
           "This is your central space for all health records. Track their status and see AI-powered insights as they're generated.",
+        upload: {
+          dragDrop: "Drag and drop documents here, or ",
+          browse: "browse files",
+          acceptsTemplate: "Accepts PDF, JPEG, PNG · up to {size}MB each",
+          features: {
+            triage: {
+              title: "Smart triage",
+              description:
+                "Documents are queued for AI extraction immediately after upload.",
+            },
+            storage: {
+              title: "Secure storage",
+              description:
+                "Files are encrypted at rest and never leave your Cloudflare region.",
+            },
+          },
+        },
         detail: {
           metaTitle: "Document",
           metaTitleDocument: "Documents",
@@ -1835,10 +2118,46 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
         pageTitle: "Your Health Timeline",
         pageDescription:
           "Every processed document becomes a dated milestone automatically. Filter, export, or add your own events whenever you need more detail.",
+        dateRange: {
+          all: "All Time",
+          last3m: "Last 3 Months",
+          last6m: "Last 6 Months",
+          last1y: "Last Year",
+        },
+        dateAgo: {
+          today: "Today",
+          daysAgoTemplate: "{count} days ago",
+        },
+        moreEventsTemplate: "+{count} more events",
+        eventTypes: {
+          milestone: "Milestone",
+          document: "Document",
+          biomarker: "Biomarker",
+          appointment: "Appointment",
+          treatment: "Treatment",
+          alert: "Alert",
+          medication: "Medication",
+          diagnosis: "Diagnosis",
+          test: "Test",
+          scan: "Scan",
+          consultation: "Consultation",
+          surgery: "Surgery",
+        },
+        status: {
+          completed: "Completed",
+          pending: "Pending",
+          cancelled: "Cancelled",
+          upcoming: "Upcoming",
+        },
+        severity: {
+          low: "Low",
+          medium: "Medium",
+          high: "High",
+        },
         filters: {
-          label: "Filter timeline events",
-          placeholder: "Filter by event type",
-          allEvents: "All events",
+          label: "筛选时间线事件",
+          placeholder: "按事件类型筛选",
+          allEvents: "所有事件",
         },
         views: { enhanced: "Enhanced View", classic: "Classic View" },
         showingCount: "Showing {filtered} of {total} events.",
@@ -1854,6 +2173,7 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
             title: "Title",
             description: "Description",
             documentId: "Document ID",
+            status: "Status",
           },
         },
       },
@@ -1863,9 +2183,9 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
         pageDescription:
           "Daily symptoms, wellbeing updates, and patient-entered notes.",
         filter: {
-          label: "Filter self reports",
-          placeholder: "Filter by category",
-          all: "All categories",
+          label: "筛选自我报告",
+          placeholder: "按类别筛选",
+          all: "所有类别",
         },
         empty:
           "No self reports available for this filter. Add a new note to keep the assistant in the loop.",
@@ -2012,6 +2332,102 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
           },
         },
       },
+      deepSearch: {
+        breadcrumb: "Deep Search",
+        pageTitle: "Deep Search Research",
+        pageDescription:
+          "Run an iterative Gemini + Google Search workflow to surface fresh treatment options, clinical evidence, and citations tuned to your profile.",
+        newSearch: {
+          label: "What should we research?",
+          title: "Start a new search",
+          description:
+            "Describe the clinical question or decision you're exploring.",
+          placeholder:
+            "Example: Investigate targeted therapies and combination strategies for metastatic ER+/HER2- breast cancer after CDK4/6 progression.",
+          button: "Start Deep Search",
+          buttonLoading: "Starting Deep Search…",
+          helper:
+            "We'll run a 3-round Gemini deep search using Google Search grounding: start wide, dive into promising leads, then validate with case studies and trials.",
+          badges: {
+            geminiWithSearch: "Gemini 2.5 + Google Search",
+            rounds: "Rounds: 3",
+            references: "References: inline citations + curated sources",
+          },
+          toastSuccess: "Deep Search queued. We'll notify you when it completes.",
+          toastError: "Unable to start deep search. Please try again.",
+        },
+        previousSearches: {
+          title: "Previous searches",
+          description:
+            "Select a report to see full results, round breakdown, and references.",
+          empty: "No searches yet. Start your first Deep Search above.",
+        },
+        reportViewer: {
+          disclaimer:
+            "Deep Search currently runs three automated research rounds. Results are not a substitute for medical advice.",
+          emptyTitle: "Deep Search report",
+          emptyDescription: "Select a previous search to review results.",
+          emptyHelper:
+            "Start a new deep search to generate a tailored research report with inline citations.",
+          headerTitle: "Gemini Deep Search",
+          status: {
+            completed: "Completed",
+            failed: "Failed",
+            researching: "Researching",
+          },
+          progressLabel: "Round progress",
+          patientContext: {
+            title: "Patient context",
+            description: "Snapshot + biomarkers shared with the research worker.",
+            contextTitle: "Context snapshot",
+            contextEmpty: "No context snapshot available.",
+            biomarkerTitle: "Biomarker summary",
+            biomarkerEmpty: "No biomarker data provided.",
+          },
+          rounds: {
+            title: "Research rounds",
+            description:
+              "Each round builds on the previous one to surface higher-quality evidence.",
+            awaitingFirst: "Awaiting the first round results…",
+            queuedTemplate: "{count} round(s) still queued.",
+            badgeTemplate: "Round {n}",
+            inProgress: "In progress",
+            toggleDetails: "Toggle round details",
+            queryPrefix: "Query:",
+            keyFindings: "Key findings",
+            recommendationsTitle: "Suggested next steps",
+          },
+          mainReport: {
+            title: "Main report",
+            description:
+              "Markdown export generated after all rounds finish. Includes inline citations.",
+            pending: "Final report will appear once all rounds are complete.",
+          },
+          references: {
+            title: "References",
+            description: "Inline citations map to the source list below.",
+          },
+        },
+        reportCard: {
+          status: {
+            queued: "Queued",
+            processing: "Processing",
+            completed: "Completed",
+            failed: "Failed",
+          },
+          inProgress: "In progress",
+          citationsLabel: "citations",
+          readyLabel: "Report ready",
+          roundProgressTemplate: "Round progress {done} / {total}",
+        },
+        citations: {
+          empty:
+            "Citations will appear here once at least one round completes.",
+          viewSource: "View source",
+          publishedPrefix: "Published ",
+          accessedPrefix: "Accessed ",
+        },
+      },
       guidelines: {
         breadcrumb: "Guidelines",
         pageTitle: "Guideline Analysis",
@@ -2055,11 +2471,18 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
             restartToastErrorTitle: "Restart failed",
             restartToastErrorDescription:
               "We couldn't restart the guideline analysis. Try again in a minute or contact support.",
+            analyzeToastTitle: "Guideline analysis started",
+            analyzeToastDescription:
+              "Rebuilding NCCN alignment now. Refresh shortly for results.",
+            analyzeToastErrorTitle: "Unable to start analysis",
+            analyzeToastErrorDescription:
+              "Please try again or contact support.",
           },
         },
         card: {
           alignmentLabel: "Guideline Alignment",
           updated: "Updated {time}",
+          noSummary: "No summary available.",
           sections: {
             summary: "Summary",
             recommendations: "Recommendations",
@@ -2187,8 +2610,8 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
         header: {
           showingTemplate:
             "Showing {biomarkers} biomarker(s) · {readings} total readings · {flagged} outside range",
-          toggleAll: "Show all",
-          toggleFlaggedOnly: "Outside Range Only",
+          toggleAll: "显示全部",
+          toggleFlaggedOnly: "仅超出范围",
         },
         empty:
           "No results for this filter. Recent documents will populate this table automatically—log a reading manually if you need something sooner.",
@@ -2308,6 +2731,73 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
               disabled: "Reminders are currently disabled.",
               recentTitle: "Recent deliveries",
               recentEmpty: "No reminder deliveries recorded yet.",
+            },
+            components: {
+              stats: {
+                errorTitle: "Error",
+                errorDescription: "Failed to load notification statistics.",
+                cards: {
+                  totalTitle: "Total Sent",
+                  totalSubtitle: "All time email notifications",
+                  deliveredTitle: "Delivered",
+                  deliveredSubtitle: "{rate}% success rate",
+                  failedTitle: "Failed",
+                  failedSubtitle: "{rate}% failure rate",
+                  pendingTitle: "Pending",
+                  pendingSubtitle: "Awaiting delivery",
+                },
+                activity: {
+                  title: "Recent Activity",
+                  description:
+                    "Email notification activity over the last 7 days",
+                  legendDaily: "Daily Activity",
+                  legendSent: "Sent",
+                  legendFailed: "Failed",
+                  emptyTitle: "No recent activity",
+                  emptySubtitle:
+                    "Your notification activity will appear here",
+                },
+                quick: {
+                  title: "Performance Metrics",
+                  description: "Email delivery performance indicators",
+                  successRate: "Delivery Success Rate",
+                  avgDaily: "Average Daily Emails",
+                  perDaySuffix: "/day",
+                  systemHealth: "System Health",
+                  healthGood: "Good",
+                  healthNeedsAttention: "Needs Attention",
+                },
+              },
+              history: {
+                errorTitle: "Error",
+                errorDescription: "Failed to load notification history.",
+                headerTitle: "Email History",
+                headerDescription:
+                  "View your email notification history and delivery status",
+                totalTemplate: "{count} total notifications",
+                searchPlaceholder: "Search notifications...",
+                statusPlaceholder: "Filter by status",
+                filterAll: "All Status",
+                filterSent: "Sent",
+                filterFailed: "Failed",
+                filterPending: "Pending",
+                filterCancelled: "Cancelled",
+                emptyTitle: "No notifications found",
+                emptyAdjustFilters: "Try adjusting your filters",
+                emptyWillAppear:
+                  "You'll see your email notifications here once they're sent",
+                loadMore: "Load More (Coming Soon)",
+                item: {
+                  toPrefix: "To: ",
+                  sentTemplate: "Sent {date}",
+                  createdTemplate: "Created {date}",
+                  showMore: "Show More",
+                  showLess: "Show Less",
+                  idLabel: "Notification ID:",
+                  errorLabel: "Error:",
+                  templateLabel: "Template:",
+                },
+              },
             },
           },
           email: {
@@ -2682,6 +3172,31 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
       reviewTimeline: "查看时间线",
       inviteSupportTeam: "邀请支持团队成员",
       greeting: "嗨，{preferredName}！",
+      sidebar: {
+        patientHub: "患者中心",
+        carePlanVersionTemplate: "照护计划 v{version}",
+        items: {
+          overview: "概览",
+          documents: "文件中心",
+          selfReports: "自我报告",
+          timeline: "时间线",
+          biomarkers: "生物标志物",
+          guidelines: "指南",
+          deepSearch: "深度搜索",
+          trials: "临床试验",
+          assistant: "助手",
+          marketplace: "研发贡献",
+        },
+      },
+      sidebarCaregiver: {
+        supportHub: "支持团队中心",
+        patientsCountTemplate: "患者（{count}）",
+        items: { overview: "概览", myPatients: "我的患者", messages: "消息" },
+        roleCard: {
+          title: "支持团队角色",
+          description: "你可以访问患者健康数据，并通过消息进行安全沟通。",
+        },
+      },
       overview: {
         title: "您的仪表板",
         breadcrumb: "概览",
@@ -2790,6 +3305,22 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
         pageTitle: "您的文档中心",
         pageDescription:
           "这是您所有健康记录的中央空间。跟踪其状态并查看生成的AI驱动的见解。",
+        upload: {
+          dragDrop: "将文档拖放到此处，或 ",
+          browse: "浏览文件",
+          acceptsTemplate: "支持 PDF、JPEG、PNG · 单个文件最大 {size}MB",
+          features: {
+            triage: {
+              title: "智能分拣",
+              description: "上传后立即进入 AI 提取队列。",
+            },
+            storage: {
+              title: "安全存储",
+              description:
+                "文件静态加密，且不会离开你的 Cloudflare 区域。",
+            },
+          },
+        },
         detail: {
           metaTitle: "文档",
           metaTitleDocument: "文档",
@@ -3090,10 +3621,46 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
         pageTitle: "Your Health Timeline",
         pageDescription:
           "A chronological view of your health journey, including key events, documents, and milestones.",
+        dateRange: {
+          all: "全部时间",
+          last3m: "近 3 个月",
+          last6m: "近 6 个月",
+          last1y: "近 1 年",
+        },
+        dateAgo: {
+          today: "今天",
+          daysAgoTemplate: "{count} 天前",
+        },
+        moreEventsTemplate: "+{count} 个事件",
+        eventTypes: {
+          milestone: "里程碑",
+          document: "文档",
+          biomarker: "生物标志物",
+          appointment: "预约",
+          treatment: "治疗",
+          alert: "警报",
+          medication: "用药",
+          diagnosis: "诊断",
+          test: "检查",
+          scan: "影像",
+          consultation: "会诊",
+          surgery: "手术",
+        },
+        status: {
+          completed: "已完成",
+          pending: "待处理",
+          cancelled: "已取消",
+          upcoming: "即将进行",
+        },
+        severity: {
+          low: "低",
+          medium: "中",
+          high: "高",
+        },
         filters: {
-          label: "Filter timeline events",
-          placeholder: "Filter by event type",
-          allEvents: "All events",
+          label: "Filtrer les événements de la chronologie",
+          placeholder: "Filtrer par type d’événement",
+          allEvents: "Tous les événements",
         },
         views: { enhanced: "Enhanced View", classic: "Classic View" },
         showingCount: "Showing {filtered} of {total} events.",
@@ -3109,6 +3676,7 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
             title: "Title",
             description: "Description",
             documentId: "Document ID",
+            status: "状态",
           },
         },
       },
@@ -3118,9 +3686,9 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
         pageDescription:
           "Daily symptoms, wellbeing updates, and patient-entered notes.",
         filter: {
-          label: "Filter self reports",
-          placeholder: "Filter by category",
-          all: "All categories",
+          label: "Filtrer les auto‑rapports",
+          placeholder: "Filtrer par catégorie",
+          all: "Toutes les catégories",
         },
         empty:
           "No self reports available for this filter. Add a new note to keep the assistant in the loop.",
@@ -3268,61 +3836,181 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
         },
       },
       guidelines: {
-        breadcrumb: "Guidelines",
-        pageTitle: "Guideline Analysis",
+        breadcrumb: "指南",
+        pageTitle: "指南分析",
         pageDescription:
-          "Polaris translates established clinical guidelines (from sources like NCCN) into actionable scorecards. This helps you see how your care plan aligns and where you might need to follow up with your doctor.",
+          "Polaris 将既有临床指南（如 NCCN）转化为可执行的评分卡，帮助你了解当前治疗方案的符合度，并识别需要与医生跟进的要点。",
         empty: {
-          title: "Ready for Your Guideline Analysis",
+          title: "指南分析进行中",
           description:
-            "As you add more health records, Polaris will compare your care plan against established clinical guidelines and show you how it aligns.",
-          cta: "Upload documents",
+            "当新的健康记录处理完成时，我们会自动把你的治疗与 NCCN 路径对照。上传更多资料可提升评分卡的准确度。",
+          cta: "打开文件",
+        },
+        secondOpinion: {
+          title: "AI 第二诊疗意见",
+          form: {
+            placeholder: "可选：列出你的具体问题或担忧",
+            generate: "生成第二意见",
+            generating: "正在生成第二意见…",
+          },
+          toasts: {
+            draftedTitle: "已生成第二意见",
+            draftedDescription:
+              "我们已为该指南添加面向临床的意见。",
+            errorTitle: "无法生成第二意见",
+            errorDescription: "请稍后再试。",
+          },
+          display: {
+            draftedAtTemplate: "{time} 起草",
+            recently: "刚刚",
+            clinicianOverview: "临床概览",
+            keyFindings: "关键发现",
+            concerns: "关注点",
+            recommendedActions: "建议行动",
+            questionsForOncologist: "给肿瘤科医生的问题",
+            promptedWithPrefix: "提示内容：",
+          },
         },
         header: {
-          badgePending: "insight pending",
-          updated: "Updated {time}",
-          ringAverageLabel: "Average Alignment",
-          ringAverageCaption: "Average score for all: {avg}/100",
-          aligned: "aligned",
-          partial: "partial progress",
-          needsAttention: "need attention",
+          badgePending: "洞见准备中",
+          updated: "更新于 {time}",
+          ringAverageLabel: "平均符合度",
+          ringAverageCaption: "所有指南平均分：{avg}/100",
+          aligned: "已对齐",
+          partial: "部分完成",
+          needsAttention: "需关注",
         },
         howItWorks: {
-          title: "How This Analysis Works",
+          title: "分析如何进行",
           description:
-            "We compare your documented therapies, biomarkers, and follow-up plans against the established clinical pathway for your condition. The scorecards highlight what’s on track, what’s partially complete, and which parts of the guideline may require a discussion with your doctor.",
+            "我们将已记录的治疗、检验指标与随访计划，和该病种的既定临床路径进行对照。评分卡会标注哪些进展已到位、哪些仅部分完成，以及哪些内容需要与你的医生进一步讨论。",
           badges: {
-            nccn: "NCCN-referenced",
-            sourced: "Document sourced",
-            readyToShare: "Ready to Share",
+            nccn: "参考 NCCN",
+            sourced: "来源于文档",
+            readyToShare: "可分享",
           },
           actions: {
-            askAssistant: "Ask the assistant",
-            askAssistantToastTitle: "Assistant ready",
+            askAssistant: "询问助手",
+            askAssistantToastTitle: "助手已准备",
             askAssistantToastDesc:
-              "Tell the assistant which guideline to deep dive and it will draft talking points.",
-            reviewDocuments: "Review source documents",
-            restart: "Restart guideline analysis",
-            restartPending: "Restarting...",
-            restartToastTitle: "Restart requested",
+              "告诉助手要深入哪条指南，它会为你起草沟通要点。",
+            reviewDocuments: "查看来源文档",
+            restart: "重新开始指南分析",
+            restartPending: "正在重新开始…",
+            restartToastTitle: "已请求重建",
             restartToastDescription:
-              "We're rebuilding the NCCN scorecards. Refresh this page in a bit to see updated results.",
-            restartToastErrorTitle: "Restart failed",
+              "我们正在重建 NCCN 评分卡，请稍后刷新查看结果。",
+            restartToastErrorTitle: "重建失败",
             restartToastErrorDescription:
-              "We couldn't restart the guideline analysis. Try again in a minute or contact support.",
+              "无法重启指南分析，请稍后重试或联系支持。",
+            analyzeToastTitle: "已开始指南分析",
+            analyzeToastDescription:
+              "正在重建 NCCN 对齐度，请稍后刷新查看。",
+            analyzeToastErrorTitle: "无法开始分析",
+            analyzeToastErrorDescription: "请重试或联系支持。",
           },
         },
         card: {
-          alignmentLabel: "Guideline Alignment",
-          updated: "Updated {time}",
+          alignmentLabel: "指南符合度",
+          updated: "更新于 {time}",
+          noSummary: "暂无摘要",
           sections: {
-            summary: "Summary",
-            recommendations: "Recommendations",
-            gaps: "Gaps to address",
-            education: "Education",
+            summary: "摘要",
+            recommendations: "建议",
+            gaps: "待改进",
+            education: "科普信息",
           },
-          statusPending: "status pending",
-          alignmentScore: "Alignment Score: {score} / 100",
+          statusPending: "状态待定",
+          alignmentScore: "符合度：{score} / 100",
+        },
+      },
+      deepSearch: {
+        breadcrumb: "深度搜索",
+        pageTitle: "深度搜索研究",
+        pageDescription:
+          "运行 Gemini + Google 搜索的迭代流程，按你的个人资料发现最新治疗方案、临床证据和引用。",
+        newSearch: {
+          label: "我们应该研究什么？",
+          title: "开始新搜索",
+          description: "描述你正在探索的临床问题或决策。",
+          placeholder:
+            "示例：在 CDK4/6 进展后，针对 ER+/HER2- 转移性乳腺癌，研究靶向疗法及联合策略。",
+          button: "开始深度搜索",
+          buttonLoading: "正在启动深度搜索…",
+          helper:
+            "我们将运行 3 轮基于 Google 搜索落地的 Gemini 深度搜索：先广泛检索，再深挖有前景的线索，最后用病例与临床试验证实。",
+          badges: {
+            geminiWithSearch: "Gemini 2.5 + Google 搜索",
+            rounds: "轮次：3",
+            references: "参考：内联引文 + 精选来源",
+          },
+          toastSuccess: "深度搜索已加入队列，完成后将通知你。",
+          toastError: "无法启动深度搜索，请重试。",
+        },
+        previousSearches: {
+          title: "以往搜索",
+          description: "选择报告查看完整结果、轮次明细与参考文献。",
+          empty: "暂无搜索。请先发起一次深度搜索。",
+        },
+        reportViewer: {
+          disclaimer:
+            "深度搜索包含 3 个自动研究轮次。结果不构成医疗建议。",
+          emptyTitle: "深度搜索报告",
+          emptyDescription: "选择一个以往搜索查看结果。",
+          emptyHelper:
+            "开始一个新的深度搜索以生成带内联引文的研究报告。",
+          headerTitle: "Gemini 深度搜索",
+          status: { completed: "已完成", failed: "失败", researching: "研究中" },
+          progressLabel: "轮次进度",
+          patientContext: {
+            title: "患者上下文",
+            description: "传递给研究工作器的快照与生物标志物。",
+            contextTitle: "上下文快照",
+            contextEmpty: "暂无上下文快照。",
+            biomarkerTitle: "生物标志物摘要",
+            biomarkerEmpty: "无生物标志物数据。",
+          },
+          rounds: {
+            title: "研究轮次",
+            description:
+              "每一轮都基于上一轮，逐步发现质量更高的证据。",
+            awaitingFirst: "等待第一轮结果…",
+            queuedTemplate: "仍在排队 {count} 轮。",
+            badgeTemplate: "第 {n} 轮",
+            inProgress: "进行中",
+            toggleDetails: "切换轮次详情",
+            queryPrefix: "查询：",
+            keyFindings: "关键发现",
+            recommendationsTitle: "建议的下一步",
+          },
+          mainReport: {
+            title: "主报告",
+            description:
+              "所有轮次完成后生成的 Markdown 导出，包含内联引文。",
+            pending: "所有轮次完成后将显示最终报告。",
+          },
+          references: {
+            title: "参考文献",
+            description: "内联引文对应下方来源列表。",
+          },
+        },
+        reportCard: {
+          status: {
+            queued: "排队中",
+            processing: "处理中",
+            completed: "已完成",
+            failed: "失败",
+          },
+          inProgress: "进行中",
+          citationsLabel: "条引用",
+          readyLabel: "报告已就绪",
+          roundProgressTemplate: "轮次进度 {done} / {total}",
+        },
+        citations: {
+          empty: "至少完成一轮后将显示引用。",
+          viewSource: "查看来源",
+          publishedPrefix: "发表：",
+          accessedPrefix: "访问日期：",
         },
       },
       marketplace: {
@@ -3442,8 +4130,8 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
         header: {
           showingTemplate:
             "Showing {biomarkers} biomarker(s) · {readings} total readings · {flagged} outside range",
-          toggleAll: "Show all",
-          toggleFlaggedOnly: "Outside Range Only",
+          toggleAll: "Tout afficher",
+          toggleFlaggedOnly: "Hors plage uniquement",
         },
         empty:
           "No results for this filter. Add your first lab result to start tracking your trends.",
@@ -3563,6 +4251,69 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
               disabled: "Reminders are currently disabled.",
               recentTitle: "Recent deliveries",
               recentEmpty: "No reminder deliveries recorded yet.",
+            },
+            components: {
+              stats: {
+                errorTitle: "错误",
+                errorDescription: "无法加载通知统计。",
+                cards: {
+                  totalTitle: "发送总数",
+                  totalSubtitle: "历史邮件通知总量",
+                  deliveredTitle: "送达",
+                  deliveredSubtitle: "{rate}% 成功率",
+                  failedTitle: "失败",
+                  failedSubtitle: "{rate}% 失败率",
+                  pendingTitle: "待处理",
+                  pendingSubtitle: "等待发送",
+                },
+                activity: {
+                  title: "近期活动",
+                  description: "过去 7 天的邮件通知活动",
+                  legendDaily: "每日活动",
+                  legendSent: "已发送",
+                  legendFailed: "失败",
+                  emptyTitle: "暂无活动",
+                  emptySubtitle: "你的通知活动会显示在这里",
+                },
+                quick: {
+                  title: "性能指标",
+                  description: "邮件投递表现指标",
+                  successRate: "送达成功率",
+                  avgDaily: "日均发送",
+                  perDaySuffix: "/天",
+                  systemHealth: "系统健康",
+                  healthGood: "良好",
+                  healthNeedsAttention: "需要关注",
+                },
+              },
+              history: {
+                errorTitle: "错误",
+                errorDescription: "无法加载通知历史。",
+                headerTitle: "邮件历史",
+                headerDescription: "查看邮件通知历史和投递状态",
+                totalTemplate: "共 {count} 条通知",
+                searchPlaceholder: "搜索通知…",
+                statusPlaceholder: "按状态筛选",
+                filterAll: "全部状态",
+                filterSent: "已发送",
+                filterFailed: "失败",
+                filterPending: "待处理",
+                filterCancelled: "已取消",
+                emptyTitle: "未找到通知",
+                emptyAdjustFilters: "试着调整筛选条件",
+                emptyWillAppear: "通知发送后，将显示在这里",
+                loadMore: "加载更多（即将推出）",
+                item: {
+                  toPrefix: "收件人：",
+                  sentTemplate: "发送于 {date}",
+                  createdTemplate: "创建于 {date}",
+                  showMore: "展开",
+                  showLess: "收起",
+                  idLabel: "通知 ID：",
+                  errorLabel: "错误：",
+                  templateLabel: "模板：",
+                },
+              },
             },
           },
           email: {
@@ -3962,6 +4713,36 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
       reviewTimeline: "Consulter la chronologie",
       inviteSupportTeam: "Inviter un membre de l'équipe de soutien",
       greeting: "Bonjour, {preferredName} !",
+      sidebar: {
+        patientHub: "Espace patient",
+        carePlanVersionTemplate: "Plan de soins v{version}",
+        items: {
+          overview: "Aperçu",
+          documents: "Centre de documents",
+          selfReports: "Auto‑évaluations",
+          timeline: "Chronologie",
+          biomarkers: "Biomarqueurs",
+          guidelines: "Lignes directrices",
+          deepSearch: "Recherche approfondie",
+          trials: "Essais",
+          assistant: "Assistant",
+          marketplace: "Contribution R&D",
+        },
+      },
+      sidebarCaregiver: {
+        supportHub: "Espace aidant",
+        patientsCountTemplate: "Patients ({count})",
+        items: {
+          overview: "Aperçu",
+          myPatients: "Mes patients",
+          messages: "Messages",
+        },
+        roleCard: {
+          title: "Rôle de l’équipe de soutien",
+          description:
+            "Vous avez accès aux données de santé des patients et pouvez communiquer en toute sécurité par messagerie.",
+        },
+      },
       overview: {
         title: "Votre tableau de bord",
         breadcrumb: "Aperçu",
@@ -4079,6 +4860,23 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
         pageTitle: "Votre centre de documents",
         pageDescription:
           "C'est votre espace central pour tous les dossiers de santé. Suivez leur statut et consultez les informations basées sur l'IA au fur et à mesure de leur génération.",
+        upload: {
+          dragDrop: "Glissez-déposez des documents ici, ou ",
+          browse: "parcourir les fichiers",
+          acceptsTemplate: "Accepte PDF, JPEG, PNG · jusqu'à {size} Mo chacun",
+          features: {
+            triage: {
+              title: "Triage intelligent",
+              description:
+                "Les documents sont mis en file d'attente pour l'extraction par IA dès l'envoi.",
+            },
+            storage: {
+              title: "Stockage sécurisé",
+              description:
+                "Les fichiers sont chiffrés au repos et ne quittent jamais votre région Cloudflare.",
+            },
+          },
+        },
         detail: {
           metaTitle: "Document",
           metaTitleDocument: "Documents",
@@ -4392,10 +5190,46 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
         pageTitle: "Your Health Timeline",
         pageDescription:
           "A chronological view of your health journey, including key events, documents, and milestones.",
+        dateRange: {
+          all: "Toute la période",
+          last3m: "3 derniers mois",
+          last6m: "6 derniers mois",
+          last1y: "Dernière année",
+        },
+        dateAgo: {
+          today: "Aujourd'hui",
+          daysAgoTemplate: "il y a {count} jours",
+        },
+        moreEventsTemplate: "+{count} événements de plus",
+        eventTypes: {
+          milestone: "Jalon",
+          document: "Document",
+          biomarker: "Biomarqueur",
+          appointment: "Rendez-vous",
+          treatment: "Traitement",
+          alert: "Alerte",
+          medication: "Médication",
+          diagnosis: "Diagnostic",
+          test: "Analyse",
+          scan: "Imagerie",
+          consultation: "Consultation",
+          surgery: "Chirurgie",
+        },
+        status: {
+          completed: "Terminé",
+          pending: "En attente",
+          cancelled: "Annulé",
+          upcoming: "À venir",
+        },
+        severity: {
+          low: "Faible",
+          medium: "Modérée",
+          high: "Élevée",
+        },
         filters: {
-          label: "Filter timeline events",
-          placeholder: "Filter by event type",
-          allEvents: "All events",
+          label: "Zeitleisten-Ereignisse filtern",
+          placeholder: "Nach Ereignistyp filtern",
+          allEvents: "Alle Ereignisse",
         },
         views: { enhanced: "Enhanced View", classic: "Classic View" },
         showingCount: "Showing {filtered} of {total} events.",
@@ -4411,6 +5245,7 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
             title: "Title",
             description: "Description",
             documentId: "Document ID",
+            status: "Statut",
           },
         },
       },
@@ -4420,9 +5255,9 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
         pageDescription:
           "Daily symptoms, wellbeing updates, and patient-entered notes.",
         filter: {
-          label: "Filter self reports",
-          placeholder: "Filter by category",
-          all: "All categories",
+          label: "Selbstberichte filtern",
+          placeholder: "Nach Kategorie filtern",
+          all: "Alle Kategorien",
         },
         empty:
           "No self reports available for this filter. Add a new note to keep the assistant in the loop.",
@@ -4580,6 +5415,31 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
             "As you add more health records, Polaris will compare your care plan against established clinical guidelines and show you how it aligns.",
           cta: "Upload documents",
         },
+        secondOpinion: {
+          title: "Deuxième avis IA",
+          form: {
+            placeholder: "Optionnel : listez vos questions ou préoccupations",
+            generate: "Générer un deuxième avis",
+            generating: "Génération du deuxième avis…",
+          },
+          toasts: {
+            draftedTitle: "Deuxième avis prêt",
+            draftedDescription:
+              "Un résumé orienté clinique a été ajouté pour ces recommandations.",
+            errorTitle: "Impossible de générer le deuxième avis",
+            errorDescription: "Veuillez réessayer dans une minute.",
+          },
+          display: {
+            draftedAtTemplate: "Rédigé {time}",
+            recently: "récemment",
+            clinicianOverview: "Aperçu clinique",
+            keyFindings: "Constats clés",
+            concerns: "Points d'inquiétude",
+            recommendedActions: "Actions recommandées",
+            questionsForOncologist: "Questions pour l'oncologue",
+            promptedWithPrefix: "Demandé avec :",
+          },
+        },
         header: {
           badgePending: "insight pending",
           updated: "Updated {time}",
@@ -4612,6 +5472,12 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
             restartToastErrorTitle: "Restart failed",
             restartToastErrorDescription:
               "We couldn't restart the guideline analysis. Try again in a minute or contact support.",
+            analyzeToastTitle: "Analyse des lignes directrices démarrée",
+            analyzeToastDescription:
+              "Reconstruction de l’alignement NCCN en cours. Actualisez bientôt.",
+            analyzeToastErrorTitle: "Impossible de démarrer l’analyse",
+            analyzeToastErrorDescription:
+              "Réessayez ou contactez le support.",
           },
         },
         card: {
@@ -4744,8 +5610,8 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
         header: {
           showingTemplate:
             "Showing {biomarkers} biomarker(s) · {readings} total readings · {flagged} outside range",
-          toggleAll: "Show all",
-          toggleFlaggedOnly: "Outside Range Only",
+          toggleAll: "Alle anzeigen",
+          toggleFlaggedOnly: "Nur außerhalb des Bereichs",
         },
         empty:
           "No results for this filter. Add your first lab result to start tracking your trends.",
@@ -4865,6 +5731,76 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
               disabled: "Reminders are currently disabled.",
               recentTitle: "Recent deliveries",
               recentEmpty: "No reminder deliveries recorded yet.",
+            },
+            components: {
+              stats: {
+                errorTitle: "Erreur",
+                errorDescription:
+                  "Impossible de charger les statistiques des notifications.",
+                cards: {
+                  totalTitle: "Total envoyés",
+                  totalSubtitle: "Notifications e-mail depuis le début",
+                  deliveredTitle: "Livrées",
+                  deliveredSubtitle: "Taux de réussite {rate} %",
+                  failedTitle: "Échecs",
+                  failedSubtitle: "Taux d'échec {rate} %",
+                  pendingTitle: "En attente",
+                  pendingSubtitle: "En attente de distribution",
+                },
+                activity: {
+                  title: "Activité récente",
+                  description:
+                    "Activité des notifications e‑mail sur les 7 derniers jours",
+                  legendDaily: "Activité quotidienne",
+                  legendSent: "Envoyées",
+                  legendFailed: "Échecs",
+                  emptyTitle: "Aucune activité récente",
+                  emptySubtitle:
+                    "Vos activités de notification apparaîtront ici",
+                },
+                quick: {
+                  title: "Indicateurs de performance",
+                  description:
+                    "Indicateurs de performance de la distribution e‑mail",
+                  successRate: "Taux de distribution",
+                  avgDaily: "Moyenne quotidienne",
+                  perDaySuffix: "/jour",
+                  systemHealth: "État du système",
+                  healthGood: "Bon",
+                  healthNeedsAttention: "À surveiller",
+                },
+              },
+              history: {
+                errorTitle: "Erreur",
+                errorDescription:
+                  "Impossible de charger l'historique des notifications.",
+                headerTitle: "Historique des e‑mails",
+                headerDescription:
+                  "Consultez l'historique de vos notifications e‑mail et leur statut de distribution",
+                totalTemplate: "{count} notifications au total",
+                searchPlaceholder: "Rechercher des notifications…",
+                statusPlaceholder: "Filtrer par statut",
+                filterAll: "Tous les statuts",
+                filterSent: "Envoyées",
+                filterFailed: "Échecs",
+                filterPending: "En attente",
+                filterCancelled: "Annulées",
+                emptyTitle: "Aucune notification trouvée",
+                emptyAdjustFilters: "Essayez de modifier vos filtres",
+                emptyWillAppear:
+                  "Vos notifications e‑mail apparaîtront ici une fois envoyées",
+                loadMore: "Charger plus (bientôt)",
+                item: {
+                  toPrefix: "À : ",
+                  sentTemplate: "Envoyé le {date}",
+                  createdTemplate: "Créé le {date}",
+                  showMore: "Afficher plus",
+                  showLess: "Réduire",
+                  idLabel: "ID de notification :",
+                  errorLabel: "Erreur :",
+                  templateLabel: "Modèle :",
+                },
+              },
             },
           },
           email: {
@@ -5260,6 +6196,36 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
       reviewTimeline: "Zeitleiste überprüfen",
       inviteSupportTeam: "Support-Teammitglied einladen",
       greeting: "Hallo, {preferredName}!",
+      sidebar: {
+        patientHub: "Patientenbereich",
+        carePlanVersionTemplate: "Versorgungsplan v{version}",
+        items: {
+          overview: "Übersicht",
+          documents: "Dokumenten‑Hub",
+          selfReports: "Selbstberichte",
+          timeline: "Zeitachse",
+          biomarkers: "Biomarker",
+          guidelines: "Leitlinien",
+          deepSearch: "Tiefensuche",
+          trials: "Studien",
+          assistant: "Assistent",
+          marketplace: "F&E‑Beitrag",
+        },
+      },
+      sidebarCaregiver: {
+        supportHub: "Team‑Hub",
+        patientsCountTemplate: "Patienten ({count})",
+        items: {
+          overview: "Übersicht",
+          myPatients: "Meine Patienten",
+          messages: "Nachrichten",
+        },
+        roleCard: {
+          title: "Rolle im Support‑Team",
+          description:
+            "Sie haben Zugriff auf Patientendaten und können sicher per Nachrichten kommunizieren.",
+        },
+      },
       overview: {
         title: "Ihr Dashboard",
         breadcrumb: "Übersicht",
@@ -5377,6 +6343,23 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
         pageTitle: "Ihr Dokumenten-Hub",
         pageDescription:
           "Dies ist Ihr zentraler Ort für alle Gesundheitsakten. Verfolgen Sie deren Status und sehen Sie KI-gestützte Einblicke, sobald sie generiert werden.",
+        upload: {
+          dragDrop: "Dokumente hierher ziehen und ablegen oder ",
+          browse: "Dateien durchsuchen",
+          acceptsTemplate: "Unterstützt PDF, JPEG, PNG · jeweils bis zu {size} MB",
+          features: {
+            triage: {
+              title: "Intelligente Triage",
+              description:
+                "Dokumente werden unmittelbar nach dem Upload für die KI-Extraktion in die Warteschlange gestellt.",
+            },
+            storage: {
+              title: "Sichere Speicherung",
+              description:
+                "Dateien werden im Ruhezustand verschlüsselt und verlassen Ihre Cloudflare-Region nie.",
+            },
+          },
+        },
         detail: {
           metaTitle: "Dokument",
           metaTitleDocument: "Dokumente",
@@ -5690,6 +6673,42 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
         pageTitle: "Your Health Timeline",
         pageDescription:
           "A chronological view of your health journey, including key events, documents, and milestones.",
+        dateRange: {
+          all: "Gesamter Zeitraum",
+          last3m: "Letzte 3 Monate",
+          last6m: "Letzte 6 Monate",
+          last1y: "Letztes Jahr",
+        },
+        dateAgo: {
+          today: "Heute",
+          daysAgoTemplate: "vor {count} Tagen",
+        },
+        moreEventsTemplate: "+{count} weitere Ereignisse",
+        eventTypes: {
+          milestone: "Meilenstein",
+          document: "Dokument",
+          biomarker: "Biomarker",
+          appointment: "Termin",
+          treatment: "Behandlung",
+          alert: "Warnung",
+          medication: "Medikation",
+          diagnosis: "Diagnose",
+          test: "Untersuchung",
+          scan: "Bildgebung",
+          consultation: "Konsultation",
+          surgery: "Operation",
+        },
+        status: {
+          completed: "Abgeschlossen",
+          pending: "Ausstehend",
+          cancelled: "Abgebrochen",
+          upcoming: "Bevorstehend",
+        },
+        severity: {
+          low: "Niedrig",
+          medium: "Mittel",
+          high: "Hoch",
+        },
         filters: {
           label: "Filter timeline events",
           placeholder: "Filter by event type",
@@ -5718,9 +6737,9 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
         pageDescription:
           "Daily symptoms, wellbeing updates, and patient-entered notes.",
         filter: {
-          label: "Filter self reports",
-          placeholder: "Filter by category",
-          all: "All categories",
+          label: "自己報告を絞り込む",
+          placeholder: "カテゴリで絞り込む",
+          all: "すべてのカテゴリ",
         },
         empty:
           "No self reports available for this filter. Add a new note to keep the assistant in the loop.",
@@ -5868,61 +6887,188 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
         },
       },
       guidelines: {
-        breadcrumb: "Guidelines",
-        pageTitle: "Guideline Analysis",
+        breadcrumb: "Leitlinien",
+        pageTitle: "Leitlinienanalyse",
         pageDescription:
-          "Polaris translates established clinical guidelines (from sources like NCCN) into actionable scorecards. This helps you see how your care plan aligns and where you might need to follow up with your doctor.",
+          "Polaris überführt etablierte klinische Leitlinien (z. B. NCCN) in umsetzbare Scorecards. So sehen Sie, wie gut Ihr Behandlungsplan passt und wo Rücksprache mit der Ärztin/dem Arzt sinnvoll ist.",
         empty: {
-          title: "Ready for Your Guideline Analysis",
+          title: "Leitlinienanalyse wird vorbereitet",
           description:
-            "As you add more health records, Polaris will compare your care plan against established clinical guidelines and show you how it aligns.",
-          cta: "Upload documents",
+            "Sobald neue Dokumente verarbeitet sind, vergleicht Polaris Ihren Plan mit etablierten Leitlinien und zeigt die Übereinstimmung.",
+          cta: "Dokumente öffnen",
+        },
+        secondOpinion: {
+          title: "KI‑Zweitmeinung",
+          form: {
+            placeholder: "Optional: Liste spezifischer Fragen oder Bedenken",
+            generate: "Zweitmeinung erstellen",
+            generating: "Zweitmeinung wird erstellt…",
+          },
+          toasts: {
+            draftedTitle: "Zweitmeinung erstellt",
+            draftedDescription:
+              "Eine klinisch ausgerichtete Einschätzung wurde hinzugefügt.",
+            errorTitle: "Zweitmeinung konnte nicht erstellt werden",
+            errorDescription: "Bitte später erneut versuchen.",
+          },
+          display: {
+            draftedAtTemplate: "Erstellt {time}",
+            recently: "kürzlich",
+            clinicianOverview: "Klinische Übersicht",
+            keyFindings: "Wesentliche Erkenntnisse",
+            concerns: "Bedenken",
+            recommendedActions: "Empfohlene Maßnahmen",
+            questionsForOncologist: "Fragen an die Onkologin/den Onkologen",
+            promptedWithPrefix: "Eingabe:",
+          },
         },
         header: {
-          badgePending: "insight pending",
-          updated: "Updated {time}",
-          ringAverageLabel: "Average Alignment",
-          ringAverageCaption: "Average score for all: {avg}/100",
-          aligned: "aligned",
-          partial: "partial progress",
-          needsAttention: "need attention",
+          badgePending: "Analyse ausstehend",
+          updated: "Aktualisiert {time}",
+          ringAverageLabel: "Durchschnittliche Übereinstimmung",
+          ringAverageCaption: "Durchschnitt aller Scores: {avg}/100",
+          aligned: "übereinstimmend",
+          partial: "teilweise erfüllt",
+          needsAttention: "Aufmerksamkeit erforderlich",
         },
         howItWorks: {
-          title: "How This Analysis Works",
+          title: "So funktioniert die Analyse",
           description:
-            "We compare your documented therapies, biomarkers, and follow-up plans against the established clinical pathway for your condition. The scorecards highlight what’s on track, what’s partially complete, and which parts of the guideline may require a discussion with your doctor.",
+            "Wir vergleichen dokumentierte Therapien, Biomarker und Follow‑up‑Pläne mit dem klinischen Pfad Ihrer Indikation. Die Scorecards zeigen, was passt, was teilweise erfüllt ist und wo Gesprächsbedarf besteht.",
           badges: {
-            nccn: "NCCN-referenced",
-            sourced: "Document sourced",
-            readyToShare: "Ready to Share",
+            nccn: "NCCN‑Referenz",
+            sourced: "Aus Dokumenten",
+            readyToShare: "Teilbar",
           },
           actions: {
-            askAssistant: "Ask the assistant",
-            askAssistantToastTitle: "Assistant ready",
+            askAssistant: "Assistenten fragen",
+            askAssistantToastTitle: "Assistent bereit",
             askAssistantToastDesc:
-              "Tell the assistant which guideline to deep dive and it will draft talking points.",
-            reviewDocuments: "Review source documents",
-            restart: "Restart guideline analysis",
-            restartPending: "Restarting...",
-            restartToastTitle: "Restart requested",
+              "Nennen Sie dem Assistenten die zu vertiefende Leitlinie – er erstellt Gesprächspunkte.",
+            reviewDocuments: "Quelldokumente prüfen",
+            restart: "Leitlinienanalyse neu starten",
+            restartPending: "Neustart…",
+            restartToastTitle: "Neustart angefordert",
             restartToastDescription:
-              "We're rebuilding the NCCN scorecards. Refresh this page in a bit to see updated results.",
-            restartToastErrorTitle: "Restart failed",
+              "Wir bauen die NCCN‑Scorecards neu auf. Seite bald aktualisieren.",
+            restartToastErrorTitle: "Neustart fehlgeschlagen",
             restartToastErrorDescription:
-              "We couldn't restart the guideline analysis. Try again in a minute or contact support.",
+              "Analyse konnte nicht neu gestartet werden. Später erneut versuchen.",
+            analyzeToastTitle: "Leitlinienanalyse gestartet",
+            analyzeToastDescription:
+              "NCCN‑Abgleich wird neu berechnet. Seite in Kürze aktualisieren.",
+            analyzeToastErrorTitle: "Analyse konnte nicht gestartet werden",
+            analyzeToastErrorDescription:
+              "Bitte erneut versuchen oder den Support kontaktieren.",
           },
         },
         card: {
-          alignmentLabel: "Guideline Alignment",
-          updated: "Updated {time}",
+          alignmentLabel: "Leitlinien‑Übereinstimmung",
+          updated: "Aktualisiert {time}",
           sections: {
-            summary: "Summary",
-            recommendations: "Recommendations",
-            gaps: "Gaps to address",
-            education: "Education",
+            summary: "Zusammenfassung",
+            recommendations: "Empfehlungen",
+            gaps: "Lücken",
+            education: "Hintergrundwissen",
           },
-          statusPending: "status pending",
-          alignmentScore: "Alignment Score: {score} / 100",
+          statusPending: "Status ausstehend",
+          alignmentScore: "Übereinstimmungs‑Score: {score} / 100",
+        },
+      },
+      deepSearch: {
+        breadcrumb: "Tiefensuche",
+        pageTitle: "Tiefenrecherche",
+        pageDescription:
+          "Führen Sie einen iterativen Workflow mit Gemini und Google Search aus, um aktuelle Therapieoptionen, klinische Evidenz und Quellen passend zu Ihrem Profil zu finden.",
+        newSearch: {
+          label: "Worüber sollen wir recherchieren?",
+          title: "Neue Suche starten",
+          description: "Beschreiben Sie die klinische Fragestellung oder Entscheidung.",
+          placeholder:
+            "Beispiel: Zielgerichtete Therapien und Kombinationsstrategien für metastasierten ER+/HER2- Brustkrebs nach CDK4/6‑Progress.",
+          button: "Tiefensuche starten",
+          buttonLoading: "Tiefensuche wird gestartet…",
+          helper:
+            "Wir führen drei Runden einer Gemini‑Tiefensuche mit Google‑Grounding durch: breit starten, vielversprechende Spuren vertiefen, anschließend mit Fallberichten und Studien validieren.",
+          badges: {
+            geminiWithSearch: "Gemini 2.5 + Google Search",
+            rounds: "Runden: 3",
+            references: "Referenzen: Inline‑Zitate + kuratierte Quellen",
+          },
+          toastSuccess:
+            "Tiefensuche in die Warteschlange gestellt. Wir benachrichtigen Sie nach Abschluss.",
+          toastError: "Tiefensuche konnte nicht gestartet werden. Bitte erneut versuchen.",
+        },
+        previousSearches: {
+          title: "Frühere Suchen",
+          description:
+            "Wählen Sie einen Bericht, um vollständige Ergebnisse, Rundendetails und Referenzen zu sehen.",
+          empty: "Noch keine Suchen. Starten Sie oben Ihre erste Tiefensuche.",
+        },
+        reportViewer: {
+          disclaimer:
+            "Die Tiefensuche umfasst drei automatische Recherchedurchgänge. Ergebnisse ersetzen keine medizinische Beratung.",
+          emptyTitle: "Tiefensuche‑Bericht",
+          emptyDescription: "Wählen Sie eine frühere Suche, um Ergebnisse anzuzeigen.",
+          emptyHelper:
+            "Starten Sie eine neue Tiefensuche, um einen Bericht mit Inline‑Zitaten zu generieren.",
+          headerTitle: "Gemini Tiefensuche",
+          status: {
+            completed: "Abgeschlossen",
+            failed: "Fehlgeschlagen",
+            researching: "Recherche läuft",
+          },
+          progressLabel: "Rundenfortschritt",
+          patientContext: {
+            title: "Patientenkontext",
+            description: "Schnappschuss + Biomarker, die dem Recherche‑Worker übermittelt wurden.",
+            contextTitle: "Kontext‑Schnappschuss",
+            contextEmpty: "Kein Kontext‑Schnappschuss verfügbar.",
+            biomarkerTitle: "Biomarker‑Zusammenfassung",
+            biomarkerEmpty: "Keine Biomarker‑Daten vorhanden.",
+          },
+          rounds: {
+            title: "Recherchedurchgänge",
+            description:
+              "Jeder Durchgang baut auf dem vorherigen auf, um Evidenz höherer Qualität zu liefern.",
+            awaitingFirst: "Warten auf die ersten Ergebnisse…",
+            queuedTemplate: "{count} Runde(n) ausstehend.",
+            badgeTemplate: "Runde {n}",
+            inProgress: "In Arbeit",
+            toggleDetails: "Rundendetails umschalten",
+            queryPrefix: "Abfrage:",
+            keyFindings: "Wesentliche Erkenntnisse",
+            recommendationsTitle: "Vorgeschlagene nächste Schritte",
+          },
+          mainReport: {
+            title: "Hauptbericht",
+            description:
+              "Markdown‑Export, der nach Abschluss aller Runden erzeugt wird. Enthält Inline‑Zitate.",
+            pending: "Der Abschlussbericht erscheint, sobald alle Runden beendet sind.",
+          },
+          references: {
+            title: "Referenzen",
+            description: "Inline‑Zitate verweisen auf die Quellenliste unten.",
+          },
+        },
+        reportCard: {
+          status: {
+            queued: "In Warteschlange",
+            processing: "In Bearbeitung",
+            completed: "Abgeschlossen",
+            failed: "Fehlgeschlagen",
+          },
+          inProgress: "In Arbeit",
+          citationsLabel: "Zitate",
+          readyLabel: "Bericht bereit",
+          roundProgressTemplate: "Rundenfortschritt {done} / {total}",
+        },
+        citations: {
+          empty:
+            "Zitate erscheinen hier, sobald mindestens eine Runde abgeschlossen ist.",
+          viewSource: "Quelle ansehen",
+          publishedPrefix: "Veröffentlicht ",
+          accessedPrefix: "Zugriff am ",
         },
       },
       marketplace: {
@@ -6042,8 +7188,8 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
         header: {
           showingTemplate:
             "Showing {biomarkers} biomarker(s) · {readings} total readings · {flagged} outside range",
-          toggleAll: "Show all",
-          toggleFlaggedOnly: "Outside Range Only",
+          toggleAll: "すべて表示",
+          toggleFlaggedOnly: "基準範囲外のみ",
         },
         empty:
           "No results for this filter. Add your first lab result to start tracking your trends.",
@@ -6163,6 +7309,69 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
               disabled: "Reminders are currently disabled.",
               recentTitle: "Recent deliveries",
               recentEmpty: "No reminder deliveries recorded yet.",
+            },
+            components: {
+              stats: {
+                errorTitle: "エラー",
+                errorDescription: "通知の統計を読み込めませんでした。",
+                cards: {
+                  totalTitle: "送信総数",
+                  totalSubtitle: "累計メール通知",
+                  deliveredTitle: "配信成功",
+                  deliveredSubtitle: "成功率 {rate}%",
+                  failedTitle: "失敗",
+                  failedSubtitle: "失敗率 {rate}%",
+                  pendingTitle: "保留中",
+                  pendingSubtitle: "配信待ち",
+                },
+                activity: {
+                  title: "最近のアクティビティ",
+                  description: "直近7日間のメール通知アクティビティ",
+                  legendDaily: "日別アクティビティ",
+                  legendSent: "送信",
+                  legendFailed: "失敗",
+                  emptyTitle: "最近のアクティビティはありません",
+                  emptySubtitle: "通知のアクティビティがここに表示されます",
+                },
+                quick: {
+                  title: "パフォーマンス指標",
+                  description: "メール配信のパフォーマンス指標",
+                  successRate: "配信成功率",
+                  avgDaily: "1日あたりの平均送信数",
+                  perDaySuffix: "/日",
+                  systemHealth: "システムの健全性",
+                  healthGood: "良好",
+                  healthNeedsAttention: "要注意",
+                },
+              },
+              history: {
+                errorTitle: "エラー",
+                errorDescription: "通知の履歴を読み込めませんでした。",
+                headerTitle: "メール履歴",
+                headerDescription: "メール通知の履歴と配信ステータスを表示",
+                totalTemplate: "合計 {count} 件の通知",
+                searchPlaceholder: "通知を検索…",
+                statusPlaceholder: "ステータスで絞り込む",
+                filterAll: "すべてのステータス",
+                filterSent: "送信済み",
+                filterFailed: "失敗",
+                filterPending: "保留中",
+                filterCancelled: "キャンセル済み",
+                emptyTitle: "通知が見つかりません",
+                emptyAdjustFilters: "フィルターを調整してください",
+                emptyWillAppear: "通知が送信されると、ここに表示されます",
+                loadMore: "さらに読み込む（近日対応）",
+                item: {
+                  toPrefix: "宛先: ",
+                  sentTemplate: "{date} に送信",
+                  createdTemplate: "{date} に作成",
+                  showMore: "さらに表示",
+                  showLess: "表示を少なく",
+                  idLabel: "通知ID:",
+                  errorLabel: "エラー:",
+                  templateLabel: "テンプレート:",
+                },
+              },
             },
           },
           email: {
@@ -6556,6 +7765,32 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
       reviewTimeline: "タイムラインを確認",
       inviteSupportTeam: "サポートチームのメンバーを招待",
       greeting: "こんにちは、{preferredName}さん！",
+      sidebar: {
+        patientHub: "患者ハブ",
+        carePlanVersionTemplate: "ケアプラン v{version}",
+        items: {
+          overview: "概要",
+          documents: "ドキュメント",
+          selfReports: "セルフレポート",
+          timeline: "タイムライン",
+          biomarkers: "バイオマーカー",
+          guidelines: "ガイドライン",
+          deepSearch: "ディープサーチ",
+          trials: "臨床試験",
+          assistant: "アシスタント",
+          marketplace: "R&D 連携",
+        },
+      },
+      sidebarCaregiver: {
+        supportHub: "サポートチーム",
+        patientsCountTemplate: "患者（{count}）",
+        items: { overview: "概要", myPatients: "担当患者", messages: "メッセージ" },
+        roleCard: {
+          title: "サポートチームの役割",
+          description:
+            "患者の健康データにアクセスでき、安全なメッセージ機能でやり取りできます。",
+        },
+      },
       overview: {
         title: "あなたのダッシュボード",
         breadcrumb: "概要",
@@ -6669,6 +7904,23 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
         pageTitle: "あなたのドキュメントハブ",
         pageDescription:
           "ここはすべての健康記録のための中央スペースです。ステータスを追跡し、生成されるAIによる洞察を確認します。",
+        upload: {
+          dragDrop: "ここにドキュメントをドラッグ＆ドロップ、または ",
+          browse: "ファイルを選択",
+          acceptsTemplate: "PDF／JPEG／PNG に対応・各 {size}MB まで",
+          features: {
+            triage: {
+              title: "スマート振り分け",
+              description:
+                "アップロード後、ドキュメントは直ちにAI抽出のキューに投入されます。",
+            },
+            storage: {
+              title: "安全なストレージ",
+              description:
+                "ファイルは保存時に暗号化され、Cloudflare のリージョンから外に出ることはありません。",
+            },
+          },
+        },
         detail: {
           metaTitle: "ドキュメント",
           metaTitleDocument: "ドキュメント",
@@ -6979,6 +8231,42 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
         pageTitle: "Your Health Timeline",
         pageDescription:
           "A chronological view of your health journey, including key events, documents, and milestones.",
+        dateRange: {
+          all: "全期間",
+          last3m: "直近3か月",
+          last6m: "直近6か月",
+          last1y: "過去1年",
+        },
+        dateAgo: {
+          today: "今日",
+          daysAgoTemplate: "{count}日前",
+        },
+        moreEventsTemplate: "+{count} 件のイベント",
+        eventTypes: {
+          milestone: "マイルストーン",
+          document: "ドキュメント",
+          biomarker: "バイオマーカー",
+          appointment: "予約",
+          treatment: "治療",
+          alert: "アラート",
+          medication: "投薬",
+          diagnosis: "診断",
+          test: "検査",
+          scan: "画像検査",
+          consultation: "診察",
+          surgery: "手術",
+        },
+        status: {
+          completed: "完了",
+          pending: "保留",
+          cancelled: "キャンセル済み",
+          upcoming: "予定",
+        },
+        severity: {
+          low: "低",
+          medium: "中",
+          high: "高",
+        },
         filters: {
           label: "Filter timeline events",
           placeholder: "Filter by event type",
@@ -6998,6 +8286,7 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
             title: "Title",
             description: "Description",
             documentId: "Document ID",
+            status: "ステータス",
           },
         },
       },
@@ -7157,61 +8446,185 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
         },
       },
       guidelines: {
-        breadcrumb: "Guidelines",
-        pageTitle: "Guideline Analysis",
+        breadcrumb: "ガイドライン",
+        pageTitle: "ガイドライン分析",
         pageDescription:
-          "Polaris translates established clinical guidelines (from sources like NCCN) into actionable scorecards. This helps you see how your care plan aligns and where you might need to follow up with your doctor.",
+          "Polaris は既存の臨床ガイドライン（NCCN など）を実行可能なスコアカードに変換します。治療計画の整合状況や医師と確認すべき点が一目で分かります。",
         empty: {
-          title: "Ready for Your Guideline Analysis",
+          title: "ガイドライン分析の準備中",
           description:
-            "As you add more health records, Polaris will compare your care plan against established clinical guidelines and show you how it aligns.",
-          cta: "Upload documents",
+            "新しい記録の処理が終わると、治療内容を NCCN の経路と自動で照合します。資料を追加するとスコアの精度が高まります。",
+          cta: "ドキュメントを開く",
+        },
+        secondOpinion: {
+          title: "AI セカンドオピニオン",
+          form: {
+            placeholder: "任意：具体的な質問や懸念事項を入力してください",
+            generate: "セカンドオピニオンを生成",
+            generating: "セカンドオピニオンを生成中…",
+          },
+          toasts: {
+            draftedTitle: "セカンドオピニオンを作成しました",
+            draftedDescription:
+              "このガイドライン向けの臨床的観点の要約を追加しました。",
+            errorTitle: "セカンドオピニオンを作成できませんでした",
+            errorDescription: "しばらくしてからもう一度お試しください。",
+          },
+          display: {
+            draftedAtTemplate: "{time} に作成",
+            recently: "最近",
+            clinicianOverview: "臨床サマリー",
+            keyFindings: "主な所見",
+            concerns: "懸念点",
+            recommendedActions: "推奨アクション",
+            questionsForOncologist: "主治医への質問",
+            promptedWithPrefix: "プロンプト：",
+          },
         },
         header: {
-          badgePending: "insight pending",
-          updated: "Updated {time}",
-          ringAverageLabel: "Average Alignment",
-          ringAverageCaption: "Average score for all: {avg}/100",
-          aligned: "aligned",
-          partial: "partial progress",
-          needsAttention: "need attention",
+          badgePending: "分析待ち",
+          updated: "{time} に更新",
+          ringAverageLabel: "平均整合度",
+          ringAverageCaption: "全体の平均スコア: {avg}/100",
+          aligned: "整合",
+          partial: "一部達成",
+          needsAttention: "要対応",
         },
         howItWorks: {
-          title: "How This Analysis Works",
+          title: "分析の仕組み",
           description:
-            "We compare your documented therapies, biomarkers, and follow-up plans against the established clinical pathway for your condition. The scorecards highlight what’s on track, what’s partially complete, and which parts of the guideline may require a discussion with your doctor.",
+            "記録済みの治療・バイオマーカー・フォローアップ計画を、その疾患の臨床パスと照合します。スコアカードは、達成済み・一部達成・医師と相談が必要なポイントを示します。",
           badges: {
-            nccn: "NCCN-referenced",
-            sourced: "Document sourced",
-            readyToShare: "Ready to Share",
+            nccn: "NCCN 参照",
+            sourced: "ドキュメント由来",
+            readyToShare: "共有準備完了",
           },
           actions: {
-            askAssistant: "Ask the assistant",
-            askAssistantToastTitle: "Assistant ready",
+            askAssistant: "アシスタントに相談",
+            askAssistantToastTitle: "アシスタントの準備完了",
             askAssistantToastDesc:
-              "Tell the assistant which guideline to deep dive and it will draft talking points.",
-            reviewDocuments: "Review source documents",
-            restart: "Restart guideline analysis",
-            restartPending: "Restarting...",
-            restartToastTitle: "Restart requested",
+              "どのガイドラインを深掘りするか伝えると、話し合いの要点を作成します。",
+            reviewDocuments: "ソースドキュメントを確認",
+            restart: "ガイドライン分析を再実行",
+            restartPending: "再実行中…",
+            restartToastTitle: "再実行をリクエストしました",
             restartToastDescription:
-              "We're rebuilding the NCCN scorecards. Refresh this page in a bit to see updated results.",
-            restartToastErrorTitle: "Restart failed",
+              "NCCN スコアカードを再構築しています。しばらくしてから更新してください。",
+            restartToastErrorTitle: "再実行に失敗しました",
             restartToastErrorDescription:
-              "We couldn't restart the guideline analysis. Try again in a minute or contact support.",
+              "ガイドライン分析を再開できませんでした。時間を置いて再試行してください。",
+            analyzeToastTitle: "ガイドライン分析を開始しました",
+            analyzeToastDescription:
+              "NCCN の整合性を再構築中です。少ししてから更新してください。",
+            analyzeToastErrorTitle: "分析を開始できませんでした",
+            analyzeToastErrorDescription:
+              "再試行するか、サポートにご連絡ください。",
           },
         },
         card: {
-          alignmentLabel: "Guideline Alignment",
-          updated: "Updated {time}",
+          alignmentLabel: "ガイドライン整合度",
+          updated: "{time} に更新",
+          noSummary: "サマリーはまだありません。",
           sections: {
-            summary: "Summary",
-            recommendations: "Recommendations",
-            gaps: "Gaps to address",
-            education: "Education",
+            summary: "サマリー",
+            recommendations: "推奨事項",
+            gaps: "改善点",
+            education: "解説",
           },
-          statusPending: "status pending",
-          alignmentScore: "Alignment Score: {score} / 100",
+          statusPending: "ステータス保留",
+          alignmentScore: "整合度: {score} / 100",
+        },
+      },
+      deepSearch: {
+        breadcrumb: "ディープサーチ",
+        pageTitle: "ディープサーチ リサーチ",
+        pageDescription:
+          "Gemini と Google 検索の反復フローで、あなたのプロファイルに合わせて最新の治療選択肢・臨床エビデンス・引用を見つけます。",
+        newSearch: {
+          label: "何を調査しますか？",
+          title: "新しい検索を開始",
+          description:
+            "検討中の臨床的な疑問や判断を記述してください。",
+          placeholder:
+            "例：CDK4/6 進行後の転移性 ER+/HER2- 乳がんに対する分子標的治療と併用戦略を検討。",
+          button: "ディープサーチを開始",
+          buttonLoading: "ディープサーチを開始中…",
+          helper:
+            "Google Search Grounding を用いた 3 ラウンドの Gemini ディープサーチを実行します。広く調べ、有望な手がかりを深掘りし、症例・臨床試験で検証します。",
+          badges: {
+            geminiWithSearch: "Gemini 2.5 + Google 検索",
+            rounds: "ラウンド: 3",
+            references: "参考: インライン引用 + 精選ソース",
+          },
+          toastSuccess:
+            "ディープサーチをキューに追加しました。完了次第お知らせします。",
+          toastError: "ディープサーチを開始できませんでした。再試行してください。",
+        },
+        previousSearches: {
+          title: "過去の検索",
+          description:
+            "レポートを選択して、結果の全文・ラウンド別の内訳・参考文献を表示します。",
+          empty: "まだ検索がありません。まずはディープサーチを開始してください。",
+        },
+        reportViewer: {
+          disclaimer:
+            "ディープサーチは自動で 3 つのリサーチラウンドを実行します。結果は医療上の助言に代わるものではありません。",
+          emptyTitle: "ディープサーチ レポート",
+          emptyDescription: "過去の検索を選択すると結果を表示します。",
+          emptyHelper:
+            "インライン引用付きのカスタムレポートを生成するには、新しいディープサーチを開始してください。",
+          headerTitle: "Gemini ディープサーチ",
+          status: { completed: "完了", failed: "失敗", researching: "調査中" },
+          progressLabel: "ラウンド進捗",
+          patientContext: {
+            title: "患者コンテキスト",
+            description: "リサーチワーカーに共有したスナップショットとバイオマーカー。",
+            contextTitle: "コンテキスト スナップショット",
+            contextEmpty: "スナップショットはありません。",
+            biomarkerTitle: "バイオマーカー概要",
+            biomarkerEmpty: "バイオマーカーのデータはありません。",
+          },
+          rounds: {
+            title: "リサーチラウンド",
+            description:
+              "各ラウンドは前のラウンドに基づいて、より高品質なエビデンスを導きます。",
+            awaitingFirst: "最初のラウンド結果を待機中…",
+            queuedTemplate: "残り {count} ラウンドがキューにあります。",
+            badgeTemplate: "ラウンド {n}",
+            inProgress: "進行中",
+            toggleDetails: "ラウンド詳細を切り替え",
+            queryPrefix: "クエリ：",
+            keyFindings: "主な所見",
+            recommendationsTitle: "推奨される次のステップ",
+          },
+          mainReport: {
+            title: "メインレポート",
+            description:
+              "すべてのラウンド完了後に生成される Markdown 出力。インライン引用を含みます。",
+            pending: "すべてのラウンドが完了すると最終レポートが表示されます。",
+          },
+          references: {
+            title: "参考文献",
+            description: "インライン引用は以下の出典リストに対応します。",
+          },
+        },
+        reportCard: {
+          status: {
+            queued: "キュー中",
+            processing: "処理中",
+            completed: "完了",
+            failed: "失敗",
+          },
+          inProgress: "進行中",
+          citationsLabel: "件の引用",
+          readyLabel: "レポートの準備完了",
+          roundProgressTemplate: "ラウンド進捗 {done} / {total}",
+        },
+        citations: {
+          empty: "少なくとも 1 ラウンド完了後に引用が表示されます。",
+          viewSource: "ソースを見る",
+          publishedPrefix: "発行: ",
+          accessedPrefix: "アクセス日: ",
         },
       },
       marketplace: {
@@ -7452,6 +8865,68 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
               disabled: "Reminders are currently disabled.",
               recentTitle: "Recent deliveries",
               recentEmpty: "No reminder deliveries recorded yet.",
+            },
+            components: {
+              stats: {
+                cards: {
+                  totalTitle: "送信総数",
+                  totalSubtitle: "累計メール通知",
+                  deliveredTitle: "配信成功",
+                  deliveredSubtitle: "成功率 {rate}%",
+                  failedTitle: "失敗",
+                  failedSubtitle: "失敗率 {rate}%",
+                  pendingTitle: "保留中",
+                  pendingSubtitle: "配信待ち",
+                },
+                activity: {
+                  title: "最近のアクティビティ",
+                  description:
+                    "直近7日間のメール通知アクティビティ",
+                  legendDaily: "日別アクティビティ",
+                  legendSent: "送信",
+                  legendFailed: "失敗",
+                  emptyTitle: "最近のアクティビティはありません",
+                  emptySubtitle: "通知のアクティビティがここに表示されます",
+                },
+                quick: {
+                  title: "パフォーマンス指標",
+                  description: "メール配信のパフォーマンス指標",
+                  successRate: "配信成功率",
+                  avgDaily: "1日あたりの平均送信数",
+                  perDaySuffix: "/日",
+                  systemHealth: "システムの健全性",
+                  healthGood: "良好",
+                  healthNeedsAttention: "要注意",
+                },
+              },
+              history: {
+                headerTitle: "メール履歴",
+                headerDescription:
+                  "メール通知の履歴と配信ステータスを表示",
+                totalTemplate: "合計 {count} 件の通知",
+                searchPlaceholder: "通知を検索…",
+                statusPlaceholder: "ステータスで絞り込む",
+                filterAll: "すべてのステータス",
+                filterSent: "送信済み",
+                filterFailed: "失敗",
+                filterPending: "保留中",
+                filterCancelled: "キャンセル済み",
+                emptyTitle: "通知が見つかりません",
+                emptyAdjustFilters: "フィルターを調整してください",
+                emptyWillAppear:
+                  "通知が送信されると、ここに表示されます",
+                loadMore: "さらに読み込む（近日対応）",
+                item: {
+                  toPrefix: "宛先: ",
+                  sentTemplate: "{date} に送信",
+                  createdTemplate: "{date} に作成",
+                  showMore: "さらに表示",
+                  showLess: "表示を少なく",
+                  idLabel: "通知ID:",
+                  errorLabel: "エラー:",
+                  templateLabel: "テンプレート:",
+                },
+              },
             },
           },
           email: {
@@ -8257,6 +9732,17 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
         pageTitle: "Your Health Timeline",
         pageDescription:
           "A chronological view of your health journey, including key events, documents, and milestones.",
+        dateRange: {
+          all: "Toute la période",
+          last3m: "3 derniers mois",
+          last6m: "6 derniers mois",
+          last1y: "Dernière année",
+        },
+        dateAgo: {
+          today: "Aujourd'hui",
+          daysAgoTemplate: "il y a {count} jours",
+        },
+        moreEventsTemplate: "+{count} événements de plus",
         filters: {
           label: "Filter timeline events",
           placeholder: "Filter by event type",
@@ -8276,6 +9762,7 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
             title: "Title",
             description: "Description",
             documentId: "Document ID",
+            status: "Statut",
           },
         },
       },
@@ -8445,6 +9932,31 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
             "As you add more health records, Polaris will compare your care plan against established clinical guidelines and show you how it aligns.",
           cta: "Upload documents",
         },
+        secondOpinion: {
+          title: "Pendapat kedua AI",
+          form: {
+            placeholder: "Pilihan: senaraikan soalan atau kebimbangan khusus",
+            generate: "Jana pendapat kedua",
+            generating: "Menjana pendapat kedua…",
+          },
+          toasts: {
+            draftedTitle: "Pendapat kedua dijana",
+            draftedDescription:
+              "Kami telah menambah ringkasan berfokus klinikal untuk garis panduan ini.",
+            errorTitle: "Tidak dapat menjana pendapat kedua",
+            errorDescription: "Sila cuba lagi sebentar.",
+          },
+          display: {
+            draftedAtTemplate: "Disediakan {time}",
+            recently: "baru-baru ini",
+            clinicianOverview: "Gambaran klinikal",
+            keyFindings: "Penemuan utama",
+            concerns: "Kebimbangan",
+            recommendedActions: "Tindakan yang disyorkan",
+            questionsForOncologist: "Soalan untuk pakar onkologi",
+            promptedWithPrefix: "Digesa dengan:",
+          },
+        },
         header: {
           badgePending: "insight pending",
           updated: "Updated {time}",
@@ -8477,6 +9989,12 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
             restartToastErrorTitle: "Restart failed",
             restartToastErrorDescription:
               "We couldn't restart the guideline analysis. Try again in a minute or contact support.",
+            analyzeToastTitle: "Analisis garis panduan dimulakan",
+            analyzeToastDescription:
+              "Menjana semula penjajaran NCCN. Segarkan halaman sebentar lagi.",
+            analyzeToastErrorTitle: "Tidak dapat memulakan analisis",
+            analyzeToastErrorDescription:
+              "Sila cuba lagi atau hubungi sokongan.",
           },
         },
         card: {
@@ -8490,6 +10008,107 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
           },
           statusPending: "status pending",
           alignmentScore: "Alignment Score: {score} / 100",
+        },
+      },
+      deepSearch: {
+        breadcrumb: "Carian Mendalam",
+        pageTitle: "Penyelidikan Carian Mendalam",
+        pageDescription:
+          "Jalankan aliran kerja Gemini + Google Search berulang untuk menemui pilihan rawatan terkini, bukti klinikal dan sitasi yang disesuaikan dengan profil anda.",
+        newSearch: {
+          label: "Topik apa yang perlu kami teliti?",
+          title: "Mulakan carian baharu",
+          description:
+            "Terangkan soalan klinikal atau keputusan yang ingin anda terokai.",
+          placeholder:
+            "Contoh: Teliti terapi disasar dan strategi kombinasi untuk kanser payudara ER+/HER2- metastatik selepas progresi CDK4/6.",
+          button: "Mulakan Carian Mendalam",
+          buttonLoading: "Memulakan Carian Mendalam…",
+          helper:
+            "Kami akan menjalankan 3 pusingan carian mendalam Gemini dengan Google Search Grounding: mula luas, dalami petunjuk menjanjikan, kemudian sahkan dengan kajian kes dan ujian klinikal.",
+          badges: {
+            geminiWithSearch: "Gemini 2.5 + Carian Google",
+            rounds: "Pusingan: 3",
+            references: "Rujukan: sitasi sebaris + sumber terpilih",
+          },
+          toastSuccess:
+            "Carian Mendalam telah dimasukkan ke dalam giliran. Kami akan memaklumkan apabila selesai.",
+          toastError:
+            "Tidak dapat memulakan Carian Mendalam. Sila cuba lagi.",
+        },
+        previousSearches: {
+          title: "Carian terdahulu",
+          description:
+            "Pilih laporan untuk melihat hasil penuh, perincian pusingan, dan rujukan.",
+          empty:
+            "Belum ada carian. Mulakan Carian Mendalam pertama anda di atas.",
+        },
+        reportViewer: {
+          disclaimer:
+            "Carian Mendalam menjalankan tiga pusingan automatik. Keputusan bukan pengganti nasihat perubatan.",
+          emptyTitle: "Laporan Carian Mendalam",
+          emptyDescription: "Pilih carian terdahulu untuk melihat hasil.",
+          emptyHelper:
+            "Mulakan carian mendalam baharu untuk menjana laporan tersuai dengan sitasi sebaris.",
+          headerTitle: "Gemini Carian Mendalam",
+          status: {
+            completed: "Selesai",
+            failed: "Gagal",
+            researching: "Sedang meneliti",
+          },
+          progressLabel: "Kemajuan pusingan",
+          patientContext: {
+            title: "Konteks pesakit",
+            description:
+              "Gambaran ringkas + biomarker yang dikongsi dengan pekerja penyelidikan.",
+            contextTitle: "Gambaran konteks",
+            contextEmpty: "Tiada gambaran konteks.",
+            biomarkerTitle: "Ringkasan biomarker",
+            biomarkerEmpty: "Tiada data biomarker.",
+          },
+          rounds: {
+            title: "Pusingan penyelidikan",
+            description:
+              "Setiap pusingan dibina atas pusingan sebelumnya untuk mengeluarkan bukti berkualiti tinggi.",
+            awaitingFirst: "Menunggu hasil pusingan pertama…",
+            queuedTemplate: "Masih menunggu {count} pusingan.",
+            badgeTemplate: "Pusingan {n}",
+            inProgress: "Sedang berlangsung",
+            toggleDetails: "Togol butiran pusingan",
+            queryPrefix: "Kueri:",
+            keyFindings: "Penemuan utama",
+            recommendationsTitle: "Langkah seterusnya yang disyorkan",
+          },
+          mainReport: {
+            title: "Laporan utama",
+            description:
+              "Eksport Markdown yang dijana selepas semua pusingan selesai. Termasuk sitasi sebaris.",
+            pending: "Laporan akhir akan muncul selepas semua pusingan selesai.",
+          },
+          references: {
+            title: "Rujukan",
+            description:
+              "Sitasi sebaris dipadankan dengan senarai sumber di bawah.",
+          },
+        },
+        reportCard: {
+          status: {
+            queued: "Dalam giliran",
+            processing: "Sedang diproses",
+            completed: "Selesai",
+            failed: "Gagal",
+          },
+          inProgress: "Sedang berlangsung",
+          citationsLabel: "sitasi",
+          readyLabel: "Laporan sedia",
+          roundProgressTemplate: "Kemajuan pusingan {done} / {total}",
+        },
+        citations: {
+          empty:
+            "Sitasi akan dipaparkan di sini selepas sekurang-kurangnya satu pusingan selesai.",
+          viewSource: "Lihat sumber",
+          publishedPrefix: "Diterbitkan ",
+          accessedPrefix: "Diakses ",
         },
       },
       marketplace: {
@@ -8723,19 +10342,87 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
               save: "Save preferences",
               saving: "Saving...",
             },
-            upcoming: {
-              title: "Upcoming schedule",
-              description: "Track the next planned send and recent deliveries.",
-              nextReminder: "Next reminder",
-              disabled: "Reminders are currently disabled.",
-              recentTitle: "Recent deliveries",
-              recentEmpty: "No reminder deliveries recorded yet.",
+          upcoming: {
+            title: "Upcoming schedule",
+            description: "Track the next planned send and recent deliveries.",
+            nextReminder: "Next reminder",
+            disabled: "Reminders are currently disabled.",
+            recentTitle: "Recent deliveries",
+            recentEmpty: "No reminder deliveries recorded yet.",
+          },
+          components: {
+            stats: {
+              errorTitle: "Fehler",
+              errorDescription:
+                "Benachrichtigungsstatistiken konnten nicht geladen werden.",
+              cards: {
+                totalTitle: "Insgesamt gesendet",
+                totalSubtitle: "E‑Mail‑Benachrichtigungen gesamt",
+                deliveredTitle: "Zugestellt",
+                deliveredSubtitle: "Zustellquote {rate} %",
+                failedTitle: "Fehlgeschlagen",
+                failedSubtitle: "Fehlerrate {rate} %",
+                pendingTitle: "Ausstehend",
+                pendingSubtitle: "Wartet auf Zustellung",
+              },
+              activity: {
+                title: "Neueste Aktivität",
+                description: "E‑Mail‑Benachrichtigungen der letzten 7 Tage",
+                legendDaily: "Tägliche Aktivität",
+                legendSent: "Gesendet",
+                legendFailed: "Fehlgeschlagen",
+                emptyTitle: "Keine jüngste Aktivität",
+                emptySubtitle:
+                  "Ihre Benachrichtigungsaktivität erscheint hier",
+              },
+              quick: {
+                title: "Leistungskennzahlen",
+                description: "Kennzahlen zur E‑Mail‑Zustellung",
+                successRate: "Zustellrate",
+                avgDaily: "Durchschnittliche tägliche E‑Mails",
+                perDaySuffix: "/Tag",
+                systemHealth: "Systemzustand",
+                healthGood: "Gut",
+                healthNeedsAttention: "Benötigt Aufmerksamkeit",
+              },
+            },
+            history: {
+              errorTitle: "Fehler",
+              errorDescription:
+                "Benachrichtigungsverlauf konnte nicht geladen werden.",
+              headerTitle: "E‑Mail‑Verlauf",
+              headerDescription:
+                "Verlauf Ihrer E‑Mail‑Benachrichtigungen und Zustellstatus anzeigen",
+              totalTemplate: "{count} Benachrichtigungen gesamt",
+              searchPlaceholder: "Benachrichtigungen durchsuchen…",
+              statusPlaceholder: "Nach Status filtern",
+              filterAll: "Alle Status",
+              filterSent: "Gesendet",
+              filterFailed: "Fehlgeschlagen",
+              filterPending: "Ausstehend",
+              filterCancelled: "Abgebrochen",
+              emptyTitle: "Keine Benachrichtigungen gefunden",
+              emptyAdjustFilters: "Passen Sie Ihre Filter an",
+              emptyWillAppear:
+                "Sobald Benachrichtigungen gesendet wurden, erscheinen sie hier",
+              loadMore: "Mehr laden (kommt bald)",
+              item: {
+                toPrefix: "An: ",
+                sentTemplate: "Gesendet am {date}",
+                createdTemplate: "Erstellt am {date}",
+                showMore: "Mehr anzeigen",
+                showLess: "Weniger anzeigen",
+                idLabel: "Benachrichtigungs-ID:",
+                errorLabel: "Fehler:",
+                templateLabel: "Vorlage:",
+              },
             },
           },
-          email: {
-            title: "Email Notifications",
-            description:
-              "Manage your email notification preferences and subscription.",
+        },
+        email: {
+          title: "Email Notifications",
+          description:
+            "Manage your email notification preferences and subscription.",
             cardTitle: "Email Settings",
             cardDescription:
               "Configure how and when you receive email notifications.",
@@ -9550,6 +11237,17 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
         pageTitle: "Your Health Timeline",
         pageDescription:
           "A chronological view of your health journey, including key events, documents, and milestones.",
+        dateRange: {
+          all: "Gesamter Zeitraum",
+          last3m: "Letzte 3 Monate",
+          last6m: "Letzte 6 Monate",
+          last1y: "Letztes Jahr",
+        },
+        dateAgo: {
+          today: "Heute",
+          daysAgoTemplate: "vor {count} Tagen",
+        },
+        moreEventsTemplate: "+{count} weitere Ereignisse",
         filters: {
           label: "Filter timeline events",
           placeholder: "Filter by event type",
@@ -9569,6 +11267,7 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
             title: "Title",
             description: "Description",
             documentId: "Document ID",
+            status: "Status",
           },
         },
       },
@@ -9738,6 +11437,31 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
             "As you add more health records, Polaris will compare your care plan against established clinical guidelines and show you how it aligns.",
           cta: "Upload documents",
         },
+        secondOpinion: {
+          title: "ความเห็นที่สองจาก AI",
+          form: {
+            placeholder: "ตัวเลือก: ระบุคำถามหรือข้อกังวลเฉพาะของคุณ",
+            generate: "สร้างความเห็นที่สอง",
+            generating: "กำลังสร้างความเห็นที่สอง…",
+          },
+          toasts: {
+            draftedTitle: "สร้างความเห็นที่สองแล้ว",
+            draftedDescription:
+              "เราได้เพิ่มสรุปเชิงคลินิกสำหรับแนวทางนี้แล้ว",
+            errorTitle: "ไม่สามารถสร้างความเห็นที่สองได้",
+            errorDescription: "โปรดลองอีกครั้งในอีกสักครู่",
+          },
+          display: {
+            draftedAtTemplate: "ร่างเมื่อ {time}",
+            recently: "เมื่อเร็วๆ นี้",
+            clinicianOverview: "ภาพรวมทางคลินิก",
+            keyFindings: "ข้อค้นพบสำคัญ",
+            concerns: "ข้อกังวล",
+            recommendedActions: "การดำเนินการที่แนะนำ",
+            questionsForOncologist: "คำถามสำหรับแพทย์มะเร็งวิทยา",
+            promptedWithPrefix: "มีคำถาม:",
+          },
+        },
         header: {
           badgePending: "insight pending",
           updated: "Updated {time}",
@@ -9770,6 +11494,12 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
             restartToastErrorTitle: "Restart failed",
             restartToastErrorDescription:
               "We couldn't restart the guideline analysis. Try again in a minute or contact support.",
+            analyzeToastTitle: "เริ่มการวิเคราะห์แนวทางแล้ว",
+            analyzeToastDescription:
+              "กำลังสร้างการจัดแนว NCCN ใหม่ โปรดรีเฟรชหน้าในอีกสักครู่",
+            analyzeToastErrorTitle: "ไม่สามารถเริ่มการวิเคราะห์ได้",
+            analyzeToastErrorDescription:
+              "โปรดลองอีกครั้งหรือติดต่อฝ่ายสนับสนุน",
           },
         },
         card: {
@@ -9783,6 +11513,107 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
           },
           statusPending: "status pending",
           alignmentScore: "Alignment Score: {score} / 100",
+        },
+      },
+      deepSearch: {
+        breadcrumb: "การค้นหาเชิงลึก",
+        pageTitle: "งานวิจัยการค้นหาเชิงลึก",
+        pageDescription:
+          "เรียกใช้เวิร์กโฟลว์ Gemini + Google Search แบบวนซ้ำเพื่อค้นหาทางเลือกการรักษา หลักฐานทางคลินิก และการอ้างอิงที่เหมาะกับโปรไฟล์ของคุณ",
+        newSearch: {
+          label: "ต้องการให้เราค้นหาเรื่องอะไร?",
+          title: "เริ่มการค้นหาใหม่",
+          description:
+            "อธิบายคำถามทางคลินิกหรือการตัดสินใจที่คุณกำลังสำรวจ",
+          placeholder:
+            "ตัวอย่าง: สำรวจการรักษาแบบมุ่งเป้าและกลยุทธ์การผสมผสานสำหรับมะเร็งเต้านม ER+/HER2- ระยะแพร่กระจายหลังจากล้มเหลวต่อ CDK4/6",
+          button: "เริ่มการค้นหาเชิงลึก",
+          buttonLoading: "กำลังเริ่มการค้นหาเชิงลึก…",
+          helper:
+            "เราจะรันการค้นหาเชิงลึก Gemini 3 รอบโดยอาศัย Google Search Grounding: เริ่มกว้าง → เจาะลึกเส้นทางที่มีศักยภาพ → ตรวจสอบกับเคสและการทดลองทางคลินิก",
+          badges: {
+            geminiWithSearch: "Gemini 2.5 + Google Search",
+            rounds: "รอบ: 3",
+            references: "แหล่งอ้างอิง: การอ้างอิงแบบอินไลน์ + แหล่งข้อมูลคัดสรร",
+          },
+          toastSuccess:
+            "เพิ่มการค้นหาเชิงลึกลงในคิวแล้ว เราจะแจ้งให้ทราบเมื่อเสร็จสิ้น",
+          toastError:
+            "ไม่สามารถเริ่มการค้นหาเชิงลึกได้ โปรดลองอีกครั้ง",
+        },
+        previousSearches: {
+          title: "การค้นหาก่อนหน้า",
+          description:
+            "เลือกบทรายงานเพื่อดูผลลัพธ์ฉบับเต็ม รายละเอียดแต่ละรอบ และแหล่งอ้างอิง",
+          empty:
+            "ยังไม่มีการค้นหา เริ่มการค้นหาเชิงลึกครั้งแรกของคุณด้านบน",
+        },
+        reportViewer: {
+          disclaimer:
+            "การค้นหาเชิงลึกจะทำงานอัตโนมัติ 3 รอบ ผลลัพธ์ไม่ใช่คำแนะนำทางการแพทย์",
+          emptyTitle: "รายงานการค้นหาเชิงลึก",
+          emptyDescription: "เลือกการค้นหาก่อนหน้าเพื่อดูผลลัพธ์",
+          emptyHelper:
+            "เริ่มการค้นหาเชิงลึกใหม่เพื่อสร้างรายงานวิจัยพร้อมการอ้างอิงแบบอินไลน์",
+          headerTitle: "Gemini การค้นหาเชิงลึก",
+          status: {
+            completed: "เสร็จสิ้น",
+            failed: "ล้มเหลว",
+            researching: "กำลังค้นหา",
+          },
+          progressLabel: "ความคืบหน้าของรอบ",
+          patientContext: {
+            title: "บริบทของผู้ป่วย",
+            description:
+              "สแน็ปช็อตและข้อมูลชีวตัวบ่งชี้ที่แชร์กับตัวประมวลผลงานวิจัย",
+            contextTitle: "สแน็ปช็อตบริบท",
+            contextEmpty: "ยังไม่มีสแน็ปช็อตบริบท",
+            biomarkerTitle: "สรุปชีวตัวบ่งชี้",
+            biomarkerEmpty: "ไม่มีข้อมูลชีวตัวบ่งชี้",
+          },
+          rounds: {
+            title: "รอบการวิจัย",
+            description:
+              "แต่ละรอบสร้างต่อจากรอบก่อนหน้าเพื่อค้นหาหลักฐานที่มีคุณภาพสูงขึ้น",
+            awaitingFirst: "รอผลลัพธ์ของรอบแรก…",
+            queuedTemplate: "ยังค้างอยู่ {count} รอบ",
+            badgeTemplate: "รอบ {n}",
+            inProgress: "กำลังดำเนินการ",
+            toggleDetails: "สลับรายละเอียดรอบ",
+            queryPrefix: "คำค้น:",
+            keyFindings: "ข้อค้นพบสำคัญ",
+            recommendationsTitle: "ขั้นตอนถัดไปที่แนะนำ",
+          },
+          mainReport: {
+            title: "รายงานหลัก",
+            description:
+              "ไฟล์ Markdown จะถูกสร้างหลังจากทุกรอบเสร็จสิ้น รวมการอ้างอิงแบบอินไลน์",
+            pending: "รายงานสุดท้ายจะแสดงเมื่อทุกรอบเสร็จสิ้น",
+          },
+          references: {
+            title: "แหล่งอ้างอิง",
+            description:
+              "การอ้างอิงแบบอินไลน์เชื่อมโยงกับรายชื่อแหล่งที่มาด้านล่าง",
+          },
+        },
+        reportCard: {
+          status: {
+            queued: "อยู่ในคิว",
+            processing: "กำลังประมวลผล",
+            completed: "เสร็จสิ้น",
+            failed: "ล้มเหลว",
+          },
+          inProgress: "กำลังดำเนินการ",
+          citationsLabel: "การอ้างอิง",
+          readyLabel: "รายงานพร้อมแล้ว",
+          roundProgressTemplate: "ความคืบหน้ารอบ {done} / {total}",
+        },
+        citations: {
+          empty:
+            "การอ้างอิงจะแสดงที่นี่เมื่ออย่างน้อยหนึ่งรอบเสร็จสิ้น",
+          viewSource: "ดูแหล่งที่มา",
+          publishedPrefix: "เผยแพร่ ",
+          accessedPrefix: "เข้าถึงเมื่อ ",
         },
       },
       marketplace: {
@@ -10845,6 +12676,17 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
         pageTitle: "Your Health Timeline",
         pageDescription:
           "A chronological view of your health journey, including key events, documents, and milestones.",
+        dateRange: {
+          all: "全期間",
+          last3m: "直近3か月",
+          last6m: "直近6か月",
+          last1y: "過去1年",
+        },
+        dateAgo: {
+          today: "今日",
+          daysAgoTemplate: "{count}日前",
+        },
+        moreEventsTemplate: "+{count} 件のイベント",
         filters: {
           label: "Filter timeline events",
           placeholder: "Filter by event type",
@@ -10864,6 +12706,7 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
             title: "Title",
             description: "Description",
             documentId: "Document ID",
+            status: "ステータス",
           },
         },
       },
@@ -11033,6 +12876,32 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
             "As you add more health records, Polaris will compare your care plan against established clinical guidelines and show you how it aligns.",
           cta: "Upload documents",
         },
+        secondOpinion: {
+          title: "Ý kiến thứ hai từ AI",
+          form: {
+            placeholder:
+              "Tùy chọn: liệt kê các câu hỏi hoặc mối lo cụ thể của bạn",
+            generate: "Tạo ý kiến thứ hai",
+            generating: "Đang tạo ý kiến thứ hai…",
+          },
+          toasts: {
+            draftedTitle: "Đã tạo ý kiến thứ hai",
+            draftedDescription:
+              "Đã thêm bản tóm tắt theo góc nhìn lâm sàng cho hướng dẫn này.",
+            errorTitle: "Không thể tạo ý kiến thứ hai",
+            errorDescription: "Vui lòng thử lại sau ít phút.",
+          },
+          display: {
+            draftedAtTemplate: "Soạn {time}",
+            recently: "vừa xong",
+            clinicianOverview: "Tổng quan dành cho bác sĩ",
+            keyFindings: "Phát hiện chính",
+            concerns: "Mối lo ngại",
+            recommendedActions: "Hành động đề xuất",
+            questionsForOncologist: "Câu hỏi cho bác sĩ ung bướu",
+            promptedWithPrefix: "Được nhắc với:",
+          },
+        },
         header: {
           badgePending: "insight pending",
           updated: "Updated {time}",
@@ -11065,6 +12934,12 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
             restartToastErrorTitle: "Restart failed",
             restartToastErrorDescription:
               "We couldn't restart the guideline analysis. Try again in a minute or contact support.",
+            analyzeToastTitle: "Đã bắt đầu phân tích hướng dẫn",
+            analyzeToastDescription:
+              "Đang dựng lại mức độ phù hợp với NCCN. Vui lòng làm mới trang sau ít phút.",
+            analyzeToastErrorTitle: "Không thể bắt đầu phân tích",
+            analyzeToastErrorDescription:
+              "Vui lòng thử lại hoặc liên hệ hỗ trợ.",
           },
         },
         card: {
@@ -11078,6 +12953,107 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
           },
           statusPending: "status pending",
           alignmentScore: "Alignment Score: {score} / 100",
+        },
+      },
+      deepSearch: {
+        breadcrumb: "Tìm kiếm chuyên sâu",
+        pageTitle: "Nghiên cứu Tìm kiếm chuyên sâu",
+        pageDescription:
+          "Chạy quy trình Gemini + Google Search theo vòng lặp để tìm các lựa chọn điều trị mới, bằng chứng lâm sàng và trích dẫn phù hợp với hồ sơ của bạn.",
+        newSearch: {
+          label: "Chúng tôi nên nghiên cứu điều gì?",
+          title: "Bắt đầu tìm kiếm mới",
+          description:
+            "Mô tả câu hỏi lâm sàng hoặc quyết định bạn đang xem xét.",
+          placeholder:
+            "Ví dụ: Nghiên cứu liệu pháp nhắm đích và chiến lược phối hợp cho ung thư vú ER+/HER2- di căn sau khi tiến triển với CDK4/6.",
+          button: "Bắt đầu Tìm kiếm chuyên sâu",
+          buttonLoading: "Đang bắt đầu Tìm kiếm chuyên sâu…",
+          helper:
+            "Chúng tôi sẽ chạy 3 vòng tìm kiếm chuyên sâu bằng Gemini với Google Search Grounding: bắt đầu rộng, đào sâu các manh mối tiềm năng, rồi kiểm chứng bằng ca lâm sàng và thử nghiệm lâm sàng.",
+          badges: {
+            geminiWithSearch: "Gemini 2.5 + Google Search",
+            rounds: "Vòng: 3",
+            references: "Tài liệu tham khảo: trích dẫn nội tuyến + nguồn chọn lọc",
+          },
+          toastSuccess:
+            "Tìm kiếm chuyên sâu đã vào hàng đợi. Chúng tôi sẽ thông báo khi hoàn tất.",
+          toastError:
+            "Không thể bắt đầu tìm kiếm chuyên sâu. Vui lòng thử lại.",
+        },
+        previousSearches: {
+          title: "Tìm kiếm trước đó",
+          description:
+            "Chọn một báo cáo để xem kết quả đầy đủ, chi tiết theo vòng và tài liệu tham khảo.",
+          empty:
+            "Chưa có tìm kiếm nào. Hãy bắt đầu Tìm kiếm chuyên sâu đầu tiên ở trên.",
+        },
+        reportViewer: {
+          disclaimer:
+            "Tìm kiếm chuyên sâu chạy tự động 3 vòng. Kết quả không thay thế tư vấn y khoa.",
+          emptyTitle: "Báo cáo Tìm kiếm chuyên sâu",
+          emptyDescription: "Chọn một tìm kiếm trước đó để xem kết quả.",
+          emptyHelper:
+            "Bắt đầu tìm kiếm chuyên sâu mới để tạo báo cáo nghiên cứu tùy chỉnh với trích dẫn nội tuyến.",
+          headerTitle: "Gemini Tìm kiếm chuyên sâu",
+          status: {
+            completed: "Hoàn tất",
+            failed: "Thất bại",
+            researching: "Đang nghiên cứu",
+          },
+          progressLabel: "Tiến độ vòng",
+          patientContext: {
+            title: "Ngữ cảnh bệnh nhân",
+            description:
+              "Bản tóm tắt + biomarker được chia sẻ với worker nghiên cứu.",
+            contextTitle: "Ảnh chụp ngữ cảnh",
+            contextEmpty: "Chưa có ảnh chụp ngữ cảnh.",
+            biomarkerTitle: "Tóm tắt biomarker",
+            biomarkerEmpty: "Không có dữ liệu biomarker.",
+          },
+          rounds: {
+            title: "Các vòng nghiên cứu",
+            description:
+              "Mỗi vòng dựa trên vòng trước để khai thác bằng chứng chất lượng cao hơn.",
+            awaitingFirst: "Đang chờ kết quả vòng đầu tiên…",
+            queuedTemplate: "Còn {count} vòng đang chờ.",
+            badgeTemplate: "Vòng {n}",
+            inProgress: "Đang thực hiện",
+            toggleDetails: "Bật/tắt chi tiết vòng",
+            queryPrefix: "Truy vấn:",
+            keyFindings: "Phát hiện chính",
+            recommendationsTitle: "Bước tiếp theo được đề xuất",
+          },
+          mainReport: {
+            title: "Báo cáo chính",
+            description:
+              "Bản xuất Markdown được tạo sau khi tất cả vòng hoàn tất. Bao gồm trích dẫn nội tuyến.",
+            pending: "Báo cáo cuối sẽ xuất hiện khi tất cả vòng hoàn tất.",
+          },
+          references: {
+            title: "Tài liệu tham khảo",
+            description:
+              "Trích dẫn nội tuyến liên kết tới danh sách nguồn bên dưới.",
+          },
+        },
+        reportCard: {
+          status: {
+            queued: "Trong hàng đợi",
+            processing: "Đang xử lý",
+            completed: "Hoàn tất",
+            failed: "Thất bại",
+          },
+          inProgress: "Đang thực hiện",
+          citationsLabel: "trích dẫn",
+          readyLabel: "Báo cáo sẵn sàng",
+          roundProgressTemplate: "Tiến độ vòng {done} / {total}",
+        },
+        citations: {
+          empty:
+            "Trích dẫn sẽ xuất hiện ở đây khi ít nhất một vòng hoàn tất.",
+          viewSource: "Xem nguồn",
+          publishedPrefix: "Xuất bản ",
+          accessedPrefix: "Truy cập ",
         },
       },
       marketplace: {
@@ -12298,6 +14274,31 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
             "As you add more health records, Polaris will compare your care plan against established clinical guidelines and show you how it aligns.",
           cta: "Upload documents",
         },
+        secondOpinion: {
+          title: "رأي ثانٍ بالذكاء الاصطناعي",
+          form: {
+            placeholder: "اختياري: اكتب أسئلة أو مخاوف محددة",
+            generate: "إنشاء رأي ثانٍ",
+            generating: "جارٍ إنشاء الرأي الثاني…",
+          },
+          toasts: {
+            draftedTitle: "تم إعداد الرأي الثاني",
+            draftedDescription:
+              "أضفنا ملخصًا موجّهًا للأطباء لهذا الدليل الإرشادي.",
+            errorTitle: "تعذّر إنشاء الرأي الثاني",
+            errorDescription: "يرجى المحاولة لاحقًا.",
+          },
+          display: {
+            draftedAtTemplate: "تمت صياغته {time}",
+            recently: "مؤخرًا",
+            clinicianOverview: "ملخص سريري",
+            keyFindings: "النتائج الرئيسية",
+            concerns: "المخاوف",
+            recommendedActions: "الإجراءات الموصى بها",
+            questionsForOncologist: "أسئلة للطبيب المختص بالأورام",
+            promptedWithPrefix: "تم التحفيز بـ:",
+          },
+        },
         header: {
           badgePending: "insight pending",
           updated: "Updated {time}",
@@ -12330,6 +14331,12 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
             restartToastErrorTitle: "Restart failed",
             restartToastErrorDescription:
               "We couldn't restart the guideline analysis. Try again in a minute or contact support.",
+            analyzeToastTitle: "تم بدء تحليل الإرشادات",
+            analyzeToastDescription:
+              "نعيد بناء مواءمة NCCN الآن. حدّث الصفحة بعد قليل.",
+            analyzeToastErrorTitle: "تعذّر بدء التحليل",
+            analyzeToastErrorDescription:
+              "يرجى المحاولة مرة أخرى أو التواصل مع الدعم.",
           },
         },
         card: {
@@ -12343,6 +14350,105 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
           },
           statusPending: "status pending",
           alignmentScore: "Alignment Score: {score} / 100",
+        },
+      },
+      deepSearch: {
+        breadcrumb: "البحث العميق",
+        pageTitle: "بحث عميق",
+        pageDescription:
+          "تشغيل سير عمل متكرر لـ Gemini + Google Search لاستخراج خيارات علاج حديثة وأدلة سريرية ومراجع ملائمة لملفك.",
+        newSearch: {
+          label: "عمّ نبحث؟",
+          title: "ابدأ بحثًا جديدًا",
+          description: "اشرح السؤال السريري أو القرار الذي تريد استكشافه.",
+          placeholder:
+            "مثال: دراسة العلاجات الموجّهة واستراتيجيات الدمج لسرطان الثدي ER+/HER2- النقيلي بعد تقدّم CDK4/6.",
+          button: "ابدأ البحث العميق",
+          buttonLoading: "جارٍ بدء البحث العميق…",
+          helper:
+            "سنُجري بحثًا عميقًا من ثلاث جولات باستخدام Google Search Grounding: نبدأ واسعًا، ثم نتعمق في المسارات الواعدة، ثم نتحقق بالدراسات الحالة والتجارب السريرية.",
+          badges: {
+            geminiWithSearch: "Gemini 2.5 + بحث Google",
+            rounds: "الجولات: 3",
+            references: "المراجع: اقتباسات مضمّنة + مصادر منسّقة",
+          },
+          toastSuccess:
+            "تمت إضافة البحث العميق إلى قائمة الانتظار. سنبلغك عند الاكتمال.",
+          toastError: "تعذّر بدء البحث العميق. حاول مجددًا.",
+        },
+        previousSearches: {
+          title: "عمليات البحث السابقة",
+          description:
+            "حدّد تقريرًا للاطّلاع على النتائج الكاملة وتفصيل الجولات والمراجع.",
+          empty:
+            "لا توجد عمليات بحث بعد. ابدأ البحث العميق الأول أعلاه.",
+        },
+        reportViewer: {
+          disclaimer:
+            "ينفّذ البحث العميق ثلاث جولات تلقائية. لا تُعد النتائج بديلاً عن الاستشارة الطبية.",
+          emptyTitle: "تقرير البحث العميق",
+          emptyDescription: "اختر بحثًا سابقًا لمراجعة النتائج.",
+          emptyHelper:
+            "ابدأ بحثًا عميقًا جديدًا لإنشاء تقرير مخصّص مع اقتباسات مضمّنة.",
+          headerTitle: "Gemini للبحث العميق",
+          status: {
+            completed: "مكتمل",
+            failed: "فشل",
+            researching: "جارٍ البحث",
+          },
+          progressLabel: "تقدّم الجولة",
+          patientContext: {
+            title: "سياق المريض",
+            description:
+              "مقتطف وسجلّات المؤشرات الحيوية المرسلة إلى عامل البحث.",
+            contextTitle: "مقتطف السياق",
+            contextEmpty: "لا يتوفر مقتطف سياق.",
+            biomarkerTitle: "ملخص المؤشرات الحيوية",
+            biomarkerEmpty: "لا توجد بيانات مؤشرات حيوية.",
+          },
+          rounds: {
+            title: "جولات البحث",
+            description:
+              "كل جولة تُبنى على السابقة لاستخراج أدلّة أعلى جودة.",
+            awaitingFirst: "بانتظار نتائج الجولة الأولى…",
+            queuedTemplate: "ما زال قيد الانتظار {count} جولة.",
+            badgeTemplate: "جولة {n}",
+            inProgress: "قيد التنفيذ",
+            toggleDetails: "تبديل تفاصيل الجولة",
+            queryPrefix: "الاستعلام:",
+            keyFindings: "النتائج الرئيسية",
+            recommendationsTitle: "الخطوات التالية المقترحة",
+          },
+          mainReport: {
+            title: "التقرير الرئيسي",
+            description:
+              "تصدير Markdown يتم توليده بعد اكتمال جميع الجولات. يتضمن اقتباسات مضمّنة.",
+            pending: "سيظهر التقرير النهائي بعد اكتمال جميع الجولات.",
+          },
+          references: {
+            title: "المراجع",
+            description:
+              "ترتبط الاقتباسات المضمّنة بقائمة المصادر أدناه.",
+          },
+        },
+        reportCard: {
+          status: {
+            queued: "قيد الانتظار",
+            processing: "قيد المعالجة",
+            completed: "مكتمل",
+            failed: "فشل",
+          },
+          inProgress: "قيد التنفيذ",
+          citationsLabel: "اقتباسات",
+          readyLabel: "التقرير جاهز",
+          roundProgressTemplate: "تقدّم الجولة {done} / {total}",
+        },
+        citations: {
+          empty:
+            "ستظهر الاقتباسات هنا بعد اكتمال جولة واحدة على الأقل.",
+          viewSource: "عرض المصدر",
+          publishedPrefix: "نُشر ",
+          accessedPrefix: "تم الوصول في ",
         },
       },
       marketplace: {
