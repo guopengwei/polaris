@@ -5,43 +5,8 @@
     {
       "idx": 0,
       "version": "6",
-      "when": 1762478812444,
-      "tag": "0000_foamy_cammi",
-      "breakpoints": true
-    },
-    {
-      "idx": 1,
-      "version": "7",
-      "when": 1762478813444,
-      "tag": "0001_support_team_permissions",
-      "breakpoints": true
-    },
-    {
-      "idx": 2,
-      "version": "7",
-      "when": 1762566963000,
-      "tag": "0002_enhance_todos",
-      "breakpoints": true
-    },
-    {
-      "idx": 3,
-      "version": "7",
-      "when": 1762849155523,
-      "tag": "0003_gemini_markdown",
-      "breakpoints": true
-    },
-    {
-      "idx": 4,
-      "version": "7",
-      "when": 1763010000000,
-      "tag": "0004_guideline_analysis",
-      "breakpoints": true
-    },
-    {
-      "idx": 5,
-      "version": "7",
-      "when": 1763089261314,
-      "tag": "0005_cascade_delete_document_data",
+      "when": 1763331398166,
+      "tag": "0000_outgoing_azazel",
       "breakpoints": true
     }
   ]

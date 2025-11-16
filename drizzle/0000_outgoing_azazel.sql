@@ -123,7 +123,7 @@ CREATE TABLE `biomarker_results` (
 	`created_at` integer NOT NULL,
 	`updated_at` integer NOT NULL,
 	FOREIGN KEY (`patient_id`) REFERENCES `user`(`id`) ON UPDATE no action ON DELETE cascade,
-	FOREIGN KEY (`document_id`) REFERENCES `documents`(`id`) ON UPDATE no action ON DELETE set null,
+	FOREIGN KEY (`document_id`) REFERENCES `documents`(`id`) ON UPDATE no action ON DELETE cascade,
 	FOREIGN KEY (`source_job_id`) REFERENCES `document_processing_jobs`(`id`) ON UPDATE no action ON DELETE set null
 );
 --> statement-breakpoint
@@ -302,6 +302,8 @@ CREATE TABLE `deep_research_requests` (
 	`document_id` text,
 	`topic` text,
 	`status` text DEFAULT 'queued' NOT NULL,
+	`current_round` integer DEFAULT 0 NOT NULL,
+	`total_rounds` integer DEFAULT 3 NOT NULL,
 	`priority` text DEFAULT 'standard' NOT NULL,
 	`metadata` text,
 	`trace_id` text,
@@ -312,7 +314,7 @@ CREATE TABLE `deep_research_requests` (
 	`completed_at` integer,
 	FOREIGN KEY (`patient_id`) REFERENCES `user`(`id`) ON UPDATE no action ON DELETE cascade,
 	FOREIGN KEY (`requested_by`) REFERENCES `user`(`id`) ON UPDATE no action ON DELETE cascade,
-	FOREIGN KEY (`document_id`) REFERENCES `documents`(`id`) ON UPDATE no action ON DELETE set null
+	FOREIGN KEY (`document_id`) REFERENCES `documents`(`id`) ON UPDATE no action ON DELETE cascade
 );
 --> statement-breakpoint
 CREATE INDEX `deep_research_requests_patient_idx` ON `deep_research_requests` (`patient_id`);--> statement-breakpoint
@@ -349,6 +351,61 @@ CREATE TABLE `deep_research_trials` (
 --> statement-breakpoint
 CREATE INDEX `deep_research_trials_request_idx` ON `deep_research_trials` (`request_id`);--> statement-breakpoint
 CREATE INDEX `deep_research_trials_nct_idx` ON `deep_research_trials` (`nct_id`);--> statement-breakpoint
+CREATE TABLE `deep_search_citations` (
+	`id` text PRIMARY KEY NOT NULL,
+	`report_id` text NOT NULL,
+	`citation_key` text NOT NULL,
+	`source_title` text,
+	`source_url` text,
+	`publication_date` text,
+	`authors` text,
+	`accessed_at` integer,
+	`created_at` integer NOT NULL,
+	`updated_at` integer NOT NULL,
+	FOREIGN KEY (`report_id`) REFERENCES `deep_search_reports`(`id`) ON UPDATE no action ON DELETE cascade
+);
+--> statement-breakpoint
+CREATE UNIQUE INDEX `deep_search_citation_unique` ON `deep_search_citations` (`report_id`,`citation_key`);--> statement-breakpoint
+CREATE INDEX `deep_search_citation_report_idx` ON `deep_search_citations` (`report_id`);--> statement-breakpoint
+CREATE TABLE `deep_search_reports` (
+	`id` text PRIMARY KEY NOT NULL,
+	`patient_id` text NOT NULL,
+	`patient_snapshot_id` text,
+	`user_query` text NOT NULL,
+	`status` text DEFAULT 'queued' NOT NULL,
+	`total_rounds` integer DEFAULT 3 NOT NULL,
+	`current_round` integer DEFAULT 0 NOT NULL,
+	`biomarker_context` text,
+	`full_report` text,
+	`citation_count` integer DEFAULT 0 NOT NULL,
+	`model` text DEFAULT 'gemini-2.5-flash' NOT NULL,
+	`metadata` text,
+	`started_at` integer,
+	`completed_at` integer,
+	`created_at` integer NOT NULL,
+	`updated_at` integer NOT NULL,
+	FOREIGN KEY (`patient_id`) REFERENCES `user`(`id`) ON UPDATE no action ON DELETE cascade,
+	FOREIGN KEY (`patient_snapshot_id`) REFERENCES `patient_context_snapshots`(`id`) ON UPDATE no action ON DELETE set null
+);
+--> statement-breakpoint
+CREATE INDEX `deep_search_reports_patient_idx` ON `deep_search_reports` (`patient_id`);--> statement-breakpoint
+CREATE INDEX `deep_search_reports_status_idx` ON `deep_search_reports` (`status`);--> statement-breakpoint
+CREATE TABLE `deep_search_rounds` (
+	`id` text PRIMARY KEY NOT NULL,
+	`report_id` text NOT NULL,
+	`round_number` integer NOT NULL,
+	`query_used` text NOT NULL,
+	`search_results` text,
+	`findings_summary` text,
+	`source_count` integer DEFAULT 0 NOT NULL,
+	`completed_at` integer,
+	`created_at` integer NOT NULL,
+	`updated_at` integer NOT NULL,
+	FOREIGN KEY (`report_id`) REFERENCES `deep_search_reports`(`id`) ON UPDATE no action ON DELETE cascade
+);
+--> statement-breakpoint
+CREATE UNIQUE INDEX `deep_search_round_unique` ON `deep_search_rounds` (`report_id`,`round_number`);--> statement-breakpoint
+CREATE INDEX `deep_search_round_report_idx` ON `deep_search_rounds` (`report_id`);--> statement-breakpoint
 CREATE TABLE `document_annotations` (
 	`id` text PRIMARY KEY NOT NULL,
 	`document_id` text NOT NULL,
@@ -403,13 +460,19 @@ CREATE TABLE `document_insights` (
 	`summary` text,
 	`highlights` text,
 	`extracted_text` text,
+	`markdown` text,
+	`extraction_method` text,
+	`extraction_metadata` text,
 	`insight_metadata` text,
 	`token_count` integer,
+	`reviewed_at` integer,
+	`reviewed_by` text,
 	`created_at` integer NOT NULL,
 	`updated_at` integer NOT NULL,
 	FOREIGN KEY (`job_id`) REFERENCES `document_processing_jobs`(`id`) ON UPDATE no action ON DELETE cascade,
 	FOREIGN KEY (`document_id`) REFERENCES `documents`(`id`) ON UPDATE no action ON DELETE cascade,
-	FOREIGN KEY (`patient_id`) REFERENCES `user`(`id`) ON UPDATE no action ON DELETE cascade
+	FOREIGN KEY (`patient_id`) REFERENCES `user`(`id`) ON UPDATE no action ON DELETE cascade,
+	FOREIGN KEY (`reviewed_by`) REFERENCES `user`(`id`) ON UPDATE no action ON DELETE set null
 );
 --> statement-breakpoint
 CREATE INDEX `document_insights_patient_idx` ON `document_insights` (`patient_id`);--> statement-breakpoint
@@ -420,6 +483,7 @@ CREATE TABLE `document_processing_jobs` (
 	`patient_id` text NOT NULL,
 	`job_type` text NOT NULL,
 	`status` text DEFAULT 'queued' NOT NULL,
+	`current_stage` text DEFAULT 'queued',
 	`priority` text DEFAULT 'standard' NOT NULL,
 	`attempts` integer DEFAULT 0 NOT NULL,
 	`max_attempts` integer DEFAULT 5 NOT NULL,
@@ -463,6 +527,9 @@ CREATE TABLE `documents` (
 CREATE UNIQUE INDEX `documents_storage_unique` ON `documents` (`storage_key`);--> statement-breakpoint
 CREATE INDEX `documents_patient_idx` ON `documents` (`patient_id`);--> statement-breakpoint
 CREATE INDEX `documents_status_idx` ON `documents` (`status`);--> statement-breakpoint
+CREATE INDEX `documents_patient_id_composite` ON `documents` (`patient_id`,`id`);--> statement-breakpoint
+CREATE INDEX `documents_patient_status_composite` ON `documents` (`patient_id`,`status`);--> statement-breakpoint
+CREATE INDEX `documents_patient_uploaded_composite` ON `documents` (`patient_id`,`uploaded_at`);--> statement-breakpoint
 CREATE TABLE `email_notifications` (
 	`id` text PRIMARY KEY NOT NULL,
 	`to` text NOT NULL,
@@ -483,6 +550,30 @@ CREATE INDEX `email_notifications_status_idx` ON `email_notifications` (`status`
 CREATE INDEX `email_notifications_priority_idx` ON `email_notifications` (`priority`);--> statement-breakpoint
 CREATE INDEX `email_notifications_scheduled_at_idx` ON `email_notifications` (`scheduled_at`);--> statement-breakpoint
 CREATE INDEX `email_notifications_created_at_idx` ON `email_notifications` (`created_at`);--> statement-breakpoint
+CREATE TABLE `guideline_analysis_runs` (
+	`id` text PRIMARY KEY NOT NULL,
+	`patient_id` text NOT NULL,
+	`guideline_id` text NOT NULL,
+	`snapshot_id` text NOT NULL,
+	`context_hash` text NOT NULL,
+	`summary` text,
+	`sections` text,
+	`analysis` text NOT NULL,
+	`status` text DEFAULT 'pending' NOT NULL,
+	`current_stage` text DEFAULT 'initializing',
+	`model` text NOT NULL,
+	`latency_ms` integer DEFAULT 0 NOT NULL,
+	`metadata` text,
+	`generated_at` integer NOT NULL,
+	`created_at` integer NOT NULL,
+	`updated_at` integer NOT NULL,
+	FOREIGN KEY (`patient_id`) REFERENCES `user`(`id`) ON UPDATE no action ON DELETE cascade,
+	FOREIGN KEY (`snapshot_id`) REFERENCES `patient_context_snapshots`(`id`) ON UPDATE no action ON DELETE cascade
+);
+--> statement-breakpoint
+CREATE UNIQUE INDEX `guideline_analysis_unique` ON `guideline_analysis_runs` (`patient_id`,`guideline_id`,`context_hash`);--> statement-breakpoint
+CREATE INDEX `guideline_analysis_patient_idx` ON `guideline_analysis_runs` (`patient_id`);--> statement-breakpoint
+CREATE INDEX `guideline_analysis_guideline_idx` ON `guideline_analysis_runs` (`guideline_id`);--> statement-breakpoint
 CREATE TABLE `guideline_assessments` (
 	`id` text PRIMARY KEY NOT NULL,
 	`patient_id` text NOT NULL,
@@ -587,6 +678,8 @@ CREATE TABLE `messages` (
 CREATE INDEX `messages_thread_idx` ON `messages` (`thread_id`);--> statement-breakpoint
 CREATE INDEX `messages_sender_idx` ON `messages` (`sender_id`);--> statement-breakpoint
 CREATE INDEX `messages_created_idx` ON `messages` (`created_at`);--> statement-breakpoint
+CREATE INDEX `messages_thread_created_composite` ON `messages` (`thread_id`,`created_at`);--> statement-breakpoint
+CREATE INDEX `messages_thread_deleted_composite` ON `messages` (`thread_id`,`deleted_at`);--> statement-breakpoint
 CREATE TABLE `notification_preferences` (
 	`user_id` text PRIMARY KEY NOT NULL,
 	`email` text NOT NULL,
@@ -607,6 +700,7 @@ CREATE TABLE `patient_caregivers` (
 	`caregiver_id` text NOT NULL,
 	`status` text DEFAULT 'pending' NOT NULL,
 	`relationship` text,
+	`access_level` text DEFAULT 'view' NOT NULL,
 	`invited_by` text,
 	`invited_at` integer NOT NULL,
 	`accepted_at` integer,
@@ -796,6 +890,29 @@ CREATE TABLE `reward_ledger_entries` (
 CREATE INDEX `reward_ledger_patient_idx` ON `reward_ledger_entries` (`patient_id`);--> statement-breakpoint
 CREATE INDEX `reward_ledger_campaign_idx` ON `reward_ledger_entries` (`campaign_id`);--> statement-breakpoint
 CREATE INDEX `reward_ledger_status_idx` ON `reward_ledger_entries` (`status`);--> statement-breakpoint
+CREATE TABLE `second_opinion_reports` (
+	`id` text PRIMARY KEY NOT NULL,
+	`analysis_run_id` text NOT NULL,
+	`patient_id` text NOT NULL,
+	`guideline_id` text NOT NULL,
+	`context_hash` text NOT NULL,
+	`question_hash` text DEFAULT 'default' NOT NULL,
+	`questions` text,
+	`report` text NOT NULL,
+	`status` text DEFAULT 'pending' NOT NULL,
+	`current_stage` text DEFAULT 'initializing',
+	`model` text NOT NULL,
+	`latency_ms` integer DEFAULT 0 NOT NULL,
+	`metadata` text,
+	`generated_at` integer NOT NULL,
+	`created_at` integer NOT NULL,
+	`updated_at` integer NOT NULL,
+	FOREIGN KEY (`analysis_run_id`) REFERENCES `guideline_analysis_runs`(`id`) ON UPDATE no action ON DELETE cascade,
+	FOREIGN KEY (`patient_id`) REFERENCES `user`(`id`) ON UPDATE no action ON DELETE cascade
+);
+--> statement-breakpoint
+CREATE UNIQUE INDEX `second_opinion_unique` ON `second_opinion_reports` (`patient_id`,`guideline_id`,`context_hash`,`question_hash`);--> statement-breakpoint
+CREATE INDEX `second_opinion_patient_idx` ON `second_opinion_reports` (`patient_id`);--> statement-breakpoint
 CREATE TABLE `session` (
 	`id` text PRIMARY KEY NOT NULL,
 	`expiresAt` integer NOT NULL,
@@ -827,7 +944,7 @@ CREATE TABLE `timeline_events` (
 	`created_at` integer NOT NULL,
 	`updated_at` integer NOT NULL,
 	FOREIGN KEY (`patient_id`) REFERENCES `user`(`id`) ON UPDATE no action ON DELETE cascade,
-	FOREIGN KEY (`document_id`) REFERENCES `documents`(`id`) ON UPDATE no action ON DELETE set null,
+	FOREIGN KEY (`document_id`) REFERENCES `documents`(`id`) ON UPDATE no action ON DELETE cascade,
 	FOREIGN KEY (`source_job_id`) REFERENCES `document_processing_jobs`(`id`) ON UPDATE no action ON DELETE set null
 );
 --> statement-breakpoint
@@ -835,15 +952,32 @@ CREATE INDEX `timeline_events_patient_idx` ON `timeline_events` (`patient_id`);-
 CREATE INDEX `timeline_events_type_idx` ON `timeline_events` (`event_type`);--> statement-breakpoint
 CREATE INDEX `timeline_events_date_idx` ON `timeline_events` (`event_date`);--> statement-breakpoint
 CREATE TABLE `todo` (
-	`id` integer PRIMARY KEY AUTOINCREMENT NOT NULL,
+	`id` text PRIMARY KEY NOT NULL,
 	`title` text NOT NULL,
-	`userId` text NOT NULL,
+	`user_id` text NOT NULL,
+	`patient_id` text NOT NULL,
+	`created_by` text NOT NULL,
 	`completed` integer DEFAULT false NOT NULL,
-	`createdAt` integer DEFAULT (unixepoch()) NOT NULL,
-	FOREIGN KEY (`userId`) REFERENCES `user`(`id`) ON UPDATE no action ON DELETE cascade
+	`due_date` integer,
+	`priority` text DEFAULT 'normal' NOT NULL,
+	`category` text DEFAULT 'other' NOT NULL,
+	`notes` text,
+	`created_at` integer NOT NULL,
+	`updated_at` integer NOT NULL,
+	`deleted_at` integer,
+	FOREIGN KEY (`user_id`) REFERENCES `user`(`id`) ON UPDATE no action ON DELETE cascade,
+	FOREIGN KEY (`patient_id`) REFERENCES `user`(`id`) ON UPDATE no action ON DELETE cascade,
+	FOREIGN KEY (`created_by`) REFERENCES `user`(`id`) ON UPDATE no action ON DELETE cascade
 );
 --> statement-breakpoint
-CREATE INDEX `todo_userId_idx` ON `todo` (`userId`);--> statement-breakpoint
+CREATE INDEX `todo_user_idx` ON `todo` (`user_id`);--> statement-breakpoint
+CREATE INDEX `todo_patient_idx` ON `todo` (`patient_id`);--> statement-breakpoint
+CREATE INDEX `todo_due_date_idx` ON `todo` (`due_date`);--> statement-breakpoint
+CREATE INDEX `todo_priority_idx` ON `todo` (`priority`);--> statement-breakpoint
+CREATE INDEX `todo_completed_idx` ON `todo` (`completed`);--> statement-breakpoint
+CREATE INDEX `todo_patient_deleted_composite` ON `todo` (`patient_id`,`deleted_at`);--> statement-breakpoint
+CREATE INDEX `todo_patient_completed_composite` ON `todo` (`patient_id`,`completed`);--> statement-breakpoint
+CREATE INDEX `todo_patient_due_composite` ON `todo` (`patient_id`,`due_date`);--> statement-breakpoint
 CREATE TABLE `user` (
 	`id` text PRIMARY KEY NOT NULL,
 	`name` text NOT NULL,
