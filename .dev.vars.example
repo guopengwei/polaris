@@ -1,95 +1,154 @@
-# Polaris local development variables
-# Generated via `pnpm env:generate` from config/env.manifest.json.
-# Copy to ".dev.vars" and update the placeholder values.
+# Polaris Development Environment Variables
+# Copy this file to .dev.vars and update with your actual values
+# IMPORTANT: Never commit .dev.vars to version control
 
-# Non-secret configuration
-# Runtime environment label used for conditional logging or feature flags.
+# =============================================================================
+# RUNTIME ENVIRONMENT
+# =============================================================================
+
+# Runtime environment label (development, production)
 ENVIRONMENT="development"
 
-# Public origin for Better Auth callbacks and cookie scoping.
+# =============================================================================
+# AUTHENTICATION & SESSION MANAGEMENT
+# =============================================================================
+
+# Better Auth Configuration
+# Base URL for Better Auth callbacks and cookie scoping
 BETTER_AUTH_URL="http://localhost:5173"
 
-# Comma-separated list of origins allowed by worker CORS policies.
-ALLOWED_ORIGINS="http://localhost:5173"
+# Secret used by Better Auth to sign and encrypt sessions (32+ characters)
+# Generate with: openssl rand -hex 32
+BETTER_AUTH_SECRET="replace-with-your-better-auth-secret-min-32-chars"
 
-# Absolute session lifetime in seconds before requiring reauthentication (default 14 days).
+# Google OAuth Credentials
+# Get from: https://console.cloud.google.com/apis/credentials
+GOOGLE_CLIENT_ID="replace-with-your-google-client-id"
+GOOGLE_CLIENT_SECRET="replace-with-your-google-client-secret"
+
+# Session Configuration
+# Absolute session lifetime before requiring reauthentication (default: 14 days = 1209600 seconds)
 SESSION_MAX_AGE_SECONDS="1209600"
 
-# How often (in seconds) sessions are transparently refreshed before expiry (default 12 hours).
+# How often sessions are refreshed before expiry (default: 12 hours = 43200 seconds)
 SESSION_UPDATE_AGE_SECONDS="43200"
 
-# Maximum age in seconds for privileged actions to reuse an existing session (default 5 minutes).
+# Maximum age for privileged actions to reuse session (default: 5 minutes = 300 seconds)
 SESSION_FRESH_AGE_SECONDS="300"
 
-# Client cookie cache lifetime for session payloads; set to 0 to disable cookie caching.
+# Client cookie cache lifetime for session payloads; 0 to disable (default: 5 minutes = 300 seconds)
 SESSION_COOKIE_CACHE_MAX_AGE_SECONDS="300"
 
-# Active encryption envelope version used for new LLM cache writes.
+# =============================================================================
+# CORS & SECURITY
+# =============================================================================
+
+# Comma-separated list of origins allowed by worker CORS policies
+ALLOWED_ORIGINS="http://localhost:5173"
+
+# Internal API authentication token for service-to-service communication
+# Generate with: openssl rand -base64 48
+API_AUTH_TOKEN="replace-with-your-api-auth-token"
+
+# =============================================================================
+# AI & LLM CONFIGURATION
+# =============================================================================
+
+# Google Gemini API Key
+# Get from: https://aistudio.google.com/app/apikey
+GEMINI_API_KEY="replace-with-your-gemini-api-key"
+
+# Gemini model identifier (default: gemini-2.5-pro)
+GEMINI_MODEL="gemini-2.5-pro"
+
+# LLM Cache Encryption Configuration
+# Comma-separated versioned base64 envelope keys (format: v1:base64key,v2:base64key)
+# Generate new key with: openssl rand -base64 32
+LLM_CACHE_ENCRYPTION_KEYS="v1:replace-with-base64-key,v2:replace-with-base64-key"
+
+# Active encryption envelope version for new LLM cache writes
 LLM_CACHE_ACTIVE_KEY_VERSION="1"
 
-# Default TTL (seconds) applied to cached LLM responses.
+# Default TTL in seconds for cached LLM responses (default: 24 hours = 86400 seconds)
 LLM_CACHE_DEFAULT_TTL_SECONDS="86400"
 
-# Comma-separated list of user IDs granted admin privileges (defaults to "admin_user_default").
-ADMIN_USER_IDS="admin_user_default"
+# =============================================================================
+# ANALYTICS & MONITORING
+# =============================================================================
 
-# Cloudflare account identifier used by the cost/streaming monitors when querying Analytics Engine.
-ANALYTICS_ACCOUNT_ID="replace-with-analytics-account-id"
+# Cloudflare account ID for Analytics Engine queries
+# Find in: Cloudflare Dashboard > Account ID
+ANALYTICS_ACCOUNT_ID="replace-with-your-cloudflare-account-id"
 
-# USD cost applied per 1K Gemini tokens when estimating spend.
+# API token for Analytics Engine query API
+# Create in: Cloudflare Dashboard > API Tokens
+ANALYTICS_API_TOKEN="replace-with-your-analytics-api-token"
+
+# Webhook URL for alerts (Slack, Teams, Discord, etc.)
+ALERTS_WEBHOOK_URL="replace-with-your-alerts-webhook-url"
+
+# =============================================================================
+# COST MONITORING CONFIGURATION
+# =============================================================================
+
+# USD cost per 1K Gemini tokens for cost estimation
 COST_RATE_GEMINI_PER_1K_TOKENS="0.002"
 
-# USD cost applied per 1M Worker requests for cost monitoring.
+# USD cost per 1M Worker requests
 COST_RATE_WORKER_PER_MILLION_REQUESTS="0.15"
 
-# USD cost applied per 1M D1 queries for cost monitoring.
+# USD cost per 1M D1 database queries
 COST_RATE_D1_PER_MILLION_QUERIES="1.00"
 
-# USD cost applied per 1M R2 operations for cost monitoring.
+# USD cost per 1M R2 storage operations
 COST_RATE_R2_PER_MILLION_OPERATIONS="0.36"
 
-# Alert threshold (USD) for the rolling cost monitor window.
+# Alert threshold in USD for cost monitoring
 COST_ALERT_THRESHOLD_USD="250"
 
-# Rolling window (hours) analysed by the cost monitor.
+# Rolling window in hours for cost analysis (default: 24 hours)
 COST_WINDOW_HOURS="24"
 
-# Maximum allowed streaming payload size (bytes) before alerts are triggered.
+# =============================================================================
+# STREAMING MONITORING CONFIGURATION
+# =============================================================================
+
+# Maximum streaming payload size in bytes before alert (default: 100MB = 104857600 bytes)
 STREAMING_ALERT_MAX_BYTES="104857600"
 
-# Maximum allowed streaming job duration in milliseconds before alerts are triggered.
+# Maximum streaming job duration in milliseconds before alert (default: 10 minutes = 600000 ms)
 STREAMING_ALERT_MAX_DURATION_MS="600000"
 
-# Base URL for the external payment provider API.
+# =============================================================================
+# DOCUMENT INGESTION MONITORING
+# =============================================================================
+
+# Document failure alert threshold (0.0 to 1.0, default: 0.1 = 10%)
+DOC_FAILURE_ALERT_THRESHOLD="0.1"
+
+# Rolling window in hours for document ingestion analysis (default: 24 hours)
+DOC_FAILURE_ALERT_WINDOW_HOURS="24"
+
+# =============================================================================
+# PAYMENT PROCESSING
+# =============================================================================
+
+# External payment provider configuration
+# Base URL for payment provider API
 PAYMENT_PROVIDER_BASE_URL="replace-with-payment-provider-base-url"
 
-# Default SKU used when issuing Amazon gift card payouts.
+# API key for payment provider authentication
+PAYMENT_PROVIDER_KEY="replace-with-payment-provider-api-key"
+
+# Shared secret for validating payment provider webhook callbacks
+PAYMENT_WEBHOOK_SECRET="replace-with-payment-webhook-secret"
+
+# Default SKU for Amazon gift card payouts
 AMAZON_GIFT_CARD_SKU="polaris-amazon-digital"
 
-# Secrets – never commit real credentials to source control.
-# 32+ character secret used by Better Auth to sign and encrypt sessions.
-BETTER_AUTH_SECRET="replace-with-better-auth-secret"
+# =============================================================================
+# ADMIN CONFIGURATION
+# =============================================================================
 
-# Google OAuth client identifier.
-GOOGLE_CLIENT_ID="replace-with-google-client-id"
-
-# Google OAuth client secret.
-GOOGLE_CLIENT_SECRET="replace-with-google-client-secret"
-
-# Google AI Studio API key used by the Gemini adapter.
-GEMINI_API_KEY="replace-with-gemini-api-key"
-
-# Comma-separated list of versioned base64 envelope keys (e.g. v1:base64key,v2:base64key).
-LLM_CACHE_ENCRYPTION_KEYS="replace-with-llm-cache-encryption-keys"
-
-# Webhook endpoint for observability alerts (e.g. Slack, Teams).
-ALERTS_WEBHOOK_URL="replace-with-alerts-webhook-url"
-
-# API token granting access to the Analytics Engine query API.
-ANALYTICS_API_TOKEN="replace-with-analytics-api-token"
-
-# API key used to submit payment batches to the external rewards provider.
-PAYMENT_PROVIDER_KEY="replace-with-payment-provider-key"
-
-# Shared secret for validating inbound payment provider webhook callbacks.
-PAYMENT_WEBHOOK_SECRET="replace-with-payment-webhook-secret"
+# Comma-separated list of user IDs with admin privileges
+ADMIN_USER_IDS="replace-with-comma-separated-admin-user-ids"

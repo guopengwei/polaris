@@ -30,6 +30,9 @@
     "env:push": "node ./scripts/env/push-secrets.mjs",
     "env:push:staging": "node ./scripts/env/push-secrets.mjs --env staging",
     "env:push:production": "node ./scripts/env/push-secrets.mjs --env production",
+    "env:cleanup": "node ./scripts/env/cleanup.mjs --dry-run",
+    "env:cleanup:confirm": "node ./scripts/env/cleanup.mjs --confirm",
+    "gemini:scan-pdf": "node ./scripts/gemini/scan-pdf.mjs",
     "loadtest": "node ./scripts/perf/loadtest.mjs",
     "db:drop": "drizzle-kit drop",
     "db:generate": "drizzle-kit generate",
@@ -39,7 +42,10 @@
     "db:create-admin": "node ./scripts/db/create-admin.mjs",
     "db:seed-prod": "wrangler d1 execute DB --remote --file=./app/lib/database/seed.sql",
     "queue:process": "vitest run scripts/process-queue-local.test.ts",
-    "queue:process-stuck": "vitest run scripts/process-stuck-document.test.ts"
+    "queue:process-stuck": "vitest run scripts/process-stuck-document.test.ts",
+    "reset:all": "node ./scripts/reset-and-redeploy.mjs",
+    "reset:all:staging": "node ./scripts/reset-and-redeploy.mjs --env staging",
+    "reset:all:yes": "node ./scripts/reset-and-redeploy.mjs --yes"
   },
   "dependencies": {
     "@ai-sdk/google": "^2.0.29",

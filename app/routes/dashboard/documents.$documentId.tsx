@@ -85,6 +85,23 @@ type DocumentDetailData = Exclude<DocumentDetail, null>;
 
 import { useTranslations } from "~/lib/i18n/context";
 
+function formatJobStatus(status: string, currentStage?: string | null): string {
+  if (status === "completed") return "Completed";
+  if (status === "failed") return "Failed";
+  if (status === "canceled") return "Canceled";
+  if (status === "needs_manual_review") return "Manual Review";
+  if (status === "queued") return "Queued";
+  if (status === "processing") {
+    if (currentStage === "content_ingestion") return "Content Ingestion...";
+    if (currentStage === "gemini_extraction") return "Gemini Extraction...";
+    if (currentStage === "structured_extraction")
+      return "Structured Extraction...";
+    if (currentStage === "entity_persistence") return "Entity Persistence...";
+    return "Processing...";
+  }
+  return status;
+}
+
 export const meta: Route.MetaFunction = ({ data: loaderData }) => {
   const detail = loaderData as DocumentDetail | undefined;
   const title = detail?.document?.title ?? "Document";
@@ -266,6 +283,20 @@ export default function DocumentDetailRoute({
   const markdownWasSubmitting = useRef(false);
   const reprocessWasSubmitting = useRef(false);
   const [markdownDraft, setMarkdownDraft] = useState(insight?.markdown ?? "");
+
+  // Auto-revalidate when document is processing
+  useEffect(() => {
+    const latestJob = jobs[0];
+    if (
+      latestJob &&
+      (latestJob.status === "processing" || latestJob.status === "queued")
+    ) {
+      const interval = setInterval(() => {
+        revalidator.revalidate();
+      }, 3000); // Poll every 3 seconds
+      return () => clearInterval(interval);
+    }
+  }, [jobs, revalidator]);
 
   useEffect(() => {
     setMarkdownDraft(insight?.markdown ?? "");
@@ -1441,7 +1472,7 @@ function JobHistory({ jobs }: { jobs: DocumentDetailData["jobs"] }) {
                       : "–"}
                   </TableCell>
                   <TableCell className="font-medium text-xs">
-                    {job.status}
+                    {formatJobStatus(job.status, job.currentStage)}
                   </TableCell>
                   <TableCell className="text-xs">{job.attempts}</TableCell>
                   <TableCell className="text-muted-foreground text-xs">

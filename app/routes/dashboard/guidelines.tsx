@@ -107,6 +107,8 @@ type GuidelineAnalysisView = {
   recommendations: string[];
   gaps: string[];
   education: string[];
+  status: string;
+  currentStage: string | null;
   generatedAt: string | null;
   secondOpinions: SecondOpinionView[];
 };
@@ -246,6 +248,19 @@ export default function GuidelinesRoute({
   const navigate = useNavigate();
   const revalidator = useRevalidator();
   const analyzeFetcher = useFetcher<ActionData>();
+
+  // Auto-revalidate when there are pending analyses
+  useEffect(() => {
+    const hasPending = analyses.some(
+      (analysis) => analysis.status === "pending",
+    );
+    if (hasPending) {
+      const interval = setInterval(() => {
+        revalidator.revalidate();
+      }, 3000); // Poll every 3 seconds
+      return () => clearInterval(interval);
+    }
+  }, [analyses, revalidator]);
 
   useEffect(() => {
     if (analyzeFetcher.state !== "idle" || !analyzeFetcher.data) {
@@ -506,6 +521,29 @@ function GuidelineAnalysisCard({
   const secondOpinionFetcher = useFetcher<ActionData>();
   const t = useGuidelineTranslations();
 
+  // Generate stage-specific status message
+  const getStatusMessage = () => {
+    if (analysis.status === "completed") {
+      return analysis.overallAssessment ?? t.card.statusPending;
+    }
+    if (analysis.status === "failed") {
+      return "Analysis Failed";
+    }
+    if (analysis.status === "pending") {
+      if (analysis.currentStage === "initializing") {
+        return "Initializing...";
+      }
+      if (analysis.currentStage === "loading_context") {
+        return "Loading Patient Context...";
+      }
+      if (analysis.currentStage === "analyzing_compliance") {
+        return "Analyzing Compliance...";
+      }
+      return "Pending...";
+    }
+    return analysis.overallAssessment ?? t.card.statusPending;
+  };
+
   useEffect(() => {
     if (secondOpinionFetcher.state !== "idle" || !secondOpinionFetcher.data) {
       return;
@@ -551,8 +589,14 @@ function GuidelineAnalysisCard({
             {analysis.summary ?? "No summary available."}
           </p>
         </div>
-        <Badge variant="secondary" className="capitalize">
-          {analysis.overallAssessment ?? t.card.statusPending}
+        <Badge
+          variant={analysis.status === "pending" ? "outline" : "secondary"}
+          className={cn(
+            "capitalize",
+            analysis.status === "pending" && "animate-pulse",
+          )}
+        >
+          {getStatusMessage()}
         </Badge>
       </div>
 
@@ -854,6 +898,8 @@ async function fetchGuidelineAnalyses(
       recommendations: sections?.recommendations ?? [],
       gaps: sections?.gaps ?? [],
       education: sections?.education ?? [],
+      status: run.status,
+      currentStage: run.currentStage,
       generatedAt: toIso(run.generatedAt),
       secondOpinions: opinionsByRun[run.id] ?? [],
     } satisfies GuidelineAnalysisView;

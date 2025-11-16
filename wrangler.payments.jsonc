@@ -24,5 +24,9 @@
   ],
   "queues": {
     "consumers": [{ "queue": "polaris-payments" }]
+  },
+  // Configure PAYMENT_PROVIDER_BASE_URL, PAYMENT_PROVIDER_KEY, and PAYMENT_WEBHOOK_SECRET via `.dev.vars` or `wrangler secret put`
+  "vars": {
+    "ENVIRONMENT": "production"
   }
 }

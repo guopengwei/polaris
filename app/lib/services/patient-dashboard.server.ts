@@ -251,6 +251,7 @@ export async function getPatientDocuments(
         id: documentProcessingJobs.id,
         documentId: documentProcessingJobs.documentId,
         status: documentProcessingJobs.status,
+        currentStage: documentProcessingJobs.currentStage,
         queuedAt: documentProcessingJobs.queuedAt,
         completedAt: documentProcessingJobs.completedAt,
         attempts: documentProcessingJobs.attempts,
@@ -338,6 +339,7 @@ export async function getPatientDocumentDetail(
         .select({
           id: documentProcessingJobs.id,
           status: documentProcessingJobs.status,
+          currentStage: documentProcessingJobs.currentStage,
           jobType: documentProcessingJobs.jobType,
           priority: documentProcessingJobs.priority,
           queuedAt: documentProcessingJobs.queuedAt,

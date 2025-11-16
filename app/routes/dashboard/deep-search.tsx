@@ -134,13 +134,26 @@ export default function DeepSearchDashboardPage() {
   const t = useTranslations().dashboard.deepSearch;
   const wasSubmitting = useRef(false);
 
+  // Auto-revalidate when viewing a report that's in progress
+  useEffect(() => {
+    if (
+      activeReport?.report.status === "processing" ||
+      activeReport?.report.status === "queued"
+    ) {
+      const interval = setInterval(() => {
+        revalidator.revalidate();
+      }, 5000); // Poll every 5 seconds
+      return () => clearInterval(interval);
+    }
+  }, [activeReport?.report.status, revalidator]);
+
   useEffect(() => {
     const isSubmitting = fetcher.state !== "idle";
     if (wasSubmitting.current && !isSubmitting && fetcher.data) {
       if (fetcher.data.success) {
         toast.success(
           t?.newSearch.toastSuccess ??
-            "Deep Search queued. We’ll notify you when it completes.",
+            "Deep Search queued. We'll notify you when it completes.",
         );
         revalidator.revalidate();
         if (fetcher.data.reportId) {

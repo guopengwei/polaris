@@ -26,6 +26,7 @@ export type DeepSearchReportSummary = {
   userQuery: string;
   status: string;
   totalRounds: number;
+  currentRound: number;
   citationCount: number;
   model: string;
   startedAt: string | null;
@@ -96,6 +97,7 @@ export async function listDeepSearchReports(
     userQuery: row.userQuery,
     status: row.status,
     totalRounds: row.totalRounds,
+    currentRound: row.currentRound,
     citationCount: row.citationCount,
     model: row.model,
     startedAt: toIsoString(row.startedAt),
@@ -144,6 +146,7 @@ export async function getDeepSearchReport(
       userQuery: report.userQuery,
       status: report.status,
       totalRounds: report.totalRounds,
+      currentRound: report.currentRound,
       citationCount: report.citationCount,
       model: report.model,
       startedAt: toIsoString(report.startedAt),

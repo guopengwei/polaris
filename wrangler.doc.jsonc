@@ -37,5 +37,9 @@
   "queues": {
     "consumers": [{ "queue": "polaris-documents" }],
     "producers": [{ "queue": "polaris-ai-tasks", "binding": "AI_QUEUE" }]
+  },
+  // Configure GEMINI_API_KEY via `.dev.vars` or `wrangler secret put`
+  "vars": {
+    "ENVIRONMENT": "production"
   }
 }

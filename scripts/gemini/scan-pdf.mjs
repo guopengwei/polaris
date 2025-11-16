@@ -23,8 +23,15 @@ function parseArgs(argv) {
 async function main() {
   const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey) {
+    console.error("❌ Missing GEMINI_API_KEY environment variable.");
     console.error(
-      "Missing GEMINI_API_KEY. Export it or pass via `GEMINI_API_KEY=... node scripts/gemini/scan-pdf.mjs`.",
+      "\nUsage: GEMINI_API_KEY=your-key node scripts/gemini/scan-pdf.mjs [options]",
+    );
+    console.error("\nOptions:");
+    console.error("  --file <path>    Path to PDF file (default: hu_full.pdf)");
+    console.error("  --prompt <text>  Custom prompt for analysis");
+    console.error(
+      "  --model <name>   Gemini model to use (default: gemini-2.5-flash)",
     );
     process.exit(1);
   }
@@ -34,13 +41,32 @@ async function main() {
   const prompt =
     args.get("prompt") ??
     "Summarize this medical document and return markdown with key findings, labs, and follow-ups.";
+  const model = args.get("model") ?? "gemini-2.5-flash";
 
   const resolvedPath = path.isAbsolute(pdfPath)
     ? pdfPath
     : path.join(process.cwd(), pdfPath);
 
-  const pdfBuffer = await readFile(resolvedPath);
+  console.log(`📄 Reading PDF: ${resolvedPath}`);
+
+  let pdfBuffer;
+  try {
+    pdfBuffer = await readFile(resolvedPath);
+  } catch (error) {
+    console.error(`❌ Failed to read PDF file: ${error.message}`);
+    console.error(`   Path: ${resolvedPath}`);
+    process.exit(1);
+  }
+
   const base64 = pdfBuffer.toString("base64");
+  const sizeKB = (pdfBuffer.length / 1024).toFixed(2);
+
+  console.log(`📦 File size: ${sizeKB} KB`);
+  console.log(`🤖 Using model: ${model}`);
+  console.log(
+    `📝 Prompt: ${prompt.substring(0, 100)}${prompt.length > 100 ? "..." : ""}`,
+  );
+  console.log("\n⏳ Uploading to Gemini...\n");
 
   const ai = new GoogleGenAI({ apiKey });
   const contents = [
@@ -53,9 +79,8 @@ async function main() {
     },
   ];
 
-  console.log(`Uploading ${resolvedPath} to gemini-2.5-flash ...`);
   const response = await ai.models.generateContent({
-    model: "gemini-2.5-flash",
+    model,
     contents,
   });
 
@@ -63,8 +88,12 @@ async function main() {
     typeof response.text === "function"
       ? response.text()
       : (response.response?.text?.() ?? JSON.stringify(response, null, 2));
-  console.log("\n=== Gemini Response ===\n");
-  console.log(text);
+
+  console.log("=".repeat(60));
+  console.log("✨ Gemini Response");
+  console.log("=".repeat(60));
+  console.log(`\n${text}\n`);
+  console.log("=".repeat(60));
 }
 
 main().catch((error) => {

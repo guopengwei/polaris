@@ -413,6 +413,16 @@ export const documentProcessingJobs = sqliteTable(
     })
       .notNull()
       .default("queued"),
+    currentStage: text("current_stage", {
+      enum: [
+        "queued",
+        "content_ingestion",
+        "gemini_extraction",
+        "structured_extraction",
+        "entity_persistence",
+        "completed",
+      ],
+    }).default("queued"),
     priority: text("priority", { enum: ["low", "standard", "high"] })
       .notNull()
       .default("standard"),
@@ -747,6 +757,7 @@ export const deepSearchReports = sqliteTable(
       .notNull()
       .default("queued"),
     totalRounds: integer("total_rounds").notNull().default(3),
+    currentRound: integer("current_round").notNull().default(0),
     biomarkerContext: text("biomarker_context"),
     fullReport: text("full_report"),
     citationCount: integer("citation_count").notNull().default(0),
@@ -1045,6 +1056,14 @@ export const guidelineAnalysisRuns = sqliteTable(
     })
       .notNull()
       .default("completed"),
+    currentStage: text("current_stage", {
+      enum: [
+        "initializing",
+        "loading_context",
+        "analyzing_compliance",
+        "completed",
+      ],
+    }).default("initializing"),
     model: text("model").notNull(),
     latencyMs: integer("latency_ms").notNull().default(0),
     metadata: text("metadata"),
@@ -1083,6 +1102,14 @@ export const secondOpinionReports = sqliteTable(
     })
       .notNull()
       .default("completed"),
+    currentStage: text("current_stage", {
+      enum: [
+        "initializing",
+        "loading_analysis",
+        "generating_opinion",
+        "completed",
+      ],
+    }).default("initializing"),
     model: text("model").notNull(),
     latencyMs: integer("latency_ms").notNull().default(0),
     metadata: text("metadata"),
@@ -1120,6 +1147,8 @@ export const deepResearchRequests = sqliteTable(
     })
       .notNull()
       .default("queued"),
+    currentRound: integer("current_round").notNull().default(0),
+    totalRounds: integer("total_rounds").notNull().default(3),
     priority: text("priority", { enum: ["standard", "urgent"] })
       .notNull()
       .default("standard"),

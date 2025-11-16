@@ -11,8 +11,11 @@
   "analytics_engine_datasets": [
     { "binding": "METRICS", "dataset": "polaris-metrics" }
   ],
+  // Configure ANALYTICS_ACCOUNT_ID, ANALYTICS_API_TOKEN, and ALERTS_WEBHOOK_URL via `.dev.vars` or `wrangler secret put`
   "vars": {
-    "DOC_FAILURE_ALERT_THRESHOLD": "0.1"
+    "ENVIRONMENT": "production",
+    "DOC_FAILURE_ALERT_THRESHOLD": "0.1",
+    "DOC_FAILURE_ALERT_WINDOW_HOURS": "24"
   },
   "triggers": {
     "crons": ["*/15 * * * *"]

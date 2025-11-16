@@ -10,15 +10,38 @@ const projectRoot = dirname(dirname(__filename));
 
 /**
  * Find all wrangler config files in the project root
+ * Workers are deployed in a specific order to respect service bindings:
+ * 1. Service workers (guideline, deep-search, ai, doc, api) - deployed first as they're bound to main app
+ * 2. Main app - depends on service workers
+ * 3. Queue consumers - can be deployed in any order
+ * 4. Analytics workers - can be deployed in any order
  */
 function findWranglerConfigs() {
   const entries = readdirSync(projectRoot, { withFileTypes: true });
-  const priorityOrder = [
+
+  // Deploy order based on dependencies (service bindings)
+  const deploymentOrder = [
+    // Phase 1: Service workers (bound by main app)
     "wrangler.guideline.jsonc",
     "wrangler.deep-search.jsonc",
+    "wrangler.ai.jsonc",
+    "wrangler.doc.jsonc",
+    "wrangler.api.jsonc",
+
+    // Phase 2: Main application (depends on services)
     "wrangler.jsonc",
+
+    // Phase 3: Queue consumers (independent)
+    "wrangler.payments.jsonc",
+    "wrangler.notifications.jsonc",
+
+    // Phase 4: Analytics workers (independent)
+    "wrangler.analytics-cost.jsonc",
+    "wrangler.analytics-stream.jsonc",
+    "wrangler.analytics-doc-ingestion.jsonc",
   ];
-  return entries
+
+  const allConfigs = entries
     .filter(
       (entry) =>
         entry.isFile() &&
@@ -26,17 +49,25 @@ function findWranglerConfigs() {
         entry.name.endsWith(".jsonc") &&
         !entry.name.endsWith(".jsonc.example"),
     )
-    .map((entry) => entry.name)
-    .sort((a, b) => {
-      const indexA = priorityOrder.indexOf(a);
-      const indexB = priorityOrder.indexOf(b);
-      if (indexA !== -1 || indexB !== -1) {
-        if (indexA === -1) return 1;
-        if (indexB === -1) return -1;
-        return indexA - indexB;
-      }
-      return a.localeCompare(b);
-    });
+    .map((entry) => entry.name);
+
+  // Sort by deployment order, append any unexpected configs at the end
+  return allConfigs.sort((a, b) => {
+    const indexA = deploymentOrder.indexOf(a);
+    const indexB = deploymentOrder.indexOf(b);
+
+    // If both are in the order list, sort by position
+    if (indexA !== -1 && indexB !== -1) {
+      return indexA - indexB;
+    }
+
+    // Prioritize configs in the order list
+    if (indexA !== -1) return -1;
+    if (indexB !== -1) return 1;
+
+    // For configs not in the list, sort alphabetically
+    return a.localeCompare(b);
+  });
 }
 
 /**
@@ -180,21 +211,35 @@ async function main() {
   }
 
   // Step 4: Summary
-  console.log(`\n${"=".repeat(50)}`);
+  console.log(`\n${"=".repeat(60)}`);
   console.log("📊 Deployment Summary");
-  console.log("=".repeat(50));
-  console.log(`✅ Successful: ${successCount}/${wranglerConfigs.length}`);
+  console.log("=".repeat(60));
+  console.log(`Total workers: ${wranglerConfigs.length}`);
+  console.log(`✅ Successful: ${successCount}`);
+  console.log(`❌ Failed: ${failures.length}`);
 
   if (failures.length > 0) {
-    console.log(`❌ Failed: ${failures.length}/${wranglerConfigs.length}`);
-    console.log("\nFailed deployments:");
+    console.log(`\n${"=".repeat(60)}`);
+    console.log("❌ Failed Deployments:");
+    console.log("=".repeat(60));
     for (const { config, error } of failures) {
-      console.log(`   • ${config}: ${error.message}`);
+      console.log(`\n   Worker: ${config}`);
+      console.log(`   Error: ${error.message}`);
     }
+    console.log(`\n${"=".repeat(60)}`);
+    console.log(
+      "\n⚠️  Some workers failed to deploy. Please check the errors above.",
+    );
     process.exitCode = 1;
   } else {
-    console.log("\n🎉 All workers deployed successfully!");
+    console.log(`\n${"=".repeat(60)}`);
+    console.log("🎉 All workers deployed successfully!");
+    if (!dryRun && env) {
+      console.log(`\nEnvironment: ${env}`);
+    }
   }
+
+  console.log(`\n${"=".repeat(60)}\n`);
 }
 
 main().catch((error) => {

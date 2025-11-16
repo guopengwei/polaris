@@ -191,6 +191,45 @@ async function pushSecret(secretName, value, envName, configPath, dryRun) {
   );
 }
 
+/**
+ * Worker-specific secret mappings
+ * Only push secrets that are actually used by each worker
+ */
+const WORKER_SECRETS = {
+  "wrangler.jsonc": [
+    "BETTER_AUTH_SECRET",
+    "GOOGLE_CLIENT_ID",
+    "GOOGLE_CLIENT_SECRET",
+    "GEMINI_API_KEY",
+    "LLM_CACHE_ENCRYPTION_KEYS",
+    "API_AUTH_TOKEN",
+  ],
+  "wrangler.api.jsonc": [
+    "BETTER_AUTH_SECRET",
+    "GOOGLE_CLIENT_ID",
+    "GOOGLE_CLIENT_SECRET",
+    "API_AUTH_TOKEN",
+  ],
+  "wrangler.doc.jsonc": ["GEMINI_API_KEY"],
+  "wrangler.ai.jsonc": ["GEMINI_API_KEY", "LLM_CACHE_ENCRYPTION_KEYS"],
+  "wrangler.deep-search.jsonc": ["GEMINI_API_KEY"],
+  "wrangler.guideline.jsonc": ["API_AUTH_TOKEN"],
+  "wrangler.payments.jsonc": ["PAYMENT_PROVIDER_KEY", "PAYMENT_WEBHOOK_SECRET"],
+  "wrangler.notifications.jsonc": [],
+  "wrangler.analytics-cost.jsonc": [
+    "ANALYTICS_API_TOKEN",
+    "ALERTS_WEBHOOK_URL",
+  ],
+  "wrangler.analytics-stream.jsonc": [
+    "ANALYTICS_API_TOKEN",
+    "ALERTS_WEBHOOK_URL",
+  ],
+  "wrangler.analytics-doc-ingestion.jsonc": [
+    "ANALYTICS_API_TOKEN",
+    "ALERTS_WEBHOOK_URL",
+  ],
+};
+
 async function main() {
   const { env, dryRun } = parseArgs(process.argv.slice(2));
 
@@ -220,12 +259,35 @@ async function main() {
     );
   }
 
+  console.log("\n🔐 Pushing secrets to workers...\n");
+
+  let totalPushed = 0;
   for (const config of wranglerConfigs) {
-    for (const entry of secrets) {
-      const value = devVars.get(entry.name);
-      await pushSecret(entry.name, value, env, config, dryRun);
+    const workerSecrets = WORKER_SECRETS[config] ?? [];
+
+    if (workerSecrets.length === 0) {
+      console.log(`⏭️  Skipping ${config} (no secrets required)\n`);
+      continue;
     }
+
+    console.log(`📦 ${config} (${workerSecrets.length} secrets)`);
+
+    for (const secretName of workerSecrets) {
+      const value = devVars.get(secretName);
+      if (!value) {
+        console.warn(`   ⚠️  Skipping ${secretName} (not found in .dev.vars)`);
+        continue;
+      }
+      await pushSecret(secretName, value, env, config, dryRun);
+      totalPushed++;
+    }
+
+    console.log("");
   }
+
+  console.log(
+    `\n✅ Successfully pushed ${totalPushed} secret${totalPushed !== 1 ? "s" : ""} across ${wranglerConfigs.length} worker${wranglerConfigs.length !== 1 ? "s" : ""}`,
+  );
 }
 
 main().catch((error) => {

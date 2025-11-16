@@ -60,6 +60,7 @@ export function DeepSearchReportViewer({
 
   const completedRounds = rounds.length;
   const totalRounds = report.totalRounds || 3;
+  const currentRound = report.currentRound || 0;
   const progressValue =
     totalRounds > 0 ? Math.min((completedRounds / totalRounds) * 100, 100) : 0;
   const awaitingFinalReport =
@@ -69,6 +70,35 @@ export function DeepSearchReportViewer({
   )
     ? (report.status as StatusBadgeProps["status"])
     : "pending";
+
+  // Generate detailed status message
+  const getStatusMessage = () => {
+    if (report.status === "completed") {
+      return t?.reportViewer.status?.completed ?? "Completed";
+    }
+    if (report.status === "failed") {
+      return t?.reportViewer.status?.failed ?? "Failed";
+    }
+    if (report.status === "queued") {
+      return "Queued";
+    }
+    if (report.status === "processing") {
+      if (currentRound === 1) {
+        return "Round 1: Landscape Scan (Broad)";
+      }
+      if (currentRound === 2) {
+        return "Round 2: Deep Dive";
+      }
+      if (currentRound === 3) {
+        return "Round 3: Validation";
+      }
+      if (currentRound > totalRounds) {
+        return "Generating final report...";
+      }
+      return t?.reportViewer.status?.researching ?? "Researching";
+    }
+    return t?.reportViewer.status?.researching ?? "Researching";
+  };
 
   return (
     <div className="space-y-6">
@@ -90,11 +120,7 @@ export function DeepSearchReportViewer({
                   report.status === "processing" || report.status === "queued"
                 }
               >
-                {report.status === "completed"
-                  ? (t?.reportViewer.status?.completed ?? "Completed")
-                  : report.status === "failed"
-                    ? (t?.reportViewer.status?.failed ?? "Failed")
-                    : (t?.reportViewer.status?.researching ?? "Researching")}
+                {getStatusMessage()}
               </StatusBadge>
               <Badge variant="outline">
                 <SparklesIcon className="mr-1 size-3.5" aria-hidden />
