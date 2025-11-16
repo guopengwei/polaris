@@ -215,7 +215,13 @@ const WORKER_SECRETS = {
   "wrangler.deep-search.jsonc": ["GEMINI_API_KEY"],
   "wrangler.guideline.jsonc": ["API_AUTH_TOKEN"],
   "wrangler.payments.jsonc": ["PAYMENT_PROVIDER_KEY", "PAYMENT_WEBHOOK_SECRET"],
-  "wrangler.notifications.jsonc": [],
+  "wrangler.notifications.jsonc": [
+    "BETTER_AUTH_SECRET",
+    "GOOGLE_CLIENT_ID",
+    "GOOGLE_CLIENT_SECRET",
+    "GEMINI_API_KEY",
+    "LLM_CACHE_ENCRYPTION_KEYS",
+  ],
   "wrangler.analytics-cost.jsonc": [
     "ANALYTICS_API_TOKEN",
     "ALERTS_WEBHOOK_URL",
