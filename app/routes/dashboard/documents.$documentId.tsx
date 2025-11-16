@@ -1429,8 +1429,7 @@ function JobHistory({ jobs }: { jobs: DocumentDetailData["jobs"] }) {
     status: string,
     currentStage?: string | null,
   ): string => {
-    if (status === "completed")
-      return t.jobStatus?.completed ?? "Completed";
+    if (status === "completed") return t.jobStatus?.completed ?? "Completed";
     if (status === "failed") return t.jobStatus?.failed ?? "Failed";
     if (status === "canceled") return t.jobStatus?.canceled ?? "Canceled";
     if (status === "needs_manual_review")

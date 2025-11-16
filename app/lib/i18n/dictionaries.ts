@@ -1360,6 +1360,207 @@ export type TranslationDictionary = {
   };
 };
 
+// Deep Search localized sections (reused inside vi/ar dashboard to keep file maintainable)
+const deepSearchVi = {
+  breadcrumb: "Tìm kiếm chuyên sâu",
+  pageTitle: "Nghiên cứu chuyên sâu",
+  pageDescription:
+    "Chạy quy trình lặp lại Gemini + Google Search để phát hiện các lựa chọn điều trị mới, bằng chứng lâm sàng và trích dẫn được điều chỉnh theo hồ sơ của bạn.",
+  newSearch: {
+    label: "Bạn muốn chúng tôi nghiên cứu điều gì?",
+    title: "Bắt đầu tìm kiếm mới",
+    description:
+      "Mô tả câu hỏi lâm sàng hoặc quyết định điều trị bạn đang cân nhắc.",
+    placeholder:
+      "Ví dụ: Khảo sát liệu pháp nhắm trúng đích và chiến lược phối hợp cho ung thư vú di căn ER+/HER2- sau khi tiến triển trên ức chế CDK4/6.",
+    button: "Bắt đầu tìm kiếm chuyên sâu",
+    buttonLoading: "Đang khởi chạy tìm kiếm…",
+    helper:
+      "Chúng tôi sẽ chạy 3 vòng deep search với Gemini và nền tảng Google Search: bắt đầu rộng, đi sâu vào hướng hứa hẹn, rồi kiểm chứng bằng ca bệnh và thử nghiệm lâm sàng.",
+    badges: {
+      geminiWithSearch: "Gemini 2.5 + Google Search",
+      rounds: "Số vòng: 3",
+      references: "Tài liệu tham khảo: trích dẫn nội tuyến + nguồn tuyển chọn",
+    },
+    toastSuccess: "Đã đưa vào hàng đợi. Chúng tôi sẽ thông báo khi hoàn tất.",
+    toastError: "Không thể bắt đầu tìm kiếm. Vui lòng thử lại.",
+  },
+  previousSearches: {
+    title: "Tìm kiếm trước đây",
+    description:
+      "Chọn một báo cáo để xem đầy đủ kết quả, chi tiết từng vòng và tài liệu tham khảo.",
+    empty: "Chưa có tìm kiếm nào. Hãy bắt đầu ở phía trên.",
+  },
+  reportViewer: {
+    disclaimer:
+      "Deep Search hiện chạy ba vòng nghiên cứu tự động. Kết quả không thay thế cho tư vấn y khoa.",
+    emptyTitle: "Báo cáo tìm kiếm chuyên sâu",
+    emptyDescription: "Chọn một tìm kiếm trước để xem kết quả.",
+    emptyHelper:
+      "Bắt đầu tìm kiếm mới để tạo báo cáo nghiên cứu phù hợp, có trích dẫn nội tuyến.",
+    headerTitle: "Gemini Deep Search",
+    status: {
+      completed: "Hoàn tất",
+      failed: "Thất bại",
+      researching: "Đang nghiên cứu",
+      queued: "Đang xếp hàng",
+      round1: "Vòng 1: Quét tổng quan (rộng)",
+      round2: "Vòng 2: Đào sâu",
+      round3: "Vòng 3: Kiểm chứng",
+      generating: "Đang tạo báo cáo cuối…",
+    },
+    progressLabel: "Tiến độ theo vòng",
+    patientContext: {
+      title: "Ngữ cảnh bệnh nhân",
+      description:
+        "Ảnh chụp nhanh + dấu ấn sinh học được chia sẻ cho tác vụ nghiên cứu.",
+      contextTitle: "Ảnh chụp ngữ cảnh",
+      contextEmpty: "Chưa có ảnh chụp ngữ cảnh.",
+      biomarkerTitle: "Tóm tắt dấu ấn sinh học",
+      biomarkerEmpty: "Chưa có dữ liệu dấu ấn sinh học.",
+    },
+    rounds: {
+      title: "Các vòng nghiên cứu",
+      description:
+        "Mỗi vòng xây trên vòng trước để tìm ra bằng chứng chất lượng cao hơn.",
+      awaitingFirst: "Đang chờ kết quả vòng đầu…",
+      queuedTemplate: "Còn {count} vòng đang chờ.",
+      badgeTemplate: "Vòng {n}",
+      inProgress: "Đang tiến hành",
+      toggleDetails: "Hiện/ẩn chi tiết vòng",
+      queryPrefix: "Truy vấn:",
+      keyFindings: "Phát hiện chính",
+      recommendationsTitle: "Bước tiếp theo gợi ý",
+    },
+    mainReport: {
+      title: "Báo cáo chính",
+      description:
+        "Tệp Markdown được tạo sau khi hoàn tất tất cả các vòng, kèm trích dẫn nội tuyến.",
+      pending: "Báo cáo cuối sẽ xuất hiện khi tất cả các vòng đã hoàn tất.",
+    },
+    references: {
+      title: "Tài liệu tham khảo",
+      description:
+        "Các trích dẫn nội tuyến tương ứng với danh sách nguồn bên dưới.",
+    },
+  },
+  reportCard: {
+    status: {
+      queued: "Đang chờ",
+      processing: "Đang xử lý",
+      completed: "Hoàn tất",
+      failed: "Thất bại",
+    },
+    inProgress: "Đang tiến hành",
+    citationsLabel: "trích dẫn",
+    readyLabel: "Báo cáo sẵn sàng",
+    roundProgressTemplate: "Tiến độ vòng {done} / {total}",
+  },
+  citations: {
+    empty: "Trích dẫn sẽ xuất hiện ở đây khi ít nhất một vòng hoàn tất.",
+    viewSource: "Xem nguồn",
+    publishedPrefix: "Xuất bản ",
+    accessedPrefix: "Truy cập ",
+  },
+} as const;
+
+const deepSearchAr = {
+  breadcrumb: "البحث المتعمّق",
+  pageTitle: "بحوث متعمّقة",
+  pageDescription:
+    "تشغيل سير عمل تكراري عبر Gemini وإسناده إلى بحث Google لاستخلاص خيارات علاج حديثة وأدلة سريرية واستشهادات متوافقة مع ملفك.",
+  newSearch: {
+    label: "ما الذي تريد منا البحث عنه؟",
+    title: "ابدأ بحثًا جديدًا",
+    description: "صِف السؤال السريري أو قرار العلاج الذي تستكشفه.",
+    placeholder:
+      "مثال: استكشاف العلاجات الموجّهة واستراتيجيات المزج لسرطان الثدي النقيلي ER+/HER2- بعد التقدّم على مثبّطات CDK4/6.",
+    button: "ابدأ البحث المتعمّق",
+    buttonLoading: "جارٍ بدء البحث…",
+    helper:
+      "سنُشغّل 3 جولات بحث متعمّق باستخدام Gemini مع إسناد إلى بحث Google: نبدأ على نطاق واسع، ثم نتعمّق في المسارات الواعدة، ثم نتحقق بدراسات حالات وتجارب سريرية.",
+    badges: {
+      geminiWithSearch: "Gemini 2.5 + بحث Google",
+      rounds: "الجولات: 3",
+      references: "المراجع: استشهادات داخل النص + مصادر مُنتقاة",
+    },
+    toastSuccess: "تم وضع البحث المتعمّق في قائمة الانتظار. سنبلغك عند اكتماله.",
+    toastError: "تعذّر بدء البحث المتعمّق. حاول مرة أخرى.",
+  },
+  previousSearches: {
+    title: "عمليات البحث السابقة",
+    description: "اختر تقريرًا لعرض النتائج الكاملة وتفصيل الجولات والمراجع.",
+    empty: "لا توجد عمليات بحث بعد. ابدأ أول بحث متعمّق أعلاه.",
+  },
+  reportViewer: {
+    disclaimer:
+      "يعمل البحث المتعمّق حاليًا عبر ثلاث جولات آلية. النتائج ليست بديلًا عن المشورة الطبية.",
+    emptyTitle: "تقرير البحث المتعمّق",
+    emptyDescription: "اختر عملية بحث سابقة لمراجعة النتائج.",
+    emptyHelper: "ابدأ بحثًا جديدًا لإنتاج تقرير مُخصص يتضمن استشهادات داخل النص.",
+    headerTitle: "Gemini البحث المتعمّق",
+    status: {
+      completed: "مكتمل",
+      failed: "فشل",
+      researching: "جارٍ البحث",
+      queued: "قيد الانتظار",
+      round1: "الجولة 1: مسح المشهد (واسع)",
+      round2: "الجولة 2: تعمّق",
+      round3: "الجولة 3: تحقّق",
+      generating: "جارٍ إنشاء التقرير النهائي…",
+    },
+    progressLabel: "تقدّم الجولات",
+    patientContext: {
+      title: "سياق المريض",
+      description: "لقطة + مؤشرات حيوية تمت مشاركتها مع خدمة البحث.",
+      contextTitle: "لقطة السياق",
+      contextEmpty: "لا تتوفر لقطة سياق.",
+      biomarkerTitle: "ملخّص المؤشرات الحيوية",
+      biomarkerEmpty: "لا توجد بيانات مؤشرات حيوية.",
+    },
+    rounds: {
+      title: "جولات البحث",
+      description: "كل جولة تبني على سابقتها لإبراز أدلة أعلى جودة.",
+      awaitingFirst: "بانتظار نتائج الجولة الأولى…",
+      queuedTemplate: "لا تزال {count} جولة في قائمة الانتظار.",
+      badgeTemplate: "الجولة {n}",
+      inProgress: "قيد التنفيذ",
+      toggleDetails: "إظهار/إخفاء تفاصيل الجولة",
+      queryPrefix: "الاستعلام:",
+      keyFindings: "أهم النتائج",
+      recommendationsTitle: "الخطوات التالية المقترحة",
+    },
+    mainReport: {
+      title: "التقرير الرئيسي",
+      description:
+        "تصدير بصيغة Markdown يُنشأ بعد اكتمال جميع الجولات، مع استشهادات داخل النص.",
+      pending: "سيظهر التقرير النهائي عند اكتمال جميع الجولات.",
+    },
+    references: {
+      title: "المراجع",
+      description: "تتطابق الاستشهادات داخل النص مع قائمة المصادر أدناه.",
+    },
+  },
+  reportCard: {
+    status: {
+      queued: "قيد الانتظار",
+      processing: "جارٍ المعالجة",
+      completed: "مكتمل",
+      failed: "فشل",
+    },
+    inProgress: "قيد التنفيذ",
+    citationsLabel: "استشهادات",
+    readyLabel: "التقرير جاهز",
+    roundProgressTemplate: "تقدّم الجولات {done} / {total}",
+  },
+  citations: {
+    empty: "ستظهر الاستشهادات هنا عند اكتمال جولة واحدة على الأقل.",
+    viewSource: "عرض المصدر",
+    publishedPrefix: "نُشر: ",
+    accessedPrefix: "تم الاطلاع: ",
+  },
+} as const;
+
 export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
   en: {
     languageName: "English",
@@ -5521,7 +5722,8 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
           badges: {
             geminiWithSearch: "Gemini 2.5 + Google Search",
             rounds: "Tours : 3",
-            references: "Références : citations en ligne + sources sélectionnées",
+            references:
+              "Références : citations en ligne + sources sélectionnées",
           },
           toastSuccess:
             "Recherche approfondie mise en file d'attente. Nous vous informerons lorsqu'elle sera terminée.",
@@ -11883,6 +12085,11 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
             completed: "เสร็จสิ้น",
             failed: "ล้มเหลว",
             researching: "กำลังค้นหา",
+            queued: "อยู่ในคิว",
+            round1: "รอบ 1: สำรวจภาพรวม (กว้าง)",
+            round2: "รอบ 2: เจาะลึก",
+            round3: "รอบ 3: ตรวจสอบความถูกต้อง",
+            generating: "กำลังสร้างรายงานสุดท้าย…",
           },
           progressLabel: "ความคืบหน้าของรอบ",
           patientContext: {
@@ -15461,6 +15668,7 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
       reviewTimeline: "Xem lại dòng thời gian",
       inviteSupportTeam: "Mời thành viên nhóm hỗ trợ",
       greeting: "Chào, {preferredName}!",
+      deepSearch: deepSearchVi,
       overview: {
         title: "Bảng điều khiển của bạn",
         breadcrumb: "Tổng quan",
@@ -16774,6 +16982,7 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
       reviewTimeline: "مراجعة الخط الزمني",
       inviteSupportTeam: "دعوة عضو فريق الدعم",
       greeting: "مرحباً، {preferredName}!",
+      deepSearch: deepSearchAr,
       overview: {
         title: "لوحة التحكم الخاصة بك",
         breadcrumb: "نظرة عامة",

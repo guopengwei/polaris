@@ -537,9 +537,7 @@ function GuidelineAnalysisCard({
         return t.card.status?.loadingContext ?? "Loading Patient Context...";
       }
       if (analysis.currentStage === "analyzing_compliance") {
-        return (
-          t.card.status?.analyzingCompliance ?? "Analyzing Compliance..."
-        );
+        return t.card.status?.analyzingCompliance ?? "Analyzing Compliance...";
       }
       return t.card.status?.pending ?? "Pending...";
     }
