@@ -26,6 +26,7 @@ import {
   todo,
   user,
 } from "~/lib/database/schema";
+import { env as appEnv } from "~/lib/env.server";
 import { useTranslations } from "~/lib/i18n/context";
 import { formatDate } from "~/lib/utils";
 import { todoSchema } from "~/lib/validations/todo";
@@ -168,7 +169,7 @@ export async function action({ request, context: _context }: Route.ActionArgs) {
           category: (submission.value.category || "other").replace("_", " "),
           notes: submission.value.notes || undefined,
           createdByName: currentUser.name,
-          todosUrl: `${process.env.PUBLIC_URL || "https://app.polaris.health"}/todos`,
+          todosUrl: `${appEnv.APP_BASE_URL}/todos`,
           todoId,
         };
 

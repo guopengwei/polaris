@@ -2,6 +2,7 @@ import { and, desc, eq, isNull } from "drizzle-orm";
 import { data } from "react-router";
 import { db } from "~/lib/database/db.server";
 import { emailNotifications, todo, user } from "~/lib/database/schema";
+import { env as appEnv } from "~/lib/env.server";
 import { assertPatientAccess } from "~/lib/services/patient-access.server";
 import { todoSchema } from "~/lib/validations/todo";
 import { requireUser } from "~/middlewares/auth-guard";
@@ -196,7 +197,7 @@ async function handleCreate(
       category: (category || "other").replace("_", " "),
       notes: notes || undefined,
       createdByName: creatorName,
-      todosUrl: `${process.env.PUBLIC_URL || "https://app.polaris.health"}/todos`,
+      todosUrl: `${appEnv.APP_BASE_URL}/todos`,
       todoId,
     };
 

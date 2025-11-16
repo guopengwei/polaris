@@ -77,6 +77,7 @@
   // Secrets (BETTER_AUTH_SECRET, API_AUTH_TOKEN, GEMINI_API_KEY, etc.) are managed
   // via `.dev.vars` + `wrangler secret put` - see scripts/env/push-secrets.mjs
   "vars": {
+    "APP_BASE_URL": "https://polaris.dpath.ai",
     "ENVIRONMENT": "production",
     "BETTER_AUTH_URL": "https://polaris.dpath.ai",
     "ALLOWED_ORIGINS": "https://polaris.dpath.ai",

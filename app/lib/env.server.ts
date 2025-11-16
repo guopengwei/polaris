@@ -10,6 +10,8 @@ const serverEnvSchema = z.object({
   // Better Auth
   BETTER_AUTH_SECRET: z.string().min(1),
   BETTER_AUTH_URL: z.string().min(1),
+  // Dedicated application base URL (emails/links)
+  APP_BASE_URL: z.string().url().optional(),
   GOOGLE_CLIENT_ID: z.string().min(1),
   GOOGLE_CLIENT_SECRET: z.string().min(1),
 
@@ -75,8 +77,11 @@ export const env = (() => {
     throw new Error("Invalid environment variables");
   }
 
-  const validatedData = parsed.data;
-  Object.freeze(validatedData); // Ensure immutability
+  const base = parsed.data.APP_BASE_URL ?? parsed.data.BETTER_AUTH_URL;
+  const validatedData = Object.freeze({
+    ...parsed.data,
+    APP_BASE_URL: base,
+  } as const);
 
   // Only log in development for better production security
   if (validatedData.ENVIRONMENT === "development") {

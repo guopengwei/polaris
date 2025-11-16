@@ -10,6 +10,7 @@ import {
   todo,
   user,
 } from "~/lib/database/schema";
+import { env as appEnv } from "~/lib/env.server";
 
 interface TodoReminderData {
   todoId: string;
@@ -165,7 +166,8 @@ async function queueTodoReminderEmail(
     priorityColor: PRIORITY_COLORS[todoData.priority] || PRIORITY_COLORS.normal,
     category: todoData.category.replace("_", " "),
     notes: todoData.notes,
-    todosUrl: `${process.env.PUBLIC_URL || "https://app.polaris.health"}/todos`,
+    // Use dedicated app base URL from validated Cloudflare bindings
+    todosUrl: `${appEnv.APP_BASE_URL}/todos`,
     todoId: todoData.todoId,
   };
 
