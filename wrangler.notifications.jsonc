@@ -38,6 +38,7 @@
     "crons": ["*/15 * * * *"]
   },
   "vars": {
-    "ENVIRONMENT": "production"
+    "ENVIRONMENT": "production",
+    "APP_BASE_URL": "https://polaris.dpath.ai"
   }
 }

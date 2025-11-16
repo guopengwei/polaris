@@ -1,5 +1,5 @@
 import type { MiddlewareFunction, RouterContextProvider } from "react-router";
-import { createContext, href, redirect } from "react-router";
+import { createContext, data, href, redirect } from "react-router";
 import { type AuthServerSession, serverAuth } from "~/lib/auth/auth.server";
 import { env as appEnv } from "~/lib/env.server";
 
@@ -30,11 +30,13 @@ export async function requireUser(
 ): Promise<NonNullable<AuthServerSession>> {
   const session = await getCurrentSession(headers);
   if (!session) {
-    throw new Error(
-      "requireUser() called but no authenticated user found. " +
-        "This indicates a programming error - make sure you're using " +
-        "requireAuth middleware on this route!",
-    );
+    // Heuristic: if the client expects HTML, assume a navigation and
+    // redirect to the sign-in page; otherwise signal API-style 401.
+    const accept = headers.get("accept") || "";
+    if (/\btext\/html\b/.test(accept)) {
+      throw redirect(href("/auth/sign-in"));
+    }
+    throw data({ error: "Unauthorized" }, { status: 401 });
   }
   return session;
 }

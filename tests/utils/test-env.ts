@@ -183,14 +183,18 @@ async function applyMigrations(db: SqlJsD1Database) {
   const ordered: string[] = [];
   if (numbered.length > 0) {
     // 0000 base
-    ordered.push(numbered[0]!);
+    const [base, ...rest] = numbered; // avoid non-null assertion by destructuring
+    if (base === undefined) {
+      throw new Error("Expected at least one numbered migration");
+    }
+    ordered.push(base);
     // schema-updates should come right after base to satisfy later ALTER statements
     if (schemaUpdatesIndex !== -1) {
       ordered.push("schema-updates.sql");
       others.splice(schemaUpdatesIndex, 1);
     }
     // rest of numbered
-    ordered.push(...numbered.slice(1));
+    ordered.push(...rest);
   } else {
     // Fallback: no numbered files, just apply others
     if (schemaUpdatesIndex !== -1) {
