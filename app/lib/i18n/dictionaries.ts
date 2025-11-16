@@ -452,6 +452,18 @@ export type TranslationDictionary = {
         documentTypePlaceholder: string;
         saveChanges: string;
         retryIngestion: string;
+        jobStatus?: {
+          completed: string;
+          failed: string;
+          canceled: string;
+          needsManualReview: string;
+          queued: string;
+          processing: string;
+          contentIngestion: string;
+          geminiExtraction: string;
+          structuredExtraction: string;
+          entityPersistence: string;
+        };
         requeuing: string;
         retryIngestionDescription: string;
         returnToStandardPriority: string;
@@ -1208,7 +1220,16 @@ export type TranslationDictionary = {
         emptyDescription?: string;
         emptyHelper?: string;
         headerTitle?: string;
-        status?: { completed: string; failed: string; researching: string };
+        status?: {
+          completed: string;
+          failed: string;
+          researching: string;
+          queued: string;
+          round1: string;
+          round2: string;
+          round3: string;
+          generating: string;
+        };
         progressLabel?: string;
         patientContext?: {
           title: string;
@@ -1326,6 +1347,13 @@ export type TranslationDictionary = {
           education: string;
         };
         statusPending: string;
+        status?: {
+          analysisFailed: string;
+          initializing: string;
+          loadingContext: string;
+          analyzingCompliance: string;
+          pending: string;
+        };
         alignmentScore: string;
       };
     };
@@ -1883,6 +1911,18 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
           documentTypePlaceholder: "Lab result, imaging, referral…",
           saveChanges: "Save changes",
           retryIngestion: "Retry ingestion",
+          jobStatus: {
+            completed: "Completed",
+            failed: "Failed",
+            canceled: "Canceled",
+            needsManualReview: "Manual Review",
+            queued: "Queued",
+            processing: "Processing...",
+            contentIngestion: "Content Ingestion...",
+            geminiExtraction: "Gemini Extraction...",
+            structuredExtraction: "Structured Extraction...",
+            entityPersistence: "Entity Persistence...",
+          },
           requeuing: "Re-queuing…",
           retryIngestionDescription:
             "Re-sends this document to the ingestion queue. Use if it is stuck in processing or recently failed.",
@@ -2377,6 +2417,11 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
             completed: "Completed",
             failed: "Failed",
             researching: "Researching",
+            queued: "Queued",
+            round1: "Round 1: Landscape Scan (Broad)",
+            round2: "Round 2: Deep Dive",
+            round3: "Round 3: Validation",
+            generating: "Generating final report...",
           },
           progressLabel: "Round progress",
           patientContext: {
@@ -2494,6 +2539,13 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
             education: "Education",
           },
           statusPending: "status pending",
+          status: {
+            analysisFailed: "Analysis Failed",
+            initializing: "Initializing...",
+            loadingContext: "Loading Patient Context...",
+            analyzingCompliance: "Analyzing Compliance...",
+            pending: "Pending...",
+          },
           alignmentScore: "Alignment Score: {score} / 100",
         },
       },

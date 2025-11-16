@@ -527,19 +527,21 @@ function GuidelineAnalysisCard({
       return analysis.overallAssessment ?? t.card.statusPending;
     }
     if (analysis.status === "failed") {
-      return "Analysis Failed";
+      return t.card.status?.analysisFailed ?? "Analysis Failed";
     }
     if (analysis.status === "pending") {
       if (analysis.currentStage === "initializing") {
-        return "Initializing...";
+        return t.card.status?.initializing ?? "Initializing...";
       }
       if (analysis.currentStage === "loading_context") {
-        return "Loading Patient Context...";
+        return t.card.status?.loadingContext ?? "Loading Patient Context...";
       }
       if (analysis.currentStage === "analyzing_compliance") {
-        return "Analyzing Compliance...";
+        return (
+          t.card.status?.analyzingCompliance ?? "Analyzing Compliance..."
+        );
       }
-      return "Pending...";
+      return t.card.status?.pending ?? "Pending...";
     }
     return analysis.overallAssessment ?? t.card.statusPending;
   };

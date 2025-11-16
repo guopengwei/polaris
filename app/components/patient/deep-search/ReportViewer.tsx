@@ -83,20 +83,24 @@ export function DeepSearchReportViewer({
       return t?.reportViewer.status?.failed ?? "Failed";
     }
     if (report.status === "queued") {
-      return "Queued";
+      return t?.reportViewer.status?.queued ?? "Queued";
     }
     if (report.status === "processing") {
       if (currentRound === 1) {
-        return "Round 1: Landscape Scan (Broad)";
+        return (
+          t?.reportViewer.status?.round1 ?? "Round 1: Landscape Scan (Broad)"
+        );
       }
       if (currentRound === 2) {
-        return "Round 2: Deep Dive";
+        return t?.reportViewer.status?.round2 ?? "Round 2: Deep Dive";
       }
       if (currentRound === 3) {
-        return "Round 3: Validation";
+        return t?.reportViewer.status?.round3 ?? "Round 3: Validation";
       }
       if (currentRound > totalRounds) {
-        return "Generating final report...";
+        return (
+          t?.reportViewer.status?.generating ?? "Generating final report..."
+        );
       }
       return t?.reportViewer.status?.researching ?? "Researching";
     }
