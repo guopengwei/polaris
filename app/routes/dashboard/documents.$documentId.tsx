@@ -85,23 +85,6 @@ type DocumentDetailData = Exclude<DocumentDetail, null>;
 
 import { useTranslations } from "~/lib/i18n/context";
 
-function formatJobStatus(status: string, currentStage?: string | null): string {
-  if (status === "completed") return "Completed";
-  if (status === "failed") return "Failed";
-  if (status === "canceled") return "Canceled";
-  if (status === "needs_manual_review") return "Manual Review";
-  if (status === "queued") return "Queued";
-  if (status === "processing") {
-    if (currentStage === "content_ingestion") return "Content Ingestion...";
-    if (currentStage === "gemini_extraction") return "Gemini Extraction...";
-    if (currentStage === "structured_extraction")
-      return "Structured Extraction...";
-    if (currentStage === "entity_persistence") return "Entity Persistence...";
-    return "Processing...";
-  }
-  return status;
-}
-
 export const meta: Route.MetaFunction = ({ data: loaderData }) => {
   const detail = loaderData as DocumentDetail | undefined;
   const title = detail?.document?.title ?? "Document";
@@ -1441,6 +1424,32 @@ function InsightCard({ insight }: { insight: DocumentDetailData["insight"] }) {
 
 function JobHistory({ jobs }: { jobs: DocumentDetailData["jobs"] }) {
   const { detail: t } = useTranslations().dashboard.documents;
+
+  const formatJobStatus = (
+    status: string,
+    currentStage?: string | null,
+  ): string => {
+    if (status === "completed")
+      return t.jobStatus?.completed ?? "Completed";
+    if (status === "failed") return t.jobStatus?.failed ?? "Failed";
+    if (status === "canceled") return t.jobStatus?.canceled ?? "Canceled";
+    if (status === "needs_manual_review")
+      return t.jobStatus?.needsManualReview ?? "Manual Review";
+    if (status === "queued") return t.jobStatus?.queued ?? "Queued";
+    if (status === "processing") {
+      if (currentStage === "content_ingestion")
+        return t.jobStatus?.contentIngestion ?? "Content Ingestion...";
+      if (currentStage === "gemini_extraction")
+        return t.jobStatus?.geminiExtraction ?? "Gemini Extraction...";
+      if (currentStage === "structured_extraction")
+        return t.jobStatus?.structuredExtraction ?? "Structured Extraction...";
+      if (currentStage === "entity_persistence")
+        return t.jobStatus?.entityPersistence ?? "Entity Persistence...";
+      return t.jobStatus?.processing ?? "Processing...";
+    }
+    return status;
+  };
+
   return (
     <Card className="h-full">
       <CardHeader>

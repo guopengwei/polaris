@@ -242,7 +242,7 @@ function clampRounds(value: number | undefined): number {
   if (!value || Number.isNaN(value)) {
     return 3;
   }
-  return Math.min(Math.max(Math.round(value), 1), 3);
+  return Math.min(Math.max(Math.round(value), 1), 5);
 }
 
 function resolveRoundIntent(roundNumber: number): RoundIntent {
