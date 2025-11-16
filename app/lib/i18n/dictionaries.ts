@@ -5502,16 +5502,124 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
           },
         },
       },
-      guidelines: {
-        breadcrumb: "Guidelines",
-        pageTitle: "Guideline Analysis",
+      deepSearch: {
+        breadcrumb: "Recherche approfondie",
+        pageTitle: "Recherche approfondie",
         pageDescription:
-          "Polaris translates established clinical guidelines (from sources like NCCN) into actionable scorecards. This helps you see how your care plan aligns and where you might need to follow up with your doctor.",
-        empty: {
-          title: "Ready for Your Guideline Analysis",
+          "Exécutez un flux de travail itératif Gemini + Google Search pour découvrir de nouvelles options de traitement, des preuves cliniques et des citations adaptées à votre profil.",
+        newSearch: {
+          label: "Que devons-nous rechercher ?",
+          title: "Lancer une nouvelle recherche",
           description:
-            "As you add more health records, Polaris will compare your care plan against established clinical guidelines and show you how it aligns.",
-          cta: "Upload documents",
+            "Décrivez la question clinique ou la décision que vous explorez.",
+          placeholder:
+            "Exemple : Enquêter sur les thérapies ciblées et les stratégies de combinaison pour le cancer du sein métastatique ER+/HER2- après progression sous CDK4/6.",
+          button: "Lancer la recherche approfondie",
+          buttonLoading: "Lancement de la recherche approfondie…",
+          helper:
+            "Nous effectuerons une recherche approfondie Gemini en 3 tours avec Google Search : commencer large, approfondir les pistes prometteuses, puis valider avec des études de cas et des essais.",
+          badges: {
+            geminiWithSearch: "Gemini 2.5 + Google Search",
+            rounds: "Tours : 3",
+            references: "Références : citations en ligne + sources sélectionnées",
+          },
+          toastSuccess:
+            "Recherche approfondie mise en file d'attente. Nous vous informerons lorsqu'elle sera terminée.",
+          toastError:
+            "Impossible de lancer la recherche approfondie. Veuillez réessayer.",
+        },
+        previousSearches: {
+          title: "Recherches précédentes",
+          description:
+            "Sélectionnez un rapport pour voir les résultats complets, la répartition par tour et les références.",
+          empty:
+            "Aucune recherche pour le moment. Lancez votre première recherche approfondie ci-dessus.",
+        },
+        reportViewer: {
+          disclaimer:
+            "La recherche approfondie effectue actuellement trois tours de recherche automatisés. Les résultats ne remplacent pas un avis médical.",
+          emptyTitle: "Rapport de recherche approfondie",
+          emptyDescription:
+            "Sélectionnez une recherche précédente pour consulter les résultats.",
+          emptyHelper:
+            "Lancez une nouvelle recherche approfondie pour générer un rapport de recherche personnalisé avec citations en ligne.",
+          headerTitle: "Recherche approfondie Gemini",
+          status: {
+            completed: "Terminé",
+            failed: "Échec",
+            researching: "Recherche en cours",
+            queued: "En file d'attente",
+            round1: "Tour 1 : Analyse du paysage (large)",
+            round2: "Tour 2 : Approfondissement",
+            round3: "Tour 3 : Validation",
+            generating: "Génération du rapport final…",
+          },
+          progressLabel: "Progression du tour",
+          patientContext: {
+            title: "Contexte du patient",
+            description:
+              "Instantané + biomarqueurs partagés avec l'assistant de recherche.",
+            contextTitle: "Instantané du contexte",
+            contextEmpty: "Aucun instantané de contexte disponible.",
+            biomarkerTitle: "Résumé des biomarqueurs",
+            biomarkerEmpty: "Aucune donnée de biomarqueur fournie.",
+          },
+          rounds: {
+            title: "Tours de recherche",
+            description:
+              "Chaque tour s'appuie sur le précédent pour faire remonter des preuves de meilleure qualité.",
+            awaitingFirst: "En attente des résultats du premier tour…",
+            queuedTemplate: "{count} tour(s) encore en file d'attente.",
+            badgeTemplate: "Tour {n}",
+            inProgress: "En cours",
+            toggleDetails: "Basculer les détails du tour",
+            queryPrefix: "Requête :",
+            keyFindings: "Constats clés",
+            recommendationsTitle: "Prochaines étapes suggérées",
+          },
+          mainReport: {
+            title: "Rapport principal",
+            description:
+              "Export Markdown généré après la fin de tous les tours. Inclut des citations en ligne.",
+            pending:
+              "Le rapport final apparaîtra une fois que tous les tours seront terminés.",
+          },
+          references: {
+            title: "Références",
+            description:
+              "Les citations en ligne renvoient à la liste des sources ci-dessous.",
+          },
+        },
+        reportCard: {
+          status: {
+            queued: "En file d'attente",
+            processing: "Traitement en cours",
+            completed: "Terminé",
+            failed: "Échec",
+          },
+          inProgress: "En cours",
+          citationsLabel: "citations",
+          readyLabel: "Rapport prêt",
+          roundProgressTemplate: "Progression du tour {done} / {total}",
+        },
+        citations: {
+          empty:
+            "Les citations apparaîtront ici une fois qu'au moins un tour sera terminé.",
+          viewSource: "Voir la source",
+          publishedPrefix: "Publié ",
+          accessedPrefix: "Consulté ",
+        },
+      },
+      guidelines: {
+        breadcrumb: "Lignes directrices",
+        pageTitle: "Analyse des lignes directrices",
+        pageDescription:
+          "Polaris traduit les lignes directrices cliniques établies (provenant de sources comme le NCCN) en tableaux de bord exploitables. Cela vous aide à voir comment votre plan de soins s'aligne et où vous pourriez avoir besoin de faire un suivi avec votre médecin.",
+        empty: {
+          title: "Analyse des lignes directrices en cours",
+          description:
+            "Nous comparons automatiquement vos thérapies documentées aux parcours NCCN dès que de nouveaux documents terminent leur traitement. Le téléchargement de dossiers supplémentaires affine les tableaux de bord.",
+          cta: "Ouvrir les documents",
         },
         secondOpinion: {
           title: "Deuxième avis IA",
@@ -5539,54 +5647,55 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
           },
         },
         header: {
-          badgePending: "insight pending",
-          updated: "Updated {time}",
-          ringAverageLabel: "Average Alignment",
-          ringAverageCaption: "Average score for all: {avg}/100",
-          aligned: "aligned",
-          partial: "partial progress",
-          needsAttention: "need attention",
+          badgePending: "aperçu en attente",
+          updated: "Mis à jour {time}",
+          ringAverageLabel: "Alignement moyen",
+          ringAverageCaption: "Score moyen pour tous : {avg}/100",
+          aligned: "aligné",
+          partial: "progrès partiel",
+          needsAttention: "nécessite attention",
         },
         howItWorks: {
-          title: "How This Analysis Works",
+          title: "Comment fonctionne cette analyse",
           description:
-            "We compare your documented therapies, biomarkers, and follow-up plans against the established clinical pathway for your condition. The scorecards highlight what’s on track, what’s partially complete, and which parts of the guideline may require a discussion with your doctor.",
+            "Nous comparons vos thérapies documentées, biomarqueurs et plans de suivi par rapport au parcours clinique établi pour votre condition. Les tableaux de bord mettent en évidence ce qui est sur la bonne voie, ce qui est partiellement terminé, et quelles parties de la ligne directrice peuvent nécessiter une discussion avec votre médecin.",
           badges: {
-            nccn: "NCCN-referenced",
-            sourced: "Document sourced",
-            readyToShare: "Ready to Share",
+            nccn: "Référencé NCCN",
+            sourced: "Source documentaire",
+            readyToShare: "Prêt à partager",
           },
           actions: {
-            askAssistant: "Ask the assistant",
-            askAssistantToastTitle: "Assistant ready",
+            askAssistant: "Demander à l'assistant",
+            askAssistantToastTitle: "Assistant prêt",
             askAssistantToastDesc:
-              "Tell the assistant which guideline to deep dive and it will draft talking points.",
-            reviewDocuments: "Review source documents",
-            restart: "Restart guideline analysis",
-            restartPending: "Restarting...",
-            restartToastTitle: "Restart requested",
+              "Indiquez à l'assistant quelle ligne directrice approfondir et il rédigera des points de discussion.",
+            reviewDocuments: "Examiner les documents sources",
+            restart: "Redémarrer l'analyse des lignes directrices",
+            restartPending: "Redémarrage...",
+            restartToastTitle: "Redémarrage demandé",
             restartToastDescription:
-              "We're rebuilding the NCCN scorecards. Refresh this page in a bit to see updated results.",
-            restartToastErrorTitle: "Restart failed",
+              "Nous reconstruisons les tableaux de bord NCCN. Actualisez cette page dans un instant pour voir les résultats mis à jour.",
+            restartToastErrorTitle: "Échec du redémarrage",
             restartToastErrorDescription:
-              "We couldn't restart the guideline analysis. Try again in a minute or contact support.",
+              "Nous n'avons pas pu redémarrer l'analyse des lignes directrices. Réessayez dans une minute ou contactez le support.",
             analyzeToastTitle: "Analyse des lignes directrices démarrée",
             analyzeToastDescription:
-              "Reconstruction de l’alignement NCCN en cours. Actualisez bientôt.",
+              "Reconstruction de l'alignement NCCN en cours. Actualisez bientôt.",
             analyzeToastErrorTitle: "Impossible de démarrer l'analyse",
             analyzeToastErrorDescription: "Réessayez ou contactez le support.",
           },
         },
         card: {
-          alignmentLabel: "Guideline Alignment",
-          updated: "Updated {time}",
+          alignmentLabel: "Alignement aux lignes directrices",
+          updated: "Mis à jour {time}",
+          noSummary: "Aucun résumé disponible.",
           sections: {
-            summary: "Summary",
-            recommendations: "Recommendations",
-            gaps: "Gaps to address",
-            education: "Education",
+            summary: "Résumé",
+            recommendations: "Recommandations",
+            gaps: "Lacunes à combler",
+            education: "Éducation",
           },
-          statusPending: "status pending",
+          statusPending: "statut en attente",
           status: {
             analysisFailed: "Échec de l'analyse",
             initializing: "Initialisation...",
@@ -5594,7 +5703,7 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
             analyzingCompliance: "Analyse de la conformité...",
             pending: "En attente...",
           },
-          alignmentScore: "Alignment Score: {score} / 100",
+          alignmentScore: "Score d'alignement : {score} / 100",
         },
       },
       marketplace: {
@@ -10201,11 +10310,11 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
           },
           statusPending: "status pending",
           status: {
-            analysisFailed: "Analisis gagal",
-            initializing: "Memulakan...",
-            loadingContext: "Memuatkan konteks pesakit...",
-            analyzingCompliance: "Menganalisis pematuhan...",
-            pending: "Tertangguh...",
+            analysisFailed: "분석 실패",
+            initializing: "초기화 중...",
+            loadingContext: "환자 컨텍스트 로드 중...",
+            analyzingCompliance: "규정 준수 분석 중...",
+            pending: "대기 중...",
           },
           alignmentScore: "Alignment Score: {score} / 100",
         },
@@ -10251,14 +10360,14 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
             "Mulakan carian mendalam baharu untuk menjana laporan tersuai dengan sitasi sebaris.",
           headerTitle: "Gemini Carian Mendalam",
           status: {
-            completed: "Selesai",
-            failed: "Gagal",
-            researching: "Sedang meneliti",
-            queued: "Dalam giliran",
-            round1: "Pusingan 1: Pengimbasan Landskap (Luas)",
-            round2: "Pusingan 2: Pendalaman",
-            round3: "Pusingan 3: Pengesahan",
-            generating: "Menjana laporan akhir...",
+            completed: "완료",
+            failed: "실패",
+            researching: "조사 중",
+            queued: "대기 중",
+            round1: "1라운드: 전체 스캔 (광범위)",
+            round2: "2라운드: 심층 분석",
+            round3: "3라운드: 검증",
+            generating: "최종 보고서 생성 중...",
           },
           progressLabel: "Kemajuan pusingan",
           patientContext: {
@@ -13224,9 +13333,14 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
             "Bắt đầu tìm kiếm chuyên sâu mới để tạo báo cáo nghiên cứu tùy chỉnh với trích dẫn nội tuyến.",
           headerTitle: "Gemini Tìm kiếm chuyên sâu",
           status: {
-            completed: "Hoàn tất",
-            failed: "Thất bại",
-            researching: "Đang nghiên cứu",
+            completed: "เสร็จสิ้น",
+            failed: "ล้มเหลว",
+            researching: "กำลังค้นหา",
+            queued: "อยู่ในคิว",
+            round1: "รอบที่ 1: การสแกนภาพรวม (กว้าง)",
+            round2: "รอบที่ 2: การวิเคราะห์เชิงลึก",
+            round3: "รอบที่ 3: การตรวจสอบ",
+            generating: "กำลังสร้างรายงานขั้นสุดท้าย...",
           },
           progressLabel: "Tiến độ vòng",
           patientContext: {
@@ -14599,6 +14713,13 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
             education: "Education",
           },
           statusPending: "status pending",
+          status: {
+            analysisFailed: "การวิเคราะห์ล้มเหลว",
+            initializing: "กำลังเริ่มต้น...",
+            loadingContext: "กำลังโหลดข้อมูลผู้ป่วย...",
+            analyzingCompliance: "กำลังวิเคราะห์การปฏิบัติตาม...",
+            pending: "รอดำเนินการ...",
+          },
           alignmentScore: "Alignment Score: {score} / 100",
         },
       },
@@ -14641,9 +14762,14 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
             "ابدأ بحثًا عميقًا جديدًا لإنشاء تقرير مخصّص مع اقتباسات مضمّنة.",
           headerTitle: "Gemini للبحث العميق",
           status: {
-            completed: "مكتمل",
-            failed: "فشل",
-            researching: "جارٍ البحث",
+            completed: "เสร็จสิ้น",
+            failed: "ล้มเหลว",
+            researching: "กำลังค้นหา",
+            queued: "อยู่ในคิว",
+            round1: "รอบที่ 1: การสแกนภาพรวม (กว้าง)",
+            round2: "รอบที่ 2: การวิเคราะห์เชิงลึก",
+            round3: "รอบที่ 3: การตรวจสอบ",
+            generating: "กำลังสร้างรายงานขั้นสุดท้าย...",
           },
           progressLabel: "تقدّم الجولة",
           patientContext: {
@@ -16007,6 +16133,13 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
             education: "Education",
           },
           statusPending: "status pending",
+          status: {
+            analysisFailed: "Phân tích thất bại",
+            initializing: "Đang khởi tạo...",
+            loadingContext: "Đang tải ngữ cảnh bệnh nhân...",
+            analyzingCompliance: "Đang phân tích tuân thủ...",
+            pending: "Đang chờ xử lý...",
+          },
           alignmentScore: "Alignment Score: {score} / 100",
         },
       },
@@ -17304,6 +17437,13 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
             education: "Education",
           },
           statusPending: "status pending",
+          status: {
+            analysisFailed: "فشل التحليل",
+            initializing: "جاري التهيئة...",
+            loadingContext: "جاري تحميل سياق المريض...",
+            analyzingCompliance: "جاري تحليل الامتثال...",
+            pending: "قيد الانتظار...",
+          },
           alignmentScore: "Alignment Score: {score} / 100",
         },
       },
