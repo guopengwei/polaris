@@ -167,12 +167,42 @@ function cleanSql(source: string) {
 }
 
 async function applyMigrations(db: SqlJsD1Database) {
-  const files = (await readdir(migrationsDir)).filter((file) =>
+  const all = (await readdir(migrationsDir)).filter((file) =>
     file.endsWith(".sql"),
   );
-  files.sort();
+  // Ensure a deterministic order that respects dependencies:
+  // - Run the base 0000_*.sql first
+  // - Then apply ad-hoc schema-updates.sql (adds new tables referenced by later ALTERs)
+  // - Finally, apply the remaining numbered migrations in ascending order
+  const numbered = all
+    .filter((f) => /^\d{4}_.+\.sql$/.test(f))
+    .sort((a, b) => a.localeCompare(b));
+  const others = all.filter((f) => !/^\d{4}_.+\.sql$/.test(f));
+  const schemaUpdatesIndex = others.indexOf("schema-updates.sql");
+
+  const ordered: string[] = [];
+  if (numbered.length > 0) {
+    // 0000 base
+    ordered.push(numbered[0]!);
+    // schema-updates should come right after base to satisfy later ALTER statements
+    if (schemaUpdatesIndex !== -1) {
+      ordered.push("schema-updates.sql");
+      others.splice(schemaUpdatesIndex, 1);
+    }
+    // rest of numbered
+    ordered.push(...numbered.slice(1));
+  } else {
+    // Fallback: no numbered files, just apply others
+    if (schemaUpdatesIndex !== -1) {
+      ordered.push("schema-updates.sql");
+      others.splice(schemaUpdatesIndex, 1);
+    }
+  }
+  // Any remaining non-numbered files last
+  ordered.push(...others.sort((a, b) => a.localeCompare(b)));
+
   await db.exec("PRAGMA foreign_keys = ON;");
-  for (const file of files) {
+  for (const file of ordered) {
     const contents = await readFile(path.join(migrationsDir, file), "utf8");
     const sql = cleanSql(contents).trim();
     if (sql.length === 0) continue;
