@@ -495,6 +495,7 @@ async function completeJob(
     .update(documentProcessingJobs)
     .set({
       status: "completed",
+      currentStage: "completed",
       attempts,
       completedAt: now,
       updatedAt: now,
@@ -735,6 +736,7 @@ async function processDocumentMessage(
     .update(documentProcessingJobs)
     .set({
       status: "processing",
+      currentStage: "content_ingestion",
       startedAt: now,
       updatedAt: now,
       attempts: sql`${documentProcessingJobs.attempts} + 1`,
@@ -760,6 +762,15 @@ async function processDocumentMessage(
       });
     }
 
+    // Stage: Gemini extraction
+    await db
+      .update(documentProcessingJobs)
+      .set({
+        currentStage: "gemini_extraction",
+        updatedAt: new Date(),
+      })
+      .where(eq(documentProcessingJobs.id, message.jobId));
+
     const ingestionStartedAt = Date.now();
     const ingestion = await ingestDocumentContent(
       env,
@@ -774,11 +785,21 @@ async function processDocumentMessage(
       extractionMethod: ingestion.extractionMethod,
       textual: Boolean(ingestion.markdown),
     });
+
     let structured: StructuredExtractionResult | null = null;
     if (!ingestion.needsManualReview) {
       const structuredInput =
         ingestion.markdown ?? ingestion.extractedText ?? "";
       if (structuredInput.trim().length > 0) {
+        // Stage: Structured extraction
+        await db
+          .update(documentProcessingJobs)
+          .set({
+            currentStage: "structured_extraction",
+            updatedAt: new Date(),
+          })
+          .where(eq(documentProcessingJobs.id, message.jobId));
+
         try {
           structured = await extractStructuredInsights({
             apiKey,
@@ -825,9 +846,20 @@ async function processDocumentMessage(
       latencyMs: resolveNumber(ingestion.extractionMetadata, "latencyMs"),
       sizeBytes: message.sizeBytes,
     });
+
     if (structured) {
+      // Stage: Entity persistence
+      await db
+        .update(documentProcessingJobs)
+        .set({
+          currentStage: "entity_persistence",
+          updatedAt: new Date(),
+        })
+        .where(eq(documentProcessingJobs.id, message.jobId));
+
       await persistStructuredData(db, message, structured, jobLogger);
     }
+
     await completeJob(env, message, job?.attempts ?? 1);
     if (ingestion.chunkManifest.length > 0) {
       await enqueueAiFollowUp(env, message, ingestion.chunkManifest, jobLogger);

@@ -1,0 +1,473 @@
+# Polaris Deployment & Environment Scripts
+
+This directory contains scripts for managing Polaris deployments and environment variables across all workers.
+
+## Environment Management Scripts
+
+### `env:generate`
+
+Generates `.dev.vars.example` from the manifest file.
+
+```bash
+pnpm env:generate
+```
+
+**Purpose:** Creates a template file with all required environment variables based on `config/env.manifest.json`.
+
+---
+
+### `env:check`
+
+Validates your `.dev.vars` file against the manifest.
+
+```bash
+pnpm env:check
+```
+
+**Purpose:** Ensures all required environment variables are present in your `.dev.vars` file.
+
+**Output:**
+- ✅ Success if all variables are present
+- ❌ Error listing missing variables
+- ⚠️ Warning for extra variables not in manifest
+
+---
+
+### `env:push`
+
+Pushes secrets to all workers (local/development environment).
+
+```bash
+pnpm env:push
+# or with dry-run
+pnpm env:push --dry-run
+```
+
+**Purpose:** Uploads secrets from `.dev.vars` to Cloudflare Workers. Only pushes secrets that each worker actually uses (optimized for efficiency).
+
+**Features:**
+- Worker-specific secret mapping (only pushes necessary secrets to each worker)
+- Automatic retry with exponential backoff
+- Validates all secrets exist before pushing
+- Dry-run mode for testing
+
+---
+
+### `env:push:staging`
+
+Pushes secrets to staging environment.
+
+```bash
+pnpm env:push:staging
+```
+
+**Purpose:** Same as `env:push` but targets the staging environment.
+
+---
+
+### `env:push:production`
+
+Pushes secrets to production environment.
+
+```bash
+pnpm env:push:production
+```
+
+**Purpose:** Same as `env:push` but targets the production environment.
+
+**⚠️ Warning:** Use with caution. Always verify secrets in `.dev.vars` before pushing to production.
+
+---
+
+### `env:cleanup`
+
+Scans all workers for unused secrets (dry-run mode).
+
+```bash
+pnpm env:cleanup
+```
+
+**Purpose:** Identifies secrets that are no longer needed by workers based on the manifest and worker-specific secret mappings.
+
+**Output:**
+- Lists all unused secrets across all workers
+- Shows expected vs actual secret counts per worker
+- Does not delete anything (dry-run mode)
+
+---
+
+### `env:cleanup:confirm`
+
+Removes unused secrets from all workers.
+
+```bash
+pnpm env:cleanup:confirm
+```
+
+**Purpose:** Actually deletes unused secrets identified by the cleanup script.
+
+**⚠️ Warning:** This will permanently delete secrets from Cloudflare. Review the dry-run output first.
+
+---
+
+## Deployment Scripts
+
+### `deploy:all`
+
+Deploys all workers to production.
+
+```bash
+pnpm deploy:all
+# or with options
+pnpm deploy:all --skip-build  # Skip React Router build
+pnpm deploy:all --dry-run     # Preview without deploying
+```
+
+**Purpose:** Builds and deploys all 11 workers to production in the correct order:
+
+1. **Service Workers** (deployed first as dependencies):
+   - `wrangler.guideline.jsonc`
+   - `wrangler.deep-search.jsonc`
+   - `wrangler.ai.jsonc`
+   - `wrangler.doc.jsonc`
+   - `wrangler.api.jsonc`
+
+2. **Main Application** (depends on services):
+   - `wrangler.jsonc`
+
+3. **Queue Consumers** (independent):
+   - `wrangler.payments.jsonc`
+   - `wrangler.notifications.jsonc`
+
+4. **Analytics Workers** (independent):
+   - `wrangler.analytics-cost.jsonc`
+   - `wrangler.analytics-stream.jsonc`
+   - `wrangler.analytics-doc-ingestion.jsonc`
+
+**Features:**
+- Respects service binding dependencies
+- Continues on error (deploys remaining workers)
+- Comprehensive summary report
+- Build once, deploy many
+
+---
+
+### `deploy:all:staging`
+
+Deploys all workers to staging environment.
+
+```bash
+pnpm deploy:all:staging
+```
+
+**Purpose:** Same as `deploy:all` but targets the staging environment.
+
+---
+
+### `deploy:all:production`
+
+Deploys all workers to production environment.
+
+```bash
+pnpm deploy:all:production
+```
+
+**Purpose:** Explicit production deployment (same as `deploy:all`).
+
+---
+
+### `deploy:all:dry-run`
+
+Preview deployment without actually deploying.
+
+```bash
+pnpm deploy:all:dry-run
+```
+
+**Purpose:** Shows what would be deployed without making any changes.
+
+---
+
+## Worker-Specific Secret Mappings
+
+The scripts use optimized secret mappings to only push necessary secrets to each worker:
+
+| Worker | Required Secrets |
+|--------|-----------------|
+| `wrangler.jsonc` (Main App) | BETTER_AUTH_SECRET, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, GEMINI_API_KEY, LLM_CACHE_ENCRYPTION_KEYS, API_AUTH_TOKEN |
+| `wrangler.api.jsonc` | BETTER_AUTH_SECRET, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, API_AUTH_TOKEN |
+| `wrangler.doc.jsonc` | GEMINI_API_KEY |
+| `wrangler.ai.jsonc` | GEMINI_API_KEY, LLM_CACHE_ENCRYPTION_KEYS |
+| `wrangler.deep-search.jsonc` | GEMINI_API_KEY |
+| `wrangler.guideline.jsonc` | API_AUTH_TOKEN |
+| `wrangler.payments.jsonc` | PAYMENT_PROVIDER_KEY, PAYMENT_WEBHOOK_SECRET |
+| `wrangler.notifications.jsonc` | (none) |
+| `wrangler.analytics-cost.jsonc` | ANALYTICS_API_TOKEN, ALERTS_WEBHOOK_URL |
+| `wrangler.analytics-stream.jsonc` | ANALYTICS_API_TOKEN, ALERTS_WEBHOOK_URL |
+| `wrangler.analytics-doc-ingestion.jsonc` | ANALYTICS_API_TOKEN, ALERTS_WEBHOOK_URL |
+
+## Common Workflows
+
+### Initial Setup
+
+1. Generate `.dev.vars.example`:
+   ```bash
+   pnpm env:generate
+   ```
+
+2. Copy to `.dev.vars` and fill in secrets:
+   ```bash
+   cp .dev.vars.example .dev.vars
+   # Edit .dev.vars with your actual values
+   ```
+
+3. Validate your configuration:
+   ```bash
+   pnpm env:check
+   ```
+
+4. Push secrets to development:
+   ```bash
+   pnpm env:push
+   ```
+
+### Deploying to Production
+
+1. Ensure secrets are up to date:
+   ```bash
+   pnpm env:check
+   pnpm env:push:production
+   ```
+
+2. Deploy all workers:
+   ```bash
+   pnpm deploy:all:production
+   ```
+
+### Cleaning Up Old Secrets
+
+1. Check for unused secrets:
+   ```bash
+   pnpm env:cleanup
+   ```
+
+2. Review the output, then remove unused secrets:
+   ```bash
+   pnpm env:cleanup:confirm
+   ```
+
+### Adding a New Secret
+
+1. Add to `config/env.manifest.json` under `secrets` array
+2. Update worker-specific mappings in `scripts/env/push-secrets.mjs` and `scripts/env/cleanup.mjs`
+3. Regenerate `.dev.vars.example`:
+   ```bash
+   pnpm env:generate
+   ```
+4. Add the secret value to your `.dev.vars` file
+5. Push to workers:
+   ```bash
+   pnpm env:push
+   ```
+
+---
+
+## Database Management Scripts
+
+### `db:create-admin`
+
+Creates or resets the default admin account.
+
+```bash
+pnpm db:create-admin
+# or with custom values
+pnpm db:create-admin --email=admin@polaris.health --password=NewPassword123
+```
+
+**Purpose:** Sets up an admin user in the local database for testing and development.
+
+**Options:**
+- `--email` - Admin email address
+- `--password` - Admin password (plain text, will be hashed)
+- `--name` - Admin display name
+- `--id` - Admin user ID
+
+**Default values** are loaded from `app/lib/auth/admin-defaults.json`.
+
+---
+
+## Queue Processing Scripts
+
+### `queue:process`
+
+Manually processes documents from the local queue.
+
+```bash
+pnpm queue:process
+```
+
+**Purpose:** Useful for debugging document processing pipeline locally. Drains messages from the local queue and processes them through the document worker.
+
+**Output:**
+- Queue message details
+- Processing status
+- Database verification
+- AI task generation
+
+---
+
+### `queue:process-stuck`
+
+Recovers stuck documents from the database.
+
+```bash
+pnpm queue:process-stuck
+```
+
+**Purpose:** Identifies documents stuck in "processing" status and re-queues them for processing.
+
+**Features:**
+- Finds documents stuck for more than 5 minutes
+- Shows associated job details and errors
+- Automatically re-queues stuck documents
+- Processes re-queued documents immediately
+- Verifies recovery success
+
+---
+
+## AI & Analysis Scripts
+
+### `gemini:scan-pdf`
+
+Analyzes PDF documents using Google Gemini AI.
+
+```bash
+# Basic usage
+GEMINI_API_KEY=your-key pnpm gemini:scan-pdf
+
+# With custom file
+GEMINI_API_KEY=your-key pnpm gemini:scan-pdf -- --file ./path/to/document.pdf
+
+# With custom prompt
+GEMINI_API_KEY=your-key pnpm gemini:scan-pdf -- --prompt "Extract all lab results"
+
+# With different model
+GEMINI_API_KEY=your-key pnpm gemini:scan-pdf -- --model gemini-2.5-pro
+```
+
+**Purpose:** Quick PDF analysis for testing and development.
+
+**Options:**
+- `--file <path>` - Path to PDF file (default: hu_full.pdf)
+- `--prompt <text>` - Custom analysis prompt
+- `--model <name>` - Gemini model (default: gemini-2.5-flash)
+
+**Requirements:** GEMINI_API_KEY environment variable must be set.
+
+---
+
+## Performance Testing Scripts
+
+### `loadtest`
+
+Runs load tests against the API.
+
+```bash
+# Default (localhost:8787, 60s, 8 concurrent)
+pnpm loadtest
+
+# Custom configuration
+TARGET_BASE_URL=https://api.polaris.health DURATION_SECONDS=120 CONCURRENCY=16 pnpm loadtest
+
+# With authentication
+AUTH_BEARER_TOKEN=your-token pnpm loadtest
+```
+
+**Purpose:** Performance testing for document upload endpoints.
+
+**Environment Variables:**
+- `TARGET_BASE_URL` - API endpoint (default: http://127.0.0.1:8787)
+- `DURATION_SECONDS` - Test duration (default: 60)
+- `CONCURRENCY` - Parallel workers (default: 8)
+- `AUTH_BEARER_TOKEN` - Optional bearer token for authentication
+
+**Output:**
+- Total requests processed
+- Success/failure counts
+- Average and p95 latency
+- Error samples with counts
+
+---
+
+## Files Structure
+
+```
+scripts/
+├── README.md                           # This file
+├── deploy-all-workers.mjs              # Multi-worker deployment orchestrator
+├── process-queue-local.ts              # Queue processing utility
+├── process-queue-local.test.ts         # Queue processing test wrapper
+├── process-stuck-document.test.ts      # Stuck document recovery
+├── db/
+│   └── create-admin.mjs                # Admin user creation
+├── env/
+│   ├── generate.mjs                    # Generate .dev.vars.example
+│   ├── check.mjs                       # Validate .dev.vars
+│   ├── push-secrets.mjs                # Push secrets to workers
+│   └── cleanup.mjs                     # Remove unused secrets
+├── gemini/
+│   └── scan-pdf.mjs                    # PDF analysis with Gemini
+└── perf/
+    └── loadtest.mjs                    # API load testing
+```
+
+---
+
+## Quick Reference
+
+### Development Setup
+```bash
+pnpm env:generate          # Generate .dev.vars.example
+cp .dev.vars.example .dev.vars
+# Edit .dev.vars with real values
+pnpm env:check             # Validate configuration
+pnpm db:create-admin       # Create admin user
+```
+
+### Local Testing
+```bash
+pnpm dev                   # Start dev server
+pnpm queue:process         # Process queued documents
+pnpm queue:process-stuck   # Recover stuck documents
+pnpm loadtest              # Run performance tests
+```
+
+### Deployment
+```bash
+pnpm env:check             # Verify environment
+pnpm env:push:production   # Push secrets
+pnpm deploy:all:production # Deploy all workers
+```
+
+### Maintenance
+```bash
+pnpm env:cleanup           # Check for unused secrets
+pnpm env:cleanup:confirm   # Remove unused secrets
+pnpm typecheck             # Type checking
+pnpm lint                  # Linting and formatting
+```
+
+---
+
+## Tips & Best Practices
+
+- ✅ Always run `env:check` before pushing secrets
+- ✅ Use `--dry-run` flags when testing deployment/cleanup scripts
+- ✅ Keep `.dev.vars` out of version control (it's in `.gitignore`)
+- ✅ Review `env:cleanup` output carefully before confirming deletions
+- ✅ The deployment order matters - service workers must be deployed before the main app
+- ✅ Run `queue:process-stuck` regularly if documents get stuck
+- ✅ Use `loadtest` to verify performance before production deployments
+- ⚠️ Never commit real secrets or API keys
+- ⚠️ Rotate admin passwords in production
+- ⚠️ Test with staging environment before production deployments

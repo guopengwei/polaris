@@ -311,6 +311,65 @@ async function handleSecondOpinion(context: GuidelineRouteContext) {
     contextHash: analysis.contextHash,
     questionHash,
   });
+
+  // Create pending second opinion record
+  const db = getWorkerDb(context.env);
+  const pendingId = crypto.randomUUID();
+  const now = new Date();
+  await db
+    .insert(secondOpinionReports)
+    .values({
+      id: pendingId,
+      analysisRunId: analysis.id,
+      patientId,
+      guidelineId,
+      contextHash: analysis.contextHash,
+      questionHash,
+      questions: questionList.length > 0 ? JSON.stringify(questionList) : null,
+      report: "{}",
+      status: "pending" as const,
+      currentStage: "initializing" as const,
+      model: MODEL_NAME,
+      latencyMs: 0,
+      metadata: null,
+      generatedAt: now,
+      createdAt: now,
+      updatedAt: now,
+    })
+    .onConflictDoNothing();
+
+  // Update to loading_analysis stage
+  await db
+    .update(secondOpinionReports)
+    .set({
+      currentStage: "loading_analysis" as const,
+      updatedAt: new Date(),
+    })
+    .where(
+      and(
+        eq(secondOpinionReports.patientId, patientId),
+        eq(secondOpinionReports.guidelineId, guidelineId),
+        eq(secondOpinionReports.contextHash, analysis.contextHash),
+        eq(secondOpinionReports.questionHash, questionHash),
+      ),
+    );
+
+  // Update to generating_opinion stage
+  await db
+    .update(secondOpinionReports)
+    .set({
+      currentStage: "generating_opinion" as const,
+      updatedAt: new Date(),
+    })
+    .where(
+      and(
+        eq(secondOpinionReports.patientId, patientId),
+        eq(secondOpinionReports.guidelineId, guidelineId),
+        eq(secondOpinionReports.contextHash, analysis.contextHash),
+        eq(secondOpinionReports.questionHash, questionHash),
+      ),
+    );
+
   const client = createGeminiClient(context);
   const startedAt = Date.now();
   const payload = await performSecondOpinion(
@@ -792,6 +851,7 @@ async function upsertAnalysisRun(
     analysis: JSON.stringify(input.payload),
     model: MODEL_NAME,
     status: "completed" as const,
+    currentStage: "completed" as const,
     latencyMs: input.latencyMs,
     metadata: JSON.stringify({
       documentCount: input.snapshot.documentCount,
@@ -816,6 +876,7 @@ async function upsertAnalysisRun(
         analysis: record.analysis,
         model: record.model,
         status: record.status,
+        currentStage: record.currentStage,
         latencyMs: record.latencyMs,
         metadata: record.metadata,
         generatedAt: record.generatedAt,
@@ -847,6 +908,63 @@ async function runFreshAnalysis(
     guidelineContent: string;
   },
 ): Promise<GuidelineAnalysisRow> {
+  const db = getWorkerDb(context.env);
+
+  // Create pending record with initializing stage
+  const pendingId = crypto.randomUUID();
+  const now = new Date();
+  await db
+    .insert(guidelineAnalysisRuns)
+    .values({
+      id: pendingId,
+      patientId: input.patientId,
+      guidelineId: input.guidelineId,
+      snapshotId: input.snapshot.id,
+      contextHash: input.snapshot.inputHash,
+      summary: null,
+      sections: null,
+      analysis: "{}",
+      model: MODEL_NAME,
+      status: "pending" as const,
+      currentStage: "initializing" as const,
+      latencyMs: 0,
+      metadata: null,
+      generatedAt: now,
+      createdAt: now,
+      updatedAt: now,
+    })
+    .onConflictDoNothing();
+
+  // Update to loading_context stage
+  await db
+    .update(guidelineAnalysisRuns)
+    .set({
+      currentStage: "loading_context" as const,
+      updatedAt: new Date(),
+    })
+    .where(
+      and(
+        eq(guidelineAnalysisRuns.patientId, input.patientId),
+        eq(guidelineAnalysisRuns.guidelineId, input.guidelineId),
+        eq(guidelineAnalysisRuns.contextHash, input.snapshot.inputHash),
+      ),
+    );
+
+  // Update to analyzing_compliance stage
+  await db
+    .update(guidelineAnalysisRuns)
+    .set({
+      currentStage: "analyzing_compliance" as const,
+      updatedAt: new Date(),
+    })
+    .where(
+      and(
+        eq(guidelineAnalysisRuns.patientId, input.patientId),
+        eq(guidelineAnalysisRuns.guidelineId, input.guidelineId),
+        eq(guidelineAnalysisRuns.contextHash, input.snapshot.inputHash),
+      ),
+    );
+
   const client = createGeminiClient(context);
   const startedAt = Date.now();
   const payload = await performGuidelineAnalysis(
@@ -895,6 +1013,7 @@ async function upsertSecondOpinion(
       input.questions.length > 0 ? JSON.stringify(input.questions) : null,
     report: JSON.stringify(input.payload),
     status: "completed" as const,
+    currentStage: "completed" as const,
     model: MODEL_NAME,
     latencyMs: input.latencyMs,
     metadata: JSON.stringify({ fromAnalysisId: input.analysis.id }),
@@ -918,6 +1037,7 @@ async function upsertSecondOpinion(
         questions: record.questions,
         report: record.report,
         status: record.status,
+        currentStage: record.currentStage,
         model: record.model,
         latencyMs: record.latencyMs,
         metadata: record.metadata,

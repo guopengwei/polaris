@@ -74,17 +74,19 @@
   },
 
   // Environment variables (non-secret values only).
-  // Secrets are managed via `.dev.vars` + `wrangler secret put`; see docs/secrets.md.
+  // Secrets (BETTER_AUTH_SECRET, API_AUTH_TOKEN, GEMINI_API_KEY, etc.) are managed
+  // via `.dev.vars` + `wrangler secret put` - see scripts/env/push-secrets.mjs
   "vars": {
     "ENVIRONMENT": "production",
     "BETTER_AUTH_URL": "https://polaris.dpath.ai",
-    "BETTER_AUTH_SECRET": "d2ecfe056b2d091ee1d8305e38cbe559",
     "ALLOWED_ORIGINS": "https://polaris.dpath.ai",
-    "API_AUTH_TOKEN": "X8Upas+vjmlOHl/LrUDpjywpapo6fOgKFAzO6TH4pfrfUxTp5tqTLxH6Gy3FAfQS",
     "SESSION_MAX_AGE_SECONDS": "1209600",
     "SESSION_UPDATE_AGE_SECONDS": "43200",
     "SESSION_FRESH_AGE_SECONDS": "300",
     "SESSION_COOKIE_CACHE_MAX_AGE_SECONDS": "300",
-    "DOC_FAILURE_ALERT_THRESHOLD": "0.1"
+    "LLM_CACHE_ACTIVE_KEY_VERSION": "1",
+    "LLM_CACHE_DEFAULT_TTL_SECONDS": "86400",
+    "DOC_FAILURE_ALERT_THRESHOLD": "0.1",
+    "DOC_FAILURE_ALERT_WINDOW_HOURS": "24"
   }
 }

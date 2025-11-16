@@ -125,6 +125,16 @@ async function processDeepSearchTask(
       const roundNumber = index + 1;
       const intent = resolveRoundIntent(roundNumber);
       const priorInsights = roundResults.map((round) => round.summary);
+
+      // Update current round before starting
+      await db
+        .update(deepSearchReports)
+        .set({
+          currentRound: roundNumber,
+          updatedAt: new Date(),
+        })
+        .where(eq(deepSearchReports.id, message.reportId));
+
       logger.info("Running deep search round", { roundNumber, intent });
       const result = await runDeepSearchRound(client, {
         roundNumber,

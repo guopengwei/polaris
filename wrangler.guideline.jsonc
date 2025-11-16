@@ -33,5 +33,9 @@
       "binding": "METRICS",
       "dataset": "polaris-metrics"
     }
-  ]
+  ],
+  // Configure API_AUTH_TOKEN via `.dev.vars` or `wrangler secret put`
+  "vars": {
+    "ENVIRONMENT": "production"
+  }
 }

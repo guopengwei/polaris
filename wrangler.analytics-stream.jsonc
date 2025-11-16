@@ -13,5 +13,11 @@
   ],
   "triggers": {
     "crons": ["*/30 * * * *"]
+  },
+  // Configure ANALYTICS_ACCOUNT_ID, ANALYTICS_API_TOKEN, ALERTS_WEBHOOK_URL, and STREAMING_ALERT_* vars via `.dev.vars` or `wrangler secret put`
+  "vars": {
+    "ENVIRONMENT": "production",
+    "STREAMING_ALERT_MAX_BYTES": "104857600",
+    "STREAMING_ALERT_MAX_DURATION_MS": "600000"
   }
 }
