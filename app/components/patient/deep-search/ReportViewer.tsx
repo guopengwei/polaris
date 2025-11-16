@@ -61,8 +61,11 @@ export function DeepSearchReportViewer({
   const completedRounds = rounds.length;
   const totalRounds = report.totalRounds || 3;
   const currentRound = report.currentRound || 0;
+  // Use currentRound for live progress during processing, completedRounds when done
+  const progressRounds =
+    report.status === "processing" ? currentRound : completedRounds;
   const progressValue =
-    totalRounds > 0 ? Math.min((completedRounds / totalRounds) * 100, 100) : 0;
+    totalRounds > 0 ? Math.min((progressRounds / totalRounds) * 100, 100) : 0;
   const awaitingFinalReport =
     report.status !== "completed" || !report.fullReport;
   const badgeStatus: StatusBadgeProps["status"] = KNOWN_STATUSES.includes(

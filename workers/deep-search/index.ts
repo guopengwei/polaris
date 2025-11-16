@@ -156,6 +156,15 @@ async function processDeepSearchTask(
     );
     await persistCitations(db, message.reportId, citationDirectory.citations);
 
+    // Update to final report generation stage
+    await db
+      .update(deepSearchReports)
+      .set({
+        currentRound: totalRounds + 1,
+        updatedAt: new Date(),
+      })
+      .where(eq(deepSearchReports.id, message.reportId));
+
     const finalReport = await generateDeepSearchReport(client, {
       userQuery: message.userQuery,
       patientContext: message.contextSummary,

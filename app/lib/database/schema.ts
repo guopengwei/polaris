@@ -1055,7 +1055,7 @@ export const guidelineAnalysisRuns = sqliteTable(
       enum: ["pending", "completed", "failed"],
     })
       .notNull()
-      .default("completed"),
+      .default("pending"),
     currentStage: text("current_stage", {
       enum: [
         "initializing",
@@ -1101,7 +1101,7 @@ export const secondOpinionReports = sqliteTable(
       enum: ["pending", "completed", "failed"],
     })
       .notNull()
-      .default("completed"),
+      .default("pending"),
     currentStage: text("current_stage", {
       enum: [
         "initializing",
