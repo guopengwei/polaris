@@ -762,15 +762,6 @@ async function processDocumentMessage(
       });
     }
 
-    // Stage: Gemini extraction
-    await db
-      .update(documentProcessingJobs)
-      .set({
-        currentStage: "gemini_extraction",
-        updatedAt: new Date(),
-      })
-      .where(eq(documentProcessingJobs.id, message.jobId));
-
     const ingestionStartedAt = Date.now();
     const ingestion = await ingestDocumentContent(
       env,
@@ -791,16 +782,25 @@ async function processDocumentMessage(
       const structuredInput =
         ingestion.markdown ?? ingestion.extractedText ?? "";
       if (structuredInput.trim().length > 0) {
-        // Stage: Structured extraction
+        // Stage: Gemini extraction for structured data
         await db
           .update(documentProcessingJobs)
           .set({
-            currentStage: "structured_extraction",
+            currentStage: "gemini_extraction",
             updatedAt: new Date(),
           })
           .where(eq(documentProcessingJobs.id, message.jobId));
 
         try {
+          // Update to structured extraction stage
+          await db
+            .update(documentProcessingJobs)
+            .set({
+              currentStage: "structured_extraction",
+              updatedAt: new Date(),
+            })
+            .where(eq(documentProcessingJobs.id, message.jobId));
+
           structured = await extractStructuredInsights({
             apiKey,
             documentTitle: document.title ?? null,
