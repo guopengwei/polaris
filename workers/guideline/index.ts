@@ -118,7 +118,9 @@ async function handleRecommendGuidelines(context: GuidelineRouteContext) {
     });
   }
 
-  const recommendations = createGuidelineRecommendations(
+  const client = createGeminiClient(context);
+  const recommendations = await createGuidelineRecommendations(
+    client,
     snapshot.summary,
     limit ?? DEFAULT_RECOMMENDATION_LIMIT,
   );
@@ -635,65 +637,104 @@ function resolveGuidelineContent(guidelineId: string): string | null {
   }
 }
 
-function createGuidelineRecommendations(
+async function createGuidelineRecommendations(
+  client: GoogleGenAI,
   summary: string,
   limit: number,
-): GuidelineRecommendation[] {
-  const normalized = (summary ?? "").toLowerCase();
-  const candidates: GuidelineRecommendation[] = [];
+): Promise<GuidelineRecommendation[]> {
+  const boundedLimit = Math.max(1, Math.min(limit, 5)); // Max 5 recommendations
+  const guidelineNames = Object.keys(nccnGuidelines);
 
-  for (const name of Object.keys(nccnGuidelines)) {
-    const keywords = deriveKeywords(name);
-    const matched = keywords.filter((keyword) => normalized.includes(keyword));
-    let score = matched.length;
-    if (normalized.includes(name.toLowerCase())) {
-      score += 3;
-    }
-    if (score > 0) {
-      candidates.push({
-        guidelineId: name,
-        rationale: matched.length
-          ? `Matched keywords: ${matched.join(", ")}`
-          : "Detected guideline name in context",
-        confidence: Math.min(1, score / (keywords.length || 1)),
-      });
-    }
+  const prompt = `You are an oncology AI assistant. Based on the patient summary below, identify the top ${boundedLimit} most relevant NCCN clinical guidelines.
+
+Patient Summary:
+${summary}
+
+Available NCCN Guidelines:
+${guidelineNames.join(", ")}
+
+Return ONLY a JSON array with the top ${boundedLimit} most relevant guidelines, ordered by relevance (most relevant first):
+[
+  {
+    "guidelineId": "exact guideline name from the list above",
+    "rationale": "brief 1-2 sentence explanation for why this guideline is relevant",
+    "confidence": number between 0 and 1 (0.0 = not relevant, 1.0 = highly relevant)
   }
+]
 
-  candidates.sort((a, b) => b.confidence - a.confidence);
-  const boundedLimit = Math.max(1, limit);
-  if (candidates.length === 0) {
-    return Object.keys(nccnGuidelines)
-      .slice(0, boundedLimit)
-      .map((name) => ({
+Important:
+- Use exact guideline names from the list
+- For multi-organ involvement (e.g., "adenocarcinoma of pancreas/stomach/duodenum"), identify the PRIMARY site and rank that guideline first
+- Consider medical terminology (e.g., "pancreas" organ matches "Pancreatic Cancer" guideline)
+- If patient has pancreatic adenocarcinoma (PDAC), "Pancreatic Cancer" should be the top match
+- Order by clinical relevance, not alphabetically`;
+
+  try {
+    const response = await client.models.generateContent({
+      model: "gemini-2.5-flash",
+      contents: [{ role: "user", parts: [{ text: prompt }] }],
+      config: {
+        temperature: 0.1,
+        maxOutputTokens: 1024,
+        responseMimeType: "application/json",
+      },
+    });
+
+    const raw = getResponseText(response);
+    const parsed = parseGeminiJson<GuidelineRecommendation[]>(raw);
+
+    if (!parsed || !Array.isArray(parsed) || parsed.length === 0) {
+      // Fallback to first few guidelines if LLM fails
+      return guidelineNames.slice(0, boundedLimit).map((name) => ({
+        guidelineId: name,
+        rationale: "Unable to determine relevance from patient summary",
+        confidence: 0,
+      }));
+    }
+
+    // Validate and normalize the response
+    const validated = parsed
+      .filter((rec) => {
+        return (
+          rec.guidelineId &&
+          typeof rec.guidelineId === "string" &&
+          guidelineNames.includes(rec.guidelineId)
+        );
+      })
+      .map((rec) => ({
+        guidelineId: rec.guidelineId,
+        rationale:
+          typeof rec.rationale === "string" && rec.rationale.trim()
+            ? rec.rationale.trim()
+            : "Matched based on patient summary",
+        confidence:
+          typeof rec.confidence === "number" &&
+          rec.confidence >= 0 &&
+          rec.confidence <= 1
+            ? rec.confidence
+            : 0.5,
+      }))
+      .slice(0, boundedLimit);
+
+    if (validated.length === 0) {
+      // Fallback if no valid recommendations
+      return guidelineNames.slice(0, boundedLimit).map((name) => ({
         guidelineId: name,
         rationale: "Default recommendation",
         confidence: 0,
       }));
-  }
-  return candidates.slice(0, boundedLimit);
-}
+    }
 
-function deriveKeywords(name: string): string[] {
-  const stopwords = new Set([
-    "cancer",
-    "tumor",
-    "tumors",
-    "advanced",
-    "stage",
-    "adult",
-    "children",
-    "and",
-    "or",
-    "of",
-    "the",
-    "guideline",
-    "nccn",
-  ]);
-  return name
-    .toLowerCase()
-    .split(/[^a-z0-9]+/u)
-    .filter((token) => token.length > 2 && !stopwords.has(token));
+    return validated;
+  } catch (error) {
+    // Log error and return fallback
+    console.error("Error generating guideline recommendations:", error);
+    return guidelineNames.slice(0, boundedLimit).map((name) => ({
+      guidelineId: name,
+      rationale: "Error generating recommendations",
+      confidence: 0,
+    }));
+  }
 }
 
 async function performGuidelineAnalysis(
