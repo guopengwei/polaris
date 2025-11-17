@@ -20,6 +20,7 @@ export default [
         route("trials", "routes/dashboard/trials.tsx"),
         route("guidelines", "routes/dashboard/guidelines.tsx"),
         route("data-marketplace", "routes/dashboard/data-marketplace.tsx"),
+        route("deep-search", "routes/dashboard/deep-search.tsx"),
         route("documents", "routes/dashboard/documents/index.tsx"),
         route(
           "documents/:documentId",
