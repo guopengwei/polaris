@@ -18,7 +18,7 @@ describe("GeminiAdapter", () => {
   });
 
   it("uses cache after initial request", async () => {
-    const context = await createTestContext();
+    const context = await createTestContext({ seed: false });
     contexts.push(context);
     const cache = await EncryptedLlmCache.fromEnv(context.env);
     const breaker = new CircuitBreaker({
@@ -74,7 +74,7 @@ describe("GeminiAdapter", () => {
   });
 
   it("raises structured errors for HTTP failures", async () => {
-    const context = await createTestContext();
+    const context = await createTestContext({ seed: false });
     contexts.push(context);
     const cache = await EncryptedLlmCache.fromEnv(context.env);
     const breaker = new CircuitBreaker({
@@ -105,7 +105,7 @@ describe("GeminiAdapter", () => {
   });
 
   it("retries transient transport errors before failing the task", async () => {
-    const context = await createTestContext();
+    const context = await createTestContext({ seed: false });
     contexts.push(context);
     const cache = await EncryptedLlmCache.fromEnv(context.env);
     const breaker = new CircuitBreaker({

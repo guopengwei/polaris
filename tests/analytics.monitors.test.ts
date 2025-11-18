@@ -12,7 +12,7 @@ describe("analytics monitors", () => {
   });
 
   it("calculates cost summary and triggers alert when thresholds exceeded", async () => {
-    const context = await createTestContext();
+    const context = await createTestContext({ seed: false });
     context.env.ANALYTICS_ACCOUNT_ID = "acct_1";
     context.env.ANALYTICS_API_TOKEN = "token";
     context.env.COST_ALERT_THRESHOLD_USD = "1";
@@ -66,7 +66,7 @@ describe("analytics monitors", () => {
   });
 
   it("flags streaming payload thresholds", async () => {
-    const context = await createTestContext();
+    const context = await createTestContext({ seed: false });
     context.env.ANALYTICS_ACCOUNT_ID = "acct_1";
     context.env.ANALYTICS_API_TOKEN = "token";
     context.env.STREAMING_ALERT_MAX_BYTES = "1048576";
@@ -89,7 +89,7 @@ describe("analytics monitors", () => {
   });
 
   it("alerts when document ingestion failure rate exceeds threshold", async () => {
-    const context = await createTestContext();
+    const context = await createTestContext({ seed: false });
     const env = {
       ...context.env,
       ANALYTICS_ACCOUNT_ID: "acct_1",
@@ -132,7 +132,7 @@ describe("analytics monitors", () => {
   });
 
   it("does not alert when failure rate stays below configured threshold", async () => {
-    const context = await createTestContext();
+    const context = await createTestContext({ seed: false });
     const env = {
       ...context.env,
       ANALYTICS_ACCOUNT_ID: "acct_1",

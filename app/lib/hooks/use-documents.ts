@@ -13,6 +13,9 @@ type DocumentQueryInput =
   | undefined;
 
 const DOCUMENTS_ENDPOINT = "/api/patients" as const;
+const ACTIVE_DOCUMENT_STATUSES: DocumentStatus[] = ["pending", "processing"];
+const DOCUMENTS_POLL_INTERVAL_MS = 5_000;
+const STATUS_POLL_INTERVAL_MS = 10_000;
 
 function normalizeDocumentQuery(
   input: DocumentQueryInput,
@@ -106,6 +109,17 @@ export function useDocuments(patientId: string, status?: DocumentQueryInput) {
     staleTime: 2 * 60 * 1000,
     cacheTime: 5 * 60 * 1000,
     retry: 3,
+    refetchIntervalInBackground: true,
+    refetchInterval: (query) => {
+      const data = query.state.data as PatientDocumentSummary[] | undefined;
+      if (!Array.isArray(data)) {
+        return DOCUMENTS_POLL_INTERVAL_MS;
+      }
+      const hasActiveDocuments = data.some((doc) =>
+        ACTIVE_DOCUMENT_STATUSES.includes(doc.status),
+      );
+      return hasActiveDocuments ? DOCUMENTS_POLL_INTERVAL_MS : false;
+    },
   });
 }
 
@@ -149,6 +163,16 @@ export function useDocumentStatusSummary(patientId: string) {
     staleTime: 30 * 1000,
     cacheTime: 2 * 60 * 1000,
     refetchOnWindowFocus: true,
+    refetchIntervalInBackground: true,
+    refetchInterval: (query) => {
+      const summary = query.state.data as DocumentStatusSummary | undefined;
+      if (!summary) {
+        return STATUS_POLL_INTERVAL_MS;
+      }
+      const pendingCount =
+        (summary.perStatus.pending ?? 0) + (summary.perStatus.processing ?? 0);
+      return pendingCount > 0 ? STATUS_POLL_INTERVAL_MS : false;
+    },
   });
 }
 

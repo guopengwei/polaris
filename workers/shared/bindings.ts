@@ -11,6 +11,7 @@ type WorkerEnv = Cloudflare.Env & {
   AI_QUEUE?: Queue;
   NOTIFICATION_QUEUE?: Queue;
   PAYMENT_QUEUE?: Queue;
+  GUIDELINE_QUEUE?: Queue;
   API_SERVICE?: Fetcher;
   DOC_SERVICE?: Fetcher;
   AI_SERVICE?: Fetcher;
@@ -24,6 +25,7 @@ export type QueueRegistry = Readonly<{
   ai?: Queue;
   notification?: Queue;
   payment?: Queue;
+  guideline?: Queue;
 }>;
 
 export type ServiceRegistry = Readonly<{
@@ -48,7 +50,12 @@ const registryCache = new WeakMap<object, BindingRegistry>();
 
 function resolveQueueBinding(
   env: Env,
-  key: "DOCUMENT_QUEUE" | "AI_QUEUE" | "NOTIFICATION_QUEUE" | "PAYMENT_QUEUE",
+  key:
+    | "DOCUMENT_QUEUE"
+    | "AI_QUEUE"
+    | "NOTIFICATION_QUEUE"
+    | "PAYMENT_QUEUE"
+    | "GUIDELINE_QUEUE",
 ): Queue | undefined {
   if (key in env) {
     const record = env as unknown as Record<string, unknown>;
@@ -102,6 +109,7 @@ function createRegistry(env: Env): BindingRegistry {
       ai: resolveQueueBinding(env, "AI_QUEUE"),
       notification: resolveQueueBinding(env, "NOTIFICATION_QUEUE"),
       payment: resolveQueueBinding(env, "PAYMENT_QUEUE"),
+      guideline: resolveQueueBinding(env, "GUIDELINE_QUEUE"),
     }),
     services: Object.freeze({
       api: resolveServiceBinding(env, "API_SERVICE"),

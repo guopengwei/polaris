@@ -16,7 +16,7 @@ describe("EncryptedLlmCache", () => {
   });
 
   it("roundtrips encrypted payloads", async () => {
-    const context = await createTestContext();
+    const context = await createTestContext({ seed: false });
     contexts.push(context);
     const cache = await EncryptedLlmCache.fromEnv(context.env);
     const fingerprint = await hashFingerprint([
@@ -39,7 +39,7 @@ describe("EncryptedLlmCache", () => {
   });
 
   it("supports key rotation", async () => {
-    const context = await createTestContext();
+    const context = await createTestContext({ seed: false });
     contexts.push(context);
     context.env.LLM_CACHE_ENCRYPTION_KEYS =
       "v1:MTIzNDU2Nzg5MDEyMzQ1Njc4OTAxMjM0NTY3ODkwMTI=,v2:YWJjZGVmZ2hpamtsbW5vcHFyc3R1dnd4eXpBQkNERUY=";
@@ -62,7 +62,7 @@ describe("EncryptedLlmCache", () => {
   });
 
   it("returns null when entry is expired", async () => {
-    const context = await createTestContext();
+    const context = await createTestContext({ seed: false });
     contexts.push(context);
     const cache = await EncryptedLlmCache.fromEnv(context.env);
     const fingerprint = await hashFingerprint(["expires-soon"]);

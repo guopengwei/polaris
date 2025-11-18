@@ -459,12 +459,19 @@ async function ensureDefaultAdmin(
     });
 }
 
-export async function createTestContext() {
+type TestContextOptions = {
+  seed?: boolean;
+};
+
+export async function createTestContext(options: TestContextOptions = {}) {
+  const { seed = true } = options;
   const SQL: SqlJsStatic = await sqlJsPromise;
   const sqlite = new SQL.Database();
   const d1 = new SqlJsD1Database(sqlite);
   await applyMigrations(d1);
-  await applySeed(d1);
+  if (seed) {
+    await applySeed(d1);
+  }
 
   const documentQueue = createMemoryQueue();
   const aiQueue = createMemoryQueue();

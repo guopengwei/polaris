@@ -1,19 +1,27 @@
 import { GoogleGenAI } from "@google/genai";
+import { createAlertDispatcher } from "@workers/shared/alerts";
 import { createWorkerContext } from "@workers/shared/context";
 import { getWorkerDb } from "@workers/shared/database";
 import { HttpError } from "@workers/shared/errors";
 import { jsonResponse } from "@workers/shared/http";
+import { createMetricsDispatcher } from "@workers/shared/metrics";
 import {
   composeMiddleware,
   createErrorMiddleware,
   createRequestMetricsMiddleware,
   type Handler,
 } from "@workers/shared/middleware";
+import {
+  assertGuidelineMessage,
+  type GuidelineQueueMessage,
+} from "@workers/shared/queues";
 import { type RouteContext, Router } from "@workers/shared/router";
 import { and, desc, eq } from "drizzle-orm";
 import { sha256Hex } from "~/lib/crypto/hash";
 import {
   guidelineAnalysisRuns,
+  guidelineJobs,
+  integrationDeadLetters,
   patientContextSnapshots,
   secondOpinionReports,
 } from "~/lib/database/schema";
@@ -29,6 +37,7 @@ type GuidelineRouteContext = RouteContext<GuidelineWorkerEnv>;
 type SnapshotRecord = typeof patientContextSnapshots.$inferSelect;
 type GuidelineAnalysisRow = typeof guidelineAnalysisRuns.$inferSelect;
 type SecondOpinionRow = typeof secondOpinionReports.$inferSelect;
+type GuidelineJobRow = typeof guidelineJobs.$inferSelect;
 
 type GuidelineRecommendation = {
   guidelineId: string;
@@ -62,6 +71,9 @@ const MODEL_NAME = "gemini-2.5-pro";
 const DEFAULT_RECOMMENDATION_LIMIT = 5;
 const DEFAULT_SECOND_OPINION_HASH = "default";
 const MAX_GUIDELINE_CONTENT_CHARS = 20_000;
+const GUIDELINE_QUEUE_NAME = "polaris-guideline";
+const MAX_JOB_LATENCY_MS = 120_000;
+const RETRY_SCHEDULE_SECONDS = [1, 5, 15, 45, 120];
 
 const router = new Router<GuidelineWorkerEnv>();
 
@@ -79,11 +91,535 @@ router.post("/v1/guidelines/analyze", handleAnalyzeGuideline);
 router.get("/v1/guidelines/analysis", handleGetGuidelineAnalysis);
 router.post("/v1/guidelines/second-opinion", handleSecondOpinion);
 router.get("/v1/guidelines/second-opinion", handleGetSecondOpinion);
+// Queue handler registered in export default
 
 async function handleHealth(_context: GuidelineRouteContext) {
   return jsonResponse({ status: "ok" as const });
 }
 
+async function handleQueue(
+  batch: MessageBatch<GuidelineQueueMessage>,
+  env: GuidelineWorkerEnv,
+  execution: ExecutionContext,
+) {
+  const baseContext = createWorkerContext(
+    "guideline-worker",
+    new Request("https://queue.internal/guideline"),
+    env,
+    execution,
+  );
+  const logger = baseContext.logger.child({ channel: "queue" });
+  const metrics = createMetricsDispatcher({
+    dataset: baseContext.bindings.metrics,
+    scope: "guideline",
+    logger,
+  });
+  const alerts = createAlertDispatcher(env, logger, "guideline-worker");
+
+  for (const message of batch.messages) {
+    let payload: GuidelineQueueMessage;
+    try {
+      payload = assertGuidelineMessage(message.body);
+    } catch (error) {
+      const failure = error instanceof Error ? error : new Error(String(error));
+      logger.error("Invalid guideline queue payload", {
+        messageId: message.id,
+        error: failure.message,
+      });
+      message.ack();
+      continue;
+    }
+
+    const routeContext = Object.freeze({
+      ...baseContext,
+      request: new Request(`https://queue.internal/guideline/${payload.jobId}`),
+      params: {},
+    }) as GuidelineRouteContext;
+
+    const jobLogger = logger.child({
+      jobId: payload.jobId,
+      type: payload.type,
+      messageId: message.id,
+      attempts: message.attempts,
+      traceId: payload.traceId,
+    });
+
+    const startedAt = Date.now();
+
+    try {
+      const completedJob = await processGuidelineJob(
+        routeContext,
+        payload,
+        jobLogger,
+      );
+      message.ack();
+      metrics.queueJob({
+        queue: GUIDELINE_QUEUE_NAME,
+        jobType: payload.type,
+        status: "succeeded",
+        durationMs:
+          completedJob.completedAt && completedJob.queuedAt
+            ? completedJob.completedAt.getTime() -
+              completedJob.queuedAt.getTime()
+            : Date.now() - startedAt,
+        attempts: completedJob.attempts,
+        traceId: payload.traceId,
+        requestId: routeContext.requestId,
+      });
+      jobLogger.info("Guideline job completed", {
+        durationMs: Date.now() - startedAt,
+      });
+    } catch (error) {
+      const failure = error instanceof Error ? error : new Error(String(error));
+      const job = await loadGuidelineJob(routeContext, payload.jobId);
+      if (!job) {
+        jobLogger.error("Guideline job missing after failure", {
+          error: failure.message,
+        });
+        message.ack();
+        continue;
+      }
+
+      const retryPlan = determineRetryPlan(job);
+      await markGuidelineJobFailure(routeContext, job, failure, retryPlan);
+
+      metrics.queueJob({
+        queue: GUIDELINE_QUEUE_NAME,
+        jobType: payload.type,
+        status: retryPlan.retry ? "processing" : "failed",
+        durationMs: Date.now() - startedAt,
+        attempts: job.attempts,
+        traceId: payload.traceId,
+        requestId: routeContext.requestId,
+        error: failure.message,
+      });
+      if (!retryPlan.retry) {
+        await alerts.notify({
+          worker: "guideline-worker",
+          severity: "warning",
+          message: "Guideline job failed permanently",
+          kind: "guideline.job_failed",
+          context: {
+            jobId: job.id,
+            type: job.type,
+            attempts: job.attempts,
+            error: failure.message,
+          },
+        });
+      }
+
+      if (
+        retryPlan.retry &&
+        retryPlan.delaySeconds &&
+        retryPlan.delaySeconds > 0
+      ) {
+        message.retry({ delaySeconds: retryPlan.delaySeconds });
+        jobLogger.warn("Retrying guideline job", {
+          error: failure.message,
+          delaySeconds: retryPlan.delaySeconds,
+        });
+        continue;
+      }
+
+      if (retryPlan.retry) {
+        message.retry();
+        jobLogger.warn("Retrying guideline job immediately", {
+          error: failure.message,
+        });
+        continue;
+      }
+
+      message.ack();
+      jobLogger.error("Guideline job moved to dead letter", {
+        error: failure.message,
+      });
+      await recordGuidelineDeadLetter(routeContext, job, payload, failure);
+      await alerts.notify({
+        worker: "guideline-worker",
+        severity: "critical",
+        message: "Guideline job moved to dead letter",
+        kind: "guideline.dead_letter",
+        context: {
+          jobId: job.id,
+          type: job.type,
+          attempts: job.attempts,
+          error: failure.message,
+        },
+      });
+    }
+  }
+}
+
+async function processGuidelineJob(
+  context: GuidelineRouteContext,
+  payload: GuidelineQueueMessage,
+  logger: ReturnType<GuidelineRouteContext["logger"]["child"]>,
+): Promise<GuidelineJobRow> {
+  const job = await markGuidelineJobProcessing(context, payload.jobId);
+  if (!job) {
+    throw new Error(`Guideline job ${payload.jobId} not found`);
+  }
+  if (!job.contextHash) {
+    throw new Error(`Guideline job ${payload.jobId} missing context hash`);
+  }
+  const elapsedMs = Date.now() - job.queuedAt.getTime();
+  if (elapsedMs > MAX_JOB_LATENCY_MS) {
+    throw new Error("Guideline job exceeded max latency window");
+  }
+
+  switch (payload.type) {
+    case "recommendation": {
+      const result = await runRecommendationJob(context, job, payload, logger);
+      return markGuidelineJobCompleted(context, job, {
+        result,
+        resultId: null,
+      });
+    }
+    case "analysis": {
+      const analysis = await runAnalysisJob(context, job, payload, logger);
+      return markGuidelineJobCompleted(context, job, {
+        resultId: analysis.id,
+        result: serializeAnalysis(analysis),
+      });
+    }
+    case "second-opinion": {
+      const report = await runSecondOpinionJob(context, job, payload, logger);
+      return markGuidelineJobCompleted(context, job, {
+        resultId: report.id,
+        result: serializeSecondOpinion(report),
+      });
+    }
+    default:
+      throw new Error(`Unsupported guideline job type: ${payload.type}`);
+  }
+}
+
+async function runRecommendationJob(
+  context: GuidelineRouteContext,
+  job: GuidelineJobRow,
+  payload: GuidelineQueueMessage,
+  logger: ReturnType<GuidelineRouteContext["logger"]["child"]>,
+) {
+  const contextHash = job.contextHash;
+  if (!contextHash) {
+    throw new Error("Guideline job missing context hash");
+  }
+  const snapshot = await loadSnapshotByHash(
+    context,
+    job.patientId,
+    contextHash,
+  );
+  if (!snapshot) {
+    throw new Error("No context snapshot available for recommendations");
+  }
+  const client = createGeminiClient(context);
+  const recommendations = await createGuidelineRecommendations(
+    client,
+    snapshot.summary,
+    payload.limit ?? DEFAULT_RECOMMENDATION_LIMIT,
+  );
+  logger.info("Generated guideline recommendations", {
+    count: recommendations.length,
+  });
+  return {
+    patientId: job.patientId,
+    contextHash: snapshot.inputHash,
+    recommendations,
+  };
+}
+
+async function runAnalysisJob(
+  context: GuidelineRouteContext,
+  job: GuidelineJobRow,
+  payload: GuidelineQueueMessage,
+  logger: ReturnType<GuidelineRouteContext["logger"]["child"]>,
+): Promise<GuidelineAnalysisRow> {
+  const guidelineId = payload.guidelineId;
+  if (!guidelineId) {
+    throw new Error("Guideline analysis job missing guidelineId");
+  }
+  const guidelineContent = resolveGuidelineContent(guidelineId);
+  if (!guidelineContent) {
+    throw new Error(`Unknown guideline identifier: ${guidelineId}`);
+  }
+
+  const contextHash = job.contextHash;
+  if (!contextHash) {
+    throw new Error("Guideline job missing context hash");
+  }
+  const snapshot = await loadSnapshotByHash(
+    context,
+    job.patientId,
+    contextHash,
+  );
+  if (!snapshot) {
+    throw new Error("No context snapshot available for analysis");
+  }
+
+  const existing = await loadAnalysisRun(
+    context,
+    job.patientId,
+    guidelineId,
+    snapshot.inputHash,
+  );
+  if (existing && !payload.force) {
+    logger.info("Returning cached guideline analysis", {
+      analysisId: existing.id,
+    });
+    return existing;
+  }
+
+  const startedAt = Date.now();
+  const client = createGeminiClient(context);
+  const analysis = await performGuidelineAnalysis(
+    client,
+    snapshot.summary,
+    guidelineId,
+    guidelineContent,
+  );
+  const stored = await upsertAnalysisRun(
+    context,
+    {
+      patientId: job.patientId,
+      guidelineId,
+      snapshot,
+      payload: analysis,
+      latencyMs: Date.now() - startedAt,
+    },
+    logger,
+  );
+  return stored;
+}
+
+async function runSecondOpinionJob(
+  context: GuidelineRouteContext,
+  job: GuidelineJobRow,
+  payload: GuidelineQueueMessage,
+  logger: ReturnType<GuidelineRouteContext["logger"]["child"]>,
+): Promise<SecondOpinionRow> {
+  const guidelineId = payload.guidelineId;
+  if (!guidelineId) {
+    throw new Error("Second opinion job missing guidelineId");
+  }
+  const contextHash = job.contextHash;
+  if (!contextHash) {
+    throw new Error("Guideline job missing context hash");
+  }
+  const snapshot = await loadSnapshotByHash(
+    context,
+    job.patientId,
+    contextHash,
+  );
+  if (!snapshot) {
+    throw new Error("No context snapshot available for second opinion");
+  }
+
+  const guidelineContent = resolveGuidelineContent(guidelineId);
+  if (!guidelineContent) {
+    throw new Error(`Unknown guideline identifier: ${guidelineId}`);
+  }
+
+  const questionHash = payload.questionHash ?? DEFAULT_SECOND_OPINION_HASH;
+  const questionList = normaliseStringArray(payload.questions ?? []);
+
+  const analysis =
+    (await loadAnalysisRun(
+      context,
+      job.patientId,
+      guidelineId,
+      snapshot.inputHash,
+    )) ??
+    (await runFreshAnalysis(context, {
+      patientId: job.patientId,
+      guidelineId,
+      snapshot,
+      guidelineContent,
+    }));
+
+  const client = createGeminiClient(context);
+  const startedAt = Date.now();
+  const payloadResult = await performSecondOpinion(
+    client,
+    snapshot.summary,
+    analysis.analysis,
+    guidelineId,
+    questionList,
+  );
+  const stored = await upsertSecondOpinion(
+    context,
+    {
+      patientId: job.patientId,
+      guidelineId,
+      questionHash,
+      questions: questionList,
+      analysis,
+      payload: payloadResult,
+      latencyMs: Date.now() - startedAt,
+    },
+    logger,
+  );
+  return stored;
+}
+
+function determineRetryPlan(job: GuidelineJobRow): {
+  retry: boolean;
+  delaySeconds?: number;
+} {
+  const ageMs = Date.now() - job.queuedAt.getTime();
+  if (ageMs >= MAX_JOB_LATENCY_MS) {
+    return { retry: false };
+  }
+  if (job.attempts >= job.maxAttempts) {
+    return { retry: false };
+  }
+  const index = Math.min(
+    Math.max(job.attempts - 1, 0),
+    RETRY_SCHEDULE_SECONDS.length - 1,
+  );
+  return {
+    retry: true,
+    delaySeconds: RETRY_SCHEDULE_SECONDS[index],
+  };
+}
+
+async function markGuidelineJobProcessing(
+  context: GuidelineRouteContext,
+  jobId: string,
+): Promise<GuidelineJobRow | null> {
+  const db = getWorkerDb(context.env);
+  const records = await db
+    .select()
+    .from(guidelineJobs)
+    .where(eq(guidelineJobs.id, jobId))
+    .limit(1);
+  const job = records[0];
+  if (!job) {
+    return null;
+  }
+  const now = new Date();
+  const startedAt = job.startedAt ?? now;
+  const attempts = (job.attempts ?? 0) + 1;
+  await db
+    .update(guidelineJobs)
+    .set({
+      status: "processing",
+      attempts,
+      startedAt,
+      updatedAt: now,
+      nextAttemptAt: null,
+      lastError: null,
+    })
+    .where(eq(guidelineJobs.id, jobId));
+  return {
+    ...job,
+    status: "processing",
+    attempts,
+    startedAt,
+    updatedAt: now,
+    nextAttemptAt: null,
+    lastError: null,
+  };
+}
+
+async function markGuidelineJobCompleted(
+  context: GuidelineRouteContext,
+  job: GuidelineJobRow,
+  result: { result?: unknown; resultId?: string | null },
+): Promise<GuidelineJobRow> {
+  const db = getWorkerDb(context.env);
+  const now = new Date();
+  let resultJson = job.result ?? null;
+  if (result.result !== undefined) {
+    try {
+      resultJson = JSON.stringify(result.result);
+    } catch {
+      resultJson = null;
+    }
+  }
+  const resultId = result.resultId ?? job.resultId ?? null;
+  await db
+    .update(guidelineJobs)
+    .set({
+      status: "completed",
+      result: resultJson,
+      resultId,
+      completedAt: now,
+      updatedAt: now,
+      lastError: null,
+      nextAttemptAt: null,
+    })
+    .where(eq(guidelineJobs.id, job.id));
+  return {
+    ...job,
+    status: "completed",
+    result: resultJson,
+    resultId,
+    completedAt: now,
+    updatedAt: now,
+    lastError: null,
+    nextAttemptAt: null,
+  };
+}
+
+async function markGuidelineJobFailure(
+  context: GuidelineRouteContext,
+  job: GuidelineJobRow,
+  error: Error,
+  plan: { retry: boolean; delaySeconds?: number },
+): Promise<void> {
+  const db = getWorkerDb(context.env);
+  const now = new Date();
+  await db
+    .update(guidelineJobs)
+    .set({
+      status: plan.retry ? "queued" : "failed",
+      lastError: error.message,
+      nextAttemptAt:
+        plan.retry && plan.delaySeconds
+          ? new Date(now.getTime() + plan.delaySeconds * 1000)
+          : null,
+      completedAt: plan.retry ? null : now,
+      updatedAt: now,
+    })
+    .where(eq(guidelineJobs.id, job.id));
+}
+
+async function recordGuidelineDeadLetter(
+  context: GuidelineRouteContext,
+  job: GuidelineJobRow,
+  payload: GuidelineQueueMessage,
+  error: Error,
+): Promise<void> {
+  const db = getWorkerDb(context.env);
+  const now = new Date();
+  await db.insert(integrationDeadLetters).values({
+    id: crypto.randomUUID(),
+    queueName: GUIDELINE_QUEUE_NAME,
+    payload: JSON.stringify({
+      jobId: job.id,
+      type: job.type,
+      payload,
+    }),
+    lastError: error.message,
+    attempts: job.attempts,
+    status: "pending",
+    createdAt: now,
+    updatedAt: now,
+  });
+}
+
+async function loadGuidelineJob(
+  context: GuidelineRouteContext,
+  jobId: string,
+): Promise<GuidelineJobRow | null> {
+  const db = getWorkerDb(context.env);
+  const records = await db
+    .select()
+    .from(guidelineJobs)
+    .where(eq(guidelineJobs.id, jobId))
+    .limit(1);
+  return records[0] ?? null;
+}
 export default {
   async fetch(
     request: Request,
@@ -97,6 +633,13 @@ export default {
       execution,
     );
     return composedFetchHandler(context);
+  },
+  async queue(
+    batch: MessageBatch<GuidelineQueueMessage>,
+    env: GuidelineWorkerEnv,
+    execution: ExecutionContext,
+  ) {
+    await handleQueue(batch, env, execution);
   },
 };
 
@@ -555,6 +1098,25 @@ async function loadLatestSnapshot(
     .from(patientContextSnapshots)
     .where(eq(patientContextSnapshots.patientId, patientId))
     .orderBy(desc(patientContextSnapshots.generatedAt))
+    .limit(1);
+  return records[0] ?? null;
+}
+
+async function loadSnapshotByHash(
+  context: GuidelineRouteContext,
+  patientId: string,
+  contextHash: string,
+): Promise<SnapshotRecord | null> {
+  const db = getWorkerDb(context.env);
+  const records = await db
+    .select()
+    .from(patientContextSnapshots)
+    .where(
+      and(
+        eq(patientContextSnapshots.patientId, patientId),
+        eq(patientContextSnapshots.inputHash, contextHash),
+      ),
+    )
     .limit(1);
   return records[0] ?? null;
 }
