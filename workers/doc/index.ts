@@ -45,7 +45,7 @@ import {
   extractStructuredInsights,
   type StructuredExtractionResult,
 } from "~/lib/documents/structured-extraction";
-import { runGuidelineAnalysis } from "~/lib/services/guideline-analysis.server";
+import { updatePatientContextSnapshot } from "~/lib/services/patient-context.server";
 
 export type DocumentWorkerEnv = Env & {
   AI_QUEUE?: Queue;
@@ -116,27 +116,6 @@ function recordExtractionMetric(
   });
 }
 
-function recordGuidelineMetric(
-  metrics: MetricsDispatcher,
-  message: DocumentQueueMessage,
-  status: "completed" | "skipped" | "failed",
-  durationMs: number,
-  error?: string,
-) {
-  metrics.record("doc.guideline_analysis", {
-    dims: {
-      status,
-      priority: message.priority ?? "standard",
-    },
-    values: {
-      durationMs,
-    },
-    traceId: message.traceId,
-    requestId: message.jobId,
-    error,
-  });
-}
-
 function resolveNumber(
   metadata: Record<string, unknown> | null | undefined,
   key: string,
@@ -146,6 +125,23 @@ function resolveNumber(
   return typeof value === "number" && Number.isFinite(value)
     ? value
     : undefined;
+}
+
+function getErrorCauseMessage(error: unknown): string | undefined {
+  if (!error) return undefined;
+  if (typeof error === "string") return error;
+  if (error instanceof Error) {
+    if (typeof error.cause === "string") {
+      return error.cause;
+    }
+    if (error.cause instanceof Error) {
+      return error.cause.message;
+    }
+  }
+  const cause = (error as { cause?: unknown })?.cause;
+  if (typeof cause === "string") return cause;
+  if (cause instanceof Error) return cause.message;
+  return undefined;
 }
 
 async function computeSha256Hex(
@@ -583,7 +579,38 @@ async function persistStructuredData(
     updatedAt: now,
   }));
   if (entityRows.length > 0) {
-    await db.insert(documentEntities).values(entityRows);
+    // D1 has a relatively low parameter limit; insert in small batches to avoid
+    // "too many SQL variables" errors.
+    const BATCH_SIZE = 8;
+    for (let offset = 0; offset < entityRows.length; offset += BATCH_SIZE) {
+      const chunk = entityRows.slice(offset, offset + BATCH_SIZE);
+      try {
+        await db.insert(documentEntities).values(chunk);
+      } catch (error) {
+        const failure =
+          error instanceof Error ? error : new Error(String(error));
+        const causeMessage = getErrorCauseMessage(failure);
+        const constraintViolation =
+          causeMessage?.toLowerCase().includes("constraint") ?? false;
+        logger.error("Failed to persist document entities", {
+          error: failure.message,
+          cause: causeMessage,
+          entityCount: entityRows.length,
+          chunkSize: chunk.length,
+          chunkOffset: offset,
+          documentId: message.documentId,
+          jobId: message.jobId,
+        });
+        throw new HttpError(
+          constraintViolation ? 400 : 500,
+          "Failed to persist document entities",
+          {
+            code: "entity_persistence_failed",
+            cause: failure,
+          },
+        );
+      }
+    }
   }
 
   logger.info("Structured data persisted", {
@@ -866,31 +893,26 @@ async function processDocumentMessage(
     } else {
       jobLogger.info("Skipping AI follow-up due to empty chunk manifest");
     }
-    const guidelineStartedAt = Date.now();
+
+    // Update patient context snapshot for AI guideline recommendations
+    // No automatic analysis is run; users must manually trigger analysis from UI
+    const snapshotStartedAt = Date.now();
     try {
-      const updated = await runGuidelineAnalysis({
-        db,
-        patientId: message.patientId,
-        apiKey,
+      const result = await updatePatientContextSnapshot(db, message.patientId, {
         logger: jobLogger,
       });
-      recordGuidelineMetric(
-        metrics,
-        message,
-        updated ? "completed" : "skipped",
-        Date.now() - guidelineStartedAt,
-      );
+      jobLogger.info("Patient context snapshot updated", {
+        hash: result.hash,
+        updated: result.updated,
+        latencyMs: Date.now() - snapshotStartedAt,
+      });
     } catch (error) {
       const failure = error instanceof Error ? error : new Error(String(error));
-      recordGuidelineMetric(
-        metrics,
-        message,
-        "failed",
-        Date.now() - guidelineStartedAt,
-        failure.message,
-      );
-      jobLogger.error("Guideline analysis failed", { error: failure.message });
+      jobLogger.error("Patient context snapshot update failed", {
+        error: failure.message,
+      });
     }
+
     jobLogger.info("Document ingestion completed", {
       chunks: ingestion.chunkManifest.length,
       tokenCount: ingestion.tokenCount,
@@ -907,6 +929,7 @@ async function processDocumentMessage(
     });
     jobLogger.error("Document ingestion failed", {
       error: failure.message,
+      cause: getErrorCauseMessage(failure),
       stack: failure.stack,
     });
     await markJobFailure(env, message, failure);

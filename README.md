@@ -62,7 +62,7 @@ Polaris employs a microservices architecture with specialized workers:
    - R2 binary retrieval with checksum validation (MD5/SHA-256)
    - Gemini-powered text extraction from PDFs and images
    - Structured data extraction (diagnoses, treatments, biomarkers, timeline events)
-   - Automatic NCCN guideline analysis integration
+   - Prepares patient context snapshots; NCCN guideline analysis is triggered manually from the Guidelines page
 
 4. **AI Worker** (`workers/ai/index.ts`)
    - Background AI task processing
@@ -139,7 +139,7 @@ Polaris employs a microservices architecture with specialized workers:
 **Document Intelligence (Nov 2025)**: Automated the entire ingestion path so every uploaded record produces:
 - Structured timelines and biomarker rows (see `app/lib/documents/structured-extraction.ts`)
 - Clinical implications surfaced directly in the document quick-take tab
-- Background NCCN guideline scorecards that refresh as soon as new documents finish processing
+- NCCN guideline scorecards that you trigger on-demand from the Guidelines page using the latest patient context snapshot
 
 **Support Team Model (UI terminology refresh, Nov 2025)**: Transitioned the product copy from “caregiver” to “support team” while retaining existing caregiver-focused data structures:
 - Patient ↔ caregiver (support team) relationships with invitation workflow
@@ -224,12 +224,12 @@ Polaris now extracts structured insights for every document as part of the doc-w
 1. **Ingestion (`workers/doc/index.ts`)**
    - Fetches the binary from R2, validates checksums, and stores markdown/summary chunks in `document_insights`.
    - Calls `extractStructuredInsights` to coerce the Gemini response into normalized diagnoses/treatments/biomarkers/timeline events. Results are persisted to `timeline_events`, `biomarker_results`, and `document_entities`.
-   - Runs `runGuidelineAnalysis` after each successful ingestion to keep NCCN scorecards current (`app/lib/services/guideline-analysis.server.ts`, data sourced from `config/nccn.json`).
+   - Updates the patient context snapshot used by guideline analysis; guideline runs are initiated manually from the Guidelines page (no automatic post-ingestion analysis).
 
 2. **UI Surfaces**
    - **Documents**: The quick-take tab now shows “Clinical notes” using the structured implications, and the full text tab reflects reviewer edits.
    - **Timeline & Biomarkers**: Empty-state copy explains that uploads auto-populate these views, while manual entry remains available.
-   - **Guidelines**: Page automatically refreshes once the background analysis completes; CTA now routes to documents if analysis is pending.
+   - **Guidelines**: Start/restart CTA kicks off guideline analysis; the page refreshes when the manual run completes.
 
 3. **Telemetry**
    - Metrics `doc.gemini_extraction` and `doc.guideline_analysis` capture latency/success/failure counts; watch these in the analytics dashboard.

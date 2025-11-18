@@ -34,7 +34,6 @@ import { createTestContext } from "./utils/test-env";
 
 const pipelineGeminiMock = vi.fn();
 const structuredExtractionMock = vi.fn();
-const guidelineAnalysisMock = vi.fn();
 class PipelineGeminiError extends Error {}
 
 vi.mock("@workers/doc/gemini", () => ({
@@ -43,9 +42,6 @@ vi.mock("@workers/doc/gemini", () => ({
 }));
 vi.mock("~/lib/documents/structured-extraction", () => ({
   extractStructuredInsights: structuredExtractionMock,
-}));
-vi.mock("~/lib/services/guideline-analysis.server", () => ({
-  runGuidelineAnalysis: guidelineAnalysisMock,
 }));
 
 type ApiWorkerModule = typeof import("@workers/api");
@@ -121,8 +117,6 @@ describe("worker mesh integration", () => {
     };
     structuredExtractionMock.mockReset();
     structuredExtractionMock.mockResolvedValue(structuredSample);
-    guidelineAnalysisMock.mockReset();
-    guidelineAnalysisMock.mockResolvedValue(true);
     const fetchHost = globalThis as unknown as { fetch: typeof fetch };
     fetchSpy = vi.spyOn(fetchHost, "fetch").mockResolvedValue(
       new Response(
@@ -336,12 +330,6 @@ describe("worker mesh integration", () => {
     expect(documentDetail.document.status).toBe("ready");
     expect(documentDetail.insight.summary).toBe(
       "Assistant Quick Take: therapy stable, monitor labs.",
-    );
-
-    expect(guidelineAnalysisMock).toHaveBeenCalledWith(
-      expect.objectContaining({
-        patientId: documentPayload.patientId,
-      }),
     );
   });
 });

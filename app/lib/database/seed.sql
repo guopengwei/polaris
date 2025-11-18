@@ -680,34 +680,6 @@ INSERT INTO clinical_trial_matches (
   1704412800
 );
 
-INSERT INTO guideline_assessments (
-  id,
-  patient_id,
-  guideline_name,
-  compliance_score,
-  overall_assessment,
-  summary,
-  recommendations,
-  gaps,
-  education,
-  context_hash,
-  analyzed_at,
-  created_at
-) VALUES (
-  'gassess_001',
-  'nt2AZZSr3ci6OWUpEG38f7GZwUBJ01CZ',
-  'NCCN Colorectal Cancer',
-  78,
-  'partially_compliant',
-  'Patient adheres to surveillance imaging cadence; adjuvant therapy pending.',
-  'Proceed with adjuvant chemotherapy and schedule follow-up imaging in 3 months.',
-  'Need genetic counseling referral.',
-  'Education on managing neuropathy during chemotherapy.',
-  'ctx-guideline-001',
-  1704412800,
-  1704412800
-);
-
 INSERT INTO deep_research_requests (
   id,
   patient_id,

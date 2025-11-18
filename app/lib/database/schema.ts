@@ -431,6 +431,7 @@ export const documentProcessingJobs = sqliteTable(
     lastError: text("last_error"),
     traceId: text("trace_id"),
     payload: text("payload"),
+    result: text("result"),
     queuedAt: integer("queued_at", { mode: "timestamp" }).notNull(),
     startedAt: integer("started_at", { mode: "timestamp" }),
     completedAt: integer("completed_at", { mode: "timestamp" }),
@@ -1008,34 +1009,6 @@ export const clinicalTrialMatches = sqliteTable(
   ],
 );
 
-export const guidelineAssessments = sqliteTable(
-  "guideline_assessments",
-  {
-    id: text("id").primaryKey(),
-    patientId: text("patient_id")
-      .notNull()
-      .references(() => user.id, { onDelete: "cascade" }),
-    guidelineName: text("guideline_name").notNull(),
-    complianceScore: integer("compliance_score"),
-    overallAssessment: text("overall_assessment"),
-    summary: text("summary"),
-    recommendations: text("recommendations"),
-    gaps: text("gaps"),
-    education: text("education"),
-    contextHash: text("context_hash").notNull(),
-    analyzedAt: integer("analyzed_at", { mode: "timestamp" }).notNull(),
-    createdAt: integer("created_at", { mode: "timestamp" }).notNull(),
-  },
-  (table) => [
-    index("guideline_assessments_patient_idx").on(table.patientId),
-    uniqueIndex("guideline_assessment_unique").on(
-      table.patientId,
-      table.guidelineName,
-      table.contextHash,
-    ),
-  ],
-);
-
 export const guidelineAnalysisRuns = sqliteTable(
   "guideline_analysis_runs",
   {
@@ -1125,6 +1098,59 @@ export const secondOpinionReports = sqliteTable(
       table.questionHash,
     ),
     index("second_opinion_patient_idx").on(table.patientId),
+  ],
+);
+
+export const userGuidelineSelections = sqliteTable(
+  "user_guideline_selections",
+  {
+    patientId: text("patient_id")
+      .primaryKey()
+      .references(() => user.id, { onDelete: "cascade" }),
+    selectedGuidelineId: text("selected_guideline_id"),
+    selectedAt: integer("selected_at", { mode: "timestamp" }),
+    updatedAt: integer("updated_at", { mode: "timestamp" }).notNull(),
+  },
+  (table) => [
+    index("user_guideline_selection_patient_idx").on(table.patientId),
+  ],
+);
+
+export const guidelineJobs = sqliteTable(
+  "guideline_jobs",
+  {
+    id: text("id").primaryKey(),
+    type: text("type", {
+      enum: ["recommendation", "analysis", "second-opinion"],
+    }).notNull(),
+    patientId: text("patient_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    guidelineId: text("guideline_id"),
+    contextHash: text("context_hash"),
+    questionHash: text("question_hash"),
+    status: text("status", {
+      enum: ["queued", "processing", "completed", "failed"],
+    })
+      .notNull()
+      .default("queued"),
+    attempts: integer("attempts").notNull().default(0),
+    maxAttempts: integer("max_attempts").notNull().default(5),
+    lastError: text("last_error"),
+    resultId: text("result_id"),
+    payload: text("payload"),
+    result: text("result"),
+    queuedAt: integer("queued_at", { mode: "timestamp" }).notNull(),
+    startedAt: integer("started_at", { mode: "timestamp" }),
+    completedAt: integer("completed_at", { mode: "timestamp" }),
+    nextAttemptAt: integer("next_attempt_at", { mode: "timestamp" }),
+    createdAt: integer("created_at", { mode: "timestamp" }).notNull(),
+    updatedAt: integer("updated_at", { mode: "timestamp" }).notNull(),
+  },
+  (table) => [
+    index("guideline_jobs_patient_idx").on(table.patientId),
+    index("guideline_jobs_status_idx").on(table.status),
+    index("guideline_jobs_guideline_idx").on(table.guidelineId),
   ],
 );
 
