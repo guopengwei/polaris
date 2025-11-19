@@ -2,7 +2,7 @@ import { GoogleGenAI } from "@google/genai";
 
 import type { GeminiIngestStrategy } from "~/lib/documents/ingest-strategy";
 
-const MODEL_NAME = "gemini-2.5-flash";
+const MODEL_NAME = "gemini-3-pro-preview";
 const MAX_GENERATE_ATTEMPTS = 3;
 const BACKOFF_BASE_MS = 750;
 const UPLOAD_POLL_INTERVAL_MS = 1_000;
@@ -239,6 +239,10 @@ async function generateWithRetry(
         contents,
         config: {
           responseMimeType: "text/plain",
+          thinkingConfig: {
+            // @ts-expect-error - thinkingLevel is a newer Gemini API feature
+            thinkingLevel: "low",
+          },
         },
       });
     } catch (error) {

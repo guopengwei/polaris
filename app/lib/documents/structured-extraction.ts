@@ -12,7 +12,7 @@ import {
 import { parseGeminiJson } from "~/lib/gemini/parse-json";
 import { getResponseText } from "~/lib/gemini/response";
 
-const MODEL_NAME = "gemini-2.5-flash";
+const MODEL_NAME = "gemini-3-pro-preview";
 const MAX_CONTEXT_LENGTH = 12_000;
 const ALLOWED_EVENT_TYPES = new Set([
   "diagnosis",
@@ -99,6 +99,10 @@ export async function extractStructuredInsights(
       temperature: 0.1,
       maxOutputTokens: 2048,
       responseMimeType: "application/json",
+      thinkingConfig: {
+        // @ts-expect-error - thinkingLevel is a newer Gemini API feature
+        thinkingLevel: "low",
+      },
     },
   });
 
