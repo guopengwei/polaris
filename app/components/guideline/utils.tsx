@@ -1,0 +1,380 @@
+import type {
+  DataGap,
+  MolecularMarker,
+  PrehabAction,
+  SideEffectProfile,
+  TimelinePhase,
+  TreatmentPath,
+} from "@workers/guideline/shared";
+import { AlertCircle, CheckCircle2, InfoIcon } from "lucide-react";
+import type { ReactNode } from "react";
+import { Badge } from "~/components/ui/badge";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "~/components/ui/table";
+
+// ============================================================================
+// Priority Badge
+// ============================================================================
+
+export function PriorityBadge({
+  priority,
+}: {
+  priority: "critical" | "important" | "helpful";
+}) {
+  const variants = {
+    critical: { variant: "destructive" as const, label: "Critical" },
+    important: { variant: "default" as const, label: "Important" },
+    helpful: { variant: "secondary" as const, label: "Helpful" },
+  };
+
+  const config = variants[priority];
+
+  return <Badge variant={config.variant}>{config.label}</Badge>;
+}
+
+// ============================================================================
+// Urgency Badge
+// ============================================================================
+
+export function UrgencyBadge({
+  urgency,
+}: {
+  urgency: "immediate" | "high" | "moderate";
+}) {
+  const variants = {
+    immediate: { variant: "destructive" as const, label: "Immediate" },
+    high: { variant: "default" as const, label: "High" },
+    moderate: { variant: "secondary" as const, label: "Moderate" },
+  };
+
+  const config = variants[urgency];
+
+  return <Badge variant={config.variant}>{config.label}</Badge>;
+}
+
+// ============================================================================
+// Marker Type Badge
+// ============================================================================
+
+export function MarkerTypeBadge({
+  markerType,
+}: {
+  markerType: "prognostic" | "predictive" | "both";
+}) {
+  const variants = {
+    prognostic: { variant: "outline" as const, label: "Prognostic" },
+    predictive: { variant: "default" as const, label: "Predictive" },
+    both: { variant: "secondary" as const, label: "Both" },
+  };
+
+  const config = variants[markerType];
+
+  return <Badge variant={config.variant}>{config.label}</Badge>;
+}
+
+// ============================================================================
+// Biomarker Table
+// ============================================================================
+
+export function BiomarkerTable({ markers }: { markers: MolecularMarker[] }) {
+  if (markers.length === 0) {
+    return (
+      <p className="text-muted-foreground text-sm">
+        No molecular markers identified
+      </p>
+    );
+  }
+
+  return (
+    <div className="overflow-x-auto rounded-lg border">
+      <Table>
+        <TableHeader>
+          <TableRow>
+            <TableHead>Biomarker</TableHead>
+            <TableHead>Result</TableHead>
+            <TableHead>Type</TableHead>
+            <TableHead>Clinical Significance</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {markers.map((marker, idx) => (
+            <TableRow key={`${marker.biomarker}-${marker.result}-${idx}`}>
+              <TableCell className="font-medium">{marker.biomarker}</TableCell>
+              <TableCell>{marker.result}</TableCell>
+              <TableCell>
+                <MarkerTypeBadge markerType={marker.markerType} />
+              </TableCell>
+              <TableCell className="text-sm">{marker.significance}</TableCell>
+            </TableRow>
+          ))}
+        </TableBody>
+      </Table>
+    </div>
+  );
+}
+
+// ============================================================================
+// Data Gaps Alert
+// ============================================================================
+
+export function DataGapsAlert({ gaps }: { gaps: DataGap[] }) {
+  if (gaps.length === 0) return null;
+
+  return (
+    <div className="space-y-3">
+      {gaps.map((gap, idx) => (
+        <div
+          key={`${gap.missingTest}-${gap.urgency}-${idx}`}
+          className="flex gap-3 rounded-lg border border-amber-200 bg-amber-50 p-4 dark:border-amber-900 dark:bg-amber-950"
+        >
+          <AlertCircle className="mt-0.5 size-5 shrink-0 text-amber-600 dark:text-amber-400" />
+          <div className="flex-1 space-y-1">
+            <div className="flex items-center gap-2">
+              <p className="font-semibold text-sm">{gap.missingTest}</p>
+              <UrgencyBadge urgency={gap.urgency} />
+            </div>
+            <p className="text-muted-foreground text-sm">{gap.rationale}</p>
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+// ============================================================================
+// Treatment Timeline
+// ============================================================================
+
+export function TreatmentTimeline({ phases }: { phases: TimelinePhase[] }) {
+  if (phases.length === 0) {
+    return (
+      <p className="text-muted-foreground text-sm">
+        Treatment timeline not available
+      </p>
+    );
+  }
+
+  const sorted = [...phases].sort((a, b) => a.sequence - b.sequence);
+
+  return (
+    <div className="space-y-4">
+      {sorted.map((phase, idx) => (
+        <div key={`${phase.phase}-${phase.sequence}`} className="relative pl-8">
+          {/* Timeline connector */}
+          {idx < sorted.length - 1 && (
+            <div className="absolute top-8 bottom-[-16px] left-[11px] w-0.5 bg-border" />
+          )}
+
+          {/* Timeline dot */}
+          <div className="absolute top-1 left-0 flex size-6 items-center justify-center rounded-full border-2 border-primary bg-background">
+            <div className="size-2 rounded-full bg-primary" />
+          </div>
+
+          {/* Content */}
+          <div className="space-y-1">
+            <div className="flex items-center gap-2">
+              <p className="font-semibold">{phase.phase}</p>
+              <Badge variant="outline">{phase.estimatedDuration}</Badge>
+            </div>
+            <p className="text-muted-foreground text-sm">{phase.description}</p>
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+// ============================================================================
+// Treatment Path Card
+// ============================================================================
+
+export function TreatmentPathCard({ path }: { path: TreatmentPath }) {
+  return (
+    <div className="space-y-3 rounded-lg border p-4">
+      <div className="flex items-start justify-between gap-2">
+        <h4 className="font-semibold">{path.pathName}</h4>
+        <Badge variant="outline">NCCN {path.nccnCategory}</Badge>
+      </div>
+
+      <div className="space-y-2">
+        <div>
+          <p className="font-medium text-sm">Protocol:</p>
+          <ul className="mt-1 list-inside list-disc space-y-1">
+            {path.protocol.map((drug) => (
+              <li key={drug} className="text-sm">
+                {drug}
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <div>
+          <p className="font-medium text-sm">Mechanism:</p>
+          <p className="text-muted-foreground text-sm">{path.mechanism}</p>
+        </div>
+
+        <div>
+          <p className="font-medium text-sm">Evidence Level:</p>
+          <p className="text-muted-foreground text-sm">{path.evidenceLevel}</p>
+        </div>
+
+        {path.contraindicationWarnings.length > 0 && (
+          <div className="rounded-md border border-destructive/50 bg-destructive/10 p-3">
+            <p className="mb-2 flex items-center gap-2 font-semibold text-destructive text-sm">
+              <AlertCircle className="size-4" />
+              Contraindication Warnings
+            </p>
+            <ul className="space-y-1">
+              {path.contraindicationWarnings.map((warning, idx) => (
+                <li
+                  key={`${warning.slice(0, 30)}-${idx}`}
+                  className="text-destructive/90 text-sm"
+                >
+                  • {warning}
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+// ============================================================================
+// Side Effect Matrix Table
+// ============================================================================
+
+export function SideEffectMatrix({
+  profiles,
+}: {
+  profiles: SideEffectProfile[];
+}) {
+  if (profiles.length === 0) {
+    return (
+      <p className="text-muted-foreground text-sm">
+        No side effect information available
+      </p>
+    );
+  }
+
+  return (
+    <div className="overflow-x-auto rounded-lg border">
+      <Table>
+        <TableHeader>
+          <TableRow>
+            <TableHead className="w-[150px]">Drug</TableHead>
+            <TableHead>Acute (Immediate)</TableHead>
+            <TableHead>Cumulative (Over Time)</TableHead>
+            <TableHead>Long-term/Latent</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {profiles.map((profile, idx) => (
+            <TableRow key={`${profile.drug}-${idx}`}>
+              <TableCell className="font-medium">{profile.drug}</TableCell>
+              <TableCell>
+                <ul className="space-y-1 text-sm">
+                  {profile.acute.map((effect, eIdx) => (
+                    <li key={`${effect.slice(0, 20)}-${eIdx}`}>• {effect}</li>
+                  ))}
+                </ul>
+              </TableCell>
+              <TableCell>
+                <ul className="space-y-1 text-sm">
+                  {profile.cumulative.map((effect, eIdx) => (
+                    <li key={`${effect.slice(0, 20)}-${eIdx}`}>• {effect}</li>
+                  ))}
+                </ul>
+              </TableCell>
+              <TableCell>
+                <ul className="space-y-1 text-sm">
+                  {profile.longTerm.map((effect, eIdx) => (
+                    <li key={`${effect.slice(0, 20)}-${eIdx}`}>• {effect}</li>
+                  ))}
+                </ul>
+              </TableCell>
+            </TableRow>
+          ))}
+        </TableBody>
+      </Table>
+    </div>
+  );
+}
+
+// ============================================================================
+// Prehabilitation Checklist
+// ============================================================================
+
+export function PrehabChecklist({ actions }: { actions: PrehabAction[] }) {
+  if (actions.length === 0) {
+    return (
+      <p className="text-muted-foreground text-sm">
+        No prehabilitation recommendations available
+      </p>
+    );
+  }
+
+  return (
+    <div className="space-y-3">
+      {actions.map((action, idx) => (
+        <div
+          key={`${action.action.slice(0, 30)}-${idx}`}
+          className="flex gap-3 rounded-lg border p-4"
+        >
+          <CheckCircle2 className="mt-0.5 size-5 shrink-0 text-emerald-600" />
+          <div className="flex-1 space-y-1">
+            <p className="font-semibold text-sm">{action.action}</p>
+            <p className="text-muted-foreground text-sm">{action.rationale}</p>
+            <p className="text-muted-foreground text-xs">
+              <span className="font-medium">Timing:</span> {action.timing}
+            </p>
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+// ============================================================================
+// Section Card Wrapper
+// ============================================================================
+
+export function SectionCard({
+  title,
+  icon,
+  children,
+}: {
+  title: string;
+  icon?: ReactNode;
+  children: ReactNode;
+}) {
+  return (
+    <div className="space-y-4 rounded-lg border bg-card p-6">
+      <div className="flex items-center gap-2">
+        {icon}
+        <h3 className="font-semibold text-lg">{title}</h3>
+      </div>
+      {children}
+    </div>
+  );
+}
+
+// ============================================================================
+// Info Callout
+// ============================================================================
+
+export function InfoCallout({ children }: { children: ReactNode }) {
+  return (
+    <div className="flex gap-3 rounded-lg border border-blue-200 bg-blue-50 p-4 dark:border-blue-900 dark:bg-blue-950">
+      <InfoIcon className="mt-0.5 size-5 shrink-0 text-blue-600 dark:text-blue-400" />
+      <div className="flex-1 text-sm">{children}</div>
+    </div>
+  );
+}

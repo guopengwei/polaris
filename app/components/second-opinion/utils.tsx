@@ -1,0 +1,292 @@
+import type {
+  AlternativeTreatment,
+  ClinicalTrialMatch,
+  Confidence,
+  DifferentialDiagnosis,
+  Priority,
+  RecommendedTest,
+  Urgency,
+} from "@workers/second-opinion/shared";
+import { InfoIcon } from "lucide-react";
+import { Badge } from "~/components/ui/badge";
+import { Card, CardContent, CardHeader, CardTitle } from "~/components/ui/card";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "~/components/ui/table";
+
+// Priority badge component
+export function PriorityBadge({ priority }: { priority: Priority }) {
+  const variants = {
+    critical: {
+      variant: "destructive" as const,
+      label: "Critical",
+    },
+    important: {
+      variant: "default" as const,
+      label: "Important",
+    },
+    helpful: {
+      variant: "secondary" as const,
+      label: "Helpful",
+    },
+  };
+
+  const config = variants[priority];
+  return <Badge variant={config.variant}>{config.label}</Badge>;
+}
+
+// Urgency badge component
+export function UrgencyBadge({ urgency }: { urgency: Urgency }) {
+  const variants = {
+    immediate: {
+      variant: "destructive" as const,
+      className: "bg-red-600",
+      label: "Immediate",
+    },
+    high: {
+      variant: "default" as const,
+      className: "bg-orange-600",
+      label: "High",
+    },
+    moderate: {
+      variant: "secondary" as const,
+      className: "bg-amber-600",
+      label: "Moderate",
+    },
+    routine: {
+      variant: "outline" as const,
+      className: "",
+      label: "Routine",
+    },
+  };
+
+  const config = variants[urgency];
+  return (
+    <Badge variant={config.variant} className={config.className}>
+      {config.label}
+    </Badge>
+  );
+}
+
+// Confidence badge component
+export function ConfidenceBadge({ confidence }: { confidence: Confidence }) {
+  const variants = {
+    high: {
+      variant: "default" as const,
+      className: "bg-green-600",
+      label: "High Confidence",
+    },
+    moderate: {
+      variant: "secondary" as const,
+      className: "bg-yellow-600",
+      label: "Moderate Confidence",
+    },
+    low: {
+      variant: "outline" as const,
+      className: "",
+      label: "Low Confidence",
+    },
+  };
+
+  const config = variants[confidence];
+  return (
+    <Badge variant={config.variant} className={config.className}>
+      {config.label}
+    </Badge>
+  );
+}
+
+// Differential diagnosis table
+export function DifferentialDiagnosisTable({
+  diagnoses,
+}: {
+  diagnoses: DifferentialDiagnosis[];
+}) {
+  if (diagnoses.length === 0) {
+    return (
+      <p className="text-muted-foreground text-sm">
+        No alternative diagnoses identified
+      </p>
+    );
+  }
+
+  return (
+    <div className="overflow-x-auto rounded-lg border">
+      <Table>
+        <TableHeader>
+          <TableRow>
+            <TableHead>Condition</TableHead>
+            <TableHead>Likelihood</TableHead>
+            <TableHead>Rationale</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {diagnoses.map((diagnosis, idx) => (
+            <TableRow
+              key={`${diagnosis.condition}-${diagnosis.likelihood}-${idx}`}
+            >
+              <TableCell className="font-medium">
+                {diagnosis.condition}
+              </TableCell>
+              <TableCell>
+                <Badge variant="outline">{diagnosis.likelihood}</Badge>
+              </TableCell>
+              <TableCell className="text-sm">{diagnosis.rationale}</TableCell>
+            </TableRow>
+          ))}
+        </TableBody>
+      </Table>
+    </div>
+  );
+}
+
+// Recommended tests table
+export function RecommendedTestsTable({ tests }: { tests: RecommendedTest[] }) {
+  if (tests.length === 0) {
+    return (
+      <p className="text-muted-foreground text-sm">
+        No additional tests recommended at this time
+      </p>
+    );
+  }
+
+  return (
+    <div className="overflow-x-auto rounded-lg border">
+      <Table>
+        <TableHeader>
+          <TableRow>
+            <TableHead>Test</TableHead>
+            <TableHead>Urgency</TableHead>
+            <TableHead>Rationale</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {tests.map((test, idx) => (
+            <TableRow key={`${test.test}-${test.urgency}-${idx}`}>
+              <TableCell className="font-medium">{test.test}</TableCell>
+              <TableCell>
+                <UrgencyBadge urgency={test.urgency} />
+              </TableCell>
+              <TableCell className="text-sm">{test.rationale}</TableCell>
+            </TableRow>
+          ))}
+        </TableBody>
+      </Table>
+    </div>
+  );
+}
+
+// Alternative treatment card
+export function TreatmentOptionCard({
+  treatment,
+}: {
+  treatment: AlternativeTreatment;
+}) {
+  return (
+    <div className="space-y-3 rounded-lg border bg-card p-4">
+      <div className="flex items-center justify-between">
+        <h4 className="font-semibold">{treatment.name}</h4>
+        <ConfidenceBadge confidence={treatment.confidence} />
+      </div>
+
+      <div className="space-y-2 text-sm">
+        <div>
+          <span className="font-medium text-muted-foreground">Evidence: </span>
+          <span>{treatment.evidenceLevel}</span>
+          {treatment.nccnCategory && (
+            <Badge variant="outline" className="ml-2">
+              NCCN {treatment.nccnCategory}
+            </Badge>
+          )}
+        </div>
+
+        <div>
+          <span className="font-medium text-muted-foreground">Rationale: </span>
+          <span>{treatment.rationale}</span>
+        </div>
+
+        <div>
+          <span className="font-medium text-muted-foreground">Tradeoffs: </span>
+          <span>{treatment.tradeoffs}</span>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// Clinical trial matching card
+export function ClinicalTrialCard({ trial }: { trial: ClinicalTrialMatch }) {
+  return (
+    <div className="space-y-3 rounded-lg border bg-card p-4">
+      <h4 className="font-semibold">{trial.indication}</h4>
+
+      {trial.biomarkers.length > 0 && (
+        <div>
+          <p className="mb-2 font-medium text-sm">Relevant Biomarkers:</p>
+          <div className="flex flex-wrap gap-2">
+            {trial.biomarkers.map((marker) => (
+              <Badge key={marker} variant="default">
+                {marker}
+              </Badge>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {trial.keywords.length > 0 && (
+        <div>
+          <p className="mb-2 font-medium text-sm">
+            Search Keywords for ClinicalTrials.gov:
+          </p>
+          <div className="flex flex-wrap gap-2">
+            {trial.keywords.map((keyword) => (
+              <Badge key={keyword} variant="secondary">
+                {keyword}
+              </Badge>
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+// Section card wrapper
+export function SectionCard({
+  title,
+  icon,
+  children,
+}: {
+  title: string;
+  icon?: React.ReactNode;
+  children: React.ReactNode;
+}) {
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle className="flex items-center gap-2">
+          {icon}
+          {title}
+        </CardTitle>
+      </CardHeader>
+      <CardContent className="space-y-4">{children}</CardContent>
+    </Card>
+  );
+}
+
+// Info callout component
+export function InfoCallout({ children }: { children: React.ReactNode }) {
+  return (
+    <div className="rounded-lg border-blue-500 border-l-4 bg-blue-50 p-4 dark:bg-blue-950">
+      <div className="flex gap-3">
+        <InfoIcon className="mt-0.5 size-5 flex-shrink-0 text-blue-600" />
+        <div className="text-sm">{children}</div>
+      </div>
+    </div>
+  );
+}

@@ -30,7 +30,7 @@ The platform leverages a multi-worker edge architecture for scalability, with qu
 - **Language**: TypeScript with strict mode enabled
 - **Validation**: Zod schemas for all inputs and API boundaries
 - **Authentication**: Better Auth with Google OAuth, email/password, and session management
-- **AI/ML**: Google Gemini 2.5 Pro for document extraction and clinical insights
+- **AI/ML**: Google Gemini 3 Pro for document extraction and clinical insights
 - **Payment Integration**: External provider API for Amazon gift card rewards
 
 ### Development & Quality

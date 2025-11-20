@@ -9,6 +9,7 @@ import {
   ScaleIcon,
   SearchIcon,
   SparklesIcon,
+  StethoscopeIcon,
 } from "lucide-react";
 import type { ComponentProps } from "react";
 import { href, NavLink, useMatch } from "react-router";
@@ -70,6 +71,11 @@ function useNavItems(): NavItem[] {
       label: t?.guidelines ?? "Guidelines",
       to: "/dashboard/guidelines",
       icon: ScaleIcon,
+    },
+    {
+      label: "Second Opinion",
+      to: "/dashboard/second-opinion",
+      icon: StethoscopeIcon,
     },
     {
       label: t?.deepSearch ?? "Deep Search",

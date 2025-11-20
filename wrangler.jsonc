@@ -60,6 +60,10 @@
     { "binding": "DOC_SERVICE", "service": "polaris-doc" },
     { "binding": "AI_SERVICE", "service": "polaris-ai" },
     { "binding": "GUIDELINE_SERVICE", "service": "polaris-guideline" },
+    {
+      "binding": "SECOND_OPINION_SERVICE",
+      "service": "polaris-second-opinion"
+    },
     { "binding": "DEEP_SEARCH_SERVICE", "service": "polaris-deep-search" }
   ],
 
@@ -70,7 +74,8 @@
       { "queue": "polaris-ai-tasks", "binding": "AI_QUEUE" },
       { "queue": "polaris-payments", "binding": "PAYMENT_QUEUE" },
       { "queue": "polaris-deep-search-tasks", "binding": "DEEP_SEARCH_QUEUE" },
-      { "queue": "polaris-guideline", "binding": "GUIDELINE_QUEUE" }
+      { "queue": "polaris-guideline", "binding": "GUIDELINE_QUEUE" },
+      { "queue": "polaris-second-opinion", "binding": "SECOND_OPINION_QUEUE" }
     ]
   },
 

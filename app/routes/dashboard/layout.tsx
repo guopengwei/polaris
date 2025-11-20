@@ -1,5 +1,10 @@
 import { and, eq } from "drizzle-orm";
-import { CalendarClockIcon, UploadCloudIcon, UsersIcon } from "lucide-react";
+import {
+  CalendarClockIcon,
+  StethoscopeIcon,
+  UploadCloudIcon,
+  UsersIcon,
+} from "lucide-react";
 import type { CSSProperties } from "react";
 import { useMemo } from "react";
 import { data, href, Outlet } from "react-router";
@@ -16,6 +21,10 @@ import { useTranslations } from "~/lib/i18n/context";
 import { getAssistantSummary } from "~/lib/services/patient-dashboard.server";
 import { requireUser } from "~/middlewares/auth-guard";
 import type { Route } from "./+types/layout";
+
+const SECOND_OPINION_ROUTE = "/dashboard/second-opinion" as Parameters<
+  typeof href
+>[0];
 
 export const handle = {
   breadcrumb: (t: (key: string) => string) => ({
@@ -88,6 +97,11 @@ export default function DashboardLayout({ loaderData }: Route.ComponentProps) {
         to: href("/dashboard/caregivers"),
         icon: <UsersIcon className="size-4" aria-hidden />,
       },
+      {
+        label: "Get Second Opinion",
+        to: href(SECOND_OPINION_ROUTE),
+        icon: <StethoscopeIcon className="size-4" aria-hidden />,
+      },
     ],
     [t],
   );
@@ -99,7 +113,7 @@ export default function DashboardLayout({ loaderData }: Route.ComponentProps) {
         defaultOpen
         style={
           {
-            "--sidebar-width": "18rem",
+            "--sidebar-width": "14rem",
             "--sidebar-width-icon": "3.5rem",
           } as CSSProperties
         }
@@ -132,7 +146,7 @@ export default function DashboardLayout({ loaderData }: Route.ComponentProps) {
       defaultOpen
       style={
         {
-          "--sidebar-width": "18rem",
+          "--sidebar-width": "14rem",
           "--sidebar-width-icon": "3.5rem",
         } as CSSProperties
       }

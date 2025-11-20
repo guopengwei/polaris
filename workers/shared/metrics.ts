@@ -6,6 +6,7 @@ export type MetricScope =
   | "doc"
   | "ai"
   | "guideline"
+  | "second-opinion"
   | "notifications"
   | "payments"
   | "analytics"
@@ -160,8 +161,6 @@ class AnalyticsMetricsDispatcher implements MetricsDispatcher {
         "metric",
         sanitiseIndex(this.scope, "unknown"),
         sanitiseIndex(name, "unknown"),
-        sanitiseIndex(options?.dims?.method, ""),
-        sanitiseIndex(options?.dims?.status, ""),
       ].filter(Boolean);
 
       const doubles: number[] = [];

@@ -58,7 +58,7 @@ export function DeepSearchSearchForm({
           className="bg-slate-100 text-slate-900 dark:bg-slate-900/40 dark:text-slate-200"
         >
           <SparklesIcon className="mr-1 size-3.5" aria-hidden />
-          {t?.newSearch.badges.geminiWithSearch ?? "Gemini 2.5 + Google Search"}
+          {t?.newSearch.badges.geminiWithSearch ?? "Gemini 3 + Google Search"}
         </Badge>
         <span>{t?.newSearch.badges.rounds ?? "Rounds: 3"}</span>
         <span>

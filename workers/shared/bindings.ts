@@ -12,10 +12,12 @@ type WorkerEnv = Cloudflare.Env & {
   NOTIFICATION_QUEUE?: Queue;
   PAYMENT_QUEUE?: Queue;
   GUIDELINE_QUEUE?: Queue;
+  SECOND_OPINION_QUEUE?: Queue;
   API_SERVICE?: Fetcher;
   DOC_SERVICE?: Fetcher;
   AI_SERVICE?: Fetcher;
   GUIDELINE_SERVICE?: Fetcher;
+  SECOND_OPINION_SERVICE?: Fetcher;
 };
 
 export type Env = WorkerEnv;
@@ -26,6 +28,7 @@ export type QueueRegistry = Readonly<{
   notification?: Queue;
   payment?: Queue;
   guideline?: Queue;
+  secondOpinion?: Queue;
 }>;
 
 export type ServiceRegistry = Readonly<{
@@ -33,6 +36,7 @@ export type ServiceRegistry = Readonly<{
   doc?: Fetcher;
   ai?: Fetcher;
   guideline?: Fetcher;
+  secondOpinion?: Fetcher;
 }>;
 
 export type BindingRegistry = Readonly<{
@@ -55,7 +59,8 @@ function resolveQueueBinding(
     | "AI_QUEUE"
     | "NOTIFICATION_QUEUE"
     | "PAYMENT_QUEUE"
-    | "GUIDELINE_QUEUE",
+    | "GUIDELINE_QUEUE"
+    | "SECOND_OPINION_QUEUE",
 ): Queue | undefined {
   if (key in env) {
     const record = env as unknown as Record<string, unknown>;
@@ -69,7 +74,12 @@ function resolveQueueBinding(
 
 function resolveServiceBinding(
   env: Env,
-  key: "API_SERVICE" | "DOC_SERVICE" | "AI_SERVICE" | "GUIDELINE_SERVICE",
+  key:
+    | "API_SERVICE"
+    | "DOC_SERVICE"
+    | "AI_SERVICE"
+    | "GUIDELINE_SERVICE"
+    | "SECOND_OPINION_SERVICE",
 ): Fetcher | undefined {
   if (key in env) {
     const record = env as unknown as Record<string, unknown>;
@@ -110,12 +120,14 @@ function createRegistry(env: Env): BindingRegistry {
       notification: resolveQueueBinding(env, "NOTIFICATION_QUEUE"),
       payment: resolveQueueBinding(env, "PAYMENT_QUEUE"),
       guideline: resolveQueueBinding(env, "GUIDELINE_QUEUE"),
+      secondOpinion: resolveQueueBinding(env, "SECOND_OPINION_QUEUE"),
     }),
     services: Object.freeze({
       api: resolveServiceBinding(env, "API_SERVICE"),
       doc: resolveServiceBinding(env, "DOC_SERVICE"),
       ai: resolveServiceBinding(env, "AI_SERVICE"),
       guideline: resolveServiceBinding(env, "GUIDELINE_SERVICE"),
+      secondOpinion: resolveServiceBinding(env, "SECOND_OPINION_SERVICE"),
     }),
   });
 

@@ -168,6 +168,7 @@ async function upsertContextSnapshot(
     .onConflictDoUpdate({
       target: [
         patientContextSnapshots.patientId,
+        patientContextSnapshots.snapshotLevel,
         patientContextSnapshots.inputHash,
       ],
       set: {

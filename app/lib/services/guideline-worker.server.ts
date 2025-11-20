@@ -13,11 +13,6 @@ type GuidelineAnalysisResponse = {
   run: GuidelineWorkerAnalysis;
 };
 
-type GuidelineSecondOpinionResponse = {
-  cached: boolean;
-  report: GuidelineWorkerSecondOpinion;
-};
-
 type GuidelineWorkerAnalysis = {
   id: string;
   patientId: string;
@@ -33,31 +28,6 @@ type GuidelineWorkerAnalysis = {
   metadata: Record<string, unknown> | null;
   generatedAt: string | null;
   updatedAt: string | null;
-};
-
-type GuidelineWorkerSecondOpinion = {
-  id: string;
-  analysisRunId: string;
-  patientId: string;
-  guidelineId: string;
-  contextHash: string;
-  questionHash: string;
-  questions: string[];
-  report: SecondOpinionPayload | null;
-  status: string;
-  model: string;
-  latencyMs: number;
-  metadata: Record<string, unknown> | null;
-  generatedAt: string | null;
-  updatedAt: string | null;
-};
-
-type SecondOpinionPayload = {
-  overview: string;
-  keyFindings: string[];
-  concerns: string[];
-  recommendedActions: string[];
-  questionsForOncologist: string[];
 };
 
 type GuidelineAnalysisPayload = {
@@ -77,6 +47,14 @@ type GuidelineAnalysisPayload = {
 type EnvWithGuidelineService = Env & {
   GUIDELINE_SERVICE?: Fetcher;
   API_AUTH_TOKEN?: string;
+};
+
+type GuidelineJobResponse = {
+  jobId: string;
+  queued: boolean;
+  cached?: boolean;
+  contextHash?: string | null;
+  result?: unknown;
 };
 
 type GuidelineRequestInit = {
@@ -116,22 +94,25 @@ export async function triggerGuidelineAnalysis(
   );
 }
 
-export async function triggerSecondOpinion(
+export async function scheduleGuidelineRecommendationJob(
   env: EnvWithGuidelineService,
-  input: {
-    patientId: string;
-    guidelineId: string;
-    questions?: string[];
-    force?: boolean;
-  },
-): Promise<GuidelineSecondOpinionResponse> {
-  return requestGuidelineWorker<GuidelineSecondOpinionResponse>(
+  input: { patientId: string; limit?: number },
+): Promise<GuidelineJobResponse> {
+  return requestGuidelineWorker<GuidelineJobResponse>(
     env,
-    "/v1/guidelines/second-opinion",
-    {
-      method: "POST",
-      body: input,
-    },
+    "/v1/guidelines/jobs/recommend",
+    { method: "POST", body: input },
+  );
+}
+
+export async function scheduleGuidelineAnalysisJob(
+  env: EnvWithGuidelineService,
+  input: { patientId: string; guidelineId: string; force?: boolean },
+): Promise<GuidelineJobResponse> {
+  return requestGuidelineWorker<GuidelineJobResponse>(
+    env,
+    "/v1/guidelines/jobs/analyze",
+    { method: "POST", body: input },
   );
 }
 
@@ -153,28 +134,6 @@ export async function fetchGuidelineAnalysis(
       method: "GET",
       searchParams: params,
     },
-  );
-}
-
-export async function fetchSecondOpinion(
-  env: EnvWithGuidelineService,
-  input: {
-    patientId: string;
-    guidelineId: string;
-    contextHash?: string;
-    questionHash?: string;
-  },
-): Promise<GuidelineSecondOpinionResponse> {
-  const params = new URLSearchParams({
-    patientId: input.patientId,
-    guidelineId: input.guidelineId,
-  });
-  if (input.contextHash) params.set("contextHash", input.contextHash);
-  if (input.questionHash) params.set("questionHash", input.questionHash);
-  return requestGuidelineWorker<GuidelineSecondOpinionResponse>(
-    env,
-    "/v1/guidelines/second-opinion",
-    { method: "GET", searchParams: params },
   );
 }
 
@@ -226,6 +185,6 @@ async function requestGuidelineWorker<T>(
 
 export type {
   GuidelineWorkerAnalysis,
-  GuidelineWorkerSecondOpinion,
   GuidelineRecommendationResponse,
+  GuidelineJobResponse,
 };

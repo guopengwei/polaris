@@ -35,7 +35,10 @@
     }
   ],
   "queues": {
-    "consumers": [{ "queue": "polaris-guideline" }]
+    "consumers": [{ "queue": "polaris-guideline" }],
+    "producers": [
+      { "queue": "polaris-guideline", "binding": "GUIDELINE_QUEUE" }
+    ]
   },
   // Configure API_AUTH_TOKEN via `.dev.vars` or `wrangler secret put`
   "vars": {
