@@ -477,20 +477,26 @@ async function persistCitations(
   if (citations.length === 0) {
     return;
   }
-  await db.insert(deepSearchCitations).values(
-    citations.map((citation) => ({
-      id: crypto.randomUUID(),
-      reportId,
-      citationKey: citation.citationKey,
-      sourceTitle: citation.title,
-      sourceUrl: citation.url ?? null,
-      publicationDate: citation.publicationDate,
-      authors: citation.authors ? JSON.stringify(citation.authors) : null,
-      accessedAt: citation.accessedAt ?? null,
-      createdAt: now,
-      updatedAt: now,
-    })),
-  );
+
+  // Batch citations into chunks to avoid D1 query size limits
+  const BATCH_SIZE = 5;
+  for (let i = 0; i < citations.length; i += BATCH_SIZE) {
+    const batch = citations.slice(i, i + BATCH_SIZE);
+    await db.insert(deepSearchCitations).values(
+      batch.map((citation) => ({
+        id: crypto.randomUUID(),
+        reportId,
+        citationKey: citation.citationKey,
+        sourceTitle: citation.title,
+        sourceUrl: citation.url ?? null,
+        publicationDate: citation.publicationDate,
+        authors: citation.authors ? JSON.stringify(citation.authors) : null,
+        accessedAt: citation.accessedAt ?? null,
+        createdAt: now,
+        updatedAt: now,
+      })),
+    );
+  }
 }
 
 function truncateForLog(value: string | null | undefined, maxLength = 240) {
