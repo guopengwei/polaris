@@ -277,11 +277,14 @@ Before generating the output, perform the following logic checks:
 4. **Gap Identification:** Explicitly identify what data is missing to make a decision (e.g., "PD-L1 status unknown").
 
 # OUTPUT FORMAT & STRUCTURE
+
+**IMPORTANT**: All text fields (executiveSummary, description, explanation, significance, rationale, etc.) should use **markdown formatting** where appropriate. Use **bold** for emphasis, lists for multiple items, and clear paragraph breaks. Do NOT use triple backticks or code blocks - just inline markdown.
+
 Return a comprehensive JSON object with the following structure:
 
 {
   "diagnosis": {
-    "oneLineSummary": "Plain-English summary of exactly what the patient has",
+    "oneLineSummary": "Plain-English summary using markdown formatting of exactly what the patient has",
     "tnmStaging": {
       "tumor": {
         "description": "Size, depth, and invasion details",
@@ -389,7 +392,7 @@ Return a comprehensive JSON object with the following structure:
 
   "overallAssessment": "compliant|partially_compliant|needs_optimization|critical_gaps",
   "complianceScore": 0-100,
-  "executiveSummary": "3-5 sentence summary of the patient's situation and the key strategic recommendations"
+  "executiveSummary": "3-5 sentence summary using markdown formatting of the patient's situation and the key strategic recommendations"
 }
 
 # TONE & STYLE

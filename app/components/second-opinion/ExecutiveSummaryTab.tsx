@@ -7,6 +7,7 @@ import {
   SparklesIcon,
   StethoscopeIcon,
 } from "lucide-react";
+import { Streamdown } from "streamdown";
 import { Card, CardContent, CardHeader, CardTitle } from "~/components/ui/card";
 import { ConfidenceBadge } from "./utils";
 
@@ -62,9 +63,9 @@ export function ExecutiveSummaryTab({
           <CardTitle>Executive Summary</CardTitle>
         </CardHeader>
         <CardContent>
-          <p className="whitespace-pre-wrap break-words text-base leading-relaxed">
-            {report.executiveSummary}
-          </p>
+          <div className="[&>*]:overflow-wrap-anywhere break-words text-base leading-relaxed [&>*]:break-words">
+            <Streamdown>{report.executiveSummary}</Streamdown>
+          </div>
         </CardContent>
       </Card>
 
@@ -82,7 +83,9 @@ export function ExecutiveSummaryTab({
                   className="flex items-start gap-2 text-base"
                 >
                   <span className="mt-1 font-bold text-primary">•</span>
-                  <span className="break-words">{takeaway}</span>
+                  <div className="[&>*]:overflow-wrap-anywhere break-words [&>*]:break-words">
+                    <Streamdown>{takeaway}</Streamdown>
+                  </div>
                 </li>
               ))}
             </ul>

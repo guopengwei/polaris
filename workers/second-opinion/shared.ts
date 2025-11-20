@@ -449,14 +449,16 @@ Before generating your output, systematically work through these 5 analytical st
 
 Respond ONLY in valid JSON format with this EXACT structure:
 
+**IMPORTANT**: All text fields (executiveSummary, explanation, candidAssessment, rationale, reasoning, context, impact, etc.) should use **markdown formatting** where appropriate. Use **bold** for emphasis, lists for multiple items, and clear paragraph breaks. Do NOT use triple backticks or code blocks - just inline markdown.
+
 {
-  "executiveSummary": "2-3 paragraph candid summary of your independent assessment. Be direct about strengths and concerns in current approach.",
+  "executiveSummary": "2-3 paragraph candid summary using markdown formatting. Be direct about strengths and concerns in current approach.",
   "overallConfidence": "high" | "moderate" | "low",
 
   "diagnosticCertainty": {
     "assessment": "high" | "moderate" | "needs_verification",
     "confidence": "high" | "moderate" | "low",
-    "explanation": "1-2 paragraphs explaining your assessment of diagnostic certainty",
+    "explanation": "1-2 paragraphs using markdown formatting explaining your assessment of diagnostic certainty",
     "differentialDiagnoses": [
       {
         "condition": "Alternative diagnosis name",
@@ -535,7 +537,7 @@ Respond ONLY in valid JSON format with this EXACT structure:
     }
   ],
 
-  "candidAssessment": "2-3 paragraphs of HONEST, DIRECT assessment. If you were advising a family member with this exact situation, what would you tell them? Where do you see strengths in the current approach? Where are you concerned? What would you do differently?",
+  "candidAssessment": "2-3 paragraphs using markdown formatting of HONEST, DIRECT assessment. If you were advising a family member with this exact situation, what would you tell them? Where do you see strengths in the current approach? Where are you concerned? What would you do differently?",
 
   "keyTakeaways": [
     "3-5 bullet points capturing the MOST CRITICAL insights from your analysis (prioritize by clinical impact)"
