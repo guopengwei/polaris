@@ -1,5 +1,5 @@
 import { getRuntimeEnv } from "@workers/shared/bindings";
-import { format, formatDistanceToNowStrict, parseISO } from "date-fns";
+import { formatDistanceToNowStrict, parseISO } from "date-fns";
 import { eq } from "drizzle-orm";
 import { BookOpenCheckIcon, SparklesIcon } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -37,14 +37,6 @@ import {
   DialogHeader,
   DialogTitle,
 } from "~/components/ui/dialog";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "~/components/ui/table";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "~/components/ui/tabs";
 import { isPatientRole } from "~/lib/constants/roles";
 import { db } from "~/lib/database/db.server";
@@ -405,17 +397,6 @@ export default function GuidelinesPage() {
 
   return (
     <div className="space-y-6">
-      {pendingJobs.length > 0 && (
-        <div className="rounded-lg border border-muted border-dashed p-4 text-sm">
-          <p className="font-medium">AI analysis in progress</p>
-          <p className="text-muted-foreground">
-            {pendingJobs.length} job
-            {pendingJobs.length === 1 ? "" : "s"} processing. This page will
-            refresh automatically when results are ready.
-          </p>
-        </div>
-      )}
-
       {/* Step 1: Guideline Selection */}
       {!selectedGuidelineId ? (
         <Card>
@@ -491,20 +472,6 @@ export default function GuidelinesPage() {
         </Card>
       ) : (
         <>
-          {pendingJobs.length > 0 && (
-            <Card>
-              <CardHeader>
-                <CardTitle>Processing status</CardTitle>
-                <CardDescription>
-                  The analyses below are currently running.
-                </CardDescription>
-              </CardHeader>
-              <CardContent>
-                <GuidelineJobTable jobs={pendingJobs} />
-              </CardContent>
-            </Card>
-          )}
-
           {/* Selected Guideline Display */}
           <Card>
             <CardHeader>
@@ -566,8 +533,6 @@ export default function GuidelinesPage() {
           )}
         </>
       )}
-
-      {jobs.length > 0 && <GuidelineJobHistory jobs={jobs} />}
 
       {/* AI Suggestions Dialog */}
       <Dialog
@@ -717,6 +682,22 @@ function GuidelineAnalysisCard({
 
   return (
     <div className="space-y-6">
+      {pendingAnalysisJob && (
+        <div className="rounded-lg border border-blue-200 bg-blue-50 p-4 dark:border-blue-900 dark:bg-blue-950">
+          <div className="flex items-center gap-3">
+            <div className="flex size-8 items-center justify-center">
+              <div className="size-5 animate-spin rounded-full border-2 border-blue-600 border-t-transparent" />
+            </div>
+            <div>
+              <p className="font-medium text-sm">Analysis in Progress</p>
+              <p className="text-muted-foreground text-xs">
+                {analysisJobStatus ?? "Processing your guideline analysis..."}
+              </p>
+            </div>
+          </div>
+        </div>
+      )}
+
       <Card>
         <CardHeader>
           <div className="flex items-start justify-between">
@@ -726,32 +707,25 @@ function GuidelineAnalysisCard({
                 {analysis.guidelineId} • {formatRelative(analysis.generatedAt)}
               </CardDescription>
             </div>
-            <div className="flex items-center gap-2">
-              {pendingAnalysisJob && (
-                <p className="text-muted-foreground text-sm">
-                  {analysisJobStatus ?? "Analysis queued"}
-                </p>
-              )}
-              <analysisFetcher.Form method="post">
-                <input type="hidden" name="intent" value="run-analysis" />
-                <input
-                  type="hidden"
-                  name="guidelineId"
-                  value={analysis.guidelineId}
-                />
-                <input type="hidden" name="force" value="1" />
-                <Button
-                  type="submit"
-                  variant="outline"
-                  size="sm"
-                  disabled={
-                    analysisFetcher.state !== "idle" || pendingAnalysisJob
-                  }
-                >
-                  🔄 Re-run Analysis
-                </Button>
-              </analysisFetcher.Form>
-            </div>
+            <analysisFetcher.Form method="post">
+              <input type="hidden" name="intent" value="run-analysis" />
+              <input
+                type="hidden"
+                name="guidelineId"
+                value={analysis.guidelineId}
+              />
+              <input type="hidden" name="force" value="1" />
+              <Button
+                type="submit"
+                variant="outline"
+                size="sm"
+                disabled={
+                  analysisFetcher.state !== "idle" || pendingAnalysisJob
+                }
+              >
+                🔄 Re-run Analysis
+              </Button>
+            </analysisFetcher.Form>
           </div>
         </CardHeader>
 
@@ -878,101 +852,6 @@ function formatGuidelineJobStatus(job: GuidelineJobView) {
   if (job.status === "processing") return "Processing...";
   if (job.status === "queued") return "Queued";
   return job.status;
-}
-
-function GuidelineJobHistory({ jobs }: { jobs: GuidelineJobView[] }) {
-  if (jobs.length === 0) return null;
-  const sorted = [...jobs].sort(
-    (a, b) => new Date(b.queuedAt).getTime() - new Date(a.queuedAt).getTime(),
-  );
-  return (
-    <Card>
-      <CardHeader>
-        <CardTitle>Guideline Jobs</CardTitle>
-        <CardDescription>Recent AI guideline tasks</CardDescription>
-      </CardHeader>
-      <CardContent>
-        <div className="overflow-x-auto">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Type</TableHead>
-                <TableHead>Status</TableHead>
-                <TableHead>Attempts</TableHead>
-                <TableHead>Queued</TableHead>
-                <TableHead>Completed</TableHead>
-                <TableHead>Error</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {sorted.map((job) => (
-                <TableRow key={job.id}>
-                  <TableCell className="text-xs capitalize">
-                    {job.type.replace("-", " ")}
-                  </TableCell>
-                  <TableCell className="text-xs">
-                    {formatGuidelineJobStatus(job)}
-                  </TableCell>
-                  <TableCell className="text-xs">{job.attempts}</TableCell>
-                  <TableCell className="text-muted-foreground text-xs">
-                    {formatDate(job.queuedAt)}
-                  </TableCell>
-                  <TableCell className="text-muted-foreground text-xs">
-                    {job.completedAt ? formatRelative(job.completedAt) : "—"}
-                  </TableCell>
-                  <TableCell className="max-w-[200px] truncate text-destructive/80 text-xs">
-                    {job.lastError ?? "—"}
-                  </TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </div>
-      </CardContent>
-    </Card>
-  );
-}
-
-function GuidelineJobTable({ jobs }: { jobs: GuidelineJobView[] }) {
-  return (
-    <div className="overflow-x-auto">
-      <Table>
-        <TableHeader>
-          <TableRow>
-            <TableHead>Guideline</TableHead>
-            <TableHead>Status</TableHead>
-            <TableHead>Attempts</TableHead>
-            <TableHead>Queued</TableHead>
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {jobs.map((job) => (
-            <TableRow key={job.id}>
-              <TableCell className="text-xs">
-                {job.guidelineId ?? "Recommendations"}
-              </TableCell>
-              <TableCell className="text-xs">
-                {formatGuidelineJobStatus(job)}
-              </TableCell>
-              <TableCell className="text-xs">{job.attempts}</TableCell>
-              <TableCell className="text-muted-foreground text-xs">
-                {formatDate(job.queuedAt)}
-              </TableCell>
-            </TableRow>
-          ))}
-        </TableBody>
-      </Table>
-    </div>
-  );
-}
-
-function formatDate(value: string | null) {
-  if (!value) return "—";
-  try {
-    return format(parseISO(value), "PP p");
-  } catch {
-    return value;
-  }
 }
 
 function formatRelative(date: string | Date | number | null | undefined) {
