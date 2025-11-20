@@ -17,12 +17,10 @@ import { href, NavLink, useMatch } from "react-router";
 import {
   Sidebar,
   SidebarContent,
-  SidebarFooter,
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
 } from "~/components/ui/sidebar";
-import { UserNav } from "~/components/user-nav";
 import type { patientProfiles } from "~/lib/database/schema";
 import { useTranslations } from "~/lib/i18n/context";
 
@@ -123,10 +121,9 @@ function SidebarNavItem({ item }: { item: NavItem }) {
 }
 
 export function PatientSidebar({
-  profile,
+  profile: _profile,
   ...props
 }: SidebarProps & { profile?: PatientProfile }) {
-  const diagnosis = profile?.primaryDiagnosis ?? "Active care plan";
   const navItems = useNavItems();
 
   return (
@@ -135,24 +132,13 @@ export function PatientSidebar({
       className="group-data-[side=left]:border-border/40"
       {...props}
     >
-      <SidebarContent className="space-y-6 overflow-y-auto px-2 py-4">
+      <SidebarContent className="space-y-6 overflow-y-auto px-2 py-4 pt-6">
         <SidebarMenu className="space-y-1">
           {navItems.map((item) => (
             <SidebarNavItem key={item.to} item={item} />
           ))}
         </SidebarMenu>
-
-        <div className="mx-1 rounded-lg border border-border/60 bg-sidebar-accent/40 p-3 text-sidebar-foreground shadow-sm">
-          <p className="font-medium text-sm">Primary diagnosis</p>
-          <p className="mt-1 text-muted-foreground text-xs leading-relaxed">
-            {diagnosis}
-          </p>
-        </div>
       </SidebarContent>
-
-      <SidebarFooter className="border-border/40 border-t px-3 py-3">
-        <UserNav />
-      </SidebarFooter>
     </Sidebar>
   );
 }
