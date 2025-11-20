@@ -190,14 +190,16 @@ export function TreatmentOptionCard({
   return (
     <div className="space-y-3 rounded-lg border bg-card p-4">
       <div className="flex items-center justify-between">
-        <h4 className="font-semibold">{treatment.name}</h4>
+        <h4 className="break-words font-semibold">{treatment.name}</h4>
         <ConfidenceBadge confidence={treatment.confidence} />
       </div>
 
       <div className="space-y-2 text-sm">
         <div>
-          <span className="font-medium text-muted-foreground">Evidence: </span>
-          <span>{treatment.evidenceLevel}</span>
+          <span className="break-words font-medium text-muted-foreground">
+            Evidence:{" "}
+          </span>
+          <span className="break-words">{treatment.evidenceLevel}</span>
           {treatment.nccnCategory && (
             <Badge variant="outline" className="ml-2">
               NCCN {treatment.nccnCategory}
@@ -206,13 +208,17 @@ export function TreatmentOptionCard({
         </div>
 
         <div>
-          <span className="font-medium text-muted-foreground">Rationale: </span>
-          <span>{treatment.rationale}</span>
+          <span className="break-words font-medium text-muted-foreground">
+            Rationale:{" "}
+          </span>
+          <span className="break-words">{treatment.rationale}</span>
         </div>
 
         <div>
-          <span className="font-medium text-muted-foreground">Tradeoffs: </span>
-          <span>{treatment.tradeoffs}</span>
+          <span className="break-words font-medium text-muted-foreground">
+            Tradeoffs:{" "}
+          </span>
+          <span className="break-words">{treatment.tradeoffs}</span>
         </div>
       </div>
     </div>
@@ -223,11 +229,13 @@ export function TreatmentOptionCard({
 export function ClinicalTrialCard({ trial }: { trial: ClinicalTrialMatch }) {
   return (
     <div className="space-y-3 rounded-lg border bg-card p-4">
-      <h4 className="font-semibold">{trial.indication}</h4>
+      <h4 className="break-words font-semibold">{trial.indication}</h4>
 
       {trial.biomarkers.length > 0 && (
         <div>
-          <p className="mb-2 font-medium text-sm">Relevant Biomarkers:</p>
+          <p className="mb-2 break-words font-medium text-sm">
+            Relevant Biomarkers:
+          </p>
           <div className="flex flex-wrap gap-2">
             {trial.biomarkers.map((marker) => (
               <Badge key={marker} variant="default">
@@ -240,7 +248,7 @@ export function ClinicalTrialCard({ trial }: { trial: ClinicalTrialMatch }) {
 
       {trial.keywords.length > 0 && (
         <div>
-          <p className="mb-2 font-medium text-sm">
+          <p className="mb-2 break-words font-medium text-sm">
             Search Keywords for ClinicalTrials.gov:
           </p>
           <div className="flex flex-wrap gap-2">

@@ -771,38 +771,38 @@ function GuidelineAnalysisCard({
                 <TabsTrigger value="questions">Questions</TabsTrigger>
               </TabsList>
 
-              <TabsContent value="overview">
+              <TabsContent value="overview" className="overflow-hidden">
                 <ExecutiveSummaryTab
                   report={analysis.comprehensiveReport}
                   onNavigate={(tab) => setActiveTab(tab)}
                 />
               </TabsContent>
 
-              <TabsContent value="diagnosis">
+              <TabsContent value="diagnosis" className="overflow-hidden">
                 <DiagnosisTab
                   diagnosis={analysis.comprehensiveReport.diagnosis}
                 />
               </TabsContent>
 
-              <TabsContent value="treatment">
+              <TabsContent value="treatment" className="overflow-hidden">
                 <TreatmentStrategyTab
                   strategy={analysis.comprehensiveReport.treatmentStrategy}
                 />
               </TabsContent>
 
-              <TabsContent value="toxicity">
+              <TabsContent value="toxicity" className="overflow-hidden">
                 <ToxicityTab
                   toxicity={analysis.comprehensiveReport.toxicityManagement}
                 />
               </TabsContent>
 
-              <TabsContent value="holistic">
+              <TabsContent value="holistic" className="overflow-hidden">
                 <HolisticCareTab
                   holistic={analysis.comprehensiveReport.holisticCare}
                 />
               </TabsContent>
 
-              <TabsContent value="questions">
+              <TabsContent value="questions" className="overflow-hidden">
                 <DoctorQuestionsTab
                   questions={analysis.comprehensiveReport.questionsForDoctor}
                 />

@@ -37,14 +37,14 @@ export function DoctorQuestionsTab({
   const helpfulQuestions = questions.filter((q) => q.priority === "helpful");
 
   return (
-    <div className="space-y-6 py-4">
+    <div className="max-w-full space-y-6 overflow-hidden py-4">
       <SectionCard
         title="Doctor Discussion Guide"
         icon={<MessageCircleQuestionIcon className="size-5 text-primary" />}
       >
         <InfoCallout>
-          <p className="font-semibold">How to Use This Guide:</p>
-          <p className="mt-1">
+          <p className="break-words font-semibold">How to Use This Guide:</p>
+          <p className="mt-1 break-words">
             These questions are tailored to your specific medical situation and
             designed to help you have a productive conversation with your
             oncologist. Feel free to copy them to your notes or print this page
@@ -66,10 +66,12 @@ export function DoctorQuestionsTab({
       {criticalQuestions.length > 0 && (
         <div className="space-y-3">
           <div className="flex items-center gap-2">
-            <h3 className="font-semibold text-lg">Critical Questions</h3>
+            <h3 className="break-words font-semibold text-lg">
+              Critical Questions
+            </h3>
             <PriorityBadge priority="critical" />
           </div>
-          <p className="text-muted-foreground text-sm">
+          <p className="break-words text-muted-foreground text-sm">
             These questions address urgent or crucial aspects of your care that
             should be discussed as soon as possible.
           </p>
@@ -96,10 +98,12 @@ export function DoctorQuestionsTab({
       {importantQuestions.length > 0 && (
         <div className="space-y-3">
           <div className="flex items-center gap-2">
-            <h3 className="font-semibold text-lg">Important Questions</h3>
+            <h3 className="break-words font-semibold text-lg">
+              Important Questions
+            </h3>
             <PriorityBadge priority="important" />
           </div>
-          <p className="text-muted-foreground text-sm">
+          <p className="break-words text-muted-foreground text-sm">
             These questions will help clarify important treatment decisions and
             optimize your care plan.
           </p>
@@ -127,10 +131,12 @@ export function DoctorQuestionsTab({
       {helpfulQuestions.length > 0 && (
         <div className="space-y-3">
           <div className="flex items-center gap-2">
-            <h3 className="font-semibold text-lg">Helpful Questions</h3>
+            <h3 className="break-words font-semibold text-lg">
+              Helpful Questions
+            </h3>
             <PriorityBadge priority="helpful" />
           </div>
-          <p className="text-muted-foreground text-sm">
+          <p className="break-words text-muted-foreground text-sm">
             These questions can provide additional insights and help you better
             understand your condition and treatment.
           </p>
@@ -160,7 +166,7 @@ export function DoctorQuestionsTab({
       )}
 
       {questions.length === 0 && (
-        <p className="text-muted-foreground text-sm">
+        <p className="break-words text-muted-foreground text-sm">
           No specific questions identified. Please discuss your treatment plan
           and any concerns with your oncologist.
         </p>
@@ -184,12 +190,12 @@ function QuestionCard({
     <div className="space-y-3 rounded-lg border bg-card p-4">
       <div className="flex items-start justify-between gap-4">
         <div className="flex-1 space-y-2">
-          <p className="font-semibold">
+          <p className="break-words font-semibold">
             {index + 1}. {question.question}
           </p>
           <div className="rounded-md bg-muted/50 p-3">
-            <p className="font-medium text-sm">Why this matters:</p>
-            <p className="mt-1 text-muted-foreground text-sm">
+            <p className="break-words font-medium text-sm">Why this matters:</p>
+            <p className="mt-1 break-words text-muted-foreground text-sm">
               {question.context}
             </p>
           </div>

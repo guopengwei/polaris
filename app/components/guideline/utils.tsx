@@ -136,10 +136,14 @@ export function DataGapsAlert({ gaps }: { gaps: DataGap[] }) {
           <AlertCircle className="mt-0.5 size-5 shrink-0 text-amber-600 dark:text-amber-400" />
           <div className="flex-1 space-y-1">
             <div className="flex items-center gap-2">
-              <p className="font-semibold text-sm">{gap.missingTest}</p>
+              <p className="break-words font-semibold text-sm">
+                {gap.missingTest}
+              </p>
               <UrgencyBadge urgency={gap.urgency} />
             </div>
-            <p className="text-muted-foreground text-sm">{gap.rationale}</p>
+            <p className="break-words text-muted-foreground text-sm">
+              {gap.rationale}
+            </p>
           </div>
         </div>
       ))}
@@ -179,10 +183,12 @@ export function TreatmentTimeline({ phases }: { phases: TimelinePhase[] }) {
           {/* Content */}
           <div className="space-y-1">
             <div className="flex items-center gap-2">
-              <p className="font-semibold">{phase.phase}</p>
+              <p className="break-words font-semibold">{phase.phase}</p>
               <Badge variant="outline">{phase.estimatedDuration}</Badge>
             </div>
-            <p className="text-muted-foreground text-sm">{phase.description}</p>
+            <p className="break-words text-muted-foreground text-sm">
+              {phase.description}
+            </p>
           </div>
         </div>
       ))}
@@ -198,16 +204,16 @@ export function TreatmentPathCard({ path }: { path: TreatmentPath }) {
   return (
     <div className="space-y-3 rounded-lg border p-4">
       <div className="flex items-start justify-between gap-2">
-        <h4 className="font-semibold">{path.pathName}</h4>
+        <h4 className="break-words font-semibold">{path.pathName}</h4>
         <Badge variant="outline">NCCN {path.nccnCategory}</Badge>
       </div>
 
       <div className="space-y-2">
         <div>
-          <p className="font-medium text-sm">Protocol:</p>
+          <p className="break-words font-medium text-sm">Protocol:</p>
           <ul className="mt-1 list-inside list-disc space-y-1">
             {path.protocol.map((drug) => (
-              <li key={drug} className="text-sm">
+              <li key={drug} className="break-words text-sm">
                 {drug}
               </li>
             ))}
@@ -215,18 +221,22 @@ export function TreatmentPathCard({ path }: { path: TreatmentPath }) {
         </div>
 
         <div>
-          <p className="font-medium text-sm">Mechanism:</p>
-          <p className="text-muted-foreground text-sm">{path.mechanism}</p>
+          <p className="break-words font-medium text-sm">Mechanism:</p>
+          <p className="break-words text-muted-foreground text-sm">
+            {path.mechanism}
+          </p>
         </div>
 
         <div>
-          <p className="font-medium text-sm">Evidence Level:</p>
-          <p className="text-muted-foreground text-sm">{path.evidenceLevel}</p>
+          <p className="break-words font-medium text-sm">Evidence Level:</p>
+          <p className="break-words text-muted-foreground text-sm">
+            {path.evidenceLevel}
+          </p>
         </div>
 
         {path.contraindicationWarnings.length > 0 && (
           <div className="rounded-md border border-destructive/50 bg-destructive/10 p-3">
-            <p className="mb-2 flex items-center gap-2 font-semibold text-destructive text-sm">
+            <p className="mb-2 flex items-center gap-2 break-words font-semibold text-destructive text-sm">
               <AlertCircle className="size-4" />
               Contraindication Warnings
             </p>
@@ -234,7 +244,7 @@ export function TreatmentPathCard({ path }: { path: TreatmentPath }) {
               {path.contraindicationWarnings.map((warning, idx) => (
                 <li
                   key={`${warning.slice(0, 30)}-${idx}`}
-                  className="text-destructive/90 text-sm"
+                  className="break-words text-destructive/90 text-sm"
                 >
                   • {warning}
                 </li>
@@ -330,9 +340,11 @@ export function PrehabChecklist({ actions }: { actions: PrehabAction[] }) {
         >
           <CheckCircle2 className="mt-0.5 size-5 shrink-0 text-emerald-600" />
           <div className="flex-1 space-y-1">
-            <p className="font-semibold text-sm">{action.action}</p>
-            <p className="text-muted-foreground text-sm">{action.rationale}</p>
-            <p className="text-muted-foreground text-xs">
+            <p className="break-words font-semibold text-sm">{action.action}</p>
+            <p className="break-words text-muted-foreground text-sm">
+              {action.rationale}
+            </p>
+            <p className="break-words text-muted-foreground text-xs">
               <span className="font-medium">Timing:</span> {action.timing}
             </p>
           </div>

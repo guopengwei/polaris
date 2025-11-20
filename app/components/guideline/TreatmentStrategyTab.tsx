@@ -19,7 +19,7 @@ export function TreatmentStrategyTab({
   strategy: TreatmentStrategySection;
 }) {
   return (
-    <div className="space-y-6 py-4">
+    <div className="max-w-full space-y-6 overflow-hidden py-4">
       {/* Decision Tree (Treatment Options) */}
       <SectionCard
         title="Treatment Decision Tree"
@@ -28,8 +28,10 @@ export function TreatmentStrategyTab({
         {strategy.decisionTree.length > 0 ? (
           <>
             <InfoCallout>
-              <p className="font-semibold">Understanding Treatment Paths:</p>
-              <p className="mt-1">
+              <p className="break-words font-semibold">
+                Understanding Treatment Paths:
+              </p>
+              <p className="mt-1 break-words">
                 The NCCN guidelines offer multiple treatment approaches. Each
                 path below represents a valid treatment strategy with different
                 considerations. Discuss with your oncologist which path is best
@@ -37,7 +39,7 @@ export function TreatmentStrategyTab({
               </p>
             </InfoCallout>
 
-            <div className="grid gap-4 md:grid-cols-1 lg:grid-cols-2">
+            <div className="grid max-w-full gap-4 overflow-hidden md:grid-cols-1 lg:grid-cols-2">
               {strategy.decisionTree.map((path, idx) => (
                 <TreatmentPathCard
                   key={`${path.pathName}-${path.nccnCategory}-${idx}`}
@@ -47,7 +49,7 @@ export function TreatmentStrategyTab({
             </div>
           </>
         ) : (
-          <p className="text-muted-foreground text-sm">
+          <p className="break-words text-muted-foreground text-sm">
             Treatment decision tree not available. Please discuss treatment
             options with your oncologist.
           </p>
@@ -62,8 +64,8 @@ export function TreatmentStrategyTab({
         {strategy.visualTimeline.length > 0 ? (
           <>
             <InfoCallout>
-              <p className="font-semibold">Treatment Phases:</p>
-              <p className="mt-1">
+              <p className="break-words font-semibold">Treatment Phases:</p>
+              <p className="mt-1 break-words">
                 This timeline shows the expected sequence of care and estimated
                 duration for each phase. Actual timelines may vary based on your
                 response to treatment and side effects.
@@ -73,7 +75,7 @@ export function TreatmentStrategyTab({
             <TreatmentTimeline phases={strategy.visualTimeline} />
           </>
         ) : (
-          <p className="text-muted-foreground text-sm">
+          <p className="break-words text-muted-foreground text-sm">
             Treatment timeline not available
           </p>
         )}
@@ -86,8 +88,10 @@ export function TreatmentStrategyTab({
           icon={<FlaskConicalIcon className="size-5 text-primary" />}
         >
           <InfoCallout>
-            <p className="font-semibold">How to Find Relevant Trials:</p>
-            <p className="mt-1">
+            <p className="break-words font-semibold">
+              How to Find Relevant Trials:
+            </p>
+            <p className="mt-1 break-words">
               Use these keywords to search{" "}
               <a
                 href="https://clinicaltrials.gov"
@@ -109,12 +113,14 @@ export function TreatmentStrategyTab({
                 className="space-y-3 rounded-lg border bg-card p-4"
               >
                 <div className="flex items-center gap-2">
-                  <p className="font-semibold">{trial.mutation}</p>
+                  <p className="break-words font-semibold">{trial.mutation}</p>
                   <Badge variant="outline">{trial.phase}</Badge>
                 </div>
 
                 <div>
-                  <p className="mb-2 font-medium text-sm">Search Keywords:</p>
+                  <p className="mb-2 break-words font-medium text-sm">
+                    Search Keywords:
+                  </p>
                   <div className="flex flex-wrap gap-2">
                     {trial.keywords.map((keyword) => (
                       <Badge key={keyword} variant="secondary">
