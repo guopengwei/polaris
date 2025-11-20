@@ -17,7 +17,7 @@ export default function AuthenticatedLayout(_: Route.ComponentProps) {
       defaultOpen={true}
       style={
         {
-          "--sidebar-width": "calc(var(--spacing) * 64)",
+          "--sidebar-width": "calc(var(--spacing) * 56)",
         } as React.CSSProperties
       }
     >

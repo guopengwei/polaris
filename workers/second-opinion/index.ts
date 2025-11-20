@@ -1,0 +1,797 @@
+import { createAlertDispatcher } from "@workers/shared/alerts";
+import { createWorkerContext } from "@workers/shared/context";
+import { getWorkerDb } from "@workers/shared/database";
+import { HttpError } from "@workers/shared/errors";
+import { jsonResponse } from "@workers/shared/http";
+import { createMetricsDispatcher } from "@workers/shared/metrics";
+import {
+  composeMiddleware,
+  createErrorMiddleware,
+  createRequestMetricsMiddleware,
+  type Handler,
+} from "@workers/shared/middleware";
+import {
+  assertSecondOpinionMessage,
+  type SecondOpinionQueueMessage,
+} from "@workers/shared/queues";
+import { Router } from "@workers/shared/router";
+import { eq } from "drizzle-orm";
+import { sha256Hex } from "~/lib/crypto/hash";
+import { guidelineJobs, integrationDeadLetters } from "~/lib/database/schema";
+import {
+  loadAnalysisRun,
+  loadLatestSnapshot,
+  loadSnapshotByHash,
+  resolveGuidelineContent,
+  runFreshAnalysis,
+} from "../guideline/shared";
+import {
+  createSecondOpinionClient,
+  createSecondOpinionJobImpl,
+  DEFAULT_SECOND_OPINION_HASH,
+  loadJob,
+  loadSecondOpinion,
+  MAX_JOB_LATENCY_MS,
+  performSecondOpinion,
+  RETRY_SCHEDULE_SECONDS,
+  SECOND_OPINION_QUESTIONS,
+  SECOND_OPINION_QUEUE_NAME,
+  type SecondOpinionRouteContext,
+  type SecondOpinionWorkerEnv,
+  serializeSecondOpinion,
+  upsertSecondOpinion,
+} from "./shared";
+
+const router = new Router<SecondOpinionWorkerEnv>();
+type SecondOpinionJobRow = typeof guidelineJobs.$inferSelect;
+
+const composedFetchHandler: Handler<SecondOpinionWorkerEnv> = composeMiddleware(
+  (context) => router.handle(context),
+  [
+    createErrorMiddleware<SecondOpinionWorkerEnv>(),
+    createRequestMetricsMiddleware<SecondOpinionWorkerEnv>({
+      scope: "second-opinion",
+    }),
+  ],
+);
+
+router.get("/health", handleHealth);
+router.post("/v1/guidelines/second-opinion", handleRunSecondOpinion);
+router.get("/v1/guidelines/second-opinion", handleGetSecondOpinion);
+router.post(
+  "/v1/guidelines/jobs/second-opinion",
+  handleScheduleSecondOpinionJob,
+);
+
+async function handleHealth(_context: SecondOpinionRouteContext) {
+  return jsonResponse({ status: "ok" as const });
+}
+
+async function handleRunSecondOpinion(context: SecondOpinionRouteContext) {
+  ensureAuthorized(context);
+  const { patientId, guidelineId, contextHash, questions, force } =
+    await parseJsonBody<{
+      patientId: string;
+      guidelineId: string;
+      contextHash?: string;
+      questions?: unknown[];
+      force?: boolean;
+    }>(context.request, {
+      patientId: "string",
+      guidelineId: "string",
+      contextHash: "string?",
+      questions: "array?",
+      force: "boolean?",
+    });
+
+  const customQuestions = normaliseQuestionInput(questions);
+  const questionHash = await deriveQuestionHash(customQuestions);
+  const questionSet = buildQuestionSet(customQuestions);
+
+  const snapshot = contextHash
+    ? await loadSnapshotByHash(context, patientId, contextHash)
+    : await loadLatestSnapshot(context, patientId);
+  if (!snapshot) {
+    throw new HttpError(
+      404,
+      contextHash
+        ? "No context snapshot found for provided hash"
+        : "No context snapshot available for patient",
+      {
+        code: "snapshot_missing",
+        expose: true,
+      },
+    );
+  }
+
+  const existing = await loadSecondOpinion(
+    context,
+    patientId,
+    guidelineId,
+    snapshot.inputHash,
+    questionHash,
+  );
+  if (existing && !force) {
+    return jsonResponse({
+      cached: true as const,
+      report: serializeSecondOpinion(existing),
+    });
+  }
+
+  const guidelineContent = resolveGuidelineContent(guidelineId);
+  if (!guidelineContent) {
+    throw new HttpError(400, "Unknown guideline identifier", {
+      code: "guideline_unknown",
+      expose: true,
+    });
+  }
+
+  let analysis = await loadAnalysisRun(
+    context,
+    patientId,
+    guidelineId,
+    snapshot.inputHash,
+  );
+  if (!analysis || force) {
+    analysis = await runFreshAnalysis(context, {
+      patientId,
+      guidelineId,
+      snapshot,
+      guidelineContent,
+    });
+  }
+
+  const logger = context.logger.child({
+    channel: "second-opinion",
+    patientId,
+    guidelineId,
+    contextHash: snapshot.inputHash,
+  });
+  const client = createSecondOpinionClient(context);
+  const startedAt = Date.now();
+  const payload = await performSecondOpinion(
+    client,
+    snapshot.summary ?? "",
+    resolveAnalysisPayload(analysis),
+    guidelineId,
+  );
+  const latencyMs = Date.now() - startedAt;
+
+  const stored = await upsertSecondOpinion(
+    context,
+    {
+      patientId,
+      guidelineId,
+      questionHash,
+      questions: questionSet,
+      analysis,
+      payload,
+      latencyMs,
+    },
+    logger,
+  );
+
+  return jsonResponse({
+    cached: false as const,
+    report: serializeSecondOpinion(stored),
+  });
+}
+
+async function handleGetSecondOpinion(context: SecondOpinionRouteContext) {
+  ensureAuthorized(context);
+  const url = new URL(context.request.url);
+  const patientId = url.searchParams.get("patientId");
+  const guidelineId = url.searchParams.get("guidelineId");
+  if (!patientId || !guidelineId) {
+    throw new HttpError(400, "patientId and guidelineId are required", {
+      code: "missing_params",
+      expose: true,
+    });
+  }
+  const contextHash = url.searchParams.get("contextHash") ?? undefined;
+  const questionHash =
+    url.searchParams.get("questionHash") ?? DEFAULT_SECOND_OPINION_HASH;
+
+  const record = await loadSecondOpinion(
+    context,
+    patientId,
+    guidelineId,
+    contextHash,
+    questionHash,
+  );
+  if (!record) {
+    throw new HttpError(404, "Second opinion not found", {
+      code: "second_opinion_missing",
+      expose: true,
+    });
+  }
+
+  return jsonResponse({
+    cached: true as const,
+    report: serializeSecondOpinion(record),
+  });
+}
+
+async function handleScheduleSecondOpinionJob(
+  context: SecondOpinionRouteContext,
+) {
+  ensureAuthorized(context);
+  const { patientId, guidelineId, contextHash, questions, force } =
+    await parseJsonBody<{
+      patientId: string;
+      guidelineId: string;
+      contextHash?: string;
+      questions?: unknown[];
+      force?: boolean;
+    }>(context.request, {
+      patientId: "string",
+      guidelineId: "string",
+      contextHash: "string?",
+      questions: "array?",
+      force: "boolean?",
+    });
+
+  const customQuestions = normaliseQuestionInput(questions);
+  const questionHash = await deriveQuestionHash(customQuestions);
+  const questionSet = buildQuestionSet(customQuestions);
+
+  const job = await createSecondOpinionJobImpl(context, {
+    patientId,
+    guidelineId,
+    contextHash,
+    questions: questionSet,
+    questionHash,
+    force,
+  });
+
+  return jsonResponse({
+    jobId: job.id,
+    queued: true as const,
+    contextHash: job.contextHash,
+  });
+}
+
+async function handleQueue(
+  batch: MessageBatch<SecondOpinionQueueMessage>,
+  env: SecondOpinionWorkerEnv,
+  execution: ExecutionContext,
+) {
+  const baseContext = createWorkerContext(
+    "second-opinion-worker",
+    new Request("https://queue.internal/second-opinion"),
+    env,
+    execution,
+  );
+  const logger = baseContext.logger.child({ channel: "queue" });
+  const metrics = createMetricsDispatcher({
+    dataset: baseContext.bindings.metrics,
+    scope: "second-opinion",
+    logger,
+  });
+  const alerts = createAlertDispatcher(env, logger, "second-opinion-worker");
+
+  for (const message of batch.messages) {
+    let payload: SecondOpinionQueueMessage;
+    try {
+      payload = assertSecondOpinionMessage(message.body);
+    } catch (error) {
+      const failure = error instanceof Error ? error : new Error(String(error));
+      logger.error("Invalid second opinion queue payload", {
+        messageId: message.id,
+        error: failure.message,
+      });
+      message.ack();
+      continue;
+    }
+
+    const routeContext = Object.freeze({
+      ...baseContext,
+      request: new Request(
+        `https://queue.internal/second-opinion/${payload.jobId}`,
+      ),
+      params: {},
+    }) as SecondOpinionRouteContext;
+
+    const jobLogger = logger.child({
+      jobId: payload.jobId,
+      messageId: message.id,
+      attempts: message.attempts,
+      traceId: payload.traceId,
+    });
+
+    const startedAt = Date.now();
+
+    try {
+      const completedJob = await processSecondOpinionJob(
+        routeContext,
+        payload,
+        jobLogger,
+      );
+      message.ack();
+      metrics.queueJob({
+        queue: SECOND_OPINION_QUEUE_NAME,
+        jobType: "second-opinion",
+        status: "succeeded",
+        durationMs:
+          completedJob.completedAt && completedJob.queuedAt
+            ? completedJob.completedAt.getTime() -
+              completedJob.queuedAt.getTime()
+            : Date.now() - startedAt,
+        attempts: completedJob.attempts,
+        traceId: payload.traceId,
+        requestId: routeContext.requestId,
+      });
+      jobLogger.info("Second opinion job completed", {
+        durationMs: Date.now() - startedAt,
+      });
+    } catch (error) {
+      const failure = error instanceof Error ? error : new Error(String(error));
+      const job = await loadJob(routeContext, payload.jobId);
+      if (!job) {
+        jobLogger.error("Second opinion job missing after failure", {
+          error: failure.message,
+        });
+        message.ack();
+        continue;
+      }
+
+      const retryPlan = determineRetryPlan(job);
+      await markSecondOpinionJobFailure(routeContext, job, failure, retryPlan);
+
+      metrics.queueJob({
+        queue: SECOND_OPINION_QUEUE_NAME,
+        jobType: "second-opinion",
+        status: retryPlan.retry ? "processing" : "failed",
+        durationMs: Date.now() - startedAt,
+        attempts: job.attempts,
+        traceId: payload.traceId,
+        requestId: routeContext.requestId,
+        error: failure.message,
+      });
+
+      if (!retryPlan.retry) {
+        await alerts.notify({
+          worker: "second-opinion-worker",
+          severity: "warning",
+          message: "Second opinion job failed permanently",
+          kind: "second_opinion.job_failed",
+          context: {
+            jobId: job.id,
+            attempts: job.attempts,
+            error: failure.message,
+          },
+        });
+        await message.ack();
+        await recordSecondOpinionDeadLetter(
+          routeContext,
+          job,
+          payload,
+          failure,
+        );
+        continue;
+      }
+
+      if (retryPlan.delaySeconds && retryPlan.delaySeconds > 0) {
+        message.retry({ delaySeconds: retryPlan.delaySeconds });
+        jobLogger.warn("Retrying second opinion job", {
+          error: failure.message,
+          delaySeconds: retryPlan.delaySeconds,
+        });
+      } else {
+        message.retry();
+        jobLogger.warn("Retrying second opinion job immediately", {
+          error: failure.message,
+        });
+      }
+    }
+  }
+}
+
+async function processSecondOpinionJob(
+  context: SecondOpinionRouteContext,
+  payload: SecondOpinionQueueMessage,
+  logger: ReturnType<SecondOpinionRouteContext["logger"]["child"]>,
+): Promise<SecondOpinionJobRow> {
+  const job = await markSecondOpinionJobProcessing(context, payload.jobId);
+  if (!job) {
+    throw new Error(`Second opinion job ${payload.jobId} not found`);
+  }
+  if (job.type !== "second-opinion") {
+    throw new Error(`Job ${payload.jobId} has invalid type ${job.type}`);
+  }
+  if (!job.contextHash) {
+    throw new Error(`Second opinion job ${payload.jobId} missing context hash`);
+  }
+  const elapsedMs = Date.now() - job.queuedAt.getTime();
+  if (elapsedMs > MAX_JOB_LATENCY_MS) {
+    throw new Error("Second opinion job exceeded max latency window");
+  }
+
+  const result = await runSecondOpinionJob(context, job, payload, logger);
+  return markSecondOpinionJobCompleted(context, job, {
+    resultId: result.id,
+    result: serializeSecondOpinion(result),
+  });
+}
+
+async function runSecondOpinionJob(
+  context: SecondOpinionRouteContext,
+  job: SecondOpinionJobRow,
+  payload: SecondOpinionQueueMessage,
+  logger: ReturnType<SecondOpinionRouteContext["logger"]["child"]>,
+) {
+  const guidelineId = job.guidelineId ?? payload.guidelineId;
+  if (!guidelineId) {
+    throw new Error("Second opinion job missing guidelineId");
+  }
+
+  const contextHash = job.contextHash ?? payload.contextHash;
+  if (!contextHash) {
+    throw new Error("Second opinion job missing context hash");
+  }
+
+  const snapshot = await loadSnapshotByHash(
+    context,
+    job.patientId,
+    contextHash,
+  );
+  if (!snapshot) {
+    throw new Error("No context snapshot available for second opinion");
+  }
+
+  let analysis = await loadAnalysisRun(
+    context,
+    job.patientId,
+    guidelineId,
+    contextHash,
+  );
+  if (!analysis || payload.force) {
+    const guidelineContent = resolveGuidelineContent(guidelineId);
+    if (!guidelineContent) {
+      throw new Error(`Unknown guideline identifier: ${guidelineId}`);
+    }
+    analysis = await runFreshAnalysis(context, {
+      patientId: job.patientId,
+      guidelineId,
+      snapshot,
+      guidelineContent,
+    });
+  }
+
+  const questionSet = buildQuestionSet(payload.questions ?? []);
+  const questionHash = payload.questionHash ?? job.questionHash;
+  if (!questionHash) {
+    throw new Error("Second opinion job missing question hash");
+  }
+
+  const client = createSecondOpinionClient(context);
+  const startedAt = Date.now();
+  const secondOpinion = await performSecondOpinion(
+    client,
+    snapshot.summary ?? "",
+    resolveAnalysisPayload(analysis),
+    guidelineId,
+  );
+  const latencyMs = Date.now() - startedAt;
+
+  return upsertSecondOpinion(
+    context,
+    {
+      patientId: job.patientId,
+      guidelineId,
+      questionHash,
+      questions: questionSet,
+      analysis,
+      payload: secondOpinion,
+      latencyMs,
+    },
+    logger,
+  );
+}
+
+function determineRetryPlan(job: SecondOpinionJobRow): {
+  retry: boolean;
+  delaySeconds?: number;
+} {
+  const ageMs = Date.now() - job.queuedAt.getTime();
+  if (ageMs >= MAX_JOB_LATENCY_MS) {
+    return { retry: false };
+  }
+  if (job.attempts >= (job.maxAttempts ?? 5)) {
+    return { retry: false };
+  }
+  const index = Math.min(
+    Math.max(job.attempts - 1, 0),
+    RETRY_SCHEDULE_SECONDS.length - 1,
+  );
+  return {
+    retry: true,
+    delaySeconds: RETRY_SCHEDULE_SECONDS[index],
+  };
+}
+
+async function markSecondOpinionJobProcessing(
+  context: SecondOpinionRouteContext,
+  jobId: string,
+): Promise<SecondOpinionJobRow | null> {
+  const db = getWorkerDb(context.env);
+  const records = await db
+    .select()
+    .from(guidelineJobs)
+    .where(eq(guidelineJobs.id, jobId))
+    .limit(1);
+  const job = records[0];
+  if (!job) {
+    return null;
+  }
+  const now = new Date();
+  const attempts = (job.attempts ?? 0) + 1;
+  const startedAt = job.startedAt ?? now;
+  await db
+    .update(guidelineJobs)
+    .set({
+      status: "processing",
+      attempts,
+      startedAt,
+      updatedAt: now,
+      nextAttemptAt: null,
+      lastError: null,
+    })
+    .where(eq(guidelineJobs.id, jobId));
+  return {
+    ...job,
+    status: "processing",
+    attempts,
+    startedAt,
+    updatedAt: now,
+    nextAttemptAt: null,
+    lastError: null,
+  };
+}
+
+async function markSecondOpinionJobCompleted(
+  context: SecondOpinionRouteContext,
+  job: SecondOpinionJobRow,
+  result: { resultId?: string | null; result?: unknown },
+): Promise<SecondOpinionJobRow> {
+  const db = getWorkerDb(context.env);
+  const now = new Date();
+  let resultJson = job.result ?? null;
+  if (result.result !== undefined) {
+    try {
+      resultJson = JSON.stringify(result.result);
+    } catch {
+      resultJson = null;
+    }
+  }
+  const resultId = result.resultId ?? job.resultId ?? null;
+  await db
+    .update(guidelineJobs)
+    .set({
+      status: "completed",
+      result: resultJson,
+      resultId,
+      completedAt: now,
+      updatedAt: now,
+      lastError: null,
+      nextAttemptAt: null,
+    })
+    .where(eq(guidelineJobs.id, job.id));
+  return {
+    ...job,
+    status: "completed",
+    result: resultJson,
+    resultId,
+    completedAt: now,
+    updatedAt: now,
+    lastError: null,
+    nextAttemptAt: null,
+  };
+}
+
+async function markSecondOpinionJobFailure(
+  context: SecondOpinionRouteContext,
+  job: SecondOpinionJobRow,
+  error: Error,
+  plan: { retry: boolean; delaySeconds?: number },
+) {
+  const db = getWorkerDb(context.env);
+  const now = new Date();
+  await db
+    .update(guidelineJobs)
+    .set({
+      status: plan.retry ? "queued" : "failed",
+      lastError: error.message,
+      nextAttemptAt:
+        plan.retry && plan.delaySeconds
+          ? new Date(now.getTime() + plan.delaySeconds * 1000)
+          : null,
+      completedAt: plan.retry ? null : now,
+      updatedAt: now,
+    })
+    .where(eq(guidelineJobs.id, job.id));
+}
+
+async function recordSecondOpinionDeadLetter(
+  context: SecondOpinionRouteContext,
+  job: SecondOpinionJobRow,
+  payload: SecondOpinionQueueMessage,
+  error: Error,
+) {
+  const db = getWorkerDb(context.env);
+  const now = new Date();
+  await db.insert(integrationDeadLetters).values({
+    id: crypto.randomUUID(),
+    queueName: SECOND_OPINION_QUEUE_NAME,
+    payload: JSON.stringify({ jobId: job.id, payload }),
+    lastError: error.message,
+    attempts: job.attempts,
+    status: "pending",
+    createdAt: now,
+    updatedAt: now,
+  });
+}
+
+function normaliseQuestionInput(input?: unknown[]): string[] {
+  if (!Array.isArray(input)) return [];
+  return input
+    .map((value) => (typeof value === "string" ? value.trim() : ""))
+    .filter((value) => value.length > 0);
+}
+
+function buildQuestionSet(source: string[]): string[] {
+  if (source.length > 0) {
+    return source;
+  }
+  return [...SECOND_OPINION_QUESTIONS];
+}
+
+async function deriveQuestionHash(questions: string[]): Promise<string> {
+  if (questions.length === 0) {
+    return DEFAULT_SECOND_OPINION_HASH;
+  }
+  return sha256Hex(questions.join("\n"));
+}
+
+function resolveAnalysisPayload(analysis: {
+  analysis: string | null;
+  sections: string | null;
+}): string {
+  if (analysis.analysis) return analysis.analysis;
+  if (analysis.sections) return analysis.sections;
+  return "{}";
+}
+
+function ensureAuthorized(context: SecondOpinionRouteContext) {
+  const expected = (context.env as Env & { API_AUTH_TOKEN?: string })
+    .API_AUTH_TOKEN;
+  if (!expected) {
+    throw new HttpError(500, "API authentication not configured", {
+      code: "second_opinion_auth_missing",
+      expose: false,
+    });
+  }
+
+  const provided =
+    context.request.headers.get("x-api-key") ??
+    extractBearerToken(context.request.headers.get("authorization"));
+  if (!provided || !timingSafeEqual(expected, provided)) {
+    throw new HttpError(401, "Unauthorized", {
+      code: "second_opinion_auth_invalid",
+      expose: true,
+    });
+  }
+}
+
+function extractBearerToken(header: string | null): string | null {
+  if (!header) return null;
+  const [scheme, token] = header.split(/\s+/u);
+  if (scheme?.toLowerCase() === "bearer" && token) {
+    return token;
+  }
+  return null;
+}
+
+function timingSafeEqual(a: string, b: string) {
+  const encoder = new TextEncoder();
+  const aBytes = encoder.encode(a);
+  const bBytes = encoder.encode(b);
+  if (aBytes.length !== bBytes.length) {
+    return false;
+  }
+  let result = 0;
+  for (let index = 0; index < aBytes.length; index += 1) {
+    result |= (aBytes[index] ?? 0) ^ (bBytes[index] ?? 0);
+  }
+  return result === 0;
+}
+
+async function parseJsonBody<T extends Record<string, unknown>>(
+  request: Request,
+  shape: Record<
+    string,
+    | "string"
+    | "number"
+    | "boolean"
+    | "array"
+    | "number?"
+    | "boolean?"
+    | "string?"
+    | "array?"
+  >,
+): Promise<T> {
+  let payload: unknown;
+  try {
+    payload = await request.json();
+  } catch {
+    throw new HttpError(400, "Body must be valid JSON", {
+      code: "invalid_json",
+      expose: true,
+    });
+  }
+  if (!payload || typeof payload !== "object") {
+    throw new HttpError(400, "Body must be a JSON object", {
+      code: "invalid_body",
+      expose: true,
+    });
+  }
+  const result: Record<string, unknown> = {};
+  for (const [key, type] of Object.entries(shape)) {
+    const optional = type.endsWith("?");
+    const base = optional ? type.slice(0, -1) : type;
+    const value = (payload as Record<string, unknown>)[key];
+    if (value === undefined || value === null) {
+      if (!optional) {
+        throw new HttpError(400, `Missing field "${key}"`, {
+          code: "missing_field",
+          expose: true,
+        });
+      }
+      continue;
+    }
+    if (base === "string" && typeof value !== "string") {
+      throw invalidField(key, "string");
+    }
+    if (base === "number" && typeof value !== "number") {
+      throw invalidField(key, "number");
+    }
+    if (base === "boolean" && typeof value !== "boolean") {
+      throw invalidField(key, "boolean");
+    }
+    if (base === "array" && !Array.isArray(value)) {
+      throw invalidField(key, "array");
+    }
+    result[key] = value;
+  }
+  return result as T;
+}
+
+function invalidField(key: string, type: string) {
+  return new HttpError(400, `Field "${key}" must be ${type}`, {
+    code: "invalid_field",
+    expose: true,
+  });
+}
+
+export default {
+  async fetch(
+    request: Request,
+    env: SecondOpinionWorkerEnv,
+    execution: ExecutionContext,
+  ) {
+    const context = createWorkerContext(
+      "second-opinion-worker",
+      request,
+      env,
+      execution,
+    );
+    return composedFetchHandler(context);
+  },
+  async queue(
+    batch: MessageBatch<SecondOpinionQueueMessage>,
+    env: SecondOpinionWorkerEnv,
+    execution: ExecutionContext,
+  ) {
+    await handleQueue(batch, env, execution);
+  },
+};

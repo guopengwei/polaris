@@ -36,7 +36,7 @@ const serverEnvSchema = z.object({
     .nonnegative()
     .default(5 * 60),
   GEMINI_API_KEY: z.string().min(1),
-  GEMINI_MODEL: z.string().min(1).default("gemini-2.5-pro"),
+  GEMINI_MODEL: z.string().min(1).default("gemini-3-pro-preview"),
   LLM_CACHE_ENCRYPTION_KEYS: z.string().min(1),
   LLM_CACHE_ACTIVE_KEY_VERSION: z.coerce.number().int().positive().default(1),
   LLM_CACHE_DEFAULT_TTL_SECONDS: z.coerce

@@ -80,12 +80,10 @@ export type DeepSearchQueueMessage = z.infer<
 export const guidelineQueueMessageSchema = z.object({
   version: z.literal(1),
   jobId: z.string().min(8),
-  type: z.enum(["recommendation", "analysis", "second-opinion"]),
+  type: z.enum(["recommendation", "analysis"]),
   patientId: z.string().min(8),
   guidelineId: z.string().min(1).optional(),
   contextHash: z.string().min(8).optional(),
-  questionHash: z.string().min(8).optional(),
-  questions: z.array(z.string()).optional(),
   limit: z.number().int().positive().max(10).optional(),
   force: z.boolean().optional(),
   traceId: z.string().min(8),
@@ -94,6 +92,24 @@ export const guidelineQueueMessageSchema = z.object({
 });
 
 export type GuidelineQueueMessage = z.infer<typeof guidelineQueueMessageSchema>;
+
+export const secondOpinionQueueMessageSchema = z.object({
+  version: z.literal(1),
+  jobId: z.string().min(8),
+  patientId: z.string().min(8),
+  guidelineId: z.string().min(1),
+  contextHash: z.string().min(8),
+  questionHash: z.string().min(8),
+  questions: z.array(z.string()).optional(),
+  force: z.boolean().optional(),
+  traceId: z.string().min(8),
+  queuedAt: z.number().int().nonnegative(),
+  metadata: z.record(z.unknown()).optional(),
+});
+
+export type SecondOpinionQueueMessage = z.infer<
+  typeof secondOpinionQueueMessageSchema
+>;
 
 const QUEUE_MESSAGE_VERSION = 1 as const;
 
@@ -199,6 +215,12 @@ export function assertGuidelineMessage(body: unknown): GuidelineQueueMessage {
   return guidelineQueueMessageSchema.parse(body);
 }
 
+export function assertSecondOpinionMessage(
+  body: unknown,
+): SecondOpinionQueueMessage {
+  return secondOpinionQueueMessageSchema.parse(body);
+}
+
 export async function enqueueDocumentMessage(
   queue: Queue,
   message: DocumentQueueMessage,
@@ -250,6 +272,21 @@ export function createGuidelineQueueMessage(
   },
 ): GuidelineQueueMessage {
   return guidelineQueueMessageSchema.parse({
+    version: QUEUE_MESSAGE_VERSION,
+    traceId: input.traceId ?? crypto.randomUUID(),
+    queuedAt: input.queuedAt ?? Date.now(),
+    ...input,
+  });
+}
+
+export function createSecondOpinionQueueMessage(
+  input: Omit<SecondOpinionQueueMessage, "version" | "queuedAt" | "traceId"> & {
+    readonly traceId?: string;
+    readonly queuedAt?: number;
+    readonly metadata?: Record<string, unknown>;
+  },
+): SecondOpinionQueueMessage {
+  return secondOpinionQueueMessageSchema.parse({
     version: QUEUE_MESSAGE_VERSION,
     traceId: input.traceId ?? crypto.randomUUID(),
     queuedAt: input.queuedAt ?? Date.now(),

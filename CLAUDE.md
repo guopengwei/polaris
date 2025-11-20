@@ -11,7 +11,7 @@ Polaris is a healthcare patient management platform built on Cloudflare's edge i
 - **Frontend**: React Router 7 with SSR
 - **Database**: Cloudflare D1 (SQLite) with Drizzle ORM
 - **Storage**: R2 for document binaries, KV for encrypted LLM caching
-- **AI**: Google Gemini 2.5 Pro for document extraction and clinical insights
+- **AI**: Google Gemini 3 Pro for document extraction and clinical insights
 - **Auth**: Better Auth with Google OAuth and email/password
 - **Language**: TypeScript strict mode throughout
 

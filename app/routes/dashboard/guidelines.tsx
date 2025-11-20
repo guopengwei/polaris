@@ -1,13 +1,7 @@
+import { getRuntimeEnv } from "@workers/shared/bindings";
 import { format, formatDistanceToNowStrict, parseISO } from "date-fns";
-import { desc, eq } from "drizzle-orm";
-import {
-  BookOpenCheckIcon,
-  CheckCircle2Icon,
-  GraduationCapIcon,
-  LightbulbIcon,
-  SparklesIcon,
-  XCircleIcon,
-} from "lucide-react";
+import { eq } from "drizzle-orm";
+import { BookOpenCheckIcon, SparklesIcon } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type {
   ActionFunctionArgs,
@@ -22,8 +16,12 @@ import {
   useRevalidator,
 } from "react-router";
 import { toast } from "sonner";
-
-import { Badge } from "~/components/ui/badge";
+import { DiagnosisTab } from "~/components/guideline/DiagnosisTab";
+import { DoctorQuestionsTab } from "~/components/guideline/DoctorQuestionsTab";
+import { ExecutiveSummaryTab } from "~/components/guideline/ExecutiveSummaryTab";
+import { HolisticCareTab } from "~/components/guideline/HolisticCareTab";
+import { ToxicityTab } from "~/components/guideline/ToxicityTab";
+import { TreatmentStrategyTab } from "~/components/guideline/TreatmentStrategyTab";
 import { Button } from "~/components/ui/button";
 import {
   Card,
@@ -39,7 +37,6 @@ import {
   DialogHeader,
   DialogTitle,
 } from "~/components/ui/dialog";
-import { Separator } from "~/components/ui/separator";
 import {
   Table,
   TableBody,
@@ -48,21 +45,20 @@ import {
   TableHeader,
   TableRow,
 } from "~/components/ui/table";
-import { Textarea } from "~/components/ui/textarea";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "~/components/ui/tabs";
 import { isPatientRole } from "~/lib/constants/roles";
-import { sha256Hex } from "~/lib/crypto/hash";
 import { db } from "~/lib/database/db.server";
+import { userGuidelineSelections } from "~/lib/database/schema";
 import {
-  guidelineAnalysisRuns,
-  guidelineJobs,
-  secondOpinionReports,
-  userGuidelineSelections,
-} from "~/lib/database/schema";
+  fetchGuidelineAnalyses,
+  fetchGuidelineJobs,
+  type GuidelineAnalysisView,
+  type GuidelineJobView,
+} from "~/lib/queries/guidelines.server";
 import {
-  enqueueGuidelineJob,
-  waitForGuidelineJob,
-} from "~/lib/services/guideline-queue.server";
-import { updatePatientContextSnapshot } from "~/lib/services/patient-context.server";
+  scheduleGuidelineAnalysisJob,
+  scheduleGuidelineRecommendationJob,
+} from "~/lib/services/guideline-worker.server";
 import { requireUser } from "~/middlewares/auth-guard";
 
 import nccnGuidelines from "../../../config/nccn.json";
@@ -94,13 +90,6 @@ type ActionData =
       jobId?: string;
     }
   | {
-      success: true;
-      intent: "second-opinion";
-      guidelineId: string;
-      analysisRunId?: string;
-      jobId?: string;
-    }
-  | {
       success: false;
       intent?: string;
       error: string;
@@ -118,65 +107,7 @@ type GuidelineRecommendation = {
   confidence: number;
 };
 
-type GuidelineAnalysisView = {
-  id: string;
-  guidelineId: string;
-  summary: string | null;
-  overallAssessment: string | null;
-  complianceScore: number | null;
-  recommendations: string[];
-  gaps: string[];
-  education: string[];
-  status: string;
-  currentStage: string | null;
-  generatedAt: string | null;
-  secondOpinions: SecondOpinionView[];
-};
-
-type SecondOpinionView = {
-  id: string;
-  report: SecondOpinionPayload | null;
-  questions: string[];
-  generatedAt: string | null;
-};
-
-type GuidelineSections = {
-  overallAssessment?: string;
-  complianceScore?: number;
-  recommendations?: string[];
-  gaps?: string[];
-  education?: string[];
-};
-
-type SecondOpinionPayload = {
-  overview: string;
-  keyFindings: string[];
-  concerns: string[];
-  recommendedActions: string[];
-  questionsForOncologist: string[];
-};
-
-type GuidelineJobType = "recommendation" | "analysis" | "second-opinion";
-
-type GuidelineJobView = {
-  id: string;
-  type: GuidelineJobType;
-  guidelineId: string | null;
-  contextHash: string | null;
-  questionHash: string | null;
-  status: "queued" | "processing" | "completed" | "failed";
-  attempts: number;
-  maxAttempts: number;
-  lastError: string | null;
-  payload: Record<string, unknown> | null;
-  result: unknown | null;
-  queuedAt: string;
-  startedAt: string | null;
-  completedAt: string | null;
-};
-
 const GUIDELINES_ROUTE = "/dashboard/guidelines" as const;
-const DEFAULT_SECOND_OPINION_HASH = "default";
 
 export const meta: MetaFunction = () => [{ title: "Guideline Analysis" }];
 
@@ -247,42 +178,33 @@ export async function action({
       );
     }
 
-    const env = context.cloudflare.env;
+    const env = getRuntimeEnv();
     const formData = await request.formData();
     const intent = formData.get("intent");
 
     if (intent === "get-suggestions") {
       try {
-        const hash = await ensureContextHash(user.id);
-        if (!hash) {
-          return data<ActionData>(
-            {
-              success: false,
-              intent,
-              error:
-                "We need at least one processed medical document before suggesting guidelines. Upload a document and try again.",
-            },
-            { status: 400 },
-          );
-        }
-
-        const job = await enqueueGuidelineJob(env, {
-          type: "recommendation",
+        const scheduled = await scheduleGuidelineRecommendationJob(env, {
           patientId: user.id,
-          contextHash: hash,
         });
 
-        const awaited = await waitForGuidelineJob<{
-          recommendations?: GuidelineRecommendation[];
-        }>(job.jobId, { timeoutMs: 1500 });
-
-        const recommendations = awaited?.parsedResult?.recommendations ?? [];
+        if (scheduled.cached && scheduled.result) {
+          const cachedRecommendations = extractRecommendationResultsFromPayload(
+            scheduled.result,
+          );
+          return data<ActionData>({
+            success: true,
+            intent,
+            recommendations: cachedRecommendations,
+            jobId: scheduled.jobId,
+          });
+        }
 
         return data<ActionData>({
           success: true,
           intent,
-          recommendations,
-          jobId: job.jobId,
+          recommendations: [],
+          jobId: scheduled.jobId,
         });
       } catch (_error) {
         const message =
@@ -341,69 +263,10 @@ export async function action({
           { status: 400 },
         );
       }
-      const hash = await ensureContextHash(user.id);
-      if (!hash) {
-        return data<ActionData>(
-          {
-            success: false,
-            intent,
-            error:
-              "We need at least one processed medical document before running an analysis.",
-          },
-          { status: 400 },
-        );
-      }
-      const job = await enqueueGuidelineJob(env, {
-        type: "analysis",
+      const job = await scheduleGuidelineAnalysisJob(env, {
         patientId: user.id,
         guidelineId,
-        contextHash: hash,
         force: formData.get("force") === "1",
-      });
-      return data<ActionData>({
-        success: true,
-        intent,
-        guidelineId,
-        jobId: job.jobId,
-      });
-    }
-
-    if (intent === "second-opinion") {
-      const guidelineId = parseString(formData.get("guidelineId"));
-      const questionsRaw = formData.get("questions");
-      const questions =
-        typeof questionsRaw === "string" && questionsRaw.trim()
-          ? [questionsRaw.trim()]
-          : [];
-      if (!guidelineId) {
-        return data<ActionData>(
-          { success: false, intent, error: "missing_guideline" },
-          { status: 400 },
-        );
-      }
-      const hash = await ensureContextHash(user.id);
-      if (!hash) {
-        return data<ActionData>(
-          {
-            success: false,
-            intent,
-            error:
-              "We need at least one processed medical document before running a second opinion.",
-          },
-          { status: 400 },
-        );
-      }
-      const questionHash =
-        questions.length > 0
-          ? await sha256Hex(questions.join("\n"))
-          : DEFAULT_SECOND_OPINION_HASH;
-      const job = await enqueueGuidelineJob(env, {
-        type: "second-opinion",
-        patientId: user.id,
-        guidelineId,
-        contextHash: hash,
-        questionHash,
-        questions,
       });
       return data<ActionData>({
         success: true,
@@ -669,7 +532,6 @@ export default function GuidelinesPage() {
               analysis={currentAnalysis}
               analysisFetcher={analysisFetcher}
               jobs={jobs}
-              onJobQueued={notifyJobQueued}
             />
           ) : (
             <Card>
@@ -712,7 +574,7 @@ export default function GuidelinesPage() {
         open={showSuggestionsDialog}
         onOpenChange={setShowSuggestionsDialog}
       >
-        <DialogContent className="max-w-2xl">
+        <DialogContent className="max-h-[80vh] max-w-2xl overflow-y-auto">
           <DialogHeader>
             <DialogTitle>AI-Suggested Guidelines</DialogTitle>
             <DialogDescription>
@@ -829,15 +691,12 @@ function GuidelineAnalysisCard({
   analysis,
   analysisFetcher,
   jobs,
-  onJobQueued,
 }: {
   analysis: GuidelineAnalysisView;
   analysisFetcher: ReturnType<typeof useFetcher<ActionData>>;
   jobs: GuidelineJobView[];
-  onJobQueued: (jobId?: string | null) => void;
 }) {
-  const [questionInput, setQuestionInput] = useState("");
-  const opinionFetcher = useFetcher<ActionData>();
+  const [activeTab, setActiveTab] = useState("overview");
   const analysisJob = useMemo(
     () =>
       jobs.find(
@@ -850,33 +709,11 @@ function GuidelineAnalysisCard({
   const analysisJobStatus = analysisJob
     ? formatGuidelineJobStatus(analysisJob)
     : null;
-  const pendingSecondOpinionJob = useMemo(
-    () =>
-      jobs.find(
-        (job) =>
-          job.type === "second-opinion" &&
-          job.guidelineId === analysis.guidelineId &&
-          isGuidelineJobPending(job),
-      ),
-    [jobs, analysis.guidelineId],
-  );
 
-  useEffect(() => {
-    const opinionData = opinionFetcher.data;
-    if (opinionData?.success && "jobId" in opinionData && opinionData.jobId) {
-      onJobQueued(opinionData.jobId);
-    }
-  }, [onJobQueued, opinionFetcher.data]);
-
-  const sections = analysis.overallAssessment
-    ? {
-        overallAssessment: analysis.overallAssessment,
-        complianceScore: analysis.complianceScore ?? 0,
-        recommendations: analysis.recommendations,
-        gaps: analysis.gaps,
-        education: analysis.education,
-      }
-    : null;
+  // Check if we have comprehensive report
+  const hasComprehensiveReport =
+    analysis.comprehensiveReport?.diagnosis &&
+    analysis.comprehensiveReport.executiveSummary;
 
   return (
     <div className="space-y-6">
@@ -884,248 +721,125 @@ function GuidelineAnalysisCard({
         <CardHeader>
           <div className="flex items-start justify-between">
             <div>
-              <CardTitle>Analysis Results</CardTitle>
+              <CardTitle>360-Degree Strategy Report</CardTitle>
               <CardDescription>
                 {analysis.guidelineId} • {formatRelative(analysis.generatedAt)}
               </CardDescription>
             </div>
-            <analysisFetcher.Form method="post">
-              <input type="hidden" name="intent" value="run-analysis" />
-              <input
-                type="hidden"
-                name="guidelineId"
-                value={analysis.guidelineId}
-              />
-              <input type="hidden" name="force" value="1" />
-              <Button
-                type="submit"
-                variant="outline"
-                size="sm"
-                disabled={
-                  analysisFetcher.state !== "idle" || pendingAnalysisJob
-                }
-              >
-                🔄 Re-run Analysis
-              </Button>
-            </analysisFetcher.Form>
-            {pendingAnalysisJob && (
-              <p className="text-muted-foreground text-sm">
-                {analysisJobStatus ?? "Analysis queued"}
-              </p>
-            )}
-          </div>
-        </CardHeader>
-        <CardContent className="space-y-6">
-          {analysis.summary && (
-            <div>
-              <h3 className="mb-2 font-semibold text-sm">Summary</h3>
-              <p className="text-muted-foreground text-sm">
-                {analysis.summary}
-              </p>
-            </div>
-          )}
-
-          {sections && (
-            <>
-              <Separator />
-
-              <div className="grid gap-4 md:grid-cols-2">
-                <div>
-                  <h3 className="mb-2 font-semibold text-sm">Assessment</h3>
-                  <Badge
-                    variant={getAssessmentVariant(sections.overallAssessment)}
-                  >
-                    {sections.overallAssessment?.replace(/_/g, " ")}
-                  </Badge>
-                </div>
-                <div>
-                  <h3 className="mb-2 font-semibold text-sm">
-                    Compliance Score
-                  </h3>
-                  <p className="font-bold text-2xl">
-                    {sections.complianceScore}%
-                  </p>
-                </div>
-              </div>
-
-              {sections.recommendations.length > 0 && (
-                <>
-                  <Separator />
-                  <div>
-                    <h3 className="mb-3 flex items-center gap-2 font-semibold text-sm">
-                      <CheckCircle2Icon className="size-4 text-emerald-600" />
-                      Recommendations
-                    </h3>
-                    <ul className="space-y-2">
-                      {sections.recommendations.map((rec) => (
-                        <li
-                          key={`${analysis.id}-rec-${rec}`}
-                          className="text-muted-foreground text-sm"
-                        >
-                          • {rec}
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                </>
-              )}
-
-              {sections.gaps.length > 0 && (
-                <>
-                  <Separator />
-                  <div>
-                    <h3 className="mb-3 flex items-center gap-2 font-semibold text-sm">
-                      <XCircleIcon className="size-4 text-amber-600" />
-                      Gaps
-                    </h3>
-                    <ul className="space-y-2">
-                      {sections.gaps.map((gap) => (
-                        <li
-                          key={`${analysis.id}-gap-${gap}`}
-                          className="text-muted-foreground text-sm"
-                        >
-                          • {gap}
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                </>
-              )}
-
-              {sections.education.length > 0 && (
-                <>
-                  <Separator />
-                  <div>
-                    <h3 className="mb-3 flex items-center gap-2 font-semibold text-sm">
-                      <GraduationCapIcon className="size-4 text-blue-600" />
-                      Education
-                    </h3>
-                    <ul className="space-y-2">
-                      {sections.education.map((edu) => (
-                        <li
-                          key={`${analysis.id}-edu-${edu}`}
-                          className="text-muted-foreground text-sm"
-                        >
-                          • {edu}
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                </>
-              )}
-            </>
-          )}
-        </CardContent>
-      </Card>
-
-      {/* Second Opinion */}
-      {analysis.secondOpinions.length > 0 ? (
-        <Card>
-          <CardHeader>
-            <CardTitle>Second Opinion</CardTitle>
-            {pendingSecondOpinionJob && (
-              <p className="text-muted-foreground text-sm">
-                Running second opinion...
-              </p>
-            )}
-          </CardHeader>
-          <CardContent>
-            {analysis.secondOpinions.map((opinion) => (
-              <div key={opinion.id} className="space-y-4">
-                {opinion.report && (
-                  <>
-                    <div>
-                      <h3 className="mb-2 font-semibold text-sm">Overview</h3>
-                      <p className="text-muted-foreground text-sm">
-                        {opinion.report.overview}
-                      </p>
-                    </div>
-
-                    {opinion.report.keyFindings.length > 0 && (
-                      <div>
-                        <h3 className="mb-2 font-semibold text-sm">
-                          Key Findings
-                        </h3>
-                        <ul className="space-y-1">
-                          {opinion.report.keyFindings.map((finding) => (
-                            <li
-                              key={`${opinion.id}-finding-${finding}`}
-                              className="text-muted-foreground text-sm"
-                            >
-                              • {finding}
-                            </li>
-                          ))}
-                        </ul>
-                      </div>
-                    )}
-
-                    {opinion.report.recommendedActions.length > 0 && (
-                      <div>
-                        <h3 className="mb-2 font-semibold text-sm">
-                          Recommended Actions
-                        </h3>
-                        <ul className="space-y-1">
-                          {opinion.report.recommendedActions.map((action) => (
-                            <li
-                              key={`${opinion.id}-action-${action}`}
-                              className="text-muted-foreground text-sm"
-                            >
-                              • {action}
-                            </li>
-                          ))}
-                        </ul>
-                      </div>
-                    )}
-                  </>
-                )}
-              </div>
-            ))}
-          </CardContent>
-        </Card>
-      ) : (
-        <Card>
-          <CardHeader>
-            <CardTitle>Get a Second Opinion</CardTitle>
-            <CardDescription>
-              Ask specific questions about your care plan
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <opinionFetcher.Form method="post" className="space-y-4">
-              <input type="hidden" name="intent" value="second-opinion" />
-              <input
-                type="hidden"
-                name="guidelineId"
-                value={analysis.guidelineId}
-              />
-              <Textarea
-                name="questions"
-                placeholder="Ask a specific question (optional)..."
-                value={questionInput}
-                onChange={(e) => setQuestionInput(e.target.value)}
-                rows={3}
-              />
-              <Button
-                type="submit"
-                disabled={
-                  opinionFetcher.state !== "idle" || !!pendingSecondOpinionJob
-                }
-                className="w-full"
-              >
-                <LightbulbIcon className="mr-2 size-4" />
-                {opinionFetcher.state !== "idle" || pendingSecondOpinionJob
-                  ? "Generating Opinion..."
-                  : "Get Second Opinion"}
-              </Button>
-              {pendingSecondOpinionJob && (
-                <p className="text-muted-foreground text-xs">
-                  Preparing your second opinion...
+            <div className="flex items-center gap-2">
+              {pendingAnalysisJob && (
+                <p className="text-muted-foreground text-sm">
+                  {analysisJobStatus ?? "Analysis queued"}
                 </p>
               )}
-            </opinionFetcher.Form>
+              <analysisFetcher.Form method="post">
+                <input type="hidden" name="intent" value="run-analysis" />
+                <input
+                  type="hidden"
+                  name="guidelineId"
+                  value={analysis.guidelineId}
+                />
+                <input type="hidden" name="force" value="1" />
+                <Button
+                  type="submit"
+                  variant="outline"
+                  size="sm"
+                  disabled={
+                    analysisFetcher.state !== "idle" || pendingAnalysisJob
+                  }
+                >
+                  🔄 Re-run Analysis
+                </Button>
+              </analysisFetcher.Form>
+            </div>
+          </div>
+        </CardHeader>
+
+        {hasComprehensiveReport && analysis.comprehensiveReport ? (
+          <CardContent>
+            <Tabs
+              value={activeTab}
+              onValueChange={(value) => setActiveTab(value)}
+              className="w-full"
+            >
+              <TabsList className="grid w-full grid-cols-6">
+                <TabsTrigger value="overview">Overview</TabsTrigger>
+                <TabsTrigger value="diagnosis">Diagnosis</TabsTrigger>
+                <TabsTrigger value="treatment">Treatment</TabsTrigger>
+                <TabsTrigger value="toxicity">Safety</TabsTrigger>
+                <TabsTrigger value="holistic">Lifestyle</TabsTrigger>
+                <TabsTrigger value="questions">Questions</TabsTrigger>
+              </TabsList>
+
+              <TabsContent value="overview">
+                <ExecutiveSummaryTab
+                  report={analysis.comprehensiveReport}
+                  onNavigate={(tab) => setActiveTab(tab)}
+                />
+              </TabsContent>
+
+              <TabsContent value="diagnosis">
+                <DiagnosisTab
+                  diagnosis={analysis.comprehensiveReport.diagnosis}
+                />
+              </TabsContent>
+
+              <TabsContent value="treatment">
+                <TreatmentStrategyTab
+                  strategy={analysis.comprehensiveReport.treatmentStrategy}
+                />
+              </TabsContent>
+
+              <TabsContent value="toxicity">
+                <ToxicityTab
+                  toxicity={analysis.comprehensiveReport.toxicityManagement}
+                />
+              </TabsContent>
+
+              <TabsContent value="holistic">
+                <HolisticCareTab
+                  holistic={analysis.comprehensiveReport.holisticCare}
+                />
+              </TabsContent>
+
+              <TabsContent value="questions">
+                <DoctorQuestionsTab
+                  questions={analysis.comprehensiveReport.questionsForDoctor}
+                />
+              </TabsContent>
+            </Tabs>
           </CardContent>
-        </Card>
-      )}
+        ) : (
+          <CardContent>
+            <div className="rounded-lg border border-amber-200 bg-amber-50 p-6 text-center dark:border-amber-900 dark:bg-amber-950">
+              <p className="font-semibold">Legacy Analysis Format Detected</p>
+              <p className="mt-2 text-muted-foreground text-sm">
+                This analysis was created with an older format. Click "Re-run
+                Analysis" above to generate a comprehensive 360-degree strategy
+                report with detailed sections on diagnosis, treatment, safety,
+                and more.
+              </p>
+              <analysisFetcher.Form method="post" className="mt-4">
+                <input type="hidden" name="intent" value="run-analysis" />
+                <input
+                  type="hidden"
+                  name="guidelineId"
+                  value={analysis.guidelineId}
+                />
+                <input type="hidden" name="force" value="1" />
+                <Button
+                  type="submit"
+                  disabled={
+                    analysisFetcher.state !== "idle" || pendingAnalysisJob
+                  }
+                >
+                  Upgrade to Comprehensive Report
+                </Button>
+              </analysisFetcher.Form>
+            </div>
+          </CardContent>
+        )}
+      </Card>
     </div>
   );
 }
@@ -1144,13 +858,18 @@ function extractRecommendationResults(
 ): GuidelineRecommendation[] {
   if (!job || !job.result) return [];
   try {
-    const parsed = job.result as {
-      recommendations?: GuidelineRecommendation[];
-    };
-    return parsed.recommendations ?? [];
+    return extractRecommendationResultsFromPayload(job.result);
   } catch {
     return [];
   }
+}
+
+function extractRecommendationResultsFromPayload(
+  payload: unknown,
+): GuidelineRecommendation[] {
+  if (!payload || typeof payload !== "object") return [];
+  const parsed = payload as { recommendations?: GuidelineRecommendation[] };
+  return parsed.recommendations ?? [];
 }
 
 function formatGuidelineJobStatus(job: GuidelineJobView) {
@@ -1247,101 +966,6 @@ function GuidelineJobTable({ jobs }: { jobs: GuidelineJobView[] }) {
   );
 }
 
-async function fetchGuidelineAnalyses(
-  patientId: string,
-): Promise<GuidelineAnalysisView[]> {
-  const [runs, opinions] = await Promise.all([
-    db
-      .select()
-      .from(guidelineAnalysisRuns)
-      .where(eq(guidelineAnalysisRuns.patientId, patientId))
-      .orderBy(desc(guidelineAnalysisRuns.generatedAt)),
-    db
-      .select()
-      .from(secondOpinionReports)
-      .where(eq(secondOpinionReports.patientId, patientId))
-      .orderBy(desc(secondOpinionReports.generatedAt)),
-  ]);
-
-  return runs.map((run) => {
-    const sections = safeParseJson<GuidelineSections>(run.sections);
-    const relatedOpinions = opinions.filter(
-      (op) =>
-        op.guidelineId === run.guidelineId &&
-        op.contextHash === run.contextHash,
-    );
-
-    return {
-      id: run.id,
-      guidelineId: run.guidelineId,
-      summary: run.summary,
-      overallAssessment: sections?.overallAssessment ?? null,
-      complianceScore: sections?.complianceScore ?? null,
-      recommendations: sections?.recommendations ?? [],
-      gaps: sections?.gaps ?? [],
-      education: sections?.education ?? [],
-      status: run.status,
-      currentStage: run.currentStage,
-      generatedAt: toIsoString(run.generatedAt),
-      secondOpinions: relatedOpinions.map((op) => ({
-        id: op.id,
-        report: safeParseJson<SecondOpinionPayload>(op.report),
-        questions: safeParseJson<string[]>(op.questions) ?? [],
-        generatedAt: toIsoString(op.generatedAt),
-      })),
-    };
-  });
-}
-
-function safeParseJson<T = unknown>(value: string | null): T | null {
-  if (!value) return null;
-  try {
-    return JSON.parse(value) as T;
-  } catch {
-    return null;
-  }
-}
-
-async function fetchGuidelineJobs(
-  patientId: string,
-): Promise<GuidelineJobView[]> {
-  const rows = await db
-    .select()
-    .from(guidelineJobs)
-    .where(eq(guidelineJobs.patientId, patientId))
-    .orderBy(desc(guidelineJobs.queuedAt))
-    .limit(25);
-  return rows.map((row) => ({
-    id: row.id,
-    type: row.type as GuidelineJobType,
-    guidelineId: row.guidelineId,
-    contextHash: row.contextHash,
-    questionHash: row.questionHash,
-    status: row.status as GuidelineJobView["status"],
-    attempts: row.attempts ?? 0,
-    maxAttempts: row.maxAttempts ?? 5,
-    lastError: row.lastError,
-    payload: safeParseJson<Record<string, unknown>>(row.payload),
-    result: safeParseJson(row.result),
-    queuedAt: toIsoString(row.queuedAt) ?? new Date().toISOString(),
-    startedAt: toIsoString(row.startedAt),
-    completedAt: toIsoString(row.completedAt),
-  }));
-}
-
-async function ensureContextHash(patientId: string): Promise<string | null> {
-  const snapshot = await updatePatientContextSnapshot(db, patientId);
-  if (snapshot.hash) {
-    return snapshot.hash;
-  }
-  return null;
-}
-
-function toIsoString(value: Date | null) {
-  if (!value) return null;
-  return value.toISOString();
-}
-
 function formatDate(value: string | null) {
   if (!value) return "—";
   try {
@@ -1366,15 +990,4 @@ function formatRelative(date: string | Date | number | null | undefined) {
   } catch {
     return "unknown";
   }
-}
-
-function getAssessmentVariant(
-  assessment: string | null | undefined,
-): "default" | "destructive" | "outline" | "secondary" {
-  if (!assessment) return "default";
-  if (assessment.includes("compliant") && !assessment.includes("non"))
-    return "default";
-  if (assessment.includes("partial")) return "secondary";
-  if (assessment.includes("needs")) return "outline";
-  return "destructive";
 }
