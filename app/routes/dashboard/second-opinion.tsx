@@ -287,23 +287,32 @@ function SecondOpinionSection({
   );
 
   const [question, setQuestion] = useState("");
+  const lastProcessedJobRef = useRef<string | null>(null);
 
   useEffect(() => {
     const result = opinionFetcher.data;
     if (result?.success && result.intent === "second-opinion") {
-      if (result.jobId) {
+      // Only show toast if this is a new job we haven't processed yet
+      if (result.jobId && result.jobId !== lastProcessedJobRef.current) {
+        lastProcessedJobRef.current = result.jobId;
         onJobQueued(result.jobId);
+        toast.success("Second opinion requested", {
+          description: `${analysis.guidelineId} will refresh in a few minutes.`,
+        });
+        setQuestion("");
       }
-      toast.success("Second opinion requested", {
-        description: `${analysis.guidelineId} will refresh in a few minutes.`,
-      });
-      setQuestion("");
-    } else if (result?.success === false) {
+    } else if (result?.success === false && opinionFetcher.state === "idle") {
+      // Only show error when fetcher has finished loading
       toast.error("Unable to queue second opinion", {
         description: result.error,
       });
     }
-  }, [analysis.guidelineId, onJobQueued, opinionFetcher.data]);
+  }, [
+    analysis.guidelineId,
+    onJobQueued,
+    opinionFetcher.data,
+    opinionFetcher.state,
+  ]);
 
   const latestOpinion = analysis.secondOpinions[0] ?? null;
 
@@ -327,6 +336,24 @@ function SecondOpinionSection({
         </div>
       </CardHeader>
       <CardContent className="space-y-6">
+        {pendingJob && (
+          <div className="rounded-lg border border-blue-200 bg-blue-50 p-4 dark:border-blue-900 dark:bg-blue-950">
+            <div className="flex items-center gap-3">
+              <div className="flex size-8 items-center justify-center">
+                <div className="size-5 animate-spin rounded-full border-2 border-blue-600 border-t-transparent" />
+              </div>
+              <div>
+                <p className="font-medium text-sm">
+                  Second Opinion in Progress
+                </p>
+                <p className="text-muted-foreground text-xs">
+                  {formatGuidelineJobStatus(pendingJob)}
+                </p>
+              </div>
+            </div>
+          </div>
+        )}
+
         {analysis.executiveSummary && (
           <div>
             <h3 className="mb-2 flex items-center gap-2 font-semibold text-sm">
@@ -339,67 +366,130 @@ function SecondOpinionSection({
           </div>
         )}
 
-        <opinionFetcher.Form method="post" className="space-y-4">
-          <input type="hidden" name="intent" value="second-opinion" />
-          <input
-            type="hidden"
-            name="guidelineId"
-            value={analysis.guidelineId}
-          />
-          <input
-            type="hidden"
-            name="contextHash"
-            value={analysis.contextHash}
-          />
-
-          <div className="space-y-2">
-            <div className="flex items-center justify-between">
-              <label
-                className="font-medium text-foreground text-sm"
-                htmlFor={`question-${analysis.id}`}
-              >
-                Optional focus question
-              </label>
-              <span className="text-muted-foreground text-xs">
-                {question.length} / 500 characters
-              </span>
+        <div className="space-y-4">
+          <div>
+            <h3 className="mb-3 font-semibold text-sm">
+              Default Clinical Questions
+            </h3>
+            <div className="space-y-2 rounded-lg border bg-muted/30 p-4">
+              <p className="text-muted-foreground text-xs leading-relaxed">
+                Our comprehensive second opinion automatically addresses:
+              </p>
+              <ul className="ml-4 list-disc space-y-1.5 text-muted-foreground text-xs">
+                <li>
+                  <span className="font-medium text-foreground">
+                    Diagnostic certainty:
+                  </span>{" "}
+                  Are there gaps in the diagnostic workup or additional tests
+                  that should be considered?
+                </li>
+                <li>
+                  <span className="font-medium text-foreground">
+                    Treatment alignment:
+                  </span>{" "}
+                  Does the current treatment plan align with the latest NCCN
+                  guidelines and clinical evidence?
+                </li>
+                <li>
+                  <span className="font-medium text-foreground">
+                    Alternative options:
+                  </span>{" "}
+                  Are there other guideline-recommended therapies or clinical
+                  trials that should be explored?
+                </li>
+                <li>
+                  <span className="font-medium text-foreground">
+                    Biomarker-driven opportunities:
+                  </span>{" "}
+                  Based on available biomarkers, are there targeted therapies or
+                  precision medicine approaches to consider?
+                </li>
+                <li>
+                  <span className="font-medium text-foreground">
+                    Critical gaps:
+                  </span>{" "}
+                  What are the most important next steps or information gaps
+                  that need to be addressed?
+                </li>
+              </ul>
             </div>
+          </div>
 
-            <Textarea
-              id={`question-${analysis.id}`}
-              name="question"
-              value={question}
-              onChange={(event) =>
-                setQuestion(event.target.value.slice(0, 500))
-              }
-              placeholder="e.g. Are there biomarker-driven trials we should prioritize? Should we consider second-line therapy given recent progression?"
-              rows={3}
-              className="resize-none"
+          <opinionFetcher.Form method="post" className="space-y-4">
+            <input type="hidden" name="intent" value="second-opinion" />
+            <input
+              type="hidden"
+              name="guidelineId"
+              value={analysis.guidelineId}
+            />
+            <input
+              type="hidden"
+              name="contextHash"
+              value={analysis.contextHash}
             />
 
-            <p className="text-muted-foreground text-xs">
-              Ask a specific question to focus the second opinion, or leave
-              blank for a comprehensive review based on default clinical
-              questions.
-            </p>
-          </div>
+            <details className="group">
+              <summary className="cursor-pointer text-muted-foreground text-sm hover:text-foreground">
+                <span className="inline-flex items-center gap-1">
+                  <span className="text-xs">▸</span>
+                  <span className="group-open:hidden">
+                    Add a specific focus question (optional)
+                  </span>
+                  <span className="hidden group-open:inline">
+                    Add a specific focus question (optional)
+                  </span>
+                </span>
+              </summary>
 
-          <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
-            <Button
-              type="submit"
-              disabled={opinionFetcher.state !== "idle" || !!pendingJob}
-              className="w-full sm:w-auto"
-            >
-              {pendingJob ? "Queued" : "Request Second Opinion"}
-            </Button>
-            {pendingJob && (
-              <p className="text-muted-foreground text-xs">
-                We&apos;ll send a notification once the report is ready
-                (typically 2-5 minutes).
-              </p>
-            )}
-          </div>
-        </opinionFetcher.Form>
+              <div className="mt-3 space-y-2">
+                <div className="flex items-center justify-between">
+                  <label
+                    className="font-medium text-foreground text-sm"
+                    htmlFor={`question-${analysis.id}`}
+                  >
+                    Your specific question
+                  </label>
+                  <span className="text-muted-foreground text-xs">
+                    {question.length} / 500 characters
+                  </span>
+                </div>
+
+                <Textarea
+                  id={`question-${analysis.id}`}
+                  name="question"
+                  value={question}
+                  onChange={(event) =>
+                    setQuestion(event.target.value.slice(0, 500))
+                  }
+                  placeholder="e.g. Should we consider switching to combination therapy given the recent scan results?"
+                  rows={3}
+                  className="resize-none"
+                />
+
+                <p className="text-muted-foreground text-xs">
+                  This will be addressed in addition to the default clinical
+                  questions above.
+                </p>
+              </div>
+            </details>
+
+            <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+              <Button
+                type="submit"
+                disabled={opinionFetcher.state !== "idle" || !!pendingJob}
+                className="w-full sm:w-auto"
+              >
+                {pendingJob ? "Queued" : "Request Second Opinion"}
+              </Button>
+              {pendingJob && (
+                <p className="text-muted-foreground text-xs">
+                  We&apos;ll send a notification once the report is ready
+                  (typically 2-5 minutes).
+                </p>
+              )}
+            </div>
+          </opinionFetcher.Form>
+        </div>
 
         {latestOpinion ? (
           <SecondOpinionDisplay
@@ -446,7 +536,7 @@ function SecondOpinionDisplay({
           {guidelineId} • Generated {formatRelative(opinion.generatedAt)}
         </CardDescription>
       </CardHeader>
-      <CardContent>
+      <CardContent className="overflow-hidden">
         <Tabs
           value={activeTab}
           onValueChange={(value) => setActiveTab(value)}
@@ -461,30 +551,30 @@ function SecondOpinionDisplay({
             <TabsTrigger value="candid">Candid</TabsTrigger>
           </TabsList>
 
-          <TabsContent value="overview">
+          <TabsContent value="overview" className="overflow-hidden">
             <ExecutiveSummaryTab
               report={report}
               onNavigate={(tab) => setActiveTab(tab)}
             />
           </TabsContent>
 
-          <TabsContent value="diagnosis">
+          <TabsContent value="diagnosis" className="overflow-hidden">
             <DiagnosticReviewTab report={report} />
           </TabsContent>
 
-          <TabsContent value="treatment">
+          <TabsContent value="treatment" className="overflow-hidden">
             <TreatmentOptionsTab report={report} />
           </TabsContent>
 
-          <TabsContent value="critical">
+          <TabsContent value="critical" className="overflow-hidden">
             <CriticalIssuesTab report={report} />
           </TabsContent>
 
-          <TabsContent value="actions">
+          <TabsContent value="actions" className="overflow-hidden">
             <ActionPlanTab report={report} />
           </TabsContent>
 
-          <TabsContent value="candid">
+          <TabsContent value="candid" className="overflow-hidden">
             <CandidAssessmentTab report={report} />
           </TabsContent>
         </Tabs>

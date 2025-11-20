@@ -234,6 +234,7 @@ const WORKER_SECRETS = {
     "ANALYTICS_API_TOKEN",
     "ALERTS_WEBHOOK_URL",
   ],
+  "wrangler.second-opinion.jsonc": ["API_AUTH_TOKEN", "GEMINI_API_KEY"],
 };
 
 async function main() {

@@ -730,7 +730,7 @@ function GuidelineAnalysisCard({
         </CardHeader>
 
         {hasComprehensiveReport && analysis.comprehensiveReport ? (
-          <CardContent>
+          <CardContent className="overflow-hidden">
             <Tabs
               value={activeTab}
               onValueChange={(value) => setActiveTab(value)}

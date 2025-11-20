@@ -1,5 +1,6 @@
 import type { SecondOpinionPayload } from "@workers/second-opinion/shared";
 import { HeartPulseIcon } from "lucide-react";
+import { Streamdown } from "streamdown";
 import { InfoCallout, SectionCard } from "./utils";
 
 export function CandidAssessmentTab({
@@ -26,9 +27,9 @@ export function CandidAssessmentTab({
         </InfoCallout>
 
         <div className="rounded-lg border-rose-500 border-l-4 bg-rose-50 p-6 dark:bg-rose-950">
-          <p className="whitespace-pre-wrap break-words text-base leading-relaxed">
-            {report.candidAssessment}
-          </p>
+          <div className="[&>*]:overflow-wrap-anywhere break-words text-base leading-relaxed [&>*]:break-words">
+            <Streamdown>{report.candidAssessment}</Streamdown>
+          </div>
         </div>
       </SectionCard>
 

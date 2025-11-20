@@ -167,7 +167,7 @@ export function HolisticCareTab({ holistic }: { holistic: HolisticSection }) {
             </div>
 
             <div className="rounded-lg border bg-card p-4">
-              <p className="break-words text-sm">
+              <p className="overflow-wrap-anywhere break-words text-sm">
                 {holistic.psychosocial.heritableRiskAnalysis}
               </p>
             </div>
