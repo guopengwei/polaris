@@ -65,7 +65,6 @@ const DEFAULT_BACKOFF_MAX_MS = 5_000;
 const BACKOFF_JITTER_MS = 250;
 
 export class GeminiAdapter {
-  private readonly env: Env;
   private readonly logger: WorkerLogger;
   private readonly cache: EncryptedLlmCache;
   private readonly breaker: CircuitBreaker;
@@ -78,7 +77,6 @@ export class GeminiAdapter {
   private readonly backoffMaxMs: number;
 
   constructor(options: GeminiAdapterOptions) {
-    this.env = options.env;
     this.logger = options.logger.child({ system: "gemini-adapter" });
     this.cache = options.cache;
     this.breaker = options.breaker;

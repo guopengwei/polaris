@@ -277,7 +277,6 @@ export default function LandingRoute() {
         </section>
 
         {/* How It Works */}
-        {/* biome-ignore lint/correctness/useUniqueElementIds: static ID for anchor link navigation */}
         <section
           id="how-it-works"
           className="bg-muted/30 px-4 py-20 sm:px-6 lg:px-8"

@@ -1,7 +1,8 @@
 import { useChat } from "@ai-sdk/react";
+import { DefaultChatTransport } from "ai";
 import { formatDistanceToNowStrict, parseISO } from "date-fns";
 import { MessageSquareIcon, PlusIcon, SparklesIcon } from "lucide-react";
-import { useCallback, useEffect, useMemo } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import type {
   ActionFunctionArgs,
   LoaderFunctionArgs,
@@ -234,24 +235,32 @@ export default function AssistantWorkspaceRoute({
         id: msg.id,
         role: msg.role as "user" | "assistant",
         parts: [{ type: "text" as const, text: msg.content }],
-        createdAt: new Date(msg.createdAt),
       }));
   }, [initialMessages]);
 
-  // Use AI SDK's useChat hook
-  const chatHelpers = useChat({
-    id: activeSessionId || undefined,
-    initialMessages: convertedInitialMessages,
-    api: "/api/chat",
-    body: {
-      sessionId: activeSessionId,
-    },
-    // biome-ignore lint/suspicious/noExplicitAny: AI SDK type compatibility
-  } as any);
+  // Manage input state locally
+  const [input, setInput] = useState("");
 
-  const { messages, input, handleInputChange, handleSubmit, status, error } =
-    // biome-ignore lint/suspicious/noExplicitAny: AI SDK type compatibility
-    chatHelpers as any;
+  // Create transport with API configuration
+  const transport = useMemo(
+    () =>
+      new DefaultChatTransport({
+        api: "/api/chat",
+        body: {
+          sessionId: activeSessionId,
+        },
+      }),
+    [activeSessionId],
+  );
+
+  // Use AI SDK's useChat hook
+  const { messages, sendMessage, status, error } = useChat({
+    messages: convertedInitialMessages,
+    transport,
+  });
+
+  // Ensure input has a default value to prevent undefined errors
+  const safeInput = input ?? "";
 
   useEffect(() => {
     if (!activeThread && threads.length > 0) {
@@ -304,33 +313,40 @@ export default function AssistantWorkspaceRoute({
         return;
       }
 
-      // Create a synthetic form event to submit the suggestion
-      const form = document.createElement("form");
-      const inputElement = document.createElement("input");
-      inputElement.value = trimmed;
-      form.appendChild(inputElement);
-
-      const event = new Event("submit", { bubbles: true, cancelable: true });
-      Object.defineProperty(event, "target", { value: form, enumerable: true });
-      Object.defineProperty(event, "currentTarget", {
-        value: form,
-        enumerable: true,
-      });
-
-      // biome-ignore lint/suspicious/noExplicitAny: AI SDK type compatibility
-      handleInputChange({ target: { value: trimmed } } as any);
-      setTimeout(() => {
-        // biome-ignore lint/suspicious/noExplicitAny: AI SDK type compatibility
-        handleSubmit(event as any);
-      }, 0);
+      // Use AI SDK's sendMessage function
+      sendMessage({ text: trimmed });
     },
     [
       activeSessionId,
       isStreaming,
-      handleInputChange,
-      handleSubmit,
+      sendMessage,
       t.toasts.selectConversation,
       t.toasts.waitStreaming,
+    ],
+  );
+
+  const handleSubmit = useCallback(
+    (e: React.FormEvent) => {
+      e.preventDefault();
+      const trimmed = safeInput.trim();
+      if (!trimmed || isStreaming) {
+        return;
+      }
+
+      if (!activeSessionId) {
+        toast.error(t.toasts.selectConversation);
+        return;
+      }
+
+      sendMessage({ text: trimmed });
+      setInput("");
+    },
+    [
+      safeInput,
+      isStreaming,
+      activeSessionId,
+      sendMessage,
+      t.toasts.selectConversation,
     ],
   );
 
@@ -452,8 +468,7 @@ export default function AssistantWorkspaceRoute({
                   <EmptyState />
                 ) : (
                   <>
-                    {/* biome-ignore lint/suspicious/noExplicitAny: AI SDK message type */}
-                    {messages.map((message: any) => (
+                    {messages.map((message) => (
                       <Message key={message.id} from={message.role}>
                         {/* Avatar */}
                         {message.role === "assistant" && (
@@ -469,8 +484,7 @@ export default function AssistantWorkspaceRoute({
                               : "rounded-2xl bg-white px-5 py-3.5 shadow-sm ring-1 ring-slate-200 dark:bg-slate-800 dark:ring-slate-700",
                           )}
                         >
-                          {/* biome-ignore lint/suspicious/noExplicitAny: AI SDK message part type */}
-                          {message.parts.map((part: any, index: number) => {
+                          {message.parts.map((part, index) => {
                             if (part.type === "text") {
                               const key = `${message.id}-part-${index}`;
                               return message.role === "assistant" ? (
@@ -566,24 +580,23 @@ export default function AssistantWorkspaceRoute({
               className="flex flex-col gap-3 rounded-2xl border border-slate-200 bg-slate-50/80 px-4 py-4 shadow-sm focus-within:border-sky-400 focus-within:ring-2 focus-within:ring-sky-100 sm:flex-row sm:items-end dark:border-slate-700 dark:bg-slate-900/60 dark:focus-within:border-sky-700 dark:focus-within:ring-slate-800"
             >
               <textarea
-                value={input}
-                onChange={handleInputChange}
+                value={safeInput}
+                onChange={(e) => setInput(e.target.value)}
                 placeholder={t.input.placeholder}
                 disabled={isStreaming}
                 className="max-h-40 min-h-[3.25rem] w-full min-w-0 flex-1 resize-none border-0 bg-transparent px-0 py-0 text-base text-slate-900 leading-relaxed placeholder:text-slate-500 focus-visible:outline-none focus-visible:ring-0 sm:pr-4 dark:text-white dark:placeholder:text-slate-400"
                 onKeyDown={(e) => {
                   if (e.key === "Enter" && !e.shiftKey) {
                     e.preventDefault();
-                    if (input.trim() && !isStreaming) {
-                      // biome-ignore lint/suspicious/noExplicitAny: AI SDK type compatibility
-                      handleSubmit(e as any);
+                    if (safeInput.trim() && !isStreaming) {
+                      e.currentTarget.form?.requestSubmit();
                     }
                   }
                 }}
               />
               <button
                 type="submit"
-                disabled={!input.trim() || isStreaming}
+                disabled={!safeInput.trim() || isStreaming}
                 className="h-14 w-14 shrink-0 rounded-2xl bg-gradient-to-br from-sky-500 to-indigo-600 text-white shadow-md transition-all hover:scale-105 hover:shadow-lg disabled:opacity-50 disabled:hover:scale-100"
               >
                 <span className="sr-only">Send message</span>
