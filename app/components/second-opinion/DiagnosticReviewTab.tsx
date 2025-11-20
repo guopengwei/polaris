@@ -27,14 +27,14 @@ export function DiagnosticReviewTab({
     assessmentVariants[report.diagnosticCertainty.assessment];
 
   return (
-    <div className="max-w-full space-y-6 overflow-hidden py-4">
+    <div className="w-full min-w-0 space-y-6 py-4">
       {/* Diagnostic Certainty Assessment */}
       <SectionCard
         title="Diagnostic Certainty Assessment"
         icon={<BeakerIcon className="size-5 text-purple-600" />}
       >
-        <div className="flex items-center gap-4">
-          <div className="flex-1">
+        <div className="flex flex-wrap items-center gap-4 sm:flex-nowrap">
+          <div className="min-w-0 flex-1">
             <p className="mb-2 font-medium text-sm">Assessment:</p>
             <p
               className={`font-semibold text-lg ${assessmentConfig.className}`}
@@ -42,7 +42,7 @@ export function DiagnosticReviewTab({
               {assessmentConfig.label}
             </p>
           </div>
-          <div>
+          <div className="flex-shrink-0 sm:text-right">
             <p className="mb-2 font-medium text-sm">Confidence Level:</p>
             <ConfidenceBadge
               confidence={report.diagnosticCertainty.confidence}

@@ -20,7 +20,7 @@ export function TreatmentOptionsTab({
   report: SecondOpinionPayload;
 }) {
   return (
-    <div className="max-w-full space-y-6 overflow-hidden py-4">
+    <div className="w-full min-w-0 space-y-6 py-4">
       {/* Current Approach Assessment */}
       <SectionCard
         title="Current Treatment Approach Assessment"
@@ -68,7 +68,7 @@ export function TreatmentOptionsTab({
             </p>
           </InfoCallout>
 
-          <div className="grid max-w-full gap-4 overflow-hidden md:grid-cols-1 lg:grid-cols-2">
+          <div className="grid min-w-0 gap-4 md:grid-cols-1 lg:grid-cols-2">
             {report.treatmentReview.alternativeOptions.map((option, idx) => (
               <TreatmentOptionCard
                 key={`${option.name}-${option.confidence}-${idx}`}
@@ -105,7 +105,7 @@ export function TreatmentOptionsTab({
             </p>
           </InfoCallout>
 
-          <div className="grid max-w-full gap-4 overflow-hidden md:grid-cols-1 lg:grid-cols-2">
+          <div className="grid min-w-0 gap-4 md:grid-cols-1 lg:grid-cols-2">
             {report.treatmentReview.clinicalTrialMatching.map((trial, idx) => (
               <ClinicalTrialCard
                 key={`${trial.indication}-${idx}`}

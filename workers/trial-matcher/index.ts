@@ -1,0 +1,188 @@
+import { GoogleGenAI } from "@google/genai";
+import {
+  createWorkerContext,
+  type WorkerContext,
+} from "@workers/shared/context";
+import { getWorkerDb } from "@workers/shared/database";
+import {
+  assertTrialMatchingMessage,
+  type TrialMatchingQueueMessage,
+} from "@workers/shared/queues";
+import { GlobalApiRateLimiter } from "@workers/shared/rate-limit";
+import { and, eq } from "drizzle-orm";
+import type { DrizzleD1Database } from "drizzle-orm/d1";
+import type * as schema from "~/lib/database/schema";
+import {
+  clinicalTrialMatches,
+  patientContextSnapshots,
+  trialMatchingJobs,
+} from "~/lib/database/schema";
+
+import { TrialMatcherEngine } from "./engine";
+
+export type TrialMatcherWorkerEnv = Env & {
+  GEMINI_API_KEY?: string;
+};
+
+export default {
+  async fetch(request: Request) {
+    const url = new URL(request.url);
+    if (url.pathname === "/health") {
+      return new Response(
+        JSON.stringify({ status: "ok", service: "trial-matcher" }),
+        { headers: { "content-type": "application/json" } },
+      );
+    }
+    return new Response("Not found", { status: 404 });
+  },
+
+  async queue(
+    batch: MessageBatch<TrialMatchingQueueMessage>,
+    env: TrialMatcherWorkerEnv,
+    execution: ExecutionContext,
+  ) {
+    const context = createWorkerContext(
+      "trial-matcher-worker",
+      new Request("https://queue.internal"),
+      env,
+      execution,
+    );
+
+    for (const msg of batch.messages) {
+      const payload = assertTrialMatchingMessage(msg.body);
+      try {
+        await processTrialMatchingJob(context, payload);
+        msg.ack();
+      } catch (error) {
+        const failure =
+          error instanceof Error ? error : new Error(String(error));
+        context.logger.error("Trial matching job failed", {
+          jobId: payload.jobId,
+          patientId: payload.patientId,
+          error: failure.message,
+        });
+        msg.retry({ delaySeconds: 120 });
+      }
+    }
+  },
+};
+
+async function processTrialMatchingJob(
+  context: WorkerContext<TrialMatcherWorkerEnv>,
+  message: TrialMatchingQueueMessage,
+) {
+  const db = getWorkerDb(context.env);
+  const logger = context.logger.child({
+    jobId: message.jobId,
+    patientId: message.patientId,
+  });
+
+  const [job] = await db
+    .select()
+    .from(trialMatchingJobs)
+    .where(eq(trialMatchingJobs.id, message.jobId))
+    .limit(1);
+
+  if (!job) {
+    throw new Error("Trial matching job not found");
+  }
+
+  const snapshot = await loadSnapshot(db, message);
+  if (!snapshot || !snapshot.summary) {
+    throw new Error("No patient context snapshot available for trial matching");
+  }
+
+  const startedAt = new Date();
+  await db
+    .update(trialMatchingJobs)
+    .set({
+      status: "processing",
+      startedAt,
+      updatedAt: startedAt,
+      lastError: null,
+      matchCount: 0,
+    })
+    .where(eq(trialMatchingJobs.id, message.jobId));
+
+  await db
+    .delete(clinicalTrialMatches)
+    .where(eq(clinicalTrialMatches.patientId, message.patientId));
+
+  const client = createGeminiClient(context.env);
+  const globalRateLimiter = new GlobalApiRateLimiter(
+    context.env.DB,
+    logger.child({ scope: "ctgov-rate-limit" }),
+    {
+      bucketKey: "trial-matcher:ctgov",
+      minIntervalMs: 1000,
+      maxSleepChunkMs: 300,
+    },
+  );
+  const engine = new TrialMatcherEngine(client, db, logger, globalRateLimiter);
+  try {
+    const matchCount = await engine.matchTrials({
+      patientId: message.patientId,
+      contextSummary: snapshot.summary,
+      contextHash: message.contextHash,
+      assessmentLimit: message.assessmentLimit,
+    });
+
+    const completedAt = new Date();
+    await db
+      .update(trialMatchingJobs)
+      .set({
+        status: "completed",
+        matchCount,
+        completedAt,
+        updatedAt: completedAt,
+      })
+      .where(eq(trialMatchingJobs.id, message.jobId));
+  } catch (error) {
+    const failure = error instanceof Error ? error : new Error(String(error));
+    await db
+      .update(trialMatchingJobs)
+      .set({
+        status: "failed",
+        lastError: failure.message.substring(0, 500),
+        updatedAt: new Date(),
+      })
+      .where(eq(trialMatchingJobs.id, message.jobId));
+    throw failure;
+  }
+}
+
+async function loadSnapshot(
+  db: DrizzleD1Database<typeof schema>,
+  message: TrialMatchingQueueMessage,
+) {
+  if (message.snapshotId) {
+    const snapshot = await db
+      .select()
+      .from(patientContextSnapshots)
+      .where(eq(patientContextSnapshots.id, message.snapshotId))
+      .limit(1);
+    if (snapshot[0]) {
+      return snapshot[0];
+    }
+  }
+
+  const result = await db
+    .select()
+    .from(patientContextSnapshots)
+    .where(
+      and(
+        eq(patientContextSnapshots.patientId, message.patientId),
+        eq(patientContextSnapshots.inputHash, message.contextHash),
+      ),
+    )
+    .limit(1);
+  return result[0] ?? null;
+}
+
+function createGeminiClient(env: TrialMatcherWorkerEnv): GoogleGenAI {
+  const apiKey = env.GEMINI_API_KEY;
+  if (!apiKey) {
+    throw new Error("GEMINI_API_KEY is not configured for trial matcher");
+  }
+  return new GoogleGenAI({ apiKey });
+}

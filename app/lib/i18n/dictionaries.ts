@@ -1201,6 +1201,9 @@ export type TranslationDictionary = {
         button: string;
         buttonLoading: string;
         helper: string;
+        suggestionsLabel?: string;
+        placeholderTitle?: string;
+        placeholderDescription?: string;
         badges: {
           geminiWithSearch: string;
           rounds: string;
@@ -1213,6 +1216,12 @@ export type TranslationDictionary = {
         title: string;
         description: string;
         empty: string;
+        filterPlaceholder?: string;
+        clearFilter?: string;
+        noMatches?: string;
+        placeholderTitle?: string;
+        placeholderDescription?: string;
+        viewLatest?: string;
       };
       reportViewer: {
         disclaimer: string;
@@ -1378,7 +1387,7 @@ const deepSearchVi = {
     helper:
       "Chúng tôi sẽ chạy 3 vòng deep search với Gemini và nền tảng Google Search: bắt đầu rộng, đi sâu vào hướng hứa hẹn, rồi kiểm chứng bằng ca bệnh và thử nghiệm lâm sàng.",
     badges: {
-      geminiWithSearch: "Gemini 2.5 + Google Search",
+      geminiWithSearch: "Gemini 3.0 + Google Search",
       rounds: "Số vòng: 3",
       references: "Tài liệu tham khảo: trích dẫn nội tuyến + nguồn tuyển chọn",
     },
@@ -1480,7 +1489,7 @@ const deepSearchAr = {
     helper:
       "سنُشغّل 3 جولات بحث متعمّق باستخدام Gemini مع إسناد إلى بحث Google: نبدأ على نطاق واسع، ثم نتعمّق في المسارات الواعدة، ثم نتحقق بدراسات حالات وتجارب سريرية.",
     badges: {
-      geminiWithSearch: "Gemini 2.5 + بحث Google",
+      geminiWithSearch: "Gemini 3.0 + بحث Google",
       rounds: "الجولات: 3",
       references: "المراجع: استشهادات داخل النص + مصادر مُنتقاة",
     },
@@ -2398,9 +2407,9 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
           high: "High",
         },
         filters: {
-          label: "筛选时间线事件",
-          placeholder: "按事件类型筛选",
-          allEvents: "所有事件",
+          label: "Filter timeline events",
+          placeholder: "Filter by event type",
+          allEvents: "All events",
         },
         views: { enhanced: "Enhanced View", classic: "Classic View" },
         showingCount: "Showing {filtered} of {total} events.",
@@ -2426,9 +2435,9 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
         pageDescription:
           "Daily symptoms, wellbeing updates, and patient-entered notes.",
         filter: {
-          label: "筛选自我报告",
-          placeholder: "按类别筛选",
-          all: "所有类别",
+          label: "Filter self reports",
+          placeholder: "Filter by category",
+          all: "All categories",
         },
         empty:
           "No self reports available for this filter. Add a new note to keep the assistant in the loop.",
@@ -2592,7 +2601,7 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
           helper:
             "We'll run a 3-round Gemini deep search using Google Search grounding: start wide, dive into promising leads, then validate with case studies and trials.",
           badges: {
-            geminiWithSearch: "Gemini 2.5 + Google Search",
+            geminiWithSearch: "Gemini 3.0 + Google Search",
             rounds: "Rounds: 3",
             references: "References: inline citations + curated sources",
           },
@@ -2867,8 +2876,8 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
         header: {
           showingTemplate:
             "Showing {biomarkers} biomarker(s) · {readings} total readings · {flagged} outside range",
-          toggleAll: "显示全部",
-          toggleFlaggedOnly: "仅超出范围",
+          toggleAll: "Show all",
+          toggleFlaggedOnly: "Outside Range Only",
         },
         empty:
           "No results for this filter. Recent documents will populate this table automatically—log a reading manually if you need something sooner.",
@@ -4221,7 +4230,7 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
           helper:
             "我们将运行 3 轮基于 Google 搜索落地的 Gemini 深度搜索：先广泛检索，再深挖有前景的线索，最后用病例与临床试验证实。",
           badges: {
-            geminiWithSearch: "Gemini 2.5 + Google 搜索",
+            geminiWithSearch: "Gemini 3.0 + Google 搜索",
             rounds: "轮次：3",
             references: "参考：内联引文 + 精选来源",
           },
@@ -5720,7 +5729,7 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
           helper:
             "Nous effectuerons une recherche approfondie Gemini en 3 tours avec Google Search : commencer large, approfondir les pistes prometteuses, puis valider avec des études de cas et des essais.",
           badges: {
-            geminiWithSearch: "Gemini 2.5 + Google Search",
+            geminiWithSearch: "Gemini 3.0 + Google Search",
             rounds: "Tours : 3",
             references:
               "Références : citations en ligne + sources sélectionnées",
@@ -7432,7 +7441,7 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
           helper:
             "Wir führen drei Runden einer Gemini‑Tiefensuche mit Google‑Grounding durch: breit starten, vielversprechende Spuren vertiefen, anschließend mit Fallberichten und Studien validieren.",
           badges: {
-            geminiWithSearch: "Gemini 2.5 + Google Search",
+            geminiWithSearch: "Gemini 3.0 + Google Search",
             rounds: "Runden: 3",
             references: "Referenzen: Inline‑Zitate + kuratierte Quellen",
           },
@@ -9028,7 +9037,7 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
           helper:
             "Google Search Grounding を用いた 3 ラウンドの Gemini ディープサーチを実行します。広く調べ、有望な手がかりを深掘りし、症例・臨床試験で検証します。",
           badges: {
-            geminiWithSearch: "Gemini 2.5 + Google 検索",
+            geminiWithSearch: "Gemini 3.0 + Google 検索",
             rounds: "ラウンド: 3",
             references: "参考: インライン引用 + 精選ソース",
           },
@@ -10538,7 +10547,7 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
           helper:
             "Kami akan menjalankan 3 pusingan carian mendalam Gemini dengan Google Search Grounding: mula luas, dalami petunjuk menjanjikan, kemudian sahkan dengan kajian kes dan ujian klinikal.",
           badges: {
-            geminiWithSearch: "Gemini 2.5 + Carian Google",
+            geminiWithSearch: "Gemini 3.0 + Carian Google",
             rounds: "Pusingan: 3",
             references: "Rujukan: sitasi sebaris + sumber terpilih",
           },
@@ -12061,7 +12070,7 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
           helper:
             "เราจะรันการค้นหาเชิงลึก Gemini 3 รอบโดยอาศัย Google Search Grounding: เริ่มกว้าง → เจาะลึกเส้นทางที่มีศักยภาพ → ตรวจสอบกับเคสและการทดลองทางคลินิก",
           badges: {
-            geminiWithSearch: "Gemini 2.5 + Google Search",
+            geminiWithSearch: "Gemini 3.0 + Google Search",
             rounds: "รอบ: 3",
             references: "แหล่งอ้างอิง: การอ้างอิงแบบอินไลน์ + แหล่งข้อมูลคัดสรร",
           },
@@ -13514,7 +13523,7 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
           helper:
             "Chúng tôi sẽ chạy 3 vòng tìm kiếm chuyên sâu bằng Gemini với Google Search Grounding: bắt đầu rộng, đào sâu các manh mối tiềm năng, rồi kiểm chứng bằng ca lâm sàng và thử nghiệm lâm sàng.",
           badges: {
-            geminiWithSearch: "Gemini 2.5 + Google Search",
+            geminiWithSearch: "Gemini 3.0 + Google Search",
             rounds: "Vòng: 3",
             references:
               "Tài liệu tham khảo: trích dẫn nội tuyến + nguồn chọn lọc",
@@ -14946,7 +14955,7 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
           helper:
             "سنُجري بحثًا عميقًا من ثلاث جولات باستخدام Google Search Grounding: نبدأ واسعًا، ثم نتعمق في المسارات الواعدة، ثم نتحقق بالدراسات الحالة والتجارب السريرية.",
           badges: {
-            geminiWithSearch: "Gemini 2.5 + بحث Google",
+            geminiWithSearch: "Gemini 3.0 + بحث Google",
             rounds: "الجولات: 3",
             references: "المراجع: اقتباسات مضمّنة + مصادر منسّقة",
           },

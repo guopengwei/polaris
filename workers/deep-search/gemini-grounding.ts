@@ -68,6 +68,16 @@ export type DeepSearchRoundResult = {
   rawResponse: string | null;
 };
 
+export class GeminiStructuredOutputError extends Error {
+  rawResponse: string | null;
+
+  constructor(message: string, rawResponse: string | null) {
+    super(message);
+    this.name = "GeminiStructuredOutputError";
+    this.rawResponse = rawResponse;
+  }
+}
+
 export type DeepSearchReportInput = {
   userQuery: string;
   patientContext?: string;
@@ -132,7 +142,7 @@ export async function runDeepSearchRound(
       temperature: determineTemperature(input.intent),
       topP: 0.9,
       topK: 40,
-      maxOutputTokens: 2048,
+      maxOutputTokens: 10000,
       responseMimeType: "application/json",
       tools: [GOOGLE_SEARCH_TOOL],
     },
@@ -141,7 +151,10 @@ export async function runDeepSearchRound(
   const raw = getResponseText(response);
   const parsed = parseGeminiJson<GeminiRoundPayload>(raw);
   if (!parsed) {
-    throw new Error("Gemini did not return structured round output");
+    throw new GeminiStructuredOutputError(
+      "Gemini did not return structured round output",
+      raw ?? null,
+    );
   }
 
   const normalisedSources = normaliseSources(parsed.sources);
@@ -176,7 +189,7 @@ export async function generateDeepSearchReport(
     config: {
       temperature: 0.35,
       topP: 0.95,
-      maxOutputTokens: 2048,
+      maxOutputTokens: 10000,
     },
   });
   const text = getResponseText(response);
@@ -214,7 +227,9 @@ function buildRoundPrompt(input: DeepSearchRoundInput): string {
     "- Use Google Search grounding to pull only reputable clinical sources published within the last 36 months whenever possible.",
     "- Highlight biomarker eligibility, line-of-therapy fit, and notable adverse events.",
     "- Capture concrete data (ORR, PFS, OS, cohort sizes) where available.",
-    "- Return JSON ONLY matching the schema at the end of this prompt.",
+    "- Respond with valid JSON only. Do not wrap the output in Markdown or add commentary outside the JSON object.",
+    "- Include every top-level key from the schema, even when arrays have to be empty because no evidence is available.",
+    "- Use double quotes for all property names and string literals to maintain strict JSON formatting.",
     '- Reference sources by ID (e.g., "s1", "s2") within key findings and recommendations.',
     "",
     "JSON schema:",

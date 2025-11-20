@@ -9,7 +9,7 @@ export function CandidAssessmentTab({
   report: SecondOpinionPayload;
 }) {
   return (
-    <div className="max-w-full space-y-6 overflow-hidden py-4">
+    <div className="w-full min-w-0 space-y-6 py-4">
       <SectionCard
         title="Candid Assessment"
         icon={<HeartPulseIcon className="size-5 text-rose-600" />}

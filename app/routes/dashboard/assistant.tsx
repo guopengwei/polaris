@@ -1,8 +1,7 @@
 import { useChat } from "@ai-sdk/react";
-import { DefaultChatTransport } from "ai";
 import { formatDistanceToNowStrict, parseISO } from "date-fns";
 import { MessageSquareIcon, PlusIcon, SparklesIcon } from "lucide-react";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo } from "react";
 import type {
   ActionFunctionArgs,
   LoaderFunctionArgs,
@@ -23,14 +22,6 @@ import {
   ConversationScrollButton,
 } from "~/components/ai-elements/conversation";
 import { Message, MessageContent } from "~/components/ai-elements/message";
-import {
-  PromptInput,
-  PromptInputBody,
-  PromptInputFooter,
-  type PromptInputMessage,
-  PromptInputSubmit,
-  PromptInputTextarea,
-} from "~/components/ai-elements/prompt-input";
 import { MessageResponse } from "~/components/ai-elements/response";
 import { Suggestion, Suggestions } from "~/components/ai-elements/suggestion";
 import { Button } from "~/components/ui/button";
@@ -222,7 +213,6 @@ export default function AssistantWorkspaceRoute({
     userName,
   } = loaderData;
 
-  const [input, setInput] = useState("");
   const t = useTranslations().dashboard.assistant;
 
   if (!t) {
@@ -249,16 +239,19 @@ export default function AssistantWorkspaceRoute({
   }, [initialMessages]);
 
   // Use AI SDK's useChat hook
-  const { messages, sendMessage, status, error } = useChat({
+  const chatHelpers = useChat({
     id: activeSessionId || undefined,
-    messages: convertedInitialMessages,
-    transport: new DefaultChatTransport({
-      api: "/api/chat",
-      body: {
-        sessionId: activeSessionId,
-      },
-    }),
-  });
+    initialMessages: convertedInitialMessages,
+    api: "/api/chat",
+    body: {
+      sessionId: activeSessionId,
+    },
+    // biome-ignore lint/suspicious/noExplicitAny: AI SDK type compatibility
+  } as any);
+
+  const { messages, input, handleInputChange, handleSubmit, status, error } =
+    // biome-ignore lint/suspicious/noExplicitAny: AI SDK type compatibility
+    chatHelpers as any;
 
   useEffect(() => {
     if (!activeThread && threads.length > 0) {
@@ -279,6 +272,20 @@ export default function AssistantWorkspaceRoute({
 
   const assistantStats = layoutData?.assistant ?? null;
   const isStreaming = status === "streaming";
+  const streamingAssistantMessageId = useMemo(() => {
+    if (!isStreaming) {
+      return null;
+    }
+
+    for (let index = messages.length - 1; index >= 0; index -= 1) {
+      const message = messages[index];
+      if (message?.role === "assistant") {
+        return message.id;
+      }
+    }
+
+    return null;
+  }, [isStreaming, messages]);
 
   const handleSuggestion = useCallback(
     (prompt: string) => {
@@ -297,37 +304,34 @@ export default function AssistantWorkspaceRoute({
         return;
       }
 
-      setInput("");
-      sendMessage({ text: trimmed });
+      // Create a synthetic form event to submit the suggestion
+      const form = document.createElement("form");
+      const inputElement = document.createElement("input");
+      inputElement.value = trimmed;
+      form.appendChild(inputElement);
+
+      const event = new Event("submit", { bubbles: true, cancelable: true });
+      Object.defineProperty(event, "target", { value: form, enumerable: true });
+      Object.defineProperty(event, "currentTarget", {
+        value: form,
+        enumerable: true,
+      });
+
+      // biome-ignore lint/suspicious/noExplicitAny: AI SDK type compatibility
+      handleInputChange({ target: { value: trimmed } } as any);
+      setTimeout(() => {
+        // biome-ignore lint/suspicious/noExplicitAny: AI SDK type compatibility
+        handleSubmit(event as any);
+      }, 0);
     },
     [
       activeSessionId,
       isStreaming,
-      sendMessage,
+      handleInputChange,
+      handleSubmit,
       t.toasts.selectConversation,
       t.toasts.waitStreaming,
     ],
-  );
-
-  const handleSubmit = useCallback(
-    (message: PromptInputMessage) => {
-      const hasText = Boolean(message.text);
-
-      if (!hasText) {
-        return;
-      }
-
-      if (!activeSessionId) {
-        toast.error(t.toasts.selectConversation);
-        return;
-      }
-
-      if (message.text) {
-        sendMessage({ text: message.text });
-        setInput("");
-      }
-    },
-    [activeSessionId, sendMessage, t.toasts.selectConversation],
   );
 
   const topSuggestions = useMemo(() => suggestions.slice(0, 8), [suggestions]);
@@ -448,7 +452,8 @@ export default function AssistantWorkspaceRoute({
                   <EmptyState />
                 ) : (
                   <>
-                    {messages.map((message) => (
+                    {/* biome-ignore lint/suspicious/noExplicitAny: AI SDK message type */}
+                    {messages.map((message: any) => (
                       <Message key={message.id} from={message.role}>
                         {/* Avatar */}
                         {message.role === "assistant" && (
@@ -464,13 +469,17 @@ export default function AssistantWorkspaceRoute({
                               : "rounded-2xl bg-white px-5 py-3.5 shadow-sm ring-1 ring-slate-200 dark:bg-slate-800 dark:ring-slate-700",
                           )}
                         >
-                          {message.parts.map((part, index) => {
+                          {/* biome-ignore lint/suspicious/noExplicitAny: AI SDK message part type */}
+                          {message.parts.map((part: any, index: number) => {
                             if (part.type === "text") {
                               const key = `${message.id}-part-${index}`;
                               return message.role === "assistant" ? (
                                 <MessageResponse
                                   key={key}
                                   className="text-slate-700 dark:text-slate-200"
+                                  isAnimating={
+                                    streamingAssistantMessageId === message.id
+                                  }
                                 >
                                   {part.text}
                                 </MessageResponse>
@@ -496,20 +505,25 @@ export default function AssistantWorkspaceRoute({
                       </Message>
                     ))}
 
-                    {/* Streaming Indicator */}
-                    {isStreaming && (
-                      <div className="flex items-start gap-3 opacity-70">
+                    {/* Thinking indicator */}
+                    {status === "submitted" && (
+                      <Message from="assistant">
                         <div className="flex size-8 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-sky-400 to-indigo-500 shadow-md">
-                          <SparklesIcon className="size-4 animate-pulse text-white" />
+                          <SparklesIcon className="size-4 text-white" />
                         </div>
-                        <div className="rounded-2xl bg-white px-5 py-3.5 shadow-sm ring-1 ring-slate-200 dark:bg-slate-800 dark:ring-slate-700">
-                          <div className="flex items-center gap-1.5">
-                            <div className="size-2 animate-bounce rounded-full bg-sky-500 [animation-delay:-0.3s]" />
-                            <div className="size-2 animate-bounce rounded-full bg-sky-500 [animation-delay:-0.15s]" />
-                            <div className="size-2 animate-bounce rounded-full bg-sky-500" />
+                        <MessageContent className="rounded-2xl bg-white px-5 py-3.5 shadow-sm ring-1 ring-slate-200 dark:bg-slate-800 dark:ring-slate-700">
+                          <div className="flex items-center gap-2 text-slate-600 dark:text-slate-400">
+                            <div className="flex gap-1">
+                              <span className="size-2 animate-bounce rounded-full bg-sky-500 [animation-delay:-0.3s]" />
+                              <span className="size-2 animate-bounce rounded-full bg-sky-500 [animation-delay:-0.15s]" />
+                              <span className="size-2 animate-bounce rounded-full bg-sky-500" />
+                            </div>
+                            <span className="font-medium text-sm">
+                              Thinking...
+                            </span>
                           </div>
-                        </div>
-                      </div>
+                        </MessageContent>
+                      </Message>
                     )}
                   </>
                 )}
@@ -547,29 +561,49 @@ export default function AssistantWorkspaceRoute({
 
           {/* Input Area */}
           <div className="border-slate-100 border-t bg-white px-6 pt-6 pb-8 dark:border-slate-800 dark:bg-slate-900">
-            <PromptInput
-              groupClassName="flex-wrap gap-3 rounded-2xl border border-slate-200 bg-slate-50/80 px-4 py-4 shadow-sm focus-within:border-sky-400 focus-within:ring-2 focus-within:ring-sky-100 dark:border-slate-700 dark:bg-slate-900/60 dark:focus-within:border-sky-700 dark:focus-within:ring-slate-800"
+            <form
               onSubmit={handleSubmit}
+              className="flex flex-col gap-3 rounded-2xl border border-slate-200 bg-slate-50/80 px-4 py-4 shadow-sm focus-within:border-sky-400 focus-within:ring-2 focus-within:ring-sky-100 sm:flex-row sm:items-end dark:border-slate-700 dark:bg-slate-900/60 dark:focus-within:border-sky-700 dark:focus-within:ring-slate-800"
             >
-              <PromptInputBody>
-                <PromptInputTextarea
-                  onChange={(event) => setInput(event.target.value)}
-                  placeholder={t.input.placeholder}
-                  value={input}
-                  className="max-h-32 min-h-[5.5rem] flex-1 resize-y border-0 bg-transparent px-0 py-0 text-base text-slate-900 placeholder:text-slate-500 focus-visible:ring-0 focus-visible:ring-offset-0 dark:text-white dark:placeholder:text-slate-400"
-                />
-              </PromptInputBody>
-              <PromptInputFooter
-                align="inline-end"
-                className="!mr-0 mt-0 gap-0 self-end pr-0 pl-0"
+              <textarea
+                value={input}
+                onChange={handleInputChange}
+                placeholder={t.input.placeholder}
+                disabled={isStreaming}
+                className="max-h-40 min-h-[3.25rem] w-full min-w-0 flex-1 resize-none border-0 bg-transparent px-0 py-0 text-base text-slate-900 leading-relaxed placeholder:text-slate-500 focus-visible:outline-none focus-visible:ring-0 sm:pr-4 dark:text-white dark:placeholder:text-slate-400"
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" && !e.shiftKey) {
+                    e.preventDefault();
+                    if (input.trim() && !isStreaming) {
+                      // biome-ignore lint/suspicious/noExplicitAny: AI SDK type compatibility
+                      handleSubmit(e as any);
+                    }
+                  }
+                }}
+              />
+              <button
+                type="submit"
+                disabled={!input.trim() || isStreaming}
+                className="h-14 w-14 shrink-0 rounded-2xl bg-gradient-to-br from-sky-500 to-indigo-600 text-white shadow-md transition-all hover:scale-105 hover:shadow-lg disabled:opacity-50 disabled:hover:scale-100"
               >
-                <PromptInputSubmit
-                  disabled={!input.trim() || isStreaming}
-                  status={status}
-                  className="h-12 w-12 shrink-0 rounded-xl bg-gradient-to-br from-sky-500 to-indigo-600 text-white shadow-md transition-all hover:scale-105 hover:shadow-lg disabled:opacity-50 disabled:hover:scale-100"
-                />
-              </PromptInputFooter>
-            </PromptInput>
+                <span className="sr-only">Send message</span>
+                <svg
+                  className="mx-auto size-5"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                  aria-hidden="true"
+                >
+                  <title>Send</title>
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M9 5l7 7-7 7"
+                  />
+                </svg>
+              </button>
+            </form>
           </div>
         </section>
       </div>

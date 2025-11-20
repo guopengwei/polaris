@@ -16,7 +16,7 @@ export function DiagnosisTab({
   diagnosis: ComprehensiveDiagnosisSection;
 }) {
   return (
-    <div className="max-w-full space-y-6 overflow-hidden py-4">
+    <div className="w-full min-w-0 space-y-6 py-4">
       {/* One-Line Summary */}
       <Card className="border-primary/50 bg-primary/5">
         <CardHeader>

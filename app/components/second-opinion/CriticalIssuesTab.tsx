@@ -49,7 +49,7 @@ export function CriticalIssuesTab({
     report.redFlags.length > 0 || report.gapsIdentified.length > 0;
 
   return (
-    <div className="max-w-full space-y-6 overflow-hidden py-4">
+    <div className="w-full min-w-0 space-y-6 py-4">
       {!hasIssues ? (
         <SectionCard
           title="Care Assessment"

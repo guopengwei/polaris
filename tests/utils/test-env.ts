@@ -477,6 +477,7 @@ export async function createTestContext(options: TestContextOptions = {}) {
   const aiQueue = createMemoryQueue();
   const notificationQueue = createMemoryQueue();
   const paymentQueue = createMemoryQueue();
+  const trialMatchingQueue = createMemoryQueue();
   const metricsDataset = createMetricsDataset();
 
   const env = {
@@ -508,6 +509,8 @@ export async function createTestContext(options: TestContextOptions = {}) {
 
   (env as Env & { DOCUMENT_QUEUE: Queue }).DOCUMENT_QUEUE = documentQueue;
   (env as Env & { AI_QUEUE: Queue }).AI_QUEUE = aiQueue;
+  (env as Env & { TRIAL_MATCHING_QUEUE: Queue }).TRIAL_MATCHING_QUEUE =
+    trialMatchingQueue;
 
   const secretEnv = env as Env & {
     BETTER_AUTH_SECRET: string;
@@ -541,6 +544,7 @@ export async function createTestContext(options: TestContextOptions = {}) {
       ai: aiQueue,
       notification: notificationQueue,
       payment: paymentQueue,
+      trialMatching: trialMatchingQueue,
     },
     metrics: metricsDataset,
     dispose() {
@@ -563,6 +567,7 @@ export async function createTestContext(options: TestContextOptions = {}) {
       ai: Queue & { drain(): unknown[] };
       notification: Queue & { drain(): unknown[] };
       payment: Queue & { drain(): unknown[] };
+      trialMatching: Queue & { drain(): unknown[] };
     };
     metrics: AnalyticsEngineDataset & {
       drain(): AnalyticsEngineDataPoint[];

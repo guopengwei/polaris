@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useRef } from "react";
+import { HistoryIcon, PlusIcon, SearchIcon } from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type {
   ActionFunctionArgs,
   LoaderFunctionArgs,
@@ -13,9 +14,11 @@ import {
   useRevalidator,
 } from "react-router";
 import { toast } from "sonner";
+import { DeepSearchProgressCard } from "~/components/patient/deep-search/ProgressCard";
 import { DeepSearchReportCard } from "~/components/patient/deep-search/ReportCard";
 import { DeepSearchReportViewer } from "~/components/patient/deep-search/ReportViewer";
 import { DeepSearchSearchForm } from "~/components/patient/deep-search/SearchForm";
+import { Button } from "~/components/ui/button";
 import {
   Card,
   CardContent,
@@ -23,8 +26,13 @@ import {
   CardHeader,
   CardTitle,
 } from "~/components/ui/card";
+import { Input } from "~/components/ui/input";
 import { ScrollArea } from "~/components/ui/scroll-area";
 import { Separator } from "~/components/ui/separator";
+import {
+  DEEP_SEARCH_NEW_SEARCH_QUERY_PARAM,
+  DEEP_SEARCH_NEW_SEARCH_QUERY_VALUE,
+} from "~/lib/constants/deep-search";
 import { isPatientRole } from "~/lib/constants/roles";
 import { useTranslations } from "~/lib/i18n/context";
 import {
@@ -37,6 +45,59 @@ import {
 import { requireUser } from "~/middlewares/auth-guard";
 
 const DEEP_SEARCH_ROUTE = "/dashboard/deep-search" as const;
+const ROUTE_LOG_SCOPE = "dashboard:deep-search" as const;
+const ROUND_SUMMARY_FALLBACK = "Unable to generate summary for this round.";
+const DEEP_SEARCH_SUGGESTIONS = [
+  "Map targeted therapy options after CDK4/6 progression in ER+/HER2- metastatic breast cancer.",
+  "Compare frontline regimens for unresectable stage III NSCLC with poor performance status.",
+  "Identify actionable trials for KRAS G12C mutant colorectal cancer with liver mets.",
+] as const;
+
+type RouteLogLevel = "debug" | "info" | "warn" | "error";
+
+function logRouteEvent(
+  level: RouteLogLevel,
+  message: string,
+  meta?: Record<string, unknown>,
+) {
+  const payload = meta
+    ? { scope: ROUTE_LOG_SCOPE, ...meta }
+    : { scope: ROUTE_LOG_SCOPE };
+  switch (level) {
+    case "debug":
+      console.debug(message, payload);
+      break;
+    case "info":
+      console.info(message, payload);
+      break;
+    case "warn":
+      console.warn(message, payload);
+      break;
+    case "error":
+      console.error(message, payload);
+      break;
+    default:
+      console.log(message, payload);
+  }
+}
+
+function previewForLog(value: string | null | undefined, length = 160) {
+  if (!value) {
+    return null;
+  }
+  const trimmed = value.trim();
+  if (trimmed.length <= length) {
+    return trimmed;
+  }
+  return `${trimmed.slice(0, length)}...`;
+}
+
+function isFallbackRoundSummary(summary: string | null | undefined) {
+  if (!summary) {
+    return true;
+  }
+  return summary.trim() === ROUND_SUMMARY_FALLBACK;
+}
 
 type RouteContext = {
   cloudflare: {
@@ -47,6 +108,7 @@ type RouteContext = {
 type LoaderData = {
   reports: DeepSearchReportSummary[];
   activeReport: DeepSearchReportView | null;
+  startNewSearch: boolean;
 };
 
 type ActionResult = {
@@ -71,21 +133,77 @@ export async function loader({ request }: LoaderFunctionArgs) {
   }
 
   const url = new URL(request.url);
-  const requestedReportId = url.searchParams.get("reportId");
+  const startNewSearch =
+    url.searchParams.get(DEEP_SEARCH_NEW_SEARCH_QUERY_PARAM) ===
+    DEEP_SEARCH_NEW_SEARCH_QUERY_VALUE;
+  const requestedReportId = startNewSearch
+    ? null
+    : url.searchParams.get("reportId");
+  logRouteEvent("info", "Loading deep search dashboard", {
+    patientId: user.id,
+    requestedReportId,
+    startNewSearch,
+  });
 
   const reports = await listDeepSearchReports(user.id);
-  const fallbackId =
-    requestedReportId &&
-    reports.some((report) => report.id === requestedReportId)
-      ? requestedReportId
-      : (reports.at(0)?.id ?? null);
+  let fallbackId: string | null = null;
+  if (!startNewSearch) {
+    fallbackId =
+      requestedReportId &&
+      reports.some((report) => report.id === requestedReportId)
+        ? requestedReportId
+        : (reports.at(0)?.id ?? null);
+    if (requestedReportId && requestedReportId !== fallbackId) {
+      logRouteEvent("warn", "Requested deep search report not found", {
+        patientId: user.id,
+        requestedReportId,
+        fallbackId,
+      });
+    }
+  }
+  logRouteEvent("debug", "Resolved deep search report list", {
+    patientId: user.id,
+    reportCount: reports.length,
+    fallbackId,
+  });
   const activeReport = fallbackId
     ? await getDeepSearchReport(user.id, fallbackId)
     : null;
 
+  if (activeReport) {
+    logRouteEvent("info", "Active deep search report loaded", {
+      patientId: user.id,
+      reportId: activeReport.report.id,
+      status: activeReport.report.status,
+      totalRounds: activeReport.report.totalRounds,
+      currentRound: activeReport.report.currentRound,
+      roundCount: activeReport.rounds.length,
+    });
+    const fallbackRounds = activeReport.rounds
+      .filter((round) => isFallbackRoundSummary(round.summary))
+      .map((round) => round.roundNumber);
+    if (fallbackRounds.length > 0) {
+      logRouteEvent(
+        "warn",
+        "Active deep search report has fallback summaries",
+        {
+          patientId: user.id,
+          reportId: activeReport.report.id,
+          fallbackRounds,
+        },
+      );
+    }
+  } else {
+    logRouteEvent("debug", "No active deep search report available", {
+      patientId: user.id,
+      fallbackId,
+    });
+  }
+
   return data<LoaderData>({
     reports,
     activeReport,
+    startNewSearch,
   });
 }
 
@@ -100,10 +218,23 @@ export async function action({
   const env = context.cloudflare.env;
   const formData = await request.formData();
   const intent = formData.get("intent");
+  logRouteEvent("info", "Processing deep search action", {
+    patientId: user.id,
+    intent: typeof intent === "string" ? intent : null,
+  });
 
   if (intent === "start-deep-search") {
     const userQuery = formData.get("userQuery");
     if (typeof userQuery !== "string" || userQuery.trim().length < 8) {
+      logRouteEvent(
+        "warn",
+        "Rejected deep search request due to invalid query",
+        {
+          patientId: user.id,
+          queryLength:
+            typeof userQuery === "string" ? userQuery.trim().length : null,
+        },
+      );
       return data<ActionResult>(
         {
           success: false,
@@ -112,14 +243,28 @@ export async function action({
         { status: 400 },
       );
     }
+    const trimmedQuery = userQuery.trim();
+    logRouteEvent("info", "Queueing deep search request", {
+      patientId: user.id,
+      queryPreview: previewForLog(trimmedQuery),
+      queryLength: trimmedQuery.length,
+    });
     const { reportId } = await triggerDeepSearch(env, {
       patientId: user.id,
       requestedBy: user.id,
-      userQuery: userQuery.trim(),
+      userQuery: trimmedQuery,
+    });
+    logRouteEvent("info", "Deep search request enqueued", {
+      patientId: user.id,
+      reportId,
     });
     return data<ActionResult>({ success: true, reportId });
   }
 
+  logRouteEvent("warn", "Unknown deep search action intent", {
+    patientId: user.id,
+    intent: typeof intent === "string" ? intent : null,
+  });
   return data<ActionResult>(
     { success: false, error: "Unknown action" },
     { status: 400 },
@@ -127,12 +272,53 @@ export async function action({
 }
 
 export default function DeepSearchDashboardPage() {
-  const { reports, activeReport } = useLoaderData<typeof loader>();
+  const { reports, activeReport, startNewSearch } =
+    useLoaderData<typeof loader>();
   const fetcher = useFetcher<typeof action>();
   const navigate = useNavigate();
   const revalidator = useRevalidator();
   const t = useTranslations().dashboard.deepSearch;
   const wasSubmitting = useRef(false);
+  const searchPanelRef = useRef<HTMLDivElement | null>(null);
+  const [historyFilter, setHistoryFilter] = useState("");
+  const filteredReports = useMemo(() => {
+    const trimmed = historyFilter.trim().toLowerCase();
+    if (!trimmed) {
+      return reports;
+    }
+    return reports.filter((report) =>
+      report.userQuery.toLowerCase().includes(trimmed),
+    );
+  }, [historyFilter, reports]);
+
+  // Derive view states
+  const emptyState = reports.length === 0;
+  const isProgressView =
+    activeReport?.report.status === "processing" ||
+    activeReport?.report.status === "queued";
+  const isResultsView = activeReport?.report.status === "completed";
+  const showPlaceholder = !activeReport;
+  const showHistoryEmptyState = filteredReports.length === 0;
+
+  useEffect(() => {
+    if (startNewSearch && searchPanelRef.current) {
+      searchPanelRef.current.scrollIntoView({
+        behavior: "smooth",
+        block: "start",
+      });
+    }
+  }, [startNewSearch]);
+
+  // Handler for "New Search" button
+  const handleNewSearch = () => {
+    navigate(
+      DEEP_SEARCH_ROUTE +
+        "?" +
+        DEEP_SEARCH_NEW_SEARCH_QUERY_PARAM +
+        "=" +
+        DEEP_SEARCH_NEW_SEARCH_QUERY_VALUE,
+    );
+  };
 
   // Auto-revalidate when viewing a report that's in progress
   useEffect(() => {
@@ -174,8 +360,6 @@ export default function DeepSearchDashboardPage() {
 
   const selectedReportId = activeReport?.report.id ?? null;
 
-  const emptyState = reports.length === 0;
-
   const viewerProps = useMemo(() => {
     if (!activeReport) {
       return {
@@ -193,19 +377,30 @@ export default function DeepSearchDashboardPage() {
 
   return (
     <div className="space-y-8">
-      <div className="space-y-2">
-        <h1 className="font-semibold text-3xl tracking-tight">
-          {t?.pageTitle ?? "Deep Search Research"}
-        </h1>
-        <p className="text-muted-foreground">
-          {t?.pageDescription ??
-            "Run an iterative Gemini + Google Search workflow to surface fresh treatment options, clinical evidence, and citations tuned to your profile."}
-        </p>
+      <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+        <div className="space-y-2">
+          <h1 className="font-semibold text-3xl tracking-tight">
+            {t?.pageTitle ?? "Deep Search Research"}
+          </h1>
+          <p className="text-muted-foreground">
+            {t?.pageDescription ??
+              "Run an iterative Gemini + Google Search workflow to surface fresh treatment options, clinical evidence, and citations tuned to your profile."}
+          </p>
+        </div>
+        {isResultsView && (
+          <Button
+            onClick={handleNewSearch}
+            size="default"
+            className="self-start lg:self-auto"
+          >
+            <PlusIcon className="mr-2 size-4" aria-hidden />
+            New Search
+          </Button>
+        )}
       </div>
 
       <div className="grid gap-6 lg:grid-cols-[360px,1fr]">
-        {/* Mobile: Show form and results inline, previous searches at bottom */}
-        <div className="space-y-4 lg:hidden">
+        <div className="space-y-4" ref={searchPanelRef}>
           <Card>
             <CardHeader>
               <CardTitle>
@@ -213,86 +408,79 @@ export default function DeepSearchDashboardPage() {
               </CardTitle>
               <CardDescription>
                 {t?.newSearch.description ??
-                  "Describe the clinical question or decision you're exploring."}
+                  "Describe the clinical question or decision you are exploring."}
               </CardDescription>
             </CardHeader>
             <CardContent>
-              <DeepSearchSearchForm fetcher={fetcher} />
-            </CardContent>
-          </Card>
-
-          <DeepSearchReportViewer
-            report={viewerProps.report}
-            rounds={viewerProps.rounds}
-            citations={viewerProps.citations}
-          />
-
-          {!emptyState && (
-            <Card>
-              <CardHeader>
-                <CardTitle>
-                  {t?.previousSearches.title ?? "Previous searches"}
-                </CardTitle>
-                <CardDescription>
-                  {t?.previousSearches.description ??
-                    "Tap a report to view its full results."}
-                </CardDescription>
-              </CardHeader>
-              <CardContent>
-                <ScrollArea className="h-[300px] pr-2">
-                  <div className="space-y-3">
-                    {reports.map((report) => (
-                      <DeepSearchReportCard
-                        key={report.id}
-                        report={report}
-                        isActive={report.id === selectedReportId}
-                        onSelect={handleSelectReport}
-                      />
+              <div className="space-y-6">
+                <DeepSearchSearchForm fetcher={fetcher} />
+                <div className="space-y-3 rounded-lg border border-dashed bg-muted/40 p-4">
+                  <p className="font-semibold text-muted-foreground text-xs uppercase tracking-wide">
+                    {t?.newSearch?.suggestionsLabel ?? "Need inspiration?"}
+                  </p>
+                  <ul className="space-y-2 text-muted-foreground text-sm">
+                    {DEEP_SEARCH_SUGGESTIONS.map((suggestion) => (
+                      <li
+                        key={suggestion}
+                        className="rounded-md bg-background/60 p-3 shadow-sm"
+                      >
+                        {suggestion}
+                      </li>
                     ))}
-                  </div>
-                </ScrollArea>
-              </CardContent>
-            </Card>
-          )}
-        </div>
-
-        {/* Desktop: Original sidebar layout */}
-        <div className="hidden space-y-4 lg:block">
-          <Card>
-            <CardHeader>
-              <CardTitle>
-                {t?.newSearch.title ?? "Start a new search"}
-              </CardTitle>
-              <CardDescription>
-                {t?.newSearch.description ??
-                  "Describe the clinical question or decision you're exploring."}
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              <DeepSearchSearchForm fetcher={fetcher} />
+                  </ul>
+                </div>
+              </div>
             </CardContent>
           </Card>
 
-          <Card className="h-full">
-            <CardHeader>
-              <CardTitle>
-                {t?.previousSearches.title ?? "Previous searches"}
-              </CardTitle>
+          <Card>
+            <CardHeader className="space-y-3">
+              <div className="flex items-center gap-2 font-medium text-muted-foreground text-sm uppercase tracking-wide">
+                <HistoryIcon className="size-4" aria-hidden />
+                <span>{t?.previousSearches.title ?? "Previous searches"}</span>
+              </div>
               <CardDescription>
                 {t?.previousSearches.description ??
-                  "Select a report to see full results, round breakdown, and references."}
+                  "Reopen completed reports or monitor in-progress searches."}
               </CardDescription>
             </CardHeader>
-            <CardContent className="flex h-full flex-col">
+            <CardContent className="space-y-4">
+              <div className="flex items-center gap-2">
+                <Input
+                  value={historyFilter}
+                  onChange={(event) => setHistoryFilter(event.target.value)}
+                  placeholder={
+                    t?.previousSearches.filterPlaceholder ??
+                    "Filter by diagnosis, biomarker, or treatment"
+                  }
+                  aria-label="Filter previous searches"
+                />
+                {historyFilter.length > 0 && (
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => setHistoryFilter("")}
+                  >
+                    {t?.previousSearches.clearFilter ?? "Clear"}
+                  </Button>
+                )}
+              </div>
+
               {emptyState ? (
                 <p className="text-muted-foreground text-sm">
                   {t?.previousSearches.empty ??
                     "No searches yet. Start your first Deep Search above."}
                 </p>
+              ) : showHistoryEmptyState ? (
+                <div className="rounded-lg border border-dashed bg-muted/30 p-4 text-center text-muted-foreground text-sm">
+                  {t?.previousSearches.noMatches ??
+                    "No searches match your filter."}
+                </div>
               ) : (
-                <ScrollArea className="h-[380px] pr-2">
+                <ScrollArea className="h-[360px] pr-2">
                   <div className="space-y-3">
-                    {reports.map((report) => (
+                    {filteredReports.map((report) => (
                       <DeepSearchReportCard
                         key={report.id}
                         report={report}
@@ -307,12 +495,59 @@ export default function DeepSearchDashboardPage() {
           </Card>
         </div>
 
-        <div className="hidden space-y-4 lg:block">
-          <DeepSearchReportViewer
-            report={viewerProps.report}
-            rounds={viewerProps.rounds}
-            citations={viewerProps.citations}
-          />
+        <div className="space-y-4">
+          {isProgressView && activeReport && (
+            <DeepSearchProgressCard
+              report={activeReport.report}
+              rounds={activeReport.rounds}
+            />
+          )}
+
+          {isResultsView && (
+            <DeepSearchReportViewer
+              report={viewerProps.report}
+              rounds={viewerProps.rounds}
+              citations={viewerProps.citations}
+            />
+          )}
+
+          {showPlaceholder && (
+            <Card className="flex min-h-[320px] flex-col items-center justify-center text-center">
+              <SearchIcon
+                className="mb-4 size-10 text-muted-foreground"
+                aria-hidden
+              />
+              <CardTitle className="text-xl">
+                {emptyState
+                  ? (t?.newSearch.placeholderTitle ??
+                    "Kick off your first Deep Search")
+                  : (t?.previousSearches.placeholderTitle ??
+                    "Select a report to view results")}
+              </CardTitle>
+              <CardDescription className="mt-2 text-base">
+                {emptyState
+                  ? (t?.newSearch.placeholderDescription ??
+                    "Tell us what to research and we will run a 3-round Gemini + Google Search workflow for you.")
+                  : (t?.previousSearches.placeholderDescription ??
+                    "Use the panel on the left to reopen a report or create a fresh query.")}
+              </CardDescription>
+              {!emptyState && (
+                <Button
+                  className="mt-6"
+                  variant="outline"
+                  onClick={() => {
+                    const fallbackReportId =
+                      filteredReports[0]?.id ?? reports[0]?.id;
+                    if (fallbackReportId) {
+                      handleSelectReport(fallbackReportId);
+                    }
+                  }}
+                >
+                  {t?.previousSearches.viewLatest ?? "View latest report"}
+                </Button>
+              )}
+            </Card>
+          )}
         </div>
       </div>
 

@@ -644,6 +644,15 @@ export const assistantRateLimits = sqliteTable(
   ],
 );
 
+export const externalApiRateLimits = sqliteTable("external_api_rate_limits", {
+  name: text("name").primaryKey(),
+  nextAvailableAt: integer("next_available_at", {
+    mode: "timestamp",
+  }).notNull(),
+  createdAt: integer("created_at", { mode: "timestamp" }).notNull(),
+  updatedAt: integer("updated_at", { mode: "timestamp" }).notNull(),
+});
+
 export const patientContextSnapshots = sqliteTable(
   "patient_context_snapshots",
   {
@@ -1006,6 +1015,42 @@ export const clinicalTrialMatches = sqliteTable(
     index("clinical_trial_matches_patient_idx").on(table.patientId),
     index("clinical_trial_matches_decision_idx").on(table.decision),
     index("clinical_trial_matches_ranking_idx").on(table.rankingScore),
+  ],
+);
+
+export const trialMatchingJobs = sqliteTable(
+  "trial_matching_jobs",
+  {
+    id: text("id").primaryKey(),
+    patientId: text("patient_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    requestedBy: text("requested_by")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    snapshotId: text("snapshot_id").references(
+      () => patientContextSnapshots.id,
+      { onDelete: "set null" },
+    ),
+    contextHash: text("context_hash").notNull(),
+    assessmentLimit: integer("assessment_limit").notNull().default(5),
+    matchCount: integer("match_count").notNull().default(0),
+    status: text("status", {
+      enum: ["pending", "queued", "processing", "completed", "failed"],
+    })
+      .notNull()
+      .default("pending"),
+    traceId: text("trace_id"),
+    queuedAt: integer("queued_at", { mode: "timestamp" }),
+    startedAt: integer("started_at", { mode: "timestamp" }),
+    completedAt: integer("completed_at", { mode: "timestamp" }),
+    lastError: text("last_error"),
+    createdAt: integer("created_at", { mode: "timestamp" }).notNull(),
+    updatedAt: integer("updated_at", { mode: "timestamp" }).notNull(),
+  },
+  (table) => [
+    index("trial_matching_jobs_patient_idx").on(table.patientId),
+    index("trial_matching_jobs_status_idx").on(table.status),
   ],
 );
 

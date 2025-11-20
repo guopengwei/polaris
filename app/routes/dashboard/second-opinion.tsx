@@ -536,45 +536,75 @@ function SecondOpinionDisplay({
           {guidelineId} • Generated {formatRelative(opinion.generatedAt)}
         </CardDescription>
       </CardHeader>
-      <CardContent className="overflow-hidden">
+      <CardContent>
         <Tabs
           value={activeTab}
           onValueChange={(value) => setActiveTab(value)}
           className="w-full"
         >
-          <TabsList className="grid w-full grid-cols-6">
-            <TabsTrigger value="overview">Overview</TabsTrigger>
-            <TabsTrigger value="diagnosis">Diagnosis</TabsTrigger>
-            <TabsTrigger value="treatment">Treatment</TabsTrigger>
-            <TabsTrigger value="critical">Critical</TabsTrigger>
-            <TabsTrigger value="actions">Actions</TabsTrigger>
-            <TabsTrigger value="candid">Candid</TabsTrigger>
+          <TabsList className="flex w-full flex-wrap gap-2 overflow-x-auto">
+            <TabsTrigger
+              value="overview"
+              className="min-w-[140px] whitespace-normal text-xs sm:text-sm"
+            >
+              Overview
+            </TabsTrigger>
+            <TabsTrigger
+              value="diagnosis"
+              className="min-w-[140px] whitespace-normal text-xs sm:text-sm"
+            >
+              Diagnosis
+            </TabsTrigger>
+            <TabsTrigger
+              value="treatment"
+              className="min-w-[140px] whitespace-normal text-xs sm:text-sm"
+            >
+              Treatment
+            </TabsTrigger>
+            <TabsTrigger
+              value="critical"
+              className="min-w-[140px] whitespace-normal text-xs sm:text-sm"
+            >
+              Critical
+            </TabsTrigger>
+            <TabsTrigger
+              value="actions"
+              className="min-w-[140px] whitespace-normal text-xs sm:text-sm"
+            >
+              Actions
+            </TabsTrigger>
+            <TabsTrigger
+              value="candid"
+              className="min-w-[140px] whitespace-normal text-xs sm:text-sm"
+            >
+              Candid
+            </TabsTrigger>
           </TabsList>
 
-          <TabsContent value="overview" className="overflow-hidden">
+          <TabsContent value="overview">
             <ExecutiveSummaryTab
               report={report}
               onNavigate={(tab) => setActiveTab(tab)}
             />
           </TabsContent>
 
-          <TabsContent value="diagnosis" className="overflow-hidden">
+          <TabsContent value="diagnosis">
             <DiagnosticReviewTab report={report} />
           </TabsContent>
 
-          <TabsContent value="treatment" className="overflow-hidden">
+          <TabsContent value="treatment">
             <TreatmentOptionsTab report={report} />
           </TabsContent>
 
-          <TabsContent value="critical" className="overflow-hidden">
+          <TabsContent value="critical">
             <CriticalIssuesTab report={report} />
           </TabsContent>
 
-          <TabsContent value="actions" className="overflow-hidden">
+          <TabsContent value="actions">
             <ActionPlanTab report={report} />
           </TabsContent>
 
-          <TabsContent value="candid" className="overflow-hidden">
+          <TabsContent value="candid">
             <CandidAssessmentTab report={report} />
           </TabsContent>
         </Tabs>
