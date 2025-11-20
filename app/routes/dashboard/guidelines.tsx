@@ -730,53 +730,83 @@ function GuidelineAnalysisCard({
         </CardHeader>
 
         {hasComprehensiveReport && analysis.comprehensiveReport ? (
-          <CardContent className="overflow-hidden">
+          <CardContent>
             <Tabs
               value={activeTab}
               onValueChange={(value) => setActiveTab(value)}
               className="w-full"
             >
-              <TabsList className="grid w-full grid-cols-6">
-                <TabsTrigger value="overview">Overview</TabsTrigger>
-                <TabsTrigger value="diagnosis">Diagnosis</TabsTrigger>
-                <TabsTrigger value="treatment">Treatment</TabsTrigger>
-                <TabsTrigger value="toxicity">Safety</TabsTrigger>
-                <TabsTrigger value="holistic">Lifestyle</TabsTrigger>
-                <TabsTrigger value="questions">Questions</TabsTrigger>
+              <TabsList className="flex w-full flex-wrap gap-2 overflow-x-auto">
+                <TabsTrigger
+                  value="overview"
+                  className="min-w-[140px] whitespace-normal text-xs sm:text-sm"
+                >
+                  Overview
+                </TabsTrigger>
+                <TabsTrigger
+                  value="diagnosis"
+                  className="min-w-[140px] whitespace-normal text-xs sm:text-sm"
+                >
+                  Diagnosis
+                </TabsTrigger>
+                <TabsTrigger
+                  value="treatment"
+                  className="min-w-[140px] whitespace-normal text-xs sm:text-sm"
+                >
+                  Treatment
+                </TabsTrigger>
+                <TabsTrigger
+                  value="toxicity"
+                  className="min-w-[140px] whitespace-normal text-xs sm:text-sm"
+                >
+                  Safety
+                </TabsTrigger>
+                <TabsTrigger
+                  value="holistic"
+                  className="min-w-[140px] whitespace-normal text-xs sm:text-sm"
+                >
+                  Lifestyle
+                </TabsTrigger>
+                <TabsTrigger
+                  value="questions"
+                  className="min-w-[140px] whitespace-normal text-xs sm:text-sm"
+                >
+                  Questions
+                </TabsTrigger>
               </TabsList>
 
-              <TabsContent value="overview" className="overflow-hidden">
+              <TabsContent value="overview">
                 <ExecutiveSummaryTab
                   report={analysis.comprehensiveReport}
                   onNavigate={(tab) => setActiveTab(tab)}
                 />
               </TabsContent>
 
-              <TabsContent value="diagnosis" className="overflow-hidden">
+              <TabsContent value="diagnosis">
                 <DiagnosisTab
                   diagnosis={analysis.comprehensiveReport.diagnosis}
                 />
               </TabsContent>
 
-              <TabsContent value="treatment" className="overflow-hidden">
+              <TabsContent value="treatment">
                 <TreatmentStrategyTab
                   strategy={analysis.comprehensiveReport.treatmentStrategy}
                 />
               </TabsContent>
 
-              <TabsContent value="toxicity" className="overflow-hidden">
+              <TabsContent value="toxicity">
                 <ToxicityTab
                   toxicity={analysis.comprehensiveReport.toxicityManagement}
                 />
               </TabsContent>
 
-              <TabsContent value="holistic" className="overflow-hidden">
+              <TabsContent value="holistic">
                 <HolisticCareTab
                   holistic={analysis.comprehensiveReport.holisticCare}
                 />
               </TabsContent>
 
-              <TabsContent value="questions" className="overflow-hidden">
+              <TabsContent value="questions">
                 <DoctorQuestionsTab
                   questions={analysis.comprehensiveReport.questionsForDoctor}
                 />

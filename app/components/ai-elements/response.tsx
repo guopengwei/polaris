@@ -3,6 +3,7 @@ import { Streamdown } from "streamdown";
 
 export type MessageResponseProps = ComponentProps<"div"> & {
   children: string;
+  isAnimating?: boolean;
 };
 
 /**
@@ -10,6 +11,7 @@ export type MessageResponseProps = ComponentProps<"div"> & {
  */
 export const MessageResponse = ({
   children,
+  isAnimating,
   ...props
 }: MessageResponseProps) => {
   return (

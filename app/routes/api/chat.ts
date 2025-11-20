@@ -17,6 +17,12 @@ import { requireUser } from "~/middlewares/auth-guard";
 
 export const maxDuration = 30;
 
+type ChatRequestBody = {
+  id?: string;
+  sessionId?: string;
+  messages?: UIMessage[];
+};
+
 export async function action({
   request,
   context: _context,
@@ -34,10 +40,18 @@ export async function action({
       return data({ error: "Invalid request body" }, { status: 400 });
     }
 
-    const { messages, sessionId } = body as {
-      messages: UIMessage[];
-      sessionId: string;
-    };
+    const {
+      messages: rawMessages,
+      sessionId: explicitSessionId,
+      id,
+    } = body as ChatRequestBody;
+
+    if (!Array.isArray(rawMessages) || rawMessages.length === 0) {
+      return data({ error: "Missing messages" }, { status: 400 });
+    }
+
+    const messages = rawMessages as UIMessage[];
+    const sessionId = explicitSessionId ?? id;
 
     if (!sessionId) {
       return data({ error: "Missing session ID" }, { status: 400 });

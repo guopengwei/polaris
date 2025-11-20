@@ -9,7 +9,7 @@ import {
   SparklesIcon,
 } from "lucide-react";
 import type { ReactNode } from "react";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type {
   ActionFunctionArgs,
   LoaderFunctionArgs,
@@ -20,6 +20,7 @@ import {
   redirect,
   useFetcher,
   useNavigate,
+  useRevalidator,
   useRouteLoaderData,
 } from "react-router";
 import { toast } from "sonner";
@@ -41,6 +42,11 @@ import {
   type TrialEligibilityStats,
   type TrialMatch,
 } from "~/lib/services/clinical-trials.server";
+import {
+  getLatestTrialMatchingJob,
+  type TrialMatchingJobSummary,
+  triggerTrialMatchingJob,
+} from "~/lib/services/trial-matching.worker.server";
 import { requireUser } from "~/middlewares/auth-guard";
 
 function useTrialsTranslations() {
@@ -70,6 +76,7 @@ type LoaderData = {
   patient: {
     name: string | null;
   };
+  job: TrialMatchingJobSummary | null;
 };
 
 const ASSISTANT_ROUTE_ID = "routes/dashboard/layout";
@@ -94,6 +101,14 @@ const WIZARD_STEPS = [
       "Generate a shareable summary for your doctor or support team.",
   },
 ] as const;
+
+const JOB_STATUS_LABELS: Record<TrialMatchingJobSummary["status"], string> = {
+  pending: "Pending",
+  queued: "Queued",
+  processing: "Processing",
+  completed: "Completed",
+  failed: "Failed",
+};
 
 export const meta: MetaFunction = () => [{ title: "Clinical Trial Discovery" }];
 
@@ -136,6 +151,8 @@ export async function loader({ request }: LoaderFunctionArgs) {
     ),
   ).sort((a, b) => a.localeCompare(b));
 
+  const job = await getLatestTrialMatchingJob(user.id);
+
   return data<LoaderData>({
     trials,
     stats,
@@ -143,13 +160,18 @@ export async function loader({ request }: LoaderFunctionArgs) {
     patient: {
       name: user.name ?? null,
     },
+    job,
   });
 }
 
 export async function action({
   request,
-  context: _context,
-}: ActionFunctionArgs) {
+  context,
+}: ActionFunctionArgs & {
+  context: {
+    cloudflare: { env: Env };
+  };
+}) {
   const { user } = await requireUser(request.headers);
 
   if (!isPatientRole(user.role)) {
@@ -185,6 +207,45 @@ export async function action({
     }
   }
 
+  if (intent === "start-trial-matching") {
+    const env = context.cloudflare?.env;
+    if (!env) {
+      return data(
+        {
+          success: false,
+          error: "Cloudflare environment unavailable.",
+        },
+        { status: 500 },
+      );
+    }
+
+    const assessmentLimitRaw = Number(formData.get("assessmentLimit"));
+    const assessmentLimit = Number.isFinite(assessmentLimitRaw)
+      ? assessmentLimitRaw
+      : undefined;
+
+    try {
+      const { jobId } = await triggerTrialMatchingJob(env, {
+        patientId: user.id,
+        requestedBy: user.id,
+        assessmentLimit,
+      });
+      return data({ success: true, jobId });
+    } catch (error) {
+      console.error("Failed to enqueue trial matching job", error);
+      return data(
+        {
+          success: false,
+          error:
+            error instanceof Error
+              ? error.message
+              : "Unable to start trial matching. Please try again.",
+        },
+        { status: 500 },
+      );
+    }
+  }
+
   return data({ error: "Unsupported action." }, { status: 400 });
 }
 
@@ -195,7 +256,7 @@ export default function TrialsRoute({
 }: {
   loaderData: LoaderData;
 }) {
-  const { trials, stats, filters, patient } = loaderData;
+  const { trials, stats, filters, patient, job } = loaderData;
   const t = useTrialsTranslations();
   const layoutData =
     useRouteLoaderData<DashboardLayoutLoaderData>(ASSISTANT_ROUTE_ID) ?? null;
@@ -213,7 +274,15 @@ export default function TrialsRoute({
   const [summaryPreview, setSummaryPreview] = useState<string | null>(null);
 
   const shareFetcher = useFetcher<{ summary?: string; error?: string }>();
+  const matchFetcher = useFetcher<{
+    success?: boolean;
+    error?: string;
+    jobId?: string;
+  }>();
   const navigate = useNavigate();
+  const revalidator = useRevalidator();
+  const isMatchSubmitting = matchFetcher.state !== "idle";
+  const wasMatchSubmitting = useRef(false);
 
   const filteredTrials = useMemo(() => {
     return trials.filter((trial) => {
@@ -283,9 +352,100 @@ export default function TrialsRoute({
     t.share.toasts.readyTitle,
   ]);
 
+  useEffect(() => {
+    const isSubmitting = matchFetcher.state !== "idle";
+    if (wasMatchSubmitting.current && !isSubmitting) {
+      if (matchFetcher.data?.success) {
+        toast.success(
+          "Trial matching started. We'll refresh results as soon as they're ready.",
+        );
+        revalidator.revalidate();
+      } else if (matchFetcher.data?.error) {
+        toast.error(matchFetcher.data.error);
+      }
+    }
+    wasMatchSubmitting.current = isSubmitting;
+  }, [matchFetcher.data, matchFetcher.state, revalidator]);
+
+  useEffect(() => {
+    if (job?.status === "queued" || job?.status === "processing") {
+      const interval = setInterval(() => {
+        revalidator.revalidate();
+      }, 5000);
+      return () => clearInterval(interval);
+    }
+    return undefined;
+  }, [job?.status, revalidator]);
+
+  const isJobRunning = job?.status === "queued" || job?.status === "processing";
+  const jobStatusLabel = job
+    ? JOB_STATUS_LABELS[job.status]
+    : "Matching not started";
+  const jobTimingSource =
+    job?.completedAt ?? job?.updatedAt ?? job?.createdAt ?? null;
+  const jobTiming = jobTimingSource ? formatRelative(jobTimingSource) : null;
+  const jobDescription = job
+    ? job.status === "completed"
+      ? `Last completed ${jobTiming ?? "recently"}.`
+      : job.status === "failed"
+        ? `Last attempt ${jobTiming ?? "recently"} failed${
+            job.lastError ? `: ${job.lastError}` : "."
+          }`
+        : job.status === "processing"
+          ? "Matching is in progress—this may take a couple of minutes."
+          : "Waiting for the queue to run the latest matching request."
+    : "Run trial matching to generate clinical trial recommendations.";
+  const jobMatchesDescription =
+    job && job.matchCount > 0
+      ? `${job.matchCount} trial${job.matchCount === 1 ? "" : "s"} saved from the last run.`
+      : "No trials saved yet.";
+  const matchingButtonDisabled = isMatchSubmitting || isJobRunning;
+
+  const matchingCard = (
+    <Card className="border-primary/40 bg-primary/5">
+      <CardHeader className="flex flex-col gap-2 md:flex-row md:items-center md:justify-between">
+        <div className="space-y-1">
+          <CardTitle className="flex items-center gap-2 text-lg">
+            <SparklesIcon className="size-5 text-primary" aria-hidden />
+            Trial Matching Engine
+          </CardTitle>
+          <p className="text-muted-foreground text-sm leading-relaxed">
+            {jobDescription}
+          </p>
+        </div>
+        <Badge variant="secondary" className="capitalize">
+          {jobStatusLabel}
+        </Badge>
+      </CardHeader>
+      <CardContent className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+        <div className="text-muted-foreground text-sm">
+          <p>{jobMatchesDescription}</p>
+          {jobTiming ? (
+            <p className="text-xs">{`Updated ${jobTiming}`}</p>
+          ) : null}
+        </div>
+        <matchFetcher.Form method="post" className="flex items-center gap-2">
+          <input type="hidden" name="_intent" value="start-trial-matching" />
+          <Button
+            type="submit"
+            disabled={matchingButtonDisabled}
+            aria-busy={isMatchSubmitting}
+          >
+            {isJobRunning
+              ? "Matching in progress..."
+              : job
+                ? "Re-run matching"
+                : "Start matching"}
+          </Button>
+        </matchFetcher.Form>
+      </CardContent>
+    </Card>
+  );
+
   if (trials.length === 0) {
     return (
       <div className="flex flex-col gap-6">
+        {matchingCard}
         <WorkspaceActionCard
           title={t.empty.title}
           description={t.empty.description}
@@ -303,6 +463,8 @@ export default function TrialsRoute({
 
   return (
     <div className="flex flex-col gap-6">
+      {matchingCard}
+
       <Card className="border-primary/40 bg-primary/5">
         <CardHeader className="space-y-2">
           <CardTitle className="flex items-center gap-2 text-xl">

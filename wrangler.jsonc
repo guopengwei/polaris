@@ -75,7 +75,8 @@
       { "queue": "polaris-payments", "binding": "PAYMENT_QUEUE" },
       { "queue": "polaris-deep-search-tasks", "binding": "DEEP_SEARCH_QUEUE" },
       { "queue": "polaris-guideline", "binding": "GUIDELINE_QUEUE" },
-      { "queue": "polaris-second-opinion", "binding": "SECOND_OPINION_QUEUE" }
+      { "queue": "polaris-second-opinion", "binding": "SECOND_OPINION_QUEUE" },
+      { "queue": "polaris-trial-matching", "binding": "TRIAL_MATCHING_QUEUE" }
     ]
   },
 

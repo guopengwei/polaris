@@ -1,0 +1,43 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "polaris-trial-matcher",
+  "main": "./workers/trial-matcher/index.ts",
+  "compatibility_date": "2025-04-04",
+  "compatibility_flags": [
+    "nodejs_compat",
+    "nodejs_compat_populate_process_env"
+  ],
+  "observability": { "enabled": true },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "polaris-prod-db",
+      "database_id": "e23db7cb-1a75-4b78-8f57-6faec7dfbd3d",
+      "migrations_dir": "drizzle"
+    }
+  ],
+  "kv_namespaces": [
+    {
+      "binding": "APP_KV",
+      "id": "f1966aed7e5744ddbd8b95f2f8bb65ca"
+    }
+  ],
+  "r2_buckets": [
+    {
+      "bucket_name": "polaris-prod-storage",
+      "binding": "R2"
+    }
+  ],
+  "analytics_engine_datasets": [
+    {
+      "binding": "METRICS",
+      "dataset": "polaris-metrics"
+    }
+  ],
+  "queues": {
+    "consumers": [{ "queue": "polaris-trial-matching" }]
+  },
+  "vars": {
+    "ENVIRONMENT": "production"
+  }
+}

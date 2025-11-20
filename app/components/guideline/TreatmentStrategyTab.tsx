@@ -19,7 +19,7 @@ export function TreatmentStrategyTab({
   strategy: TreatmentStrategySection;
 }) {
   return (
-    <div className="max-w-full space-y-6 overflow-hidden py-4">
+    <div className="w-full min-w-0 space-y-6 py-4">
       {/* Decision Tree (Treatment Options) */}
       <SectionCard
         title="Treatment Decision Tree"
@@ -39,7 +39,7 @@ export function TreatmentStrategyTab({
               </p>
             </InfoCallout>
 
-            <div className="grid max-w-full gap-4 overflow-hidden md:grid-cols-1 lg:grid-cols-2">
+            <div className="grid min-w-0 gap-4 md:grid-cols-1 lg:grid-cols-2">
               {strategy.decisionTree.map((path, idx) => (
                 <TreatmentPathCard
                   key={`${path.pathName}-${path.nccnCategory}-${idx}`}

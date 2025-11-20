@@ -92,29 +92,42 @@ export function BiomarkerTable({ markers }: { markers: MolecularMarker[] }) {
   }
 
   return (
-    <div className="overflow-x-auto rounded-lg border">
-      <Table>
-        <TableHeader>
-          <TableRow>
-            <TableHead>Biomarker</TableHead>
-            <TableHead>Result</TableHead>
-            <TableHead>Type</TableHead>
-            <TableHead>Clinical Significance</TableHead>
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {markers.map((marker, idx) => (
-            <TableRow key={`${marker.biomarker}-${marker.result}-${idx}`}>
-              <TableCell className="font-medium">{marker.biomarker}</TableCell>
-              <TableCell>{marker.result}</TableCell>
-              <TableCell>
-                <MarkerTypeBadge markerType={marker.markerType} />
-              </TableCell>
-              <TableCell className="text-sm">{marker.significance}</TableCell>
-            </TableRow>
-          ))}
-        </TableBody>
-      </Table>
+    <div className="space-y-4">
+      {markers.map((marker, idx) => (
+        <div
+          key={`${marker.biomarker}-${marker.result}-${idx}`}
+          className="space-y-4 rounded-lg border bg-card/40 p-4"
+        >
+          <div className="flex flex-wrap items-center gap-3">
+            <div className="flex-1">
+              <p className="font-semibold text-muted-foreground text-xs uppercase">
+                Biomarker
+              </p>
+              <p className="break-words font-semibold text-lg">
+                {marker.biomarker}
+              </p>
+            </div>
+            <MarkerTypeBadge markerType={marker.markerType} />
+          </div>
+
+          <div className="grid gap-3 md:grid-cols-2">
+            <div className="rounded-md border bg-background p-3">
+              <p className="font-semibold text-muted-foreground text-xs uppercase">
+                Result
+              </p>
+              <p className="break-words text-sm">{marker.result}</p>
+            </div>
+            <div className="rounded-md border bg-background p-3 md:col-span-2">
+              <p className="font-semibold text-muted-foreground text-xs uppercase">
+                Clinical Significance
+              </p>
+              <p className="break-words text-muted-foreground text-sm">
+                {marker.significance}
+              </p>
+            </div>
+          </div>
+        </div>
+      ))}
     </div>
   );
 }

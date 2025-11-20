@@ -19,11 +19,14 @@ import {
 
 import {
   type DeepSearchRoundResult,
+  GeminiStructuredOutputError,
   generateDeepSearchReport,
   getRoundObjective,
   type RoundIntent,
   runDeepSearchRound,
 } from "./gemini-grounding";
+
+const FALLBACK_ROUND_SUMMARY = "Unable to generate summary for this round.";
 
 export type DeepSearchWorkerEnv = Env & {
   GEMINI_API_KEY?: string;
@@ -64,6 +67,7 @@ export default {
           reportId: payload.reportId,
           patientId: payload.patientId,
           error: failure.message,
+          stack: failure.stack,
         });
         msg.retry({ delaySeconds: 120 });
       }
@@ -79,8 +83,17 @@ async function processDeepSearchTask(
     reportId: message.reportId,
     patientId: message.patientId,
   });
+  const taskStartedAt = context.now();
   const db = getWorkerDb(context.env);
   const now = new Date();
+
+  logger.info("Received deep search task", {
+    requestedRounds: message.totalRounds ?? null,
+    userQueryPreview: truncateForLog(message.userQuery),
+    contextChars: message.contextSummary?.length ?? 0,
+    biomarkerChars: message.biomarkerContext?.length ?? 0,
+    queueTraceId: message.traceId,
+  });
 
   const [existing] = await db
     .select({
@@ -97,6 +110,10 @@ async function processDeepSearchTask(
   }
 
   const totalRounds = clampRounds(message.totalRounds);
+  logger.info("Preparing deep search report", {
+    totalRounds,
+    previousStatus: existing.status,
+  });
   const metadataBase = {
     ...(safeJson(existing.metadata) ?? {}),
     queueTraceId: message.traceId,
@@ -117,6 +134,11 @@ async function processDeepSearchTask(
     })
     .where(eq(deepSearchReports.id, message.reportId));
 
+  logger.debug("Report marked as processing", {
+    totalRounds,
+    startedAt: now.toISOString(),
+  });
+
   const client = createGeminiClient(context.env);
   const roundResults: DeepSearchRoundResult[] = [];
 
@@ -125,6 +147,7 @@ async function processDeepSearchTask(
       const roundNumber = index + 1;
       const intent = resolveRoundIntent(roundNumber);
       const priorInsights = roundResults.map((round) => round.summary);
+      const roundStartedAt = context.now();
 
       // Update current round before starting
       await db
@@ -135,16 +158,72 @@ async function processDeepSearchTask(
         })
         .where(eq(deepSearchReports.id, message.reportId));
 
-      logger.info("Running deep search round", { roundNumber, intent });
-      const result = await runDeepSearchRound(client, {
+      logger.info("Running deep search round", {
         roundNumber,
         intent,
-        userQuery: message.userQuery,
-        patientContext: message.contextSummary,
-        biomarkerContext: message.biomarkerContext,
-        priorInsights,
+        priorInsightCount: priorInsights.length,
+        priorInsightPreview: priorInsights
+          .slice(-3)
+          .map((insight) => truncateForLog(insight) ?? ""),
       });
+      let result: DeepSearchRoundResult;
+      try {
+        result = await runDeepSearchRound(client, {
+          roundNumber,
+          intent,
+          userQuery: message.userQuery,
+          patientContext: message.contextSummary,
+          biomarkerContext: message.biomarkerContext,
+          priorInsights,
+        });
+      } catch (error) {
+        if (error instanceof GeminiStructuredOutputError) {
+          const rawResponsePreview = truncateForLog(error.rawResponse ?? "");
+          logger.error(
+            "Gemini round output unparsable; falling back to empty result",
+            {
+              roundNumber,
+              intent,
+              rawResponsePreview,
+            },
+          );
+          result = {
+            roundNumber,
+            intent,
+            queryUsed: message.userQuery,
+            summary: FALLBACK_ROUND_SUMMARY,
+            keyFindings: [],
+            recommendations: [],
+            sources: [],
+            rawResponse: error.rawResponse ?? null,
+          };
+        } else {
+          throw error;
+        }
+      }
       roundResults.push(result);
+
+      const summaryPreview = truncateForLog(result.summary);
+      const summaryUsedFallback = isFallbackRoundSummary(result.summary);
+      const roundDurationMs = context.now() - roundStartedAt;
+      logger.info("Deep search round completed", {
+        roundNumber,
+        intent,
+        summaryPreview,
+        summaryUsedFallback,
+        keyFindingCount: result.keyFindings.length,
+        recommendationCount: result.recommendations.length,
+        sourceCount: result.sources.length,
+        roundDurationMs,
+        queryUsedPreview: truncateForLog(result.queryUsed),
+      });
+
+      if (summaryUsedFallback) {
+        logger.warn("Round summary missing from Gemini response", {
+          roundNumber,
+          rawResponsePreview: truncateForLog(result.rawResponse),
+        });
+      }
     }
 
     const citationDirectory = buildCitationDirectory(roundResults);
@@ -154,7 +233,13 @@ async function processDeepSearchTask(
       roundResults,
       citationDirectory.sourceIdToKey,
     );
+    logger.info("Persisted round summaries", {
+      roundCount: roundResults.length,
+    });
     await persistCitations(db, message.reportId, citationDirectory.citations);
+    logger.info("Persisted citations", {
+      citationCount: citationDirectory.citations.length,
+    });
 
     // Update to final report generation stage
     await db
@@ -165,6 +250,10 @@ async function processDeepSearchTask(
       })
       .where(eq(deepSearchReports.id, message.reportId));
 
+    logger.info("Generating final deep search report", {
+      roundCount: roundResults.length,
+      citationCount: citationDirectory.citations.length,
+    });
     const finalReport = await generateDeepSearchReport(client, {
       userQuery: message.userQuery,
       patientContext: message.contextSummary,
@@ -219,9 +308,15 @@ async function processDeepSearchTask(
     logger.info("Deep search report completed", {
       totalRounds: roundResults.length,
       citationCount: citationDirectory.citations.length,
+      durationMs: context.now() - taskStartedAt,
     });
   } catch (error) {
     const failure = error instanceof Error ? error : new Error(String(error));
+    logger.error("Deep search report failed", {
+      error: failure.message,
+      stack: failure.stack,
+      roundCount: roundResults.length,
+    });
     await db
       .update(deepSearchReports)
       .set({
@@ -396,6 +491,24 @@ async function persistCitations(
       updatedAt: now,
     })),
   );
+}
+
+function truncateForLog(value: string | null | undefined, maxLength = 240) {
+  if (!value) {
+    return null;
+  }
+  const trimmed = value.trim();
+  if (trimmed.length <= maxLength) {
+    return trimmed;
+  }
+  return `${trimmed.slice(0, maxLength)}...`;
+}
+
+function isFallbackRoundSummary(summary: string | null | undefined) {
+  if (!summary) {
+    return true;
+  }
+  return summary.trim() === FALLBACK_ROUND_SUMMARY;
 }
 
 function parseDate(input: string | undefined | null): Date | null {

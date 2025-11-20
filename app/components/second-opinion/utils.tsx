@@ -10,14 +10,6 @@ import type {
 import { InfoIcon } from "lucide-react";
 import { Badge } from "~/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "~/components/ui/card";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "~/components/ui/table";
 
 // Priority badge component
 export function PriorityBadge({ priority }: { priority: Priority }) {
@@ -101,6 +93,48 @@ export function ConfidenceBadge({ confidence }: { confidence: Confidence }) {
   );
 }
 
+// Likelihood badge component
+export function LikelihoodBadge({ likelihood }: { likelihood: string }) {
+  const label = likelihood?.trim() || "Unknown";
+  const normalized = label.toLowerCase();
+
+  const config =
+    normalized.includes("high") ||
+    normalized.includes("leading") ||
+    normalized.includes("probable") ||
+    normalized.includes("likely")
+      ? {
+          variant: "destructive" as const,
+          className: "bg-rose-600 text-white",
+        }
+      : normalized.includes("low") ||
+          normalized.includes("minimal") ||
+          normalized.includes("rare") ||
+          normalized.includes("unlikely")
+        ? {
+            variant: "secondary" as const,
+            className: "border-emerald-200 bg-emerald-50 text-emerald-700",
+          }
+        : normalized.includes("moderate") || normalized.includes("possible")
+          ? {
+              variant: "default" as const,
+              className: "bg-amber-500 text-white",
+            }
+          : {
+              variant: "outline" as const,
+              className: "border-slate-200 bg-slate-100 text-slate-700",
+            };
+
+  return (
+    <Badge
+      variant={config.variant}
+      className={`flex-shrink-0 ${config.className}`}
+    >
+      {label}
+    </Badge>
+  );
+}
+
 // Differential diagnosis table
 export function DifferentialDiagnosisTable({
   diagnoses,
@@ -116,31 +150,33 @@ export function DifferentialDiagnosisTable({
   }
 
   return (
-    <div className="overflow-x-auto rounded-lg border">
-      <Table>
-        <TableHeader>
-          <TableRow>
-            <TableHead>Condition</TableHead>
-            <TableHead>Likelihood</TableHead>
-            <TableHead>Rationale</TableHead>
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {diagnoses.map((diagnosis, idx) => (
-            <TableRow
-              key={`${diagnosis.condition}-${diagnosis.likelihood}-${idx}`}
-            >
-              <TableCell className="font-medium">
+    <div className="grid min-w-0 gap-4 md:grid-cols-2">
+      {diagnoses.map((diagnosis, idx) => (
+        <article
+          key={`${diagnosis.condition}-${diagnosis.likelihood}-${idx}`}
+          className="flex flex-col gap-3 rounded-lg border bg-card p-4"
+        >
+          <div className="flex items-start justify-between gap-4">
+            <div className="min-w-0">
+              <p className="font-medium text-muted-foreground text-xs uppercase">
+                Condition
+              </p>
+              <h4 className="break-words font-semibold text-base">
                 {diagnosis.condition}
-              </TableCell>
-              <TableCell>
-                <Badge variant="outline">{diagnosis.likelihood}</Badge>
-              </TableCell>
-              <TableCell className="text-sm">{diagnosis.rationale}</TableCell>
-            </TableRow>
-          ))}
-        </TableBody>
-      </Table>
+              </h4>
+            </div>
+            <LikelihoodBadge likelihood={diagnosis.likelihood} />
+          </div>
+          <div className="space-y-1 text-sm">
+            <p className="font-medium text-muted-foreground text-xs uppercase">
+              Clinical reasoning
+            </p>
+            <p className="break-words text-muted-foreground leading-relaxed">
+              {diagnosis.rationale}
+            </p>
+          </div>
+        </article>
+      ))}
     </div>
   );
 }
@@ -156,27 +192,33 @@ export function RecommendedTestsTable({ tests }: { tests: RecommendedTest[] }) {
   }
 
   return (
-    <div className="overflow-x-auto rounded-lg border">
-      <Table>
-        <TableHeader>
-          <TableRow>
-            <TableHead>Test</TableHead>
-            <TableHead>Urgency</TableHead>
-            <TableHead>Rationale</TableHead>
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {tests.map((test, idx) => (
-            <TableRow key={`${test.test}-${test.urgency}-${idx}`}>
-              <TableCell className="font-medium">{test.test}</TableCell>
-              <TableCell>
-                <UrgencyBadge urgency={test.urgency} />
-              </TableCell>
-              <TableCell className="text-sm">{test.rationale}</TableCell>
-            </TableRow>
-          ))}
-        </TableBody>
-      </Table>
+    <div className="grid min-w-0 gap-4 md:grid-cols-2">
+      {tests.map((test, idx) => (
+        <article
+          key={`${test.test}-${test.urgency}-${idx}`}
+          className="flex flex-col gap-3 rounded-lg border bg-card p-4"
+        >
+          <div className="flex items-start justify-between gap-4">
+            <div className="min-w-0">
+              <p className="font-medium text-muted-foreground text-xs uppercase">
+                Test
+              </p>
+              <h4 className="break-words font-semibold text-base">
+                {test.test}
+              </h4>
+            </div>
+            <UrgencyBadge urgency={test.urgency} />
+          </div>
+          <div className="space-y-1 text-sm">
+            <p className="font-medium text-muted-foreground text-xs uppercase">
+              Why it helps
+            </p>
+            <p className="break-words text-muted-foreground leading-relaxed">
+              {test.rationale}
+            </p>
+          </div>
+        </article>
+      ))}
     </div>
   );
 }

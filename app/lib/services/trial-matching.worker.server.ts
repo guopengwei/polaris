@@ -1,0 +1,166 @@
+import {
+  createTrialMatchingQueueMessage,
+  enqueueTrialMatchingMessage,
+} from "@workers/shared/queues";
+import { and, eq } from "drizzle-orm";
+import { db } from "~/lib/database/db.server";
+import {
+  patientContextSnapshots,
+  trialMatchingJobs,
+} from "~/lib/database/schema";
+import { updatePatientContextSnapshot } from "~/lib/services/patient-context.server";
+
+type TrialMatchingJobRecord = typeof trialMatchingJobs.$inferSelect;
+type SnapshotRecord = typeof patientContextSnapshots.$inferSelect;
+
+export type TrialMatchingJobSummary = {
+  id: string;
+  status: TrialMatchingJobRecord["status"];
+  traceId: string | null;
+  snapshotId: string | null;
+  contextHash: string;
+  assessmentLimit: number;
+  matchCount: number;
+  lastError: string | null;
+  queuedAt: string | null;
+  startedAt: string | null;
+  completedAt: string | null;
+  updatedAt: string | null;
+  createdAt: string | null;
+};
+
+type EnvWithTrialMatchingQueue = Env & {
+  TRIAL_MATCHING_QUEUE?: Queue;
+};
+
+export async function getLatestTrialMatchingJob(
+  patientId: string,
+): Promise<TrialMatchingJobSummary | null> {
+  const job = await db.query.trialMatchingJobs.findFirst({
+    where: eq(trialMatchingJobs.patientId, patientId),
+    orderBy: (table, { desc: orderDesc }) => [orderDesc(table.createdAt)],
+  });
+
+  if (!job) {
+    return null;
+  }
+
+  return mapJobRecord(job);
+}
+
+export async function triggerTrialMatchingJob(
+  env: EnvWithTrialMatchingQueue,
+  input: {
+    patientId: string;
+    requestedBy: string;
+    assessmentLimit?: number;
+  },
+): Promise<{ jobId: string }> {
+  const queue = env.TRIAL_MATCHING_QUEUE;
+  if (!queue) {
+    throw new Error("TRIAL_MATCHING_QUEUE binding is not configured");
+  }
+
+  const limit = sanitizeAssessmentLimit(input.assessmentLimit);
+  const snapshot = await resolveSnapshot(input.patientId);
+  if (!snapshot) {
+    throw new Error(
+      "We need at least one document or self-report to run trial matching.",
+    );
+  }
+
+  const now = new Date();
+  const jobId = crypto.randomUUID();
+  const traceId = crypto.randomUUID();
+
+  await db.insert(trialMatchingJobs).values({
+    id: jobId,
+    patientId: input.patientId,
+    requestedBy: input.requestedBy,
+    snapshotId: snapshot.id,
+    contextHash: snapshot.inputHash,
+    assessmentLimit: limit,
+    matchCount: 0,
+    status: "queued",
+    queuedAt: now,
+    traceId,
+    createdAt: now,
+    updatedAt: now,
+  });
+
+  const message = createTrialMatchingQueueMessage({
+    jobId,
+    patientId: input.patientId,
+    requestedBy: input.requestedBy,
+    snapshotId: snapshot.id ?? undefined,
+    contextHash: snapshot.inputHash,
+    assessmentLimit: limit,
+    traceId,
+    metadata: {
+      assessmentLimit: limit,
+      snapshotGeneratedAt: snapshot.generatedAt,
+    },
+  });
+
+  await enqueueTrialMatchingMessage(queue, message);
+  return { jobId };
+}
+
+async function resolveSnapshot(
+  patientId: string,
+): Promise<SnapshotRecord | null> {
+  const { hash } = await updatePatientContextSnapshot(db, patientId);
+
+  const snapshot = hash
+    ? await db.query.patientContextSnapshots.findFirst({
+        where: and(
+          eq(patientContextSnapshots.patientId, patientId),
+          eq(patientContextSnapshots.inputHash, hash),
+        ),
+        orderBy: (table, { desc: orderDesc }) => [orderDesc(table.generatedAt)],
+      })
+    : await db.query.patientContextSnapshots.findFirst({
+        where: eq(patientContextSnapshots.patientId, patientId),
+        orderBy: (table, { desc: orderDesc }) => [orderDesc(table.generatedAt)],
+      });
+
+  return snapshot ?? null;
+}
+
+function sanitizeAssessmentLimit(value?: number): number {
+  if (typeof value !== "number" || Number.isNaN(value)) {
+    return 5;
+  }
+  return Math.min(Math.max(Math.floor(value), 1), 25);
+}
+
+function mapJobRecord(job: TrialMatchingJobRecord): TrialMatchingJobSummary {
+  return {
+    id: job.id,
+    status: job.status,
+    traceId: job.traceId ?? null,
+    snapshotId: job.snapshotId ?? null,
+    contextHash: job.contextHash,
+    assessmentLimit: job.assessmentLimit,
+    matchCount: job.matchCount,
+    lastError: job.lastError ?? null,
+    queuedAt: toIso(job.queuedAt),
+    startedAt: toIso(job.startedAt),
+    completedAt: toIso(job.completedAt),
+    updatedAt: toIso(job.updatedAt),
+    createdAt: toIso(job.createdAt),
+  };
+}
+
+function toIso(
+  value: Date | string | number | null | undefined,
+): string | null {
+  if (!value) return null;
+  if (value instanceof Date) {
+    return value.toISOString();
+  }
+  if (typeof value === "number") {
+    return new Date(value).toISOString();
+  }
+  return new Date(value).toISOString();
+}

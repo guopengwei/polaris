@@ -111,6 +111,23 @@ export type SecondOpinionQueueMessage = z.infer<
   typeof secondOpinionQueueMessageSchema
 >;
 
+export const trialMatchingQueueMessageSchema = z.object({
+  version: z.literal(1),
+  jobId: z.string().min(8),
+  patientId: z.string().min(8),
+  requestedBy: z.string().min(8),
+  contextHash: z.string().min(8),
+  snapshotId: z.string().min(8).optional(),
+  assessmentLimit: z.number().int().positive().max(25).default(5),
+  traceId: z.string().min(8),
+  queuedAt: z.number().int().nonnegative(),
+  metadata: z.record(z.unknown()).optional(),
+});
+
+export type TrialMatchingQueueMessage = z.infer<
+  typeof trialMatchingQueueMessageSchema
+>;
+
 const QUEUE_MESSAGE_VERSION = 1 as const;
 
 export function createDocumentQueueMessage(
@@ -221,6 +238,12 @@ export function assertSecondOpinionMessage(
   return secondOpinionQueueMessageSchema.parse(body);
 }
 
+export function assertTrialMatchingMessage(
+  body: unknown,
+): TrialMatchingQueueMessage {
+  return trialMatchingQueueMessageSchema.parse(body);
+}
+
 export async function enqueueDocumentMessage(
   queue: Queue,
   message: DocumentQueueMessage,
@@ -264,6 +287,13 @@ export async function enqueueDeepSearchMessage(
   await queue.send(message);
 }
 
+export async function enqueueTrialMatchingMessage(
+  queue: Queue,
+  message: TrialMatchingQueueMessage,
+): Promise<void> {
+  await queue.send(message);
+}
+
 export function createGuidelineQueueMessage(
   input: Omit<GuidelineQueueMessage, "version" | "queuedAt" | "traceId"> & {
     readonly traceId?: string;
@@ -290,6 +320,26 @@ export function createSecondOpinionQueueMessage(
     version: QUEUE_MESSAGE_VERSION,
     traceId: input.traceId ?? crypto.randomUUID(),
     queuedAt: input.queuedAt ?? Date.now(),
+    ...input,
+  });
+}
+
+export function createTrialMatchingQueueMessage(
+  input: Omit<
+    TrialMatchingQueueMessage,
+    "version" | "queuedAt" | "traceId" | "assessmentLimit"
+  > & {
+    readonly traceId?: string;
+    readonly queuedAt?: number;
+    readonly assessmentLimit?: number;
+    readonly metadata?: Record<string, unknown>;
+  },
+): TrialMatchingQueueMessage {
+  return trialMatchingQueueMessageSchema.parse({
+    version: QUEUE_MESSAGE_VERSION,
+    traceId: input.traceId ?? crypto.randomUUID(),
+    queuedAt: input.queuedAt ?? Date.now(),
+    assessmentLimit: input.assessmentLimit ?? 5,
     ...input,
   });
 }
