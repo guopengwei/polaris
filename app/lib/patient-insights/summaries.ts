@@ -27,26 +27,34 @@ export type SelfReportSummary = {
 export function composeBiomarkerSummary(
   readings: PatientBiomarkerReading[],
 ): BiomarkerSummary {
-  const sortedDesc = readings
+  const numericReadings = readings.filter(
+    (r) => r.resultType === "numeric" && r.value !== null,
+  ) as (PatientBiomarkerReading & { value: number })[];
+
+  const sortedDesc = numericReadings
     .slice()
     .sort((a, b) => (a.observedAt < b.observedAt ? 1 : -1));
   const latest = sortedDesc[0];
+  const trackedCount = new Set(readings.map((reading) => reading.biomarker))
+    .size;
+
   if (!latest) {
+    const summary =
+      trackedCount > 0
+        ? "No numeric biomarker trends to display. Add a lab value with a number to see trends."
+        : "No biomarker readings captured yet. Add your first lab value so the assistant can surface trends and alerts.";
     return {
-      summary:
-        "No biomarker readings captured yet. Add your first lab value so the assistant can surface trends and alerts.",
+      summary,
       tone: "warning",
       updatedAt: null,
       flaggedCount: 0,
-      trackedCount: 0,
+      trackedCount,
     };
   }
-  const flagged = readings.filter((reading) => reading.isFlagged);
+  const flagged = numericReadings.filter((reading) => reading.isFlagged);
   const latestFlagged = flagged
     .slice()
     .sort((a, b) => (a.observedAt < b.observedAt ? 1 : -1))[0];
-  const uniqueBiomarkers = new Set(readings.map((reading) => reading.biomarker))
-    .size;
 
   const latestDate = latest ? formatBiomarkerDate(latest.observedAt) : null;
 
@@ -63,15 +71,15 @@ export function composeBiomarkerSummary(
       tone: "critical",
       updatedAt: `${latest.observedAt}T00:00:00Z`,
       flaggedCount: flagged.length,
-      trackedCount: uniqueBiomarkers,
+      trackedCount,
     };
   }
 
   const unit = latest.unit ? ` ${latest.unit}` : "";
   const trackedPrefix =
-    uniqueBiomarkers === 1
+    numericReadings.length === 1
       ? "This biomarker is"
-      : `All ${uniqueBiomarkers} biomarkers are`;
+      : `All ${numericReadings.length} numeric biomarkers are`;
   const summary = `${trackedPrefix} trending within range. Latest ${latest.biomarker} recorded ${latest.value}${unit}${
     latestDate ? ` on ${latestDate}` : ""
   }.`;
@@ -81,7 +89,7 @@ export function composeBiomarkerSummary(
     tone: "info",
     updatedAt: `${latest.observedAt}T00:00:00Z`,
     flaggedCount: flagged.length,
-    trackedCount: uniqueBiomarkers,
+    trackedCount,
   };
 }
 

@@ -12,20 +12,16 @@ import { useTranslations } from "~/lib/i18n/context";
 import type {
   DeepSearchCitationDetails,
   DeepSearchReportView,
-  DeepSearchRoundDetails,
 } from "~/lib/services/deep-search-worker.server";
 import { DeepSearchCitationList } from "./CitationList";
-import { RoundBreakdown } from "./RoundBreakdown";
 
 type ReportViewerProps = {
   report: DeepSearchReportView["report"] | null;
-  rounds: DeepSearchRoundDetails[];
   citations: DeepSearchCitationDetails[];
 };
 
 export function DeepSearchReportViewer({
   report,
-  rounds,
   citations,
 }: ReportViewerProps) {
   const t = useTranslations().dashboard.deepSearch;
@@ -49,7 +45,7 @@ export function DeepSearchReportViewer({
     );
   }
 
-  const totalRounds = report.totalRounds || 3;
+  const _totalRounds = report.totalRounds || 3;
   const awaitingFinalReport =
     report.status !== "completed" || !report.fullReport;
 
@@ -62,41 +58,6 @@ export function DeepSearchReportViewer({
         </h2>
         <p className="text-muted-foreground">{report.userQuery}</p>
       </div>
-
-      <Card>
-        <CardHeader>
-          <CardTitle>
-            {t?.reportViewer.rounds?.title ?? "Research rounds"}
-          </CardTitle>
-          <CardDescription>
-            {t?.reportViewer.rounds?.description ??
-              "Each round builds on the previous one to surface higher-quality evidence."}
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          {rounds.length === 0 && (
-            <p className="text-muted-foreground text-sm">
-              {t?.reportViewer.rounds?.awaitingFirst ??
-                "Awaiting the first round results…"}
-            </p>
-          )}
-          {rounds.map((round, index) => (
-            <RoundBreakdown
-              key={round.id}
-              round={round}
-              defaultOpen={index === 0}
-            />
-          ))}
-          {rounds.length < totalRounds && (
-            <p className="text-muted-foreground text-xs">
-              {(
-                t?.reportViewer.rounds?.queuedTemplate ??
-                "{count} round(s) still queued."
-              ).replace("{count}", String(totalRounds - rounds.length))}
-            </p>
-          )}
-        </CardContent>
-      </Card>
 
       <Card>
         <CardHeader>

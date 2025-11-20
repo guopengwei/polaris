@@ -9,6 +9,7 @@ import {
   UsersIcon,
 } from "lucide-react";
 import type React from "react";
+import { useId } from "react";
 import { href, Link } from "react-router";
 import { AppLogo } from "~/components/app-logo";
 import { LanguageSwitcher } from "~/components/language-switcher";
@@ -66,6 +67,7 @@ export const meta: Route.MetaFunction = () => {
 };
 
 export default function LandingRoute() {
+  const howItWorksId = useId();
   const { landing, common } = useTranslations();
   const { hero, patients, caregivers, howItWorks, testimonials, cta, footer } =
     landing;
@@ -145,7 +147,7 @@ export default function LandingRoute() {
                     asChild
                     className="w-full"
                   >
-                    <Link to="#how-it-works">{hero.secondaryCta}</Link>
+                    <Link to={`#${howItWorksId}`}>{hero.secondaryCta}</Link>
                   </Button>
                 </motion.div>
               </motion.div>
@@ -278,7 +280,7 @@ export default function LandingRoute() {
 
         {/* How It Works */}
         <section
-          id="how-it-works"
+          id={howItWorksId}
           className="bg-muted/30 px-4 py-20 sm:px-6 lg:px-8"
         >
           <div className="mx-auto max-w-7xl">

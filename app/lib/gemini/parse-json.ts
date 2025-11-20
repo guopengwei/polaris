@@ -38,10 +38,26 @@ function attemptParse<T>(candidate: string | null | undefined): T | null {
   if (!candidate) {
     return null;
   }
+
   try {
+    // First, try to parse the original string. This is the fastest path.
     return JSON.parse(candidate) as T;
-  } catch {
-    return null;
+  } catch (e) {
+    // If parsing fails, attempt to clean up common LLM-induced errors.
+    try {
+      const cleaned = candidate
+        // Remove trailing commas from objects and arrays.
+        .replace(/,(\s*[}\]])/g, "$1")
+        // Remove single-line comments. Be careful not to strip protocol parts of URLs.
+        .replace(/(?<!:)\/\/.*$/gm, "")
+        // Remove multi-line comments.
+        .replace(/\/\*[\s\S]*?\*\//g, "");
+
+      return JSON.parse(cleaned) as T;
+    } catch (e2) {
+      // If even the cleaned version fails, we give up.
+      return null;
+    }
   }
 }
 

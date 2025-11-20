@@ -42,7 +42,6 @@ liveDescribe("Gemini adapter live integration", () => {
       cache,
       breaker,
       logger,
-      timeoutMs: 120_000,
     });
 
     const result = await adapter.generateText({

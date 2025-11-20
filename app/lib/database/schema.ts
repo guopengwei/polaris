@@ -886,7 +886,13 @@ export const biomarkerResults = sqliteTable(
       },
     ),
     biomarker: text("biomarker").notNull(),
-    value: real("value").notNull(),
+    resultType: text("result_type", {
+      enum: ["numeric", "qualitative"],
+    })
+      .notNull()
+      .default("numeric"),
+    value: real("value"),
+    stringValue: text("string_value"),
     unit: text("unit").notNull().default(""),
     referenceMin: real("reference_min"),
     referenceMax: real("reference_max"),
@@ -899,6 +905,7 @@ export const biomarkerResults = sqliteTable(
     index("biomarker_results_patient_idx").on(table.patientId),
     index("biomarker_results_name_idx").on(table.biomarker),
     index("biomarker_results_observed_idx").on(table.observedAt),
+    index("biomarker_results_type_idx").on(table.resultType),
   ],
 );
 

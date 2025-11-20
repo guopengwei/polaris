@@ -364,13 +364,11 @@ export default function DeepSearchDashboardPage() {
     if (!activeReport) {
       return {
         report: null,
-        rounds: [],
         citations: [],
       };
     }
     return {
       report: activeReport.report,
-      rounds: activeReport.rounds,
       citations: activeReport.citations,
     };
   }, [activeReport]);
@@ -506,7 +504,6 @@ export default function DeepSearchDashboardPage() {
           {isResultsView && (
             <DeepSearchReportViewer
               report={viewerProps.report}
-              rounds={viewerProps.rounds}
               citations={viewerProps.citations}
             />
           )}

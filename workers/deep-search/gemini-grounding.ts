@@ -137,13 +137,12 @@ export async function runDeepSearchRound(
   const prompt = buildRoundPrompt(input);
   const response = await client.models.generateContent({
     model: MODEL_NAME,
-    contents: [{ role: "user", parts: [{ text: prompt }] }],
+    contents: prompt,
     config: {
       temperature: determineTemperature(input.intent),
       topP: 0.9,
       topK: 40,
       maxOutputTokens: 10000,
-      responseMimeType: "application/json",
       tools: [GOOGLE_SEARCH_TOOL],
     },
   });
@@ -227,39 +226,61 @@ function buildRoundPrompt(input: DeepSearchRoundInput): string {
     "- Use Google Search grounding to pull only reputable clinical sources published within the last 36 months whenever possible.",
     "- Highlight biomarker eligibility, line-of-therapy fit, and notable adverse events.",
     "- Capture concrete data (ORR, PFS, OS, cohort sizes) where available.",
-    "- Respond with valid JSON only. Do not wrap the output in Markdown or add commentary outside the JSON object.",
+    "- CRITICAL: Respond with valid, parseable JSON only. Do not wrap the output in Markdown or add any commentary outside the JSON object.",
+    "- Before finalizing your response, internally verify that the output is valid JSON. This is a mandatory step.",
     "- Include every top-level key from the schema, even when arrays have to be empty because no evidence is available.",
     "- Use double quotes for all property names and string literals to maintain strict JSON formatting.",
     '- Reference sources by ID (e.g., "s1", "s2") within key findings and recommendations.',
     "",
-    "JSON schema:",
+    "JSON Schema & Example:",
+    "// The following shows the required structure and provides an example.",
     `{
-  "queryUsed": "Focused search string you executed",
-  "roundSummary": "2-3 sentence summary referencing why the findings matter",
+  "queryUsed": "Focused search string you executed (e.g., 'olaparib BRCA2 metastatic pancreatic cancer second-line therapy')",
+  "roundSummary": "A 2-3 sentence summary referencing why the findings matter for this specific patient context.",
   "keyFindings": [
     {
-      "statement": "Concise clinical insight tailored to the patient",
-      "rationale": "Why this matters / biomarker fit",
-      "focus": "therapy|trial|diagnostic|supportive",
-      "sourceIds": ["s1","s2"]
+      "statement": "Olaparib is indicated for germline BRCA-mutated metastatic pancreatic cancer after first-line platinum-based chemotherapy, showing improved PFS.",
+      "rationale": "Patient has a relevant BRCA2 mutation and has completed a first-line platinum regimen, making this a direct fit.",
+      "focus": "therapy",
+      "sourceIds": ["s1"]
+    },
+    {
+      "statement": "The POLO trial (NCT02184195) was the pivotal study for this indication.",
+      "rationale": "Provides the core evidence for the olaparib recommendation.",
+      "focus": "trial",
+      "sourceIds": ["s1", "s2"]
     }
   ],
   "recommendations": [
     {
-      "action": "Actionable next step or question for the care team",
-      "sourceIds": ["s2"]
+      "action": "Consider germline BRCA testing if not already performed to confirm eligibility for PARP inhibitors like olaparib.",
+      "sourceIds": []
+    },
+    {
+      "action": "Discuss the POLO trial findings and the potential benefits/risks of olaparib maintenance therapy with the care team.",
+      "sourceIds": ["s1"]
     }
   ],
   "sources": [
     {
       "id": "s1",
-      "title": "Study or article title",
-      "url": "https://...",
-      "authors": ["Last, First"],
-      "publicationDate": "2024-05-01",
-      "accessedAt": "2024-07-10",
-      "snippet": "One-sentence why this source is relevant",
-      "trialPhase": "Phase II"
+      "title": "Maintenance Olaparib for Germline BRCA-Mutated Metastatic Pancreatic Cancer.",
+      "url": "https://www.nejm.org/doi/full/10.1056/NEJMoa1903387",
+      "authors": ["Kindler, H. L.", "Hammel, P.", "Reni, M."],
+      "publicationDate": "2019-07-25",
+      "accessedAt": "2025-11-20",
+      "snippet": "The New England Journal of Medicine study reporting the primary results of the POLO trial.",
+      "trialPhase": "Phase III"
+    },
+    {
+      "id": "s2",
+      "title": "A Study of Olaparib as Maintenance Treatment in Patients With Metastatic Pancreatic Cancer That Has Not Progressed on First-Line Platinum-Based Chemotherapy (POLO)",
+      "url": "https://clinicaltrials.gov/study/NCT02184195",
+      "authors": [],
+      "publicationDate": "2014-07-09",
+      "accessedAt": "2025-11-20",
+      "snippet": "The official ClinicalTrials.gov record for the POLO study.",
+      "trialPhase": "Phase III"
     }
   ]
 }`,

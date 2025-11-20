@@ -28,6 +28,7 @@ function useBiomarkerTranslations() {
   return translations;
 }
 
+import { BiomarkerHistoryChart } from "~/components/charts/biomarker-history-chart";
 import { Sparkline } from "~/components/charts/sparkline";
 import { ErrorList, LoadingButton } from "~/components/forms";
 import { AssistantSummaryCard } from "~/components/patient/assistant-summary-card";
@@ -265,6 +266,9 @@ function BiomarkersTable({
 }) {
   const t = useBiomarkerTranslations();
   const [showFlaggedOnly, setShowFlaggedOnly] = useState(false);
+  const [selectedBiomarker, setSelectedBiomarker] = useState<string | null>(
+    null,
+  );
   const grouped = useMemo(() => groupByBiomarker(readings), [readings]);
 
   const biomarkerKeys = Object.keys(grouped).sort();
@@ -325,6 +329,7 @@ function BiomarkersTable({
                   key={key}
                   biomarker={key}
                   history={history}
+                  onSelect={() => setSelectedBiomarker(key)}
                 />
               );
             })}
@@ -356,11 +361,25 @@ function BiomarkersTable({
                   return null;
                 }
                 return (
-                  <BiomarkerRow key={key} biomarker={key} history={history} />
+                  <BiomarkerRow
+                    key={key}
+                    biomarker={key}
+                    history={history}
+                    onSelect={() => setSelectedBiomarker(key)}
+                  />
                 );
               })}
             </TableBody>
           </Table>
+
+          <BiomarkerHistoryDialog
+            open={!!selectedBiomarker}
+            onOpenChange={(open) => !open && setSelectedBiomarker(null)}
+            biomarker={selectedBiomarker ?? ""}
+            history={
+              selectedBiomarker ? (grouped[selectedBiomarker] ?? []) : []
+            }
+          />
         </>
       )}
     </div>
@@ -370,9 +389,11 @@ function BiomarkersTable({
 function BiomarkerCardView({
   biomarker,
   history,
+  onSelect,
 }: {
   biomarker: string;
   history: PatientBiomarkerReading[];
+  onSelect: () => void;
 }) {
   const t = useBiomarkerTranslations();
   const sorted = history
@@ -392,6 +413,7 @@ function BiomarkerCardView({
     latest.referenceMin,
     latest.referenceMax,
   );
+  const isNumeric = latest.resultType === "numeric";
 
   return (
     <ResponsiveCard>
@@ -405,19 +427,35 @@ function BiomarkerCardView({
         <Badge variant={status.variant}>{status.label}</Badge>
       </div>
 
-      <div className="mb-3 h-12">
-        <Sparkline
-          values={sorted.map((reading) => reading.value)}
-          ariaLabel={t.card.trendAria.replace("{biomarker}", biomarker)}
-        />
-      </div>
+      {isNumeric && history.length > 1 && (
+        <div className="mb-3 h-12">
+          <button
+            type="button"
+            className="h-full w-full cursor-pointer transition-opacity hover:opacity-80"
+            onClick={onSelect}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                onSelect();
+              }
+            }}
+          >
+            <Sparkline
+              values={sorted.map((reading) => reading.value ?? 0)}
+              ariaLabel={t.card.trendAria.replace("{biomarker}", biomarker)}
+            />
+          </button>
+        </div>
+      )}
 
       <CardField
         label={t.card.latestValue}
         value={
           <div className="text-right">
             <div className="font-semibold">
-              {latest.value} {latest.unit}
+              {isNumeric
+                ? `${latest.value} ${latest.unit}`
+                : latest.stringValue}
             </div>
             {latest.isFlagged && (
               <div className="text-destructive text-xs">{t.table.status}</div>
@@ -452,9 +490,11 @@ function BiomarkerCardView({
 function BiomarkerRow({
   biomarker,
   history,
+  onSelect,
 }: {
   biomarker: string;
   history: PatientBiomarkerReading[];
+  onSelect: () => void;
 }) {
   const t = useBiomarkerTranslations();
   const sorted = history
@@ -474,6 +514,7 @@ function BiomarkerRow({
     latest.referenceMin,
     latest.referenceMax,
   );
+  const isNumeric = latest.resultType === "numeric";
 
   return (
     <TableRow>
@@ -487,16 +528,30 @@ function BiomarkerRow({
       </TableCell>
       <TableCell>
         <div className="h-10 min-w-[96px]">
-          <Sparkline
-            values={sorted.map((reading) => reading.value)}
-            ariaLabel={t.card.trendAria.replace("{biomarker}", biomarker)}
-          />
+          {isNumeric && history.length > 1 && (
+            <button
+              type="button"
+              className="h-full w-full cursor-pointer transition-opacity hover:opacity-80"
+              onClick={onSelect}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" || e.key === " ") {
+                  e.preventDefault();
+                  onSelect();
+                }
+              }}
+            >
+              <Sparkline
+                values={sorted.map((reading) => reading.value ?? 0)}
+                ariaLabel={t.card.trendAria.replace("{biomarker}", biomarker)}
+              />
+            </button>
+          )}
         </div>
       </TableCell>
       <TableCell className="text-right text-sm">
         <div className="flex flex-col items-end gap-0.5">
           <span>
-            {latest.value} {latest.unit}
+            {isNumeric ? `${latest.value} ${latest.unit}` : latest.stringValue}
           </span>
           {latest.isFlagged ? (
             <span className="text-destructive text-xs">{t.table.status}</span>
@@ -739,10 +794,16 @@ type ThresholdStatus = {
 };
 
 function resolveThresholdStatus(
-  value: number,
+  value: number | null,
   min: number | null,
   max: number | null,
 ): ThresholdStatus {
+  if (value === null) {
+    return {
+      label: "Result recorded",
+      variant: "outline",
+    };
+  }
   if (min == null && max == null) {
     return {
       label: "No Range Set",
@@ -793,6 +854,55 @@ function BiomarkerSkeleton() {
         </div>
       ))}
     </div>
+  );
+}
+
+function BiomarkerHistoryDialog({
+  open,
+  onOpenChange,
+  biomarker,
+  history,
+}: {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  biomarker: string;
+  history: PatientBiomarkerReading[];
+}) {
+  const sorted = history
+    .slice()
+    .sort((a, b) => (a.observedAt < b.observedAt ? -1 : 1));
+  const latest = sorted[sorted.length - 1];
+
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="sm:max-w-3xl">
+        <DialogHeader>
+          <DialogTitle>{biomarker} History</DialogTitle>
+          <DialogDescription>
+            Viewing {history.length} readings over time
+          </DialogDescription>
+        </DialogHeader>
+        <div className="py-6">
+          {latest ? (
+            <BiomarkerHistoryChart
+              data={history}
+              unit={latest.unit}
+              referenceMin={latest.referenceMin}
+              referenceMax={latest.referenceMax}
+            />
+          ) : (
+            <div className="flex h-[300px] items-center justify-center text-muted-foreground">
+              No data available
+            </div>
+          )}
+        </div>
+        <DialogFooter>
+          <DialogClose asChild>
+            <Button variant="outline">Close</Button>
+          </DialogClose>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   );
 }
 
