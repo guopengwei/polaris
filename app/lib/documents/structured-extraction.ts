@@ -1,7 +1,6 @@
 import { GoogleGenAI } from "@google/genai";
 
 import {
-  DYNAMIC_BIOMARKER_WHITELIST,
   isTrendableBiomarker,
   normalizeBiomarkerName,
 } from "~/lib/clinical/biomarkers";
@@ -30,12 +29,24 @@ export type StructuredEntitySet = {
   medications: string[];
 };
 
-export type StructuredBiomarker = {
+export type StructuredNumericBiomarker = {
+  type: "numeric";
   name: string;
   value: number;
   unit: string;
   observedAt: string;
 };
+
+export type StructuredQualitativeBiomarker = {
+  type: "qualitative";
+  name: string;
+  value: string;
+  observedAt: string;
+};
+
+export type StructuredBiomarker =
+  | StructuredNumericBiomarker
+  | StructuredQualitativeBiomarker;
 
 export type StructuredTimelineEvent = {
   eventType: string;
@@ -63,6 +74,7 @@ type GeminiStructuredPayload = {
     value?: number | string;
     unit?: string;
     date?: string;
+    qualitativeValue?: string;
   }>;
   timelineEvents?: Array<{
     eventType?: string;
@@ -97,7 +109,7 @@ export async function extractStructuredInsights(
     contents: [{ role: "user", parts: [{ text: prompt }] }],
     config: {
       temperature: 0.1,
-      maxOutputTokens: 2048,
+      maxOutputTokens: 4096,
       responseMimeType: "application/json",
       thinkingConfig: {
         // @ts-expect-error - thinkingLevel is a newer Gemini API feature
@@ -128,10 +140,14 @@ Rules:
 - timelineEvents MUST contain exactly one primary event summarising what this document represents (e.g., pathology report, infusion visit, scan).
 - Event types must be one of: diagnosis, treatment, test, scan, consultation, surgery, medication.
 - Use the document/report issue date for eventDate when available; otherwise fall back to the best explicit date mentioned.
-- Biomarkers require BOTH (a) inclusion in this whitelist: ${DYNAMIC_BIOMARKER_WHITELIST.join(
-    ", ",
-  )} AND (b) an explicit numeric value in the document. Ignore biomarkers referenced without values or purely in historical context.
-- Exclude IHC-only markers, genetic variants, and qualitative findings.
+- Biomarkers can be numeric (blood markers), IHC (protein expression), or genetic (mutations/variants).
+- For numeric biomarkers, provide a 'value'.
+- For IHC/genetic biomarkers, provide a 'qualitativeValue' with the finding (e.g., "Positive", "Mutated", "Not Detected").
+- Examples:
+  - Numeric: {"name": "CA 19-9", "value": 45.2, "unit": "U/mL", "date": "2025-01-15"}
+  - IHC: {"name": "PD-L1", "qualitativeValue": "Positive (10%)", "date": "2025-01-15"}
+  - Genetic: {"name": "BRAF V600E", "qualitativeValue": "Somatic Mutation", "date": "2025-01-15"}
+  - Genetic: {"name": "NTRK", "qualitativeValue": "Fusion", "date": "2025-01-15"}
 - Clinical implications should be a concise Markdown block that starts with "**Report Date:**" when a date is known, followed by 3-4 bullet points covering findings, treatments, and next steps.
 
 Return ONLY JSON with this exact shape (no prose):
@@ -143,7 +159,8 @@ Return ONLY JSON with this exact shape (no prose):
     "medications": ["active medications named in this document"]
   },
   "biomarkers": [
-    {"name": "CA 19-9", "value": 45.2, "unit": "U/mL", "date": "2025-01-15"}
+    {"name": "CA 19-9", "value": 45.2, "unit": "U/mL", "date": "2025-01-15"},
+    {"name": "PD-L1", "qualitativeValue": "Positive (10%)", "date": "2025-01-15"}
   ],
   "timelineEvents": [
     {
@@ -173,24 +190,41 @@ function normaliseStructuredPayload(
 
   const biomarkers: StructuredBiomarker[] = Array.isArray(payload.biomarkers)
     ? payload.biomarkers
-        .map((entry) => {
+        .map((entry): StructuredBiomarker | null => {
           if (!entry?.name) return null;
           const name = normalizeBiomarkerName(entry.name);
-          if (!isTrendableBiomarker(name)) return null;
-          const value =
-            typeof entry.value === "number"
-              ? entry.value
-              : Number.parseFloat(entry.value ?? "");
-          if (!Number.isFinite(value)) return null;
           const observedAt = formatIsoDate(
             safeParseDateOrDefault(entry.date, new Date()),
           );
-          return {
-            name,
-            value,
-            unit: (entry.unit ?? "").trim(),
-            observedAt,
-          };
+
+          // Handle qualitative biomarkers (IHC, genetic variants)
+          if (entry.qualitativeValue) {
+            return {
+              type: "qualitative",
+              name,
+              value: entry.qualitativeValue.trim(),
+              observedAt,
+            };
+          }
+
+          // Handle numeric biomarkers
+          if (isTrendableBiomarker(name)) {
+            const value =
+              typeof entry.value === "number"
+                ? entry.value
+                : Number.parseFloat(entry.value ?? "");
+            if (!Number.isFinite(value)) return null;
+
+            return {
+              type: "numeric",
+              name,
+              value,
+              unit: (entry.unit ?? "").trim(),
+              observedAt,
+            };
+          }
+
+          return null;
         })
         .filter((entry): entry is StructuredBiomarker => Boolean(entry))
     : [];

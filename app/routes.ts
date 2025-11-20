@@ -84,6 +84,10 @@ export default [
     route("documents", "routes/api/documents.ts"),
     route("documents/:documentId", "routes/api/documents.$documentId.ts"),
     route(
+      "documents/:documentId/reprocess",
+      "routes/api/documents.$documentId.reprocess.ts",
+    ),
+    route(
       "documents/:documentId/markdown",
       "routes/api/documents.$documentId.markdown.ts",
     ),

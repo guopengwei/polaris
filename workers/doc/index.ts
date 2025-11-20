@@ -532,21 +532,37 @@ async function persistStructuredData(
     .delete(biomarkerResults)
     .where(eq(biomarkerResults.documentId, message.documentId));
   if (structured.biomarkers.length > 0) {
-    const rows = structured.biomarkers.map((biomarker) => ({
-      id: crypto.randomUUID(),
-      patientId: message.patientId,
-      documentId: message.documentId,
-      sourceJobId: message.jobId,
-      biomarker: biomarker.name,
-      value: biomarker.value,
-      unit: biomarker.unit ?? "",
-      referenceMin: null,
-      referenceMax: null,
-      isFlagged: false,
-      observedAt: biomarker.observedAt,
-      createdAt: now,
-      updatedAt: now,
-    }));
+    const rows = structured.biomarkers.map((biomarker) => {
+      const base = {
+        id: crypto.randomUUID(),
+        patientId: message.patientId,
+        documentId: message.documentId,
+        sourceJobId: message.jobId,
+        biomarker: biomarker.name,
+        referenceMin: null,
+        referenceMax: null,
+        isFlagged: false,
+        observedAt: biomarker.observedAt,
+        createdAt: now,
+        updatedAt: now,
+      };
+      if (biomarker.type === "numeric") {
+        return {
+          ...base,
+          resultType: "numeric" as const,
+          value: biomarker.value,
+          stringValue: null,
+          unit: biomarker.unit ?? "",
+        };
+      }
+      return {
+        ...base,
+        resultType: "qualitative" as const,
+        value: null,
+        stringValue: biomarker.value,
+        unit: "",
+      };
+    });
     await db.insert(biomarkerResults).values(rows);
   }
 

@@ -64,7 +64,9 @@ export type PatientTimelineEvent = {
 export type PatientBiomarkerReading = {
   id: string;
   biomarker: string;
-  value: number;
+  resultType: "numeric" | "qualitative";
+  value: number | null;
+  stringValue: string | null;
   unit: string;
   referenceMin: number | null;
   referenceMax: number | null;
@@ -505,7 +507,9 @@ export async function getPatientBiomarkers(
   return rows.map((row) => ({
     id: row.id,
     biomarker: row.biomarker,
+    resultType: row.resultType,
     value: row.value,
+    stringValue: row.stringValue,
     unit: row.unit,
     referenceMin: row.referenceMin,
     referenceMax: row.referenceMax,
@@ -544,7 +548,9 @@ export async function createBiomarkerReading({
     id: entryId,
     patientId,
     biomarker,
+    resultType: "numeric",
     value,
+    stringValue: null,
     unit: normalizedUnit,
     referenceMin,
     referenceMax,
@@ -557,7 +563,9 @@ export async function createBiomarkerReading({
   return {
     id: entryId,
     biomarker,
+    resultType: "numeric",
     value,
+    stringValue: null,
     unit: normalizedUnit,
     referenceMin,
     referenceMax,

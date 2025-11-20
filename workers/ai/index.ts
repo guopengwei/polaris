@@ -58,10 +58,10 @@ function getCircuitBreaker(env: Env): CircuitBreaker {
   }
   const breaker = new CircuitBreaker({
     name: "gemini",
-    failureThreshold: 3,
-    successThreshold: 2,
-    cooldownMs: 15_000,
-    maxCooldownMs: 5 * 60_000,
+    failureThreshold: 15, // Much higher threshold - opens after 15 failures
+    successThreshold: 3, // Requires 3 successes to close
+    cooldownMs: 30_000, // 30 seconds base cooldown
+    maxCooldownMs: 10 * 60_000, // 10 minutes maximum cooldown
   });
   breakerRegistry.set(env, breaker);
   return breaker;
