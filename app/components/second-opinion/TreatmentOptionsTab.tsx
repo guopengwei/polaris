@@ -19,7 +19,7 @@ export function TreatmentOptionsTab({
   report: SecondOpinionPayload;
 }) {
   return (
-    <div className="space-y-6 py-4">
+    <div className="max-w-full space-y-6 overflow-hidden py-4">
       {/* Current Approach Assessment */}
       <SectionCard
         title="Current Treatment Approach Assessment"
@@ -27,17 +27,17 @@ export function TreatmentOptionsTab({
       >
         <div className="space-y-4">
           <div>
-            <p className="mb-2 font-medium text-sm">Assessment:</p>
-            <p className="text-muted-foreground text-sm leading-relaxed">
+            <p className="mb-2 break-words font-medium text-sm">Assessment:</p>
+            <p className="break-words text-muted-foreground text-sm leading-relaxed">
               {report.treatmentReview.currentApproachAssessment}
             </p>
           </div>
 
           <div>
-            <p className="mb-2 font-medium text-sm">
+            <p className="mb-2 break-words font-medium text-sm">
               Alignment with Standards:
             </p>
-            <p className="text-muted-foreground text-sm leading-relaxed">
+            <p className="break-words text-muted-foreground text-sm leading-relaxed">
               {report.treatmentReview.alignmentWithStandards}
             </p>
           </div>
@@ -51,10 +51,10 @@ export function TreatmentOptionsTab({
           icon={<PillIcon className="size-5 text-blue-600" />}
         >
           <InfoCallout>
-            <p className="font-semibold">
+            <p className="break-words font-semibold">
               Understanding Treatment Alternatives:
             </p>
-            <p className="mt-1">
+            <p className="mt-1 break-words">
               These are evidence-based treatment options worth considering based
               on your specific case. Each includes the evidence level (strength
               of supporting data) and NCCN category where applicable. Discuss
@@ -63,7 +63,7 @@ export function TreatmentOptionsTab({
             </p>
           </InfoCallout>
 
-          <div className="grid gap-4 md:grid-cols-1 lg:grid-cols-2">
+          <div className="grid max-w-full gap-4 overflow-hidden md:grid-cols-1 lg:grid-cols-2">
             {report.treatmentReview.alternativeOptions.map((option, idx) => (
               <TreatmentOptionCard
                 key={`${option.name}-${option.confidence}-${idx}`}
@@ -81,8 +81,10 @@ export function TreatmentOptionsTab({
           icon={<FlaskConicalIcon className="size-5 text-indigo-600" />}
         >
           <InfoCallout>
-            <p className="font-semibold">How to Find Relevant Trials:</p>
-            <p className="mt-1">
+            <p className="break-words font-semibold">
+              How to Find Relevant Trials:
+            </p>
+            <p className="mt-1 break-words">
               Use the provided keywords to search{" "}
               <a
                 href="https://clinicaltrials.gov"
@@ -98,7 +100,7 @@ export function TreatmentOptionsTab({
             </p>
           </InfoCallout>
 
-          <div className="grid gap-4 md:grid-cols-1 lg:grid-cols-2">
+          <div className="grid max-w-full gap-4 overflow-hidden md:grid-cols-1 lg:grid-cols-2">
             {report.treatmentReview.clinicalTrialMatching.map((trial, idx) => (
               <ClinicalTrialCard
                 key={`${trial.indication}-${idx}`}
@@ -116,8 +118,10 @@ export function TreatmentOptionsTab({
           icon={<SparklesIcon className="size-5 text-purple-600" />}
         >
           <InfoCallout>
-            <p className="font-semibold">About Emerging Therapies:</p>
-            <p className="mt-1">
+            <p className="break-words font-semibold">
+              About Emerging Therapies:
+            </p>
+            <p className="mt-1 break-words">
               These are novel treatments currently in development that show
               promise for your condition. While not yet standard of care, they
               may become available through clinical trials or compassionate use
@@ -133,10 +137,12 @@ export function TreatmentOptionsTab({
                 className="space-y-2 rounded-lg border bg-card p-4"
               >
                 <div className="flex items-center gap-2">
-                  <h4 className="font-semibold">{therapy.therapy}</h4>
+                  <h4 className="break-words font-semibold">
+                    {therapy.therapy}
+                  </h4>
                   <Badge variant="outline">{therapy.status}</Badge>
                 </div>
-                <p className="text-muted-foreground text-sm">
+                <p className="break-words text-muted-foreground text-sm">
                   {therapy.relevance}
                 </p>
               </div>
@@ -154,10 +160,10 @@ export function TreatmentOptionsTab({
             icon={<CheckCircle2Icon className="size-5 text-green-600" />}
           >
             <div className="rounded-lg border-green-500 border-l-4 bg-green-50 p-4 dark:bg-green-950">
-              <p className="font-semibold text-green-900 text-sm dark:text-green-100">
+              <p className="break-words font-semibold text-green-900 text-sm dark:text-green-100">
                 ✓ Current Approach Appears Optimal
               </p>
-              <p className="mt-2 text-green-800 text-sm dark:text-green-200">
+              <p className="mt-2 break-words text-green-800 text-sm dark:text-green-200">
                 Based on current evidence and your specific case, no significant
                 alternative treatment options or clinical trial opportunities
                 were identified that would clearly improve upon the current

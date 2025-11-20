@@ -44,7 +44,7 @@ export function ExecutiveSummaryTab({
   ];
 
   return (
-    <div className="space-y-6 py-4">
+    <div className="max-w-full space-y-6 overflow-hidden py-4">
       {/* Overall Assessment Card */}
       <Card className="border-primary/50">
         <CardHeader>
@@ -56,7 +56,7 @@ export function ExecutiveSummaryTab({
         <CardContent className="space-y-4">
           <div className="flex items-center justify-between">
             <div>
-              <p className="mb-2 font-medium text-sm">
+              <p className="mb-2 break-words font-medium text-sm">
                 NCCN Compliance Status:
               </p>
               <Badge variant={assessmentConfig.variant} className="text-base">
@@ -64,17 +64,23 @@ export function ExecutiveSummaryTab({
               </Badge>
             </div>
             <div className="text-right">
-              <p className="mb-2 font-medium text-sm">Compliance Score:</p>
-              <p className="font-bold text-3xl">{report.complianceScore}%</p>
+              <p className="mb-2 break-words font-medium text-sm">
+                Compliance Score:
+              </p>
+              <p className="break-words font-bold text-3xl">
+                {report.complianceScore}%
+              </p>
             </div>
           </div>
 
           <div className="space-y-2">
             <div className="flex items-center justify-between text-sm">
-              <span className="text-muted-foreground">
+              <span className="break-words text-muted-foreground">
                 Score Visualization:
               </span>
-              <span className="font-medium">{report.complianceScore}%</span>
+              <span className="break-words font-medium">
+                {report.complianceScore}%
+              </span>
             </div>
             <Progress value={report.complianceScore} className="h-3" />
           </div>
@@ -87,7 +93,9 @@ export function ExecutiveSummaryTab({
           <CardTitle>Executive Summary</CardTitle>
         </CardHeader>
         <CardContent>
-          <p className="text-base leading-relaxed">{report.executiveSummary}</p>
+          <p className="break-words text-base leading-relaxed">
+            {report.executiveSummary}
+          </p>
         </CardContent>
       </Card>
 
@@ -97,7 +105,7 @@ export function ExecutiveSummaryTab({
           <CardTitle className="text-base">Report Sections</CardTitle>
         </CardHeader>
         <CardContent>
-          <p className="mb-4 text-muted-foreground text-sm">
+          <p className="mb-4 break-words text-muted-foreground text-sm">
             Click on any section below to jump to detailed information:
           </p>
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -111,7 +119,7 @@ export function ExecutiveSummaryTab({
                   className="flex items-center gap-3 rounded-lg border bg-card p-4 text-left transition-colors hover:bg-accent"
                 >
                   <Icon className="size-5 text-primary" />
-                  <span className="font-medium">{item.label}</span>
+                  <span className="break-words font-medium">{item.label}</span>
                 </button>
               );
             })}
@@ -129,9 +137,11 @@ export function ExecutiveSummaryTab({
             <div className="space-y-2">
               <div className="flex items-center gap-2">
                 <ActivityIcon className="size-4 text-primary" />
-                <h4 className="font-semibold text-sm">Precision Diagnosis</h4>
+                <h4 className="break-words font-semibold text-sm">
+                  Precision Diagnosis
+                </h4>
               </div>
-              <p className="text-muted-foreground text-sm">
+              <p className="break-words text-muted-foreground text-sm">
                 TNM staging, molecular profile, and identified data gaps
               </p>
             </div>
@@ -139,9 +149,11 @@ export function ExecutiveSummaryTab({
             <div className="space-y-2">
               <div className="flex items-center gap-2">
                 <PillIcon className="size-4 text-primary" />
-                <h4 className="font-semibold text-sm">Treatment Strategy</h4>
+                <h4 className="break-words font-semibold text-sm">
+                  Treatment Strategy
+                </h4>
               </div>
-              <p className="text-muted-foreground text-sm">
+              <p className="break-words text-muted-foreground text-sm">
                 Evidence-based treatment options, timeline, and clinical trials
               </p>
             </div>
@@ -149,9 +161,11 @@ export function ExecutiveSummaryTab({
             <div className="space-y-2">
               <div className="flex items-center gap-2">
                 <AlertTriangleIcon className="size-4 text-amber-600" />
-                <h4 className="font-semibold text-sm">Toxicity Management</h4>
+                <h4 className="break-words font-semibold text-sm">
+                  Toxicity Management
+                </h4>
               </div>
-              <p className="text-muted-foreground text-sm">
+              <p className="break-words text-muted-foreground text-sm">
                 Side effect profiles and pre-treatment preparation steps
               </p>
             </div>
@@ -159,9 +173,11 @@ export function ExecutiveSummaryTab({
             <div className="space-y-2">
               <div className="flex items-center gap-2">
                 <AppleIcon className="size-4 text-emerald-600" />
-                <h4 className="font-semibold text-sm">Holistic Care</h4>
+                <h4 className="break-words font-semibold text-sm">
+                  Holistic Care
+                </h4>
               </div>
-              <p className="text-muted-foreground text-sm">
+              <p className="break-words text-muted-foreground text-sm">
                 Nutrition strategies, supplement interactions, and family
                 considerations
               </p>
@@ -170,9 +186,11 @@ export function ExecutiveSummaryTab({
             <div className="space-y-2">
               <div className="flex items-center gap-2">
                 <MessageCircleQuestionIcon className="size-4 text-primary" />
-                <h4 className="font-semibold text-sm">Doctor Questions</h4>
+                <h4 className="break-words font-semibold text-sm">
+                  Doctor Questions
+                </h4>
               </div>
-              <p className="text-muted-foreground text-sm">
+              <p className="break-words text-muted-foreground text-sm">
                 Prioritized questions tailored to your specific situation
               </p>
             </div>
@@ -181,9 +199,11 @@ export function ExecutiveSummaryTab({
               <div className="space-y-2">
                 <div className="flex items-center gap-2">
                   <FlaskConicalIcon className="size-4 text-primary" />
-                  <h4 className="font-semibold text-sm">Clinical Trials</h4>
+                  <h4 className="break-words font-semibold text-sm">
+                    Clinical Trials
+                  </h4>
                 </div>
-                <p className="text-muted-foreground text-sm">
+                <p className="break-words text-muted-foreground text-sm">
                   {report.treatmentStrategy.clinicalTrialKeywords.length} trial
                   matching keyword
                   {report.treatmentStrategy.clinicalTrialKeywords.length === 1
@@ -200,10 +220,10 @@ export function ExecutiveSummaryTab({
       {/* Important Note */}
       <Card className="border-blue-200 bg-blue-50 dark:border-blue-900 dark:bg-blue-950">
         <CardContent className="pt-6">
-          <p className="font-semibold text-sm">
+          <p className="break-words font-semibold text-sm">
             📋 This Report is Designed for Empowerment
           </p>
-          <p className="mt-2 text-muted-foreground text-sm">
+          <p className="mt-2 break-words text-muted-foreground text-sm">
             This comprehensive analysis is meant to help you understand your
             diagnosis and treatment options in depth. It is not a substitute for
             professional medical advice. Always discuss the contents of this

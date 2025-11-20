@@ -48,7 +48,7 @@ export function ActionPlanTab({ report }: { report: SecondOpinionPayload }) {
   };
 
   return (
-    <div className="space-y-6 py-4">
+    <div className="max-w-full space-y-6 overflow-hidden py-4">
       {/* Questions for Oncologist */}
       {report.questionsForOncologist.length > 0 && (
         <SectionCard
@@ -56,8 +56,10 @@ export function ActionPlanTab({ report }: { report: SecondOpinionPayload }) {
           icon={<MessageCircleQuestionIcon className="size-5 text-blue-600" />}
         >
           <InfoCallout>
-            <p className="font-semibold">How to Use These Questions:</p>
-            <p className="mt-1">
+            <p className="break-words font-semibold">
+              How to Use These Questions:
+            </p>
+            <p className="mt-1 break-words">
               These questions are tailored to your specific situation and
               prioritized by clinical importance. Critical questions could
               affect treatment decisions immediately, while important questions
@@ -86,13 +88,17 @@ export function ActionPlanTab({ report }: { report: SecondOpinionPayload }) {
                 className="space-y-3 rounded-lg border bg-card p-4"
               >
                 <div className="flex items-start justify-between gap-4">
-                  <h4 className="flex-1 font-medium">{q.question}</h4>
+                  <h4 className="flex-1 break-words font-medium">
+                    {q.question}
+                  </h4>
                   <PriorityBadge priority={q.priority} />
                 </div>
 
                 <div className="text-muted-foreground text-sm">
-                  <span className="font-medium">Why this matters: </span>
-                  {q.context}
+                  <span className="break-words font-medium">
+                    Why this matters:{" "}
+                  </span>
+                  <span className="break-words">{q.context}</span>
                 </div>
 
                 <Button
@@ -122,8 +128,8 @@ export function ActionPlanTab({ report }: { report: SecondOpinionPayload }) {
           icon={<CheckCircle2Icon className="size-5 text-emerald-600" />}
         >
           <InfoCallout>
-            <p className="font-semibold">Taking Action:</p>
-            <p className="mt-1">
+            <p className="break-words font-semibold">Taking Action:</p>
+            <p className="mt-1 break-words">
               These are concrete steps you can take to optimize your care.
               Actions are prioritized by urgency (Immediate = within days, High
               = within 1-2 weeks, Moderate = next appointment, Routine =
@@ -153,27 +159,29 @@ export function ActionPlanTab({ report }: { report: SecondOpinionPayload }) {
           }
         >
           <div className="space-y-3 text-sm">
-            <p className="font-medium">Tips for a Productive Discussion:</p>
+            <p className="break-words font-medium">
+              Tips for a Productive Discussion:
+            </p>
             <ol className="list-decimal space-y-2 pl-5">
-              <li>
+              <li className="break-words">
                 <strong>Share this report:</strong> Bring a copy of this second
                 opinion (or share digitally) with your oncologist before or
                 during the appointment.
               </li>
-              <li>
+              <li className="break-words">
                 <strong>Start with critical questions:</strong> Address
                 high-priority questions first in case time runs short.
               </li>
-              <li>
+              <li className="break-words">
                 <strong>Take notes:</strong> Write down (or record with
                 permission) your doctor's responses to review later.
               </li>
-              <li>
+              <li className="break-words">
                 <strong>Ask for clarification:</strong> If answers are unclear,
                 ask your doctor to explain in simpler terms or provide
                 additional resources.
               </li>
-              <li>
+              <li className="break-words">
                 <strong>Request time to decide:</strong> If major treatment
                 changes are discussed, it's okay to ask for time to think or get
                 additional input.
@@ -209,15 +217,15 @@ function ActionChecklistItem({
         <div className="flex-1 space-y-2">
           <div className="flex items-start justify-between gap-4">
             <p
-              className={`font-medium ${checked ? "text-muted-foreground line-through" : ""}`}
+              className={`break-words font-medium ${checked ? "text-muted-foreground line-through" : ""}`}
             >
               {action}
             </p>
             <UrgencyBadge urgency={urgency} />
           </div>
           <p className="text-muted-foreground text-sm">
-            <span className="font-medium">Why: </span>
-            {rationale}
+            <span className="break-words font-medium">Why: </span>
+            <span className="break-words">{rationale}</span>
           </p>
         </div>
       </div>

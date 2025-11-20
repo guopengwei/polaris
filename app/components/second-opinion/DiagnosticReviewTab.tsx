@@ -26,7 +26,7 @@ export function DiagnosticReviewTab({
     assessmentVariants[report.diagnosticCertainty.assessment];
 
   return (
-    <div className="space-y-6 py-4">
+    <div className="max-w-full space-y-6 overflow-hidden py-4">
       {/* Diagnostic Certainty Assessment */}
       <SectionCard
         title="Diagnostic Certainty Assessment"
@@ -50,15 +50,17 @@ export function DiagnosticReviewTab({
         </div>
 
         <div className="space-y-2">
-          <p className="font-medium text-sm">Explanation:</p>
-          <p className="whitespace-pre-wrap text-muted-foreground text-sm leading-relaxed">
+          <p className="break-words font-medium text-sm">Explanation:</p>
+          <p className="whitespace-pre-wrap break-words text-muted-foreground text-sm leading-relaxed">
             {report.diagnosticCertainty.explanation}
           </p>
         </div>
 
         <div className="space-y-2">
-          <p className="font-medium text-sm">Diagnostic Data Quality:</p>
-          <p className="text-muted-foreground text-sm">
+          <p className="break-words font-medium text-sm">
+            Diagnostic Data Quality:
+          </p>
+          <p className="break-words text-muted-foreground text-sm">
             {report.diagnosticCertainty.diagnosticQuality}
           </p>
         </div>
@@ -71,10 +73,10 @@ export function DiagnosticReviewTab({
           icon={<FlaskConicalIcon className="size-5 text-indigo-600" />}
         >
           <InfoCallout>
-            <p className="font-semibold">
+            <p className="break-words font-semibold">
               Understanding Differential Diagnoses:
             </p>
-            <p className="mt-1">
+            <p className="mt-1 break-words">
               These are alternative conditions that could potentially explain
               your symptoms or findings. The likelihood indicates how probable
               each alternative is based on available data. Discuss these with
@@ -95,8 +97,10 @@ export function DiagnosticReviewTab({
           icon={<ClipboardCheckIcon className="size-5 text-emerald-600" />}
         >
           <InfoCallout>
-            <p className="font-semibold">Why Additional Tests Matter:</p>
-            <p className="mt-1">
+            <p className="break-words font-semibold">
+              Why Additional Tests Matter:
+            </p>
+            <p className="mt-1 break-words">
               These tests could provide additional diagnostic certainty, guide
               treatment selection, or rule out alternative diagnoses. Tests are
               prioritized by urgency. Discuss with your oncologist which tests
@@ -119,10 +123,10 @@ export function DiagnosticReviewTab({
             icon={<ClipboardCheckIcon className="size-5 text-green-600" />}
           >
             <div className="rounded-lg border-green-500 border-l-4 bg-green-50 p-4 dark:bg-green-950">
-              <p className="font-semibold text-green-900 text-sm dark:text-green-100">
+              <p className="break-words font-semibold text-green-900 text-sm dark:text-green-100">
                 ✓ Strong Diagnostic Foundation
               </p>
-              <p className="mt-2 text-green-800 text-sm dark:text-green-200">
+              <p className="mt-2 break-words text-green-800 text-sm dark:text-green-200">
                 The diagnosis appears well-established with high certainty based
                 on available data. No significant alternative diagnoses or
                 additional testing gaps were identified.

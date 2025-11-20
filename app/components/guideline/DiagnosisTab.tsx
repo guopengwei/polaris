@@ -16,7 +16,7 @@ export function DiagnosisTab({
   diagnosis: ComprehensiveDiagnosisSection;
 }) {
   return (
-    <div className="space-y-6 py-4">
+    <div className="max-w-full space-y-6 overflow-hidden py-4">
       {/* One-Line Summary */}
       <Card className="border-primary/50 bg-primary/5">
         <CardHeader>
@@ -26,7 +26,7 @@ export function DiagnosisTab({
           </CardTitle>
         </CardHeader>
         <CardContent>
-          <p className="font-medium text-lg leading-relaxed">
+          <p className="break-words font-medium text-lg leading-relaxed">
             {diagnosis.oneLineSummary}
           </p>
         </CardContent>
@@ -40,13 +40,13 @@ export function DiagnosisTab({
             <div className="space-y-2">
               <h4 className="font-semibold text-sm">T - Tumor</h4>
               <div className="space-y-2 rounded-lg border bg-card p-4">
-                <p className="text-sm">
+                <p className="break-words text-sm">
                   {diagnosis.tnmStaging.tumor.description}
                 </p>
                 <Separator />
                 <div>
                   <p className="font-medium text-xs">Visual Implication:</p>
-                  <p className="text-muted-foreground text-sm">
+                  <p className="break-words text-muted-foreground text-sm">
                     {diagnosis.tnmStaging.tumor.visualImplication}
                   </p>
                 </div>
@@ -57,13 +57,13 @@ export function DiagnosisTab({
             <div className="space-y-2">
               <h4 className="font-semibold text-sm">N - Lymph Nodes</h4>
               <div className="space-y-2 rounded-lg border bg-card p-4">
-                <p className="text-sm">
+                <p className="break-words text-sm">
                   {diagnosis.tnmStaging.nodes.description}
                 </p>
                 <Separator />
                 <div>
                   <p className="font-medium text-xs">Prognostic Implication:</p>
-                  <p className="text-muted-foreground text-sm">
+                  <p className="break-words text-muted-foreground text-sm">
                     {diagnosis.tnmStaging.nodes.prognosticImplication}
                   </p>
                 </div>
@@ -74,7 +74,7 @@ export function DiagnosisTab({
             <div className="space-y-2">
               <h4 className="font-semibold text-sm">M - Metastasis</h4>
               <div className="rounded-lg border bg-card p-4">
-                <p className="text-sm">
+                <p className="break-words text-sm">
                   {diagnosis.tnmStaging.metastasis.description}
                 </p>
               </div>
@@ -84,11 +84,11 @@ export function DiagnosisTab({
             <div className="space-y-2">
               <h4 className="font-semibold text-sm">Clinical Stage Group</h4>
               <div className="space-y-2 rounded-lg border bg-card p-4">
-                <p className="font-bold text-2xl">
+                <p className="break-words font-bold text-2xl">
                   {diagnosis.tnmStaging.clinicalStage}
                 </p>
                 <Separator />
-                <p className="text-muted-foreground text-sm">
+                <p className="break-words text-muted-foreground text-sm">
                   {diagnosis.tnmStaging.stageExplanation}
                 </p>
               </div>
