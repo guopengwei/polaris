@@ -1,6 +1,5 @@
 import type { LucideIcon } from "lucide-react";
 import {
-  HeartHandshakeIcon,
   LayoutDashboardIcon,
   MessageSquareIcon,
   UsersIcon,
@@ -11,12 +10,10 @@ import { NavLink, useMatch } from "react-router";
 import {
   Sidebar,
   SidebarContent,
-  SidebarFooter,
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
 } from "~/components/ui/sidebar";
-import { UserNav } from "~/components/user-nav";
 import { useTranslations } from "~/lib/i18n/context";
 
 type SidebarProps = ComponentProps<typeof Sidebar>;
@@ -78,7 +75,7 @@ export function CaregiverSidebar({
   patientCount = 0,
   ...props
 }: SidebarProps & { patientCount?: number }) {
-  const t = useTranslations().dashboard.sidebarCaregiver;
+  const _t = useTranslations().dashboard.sidebarCaregiver;
   const navItems = useNavItems();
   return (
     <Sidebar
@@ -86,30 +83,13 @@ export function CaregiverSidebar({
       className="group-data-[side=left]:border-border/40"
       {...props}
     >
-      <SidebarContent className="space-y-6 overflow-y-auto px-2 py-4">
+      <SidebarContent className="space-y-6 overflow-y-auto px-2 py-4 pt-6">
         <SidebarMenu className="space-y-1">
           {navItems.map((item) => (
             <SidebarNavItem key={item.to} item={item} />
           ))}
         </SidebarMenu>
-
-        <div className="mx-1 rounded-lg border border-border/60 bg-sidebar-accent/40 p-3 text-sidebar-foreground shadow-sm">
-          <div className="flex items-center gap-2">
-            <HeartHandshakeIcon className="size-4 text-primary" aria-hidden />
-            <p className="font-medium text-sm">
-              {t?.roleCard.title ?? "Support Team Role"}
-            </p>
-          </div>
-          <p className="mt-2 text-muted-foreground text-xs leading-relaxed">
-            {t?.roleCard.description ??
-              "You have access to patient health data and can communicate securely via messaging."}
-          </p>
-        </div>
       </SidebarContent>
-
-      <SidebarFooter className="border-border/40 border-t px-3 py-3">
-        <UserNav />
-      </SidebarFooter>
     </Sidebar>
   );
 }
