@@ -42,7 +42,7 @@ function attemptParse<T>(candidate: string | null | undefined): T | null {
   try {
     // First, try to parse the original string. This is the fastest path.
     return JSON.parse(candidate) as T;
-  } catch (e) {
+  } catch (_e) {
     // If parsing fails, attempt to clean up common LLM-induced errors.
     try {
       const cleaned = candidate
@@ -54,7 +54,7 @@ function attemptParse<T>(candidate: string | null | undefined): T | null {
         .replace(/\/\*[\s\S]*?\*\//g, "");
 
       return JSON.parse(cleaned) as T;
-    } catch (e2) {
+    } catch (_e2) {
       // If even the cleaned version fails, we give up.
       return null;
     }

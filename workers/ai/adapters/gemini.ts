@@ -193,10 +193,13 @@ export class GeminiAdapter {
       });
 
       if (!response.text) {
-        throw new AiResponseError("Gemini response did not include text output", {
-          status: 200,
-          retryable: false,
-        });
+        throw new AiResponseError(
+          "Gemini response did not include text output",
+          {
+            status: 200,
+            retryable: false,
+          },
+        );
       }
 
       const elapsedMs = Date.now() - startedAt;
@@ -256,7 +259,6 @@ function resolveApiKey(env: Env): string {
   }
   return value;
 }
-
 
 function toGeminiResult(
   hit: LlmCacheReadResult,
