@@ -8,12 +8,10 @@ import {
 import type { ComponentProps } from "react";
 import { NavLink, useMatch } from "react-router";
 
-import { AppLogo } from "~/components/app-logo";
 import {
   Sidebar,
   SidebarContent,
   SidebarFooter,
-  SidebarHeader,
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
@@ -88,23 +86,6 @@ export function CaregiverSidebar({
       className="group-data-[side=left]:border-border/40"
       {...props}
     >
-      <SidebarHeader className="border-border/40 border-b">
-        <div className="flex items-center gap-3 px-3 py-4">
-          <AppLogo />
-          <div className="flex flex-col text-xs">
-            <span className="font-semibold text-muted-foreground uppercase tracking-wide">
-              {t?.supportHub ?? "Support Team Hub"}
-            </span>
-            <span className="text-muted-foreground/80">
-              {(t?.patientsCountTemplate ?? "Patients ({count})").replace(
-                "{count}",
-                String(patientCount),
-              )}
-            </span>
-          </div>
-        </div>
-      </SidebarHeader>
-
       <SidebarContent className="space-y-6 overflow-y-auto px-2 py-4">
         <SidebarMenu className="space-y-1">
           {navItems.map((item) => (
