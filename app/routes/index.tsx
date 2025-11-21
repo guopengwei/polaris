@@ -12,6 +12,7 @@ import type React from "react";
 import { useId } from "react";
 import { href, Link } from "react-router";
 import { AppLogo } from "~/components/app-logo";
+import { ColorSchemeToggle } from "~/components/color-scheme-toggle";
 import { LanguageSwitcher } from "~/components/language-switcher";
 import { Badge } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
@@ -86,6 +87,7 @@ export default function LandingRoute() {
           </Link>
           <div className="flex items-center gap-3">
             <LanguageSwitcher size="sm" />
+            <ColorSchemeToggle />
             <Button asChild variant="ghost">
               <Link to={href("/auth/sign-in")}>{common.actions.signIn}</Link>
             </Button>

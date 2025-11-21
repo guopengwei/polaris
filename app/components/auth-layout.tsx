@@ -1,6 +1,7 @@
 import { ArrowLeftIcon } from "lucide-react";
 import { Link } from "react-router";
 
+import { ColorSchemeToggle } from "~/components/color-scheme-toggle";
 import { LanguageSwitcher } from "~/components/language-switcher";
 import { Button } from "~/components/ui/button";
 import { useTranslations } from "~/lib/i18n/context";
@@ -23,8 +24,9 @@ export function AuthLayout({
           <ArrowLeftIcon className="size-4" /> {common.home}
         </Link>
       </Button>
-      <div className="fixed top-4 right-4">
+      <div className="fixed top-4 right-4 flex items-center gap-2">
         <LanguageSwitcher size="sm" />
+        <ColorSchemeToggle />
       </div>
       <div className="mx-auto w-full max-w-md md:max-w-lg">
         <div className="flex flex-col gap-6">
