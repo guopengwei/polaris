@@ -64,7 +64,10 @@ import {
   TableHeader,
   TableRow,
 } from "~/components/ui/table";
-import { isTrendableBiomarker } from "~/lib/clinical/biomarkers";
+import {
+  getBiomarkerReferenceRange,
+  isTrendableBiomarker,
+} from "~/lib/clinical/biomarkers";
 import { isPatientRole } from "~/lib/constants/roles";
 import { composeBiomarkerSummary } from "~/lib/patient-insights/summaries";
 import {
@@ -455,6 +458,7 @@ function BiomarkerCardView({
     addSuffix: true,
   });
   const status = resolveThresholdStatus(
+    biomarker,
     latest.value,
     latest.referenceMin,
     latest.referenceMax,
@@ -511,7 +515,7 @@ function BiomarkerCardView({
       />
       <CardField
         label={t.card.referenceRange}
-        value={renderRange(latest.referenceMin, latest.referenceMax)}
+        value={renderRange(biomarker, latest.referenceMin, latest.referenceMax)}
       />
       <CardField
         label={t.card.date}
@@ -556,6 +560,7 @@ function BiomarkerRow({
     addSuffix: true,
   });
   const status = resolveThresholdStatus(
+    biomarker,
     latest.value,
     latest.referenceMin,
     latest.referenceMax,
@@ -605,7 +610,7 @@ function BiomarkerRow({
         </div>
       </TableCell>
       <TableCell className="text-right text-muted-foreground text-xs">
-        {renderRange(latest.referenceMin, latest.referenceMax)}
+        {renderRange(biomarker, latest.referenceMin, latest.referenceMax)}
       </TableCell>
       <TableCell className="text-muted-foreground text-xs">
         <div className="flex flex-col gap-0.5">
@@ -888,11 +893,29 @@ function categorizeBiomarker(
   return "other";
 }
 
-function renderRange(min: number | null, max: number | null) {
-  if (min == null && max == null) return "No range";
-  if (min != null && max != null) return `${min} – ${max}`;
-  if (min != null) return `≥ ${min}`;
-  return `≤ ${max}`;
+function resolveReferenceBounds(
+  biomarker: string,
+  min: number | null,
+  max: number | null,
+): { min: number | null; max: number | null } {
+  const fallback = getBiomarkerReferenceRange(biomarker);
+  return {
+    min: min ?? fallback?.min ?? null,
+    max: max ?? fallback?.max ?? null,
+  };
+}
+
+function renderRange(
+  biomarker: string,
+  min: number | null,
+  max: number | null,
+) {
+  const bounds = resolveReferenceBounds(biomarker, min, max);
+  if (bounds.min == null && bounds.max == null) return "No range";
+  if (bounds.min != null && bounds.max != null)
+    return `${bounds.min} – ${bounds.max}`;
+  if (bounds.min != null) return `≥ ${bounds.min}`;
+  return `≤ ${bounds.max}`;
 }
 
 function parseObservedAt(value: string) {
@@ -907,35 +930,39 @@ type ThresholdStatus = {
 };
 
 function resolveThresholdStatus(
+  biomarker: string,
   value: number | null,
   min: number | null,
   max: number | null,
 ): ThresholdStatus {
+  const bounds = resolveReferenceBounds(biomarker, min, max);
+  const resolvedMin = bounds.min;
+  const resolvedMax = bounds.max;
   if (value === null) {
     return {
       label: "Result recorded",
       variant: "outline",
     };
   }
-  if (min == null && max == null) {
+  if (resolvedMin == null && resolvedMax == null) {
     return {
       label: "No Range Set",
       variant: "outline",
       helper: "Reference range not provided",
     };
   }
-  if (max != null && value > max) {
+  if (resolvedMax != null && value > resolvedMax) {
     return {
       label: "Above range",
       variant: "destructive",
-      helper: `Target ≤ ${max}`,
+      helper: `Target ≤ ${resolvedMax}`,
     };
   }
-  if (min != null && value < min) {
+  if (resolvedMin != null && value < resolvedMin) {
     return {
       label: "Below range",
       variant: "secondary",
-      helper: `Target ≥ ${min}`,
+      helper: `Target ≥ ${resolvedMin}`,
     };
   }
   return {
