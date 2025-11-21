@@ -5,6 +5,7 @@ import {
   FileTextIcon,
   FlaskConicalIcon,
   LayoutDashboardIcon,
+  ListTodoIcon,
   NotebookPenIcon,
   ScaleIcon,
   SearchIcon,
@@ -52,6 +53,11 @@ function useNavItems(): NavItem[] {
       label: t?.selfReports ?? "Self Reports",
       to: href("/dashboard/self-reports"),
       icon: NotebookPenIcon,
+    },
+    {
+      label: t?.todos ?? "To Do List",
+      to: href("/todos"),
+      icon: ListTodoIcon,
     },
     {
       label: t?.timeline ?? "Timeline",

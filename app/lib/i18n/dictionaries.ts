@@ -264,6 +264,7 @@ export type TranslationDictionary = {
         overview: string;
         documents: string;
         selfReports: string;
+        todos: string;
         timeline: string;
         biomarkers: string;
         guidelines: string;
@@ -276,7 +277,12 @@ export type TranslationDictionary = {
     sidebarCaregiver?: {
       supportHub: string;
       patientsCountTemplate: string; // Patients ({count})
-      items: { overview: string; myPatients: string; messages: string };
+      items: {
+        overview: string;
+        myPatients: string;
+        todos: string;
+        messages: string;
+      };
       roleCard: { title: string; description: string };
     };
     overview: {
@@ -1895,6 +1901,7 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
           overview: "Overview",
           documents: "Document Hub",
           selfReports: "Self Reports",
+          todos: "To Do List",
           timeline: "Timeline",
           biomarkers: "Biomarkers",
           guidelines: "Guidelines",
@@ -1910,6 +1917,7 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
         items: {
           overview: "Overview",
           myPatients: "My Patients",
+          todos: "To Do List",
           messages: "Messages",
         },
         roleCard: {
@@ -3464,6 +3472,7 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
           overview: "概览",
           documents: "文件中心",
           selfReports: "自我报告",
+          todos: "待办事项",
           timeline: "时间线",
           biomarkers: "生物标志物",
           guidelines: "指南",
@@ -3476,7 +3485,12 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
       sidebarCaregiver: {
         supportHub: "支持团队中心",
         patientsCountTemplate: "患者（{count}）",
-        items: { overview: "概览", myPatients: "我的患者", messages: "消息" },
+        items: {
+          overview: "概览",
+          myPatients: "我的患者",
+          todos: "待办事项",
+          messages: "消息",
+        },
         roleCard: {
           title: "支持团队角色",
           description: "你可以访问患者健康数据，并通过消息进行安全沟通。",
@@ -5036,6 +5050,7 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
           overview: "Aperçu",
           documents: "Centre de documents",
           selfReports: "Auto‑évaluations",
+          todos: "Liste de tâches",
           timeline: "Chronologie",
           biomarkers: "Biomarqueurs",
           guidelines: "Lignes directrices",
@@ -5051,6 +5066,7 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
         items: {
           overview: "Aperçu",
           myPatients: "Mes patients",
+          todos: "Liste de tâches",
           messages: "Messages",
         },
         roleCard: {
@@ -6661,6 +6677,7 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
           overview: "Übersicht",
           documents: "Dokumenten‑Hub",
           selfReports: "Selbstberichte",
+          todos: "Aufgabenliste",
           timeline: "Zeitachse",
           biomarkers: "Biomarker",
           guidelines: "Leitlinien",
@@ -6676,6 +6693,7 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
         items: {
           overview: "Übersicht",
           myPatients: "Meine Patienten",
+          todos: "Aufgabenliste",
           messages: "Nachrichten",
         },
         roleCard: {
@@ -8273,6 +8291,7 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
           overview: "概要",
           documents: "ドキュメント",
           selfReports: "セルフレポート",
+          todos: "タスクリスト",
           timeline: "タイムライン",
           biomarkers: "バイオマーカー",
           guidelines: "ガイドライン",
@@ -8288,6 +8307,7 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
         items: {
           overview: "概要",
           myPatients: "担当患者",
+          todos: "タスクリスト",
           messages: "メッセージ",
         },
         roleCard: {

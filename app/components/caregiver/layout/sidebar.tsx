@@ -1,6 +1,7 @@
 import type { LucideIcon } from "lucide-react";
 import {
   LayoutDashboardIcon,
+  ListTodoIcon,
   MessageSquareIcon,
   UsersIcon,
 } from "lucide-react";
@@ -38,6 +39,11 @@ function useNavItems(): NavItem[] {
       label: t?.myPatients ?? "My Patients",
       to: "/dashboard/patients",
       icon: UsersIcon,
+    },
+    {
+      label: t?.todos ?? "To Do List",
+      to: "/todos",
+      icon: ListTodoIcon,
     },
     {
       label: t?.messages ?? "Messages",

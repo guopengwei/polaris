@@ -16,6 +16,12 @@ export default defineConfig({
         "mocks",
         "cloudflare-workers.ts",
       ),
+      "cloudflare:email": path.join(
+        rootDir,
+        "tests",
+        "mocks",
+        "cloudflare-email.ts",
+      ),
     },
   },
   test: {

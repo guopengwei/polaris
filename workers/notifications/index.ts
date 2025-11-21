@@ -10,6 +10,7 @@ import {
 } from "@workers/shared/queues";
 import { and, eq, isNotNull, lte } from "drizzle-orm";
 import { reminderDeliveries, reminderSchedules } from "~/lib/database/schema";
+import { processEmailNotifications } from "~/lib/jobs/process-email-notifications.server";
 import { processTodoReminders } from "~/lib/jobs/todo-reminders.server";
 import {
   calculateNextRun,
@@ -273,6 +274,13 @@ export default {
       await processTodoReminders(env);
     } catch (error) {
       console.error("[Todo Reminders] Failed to process:", error);
+    }
+
+    // Process pending email notifications from database
+    try {
+      await processEmailNotifications(env);
+    } catch (error) {
+      console.error("[Email Processor] Failed to process:", error);
     }
   },
 };
