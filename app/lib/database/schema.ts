@@ -794,6 +794,7 @@ export const deepSearchRounds = sqliteTable(
     roundNumber: integer("round_number").notNull(),
     queryUsed: text("query_used").notNull(),
     searchResults: text("search_results"),
+    rawResponse: text("raw_response"),
     findingsSummary: text("findings_summary"),
     sourceCount: integer("source_count").notNull().default(0),
     completedAt: integer("completed_at", { mode: "timestamp" }),

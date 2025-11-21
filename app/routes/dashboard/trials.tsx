@@ -32,6 +32,13 @@ import { Button } from "~/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "~/components/ui/card";
 import { Checkbox } from "~/components/ui/checkbox";
 import { Label } from "~/components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "~/components/ui/select";
 import { Separator } from "~/components/ui/separator";
 import { isPatientRole } from "~/lib/constants/roles";
 import { useTranslations } from "~/lib/i18n/context";
@@ -42,6 +49,10 @@ import {
   type TrialEligibilityStats,
   type TrialMatch,
 } from "~/lib/services/clinical-trials.server";
+import {
+  clampTrialAssessmentLimit,
+  MAX_TRIAL_ASSESSMENT_LIMIT,
+} from "~/lib/services/trial-matching/constants";
 import {
   getLatestTrialMatchingJob,
   type TrialMatchingJobSummary,
@@ -81,6 +92,13 @@ type LoaderData = {
 
 const ASSISTANT_ROUTE_ID = "routes/dashboard/layout";
 const TRIALS_ROUTE = "/dashboard/trials" as const;
+const ASSESSMENT_LIMIT_OPTIONS = [1, 2, 3, 5, 8, 10, 15, 20, 25] as const;
+const ASSESSMENT_SPEED_HINTS = [
+  { max: 2, text: "Fastest run (~15s)." },
+  { max: 5, text: "Balanced depth (~30-45s)." },
+  { max: 10, text: "Deeper review (~1 min)." },
+  { max: Number.POSITIVE_INFINITY, text: "Thorough review (~2+ min)." },
+] as const;
 
 const WIZARD_STEPS = [
   {
@@ -267,6 +285,9 @@ export default function TrialsRoute({
   const [locationFilter, setLocationFilter] = useState<string>("all");
   const [decisionFilter, setDecisionFilter] = useState<string>("all");
   const [statusFilter, setStatusFilter] = useState<string>("all");
+  const [assessmentLimit, setAssessmentLimit] = useState<number>(() =>
+    clampTrialAssessmentLimit(job?.assessmentLimit),
+  );
   const [selectedTrialIds, setSelectedTrialIds] = useState<Set<string>>(() => {
     const top = trials.at(0);
     return new Set(top ? [top.id] : []);
@@ -319,6 +340,14 @@ export default function TrialsRoute({
 
   const handleClearSelection = useCallback(() => {
     setSelectedTrialIds(new Set());
+  }, []);
+
+  const handleAssessmentLimitChange = useCallback((value: string) => {
+    const parsed = Number(value);
+    if (Number.isNaN(parsed)) {
+      return;
+    }
+    setAssessmentLimit(clampTrialAssessmentLimit(parsed));
   }, []);
 
   useEffect(() => {
@@ -424,20 +453,54 @@ export default function TrialsRoute({
             <p className="text-xs">{`Updated ${jobTiming}`}</p>
           ) : null}
         </div>
-        <matchFetcher.Form method="post" className="flex items-center gap-2">
-          <input type="hidden" name="_intent" value="start-trial-matching" />
-          <Button
-            type="submit"
-            disabled={matchingButtonDisabled}
-            aria-busy={isMatchSubmitting}
-          >
-            {isJobRunning
-              ? "Matching in progress..."
-              : job
-                ? "Re-run matching"
-                : "Start matching"}
-          </Button>
-        </matchFetcher.Form>
+        <div className="flex flex-col gap-3 md:items-end">
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-4">
+            <div className="space-y-1 text-sm">
+              <p className="font-medium text-foreground">Assessment depth</p>
+              <p className="text-muted-foreground text-xs">
+                {`We'll deeply review the first ${assessmentLimit} trials (up to ${MAX_TRIAL_ASSESSMENT_LIMIT}). ${getAssessmentHint(assessmentLimit)}`}
+              </p>
+            </div>
+            <Select
+              value={String(assessmentLimit)}
+              onValueChange={handleAssessmentLimitChange}
+              disabled={matchingButtonDisabled}
+            >
+              <SelectTrigger
+                className="w-[170px]"
+                aria-label="Assessment depth selector"
+              >
+                <SelectValue placeholder="Select depth" />
+              </SelectTrigger>
+              <SelectContent>
+                {ASSESSMENT_LIMIT_OPTIONS.map((option) => (
+                  <SelectItem key={option} value={String(option)}>
+                    {`Top ${option} trials`}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+          <matchFetcher.Form method="post" className="flex items-center gap-2">
+            <input type="hidden" name="_intent" value="start-trial-matching" />
+            <input
+              type="hidden"
+              name="assessmentLimit"
+              value={assessmentLimit}
+            />
+            <Button
+              type="submit"
+              disabled={matchingButtonDisabled}
+              aria-busy={isMatchSubmitting}
+            >
+              {isJobRunning
+                ? "Matching in progress..."
+                : job
+                  ? "Re-run matching"
+                  : "Start matching"}
+            </Button>
+          </matchFetcher.Form>
+        </div>
       </CardContent>
     </Card>
   );
@@ -1172,6 +1235,11 @@ function formatRelative(input: string) {
   } catch {
     return input;
   }
+}
+
+function getAssessmentHint(limit: number): string {
+  const hint = ASSESSMENT_SPEED_HINTS.find(({ max }) => limit <= max);
+  return hint?.text ?? "";
 }
 
 export { RouteErrorBoundary as ErrorBoundary } from "~/components/ui/error-boundary";

@@ -8,17 +8,19 @@ const deleteMock = vi.fn();
 const generateContentMock = vi.fn();
 
 vi.mock("@google/genai", () => {
+  class MockGoogleGenAI {
+    files = {
+      upload: uploadMock,
+      get: getMock,
+      delete: deleteMock,
+    };
+    models = {
+      generateContent: generateContentMock,
+    };
+  }
+
   return {
-    GoogleGenAI: vi.fn().mockImplementation(() => ({
-      files: {
-        upload: uploadMock,
-        get: getMock,
-        delete: deleteMock,
-      },
-      models: {
-        generateContent: generateContentMock,
-      },
-    })),
+    GoogleGenAI: MockGoogleGenAI,
   };
 });
 

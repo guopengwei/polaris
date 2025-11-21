@@ -1,4 +1,4 @@
-import { HistoryIcon, PlusIcon, SearchIcon } from "lucide-react";
+import { HistoryIcon, SearchIcon } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type {
   ActionFunctionArgs,
@@ -10,13 +10,14 @@ import {
   redirect,
   useFetcher,
   useLoaderData,
+  useLocation,
   useNavigate,
   useRevalidator,
 } from "react-router";
 import { toast } from "sonner";
 import { DeepSearchProgressCard } from "~/components/patient/deep-search/ProgressCard";
 import { DeepSearchReportCard } from "~/components/patient/deep-search/ReportCard";
-import { DeepSearchReportViewer } from "~/components/patient/deep-search/ReportViewer";
+import { DeepSearchReportModal } from "~/components/patient/deep-search/ReportModal";
 import { DeepSearchSearchForm } from "~/components/patient/deep-search/SearchForm";
 import { Button } from "~/components/ui/button";
 import {
@@ -275,6 +276,7 @@ export default function DeepSearchDashboardPage() {
   const { reports, activeReport, startNewSearch } =
     useLoaderData<typeof loader>();
   const fetcher = useFetcher<typeof action>();
+  const location = useLocation();
   const navigate = useNavigate();
   const revalidator = useRevalidator();
   const t = useTranslations().dashboard.deepSearch;
@@ -291,14 +293,26 @@ export default function DeepSearchDashboardPage() {
     );
   }, [historyFilter, reports]);
 
+  const selectedReportId = activeReport?.report.id ?? null;
+  const requestedReportIdParam = useMemo(() => {
+    const params = new URLSearchParams(location.search);
+    return params.get("reportId");
+  }, [location.search]);
+
   // Derive view states
   const emptyState = reports.length === 0;
   const isProgressView =
     activeReport?.report.status === "processing" ||
     activeReport?.report.status === "queued";
   const isResultsView = activeReport?.report.status === "completed";
-  const showPlaceholder = !activeReport;
+  const showPlaceholder = !activeReport || isResultsView;
   const showHistoryEmptyState = filteredReports.length === 0;
+  const shouldModalBeOpen = isResultsView && !!requestedReportIdParam;
+  const [isReportModalOpen, setIsReportModalOpen] = useState(shouldModalBeOpen);
+
+  useEffect(() => {
+    setIsReportModalOpen(shouldModalBeOpen);
+  }, [shouldModalBeOpen]);
 
   useEffect(() => {
     if (startNewSearch && searchPanelRef.current) {
@@ -308,17 +322,6 @@ export default function DeepSearchDashboardPage() {
       });
     }
   }, [startNewSearch]);
-
-  // Handler for "New Search" button
-  const handleNewSearch = () => {
-    navigate(
-      DEEP_SEARCH_ROUTE +
-        "?" +
-        DEEP_SEARCH_NEW_SEARCH_QUERY_PARAM +
-        "=" +
-        DEEP_SEARCH_NEW_SEARCH_QUERY_VALUE,
-    );
-  };
 
   // Auto-revalidate when viewing a report that's in progress
   useEffect(() => {
@@ -355,10 +358,17 @@ export default function DeepSearchDashboardPage() {
   }, [fetcher.state, fetcher.data, navigate, revalidator, t]);
 
   const handleSelectReport = (reportId: string) => {
+    const nextReport = reports.find((report) => report.id === reportId);
+    if (nextReport?.status === "completed") {
+      setIsReportModalOpen(true);
+    }
     navigate(`${DEEP_SEARCH_ROUTE}?reportId=${reportId}`);
   };
 
-  const selectedReportId = activeReport?.report.id ?? null;
+  const handleCloseModal = () => {
+    setIsReportModalOpen(false);
+    navigate(DEEP_SEARCH_ROUTE, { replace: true });
+  };
 
   const viewerProps = useMemo(() => {
     if (!activeReport) {
@@ -385,16 +395,6 @@ export default function DeepSearchDashboardPage() {
               "Run an iterative Gemini + Google Search workflow to surface fresh treatment options, clinical evidence, and citations tuned to your profile."}
           </p>
         </div>
-        {isResultsView && (
-          <Button
-            onClick={handleNewSearch}
-            size="default"
-            className="self-start lg:self-auto"
-          >
-            <PlusIcon className="mr-2 size-4" aria-hidden />
-            New Search
-          </Button>
-        )}
       </div>
 
       <div className="grid gap-6 lg:grid-cols-[360px,1fr]">
@@ -435,7 +435,7 @@ export default function DeepSearchDashboardPage() {
             <CardHeader className="space-y-3">
               <div className="flex items-center gap-2 font-medium text-muted-foreground text-sm uppercase tracking-wide">
                 <HistoryIcon className="size-4" aria-hidden />
-                <span>{t?.previousSearches.title ?? "Previous searches"}</span>
+                <span>{t?.previousSearches.title ?? "All searches"}</span>
               </div>
               <CardDescription>
                 {t?.previousSearches.description ??
@@ -501,13 +501,6 @@ export default function DeepSearchDashboardPage() {
             />
           )}
 
-          {isResultsView && (
-            <DeepSearchReportViewer
-              report={viewerProps.report}
-              citations={viewerProps.citations}
-            />
-          )}
-
           {showPlaceholder && (
             <Card className="flex min-h-[320px] flex-col items-center justify-center text-center">
               <SearchIcon
@@ -553,6 +546,17 @@ export default function DeepSearchDashboardPage() {
         {t?.reportViewer.disclaimer ??
           "Deep Search currently runs three automated research rounds. Results are not a substitute for medical advice."}
       </p>
+
+      <DeepSearchReportModal
+        open={isReportModalOpen}
+        onOpenChange={(open) => {
+          if (!open) {
+            handleCloseModal();
+          }
+        }}
+        report={viewerProps.report}
+        citations={viewerProps.citations}
+      />
     </div>
   );
 }

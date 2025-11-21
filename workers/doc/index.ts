@@ -563,7 +563,38 @@ async function persistStructuredData(
         unit: "",
       };
     });
-    await db.insert(biomarkerResults).values(rows);
+    // D1 has a relatively low parameter limit; insert in small batches to avoid
+    // "too many SQL variables" errors.
+    const BATCH_SIZE = 2;
+    for (let offset = 0; offset < rows.length; offset += BATCH_SIZE) {
+      const chunk = rows.slice(offset, offset + BATCH_SIZE);
+      try {
+        await db.insert(biomarkerResults).values(chunk);
+      } catch (error) {
+        const failure =
+          error instanceof Error ? error : new Error(String(error));
+        const causeMessage = getErrorCauseMessage(failure);
+        const constraintViolation =
+          causeMessage?.toLowerCase().includes("constraint") ?? false;
+        logger.error("Failed to persist biomarker results", {
+          error: failure.message,
+          cause: causeMessage,
+          biomarkerCount: rows.length,
+          chunkSize: chunk.length,
+          chunkOffset: offset,
+          documentId: message.documentId,
+          jobId: message.jobId,
+        });
+        throw new HttpError(
+          constraintViolation ? 400 : 500,
+          "Failed to persist biomarker results",
+          {
+            code: "biomarker_persistence_failed",
+            cause: failure,
+          },
+        );
+      }
+    }
   }
 
   await db

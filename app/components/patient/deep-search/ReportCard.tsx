@@ -1,4 +1,5 @@
 import { formatDistanceToNowStrict } from "date-fns";
+import { Button } from "~/components/ui/button";
 import {
   StatusBadge,
   type StatusBadgeProps,
@@ -40,17 +41,13 @@ export function DeepSearchReportCard({
     : "pending";
 
   return (
-    <button
-      type="button"
-      onClick={() => onSelect?.(report.id)}
+    <div
       className={cn(
-        "w-full rounded-xl border px-4 py-3 text-left transition-colors",
-        "hover:border-primary/70 hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40",
+        "w-full rounded-xl border px-4 py-3 transition-colors",
         isActive
           ? "border-primary/80 bg-primary/5"
           : "border-border/60 bg-card",
       )}
-      aria-pressed={isActive}
     >
       <div className="flex items-center justify-between gap-3">
         <StatusBadge
@@ -64,21 +61,33 @@ export function DeepSearchReportCard({
       <p className="mt-2 line-clamp-2 font-medium text-foreground text-sm">
         {report.userQuery}
       </p>
-      <div className="mt-3 flex items-center justify-between text-muted-foreground text-xs">
-        <span>
-          {report.citationCount} {t?.reportCard?.citationsLabel ?? "citations"}
-        </span>
-        <span>
-          {report.status === "completed"
-            ? (t?.reportCard?.readyLabel ?? "Report ready")
-            : (
-                t?.reportCard?.roundProgressTemplate ??
-                "Round progress {done} / {total}"
-              )
-                .replace("{done}", String(Math.min(report.totalRounds, 3)))
-                .replace("{total}", "3")}
-        </span>
+      <div className="mt-3 flex items-center justify-between gap-2">
+        <div className="flex items-center gap-3 text-muted-foreground text-xs">
+          <span>
+            {report.citationCount}{" "}
+            {t?.reportCard?.citationsLabel ?? "citations"}
+          </span>
+          <span>
+            {report.status === "completed"
+              ? (t?.reportCard?.readyLabel ?? "Report ready")
+              : (
+                  t?.reportCard?.roundProgressTemplate ??
+                  "Round progress {done} / {total}"
+                )
+                  .replace("{done}", String(Math.min(report.totalRounds, 3)))
+                  .replace("{total}", "3")}
+          </span>
+        </div>
+        {report.status === "completed" && (
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={() => onSelect?.(report.id)}
+          >
+            View
+          </Button>
+        )}
       </div>
-    </button>
+    </div>
   );
 }
