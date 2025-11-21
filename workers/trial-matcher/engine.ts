@@ -712,13 +712,11 @@ Assess eligibility and return ONLY a JSON object:
     url.searchParams.set(
       "fields",
       [
-        "NCTId",
-        "BriefTitle",
-        "OfficialTitle",
-        "Condition",
-        "OverallStatus",
-        "EligibilityCriteria",
-        "LocationFacility",
+        "protocolSection.identificationModule",
+        "protocolSection.statusModule",
+        "protocolSection.eligibilityModule",
+        "protocolSection.contactsLocationsModule",
+        "protocolSection.conditionsModule",
       ].join(","),
     );
     if (cond) {
