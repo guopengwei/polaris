@@ -1,7 +1,5 @@
 import { memo } from "react";
 import { Breadcrumbs } from "~/components/admin/layout/breadcrumbs";
-import { ColorSchemeToggle } from "~/components/color-scheme-toggle";
-import { LanguageSwitcher } from "~/components/language-switcher";
 import { Separator } from "~/components/ui/separator";
 import { SidebarTrigger } from "~/components/ui/sidebar";
 
@@ -13,10 +11,6 @@ export const CaregiverHeader = memo(function CaregiverHeader() {
           <SidebarTrigger className="-ml-1.5 sm:-ml-0" />
           <Separator orientation="vertical" className="hidden h-5 sm:block" />
           <Breadcrumbs />
-        </div>
-        <div className="flex items-center gap-2">
-          <ColorSchemeToggle />
-          <LanguageSwitcher size="sm" />
         </div>
       </div>
     </header>

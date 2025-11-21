@@ -3,8 +3,6 @@ import type { ReactNode } from "react";
 import { memo } from "react";
 import { Link } from "react-router";
 import { Breadcrumbs } from "~/components/admin/layout/breadcrumbs";
-import { ColorSchemeToggle } from "~/components/color-scheme-toggle";
-import { LanguageSwitcher } from "~/components/language-switcher";
 import { Button } from "~/components/ui/button";
 import { Separator } from "~/components/ui/separator";
 import { SidebarTrigger } from "~/components/ui/sidebar";
@@ -51,8 +49,6 @@ export const PatientHeader = memo(function PatientHeader({
               assistantPrompts={assistantPrompts}
               assistantResponses={assistantResponses}
             />
-            <ColorSchemeToggle />
-            <LanguageSwitcher size="sm" />
           </div>
         </div>
 

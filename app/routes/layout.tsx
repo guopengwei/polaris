@@ -2,6 +2,7 @@ import { CircleFadingPlusIcon } from "lucide-react";
 import { href, Link, Outlet, redirect } from "react-router";
 import { AppLogo } from "~/components/app-logo";
 import { ColorSchemeToggle } from "~/components/color-scheme-toggle";
+import { LanguageSwitcher } from "~/components/language-switcher";
 import { QueryClientProviderWrapper } from "~/components/providers/query-client-provider";
 import { Button } from "~/components/ui/button";
 import { PageTransition } from "~/components/ui/page-transition";
@@ -38,6 +39,7 @@ export default function AuthenticatedLayout(_: Route.ComponentProps) {
                 </Link>
               </Button>
               <ColorSchemeToggle />
+              <LanguageSwitcher size="sm" />
               <UserNav />
             </div>
           </div>
