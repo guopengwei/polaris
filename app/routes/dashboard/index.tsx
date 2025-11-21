@@ -396,7 +396,7 @@ function TodoPanel({ todos }: { todos: PatientOverviewData["todos"] }) {
           <CoachState
             title="No tasks yet"
             description="Create your first task to keep track of important actions."
-            action={{ label: todosT.addTask, to: href("/todos") }}
+            action={{ label: todosT.addTask, to: href("/dashboard/todos") }}
           />
         ) : (
           <ul className="space-y-2">
@@ -457,7 +457,7 @@ function TodoPanel({ todos }: { todos: PatientOverviewData["todos"] }) {
             className="min-h-10 w-full"
             asChild
           >
-            <Link to={href("/todos")} prefetch="intent">
+            <Link to={href("/dashboard/todos")} prefetch="intent">
               View all tasks
             </Link>
           </Button>

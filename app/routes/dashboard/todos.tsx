@@ -169,7 +169,7 @@ export async function action({ request, context: _context }: Route.ActionArgs) {
           category: (submission.value.category || "other").replace("_", " "),
           notes: submission.value.notes || undefined,
           createdByName: currentUser.name,
-          todosUrl: `${appEnv.APP_BASE_URL}/todos`,
+          todosUrl: `${appEnv.APP_BASE_URL}/dashboard/todos`,
           todoId,
         };
 
@@ -228,25 +228,25 @@ export default function TodosRoute({
   const category = searchParams.get("category") || undefined;
 
   // Filter todos based on current filter
-  const filteredTodos = todos.filter((t) => {
+  const filteredTodos = todos.filter((todoItem: SelectTodo) => {
     // Apply completion filter
     switch (filter) {
       case "completed":
-        if (!t.completed) return false;
+        if (!todoItem.completed) return false;
         break;
       case "overdue":
       case "today":
       case "week":
-        if (t.completed) return false;
+        if (todoItem.completed) return false;
         break;
     }
 
     // Apply date filter
-    if (t.dueDate) {
+    if (todoItem.dueDate) {
       const dueDate =
-        t.dueDate instanceof Date
-          ? t.dueDate
-          : new Date(Number(t.dueDate) * 1000);
+        todoItem.dueDate instanceof Date
+          ? todoItem.dueDate
+          : new Date(Number(todoItem.dueDate) * 1000);
       switch (filter) {
         case "overdue":
           if (!isPast(dueDate)) return false;
@@ -269,10 +269,10 @@ export default function TodosRoute({
     }
 
     // Apply priority filter
-    if (priority && t.priority !== priority) return false;
+    if (priority && todoItem.priority !== priority) return false;
 
     // Apply category filter
-    if (category && t.category !== category) return false;
+    if (category && todoItem.category !== category) return false;
 
     return true;
   });

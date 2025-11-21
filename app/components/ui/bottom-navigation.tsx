@@ -5,6 +5,7 @@ import {
   HomeIcon,
   CalendarIcon,
   SparklesIcon,
+  ListTodoIcon,
 } from "lucide-react";
 import { cn } from "~/lib/utils";
 
@@ -33,6 +34,12 @@ const NAV_ITEMS: NavItem[] = [
     icon: FileTextIcon,
     href: "/dashboard/documents",
     match: "/dashboard/documents",
+  },
+  {
+    label: "To Do",
+    icon: ListTodoIcon,
+    href: "/dashboard/todos",
+    match: "/dashboard/todos",
   },
   {
     label: "Timeline",

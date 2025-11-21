@@ -67,6 +67,12 @@ export const meta: Route.MetaFunction = () => {
   ];
 };
 
+export async function loader() {
+  // Force React Router data fetching lifecycle to ensure proper hydration
+  // This prevents blank page issues when navigating from other routes
+  return null;
+}
+
 export default function LandingRoute() {
   const howItWorksId = useId();
   const { landing, common } = useTranslations();
@@ -86,8 +92,8 @@ export default function LandingRoute() {
             <AppLogo />
           </Link>
           <div className="flex items-center gap-3">
-            <LanguageSwitcher size="sm" />
             <ColorSchemeToggle />
+            <LanguageSwitcher size="sm" />
             <Button asChild variant="ghost">
               <Link to={href("/auth/sign-in")}>{common.actions.signIn}</Link>
             </Button>

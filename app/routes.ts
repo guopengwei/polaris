@@ -11,8 +11,6 @@ export default [
 
   // User routes
   layout("routes/layout.tsx", [
-    route("todos", "routes/todos.tsx"),
-
     ...prefix("dashboard", [
       layout("routes/dashboard/layout.tsx", [
         index("routes/dashboard/index.tsx"),
@@ -34,6 +32,7 @@ export default [
         route("timeline", "routes/dashboard/timeline.tsx"),
         route("biomarkers", "routes/dashboard/biomarkers.tsx"),
         route("self-reports", "routes/dashboard/self-reports.tsx"),
+        route("todos", "routes/dashboard/todos.tsx"),
       ]),
     ]),
 

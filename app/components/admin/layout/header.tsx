@@ -1,4 +1,5 @@
 import { ColorSchemeToggle } from "~/components/color-scheme-toggle";
+import { LanguageSwitcher } from "~/components/language-switcher";
 import { Separator } from "~/components/ui/separator";
 import { SidebarTrigger } from "~/components/ui/sidebar";
 import { Breadcrumbs } from "./breadcrumbs";
@@ -12,7 +13,10 @@ export function AppHeader() {
           <Separator orientation="vertical" className="!h-4 mr-3.5 ml-2" />
           <Breadcrumbs />
         </div>
-        <ColorSchemeToggle />
+        <div className="flex items-center gap-2">
+          <ColorSchemeToggle />
+          <LanguageSwitcher size="sm" />
+        </div>
       </div>
     </header>
   );

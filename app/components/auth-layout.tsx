@@ -25,8 +25,8 @@ export function AuthLayout({
         </Link>
       </Button>
       <div className="fixed top-4 right-4 flex items-center gap-2">
-        <LanguageSwitcher size="sm" />
         <ColorSchemeToggle />
+        <LanguageSwitcher size="sm" />
       </div>
       <div className="mx-auto w-full max-w-md md:max-w-lg">
         <div className="flex flex-col gap-6">
