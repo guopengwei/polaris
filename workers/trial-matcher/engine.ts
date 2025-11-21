@@ -670,7 +670,8 @@ Assess eligibility and return ONLY a JSON object:
     for (const biomarker of searchTerms.biomarkers.slice(0, 4)) {
       urls.add(
         this.buildCtgovUrl({
-          term: `${biomarker} ${searchTerms.condition}`,
+          cond: searchTerms.condition,
+          term: biomarker,
           pageSize: 25,
         }),
       );
@@ -679,6 +680,7 @@ Assess eligibility and return ONLY a JSON object:
     for (const mutation of searchTerms.mutationKeywords.slice(0, 4)) {
       urls.add(
         this.buildCtgovUrl({
+          cond: searchTerms.condition,
           term: mutation,
           pageSize: 25,
         }),
@@ -688,7 +690,8 @@ Assess eligibility and return ONLY a JSON object:
     for (const keyword of searchTerms.keywords.slice(0, 4)) {
       urls.add(
         this.buildCtgovUrl({
-          term: `${keyword} ${searchTerms.condition}`,
+          cond: searchTerms.condition,
+          term: keyword,
           pageSize: 25,
         }),
       );
@@ -720,12 +723,11 @@ Assess eligibility and return ONLY a JSON object:
       ].join(","),
     );
     if (cond) {
-      url.searchParams.append("query.cond", cond);
+      url.searchParams.set("query.cond", cond);
     }
     if (term) {
-      url.searchParams.append("query.term", term);
+      url.searchParams.set("query.term", term);
     }
-    url.searchParams.append("query.term", "cancer");
     return url.toString();
   }
 
