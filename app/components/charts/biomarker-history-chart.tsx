@@ -4,6 +4,7 @@ import {
   type DotProps,
   Line,
   LineChart,
+  ReferenceArea,
   ReferenceLine,
   ResponsiveContainer,
   Tooltip,
@@ -110,21 +111,25 @@ export function BiomarkerHistoryChart({
     const { cx, cy } = props;
     const payload = props as unknown as { isAbnormal?: boolean };
     const isAbnormal = payload.isAbnormal;
+    const className = isAbnormal ? "text-destructive" : "text-primary";
 
     return (
       <circle
         cx={cx}
         cy={cy}
         r={4}
-        fill={isAbnormal ? "hsl(var(--destructive))" : "var(--background)"}
-        stroke={isAbnormal ? "hsl(var(--destructive))" : "var(--primary)"}
+        className={className}
+        stroke="currentColor"
         strokeWidth={2}
+        fill={isAbnormal ? "currentColor" : "transparent"}
       />
     );
   };
 
   // Determine if any values are abnormal to change line color
   const hasAbnormalValues = chartData.some((d) => d.isAbnormal);
+
+  const lineClassName = hasAbnormalValues ? "text-destructive" : "text-primary";
 
   return (
     <div className="h-[300px] w-full">
@@ -145,7 +150,9 @@ export function BiomarkerHistoryChart({
           <YAxis
             domain={[domainMin - padding, domainMax + padding]}
             tick={{ fontSize: 12, fill: "var(--muted-foreground)" }}
-            tickFormatter={(val) => val.toFixed(1)}
+            tickFormatter={(val) =>
+              Math.abs(val) >= 100 ? Math.round(val).toString() : val.toFixed(1)
+            }
             width={40}
           />
           <Tooltip
@@ -175,45 +182,51 @@ export function BiomarkerHistoryChart({
               return null;
             }}
           />
+          {resolvedReferenceRange?.min != null &&
+            resolvedReferenceRange?.max != null && (
+              <ReferenceArea
+                y1={resolvedReferenceRange.min}
+                y2={resolvedReferenceRange.max}
+                fill="currentColor"
+                fillOpacity={0.2}
+                strokeOpacity={0}
+                className="text-muted-foreground"
+                label={{
+                  value: "Reference range",
+                  position: "insideLeft",
+                  fontSize: 10,
+                }}
+              />
+            )}
           {resolvedReferenceRange?.min != null && (
             <ReferenceLine
               y={resolvedReferenceRange.min}
-              stroke="var(--muted-foreground)"
+              stroke="currentColor"
               strokeDasharray="3 3"
-              label={{
-                value: "Min",
-                position: "insideBottomLeft",
-                fill: "var(--muted-foreground)",
-                fontSize: 10,
-              }}
+              className="text-muted-foreground"
             />
           )}
           {resolvedReferenceRange?.max != null && (
             <ReferenceLine
               y={resolvedReferenceRange.max}
-              stroke="var(--muted-foreground)"
+              stroke="currentColor"
               strokeDasharray="3 3"
-              label={{
-                value: "Max",
-                position: "insideTopLeft",
-                fill: "var(--muted-foreground)",
-                fontSize: 10,
-              }}
+              className="text-muted-foreground"
             />
           )}
           <Line
             type="monotone"
             dataKey="value"
-            stroke={
-              hasAbnormalValues ? "hsl(var(--destructive))" : "var(--primary)"
-            }
+            stroke="currentColor"
             strokeWidth={2}
+            className={lineClassName}
+            connectNulls
             dot={renderDot as never}
             activeDot={{
               r: 6,
-              fill: hasAbnormalValues
-                ? "hsl(var(--destructive))"
-                : "var(--primary)",
+              className: lineClassName,
+              stroke: "currentColor",
+              fill: "currentColor",
             }}
           />
         </LineChart>

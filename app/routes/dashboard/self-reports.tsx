@@ -94,6 +94,17 @@ type DashboardLayoutLoaderData = {
   } | null;
 };
 
+const SELF_REPORT_CATEGORY_PRESETS = [
+  "symptom",
+  "mood",
+  "medication",
+  "treatment",
+  "sleep",
+  "energy",
+] as const;
+
+type SelfReportCategoryPreset = (typeof SELF_REPORT_CATEGORY_PRESETS)[number];
+
 export const meta: Route.MetaFunction = () => [{ title: "Self reports" }];
 
 export const handle = {
@@ -349,6 +360,8 @@ function SelfReportEntryDialog() {
   const [open, setOpen] = useState(false);
   const [liveMessage, setLiveMessage] = useState<string | null>(null);
   const isSubmitting = fetcher.state !== "idle";
+  const categoryPresetLabel = t.dialog.form.categorySuggestionsLabel;
+  const categoryPresetOptions = t.dialog.form.categorySuggestions;
 
   const [form, fields] = useForm<
     SelfReportEntryInput,
@@ -366,6 +379,22 @@ function SelfReportEntryDialog() {
     },
     lastResult: fetcher.data?.submission,
   });
+
+  const handleCategoryPresetSelect = (preset: SelfReportCategoryPreset) => {
+    if (typeof document === "undefined") {
+      return;
+    }
+    const input = document.getElementById(
+      fields.category.id,
+    ) as HTMLInputElement | null;
+    if (!input) {
+      return;
+    }
+    const nextValue = categoryPresetOptions[preset] ?? capitalize(preset);
+    input.value = nextValue;
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+    input.focus();
+  };
 
   useEffect(() => {
     if (fetcher.state !== "idle" || !fetcher.data) {
@@ -432,6 +461,30 @@ function SelfReportEntryDialog() {
                 {...getInputProps(fields.category, { type: "text" })}
               />
               <ErrorList errors={fields.category.errors} />
+              <div className="space-y-1">
+                <p className="text-muted-foreground text-xs">
+                  {categoryPresetLabel}
+                </p>
+                <div className="flex flex-wrap gap-2">
+                  {SELF_REPORT_CATEGORY_PRESETS.map((preset) => {
+                    const label =
+                      categoryPresetOptions[preset] ?? capitalize(preset);
+                    return (
+                      <Button
+                        key={preset}
+                        type="button"
+                        size="sm"
+                        variant="outline"
+                        className="h-7 rounded-full px-3 text-xs"
+                        disabled={isSubmitting}
+                        onClick={() => handleCategoryPresetSelect(preset)}
+                      >
+                        {label}
+                      </Button>
+                    );
+                  })}
+                </div>
+              </div>
             </div>
             <div className="space-y-2">
               <Label htmlFor={fields.recordedAt.id}>

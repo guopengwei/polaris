@@ -769,6 +769,8 @@ export type TranslationDictionary = {
         form: {
           categoryLabel: string;
           categoryPlaceholder: string;
+          categorySuggestionsLabel: string;
+          categorySuggestions: Record<string, string>;
           recordedLabel: string;
           symptomLabel: string;
           symptomPlaceholder: string;
@@ -2450,6 +2452,15 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
           form: {
             categoryLabel: "Category",
             categoryPlaceholder: "e.g. symptom, mood",
+            categorySuggestionsLabel: "Suggested categories",
+            categorySuggestions: {
+              symptom: "Symptom",
+              mood: "Mood",
+              medication: "Medication",
+              treatment: "Treatment",
+              sleep: "Sleep",
+              energy: "Energy",
+            },
             recordedLabel: "Recorded on",
             symptomLabel: "Symptom (optional)",
             symptomPlaceholder: "What changed?",
@@ -3986,6 +3997,15 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
           form: {
             categoryLabel: "Category",
             categoryPlaceholder: "e.g. symptom, mood",
+            categorySuggestionsLabel: "Suggested categories",
+            categorySuggestions: {
+              symptom: "Symptom",
+              mood: "Mood",
+              medication: "Medication",
+              treatment: "Treatment",
+              sleep: "Sleep",
+              energy: "Energy",
+            },
             recordedLabel: "Recorded on",
             symptomLabel: "Symptom (optional)",
             symptomPlaceholder: "What changed?",
@@ -5578,6 +5598,15 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
           form: {
             categoryLabel: "Category",
             categoryPlaceholder: "e.g. symptom, mood",
+            categorySuggestionsLabel: "Suggested categories",
+            categorySuggestions: {
+              symptom: "Symptom",
+              mood: "Mood",
+              medication: "Medication",
+              treatment: "Treatment",
+              sleep: "Sleep",
+              energy: "Energy",
+            },
             recordedLabel: "Recorded on",
             symptomLabel: "Symptom (optional)",
             symptomPlaceholder: "What changed?",
@@ -7194,6 +7223,15 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
           form: {
             categoryLabel: "Category",
             categoryPlaceholder: "e.g. symptom, mood",
+            categorySuggestionsLabel: "Suggested categories",
+            categorySuggestions: {
+              symptom: "Symptom",
+              mood: "Mood",
+              medication: "Medication",
+              treatment: "Treatment",
+              sleep: "Sleep",
+              energy: "Energy",
+            },
             recordedLabel: "Recorded on",
             symptomLabel: "Symptom (optional)",
             symptomPlaceholder: "What changed?",
@@ -8790,6 +8828,15 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
           form: {
             categoryLabel: "Category",
             categoryPlaceholder: "e.g. symptom, mood",
+            categorySuggestionsLabel: "Suggested categories",
+            categorySuggestions: {
+              symptom: "Symptom",
+              mood: "Mood",
+              medication: "Medication",
+              treatment: "Treatment",
+              sleep: "Sleep",
+              energy: "Energy",
+            },
             recordedLabel: "Recorded on",
             symptomLabel: "Symptom (optional)",
             symptomPlaceholder: "What changed?",
@@ -10300,6 +10347,15 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
           form: {
             categoryLabel: "Category",
             categoryPlaceholder: "e.g. symptom, mood",
+            categorySuggestionsLabel: "Suggested categories",
+            categorySuggestions: {
+              symptom: "Symptom",
+              mood: "Mood",
+              medication: "Medication",
+              treatment: "Treatment",
+              sleep: "Sleep",
+              energy: "Energy",
+            },
             recordedLabel: "Recorded on",
             symptomLabel: "Symptom (optional)",
             symptomPlaceholder: "What changed?",
@@ -11833,6 +11889,15 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
           form: {
             categoryLabel: "Category",
             categoryPlaceholder: "e.g. symptom, mood",
+            categorySuggestionsLabel: "Suggested categories",
+            categorySuggestions: {
+              symptom: "Symptom",
+              mood: "Mood",
+              medication: "Medication",
+              treatment: "Treatment",
+              sleep: "Sleep",
+              energy: "Energy",
+            },
             recordedLabel: "Recorded on",
             symptomLabel: "Symptom (optional)",
             symptomPlaceholder: "What changed?",
@@ -13282,6 +13347,15 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
           form: {
             categoryLabel: "Category",
             categoryPlaceholder: "e.g. symptom, mood",
+            categorySuggestionsLabel: "Suggested categories",
+            categorySuggestions: {
+              symptom: "Symptom",
+              mood: "Mood",
+              medication: "Medication",
+              treatment: "Treatment",
+              sleep: "Sleep",
+              energy: "Energy",
+            },
             recordedLabel: "Recorded on",
             symptomLabel: "Symptom (optional)",
             symptomPlaceholder: "What changed?",
@@ -14709,6 +14783,15 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
           form: {
             categoryLabel: "Category",
             categoryPlaceholder: "e.g. symptom, mood",
+            categorySuggestionsLabel: "Suggested categories",
+            categorySuggestions: {
+              symptom: "Symptom",
+              mood: "Mood",
+              medication: "Medication",
+              treatment: "Treatment",
+              sleep: "Sleep",
+              energy: "Energy",
+            },
             recordedLabel: "Recorded on",
             symptomLabel: "Symptom (optional)",
             symptomPlaceholder: "What changed?",
@@ -16161,6 +16244,15 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
           form: {
             categoryLabel: "Category",
             categoryPlaceholder: "e.g. symptom, mood",
+            categorySuggestionsLabel: "Suggested categories",
+            categorySuggestions: {
+              symptom: "Symptom",
+              mood: "Mood",
+              medication: "Medication",
+              treatment: "Treatment",
+              sleep: "Sleep",
+              energy: "Energy",
+            },
             recordedLabel: "Recorded on",
             symptomLabel: "Symptom (optional)",
             symptomPlaceholder: "What changed?",
@@ -17466,6 +17558,15 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
           form: {
             categoryLabel: "Category",
             categoryPlaceholder: "e.g. symptom, mood",
+            categorySuggestionsLabel: "Suggested categories",
+            categorySuggestions: {
+              symptom: "Symptom",
+              mood: "Mood",
+              medication: "Medication",
+              treatment: "Treatment",
+              sleep: "Sleep",
+              energy: "Energy",
+            },
             recordedLabel: "Recorded on",
             symptomLabel: "Symptom (optional)",
             symptomPlaceholder: "What changed?",
