@@ -221,6 +221,7 @@ const WORKER_SECRETS = {
     "GOOGLE_CLIENT_SECRET",
     "GEMINI_API_KEY",
     "LLM_CACHE_ENCRYPTION_KEYS",
+    "RESEND_API_KEY",
   ],
   "wrangler.analytics-cost.jsonc": [
     "ANALYTICS_API_TOKEN",
