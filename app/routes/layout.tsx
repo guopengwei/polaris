@@ -33,7 +33,7 @@ export default function AuthenticatedLayout(_: Route.ComponentProps) {
             </Link>
             <div className="flex items-center gap-4">
               <Button variant="ghost" size="icon" asChild>
-                <Link to="/todos">
+                <Link to="/dashboard/todos">
                   <CircleFadingPlusIcon />
                 </Link>
               </Button>

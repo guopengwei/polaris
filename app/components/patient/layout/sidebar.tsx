@@ -56,7 +56,7 @@ function useNavItems(): NavItem[] {
     },
     {
       label: t?.todos ?? "To Do List",
-      to: href("/todos"),
+      to: href("/dashboard/todos"),
       icon: ListTodoIcon,
     },
     {

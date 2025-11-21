@@ -51,8 +51,8 @@ export const PatientHeader = memo(function PatientHeader({
               assistantPrompts={assistantPrompts}
               assistantResponses={assistantResponses}
             />
-            <LanguageSwitcher size="sm" />
             <ColorSchemeToggle />
+            <LanguageSwitcher size="sm" />
           </div>
         </div>
 

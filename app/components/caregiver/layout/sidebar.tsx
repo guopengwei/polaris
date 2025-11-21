@@ -42,7 +42,7 @@ function useNavItems(): NavItem[] {
     },
     {
       label: t?.todos ?? "To Do List",
-      to: "/todos",
+      to: "/dashboard/todos",
       icon: ListTodoIcon,
     },
     {

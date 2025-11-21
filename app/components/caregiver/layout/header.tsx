@@ -15,8 +15,8 @@ export const CaregiverHeader = memo(function CaregiverHeader() {
           <Breadcrumbs />
         </div>
         <div className="flex items-center gap-2">
-          <LanguageSwitcher size="sm" />
           <ColorSchemeToggle />
+          <LanguageSwitcher size="sm" />
         </div>
       </div>
     </header>
