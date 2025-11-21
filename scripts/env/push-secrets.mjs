@@ -203,6 +203,7 @@ const WORKER_SECRETS = {
     "GEMINI_API_KEY",
     "LLM_CACHE_ENCRYPTION_KEYS",
     "API_AUTH_TOKEN",
+    "RESEND_API_KEY",
   ],
   "wrangler.api.jsonc": [
     "BETTER_AUTH_SECRET",
