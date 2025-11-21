@@ -67,18 +67,6 @@
     { "binding": "DEEP_SEARCH_SERVICE", "service": "polaris-deep-search" }
   ],
 
-  // Email Routing configuration for sending transactional emails
-  // Docs: https://developers.cloudflare.com/email-routing/email-workers/send-email-workers/
-  "send_email": [
-    {
-      "name": "SEND_EMAIL"
-      // Optional: Restrict to specific destination addresses
-      // "destination_address": "user@example.com"
-      // Or allow multiple destinations:
-      // "allowed_destination_addresses": ["user1@example.com", "user2@example.com"]
-    }
-  ],
-
   // Cloudflare Queues configuration.
   "queues": {
     "producers": [

@@ -886,6 +886,33 @@ export type TranslationDictionary = {
           selectAtLeastOne: string;
         };
       };
+      detailModal: {
+        title: string;
+        viewOnCtGov: string;
+        close: string;
+        sections: {
+          overview: string;
+          eligibility: string;
+          criteria: string;
+          missingInfo: string;
+        };
+        labels: {
+          nctId: string;
+          title: string;
+          status: string;
+          phase: string;
+          location: string;
+          sponsor: string;
+          decision: string;
+          rationale: string;
+          matchLevel: string;
+          score: string;
+          matchedOn: string;
+          source: string;
+          none: string;
+          notSpecified: string;
+        };
+      };
     };
     biomarkers?: {
       breadcrumb: string;
@@ -2594,12 +2621,39 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
           summaryPreview: "Summary preview",
           readyBadge: "Ready to share",
           placeholder:
-            "Select trials and choose “Copy summary” to generate a shareable briefing.",
+            'Select trials and choose "Copy summary" to generate a shareable briefing.',
           toasts: {
             copied: "Summary copied to clipboard.",
             readyTitle: "Summary ready",
             readyDescription: "Copy manually from the preview below.",
             selectAtLeastOne: "Select at least one trial to include.",
+          },
+        },
+        detailModal: {
+          title: "Trial Details",
+          viewOnCtGov: "View on ClinicalTrials.gov",
+          close: "Close",
+          sections: {
+            overview: "Overview",
+            eligibility: "Eligibility Assessment",
+            criteria: "Matched Criteria",
+            missingInfo: "Missing Information",
+          },
+          labels: {
+            nctId: "NCT ID",
+            title: "Title",
+            status: "Status",
+            phase: "Phase",
+            location: "Location",
+            sponsor: "Sponsor",
+            decision: "Decision",
+            rationale: "Rationale",
+            matchLevel: "Match Level",
+            score: "Score",
+            matchedOn: "Matched on",
+            source: "Source",
+            none: "None",
+            notSpecified: "Not specified",
           },
         },
       },
@@ -4151,6 +4205,33 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
             readyTitle: "Summary ready",
             readyDescription: "Copy manually from the preview below.",
             selectAtLeastOne: "Select at least one trial to include.",
+          },
+        },
+        detailModal: {
+          title: "Trial Details",
+          viewOnCtGov: "View on ClinicalTrials.gov",
+          close: "Close",
+          sections: {
+            overview: "Overview",
+            eligibility: "Eligibility Assessment",
+            criteria: "Matched Criteria",
+            missingInfo: "Missing Information",
+          },
+          labels: {
+            nctId: "NCT ID",
+            title: "Title",
+            status: "Status",
+            phase: "Phase",
+            location: "Location",
+            sponsor: "Sponsor",
+            decision: "Decision",
+            rationale: "Rationale",
+            matchLevel: "Match Level",
+            score: "Score",
+            matchedOn: "Matched on",
+            source: "Source",
+            none: "None",
+            notSpecified: "Not specified",
           },
         },
       },
@@ -5748,12 +5829,39 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
           summaryPreview: "Summary preview",
           readyBadge: "Ready to share",
           placeholder:
-            "Select trials and choose “Copy summary” to generate a shareable briefing.",
+            'Select trials and choose "Copy summary" to generate a shareable briefing.',
           toasts: {
             copied: "Summary copied to clipboard.",
             readyTitle: "Summary ready",
             readyDescription: "Copy manually from the preview below.",
             selectAtLeastOne: "Select at least one trial to include.",
+          },
+        },
+        detailModal: {
+          title: "Trial Details",
+          viewOnCtGov: "View on ClinicalTrials.gov",
+          close: "Close",
+          sections: {
+            overview: "Overview",
+            eligibility: "Eligibility Assessment",
+            criteria: "Matched Criteria",
+            missingInfo: "Missing Information",
+          },
+          labels: {
+            nctId: "NCT ID",
+            title: "Title",
+            status: "Status",
+            phase: "Phase",
+            location: "Location",
+            sponsor: "Sponsor",
+            decision: "Decision",
+            rationale: "Rationale",
+            matchLevel: "Match Level",
+            score: "Score",
+            matchedOn: "Matched on",
+            source: "Source",
+            none: "None",
+            notSpecified: "Not specified",
           },
         },
       },
@@ -7383,6 +7491,33 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
             selectAtLeastOne: "Select at least one trial to include.",
           },
         },
+        detailModal: {
+          title: "Trial Details",
+          viewOnCtGov: "View on ClinicalTrials.gov",
+          close: "Close",
+          sections: {
+            overview: "Overview",
+            eligibility: "Eligibility Assessment",
+            criteria: "Matched Criteria",
+            missingInfo: "Missing Information",
+          },
+          labels: {
+            nctId: "NCT ID",
+            title: "Title",
+            status: "Status",
+            phase: "Phase",
+            location: "Location",
+            sponsor: "Sponsor",
+            decision: "Decision",
+            rationale: "Rationale",
+            matchLevel: "Match Level",
+            score: "Score",
+            matchedOn: "Matched on",
+            source: "Source",
+            none: "None",
+            notSpecified: "Not specified",
+          },
+        },
       },
       guidelines: {
         breadcrumb: "Leitlinien",
@@ -8990,6 +9125,33 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
             selectAtLeastOne: "Select at least one trial to include.",
           },
         },
+        detailModal: {
+          title: "Trial Details",
+          viewOnCtGov: "View on ClinicalTrials.gov",
+          close: "Close",
+          sections: {
+            overview: "Overview",
+            eligibility: "Eligibility Assessment",
+            criteria: "Matched Criteria",
+            missingInfo: "Missing Information",
+          },
+          labels: {
+            nctId: "NCT ID",
+            title: "Title",
+            status: "Status",
+            phase: "Phase",
+            location: "Location",
+            sponsor: "Sponsor",
+            decision: "Decision",
+            rationale: "Rationale",
+            matchLevel: "Match Level",
+            score: "Score",
+            matchedOn: "Matched on",
+            source: "Source",
+            none: "None",
+            notSpecified: "Not specified",
+          },
+        },
       },
       guidelines: {
         breadcrumb: "ガイドライン",
@@ -10507,6 +10669,33 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
             readyTitle: "Summary ready",
             readyDescription: "Copy manually from the preview below.",
             selectAtLeastOne: "Select at least one trial to include.",
+          },
+        },
+        detailModal: {
+          title: "Trial Details",
+          viewOnCtGov: "View on ClinicalTrials.gov",
+          close: "Close",
+          sections: {
+            overview: "Overview",
+            eligibility: "Eligibility Assessment",
+            criteria: "Matched Criteria",
+            missingInfo: "Missing Information",
+          },
+          labels: {
+            nctId: "NCT ID",
+            title: "Title",
+            status: "Status",
+            phase: "Phase",
+            location: "Location",
+            sponsor: "Sponsor",
+            decision: "Decision",
+            rationale: "Rationale",
+            matchLevel: "Match Level",
+            score: "Score",
+            matchedOn: "Matched on",
+            source: "Source",
+            none: "None",
+            notSpecified: "Not specified",
           },
         },
       },
@@ -12051,6 +12240,33 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
             selectAtLeastOne: "Select at least one trial to include.",
           },
         },
+        detailModal: {
+          title: "Trial Details",
+          viewOnCtGov: "View on ClinicalTrials.gov",
+          close: "Close",
+          sections: {
+            overview: "Overview",
+            eligibility: "Eligibility Assessment",
+            criteria: "Matched Criteria",
+            missingInfo: "Missing Information",
+          },
+          labels: {
+            nctId: "NCT ID",
+            title: "Title",
+            status: "Status",
+            phase: "Phase",
+            location: "Location",
+            sponsor: "Sponsor",
+            decision: "Decision",
+            rationale: "Rationale",
+            matchLevel: "Match Level",
+            score: "Score",
+            matchedOn: "Matched on",
+            source: "Source",
+            none: "None",
+            notSpecified: "Not specified",
+          },
+        },
       },
       guidelines: {
         breadcrumb: "Guidelines",
@@ -13509,6 +13725,33 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
             selectAtLeastOne: "Select at least one trial to include.",
           },
         },
+        detailModal: {
+          title: "Trial Details",
+          viewOnCtGov: "View on ClinicalTrials.gov",
+          close: "Close",
+          sections: {
+            overview: "Overview",
+            eligibility: "Eligibility Assessment",
+            criteria: "Matched Criteria",
+            missingInfo: "Missing Information",
+          },
+          labels: {
+            nctId: "NCT ID",
+            title: "Title",
+            status: "Status",
+            phase: "Phase",
+            location: "Location",
+            sponsor: "Sponsor",
+            decision: "Decision",
+            rationale: "Rationale",
+            matchLevel: "Match Level",
+            score: "Score",
+            matchedOn: "Matched on",
+            source: "Source",
+            none: "None",
+            notSpecified: "Not specified",
+          },
+        },
       },
       guidelines: {
         breadcrumb: "Guidelines",
@@ -14943,6 +15186,33 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
             readyTitle: "Summary ready",
             readyDescription: "Copy manually from the preview below.",
             selectAtLeastOne: "Select at least one trial to include.",
+          },
+        },
+        detailModal: {
+          title: "Trial Details",
+          viewOnCtGov: "View on ClinicalTrials.gov",
+          close: "Close",
+          sections: {
+            overview: "Overview",
+            eligibility: "Eligibility Assessment",
+            criteria: "Matched Criteria",
+            missingInfo: "Missing Information",
+          },
+          labels: {
+            nctId: "NCT ID",
+            title: "Title",
+            status: "Status",
+            phase: "Phase",
+            location: "Location",
+            sponsor: "Sponsor",
+            decision: "Decision",
+            rationale: "Rationale",
+            matchLevel: "Match Level",
+            score: "Score",
+            matchedOn: "Matched on",
+            source: "Source",
+            none: "None",
+            notSpecified: "Not specified",
           },
         },
       },
@@ -16406,6 +16676,33 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
             selectAtLeastOne: "Select at least one trial to include.",
           },
         },
+        detailModal: {
+          title: "Trial Details",
+          viewOnCtGov: "View on ClinicalTrials.gov",
+          close: "Close",
+          sections: {
+            overview: "Overview",
+            eligibility: "Eligibility Assessment",
+            criteria: "Matched Criteria",
+            missingInfo: "Missing Information",
+          },
+          labels: {
+            nctId: "NCT ID",
+            title: "Title",
+            status: "Status",
+            phase: "Phase",
+            location: "Location",
+            sponsor: "Sponsor",
+            decision: "Decision",
+            rationale: "Rationale",
+            matchLevel: "Match Level",
+            score: "Score",
+            matchedOn: "Matched on",
+            source: "Source",
+            none: "None",
+            notSpecified: "Not specified",
+          },
+        },
       },
       guidelines: {
         breadcrumb: "Guidelines",
@@ -17718,6 +18015,33 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
             readyTitle: "Summary ready",
             readyDescription: "Copy manually from the preview below.",
             selectAtLeastOne: "Select at least one trial to include.",
+          },
+        },
+        detailModal: {
+          title: "Trial Details",
+          viewOnCtGov: "View on ClinicalTrials.gov",
+          close: "Close",
+          sections: {
+            overview: "Overview",
+            eligibility: "Eligibility Assessment",
+            criteria: "Matched Criteria",
+            missingInfo: "Missing Information",
+          },
+          labels: {
+            nctId: "NCT ID",
+            title: "Title",
+            status: "Status",
+            phase: "Phase",
+            location: "Location",
+            sponsor: "Sponsor",
+            decision: "Decision",
+            rationale: "Rationale",
+            matchLevel: "Match Level",
+            score: "Score",
+            matchedOn: "Matched on",
+            source: "Source",
+            none: "None",
+            notSpecified: "Not specified",
           },
         },
       },
