@@ -21,6 +21,13 @@ const options = {
       adminRoles: ["admin"],
       adminUserIds: appEnv.ADMIN_USER_IDS,
       impersonationSessionDuration: 60 * 60 * 24, // 1 day
+      schema: {
+        user: {
+          fields: {
+            role: "string",
+          },
+        },
+      },
     }),
   ],
   database: drizzleAdapter(db, {

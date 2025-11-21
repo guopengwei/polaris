@@ -67,6 +67,18 @@
     { "binding": "DEEP_SEARCH_SERVICE", "service": "polaris-deep-search" }
   ],
 
+  // Email Routing configuration for sending transactional emails
+  // Docs: https://developers.cloudflare.com/email-routing/email-workers/send-email-workers/
+  "send_email": [
+    {
+      "name": "SEND_EMAIL"
+      // Optional: Restrict to specific destination addresses
+      // "destination_address": "user@example.com"
+      // Or allow multiple destinations:
+      // "allowed_destination_addresses": ["user1@example.com", "user2@example.com"]
+    }
+  ],
+
   // Cloudflare Queues configuration.
   "queues": {
     "producers": [
@@ -95,6 +107,8 @@
     "LLM_CACHE_ACTIVE_KEY_VERSION": "1",
     "LLM_CACHE_DEFAULT_TTL_SECONDS": "86400",
     "DOC_FAILURE_ALERT_THRESHOLD": "0.1",
-    "DOC_FAILURE_ALERT_WINDOW_HOURS": "24"
+    "DOC_FAILURE_ALERT_WINDOW_HOURS": "24",
+    "EMAIL_SENDER_NAME": "Polaris Health",
+    "EMAIL_SENDER_ADDRESS": "support@polaris.dpath.ai"
   }
 }

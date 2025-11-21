@@ -9,6 +9,7 @@ import type { CSSProperties } from "react";
 import { useMemo } from "react";
 import { data, href, Outlet } from "react-router";
 
+import { CaregiverHeader } from "~/components/caregiver/layout/header";
 import { CaregiverSidebar } from "~/components/caregiver/layout/sidebar";
 import { PatientHeader } from "~/components/patient/layout/header";
 import { PatientSidebar } from "~/components/patient/layout/sidebar";
@@ -124,6 +125,7 @@ export default function DashboardLayout({ loaderData }: Route.ComponentProps) {
           }
         />
         <SidebarInset>
+          <CaregiverHeader />
           <div className="flex flex-1 flex-col bg-muted/10">
             <div className="flex w-full flex-1 flex-col gap-8 px-4 py-8 sm:px-8 lg:px-12 xl:px-16">
               <Outlet />

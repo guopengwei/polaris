@@ -91,6 +91,27 @@ export const meta: Route.MetaFunction = ({ data: loaderData }) => {
   return [{ title: `${title} · Documents` }];
 };
 
+export function shouldRevalidate({
+  formAction,
+  formMethod,
+  currentParams,
+  defaultShouldRevalidate,
+}: {
+  formAction?: string;
+  formMethod?: string;
+  currentParams: { documentId?: string };
+  defaultShouldRevalidate: boolean;
+}) {
+  if (
+    formMethod?.toUpperCase() === "DELETE" &&
+    currentParams.documentId &&
+    isDeletingCurrentDocument(formAction, currentParams.documentId)
+  ) {
+    return false;
+  }
+  return defaultShouldRevalidate;
+}
+
 export const handle = {
   breadcrumb: (
     t: (key: string) => string,
@@ -131,6 +152,21 @@ export async function loader({ params, request }: Route.LoaderArgs) {
   }
 
   return data(detail as DocumentDetailData);
+}
+
+function isDeletingCurrentDocument(
+  formAction: string | undefined,
+  currentDocumentId: string,
+) {
+  if (!formAction) {
+    return false;
+  }
+  try {
+    const actionUrl = new URL(formAction, "http://localhost");
+    return actionUrl.pathname === `/api/documents/${currentDocumentId}`;
+  } catch {
+    return false;
+  }
 }
 
 type DocumentActionResponse = {

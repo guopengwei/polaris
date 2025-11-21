@@ -1,13 +1,10 @@
+import { EmailMessage as CloudflareEmailMessage } from "cloudflare:email";
 import { env } from "cloudflare:workers";
 import type { Env } from "@workers/shared/bindings";
 
 type EmailWorkerEnv = Env & {
   EMAIL_SENDER_NAME?: string;
   EMAIL_SENDER_ADDRESS?: string;
-};
-
-type MailChannelsResponse = {
-  id?: string;
 };
 
 export interface EmailMessage {
@@ -24,8 +21,57 @@ export interface EmailSendResult {
 }
 
 /**
+ * Creates a MIME message with HTML and plain text content
+ */
+function createMimeMessage(params: {
+  from: { name: string; email: string };
+  to: string;
+  subject: string;
+  html: string;
+  text?: string;
+}): string {
+  const boundary = `boundary_${Date.now()}_${Math.random().toString(36)}`;
+  const { from, to, subject, html, text } = params;
+
+  const mime = [
+    `From: ${from.name} <${from.email}>`,
+    `To: ${to}`,
+    `Subject: ${subject}`,
+    "MIME-Version: 1.0",
+    `Content-Type: multipart/alternative; boundary="${boundary}"`,
+    "",
+  ];
+
+  // Add plain text part if provided
+  if (text) {
+    mime.push(`--${boundary}`);
+    mime.push("Content-Type: text/plain; charset=utf-8");
+    mime.push("Content-Transfer-Encoding: quoted-printable");
+    mime.push("");
+    mime.push(text);
+    mime.push("");
+  }
+
+  // Add HTML part
+  mime.push(`--${boundary}`);
+  mime.push("Content-Type: text/html; charset=utf-8");
+  mime.push("Content-Transfer-Encoding: quoted-printable");
+  mime.push("");
+  mime.push(html);
+  mime.push("");
+  mime.push(`--${boundary}--`);
+
+  return mime.join("\r\n");
+}
+
+/**
  * Send an email using Cloudflare Email Workers
  * https://developers.cloudflare.com/email-routing/email-workers/send-email-workers/
+ *
+ * Note: This uses the send_email binding which requires:
+ * 1. Email Routing enabled on your Cloudflare domain
+ * 2. send_email binding configured in wrangler.jsonc
+ * 3. Optional: destination_address or allowed_destination_addresses for restrictions
  */
 export async function sendEmail(
   message: EmailMessage,
@@ -36,62 +82,47 @@ export async function sendEmail(
     const senderAddress =
       runtimeEnv.EMAIL_SENDER_ADDRESS ?? "support@polaris.dpath.ai";
 
-    // Create the email message using MailChannels API (Cloudflare's email sending service)
-    const emailPayload = {
-      personalizations: [
-        {
-          to: [{ email: message.to }],
-        },
-      ],
-      from: {
-        email: senderAddress,
-        name: senderName,
-      },
-      subject: message.subject,
-      content: [
-        {
-          type: "text/html",
-          value: message.html,
-        },
-        ...(message.text
-          ? [
-              {
-                type: "text/plain",
-                value: message.text,
-              },
-            ]
-          : []),
-      ],
-    };
+    // Check if SEND_EMAIL binding is available
+    const sendEmailBinding = runtimeEnv.SEND_EMAIL;
 
-    // Send via MailChannels API (integrated with Cloudflare)
-    const response = await fetch("https://api.mailchannels.net/tx/v1/send", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify(emailPayload),
-    });
-
-    if (!response.ok) {
-      const errorText = await response.text();
-      console.error("Email sending failed:", {
-        status: response.status,
-        statusText: response.statusText,
-        error: errorText,
-      });
+    if (!sendEmailBinding) {
+      console.error(
+        "SEND_EMAIL binding not found. Please configure Email Routing and add send_email binding to wrangler.jsonc",
+      );
       return {
         success: false,
-        error: `Email sending failed: ${response.statusText}`,
+        error:
+          "Email service not configured. Please set up Cloudflare Email Routing.",
       };
     }
 
-    // MailChannels returns the message ID on success
-    const result = (await response.json()) as MailChannelsResponse;
+    // Create MIME message with HTML and optional plain text
+    const mimeContent = createMimeMessage({
+      from: {
+        name: senderName,
+        email: senderAddress,
+      },
+      to: message.to,
+      subject: message.subject,
+      html: message.html,
+      text: message.text,
+    });
+
+    // Create Cloudflare EmailMessage
+    const emailMessage = new CloudflareEmailMessage(
+      senderAddress,
+      message.to,
+      mimeContent,
+    );
+
+    // Send the email using Cloudflare's send_email binding
+    await sendEmailBinding.send(emailMessage);
+
+    const messageId = crypto.randomUUID();
 
     return {
       success: true,
-      messageId: result.id ?? crypto.randomUUID(),
+      messageId,
     };
   } catch (error) {
     console.error("Email sending error:", error);

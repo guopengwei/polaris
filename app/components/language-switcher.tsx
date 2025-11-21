@@ -1,6 +1,6 @@
 import { GlobeIcon } from "lucide-react";
-import { useEffect, useState } from "react";
-import { useFetcher, useLocation } from "react-router";
+import { useEffect, useRef, useState } from "react";
+import { useFetcher, useLocation, useRevalidator } from "react-router";
 
 import {
   Select,
@@ -26,16 +26,24 @@ export function LanguageSwitcher({
 }: LanguageSwitcherProps) {
   const fetcher = useFetcher();
   const location = useLocation();
+  const revalidator = useRevalidator();
   const { language } = useI18n();
   const { common } = useTranslations();
   const [pendingLanguage, setPendingLanguage] = useState<string | null>(null);
-
-  useEffect(() => {
-    setPendingLanguage(null);
-  }, []);
+  const requestedLanguageRef = useRef<string | null>(null);
+  const revalidationScheduledRef = useRef(false);
 
   const handleChange = (value: string) => {
+    if (value === language) {
+      setPendingLanguage(null);
+      requestedLanguageRef.current = null;
+      revalidationScheduledRef.current = false;
+      return;
+    }
+
     setPendingLanguage(value);
+    requestedLanguageRef.current = value;
+    revalidationScheduledRef.current = false;
     const formData = new FormData();
     formData.append("language", value);
     formData.append(
@@ -44,6 +52,40 @@ export function LanguageSwitcher({
     );
     fetcher.submit(formData, { method: "post", action: "/api/language" });
   };
+
+  useEffect(() => {
+    if (
+      requestedLanguageRef.current &&
+      fetcher.state === "idle" &&
+      !revalidationScheduledRef.current
+    ) {
+      revalidationScheduledRef.current = true;
+      revalidator.revalidate();
+    }
+  }, [fetcher.state, revalidator]);
+
+  useEffect(() => {
+    if (
+      requestedLanguageRef.current &&
+      language === requestedLanguageRef.current
+    ) {
+      setPendingLanguage(null);
+      requestedLanguageRef.current = null;
+      revalidationScheduledRef.current = false;
+    }
+  }, [language]);
+
+  useEffect(() => {
+    if (
+      requestedLanguageRef.current &&
+      revalidationScheduledRef.current &&
+      revalidator.state === "idle"
+    ) {
+      setPendingLanguage(null);
+      requestedLanguageRef.current = null;
+      revalidationScheduledRef.current = false;
+    }
+  }, [revalidator.state]);
 
   const currentValue = pendingLanguage ?? language;
 
