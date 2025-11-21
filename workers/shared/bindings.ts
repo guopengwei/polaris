@@ -1,17 +1,12 @@
 import { env as cloudflareModuleEnv } from "cloudflare:workers";
 
-// Cloudflare Email Workers binding type
-// Docs: https://developers.cloudflare.com/email-routing/email-workers/send-email-workers/
-type SendEmailBinding = {
-  send: (message: { from: string; to: string; raw: string }) => Promise<void>;
-};
-
 type WorkerEnv = Cloudflare.Env & {
   APP_KV: KVNamespace;
   DB: D1Database;
   R2: R2Bucket;
   API_AUTH_TOKEN?: string;
   GEMINI_API_KEY?: string;
+  RESEND_API_KEY?: string;
   METRICS?: AnalyticsEngineDataset;
   DOCUMENT_QUEUE?: Queue;
   AI_QUEUE?: Queue;
@@ -25,7 +20,6 @@ type WorkerEnv = Cloudflare.Env & {
   AI_SERVICE?: Fetcher;
   GUIDELINE_SERVICE?: Fetcher;
   SECOND_OPINION_SERVICE?: Fetcher;
-  SEND_EMAIL?: SendEmailBinding;
 };
 
 export type Env = WorkerEnv;

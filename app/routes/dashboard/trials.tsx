@@ -4,6 +4,7 @@ import {
   CheckIcon,
   ClipboardIcon,
   CompassIcon,
+  ExternalLinkIcon,
   FilterIcon,
   FlaskConicalIcon,
   SparklesIcon,
@@ -31,6 +32,12 @@ import { Badge } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "~/components/ui/card";
 import { Checkbox } from "~/components/ui/checkbox";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from "~/components/ui/dialog";
 import { Label } from "~/components/ui/label";
 import {
   Select,
@@ -293,6 +300,8 @@ export default function TrialsRoute({
     return new Set(top ? [top.id] : []);
   });
   const [summaryPreview, setSummaryPreview] = useState<string | null>(null);
+  const [selectedTrialForDetails, setSelectedTrialForDetails] =
+    useState<TrialMatch | null>(null);
 
   const shareFetcher = useFetcher<{ summary?: string; error?: string }>();
   const matchFetcher = useFetcher<{
@@ -348,6 +357,14 @@ export default function TrialsRoute({
       return;
     }
     setAssessmentLimit(clampTrialAssessmentLimit(parsed));
+  }, []);
+
+  const handleViewTrialDetails = useCallback((trial: TrialMatch) => {
+    setSelectedTrialForDetails(trial);
+  }, []);
+
+  const handleCloseTrialDetails = useCallback(() => {
+    setSelectedTrialForDetails(null);
   }, []);
 
   useEffect(() => {
@@ -577,6 +594,7 @@ export default function TrialsRoute({
           onSelectAll={handleSelectAllFiltered}
           onClearSelection={handleClearSelection}
           onNext={() => setCurrentStep("share")}
+          onViewDetails={handleViewTrialDetails}
           t={t}
         />
       ) : null}
@@ -605,9 +623,17 @@ export default function TrialsRoute({
           shareFetcherState={shareFetcher.state}
           summaryPreview={summaryPreview}
           onNavigateAssistant={() => navigate("/dashboard/assistant")}
+          onViewDetails={handleViewTrialDetails}
           t={t}
         />
       ) : null}
+
+      <TrialDetailDialog
+        trial={selectedTrialForDetails}
+        open={selectedTrialForDetails !== null}
+        onClose={handleCloseTrialDetails}
+        t={t}
+      />
     </div>
   );
 }
@@ -820,6 +846,7 @@ function FilterStep({
   onSelectAll,
   onClearSelection,
   onNext,
+  onViewDetails,
   t,
 }: {
   trials: TrialMatch[];
@@ -840,6 +867,7 @@ function FilterStep({
   onSelectAll(): void;
   onClearSelection(): void;
   onNext(): void;
+  onViewDetails(trial: TrialMatch): void;
   t: ReturnType<typeof useTranslations>["dashboard"]["trials"];
 }) {
   return (
@@ -930,7 +958,11 @@ function FilterStep({
                 key={trial.id}
                 className="flex flex-col gap-4 rounded-xl border border-border/60 bg-background p-5 shadow-sm transition hover:border-primary/40 md:flex-row md:items-start md:justify-between"
               >
-                <div className="space-y-3">
+                <button
+                  type="button"
+                  onClick={() => onViewDetails(trial)}
+                  className="flex-1 space-y-3 text-left transition hover:opacity-80"
+                >
                   <div className="flex flex-wrap items-center gap-2">
                     <h3 className="font-semibold text-base leading-tight">
                       {trial.title}
@@ -985,7 +1017,7 @@ function FilterStep({
                       ))}
                     </div>
                   ) : null}
-                </div>
+                </button>
 
                 <div className="flex flex-col items-end gap-3">
                   <Label className="flex items-center gap-2 font-medium text-xs">
@@ -1030,6 +1062,7 @@ function ShareStep({
   onBack,
   onPreviewShare,
   onNavigateAssistant,
+  onViewDetails,
   t,
 }: {
   filteredTrials: TrialMatch[];
@@ -1040,6 +1073,7 @@ function ShareStep({
   onBack(): void;
   onPreviewShare(): void;
   onNavigateAssistant(): void;
+  onViewDetails(trial: TrialMatch): void;
   t: ReturnType<typeof useTranslations>["dashboard"]["trials"];
 }) {
   const selectionCount = selectedTrialIds.size;
@@ -1106,7 +1140,11 @@ function ShareStep({
                     onCheckedChange={() => onToggleTrial(trial.id)}
                     className="mt-1"
                   />
-                  <div className="space-y-1">
+                  <button
+                    type="button"
+                    onClick={() => onViewDetails(trial)}
+                    className="flex-1 space-y-1 text-left transition hover:opacity-80"
+                  >
                     <Label
                       htmlFor={checkboxId}
                       className="font-medium text-sm leading-tight"
@@ -1127,7 +1165,7 @@ function ShareStep({
                         {trial.rationale}
                       </p>
                     ) : null}
-                  </div>
+                  </button>
                 </div>
               );
             })}
@@ -1240,6 +1278,229 @@ function formatRelative(input: string) {
 function getAssessmentHint(limit: number): string {
   const hint = ASSESSMENT_SPEED_HINTS.find(({ max }) => limit <= max);
   return hint?.text ?? "";
+}
+
+function TrialDetailDialog({
+  trial,
+  open,
+  onClose,
+  t,
+}: {
+  trial: TrialMatch | null;
+  open: boolean;
+  onClose(): void;
+  t: ReturnType<typeof useTranslations>["dashboard"]["trials"];
+}) {
+  if (!trial) return null;
+
+  const detailT = t?.detailModal;
+  const ctgovUrl = `https://clinicaltrials.gov/study/${trial.nctId}`;
+
+  return (
+    <Dialog open={open} onOpenChange={onClose}>
+      <DialogContent className="max-h-[90vh] max-w-3xl overflow-y-auto">
+        <DialogHeader>
+          <DialogTitle className="flex items-center justify-between gap-4">
+            <span>{detailT?.title ?? "Trial Details"}</span>
+            <Badge variant="secondary" className="capitalize">
+              {trial.source === "match"
+                ? (t?.eligibility.badge.recommendation ??
+                  "Polaris recommendation")
+                : (t?.eligibility.badge.research ?? "Deep research")}
+            </Badge>
+          </DialogTitle>
+        </DialogHeader>
+
+        <div className="space-y-6">
+          {/* Overview Section */}
+          <div className="space-y-4">
+            <h3 className="font-semibold text-base">
+              {detailT?.sections.overview ?? "Overview"}
+            </h3>
+
+            <div className="space-y-3">
+              <DetailRow
+                label={detailT?.labels.title ?? "Title"}
+                value={trial.title}
+              />
+
+              <DetailRow
+                label={detailT?.labels.nctId ?? "NCT ID"}
+                value={
+                  <a
+                    href={ctgovUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 text-primary underline-offset-4 hover:underline"
+                  >
+                    {trial.nctId}
+                    <ExternalLinkIcon className="size-3" aria-hidden />
+                  </a>
+                }
+              />
+
+              <DetailRow
+                label={detailT?.labels.status ?? "Status"}
+                value={
+                  trial.status ??
+                  detailT?.labels.notSpecified ??
+                  "Not specified"
+                }
+              />
+
+              {trial.phase ? (
+                <DetailRow
+                  label={detailT?.labels.phase ?? "Phase"}
+                  value={trial.phase}
+                />
+              ) : null}
+
+              <DetailRow
+                label={detailT?.labels.location ?? "Location"}
+                value={
+                  trial.location ??
+                  detailT?.labels.notSpecified ??
+                  "Not specified"
+                }
+              />
+
+              {trial.sponsor ? (
+                <DetailRow
+                  label={detailT?.labels.sponsor ?? "Sponsor"}
+                  value={trial.sponsor}
+                />
+              ) : null}
+
+              <DetailRow
+                label={detailT?.labels.score ?? "Score"}
+                value={`${Math.round(trial.rankingScore)}/100`}
+              />
+
+              {trial.matchLevel ? (
+                <DetailRow
+                  label={detailT?.labels.matchLevel ?? "Match Level"}
+                  value={
+                    <Badge variant="secondary" className="capitalize">
+                      {trial.matchLevel}
+                    </Badge>
+                  }
+                />
+              ) : null}
+
+              {trial.matchedAt ? (
+                <DetailRow
+                  label={detailT?.labels.matchedOn ?? "Matched on"}
+                  value={formatRelative(trial.matchedAt)}
+                />
+              ) : null}
+            </div>
+          </div>
+
+          <Separator />
+
+          {/* Eligibility Assessment Section */}
+          <div className="space-y-4">
+            <h3 className="font-semibold text-base">
+              {detailT?.sections.eligibility ?? "Eligibility Assessment"}
+            </h3>
+
+            <DetailRow
+              label={detailT?.labels.decision ?? "Decision"}
+              value={
+                <Badge variant="secondary" className="capitalize">
+                  {trial.decision}
+                </Badge>
+              }
+            />
+
+            {trial.rationale ? (
+              <DetailRow
+                label={detailT?.labels.rationale ?? "Rationale"}
+                value={
+                  <p className="text-muted-foreground text-sm leading-relaxed">
+                    {trial.rationale}
+                  </p>
+                }
+              />
+            ) : null}
+          </div>
+
+          {trial.matchedCriteria.length > 0 ? (
+            <>
+              <Separator />
+              <div className="space-y-4">
+                <h3 className="font-semibold text-base">
+                  {detailT?.sections.criteria ?? "Matched Criteria"}
+                </h3>
+                <div className="flex flex-wrap gap-2">
+                  {trial.matchedCriteria.map((criterion) => (
+                    <Badge key={criterion} variant="outline">
+                      {criterion}
+                    </Badge>
+                  ))}
+                </div>
+              </div>
+            </>
+          ) : null}
+
+          {trial.missingInformation.length > 0 ? (
+            <>
+              <Separator />
+              <div className="space-y-4">
+                <h3 className="font-semibold text-base">
+                  {detailT?.sections.missingInfo ?? "Missing Information"}
+                </h3>
+                <div className="flex flex-wrap gap-2">
+                  {trial.missingInformation.map((info) => (
+                    <Badge
+                      key={info}
+                      variant="outline"
+                      className="bg-amber-50 dark:bg-amber-950"
+                    >
+                      {info}
+                    </Badge>
+                  ))}
+                </div>
+              </div>
+            </>
+          ) : null}
+
+          <Separator />
+
+          {/* Action Buttons */}
+          <div className="flex flex-wrap gap-2">
+            <Button asChild variant="default">
+              <a
+                href={ctgovUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2"
+              >
+                <ExternalLinkIcon className="size-4" aria-hidden />
+                {detailT?.viewOnCtGov ?? "View on ClinicalTrials.gov"}
+              </a>
+            </Button>
+            <Button variant="ghost" onClick={onClose}>
+              {detailT?.close ?? "Close"}
+            </Button>
+          </div>
+        </div>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+function DetailRow({ label, value }: { label: string; value: ReactNode }) {
+  return (
+    <div className="flex flex-col gap-1 sm:flex-row sm:gap-4">
+      <dt className="font-medium text-muted-foreground text-sm sm:w-36">
+        {label}
+      </dt>
+      <dd className="text-foreground text-sm sm:flex-1">
+        {typeof value === "string" ? value : value}
+      </dd>
+    </div>
+  );
 }
 
 export { RouteErrorBoundary as ErrorBoundary } from "~/components/ui/error-boundary";

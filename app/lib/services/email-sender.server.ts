@@ -1,8 +1,9 @@
-import { EmailMessage as CloudflareEmailMessage } from "cloudflare:email";
 import { env } from "cloudflare:workers";
 import type { Env } from "@workers/shared/bindings";
+import { Resend } from "resend";
 
 type EmailWorkerEnv = Env & {
+  RESEND_API_KEY: string;
   EMAIL_SENDER_NAME?: string;
   EMAIL_SENDER_ADDRESS?: string;
 };
@@ -21,59 +22,12 @@ export interface EmailSendResult {
 }
 
 /**
- * Creates a MIME message with HTML and plain text content
- */
-function createMimeMessage(params: {
-  from: { name: string; email: string };
-  to: string;
-  subject: string;
-  html: string;
-  text?: string;
-  messageId: string;
-}): string {
-  const boundary = `boundary_${Date.now()}_${Math.random().toString(36)}`;
-  const { from, to, subject, html, text, messageId } = params;
-
-  const mime = [
-    `From: ${from.name} <${from.email}>`,
-    `To: ${to}`,
-    `Subject: ${subject}`,
-    `Message-ID: <${messageId}>`,
-    "MIME-Version: 1.0",
-    `Content-Type: multipart/alternative; boundary="${boundary}"`,
-    "",
-  ];
-
-  // Add plain text part if provided
-  if (text) {
-    mime.push(`--${boundary}`);
-    mime.push("Content-Type: text/plain; charset=utf-8");
-    mime.push("Content-Transfer-Encoding: quoted-printable");
-    mime.push("");
-    mime.push(text);
-    mime.push("");
-  }
-
-  // Add HTML part
-  mime.push(`--${boundary}`);
-  mime.push("Content-Type: text/html; charset=utf-8");
-  mime.push("Content-Transfer-Encoding: quoted-printable");
-  mime.push("");
-  mime.push(html);
-  mime.push("");
-  mime.push(`--${boundary}--`);
-
-  return mime.join("\r\n");
-}
-
-/**
- * Send an email using Cloudflare Email Workers
- * https://developers.cloudflare.com/email-routing/email-workers/send-email-workers/
+ * Send an email using Resend
+ * https://resend.com/docs/send-with-cloudflare-workers
  *
- * Note: This uses the send_email binding which requires:
- * 1. Email Routing enabled on your Cloudflare domain
- * 2. send_email binding configured in wrangler.jsonc
- * 3. Optional: destination_address or allowed_destination_addresses for restrictions
+ * Note: This uses the Resend API which requires:
+ * 1. RESEND_API_KEY environment variable
+ * 2. Verified sender domain in Resend dashboard
  */
 export async function sendEmail(
   message: EmailMessage,
@@ -81,52 +35,42 @@ export async function sendEmail(
   try {
     const runtimeEnv = env as EmailWorkerEnv;
     const senderName = runtimeEnv.EMAIL_SENDER_NAME ?? "Polaris Health";
-    const senderAddress =
-      runtimeEnv.EMAIL_SENDER_ADDRESS ?? "support@polaris.dpath.ai";
+    const senderAddress = runtimeEnv.EMAIL_SENDER_ADDRESS ?? "support@dpath.ai";
 
-    // Check if SEND_EMAIL binding is available
-    const sendEmailBinding = runtimeEnv.SEND_EMAIL;
-
-    if (!sendEmailBinding) {
+    // Check if Resend API key is available
+    if (!runtimeEnv.RESEND_API_KEY) {
       console.error(
-        "SEND_EMAIL binding not found. Please configure Email Routing and add send_email binding to wrangler.jsonc",
+        "RESEND_API_KEY not found. Please add it to your environment variables.",
       );
       return {
         success: false,
-        error:
-          "Email service not configured. Please set up Cloudflare Email Routing.",
+        error: "Email service not configured. Please set up Resend API key.",
       };
     }
 
-    // Generate a unique Message-ID (required by RFC 5322)
-    const messageId = `${crypto.randomUUID()}@${senderAddress.split("@")[1]}`;
+    // Initialize Resend client with API key
+    const resend = new Resend(runtimeEnv.RESEND_API_KEY);
 
-    // Create MIME message with HTML and optional plain text
-    const mimeContent = createMimeMessage({
-      from: {
-        name: senderName,
-        email: senderAddress,
-      },
+    // Send email using Resend API
+    const { data, error } = await resend.emails.send({
+      from: `${senderName} <${senderAddress}>`,
       to: message.to,
       subject: message.subject,
       html: message.html,
       text: message.text,
-      messageId,
     });
 
-    // Create Cloudflare EmailMessage
-    const emailMessage = new CloudflareEmailMessage(
-      senderAddress,
-      message.to,
-      mimeContent,
-    );
-
-    // Send the email using Cloudflare's send_email binding
-    await sendEmailBinding.send(emailMessage);
+    if (error) {
+      console.error("Email sending error:", error);
+      return {
+        success: false,
+        error: error.message,
+      };
+    }
 
     return {
       success: true,
-      messageId,
+      messageId: data.id,
     };
   } catch (error) {
     console.error("Email sending error:", error);

@@ -79,7 +79,7 @@ ADMIN_USER_IDS=""
 EMAIL_SENDER_NAME="Polaris Health"
 
 # Email address shown in the 'From' field of outgoing emails.
-EMAIL_SENDER_ADDRESS="support@polaris.dpath.ai"
+EMAIL_SENDER_ADDRESS="support@dpath.ai"
 
 # Secrets – never commit real credentials to source control.
 # 32+ character secret used by Better Auth to sign and encrypt sessions.
@@ -111,3 +111,6 @@ PAYMENT_WEBHOOK_SECRET="replace-with-payment-webhook-secret"
 
 # Static bearer token required for calling the internal API worker endpoints.
 API_AUTH_TOKEN="replace-with-api-auth-token"
+
+# API key for Resend email service (https://resend.com/api-keys).
+RESEND_API_KEY="replace-with-resend-api-key"
