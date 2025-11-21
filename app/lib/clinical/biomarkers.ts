@@ -124,6 +124,53 @@ const NORMALISED_GENETIC_HINTS = RAW_GENETIC_HINTS.map((value) =>
 
 export const DYNAMIC_BIOMARKER_WHITELIST = [...NORMALISED_WHITELIST];
 
+export interface BiomarkerReferenceRange {
+  min: number;
+  max: number;
+  unit: string;
+}
+
+export const BIOMARKER_REFERENCE_RANGES: Record<
+  string,
+  BiomarkerReferenceRange
+> = {
+  PSA: { min: 0, max: 4.0, unit: "ng/mL" },
+  "FREE PSA": { min: 0, max: 4.0, unit: "ng/mL" },
+  FPSA: { min: 0, max: 4.0, unit: "ng/mL" },
+  CEA: { min: 0, max: 3.0, unit: "ng/mL" },
+  "CA 19-9": { min: 0, max: 37, unit: "U/mL" },
+  "CA 125": { min: 0, max: 35, unit: "U/mL" },
+  AFP: { min: 0, max: 10, unit: "ng/mL" },
+  HCG: { min: 0, max: 5, unit: "mIU/mL" },
+  "BETA-HCG": { min: 0, max: 5, unit: "mIU/mL" },
+  LDH: { min: 140, max: 280, unit: "U/L" },
+  "CA 15-3": { min: 0, max: 30, unit: "U/mL" },
+  "CA 27-29": { min: 0, max: 38, unit: "U/mL" },
+  "CYFRA 21-1": { min: 0, max: 3.3, unit: "ng/mL" },
+  NSE: { min: 0, max: 16.3, unit: "ng/mL" },
+  SCC: { min: 0, max: 1.5, unit: "ng/mL" },
+  "SCC-AG": { min: 0, max: 1.5, unit: "ng/mL" },
+  PROGRP: { min: 0, max: 50, unit: "pg/mL" },
+  HE4: { min: 0, max: 150, unit: "pmol/L" },
+  THYROGLOBULIN: { min: 1.4, max: 78, unit: "ng/mL" },
+  CALCITONIN: { min: 0, max: 10, unit: "pg/mL" },
+  "CHROMOGRANIN A": { min: 0, max: 100, unit: "ng/mL" },
+  B2M: { min: 0, max: 2.5, unit: "mg/L" },
+  "BETA-2 MICROGLOBULIN": { min: 0, max: 2.5, unit: "mg/L" },
+  "CA 72-4": { min: 0, max: 6.9, unit: "U/mL" },
+  DCP: { min: 0, max: 40, unit: "mAU/mL" },
+  "PIVKA-II": { min: 0, max: 40, unit: "mAU/mL" },
+  "5-HIAA": { min: 2, max: 8, unit: "mg/24h" },
+  TG: { min: 1.4, max: 78, unit: "ng/mL" },
+};
+
+export function getBiomarkerReferenceRange(
+  name: string,
+): BiomarkerReferenceRange | null {
+  const normalised = normalizeBiomarkerName(name);
+  return BIOMARKER_REFERENCE_RANGES[normalised] || null;
+}
+
 export function normalizeBiomarkerName(name: string): string {
   return name
     .trim()

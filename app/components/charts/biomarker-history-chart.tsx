@@ -1,6 +1,7 @@
 import { format } from "date-fns";
 import {
   CartesianGrid,
+  type DotProps,
   Line,
   LineChart,
   ReferenceLine,
@@ -9,6 +10,7 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
+import { getBiomarkerReferenceRange } from "~/lib/clinical/biomarkers";
 import type { PatientBiomarkerReading } from "~/lib/services/patient-dashboard.server";
 
 interface BiomarkerHistoryChartProps {
@@ -30,27 +32,99 @@ export function BiomarkerHistoryChart({
       new Date(a.observedAt).getTime() - new Date(b.observedAt).getTime(),
   );
 
-  // Format dates for display
-  const chartData = sortedData.map((reading) => ({
-    ...reading,
-    date: new Date(reading.observedAt).getTime(),
-    displayDate: format(new Date(reading.observedAt), "MMM d, yyyy"),
-  }));
+  const resolvedReferenceRange = (() => {
+    if (referenceMin != null || referenceMax != null) {
+      return {
+        min: referenceMin ?? null,
+        max: referenceMax ?? null,
+      };
+    }
+
+    const readingWithRange = sortedData.find(
+      (reading) => reading.referenceMin != null || reading.referenceMax != null,
+    );
+    if (readingWithRange) {
+      return {
+        min: readingWithRange.referenceMin ?? null,
+        max: readingWithRange.referenceMax ?? null,
+      };
+    }
+
+    const biomarkerName = sortedData[0]?.biomarker;
+    if (biomarkerName) {
+      const fallbackRange = getBiomarkerReferenceRange(biomarkerName);
+      if (fallbackRange) {
+        return {
+          min: fallbackRange.min,
+          max: fallbackRange.max,
+        };
+      }
+    }
+
+    return null;
+  })();
+
+  // Format dates for display and mark abnormal values
+  const chartData = sortedData.map((reading) => {
+    const effectiveReferenceMin =
+      reading.referenceMin ?? resolvedReferenceRange?.min ?? null;
+    const effectiveReferenceMax =
+      reading.referenceMax ?? resolvedReferenceRange?.max ?? null;
+
+    const isAbnormal =
+      reading.isFlagged ||
+      (reading.value !== null &&
+        ((effectiveReferenceMin != null &&
+          reading.value < effectiveReferenceMin) ||
+          (effectiveReferenceMax != null &&
+            reading.value > effectiveReferenceMax)));
+
+    return {
+      ...reading,
+      referenceMin: effectiveReferenceMin,
+      referenceMax: effectiveReferenceMax,
+      date: new Date(reading.observedAt).getTime(),
+      displayDate: format(new Date(reading.observedAt), "MMM d, yyyy"),
+      isAbnormal,
+    };
+  });
 
   // Calculate domain for Y-axis to add some padding
   const values = chartData
     .map((d) => d.value)
     .filter((v): v is number => v !== null);
-  const minVal = Math.min(...values);
-  const maxVal = Math.max(...values);
-
-  // Add reference range to domain calculation if they exist
-  const domainMin =
-    referenceMin != null ? Math.min(minVal, referenceMin) : minVal;
-  const domainMax =
-    referenceMax != null ? Math.max(maxVal, referenceMax) : maxVal;
+  const referenceValues = chartData
+    .flatMap((d) => [d.referenceMin, d.referenceMax])
+    .filter((v): v is number => v !== null);
+  const domainCandidates =
+    values.length || referenceValues.length
+      ? [...values, ...referenceValues]
+      : [0, 1];
+  const domainMin = Math.min(...domainCandidates);
+  const domainMax = Math.max(...domainCandidates);
 
   const padding = (domainMax - domainMin) * 0.1 || 10; // 10% padding or default 10
+
+  // Custom dot renderer to show red dots for abnormal values
+  const renderDot = (props: DotProps) => {
+    const { cx, cy } = props;
+    const payload = props as unknown as { isAbnormal?: boolean };
+    const isAbnormal = payload.isAbnormal;
+
+    return (
+      <circle
+        cx={cx}
+        cy={cy}
+        r={4}
+        fill={isAbnormal ? "hsl(var(--destructive))" : "var(--background)"}
+        stroke={isAbnormal ? "hsl(var(--destructive))" : "var(--primary)"}
+        strokeWidth={2}
+      />
+    );
+  };
+
+  // Determine if any values are abnormal to change line color
+  const hasAbnormalValues = chartData.some((d) => d.isAbnormal);
 
   return (
     <div className="h-[300px] w-full">
@@ -83,7 +157,11 @@ export function BiomarkerHistoryChart({
                     <div className="mb-1 font-medium text-sm">
                       {data.displayDate}
                     </div>
-                    <div className="font-bold text-primary">
+                    <div
+                      className={`font-bold ${
+                        data.isAbnormal ? "text-destructive" : "text-primary"
+                      }`}
+                    >
                       {data.value} {unit}
                     </div>
                     {data.referenceMin != null && data.referenceMax != null && (
@@ -97,9 +175,9 @@ export function BiomarkerHistoryChart({
               return null;
             }}
           />
-          {referenceMin != null && (
+          {resolvedReferenceRange?.min != null && (
             <ReferenceLine
-              y={referenceMin}
+              y={resolvedReferenceRange.min}
               stroke="var(--muted-foreground)"
               strokeDasharray="3 3"
               label={{
@@ -110,9 +188,9 @@ export function BiomarkerHistoryChart({
               }}
             />
           )}
-          {referenceMax != null && (
+          {resolvedReferenceRange?.max != null && (
             <ReferenceLine
-              y={referenceMax}
+              y={resolvedReferenceRange.max}
               stroke="var(--muted-foreground)"
               strokeDasharray="3 3"
               label={{
@@ -126,10 +204,17 @@ export function BiomarkerHistoryChart({
           <Line
             type="monotone"
             dataKey="value"
-            stroke="var(--primary)"
+            stroke={
+              hasAbnormalValues ? "hsl(var(--destructive))" : "var(--primary)"
+            }
             strokeWidth={2}
-            dot={{ r: 4, fill: "var(--background)", strokeWidth: 2 }}
-            activeDot={{ r: 6, fill: "var(--primary)" }}
+            dot={renderDot as never}
+            activeDot={{
+              r: 6,
+              fill: hasAbnormalValues
+                ? "hsl(var(--destructive))"
+                : "var(--primary)",
+            }}
           />
         </LineChart>
       </ResponsiveContainer>

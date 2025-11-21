@@ -452,6 +452,7 @@ async function persistRoundSummaries(
       queryUsed: round.queryUsed,
       findingsSummary: summaryWithCitations,
       searchResults: JSON.stringify({ keyFindings, recommendations }),
+      rawResponse: round.rawResponse,
       sourceCount: round.sources.length,
       completedAt: now,
       createdAt: now,

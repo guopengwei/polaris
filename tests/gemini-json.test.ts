@@ -23,6 +23,21 @@ describe("parseGeminiJson", () => {
     });
   });
 
+  it("keeps legitimate curly quotes inside values", () => {
+    const payload =
+      '```json\n{"note":"The study concluded “stay the course.”"}\n```';
+    expect(parseGeminiJson<{ note: string }>(payload)).toEqual({
+      note: "The study concluded “stay the course.”",
+    });
+  });
+
+  it("still normalises structural curly quotes when needed", () => {
+    const payload = "```json\n{“value”: “ready”}\n```";
+    expect(parseGeminiJson<{ value: string }>(payload)).toEqual({
+      value: "ready",
+    });
+  });
+
   it("returns null when content cannot be parsed", () => {
     expect(parseGeminiJson("nonsense")).toBeNull();
   });

@@ -3,6 +3,7 @@ import type { DrizzleD1Database } from "drizzle-orm/d1";
 import { sha256Hex } from "~/lib/crypto/hash";
 import type * as schema from "~/lib/database/schema";
 import {
+  biomarkerResults,
   documentInsights,
   patientContextSnapshots,
   patientSelfReports,
@@ -78,29 +79,38 @@ async function buildPatientContext(
   db: PolarisDb,
   patientId: string,
 ): Promise<ContextSnapshot | null> {
-  const insights = await db
-    .select({
-      documentId: documentInsights.documentId,
-      summary: documentInsights.summary,
-      updatedAt: documentInsights.updatedAt,
-    })
-    .from(documentInsights)
-    .where(eq(documentInsights.patientId, patientId))
-    .orderBy(desc(documentInsights.updatedAt))
-    .limit(25);
-
-  const reports = await db
-    .select({
-      recordedAt: patientSelfReports.recordedAt,
-      category: patientSelfReports.category,
-      symptom: patientSelfReports.symptom,
-      severity: patientSelfReports.severity,
-      notes: patientSelfReports.notes,
-    })
-    .from(patientSelfReports)
-    .where(eq(patientSelfReports.patientId, patientId))
-    .orderBy(desc(patientSelfReports.recordedAt))
-    .limit(25);
+  const [insights, reports, biomarkers] = await Promise.all([
+    db
+      .select({
+        documentId: documentInsights.documentId,
+        summary: documentInsights.summary,
+        updatedAt: documentInsights.updatedAt,
+      })
+      .from(documentInsights)
+      .where(eq(documentInsights.patientId, patientId))
+      .orderBy(desc(documentInsights.updatedAt))
+      .limit(25),
+    db
+      .select({
+        recordedAt: patientSelfReports.recordedAt,
+        category: patientSelfReports.category,
+        symptom: patientSelfReports.symptom,
+        severity: patientSelfReports.severity,
+        notes: patientSelfReports.notes,
+      })
+      .from(patientSelfReports)
+      .where(eq(patientSelfReports.patientId, patientId))
+      .orderBy(desc(patientSelfReports.recordedAt))
+      .limit(25),
+    db.query.biomarkerResults.findMany({
+      where: eq(biomarkerResults.patientId, patientId),
+      orderBy: (result, { desc: orderDesc }) => [
+        orderDesc(result.observedAt),
+        orderDesc(result.createdAt),
+      ],
+      limit: 12,
+    }),
+  ]);
 
   const summaryParts: string[] = [];
   const documentIds: string[] = [];
@@ -131,6 +141,17 @@ async function buildPatientContext(
         .filter(Boolean)
         .join(" - ");
       summaryParts.push(`- ${time}: ${body}`);
+    });
+  }
+
+  if (biomarkers.length > 0) {
+    summaryParts.push("\nRecent biomarkers and molecular findings:");
+    biomarkers.forEach((biomarker) => {
+      const value = describeBiomarkerValue(biomarker);
+      const flag = biomarker.isFlagged ? " (flagged)" : "";
+      summaryParts.push(
+        `- ${biomarker.biomarker}: ${value}${flag} recorded ${formatObservedDate(biomarker.observedAt)}`,
+      );
     });
   }
 
@@ -179,4 +200,31 @@ async function upsertContextSnapshot(
         generatedAt: timestamp,
       },
     });
+}
+
+function describeBiomarkerValue(
+  row: typeof biomarkerResults.$inferSelect,
+): string {
+  if (row.resultType === "qualitative") {
+    return row.stringValue?.trim() || "Not reported";
+  }
+  if (typeof row.value === "number" && Number.isFinite(row.value)) {
+    const unit = row.unit?.trim() ? ` ${row.unit.trim()}` : "";
+    return `${row.value}${unit}`;
+  }
+  if (row.stringValue?.trim()) {
+    return row.stringValue.trim();
+  }
+  return "Not reported";
+}
+
+function formatObservedDate(value: string | null): string {
+  if (!value) {
+    return "an unknown date";
+  }
+  const parsed = Date.parse(value);
+  if (Number.isNaN(parsed)) {
+    return value;
+  }
+  return new Date(parsed).toISOString().slice(0, 10);
 }

@@ -10,9 +10,29 @@ export function parseGeminiJson<T>(
     return null;
   }
 
-  const sanitised = replaceSmartQuotes(rawText).trim();
+  const trimmed = rawText.trim();
+  if (trimmed.length === 0) {
+    return null;
+  }
 
-  const codeFenceMatch = sanitised.match(/```(?:json)?\s*([\s\S]*?)```/i);
+  const sanitised = replaceSmartQuotes(trimmed).trim();
+  const variants = [trimmed];
+  if (sanitised.length > 0 && sanitised !== trimmed) {
+    variants.push(sanitised);
+  }
+
+  for (const variant of variants) {
+    const parsed = extractStructuredPayload<T>(variant);
+    if (parsed !== null) {
+      return parsed;
+    }
+  }
+
+  return null;
+}
+
+function extractStructuredPayload<T>(input: string): T | null {
+  const codeFenceMatch = input.match(/```(?:json)?\s*([\s\S]*?)```/i);
   if (codeFenceMatch) {
     const candidate = attemptParse<unknown>(codeFenceMatch[1]?.trim());
     const normalised = normaliseParsedValue<T>(candidate);
@@ -21,7 +41,7 @@ export function parseGeminiJson<T>(
     }
   }
 
-  const balanced = findBalancedJsonBlock(sanitised);
+  const balanced = findBalancedJsonBlock(input);
   if (balanced) {
     const candidate = attemptParse<unknown>(balanced.trim());
     const normalised = normaliseParsedValue<T>(candidate);
@@ -30,7 +50,7 @@ export function parseGeminiJson<T>(
     }
   }
 
-  const direct = attemptParse<unknown>(sanitised);
+  const direct = attemptParse<unknown>(input);
   return normaliseParsedValue<T>(direct);
 }
 

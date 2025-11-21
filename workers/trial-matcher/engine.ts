@@ -1,15 +1,18 @@
 import type { GoogleGenAI } from "@google/genai";
 import type { WorkerLogger } from "@workers/shared/logger";
 import type { RateLimiter } from "@workers/shared/rate-limit";
+import { and, eq, notInArray } from "drizzle-orm";
 import type { DrizzleD1Database } from "drizzle-orm/d1";
 import type * as schema from "~/lib/database/schema";
 import { clinicalTrialMatches } from "~/lib/database/schema";
 import { parseGeminiJson } from "~/lib/gemini/parse-json";
 import { getResponseText } from "~/lib/gemini/response";
+import { clampTrialAssessmentLimit } from "~/lib/services/trial-matching/constants";
 
 const SEARCH_MODEL = "gemini-2.0-flash";
 const DEFAULT_CONTEXT_HASH = "unknown";
 const MAX_STORED_TRIALS = 40;
+const CTGOV_BATCH_SIZE = 3;
 
 const DECISION_ORDER = {
   "Likely Eligible": 0,
@@ -94,8 +97,6 @@ type InsertClinicalTrialMatch = typeof clinicalTrialMatches.$inferInsert;
 export class TrialMatcherEngine {
   private readonly maxRetries = 3;
   private readonly requestTimeout = 30000;
-  private readonly ctgovMinIntervalMs = 600;
-  private lastCtgovCallAt = 0;
 
   constructor(
     private readonly client: GoogleGenAI,
@@ -106,20 +107,18 @@ export class TrialMatcherEngine {
 
   async matchTrials(input: MatchTrialsInput): Promise<number> {
     const contextHash = input.contextHash ?? DEFAULT_CONTEXT_HASH;
-    const assessmentLimit = Math.max(
-      1,
-      Math.min(Math.floor(input.assessmentLimit), 10),
-    );
+    const assessmentLimit = clampTrialAssessmentLimit(input.assessmentLimit);
     const searchTerms = await this.extractSearchTerms(input.contextSummary);
     const trials = await this.searchClinicalTrials(searchTerms);
     if (trials.length === 0) {
+      await this.replaceTrialMatches(input.patientId, []);
       this.logger.warn("Trial search returned no studies", {
         patientId: input.patientId,
       });
       return 0;
     }
 
-    let stored = 0;
+    const pendingRecords: InsertClinicalTrialMatch[] = [];
     const limitedTrials = trials.slice(0, MAX_STORED_TRIALS);
 
     for (let index = 0; index < limitedTrials.length; index += 1) {
@@ -152,22 +151,25 @@ export class TrialMatcherEngine {
         trial.fitScore,
       );
 
-      await this.storeTrialMatch(
-        input.patientId,
-        trial,
-        enriched,
-        rankingScore,
-        contextHash,
+      pendingRecords.push(
+        this.createTrialMatchRecord({
+          patientId: input.patientId,
+          trial,
+          assessment: enriched,
+          rankingScore,
+          contextHash,
+        }),
       );
-      stored += 1;
     }
+
+    await this.replaceTrialMatches(input.patientId, pendingRecords);
 
     this.logger.info("Stored trial matches", {
       patientId: input.patientId,
-      stored,
+      stored: pendingRecords.length,
     });
 
-    return stored;
+    return pendingRecords.length;
   }
 
   private async extractSearchTerms(
@@ -226,67 +228,100 @@ Return ONLY a JSON object with:
     const queries = this.buildSearchQueries(searchTerms);
     const aggregate: ClinicalTrial[] = [];
 
-    for (const url of queries) {
-      let lastError: Error | null = null;
-      for (let attempt = 0; attempt < this.maxRetries; attempt += 1) {
-        try {
-          if (this.globalRateLimiter) {
-            await this.globalRateLimiter.acquire();
-          }
-          await this.enforceClientRateLimit();
-          const controller = new AbortController();
-          const timeout = setTimeout(
-            () => controller.abort(),
-            this.requestTimeout,
-          );
-          const response = await fetch(url, {
-            signal: controller.signal,
-            headers: {
-              "User-Agent":
-                "Polaris-TrialMatcher/1.0 (+https://polaris.dpath.ai)",
-              Accept: "application/json",
-            },
-          });
-          clearTimeout(timeout);
+    for (let index = 0; index < queries.length; index += CTGOV_BATCH_SIZE) {
+      const batch = queries.slice(index, index + CTGOV_BATCH_SIZE);
+      if (batch.length === 0) continue;
 
-          if (!response.ok) {
-            throw new Error(
-              `ClinicalTrials.gov responded with ${response.status}`,
-            );
-          }
-
-          // biome-ignore lint/suspicious/noExplicitAny: External API response structure
-          const data = (await response.json()) as { studies?: any[] };
-          for (const study of data.studies ?? []) {
-            const trial = this.mapStudyToTrial(study);
-            if (trial) {
-              const scored = this.scoreTrial(trial, searchTerms);
-              aggregate.push({
-                ...trial,
-                fitScore: scored.fitScore,
-                matchSignals: scored.matchSignals,
-                warningSignals: scored.warningSignals,
-              });
-            }
-          }
-          break;
-        } catch (error) {
-          lastError = error instanceof Error ? error : new Error(String(error));
-          await this.delay((attempt + 1) * 500);
-        }
+      if (this.globalRateLimiter) {
+        await this.globalRateLimiter.acquire();
       }
 
-      if (lastError) {
-        this.logger.warn("Failed to fetch ClinicalTrials.gov query", {
-          url,
-          error: lastError.message,
-        });
+      const batchResults = await Promise.allSettled(
+        batch.map(async (url) => {
+          const trials = await this.fetchTrialsForQuery(url, searchTerms);
+          return { url, trials };
+        }),
+      );
+
+      for (const result of batchResults) {
+        if (result.status === "fulfilled") {
+          aggregate.push(...result.value.trials);
+        } else {
+          const reason = result.reason as {
+            url?: string;
+            error?: unknown;
+          };
+          const error =
+            reason?.error instanceof Error
+              ? reason.error.message
+              : reason?.error
+                ? String(reason.error)
+                : result.reason instanceof Error
+                  ? result.reason.message
+                  : "unknown-error";
+          this.logger.warn("Failed to fetch ClinicalTrials.gov query", {
+            url: reason?.url,
+            error,
+          });
+        }
       }
     }
 
     const deduped = this.dedupeTrials(aggregate);
     deduped.sort((a, b) => (b.fitScore ?? 0) - (a.fitScore ?? 0));
     return deduped;
+  }
+
+  private async fetchTrialsForQuery(
+    url: string,
+    searchTerms: TrialSearchTerms,
+  ): Promise<ClinicalTrial[]> {
+    let lastError: Error | null = null;
+    for (let attempt = 0; attempt < this.maxRetries; attempt += 1) {
+      try {
+        const controller = new AbortController();
+        const timeout = setTimeout(
+          () => controller.abort(),
+          this.requestTimeout,
+        );
+        const response = await fetch(url, {
+          signal: controller.signal,
+          headers: {
+            "User-Agent":
+              "Polaris-TrialMatcher/1.0 (+https://polaris.dpath.ai)",
+            Accept: "application/json",
+          },
+        });
+        clearTimeout(timeout);
+
+        if (!response.ok) {
+          throw new Error(
+            `ClinicalTrials.gov responded with ${response.status}`,
+          );
+        }
+
+        // biome-ignore lint/suspicious/noExplicitAny: External API response structure
+        const data = (await response.json()) as { studies?: any[] };
+        const trials: ClinicalTrial[] = [];
+        for (const study of data.studies ?? []) {
+          const trial = this.mapStudyToTrial(study);
+          if (!trial) continue;
+          const scored = this.scoreTrial(trial, searchTerms);
+          trials.push({
+            ...trial,
+            fitScore: scored.fitScore,
+            matchSignals: scored.matchSignals,
+            warningSignals: scored.warningSignals,
+          });
+        }
+        return trials;
+      } catch (error) {
+        lastError = error instanceof Error ? error : new Error(String(error));
+        await this.delay((attempt + 1) * 500);
+      }
+    }
+
+    throw lastError ?? new Error("ClinicalTrials.gov fetch failed");
   }
 
   private scoreTrial(
@@ -475,15 +510,21 @@ Assess eligibility and return ONLY a JSON object:
     return weightedDecision - heuristicScore;
   }
 
-  private async storeTrialMatch(
-    patientId: string,
-    trial: ClinicalTrial,
-    assessment: TrialAssessment,
-    rankingScore: number,
-    contextHash: string,
-  ): Promise<void> {
+  private createTrialMatchRecord({
+    patientId,
+    trial,
+    assessment,
+    rankingScore,
+    contextHash,
+  }: {
+    patientId: string;
+    trial: ClinicalTrial;
+    assessment: TrialAssessment;
+    rankingScore: number;
+    contextHash: string;
+  }): InsertClinicalTrialMatch {
     const now = new Date();
-    const record: InsertClinicalTrialMatch = {
+    return {
       id: crypto.randomUUID(),
       patientId,
       nctId: trial.nct_id,
@@ -499,8 +540,29 @@ Assess eligibility and return ONLY a JSON object:
       matchedAt: now,
       createdAt: now,
     };
+  }
 
-    await this.db.insert(clinicalTrialMatches).values(record);
+  private async replaceTrialMatches(
+    patientId: string,
+    records: InsertClinicalTrialMatch[],
+  ): Promise<void> {
+    await this.db.transaction(async (tx) => {
+      let idsToKeep: string[] = [];
+      if (records.length > 0) {
+        await tx.insert(clinicalTrialMatches).values(records);
+        idsToKeep = records.map((record) => record.id);
+      }
+
+      const deleteCondition =
+        records.length > 0
+          ? and(
+              eq(clinicalTrialMatches.patientId, patientId),
+              notInArray(clinicalTrialMatches.id, idsToKeep),
+            )
+          : eq(clinicalTrialMatches.patientId, patientId);
+
+      await tx.delete(clinicalTrialMatches).where(deleteCondition);
+    });
   }
 
   private normalizeSearchTerms(
@@ -795,15 +857,6 @@ Assess eligibility and return ONLY a JSON object:
         .filter((item) => item.length > 0);
     }
     return [];
-  }
-
-  private async enforceClientRateLimit(): Promise<void> {
-    const now = Date.now();
-    const elapsed = now - this.lastCtgovCallAt;
-    if (elapsed < this.ctgovMinIntervalMs) {
-      await this.delay(this.ctgovMinIntervalMs - elapsed);
-    }
-    this.lastCtgovCallAt = Date.now();
   }
 
   private async delay(ms: number): Promise<void> {

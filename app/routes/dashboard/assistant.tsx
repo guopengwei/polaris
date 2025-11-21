@@ -255,6 +255,7 @@ export default function AssistantWorkspaceRoute({
 
   // Use AI SDK's useChat hook
   const { messages, sendMessage, status, error } = useChat({
+    id: activeSessionId ?? "assistant",
     messages: convertedInitialMessages,
     transport,
   });

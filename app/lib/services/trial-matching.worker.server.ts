@@ -9,6 +9,7 @@ import {
   trialMatchingJobs,
 } from "~/lib/database/schema";
 import { updatePatientContextSnapshot } from "~/lib/services/patient-context.server";
+import { clampTrialAssessmentLimit } from "~/lib/services/trial-matching/constants";
 
 type TrialMatchingJobRecord = typeof trialMatchingJobs.$inferSelect;
 type SnapshotRecord = typeof patientContextSnapshots.$inferSelect;
@@ -61,7 +62,7 @@ export async function triggerTrialMatchingJob(
     throw new Error("TRIAL_MATCHING_QUEUE binding is not configured");
   }
 
-  const limit = sanitizeAssessmentLimit(input.assessmentLimit);
+  const limit = clampTrialAssessmentLimit(input.assessmentLimit);
   const snapshot = await resolveSnapshot(input.patientId);
   if (!snapshot) {
     throw new Error(
@@ -125,13 +126,6 @@ async function resolveSnapshot(
       });
 
   return snapshot ?? null;
-}
-
-function sanitizeAssessmentLimit(value?: number): number {
-  if (typeof value !== "number" || Number.isNaN(value)) {
-    return 5;
-  }
-  return Math.min(Math.max(Math.floor(value), 1), 25);
 }
 
 function mapJobRecord(job: TrialMatchingJobRecord): TrialMatchingJobSummary {

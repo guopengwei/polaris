@@ -375,7 +375,7 @@ export function generatePromptSuggestions(
       id: `biomarker-${flaggedPrimary.id}`,
       category: "treatment",
       title: `${flaggedPrimary.biomarker} is flagged`,
-      prompt: `Explain why my ${flaggedPrimary.biomarker} value of ${flaggedPrimary.value}${flaggedPrimary.unit ?? ""} is flagged and how I should follow up.`,
+      prompt: `Explain why my ${flaggedPrimary.biomarker} value of ${formatBiomarkerReadingValue(flaggedPrimary)} is flagged and how I should follow up.`,
     });
   }
 
@@ -538,7 +538,7 @@ function createContextualBullets(context: AssistantWorkspaceContext) {
       .slice(0, 2)
       .map(
         (reading) =>
-          `**${escapeMarkdown(reading.biomarker)}** at ${reading.value}${reading.unit ?? ""}`,
+          `**${escapeMarkdown(reading.biomarker)}** at ${formatBiomarkerReadingValue(reading)}`,
       )
       .join(" and ");
     bullets.push(
@@ -660,4 +660,18 @@ function formatDisplayDate(input: Date | string) {
   } catch {
     return value.toISOString().slice(0, 10);
   }
+}
+
+function formatBiomarkerReadingValue(reading: PatientBiomarkerReading): string {
+  if (reading.resultType === "qualitative") {
+    return reading.stringValue?.trim() || "Not reported";
+  }
+  if (typeof reading.value === "number" && Number.isFinite(reading.value)) {
+    const unit = reading.unit?.trim() ? ` ${reading.unit.trim()}` : "";
+    return `${reading.value}${unit}`;
+  }
+  if (reading.stringValue?.trim()) {
+    return reading.stringValue.trim();
+  }
+  return "Not reported";
 }

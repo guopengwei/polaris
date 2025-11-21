@@ -52,6 +52,7 @@ export type DeepSearchRoundDetails = {
   }>;
   sourceCount: number;
   completedAt: string | null;
+  rawResponse: string | null;
 };
 
 export type DeepSearchCitationDetails = {
@@ -170,6 +171,7 @@ export async function getDeepSearchReport(
         recommendations: artifacts.recommendations,
         sourceCount: round.sourceCount,
         completedAt: toIsoString(round.completedAt),
+        rawResponse: round.rawResponse ?? null,
       };
     }),
     citations: citationRows.map((citation) => ({
@@ -276,7 +278,17 @@ function formatBiomarkerSummary(
     .map((row) => {
       const unit = row.unit ? ` ${row.unit}` : "";
       const flag = row.isFlagged ? " ⚠️" : "";
-      return `${row.biomarker}: ${row.value}${unit}${flag} (observed ${row.observedAt})`;
+      let value: string;
+      if (row.resultType === "qualitative") {
+        value = row.stringValue?.trim() || "Not reported";
+      } else if (typeof row.value === "number" && Number.isFinite(row.value)) {
+        value = `${row.value}${unit}`;
+      } else if (row.stringValue) {
+        value = row.stringValue.trim();
+      } else {
+        value = "Not reported";
+      }
+      return `${row.biomarker}: ${value}${flag} (observed ${row.observedAt})`;
     })
     .join("\n");
 }

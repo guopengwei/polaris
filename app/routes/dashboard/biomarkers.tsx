@@ -7,7 +7,7 @@ import {
 import { getZodConstraint, parseWithZod } from "@conform-to/zod";
 import { format, formatDistanceToNowStrict, parseISO } from "date-fns";
 import { ActivityIcon, AlertTriangleIcon, PlusIcon } from "lucide-react";
-import { Suspense, useEffect, useMemo, useState } from "react";
+import { Fragment, Suspense, useEffect, useMemo, useState } from "react";
 import {
   Await,
   data,
@@ -64,6 +64,7 @@ import {
   TableHeader,
   TableRow,
 } from "~/components/ui/table";
+import { isTrendableBiomarker } from "~/lib/clinical/biomarkers";
 import { isPatientRole } from "~/lib/constants/roles";
 import { composeBiomarkerSummary } from "~/lib/patient-insights/summaries";
 import {
@@ -270,15 +271,31 @@ function BiomarkersTable({
     null,
   );
   const grouped = useMemo(() => groupByBiomarker(readings), [readings]);
-
-  const biomarkerKeys = Object.keys(grouped).sort();
-  const filteredKeys = (
-    showFlaggedOnly
-      ? biomarkerKeys.filter((key) =>
+  const categories = useMemo(
+    () => buildBiomarkerCategories(grouped),
+    [grouped],
+  );
+  const filteredCategories = useMemo(() => {
+    return categories
+      .map((category) => {
+        if (!showFlaggedOnly) {
+          return category;
+        }
+        const biomarkers = category.biomarkers.filter((key) =>
           grouped[key]?.some((reading) => reading.isFlagged),
-        )
-      : biomarkerKeys
-  ).filter((key) => (grouped[key]?.length ?? 0) > 0);
+        );
+        return { ...category, biomarkers };
+      })
+      .filter((category) => category.biomarkers.length > 0);
+  }, [categories, grouped, showFlaggedOnly]);
+  const visibleBiomarkerCount = useMemo(
+    () =>
+      filteredCategories.reduce(
+        (total, category) => total + category.biomarkers.length,
+        0,
+      ),
+    [filteredCategories],
+  );
 
   const flaggedCount = useMemo(
     () => readings.filter((reading) => reading.isFlagged).length,
@@ -290,7 +307,7 @@ function BiomarkersTable({
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
         <div className="text-muted-foreground text-sm">
           {t.header.showingTemplate
-            .replace("{biomarkers}", String(filteredKeys.length))
+            .replace("{biomarkers}", String(visibleBiomarkerCount))
             .replace("{readings}", String(readings.length))
             .replace("{flagged}", String(flaggedCount))}
         </div>
@@ -310,7 +327,7 @@ function BiomarkersTable({
         </Button>
       </div>
 
-      {filteredKeys.length === 0 ? (
+      {visibleBiomarkerCount === 0 ? (
         <p className="rounded-lg border border-border/70 border-dashed bg-muted/30 p-6 text-center text-muted-foreground text-sm">
           No results for this filter. Add your first lab result to start
           tracking your trends.
@@ -318,21 +335,33 @@ function BiomarkersTable({
       ) : (
         <>
           {/* Mobile: Card layout */}
-          <div className="space-y-3 sm:hidden">
-            {filteredKeys.map((key) => {
-              const history = (grouped[key] ?? []).slice();
-              if (history.length === 0) {
-                return null;
-              }
-              return (
-                <BiomarkerCardView
-                  key={key}
-                  biomarker={key}
-                  history={history}
-                  onSelect={() => setSelectedBiomarker(key)}
-                />
-              );
-            })}
+          <div className="space-y-6 sm:hidden">
+            {filteredCategories.map((category) => (
+              <div key={category.key} className="space-y-3">
+                <div>
+                  <p className="font-semibold text-sm">{category.title}</p>
+                  <p className="text-muted-foreground text-xs">
+                    {category.description}
+                  </p>
+                </div>
+                <div className="space-y-3">
+                  {category.biomarkers.map((key) => {
+                    const history = (grouped[key] ?? []).slice();
+                    if (history.length === 0) {
+                      return null;
+                    }
+                    return (
+                      <BiomarkerCardView
+                        key={key}
+                        biomarker={key}
+                        history={history}
+                        onSelect={() => setSelectedBiomarker(key)}
+                      />
+                    );
+                  })}
+                </div>
+              </div>
+            ))}
           </div>
           {/* Desktop: Table layout */}
           <Table className="hidden sm:table">
@@ -355,20 +384,37 @@ function BiomarkersTable({
               </TableRow>
             </TableHeader>
             <TableBody>
-              {filteredKeys.map((key) => {
-                const history = (grouped[key] ?? []).slice();
-                if (history.length === 0) {
-                  return null;
-                }
-                return (
-                  <BiomarkerRow
-                    key={key}
-                    biomarker={key}
-                    history={history}
-                    onSelect={() => setSelectedBiomarker(key)}
-                  />
-                );
-              })}
+              {filteredCategories.map((category) => (
+                <Fragment key={category.key}>
+                  <TableRow>
+                    <TableCell
+                      colSpan={6}
+                      className="bg-muted/50 font-semibold text-foreground text-sm"
+                    >
+                      <div className="flex flex-col gap-1">
+                        <span>{category.title}</span>
+                        <span className="font-normal text-muted-foreground text-xs">
+                          {category.description}
+                        </span>
+                      </div>
+                    </TableCell>
+                  </TableRow>
+                  {category.biomarkers.map((key) => {
+                    const history = (grouped[key] ?? []).slice();
+                    if (history.length === 0) {
+                      return null;
+                    }
+                    return (
+                      <BiomarkerRow
+                        key={key}
+                        biomarker={key}
+                        history={history}
+                        onSelect={() => setSelectedBiomarker(key)}
+                      />
+                    );
+                  })}
+                </Fragment>
+              ))}
             </TableBody>
           </Table>
 
@@ -773,6 +819,73 @@ function groupByBiomarker(readings: PatientBiomarkerReading[]) {
     },
     {},
   );
+}
+
+type BiomarkerCategoryKey = "trendable" | "molecular" | "other";
+
+type BiomarkerCategoryGroup = {
+  key: BiomarkerCategoryKey;
+  title: string;
+  description: string;
+  biomarkers: string[];
+};
+
+const CATEGORY_METADATA: Record<
+  BiomarkerCategoryKey,
+  { title: string; description: string }
+> = {
+  trendable: {
+    title: "Tumor markers & labs",
+    description:
+      "Numeric values we can trend over time against a reference range.",
+  },
+  molecular: {
+    title: "Molecular & genomic findings",
+    description:
+      "Qualitative findings such as mutations, fusions, or IHC markers.",
+  },
+  other: {
+    title: "Other biomarkers",
+    description: "Readings that don’t fit the categories above.",
+  },
+};
+
+function buildBiomarkerCategories(
+  grouped: Record<string, PatientBiomarkerReading[]>,
+): BiomarkerCategoryGroup[] {
+  const buckets: Record<BiomarkerCategoryKey, string[]> = {
+    trendable: [],
+    molecular: [],
+    other: [],
+  };
+
+  for (const [name, history] of Object.entries(grouped)) {
+    if (!history || history.length === 0) continue;
+    const category = categorizeBiomarker(name, history);
+    buckets[category].push(name);
+  }
+
+  return (Object.keys(buckets) as BiomarkerCategoryKey[])
+    .map((key) => ({
+      key,
+      title: CATEGORY_METADATA[key].title,
+      description: CATEGORY_METADATA[key].description,
+      biomarkers: buckets[key].sort((a, b) => a.localeCompare(b)),
+    }))
+    .filter((category) => category.biomarkers.length > 0);
+}
+
+function categorizeBiomarker(
+  name: string,
+  history: PatientBiomarkerReading[],
+): BiomarkerCategoryKey {
+  if (history.some((reading) => reading.resultType === "qualitative")) {
+    return "molecular";
+  }
+  if (isTrendableBiomarker(name)) {
+    return "trendable";
+  }
+  return "other";
 }
 
 function renderRange(min: number | null, max: number | null) {
