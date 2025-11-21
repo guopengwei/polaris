@@ -2,7 +2,6 @@ import { env as runtimeEnv } from "cloudflare:workers";
 import { type BetterAuthOptions, betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { createFieldAttribute } from "better-auth/db";
-import { admin } from "better-auth/plugins";
 import { cache } from "react";
 import { userRoleSchema } from "~/lib/constants/roles";
 import { db } from "~/lib/database/db.server";
@@ -15,24 +14,28 @@ const roleValidator = userRoleSchema as unknown as any;
 const options = {
   baseURL: appEnv.BETTER_AUTH_URL,
   trustedOrigins: [appEnv.BETTER_AUTH_URL],
-  plugins: [
-    admin({
-      defaultRole: "patient",
-      adminRoles: ["admin"],
-      adminUserIds: appEnv.ADMIN_USER_IDS,
-      impersonationSessionDuration: 60 * 60 * 24, // 1 day
-      schema: {
-        user: {
-          fields: {
-            role: "string",
-          },
-        },
-      },
-    }),
-  ],
+  plugins: [],
   database: drizzleAdapter(db, {
     provider: "sqlite",
   }),
+  databaseHooks: {
+    user: {
+      create: {
+        async before(user) {
+          // Set default role to "patient" if not provided
+          if (!user.role) {
+            return {
+              data: {
+                ...user,
+                role: "patient",
+              },
+            };
+          }
+          return { data: user };
+        },
+      },
+    },
+  },
   secondaryStorage: {
     get: async (key) => await runtimeEnv.APP_KV.get(`_auth:${key}`, "json"),
     set: async (key, value) =>

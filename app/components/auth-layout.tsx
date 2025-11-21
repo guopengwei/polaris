@@ -26,7 +26,7 @@ export function AuthLayout({
       <div className="fixed top-4 right-4">
         <LanguageSwitcher size="sm" />
       </div>
-      <div className="mx-auto w-[300px] sm:w-[360px]">
+      <div className="mx-auto w-full max-w-md md:max-w-lg">
         <div className="flex flex-col gap-6">
           <div className="flex flex-col items-center gap-1 text-center">
             <h1 className="font-semibold text-lg">{title}</h1>
