@@ -41,6 +41,15 @@ export async function clientAction({ request }: Route.ClientActionArgs) {
 
   toast.success(
     "Sign up successful! Please check your email for a verification link.",
+    {
+      action: {
+        label: "Didn't receive it?",
+        onClick: () => {
+          window.location.href = "/auth/resend-verification";
+        },
+      },
+      duration: 10000,
+    },
   );
   return redirect("/auth/sign-in");
 }
