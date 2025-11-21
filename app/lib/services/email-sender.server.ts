@@ -29,14 +29,16 @@ function createMimeMessage(params: {
   subject: string;
   html: string;
   text?: string;
+  messageId: string;
 }): string {
   const boundary = `boundary_${Date.now()}_${Math.random().toString(36)}`;
-  const { from, to, subject, html, text } = params;
+  const { from, to, subject, html, text, messageId } = params;
 
   const mime = [
     `From: ${from.name} <${from.email}>`,
     `To: ${to}`,
     `Subject: ${subject}`,
+    `Message-ID: <${messageId}>`,
     "MIME-Version: 1.0",
     `Content-Type: multipart/alternative; boundary="${boundary}"`,
     "",
@@ -96,6 +98,9 @@ export async function sendEmail(
       };
     }
 
+    // Generate a unique Message-ID (required by RFC 5322)
+    const messageId = `${crypto.randomUUID()}@${senderAddress.split("@")[1]}`;
+
     // Create MIME message with HTML and optional plain text
     const mimeContent = createMimeMessage({
       from: {
@@ -106,6 +111,7 @@ export async function sendEmail(
       subject: message.subject,
       html: message.html,
       text: message.text,
+      messageId,
     });
 
     // Create Cloudflare EmailMessage
@@ -117,8 +123,6 @@ export async function sendEmail(
 
     // Send the email using Cloudflare's send_email binding
     await sendEmailBinding.send(emailMessage);
-
-    const messageId = crypto.randomUUID();
 
     return {
       success: true,

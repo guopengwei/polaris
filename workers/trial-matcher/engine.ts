@@ -546,23 +546,29 @@ Assess eligibility and return ONLY a JSON object:
     patientId: string,
     records: InsertClinicalTrialMatch[],
   ): Promise<void> {
-    await this.db.transaction(async (tx) => {
-      let idsToKeep: string[] = [];
-      if (records.length > 0) {
-        await tx.insert(clinicalTrialMatches).values(records);
-        idsToKeep = records.map((record) => record.id);
+    const D1_BATCH_SIZE = 2;
+
+    if (records.length > 0) {
+      const idsToKeep = records.map((record) => record.id);
+
+      for (let i = 0; i < records.length; i += D1_BATCH_SIZE) {
+        const batch = records.slice(i, i + D1_BATCH_SIZE);
+        await this.db.insert(clinicalTrialMatches).values(batch);
       }
 
-      const deleteCondition =
-        records.length > 0
-          ? and(
-              eq(clinicalTrialMatches.patientId, patientId),
-              notInArray(clinicalTrialMatches.id, idsToKeep),
-            )
-          : eq(clinicalTrialMatches.patientId, patientId);
-
-      await tx.delete(clinicalTrialMatches).where(deleteCondition);
-    });
+      await this.db
+        .delete(clinicalTrialMatches)
+        .where(
+          and(
+            eq(clinicalTrialMatches.patientId, patientId),
+            notInArray(clinicalTrialMatches.id, idsToKeep),
+          ),
+        );
+    } else {
+      await this.db
+        .delete(clinicalTrialMatches)
+        .where(eq(clinicalTrialMatches.patientId, patientId));
+    }
   }
 
   private normalizeSearchTerms(

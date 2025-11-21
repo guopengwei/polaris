@@ -34,7 +34,7 @@ import { requireUser } from "~/middlewares/auth-guard";
 import type { Route } from "./+types/todos";
 
 export const meta: Route.MetaFunction = () => {
-  return [{ title: `Tasks - ${AppInfo.name}` }];
+  return [{ title: `To Do List - ${AppInfo.name}` }];
 };
 
 export async function loader({ request }: Route.LoaderArgs) {
