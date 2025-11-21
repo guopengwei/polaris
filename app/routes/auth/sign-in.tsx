@@ -45,6 +45,19 @@ export async function clientAction({ request }: Route.ClientActionArgs) {
         password,
       });
       if (error) {
+        // Check if error is due to unverified email (403 status)
+        if (error.status === 403) {
+          toast.error("Please verify your email address before signing in.", {
+            action: {
+              label: "Resend Email",
+              onClick: () => {
+                window.location.href = "/auth/resend-verification";
+              },
+            },
+            duration: 8000,
+          });
+          return null;
+        }
         return toast.error(error.message || "Sign in failed.");
       }
       shouldRedirectAfterAuth = true;

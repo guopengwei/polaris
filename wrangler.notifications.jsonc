@@ -40,6 +40,8 @@
   "vars": {
     "ENVIRONMENT": "production",
     "APP_BASE_URL": "https://polaris.dpath.ai",
-    "BETTER_AUTH_URL": "https://polaris.dpath.ai"
+    "BETTER_AUTH_URL": "https://polaris.dpath.ai",
+    "EMAIL_SENDER_NAME": "Polaris Health",
+    "EMAIL_SENDER_ADDRESS": "support@polaris.dpath.ai"
   }
 }
