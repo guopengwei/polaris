@@ -141,39 +141,75 @@ export default function SignUpRoute() {
           }}
           errors={fields.password.errors}
         />
+        <div className="flex items-start gap-3">
+          <input
+            className="mt-1"
+            {...getInputProps(fields.agreement, {
+              type: "checkbox",
+              value: "true",
+            })}
+          />
+          <div className="grid gap-1">
+            <label htmlFor={fields.agreement.id} className="text-sm">
+              {(() => {
+                const template =
+                  signUp.terms.agreement ?? signUp.terms.template;
+
+                const parts = template
+                  .replace("{terms}", ":::terms:::")
+                  .replace("{privacy}", ":::privacy:::")
+                  .replace("{medicalDisclaimer}", ":::medicalDisclaimer:::")
+                  .split(/:::(terms|privacy|medicalDisclaimer):::/);
+
+                return parts.map((part: string) => {
+                  switch (part) {
+                    case "terms":
+                      return (
+                        <a
+                          key="terms"
+                          href="/"
+                          className="text-primary hover:underline"
+                        >
+                          {signUp.terms.termsLabel}
+                        </a>
+                      );
+                    case "privacy":
+                      return (
+                        <a
+                          key="privacy"
+                          href="/"
+                          className="text-primary hover:underline"
+                        >
+                          {signUp.terms.privacyLabel}
+                        </a>
+                      );
+                    case "medicalDisclaimer":
+                      return (
+                        <a
+                          key="medicalDisclaimer"
+                          href="/"
+                          className="text-primary hover:underline"
+                        >
+                          {signUp.terms.medicalDisclaimerLabel}
+                        </a>
+                      );
+                    default:
+                      return (
+                        <span key={`text-${part.slice(0, 20)}`}>{part}</span>
+                      );
+                  }
+                });
+              })()}
+            </label>
+            <ErrorList errors={fields.agreement.errors} />
+          </div>
+        </div>
         <LoadingButton
           buttonText={signUp.button}
           loadingText={signUp.buttonLoading}
           isPending={isPending}
         />
       </Form>
-
-      {/* Terms of service */}
-      <div className="text-balance text-center text-muted-foreground text-xs">
-        {(() => {
-          const template = signUp.terms.template
-            .replace("{terms}", ":::terms:::")
-            .replace("{privacy}", ":::privacy:::");
-          const [beforeTerms, rest] = template.split(":::terms:::");
-          const [between, afterPrivacy] = rest?.split(":::privacy:::") ?? [
-            "",
-            "",
-          ];
-          return (
-            <>
-              {beforeTerms}
-              <a href="/" className="text-primary hover:underline">
-                {signUp.terms.termsLabel}
-              </a>
-              {between}
-              <a href="/" className="text-primary hover:underline">
-                {signUp.terms.privacyLabel}
-              </a>
-              {afterPrivacy}
-            </>
-          );
-        })()}
-      </div>
 
       {/* Sign in */}
       <div className="text-center text-sm">

@@ -1,6 +1,6 @@
 # Polaris Web Platform
 
-Polaris is a comprehensive healthcare patient management platform that empowers patients to manage their health data, collaborate with support teams, and leverage AI-powered insights. Built on Cloudflare's edge infrastructure, it combines a React Router front-end with a distributed microservices architecture deployed as Workers.
+Polaris is a comprehensive healthcare patient management platform that empowers patients to manage their health data, collaborate with support teams, and leverage AI-powered insights. medical disclaimer on landing page (home page)
 
 ## Overview
 
