@@ -98,8 +98,10 @@ export type AuthCopy = {
     buttonLoading: string;
     terms: {
       template: string;
+      agreement: string;
       termsLabel: string;
       privacyLabel: string;
+      medicalDisclaimerLabel: string;
     };
     hasAccount: string;
     hasAccountCta: string;
@@ -256,12 +258,14 @@ export type TranslationDictionary = {
     uploadDocument: string;
     reviewTimeline: string;
     inviteSupportTeam: string;
+    getSecondOpinion: string;
     greeting: string;
     sidebar?: {
       patientHub: string;
       carePlanVersionTemplate: string; // Care plan v{version}
       items: {
         overview: string;
+        supportTeam: string;
         documents: string;
         selfReports: string;
         todos: string;
@@ -1777,7 +1781,7 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
           },
         },
         legal:
-          "© {year} {app}. Built with care using Cloudflare Workers, Drizzle ORM, and React Router.",
+          "© {year} {app}. All Rights Reserved. This service is for informational purposes only and is not a substitute for professional medical advice, diagnosis, or treatment. Always seek the advice of your physician or other qualified health provider with any questions you may have regarding a medical condition.",
       },
     },
     auth: {
@@ -1827,8 +1831,11 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
         buttonLoading: "Creating Account...",
         terms: {
           template: "By continuing, you agree to our {terms} and {privacy}.",
+          agreement:
+            "I have read and agree to the {terms} and {privacy}, and acknowledge the {medicalDisclaimer}.",
           termsLabel: "Terms of Service",
           privacyLabel: "Privacy Policy",
+          medicalDisclaimerLabel: "Medical Disclaimer",
         },
         hasAccount: "Already have an account?",
         hasAccountCta: "Sign in here",
@@ -1920,12 +1927,14 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
       uploadDocument: "Upload document",
       reviewTimeline: "Review timeline",
       inviteSupportTeam: "Invite support team member",
+      getSecondOpinion: "Get Second Opinion",
       greeting: "Hi, {preferredName}!",
       sidebar: {
         patientHub: "Patient Hub",
         carePlanVersionTemplate: "Care plan v{version}",
         items: {
           overview: "Overview",
+          supportTeam: "Support Team",
           documents: "Document Hub",
           selfReports: "Self Reports",
           todos: "To Do List",
@@ -3380,7 +3389,7 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
           },
         },
         legal:
-          "© {year} {app}。用心使用 Cloudflare Workers、Drizzle ORM 和 React Router 构建。",
+          "© {year} {app}。版权所有。本服务仅供参考，不能替代专业的医疗建议、诊断或治疗。如有任何医疗问题，请务必咨询医生或其他合格的医疗保健提供者。",
       },
     },
     auth: {
@@ -3427,8 +3436,11 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
         buttonLoading: "正在创建帐户...",
         terms: {
           template: "继续即表示您同意我们的{terms}和{privacy}。",
+          agreement:
+            "我已阅读并同意{terms}和{privacy}，并确认{medicalDisclaimer}。",
           termsLabel: "服务条款",
           privacyLabel: "隐私政策",
+          medicalDisclaimerLabel: "医疗免责声明",
         },
         hasAccount: "已有帐户？",
         hasAccountCta: "在此登录",
@@ -3518,12 +3530,14 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
       uploadDocument: "上传文件",
       reviewTimeline: "查看时间线",
       inviteSupportTeam: "邀请支持团队成员",
+      getSecondOpinion: "获取第二意见",
       greeting: "嗨，{preferredName}！",
       sidebar: {
         patientHub: "患者中心",
         carePlanVersionTemplate: "照护计划 v{version}",
         items: {
           overview: "概览",
+          supportTeam: "支持团队",
           documents: "文件中心",
           selfReports: "自我报告",
           todos: "待办事项",
@@ -4975,7 +4989,7 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
           },
         },
         legal:
-          "© {year} {app}. Construit avec soin à l'aide de Cloudflare Workers, Drizzle ORM et React Router.",
+          "© {year} {app}. Tous droits réservés. Ce service est uniquement à des fins d'information et ne remplace pas un avis médical professionnel, un diagnostic ou un traitement. Demandez toujours l'avis de votre médecin ou d'un autre professionnel de la santé qualifié pour toute question que vous pourriez avoir concernant une condition médicale.",
       },
     },
     auth: {
@@ -5028,8 +5042,11 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
         terms: {
           template:
             "En continuant, vous acceptez nos {terms} et notre {privacy}.",
+          agreement:
+            "J'ai lu et j'accepte les {terms} et la {privacy}, et je reconnais la {medicalDisclaimer}.",
           termsLabel: "Conditions d'utilisation",
           privacyLabel: "Politique de confidentialité",
+          medicalDisclaimerLabel: "Avis de non-responsabilité médicale",
         },
         hasAccount: "Vous avez déjà un compte ?",
         hasAccountCta: "Connectez-vous ici",
@@ -5123,12 +5140,14 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
       uploadDocument: "Télécharger un document",
       reviewTimeline: "Consulter la chronologie",
       inviteSupportTeam: "Inviter un membre de l'équipe de soutien",
+      getSecondOpinion: "Obtenir un deuxième avis",
       greeting: "Bonjour, {preferredName} !",
       sidebar: {
         patientHub: "Espace patient",
         carePlanVersionTemplate: "Plan de soins v{version}",
         items: {
           overview: "Aperçu",
+          supportTeam: "Équipe de soutien",
           documents: "Centre de documents",
           selfReports: "Auto‑évaluations",
           todos: "Liste de tâches",
@@ -6629,7 +6648,7 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
           },
         },
         legal:
-          "© {year} {app}. Mit Sorgfalt erstellt mit Cloudflare Workers, Drizzle ORM und React Router.",
+          "© {year} {app}. Alle Rechte vorbehalten. Dieser Dienst dient nur zu Informationszwecken und ist kein Ersatz für professionelle medizinische Beratung, Diagnose oder Behandlung. Holen Sie bei Fragen zu einer Erkrankung immer den Rat Ihres Arztes oder eines anderen qualifizierten Gesundheitsdienstleisters ein.",
       },
     },
     auth: {
@@ -6682,8 +6701,11 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
         terms: {
           template:
             "Indem Sie fortfahren, stimmen Sie unseren {terms} und {privacy} zu.",
+          agreement:
+            "Ich habe die {terms} und die {privacy} gelesen und stimme ihnen zu und bestätige die {medicalDisclaimer}.",
           termsLabel: "Nutzungsbedingungen",
           privacyLabel: "Datenschutzrichtlinie",
+          medicalDisclaimerLabel: "Medizinischer Haftungsausschluss",
         },
         hasAccount: "Sie haben bereits ein Konto?",
         hasAccountCta: "Hier anmelden",
@@ -6777,12 +6799,14 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
       uploadDocument: "Dokument hochladen",
       reviewTimeline: "Zeitleiste überprüfen",
       inviteSupportTeam: "Support-Teammitglied einladen",
+      getSecondOpinion: "Zweitmeinung einholen",
       greeting: "Hallo, {preferredName}!",
       sidebar: {
         patientHub: "Patientenbereich",
         carePlanVersionTemplate: "Versorgungsplan v{version}",
         items: {
           overview: "Übersicht",
+          supportTeam: "Support‑Team",
           documents: "Dokumenten‑Hub",
           selfReports: "Selbstberichte",
           todos: "Aufgabenliste",
@@ -8272,7 +8296,7 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
           },
         },
         legal:
-          "© {year} {app}. Cloudflare Workers、Drizzle ORM、React Routerを使用して丁寧に構築されました。",
+          "© {year} {app}。全著作権所有。このサービスは情報提供のみを目的としており、専門的な医療アドバイス、診断、または治療の代替となるものではありません。医療状態に関するご質問は、必ず医師または他の資格のある医療提供者にご相談ください。",
       },
     },
     auth: {
@@ -8324,8 +8348,11 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
         terms: {
           template:
             "続行することにより、お客様は当社の{terms}および{privacy}に同意したものとみなされます。",
+          agreement:
+            "私は{terms}と{privacy}を読み、同意し、{medicalDisclaimer}を承認します。",
           termsLabel: "利用規約",
           privacyLabel: "プライバシーポリシー",
+          medicalDisclaimerLabel: "医療免責事項",
         },
         hasAccount: "すでにアカウントをお持ちですか？",
         hasAccountCta: "こちらからサインイン",
@@ -8418,12 +8445,14 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
       uploadDocument: "ドキュメントをアップロード",
       reviewTimeline: "タイムラインを確認",
       inviteSupportTeam: "サポートチームのメンバーを招待",
+      getSecondOpinion: "セカンドオピニオンを得る",
       greeting: "こんにちは、{preferredName}さん！",
       sidebar: {
         patientHub: "患者ハブ",
         carePlanVersionTemplate: "ケアプラン v{version}",
         items: {
           overview: "概要",
+          supportTeam: "サポートチーム",
           documents: "ドキュメント",
           selfReports: "セルフレポート",
           todos: "タスクリスト",
@@ -9899,7 +9928,7 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
           },
         },
         legal:
-          "© {year} {app}. Cloudflare Workers, Drizzle ORM, React Router를 사용하여 정성껏 제작되었습니다.",
+          "© {year} {app}. 모든 권리 보유. 이 서비스는 정보 제공 목적으로만 제공되며 전문적인 의료 조언, 진단 또는 치료를 대체할 수 없습니다. 의학적 상태에 관한 질문이 있는 경우 항상 의사 또는 기타 자격을 갖춘 의료 서비스 제공자에게 조언을 구하십시오.",
       },
     },
     auth: {
@@ -9949,8 +9978,11 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
         buttonLoading: "계정 만드는 중...",
         terms: {
           template: "계속하면 {terms} 및 {privacy}에 동의하는 것입니다.",
+          agreement:
+            "저는 {terms} 및 {privacy}을(를) 읽고 동의하며 {medicalDisclaimer}을(를) 확인합니다.",
           termsLabel: "서비스 약관",
           privacyLabel: "개인정보 보호정책",
+          medicalDisclaimerLabel: "의료 면책 조항",
         },
         hasAccount: "이미 계정이 있으신가요?",
         hasAccountCta: "여기서 로그인",
@@ -10042,6 +10074,7 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
       uploadDocument: "문서 업로드",
       reviewTimeline: "타임라인 검토",
       inviteSupportTeam: "지원팀 멤버 초대",
+      getSecondOpinion: "두 번째 의견 받기",
       greeting: "안녕하세요, {preferredName}님!",
       overview: {
         title: "대시보드",
@@ -11459,7 +11492,7 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
           },
         },
         legal:
-          "© {year} {app}. Dibuat dengan hati-hati menggunakan Cloudflare Workers, Drizzle ORM, dan React Router.",
+          "© {year} {app}. Hak Cipta Dilindungi. Layanan ini hanya untuk tujuan informasi dan bukan pengganti saran, diagnosis, atau perawatan medis profesional. Selalu minta saran dari dokter Anda atau penyedia layanan kesehatan lain yang memenuhi syarat dengan pertanyaan apa pun yang mungkin Anda miliki mengenai kondisi medis.",
       },
     },
     auth: {
@@ -11511,8 +11544,11 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
         terms: {
           template:
             "Dengan melanjutkan, Anda menyetujui {terms} dan {privacy} kami.",
+          agreement:
+            "Saya telah membaca dan menyetujui {terms} dan {privacy}, dan mengakui {medicalDisclaimer}.",
           termsLabel: "Ketentuan Layanan",
           privacyLabel: "Kebijakan Privasi",
+          medicalDisclaimerLabel: "Sangkalan Medis",
         },
         hasAccount: "Sudah punya akun?",
         hasAccountCta: "Masuk di sini",
@@ -11604,6 +11640,7 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
       uploadDocument: "Unggah dokumen",
       reviewTimeline: "Tinjau linimasa",
       inviteSupportTeam: "Undang anggota tim pendukung",
+      getSecondOpinion: "Dapatkan Pendapat Kedua",
       greeting: "Hai, {preferredName}!",
       overview: {
         title: "Dasbor Anda",
@@ -12941,7 +12978,7 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
           },
         },
         legal:
-          "© {year} {app}. Dibina dengan teliti menggunakan Cloudflare Workers, Drizzle ORM, dan React Router.",
+          "© {year} {app}. Hak Cipta Terpelihara. Perkhidmatan ini adalah untuk tujuan maklumat sahaja dan bukan pengganti nasihat, diagnosis, atau rawatan perubatan profesional. Sentiasa dapatkan nasihat doktor anda atau penyedia kesihatan lain yang berkelayakan dengan sebarang soalan yang mungkin anda ada mengenai keadaan perubatan.",
       },
     },
     auth: {
@@ -12994,8 +13031,11 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
         terms: {
           template:
             "Dengan meneruskan, anda bersetuju dengan {terms} dan {privacy} kami.",
+          agreement:
+            "Saya telah membaca dan bersetuju dengan {terms} dan {privacy}, dan mengakui {medicalDisclaimer}.",
           termsLabel: "Syarat Perkhidmatan",
           privacyLabel: "Dasar Privasi",
+          medicalDisclaimerLabel: "Penafian Perubatan",
         },
         hasAccount: "Sudah mempunyai akaun?",
         hasAccountCta: "Log masuk di sini",
@@ -13088,6 +13128,7 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
       uploadDocument: "Muat naik dokumen",
       reviewTimeline: "Semak garis masa",
       inviteSupportTeam: "Jemput ahli pasukan sokongan",
+      getSecondOpinion: "Dapatkan Pendapat Kedua",
       greeting: "Hai, {preferredName}!",
       overview: {
         title: "Papan Pemuka Anda",
@@ -14435,7 +14476,7 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
           },
         },
         legal:
-          "© {year} {app} สร้างขึ้นด้วยความเอาใจใส่โดยใช้ Cloudflare Workers, Drizzle ORM และ React Router",
+          "© {year} {app}. สงวนลิขสิทธิ์. บริการนี้มีไว้สำหรับวัตถุประสงค์ในการให้ข้อมูลเท่านั้น และไม่ใช่สิ่งทดแทนคำแนะนำทางการแพทย์ การวินิจฉัย หรือการรักษาจากผู้เชี่ยวชาญ. ขอคำแนะนำจากแพทย์หรือผู้ให้บริการด้านสุขภาพที่มีคุณสมบัติเหมาะสมเสมอหากมีคำถามใดๆ เกี่ยวกับภาวะทางการแพทย์.",
       },
     },
     auth: {
@@ -14484,8 +14525,11 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
         buttonLoading: "กำลังสร้างบัญชี...",
         terms: {
           template: "การดำเนินการต่อแสดงว่าคุณยอมรับ {terms} และ {privacy} ของเรา",
+          agreement:
+            "ฉันได้อ่านและยอมรับ {terms} และ {privacy} และรับทราบ {medicalDisclaimer}",
           termsLabel: "ข้อกำหนดในการให้บริการ",
           privacyLabel: "นโยบายความเป็นส่วนตัว",
+          medicalDisclaimerLabel: "ข้อจำกัดความรับผิดทางการแพทย์",
         },
         hasAccount: "มีบัญชีอยู่แล้ว?",
         hasAccountCta: "ลงชื่อเข้าใช้ที่นี่",
@@ -14576,6 +14620,7 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
       uploadDocument: "อัปโหลดเอกสาร",
       reviewTimeline: "ตรวจสอบไทม์ไลน์",
       inviteSupportTeam: "เชิญสมาชิกทีมสนับสนุน",
+      getSecondOpinion: "รับความเห็นที่สอง",
       greeting: "สวัสดี {preferredName}!",
       overview: {
         title: "แดชบอร์ดของคุณ",
@@ -15903,7 +15948,7 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
           },
         },
         legal:
-          "© {year} {app}. Được xây dựng cẩn thận bằng Cloudflare Workers, Drizzle ORM và React Router.",
+          "© {year} {app}. Đã đăng ký Bản quyền. Dịch vụ này chỉ dành cho mục đích thông tin và không thể thay thế cho lời khuyên, chẩn đoán hoặc điều trị y tế chuyên nghiệp. Luôn tìm kiếm lời khuyên của bác sĩ hoặc nhà cung cấp dịch vụ y tế có trình độ khác nếu có bất kỳ câu hỏi nào liên quan đến tình trạng y tế.",
       },
     },
     auth: {
@@ -15955,8 +16000,11 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
         terms: {
           template:
             "Bằng cách tiếp tục, bạn đồng ý với {terms} và {privacy} của chúng tôi.",
+          agreement:
+            "Tôi đã đọc và đồng ý với {terms} và {privacy}, và xác nhận {medicalDisclaimer}.",
           termsLabel: "Điều khoản dịch vụ",
           privacyLabel: "Chính sách bảo mật",
+          medicalDisclaimerLabel: "Tuyên bố từ chối trách nhiệm y tế",
         },
         hasAccount: "Đã có tài khoản?",
         hasAccountCta: "Đăng nhập tại đây",
@@ -16049,6 +16097,7 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
       uploadDocument: "Tải lên tài liệu",
       reviewTimeline: "Xem lại dòng thời gian",
       inviteSupportTeam: "Mời thành viên nhóm hỗ trợ",
+      getSecondOpinion: "Nhận ý kiến thứ hai",
       greeting: "Chào, {preferredName}!",
       deepSearch: deepSearchVi,
       overview: {
@@ -17256,7 +17305,7 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
           },
         },
         legal:
-          "© {year} {app}. تم إنشاؤه بعناية باستخدام Cloudflare Workers و Drizzle ORM و React Router.",
+          "© {year} {app}. كل الحقوق محفوظة. هذه الخدمة مخصصة لأغراض إعلامية فقط وليست بديلاً عن المشورة الطبية المتخصصة أو التشخيص أو العلاج. اطلب دائمًا مشورة طبيبك أو غيره من مقدمي الرعاية الصحية المؤهلين بشأن أي أسئلة قد تكون لديك بشأن حالة طبية.",
       },
     },
     auth: {
@@ -17306,8 +17355,11 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
         terms: {
           template:
             "من خلال المتابعة، فإنك توافق على {terms} و {privacy} الخاصة بنا.",
+          agreement:
+            "لقد قرأت ووافقت على {terms} و {privacy}، وأقر بـ {medicalDisclaimer}.",
           termsLabel: "شروط الخدمة",
           privacyLabel: "سياسة الخصوصية",
+          medicalDisclaimerLabel: "إخلاء المسؤولية الطبية",
         },
         hasAccount: "هل لديك حساب بالفعل؟",
         hasAccountCta: "تسجيل الدخول هنا",
@@ -17399,6 +17451,7 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
       uploadDocument: "تحميل مستند",
       reviewTimeline: "مراجعة الخط الزمني",
       inviteSupportTeam: "دعوة عضو فريق الدعم",
+      getSecondOpinion: "الحصول على رأي ثان",
       greeting: "مرحباً، {preferredName}!",
       deepSearch: deepSearchAr,
       overview: {

@@ -99,7 +99,7 @@ export default function DashboardLayout({ loaderData }: Route.ComponentProps) {
         icon: <UsersIcon className="size-4" aria-hidden />,
       },
       {
-        label: "Get Second Opinion",
+        label: t.getSecondOpinion,
         to: href(SECOND_OPINION_ROUTE),
         icon: <StethoscopeIcon className="size-4" aria-hidden />,
       },

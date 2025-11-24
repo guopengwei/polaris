@@ -11,6 +11,7 @@ import {
   SearchIcon,
   SparklesIcon,
   StethoscopeIcon,
+  UsersIcon,
 } from "lucide-react";
 import type { ComponentProps } from "react";
 import { href, NavLink, useMatch } from "react-router";
@@ -43,6 +44,11 @@ function useNavItems(): NavItem[] {
       to: href("/dashboard"),
       icon: LayoutDashboardIcon,
       end: true,
+    },
+    {
+      label: t?.supportTeam ?? "Support Team",
+      to: href("/dashboard/caregivers"),
+      icon: UsersIcon,
     },
     {
       label: t?.documents ?? "Document Hub",
