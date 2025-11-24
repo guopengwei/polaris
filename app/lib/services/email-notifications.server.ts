@@ -165,6 +165,47 @@ const emailTemplates: Record<string, EmailTemplate> = {
     category: "transactional",
   },
 
+  manage_access_request_patient: {
+    id: "manage_access_request_patient",
+    name: "Manage Access Request (Patient)",
+    subject: "{{caregiverName}} requested manage access",
+    htmlBody: `
+      <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
+        <h2 style="color: #2563eb;">Manage Access Request</h2>
+        <p>Hi {{patientName}},</p>
+        <p>{{caregiverName}} ({{caregiverEmail}}) requested manage-level access to help triage documents and tasks.</p>
+        <p>Please review and respond to this request:</p>
+        <p><a href="{{dashboardUrl}}" style="background: #2563eb; color: white; padding: 12px 24px; text-decoration: none; border-radius: 6px;">Review request</a></p>
+        <p>If you've already responded, you can ignore this message.</p>
+      </div>
+    `,
+    variables: [
+      "patientName",
+      "caregiverName",
+      "caregiverEmail",
+      "dashboardUrl",
+    ],
+    category: "transactional",
+  },
+
+  manage_access_request_decision: {
+    id: "manage_access_request_decision",
+    name: "Manage Access Decision (Caregiver)",
+    subject: "Your manage access request was {{decision}}",
+    htmlBody: `
+      <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
+        <h2 style="color: #0d9488;">Manage Access Update</h2>
+        <p>Hi {{caregiverName}},</p>
+        <p>Your manage access request for {{patientName}} was {{decision}}.</p>
+        <p>You can review your patient workspace for details.</p>
+        <p><a href="{{dashboardUrl}}" style="background: #0d9488; color: white; padding: 12px 24px; text-decoration: none; border-radius: 6px;">Open workspace</a></p>
+        <p>If you have any questions, please reach out to the support team.</p>
+      </div>
+    `,
+    variables: ["caregiverName", "patientName", "decision", "dashboardUrl"],
+    category: "transactional",
+  },
+
   weekly_digest: {
     id: "weekly_digest",
     name: "Weekly Health Digest",
@@ -317,6 +358,229 @@ const emailTemplates: Record<string, EmailTemplate> = {
       "todosUrl",
     ],
     category: "alert",
+  },
+
+  // Caregiver relationship notification templates
+  caregiver_invitation_sent: {
+    id: "caregiver_invitation_sent",
+    name: "Support Team Invitation Sent",
+    subject: "{{patientName}} invited you to join their support team",
+    htmlBody: `
+      <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
+        <h2 style="color: #2563eb;">You've Been Invited to a Support Team</h2>
+        <p>Hi {{caregiverName}},</p>
+        <p>{{patientName}} has invited you to join their support team on Polaris Health.</p>
+        <div style="background: #eff6ff; padding: 20px; border-radius: 8px; margin: 20px 0; border-left: 4px solid #2563eb;">
+          <p><strong>Patient:</strong> {{patientName}}</p>
+          {{#if relationship}}<p><strong>Your role:</strong> {{relationship}}</p>{{/if}}
+          <p><strong>Invitation expires:</strong> {{expirationDate}}</p>
+        </div>
+        <p>As a support team member, you'll be able to:</p>
+        <ul style="line-height: 1.8;">
+          <li>View medical documents and health records</li>
+          <li>Read messages and communications</li>
+          <li>See tasks and appointments</li>
+        </ul>
+        <p><a href="{{acceptInvitationUrl}}" style="background: #2563eb; color: white; padding: 12px 24px; text-decoration: none; border-radius: 6px; display: inline-block; margin-top: 10px;">Accept Invitation</a></p>
+        <p>If you don't recognize this patient or don't want to join their support team, you can safely ignore this email.</p>
+        <p>Best regards,<br>The Polaris Health Team</p>
+      </div>
+    `,
+    variables: [
+      "caregiverName",
+      "patientName",
+      "relationship",
+      "expirationDate",
+      "acceptInvitationUrl",
+    ],
+    category: "transactional",
+  },
+
+  caregiver_invitation_accepted: {
+    id: "caregiver_invitation_accepted",
+    name: "Support Team Invitation Accepted",
+    subject: "{{caregiverName}} accepted your invitation",
+    htmlBody: `
+      <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
+        <h2 style="color: #16a34a;">Invitation Accepted</h2>
+        <p>Hi {{patientName}},</p>
+        <p>{{caregiverName}} has accepted your invitation to join your support team.</p>
+        <div style="background: #f0fdf4; padding: 20px; border-radius: 8px; margin: 20px 0; border-left: 4px solid #16a34a;">
+          <p><strong>Support team member:</strong> {{caregiverName}}</p>
+          <p><strong>Email:</strong> {{caregiverEmail}}</p>
+          {{#if relationship}}<p><strong>Relationship:</strong> {{relationship}}</p>{{/if}}
+          <p><strong>Access level:</strong> View Only</p>
+        </div>
+        <p>They can now view your health information. You can update their permissions anytime from your support team settings.</p>
+        <p><a href="{{caregiversUrl}}" style="background: #16a34a; color: white; padding: 12px 24px; text-decoration: none; border-radius: 6px;">Manage Support Team</a></p>
+        <p>Best regards,<br>The Polaris Health Team</p>
+      </div>
+    `,
+    variables: [
+      "patientName",
+      "caregiverName",
+      "caregiverEmail",
+      "relationship",
+      "caregiversUrl",
+    ],
+    category: "transactional",
+  },
+
+  caregiver_invitation_cancelled: {
+    id: "caregiver_invitation_cancelled",
+    name: "Support Team Invitation Cancelled",
+    subject: "{{patientName}} cancelled your invitation",
+    htmlBody: `
+      <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
+        <h2 style="color: #64748b;">Invitation Cancelled</h2>
+        <p>Hi {{caregiverName}},</p>
+        <p>{{patientName}} has cancelled their invitation for you to join their support team.</p>
+        <p>If you have any questions about this, please reach out to them directly.</p>
+        <p>Best regards,<br>The Polaris Health Team</p>
+      </div>
+    `,
+    variables: ["caregiverName", "patientName"],
+    category: "transactional",
+  },
+
+  caregiver_invitation_resent: {
+    id: "caregiver_invitation_resent",
+    name: "Support Team Invitation Resent",
+    subject: "Reminder: {{patientName}} invited you to their support team",
+    htmlBody: `
+      <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
+        <h2 style="color: #2563eb;">Invitation Reminder</h2>
+        <p>Hi {{caregiverName}},</p>
+        <p>This is a reminder that {{patientName}} has invited you to join their support team on Polaris Health.</p>
+        <div style="background: #eff6ff; padding: 20px; border-radius: 8px; margin: 20px 0; border-left: 4px solid #2563eb;">
+          <p><strong>Patient:</strong> {{patientName}}</p>
+          {{#if relationship}}<p><strong>Your role:</strong> {{relationship}}</p>{{/if}}
+          <p><strong>Invitation expires:</strong> {{newExpirationDate}}</p>
+        </div>
+        <p><a href="{{acceptInvitationUrl}}" style="background: #2563eb; color: white; padding: 12px 24px; text-decoration: none; border-radius: 6px;">Accept Invitation</a></p>
+        <p>Best regards,<br>The Polaris Health Team</p>
+      </div>
+    `,
+    variables: [
+      "caregiverName",
+      "patientName",
+      "relationship",
+      "newExpirationDate",
+      "acceptInvitationUrl",
+    ],
+    category: "transactional",
+  },
+
+  caregiver_permission_updated: {
+    id: "caregiver_permission_updated",
+    name: "Support Team Permissions Updated",
+    subject: "Your permissions for {{patientName}} have been updated",
+    htmlBody: `
+      <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
+        <h2 style="color: #0891b2;">Permissions Updated</h2>
+        <p>Hi {{caregiverName}},</p>
+        <p>{{patientName}} has updated your permissions for their health information.</p>
+        <div style="background: #ecfeff; padding: 20px; border-radius: 8px; margin: 20px 0; border-left: 4px solid #0891b2;">
+          <p><strong>Previous permission:</strong> {{previousPermission}}</p>
+          <p><strong>New permission:</strong> {{newPermission}}</p>
+        </div>
+        {{#if newPermission === 'Can Manage'}}
+        <p>You can now:</p>
+        <ul style="line-height: 1.8;">
+          <li>Upload and manage documents</li>
+          <li>Send messages to the patient and team</li>
+          <li>Create and update tasks</li>
+        </ul>
+        {{else}}
+        <p>You can:</p>
+        <ul style="line-height: 1.8;">
+          <li>View medical documents and health records</li>
+          <li>Read messages and communications</li>
+          <li>See tasks and appointments</li>
+        </ul>
+        {{/if}}
+        <p><a href="{{supportWorkspaceUrl}}" style="background: #0891b2; color: white; padding: 12px 24px; text-decoration: none; border-radius: 6px;">Open Support Workspace</a></p>
+        <p>Best regards,<br>The Polaris Health Team</p>
+      </div>
+    `,
+    variables: [
+      "caregiverName",
+      "patientName",
+      "previousPermission",
+      "newPermission",
+      "supportWorkspaceUrl",
+    ],
+    category: "transactional",
+  },
+
+  caregiver_access_revoked: {
+    id: "caregiver_access_revoked",
+    name: "Support Team Access Revoked",
+    subject:
+      "Your access to {{patientName}}'s health information has been revoked",
+    htmlBody: `
+      <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
+        <h2 style="color: #dc2626;">Access Revoked</h2>
+        <p>Hi {{caregiverName}},</p>
+        <p>{{patientName}} has revoked your access to their health information on Polaris Health.</p>
+        <div style="background: #fef2f2; padding: 20px; border-radius: 8px; margin: 20px 0; border-left: 4px solid #dc2626;">
+          <p>You no longer have access to:</p>
+          <ul>
+            <li>Medical documents and health records</li>
+            <li>Messages and communications</li>
+            <li>Tasks and appointments</li>
+          </ul>
+        </div>
+        <p>If you believe this was done in error, please contact {{patientName}} directly.</p>
+        <p>Best regards,<br>The Polaris Health Team</p>
+      </div>
+    `,
+    variables: ["caregiverName", "patientName"],
+    category: "transactional",
+  },
+
+  caregiver_manage_access_approved: {
+    id: "caregiver_manage_access_approved",
+    name: "Manage Access Request Approved",
+    subject: "{{patientName}} approved your manage access request",
+    htmlBody: `
+      <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
+        <h2 style="color: #16a34a;">Manage Access Approved</h2>
+        <p>Hi {{caregiverName}},</p>
+        <p>Good news! {{patientName}} has approved your request for manage-level access.</p>
+        <div style="background: #f0fdf4; padding: 20px; border-radius: 8px; margin: 20px 0; border-left: 4px solid #16a34a;">
+          <p>You can now:</p>
+          <ul style="line-height: 1.8;">
+            <li>Upload and manage medical documents</li>
+            <li>Send messages to the patient and team</li>
+            <li>Create, assign, and update tasks</li>
+            <li>View all health information</li>
+          </ul>
+        </div>
+        <p><a href="{{supportWorkspaceUrl}}" style="background: #16a34a; color: white; padding: 12px 24px; text-decoration: none; border-radius: 6px;">Open Support Workspace</a></p>
+        <p>Best regards,<br>The Polaris Health Team</p>
+      </div>
+    `,
+    variables: ["caregiverName", "patientName", "supportWorkspaceUrl"],
+    category: "transactional",
+  },
+
+  caregiver_manage_access_denied: {
+    id: "caregiver_manage_access_denied",
+    name: "Manage Access Request Denied",
+    subject: "{{patientName}} declined your manage access request",
+    htmlBody: `
+      <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
+        <h2 style="color: #64748b;">Manage Access Request Declined</h2>
+        <p>Hi {{caregiverName}},</p>
+        <p>{{patientName}} has declined your request for manage-level access.</p>
+        <p>You still have view-only access to their health information. If you have questions about this decision, please reach out to {{patientName}} directly.</p>
+        <p><a href="{{supportWorkspaceUrl}}" style="background: #64748b; color: white; padding: 12px 24px; text-decoration: none; border-radius: 6px;">Open Support Workspace</a></p>
+        <p>Best regards,<br>The Polaris Health Team</p>
+      </div>
+    `,
+    variables: ["caregiverName", "patientName", "supportWorkspaceUrl"],
+    category: "transactional",
   },
 };
 

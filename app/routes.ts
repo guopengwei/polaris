@@ -20,6 +20,30 @@ export default [
         route("second-opinion", "routes/dashboard/second-opinion.tsx"),
         route("data-marketplace", "routes/dashboard/data-marketplace.tsx"),
         route("deep-search", "routes/dashboard/deep-search.tsx"),
+        route("support", "routes/dashboard/support.tsx"),
+        route(
+          "support/:patientId",
+          "routes/dashboard/support.$patientId/_layout.tsx",
+          [
+            index("routes/dashboard/support.$patientId/summary.tsx"),
+            route(
+              "documents",
+              "routes/dashboard/support.$patientId/documents.tsx",
+              [
+                route(
+                  ":documentId/preview",
+                  "routes/dashboard/support.$patientId/documents.$documentId.preview.tsx",
+                ),
+              ],
+            ),
+            route(
+              "messages",
+              "routes/dashboard/support.$patientId/messages.tsx",
+            ),
+            route("tasks", "routes/dashboard/support.$patientId/tasks.tsx"),
+            route("access", "routes/dashboard/support.$patientId/access.tsx"),
+          ],
+        ),
         route("documents", "routes/dashboard/documents/index.tsx"),
         route(
           "documents/:documentId",
@@ -80,6 +104,7 @@ export default [
     route("language", "routes/api/language.ts"),
     route("messages", "routes/api/messages.ts"),
     route("chat", "routes/api/chat.ts"),
+    route("support/queue/analytics", "routes/api/support.queue.analytics.ts"),
     route("caregivers", "routes/api/caregivers.ts"),
     route("documents", "routes/api/documents.ts"),
     route("documents/:documentId", "routes/api/documents.$documentId.ts"),

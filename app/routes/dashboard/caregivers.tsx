@@ -1,11 +1,19 @@
-import { formatDistanceToNowStrict, parseISO } from "date-fns";
 import {
+  differenceInDays,
+  formatDistanceToNowStrict,
+  parseISO,
+} from "date-fns";
+import {
+  AlertTriangleIcon,
+  CheckCircleIcon,
   ClockIcon,
+  InfoIcon,
   MailPlusIcon,
   ShieldIcon,
   UserCheckIcon,
   UsersIcon,
   UserXIcon,
+  XCircleIcon,
 } from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
 import type {
@@ -25,23 +33,68 @@ function useCaregiverTranslations() {
   return translations;
 }
 
+import { RecentActivity } from "~/components/patient/recent-activity";
 import { WorkspaceActionCard } from "~/components/patient/workspace/workspace-action-card";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "~/components/ui/alert-dialog";
+import { Badge } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "~/components/ui/card";
 import { Input } from "~/components/ui/input";
 import { Label } from "~/components/ui/label";
 import { Separator } from "~/components/ui/separator";
+import {
+  Sheet,
+  SheetClose,
+  SheetContent,
+  SheetDescription,
+  SheetFooter,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+} from "~/components/ui/sheet";
 import { StatusBadge } from "~/components/ui/status-badge";
 import { Switch } from "~/components/ui/switch";
-import { isPatientRole } from "~/lib/constants/roles";
+import {
+  getCaregiverPermissionConfig,
+  isPatientRole,
+} from "~/lib/constants/roles";
 import {
   type CaregiverAccessLevel,
   type CaregiverRelationshipWithUsers,
   getPatientCaregivers,
+  getRelationship,
   inviteCaregiver,
+  resendInvitation,
   revokeAccess,
   updateCaregiverAccessLevel,
 } from "~/lib/services/caregiver-access.server";
+import {
+  notifyAccessRevoked,
+  notifyInvitationResent,
+  notifyInvitationSent,
+  notifyPermissionUpdated,
+} from "~/lib/services/caregiver-notifications.server";
+import {
+  getPatientAuditEntries,
+  getPatientAuditResourceTypes,
+  type PatientAuditEntry,
+} from "~/lib/services/patient-audit.server";
+import {
+  approveSupportManageAccess,
+  denySupportManageAccess,
+  getManageAccessRequests,
+  type ManageAccessRequest,
+} from "~/lib/services/support-patient-access.server";
 import { requireUser } from "~/middlewares/auth-guard";
 
 type LoaderData = {
@@ -49,6 +102,9 @@ type LoaderData = {
   patient: {
     name: string | null;
   };
+  manageRequests: ManageAccessRequest[];
+  auditEntries: PatientAuditEntry[];
+  auditResourceTypes: string[];
 };
 
 const CAREGIVERS_ROUTE = "/dashboard/caregivers" as const;
@@ -69,21 +125,28 @@ export async function loader({ request }: LoaderFunctionArgs) {
     throw new Response("Not Found", { status: 404 });
   }
 
-  const caregivers = await getPatientCaregivers(user.id);
+  const [caregivers, manageRequests, auditEntries, auditResourceTypes] =
+    await Promise.all([
+      getPatientCaregivers(user.id),
+      getManageAccessRequests(user.id),
+      getPatientAuditEntries(user.id, { limit: 20 }),
+      getPatientAuditResourceTypes(user.id),
+    ]);
 
   return data<LoaderData>({
     caregivers,
     patient: {
       name: user.name ?? null,
     },
+    manageRequests,
+    auditEntries,
+    auditResourceTypes,
   });
 }
 
-export async function action({
-  request,
-  context: _context,
-}: ActionFunctionArgs) {
+export async function action({ request, context }: ActionFunctionArgs) {
   const { user } = await requireUser(request.headers);
+  const env = context.cloudflare?.env;
 
   const formData = await request.formData();
   const intent = formData.get("_intent");
@@ -107,13 +170,52 @@ export async function action({
       return data({ error: "Email is required." }, { status: 400 });
     }
 
+    // Rate limiting: check pending invitations count
+    const allCaregivers = await getPatientCaregivers(user.id);
+    const pendingInvitationsCount = allCaregivers.filter(
+      (c) => c.status === "pending",
+    ).length;
+
+    if (pendingInvitationsCount >= 10) {
+      return data(
+        {
+          status: "error",
+          error:
+            "You have reached the maximum number of pending invitations (10). Please wait for existing invitations to be accepted or cancel them before sending more.",
+        },
+        { status: 429 },
+      );
+    }
+
     try {
-      await inviteCaregiver({
+      const { relationshipId } = await inviteCaregiver({
         patientId: user.id,
         caregiverEmail: email,
         relationship,
         invitedBy: user.id,
       });
+
+      // Send notification email
+      const relationshipData = await getRelationship(relationshipId);
+      if (relationshipData) {
+        await notifyInvitationSent(
+          {
+            relationshipId,
+            patientId: user.id,
+            patientName: user.name || "Patient",
+            patientEmail: user.email,
+            caregiverId: relationshipData.caregiverId,
+            caregiverName: relationshipData.caregiver.name,
+            caregiverEmail: relationshipData.caregiver.email,
+            timestamp: new Date().toISOString(),
+            relationship: relationshipData.relationship || undefined,
+            invitationExpiresAt:
+              relationshipData.invitationExpiresAt?.toISOString(),
+          },
+          env,
+        );
+      }
+
       return data({ status: "success" });
     } catch (error) {
       const message =
@@ -134,11 +236,37 @@ export async function action({
     }
 
     try {
+      // Get current permission before update
+      const relationshipData = await getRelationship(relationshipId);
+      const previousPermission = relationshipData?.accessLevel;
+
       await updateCaregiverAccessLevel({
         relationshipId,
         actorId: user.id,
         accessLevel,
       });
+
+      // Send notification email
+      const updatedRelationship = await getRelationship(relationshipId);
+      if (updatedRelationship && previousPermission) {
+        await notifyPermissionUpdated(
+          {
+            relationshipId,
+            patientId: user.id,
+            patientName: user.name || "Patient",
+            patientEmail: user.email,
+            caregiverId: updatedRelationship.caregiverId,
+            caregiverName: updatedRelationship.caregiver.name,
+            caregiverEmail: updatedRelationship.caregiver.email,
+            timestamp: new Date().toISOString(),
+            previousPermission,
+            newPermission: accessLevel,
+            updatedBy: user.id,
+          },
+          env,
+        );
+      }
+
       return data({ status: "success" });
     } catch (error) {
       const message =
@@ -156,14 +284,123 @@ export async function action({
     }
 
     try {
+      // Get relationship data before revoking
+      const relationshipData = await getRelationship(relationshipId);
+
       await revokeAccess({
         relationshipId,
         actorId: user.id,
       });
+
+      // Send notification email
+      if (relationshipData) {
+        await notifyAccessRevoked(
+          {
+            relationshipId,
+            patientId: user.id,
+            patientName: user.name || "Patient",
+            patientEmail: user.email,
+            caregiverId: relationshipData.caregiverId,
+            caregiverName: relationshipData.caregiver.name,
+            caregiverEmail: relationshipData.caregiver.email,
+            timestamp: new Date().toISOString(),
+            revokedAt: new Date().toISOString(),
+          },
+          env,
+        );
+      }
+
       return data({ status: "success" });
     } catch (error) {
       const message =
         error instanceof Error ? error.message : "Unable to revoke access.";
+      return data({ status: "error", error: message }, { status: 400 });
+    }
+  }
+
+  if (intent === "respond-manage-request") {
+    if (!isPatientRole(user.role)) {
+      return data(
+        { error: "Only patients can resolve manage access requests." },
+        { status: 403 },
+      );
+    }
+    const relationshipId = formData.get("relationshipId");
+    const decision = formData.get("decision");
+    if (
+      typeof relationshipId !== "string" ||
+      (decision !== "approve" && decision !== "deny")
+    ) {
+      return data({ error: "Invalid request." }, { status: 400 });
+    }
+    try {
+      if (decision === "approve") {
+        await approveSupportManageAccess({
+          patientId: user.id,
+          relationshipId,
+          actorId: user.id,
+          env,
+        });
+      } else {
+        await denySupportManageAccess({
+          patientId: user.id,
+          relationshipId,
+          actorId: user.id,
+          env,
+        });
+      }
+      return data({ status: "success" });
+    } catch (error) {
+      const message =
+        error instanceof Error
+          ? error.message
+          : "Unable to update this access request.";
+      return data({ status: "error", error: message }, { status: 400 });
+    }
+  }
+
+  if (intent === "resend-invitation") {
+    if (!isPatientRole(user.role)) {
+      return data(
+        { error: "Only patients can resend invitations." },
+        { status: 403 },
+      );
+    }
+    const relationshipId = formData.get("relationshipId");
+    if (typeof relationshipId !== "string") {
+      return data({ error: "Invalid request." }, { status: 400 });
+    }
+    try {
+      await resendInvitation({
+        relationshipId,
+        patientId: user.id,
+      });
+
+      // Send notification email
+      const relationshipData = await getRelationship(relationshipId);
+      if (relationshipData) {
+        await notifyInvitationResent(
+          {
+            relationshipId,
+            patientId: user.id,
+            patientName: user.name || "Patient",
+            patientEmail: user.email,
+            caregiverId: relationshipData.caregiverId,
+            caregiverName: relationshipData.caregiver.name,
+            caregiverEmail: relationshipData.caregiver.email,
+            timestamp: new Date().toISOString(),
+            relationship: relationshipData.relationship || undefined,
+            invitationExpiresAt:
+              relationshipData.invitationExpiresAt?.toISOString(),
+          },
+          env,
+        );
+      }
+
+      return data({ status: "success" });
+    } catch (error) {
+      const message =
+        error instanceof Error ? error.message : "Unable to resend invitation.";
       return data({ status: "error", error: message }, { status: 400 });
     }
   }
@@ -176,7 +413,13 @@ export default function CaregiversRoute({
 }: {
   loaderData: LoaderData;
 }) {
-  const { caregivers, patient } = loaderData;
+  const {
+    caregivers,
+    patient,
+    manageRequests,
+    auditEntries,
+    auditResourceTypes,
+  } = loaderData;
   const t = useCaregiverTranslations();
   const inviteFetcher = useFetcher<{
     status?: "success" | "error";
@@ -186,15 +429,52 @@ export default function CaregiversRoute({
     status?: "success" | "error";
     error?: string;
   }>();
+  const manageRequestFetcher = useFetcher<{
+    status?: "success" | "error";
+    error?: string;
+  }>();
   const accessFetcher = useFetcher<{
+    status?: "success" | "error";
+    error?: string;
+  }>();
+  const resendFetcher = useFetcher<{
     status?: "success" | "error";
     error?: string;
   }>();
   const revalidator = useRevalidator();
   const inviteFormRef = useRef<HTMLFormElement>(null);
   const [liveMessage, setLiveMessage] = useState<string | null>(null);
+  const [emailError, setEmailError] = useState<string | null>(null);
   const emailInputId = useId();
   const relationshipInputId = useId();
+  const pendingRequestCountRef = useRef(0);
+
+  const handleInviteSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+    const formData = new FormData(e.currentTarget);
+    const email = formData.get("email");
+
+    if (typeof email === "string") {
+      const trimmedEmail = email.trim().toLowerCase();
+      const existingCaregiver = caregivers.find(
+        (c) =>
+          c.caregiver.email.toLowerCase() === trimmedEmail &&
+          (c.status === "pending" || c.status === "accepted"),
+      );
+
+      if (existingCaregiver) {
+        e.preventDefault();
+        const message =
+          existingCaregiver.status === "pending"
+            ? "This person already has a pending invitation."
+            : "This person is already part of your support team.";
+        setEmailError(message);
+        toast.error(message);
+        return;
+      }
+    }
+
+    setEmailError(null);
+  };
 
   useEffect(() => {
     if (inviteFetcher.state !== "idle" || !inviteFetcher.data) return;
@@ -248,6 +528,32 @@ export default function CaregiversRoute({
     t.toasts.permissionsUpdated,
   ]);
 
+  useEffect(() => {
+    if (manageRequestFetcher.state !== "idle" || !manageRequestFetcher.data) {
+      return;
+    }
+    if (manageRequestFetcher.data.status === "success") {
+      toast.success("Access request updated.");
+      revalidator.revalidate();
+      setLiveMessage("Access request updated.");
+    } else if (manageRequestFetcher.data.error) {
+      toast.error(manageRequestFetcher.data.error);
+      setLiveMessage(manageRequestFetcher.data.error);
+    }
+  }, [manageRequestFetcher.data, manageRequestFetcher.state, revalidator]);
+
+  useEffect(() => {
+    if (resendFetcher.state !== "idle" || !resendFetcher.data) return;
+    if (resendFetcher.data.status === "success") {
+      toast.success("Invitation resent successfully");
+      revalidator.revalidate();
+      setLiveMessage("Invitation resent successfully");
+    } else if (resendFetcher.data.error) {
+      toast.error(resendFetcher.data.error);
+      setLiveMessage(resendFetcher.data.error);
+    }
+  }, [resendFetcher.data, resendFetcher.state, revalidator]);
+
   // Optimistic invitation from form data
   const optimisticInvite = inviteFetcher.formData
     ? {
@@ -261,6 +567,7 @@ export default function CaregiversRoute({
         accessLevel: "view" as CaregiverAccessLevel,
         invitedBy: "",
         invitedAt: new Date(),
+        invitationExpiresAt: new Date(Date.now() + 14 * 24 * 60 * 60 * 1000),
         acceptedAt: null,
         revokedAt: null,
         deletedAt: null,
@@ -301,6 +608,19 @@ export default function CaregiversRoute({
     : pendingInvites;
   const activeCaregivers = caregivers.filter((c) => c.status === "accepted");
   const revokedCaregivers = caregivers.filter((c) => c.status === "revoked");
+  const pendingManageRequests = manageRequests.filter(
+    (request) => request.status === "pending",
+  );
+
+  useEffect(() => {
+    if (pendingManageRequests.length > pendingRequestCountRef.current) {
+      toast.message("Manage access request received", {
+        description: "Review and respond below.",
+      });
+      setLiveMessage("New manage access request received.");
+    }
+    pendingRequestCountRef.current = pendingManageRequests.length;
+  }, [pendingManageRequests.length]);
 
   return (
     <div className="flex flex-col gap-6">
@@ -337,6 +657,7 @@ export default function CaregiversRoute({
               method="post"
               ref={inviteFormRef}
               className="space-y-4"
+              onSubmit={handleInviteSubmit}
             >
               <input type="hidden" name="_intent" value="invite-caregiver" />
               <div className="space-y-2">
@@ -347,7 +668,20 @@ export default function CaregiversRoute({
                   type="email"
                   placeholder={t.invite.form.emailPlaceholder}
                   required
+                  aria-invalid={emailError ? "true" : "false"}
+                  aria-describedby={
+                    emailError ? `${emailInputId}-error` : undefined
+                  }
+                  onChange={() => setEmailError(null)}
                 />
+                {emailError && (
+                  <p
+                    id={`${emailInputId}-error`}
+                    className="text-destructive text-sm"
+                  >
+                    {emailError}
+                  </p>
+                )}
               </div>
               <div className="space-y-2">
                 <Label htmlFor={relationshipInputId}>
@@ -378,6 +712,11 @@ export default function CaregiversRoute({
             />
           ) : null}
 
+          <ManageRequestsCard
+            requests={pendingManageRequests}
+            requestFetcher={manageRequestFetcher}
+          />
+
           {/* Active Caregivers */}
           {activeCaregivers.length > 0 ? (
             <Card className="border-border/70 bg-background">
@@ -400,6 +739,7 @@ export default function CaregiversRoute({
                     caregiver={caregiver}
                     fetcher={revokeFetcher}
                     accessFetcher={accessFetcher}
+                    resendFetcher={resendFetcher}
                   />
                 ))}
               </CardContent>
@@ -428,6 +768,7 @@ export default function CaregiversRoute({
                     caregiver={caregiver}
                     fetcher={revokeFetcher}
                     accessFetcher={accessFetcher}
+                    resendFetcher={resendFetcher}
                     isOptimistic={caregiver.id.startsWith("temp-")}
                   />
                 ))}
@@ -461,12 +802,166 @@ export default function CaregiversRoute({
                     caregiver={caregiver}
                     fetcher={revokeFetcher}
                     accessFetcher={accessFetcher}
+                    resendFetcher={resendFetcher}
                   />
                 ))}
               </CardContent>
             </Card>
           ) : null}
         </div>
+      </div>
+
+      {/* Recent Activity from Support Team */}
+      {auditEntries.length > 0 && (
+        <RecentActivity
+          entries={auditEntries}
+          resourceTypes={auditResourceTypes}
+          title="Support team activity"
+          emptyMessage="Your support team hasn't accessed your workspace yet."
+        />
+      )}
+    </div>
+  );
+}
+
+function ManageRequestsCard({
+  requests,
+  requestFetcher,
+}: {
+  requests: ManageAccessRequest[];
+  requestFetcher: ReturnType<typeof useFetcher>;
+}) {
+  if (requests.length === 0) {
+    return null;
+  }
+
+  const currentRelationshipId =
+    requestFetcher.formData?.get("relationshipId") ?? null;
+  const currentDecision = requestFetcher.formData?.get("decision");
+
+  return (
+    <Card className="border-border/70 bg-background">
+      <CardHeader className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+        <CardTitle className="flex items-center gap-2 text-lg">
+          <ShieldIcon className="size-5 text-primary" aria-hidden />
+          Manage access requests
+          <Badge variant="secondary">{requests.length}</Badge>
+        </CardTitle>
+        <p className="text-muted-foreground text-sm">
+          Caregivers can request manage-level permissions from the Support
+          workspace. Approve or deny those requests below.
+        </p>
+      </CardHeader>
+      <CardContent className="space-y-4">
+        {requests.map((request) => {
+          const isCurrent = currentRelationshipId === request.relationshipId;
+          const isGranting = isCurrent && currentDecision === "approve";
+          const isDenying = isCurrent && currentDecision === "deny";
+          return (
+            <div
+              key={request.id}
+              className="rounded-lg border border-border/60 bg-muted/20 p-4"
+            >
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <p className="font-semibold text-sm">
+                    {request.caregiverName ?? "Caregiver"}
+                  </p>
+                  <p className="text-muted-foreground text-xs">
+                    {request.caregiverEmail ?? "Email pending"}
+                  </p>
+                  <p className="text-muted-foreground text-xs">
+                    Requested {formatRelative(request.requestedAt)}
+                  </p>
+                </div>
+                <Badge variant="secondary">Pending review</Badge>
+              </div>
+              <div className="mt-3 flex flex-wrap gap-2">
+                <requestFetcher.Form method="post">
+                  <input
+                    type="hidden"
+                    name="_intent"
+                    value="respond-manage-request"
+                  />
+                  <input
+                    type="hidden"
+                    name="relationshipId"
+                    value={request.relationshipId}
+                  />
+                  <input type="hidden" name="decision" value="approve" />
+                  <Button
+                    type="submit"
+                    size="sm"
+                    loading={isGranting}
+                    disabled={isGranting}
+                  >
+                    Grant manage access
+                  </Button>
+                </requestFetcher.Form>
+                <requestFetcher.Form method="post">
+                  <input
+                    type="hidden"
+                    name="_intent"
+                    value="respond-manage-request"
+                  />
+                  <input
+                    type="hidden"
+                    name="relationshipId"
+                    value={request.relationshipId}
+                  />
+                  <input type="hidden" name="decision" value="deny" />
+                  <Button
+                    type="submit"
+                    size="sm"
+                    variant="outline"
+                    loading={isDenying}
+                    disabled={isDenying}
+                  >
+                    Deny request
+                  </Button>
+                </requestFetcher.Form>
+              </div>
+            </div>
+          );
+        })}
+      </CardContent>
+    </Card>
+  );
+}
+
+function getInvitationExpirationStatus(
+  expiresAt: Date | null,
+  status: string,
+): "expired" | "expiring-soon" | "active" | null {
+  if (!expiresAt || status !== "pending") return null;
+
+  const now = new Date();
+  const daysUntilExpiry = differenceInDays(expiresAt, now);
+
+  if (daysUntilExpiry < 0) return "expired";
+  if (daysUntilExpiry <= 3) return "expiring-soon";
+  return "active";
+}
+
+function PermissionItem({
+  icon,
+  label,
+  description,
+  disabled = false,
+}: {
+  icon: React.ReactNode;
+  label: string;
+  description: string;
+  disabled?: boolean;
+}) {
+  return (
+    <div
+      className={`flex items-start gap-3 ${disabled ? "opacity-60" : "opacity-100"}`}
+    >
+      <div className="mt-0.5">{icon}</div>
+      <div className="flex-1">
+        <p className="font-medium text-foreground text-sm">{label}</p>
+        <p className="text-muted-foreground text-xs">{description}</p>
       </div>
     </div>
   );
@@ -476,15 +971,19 @@ function CaregiverCard({
   caregiver,
   fetcher,
   accessFetcher,
+  resendFetcher,
   isOptimistic = false,
 }: {
   caregiver: CaregiverRelationshipWithUsers;
   fetcher: ReturnType<typeof useFetcher>;
   accessFetcher: ReturnType<typeof useFetcher>;
+  resendFetcher: ReturnType<typeof useFetcher>;
   isOptimistic?: boolean;
 }) {
   const t = useCaregiverTranslations();
   const isRevoking = fetcher.formData?.get("relationshipId") === caregiver.id;
+  const isResending =
+    resendFetcher.formData?.get("relationshipId") === caregiver.id;
   const accessForm = accessFetcher.formData;
   const isUpdatingAccess = accessForm?.get("relationshipId") === caregiver.id;
   const requestedAccess = isUpdatingAccess
@@ -495,6 +994,11 @@ function CaregiverCard({
       ? requestedAccess
       : caregiver.accessLevel;
   const canEdit = effectiveAccessLevel === "edit";
+
+  const expirationStatus = getInvitationExpirationStatus(
+    caregiver.invitationExpiresAt,
+    caregiver.status,
+  );
 
   const handleAccessToggle = (nextLevel: CaregiverAccessLevel) => {
     if (!isUpdatingAccess && nextLevel === caregiver.accessLevel) {
@@ -531,18 +1035,157 @@ function CaregiverCard({
             </p>
           ) : null}
         </div>
-        <StatusBadge status={caregiver.status} pulse={isOptimistic}>
-          {t.card.status[caregiver.status] ?? caregiver.status}
-        </StatusBadge>
+        <div className="flex flex-wrap items-center gap-2">
+          {caregiver.status !== "revoked" && !isOptimistic && (
+            <Badge variant={canEdit ? "default" : "secondary"}>
+              {getCaregiverPermissionConfig(effectiveAccessLevel).label}
+            </Badge>
+          )}
+          <StatusBadge status={caregiver.status} pulse={isOptimistic}>
+            {t.card.status[caregiver.status] ?? caregiver.status}
+          </StatusBadge>
+        </div>
       </div>
+      {expirationStatus === "expired" && (
+        <div className="mt-3 flex items-center gap-2 rounded-lg border border-destructive/60 bg-destructive/10 px-3 py-2">
+          <AlertTriangleIcon className="size-4 text-destructive" />
+          <p className="font-medium text-destructive text-sm">
+            Invitation expired{" "}
+            {caregiver.invitationExpiresAt &&
+              formatRelative(caregiver.invitationExpiresAt.toISOString())}
+          </p>
+        </div>
+      )}
+      {expirationStatus === "expiring-soon" && (
+        <div className="mt-3 flex items-center gap-2 rounded-lg border border-amber-500/60 bg-amber-50 px-3 py-2 dark:bg-amber-950/30">
+          <AlertTriangleIcon className="size-4 text-amber-600 dark:text-amber-500" />
+          <p className="font-medium text-amber-800 text-sm dark:text-amber-200">
+            Invitation expires{" "}
+            {caregiver.invitationExpiresAt &&
+              formatRelative(caregiver.invitationExpiresAt.toISOString())}
+          </p>
+        </div>
+      )}
       {caregiver.status !== "revoked" && !isOptimistic ? (
         <div className="mt-3 flex flex-wrap items-center gap-3 rounded-lg border border-border/60 bg-background px-3 py-2">
           <div className="flex-1">
-            <p className="font-semibold text-foreground text-sm">
-              {canEdit
-                ? t.card.access.canEditTitle
-                : t.card.access.viewOnlyTitle}
-            </p>
+            <div className="flex items-center gap-2">
+              <p className="font-semibold text-foreground text-sm">
+                {canEdit
+                  ? t.card.access.canEditTitle
+                  : t.card.access.viewOnlyTitle}
+              </p>
+              <Sheet>
+                <SheetTrigger asChild>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className="h-auto p-0.5 hover:bg-transparent"
+                  >
+                    <InfoIcon className="size-4 text-muted-foreground hover:text-foreground" />
+                    <span className="sr-only">View detailed permissions</span>
+                  </Button>
+                </SheetTrigger>
+                <SheetContent>
+                  <SheetHeader>
+                    <SheetTitle>Permission Details</SheetTitle>
+                    <SheetDescription>
+                      {caregiver.caregiver.name} has{" "}
+                      <strong>
+                        {
+                          getCaregiverPermissionConfig(effectiveAccessLevel)
+                            .label
+                        }
+                      </strong>{" "}
+                      permissions
+                    </SheetDescription>
+                  </SheetHeader>
+                  <div className="mt-6 space-y-6">
+                    <div>
+                      <h4 className="mb-3 font-semibold text-sm">
+                        What they can do:
+                      </h4>
+                      <div className="space-y-3">
+                        <PermissionItem
+                          icon={
+                            canEdit ? (
+                              <CheckCircleIcon className="size-5 text-green-600" />
+                            ) : (
+                              <CheckCircleIcon className="size-5 text-green-600" />
+                            )
+                          }
+                          label="View documents"
+                          description="Can see all uploaded medical documents"
+                        />
+                        <PermissionItem
+                          icon={
+                            canEdit ? (
+                              <CheckCircleIcon className="size-5 text-green-600" />
+                            ) : (
+                              <XCircleIcon className="size-5 text-muted-foreground" />
+                            )
+                          }
+                          label="Upload documents"
+                          description="Can upload new documents to your record"
+                          disabled={!canEdit}
+                        />
+                        <PermissionItem
+                          icon={
+                            canEdit ? (
+                              <CheckCircleIcon className="size-5 text-green-600" />
+                            ) : (
+                              <CheckCircleIcon className="size-5 text-green-600" />
+                            )
+                          }
+                          label="Read messages"
+                          description="Can view message threads"
+                        />
+                        <PermissionItem
+                          icon={
+                            canEdit ? (
+                              <CheckCircleIcon className="size-5 text-green-600" />
+                            ) : (
+                              <XCircleIcon className="size-5 text-muted-foreground" />
+                            )
+                          }
+                          label="Send messages"
+                          description="Can send messages to you and your team"
+                          disabled={!canEdit}
+                        />
+                        <PermissionItem
+                          icon={
+                            canEdit ? (
+                              <CheckCircleIcon className="size-5 text-green-600" />
+                            ) : (
+                              <CheckCircleIcon className="size-5 text-green-600" />
+                            )
+                          }
+                          label="View tasks"
+                          description="Can see your to-do list and tasks"
+                        />
+                        <PermissionItem
+                          icon={
+                            canEdit ? (
+                              <CheckCircleIcon className="size-5 text-green-600" />
+                            ) : (
+                              <XCircleIcon className="size-5 text-muted-foreground" />
+                            )
+                          }
+                          label="Manage tasks"
+                          description="Can create, edit, and complete tasks"
+                          disabled={!canEdit}
+                        />
+                      </div>
+                    </div>
+                  </div>
+                  <SheetFooter className="mt-6">
+                    <SheetClose asChild>
+                      <Button variant="outline">Close</Button>
+                    </SheetClose>
+                  </SheetFooter>
+                </SheetContent>
+              </Sheet>
+            </div>
             <p className="text-muted-foreground text-xs">
               {canEdit
                 ? t.card.access.canEditDescription
@@ -601,19 +1244,80 @@ function CaregiverCard({
       </div>
       {caregiver.status !== "revoked" && !isOptimistic ? (
         <div className="mt-3 flex flex-wrap gap-2">
-          <fetcher.Form method="post">
-            <input type="hidden" name="_intent" value="revoke-access" />
-            <input type="hidden" name="relationshipId" value={caregiver.id} />
-            <Button
-              variant="outline"
-              size="sm"
-              type="submit"
-              loading={isRevoking}
-              disabled={isRevoking}
-            >
-              {t.card.revokeButton}
-            </Button>
-          </fetcher.Form>
+          {caregiver.status === "pending" && (
+            <resendFetcher.Form method="post">
+              <input type="hidden" name="_intent" value="resend-invitation" />
+              <input type="hidden" name="relationshipId" value={caregiver.id} />
+              <Button
+                variant="default"
+                size="sm"
+                type="submit"
+                loading={isResending}
+                disabled={isResending}
+              >
+                Resend Invitation
+              </Button>
+            </resendFetcher.Form>
+          )}
+          <AlertDialog>
+            <AlertDialogTrigger asChild>
+              <Button variant="outline" size="sm" disabled={isRevoking}>
+                {caregiver.status === "pending"
+                  ? "Cancel Invitation"
+                  : t.card.revokeButton}
+              </Button>
+            </AlertDialogTrigger>
+            <AlertDialogContent>
+              <AlertDialogHeader>
+                <AlertDialogTitle>
+                  {caregiver.status === "pending"
+                    ? "Cancel invitation?"
+                    : "Revoke access?"}
+                </AlertDialogTitle>
+                <AlertDialogDescription>
+                  {caregiver.status === "pending" ? (
+                    <>
+                      Are you sure you want to cancel the invitation for{" "}
+                      <strong>{caregiver.caregiver.name}</strong>? They will no
+                      longer be able to accept this invitation.
+                    </>
+                  ) : (
+                    <>
+                      Are you sure you want to revoke access for{" "}
+                      <strong>{caregiver.caregiver.name}</strong>? They will
+                      immediately lose access to your health information.
+                    </>
+                  )}
+                </AlertDialogDescription>
+              </AlertDialogHeader>
+              <AlertDialogFooter>
+                <AlertDialogCancel>
+                  Keep{" "}
+                  {caregiver.status === "pending" ? "Invitation" : "Access"}
+                </AlertDialogCancel>
+                <AlertDialogAction asChild>
+                  <fetcher.Form method="post">
+                    <input type="hidden" name="_intent" value="revoke-access" />
+                    <input
+                      type="hidden"
+                      name="relationshipId"
+                      value={caregiver.id}
+                    />
+                    <Button
+                      variant="destructive"
+                      size="sm"
+                      type="submit"
+                      loading={isRevoking}
+                    >
+                      {caregiver.status === "pending"
+                        ? "Yes, Cancel Invitation"
+                        : "Yes, Revoke Access"}
+                    </Button>
+                  </fetcher.Form>
+                </AlertDialogAction>
+              </AlertDialogFooter>
+            </AlertDialogContent>
+          </AlertDialog>
         </div>
       ) : null}
       {isOptimistic && (

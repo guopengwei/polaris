@@ -105,3 +105,85 @@ export function mapCarePersonaToUserRole(
 ): UserRole {
   return persona === "caregiver" ? DEFAULT_CAREGIVER_USER_ROLE : "patient";
 }
+
+export const CAREGIVER_PERMISSION_ROLES = ["view", "manage"] as const;
+export type CaregiverPermissionRole =
+  (typeof CAREGIVER_PERMISSION_ROLES)[number];
+export type CaregiverPermissionRoleInput = CaregiverPermissionRole | "edit";
+
+export type CaregiverPermissionConfig = {
+  label: string;
+  description: string;
+  capabilities: {
+    documents: "read" | "write";
+    messages: "read" | "write";
+    tasks: "read" | "write";
+    audit: "read" | "write";
+  };
+};
+
+export const caregiverPermissionConfig: Record<
+  CaregiverPermissionRole,
+  CaregiverPermissionConfig
+> = {
+  view: {
+    label: "View Only",
+    description:
+      "Can review documents, tasks, and messages but cannot make changes.",
+    capabilities: {
+      documents: "read",
+      messages: "read",
+      tasks: "read",
+      audit: "read",
+    },
+  },
+  manage: {
+    label: "Can Manage",
+    description:
+      "Full access to send messages, update tasks, upload documents, and manage permissions.",
+    capabilities: {
+      documents: "write",
+      messages: "write",
+      tasks: "write",
+      audit: "read",
+    },
+  },
+};
+
+export function normalizeCaregiverPermissionRole(
+  role: CaregiverPermissionRoleInput,
+): CaregiverPermissionRole {
+  if (role === "edit") {
+    return "manage";
+  }
+  return role;
+}
+
+export function getCaregiverPermissionConfig(
+  role: CaregiverPermissionRoleInput,
+): CaregiverPermissionConfig {
+  return caregiverPermissionConfig[normalizeCaregiverPermissionRole(role)];
+}
+
+export function canManageDocuments(
+  role: CaregiverPermissionRoleInput,
+): boolean {
+  return (
+    caregiverPermissionConfig[normalizeCaregiverPermissionRole(role)]
+      .capabilities.documents === "write"
+  );
+}
+
+export function canManageMessages(role: CaregiverPermissionRoleInput): boolean {
+  return (
+    caregiverPermissionConfig[normalizeCaregiverPermissionRole(role)]
+      .capabilities.messages === "write"
+  );
+}
+
+export function canManageTasks(role: CaregiverPermissionRoleInput): boolean {
+  return (
+    caregiverPermissionConfig[normalizeCaregiverPermissionRole(role)]
+      .capabilities.tasks === "write"
+  );
+}

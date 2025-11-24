@@ -353,7 +353,7 @@ export async function markMessagesAsRead({
   threadId: string;
   userId: string;
   userRole: "patient" | "caregiver";
-}): Promise<void> {
+}): Promise<number> {
   // Verify thread exists and user has access
   const thread = await db.query.messageThreads.findFirst({
     where: eq(messageThreads.id, threadId),
@@ -368,57 +368,84 @@ export async function markMessagesAsRead({
   }
 
   const now = new Date();
+  let markedCount = 0;
 
   // Update unread messages
   if (userRole === "patient") {
-    await db
-      .update(messages)
-      .set({
-        readByPatient: true,
-        readByPatientAt: now,
-        updatedAt: now,
-      })
-      .where(
-        and(
-          eq(messages.threadId, threadId),
-          eq(messages.readByPatient, false),
-          isNull(messages.deletedAt),
-        ),
-      );
+    // Get count of unread messages before marking
+    const unreadMessages = await db.query.messages.findMany({
+      where: and(
+        eq(messages.threadId, threadId),
+        eq(messages.readByPatient, false),
+        isNull(messages.deletedAt),
+      ),
+    });
+    markedCount = unreadMessages.length;
 
-    // Reset unread count
-    await db
-      .update(messageThreads)
-      .set({
-        unreadCountPatient: 0,
-        updatedAt: now,
-      })
-      .where(eq(messageThreads.id, threadId));
+    if (markedCount > 0) {
+      await db
+        .update(messages)
+        .set({
+          readByPatient: true,
+          readByPatientAt: now,
+          updatedAt: now,
+        })
+        .where(
+          and(
+            eq(messages.threadId, threadId),
+            eq(messages.readByPatient, false),
+            isNull(messages.deletedAt),
+          ),
+        );
+
+      // Reset unread count
+      await db
+        .update(messageThreads)
+        .set({
+          unreadCountPatient: 0,
+          updatedAt: now,
+        })
+        .where(eq(messageThreads.id, threadId));
+    }
   } else {
-    await db
-      .update(messages)
-      .set({
-        readByCaregiver: true,
-        readByCaregiverAt: now,
-        updatedAt: now,
-      })
-      .where(
-        and(
-          eq(messages.threadId, threadId),
-          eq(messages.readByCaregiver, false),
-          isNull(messages.deletedAt),
-        ),
-      );
+    // Get count of unread messages before marking
+    const unreadMessages = await db.query.messages.findMany({
+      where: and(
+        eq(messages.threadId, threadId),
+        eq(messages.readByCaregiver, false),
+        isNull(messages.deletedAt),
+      ),
+    });
+    markedCount = unreadMessages.length;
 
-    // Reset unread count
-    await db
-      .update(messageThreads)
-      .set({
-        unreadCountCaregiver: 0,
-        updatedAt: now,
-      })
-      .where(eq(messageThreads.id, threadId));
+    if (markedCount > 0) {
+      await db
+        .update(messages)
+        .set({
+          readByCaregiver: true,
+          readByCaregiverAt: now,
+          updatedAt: now,
+        })
+        .where(
+          and(
+            eq(messages.threadId, threadId),
+            eq(messages.readByCaregiver, false),
+            isNull(messages.deletedAt),
+          ),
+        );
+
+      // Reset unread count
+      await db
+        .update(messageThreads)
+        .set({
+          unreadCountCaregiver: 0,
+          updatedAt: now,
+        })
+        .where(eq(messageThreads.id, threadId));
+    }
   }
+
+  return markedCount;
 }
 
 /**

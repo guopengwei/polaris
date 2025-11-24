@@ -7205,8 +7205,7 @@
           "type": "text",
           "primaryKey": false,
           "notNull": true,
-          "autoincrement": false,
-          "check": "`type` in ('recommendation','analysis','second-opinion')"
+          "autoincrement": false
         },
         "patient_id": {
           "name": "patient_id",
@@ -7241,8 +7240,7 @@
           "type": "text",
           "primaryKey": false,
           "notNull": true,
-          "autoincrement": false,
-          "check": "`status` in ('queued','processing','completed','failed')"
+          "autoincrement": false
         },
         "attempts": {
           "name": "attempts",
@@ -7357,16 +7355,28 @@
       "foreignKeys": {
         "guideline_jobs_patient_id_user_id_fk": {
           "name": "guideline_jobs_patient_id_user_id_fk",
-          "columns": [
-            "patient_id"
-          ],
           "tableFrom": "guideline_jobs",
           "tableTo": "user",
           "columnsTo": [
             "id"
           ],
           "onDelete": "cascade",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "columnsFrom": [
+            "patient_id"
+          ]
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "guideline_jobs_type_check": {
+          "name": "guideline_jobs_type_check",
+          "value": "`type` in ('recommendation','analysis','second-opinion')"
+        },
+        "guideline_jobs_status_check": {
+          "name": "guideline_jobs_status_check",
+          "value": "`status` in ('queued','processing','completed','failed')"
         }
       }
     }

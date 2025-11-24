@@ -33,8 +33,50 @@
     {
       "idx": 4,
       "version": "6",
+      "when": 1763360000000,
+      "tag": "0004_add_result_to_document_jobs",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "6",
+      "when": 1763370000000,
+      "tag": "0005_trial_matching_jobs",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "6",
+      "when": 1763380000000,
+      "tag": "0006_external_api_rate_limits",
+      "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "6",
+      "when": 1763390000000,
+      "tag": "0007_qualitative_biomarkers",
+      "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "6",
       "when": 1763676111428,
       "tag": "0008_store_round_raw_response",
+      "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "6",
+      "when": 1763946000000,
+      "tag": "0009_support_workspace_roles",
+      "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "6",
+      "when": 1763946600000,
+      "tag": "0010_support_workspace_tasks",
       "breakpoints": true
     }
   ]

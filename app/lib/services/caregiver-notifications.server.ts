@@ -1,0 +1,258 @@
+import type { Env } from "@workers/shared/bindings";
+import { format } from "date-fns";
+
+import type {
+  CaregiverNotificationPayload,
+  SupportNotificationEvent,
+} from "~/lib/constants/notifications";
+import {
+  notificationAudienceMap,
+  notificationPriorityMap,
+} from "~/lib/constants/notifications";
+import { createEmailService } from "~/lib/services/email-notifications.server";
+import { logger } from "~/lib/utils/logger.server";
+
+/**
+ * Send a caregiver notification email
+ */
+export async function sendCaregiverNotification(
+  payload: CaregiverNotificationPayload,
+  env?: Env,
+): Promise<void> {
+  if (!env) {
+    logger.warn("No environment provided - notification will not be sent", {
+      event: payload.event,
+    });
+    return;
+  }
+
+  const audiences = notificationAudienceMap[payload.event];
+  const priority = notificationPriorityMap[payload.event];
+
+  const emailService = createEmailService(env);
+
+  // Send to each audience
+  for (const audience of audiences) {
+    const recipient =
+      audience === "patient"
+        ? {
+            email: payload.patientEmail,
+            name: payload.patientName,
+          }
+        : {
+            email: payload.caregiverEmail,
+            name: payload.caregiverName,
+          };
+
+    try {
+      await emailService.sendTemplatedEmail(
+        recipient.email,
+        getTemplateIdForEvent(payload.event),
+        buildTemplateData(payload, audience),
+        {
+          priority: priority || "normal",
+        },
+      );
+    } catch (error) {
+      logger.error(`Failed to send ${payload.event} notification`, error, {
+        event: payload.event,
+        audience,
+        recipient: recipient.email,
+      });
+    }
+  }
+}
+
+/**
+ * Map notification events to email template IDs
+ */
+function getTemplateIdForEvent(event: SupportNotificationEvent): string {
+  const eventToTemplate: Record<SupportNotificationEvent, string> = {
+    "caregiver.invitation_sent": "caregiver_invitation_sent",
+    "caregiver.invitation_accepted": "caregiver_invitation_accepted",
+    "caregiver.invitation_declined": "caregiver_invitation_accepted", // Reuse accepted template
+    "caregiver.invitation_cancelled": "caregiver_invitation_cancelled",
+    "caregiver.invitation_resent": "caregiver_invitation_resent",
+    "caregiver.invitation_expired": "caregiver_invitation_cancelled", // Reuse cancelled template
+    "caregiver.role_changed": "caregiver_permission_updated",
+    "caregiver.permission_updated": "caregiver_permission_updated",
+    "caregiver.access_revoked": "caregiver_access_revoked",
+    "caregiver.manage_access_requested": "manage_access_request_patient",
+    "caregiver.manage_access_approved": "caregiver_manage_access_approved",
+    "caregiver.manage_access_denied": "caregiver_manage_access_denied",
+    "caregiver.invite_expiring": "caregiver_invitation_resent", // Reuse resend template
+    "patient_attention.created": "message_received",
+    "patient_attention.cleared": "message_received",
+  };
+
+  return eventToTemplate[event] || "message_received";
+}
+
+/**
+ * Build template data from notification payload
+ */
+function buildTemplateData(
+  payload: CaregiverNotificationPayload,
+  _audience: "patient" | "caregiver" | "admin",
+): Record<string, unknown> {
+  const baseUrl = process.env.APP_URL || "https://polaris.health";
+
+  const data: Record<string, unknown> = {
+    patientName: payload.patientName,
+    patientEmail: payload.patientEmail,
+    caregiverName: payload.caregiverName,
+    caregiverEmail: payload.caregiverEmail,
+    relationship: payload.relationship || "",
+    dashboardUrl: `${baseUrl}/dashboard`,
+    caregiversUrl: `${baseUrl}/dashboard/caregivers`,
+    supportWorkspaceUrl: `${baseUrl}/dashboard/support/${payload.patientId}`,
+  };
+
+  // Add event-specific data
+  switch (payload.event) {
+    case "caregiver.invitation_sent":
+    case "caregiver.invitation_resent":
+      data.expirationDate = payload.invitationExpiresAt
+        ? format(new Date(payload.invitationExpiresAt), "MMMM d, yyyy")
+        : "";
+      data.newExpirationDate = payload.invitationExpiresAt
+        ? format(new Date(payload.invitationExpiresAt), "MMMM d, yyyy")
+        : "";
+      data.acceptInvitationUrl = `${baseUrl}/dashboard/caregivers?accept=${payload.relationshipId}`;
+      break;
+
+    case "caregiver.permission_updated":
+      data.previousPermission =
+        formatPermissionLevel(payload.previousPermission) || "View Only";
+      data.newPermission =
+        formatPermissionLevel(payload.newPermission) || "View Only";
+      break;
+
+    default:
+      break;
+  }
+
+  return data;
+}
+
+/**
+ * Format permission level for display
+ */
+function formatPermissionLevel(
+  level?: "view" | "edit" | "manage",
+): string | undefined {
+  const map: Record<string, string> = {
+    view: "View Only",
+    edit: "Can Manage",
+    manage: "Can Manage",
+  };
+  return level ? map[level] : undefined;
+}
+
+/**
+ * Helper functions for specific notification events
+ */
+
+export async function notifyInvitationSent(
+  payload: Omit<CaregiverNotificationPayload, "event">,
+  env?: Env,
+): Promise<void> {
+  await sendCaregiverNotification(
+    {
+      ...payload,
+      event: "caregiver.invitation_sent",
+    },
+    env,
+  );
+}
+
+export async function notifyInvitationAccepted(
+  payload: Omit<CaregiverNotificationPayload, "event">,
+  env?: Env,
+): Promise<void> {
+  await sendCaregiverNotification(
+    {
+      ...payload,
+      event: "caregiver.invitation_accepted",
+    },
+    env,
+  );
+}
+
+export async function notifyInvitationCancelled(
+  payload: Omit<CaregiverNotificationPayload, "event">,
+  env?: Env,
+): Promise<void> {
+  await sendCaregiverNotification(
+    {
+      ...payload,
+      event: "caregiver.invitation_cancelled",
+    },
+    env,
+  );
+}
+
+export async function notifyInvitationResent(
+  payload: Omit<CaregiverNotificationPayload, "event">,
+  env?: Env,
+): Promise<void> {
+  await sendCaregiverNotification(
+    {
+      ...payload,
+      event: "caregiver.invitation_resent",
+    },
+    env,
+  );
+}
+
+export async function notifyPermissionUpdated(
+  payload: Omit<CaregiverNotificationPayload, "event">,
+  env?: Env,
+): Promise<void> {
+  await sendCaregiverNotification(
+    {
+      ...payload,
+      event: "caregiver.permission_updated",
+    },
+    env,
+  );
+}
+
+export async function notifyAccessRevoked(
+  payload: Omit<CaregiverNotificationPayload, "event">,
+  env?: Env,
+): Promise<void> {
+  await sendCaregiverNotification(
+    {
+      ...payload,
+      event: "caregiver.access_revoked",
+    },
+    env,
+  );
+}
+
+export async function notifyManageAccessApproved(
+  payload: Omit<CaregiverNotificationPayload, "event">,
+  env?: Env,
+): Promise<void> {
+  await sendCaregiverNotification(
+    {
+      ...payload,
+      event: "caregiver.manage_access_approved",
+    },
+    env,
+  );
+}
+
+export async function notifyManageAccessDenied(
+  payload: Omit<CaregiverNotificationPayload, "event">,
+  env?: Env,
+): Promise<void> {
+  await sendCaregiverNotification(
+    {
+      ...payload,
+      event: "caregiver.manage_access_denied",
+    },
+    env,
+  );
+}
