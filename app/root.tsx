@@ -1,4 +1,3 @@
-import { AnimatePresence, motion } from "framer-motion";
 import { useEffect } from "react";
 import {
   data,
@@ -8,7 +7,6 @@ import {
   Scripts,
   ScrollRestoration,
   useLoaderData,
-  useLocation,
 } from "react-router";
 import { getToast } from "remix-toast";
 import { toast as notify, Toaster } from "sonner";
@@ -26,7 +24,6 @@ import { requestMiddleware } from "./lib/http.server";
 import { getLanguageMetadata } from "./lib/i18n/config";
 import { I18nProvider } from "./lib/i18n/context";
 import { resolveRequestLanguage } from "./lib/i18n/server";
-import { pageFade } from "./lib/motion/patterns";
 import stylesheet from "./styles/app.css?url";
 
 export const links: Route.LinksFunction = () => [
@@ -103,7 +100,6 @@ export function Layout({ children }: { children: React.ReactNode }) {
 export default function App({ loaderData }: Route.ComponentProps) {
   const { ENV, toast } = loaderData;
   const nonce = useNonce();
-  const location = useLocation();
 
   useEffect(() => {
     if (toast?.type === "error") {
@@ -116,18 +112,7 @@ export default function App({ loaderData }: Route.ComponentProps) {
 
   return (
     <>
-      <AnimatePresence mode="wait">
-        <motion.div
-          key={location.pathname}
-          variants={pageFade}
-          initial="initial"
-          animate="animate"
-          exit="exit"
-          transition={{ duration: 0.2 }}
-        >
-          <Outlet />
-        </motion.div>
-      </AnimatePresence>
+      <Outlet />
       <script
         nonce={nonce}
         // biome-ignore lint/security/noDangerouslySetInnerHtml: false positive
