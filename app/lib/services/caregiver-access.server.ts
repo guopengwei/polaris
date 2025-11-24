@@ -16,6 +16,7 @@ export type CaregiverRelationship = {
   accessLevel: CaregiverAccessLevel;
   invitedBy: string | null;
   invitedAt: Date;
+  invitationExpiresAt: Date | null;
   acceptedAt: Date | null;
   revokedAt: Date | null;
   deletedAt: Date | null;
@@ -102,6 +103,8 @@ export async function inviteCaregiver({
   });
 
   const now = new Date();
+  // Set invitation to expire in 14 days
+  const expiresAt = new Date(now.getTime() + 14 * 24 * 60 * 60 * 1000);
 
   if (existing) {
     // If relationship was revoked, reactivate it
@@ -113,6 +116,7 @@ export async function inviteCaregiver({
           relationship: relationship ?? existing.relationship,
           invitedBy,
           invitedAt: now,
+          invitationExpiresAt: expiresAt,
           acceptedAt: null,
           revokedAt: null,
           updatedAt: now,
@@ -137,6 +141,7 @@ export async function inviteCaregiver({
     accessLevel: "view",
     invitedBy,
     invitedAt: now,
+    invitationExpiresAt: expiresAt,
     acceptedAt: null,
     revokedAt: null,
     deletedAt: null,
@@ -145,6 +150,46 @@ export async function inviteCaregiver({
   });
 
   return { relationshipId, isNewCaregiver };
+}
+
+/**
+ * Resend a pending caregiver invitation.
+ * Extends the expiration date by 14 days from now.
+ */
+export async function resendInvitation({
+  relationshipId,
+  patientId,
+}: {
+  relationshipId: string;
+  patientId: string;
+}): Promise<void> {
+  const relationship = await db.query.patientCaregivers.findFirst({
+    where: eq(patientCaregivers.id, relationshipId),
+  });
+
+  if (!relationship) {
+    throw new Error("Invitation not found.");
+  }
+
+  if (relationship.patientId !== patientId) {
+    throw new Error("You are not authorized to resend this invitation.");
+  }
+
+  if (relationship.status !== "pending") {
+    throw new Error("Only pending invitations can be resent.");
+  }
+
+  const now = new Date();
+  const expiresAt = new Date(now.getTime() + 14 * 24 * 60 * 60 * 1000);
+
+  await db
+    .update(patientCaregivers)
+    .set({
+      invitedAt: now,
+      invitationExpiresAt: expiresAt,
+      updatedAt: now,
+    })
+    .where(eq(patientCaregivers.id, relationshipId));
 }
 
 /**
@@ -243,6 +288,7 @@ export async function getPatientCaregivers(
       accessLevel: patientCaregivers.accessLevel,
       invitedBy: patientCaregivers.invitedBy,
       invitedAt: patientCaregivers.invitedAt,
+      invitationExpiresAt: patientCaregivers.invitationExpiresAt,
       acceptedAt: patientCaregivers.acceptedAt,
       revokedAt: patientCaregivers.revokedAt,
       deletedAt: patientCaregivers.deletedAt,
@@ -284,6 +330,7 @@ export async function getPatientCaregivers(
       accessLevel: r.accessLevel as CaregiverAccessLevel,
       invitedBy: r.invitedBy,
       invitedAt: r.invitedAt,
+      invitationExpiresAt: r.invitationExpiresAt,
       acceptedAt: r.acceptedAt,
       revokedAt: r.revokedAt,
       deletedAt: r.deletedAt,
@@ -319,6 +366,7 @@ export async function getCaregiverPatients(
       accessLevel: patientCaregivers.accessLevel,
       invitedBy: patientCaregivers.invitedBy,
       invitedAt: patientCaregivers.invitedAt,
+      invitationExpiresAt: patientCaregivers.invitationExpiresAt,
       acceptedAt: patientCaregivers.acceptedAt,
       revokedAt: patientCaregivers.revokedAt,
       deletedAt: patientCaregivers.deletedAt,
@@ -360,6 +408,7 @@ export async function getCaregiverPatients(
       accessLevel: r.accessLevel as CaregiverAccessLevel,
       invitedBy: r.invitedBy,
       invitedAt: r.invitedAt,
+      invitationExpiresAt: r.invitationExpiresAt,
       acceptedAt: r.acceptedAt,
       revokedAt: r.revokedAt,
       deletedAt: r.deletedAt,
@@ -450,6 +499,7 @@ export async function getRelationship(
       accessLevel: patientCaregivers.accessLevel,
       invitedBy: patientCaregivers.invitedBy,
       invitedAt: patientCaregivers.invitedAt,
+      invitationExpiresAt: patientCaregivers.invitationExpiresAt,
       acceptedAt: patientCaregivers.acceptedAt,
       revokedAt: patientCaregivers.revokedAt,
       deletedAt: patientCaregivers.deletedAt,
@@ -488,6 +538,7 @@ export async function getRelationship(
     accessLevel: r.accessLevel as CaregiverAccessLevel,
     invitedBy: r.invitedBy,
     invitedAt: r.invitedAt,
+    invitationExpiresAt: r.invitationExpiresAt,
     acceptedAt: r.acceptedAt,
     revokedAt: r.revokedAt,
     deletedAt: r.deletedAt,

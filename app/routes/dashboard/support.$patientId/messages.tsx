@@ -1,0 +1,386 @@
+import { formatDistanceToNowStrict, parseISO } from "date-fns";
+import { SendIcon } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import type { ActionFunctionArgs, LoaderFunctionArgs } from "react-router";
+import { data, useFetcher, useLoaderData } from "react-router";
+
+import { Badge } from "~/components/ui/badge";
+import { Button } from "~/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "~/components/ui/card";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "~/components/ui/select";
+import { Separator } from "~/components/ui/separator";
+import { Textarea } from "~/components/ui/textarea";
+import { toCareRole } from "~/lib/constants/roles";
+import {
+  logMessageSent,
+  logMessagesRead,
+  logWorkspaceView,
+} from "~/lib/services/audit-log.server";
+import type {
+  Message,
+  MessageThreadWithParticipants,
+} from "~/lib/services/messaging.server";
+import {
+  getThreadMessages,
+  getUserThreads,
+  markMessagesAsRead,
+  sendMessage,
+} from "~/lib/services/messaging.server";
+import { requireSupportWorkspaceUser } from "~/lib/services/support-workspace-access.server";
+
+type LoaderData = {
+  threads: MessageThreadWithParticipants[];
+  currentThread: MessageThreadWithParticipants | null;
+  messages: Message[];
+  userId: string;
+  userRole: "patient" | "caregiver";
+  patientId: string;
+};
+
+const CANNED_RESPONSES = [
+  {
+    label: "Follow-up needed",
+    content:
+      "Hi, I noticed this requires follow-up. Could you please provide more details?",
+  },
+  {
+    label: "Documents reviewed",
+    content:
+      "I've reviewed your documents and everything looks good. Let me know if you have any questions.",
+  },
+  {
+    label: "Appointment reminder",
+    content:
+      "This is a reminder about your upcoming appointment. Please confirm if you can make it.",
+  },
+  {
+    label: "Thank you",
+    content:
+      "Thank you for sharing this information. I'll review it and get back to you soon.",
+  },
+];
+
+export async function loader({ request, params }: LoaderFunctionArgs) {
+  const patientId = params.patientId;
+  if (!patientId) {
+    throw new Response("Patient ID is required", { status: 400 });
+  }
+
+  const user = await requireSupportWorkspaceUser(request, patientId);
+  const userRole = toCareRole(user.role);
+
+  // Get all threads for this caregiver
+  const allThreads = await getUserThreads({
+    userId: user.id,
+    userRole,
+    includeArchived: false,
+  });
+
+  // Filter threads for this specific patient
+  const threads = allThreads.filter((t) => t.patientId === patientId);
+
+  // Get the first thread or create one if needed
+  const currentThread: MessageThreadWithParticipants | null =
+    // biome-ignore lint/style/noNonNullAssertion: Safe - we check length before accessing
+    threads.length > 0 ? threads[0]! : null;
+  let messages: Message[] = [];
+
+  if (currentThread) {
+    messages = await getThreadMessages({
+      threadId: currentThread.id,
+      userId: user.id,
+      limit: 100,
+    });
+
+    // Mark messages as read
+    const markedCount = await markMessagesAsRead({
+      threadId: currentThread.id,
+      userId: user.id,
+      userRole,
+    });
+
+    // Log messages read if any were marked
+    if (markedCount > 0) {
+      await logMessagesRead({
+        actorId: user.id,
+        patientId,
+        threadId: currentThread.id,
+        messageCount: markedCount,
+      });
+    }
+  }
+
+  // Log workspace view
+  await logWorkspaceView({
+    actorId: user.id,
+    patientId,
+    tab: "messages",
+  });
+
+  return data<LoaderData>({
+    threads,
+    currentThread,
+    messages,
+    userId: user.id,
+    userRole,
+    patientId,
+  });
+}
+
+export async function action({ request, params }: ActionFunctionArgs) {
+  const patientId = params.patientId;
+  if (!patientId) {
+    return data({ error: "Patient ID is required." }, { status: 400 });
+  }
+
+  const user = await requireSupportWorkspaceUser(request, patientId);
+  const formData = await request.formData();
+  const intent = formData.get("_intent");
+
+  if (intent === "send-message") {
+    const threadId = formData.get("threadId");
+    const content = formData.get("content");
+
+    if (typeof threadId !== "string" || typeof content !== "string") {
+      return data({ error: "Invalid request" }, { status: 400 });
+    }
+
+    if (content.trim().length === 0) {
+      return data({ error: "Message cannot be empty" }, { status: 400 });
+    }
+
+    const senderRole = toCareRole(user.role);
+    const trimmedContent = content.trim();
+
+    try {
+      const message = await sendMessage({
+        threadId,
+        senderId: user.id,
+        senderRole,
+        content: trimmedContent,
+      });
+
+      // Log message sent
+      await logMessageSent({
+        actorId: user.id,
+        patientId,
+        messageId: message.id,
+        threadId,
+        messagePreview:
+          trimmedContent.length > 50
+            ? `${trimmedContent.slice(0, 50)}...`
+            : trimmedContent,
+      });
+
+      return data({ status: "success" });
+    } catch (error) {
+      const message =
+        error instanceof Error ? error.message : "Failed to send message";
+      return data({ error: message }, { status: 400 });
+    }
+  }
+
+  return data({ error: "Invalid action" }, { status: 400 });
+}
+
+export default function SupportPatientMessagesRoute() {
+  const { currentThread, messages, userId, userRole } =
+    useLoaderData<typeof loader>();
+  const sendFetcher = useFetcher<{ status?: string; error?: string }>();
+  const [messageContent, setMessageContent] = useState("");
+  const [selectedCanned, setSelectedCanned] = useState("");
+  const messagesEndRef = useRef<HTMLDivElement>(null);
+
+  // Auto-scroll to bottom when messages change
+  useEffect(() => {
+    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+  }, []);
+
+  // Clear form on successful send
+  useEffect(() => {
+    if (
+      sendFetcher.state === "idle" &&
+      sendFetcher.data?.status === "success"
+    ) {
+      setMessageContent("");
+      setSelectedCanned("");
+    }
+  }, [sendFetcher.state, sendFetcher.data]);
+
+  // Apply canned response
+  const handleCannedSelect = (value: string) => {
+    setSelectedCanned(value);
+    const canned = CANNED_RESPONSES.find((r) => r.label === value);
+    if (canned) {
+      setMessageContent(canned.content);
+    }
+  };
+
+  if (!currentThread) {
+    return (
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-lg">Message thread</CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-4 text-sm">
+          <p className="text-muted-foreground">
+            No message thread exists with this patient yet. The thread will be
+            created when you send your first message.
+          </p>
+        </CardContent>
+      </Card>
+    );
+  }
+
+  const unreadCount =
+    userRole === "patient"
+      ? currentThread.unreadCountPatient
+      : currentThread.unreadCountCaregiver;
+
+  return (
+    <div className="flex flex-col gap-4">
+      <Card>
+        <CardHeader>
+          <div className="flex items-center justify-between">
+            <div>
+              <CardTitle className="text-lg">
+                Conversation with {currentThread.patient.name}
+              </CardTitle>
+              <p className="text-muted-foreground text-sm">
+                {currentThread.caregiver.name}
+              </p>
+            </div>
+            {unreadCount > 0 && (
+              <Badge variant="default">{unreadCount} unread</Badge>
+            )}
+          </div>
+        </CardHeader>
+        <Separator />
+        <CardContent className="p-0">
+          {/* Messages list */}
+          <div className="max-h-96 space-y-3 overflow-y-auto p-4">
+            {messages.length === 0 ? (
+              <p className="text-center text-muted-foreground text-sm">
+                No messages yet. Start the conversation below.
+              </p>
+            ) : (
+              messages.map((message) => {
+                const isCurrentUser = message.senderId === userId;
+                const isRead =
+                  userRole === "patient"
+                    ? message.readByPatient
+                    : message.readByCaregiver;
+
+                return (
+                  <div
+                    key={message.id}
+                    className={`flex flex-col gap-1 ${
+                      isCurrentUser ? "items-end" : "items-start"
+                    }`}
+                  >
+                    <div
+                      className={`max-w-[80%] rounded-lg px-4 py-2 ${
+                        isCurrentUser
+                          ? "bg-primary text-primary-foreground"
+                          : "bg-muted"
+                      }`}
+                    >
+                      <p className="text-sm">{message.content}</p>
+                    </div>
+                    <div className="flex items-center gap-2 text-muted-foreground text-xs">
+                      <span>
+                        {message.senderRole === "patient" ? "Patient" : "You"}
+                      </span>
+                      <span>•</span>
+                      <span>{formatRelative(message.createdAt)}</span>
+                      {isCurrentUser && (
+                        <>
+                          <span>•</span>
+                          <span>{isRead ? "Read" : "Sent"}</span>
+                        </>
+                      )}
+                    </div>
+                  </div>
+                );
+              })
+            )}
+            <div ref={messagesEndRef} />
+          </div>
+
+          <Separator />
+
+          {/* Message composer */}
+          <div className="space-y-3 p-4">
+            {/* Canned responses */}
+            <div className="flex items-center gap-2">
+              <span className="text-muted-foreground text-sm">
+                Quick replies:
+              </span>
+              <Select value={selectedCanned} onValueChange={handleCannedSelect}>
+                <SelectTrigger className="w-48">
+                  <SelectValue placeholder="Select template" />
+                </SelectTrigger>
+                <SelectContent>
+                  {CANNED_RESPONSES.map((response) => (
+                    <SelectItem key={response.label} value={response.label}>
+                      {response.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+
+            <sendFetcher.Form method="post" className="space-y-2">
+              <input type="hidden" name="_intent" value="send-message" />
+              <input type="hidden" name="threadId" value={currentThread.id} />
+              <Textarea
+                name="content"
+                placeholder="Type your message..."
+                rows={3}
+                value={messageContent}
+                onChange={(e) => setMessageContent(e.currentTarget.value)}
+                disabled={sendFetcher.state !== "idle"}
+              />
+              <div className="flex items-center justify-between">
+                <div className="text-muted-foreground text-xs">
+                  {sendFetcher.data?.error && (
+                    <span className="text-destructive">
+                      {sendFetcher.data.error}
+                    </span>
+                  )}
+                </div>
+                <Button
+                  type="submit"
+                  size="sm"
+                  disabled={
+                    sendFetcher.state !== "idle" ||
+                    messageContent.trim().length === 0
+                  }
+                >
+                  <SendIcon className="mr-2 h-4 w-4" />
+                  {sendFetcher.state !== "idle" ? "Sending..." : "Send"}
+                </Button>
+              </div>
+            </sendFetcher.Form>
+          </div>
+        </CardContent>
+      </Card>
+    </div>
+  );
+}
+
+function formatRelative(value: Date | string | null | undefined) {
+  if (!value) return "unknown";
+  try {
+    const date = value instanceof Date ? value : parseISO(value.toString());
+    return formatDistanceToNowStrict(date, { addSuffix: true });
+  } catch {
+    return "recently";
+  }
+}

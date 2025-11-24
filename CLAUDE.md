@@ -4,99 +4,169 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-Polaris is a healthcare patient management platform built on Cloudflare's edge infrastructure. It combines a React Router 7 frontend with a distributed microservices architecture deployed as Cloudflare Workers. The platform enables patients to manage health records, collaborate with support teams, and leverage AI-powered medical document analysis.
+Polaris is a HIPAA-ready healthcare patient management platform built on Cloudflare's edge infrastructure. It combines a React Router 7 frontend with a distributed microservices architecture deployed as Workers. The platform enables patients to manage health records, collaborate with support teams, and leverage AI-powered clinical insights using Google Gemini.
 
-**Key Technologies:**
-- **Runtime**: Cloudflare Workers with V8 isolates
-- **Frontend**: React Router 7 with SSR
-- **Database**: Cloudflare D1 (SQLite) with Drizzle ORM
-- **Storage**: R2 for document binaries, KV for encrypted LLM caching
-- **AI**: Google Gemini 3 Pro for document extraction and clinical insights
-- **Auth**: Better Auth with Google OAuth and email/password
-- **Language**: TypeScript strict mode throughout
+**Key terminology:** The UI uses "support team" for patient collaboration, but internal code, database tables, and services retain the historical `caregiver*` naming for continuity. Prefer existing `caregiver*` identifiers unless there's a strong reason to migrate.
+
+## Technology Stack
+
+- **Runtime:** Cloudflare Workers (V8 isolates)
+- **Frontend:** React Router 7 with SSR
+- **Database:** Cloudflare D1 (SQLite) via Drizzle ORM
+- **Storage:** Cloudflare R2 for documents
+- **Queues:** Cloudflare Queues for async processing
+- **Cache:** Cloudflare KV with AES-GCM encryption
+- **AI:** Google Gemini 3 Pro for document extraction and clinical insights
+- **Auth:** Better Auth with Google OAuth and email/password
+- **Language:** TypeScript (strict mode)
+- **Validation:** Zod schemas at all boundaries
+- **Linting:** Biome (2-space indent, double quotes)
+- **Testing:** Vitest with jsdom (373 test files)
 
 ## Essential Commands
 
 ### Development
 ```bash
-pnpm dev                    # Start React Router dev server with Workers runtime
-pnpm build                  # Production bundle for Workers deployment
-pnpm typegen                # Regenerate worker bindings and route types (run after wrangler.jsonc or env changes)
+# Initial setup
+pnpm install --frozen-lockfile
+pnpm env:generate && cp .dev.vars.example .dev.vars
+cp wrangler.jsonc.example wrangler.jsonc
+pnpm typegen
+pnpm db:apply      # Apply migrations to local D1
+pnpm db:seed       # Optional: seed baseline data
+
+# Daily development
+pnpm dev           # Start React Router + Workers dev server
+pnpm lint          # Run Biome + TypeScript checks
+pnpm lint:fix      # Auto-fix and format code
+pnpm typecheck     # TypeScript type checking only
+pnpm typegen       # Regenerate worker bindings and route types
 ```
 
-### Code Quality
+### Testing
 ```bash
-pnpm lint                   # Run Biome checks + TypeScript typecheck
-pnpm lint:fix               # Auto-fix Biome issues and format code
-pnpm typecheck              # TypeScript only (no Biome)
-pnpm test                   # Run all Vitest tests
-pnpm test:watch             # Watch mode for development
-pnpm vitest run <path>      # Run specific test file
+pnpm test                    # Run all tests
+pnpm test:watch              # Watch mode for development
+pnpm test:coverage           # Generate coverage report
+pnpm vitest run path/to/test # Run specific test file
 ```
 
-### Database Operations
+### Database Management
 ```bash
-pnpm db:generate            # Generate new Drizzle migration from schema changes
-pnpm db:apply               # Apply migrations to local D1
-pnpm db:apply-prod          # Apply migrations to remote D1
-pnpm db:seed                # Seed baseline data locally
-pnpm db:create-admin        # Create admin user (defaults: admin@example.com / admin@8899)
+pnpm db:generate             # Generate new migration from schema changes
+pnpm db:apply                # Apply migrations to local D1
+pnpm db:apply-prod           # Apply migrations to production D1
+pnpm db:seed                 # Seed local database
+pnpm db:create-admin         # Create admin user locally
+pnpm db:drop                 # Interactive migration cleanup
 ```
 
 ### Environment & Deployment
 ```bash
-pnpm env:generate           # Regenerate .dev.vars.example from manifest
-pnpm env:check              # Validate .dev.vars against manifest
-pnpm env:push:staging       # Push secrets to staging environment
-pnpm env:push:production    # Push secrets to production environment
-pnpm deploy                 # Deploy main app worker
-pnpm deploy:all             # Deploy all workers (app, api, doc, ai, notifications, payments, guideline, deep-search)
+pnpm env:generate            # Regenerate .dev.vars.example from manifest
+pnpm env:check               # Validate .dev.vars against manifest
+pnpm env:push                # Push secrets to Wrangler (dev)
+pnpm env:push:staging        # Push secrets to staging
+pnpm env:push:production     # Push secrets to production
+
+pnpm build                   # Build for production
+pnpm deploy                  # Deploy app worker
+pnpm deploy:all              # Deploy all workers
+pnpm deploy:all:production   # Deploy all workers to production
 ```
 
 ## Architecture
 
 ### Worker Services
 
-Polaris uses a microservices architecture with **8 specialized workers**:
+Polaris uses a microservices architecture with specialized workers that communicate via Cloudflare Queues and service bindings:
 
-1. **App Worker** (`workers/app/index.ts`) - Main React Router SSR application
-2. **API Worker** (`workers/api/index.ts`) - RESTful API for external integrations, token auth
-3. **Document Worker** (`workers/doc/index.ts`) - Async document processing, Gemini extraction, R2 retrieval
-4. **AI Worker** (`workers/ai/index.ts`) - Background AI tasks, patient context aggregation, deep search
-5. **Notification Worker** (`workers/notifications/index.ts`) - Email delivery, reminder scheduling
-6. **Payment Worker** (`workers/payments/index.ts`) - Reward batch processing, Amazon gift cards
-7. **Guideline Worker** (`workers/guideline/index.ts`) - NCCN clinical guideline analysis and matching
-8. **Deep Search Worker** (`workers/deep-search/index.ts`) - Research workflow orchestration
+1. **App Worker** (`workers/app/index.ts` via `workers/app.ts`)
+   - Main React Router SSR application
+   - All user-facing routes and UI components
+   - Session management and authentication
+   - Produces jobs to all queues
 
-### Cross-Worker Communication
+2. **API Worker** (`workers/api/index.ts`)
+   - RESTful API for external integrations
+   - Token-based authentication
+   - Document upload coordination
+   - CORS-enabled for cross-origin requests
 
-- **Service Bindings**: Workers communicate via Cloudflare service bindings (e.g., `API_SERVICE`, `DOC_SERVICE`)
-- **Queue-Based Processing**: Document, AI, notification, and payment tasks use Cloudflare Queues for async processing
-- **Shared Bindings**: All workers access D1, R2, KV, and Analytics Engine via `workers/shared/bindings.ts`
-- **After Binding Changes**: Always run `pnpm typegen` to regenerate TypeScript types
+3. **Document Worker** (`workers/doc/index.ts`)
+   - Consumes `DOCUMENT_QUEUE`
+   - R2 binary retrieval with checksum validation
+   - Gemini-powered text extraction from PDFs/images
+   - Structured data extraction via `app/lib/documents/structured-extraction.ts`
+   - Populates `timeline_events`, `biomarker_results`, `document_entities`
+   - Updates patient context snapshots (guideline analysis is triggered manually)
 
-### Database Architecture
+4. **AI Worker** (`workers/ai/index.ts`)
+   - Consumes `AI_QUEUE`
+   - Patient context aggregation across documents
+   - Deep search and research workflows
+   - Encrypted LLM response caching
 
-**Schema location**: `app/lib/database/schema.ts`
+5. **Guideline Worker** (`workers/guideline/index.ts`)
+   - Consumes `GUIDELINE_QUEUE`
+   - NCCN clinical guideline analysis
+   - Patient profile matching to treatment protocols
 
-**Major table groups**:
-- **Users & Auth**: `user`, `session`, `account` (Better Auth tables)
-- **Patient Profiles**: `patient_profile`, `timeline_events`, `biomarker_results`, `patient_tasks`
-- **Care Team**: `caregiver_relationship`, `caregiver_invitation` (internally named "caregiver", UI shows "support team")
-- **Messaging**: `message`, `message_thread`, `message_read_receipt`, `message_attachment`
-- **Documents**: `document`, `document_job`, `document_insight`, `document_entity`, `document_annotation`
-- **AI Assistant**: `assistant_conversation`, `assistant_message`, `assistant_usage`
-- **Guidelines**: `guideline_assessment`, `nccn_guideline_match`
-- **Payments**: `reward_batch`, `reward_ledger_entry`
-- **Notifications**: `notification_queue`, `notification_delivery`
+6. **Payment Worker** (`workers/payments/index.ts`)
+   - Consumes `PAYMENT_QUEUE`
+   - Amazon gift card distribution via external provider
+   - Ledger entry management
 
-**Critical indexes**: Document lookups by patient+status, message threads by creation time, todos by patient+completion
+7. **Notification Worker** (`workers/notification/index.ts`)
+   - Email delivery via Resend
+   - Queue-based retry with exponential backoff
 
-### Authentication Pattern
+8. **Deep Search Worker** (`workers/deep-search/index.ts`)
+   - Multi-step research workflows
+   - Question refinement and exploration
 
-**IMPORTANT**: React Router middleware was intentionally removed due to a framework bug. All protected routes use **explicit header-based authentication**.
+9. **Second Opinion Worker** (`workers/second-opinion/index.ts`)
+   - Second opinion request processing
 
-**Pattern for loaders and actions**:
+10. **Trial Matcher Worker** (`workers/trial-matcher/index.ts`)
+    - Clinical trial matching for patients
+
+### Cross-Worker Patterns
+
+- **Bindings:** All Cloudflare resources (D1, R2, KV, Queues) are accessed via `workers/shared/bindings.ts`. Import `getBindings()` in any worker to get typed access to all resources.
+- **Queue Communication:** Workers produce jobs using `queues.document.send()`, `queues.ai.send()`, etc. Consumer workers receive batches in their `queue()` handler.
+- **Service Bindings:** Inter-worker calls use service bindings (e.g., `services.doc.fetch()`).
+- **Always run `pnpm typegen`** after modifying `wrangler*.jsonc` files or adding environment variables.
+
+## Database Schema
+
+**Schema location:** `app/lib/database/schema.ts`
+
+Key table groups:
+- **Auth:** `user`, `session`, `account`, `verification`
+- **Patient Data:** `patient_profile`, `timeline_events`, `biomarker_results`
+- **Care Team:** `caregiver_relationship`, `caregiver_invitation`
+- **Documents:** `document`, `document_job`, `document_insight`, `document_entities`
+- **Messaging:** `message_thread`, `message`, `message_read_receipt`
+- **Tasks:** `patient_todo`
+- **AI Assistant:** `assistant_session`, `assistant_message`
+- **Payments:** `payment_batch`, `ledger_entry`
+- **Notifications:** `notification_queue`, `notification_delivery`
+
+**Migration workflow:**
+1. Edit `app/lib/database/schema.ts`
+2. Run `pnpm db:generate` to create SQL migration
+3. Run `pnpm db:apply` to apply locally
+4. Test thoroughly before running `pnpm db:apply-prod`
+
+## Authentication Architecture
+
+Polaris uses **explicit header-based authentication** in all routes. React Router middleware has been disabled due to a framework bug.
+
+### Auth Pattern
+
+All protected routes must explicitly call auth functions:
+
 ```typescript
 import { requireUser } from "~/middlewares/auth-guard";
 
@@ -111,216 +181,292 @@ export async function action({ request }: Route.ActionArgs) {
 }
 ```
 
-**Available auth functions** (from `app/middlewares/auth-guard.ts`):
+### Auth Functions
+
+From `app/middlewares/auth-guard.ts`:
 - `getCurrentSession(headers)` - Returns session or null (no error)
 - `getCurrentUser(headers)` - Returns user or null (no error)
-- `requireUser(headers)` - Returns session or throws redirect/error
-- `ensureFreshSession(request)` - Validates session freshness
+- `requireUser(headers)` - Returns session or throws error
+- `ensureFreshSession(request)` - Validates session freshness, redirects if stale
 
-**Never** use `request` directly for auth - always pass `request.headers` to these functions.
+**CRITICAL:** Always pass `request.headers` to auth functions. Never rely on middleware for authentication.
+
+## User Roles & Permissions
+
+Defined in `app/lib/constants/roles.ts`:
+
+**User Roles:**
+- `patient` - Manages personal health data
+- `caregiver_support` - Support team member (default caregiver role)
+- `caregiver_family_doctor` - Family doctor
+- `caregiver_oncologist` - Oncologist
+- `admin` - Platform administrator
+
+**Role Personas:**
+- `patient` - Patient or family member
+- `caregiver` - Support team (maps to all `caregiver_*` roles)
+- `admin` - Administrator
+
+**Caregiver Permissions:**
+- `view` - Read-only access to documents, messages, tasks
+- `manage` - Full access to send messages, update tasks, upload documents
+
+**Key functions:**
+- `isCaregiverRole(role)` - Check if role is caregiver variant
+- `isPatientRole(role)` - Check if role is patient
+- `getRolePersona(role)` - Get persona for role
+- `canManageDocuments(role)`, `canManageMessages(role)`, `canManageTasks(role)` - Permission checks
+
+**Authorization guards:** `app/lib/guards/caregiver-guards.server.ts` provides reusable guards for verifying patient-caregiver relationships and permissions.
+
+## Code Style & Conventions
+
+### Formatting (Biome)
+- **Indentation:** 2 spaces
+- **Quotes:** Double quotes
+- **Semicolons:** Always
+- **Line width:** 80 characters
+- **Line ending:** LF
+- **Auto-format:** `pnpm lint:fix`
+
+### File Naming
+- **Routes:** kebab-case (e.g., `dashboard/support-team.tsx`)
+- **Components:** PascalCase files, PascalCase exports
+- **Services:** kebab-case with `.server.ts` suffix
+- **Tests:** `*.test.ts` or `*.spec.ts`
 
 ### Import Paths
+- **App modules:** `~/lib/...`, `~/components/...`, `~/routes/...`
+- **Worker utilities:** `@workers/shared/...`
+- Use path aliases consistently (configured in `tsconfig.json`)
 
-- `~/*` - App modules (e.g., `~/lib/auth/auth.server`, `~/components/ui/button`)
-- `@workers/*` - Worker utilities (e.g., `@workers/shared/bindings`, `@workers/doc/extraction`)
+### TypeScript
+- **Strict mode enabled** - all code must pass strict type checks
+- **No implicit any** - always specify types
+- **Zod validation** - all API boundaries, user inputs, environment variables
+- **Type inference preferred** - avoid redundant type annotations
 
-### Code Style
+## Security Best Practices
 
-**Biome configuration** (enforced via `biome.json`):
-- 2-space indentation
-- Double quotes for strings
-- Semicolons required
-- Line width: 80 characters
-- kebab-case for route files
-- PascalCase for React components
+### Input Validation
+- **Always use Zod schemas** at API boundaries and form inputs
+- Validate file uploads (type, size, content)
+- Never trust user input - sanitize and validate everything
 
-**Lefthook pre-commit hooks**: Automatically runs `pnpm check` and `pnpm typecheck` before commits.
+### Authentication & Authorization
+- Use explicit header-based auth in all protected routes
+- Check user roles before granting access to resources
+- Use authorization guards from `app/lib/guards/`
+- Verify patient-caregiver relationships before data access
+
+### Data Protection
+- **Never log PII** - Use `reportError` utility for structured error reporting
+- **Encrypt sensitive caches** - LLM responses use AES-GCM encryption
+- **Parameterized queries** - Drizzle ORM prevents SQL injection
+- **XSS prevention** - React auto-escaping, CSP nonces
+- **CSRF protection** - SameSite cookies
+
+### Common Vulnerabilities to Avoid
+- SQL injection (use Drizzle ORM exclusively)
+- XSS (never use `dangerouslySetInnerHTML`)
+- Command injection (validate all shell inputs)
+- Path traversal (validate file paths)
+- SSRF (validate external URLs)
 
 ## Document Intelligence Pipeline
 
-Every uploaded document goes through automated extraction:
+Every uploaded document automatically goes through structured extraction:
 
-1. **Ingestion** (`workers/doc/index.ts`):
-   - Fetches binary from R2 with checksum validation (MD5/SHA-256)
-   - Gemini extracts text, creates markdown, and generates summary
-   - `extractStructuredInsights` normalizes diagnoses, treatments, biomarkers, timeline events
-   - Results persist to `timeline_events`, `biomarker_results`, `document_entities`
-   - `runGuidelineAnalysis` updates NCCN scorecards in background
+1. **Upload** → App Worker creates `document` record and sends to `DOCUMENT_QUEUE`
+2. **Processing** → Doc Worker retrieves from R2, extracts text via Gemini
+3. **Structured Extraction** → `extractStructuredInsights()` normalizes data into:
+   - Timeline events (`timeline_events` table)
+   - Biomarkers (`biomarker_results` table)
+   - Clinical entities (`document_entities` table)
+4. **Context Update** → Patient context snapshot is updated for guideline analysis
+5. **Manual Guideline Trigger** → User initiates guideline analysis from Guidelines page
 
-2. **UI Surfaces**:
-   - **Documents quick-take tab**: Shows "Clinical notes" from structured implications
-   - **Timeline & Biomarkers**: Auto-populated from extraction; manual entry still available
-   - **Guidelines page**: Refreshes when background analysis completes
+**Key file:** `app/lib/documents/structured-extraction.ts`
 
-3. **Metrics**: Track `doc.gemini_extraction` and `doc.guideline_analysis` in Analytics Engine
+**Metrics:** `doc.gemini_extraction`, `doc.guideline_analysis` track performance
 
-**When extending the pipeline**:
-- Update `extractStructuredInsights` prompts in `app/lib/documents/structured-extraction.ts`
-- Add schema columns via Drizzle migrations before writing new data
-- Run `pnpm typegen` after schema changes
+## Testing Strategy
 
-## Key Development Patterns
+### Test Organization
+- **Unit tests:** Individual functions and utilities
+- **Integration tests:** Database operations, queue workflows
+- **Component tests:** UI components with jsdom
+- **Worker tests:** Queue handlers and service endpoints
 
-### Adding New Worker Bindings
+### Test Location
+- Co-locate tests with code when possible
+- Route tests excluded from main test run (see `vitest.config.ts`)
+- Mock Cloudflare APIs in `tests/mocks/`
 
-1. Add binding to `wrangler.jsonc` (or `wrangler.*.jsonc` for specific environments)
-2. Update `workers/shared/bindings.ts` type definitions
-3. Run `pnpm typegen` to regenerate types
-4. Access via `import { useBindings } from '@workers/shared/bindings'`
-
-### Creating Database Migrations
-
-1. Update `app/lib/database/schema.ts`
-2. Run `pnpm db:generate` to create migration SQL
-3. Review generated migration in `drizzle/` directory
-4. Apply locally: `pnpm db:apply`
-5. Test thoroughly before deploying to production
-6. Deploy to production: `pnpm db:apply-prod`
-
-### Working with Routes
-
-- All routes defined in `app/routes.ts` using React Router 7 syntax
-- Loaders fetch server-side data, actions handle mutations
-- Always use `requireUser(request.headers)` in protected routes
-- Route files live in `app/routes/` with nested structure matching URL paths
-
-### Testing Strategy
-
-- **Unit tests**: Individual functions, use Vitest with jsdom
-- **Integration tests**: Worker queue processing, database operations
-- **Test file location**: `tests/` directory (not co-located with routes per vitest.config.ts)
-- **Run single test**: `pnpm vitest run tests/your-test.test.ts`
-- **Test coverage**: `pnpm test:coverage`
-
-### Error Handling & Observability
-
-- Use `reportError` utility from `app/lib/utils/error-reporting.server.ts` for production monitoring
-- Never log PII or sensitive information (redact emails, tokens, health data)
-- Add structured logging with trace IDs for cross-worker request correlation
-- Analytics Engine metrics: Use `METRICS` binding for custom datapoints
-
-## User Roles & Terminology
-
-**Roles** (in `app/lib/constants/roles.ts`):
-- `patient` - Manages personal health data, invites support team
-- `caregiver` - Monitors patient data (with permission), internal code name for "support team"
-- `admin` - Platform administration
-
-**Terminology note**: The UI says "support team" but internal code uses `caregiver_*` table/function names for historical continuity. Do not rename database tables/columns unless necessary.
-
-## Security & Compliance
-
-- **Input validation**: All user inputs validated with Zod schemas
-- **SQL injection**: Drizzle ORM uses parameterized queries throughout
-- **XSS prevention**: React auto-escaping + CSP nonces
-- **CSRF protection**: SameSite cookies + origin validation
-- **Rate limiting**: Configured on auth and API endpoints
-- **Encryption**: AES-GCM for cached LLM responses (24-hour TTL, versioned keys)
-- **Timing attacks**: Constant-time token comparison in API worker
-- **Audit logging**: Document access tracked in database
-
-**Before production**:
-- Integrate `reportError` with Sentry or Datadog
-- Configure `ADMIN_USER_IDS` environment variable
-- Enable external monitoring for failed email delivery
-- Complete HIPAA compliance assessment
-
-## Environment Setup (First Time)
-
+### Running Tests
 ```bash
-# 1. Install dependencies
-pnpm install --frozen-lockfile
-
-# 2. Setup environment files
-pnpm env:generate
-cp .dev.vars.example .dev.vars
-# Edit .dev.vars with your API keys (GEMINI_API_KEY, GOOGLE_CLIENT_ID, etc.)
-pnpm env:check
-
-# 3. Setup worker bindings
-cp wrangler.jsonc.example wrangler.jsonc
-pnpm typegen
-
-# 4. Initialize database
-pnpm db:apply
-pnpm db:seed
-
-# 5. Start development server
-pnpm dev
+pnpm test                           # All tests
+pnpm test:watch                     # Watch mode
+pnpm vitest run tests/specific.test.ts  # Single test
 ```
 
-## Common Tasks
+### Test Environment
+- Uses in-memory SQLite via `sql.js`
+- Mock bindings in `tests/utils/test-env.ts`
+- Cloudflare Workers runtime mocked in `tests/mocks/cloudflare-workers.ts`
 
-### Adding a New Feature Route
+## Environment Variables
 
-1. Define route in `app/routes.ts`
-2. Create route file in `app/routes/` (e.g., `app/routes/dashboard/new-feature.tsx`)
-3. Add loader/action with `requireUser(request.headers)` for auth
-4. Import shared components from `~/components/`
-5. Add tests in `tests/` directory
+**Source of truth:** `config/env.manifest.json`
 
-### Processing Documents in Background
-
-1. Enqueue job: `queues.document?.send({ documentId, patientId })`
-2. Worker handler in `workers/doc/index.ts` processes queue
-3. Updates document status in database
-4. Stores results in `document_insights`, `document_entities`, `timeline_events`, `biomarker_results`
-
-### Adding Environment Variables
-
-1. Update `config/env.manifest.json` with new variable definition
+**Workflow:**
+1. Add new variable to `env.manifest.json`
 2. Run `pnpm env:generate` to update `.dev.vars.example`
-3. Add value to local `.dev.vars`
-4. Add to `wrangler.jsonc` (non-secrets) or use `wrangler secret put` (secrets)
-5. Update `workers/shared/bindings.ts` types if needed
-6. Run `pnpm typegen`
+3. Add value to `.dev.vars` locally
+4. Update `workers/shared/bindings.ts` if needed
+5. Run `pnpm typegen` to regenerate types
+6. Push to production: `pnpm env:push:production`
 
-### Deploying Changes
+**Validation:** `app/lib/env.server.ts` uses Zod to validate all environment variables at startup
 
-**Development/Staging**:
+## Common Development Tasks
+
+### Adding a New Worker
+1. Create `workers/your-worker/index.ts`
+2. Create `wrangler.your-worker.jsonc` with bindings
+3. Add queue consumer if needed
+4. Update `workers/shared/bindings.ts` with new queue/service bindings
+5. Run `pnpm typegen`
+6. Add deployment to `scripts/deploy-all-workers.mjs`
+
+### Adding a New Route
+1. Create file in `app/routes/` using React Router conventions
+2. Use explicit authentication: `const { user } = await requireUser(request.headers)`
+3. Validate inputs with Zod schemas
+4. Use Conform for forms when appropriate
+5. Run `pnpm typegen` to regenerate route types
+
+### Adding Database Columns
+1. Edit `app/lib/database/schema.ts`
+2. Run `pnpm db:generate` to create migration
+3. Review generated SQL in `drizzle/`
+4. Run `pnpm db:apply` to apply locally
+5. Test thoroughly
+6. Deploy: `pnpm db:apply-prod`
+
+### Debugging Queue Jobs
 ```bash
-pnpm lint                    # Ensure code quality
-pnpm test                    # Run all tests
-pnpm build                   # Build production bundle
-pnpm deploy:all:staging      # Deploy all workers to staging
+# Process stuck document jobs locally
+pnpm queue:process-stuck
+
+# Process local queue
+pnpm queue:process
+
+# Tail worker logs
+wrangler tail --worker polaris-doc --format=json
 ```
 
-**Production**:
+## Pre-commit Hooks
+
+Lefthook runs automatically before commits:
+- `pnpm check` - Biome linting
+- `pnpm typecheck` - TypeScript validation
+
+Install with: `pnpm prepare`
+
+## Production Deployment
+
+### Pre-deployment Checklist
+1. All tests pass: `pnpm test`
+2. Linting clean: `pnpm lint`
+3. Type checking clean: `pnpm typecheck`
+4. Database migrations tested locally
+5. Environment variables updated in Wrangler secrets
+
+### Deployment Commands
 ```bash
-pnpm lint && pnpm test
-pnpm db:apply-prod           # Apply DB migrations first (if any)
-pnpm deploy:all:production   # Deploy all workers
+# Deploy all workers to production
+pnpm deploy:all:production
+
+# Deploy single worker
+pnpm build && wrangler deploy --config wrangler.jsonc
+
+# Apply database migrations
+pnpm db:apply-prod
 ```
 
-## Troubleshooting
+### Rollback
+See `docs/operations/rollback-playbook.md` for procedures
 
-### TypeScript Errors After Env Changes
+## Key Documentation
 
-Run `pnpm typegen` to regenerate types from `wrangler.jsonc` and routes.
+- `README.md` - Comprehensive overview and features
+- `docs/operations/local-development.md` - Development workflow
+- `docs/operations/cloudflare-deployment.md` - Deployment guide
+- `docs/operations/security-review.md` - Security guidelines
+- `docs/operations/rollback-playbook.md` - Rollback procedures
+- `docs/support-workspace-architecture.md` - Support team architecture
+- `REFACTOR_SUMMARY.md` - Support team model refactor details
 
-### Authentication Not Working Locally
+## Repository Structure
 
-1. Check `BETTER_AUTH_URL` in `.dev.vars` matches dev server URL (usually `http://localhost:5173`)
-2. Verify Google OAuth credentials if using Google sign-in
-3. Ensure session cookies are being set (check browser DevTools)
+```
+app/
+├── routes/                 # React Router routes (co-located loaders/actions)
+│   └── dashboard/          # Patient and caregiver dashboards
+├── components/             # React components
+│   ├── patient/            # Patient-specific UI
+│   └── caregiver/          # Support team UI (retains caregiver naming)
+├── lib/                    # Shared server utilities
+│   ├── database/           # Schema, migrations, seeds
+│   ├── services/           # Business logic (caregiver-access, messaging, etc.)
+│   ├── guards/             # Authorization guards
+│   ├── assistant/          # AI assistant prompts and templates
+│   └── documents/          # Document processing utilities
+└── middlewares/            # Authentication guards
 
-### Queue Jobs Not Processing
+workers/
+├── app.ts                  # App worker entrypoint
+├── api/                    # API worker
+├── doc/                    # Document processing worker
+├── ai/                     # AI task worker
+├── guideline/              # Clinical guideline worker
+├── payments/               # Payment processing worker
+├── notifications/          # Email notification worker
+├── deep-search/            # Research workflow worker
+├── second-opinion/         # Second opinion worker
+├── trial-matcher/          # Trial matching worker
+└── shared/                 # Cross-worker utilities
+    └── bindings.ts         # Typed Cloudflare bindings
 
-1. Check queue bindings in `wrangler.jsonc`
-2. Verify queue names match across worker configs (e.g., `DOCUMENT_QUEUE` → `polaris-document`)
-3. Run `pnpm typegen` after queue binding changes
+drizzle/                    # SQL migrations
+tests/                      # Vitest specs
+docs/                       # Operational guides
+.github/workflows/          # CI pipelines
+```
 
-### Database Migration Issues
+## Common Pitfalls
 
-1. Ensure local D1 is running: `pnpm dev` starts local D1
-2. Check migration SQL in `drizzle/` directory for syntax errors
-3. Drop and recreate if needed: `pnpm db:drop`, then `pnpm db:generate` and `pnpm db:apply`
+### Authentication
+- ❌ Never rely on React Router middleware for auth
+- ✅ Always use explicit header-based auth in loaders/actions
 
-## Resources
+### Database
+- ❌ Don't manually write SQL migrations
+- ✅ Use Drizzle schema + `pnpm db:generate`
 
-- **Local Development Guide**: `docs/operations/local-development.md`
-- **Deployment Guide**: `docs/operations/cloudflare-deployment.md`
-- **Security Review**: `docs/operations/security-review.md`
-- **Database Schema**: `app/lib/database/schema.ts`
-- **Worker Bindings**: `workers/shared/bindings.ts`
-- **Routes**: `app/routes.ts`
+### Worker Bindings
+- ❌ Don't access bindings directly from `env`
+- ✅ Use `getBindings(env)` from `@workers/shared/bindings`
+
+### Type Generation
+- ❌ Don't manually update worker types
+- ✅ Run `pnpm typegen` after wrangler.jsonc changes
+
+### Testing
+- ❌ Don't test with production credentials
+- ✅ Use mock bindings from `tests/utils/test-env.ts`
+
+### Code Style
+- ❌ Don't mix formatting styles
+- ✅ Run `pnpm lint:fix` before committing

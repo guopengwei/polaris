@@ -207,11 +207,31 @@ export const patientCaregivers = sqliteTable(
       .notNull()
       .default("pending"),
     relationship: text("relationship"),
+    /**
+     * @deprecated Use `role` instead. Kept for backward compatibility.
+     * Legacy permission model: "view" (read-only) | "edit" (write access)
+     * Maps to new role: "view" → "view", "edit" → "manage"
+     */
     accessLevel: text("access_level", {
       enum: ["view", "edit"],
     })
       .notNull()
       .default("view"),
+    /**
+     * Current permission model: "view" (read-only) | "manage" (full access)
+     * This is the authoritative field for permissions.
+     * Use helper functions from ~/lib/constants/roles.ts to check capabilities.
+     */
+    role: text("role", {
+      enum: ["view", "manage"],
+    })
+      .notNull()
+      .default("view"),
+    featureFlags: text("feature_flags"),
+    invitationExpiresAt: integer("invitation_expires_at", {
+      mode: "timestamp",
+    }),
+    lastAccessedAt: integer("last_accessed_at", { mode: "timestamp" }),
     invitedBy: text("invited_by").references(() => user.id, {
       onDelete: "set null",
     }),
@@ -230,6 +250,68 @@ export const patientCaregivers = sqliteTable(
     index("patient_caregivers_patient_idx").on(table.patientId),
     index("patient_caregivers_caregiver_idx").on(table.caregiverId),
     index("patient_caregivers_status_idx").on(table.status),
+    index("patient_caregivers_role_idx").on(table.role),
+    index("patient_caregivers_invite_exp_idx").on(table.invitationExpiresAt),
+  ],
+);
+
+export const caregiverRoleEvents = sqliteTable(
+  "caregiver_role_events",
+  {
+    id: text("id").primaryKey(),
+    relationshipId: text("relationship_id")
+      .notNull()
+      .references(() => patientCaregivers.id, { onDelete: "cascade" }),
+    actorId: text("actor_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    eventType: text("event_type").notNull(),
+    payload: text("payload"),
+    createdAt: integer("created_at", { mode: "timestamp" }).notNull(),
+  },
+  (table) => [
+    index("caregiver_role_events_relationship_idx").on(table.relationshipId),
+    index("caregiver_role_events_actor_idx").on(table.actorId),
+    index("caregiver_role_events_type_idx").on(table.eventType),
+  ],
+);
+
+export const patientAttentionEvents = sqliteTable(
+  "patient_attention_events",
+  {
+    id: text("id").primaryKey(),
+    patientId: text("patient_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    caregiverId: text("caregiver_id").references(() => user.id, {
+      onDelete: "set null",
+    }),
+    reason: text("reason").notNull(),
+    severity: text("severity", {
+      enum: ["low", "medium", "high", "critical"],
+    })
+      .notNull()
+      .default("medium"),
+    status: text("status", {
+      enum: ["open", "snoozed", "cleared"],
+    })
+      .notNull()
+      .default("open"),
+    metadata: text("metadata"),
+    detectedAt: integer("detected_at", { mode: "timestamp" }).notNull(),
+    clearedAt: integer("cleared_at", { mode: "timestamp" }),
+    expiresAt: integer("expires_at", { mode: "timestamp" }),
+    createdAt: integer("created_at", { mode: "timestamp" }).notNull(),
+    updatedAt: integer("updated_at", { mode: "timestamp" }).notNull(),
+  },
+  (table) => [
+    index("patient_attention_patient_status_idx").on(
+      table.patientId,
+      table.status,
+    ),
+    index("patient_attention_reason_idx").on(table.reason),
+    index("patient_attention_severity_idx").on(table.severity),
+    index("patient_attention_updated_idx").on(table.updatedAt),
   ],
 );
 
@@ -519,6 +601,59 @@ export const documentAuditEntries = sqliteTable(
     createdAt: integer("created_at", { mode: "timestamp" }).notNull(),
   },
   (table) => [index("document_audit_document_idx").on(table.documentId)],
+);
+
+export const documentAttachments = sqliteTable(
+  "document_attachments",
+  {
+    id: text("id").primaryKey(),
+    documentId: text("document_id")
+      .notNull()
+      .references(() => documents.id, { onDelete: "cascade" }),
+    patientId: text("patient_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    uploadedBy: text("uploaded_by")
+      .notNull()
+      .references(() => user.id, { onDelete: "set null" }),
+    fileName: text("file_name").notNull(),
+    fileSize: integer("file_size").notNull(),
+    mimeType: text("mime_type").notNull(),
+    storageKey: text("storage_key").notNull(),
+    description: text("description"),
+    createdAt: integer("created_at", { mode: "timestamp" }).notNull(),
+  },
+  (table) => [
+    index("document_attachments_document_idx").on(table.documentId),
+    index("document_attachments_patient_idx").on(table.patientId),
+    index("document_attachments_storage_idx").on(table.storageKey),
+  ],
+);
+
+export const supportAuditEntries = sqliteTable(
+  "support_audit_entries",
+  {
+    id: text("id").primaryKey(),
+    actorId: text("actor_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    patientId: text("patient_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    resourceType: text("resource_type").notNull(),
+    resourceId: text("resource_id"),
+    action: text("action").notNull(),
+    metadata: text("metadata"),
+    createdAt: integer("created_at", { mode: "timestamp" }).notNull(),
+  },
+  (table) => [
+    index("support_audit_patient_idx").on(table.patientId),
+    index("support_audit_actor_idx").on(table.actorId),
+    index("support_audit_resource_idx").on(
+      table.resourceType,
+      table.resourceId,
+    ),
+  ],
 );
 
 export const documentAnnotations = sqliteTable(
@@ -1691,6 +1826,15 @@ export const todo = sqliteTable(
     })
       .notNull()
       .default("normal"),
+    column: text("column", {
+      enum: ["todo", "in_progress", "done"],
+    })
+      .notNull()
+      .default("todo"),
+    position: integer("position").notNull().default(0),
+    assigneeId: text("assignee_id").references(() => user.id, {
+      onDelete: "set null",
+    }),
     category: text("category", {
       enum: [
         "medication",
@@ -1714,6 +1858,7 @@ export const todo = sqliteTable(
     index("todo_due_date_idx").on(table.dueDate),
     index("todo_priority_idx").on(table.priority),
     index("todo_completed_idx").on(table.completed),
+    index("todo_column_idx").on(table.column),
     // Composite indexes for common query patterns
     index("todo_patient_deleted_composite").on(
       table.patientId,
@@ -1727,6 +1872,61 @@ export const todo = sqliteTable(
   ],
 );
 
+export const taskAttachments = sqliteTable(
+  "task_attachments",
+  {
+    id: text("id").primaryKey(),
+    taskId: text("task_id")
+      .notNull()
+      .references(() => todo.id, { onDelete: "cascade" }),
+    patientId: text("patient_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    uploadedBy: text("uploaded_by")
+      .notNull()
+      .references(() => user.id, { onDelete: "set null" }),
+    fileName: text("file_name").notNull(),
+    fileSize: integer("file_size").notNull(),
+    mimeType: text("mime_type").notNull(),
+    storageKey: text("storage_key").notNull(),
+    description: text("description"),
+    createdAt: integer("created_at", { mode: "timestamp" }).notNull(),
+  },
+  (table) => [
+    index("task_attachments_task_idx").on(table.taskId),
+    index("task_attachments_patient_idx").on(table.patientId),
+    index("task_attachments_storage_idx").on(table.storageKey),
+  ],
+);
+
+export const taskActivityLog = sqliteTable(
+  "task_activity_log",
+  {
+    id: text("id").primaryKey(),
+    taskId: text("task_id")
+      .notNull()
+      .references(() => todo.id, { onDelete: "cascade" }),
+    patientId: text("patient_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    actorId: text("actor_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "set null" }),
+    action: text("action").notNull(),
+    fieldChanged: text("field_changed"),
+    oldValue: text("old_value"),
+    newValue: text("new_value"),
+    metadata: text("metadata"),
+    createdAt: integer("created_at", { mode: "timestamp" }).notNull(),
+  },
+  (table) => [
+    index("task_activity_task_idx").on(table.taskId),
+    index("task_activity_patient_idx").on(table.patientId),
+    index("task_activity_actor_idx").on(table.actorId),
+    index("task_activity_created_idx").on(table.createdAt),
+  ],
+);
+
 // ---------------------------------------------------------------------------
 // Exported helper types
 // ---------------------------------------------------------------------------
@@ -1735,3 +1935,7 @@ export type SelectTodo = typeof todo.$inferSelect;
 export type InsertTodo = typeof todo.$inferInsert;
 export type SelectDocument = typeof documents.$inferSelect;
 export type SelectPatientProfile = typeof patientProfiles.$inferSelect;
+export type SelectPatientAttentionEvent =
+  typeof patientAttentionEvents.$inferSelect;
+export type SelectSupportAuditEntry = typeof supportAuditEntries.$inferSelect;
+export type SelectCaregiverRoleEvent = typeof caregiverRoleEvents.$inferSelect;

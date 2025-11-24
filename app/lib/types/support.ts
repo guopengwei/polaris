@@ -1,0 +1,62 @@
+import type {
+  AttentionReason,
+  AttentionSeverity,
+} from "~/lib/constants/attention";
+
+export type PatientQueueItem = {
+  patientId: string;
+  displayName: string;
+  diagnosis: string | null;
+  attention: {
+    primaryReason: AttentionReason;
+    severity: AttentionSeverity;
+    detectedAt: string;
+    summary: string;
+    reasons: AttentionReason[];
+  };
+  unreadCounts: {
+    messages: number;
+    tasks: number;
+    documents: number;
+  };
+};
+
+export type PatientWorkspaceTab =
+  | "summary"
+  | "documents"
+  | "messages"
+  | "tasks"
+  | "access";
+
+export const SUPPORT_TASK_COLUMNS = ["todo", "in_progress", "done"] as const;
+export type SupportTaskColumnValue = (typeof SUPPORT_TASK_COLUMNS)[number];
+
+export const SUPPORT_TASK_PRIORITIES = [
+  "low",
+  "normal",
+  "high",
+  "urgent",
+] as const;
+export type SupportTaskPriority = (typeof SUPPORT_TASK_PRIORITIES)[number];
+
+export type SupportTaskItem = {
+  id: string;
+  title: string;
+  description: string | null;
+  dueDate: string | null;
+  priority: SupportTaskPriority;
+  position: number;
+  assignee: {
+    id: string;
+    name: string | null;
+  } | null;
+};
+
+export type SupportTaskColumn = {
+  id: SupportTaskColumnValue;
+  title: string;
+  description: string;
+  tasks: SupportTaskItem[];
+};
+
+export type SupportTaskBoard = SupportTaskColumn[];
