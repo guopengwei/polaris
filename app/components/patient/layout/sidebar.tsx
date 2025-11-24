@@ -46,11 +46,6 @@ function useNavItems(): NavItem[] {
       end: true,
     },
     {
-      label: t?.supportTeam ?? "Support Team",
-      to: href("/dashboard/caregivers"),
-      icon: UsersIcon,
-    },
-    {
       label: t?.documents ?? "Document Hub",
       to: href("/dashboard/documents"),
       icon: FileTextIcon,
@@ -59,11 +54,6 @@ function useNavItems(): NavItem[] {
       label: t?.selfReports ?? "Self Reports",
       to: href("/dashboard/self-reports"),
       icon: NotebookPenIcon,
-    },
-    {
-      label: t?.todos ?? "To Do List",
-      to: href("/dashboard/todos"),
-      icon: ListTodoIcon,
     },
     {
       label: t?.timeline ?? "Timeline",
@@ -99,6 +89,16 @@ function useNavItems(): NavItem[] {
       label: t?.assistant ?? "Assistant",
       to: "/dashboard/assistant",
       icon: SparklesIcon,
+    },
+    {
+      label: t?.todos ?? "To Do List",
+      to: href("/dashboard/todos"),
+      icon: ListTodoIcon,
+    },
+    {
+      label: t?.supportTeam ?? "Support Team",
+      to: href("/dashboard/caregivers"),
+      icon: UsersIcon,
     },
     {
       label: t?.marketplace ?? "R&D Contribution",
