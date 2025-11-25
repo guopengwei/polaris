@@ -44,6 +44,7 @@ import {
   getStaggerDelay,
   hoverLift,
   skeletonPulse,
+  staggerContainer,
 } from "~/lib/motion/patterns";
 import {
   composeBiomarkerSummary,
@@ -247,9 +248,13 @@ function MetricCards({ metrics }: { metrics: PatientOverviewData["metrics"] }) {
       className="gap-4 sm:grid sm:grid-cols-2 lg:grid-cols-4"
       mobileOnly
     >
-      <StaggerGrid
-        staggerDelay={staggerDelay}
-        delayChildren={0.2}
+      <motion.div
+        variants={staggerContainer({
+          staggerChildren: staggerDelay,
+          delayChildren: 0.2,
+        })}
+        initial="hidden"
+        animate="show"
         className="flex gap-4 sm:contents"
       >
         {items.map((item) => (
@@ -280,7 +285,7 @@ function MetricCards({ metrics }: { metrics: PatientOverviewData["metrics"] }) {
             </MotionListItem>
           </HorizontalScrollItem>
         ))}
-      </StaggerGrid>
+      </motion.div>
     </HorizontalScroll>
   );
 }
