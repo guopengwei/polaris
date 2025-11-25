@@ -6,15 +6,15 @@ import { toast } from "sonner";
 
 import { Button } from "~/components/ui/button";
 import {
-  Dialog,
-  DialogClose,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "~/components/ui/dialog";
+  ResponsiveDialog,
+  ResponsiveDialogClose,
+  ResponsiveDialogContent,
+  ResponsiveDialogDescription,
+  ResponsiveDialogFooter,
+  ResponsiveDialogHeader,
+  ResponsiveDialogTitle,
+  ResponsiveDialogTrigger,
+} from "~/components/ui/responsive-dialog";
 import { changePasswordSchema } from "~/lib/validations/auth";
 import type { action as changePasswordAction } from "~/routes/settings/password";
 import { LoadingButton, PasswordField } from "../forms";
@@ -50,20 +50,20 @@ export function ChangePassword() {
   }, [fetcher.data]);
 
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger asChild>
+    <ResponsiveDialog open={open} onOpenChange={setOpen}>
+      <ResponsiveDialogTrigger asChild>
         <Button variant="outline" size="sm">
           Change Password
         </Button>
-      </DialogTrigger>
-      <DialogContent className="sm:max-w-md">
-        <DialogHeader>
-          <DialogTitle>Change Password</DialogTitle>
-          <DialogDescription>
+      </ResponsiveDialogTrigger>
+      <ResponsiveDialogContent className="sm:max-w-md">
+        <ResponsiveDialogHeader>
+          <ResponsiveDialogTitle>Change Password</ResponsiveDialogTitle>
+          <ResponsiveDialogDescription>
             Make changes to your password here. You can change your password and
             set a new password.
-          </DialogDescription>
-        </DialogHeader>
+          </ResponsiveDialogDescription>
+        </ResponsiveDialogHeader>
         <fetcher.Form
           method="post"
           action="." // Submit to the route action for server-side validation
@@ -97,20 +97,20 @@ export function ChangePassword() {
             }}
             errors={fields.confirmPassword.errors}
           />
-          <DialogFooter>
-            <DialogClose asChild>
+          <ResponsiveDialogFooter>
+            <ResponsiveDialogClose asChild>
               <Button type="button" variant="outline" disabled={isPending}>
                 Cancel
               </Button>
-            </DialogClose>
+            </ResponsiveDialogClose>
             <LoadingButton
               buttonText="Save changes"
               loadingText="Saving..."
               isPending={isPending}
             />
-          </DialogFooter>
+          </ResponsiveDialogFooter>
         </fetcher.Form>
-      </DialogContent>
-    </Dialog>
+      </ResponsiveDialogContent>
+    </ResponsiveDialog>
   );
 }

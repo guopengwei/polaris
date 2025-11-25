@@ -31,12 +31,12 @@ import {
   CardTitle,
 } from "~/components/ui/card";
 import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-} from "~/components/ui/dialog";
+  ResponsiveDialog,
+  ResponsiveDialogContent,
+  ResponsiveDialogDescription,
+  ResponsiveDialogHeader,
+  ResponsiveDialogTitle,
+} from "~/components/ui/responsive-dialog";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "~/components/ui/tabs";
 import { isPatientRole } from "~/lib/constants/roles";
 import { db } from "~/lib/database/db.server";
@@ -535,17 +535,19 @@ export default function GuidelinesPage() {
       )}
 
       {/* AI Suggestions Dialog */}
-      <Dialog
+      <ResponsiveDialog
         open={showSuggestionsDialog}
         onOpenChange={setShowSuggestionsDialog}
       >
-        <DialogContent className="max-h-[80vh] max-w-2xl overflow-y-auto">
-          <DialogHeader>
-            <DialogTitle>AI-Suggested Guidelines</DialogTitle>
-            <DialogDescription>
+        <ResponsiveDialogContent className="max-h-[80vh] max-w-2xl overflow-y-auto">
+          <ResponsiveDialogHeader>
+            <ResponsiveDialogTitle>
+              AI-Suggested Guidelines
+            </ResponsiveDialogTitle>
+            <ResponsiveDialogDescription>
               Based on your medical documents and health profile
-            </DialogDescription>
-          </DialogHeader>
+            </ResponsiveDialogDescription>
+          </ResponsiveDialogHeader>
 
           {isLoadingSuggestions || pendingRecommendationJob ? (
             <div className="py-8 text-center">
@@ -618,18 +620,21 @@ export default function GuidelinesPage() {
               </p>
             </div>
           )}
-        </DialogContent>
-      </Dialog>
+        </ResponsiveDialogContent>
+      </ResponsiveDialog>
 
       {/* All Guidelines Dialog */}
-      <Dialog open={showAllGuidelines} onOpenChange={setShowAllGuidelines}>
-        <DialogContent className="max-h-[80vh] max-w-2xl overflow-y-auto">
-          <DialogHeader>
-            <DialogTitle>All NCCN Guidelines</DialogTitle>
-            <DialogDescription>
+      <ResponsiveDialog
+        open={showAllGuidelines}
+        onOpenChange={setShowAllGuidelines}
+      >
+        <ResponsiveDialogContent className="max-h-[80vh] max-w-2xl overflow-y-auto">
+          <ResponsiveDialogHeader>
+            <ResponsiveDialogTitle>All NCCN Guidelines</ResponsiveDialogTitle>
+            <ResponsiveDialogDescription>
               Select the guideline that best matches your condition
-            </DialogDescription>
-          </DialogHeader>
+            </ResponsiveDialogDescription>
+          </ResponsiveDialogHeader>
 
           <div className="space-y-2">
             {Object.keys(nccnGuidelines)
@@ -646,8 +651,8 @@ export default function GuidelinesPage() {
                 </button>
               ))}
           </div>
-        </DialogContent>
-      </Dialog>
+        </ResponsiveDialogContent>
+      </ResponsiveDialog>
     </div>
   );
 }

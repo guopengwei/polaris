@@ -168,6 +168,16 @@ The support team model has been enhanced to provide comprehensive tools for pati
 
 See [REFACTOR_SUMMARY.md](./REFACTOR_SUMMARY.md) for complete implementation details of the UI terminology refresh and related changes.
 
+**Mobile UI/UX Improvements (Nov 2025)**: Comprehensive mobile-first design system overhaul:
+- **Responsive Dialog System**: New `ResponsiveDialog` component renders as Dialog on desktop and swipeable bottom Sheet on mobile (768px breakpoint)
+- **Touch-Optimized Components**: All interactive elements meet 44px minimum touch target (Apple/Android HIG standards)
+- **iOS Auto-Zoom Prevention**: Form inputs use `text-base` (16px) on mobile to prevent Safari zoom on focus
+- **Mobile-First Sizing**: Button, Input, Select, Tabs, Label, and Command components use larger sizes on mobile with `md:` breakpoint variants
+- **Navigation Enhancements**: `MobileBackButton` component for mobile navigation, `ScrollToTop` for long pages
+- **Horizontal Scroll Pattern**: `HorizontalScroll` component for dense data cards (dashboard metrics) on mobile
+- **Animation Optimization**: Mobile-optimized stagger timing (0.05s vs 0.12s desktop) using `getStaggerDelay()` helper
+- **Safe Area Support**: CSS `env(safe-area-inset-*)` for notched device compatibility
+
 **Code Quality & Standards (Jan 2025)**: Comprehensive code review and improvements:
 - Enhanced error monitoring with structured error reporting (`app/lib/utils/error-reporting.server.ts`)
 - Admin user configuration moved from JSON files to environment variables for security
@@ -225,11 +235,20 @@ See [REFACTOR_SUMMARY.md](./REFACTOR_SUMMARY.md) for complete implementation det
 - `app/`: Route modules, loaders, UI components, and co-located assets.
 - `app/routes/dashboard/`: Patient and caregiver (support team) dashboards, including messaging and patient management.
 - `app/components/caregiver/`: Support team-facing UI components (sidebar, layouts). Filenames retain the `caregiver` prefix for internal consistency.
-  - `app/components/patient/`: Patient-specific UI components and workspace.
+- `app/components/patient/`: Patient-specific UI components and workspace.
+- `app/components/ui/`: Shared UI primitives including mobile-optimized components:
+  - `responsive-dialog.tsx`: Dialog/Sheet hybrid for desktop/mobile
+  - `horizontal-scroll.tsx`: Touch-friendly horizontal scrolling container
+  - `mobile-back-button.tsx`: Navigation back button for mobile
+  - `scroll-to-top.tsx`: Floating scroll-to-top button
+  - `pull-to-refresh.tsx`: Pull-to-refresh gesture handler
 - `app/lib/`: Shared server helpers (auth, database, bindings) plus `database/schema.ts`.
 - `app/lib/services/`: Business logic (caregiver-access, messaging, assistant-workspace).
-  - `app/lib/guards/`: Authorization guards for role-based access control.
-  - `app/lib/assistant/`: AI assistant prompts and role-aware templates.
+- `app/lib/guards/`: Authorization guards for role-based access control.
+- `app/lib/assistant/`: AI assistant prompts and role-aware templates.
+- `app/lib/motion/`: Framer Motion patterns and mobile-optimized animation constants.
+- `app/hooks/`: React hooks including `use-mobile.ts` for responsive behavior.
+- `app/lib/constants/breakpoints.ts`: Unified breakpoint system (768px mobile threshold).
 - `workers/`: Worker entrypoints; cross-worker utilities reside in `workers/shared/` with bindings defined in `workers/shared/bindings.ts`.
 - `drizzle/`: SQL migrations generated via `drizzle-kit`; seed data under `app/lib/database/`.
 - `tests/`: Vitest specs, including caregiver access (support team), messaging, and assistant role awareness tests.

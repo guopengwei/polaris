@@ -49,10 +49,8 @@ import {
   TableRow,
 } from "~/components/ui/table";
 import { useAuthAdmin } from "~/hooks/use-auth-user";
-import {
-  ADMIN_CAMPAIGN_STATUSES,
-  getAdminMarketplaceDashboard,
-} from "~/lib/services/admin-marketplace.server";
+import { ADMIN_CAMPAIGN_STATUSES } from "~/lib/constants/admin";
+import { getAdminMarketplaceDashboard } from "~/lib/services/admin-marketplace.server";
 import { requireUser } from "~/middlewares/auth-guard";
 import type { Route } from "./+types/dashboard";
 
