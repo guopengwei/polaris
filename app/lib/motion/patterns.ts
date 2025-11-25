@@ -83,8 +83,22 @@ export const scaleIn = ({
 // STAGGER ANIMATIONS
 // ============================================================================
 
+/**
+ * Mobile-optimized stagger timing constants.
+ * Mobile uses faster stagger delays for a snappier feel.
+ */
+export const MOBILE_STAGGER_CHILDREN = 0.05;
+export const DESKTOP_STAGGER_CHILDREN = 0.12;
+
+/**
+ * Get appropriate stagger delay based on device type.
+ */
+export function getStaggerDelay(isMobile: boolean): number {
+  return isMobile ? MOBILE_STAGGER_CHILDREN : DESKTOP_STAGGER_CHILDREN;
+}
+
 export const staggerContainer = ({
-  staggerChildren = 0.1,
+  staggerChildren = DESKTOP_STAGGER_CHILDREN,
   delayChildren = 0,
 }: {
   staggerChildren?: number;
@@ -95,6 +109,24 @@ export const staggerContainer = ({
     opacity: 1,
     transition: {
       staggerChildren,
+      delayChildren,
+    },
+  },
+});
+
+/**
+ * Mobile-optimized stagger container with faster animation timing.
+ */
+export const mobileStaggerContainer = ({
+  delayChildren = 0,
+}: {
+  delayChildren?: number;
+} = {}): Variants => ({
+  hidden: { opacity: 0 },
+  show: {
+    opacity: 1,
+    transition: {
+      staggerChildren: MOBILE_STAGGER_CHILDREN,
       delayChildren,
     },
   },

@@ -29,12 +29,22 @@ import {
   CardHeader,
   CardTitle,
 } from "~/components/ui/card";
+import {
+  HorizontalScroll,
+  HorizontalScrollItem,
+} from "~/components/ui/horizontal-scroll";
 import { PullToRefresh } from "~/components/ui/pull-to-refresh";
 import { Skeleton } from "~/components/ui/skeleton";
+import { useIsMobile } from "~/hooks/use-mobile";
 import { isPatientRole } from "~/lib/constants/roles";
 import { useTranslations } from "~/lib/i18n/context";
 import { FadeIn, MotionListItem, StaggerGrid } from "~/lib/motion";
-import { fadeInUp, hoverLift, skeletonPulse } from "~/lib/motion/patterns";
+import {
+  fadeInUp,
+  getStaggerDelay,
+  hoverLift,
+  skeletonPulse,
+} from "~/lib/motion/patterns";
 import {
   composeBiomarkerSummary,
   composeSelfReportSummary,
@@ -92,6 +102,8 @@ function OverviewContent({ overview }: { overview: PatientOverviewData }) {
   } = overview;
 
   const displayName = patient.preferredName || patient.name || "there";
+  const isMobile = useIsMobile();
+  const staggerDelay = getStaggerDelay(isMobile);
 
   return (
     <PullToRefresh>
@@ -105,7 +117,7 @@ function OverviewContent({ overview }: { overview: PatientOverviewData }) {
         <MetricCards metrics={metrics} />
 
         <StaggerGrid
-          staggerDelay={0.15}
+          staggerDelay={staggerDelay}
           delayChildren={0.5}
           className="grid gap-6 lg:grid-cols-2"
         >
@@ -118,7 +130,7 @@ function OverviewContent({ overview }: { overview: PatientOverviewData }) {
         </StaggerGrid>
 
         <StaggerGrid
-          staggerDelay={0.15}
+          staggerDelay={staggerDelay}
           delayChildren={0.65}
           className="grid gap-6 lg:grid-cols-2"
         >
@@ -134,7 +146,7 @@ function OverviewContent({ overview }: { overview: PatientOverviewData }) {
         </StaggerGrid>
 
         <StaggerGrid
-          staggerDelay={0.15}
+          staggerDelay={staggerDelay}
           delayChildren={0.8}
           className="grid gap-6 lg:grid-cols-2"
         >
@@ -204,6 +216,9 @@ function HeroSection({
 
 function MetricCards({ metrics }: { metrics: PatientOverviewData["metrics"] }) {
   const t = useTranslations().dashboard.overview;
+  const isMobile = useIsMobile();
+  const staggerDelay = getStaggerDelay(isMobile);
+
   const items = [
     {
       label: t.totalDocuments,
@@ -228,32 +243,45 @@ function MetricCards({ metrics }: { metrics: PatientOverviewData["metrics"] }) {
   ];
 
   return (
-    <StaggerGrid
-      staggerDelay={0.1}
-      delayChildren={0.2}
-      className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4"
+    <HorizontalScroll
+      className="gap-4 sm:grid sm:grid-cols-2 lg:grid-cols-4"
+      mobileOnly
     >
-      {items.map((item) => (
-        <MotionListItem key={item.label}>
-          <motion.div {...hoverLift} className="h-full">
-            <Card className="h-full bg-card/60">
-              <CardContent className="flex items-center justify-between gap-3 py-6">
-                <div>
-                  <p className="text-muted-foreground text-xs uppercase tracking-wide">
-                    {item.label}
-                  </p>
-                  <p className="mt-2 font-semibold text-2xl">{item.value}</p>
-                </div>
-                <item.icon
-                  className="size-5 text-muted-foreground"
-                  aria-hidden
-                />
-              </CardContent>
-            </Card>
-          </motion.div>
-        </MotionListItem>
-      ))}
-    </StaggerGrid>
+      <StaggerGrid
+        staggerDelay={staggerDelay}
+        delayChildren={0.2}
+        className="flex gap-4 sm:contents"
+      >
+        {items.map((item) => (
+          <HorizontalScrollItem
+            key={item.label}
+            className="sm:min-w-0"
+            minWidth="200px"
+          >
+            <MotionListItem className="h-full">
+              <motion.div {...hoverLift} className="h-full">
+                <Card className="h-full bg-card/60">
+                  <CardContent className="flex items-center justify-between gap-3 py-6">
+                    <div>
+                      <p className="text-muted-foreground text-xs uppercase tracking-wide">
+                        {item.label}
+                      </p>
+                      <p className="mt-2 font-semibold text-2xl">
+                        {item.value}
+                      </p>
+                    </div>
+                    <item.icon
+                      className="size-5 text-muted-foreground"
+                      aria-hidden
+                    />
+                  </CardContent>
+                </Card>
+              </motion.div>
+            </MotionListItem>
+          </HorizontalScrollItem>
+        ))}
+      </StaggerGrid>
+    </HorizontalScroll>
   );
 }
 

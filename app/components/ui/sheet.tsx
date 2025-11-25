@@ -1,7 +1,12 @@
 import * as SheetPrimitive from "@radix-ui/react-dialog";
 import { XIcon } from "lucide-react";
-import { motion, type Variants } from "framer-motion";
-import type * as React from "react";
+import {
+  motion,
+  type PanInfo,
+  type Variants,
+  useAnimation,
+} from "framer-motion";
+import * as React from "react";
 
 import { cn } from "~/lib/utils";
 import { modalBackdrop, sheetSlideLeft, sheetSlideRight } from "~/lib/motion/patterns";
@@ -62,9 +67,11 @@ function SheetContent({
   className,
   children,
   side = "right",
+  onOpenChange,
   ...props
 }: React.ComponentProps<typeof SheetPrimitive.Content> & {
   side?: "top" | "right" | "bottom" | "left";
+  onOpenChange?: (open: boolean) => void;
 }) {
   const {
     onDrag: _onDrag,
@@ -76,6 +83,8 @@ function SheetContent({
     ...contentProps
   } = props;
 
+  const controls = useAnimation();
+
   const variants: Variants =
     side === "left"
       ? sheetSlideRight
@@ -84,6 +93,21 @@ function SheetContent({
       : side === "top"
       ? sheetSlideTop
       : sheetSlideBottom;
+
+  const handleDragEnd = (_: unknown, info: PanInfo) => {
+    // Only handle drag for bottom sheets
+    if (side !== "bottom") return;
+
+    const shouldClose = info.offset.y > 100 || info.velocity.y > 500;
+
+    if (shouldClose) {
+      controls.start("exit").then(() => {
+        onOpenChange?.(false);
+      });
+    } else {
+      controls.start("show");
+    }
+  };
 
   return (
     <SheetPortal>
@@ -96,14 +120,25 @@ function SheetContent({
             side === "right" && "inset-y-0 right-0 h-full w-3/4 border-l sm:max-w-sm",
             side === "left" && "inset-y-0 left-0 h-full w-3/4 border-r sm:max-w-sm",
             side === "top" && "inset-x-0 top-0 h-auto border-b",
-            side === "bottom" && "inset-x-0 bottom-0 h-auto border-t",
+            side === "bottom" && "inset-x-0 bottom-0 h-auto max-h-[90vh] border-t rounded-t-xl pb-safe",
             className,
           )}
           variants={variants}
           initial="hidden"
-          animate="show"
+          animate={controls}
           exit="exit"
+          drag={side === "bottom" ? "y" : undefined}
+          dragConstraints={{ top: 0 }}
+          dragElastic={{ top: 0, bottom: 0.2 }}
+          onDragEnd={handleDragEnd}
+          onAnimationComplete={() => controls.start("show")}
         >
+          {/* Drag handle for bottom sheets */}
+          {side === "bottom" && (
+            <div className="flex justify-center pt-2 pb-1">
+              <div className="h-1.5 w-12 rounded-full bg-muted-foreground/20" />
+            </div>
+          )}
           {children}
           <SheetPrimitive.Close className="absolute top-4 right-4 rounded-xs opacity-70 ring-offset-background transition-opacity hover:opacity-100 focus:outline-hidden focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:pointer-events-none data-[state=open]:bg-secondary">
             <XIcon className="size-4" />

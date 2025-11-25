@@ -42,19 +42,20 @@ import {
   CardTitle,
 } from "~/components/ui/card";
 import { CardField, ResponsiveCard } from "~/components/ui/data-table";
-import {
-  Dialog,
-  DialogClose,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "~/components/ui/dialog";
 import { Input } from "~/components/ui/input";
 import { Label } from "~/components/ui/label";
 import { PullToRefresh } from "~/components/ui/pull-to-refresh";
+import {
+  ResponsiveDialog,
+  ResponsiveDialogClose,
+  ResponsiveDialogContent,
+  ResponsiveDialogDescription,
+  ResponsiveDialogFooter,
+  ResponsiveDialogHeader,
+  ResponsiveDialogTitle,
+  ResponsiveDialogTrigger,
+} from "~/components/ui/responsive-dialog";
+import { ScrollToTop } from "~/components/ui/scroll-to-top";
 import { Skeleton } from "~/components/ui/skeleton";
 import {
   Table,
@@ -200,6 +201,7 @@ export default function BiomarkersRoute({
           </Suspense>
         </CardContent>
       </Card>
+      <ScrollToTop />
     </PullToRefresh>
   );
 }
@@ -682,7 +684,7 @@ function BiomarkerEntryDialog() {
   }, [fetcher.state, fetcher.data, revalidator]);
 
   return (
-    <Dialog
+    <ResponsiveDialog
       open={open}
       onOpenChange={(next) => {
         if (!isSubmitting) {
@@ -690,7 +692,7 @@ function BiomarkerEntryDialog() {
         }
       }}
     >
-      <DialogTrigger asChild>
+      <ResponsiveDialogTrigger asChild>
         <Button size="sm" className="min-h-9">
           <PlusIcon className="mr-2 size-4" aria-hidden />
           <span className="hidden sm:inline">
@@ -700,17 +702,19 @@ function BiomarkerEntryDialog() {
             {t?.dialog?.trigger?.split(" ")?.[0] ?? "Add"}
           </span>
         </Button>
-      </DialogTrigger>
-      <DialogContent className="sm:max-w-md">
+      </ResponsiveDialogTrigger>
+      <ResponsiveDialogContent className="sm:max-w-md">
         <div aria-live="assertive" className="sr-only">
           {liveMessage}
         </div>
-        <DialogHeader>
-          <DialogTitle>
+        <ResponsiveDialogHeader>
+          <ResponsiveDialogTitle>
             {t?.dialog?.title ?? "Add biomarker reading"}
-          </DialogTitle>
-          <DialogDescription>{t?.dialog?.description}</DialogDescription>
-        </DialogHeader>
+          </ResponsiveDialogTitle>
+          <ResponsiveDialogDescription>
+            {t?.dialog?.description}
+          </ResponsiveDialogDescription>
+        </ResponsiveDialogHeader>
         <fetcher.Form
           method="post"
           className="space-y-4"
@@ -793,21 +797,21 @@ function BiomarkerEntryDialog() {
             <ErrorList errors={fields.observedAt.errors} />
           </div>
 
-          <DialogFooter className="flex items-center gap-2">
-            <DialogClose asChild>
+          <ResponsiveDialogFooter className="flex items-center gap-2">
+            <ResponsiveDialogClose asChild>
               <Button type="button" variant="outline" disabled={isSubmitting}>
                 {t?.dialog?.form.cancel ?? "Cancel"}
               </Button>
-            </DialogClose>
+            </ResponsiveDialogClose>
             <LoadingButton
               buttonText={t?.dialog?.form.saveButton ?? "Save reading"}
               loadingText={t?.dialog?.form.saving ?? "Saving..."}
               isPending={isSubmitting}
             />
-          </DialogFooter>
+          </ResponsiveDialogFooter>
         </fetcher.Form>
-      </DialogContent>
-    </Dialog>
+      </ResponsiveDialogContent>
+    </ResponsiveDialog>
   );
 }
 
@@ -1014,14 +1018,14 @@ function BiomarkerHistoryDialog({
   const latest = sorted[sorted.length - 1];
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-3xl">
-        <DialogHeader>
-          <DialogTitle>{biomarker} History</DialogTitle>
-          <DialogDescription>
+    <ResponsiveDialog open={open} onOpenChange={onOpenChange}>
+      <ResponsiveDialogContent className="sm:max-w-3xl">
+        <ResponsiveDialogHeader>
+          <ResponsiveDialogTitle>{biomarker} History</ResponsiveDialogTitle>
+          <ResponsiveDialogDescription>
             Viewing {history.length} readings over time
-          </DialogDescription>
-        </DialogHeader>
+          </ResponsiveDialogDescription>
+        </ResponsiveDialogHeader>
         <div className="py-6">
           {latest ? (
             <BiomarkerHistoryChart
@@ -1036,13 +1040,13 @@ function BiomarkerHistoryDialog({
             </div>
           )}
         </div>
-        <DialogFooter>
-          <DialogClose asChild>
+        <ResponsiveDialogFooter>
+          <ResponsiveDialogClose asChild>
             <Button variant="outline">Close</Button>
-          </DialogClose>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+          </ResponsiveDialogClose>
+        </ResponsiveDialogFooter>
+      </ResponsiveDialogContent>
+    </ResponsiveDialog>
   );
 }
 

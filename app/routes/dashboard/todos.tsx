@@ -9,13 +9,13 @@ import { TodoForm } from "~/components/todos/todo-form";
 import { TodoItem } from "~/components/todos/todo-item";
 import { Button } from "~/components/ui/button";
 import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "~/components/ui/dialog";
+  ResponsiveDialog,
+  ResponsiveDialogContent,
+  ResponsiveDialogDescription,
+  ResponsiveDialogHeader,
+  ResponsiveDialogTitle,
+  ResponsiveDialogTrigger,
+} from "~/components/ui/responsive-dialog";
 import { AppInfo } from "~/lib/config";
 import { db } from "~/lib/database/db.server";
 import {
@@ -287,21 +287,23 @@ export default function TodosRoute({
           </p>
         </div>
 
-        <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
-          <DialogTrigger asChild>
+        <ResponsiveDialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
+          <ResponsiveDialogTrigger asChild>
             <Button size="sm">
               <Plus className="mr-2 h-4 w-4" />
               {t.addTask}
             </Button>
-          </DialogTrigger>
-          <DialogContent className="sm:max-w-[500px]">
-            <DialogHeader>
-              <DialogTitle>{t.createTaskTitle}</DialogTitle>
-              <DialogDescription>{t.createTaskDescription}</DialogDescription>
-            </DialogHeader>
+          </ResponsiveDialogTrigger>
+          <ResponsiveDialogContent className="sm:max-w-[500px]">
+            <ResponsiveDialogHeader>
+              <ResponsiveDialogTitle>{t.createTaskTitle}</ResponsiveDialogTitle>
+              <ResponsiveDialogDescription>
+                {t.createTaskDescription}
+              </ResponsiveDialogDescription>
+            </ResponsiveDialogHeader>
             <TodoForm patientId={currentUserId} actionData={actionData} />
-          </DialogContent>
-        </Dialog>
+          </ResponsiveDialogContent>
+        </ResponsiveDialog>
       </div>
 
       <TodoFilters

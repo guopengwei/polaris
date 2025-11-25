@@ -12,6 +12,7 @@ import {
 } from "react-router";
 
 import { Card, CardContent, CardHeader, CardTitle } from "~/components/ui/card";
+import { MobileBackButton } from "~/components/ui/mobile-back-button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "~/components/ui/tabs";
 import { db } from "~/lib/database/db.server";
 import { patientProfiles, user as users } from "~/lib/database/schema";
@@ -124,6 +125,11 @@ export default function SupportPatientWorkspaceLayout() {
 
   return (
     <div className="flex flex-col gap-6">
+      <MobileBackButton
+        fallbackPath="/dashboard/support"
+        label="Back to patients"
+      />
+
       <Card className="border-border/70 bg-background">
         <CardHeader className="space-y-1">
           <CardTitle className="font-semibold text-2xl">

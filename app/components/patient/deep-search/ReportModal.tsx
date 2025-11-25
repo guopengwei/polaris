@@ -1,9 +1,9 @@
 import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-} from "~/components/ui/dialog";
+  ResponsiveDialog,
+  ResponsiveDialogContent,
+  ResponsiveDialogHeader,
+  ResponsiveDialogTitle,
+} from "~/components/ui/responsive-dialog";
 import type {
   DeepSearchCitationDetails,
   DeepSearchReportView,
@@ -24,22 +24,22 @@ export function DeepSearchReportModal({
   citations,
 }: DeepSearchReportModalProps) {
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="flex max-h-[90vh] w-[95vw] max-w-[1800px] flex-col p-0 sm:max-w-[1800px]">
-        <DialogHeader className="shrink-0 border-b px-6 py-4">
+    <ResponsiveDialog open={open} onOpenChange={onOpenChange}>
+      <ResponsiveDialogContent className="flex max-h-[90vh] w-[95vw] max-w-[1800px] flex-col p-0 sm:max-w-[1800px]">
+        <ResponsiveDialogHeader className="shrink-0 border-b px-6 py-4">
           <div className="space-y-1">
             <p className="text-muted-foreground text-xs uppercase tracking-wide">
               User question
             </p>
-            <DialogTitle className="text-left text-xl leading-snug">
+            <ResponsiveDialogTitle className="text-left text-xl leading-snug">
               {report?.userQuery ?? "Deep Search Report"}
-            </DialogTitle>
+            </ResponsiveDialogTitle>
           </div>
-        </DialogHeader>
+        </ResponsiveDialogHeader>
         <div className="min-h-0 flex-1 overflow-y-auto px-6 py-4">
           <DeepSearchReportViewer report={report} citations={citations} />
         </div>
-      </DialogContent>
-    </Dialog>
+      </ResponsiveDialogContent>
+    </ResponsiveDialog>
   );
 }

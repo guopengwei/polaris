@@ -7,6 +7,7 @@ import {
   CardHeader,
   CardTitle,
 } from "~/components/ui/card";
+import { ScrollToTop } from "~/components/ui/scroll-to-top";
 import { isPatientRole } from "~/lib/constants/roles";
 import { useTranslations } from "~/lib/i18n/context";
 import { requireUser } from "~/middlewares/auth-guard";
@@ -55,6 +56,7 @@ export default function DocumentsRoute({
           />
         </CardContent>
       </Card>
+      <ScrollToTop />
     </div>
   );
 }

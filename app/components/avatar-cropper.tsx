@@ -12,13 +12,13 @@ import {
   CropperImage,
 } from "~/components/ui/cropper";
 import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "~/components/ui/dialog";
+  ResponsiveDialog,
+  ResponsiveDialogContent,
+  ResponsiveDialogDescription,
+  ResponsiveDialogFooter,
+  ResponsiveDialogHeader,
+  ResponsiveDialogTitle,
+} from "~/components/ui/responsive-dialog";
 import { Slider } from "~/components/ui/slider";
 import { useFileUpload } from "~/hooks/use-file-upload";
 import {
@@ -277,14 +277,16 @@ export default function AvatarCropper({
       </div>
 
       {/* Cropper Dialog - Use isDialogOpen for open prop */}
-      <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
-        <DialogContent className="gap-0 overflow-hidden p-0 sm:max-w-140 *:[button]:hidden">
-          <DialogHeader>
-            <DialogTitle className="sr-only">Avatar cropper</DialogTitle>
-            <DialogDescription className="sr-only">
+      <ResponsiveDialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
+        <ResponsiveDialogContent className="gap-0 overflow-hidden p-0 sm:max-w-140 *:[button]:hidden">
+          <ResponsiveDialogHeader>
+            <ResponsiveDialogTitle className="sr-only">
+              Avatar cropper
+            </ResponsiveDialogTitle>
+            <ResponsiveDialogDescription className="sr-only">
               Avatar cropper dialog
-            </DialogDescription>
-          </DialogHeader>
+            </ResponsiveDialogDescription>
+          </ResponsiveDialogHeader>
           {previewUrl && (
             <Cropper
               className="h-96 sm:h-120"
@@ -326,7 +328,7 @@ export default function AvatarCropper({
             />
           </div>
 
-          <DialogFooter className="border-t px-4 py-6">
+          <ResponsiveDialogFooter className="border-t px-4 py-6">
             <Button
               type="button"
               variant="outline"
@@ -344,9 +346,9 @@ export default function AvatarCropper({
             >
               Set avatar
             </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+          </ResponsiveDialogFooter>
+        </ResponsiveDialogContent>
+      </ResponsiveDialog>
     </div>
   );
 }

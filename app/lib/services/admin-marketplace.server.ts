@@ -1,5 +1,8 @@
 import { and, desc, eq, inArray, sql } from "drizzle-orm";
-
+import {
+  ADMIN_CAMPAIGN_STATUSES,
+  type AdminCampaignStatus,
+} from "~/lib/constants/admin";
 import { db } from "~/lib/database/db.server";
 import {
   campaignExportJobs,
@@ -25,6 +28,8 @@ import {
   scheduleCampaignExport,
 } from "~/lib/services/campaign-exports.server";
 import { createPaymentBatchForCampaign } from "~/lib/services/payment-batches.server";
+
+export { ADMIN_CAMPAIGN_STATUSES, type AdminCampaignStatus };
 
 export type AdminCampaignSummary = {
   id: string;
@@ -127,16 +132,6 @@ export class AdminMarketplaceActionError extends Error {
     this.statusCode = statusCode;
   }
 }
-
-export const ADMIN_CAMPAIGN_STATUSES = [
-  "draft",
-  "active",
-  "paused",
-  "archived",
-  "completed",
-] as const;
-
-export type AdminCampaignStatus = (typeof ADMIN_CAMPAIGN_STATUSES)[number];
 
 const DEFAULT_CAMPAIGN_LIMIT = 8;
 const DEFAULT_CONSENT_LIMIT = 8;

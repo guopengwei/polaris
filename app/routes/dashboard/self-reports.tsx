@@ -37,18 +37,19 @@ import {
   CardHeader,
   CardTitle,
 } from "~/components/ui/card";
-import {
-  Dialog,
-  DialogClose,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "~/components/ui/dialog";
 import { Input } from "~/components/ui/input";
 import { Label } from "~/components/ui/label";
+import {
+  ResponsiveDialog,
+  ResponsiveDialogClose,
+  ResponsiveDialogContent,
+  ResponsiveDialogDescription,
+  ResponsiveDialogFooter,
+  ResponsiveDialogHeader,
+  ResponsiveDialogTitle,
+  ResponsiveDialogTrigger,
+} from "~/components/ui/responsive-dialog";
+import { ScrollToTop } from "~/components/ui/scroll-to-top";
 import {
   Select,
   SelectContent,
@@ -204,6 +205,7 @@ export default function SelfReportsRoute({
           </Await>
         </Suspense>
       </CardContent>
+      <ScrollToTop />
     </Card>
   );
 }
@@ -418,7 +420,7 @@ function SelfReportEntryDialog() {
   ]);
 
   return (
-    <Dialog
+    <ResponsiveDialog
       open={open}
       onOpenChange={(next) => {
         if (!isSubmitting) {
@@ -426,20 +428,22 @@ function SelfReportEntryDialog() {
         }
       }}
     >
-      <DialogTrigger asChild>
+      <ResponsiveDialogTrigger asChild>
         <Button size="sm">
           <PlusIcon className="mr-2 size-4" aria-hidden />
           {t.dialog.trigger}
         </Button>
-      </DialogTrigger>
-      <DialogContent className="sm:max-w-md">
+      </ResponsiveDialogTrigger>
+      <ResponsiveDialogContent className="sm:max-w-md">
         <div aria-live="assertive" className="sr-only">
           {liveMessage}
         </div>
-        <DialogHeader>
-          <DialogTitle>{t.dialog.title}</DialogTitle>
-          <DialogDescription>{t.dialog.description}</DialogDescription>
-        </DialogHeader>
+        <ResponsiveDialogHeader>
+          <ResponsiveDialogTitle>{t.dialog.title}</ResponsiveDialogTitle>
+          <ResponsiveDialogDescription>
+            {t.dialog.description}
+          </ResponsiveDialogDescription>
+        </ResponsiveDialogHeader>
         <fetcher.Form
           method="post"
           className="space-y-4"
@@ -512,7 +516,7 @@ function SelfReportEntryDialog() {
               {t.dialog.form.severityLabel}
             </Label>
             <select
-              className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60"
+              className="h-11 w-full rounded-md border border-input bg-background px-4 text-base shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60 md:h-10 md:px-3 md:text-sm"
               {...getInputProps(fields.severity, { type: "text" })}
             >
               <option value="">{t.dialog.form.severityPlaceholder}</option>
@@ -528,7 +532,7 @@ function SelfReportEntryDialog() {
           <div className="space-y-2">
             <Label htmlFor={fields.notes.id}>{t.dialog.form.notesLabel}</Label>
             <textarea
-              className="min-h-28 w-full rounded-md border border-border/70 bg-background px-3 py-2 text-sm leading-relaxed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60"
+              className="min-h-[120px] w-full rounded-md border border-border/70 bg-background px-4 py-3 text-base leading-relaxed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60 md:min-h-28 md:px-3 md:py-2 md:text-sm"
               placeholder={t.dialog.form.notesPlaceholder}
               maxLength={2000}
               {...getInputProps(fields.notes, { type: "text" })}
@@ -536,21 +540,21 @@ function SelfReportEntryDialog() {
             <ErrorList errors={fields.notes.errors} />
           </div>
 
-          <DialogFooter className="flex items-center gap-2">
-            <DialogClose asChild>
+          <ResponsiveDialogFooter className="flex items-center gap-2">
+            <ResponsiveDialogClose asChild>
               <Button type="button" variant="outline" disabled={isSubmitting}>
                 {t.dialog.form.cancel}
               </Button>
-            </DialogClose>
+            </ResponsiveDialogClose>
             <LoadingButton
               buttonText={t.dialog.form.saveButton}
               loadingText={t.dialog.form.saving}
               isPending={isSubmitting}
             />
-          </DialogFooter>
+          </ResponsiveDialogFooter>
         </fetcher.Form>
-      </DialogContent>
-    </Dialog>
+      </ResponsiveDialogContent>
+    </ResponsiveDialog>
   );
 }
 

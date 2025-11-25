@@ -32,13 +32,13 @@ import { Badge } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "~/components/ui/card";
 import { Checkbox } from "~/components/ui/checkbox";
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-} from "~/components/ui/dialog";
 import { Label } from "~/components/ui/label";
+import {
+  ResponsiveDialog,
+  ResponsiveDialogContent,
+  ResponsiveDialogHeader,
+  ResponsiveDialogTitle,
+} from "~/components/ui/responsive-dialog";
 import {
   Select,
   SelectContent,
@@ -1297,10 +1297,10 @@ function TrialDetailDialog({
   const ctgovUrl = `https://clinicaltrials.gov/study/${trial.nctId}`;
 
   return (
-    <Dialog open={open} onOpenChange={onClose}>
-      <DialogContent className="max-h-[90vh] max-w-3xl overflow-y-auto">
-        <DialogHeader>
-          <DialogTitle className="flex items-center justify-between gap-4">
+    <ResponsiveDialog open={open} onOpenChange={onClose}>
+      <ResponsiveDialogContent className="max-h-[90vh] max-w-3xl overflow-y-auto">
+        <ResponsiveDialogHeader>
+          <ResponsiveDialogTitle className="flex items-center justify-between gap-4">
             <span>{detailT?.title ?? "Trial Details"}</span>
             <Badge variant="secondary" className="capitalize">
               {trial.source === "match"
@@ -1308,8 +1308,8 @@ function TrialDetailDialog({
                   "Polaris recommendation")
                 : (t?.eligibility.badge.research ?? "Deep research")}
             </Badge>
-          </DialogTitle>
-        </DialogHeader>
+          </ResponsiveDialogTitle>
+        </ResponsiveDialogHeader>
 
         <div className="space-y-6">
           {/* Overview Section */}
@@ -1485,8 +1485,8 @@ function TrialDetailDialog({
             </Button>
           </div>
         </div>
-      </DialogContent>
-    </Dialog>
+      </ResponsiveDialogContent>
+    </ResponsiveDialog>
   );
 }
 

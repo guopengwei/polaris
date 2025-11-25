@@ -3,17 +3,17 @@ import { useState } from "react";
 import { useFetcher } from "react-router";
 
 import { Button } from "~/components/ui/button";
-import {
-  Dialog,
-  DialogClose,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "~/components/ui/dialog";
 import { Input } from "~/components/ui/input";
+import {
+  ResponsiveDialog,
+  ResponsiveDialogClose,
+  ResponsiveDialogContent,
+  ResponsiveDialogDescription,
+  ResponsiveDialogFooter,
+  ResponsiveDialogHeader,
+  ResponsiveDialogTitle,
+  ResponsiveDialogTrigger,
+} from "~/components/ui/responsive-dialog";
 import { LoadingButton } from "../forms";
 
 export function DeleteAccount({ email }: { email: string }) {
@@ -22,13 +22,13 @@ export function DeleteAccount({ email }: { email: string }) {
   const isPending = fetcher.state !== "idle";
 
   return (
-    <Dialog>
-      <DialogTrigger asChild>
+    <ResponsiveDialog>
+      <ResponsiveDialogTrigger asChild>
         <Button variant="destructive" size="sm">
           Delete
         </Button>
-      </DialogTrigger>
-      <DialogContent className="sm:max-w-sm">
+      </ResponsiveDialogTrigger>
+      <ResponsiveDialogContent className="sm:max-w-sm">
         <div className="flex flex-col items-center gap-2">
           <div
             className="flex size-9 shrink-0 items-center justify-center rounded-full border"
@@ -36,15 +36,15 @@ export function DeleteAccount({ email }: { email: string }) {
           >
             <CircleAlertIcon className="opacity-80" size={16} />
           </div>
-          <DialogHeader>
-            <DialogTitle className="sm:text-center">
+          <ResponsiveDialogHeader>
+            <ResponsiveDialogTitle className="sm:text-center">
               Final confirmation
-            </DialogTitle>
-            <DialogDescription className="sm:text-center">
+            </ResponsiveDialogTitle>
+            <ResponsiveDialogDescription className="sm:text-center">
               This action cannot be undone. To confirm, please enter the email
               address <span className="text-foreground">{email}</span>.
-            </DialogDescription>
-          </DialogHeader>
+            </ResponsiveDialogDescription>
+          </ResponsiveDialogHeader>
         </div>
 
         <fetcher.Form method="post" action="?index" className="space-y-5">
@@ -58,12 +58,12 @@ export function DeleteAccount({ email }: { email: string }) {
             />
             <input type="hidden" name="intent" value="delete-account" />
           </div>
-          <DialogFooter>
-            <DialogClose asChild>
+          <ResponsiveDialogFooter>
+            <ResponsiveDialogClose asChild>
               <Button type="button" variant="outline" className="flex-1">
                 Cancel
               </Button>
-            </DialogClose>
+            </ResponsiveDialogClose>
             <LoadingButton
               buttonText="Delete"
               loadingText="Deleting..."
@@ -72,10 +72,10 @@ export function DeleteAccount({ email }: { email: string }) {
               className="flex-1"
               disabled={inputValue !== email || isPending}
             />
-          </DialogFooter>
+          </ResponsiveDialogFooter>
         </fetcher.Form>
-      </DialogContent>
-    </Dialog>
+      </ResponsiveDialogContent>
+    </ResponsiveDialog>
   );
 }
 

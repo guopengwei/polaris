@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { useRevalidator } from "react-router";
 
+import { MOBILE_BREAKPOINT } from "~/lib/constants/breakpoints";
+
 interface UsePullToRefreshOptions {
   onRefresh?: () => void | Promise<void>;
   threshold?: number;
@@ -22,7 +24,9 @@ export function usePullToRefresh({
     if (disabled || typeof window === "undefined") return;
 
     // Only enable on mobile devices
-    const isMobile = window.matchMedia("(max-width: 768px)").matches;
+    const isMobile = window.matchMedia(
+      `(max-width: ${MOBILE_BREAKPOINT - 1}px)`,
+    ).matches;
     if (!isMobile) return;
 
     let rafId: number | null = null;
