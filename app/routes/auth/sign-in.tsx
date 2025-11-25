@@ -13,6 +13,7 @@ import { AuthLayout } from "~/components/auth-layout";
 import { InputField, LoadingButton, PasswordField } from "~/components/forms";
 import { Button } from "~/components/ui/button";
 import { authClient } from "~/lib/auth/auth.client";
+import { serverAuth } from "~/lib/auth/auth.server";
 import { AppInfo, SOCIAL_PROVIDER_CONFIGS } from "~/lib/config";
 import { useTranslations } from "~/lib/i18n/context";
 import { signInSchema } from "~/lib/validations/auth";
@@ -21,6 +22,36 @@ import type { Route } from "./+types/sign-in";
 export const meta: Route.MetaFunction = () => {
   return [{ title: `Sign In - ${AppInfo.name}` }];
 };
+
+// Server-side action handles form POST when client JS hasn't hydrated yet.
+// This prevents the "Application Error" flash on mobile devices with slower JS loading.
+export async function action({ request }: Route.ActionArgs) {
+  const formData = await request.formData();
+  const provider = formData.get("provider")?.toString();
+  const redirectCandidate = formData.get("redirectTo")?.toString();
+  const redirectTo = redirectCandidate?.startsWith("/")
+    ? redirectCandidate
+    : "/dashboard";
+
+  if (provider === "google") {
+    // Use Better Auth's server-side API to generate OAuth URL
+    const result = await serverAuth.api.signInSocial({
+      body: {
+        provider: "google",
+        callbackURL: redirectTo,
+      },
+    });
+
+    // Better Auth returns { url, redirect } - redirect to the OAuth URL
+    if (result.url) {
+      return redirect(result.url);
+    }
+  }
+
+  // For email/password, redirect back to let client-side handle it
+  // (forms without JS should still work after page loads)
+  return redirect(`/auth/sign-in?redirectTo=${encodeURIComponent(redirectTo)}`);
+}
 
 export async function clientAction({ request }: Route.ClientActionArgs) {
   const formData = await request.clone().formData();
