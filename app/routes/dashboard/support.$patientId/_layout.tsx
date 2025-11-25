@@ -40,6 +40,7 @@ const TAB_LABELS: Record<PatientWorkspaceTab, string> = {
   messages: "Messages",
   tasks: "Tasks",
   access: "Access",
+  marketplace: "Marketplace",
 };
 
 const TAB_SEGMENTS: Record<PatientWorkspaceTab, string | null> = {
@@ -48,6 +49,7 @@ const TAB_SEGMENTS: Record<PatientWorkspaceTab, string | null> = {
   messages: "messages",
   tasks: "tasks",
   access: "access",
+  marketplace: "marketplace",
 };
 
 export const meta: MetaFunction<typeof loader> = ({ data }) => {
@@ -91,7 +93,14 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
       id: user.id,
       name: user.name ?? null,
     },
-    tabs: ["summary", "documents", "messages", "tasks", "access"],
+    tabs: [
+      "summary",
+      "documents",
+      "messages",
+      "tasks",
+      "marketplace",
+      "access",
+    ],
   });
 }
 

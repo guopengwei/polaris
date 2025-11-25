@@ -25,8 +25,11 @@
   "queues": {
     "consumers": [{ "queue": "polaris-ai-tasks" }]
   },
-  // Configure GEMINI_API_KEY and LLM_CACHE_* vars via `.dev.vars` or `wrangler secret put`
+  // Configure GEMINI_API_KEY + LLM_CACHE_ENCRYPTION_KEYS via `.dev.vars` / `wrangler secret put`
   "vars": {
-    "ENVIRONMENT": "production"
+    "ENVIRONMENT": "production",
+    "LLM_CACHE_ACTIVE_KEY_VERSION": "1",
+    "LLM_CACHE_DEFAULT_TTL_SECONDS": "86400",
+    "GEMINI_MODEL": "gemini-3-pro-preview"
   }
 }

@@ -1,0 +1,102 @@
+import {
+  createCampaignExportQueueMessage,
+  enqueueCampaignExportMessage,
+} from "@workers/shared/queues";
+import { eq } from "drizzle-orm";
+import { nanoid } from "nanoid";
+
+import { db } from "~/lib/database/db.server";
+import { campaignExportJobs } from "~/lib/database/schema";
+
+export type CampaignExportQueueEnv = {
+  CAMPAIGN_EXPORT_QUEUE?: Queue;
+};
+
+type ScheduleCampaignExportOptions = {
+  patientId: string;
+  campaignId: string;
+  requestedBy: string;
+  includeDocuments?: boolean;
+  includeBiomarkers?: boolean;
+  includeTimeline?: boolean;
+  priority?: "standard" | "urgent";
+  metadata?: Record<string, unknown>;
+};
+
+export class CampaignExportScheduleError extends Error {
+  constructor(
+    message: string,
+    public statusCode = 400,
+  ) {
+    super(message);
+    this.name = "CampaignExportScheduleError";
+  }
+}
+
+export async function scheduleCampaignExport(
+  env: CampaignExportQueueEnv,
+  options: ScheduleCampaignExportOptions,
+) {
+  if (!env.CAMPAIGN_EXPORT_QUEUE) {
+    throw new CampaignExportScheduleError(
+      "Campaign export queue is not configured.",
+      500,
+    );
+  }
+
+  const includeDocuments = options.includeDocuments ?? true;
+  const includeBiomarkers = options.includeBiomarkers ?? true;
+  const includeTimeline = options.includeTimeline ?? true;
+
+  if (!includeDocuments && !includeBiomarkers && !includeTimeline) {
+    throw new CampaignExportScheduleError(
+      "Select at least one export section.",
+    );
+  }
+
+  const jobId = nanoid();
+  const now = new Date();
+  await db.insert(campaignExportJobs).values({
+    id: jobId,
+    campaignId: options.campaignId,
+    status: "queued",
+    requestedBy: options.requestedBy,
+    priority: options.priority ?? "standard",
+    createdAt: now,
+  });
+
+  const message = createCampaignExportQueueMessage({
+    jobId,
+    patientId: options.patientId,
+    campaignId: options.campaignId,
+    requestedBy: options.requestedBy,
+    includeDocuments,
+    includeBiomarkers,
+    includeTimeline,
+    metadata: options.metadata,
+  });
+
+  try {
+    await enqueueCampaignExportMessage(env.CAMPAIGN_EXPORT_QUEUE, message);
+  } catch (error) {
+    const failure = error instanceof Error ? error : new Error(String(error));
+    const failedAt = new Date();
+
+    await db
+      .update(campaignExportJobs)
+      .set({
+        status: "failed",
+        errorCode: "QUEUE_ENQUEUE_FAILED",
+        errorMessage: failure.message,
+        completedAt: failedAt,
+      })
+      .where(eq(campaignExportJobs.id, jobId));
+
+    throw new CampaignExportScheduleError(
+      "We couldn't start that export. Please try again shortly.",
+      503,
+    );
+  }
+
+  return { jobId };
+}

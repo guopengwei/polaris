@@ -26,7 +26,8 @@ export type PatientWorkspaceTab =
   | "documents"
   | "messages"
   | "tasks"
-  | "access";
+  | "access"
+  | "marketplace";
 
 export const SUPPORT_TASK_COLUMNS = ["todo", "in_progress", "done"] as const;
 export type SupportTaskColumnValue = (typeof SUPPORT_TASK_COLUMNS)[number];

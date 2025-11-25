@@ -1,13 +1,22 @@
-import { eq, inArray } from "drizzle-orm";
+import { and, eq, inArray } from "drizzle-orm";
+import { nanoid } from "nanoid";
 
 import { db } from "~/lib/database/db.server";
 import {
   campaignMatches,
+  consentEvents,
+  dataCampaigns,
   dataExports,
   patientConsents,
   paymentBatchItems,
   rewardLedgerEntries,
 } from "~/lib/database/schema";
+import {
+  AUDIT_ACTIONS,
+  AUDIT_RESOURCE_TYPES,
+  createAuditEntry,
+} from "~/lib/services/audit-log.server";
+import { MarketplaceActionError } from "~/lib/services/errors";
 
 type CampaignRecord = Awaited<
   ReturnType<typeof db.query.dataCampaigns.findMany>
@@ -60,6 +69,9 @@ export type DataExportRecord = {
   exportDate: string;
   dataTypes: string[];
   recordCount: number;
+  exportFormat: string;
+  downloadUrl: string | null;
+  urlExpiresAt: string | null;
   paymentStatus: string;
   paymentReference: string | null;
 };
@@ -69,7 +81,7 @@ export type MarketplaceSnapshot = {
   consents: CampaignConsent[];
   rewards: RewardLedgerEntry[];
   exports: DataExportRecord[];
-  matches: number;
+  matches: CampaignMatchRecord[];
   paymentBatches: Array<{
     id: string;
     status: string;
@@ -77,6 +89,18 @@ export type MarketplaceSnapshot = {
     submittedAt: string | null;
     itemCount: number;
   }>;
+};
+
+type ToggleConsentInput = {
+  patientId: string;
+  actorId: string;
+  campaignId: string;
+  consentGiven: boolean;
+  payloadHash?: string | null;
+  metadata?: Record<string, unknown> | null;
+  revokeReason?: string | null;
+  ipAddress?: string | null;
+  userAgent?: string | null;
 };
 
 export async function getMarketplaceSnapshot(
@@ -130,7 +154,7 @@ export async function getMarketplaceSnapshot(
   const rewardEntries = rewards.map(normalizeRewardEntry);
   const exportEntries = exports.map(normalizeExportEntry);
 
-  const matchesCount = matches.length;
+  const matchEntries = matches.map(normalizeMatch);
   const paymentSummaries = batches.map((batch) => {
     const countMatchingItems = itemsByBatchId.get(batch.id)?.length ?? 0;
     return {
@@ -147,9 +171,132 @@ export async function getMarketplaceSnapshot(
     consents: consentMap,
     rewards: rewardEntries,
     exports: exportEntries,
-    matches: matchesCount,
+    matches: matchEntries,
     paymentBatches: paymentSummaries,
   };
+}
+
+export async function toggleCampaignConsent({
+  patientId,
+  actorId,
+  campaignId,
+  consentGiven,
+  payloadHash,
+  metadata,
+  revokeReason,
+  ipAddress,
+  userAgent,
+}: ToggleConsentInput): Promise<CampaignConsent> {
+  const now = new Date();
+  const metadataJson = metadata ? JSON.stringify(metadata) : null;
+
+  return db.transaction(async (tx) => {
+    const campaign = await tx.query.dataCampaigns.findFirst({
+      where: eq(dataCampaigns.id, campaignId),
+    });
+    if (!campaign) {
+      throw new MarketplaceActionError("Campaign not found.", 404);
+    }
+    if (campaign.status !== "active") {
+      throw new MarketplaceActionError(
+        "This campaign is not currently accepting responses.",
+        409,
+      );
+    }
+
+    const existing = await tx.query.patientConsents.findFirst({
+      where: and(
+        eq(patientConsents.patientId, patientId),
+        eq(patientConsents.campaignId, campaignId),
+      ),
+    });
+
+    const consentId = existing?.id ?? nanoid();
+    const serializedMetadata = metadataJson ?? existing?.metadata ?? null;
+    const updatedPayloadHash = payloadHash ?? existing?.payloadHash ?? null;
+
+    if (existing) {
+      await tx
+        .update(patientConsents)
+        .set({
+          consentGiven,
+          consentDate: now,
+          revokedAt: consentGiven ? null : now,
+          revokeReason: consentGiven ? null : (revokeReason ?? null),
+          metadata: serializedMetadata,
+          payloadHash: updatedPayloadHash,
+          ipAddress: ipAddress ?? existing.ipAddress ?? null,
+          userAgent: userAgent ?? existing.userAgent ?? null,
+          updatedAt: now,
+        })
+        .where(eq(patientConsents.id, existing.id));
+    } else {
+      await tx.insert(patientConsents).values({
+        id: consentId,
+        patientId,
+        campaignId,
+        consentGiven,
+        consentDate: now,
+        consentFormVersion: campaign.dataSnapshotVersion ?? "v1",
+        payloadHash: updatedPayloadHash,
+        metadata: serializedMetadata,
+        ipAddress: ipAddress ?? null,
+        userAgent: userAgent ?? null,
+        revokedAt: consentGiven ? null : now,
+        revokeReason: consentGiven ? null : (revokeReason ?? null),
+        createdAt: now,
+        updatedAt: now,
+      });
+    }
+
+    await tx.insert(consentEvents).values({
+      id: nanoid(),
+      consentId,
+      eventType: consentGiven ? "consent_granted" : "consent_revoked",
+      payload: JSON.stringify({
+        actorId,
+        consentGiven,
+        previousConsent: existing?.consentGiven ?? null,
+        revokeReason,
+        metadata,
+        ipAddress,
+        userAgent,
+      }),
+      createdAt: now,
+    });
+
+    const updatedConsent = await tx.query.patientConsents.findFirst({
+      where: eq(patientConsents.id, consentId),
+    });
+
+    if (!updatedConsent) {
+      throw new MarketplaceActionError(
+        "Unable to confirm consent change.",
+        500,
+      );
+    }
+
+    const normalizedConsent = normalizeConsent(updatedConsent);
+
+    await createAuditEntry({
+      actorId,
+      patientId,
+      action: consentGiven
+        ? AUDIT_ACTIONS.GRANTED_CAMPAIGN_CONSENT
+        : AUDIT_ACTIONS.REVOKED_CAMPAIGN_CONSENT,
+      resourceType: AUDIT_RESOURCE_TYPES.DATA_CAMPAIGN,
+      resourceId: campaignId,
+      metadata: {
+        consentGiven,
+        campaignId,
+        revokeReason,
+        ipAddress: ipAddress ?? undefined,
+        userAgent: userAgent ?? undefined,
+      },
+    });
+
+    return normalizedConsent;
+  });
 }
 
 function normalizeCampaign(campaign: CampaignRecord): DataCampaign {
@@ -213,8 +360,24 @@ function normalizeExportEntry(entry: ExportRecord): DataExportRecord {
     exportDate: ensureIsoString(entry.exportDate),
     dataTypes: safeParseArray(entry.dataTypes),
     recordCount: entry.recordCount,
+    exportFormat: entry.exportFormat ?? "json",
+    downloadUrl: entry.downloadUrl ?? null,
+    urlExpiresAt: toIsoString(entry.urlExpiresAt),
     paymentStatus: entry.paymentStatus,
     paymentReference: entry.paymentReference ?? null,
+  };
+}
+
+function normalizeMatch(
+  match: typeof campaignMatches.$inferSelect,
+): CampaignMatchRecord {
+  return {
+    id: match.id,
+    campaignId: match.campaignId,
+    patientId: match.patientId,
+    eligibilityStatus: match.eligibilityStatus,
+    matchReason: match.matchReason ?? null,
+    matchedAt: ensureIsoString(match.matchedAt),
   };
 }
 
@@ -249,3 +412,11 @@ function toIsoString(value: number | Date | null | undefined) {
 function ensureIsoString(value: number | Date | null | undefined): string {
   return toIsoString(value) ?? new Date().toISOString();
 }
+export type CampaignMatchRecord = {
+  id: string;
+  campaignId: string;
+  patientId: string;
+  eligibilityStatus: string;
+  matchReason: string | null;
+  matchedAt: string;
+};

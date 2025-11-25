@@ -1438,6 +1438,18 @@ export const dataCampaigns = sqliteTable(
       enum: ["academic", "commercial"],
     }).notNull(),
     organizationName: text("organization_name").notNull(),
+    requestorType: text("requestor_type", {
+      enum: ["academic", "commercial", "government", "nonprofit", "internal"],
+    })
+      .notNull()
+      .default("academic"),
+    usageType: text("usage_type", {
+      enum: ["research", "commercial", "mixed"],
+    })
+      .notNull()
+      .default("research"),
+    purpose: text("purpose"),
+    cohortCriteria: text("cohort_criteria").notNull().default("{}"),
     rewardType: text("reward_type").notNull().default("tango_amazon_gift_card"),
     rewardAmountCents: integer("reward_amount_cents").notNull().default(0),
     rewardCurrency: text("reward_currency").notNull().default("USD"),
@@ -1477,6 +1489,8 @@ export const patientConsents = sqliteTable(
     consentDate: integer("consent_date", { mode: "timestamp" }).notNull(),
     consentFormVersion: text("consent_form_version"),
     payloadHash: text("payload_hash"),
+    ipAddress: text("ip_address"),
+    userAgent: text("user_agent"),
     metadata: text("metadata"),
     revokedAt: integer("revoked_at", { mode: "timestamp" }),
     revokeReason: text("revoke_reason"),
@@ -1587,6 +1601,51 @@ export const paymentBatchItems = sqliteTable(
   ],
 );
 
+export const paymentRecords = sqliteTable(
+  "payment_records",
+  {
+    id: text("id").primaryKey(),
+    ledgerEntryId: text("ledger_entry_id")
+      .notNull()
+      .references(() => rewardLedgerEntries.id, { onDelete: "cascade" }),
+    patientId: text("patient_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    campaignId: text("campaign_id")
+      .notNull()
+      .references(() => dataCampaigns.id, { onDelete: "cascade" }),
+    consentId: text("consent_id").references(() => patientConsents.id, {
+      onDelete: "set null",
+    }),
+    batchId: text("batch_id").references(() => paymentBatches.id, {
+      onDelete: "set null",
+    }),
+    status: text("status", {
+      enum: ["pending", "processing", "completed", "failed", "canceled"],
+    })
+      .notNull()
+      .default("pending"),
+    paymentMethod: text("payment_method"),
+    processor: text("processor"),
+    amountCents: integer("amount_cents").notNull(),
+    currency: text("currency").notNull().default("USD"),
+    reference: text("reference"),
+    notes: text("notes"),
+    metadata: text("metadata"),
+    processedBy: text("processed_by").references(() => user.id, {
+      onDelete: "set null",
+    }),
+    processedAt: integer("processed_at", { mode: "timestamp" }),
+    createdAt: integer("created_at", { mode: "timestamp" }).notNull(),
+    updatedAt: integer("updated_at", { mode: "timestamp" }).notNull(),
+  },
+  (table) => [
+    uniqueIndex("payment_records_ledger_unique").on(table.ledgerEntryId),
+    index("payment_records_patient_idx").on(table.patientId),
+    index("payment_records_status_idx").on(table.status),
+  ],
+);
+
 export const dataExports = sqliteTable(
   "data_exports",
   {
@@ -1600,6 +1659,16 @@ export const dataExports = sqliteTable(
     exportDate: integer("export_date", { mode: "timestamp" }).notNull(),
     dataTypes: text("data_types").notNull(),
     anonymizedData: text("anonymized_data"),
+    exportFormat: text("export_format").notNull().default("json"),
+    storageKey: text("storage_key"),
+    downloadUrl: text("download_url"),
+    urlExpiresAt: integer("url_expires_at", { mode: "timestamp" }),
+    exportedBy: text("exported_by").references(() => user.id, {
+      onDelete: "set null",
+    }),
+    downloadedAt: integer("downloaded_at", { mode: "timestamp" }),
+    metadata: text("metadata"),
+    validationReportKey: text("validation_report_key"),
     recordCount: integer("record_count").notNull(),
     paymentStatus: text("payment_status").notNull().default("pending"),
     paymentReference: text("payment_reference"),

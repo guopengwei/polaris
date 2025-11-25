@@ -194,7 +194,7 @@ describe("dashboard data marketplace loader", () => {
     const request = new Request("http://localhost/dashboard/data-marketplace");
     const response = await dataMarketplaceLoader({ request } as never);
 
-    expect(response.data.matches).toBe(1);
+    expect(response.data.matches).toHaveLength(1);
     expect(response.data.campaigns[0]).toMatchObject({
       title: "Trusted Research",
       organizationName: "Trusted Research",

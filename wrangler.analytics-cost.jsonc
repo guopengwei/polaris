@@ -14,9 +14,10 @@
   "triggers": {
     "crons": ["0 * * * *"]
   },
-  // Configure ANALYTICS_ACCOUNT_ID, ANALYTICS_API_TOKEN, ALERTS_WEBHOOK_URL, and COST_* vars via `.dev.vars` or `wrangler secret put`
+  // Secrets (ANALYTICS_API_TOKEN, ALERTS_WEBHOOK_URL) flow via `.dev.vars` / `wrangler secret put`
   "vars": {
     "ENVIRONMENT": "production",
+    "ANALYTICS_ACCOUNT_ID": "cf-account-id",
     "COST_RATE_GEMINI_PER_1K_TOKENS": "0.002",
     "COST_RATE_WORKER_PER_MILLION_REQUESTS": "0.15",
     "COST_RATE_D1_PER_MILLION_QUERIES": "1.00",

@@ -24,24 +24,20 @@ import {
 import {
   createAiQueueMessage,
   createDocumentQueueMessage,
-  createPaymentQueueMessage,
   enqueueAiMessage,
   enqueueDocumentMessage,
-  enqueuePaymentMessage,
 } from "@workers/shared/queues";
 import { type RouteContext, Router } from "@workers/shared/router";
-import { and, desc, eq, isNull } from "drizzle-orm";
+import { and, desc, eq } from "drizzle-orm";
 import { z } from "zod";
 import {
   aiTasks,
   documentInsights,
   documentProcessingJobs,
   documents,
-  paymentBatches,
-  paymentBatchItems,
-  rewardLedgerEntries,
 } from "~/lib/database/schema";
 import { resolveGeminiIngestStrategy } from "~/lib/documents/ingest-strategy";
+import { createPaymentBatchForCampaign } from "~/lib/services/payment-batches.server";
 
 export type ApiWorkerEnv = Env & {
   DOCUMENT_QUEUE: Queue;
@@ -634,28 +630,16 @@ async function handleCreatePaymentBatch(context: ApiContext) {
   });
   const db = getWorkerDb(context.env);
 
-  const ledgerEntries = await db
-    .select({
-      ledgerEntryId: rewardLedgerEntries.id,
-      amountCents: rewardLedgerEntries.amountCents,
-      currency: rewardLedgerEntries.currency,
-      patientId: rewardLedgerEntries.patientId,
-    })
-    .from(rewardLedgerEntries)
-    .leftJoin(
-      paymentBatchItems,
-      eq(paymentBatchItems.ledgerEntryId, rewardLedgerEntries.id),
-    )
-    .where(
-      and(
-        eq(rewardLedgerEntries.campaignId, payload.campaignId),
-        eq(rewardLedgerEntries.status, "pending"),
-        isNull(paymentBatchItems.id),
-      ),
-    )
-    .all();
+  const result = await createPaymentBatchForCampaign({
+    campaignId: payload.campaignId,
+    processor: payload.processor,
+    submittedBy: payload.submittedBy,
+    db,
+    queue: context.env.PAYMENT_QUEUE,
+    metadata: { campaignId: payload.campaignId },
+  });
 
-  if (ledgerEntries.length === 0) {
+  if (result.status === "noop") {
     logger.info("No pending ledger entries for campaign", {
       campaignId: payload.campaignId,
     });
@@ -666,61 +650,14 @@ async function handleCreatePaymentBatch(context: ApiContext) {
     });
   }
 
-  const now = new Date();
-  const batchId = crypto.randomUUID();
-
-  await db.transaction(async (tx) => {
-    await tx.insert(paymentBatches).values({
-      id: batchId,
-      processor: payload.processor,
-      status: "pending",
-      submittedBy: payload.submittedBy,
-      submittedAt: now,
-      notes: null,
-      metadata: JSON.stringify({ campaignId: payload.campaignId }),
-      retryAttempts: 0,
-      createdAt: now,
-      updatedAt: now,
-    });
-
-    const batchItems: (typeof paymentBatchItems.$inferInsert)[] =
-      ledgerEntries.map((entry) => ({
-        id: crypto.randomUUID(),
-        batchId,
-        ledgerEntryId: entry.ledgerEntryId,
-        status: "pending",
-        amountCents: entry.amountCents,
-        currency: entry.currency,
-        errorCode: null,
-        errorMessage: null,
-        metadata: null,
-        createdAt: now,
-        updatedAt: now,
-      }));
-
-    await tx.insert(paymentBatchItems).values(batchItems);
-  });
-
   metrics.record("payments.batch_created", {
     dims: { processor: payload.processor, campaignId: payload.campaignId },
-    values: { itemCount: ledgerEntries.length },
+    values: { itemCount: result.itemCount },
     traceId: context.traceId,
     requestId: context.requestId,
   });
 
-  let queued = false;
-  if (context.env.PAYMENT_QUEUE) {
-    const message = createPaymentQueueMessage({
-      batchId,
-      processor: payload.processor,
-      submittedBy: payload.submittedBy,
-      metadata: {
-        campaignId: payload.campaignId,
-        itemCount: ledgerEntries.length,
-      },
-    });
-    await enqueuePaymentMessage(context.env.PAYMENT_QUEUE, message);
-    queued = true;
+  if (result.queued) {
     metrics.queueJob({
       queue: "PAYMENT_QUEUE",
       jobType: "payment_batch",
@@ -732,21 +669,22 @@ async function handleCreatePaymentBatch(context: ApiContext) {
     });
   } else {
     logger.warn("PAYMENT_QUEUE binding missing; batch not queued", {
-      batchId,
+      batchId: result.batchId,
+      campaignId: payload.campaignId,
     });
   }
 
   logger.info("Created payment batch", {
-    batchId,
-    queued,
-    itemCount: ledgerEntries.length,
+    batchId: result.batchId,
+    queued: result.queued,
+    itemCount: result.itemCount,
   });
 
   return jsonResponse(
     {
-      batchId,
-      queued,
-      itemCount: ledgerEntries.length,
+      batchId: result.batchId,
+      queued: result.queued,
+      itemCount: result.itemCount,
     },
     { status: 201 },
   );

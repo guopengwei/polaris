@@ -93,9 +93,13 @@ export default function SupportPatientAccessRoute() {
     const unique = new Set(
       summary.auditEntries.map((entry) => entry.resourceType),
     );
-    return Array.from(unique)
+    const types = Array.from(unique)
       .filter((value) => Boolean(value))
       .sort();
+    if (!types.includes("data_campaign")) {
+      types.push("data_campaign");
+    }
+    return types;
   }, [summary.auditEntries]);
   const [auditFilter, setAuditFilter] = useState("all");
   const [auditTimeframe, setAuditTimeframe] = useState("all");

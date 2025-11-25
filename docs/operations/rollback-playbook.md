@@ -16,7 +16,7 @@ This playbook restores the previous stable version of Polaris when the go/no-go 
 - [ ] Notify stakeholders through the alerts channel and incident room.
 - [ ] Capture diagnostics:
   - Export relevant metrics from Analytics Engine (use the SLO dashboard panels).
-  - Tail logs for API/doc/AI/payments workers (`wrangler tail --worker <name> --format json --sampling-rate 1.0`).
+  - Tail logs for API/doc/AI/payments/exports/payout/cohort workers (`wrangler tail --worker <name> --format json --sampling-rate 1.0`).
 
 ---
 
@@ -26,8 +26,11 @@ This playbook restores the previous stable version of Polaris when the go/no-go 
    wrangler versions list --environment production
    wrangler versions deploy --hash <PREVIOUS_DEPLOY_HASH>
    ```
-2. **Revert queue consumers**
+2. **Revert queue/scheduled workers**
    - Payments worker: `wrangler deploy --config wrangler.payments.jsonc --version <previous>`
+   - Campaign export worker: `wrangler deploy --config wrangler.exports.jsonc --version <previous>`
+   - Payout worker: `wrangler deploy --config wrangler.payouts.jsonc --version <previous>`
+   - Cohort matcher worker: `wrangler deploy --config wrangler.cohorts.jsonc --version <previous>`
    - Analytics monitors: same command using `wrangler.analytics-*.jsonc`.
 3. **Restore database state (if required)**
    - For schema-only migrations, run rollback script `drizzle-kit revert --tag <tag>`.

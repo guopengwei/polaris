@@ -1,0 +1,36 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "polaris-payouts",
+  "main": "./workers/payouts/index.ts",
+  "compatibility_date": "2025-04-04",
+  "compatibility_flags": [
+    "nodejs_compat",
+    "nodejs_compat_populate_process_env"
+  ],
+  "observability": { "enabled": true },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "polaris-prod-db",
+      "database_id": "e23db7cb-1a75-4b78-8f57-6faec7dfbd3d",
+      "migrations_dir": "drizzle"
+    }
+  ],
+  "analytics_engine_datasets": [
+    {
+      "binding": "METRICS",
+      "dataset": "polaris-metrics"
+    }
+  ],
+  "queues": {
+    "producers": [{ "queue": "polaris-payments", "binding": "PAYMENT_QUEUE" }]
+  },
+  "triggers": {
+    "crons": ["*/30 * * * *"]
+  },
+  "vars": {
+    "ENVIRONMENT": "production",
+    "PAYMENT_AUTOMATION_USER_ID": "admin_user_default",
+    "PAYMENT_AUTOMATION_PROCESSOR": "tango"
+  }
+}
