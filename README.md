@@ -156,13 +156,17 @@ Polaris employs a microservices architecture with specialized workers:
 - Clinical implications surfaced directly in the document quick-take tab
 - NCCN guideline scorecards that you trigger on-demand from the Guidelines page using the latest patient context snapshot
 
-**Support Team Model (UI terminology refresh, Nov 2025)**: Transitioned the product copy from “caregiver” to “support team” while retaining existing caregiver-focused data structures:
-- Patient ↔ caregiver (support team) relationships with invitation workflow
-- Secure messaging between patients and their support team
-- Role-aware AI assistant with appropriate personas
-- Comprehensive access controls and authorization guards
+**Support Team Design and Features (Nov 2025)**:
+The support team model has been enhanced to provide comprehensive tools for patient collaboration and care management. Key aspects include:
+- **Relationship Management**: Patients can invite family, friends, or professional caregivers to their support team with a guided invitation workflow, managing multiple connections. Support team members can accept invitations and manage their connections to various patients.
+- **Secure Messaging**: HIPAA-compliant threaded conversations with read receipts enable seamless communication between patients and their support team.
+- **Role-Aware AI Assistant**: A specialized AI assistant provides role-aware prompts tailored for support team-specific tasks, offering intelligent assistance for managing patient care.
+- **Patient Monitoring**: Support team members gain a dashboard view of assigned patients, including status indicators and critical health data (with patient permission).
+- **Task Coordination**: Tools to help patients manage care plans, medication reminders, and appointments, ensuring coordinated care.
+- **Document Access**: Secure access to shared medical records with comprehensive audit logging, maintaining data privacy and compliance.
+- **Access Controls**: Comprehensive access controls and authorization guards ensure that support team members only access patient data relevant to their role and permissions.
 
-See [REFACTOR_SUMMARY.md](./REFACTOR_SUMMARY.md) for complete implementation details.
+See [REFACTOR_SUMMARY.md](./REFACTOR_SUMMARY.md) for complete implementation details of the UI terminology refresh and related changes.
 
 **Code Quality & Standards (Jan 2025)**: Comprehensive code review and improvements:
 - Enhanced error monitoring with structured error reporting (`app/lib/utils/error-reporting.server.ts`)
