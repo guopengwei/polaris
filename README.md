@@ -91,6 +91,21 @@ Polaris employs a microservices architecture with specialized workers:
    - Multi-step question refinement and exploration
    - Comprehensive literature synthesis
 
+9. **Campaign Export Worker** (`workers/exports/index.ts`)
+   - Asynchronous data export jobs for research campaigns
+   - Generates encrypted export bundles
+   - Stores results in R2 for secure download
+
+10. **Payout Worker** (`workers/payouts/index.ts`)
+    - Automates reward ledger processing
+    - Batches pending payments for provider submission
+    - Manages payout lifecycle and status tracking
+
+11. **Cohort Worker** (`workers/cohorts/index.ts`)
+    - Background patient-to-campaign matching
+    - Evaluates eligibility criteria against patient records
+    - Manages campaign enrollment opportunities
+
 ### Data Architecture
 
 **Database Schema** (`app/lib/database/schema.ts`):

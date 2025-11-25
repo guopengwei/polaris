@@ -11,7 +11,7 @@ This guide captures the recommended workflow for running Polaris locally. It is 
 - **Cloudflare D1 CLI prerequisites** (SQLite installed for local migrations).
 - Optional: `direnv` for automatic `.dev.vars` loading, and `mkcert` if testing HTTPS locally.
 
-> Tip: Run `pnpm env:generate` whenever new environment variables are introduced—this keeps `.dev.vars.example` current.
+> Tip: Run `pnpm env:generate` whenever new secrets are introduced—this keeps `.dev.vars.example` current.
 
 ---
 
@@ -24,10 +24,11 @@ pnpm env:check                           # verifies .dev.vars matches manifest
 cp wrangler.jsonc.example wrangler.jsonc # worker bindings for local dev
 pnpm typegen                            # regen worker & route typings
 ```
+`.dev.vars` stores secrets only. Runtime defaults such as `BETTER_AUTH_URL`, session lifetimes, or analytics thresholds live in the `vars` sections of each `wrangler*.jsonc`.
 
 ### 2.1 Configure Google OAuth (Local)
 1. Create an OAuth 2.0 Client ID in the Google Cloud Console (`APIs & Services` → `Credentials`).
-2. Set the **Authorized JavaScript origins** to `http://localhost:5173` (must match `BETTER_AUTH_URL` in `.dev.vars`).
+2. Set the **Authorized JavaScript origins** to `http://localhost:5173` (must match `BETTER_AUTH_URL` defined in `wrangler.jsonc`).
 3. Add the **Authorized redirect URI** `http://localhost:5173/api/auth/callback/google`.
 4. Copy the generated credentials into `.dev.vars`:
    ```
@@ -97,7 +98,7 @@ pnpm test
 ## 7. Frequently Used Commands
 | Goal | Command |
 | --- | --- |
-| Update env schema after adding vars | `pnpm env:generate && pnpm env:check` |
+| Update secret manifest after adding keys | `pnpm env:generate && pnpm env:check` |
 | Generate Drizzle migration | `pnpm db:generate` |
 | Apply migrations (remote) | `pnpm db:apply-prod` |
 | Seed database locally | `pnpm db:seed` |

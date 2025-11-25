@@ -59,6 +59,24 @@ export const paymentQueueMessageSchema = z.object({
 
 export type PaymentQueueMessage = z.infer<typeof paymentQueueMessageSchema>;
 
+export const campaignExportQueueMessageSchema = z.object({
+  version: z.literal(1),
+  jobId: z.string().min(8),
+  patientId: z.string().min(8),
+  campaignId: z.string().min(8),
+  requestedBy: z.string().min(8),
+  includeDocuments: z.boolean().default(true),
+  includeBiomarkers: z.boolean().default(true),
+  includeTimeline: z.boolean().default(true),
+  traceId: z.string().min(8),
+  queuedAt: z.number().int().nonnegative(),
+  metadata: z.record(z.unknown()).optional(),
+});
+
+export type CampaignExportQueueMessage = z.infer<
+  typeof campaignExportQueueMessageSchema
+>;
+
 export const deepSearchQueueMessageSchema = z.object({
   version: z.literal(1),
   reportId: z.string().min(8),
@@ -128,6 +146,12 @@ export type TrialMatchingQueueMessage = z.infer<
   typeof trialMatchingQueueMessageSchema
 >;
 
+export function assertCampaignExportMessage(
+  body: unknown,
+): CampaignExportQueueMessage {
+  return campaignExportQueueMessageSchema.parse(body);
+}
+
 const QUEUE_MESSAGE_VERSION = 1 as const;
 
 export function createDocumentQueueMessage(
@@ -179,6 +203,24 @@ export function createPaymentQueueMessage(
   },
 ): PaymentQueueMessage {
   return paymentQueueMessageSchema.parse({
+    version: QUEUE_MESSAGE_VERSION,
+    traceId: input.traceId ?? crypto.randomUUID(),
+    queuedAt: input.queuedAt ?? Date.now(),
+    ...input,
+  });
+}
+
+export function createCampaignExportQueueMessage(
+  input: Omit<
+    CampaignExportQueueMessage,
+    "version" | "traceId" | "queuedAt"
+  > & {
+    readonly traceId?: string;
+    readonly queuedAt?: number;
+    readonly metadata?: Record<string, unknown>;
+  },
+): CampaignExportQueueMessage {
+  return campaignExportQueueMessageSchema.parse({
     version: QUEUE_MESSAGE_VERSION,
     traceId: input.traceId ?? crypto.randomUUID(),
     queuedAt: input.queuedAt ?? Date.now(),
@@ -276,6 +318,13 @@ export async function enqueueReminderMessage(
 export async function enqueuePaymentMessage(
   queue: Queue,
   message: PaymentQueueMessage,
+): Promise<void> {
+  await queue.send(message);
+}
+
+export async function enqueueCampaignExportMessage(
+  queue: Queue,
+  message: CampaignExportQueueMessage,
 ): Promise<void> {
   await queue.send(message);
 }

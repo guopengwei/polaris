@@ -620,6 +620,57 @@ INSERT INTO biomarker_results (
   1704067200
 );
 
+INSERT INTO biomarker_results (
+  id,
+  patient_id,
+  document_id,
+  source_job_id,
+  biomarker,
+  result_type,
+  value,
+  string_value,
+  unit,
+  reference_min,
+  reference_max,
+  is_flagged,
+  observed_at,
+  created_at,
+  updated_at
+) VALUES (
+  'bio_msi_h',
+  'nt2AZZSr3ci6OWUpEG38f7GZwUBJ01CZ',
+  'doc_001',
+  'dpj_001',
+  'MSI-H',
+  'qualitative',
+  NULL,
+  'positive',
+  '',
+  NULL,
+  NULL,
+  0,
+  '2023-11-15',
+  1703462400,
+  1703462400
+),
+(
+  'bio_kras_g12c',
+  'nt2AZZSr3ci6OWUpEG38f7GZwUBJ01CZ',
+  'doc_001',
+  'dpj_001',
+  'KRAS',
+  'qualitative',
+  NULL,
+  'G12C',
+  '',
+  NULL,
+  NULL,
+  0,
+  '2023-11-15',
+  1703462400,
+  1703462400
+);
+
 INSERT INTO patient_self_reports (
   id,
   patient_id,
@@ -770,6 +821,10 @@ INSERT INTO data_campaigns (
   description,
   campaign_type,
   organization_name,
+  requestor_type,
+  usage_type,
+  purpose,
+  cohort_criteria,
   reward_type,
   reward_amount_cents,
   reward_currency,
@@ -790,6 +845,10 @@ INSERT INTO data_campaigns (
   'Collecting symptom diaries to improve supportive care algorithms.',
   'academic',
   'Polaris Research Collaborative',
+  'academic',
+  'research',
+  'Understand toxicity patterns across regimens.',
+  '{"diagnosis":["colorectal"],"stage":["II","III"],"ageRange":{"min":30,"max":70}}',
   'tango_amazon_gift_card',
   5000,
   'USD',
@@ -804,6 +863,31 @@ INSERT INTO data_campaigns (
   1704153600,
   1704153600,
   1704153600
+),
+(
+  'campaign_002',
+  'Precision Oncology R&D',
+  'Anonymized genomic and treatment exports for commercial biomarker discovery.',
+  'commercial',
+  'Helix Therapeutics',
+  'commercial',
+  'commercial',
+  'Fuel biomarker-based therapy discovery.',
+  '{"biomarkers":["MSI-H","KRAS"],"ageRange":{"min":18,"max":80}}',
+  'tango_amazon_gift_card',
+  15000,
+  'USD',
+  '2024-03-01',
+  '2024-12-31',
+  'active',
+  '{"biomarkers":["MSI-H","KRAS G12C"]}',
+  'v2',
+  '{"contact":"partnerships@helixtx.com","rewardValueCents":15000}',
+  'nt2AZZSr3ci6OWUpEG38f7GZwUBJ01CZ',
+  'nt2AZZSr3ci6OWUpEG38f7GZwUBJ01CZ',
+  1706745600,
+  1706745600,
+  1706745600
 );
 
 INSERT INTO patient_consents (
@@ -814,6 +898,8 @@ INSERT INTO patient_consents (
   consent_date,
   consent_form_version,
   payload_hash,
+  ip_address,
+  user_agent,
   metadata,
   revoked_at,
   revoke_reason,
@@ -827,11 +913,29 @@ INSERT INTO patient_consents (
   1704240000,
   'v1',
   'hash-consent-001',
+  '203.0.113.10',
+  'Mozilla/5.0 (Macintosh; Intel Mac OS X 14_0)',
   '{"channel":"web"}',
   NULL,
   NULL,
   1704240000,
   1704240000
+),
+(
+  'consent_002',
+  'nt2AZZSr3ci6OWUpEG38f7GZwUBJ01CZ',
+  'campaign_002',
+  1,
+  1706918400,
+  'v2',
+  'hash-consent-002',
+  '198.51.100.25',
+  'Mozilla/5.0 (iPhone; CPU iPhone OS 17_2 like Mac OS X)',
+  '{"channel":"mobile"}',
+  NULL,
+  NULL,
+  1706918400,
+  1706918400
 );
 
 INSERT INTO consent_events (
@@ -846,6 +950,13 @@ INSERT INTO consent_events (
   'consent_signed',
   '{"ip":"127.0.0.1"}',
   1704240000
+),
+(
+  'consev_002',
+  'consent_002',
+  'consent_signed',
+  '{"ip":"198.51.100.25"}',
+  1706918400
 );
 
 INSERT INTO reward_ledger_entries (
@@ -874,6 +985,20 @@ INSERT INTO reward_ledger_entries (
   'Sign-up reward awaiting payout batch.',
   1704240000,
   1704240000
+),
+(
+  'reward_002',
+  'nt2AZZSr3ci6OWUpEG38f7GZwUBJ01CZ',
+  'campaign_002',
+  'consent_002',
+  'export',
+  'pending',
+  15000,
+  'USD',
+  NULL,
+  'Awaiting commercial export verification.',
+  1707004800,
+  1707004800
 );
 
 INSERT INTO payment_batches (
@@ -924,6 +1049,59 @@ INSERT INTO payment_batch_items (
   NULL,
   1704326400,
   1704326400
+),
+(
+  'batch_item_002',
+  'batch_001',
+  'reward_002',
+  'pending',
+  15000,
+  'USD',
+  NULL,
+  NULL,
+  '{"campaign":"campaign_002"}',
+  1707004800,
+  1707004800
+);
+
+INSERT INTO payment_records (
+  id,
+  ledger_entry_id,
+  patient_id,
+  campaign_id,
+  consent_id,
+  batch_id,
+  status,
+  payment_method,
+  processor,
+  amount_cents,
+  currency,
+  reference,
+  notes,
+  metadata,
+  processed_by,
+  processed_at,
+  created_at,
+  updated_at
+) VALUES (
+  'payrec_001',
+  'reward_001',
+  'nt2AZZSr3ci6OWUpEG38f7GZwUBJ01CZ',
+  'campaign_001',
+  'consent_001',
+  'batch_001',
+  'pending',
+  'gift_card',
+  'tango-card',
+  5000,
+  'USD',
+  NULL,
+  'Ready for batching once document export completes.',
+  '{"window":"2024-01"}',
+  'nt2AZZSr3ci6OWUpEG38f7GZwUBJ01CZ',
+  NULL,
+  1704326400,
+  1704326400
 );
 
 INSERT INTO data_exports (
@@ -933,6 +1111,14 @@ INSERT INTO data_exports (
   export_date,
   data_types,
   anonymized_data,
+  export_format,
+  storage_key,
+  download_url,
+  url_expires_at,
+  exported_by,
+  downloaded_at,
+  metadata,
+  validation_report_key,
   record_count,
   payment_status,
   payment_reference,
@@ -942,12 +1128,40 @@ INSERT INTO data_exports (
   'nt2AZZSr3ci6OWUpEG38f7GZwUBJ01CZ',
   'campaign_001',
   1704499200,
-  'symptom_reports',
+  '["documents","timeline"]',
   '{"checksum":"export-001"}',
+  'json',
+  'exports/campaign_001/export_001.json',
+  'https://r2.example/campaign_001/export_001.json',
+  1704585600,
+  'nt2AZZSr3ci6OWUpEG38f7GZwUBJ01CZ',
+  NULL,
+  '{"version":"v1"}',
+  'campaigns/campaign_001/results/export_001.json',
   12,
   'pending',
   NULL,
   1704499200
+),
+(
+  'export_002',
+  'nt2AZZSr3ci6OWUpEG38f7GZwUBJ01CZ',
+  'campaign_002',
+  1707081600,
+  '["documents","biomarkers","timeline"]',
+  '{"checksum":"export-002"}',
+  'zip',
+  'exports/campaign_002/export_002.zip',
+  'https://r2.example/campaign_002/export_002.zip',
+  1707168000,
+  'nt2AZZSr3ci6OWUpEG38f7GZwUBJ01CZ',
+  NULL,
+  '{"version":"v2"}',
+  'campaigns/campaign_002/results/export_002.json',
+  28,
+  'pending',
+  NULL,
+  1707081600
 );
 
 INSERT INTO campaign_documents (
@@ -1000,6 +1214,15 @@ INSERT INTO campaign_matches (
   'Meets symptom diary requirement.',
   1704240000,
   1704240000
+),
+(
+  'campmatch_002',
+  'campaign_002',
+  'nt2AZZSr3ci6OWUpEG38f7GZwUBJ01CZ',
+  'matched',
+  'Eligible biomarker profile detected.',
+  1706918400,
+  1706918400
 );
 
 INSERT INTO campaign_export_jobs (
@@ -1034,6 +1257,23 @@ INSERT INTO campaign_export_jobs (
   1704499200,
   1704499260,
   1704499320
+),
+(
+  'campexport_002',
+  'campaign_002',
+  'queued',
+  'nt2AZZSr3ci6OWUpEG38f7GZwUBJ01CZ',
+  'high',
+  NULL,
+  NULL,
+  NULL,
+  NULL,
+  NULL,
+  NULL,
+  NULL,
+  1707081600,
+  NULL,
+  NULL
 );
 
 INSERT INTO campaign_export_results (
@@ -1078,6 +1318,102 @@ INSERT INTO integration_dead_letters (
   NULL,
   1704418200,
   1704418200
+);
+
+-- ---------------------------------------------------------------------------
+-- Payout worker automation fixtures
+-- ---------------------------------------------------------------------------
+
+INSERT INTO data_campaigns (
+  id,
+  title,
+  description,
+  campaign_type,
+  organization_name,
+  reward_type,
+  reward_amount_cents,
+  reward_currency,
+  start_date,
+  status,
+  eligibility_criteria,
+  data_snapshot_version,
+  metadata,
+  created_at,
+  updated_at
+) VALUES (
+  'payout_test_campaign',
+  'Payout Test Campaign',
+  'Seeded for payout worker tests',
+  'academic',
+  'Test Org',
+  'gift_card',
+  1000,
+  'USD',
+  1764030937000,
+  'active',
+  'Seeded',
+  'v1',
+  '{}',
+  1764030937,
+  1764030937
+);
+
+INSERT INTO user (
+  id,
+  email,
+  name,
+  emailVerified,
+  image,
+  role,
+  banned,
+  banReason,
+  banExpires,
+  createdAt,
+  updatedAt
+) VALUES (
+  'payout_test_patient',
+  'payout-test@example.com',
+  'Payout Test Patient',
+  1,
+  NULL,
+  'patient',
+  0,
+  NULL,
+  NULL,
+  1764030937,
+  1764030937
+);
+
+INSERT INTO patient_consents (
+  id,
+  patient_id,
+  campaign_id,
+  consent_given,
+  consent_date,
+  consent_form_version,
+  payload_hash,
+  metadata,
+  revoked_at,
+  revoke_reason,
+  ip_address,
+  user_agent,
+  created_at,
+  updated_at
+) VALUES (
+  'payout_test_consent',
+  'payout_test_patient',
+  'payout_test_campaign',
+  1,
+  1764030937,
+  'v1',
+  NULL,
+  NULL,
+  NULL,
+  NULL,
+  NULL,
+  NULL,
+  1764030937,
+  1764030937
 );
 
 -- ---------------------------------------------------------------------------

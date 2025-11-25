@@ -47,4 +47,4 @@ type PatientAttentionCreated = {
 - [ ] Update listed `wrangler.*.jsonc` files with new bindings/secrets.
 - [ ] Run `pnpm typegen` and verify `git diff` only touches generated binding files.
 - [ ] Add integration tests in `tests/workers/notifications.test.ts` (or new) covering event-to-email pipeline.
-- [ ] Document fallback plan (feature flags) in `config/env.manifest.json` and `.dev.vars.example`.
+- [ ] Document fallback plan (feature flags) in the relevant `wrangler*.jsonc` `vars` sections and reference it in `config/env.manifest.json` (secrets only).

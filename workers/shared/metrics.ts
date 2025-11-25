@@ -9,6 +9,8 @@ export type MetricScope =
   | "second-opinion"
   | "notifications"
   | "payments"
+  | "cohorts"
+  | "campaign-exports"
   | "analytics"
   | "unknown";
 

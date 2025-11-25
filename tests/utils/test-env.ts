@@ -477,6 +477,7 @@ export async function createTestContext(options: TestContextOptions = {}) {
   const aiQueue = createMemoryQueue();
   const notificationQueue = createMemoryQueue();
   const paymentQueue = createMemoryQueue();
+  const campaignExportQueue = createMemoryQueue();
   const trialMatchingQueue = createMemoryQueue();
   const metricsDataset = createMetricsDataset();
 
@@ -504,6 +505,7 @@ export async function createTestContext(options: TestContextOptions = {}) {
     AI_SERVICE: createServiceStub(),
     NOTIFICATION_QUEUE: notificationQueue,
     PAYMENT_QUEUE: paymentQueue,
+    CAMPAIGN_EXPORT_QUEUE: campaignExportQueue,
     METRICS: metricsDataset,
   } as unknown as Env;
 
@@ -544,6 +546,7 @@ export async function createTestContext(options: TestContextOptions = {}) {
       ai: aiQueue,
       notification: notificationQueue,
       payment: paymentQueue,
+      campaignExport: campaignExportQueue,
       trialMatching: trialMatchingQueue,
     },
     metrics: metricsDataset,
@@ -567,6 +570,7 @@ export async function createTestContext(options: TestContextOptions = {}) {
       ai: Queue & { drain(): unknown[] };
       notification: Queue & { drain(): unknown[] };
       payment: Queue & { drain(): unknown[] };
+      campaignExport: Queue & { drain(): unknown[] };
       trialMatching: Queue & { drain(): unknown[] };
     };
     metrics: AnalyticsEngineDataset & {

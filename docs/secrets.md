@@ -3,8 +3,8 @@
 This project uses a manifest-driven workflow to keep local environment files, Wrangler configuration, and remote secrets in sync.
 
 ## 1. Manifest
-- Define every environment variable in `config/env.manifest.json`.
-- `vars` entries are non-secret values that may live in Wrangler config (e.g. `ENVIRONMENT`, callback URLs).
+- Define every secret in `config/env.manifest.json`. Non-secret configuration is owned by the `vars` blocks inside each `wrangler*.jsonc`.
+- `vars` entries in the manifest are intentionally empty so `.dev.vars` stays secret-only.
 - `secrets` entries are sensitive values delivered via `.dev.vars` and `wrangler secret put`.
 - Whenever you add or remove keys, run `pnpm env:generate` to regenerate `.dev.vars.example`.
 - Session lifetimes are governed by `SESSION_MAX_AGE_SECONDS`, `SESSION_UPDATE_AGE_SECONDS`, `SESSION_FRESH_AGE_SECONDS`, and `SESSION_COOKIE_CACHE_MAX_AGE_SECONDS`. Tune these to match security policy before production rollouts.
@@ -26,7 +26,7 @@ This project uses a manifest-driven workflow to keep local environment files, Wr
 - Secrets are fanned out to every checked-in `wrangler*.jsonc` file (app, API, AI, doc, analytics, etc.), ensuring all Workers share the same secret set without manual duplication.
 
 ## 3.1 Managing Environment Variables (Non-Secrets)
-Unlike secrets, non-secret environment variables must be defined directly in `wrangler*.jsonc` files under the `vars` section. There is no CLI command to push them.
+Non-secret environment variables **must** be defined directly in `wrangler*.jsonc` files under their `vars` sections. `.dev.vars` only stores secrets, so there is no CLI to sync these values.
 
 To update environment variables:
 1. Edit the appropriate `wrangler*.jsonc` file(s)

@@ -8,7 +8,7 @@ Complete this checklist before promoting Phase 6 changes to production. Capture 
 - [ ] D1 databases created for staging and production; `wrangler d1 info` output attached and migrations applied (`pnpm db:apply-prod` + `wrangler d1 migrations apply DB --remote --env staging`).
 - [ ] R2 buckets created per environment; smoke-test object read/write evidence captured.
 - [ ] `wrangler*.jsonc` bindings updated (without secrets) and `pnpm typegen` re-run after binding changes.
-- [ ] `.dev.vars` / secrets validated against `config/env.manifest.json`; `pnpm env:check` output stored with release notes.
+- [ ] `.dev.vars` (secrets only) validated against `config/env.manifest.json`; `pnpm env:check` output stored with release notes.
 
 ---
 
@@ -19,9 +19,12 @@ Complete this checklist before promoting Phase 6 changes to production. Capture 
 - [ ] Metrics dataset retention policy confirmed (minimum 30 days).
 
 ## Functional Validation
-- [ ] `pnpm test` ✅ in staging with production-like `.dev.vars`.
+- [ ] `pnpm test` ✅ in staging with production-like secrets (`.dev.vars`).
 - [ ] `pnpm loadtest` executed against staging with ≥ 10 concurrency for ≥ 120s; success rate ≥ 99.5%, p95 latency ≤ SLO target.
 - [ ] Payments worker processed a staging batch end-to-end (using sandbox credentials).
+- [ ] Campaign export worker consumed a queued job and persisted the export metadata (R2 or D1 verification captured).
+- [ ] Payout worker cron ran successfully (either scheduled or manual `/health` trigger) and batched pending ledger entries.
+- [ ] Cohort matcher worker completed a refresh (scheduled run or manual verification) and `campaign_matches` reflects expected invitations.
 - [ ] Notifications worker delivered a scheduled reminder using staging channels.
 
 ## Security & Compliance

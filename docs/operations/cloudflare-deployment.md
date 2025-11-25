@@ -12,7 +12,7 @@ Use this guide when promoting Polaris from local/staging builds to production. I
 ---
 
 ## 2. Environment Configuration Checklist
-1. Ensure `config/env.manifest.json` reflects all required variables/secrets.
+1. Ensure `config/env.manifest.json` reflects all required **secrets** (non-secret config must live directly in `wrangler*.jsonc` under `vars`).
 2. Generate updated examples:
    ```bash
    pnpm env:generate
@@ -23,7 +23,7 @@ Use this guide when promoting Polaris from local/staging builds to production. I
    pnpm env:push -- --env staging   # dry-run + confirmation
    pnpm env:push -- --env production
    ```
-4. Provision Cloudflare resources (details below) and update `wrangler*.jsonc` bindings:
+4. Provision Cloudflare resources (details below) and update `wrangler*.jsonc` bindings and `vars`:
    - D1 databases (`d1_databases`)
    - R2 buckets (`r2_buckets`)
    - KV namespaces (`kv_namespaces`)
@@ -147,6 +147,15 @@ wrangler deploy --config wrangler.notifications.jsonc --env staging
 # Payments worker
 wrangler deploy --config wrangler.payments.jsonc --env staging
 
+# Campaign export worker
+wrangler deploy --config wrangler.exports.jsonc --env staging
+
+# Automated payout worker
+wrangler deploy --config wrangler.payouts.jsonc --env staging
+
+# Cohort matcher worker
+wrangler deploy --config wrangler.cohorts.jsonc --env staging
+
 # Analytics workers
 wrangler deploy --config wrangler.analytics-cost.jsonc --env staging
 wrangler deploy --config wrangler.analytics-stream.jsonc --env staging
@@ -178,6 +187,9 @@ wrangler versions deploy --hash <HASH>   # promote specific hash
 4. Verify queuing and background tasks:
    - Trigger a document upload to ensure doc/AI workers consume messages.
    - Submit a payment batch with sandbox data to validate the payments worker.
+   - Queue a campaign export job (dashboard action or direct DB insert) and confirm `polaris-exports` processes it.
+   - Allow the payout worker cron to execute (or hit `/health`) and confirm new pending ledger entries are batched + enqueued.
+   - Run the cohort matcher worker (wait for cron or call `/health`) and confirm `campaign_matches` reflects the expected patient invites.
 
 ---
 

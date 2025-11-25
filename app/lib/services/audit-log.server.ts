@@ -48,6 +48,11 @@ export const AUDIT_ACTIONS = {
   // Other actions
   EXPORTED_DATA: "exported_data",
   VIEWED_AUDIT_LOG: "viewed_audit_log",
+  GRANTED_CAMPAIGN_CONSENT: "granted_campaign_consent",
+  REVOKED_CAMPAIGN_CONSENT: "revoked_campaign_consent",
+  REQUESTED_CAMPAIGN_EXPORT: "requested_campaign_export",
+  UPDATED_CAMPAIGN_STATUS: "updated_campaign_status",
+  QUEUED_PAYMENT_BATCH: "queued_payment_batch",
 } as const;
 
 export type AuditAction = (typeof AUDIT_ACTIONS)[keyof typeof AUDIT_ACTIONS];
@@ -63,6 +68,7 @@ export const AUDIT_RESOURCE_TYPES = {
   TASK: "task",
   CAREGIVER_ACCESS: "caregiver_access",
   AUDIT_LOG: "audit_log",
+  DATA_CAMPAIGN: "data_campaign",
 } as const;
 
 export type AuditResourceType =

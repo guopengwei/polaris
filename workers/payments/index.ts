@@ -11,6 +11,7 @@ import {
 } from "@workers/shared/queues";
 import { and, eq } from "drizzle-orm";
 import {
+  integrationDeadLetters,
   paymentBatches,
   paymentBatchItems,
   rewardLedgerEntries,
@@ -21,6 +22,9 @@ export type PaymentWorkerEnv = Env & {
   PAYMENT_PROVIDER_BASE_URL?: string;
   PAYMENT_PROVIDER_KEY?: string;
 };
+
+const PAYMENT_QUEUE_NAME = "polaris-payments";
+const MAX_PAYMENT_ATTEMPTS = 5;
 
 class PaymentProviderError extends Error {
   constructor(
@@ -345,21 +349,28 @@ async function handleQueue(
         attempts: message.attempts,
       });
 
-      if (failure.retryable && message.attempts < 5) {
+      if (failure.retryable && message.attempts < MAX_PAYMENT_ATTEMPTS) {
         const delaySeconds = computeRetryDelay(message.attempts + 1);
         message.retry({ delaySeconds });
-      } else {
-        message.ack();
-        await alerts.notify({
-          worker: "payment-worker",
-          severity: "warning",
-          message: `Payment batch ${payload.batchId} failed: ${failure.message}`,
-          context: {
-            processor: payload.processor,
-            retryable: failure.retryable,
-          },
+        logger.warn("Retrying payment batch", {
+          delaySeconds,
         });
+        continue;
       }
+
+      message.ack();
+      await recordPaymentDeadLetter(env, payload, failure, message.attempts);
+      await alerts.notify({
+        worker: "payment-worker",
+        severity: "critical",
+        kind: "payments.dead_letter",
+        message: `Payment batch ${payload.batchId} moved to dead letter`,
+        context: {
+          processor: payload.processor,
+          retryable: failure.retryable,
+          attempts: message.attempts,
+        },
+      });
     }
   }
 }
@@ -444,3 +455,28 @@ export default {
     await handleQueue(batch, env, execution);
   },
 };
+
+async function recordPaymentDeadLetter(
+  env: PaymentWorkerEnv,
+  payload: PaymentQueueMessage,
+  error: Error,
+  attempts: number,
+) {
+  const db = getWorkerDb(env);
+  const now = new Date();
+  await db.insert(integrationDeadLetters).values({
+    id: crypto.randomUUID(),
+    queueName: PAYMENT_QUEUE_NAME,
+    payload: JSON.stringify({
+      batchId: payload.batchId,
+      processor: payload.processor,
+      submittedBy: payload.submittedBy,
+      metadata: payload.metadata ?? null,
+    }),
+    lastError: error.message,
+    attempts,
+    status: "pending",
+    createdAt: now,
+    updatedAt: now,
+  });
+}

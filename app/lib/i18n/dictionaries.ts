@@ -1138,6 +1138,20 @@ export type TranslationDictionary = {
       breadcrumb: string;
       pageTitle: string;
       pageDescriptionTemplate: string; // {name}
+      summaryCards?: {
+        earnings: { title: string; helper: string };
+        consents: {
+          title: string;
+          valueTemplate: string; // {active}, {total}
+          helper: string;
+          activeLabel: string;
+        };
+        privacy: {
+          title: string;
+          helper: string;
+          bullets: { encrypt: string; audit: string; revoke: string };
+        };
+      };
       empty: {
         title: string;
         description: string;
@@ -1168,6 +1182,18 @@ export type TranslationDictionary = {
           toastDescription: string;
         };
       };
+      cohortMatches: {
+        title: string;
+        description: string;
+        empty: string;
+        table: {
+          campaign: string;
+          reason: string;
+          matchedAt: string;
+        };
+        unknownCampaign: string;
+        reasonFallback: string;
+      };
       campaigns: {
         title: string;
         description: string;
@@ -1181,10 +1207,24 @@ export type TranslationDictionary = {
       consent: {
         title: string;
         description: string;
+        toggleLabel?: string;
+        toggleHelper?: string;
+        emptyState?: string;
         status: {
           pending: string;
           active: string;
           revoked: string;
+        };
+        revocationDialog?: {
+          title: string;
+          description: string;
+          reasonLabel: string;
+          reasonPlaceholder: string;
+          recentReferences: string;
+          noReferences: string;
+          cancel: string;
+          submit: string;
+          submitting: string;
         };
         rewardLedger: {
           title: string;
@@ -1199,15 +1239,28 @@ export type TranslationDictionary = {
         exports: {
           title: string;
           empty: string;
+          caption?: string;
           table: {
             exported: string;
             dataTypes: string;
             records: string;
             paymentStatus: string;
+            reference?: string;
+            download?: string;
+          };
+          actions?: {
+            generate: string;
+            generating: string;
+            download: string;
+            downloadAria: string;
+            expired: string;
+            unavailable: string;
+            expiresLabel: string;
           };
         };
         batches: {
           title: string;
+          description?: string;
           caption: string;
           table: {
             batch: string;
@@ -1216,6 +1269,14 @@ export type TranslationDictionary = {
             submitted: string;
             status: string;
           };
+        };
+        payoutReferences?: {
+          title: string;
+          description: string;
+          copied: string;
+          copiedBadge: string;
+          copyLabel: string;
+          copyError: string;
         };
       };
       tips: {
@@ -2846,6 +2907,32 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
         pageTitle: "Data contribution marketplace",
         pageDescriptionTemplate:
           "{name}, Polaris lets you opt into research on your terms. Review campaigns, control consent, and track payouts in one place.",
+        summaryCards: {
+          earnings: {
+            title: "Lifetime earnings",
+            helper:
+              "Total rewards from reconciled payouts across all campaigns.",
+          },
+          consents: {
+            title: "Active consents",
+            valueTemplate: "{active} / {total}",
+            helper:
+              "Track how many campaigns currently receive your anonymized data.",
+            activeLabel: "Active",
+          },
+          privacy: {
+            title: "Privacy assurances",
+            helper:
+              "We inherited the same guarantees from the legacy Polaris marketplace.",
+            bullets: {
+              encrypt: "Exports are encrypted with expiring download links.",
+              audit:
+                "Consent, payout, and export history is logged per campaign.",
+              revoke:
+                "Revocations propagate instantly to researchers and partners.",
+            },
+          },
+        },
         empty: {
           title: "No contribution campaigns available",
           description:
@@ -2877,6 +2964,20 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
               "The assistant can draft questions for the research coordinator.",
           },
         },
+        cohortMatches: {
+          title: "Cohort matches",
+          description:
+            "Nightly automation compares cohort filters against your latest records. Review the matches below before granting consent.",
+          empty:
+            "No cohort matches yet. Upload new records or check back after the next refresh.",
+          table: {
+            campaign: "Campaign",
+            reason: "Reason",
+            matchedAt: "Matched",
+          },
+          unknownCampaign: "Unknown campaign",
+          reasonFallback: "Meets cohort criteria",
+        },
         campaigns: {
           title: "Campaigns",
           description:
@@ -2889,10 +2990,28 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
           title: "Consent cockpit",
           description:
             "Grant, review, or revoke access for the selected campaign. Changes take effect immediately.",
+          toggleLabel:
+            "Allow Polaris to share anonymized data for this campaign.",
+          toggleHelper:
+            "You can revoke consent instantly. Revoking stops future exports and cancels pending payouts.",
+          emptyState: "Select a campaign to manage consent and review payouts.",
           status: {
             pending: "Pending review",
             active: "Active consent",
             revoked: "Revoked",
+          },
+          revocationDialog: {
+            title: "Revoke consent",
+            description:
+              "Tell us why you are revoking consent. We record this alongside the payout and export history for compliance.",
+            reasonLabel: "Reason (optional)",
+            reasonPlaceholder: "Share the reason for revoking consent…",
+            recentReferences: "Recent payout references",
+            noReferences:
+              "No payout references yet. You can still revoke instantly—changes apply immediately.",
+            cancel: "Cancel",
+            submit: "Revoke consent",
+            submitting: "Revoking…",
           },
           rewardLedger: {
             title: "Reward ledger",
@@ -2909,15 +3028,29 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
             title: "Transparency timeline",
             empty:
               "No exports have been performed yet. Once data is shared, you’ll see records with payment references.",
+            caption: "Export history for the selected campaign",
             table: {
               exported: "Exported",
               dataTypes: "Data types",
               records: "Records",
               paymentStatus: "Payment status",
+              reference: "Reference",
+              download: "Download",
+            },
+            actions: {
+              generate: "Generate export",
+              generating: "Generating…",
+              download: "Download",
+              downloadAria: "Download {format} export",
+              expired: "Link expired",
+              unavailable: "Not available yet",
+              expiresLabel: "Link expires {date}",
             },
           },
           batches: {
             title: "Payment batches",
+            description:
+              "Payments flow through the Polaris payments queue. You can review the latest batches below.",
             caption: "Recent payment batches submitted for marketplace payouts",
             table: {
               batch: "Batch",
@@ -2926,6 +3059,15 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
               submitted: "Submitted",
               status: "Status",
             },
+          },
+          payoutReferences: {
+            title: "Recent payout references",
+            description:
+              "Export receipts with references appear here after batches reconcile.",
+            copied: "Reference copied to clipboard.",
+            copiedBadge: "Copied",
+            copyLabel: "Copy payout reference {reference}",
+            copyError: "We couldn't copy that reference. Try again.",
           },
         },
         tips: {
@@ -4472,6 +4614,20 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
             toastDescription:
               "The assistant can draft questions for the research coordinator.",
           },
+        },
+        cohortMatches: {
+          title: "Cohort matches",
+          description:
+            "Nightly automation compares cohort filters against your latest records. Review the matches below before granting consent.",
+          empty:
+            "No cohort matches yet. Upload new records or check back after the next refresh.",
+          table: {
+            campaign: "Campaign",
+            reason: "Reason",
+            matchedAt: "Matched",
+          },
+          unknownCampaign: "Unknown campaign",
+          reasonFallback: "Meets cohort criteria",
         },
         campaigns: {
           title: "Campaigns",
@@ -6124,6 +6280,20 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
             toastDescription:
               "The assistant can draft questions for the research coordinator.",
           },
+        },
+        cohortMatches: {
+          title: "Cohort matches",
+          description:
+            "Nightly automation compares cohort filters against your latest records. Review the matches below before granting consent.",
+          empty:
+            "No cohort matches yet. Upload new records or check back after the next refresh.",
+          table: {
+            campaign: "Campaign",
+            reason: "Reason",
+            matchedAt: "Matched",
+          },
+          unknownCampaign: "Unknown campaign",
+          reasonFallback: "Meets cohort criteria",
         },
         campaigns: {
           title: "Campaigns",
@@ -7781,6 +7951,20 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
               "The assistant can draft questions for the research coordinator.",
           },
         },
+        cohortMatches: {
+          title: "Cohort matches",
+          description:
+            "Nightly automation compares cohort filters against your latest records. Review the matches below before granting consent.",
+          empty:
+            "No cohort matches yet. Upload new records or check back after the next refresh.",
+          table: {
+            campaign: "Campaign",
+            reason: "Reason",
+            matchedAt: "Matched",
+          },
+          unknownCampaign: "Unknown campaign",
+          reasonFallback: "Meets cohort criteria",
+        },
         campaigns: {
           title: "Campaigns",
           description:
@@ -9418,6 +9602,20 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
               "The assistant can draft questions for the research coordinator.",
           },
         },
+        cohortMatches: {
+          title: "Cohort matches",
+          description:
+            "Nightly automation compares cohort filters against your latest records. Review the matches below before granting consent.",
+          empty:
+            "No cohort matches yet. Upload new records or check back after the next refresh.",
+          table: {
+            campaign: "Campaign",
+            reason: "Reason",
+            matchedAt: "Matched",
+          },
+          unknownCampaign: "Unknown campaign",
+          reasonFallback: "Meets cohort criteria",
+        },
         campaigns: {
           title: "Campaigns",
           description:
@@ -10969,6 +11167,20 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
             toastDescription:
               "The assistant can draft questions for the research coordinator.",
           },
+        },
+        cohortMatches: {
+          title: "Cohort matches",
+          description:
+            "Nightly automation compares cohort filters against your latest records. Review the matches below before granting consent.",
+          empty:
+            "No cohort matches yet. Upload new records or check back after the next refresh.",
+          table: {
+            campaign: "Campaign",
+            reason: "Reason",
+            matchedAt: "Matched",
+          },
+          unknownCampaign: "Unknown campaign",
+          reasonFallback: "Meets cohort criteria",
         },
         campaigns: {
           title: "Campaigns",
@@ -12525,6 +12737,20 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
               "The assistant can draft questions for the research coordinator.",
           },
         },
+        cohortMatches: {
+          title: "Cohort matches",
+          description:
+            "Nightly automation compares cohort filters against your latest records. Review the matches below before granting consent.",
+          empty:
+            "No cohort matches yet. Upload new records or check back after the next refresh.",
+          table: {
+            campaign: "Campaign",
+            reason: "Reason",
+            matchedAt: "Matched",
+          },
+          unknownCampaign: "Unknown campaign",
+          reasonFallback: "Meets cohort criteria",
+        },
         campaigns: {
           title: "Campaigns",
           description:
@@ -14026,6 +14252,20 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
               "The assistant can draft questions for the research coordinator.",
           },
         },
+        cohortMatches: {
+          title: "Cohort matches",
+          description:
+            "Nightly automation compares cohort filters against your latest records. Review the matches below before granting consent.",
+          empty:
+            "No cohort matches yet. Upload new records or check back after the next refresh.",
+          table: {
+            campaign: "Campaign",
+            reason: "Reason",
+            matchedAt: "Matched",
+          },
+          unknownCampaign: "Unknown campaign",
+          reasonFallback: "Meets cohort criteria",
+        },
         campaigns: {
           title: "Campaigns",
           description:
@@ -15493,6 +15733,20 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
               "The assistant can draft questions for the research coordinator.",
           },
         },
+        cohortMatches: {
+          title: "Cohort matches",
+          description:
+            "Nightly automation compares cohort filters against your latest records. Review the matches below before granting consent.",
+          empty:
+            "No cohort matches yet. Upload new records or check back after the next refresh.",
+          table: {
+            campaign: "Campaign",
+            reason: "Reason",
+            matchedAt: "Matched",
+          },
+          unknownCampaign: "Unknown campaign",
+          reasonFallback: "Meets cohort criteria",
+        },
         campaigns: {
           title: "Campaigns",
           description:
@@ -16854,6 +17108,20 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
               "The assistant can draft questions for the research coordinator.",
           },
         },
+        cohortMatches: {
+          title: "Cohort matches",
+          description:
+            "Nightly automation compares cohort filters against your latest records. Review the matches below before granting consent.",
+          empty:
+            "No cohort matches yet. Upload new records or check back after the next refresh.",
+          table: {
+            campaign: "Campaign",
+            reason: "Reason",
+            matchedAt: "Matched",
+          },
+          unknownCampaign: "Unknown campaign",
+          reasonFallback: "Meets cohort criteria",
+        },
         campaigns: {
           title: "Campaigns",
           description:
@@ -18198,6 +18466,20 @@ export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
             toastDescription:
               "The assistant can draft questions for the research coordinator.",
           },
+        },
+        cohortMatches: {
+          title: "Cohort matches",
+          description:
+            "Nightly automation compares cohort filters against your latest records. Review the matches below before granting consent.",
+          empty:
+            "No cohort matches yet. Upload new records or check back after the next refresh.",
+          table: {
+            campaign: "Campaign",
+            reason: "Reason",
+            matchedAt: "Matched",
+          },
+          unknownCampaign: "Unknown campaign",
+          reasonFallback: "Meets cohort criteria",
         },
         campaigns: {
           title: "Campaigns",

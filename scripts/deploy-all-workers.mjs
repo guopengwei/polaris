@@ -35,6 +35,9 @@ function findWranglerConfigs() {
     "wrangler.payments.jsonc",
     "wrangler.notifications.jsonc",
     "wrangler.trials.jsonc",
+    "wrangler.payouts.jsonc",
+    "wrangler.cohorts.jsonc",
+    "wrangler.exports.jsonc",
 
     // Phase 4: Analytics workers (independent)
     "wrangler.analytics-cost.jsonc",
