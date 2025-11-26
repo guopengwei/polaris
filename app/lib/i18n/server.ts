@@ -55,11 +55,47 @@ export function serializeLanguage(language: LanguageCode) {
   return languageCookie.serialize({ language });
 }
 
+const LOCALE_ALIASES: Record<string, LanguageCode> = {
+  zh: "zh",
+  "zh-cn": "zh",
+  "zh-hans": "zh",
+  "zh-sg": "zh",
+  "zh-hant": "zh-Hant",
+  "zh-tw": "zh-Hant",
+  "zh-hk": "zh-Hant",
+  "zh-mo": "zh-Hant",
+};
+
+function expandLocaleCandidate(locale: string): string[] {
+  const normalized = locale.toLowerCase();
+  const candidates = new Set<string>();
+
+  const alias = LOCALE_ALIASES[normalized];
+  candidates.add(alias ?? normalized);
+
+  if (normalized.includes("-")) {
+    const [base] = normalized.split("-");
+    const baseAlias = base ? (LOCALE_ALIASES[base] ?? base) : undefined;
+    if (baseAlias) {
+      candidates.add(baseAlias);
+    }
+  }
+
+  return [...candidates].filter(Boolean);
+}
+
 function parseAcceptLanguage(header: string) {
+  const seen = new Set<string>();
   return header
     .split(",")
     .map((value) => value.split(";")[0]?.trim())
     .filter((value): value is string => Boolean(value))
-    .map((locale) => locale.split("-")[0]?.toLowerCase())
-    .filter((locale): locale is string => Boolean(locale));
+    .flatMap(expandLocaleCandidate)
+    .filter((locale): locale is string => {
+      if (!locale || seen.has(locale)) {
+        return false;
+      }
+      seen.add(locale);
+      return true;
+    });
 }

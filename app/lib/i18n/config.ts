@@ -2,10 +2,17 @@ import type { LanguageCode, LanguageDirection } from "./types";
 
 export const SUPPORTED_LANGUAGES = [
   { code: "en", label: "English", nativeName: "English", direction: "ltr" },
+  { code: "es", label: "Spanish", nativeName: "Español", direction: "ltr" },
   {
     code: "zh",
     label: "Chinese (Simplified)",
     nativeName: "中文",
+    direction: "ltr",
+  },
+  {
+    code: "zh-Hant",
+    label: "Chinese (Traditional)",
+    nativeName: "繁體中文",
     direction: "ltr",
   },
   { code: "fr", label: "French", nativeName: "Français", direction: "ltr" },

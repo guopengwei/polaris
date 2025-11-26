@@ -28,6 +28,7 @@ export interface GeminiPromptConfig {
   readonly namespace: string;
   readonly prompt: string;
   readonly context?: string;
+  readonly language?: string; // Target language for response (e.g., "en", "es", "fr")
   readonly metadata?: Record<string, unknown>;
   readonly ttlSeconds?: number;
   readonly temperature?: number;
@@ -92,6 +93,7 @@ export class GeminiAdapter {
       model,
       config.prompt,
       config.context ?? "",
+      config.language ?? "en",
       config.metadata ?? {},
     ]);
     const cacheHit = await this.cache.read(config.namespace, fingerprint);
@@ -115,6 +117,7 @@ export class GeminiAdapter {
         metadata: {
           model,
           fingerprint,
+          language: config.language ?? "en",
           promptMetadata: config.metadata ?? {},
           cachedAt: new Date().toISOString(),
         },
@@ -181,10 +184,17 @@ export class GeminiAdapter {
   ): Promise<GeminiResult> {
     const startedAt = Date.now();
 
+    // Build enhanced prompt with language instruction
+    const language = config.language ?? "en";
+    const languageInstruction = this.buildLanguageInstruction(language);
+    const enhancedPrompt = languageInstruction
+      ? `${languageInstruction}\n\n${config.prompt}`
+      : config.prompt;
+
     try {
       const response = await this.client.models.generateContent({
         model,
-        contents: config.prompt,
+        contents: enhancedPrompt,
         ...(config.context && { systemInstruction: config.context }),
         config: {
           temperature: config.temperature ?? 0.35,
@@ -207,6 +217,7 @@ export class GeminiAdapter {
         model,
         durationMs: elapsedMs,
         fingerprint,
+        language,
       });
 
       return {
@@ -217,6 +228,7 @@ export class GeminiAdapter {
         metadata: {
           promptMetadata: config.metadata ?? {},
           durationMs: elapsedMs,
+          language,
         },
       };
     } catch (error) {
@@ -239,6 +251,26 @@ export class GeminiAdapter {
         cause: error,
       });
     }
+  }
+
+  private buildLanguageInstruction(language: string): string {
+    const instructions: Record<string, string> = {
+      en: "Please respond in English.",
+      es: "Por favor responde en español.",
+      fr: "Veuillez répondre en français.",
+      de: "Bitte antworten Sie auf Deutsch.",
+      zh: "请用中文回复。",
+      "zh-Hant": "請用中文回覆。",
+      ja: "日本語で回答してください。",
+      ko: "한국어로 답변해 주세요.",
+      id: "Silakan balas dalam bahasa Indonesia.",
+      ms: "Sila jawab dalam bahasa Melayu.",
+      th: "กรุณาตอบเป็นภาษาไทย",
+      vi: "Vui lòng trả lời bằng tiếng Việt.",
+      ar: "الرجاء الرد باللغة العربية.",
+    };
+
+    return instructions[language] ?? (instructions.en as string);
   }
 
   private computeBackoff(attempt: number): number {

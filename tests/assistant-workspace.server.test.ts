@@ -85,6 +85,25 @@ describe("assistant workspace services", () => {
     );
   });
 
+  it("honors the requested language when composing the welcome message", async () => {
+    const { db } = context;
+    const patientId = await seedUser();
+
+    await createAssistantSessionRecord(patientId, { language: "es" });
+
+    const [message] = await db
+      .select()
+      .from(assistantMessages)
+      .where(eq(assistantMessages.patientId, patientId))
+      .limit(1);
+
+    expect(message?.content).toContain("Por favor responde en español.");
+    const metadata = message?.metadata
+      ? (JSON.parse(message.metadata) as Record<string, unknown>)
+      : null;
+    expect(metadata?.language).toBe("es");
+  });
+
   it("generates contextual prompt suggestions for flagged biomarkers", () => {
     const context: AssistantWorkspaceContext = {
       documents: [],

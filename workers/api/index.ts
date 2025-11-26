@@ -562,6 +562,7 @@ async function handleAggregateAssistant(context: ApiContext) {
     priority: payload.priority,
     traceId: context.traceId,
     documentIds: payload.documentIds,
+    language: "en", // Default to English for API worker
     payload: {
       metadata: payload.metadata ?? {},
     },

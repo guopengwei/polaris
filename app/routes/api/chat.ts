@@ -6,6 +6,7 @@ import { buildRoleAwareSystemPrompt } from "~/lib/assistant/prompts";
 import { estimateTokenUsage } from "~/lib/assistant/token-estimator";
 import { isPatientRole } from "~/lib/constants/roles";
 import { env } from "~/lib/env.server";
+import { resolveRequestLanguage } from "~/lib/i18n/server";
 import {
   createAssistantMessage,
   fetchAssistantContext,
@@ -32,6 +33,10 @@ export async function action({
   if (!isPatientRole(user.role)) {
     return data({ error: "Unauthorized" }, { status: 403 });
   }
+
+  // Extract user's language preference from cookie
+  const languageResolution = await resolveRequestLanguage(request);
+  const language = languageResolution.language;
 
   try {
     const body: unknown = await request.json();
@@ -66,8 +71,13 @@ export async function action({
     // Fetch patient context for the AI
     const context = await fetchAssistantContext(user.id);
 
-    // Build system prompt with patient context
-    const systemPrompt = buildRoleAwareSystemPrompt(user.role, user.name);
+    // Build system prompt with patient context and language
+    const systemPrompt = buildRoleAwareSystemPrompt(
+      user.role,
+      user.name,
+      undefined,
+      language,
+    );
 
     // Add context information to the system prompt
     const contextPrompt = buildContextPrompt(context);
@@ -88,7 +98,10 @@ export async function action({
       patientId: user.id,
       role: "user",
       content: userMessageContent,
-      metadata: JSON.stringify({ source: "workspace-ai-sdk" }),
+      metadata: JSON.stringify({
+        source: "workspace-ai-sdk",
+        language,
+      }),
       createdAt: new Date(),
     });
 
@@ -115,6 +128,7 @@ export async function action({
             source: "workspace-ai-sdk",
             model: env.GEMINI_MODEL,
             usage,
+            language,
           }),
           tokenCount: usage.totalTokens,
           createdAt: new Date(),

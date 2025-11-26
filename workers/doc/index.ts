@@ -734,6 +734,7 @@ async function enqueueAiFollowUp(
     priority: taskPriority,
     documentIds: [message.documentId],
     traceId: message.traceId,
+    language: "en", // Default to English for document processing
     metadata: {
       sourceJobId: message.jobId,
       chunkCount: manifest.length,

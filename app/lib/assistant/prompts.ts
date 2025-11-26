@@ -17,6 +17,144 @@ export type PromptTemplate = {
 };
 
 /**
+ * Language-specific prompt templates.
+ * Maps language codes to translated prompts while keeping clinical terms in English.
+ */
+type MultilingualPrompts = {
+  [K in string]: {
+    languageInstruction: string;
+    pleaseRespondIn: string;
+    educationalDisclaimer: string;
+    consultProviderDisclaimer: string;
+  };
+};
+
+/**
+ * Multilingual prompt texts.
+ * Clinical terms remain in English across all languages for consistency.
+ */
+const MULTILINGUAL_PROMPTS: MultilingualPrompts = {
+  en: {
+    languageInstruction: "",
+    pleaseRespondIn: "",
+    educationalDisclaimer:
+      "This information is for educational purposes only and doesn't replace professional medical advice.",
+    consultProviderDisclaimer:
+      "Always consult your healthcare provider for medical decisions.",
+  },
+  es: {
+    languageInstruction: "Por favor responde en español.",
+    pleaseRespondIn: "Por favor responde en español.",
+    educationalDisclaimer:
+      "Esta información es solo para fines educativos y no reemplaza el consejo médico profesional.",
+    consultProviderDisclaimer:
+      "Siempre consulte a su proveedor de atención médica para decisiones médicas.",
+  },
+  fr: {
+    languageInstruction: "Veuillez répondre en français.",
+    pleaseRespondIn: "Veuillez répondre en français.",
+    educationalDisclaimer:
+      "Ces informations sont à des fins éducatives uniquement et ne remplacent pas les conseils médicaux professionnels.",
+    consultProviderDisclaimer:
+      "Consultez toujours votre professionnel de santé pour les décisions médicales.",
+  },
+  de: {
+    languageInstruction: "Bitte antworten Sie auf Deutsch.",
+    pleaseRespondIn: "Bitte antworten Sie auf Deutsch.",
+    educationalDisclaimer:
+      "Diese Informationen dienen nur Bildungszwecken und ersetzen keine professionellen medizinischen Ratschläge.",
+    consultProviderDisclaimer:
+      "Konsultieren Sie immer Ihren Gesundheitsdienstleister für medizinische Entscheidungen.",
+  },
+  zh: {
+    languageInstruction: "请用中文回复。",
+    pleaseRespondIn: "请用中文回复。",
+    educationalDisclaimer: "此信息仅供教育目的，不能替代专业医疗建议。",
+    consultProviderDisclaimer: "在做医疗决定时，请务必咨询您的医疗服务提供者。",
+  },
+  "zh-Hant": {
+    languageInstruction: "請用中文回覆。",
+    pleaseRespondIn: "請用中文回覆。",
+    educationalDisclaimer: "此資訊僅供教育目的，不能替代專業醫療建議。",
+    consultProviderDisclaimer: "在做醫療決定時，請務必諮詢您的醫療服務提供者。",
+  },
+  ja: {
+    languageInstruction: "日本語で回答してください。",
+    pleaseRespondIn: "日本語で回答してください。",
+    educationalDisclaimer:
+      "この情報は教育目的のみであり、専門的な医学的アドバイスに代わるものではありません。",
+    consultProviderDisclaimer:
+      "医療上の決定については、必ず医療提供者にご相談ください。",
+  },
+  ko: {
+    languageInstruction: "한국어로 답변해 주세요.",
+    pleaseRespondIn: "한국어로 답변해 주세요.",
+    educationalDisclaimer:
+      "이 정보는 교육 목적일 뿐이며 전문적인 의료 조언을 대체할 수 없습니다.",
+    consultProviderDisclaimer:
+      "의료 결정에 대해서는 항상 의료 서비스 제공자와 상담하십시오.",
+  },
+  id: {
+    languageInstruction: "Silakan balas dalam bahasa Indonesia.",
+    pleaseRespondIn: "Silakan balas dalam bahasa Indonesia.",
+    educationalDisclaimer:
+      "Informasi ini hanya untuk tujuan pendidikan dan tidak menggantikan saran medis profesional.",
+    consultProviderDisclaimer:
+      "Selalu berkonsultasi dengan penyedia layanan kesehatan Anda untuk keputusan medis.",
+  },
+  ms: {
+    languageInstruction: "Sila jawab dalam bahasa Melayu.",
+    pleaseRespondIn: "Sila jawab dalam bahasa Melayu.",
+    educationalDisclaimer:
+      "Maklumat ini hanya untuk tujuan pendidikan dan tidak menggantikan nasihat perubatan profesional.",
+    consultProviderDisclaimer:
+      "Sentiasa berunding dengan penyedia penjagaan kesihatan anda untuk keputusan perubatan.",
+  },
+  th: {
+    languageInstruction: "กรุณาตอบเป็นภาษาไทย",
+    pleaseRespondIn: "กรุณาตอบเป็นภาษาไทย",
+    educationalDisclaimer:
+      "ข้อมูลนี้มีไว้เพื่อการศึกษาเท่านั้นและไม่สามารถแทนที่คำแนะนำทางการแพทย์แบบมืออาชีพได้",
+    consultProviderDisclaimer:
+      "ปรึกษาผู้ให้บริการด้านสุขภาพของคุณเสมอสำหรับการตัดสินใจทางการแพทย์",
+  },
+  vi: {
+    languageInstruction: "Vui lòng trả lời bằng tiếng Việt.",
+    pleaseRespondIn: "Vui lòng trả lời bằng tiếng Việt.",
+    educationalDisclaimer:
+      "Thông tin này chỉ dành cho mục đích giáo dục và không thay thế lời khuyên y tế chuyên nghiệp.",
+    consultProviderDisclaimer:
+      "Luôn tham khảo nhà cung cấp dịch vụ chăm sóc sức khỏe của bạn để đưa ra quyết định y tế.",
+  },
+  ar: {
+    languageInstruction: "الرجاء الرد باللغة العربية.",
+    pleaseRespondIn: "الرجاء الرد باللغة العربية.",
+    educationalDisclaimer:
+      "هذه المعلومات لأغراض تعليمية فقط ولا تح replace المشورة الطبية المهنية.",
+    consultProviderDisclaimer:
+      "استشر دائماً مقدم الرعاية الصحية الخاص بك لاتخاذ القرارات الطبية.",
+  },
+};
+
+/**
+ * Get multilingual prompt texts for a given language.
+ * Falls back to English if language not supported.
+ */
+export function getMultilingualPrompts(language: string): {
+  languageInstruction: string;
+  pleaseRespondIn: string;
+  educationalDisclaimer: string;
+  consultProviderDisclaimer: string;
+} {
+  const prompts = MULTILINGUAL_PROMPTS[language];
+  if (prompts) {
+    return prompts;
+  }
+  // biome-ignore lint/style/noNonNullAssertion: en key is guaranteed to exist
+  return MULTILINGUAL_PROMPTS.en!;
+}
+
+/**
  * Patient-facing prompt template.
  * - Empathetic and supportive tone
  * - Focuses on empowerment and self-advocacy
@@ -163,55 +301,91 @@ What would you like to review? (last updated {date})`,
 };
 
 /**
- * Get the appropriate prompt template for a given user role.
+ * Get the appropriate prompt template for a given user role and language.
  */
-export function getPromptTemplate(role: UserRole): PromptTemplate {
+export function getPromptTemplate(
+  role: UserRole,
+  language = "en",
+): PromptTemplate {
   const persona = getRolePersona(role);
+  const langPrompts = getMultilingualPrompts(language);
+
+  // Base templates
+  const patientTemplate = { ...PATIENT_PROMPT_TEMPLATE };
+  const caregiverTemplate = { ...CAREGIVER_PROMPT_TEMPLATE };
+  const adminTemplate = { ...ADMIN_PROMPT_TEMPLATE };
+
+  // Update disclaimers with language-specific versions
+  if (language !== "en") {
+    patientTemplate.disclaimers = [
+      langPrompts.educationalDisclaimer,
+      langPrompts.consultProviderDisclaimer,
+    ];
+    caregiverTemplate.disclaimers = [
+      "This analysis is based on available data and doesn't replace clinical assessment.",
+      langPrompts.consultProviderDisclaimer,
+      "Respect patient privacy and only access authorized information.",
+    ];
+  }
 
   switch (persona) {
     case "patient":
-      return PATIENT_PROMPT_TEMPLATE;
+      return patientTemplate;
     case "caregiver":
-      return CAREGIVER_PROMPT_TEMPLATE;
+      return caregiverTemplate;
     case "admin":
-      return ADMIN_PROMPT_TEMPLATE;
+      return adminTemplate;
     default:
-      return PATIENT_PROMPT_TEMPLATE;
+      return patientTemplate;
   }
 }
 
 /**
- * Generate a role-specific welcome message.
+ * Generate a role-specific welcome message with language support.
  */
 export function buildRoleAwareWelcomeMessage(
   role: UserRole,
   date: Date,
+  language = "en",
   patientName?: string,
 ): string {
-  const template = getPromptTemplate(role);
+  const template = getPromptTemplate(role, language);
+  const langPrompts = getMultilingualPrompts(language);
   const dateStr = date.toLocaleDateString("en-US", {
     month: "short",
     day: "numeric",
     year: "numeric",
   });
 
-  const message = template.welcomeMessage
+  let message = template.welcomeMessage
     .replace("{date}", dateStr)
     .replace("{patientName}", patientName || "your patient");
+
+  // Add language instruction if not English
+  if (language !== "en" && langPrompts.pleaseRespondIn) {
+    message += `\n\n${langPrompts.pleaseRespondIn}`;
+  }
 
   return message;
 }
 
 /**
- * Generate a role-specific system prompt with patient context.
+ * Generate a role-specific system prompt with patient context and language support.
  */
 export function buildRoleAwareSystemPrompt(
   role: UserRole,
   patientName?: string,
   caregiverRelationship?: string,
+  language = "en",
 ): string {
-  const template = getPromptTemplate(role);
+  const template = getPromptTemplate(role, language);
+  const langPrompts = getMultilingualPrompts(language);
   let prompt = template.systemPrompt;
+
+  // Add language instruction at the beginning
+  if (language !== "en" && langPrompts.languageInstruction) {
+    prompt = `${langPrompts.languageInstruction}\n\n${prompt}`;
+  }
 
   // Add patient context for caregiver role
   if (isCaregiverRole(role) && patientName) {
