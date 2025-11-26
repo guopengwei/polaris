@@ -1,14 +1,23 @@
 import { formatDistanceToNowStrict, parseISO } from "date-fns";
 import { CalendarClockIcon, CheckCircle2Icon, UsersIcon } from "lucide-react";
 import { useMemo } from "react";
-import { Link } from "react-router";
+import { data, Link } from "react-router";
 
 import { Badge } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "~/components/ui/card";
 import { Separator } from "~/components/ui/separator";
-import type { CaregiverRelationshipWithUsers } from "~/lib/services/caregiver-access.server";
-import type { MessageThreadWithParticipants } from "~/lib/services/messaging.server";
+import { isCaregiverRole } from "~/lib/constants/roles";
+import { useTranslations } from "~/lib/i18n/context";
+import {
+  type CaregiverRelationshipWithUsers,
+  getCaregiverPatients,
+} from "~/lib/services/caregiver-access.server";
+import {
+  getUserThreads,
+  type MessageThreadWithParticipants,
+} from "~/lib/services/messaging.server";
+import { requireUser } from "~/middlewares/auth-guard";
 import type { Route } from "./+types/caregiver";
 
 type LoaderData = {
@@ -21,8 +30,6 @@ type LoaderData = {
   threads: MessageThreadWithParticipants[];
 };
 
-import { useTranslations } from "~/lib/i18n/context";
-
 export const meta: Route.MetaFunction = () => [
   { title: "Caregiver Dashboard" },
 ];
@@ -33,6 +40,32 @@ export const handle = {
     to: "/dashboard/caregiver",
   }),
 };
+
+export async function loader({ request }: Route.LoaderArgs) {
+  const { user } = await requireUser(request.headers);
+
+  if (!isCaregiverRole(user.role)) {
+    throw new Response("Not Found", { status: 404 });
+  }
+
+  const [patients, threads] = await Promise.all([
+    getCaregiverPatients(user.id),
+    getUserThreads({
+      userId: user.id,
+      userRole: "caregiver",
+    }),
+  ]);
+
+  return data<LoaderData>({
+    caregiver: {
+      id: user.id,
+      name: user.name ?? user.email ?? "Caregiver",
+      email: user.email ?? "",
+    },
+    patients,
+    threads,
+  });
+}
 
 // ...
 
