@@ -366,6 +366,39 @@ export const ko: TranslationDictionary = {
     inviteSupportTeam: "지원팀 초대",
     getSecondOpinion: "2차 소견 요청",
     greeting: "안녕하세요, {preferredName}님!",
+    sidebar: {
+      patientHub: "환자 허브",
+      carePlanVersionTemplate: "케어 플랜 v{version}",
+      items: {
+        overview: "개요",
+        supportTeam: "지원팀",
+        documents: "문서 허브",
+        selfReports: "나의 기록",
+        todos: "할 일 목록",
+        timeline: "타임라인",
+        biomarkers: "바이오마커",
+        guidelines: "가이드라인",
+        deepSearch: "딥 서치",
+        trials: "임상 시험",
+        assistant: "어시스턴트",
+        marketplace: "R&D 기여",
+      },
+    },
+    sidebarCaregiver: {
+      supportHub: "지원팀 허브",
+      patientsCountTemplate: "환자 ({count}명)",
+      items: {
+        overview: "개요",
+        myPatients: "내 환자",
+        todos: "할 일 목록",
+        messages: "메시지",
+      },
+      roleCard: {
+        title: "지원팀 역할",
+        description:
+          "환자의 건강 데이터에 접근할 수 있으며 보안 메시지로 소통할 수 있습니다.",
+      },
+    },
     overview: {
       title: "대시보드",
       breadcrumb: "개요",

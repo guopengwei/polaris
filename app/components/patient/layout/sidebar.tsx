@@ -37,7 +37,8 @@ type NavItem = {
 };
 
 function useNavItems(): NavItem[] {
-  const t = useTranslations().dashboard.sidebar?.items;
+  const translations = useTranslations();
+  const t = translations.dashboard.sidebar?.items;
   return [
     {
       label: t?.overview ?? "Overview",
@@ -71,7 +72,7 @@ function useNavItems(): NavItem[] {
       icon: ScaleIcon,
     },
     {
-      label: "Second Opinion",
+      label: translations.dashboard.getSecondOpinion,
       to: "/dashboard/second-opinion",
       icon: StethoscopeIcon,
     },

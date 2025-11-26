@@ -15,11 +15,10 @@ import {
   ListTodoIcon,
   NotebookPenIcon,
 } from "lucide-react";
-import { type ReactNode, Suspense, useMemo } from "react";
+import { type ReactNode, Suspense } from "react";
 import { Await, data, href, Link, redirect } from "react-router";
 
 import { AiTipBadge } from "~/components/patient/ai-tip-badge";
-import { AssistantSummaryCard } from "~/components/patient/assistant-summary-card";
 import { WorkspaceActionCard } from "~/components/patient/workspace/workspace-action-card";
 import { Button } from "~/components/ui/button";
 import {
@@ -47,8 +46,6 @@ import {
   staggerContainer,
 } from "~/lib/motion/patterns";
 import {
-  composeBiomarkerSummary,
-  composeSelfReportSummary,
   formatBiomarkerDate,
   formatSelfReportRecordedDate,
 } from "~/lib/patient-insights/summaries";
@@ -139,10 +136,7 @@ function OverviewContent({ overview }: { overview: PatientOverviewData }) {
             <TodoPanel todos={todos} />
           </MotionListItem>
           <MotionListItem>
-            <BiomarkerPanel
-              biomarkers={biomarkerHighlights}
-              assistantSummary={assistantSummary}
-            />
+            <BiomarkerPanel biomarkers={biomarkerHighlights} />
           </MotionListItem>
         </StaggerGrid>
 
@@ -152,10 +146,7 @@ function OverviewContent({ overview }: { overview: PatientOverviewData }) {
           className="grid gap-6 lg:grid-cols-2"
         >
           <MotionListItem>
-            <SelfReportPanel
-              selfReports={selfReportHighlights}
-              assistantSummary={assistantSummary}
-            />
+            <SelfReportPanel selfReports={selfReportHighlights} />
           </MotionListItem>
         </StaggerGrid>
       </div>
@@ -502,51 +493,10 @@ function TodoPanel({ todos }: { todos: PatientOverviewData["todos"] }) {
 
 function BiomarkerPanel({
   biomarkers,
-
-  assistantSummary,
 }: {
   biomarkers: PatientOverviewData["biomarkerHighlights"];
-
-  assistantSummary: PatientOverviewData["assistantSummary"];
 }) {
   const t = useTranslations().dashboard.overview;
-
-  const summary = useMemo(
-    () => composeBiomarkerSummary(biomarkers),
-
-    [biomarkers],
-  );
-
-  const meta = useMemo(
-    () => [
-      {
-        label:
-          summary.trackedCount === 1 ? t.trackedBiomarker : t.trackedBiomarkers,
-
-        value: String(summary.trackedCount),
-      },
-
-      {
-        label: summary.flaggedCount === 1 ? t.flaggedValue : t.flaggedValues,
-
-        value: String(summary.flaggedCount),
-      },
-    ],
-
-    [
-      summary.flaggedCount,
-
-      summary.trackedCount,
-
-      t.flaggedValue,
-
-      t.flaggedValues,
-
-      t.trackedBiomarker,
-
-      t.trackedBiomarkers,
-    ],
-  );
 
   return (
     <Card className="h-full">
@@ -561,14 +511,6 @@ function BiomarkerPanel({
       </CardHeader>
 
       <CardContent className="space-y-4">
-        <AssistantSummaryCard
-          summary={summary.summary}
-          tone={summary.tone}
-          updatedAt={summary.updatedAt}
-          assistantActive={assistantSummary.activeSession}
-          meta={meta}
-        />
-
         {biomarkers.length === 0 ? (
           <CoachState
             title={t.trackFirstBiomarker}
@@ -623,70 +565,10 @@ function BiomarkerPanel({
 
 function SelfReportPanel({
   selfReports,
-
-  assistantSummary,
 }: {
   selfReports: PatientOverviewData["selfReportHighlights"];
-
-  assistantSummary: PatientOverviewData["assistantSummary"];
 }) {
   const t = useTranslations().dashboard.overview;
-
-  const summary = useMemo(
-    () => composeSelfReportSummary(selfReports),
-
-    [selfReports],
-  );
-
-  const meta = useMemo(() => {
-    const items: Array<{ label: string; value: string }> = [
-      {
-        label: summary.entriesCount === 1 ? t.entryLogged : t.entriesLogged,
-
-        value: String(summary.entriesCount),
-      },
-
-      {
-        label:
-          summary.categoriesCount === 1
-            ? t.categoryTracked
-            : t.categoriesTracked,
-
-        value: String(summary.categoriesCount),
-      },
-    ];
-
-    if (summary.highSeverityCount > 0) {
-      items.push({
-        label:
-          summary.highSeverityCount === 1
-            ? t.highSeverityNote
-            : t.highSeverityNotes,
-
-        value: String(summary.highSeverityCount),
-      });
-    }
-
-    return items;
-  }, [
-    summary.categoriesCount,
-
-    summary.entriesCount,
-
-    summary.highSeverityCount,
-
-    t.categoriesTracked,
-
-    t.categoryTracked,
-
-    t.entriesLogged,
-
-    t.entryLogged,
-
-    t.highSeverityNote,
-
-    t.highSeverityNotes,
-  ]);
 
   return (
     <Card className="h-full">
@@ -701,14 +583,6 @@ function SelfReportPanel({
       </CardHeader>
 
       <CardContent className="space-y-4">
-        <AssistantSummaryCard
-          summary={summary.summary}
-          tone={summary.tone}
-          updatedAt={summary.updatedAt}
-          assistantActive={assistantSummary.activeSession}
-          meta={meta}
-        />
-
         {selfReports.length === 0 ? (
           <CoachState
             title={t.captureHowYouFeel}
