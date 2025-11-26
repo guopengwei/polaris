@@ -27,6 +27,7 @@ export const aiQueueMessageSchema = z.object({
   priority: z.enum(["background", "interactive"]).default("interactive"),
   documentIds: z.array(z.string().min(8)).default([]),
   payload: z.record(z.unknown()).optional(),
+  language: z.string().optional().default("en"), // User's interface language
   traceId: z.string().min(8),
   queuedAt: z.number().int().nonnegative(),
   metadata: z.record(z.unknown()).optional(),

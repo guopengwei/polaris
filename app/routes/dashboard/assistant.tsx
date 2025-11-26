@@ -35,6 +35,7 @@ import {
 } from "~/components/ui/card";
 import { isPatientRole } from "~/lib/constants/roles";
 import { useTranslations } from "~/lib/i18n/context";
+import { resolveRequestLanguage } from "~/lib/i18n/server";
 import {
   type AssistantPromptSuggestion,
   type AssistantThreadSummary,
@@ -115,8 +116,11 @@ export async function loader({
   }
   const url = new URL(request.url);
   const requestedSessionId = url.searchParams.get("sessionId");
+  const { language } = await resolveRequestLanguage(request);
 
-  const ensuredSession = await ensureAssistantSession(user.id);
+  const ensuredSession = await ensureAssistantSession(user.id, {
+    language,
+  });
   const [threads, assistantContext] = await Promise.all([
     listAssistantThreads(user.id),
     fetchAssistantContext(user.id),
@@ -180,9 +184,12 @@ export async function action({
   }
   const formData = await request.formData();
   const intent = String(formData.get("_intent") ?? "");
+  const { language } = await resolveRequestLanguage(request);
 
   if (intent === "create-session") {
-    const session = await createAssistantSessionRecord(user.id);
+    const session = await createAssistantSessionRecord(user.id, {
+      language,
+    });
     return redirect(getAssistantSessionPath(session.id));
   }
 

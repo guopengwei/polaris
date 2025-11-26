@@ -44,6 +44,7 @@ describe("GeminiAdapter", () => {
           "gemini-2.5-flash",
           "Summarise document",
           "",
+          "en",
           { taskId: "task-1" },
         ]),
       ),

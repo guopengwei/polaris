@@ -155,6 +155,7 @@ describe("assistant role awareness", () => {
       const message = buildRoleAwareWelcomeMessage(
         DEFAULT_CAREGIVER_ROLE,
         new Date("2025-01-15"),
+        undefined,
         "John Doe",
       );
 
@@ -306,6 +307,31 @@ describe("assistant role awareness", () => {
       expect(metadata?.actorRole).toBe("caregiver");
       expect(metadata?.patientName).toBe("John Doe");
       expect(metadata?.caregiverRelationship).toBe("Spouse");
+    });
+
+    it("captures the user's language preference in welcome metadata", async () => {
+      const { patientId } = await seedPatientAndCaregiver();
+      const { db } = context;
+
+      await createAssistantSessionRecord(patientId, {
+        language: "es",
+      });
+
+      const welcomeMessage = await db.query.assistantMessages.findFirst({
+        where: (messages, { eq, and }) =>
+          and(
+            eq(messages.patientId, patientId),
+            eq(messages.role, "assistant"),
+          ),
+      });
+
+      expect(welcomeMessage?.content).toContain(
+        "Por favor responde en español.",
+      );
+      const metadata = welcomeMessage?.metadata
+        ? JSON.parse(welcomeMessage.metadata)
+        : null;
+      expect(metadata?.language).toBe("es");
     });
   });
 

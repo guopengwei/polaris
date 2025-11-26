@@ -311,6 +311,7 @@ async function processAiMessage(
       namespace: `document_summary/${message.patientId}`,
       prompt: prompt.prompt,
       context: SYSTEM_CONTEXT,
+      language: message.language,
       metadata: {
         ...prompt.metadata,
         patientId: message.patientId,

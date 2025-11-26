@@ -14,6 +14,7 @@ import {
   patientCaregivers,
   user,
 } from "~/lib/database/schema";
+import type { LanguageCode } from "~/lib/i18n/types";
 import {
   getPatientBiomarkers,
   getPatientDocuments,
@@ -164,6 +165,7 @@ export async function ensureAssistantSession(
   options?: {
     actorId?: string;
     actorRole?: "patient" | "caregiver";
+    language?: LanguageCode;
   },
 ): Promise<AssistantSessionRecord> {
   const actorRole = options?.actorRole || "patient";
@@ -193,6 +195,7 @@ export async function createAssistantSessionRecord(
   options?: {
     actorId?: string;
     actorRole?: "patient" | "caregiver";
+    language?: LanguageCode;
   },
 ): Promise<AssistantSessionRecord> {
   const now = new Date();
@@ -201,6 +204,7 @@ export async function createAssistantSessionRecord(
   // Determine session type based on actor role
   const actorRole = options?.actorRole || "patient";
   const sessionType = actorRole === "caregiver" ? "careteam" : "patient";
+  const language = options?.language ?? "en";
 
   await db.insert(assistantSessions).values({
     id: sessionId,
@@ -239,6 +243,7 @@ export async function createAssistantSessionRecord(
   const welcomeMessage = buildRoleAwareWelcomeMessage(
     mapCarePersonaToUserRole(actorRole),
     now,
+    language,
     patientName,
   );
 
@@ -254,6 +259,7 @@ export async function createAssistantSessionRecord(
       actorRole,
       patientName,
       caregiverRelationship,
+      language,
     }),
     createdAt: now,
   });
