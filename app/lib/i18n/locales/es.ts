@@ -1774,6 +1774,28 @@ export const es: TranslationDictionary = {
           "No pudimos guardar esa lectura de biomarcador. Inténtalo de nuevo.",
         invalid: "Por favor, revisa los campos resaltados.",
       },
+      categories: {
+        trendable: {
+          title: "Marcadores tumorales y analíticas",
+          description:
+            "Valores numéricos que podemos seguir en el tiempo frente a un rango de referencia.",
+        },
+        molecular: {
+          title: "Hallazgos moleculares y genómicos",
+          description:
+            "Hallazgos cualitativos como mutaciones, fusiones o marcadores IHQ.",
+        },
+        other: {
+          title: "Otros biomarcadores",
+          description: "Lecturas que no encajan en las categorías anteriores.",
+        },
+      },
+      historyDialog: {
+        titleTemplate: "Historial de {biomarker}",
+        descriptionTemplate: "Viendo {count} lectura(s) a lo largo del tiempo",
+        empty: "No hay datos disponibles",
+        close: "Cerrar",
+      },
     },
     settings: {
       menu: {

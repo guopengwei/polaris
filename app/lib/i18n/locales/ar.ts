@@ -1555,6 +1555,27 @@ export const ar: TranslationDictionary = {
         saveError: "تعذّر حفظ قراءة المؤشر الحيوي. يرجى المحاولة مرة أخرى.",
         invalid: "يرجى مراجعة الحقول المظللة ثم المحاولة من جديد.",
       },
+      categories: {
+        trendable: {
+          title: "الواسمات الورمية والاختبارات المخبرية",
+          description:
+            "قيم رقمية يمكننا تتبّعها مع مرور الوقت مقابل النطاق المرجعي.",
+        },
+        molecular: {
+          title: "النتائج الجزيئية والوراثية",
+          description: "نتائج نوعية مثل الطفرات، الاندماجات أو واسمات IHC.",
+        },
+        other: {
+          title: "مؤشرات حيوية أخرى",
+          description: "قراءات لا تنتمي إلى الفئات السابقة.",
+        },
+      },
+      historyDialog: {
+        titleTemplate: "سجل {biomarker}",
+        descriptionTemplate: "عرض {count} قراءة بمرور الوقت",
+        empty: "لا توجد بيانات متاحة",
+        close: "إغلاق",
+      },
     },
 
     settings: {

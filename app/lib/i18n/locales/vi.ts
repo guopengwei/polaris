@@ -942,6 +942,42 @@ export const vi: TranslationDictionary = {
       pageTitle: "Dòng thời gian sức khỏe",
       pageDescription:
         "Chế độ xem theo trình tự thời gian về hành trình sức khỏe của bạn, bao gồm các sự kiện chính, tài liệu và các mốc quan trọng.",
+      dateRange: {
+        all: "Toàn thời gian",
+        last3m: "3 tháng gần đây",
+        last6m: "6 tháng gần đây",
+        last1y: "1 năm gần đây",
+      },
+      dateAgo: {
+        today: "Hôm nay",
+        daysAgoTemplate: "{count} ngày trước",
+      },
+      moreEventsTemplate: "+{count} sự kiện nữa",
+      eventTypes: {
+        milestone: "Mốc quan trọng",
+        document: "Tài liệu",
+        biomarker: "Chỉ số sinh học",
+        appointment: "Cuộc hẹn",
+        treatment: "Điều trị",
+        alert: "Cảnh báo",
+        medication: "Thuốc",
+        diagnosis: "Chẩn đoán",
+        test: "Xét nghiệm",
+        scan: "Chụp chiếu",
+        consultation: "Tư vấn",
+        surgery: "Phẫu thuật",
+      },
+      status: {
+        completed: "Hoàn tất",
+        pending: "Đang chờ",
+        cancelled: "Đã hủy",
+        upcoming: "Sắp diễn ra",
+      },
+      severity: {
+        low: "Thấp",
+        medium: "Trung bình",
+        high: "Cao",
+      },
       filters: {
         label: "Lọc sự kiện",
         placeholder: "Lọc theo loại sự kiện",
@@ -1539,6 +1575,28 @@ export const vi: TranslationDictionary = {
         saved: "Đã lưu chỉ số sinh học.",
         saveError: "Không thể lưu chỉ số sinh học này. Vui lòng thử lại.",
         invalid: "Kiểm tra các trường được đánh dấu rồi thử lại.",
+      },
+      categories: {
+        trendable: {
+          title: "Dấu ấn khối u & xét nghiệm labo",
+          description:
+            "Giá trị định lượng có thể theo dõi theo thời gian so với khoảng tham chiếu.",
+        },
+        molecular: {
+          title: "Phát hiện phân tử & gen",
+          description:
+            "Các phát hiện định tính như đột biến, tái sắp xếp hoặc marker IHC.",
+        },
+        other: {
+          title: "Biomarker khác",
+          description: "Các kết quả không thuộc những nhóm trên.",
+        },
+      },
+      historyDialog: {
+        titleTemplate: "Lịch sử {biomarker}",
+        descriptionTemplate: "Đang hiển thị {count} lần đo theo thời gian",
+        empty: "Chưa có dữ liệu",
+        close: "Đóng",
       },
     },
 

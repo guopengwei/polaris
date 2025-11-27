@@ -1651,6 +1651,28 @@ export const id: TranslationDictionary = {
           "Kami tidak dapat menyimpan catatan biomarker tersebut. Silakan coba lagi.",
         invalid: "Periksa kolom yang disorot lalu coba lagi.",
       },
+      categories: {
+        trendable: {
+          title: "Penanda tumor & pemeriksaan laboratorium",
+          description:
+            "Nilai numerik yang dapat kami pantau dari waktu ke waktu terhadap rentang referensi.",
+        },
+        molecular: {
+          title: "Temuan molekuler & genomik",
+          description:
+            "Temuan kualitatif seperti mutasi, fusi, atau penanda IHK.",
+        },
+        other: {
+          title: "Biomarker lainnya",
+          description: "Catatan yang tidak masuk dalam kategori di atas.",
+        },
+      },
+      historyDialog: {
+        titleTemplate: "Riwayat {biomarker}",
+        descriptionTemplate: "Menampilkan {count} catatan seiring waktu",
+        empty: "Tidak ada data tersedia",
+        close: "Tutup",
+      },
     },
     settings: {
       menu: {

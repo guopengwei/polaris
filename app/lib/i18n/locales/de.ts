@@ -1731,6 +1731,28 @@ export const de: TranslationDictionary = {
         invalid:
           "Bitte prüfen Sie die markierten Felder und versuchen Sie es erneut.",
       },
+      categories: {
+        trendable: {
+          title: "Tumormarker & Laborwerte",
+          description:
+            "Numerische Werte, die wir im Zeitverlauf gegenüber einem Referenzbereich verfolgen können.",
+        },
+        molecular: {
+          title: "Molekulare & genomische Befunde",
+          description:
+            "Qualitative Befunde wie Mutationen, Fusionen oder IHC‑Marker.",
+        },
+        other: {
+          title: "Weitere Biomarker",
+          description: "Messwerte, die in keine der obigen Kategorien passen.",
+        },
+      },
+      historyDialog: {
+        titleTemplate: "{biomarker}-Verlauf",
+        descriptionTemplate: "{count} Messwert(e) im Zeitverlauf",
+        empty: "Keine Daten verfügbar",
+        close: "Schließen",
+      },
     },
 
     settings: {

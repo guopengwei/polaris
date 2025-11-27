@@ -1699,6 +1699,27 @@ export const ja: TranslationDictionary = {
           "バイオマーカーの記録を保存できませんでした。もう一度お試しください。",
         invalid: "ハイライトされた項目を確認し、もう一度お試しください。",
       },
+      categories: {
+        trendable: {
+          title: "腫瘍マーカー・検査値",
+          description:
+            "基準範囲と比較しながら経時的に推移を追える数値データです。",
+        },
+        molecular: {
+          title: "分子・ゲノム所見",
+          description: "変異や融合、IHC マーカーなどの質的な所見です。",
+        },
+        other: {
+          title: "その他のバイオマーカー",
+          description: "上記のカテゴリに当てはまらない測定値です。",
+        },
+      },
+      historyDialog: {
+        titleTemplate: "{biomarker} の履歴",
+        descriptionTemplate: "{count} 件の測定値の推移を表示しています",
+        empty: "利用可能なデータがありません",
+        close: "閉じる",
+      },
     },
     settings: {
       menu: {

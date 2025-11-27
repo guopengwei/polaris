@@ -1720,6 +1720,28 @@ export const en: TranslationDictionary = {
         saveError: "We couldn't save that biomarker reading. Try again.",
         invalid: "Please review the highlighted fields.",
       },
+      categories: {
+        trendable: {
+          title: "Tumor markers & labs",
+          description:
+            "Numeric values we can trend over time against a reference range.",
+        },
+        molecular: {
+          title: "Molecular & genomic findings",
+          description:
+            "Qualitative findings such as mutations, fusions, or IHC markers.",
+        },
+        other: {
+          title: "Other biomarkers",
+          description: "Readings that don’t fit the categories above.",
+        },
+      },
+      historyDialog: {
+        titleTemplate: "{biomarker} History",
+        descriptionTemplate: "Viewing {count} readings over time",
+        empty: "No data available",
+        close: "Close",
+      },
     },
 
     settings: {

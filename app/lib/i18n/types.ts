@@ -1050,6 +1050,17 @@ export type TranslationDictionary = {
         saveError: string;
         invalid: string;
       };
+      categories?: {
+        trendable: { title: string; description: string };
+        molecular: { title: string; description: string };
+        other: { title: string; description: string };
+      };
+      historyDialog?: {
+        titleTemplate: string; // includes {biomarker}
+        descriptionTemplate: string; // includes {count}
+        empty: string;
+        close: string;
+      };
     };
     // NOTE: guidelines definitions are declared below (after deepSearch) to avoid duplication
     settings?: {

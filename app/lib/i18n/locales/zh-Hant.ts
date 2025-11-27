@@ -1656,6 +1656,26 @@ export const zh_Hant: TranslationDictionary = {
         saveError: "無法儲存該生物標記讀數，請重試。",
         invalid: "請檢查標示的欄位。",
       },
+      categories: {
+        trendable: {
+          title: "腫瘤標記與實驗室數值",
+          description: "可隨時間追蹤，並與參考範圍比較的數值型指標。",
+        },
+        molecular: {
+          title: "分子與基因檢測結果",
+          description: "例如突變、融合或 IHC 標記等質性結果。",
+        },
+        other: {
+          title: "其他生物標記",
+          description: "不屬於上述類別的其他紀錄。",
+        },
+      },
+      historyDialog: {
+        titleTemplate: "{biomarker} 歷程",
+        descriptionTemplate: "顯示 {count} 筆紀錄的時間序列變化",
+        empty: "目前沒有可用資料",
+        close: "關閉",
+      },
     },
     settings: {
       menu: {
