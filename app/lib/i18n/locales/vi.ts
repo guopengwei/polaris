@@ -1310,6 +1310,42 @@ export const vi: TranslationDictionary = {
           'Phân tích này được tạo bằng định dạng cũ. Hãy bấm "Chạy lại phân tích" ở trên để tạo một báo cáo chiến lược toàn diện 360°, với các phần chi tiết về chẩn đoán, điều trị, an toàn và nhiều hơn nữa.',
         legacyBannerUpgradeButton: "Nâng cấp lên báo cáo toàn diện",
       },
+      progress: {
+        title: "Phân tích hướng dẫn",
+        stageLabel: "Tiến độ giai đoạn",
+        estimatedTime: "Thường mất khoảng 30-60 giây.",
+        takingLonger:
+          "Việc này đang mất nhiều thời gian hơn bình thường. Vui lòng đợi...",
+        canLeave:
+          "Vẫn đang xử lý. Bạn có thể rời khỏi trang này một cách an toàn.",
+        retryAttemptTemplate: "Thử lại lần {current} / {max}",
+        stages: {
+          queued: {
+            title: "Đang trong hàng chờ",
+            description: "Phân tích của bạn sẽ bắt đầu sớm...",
+          },
+          preparing: {
+            title: "Đang chuẩn bị",
+            description: "Đang tải bối cảnh bệnh nhân và hồ sơ y tế...",
+          },
+          analyzing: {
+            title: "Đang phân tích",
+            description: "Đang so sánh kế hoạch chăm sóc với hướng dẫn NCCN...",
+          },
+          completed: {
+            title: "Hoàn thành",
+            description: "Báo cáo chiến lược 360° của bạn đã sẵn sàng.",
+          },
+          failed: {
+            title: "Thất bại",
+            description: "Không thể hoàn thành phân tích. Vui lòng thử lại.",
+          },
+        },
+        errors: {
+          generic:
+            "Phân tích thất bại. Vui lòng thử lại hoặc liên hệ hỗ trợ nếu vấn đề tiếp tục.",
+        },
+      },
     },
     secondOpinionPage: {
       title: "Ý kiến thứ hai độc lập",

@@ -1331,6 +1331,40 @@ export const ja: TranslationDictionary = {
           "この分析は旧バージョンのフォーマットで作成されています。「分析を再実行」をクリックして、診断・治療・安全性などを網羅した 360 度の包括的な戦略レポートを生成してください。",
         legacyBannerUpgradeButton: "包括的レポートに更新",
       },
+      progress: {
+        title: "ガイドライン分析",
+        stageLabel: "段階の進捗",
+        estimatedTime: "通常30～60秒かかります。",
+        takingLonger: "通常より時間がかかっています。お待ちください...",
+        canLeave: "まだ処理中です。このページを安全に離れることができます。",
+        retryAttemptTemplate: "再試行 {current}/{max}",
+        stages: {
+          queued: {
+            title: "待機中",
+            description: "分析はまもなく開始されます...",
+          },
+          preparing: {
+            title: "準備中",
+            description: "患者の背景と医療記録を読み込んでいます...",
+          },
+          analyzing: {
+            title: "分析中",
+            description: "治療計画をNCCNガイドラインと比較しています...",
+          },
+          completed: {
+            title: "完了",
+            description: "360度戦略レポートの準備ができました。",
+          },
+          failed: {
+            title: "失敗",
+            description: "分析を完了できませんでした。もう一度お試しください。",
+          },
+        },
+        errors: {
+          generic:
+            "分析に失敗しました。もう一度お試しいただくか、問題が続く場合はサポートにお問い合わせください。",
+        },
+      },
     },
     secondOpinionPage: {
       title: "独立したセカンドオピニオン",

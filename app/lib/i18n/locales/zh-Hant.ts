@@ -1254,6 +1254,39 @@ export const zh_Hant: TranslationDictionary = {
           "此分析是以較舊的格式建立的。請點擊上方「重新執行分析」，產生一份完整的 360 度策略報告，內容包含診斷、治療、安全性等詳細段落。",
         legacyBannerUpgradeButton: "升級為完整報告",
       },
+      progress: {
+        title: "指南分析",
+        stageLabel: "階段進度",
+        estimatedTime: "通常需要 30-60 秒。",
+        takingLonger: "處理時間較長，請稍候…",
+        canLeave: "仍在處理中。您可以安全離開此頁面。",
+        retryAttemptTemplate: "重試第 {current} 次，共 {max} 次",
+        stages: {
+          queued: {
+            title: "已排入佇列",
+            description: "您的分析即將開始…",
+          },
+          preparing: {
+            title: "準備中",
+            description: "正在載入患者背景與醫療記錄…",
+          },
+          analyzing: {
+            title: "分析中",
+            description: "正在比較護理計劃與 NCCN 指南…",
+          },
+          completed: {
+            title: "完成",
+            description: "您的 360 度策略報告已準備就緒。",
+          },
+          failed: {
+            title: "失敗",
+            description: "無法完成分析。請重試。",
+          },
+        },
+        errors: {
+          generic: "分析失敗。請重試或聯繫支援團隊。",
+        },
+      },
     },
     secondOpinionPage: {
       title: "獨立第二診療意見",

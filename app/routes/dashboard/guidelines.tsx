@@ -22,6 +22,7 @@ import { ExecutiveSummaryTab } from "~/components/guideline/ExecutiveSummaryTab"
 import { HolisticCareTab } from "~/components/guideline/HolisticCareTab";
 import { ToxicityTab } from "~/components/guideline/ToxicityTab";
 import { TreatmentStrategyTab } from "~/components/guideline/TreatmentStrategyTab";
+import { GuidelineAnalysisProgressCard } from "~/components/patient/guideline/GuidelineAnalysisProgressCard";
 import { Button } from "~/components/ui/button";
 import {
   Card,
@@ -346,11 +347,28 @@ export default function GuidelinesPage() {
 
   useEffect(() => {
     if (pendingJobs.length === 0) return;
-    const interval = setInterval(() => {
+
+    // Calculate longest running job duration
+    const longestRunningJob = Math.max(
+      ...pendingJobs.map(
+        (job) => Date.now() - new Date(job.queuedAt).getTime(),
+      ),
+    );
+
+    // Adaptive polling: 2s → 4s → 8s based on job duration
+    const interval =
+      longestRunningJob < 30000
+        ? 2000
+        : longestRunningJob < 90000
+          ? 4000
+          : 8000;
+
+    const timer = setInterval(() => {
       revalidator.revalidate();
-    }, 4000);
-    return () => clearInterval(interval);
-  }, [pendingJobs.length, revalidator]);
+    }, interval);
+
+    return () => clearInterval(timer);
+  }, [pendingJobs, revalidator]);
 
   const directRecommendations =
     suggestionsFetcher.data?.success === true &&
@@ -711,9 +729,6 @@ function GuidelineAnalysisCard({
     [jobs, analysis.guidelineId],
   );
   const pendingAnalysisJob = isGuidelineJobPending(analysisJob);
-  const analysisJobStatus = analysisJob
-    ? formatGuidelineJobStatus(analysisJob)
-    : null;
 
   // Check if we have comprehensive report
   const hasComprehensiveReport =
@@ -722,24 +737,11 @@ function GuidelineAnalysisCard({
 
   return (
     <div className="space-y-6">
-      {pendingAnalysisJob && (
-        <div className="rounded-lg border border-blue-200 bg-blue-50 p-4 dark:border-blue-900 dark:bg-blue-950">
-          <div className="flex items-center gap-3">
-            <div className="flex size-8 items-center justify-center">
-              <div className="size-5 animate-spin rounded-full border-2 border-blue-600 border-t-transparent" />
-            </div>
-            <div>
-              <p className="font-medium text-sm">
-                {analysisCopy?.inProgressTitle ?? "Analysis in Progress"}
-              </p>
-              <p className="text-muted-foreground text-xs">
-                {analysisJobStatus ??
-                  analysisCopy?.inProgressDescriptionFallback ??
-                  "Processing your guideline analysis..."}
-              </p>
-            </div>
-          </div>
-        </div>
+      {pendingAnalysisJob && analysisJob && (
+        <GuidelineAnalysisProgressCard
+          job={analysisJob}
+          guidelineId={analysis.guidelineId}
+        />
       )}
 
       <Card>
@@ -930,14 +932,6 @@ function extractRecommendationResultsFromPayload(
   if (!payload || typeof payload !== "object") return [];
   const parsed = payload as { recommendations?: GuidelineRecommendation[] };
   return parsed.recommendations ?? [];
-}
-
-function formatGuidelineJobStatus(job: GuidelineJobView) {
-  if (job.status === "completed") return "Completed";
-  if (job.status === "failed") return "Failed";
-  if (job.status === "processing") return "Processing...";
-  if (job.status === "queued") return "Queued";
-  return job.status;
 }
 
 function formatRelative(date: string | Date | number | null | undefined) {

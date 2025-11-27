@@ -1287,6 +1287,44 @@ export const id: TranslationDictionary = {
           'Analisis ini dibuat dengan format lama. Klik "Jalankan ulang analisis" di atas untuk membuat laporan strategi komprehensif 360 derajat dengan bagian terperinci untuk diagnosis, pengobatan, keamanan, dan lainnya.',
         legacyBannerUpgradeButton: "Tingkatkan ke laporan komprehensif",
       },
+      progress: {
+        title: "Analisis Pedoman",
+        stageLabel: "Kemajuan tahap",
+        estimatedTime: "Ini biasanya memakan waktu 30-60 detik.",
+        takingLonger:
+          "Ini memakan waktu lebih lama dari biasanya. Mohon tunggu...",
+        canLeave:
+          "Masih memproses. Anda dapat meninggalkan halaman ini dengan aman.",
+        retryAttemptTemplate: "Percobaan ulang {current} dari {max}",
+        stages: {
+          queued: {
+            title: "Dalam antrean",
+            description: "Analisis Anda akan segera dimulai...",
+          },
+          preparing: {
+            title: "Mempersiapkan",
+            description: "Memuat konteks pasien dan catatan medis...",
+          },
+          analyzing: {
+            title: "Menganalisis",
+            description:
+              "Membandingkan rencana perawatan dengan pedoman NCCN...",
+          },
+          completed: {
+            title: "Selesai",
+            description: "Laporan strategi 360 derajat Anda sudah siap.",
+          },
+          failed: {
+            title: "Gagal",
+            description:
+              "Tidak dapat menyelesaikan analisis. Silakan coba lagi.",
+          },
+        },
+        errors: {
+          generic:
+            "Analisis gagal. Silakan coba lagi atau hubungi dukungan jika masalah terus berlanjut.",
+        },
+      },
     },
     secondOpinionPage: {
       title: "Pendapat kedua independen",

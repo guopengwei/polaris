@@ -1,7 +1,7 @@
 // Import comprehensive report types from worker
 import type { GuidelineAnalysisPayload } from "@workers/guideline/shared";
 import type { SecondOpinionPayload } from "@workers/second-opinion/shared";
-import { desc, eq } from "drizzle-orm";
+import { and, desc, eq } from "drizzle-orm";
 import { db } from "~/lib/database/db.server";
 import {
   guidelineAnalysisRuns,
@@ -51,6 +51,12 @@ export type GuidelineJobView = {
   contextHash: string | null;
   questionHash: string | null;
   status: "queued" | "processing" | "completed" | "failed";
+  currentStage:
+    | "initializing"
+    | "loading_context"
+    | "analyzing_compliance"
+    | "completed"
+    | null;
   attempts: number;
   maxAttempts: number;
   lastError: string | null;
@@ -114,26 +120,38 @@ export async function fetchGuidelineJobs(
   patientId: string,
 ): Promise<GuidelineJobView[]> {
   const rows = await db
-    .select()
+    .select({
+      job: guidelineJobs,
+      currentStage: guidelineAnalysisRuns.currentStage,
+    })
     .from(guidelineJobs)
+    .leftJoin(
+      guidelineAnalysisRuns,
+      and(
+        eq(guidelineJobs.patientId, guidelineAnalysisRuns.patientId),
+        eq(guidelineJobs.guidelineId, guidelineAnalysisRuns.guidelineId),
+        eq(guidelineJobs.contextHash, guidelineAnalysisRuns.contextHash),
+      ),
+    )
     .where(eq(guidelineJobs.patientId, patientId))
     .orderBy(desc(guidelineJobs.queuedAt))
     .limit(25);
   return rows.map((row) => ({
-    id: row.id,
-    type: row.type as GuidelineJobType,
-    guidelineId: row.guidelineId,
-    contextHash: row.contextHash,
-    questionHash: row.questionHash,
-    status: row.status as GuidelineJobView["status"],
-    attempts: row.attempts ?? 0,
-    maxAttempts: row.maxAttempts ?? 5,
-    lastError: row.lastError,
-    payload: safeParseJson<Record<string, unknown>>(row.payload),
-    result: safeParseJson(row.result),
-    queuedAt: toIsoString(row.queuedAt) ?? new Date().toISOString(),
-    startedAt: toIsoString(row.startedAt),
-    completedAt: toIsoString(row.completedAt),
+    id: row.job.id,
+    type: row.job.type as GuidelineJobType,
+    guidelineId: row.job.guidelineId,
+    contextHash: row.job.contextHash,
+    questionHash: row.job.questionHash,
+    status: row.job.status as GuidelineJobView["status"],
+    currentStage: row.currentStage as GuidelineJobView["currentStage"],
+    attempts: row.job.attempts ?? 0,
+    maxAttempts: row.job.maxAttempts ?? 5,
+    lastError: row.job.lastError,
+    payload: safeParseJson<Record<string, unknown>>(row.job.payload),
+    result: safeParseJson(row.job.result),
+    queuedAt: toIsoString(row.job.queuedAt) ?? new Date().toISOString(),
+    startedAt: toIsoString(row.job.startedAt),
+    completedAt: toIsoString(row.job.completedAt),
   }));
 }
 

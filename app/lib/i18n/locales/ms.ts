@@ -1267,6 +1267,43 @@ export const ms: TranslationDictionary = {
           'Analisis ini dibuat menggunakan format lama. Klik "Jalankan semula analisis" di atas untuk menjana laporan strategi menyeluruh 360° dengan bahagian terperinci untuk diagnosis, rawatan, keselamatan dan banyak lagi.',
         legacyBannerUpgradeButton: "Naik taraf ke laporan menyeluruh",
       },
+      progress: {
+        title: "Analisis Garis Panduan",
+        stageLabel: "Kemajuan peringkat",
+        estimatedTime: "Ini biasanya mengambil masa 30-60 saat.",
+        takingLonger:
+          "Ini mengambil masa lebih lama daripada biasa. Sila tunggu...",
+        canLeave:
+          "Masih diproses. Anda boleh meninggalkan halaman ini dengan selamat.",
+        retryAttemptTemplate: "Cubaan semula {current} daripada {max}",
+        stages: {
+          queued: {
+            title: "Dalam barisan gilir",
+            description: "Analisis anda akan bermula tidak lama lagi...",
+          },
+          preparing: {
+            title: "Menyediakan",
+            description: "Memuatkan konteks pesakit dan rekod perubatan...",
+          },
+          analyzing: {
+            title: "Menganalisis",
+            description:
+              "Membandingkan pelan penjagaan dengan garis panduan NCCN...",
+          },
+          completed: {
+            title: "Selesai",
+            description: "Laporan strategi 360° anda sudah sedia.",
+          },
+          failed: {
+            title: "Gagal",
+            description: "Tidak dapat melengkapkan analisis. Sila cuba lagi.",
+          },
+        },
+        errors: {
+          generic:
+            "Analisis gagal. Sila cuba lagi atau hubungi sokongan jika masalah berterusan.",
+        },
+      },
     },
     secondOpinionPage: {
       title: "Pendapat kedua bebas",

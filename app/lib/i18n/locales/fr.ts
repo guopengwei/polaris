@@ -1456,6 +1456,45 @@ export const fr: TranslationDictionary = {
           "Cette analyse a été créée avec un format plus ancien. Cliquez sur « Relancer l’analyse » ci‑dessus pour générer un rapport stratégique complet à 360°, avec des sections détaillées sur le diagnostic, le traitement, la sécurité et d’autres volets.",
         legacyBannerUpgradeButton: "Mettre à niveau vers un rapport complet",
       },
+      progress: {
+        title: "Analyse des directives",
+        stageLabel: "Progression de l'étape",
+        estimatedTime: "Cela prend généralement 30 à 60 secondes.",
+        takingLonger:
+          "Cela prend plus de temps que d'habitude. Veuillez patienter...",
+        canLeave:
+          "Traitement en cours. Vous pouvez quitter cette page en toute sécurité.",
+        retryAttemptTemplate: "Tentative {current} sur {max}",
+        stages: {
+          queued: {
+            title: "En file d'attente",
+            description: "Votre analyse démarrera sous peu...",
+          },
+          preparing: {
+            title: "Préparation",
+            description:
+              "Chargement du contexte patient et des dossiers médicaux...",
+          },
+          analyzing: {
+            title: "Analyse",
+            description:
+              "Comparaison du plan de soins avec les directives NCCN...",
+          },
+          completed: {
+            title: "Terminé",
+            description: "Votre rapport stratégique à 360° est prêt.",
+          },
+          failed: {
+            title: "Échec",
+            description:
+              "Impossible de terminer l'analyse. Veuillez réessayer.",
+          },
+        },
+        errors: {
+          generic:
+            "L'analyse a échoué. Veuillez réessayer ou contacter le support si cela persiste.",
+        },
+      },
     },
     secondOpinionPage: {
       title: "Deuxième avis indépendant",

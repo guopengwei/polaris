@@ -1288,6 +1288,40 @@ export const ko: TranslationDictionary = {
           '이 분석은 이전 형식으로 생성되었습니다. 위의 "분석 다시 실행"을 클릭하여 진단, 치료, 안전성 등 세부 섹션을 포함한 360도 종합 전략 보고서를 새로 생성하세요.',
         legacyBannerUpgradeButton: "종합 보고서로 업그레이드",
       },
+      progress: {
+        title: "가이드라인 분석",
+        stageLabel: "단계 진행률",
+        estimatedTime: "일반적으로 30-60초가 소요됩니다.",
+        takingLonger: "평소보다 오래 걸리고 있습니다. 기다려 주세요...",
+        canLeave: "아직 처리 중입니다. 이 페이지를 안전하게 나가셔도 됩니다.",
+        retryAttemptTemplate: "재시도 {current}/{max}",
+        stages: {
+          queued: {
+            title: "대기 중",
+            description: "분석이 곧 시작됩니다...",
+          },
+          preparing: {
+            title: "준비 중",
+            description: "환자 상황과 의료 기록을 불러오는 중...",
+          },
+          analyzing: {
+            title: "분석 중",
+            description: "치료 계획을 NCCN 가이드라인과 비교 중...",
+          },
+          completed: {
+            title: "완료",
+            description: "360도 전략 보고서가 준비되었습니다.",
+          },
+          failed: {
+            title: "실패",
+            description: "분석을 완료할 수 없습니다. 다시 시도해 주세요.",
+          },
+        },
+        errors: {
+          generic:
+            "분석에 실패했습니다. 다시 시도하거나 문제가 계속되면 지원팀에 문의하세요.",
+        },
+      },
     },
     secondOpinionPage: {
       title: "독립적인 2차 소견",
