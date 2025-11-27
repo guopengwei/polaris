@@ -538,6 +538,15 @@ export const es: TranslationDictionary = {
               "Los archivos están encriptados en reposo y nunca salen de tu región de Cloudflare.",
           },
         },
+        messages: {
+          invalidTypeTemplate: "{file} no es un tipo de archivo admitido.",
+          tooLargeTemplate: "{file} supera el límite de {size}MB.",
+          successTemplate: "{file} se cargó correctamente.",
+          unexpectedResponse: "Respuesta del servidor inesperada.",
+          uploadFailed:
+            "Error al cargar el archivo. Por favor, inténtalo de nuevo.",
+          unreachable: "No se pudo conectar con el servidor.",
+        },
       },
       detail: {
         metaTitle: "Documento",
@@ -671,6 +680,56 @@ export const es: TranslationDictionary = {
           "Acciones registradas y eventos de versión para este documento.",
         exportAudit: "Exportar auditoría (CSV)",
         noRevisions: "Aún no se han registrado eventos de revisión.",
+      },
+      list: {
+        error: {
+          title: "Se produjo un problema al cargar tus documentos.",
+          retryLabel: "Intentar de nuevo",
+        },
+        filters: {
+          all: "Todos",
+          pending: "Pendientes",
+          processing: "En proceso",
+          ready: "Listos",
+          failed: "Fallidos",
+          archived: "Archivados",
+        },
+        table: {
+          document: "Documento",
+          status: "Estado",
+          priority: "Prioridad",
+          uploaded: "Fecha de subida",
+          queueStatus: "Estado en cola",
+          summary: "Resumen",
+          aiStatus: "Estado de la IA",
+          queueStatusNoJobs: "No hay tareas pendientes",
+          queueStatusWaitingTemplate: "En espera de análisis desde {time}",
+          queueStatusNotAvailable: "n/d",
+          summaryAwaiting: "A la espera del resumen de IA",
+          aiInsight: "Insight de IA",
+          documentUntitled: "Documento sin título",
+          documentUnknownType: "Tipo desconocido",
+          mobileViewDetails: "Ver detalles",
+          mobileDownload: "Descargar",
+          mobileShowingTemplate: "Mostrando {count} documento(s)",
+        },
+        empty: {
+          message:
+            "Ningún documento coincide con el filtro actual. Prueba a seleccionar otro estado.",
+        },
+        rowActions: {
+          ariaLabel: "Abrir acciones del documento",
+          viewDetails: "Ver detalles",
+          downloadOriginal: "Descargar original",
+          delete: "Eliminar",
+          confirmTitle: "¿Eliminar documento?",
+          confirmDescription:
+            "Esta acción eliminará el documento y todos los datos asociados, incluidos eventos de la línea de tiempo, biomarcadores, insights de IA, anotaciones y resúmenes en caché. Esta acción no se puede deshacer.",
+          confirmCancel: "Cancelar",
+          confirmDelete: "Eliminar",
+          confirmDeleting: "Eliminando…",
+          toastDeleted: "Documento eliminado.",
+        },
       },
     },
     assistant: {
@@ -1315,6 +1374,140 @@ export const es: TranslationDictionary = {
           pending: "Pendiente...",
         },
         alignmentScore: "Puntuación de alineación: {score} / 100",
+      },
+      selection: {
+        step1Title: "Paso 1: Seleccionar una guía",
+        step1Description:
+          "Elige una guía clínica de NCCN para analizar tu plan de cuidado.",
+        getSuggestions: "Obtener sugerencias de IA",
+        getSuggestionsLoading: "Obteniendo sugerencias de IA...",
+        dividerLabel: "o",
+        browseAllLabelTemplate: "Explorar todas las guías ({count})",
+        previousAnalysesTitle: "Análisis anteriores",
+        previousAnalysesAnalyzedTemplate: "Analizado {time}",
+        selectedGuidelineTitle: "Guía seleccionada",
+        changeButtonLabel: "Cambiar",
+        step2Title: "Paso 2: Ejecutar análisis",
+        step2DescriptionTemplate:
+          "Analiza tu plan de cuidado en relación con las guías NCCN {guideline}.",
+        runAnalysis: "▶ Ejecutar análisis",
+        runAnalysisLoading: "Iniciando análisis...",
+        dialog: {
+          title: "Guías sugeridas por IA",
+          description: "Basado en tus documentos médicos y perfil de salud",
+          analyzing: "Analizando tus datos de salud...",
+          errorHint:
+            "Sube un documento médico o espera a que termine el procesamiento y vuelve a intentarlo.",
+          confidenceLabel: "Confianza:",
+          select: "Seleccionar",
+          cancel: "Cancelar",
+          browseAll: "Explorar todas las guías",
+          emptyLoading: "Generando sugerencias de IA...",
+          emptyNoSuggestions:
+            "No hay sugerencias disponibles. Primero sube documentos médicos.",
+        },
+        toasts: {
+          guidelineSelectedTemplate: "Seleccionado: {guideline}",
+        },
+      },
+      analysis: {
+        inProgressTitle: "Análisis en progreso",
+        inProgressDescriptionFallback: "Procesando tu análisis de guías...",
+        reportTitle: "Informe estratégico 360°",
+        reportDescriptionTemplate: "{guideline} • {time}",
+        rerunButton: "🔄 Volver a ejecutar análisis",
+        tabs: {
+          overview: "Resumen general",
+          diagnosis: "Diagnóstico",
+          treatment: "Tratamiento",
+          toxicity: "Seguridad",
+          holistic: "Estilo de vida",
+          questions: "Preguntas",
+        },
+        legacyBannerTitle: "Se detectó un formato de análisis antiguo",
+        legacyBannerDescription:
+          'Este análisis se creó con un formato anterior. Haz clic en "Volver a ejecutar análisis" arriba para generar un informe estratégico integral 360°, con secciones detalladas sobre diagnóstico, tratamiento, seguridad y más.',
+        legacyBannerUpgradeButton: "Actualizar a informe integral",
+      },
+    },
+    secondOpinionPage: {
+      title: "Segunda opinión independiente",
+      description:
+        "Solicita una segunda opinión franca basada en NCCN que revise la certeza diagnóstica, detecte brechas en el tratamiento y resuma los próximos pasos específicos para tu caso.",
+      emptyTitle: "Todavía no hay análisis de guías",
+      emptyDescription:
+        "Ejecuta primero un análisis de guías para desbloquear las segundas opiniones.",
+      section: {
+        latestAnalysisTemplate: "Último análisis {time}",
+        inProgressTitle: "Segunda opinión en progreso",
+        inProgressDescriptionFallback: "Procesando tu segunda opinión...",
+        summaryHeading: "Resumen de la guía",
+        defaultQuestionsHeading: "Preguntas clínicas predeterminadas",
+        defaultQuestionsIntro:
+          "Nuestra segunda opinión integral aborda automáticamente:",
+        defaultQuestionsItems: {
+          diagnostic: {
+            title: "Certeza diagnóstica:",
+            description:
+              "¿Hay brechas en el estudio diagnóstico o pruebas adicionales que deberían considerarse?",
+          },
+          treatment: {
+            title: "Alineación del tratamiento:",
+            description:
+              "¿El plan de tratamiento actual se alinea con las últimas guías NCCN y la evidencia clínica?",
+          },
+          alternatives: {
+            title: "Opciones alternativas:",
+            description:
+              "¿Existen otras terapias recomendadas por guías o ensayos clínicos que deberían explorarse?",
+          },
+          biomarkers: {
+            title: "Oportunidades basadas en biomarcadores:",
+            description:
+              "Según los biomarcadores disponibles, ¿hay terapias dirigidas o enfoques de medicina de precisión a considerar?",
+          },
+          gaps: {
+            title: "Brechas críticas:",
+            description:
+              "¿Cuáles son los próximos pasos más importantes o las lagunas de información que deben abordarse?",
+          },
+        },
+      },
+      form: {
+        summaryToggleLabel:
+          "Agregar una pregunta específica de enfoque (opcional)",
+        questionLabel: "Tu pregunta específica",
+        counterTemplate: "{count} / 500 caracteres",
+        placeholder:
+          "p. ej. ¿Deberíamos considerar cambiar a una terapia combinada dados los resultados recientes de la imagen?",
+        helper:
+          "Esto se abordará además de las preguntas clínicas predeterminadas anteriores.",
+        submitLabel: "Solicitar segunda opinión",
+        submitQueuedLabel: "En cola",
+        queuedHelper:
+          "Te enviaremos una notificación cuando el informe esté listo (normalmente en 2–5 minutos).",
+      },
+      list: {
+        noOpinionYet:
+          "Aún no se ha generado una segunda opinión para esta guía.",
+      },
+      toasts: {
+        queuedTitle: "Segunda opinión solicitada",
+        queuedDescriptionTemplate:
+          "{guideline} se actualizará en unos minutos.",
+        errorTitle: "No se pudo poner en cola la segunda opinión",
+      },
+      jobs: {
+        title: "Trabajos recientes de segunda opinión",
+        description: "Historial de procesamiento de las últimas 10 solicitudes",
+        columns: {
+          guideline: "Guía",
+          status: "Estado",
+          attempts: "Intentos",
+          queued: "En cola",
+          completed: "Completado",
+          error: "Error",
+        },
       },
     },
     marketplace: {

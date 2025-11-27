@@ -427,6 +427,31 @@ export const th: TranslationDictionary = {
       pageTitle: "ศูนย์เอกสารของคุณ",
       pageDescription:
         "นี่คือพื้นที่ส่วนกลางสำหรับบันทึกสุขภาพทั้งหมดของคุณ ติดตามสถานะและดูข้อมูลเชิงลึกที่ขับเคลื่อนด้วย AI เมื่อมีการสร้างขึ้น",
+      upload: {
+        dragDrop: "ลากและวางเอกสารที่นี่ หรือ ",
+        browse: "เลือกไฟล์",
+        acceptsTemplate: "รองรับ PDF, JPEG, PNG · ขนาดไม่เกิน {size}MB ต่อไฟล์",
+        features: {
+          triage: {
+            title: "คัดแยกอย่างชาญฉลาด",
+            description:
+              "เอกสารจะถูกส่งเข้าคิวสำหรับการประมวลผลด้วย AI ทันทีหลังการอัปโหลด",
+          },
+          storage: {
+            title: "การจัดเก็บที่ปลอดภัย",
+            description:
+              "ไฟล์ถูกเข้ารหัสขณะจัดเก็บ และจะไม่ออกนอกภูมิภาค Cloudflare ของคุณ",
+          },
+        },
+        messages: {
+          invalidTypeTemplate: "{file} ไม่ใช่ประเภทไฟล์ที่รองรับ",
+          tooLargeTemplate: "{file} มีขนาดเกิน {size}MB",
+          successTemplate: "อัปโหลด {file} สำเร็จแล้ว",
+          unexpectedResponse: "เซิร์ฟเวอร์ตอบกลับไม่ตรงตามที่คาดไว้",
+          uploadFailed: "อัปโหลดไม่สำเร็จ โปรดลองอีกครั้ง",
+          unreachable: "ไม่สามารถเชื่อมต่อกับเซิร์ฟเวอร์ได้",
+        },
+      },
       detail: {
         metaTitle: "เอกสาร",
         metaTitleDocument: "เอกสาร",
@@ -549,6 +574,55 @@ export const th: TranslationDictionary = {
         loggedActions: "การดำเนินการที่บันทึกและเหตุการณ์เวอร์ชันสำหรับเอกสารนี้",
         exportAudit: "ส่งออกการตรวจสอบ (CSV)",
         noRevisions: "ยังไม่มีการบันทึกเหตุการณ์การแก้ไข",
+      },
+      list: {
+        error: {
+          title: "เกิดปัญหาในการโหลดเอกสารของคุณ",
+          retryLabel: "ลองอีกครั้ง",
+        },
+        filters: {
+          all: "ทั้งหมด",
+          pending: "รอดำเนินการ",
+          processing: "กำลังประมวลผล",
+          ready: "พร้อมใช้งาน",
+          failed: "ไม่สำเร็จ",
+          archived: "เก็บถาวร",
+        },
+        table: {
+          document: "เอกสาร",
+          status: "สถานะ",
+          priority: "ลำดับความสำคัญ",
+          uploaded: "วันที่อัปโหลด",
+          queueStatus: "สถานะคิว",
+          summary: "สรุป",
+          aiStatus: "สถานะ AI",
+          queueStatusNoJobs: "ไม่มีงานที่รอดำเนินการ",
+          queueStatusWaitingTemplate: "รอการวิเคราะห์ตั้งแต่ {time}",
+          queueStatusNotAvailable: "ไม่มีข้อมูล",
+          summaryAwaiting: "กำลังรอสรุปจาก AI",
+          aiInsight: "ข้อมูลเชิงลึกจาก AI",
+          documentUntitled: "เอกสารไม่มีชื่อ",
+          documentUnknownType: "ประเภทไม่ทราบ",
+          mobileViewDetails: "ดูรายละเอียด",
+          mobileDownload: "ดาวน์โหลด",
+          mobileShowingTemplate: "แสดง {count} เอกสาร",
+        },
+        empty: {
+          message: "ไม่มีเอกสารที่ตรงกับตัวกรองปัจจุบัน ลองเลือกสถานะอื่น",
+        },
+        rowActions: {
+          ariaLabel: "เปิดเมนูการจัดการเอกสาร",
+          viewDetails: "ดูรายละเอียด",
+          downloadOriginal: "ดาวน์โหลดต้นฉบับ",
+          delete: "ลบ",
+          confirmTitle: "ลบเอกสารนี้หรือไม่",
+          confirmDescription:
+            "การดำเนินการนี้จะลบเอกสารและข้อมูลที่เกี่ยวข้องทั้งหมด รวมถึงเหตุการณ์ในไทม์ไลน์ ไบโอมาร์คเกอร์ ข้อมูลเชิงลึกจาก AI หมายเหตุ และสรุปที่บันทึกไว้ การกระทำนี้ไม่สามารถย้อนกลับได้",
+          confirmCancel: "ยกเลิก",
+          confirmDelete: "ลบ",
+          confirmDeleting: "กำลังลบ…",
+          toastDeleted: "ลบเอกสารแล้ว",
+        },
       },
     },
     assistant: {
@@ -1074,6 +1148,133 @@ export const th: TranslationDictionary = {
           pending: "รอดำเนินการ...",
         },
         alignmentScore: "Alignment Score: {score} / 100",
+      },
+      selection: {
+        step1Title: "ขั้นตอนที่ 1: เลือกแนวทางการรักษา",
+        step1Description:
+          "เลือกแนวทางการรักษาทางคลินิกของ NCCN เพื่อใช้วิเคราะห์แผนการดูแลของคุณ",
+        getSuggestions: "รับคำแนะนำจาก AI",
+        getSuggestionsLoading: "กำลังรับคำแนะนำจาก AI...",
+        dividerLabel: "หรือ",
+        browseAllLabelTemplate: "ดูแนวทางทั้งหมด ({count})",
+        previousAnalysesTitle: "การวิเคราะห์ก่อนหน้า",
+        previousAnalysesAnalyzedTemplate: "วิเคราะห์เมื่อ {time}",
+        selectedGuidelineTitle: "แนวทางที่เลือก",
+        changeButtonLabel: "เปลี่ยน",
+        step2Title: "ขั้นตอนที่ 2: เริ่มการวิเคราะห์",
+        step2DescriptionTemplate:
+          "วิเคราะห์แผนการดูแลของคุณเทียบกับแนวทาง NCCN {guideline}",
+        runAnalysis: "▶ เริ่มการวิเคราะห์",
+        runAnalysisLoading: "กำลังเริ่มการวิเคราะห์...",
+        dialog: {
+          title: "แนวทางที่ AI แนะนำ",
+          description: "อิงจากเอกสารทางการแพทย์และโปรไฟล์สุขภาพของคุณ",
+          analyzing: "กำลังวิเคราะห์ข้อมูลสุขภาพของคุณ...",
+          errorHint:
+            "อัปโหลดเอกสารทางการแพทย์หรือรอให้การประมวลผลเสร็จแล้วลองใหม่อีกครั้ง",
+          confidenceLabel: "ความมั่นใจ:",
+          select: "เลือก",
+          cancel: "ยกเลิก",
+          browseAll: "ดูแนวทางทั้งหมด",
+          emptyLoading: "กำลังสร้างคำแนะนำจาก AI...",
+          emptyNoSuggestions: "ยังไม่มีคำแนะนำ โปรดอัปโหลดเอกสารทางการแพทย์ก่อน",
+        },
+        toasts: {
+          guidelineSelectedTemplate: "เลือกแล้ว: {guideline}",
+        },
+      },
+      analysis: {
+        inProgressTitle: "กำลังวิเคราะห์",
+        inProgressDescriptionFallback: "กำลังประมวลผลการวิเคราะห์แนวทางของคุณ...",
+        reportTitle: "รายงานกลยุทธ์ 360 องศา",
+        reportDescriptionTemplate: "{guideline} • {time}",
+        rerunButton: "🔄 รันการวิเคราะห์อีกครั้ง",
+        tabs: {
+          overview: "ภาพรวม",
+          diagnosis: "การวินิจฉัย",
+          treatment: "การรักษา",
+          toxicity: "ความปลอดภัย",
+          holistic: "การใช้ชีวิต",
+          questions: "คำถาม",
+        },
+        legacyBannerTitle: "ตรวจพบรูปแบบการวิเคราะห์เก่า",
+        legacyBannerDescription:
+          'การวิเคราะห์นี้ถูกสร้างด้วยรูปแบบเวอร์ชันเก่า คลิก "รันการวิเคราะห์อีกครั้ง" ด้านบนเพื่อสร้างรายงานกลยุทธ์แบบครบถ้วน 360 องศา พร้อมส่วนรายละเอียดเกี่ยวกับการวินิจฉัย การรักษา ความปลอดภัย และอื่น ๆ',
+        legacyBannerUpgradeButton: "อัปเกรดเป็นรายงานแบบครบถ้วน",
+      },
+    },
+    secondOpinionPage: {
+      title: "ความเห็นที่สองโดยอิสระ",
+      description:
+        "ขอรับความเห็นที่สองอย่างตรงไปตรงมาโดยอ้างอิงแนวทางของ NCCN เพื่อประเมินความแน่ชัดของการวินิจฉัย หา“ช่องโหว่”ของการรักษา และสรุปขั้นตอนถัดไปที่เหมาะสมกับกรณีของคุณ",
+      emptyTitle: "ยังไม่มีการวิเคราะห์แนวทาง",
+      emptyDescription: "รันการวิเคราะห์แนวทางก่อนเพื่อเปิดใช้ฟีเจอร์ความเห็นที่สอง",
+      section: {
+        latestAnalysisTemplate: "การวิเคราะห์ล่าสุด {time}",
+        inProgressTitle: "กำลังสร้างความเห็นที่สอง",
+        inProgressDescriptionFallback: "กำลังประมวลผลความเห็นที่สองของคุณ...",
+        summaryHeading: "สรุปแนวทาง",
+        defaultQuestionsHeading: "คำถามทางคลินิกเริ่มต้น",
+        defaultQuestionsIntro:
+          "ความเห็นที่สองแบบครบถ้วนของเราจะตอบคำถามต่อไปนี้โดยอัตโนมัติ:",
+        defaultQuestionsItems: {
+          diagnostic: {
+            title: "ความมั่นใจในการวินิจฉัย:",
+            description:
+              "มีขั้นตอนการตรวจวินิจฉัยส่วนใดที่ยังขาดไป หรือควรมีการตรวจเพิ่มเติมหรือไม่?",
+          },
+          treatment: {
+            title: "ความสอดคล้องของการรักษา:",
+            description:
+              "แผนการรักษาปัจจุบันสอดคล้องกับแนวทาง NCCN ล่าสุดและหลักฐานทางคลินิกหรือไม่?",
+          },
+          alternatives: {
+            title: "ทางเลือกการรักษาอื่น ๆ:",
+            description:
+              "มีการรักษาอื่นที่แนวทางแนะนำ หรือมีการทดลองทางคลินิกที่ควรพิจารณาหรือไม่?",
+          },
+          biomarkers: {
+            title: "โอกาสจากตัวบ่งชี้ชีวภาพ:",
+            description:
+              "จากตัวบ่งชี้ชีวภาพที่มีอยู่ มีการรักษาแบบมุ่งเป้าหรือการแพทย์แม่นยำที่ควรนำมาพิจารณาหรือไม่?",
+          },
+          gaps: {
+            title: "ช่องว่างที่สำคัญ:",
+            description:
+              "ขั้นตอนถัดไปที่สำคัญที่สุด หรือช่องว่างของข้อมูลที่ควรได้รับการแก้ไขมีอะไรบ้าง?",
+          },
+        },
+      },
+      form: {
+        summaryToggleLabel: "เพิ่มคำถามเฉพาะที่อยากให้เน้น (ไม่บังคับ)",
+        questionLabel: "คำถามเฉพาะของคุณ",
+        counterTemplate: "{count} / 500 ตัวอักษร",
+        placeholder:
+          "เช่น เราควรพิจารณาเปลี่ยนไปใช้การรักษาแบบผสมผสานจากผลสแกนล่าสุดหรือไม่?",
+        helper: "คำถามนี้จะถูกตอบเพิ่มจากคำถามทางคลินิกเริ่มต้นด้านบน",
+        submitLabel: "ขอความเห็นที่สอง",
+        submitQueuedLabel: "อยู่ในคิว",
+        queuedHelper: "เราจะแจ้งให้คุณทราบเมื่อรายงานพร้อมแล้ว (ปกติใช้เวลา 2–5 นาที)",
+      },
+      list: {
+        noOpinionYet: "ยังไม่มีความเห็นที่สองสำหรับแนวทางนี้",
+      },
+      toasts: {
+        queuedTitle: "ส่งคำขอความเห็นที่สองแล้ว",
+        queuedDescriptionTemplate: "{guideline} จะได้รับการอัปเดตภายในไม่กี่นาที",
+        errorTitle: "ไม่สามารถเพิ่มความเห็นที่สองในคิวได้",
+      },
+      jobs: {
+        title: "งานประมวลผลความเห็นที่สองล่าสุด",
+        description: "ประวัติการประมวลผล 10 คำขอล่าสุด",
+        columns: {
+          guideline: "แนวทาง",
+          status: "สถานะ",
+          attempts: "จำนวนครั้งที่ลอง",
+          queued: "อยู่ในคิว",
+          completed: "เสร็จสมบูรณ์",
+          error: "ข้อผิดพลาด",
+        },
       },
     },
     deepSearch: {

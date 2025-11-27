@@ -411,6 +411,14 @@ export type TranslationDictionary = {
           triage: { title: string; description: string };
           storage: { title: string; description: string };
         };
+        messages?: {
+          invalidTypeTemplate: string; // {file}
+          tooLargeTemplate: string; // {file}, {size}
+          successTemplate: string; // {file}
+          unexpectedResponse: string;
+          uploadFailed: string;
+          unreachable: string;
+        };
       };
       detail: {
         metaTitle: string;
@@ -527,6 +535,54 @@ export type TranslationDictionary = {
         loggedActions: string;
         exportAudit: string;
         noRevisions: string;
+      };
+      list?: {
+        error: {
+          title: string;
+          retryLabel: string;
+        };
+        filters: {
+          all: string;
+          pending: string;
+          processing: string;
+          ready: string;
+          failed: string;
+          archived: string;
+        };
+        table: {
+          document: string;
+          status: string;
+          priority: string;
+          uploaded: string;
+          queueStatus: string;
+          summary: string;
+          aiStatus: string;
+          queueStatusNoJobs: string;
+          queueStatusWaitingTemplate: string; // Waiting for analysis {time}
+          queueStatusNotAvailable: string;
+          summaryAwaiting: string;
+          aiInsight: string;
+          documentUntitled: string;
+          documentUnknownType: string;
+          mobileViewDetails: string;
+          mobileDownload: string;
+          mobileShowingTemplate: string; // Showing {count} documents
+        };
+        empty: {
+          message: string;
+        };
+        rowActions: {
+          ariaLabel: string;
+          viewDetails: string;
+          downloadOriginal: string;
+          delete: string;
+          confirmTitle: string;
+          confirmDescription: string;
+          confirmCancel: string;
+          confirmDelete: string;
+          confirmDeleting: string;
+          toastDeleted: string;
+        };
       };
     };
     assistant?: {
@@ -1407,6 +1463,55 @@ export type TranslationDictionary = {
       pageTitle: string;
       pageDescription: string;
       empty: { title: string; description: string; cta: string };
+      selection?: {
+        step1Title: string;
+        step1Description: string;
+        getSuggestions: string;
+        getSuggestionsLoading: string;
+        dividerLabel: string;
+        browseAllLabelTemplate: string; // includes {count}
+        previousAnalysesTitle: string;
+        previousAnalysesAnalyzedTemplate: string; // includes {time}
+        selectedGuidelineTitle: string;
+        changeButtonLabel: string;
+        step2Title: string;
+        step2DescriptionTemplate: string; // includes {guideline}
+        runAnalysis: string;
+        runAnalysisLoading: string;
+        dialog: {
+          title: string;
+          description: string;
+          analyzing: string;
+          errorHint: string;
+          confidenceLabel: string;
+          select: string;
+          cancel: string;
+          browseAll: string;
+          emptyLoading: string;
+          emptyNoSuggestions: string;
+        };
+        toasts: {
+          guidelineSelectedTemplate: string; // includes {guideline}
+        };
+      };
+      analysis?: {
+        inProgressTitle: string;
+        inProgressDescriptionFallback: string;
+        reportTitle: string;
+        reportDescriptionTemplate: string; // includes {guideline} and {time}
+        rerunButton: string;
+        tabs: {
+          overview: string;
+          diagnosis: string;
+          treatment: string;
+          toxicity: string;
+          holistic: string;
+          questions: string;
+        };
+        legacyBannerTitle: string;
+        legacyBannerDescription: string;
+        legacyBannerUpgradeButton: string;
+      };
       secondOpinion?: {
         title: string;
         form: {
@@ -1480,6 +1585,57 @@ export type TranslationDictionary = {
           pending: string;
         };
         alignmentScore: string;
+      };
+    };
+    secondOpinionPage?: {
+      title: string;
+      description: string;
+      emptyTitle: string;
+      emptyDescription: string;
+      section: {
+        latestAnalysisTemplate: string; // includes {time}
+        inProgressTitle: string;
+        inProgressDescriptionFallback: string;
+        summaryHeading: string;
+        defaultQuestionsHeading: string;
+        defaultQuestionsIntro: string;
+        defaultQuestionsItems: {
+          diagnostic: { title: string; description: string };
+          treatment: { title: string; description: string };
+          alternatives: { title: string; description: string };
+          biomarkers: { title: string; description: string };
+          gaps: { title: string; description: string };
+        };
+      };
+      form: {
+        summaryToggleLabel: string;
+        questionLabel: string;
+        counterTemplate: string; // includes {count}
+        placeholder: string;
+        helper: string;
+        submitLabel: string;
+        submitQueuedLabel: string;
+        queuedHelper: string;
+      };
+      list: {
+        noOpinionYet: string;
+      };
+      toasts: {
+        queuedTitle: string;
+        queuedDescriptionTemplate: string; // includes {guideline}
+        errorTitle: string;
+      };
+      jobs: {
+        title: string;
+        description: string;
+        columns: {
+          guideline: string;
+          status: string;
+          attempts: string;
+          queued: string;
+          completed: string;
+          error: string;
+        };
       };
     };
   };

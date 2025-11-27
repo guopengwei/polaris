@@ -548,6 +548,14 @@ export const de: TranslationDictionary = {
               "Dateien werden im Ruhezustand verschlüsselt und verlassen Ihre Cloudflare-Region nie.",
           },
         },
+        messages: {
+          invalidTypeTemplate: "{file} ist kein unterstützter Dateityp.",
+          tooLargeTemplate: "{file} überschreitet das Limit von {size} MB.",
+          successTemplate: "{file} wurde erfolgreich hochgeladen.",
+          unexpectedResponse: "Unerwartete Serverantwort.",
+          uploadFailed: "Upload fehlgeschlagen. Bitte versuchen Sie es erneut.",
+          unreachable: "Server konnte nicht erreicht werden.",
+        },
       },
       detail: {
         metaTitle: "Dokument",
@@ -681,6 +689,56 @@ export const de: TranslationDictionary = {
           "Protokollierte Aktionen und Versionsereignisse für dieses Dokument.",
         exportAudit: "Audit exportieren (CSV)",
         noRevisions: "Noch keine Revisionsereignisse erfasst.",
+      },
+      list: {
+        error: {
+          title: "Beim Laden Ihrer Dokumente ist ein Fehler aufgetreten.",
+          retryLabel: "Erneut versuchen",
+        },
+        filters: {
+          all: "Alle",
+          pending: "Ausstehend",
+          processing: "Wird verarbeitet",
+          ready: "Bereit",
+          failed: "Fehlgeschlagen",
+          archived: "Archiviert",
+        },
+        table: {
+          document: "Dokument",
+          status: "Status",
+          priority: "Priorität",
+          uploaded: "Hochgeladen",
+          queueStatus: "Warteschlangenstatus",
+          summary: "Zusammenfassung",
+          aiStatus: "KI-Status",
+          queueStatusNoJobs: "Keine ausstehenden Aufträge",
+          queueStatusWaitingTemplate: "Wartet auf Analyse seit {time}",
+          queueStatusNotAvailable: "k. A.",
+          summaryAwaiting: "Wartet auf KI-Zusammenfassung",
+          aiInsight: "KI-Einblick",
+          documentUntitled: "Unbenanntes Dokument",
+          documentUnknownType: "Unbekannter Typ",
+          mobileViewDetails: "Details anzeigen",
+          mobileDownload: "Herunterladen",
+          mobileShowingTemplate: "{count} Dokument(e) werden angezeigt",
+        },
+        empty: {
+          message:
+            "Keine Dokumente entsprechen dem aktuellen Filter. Wählen Sie einen anderen Status.",
+        },
+        rowActions: {
+          ariaLabel: "Dokumentenaktionen öffnen",
+          viewDetails: "Details anzeigen",
+          downloadOriginal: "Original herunterladen",
+          delete: "Löschen",
+          confirmTitle: "Dokument löschen?",
+          confirmDescription:
+            "Dadurch werden das Dokument und alle zugehörigen Daten entfernt, einschließlich Timeline-Ereignissen, Biomarkern, KI-Einblicken, Anmerkungen und zwischengespeicherten Zusammenfassungen. Diese Aktion kann nicht rückgängig gemacht werden.",
+          confirmCancel: "Abbrechen",
+          confirmDelete: "Löschen",
+          confirmDeleting: "Wird gelöscht…",
+          toastDeleted: "Dokument gelöscht.",
+        },
       },
     },
     assistant: {
@@ -1240,6 +1298,142 @@ export const de: TranslationDictionary = {
           pending: "Ausstehend...",
         },
         alignmentScore: "Übereinstimmungs‑Score: {score} / 100",
+      },
+      selection: {
+        step1Title: "Schritt 1: Leitlinie auswählen",
+        step1Description:
+          "Wählen Sie eine NCCN‑Leitlinie, gegen die Ihr Behandlungsplan analysiert werden soll.",
+        getSuggestions: "KI‑Vorschläge abrufen",
+        getSuggestionsLoading: "KI‑Vorschläge werden geladen...",
+        dividerLabel: "oder",
+        browseAllLabelTemplate: "Alle Leitlinien anzeigen ({count})",
+        previousAnalysesTitle: "Frühere Analysen",
+        previousAnalysesAnalyzedTemplate: "Analysiert {time}",
+        selectedGuidelineTitle: "Ausgewählte Leitlinie",
+        changeButtonLabel: "Ändern",
+        step2Title: "Schritt 2: Analyse starten",
+        step2DescriptionTemplate:
+          "Analysieren Sie Ihren Behandlungsplan im Vergleich zu den NCCN‑Leitlinien {guideline}.",
+        runAnalysis: "▶ Analyse starten",
+        runAnalysisLoading: "Analyse wird gestartet...",
+        dialog: {
+          title: "KI‑vorgeschlagene Leitlinien",
+          description:
+            "Basierend auf Ihren medizinischen Dokumenten und Ihrem Gesundheitsprofil",
+          analyzing: "Ihre Gesundheitsdaten werden analysiert...",
+          errorHint:
+            "Laden Sie ein medizinisches Dokument hoch oder warten Sie, bis die Verarbeitung abgeschlossen ist, und versuchen Sie es erneut.",
+          confidenceLabel: "Vertrauen:",
+          select: "Auswählen",
+          cancel: "Abbrechen",
+          browseAll: "Alle Leitlinien anzeigen",
+          emptyLoading: "KI‑Vorschläge werden generiert...",
+          emptyNoSuggestions:
+            "Keine Vorschläge verfügbar. Bitte laden Sie zuerst medizinische Dokumente hoch.",
+        },
+        toasts: {
+          guidelineSelectedTemplate: "Ausgewählt: {guideline}",
+        },
+      },
+      analysis: {
+        inProgressTitle: "Analyse läuft",
+        inProgressDescriptionFallback:
+          "Ihre Leitlinienanalyse wird verarbeitet...",
+        reportTitle: "360‑Grad Strategie‑Report",
+        reportDescriptionTemplate: "{guideline} • {time}",
+        rerunButton: "🔄 Analyse erneut ausführen",
+        tabs: {
+          overview: "Überblick",
+          diagnosis: "Diagnose",
+          treatment: "Therapie",
+          toxicity: "Sicherheit",
+          holistic: "Lebensstil",
+          questions: "Fragen",
+        },
+        legacyBannerTitle: "Älteres Analyseformat erkannt",
+        legacyBannerDescription:
+          "Diese Analyse wurde mit einem älteren Format erstellt. Klicken Sie oben auf „Analyse erneut ausführen“, um einen umfassenden 360‑Grad Strategie‑Report mit detaillierten Abschnitten zu Diagnose, Therapie, Sicherheit und weiteren Bereichen zu generieren.",
+        legacyBannerUpgradeButton: "Auf umfassenden Report aktualisieren",
+      },
+    },
+    secondOpinionPage: {
+      title: "Unabhängige Zweitmeinung",
+      description:
+        "Fordern Sie eine offene, an NCCN orientierte Zweitmeinung an, die die diagnostische Sicherheit prüft, Behandlungslücken aufdeckt und konkrete nächste Schritte für Ihren Fall skizziert.",
+      emptyTitle: "Noch keine Leitlinienanalysen",
+      emptyDescription:
+        "Führen Sie zunächst eine Leitlinienanalyse durch, um Zweitmeinungen zu aktivieren.",
+      section: {
+        latestAnalysisTemplate: "Letzte Analyse {time}",
+        inProgressTitle: "Zweitmeinung wird erstellt",
+        inProgressDescriptionFallback: "Ihre Zweitmeinung wird verarbeitet...",
+        summaryHeading: "Leitlinienübersicht",
+        defaultQuestionsHeading: "Standard‑klinische Fragen",
+        defaultQuestionsIntro:
+          "Unsere umfassende Zweitmeinung adressiert automatisch:",
+        defaultQuestionsItems: {
+          diagnostic: {
+            title: "Diagnostische Sicherheit:",
+            description:
+              "Gibt es Lücken in der Diagnostik oder zusätzliche Untersuchungen, die erwogen werden sollten?",
+          },
+          treatment: {
+            title: "Therapie‑Abgleich:",
+            description:
+              "Entspricht der aktuelle Behandlungsplan den neuesten NCCN‑Leitlinien und der klinischen Evidenz?",
+          },
+          alternatives: {
+            title: "Alternative Optionen:",
+            description:
+              "Gibt es andere leitlinienempfohlene Therapien oder klinische Studien, die geprüft werden sollten?",
+          },
+          biomarkers: {
+            title: "Biomarker‑basierte Chancen:",
+            description:
+              "Gibt es auf Basis der vorliegenden Biomarker zielgerichtete Therapien oder Präzisionsmedizin‑Ansätze, die in Frage kommen?",
+          },
+          gaps: {
+            title: "Kritische Lücken:",
+            description:
+              "Was sind die wichtigsten nächsten Schritte oder Informationslücken, die geschlossen werden sollten?",
+          },
+        },
+      },
+      form: {
+        summaryToggleLabel: "Spezifische Fokusfrage hinzufügen (optional)",
+        questionLabel: "Ihre konkrete Frage",
+        counterTemplate: "{count} / 500 Zeichen",
+        placeholder:
+          "z. B.: Sollten wir angesichts der aktuellen Bildgebung auf eine Kombinationstherapie umstellen?",
+        helper:
+          "Diese Frage wird zusätzlich zu den Standard‑klinischen Fragen oben berücksichtigt.",
+        submitLabel: "Zweitmeinung anfordern",
+        submitQueuedLabel: "Eingereiht",
+        queuedHelper:
+          "Wir benachrichtigen Sie, sobald der Bericht fertig ist (typischerweise nach 2–5 Minuten).",
+      },
+      list: {
+        noOpinionYet:
+          "Für diese Leitlinie wurde noch keine Zweitmeinung erstellt.",
+      },
+      toasts: {
+        queuedTitle: "Zweitmeinung angefordert",
+        queuedDescriptionTemplate:
+          "{guideline} wird in wenigen Minuten aktualisiert.",
+        errorTitle:
+          "Zweitmeinung konnte nicht in die Warteschlange gestellt werden",
+      },
+      jobs: {
+        title: "Neueste Zweitmeinungs‑Jobs",
+        description: "Verlaufsprotokoll der letzten 10 Anfragen",
+        columns: {
+          guideline: "Leitlinie",
+          status: "Status",
+          attempts: "Versuche",
+          queued: "Eingereiht",
+          completed: "Abgeschlossen",
+          error: "Fehler",
+        },
       },
     },
     deepSearch: {

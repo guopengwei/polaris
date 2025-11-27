@@ -547,6 +547,14 @@ export const fr: TranslationDictionary = {
               "Les fichiers sont chiffrés au repos et ne quittent jamais votre région Cloudflare.",
           },
         },
+        messages: {
+          invalidTypeTemplate: "{file} n'est pas un type de fichier accepté.",
+          tooLargeTemplate: "{file} dépasse la limite de {size} Mo.",
+          successTemplate: "{file} a été téléversé avec succès.",
+          unexpectedResponse: "Réponse du serveur inattendue.",
+          uploadFailed: "Échec du téléversement. Veuillez réessayer.",
+          unreachable: "Impossible de joindre le serveur.",
+        },
       },
       detail: {
         metaTitle: "Document",
@@ -679,6 +687,56 @@ export const fr: TranslationDictionary = {
           "Actions enregistrées et événements de version pour ce document.",
         exportAudit: "Exporter l'audit (CSV)",
         noRevisions: "Aucun événement de révision enregistré pour le moment.",
+      },
+      list: {
+        error: {
+          title: "Un problème est survenu lors du chargement de vos documents.",
+          retryLabel: "Réessayer",
+        },
+        filters: {
+          all: "Tous",
+          pending: "En attente",
+          processing: "En cours",
+          ready: "Prêts",
+          failed: "Échoués",
+          archived: "Archivés",
+        },
+        table: {
+          document: "Document",
+          status: "Statut",
+          priority: "Priorité",
+          uploaded: "Date de dépôt",
+          queueStatus: "Statut de la file",
+          summary: "Résumé",
+          aiStatus: "Statut IA",
+          queueStatusNoJobs: "Aucune tâche en attente",
+          queueStatusWaitingTemplate: "En attente d'analyse depuis {time}",
+          queueStatusNotAvailable: "n/d",
+          summaryAwaiting: "En attente du résumé IA",
+          aiInsight: "Insight IA",
+          documentUntitled: "Document sans titre",
+          documentUnknownType: "Type inconnu",
+          mobileViewDetails: "Voir les détails",
+          mobileDownload: "Télécharger",
+          mobileShowingTemplate: "Affichage de {count} document(s)",
+        },
+        empty: {
+          message:
+            "Aucun document ne correspond au filtre actuel. Essayez une autre sélection de statut.",
+        },
+        rowActions: {
+          ariaLabel: "Ouvrir les actions du document",
+          viewDetails: "Voir les détails",
+          downloadOriginal: "Télécharger l'original",
+          delete: "Supprimer",
+          confirmTitle: "Supprimer le document ?",
+          confirmDescription:
+            "Cette action supprimera le document et toutes les données associées, y compris les événements de la chronologie, les biomarqueurs, les insights IA, les annotations et les résumés mis en cache. Cette action est irréversible.",
+          confirmCancel: "Annuler",
+          confirmDelete: "Supprimer",
+          confirmDeleting: "Suppression…",
+          toastDeleted: "Document supprimé.",
+        },
       },
     },
     assistant: {
@@ -1340,6 +1398,144 @@ export const fr: TranslationDictionary = {
           pending: "En attente...",
         },
         alignmentScore: "Score d'alignement : {score} / 100",
+      },
+      selection: {
+        step1Title: "Étape 1 : choisir une ligne directrice",
+        step1Description:
+          "Choisissez une ligne directrice clinique du NCCN pour analyser votre plan de soins.",
+        getSuggestions: "Obtenir des suggestions IA",
+        getSuggestionsLoading: "Obtention des suggestions IA...",
+        dividerLabel: "ou",
+        browseAllLabelTemplate:
+          "Parcourir toutes les lignes directrices ({count})",
+        previousAnalysesTitle: "Analyses précédentes",
+        previousAnalysesAnalyzedTemplate: "Analysé {time}",
+        selectedGuidelineTitle: "Ligne directrice sélectionnée",
+        changeButtonLabel: "Modifier",
+        step2Title: "Étape 2 : lancer l’analyse",
+        step2DescriptionTemplate:
+          "Analysez votre plan de soins par rapport aux lignes directrices NCCN {guideline}.",
+        runAnalysis: "▶ Lancer l’analyse",
+        runAnalysisLoading: "Démarrage de l’analyse...",
+        dialog: {
+          title: "Lignes directrices suggérées par l’IA",
+          description:
+            "Basé sur vos documents médicaux et votre profil de santé",
+          analyzing: "Analyse de vos données de santé...",
+          errorHint:
+            "Téléchargez un document médical ou attendez la fin du traitement, puis réessayez.",
+          confidenceLabel: "Confiance :",
+          select: "Sélectionner",
+          cancel: "Annuler",
+          browseAll: "Parcourir toutes les lignes directrices",
+          emptyLoading: "Génération des suggestions IA...",
+          emptyNoSuggestions:
+            "Aucune suggestion disponible. Veuillez d’abord téléverser des documents médicaux.",
+        },
+        toasts: {
+          guidelineSelectedTemplate: "Sélectionné : {guideline}",
+        },
+      },
+      analysis: {
+        inProgressTitle: "Analyse en cours",
+        inProgressDescriptionFallback:
+          "Votre analyse des lignes directrices est en cours de traitement...",
+        reportTitle: "Rapport stratégique à 360°",
+        reportDescriptionTemplate: "{guideline} • {time}",
+        rerunButton: "🔄 Relancer l’analyse",
+        tabs: {
+          overview: "Vue d’ensemble",
+          diagnosis: "Diagnostic",
+          treatment: "Traitement",
+          toxicity: "Sécurité",
+          holistic: "Mode de vie",
+          questions: "Questions",
+        },
+        legacyBannerTitle: "Ancien format d’analyse détecté",
+        legacyBannerDescription:
+          "Cette analyse a été créée avec un format plus ancien. Cliquez sur « Relancer l’analyse » ci‑dessus pour générer un rapport stratégique complet à 360°, avec des sections détaillées sur le diagnostic, le traitement, la sécurité et d’autres volets.",
+        legacyBannerUpgradeButton: "Mettre à niveau vers un rapport complet",
+      },
+    },
+    secondOpinionPage: {
+      title: "Deuxième avis indépendant",
+      description:
+        "Demandez un deuxième avis franc, éclairé par les lignes directrices du NCCN, qui examine la solidité du diagnostic, met en évidence les lacunes du traitement et détaille les prochaines étapes adaptées à votre situation.",
+      emptyTitle: "Aucune analyse de lignes directrices pour l’instant",
+      emptyDescription:
+        "Lancez d’abord une analyse de lignes directrices pour activer les deuxièmes avis.",
+      section: {
+        latestAnalysisTemplate: "Dernière analyse {time}",
+        inProgressTitle: "Deuxième avis en cours",
+        inProgressDescriptionFallback:
+          "Votre deuxième avis est en cours de traitement...",
+        summaryHeading: "Résumé de la ligne directrice",
+        defaultQuestionsHeading: "Questions cliniques par défaut",
+        defaultQuestionsIntro:
+          "Notre deuxième avis complet aborde automatiquement :",
+        defaultQuestionsItems: {
+          diagnostic: {
+            title: "Certitude diagnostique :",
+            description:
+              "Existe‑t‑il des lacunes dans le bilan diagnostique ou des examens complémentaires à envisager ?",
+          },
+          treatment: {
+            title: "Alignement du traitement :",
+            description:
+              "Le traitement actuel est‑il aligné sur les dernières lignes directrices du NCCN et les données cliniques ?",
+          },
+          alternatives: {
+            title: "Options alternatives :",
+            description:
+              "Existe‑t‑il d’autres traitements recommandés par les lignes directrices ou des essais cliniques à explorer ?",
+          },
+          biomarkers: {
+            title: "Opportunités liées aux biomarqueurs :",
+            description:
+              "Au vu des biomarqueurs disponibles, y a‑t‑il des thérapies ciblées ou des approches de médecine de précision à considérer ?",
+          },
+          gaps: {
+            title: "Lacunes critiques :",
+            description:
+              "Quelles sont les prochaines étapes les plus importantes ou les principaux manques d’information à combler ?",
+          },
+        },
+      },
+      form: {
+        summaryToggleLabel:
+          "Ajouter une question de focalisation spécifique (facultatif)",
+        questionLabel: "Votre question spécifique",
+        counterTemplate: "{count} / 500 caractères",
+        placeholder:
+          "ex. Faut‑il envisager une thérapie combinée au vu des résultats récents de l’imagerie ?",
+        helper:
+          "Cette question sera prise en compte en plus des questions cliniques par défaut ci‑dessus.",
+        submitLabel: "Demander un deuxième avis",
+        submitQueuedLabel: "En file d’attente",
+        queuedHelper:
+          "Nous vous avertirons lorsque le rapport sera prêt (généralement sous 2 à 5 minutes).",
+      },
+      list: {
+        noOpinionYet:
+          "Aucun deuxième avis n’a encore été généré pour cette ligne directrice.",
+      },
+      toasts: {
+        queuedTitle: "Deuxième avis demandé",
+        queuedDescriptionTemplate:
+          "{guideline} sera actualisée dans quelques minutes.",
+        errorTitle: "Impossible de mettre le deuxième avis en file d’attente",
+      },
+      jobs: {
+        title: "Derniers traitements de deuxième avis",
+        description: "Historique de traitement des 10 dernières demandes",
+        columns: {
+          guideline: "Ligne directrice",
+          status: "Statut",
+          attempts: "Tentatives",
+          queued: "En file d’attente",
+          completed: "Terminé",
+          error: "Erreur",
+        },
       },
     },
     marketplace: {

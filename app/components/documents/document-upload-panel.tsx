@@ -78,12 +78,23 @@ export function DocumentUploadPanel({
 
   const startUpload = useCallback(
     (file: File) => {
+      const messages = tu?.messages;
+
       if (!isFileAllowed(file)) {
-        toast.error(`${file.name} is not an accepted file type.`);
+        const template =
+          messages?.invalidTypeTemplate ??
+          "{file} is not an accepted file type.";
+        toast.error(template.replace("{file}", file.name));
         return;
       }
       if (file.size > MAX_FILE_SIZE_MB * 1024 * 1024) {
-        toast.error(`${file.name} exceeds the ${MAX_FILE_SIZE_MB}MB limit.`);
+        const template =
+          messages?.tooLargeTemplate ?? "{file} exceeds the {size}MB limit.";
+        toast.error(
+          template
+            .replace("{file}", file.name)
+            .replace("{size}", String(MAX_FILE_SIZE_MB)),
+        );
         return;
       }
 
@@ -126,7 +137,9 @@ export function DocumentUploadPanel({
           if (response?.warnings?.length) {
             toast.warning(`${file.name}: ${response.warnings[0]}`);
           } else {
-            toast.success(`${file.name} uploaded successfully.`);
+            const template =
+              messages?.successTemplate ?? "{file} uploaded successfully.";
+            toast.success(template.replace("{file}", file.name));
           }
           onUploadComplete?.();
           scheduleRemoval(id);
@@ -136,11 +149,15 @@ export function DocumentUploadPanel({
         const traceSuffix = response?.traceId
           ? ` (trace ${response.traceId})`
           : "";
+        const fallbackUnexpected =
+          messages?.unexpectedResponse ?? "Unexpected server response.";
+        const fallbackFailed =
+          messages?.uploadFailed ?? "Upload failed. Please try again.";
         const message =
           response?.message ||
-          (parseError ? "Unexpected server response." : null) ||
+          (parseError ? fallbackUnexpected : null) ||
           xhr.statusText ||
-          "Upload failed. Please try again.";
+          fallbackFailed;
         const errorMessage = `${message}${traceSuffix}`;
         if (response?.traceId) {
           console.error("[documents.upload]", {
@@ -162,9 +179,11 @@ export function DocumentUploadPanel({
         mutateUpload(id, (entry) => ({
           ...entry,
           status: "error",
-          error: "Could not reach the server.",
+          error: messages?.unreachable ?? "Could not reach the server.",
         }));
-        toast.error(`${file.name}: Upload failed. Please try again.`);
+        const fallbackFailed =
+          messages?.uploadFailed ?? "Upload failed. Please try again.";
+        toast.error(`${file.name}: ${fallbackFailed}`);
         scheduleRemoval(id, 6000);
       });
 
@@ -175,7 +194,7 @@ export function DocumentUploadPanel({
       xhr.open("POST", "/api/documents");
       xhr.send(formData);
     },
-    [mutateUpload, onUploadComplete, scheduleRemoval],
+    [mutateUpload, onUploadComplete, scheduleRemoval, tu?.messages],
   );
 
   const queueFiles = useCallback(

@@ -537,6 +537,15 @@ export const ja: TranslationDictionary = {
               "ファイルは保存時に暗号化され、Cloudflare のリージョンから外に出ることはありません。",
           },
         },
+        messages: {
+          invalidTypeTemplate:
+            "{file} はサポートされていないファイル形式です。",
+          tooLargeTemplate: "{file} は {size}MB の上限を超えています。",
+          successTemplate: "{file} のアップロードが完了しました。",
+          unexpectedResponse: "予期しないサーバー応答が返されました。",
+          uploadFailed: "アップロードに失敗しました。もう一度お試しください。",
+          unreachable: "サーバーに接続できませんでした。",
+        },
       },
       detail: {
         metaTitle: "ドキュメント",
@@ -667,6 +676,56 @@ export const ja: TranslationDictionary = {
           "このドキュメントのログに記録されたアクションとバージョンイベント。",
         exportAudit: "監査のエクスポート（CSV）",
         noRevisions: "まだ改訂イベントは記録されていません。",
+      },
+      list: {
+        error: {
+          title: "ドキュメントの読み込み中に問題が発生しました。",
+          retryLabel: "再試行",
+        },
+        filters: {
+          all: "すべて",
+          pending: "保留中",
+          processing: "処理中",
+          ready: "完了",
+          failed: "失敗",
+          archived: "アーカイブ済み",
+        },
+        table: {
+          document: "ドキュメント",
+          status: "ステータス",
+          priority: "優先度",
+          uploaded: "アップロード日時",
+          queueStatus: "キューの状態",
+          summary: "要約",
+          aiStatus: "AI ステータス",
+          queueStatusNoJobs: "保留中のジョブはありません",
+          queueStatusWaitingTemplate: "{time} から解析待ちです",
+          queueStatusNotAvailable: "該当なし",
+          summaryAwaiting: "AI 要約を生成しています",
+          aiInsight: "AI インサイト",
+          documentUntitled: "無題のドキュメント",
+          documentUnknownType: "不明な種類",
+          mobileViewDetails: "詳細を表示",
+          mobileDownload: "ダウンロード",
+          mobileShowingTemplate: "{count} 件のドキュメントを表示中",
+        },
+        empty: {
+          message:
+            "現在のフィルターに一致するドキュメントがありません。別のステータスを選択してみてください。",
+        },
+        rowActions: {
+          ariaLabel: "ドキュメントの操作を開く",
+          viewDetails: "詳細を表示",
+          downloadOriginal: "オリジナルをダウンロード",
+          delete: "削除",
+          confirmTitle: "ドキュメントを削除しますか？",
+          confirmDescription:
+            "この操作により、このドキュメントと関連するすべてのデータ（タイムラインのイベント、バイオマーカー、AI インサイト、注釈、キャッシュされた要約）が完全に削除されます。この操作は元に戻せません。",
+          confirmCancel: "キャンセル",
+          confirmDelete: "削除",
+          confirmDeleting: "削除中…",
+          toastDeleted: "ドキュメントを削除しました。",
+        },
       },
     },
     assistant: {
@@ -1217,6 +1276,137 @@ export const ja: TranslationDictionary = {
           pending: "保留中...",
         },
         alignmentScore: "整合度: {score} / 100",
+      },
+      selection: {
+        step1Title: "ステップ1：ガイドラインを選択",
+        step1Description:
+          "治療計画を分析するために、NCCN の臨床ガイドラインを選択してください。",
+        getSuggestions: "AI から候補を取得",
+        getSuggestionsLoading: "AI の候補を取得中...",
+        dividerLabel: "または",
+        browseAllLabelTemplate: "すべてのガイドラインを表示（{count} 件）",
+        previousAnalysesTitle: "過去の分析",
+        previousAnalysesAnalyzedTemplate: "分析日時 {time}",
+        selectedGuidelineTitle: "選択中のガイドライン",
+        changeButtonLabel: "変更",
+        step2Title: "ステップ2：分析を実行",
+        step2DescriptionTemplate:
+          "治療計画を NCCN {guideline} ガイドラインと比較して分析します。",
+        runAnalysis: "▶ 分析を実行",
+        runAnalysisLoading: "分析を開始しています...",
+        dialog: {
+          title: "AI が提案するガイドライン",
+          description: "医療文書と健康プロファイルに基づいています",
+          analyzing: "健康データを分析しています...",
+          errorHint:
+            "医療文書をアップロードするか、処理完了までお待ちいただき、再度お試しください。",
+          confidenceLabel: "確信度:",
+          select: "選択",
+          cancel: "キャンセル",
+          browseAll: "すべてのガイドラインを表示",
+          emptyLoading: "AI の提案を生成しています...",
+          emptyNoSuggestions:
+            "提案がありません。先に医療文書をアップロードしてください。",
+        },
+        toasts: {
+          guidelineSelectedTemplate: "選択しました: {guideline}",
+        },
+      },
+      analysis: {
+        inProgressTitle: "分析を実行しています",
+        inProgressDescriptionFallback: "ガイドライン分析を処理しています...",
+        reportTitle: "360 度戦略レポート",
+        reportDescriptionTemplate: "{guideline} • {time}",
+        rerunButton: "🔄 分析を再実行",
+        tabs: {
+          overview: "概要",
+          diagnosis: "診断",
+          treatment: "治療",
+          toxicity: "安全性",
+          holistic: "生活・ケア",
+          questions: "質問",
+        },
+        legacyBannerTitle: "旧形式の分析が検出されました",
+        legacyBannerDescription:
+          "この分析は旧バージョンのフォーマットで作成されています。「分析を再実行」をクリックして、診断・治療・安全性などを網羅した 360 度の包括的な戦略レポートを生成してください。",
+        legacyBannerUpgradeButton: "包括的レポートに更新",
+      },
+    },
+    secondOpinionPage: {
+      title: "独立したセカンドオピニオン",
+      description:
+        "診断の確からしさを検証し、治療の抜け漏れを洗い出し、ケースにあわせた次の一手を示す、NCCN ガイドラインに基づく率直なセカンドオピニオンをリクエストできます。",
+      emptyTitle: "ガイドライン分析がまだありません",
+      emptyDescription:
+        "まずガイドライン分析を実行すると、セカンドオピニオン機能が利用できます。",
+      section: {
+        latestAnalysisTemplate: "最新の分析 {time}",
+        inProgressTitle: "セカンドオピニオンを生成中",
+        inProgressDescriptionFallback: "セカンドオピニオンを処理しています...",
+        summaryHeading: "ガイドライン要約",
+        defaultQuestionsHeading: "既定の臨床質問",
+        defaultQuestionsIntro:
+          "包括的なセカンドオピニオンでは、次の点を自動的に検討します。",
+        defaultQuestionsItems: {
+          diagnostic: {
+            title: "診断の確実性:",
+            description:
+              "診断ワークアップに抜けはありませんか？追加すべき検査はありますか？",
+          },
+          treatment: {
+            title: "治療方針との整合性:",
+            description:
+              "現在の治療計画は、最新の NCCN ガイドラインと臨床エビデンスに沿っていますか？",
+          },
+          alternatives: {
+            title: "代替オプション:",
+            description:
+              "ガイドラインで推奨される他の治療や、検討すべき臨床試験はありますか？",
+          },
+          biomarkers: {
+            title: "バイオマーカーに基づく選択肢:",
+            description:
+              "利用可能なバイオマーカーに基づき、検討すべき分子標的治療や精密医療のアプローチはありますか？",
+          },
+          gaps: {
+            title: "重要なギャップ:",
+            description:
+              "優先して解消すべき次のステップや情報ギャップは何でしょうか？",
+          },
+        },
+      },
+      form: {
+        summaryToggleLabel: "特定のフォーカス質問を追加（任意）",
+        questionLabel: "ご自身の具体的な質問",
+        counterTemplate: "{count} / 500 文字",
+        placeholder:
+          "例：最近の画像検査の結果を踏まえ、併用療法への変更を検討すべきでしょうか？",
+        helper: "この質問は、上記の既定の臨床質問に加えて取り上げられます。",
+        submitLabel: "セカンドオピニオンを依頼",
+        submitQueuedLabel: "キューに追加済み",
+        queuedHelper:
+          "レポートの準備ができ次第お知らせします（通常 2〜5 分程度）。",
+      },
+      list: {
+        noOpinionYet:
+          "このガイドラインについてのセカンドオピニオンは、まだ生成されていません。",
+      },
+      toasts: {
+        queuedTitle: "セカンドオピニオンを依頼しました",
+        queuedDescriptionTemplate: "{guideline} は数分以内に更新されます。",
+        errorTitle: "セカンドオピニオンをキューに追加できませんでした",
+      },
+      jobs: {
+        title: "最近のセカンドオピニオンジョブ",
+        description: "直近 10 件のリクエストの処理履歴",
+        columns: {
+          guideline: "ガイドライン",
+          status: "ステータス",
+          attempts: "試行回数",
+          queued: "キュー待機",
+          completed: "完了",
+          error: "エラー",
+        },
       },
     },
     deepSearch: {

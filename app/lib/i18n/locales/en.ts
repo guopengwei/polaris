@@ -535,6 +535,14 @@ export const en: TranslationDictionary = {
               "Files are encrypted at rest and never leave your Cloudflare region.",
           },
         },
+        messages: {
+          invalidTypeTemplate: "{file} is not an accepted file type.",
+          tooLargeTemplate: "{file} exceeds the {size}MB limit.",
+          successTemplate: "{file} uploaded successfully.",
+          unexpectedResponse: "Unexpected server response.",
+          uploadFailed: "Upload failed. Please try again.",
+          unreachable: "Could not reach the server.",
+        },
       },
       detail: {
         metaTitle: "Document",
@@ -664,6 +672,56 @@ export const en: TranslationDictionary = {
         loggedActions: "Logged actions and version events for this document.",
         exportAudit: "Export audit (CSV)",
         noRevisions: "No revision events recorded yet.",
+      },
+      list: {
+        error: {
+          title: "There was an issue loading your documents.",
+          retryLabel: "Try Again",
+        },
+        filters: {
+          all: "All",
+          pending: "Pending",
+          processing: "Processing",
+          ready: "Ready",
+          failed: "Failed",
+          archived: "Archived",
+        },
+        table: {
+          document: "Document",
+          status: "Status",
+          priority: "Priority",
+          uploaded: "Uploaded",
+          queueStatus: "Queue Status",
+          summary: "Summary",
+          aiStatus: "AI Status",
+          queueStatusNoJobs: "No pending jobs",
+          queueStatusWaitingTemplate: "Waiting for analysis {time}",
+          queueStatusNotAvailable: "n/a",
+          summaryAwaiting: "Awaiting AI insight",
+          aiInsight: "AI Insight",
+          documentUntitled: "Untitled document",
+          documentUnknownType: "Unknown type",
+          mobileViewDetails: "View Details",
+          mobileDownload: "Download",
+          mobileShowingTemplate: "Showing {count} documents",
+        },
+        empty: {
+          message:
+            "No documents match your current filter. Try selecting another status.",
+        },
+        rowActions: {
+          ariaLabel: "Open document actions",
+          viewDetails: "View details",
+          downloadOriginal: "Download original",
+          delete: "Delete",
+          confirmTitle: "Delete document?",
+          confirmDescription:
+            "This permanently removes the document and all associated data, including timeline events, biomarkers, AI insights, annotations, and cached summaries. This action cannot be undone.",
+          confirmCancel: "Cancel",
+          confirmDelete: "Delete",
+          confirmDeleting: "Deleting…",
+          toastDeleted: "Document deleted.",
+        },
       },
     },
     assistant: {
@@ -1276,6 +1334,137 @@ export const en: TranslationDictionary = {
           pending: "Pending...",
         },
         alignmentScore: "Alignment Score: {score} / 100",
+      },
+      selection: {
+        step1Title: "Step 1: Select a Guideline",
+        step1Description:
+          "Choose an NCCN clinical guideline to analyze your care plan against.",
+        getSuggestions: "Get AI Suggestions",
+        getSuggestionsLoading: "Getting AI Suggestions...",
+        dividerLabel: "or",
+        browseAllLabelTemplate: "Browse All Guidelines ({count})",
+        previousAnalysesTitle: "Previous Analyses",
+        previousAnalysesAnalyzedTemplate: "Analyzed {time}",
+        selectedGuidelineTitle: "Selected Guideline",
+        changeButtonLabel: "Change",
+        step2Title: "Step 2: Run Analysis",
+        step2DescriptionTemplate:
+          "Analyze your care plan against the NCCN {guideline} guidelines.",
+        runAnalysis: "▶ Run Analysis",
+        runAnalysisLoading: "Starting Analysis...",
+        dialog: {
+          title: "AI-Suggested Guidelines",
+          description: "Based on your medical documents and health profile",
+          analyzing: "Analyzing your health data...",
+          errorHint:
+            "Upload a medical document or wait for processing to finish, then try again.",
+          confidenceLabel: "Confidence:",
+          select: "Select",
+          cancel: "Cancel",
+          browseAll: "Browse All Guidelines",
+          emptyLoading: "Generating AI suggestions...",
+          emptyNoSuggestions:
+            "No suggestions available. Please upload medical documents first.",
+        },
+        toasts: {
+          guidelineSelectedTemplate: "Selected: {guideline}",
+        },
+      },
+      analysis: {
+        inProgressTitle: "Analysis in Progress",
+        inProgressDescriptionFallback: "Processing your guideline analysis...",
+        reportTitle: "360-Degree Strategy Report",
+        reportDescriptionTemplate: "{guideline} • {time}",
+        rerunButton: "🔄 Re-run Analysis",
+        tabs: {
+          overview: "Overview",
+          diagnosis: "Diagnosis",
+          treatment: "Treatment",
+          toxicity: "Safety",
+          holistic: "Lifestyle",
+          questions: "Questions",
+        },
+        legacyBannerTitle: "Legacy Analysis Format Detected",
+        legacyBannerDescription:
+          'This analysis was created with an older format. Click "Re-run Analysis" above to generate a comprehensive 360-degree strategy report with detailed sections on diagnosis, treatment, safety, and more.',
+        legacyBannerUpgradeButton: "Upgrade to Comprehensive Report",
+      },
+    },
+    secondOpinionPage: {
+      title: "Independent Second Opinion",
+      description:
+        "Request a candid, NCCN-informed second opinion that reviews diagnostic certainty, uncovers treatment gaps, and outlines precise next steps tailored to your case.",
+      emptyTitle: "No guideline analyses yet",
+      emptyDescription:
+        "Run a guideline analysis first to unlock second opinions.",
+      section: {
+        latestAnalysisTemplate: "Latest analysis {time}",
+        inProgressTitle: "Second Opinion in Progress",
+        inProgressDescriptionFallback: "Processing your second opinion...",
+        summaryHeading: "Guideline Summary",
+        defaultQuestionsHeading: "Default Clinical Questions",
+        defaultQuestionsIntro:
+          "Our comprehensive second opinion automatically addresses:",
+        defaultQuestionsItems: {
+          diagnostic: {
+            title: "Diagnostic certainty:",
+            description:
+              "Are there gaps in the diagnostic workup or additional tests that should be considered?",
+          },
+          treatment: {
+            title: "Treatment alignment:",
+            description:
+              "Does the current treatment plan align with the latest NCCN guidelines and clinical evidence?",
+          },
+          alternatives: {
+            title: "Alternative options:",
+            description:
+              "Are there other guideline-recommended therapies or clinical trials that should be explored?",
+          },
+          biomarkers: {
+            title: "Biomarker-driven opportunities:",
+            description:
+              "Based on available biomarkers, are there targeted therapies or precision medicine approaches to consider?",
+          },
+          gaps: {
+            title: "Critical gaps:",
+            description:
+              "What are the most important next steps or information gaps that need to be addressed?",
+          },
+        },
+      },
+      form: {
+        summaryToggleLabel: "Add a specific focus question (optional)",
+        questionLabel: "Your specific question",
+        counterTemplate: "{count} / 500 characters",
+        placeholder:
+          "e.g. Should we consider switching to combination therapy given the recent scan results?",
+        helper:
+          "This will be addressed in addition to the default clinical questions above.",
+        submitLabel: "Request Second Opinion",
+        submitQueuedLabel: "Queued",
+        queuedHelper:
+          "We'll send a notification once the report is ready (typically 2-5 minutes).",
+      },
+      list: {
+        noOpinionYet: "No second opinion generated yet for this guideline.",
+      },
+      toasts: {
+        queuedTitle: "Second opinion requested",
+        queuedDescriptionTemplate: "{guideline} will refresh in a few minutes.",
+        errorTitle: "Unable to queue second opinion",
+      },
+      jobs: {
+        title: "Recent Second Opinion Jobs",
+        description: "Processing history for the last 10 requests",
+        columns: {
+          guideline: "Guideline",
+          status: "Status",
+          attempts: "Attempts",
+          queued: "Queued",
+          completed: "Completed",
+          error: "Error",
+        },
       },
     },
     marketplace: {

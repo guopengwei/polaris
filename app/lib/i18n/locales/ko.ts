@@ -510,6 +510,30 @@ export const ko: TranslationDictionary = {
       pageTitle: "내 문서함",
       pageDescription:
         "모든 의료 기록을 한곳에서 안전하게 관리하고, AI가 분석 및 정리해 드립니다.",
+      upload: {
+        dragDrop: "여기에 문서를 끌어다 놓거나 ",
+        browse: "파일 선택",
+        acceptsTemplate: "PDF, JPEG, PNG 지원 · 파일당 최대 {size}MB",
+        features: {
+          triage: {
+            title: "스마트 분류",
+            description: "업로드가 완료되면 즉시 AI 추출 대기열에 등록됩니다.",
+          },
+          storage: {
+            title: "안전한 보관",
+            description:
+              "파일은 저장 시 암호화되며, Cloudflare 리전을 벗어나지 않습니다.",
+          },
+        },
+        messages: {
+          invalidTypeTemplate: "{file} 은(는) 지원되지 않는 파일 형식입니다.",
+          tooLargeTemplate: "{file} 은(는) {size}MB 용량 제한을 초과했습니다.",
+          successTemplate: "{file} 업로드가 완료되었습니다.",
+          unexpectedResponse: "서버에서 예기치 않은 응답을 반환했습니다.",
+          uploadFailed: "업로드에 실패했습니다. 다시 시도해 주세요.",
+          unreachable: "서버에 연결할 수 없습니다.",
+        },
+      },
       detail: {
         metaTitle: "문서",
         metaTitleDocument: "문서 보기",
@@ -636,6 +660,56 @@ export const ko: TranslationDictionary = {
         loggedActions: "이 문서에 대한 기록된 작업 및 버전 이벤트입니다.",
         exportAudit: "내보내기 감사 (CSV)",
         noRevisions: "아직 개정 이벤트가 기록되지 않았습니다.",
+      },
+      list: {
+        error: {
+          title: "문서를 불러오는 동안 문제가 발생했습니다.",
+          retryLabel: "다시 시도",
+        },
+        filters: {
+          all: "전체",
+          pending: "대기 중",
+          processing: "처리 중",
+          ready: "완료",
+          failed: "실패",
+          archived: "보관됨",
+        },
+        table: {
+          document: "문서",
+          status: "상태",
+          priority: "우선순위",
+          uploaded: "업로드 시각",
+          queueStatus: "대기열 상태",
+          summary: "요약",
+          aiStatus: "AI 상태",
+          queueStatusNoJobs: "대기 중인 작업이 없습니다",
+          queueStatusWaitingTemplate: "{time}부터 분석 대기 중",
+          queueStatusNotAvailable: "해당 없음",
+          summaryAwaiting: "AI 요약을 준비 중입니다",
+          aiInsight: "AI 인사이트",
+          documentUntitled: "제목 없는 문서",
+          documentUnknownType: "알 수 없는 형식",
+          mobileViewDetails: "자세히 보기",
+          mobileDownload: "다운로드",
+          mobileShowingTemplate: "{count}개의 문서를 표시 중",
+        },
+        empty: {
+          message:
+            "현재 필터에 해당하는 문서가 없습니다. 다른 상태를 선택해 보세요.",
+        },
+        rowActions: {
+          ariaLabel: "문서 작업 메뉴 열기",
+          viewDetails: "자세히 보기",
+          downloadOriginal: "원본 다운로드",
+          delete: "삭제",
+          confirmTitle: "문서를 삭제하시겠습니까?",
+          confirmDescription:
+            "이 문서와 관련된 모든 데이터(타임라인 이벤트, 바이오마커, AI 인사이트, 메모, 캐시된 요약)가 영구적으로 삭제됩니다. 이 작업은 취소할 수 없습니다.",
+          confirmCancel: "취소",
+          confirmDelete: "삭제",
+          confirmDeleting: "삭제 중…",
+          toastDeleted: "문서가 삭제되었습니다.",
+        },
       },
     },
     assistant: {
@@ -1134,6 +1208,137 @@ export const ko: TranslationDictionary = {
           pending: "대기 중...",
         },
         alignmentScore: "일치 점수: {score} / 100",
+      },
+      selection: {
+        step1Title: "1단계: 가이드라인 선택",
+        step1Description:
+          "치료 계획을 분석할 NCCN 임상 가이드라인을 선택하세요.",
+        getSuggestions: "AI 추천 받기",
+        getSuggestionsLoading: "AI 추천을 불러오는 중...",
+        dividerLabel: "또는",
+        browseAllLabelTemplate: "모든 가이드라인 보기 ({count})",
+        previousAnalysesTitle: "이전 분석",
+        previousAnalysesAnalyzedTemplate: "{time}에 분석됨",
+        selectedGuidelineTitle: "선택된 가이드라인",
+        changeButtonLabel: "변경",
+        step2Title: "2단계: 분석 실행",
+        step2DescriptionTemplate:
+          "치료 계획을 NCCN {guideline} 가이드라인과 비교해 분석합니다.",
+        runAnalysis: "▶ 분석 실행",
+        runAnalysisLoading: "분석을 시작하는 중...",
+        dialog: {
+          title: "AI 추천 가이드라인",
+          description: "의료 문서와 건강 프로필을 기반으로 합니다",
+          analyzing: "건강 데이터를 분석하는 중...",
+          errorHint:
+            "의료 문서를 업로드하거나 처리가 끝날 때까지 기다린 후 다시 시도해 주세요.",
+          confidenceLabel: "신뢰도:",
+          select: "선택",
+          cancel: "취소",
+          browseAll: "모든 가이드라인 보기",
+          emptyLoading: "AI 추천을 생성하는 중...",
+          emptyNoSuggestions:
+            "추천 항목이 없습니다. 먼저 의료 문서를 업로드해 주세요.",
+        },
+        toasts: {
+          guidelineSelectedTemplate: "선택됨: {guideline}",
+        },
+      },
+      analysis: {
+        inProgressTitle: "분석 진행 중",
+        inProgressDescriptionFallback: "가이드라인 분석을 처리하는 중입니다...",
+        reportTitle: "360도 전략 보고서",
+        reportDescriptionTemplate: "{guideline} • {time}",
+        rerunButton: "🔄 분석 다시 실행",
+        tabs: {
+          overview: "요약",
+          diagnosis: "진단",
+          treatment: "치료",
+          toxicity: "안전성",
+          holistic: "생활/전인적 측면",
+          questions: "질문",
+        },
+        legacyBannerTitle: "이전 형식의 분석이 감지되었습니다",
+        legacyBannerDescription:
+          '이 분석은 이전 형식으로 생성되었습니다. 위의 "분석 다시 실행"을 클릭하여 진단, 치료, 안전성 등 세부 섹션을 포함한 360도 종합 전략 보고서를 새로 생성하세요.',
+        legacyBannerUpgradeButton: "종합 보고서로 업그레이드",
+      },
+    },
+    secondOpinionPage: {
+      title: "독립적인 2차 소견",
+      description:
+        "NCCN 가이드라인을 기반으로 진단의 확실성을 검토하고, 치료의 빈틈을 찾아내며, 사례에 맞는 다음 단계까지 제시하는 솔직한 2차 소견을 요청할 수 있습니다.",
+      emptyTitle: "가이드라인 분석이 아직 없습니다",
+      emptyDescription:
+        "먼저 가이드라인 분석을 실행하면 2차 소견 기능을 사용할 수 있습니다.",
+      section: {
+        latestAnalysisTemplate: "최근 분석 {time}",
+        inProgressTitle: "2차 소견 생성 중",
+        inProgressDescriptionFallback: "2차 소견을 처리하고 있습니다...",
+        summaryHeading: "가이드라인 요약",
+        defaultQuestionsHeading: "기본 임상 질문",
+        defaultQuestionsIntro:
+          "포괄적인 2차 소견은 다음 항목을 자동으로 다룹니다:",
+        defaultQuestionsItems: {
+          diagnostic: {
+            title: "진단의 확실성:",
+            description:
+              "진단 평가에 빠진 부분은 없는지, 추가로 진행해야 할 검사가 있는지 확인합니다.",
+          },
+          treatment: {
+            title: "치료 방침의 정렬:",
+            description:
+              "현재 치료 계획이 최신 NCCN 가이드라인과 임상 근거에 부합하는지 살펴봅니다.",
+          },
+          alternatives: {
+            title: "대체 옵션:",
+            description:
+              "가이드라인에서 권장하는 다른 치료나 검토해야 할 임상 시험이 있는지 확인합니다.",
+          },
+          biomarkers: {
+            title: "바이오마커 기반 기회:",
+            description:
+              "사용 가능한 바이오마커를 바탕으로 고려해야 할 표적 치료나 정밀의학 옵션이 있는지 확인합니다.",
+          },
+          gaps: {
+            title: "중요한 공백:",
+            description:
+              "우선적으로 해결해야 할 다음 단계와 정보 공백이 무엇인지 정리합니다.",
+          },
+        },
+      },
+      form: {
+        summaryToggleLabel: "집중해서 다루고 싶은 질문 추가 (선택 사항)",
+        questionLabel: "구체적인 질문",
+        counterTemplate: "{count} / 500자",
+        placeholder:
+          "예: 최근 영상 검사 결과를 고려했을 때, 병합 요법으로 변경해야 할까요?",
+        helper: "이 질문은 위의 기본 임상 질문에 더해 추가로 다뤄집니다.",
+        submitLabel: "2차 소견 요청",
+        submitQueuedLabel: "대기열에 추가됨",
+        queuedHelper: "보고서가 준비되면 알려드립니다 (보통 2~5분 소요).",
+      },
+      list: {
+        noOpinionYet:
+          "이 가이드라인에 대한 2차 소견은 아직 생성되지 않았습니다.",
+      },
+      toasts: {
+        queuedTitle: "2차 소견을 요청했습니다",
+        queuedDescriptionTemplate:
+          "{guideline} 결과가 수 분 내에 업데이트됩니다.",
+        errorTitle: "2차 소견을 대기열에 추가하지 못했습니다",
+      },
+      jobs: {
+        title: "최근 2차 소견 작업",
+        description: "최근 10개 요청의 처리 이력",
+        columns: {
+          guideline: "가이드라인",
+          status: "상태",
+          attempts: "시도 횟수",
+          queued: "대기 중",
+          completed: "완료",
+          error: "오류",
+        },
       },
     },
     deepSearch: {

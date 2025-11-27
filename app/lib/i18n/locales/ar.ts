@@ -529,6 +529,31 @@ export const ar: TranslationDictionary = {
       pageTitle: "مركز المستندات الخاص بك",
       pageDescription:
         "هذا هو مكانك المركزي لجميع السجلات الصحية. تتبع حالتها واطلع على الرؤى المدعومة بالذكاء الاصطناعي عند إنشائها.",
+      upload: {
+        dragDrop: "اسحب وأسقط المستندات هنا، أو ",
+        browse: "استعرض الملفات",
+        acceptsTemplate: "يدعم ملفات PDF وJPEG وPNG · حتى {size}MB لكل ملف",
+        features: {
+          triage: {
+            title: "فرز ذكي",
+            description:
+              "يتم وضع المستندات في قائمة انتظار الاستخراج بالذكاء الاصطناعي فور تحميلها.",
+          },
+          storage: {
+            title: "تخزين آمن",
+            description:
+              "تُشفَّر الملفات أثناء التخزين ولا تغادر منطقة Cloudflare الخاصة بك مطلقًا.",
+          },
+        },
+        messages: {
+          invalidTypeTemplate: "{file} ليس نوع ملف مقبولاً.",
+          tooLargeTemplate: "{file} يتجاوز الحد {size}MB.",
+          successTemplate: "تم تحميل {file} بنجاح.",
+          unexpectedResponse: "استجابة غير متوقعة من الخادم.",
+          uploadFailed: "فشل تحميل الملف. يرجى المحاولة مرة أخرى.",
+          unreachable: "تعذر الوصول إلى الخادم.",
+        },
+      },
       detail: {
         metaTitle: "مستند",
         metaTitleDocument: "المستندات",
@@ -655,6 +680,56 @@ export const ar: TranslationDictionary = {
         loggedActions: "الإجراءات المسجلة وأحداث الإصدار لهذا المستند.",
         exportAudit: "تصدير التدقيق (CSV)",
         noRevisions: "لم يتم تسجيل أي أحداث مراجعة بعد.",
+      },
+      list: {
+        error: {
+          title: "حدثت مشكلة أثناء تحميل المستندات الخاصة بك.",
+          retryLabel: "حاول مرة أخرى",
+        },
+        filters: {
+          all: "الكل",
+          pending: "قيد الانتظار",
+          processing: "قيد المعالجة",
+          ready: "جاهز",
+          failed: "فشل",
+          archived: "مؤرشف",
+        },
+        table: {
+          document: "المستند",
+          status: "الحالة",
+          priority: "الأولوية",
+          uploaded: "تاريخ التحميل",
+          queueStatus: "حالة قائمة الانتظار",
+          summary: "الملخص",
+          aiStatus: "حالة الذكاء الاصطناعي",
+          queueStatusNoJobs: "لا توجد مهام قيد الانتظار",
+          queueStatusWaitingTemplate: "في انتظار التحليل منذ {time}",
+          queueStatusNotAvailable: "غير متوفر",
+          summaryAwaiting: "في انتظار ملخص الذكاء الاصطناعي",
+          aiInsight: "رؤية الذكاء الاصطناعي",
+          documentUntitled: "مستند بدون عنوان",
+          documentUnknownType: "نوع غير معروف",
+          mobileViewDetails: "عرض التفاصيل",
+          mobileDownload: "تنزيل",
+          mobileShowingTemplate: "عرض {count} مستند",
+        },
+        empty: {
+          message:
+            "لا توجد مستندات تطابق عامل التصفية الحالي. جرّب اختيار حالة أخرى.",
+        },
+        rowActions: {
+          ariaLabel: "فتح إجراءات المستند",
+          viewDetails: "عرض التفاصيل",
+          downloadOriginal: "تنزيل الملف الأصلي",
+          delete: "حذف",
+          confirmTitle: "حذف المستند؟",
+          confirmDescription:
+            "سيؤدي ذلك إلى إزالة المستند وجميع البيانات المرتبطة به، بما في ذلك أحداث الخط الزمني والمؤشرات الحيوية والرؤى وملاحظاتك والملخصات المخزّنة مؤقتًا. لا يمكن التراجع عن هذا الإجراء.",
+          confirmCancel: "إلغاء",
+          confirmDelete: "حذف",
+          confirmDeleting: "جارٍ الحذف…",
+          toastDeleted: "تم حذف المستند.",
+        },
       },
     },
     assistant: {
@@ -1161,6 +1236,136 @@ export const ar: TranslationDictionary = {
           pending: "قيد الانتظار...",
         },
         alignmentScore: "Alignment Score: {score} / 100",
+      },
+      selection: {
+        step1Title: "الخطوة 1: اختيار الدليل الإرشادي",
+        step1Description:
+          "اختر دليلاً إرشاديًا سريريًا من NCCN لتحليل خطة رعايتك.",
+        getSuggestions: "الحصول على اقتراحات من الذكاء الاصطناعي",
+        getSuggestionsLoading: "جارٍ جلب اقتراحات الذكاء الاصطناعي...",
+        dividerLabel: "أو",
+        browseAllLabelTemplate: "استعراض كل الأدلة الإرشادية ({count})",
+        previousAnalysesTitle: "التحليلات السابقة",
+        previousAnalysesAnalyzedTemplate: "تم التحليل في {time}",
+        selectedGuidelineTitle: "الدليل الإرشادي المحدَّد",
+        changeButtonLabel: "تغيير",
+        step2Title: "الخطوة 2: تشغيل التحليل",
+        step2DescriptionTemplate:
+          "حلّل خطة رعايتك مقارنةً بإرشادات NCCN {guideline}.",
+        runAnalysis: "▶ تشغيل التحليل",
+        runAnalysisLoading: "جارٍ بدء التحليل...",
+        dialog: {
+          title: "إرشادات مقترحة من الذكاء الاصطناعي",
+          description: "استنادًا إلى مستنداتك الطبية وملفك الصحي",
+          analyzing: "جارٍ تحليل بياناتك الصحية...",
+          errorHint:
+            "قم برفع مستند طبي أو انتظر حتى تكتمل المعالجة ثم أعد المحاولة.",
+          confidenceLabel: "مستوى الثقة:",
+          select: "اختيار",
+          cancel: "إلغاء",
+          browseAll: "استعراض كل الإرشادات",
+          emptyLoading: "جارٍ إنشاء اقتراحات الذكاء الاصطناعي...",
+          emptyNoSuggestions:
+            "لا توجد اقتراحات متاحة. يرجى رفع مستندات طبية أولاً.",
+        },
+        toasts: {
+          guidelineSelectedTemplate: "تم الاختيار: {guideline}",
+        },
+      },
+      analysis: {
+        inProgressTitle: "التحليل قيد التنفيذ",
+        inProgressDescriptionFallback: "جارٍ معالجة تحليل الإرشادات الخاص بك...",
+        reportTitle: "تقرير إستراتيجي بزاوية 360 درجة",
+        reportDescriptionTemplate: "{guideline} • {time}",
+        rerunButton: "🔄 إعادة تشغيل التحليل",
+        tabs: {
+          overview: "نظرة عامة",
+          diagnosis: "التشخيص",
+          treatment: "العلاج",
+          toxicity: "السلامة",
+          holistic: "نمط الحياة",
+          questions: "الأسئلة",
+        },
+        legacyBannerTitle: "تم اكتشاف تنسيق تحليل قديم",
+        legacyBannerDescription:
+          'تم إنشاء هذا التحليل باستخدام تنسيق أقدم. انقر على "إعادة تشغيل التحليل" أعلاه لإنشاء تقرير إستراتيجي شامل بزاوية 360 درجة مع أقسام مفصلة للتشخيص والعلاج والسلامة والمزيد.',
+        legacyBannerUpgradeButton: "الترقية إلى تقرير شامل",
+      },
+    },
+    secondOpinionPage: {
+      title: "رأي ثانٍ مستقل",
+      description:
+        "اطلب رأيًا ثانيًا صريحًا يستند إلى إرشادات NCCN لمراجعة دقة التشخيص، واكتشاف ثغرات العلاج، وتحديد الخطوات التالية المناسبة لحالتك.",
+      emptyTitle: "لا توجد تحليلات للإرشادات بعد",
+      emptyDescription:
+        "قم بتشغيل تحليل للإرشادات أولاً لتفعيل ميزة الرأي الثاني.",
+      section: {
+        latestAnalysisTemplate: "أحدث تحليل {time}",
+        inProgressTitle: "الرأي الثاني قيد التوليد",
+        inProgressDescriptionFallback: "جارٍ معالجة رأيك الثاني...",
+        summaryHeading: "ملخص الإرشاد",
+        defaultQuestionsHeading: "الأسئلة السريرية الافتراضية",
+        defaultQuestionsIntro: "يتناول رأينا الثاني الشامل تلقائيًا ما يلي:",
+        defaultQuestionsItems: {
+          diagnostic: {
+            title: "يقين التشخيص:",
+            description:
+              "هل توجد ثغرات في الفحوصات التشخيصية أو فحوصات إضافية ينبغي التفكير فيها؟",
+          },
+          treatment: {
+            title: "مواءمة العلاج:",
+            description:
+              "هل يتماشى مخطط العلاج الحالي مع أحدث إرشادات NCCN والأدلة السريرية؟",
+          },
+          alternatives: {
+            title: "الخيارات البديلة:",
+            description:
+              "هل توجد علاجات أخرى موصى بها في الإرشادات أو تجارب سريرية يجب استكشافها؟",
+          },
+          biomarkers: {
+            title: "الفرص المعتمدة على المؤشرات الحيوية:",
+            description:
+              "استنادًا إلى المؤشرات الحيوية المتاحة، هل هناك علاجات موجَّهة أو مقاربات طب دقيق ينبغي أخذها في الاعتبار؟",
+          },
+          gaps: {
+            title: "الفجوات الحرجة:",
+            description:
+              "ما أهم الخطوات التالية أو فجوات المعلومات التي يجب معالجتها؟",
+          },
+        },
+      },
+      form: {
+        summaryToggleLabel: "إضافة سؤال محدد للتركيز (اختياري)",
+        questionLabel: "سؤالك المحدد",
+        counterTemplate: "{count} / 500 حرفًا",
+        placeholder:
+          "مثال: هل ينبغي التفكير في الانتقال إلى علاج مركّب بعد نتائج التصوير الأخيرة؟",
+        helper:
+          "سيُؤخذ هذا السؤال بالإضافة إلى الأسئلة السريرية الافتراضية أعلاه.",
+        submitLabel: "طلب رأي ثانٍ",
+        submitQueuedLabel: "قيد الانتظار",
+        queuedHelper:
+          "سنرسل إشعارًا عندما يكون التقرير جاهزًا (عادةً خلال 2–5 دقائق).",
+      },
+      list: {
+        noOpinionYet: "لم يتم توليد رأي ثانٍ بعد لهذا الإرشاد.",
+      },
+      toasts: {
+        queuedTitle: "تم طلب رأي ثانٍ",
+        queuedDescriptionTemplate: "سيتم تحديث {guideline} خلال بضع دقائق.",
+        errorTitle: "تعذر وضع الرأي الثاني في قائمة الانتظار",
+      },
+      jobs: {
+        title: "طلبات الرأي الثاني الأخيرة",
+        description: "سجل المعالجة لآخر 10 طلبات",
+        columns: {
+          guideline: "الإرشاد",
+          status: "الحالة",
+          attempts: "المحاولات",
+          queued: "في الانتظار",
+          completed: "مكتمل",
+          error: "خطأ",
+        },
       },
     },
     marketplace: {
