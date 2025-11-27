@@ -55,6 +55,8 @@ export type GuidelineJobView = {
     | "initializing"
     | "loading_context"
     | "analyzing_compliance"
+    | "loading_analysis"
+    | "generating_opinion"
     | "completed"
     | null;
   attempts: number;
@@ -122,7 +124,8 @@ export async function fetchGuidelineJobs(
   const rows = await db
     .select({
       job: guidelineJobs,
-      currentStage: guidelineAnalysisRuns.currentStage,
+      analysisStage: guidelineAnalysisRuns.currentStage,
+      opinionStage: secondOpinionReports.currentStage,
     })
     .from(guidelineJobs)
     .leftJoin(
@@ -133,26 +136,41 @@ export async function fetchGuidelineJobs(
         eq(guidelineJobs.contextHash, guidelineAnalysisRuns.contextHash),
       ),
     )
+    .leftJoin(
+      secondOpinionReports,
+      and(
+        eq(guidelineJobs.patientId, secondOpinionReports.patientId),
+        eq(guidelineJobs.guidelineId, secondOpinionReports.guidelineId),
+        eq(guidelineJobs.contextHash, secondOpinionReports.contextHash),
+        eq(guidelineJobs.questionHash, secondOpinionReports.questionHash),
+      ),
+    )
     .where(eq(guidelineJobs.patientId, patientId))
     .orderBy(desc(guidelineJobs.queuedAt))
     .limit(25);
-  return rows.map((row) => ({
-    id: row.job.id,
-    type: row.job.type as GuidelineJobType,
-    guidelineId: row.job.guidelineId,
-    contextHash: row.job.contextHash,
-    questionHash: row.job.questionHash,
-    status: row.job.status as GuidelineJobView["status"],
-    currentStage: row.currentStage as GuidelineJobView["currentStage"],
-    attempts: row.job.attempts ?? 0,
-    maxAttempts: row.job.maxAttempts ?? 5,
-    lastError: row.job.lastError,
-    payload: safeParseJson<Record<string, unknown>>(row.job.payload),
-    result: safeParseJson(row.job.result),
-    queuedAt: toIsoString(row.job.queuedAt) ?? new Date().toISOString(),
-    startedAt: toIsoString(row.job.startedAt),
-    completedAt: toIsoString(row.job.completedAt),
-  }));
+  return rows.map((row) => {
+    // Use opinionStage for second-opinion jobs, analysisStage for others
+    const currentStage =
+      row.job.type === "second-opinion" ? row.opinionStage : row.analysisStage;
+
+    return {
+      id: row.job.id,
+      type: row.job.type as GuidelineJobType,
+      guidelineId: row.job.guidelineId,
+      contextHash: row.job.contextHash,
+      questionHash: row.job.questionHash,
+      status: row.job.status as GuidelineJobView["status"],
+      currentStage: currentStage as GuidelineJobView["currentStage"],
+      attempts: row.job.attempts ?? 0,
+      maxAttempts: row.job.maxAttempts ?? 5,
+      lastError: row.job.lastError,
+      payload: safeParseJson<Record<string, unknown>>(row.job.payload),
+      result: safeParseJson(row.job.result),
+      queuedAt: toIsoString(row.job.queuedAt) ?? new Date().toISOString(),
+      startedAt: toIsoString(row.job.startedAt),
+      completedAt: toIsoString(row.job.completedAt),
+    };
+  });
 }
 
 function safeParseJson<T = unknown>(value: string | null): T | null {

@@ -1440,6 +1440,39 @@ export const zh: TranslationDictionary = {
           error: "错误信息",
         },
       },
+      progress: {
+        title: "第二诊疗分析",
+        stageLabel: "阶段进度",
+        estimatedTime: "通常需要 1-2 分钟。",
+        takingLonger: "耗时比预期要长。请稍候...",
+        canLeave: "仍在处理中。您可以安全地离开此页面。",
+        retryAttemptTemplate: "重试 {current} / {max}",
+        stages: {
+          queued: {
+            title: "排队中",
+            description: "您的第二诊疗分析将很快开始...",
+          },
+          loadingAnalysis: {
+            title: "加载分析",
+            description: "正在加载指南分析和患者信息...",
+          },
+          generatingOpinion: {
+            title: "生成诊疗意见",
+            description: "正在分析治疗方案并生成独立的临床评估...",
+          },
+          completed: {
+            title: "完成",
+            description: "您的第二诊疗报告已准备好。",
+          },
+          failed: {
+            title: "失败",
+            description: "无法完成分析。请重试。",
+          },
+        },
+        errors: {
+          generic: "分析失败。请重试，或如果问题持续，请联系支持。",
+        },
+      },
     },
     marketplace: {
       breadcrumb: "数据市场",

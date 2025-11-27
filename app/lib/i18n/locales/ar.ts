@@ -1401,6 +1401,40 @@ export const ar: TranslationDictionary = {
           error: "خطأ",
         },
       },
+      progress: {
+        title: "تحليل الرأي الثاني",
+        stageLabel: "تقدم المرحلة",
+        estimatedTime: "هذا يستغرق عادةً 1–2 دقيقة.",
+        takingLonger: "هذا يستغرق وقتًا أطول من المعتاد. يرجى الانتظار...",
+        canLeave: "جارٍ المعالجة. يمكنك ترك هذه الصفحة بأمان.",
+        retryAttemptTemplate: "محاولة إعادة محاولة {current} من {max}",
+        stages: {
+          queued: {
+            title: "في الانتظار",
+            description: "سيبدأ تحليل رأيك الثاني قريبًا جدًا...",
+          },
+          loadingAnalysis: {
+            title: "تحميل التحليل",
+            description: "جارٍ تحميل تحليل الإرشاد وسياق المريض...",
+          },
+          generatingOpinion: {
+            title: "توليد الرأي",
+            description: "جارٍ تحليل مخطط العلاج وتوليد تقييم سريري مستقل...",
+          },
+          completed: {
+            title: "مكتمل",
+            description: "تقرير رأيك الثاني جاهز.",
+          },
+          failed: {
+            title: "فشل",
+            description: "تعذر إكمال التحليل. يرجى المحاولة مرة أخرى.",
+          },
+        },
+        errors: {
+          generic:
+            "فشل التحليل. يرجى المحاولة مرة أخرى أو التواصل مع الدعم إذا استمرت المشكلة.",
+        },
+      },
     },
     marketplace: {
       breadcrumb: "سوق البيانات",

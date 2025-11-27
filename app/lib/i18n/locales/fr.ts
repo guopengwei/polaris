@@ -1571,9 +1571,49 @@ export const fr: TranslationDictionary = {
           guideline: "Ligne directrice",
           status: "Statut",
           attempts: "Tentatives",
-          queued: "En file d’attente",
+          queued: "En file d'attente",
           completed: "Terminé",
           error: "Erreur",
+        },
+      },
+      progress: {
+        title: "Analyse de deuxième avis",
+        stageLabel: "Progression de l'étape",
+        estimatedTime: "Cela prend généralement 1–2 minutes.",
+        takingLonger:
+          "Cela prend plus de temps que d'habitude. Veuillez patienter...",
+        canLeave:
+          "Toujours en traitement. Vous pouvez quitter cette page en toute sécurité.",
+        retryAttemptTemplate: "Tentative de rétry {current} sur {max}",
+        stages: {
+          queued: {
+            title: "En file d'attente",
+            description:
+              "Votre analyse de deuxième avis commencera très bientôt...",
+          },
+          loadingAnalysis: {
+            title: "Chargement de l'analyse",
+            description:
+              "Chargement de l'analyse des directives et du contexte du patient...",
+          },
+          generatingOpinion: {
+            title: "Génération de l'avis",
+            description:
+              "Analyse du plan de traitement et génération d'une évaluation clinique indépendante...",
+          },
+          completed: {
+            title: "Terminé",
+            description: "Votre rapport de deuxième avis est prêt.",
+          },
+          failed: {
+            title: "Échoué",
+            description:
+              "Impossible de terminer l'analyse. Veuillez réessayer.",
+          },
+        },
+        errors: {
+          generic:
+            "L'analyse a échoué. Veuillez réessayer ou contacter le support si le problème persiste.",
         },
       },
     },

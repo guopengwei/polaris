@@ -1403,6 +1403,43 @@ export const id: TranslationDictionary = {
           error: "Galat",
         },
       },
+      progress: {
+        title: "Analisis Pendapat Kedua",
+        stageLabel: "Kemajuan tahap",
+        estimatedTime: "Ini biasanya memakan waktu 1–2 menit.",
+        takingLonger:
+          "Ini memakan waktu lebih lama dari biasanya. Harap tunggu...",
+        canLeave:
+          "Masih diproses. Anda dapat meninggalkan halaman ini dengan aman.",
+        retryAttemptTemplate: "Percobaan ulang {current} dari {max}",
+        stages: {
+          queued: {
+            title: "Dalam antrian",
+            description: "Analisis pendapat kedua Anda akan dimulai segera...",
+          },
+          loadingAnalysis: {
+            title: "Memuat analisis",
+            description: "Memuat analisis pedoman dan konteks pasien...",
+          },
+          generatingOpinion: {
+            title: "Menghasilkan pendapat",
+            description:
+              "Menganalisis rencana perawatan dan menghasilkan penilaian klinis independen...",
+          },
+          completed: {
+            title: "Selesai",
+            description: "Laporan pendapat kedua Anda siap.",
+          },
+          failed: {
+            title: "Gagal",
+            description: "Tidak dapat menyelesaikan analisis. Harap coba lagi.",
+          },
+        },
+        errors: {
+          generic:
+            "Analisis gagal. Harap coba lagi atau hubungi dukungan jika hal ini berlanjut.",
+        },
+      },
     },
     deepSearch: {
       breadcrumb: "การค้นหาเชิงลึก",

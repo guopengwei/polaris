@@ -1500,6 +1500,41 @@ export const en: TranslationDictionary = {
           error: "Error",
         },
       },
+      progress: {
+        title: "Second Opinion Analysis",
+        stageLabel: "Stage progress",
+        estimatedTime: "This typically takes 1-2 minutes.",
+        takingLonger: "This is taking longer than usual. Please wait...",
+        canLeave: "Still processing. You can safely leave this page.",
+        retryAttemptTemplate: "Retry attempt {current} of {max}",
+        stages: {
+          queued: {
+            title: "Queued",
+            description: "Your second opinion analysis will start shortly...",
+          },
+          loadingAnalysis: {
+            title: "Loading Analysis",
+            description: "Loading guideline analysis and patient context...",
+          },
+          generatingOpinion: {
+            title: "Generating Opinion",
+            description:
+              "Analyzing care plan and generating independent clinical assessment...",
+          },
+          completed: {
+            title: "Complete",
+            description: "Your second opinion report is ready.",
+          },
+          failed: {
+            title: "Failed",
+            description: "Unable to complete analysis. Please try again.",
+          },
+        },
+        errors: {
+          generic:
+            "Analysis failed. Please try again or contact support if this continues.",
+        },
+      },
     },
     marketplace: {
       breadcrumb: "Data marketplace",

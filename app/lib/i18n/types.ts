@@ -1681,6 +1681,39 @@ export type TranslationDictionary = {
           error: string;
         };
       };
+      progress?: {
+        title: string;
+        stageLabel: string;
+        estimatedTime: string;
+        takingLonger: string;
+        canLeave: string;
+        retryAttemptTemplate: string; // includes {current} and {max}
+        stages: {
+          queued: {
+            title: string;
+            description: string;
+          };
+          loadingAnalysis: {
+            title: string;
+            description: string;
+          };
+          generatingOpinion: {
+            title: string;
+            description: string;
+          };
+          completed: {
+            title: string;
+            description: string;
+          };
+          failed: {
+            title: string;
+            description: string;
+          };
+        };
+        errors: {
+          generic: string;
+        };
+      };
     };
   };
 };

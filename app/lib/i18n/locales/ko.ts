@@ -1399,6 +1399,41 @@ export const ko: TranslationDictionary = {
           error: "오류",
         },
       },
+      progress: {
+        title: "2차 소견 분석",
+        stageLabel: "단계 진행률",
+        estimatedTime: "일반적으로 1~2분 정도 소요됩니다.",
+        takingLonger: "예상보다 오래 걸리고 있습니다. 잠시만 기다려주세요...",
+        canLeave: "처리 중입니다. 이 페이지를 안전하게 나갈 수 있습니다.",
+        retryAttemptTemplate: "재시도 {current} / {max}",
+        stages: {
+          queued: {
+            title: "대기 중",
+            description: "귀하의 2차 소견 분석이 곧 시작될 예정입니다...",
+          },
+          loadingAnalysis: {
+            title: "분석 로드 중",
+            description: "가이드라인 분석 및 환자 컨텍스트를 로드 중입니다...",
+          },
+          generatingOpinion: {
+            title: "소견 생성 중",
+            description:
+              "치료 계획을 분석하고 독립적인 임상 평가를 생성 중입니다...",
+          },
+          completed: {
+            title: "완료",
+            description: "2차 소견 보고서가 준비되었습니다.",
+          },
+          failed: {
+            title: "실패",
+            description: "분석을 완료할 수 없습니다. 다시 시도해주세요.",
+          },
+        },
+        errors: {
+          generic:
+            "분석이 실패했습니다. 다시 시도하거나 문제가 계속되면 지원팀에 문의하세요.",
+        },
+      },
     },
     deepSearch: {
       breadcrumb: "심층 검색",
