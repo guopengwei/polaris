@@ -1355,6 +1355,44 @@ export const de: TranslationDictionary = {
           "Diese Analyse wurde mit einem älteren Format erstellt. Klicken Sie oben auf „Analyse erneut ausführen“, um einen umfassenden 360‑Grad Strategie‑Report mit detaillierten Abschnitten zu Diagnose, Therapie, Sicherheit und weiteren Bereichen zu generieren.",
         legacyBannerUpgradeButton: "Auf umfassenden Report aktualisieren",
       },
+      progress: {
+        title: "Leitlinien-Analyse",
+        stageLabel: "Phasenfortschritt",
+        estimatedTime: "Dies dauert normalerweise 30-60 Sekunden.",
+        takingLonger: "Dies dauert länger als üblich. Bitte warten Sie...",
+        canLeave:
+          "Verarbeitung läuft noch. Sie können diese Seite sicher verlassen.",
+        retryAttemptTemplate: "Wiederholungsversuch {current} von {max}",
+        stages: {
+          queued: {
+            title: "In Warteschlange",
+            description: "Ihre Analyse startet in Kürze...",
+          },
+          preparing: {
+            title: "Vorbereitung",
+            description:
+              "Patientenkontext und medizinische Unterlagen werden geladen...",
+          },
+          analyzing: {
+            title: "Analyse läuft",
+            description:
+              "Behandlungsplan wird mit NCCN-Leitlinien verglichen...",
+          },
+          completed: {
+            title: "Abgeschlossen",
+            description: "Ihr 360-Grad-Strategiebericht ist fertig.",
+          },
+          failed: {
+            title: "Fehlgeschlagen",
+            description:
+              "Analyse konnte nicht abgeschlossen werden. Bitte versuchen Sie es erneut.",
+          },
+        },
+        errors: {
+          generic:
+            "Analyse fehlgeschlagen. Bitte versuchen Sie es erneut oder kontaktieren Sie den Support, falls das Problem weiterhin besteht.",
+        },
+      },
     },
     secondOpinionPage: {
       title: "Unabhängige Zweitmeinung",

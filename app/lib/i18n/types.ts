@@ -1523,6 +1523,39 @@ export type TranslationDictionary = {
         legacyBannerDescription: string;
         legacyBannerUpgradeButton: string;
       };
+      progress?: {
+        title: string;
+        stageLabel: string;
+        estimatedTime: string;
+        takingLonger: string;
+        canLeave: string;
+        retryAttemptTemplate: string; // includes {current} and {max}
+        stages: {
+          queued: {
+            title: string;
+            description: string;
+          };
+          preparing: {
+            title: string;
+            description: string;
+          };
+          analyzing: {
+            title: string;
+            description: string;
+          };
+          completed: {
+            title: string;
+            description: string;
+          };
+          failed: {
+            title: string;
+            description: string;
+          };
+        };
+        errors: {
+          generic: string;
+        };
+      };
       secondOpinion?: {
         title: string;
         form: {

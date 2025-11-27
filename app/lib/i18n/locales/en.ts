@@ -1389,6 +1389,40 @@ export const en: TranslationDictionary = {
           'This analysis was created with an older format. Click "Re-run Analysis" above to generate a comprehensive 360-degree strategy report with detailed sections on diagnosis, treatment, safety, and more.',
         legacyBannerUpgradeButton: "Upgrade to Comprehensive Report",
       },
+      progress: {
+        title: "Guideline Analysis",
+        stageLabel: "Stage progress",
+        estimatedTime: "This typically takes 30-60 seconds.",
+        takingLonger: "This is taking longer than usual. Please wait...",
+        canLeave: "Still processing. You can safely leave this page.",
+        retryAttemptTemplate: "Retry attempt {current} of {max}",
+        stages: {
+          queued: {
+            title: "Queued",
+            description: "Your analysis will start shortly...",
+          },
+          preparing: {
+            title: "Preparing",
+            description: "Loading patient context and medical records...",
+          },
+          analyzing: {
+            title: "Analyzing",
+            description: "Comparing care plan against NCCN guidelines...",
+          },
+          completed: {
+            title: "Complete",
+            description: "Your 360-degree strategy report is ready.",
+          },
+          failed: {
+            title: "Failed",
+            description: "Unable to complete analysis. Please try again.",
+          },
+        },
+        errors: {
+          generic:
+            "Analysis failed. Please try again or contact support if this continues.",
+        },
+      },
     },
     secondOpinionPage: {
       title: "Independent Second Opinion",

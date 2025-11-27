@@ -1337,6 +1337,39 @@ export const zh: TranslationDictionary = {
           "此分析基于较旧的格式生成。点击上方“重新运行分析”，即可生成一份完整的 360 度策略报告，涵盖诊断、治疗、安全性等多个详细部分。",
         legacyBannerUpgradeButton: "升级为完整报告",
       },
+      progress: {
+        title: "指南分析",
+        stageLabel: "阶段进度",
+        estimatedTime: "通常需要 30-60 秒。",
+        takingLonger: "处理时间较长，请稍候…",
+        canLeave: "仍在处理中。您可以安全离开此页面。",
+        retryAttemptTemplate: "重试第 {current} 次，共 {max} 次",
+        stages: {
+          queued: {
+            title: "已排入队列",
+            description: "您的分析即将开始…",
+          },
+          preparing: {
+            title: "准备中",
+            description: "正在加载患者背景与医疗记录…",
+          },
+          analyzing: {
+            title: "分析中",
+            description: "正在比较护理计划与 NCCN 指南…",
+          },
+          completed: {
+            title: "完成",
+            description: "您的 360 度策略报告已准备就绪。",
+          },
+          failed: {
+            title: "失败",
+            description: "无法完成分析。请重试。",
+          },
+        },
+        errors: {
+          generic: "分析失败。请重试或联系支持团队。",
+        },
+      },
     },
     secondOpinionPage: {
       title: "独立第二诊疗意见",

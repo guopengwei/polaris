@@ -1429,6 +1429,44 @@ export const es: TranslationDictionary = {
           'Este análisis se creó con un formato anterior. Haz clic en "Volver a ejecutar análisis" arriba para generar un informe estratégico integral 360°, con secciones detalladas sobre diagnóstico, tratamiento, seguridad y más.',
         legacyBannerUpgradeButton: "Actualizar a informe integral",
       },
+      progress: {
+        title: "Análisis de directrices",
+        stageLabel: "Progreso de la etapa",
+        estimatedTime: "Esto suele tardar entre 30 y 60 segundos.",
+        takingLonger: "Está tardando más de lo habitual. Por favor espera...",
+        canLeave:
+          "Aún procesando. Puedes salir de esta página de forma segura.",
+        retryAttemptTemplate: "Intento {current} de {max}",
+        stages: {
+          queued: {
+            title: "En cola",
+            description: "Tu análisis comenzará en breve...",
+          },
+          preparing: {
+            title: "Preparando",
+            description:
+              "Cargando contexto del paciente y registros médicos...",
+          },
+          analyzing: {
+            title: "Analizando",
+            description:
+              "Comparando plan de atención con las directrices NCCN...",
+          },
+          completed: {
+            title: "Completado",
+            description: "Tu informe estratégico 360° está listo.",
+          },
+          failed: {
+            title: "Fallido",
+            description:
+              "No se pudo completar el análisis. Por favor inténtalo de nuevo.",
+          },
+        },
+        errors: {
+          generic:
+            "Análisis fallido. Por favor inténtalo de nuevo o contacta con soporte si continúa.",
+        },
+      },
     },
     secondOpinionPage: {
       title: "Segunda opinión independiente",
