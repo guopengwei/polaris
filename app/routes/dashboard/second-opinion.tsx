@@ -42,6 +42,7 @@ import {
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "~/components/ui/tabs";
 import { Textarea } from "~/components/ui/textarea";
 import { isPatientRole } from "~/lib/constants/roles";
+import { useTranslations } from "~/lib/i18n/context";
 import {
   fetchGuidelineAnalyses,
   fetchGuidelineJobs,
@@ -197,6 +198,7 @@ export async function action({
 export default function SecondOpinionPage() {
   const { analyses, jobs } = useLoaderData<typeof loader>();
   const revalidator = useRevalidator();
+  const t = useTranslations().dashboard.secondOpinionPage;
   const jobAcksRef = useRef<Set<string>>(new Set());
   const notifyJobQueued = useCallback(
     (jobId?: string | null) => {
@@ -229,21 +231,23 @@ export default function SecondOpinionPage() {
     <div className="space-y-8">
       <header>
         <h1 className="font-semibold text-3xl tracking-tight">
-          Independent Second Opinion
+          {t?.title ?? "Independent Second Opinion"}
         </h1>
         <p className="mt-2 max-w-3xl text-muted-foreground text-sm">
-          Request a candid, NCCN-informed second opinion that reviews diagnostic
-          certainty, uncovers treatment gaps, and outlines precise next steps
-          tailored to your case.
+          {t?.description ??
+            "Request a candid, NCCN-informed second opinion that reviews diagnostic certainty, uncovers treatment gaps, and outlines precise next steps tailored to your case."}
         </p>
       </header>
 
       {analyses.length === 0 ? (
         <Card>
           <CardHeader>
-            <CardTitle>No guideline analyses yet</CardTitle>
+            <CardTitle>
+              {t?.emptyTitle ?? "No guideline analyses yet"}
+            </CardTitle>
             <CardDescription>
-              Run a guideline analysis first to unlock second opinions.
+              {t?.emptyDescription ??
+                "Run a guideline analysis first to unlock second opinions."}
             </CardDescription>
           </CardHeader>
         </Card>
@@ -274,6 +278,7 @@ function SecondOpinionSection({
   jobs: GuidelineJobView[];
   onJobQueued: (jobId?: string | null) => void;
 }) {
+  const t = useTranslations().dashboard.secondOpinionPage;
   const opinionFetcher = useFetcher<ActionData>();
   const pendingJob = useMemo(
     () =>
@@ -296,14 +301,22 @@ function SecondOpinionSection({
       if (result.jobId && result.jobId !== lastProcessedJobRef.current) {
         lastProcessedJobRef.current = result.jobId;
         onJobQueued(result.jobId);
-        toast.success("Second opinion requested", {
-          description: `${analysis.guidelineId} will refresh in a few minutes.`,
-        });
+        const toastTitle = t?.toasts.queuedTitle ?? "Second opinion requested";
+        const template =
+          t?.toasts.queuedDescriptionTemplate ??
+          "{guideline} will refresh in a few minutes.";
+        const description = template.replace(
+          "{guideline}",
+          analysis.guidelineId,
+        );
+        toast.success(toastTitle, { description });
         setQuestion("");
       }
     } else if (result?.success === false && opinionFetcher.state === "idle") {
       // Only show error when fetcher has finished loading
-      toast.error("Unable to queue second opinion", {
+      const errorTitle =
+        t?.toasts.errorTitle ?? "Unable to queue second opinion";
+      toast.error(errorTitle, {
         description: result.error,
       });
     }
@@ -312,6 +325,9 @@ function SecondOpinionSection({
     onJobQueued,
     opinionFetcher.data,
     opinionFetcher.state,
+    t?.toasts?.queuedTitle,
+    t?.toasts?.queuedDescriptionTemplate,
+    t?.toasts?.errorTitle,
   ]);
 
   const latestOpinion = analysis.secondOpinions[0] ?? null;
@@ -325,7 +341,12 @@ function SecondOpinionSection({
               {analysis.guidelineId}
             </CardTitle>
             <CardDescription>
-              Latest analysis {formatRelative(analysis.generatedAt)}
+              {(() => {
+                const time = formatRelative(analysis.generatedAt);
+                const template =
+                  t?.section.latestAnalysisTemplate ?? "Latest analysis {time}";
+                return template.replace("{time}", time);
+              })()}
             </CardDescription>
           </div>
           {pendingJob && (
@@ -344,10 +365,12 @@ function SecondOpinionSection({
               </div>
               <div>
                 <p className="font-medium text-sm">
-                  Second Opinion in Progress
+                  {t?.section.inProgressTitle ?? "Second Opinion in Progress"}
                 </p>
                 <p className="text-muted-foreground text-xs">
-                  {formatGuidelineJobStatus(pendingJob)}
+                  {formatGuidelineJobStatus(pendingJob) ??
+                    t?.section.inProgressDescriptionFallback ??
+                    "Processing your second opinion..."}
                 </p>
               </div>
             </div>
@@ -358,7 +381,7 @@ function SecondOpinionSection({
           <div>
             <h3 className="mb-2 flex items-center gap-2 font-semibold text-sm">
               <BookOpenCheckIcon className="size-4 text-sky-600" />
-              Guideline Summary
+              {t?.section.summaryHeading ?? "Guideline Summary"}
             </h3>
             <p className="text-muted-foreground text-sm leading-relaxed">
               {analysis.executiveSummary}
@@ -369,47 +392,54 @@ function SecondOpinionSection({
         <div className="space-y-4">
           <div>
             <h3 className="mb-3 font-semibold text-sm">
-              Default Clinical Questions
+              {t?.section.defaultQuestionsHeading ??
+                "Default Clinical Questions"}
             </h3>
             <div className="space-y-2 rounded-lg border bg-muted/30 p-4">
               <p className="text-muted-foreground text-xs leading-relaxed">
-                Our comprehensive second opinion automatically addresses:
+                {t?.section.defaultQuestionsIntro ??
+                  "Our comprehensive second opinion automatically addresses:"}
               </p>
               <ul className="ml-4 list-disc space-y-1.5 text-muted-foreground text-xs">
                 <li>
                   <span className="font-medium text-foreground">
-                    Diagnostic certainty:
+                    {t?.section.defaultQuestionsItems.diagnostic.title ??
+                      "Diagnostic certainty:"}
                   </span>{" "}
-                  Are there gaps in the diagnostic workup or additional tests
-                  that should be considered?
+                  {t?.section.defaultQuestionsItems.diagnostic.description ??
+                    "Are there gaps in the diagnostic workup or additional tests that should be considered?"}
                 </li>
                 <li>
                   <span className="font-medium text-foreground">
-                    Treatment alignment:
+                    {t?.section.defaultQuestionsItems.treatment.title ??
+                      "Treatment alignment:"}
                   </span>{" "}
-                  Does the current treatment plan align with the latest NCCN
-                  guidelines and clinical evidence?
+                  {t?.section.defaultQuestionsItems.treatment.description ??
+                    "Does the current treatment plan align with the latest NCCN guidelines and clinical evidence?"}
                 </li>
                 <li>
                   <span className="font-medium text-foreground">
-                    Alternative options:
+                    {t?.section.defaultQuestionsItems.alternatives.title ??
+                      "Alternative options:"}
                   </span>{" "}
-                  Are there other guideline-recommended therapies or clinical
-                  trials that should be explored?
+                  {t?.section.defaultQuestionsItems.alternatives.description ??
+                    "Are there other guideline-recommended therapies or clinical trials that should be explored?"}
                 </li>
                 <li>
                   <span className="font-medium text-foreground">
-                    Biomarker-driven opportunities:
+                    {t?.section.defaultQuestionsItems.biomarkers.title ??
+                      "Biomarker-driven opportunities:"}
                   </span>{" "}
-                  Based on available biomarkers, are there targeted therapies or
-                  precision medicine approaches to consider?
+                  {t?.section.defaultQuestionsItems.biomarkers.description ??
+                    "Based on available biomarkers, are there targeted therapies or precision medicine approaches to consider?"}
                 </li>
                 <li>
                   <span className="font-medium text-foreground">
-                    Critical gaps:
+                    {t?.section.defaultQuestionsItems.gaps.title ??
+                      "Critical gaps:"}
                   </span>{" "}
-                  What are the most important next steps or information gaps
-                  that need to be addressed?
+                  {t?.section.defaultQuestionsItems.gaps.description ??
+                    "What are the most important next steps or information gaps that need to be addressed?"}
                 </li>
               </ul>
             </div>
@@ -447,10 +477,12 @@ function SecondOpinionSection({
                     className="font-medium text-foreground text-sm"
                     htmlFor={`question-${analysis.id}`}
                   >
-                    Your specific question
+                    {t?.form.questionLabel ?? "Your specific question"}
                   </label>
                   <span className="text-muted-foreground text-xs">
-                    {question.length} / 500 characters
+                    {(
+                      t?.form.counterTemplate ?? "{count} / 500 characters"
+                    ).replace("{count}", String(question.length))}
                   </span>
                 </div>
 
@@ -461,14 +493,17 @@ function SecondOpinionSection({
                   onChange={(event) =>
                     setQuestion(event.target.value.slice(0, 500))
                   }
-                  placeholder="e.g. Should we consider switching to combination therapy given the recent scan results?"
+                  placeholder={
+                    t?.form.placeholder ??
+                    "e.g. Should we consider switching to combination therapy given the recent scan results?"
+                  }
                   rows={3}
                   className="resize-none"
                 />
 
                 <p className="text-muted-foreground text-xs">
-                  This will be addressed in addition to the default clinical
-                  questions above.
+                  {t?.form.helper ??
+                    "This will be addressed in addition to the default clinical questions above."}
                 </p>
               </div>
             </details>
@@ -479,12 +514,14 @@ function SecondOpinionSection({
                 disabled={opinionFetcher.state !== "idle" || !!pendingJob}
                 className="w-full sm:w-auto"
               >
-                {pendingJob ? "Queued" : "Request Second Opinion"}
+                {pendingJob
+                  ? (t?.form.submitQueuedLabel ?? "Queued")
+                  : (t?.form.submitLabel ?? "Request Second Opinion")}
               </Button>
               {pendingJob && (
                 <p className="text-muted-foreground text-xs">
-                  We&apos;ll send a notification once the report is ready
-                  (typically 2-5 minutes).
+                  {t?.form.queuedHelper ??
+                    "We'll send a notification once the report is ready (typically 2-5 minutes)."}
                 </p>
               )}
             </div>
@@ -498,7 +535,8 @@ function SecondOpinionSection({
           />
         ) : (
           <p className="text-muted-foreground text-sm">
-            No second opinion generated yet for this guideline.
+            {t?.list.noOpinionYet ??
+              "No second opinion generated yet for this guideline."}
           </p>
         )}
       </CardContent>
@@ -614,13 +652,14 @@ function SecondOpinionDisplay({
 }
 
 function SecondOpinionJobTable({ jobs }: { jobs: GuidelineJobView[] }) {
+  const t = useTranslations().dashboard.secondOpinionPage;
   if (jobs.length === 0) return null;
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Recent Second Opinion Jobs</CardTitle>
+        <CardTitle>{t?.jobs.title ?? "Recent Second Opinion Jobs"}</CardTitle>
         <CardDescription>
-          Processing history for the last 10 requests
+          {t?.jobs.description ?? "Processing history for the last 10 requests"}
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -628,12 +667,16 @@ function SecondOpinionJobTable({ jobs }: { jobs: GuidelineJobView[] }) {
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Guideline</TableHead>
-                <TableHead>Status</TableHead>
-                <TableHead>Attempts</TableHead>
-                <TableHead>Queued</TableHead>
-                <TableHead>Completed</TableHead>
-                <TableHead>Error</TableHead>
+                <TableHead>
+                  {t?.jobs.columns.guideline ?? "Guideline"}
+                </TableHead>
+                <TableHead>{t?.jobs.columns.status ?? "Status"}</TableHead>
+                <TableHead>{t?.jobs.columns.attempts ?? "Attempts"}</TableHead>
+                <TableHead>{t?.jobs.columns.queued ?? "Queued"}</TableHead>
+                <TableHead>
+                  {t?.jobs.columns.completed ?? "Completed"}
+                </TableHead>
+                <TableHead>{t?.jobs.columns.error ?? "Error"}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>

@@ -491,6 +491,32 @@ export const id: TranslationDictionary = {
       pageTitle: "Pusat Dokumen Anda",
       pageDescription:
         "Ini adalah ruang pusat Anda untuk semua catatan kesehatan. Lacak statusnya dan lihat wawasan yang didukung AI saat dibuat.",
+      upload: {
+        dragDrop: "Seret dan jatuhkan dokumen di sini, atau ",
+        browse: "pilih berkas",
+        acceptsTemplate:
+          "Mendukung PDF, JPEG, PNG · hingga {size}MB per berkas",
+        features: {
+          triage: {
+            title: "Triage cerdas",
+            description:
+              "Dokumen langsung masuk antrean ekstraksi AI setelah diunggah.",
+          },
+          storage: {
+            title: "Penyimpanan aman",
+            description:
+              "Berkas dienkripsi saat disimpan dan tidak pernah keluar dari wilayah Cloudflare Anda.",
+          },
+        },
+        messages: {
+          invalidTypeTemplate: "{file} bukan jenis berkas yang didukung.",
+          tooLargeTemplate: "{file} melebihi batas {size}MB.",
+          successTemplate: "{file} berhasil diunggah.",
+          unexpectedResponse: "Respons server tidak terduga.",
+          uploadFailed: "Gagal mengunggah berkas. Silakan coba lagi.",
+          unreachable: "Tidak dapat menjangkau server.",
+        },
+      },
       detail: {
         metaTitle: "Dokumen",
         metaTitleDocument: "Dokumen",
@@ -621,6 +647,56 @@ export const id: TranslationDictionary = {
           "Tindakan yang dicatat dan peristiwa versi untuk dokumen ini.",
         exportAudit: "Ekspor audit (CSV)",
         noRevisions: "Belum ada peristiwa revisi yang tercatat.",
+      },
+      list: {
+        error: {
+          title: "Terjadi masalah saat memuat dokumen Anda.",
+          retryLabel: "Coba lagi",
+        },
+        filters: {
+          all: "Semua",
+          pending: "Tertunda",
+          processing: "Diproses",
+          ready: "Siap",
+          failed: "Gagal",
+          archived: "Diarsipkan",
+        },
+        table: {
+          document: "Dokumen",
+          status: "Status",
+          priority: "Prioritas",
+          uploaded: "Waktu unggah",
+          queueStatus: "Status antrean",
+          summary: "Ringkasan",
+          aiStatus: "Status AI",
+          queueStatusNoJobs: "Tidak ada tugas tertunda",
+          queueStatusWaitingTemplate: "Menunggu analisis sejak {time}",
+          queueStatusNotAvailable: "tidak ada",
+          summaryAwaiting: "Menunggu ringkasan AI",
+          aiInsight: "Insight AI",
+          documentUntitled: "Dokumen tanpa judul",
+          documentUnknownType: "Jenis tidak dikenal",
+          mobileViewDetails: "Lihat detail",
+          mobileDownload: "Unduh",
+          mobileShowingTemplate: "Menampilkan {count} dokumen",
+        },
+        empty: {
+          message:
+            "Tidak ada dokumen yang cocok dengan filter saat ini. Coba pilih status lain.",
+        },
+        rowActions: {
+          ariaLabel: "Buka tindakan dokumen",
+          viewDetails: "Lihat detail",
+          downloadOriginal: "Unduh berkas asli",
+          delete: "Hapus",
+          confirmTitle: "Hapus dokumen?",
+          confirmDescription:
+            "Tindakan ini akan menghapus dokumen dan semua data terkait, termasuk peristiwa garis masa, biomarker, wawasan AI, anotasi, dan ringkasan yang tersimpan. Tindakan ini tidak dapat dibatalkan.",
+          confirmCancel: "Batal",
+          confirmDelete: "Hapus",
+          confirmDeleting: "Menghapus…",
+          toastDeleted: "Dokumen telah dihapus.",
+        },
       },
     },
     assistant: {
@@ -1155,6 +1231,139 @@ export const id: TranslationDictionary = {
         },
         statusPending: "status pending",
         alignmentScore: "Alignment Score: {score} / 100",
+      },
+      selection: {
+        step1Title: "Langkah 1: Pilih pedoman",
+        step1Description:
+          "Pilih pedoman klinis NCCN yang akan digunakan untuk menganalisis rencana perawatan Anda.",
+        getSuggestions: "Dapatkan saran AI",
+        getSuggestionsLoading: "Mengambil saran AI...",
+        dividerLabel: "atau",
+        browseAllLabelTemplate: "Lihat semua pedoman ({count})",
+        previousAnalysesTitle: "Analisis sebelumnya",
+        previousAnalysesAnalyzedTemplate: "Dianalisis {time}",
+        selectedGuidelineTitle: "Pedoman yang dipilih",
+        changeButtonLabel: "Ubah",
+        step2Title: "Langkah 2: Jalankan analisis",
+        step2DescriptionTemplate:
+          "Analisis rencana perawatan Anda terhadap pedoman NCCN {guideline}.",
+        runAnalysis: "▶ Jalankan analisis",
+        runAnalysisLoading: "Memulai analisis...",
+        dialog: {
+          title: "Pedoman yang disarankan AI",
+          description: "Berdasarkan dokumen medis dan profil kesehatan Anda",
+          analyzing: "Menganalisis data kesehatan Anda...",
+          errorHint:
+            "Unggah dokumen medis atau tunggu hingga pemrosesan selesai, lalu coba lagi.",
+          confidenceLabel: "Keyakinan:",
+          select: "Pilih",
+          cancel: "Batalkan",
+          browseAll: "Lihat semua pedoman",
+          emptyLoading: "Membuat saran AI...",
+          emptyNoSuggestions:
+            "Belum ada saran. Harap unggah dokumen medis terlebih dahulu.",
+        },
+        toasts: {
+          guidelineSelectedTemplate: "Dipilih: {guideline}",
+        },
+      },
+      analysis: {
+        inProgressTitle: "Analisis sedang diproses",
+        inProgressDescriptionFallback:
+          "Analisis pedoman Anda sedang diproses...",
+        reportTitle: "Laporan strategi 360 derajat",
+        reportDescriptionTemplate: "{guideline} • {time}",
+        rerunButton: "🔄 Jalankan ulang analisis",
+        tabs: {
+          overview: "Ringkasan",
+          diagnosis: "Diagnosis",
+          treatment: "Pengobatan",
+          toxicity: "Keamanan",
+          holistic: "Gaya hidup",
+          questions: "Pertanyaan",
+        },
+        legacyBannerTitle: "Format analisis lama terdeteksi",
+        legacyBannerDescription:
+          'Analisis ini dibuat dengan format lama. Klik "Jalankan ulang analisis" di atas untuk membuat laporan strategi komprehensif 360 derajat dengan bagian terperinci untuk diagnosis, pengobatan, keamanan, dan lainnya.',
+        legacyBannerUpgradeButton: "Tingkatkan ke laporan komprehensif",
+      },
+    },
+    secondOpinionPage: {
+      title: "Pendapat kedua independen",
+      description:
+        "Minta pendapat kedua yang jujur dan mengikuti pedoman NCCN untuk meninjau kepastian diagnosis, menemukan celah dalam pengobatan, dan merangkum langkah berikut yang paling tepat untuk kasus Anda.",
+      emptyTitle: "Belum ada analisis pedoman",
+      emptyDescription:
+        "Jalankan analisis pedoman terlebih dahulu untuk membuka fitur pendapat kedua.",
+      section: {
+        latestAnalysisTemplate: "Analisis terbaru {time}",
+        inProgressTitle: "Pendapat kedua sedang diproses",
+        inProgressDescriptionFallback: "Pendapat kedua Anda sedang diproses...",
+        summaryHeading: "Ringkasan pedoman",
+        defaultQuestionsHeading: "Pertanyaan klinis bawaan",
+        defaultQuestionsIntro:
+          "Pendapat kedua menyeluruh kami akan otomatis membahas:",
+        defaultQuestionsItems: {
+          diagnostic: {
+            title: "Kepastian diagnosis:",
+            description:
+              "Apakah ada kekurangan dalam pemeriksaan diagnostik atau tes tambahan yang perlu dipertimbangkan?",
+          },
+          treatment: {
+            title: "Kesesuaian pengobatan:",
+            description:
+              "Apakah rencana pengobatan saat ini selaras dengan pedoman NCCN terbaru dan bukti klinis?",
+          },
+          alternatives: {
+            title: "Opsi alternatif:",
+            description:
+              "Apakah ada terapi lain yang direkomendasikan pedoman atau uji klinis yang sebaiknya dieksplorasi?",
+          },
+          biomarkers: {
+            title: "Peluang berbasis biomarker:",
+            description:
+              "Berdasarkan biomarker yang tersedia, adakah terapi bertarget atau pendekatan pengobatan presisi yang perlu dipertimbangkan?",
+          },
+          gaps: {
+            title: "Kesenjangan kritis:",
+            description:
+              "Apa langkah berikut yang paling penting atau kesenjangan informasi utama yang perlu ditangani?",
+          },
+        },
+      },
+      form: {
+        summaryToggleLabel: "Tambahkan pertanyaan fokus khusus (opsional)",
+        questionLabel: "Pertanyaan spesifik Anda",
+        counterTemplate: "{count} / 500 karakter",
+        placeholder:
+          "mis. Haruskah kami mempertimbangkan terapi kombinasi mengingat hasil pemindaian terbaru?",
+        helper:
+          "Pertanyaan ini akan dibahas selain pertanyaan klinis bawaan di atas.",
+        submitLabel: "Minta pendapat kedua",
+        submitQueuedLabel: "Diantrikan",
+        queuedHelper:
+          "Kami akan memberi tahu Anda saat laporan siap (biasanya dalam 2–5 menit).",
+      },
+      list: {
+        noOpinionYet: "Belum ada pendapat kedua yang dibuat untuk pedoman ini.",
+      },
+      toasts: {
+        queuedTitle: "Pendapat kedua diminta",
+        queuedDescriptionTemplate:
+          "{guideline} akan diperbarui dalam beberapa menit.",
+        errorTitle: "Tidak dapat mengantrikan pendapat kedua",
+      },
+      jobs: {
+        title: "Riwayat permintaan pendapat kedua terbaru",
+        description: "Riwayat pemrosesan untuk 10 permintaan terakhir",
+        columns: {
+          guideline: "Pedoman",
+          status: "Status",
+          attempts: "Percobaan",
+          queued: "Dalam antrian",
+          completed: "Selesai",
+          error: "Galat",
+        },
       },
     },
     deepSearch: {

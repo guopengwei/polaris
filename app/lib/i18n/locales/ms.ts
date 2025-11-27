@@ -472,6 +472,32 @@ export const ms: TranslationDictionary = {
       pageTitle: "Hab Dokumen Anda",
       pageDescription:
         "Ini adalah ruang pusat anda untuk semua rekod kesihatan. Jejaki statusnya dan lihat pandangan berkuasa AI semasa ia dijana.",
+      upload: {
+        dragDrop: "Seret dan lepaskan dokumen di sini, atau ",
+        browse: "pilih fail",
+        acceptsTemplate:
+          "Menyokong PDF, JPEG, PNG · sehingga {size}MB setiap fail",
+        features: {
+          triage: {
+            title: "Triage pintar",
+            description:
+              "Dokumen akan dimasukkan ke dalam baris gilir pengekstrakan AI sebaik sahaja dimuat naik.",
+          },
+          storage: {
+            title: "Penyimpanan selamat",
+            description:
+              "Fail disulitkan semasa disimpan dan tidak akan meninggalkan wilayah Cloudflare anda.",
+          },
+        },
+        messages: {
+          invalidTypeTemplate: "{file} bukan jenis fail yang disokong.",
+          tooLargeTemplate: "{file} melebihi had {size}MB.",
+          successTemplate: "{file} berjaya dimuat naik.",
+          unexpectedResponse: "Respons pelayan tidak dijangka.",
+          uploadFailed: "Gagal memuat naik fail. Sila cuba lagi.",
+          unreachable: "Tidak dapat menghubungi pelayan.",
+        },
+      },
       detail: {
         metaTitle: "Dokumen",
         metaTitleDocument: "Dokumen",
@@ -602,6 +628,56 @@ export const ms: TranslationDictionary = {
           "Tindakan yang dicatat dan peristiwa versi untuk dokumen ini.",
         exportAudit: "Eksport audit (CSV)",
         noRevisions: "Belum ada peristiwa semakan yang direkodkan.",
+      },
+      list: {
+        error: {
+          title: "Terdapat masalah semasa memuatkan dokumen anda.",
+          retryLabel: "Cuba lagi",
+        },
+        filters: {
+          all: "Semua",
+          pending: "Tertunda",
+          processing: "Sedang diproses",
+          ready: "Sedia",
+          failed: "Gagal",
+          archived: "Diarkibkan",
+        },
+        table: {
+          document: "Dokumen",
+          status: "Status",
+          priority: "Keutamaan",
+          uploaded: "Tarikh muat naik",
+          queueStatus: "Status baris gilir",
+          summary: "Ringkasan",
+          aiStatus: "Status AI",
+          queueStatusNoJobs: "Tiada tugasan tertunda",
+          queueStatusWaitingTemplate: "Menunggu analisis sejak {time}",
+          queueStatusNotAvailable: "tiada",
+          summaryAwaiting: "Menunggu ringkasan AI",
+          aiInsight: "Insight AI",
+          documentUntitled: "Dokumen tanpa tajuk",
+          documentUnknownType: "Jenis tidak diketahui",
+          mobileViewDetails: "Lihat butiran",
+          mobileDownload: "Muat turun",
+          mobileShowingTemplate: "Memaparkan {count} dokumen",
+        },
+        empty: {
+          message:
+            "Tiada dokumen yang sepadan dengan penapis semasa. Cuba pilih status lain.",
+        },
+        rowActions: {
+          ariaLabel: "Buka tindakan dokumen",
+          viewDetails: "Lihat butiran",
+          downloadOriginal: "Muat turun fail asal",
+          delete: "Padam",
+          confirmTitle: "Padam dokumen?",
+          confirmDescription:
+            "Tindakan ini akan memadam dokumen dan semua data berkaitan, termasuk peristiwa garis masa, biomarker, insight AI, anotasi dan ringkasan yang disimpan. Tindakan ini tidak boleh dibuat asal.",
+          confirmCancel: "Batal",
+          confirmDelete: "Padam",
+          confirmDeleting: "Memadam…",
+          toastDeleted: "Dokumen telah dipadam.",
+        },
       },
     },
     assistant: {
@@ -1109,6 +1185,141 @@ export const ms: TranslationDictionary = {
         },
         statusPending: "status tertunda",
         alignmentScore: "Skor Penjajaran: {score} / 100",
+      },
+      selection: {
+        step1Title: "Langkah 1: Pilih garis panduan",
+        step1Description:
+          "Pilih garis panduan klinikal NCCN untuk menganalisis pelan penjagaan anda.",
+        getSuggestions: "Dapatkan cadangan AI",
+        getSuggestionsLoading: "Mengambil cadangan AI...",
+        dividerLabel: "atau",
+        browseAllLabelTemplate: "Lihat semua garis panduan ({count})",
+        previousAnalysesTitle: "Analisis terdahulu",
+        previousAnalysesAnalyzedTemplate: "Dianalisis pada {time}",
+        selectedGuidelineTitle: "Garis panduan yang dipilih",
+        changeButtonLabel: "Tukar",
+        step2Title: "Langkah 2: Jalankan analisis",
+        step2DescriptionTemplate:
+          "Analisis pelan penjagaan anda berbanding garis panduan NCCN {guideline}.",
+        runAnalysis: "▶ Jalankan analisis",
+        runAnalysisLoading: "Memulakan analisis...",
+        dialog: {
+          title: "Garis panduan yang dicadangkan AI",
+          description:
+            "Berdasarkan dokumen perubatan dan profil kesihatan anda",
+          analyzing: "Menganalisis data kesihatan anda...",
+          errorHint:
+            "Muat naik dokumen perubatan atau tunggu sehingga pemprosesan selesai, kemudian cuba lagi.",
+          confidenceLabel: "Keyakinan:",
+          select: "Pilih",
+          cancel: "Batal",
+          browseAll: "Lihat semua garis panduan",
+          emptyLoading: "Menjana cadangan AI...",
+          emptyNoSuggestions:
+            "Tiada cadangan tersedia. Sila muat naik dokumen perubatan terlebih dahulu.",
+        },
+        toasts: {
+          guidelineSelectedTemplate: "Dipilih: {guideline}",
+        },
+      },
+      analysis: {
+        inProgressTitle: "Analisis sedang diproses",
+        inProgressDescriptionFallback:
+          "Analisis garis panduan anda sedang diproses...",
+        reportTitle: "Laporan strategi 360°",
+        reportDescriptionTemplate: "{guideline} • {time}",
+        rerunButton: "🔄 Jalankan semula analisis",
+        tabs: {
+          overview: "Gambaran keseluruhan",
+          diagnosis: "Diagnosis",
+          treatment: "Rawatan",
+          toxicity: "Keselamatan",
+          holistic: "Gaya hidup",
+          questions: "Soalan",
+        },
+        legacyBannerTitle: "Format analisis lama dikesan",
+        legacyBannerDescription:
+          'Analisis ini dibuat menggunakan format lama. Klik "Jalankan semula analisis" di atas untuk menjana laporan strategi menyeluruh 360° dengan bahagian terperinci untuk diagnosis, rawatan, keselamatan dan banyak lagi.',
+        legacyBannerUpgradeButton: "Naik taraf ke laporan menyeluruh",
+      },
+    },
+    secondOpinionPage: {
+      title: "Pendapat kedua bebas",
+      description:
+        "Minta pendapat kedua yang telus berasaskan garis panduan NCCN untuk menilai kepastian diagnosis, mengenal pasti jurang rawatan dan menggariskan langkah seterusnya yang tepat untuk kes anda.",
+      emptyTitle: "Belum ada analisis garis panduan",
+      emptyDescription:
+        "Jalankan analisis garis panduan terlebih dahulu untuk membuka ciri pendapat kedua.",
+      section: {
+        latestAnalysisTemplate: "Analisis terkini {time}",
+        inProgressTitle: "Pendapat kedua sedang diproses",
+        inProgressDescriptionFallback: "Pendapat kedua anda sedang diproses...",
+        summaryHeading: "Ringkasan garis panduan",
+        defaultQuestionsHeading: "Soalan klinikal lalai",
+        defaultQuestionsIntro:
+          "Pendapat kedua menyeluruh kami secara automatik akan merangkumi:",
+        defaultQuestionsItems: {
+          diagnostic: {
+            title: "Kepastian diagnosis:",
+            description:
+              "Adakah terdapat jurang dalam ujian diagnostik atau ujian tambahan yang patut dipertimbangkan?",
+          },
+          treatment: {
+            title: "Penyelarasan rawatan:",
+            description:
+              "Adakah pelan rawatan semasa sejajar dengan garis panduan NCCN terkini dan bukti klinikal?",
+          },
+          alternatives: {
+            title: "Pilihan alternatif:",
+            description:
+              "Adakah terdapat terapi lain yang disyorkan garis panduan atau ujian klinikal yang wajar diteroka?",
+          },
+          biomarkers: {
+            title: "Peluang berasaskan biomarker:",
+            description:
+              "Berdasarkan biomarker yang tersedia, adakah terapi disasarkan atau pendekatan perubatan tepat yang patut dipertimbangkan?",
+          },
+          gaps: {
+            title: "Jurang kritikal:",
+            description:
+              "Apakah langkah seterusnya yang paling penting atau jurang maklumat utama yang perlu ditangani?",
+          },
+        },
+      },
+      form: {
+        summaryToggleLabel: "Tambah soalan fokus khusus (pilihan)",
+        questionLabel: "Soalan khusus anda",
+        counterTemplate: "{count} / 500 aksara",
+        placeholder:
+          "cth. Perlukah kita mempertimbangkan terapi gabungan memandangkan keputusan imbasan terkini?",
+        helper:
+          "Soalan ini akan dijawab sebagai tambahan kepada soalan klinikal lalai di atas.",
+        submitLabel: "Minta pendapat kedua",
+        submitQueuedLabel: "Dalam barisan",
+        queuedHelper:
+          "Kami akan memaklumkan anda apabila laporan siap (kebiasaannya dalam 2–5 minit).",
+      },
+      list: {
+        noOpinionYet:
+          "Belum ada pendapat kedua dijana untuk garis panduan ini.",
+      },
+      toasts: {
+        queuedTitle: "Permintaan pendapat kedua dihantar",
+        queuedDescriptionTemplate:
+          "{guideline} akan dikemas kini dalam beberapa minit.",
+        errorTitle: "Tidak dapat meletakkan pendapat kedua dalam barisan",
+      },
+      jobs: {
+        title: "Kerja pendapat kedua terkini",
+        description: "Sejarah pemprosesan untuk 10 permintaan terakhir",
+        columns: {
+          guideline: "Garis panduan",
+          status: "Status",
+          attempts: "Cubaan",
+          queued: "Dalam barisan",
+          completed: "Selesai",
+          error: "Ralat",
+        },
       },
     },
     deepSearch: {

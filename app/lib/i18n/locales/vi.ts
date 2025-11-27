@@ -543,6 +543,32 @@ export const vi: TranslationDictionary = {
       pageTitle: "Trung tâm tài liệu của bạn",
       pageDescription:
         "Đây là không gian trung tâm của bạn cho tất cả các hồ sơ sức khỏe. Theo dõi trạng thái của chúng và xem các thông tin chi tiết do AI cung cấp khi chúng được tạo ra.",
+      upload: {
+        dragDrop: "Kéo thả tài liệu vào đây, hoặc ",
+        browse: "chọn tệp",
+        acceptsTemplate: "Hỗ trợ PDF, JPEG, PNG · tối đa {size}MB mỗi tệp",
+        features: {
+          triage: {
+            title: "Phân loại thông minh",
+            description:
+              "Tài liệu sẽ được đưa vào hàng đợi trích xuất AI ngay sau khi tải lên.",
+          },
+          storage: {
+            title: "Lưu trữ an toàn",
+            description:
+              "Tệp được mã hóa khi lưu trữ và không rời khỏi khu vực Cloudflare của bạn.",
+          },
+        },
+        messages: {
+          invalidTypeTemplate:
+            "{file} không phải là định dạng tệp được hỗ trợ.",
+          tooLargeTemplate: "{file} vượt quá giới hạn {size}MB.",
+          successTemplate: "Tải lên {file} thành công.",
+          unexpectedResponse: "Máy chủ trả về phản hồi không mong đợi.",
+          uploadFailed: "Tải tệp lên không thành công. Vui lòng thử lại.",
+          unreachable: "Không thể kết nối tới máy chủ.",
+        },
+      },
       detail: {
         metaTitle: "Tài liệu",
         metaTitleDocument: "Tài liệu",
@@ -675,6 +701,56 @@ export const vi: TranslationDictionary = {
           "Các hành động đã ghi và các sự kiện phiên bản cho tài liệu này.",
         exportAudit: "Xuất kiểm toán (CSV)",
         noRevisions: "Chưa có sự kiện sửa đổi nào được ghi lại.",
+      },
+      list: {
+        error: {
+          title: "Đã xảy ra lỗi khi tải danh sách tài liệu.",
+          retryLabel: "Thử lại",
+        },
+        filters: {
+          all: "Tất cả",
+          pending: "Đang chờ",
+          processing: "Đang xử lý",
+          ready: "Hoàn tất",
+          failed: "Thất bại",
+          archived: "Đã lưu trữ",
+        },
+        table: {
+          document: "Tài liệu",
+          status: "Trạng thái",
+          priority: "Ưu tiên",
+          uploaded: "Thời gian tải lên",
+          queueStatus: "Trạng thái hàng chờ",
+          summary: "Tóm tắt",
+          aiStatus: "Trạng thái AI",
+          queueStatusNoJobs: "Không có tác vụ nào đang chờ",
+          queueStatusWaitingTemplate: "Đang chờ phân tích từ {time}",
+          queueStatusNotAvailable: "không có",
+          summaryAwaiting: "Đang chờ tóm tắt từ AI",
+          aiInsight: "Thông tin AI",
+          documentUntitled: "Tài liệu chưa có tiêu đề",
+          documentUnknownType: "Loại không xác định",
+          mobileViewDetails: "Xem chi tiết",
+          mobileDownload: "Tải xuống",
+          mobileShowingTemplate: "Đang hiển thị {count} tài liệu",
+        },
+        empty: {
+          message:
+            "Không có tài liệu nào khớp với bộ lọc hiện tại. Hãy thử chọn trạng thái khác.",
+        },
+        rowActions: {
+          ariaLabel: "Mở menu thao tác với tài liệu",
+          viewDetails: "Xem chi tiết",
+          downloadOriginal: "Tải xuống bản gốc",
+          delete: "Xóa",
+          confirmTitle: "Xóa tài liệu này?",
+          confirmDescription:
+            "Thao tác này sẽ xóa tài liệu và tất cả dữ liệu liên quan, bao gồm sự kiện trên dòng thời gian, chỉ số sinh học, thông tin AI, ghi chú và các bản tóm tắt được lưu sẵn. Hành động này không thể hoàn tác.",
+          confirmCancel: "Hủy",
+          confirmDelete: "Xóa",
+          confirmDeleting: "Đang xóa…",
+          toastDeleted: "Đã xóa tài liệu.",
+        },
       },
     },
     assistant: {
@@ -1142,6 +1218,139 @@ export const vi: TranslationDictionary = {
           pending: "Đang chờ xử lý...",
         },
         alignmentScore: "Điểm phù hợp: {score} / 100",
+      },
+      selection: {
+        step1Title: "Bước 1: Chọn phác đồ",
+        step1Description:
+          "Chọn một hướng dẫn lâm sàng NCCN để phân tích kế hoạch chăm sóc của bạn.",
+        getSuggestions: "Nhận gợi ý từ AI",
+        getSuggestionsLoading: "Đang lấy gợi ý từ AI...",
+        dividerLabel: "hoặc",
+        browseAllLabelTemplate: "Xem tất cả phác đồ ({count})",
+        previousAnalysesTitle: "Các lần phân tích trước",
+        previousAnalysesAnalyzedTemplate: "Đã phân tích {time}",
+        selectedGuidelineTitle: "Phác đồ đã chọn",
+        changeButtonLabel: "Thay đổi",
+        step2Title: "Bước 2: Chạy phân tích",
+        step2DescriptionTemplate:
+          "Phân tích kế hoạch chăm sóc của bạn so với phác đồ NCCN {guideline}.",
+        runAnalysis: "▶ Chạy phân tích",
+        runAnalysisLoading: "Đang bắt đầu phân tích...",
+        dialog: {
+          title: "Phác đồ được AI gợi ý",
+          description: "Dựa trên tài liệu y khoa và hồ sơ sức khỏe của bạn",
+          analyzing: "Đang phân tích dữ liệu sức khỏe của bạn...",
+          errorHint:
+            "Hãy tải lên tài liệu y khoa hoặc đợi xử lý xong rồi thử lại.",
+          confidenceLabel: "Độ tin cậy:",
+          select: "Chọn",
+          cancel: "Hủy",
+          browseAll: "Xem tất cả phác đồ",
+          emptyLoading: "Đang tạo gợi ý từ AI...",
+          emptyNoSuggestions:
+            "Chưa có gợi ý nào. Vui lòng tải lên tài liệu y khoa trước.",
+        },
+        toasts: {
+          guidelineSelectedTemplate: "Đã chọn: {guideline}",
+        },
+      },
+      analysis: {
+        inProgressTitle: "Đang phân tích",
+        inProgressDescriptionFallback:
+          "Đang xử lý phân tích phác đồ của bạn...",
+        reportTitle: "Báo cáo chiến lược 360°",
+        reportDescriptionTemplate: "{guideline} • {time}",
+        rerunButton: "🔄 Chạy lại phân tích",
+        tabs: {
+          overview: "Tổng quan",
+          diagnosis: "Chẩn đoán",
+          treatment: "Điều trị",
+          toxicity: "An toàn",
+          holistic: "Lối sống",
+          questions: "Câu hỏi",
+        },
+        legacyBannerTitle: "Phát hiện định dạng phân tích cũ",
+        legacyBannerDescription:
+          'Phân tích này được tạo bằng định dạng cũ. Hãy bấm "Chạy lại phân tích" ở trên để tạo một báo cáo chiến lược toàn diện 360°, với các phần chi tiết về chẩn đoán, điều trị, an toàn và nhiều hơn nữa.',
+        legacyBannerUpgradeButton: "Nâng cấp lên báo cáo toàn diện",
+      },
+    },
+    secondOpinionPage: {
+      title: "Ý kiến thứ hai độc lập",
+      description:
+        "Yêu cầu một ý kiến thứ hai rõ ràng, dựa trên hướng dẫn NCCN để xem xét độ chắc chắn của chẩn đoán, phát hiện khoảng trống trong điều trị và phác thảo các bước tiếp theo phù hợp với trường hợp của bạn.",
+      emptyTitle: "Chưa có phân tích phác đồ",
+      emptyDescription:
+        "Hãy chạy phân tích phác đồ trước để mở khóa tính năng ý kiến thứ hai.",
+      section: {
+        latestAnalysisTemplate: "Phân tích gần nhất {time}",
+        inProgressTitle: "Đang tạo ý kiến thứ hai",
+        inProgressDescriptionFallback: "Đang xử lý ý kiến thứ hai của bạn...",
+        summaryHeading: "Tóm tắt phác đồ",
+        defaultQuestionsHeading: "Câu hỏi lâm sàng mặc định",
+        defaultQuestionsIntro:
+          "Ý kiến thứ hai toàn diện của chúng tôi sẽ tự động đề cập đến:",
+        defaultQuestionsItems: {
+          diagnostic: {
+            title: "Độ chắc chắn trong chẩn đoán:",
+            description:
+              "Có thiếu sót nào trong quá trình chẩn đoán hoặc xét nghiệm bổ sung nào cần được cân nhắc không?",
+          },
+          treatment: {
+            title: "Mức độ phù hợp của điều trị:",
+            description:
+              "Kế hoạch điều trị hiện tại có phù hợp với các hướng dẫn NCCN mới nhất và bằng chứng lâm sàng hay không?",
+          },
+          alternatives: {
+            title: "Lựa chọn thay thế:",
+            description:
+              "Có liệu pháp khác được phác đồ khuyến nghị hoặc thử nghiệm lâm sàng nào nên được xem xét hay không?",
+          },
+          biomarkers: {
+            title: "Cơ hội dựa trên biomarker:",
+            description:
+              "Dựa trên các biomarker hiện có, có liệu pháp nhắm trúng đích hoặc hướng tiếp cận y học chính xác nào cần cân nhắc hay không?",
+          },
+          gaps: {
+            title: "Khoảng trống quan trọng:",
+            description:
+              "Những bước tiếp theo quan trọng nhất hoặc khoảng trống thông tin nào cần được lấp đầy?",
+          },
+        },
+      },
+      form: {
+        summaryToggleLabel: "Thêm câu hỏi trọng tâm cụ thể (tùy chọn)",
+        questionLabel: "Câu hỏi cụ thể của bạn",
+        counterTemplate: "{count} / 500 ký tự",
+        placeholder:
+          "vd. Với kết quả chụp gần đây, chúng ta có nên cân nhắc chuyển sang liệu pháp kết hợp không?",
+        helper:
+          "Câu hỏi này sẽ được trả lời bổ sung ngoài các câu hỏi lâm sàng mặc định ở trên.",
+        submitLabel: "Yêu cầu ý kiến thứ hai",
+        submitQueuedLabel: "Đã đưa vào hàng đợi",
+        queuedHelper:
+          "Chúng tôi sẽ thông báo khi báo cáo sẵn sàng (thường trong 2–5 phút).",
+      },
+      list: {
+        noOpinionYet: "Chưa có ý kiến thứ hai nào được tạo cho phác đồ này.",
+      },
+      toasts: {
+        queuedTitle: "Đã gửi yêu cầu ý kiến thứ hai",
+        queuedDescriptionTemplate:
+          "{guideline} sẽ được cập nhật trong vài phút.",
+        errorTitle: "Không thể đưa yêu cầu ý kiến thứ hai vào hàng đợi",
+      },
+      jobs: {
+        title: "Các phiên xử lý ý kiến thứ hai gần đây",
+        description: "Lịch sử xử lý cho 10 yêu cầu gần nhất",
+        columns: {
+          guideline: "Phác đồ",
+          status: "Trạng thái",
+          attempts: "Lần thử",
+          queued: "Trong hàng đợi",
+          completed: "Hoàn tất",
+          error: "Lỗi",
+        },
       },
     },
     marketplace: {

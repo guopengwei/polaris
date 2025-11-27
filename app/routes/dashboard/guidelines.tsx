@@ -41,6 +41,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "~/components/ui/tabs";
 import { isPatientRole } from "~/lib/constants/roles";
 import { db } from "~/lib/database/db.server";
 import { userGuidelineSelections } from "~/lib/database/schema";
+import { useTranslations } from "~/lib/i18n/context";
 import {
   fetchGuidelineAnalyses,
   fetchGuidelineJobs,
@@ -296,6 +297,8 @@ export default function GuidelinesPage() {
   const loaderData = useLoaderData<typeof loader>();
   const { selectedGuidelineId, currentAnalysis, allAnalyses, jobs } =
     loaderData;
+  const t = useTranslations().dashboard.guidelines;
+  const selection = t?.selection;
   const suggestionsFetcher = useFetcher<ActionData>();
   const selectionFetcher = useFetcher<ActionData>();
   const analysisFetcher = useFetcher<ActionData>();
@@ -386,7 +389,9 @@ export default function GuidelinesPage() {
     );
     setShowSuggestionsDialog(false);
     setShowAllGuidelines(false);
-    toast.success(`Selected: ${guidelineId}`);
+    const template =
+      selection?.toasts.guidelineSelectedTemplate ?? "Selected: {guideline}";
+    toast.success(template.replace("{guideline}", guidelineId));
   };
 
   useEffect(() => {
@@ -401,10 +406,12 @@ export default function GuidelinesPage() {
       {!selectedGuidelineId ? (
         <Card>
           <CardHeader>
-            <CardTitle>Step 1: Select a Guideline</CardTitle>
+            <CardTitle>
+              {selection?.step1Title ?? "Step 1: Select a Guideline"}
+            </CardTitle>
             <CardDescription>
-              Choose an NCCN clinical guideline to analyze your care plan
-              against.
+              {selection?.step1Description ??
+                "Choose an NCCN clinical guideline to analyze your care plan against."}
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
@@ -417,8 +424,9 @@ export default function GuidelinesPage() {
               >
                 <SparklesIcon className="mr-2 size-4" />
                 {isLoadingSuggestions || pendingRecommendationJob
-                  ? "Getting AI Suggestions..."
-                  : "Get AI Suggestions"}
+                  ? (selection?.getSuggestionsLoading ??
+                    "Getting AI Suggestions...")
+                  : (selection?.getSuggestions ?? "Get AI Suggestions")}
               </Button>
 
               <div className="relative">
@@ -427,7 +435,7 @@ export default function GuidelinesPage() {
                 </div>
                 <div className="relative flex justify-center text-xs uppercase">
                   <span className="bg-background px-2 text-muted-foreground">
-                    or
+                    {selection?.dividerLabel ?? "or"}
                   </span>
                 </div>
               </div>
@@ -439,13 +447,21 @@ export default function GuidelinesPage() {
                 size="lg"
               >
                 <BookOpenCheckIcon className="mr-2 size-4" />
-                Browse All Guidelines ({Object.keys(nccnGuidelines).length})
+                {(() => {
+                  const count = Object.keys(nccnGuidelines).length;
+                  const template =
+                    selection?.browseAllLabelTemplate ??
+                    "Browse All Guidelines ({count})";
+                  return template.replace("{count}", String(count));
+                })()}
               </Button>
             </div>
 
             {allAnalyses.length > 0 && (
               <div className="mt-6">
-                <p className="mb-3 font-medium text-sm">Previous Analyses</p>
+                <p className="mb-3 font-medium text-sm">
+                  {selection?.previousAnalysesTitle ?? "Previous Analyses"}
+                </p>
                 <div className="space-y-2">
                   {allAnalyses.slice(0, 3).map((analysis) => (
                     <button
@@ -461,7 +477,13 @@ export default function GuidelinesPage() {
                         {analysis.guidelineId}
                       </p>
                       <p className="text-muted-foreground text-xs">
-                        Analyzed {formatRelative(analysis.generatedAt)}
+                        {(() => {
+                          const time = formatRelative(analysis.generatedAt);
+                          const template =
+                            selection?.previousAnalysesAnalyzedTemplate ??
+                            "Analyzed {time}";
+                          return template.replace("{time}", time);
+                        })()}
                       </p>
                     </button>
                   ))}
@@ -477,7 +499,9 @@ export default function GuidelinesPage() {
             <CardHeader>
               <div className="flex items-start justify-between">
                 <div>
-                  <CardTitle>Selected Guideline</CardTitle>
+                  <CardTitle>
+                    {selection?.selectedGuidelineTitle ?? "Selected Guideline"}
+                  </CardTitle>
                   <CardDescription className="mt-2">
                     {selectedGuidelineId}
                   </CardDescription>
@@ -487,7 +511,7 @@ export default function GuidelinesPage() {
                   size="sm"
                   onClick={() => setShowAllGuidelines(true)}
                 >
-                  Change
+                  {selection?.changeButtonLabel ?? "Change"}
                 </Button>
               </div>
             </CardHeader>
@@ -503,10 +527,16 @@ export default function GuidelinesPage() {
           ) : (
             <Card>
               <CardHeader>
-                <CardTitle>Step 2: Run Analysis</CardTitle>
+                <CardTitle>
+                  {selection?.step2Title ?? "Step 2: Run Analysis"}
+                </CardTitle>
                 <CardDescription>
-                  Analyze your care plan against the NCCN {selectedGuidelineId}{" "}
-                  guidelines
+                  {(() => {
+                    const template =
+                      selection?.step2DescriptionTemplate ??
+                      "Analyze your care plan against the NCCN {guideline} guidelines.";
+                    return template.replace("{guideline}", selectedGuidelineId);
+                  })()}
                 </CardDescription>
               </CardHeader>
               <CardContent>
@@ -524,8 +554,9 @@ export default function GuidelinesPage() {
                     className="w-full"
                   >
                     {analysisFetcher.state !== "idle"
-                      ? "Starting Analysis..."
-                      : "▶ Run Analysis"}
+                      ? (selection?.runAnalysisLoading ??
+                        "Starting Analysis...")
+                      : (selection?.runAnalysis ?? "▶ Run Analysis")}
                   </Button>
                 </analysisFetcher.Form>
               </CardContent>
@@ -542,25 +573,26 @@ export default function GuidelinesPage() {
         <ResponsiveDialogContent className="max-h-[80vh] max-w-2xl overflow-y-auto">
           <ResponsiveDialogHeader>
             <ResponsiveDialogTitle>
-              AI-Suggested Guidelines
+              {selection?.dialog.title ?? "AI-Suggested Guidelines"}
             </ResponsiveDialogTitle>
             <ResponsiveDialogDescription>
-              Based on your medical documents and health profile
+              {selection?.dialog.description ??
+                "Based on your medical documents and health profile"}
             </ResponsiveDialogDescription>
           </ResponsiveDialogHeader>
 
           {isLoadingSuggestions || pendingRecommendationJob ? (
             <div className="py-8 text-center">
               <p className="text-muted-foreground">
-                Analyzing your health data...
+                {selection?.dialog.analyzing ?? "Analyzing your health data..."}
               </p>
             </div>
           ) : suggestionError ? (
             <div className="py-8 text-center">
               <p className="text-destructive">{suggestionError}</p>
               <p className="text-muted-foreground text-sm">
-                Upload a medical document or wait for processing to finish, then
-                try again.
+                {selection?.dialog.errorHint ??
+                  "Upload a medical document or wait for processing to finish, then try again."}
               </p>
             </div>
           ) : recommendations.length > 0 ? (
@@ -576,7 +608,7 @@ export default function GuidelinesPage() {
                       {rec.rationale}
                     </p>
                     <p className="mt-2 text-xs">
-                      Confidence:{" "}
+                      {selection?.dialog.confidenceLabel ?? "Confidence:"}{" "}
                       <span className="font-medium">
                         {Math.round(rec.confidence * 100)}%
                       </span>
@@ -586,7 +618,7 @@ export default function GuidelinesPage() {
                     onClick={() => handleSelectGuideline(rec.guidelineId)}
                     disabled={isSelectingGuideline}
                   >
-                    Select
+                    {selection?.dialog.select ?? "Select"}
                   </Button>
                 </div>
               ))}
@@ -597,7 +629,7 @@ export default function GuidelinesPage() {
                   onClick={() => setShowSuggestionsDialog(false)}
                   className="flex-1"
                 >
-                  Cancel
+                  {selection?.dialog.cancel ?? "Cancel"}
                 </Button>
                 <Button
                   variant="outline"
@@ -607,7 +639,7 @@ export default function GuidelinesPage() {
                   }}
                   className="flex-1"
                 >
-                  Browse All Guidelines
+                  {selection?.dialog.browseAll ?? "Browse All Guidelines"}
                 </Button>
               </div>
             </div>
@@ -615,8 +647,10 @@ export default function GuidelinesPage() {
             <div className="py-8 text-center">
               <p className="text-muted-foreground">
                 {pendingRecommendationJob
-                  ? "Generating AI suggestions..."
-                  : "No suggestions available. Please upload medical documents first."}
+                  ? (selection?.dialog.emptyLoading ??
+                    "Generating AI suggestions...")
+                  : (selection?.dialog.emptyNoSuggestions ??
+                    "No suggestions available. Please upload medical documents first.")}
               </p>
             </div>
           )}
@@ -666,6 +700,7 @@ function GuidelineAnalysisCard({
   analysisFetcher: ReturnType<typeof useFetcher<ActionData>>;
   jobs: GuidelineJobView[];
 }) {
+  const analysisCopy = useTranslations().dashboard.guidelines?.analysis;
   const [activeTab, setActiveTab] = useState("overview");
   const analysisJob = useMemo(
     () =>
@@ -694,9 +729,13 @@ function GuidelineAnalysisCard({
               <div className="size-5 animate-spin rounded-full border-2 border-blue-600 border-t-transparent" />
             </div>
             <div>
-              <p className="font-medium text-sm">Analysis in Progress</p>
+              <p className="font-medium text-sm">
+                {analysisCopy?.inProgressTitle ?? "Analysis in Progress"}
+              </p>
               <p className="text-muted-foreground text-xs">
-                {analysisJobStatus ?? "Processing your guideline analysis..."}
+                {analysisJobStatus ??
+                  analysisCopy?.inProgressDescriptionFallback ??
+                  "Processing your guideline analysis..."}
               </p>
             </div>
           </div>
@@ -707,9 +746,19 @@ function GuidelineAnalysisCard({
         <CardHeader>
           <div className="flex items-start justify-between">
             <div>
-              <CardTitle>360-Degree Strategy Report</CardTitle>
+              <CardTitle>
+                {analysisCopy?.reportTitle ?? "360-Degree Strategy Report"}
+              </CardTitle>
               <CardDescription>
-                {analysis.guidelineId} • {formatRelative(analysis.generatedAt)}
+                {(() => {
+                  const time = formatRelative(analysis.generatedAt);
+                  const template =
+                    analysisCopy?.reportDescriptionTemplate ??
+                    "{guideline} • {time}";
+                  return template
+                    .replace("{guideline}", analysis.guidelineId)
+                    .replace("{time}", time);
+                })()}
               </CardDescription>
             </div>
             <analysisFetcher.Form method="post">
@@ -728,7 +777,7 @@ function GuidelineAnalysisCard({
                   analysisFetcher.state !== "idle" || pendingAnalysisJob
                 }
               >
-                🔄 Re-run Analysis
+                {analysisCopy?.rerunButton ?? "🔄 Re-run Analysis"}
               </Button>
             </analysisFetcher.Form>
           </div>
@@ -746,37 +795,37 @@ function GuidelineAnalysisCard({
                   value="overview"
                   className="min-w-[140px] whitespace-normal text-xs sm:text-sm"
                 >
-                  Overview
+                  {analysisCopy?.tabs.overview ?? "Overview"}
                 </TabsTrigger>
                 <TabsTrigger
                   value="diagnosis"
                   className="min-w-[140px] whitespace-normal text-xs sm:text-sm"
                 >
-                  Diagnosis
+                  {analysisCopy?.tabs.diagnosis ?? "Diagnosis"}
                 </TabsTrigger>
                 <TabsTrigger
                   value="treatment"
                   className="min-w-[140px] whitespace-normal text-xs sm:text-sm"
                 >
-                  Treatment
+                  {analysisCopy?.tabs.treatment ?? "Treatment"}
                 </TabsTrigger>
                 <TabsTrigger
                   value="toxicity"
                   className="min-w-[140px] whitespace-normal text-xs sm:text-sm"
                 >
-                  Safety
+                  {analysisCopy?.tabs.toxicity ?? "Safety"}
                 </TabsTrigger>
                 <TabsTrigger
                   value="holistic"
                   className="min-w-[140px] whitespace-normal text-xs sm:text-sm"
                 >
-                  Lifestyle
+                  {analysisCopy?.tabs.holistic ?? "Lifestyle"}
                 </TabsTrigger>
                 <TabsTrigger
                   value="questions"
                   className="min-w-[140px] whitespace-normal text-xs sm:text-sm"
                 >
-                  Questions
+                  {analysisCopy?.tabs.questions ?? "Questions"}
                 </TabsTrigger>
               </TabsList>
 
@@ -821,12 +870,13 @@ function GuidelineAnalysisCard({
         ) : (
           <CardContent>
             <div className="rounded-lg border border-amber-200 bg-amber-50 p-6 text-center dark:border-amber-900 dark:bg-amber-950">
-              <p className="font-semibold">Legacy Analysis Format Detected</p>
+              <p className="font-semibold text-sm">
+                {analysisCopy?.legacyBannerTitle ??
+                  "Legacy Analysis Format Detected"}
+              </p>
               <p className="mt-2 text-muted-foreground text-sm">
-                This analysis was created with an older format. Click "Re-run
-                Analysis" above to generate a comprehensive 360-degree strategy
-                report with detailed sections on diagnosis, treatment, safety,
-                and more.
+                {analysisCopy?.legacyBannerDescription ??
+                  'This analysis was created with an older format. Click "Re-run Analysis" above to generate a comprehensive 360-degree strategy report with detailed sections on diagnosis, treatment, safety, and more.'}
               </p>
               <analysisFetcher.Form method="post" className="mt-4">
                 <input type="hidden" name="intent" value="run-analysis" />
@@ -842,7 +892,8 @@ function GuidelineAnalysisCard({
                     analysisFetcher.state !== "idle" || pendingAnalysisJob
                   }
                 >
-                  Upgrade to Comprehensive Report
+                  {analysisCopy?.legacyBannerUpgradeButton ??
+                    "Upgrade to Comprehensive Report"}
                 </Button>
               </analysisFetcher.Form>
             </div>
