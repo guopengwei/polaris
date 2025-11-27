@@ -1424,6 +1424,43 @@ export const vi: TranslationDictionary = {
           error: "Lỗi",
         },
       },
+      progress: {
+        title: "Phân tích ý kiến thứ hai",
+        stageLabel: "Tiến độ giai đoạn",
+        estimatedTime: "Điều này thường mất 1–2 phút.",
+        takingLonger: "Điều này đang mất lâu hơn dự kiến. Vui lòng đợi...",
+        canLeave:
+          "Vẫn đang xử lý. Bạn có thể rời khỏi trang này một cách an toàn.",
+        retryAttemptTemplate: "Thử lại lần {current} / {max}",
+        stages: {
+          queued: {
+            title: "Trong hàng đợi",
+            description: "Phân tích ý kiến thứ hai của bạn sẽ bắt đầu ngay...",
+          },
+          loadingAnalysis: {
+            title: "Đang tải phân tích",
+            description:
+              "Đang tải phân tích hướng dẫn và bối cảnh bệnh nhân...",
+          },
+          generatingOpinion: {
+            title: "Đang tạo ý kiến",
+            description:
+              "Đang phân tích kế hoạch điều trị và tạo ra đánh giá lâm sàng độc lập...",
+          },
+          completed: {
+            title: "Hoàn tất",
+            description: "Báo cáo ý kiến thứ hai của bạn đã sẵn sàng.",
+          },
+          failed: {
+            title: "Thất bại",
+            description: "Không thể hoàn thành phân tích. Vui lòng thử lại.",
+          },
+        },
+        errors: {
+          generic:
+            "Phân tích thất bại. Vui lòng thử lại hoặc liên hệ bộ phận hỗ trợ nếu sự cố tiếp tục.",
+        },
+      },
     },
     marketplace: {
       breadcrumb: "Chợ dữ liệu",

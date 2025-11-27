@@ -1383,6 +1383,45 @@ export const ms: TranslationDictionary = {
           error: "Ralat",
         },
       },
+      progress: {
+        title: "Analisis Pendapat Kedua",
+        stageLabel: "Kemajuan peringkat",
+        estimatedTime: "Ini biasanya mengambil masa 1-2 minit.",
+        takingLonger:
+          "Ini mengambil masa lebih lama daripada biasa. Sila tunggu...",
+        canLeave:
+          "Masih diproses. Anda boleh meninggalkan halaman ini dengan selamat.",
+        retryAttemptTemplate: "Cubaan semula {current} daripada {max}",
+        stages: {
+          queued: {
+            title: "Dalam barisan",
+            description:
+              "Analisis pendapat kedua anda akan dimulakan tidak lama lagi...",
+          },
+          loadingAnalysis: {
+            title: "Memuatkan analisis",
+            description:
+              "Memuatkan analisis garis panduan dan konteks pesakit...",
+          },
+          generatingOpinion: {
+            title: "Menjana pendapat",
+            description:
+              "Menganalisis pelan rawatan dan menjana penilaian klinikal yang bebas...",
+          },
+          completed: {
+            title: "Selesai",
+            description: "Laporan pendapat kedua anda sudah sedia.",
+          },
+          failed: {
+            title: "Gagal",
+            description: "Tidak dapat menyelesaikan analisis. Sila cuba lagi.",
+          },
+        },
+        errors: {
+          generic:
+            "Analisis gagal. Sila cuba lagi atau hubungi sokongan jika masalah ini terus berlaku.",
+        },
+      },
     },
     deepSearch: {
       breadcrumb: "Carian Mendalam",

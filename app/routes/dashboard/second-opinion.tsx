@@ -15,7 +15,7 @@ import {
   useRevalidator,
 } from "react-router";
 import { toast } from "sonner";
-
+import { SecondOpinionProgressCard } from "~/components/patient/second-opinion/SecondOpinionProgressCard";
 import { ActionPlanTab } from "~/components/second-opinion/ActionPlanTab";
 import { CandidAssessmentTab } from "~/components/second-opinion/CandidAssessmentTab";
 import { CriticalIssuesTab } from "~/components/second-opinion/CriticalIssuesTab";
@@ -215,17 +215,34 @@ export default function SecondOpinionPage() {
     [jobs],
   );
 
-  const hasPendingJobs = secondOpinionJobs.some((job) =>
+  const pendingJobs = secondOpinionJobs.filter((job) =>
     isGuidelineJobPending(job),
   );
 
   useEffect(() => {
-    if (!hasPendingJobs) return;
-    const interval = setInterval(() => {
+    if (pendingJobs.length === 0) return;
+
+    // Calculate longest running job duration
+    const longestRunningJob = Math.max(
+      ...pendingJobs.map(
+        (job) => Date.now() - new Date(job.queuedAt).getTime(),
+      ),
+    );
+
+    // Adaptive polling: 2s → 4s → 8s based on job duration
+    const interval =
+      longestRunningJob < 60000
+        ? 2000
+        : longestRunningJob < 120000
+          ? 4000
+          : 8000;
+
+    const timer = setInterval(() => {
       revalidator.revalidate();
-    }, 4000);
-    return () => clearInterval(interval);
-  }, [hasPendingJobs, revalidator]);
+    }, interval);
+
+    return () => clearInterval(timer);
+  }, [pendingJobs, revalidator]);
 
   return (
     <div className="space-y-8">
@@ -358,23 +375,10 @@ function SecondOpinionSection({
       </CardHeader>
       <CardContent className="space-y-6">
         {pendingJob && (
-          <div className="rounded-lg border border-blue-200 bg-blue-50 p-4 dark:border-blue-900 dark:bg-blue-950">
-            <div className="flex items-center gap-3">
-              <div className="flex size-8 items-center justify-center">
-                <div className="size-5 animate-spin rounded-full border-2 border-blue-600 border-t-transparent" />
-              </div>
-              <div>
-                <p className="font-medium text-sm">
-                  {t?.section.inProgressTitle ?? "Second Opinion in Progress"}
-                </p>
-                <p className="text-muted-foreground text-xs">
-                  {formatGuidelineJobStatus(pendingJob) ??
-                    t?.section.inProgressDescriptionFallback ??
-                    "Processing your second opinion..."}
-                </p>
-              </div>
-            </div>
-          </div>
+          <SecondOpinionProgressCard
+            job={pendingJob}
+            guidelineId={analysis.guidelineId}
+          />
         )}
 
         {analysis.executiveSummary && (

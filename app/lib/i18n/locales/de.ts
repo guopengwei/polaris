@@ -1473,6 +1473,44 @@ export const de: TranslationDictionary = {
           error: "Fehler",
         },
       },
+      progress: {
+        title: "Zweitmeinungsanalyse",
+        stageLabel: "Phassenfortschritt",
+        estimatedTime: "Dies dauert üblicherweise 1–2 Minuten.",
+        takingLonger: "Dies dauert länger als üblich. Bitte warten Sie...",
+        canLeave:
+          "Wird gerade verarbeitet. Sie können diese Seite sicher verlassen.",
+        retryAttemptTemplate: "Wiederholungsversuch {current} von {max}",
+        stages: {
+          queued: {
+            title: "Eingereiht",
+            description: "Ihre Zweitmeinungsanalyse wird in Kürze gestartet...",
+          },
+          loadingAnalysis: {
+            title: "Analyse wird geladen",
+            description:
+              "Leitlinienanalyse und Patientenkontexte werden geladen...",
+          },
+          generatingOpinion: {
+            title: "Meinung wird erstellt",
+            description:
+              "Behandlungsplan wird analysiert und unabhängige klinische Bewertung wird erstellt...",
+          },
+          completed: {
+            title: "Abgeschlossen",
+            description: "Ihr Zweitmeinungsbericht ist bereit.",
+          },
+          failed: {
+            title: "Fehlgeschlagen",
+            description:
+              "Analyse konnte nicht abgeschlossen werden. Bitte versuchen Sie es erneut.",
+          },
+        },
+        errors: {
+          generic:
+            "Analyse fehlgeschlagen. Bitte versuchen Sie es erneut oder kontaktieren Sie den Support, wenn das Problem weiterhin besteht.",
+        },
+      },
     },
     deepSearch: {
       breadcrumb: "Tiefensuche",

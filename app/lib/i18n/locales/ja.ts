@@ -1442,6 +1442,42 @@ export const ja: TranslationDictionary = {
           error: "エラー",
         },
       },
+      progress: {
+        title: "セカンドオピニオン分析",
+        stageLabel: "ステージの進行状況",
+        estimatedTime: "通常は 1～2 分かかります。",
+        takingLonger: "いつもより時間がかかっています。お待ちください...",
+        canLeave: "処理中です。このページは安全に閉じることができます。",
+        retryAttemptTemplate: "再試行 {current} / {max}",
+        stages: {
+          queued: {
+            title: "キュー待機",
+            description: "セカンドオピニオン分析はもうすぐ開始されます...",
+          },
+          loadingAnalysis: {
+            title: "分析を読み込み中",
+            description:
+              "ガイドライン分析と患者コンテキストを読み込んでいます...",
+          },
+          generatingOpinion: {
+            title: "オピニオンを生成中",
+            description:
+              "治療計画を分析し、独立した臨床評価を生成しています...",
+          },
+          completed: {
+            title: "完了",
+            description: "セカンドオピニオンレポートの準備ができました。",
+          },
+          failed: {
+            title: "失敗",
+            description: "分析を完了できませんでした。もう一度試してください。",
+          },
+        },
+        errors: {
+          generic:
+            "分析に失敗しました。もう一度試すか、問題が続く場合はサポートにお問い合わせください。",
+        },
+      },
     },
     deepSearch: {
       breadcrumb: "ディープサーチ",

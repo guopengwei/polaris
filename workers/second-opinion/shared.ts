@@ -189,11 +189,17 @@ export async function upsertSecondOpinion(
     analysis: GuidelineAnalysisRow;
     payload: SecondOpinionPayload;
     latencyMs: number;
+    currentStage?:
+      | "initializing"
+      | "loading_analysis"
+      | "generating_opinion"
+      | "completed";
   },
   logger: ReturnType<SecondOpinionRouteContext["logger"]["child"]>,
 ): Promise<SecondOpinionRow> {
   const db = getWorkerDb(context.env);
   const now = new Date();
+  const currentStage = input.currentStage ?? "completed";
   const record = {
     id: crypto.randomUUID(),
     analysisRunId: input.analysis.id,
@@ -205,7 +211,7 @@ export async function upsertSecondOpinion(
       input.questions.length > 0 ? JSON.stringify(input.questions) : null,
     report: JSON.stringify(input.payload),
     status: "completed" as const,
-    currentStage: "completed" as const,
+    currentStage,
     model: SECOND_OPINION_MODEL,
     latencyMs: input.latencyMs,
     metadata: JSON.stringify({ fromAnalysisId: input.analysis.id }),
@@ -788,6 +794,69 @@ export async function loadJob(
     .where(eq(guidelineJobs.id, jobId))
     .limit(1);
   return records[0] ?? null;
+}
+
+export async function updateSecondOpinionStage(
+  context: SecondOpinionRouteContext,
+  input: {
+    patientId: string;
+    guidelineId: string;
+    contextHash: string;
+    questionHash: string;
+    currentStage:
+      | "initializing"
+      | "loading_analysis"
+      | "generating_opinion"
+      | "completed";
+  },
+): Promise<void> {
+  const db = getWorkerDb(context.env);
+  const now = new Date();
+
+  // Find existing second opinion report
+  const existing = await db
+    .select()
+    .from(secondOpinionReports)
+    .where(
+      and(
+        eq(secondOpinionReports.patientId, input.patientId),
+        eq(secondOpinionReports.guidelineId, input.guidelineId),
+        eq(secondOpinionReports.contextHash, input.contextHash),
+        eq(secondOpinionReports.questionHash, input.questionHash),
+      ),
+    )
+    .limit(1);
+
+  if (existing[0]) {
+    // Update existing record
+    await db
+      .update(secondOpinionReports)
+      .set({
+        currentStage: input.currentStage,
+        updatedAt: now,
+      })
+      .where(eq(secondOpinionReports.id, existing[0].id));
+  } else {
+    // Create placeholder record for progress tracking
+    await db.insert(secondOpinionReports).values({
+      id: crypto.randomUUID(),
+      analysisRunId: "", // Will be updated when analysis is loaded
+      patientId: input.patientId,
+      guidelineId: input.guidelineId,
+      contextHash: input.contextHash,
+      questionHash: input.questionHash,
+      questions: null,
+      report: JSON.stringify({}),
+      status: "pending",
+      currentStage: input.currentStage,
+      model: SECOND_OPINION_MODEL,
+      latencyMs: 0,
+      metadata: null,
+      generatedAt: now,
+      createdAt: now,
+      updatedAt: now,
+    });
+  }
 }
 
 function normaliseStringArray(value: string[] | undefined): string[] {

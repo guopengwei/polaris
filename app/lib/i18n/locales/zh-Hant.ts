@@ -1357,6 +1357,39 @@ export const zh_Hant: TranslationDictionary = {
           error: "錯誤",
         },
       },
+      progress: {
+        title: "第二診療分析",
+        stageLabel: "階段進度",
+        estimatedTime: "通常需要 1-2 分鐘。",
+        takingLonger: "耗時比預期長。請稍候...",
+        canLeave: "仍在處理中。您可以安全地離開此頁面。",
+        retryAttemptTemplate: "重試 {current} / {max}",
+        stages: {
+          queued: {
+            title: "排隊中",
+            description: "您的第二診療分析將很快開始...",
+          },
+          loadingAnalysis: {
+            title: "載入分析",
+            description: "正在載入指南分析和患者資訊...",
+          },
+          generatingOpinion: {
+            title: "產生診療意見",
+            description: "正在分析治療計畫並產生獨立的臨床評估...",
+          },
+          completed: {
+            title: "完成",
+            description: "您的第二診療報告已準備好。",
+          },
+          failed: {
+            title: "失敗",
+            description: "無法完成分析。請重試。",
+          },
+        },
+        errors: {
+          generic: "分析失敗。請重試，或若問題持續，請聯絡支援。",
+        },
+      },
     },
     deepSearch: {
       breadcrumb: "深度搜尋",

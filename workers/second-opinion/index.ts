@@ -39,6 +39,7 @@ import {
   type SecondOpinionRouteContext,
   type SecondOpinionWorkerEnv,
   serializeSecondOpinion,
+  updateSecondOpinionStage,
   upsertSecondOpinion,
 } from "./shared";
 
@@ -430,6 +431,20 @@ async function runSecondOpinionJob(
     throw new Error("Second opinion job missing context hash");
   }
 
+  const questionHash = payload.questionHash ?? job.questionHash;
+  if (!questionHash) {
+    throw new Error("Second opinion job missing question hash");
+  }
+
+  // Stage 1: Initializing
+  await updateSecondOpinionStage(context, {
+    patientId: job.patientId,
+    guidelineId,
+    contextHash,
+    questionHash,
+    currentStage: "initializing",
+  });
+
   const snapshot = await loadSnapshotByHash(
     context,
     job.patientId,
@@ -438,6 +453,15 @@ async function runSecondOpinionJob(
   if (!snapshot) {
     throw new Error("No context snapshot available for second opinion");
   }
+
+  // Stage 2: Loading analysis
+  await updateSecondOpinionStage(context, {
+    patientId: job.patientId,
+    guidelineId,
+    contextHash,
+    questionHash,
+    currentStage: "loading_analysis",
+  });
 
   let analysis = await loadAnalysisRun(
     context,
@@ -459,10 +483,15 @@ async function runSecondOpinionJob(
   }
 
   const questionSet = buildQuestionSet(payload.questions ?? []);
-  const questionHash = payload.questionHash ?? job.questionHash;
-  if (!questionHash) {
-    throw new Error("Second opinion job missing question hash");
-  }
+
+  // Stage 3: Generating opinion
+  await updateSecondOpinionStage(context, {
+    patientId: job.patientId,
+    guidelineId,
+    contextHash,
+    questionHash,
+    currentStage: "generating_opinion",
+  });
 
   const client = createSecondOpinionClient(context);
   const startedAt = Date.now();
@@ -474,6 +503,7 @@ async function runSecondOpinionJob(
   );
   const latencyMs = Date.now() - startedAt;
 
+  // Stage 4: Completed
   return upsertSecondOpinion(
     context,
     {
@@ -484,6 +514,7 @@ async function runSecondOpinionJob(
       analysis,
       payload: secondOpinion,
       latencyMs,
+      currentStage: "completed",
     },
     logger,
   );

@@ -1547,6 +1547,45 @@ export const es: TranslationDictionary = {
           error: "Error",
         },
       },
+      progress: {
+        title: "Análisis de segunda opinión",
+        stageLabel: "Progreso de etapa",
+        estimatedTime: "Esto típicamente toma 1–2 minutos.",
+        takingLonger:
+          "Esto está tomando más tiempo de lo habitual. Por favor espera...",
+        canLeave:
+          "Aún en procesamiento. Puedes salir de esta página de forma segura.",
+        retryAttemptTemplate: "Intento de reintento {current} de {max}",
+        stages: {
+          queued: {
+            title: "En cola",
+            description:
+              "Tu análisis de segunda opinión comenzará muy pronto...",
+          },
+          loadingAnalysis: {
+            title: "Cargando análisis",
+            description: "Cargando análisis de guía y contexto del paciente...",
+          },
+          generatingOpinion: {
+            title: "Generando opinión",
+            description:
+              "Analizando plan de tratamiento y generando evaluación clínica independiente...",
+          },
+          completed: {
+            title: "Completado",
+            description: "Tu informe de segunda opinión está listo.",
+          },
+          failed: {
+            title: "Falló",
+            description:
+              "No se pudo completar el análisis. Por favor intenta de nuevo.",
+          },
+        },
+        errors: {
+          generic:
+            "El análisis falló. Por favor intenta de nuevo o contacta con soporte si esto continúa.",
+        },
+      },
     },
     marketplace: {
       breadcrumb: "Mercado de datos",
