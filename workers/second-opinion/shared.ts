@@ -803,6 +803,7 @@ export async function updateSecondOpinionStage(
     guidelineId: string;
     contextHash: string;
     questionHash: string;
+    analysisRunId: string;
     currentStage:
       | "initializing"
       | "loading_analysis"
@@ -837,10 +838,10 @@ export async function updateSecondOpinionStage(
       })
       .where(eq(secondOpinionReports.id, existing[0].id));
   } else {
-    // Create placeholder record for progress tracking
+    // Create record for progress tracking with valid analysisRunId
     await db.insert(secondOpinionReports).values({
       id: crypto.randomUUID(),
-      analysisRunId: "", // Will be updated when analysis is loaded
+      analysisRunId: input.analysisRunId,
       patientId: input.patientId,
       guidelineId: input.guidelineId,
       contextHash: input.contextHash,
