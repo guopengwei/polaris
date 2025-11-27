@@ -1726,6 +1726,29 @@ export const fr: TranslationDictionary = {
           "Nous n’avons pas pu enregistrer cette valeur de biomarqueur. Veuillez réessayer.",
         invalid: "Vérifiez les champs indiqués puis réessayez.",
       },
+      categories: {
+        trendable: {
+          title: "Marqueurs tumoraux et analyses",
+          description:
+            "Valeurs numériques que nous pouvons suivre dans le temps par rapport à une plage de référence.",
+        },
+        molecular: {
+          title: "Résultats moléculaires et génomiques",
+          description:
+            "Résultats qualitatifs tels que mutations, fusions ou marqueurs IHC.",
+        },
+        other: {
+          title: "Autres biomarqueurs",
+          description:
+            "Mesures qui n’entrent pas dans les catégories ci‑dessus.",
+        },
+      },
+      historyDialog: {
+        titleTemplate: "Historique de {biomarker}",
+        descriptionTemplate: "Affichage de {count} mesure(s) au fil du temps",
+        empty: "Aucune donnée disponible",
+        close: "Fermer",
+      },
     },
 
     settings: {

@@ -277,8 +277,8 @@ function BiomarkersTable({
   );
   const grouped = useMemo(() => groupByBiomarker(readings), [readings]);
   const categories = useMemo(
-    () => buildBiomarkerCategories(grouped),
-    [grouped],
+    () => buildBiomarkerCategories(grouped, t.categories),
+    [grouped, t.categories],
   );
   const filteredCategories = useMemo(() => {
     return categories
@@ -327,15 +327,14 @@ function BiomarkersTable({
             {showFlaggedOnly ? t.header.toggleAll : t.header.toggleFlaggedOnly}
           </span>
           <span className="sm:hidden">
-            {showFlaggedOnly ? "All" : "Flagged"}
+            {showFlaggedOnly ? t.header.toggleAll : t.header.toggleFlaggedOnly}
           </span>
         </Button>
       </div>
 
       {visibleBiomarkerCount === 0 ? (
         <p className="rounded-lg border border-border/70 border-dashed bg-muted/30 p-6 text-center text-muted-foreground text-sm">
-          No results for this filter. Add your first lab result to start
-          tracking your trends.
+          {t.empty}
         </p>
       ) : (
         <>
@@ -464,6 +463,7 @@ function BiomarkerCardView({
     latest.value,
     latest.referenceMin,
     latest.referenceMax,
+    t.status,
   );
   const isNumeric = latest.resultType === "numeric";
 
@@ -517,7 +517,12 @@ function BiomarkerCardView({
       />
       <CardField
         label={t.card.referenceRange}
-        value={renderRange(biomarker, latest.referenceMin, latest.referenceMax)}
+        value={renderRange(
+          biomarker,
+          latest.referenceMin,
+          latest.referenceMax,
+          t.status.noRange,
+        )}
       />
       <CardField
         label={t.card.date}
@@ -566,6 +571,7 @@ function BiomarkerRow({
     latest.value,
     latest.referenceMin,
     latest.referenceMax,
+    t.status,
   );
   const isNumeric = latest.resultType === "numeric";
 
@@ -612,7 +618,12 @@ function BiomarkerRow({
         </div>
       </TableCell>
       <TableCell className="text-right text-muted-foreground text-xs">
-        {renderRange(biomarker, latest.referenceMin, latest.referenceMax)}
+        {renderRange(
+          biomarker,
+          latest.referenceMin,
+          latest.referenceMax,
+          t.status.noRange,
+        )}
       </TableCell>
       <TableCell className="text-muted-foreground text-xs">
         <div className="flex flex-col gap-0.5">
@@ -667,21 +678,21 @@ function BiomarkerEntryDialog() {
     }
 
     if (fetcher.data.status === "success") {
-      toast.success(fetcher.data.message || "Biomarker reading saved.");
-      setLiveMessage(fetcher.data.message || "Biomarker reading saved.");
+      const message =
+        t?.toasts?.saved ?? fetcher.data.message ?? "Biomarker reading saved.";
+      toast.success(message);
+      setLiveMessage(message);
       setOpen(false);
       revalidator.revalidate();
     } else if (fetcher.data.status === "error") {
-      toast.error(
-        fetcher.data.message ||
-          "We couldn't save that biomarker reading. Try again.",
-      );
-      setLiveMessage(
-        fetcher.data.message ||
-          "We couldn't save that biomarker reading. Try again.",
-      );
+      const message =
+        fetcher.data.message ??
+        t?.toasts?.saveError ??
+        "We couldn't save that biomarker reading. Try again.";
+      toast.error(message);
+      setLiveMessage(message);
     }
-  }, [fetcher.state, fetcher.data, revalidator]);
+  }, [fetcher.state, fetcher.data, revalidator, t]);
 
   return (
     <ResponsiveDialog
@@ -861,6 +872,11 @@ const CATEGORY_METADATA: Record<
 
 function buildBiomarkerCategories(
   grouped: Record<string, PatientBiomarkerReading[]>,
+  categories?: {
+    trendable: { title: string; description: string };
+    molecular: { title: string; description: string };
+    other: { title: string; description: string };
+  },
 ): BiomarkerCategoryGroup[] {
   const buckets: Record<BiomarkerCategoryKey, string[]> = {
     trendable: [],
@@ -874,11 +890,13 @@ function buildBiomarkerCategories(
     buckets[category].push(name);
   }
 
+  const meta = categories ?? CATEGORY_METADATA;
+
   return (Object.keys(buckets) as BiomarkerCategoryKey[])
     .map((key) => ({
       key,
-      title: CATEGORY_METADATA[key].title,
-      description: CATEGORY_METADATA[key].description,
+      title: meta[key].title,
+      description: meta[key].description,
       biomarkers: buckets[key].sort((a, b) => a.localeCompare(b)),
     }))
     .filter((category) => category.biomarkers.length > 0);
@@ -913,9 +931,11 @@ function renderRange(
   biomarker: string,
   min: number | null,
   max: number | null,
+  noRangeLabel?: string,
 ) {
   const bounds = resolveReferenceBounds(biomarker, min, max);
-  if (bounds.min == null && bounds.max == null) return "No range";
+  if (bounds.min == null && bounds.max == null)
+    return noRangeLabel ?? "No Range Set";
   if (bounds.min != null && bounds.max != null)
     return `${bounds.min} – ${bounds.max}`;
   if (bounds.min != null) return `≥ ${bounds.min}`;
@@ -933,46 +953,59 @@ type ThresholdStatus = {
   helper?: string;
 };
 
+type BiomarkerStatusText = {
+  noRange: string;
+  noRangeHelper: string;
+  above: string;
+  aboveHelper: string;
+  below: string;
+  belowHelper: string;
+  within: string;
+  withinHelper: string;
+};
+
 function resolveThresholdStatus(
   biomarker: string,
   value: number | null,
   min: number | null,
   max: number | null,
+  copy: BiomarkerStatusText,
 ): ThresholdStatus {
   const bounds = resolveReferenceBounds(biomarker, min, max);
   const resolvedMin = bounds.min;
   const resolvedMax = bounds.max;
   if (value === null) {
     return {
-      label: "Result recorded",
+      label: copy.within,
       variant: "outline",
+      helper: copy.withinHelper,
     };
   }
   if (resolvedMin == null && resolvedMax == null) {
     return {
-      label: "No Range Set",
+      label: copy.noRange,
       variant: "outline",
-      helper: "Reference range not provided",
+      helper: copy.noRangeHelper,
     };
   }
   if (resolvedMax != null && value > resolvedMax) {
     return {
-      label: "Above range",
+      label: copy.above,
       variant: "destructive",
-      helper: `Target ≤ ${resolvedMax}`,
+      helper: copy.aboveHelper.replace("{max}", String(resolvedMax)),
     };
   }
   if (resolvedMin != null && value < resolvedMin) {
     return {
-      label: "Below range",
+      label: copy.below,
       variant: "secondary",
-      helper: `Target ≥ ${resolvedMin}`,
+      helper: copy.belowHelper.replace("{min}", String(resolvedMin)),
     };
   }
   return {
-    label: "Within range",
+    label: copy.within,
     variant: "default",
-    helper: "On target",
+    helper: copy.withinHelper,
   };
 }
 
@@ -1012,18 +1045,29 @@ function BiomarkerHistoryDialog({
   biomarker: string;
   history: PatientBiomarkerReading[];
 }) {
+  const t = useBiomarkerTranslations();
+  const historyCopy = t.historyDialog;
   const sorted = history
     .slice()
     .sort((a, b) => (a.observedAt < b.observedAt ? -1 : 1));
   const latest = sorted[sorted.length - 1];
+  const count = history.length;
 
   return (
     <ResponsiveDialog open={open} onOpenChange={onOpenChange}>
       <ResponsiveDialogContent className="sm:max-w-3xl">
         <ResponsiveDialogHeader>
-          <ResponsiveDialogTitle>{biomarker} History</ResponsiveDialogTitle>
+          <ResponsiveDialogTitle>
+            {(historyCopy?.titleTemplate ?? "{biomarker} History").replace(
+              "{biomarker}",
+              biomarker,
+            )}
+          </ResponsiveDialogTitle>
           <ResponsiveDialogDescription>
-            Viewing {history.length} readings over time
+            {(
+              historyCopy?.descriptionTemplate ??
+              "Viewing {count} readings over time"
+            ).replace("{count}", String(count))}
           </ResponsiveDialogDescription>
         </ResponsiveDialogHeader>
         <div className="py-6">
@@ -1036,13 +1080,13 @@ function BiomarkerHistoryDialog({
             />
           ) : (
             <div className="flex h-[300px] items-center justify-center text-muted-foreground">
-              No data available
+              {historyCopy?.empty ?? "No data available"}
             </div>
           )}
         </div>
         <ResponsiveDialogFooter>
           <ResponsiveDialogClose asChild>
-            <Button variant="outline">Close</Button>
+            <Button variant="outline">{historyCopy?.close ?? "Close"}</Button>
           </ResponsiveDialogClose>
         </ResponsiveDialogFooter>
       </ResponsiveDialogContent>

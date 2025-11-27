@@ -165,7 +165,11 @@ function TimelineView({ events }: { events: PatientTimelineEvent[] }) {
 
   const exportCsv = () => {
     if (typeof window === "undefined") return;
-    const csv = buildTimelineCsv(filteredEvents, t.csv.headers);
+    const csv = buildTimelineCsv(
+      filteredEvents,
+      t.csv.headers,
+      t.eventTypes ?? {},
+    );
     const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
@@ -226,7 +230,7 @@ function TimelineView({ events }: { events: PatientTimelineEvent[] }) {
           >
             <ActivityIcon className="size-4" aria-hidden />
             <span className="hidden sm:inline">{t.views.enhanced}</span>
-            <span className="sm:hidden">Enhanced</span>
+            <span className="sm:hidden">{t.views.enhanced}</span>
           </Button>
           <Button
             variant={viewMode === "classic" ? "default" : "outline"}
@@ -235,7 +239,7 @@ function TimelineView({ events }: { events: PatientTimelineEvent[] }) {
             className="min-h-9"
           >
             <span className="hidden sm:inline">{t.views.classic}</span>
-            <span className="sm:hidden">Classic</span>
+            <span className="sm:hidden">{t.views.classic}</span>
           </Button>
           <p className="text-muted-foreground text-sm">
             {t.showingCount
@@ -252,7 +256,7 @@ function TimelineView({ events }: { events: PatientTimelineEvent[] }) {
           >
             <PrinterIcon className="size-4" aria-hidden />
             <span className="hidden sm:inline">{t.actions.print}</span>
-            <span className="sm:hidden">Print</span>
+            <span className="sm:hidden">{t.actions.print}</span>
           </Button>
           <Button
             variant="outline"
@@ -262,7 +266,7 @@ function TimelineView({ events }: { events: PatientTimelineEvent[] }) {
           >
             <DownloadIcon className="size-4" aria-hidden />
             <span className="hidden sm:inline">{t.actions.exportCsv}</span>
-            <span className="sm:hidden">Export</span>
+            <span className="sm:hidden">{t.actions.exportCsv}</span>
           </Button>
         </div>
       </div>
@@ -329,7 +333,9 @@ function TimelineEventItem({ event }: { event: PatientTimelineEvent }) {
           <div className="min-w-0 flex-1">
             <p className="font-semibold text-sm">{event.title}</p>
             <p className="text-muted-foreground text-xs capitalize">
-              {formatEventType(event.eventType)}
+              {t.eventTypes?.[
+                event.eventType as keyof NonNullable<typeof t.eventTypes>
+              ] ?? formatEventType(event.eventType)}
             </p>
           </div>
           <time className="flex items-center gap-1 text-muted-foreground text-xs">
@@ -399,6 +405,7 @@ function buildTimelineCsv(
     description: string;
     documentId: string;
   },
+  eventTypeLabels?: Record<string, string>,
 ) {
   const localizedHeader = [
     headers.date,
@@ -412,9 +419,12 @@ function buildTimelineCsv(
     const dateValue = Number.isNaN(parsed.getTime())
       ? event.eventDate
       : format(parsed, "yyyy-MM-dd");
+    const typeLabel =
+      eventTypeLabels?.[event.eventType ?? ""] ??
+      formatEventType(event.eventType);
     return [
       dateValue,
-      formatEventType(event.eventType),
+      typeLabel,
       event.title,
       event.description,
       event.documentId ?? "",

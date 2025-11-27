@@ -905,6 +905,31 @@ export const ko: TranslationDictionary = {
         daysAgoTemplate: "{count}일 전",
       },
       moreEventsTemplate: "+{count}개 더보기",
+      eventTypes: {
+        milestone: "중요 시점",
+        document: "문서",
+        biomarker: "생체 지표",
+        appointment: "진료/예약",
+        treatment: "치료",
+        alert: "알림",
+        medication: "약물",
+        diagnosis: "진단",
+        test: "검사",
+        scan: "영상 검사",
+        consultation: "상담",
+        surgery: "수술",
+      },
+      status: {
+        completed: "완료",
+        pending: "대기 중",
+        cancelled: "취소됨",
+        upcoming: "예정",
+      },
+      severity: {
+        low: "낮음",
+        medium: "보통",
+        high: "높음",
+      },
       filters: {
         label: "타임라인 필터",
         placeholder: "이벤트 유형 선택",
@@ -1629,6 +1654,27 @@ export const ko: TranslationDictionary = {
         saved: "생체 지표가 저장되었습니다.",
         saveError: "저장에 실패했습니다. 다시 시도해 주세요.",
         invalid: "입력 내용을 확인해 주세요.",
+      },
+      categories: {
+        trendable: {
+          title: "종양 표지자 및 검사 수치",
+          description:
+            "참고 범위와 비교하며 시간 경과에 따라 추적할 수 있는 수치형 값입니다.",
+        },
+        molecular: {
+          title: "분자·유전체 소견",
+          description: "변이, 융합, IHC 마커 등과 같은 정성적 소견입니다.",
+        },
+        other: {
+          title: "기타 생체 지표",
+          description: "위 범주에 속하지 않는 기타 측정값입니다.",
+        },
+      },
+      historyDialog: {
+        titleTemplate: "{biomarker} 기록",
+        descriptionTemplate: "시간 경과에 따른 {count}개의 측정값을 표시합니다",
+        empty: "사용 가능한 데이터가 없습니다",
+        close: "닫기",
       },
     },
 

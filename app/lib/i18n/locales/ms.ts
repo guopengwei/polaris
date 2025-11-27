@@ -884,6 +884,31 @@ export const ms: TranslationDictionary = {
         daysAgoTemplate: "{count} hari lalu",
       },
       moreEventsTemplate: "+{count} lagi peristiwa",
+      eventTypes: {
+        milestone: "Tonggak penting",
+        document: "Dokumen",
+        biomarker: "Biomarker",
+        appointment: "Janji temu",
+        treatment: "Rawatan",
+        alert: "Amaran",
+        medication: "Ubat-ubatan",
+        diagnosis: "Diagnosis",
+        test: "Ujian",
+        scan: "Imbasan",
+        consultation: "Sesi rundingan",
+        surgery: "Pembedahan",
+      },
+      status: {
+        completed: "Selesai",
+        pending: "Belum selesai",
+        cancelled: "Dibatalkan",
+        upcoming: "Akan datang",
+      },
+      severity: {
+        low: "Rendah",
+        medium: "Sederhana",
+        high: "Tinggi",
+      },
       filters: {
         label: "Tapis peristiwa garis masa",
         placeholder: "Tapis mengikut jenis peristiwa",
@@ -1614,6 +1639,28 @@ export const ms: TranslationDictionary = {
         saveError:
           "Kami tidak dapat menyimpan bacaan biomarker tersebut. Sila cuba lagi.",
         invalid: "Sila semak medan yang diserlahkan.",
+      },
+      categories: {
+        trendable: {
+          title: "Penanda tumor & ujian makmal",
+          description:
+            "Nilai berangka yang boleh kami pantau dari semasa ke semasa berbanding julat rujukan.",
+        },
+        molecular: {
+          title: "Penemuan molekul & genomik",
+          description:
+            "Penemuan kualitatif seperti mutasi, gabungan atau penanda IHC.",
+        },
+        other: {
+          title: "Biomarker lain",
+          description: "Bacaan yang tidak sesuai dengan kategori di atas.",
+        },
+      },
+      historyDialog: {
+        titleTemplate: "Sejarah {biomarker}",
+        descriptionTemplate: "Melihat {count} bacaan merentasi masa",
+        empty: "Tiada data tersedia",
+        close: "Tutup",
       },
     },
 

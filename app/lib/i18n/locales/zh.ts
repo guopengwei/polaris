@@ -1653,6 +1653,26 @@ export const zh: TranslationDictionary = {
         saveError: "无法保存该生物标志物读数。请重试。",
         invalid: "请检查高亮显示的字段。",
       },
+      categories: {
+        trendable: {
+          title: "肿瘤标志物和实验室检查",
+          description: "可以随时间跟踪、并与参考范围对比的数值型指标。",
+        },
+        molecular: {
+          title: "分子与基因检测结果",
+          description: "如突变、融合或 IHC 标志物等定性结果。",
+        },
+        other: {
+          title: "其他生物标志物",
+          description: "不属于以上类别的其他读数。",
+        },
+      },
+      historyDialog: {
+        titleTemplate: "{biomarker} 的历史记录",
+        descriptionTemplate: "正在查看 {count} 条读数的随时间变化",
+        empty: "暂无可用数据",
+        close: "关闭",
+      },
     },
     settings: {
       menu: {
