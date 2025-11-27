@@ -436,15 +436,7 @@ async function runSecondOpinionJob(
     throw new Error("Second opinion job missing question hash");
   }
 
-  // Stage 1: Initializing
-  await updateSecondOpinionStage(context, {
-    patientId: job.patientId,
-    guidelineId,
-    contextHash,
-    questionHash,
-    currentStage: "initializing",
-  });
-
+  // Load snapshot first (needed for analysis)
   const snapshot = await loadSnapshotByHash(
     context,
     job.patientId,
@@ -454,15 +446,8 @@ async function runSecondOpinionJob(
     throw new Error("No context snapshot available for second opinion");
   }
 
-  // Stage 2: Loading analysis
-  await updateSecondOpinionStage(context, {
-    patientId: job.patientId,
-    guidelineId,
-    contextHash,
-    questionHash,
-    currentStage: "loading_analysis",
-  });
-
+  // Load or create analysis (must happen before stage tracking)
+  // This ensures we have a valid analysisRunId for the foreign key constraint
   let analysis = await loadAnalysisRun(
     context,
     job.patientId,
@@ -482,14 +467,25 @@ async function runSecondOpinionJob(
     });
   }
 
-  const questionSet = buildQuestionSet(payload.questions ?? []);
-
-  // Stage 3: Generating opinion
+  // Now we have a valid analysisRunId, track stage: loading_analysis
   await updateSecondOpinionStage(context, {
     patientId: job.patientId,
     guidelineId,
     contextHash,
     questionHash,
+    analysisRunId: analysis.id,
+    currentStage: "loading_analysis",
+  });
+
+  const questionSet = buildQuestionSet(payload.questions ?? []);
+
+  // Stage: Generating opinion
+  await updateSecondOpinionStage(context, {
+    patientId: job.patientId,
+    guidelineId,
+    contextHash,
+    questionHash,
+    analysisRunId: analysis.id,
     currentStage: "generating_opinion",
   });
 
@@ -503,7 +499,7 @@ async function runSecondOpinionJob(
   );
   const latencyMs = Date.now() - startedAt;
 
-  // Stage 4: Completed
+  // Stage: Completed
   return upsertSecondOpinion(
     context,
     {
