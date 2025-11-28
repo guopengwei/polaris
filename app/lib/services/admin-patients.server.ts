@@ -1,0 +1,658 @@
+import { and, desc, eq, inArray, isNull, sql } from "drizzle-orm";
+
+import { isCaregiverRole } from "~/lib/constants/roles";
+import { db } from "~/lib/database/db.server";
+import {
+  patientCaregivers,
+  patientProfiles,
+  user,
+} from "~/lib/database/schema";
+import type {
+  CaregiverAccessLevel,
+  CaregiverRelationshipStatus,
+} from "~/lib/services/caregiver-access.server";
+
+const SUPPORT_INVITE_DAYS = 14;
+
+export type AdminPatientProfile = {
+  preferredName: string | null;
+  preferredLanguage: string | null;
+  dateOfBirth: string | null;
+  primaryDiagnosis: string | null;
+  diagnosisStage: string | null;
+  careFacility: string | null;
+  oncologyLead: string | null;
+};
+
+export type SupportTeamStats = {
+  active: number;
+  pending: number;
+};
+
+export type AdminPatientSummary = {
+  id: string;
+  name: string;
+  email: string;
+  emailVerified: boolean;
+  createdAt: Date;
+  updatedAt: Date;
+  profile: AdminPatientProfile;
+  supportTeam: SupportTeamStats;
+};
+
+export type AdminSupportConnection = {
+  id: string;
+  caregiverId: string;
+  caregiverName: string | null;
+  caregiverEmail: string | null;
+  status: CaregiverRelationshipStatus;
+  accessLevel: CaregiverAccessLevel;
+  relationship: string | null;
+  invitedAt: Date | null;
+  acceptedAt: Date | null;
+  revokedAt: Date | null;
+};
+
+export type AdminPatientDetail = AdminPatientSummary & {
+  supportTeamConnections: AdminSupportConnection[];
+};
+
+export type CreateAdminPatientInput = {
+  name: string;
+  email: string;
+  preferredName?: string | null;
+  preferredLanguage?: string | null;
+  dateOfBirth?: string | null;
+  primaryDiagnosis?: string | null;
+  diagnosisStage?: string | null;
+  careFacility?: string | null;
+  oncologyLead?: string | null;
+};
+
+export type UpdateAdminPatientInput = {
+  patientId: string;
+  name?: string;
+  email?: string;
+  preferredName?: string | null;
+  preferredLanguage?: string | null;
+  dateOfBirth?: string | null;
+  primaryDiagnosis?: string | null;
+  diagnosisStage?: string | null;
+  careFacility?: string | null;
+  oncologyLead?: string | null;
+};
+
+export type CreateSupportConnectionInput = {
+  patientId: string;
+  caregiverEmail: string;
+  accessLevel: CaregiverAccessLevel;
+  relationship?: string | null;
+  status?: CaregiverRelationshipStatus;
+  actorId: string;
+};
+
+export type UpdateSupportConnectionInput = {
+  patientId: string;
+  relationshipId: string;
+  accessLevel?: CaregiverAccessLevel;
+  status?: CaregiverRelationshipStatus;
+  relationship?: string | null;
+};
+
+export type RemoveSupportConnectionInput = {
+  patientId: string;
+  relationshipId: string;
+};
+
+type PatientRow = {
+  id: string;
+  name: string;
+  email: string;
+  emailVerified: number | boolean;
+  role: string;
+  createdAt: Date;
+  updatedAt: Date;
+  preferredName: string | null;
+  preferredLanguage: string | null;
+  dateOfBirth: string | null;
+  primaryDiagnosis: string | null;
+  diagnosisStage: string | null;
+  careFacility: string | null;
+  oncologyLead: string | null;
+};
+
+export async function listAdminPatients(): Promise<AdminPatientSummary[]> {
+  const rows = await db
+    .select({
+      id: user.id,
+      name: user.name,
+      email: user.email,
+      emailVerified: user.emailVerified,
+      role: user.role,
+      createdAt: user.createdAt,
+      updatedAt: user.updatedAt,
+      preferredName: patientProfiles.preferredName,
+      preferredLanguage: patientProfiles.preferredLanguage,
+      dateOfBirth: patientProfiles.dateOfBirth,
+      primaryDiagnosis: patientProfiles.primaryDiagnosis,
+      diagnosisStage: patientProfiles.diagnosisStage,
+      careFacility: patientProfiles.careFacility,
+      oncologyLead: patientProfiles.oncologyLead,
+    })
+    .from(user)
+    .leftJoin(patientProfiles, eq(patientProfiles.patientId, user.id))
+    .where(eq(user.role, "patient"))
+    .orderBy(desc(user.createdAt));
+
+  const counts = await fetchSupportCounts(rows.map((row) => row.id));
+
+  return rows.map((row) => mapPatientRowToSummary(row, counts));
+}
+
+export async function getAdminPatient(
+  patientId: string,
+): Promise<AdminPatientDetail | null> {
+  const row = await fetchPatientRow(patientId);
+  if (!row) {
+    return null;
+  }
+
+  const counts = await fetchSupportCounts([patientId]);
+  const summary = mapPatientRowToSummary(row, counts);
+  const connections = await listSupportConnections(patientId);
+
+  return {
+    ...summary,
+    supportTeamConnections: connections,
+  };
+}
+
+export async function createAdminPatient(
+  input: CreateAdminPatientInput,
+): Promise<AdminPatientDetail> {
+  const email = normalizeEmail(input.email);
+  const existing = await db.query.user.findFirst({
+    where: eq(user.email, email),
+  });
+  if (existing) {
+    throw new Error("A user with that email already exists.");
+  }
+
+  const now = new Date();
+  const patientId = crypto.randomUUID();
+
+  await db.insert(user).values({
+    id: patientId,
+    name: input.name.trim(),
+    email,
+    emailVerified: true,
+    role: "patient",
+    image: null,
+    banned: false,
+    banReason: null,
+    banExpires: null,
+    createdAt: now,
+    updatedAt: now,
+  });
+
+  await db.insert(patientProfiles).values({
+    patientId,
+    preferredName: normalizeNullable(input.preferredName),
+    preferredLanguage: normalizeNullable(input.preferredLanguage),
+    dateOfBirth: normalizeNullable(input.dateOfBirth),
+    primaryDiagnosis: normalizeNullable(input.primaryDiagnosis),
+    diagnosisStage: normalizeNullable(input.diagnosisStage),
+    careFacility: normalizeNullable(input.careFacility),
+    oncologyLead: normalizeNullable(input.oncologyLead),
+    metadata: null,
+    createdAt: now,
+    updatedAt: now,
+  });
+
+  const detail = await getAdminPatient(patientId);
+  if (!detail) {
+    throw new Error("Unable to load the newly created patient.");
+  }
+  return detail;
+}
+
+export async function updateAdminPatient(
+  input: UpdateAdminPatientInput,
+): Promise<AdminPatientDetail> {
+  const row = await fetchPatientRow(input.patientId);
+  if (!row) {
+    throw new Error("Patient not found.");
+  }
+
+  const now = new Date();
+  const userUpdates: Partial<typeof user.$inferInsert> = {};
+
+  if (input.name?.trim() && input.name.trim() !== row.name) {
+    userUpdates.name = input.name.trim();
+  }
+
+  if (input.email && normalizeEmail(input.email) !== row.email) {
+    const email = normalizeEmail(input.email);
+    const duplicate = await db.query.user.findFirst({
+      where: eq(user.email, email),
+    });
+    if (duplicate && duplicate.id !== input.patientId) {
+      throw new Error("Another user already uses that email.");
+    }
+    userUpdates.email = email;
+  }
+
+  if (Object.keys(userUpdates).length > 0) {
+    await db
+      .update(user)
+      .set({
+        ...userUpdates,
+        updatedAt: now,
+      })
+      .where(eq(user.id, input.patientId));
+  }
+
+  const profileUpdates: Partial<typeof patientProfiles.$inferInsert> = {
+    preferredName: resolveOptionalField(input.preferredName),
+    preferredLanguage: resolveOptionalField(input.preferredLanguage),
+    dateOfBirth: resolveOptionalField(input.dateOfBirth),
+    primaryDiagnosis: resolveOptionalField(input.primaryDiagnosis),
+    diagnosisStage: resolveOptionalField(input.diagnosisStage),
+    careFacility: resolveOptionalField(input.careFacility),
+    oncologyLead: resolveOptionalField(input.oncologyLead),
+  };
+
+  const sanitizedProfileUpdates = pruneUndefined(profileUpdates);
+  const hasProfileUpdate = Object.keys(sanitizedProfileUpdates).length > 0;
+
+  if (hasProfileUpdate) {
+    const existingProfile = await db.query.patientProfiles.findFirst({
+      where: eq(patientProfiles.patientId, input.patientId),
+    });
+
+    if (existingProfile) {
+      await db
+        .update(patientProfiles)
+        .set({
+          ...sanitizedProfileUpdates,
+          updatedAt: now,
+        })
+        .where(eq(patientProfiles.patientId, input.patientId));
+    } else {
+      await db.insert(patientProfiles).values({
+        patientId: input.patientId,
+        preferredName: null,
+        preferredLanguage: null,
+        dateOfBirth: null,
+        primaryDiagnosis: null,
+        diagnosisStage: null,
+        careFacility: null,
+        oncologyLead: null,
+        metadata: null,
+        createdAt: now,
+        updatedAt: now,
+        ...sanitizedProfileUpdates,
+      });
+    }
+  }
+
+  const detail = await getAdminPatient(input.patientId);
+  if (!detail) {
+    throw new Error("Unable to load the updated patient.");
+  }
+  return detail;
+}
+
+export async function deleteAdminPatient(patientId: string): Promise<void> {
+  const row = await fetchPatientRow(patientId);
+  if (!row) {
+    throw new Error("Patient not found.");
+  }
+
+  await db.delete(user).where(eq(user.id, patientId));
+}
+
+export async function addSupportConnection(
+  input: CreateSupportConnectionInput,
+): Promise<AdminSupportConnection> {
+  const patient = await fetchPatientRow(input.patientId);
+  if (!patient) {
+    throw new Error("Patient not found.");
+  }
+
+  const caregiverEmail = normalizeEmail(input.caregiverEmail);
+  if (!caregiverEmail) {
+    throw new Error("Support team email is required.");
+  }
+
+  let caregiver = await db.query.user.findFirst({
+    where: eq(user.email, caregiverEmail),
+  });
+
+  if (caregiver && !isCaregiverRole(caregiver.role)) {
+    throw new Error("That email belongs to a non-caregiver account.");
+  }
+
+  if (!caregiver) {
+    const caregiverId = crypto.randomUUID();
+    const now = new Date();
+    await db.insert(user).values({
+      id: caregiverId,
+      name: deriveNameFromEmail(caregiverEmail),
+      email: caregiverEmail,
+      emailVerified: true,
+      role: "caregiver_support",
+      banned: false,
+      banReason: null,
+      banExpires: null,
+      image: null,
+      createdAt: now,
+      updatedAt: now,
+    });
+
+    caregiver = await db.query.user.findFirst({
+      where: eq(user.id, caregiverId),
+    });
+
+    if (!caregiver) {
+      throw new Error("Unable to create the support team member.");
+    }
+  }
+
+  const existingRelationship = await db.query.patientCaregivers.findFirst({
+    where: and(
+      eq(patientCaregivers.patientId, input.patientId),
+      eq(patientCaregivers.caregiverId, caregiver.id),
+      isNull(patientCaregivers.deletedAt),
+    ),
+  });
+
+  if (existingRelationship) {
+    throw new Error("This support team member already has a connection.");
+  }
+
+  const now = new Date();
+  const status = input.status ?? "pending";
+  await db.insert(patientCaregivers).values({
+    id: crypto.randomUUID(),
+    patientId: input.patientId,
+    caregiverId: caregiver.id,
+    status,
+    relationship: normalizeNullable(input.relationship),
+    accessLevel: input.accessLevel,
+    role: mapAccessLevelToRole(input.accessLevel),
+    featureFlags: null,
+    invitationExpiresAt:
+      status === "pending" ? addDays(now, SUPPORT_INVITE_DAYS) : null,
+    invitedBy: input.actorId,
+    invitedAt: now,
+    acceptedAt: status === "accepted" ? now : null,
+    revokedAt: status === "revoked" ? now : null,
+    deletedAt: null,
+    createdAt: now,
+    updatedAt: now,
+  });
+
+  const connection = await listSupportConnections(input.patientId);
+  const latest = connection.find((item) => item.caregiverId === caregiver?.id);
+  if (!latest) {
+    throw new Error("Unable to load the support connection that was created.");
+  }
+  return latest;
+}
+
+export async function updateSupportConnection(
+  input: UpdateSupportConnectionInput,
+): Promise<AdminSupportConnection> {
+  const relationship = await db.query.patientCaregivers.findFirst({
+    where: eq(patientCaregivers.id, input.relationshipId),
+  });
+
+  if (!relationship || relationship.patientId !== input.patientId) {
+    throw new Error("Support connection not found.");
+  }
+
+  const now = new Date();
+  const updates: Partial<typeof patientCaregivers.$inferInsert> = {
+    updatedAt: now,
+  };
+
+  if (input.relationship !== undefined) {
+    updates.relationship = normalizeNullable(input.relationship);
+  }
+
+  if (input.accessLevel) {
+    updates.accessLevel = input.accessLevel;
+    updates.role = mapAccessLevelToRole(input.accessLevel);
+  }
+
+  if (input.status && input.status !== relationship.status) {
+    updates.status = input.status;
+    if (input.status === "pending") {
+      updates.invitedAt = now;
+      updates.invitationExpiresAt = addDays(now, SUPPORT_INVITE_DAYS);
+      updates.acceptedAt = null;
+      updates.revokedAt = null;
+      updates.deletedAt = null;
+    } else if (input.status === "accepted") {
+      updates.acceptedAt = now;
+      updates.revokedAt = null;
+      updates.deletedAt = null;
+      updates.invitationExpiresAt = null;
+    } else if (input.status === "revoked") {
+      updates.revokedAt = now;
+    }
+  }
+
+  await db
+    .update(patientCaregivers)
+    .set(updates)
+    .where(eq(patientCaregivers.id, input.relationshipId));
+
+  const connection = await listSupportConnections(input.patientId);
+  const updated = connection.find((item) => item.id === input.relationshipId);
+  if (!updated) {
+    throw new Error("Unable to load the updated connection.");
+  }
+  return updated;
+}
+
+export async function removeSupportConnection(
+  input: RemoveSupportConnectionInput,
+): Promise<void> {
+  const relationship = await db.query.patientCaregivers.findFirst({
+    where: eq(patientCaregivers.id, input.relationshipId),
+  });
+
+  if (!relationship || relationship.patientId !== input.patientId) {
+    throw new Error("Support connection not found.");
+  }
+
+  const now = new Date();
+  await db
+    .update(patientCaregivers)
+    .set({
+      status: "revoked",
+      deletedAt: now,
+      revokedAt: now,
+      updatedAt: now,
+    })
+    .where(eq(patientCaregivers.id, input.relationshipId));
+}
+
+async function fetchPatientRow(patientId: string): Promise<PatientRow | null> {
+  const rows = await db
+    .select({
+      id: user.id,
+      name: user.name,
+      email: user.email,
+      emailVerified: user.emailVerified,
+      role: user.role,
+      createdAt: user.createdAt,
+      updatedAt: user.updatedAt,
+      preferredName: patientProfiles.preferredName,
+      preferredLanguage: patientProfiles.preferredLanguage,
+      dateOfBirth: patientProfiles.dateOfBirth,
+      primaryDiagnosis: patientProfiles.primaryDiagnosis,
+      diagnosisStage: patientProfiles.diagnosisStage,
+      careFacility: patientProfiles.careFacility,
+      oncologyLead: patientProfiles.oncologyLead,
+    })
+    .from(user)
+    .leftJoin(patientProfiles, eq(patientProfiles.patientId, user.id))
+    .where(and(eq(user.id, patientId), eq(user.role, "patient")))
+    .limit(1);
+
+  return rows.at(0) ?? null;
+}
+
+async function fetchSupportCounts(patientIds: string[]) {
+  if (patientIds.length === 0) {
+    return new Map<string, SupportTeamStats>();
+  }
+
+  const rows = await db
+    .select({
+      patientId: patientCaregivers.patientId,
+      activeCount:
+        sql<number>`sum(CASE WHEN ${patientCaregivers.status} = 'accepted' AND ${patientCaregivers.deletedAt} IS NULL THEN 1 ELSE 0 END)`.as(
+          "activeCount",
+        ),
+      pendingCount:
+        sql<number>`sum(CASE WHEN ${patientCaregivers.status} = 'pending' AND ${patientCaregivers.deletedAt} IS NULL THEN 1 ELSE 0 END)`.as(
+          "pendingCount",
+        ),
+    })
+    .from(patientCaregivers)
+    .where(
+      inArray(patientCaregivers.patientId, Array.from(new Set(patientIds))),
+    )
+    .groupBy(patientCaregivers.patientId);
+
+  return rows.reduce<Map<string, SupportTeamStats>>((map, row) => {
+    map.set(row.patientId, {
+      active: Number(row.activeCount ?? 0),
+      pending: Number(row.pendingCount ?? 0),
+    });
+    return map;
+  }, new Map());
+}
+
+async function listSupportConnections(
+  patientId: string,
+): Promise<AdminSupportConnection[]> {
+  const rows = await db
+    .select({
+      id: patientCaregivers.id,
+      caregiverId: patientCaregivers.caregiverId,
+      caregiverName: user.name,
+      caregiverEmail: user.email,
+      status: patientCaregivers.status,
+      accessLevel: patientCaregivers.accessLevel,
+      relationship: patientCaregivers.relationship,
+      invitedAt: patientCaregivers.invitedAt,
+      acceptedAt: patientCaregivers.acceptedAt,
+      revokedAt: patientCaregivers.revokedAt,
+    })
+    .from(patientCaregivers)
+    .innerJoin(user, eq(patientCaregivers.caregiverId, user.id))
+    .where(
+      and(
+        eq(patientCaregivers.patientId, patientId),
+        isNull(patientCaregivers.deletedAt),
+      ),
+    )
+    .orderBy(desc(patientCaregivers.createdAt));
+
+  return rows.map((row) => ({
+    id: row.id,
+    caregiverId: row.caregiverId,
+    caregiverName: row.caregiverName,
+    caregiverEmail: row.caregiverEmail,
+    status: row.status as CaregiverRelationshipStatus,
+    accessLevel: row.accessLevel as CaregiverAccessLevel,
+    relationship: row.relationship,
+    invitedAt: row.invitedAt ?? null,
+    acceptedAt: row.acceptedAt ?? null,
+    revokedAt: row.revokedAt ?? null,
+  }));
+}
+
+function mapPatientRowToSummary(
+  row: PatientRow,
+  counts: Map<string, SupportTeamStats>,
+): AdminPatientSummary {
+  return {
+    id: row.id,
+    name: row.name,
+    email: row.email,
+    emailVerified: Boolean(row.emailVerified),
+    createdAt: row.createdAt,
+    updatedAt: row.updatedAt,
+    profile: {
+      preferredName: row.preferredName ?? null,
+      preferredLanguage: row.preferredLanguage ?? null,
+      dateOfBirth: row.dateOfBirth ?? null,
+      primaryDiagnosis: row.primaryDiagnosis ?? null,
+      diagnosisStage: row.diagnosisStage ?? null,
+      careFacility: row.careFacility ?? null,
+      oncologyLead: row.oncologyLead ?? null,
+    },
+    supportTeam: counts.get(row.id) ?? { active: 0, pending: 0 },
+  };
+}
+
+function normalizeEmail(value: string) {
+  return value.trim().toLowerCase();
+}
+
+function normalizeNullable(value: string | null | undefined) {
+  if (value == null) return null;
+  const trimmed = value.trim();
+  return trimmed.length > 0 ? trimmed : null;
+}
+
+function resolveOptionalField(value?: string | null) {
+  if (value === undefined) {
+    return undefined;
+  }
+  return normalizeNullable(value);
+}
+
+function pruneUndefined<T extends Record<string, unknown>>(
+  input: T,
+): Partial<T> {
+  return Object.entries(input).reduce<Partial<T>>((acc, [key, value]) => {
+    if (value !== undefined) {
+      acc[key as keyof T] = value as T[keyof T];
+    }
+    return acc;
+  }, {});
+}
+
+function addDays(date: Date, days: number) {
+  const result = new Date(date);
+  result.setDate(result.getDate() + days);
+  return result;
+}
+
+function mapAccessLevelToRole(
+  accessLevel: CaregiverAccessLevel,
+): "view" | "manage" {
+  return accessLevel === "edit" ? "manage" : "view";
+}
+
+function deriveNameFromEmail(email: string) {
+  const [localPart] = email.split("@");
+  if (!localPart) return "Support Team Member";
+  return (
+    localPart
+      .split(/[._-]/)
+      .filter(Boolean)
+      .map(
+        (chunk) => chunk.charAt(0).toUpperCase() + chunk.slice(1).toLowerCase(),
+      )
+      .join(" ")
+      .slice(0, 80) || "Support Team Member"
+  );
+}

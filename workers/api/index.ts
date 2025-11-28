@@ -66,6 +66,25 @@ function timingSafeEqual(a: string, b: string): boolean {
   return result === 0;
 }
 
+function isDuplicateDocumentError(error: unknown): boolean {
+  if (!(error instanceof Error)) {
+    return false;
+  }
+  const message = error.message.toLowerCase();
+  const cause =
+    error.cause instanceof Error
+      ? error.cause.message.toLowerCase()
+      : typeof error.cause === "string"
+        ? error.cause.toLowerCase()
+        : "";
+  return (
+    message.includes("documents_patient_checksum_unique") ||
+    message.includes("patient_id, documents.checksum") ||
+    cause.includes("documents_patient_checksum_unique") ||
+    cause.includes("patient_id, documents.checksum")
+  );
+}
+
 function resolveAuthToken(request: Request): string | null {
   const header = request.headers.get("authorization");
   if (header) {
@@ -126,6 +145,7 @@ const documentCreateSchema = z.object({
   priority: z.enum(["standard", "high"]).default("standard"),
   uploadedBy: z.string().min(1),
   metadata: z.record(z.unknown()).optional(),
+  language: z.string().min(2).max(16).optional(),
 });
 
 const aiAggregateSchema = z.object({
@@ -266,6 +286,7 @@ async function handleCreateDocument(context: ApiContext) {
     checksum: payload.checksum,
     contentType: payload.contentType,
     sizeBytes: payload.sizeBytes,
+    language: payload.language ?? "en",
     status: "pending",
     priority: payload.priority,
     version: 1,
@@ -299,10 +320,37 @@ async function handleCreateDocument(context: ApiContext) {
     completedAt: null,
   };
 
-  await db.transaction(async (tx) => {
-    await tx.insert(documents).values(documentRecord);
-    await tx.insert(documentProcessingJobs).values(jobRecord);
-  });
+  const duplicate = await db
+    .select({ id: documents.id })
+    .from(documents)
+    .where(
+      and(
+        eq(documents.patientId, payload.patientId),
+        eq(documents.checksum, payload.checksum),
+      ),
+    )
+    .limit(1);
+  if (duplicate.length > 0) {
+    throw new HttpError(409, "Document already exists. Check your uploads.", {
+      code: "duplicate_document",
+      expose: true,
+    });
+  }
+
+  try {
+    await db.transaction(async (tx) => {
+      await tx.insert(documents).values(documentRecord);
+      await tx.insert(documentProcessingJobs).values(jobRecord);
+    });
+  } catch (error) {
+    if (isDuplicateDocumentError(error)) {
+      throw new HttpError(409, "Document already exists. Check your uploads.", {
+        code: "duplicate_document",
+        expose: true,
+      });
+    }
+    throw error;
+  }
 
   context.logger.info("Document ingestion job persisted", {
     traceId: context.traceId,
@@ -322,6 +370,7 @@ async function handleCreateDocument(context: ApiContext) {
     sizeBytes: payload.sizeBytes,
     ingestStrategy,
     priority: payload.priority,
+    language: payload.language ?? "en",
     traceId: context.traceId,
     metadata: {
       title: payload.title,

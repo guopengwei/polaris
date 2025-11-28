@@ -1,6 +1,7 @@
 import { data } from "react-router";
 
 import { isPatientRole } from "~/lib/constants/roles";
+import { resolveRequestLanguage } from "~/lib/i18n/server";
 import {
   DocumentStorageError,
   uploadPatientDocument,
@@ -11,6 +12,8 @@ import type { Route } from "./+types/documents";
 
 export async function action({ request, context }: Route.ActionArgs) {
   const { user } = await requireUser(request.headers);
+  const languageResolution = await resolveRequestLanguage(request);
+  const uploadLanguage = languageResolution.language;
 
   if (request.method.toUpperCase() !== "POST") {
     return data<DocumentMutationResponse>(
@@ -51,7 +54,13 @@ export async function action({ request, context }: Route.ActionArgs) {
       title: typeof title === "string" ? title : undefined,
       documentType: typeof documentType === "string" ? documentType : undefined,
       traceId,
+      language: uploadLanguage,
     });
+
+    const headers =
+      typeof languageResolution.setCookie === "string"
+        ? { "Set-Cookie": languageResolution.setCookie }
+        : undefined;
 
     return data<DocumentMutationResponse>(
       {
@@ -61,7 +70,7 @@ export async function action({ request, context }: Route.ActionArgs) {
         warnings: result.warnings,
         traceId,
       },
-      { status: 201 },
+      { status: 201, headers },
     );
   } catch (error) {
     if (error instanceof DocumentStorageError) {

@@ -29,12 +29,9 @@ import { type RouteContext, Router } from "@workers/shared/router";
 import { desc, eq, sql } from "drizzle-orm";
 import {
   aiTasks,
-  biomarkerResults,
-  documentEntities,
   documentInsights,
   documentProcessingJobs,
   documents,
-  timelineEvents,
 } from "~/lib/database/schema";
 import type { ChunkManifestEntry } from "~/lib/documents/chunking";
 import {
@@ -45,6 +42,10 @@ import {
   extractStructuredInsights,
   type StructuredExtractionResult,
 } from "~/lib/documents/structured-extraction";
+import {
+  persistStructuredData,
+  StructuredPersistenceError,
+} from "~/lib/services/document-structured-data.server";
 import { updatePatientContextSnapshot } from "~/lib/services/patient-context.server";
 
 export type DocumentWorkerEnv = Env & {
@@ -499,175 +500,6 @@ async function completeJob(
     .where(eq(documentProcessingJobs.id, message.jobId));
 }
 
-async function persistStructuredData(
-  db: ReturnType<typeof getWorkerDb>,
-  message: DocumentQueueMessage,
-  structured: StructuredExtractionResult,
-  logger: QueueLogger,
-) {
-  const now = new Date();
-  const metadata = JSON.stringify({ source: "structured_extraction" });
-
-  await db
-    .delete(timelineEvents)
-    .where(eq(timelineEvents.documentId, message.documentId));
-  if (structured.timelineEvents.length > 0) {
-    const rows = structured.timelineEvents.map((event) => ({
-      id: crypto.randomUUID(),
-      patientId: message.patientId,
-      documentId: message.documentId,
-      sourceJobId: message.jobId,
-      eventType: event.eventType,
-      eventDate: event.eventDate,
-      title: event.title,
-      description: event.description ?? "",
-      metadata,
-      createdAt: now,
-      updatedAt: now,
-    }));
-    await db.insert(timelineEvents).values(rows);
-  }
-
-  await db
-    .delete(biomarkerResults)
-    .where(eq(biomarkerResults.documentId, message.documentId));
-  if (structured.biomarkers.length > 0) {
-    const rows = structured.biomarkers.map((biomarker) => {
-      const base = {
-        id: crypto.randomUUID(),
-        patientId: message.patientId,
-        documentId: message.documentId,
-        sourceJobId: message.jobId,
-        biomarker: biomarker.name,
-        referenceMin: null,
-        referenceMax: null,
-        isFlagged: false,
-        observedAt: biomarker.observedAt,
-        createdAt: now,
-        updatedAt: now,
-      };
-      if (biomarker.type === "numeric") {
-        return {
-          ...base,
-          resultType: "numeric" as const,
-          value: biomarker.value,
-          stringValue: null,
-          unit: biomarker.unit ?? "",
-        };
-      }
-      return {
-        ...base,
-        resultType: "qualitative" as const,
-        value: null,
-        stringValue: biomarker.value,
-        unit: "",
-      };
-    });
-    // D1 has a relatively low parameter limit; insert in small batches to avoid
-    // "too many SQL variables" errors.
-    const BATCH_SIZE = 2;
-    for (let offset = 0; offset < rows.length; offset += BATCH_SIZE) {
-      const chunk = rows.slice(offset, offset + BATCH_SIZE);
-      try {
-        await db.insert(biomarkerResults).values(chunk);
-      } catch (error) {
-        const failure =
-          error instanceof Error ? error : new Error(String(error));
-        const causeMessage = getErrorCauseMessage(failure);
-        const constraintViolation =
-          causeMessage?.toLowerCase().includes("constraint") ?? false;
-        logger.error("Failed to persist biomarker results", {
-          error: failure.message,
-          cause: causeMessage,
-          biomarkerCount: rows.length,
-          chunkSize: chunk.length,
-          chunkOffset: offset,
-          documentId: message.documentId,
-          jobId: message.jobId,
-        });
-        throw new HttpError(
-          constraintViolation ? 400 : 500,
-          "Failed to persist biomarker results",
-          {
-            code: "biomarker_persistence_failed",
-            cause: failure,
-          },
-        );
-      }
-    }
-  }
-
-  await db
-    .delete(documentEntities)
-    .where(eq(documentEntities.documentId, message.documentId));
-  const entityRows = [
-    ...structured.entities.diagnoses.map((value) => ({
-      entityType: "diagnosis",
-      value,
-    })),
-    ...structured.entities.treatments.map((value) => ({
-      entityType: "treatment",
-      value,
-    })),
-    ...structured.entities.medications.map((value) => ({
-      entityType: "medication",
-      value,
-    })),
-  ].map((entity) => ({
-    id: crypto.randomUUID(),
-    documentId: message.documentId,
-    patientId: message.patientId,
-    jobId: message.jobId,
-    entityType: entity.entityType,
-    value: entity.value,
-    confidence: null,
-    metadata,
-    createdAt: now,
-    updatedAt: now,
-  }));
-  if (entityRows.length > 0) {
-    // D1 has a relatively low parameter limit; insert in small batches to avoid
-    // "too many SQL variables" errors.
-    const BATCH_SIZE = 8;
-    for (let offset = 0; offset < entityRows.length; offset += BATCH_SIZE) {
-      const chunk = entityRows.slice(offset, offset + BATCH_SIZE);
-      try {
-        await db.insert(documentEntities).values(chunk);
-      } catch (error) {
-        const failure =
-          error instanceof Error ? error : new Error(String(error));
-        const causeMessage = getErrorCauseMessage(failure);
-        const constraintViolation =
-          causeMessage?.toLowerCase().includes("constraint") ?? false;
-        logger.error("Failed to persist document entities", {
-          error: failure.message,
-          cause: causeMessage,
-          entityCount: entityRows.length,
-          chunkSize: chunk.length,
-          chunkOffset: offset,
-          documentId: message.documentId,
-          jobId: message.jobId,
-        });
-        throw new HttpError(
-          constraintViolation ? 400 : 500,
-          "Failed to persist document entities",
-          {
-            code: "entity_persistence_failed",
-            cause: failure,
-          },
-        );
-      }
-    }
-  }
-
-  logger.info("Structured data persisted", {
-    documentId: message.documentId,
-    timelineEvents: structured.timelineEvents.length,
-    biomarkers: structured.biomarkers.length,
-    entities: entityRows.length,
-  });
-}
-
 async function enqueueAiFollowUp(
   env: DocumentWorkerEnv,
   message: DocumentQueueMessage,
@@ -933,7 +765,24 @@ async function processDocumentMessage(
         })
         .where(eq(documentProcessingJobs.id, message.jobId));
 
-      await persistStructuredData(db, message, structured, jobLogger);
+      try {
+        await persistStructuredData({
+          db,
+          documentId: message.documentId,
+          patientId: message.patientId,
+          jobId: message.jobId,
+          structured,
+          logger: jobLogger,
+        });
+      } catch (error) {
+        if (error instanceof StructuredPersistenceError) {
+          throw new HttpError(error.status ?? 500, error.message, {
+            code: error.code ?? "structured_data_persistence_failed",
+            cause: error,
+          });
+        }
+        throw error;
+      }
     }
 
     await completeJob(env, message, job?.attempts ?? 1);

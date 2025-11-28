@@ -5,6 +5,7 @@ import { href, Link } from "react-router";
 
 import { DocumentRowActions } from "~/components/documents/document-row-actions";
 import { DocumentUploadPanel } from "~/components/documents/document-upload-panel";
+import { Badge } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
 import { CardField, ResponsiveCard } from "~/components/ui/data-table";
 import { StatusBadge } from "~/components/ui/status-badge";
@@ -15,7 +16,7 @@ import {
 } from "~/components/ui/virtual-table";
 import {
   useDocumentStatusSummary,
-  useDocuments,
+  useInfiniteDocuments,
 } from "~/lib/hooks/use-documents";
 import { useTranslations } from "~/lib/i18n/context";
 import type {
@@ -69,7 +70,10 @@ export function DocumentsClient({
     isLoading: documentsLoading,
     error: documentsError,
     refetch: refetchDocuments,
-  } = useDocuments(patientId, status);
+    hasMore,
+    loadMore,
+    isLoadingMore,
+  } = useInfiniteDocuments(patientId, status);
 
   const {
     data: statusSummary,
@@ -113,6 +117,10 @@ export function DocumentsClient({
       <DocumentsTable
         documents={documents}
         onDocumentDeleted={handleDocumentsChanged}
+        isLoading={documentsLoading}
+        hasMore={hasMore}
+        onLoadMore={loadMore}
+        isLoadingMore={isLoadingMore}
       />
     </div>
   );
@@ -178,9 +186,17 @@ function DocumentStatusFilters({
 function DocumentsTable({
   documents,
   onDocumentDeleted,
+  isLoading,
+  hasMore,
+  onLoadMore,
+  isLoadingMore,
 }: {
   documents: PatientDocumentSummary[];
   onDocumentDeleted: () => void;
+  isLoading: boolean;
+  hasMore: boolean;
+  onLoadMore: () => void;
+  isLoadingMore: boolean;
 }) {
   const listStrings = useTranslations().dashboard.documents.list;
 
@@ -220,9 +236,20 @@ function DocumentsTable({
         key: "status",
         header: listStrings?.table?.status ?? "Status",
         width: "120px",
-        render: (_value, doc) => (
-          <StatusBadge status={doc.status}>{doc.status}</StatusBadge>
-        ),
+        render: (_value, doc) => {
+          const needsManualReview =
+            doc.latestJob?.status === "needs_manual_review";
+          return (
+            <div className="flex flex-col gap-1">
+              <StatusBadge status={doc.status}>{doc.status}</StatusBadge>
+              {needsManualReview ? (
+                <Badge className="w-fit border-amber-400 bg-amber-50 font-semibold text-[10px] text-amber-700 uppercase tracking-wide">
+                  Manual review
+                </Badge>
+              ) : null}
+            </div>
+          );
+        },
       },
       {
         key: "priority",
@@ -340,6 +367,8 @@ function DocumentsTable({
     const title = doc.title || doc.documentType || untitled;
     const type = doc.documentType ?? unknownType;
 
+    const needsManualReview = doc.latestJob?.status === "needs_manual_review";
+
     return (
       <ResponsiveCard>
         <div className="mb-3 flex items-start justify-between">
@@ -347,7 +376,14 @@ function DocumentsTable({
             <h3 className="truncate font-semibold text-foreground">{title}</h3>
             <p className="truncate text-muted-foreground text-xs">{type}</p>
           </div>
-          <StatusBadge status={doc.status}>{doc.status}</StatusBadge>
+          <div className="flex flex-col items-end gap-1">
+            <StatusBadge status={doc.status}>{doc.status}</StatusBadge>
+            {needsManualReview ? (
+              <Badge className="border-amber-400 bg-amber-50 font-semibold text-[10px] text-amber-700 uppercase tracking-wide">
+                Manual review
+              </Badge>
+            ) : null}
+          </div>
         </div>
 
         <CardField
@@ -431,6 +467,7 @@ function DocumentsTable({
           itemHeight={200}
           height="600px"
           emptyState={emptyState}
+          loading={isLoading}
         />
         <p className="mt-4 text-center text-muted-foreground text-xs">
           {(() => {
@@ -453,6 +490,7 @@ function DocumentsTable({
           itemHeight={80}
           height="600px"
           emptyState={emptyState}
+          loading={isLoading}
         />
         <p className="mt-4 text-center text-muted-foreground text-xs">
           {(() => {
@@ -466,6 +504,19 @@ function DocumentsTable({
           })()}
         </p>
       </div>
+
+      {hasMore ? (
+        <div className="flex justify-center">
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={onLoadMore}
+            disabled={isLoadingMore}
+          >
+            {isLoadingMore ? "Loading…" : "Load more documents"}
+          </Button>
+        </div>
+      ) : null}
     </div>
   );
 }
