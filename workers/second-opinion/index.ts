@@ -32,6 +32,7 @@ import {
   loadJob,
   loadSecondOpinion,
   MAX_JOB_LATENCY_MS,
+  normaliseSecondOpinionLanguage,
   performSecondOpinion,
   RETRY_SCHEDULE_SECONDS,
   SECOND_OPINION_QUESTIONS,
@@ -87,9 +88,10 @@ async function handleRunSecondOpinion(context: SecondOpinionRouteContext) {
       language: "string?",
     });
 
+  const resolvedLanguage = normaliseSecondOpinionLanguage(language);
   const customQuestions = normaliseQuestionInput(questions);
-  const questionHash = await deriveQuestionHash(customQuestions);
   const questionSet = buildQuestionSet(customQuestions);
+  const questionHash = await deriveQuestionHash(questionSet, resolvedLanguage);
 
   const snapshot = contextHash
     ? await loadSnapshotByHash(context, patientId, contextHash)
@@ -113,6 +115,7 @@ async function handleRunSecondOpinion(context: SecondOpinionRouteContext) {
     guidelineId,
     snapshot.inputHash,
     questionHash,
+    resolvedLanguage,
   );
   if (existing && !force) {
     return jsonResponse({
@@ -141,7 +144,7 @@ async function handleRunSecondOpinion(context: SecondOpinionRouteContext) {
       guidelineId,
       snapshot,
       guidelineContent,
-      language,
+      language: resolvedLanguage,
     });
   }
 
@@ -158,7 +161,7 @@ async function handleRunSecondOpinion(context: SecondOpinionRouteContext) {
     snapshot.summary ?? "",
     resolveAnalysisPayload(analysis),
     guidelineId,
-    language,
+    resolvedLanguage,
   );
   const latencyMs = Date.now() - startedAt;
 
@@ -172,6 +175,7 @@ async function handleRunSecondOpinion(context: SecondOpinionRouteContext) {
       analysis,
       payload,
       latencyMs,
+      language: resolvedLanguage,
     },
     logger,
   );
@@ -194,8 +198,16 @@ async function handleGetSecondOpinion(context: SecondOpinionRouteContext) {
     });
   }
   const contextHash = url.searchParams.get("contextHash") ?? undefined;
-  const questionHash =
-    url.searchParams.get("questionHash") ?? DEFAULT_SECOND_OPINION_HASH;
+  const resolvedLanguage = normaliseSecondOpinionLanguage(
+    url.searchParams.get("language"),
+  );
+  let questionHash = url.searchParams.get("questionHash");
+  if (!questionHash) {
+    questionHash =
+      resolvedLanguage === "en"
+        ? DEFAULT_SECOND_OPINION_HASH
+        : await deriveQuestionHash(buildQuestionSet([]), resolvedLanguage);
+  }
 
   const record = await loadSecondOpinion(
     context,
@@ -203,6 +215,7 @@ async function handleGetSecondOpinion(context: SecondOpinionRouteContext) {
     guidelineId,
     contextHash,
     questionHash,
+    resolvedLanguage,
   );
   if (!record) {
     throw new HttpError(404, "Second opinion not found", {
@@ -238,18 +251,19 @@ async function handleScheduleSecondOpinionJob(
       language: "string?",
     });
 
+  const resolvedLanguage = normaliseSecondOpinionLanguage(language);
   const customQuestions = normaliseQuestionInput(questions);
-  const questionHash = await deriveQuestionHash(customQuestions);
   const questionSet = buildQuestionSet(customQuestions);
+  const questionHash = await deriveQuestionHash(questionSet, resolvedLanguage);
 
   const job = await createSecondOpinionJobImpl(context, {
     patientId,
     guidelineId,
     contextHash,
-    questions: questionSet,
+    questions: customQuestions,
     questionHash,
     force,
-    language,
+    language: resolvedLanguage,
   });
 
   return jsonResponse({
@@ -443,6 +457,10 @@ async function runSecondOpinionJob(
     throw new Error("Second opinion job missing question hash");
   }
 
+  const jobLanguage = normaliseSecondOpinionLanguage(
+    payload.language ?? job.language,
+  );
+
   // Load snapshot first (needed for analysis)
   const snapshot = await loadSnapshotByHash(
     context,
@@ -471,7 +489,7 @@ async function runSecondOpinionJob(
       guidelineId,
       snapshot,
       guidelineContent,
-      language: payload.language,
+      language: jobLanguage,
     });
   }
 
@@ -483,6 +501,7 @@ async function runSecondOpinionJob(
     questionHash,
     analysisRunId: analysis.id,
     currentStage: "loading_analysis",
+    language: jobLanguage,
   });
 
   const questionSet = buildQuestionSet(payload.questions ?? []);
@@ -495,6 +514,7 @@ async function runSecondOpinionJob(
     questionHash,
     analysisRunId: analysis.id,
     currentStage: "generating_opinion",
+    language: jobLanguage,
   });
 
   const client = createSecondOpinionClient(context);
@@ -504,7 +524,7 @@ async function runSecondOpinionJob(
     snapshot.summary ?? "",
     resolveAnalysisPayload(analysis),
     guidelineId,
-    payload.language,
+    jobLanguage,
   );
   const latencyMs = Date.now() - startedAt;
 
@@ -520,6 +540,7 @@ async function runSecondOpinionJob(
       payload: secondOpinion,
       latencyMs,
       currentStage: "completed",
+      language: jobLanguage,
     },
     logger,
   );
@@ -676,17 +697,50 @@ function normaliseQuestionInput(input?: unknown[]): string[] {
 }
 
 function buildQuestionSet(source: string[]): string[] {
-  if (source.length > 0) {
-    return source;
-  }
-  return [...SECOND_OPINION_QUESTIONS];
+  const result: string[] = [];
+  const seen = new Set<string>();
+
+  const append = (entries: string[]) => {
+    for (const entry of entries) {
+      if (typeof entry !== "string") continue;
+      const question = entry.trim();
+      if (!question) continue;
+      const key = question.toLowerCase();
+      if (seen.has(key)) continue;
+      seen.add(key);
+      result.push(question);
+    }
+  };
+
+  append(SECOND_OPINION_QUESTIONS);
+  append(source);
+  return result;
 }
 
-async function deriveQuestionHash(questions: string[]): Promise<string> {
-  if (questions.length === 0) {
+async function deriveQuestionHash(
+  questions: string[],
+  language: string,
+): Promise<string> {
+  const normalizedLanguage = normaliseSecondOpinionLanguage(language);
+  const trimmedQuestions = questions
+    .map((question) => question.trim())
+    .filter((question) => question.length > 0);
+
+  const matchesDefaultSet =
+    trimmedQuestions.length === SECOND_OPINION_QUESTIONS.length &&
+    trimmedQuestions.every(
+      (question, index) => question === SECOND_OPINION_QUESTIONS[index],
+    );
+
+  if (matchesDefaultSet && normalizedLanguage === "en") {
     return DEFAULT_SECOND_OPINION_HASH;
   }
-  return sha256Hex(questions.join("\n"));
+
+  const payload = JSON.stringify({
+    language: normalizedLanguage,
+    questions: trimmedQuestions,
+  });
+  return sha256Hex(payload);
 }
 
 function resolveAnalysisPayload(analysis: {

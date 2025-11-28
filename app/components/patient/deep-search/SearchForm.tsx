@@ -6,6 +6,7 @@ import { Button } from "~/components/ui/button";
 import { Label } from "~/components/ui/label";
 import { Textarea } from "~/components/ui/textarea";
 import { useTranslations } from "~/lib/i18n/context";
+import type { LanguageCode } from "~/lib/i18n/types";
 
 type DeepSearchActionResponse = {
   success: boolean;
@@ -16,11 +17,13 @@ type DeepSearchActionResponse = {
 type SearchFormProps = {
   fetcher: FetcherWithComponents<DeepSearchActionResponse>;
   defaultQuery?: string;
+  language: LanguageCode;
 };
 
 export function DeepSearchSearchForm({
   fetcher,
   defaultQuery,
+  language,
 }: SearchFormProps) {
   const isSubmitting = fetcher.state !== "idle";
   const queryFieldId = useId();
@@ -29,6 +32,7 @@ export function DeepSearchSearchForm({
   return (
     <fetcher.Form method="post" className="space-y-6">
       <input type="hidden" name="intent" value="start-deep-search" />
+      <input type="hidden" name="language" value={language} />
       <div className="space-y-2">
         <Label htmlFor={queryFieldId} className="font-medium text-sm">
           {t?.newSearch.label ?? "What should we research?"}

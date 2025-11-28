@@ -4,6 +4,7 @@ import {
   StatusBadge,
   type StatusBadgeProps,
 } from "~/components/ui/status-badge";
+import { DEFAULT_DEEP_SEARCH_ROUNDS } from "~/lib/constants/deep-search";
 import { useTranslations } from "~/lib/i18n/context";
 import type { DeepSearchReportSummary } from "~/lib/services/deep-search-worker.server";
 import { cn } from "~/lib/utils";
@@ -39,6 +40,21 @@ export function DeepSearchReportCard({
   )
     ? (report.status as StatusBadgeProps["status"])
     : "pending";
+  const totalRoundTarget =
+    report.totalRounds > 0 ? report.totalRounds : DEFAULT_DEEP_SEARCH_ROUNDS;
+  const currentRound = Math.max(report.currentRound ?? 0, 0);
+  const completedRounds = Math.min(
+    report.status === "completed"
+      ? totalRoundTarget
+      : report.status === "processing"
+        ? Math.max(currentRound - 1, 0)
+        : currentRound,
+    totalRoundTarget,
+  );
+  const canOpenReport =
+    report.status === "completed" ||
+    (report.status === "failed" &&
+      (report.citationCount > 0 || completedRounds > 0));
 
   return (
     <div
@@ -74,11 +90,11 @@ export function DeepSearchReportCard({
                   t?.reportCard?.roundProgressTemplate ??
                   "Round progress {done} / {total}"
                 )
-                  .replace("{done}", String(Math.min(report.totalRounds, 3)))
-                  .replace("{total}", "3")}
+                  .replace("{done}", String(completedRounds))
+                  .replace("{total}", String(totalRoundTarget))}
           </span>
         </div>
-        {report.status === "completed" && (
+        {canOpenReport && (
           <Button
             size="sm"
             variant="outline"

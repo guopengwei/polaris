@@ -10,7 +10,10 @@ import {
   type DeepSearchQueueMessage,
 } from "@workers/shared/queues";
 import { eq } from "drizzle-orm";
-import { DEEP_SEARCH_MODEL } from "~/lib/constants/deep-search";
+import {
+  clampDeepSearchRounds,
+  DEEP_SEARCH_MODEL,
+} from "~/lib/constants/deep-search";
 import {
   deepSearchCitations,
   deepSearchReports,
@@ -109,17 +112,44 @@ async function processDeepSearchTask(
     throw new Error("Deep search report not found");
   }
 
-  const totalRounds = clampRounds(message.totalRounds);
+  const existingMetadata = safeJson(existing.metadata);
+  const lastCompletedTraceId =
+    typeof existingMetadata?.lastCompletedTraceId === "string"
+      ? existingMetadata.lastCompletedTraceId
+      : null;
+
+  if (
+    existing.status === "completed" ||
+    lastCompletedTraceId === message.traceId
+  ) {
+    logger.info("Skipping deep search task because report already completed", {
+      previousStatus: existing.status,
+      reportId: message.reportId,
+      lastCompletedTraceId,
+    });
+    return;
+  }
+
+  const jobLanguage = message.language ?? "en";
+  const sanitizedMetadata = sanitizeReportMetadata(existingMetadata);
+  const totalRounds = clampDeepSearchRounds(message.totalRounds);
   logger.info("Preparing deep search report", {
     totalRounds,
     previousStatus: existing.status,
   });
+  const nowIso = now.toISOString();
   const metadataBase = {
-    ...(safeJson(existing.metadata) ?? {}),
+    ...sanitizedMetadata,
     queueTraceId: message.traceId,
+    language: jobLanguage,
     contextChars: message.contextSummary?.length ?? 0,
     biomarkerChars: message.biomarkerContext?.length ?? 0,
-    updatedAt: now.toISOString(),
+    updatedAt: nowIso,
+  } satisfies Record<string, unknown>;
+  const processingMetadata = {
+    ...metadataBase,
+    activeRunId: message.traceId,
+    lastAttemptAt: nowIso,
   };
 
   await db
@@ -129,7 +159,7 @@ async function processDeepSearchTask(
       totalRounds,
       startedAt: now,
       updatedAt: now,
-      metadata: JSON.stringify(metadataBase),
+      metadata: JSON.stringify(processingMetadata),
       model: DEEP_SEARCH_MODEL,
     })
     .where(eq(deepSearchReports.id, message.reportId));
@@ -141,6 +171,9 @@ async function processDeepSearchTask(
 
   const client = createGeminiClient(context.env);
   const roundResults: DeepSearchRoundResult[] = [];
+  let latestCitationDirectory: ReturnType<
+    typeof buildCitationDirectory
+  > | null = null;
 
   try {
     for (let index = 0; index < totalRounds; index += 1) {
@@ -175,7 +208,7 @@ async function processDeepSearchTask(
           patientContext: message.contextSummary,
           biomarkerContext: message.biomarkerContext,
           priorInsights,
-          language: message.language,
+          language: jobLanguage,
         });
       } catch (error) {
         if (error instanceof GeminiStructuredOutputError) {
@@ -225,22 +258,34 @@ async function processDeepSearchTask(
           rawResponsePreview: truncateForLog(result.rawResponse),
         });
       }
+
+      latestCitationDirectory = buildCitationDirectory(roundResults);
+      await persistRoundSummaries(
+        db,
+        message.reportId,
+        roundResults,
+        latestCitationDirectory.sourceIdToKey,
+      );
+      await persistCitations(
+        db,
+        message.reportId,
+        latestCitationDirectory.citations,
+      );
+      await db
+        .update(deepSearchReports)
+        .set({
+          citationCount: latestCitationDirectory.citations.length,
+          updatedAt: new Date(),
+        })
+        .where(eq(deepSearchReports.id, message.reportId));
+      logger.info("Persisted partial deep search rounds", {
+        roundCount: roundResults.length,
+        citationCount: latestCitationDirectory.citations.length,
+      });
     }
 
-    const citationDirectory = buildCitationDirectory(roundResults);
-    await persistRoundSummaries(
-      db,
-      message.reportId,
-      roundResults,
-      citationDirectory.sourceIdToKey,
-    );
-    logger.info("Persisted round summaries", {
-      roundCount: roundResults.length,
-    });
-    await persistCitations(db, message.reportId, citationDirectory.citations);
-    logger.info("Persisted citations", {
-      citationCount: citationDirectory.citations.length,
-    });
+    const citationDirectory =
+      latestCitationDirectory ?? buildCitationDirectory(roundResults);
 
     // Update to final report generation stage
     await db
@@ -259,7 +304,7 @@ async function processDeepSearchTask(
       userQuery: message.userQuery,
       patientContext: message.contextSummary,
       biomarkerContext: message.biomarkerContext,
-      language: message.language,
+      language: jobLanguage,
       rounds: roundResults.map((round) => {
         const objective = getRoundObjective(round.intent);
         return {
@@ -295,6 +340,7 @@ async function processDeepSearchTask(
       .update(deepSearchReports)
       .set({
         status: "completed",
+        currentRound: totalRounds,
         citationCount: citationDirectory.citations.length,
         fullReport: finalReport,
         completedAt,
@@ -303,6 +349,7 @@ async function processDeepSearchTask(
           ...metadataBase,
           completedAt: completedAt.toISOString(),
           lastRoundCount: roundResults.length,
+          lastCompletedTraceId: message.traceId,
         }),
       })
       .where(eq(deepSearchReports.id, message.reportId));
@@ -319,27 +366,29 @@ async function processDeepSearchTask(
       stack: failure.stack,
       roundCount: roundResults.length,
     });
+    const failureTime = new Date();
+    const failedCitationDirectory =
+      latestCitationDirectory ??
+      (roundResults.length > 0 ? buildCitationDirectory(roundResults) : null);
+    const failedCitationCount = failedCitationDirectory?.citations.length ?? 0;
     await db
       .update(deepSearchReports)
       .set({
         status: "failed",
-        updatedAt: new Date(),
+        currentRound: roundResults.length,
+        citationCount: failedCitationCount,
+        updatedAt: failureTime,
         metadata: JSON.stringify({
           ...metadataBase,
           error: failure.message,
-          failedAt: new Date().toISOString(),
+          failedAt: failureTime.toISOString(),
+          lastFailedTraceId: message.traceId,
+          lastRoundCount: roundResults.length,
         }),
       })
       .where(eq(deepSearchReports.id, message.reportId));
     throw failure;
   }
-}
-
-function clampRounds(value: number | undefined): number {
-  if (!value || Number.isNaN(value)) {
-    return 3;
-  }
-  return Math.min(Math.max(Math.round(value), 1), 5);
 }
 
 function resolveRoundIntent(roundNumber: number): RoundIntent {
@@ -418,10 +467,6 @@ async function persistRoundSummaries(
   rounds: DeepSearchRoundResult[],
   sourceIdToKey: Map<string, string>,
 ) {
-  await db
-    .delete(deepSearchRounds)
-    .where(eq(deepSearchRounds.reportId, reportId));
-
   const now = new Date();
   const rows = rounds.map((round) => {
     const keyFindings = round.keyFindings.map((finding) => ({
@@ -462,9 +507,16 @@ async function persistRoundSummaries(
     };
   });
 
-  if (rows.length > 0) {
-    await db.insert(deepSearchRounds).values(rows);
+  const deleteStatement = db
+    .delete(deepSearchRounds)
+    .where(eq(deepSearchRounds.reportId, reportId));
+
+  if (rows.length === 0) {
+    await db.batch([deleteStatement]);
+    return;
   }
+
+  await db.batch([deleteStatement, db.insert(deepSearchRounds).values(rows)]);
 }
 
 async function persistCitations(
@@ -472,34 +524,55 @@ async function persistCitations(
   reportId: string,
   citations: CitationRecord[],
 ) {
-  await db
+  const now = new Date();
+  const deleteStatement = db
     .delete(deepSearchCitations)
     .where(eq(deepSearchCitations.reportId, reportId));
 
-  const now = new Date();
   if (citations.length === 0) {
+    await db.batch([deleteStatement]);
     return;
   }
 
   // Batch citations into chunks to avoid D1 query size limits
   const BATCH_SIZE = 5;
+  const insertStatements = [];
   for (let i = 0; i < citations.length; i += BATCH_SIZE) {
     const batch = citations.slice(i, i + BATCH_SIZE);
-    await db.insert(deepSearchCitations).values(
-      batch.map((citation) => ({
-        id: crypto.randomUUID(),
-        reportId,
-        citationKey: citation.citationKey,
-        sourceTitle: citation.title,
-        sourceUrl: citation.url ?? null,
-        publicationDate: citation.publicationDate,
-        authors: citation.authors ? JSON.stringify(citation.authors) : null,
-        accessedAt: citation.accessedAt ?? null,
-        createdAt: now,
-        updatedAt: now,
-      })),
+    insertStatements.push(
+      db.insert(deepSearchCitations).values(
+        batch.map((citation) => ({
+          id: crypto.randomUUID(),
+          reportId,
+          citationKey: citation.citationKey,
+          sourceTitle: citation.title,
+          sourceUrl: citation.url ?? null,
+          publicationDate: citation.publicationDate,
+          authors: citation.authors ? JSON.stringify(citation.authors) : null,
+          accessedAt: citation.accessedAt ?? null,
+          createdAt: now,
+          updatedAt: now,
+        })),
+      ),
     );
   }
+
+  await db.batch([deleteStatement, ...insertStatements]);
+}
+
+function sanitizeReportMetadata(
+  input: Record<string, unknown> | null | undefined,
+) {
+  if (!input || typeof input !== "object") {
+    return {} as Record<string, unknown>;
+  }
+  const metadata: Record<string, unknown> = { ...input };
+  delete metadata.activeRunId;
+  delete metadata.lastAttemptAt;
+  delete metadata.error;
+  delete metadata.failedAt;
+  delete metadata.lastFailedTraceId;
+  return metadata;
 }
 
 function truncateForLog(value: string | null | undefined, maxLength = 240) {

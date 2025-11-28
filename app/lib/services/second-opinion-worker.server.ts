@@ -12,6 +12,7 @@ type SecondOpinionWorkerSecondOpinion = {
   guidelineId: string;
   contextHash: string;
   questionHash: string;
+  language: string;
   questions: string[];
   report: SecondOpinionPayload | null;
   status: string;
