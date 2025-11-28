@@ -48,6 +48,7 @@ export async function triggerSecondOpinion(
     contextHash?: string;
     questions?: string[];
     force?: boolean;
+    language?: string;
   },
 ): Promise<SecondOpinionWorkerResponse> {
   return requestSecondOpinionWorker<SecondOpinionWorkerResponse>(
@@ -68,6 +69,7 @@ export async function scheduleSecondOpinionJob(
     contextHash?: string;
     questions?: string[];
     force?: boolean;
+    language?: string;
   },
 ): Promise<SecondOpinionJobResponse> {
   return requestSecondOpinionWorker<SecondOpinionJobResponse>(

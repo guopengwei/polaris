@@ -55,6 +55,7 @@ export async function triggerTrialMatchingJob(
     patientId: string;
     requestedBy: string;
     assessmentLimit?: number;
+    language?: string;
   },
 ): Promise<{ jobId: string }> {
   const queue = env.TRIAL_MATCHING_QUEUE;
@@ -96,6 +97,7 @@ export async function triggerTrialMatchingJob(
     snapshotId: snapshot.id ?? undefined,
     contextHash: snapshot.inputHash,
     assessmentLimit: limit,
+    language: input.language,
     traceId,
     metadata: {
       assessmentLimit: limit,

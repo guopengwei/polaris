@@ -214,7 +214,10 @@ export async function action({
     );
 
     if (selectedIds.length === 0) {
-      return data({ error: "" }, { status: 400 });
+      return data(
+        { error: "Select at least one trial to build a share summary." },
+        { status: 400 },
+      );
     }
 
     const trials = await getPatientTrialMatches(user.id);
@@ -228,7 +231,16 @@ export async function action({
       return data({ summary });
     } catch (error) {
       console.error("Trial summary generation error", error);
-      return data({ error: "" }, { status: 500 });
+      const selectionMismatch =
+        error instanceof Error &&
+        /At least one trial must be selected/.test(error.message);
+      const message = selectionMismatch
+        ? "Your selected trials are no longer available. Refresh and try again."
+        : "We couldn't build your summary. Please try again.";
+      return data(
+        { error: message },
+        { status: selectionMismatch ? 400 : 500 },
+      );
     }
   }
 
@@ -329,6 +341,40 @@ export default function TrialsRoute({
     });
   }, [trials, locationFilter, decisionFilter, statusFilter]);
 
+  useEffect(() => {
+    setSelectedTrialIds((prev) => {
+      const availableIds = new Set(trials.map((trial) => trial.id));
+      const next = new Set<string>();
+
+      for (const id of prev) {
+        if (availableIds.has(id)) {
+          next.add(id);
+        }
+      }
+
+      if (next.size === 0 && trials[0]) {
+        next.add(trials[0].id);
+      }
+
+      if (areSetsEqual(prev, next)) {
+        return prev;
+      }
+
+      return next;
+    });
+  }, [trials]);
+
+  const shareableTrials = useMemo(() => {
+    const filteredIds = new Set(filteredTrials.map((trial) => trial.id));
+    const preservedSelections = trials.filter(
+      (trial) => selectedTrialIds.has(trial.id) && !filteredIds.has(trial.id),
+    );
+    if (preservedSelections.length === 0) {
+      return filteredTrials;
+    }
+    return filteredTrials.concat(preservedSelections);
+  }, [filteredTrials, selectedTrialIds, trials]);
+
   const topTrial = trials.at(0) ?? null;
 
   const handleToggleTrial = useCallback((trialId: string) => {
@@ -389,7 +435,10 @@ export default function TrialsRoute({
         });
       }
     } else if (shareFetcher.data?.error) {
-      toast.error(shareFetcher.data.error);
+      toast.error(
+        shareFetcher.data.error ||
+          "Unable to prepare the share summary. Please try again.",
+      );
     }
   }, [
     shareFetcher.data,
@@ -601,7 +650,7 @@ export default function TrialsRoute({
 
       {currentStep === "share" ? (
         <ShareStep
-          filteredTrials={filteredTrials}
+          shareableTrials={shareableTrials}
           selectedTrialIds={selectedTrialIds}
           onToggleTrial={handleToggleTrial}
           onBack={() => setCurrentStep("filters")}
@@ -1054,7 +1103,7 @@ function FilterStep({
 }
 
 function ShareStep({
-  filteredTrials,
+  shareableTrials,
   selectedTrialIds,
   summaryPreview,
   shareFetcherState,
@@ -1065,7 +1114,7 @@ function ShareStep({
   onViewDetails,
   t,
 }: {
-  filteredTrials: TrialMatch[];
+  shareableTrials: TrialMatch[];
   selectedTrialIds: Set<string>;
   summaryPreview: string | null;
   shareFetcherState: "idle" | "loading" | "submitting";
@@ -1124,7 +1173,7 @@ function ShareStep({
             {t?.share.selectedTrials ?? "Selected trials"}
           </p>
           <div className="grid gap-3">
-            {filteredTrials.map((trial) => {
+            {shareableTrials.map((trial) => {
               const isSelected = selectedTrialIds.has(trial.id);
               const checkboxId = `trial-share-${trial.id}`;
               const descriptionId = `trial-share-desc-${trial.id}`;
@@ -1170,7 +1219,7 @@ function ShareStep({
               );
             })}
           </div>
-          {filteredTrials.length === 0 ? (
+          {shareableTrials.length === 0 ? (
             <p className="rounded-lg border border-border/60 border-dashed p-4 text-center text-muted-foreground text-xs">
               {t?.share.adjustFilters ??
                 "Adjust filters to see trials you can include in the summary."}
@@ -1265,6 +1314,16 @@ function FilterChip({
       {label}
     </button>
   );
+}
+
+function areSetsEqual<T>(a: Set<T>, b: Set<T>) {
+  if (a.size !== b.size) return false;
+  for (const value of a) {
+    if (!b.has(value)) {
+      return false;
+    }
+  }
+  return true;
 }
 
 function formatRelative(input: string) {

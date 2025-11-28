@@ -51,6 +51,7 @@ export type UploadPatientDocumentOptions = {
   title?: string | null;
   documentType?: string | null;
   traceId?: string;
+  language?: string;
 };
 
 export type UploadPatientDocumentResult = {
@@ -66,6 +67,7 @@ export async function uploadPatientDocument({
   title,
   documentType,
   traceId,
+  language,
 }: UploadPatientDocumentOptions): Promise<UploadPatientDocumentResult> {
   const resolvedTraceId = traceId ?? crypto.randomUUID();
   const log = createDocumentUploadLogger(resolvedTraceId);
@@ -233,6 +235,7 @@ export async function uploadPatientDocument({
     sizeBytes: file.size,
     ingestStrategy,
     priority: "standard",
+    language,
     traceId: resolvedTraceId,
     metadata: {
       title: resolvedTitle,
