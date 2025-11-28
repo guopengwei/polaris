@@ -139,6 +139,7 @@ export const patientProfiles = sqliteTable(
       .primaryKey()
       .references(() => user.id, { onDelete: "cascade" }),
     preferredName: text("preferred_name"),
+    preferredLanguage: text("preferred_language"),
     dateOfBirth: text("date_of_birth"),
     primaryDiagnosis: text("primary_diagnosis"),
     diagnosisStage: text("diagnosis_stage"),

@@ -194,6 +194,7 @@ export async function triggerDeepSearch(
     userQuery: string;
     totalRounds?: number;
     context?: DeepSearchContext;
+    language?: string;
   },
 ): Promise<{ reportId: string }> {
   const queue = env.DEEP_SEARCH_QUEUE;
@@ -233,6 +234,7 @@ export async function triggerDeepSearch(
     snapshotId: context.snapshotId ?? undefined,
     contextSummary: context.contextSummary,
     biomarkerContext: context.biomarkerContext,
+    language: input.language,
   });
 
   await enqueueDeepSearchMessage(queue, message);

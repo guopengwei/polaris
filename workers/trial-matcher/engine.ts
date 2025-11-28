@@ -14,6 +14,8 @@ const SEARCH_MODEL = "gemini-2.0-flash";
 const DEFAULT_CONTEXT_HASH = "unknown";
 const MAX_STORED_TRIALS = 40;
 const CTGOV_BATCH_SIZE = 3;
+const DECISION_SCORE_WEIGHT = 0.7;
+const FIT_SCORE_WEIGHT = 0.3;
 
 const DECISION_ORDER = {
   "Likely Eligible": 0,
@@ -24,6 +26,7 @@ const DECISION_ORDER = {
   Unknown: 5,
   Error: 6,
 } as const;
+const MAX_DECISION_ORDER_VALUE = Math.max(...Object.values(DECISION_ORDER));
 
 const STATUS_SCORE_MAP = new Map<string, number>([
   ["recruiting", 15],
@@ -523,9 +526,18 @@ Assess eligibility and return ONLY a JSON object:
     fitScore?: number,
   ): number {
     const decisionScore = DECISION_ORDER[decision] ?? DECISION_ORDER.Unknown;
-    const heuristicScore = fitScore ?? 0;
-    const weightedDecision = decisionScore * 100;
-    return weightedDecision - heuristicScore;
+    const normalizedDecision =
+      MAX_DECISION_ORDER_VALUE === 0
+        ? 1
+        : 1 - decisionScore / MAX_DECISION_ORDER_VALUE;
+    const normalizedFit =
+      typeof fitScore === "number" && Number.isFinite(fitScore)
+        ? Math.min(Math.max(fitScore, 0), 100) / 100
+        : 0;
+    const compositeScore =
+      normalizedDecision * DECISION_SCORE_WEIGHT +
+      normalizedFit * FIT_SCORE_WEIGHT;
+    return Math.round(compositeScore * 100);
   }
 
   private createTrialMatchRecord({

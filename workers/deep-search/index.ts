@@ -175,6 +175,7 @@ async function processDeepSearchTask(
           patientContext: message.contextSummary,
           biomarkerContext: message.biomarkerContext,
           priorInsights,
+          language: message.language,
         });
       } catch (error) {
         if (error instanceof GeminiStructuredOutputError) {
@@ -258,6 +259,7 @@ async function processDeepSearchTask(
       userQuery: message.userQuery,
       patientContext: message.contextSummary,
       biomarkerContext: message.biomarkerContext,
+      language: message.language,
       rounds: roundResults.map((round) => {
         const objective = getRoundObjective(round.intent);
         return {

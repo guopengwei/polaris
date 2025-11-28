@@ -44,6 +44,7 @@ const MATCH_LEVEL_TO_SCORE: Record<string, number> = {
   medium: 76,
   low: 58,
 };
+const DEEP_RESEARCH_DECISION = "Needs review";
 
 export async function getPatientTrialMatches(
   patientId: string,
@@ -67,9 +68,10 @@ export async function getPatientTrialMatches(
     normalizeResearchTrial(trial, request),
   );
 
-  return [...normalizedRecommendations, ...normalizedResearch].sort(
-    (a, b) => (b.rankingScore ?? 0) - (a.rankingScore ?? 0),
-  );
+  return dedupeTrialsByNctId([
+    ...normalizedRecommendations,
+    ...normalizedResearch,
+  ]).sort((a, b) => (b.rankingScore ?? 0) - (a.rankingScore ?? 0));
 }
 
 export function computeTrialEligibilityStats(
@@ -235,7 +237,7 @@ function normalizeResearchTrial(
     status: trial.status,
     sponsor: trial.sponsor,
     location: trial.location,
-    decision: request.status ?? "reviewing",
+    decision: DEEP_RESEARCH_DECISION,
     rankingScore: inferredScore,
     rationale: trial.rationale ?? request.topic ?? null,
     matchedCriteria: trial.rationale
@@ -247,6 +249,36 @@ function normalizeResearchTrial(
     source: "deep_research",
     matchLevel: trial.matchLevel ?? null,
   };
+}
+
+function dedupeTrialsByNctId(trials: TrialMatch[]) {
+  const byNctId = new Map<string, TrialMatch>();
+
+  for (const trial of trials) {
+    const normalizedId =
+      trial.nctId?.trim().toUpperCase() || `internal-${trial.id}`;
+    const existing = byNctId.get(normalizedId);
+
+    if (!existing) {
+      byNctId.set(normalizedId, trial);
+      continue;
+    }
+
+    if (existing.source === "match" && trial.source !== "match") {
+      continue;
+    }
+
+    if (trial.source === "match" && existing.source !== "match") {
+      byNctId.set(normalizedId, trial);
+      continue;
+    }
+
+    if ((trial.rankingScore ?? 0) > (existing.rankingScore ?? 0)) {
+      byNctId.set(normalizedId, trial);
+    }
+  }
+
+  return Array.from(byNctId.values());
 }
 
 function parseJsonArray(value: string | null | undefined) {

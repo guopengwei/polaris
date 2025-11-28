@@ -125,6 +125,7 @@ async function processTrialMatchingJob(
       contextSummary: snapshot.summary,
       contextHash: message.contextHash,
       assessmentLimit: message.assessmentLimit,
+      language: message.language,
     });
 
     const completedAt = new Date();

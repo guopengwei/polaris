@@ -70,19 +70,21 @@ async function handleHealth(_context: SecondOpinionRouteContext) {
 
 async function handleRunSecondOpinion(context: SecondOpinionRouteContext) {
   ensureAuthorized(context);
-  const { patientId, guidelineId, contextHash, questions, force } =
+  const { patientId, guidelineId, contextHash, questions, force, language } =
     await parseJsonBody<{
       patientId: string;
       guidelineId: string;
       contextHash?: string;
       questions?: unknown[];
       force?: boolean;
+      language?: string;
     }>(context.request, {
       patientId: "string",
       guidelineId: "string",
       contextHash: "string?",
       questions: "array?",
       force: "boolean?",
+      language: "string?",
     });
 
   const customQuestions = normaliseQuestionInput(questions);
@@ -139,6 +141,7 @@ async function handleRunSecondOpinion(context: SecondOpinionRouteContext) {
       guidelineId,
       snapshot,
       guidelineContent,
+      language,
     });
   }
 
@@ -155,6 +158,7 @@ async function handleRunSecondOpinion(context: SecondOpinionRouteContext) {
     snapshot.summary ?? "",
     resolveAnalysisPayload(analysis),
     guidelineId,
+    language,
   );
   const latencyMs = Date.now() - startedAt;
 
@@ -217,19 +221,21 @@ async function handleScheduleSecondOpinionJob(
   context: SecondOpinionRouteContext,
 ) {
   ensureAuthorized(context);
-  const { patientId, guidelineId, contextHash, questions, force } =
+  const { patientId, guidelineId, contextHash, questions, force, language } =
     await parseJsonBody<{
       patientId: string;
       guidelineId: string;
       contextHash?: string;
       questions?: unknown[];
       force?: boolean;
+      language?: string;
     }>(context.request, {
       patientId: "string",
       guidelineId: "string",
       contextHash: "string?",
       questions: "array?",
       force: "boolean?",
+      language: "string?",
     });
 
   const customQuestions = normaliseQuestionInput(questions);
@@ -243,6 +249,7 @@ async function handleScheduleSecondOpinionJob(
     questions: questionSet,
     questionHash,
     force,
+    language,
   });
 
   return jsonResponse({
@@ -464,6 +471,7 @@ async function runSecondOpinionJob(
       guidelineId,
       snapshot,
       guidelineContent,
+      language: payload.language,
     });
   }
 
@@ -496,6 +504,7 @@ async function runSecondOpinionJob(
     snapshot.summary ?? "",
     resolveAnalysisPayload(analysis),
     guidelineId,
+    payload.language,
   );
   const latencyMs = Date.now() - startedAt;
 
