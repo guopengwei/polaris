@@ -7,6 +7,7 @@ import type * as schema from "~/lib/database/schema";
 import { clinicalTrialMatches } from "~/lib/database/schema";
 import { parseGeminiJson } from "~/lib/gemini/parse-json";
 import { getResponseText } from "~/lib/gemini/response";
+import { getLanguageName } from "~/lib/i18n/language-names";
 import { clampTrialAssessmentLimit } from "~/lib/services/trial-matching/constants";
 
 const SEARCH_MODEL = "gemini-2.0-flash";
@@ -90,6 +91,7 @@ export type MatchTrialsInput = {
   contextSummary: string;
   contextHash?: string;
   assessmentLimit: number;
+  language?: string;
 };
 
 type InsertClinicalTrialMatch = typeof clinicalTrialMatches.$inferInsert;
@@ -108,7 +110,10 @@ export class TrialMatcherEngine {
   async matchTrials(input: MatchTrialsInput): Promise<number> {
     const contextHash = input.contextHash ?? DEFAULT_CONTEXT_HASH;
     const assessmentLimit = clampTrialAssessmentLimit(input.assessmentLimit);
-    const searchTerms = await this.extractSearchTerms(input.contextSummary);
+    const searchTerms = await this.extractSearchTerms(
+      input.contextSummary,
+      input.language,
+    );
     const trials = await this.searchClinicalTrials(searchTerms);
     if (trials.length === 0) {
       await this.replaceTrialMatches(input.patientId, []);
@@ -135,6 +140,7 @@ export class TrialMatcherEngine {
           trial.nct_id,
           trial.eligibility_criteria,
           searchTerms,
+          input.language,
         );
       } else {
         assessment = {
@@ -174,8 +180,14 @@ export class TrialMatcherEngine {
 
   private async extractSearchTerms(
     patientContext: string,
+    language?: string,
   ): Promise<TrialSearchTerms> {
-    const prompt = `Extract clinical trial search terms from this patient's medical summary.
+    const languageNote =
+      language && language !== "en"
+        ? `Note: The patient summary may be in ${getLanguageName(language)}, but extract all medical terms in English.\n\n`
+        : "";
+
+    const prompt = `${languageNote}Extract clinical trial search terms from this patient's medical summary.
 
 Patient Summary:
 ${patientContext.substring(0, 4000)}
@@ -402,8 +414,14 @@ Return ONLY a JSON object with:
     nctId: string,
     eligibilityCriteria: string,
     searchSignals: TrialSearchTerms,
+    language?: string,
   ): Promise<TrialAssessment> {
-    const prompt = `You are assessing if a patient is eligible for a clinical trial. Be CONSERVATIVE - prefer "Potential Fit" or "More Information Needed" over "Likely Ineligible".
+    const languageInstruction =
+      language && language !== "en"
+        ? `LANGUAGE: Provide the rationale in ${getLanguageName(language)}. Keep medical terminology and trial criteria in English for clinical accuracy.\n\n`
+        : "";
+
+    const prompt = `${languageInstruction}You are assessing if a patient is eligible for a clinical trial. Be CONSERVATIVE - prefer "Potential Fit" or "More Information Needed" over "Likely Ineligible".
 
 Patient Summary:
 ${patientContext.substring(0, 3000)}

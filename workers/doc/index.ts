@@ -734,7 +734,7 @@ async function enqueueAiFollowUp(
     priority: taskPriority,
     documentIds: [message.documentId],
     traceId: message.traceId,
-    language: "en", // Default to English for document processing
+    language: message.language ?? "en", // Default to English only when not provided
     metadata: {
       sourceJobId: message.jobId,
       chunkCount: manifest.length,
@@ -880,6 +880,7 @@ async function processDocumentMessage(
             apiKey,
             documentTitle: document.title ?? null,
             documentText: structuredInput,
+            language: message.language,
           });
           jobLogger.info("Structured insights extracted", {
             diagnoses: structured.entities.diagnoses.length,

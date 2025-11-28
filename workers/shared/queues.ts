@@ -12,6 +12,7 @@ export const documentQueueMessageSchema = z.object({
   sizeBytes: z.number().int().nonnegative(),
   ingestStrategy: z.enum(["gemini_pdf", "gemini_image"]),
   priority: z.enum(["standard", "high"]).default("standard"),
+  language: z.string().optional().default("en"),
   traceId: z.string().min(8),
   queuedAt: z.number().int().nonnegative(),
   metadata: z.record(z.unknown()).optional(),
@@ -87,6 +88,7 @@ export const deepSearchQueueMessageSchema = z.object({
   snapshotId: z.string().min(8).optional(),
   contextSummary: z.string().optional(),
   biomarkerContext: z.string().optional(),
+  language: z.string().optional().default("en"),
   traceId: z.string().min(8),
   queuedAt: z.number().int().nonnegative(),
   metadata: z.record(z.unknown()).optional(),
@@ -105,6 +107,7 @@ export const guidelineQueueMessageSchema = z.object({
   contextHash: z.string().min(8).optional(),
   limit: z.number().int().positive().max(10).optional(),
   force: z.boolean().optional(),
+  language: z.string().optional().default("en"),
   traceId: z.string().min(8),
   queuedAt: z.number().int().nonnegative(),
   metadata: z.record(z.unknown()).optional(),
@@ -121,6 +124,7 @@ export const secondOpinionQueueMessageSchema = z.object({
   questionHash: z.string().min(8),
   questions: z.array(z.string()).optional(),
   force: z.boolean().optional(),
+  language: z.string().optional().default("en"),
   traceId: z.string().min(8),
   queuedAt: z.number().int().nonnegative(),
   metadata: z.record(z.unknown()).optional(),
@@ -138,6 +142,7 @@ export const trialMatchingQueueMessageSchema = z.object({
   contextHash: z.string().min(8),
   snapshotId: z.string().min(8).optional(),
   assessmentLimit: z.number().int().positive().max(25).default(5),
+  language: z.string().optional().default("en"),
   traceId: z.string().min(8),
   queuedAt: z.number().int().nonnegative(),
   metadata: z.record(z.unknown()).optional(),
@@ -156,9 +161,13 @@ export function assertCampaignExportMessage(
 const QUEUE_MESSAGE_VERSION = 1 as const;
 
 export function createDocumentQueueMessage(
-  input: Omit<DocumentQueueMessage, "version" | "queuedAt" | "traceId"> & {
+  input: Omit<
+    DocumentQueueMessage,
+    "version" | "queuedAt" | "traceId" | "language"
+  > & {
     readonly traceId?: string;
     readonly queuedAt?: number;
+    readonly language?: string;
     readonly metadata?: Record<string, unknown>;
   },
 ): DocumentQueueMessage {
@@ -232,11 +241,12 @@ export function createCampaignExportQueueMessage(
 export function createDeepSearchQueueMessage(
   input: Omit<
     DeepSearchQueueMessage,
-    "version" | "queuedAt" | "traceId" | "totalRounds"
+    "version" | "queuedAt" | "traceId" | "totalRounds" | "language"
   > & {
     readonly traceId?: string;
     readonly queuedAt?: number;
     readonly totalRounds?: number;
+    readonly language?: string;
     readonly metadata?: Record<string, unknown>;
   },
 ): DeepSearchQueueMessage {
@@ -345,9 +355,13 @@ export async function enqueueTrialMatchingMessage(
 }
 
 export function createGuidelineQueueMessage(
-  input: Omit<GuidelineQueueMessage, "version" | "queuedAt" | "traceId"> & {
+  input: Omit<
+    GuidelineQueueMessage,
+    "version" | "queuedAt" | "traceId" | "language"
+  > & {
     readonly traceId?: string;
     readonly queuedAt?: number;
+    readonly language?: string;
     readonly metadata?: Record<string, unknown>;
   },
 ): GuidelineQueueMessage {
@@ -360,9 +374,13 @@ export function createGuidelineQueueMessage(
 }
 
 export function createSecondOpinionQueueMessage(
-  input: Omit<SecondOpinionQueueMessage, "version" | "queuedAt" | "traceId"> & {
+  input: Omit<
+    SecondOpinionQueueMessage,
+    "version" | "queuedAt" | "traceId" | "language"
+  > & {
     readonly traceId?: string;
     readonly queuedAt?: number;
+    readonly language?: string;
     readonly metadata?: Record<string, unknown>;
   },
 ): SecondOpinionQueueMessage {
@@ -377,11 +395,12 @@ export function createSecondOpinionQueueMessage(
 export function createTrialMatchingQueueMessage(
   input: Omit<
     TrialMatchingQueueMessage,
-    "version" | "queuedAt" | "traceId" | "assessmentLimit"
+    "version" | "queuedAt" | "traceId" | "assessmentLimit" | "language"
   > & {
     readonly traceId?: string;
     readonly queuedAt?: number;
     readonly assessmentLimit?: number;
+    readonly language?: string;
     readonly metadata?: Record<string, unknown>;
   },
 ): TrialMatchingQueueMessage {

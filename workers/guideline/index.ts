@@ -345,6 +345,7 @@ async function runAnalysisJob(
     guidelineId,
     guidelineContent,
     logger,
+    payload.language,
   );
   const stored = await upsertAnalysisRun(
     context,
@@ -832,12 +833,14 @@ async function createGuidelineJob(
         patientId: string;
         limit: number;
         snapshot?: SnapshotRecord;
+        language?: string;
       }
     | {
         type: "analysis";
         patientId: string;
         guidelineId: string;
         force?: boolean;
+        language?: string;
       },
 ) {
   const db = getWorkerDb(context.env);
@@ -885,6 +888,7 @@ async function createGuidelineJob(
     contextHash: snapshot.inputHash,
     limit: input.type === "recommendation" ? input.limit : undefined,
     force: "force" in input ? input.force : undefined,
+    language: input.language,
   });
   await queue.send(message);
   return { id: jobId, contextHash: snapshot.inputHash };
@@ -1056,10 +1060,15 @@ function toIsoString(value: Date | null) {
 }
 async function handleScheduleRecommendationJob(context: GuidelineRouteContext) {
   ensureAuthorized(context);
-  const { patientId, limit } = await parseJsonBody<{
+  const { patientId, limit, language } = await parseJsonBody<{
     patientId: string;
     limit?: number;
-  }>(context.request, { patientId: "string", limit: "number?" });
+    language?: string;
+  }>(context.request, {
+    patientId: "string",
+    limit: "number?",
+    language: "string?",
+  });
   const snapshot = await loadLatestSnapshot(context, patientId);
   if (!snapshot) {
     throw new HttpError(400, "No context snapshot available for patient", {
@@ -1086,6 +1095,7 @@ async function handleScheduleRecommendationJob(context: GuidelineRouteContext) {
     patientId,
     limit: limit ?? DEFAULT_RECOMMENDATION_LIMIT,
     snapshot,
+    language,
   });
   return jsonResponse({
     jobId: job.id,
@@ -1097,14 +1107,16 @@ async function handleScheduleRecommendationJob(context: GuidelineRouteContext) {
 
 async function handleScheduleAnalysisJob(context: GuidelineRouteContext) {
   ensureAuthorized(context);
-  const { patientId, guidelineId, force } = await parseJsonBody<{
+  const { patientId, guidelineId, force, language } = await parseJsonBody<{
     patientId: string;
     guidelineId: string;
     force?: boolean;
+    language?: string;
   }>(context.request, {
     patientId: "string",
     guidelineId: "string",
     force: "boolean?",
+    language: "string?",
   });
   if (!resolveGuidelineContent(guidelineId)) {
     throw new HttpError(400, "Unknown guideline identifier", {
@@ -1117,6 +1129,7 @@ async function handleScheduleAnalysisJob(context: GuidelineRouteContext) {
     patientId,
     guidelineId,
     force: !!force,
+    language,
   });
   return jsonResponse({
     jobId: job.id,
