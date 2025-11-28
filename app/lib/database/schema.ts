@@ -1262,6 +1262,7 @@ export const secondOpinionReports = sqliteTable(
     guidelineId: text("guideline_id").notNull(),
     contextHash: text("context_hash").notNull(),
     questionHash: text("question_hash").notNull().default("default"),
+    language: text("language").notNull().default("en"),
     questions: text("questions"),
     report: text("report").notNull(),
     status: text("status", {
@@ -1290,6 +1291,7 @@ export const secondOpinionReports = sqliteTable(
       table.guidelineId,
       table.contextHash,
       table.questionHash,
+      table.language,
     ),
     index("second_opinion_patient_idx").on(table.patientId),
   ],
@@ -1323,6 +1325,7 @@ export const guidelineJobs = sqliteTable(
     guidelineId: text("guideline_id"),
     contextHash: text("context_hash"),
     questionHash: text("question_hash"),
+    language: text("language").notNull().default("en"),
     status: text("status", {
       enum: ["queued", "processing", "completed", "failed"],
     })

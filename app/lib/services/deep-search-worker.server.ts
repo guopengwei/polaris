@@ -4,8 +4,8 @@ import {
 } from "@workers/shared/queues";
 import { and, asc, desc, eq } from "drizzle-orm";
 import {
+  clampDeepSearchRounds,
   DEEP_SEARCH_MODEL,
-  MAX_DEEP_SEARCH_ROUNDS,
 } from "~/lib/constants/deep-search";
 import { db } from "~/lib/database/db.server";
 import {
@@ -15,6 +15,8 @@ import {
   deepSearchRounds,
   patientContextSnapshots,
 } from "~/lib/database/schema";
+import { DEFAULT_LANGUAGE, isLanguageCode } from "~/lib/i18n/config";
+import type { LanguageCode } from "~/lib/i18n/types";
 
 type EnvWithDeepSearchWorker = Env & {
   DEEP_SEARCH_QUEUE?: Queue;
@@ -194,7 +196,7 @@ export async function triggerDeepSearch(
     userQuery: string;
     totalRounds?: number;
     context?: DeepSearchContext;
-    language?: string;
+    language?: LanguageCode;
   },
 ): Promise<{ reportId: string }> {
   const queue = env.DEEP_SEARCH_QUEUE;
@@ -204,9 +206,12 @@ export async function triggerDeepSearch(
 
   const context =
     input.context ?? (await buildDeepSearchContext(input.patientId));
-  const totalRounds = clampRounds(input.totalRounds);
+  const totalRounds = clampDeepSearchRounds(input.totalRounds);
   const now = new Date();
   const reportId = crypto.randomUUID();
+  const resolvedLanguage: LanguageCode = isLanguageCode(input.language)
+    ? input.language
+    : DEFAULT_LANGUAGE;
 
   await db.insert(deepSearchReports).values({
     id: reportId,
@@ -221,6 +226,7 @@ export async function triggerDeepSearch(
     metadata: JSON.stringify({
       requestedBy: input.requestedBy,
       queuedAt: now.toISOString(),
+      language: resolvedLanguage,
     }),
     createdAt: now,
     updatedAt: now,
@@ -234,7 +240,7 @@ export async function triggerDeepSearch(
     snapshotId: context.snapshotId ?? undefined,
     contextSummary: context.contextSummary,
     biomarkerContext: context.biomarkerContext,
-    language: input.language,
+    language: resolvedLanguage,
   });
 
   await enqueueDeepSearchMessage(queue, message);
@@ -293,13 +299,6 @@ function formatBiomarkerSummary(
       return `${row.biomarker}: ${value}${flag} (observed ${row.observedAt})`;
     })
     .join("\n");
-}
-
-function clampRounds(value: number | undefined): number {
-  if (!value || Number.isNaN(value)) {
-    return MAX_DEEP_SEARCH_ROUNDS;
-  }
-  return Math.min(Math.max(Math.round(value), 1), MAX_DEEP_SEARCH_ROUNDS);
 }
 
 function parseRoundArtifacts(serialised: string | null) {

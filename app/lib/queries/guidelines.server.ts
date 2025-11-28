@@ -23,6 +23,7 @@ export type SecondOpinionView = {
   report: SecondOpinionPayload | null;
   questions: string[];
   generatedAt: string | null;
+  language: string;
 };
 
 export type GuidelineAnalysisView = {
@@ -50,6 +51,7 @@ export type GuidelineJobView = {
   guidelineId: string | null;
   contextHash: string | null;
   questionHash: string | null;
+  language: string | null;
   status: "queued" | "processing" | "completed" | "failed";
   currentStage:
     | "initializing"
@@ -113,6 +115,7 @@ export async function fetchGuidelineAnalyses(
         report: safeParseJson<SecondOpinionPayload>(op.report),
         questions: safeParseJson<string[]>(op.questions) ?? [],
         generatedAt: toIsoString(op.generatedAt),
+        language: op.language ?? "en",
       })),
     };
   });
@@ -143,6 +146,7 @@ export async function fetchGuidelineJobs(
         eq(guidelineJobs.guidelineId, secondOpinionReports.guidelineId),
         eq(guidelineJobs.contextHash, secondOpinionReports.contextHash),
         eq(guidelineJobs.questionHash, secondOpinionReports.questionHash),
+        eq(guidelineJobs.language, secondOpinionReports.language),
       ),
     )
     .where(eq(guidelineJobs.patientId, patientId))
@@ -159,6 +163,7 @@ export async function fetchGuidelineJobs(
       guidelineId: row.job.guidelineId,
       contextHash: row.job.contextHash,
       questionHash: row.job.questionHash,
+      language: row.job.language,
       status: row.job.status as GuidelineJobView["status"],
       currentStage: currentStage as GuidelineJobView["currentStage"],
       attempts: row.job.attempts ?? 0,

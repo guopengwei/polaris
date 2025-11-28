@@ -12,17 +12,21 @@ import { useTranslations } from "~/lib/i18n/context";
 import type {
   DeepSearchCitationDetails,
   DeepSearchReportView,
+  DeepSearchRoundDetails,
 } from "~/lib/services/deep-search-worker.server";
 import { DeepSearchCitationList } from "./CitationList";
+import { RoundBreakdown } from "./RoundBreakdown";
 
 type ReportViewerProps = {
   report: DeepSearchReportView["report"] | null;
   citations: DeepSearchCitationDetails[];
+  rounds: DeepSearchRoundDetails[];
 };
 
 export function DeepSearchReportViewer({
   report,
   citations,
+  rounds,
 }: ReportViewerProps) {
   const t = useTranslations().dashboard.deepSearch;
   if (!report) {
@@ -48,6 +52,9 @@ export function DeepSearchReportViewer({
   const _totalRounds = report.totalRounds || 3;
   const awaitingFinalReport =
     report.status !== "completed" || !report.fullReport;
+  const roundCopy = t?.reportViewer.rounds;
+  const hasRounds = rounds.length > 0;
+  const queuedRoundCount = Math.max((_totalRounds ?? 0) - rounds.length, 0);
 
   return (
     <div className="space-y-6">
@@ -84,6 +91,41 @@ export function DeepSearchReportViewer({
             <div className="prose prose-sm dark:prose-invert max-w-none">
               <Streamdown>{report.fullReport ?? ""}</Streamdown>
             </div>
+          )}
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>{roundCopy?.title ?? "Research rounds"}</CardTitle>
+          <CardDescription>
+            {roundCopy?.description ??
+              "Each round builds on the last to strengthen evidence."}
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          {hasRounds ? (
+            <div className="space-y-3">
+              {rounds.map((round, index) => (
+                <RoundBreakdown
+                  key={round.id}
+                  round={round}
+                  defaultOpen={index === 0}
+                />
+              ))}
+              {queuedRoundCount > 0 && (
+                <p className="text-muted-foreground text-xs">
+                  {(
+                    roundCopy?.queuedTemplate ??
+                    "{count} round(s) still queued."
+                  ).replace("{count}", String(queuedRoundCount))}
+                </p>
+              )}
+            </div>
+          ) : (
+            <p className="text-muted-foreground text-sm">
+              {roundCopy?.awaitingFirst ?? "Awaiting the first round results…"}
+            </p>
           )}
         </CardContent>
       </Card>

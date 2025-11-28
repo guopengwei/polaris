@@ -137,7 +137,7 @@ export type SecondOpinionPayload = {
 export const SECOND_OPINION_MODEL = "gemini-3-pro-preview";
 export const SECOND_OPINION_QUEUE_NAME = "polaris-second-opinion";
 export const DEFAULT_SECOND_OPINION_HASH = "default-no-questions";
-export const MAX_JOB_LATENCY_MS = 120_000;
+export const MAX_JOB_LATENCY_MS = 600_000; // 10 minutes to cover queue delays
 export const RETRY_SCHEDULE_SECONDS = [1, 5, 15, 45, 120];
 export const SECOND_OPINION_QUESTIONS = [
   "Is this diagnosis definitive, or could it be something else? What differential diagnoses should be ruled out?",
@@ -162,12 +162,15 @@ export async function loadSecondOpinion(
   guidelineId: string,
   contextHash: string | undefined,
   questionHash: string,
+  language: string,
 ): Promise<SecondOpinionRow | null> {
   const db = getWorkerDb(context.env);
+  const resolvedLanguage = normaliseSecondOpinionLanguage(language);
   const filters = [
     eq(secondOpinionReports.patientId, patientId),
     eq(secondOpinionReports.guidelineId, guidelineId),
     eq(secondOpinionReports.questionHash, questionHash),
+    eq(secondOpinionReports.language, resolvedLanguage),
   ];
   if (contextHash) {
     filters.push(eq(secondOpinionReports.contextHash, contextHash));
@@ -191,6 +194,7 @@ export async function upsertSecondOpinion(
     analysis: GuidelineAnalysisRow;
     payload: SecondOpinionPayload;
     latencyMs: number;
+    language: string;
     currentStage?:
       | "initializing"
       | "loading_analysis"
@@ -201,6 +205,7 @@ export async function upsertSecondOpinion(
 ): Promise<SecondOpinionRow> {
   const db = getWorkerDb(context.env);
   const now = new Date();
+  const language = normaliseSecondOpinionLanguage(input.language);
   const currentStage = input.currentStage ?? "completed";
   const record = {
     id: crypto.randomUUID(),
@@ -209,6 +214,7 @@ export async function upsertSecondOpinion(
     guidelineId: input.guidelineId,
     contextHash: input.analysis.contextHash,
     questionHash: input.questionHash,
+    language,
     questions:
       input.questions.length > 0 ? JSON.stringify(input.questions) : null,
     report: JSON.stringify(input.payload),
@@ -231,6 +237,7 @@ export async function upsertSecondOpinion(
         secondOpinionReports.guidelineId,
         secondOpinionReports.contextHash,
         secondOpinionReports.questionHash,
+        secondOpinionReports.language,
       ],
       set: {
         analysisRunId: record.analysisRunId,
@@ -243,6 +250,7 @@ export async function upsertSecondOpinion(
         metadata: record.metadata,
         generatedAt: record.generatedAt,
         updatedAt: record.updatedAt,
+        language: record.language,
       },
     });
 
@@ -254,6 +262,7 @@ export async function upsertSecondOpinion(
     input.guidelineId,
     input.analysis.contextHash,
     input.questionHash,
+    language,
   );
   if (!stored) {
     throw new Error("Failed to load second opinion after upsert");
@@ -269,6 +278,7 @@ export function serializeSecondOpinion(row: SecondOpinionRow) {
     guidelineId: row.guidelineId,
     contextHash: row.contextHash,
     questionHash: row.questionHash,
+    language: row.language,
     questions: safeParseJson<string[]>(row.questions) ?? [],
     report: safeParseJson<SecondOpinionPayload>(row.report),
     status: row.status,
@@ -757,6 +767,7 @@ export async function createSecondOpinionJobImpl(
     );
   }
 
+  const language = normaliseSecondOpinionLanguage(input.language);
   const jobId = crypto.randomUUID();
   const now = new Date();
   await db.insert(guidelineJobs).values({
@@ -766,12 +777,14 @@ export async function createSecondOpinionJobImpl(
     guidelineId: input.guidelineId,
     contextHash: snapshot.inputHash,
     questionHash: input.questionHash,
+    language,
     status: "queued",
     attempts: 0,
     maxAttempts: 5,
     payload: JSON.stringify({
       questions: input.questions,
       force: input.force ?? false,
+      language,
     }),
     queuedAt: now,
     createdAt: now,
@@ -786,7 +799,7 @@ export async function createSecondOpinionJobImpl(
     questionHash: input.questionHash,
     questions: input.questions,
     force: input.force ?? false,
-    language: input.language,
+    language,
   });
 
   await queue.send(message);
@@ -813,6 +826,7 @@ export async function updateSecondOpinionStage(
     guidelineId: string;
     contextHash: string;
     questionHash: string;
+    language: string;
     analysisRunId: string;
     currentStage:
       | "initializing"
@@ -834,6 +848,7 @@ export async function updateSecondOpinionStage(
         eq(secondOpinionReports.guidelineId, input.guidelineId),
         eq(secondOpinionReports.contextHash, input.contextHash),
         eq(secondOpinionReports.questionHash, input.questionHash),
+        eq(secondOpinionReports.language, input.language),
       ),
     )
     .limit(1);
@@ -856,6 +871,7 @@ export async function updateSecondOpinionStage(
       guidelineId: input.guidelineId,
       contextHash: input.contextHash,
       questionHash: input.questionHash,
+      language: input.language,
       questions: null,
       report: JSON.stringify({}),
       status: "pending",
@@ -875,6 +891,16 @@ function normaliseStringArray(value: string[] | undefined): string[] {
   return value
     .map((entry) => entry?.toString().trim())
     .filter((entry) => entry && entry.length > 0) as string[];
+}
+
+export function normaliseSecondOpinionLanguage(
+  language?: string | null,
+): string {
+  if (!language || typeof language !== "string") {
+    return "en";
+  }
+  const trimmed = language.trim().toLowerCase();
+  return trimmed.length > 0 ? trimmed : "en";
 }
 
 function safeParseJson<T = unknown>(value: string | null): T | null {

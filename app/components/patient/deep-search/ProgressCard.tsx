@@ -13,6 +13,7 @@ import {
   StatusBadge,
   type StatusBadgeProps,
 } from "~/components/ui/status-badge";
+import { DEFAULT_DEEP_SEARCH_ROUNDS } from "~/lib/constants/deep-search";
 import { useTranslations } from "~/lib/i18n/context";
 import type {
   DeepSearchReportView,
@@ -30,7 +31,7 @@ export function DeepSearchProgressCard({ report, rounds }: ProgressCardProps) {
   const t = useTranslations().dashboard.deepSearch;
 
   const completedRounds = rounds.length;
-  const totalRounds = report.totalRounds || 3;
+  const totalRounds = report.totalRounds || DEFAULT_DEEP_SEARCH_ROUNDS;
   const currentRound = report.currentRound || 0;
 
   // Use currentRound for live progress during processing, completedRounds when done

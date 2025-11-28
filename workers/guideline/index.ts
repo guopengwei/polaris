@@ -872,6 +872,7 @@ async function createGuidelineJob(
     patientId: input.patientId,
     guidelineId: "guidelineId" in input ? input.guidelineId : null,
     contextHash: snapshot.inputHash,
+    language: input.language ?? "en",
     status: "queued",
     attempts: 0,
     maxAttempts: 5,

@@ -23,8 +23,14 @@ export function DiagnosticReviewTab({
     },
   };
 
+  const fallbackAssessment = {
+    className: "text-muted-foreground",
+    label: "Assessment unavailable",
+  };
+
   const assessmentConfig =
-    assessmentVariants[report.diagnosticCertainty.assessment];
+    assessmentVariants[report.diagnosticCertainty.assessment] ??
+    fallbackAssessment;
 
   return (
     <div className="w-full min-w-0 space-y-6 py-4">

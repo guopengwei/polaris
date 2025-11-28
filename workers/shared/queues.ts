@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+import { MAX_DEEP_SEARCH_ROUNDS } from "~/lib/constants/deep-search";
+
 export const documentQueueMessageSchema = z.object({
   version: z.literal(1),
   jobId: z.string().min(8),
@@ -84,7 +86,12 @@ export const deepSearchQueueMessageSchema = z.object({
   reportId: z.string().min(8),
   patientId: z.string().min(8),
   userQuery: z.string().min(3),
-  totalRounds: z.number().int().min(1).max(5).default(3),
+  totalRounds: z
+    .number()
+    .int()
+    .min(1)
+    .max(MAX_DEEP_SEARCH_ROUNDS)
+    .default(MAX_DEEP_SEARCH_ROUNDS),
   snapshotId: z.string().min(8).optional(),
   contextSummary: z.string().optional(),
   biomarkerContext: z.string().optional(),
@@ -254,7 +261,7 @@ export function createDeepSearchQueueMessage(
     version: QUEUE_MESSAGE_VERSION,
     traceId: input.traceId ?? crypto.randomUUID(),
     queuedAt: input.queuedAt ?? Date.now(),
-    totalRounds: input.totalRounds ?? 3,
+    totalRounds: input.totalRounds ?? MAX_DEEP_SEARCH_ROUNDS,
     ...input,
   });
 }

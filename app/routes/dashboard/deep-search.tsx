@@ -35,7 +35,8 @@ import {
   DEEP_SEARCH_NEW_SEARCH_QUERY_VALUE,
 } from "~/lib/constants/deep-search";
 import { isPatientRole } from "~/lib/constants/roles";
-import { useTranslations } from "~/lib/i18n/context";
+import { DEFAULT_LANGUAGE, isLanguageCode } from "~/lib/i18n/config";
+import { useI18n, useTranslations } from "~/lib/i18n/context";
 import {
   type DeepSearchReportSummary,
   type DeepSearchReportView,
@@ -219,9 +220,15 @@ export async function action({
   const env = context.cloudflare.env;
   const formData = await request.formData();
   const intent = formData.get("intent");
+  const languageInput = formData.get("language");
+  const resolvedLanguage =
+    typeof languageInput === "string" && isLanguageCode(languageInput)
+      ? languageInput
+      : DEFAULT_LANGUAGE;
   logRouteEvent("info", "Processing deep search action", {
     patientId: user.id,
     intent: typeof intent === "string" ? intent : null,
+    language: resolvedLanguage,
   });
 
   if (intent === "start-deep-search") {
@@ -254,6 +261,7 @@ export async function action({
       patientId: user.id,
       requestedBy: user.id,
       userQuery: trimmedQuery,
+      language: resolvedLanguage,
     });
     logRouteEvent("info", "Deep search request enqueued", {
       patientId: user.id,
@@ -279,6 +287,7 @@ export default function DeepSearchDashboardPage() {
   const location = useLocation();
   const navigate = useNavigate();
   const revalidator = useRevalidator();
+  const { language } = useI18n();
   const t = useTranslations().dashboard.deepSearch;
   const wasSubmitting = useRef(false);
   const searchPanelRef = useRef<HTMLDivElement | null>(null);
@@ -305,9 +314,17 @@ export default function DeepSearchDashboardPage() {
     activeReport?.report.status === "processing" ||
     activeReport?.report.status === "queued";
   const isResultsView = activeReport?.report.status === "completed";
+  const canShowResultsModal = Boolean(
+    activeReport &&
+      (activeReport.report.status === "completed" ||
+        (activeReport.report.status === "failed" &&
+          activeReport.rounds.length > 0)),
+  );
   const showPlaceholder = !activeReport || isResultsView;
   const showHistoryEmptyState = filteredReports.length === 0;
-  const shouldModalBeOpen = isResultsView && !!requestedReportIdParam;
+  const shouldModalBeOpen = Boolean(
+    canShowResultsModal && requestedReportIdParam,
+  );
   const [isReportModalOpen, setIsReportModalOpen] = useState(shouldModalBeOpen);
 
   useEffect(() => {
@@ -359,7 +376,10 @@ export default function DeepSearchDashboardPage() {
 
   const handleSelectReport = (reportId: string) => {
     const nextReport = reports.find((report) => report.id === reportId);
-    if (nextReport?.status === "completed") {
+    if (
+      nextReport &&
+      (nextReport.status === "completed" || nextReport.status === "failed")
+    ) {
       setIsReportModalOpen(true);
     }
     navigate(`${DEEP_SEARCH_ROUTE}?reportId=${reportId}`);
@@ -375,11 +395,13 @@ export default function DeepSearchDashboardPage() {
       return {
         report: null,
         citations: [],
+        rounds: [],
       };
     }
     return {
       report: activeReport.report,
       citations: activeReport.citations,
+      rounds: activeReport.rounds,
     };
   }, [activeReport]);
 
@@ -411,7 +433,7 @@ export default function DeepSearchDashboardPage() {
             </CardHeader>
             <CardContent>
               <div className="space-y-6">
-                <DeepSearchSearchForm fetcher={fetcher} />
+                <DeepSearchSearchForm fetcher={fetcher} language={language} />
                 <div className="space-y-3 rounded-lg border border-dashed bg-muted/40 p-4">
                   <p className="font-semibold text-muted-foreground text-xs uppercase tracking-wide">
                     {t?.newSearch?.suggestionsLabel ?? "Need inspiration?"}
@@ -556,6 +578,7 @@ export default function DeepSearchDashboardPage() {
         }}
         report={viewerProps.report}
         citations={viewerProps.citations}
+        rounds={viewerProps.rounds}
       />
     </div>
   );

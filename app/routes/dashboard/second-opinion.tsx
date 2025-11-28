@@ -42,7 +42,8 @@ import {
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "~/components/ui/tabs";
 import { Textarea } from "~/components/ui/textarea";
 import { isPatientRole } from "~/lib/constants/roles";
-import { useTranslations } from "~/lib/i18n/context";
+import { useI18n, useTranslations } from "~/lib/i18n/context";
+import { resolveRequestLanguage } from "~/lib/i18n/server";
 import {
   fetchGuidelineAnalyses,
   fetchGuidelineJobs,
@@ -116,21 +117,27 @@ export async function action({
       throw redirect("/dashboard/caregiver");
     }
 
-    if (!context?.cloudflare?.env) {
-      console.error("Second opinion action missing env context", {
-        hasContext: !!context,
-        hasCloudflare: !!context?.cloudflare,
-      });
-      return data<ActionData>(
-        {
-          success: false,
-          error: "Server configuration error. Please try again.",
-        },
-        { status: 500 },
-      );
+    let env = context.cloudflare?.env as Env | undefined;
+    if (!env) {
+      try {
+        env = getRuntimeEnv();
+      } catch (runtimeError) {
+        console.error("Second opinion action missing env context", {
+          hasContext: !!context,
+          hasCloudflare: !!context?.cloudflare,
+          error: runtimeError instanceof Error ? runtimeError.message : null,
+        });
+        return data<ActionData>(
+          {
+            success: false,
+            error: "Server configuration error. Please try again.",
+          },
+          { status: 500 },
+        );
+      }
     }
 
-    const env = getRuntimeEnv();
+    const { language: requestLanguage } = await resolveRequestLanguage(request);
     const formData = await request.formData();
     const intent = formData.get("intent");
     if (intent !== "second-opinion") {
@@ -169,6 +176,7 @@ export async function action({
       contextHash,
       questions,
       force: formData.get("force") === "1",
+      language: requestLanguage,
     });
 
     return data<ActionData>({
@@ -296,6 +304,7 @@ function SecondOpinionSection({
   onJobQueued: (jobId?: string | null) => void;
 }) {
   const t = useTranslations().dashboard.secondOpinionPage;
+  const { language: uiLanguage } = useI18n();
   const opinionFetcher = useFetcher<ActionData>();
   const pendingJob = useMemo(
     () =>
@@ -303,9 +312,10 @@ function SecondOpinionSection({
         (job) =>
           job.guidelineId === analysis.guidelineId &&
           job.contextHash === analysis.contextHash &&
+          (job.language ?? "en") === uiLanguage &&
           isGuidelineJobPending(job),
       ),
-    [analysis.contextHash, analysis.guidelineId, jobs],
+    [analysis.contextHash, analysis.guidelineId, jobs, uiLanguage],
   );
 
   const [question, setQuestion] = useState("");
@@ -347,7 +357,12 @@ function SecondOpinionSection({
     t?.toasts?.errorTitle,
   ]);
 
-  const latestOpinion = analysis.secondOpinions[0] ?? null;
+  const latestOpinion = useMemo(() => {
+    const match = analysis.secondOpinions.find(
+      (opinion) => (opinion.language ?? "en") === uiLanguage,
+    );
+    return match ?? analysis.secondOpinions[0] ?? null;
+  }, [analysis.secondOpinions, uiLanguage]);
 
   return (
     <Card>
@@ -700,7 +715,7 @@ function SecondOpinionJobTable({ jobs }: { jobs: GuidelineJobView[] }) {
                     {job.completedAt ? formatRelative(job.completedAt) : "—"}
                   </TableCell>
                   <TableCell className="text-destructive/70 text-xs">
-                    {job.lastError ?? "—"}
+                    {formatJobErrorMessage(job)}
                   </TableCell>
                 </TableRow>
               ))}
@@ -721,6 +736,16 @@ function isGuidelineJobPending(job: GuidelineJobView | null | undefined) {
   return job.status === "queued" || job.status === "processing";
 }
 
+function formatJobErrorMessage(job: GuidelineJobView) {
+  if (!job.lastError) return "—";
+  if (job.status === "failed") {
+    return "We couldn't finish this request. Please try again.";
+  }
+  if (job.status === "processing" || job.status === "queued") {
+    return "Retrying automatically...";
+  }
+  return "—";
+}
 function formatGuidelineJobStatus(job: GuidelineJobView) {
   if (job.status === "completed") return "Completed";
   if (job.status === "failed") return "Failed";
