@@ -10,9 +10,11 @@ import {
 } from "~/lib/clinical/date-utils";
 import { parseGeminiJson } from "~/lib/gemini/parse-json";
 import { getResponseText } from "~/lib/gemini/response";
+import { getLanguageName } from "~/lib/i18n/language-names";
 
 const MODEL_NAME = "gemini-3-pro-preview";
 const MAX_CONTEXT_LENGTH = 12_000;
+
 const ALLOWED_EVENT_TYPES = new Set([
   "diagnosis",
   "treatment",
@@ -88,6 +90,7 @@ type ExtractionOptions = {
   apiKey: string;
   documentTitle: string | null;
   documentText: string;
+  language?: string;
 };
 
 export async function extractStructuredInsights(
@@ -101,6 +104,7 @@ export async function extractStructuredInsights(
   const prompt = buildStructuredPrompt(
     options.documentTitle,
     text.slice(0, MAX_CONTEXT_LENGTH),
+    options.language,
   );
 
   const client = new GoogleGenAI({ apiKey: options.apiKey });
@@ -128,8 +132,17 @@ export async function extractStructuredInsights(
   return normaliseStructuredPayload(parsed);
 }
 
-function buildStructuredPrompt(title: string | null, text: string): string {
-  return `You are a clinical documentation AI assistant. Read the medical document below and return structured JSON describing ONLY what this specific document confirms.
+function buildStructuredPrompt(
+  title: string | null,
+  text: string,
+  language?: string,
+): string {
+  const languageInstruction =
+    language && language !== "en"
+      ? `IMPORTANT: Provide ALL text content (clinicalImplications, title, description) in ${getLanguageName(language)}. Keep medical terminology (biomarker names, drug names, diagnoses) in English for clinical accuracy.\n\n`
+      : "";
+
+  return `${languageInstruction}You are a clinical documentation AI assistant. Read the medical document below and return structured JSON describing ONLY what this specific document confirms.
 
 Document Title: ${title ?? "Untitled Medical Document"}
 

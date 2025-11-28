@@ -82,7 +82,12 @@ export async function requestGuidelineRecommendations(
 
 export async function triggerGuidelineAnalysis(
   env: EnvWithGuidelineService,
-  input: { patientId: string; guidelineId: string; force?: boolean },
+  input: {
+    patientId: string;
+    guidelineId: string;
+    force?: boolean;
+    language?: string;
+  },
 ): Promise<GuidelineAnalysisResponse> {
   return requestGuidelineWorker<GuidelineAnalysisResponse>(
     env,
@@ -96,7 +101,7 @@ export async function triggerGuidelineAnalysis(
 
 export async function scheduleGuidelineRecommendationJob(
   env: EnvWithGuidelineService,
-  input: { patientId: string; limit?: number },
+  input: { patientId: string; limit?: number; language?: string },
 ): Promise<GuidelineJobResponse> {
   return requestGuidelineWorker<GuidelineJobResponse>(
     env,
@@ -107,7 +112,12 @@ export async function scheduleGuidelineRecommendationJob(
 
 export async function scheduleGuidelineAnalysisJob(
   env: EnvWithGuidelineService,
-  input: { patientId: string; guidelineId: string; force?: boolean },
+  input: {
+    patientId: string;
+    guidelineId: string;
+    force?: boolean;
+    language?: string;
+  },
 ): Promise<GuidelineJobResponse> {
   return requestGuidelineWorker<GuidelineJobResponse>(
     env,

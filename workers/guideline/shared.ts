@@ -9,6 +9,7 @@ import {
 } from "~/lib/database/schema";
 import { parseGeminiJson } from "~/lib/gemini/parse-json";
 import { getResponseText } from "~/lib/gemini/response";
+import { getLanguageName } from "~/lib/i18n/language-names";
 
 import nccnGuidelines from "../../config/nccn.json";
 
@@ -255,8 +256,14 @@ export async function performGuidelineAnalysis(
   guidelineId: string,
   guidelineContent: string,
   logger: ReturnType<GuidelineRouteContext["logger"]["child"]>,
+  language?: string,
 ): Promise<GuidelineAnalysisPayload> {
-  const prompt = `# ROLE DEFINITION
+  const languageInstruction =
+    language && language !== "en"
+      ? `\n# LANGUAGE REQUIREMENT\nProvide ALL text content in ${getLanguageName(language)}. Keep medical terminology (biomarker names, drug names, diagnoses, clinical terms, NCCN categories) in English for clinical accuracy and safety.\n`
+      : "";
+
+  const prompt = `${languageInstruction}# ROLE DEFINITION
 You are a **Senior Precision Medicine Consultant** and **Patient Advocate**. You have access to the world's leading oncology databases (NCCN, ASCO, ESMO) and are an expert in interpreting complex medical, pathological, and genomic data.
 
 # INPUT DATA
@@ -598,6 +605,7 @@ export async function runFreshAnalysis(
     guidelineId: string;
     snapshot: SnapshotRecord;
     guidelineContent: string;
+    language?: string;
   },
 ): Promise<GuidelineAnalysisRow> {
   const db = getWorkerDb(context.env);
@@ -662,6 +670,7 @@ export async function runFreshAnalysis(
     input.guidelineId,
     input.guidelineContent,
     context.logger,
+    input.language,
   );
   const latencyMs = Date.now() - startedAt;
   return upsertAnalysisRun(

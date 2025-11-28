@@ -3,6 +3,7 @@ import type { GoogleGenAI } from "@google/genai";
 import { DEEP_SEARCH_MODEL } from "~/lib/constants/deep-search";
 import { parseGeminiJson } from "~/lib/gemini/parse-json";
 import { getResponseText } from "~/lib/gemini/response";
+import { getLanguageName } from "~/lib/i18n/language-names";
 
 const MODEL_NAME = DEEP_SEARCH_MODEL;
 const GOOGLE_SEARCH_TOOL = { googleSearch: {} } as const;
@@ -32,6 +33,7 @@ export type DeepSearchRoundInput = {
   patientContext?: string;
   biomarkerContext?: string;
   priorInsights?: string[];
+  language?: string;
 };
 
 export type RoundFinding = {
@@ -82,6 +84,7 @@ export type DeepSearchReportInput = {
   userQuery: string;
   patientContext?: string;
   biomarkerContext?: string;
+  language?: string;
   rounds: Array<{
     roundNumber: number;
     goalLabel: string;
@@ -208,8 +211,13 @@ function buildRoundPrompt(input: DeepSearchRoundInput): string {
           .join("\n")
       : "No prior findings recorded.";
 
+  const languageInstruction =
+    input.language && input.language !== "en"
+      ? `LANGUAGE: Provide all text content (summaries, statements, rationale, recommendations) in ${getLanguageName(input.language)}. Keep medical terminology (drug names, biomarkers, trial identifiers) in English for clinical accuracy.\n\n`
+      : "";
+
   return [
-    `${objective.label}`,
+    `${languageInstruction}${objective.label}`,
     "",
     "Context:",
     `- Patient scenario: ${input.patientContext?.trim() || "Not provided."}`,
@@ -288,8 +296,13 @@ function buildRoundPrompt(input: DeepSearchRoundInput): string {
 }
 
 function buildReportPrompt(input: DeepSearchReportInput): string {
+  const languageInstruction =
+    input.language && input.language !== "en"
+      ? `LANGUAGE: Write the entire report in ${getLanguageName(input.language)}. Keep medical terminology (drug names, biomarkers, trial identifiers) in English for clinical accuracy.\n\n`
+      : "";
+
   const sections = [
-    "You completed a three-round oncology research workflow. Craft a clinician-grade deep search report.",
+    `${languageInstruction}You completed a three-round oncology research workflow. Craft a clinician-grade deep search report.`,
     "",
     `Patient context: ${input.patientContext?.trim() || "Not provided."}`,
     `Biomarker context: ${input.biomarkerContext?.trim() || "Not provided."}`,

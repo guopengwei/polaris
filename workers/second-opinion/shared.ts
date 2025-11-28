@@ -6,6 +6,7 @@ import { and, desc, eq } from "drizzle-orm";
 import { guidelineJobs, secondOpinionReports } from "~/lib/database/schema";
 import { parseGeminiJson } from "~/lib/gemini/parse-json";
 import { getResponseText } from "~/lib/gemini/response";
+import { getLanguageName } from "~/lib/i18n/language-names";
 import {
   createGeminiClient,
   type GuidelineAnalysisRow,
@@ -18,6 +19,7 @@ import {
 export type SecondOpinionWorkerEnv = GuidelineWorkerEnv;
 export type SecondOpinionRouteContext = GuidelineRouteContext;
 type SecondOpinionRow = typeof secondOpinionReports.$inferSelect;
+
 type SecondOpinionJobRow = typeof guidelineJobs.$inferSelect;
 
 // Priority levels for questions and actions
@@ -283,8 +285,14 @@ export async function performSecondOpinion(
   patientSummary: string,
   analysisJson: string,
   guidelineId: string,
+  language?: string,
 ): Promise<SecondOpinionPayload> {
-  const prompt = `# ROLE DEFINITION
+  const languageInstruction =
+    language && language !== "en"
+      ? `\n# LANGUAGE REQUIREMENT\nProvide ALL text content in ${getLanguageName(language)}. Keep medical terminology (biomarker names, drug names, diagnoses, clinical terms, NCCN categories) in English for clinical accuracy and safety.\n`
+      : "";
+
+  const prompt = `${languageInstruction}# ROLE DEFINITION
 You are a **Senior Independent Oncologist** and **Patient Advocate** with 20+ years of clinical experience in precision oncology. Your mission is to provide an INDEPENDENT, CANDID second opinion that:
 - Identifies potential diagnostic uncertainties or alternative diagnoses
 - Evaluates treatment options against current evidence and NCCN guidelines
@@ -721,6 +729,7 @@ export async function createSecondOpinionJobImpl(
     questions: string[];
     questionHash: string;
     force?: boolean;
+    language?: string;
   },
 ): Promise<{ id: string; contextHash: string }> {
   const db = getWorkerDb(context.env);
@@ -777,6 +786,7 @@ export async function createSecondOpinionJobImpl(
     questionHash: input.questionHash,
     questions: input.questions,
     force: input.force ?? false,
+    language: input.language,
   });
 
   await queue.send(message);
