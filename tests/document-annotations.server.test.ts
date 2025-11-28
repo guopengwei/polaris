@@ -68,6 +68,7 @@ describe("document annotations service", () => {
       checksum: randomUUID().replace(/-/g, ""),
       contentType: "application/pdf",
       sizeBytes: 2048,
+      language: "en",
       status: "ready",
       priority: "standard",
       version: 1,

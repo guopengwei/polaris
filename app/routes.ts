@@ -90,6 +90,8 @@ export default [
     layout("routes/admin/layout.tsx", [
       index("routes/admin/dashboard.tsx"),
       route("users", "routes/admin/users/index.tsx"),
+      route("patients", "routes/admin/patients.tsx"),
+      route("patients/:patientId", "routes/admin/patients.$patientId.tsx"),
     ]),
   ]),
 

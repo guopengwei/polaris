@@ -81,6 +81,7 @@ describe("document actions", () => {
       checksum: randomUUID().replace(/-/g, ""),
       contentType: "application/pdf",
       sizeBytes: 1024,
+      language: "en",
       status,
       priority,
       version: 1,

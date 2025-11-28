@@ -200,6 +200,7 @@ export async function enqueueDocumentRetry({
     sizeBytes: document.sizeBytes,
     ingestStrategy,
     priority: document.priority,
+    language: document.language ?? "en",
     traceId,
     metadata: {
       title: document.title,

@@ -82,6 +82,8 @@ export async function uploadPatientDocument({
   });
 
   validateFileBasics(file);
+  const resolvedLanguage =
+    typeof language === "string" && language.trim() ? language.trim() : "en";
   const ingestStrategy = resolveGeminiIngestStrategy(file.type || "");
   if (!ingestStrategy) {
     log.error("ingest_strategy_unresolvable", {
@@ -164,61 +166,72 @@ export async function uploadPatientDocument({
   log.info("binary_persisted", { storageKey, sizeBytes: file.size });
 
   // Use D1 batch API instead of transactions (D1 doesn't support SQL BEGIN/COMMIT)
-  await db.batch([
-    db.insert(documents).values({
-      id: documentId,
-      patientId,
-      title: resolvedTitle,
-      documentType: resolvedDocumentType,
-      sourceType: "upload",
-      storageKey,
-      checksum,
-      contentType: file.type || "application/octet-stream",
-      sizeBytes: file.size,
-      status: "pending",
-      priority: "standard",
-      version: 1,
-      uploadedBy: actorId,
-      uploadedAt: now,
-      archivedAt: null,
-      metadata: JSON.stringify({
-        originalFileName: file.name,
-        sanitizedFileName: sanitizedName,
-        warnings: warnings.length ? warnings : undefined,
-      }),
-      createdAt: now,
-      updatedAt: now,
-    }),
-    db.insert(documentProcessingJobs).values({
-      id: jobId,
-      documentId,
-      patientId,
-      jobType: "ingest",
-      status: "queued",
-      priority: "standard",
-      attempts: 0,
-      maxAttempts: 5,
-      lastError: null,
-      traceId: resolvedTraceId,
-      payload: JSON.stringify({
+  try {
+    await db.batch([
+      db.insert(documents).values({
+        id: documentId,
+        patientId,
+        title: resolvedTitle,
+        documentType: resolvedDocumentType,
+        sourceType: "upload",
+        storageKey,
         checksum,
         contentType: file.type || "application/octet-stream",
-        ingestStrategy,
+        sizeBytes: file.size,
+        language: resolvedLanguage,
+        status: "pending",
+        priority: "standard",
+        version: 1,
+        uploadedBy: actorId,
+        uploadedAt: now,
+        archivedAt: null,
+        metadata: JSON.stringify({
+          originalFileName: file.name,
+          sanitizedFileName: sanitizedName,
+          warnings: warnings.length ? warnings : undefined,
+        }),
+        createdAt: now,
+        updatedAt: now,
       }),
-      queuedAt: now,
-      startedAt: null,
-      completedAt: null,
-      updatedAt: now,
-    }),
-    db.insert(documentAuditEntries).values({
-      id: crypto.randomUUID(),
-      documentId,
-      action: "upload",
-      actorId,
-      notes: `Uploaded ${sanitizedName}`,
-      createdAt: now,
-    }),
-  ]);
+      db.insert(documentProcessingJobs).values({
+        id: jobId,
+        documentId,
+        patientId,
+        jobType: "ingest",
+        status: "queued",
+        priority: "standard",
+        attempts: 0,
+        maxAttempts: 5,
+        lastError: null,
+        traceId: resolvedTraceId,
+        payload: JSON.stringify({
+          checksum,
+          contentType: file.type || "application/octet-stream",
+          ingestStrategy,
+        }),
+        queuedAt: now,
+        startedAt: null,
+        completedAt: null,
+        updatedAt: now,
+      }),
+      db.insert(documentAuditEntries).values({
+        id: crypto.randomUUID(),
+        documentId,
+        action: "upload",
+        actorId,
+        notes: `Uploaded ${sanitizedName}`,
+        createdAt: now,
+      }),
+    ]);
+  } catch (error) {
+    if (isDuplicateDocumentError(error)) {
+      throw new DocumentStorageError(
+        "This file has already been uploaded. Check your document list.",
+        409,
+      );
+    }
+    throw error;
+  }
 
   log.info("document_record_created", { documentId });
   log.info("processing_job_created", { jobId, documentId });
@@ -235,7 +248,7 @@ export async function uploadPatientDocument({
     sizeBytes: file.size,
     ingestStrategy,
     priority: "standard",
-    language,
+    language: resolvedLanguage,
     traceId: resolvedTraceId,
     metadata: {
       title: resolvedTitle,
@@ -527,6 +540,25 @@ async function markDocumentAsFailed(
     .update(documents)
     .set({ status: "failed", updatedAt: now })
     .where(eq(documents.id, documentId));
+}
+
+function isDuplicateDocumentError(error: unknown): boolean {
+  if (!(error instanceof Error)) {
+    return false;
+  }
+  const message = error.message.toLowerCase();
+  const cause =
+    error.cause instanceof Error
+      ? error.cause.message.toLowerCase()
+      : typeof error.cause === "string"
+        ? error.cause.toLowerCase()
+        : "";
+  return (
+    message.includes("documents_patient_checksum_unique") ||
+    message.includes("patient_id, documents.checksum") ||
+    cause.includes("documents_patient_checksum_unique") ||
+    cause.includes("patient_id, documents.checksum")
+  );
 }
 
 function sanitizeFilename(filename: string) {

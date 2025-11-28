@@ -1,8 +1,20 @@
 import { and, eq } from "drizzle-orm";
 
 import { db } from "~/lib/database/db.server";
-import { documentInsights, documents } from "~/lib/database/schema";
+import {
+  documentAuditEntries,
+  documentInsights,
+  documentProcessingJobs,
+  documents,
+} from "~/lib/database/schema";
 import { createChunkManifest, normaliseText } from "~/lib/documents/chunking";
+import { extractStructuredInsights } from "~/lib/documents/structured-extraction";
+import { env } from "~/lib/env.server";
+import {
+  persistStructuredData,
+  StructuredPersistenceError,
+} from "~/lib/services/document-structured-data.server";
+import { updatePatientContextSnapshot } from "~/lib/services/patient-context.server";
 
 export class DocumentInsightError extends Error {
   constructor(
@@ -74,6 +86,7 @@ export async function updateDocumentMarkdown({
     chunkCount: chunkManifest.length,
     textual: true,
     manualOverride: true,
+    needsManualReview: false,
   };
 
   const updatedExtraction = {
@@ -101,6 +114,22 @@ export async function updateDocumentMarkdown({
       updatedAt: now,
     })
     .where(eq(documentInsights.jobId, insight.jobId));
+
+  await rebuildStructuredDataFromManualReview({
+    documentId,
+    patientId,
+    jobId: insight.jobId,
+    markdown: trimmedMarkdown,
+    documentTitle: document.title ?? null,
+    language: document.language ?? "en",
+  });
+
+  await finalizeManualReview({
+    documentId,
+    patientId,
+    actorId,
+    jobId: insight.jobId,
+  });
 }
 
 function safeParseJson<T>(value: string | null | undefined): T | null {
@@ -109,5 +138,124 @@ function safeParseJson<T>(value: string | null | undefined): T | null {
     return JSON.parse(value) as T;
   } catch {
     return null;
+  }
+}
+
+async function rebuildStructuredDataFromManualReview({
+  documentId,
+  patientId,
+  jobId,
+  markdown,
+  documentTitle,
+  language,
+}: {
+  documentId: string;
+  patientId: string;
+  jobId: string;
+  markdown: string;
+  documentTitle: string | null;
+  language: string;
+}) {
+  const apiKey = env.GEMINI_API_KEY;
+  let structured: Awaited<ReturnType<typeof extractStructuredInsights>> | null =
+    null;
+  try {
+    structured = await extractStructuredInsights({
+      apiKey,
+      documentTitle,
+      documentText: markdown,
+      language,
+    });
+  } catch (error) {
+    const failure = error instanceof Error ? error : new Error(String(error));
+    console.warn("Manual review structured extraction failed", {
+      documentId,
+      jobId,
+      error: failure.message,
+    });
+    structured = null;
+  }
+
+  if (!structured) {
+    return;
+  }
+
+  try {
+    await persistStructuredData({
+      db,
+      documentId,
+      patientId,
+      jobId,
+      structured,
+    });
+  } catch (error) {
+    if (error instanceof StructuredPersistenceError) {
+      console.error("Failed to persist structured data after manual review", {
+        documentId,
+        jobId,
+        error: error.message,
+      });
+      throw new DocumentInsightError(
+        "We saved your markdown, but couldn't update structured data. Please try again.",
+        error.status ?? 500,
+      );
+    }
+    throw error;
+  }
+}
+
+async function finalizeManualReview({
+  documentId,
+  patientId,
+  actorId,
+  jobId,
+}: {
+  documentId: string;
+  patientId: string;
+  actorId: string;
+  jobId: string;
+}) {
+  const now = new Date();
+  await db.transaction(async (tx) => {
+    await tx
+      .update(documents)
+      .set({
+        status: "ready",
+        updatedAt: now,
+      })
+      .where(
+        and(eq(documents.id, documentId), eq(documents.patientId, patientId)),
+      );
+
+    await tx
+      .update(documentProcessingJobs)
+      .set({
+        status: "completed",
+        currentStage: "completed",
+        completedAt: now,
+        updatedAt: now,
+        lastError: null,
+      })
+      .where(eq(documentProcessingJobs.id, jobId));
+
+    await tx.insert(documentAuditEntries).values({
+      id: crypto.randomUUID(),
+      documentId,
+      action: "manual_review_completed",
+      actorId,
+      notes: "Manual review completed and document marked ready.",
+      createdAt: now,
+    });
+  });
+
+  try {
+    await updatePatientContextSnapshot(db, patientId);
+  } catch (error) {
+    const failure = error instanceof Error ? error : new Error(String(error));
+    console.warn("Failed to refresh patient context after manual review", {
+      documentId,
+      patientId,
+      error: failure.message,
+    });
   }
 }

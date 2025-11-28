@@ -118,6 +118,7 @@ describe("document worker binary ingest", () => {
 
       contentType: "application/pdf",
       sizeBytes: payload.byteLength,
+      language: "en",
       status: "pending",
       priority: "standard",
       version: 1,
@@ -425,6 +426,7 @@ describe("document worker binary ingest", () => {
 
       contentType: "application/pdf",
       sizeBytes: payload.byteLength,
+      language: "en",
       status: "pending",
       priority: "standard",
       version: 1,

@@ -1,19 +1,78 @@
 import { randomUUID } from "node:crypto";
 import type { Env } from "@workers/shared/bindings";
 import { eq } from "drizzle-orm";
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import {
+  afterAll,
+  beforeAll,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from "vitest";
 
 import {
+  documentAuditEntries,
   documentInsights,
   documentProcessingJobs,
   documents,
+  patientContextSnapshots,
+  timelineEvents,
   user,
 } from "~/lib/database/schema";
+
+vi.mock("~/lib/env.server", () => ({
+  env: {
+    ENVIRONMENT: "test",
+    BETTER_AUTH_SECRET: "secret",
+    BETTER_AUTH_URL: "http://localhost",
+    APP_BASE_URL: "http://localhost",
+    GOOGLE_CLIENT_ID: "client",
+    GOOGLE_CLIENT_SECRET: "secret",
+    GEMINI_API_KEY: "test-key",
+    GEMINI_MODEL: "gemini-3-pro-preview",
+    LLM_CACHE_ENCRYPTION_KEYS: "cache-key",
+    LLM_CACHE_ACTIVE_KEY_VERSION: 1,
+    LLM_CACHE_DEFAULT_TTL_SECONDS: 86400,
+    ADMIN_USER_IDS: [],
+    SESSION_MAX_AGE_SECONDS: 1200,
+    SESSION_UPDATE_AGE_SECONDS: 600,
+    SESSION_FRESH_AGE_SECONDS: 300,
+    SESSION_COOKIE_CACHE_MAX_AGE_SECONDS: 300,
+  },
+}));
+
 import {
   DocumentInsightError,
   updateDocumentMarkdown,
 } from "~/lib/services/document-insights.server";
 import { createTestContext } from "./utils/test-env";
+
+vi.mock("~/lib/documents/structured-extraction", async () => {
+  const actual = await vi.importActual<
+    typeof import("~/lib/documents/structured-extraction")
+  >("~/lib/documents/structured-extraction");
+  return {
+    ...actual,
+    extractStructuredInsights: vi.fn().mockResolvedValue({
+      clinicalImplications: "Manual implications",
+      entities: {
+        diagnoses: ["Manual diagnosis"],
+        treatments: [],
+        medications: [],
+      },
+      biomarkers: [],
+      timelineEvents: [
+        {
+          eventType: "test",
+          eventDate: "2024-01-01",
+          title: "Manual review event",
+          description: "Generated from manual review",
+        },
+      ],
+    }),
+  };
+});
 
 describe("document insights service", () => {
   let context: Awaited<ReturnType<typeof createTestContext>>;
@@ -35,6 +94,9 @@ describe("document insights service", () => {
     await context.db.delete(documentInsights).run();
     await context.db.delete(documentProcessingJobs).run();
     await context.db.delete(documents).run();
+    await context.db.delete(timelineEvents).run();
+    await context.db.delete(patientContextSnapshots).run();
+    await context.db.delete(documentAuditEntries).run();
   });
 
   it("updates markdown, chunk metadata, and review fields", async () => {
@@ -72,6 +134,62 @@ describe("document insights service", () => {
 
     // Ensure underlying record was updated (primary key is jobId)
     expect(updated?.jobId).toBe(jobId);
+  });
+
+  it("completes manual review workflow and refreshes context", async () => {
+    const { documentId, patientId, jobId } = await seedDocument();
+    await context.db
+      .update(documents)
+      .set({ status: "failed" })
+      .where(eq(documents.id, documentId));
+    await context.db
+      .update(documentProcessingJobs)
+      .set({
+        status: "needs_manual_review",
+        currentStage: "content_ingestion",
+      })
+      .where(eq(documentProcessingJobs.id, jobId));
+
+    await updateDocumentMarkdown({
+      documentId,
+      patientId,
+      actorId: patientId,
+      markdown: "## Reviewed findings\nManual summary content.",
+    });
+
+    const refreshedDocument = await context.db.query.documents.findFirst({
+      where: eq(documents.id, documentId),
+    });
+    expect(refreshedDocument?.status).toBe("ready");
+
+    const jobRecord = await context.db
+      .select()
+      .from(documentProcessingJobs)
+      .where(eq(documentProcessingJobs.id, jobId))
+      .limit(1);
+    expect(jobRecord[0]?.status).toBe("completed");
+    expect(jobRecord[0]?.currentStage).toBe("completed");
+    expect(jobRecord[0]?.lastError).toBeNull();
+
+    const auditEntries = await context.db
+      .select()
+      .from(documentAuditEntries)
+      .where(eq(documentAuditEntries.documentId, documentId));
+    expect(
+      auditEntries.some((entry) => entry.action === "manual_review_completed"),
+    ).toBe(true);
+
+    const events = await context.db
+      .select()
+      .from(timelineEvents)
+      .where(eq(timelineEvents.documentId, documentId));
+    expect(events.length).toBeGreaterThan(0);
+
+    const snapshots = await context.db
+      .select()
+      .from(patientContextSnapshots)
+      .where(eq(patientContextSnapshots.patientId, patientId));
+    expect(snapshots.length).toBeGreaterThan(0);
   });
 
   it("throws when markdown is empty", async () => {
@@ -134,6 +252,7 @@ describe("document insights service", () => {
       checksum: randomUUID().replace(/-/g, ""),
       contentType: "application/pdf",
       sizeBytes: 2048,
+      language: "en",
       status: "ready",
       priority: "standard",
       version: 1,

@@ -438,6 +438,7 @@ export const documents = sqliteTable(
     checksum: text("checksum").notNull(),
     contentType: text("content_type").notNull(),
     sizeBytes: integer("size_bytes").notNull(),
+    language: text("language").notNull().default("en"),
     status: text("status", {
       enum: ["pending", "processing", "ready", "failed", "archived"],
     })
@@ -458,6 +459,10 @@ export const documents = sqliteTable(
   },
   (table) => [
     uniqueIndex("documents_storage_unique").on(table.storageKey),
+    uniqueIndex("documents_patient_checksum_unique").on(
+      table.patientId,
+      table.checksum,
+    ),
     index("documents_patient_idx").on(table.patientId),
     index("documents_status_idx").on(table.status),
     // Composite indexes for common query patterns

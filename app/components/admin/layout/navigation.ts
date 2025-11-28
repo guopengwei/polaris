@@ -2,6 +2,7 @@ import {
   GaugeIcon,
   SettingsIcon,
   ShieldIcon,
+  StethoscopeIcon,
   UserCogIcon,
   UsersIcon,
 } from "lucide-react";
@@ -50,6 +51,11 @@ export const navigationGroups: NavGroupData[] = [
         icon: UsersIcon,
         title: "Users",
         url: href("/admin/users"),
+      },
+      {
+        icon: StethoscopeIcon,
+        title: "Patients",
+        url: href("/admin/patients"),
       },
     ],
   },

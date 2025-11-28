@@ -552,7 +552,12 @@ export default function DocumentDetailRoute({
             {t.detail.backToDocuments}
           </Link>
         </Button>
-        <DocumentStatusBadge status={document.status} />
+        <DocumentStatusBadge
+          status={document.status}
+          needsManualReview={jobs.some(
+            (job) => job.status === "needs_manual_review",
+          )}
+        />
       </div>
 
       <div className="grid gap-6 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
@@ -1661,8 +1666,10 @@ function RevisionHistoryCard({
 
 function DocumentStatusBadge({
   status,
+  needsManualReview = false,
 }: {
   status: DocumentDetailData["document"]["status"];
+  needsManualReview?: boolean;
 }) {
   const styles: Record<string, string> = {
     pending: "bg-amber-100 text-amber-900",
@@ -1670,11 +1677,15 @@ function DocumentStatusBadge({
     ready: "bg-emerald-100 text-emerald-900",
     failed: "bg-rose-100 text-rose-900",
     archived: "bg-muted text-muted-foreground",
+    manual: "bg-amber-100 text-amber-900 border border-amber-300",
   };
-  const label = status.charAt(0).toUpperCase() + status.slice(1);
+  const label = needsManualReview
+    ? "Manual Review"
+    : status.charAt(0).toUpperCase() + status.slice(1);
+  const tone = needsManualReview ? styles.manual : styles[status];
   return (
     <span
-      className={`inline-flex items-center rounded-full px-3 py-1 font-medium text-xs capitalize ${styles[status] ?? "bg-muted text-muted-foreground"}`}
+      className={`inline-flex items-center rounded-full px-3 py-1 font-medium text-xs capitalize ${tone ?? "bg-muted text-muted-foreground"}`}
     >
       {label}
     </span>
