@@ -1113,6 +1113,10 @@ export const es: TranslationDictionary = {
         headerTitle: "Filtrar y preseleccionar",
         subtextTemplate:
           "Mostrando {shown} de {total} coincidencias. Selecciona los ensayos que quieres incluir en tu resumen compartible.",
+        recruitingFocus:
+          "Enfocándonos en {count} ensayos que actualmente reclutan.",
+        recruitingDisabled:
+          "Mostrando todos los estados, incluidos los ensayos cerrados.",
         actions: {
           selectAllFiltered: "Seleccionar todos los filtrados",
           clearSelection: "Limpiar selección",
@@ -1123,6 +1127,9 @@ export const es: TranslationDictionary = {
           decision: "Decisión",
           status: "Estado",
           all: "Todos",
+          recruiting: "Reclutando ahora",
+          statusHint:
+            "El filtro de reclutamiento muestra primero los ensayos que están inscribiendo participantes.",
         },
         card: {
           sourceRecommendation: "Recomendación",
@@ -1131,6 +1138,8 @@ export const es: TranslationDictionary = {
           phasePrefix: "Fase {phase}",
           remote: "Remoto",
           scoreLabel: "Puntuación {score}",
+          lastAssessed: "Última evaluación {time}",
+          origin: "Fuente: {origin}",
           includeInSummary: "Incluir en resumen",
           selected: "Seleccionado",
           addToSummary: "Agregar al resumen",
@@ -1191,6 +1200,7 @@ export const es: TranslationDictionary = {
           score: "Puntuación",
           matchedOn: "Coincidió el",
           source: "Fuente",
+          origin: "Coincidencia mediante",
           none: "Ninguno",
           notSpecified: "No especificado",
         },

@@ -1041,6 +1041,10 @@ export const ms: TranslationDictionary = {
         headerTitle: "Tapis & Senarai Pendek",
         subtextTemplate:
           "Menunjukkan {shown} daripada {total} padanan. Pilih ujian yang anda ingin sertakan dalam ringkasan boleh kongsi anda.",
+        recruitingFocus:
+          "Memberi fokus kepada {count} ujian yang sedang merekrut.",
+        recruitingDisabled:
+          "Memaparkan semua status, termasuk ujian yang telah ditutup.",
         actions: {
           selectAllFiltered: "Pilih Semua Ditapis",
           clearSelection: "Kosongkan pilihan",
@@ -1051,6 +1055,9 @@ export const ms: TranslationDictionary = {
           decision: "Keputusan",
           status: "Status",
           all: "Semua",
+          recruiting: "Sedang merekrut",
+          statusHint:
+            "Penapis perekrutan memaparkan ujian yang masih menerima peserta terlebih dahulu.",
         },
         card: {
           sourceRecommendation: "Cadangan",
@@ -1059,6 +1066,8 @@ export const ms: TranslationDictionary = {
           phasePrefix: "Fasa {phase}",
           remote: "Jarak Jauh",
           scoreLabel: "Skor {score}",
+          lastAssessed: "Dinilai kali terakhir {time}",
+          origin: "Sumber: {origin}",
           includeInSummary: "Sertakan dalam ringkasan",
           selected: "Dipilih",
           addToSummary: "Tambah ke ringkasan",
@@ -1119,6 +1128,7 @@ export const ms: TranslationDictionary = {
           score: "Skor",
           matchedOn: "Dipadankan pada",
           source: "Sumber",
+          origin: "Dipadankan melalui",
           none: "Tiada",
           notSpecified: "Tidak dinyatakan",
         },

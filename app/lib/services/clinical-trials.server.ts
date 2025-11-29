@@ -30,6 +30,8 @@ export type TrialMatch = {
   matchedAt: string | null;
   source: TrialSource;
   matchLevel?: string | null;
+  isRecruiting: boolean;
+  originHint?: string | null;
 };
 
 export type TrialEligibilityStats = {
@@ -204,6 +206,8 @@ async function fetchDeepResearchTrials(patientId: string) {
 }
 
 function normalizeMatch(trial: ClinicalTrialMatchRecord): TrialMatch {
+  const matchedCriteriaRaw = parseJsonArray(trial.matchedCriteria);
+  const { originHint, filtered } = extractOriginHint(matchedCriteriaRaw);
   return {
     id: trial.id,
     nctId: trial.nctId,
@@ -213,11 +217,13 @@ function normalizeMatch(trial: ClinicalTrialMatchRecord): TrialMatch {
     decision: trial.decision,
     rankingScore: sanitizeScore(trial.rankingScore),
     rationale: trial.rationale,
-    matchedCriteria: parseJsonArray(trial.matchedCriteria),
+    matchedCriteria: filtered,
     missingInformation: parseJsonArray(trial.missingInformation),
     contextHash: trial.contextHash,
     matchedAt: toIsoString(trial.matchedAt),
     source: "match",
+    isRecruiting: isRecruitingStatus(trial.trialStatus),
+    originHint,
   };
 }
 
@@ -228,6 +234,11 @@ function normalizeResearchTrial(
   const inferredScore = trial.matchLevel
     ? (MATCH_LEVEL_TO_SCORE[trial.matchLevel] ?? 68)
     : 68;
+
+  const matchCriteria = trial.rationale
+    ? extractCriteriaFromText(trial.rationale)
+    : [];
+  const { originHint, filtered } = extractOriginHint(matchCriteria);
 
   return {
     id: trial.id,
@@ -240,15 +251,52 @@ function normalizeResearchTrial(
     decision: DEEP_RESEARCH_DECISION,
     rankingScore: inferredScore,
     rationale: trial.rationale ?? request.topic ?? null,
-    matchedCriteria: trial.rationale
-      ? extractCriteriaFromText(trial.rationale)
-      : [],
+    matchedCriteria: filtered,
     missingInformation: [],
     contextHash: request.traceId ?? null,
     matchedAt: toIsoString(request.completedAt ?? request.updatedAt),
     source: "deep_research",
     matchLevel: trial.matchLevel ?? null,
+    isRecruiting: isRecruitingStatus(trial.status),
+    originHint: originHint ?? "Deep research request",
   };
+}
+
+const RECRUITING_STATUS_LABELS = new Set(
+  [
+    "recruiting",
+    "enrolling by invitation",
+    "not yet recruiting",
+    "available",
+  ].map((label) => label.toLowerCase()),
+);
+
+function isRecruitingStatus(status: string | null | undefined): boolean {
+  if (!status) {
+    return false;
+  }
+  return RECRUITING_STATUS_LABELS.has(status.trim().toLowerCase());
+}
+
+function extractOriginHint(criteria: string[]): {
+  originHint: string | null;
+  filtered: string[];
+} {
+  let originHint: string | null = null;
+  const filtered: string[] = [];
+
+  for (const entry of criteria) {
+    if (
+      originHint === null &&
+      entry.toLowerCase().startsWith("search origin:")
+    ) {
+      originHint = entry.replace(/search origin:/i, "").trim() || null;
+    } else {
+      filtered.push(entry);
+    }
+  }
+
+  return { originHint, filtered };
 }
 
 function dedupeTrialsByNctId(trials: TrialMatch[]) {

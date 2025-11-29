@@ -1095,6 +1095,8 @@ export const en: TranslationDictionary = {
         headerTitle: "Filter & Shortlist",
         subtextTemplate:
           "Showing {shown} of {total} matches. Select trials you want to include in your shareable summary.",
+        recruitingFocus: "Focusing on {count} trials currently recruiting.",
+        recruitingDisabled: "Showing all statuses, including closed trials.",
         actions: {
           selectAllFiltered: "Select All Filtered",
           clearSelection: "Clear selection",
@@ -1105,6 +1107,9 @@ export const en: TranslationDictionary = {
           decision: "Decision",
           status: "Status",
           all: "All",
+          recruiting: "Recruiting now",
+          statusHint:
+            "Recruiting filter shows trials actively enrolling new participants first.",
         },
         card: {
           sourceRecommendation: "Recommendation",
@@ -1113,6 +1118,8 @@ export const en: TranslationDictionary = {
           phasePrefix: "Phase {phase}",
           remote: "Remote",
           scoreLabel: "Score {score}",
+          lastAssessed: "Last assessed {time}",
+          origin: "Source: {origin}",
           includeInSummary: "Include in summary",
           selected: "Selected",
           addToSummary: "Add to summary",
@@ -1172,6 +1179,7 @@ export const en: TranslationDictionary = {
           score: "Score",
           matchedOn: "Matched on",
           source: "Source",
+          origin: "Matched via",
           none: "None",
           notSpecified: "Not specified",
         },

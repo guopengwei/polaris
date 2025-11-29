@@ -13,9 +13,24 @@ import { clampTrialAssessmentLimit } from "~/lib/services/trial-matching/constan
 const SEARCH_MODEL = "gemini-2.0-flash";
 const DEFAULT_CONTEXT_HASH = "unknown";
 const MAX_STORED_TRIALS = 40;
+const MAX_EXTENDED_RESULTS = MAX_STORED_TRIALS * 2;
+const MAX_PAGINATED_PAGES = 2;
 const CTGOV_BATCH_SIZE = 3;
+const MAX_QUERY_PLANS = 12;
 const DECISION_SCORE_WEIGHT = 0.7;
 const FIT_SCORE_WEIGHT = 0.3;
+const DEFAULT_LOCATION_FALLBACK = "United States";
+const DEFAULT_LOCATION_KEY = DEFAULT_LOCATION_FALLBACK.toLowerCase();
+const STATUS_FILTER_PARAMS = [
+  "RECRUITING",
+  "ENROLLING_BY_INVITATION",
+  "NOT_YET_RECRUITING",
+] as const;
+const RECRUITING_STATUS_SET = new Set(
+  ["recruiting", "enrolling by invitation", "not yet recruiting"].map((value) =>
+    value.toLowerCase(),
+  ),
+);
 
 const DECISION_ORDER = {
   "Likely Eligible": 0,
@@ -29,17 +44,17 @@ const DECISION_ORDER = {
 const MAX_DECISION_ORDER_VALUE = Math.max(...Object.values(DECISION_ORDER));
 
 const STATUS_SCORE_MAP = new Map<string, number>([
-  ["recruiting", 15],
-  ["enrolling by invitation", 12],
-  ["not yet recruiting", 8],
-  ["active, not recruiting", 6],
-  ["available", 5],
-  ["suspended", -15],
-  ["terminated", -25],
-  ["withdrawn", -30],
-  ["completed", -10],
-  ["not recruiting", -8],
-  ["unknown", -5],
+  ["recruiting", 25],
+  ["enrolling by invitation", 18],
+  ["not yet recruiting", 12],
+  ["active not recruiting", 4],
+  ["available", 6],
+  ["suspended", -20],
+  ["terminated", -30],
+  ["withdrawn", -35],
+  ["completed", -15],
+  ["not recruiting", -10],
+  ["unknown", -6],
 ]);
 
 const MIN_POSITIVE_FIT_SCORE = 4;
@@ -54,6 +69,11 @@ const WEIGHTS = {
   exactVariantBonus: 8,
   targetedTherapyContext: 4,
 } as const;
+
+type ClinicalTrialsApiResponse = {
+  studies?: Array<Record<string, unknown>>;
+  nextPageToken?: string;
+};
 
 export interface TrialSearchTerms {
   condition: string;
@@ -81,12 +101,17 @@ export interface ClinicalTrial {
   nct_id: string;
   title: string;
   status: string;
+  statusKey: string;
   location: string;
   eligibility_criteria: string;
   conditions?: string[];
+  sex?: "male" | "female" | "all" | "unknown";
+  minAge?: number | null;
+  maxAge?: number | null;
   fitScore?: number;
   matchSignals?: string[];
   warningSignals?: string[];
+  originTag?: string;
 }
 
 export type MatchTrialsInput = {
@@ -98,6 +123,15 @@ export type MatchTrialsInput = {
 };
 
 type InsertClinicalTrialMatch = typeof clinicalTrialMatches.$inferInsert;
+type PreAssessmentOutcome = {
+  allowAssessment: boolean;
+  reasons: string[];
+};
+
+type QueryPlan = {
+  url: string;
+  originTag: string;
+};
 
 export class TrialMatcherEngine {
   private readonly maxRetries = 3;
@@ -128,6 +162,8 @@ export class TrialMatcherEngine {
 
     const pendingRecords: InsertClinicalTrialMatch[] = [];
     const limitedTrials = trials.slice(0, MAX_STORED_TRIALS);
+    const deferredReasonCounts = new Map<string, number>();
+    let assessedCount = 0;
 
     for (let index = 0; index < limitedTrials.length; index += 1) {
       const trial = limitedTrials[index];
@@ -135,8 +171,10 @@ export class TrialMatcherEngine {
         continue;
       }
 
+      const preAssessment = this.evaluatePreAssessment(trial, searchTerms);
       let assessment: TrialAssessment;
-      if (index < assessmentLimit) {
+
+      if (preAssessment.allowAssessment && assessedCount < assessmentLimit) {
         assessment = await this.assessEligibility(
           input.contextSummary,
           trial.title,
@@ -145,16 +183,31 @@ export class TrialMatcherEngine {
           searchTerms,
           input.language,
         );
+        assessedCount += 1;
       } else {
-        assessment = {
-          decision: "Not Assessed",
-          rationale: "Trial not in top assessed trials",
-          matched_criteria: trial.matchSignals ?? [],
-          missing_information: trial.warningSignals ?? [],
-        };
+        if (preAssessment.reasons.length === 0) {
+          this.incrementDeferredReasonCounts(deferredReasonCounts, [
+            "Outside assessment window",
+          ]);
+        } else {
+          this.incrementDeferredReasonCounts(
+            deferredReasonCounts,
+            preAssessment.reasons,
+          );
+        }
+        assessment = this.createDeferredAssessment(
+          trial,
+          preAssessment.reasons.length > 0
+            ? preAssessment.reasons
+            : ["Trial not in top assessed trials"],
+        );
       }
 
-      const enriched = this.enrichAssessmentWithSignals(assessment, trial);
+      const enriched = this.enrichAssessmentWithSignals(
+        assessment,
+        trial,
+        preAssessment.reasons,
+      );
       const rankingScore = this.computeRankingScore(
         enriched.decision,
         trial.fitScore,
@@ -176,6 +229,11 @@ export class TrialMatcherEngine {
     this.logger.info("Stored trial matches", {
       patientId: input.patientId,
       stored: pendingRecords.length,
+      assessed: assessedCount,
+      deferredReasons: Object.fromEntries(deferredReasonCounts),
+      recruiting: limitedTrials.filter((trial) =>
+        this.isRecruitingStatus(trial.statusKey),
+      ).length,
     });
 
     return pendingRecords.length;
@@ -240,30 +298,61 @@ Return ONLY a JSON object with:
   private async searchClinicalTrials(
     searchTerms: TrialSearchTerms,
   ): Promise<ClinicalTrial[]> {
-    const queries = this.buildSearchQueries(searchTerms);
+    const basePlans = this.buildSearchQueries(searchTerms);
     const aggregate: ClinicalTrial[] = [];
+    const queue: (QueryPlan & { pageToken?: string; pageDepth: number })[] =
+      basePlans.map((plan) => ({ ...plan, pageDepth: 0 }));
 
-    for (let index = 0; index < queries.length; index += CTGOV_BATCH_SIZE) {
-      const batch = queries.slice(index, index + CTGOV_BATCH_SIZE);
-      if (batch.length === 0) continue;
+    while (queue.length > 0 && aggregate.length < MAX_EXTENDED_RESULTS) {
+      const batch = queue.splice(0, CTGOV_BATCH_SIZE);
+      if (batch.length === 0) {
+        break;
+      }
 
       if (this.globalRateLimiter) {
         await this.globalRateLimiter.acquire();
       }
 
       const batchResults = await Promise.allSettled(
-        batch.map(async (url) => {
-          const trials = await this.fetchTrialsForQuery(url, searchTerms);
-          return { url, trials };
+        batch.map(async (plan) => {
+          try {
+            const { trials, nextPageToken } = await this.fetchTrialsForQuery(
+              plan.url,
+              searchTerms,
+              {
+                pageToken: plan.pageToken,
+                originTag:
+                  plan.pageDepth === 0
+                    ? plan.originTag
+                    : `${plan.originTag} (page ${plan.pageDepth + 1})`,
+              },
+            );
+            return { plan, trials, nextPageToken };
+          } catch (error) {
+            throw { plan, error };
+          }
         }),
       );
 
       for (const result of batchResults) {
         if (result.status === "fulfilled") {
           aggregate.push(...result.value.trials);
+          const { plan, nextPageToken } = result.value;
+          if (
+            nextPageToken &&
+            plan.pageDepth < MAX_PAGINATED_PAGES &&
+            aggregate.length < MAX_EXTENDED_RESULTS
+          ) {
+            queue.push({
+              url: plan.url,
+              originTag: plan.originTag,
+              pageToken: nextPageToken,
+              pageDepth: plan.pageDepth + 1,
+            });
+          }
         } else {
           const reason = result.reason as {
-            url?: string;
+            plan?: QueryPlan;
             error?: unknown;
           };
           const error =
@@ -275,7 +364,7 @@ Return ONLY a JSON object with:
                   ? result.reason.message
                   : "unknown-error";
           this.logger.warn("Failed to fetch ClinicalTrials.gov query", {
-            url: reason?.url,
+            plan: reason?.plan,
             error,
           });
         }
@@ -283,23 +372,31 @@ Return ONLY a JSON object with:
     }
 
     const deduped = this.dedupeTrials(aggregate);
-    deduped.sort((a, b) => (b.fitScore ?? 0) - (a.fitScore ?? 0));
+    deduped.sort((a, b) => this.compareTrials(a, b));
     return deduped;
   }
 
   private async fetchTrialsForQuery(
     url: string,
     searchTerms: TrialSearchTerms,
-  ): Promise<ClinicalTrial[]> {
+    options?: { pageToken?: string; originTag?: string },
+  ): Promise<{ trials: ClinicalTrial[]; nextPageToken?: string }> {
     let lastError: Error | null = null;
     for (let attempt = 0; attempt < this.maxRetries; attempt += 1) {
       try {
+        const urlObject = new URL(url);
+        if (options?.pageToken) {
+          urlObject.searchParams.set("pageToken", options.pageToken);
+        } else {
+          urlObject.searchParams.delete("pageToken");
+        }
+
         const controller = new AbortController();
         const timeout = setTimeout(
           () => controller.abort(),
           this.requestTimeout,
         );
-        const response = await fetch(url, {
+        const response = await fetch(urlObject.toString(), {
           signal: controller.signal,
           headers: {
             "User-Agent":
@@ -315,11 +412,10 @@ Return ONLY a JSON object with:
           );
         }
 
-        // biome-ignore lint/suspicious/noExplicitAny: External API response structure
-        const data = (await response.json()) as { studies?: any[] };
+        const data = (await response.json()) as ClinicalTrialsApiResponse;
         const trials: ClinicalTrial[] = [];
         for (const study of data.studies ?? []) {
-          const trial = this.mapStudyToTrial(study);
+          const trial = this.mapStudyToTrial(study, options?.originTag);
           if (!trial) continue;
           const scored = this.scoreTrial(trial, searchTerms);
           trials.push({
@@ -329,7 +425,7 @@ Return ONLY a JSON object with:
             warningSignals: scored.warningSignals,
           });
         }
-        return trials;
+        return { trials, nextPageToken: data.nextPageToken };
       } catch (error) {
         lastError = error instanceof Error ? error : new Error(String(error));
         await this.delay((attempt + 1) * 500);
@@ -379,25 +475,73 @@ Return ONLY a JSON object with:
       }
     }
 
+    if (searchTerms.staging) {
+      const normalizedStage = searchTerms.staging.toLowerCase();
+      if (combinedText.includes(normalizedStage)) {
+        score += WEIGHTS.related;
+        matches.add(`Stage mentions ${searchTerms.staging}`);
+      }
+    }
+
     for (const keyword of searchTerms.keywords) {
       if (title.includes(keyword.toLowerCase())) {
         score += WEIGHTS.related;
       }
     }
 
-    const statusScore = STATUS_SCORE_MAP.get(
-      trial.status.toLowerCase() || "unknown",
-    );
+    const statusScore =
+      STATUS_SCORE_MAP.get(trial.statusKey || "unknown") ??
+      STATUS_SCORE_MAP.get("unknown");
     if (typeof statusScore === "number") {
       score += WEIGHTS.status + statusScore / 5;
+      if (this.isRecruitingStatus(trial.statusKey)) {
+        matches.add(`Status: ${trial.status}`);
+      }
     }
 
+    const preferredLocation = searchTerms.location?.trim().toLowerCase();
     if (
-      searchTerms.location &&
-      trial.location.toLowerCase().includes(searchTerms.location.toLowerCase())
+      preferredLocation &&
+      trial.location.toLowerCase().includes(preferredLocation)
     ) {
       score += WEIGHTS.location;
       matches.add(`Location near ${searchTerms.location}`);
+    } else if (
+      preferredLocation &&
+      preferredLocation !== DEFAULT_LOCATION_KEY
+    ) {
+      warnings.add(`Preferred location ${searchTerms.location}`);
+    }
+
+    const patientSex = searchTerms.demographics.sex;
+    if (
+      patientSex &&
+      trial.sex &&
+      trial.sex !== "all" &&
+      trial.sex !== patientSex
+    ) {
+      warnings.add(`Requires ${trial.sex} participants`);
+    }
+
+    const patientMinAge = searchTerms.demographics.minAge;
+    const patientMaxAge = searchTerms.demographics.maxAge;
+    if (
+      typeof patientMinAge === "number" &&
+      typeof trial.maxAge === "number" &&
+      patientMinAge > trial.maxAge
+    ) {
+      warnings.add(`Exceeds trial maximum age ${trial.maxAge}`);
+    }
+    if (
+      typeof patientMaxAge === "number" &&
+      typeof trial.minAge === "number" &&
+      patientMaxAge < trial.minAge
+    ) {
+      warnings.add(`Below trial minimum age ${trial.minAge}`);
+    }
+
+    if (trial.originTag) {
+      matches.add(`Search origin: ${trial.originTag}`);
     }
 
     if (score < MIN_POSITIVE_FIT_SCORE) {
@@ -409,6 +553,94 @@ Return ONLY a JSON object with:
       matchSignals: Array.from(matches),
       warningSignals: Array.from(warnings),
     };
+  }
+
+  private evaluatePreAssessment(
+    trial: ClinicalTrial,
+    searchTerms: TrialSearchTerms,
+  ): PreAssessmentOutcome {
+    const reasons: string[] = [];
+
+    if (!this.isRecruitingStatus(trial.statusKey)) {
+      reasons.push(
+        `Status ${trial.status || "Unknown"} is not accepting new patients`,
+      );
+    }
+
+    const patientSex = searchTerms.demographics.sex;
+    if (
+      patientSex &&
+      trial.sex &&
+      trial.sex !== "all" &&
+      trial.sex !== patientSex
+    ) {
+      reasons.push(`Requires ${trial.sex} participants`);
+    }
+
+    const patientMinAge = searchTerms.demographics.minAge;
+    const patientMaxAge = searchTerms.demographics.maxAge;
+
+    if (
+      typeof patientMinAge === "number" &&
+      typeof trial.maxAge === "number" &&
+      patientMinAge > trial.maxAge
+    ) {
+      reasons.push(`Trial maximum age ${trial.maxAge}`);
+    }
+
+    if (
+      typeof patientMaxAge === "number" &&
+      typeof trial.minAge === "number" &&
+      patientMaxAge < trial.minAge
+    ) {
+      reasons.push(`Trial minimum age ${trial.minAge}`);
+    }
+
+    const preferredLocation = searchTerms.location?.trim();
+    if (
+      preferredLocation &&
+      preferredLocation.toLowerCase() !== DEFAULT_LOCATION_KEY
+    ) {
+      const normalized = preferredLocation.toLowerCase();
+      if (!trial.location.toLowerCase().includes(normalized)) {
+        reasons.push(`Location preference: ${preferredLocation}`);
+      }
+    }
+
+    return {
+      allowAssessment: reasons.length === 0,
+      reasons,
+    };
+  }
+
+  private createDeferredAssessment(
+    trial: ClinicalTrial,
+    reasons: string[],
+  ): TrialAssessment {
+    const missing = new Set([
+      ...(trial.warningSignals ?? []),
+      ...reasons.filter(Boolean),
+    ]);
+
+    return {
+      decision: "More Information Needed",
+      rationale:
+        reasons.length > 0
+          ? `Manual review required: ${reasons.join("; ")}`
+          : "Manual review required.",
+      matched_criteria: trial.matchSignals ?? [],
+      missing_information: Array.from(missing),
+    };
+  }
+
+  private incrementDeferredReasonCounts(
+    counts: Map<string, number>,
+    reasons: string[],
+  ): void {
+    for (const reason of reasons) {
+      const key = reason || "unspecified";
+      counts.set(key, (counts.get(key) ?? 0) + 1);
+    }
   }
 
   private async assessEligibility(
@@ -503,6 +735,7 @@ Assess eligibility and return ONLY a JSON object:
   private enrichAssessmentWithSignals(
     assessment: TrialAssessment,
     trial: ClinicalTrial,
+    additionalWarnings: string[] = [],
   ): TrialAssessment {
     const matches = new Set([
       ...(assessment.matched_criteria ?? []),
@@ -512,6 +745,7 @@ Assess eligibility and return ONLY a JSON object:
     const warnings = new Set([
       ...(assessment.missing_information ?? []),
       ...(trial.warningSignals ?? []),
+      ...additionalWarnings,
     ]);
 
     return {
@@ -628,7 +862,7 @@ Assess eligibility and return ONLY a JSON object:
     const location =
       parsed.location?.trim() ||
       this.deriveLocationFromContext(patientContext) ||
-      "United States";
+      DEFAULT_LOCATION_FALLBACK;
 
     return {
       condition,
@@ -695,45 +929,76 @@ Assess eligibility and return ONLY a JSON object:
     return match ? match[0] : null;
   }
 
-  private buildSearchQueries(searchTerms: TrialSearchTerms): string[] {
-    const urls = new Set<string>();
-    const base = this.buildCtgovUrl({
-      cond: searchTerms.condition,
-      pageSize: 25,
-    });
-    urls.add(base);
+  private buildSearchQueries(searchTerms: TrialSearchTerms): QueryPlan[] {
+    const plans: QueryPlan[] = [];
+    const seen = new Set<string>();
+    const addPlan = (url: string, originTag: string) => {
+      if (seen.has(url) || plans.length >= MAX_QUERY_PLANS) {
+        return;
+      }
+      seen.add(url);
+      plans.push({ url, originTag });
+    };
+
+    addPlan(
+      this.buildCtgovUrl({
+        cond: searchTerms.condition,
+        pageSize: 25,
+      }),
+      "condition",
+    );
+
+    const aliasTerms = [
+      ...searchTerms.conditionKeywords.slice(0, 3),
+      ...searchTerms.keywords.slice(0, 3),
+    ];
+
+    for (const term of aliasTerms) {
+      if (!term) continue;
+      addPlan(
+        this.buildCtgovUrl({
+          cond: searchTerms.condition,
+          term,
+          pageSize: 25,
+        }),
+        `keyword:${term}`,
+      );
+    }
 
     for (const biomarker of searchTerms.biomarkers.slice(0, 4)) {
-      urls.add(
+      addPlan(
         this.buildCtgovUrl({
           cond: searchTerms.condition,
           term: biomarker,
           pageSize: 25,
         }),
+        `biomarker:${biomarker}`,
       );
     }
 
     for (const mutation of searchTerms.mutationKeywords.slice(0, 4)) {
-      urls.add(
+      addPlan(
         this.buildCtgovUrl({
           cond: searchTerms.condition,
           term: mutation,
           pageSize: 25,
         }),
+        `mutation:${mutation}`,
       );
     }
 
-    for (const keyword of searchTerms.keywords.slice(0, 4)) {
-      urls.add(
+    if (searchTerms.staging) {
+      addPlan(
         this.buildCtgovUrl({
           cond: searchTerms.condition,
-          term: keyword,
+          term: searchTerms.staging,
           pageSize: 25,
         }),
+        `stage:${searchTerms.staging}`,
       );
     }
 
-    return Array.from(urls).slice(0, 10);
+    return plans;
   }
 
   private buildCtgovUrl({
@@ -764,11 +1029,109 @@ Assess eligibility and return ONLY a JSON object:
     if (term) {
       url.searchParams.set("query.term", term);
     }
+    for (const status of STATUS_FILTER_PARAMS) {
+      url.searchParams.append("filter.overallStatus", status);
+    }
     return url.toString();
   }
 
   // biome-ignore lint/suspicious/noExplicitAny: External API response structure
-  private mapStudyToTrial(study: any): ClinicalTrial | null {
+  private formatLocation(locations: any[] | undefined): string {
+    if (!Array.isArray(locations) || locations.length === 0) {
+      return "Not specified";
+    }
+
+    for (const entry of locations) {
+      if (!entry) continue;
+      const parts: string[] = [];
+      if (typeof entry.facility === "string" && entry.facility.trim()) {
+        parts.push(entry.facility.trim());
+      }
+      if (typeof entry.city === "string" && entry.city.trim()) {
+        parts.push(entry.city.trim());
+      }
+      if (typeof entry.state === "string" && entry.state.trim()) {
+        parts.push(entry.state.trim());
+      }
+      if (typeof entry.country === "string" && entry.country.trim()) {
+        parts.push(entry.country.trim());
+      }
+      if (parts.length > 0) {
+        return parts.join(", ");
+      }
+    }
+
+    return "Not specified";
+  }
+
+  private normalizeTrialSex(
+    value: unknown,
+  ): "male" | "female" | "all" | "unknown" {
+    if (typeof value !== "string") {
+      return "unknown";
+    }
+    const normalized = value.trim().toLowerCase();
+    if (normalized === "male") return "male";
+    if (normalized === "female") return "female";
+    if (normalized === "all" || normalized === "both") return "all";
+    return "unknown";
+  }
+
+  private parseCtgovAge(value: string | null | undefined): number | null {
+    if (!value || typeof value !== "string") {
+      return null;
+    }
+    const normalized = value.trim().toLowerCase();
+    if (normalized === "n/a" || normalized === "none") {
+      return null;
+    }
+    const match = normalized.match(/(\d+)\s*(year|month|week|day)/);
+    if (!match) {
+      return null;
+    }
+    const amount = Number.parseInt(match[1] ?? "", 10);
+    if (!Number.isFinite(amount)) {
+      return null;
+    }
+    const unit = match[2];
+    switch (unit) {
+      case "year":
+        return amount;
+      case "month":
+        return Math.max(1, Math.round(amount / 12));
+      case "week":
+        return Math.max(1, Math.round(amount / 52));
+      case "day":
+        return Math.max(1, Math.round(amount / 365));
+      default:
+        return amount;
+    }
+  }
+
+  private normalizeStatusKey(value: string | null | undefined): string {
+    if (!value || typeof value !== "string") {
+      return "unknown";
+    }
+    return value
+      .replace(/[_-]+/g, " ")
+      .replace(/\s+/g, " ")
+      .trim()
+      .toLowerCase();
+  }
+
+  private formatStatusLabel(value: string | null | undefined): string {
+    if (!value || typeof value !== "string") {
+      return "Unknown";
+    }
+    const normalized = value.replace(/[_-]+/g, " ").toLowerCase();
+    return normalized.replace(/\b\w/g, (char) => char.toUpperCase());
+  }
+
+  private mapStudyToTrial(
+    // biome-ignore lint/suspicious/noExplicitAny: External API response structure
+    study: any,
+    originTag?: string,
+  ): ClinicalTrial | null {
     const protocol = study.protocolSection;
     const identification = protocol?.identificationModule;
     const status = protocol?.statusModule;
@@ -786,19 +1149,22 @@ Assess eligibility and return ONLY a JSON object:
       identification?.briefTitle ||
       "Untitled trial";
 
-    const location =
-      // biome-ignore lint/suspicious/noExplicitAny: External API response structure
-      locations?.find((entry: any) => entry.facility)?.facility?.trim() ??
-      "Not specified";
+    const location = this.formatLocation(locations);
+    const normalizedStatus = this.normalizeStatusKey(status?.overallStatus);
 
     return {
       nct_id: nctId,
       title,
-      status: status?.overallStatus ?? "unknown",
+      status: this.formatStatusLabel(status?.overallStatus),
+      statusKey: normalizedStatus,
       location,
       eligibility_criteria:
         eligibility?.eligibilityCriteria ?? "No eligibility criteria provided.",
       conditions: Array.isArray(conditions) ? conditions : [],
+      sex: this.normalizeTrialSex(eligibility?.sex),
+      minAge: this.parseCtgovAge(eligibility?.minimumAge),
+      maxAge: this.parseCtgovAge(eligibility?.maximumAge),
+      originTag,
     };
   }
 
@@ -806,11 +1172,27 @@ Assess eligibility and return ONLY a JSON object:
     const map = new Map<string, ClinicalTrial>();
     for (const trial of trials) {
       if (!trial.nct_id) continue;
-      if (!map.has(trial.nct_id)) {
-        map.set(trial.nct_id, trial);
+      const key = trial.nct_id.toUpperCase();
+      const existing = map.get(key);
+      if (!existing || (trial.fitScore ?? 0) > (existing.fitScore ?? 0)) {
+        map.set(key, trial);
       }
     }
     return Array.from(map.values());
+  }
+
+  private compareTrials(a: ClinicalTrial, b: ClinicalTrial): number {
+    const statusPriority =
+      this.getStatusPriority(a.statusKey) - this.getStatusPriority(b.statusKey);
+    if (statusPriority !== 0) {
+      return statusPriority;
+    }
+    return (b.fitScore ?? 0) - (a.fitScore ?? 0);
+  }
+
+  private getStatusPriority(statusKey?: string): number {
+    if (!statusKey) return 2;
+    return this.isRecruitingStatus(statusKey) ? 0 : 1;
   }
 
   private normalizeDecision(
@@ -897,5 +1279,10 @@ Assess eligibility and return ONLY a JSON object:
 
   private async delay(ms: number): Promise<void> {
     await new Promise((resolve) => setTimeout(resolve, ms));
+  }
+
+  private isRecruitingStatus(statusKey?: string): boolean {
+    if (!statusKey) return false;
+    return RECRUITING_STATUS_SET.has(statusKey);
   }
 }

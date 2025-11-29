@@ -1109,6 +1109,9 @@ export const vi: TranslationDictionary = {
         headerTitle: "Lọc & Chọn lọc",
         subtextTemplate:
           "Đang hiển thị {shown} trên {total} kết quả. Chọn các thử nghiệm bạn muốn đưa vào bản tóm tắt chia sẻ.",
+        recruitingFocus: "Tập trung vào {count} thử nghiệm đang tuyển người.",
+        recruitingDisabled:
+          "Hiển thị mọi trạng thái, kể cả thử nghiệm đã đóng.",
         actions: {
           selectAllFiltered: "Chọn tất cả",
           clearSelection: "Xóa lựa chọn",
@@ -1119,6 +1122,9 @@ export const vi: TranslationDictionary = {
           decision: "Quyết định",
           status: "Trạng thái",
           all: "Tất cả",
+          recruiting: "Đang tuyển",
+          statusHint:
+            'Bộ lọc "Đang tuyển" ưu tiên các thử nghiệm vẫn nhận người tham gia.',
         },
         card: {
           sourceRecommendation: "Đề xuất",
@@ -1127,6 +1133,8 @@ export const vi: TranslationDictionary = {
           phasePrefix: "Giai đoạn {phase}",
           remote: "Từ xa",
           scoreLabel: "Điểm {score}",
+          lastAssessed: "Đánh giá gần nhất {time}",
+          origin: "Nguồn: {origin}",
           includeInSummary: "Đưa vào tóm tắt",
           selected: "Đã chọn",
           addToSummary: "Thêm vào tóm tắt",
@@ -1186,6 +1194,7 @@ export const vi: TranslationDictionary = {
           score: "Điểm số",
           matchedOn: "Đã khớp vào",
           source: "Nguồn",
+          origin: "Ghép qua",
           none: "Không có",
           notSpecified: "Không xác định",
         },

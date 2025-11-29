@@ -937,6 +937,8 @@ export type TranslationDictionary = {
       filters: {
         headerTitle: string;
         subtextTemplate: string; // Showing {shown} of {total} matches...
+        recruitingFocus: string; // Focusing on {count} trials currently recruiting.
+        recruitingDisabled: string;
         actions: {
           selectAllFiltered: string;
           clearSelection: string;
@@ -947,6 +949,8 @@ export type TranslationDictionary = {
           decision: string;
           status: string;
           all: string;
+          recruiting: string;
+          statusHint: string;
         };
         card: {
           sourceRecommendation: string;
@@ -955,6 +959,8 @@ export type TranslationDictionary = {
           phasePrefix: string; // Phase {phase}
           remote: string;
           scoreLabel: string; // Score {score}
+          lastAssessed: string;
+          origin: string;
           includeInSummary: string;
           selected: string;
           addToSummary: string;
@@ -1009,6 +1015,7 @@ export type TranslationDictionary = {
           score: string;
           matchedOn: string;
           source: string;
+          origin: string;
           none: string;
           notSpecified: string;
         };

@@ -107,6 +107,8 @@ const ASSESSMENT_SPEED_HINTS = [
   { max: Number.POSITIVE_INFINITY, text: "Thorough review (~2+ min)." },
 ] as const;
 
+const RECRUITING_FILTER_VALUE = "open";
+
 const WIZARD_STEPS = [
   {
     id: "eligibility",
@@ -303,7 +305,9 @@ export default function TrialsRoute({
   const [currentStep, setCurrentStep] = useState<TrialStep>("eligibility");
   const [locationFilter, setLocationFilter] = useState<string>("all");
   const [decisionFilter, setDecisionFilter] = useState<string>("all");
-  const [statusFilter, setStatusFilter] = useState<string>("all");
+  const [statusFilter, setStatusFilter] = useState<string>(
+    RECRUITING_FILTER_VALUE,
+  );
   const [assessmentLimit, setAssessmentLimit] = useState<number>(() =>
     clampTrialAssessmentLimit(job?.assessmentLimit),
   );
@@ -327,16 +331,21 @@ export default function TrialsRoute({
   const wasMatchSubmitting = useRef(false);
 
   const filteredTrials = useMemo(() => {
+    const normalizedStatusFilter = statusFilter.toLowerCase();
     return trials.filter((trial) => {
       const locationMatches =
         locationFilter === "all" ||
-        trial.location?.toLowerCase() === locationFilter.toLowerCase();
+        (trial.location ?? "").toLowerCase() === locationFilter.toLowerCase();
       const decisionMatches =
         decisionFilter === "all" ||
         trial.decision?.toLowerCase() === decisionFilter.toLowerCase();
+      const normalizedTrialStatus = (trial.status ?? "").toLowerCase();
       const statusMatches =
-        statusFilter === "all" ||
-        trial.status?.toLowerCase() === statusFilter.toLowerCase();
+        statusFilter === "all"
+          ? true
+          : statusFilter === RECRUITING_FILTER_VALUE
+            ? trial.isRecruiting
+            : normalizedTrialStatus === normalizedStatusFilter;
       return locationMatches && decisionMatches && statusMatches;
     });
   }, [trials, locationFilter, decisionFilter, statusFilter]);
@@ -919,6 +928,7 @@ function FilterStep({
   onViewDetails(trial: TrialMatch): void;
   t: ReturnType<typeof useTranslations>["dashboard"]["trials"];
 }) {
+  const recruitingCount = trials.filter((trial) => trial.isRecruiting).length;
   return (
     <Card>
       <CardHeader className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
@@ -934,6 +944,15 @@ function FilterStep({
             )
               .replace("{shown}", String(trials.length))
               .replace("{total}", String(rawTrialsCount))}
+          </p>
+          <p className="font-medium text-emerald-700 text-xs">
+            {activeFilters.status === RECRUITING_FILTER_VALUE
+              ? (
+                  t?.filters.recruitingFocus ??
+                  "Focusing on {count} trials currently recruiting."
+                ).replace("{count}", String(recruitingCount))
+              : (t?.filters.recruitingDisabled ??
+                "Showing all statuses, including closed trials.")}
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -988,6 +1007,13 @@ function FilterStep({
               active={activeFilters.status === "all"}
               onClick={() => onFilterChange({ status: "all" })}
             />
+            <FilterChip
+              label={t?.filters.groups.recruiting ?? "Recruiting now"}
+              active={activeFilters.status === RECRUITING_FILTER_VALUE}
+              onClick={() =>
+                onFilterChange({ status: RECRUITING_FILTER_VALUE })
+              }
+            />
             {filters.statuses.map((status) => (
               <FilterChip
                 key={status}
@@ -999,9 +1025,17 @@ function FilterStep({
           </FilterGroup>
         </div>
 
+        <p className="text-[11px] text-muted-foreground">
+          {t?.filters.groups.statusHint ??
+            "Recruiting filter shows trials actively enrolling new participants first."}
+        </p>
+
         <div className="grid gap-4">
           {trials.map((trial) => {
             const isSelected = selectedTrialIds.has(trial.id);
+            const assessedRelative = trial.matchedAt
+              ? formatRelative(trial.matchedAt)
+              : null;
             return (
               <div
                 key={trial.id}
@@ -1025,16 +1059,36 @@ function FilterStep({
                     {trial.matchLevel ? (
                       <Badge variant="secondary">{trial.matchLevel}</Badge>
                     ) : null}
+                    <Badge
+                      variant={trial.isRecruiting ? "default" : "outline"}
+                      className={`capitalize ${
+                        trial.isRecruiting
+                          ? "bg-emerald-600 text-emerald-50"
+                          : ""
+                      }`}
+                    >
+                      {trial.status ??
+                        t?.filters.card.statusUnknown ??
+                        "Status unknown"}
+                    </Badge>
                   </div>
                   <p className="text-muted-foreground text-sm leading-relaxed">
-                    NCT {trial.nctId} &middot;{" "}
-                    {trial.status ??
-                      t?.filters.card.statusUnknown ??
-                      "Status unknown"}
+                    NCT {trial.nctId}
                     {trial.phase
                       ? ` · ${(t?.filters.card.phasePrefix ?? "Phase {phase}").replace("{phase}", String(trial.phase))}`
                       : ""}
+                    {assessedRelative
+                      ? ` · ${(t?.filters.card.lastAssessed ?? "Last assessed {time}").replace("{time}", assessedRelative)}`
+                      : ""}
                   </p>
+                  {trial.originHint ? (
+                    <p className="text-muted-foreground text-xs">
+                      {(t?.filters.card.origin ?? "Source: {origin}").replace(
+                        "{origin}",
+                        trial.originHint,
+                      )}
+                    </p>
+                  ) : null}
 
                   <div className="flex flex-wrap gap-2 text-muted-foreground text-xs">
                     <Badge variant="secondary" className="capitalize">
@@ -1175,6 +1229,9 @@ function ShareStep({
           <div className="grid gap-3">
             {shareableTrials.map((trial) => {
               const isSelected = selectedTrialIds.has(trial.id);
+              const assessedRelative = trial.matchedAt
+                ? formatRelative(trial.matchedAt)
+                : null;
               const checkboxId = `trial-share-${trial.id}`;
               const descriptionId = `trial-share-desc-${trial.id}`;
               return (
@@ -1204,11 +1261,38 @@ function ShareStep({
                       id={descriptionId}
                       className="text-muted-foreground text-xs"
                     >
-                      NCT {trial.nctId} &middot;{" "}
-                      {trial.status ??
-                        t?.filters.card.statusUnknown ??
-                        "Status unknown"}
+                      NCT {trial.nctId}
+                      {trial.location
+                        ? ` · ${trial.location}`
+                        : ` · ${t?.filters.card.remote ?? "Remote"}`}
+                      {assessedRelative
+                        ? ` · ${(t?.filters.card.lastAssessed ?? "Last assessed {time}").replace("{time}", assessedRelative)}`
+                        : ""}
                     </p>
+                    <div className="flex flex-wrap gap-2 text-[11px]">
+                      <Badge
+                        variant={trial.isRecruiting ? "default" : "outline"}
+                        className={
+                          trial.isRecruiting
+                            ? "bg-emerald-600 text-emerald-50"
+                            : ""
+                        }
+                      >
+                        {trial.status ??
+                          t?.filters.card.statusUnknown ??
+                          "Status unknown"}
+                      </Badge>
+                      <Badge variant="outline" className="capitalize">
+                        {trial.decision}
+                      </Badge>
+                      {trial.originHint ? (
+                        <Badge variant="outline">
+                          {(
+                            t?.filters.card.origin ?? "Source: {origin}"
+                          ).replace("{origin}", trial.originHint)}
+                        </Badge>
+                      ) : null}
+                    </div>
                     {trial.rationale ? (
                       <p className="text-muted-foreground text-xs leading-relaxed">
                         {trial.rationale}
@@ -1361,12 +1445,24 @@ function TrialDetailDialog({
         <ResponsiveDialogHeader>
           <ResponsiveDialogTitle className="flex items-center justify-between gap-4">
             <span>{detailT?.title ?? "Trial Details"}</span>
-            <Badge variant="secondary" className="capitalize">
-              {trial.source === "match"
-                ? (t?.eligibility.badge.recommendation ??
-                  "Polaris recommendation")
-                : (t?.eligibility.badge.research ?? "Deep research")}
-            </Badge>
+            <div className="flex flex-wrap gap-2">
+              <Badge variant="secondary" className="capitalize">
+                {trial.source === "match"
+                  ? (t?.eligibility.badge.recommendation ??
+                    "Polaris recommendation")
+                  : (t?.eligibility.badge.research ?? "Deep research")}
+              </Badge>
+              <Badge
+                variant={trial.isRecruiting ? "default" : "outline"}
+                className={
+                  trial.isRecruiting ? "bg-emerald-600 text-emerald-50" : ""
+                }
+              >
+                {trial.status ??
+                  detailT?.labels.notSpecified ??
+                  "Status unknown"}
+              </Badge>
+            </div>
           </ResponsiveDialogTitle>
         </ResponsiveDialogHeader>
 
@@ -1427,6 +1523,13 @@ function TrialDetailDialog({
                 <DetailRow
                   label={detailT?.labels.sponsor ?? "Sponsor"}
                   value={trial.sponsor}
+                />
+              ) : null}
+
+              {trial.originHint ? (
+                <DetailRow
+                  label={detailT?.labels.origin ?? "Matched via"}
+                  value={trial.originHint}
                 />
               ) : null}
 

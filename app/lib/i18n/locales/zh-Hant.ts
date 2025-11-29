@@ -1031,6 +1031,8 @@ export const zh_Hant: TranslationDictionary = {
         headerTitle: "篩選與入圍",
         subtextTemplate:
           "顯示 {total} 項配對中的 {shown} 項。選擇您希望包含在可分享摘要中的試驗。",
+        recruitingFocus: "聚焦於目前招募中的 {count} 個試驗。",
+        recruitingDisabled: "顯示所有狀態，包括已結束的試驗。",
         actions: {
           selectAllFiltered: "全選當前結果",
           clearSelection: "清除選擇",
@@ -1041,6 +1043,8 @@ export const zh_Hant: TranslationDictionary = {
           decision: "決策",
           status: "狀態",
           all: "全部",
+          recruiting: "招募中",
+          statusHint: "「招募中」篩選器會優先顯示仍接受新受試者的試驗。",
         },
         card: {
           sourceRecommendation: "智慧推薦",
@@ -1049,6 +1053,8 @@ export const zh_Hant: TranslationDictionary = {
           phasePrefix: "{phase}期",
           remote: "遠端",
           scoreLabel: "評分 {score}",
+          lastAssessed: "最近評估 {time}",
+          origin: "來源：{origin}",
           includeInSummary: "加入摘要",
           selected: "已選擇",
           addToSummary: "加入摘要",
@@ -1105,6 +1111,7 @@ export const zh_Hant: TranslationDictionary = {
           score: "評分",
           matchedOn: "配對時間",
           source: "來源",
+          origin: "配對來源",
           none: "無",
           notSpecified: "未指定",
         },

@@ -1120,6 +1120,9 @@ export const de: TranslationDictionary = {
         headerTitle: "Filtern & Auswahlliste",
         subtextTemplate:
           "Es werden {shown} von {total} Treffern angezeigt. Wählen Sie Studien aus, die Sie in Ihre teilbare Zusammenfassung aufnehmen möchten.",
+        recruitingFocus: "Fokus auf {count} aktuell rekrutierende Studien.",
+        recruitingDisabled:
+          "Alle Status inklusive abgeschlossener Studien werden angezeigt.",
         actions: {
           selectAllFiltered: "Alle gefilterten auswählen",
           clearSelection: "Auswahl aufheben",
@@ -1130,6 +1133,9 @@ export const de: TranslationDictionary = {
           decision: "Entscheidung",
           status: "Status",
           all: "Alle",
+          recruiting: "Aktiv rekrutierend",
+          statusHint:
+            "Der Filter „Rekrutierung“ zeigt zuerst Studien mit laufender Einschreibung.",
         },
         card: {
           sourceRecommendation: "Empfehlung",
@@ -1138,6 +1144,8 @@ export const de: TranslationDictionary = {
           phasePrefix: "Phase {phase}",
           remote: "Remote‑Teilnahme",
           scoreLabel: "Score {score}",
+          lastAssessed: "Zuletzt geprüft {time}",
+          origin: "Quelle: {origin}",
           includeInSummary: "In Zusammenfassung aufnehmen",
           selected: "Ausgewählt",
           addToSummary: "Zur Zusammenfassung hinzufügen",
@@ -1199,6 +1207,7 @@ export const de: TranslationDictionary = {
           score: "Score",
           matchedOn: "Zugeteilt am",
           source: "Quelle",
+          origin: "Abgleich über",
           none: "Keine",
           notSpecified: "Nicht angegeben",
         },

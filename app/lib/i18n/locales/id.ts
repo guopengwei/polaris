@@ -1064,6 +1064,9 @@ export const id: TranslationDictionary = {
         headerTitle: "Filter & buat daftar pendek",
         subtextTemplate:
           "Menampilkan {shown} dari {total} kecocokan. Pilih uji yang ingin Anda sertakan dalam ringkasan yang bisa dibagikan.",
+        recruitingFocus: "Fokus pada {count} uji klinis yang sedang merekrut.",
+        recruitingDisabled:
+          "Menampilkan semua status, termasuk uji yang sudah ditutup.",
         actions: {
           selectAllFiltered: "Pilih semua yang difilter",
           clearSelection: "Hapus pilihan",
@@ -1074,6 +1077,9 @@ export const id: TranslationDictionary = {
           decision: "Keputusan",
           status: "Status",
           all: "Semua",
+          recruiting: "Sedang merekrut",
+          statusHint:
+            "Filter perekrutan menampilkan uji yang masih menerima peserta terlebih dahulu.",
         },
         card: {
           sourceRecommendation: "Rekomendasi",
@@ -1082,6 +1088,8 @@ export const id: TranslationDictionary = {
           phasePrefix: "Fase {phase}",
           remote: "Jarak jauh",
           scoreLabel: "Skor {score}",
+          lastAssessed: "Terakhir dinilai {time}",
+          origin: "Sumber: {origin}",
           includeInSummary: "Sertakan dalam ringkasan",
           selected: "Dipilih",
           addToSummary: "Tambahkan ke ringkasan",
@@ -1141,6 +1149,7 @@ export const id: TranslationDictionary = {
           score: "Skor",
           matchedOn: "Tanggal kecocokan",
           source: "Sumber",
+          origin: "Dicocokkan melalui",
           none: "Tidak ada",
           notSpecified: "Tidak ditentukan",
         },

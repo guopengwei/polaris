@@ -1091,6 +1091,9 @@ export const ar: TranslationDictionary = {
         headerTitle: "تصفية وإنشاء قائمة مختصرة",
         subtextTemplate:
           "عرض {shown} من أصل {total} نتيجة. اختر التجارب التي تريد تضمينها في الملخص القابل للمشاركة.",
+        recruitingFocus:
+          "التركيز على {count} من التجارب التي تستقبل مشاركين حاليًا.",
+        recruitingDisabled: "عرض جميع الحالات، بما في ذلك التجارب المغلقة.",
         actions: {
           selectAllFiltered: "تحديد جميع النتائج المُصفّاة",
           clearSelection: "مسح التحديد",
@@ -1101,6 +1104,9 @@ export const ar: TranslationDictionary = {
           decision: "القرار",
           status: "الحالة",
           all: "الكل",
+          recruiting: "يستقبل مشاركين الآن",
+          statusHint:
+            "يعرض مرشح الاستقطاب التجارب التي تستقبل مشاركين جددًا أولًا.",
         },
         card: {
           sourceRecommendation: "توصية",
@@ -1109,6 +1115,8 @@ export const ar: TranslationDictionary = {
           phasePrefix: "المرحلة {phase}",
           remote: "عن بُعد",
           scoreLabel: "الدرجة {score}",
+          lastAssessed: "آخر تقييم {time}",
+          origin: "المصدر: {origin}",
           includeInSummary: "تضمين في الملخص",
           selected: "مُختارة",
           addToSummary: "إضافة إلى الملخص",
@@ -1168,6 +1176,7 @@ export const ar: TranslationDictionary = {
           score: "الدرجة",
           matchedOn: "تاريخ المطابقة",
           source: "المصدر",
+          origin: "تمت المطابقة عبر",
           none: "لا يوجد",
           notSpecified: "غير محدد",
         },
