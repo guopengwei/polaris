@@ -973,6 +973,18 @@ export type TranslationDictionary = {
         };
         statusUnknown: string;
       };
+      filterBar?: {
+        country: string;
+        decision: string;
+        phase: string;
+        copySelected: string; // Copy selected ({count})
+        showingTemplate: string; // Showing {count} recruiting trials
+      };
+      card?: {
+        matchedCriteria: string;
+        missingInfo: string;
+        moreTemplate: string; // +{count} more
+      };
       filters: {
         headerTitle: string;
         subtextTemplate: string; // Showing {shown} of {total} matches...
