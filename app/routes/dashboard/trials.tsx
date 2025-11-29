@@ -865,7 +865,7 @@ function TrialCard({
       <CardContent className="space-y-3 pt-0">
         <button
           type="button"
-          className="w-full text-left"
+          className="w-full overflow-hidden text-left"
           onClick={onViewDetails}
         >
           {/* Badges row: Decision, Score, Status */}
@@ -905,9 +905,13 @@ function TrialCard({
               <p className="font-medium text-muted-foreground text-xs uppercase tracking-wide">
                 {t?.card?.matchedCriteria ?? "Matched Criteria"}
               </p>
-              <div className="flex flex-wrap gap-1.5">
+              <div className="flex flex-wrap gap-1.5 overflow-hidden">
                 {trial.matchedCriteria.slice(0, 5).map((criterion) => (
-                  <Badge key={criterion} variant="outline" className="text-xs">
+                  <Badge
+                    key={criterion}
+                    variant="outline"
+                    className="h-auto whitespace-normal text-xs"
+                  >
                     {criterion}
                   </Badge>
                 ))}
@@ -929,12 +933,12 @@ function TrialCard({
               <p className="font-medium text-amber-700 text-xs uppercase tracking-wide dark:text-amber-400">
                 {t?.card?.missingInfo ?? "Missing Information"}
               </p>
-              <div className="flex flex-wrap gap-1.5">
+              <div className="flex flex-wrap gap-1.5 overflow-hidden">
                 {trial.missingInformation.slice(0, 4).map((info) => (
                   <Badge
                     key={info}
                     variant="outline"
-                    className="border-amber-200 bg-amber-50 text-amber-800 text-xs dark:border-amber-800 dark:bg-amber-950 dark:text-amber-200"
+                    className="h-auto whitespace-normal border-amber-200 bg-amber-50 text-amber-800 text-xs dark:border-amber-800 dark:bg-amber-950 dark:text-amber-200"
                   >
                     {info}
                   </Badge>
