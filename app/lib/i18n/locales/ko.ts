@@ -1058,6 +1058,9 @@ export const ko: TranslationDictionary = {
         headerTitle: "필터 및 선택",
         subtextTemplate:
           "총 {total}개 중 {shown}개 표시. 요약본에 포함할 임상 시험을 선택하세요.",
+        recruitingFocus:
+          "현재 모집 중인 {count}개의 임상시험에 집중하고 있습니다.",
+        recruitingDisabled: "종료된 시험을 포함하여 모든 상태를 표시합니다.",
         actions: {
           selectAllFiltered: "필터된 항목 전체 선택",
           clearSelection: "선택 해제",
@@ -1068,6 +1071,9 @@ export const ko: TranslationDictionary = {
           decision: "결정",
           status: "상태",
           all: "전체",
+          recruiting: "모집 중",
+          statusHint:
+            "모집 필터는 새 참가자를 받고 있는 시험을 우선 보여줍니다.",
         },
         card: {
           sourceRecommendation: "추천",
@@ -1076,6 +1082,8 @@ export const ko: TranslationDictionary = {
           phasePrefix: "{phase}상",
           remote: "원격",
           scoreLabel: "점수 {score}",
+          lastAssessed: "마지막 평가 {time}",
+          origin: "출처: {origin}",
           includeInSummary: "요약에 포함",
           selected: "선택됨",
           addToSummary: "요약에 추가",
@@ -1134,6 +1142,7 @@ export const ko: TranslationDictionary = {
           score: "점수",
           matchedOn: "매칭 일시",
           source: "출처",
+          origin: "매칭 경로",
           none: "없음",
           notSpecified: "명시되지 않음",
         },

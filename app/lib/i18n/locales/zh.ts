@@ -1044,6 +1044,8 @@ export const zh: TranslationDictionary = {
         headerTitle: "筛选和入围",
         subtextTemplate:
           "显示{shown}/{total}个匹配。选择要包含在可分享摘要中的试验。",
+        recruitingFocus: "专注于 {count} 个正在招募受试者的试验。",
+        recruitingDisabled: "显示所有状态，包括已关闭的试验。",
         actions: {
           selectAllFiltered: "选择所有筛选结果",
           clearSelection: "清除选择",
@@ -1054,6 +1056,8 @@ export const zh: TranslationDictionary = {
           decision: "决定",
           status: "状态",
           all: "全部",
+          recruiting: "正在招募",
+          statusHint: "“招募中”筛选器会优先显示仍在接受新受试者的试验。",
         },
         card: {
           sourceRecommendation: "推荐",
@@ -1062,6 +1066,8 @@ export const zh: TranslationDictionary = {
           phasePrefix: "第{phase}期",
           remote: "远程",
           scoreLabel: "分数{score}",
+          lastAssessed: "最近评估 {time}",
+          origin: "来源：{origin}",
           includeInSummary: "包含在摘要中",
           selected: "已选择",
           addToSummary: "添加到摘要",
@@ -1118,6 +1124,7 @@ export const zh: TranslationDictionary = {
           score: "分数",
           matchedOn: "匹配于",
           source: "来源",
+          origin: "匹配来源",
           none: "无",
           notSpecified: "未指定",
         },

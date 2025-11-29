@@ -1113,6 +1113,10 @@ export const fr: TranslationDictionary = {
         headerTitle: "Filtrer et affiner",
         subtextTemplate:
           "Affichage de {shown} correspondances sur {total}. Sélectionnez les essais que vous souhaitez inclure dans votre résumé partageable.",
+        recruitingFocus:
+          "Mise en avant de {count} essais en recrutement actif.",
+        recruitingDisabled:
+          "Affichage de tous les statuts, y compris les essais clos.",
         actions: {
           selectAllFiltered: "Tout sélectionner dans le filtre",
           clearSelection: "Effacer la sélection",
@@ -1123,6 +1127,9 @@ export const fr: TranslationDictionary = {
           decision: "Décision",
           status: "Statut",
           all: "Tous",
+          recruiting: "En recrutement",
+          statusHint:
+            "Le filtre « recrutement » affiche d’abord les essais qui acceptent encore des participants.",
         },
         card: {
           sourceRecommendation: "Recommandation",
@@ -1131,6 +1138,8 @@ export const fr: TranslationDictionary = {
           phasePrefix: "Phase {phase}",
           remote: "À distance",
           scoreLabel: "Score {score}",
+          lastAssessed: "Dernière évaluation {time}",
+          origin: "Source : {origin}",
           includeInSummary: "Inclure dans le résumé",
           selected: "Sélectionné",
           addToSummary: "Ajouter au résumé",
@@ -1191,6 +1200,7 @@ export const fr: TranslationDictionary = {
           score: "Score",
           matchedOn: "Correspondance le",
           source: "Source",
+          origin: "Mis en correspondance via",
           none: "Aucun",
           notSpecified: "Non précisé",
         },

@@ -975,6 +975,8 @@ export const th: TranslationDictionary = {
         headerTitle: "กรองและจัดทำรายการสั้น",
         subtextTemplate:
           "แสดง {shown} จาก {total} การทดลองที่พบ เลือกการทดลองที่คุณต้องการใส่ไว้ในสรุปเพื่อแบ่งปัน.",
+        recruitingFocus: "เน้น {count} การทดลองที่กำลังเปิดรับผู้เข้าร่วมอยู่ตอนนี้.",
+        recruitingDisabled: "แสดงทุกสถานะรวมถึงการทดลองที่ปิดแล้ว.",
         actions: {
           selectAllFiltered: "เลือกทั้งหมดที่ผ่านการกรอง",
           clearSelection: "ล้างการเลือก",
@@ -985,6 +987,8 @@ export const th: TranslationDictionary = {
           decision: "การตัดสินใจ",
           status: "สถานะ",
           all: "ทั้งหมด",
+          recruiting: "กำลังรับสมัคร",
+          statusHint: "ตัวกรองรับสมัครจะแสดงการทดลองที่ยังรับผู้เข้าร่วมก่อนเป็นอันดับแรก.",
         },
         card: {
           sourceRecommendation: "คำแนะนำ",
@@ -993,6 +997,8 @@ export const th: TranslationDictionary = {
           phasePrefix: "ระยะ {phase}",
           remote: "ทางไกล",
           scoreLabel: "คะแนน {score}",
+          lastAssessed: "ประเมินครั้งล่าสุด {time}",
+          origin: "แหล่งที่มา: {origin}",
           includeInSummary: "ใส่ในสรุป",
           selected: "เลือกแล้ว",
           addToSummary: "เพิ่มในสรุป",
@@ -1050,6 +1056,7 @@ export const th: TranslationDictionary = {
           score: "คะแนน",
           matchedOn: "จับคู่เมื่อ",
           source: "แหล่งข้อมูล",
+          origin: "จับคู่ผ่าน",
           none: "ไม่มี",
           notSpecified: "ไม่ระบุ",
         },

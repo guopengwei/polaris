@@ -143,6 +143,8 @@ describe("clinical trials service", () => {
         missingInformation: ["ECOG"],
         matchedAt: null,
         source: "match" as const,
+        isRecruiting: true,
+        originHint: null,
       },
       {
         id: "trial-2",
@@ -157,6 +159,8 @@ describe("clinical trials service", () => {
         missingInformation: [],
         matchedAt: null,
         source: "deep_research" as const,
+        isRecruiting: false,
+        originHint: "Deep research request",
       },
     ];
 

@@ -1099,6 +1099,9 @@ export const ja: TranslationDictionary = {
         headerTitle: "条件で絞り込み & 候補リスト作成",
         subtextTemplate:
           "{total} 件中 {shown} 件を表示中。共有サマリーに含めたい試験を選択してください。",
+        recruitingFocus: "{count} 件の募集中の治験にフォーカスしています。",
+        recruitingDisabled:
+          "募集終了の治験も含め、すべてのステータスを表示しています。",
         actions: {
           selectAllFiltered: "表示中の試験をすべて選択",
           clearSelection: "選択をクリア",
@@ -1109,6 +1112,9 @@ export const ja: TranslationDictionary = {
           decision: "判断",
           status: "ステータス",
           all: "すべて",
+          recruiting: "募集中",
+          statusHint:
+            "「募集中」フィルターは、参加者を受け付けている治験を優先して表示します。",
         },
         card: {
           sourceRecommendation: "推奨",
@@ -1117,6 +1123,8 @@ export const ja: TranslationDictionary = {
           phasePrefix: "第{phase}相",
           remote: "遠隔参加可",
           scoreLabel: "スコア {score}",
+          lastAssessed: "最終評価 {time}",
+          origin: "ソース: {origin}",
           includeInSummary: "サマリーに含める",
           selected: "選択済み",
           addToSummary: "サマリーに追加",
@@ -1176,6 +1184,7 @@ export const ja: TranslationDictionary = {
           score: "スコア",
           matchedOn: "マッチ日時",
           source: "情報源",
+          origin: "照合方法",
           none: "なし",
           notSpecified: "記載なし",
         },
