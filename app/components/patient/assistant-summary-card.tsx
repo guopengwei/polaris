@@ -2,6 +2,7 @@ import { formatDistanceToNowStrict, parseISO } from "date-fns";
 import { SparklesIcon } from "lucide-react";
 import type { ReactNode } from "react";
 
+import { useTranslations } from "~/lib/i18n/context";
 import { cn } from "~/lib/utils";
 
 type AssistantSummaryCardProps = {
@@ -34,11 +35,23 @@ export function AssistantSummaryCard({
   actions,
   className,
 }: AssistantSummaryCardProps) {
+  const assistantTranslations =
+    useTranslations().dashboard.assistant?.summaryCard ?? null;
+  const title = assistantTranslations?.title ?? "Assistant summary";
+  const onlineLabel = assistantTranslations?.online ?? "Online";
+  const idleLabel = assistantTranslations?.idle ?? "Idle";
+  const updatedTemplate =
+    assistantTranslations?.updated ?? "Updated {relative}";
+  const updatedFallback =
+    assistantTranslations?.updatedFallback ?? "Updated moments ago";
   const relative = updatedAt
     ? formatDistanceToNowStrict(parseAssistantDate(updatedAt), {
         addSuffix: true,
       })
     : null;
+  const updatedText = relative
+    ? updatedTemplate.replace("{relative}", relative)
+    : updatedFallback;
 
   return (
     <div
@@ -56,7 +69,7 @@ export function AssistantSummaryCard({
         <div className="flex-1 space-y-2">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <p className="font-semibold text-xs uppercase tracking-wide">
-              Assistant summary
+              {title}
             </p>
             <span
               className={cn(
@@ -75,7 +88,7 @@ export function AssistantSummaryCard({
                 )}
                 aria-hidden
               />
-              {assistantActive ? "Online" : "Idle"}
+              {assistantActive ? onlineLabel : idleLabel}
             </span>
           </div>
 
@@ -85,7 +98,7 @@ export function AssistantSummaryCard({
 
       <div className="flex flex-wrap items-center justify-between gap-3 text-xs">
         <span className="text-slate-600 dark:text-slate-300/80">
-          {relative ? `Updated ${relative}` : "Updated moments ago"}
+          {updatedText}
         </span>
         {meta && meta.length > 0 ? (
           <div className="flex flex-wrap gap-4">

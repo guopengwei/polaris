@@ -104,23 +104,34 @@ export async function getSupportPatientSummary({
       .where(eq(documents.patientId, patientId))
       .orderBy(desc(documents.uploadedAt), desc(documents.createdAt))
       .limit(4),
-    db
-      .select({
-        id: todo.id,
-        title: todo.title,
-        dueDate: todo.dueDate,
-        priority: todo.priority,
-      })
-      .from(todo)
-      .where(
-        and(
-          eq(todo.patientId, patientId),
-          isNull(todo.deletedAt),
-          eq(todo.completed, false),
-        ),
-      )
-      .orderBy(desc(todo.priority), ascNullable(todo.dueDate))
-      .limit(5),
+    (() => {
+      const prioritySortExpr = sql<number>`
+        CASE ${todo.priority}
+          WHEN 'urgent' THEN 4
+          WHEN 'high' THEN 3
+          WHEN 'normal' THEN 2
+          WHEN 'low' THEN 1
+          ELSE 0
+        END
+      `;
+      return db
+        .select({
+          id: todo.id,
+          title: todo.title,
+          dueDate: todo.dueDate,
+          priority: todo.priority,
+        })
+        .from(todo)
+        .where(
+          and(
+            eq(todo.patientId, patientId),
+            isNull(todo.deletedAt),
+            eq(todo.completed, false),
+          ),
+        )
+        .orderBy(desc(prioritySortExpr), ascNullable(todo.dueDate))
+        .limit(5);
+    })(),
     caregiverId
       ? db
           .select({

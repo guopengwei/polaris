@@ -16,12 +16,24 @@ import { Textarea } from "~/components/ui/textarea";
 import { useTranslations } from "~/lib/i18n/context";
 import { todoSchema } from "~/lib/validations/todo";
 
+interface PatientOption {
+  id: string;
+  name: string;
+}
+
 interface TodoFormProps {
   patientId: string;
+  patientOptions?: PatientOption[];
+  isPatient: boolean;
   actionData?: SubmissionResult<string[]> | undefined;
 }
 
-export function TodoForm({ patientId, actionData }: TodoFormProps) {
+export function TodoForm({
+  patientId,
+  patientOptions,
+  isPatient,
+  actionData,
+}: TodoFormProps) {
   const {
     todos: { form: t, filters },
   } = useTranslations();
@@ -56,10 +68,41 @@ export function TodoForm({ patientId, actionData }: TodoFormProps) {
         {...getInputProps(intent, { type: "hidden" })}
         defaultValue="create"
       />
-      <input
-        {...getInputProps(patientIdField, { type: "hidden" })}
-        defaultValue={patientId}
-      />
+      {isPatient ? (
+        <input
+          {...getInputProps(patientIdField, { type: "hidden" })}
+          defaultValue={patientId}
+        />
+      ) : (
+        <div className="space-y-2">
+          <Label htmlFor={patientIdField.id}>Patient</Label>
+          <Select
+            name={patientIdField.name}
+            defaultValue={
+              (typeof patientIdField.initialValue === "string" &&
+                patientIdField.initialValue) ||
+              patientOptions?.at(0)?.id
+            }
+            disabled={!patientOptions?.length}
+          >
+            <SelectTrigger>
+              <SelectValue placeholder="Select patient" />
+            </SelectTrigger>
+            <SelectContent>
+              {patientOptions?.map((option) => (
+                <SelectItem key={option.id} value={option.id}>
+                  {option.name}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+          {fields.patientId?.errors && (
+            <p className="text-destructive text-xs" role="alert">
+              {fields.patientId.errors.join(", ")}
+            </p>
+          )}
+        </div>
+      )}
 
       <div className="space-y-2">
         <Label htmlFor={title.id}>{t.taskTitle}</Label>

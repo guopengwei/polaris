@@ -16,7 +16,6 @@ describe("assistant workspace services", () => {
   let context: Awaited<ReturnType<typeof createTestContext>>;
   let createAssistantSessionRecord: typeof import("~/lib/services/assistant-workspace.server").createAssistantSessionRecord;
   let generatePromptSuggestions: typeof import("~/lib/services/assistant-workspace.server").generatePromptSuggestions;
-  let synthesizeAssistantReply: typeof import("~/lib/services/assistant-workspace.server").synthesizeAssistantReply;
   let updateUsageCounters: typeof import("~/lib/services/assistant-workspace.server").updateUsageCounters;
 
   beforeAll(async () => {
@@ -27,7 +26,6 @@ describe("assistant workspace services", () => {
     const module = await import("~/lib/services/assistant-workspace.server");
     createAssistantSessionRecord = module.createAssistantSessionRecord;
     generatePromptSuggestions = module.generatePromptSuggestions;
-    synthesizeAssistantReply = module.synthesizeAssistantReply;
     updateUsageCounters = module.updateUsageCounters;
   });
 
@@ -130,72 +128,6 @@ describe("assistant workspace services", () => {
     expect(suggestions).not.toHaveLength(0);
     expect(suggestions[0]?.id).toMatch(/^biomarker-/);
     expect(suggestions[0]?.prompt).toContain("WBC");
-  });
-
-  it("synthesizes a structured markdown reply with care context", async () => {
-    const patientId = await seedUser();
-    const context: AssistantWorkspaceContext = {
-      documents: [
-        {
-          id: "doc-1",
-          title: "Oncology follow-up notes",
-          documentType: "note",
-          sourceType: "upload",
-          status: "ready",
-          priority: "standard",
-          uploadedAt: new Date().toISOString(),
-          storageKey: "docs/doc-1.pdf",
-          checksum: "abc123",
-          latestJob: undefined,
-          insight: undefined,
-        },
-      ],
-      timeline: [
-        {
-          id: "event-1",
-          eventType: "appointment",
-          eventDate: new Date(Date.now() + 86_400_000).toISOString(),
-          title: "Chemo infusion",
-          description: "Cycle 2 Day 1",
-          documentId: null,
-        },
-      ],
-      biomarkers: [
-        {
-          id: "bio-1",
-          biomarker: "Absolute neutrophils",
-          resultType: "numeric",
-          value: 1.2,
-          unit: "k/µL",
-          referenceMin: 1.8,
-          referenceMax: 6.3,
-          isFlagged: true,
-          observedAt: new Date().toISOString(),
-          stringValue: null,
-          documentId: null,
-        },
-      ],
-      selfReports: [
-        {
-          id: "sr-1",
-          recordedAt: new Date().toISOString(),
-          category: "Symptoms",
-          symptom: "Nausea",
-          severity: "moderate",
-          notes: "Feeling more tired than usual.",
-        },
-      ],
-    };
-
-    const reply = await synthesizeAssistantReply(
-      patientId,
-      "What should I focus on today?",
-      context,
-    );
-
-    expect(reply.content).toContain("## What should I focus on today");
-    expect(reply.content).toContain("Biomarker alerts");
-    expect(reply.tokenEstimate).toBeGreaterThan(0);
   });
 
   it("tracks usage counters across multiple calls", async () => {

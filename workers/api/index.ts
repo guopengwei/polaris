@@ -28,15 +28,18 @@ import {
   enqueueDocumentMessage,
 } from "@workers/shared/queues";
 import { type RouteContext, Router } from "@workers/shared/router";
-import { and, desc, eq } from "drizzle-orm";
+import { and, desc, eq, inArray } from "drizzle-orm";
 import { z } from "zod";
 import {
   aiTasks,
   documentInsights,
   documentProcessingJobs,
   documents,
+  patientProfiles,
 } from "~/lib/database/schema";
 import { resolveGeminiIngestStrategy } from "~/lib/documents/ingest-strategy";
+import { DEFAULT_LANGUAGE, isLanguageCode } from "~/lib/i18n/config";
+import type { LanguageCode } from "~/lib/i18n/types";
 import { createPaymentBatchForCampaign } from "~/lib/services/payment-batches.server";
 
 export type ApiWorkerEnv = Env & {
@@ -99,6 +102,22 @@ function resolveAuthToken(request: Request): string | null {
 
   const apiKey = request.headers.get("x-api-key");
   return apiKey?.trim() || null;
+}
+
+async function resolvePatientLanguage(
+  db: ReturnType<typeof getWorkerDb>,
+  patientId: string,
+): Promise<LanguageCode> {
+  const [profile] = await db
+    .select({ preferredLanguage: patientProfiles.preferredLanguage })
+    .from(patientProfiles)
+    .where(eq(patientProfiles.patientId, patientId))
+    .limit(1);
+  const stored = profile?.preferredLanguage;
+  if (stored && isLanguageCode(stored)) {
+    return stored;
+  }
+  return DEFAULT_LANGUAGE;
 }
 
 const authMiddleware: Middleware<ApiWorkerEnv> = async (context, next) => {
@@ -529,17 +548,41 @@ async function handleAggregateAssistant(context: ApiContext) {
     });
   }
 
+  const db = getWorkerDb(context.env);
+
+  let documentIds = payload.documentIds;
+  if (documentIds.length > 0) {
+    const ownedDocuments = await db
+      .select({ id: documents.id })
+      .from(documents)
+      .where(
+        and(
+          eq(documents.patientId, payload.patientId),
+          inArray(documents.id, documentIds),
+        ),
+      );
+    if (ownedDocuments.length !== documentIds.length) {
+      throw new HttpError(404, "Document not found", {
+        code: "document_mismatch",
+        expose: true,
+      });
+    }
+    const ownedIds = new Set(ownedDocuments.map((doc) => doc.id));
+    documentIds = documentIds.filter((id) => ownedIds.has(id));
+  }
+
+  const language = await resolvePatientLanguage(db, payload.patientId);
+
   context.logger.info("Received AI aggregate request", {
     traceId: context.traceId,
     patientId: payload.patientId,
     taskType: payload.taskType,
     priority: payload.priority,
-    documentCount: payload.documentIds.length,
+    documentCount: documentIds.length,
     hasMetadata: Boolean(payload.metadata),
     idempotencyKey: payload.idempotencyKey,
   });
 
-  const db = getWorkerDb(context.env);
   const now = new Date();
   const taskId = crypto.randomUUID();
 
@@ -553,7 +596,7 @@ async function handleAggregateAssistant(context: ApiContext) {
     lastError: null,
     idempotencyKey: payload.idempotencyKey ?? null,
     payload: JSON.stringify({
-      documentIds: payload.documentIds,
+      documentIds,
       metadata: payload.metadata ?? {},
     }),
     traceId: context.traceId,
@@ -610,8 +653,8 @@ async function handleAggregateAssistant(context: ApiContext) {
     taskType: payload.taskType,
     priority: payload.priority,
     traceId: context.traceId,
-    documentIds: payload.documentIds,
-    language: "en", // Default to English for API worker
+    documentIds,
+    language,
     payload: {
       metadata: payload.metadata ?? {},
     },

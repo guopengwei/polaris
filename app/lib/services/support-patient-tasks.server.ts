@@ -312,6 +312,7 @@ async function resequenceColumn(
   const rows = await db
     .select({
       id: todo.id,
+      currentPosition: todo.position,
     })
     .from(todo)
     .where(
@@ -334,8 +335,15 @@ async function resequenceColumn(
     filtered.splice(insertIndex, 0, movingTaskId);
   }
 
+  const positionMap = new Map(rows.map((row) => [row.id, row.currentPosition]));
+
   let position = 1;
   for (const id of filtered) {
+    const existingPosition = positionMap.get(id) ?? null;
+    if (existingPosition !== null && existingPosition === position) {
+      position += 1;
+      continue;
+    }
     await db
       .update(todo)
       .set({ position, updatedAt: new Date() })

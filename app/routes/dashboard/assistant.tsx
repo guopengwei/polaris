@@ -226,6 +226,10 @@ export default function AssistantWorkspaceRoute({
   if (!t) {
     throw new Error("Assistant translations not found");
   }
+  const uiStrings = t.ui ?? null;
+  const quickPromptsLabel = uiStrings?.quickPrompts ?? "Quick Prompts";
+  const thinkingLabel = uiStrings?.thinking ?? "Thinking...";
+  const sendLabel = uiStrings?.send ?? "Send message";
   const navigate = useNavigate();
   const layoutData =
     useRouteLoaderData<DashboardLayoutLoaderData>("routes/dashboard/layout") ??
@@ -541,7 +545,7 @@ export default function AssistantWorkspaceRoute({
                               <span className="size-2 animate-bounce rounded-full bg-sky-500" />
                             </div>
                             <span className="font-medium text-sm">
-                              Thinking...
+                              {thinkingLabel}
                             </span>
                           </div>
                         </MessageContent>
@@ -559,7 +563,7 @@ export default function AssistantWorkspaceRoute({
             <div className="border-slate-100 border-t bg-gradient-to-r from-slate-50 to-white px-6 py-4 dark:border-slate-800 dark:from-slate-900 dark:to-slate-900/50">
               <p className="mb-3 flex items-center gap-2 font-semibold text-[0.65rem] text-muted-foreground uppercase tracking-[0.2em]">
                 <SparklesIcon className="size-3" />
-                Quick Prompts
+                {quickPromptsLabel}
               </p>
               <Suggestions className="mt-3">
                 {topSuggestions.map((suggestion) => (
@@ -607,7 +611,7 @@ export default function AssistantWorkspaceRoute({
                 disabled={!safeInput.trim() || isStreaming}
                 className="h-14 w-14 shrink-0 rounded-2xl bg-gradient-to-br from-sky-500 to-indigo-600 text-white shadow-md transition-all hover:scale-105 hover:shadow-lg disabled:opacity-50 disabled:hover:scale-100"
               >
-                <span className="sr-only">Send message</span>
+                <span className="sr-only">{sendLabel}</span>
                 <svg
                   className="mx-auto size-5"
                   fill="none"
@@ -615,7 +619,7 @@ export default function AssistantWorkspaceRoute({
                   stroke="currentColor"
                   aria-hidden="true"
                 >
-                  <title>Send</title>
+                  <title>{sendLabel}</title>
                   <path
                     strokeLinecap="round"
                     strokeLinejoin="round"

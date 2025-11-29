@@ -16,7 +16,7 @@ import {
   assertAiQueueMessage,
 } from "@workers/shared/queues";
 import { type RouteContext, Router } from "@workers/shared/router";
-import { eq, inArray, sql } from "drizzle-orm";
+import { and, eq, inArray, sql } from "drizzle-orm";
 import {
   aiTaskOutputs,
   aiTasks,
@@ -131,6 +131,7 @@ async function markTaskFailure(
 
 async function loadDocumentContext(
   env: AiWorkerEnv,
+  patientId: string,
   documentIds: readonly string[],
 ): Promise<DocumentPromptContext[]> {
   if (documentIds.length === 0) {
@@ -147,7 +148,12 @@ async function loadDocumentContext(
       updatedAt: documents.updatedAt,
     })
     .from(documents)
-    .where(inArray(documents.id, documentIds as string[]));
+    .where(
+      and(
+        eq(documents.patientId, patientId),
+        inArray(documents.id, documentIds as string[]),
+      ),
+    );
 
   const insights = await db
     .select({
@@ -304,7 +310,11 @@ async function processAiMessage(
   try {
     const adapter = await createGeminiAdapter(env, logger);
     const documentIds = message.documentIds ?? [];
-    const context = await loadDocumentContext(env, documentIds);
+    const context = await loadDocumentContext(
+      env,
+      message.patientId,
+      documentIds,
+    );
     const prompt = buildSummaryPrompt(message.patientId, context, message);
 
     const result = await adapter.generateText({

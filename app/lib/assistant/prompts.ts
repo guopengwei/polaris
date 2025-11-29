@@ -130,7 +130,7 @@ const MULTILINGUAL_PROMPTS: MultilingualPrompts = {
     languageInstruction: "الرجاء الرد باللغة العربية.",
     pleaseRespondIn: "الرجاء الرد باللغة العربية.",
     educationalDisclaimer:
-      "هذه المعلومات لأغراض تعليمية فقط ولا تح replace المشورة الطبية المهنية.",
+      "هذه المعلومات لأغراض تعليمية فقط ولا تحل محل المشورة الطبية المهنية.",
     consultProviderDisclaimer:
       "استشر دائماً مقدم الرعاية الصحية الخاص بك لاتخاذ القرارات الطبية.",
   },
@@ -351,6 +351,7 @@ export function buildRoleAwareWelcomeMessage(
 ): string {
   const template = getPromptTemplate(role, language);
   const langPrompts = getMultilingualPrompts(language);
+  // Always use English format for dates to maintain consistency
   const dateStr = date.toLocaleDateString("en-US", {
     month: "short",
     day: "numeric",
@@ -398,6 +399,12 @@ export function buildRoleAwareSystemPrompt(
 
     prompt += `\n- You have been granted access to view this patient's health data
 - Always refer to them by name when discussing their care`;
+  }
+
+  if (template.disclaimers.length > 0) {
+    prompt += `\n\nSafety reminders:\n${template.disclaimers
+      .map((entry) => `- ${entry}`)
+      .join("\n")}`;
   }
 
   return prompt;

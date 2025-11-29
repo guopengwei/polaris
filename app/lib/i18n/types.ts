@@ -211,6 +211,18 @@ export type TranslationDictionary = {
           biomarkerInsights: string;
         };
       };
+      summaryCard?: {
+        title: string;
+        online: string;
+        idle: string;
+        updated: string; // Updated {relative}
+        updatedFallback: string;
+      };
+      ui?: {
+        quickPrompts: string;
+        thinking: string;
+        send: string;
+      };
     };
   };
   landing: LandingCopy;
@@ -631,6 +643,18 @@ export type TranslationDictionary = {
           healthSummaries: string;
           biomarkerInsights: string;
         };
+      };
+      summaryCard?: {
+        title: string;
+        online: string;
+        idle: string;
+        updated: string; // Updated {relative}
+        updatedFallback: string;
+      };
+      ui?: {
+        quickPrompts: string;
+        thinking: string;
+        send: string;
       };
     };
     messages?: {

@@ -1,5 +1,5 @@
 import type { Env } from "@workers/shared/bindings";
-import { and, eq, gt, isNull, lte, sql } from "drizzle-orm";
+import { and, eq, gt, inArray, isNull, lte, sql } from "drizzle-orm";
 
 import { db } from "~/lib/database/db.server";
 import {
@@ -50,7 +50,7 @@ async function wasReminderSent(
       and(
         sql`json_extract(${emailNotifications.data}, '$.todoId') = ${todoId}`,
         eq(emailNotifications.template, template),
-        eq(emailNotifications.status, "sent"),
+        inArray(emailNotifications.status, ["pending", "sent"]),
       ),
     )
     .limit(1);
