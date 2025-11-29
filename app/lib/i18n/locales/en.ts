@@ -1040,6 +1040,52 @@ export const en: TranslationDictionary = {
       pageTitle: "Clinical Trial Discovery",
       pageDescriptionTemplate:
         "{name}, these matches blend Polaris recommendations with deep research. Walk through eligibility, apply filters, and create a summary you can share confidently.",
+      matching: {
+        title: "Trial Matching Engine",
+        statusLabels: {
+          pending: "Pending",
+          queued: "Queued",
+          processing: "Processing",
+          completed: "Completed",
+          failed: "Failed",
+          idle: "Matching not started",
+        },
+        descriptions: {
+          recently: "recently",
+          completed: "Last completed {time}.",
+          failed: "Last attempt {time} failed.",
+          failedWithError: "Last attempt {time} failed: {error}",
+          processing:
+            "Matching is in progress—this may take a couple of minutes.",
+          queued: "Waiting for the queue to run the latest matching request.",
+          idle: "Run trial matching to generate clinical trial recommendations.",
+        },
+        matches: {
+          singular: "{count} trial saved from the last run.",
+          plural: "{count} trials saved from the last run.",
+          none: "No trials saved yet.",
+        },
+        updatedLabel: "Updated {time}",
+        assessment: {
+          label: "Assessment depth",
+          descriptionTemplate:
+            "We'll deeply review the first {limit} trials (up to {max}). {hint}",
+          selectAria: "Assessment depth selector",
+          placeholder: "Select depth",
+          optionTemplate: "Top {count} trials",
+          hints: {
+            fastest: "Fastest run (~15s).",
+            balanced: "Balanced depth (~30-45s).",
+            deeper: "Deeper review (~1 min).",
+            thorough: "Thorough review (~2+ min).",
+          },
+        },
+        buttons: {
+          running: "Matching in progress...",
+          rerun: "Re-run matching",
+          start: "Start matching",
+        },
+      },
       empty: {
         title: "Finding Your Trial Matches",
         description:

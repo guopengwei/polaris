@@ -992,6 +992,51 @@ export const zh: TranslationDictionary = {
       pageTitle: "临床试验发现",
       pageDescriptionTemplate:
         "{name}，这些匹配结合了Polaris推荐和深度研究。审查资格，应用筛选器，并创建可自信分享的摘要。",
+      matching: {
+        title: "临床试验匹配引擎",
+        statusLabels: {
+          pending: "待处理",
+          queued: "排队中",
+          processing: "处理中",
+          completed: "已完成",
+          failed: "失败",
+          idle: "尚未开始匹配",
+        },
+        descriptions: {
+          recently: "最近",
+          completed: "最近一次运行已于 {time} 完成。",
+          failed: "最近一次尝试（{time}）失败。",
+          failedWithError: "最近一次尝试（{time}）失败：{error}",
+          processing: "正在运行匹配，可能需要几分钟。",
+          queued: "正在等待队列执行最新的匹配请求。",
+          idle: "启动临床试验匹配以生成推荐结果。",
+        },
+        matches: {
+          singular: "最近一次运行保存了 {count} 项试验。",
+          plural: "最近一次运行保存了 {count} 项试验。",
+          none: "尚未保存任何试验。",
+        },
+        updatedLabel: "更新于 {time}",
+        assessment: {
+          label: "评估深度",
+          descriptionTemplate:
+            "我们将重点评估前 {limit} 项试验（最多 {max} 项）。{hint}",
+          selectAria: "评估深度选择器",
+          placeholder: "选择深度",
+          optionTemplate: "前 {count} 项试验",
+          hints: {
+            fastest: "最快运行（约 15 秒）。",
+            balanced: "平衡深度（约 30-45 秒）。",
+            deeper: "更深入的审查（约 1 分钟）。",
+            thorough: "全面审查（约 2 分钟以上）。",
+          },
+        },
+        buttons: {
+          running: "正在匹配…",
+          rerun: "重新运行匹配",
+          start: "开始匹配",
+        },
+      },
       empty: {
         title: "正在寻找您的试验匹配",
         description:

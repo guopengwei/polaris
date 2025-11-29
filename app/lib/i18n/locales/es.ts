@@ -1058,6 +1058,53 @@ export const es: TranslationDictionary = {
       pageTitle: "Descubrimiento de ensayos clínicos",
       pageDescriptionTemplate:
         "{name}, estas coincidencias combinan recomendaciones de Polaris con investigación profunda. Revisa la elegibilidad, aplica filtros y crea un resumen que puedes compartir con confianza.",
+      matching: {
+        title: "Motor de coincidencias de ensayos",
+        statusLabels: {
+          pending: "Pendiente",
+          queued: "En cola",
+          processing: "Procesando",
+          completed: "Completado",
+          failed: "Error",
+          idle: "Emparejamiento no iniciado",
+        },
+        descriptions: {
+          recently: "hace poco",
+          completed: "Última ejecución completada {time}.",
+          failed: "El último intento {time} falló.",
+          failedWithError: "El último intento {time} falló: {error}",
+          processing:
+            "El emparejamiento está en curso; puede tardar unos minutos.",
+          queued:
+            "Esperando a que la cola ejecute la solicitud de emparejamiento más reciente.",
+          idle: "Ejecuta el emparejamiento de ensayos para generar recomendaciones.",
+        },
+        matches: {
+          singular: "{count} ensayo guardado de la última ejecución.",
+          plural: "{count} ensayos guardados de la última ejecución.",
+          none: "Aún no se han guardado ensayos.",
+        },
+        updatedLabel: "Actualizado {time}",
+        assessment: {
+          label: "Profundidad del análisis",
+          descriptionTemplate:
+            "Revisaremos en profundidad los primeros {limit} ensayos (hasta {max}). {hint}",
+          selectAria: "Selector de profundidad de análisis",
+          placeholder: "Selecciona profundidad",
+          optionTemplate: "Primeros {count} ensayos",
+          hints: {
+            fastest: "Ejecución más rápida (~15 s).",
+            balanced: "Profundidad equilibrada (~30-45 s).",
+            deeper: "Revisión más profunda (~1 min).",
+            thorough: "Revisión exhaustiva (~2+ min).",
+          },
+        },
+        buttons: {
+          running: "Emparejamiento en curso...",
+          rerun: "Volver a ejecutar",
+          start: "Iniciar emparejamiento",
+        },
+      },
       empty: {
         title: "Encontrando tus coincidencias de ensayos",
         description:

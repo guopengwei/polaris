@@ -1046,6 +1046,53 @@ export const ja: TranslationDictionary = {
       pageTitle: "臨床試験の探索",
       pageDescriptionTemplate:
         "{name} さんのために、Polaris の推奨と深いリサーチを組み合わせた候補をまとめました。適格性を確認し、条件で絞り込み、医師やご家族と自信を持って共有できるサマリーを作成しましょう。",
+      matching: {
+        title: "治験マッチングエンジン",
+        statusLabels: {
+          pending: "保留中",
+          queued: "待機中",
+          processing: "処理中",
+          completed: "完了",
+          failed: "失敗",
+          idle: "マッチングは未開始",
+        },
+        descriptions: {
+          recently: "最近",
+          completed: "直近の実行は {time} に完了しました。",
+          failed: "直近の試行（{time}）は失敗しました。",
+          failedWithError: "直近の試行（{time}）は失敗しました: {error}",
+          processing:
+            "マッチングを実行しています。完了まで数分かかる場合があります。",
+          queued:
+            "最新のマッチング要求がキューで処理されるのを待機しています。",
+          idle: "治験マッチングを実行して推奨候補を生成してください。",
+        },
+        matches: {
+          singular: "最新の実行で {count} 件の試験が保存されました。",
+          plural: "最新の実行で {count} 件の試験が保存されました。",
+          none: "まだ保存された試験はありません。",
+        },
+        updatedLabel: "更新 {time}",
+        assessment: {
+          label: "評価の深さ",
+          descriptionTemplate:
+            "上位 {limit} 件の試験（最大 {max} 件）を重点的に確認します。{hint}",
+          selectAria: "評価の深さセレクター",
+          placeholder: "深さを選択",
+          optionTemplate: "上位 {count} 件の試験",
+          hints: {
+            fastest: "最速の実行 (~15 秒)。",
+            balanced: "バランスの取れた深さ (~30〜45 秒)。",
+            deeper: "より詳細なレビュー (~1 分)。",
+            thorough: "徹底的なレビュー (~2+ 分)。",
+          },
+        },
+        buttons: {
+          running: "マッチングを実行中...",
+          rerun: "マッチングを再実行",
+          start: "マッチングを開始",
+        },
+      },
       empty: {
         title: "あなたに合う試験を探しています",
         description:

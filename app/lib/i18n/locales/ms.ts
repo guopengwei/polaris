@@ -986,6 +986,53 @@ export const ms: TranslationDictionary = {
       pageTitle: "Pencarian Ujian Klinikal",
       pageDescriptionTemplate:
         "{name}, padanan ini menggabungkan cadangan Polaris dengan penyelidikan mendalam. Semak kelayakan, gunakan penapis, dan cipta ringkasan yang boleh anda kongsi dengan yakin.",
+      matching: {
+        title: "Enjin padanan ujian klinikal",
+        statusLabels: {
+          pending: "Tertunda",
+          queued: "Dalam giliran",
+          processing: "Sedang diproses",
+          completed: "Selesai",
+          failed: "Gagal",
+          idle: "Padanan belum bermula",
+        },
+        descriptions: {
+          recently: "baru-baru ini",
+          completed: "Larian terakhir selesai {time}.",
+          failed: "Cubaan terakhir {time} gagal.",
+          failedWithError: "Cubaan terakhir {time} gagal: {error}",
+          processing:
+            "Padanan sedang berjalan—mungkin mengambil masa beberapa minit.",
+          queued:
+            "Menunggu giliran untuk menjalankan permintaan padanan terkini.",
+          idle: "Jalankan padanan ujian klinikal untuk menjana cadangan.",
+        },
+        matches: {
+          singular: "{count} ujian disimpan daripada larian terakhir.",
+          plural: "{count} ujian disimpan daripada larian terakhir.",
+          none: "Belum ada ujian disimpan.",
+        },
+        updatedLabel: "Dikemas kini {time}",
+        assessment: {
+          label: "Kedalaman penilaian",
+          descriptionTemplate:
+            "Kami akan menilai {limit} ujian teratas secara mendalam (sehingga {max}). {hint}",
+          selectAria: "Pemilih kedalaman penilaian",
+          placeholder: "Pilih kedalaman",
+          optionTemplate: "Top {count} ujian",
+          hints: {
+            fastest: "Larian terpantas (~15s).",
+            balanced: "Kedalaman seimbang (~30-45s).",
+            deeper: "Semakan lebih mendalam (~1 min).",
+            thorough: "Semakan menyeluruh (~2+ min).",
+          },
+        },
+        buttons: {
+          running: "Padanan sedang berjalan...",
+          rerun: "Jalankan semula padanan",
+          start: "Mulakan padanan",
+        },
+      },
       empty: {
         title: "Mencari Padanan Ujian Anda",
         description:
