@@ -185,9 +185,13 @@ function TrialOverviewPanel({
               <h3 className="font-semibold text-base">
                 {detailT?.sections.criteria ?? "Matched Criteria"}
               </h3>
-              <div className="flex flex-wrap gap-2">
+              <div className="flex flex-col gap-2">
                 {trial.matchedCriteria.map((criterion) => (
-                  <Badge key={criterion} variant="outline">
+                  <Badge
+                    key={criterion}
+                    variant="outline"
+                    className="shrink whitespace-normal text-left"
+                  >
                     {criterion}
                   </Badge>
                 ))}
@@ -203,12 +207,12 @@ function TrialOverviewPanel({
               <h3 className="font-semibold text-base">
                 {detailT?.sections.missingInfo ?? "Missing Information"}
               </h3>
-              <div className="flex flex-wrap gap-2">
+              <div className="flex flex-col gap-2">
                 {trial.missingInformation.map((info) => (
                   <Badge
                     key={info}
                     variant="outline"
-                    className="bg-amber-50 dark:bg-amber-950"
+                    className="shrink whitespace-normal bg-amber-50 text-left dark:bg-amber-950"
                   >
                     {info}
                   </Badge>
