@@ -1137,6 +1137,18 @@ export const en: TranslationDictionary = {
         },
         statusUnknown: "Status unknown",
       },
+      filterBar: {
+        country: "Country",
+        decision: "Decision",
+        phase: "Phase",
+        copySelected: "Copy selected ({count})",
+        showingTemplate: "Showing {count} recruiting trials",
+      },
+      card: {
+        matchedCriteria: "Matched Criteria",
+        missingInfo: "Missing Information",
+        moreTemplate: "+{count} more",
+      },
       filters: {
         headerTitle: "Filter & Shortlist",
         subtextTemplate:
