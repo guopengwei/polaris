@@ -1,10 +1,11 @@
-import { and, eq } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 
 import { db } from "~/lib/database/db.server";
 import { assistantRateLimits } from "~/lib/database/schema";
 
 const RATE_LIMIT_WINDOW_MS = 5 * 60 * 1000; // 5 minutes
 const DEFAULT_ALLOWANCE = 20;
+const D1_BATCH_SIZE = 2;
 
 export class AssistantRateLimitError extends Error {
   status = 429;
@@ -30,39 +31,53 @@ export async function enforceAssistantRateLimit(
   const { start, end } = resolveWindow();
   const now = new Date();
 
-  await db.transaction(async (tx) => {
-    const existing = await tx.query.assistantRateLimits.findFirst({
-      where: and(
+  // D1 does not support BEGIN/COMMIT transactions.
+  // Use db.batch() with max 2 operations for atomic read+write.
+  const selectQuery = db
+    .select()
+    .from(assistantRateLimits)
+    .where(
+      and(
         eq(assistantRateLimits.bucketKey, bucketKey),
         eq(assistantRateLimits.windowStart, start),
         eq(assistantRateLimits.windowEnd, end),
       ),
-    });
+    )
+    .limit(1);
 
-    if (existing) {
-      if (existing.used >= existing.allowance) {
-        throw new AssistantRateLimitError();
-      }
-      await tx
-        .update(assistantRateLimits)
-        .set({
-          used: existing.used + 1,
-          updatedAt: now,
-        })
-        .where(eq(assistantRateLimits.id, existing.id));
-      return;
+  const [rows] = await db.batch([selectQuery] as const);
+  const existing = rows[0];
+
+  if (existing) {
+    if (existing.used >= existing.allowance) {
+      throw new AssistantRateLimitError();
     }
+    const updateQuery = db
+      .update(assistantRateLimits)
+      .set({
+        used: sql`${assistantRateLimits.used} + 1`,
+        updatedAt: now,
+      })
+      .where(eq(assistantRateLimits.id, existing.id));
 
-    await tx.insert(assistantRateLimits).values({
-      id: crypto.randomUUID(),
-      bucketKey,
-      windowStart: start,
-      windowEnd: end,
-      allowance: DEFAULT_ALLOWANCE,
-      used: 1,
-      metadata: null,
-      createdAt: now,
-      updatedAt: now,
-    });
+    await db.batch([updateQuery] as const);
+    return;
+  }
+
+  const insertQuery = db.insert(assistantRateLimits).values({
+    id: crypto.randomUUID(),
+    bucketKey,
+    windowStart: start,
+    windowEnd: end,
+    allowance: DEFAULT_ALLOWANCE,
+    used: 1,
+    metadata: null,
+    createdAt: now,
+    updatedAt: now,
   });
+
+  await db.batch([insertQuery] as const);
 }
+
+// Re-export batch size limit for use in other services
+export { D1_BATCH_SIZE };

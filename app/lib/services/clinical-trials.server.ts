@@ -76,6 +76,19 @@ export async function getPatientTrialMatches(
   ]).sort((a, b) => (b.rankingScore ?? 0) - (a.rankingScore ?? 0));
 }
 
+export async function getPatientTrialDetail(
+  patientId: string,
+  nctId: string,
+): Promise<TrialMatch | null> {
+  const trials = await getPatientTrialMatches(patientId);
+  const normalizedNctId = nctId.trim().toUpperCase();
+  return (
+    trials.find(
+      (trial) => trial.nctId.trim().toUpperCase() === normalizedNctId,
+    ) ?? null
+  );
+}
+
 export function computeTrialEligibilityStats(
   trials: TrialMatch[],
 ): TrialEligibilityStats {
