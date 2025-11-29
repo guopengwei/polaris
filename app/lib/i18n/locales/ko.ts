@@ -1005,6 +1005,53 @@ export const ko: TranslationDictionary = {
       pageTitle: "임상 시험 탐색",
       pageDescriptionTemplate:
         "{name}님, Polaris의 추천과 심층 분석이 결합된 맞춤형 임상 시험입니다. 적합성을 확인하고 필터를 적용하여, 의료진과 상의할 수 있는 요약본을 만들어보세요.",
+      matching: {
+        title: "임상시험 매칭 엔진",
+        statusLabels: {
+          pending: "대기 중",
+          queued: "대기열 대기",
+          processing: "처리 중",
+          completed: "완료",
+          failed: "실패",
+          idle: "매칭 미시작",
+        },
+        descriptions: {
+          recently: "최근",
+          completed: "가장 최근 실행이 {time}에 완료되었습니다.",
+          failed: "가장 최근 시도({time})가 실패했습니다.",
+          failedWithError: "가장 최근 시도({time})가 실패했습니다: {error}",
+          processing:
+            "매칭을 수행하는 중입니다. 완료까지 몇 분이 걸릴 수 있습니다.",
+          queued:
+            "대기열에서 최신 매칭 요청을 실행할 때까지 기다리고 있습니다.",
+          idle: "임상시험 매칭을 실행해 추천 결과를 생성하세요.",
+        },
+        matches: {
+          singular: "가장 최근 실행에서 {count}건의 시험이 저장되었습니다.",
+          plural: "가장 최근 실행에서 {count}건의 시험이 저장되었습니다.",
+          none: "아직 저장된 시험이 없습니다.",
+        },
+        updatedLabel: "{time} 업데이트",
+        assessment: {
+          label: "평가 깊이",
+          descriptionTemplate:
+            "최대 {max}건까지 상위 {limit}건의 시험을 집중 검토합니다. {hint}",
+          selectAria: "평가 깊이 선택기",
+          placeholder: "깊이 선택",
+          optionTemplate: "상위 {count}건의 시험",
+          hints: {
+            fastest: "가장 빠른 실행 (~15초).",
+            balanced: "균형 잡힌 깊이 (~30~45초).",
+            deeper: "좀 더 심층 검토 (~1분).",
+            thorough: "철저한 검토 (~2분 이상).",
+          },
+        },
+        buttons: {
+          running: "매칭 진행 중...",
+          rerun: "매칭 다시 실행",
+          start: "매칭 시작",
+        },
+      },
       empty: {
         title: "임상 시험 찾는 중",
         description:

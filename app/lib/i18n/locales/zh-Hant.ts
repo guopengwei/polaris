@@ -979,6 +979,51 @@ export const zh_Hant: TranslationDictionary = {
       pageTitle: "臨床試驗發現",
       pageDescriptionTemplate:
         "{name}，這些配對結果結合了 Polaris 的智慧推薦與深度研究。您可以查看資格條件，應用篩選，並生成可安心分享的摘要。",
+      matching: {
+        title: "臨床試驗配對引擎",
+        statusLabels: {
+          pending: "待處理",
+          queued: "排隊中",
+          processing: "處理中",
+          completed: "已完成",
+          failed: "失敗",
+          idle: "尚未開始配對",
+        },
+        descriptions: {
+          recently: "最近",
+          completed: "最近一次執行已於 {time} 完成。",
+          failed: "最近一次嘗試（{time}）失敗。",
+          failedWithError: "最近一次嘗試（{time}）失敗：{error}",
+          processing: "正在執行配對，可能需要幾分鐘。",
+          queued: "正等待佇列處理最新的配對請求。",
+          idle: "啟動臨床試驗配對以產生推薦結果。",
+        },
+        matches: {
+          singular: "最近一次執行儲存了 {count} 個試驗。",
+          plural: "最近一次執行儲存了 {count} 個試驗。",
+          none: "尚未儲存任何試驗。",
+        },
+        updatedLabel: "更新於 {time}",
+        assessment: {
+          label: "評估深度",
+          descriptionTemplate:
+            "我們會優先評估前 {limit} 個試驗（最多 {max} 個）。{hint}",
+          selectAria: "評估深度選擇器",
+          placeholder: "選擇深度",
+          optionTemplate: "前 {count} 個試驗",
+          hints: {
+            fastest: "最快執行（約 15 秒）。",
+            balanced: "平衡深度（約 30-45 秒）。",
+            deeper: "更深入的檢視（約 1 分鐘）。",
+            thorough: "完整檢視（約 2 分鐘以上）。",
+          },
+        },
+        buttons: {
+          running: "正在配對…",
+          rerun: "重新執行配對",
+          start: "開始配對",
+        },
+      },
       empty: {
         title: "正在為您尋找符合的臨床試驗",
         description:

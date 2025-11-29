@@ -1029,8 +1029,11 @@ Assess eligibility and return ONLY a JSON object:
     if (term) {
       url.searchParams.set("query.term", term);
     }
-    for (const status of STATUS_FILTER_PARAMS) {
-      url.searchParams.append("filter.overallStatus", status);
+    if (STATUS_FILTER_PARAMS.length > 0) {
+      url.searchParams.set(
+        "filter.overallStatus",
+        STATUS_FILTER_PARAMS.join(","),
+      );
     }
     return url.toString();
   }

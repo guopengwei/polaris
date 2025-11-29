@@ -48,7 +48,8 @@ import {
 } from "~/components/ui/select";
 import { Separator } from "~/components/ui/separator";
 import { isPatientRole } from "~/lib/constants/roles";
-import { useTranslations } from "~/lib/i18n/context";
+import { DEFAULT_LANGUAGE, isLanguageCode } from "~/lib/i18n/config";
+import { useI18n, useTranslations } from "~/lib/i18n/context";
 import {
   buildTrialShareSummary,
   computeTrialEligibilityStats,
@@ -101,11 +102,18 @@ const ASSISTANT_ROUTE_ID = "routes/dashboard/layout";
 const TRIALS_ROUTE = "/dashboard/trials" as const;
 const ASSESSMENT_LIMIT_OPTIONS = [1, 2, 3, 5, 8, 10, 15, 20, 25] as const;
 const ASSESSMENT_SPEED_HINTS = [
-  { max: 2, text: "Fastest run (~15s)." },
-  { max: 5, text: "Balanced depth (~30-45s)." },
-  { max: 10, text: "Deeper review (~1 min)." },
-  { max: Number.POSITIVE_INFINITY, text: "Thorough review (~2+ min)." },
+  { max: 2, key: "fastest" },
+  { max: 5, key: "balanced" },
+  { max: 10, key: "deeper" },
+  { max: Number.POSITIVE_INFINITY, key: "thorough" },
 ] as const;
+type AssessmentHintKey = (typeof ASSESSMENT_SPEED_HINTS)[number]["key"];
+const DEFAULT_ASSESSMENT_HINTS: Record<AssessmentHintKey, string> = {
+  fastest: "Fastest run (~15s).",
+  balanced: "Balanced depth (~30-45s).",
+  deeper: "Deeper review (~1 min).",
+  thorough: "Thorough review (~2+ min).",
+};
 
 const RECRUITING_FILTER_VALUE = "open";
 
@@ -129,12 +137,44 @@ const WIZARD_STEPS = [
   },
 ] as const;
 
-const JOB_STATUS_LABELS: Record<TrialMatchingJobSummary["status"], string> = {
+const DEFAULT_JOB_STATUS_LABELS: Record<
+  TrialMatchingJobSummary["status"] | "idle",
+  string
+> = {
   pending: "Pending",
   queued: "Queued",
   processing: "Processing",
   completed: "Completed",
   failed: "Failed",
+  idle: "Matching not started",
+};
+const DEFAULT_MATCHING_DESCRIPTIONS = {
+  recently: "recently",
+  completed: "Last completed {time}.",
+  failed: "Last attempt {time} failed.",
+  failedWithError: "Last attempt {time} failed: {error}",
+  processing: "Matching is in progress—this may take a couple of minutes.",
+  queued: "Waiting for the queue to run the latest matching request.",
+  idle: "Run trial matching to generate clinical trial recommendations.",
+};
+const DEFAULT_MATCHING_MATCHES = {
+  singular: "{count} trial saved from the last run.",
+  plural: "{count} trials saved from the last run.",
+  none: "No trials saved yet.",
+};
+const DEFAULT_MATCHING_UPDATED_LABEL = "Updated {time}";
+const DEFAULT_ASSESSMENT_COPY = {
+  label: "Assessment depth",
+  descriptionTemplate:
+    "We'll deeply review the first {limit} trials (up to {max}). {hint}",
+  selectAria: "Assessment depth selector",
+  placeholder: "Select depth",
+  optionTemplate: "Top {count} trials",
+};
+const DEFAULT_BUTTON_COPY = {
+  running: "Matching in progress...",
+  rerun: "Re-run matching",
+  start: "Start matching",
 };
 
 export const meta: MetaFunction = () => [{ title: "Clinical Trial Discovery" }];
@@ -206,6 +246,11 @@ export async function action({
   }
   const formData = await request.formData();
   const intent = formData.get("_intent");
+  const languageInput = formData.get("language");
+  const language =
+    typeof languageInput === "string" && isLanguageCode(languageInput)
+      ? languageInput
+      : DEFAULT_LANGUAGE;
 
   if (intent === "share-summary") {
     const selectedIds = formData.getAll("trialId").flatMap((value) =>
@@ -268,6 +313,7 @@ export async function action({
         patientId: user.id,
         requestedBy: user.id,
         assessmentLimit,
+        language,
       });
       return data({ success: true, jobId });
     } catch (error) {
@@ -297,6 +343,35 @@ export default function TrialsRoute({
 }) {
   const { trials, stats, filters, patient, job } = loaderData;
   const t = useTrialsTranslations();
+  const { language } = useI18n();
+  const matchingCopy = t.matching;
+  const statusLabels = {
+    ...DEFAULT_JOB_STATUS_LABELS,
+    ...(matchingCopy?.statusLabels ?? {}),
+  };
+  const descriptionCopy = {
+    ...DEFAULT_MATCHING_DESCRIPTIONS,
+    ...(matchingCopy?.descriptions ?? {}),
+  };
+  const matchesCopy = {
+    ...DEFAULT_MATCHING_MATCHES,
+    ...(matchingCopy?.matches ?? {}),
+  };
+  const assessmentCopy = {
+    ...DEFAULT_ASSESSMENT_COPY,
+    ...(matchingCopy?.assessment ?? {}),
+  };
+  const assessmentHints: Record<AssessmentHintKey, string> = {
+    ...DEFAULT_ASSESSMENT_HINTS,
+    ...(matchingCopy?.assessment?.hints ?? {}),
+  };
+  const buttonCopy = {
+    ...DEFAULT_BUTTON_COPY,
+    ...(matchingCopy?.buttons ?? {}),
+  };
+  const updatedLabelTemplate =
+    matchingCopy?.updatedLabel ?? DEFAULT_MATCHING_UPDATED_LABEL;
+  const matchingCardTitle = matchingCopy?.title ?? "Trial Matching Engine";
   const layoutData =
     useRouteLoaderData<DashboardLayoutLoaderData>(ASSISTANT_ROUTE_ID) ?? null;
   const preferredName =
@@ -483,27 +558,42 @@ export default function TrialsRoute({
 
   const isJobRunning = job?.status === "queued" || job?.status === "processing";
   const jobStatusLabel = job
-    ? JOB_STATUS_LABELS[job.status]
-    : "Matching not started";
+    ? statusLabels[job.status]
+    : (statusLabels.idle ?? "Matching not started");
   const jobTimingSource =
     job?.completedAt ?? job?.updatedAt ?? job?.createdAt ?? null;
   const jobTiming = jobTimingSource ? formatRelative(jobTimingSource) : null;
+  const relativeTime = jobTiming ?? descriptionCopy.recently;
   const jobDescription = job
     ? job.status === "completed"
-      ? `Last completed ${jobTiming ?? "recently"}.`
+      ? formatTemplate(descriptionCopy.completed, { time: relativeTime })
       : job.status === "failed"
-        ? `Last attempt ${jobTiming ?? "recently"} failed${
-            job.lastError ? `: ${job.lastError}` : "."
-          }`
+        ? job.lastError
+          ? formatTemplate(descriptionCopy.failedWithError, {
+              time: relativeTime,
+              error: job.lastError,
+            })
+          : formatTemplate(descriptionCopy.failed, { time: relativeTime })
         : job.status === "processing"
-          ? "Matching is in progress—this may take a couple of minutes."
-          : "Waiting for the queue to run the latest matching request."
-    : "Run trial matching to generate clinical trial recommendations.";
+          ? descriptionCopy.processing
+          : descriptionCopy.queued
+    : descriptionCopy.idle;
   const jobMatchesDescription =
     job && job.matchCount > 0
-      ? `${job.matchCount} trial${job.matchCount === 1 ? "" : "s"} saved from the last run.`
-      : "No trials saved yet.";
+      ? formatTemplate(
+          job.matchCount === 1 ? matchesCopy.singular : matchesCopy.plural,
+          { count: String(job.matchCount) },
+        )
+      : matchesCopy.none;
   const matchingButtonDisabled = isMatchSubmitting || isJobRunning;
+  const assessmentDescription = formatTemplate(
+    assessmentCopy.descriptionTemplate,
+    {
+      limit: String(assessmentLimit),
+      max: String(MAX_TRIAL_ASSESSMENT_LIMIT),
+      hint: getAssessmentHint(assessmentLimit, assessmentHints),
+    },
+  );
 
   const matchingCard = (
     <Card className="border-primary/40 bg-primary/5">
@@ -511,7 +601,7 @@ export default function TrialsRoute({
         <div className="space-y-1">
           <CardTitle className="flex items-center gap-2 text-lg">
             <SparklesIcon className="size-5 text-primary" aria-hidden />
-            Trial Matching Engine
+            {matchingCardTitle}
           </CardTitle>
           <p className="text-muted-foreground text-sm leading-relaxed">
             {jobDescription}
@@ -525,15 +615,21 @@ export default function TrialsRoute({
         <div className="text-muted-foreground text-sm">
           <p>{jobMatchesDescription}</p>
           {jobTiming ? (
-            <p className="text-xs">{`Updated ${jobTiming}`}</p>
+            <p className="text-xs">
+              {formatTemplate(updatedLabelTemplate, {
+                time: jobTiming,
+              })}
+            </p>
           ) : null}
         </div>
         <div className="flex flex-col gap-3 md:items-end">
           <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-4">
             <div className="space-y-1 text-sm">
-              <p className="font-medium text-foreground">Assessment depth</p>
+              <p className="font-medium text-foreground">
+                {assessmentCopy.label}
+              </p>
               <p className="text-muted-foreground text-xs">
-                {`We'll deeply review the first ${assessmentLimit} trials (up to ${MAX_TRIAL_ASSESSMENT_LIMIT}). ${getAssessmentHint(assessmentLimit)}`}
+                {assessmentDescription}
               </p>
             </div>
             <Select
@@ -543,14 +639,16 @@ export default function TrialsRoute({
             >
               <SelectTrigger
                 className="w-[170px]"
-                aria-label="Assessment depth selector"
+                aria-label={assessmentCopy.selectAria}
               >
-                <SelectValue placeholder="Select depth" />
+                <SelectValue placeholder={assessmentCopy.placeholder} />
               </SelectTrigger>
               <SelectContent>
                 {ASSESSMENT_LIMIT_OPTIONS.map((option) => (
                   <SelectItem key={option} value={String(option)}>
-                    {`Top ${option} trials`}
+                    {formatTemplate(assessmentCopy.optionTemplate, {
+                      count: String(option),
+                    })}
                   </SelectItem>
                 ))}
               </SelectContent>
@@ -563,16 +661,17 @@ export default function TrialsRoute({
               name="assessmentLimit"
               value={assessmentLimit}
             />
+            <input type="hidden" name="language" value={language} />
             <Button
               type="submit"
               disabled={matchingButtonDisabled}
               aria-busy={isMatchSubmitting}
             >
               {isJobRunning
-                ? "Matching in progress..."
+                ? buttonCopy.running
                 : job
-                  ? "Re-run matching"
-                  : "Start matching"}
+                  ? buttonCopy.rerun
+                  : buttonCopy.start}
             </Button>
           </matchFetcher.Form>
         </div>
@@ -1418,9 +1517,28 @@ function formatRelative(input: string) {
   }
 }
 
-function getAssessmentHint(limit: number): string {
+function getAssessmentHint(
+  limit: number,
+  hints: Record<AssessmentHintKey, string>,
+): string {
   const hint = ASSESSMENT_SPEED_HINTS.find(({ max }) => limit <= max);
-  return hint?.text ?? "";
+  if (!hint) {
+    return "";
+  }
+  return hints[hint.key] ?? DEFAULT_ASSESSMENT_HINTS[hint.key];
+}
+
+function formatTemplate(
+  template: string | undefined,
+  replacements: Record<string, string>,
+): string {
+  if (!template) {
+    return "";
+  }
+  return Object.entries(replacements).reduce((acc, [key, value]) => {
+    const pattern = new RegExp(`\\{${key}\\}`, "g");
+    return acc.replace(pattern, value);
+  }, template);
 }
 
 function TrialDetailDialog({

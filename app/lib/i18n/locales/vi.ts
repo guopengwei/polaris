@@ -1054,6 +1054,51 @@ export const vi: TranslationDictionary = {
       pageTitle: "Khám phá thử nghiệm lâm sàng",
       pageDescriptionTemplate:
         "{name}, các kết quả này kết hợp đề xuất từ Polaris với nghiên cứu chuyên sâu. Xem xét tính đủ điều kiện, áp dụng bộ lọc và tạo tóm tắt để chia sẻ một cách tự tin.",
+      matching: {
+        title: "Công cụ ghép thử nghiệm lâm sàng",
+        statusLabels: {
+          pending: "Đang chờ",
+          queued: "Trong hàng đợi",
+          processing: "Đang xử lý",
+          completed: "Hoàn tất",
+          failed: "Thất bại",
+          idle: "Chưa khởi chạy",
+        },
+        descriptions: {
+          recently: "gần đây",
+          completed: "Lần chạy gần nhất hoàn tất {time}.",
+          failed: "Lần thử gần nhất ({time}) thất bại.",
+          failedWithError: "Lần thử gần nhất ({time}) thất bại: {error}",
+          processing: "Hệ thống đang ghép thử nghiệm — có thể mất vài phút.",
+          queued: "Đang chờ hàng đợi xử lý yêu cầu ghép mới nhất.",
+          idle: "Hãy chạy ghép thử nghiệm để tạo gợi ý phù hợp.",
+        },
+        matches: {
+          singular: "{count} thử nghiệm được lưu từ lần chạy gần nhất.",
+          plural: "{count} thử nghiệm được lưu từ lần chạy gần nhất.",
+          none: "Chưa có thử nghiệm nào được lưu.",
+        },
+        updatedLabel: "Cập nhật {time}",
+        assessment: {
+          label: "Mức độ đánh giá",
+          descriptionTemplate:
+            "Chúng tôi sẽ đánh giá kỹ {limit} thử nghiệm đầu tiên (tối đa {max}). {hint}",
+          selectAria: "Bộ chọn mức độ đánh giá",
+          placeholder: "Chọn mức độ",
+          optionTemplate: "Top {count} thử nghiệm",
+          hints: {
+            fastest: "Nhanh nhất (~15s).",
+            balanced: "Cân bằng (~30-45s).",
+            deeper: "Sâu hơn (~1 phút).",
+            thorough: "Toàn diện (~2+ phút).",
+          },
+        },
+        buttons: {
+          running: "Đang ghép...",
+          rerun: "Chạy lại ghép",
+          start: "Bắt đầu ghép",
+        },
+      },
       empty: {
         title: "Đang tìm kiếm thử nghiệm phù hợp",
         description:

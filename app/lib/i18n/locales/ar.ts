@@ -1036,6 +1036,51 @@ export const ar: TranslationDictionary = {
       pageTitle: "اكتشاف التجارب السريرية",
       pageDescriptionTemplate:
         "{name}، تجمع هذه النتائج بين توصيات Polaris وبحث سريري متعمّق. مرَّ على معايير الأهلية، طبّق عوامل التصفية، وأنشئ ملخصًا يمكنك مشاركته بثقة.",
+      matching: {
+        title: "محرك مطابقة التجارب السريرية",
+        statusLabels: {
+          pending: "قيد الانتظار",
+          queued: "في قائمة الانتظار",
+          processing: "قيد المعالجة",
+          completed: "مكتمل",
+          failed: "فشل",
+          idle: "لم تبدأ المطابقة بعد",
+        },
+        descriptions: {
+          recently: "مؤخرًا",
+          completed: "اكتملت آخر عملية في {time}.",
+          failed: "فشلت آخر محاولة في {time}.",
+          failedWithError: "فشلت آخر محاولة في {time}: {error}",
+          processing: "تجري عملية المطابقة الآن وقد تستغرق بضع دقائق.",
+          queued: "ننتظر أن تعالج قائمة الانتظار طلب المطابقة الأحدث.",
+          idle: "ابدأ مطابقة التجارب السريرية للحصول على توصيات.",
+        },
+        matches: {
+          singular: "{count} تجربة محفوظة من آخر عملية.",
+          plural: "{count} تجربة محفوظة من آخر عملية.",
+          none: "لا توجد تجارب محفوظة بعد.",
+        },
+        updatedLabel: "تم التحديث في {time}",
+        assessment: {
+          label: "عمق التقييم",
+          descriptionTemplate:
+            "سنراجع بعمق أول {limit} تجربة (حتى {max}). {hint}",
+          selectAria: "مُحدد عمق التقييم",
+          placeholder: "اختر العمق",
+          optionTemplate: "أفضل {count} تجربة",
+          hints: {
+            fastest: "أسرع تشغيل (~15 ثانية).",
+            balanced: "عمق متوازن (~30-45 ثانية).",
+            deeper: "مراجعة أعمق (~دقيقة واحدة).",
+            thorough: "مراجعة شاملة (~أكثر من دقيقتين).",
+          },
+        },
+        buttons: {
+          running: "المطابقة قيد التنفيذ...",
+          rerun: "إعادة تشغيل المطابقة",
+          start: "ابدأ المطابقة",
+        },
+      },
       empty: {
         title: "نجِد التجارب المناسبة لحالتك",
         description:

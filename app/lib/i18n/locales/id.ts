@@ -1009,6 +1009,52 @@ export const id: TranslationDictionary = {
       pageTitle: "Penemuan Uji Klinis",
       pageDescriptionTemplate:
         "{name}, kecocokan ini menggabungkan rekomendasi Polaris dengan riset mendalam. Telusuri kelayakan, terapkan filter, dan buat ringkasan yang dapat Anda bagikan dengan percaya diri.",
+      matching: {
+        title: "Mesin pencocokan uji klinis",
+        statusLabels: {
+          pending: "Menunggu",
+          queued: "Dalam antrean",
+          processing: "Sedang diproses",
+          completed: "Selesai",
+          failed: "Gagal",
+          idle: "Pencocokan belum dimulai",
+        },
+        descriptions: {
+          recently: "baru-baru ini",
+          completed: "Terakhir selesai {time}.",
+          failed: "Percobaan terakhir {time} gagal.",
+          failedWithError: "Percobaan terakhir {time} gagal: {error}",
+          processing:
+            "Pencocokan sedang berjalan—mungkin membutuhkan beberapa menit.",
+          queued: "Menunggu antrean menjalankan permintaan pencocokan terbaru.",
+          idle: "Jalankan pencocokan uji klinis untuk menghasilkan rekomendasi.",
+        },
+        matches: {
+          singular: "{count} uji coba disimpan dari proses terakhir.",
+          plural: "{count} uji coba disimpan dari proses terakhir.",
+          none: "Belum ada uji coba yang disimpan.",
+        },
+        updatedLabel: "Diperbarui {time}",
+        assessment: {
+          label: "Kedalaman penilaian",
+          descriptionTemplate:
+            "Kami akan meninjau mendalam {limit} uji coba pertama (maksimal {max}). {hint}",
+          selectAria: "Pemilih kedalaman penilaian",
+          placeholder: "Pilih kedalaman",
+          optionTemplate: "Top {count} uji coba",
+          hints: {
+            fastest: "Putaran tercepat (~15 dtk).",
+            balanced: "Kedalaman seimbang (~30-45 dtk).",
+            deeper: "Tinjauan lebih mendalam (~1 mnt).",
+            thorough: "Tinjauan menyeluruh (~2+ mnt).",
+          },
+        },
+        buttons: {
+          running: "Pencocokan sedang berjalan...",
+          rerun: "Jalankan ulang pencocokan",
+          start: "Mulai pencocokan",
+        },
+      },
       empty: {
         title: "Mencari kecocokan uji klinis Anda",
         description:

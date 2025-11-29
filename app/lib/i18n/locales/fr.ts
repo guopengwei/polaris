@@ -1058,6 +1058,53 @@ export const fr: TranslationDictionary = {
       pageTitle: "Découverte d’essais cliniques",
       pageDescriptionTemplate:
         "{name}, ces correspondances combinent les recommandations de Polaris avec une recherche approfondie. Parcourez les critères d’éligibilité, appliquez des filtres et créez un résumé à partager en toute confiance.",
+      matching: {
+        title: "Moteur d’appariement des essais",
+        statusLabels: {
+          pending: "En attente",
+          queued: "En file",
+          processing: "En cours",
+          completed: "Terminé",
+          failed: "Échec",
+          idle: "Appariement non démarré",
+        },
+        descriptions: {
+          recently: "récemment",
+          completed: "Dernière exécution terminée {time}.",
+          failed: "La dernière tentative {time} a échoué.",
+          failedWithError: "La dernière tentative {time} a échoué : {error}",
+          processing:
+            "Appariement en cours — cela peut prendre quelques minutes.",
+          queued:
+            "En attente dans la file pour lancer la demande d’appariement la plus récente.",
+          idle: "Lancez l’appariement d’essais pour générer des recommandations.",
+        },
+        matches: {
+          singular: "{count} essai enregistré lors de la dernière exécution.",
+          plural: "{count} essais enregistrés lors de la dernière exécution.",
+          none: "Aucun essai enregistré pour le moment.",
+        },
+        updatedLabel: "Mis à jour {time}",
+        assessment: {
+          label: "Profondeur d’analyse",
+          descriptionTemplate:
+            "Nous examinerons en détail les {limit} premiers essais (jusqu’à {max}). {hint}",
+          selectAria: "Sélecteur de profondeur d’analyse",
+          placeholder: "Choisir la profondeur",
+          optionTemplate: "Top {count} essais",
+          hints: {
+            fastest: "Exécution la plus rapide (~15 s).",
+            balanced: "Profondeur équilibrée (~30-45 s).",
+            deeper: "Analyse plus poussée (~1 min).",
+            thorough: "Analyse approfondie (~2+ min).",
+          },
+        },
+        buttons: {
+          running: "Appariement en cours...",
+          rerun: "Relancer l’appariement",
+          start: "Lancer l’appariement",
+        },
+      },
       empty: {
         title: "Recherche de vos essais cliniques",
         description:

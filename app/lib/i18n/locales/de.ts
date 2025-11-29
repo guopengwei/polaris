@@ -1065,6 +1065,52 @@ export const de: TranslationDictionary = {
       pageTitle: "Entdeckung klinischer Studien",
       pageDescriptionTemplate:
         "{name}, diese Treffer verbinden Polaris‑Empfehlungen mit gründlicher Recherche. Gehen Sie die Einschlusskriterien durch, wenden Sie Filter an und erstellen Sie eine Zusammenfassung, die Sie vertrauensvoll teilen können.",
+      matching: {
+        title: "Matching-Engine für Studien",
+        statusLabels: {
+          pending: "Ausstehend",
+          queued: "In Warteschlange",
+          processing: "In Bearbeitung",
+          completed: "Abgeschlossen",
+          failed: "Fehlgeschlagen",
+          idle: "Matching noch nicht gestartet",
+        },
+        descriptions: {
+          recently: "kürzlich",
+          completed: "Zuletzt abgeschlossen {time}.",
+          failed: "Der letzte Versuch {time} ist fehlgeschlagen.",
+          failedWithError:
+            "Der letzte Versuch {time} ist fehlgeschlagen: {error}",
+          processing: "Matching läuft – das kann ein paar Minuten dauern.",
+          queued: "Wartet in der Queue auf die aktuellste Matching-Anfrage.",
+          idle: "Starten Sie das Studien-Matching, um Empfehlungen zu erhalten.",
+        },
+        matches: {
+          singular: "{count} Studie aus dem letzten Lauf gespeichert.",
+          plural: "{count} Studien aus dem letzten Lauf gespeichert.",
+          none: "Noch keine Studien gespeichert.",
+        },
+        updatedLabel: "Aktualisiert {time}",
+        assessment: {
+          label: "Bewertungstiefe",
+          descriptionTemplate:
+            "Wir prüfen die ersten {limit} Studien im Detail (bis zu {max}). {hint}",
+          selectAria: "Auswahl der Bewertungstiefe",
+          placeholder: "Tiefe wählen",
+          optionTemplate: "Top {count} Studien",
+          hints: {
+            fastest: "Schnellster Durchlauf (~15 s).",
+            balanced: "Ausgewogene Tiefe (~30–45 s).",
+            deeper: "Gründlichere Prüfung (~1 Min.).",
+            thorough: "Umfassende Prüfung (~2+ Min.).",
+          },
+        },
+        buttons: {
+          running: "Matching läuft...",
+          rerun: "Matching erneut starten",
+          start: "Matching starten",
+        },
+      },
       empty: {
         title: "Wir suchen passende Studien für Sie",
         description:

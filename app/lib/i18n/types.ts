@@ -899,6 +899,45 @@ export type TranslationDictionary = {
       breadcrumb: string;
       pageTitle: string;
       pageDescriptionTemplate: string; // {name}
+      matching?: {
+        title: string;
+        statusLabels: {
+          pending: string;
+          queued: string;
+          processing: string;
+          completed: string;
+          failed: string;
+          idle: string;
+        };
+        descriptions: {
+          recently: string;
+          completed: string; // {time}
+          failed: string; // {time}
+          failedWithError: string; // {time}, {error}
+          processing: string;
+          queued: string;
+          idle: string;
+        };
+        matches: {
+          singular: string; // {count}
+          plural: string; // {count}
+          none: string;
+        };
+        updatedLabel: string; // {time}
+        assessment: {
+          label: string;
+          descriptionTemplate: string; // {limit}, {max}, {hint}
+          selectAria: string;
+          placeholder: string;
+          optionTemplate: string; // {count}
+          hints: Record<string, string>;
+        };
+        buttons: {
+          running: string;
+          rerun: string;
+          start: string;
+        };
+      };
       empty: {
         title: string;
         description: string;
