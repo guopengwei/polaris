@@ -10,9 +10,11 @@ import { getResponseText } from "~/lib/gemini/response";
 import { getLanguageName } from "~/lib/i18n/language-names";
 import { clampTrialAssessmentLimit } from "~/lib/services/trial-matching/constants";
 
-const SEARCH_MODEL = "gemini-2.0-flash";
+const SEARCH_MODEL = "gemini-3-pro-preview";
 const DEFAULT_CONTEXT_HASH = "unknown";
 const MAX_STORED_TRIALS = 40;
+const MAX_CONTEXT_CHARS = 50_000;
+const MAX_CRITERIA_CHARS = 25_000;
 const MAX_EXTENDED_RESULTS = MAX_STORED_TRIALS * 2;
 const MAX_PAGINATED_PAGES = 2;
 const CTGOV_BATCH_SIZE = 3;
@@ -54,15 +56,15 @@ const STATUS_SCORE_MAP = new Map<string, number>([
   ["withdrawn", -35],
   ["completed", -15],
   ["not recruiting", -10],
-  ["unknown", -6],
+  ["unknown", -2],
 ]);
 
 const MIN_POSITIVE_FIT_SCORE = 4;
 
 const WEIGHTS = {
   condition: 6,
-  biomarker: 8,
-  mutation: 12,
+  biomarker: 10,
+  mutation: 15,
   related: 3,
   location: 4,
   status: 5,
@@ -143,6 +145,21 @@ export class TrialMatcherEngine {
     private readonly logger: WorkerLogger,
     private readonly globalRateLimiter?: RateLimiter,
   ) {}
+
+  private truncateWithWarning(
+    text: string,
+    maxLength: number,
+    label: string,
+  ): string {
+    if (text.length <= maxLength) {
+      return text;
+    }
+    this.logger.warn(`${label} truncated for LLM input`, {
+      originalLength: text.length,
+      truncatedTo: maxLength,
+    });
+    return text.substring(0, maxLength);
+  }
 
   async matchTrials(input: MatchTrialsInput): Promise<number> {
     const contextHash = input.contextHash ?? DEFAULT_CONTEXT_HASH;
@@ -248,18 +265,25 @@ export class TrialMatcherEngine {
         ? `Note: The patient summary may be in ${getLanguageName(language)}, but extract all medical terms in English.\n\n`
         : "";
 
+    const safeContext = this.truncateWithWarning(
+      patientContext,
+      MAX_CONTEXT_CHARS,
+      "Patient context (extractSearchTerms)",
+    );
+
     const prompt = `${languageNote}Extract clinical trial search terms from this patient's medical summary.
 
 Patient Summary:
-${patientContext.substring(0, 4000)}
+${safeContext}
 
 Return ONLY a JSON object with:
 {
   "condition": "primary cancer type or condition",
+  "conditionKeywords": ["synonyms", "medical variations", "MeSH terms"],
   "biomarkers": ["biomarker1", "biomarker2"],
   "location": "city or state for proximity",
-  "keywords": ["additional disease keywords", "..."],
-  "mutationKeywords": ["KRAS", "EGFR"],
+  "keywords": ["additional disease keywords", "specific symptoms", "comorbidities"],
+  "mutationKeywords": ["KRAS", "EGFR", "genetic variants"],
   "staging": "TNM or stage (e.g., Stage III)",
   "demographics": {
     "sex": "male" | "female" | "other" | null,
@@ -656,25 +680,46 @@ Return ONLY a JSON object with:
         ? `LANGUAGE: Provide the rationale in ${getLanguageName(language)}. Keep medical terminology and trial criteria in English for clinical accuracy.\n\n`
         : "";
 
-    const prompt = `${languageInstruction}You are assessing if a patient is eligible for a clinical trial. Be CONSERVATIVE - prefer "Potential Fit" or "More Information Needed" over "Likely Ineligible".
+    const safeContext = this.truncateWithWarning(
+      patientContext,
+      MAX_CONTEXT_CHARS,
+      "Patient context (assessEligibility)",
+    );
+    const safeCriteria = this.truncateWithWarning(
+      eligibilityCriteria,
+      MAX_CRITERIA_CHARS,
+      "Eligibility criteria",
+    );
+
+    const prompt = `${languageInstruction}You are an expert clinical research associate assessing patient eligibility for a clinical trial.
+Perform a rigorous step-by-step analysis comparing the Patient Summary against the Eligibility Criteria.
 
 Patient Summary:
-${patientContext.substring(0, 3000)}
+${safeContext}
 
 Trial: ${trialTitle}
 NCT ID: ${nctId}
 Eligibility Criteria:
-${eligibilityCriteria.substring(0, 2000)}
+${safeCriteria}
 
 Patient Matching Signals:
 ${this.formatSearchSignals(searchSignals)}
 
-Assess eligibility and return ONLY a JSON object:
+Task:
+1. Analyze Inclusion Criteria: Check if the patient meets each key inclusion criterion.
+2. Analyze Exclusion Criteria: Check if the patient triggers any exclusion criterion.
+3. Determine Eligibility:
+   - "Likely Eligible": Meets main inclusion criteria AND no exclusions found.
+   - "Potential Fit": Meets condition but some criteria are unclear/missing in patient summary.
+   - "More Information Needed": Critical criteria (like biomarkers or prior lines of therapy) are missing.
+   - "Likely Ineligible": Clearly fails an inclusion criterion OR meets an exclusion criterion.
+
+Return ONLY a JSON object:
 {
   "decision": "Likely Eligible" | "Potential Fit" | "More Information Needed" | "Likely Ineligible",
-  "rationale": "brief explanation",
+  "rationale": "Concise reasoning based on inclusion/exclusion analysis",
   "matched_criteria": ["criterion1", "criterion2"],
-  "missing_information": ["what info is needed"]
+  "missing_information": ["specific info needed to confirm eligibility"]
 }`;
 
     try {
@@ -948,12 +993,24 @@ Assess eligibility and return ONLY a JSON object:
       "condition",
     );
 
-    const aliasTerms = [
-      ...searchTerms.conditionKeywords.slice(0, 3),
-      ...searchTerms.keywords.slice(0, 3),
-    ];
+    // Use condition synonyms as primary search conditions (e.g. "GBM" instead of "Glioblastoma")
+    for (const synonym of (searchTerms.conditionKeywords ?? []).slice(0, 3)) {
+      if (
+        !synonym ||
+        synonym.toLowerCase() === searchTerms.condition.toLowerCase()
+      )
+        continue;
+      addPlan(
+        this.buildCtgovUrl({
+          cond: synonym,
+          pageSize: 25,
+        }),
+        `condition_synonym:${synonym}`,
+      );
+    }
 
-    for (const term of aliasTerms) {
+    // Use keywords to refine the primary condition search
+    for (const term of searchTerms.keywords.slice(0, 3)) {
       if (!term) continue;
       addPlan(
         this.buildCtgovUrl({
