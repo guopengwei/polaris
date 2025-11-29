@@ -682,6 +682,7 @@ export async function getPatientDashboardOverview(
   const startOfWeek = calculateStartOfWeek();
   const startOfWeekDateTime = `${startOfWeek}T00:00:00.000Z`;
   const now = new Date();
+  const nowIso = now.toISOString();
 
   const [
     profile,
@@ -694,6 +695,7 @@ export async function getPatientDashboardOverview(
     assistantUsage,
     assistantSession,
     documentMetrics,
+    todoCounts,
     todosData,
   ] = await Promise.all([
     db.query.patientProfiles.findFirst({
@@ -743,6 +745,13 @@ export async function getPatientDashboardOverview(
       .from(documents)
       .where(eq(documents.patientId, patientId)),
     db
+      .select({
+        pending: sql<number>`SUM(CASE WHEN ${todo.completed} = 0 THEN 1 ELSE 0 END)`,
+        overdue: sql<number>`SUM(CASE WHEN ${todo.completed} = 0 AND ${todo.dueDate} IS NOT NULL AND ${todo.dueDate} < ${nowIso} THEN 1 ELSE 0 END)`,
+      })
+      .from(todo)
+      .where(and(eq(todo.patientId, patientId), isNull(todo.deletedAt))),
+    db
       .select()
       .from(todo)
       .where(and(eq(todo.patientId, patientId), isNull(todo.deletedAt)))
@@ -771,13 +780,9 @@ export async function getPatientDashboardOverview(
   }));
 
   // Calculate todo metrics
-  const pendingTodos = todos.filter((t) => !t.completed).length;
-  const overdueTodos = todos.filter(
-    (t) =>
-      !t.completed &&
-      t.dueDate &&
-      new Date(t.dueDate).getTime() < now.getTime(),
-  ).length;
+  const todoMetricsRow = todoCounts.at(0);
+  const pendingTodos = Number(todoMetricsRow?.pending ?? 0);
+  const overdueTodos = Number(todoMetricsRow?.overdue ?? 0);
 
   return {
     patient: {

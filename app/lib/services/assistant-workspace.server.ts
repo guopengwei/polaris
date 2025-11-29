@@ -1,4 +1,4 @@
-import { add, format } from "date-fns";
+import { format } from "date-fns";
 import { and, asc, eq, inArray, isNull, sql } from "drizzle-orm";
 import {
   buildRoleAwareWelcomeMessage,
@@ -86,7 +86,8 @@ export async function listAssistantThreads(
         count: sql<number>`count(*)`,
       })
       .from(assistantMessages)
-      .where(inArray(assistantMessages.sessionId, sessionIds)),
+      .where(inArray(assistantMessages.sessionId, sessionIds))
+      .groupBy(assistantMessages.sessionId),
     db
       .select({
         id: assistantMessages.id,
@@ -485,144 +486,6 @@ export async function updateUsageCounters(
   });
 }
 
-export async function synthesizeAssistantReply(
-  _patientId: string,
-  prompt: string,
-  context: AssistantWorkspaceContext,
-) {
-  const sanitizedPrompt = prompt.trim();
-  const intro = `You asked: _${escapeMarkdown(sanitizedPrompt)}_. Here's what I'm seeing right now:`;
-
-  const bulletPoints = createContextualBullets(context);
-  const nextSteps = createNextSteps(context);
-
-  const sections = [
-    `## ${createHeadingFromPrompt(sanitizedPrompt)}`,
-    intro,
-    "",
-    ...bulletPoints,
-    "",
-    "---",
-    "",
-    "**Next steps**",
-    ...nextSteps.map((step) => `- ${step}`),
-    "",
-    `I'll keep monitoring and can draft follow-ups or resources whenever you need.`,
-  ].filter(Boolean);
-
-  const content = sections.join("\n");
-  const metadata = {
-    contextVersion: 1,
-    generatedAt: new Date().toISOString(),
-  };
-
-  return {
-    content,
-    metadata,
-    tokenEstimate: estimateTokenCount(content),
-  };
-}
-
-function createContextualBullets(context: AssistantWorkspaceContext) {
-  const bullets: string[] = [];
-  const newestDocument = context.documents.at(0);
-  if (newestDocument) {
-    const status =
-      newestDocument.status === "ready"
-        ? "is ready"
-        : `is ${newestDocument.status}`;
-    bullets.push(
-      `- Latest document **${escapeMarkdown(newestDocument.title ?? "document")}** ${status} and was uploaded ${formatDisplayDate(newestDocument.uploadedAt)}.`,
-    );
-  } else {
-    bullets.push("- No recent documents on file this week.");
-  }
-
-  const flagged = context.biomarkers.filter((reading) => reading.isFlagged);
-  if (flagged.length > 0) {
-    const highlights = flagged
-      .slice(0, 2)
-      .map(
-        (reading) =>
-          `**${escapeMarkdown(reading.biomarker)}** at ${formatBiomarkerReadingValue(reading)}`,
-      )
-      .join(" and ");
-    bullets.push(
-      `- Biomarker alerts: ${highlights}. I'm watching these values closely against your thresholds.`,
-    );
-  } else {
-    bullets.push("- All tracked biomarkers are within the thresholds we set.");
-  }
-
-  const latestReport = context.selfReports.at(0);
-  if (latestReport) {
-    bullets.push(
-      `- Your most recent self-report (${formatDisplayDate(latestReport.recordedAt)}) highlights ${escapeMarkdown(latestReport.category.toLowerCase())}${latestReport.symptom ? ` — noted symptom: ${escapeMarkdown(latestReport.symptom)}` : ""}.`,
-    );
-  } else {
-    bullets.push(
-      "- No recent self-reports logged—consider adding an update so I can adapt follow-up guidance.",
-    );
-  }
-
-  const upcoming = getUpcomingTimelineEvent(context.timeline);
-  if (upcoming) {
-    bullets.push(
-      `- Next timeline milestone: **${escapeMarkdown(upcoming.title)}** on ${formatDisplayDate(upcoming.eventDate)} (${escapeMarkdown(upcoming.eventType)}).`,
-    );
-  } else {
-    bullets.push(
-      "- There are no upcoming events on the timeline for the next two weeks.",
-    );
-  }
-
-  return bullets;
-}
-
-function createNextSteps(context: AssistantWorkspaceContext) {
-  const steps: string[] = [
-    "Confirm which caregivers should receive the next recap.",
-    "Flag anything that needs escalation so I can draft the outreach.",
-  ];
-
-  const flagged = context.biomarkers.filter((reading) => reading.isFlagged);
-  if (flagged.length > 0) {
-    steps.unshift(
-      `Review the flagged biomarker trend for ${escapeMarkdown(flagged[0]?.biomarker ?? "your biomarker")} and decide if a message to the care team is needed.`,
-    );
-  }
-
-  const upcoming = getUpcomingTimelineEvent(context.timeline);
-  if (upcoming) {
-    const followUpWindow = add(new Date(upcoming.eventDate), { days: 1 });
-    steps.push(
-      `Check back ${formatDisplayDate(followUpWindow.toISOString())} so I can capture how ${escapeMarkdown(upcoming.title.toLowerCase())} went.`,
-    );
-  }
-
-  return steps;
-}
-
-function getUpcomingTimelineEvent(
-  events: PatientTimelineEvent[],
-): PatientTimelineEvent | null {
-  const now = new Date();
-  const upcoming = events
-    .slice()
-    .sort((a, b) => a.eventDate.localeCompare(b.eventDate))
-    .find((event) => new Date(event.eventDate) >= now);
-  return upcoming ?? null;
-}
-
-function _buildWelcomeMessage(createdAt: Date) {
-  return [
-    "Hi there! I'm your Polaris assistant.",
-    "",
-    "I can summarize documents, prep you for appointments, and keep caregivers up to speed.",
-    `Ask me anything—I'll keep this space updated (last refreshed ${formatDisplayDate(createdAt.toISOString())}).`,
-  ].join("\n");
-}
-
 function deriveTitleFromPrompt(prompt: string) {
   const cleaned = prompt.trim();
   if (cleaned.length === 0) {
@@ -639,24 +502,11 @@ function buildFallbackTitle(session: AssistantSessionRecord) {
   return `Session from ${started}`;
 }
 
-function createHeadingFromPrompt(prompt: string) {
-  const cleaned = prompt.replace(/[?#.]+$/g, "").trim();
-  if (cleaned.length === 0) {
-    return "Assistant update";
-  }
-  const capitalized = cleaned.charAt(0).toUpperCase() + cleaned.slice(1);
-  return capitalized.length > 48 ? `${capitalized.slice(0, 48)}…` : capitalized;
-}
-
 function toIsoString(value: Date | string | number | null) {
   if (!value) return new Date().toISOString();
   if (value instanceof Date) return value.toISOString();
   if (typeof value === "number") return new Date(value).toISOString();
   return new Date(value).toISOString();
-}
-
-function escapeMarkdown(input: string) {
-  return input.replace(/([_*`~])/g, "\\$1");
 }
 
 function formatDisplayDate(input: Date | string) {

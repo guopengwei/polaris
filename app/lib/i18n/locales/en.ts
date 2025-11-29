@@ -70,6 +70,18 @@ export const en: TranslationDictionary = {
           biomarkerInsights: "Biomarker Insights",
         },
       },
+      summaryCard: {
+        title: "Assistant summary",
+        online: "Online",
+        idle: "Idle",
+        updated: "Updated {relative}",
+        updatedFallback: "Updated moments ago",
+      },
+      ui: {
+        quickPrompts: "Quick Prompts",
+        thinking: "Thinking...",
+        send: "Send message",
+      },
     },
   },
   landing: {

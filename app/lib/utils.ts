@@ -1,6 +1,7 @@
 import { type ClassValue, clsx } from "clsx";
 import { format, parseISO } from "date-fns";
 import { twMerge } from "tailwind-merge";
+import type { SelectTodo } from "~/lib/database/schema";
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
@@ -98,4 +99,20 @@ export function getAvatarUrl(
     avatarUrl,
     placeholderUrl,
   };
+}
+
+export function parseTodoDueDate(value: SelectTodo["dueDate"]) {
+  if (!value) return null;
+  if (value instanceof Date) {
+    return value;
+  }
+  if (typeof value === "string") {
+    const parsed = Date.parse(value);
+    return Number.isNaN(parsed) ? null : new Date(parsed);
+  }
+  if (typeof value === "number") {
+    const epochMillis = value < 1_000_000_000_000 ? value * 1000 : value;
+    return new Date(epochMillis);
+  }
+  return null;
 }

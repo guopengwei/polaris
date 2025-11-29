@@ -4,13 +4,16 @@ import { useState } from "react";
 import { useFetcher } from "react-router";
 import { TodoCategoryBadge } from "~/components/todos/todo-category-badge";
 import { TodoPriorityBadge } from "~/components/todos/todo-priority-badge";
+import { Badge } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
 import { Checkbox } from "~/components/ui/checkbox";
 import type { SelectTodo } from "~/lib/database/schema";
 import { useTranslations } from "~/lib/i18n/context";
-import { cn } from "~/lib/utils";
+import { cn, parseTodoDueDate } from "~/lib/utils";
 
-export function TodoItem({ todo }: { todo: SelectTodo }) {
+type TodoWithPatient = SelectTodo & { patientName?: string };
+
+export function TodoItem({ todo }: { todo: TodoWithPatient }) {
   const {
     todos: { item: t },
   } = useTranslations();
@@ -21,11 +24,7 @@ export function TodoItem({ todo }: { todo: SelectTodo }) {
   const id = todo.id;
 
   // Parse due date if it exists
-  const dueDate = todo.dueDate
-    ? todo.dueDate instanceof Date
-      ? todo.dueDate
-      : new Date(Number(todo.dueDate) * 1000)
-    : null;
+  const dueDate = parseTodoDueDate(todo.dueDate);
   const isOverdue = dueDate && isPast(dueDate) && !isChecked;
   const isDueToday = dueDate && isToday(dueDate);
 
@@ -64,6 +63,11 @@ export function TodoItem({ todo }: { todo: SelectTodo }) {
             </label>
 
             <div className="flex items-center gap-2">
+              {todo.patientName ? (
+                <Badge variant="outline" className="text-xs">
+                  {todo.patientName}
+                </Badge>
+              ) : null}
               {hasNotes && (
                 <Button
                   type="button"

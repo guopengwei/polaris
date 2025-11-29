@@ -35,7 +35,7 @@ export const todoSchema = z.discriminatedUnion("intent", [
     patientId: z.string().uuid({ message: "Valid patient ID is required." }),
     dueDate: z
       .string()
-      .datetime()
+      .datetime({ offset: false })
       .optional()
       .refine(
         (date) => {
@@ -62,7 +62,7 @@ export const todoSchema = z.discriminatedUnion("intent", [
       .optional(),
     dueDate: z
       .string()
-      .datetime()
+      .datetime({ offset: false })
       .optional()
       .nullable()
       .refine(

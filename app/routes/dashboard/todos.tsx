@@ -1,9 +1,14 @@
 import { parseWithZod } from "@conform-to/zod";
 import { endOfWeek, isPast, isToday } from "date-fns";
-import { and, desc, eq, isNull, or, sql } from "drizzle-orm";
+import { and, desc, eq, inArray, isNull, sql } from "drizzle-orm";
 import { Plus } from "lucide-react";
 import { useState } from "react";
-import { data, useSearchParams } from "react-router";
+import {
+  data,
+  useActionData,
+  useLoaderData,
+  useSearchParams,
+} from "react-router";
 import { TodoFilters } from "~/components/todos/todo-filters";
 import { TodoForm } from "~/components/todos/todo-form";
 import { TodoItem } from "~/components/todos/todo-item";
@@ -28,10 +33,13 @@ import {
 } from "~/lib/database/schema";
 import { env as appEnv } from "~/lib/env.server";
 import { useTranslations } from "~/lib/i18n/context";
-import { formatDate } from "~/lib/utils";
+import { formatDate, parseTodoDueDate } from "~/lib/utils";
 import { todoSchema } from "~/lib/validations/todo";
 import { requireUser } from "~/middlewares/auth-guard";
 import type { Route } from "./+types/todos";
+
+type DashboardTodo = SelectTodo & { patientName?: string };
+type PatientOption = { id: string; name: string };
 
 export const meta: Route.MetaFunction = () => {
   return [{ title: `To Do List - ${AppInfo.name}` }];
@@ -40,71 +48,49 @@ export const meta: Route.MetaFunction = () => {
 export async function loader({ request }: Route.LoaderArgs) {
   const { user: currentUser } = await requireUser(request.headers);
 
-  // Determine if user is patient or support team
   const isPatient = currentUser.role === "patient";
+  const patientAccessMap = await getAccessiblePatientMap(currentUser);
+  const accessiblePatientIds = Array.from(patientAccessMap.keys());
 
-  // Get todos based on user role
-  let todos: SelectTodo[];
-
-  if (isPatient) {
-    // Patients see their own todos
-    todos = await db
+  let todos: DashboardTodo[] = [];
+  if (accessiblePatientIds.length > 0) {
+    const rows = await db
       .select()
       .from(todo)
-      .where(and(eq(todo.patientId, currentUser.id), isNull(todo.deletedAt)))
+      .where(
+        and(
+          inArray(todo.patientId, accessiblePatientIds),
+          isNull(todo.deletedAt),
+        ),
+      )
       .orderBy(desc(todo.createdAt));
-  } else {
-    // Support team sees todos for all their patients
-    const patientIds = await db
-      .select({ patientId: patientCaregivers.patientId })
-      .from(patientCaregivers)
-      .where(
-        and(
-          eq(patientCaregivers.caregiverId, currentUser.id),
-          eq(patientCaregivers.status, "accepted"),
-        ),
-      );
 
-    const careTeamPatientIds = await db
-      .select({ patientId: careTeamMembers.patientId })
-      .from(careTeamMembers)
-      .where(
-        and(
-          eq(careTeamMembers.memberEmail, currentUser.email),
-          eq(careTeamMembers.status, "active"),
-        ),
-      );
-
-    const allPatientIds = [
-      ...patientIds.map((p) => p.patientId),
-      ...careTeamPatientIds.map((p) => p.patientId),
-    ];
-
-    if (allPatientIds.length > 0) {
-      todos = await db
-        .select()
-        .from(todo)
-        .where(
-          and(
-            or(...allPatientIds.map((id) => eq(todo.patientId, id))),
-            isNull(todo.deletedAt),
-          ),
-        )
-        .orderBy(desc(todo.createdAt));
-    } else {
-      todos = [];
-    }
+    todos = isPatient
+      ? rows
+      : rows.map((row) => ({
+          ...row,
+          patientName: patientAccessMap.get(row.patientId) ?? "Patient",
+        }));
   }
+
+  const patientOptions: PatientOption[] = isPatient
+    ? []
+    : accessiblePatientIds.map((id) => ({
+        id,
+        name: patientAccessMap.get(id) ?? "Patient",
+      }));
 
   return data({
     todos,
     currentUserId: currentUser.id,
     isPatient,
+    patientOptions,
   });
 }
 
 export async function action({ request, context: _context }: Route.ActionArgs) {
   const { user: currentUser } = await requireUser(request.headers);
+  const patientAccessMap = await getAccessiblePatientMap(currentUser);
 
   const formData = await request.formData();
   const submission = parseWithZod(formData, { schema: todoSchema });
@@ -115,11 +101,22 @@ export async function action({ request, context: _context }: Route.ActionArgs) {
 
   const now = new Date();
 
+  const isPatient = currentUser.role === "patient";
+
   switch (submission.value.intent) {
     case "create": {
       const todoId = crypto.randomUUID();
-      const isPatient = currentUser.role === "patient";
       const patientId = isPatient ? currentUser.id : submission.value.patientId;
+
+      if (!patientId) {
+        return data(
+          submission.reply({
+            formErrors: ["Patient is required."],
+          }),
+          { status: 400 },
+        );
+      }
+      ensurePatientAccess(patientAccessMap, patientId);
 
       await db.insert(todo).values({
         id: todoId,
@@ -186,36 +183,71 @@ export async function action({ request, context: _context }: Route.ActionArgs) {
       }
       break;
     }
-    case "delete":
+    case "delete": {
+      const ownership = await getTodoOwnership(submission.value.id);
+      if (!ownership) {
+        return data(
+          submission.reply({
+            formErrors: ["Todo not found"],
+          }),
+          { status: 404 },
+        );
+      }
+      ensurePatientAccess(patientAccessMap, ownership.patientId);
+
       await db
         .update(todo)
         .set({
           deletedAt: now,
           updatedAt: now,
         })
-        .where(eq(todo.id, submission.value.id));
+        .where(
+          and(
+            eq(todo.id, submission.value.id),
+            eq(todo.patientId, ownership.patientId),
+          ),
+        );
       break;
-    case "toggle":
+    }
+    case "toggle": {
+      const ownership = await getTodoOwnership(submission.value.id);
+      if (!ownership) {
+        return data(
+          submission.reply({
+            formErrors: ["Todo not found"],
+          }),
+          { status: 404 },
+        );
+      }
+      ensurePatientAccess(patientAccessMap, ownership.patientId);
+
       await db
         .update(todo)
         .set({
           completed: sql`CASE WHEN completed = 0 THEN 1 ELSE 0 END`,
           updatedAt: now,
         })
-        .where(eq(todo.id, submission.value.id));
+        .where(
+          and(
+            eq(todo.id, submission.value.id),
+            eq(todo.patientId, ownership.patientId),
+          ),
+        );
       break;
+    }
   }
 
   return data(submission.reply({ resetForm: true }));
 }
 
-export default function TodosRoute({
-  loaderData: { todos, currentUserId },
-  actionData,
-}: Route.ComponentProps) {
+export default function TodosRoute() {
+  const { todos, currentUserId, isPatient, patientOptions } =
+    useLoaderData<typeof loader>();
+  const actionData = useActionData<typeof action>();
   const { todos: t } = useTranslations();
   const [searchParams, setSearchParams] = useSearchParams();
   const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const canCreateTask = isPatient || patientOptions.length > 0;
 
   const filter =
     (searchParams.get("filter") as
@@ -228,7 +260,7 @@ export default function TodosRoute({
   const category = searchParams.get("category") || undefined;
 
   // Filter todos based on current filter
-  const filteredTodos = todos.filter((todoItem: SelectTodo) => {
+  const filteredTodos = todos.filter((todoItem: DashboardTodo) => {
     // Apply completion filter
     switch (filter) {
       case "completed":
@@ -243,10 +275,10 @@ export default function TodosRoute({
 
     // Apply date filter
     if (todoItem.dueDate) {
-      const dueDate =
-        todoItem.dueDate instanceof Date
-          ? todoItem.dueDate
-          : new Date(Number(todoItem.dueDate) * 1000);
+      const dueDate = parseTodoDueDate(todoItem.dueDate);
+      if (!dueDate) {
+        return false;
+      }
       switch (filter) {
         case "overdue":
           if (!isPast(dueDate)) return false;
@@ -289,7 +321,7 @@ export default function TodosRoute({
 
         <ResponsiveDialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
           <ResponsiveDialogTrigger asChild>
-            <Button size="sm">
+            <Button size="sm" disabled={!canCreateTask}>
               <Plus className="mr-2 h-4 w-4" />
               {t.addTask}
             </Button>
@@ -301,10 +333,21 @@ export default function TodosRoute({
                 {t.createTaskDescription}
               </ResponsiveDialogDescription>
             </ResponsiveDialogHeader>
-            <TodoForm patientId={currentUserId} actionData={actionData} />
+            <TodoForm
+              patientId={currentUserId}
+              patientOptions={patientOptions}
+              isPatient={isPatient}
+              actionData={actionData}
+            />
           </ResponsiveDialogContent>
         </ResponsiveDialog>
       </div>
+
+      {!canCreateTask ? (
+        <p className="text-muted-foreground text-xs">
+          You need an assigned patient to create tasks.
+        </p>
+      ) : null}
 
       <TodoFilters
         currentFilter={filter}
@@ -344,11 +387,101 @@ export default function TodosRoute({
         </div>
       ) : (
         <ul className="divide-y overflow-hidden rounded-lg border shadow-xs">
-          {filteredTodos.map((t: SelectTodo) => (
+          {filteredTodos.map((t: DashboardTodo) => (
             <TodoItem key={t.id} todo={t} />
           ))}
         </ul>
       )}
     </div>
   );
+}
+
+async function getAccessiblePatientMap(userAccount: {
+  id: string;
+  role: string;
+  email: string | null;
+  name?: string | null;
+}) {
+  if (userAccount.role === "patient") {
+    return new Map([
+      [userAccount.id, userAccount.name ?? userAccount.email ?? "You"],
+    ]);
+  }
+
+  const caregiverRelationships = await db
+    .select({ patientId: patientCaregivers.patientId })
+    .from(patientCaregivers)
+    .where(
+      and(
+        eq(patientCaregivers.caregiverId, userAccount.id),
+        eq(patientCaregivers.status, "accepted"),
+      ),
+    );
+
+  const careTeamRelationships = userAccount.email
+    ? await db
+        .select({ patientId: careTeamMembers.patientId })
+        .from(careTeamMembers)
+        .where(
+          and(
+            eq(careTeamMembers.memberEmail, userAccount.email),
+            eq(careTeamMembers.status, "active"),
+          ),
+        )
+    : [];
+
+  const uniquePatientIds = Array.from(
+    new Set([
+      ...caregiverRelationships.map((entry) => entry.patientId),
+      ...careTeamRelationships.map((entry) => entry.patientId),
+    ]),
+  );
+
+  if (uniquePatientIds.length === 0) {
+    return new Map<string, string>();
+  }
+
+  const patientRecords = await db
+    .select({
+      id: user.id,
+      name: user.name,
+      email: user.email,
+    })
+    .from(user)
+    .where(inArray(user.id, uniquePatientIds));
+
+  const map = new Map<string, string>();
+  for (const record of patientRecords) {
+    map.set(record.id, record.name ?? record.email ?? "Patient");
+  }
+  for (const patientId of uniquePatientIds) {
+    if (!map.has(patientId)) {
+      map.set(patientId, "Patient");
+    }
+  }
+  return map;
+}
+
+function ensurePatientAccess(
+  accessMap: Map<string, string>,
+  patientId: string,
+) {
+  if (!accessMap.has(patientId)) {
+    throw new Response("You do not have access to this patient.", {
+      status: 403,
+    });
+  }
+}
+
+async function getTodoOwnership(todoId: string) {
+  const record = await db
+    .select({
+      id: todo.id,
+      patientId: todo.patientId,
+    })
+    .from(todo)
+    .where(eq(todo.id, todoId))
+    .limit(1);
+
+  return record.at(0) ?? null;
 }

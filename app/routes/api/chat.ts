@@ -8,9 +8,14 @@ import { isPatientRole } from "~/lib/constants/roles";
 import { env } from "~/lib/env.server";
 import { resolveRequestLanguage } from "~/lib/i18n/server";
 import {
+  AssistantRateLimitError,
+  enforceAssistantRateLimit,
+} from "~/lib/services/assistant-rate-limit.server";
+import {
   createAssistantMessage,
   fetchAssistantContext,
   getAssistantSession,
+  getAssistantThreadMessages,
   touchAssistantSession,
   updateUsageCounters,
 } from "~/lib/services/assistant-workspace.server";
@@ -46,16 +51,16 @@ export async function action({
     }
 
     const {
-      messages: rawMessages,
+      messages: clientMessages,
       sessionId: explicitSessionId,
       id,
     } = body as ChatRequestBody;
 
-    if (!Array.isArray(rawMessages) || rawMessages.length === 0) {
+    if (!Array.isArray(clientMessages) || clientMessages.length === 0) {
       return data({ error: "Missing messages" }, { status: 400 });
     }
+    const messages = clientMessages as UIMessage[];
 
-    const messages = rawMessages as UIMessage[];
     const sessionId = explicitSessionId ?? id;
 
     if (!sessionId) {
@@ -82,13 +87,19 @@ export async function action({
     // Add context information to the system prompt
     const contextPrompt = buildContextPrompt(context);
 
-    // Get the last user message for persistence
-    const lastMessage = messages[messages.length - 1];
-    const userMessageContent =
-      lastMessage?.parts
-        .filter((part) => part.type === "text")
-        .map((part) => (part.type === "text" ? part.text : ""))
-        .join(" ") || "";
+    const lastClientMessage = messages[messages.length - 1];
+    const userMessageContent = extractTextFromMessage(lastClientMessage).trim();
+    if (!userMessageContent) {
+      return data({ error: "Empty prompt" }, { status: 400 });
+    }
+
+    await enforceAssistantRateLimit(user.id);
+
+    const existingMessages = await getAssistantThreadMessages(
+      user.id,
+      sessionId,
+      { limit: 200 },
+    );
 
     // Persist user message
     const userMessageId = crypto.randomUUID();
@@ -105,6 +116,27 @@ export async function action({
       createdAt: new Date(),
     });
 
+    await touchAssistantSession(user.id, sessionId);
+
+    const sanitizedHistory = existingMessages.map(toUiMessage);
+    const promptTokensEstimate = estimateTokenUsage(userMessageContent);
+
+    await updateUsageCounters(user.id, {
+      prompts: 1,
+      responses: 0,
+      tokensPrompt: promptTokensEstimate,
+      tokensCompletion: 0,
+    });
+
+    const normalizedMessages: UIMessage[] = [
+      ...sanitizedHistory,
+      {
+        id: userMessageId,
+        role: "user",
+        parts: [{ type: "text" as const, text: userMessageContent }],
+      },
+    ];
+
     // Initialize Google AI with API key
     const google = createGoogleGenerativeAI({
       apiKey: env.GEMINI_API_KEY,
@@ -113,7 +145,7 @@ export async function action({
     // Stream the AI response
     const result = streamText({
       model: google(env.GEMINI_MODEL),
-      messages: convertToModelMessages(messages),
+      messages: convertToModelMessages(normalizedMessages),
       system: `${systemPrompt}\n\n${contextPrompt}`,
       onFinish: async ({ text, usage }) => {
         // Persist assistant message
@@ -138,17 +170,23 @@ export async function action({
         await touchAssistantSession(user.id, sessionId);
 
         // Update usage counters
+        const promptTokenActual =
+          "promptTokens" in usage
+            ? Math.max(
+                ((usage.promptTokens as number) ?? 0) - promptTokensEstimate,
+                0,
+              )
+            : 0;
+        const completionTokens =
+          ("completionTokens" in usage
+            ? (usage.completionTokens as number)
+            : undefined) || estimateTokenUsage(text);
+
         await updateUsageCounters(user.id, {
-          prompts: 1,
+          prompts: 0,
           responses: 1,
-          tokensPrompt:
-            ("promptTokens" in usage
-              ? (usage.promptTokens as number)
-              : undefined) || estimateTokenUsage(userMessageContent),
-          tokensCompletion:
-            ("completionTokens" in usage
-              ? (usage.completionTokens as number)
-              : undefined) || estimateTokenUsage(text),
+          tokensPrompt: promptTokenActual,
+          tokensCompletion: completionTokens,
         });
       },
     });
@@ -158,6 +196,9 @@ export async function action({
       sendReasoning: false,
     });
   } catch (error) {
+    if (error instanceof AssistantRateLimitError) {
+      return data({ error: error.message }, { status: 429 });
+    }
     console.error("Chat API error:", error);
     return data({ error: "Failed to process chat request" }, { status: 500 });
   }
@@ -229,4 +270,29 @@ function buildContextPrompt(
   }
 
   return sections.join("\n");
+}
+
+function extractTextFromMessage(message: UIMessage | undefined) {
+  if (!message || message.role !== "user") {
+    return "";
+  }
+  return message.parts
+    .filter((part) => part.type === "text")
+    .map((part) => ("text" in part ? part.text : ""))
+    .join(" ");
+}
+
+function toUiMessage(
+  message: Awaited<ReturnType<typeof getAssistantThreadMessages>>[number],
+): UIMessage {
+  return {
+    id: message.id,
+    role: message.role,
+    parts: [
+      {
+        type: "text" as const,
+        text: message.content,
+      },
+    ],
+  };
 }
