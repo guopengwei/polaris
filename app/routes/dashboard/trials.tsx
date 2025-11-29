@@ -3,17 +3,21 @@ import {
   BeakerIcon,
   ClipboardIcon,
   CompassIcon,
-  ExternalLinkIcon,
   SparklesIcon,
 } from "lucide-react";
-import type { ReactNode } from "react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type {
   ActionFunctionArgs,
   LoaderFunctionArgs,
   MetaFunction,
 } from "react-router";
-import { data, redirect, useFetcher, useRevalidator } from "react-router";
+import {
+  data,
+  redirect,
+  useFetcher,
+  useNavigate,
+  useRevalidator,
+} from "react-router";
 import { toast } from "sonner";
 
 import { WorkspaceActionCard } from "~/components/patient/workspace/workspace-action-card";
@@ -22,12 +26,6 @@ import { Button } from "~/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "~/components/ui/card";
 import { Checkbox } from "~/components/ui/checkbox";
 import { Label } from "~/components/ui/label";
-import {
-  ResponsiveDialog,
-  ResponsiveDialogContent,
-  ResponsiveDialogHeader,
-  ResponsiveDialogTitle,
-} from "~/components/ui/responsive-dialog";
 import {
   Select,
   SelectContent,
@@ -335,10 +333,9 @@ export default function TrialsRoute({
     const top = trials.at(0);
     return new Set(top ? [top.id] : []);
   });
-  const [selectedTrialForDetails, setSelectedTrialForDetails] =
-    useState<TrialMatch | null>(null);
 
   const shareFetcher = useFetcher<{ summary?: string; error?: string }>();
+  const navigate = useNavigate();
   const matchFetcher = useFetcher<{
     success?: boolean;
     error?: string;
@@ -442,13 +439,12 @@ export default function TrialsRoute({
     setAssessmentLimit(clampTrialAssessmentLimit(parsed));
   }, []);
 
-  const handleViewTrialDetails = useCallback((trial: TrialMatch) => {
-    setSelectedTrialForDetails(trial);
-  }, []);
-
-  const handleCloseTrialDetails = useCallback(() => {
-    setSelectedTrialForDetails(null);
-  }, []);
+  const handleViewTrialDetails = useCallback(
+    (trial: TrialMatch) => {
+      navigate(`/dashboard/trials/${trial.nctId}`);
+    },
+    [navigate],
+  );
 
   useEffect(() => {
     if (shareFetcher.data?.summary) {
@@ -678,13 +674,6 @@ export default function TrialsRoute({
           t={t}
         />
       )}
-
-      <TrialDetailDialog
-        trial={selectedTrialForDetails}
-        open={selectedTrialForDetails !== null}
-        onClose={handleCloseTrialDetails}
-        t={t}
-      />
     </div>
   );
 }
@@ -1107,248 +1096,6 @@ function formatTemplate(
     const pattern = new RegExp(`\\{${key}\\}`, "g");
     return acc.replace(pattern, value);
   }, template);
-}
-
-function TrialDetailDialog({
-  trial,
-  open,
-  onClose,
-  t,
-}: {
-  trial: TrialMatch | null;
-  open: boolean;
-  onClose(): void;
-  t: ReturnType<typeof useTranslations>["dashboard"]["trials"];
-}) {
-  if (!trial) return null;
-
-  const detailT = t?.detailModal;
-  const ctgovUrl = `https://clinicaltrials.gov/study/${trial.nctId}`;
-
-  return (
-    <ResponsiveDialog open={open} onOpenChange={onClose}>
-      <ResponsiveDialogContent className="max-h-[90vh] max-w-3xl overflow-y-auto">
-        <ResponsiveDialogHeader>
-          <ResponsiveDialogTitle className="flex items-center justify-between gap-4">
-            <span>{detailT?.title ?? "Trial Details"}</span>
-            <div className="flex flex-wrap gap-2">
-              <Badge variant="secondary" className="capitalize">
-                {trial.source === "match"
-                  ? (t?.eligibility.badge.recommendation ??
-                    "Polaris recommendation")
-                  : (t?.eligibility.badge.research ?? "Deep research")}
-              </Badge>
-              <Badge
-                variant={trial.isRecruiting ? "default" : "outline"}
-                className={
-                  trial.isRecruiting ? "bg-emerald-600 text-emerald-50" : ""
-                }
-              >
-                {trial.status ??
-                  detailT?.labels.notSpecified ??
-                  "Status unknown"}
-              </Badge>
-            </div>
-          </ResponsiveDialogTitle>
-        </ResponsiveDialogHeader>
-
-        <div className="space-y-6">
-          {/* Overview Section */}
-          <div className="space-y-4">
-            <h3 className="font-semibold text-base">
-              {detailT?.sections.overview ?? "Overview"}
-            </h3>
-
-            <div className="space-y-3">
-              <DetailRow
-                label={detailT?.labels.title ?? "Title"}
-                value={trial.title}
-              />
-
-              <DetailRow
-                label={detailT?.labels.nctId ?? "NCT ID"}
-                value={
-                  <a
-                    href={ctgovUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 text-primary underline-offset-4 hover:underline"
-                  >
-                    {trial.nctId}
-                    <ExternalLinkIcon className="size-3" aria-hidden />
-                  </a>
-                }
-              />
-
-              <DetailRow
-                label={detailT?.labels.status ?? "Status"}
-                value={
-                  trial.status ??
-                  detailT?.labels.notSpecified ??
-                  "Not specified"
-                }
-              />
-
-              {trial.phase ? (
-                <DetailRow
-                  label={detailT?.labels.phase ?? "Phase"}
-                  value={trial.phase}
-                />
-              ) : null}
-
-              <DetailRow
-                label={detailT?.labels.location ?? "Location"}
-                value={
-                  trial.location ??
-                  detailT?.labels.notSpecified ??
-                  "Not specified"
-                }
-              />
-
-              {trial.sponsor ? (
-                <DetailRow
-                  label={detailT?.labels.sponsor ?? "Sponsor"}
-                  value={trial.sponsor}
-                />
-              ) : null}
-
-              {trial.originHint ? (
-                <DetailRow
-                  label={detailT?.labels.origin ?? "Matched via"}
-                  value={trial.originHint}
-                />
-              ) : null}
-
-              <DetailRow
-                label={detailT?.labels.score ?? "Score"}
-                value={`${Math.round(trial.rankingScore)}/100`}
-              />
-
-              {trial.matchLevel ? (
-                <DetailRow
-                  label={detailT?.labels.matchLevel ?? "Match Level"}
-                  value={
-                    <Badge variant="secondary" className="capitalize">
-                      {trial.matchLevel}
-                    </Badge>
-                  }
-                />
-              ) : null}
-
-              {trial.matchedAt ? (
-                <DetailRow
-                  label={detailT?.labels.matchedOn ?? "Matched on"}
-                  value={formatRelative(trial.matchedAt)}
-                />
-              ) : null}
-            </div>
-          </div>
-
-          <Separator />
-
-          {/* Eligibility Assessment Section */}
-          <div className="space-y-4">
-            <h3 className="font-semibold text-base">
-              {detailT?.sections.eligibility ?? "Eligibility Assessment"}
-            </h3>
-
-            <DetailRow
-              label={detailT?.labels.decision ?? "Decision"}
-              value={
-                <Badge variant="secondary" className="capitalize">
-                  {trial.decision}
-                </Badge>
-              }
-            />
-
-            {trial.rationale ? (
-              <DetailRow
-                label={detailT?.labels.rationale ?? "Rationale"}
-                value={
-                  <p className="text-muted-foreground text-sm leading-relaxed">
-                    {trial.rationale}
-                  </p>
-                }
-              />
-            ) : null}
-          </div>
-
-          {trial.matchedCriteria.length > 0 ? (
-            <>
-              <Separator />
-              <div className="space-y-4">
-                <h3 className="font-semibold text-base">
-                  {detailT?.sections.criteria ?? "Matched Criteria"}
-                </h3>
-                <div className="flex flex-wrap gap-2">
-                  {trial.matchedCriteria.map((criterion) => (
-                    <Badge key={criterion} variant="outline">
-                      {criterion}
-                    </Badge>
-                  ))}
-                </div>
-              </div>
-            </>
-          ) : null}
-
-          {trial.missingInformation.length > 0 ? (
-            <>
-              <Separator />
-              <div className="space-y-4">
-                <h3 className="font-semibold text-base">
-                  {detailT?.sections.missingInfo ?? "Missing Information"}
-                </h3>
-                <div className="flex flex-wrap gap-2">
-                  {trial.missingInformation.map((info) => (
-                    <Badge
-                      key={info}
-                      variant="outline"
-                      className="bg-amber-50 dark:bg-amber-950"
-                    >
-                      {info}
-                    </Badge>
-                  ))}
-                </div>
-              </div>
-            </>
-          ) : null}
-
-          <Separator />
-
-          {/* Action Buttons */}
-          <div className="flex flex-wrap gap-2">
-            <Button asChild variant="default">
-              <a
-                href={ctgovUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-2"
-              >
-                <ExternalLinkIcon className="size-4" aria-hidden />
-                {detailT?.viewOnCtGov ?? "View on ClinicalTrials.gov"}
-              </a>
-            </Button>
-            <Button variant="ghost" onClick={onClose}>
-              {detailT?.close ?? "Close"}
-            </Button>
-          </div>
-        </div>
-      </ResponsiveDialogContent>
-    </ResponsiveDialog>
-  );
-}
-
-function DetailRow({ label, value }: { label: string; value: ReactNode }) {
-  return (
-    <div className="flex flex-col gap-1 sm:flex-row sm:gap-4">
-      <dt className="font-medium text-muted-foreground text-sm sm:w-36">
-        {label}
-      </dt>
-      <dd className="text-foreground text-sm sm:flex-1">
-        {typeof value === "string" ? value : value}
-      </dd>
-    </div>
-  );
 }
 
 export { RouteErrorBoundary as ErrorBoundary } from "~/components/ui/error-boundary";

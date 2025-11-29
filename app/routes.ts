@@ -16,6 +16,7 @@ export default [
         index("routes/dashboard/index.tsx"),
         route("assistant", "routes/dashboard/assistant.tsx"),
         route("trials", "routes/dashboard/trials.tsx"),
+        route("trials/:nctId", "routes/dashboard/trials.$nctId.tsx"),
         route("guidelines", "routes/dashboard/guidelines.tsx"),
         route("second-opinion", "routes/dashboard/second-opinion.tsx"),
         route("data-marketplace", "routes/dashboard/data-marketplace.tsx"),
