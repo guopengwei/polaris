@@ -340,8 +340,7 @@ function extractQuickTake(markdown: string) {
 
 function truncateSummary(markdown: string) {
   const cleaned = markdown.replace(/\s+/gu, " ").trim();
-  const snippet = cleaned.slice(0, 320);
-  return snippet || "Document summary unavailable.";
+  return cleaned || "Document summary unavailable.";
 }
 
 function bufferToBase64(buffer: ArrayBuffer): string {
