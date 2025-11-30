@@ -35,7 +35,13 @@
     }
   ],
   "queues": {
-    "consumers": [{ "queue": "polaris-documents" }],
+    "consumers": [
+      {
+        "queue": "polaris-documents",
+        "max_batch_size": 1,
+        "max_concurrency": 10
+      }
+    ],
     "producers": [{ "queue": "polaris-ai-tasks", "binding": "AI_QUEUE" }]
   },
   // Configure GEMINI_API_KEY via `.dev.vars` or `wrangler secret put`

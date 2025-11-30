@@ -35,7 +35,13 @@
     }
   ],
   "queues": {
-    "consumers": [{ "queue": "polaris-deep-search-tasks" }]
+    "consumers": [
+      {
+        "queue": "polaris-deep-search-tasks",
+        "max_batch_size": 1,
+        "max_concurrency": 10
+      }
+    ]
   },
   // Configure GEMINI_API_KEY via `wrangler secret put GEMINI_API_KEY`
   "vars": {
