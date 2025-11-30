@@ -488,6 +488,60 @@ export const en: TranslationDictionary = {
       unableToLoadDashboard: "Unable to load dashboard",
       unableToLoadDashboardDescription:
         "Please refresh the page or try again in a few moments.",
+      workflowIllustrations: {
+        title: "Your Polaris Journey",
+        description:
+          "Transform raw medical records into a structured timeline, biomarker dashboard, and clear clinical guidance in three steps.",
+        cta: "Get started",
+        steps: {
+          uploadRecords: {
+            title: "Upload your records",
+            description:
+              "Drop imaging, notes, and lab reports. Polaris structures every page and automatically extracts biomarkers, medications, and visit context.",
+            badge: "Documents",
+          },
+          seeTimeline: {
+            title: "See your timeline",
+            description:
+              "Each document feeds the Polaris timeline, surfaces milestones, and spotlights biomarkers so you can track trends without spreadsheets.",
+            badge: "Timeline",
+          },
+          reviewGuidelines: {
+            title: "Review guidelines",
+            description:
+              "Comprehensive NCCN/ESMO-style guidance distills what applies to you, highlights missing workups, and prepares you for informed discussions.",
+            badge: "Guidelines",
+          },
+        },
+        advanced: {
+          title: "Advanced Tools",
+          badge: "Pro Features",
+          description: "Copilots for deeper research & care planning.",
+          tools: {
+            secondOpinion: {
+              title: "Second-opinion brief",
+              description:
+                "Package your Polaris record into a clinician-ready summary that surfaces key biomarkers, questions, and suggested follow-ups.",
+              tag: "Care review",
+              highlights: ["Visit briefs", "Specialist questions"],
+            },
+            deepSearch: {
+              title: "Deep Search workspace",
+              description:
+                "Ask complex questions across your documents, latest research, and reference datasets—Polaris cites every answer it delivers.",
+              tag: "Research",
+              highlights: ["Cross-document answers", "Saved insights"],
+            },
+            trialMatching: {
+              title: "Trial matching",
+              description:
+                "Instantly scan precision-medicine trials that match your biomarkers, diagnosis, geography, and line of therapy.",
+              tag: "New options",
+              highlights: ["Eligibility filters", "One-click follow-up"],
+            },
+          },
+        },
+      },
     },
     caregiver: {
       title: "Support Team Dashboard",

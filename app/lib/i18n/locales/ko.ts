@@ -469,6 +469,60 @@ export const ko: TranslationDictionary = {
       unableToLoadDashboard: "대시보드를 불러올 수 없습니다",
       unableToLoadDashboardDescription:
         "새로고침하거나 잠시 후 다시 시도해 주세요.",
+      workflowIllustrations: {
+        title: "당신의 Polaris 여정",
+        description:
+          "세 단계로 원시 의료 기록을 구조화된 타임라인, 바이오마커 대시보드, 명확한 임상 가이드로 전환하세요.",
+        cta: "시작하기",
+        steps: {
+          uploadRecords: {
+            title: "기록 업로드",
+            description:
+              "영상, 메모, 검사 보고서를 올리면 Polaris가 모든 페이지를 구조화하고 바이오마커·약물·내원 맥락을 자동 추출합니다.",
+            badge: "문서",
+          },
+          seeTimeline: {
+            title: "타임라인 확인",
+            description:
+              "각 문서는 Polaris 타임라인을 채우고 주요 이정표와 바이오마커를 강조해 스프레드시트 없이도 추세를 추적할 수 있습니다.",
+            badge: "타임라인",
+          },
+          reviewGuidelines: {
+            title: "가이드 검토",
+            description:
+              "NCCN/ESMO 스타일의 종합 가이던스가 당신에게 해당되는 내용을 정리하고, 빠진 검사와 준비해야 할 대화를 안내합니다.",
+            badge: "가이드라인",
+          },
+        },
+        advanced: {
+          title: "고급 도구",
+          badge: "프로 기능",
+          description: "심층 리서치와 케어 플래닝을 돕는 코파일럿입니다.",
+          tools: {
+            secondOpinion: {
+              title: "세컨드 오피니언 브리프",
+              description:
+                "Polaris 기록을 임상의가 바로 활용할 수 있는 요약으로 묶어 핵심 바이오마커, 질문, 제안된 후속 조치를 보여 줍니다.",
+              tag: "케어 리뷰",
+              highlights: ["방문 브리프", "전문의 질문"],
+            },
+            deepSearch: {
+              title: "Deep Search 작업공간",
+              description:
+                "문서와 최신 연구, 참조 데이터셋 전반에 걸쳐 복잡한 질문을 던지면 Polaris가 모든 답변에 출처를 남깁니다.",
+              tag: "리서치",
+              highlights: ["문서 간 답변", "저장된 인사이트"],
+            },
+            trialMatching: {
+              title: "임상시험 매칭",
+              description:
+                "바이오마커, 진단, 지역, 치료 라인에 맞는 정밀의학 임상시험을 즉시 찾아봅니다.",
+              tag: "새 옵션",
+              highlights: ["적격 필터", "원클릭 후속 조치"],
+            },
+          },
+        },
+      },
     },
     caregiver: {
       title: "지원팀 대시보드",

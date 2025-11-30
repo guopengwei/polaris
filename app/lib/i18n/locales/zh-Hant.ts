@@ -455,6 +455,60 @@ export const zh_Hant: TranslationDictionary = {
       symptom: "症狀：",
       unableToLoadDashboard: "無法載入儀表板",
       unableToLoadDashboardDescription: "請重新整理頁面或稍後再試。",
+      workflowIllustrations: {
+        title: "你的 Polaris 旅程",
+        description:
+          "用三個步驟把原始病歷轉換成結構化時間軸、生物標記儀表板與清晰的臨床指引。",
+        cta: "開始使用",
+        steps: {
+          uploadRecords: {
+            title: "上傳你的紀錄",
+            description:
+              "拖曳影像、筆記與檢驗報告。Polaris 會整理每一頁並自動擷取生物標記、藥物與就診背景。",
+            badge: "文件",
+          },
+          seeTimeline: {
+            title: "查看時間軸",
+            description:
+              "每份文件都會送進 Polaris 時間軸，凸顯關鍵里程碑與生物標記，讓你不必用試算表也能追蹤趨勢。",
+            badge: "時間軸",
+          },
+          reviewGuidelines: {
+            title: "檢視臨床指南",
+            description:
+              "NCCN/ESMO 風格的完整指南會萃取出與你相關的重點、標記缺少的檢查，並協助你準備充分的討論。",
+            badge: "指南",
+          },
+        },
+        advanced: {
+          title: "進階工具",
+          badge: "專業功能",
+          description: "協助進行深度研究與照護規劃的副駕駛。",
+          tools: {
+            secondOpinion: {
+              title: "第二意見摘要",
+              description:
+                "把 Polaris 記錄打包成臨床可用的摘要，凸顯關鍵生物標記、問題與建議的後續動作。",
+              tag: "照護檢視",
+              highlights: ["就診摘要", "專科提問"],
+            },
+            deepSearch: {
+              title: "Deep Search 工作區",
+              description:
+                "針對文件、最新研究與參考資料集提出複雜問題—Polaris 會為每個答案提供引註。",
+              tag: "研究",
+              highlights: ["跨文件回答", "已儲存洞察"],
+            },
+            trialMatching: {
+              title: "臨床試驗配對",
+              description:
+                "即時掃描符合你生物標記、診斷、所在地與治療線別的精準醫療試驗。",
+              tag: "新選項",
+              highlights: ["條件篩選", "一鍵追蹤"],
+            },
+          },
+        },
+      },
     },
     caregiver: {
       title: "支援團隊儀表板",

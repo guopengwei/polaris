@@ -428,6 +428,61 @@ export const ms: TranslationDictionary = {
       unableToLoadDashboard: "Gagal memuatkan papan pemuka",
       unableToLoadDashboardDescription:
         "Sila muat semula halaman atau cuba lagi sebentar lagi.",
+      workflowIllustrations: {
+        title: "Perjalanan Polaris Anda",
+        description:
+          "Tukar rekod perubatan mentah kepada garis masa berstruktur, papan pemuka biomarker dan panduan klinikal yang jelas dalam tiga langkah.",
+        cta: "Mula sekarang",
+        steps: {
+          uploadRecords: {
+            title: "Muat naik rekod anda",
+            description:
+              "Seret imej, nota dan laporan makmal. Polaris menyusun setiap halaman dan mengekstrak biomarker, ubat serta konteks lawatan secara automatik.",
+            badge: "Dokumen",
+          },
+          seeTimeline: {
+            title: "Lihat garis masa anda",
+            description:
+              "Setiap dokumen mengisi garis masa Polaris, menyerlahkan peristiwa penting dan biomarker supaya anda dapat menjejak tren tanpa hamparan.",
+            badge: "Garis masa",
+          },
+          reviewGuidelines: {
+            title: "Semak garis panduan",
+            description:
+              "Panduan menyeluruh bergaya NCCN/ESMO merumuskan apa yang berkaitan untuk anda, menonjolkan kerja tertangguh dan mempersiapkan anda untuk perbincangan bermaklumat.",
+            badge: "Garis panduan",
+          },
+        },
+        advanced: {
+          title: "Alat lanjutan",
+          badge: "Ciri Pro",
+          description:
+            "Kopilot untuk penyelidikan mendalam dan perancangan penjagaan.",
+          tools: {
+            secondOpinion: {
+              title: "Ringkasan pendapat kedua",
+              description:
+                "Pakejkan rekod Polaris anda ke dalam ringkasan sedia klinikal yang menyerlahkan biomarker utama, soalan dan susulan yang dicadangkan.",
+              tag: "Semakan penjagaan",
+              highlights: ["Ringkasan lawatan", "Soalan pakar"],
+            },
+            deepSearch: {
+              title: "Ruang kerja Deep Search",
+              description:
+                "Ajukan soalan kompleks merentas dokumen, penyelidikan terkini dan set data rujukan—Polaris memetik setiap jawapan yang diberi.",
+              tag: "Penyelidikan",
+              highlights: ["Jawapan rentas dokumen", "Wawasan tersimpan"],
+            },
+            trialMatching: {
+              title: "Padanan ujian",
+              description:
+                "Imbas serta-merta ujian perubatan ketepatan yang sepadan dengan biomarker, diagnosis, lokasi dan garis terapi anda.",
+              tag: "Pilihan baharu",
+              highlights: ["Penapis kelayakan", "Susulan satu klik"],
+            },
+          },
+        },
+      },
     },
     caregiver: {
       title: "Papan Pemuka Pasukan Sokongan",

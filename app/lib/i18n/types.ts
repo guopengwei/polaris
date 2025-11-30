@@ -145,6 +145,19 @@ export type AuthCopy = {
   };
 };
 
+type DashboardWorkflowStepCopy = {
+  title: string;
+  description: string;
+  badge: string;
+};
+
+type DashboardAdvancedToolCopy = {
+  title: string;
+  description: string;
+  tag: string;
+  highlights: string[];
+};
+
 export type TranslationDictionary = {
   languageName: string;
   common: {
@@ -377,6 +390,26 @@ export type TranslationDictionary = {
       symptom: string;
       unableToLoadDashboard: string;
       unableToLoadDashboardDescription: string;
+      workflowIllustrations: {
+        title: string;
+        description: string;
+        cta: string;
+        steps: {
+          uploadRecords: DashboardWorkflowStepCopy;
+          seeTimeline: DashboardWorkflowStepCopy;
+          reviewGuidelines: DashboardWorkflowStepCopy;
+        };
+        advanced: {
+          title: string;
+          badge: string;
+          description: string;
+          tools: {
+            secondOpinion: DashboardAdvancedToolCopy;
+            deepSearch: DashboardAdvancedToolCopy;
+            trialMatching: DashboardAdvancedToolCopy;
+          };
+        };
+      };
     };
     caregiver: {
       title: string;

@@ -6,20 +6,29 @@ import {
   parseISO,
 } from "date-fns";
 import { motion } from "framer-motion";
+import type { LucideIcon } from "lucide-react";
 import {
   ActivityIcon,
+  ArrowRightIcon,
+  BookOpenCheckIcon,
   CalendarClockIcon,
   CheckCircle2Icon,
+  ChevronRightIcon,
   CircleIcon,
   FileTextIcon,
+  FlaskConicalIcon,
   ListTodoIcon,
   NotebookPenIcon,
+  SearchIcon,
+  SparklesIcon,
+  StethoscopeIcon,
 } from "lucide-react";
 import { type ReactNode, Suspense } from "react";
 import { Await, data, href, Link, redirect } from "react-router";
 
 import { AiTipBadge } from "~/components/patient/ai-tip-badge";
 import { WorkspaceActionCard } from "~/components/patient/workspace/workspace-action-card";
+import { Badge } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
 import {
   Card,
@@ -44,6 +53,7 @@ import {
   hoverLift,
   skeletonPulse,
   staggerContainer,
+  staggerItem,
 } from "~/lib/motion/patterns";
 import {
   formatBiomarkerDate,
@@ -111,6 +121,7 @@ function OverviewContent({ overview }: { overview: PatientOverviewData }) {
           metrics={metrics}
           assistantSummary={assistantSummary}
         />
+        <WorkflowIllustrations />
 
         <MetricCards metrics={metrics} />
 
@@ -202,6 +213,325 @@ function HeroSection({
           </motion.div>
         </CardContent>
       </Card>
+    </FadeIn>
+  );
+}
+
+type WorkflowStep = {
+  title: string;
+  description: string;
+  icon: LucideIcon;
+  badge: string;
+  accent: string;
+  lightAccent: string;
+  iconGlow: string;
+};
+
+type AdvancedTool = {
+  title: string;
+  description: string;
+  icon: LucideIcon;
+  tag: string;
+  color: {
+    icon: string;
+    chip: string;
+    border: string;
+    accent: string;
+  };
+  highlights: string[];
+};
+
+function WorkflowIllustrations() {
+  const isMobile = useIsMobile();
+  const staggerDelay = getStaggerDelay(isMobile);
+  const translations =
+    useTranslations().dashboard.overview.workflowIllustrations;
+
+  const workflowSteps: WorkflowStep[] = [
+    {
+      title: translations.steps.uploadRecords.title,
+      description: translations.steps.uploadRecords.description,
+      icon: FileTextIcon,
+      badge: translations.steps.uploadRecords.badge,
+      accent:
+        "from-amber-500/20 via-amber-500/5 to-transparent dark:from-amber-400/10 dark:via-amber-900/10",
+      lightAccent: "text-amber-600 dark:text-amber-400",
+      iconGlow: "bg-amber-400",
+    },
+    {
+      title: translations.steps.seeTimeline.title,
+      description: translations.steps.seeTimeline.description,
+      icon: CalendarClockIcon,
+      badge: translations.steps.seeTimeline.badge,
+      accent:
+        "from-sky-500/20 via-sky-500/5 to-transparent dark:from-sky-400/10 dark:via-sky-900/10",
+      lightAccent: "text-sky-600 dark:text-sky-400",
+      iconGlow: "bg-sky-400",
+    },
+    {
+      title: translations.steps.reviewGuidelines.title,
+      description: translations.steps.reviewGuidelines.description,
+      icon: BookOpenCheckIcon,
+      badge: translations.steps.reviewGuidelines.badge,
+      accent:
+        "from-emerald-500/20 via-emerald-500/5 to-transparent dark:from-emerald-400/10 dark:via-emerald-900/10",
+      lightAccent: "text-emerald-600 dark:text-emerald-400",
+      iconGlow: "bg-emerald-400",
+    },
+  ];
+
+  const advancedTools: AdvancedTool[] = [
+    {
+      title: translations.advanced.tools.secondOpinion.title,
+      description: translations.advanced.tools.secondOpinion.description,
+      icon: StethoscopeIcon,
+      tag: translations.advanced.tools.secondOpinion.tag,
+      color: {
+        icon: "bg-rose-100 text-rose-600 dark:bg-rose-900/30 dark:text-rose-300",
+        chip: "bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-900/20 dark:text-rose-300 dark:border-rose-800",
+        border: "group-hover:border-rose-200 dark:group-hover:border-rose-800",
+        accent:
+          "from-rose-500/10 via-rose-500/5 to-transparent dark:from-rose-400/5 dark:via-rose-900/5",
+      },
+      highlights: translations.advanced.tools.secondOpinion.highlights,
+    },
+    {
+      title: translations.advanced.tools.deepSearch.title,
+      description: translations.advanced.tools.deepSearch.description,
+      icon: SearchIcon,
+      tag: translations.advanced.tools.deepSearch.tag,
+      color: {
+        icon: "bg-sky-100 text-sky-600 dark:bg-sky-900/30 dark:text-sky-300",
+        chip: "bg-sky-50 text-sky-700 border-sky-200 dark:bg-sky-900/20 dark:text-sky-300 dark:border-sky-800",
+        border: "group-hover:border-sky-200 dark:group-hover:border-sky-800",
+        accent:
+          "from-sky-500/10 via-sky-500/5 to-transparent dark:from-sky-400/5 dark:via-sky-900/5",
+      },
+      highlights: translations.advanced.tools.deepSearch.highlights,
+    },
+    {
+      title: translations.advanced.tools.trialMatching.title,
+      description: translations.advanced.tools.trialMatching.description,
+      icon: FlaskConicalIcon,
+      tag: translations.advanced.tools.trialMatching.tag,
+      color: {
+        icon: "bg-violet-100 text-violet-600 dark:bg-violet-900/30 dark:text-violet-300",
+        chip: "bg-violet-50 text-violet-700 border-violet-200 dark:bg-violet-900/20 dark:text-violet-300 dark:border-violet-800",
+        border:
+          "group-hover:border-violet-200 dark:group-hover:border-violet-800",
+        accent:
+          "from-violet-500/10 via-violet-500/5 to-transparent dark:from-violet-400/5 dark:via-violet-900/5",
+      },
+      highlights: translations.advanced.tools.trialMatching.highlights,
+    },
+  ];
+
+  const workflowVariants = staggerContainer({
+    staggerChildren: staggerDelay,
+    delayChildren: 0.15,
+  });
+
+  const advancedVariants = staggerContainer({
+    staggerChildren: staggerDelay,
+    delayChildren: 0.25,
+  });
+
+  return (
+    <FadeIn delay={0.15}>
+      <section className="grid gap-6 lg:grid-cols-[1.6fr,1fr]">
+        {/* Workflow Column */}
+        <Card className="relative flex flex-col overflow-hidden border border-primary/10 bg-gradient-to-br from-blue-50/50 via-background to-background shadow-sm dark:from-blue-950/10">
+          <div
+            aria-hidden
+            className="-right-12 -top-12 pointer-events-none absolute size-48 rounded-full bg-primary/5 blur-3xl"
+          />
+          <div
+            aria-hidden
+            className="pointer-events-none absolute bottom-0 left-0 size-40 rounded-full bg-emerald-500/5 blur-3xl"
+          />
+
+          <CardHeader className="relative pb-2">
+            <div className="flex items-center gap-2">
+              <div className="flex size-8 items-center justify-center rounded-full bg-primary/10 text-primary">
+                <SparklesIcon className="size-4" />
+              </div>
+              <h2 className="font-semibold text-lg tracking-tight">
+                {translations.title}
+              </h2>
+            </div>
+            <CardDescription className="max-w-xl text-balance text-base">
+              {translations.description}
+            </CardDescription>
+          </CardHeader>
+
+          <CardContent className="relative flex-1">
+            <motion.div
+              variants={workflowVariants}
+              initial="hidden"
+              whileInView="show"
+              viewport={{ once: true, amount: 0.2 }}
+              className="grid gap-4 sm:grid-cols-3 lg:gap-6"
+            >
+              {workflowSteps.map((step, index) => (
+                <motion.div
+                  key={step.title}
+                  variants={staggerItem}
+                  {...hoverLift}
+                  className="group relative flex flex-col"
+                >
+                  {/* Flow connector arrow - hidden on mobile, visible on sm+ */}
+                  {index < workflowSteps.length - 1 && (
+                    <div
+                      aria-hidden
+                      className="-right-2 -translate-y-1/2 lg:-right-3 absolute top-1/2 z-20 hidden translate-x-full sm:block"
+                    >
+                      <div className="flex size-6 items-center justify-center rounded-full border border-border/50 bg-background shadow-sm">
+                        <ChevronRightIcon className="size-3.5 text-muted-foreground/60" />
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Card */}
+                  <div className="relative flex flex-1 flex-col overflow-hidden rounded-2xl border border-border/50 bg-background/50 p-5 shadow-sm transition-all hover:border-border hover:shadow-md dark:bg-background/80">
+                    <div
+                      aria-hidden
+                      className={`absolute inset-0 bg-gradient-to-br opacity-0 transition-opacity duration-500 group-hover:opacity-100 ${step.accent}`}
+                    />
+
+                    <div className="relative z-10 flex flex-1 flex-col gap-4">
+                      <div className="flex items-center justify-between">
+                        {/* Enhanced icon with glow effect */}
+                        <div className="relative">
+                          <div
+                            aria-hidden
+                            className={`absolute inset-0 rounded-xl opacity-0 blur-md transition-opacity duration-300 group-hover:opacity-40 ${step.iconGlow}`}
+                          />
+                          <div
+                            className={`relative rounded-xl bg-background p-2.5 shadow-sm ring-1 ring-black/5 ring-inset dark:ring-white/5 ${step.lightAccent}`}
+                          >
+                            <step.icon className="size-5" aria-hidden />
+                          </div>
+                        </div>
+                        {/* Enhanced step number badge */}
+                        <div className="flex size-7 items-center justify-center rounded-full bg-primary/5 ring-1 ring-primary/10 ring-inset">
+                          <span className="font-semibold text-primary/70 text-xs">
+                            {index + 1}
+                          </span>
+                        </div>
+                      </div>
+
+                      <div className="space-y-2">
+                        <h3 className="font-semibold text-base leading-tight">
+                          {step.title}
+                        </h3>
+                        <p className="text-[13px] text-muted-foreground leading-relaxed">
+                          {step.description}
+                        </p>
+                      </div>
+
+                      <div className="mt-auto pt-2">
+                        <Badge
+                          variant="secondary"
+                          className="bg-background/80 text-[10px] text-muted-foreground backdrop-blur-sm group-hover:bg-background/60"
+                        >
+                          {step.badge}
+                        </Badge>
+                      </div>
+                    </div>
+                  </div>
+                </motion.div>
+              ))}
+            </motion.div>
+
+            {/* Get Started CTA */}
+            <div className="mt-6 flex justify-center">
+              <Button variant="outline" size="sm" className="gap-2" asChild>
+                <Link to={href("/dashboard/documents")} prefetch="intent">
+                  {translations.cta}
+                  <ArrowRightIcon className="size-3.5" />
+                </Link>
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* Advanced Tools Column */}
+        <Card className="flex flex-col border border-border/50 bg-gradient-to-br from-slate-50/50 via-background to-background shadow-sm dark:from-slate-900/20">
+          <CardHeader className="pb-2">
+            <div className="flex items-center justify-between">
+              <h2 className="font-semibold text-lg tracking-tight">
+                {translations.advanced.title}
+              </h2>
+              <Badge
+                variant="outline"
+                className="text-[10px] uppercase tracking-wider"
+              >
+                {translations.advanced.badge}
+              </Badge>
+            </div>
+            <CardDescription className="text-base">
+              {translations.advanced.description}
+            </CardDescription>
+          </CardHeader>
+
+          <CardContent className="flex-1">
+            <motion.div
+              variants={advancedVariants}
+              initial="hidden"
+              whileInView="show"
+              viewport={{ once: true, amount: 0.2 }}
+              className="space-y-3"
+            >
+              {advancedTools.map((tool) => (
+                <motion.div
+                  key={tool.title}
+                  variants={staggerItem}
+                  {...hoverLift}
+                  className={`group relative overflow-hidden rounded-xl border border-border/50 bg-background/50 p-4 shadow-sm transition-all hover:shadow-md ${tool.color.border}`}
+                >
+                  {/* Hover gradient accent */}
+                  <div
+                    aria-hidden
+                    className={`absolute inset-0 bg-gradient-to-br opacity-0 transition-opacity duration-500 group-hover:opacity-100 ${tool.color.accent}`}
+                  />
+
+                  <div className="relative z-10 flex gap-4">
+                    <div
+                      className={`mt-1 flex size-10 shrink-0 items-center justify-center rounded-lg transition-transform duration-300 group-hover:scale-105 ${tool.color.icon}`}
+                    >
+                      <tool.icon className="size-5" aria-hidden />
+                    </div>
+                    <div className="space-y-1">
+                      <div className="flex items-center gap-2">
+                        <h3 className="font-medium text-sm">{tool.title}</h3>
+                        <Badge
+                          variant="secondary"
+                          className="h-5 px-1.5 font-medium text-[10px]"
+                        >
+                          {tool.tag}
+                        </Badge>
+                      </div>
+                      <p className="text-muted-foreground text-xs leading-relaxed">
+                        {tool.description}
+                      </p>
+                      <div className="flex flex-wrap gap-1.5 pt-2">
+                        {tool.highlights.map((highlight) => (
+                          <span
+                            key={highlight}
+                            className={`inline-flex items-center rounded-full border px-2 py-0.5 font-medium text-[10px] ${tool.color.chip}`}
+                          >
+                            {highlight}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                </motion.div>
+              ))}
+            </motion.div>
+          </CardContent>
+        </Card>
+      </section>
     </FadeIn>
   );
 }

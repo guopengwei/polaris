@@ -454,6 +454,60 @@ export const zh: TranslationDictionary = {
       symptom: "症状：",
       unableToLoadDashboard: "无法加载仪表板",
       unableToLoadDashboardDescription: "请刷新页面或稍后重试。",
+      workflowIllustrations: {
+        title: "你的 Polaris 旅程",
+        description:
+          "三步即可将原始病历转化为结构化时间线、生物标志物仪表盘以及清晰的临床指引。",
+        cta: "开始使用",
+        steps: {
+          uploadRecords: {
+            title: "上传你的资料",
+            description:
+              "拖入影像、笔记和化验报告。Polaris 会整理每一页并自动提取生物标志物、药物以及就诊背景。",
+            badge: "文档",
+          },
+          seeTimeline: {
+            title: "查看时间线",
+            description:
+              "每份文档都会进入 Polaris 时间线，突出关键里程碑和生物标志物，让你无需电子表格也能追踪趋势。",
+            badge: "时间线",
+          },
+          reviewGuidelines: {
+            title: "审阅指南",
+            description:
+              "NCCN/ESMO 风格的综合指南提炼出与你相关的重点，标记缺失的检查，并帮助你为充分的对话做好准备。",
+            badge: "指南",
+          },
+        },
+        advanced: {
+          title: "高级工具",
+          badge: "专业功能",
+          description: "为深入研究与护理规划打造的副驾驶。",
+          tools: {
+            secondOpinion: {
+              title: "二次意见摘要",
+              description:
+                "把 Polaris 记录打包成面向临床的摘要，突出关键生物标志物、问题以及建议的后续。",
+              tag: "护理评估",
+              highlights: ["就诊摘要", "专科提问"],
+            },
+            deepSearch: {
+              title: "Deep Search 工作区",
+              description:
+                "围绕文档、最新研究和参考数据集提出复杂问题—Polaris 会为每一个答案提供引用。",
+              tag: "研究",
+              highlights: ["跨文档回答", "已保存洞察"],
+            },
+            trialMatching: {
+              title: "临床试验匹配",
+              description:
+                "即时筛选符合你生物标志物、诊断、地区和治疗线别的精准医疗试验。",
+              tag: "新选项",
+              highlights: ["入组筛选", "一键跟进"],
+            },
+          },
+        },
+      },
     },
     caregiver: {
       title: "支持团队仪表板",

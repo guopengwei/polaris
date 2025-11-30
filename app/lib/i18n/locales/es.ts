@@ -479,6 +479,67 @@ export const es: TranslationDictionary = {
       unableToLoadDashboard: "No se pudo cargar el panel de control",
       unableToLoadDashboardDescription:
         "Por favor, actualiza la página o inténtalo de nuevo en unos momentos.",
+      workflowIllustrations: {
+        title: "Tu viaje en Polaris",
+        description:
+          "Transforma los registros médicos sin procesar en una línea de tiempo estructurada, un panel de biomarcadores y una guía clínica clara en tres pasos.",
+        cta: "Comenzar",
+        steps: {
+          uploadRecords: {
+            title: "Sube tus registros",
+            description:
+              "Carga imágenes, notas e informes de laboratorio. Polaris estructura cada página y extrae automáticamente biomarcadores, medicamentos y contexto de visita.",
+            badge: "Documentos",
+          },
+          seeTimeline: {
+            title: "Revisa tu línea de tiempo",
+            description:
+              "Cada documento alimenta la línea de tiempo de Polaris, resalta hitos y biomarcadores para que puedas seguir tendencias sin hojas de cálculo.",
+            badge: "Línea de tiempo",
+          },
+          reviewGuidelines: {
+            title: "Revisa las guías",
+            description:
+              "Una guía integral al estilo NCCN/ESMO destila lo que aplica para ti, destaca estudios pendientes y te prepara para conversaciones informadas.",
+            badge: "Guías",
+          },
+        },
+        advanced: {
+          title: "Herramientas avanzadas",
+          badge: "Funciones Pro",
+          description:
+            "Copilotos para investigaciones más profundas y planificación del cuidado.",
+          tools: {
+            secondOpinion: {
+              title: "Resumen para segunda opinión",
+              description:
+                "Empaqueta tu registro de Polaris en un resumen listo para el clínico que resalta biomarcadores clave, preguntas y seguimientos sugeridos.",
+              tag: "Revisión clínica",
+              highlights: [
+                "Resúmenes de visita",
+                "Preguntas para especialistas",
+              ],
+            },
+            deepSearch: {
+              title: "Espacio de trabajo Deep Search",
+              description:
+                "Formula preguntas complejas sobre tus documentos, la investigación más reciente y conjuntos de referencia—Polaris cita cada respuesta que entrega.",
+              tag: "Investigación",
+              highlights: ["Respuestas entre documentos", "Ideas guardadas"],
+            },
+            trialMatching: {
+              title: "Coincidencia de ensayos",
+              description:
+                "Explora al instante ensayos de medicina de precisión que coincidan con tus biomarcadores, diagnóstico, ubicación y línea de tratamiento.",
+              tag: "Nuevas opciones",
+              highlights: [
+                "Filtros de elegibilidad",
+                "Seguimiento con un clic",
+              ],
+            },
+          },
+        },
+      },
     },
     caregiver: {
       title: "Panel del equipo de apoyo",
