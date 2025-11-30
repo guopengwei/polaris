@@ -42,6 +42,11 @@ import {
   CardTitle,
 } from "~/components/ui/card";
 import { CardField, ResponsiveCard } from "~/components/ui/data-table";
+import {
+  HoverCard,
+  HoverCardContent,
+  HoverCardTrigger,
+} from "~/components/ui/hover-card";
 import { Input } from "~/components/ui/input";
 import { Label } from "~/components/ui/label";
 import { PullToRefresh } from "~/components/ui/pull-to-refresh";
@@ -66,6 +71,7 @@ import {
   TableRow,
 } from "~/components/ui/table";
 import {
+  getBiomarkerDescription,
   getBiomarkerReferenceRange,
   isTrendableBiomarker,
 } from "~/lib/clinical/biomarkers";
@@ -466,12 +472,30 @@ function BiomarkerCardView({
     t.status,
   );
   const isNumeric = latest.resultType === "numeric";
+  const description = getBiomarkerDescription(biomarker);
 
   return (
     <ResponsiveCard>
       <div className="mb-3 flex items-start justify-between">
         <div>
-          <h3 className="font-semibold text-foreground">{biomarker}</h3>
+          <div className="flex items-center gap-2">
+            <h3 className="font-semibold text-foreground">{biomarker}</h3>
+            {description && (
+              <HoverCard>
+                <HoverCardTrigger asChild>
+                  <button
+                    type="button"
+                    className="inline-flex h-4 w-4 items-center justify-center rounded-full border border-muted-foreground/30 text-[10px] text-muted-foreground transition-colors hover:border-primary hover:text-primary"
+                  >
+                    ?
+                  </button>
+                </HoverCardTrigger>
+                <HoverCardContent className="w-80 text-sm">
+                  <p>{description}</p>
+                </HoverCardContent>
+              </HoverCard>
+            )}
+          </div>
           <p className="text-muted-foreground text-xs">
             {t.card.readingsCount.replace("{count}", String(history.length))}
           </p>
@@ -574,12 +598,30 @@ function BiomarkerRow({
     t.status,
   );
   const isNumeric = latest.resultType === "numeric";
+  const description = getBiomarkerDescription(biomarker);
 
   return (
     <TableRow>
       <TableCell>
         <div className="flex flex-col">
-          <span className="font-medium text-sm">{biomarker}</span>
+          <div className="flex items-center gap-2">
+            <span className="font-medium text-sm">{biomarker}</span>
+            {description && (
+              <HoverCard>
+                <HoverCardTrigger asChild>
+                  <button
+                    type="button"
+                    className="inline-flex h-4 w-4 items-center justify-center rounded-full border border-muted-foreground/30 text-[10px] text-muted-foreground transition-colors hover:border-primary hover:text-primary"
+                  >
+                    ?
+                  </button>
+                </HoverCardTrigger>
+                <HoverCardContent className="w-80 text-sm">
+                  <p>{description}</p>
+                </HoverCardContent>
+              </HoverCard>
+            )}
+          </div>
           <span className="text-muted-foreground text-xs">
             {t.card.readingsCount.replace("{count}", String(history.length))}
           </span>
