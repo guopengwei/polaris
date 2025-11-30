@@ -479,6 +479,60 @@ export const ja: TranslationDictionary = {
       unableToLoadDashboard: "ダッシュボードを読み込めません",
       unableToLoadDashboardDescription:
         "ページを更新するか、しばらくしてからもう一度お試しください。",
+      workflowIllustrations: {
+        title: "Polaris ジャーニー",
+        description:
+          "生の医療記録を 3 つのステップで、構造化されたタイムライン、バイオマーカーダッシュボード、明確な臨床ガイダンスへと変換します。",
+        cta: "はじめる",
+        steps: {
+          uploadRecords: {
+            title: "記録をアップロード",
+            description:
+              "画像、メモ、検査レポートをドラッグ＆ドロップ。Polaris が各ページを構造化し、バイオマーカーや投薬、受診コンテキストを自動抽出します。",
+            badge: "ドキュメント",
+          },
+          seeTimeline: {
+            title: "タイムラインを確認",
+            description:
+              "各ドキュメントが Polaris タイムラインに反映され、重要なマイルストーンやバイオマーカーを強調。スプレッドシートなしでトレンドを把握できます。",
+            badge: "タイムライン",
+          },
+          reviewGuidelines: {
+            title: "ガイドラインを参照",
+            description:
+              "NCCN/ESMO スタイルの包括的なガイダンスが自分に当てはまる内容を整理し、未完了の検査を示し、質の高い面談準備を支援します。",
+            badge: "ガイドライン",
+          },
+        },
+        advanced: {
+          title: "高度なツール",
+          badge: "プロ機能",
+          description: "より深いリサーチとケア計画を支えるコパイロット。",
+          tools: {
+            secondOpinion: {
+              title: "セカンドオピニオンブリーフ",
+              description:
+                "Polaris 記録を臨床家向けサマリーにまとめ、重要なバイオマーカーや質問、推奨フォローアップを提示します。",
+              tag: "ケアレビュー",
+              highlights: ["受診サマリー", "専門医への質問"],
+            },
+            deepSearch: {
+              title: "Deep Search ワークスペース",
+              description:
+                "ドキュメント、最新リサーチ、リファレンスデータセット全体にわたる複雑な質問に応え、Polaris がすべての回答ソースを明示します。",
+              tag: "リサーチ",
+              highlights: ["横断的な回答", "保存されたインサイト"],
+            },
+            trialMatching: {
+              title: "治験マッチング",
+              description:
+                "バイオマーカー、診断、地域、治療ラインに合致する精密医療の治験を即座にスキャンします。",
+              tag: "新しい選択肢",
+              highlights: ["適格性フィルター", "ワンクリック追跡"],
+            },
+          },
+        },
+      },
     },
     caregiver: {
       title: "サポートチームのダッシュボード",

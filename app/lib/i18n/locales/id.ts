@@ -448,6 +448,61 @@ export const id: TranslationDictionary = {
       unableToLoadDashboard: "Tidak dapat memuat dasbor",
       unableToLoadDashboardDescription:
         "Harap segarkan halaman atau coba lagi dalam beberapa saat.",
+      workflowIllustrations: {
+        title: "Perjalanan Polaris Anda",
+        description:
+          "Ubah rekam medis mentah menjadi linimasa terstruktur, dasbor biomarker, dan panduan klinis yang jelas dalam tiga langkah.",
+        cta: "Mulai sekarang",
+        steps: {
+          uploadRecords: {
+            title: "Unggah catatan Anda",
+            description:
+              "Seret pencitraan, catatan, dan laporan lab. Polaris menata setiap halaman dan otomatis mengekstrak biomarker, obat, serta konteks kunjungan.",
+            badge: "Dokumen",
+          },
+          seeTimeline: {
+            title: "Lihat linimasa Anda",
+            description:
+              "Setiap dokumen mengisi linimasa Polaris, menyorot tonggak dan biomarker agar Anda dapat memantau tren tanpa spreadsheet.",
+            badge: "Linimasa",
+          },
+          reviewGuidelines: {
+            title: "Tinjau panduan",
+            description:
+              "Panduan komprehensif bergaya NCCN/ESMO merangkum apa yang relevan bagi Anda, menyorot pemeriksaan yang belum selesai, dan menyiapkan diskusi terinformasi.",
+            badge: "Panduan",
+          },
+        },
+        advanced: {
+          title: "Alat lanjutan",
+          badge: "Fitur Pro",
+          description:
+            "Copilot untuk riset lebih mendalam dan perencanaan perawatan.",
+          tools: {
+            secondOpinion: {
+              title: "Ringkasan second opinion",
+              description:
+                "Kemasi catatan Polaris Anda menjadi ringkasan siap klinisi yang menonjolkan biomarker kunci, pertanyaan, dan tindak lanjut yang disarankan.",
+              tag: "Tinjauan perawatan",
+              highlights: ["Ringkasan kunjungan", "Pertanyaan spesialis"],
+            },
+            deepSearch: {
+              title: "Ruang kerja Deep Search",
+              description:
+                "Ajukan pertanyaan kompleks di seluruh dokumen, riset terbaru, dan dataset referensi—Polaris mencantumkan sumber untuk setiap jawaban.",
+              tag: "Riset",
+              highlights: ["Jawaban lintas dokumen", "Insight tersimpan"],
+            },
+            trialMatching: {
+              title: "Pencocokan uji klinis",
+              description:
+                "Pindai langsung uji kedokteran presisi yang cocok dengan biomarker, diagnosis, lokasi, dan lini terapi Anda.",
+              tag: "Pilihan baru",
+              highlights: ["Filter kelayakan", "Tindak lanjut sekali klik"],
+            },
+          },
+        },
+      },
     },
     caregiver: {
       title: "Dasbor Tim Pendukung",

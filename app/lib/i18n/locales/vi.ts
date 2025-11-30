@@ -500,6 +500,61 @@ export const vi: TranslationDictionary = {
       unableToLoadDashboard: "Không thể tải bảng điều khiển",
       unableToLoadDashboardDescription:
         "Vui lòng làm mới trang hoặc thử lại sau.",
+      workflowIllustrations: {
+        title: "Hành trình Polaris của bạn",
+        description:
+          "Biến hồ sơ y tế thô thành dòng thời gian có cấu trúc, bảng điều khiển biomarker và hướng dẫn lâm sàng rõ ràng chỉ trong ba bước.",
+        cta: "Bắt đầu",
+        steps: {
+          uploadRecords: {
+            title: "Tải hồ sơ của bạn",
+            description:
+              "Kéo thả hình ảnh, ghi chú và báo cáo xét nghiệm. Polaris sắp xếp từng trang và tự động trích xuất biomarker, thuốc và ngữ cảnh lần khám.",
+            badge: "Tài liệu",
+          },
+          seeTimeline: {
+            title: "Xem dòng thời gian",
+            description:
+              "Mỗi tài liệu nuôi dòng thời gian Polaris, làm nổi bật các mốc quan trọng và biomarker để bạn theo dõi xu hướng mà không cần bảng tính.",
+            badge: "Dòng thời gian",
+          },
+          reviewGuidelines: {
+            title: "Xem lại hướng dẫn",
+            description:
+              "Bộ hướng dẫn toàn diện kiểu NCCN/ESMO chắt lọc nội dung phù hợp, nêu bật xét nghiệm còn thiếu và chuẩn bị bạn cho những cuộc trao đổi sâu.",
+            badge: "Hướng dẫn",
+          },
+        },
+        advanced: {
+          title: "Công cụ nâng cao",
+          badge: "Tính năng Pro",
+          description:
+            "Đồng hành cho nghiên cứu chuyên sâu và lập kế hoạch chăm sóc.",
+          tools: {
+            secondOpinion: {
+              title: "Bản tóm tắt xin ý kiến thứ hai",
+              description:
+                "Đóng gói hồ sơ Polaris thành bản tóm tắt sẵn sàng cho bác sĩ, làm nổi bật biomarker chính, câu hỏi và bước theo dõi gợi ý.",
+              tag: "Đánh giá chăm sóc",
+              highlights: ["Tóm tắt buổi khám", "Câu hỏi cho chuyên gia"],
+            },
+            deepSearch: {
+              title: "Không gian làm việc Deep Search",
+              description:
+                "Đặt câu hỏi phức tạp trên tài liệu, nghiên cứu mới nhất và bộ dữ liệu tham chiếu—Polaris trích dẫn mọi câu trả lời.",
+              tag: "Nghiên cứu",
+              highlights: ["Câu trả lời xuyên tài liệu", "Insight đã lưu"],
+            },
+            trialMatching: {
+              title: "Ghép thử nghiệm",
+              description:
+                "Quét tức thì các thử nghiệm y học chính xác khớp với biomarker, chẩn đoán, vị trí và phác đồ điều trị của bạn.",
+              tag: "Lựa chọn mới",
+              highlights: ["Bộ lọc đủ điều kiện", "Theo dõi một cú nhấp"],
+            },
+          },
+        },
+      },
     },
     caregiver: {
       title: "Bảng điều khiển của nhóm hỗ trợ",

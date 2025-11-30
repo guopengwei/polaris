@@ -483,10 +483,68 @@ export const fr: TranslationDictionary = {
       addSelfReport: "Ajouter une auto-évaluation",
       sharingPatternTip:
         "Vous partagez un modèle avec votre équipe de soutien ? Taguez votre note pour qu'ils reçoivent la mise à jour dans leur briefing.",
-      symptom: "Symptôme :",
+      symptom: "Symptôme :",
       unableToLoadDashboard: "Impossible de charger le tableau de bord",
       unableToLoadDashboardDescription:
         "Veuillez actualiser la page ou réessayer dans quelques instants.",
+      workflowIllustrations: {
+        title: "Votre parcours Polaris",
+        description:
+          "Transformez vos dossiers médicaux bruts en une chronologie structurée, un tableau de bord des biomarqueurs et des recommandations cliniques claires en trois étapes.",
+        cta: "Commencer",
+        steps: {
+          uploadRecords: {
+            title: "Téléchargez vos dossiers",
+            description:
+              "Déposez imagerie, notes et comptes rendus de laboratoire. Polaris structure chaque page et extrait automatiquement biomarqueurs, médicaments et contexte de visite.",
+            badge: "Documents",
+          },
+          seeTimeline: {
+            title: "Visualisez votre chronologie",
+            description:
+              "Chaque document alimente la chronologie Polaris, met en avant les jalons et les biomarqueurs pour suivre les tendances sans tableur.",
+            badge: "Chronologie",
+          },
+          reviewGuidelines: {
+            title: "Consultez les recommandations",
+            description:
+              "Un guide complet façon NCCN/ESMO synthétise ce qui s’applique à vous, souligne les examens manquants et vous prépare à des échanges éclairés.",
+            badge: "Recommandations",
+          },
+        },
+        advanced: {
+          title: "Outils avancés",
+          badge: "Fonctionnalités Pro",
+          description:
+            "Coprogrammes pour des recherches approfondies et la planification des soins.",
+          tools: {
+            secondOpinion: {
+              title: "Brief de seconde opinion",
+              description:
+                "Assemblez votre dossier Polaris dans un résumé prêt pour le clinicien qui met en avant biomarqueurs clés, questions et suivis suggérés.",
+              tag: "Revue de soins",
+              highlights: [
+                "Synthèses de visite",
+                "Questions pour spécialistes",
+              ],
+            },
+            deepSearch: {
+              title: "Espace de travail Deep Search",
+              description:
+                "Posez des questions complexes sur vos documents, les recherches récentes et les jeux de référence—Polaris cite chaque réponse fournie.",
+              tag: "Recherche",
+              highlights: ["Réponses multi-documents", "Insights enregistrés"],
+            },
+            trialMatching: {
+              title: "Appariement d’essais",
+              description:
+                "Analysez instantanément les essais de médecine de précision qui correspondent à vos biomarqueurs, diagnostic, région et ligne de traitement.",
+              tag: "Nouvelles options",
+              highlights: ["Filtres d’éligibilité", "Suivi en un clic"],
+            },
+          },
+        },
+      },
     },
     caregiver: {
       title: "Tableau de bord de l'équipe de soutien",

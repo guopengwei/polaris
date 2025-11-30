@@ -487,6 +487,64 @@ export const de: TranslationDictionary = {
       unableToLoadDashboard: "Dashboard konnte nicht geladen werden",
       unableToLoadDashboardDescription:
         "Bitte aktualisieren Sie die Seite oder versuchen Sie es in einigen Augenblicken erneut.",
+      workflowIllustrations: {
+        title: "Deine Polaris-Reise",
+        description:
+          "Verwandle rohe medizinische Unterlagen in drei Schritten in eine strukturierte Zeitlinie, ein Biomarker-Dashboard und klare klinische Empfehlungen.",
+        cta: "Loslegen",
+        steps: {
+          uploadRecords: {
+            title: "Lade deine Unterlagen hoch",
+            description:
+              "Ziehe Bildgebung, Notizen und Laborberichte hierher. Polaris strukturiert jede Seite und extrahiert automatisch Biomarker, Medikamente und Besuchskontext.",
+            badge: "Dokumente",
+          },
+          seeTimeline: {
+            title: "Sieh dir deine Zeitlinie an",
+            description:
+              "Jedes Dokument speist die Polaris-Zeitlinie, hebt Meilensteine sowie Biomarker hervor und lässt dich Trends ohne Tabellen verfolgen.",
+            badge: "Zeitlinie",
+          },
+          reviewGuidelines: {
+            title: "Leitlinien prüfen",
+            description:
+              "Umfassende Leitlinien im NCCN/ESMO-Stil destillieren, was für dich gilt, markieren fehlende Abklärungen und bereiten dich auf informierte Gespräche vor.",
+            badge: "Leitlinien",
+          },
+        },
+        advanced: {
+          title: "Erweiterte Tools",
+          badge: "Pro-Funktionen",
+          description:
+            "Copiloten für tiefere Recherche und die Planung deiner Versorgung.",
+          tools: {
+            secondOpinion: {
+              title: "Kurzbrief für Zweitmeinung",
+              description:
+                "Packe deine Polaris-Akte in eine klinikfertige Zusammenfassung, die wichtige Biomarker, Fragen und empfohlene Follow-ups hervorhebt.",
+              tag: "Versorgungsreview",
+              highlights: ["Besuchsbriefe", "Fragen für Spezialisten"],
+            },
+            deepSearch: {
+              title: "Deep-Search-Arbeitsbereich",
+              description:
+                "Stelle komplexe Fragen zu deinen Dokumenten, aktueller Forschung und Referenzdaten—Polaris belegt jede Antwort mit Zitaten.",
+              tag: "Recherche",
+              highlights: [
+                "Antworten über Dokumente hinweg",
+                "Gespeicherte Insights",
+              ],
+            },
+            trialMatching: {
+              title: "Studienabgleich",
+              description:
+                "Scanne sofort Studien der Präzisionsmedizin, die zu deinen Biomarkern, Diagnosen, Regionen und Therapielinien passen.",
+              tag: "Neue Optionen",
+              highlights: ["Eignungsfilter", "Follow-up mit einem Klick"],
+            },
+          },
+        },
+      },
     },
     caregiver: {
       title: "Dashboard des Support-Teams",
