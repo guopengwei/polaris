@@ -4,10 +4,19 @@ import {
   BeakerIcon,
   CompassIcon,
   ExternalLinkIcon,
+  Loader2Icon,
   SparklesIcon,
 } from "lucide-react";
-import type { ReactNode } from "react";
-import { data, href, Link, redirect } from "react-router";
+import { type ReactNode, useEffect, useRef } from "react";
+import {
+  data,
+  href,
+  Link,
+  redirect,
+  useFetcher,
+  useRevalidator,
+} from "react-router";
+import { toast } from "sonner";
 
 import { Badge } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
@@ -20,8 +29,13 @@ import {
 } from "~/components/ui/card";
 import { Separator } from "~/components/ui/separator";
 import { isPatientRole } from "~/lib/constants/roles";
-import { useTranslations } from "~/lib/i18n/context";
-import { getPatientTrialDetail } from "~/lib/services/clinical-trials.server";
+import { DEFAULT_LANGUAGE, isLanguageCode } from "~/lib/i18n/config";
+import { useI18n, useTranslations } from "~/lib/i18n/context";
+import {
+  getPatientTrialDetail,
+  getPatientTrialMatchById,
+} from "~/lib/services/clinical-trials.server";
+import { triggerSingleTrialAssessment } from "~/lib/services/trial-matching.worker.server";
 import { requireUser } from "~/middlewares/auth-guard";
 import type { Route } from "./+types/trials.$nctId";
 
@@ -72,12 +86,112 @@ export async function loader({ params, request }: Route.LoaderArgs) {
   return data(trial as TrialDetail);
 }
 
+export async function action({
+  request,
+  params,
+  context,
+}: Route.ActionArgs & { context: { cloudflare: { env: Env } } }) {
+  const { user } = await requireUser(request.headers);
+  if (!isPatientRole(user.role)) {
+    throw redirect("/dashboard/caregiver");
+  }
+
+  const formData = await request.formData();
+  const intent = formData.get("_intent");
+  const languageInput = formData.get("language");
+  const language =
+    typeof languageInput === "string" && isLanguageCode(languageInput)
+      ? languageInput
+      : DEFAULT_LANGUAGE;
+
+  if (intent === "assess-trial") {
+    const trialId = formData.get("trialId");
+    const nctId = params.nctId;
+
+    if (typeof trialId !== "string" || !trialId) {
+      return data({ error: "Trial ID is required" }, { status: 400 });
+    }
+
+    if (!nctId) {
+      return data({ error: "NCT ID is required" }, { status: 400 });
+    }
+
+    const normalizedNctId = nctId.trim().toUpperCase();
+    const match = await getPatientTrialMatchById(user.id, trialId);
+    const matchNctId = match?.nctId?.trim().toUpperCase();
+    if (!match || matchNctId !== normalizedNctId) {
+      return data({ error: "Trial not found" }, { status: 404 });
+    }
+
+    const env = context.cloudflare?.env;
+    if (!env) {
+      return data(
+        { success: false, error: "Cloudflare environment unavailable." },
+        { status: 500 },
+      );
+    }
+
+    try {
+      const { jobId } = await triggerSingleTrialAssessment(env, {
+        patientId: user.id,
+        trialId: match.id,
+        nctId: match.nctId,
+        requestedBy: user.id,
+        language,
+      });
+      return data({ success: true, jobId });
+    } catch (error) {
+      console.error("Failed to trigger single trial assessment", error);
+      return data(
+        {
+          success: false,
+          error:
+            error instanceof Error
+              ? error.message
+              : "Unable to assess trial. Please try again.",
+        },
+        { status: 500 },
+      );
+    }
+  }
+
+  return data({ error: "Unsupported action." }, { status: 400 });
+}
+
 export default function TrialDetailRoute({
   loaderData: trial,
 }: Route.ComponentProps) {
   const t = useTranslations().dashboard.trials;
+  const { language } = useI18n();
   const detailT = t?.detailModal;
   const ctgovUrl = `https://clinicaltrials.gov/study/${trial.nctId}`;
+
+  const assessFetcher = useFetcher<{
+    success?: boolean;
+    error?: string;
+    jobId?: string;
+  }>();
+  const isAssessing = assessFetcher.state !== "idle";
+  const wasAssessing = useRef(false);
+  const revalidator = useRevalidator();
+
+  // Check if trial needs assessment (has "Manual review required" in rationale)
+  const needsAssessment = trial.rationale?.includes("Manual review required");
+
+  useEffect(() => {
+    const submitting = assessFetcher.state !== "idle";
+    if (wasAssessing.current && !submitting) {
+      if (assessFetcher.data?.success) {
+        toast.success(
+          "Assessment started. The page will refresh when complete.",
+        );
+        revalidator.revalidate();
+      } else if (assessFetcher.data?.error) {
+        toast.error(assessFetcher.data.error);
+      }
+    }
+    wasAssessing.current = submitting;
+  }, [assessFetcher.data, assessFetcher.state, revalidator]);
 
   return (
     <div className="space-y-6">
@@ -107,7 +221,15 @@ export default function TrialDetailRoute({
       </div>
 
       <div className="grid gap-6 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
-        <TrialOverviewPanel trial={trial} ctgovUrl={ctgovUrl} t={t} />
+        <TrialOverviewPanel
+          trial={trial}
+          ctgovUrl={ctgovUrl}
+          t={t}
+          needsAssessment={needsAssessment}
+          assessFetcher={assessFetcher}
+          isAssessing={isAssessing}
+          language={language}
+        />
         <TrialSummaryPanel trial={trial} ctgovUrl={ctgovUrl} t={t} />
       </div>
     </div>
@@ -118,10 +240,18 @@ function TrialOverviewPanel({
   trial,
   ctgovUrl,
   t,
+  needsAssessment,
+  assessFetcher,
+  isAssessing,
+  language,
 }: {
   trial: TrialDetail;
   ctgovUrl: string;
   t: ReturnType<typeof useTranslations>["dashboard"]["trials"];
+  needsAssessment: boolean | undefined;
+  assessFetcher: ReturnType<typeof useFetcher>;
+  isAssessing: boolean;
+  language: string;
 }) {
   const detailT = t?.detailModal;
 
@@ -237,6 +367,27 @@ function TrialOverviewPanel({
               {detailT?.viewOnCtGov ?? "View on ClinicalTrials.gov"}
             </a>
           </Button>
+
+          {needsAssessment && (
+            <assessFetcher.Form method="post">
+              <input type="hidden" name="_intent" value="assess-trial" />
+              <input type="hidden" name="trialId" value={trial.id} />
+              <input type="hidden" name="language" value={language} />
+              <Button
+                type="submit"
+                variant="outline"
+                disabled={isAssessing}
+                className="gap-2"
+              >
+                {isAssessing ? (
+                  <Loader2Icon className="size-4 animate-spin" aria-hidden />
+                ) : (
+                  <SparklesIcon className="size-4" aria-hidden />
+                )}
+                {isAssessing ? "Assessing..." : "Assess Now"}
+              </Button>
+            </assessFetcher.Form>
+          )}
         </div>
       </CardContent>
     </Card>

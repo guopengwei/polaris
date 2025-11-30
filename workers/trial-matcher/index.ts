@@ -5,7 +5,9 @@ import {
 } from "@workers/shared/context";
 import { getWorkerDb } from "@workers/shared/database";
 import {
+  assertSingleTrialAssessmentMessage,
   assertTrialMatchingMessage,
+  type SingleTrialAssessmentQueueMessage,
   type TrialMatchingQueueMessage,
 } from "@workers/shared/queues";
 import { GlobalApiRateLimiter } from "@workers/shared/rate-limit";
@@ -37,7 +39,9 @@ export default {
   },
 
   async queue(
-    batch: MessageBatch<TrialMatchingQueueMessage>,
+    batch: MessageBatch<
+      TrialMatchingQueueMessage | SingleTrialAssessmentQueueMessage
+    >,
     env: TrialMatcherWorkerEnv,
     execution: ExecutionContext,
   ) {
@@ -49,16 +53,26 @@ export default {
     );
 
     for (const msg of batch.messages) {
-      const payload = assertTrialMatchingMessage(msg.body);
+      // Detect message type by presence of trialId field
+      const body = msg.body as Record<string, unknown>;
+      const isSingleTrialAssessment =
+        "trialId" in body && typeof body.trialId === "string";
+
       try {
-        await processTrialMatchingJob(context, payload);
+        if (isSingleTrialAssessment) {
+          const payload = assertSingleTrialAssessmentMessage(msg.body);
+          await processSingleTrialAssessment(context, payload);
+        } else {
+          const payload = assertTrialMatchingMessage(msg.body);
+          await processTrialMatchingJob(context, payload);
+        }
         msg.ack();
       } catch (error) {
         const failure =
           error instanceof Error ? error : new Error(String(error));
         context.logger.error("Trial matching job failed", {
-          jobId: payload.jobId,
-          patientId: payload.patientId,
+          jobId: body.jobId,
+          patientId: body.patientId,
           error: failure.message,
         });
         msg.retry({ delaySeconds: 120 });
@@ -150,6 +164,93 @@ async function processTrialMatchingJob(
       .where(eq(trialMatchingJobs.id, message.jobId));
     throw failure;
   }
+}
+
+async function processSingleTrialAssessment(
+  context: WorkerContext<TrialMatcherWorkerEnv>,
+  message: SingleTrialAssessmentQueueMessage,
+) {
+  const db = getWorkerDb(context.env);
+  const logger = context.logger.child({
+    jobId: message.jobId,
+    trialId: message.trialId,
+    nctId: message.nctId,
+    patientId: message.patientId,
+  });
+
+  logger.info("Processing single trial assessment");
+
+  // Load patient context snapshot
+  const snapshot = await loadSnapshotForSingleAssessment(db, message);
+  if (!snapshot || !snapshot.summary) {
+    throw new Error(
+      "No patient context snapshot available for trial assessment",
+    );
+  }
+
+  // Create engine
+  const client = createGeminiClient(context.env);
+  const engine = new TrialMatcherEngine(client, db, logger);
+
+  // Run assessment
+  const result = await engine.assessSingleTrial({
+    trialId: message.trialId,
+    nctId: message.nctId,
+    contextSummary: snapshot.summary,
+    contextHash: message.contextHash,
+    language: message.language,
+  });
+
+  // Update the trial match record
+  await db
+    .update(clinicalTrialMatches)
+    .set({
+      decision: result.decision,
+      rationale: result.rationale,
+      matchedCriteria: JSON.stringify(result.matchedCriteria),
+      missingInformation: JSON.stringify(result.missingInformation),
+      rankingScore: result.rankingScore,
+      matchedAt: new Date(),
+    })
+    .where(
+      and(
+        eq(clinicalTrialMatches.id, message.trialId),
+        eq(clinicalTrialMatches.patientId, message.patientId),
+      ),
+    );
+
+  logger.info("Single trial assessment completed", {
+    decision: result.decision,
+    rankingScore: result.rankingScore,
+  });
+}
+
+async function loadSnapshotForSingleAssessment(
+  db: DrizzleD1Database<typeof schema>,
+  message: SingleTrialAssessmentQueueMessage,
+) {
+  if (message.snapshotId) {
+    const snapshot = await db
+      .select()
+      .from(patientContextSnapshots)
+      .where(eq(patientContextSnapshots.id, message.snapshotId))
+      .limit(1);
+    if (snapshot[0]) {
+      return snapshot[0];
+    }
+  }
+
+  const result = await db
+    .select()
+    .from(patientContextSnapshots)
+    .where(
+      and(
+        eq(patientContextSnapshots.patientId, message.patientId),
+        eq(patientContextSnapshots.inputHash, message.contextHash),
+      ),
+    )
+    .limit(1);
+  return result[0] ?? null;
 }
 
 async function loadSnapshot(

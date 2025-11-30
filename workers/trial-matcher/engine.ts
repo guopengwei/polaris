@@ -256,6 +256,135 @@ export class TrialMatcherEngine {
     return pendingRecords.length;
   }
 
+  async assessSingleTrial(input: {
+    trialId: string;
+    nctId: string;
+    contextSummary: string;
+    contextHash: string;
+    language?: string;
+  }): Promise<{
+    decision: string;
+    rationale: string;
+    matchedCriteria: string[];
+    missingInformation: string[];
+    rankingScore: number;
+  }> {
+    this.logger.info("Starting single trial assessment", {
+      trialId: input.trialId,
+      nctId: input.nctId,
+    });
+
+    // Fetch trial from ClinicalTrials.gov
+    const trial = await this.fetchTrialByNctId(input.nctId);
+    if (!trial) {
+      throw new Error(`Trial ${input.nctId} not found on ClinicalTrials.gov`);
+    }
+
+    // Extract search terms from patient context
+    const searchTerms = await this.extractSearchTerms(
+      input.contextSummary,
+      input.language,
+    );
+
+    // Score the trial for fit
+    const scored = this.scoreTrial(trial, searchTerms);
+    const scoredTrial = {
+      ...trial,
+      fitScore: scored.fitScore,
+      matchSignals: scored.matchSignals,
+      warningSignals: scored.warningSignals,
+    };
+
+    // Perform LLM assessment
+    const assessment = await this.assessEligibility(
+      input.contextSummary,
+      trial.title,
+      trial.nct_id,
+      trial.eligibility_criteria,
+      searchTerms,
+      input.language,
+    );
+
+    // Enrich with signals
+    const enriched = this.enrichAssessmentWithSignals(assessment, scoredTrial);
+
+    // Compute ranking score
+    const rankingScore = this.computeRankingScore(
+      enriched.decision,
+      scoredTrial.fitScore,
+    );
+
+    this.logger.info("Single trial assessment complete", {
+      trialId: input.trialId,
+      nctId: input.nctId,
+      decision: enriched.decision,
+      rankingScore,
+    });
+
+    return {
+      decision: enriched.decision,
+      rationale: enriched.rationale,
+      matchedCriteria: enriched.matched_criteria,
+      missingInformation: enriched.missing_information,
+      rankingScore,
+    };
+  }
+
+  private async fetchTrialByNctId(
+    nctId: string,
+  ): Promise<ClinicalTrial | null> {
+    const url = new URL("https://clinicaltrials.gov/api/v2/studies");
+    url.searchParams.set("format", "json");
+    url.searchParams.set("query.id", nctId);
+    url.searchParams.set(
+      "fields",
+      [
+        "protocolSection.identificationModule",
+        "protocolSection.statusModule",
+        "protocolSection.eligibilityModule",
+        "protocolSection.contactsLocationsModule",
+        "protocolSection.conditionsModule",
+      ].join(","),
+    );
+
+    try {
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), this.requestTimeout);
+      const response = await fetch(url.toString(), {
+        signal: controller.signal,
+        headers: {
+          "User-Agent": "Polaris-TrialMatcher/1.0 (+https://polaris.dpath.ai)",
+          Accept: "application/json",
+        },
+      });
+      clearTimeout(timeout);
+
+      if (!response.ok) {
+        this.logger.warn("ClinicalTrials.gov fetch failed", {
+          nctId,
+          status: response.status,
+        });
+        return null;
+      }
+
+      const data = (await response.json()) as {
+        studies?: Array<Record<string, unknown>>;
+      };
+      const study = data.studies?.[0];
+      if (!study) {
+        return null;
+      }
+
+      return this.mapStudyToTrial(study, "single-assessment");
+    } catch (error) {
+      this.logger.warn("Failed to fetch trial by NCT ID", {
+        nctId,
+        error: error instanceof Error ? error.message : String(error),
+      });
+      return null;
+    }
+  }
+
   private async extractSearchTerms(
     patientContext: string,
     language?: string,

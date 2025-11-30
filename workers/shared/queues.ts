@@ -159,6 +159,25 @@ export type TrialMatchingQueueMessage = z.infer<
   typeof trialMatchingQueueMessageSchema
 >;
 
+export const singleTrialAssessmentQueueMessageSchema = z.object({
+  version: z.literal(1),
+  jobId: z.string().min(8),
+  patientId: z.string().min(8),
+  trialId: z.string().min(8),
+  nctId: z.string().min(3),
+  requestedBy: z.string().min(8),
+  contextHash: z.string().min(8),
+  snapshotId: z.string().min(8).optional(),
+  language: z.string().optional().default("en"),
+  traceId: z.string().min(8),
+  queuedAt: z.number().int().nonnegative(),
+  metadata: z.record(z.unknown()).optional(),
+});
+
+export type SingleTrialAssessmentQueueMessage = z.infer<
+  typeof singleTrialAssessmentQueueMessageSchema
+>;
+
 export function assertCampaignExportMessage(
   body: unknown,
 ): CampaignExportQueueMessage {
@@ -304,6 +323,12 @@ export function assertTrialMatchingMessage(
   return trialMatchingQueueMessageSchema.parse(body);
 }
 
+export function assertSingleTrialAssessmentMessage(
+  body: unknown,
+): SingleTrialAssessmentQueueMessage {
+  return singleTrialAssessmentQueueMessageSchema.parse(body);
+}
+
 export async function enqueueDocumentMessage(
   queue: Queue,
   message: DocumentQueueMessage,
@@ -357,6 +382,13 @@ export async function enqueueDeepSearchMessage(
 export async function enqueueTrialMatchingMessage(
   queue: Queue,
   message: TrialMatchingQueueMessage,
+): Promise<void> {
+  await queue.send(message);
+}
+
+export async function enqueueSingleTrialAssessmentMessage(
+  queue: Queue,
+  message: SingleTrialAssessmentQueueMessage,
 ): Promise<void> {
   await queue.send(message);
 }
@@ -416,6 +448,25 @@ export function createTrialMatchingQueueMessage(
     traceId: input.traceId ?? crypto.randomUUID(),
     queuedAt: input.queuedAt ?? Date.now(),
     assessmentLimit: input.assessmentLimit ?? 5,
+    ...input,
+  });
+}
+
+export function createSingleTrialAssessmentQueueMessage(
+  input: Omit<
+    SingleTrialAssessmentQueueMessage,
+    "version" | "queuedAt" | "traceId" | "language"
+  > & {
+    readonly traceId?: string;
+    readonly queuedAt?: number;
+    readonly language?: string;
+    readonly metadata?: Record<string, unknown>;
+  },
+): SingleTrialAssessmentQueueMessage {
+  return singleTrialAssessmentQueueMessageSchema.parse({
+    version: QUEUE_MESSAGE_VERSION,
+    traceId: input.traceId ?? crypto.randomUUID(),
+    queuedAt: input.queuedAt ?? Date.now(),
     ...input,
   });
 }
