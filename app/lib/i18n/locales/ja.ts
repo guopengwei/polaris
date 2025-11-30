@@ -1196,6 +1196,13 @@ export const ja: TranslationDictionary = {
         },
         statusUnknown: "ステータス不明",
       },
+      filterBar: {
+        country: "国",
+        decision: "判断",
+        phase: "フェーズ",
+        copySelected: "選択をコピー ({count})",
+        showingTemplate: "{count} 件の治験",
+      },
       filters: {
         headerTitle: "条件で絞り込み & 候補リスト作成",
         subtextTemplate:
@@ -1559,6 +1566,7 @@ export const ja: TranslationDictionary = {
         takingLonger: "いつもより時間がかかっています。お待ちください...",
         canLeave: "処理中です。このページは安全に閉じることができます。",
         retryAttemptTemplate: "再試行 {current} / {max}",
+        unknownGuideline: "ガイドライン分析",
         stages: {
           queued: {
             title: "キュー待機",
@@ -1852,6 +1860,8 @@ export const ja: TranslationDictionary = {
         belowHelper: "目標値 ≥ {min}",
         within: "基準範囲内",
         withinHelper: "目標値の範囲内です",
+        qualitative: "定性的",
+        qualitativeHelper: "非数値結果",
       },
       dialog: {
         trigger: "測定値を追加",

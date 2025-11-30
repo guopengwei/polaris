@@ -1155,6 +1155,13 @@ export const ko: TranslationDictionary = {
         },
         statusUnknown: "상태 알 수 없음",
       },
+      filterBar: {
+        country: "국가",
+        decision: "결정",
+        phase: "단계",
+        copySelected: "선택 항목 복사 ({count})",
+        showingTemplate: "{count}건의 임상시험",
+      },
       filters: {
         headerTitle: "필터 및 선택",
         subtextTemplate:
@@ -1516,6 +1523,7 @@ export const ko: TranslationDictionary = {
         takingLonger: "예상보다 오래 걸리고 있습니다. 잠시만 기다려주세요...",
         canLeave: "처리 중입니다. 이 페이지를 안전하게 나갈 수 있습니다.",
         retryAttemptTemplate: "재시도 {current} / {max}",
+        unknownGuideline: "가이드라인 분석",
         stages: {
           queued: {
             title: "대기 중",
@@ -1808,6 +1816,8 @@ export const ko: TranslationDictionary = {
         belowHelper: "목표 ≥ {min}",
         within: "정상 범위",
         withinHelper: "목표 달성",
+        qualitative: "정성적",
+        qualitativeHelper: "비수치 결과",
       },
       dialog: {
         trigger: "수치 추가",

@@ -1217,6 +1217,13 @@ export const es: TranslationDictionary = {
         },
         statusUnknown: "Estado desconocido",
       },
+      filterBar: {
+        country: "País",
+        decision: "Decisión",
+        phase: "Fase",
+        copySelected: "Copiar seleccionados ({count})",
+        showingTemplate: "{count} ensayos",
+      },
       filters: {
         headerTitle: "Filtrar y preseleccionar",
         subtextTemplate:
@@ -1674,6 +1681,7 @@ export const es: TranslationDictionary = {
         canLeave:
           "Aún en procesamiento. Puedes salir de esta página de forma segura.",
         retryAttemptTemplate: "Intento de reintento {current} de {max}",
+        unknownGuideline: "Análisis de guía",
         stages: {
           queued: {
             title: "En cola",
@@ -1942,6 +1950,8 @@ export const es: TranslationDictionary = {
         belowHelper: "Objetivo ≥ {min}",
         within: "Dentro del rango",
         withinHelper: "En objetivo",
+        qualitative: "Cualitativo",
+        qualitativeHelper: "Resultado no numérico",
       },
       dialog: {
         trigger: "Agregar lectura",

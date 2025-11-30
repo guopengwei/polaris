@@ -163,6 +163,7 @@ export function useInfiniteScroll<TData>({
   initialPage = 1,
   pageSize = 20,
   staleTime = 5 * 60 * 1000,
+  refetchOnWindowFocus = false,
 }: {
   key: QueryKey;
   fetcher: (
@@ -176,6 +177,7 @@ export function useInfiniteScroll<TData>({
   initialPage?: number;
   pageSize?: number;
   staleTime?: number;
+  refetchOnWindowFocus?: boolean;
 }) {
   const result = useQuery({
     queryKey: [...key, "infinite"],
@@ -207,7 +209,7 @@ export function useInfiniteScroll<TData>({
       };
     },
     staleTime,
-    refetchOnWindowFocus: false,
+    refetchOnWindowFocus,
   });
 
   const loadMore = useCallback(async () => {

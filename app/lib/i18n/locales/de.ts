@@ -1220,6 +1220,13 @@ export const de: TranslationDictionary = {
         },
         statusUnknown: "Status unbekannt",
       },
+      filterBar: {
+        country: "Land",
+        decision: "Entscheidung",
+        phase: "Phase",
+        copySelected: "Auswahl kopieren ({count})",
+        showingTemplate: "{count} Studien",
+      },
       filters: {
         headerTitle: "Filtern & Auswahlliste",
         subtextTemplate:
@@ -1594,6 +1601,7 @@ export const de: TranslationDictionary = {
         canLeave:
           "Wird gerade verarbeitet. Sie können diese Seite sicher verlassen.",
         retryAttemptTemplate: "Wiederholungsversuch {current} von {max}",
+        unknownGuideline: "Leitlinienanalyse",
         stages: {
           queued: {
             title: "Eingereiht",
@@ -1892,6 +1900,8 @@ export const de: TranslationDictionary = {
         belowHelper: "Zielwert ≥ {min}",
         within: "Im Zielbereich",
         withinHelper: "Im Soll",
+        qualitative: "Qualitativ",
+        qualitativeHelper: "Nicht-numerisches Ergebnis",
       },
       dialog: {
         trigger: "Messwert hinzufügen",

@@ -1186,6 +1186,13 @@ export const ar: TranslationDictionary = {
         },
         statusUnknown: "حالة غير معروفة",
       },
+      filterBar: {
+        country: "الدولة",
+        decision: "القرار",
+        phase: "المرحلة",
+        copySelected: "انسخ المحدد ({count})",
+        showingTemplate: "{count} من التجارب",
+      },
       filters: {
         headerTitle: "تصفية وإنشاء قائمة مختصرة",
         subtextTemplate:
@@ -1516,6 +1523,7 @@ export const ar: TranslationDictionary = {
         takingLonger: "هذا يستغرق وقتًا أطول من المعتاد. يرجى الانتظار...",
         canLeave: "جارٍ المعالجة. يمكنك ترك هذه الصفحة بأمان.",
         retryAttemptTemplate: "محاولة إعادة محاولة {current} من {max}",
+        unknownGuideline: "تحليل الإرشادات",
         stages: {
           queued: {
             title: "في الانتظار",
@@ -1705,6 +1713,8 @@ export const ar: TranslationDictionary = {
         belowHelper: "القيمة المستهدفة ≥ {min}",
         within: "داخل النطاق",
         withinHelper: "ضمن النطاق المستهدف",
+        qualitative: "نوعي",
+        qualitativeHelper: "نتيجة غير رقمية",
       },
       dialog: {
         trigger: "إضافة قراءة",

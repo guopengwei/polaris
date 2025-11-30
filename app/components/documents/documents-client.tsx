@@ -1,6 +1,6 @@
 import { formatDistanceToNowStrict, parseISO } from "date-fns";
 import { ArrowUpRightIcon } from "lucide-react";
-import { useCallback, useMemo } from "react";
+import { useCallback, useEffect, useMemo, useRef } from "react";
 import { href, Link } from "react-router";
 import { Streamdown } from "streamdown";
 
@@ -41,6 +41,13 @@ const STATUS_KEYS = [
 ] as const;
 
 type StatusKey = (typeof STATUS_KEYS)[number];
+const TRACKED_STATUSES = [
+  "pending",
+  "processing",
+  "ready",
+  "failed",
+  "archived",
+] as const satisfies DocumentStatus[];
 
 function isDocumentStatus(
   value: string | null | undefined,
@@ -86,6 +93,33 @@ export function DocumentsClient({
     isLoading: statusLoading,
     refetch: refetchStatusSummary,
   } = useDocumentStatusSummary(patientId);
+
+  const lastStatusSummaryRef = useRef<DocumentStatusSummary | undefined>(
+    undefined,
+  );
+
+  // Reset ref when status filter changes to avoid spurious refetches
+  useEffect(() => {
+    lastStatusSummaryRef.current = undefined;
+  }, []);
+
+  useEffect(() => {
+    if (!statusSummary) return;
+    const prev = lastStatusSummaryRef.current;
+    lastStatusSummaryRef.current = statusSummary;
+    if (!prev) return;
+
+    const statusChanged = TRACKED_STATUSES.some((statusKey) => {
+      return (
+        (prev.perStatus[statusKey] ?? 0) !==
+        (statusSummary.perStatus[statusKey] ?? 0)
+      );
+    });
+
+    if (statusChanged) {
+      refetchDocuments();
+    }
+  }, [statusSummary, refetchDocuments]);
 
   const handleDocumentsChanged = useCallback(() => {
     refetchDocuments();

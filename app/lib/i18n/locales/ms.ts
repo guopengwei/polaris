@@ -1139,6 +1139,13 @@ export const ms: TranslationDictionary = {
         },
         statusUnknown: "Status tidak diketahui",
       },
+      filterBar: {
+        country: "Negara",
+        decision: "Keputusan",
+        phase: "Fasa",
+        copySelected: "Salin yang dipilih ({count})",
+        showingTemplate: "{count} ujian klinikal",
+      },
       filters: {
         headerTitle: "Tapis & Senarai Pendek",
         subtextTemplate:
@@ -1504,6 +1511,7 @@ export const ms: TranslationDictionary = {
         canLeave:
           "Masih diproses. Anda boleh meninggalkan halaman ini dengan selamat.",
         retryAttemptTemplate: "Cubaan semula {current} daripada {max}",
+        unknownGuideline: "Analisis garis panduan",
         stages: {
           queued: {
             title: "Dalam barisan",
@@ -1801,6 +1809,8 @@ export const ms: TranslationDictionary = {
         belowHelper: "Sasaran ≥ {min}",
         within: "Dalam julat",
         withinHelper: "Dalam sasaran",
+        qualitative: "Kualitatif",
+        qualitativeHelper: "Hasil bukan angka",
       },
       dialog: {
         trigger: "Tambah bacaan",

@@ -1126,6 +1126,13 @@ export const zh_Hant: TranslationDictionary = {
         },
         statusUnknown: "狀態未知",
       },
+      filterBar: {
+        country: "國家",
+        decision: "決策",
+        phase: "階段",
+        copySelected: "複製所選項目 ({count})",
+        showingTemplate: "{count} 項試驗",
+      },
       filters: {
         headerTitle: "篩選與入圍",
         subtextTemplate:
@@ -1470,6 +1477,7 @@ export const zh_Hant: TranslationDictionary = {
         takingLonger: "耗時比預期長。請稍候...",
         canLeave: "仍在處理中。您可以安全地離開此頁面。",
         retryAttemptTemplate: "重試 {current} / {max}",
+        unknownGuideline: "指南分析",
         stages: {
           queued: {
             title: "排隊中",
@@ -1802,6 +1810,8 @@ export const zh_Hant: TranslationDictionary = {
         belowHelper: "目標 ≥ {min}",
         within: "範圍內",
         withinHelper: "達標",
+        qualitative: "定性",
+        qualitativeHelper: "非數值結果",
       },
       dialog: {
         trigger: "新增讀數",
