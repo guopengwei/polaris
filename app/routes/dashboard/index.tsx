@@ -37,10 +37,6 @@ import {
   CardHeader,
   CardTitle,
 } from "~/components/ui/card";
-import {
-  HorizontalScroll,
-  HorizontalScrollItem,
-} from "~/components/ui/horizontal-scroll";
 import { PullToRefresh } from "~/components/ui/pull-to-refresh";
 import { Skeleton } from "~/components/ui/skeleton";
 import { useIsMobile } from "~/hooks/use-mobile";
@@ -105,7 +101,7 @@ function OverviewContent({ overview }: { overview: PatientOverviewData }) {
     recentTimeline,
     biomarkerHighlights,
     selfReportHighlights,
-    assistantSummary,
+    guidelineStatus,
     todos,
   } = overview;
 
@@ -119,11 +115,9 @@ function OverviewContent({ overview }: { overview: PatientOverviewData }) {
         <HeroSection
           name={displayName}
           metrics={metrics}
-          assistantSummary={assistantSummary}
+          guidelineStatus={guidelineStatus}
         />
         <WorkflowIllustrations />
-
-        <MetricCards metrics={metrics} />
 
         <StaggerGrid
           staggerDelay={staggerDelay}
@@ -168,15 +162,55 @@ function OverviewContent({ overview }: { overview: PatientOverviewData }) {
 function HeroSection({
   name,
   metrics,
-  assistantSummary,
+  guidelineStatus,
 }: {
   name: string;
   metrics: PatientOverviewData["metrics"];
-  assistantSummary: PatientOverviewData["assistantSummary"];
+  guidelineStatus: PatientOverviewData["guidelineStatus"];
 }) {
   const translations = useTranslations().dashboard;
   const t = translations.overview;
-  const pendingText = metrics.pendingDocuments === 1 ? t.document : t.documents;
+
+  const statusLabels = translations.trials?.matching?.statusLabels;
+  const guidelineStatusLabel = (() => {
+    switch (guidelineStatus.state) {
+      case "queued":
+        return statusLabels?.queued ?? "Queued";
+      case "processing":
+        return statusLabels?.processing ?? "Processing";
+      case "completed":
+        return statusLabels?.completed ?? "Completed";
+      case "failed":
+        return statusLabels?.failed ?? "Failed";
+      case "pending":
+        return statusLabels?.processing ?? "Processing";
+      default:
+        return t.none;
+    }
+  })();
+
+  const heroStats = [
+    {
+      label: t.pendingReviews,
+      value: metrics.pendingTodos,
+    },
+    {
+      label: t.totalDocuments,
+      value: metrics.totalDocuments,
+    },
+    {
+      label: t.timelineEventsTracked,
+      value: metrics.timelineEventsTracked,
+    },
+    {
+      label: t.biomarkersTracked,
+      value: metrics.trackedBiomarkers,
+    },
+    {
+      label: t.assistantStatus,
+      value: guidelineStatusLabel,
+    },
+  ] as const;
 
   return (
     <FadeIn delay={0.1}>
@@ -192,25 +226,23 @@ function HeroSection({
             )} ${t.healthSummary}`}
           </CardTitle>
         </CardHeader>
-        <CardContent className="grid gap-4 sm:grid-cols-3">
-          <motion.div {...fadeInUp({ delay: 0.2 })}>
-            <p className="text-muted-foreground text-sm">{t.pendingReviews}</p>
-            <p className="font-semibold text-xl">
-              {metrics.pendingDocuments} {pendingText}
-            </p>
-          </motion.div>
-          <motion.div {...fadeInUp({ delay: 0.3 })}>
-            <p className="text-muted-foreground text-sm">{t.upcomingEvents}</p>
-            <p className="font-semibold text-xl">
-              {metrics.upcomingEvents || t.none}
-            </p>
-          </motion.div>
-          <motion.div {...fadeInUp({ delay: 0.4 })}>
-            <p className="text-muted-foreground text-sm">{t.assistantStatus}</p>
-            <p className="font-semibold text-xl">
-              {assistantSummary.activeSession ? t.ready : t.wakingUp}
-            </p>
-          </motion.div>
+        <CardContent className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+          {heroStats.map((stat, index) => (
+            <motion.div
+              key={stat.label}
+              {...fadeInUp({ delay: 0.2 + index * 0.05 })}
+              className="rounded-xl border border-border/50 bg-background/50 p-4"
+            >
+              <p className="text-muted-foreground text-xs uppercase tracking-wide">
+                {stat.label}
+              </p>
+              <p className="mt-2 font-semibold text-2xl">
+                {typeof stat.value === "number"
+                  ? stat.value.toLocaleString()
+                  : stat.value}
+              </p>
+            </motion.div>
+          ))}
         </CardContent>
       </Card>
     </FadeIn>
@@ -338,276 +370,185 @@ function WorkflowIllustrations() {
 
   return (
     <FadeIn delay={0.15}>
-      <section className="grid gap-6 lg:grid-cols-[1.6fr,1fr]">
-        {/* Workflow Column */}
-        <Card className="relative flex flex-col overflow-hidden border border-primary/10 bg-gradient-to-br from-blue-50/50 via-background to-background shadow-sm dark:from-blue-950/10">
-          <div
-            aria-hidden
-            className="-right-12 -top-12 pointer-events-none absolute size-48 rounded-full bg-primary/5 blur-3xl"
-          />
-          <div
-            aria-hidden
-            className="pointer-events-none absolute bottom-0 left-0 size-40 rounded-full bg-emerald-500/5 blur-3xl"
-          />
+      <Card className="relative flex flex-col overflow-hidden border border-primary/10 bg-gradient-to-br from-blue-50/50 via-background to-background shadow-sm dark:from-blue-950/10">
+        <div
+          aria-hidden
+          className="-right-12 -top-12 pointer-events-none absolute size-48 rounded-full bg-primary/5 blur-3xl"
+        />
+        <div
+          aria-hidden
+          className="pointer-events-none absolute bottom-0 left-0 size-40 rounded-full bg-emerald-500/5 blur-3xl"
+        />
 
-          <CardHeader className="relative pb-2">
-            <div className="flex items-center gap-2">
-              <div className="flex size-8 items-center justify-center rounded-full bg-primary/10 text-primary">
-                <SparklesIcon className="size-4" />
-              </div>
-              <h2 className="font-semibold text-lg tracking-tight">
-                {translations.title}
-              </h2>
+        <CardHeader className="relative pb-2">
+          <div className="flex items-center gap-2">
+            <div className="flex size-8 items-center justify-center rounded-full bg-primary/10 text-primary">
+              <SparklesIcon className="size-4" />
             </div>
-            <CardDescription className="max-w-xl text-balance text-base">
-              {translations.description}
-            </CardDescription>
-          </CardHeader>
+            <h2 className="font-semibold text-lg tracking-tight">
+              {translations.title}
+            </h2>
+          </div>
+          <CardDescription className="max-w-xl text-balance text-base">
+            {translations.description}
+          </CardDescription>
+        </CardHeader>
 
-          <CardContent className="relative flex-1">
-            <motion.div
-              variants={workflowVariants}
-              initial="hidden"
-              whileInView="show"
-              viewport={{ once: true, amount: 0.2 }}
-              className="grid gap-4 sm:grid-cols-3 lg:gap-6"
-            >
-              {workflowSteps.map((step, index) => (
-                <motion.div
-                  key={step.title}
-                  variants={staggerItem}
-                  {...hoverLift}
-                  className="group relative flex flex-col"
-                >
-                  {/* Flow connector arrow - hidden on mobile, visible on sm+ */}
-                  {index < workflowSteps.length - 1 && (
-                    <div
-                      aria-hidden
-                      className="-right-2 -translate-y-1/2 lg:-right-3 absolute top-1/2 z-20 hidden translate-x-full sm:block"
-                    >
-                      <div className="flex size-6 items-center justify-center rounded-full border border-border/50 bg-background shadow-sm">
-                        <ChevronRightIcon className="size-3.5 text-muted-foreground/60" />
-                      </div>
-                    </div>
-                  )}
-
-                  {/* Card */}
-                  <div className="relative flex flex-1 flex-col overflow-hidden rounded-2xl border border-border/50 bg-background/50 p-5 shadow-sm transition-all hover:border-border hover:shadow-md dark:bg-background/80">
-                    <div
-                      aria-hidden
-                      className={`absolute inset-0 bg-gradient-to-br opacity-0 transition-opacity duration-500 group-hover:opacity-100 ${step.accent}`}
-                    />
-
-                    <div className="relative z-10 flex flex-1 flex-col gap-4">
-                      <div className="flex items-center justify-between">
-                        {/* Enhanced icon with glow effect */}
-                        <div className="relative">
-                          <div
-                            aria-hidden
-                            className={`absolute inset-0 rounded-xl opacity-0 blur-md transition-opacity duration-300 group-hover:opacity-40 ${step.iconGlow}`}
-                          />
-                          <div
-                            className={`relative rounded-xl bg-background p-2.5 shadow-sm ring-1 ring-black/5 ring-inset dark:ring-white/5 ${step.lightAccent}`}
-                          >
-                            <step.icon className="size-5" aria-hidden />
-                          </div>
-                        </div>
-                        {/* Enhanced step number badge */}
-                        <div className="flex size-7 items-center justify-center rounded-full bg-primary/5 ring-1 ring-primary/10 ring-inset">
-                          <span className="font-semibold text-primary/70 text-xs">
-                            {index + 1}
-                          </span>
-                        </div>
-                      </div>
-
-                      <div className="space-y-2">
-                        <h3 className="font-semibold text-base leading-tight">
-                          {step.title}
-                        </h3>
-                        <p className="text-[13px] text-muted-foreground leading-relaxed">
-                          {step.description}
-                        </p>
-                      </div>
-
-                      <div className="mt-auto pt-2">
-                        <Badge
-                          variant="secondary"
-                          className="bg-background/80 text-[10px] text-muted-foreground backdrop-blur-sm group-hover:bg-background/60"
-                        >
-                          {step.badge}
-                        </Badge>
-                      </div>
+        <CardContent className="relative flex-1 space-y-8">
+          <motion.div
+            variants={workflowVariants}
+            initial="hidden"
+            whileInView="show"
+            viewport={{ once: true, amount: 0.2 }}
+            className="grid gap-4 sm:grid-cols-3 lg:gap-6"
+          >
+            {workflowSteps.map((step, index) => (
+              <motion.div
+                key={step.title}
+                variants={staggerItem}
+                {...hoverLift}
+                className="group relative flex flex-col"
+              >
+                {index < workflowSteps.length - 1 && (
+                  <div
+                    aria-hidden
+                    className="-right-2 -translate-y-1/2 lg:-right-3 absolute top-1/2 z-20 hidden translate-x-full sm:block"
+                  >
+                    <div className="flex size-6 items-center justify-center rounded-full border border-border/50 bg-background shadow-sm">
+                      <ChevronRightIcon className="size-3.5 text-muted-foreground/60" />
                     </div>
                   </div>
-                </motion.div>
-              ))}
-            </motion.div>
+                )}
 
-            {/* Get Started CTA */}
-            <div className="mt-6 flex justify-center">
-              <Button variant="outline" size="sm" className="gap-2" asChild>
-                <Link to={href("/dashboard/documents")} prefetch="intent">
-                  {translations.cta}
-                  <ArrowRightIcon className="size-3.5" />
-                </Link>
-              </Button>
+                <div className="relative flex flex-1 flex-col overflow-hidden rounded-2xl border border-border/50 bg-background/50 p-5 shadow-sm transition-all hover:border-border hover:shadow-md dark:bg-background/80">
+                  <div
+                    aria-hidden
+                    className={`absolute inset-0 bg-gradient-to-br opacity-0 transition-opacity duration-500 group-hover:opacity-100 ${step.accent}`}
+                  />
+
+                  <div className="relative z-10 flex flex-1 flex-col gap-4">
+                    <div className="flex items-center justify-between">
+                      <div className="relative">
+                        <div
+                          aria-hidden
+                          className={`absolute inset-0 rounded-xl opacity-0 blur-md transition-opacity duration-300 group-hover:opacity-40 ${step.iconGlow}`}
+                        />
+                        <div
+                          className={`relative rounded-xl bg-background p-2.5 shadow-sm ring-1 ring-black/5 ring-inset dark:ring-white/5 ${step.lightAccent}`}
+                        >
+                          <step.icon className="size-5" aria-hidden />
+                        </div>
+                      </div>
+                      <div className="flex size-7 items-center justify-center rounded-full bg-primary/5 ring-1 ring-primary/10 ring-inset">
+                        <span className="font-semibold text-primary/70 text-xs">
+                          {index + 1}
+                        </span>
+                      </div>
+                    </div>
+
+                    <div className="space-y-2">
+                      <h3 className="font-semibold text-base leading-tight">
+                        {step.title}
+                      </h3>
+                      <p className="text-[13px] text-muted-foreground leading-relaxed">
+                        {step.description}
+                      </p>
+                    </div>
+
+                    <div className="mt-auto pt-2">
+                      <Badge
+                        variant="secondary"
+                        className="bg-background/80 text-[10px] text-muted-foreground backdrop-blur-sm group-hover:bg-background/60"
+                      >
+                        {step.badge}
+                      </Badge>
+                    </div>
+                  </div>
+                </div>
+              </motion.div>
+            ))}
+          </motion.div>
+
+          <div className="mt-6 flex justify-center">
+            <Button variant="outline" size="sm" className="gap-2" asChild>
+              <Link to={href("/dashboard/documents")} prefetch="intent">
+                {translations.cta}
+                <ArrowRightIcon className="size-3.5" />
+              </Link>
+            </Button>
+          </div>
+
+          <div className="space-y-4">
+            <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+              <div>
+                <div className="flex items-center gap-2 font-semibold text-primary text-sm uppercase tracking-wide">
+                  <SparklesIcon className="size-4" />
+                  {translations.advanced.badge}
+                </div>
+                <h3 className="font-semibold text-lg tracking-tight">
+                  {translations.advanced.title}
+                </h3>
+              </div>
+              <p className="text-muted-foreground text-sm sm:max-w-md">
+                {translations.advanced.description}
+              </p>
             </div>
-          </CardContent>
-        </Card>
 
-        {/* Advanced Tools Column */}
-        <Card className="flex flex-col border border-border/50 bg-gradient-to-br from-slate-50/50 via-background to-background shadow-sm dark:from-slate-900/20">
-          <CardHeader className="pb-2">
-            <div className="flex items-center justify-between">
-              <h2 className="font-semibold text-lg tracking-tight">
-                {translations.advanced.title}
-              </h2>
-              <Badge
-                variant="outline"
-                className="text-[10px] uppercase tracking-wider"
-              >
-                {translations.advanced.badge}
-              </Badge>
-            </div>
-            <CardDescription className="text-base">
-              {translations.advanced.description}
-            </CardDescription>
-          </CardHeader>
-
-          <CardContent className="flex-1">
             <motion.div
               variants={advancedVariants}
               initial="hidden"
               whileInView="show"
               viewport={{ once: true, amount: 0.2 }}
-              className="space-y-3"
+              className="grid gap-4 md:grid-cols-2 xl:grid-cols-3"
             >
               {advancedTools.map((tool) => (
                 <motion.div
                   key={tool.title}
                   variants={staggerItem}
                   {...hoverLift}
-                  className={`group relative overflow-hidden rounded-xl border border-border/50 bg-background/50 p-4 shadow-sm transition-all hover:shadow-md ${tool.color.border}`}
+                  className={`group relative flex flex-col overflow-hidden rounded-2xl border border-border/60 bg-background/70 p-5 shadow-sm transition-all hover:shadow-md ${tool.color.border}`}
                 >
-                  {/* Hover gradient accent */}
                   <div
                     aria-hidden
                     className={`absolute inset-0 bg-gradient-to-br opacity-0 transition-opacity duration-500 group-hover:opacity-100 ${tool.color.accent}`}
                   />
-
-                  <div className="relative z-10 flex gap-4">
-                    <div
-                      className={`mt-1 flex size-10 shrink-0 items-center justify-center rounded-lg transition-transform duration-300 group-hover:scale-105 ${tool.color.icon}`}
-                    >
-                      <tool.icon className="size-5" aria-hidden />
-                    </div>
-                    <div className="space-y-1">
-                      <div className="flex items-center gap-2">
-                        <h3 className="font-medium text-sm">{tool.title}</h3>
-                        <Badge
-                          variant="secondary"
-                          className="h-5 px-1.5 font-medium text-[10px]"
-                        >
+                  <div className="relative z-10 flex flex-1 flex-col gap-4">
+                    <div className="flex items-center gap-3">
+                      <div
+                        className={`flex size-11 shrink-0 items-center justify-center rounded-xl shadow-sm ring-1 ring-black/5 ring-inset dark:ring-white/10 ${tool.color.icon}`}
+                      >
+                        <tool.icon className="size-5" aria-hidden />
+                      </div>
+                      <div>
+                        <p className="font-semibold text-[11px] text-muted-foreground uppercase tracking-wide">
                           {tool.tag}
-                        </Badge>
+                        </p>
+                        <h4 className="font-semibold text-base leading-tight">
+                          {tool.title}
+                        </h4>
                       </div>
-                      <p className="text-muted-foreground text-xs leading-relaxed">
-                        {tool.description}
-                      </p>
-                      <div className="flex flex-wrap gap-1.5 pt-2">
-                        {tool.highlights.map((highlight) => (
-                          <span
-                            key={highlight}
-                            className={`inline-flex items-center rounded-full border px-2 py-0.5 font-medium text-[10px] ${tool.color.chip}`}
-                          >
-                            {highlight}
-                          </span>
-                        ))}
-                      </div>
+                    </div>
+                    <p className="text-muted-foreground text-sm leading-relaxed">
+                      {tool.description}
+                    </p>
+                    <div className="mt-auto flex flex-wrap gap-1.5 pt-1 text-[11px]">
+                      {tool.highlights.map((highlight) => (
+                        <span
+                          key={highlight}
+                          className={`inline-flex items-center rounded-full border px-2 py-0.5 font-medium ${tool.color.chip}`}
+                        >
+                          {highlight}
+                        </span>
+                      ))}
                     </div>
                   </div>
                 </motion.div>
               ))}
             </motion.div>
-          </CardContent>
-        </Card>
-      </section>
+          </div>
+        </CardContent>
+      </Card>
     </FadeIn>
-  );
-}
-
-function MetricCards({ metrics }: { metrics: PatientOverviewData["metrics"] }) {
-  const t = useTranslations().dashboard.overview;
-  const isMobile = useIsMobile();
-  const staggerDelay = getStaggerDelay(isMobile);
-
-  const items = [
-    {
-      label: t.totalDocuments,
-      value: metrics.totalDocuments,
-      icon: FileTextIcon,
-    },
-    {
-      label: t.timelineEventsTracked,
-      value: metrics.timelineEventsTracked,
-      icon: CalendarClockIcon,
-    },
-    {
-      label: t.biomarkersTracked,
-      value: metrics.trackedBiomarkers,
-      icon: ActivityIcon,
-    },
-    {
-      label: t.selfReportsThisWeek,
-      value: metrics.selfReportsThisWeek,
-      icon: NotebookPenIcon,
-    },
-  ];
-
-  return (
-    <HorizontalScroll
-      className="gap-4 sm:grid sm:grid-cols-2 lg:grid-cols-4"
-      mobileOnly
-    >
-      <motion.div
-        variants={staggerContainer({
-          staggerChildren: staggerDelay,
-          delayChildren: 0.2,
-        })}
-        initial="hidden"
-        animate="show"
-        className="flex gap-4 sm:contents"
-      >
-        {items.map((item) => (
-          <HorizontalScrollItem
-            key={item.label}
-            className="sm:min-w-0"
-            minWidth="200px"
-          >
-            <MotionListItem className="h-full">
-              <motion.div {...hoverLift} className="h-full">
-                <Card className="h-full bg-card/60">
-                  <CardContent className="flex items-center justify-between gap-3 py-6">
-                    <div>
-                      <p className="text-muted-foreground text-xs uppercase tracking-wide">
-                        {item.label}
-                      </p>
-                      <p className="mt-2 font-semibold text-2xl">
-                        {item.value}
-                      </p>
-                    </div>
-                    <item.icon
-                      className="size-5 text-muted-foreground"
-                      aria-hidden
-                    />
-                  </CardContent>
-                </Card>
-              </motion.div>
-            </MotionListItem>
-          </HorizontalScrollItem>
-        ))}
-      </motion.div>
-    </HorizontalScroll>
   );
 }
 
