@@ -1,6 +1,22 @@
 import { useChat } from "@ai-sdk/react";
 import { DefaultChatTransport } from "ai";
+import type { Locale } from "date-fns";
 import { formatDistanceToNowStrict, parseISO } from "date-fns";
+import {
+  arSA,
+  de,
+  enUS,
+  es,
+  fr,
+  id,
+  ja,
+  ko,
+  ms,
+  th,
+  vi,
+  zhCN,
+  zhTW,
+} from "date-fns/locale";
 import { MessageSquareIcon, PlusIcon, SparklesIcon } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type {
@@ -34,8 +50,9 @@ import {
   CardTitle,
 } from "~/components/ui/card";
 import { isPatientRole } from "~/lib/constants/roles";
-import { useTranslations } from "~/lib/i18n/context";
+import { useI18n, useTranslations } from "~/lib/i18n/context";
 import { resolveRequestLanguage } from "~/lib/i18n/server";
+import type { LanguageCode } from "~/lib/i18n/types";
 import {
   type AssistantPromptSuggestion,
   type AssistantThreadSummary,
@@ -90,6 +107,47 @@ type LoaderData = {
 };
 
 const ASSISTANT_ROUTE = "/dashboard/assistant" as const;
+
+const DATE_FNS_LOCALE_MAP: Record<LanguageCode, Locale> = {
+  en: enUS,
+  es,
+  zh: zhCN,
+  "zh-Hant": zhTW,
+  fr,
+  de,
+  ja,
+  ko,
+  id,
+  ms,
+  th,
+  vi,
+  ar: arSA,
+};
+
+function useRelativeTimeFormatter() {
+  const { language } = useI18n();
+
+  const locale = useMemo(() => {
+    return DATE_FNS_LOCALE_MAP[language] ?? enUS;
+  }, [language]);
+
+  return useCallback(
+    (isoString: string) => {
+      if (!isoString) {
+        return "";
+      }
+      try {
+        return formatDistanceToNowStrict(parseISO(isoString), {
+          addSuffix: true,
+          locale,
+        });
+      } catch {
+        return isoString;
+      }
+    },
+    [locale],
+  );
+}
 
 function getAssistantSessionPath(sessionId?: string | null) {
   if (!sessionId) return ASSISTANT_ROUTE;
@@ -363,6 +421,7 @@ export default function AssistantWorkspaceRoute({
   );
 
   const topSuggestions = useMemo(() => suggestions.slice(0, 8), [suggestions]);
+  const formatRelativeTime = useRelativeTimeFormatter();
 
   return (
     <div className="flex flex-col gap-6">
@@ -451,10 +510,7 @@ export default function AssistantWorkspaceRoute({
                   {activeThread?.lastActiveAt
                     ? t.header.updatedAgo.replace(
                         "{distance}",
-                        formatDistanceToNowStrict(
-                          parseISO(activeThread.lastActiveAt),
-                          { addSuffix: true },
-                        ),
+                        formatRelativeTime(activeThread.lastActiveAt),
                       )
                     : t.header.readyFirstMessage}
                 </p>
@@ -492,7 +548,7 @@ export default function AssistantWorkspaceRoute({
                         <MessageContent
                           className={cn(
                             message.role === "user"
-                              ? "rounded-2xl bg-gradient-to-br from-sky-500 to-indigo-600 px-5 py-3.5 text-white shadow-lg"
+                              ? "group-[.is-user]:!text-white rounded-2xl bg-gradient-to-br from-sky-500 to-indigo-600 px-5 py-3.5 text-white shadow-lg"
                               : "rounded-2xl bg-white px-5 py-3.5 shadow-sm ring-1 ring-slate-200 dark:bg-slate-800 dark:ring-slate-700",
                           )}
                         >
@@ -760,6 +816,7 @@ function ThreadLink({
   isActive: boolean;
 }) {
   const t = useTranslations().dashboard.assistant;
+  const formatRelativeTime = useRelativeTimeFormatter();
 
   if (!t) {
     throw new Error("Assistant translations not found");
@@ -812,11 +869,7 @@ function ThreadLink({
           )}
         </span>
         <span>·</span>
-        <span>
-          {formatDistanceToNowStrict(parseISO(thread.lastActiveAt), {
-            addSuffix: true,
-          })}
-        </span>
+        <span>{formatRelativeTime(thread.lastActiveAt)}</span>
       </div>
     </NavLink>
   );

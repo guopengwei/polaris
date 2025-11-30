@@ -11,6 +11,8 @@ import {
   documentInsights,
   documentProcessingJobs,
   documents,
+  guidelineAnalysisRuns,
+  guidelineJobs,
   patientProfiles,
   patientSelfReports,
   timelineEvents,
@@ -22,6 +24,8 @@ type DocumentPriority = (typeof documents.$inferSelect)["priority"];
 export type DocumentStatus = (typeof documents.$inferSelect)["status"];
 type AssistantSession = typeof assistantSessions.$inferSelect;
 type AssistantUsageRow = typeof assistantUsageDaily.$inferSelect;
+type GuidelineJobRow = typeof guidelineJobs.$inferSelect;
+type GuidelineAnalysisRow = typeof guidelineAnalysisRuns.$inferSelect;
 export type DocumentStatusSummary = {
   total: number;
   perStatus: Record<DocumentStatus, number>;
@@ -130,6 +134,17 @@ export type PatientOverviewData = {
     lastSessionAt: string | null;
     activeSession: boolean;
   };
+  guidelineStatus: {
+    state:
+      | "not_started"
+      | "queued"
+      | "processing"
+      | "pending"
+      | "completed"
+      | "failed";
+    guidelineId: string | null;
+    updatedAt: string | null;
+  };
 };
 
 export type DocumentsQueryOptions = {
@@ -171,6 +186,44 @@ function safeParseJson<T>(value: string | null | undefined): T | null {
     console.warn("Failed to parse JSON payload", { error });
     return null;
   }
+}
+
+function determineGuidelineStatus(
+  job: GuidelineJobRow | undefined,
+  run: GuidelineAnalysisRow | undefined,
+): PatientOverviewData["guidelineStatus"] {
+  if (job && job.status !== "completed") {
+    return {
+      state: job.status,
+      guidelineId: job.guidelineId ?? null,
+      updatedAt: job.startedAt
+        ? toIsoString(job.startedAt)
+        : toIsoString(job.queuedAt),
+    };
+  }
+
+  if (run) {
+    const state = run.status === "pending" ? "processing" : run.status;
+    return {
+      state,
+      guidelineId: run.guidelineId,
+      updatedAt: toIsoString(run.generatedAt),
+    };
+  }
+
+  if (job) {
+    return {
+      state: job.status,
+      guidelineId: job.guidelineId ?? null,
+      updatedAt: toIsoString(job.completedAt),
+    };
+  }
+
+  return {
+    state: "not_started",
+    guidelineId: null,
+    updatedAt: null,
+  };
 }
 
 function reduceLatestJobs(
@@ -697,6 +750,8 @@ export async function getPatientDashboardOverview(
     documentMetrics,
     todoCounts,
     todosData,
+    latestGuidelineRun,
+    latestGuidelineJob,
   ] = await Promise.all([
     db.query.patientProfiles.findFirst({
       where: eq(patientProfiles.patientId, patientId),
@@ -757,6 +812,20 @@ export async function getPatientDashboardOverview(
       .where(and(eq(todo.patientId, patientId), isNull(todo.deletedAt)))
       .orderBy(desc(todo.dueDate), desc(todo.createdAt))
       .limit(6),
+    db.query.guidelineAnalysisRuns.findFirst({
+      where: eq(guidelineAnalysisRuns.patientId, patientId),
+      orderBy: (run, { desc: orderDesc }) => [
+        orderDesc(run.generatedAt),
+        orderDesc(run.createdAt),
+      ],
+    }),
+    db.query.guidelineJobs.findFirst({
+      where: and(
+        eq(guidelineJobs.patientId, patientId),
+        eq(guidelineJobs.type, "analysis"),
+      ),
+      orderBy: (job, { desc: orderDesc }) => [orderDesc(job.queuedAt)],
+    }),
   ]);
 
   const metricsRow = documentMetrics.at(0);
@@ -783,6 +852,10 @@ export async function getPatientDashboardOverview(
   const todoMetricsRow = todoCounts.at(0);
   const pendingTodos = Number(todoMetricsRow?.pending ?? 0);
   const overdueTodos = Number(todoMetricsRow?.overdue ?? 0);
+  const guidelineStatus = determineGuidelineStatus(
+    latestGuidelineJob ?? undefined,
+    latestGuidelineRun ?? undefined,
+  );
 
   return {
     patient: {
@@ -813,6 +886,7 @@ export async function getPatientDashboardOverview(
         : null,
       activeSession: Boolean(assistantSession),
     },
+    guidelineStatus,
   };
 }
 

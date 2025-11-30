@@ -103,10 +103,12 @@ export async function listAssistantThreads(
 
   const previewMap = new Map<string, string>();
   const titleMap = new Map<string, string>();
+  const lastMessageAtMap = new Map<string, Date | string | number>();
 
   for (const message of messages) {
     const sessionId = message.sessionId;
     previewMap.set(sessionId, message.content);
+    lastMessageAtMap.set(sessionId, message.createdAt);
     if (!titleMap.has(sessionId) && message.role === "user") {
       titleMap.set(sessionId, deriveTitleFromPrompt(message.content));
     }
@@ -121,13 +123,16 @@ export async function listAssistantThreads(
     const title = titleMap.get(session.id) ?? buildFallbackTitle(session);
     const count = messageCountMap.get(session.id) ?? 0;
 
+    const lastActivity =
+      lastMessageAtMap.get(session.id) ?? session.lastActiveAt;
+
     return {
       id: session.id,
       status: session.status,
       sessionType: session.sessionType,
       contextVersion: session.contextVersion,
       startedAt: toIsoString(session.startedAt),
-      lastActiveAt: toIsoString(session.lastActiveAt),
+      lastActiveAt: toIsoString(lastActivity),
       title,
       messagePreview: preview,
       messageCount: count,
@@ -432,6 +437,18 @@ export async function createAssistantMessage(
     tokenCount,
     createdAt,
   });
+
+  // Ensure the parent session reflects the most recent activity timestamp
+  await db
+    .update(assistantSessions)
+    .set({ lastActiveAt: createdAt })
+    .where(
+      and(
+        eq(assistantSessions.id, input.sessionId),
+        eq(assistantSessions.patientId, input.patientId),
+      ),
+    )
+    .run();
 }
 
 export async function updateUsageCounters(

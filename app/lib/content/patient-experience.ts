@@ -147,7 +147,7 @@ export const DashboardContent = {
   metricLabels: {
     pendingDocuments: "Items awaiting review",
     upcomingEvents: "Appointments scheduled",
-    assistantStatus: "Assistant status",
+    assistantStatus: "Guideline analysis status",
     totalDocuments: "Documents organised",
     careTeam: "People in your care circle",
     biomarkers: "Health signals tracked",
