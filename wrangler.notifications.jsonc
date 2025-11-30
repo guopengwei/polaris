@@ -29,7 +29,13 @@
     }
   ],
   "queues": {
-    "consumers": [{ "queue": "polaris-notifications" }],
+    "consumers": [
+      {
+        "queue": "polaris-notifications",
+        "max_batch_size": 1,
+        "max_concurrency": 10
+      }
+    ],
     "producers": [
       { "queue": "polaris-notifications", "binding": "NOTIFICATION_QUEUE" }
     ]

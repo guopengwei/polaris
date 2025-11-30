@@ -35,7 +35,13 @@
     }
   ],
   "queues": {
-    "consumers": [{ "queue": "polaris-second-opinion" }],
+    "consumers": [
+      {
+        "queue": "polaris-second-opinion",
+        "max_batch_size": 1,
+        "max_concurrency": 10
+      }
+    ],
     "producers": [
       { "queue": "polaris-second-opinion", "binding": "SECOND_OPINION_QUEUE" }
     ]

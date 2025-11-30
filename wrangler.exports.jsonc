@@ -23,7 +23,13 @@
     }
   ],
   "queues": {
-    "consumers": [{ "queue": "polaris-campaign-exports" }]
+    "consumers": [
+      {
+        "queue": "polaris-campaign-exports",
+        "max_batch_size": 1,
+        "max_concurrency": 10
+      }
+    ]
   },
   "vars": {
     "ENVIRONMENT": "production"

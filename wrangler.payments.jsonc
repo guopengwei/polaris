@@ -23,7 +23,13 @@
     }
   ],
   "queues": {
-    "consumers": [{ "queue": "polaris-payments" }]
+    "consumers": [
+      {
+        "queue": "polaris-payments",
+        "max_batch_size": 1,
+        "max_concurrency": 10
+      }
+    ]
   },
   // Secrets (PAYMENT_PROVIDER_KEY, PAYMENT_WEBHOOK_SECRET) flow via `.dev.vars` / `wrangler secret put`
   "vars": {

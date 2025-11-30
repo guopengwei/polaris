@@ -857,44 +857,47 @@ async function handleQueue(
     queue: batch.queue,
   });
 
-  for (const msg of batch.messages) {
-    const payload = assertDocumentMessage(msg.body);
-    logger.info("Processing document queue message", {
-      messageId: msg.id,
-      attempts: msg.attempts,
-      jobId: payload.jobId,
-      documentId: payload.documentId,
-      traceId: payload.traceId,
-    });
-    try {
-      await processDocumentMessage(env, payload, logger, metrics);
-      msg.ack();
-      logger.info("Document queue message acknowledged", {
+  await Promise.allSettled(
+    batch.messages.map(async (msg) => {
+      const payload = assertDocumentMessage(msg.body);
+      logger.info("Processing document queue message", {
         messageId: msg.id,
+        attempts: msg.attempts,
         jobId: payload.jobId,
         documentId: payload.documentId,
+        traceId: payload.traceId,
       });
-    } catch (error) {
-      const failure = error instanceof Error ? error : new Error(String(error));
-      const httpStatus = isHttpError(failure) ? failure.status : undefined;
-      const deterministic =
-        httpStatus !== undefined && httpStatus >= 400 && httpStatus < 500;
-      if (deterministic) {
+      try {
+        await processDocumentMessage(env, payload, logger, metrics);
         msg.ack();
-        logger.warn("Dropping document job after non-retryable error", {
-          error: failure.message,
+        logger.info("Document queue message acknowledged", {
+          messageId: msg.id,
           jobId: payload.jobId,
-          status: httpStatus,
+          documentId: payload.documentId,
         });
-      } else {
-        msg.retry({ delaySeconds: 30 });
-        logger.error("Retrying document job after error", {
-          error: failure.message,
-          jobId: payload.jobId,
-        });
+      } catch (error) {
+        const failure =
+          error instanceof Error ? error : new Error(String(error));
+        const httpStatus = isHttpError(failure) ? failure.status : undefined;
+        const deterministic =
+          httpStatus !== undefined && httpStatus >= 400 && httpStatus < 500;
+        if (deterministic) {
+          msg.ack();
+          logger.warn("Dropping document job after non-retryable error", {
+            error: failure.message,
+            jobId: payload.jobId,
+            status: httpStatus,
+          });
+        } else {
+          msg.retry({ delaySeconds: 30 });
+          logger.error("Retrying document job after error", {
+            error: failure.message,
+            jobId: payload.jobId,
+          });
+        }
       }
-    }
-  }
+    }),
+  );
 }
 
 export default {
