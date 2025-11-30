@@ -148,7 +148,7 @@ export default function DashboardLayout({ loaderData }: Route.ComponentProps) {
       defaultOpen
       style={
         {
-          "--sidebar-width": "14rem",
+          "--sidebar-width": "12rem",
           "--sidebar-width-icon": "3.5rem",
         } as CSSProperties
       }
