@@ -3,7 +3,7 @@ import { z } from "zod";
 import { isLanguageCode } from "./config";
 import type { LanguageCode } from "./types";
 
-const languageCodeSchema = z.custom<LanguageCode>((value) => {
+export const languageCodeSchema = z.custom<LanguageCode>((value) => {
   return typeof value === "string" && isLanguageCode(value);
 }, "Unsupported language");
 

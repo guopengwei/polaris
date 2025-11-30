@@ -1860,6 +1860,7 @@ export const zh: TranslationDictionary = {
       menu: {
         account: "账户",
         appearance: "外观",
+        language: "语言",
         connections: "连接",
         notifications: "通知",
         sessions: "会话",
@@ -1879,6 +1880,13 @@ export const zh: TranslationDictionary = {
         appearance: {
           title: "外观",
           description: "自定义应用程序的外观。自动在日间和夜间主题之间切换。",
+        },
+        language: {
+          title: "语言",
+          description: "设置AI生成内容和摘要的首选语言。",
+          hint: "此设置决定AI生成内容和摘要的语言。",
+          save: "保存偏好",
+          saving: "保存中...",
         },
         connections: {
           title: "连接",

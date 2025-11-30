@@ -1873,6 +1873,7 @@ export const id: TranslationDictionary = {
       menu: {
         account: "Akun",
         appearance: "Tampilan",
+        language: "Bahasa",
         connections: "Koneksi",
         notifications: "Notifikasi",
         sessions: "Sesi",
@@ -1893,6 +1894,14 @@ export const id: TranslationDictionary = {
           title: "Tampilan",
           description:
             "Sesuaikan tampilan aplikasi. Tema dapat otomatis berganti antara mode siang dan malam.",
+        },
+        language: {
+          title: "Bahasa",
+          description:
+            "Atur bahasa pilihan Anda untuk konten yang dihasilkan AI dan ringkasan.",
+          hint: "Pengaturan ini menentukan bahasa untuk konten yang dihasilkan AI dan ringkasan.",
+          save: "Simpan preferensi",
+          saving: "Menyimpan...",
         },
         connections: {
           title: "Koneksi",

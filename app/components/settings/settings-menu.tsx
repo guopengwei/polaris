@@ -1,5 +1,6 @@
 import {
   BellIcon,
+  GlobeIcon,
   HardDriveIcon,
   KeyIcon,
   Link2Icon,
@@ -30,6 +31,11 @@ function useMenuItems(): MenuItem[] {
       title: t?.appearance ?? "Appearance",
       url: href("/settings/appearance"),
       icon: SunMoonIcon,
+    },
+    {
+      title: t?.language ?? "Language",
+      url: href("/settings/language"),
+      icon: GlobeIcon,
     },
     {
       title: t?.connections ?? "Connections",

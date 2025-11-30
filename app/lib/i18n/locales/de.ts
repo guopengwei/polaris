@@ -1958,6 +1958,7 @@ export const de: TranslationDictionary = {
       menu: {
         account: "Konto",
         appearance: "Darstellung",
+        language: "Sprache",
         connections: "Verknüpfungen",
         notifications: "Benachrichtigungen",
         sessions: "Sitzungen",
@@ -1979,6 +1980,14 @@ export const de: TranslationDictionary = {
           title: "Darstellung",
           description:
             "Passen Sie das Erscheinungsbild der Anwendung an. Die App kann automatisch zwischen hellem und dunklem Modus wechseln.",
+        },
+        language: {
+          title: "Sprache",
+          description:
+            "Legen Sie Ihre bevorzugte Sprache für KI-generierte Inhalte und Zusammenfassungen fest.",
+          hint: "Diese Einstellung bestimmt die Sprache für KI-generierte Inhalte und Zusammenfassungen.",
+          save: "Einstellung speichern",
+          saving: "Wird gespeichert...",
         },
         connections: {
           title: "Verknüpfungen",

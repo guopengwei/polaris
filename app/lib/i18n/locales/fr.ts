@@ -1959,6 +1959,7 @@ export const fr: TranslationDictionary = {
       menu: {
         account: "Compte",
         appearance: "Apparence",
+        language: "Langue",
         connections: "Connexions",
         notifications: "Notifications",
         sessions: "Sessions",
@@ -1979,7 +1980,15 @@ export const fr: TranslationDictionary = {
         appearance: {
           title: "Apparence",
           description:
-            "Personnalisez l’apparence de l’application. Basculez automatiquement entre les thèmes clair et sombre.",
+            "Personnalisez l'apparence de l'application. Basculez automatiquement entre les thèmes clair et sombre.",
+        },
+        language: {
+          title: "Langue",
+          description:
+            "Définissez votre langue préférée pour le contenu généré par l'IA et les résumés.",
+          hint: "Ce paramètre détermine la langue du contenu généré par l'IA et des résumés.",
+          save: "Enregistrer la préférence",
+          saving: "Enregistrement...",
         },
         connections: {
           title: "Connexions",
