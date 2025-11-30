@@ -164,11 +164,28 @@ export const BIOMARKER_REFERENCE_RANGES: Record<
   TG: { min: 1.4, max: 78, unit: "ng/mL" },
 };
 
+export const BIOMARKER_DESCRIPTIONS: Record<string, string> = {
+  PSA: "Prostate-Specific Antigen (PSA) is a protein produced by both normal and malignant cells of the prostate gland. The PSA test measures the level of PSA in a man's blood. Elevated levels can indicate prostate cancer, but also benign conditions such as enlarged prostate (BPH) or prostatitis. It is used for screening, monitoring treatment effectiveness, and checking for recurrence.",
+  CEA: "Carcinoembryonic Antigen (CEA) is a protein found in the blood of some people with cancer. It is most often used to monitor colorectal cancer treatment and recurrence, but can also be elevated in cancers of the breast, lung, and pancreas, as well as in non-cancerous conditions like smoking, infection, and inflammatory bowel disease.",
+  "CA 19-9":
+    "CA 19-9 (carbohydrate antigen 19-9) is a protein used as a tumor marker, primarily for pancreatic cancer, but also in the management of other gastrointestinal and non-gastrointestinal cancers. It is a blood test that helps track how well a treatment is working, if the cancer has returned, and can help with prognosis, though it is not a standalone diagnostic tool because high levels can also be caused by benign conditions like gallstones, pancreatitis, and liver disease.",
+  "CA 125":
+    "CA 125 (Cancer Antigen 125) is a protein found in the blood. It is primarily used to monitor treatment for ovarian cancer and check for recurrence. Elevated levels can also be seen in other cancers (endometrial, fallopian tube, lung, breast, GI tract) and benign conditions like endometriosis, fibroids, menstruation, and pelvic inflammatory disease.",
+  AFP: "Alpha-Fetoprotein (AFP) is a protein normally produced by a fetus. In adults, elevated AFP levels can indicate liver cancer (hepatocellular carcinoma) or germ cell tumors of the ovaries or testicles. It is used to help diagnose liver cancer and monitor response to treatment.",
+  HCG: "Human Chorionic Gonadotropin (HCG) is a hormone typically produced during pregnancy, but it can also be a tumor marker for germ cell tumors of the ovaries and testicles, as well as gestational trophoblastic disease. It is used to help diagnose these conditions and monitor treatment response.",
+  LDH: "Lactate Dehydrogenase (LDH) is an enzyme found in almost all body tissues. It is released into the blood when cells are damaged or destroyed. As a tumor marker, it is used to assess the prognosis and monitor treatment for certain cancers, such as germ cell tumors, lymphoma, leukemia, melanoma, and neuroblastoma.",
+};
+
 export function getBiomarkerReferenceRange(
   name: string,
 ): BiomarkerReferenceRange | null {
   const normalised = normalizeBiomarkerName(name);
   return BIOMARKER_REFERENCE_RANGES[normalised] || null;
+}
+
+export function getBiomarkerDescription(name: string): string | null {
+  const normalised = normalizeBiomarkerName(name);
+  return BIOMARKER_DESCRIPTIONS[normalised] || null;
 }
 
 export function normalizeBiomarkerName(name: string): string {
