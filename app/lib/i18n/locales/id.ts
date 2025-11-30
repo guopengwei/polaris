@@ -1161,6 +1161,13 @@ export const id: TranslationDictionary = {
         },
         statusUnknown: "Status tidak diketahui",
       },
+      filterBar: {
+        country: "Negara",
+        decision: "Keputusan",
+        phase: "Fase",
+        copySelected: "Salin pilihan ({count})",
+        showingTemplate: "{count} uji klinis",
+      },
       filters: {
         headerTitle: "Filter & buat daftar pendek",
         subtextTemplate:
@@ -1522,6 +1529,7 @@ export const id: TranslationDictionary = {
         canLeave:
           "Masih diproses. Anda dapat meninggalkan halaman ini dengan aman.",
         retryAttemptTemplate: "Percobaan ulang {current} dari {max}",
+        unknownGuideline: "Analisis pedoman",
         stages: {
           queued: {
             title: "Dalam antrian",
@@ -1809,6 +1817,8 @@ export const id: TranslationDictionary = {
         belowHelper: "Target ≥ {min}",
         within: "Dalam rentang",
         withinHelper: "Sesuai target",
+        qualitative: "Kualitatif",
+        qualitativeHelper: "Hasil non-numerik",
       },
       dialog: {
         trigger: "Tambah catatan",

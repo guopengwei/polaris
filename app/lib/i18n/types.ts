@@ -970,6 +970,7 @@ export type TranslationDictionary = {
           rerun: string;
           start: string;
         };
+        progressLabel?: string;
       };
       empty: {
         title: string;
@@ -1140,6 +1141,8 @@ export type TranslationDictionary = {
         belowHelper: string; // Target ≥ {min}
         within: string;
         withinHelper: string;
+        qualitative: string;
+        qualitativeHelper: string;
       };
       dialog: {
         trigger: string;
@@ -1803,6 +1806,7 @@ export type TranslationDictionary = {
         takingLonger: string;
         canLeave: string;
         retryAttemptTemplate: string; // includes {current} and {max}
+        unknownGuideline?: string;
         stages: {
           queued: {
             title: string;

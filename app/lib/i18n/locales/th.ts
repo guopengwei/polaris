@@ -1070,6 +1070,13 @@ export const th: TranslationDictionary = {
         },
         statusUnknown: "สถานะไม่ระบุ",
       },
+      filterBar: {
+        country: "ประเทศ",
+        decision: "การตัดสินใจ",
+        phase: "ระยะ",
+        copySelected: "คัดลอกที่เลือก ({count})",
+        showingTemplate: "{count} การทดลอง",
+      },
       filters: {
         headerTitle: "กรองและจัดทำรายการสั้น",
         subtextTemplate:
@@ -1423,6 +1430,7 @@ export const th: TranslationDictionary = {
         takingLonger: "ใช้เวลานานกว่าปกติ โปรดรอสักครู่...",
         canLeave: "ยังคงประมวลผลอยู่ คุณสามารถออกจากหน้านี้ได้อย่างปลอดภัย",
         retryAttemptTemplate: "ความพยายามในการลองใหม่ {current} จาก {max}",
+        unknownGuideline: "การวิเคราะห์แนวทาง",
         stages: {
           queued: {
             title: "อยู่ในคิว",
@@ -1711,6 +1719,8 @@ export const th: TranslationDictionary = {
         belowHelper: "เป้าหมาย ≥ {min}",
         within: "อยู่ในช่วง",
         withinHelper: "อยู่ในช่วงเป้าหมาย",
+        qualitative: "เชิงคุณภาพ",
+        qualitativeHelper: "ผลลัพธ์ที่ไม่ใช่ตัวเลข",
       },
       dialog: {
         trigger: "เพิ่มค่าการตรวจ",

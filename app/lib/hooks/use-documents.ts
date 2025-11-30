@@ -1,3 +1,5 @@
+import { useEffect } from "react";
+
 import type {
   DocumentStatus,
   DocumentStatusSummary,
@@ -147,12 +149,34 @@ export function useInfiniteDocuments(
     };
   };
 
-  return useInfiniteScroll({
+  const infiniteQuery = useInfiniteScroll({
     key: ["documents", patientId, status, "infinite"],
     fetcher,
     pageSize: 20,
     staleTime: 2 * 60 * 1000,
+    refetchOnWindowFocus: true,
   });
+
+  const { data: documents = [], refetch } = infiniteQuery;
+  const shouldPoll = documents.some((doc) =>
+    ACTIVE_DOCUMENT_STATUSES.includes(doc.status),
+  );
+
+  useEffect(() => {
+    if (!shouldPoll) {
+      return undefined;
+    }
+
+    const interval = window.setInterval(() => {
+      refetch();
+    }, DOCUMENTS_POLL_INTERVAL_MS);
+
+    return () => {
+      window.clearInterval(interval);
+    };
+  }, [refetch, shouldPoll]);
+
+  return infiniteQuery;
 }
 
 // Hook for document status summary

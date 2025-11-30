@@ -50,9 +50,10 @@ const DEEP_SEARCH_ROUTE = "/dashboard/deep-search" as const;
 const ROUTE_LOG_SCOPE = "dashboard:deep-search" as const;
 const ROUND_SUMMARY_FALLBACK = "Unable to generate summary for this round.";
 const DEEP_SEARCH_SUGGESTIONS = [
-  "Map targeted therapy options after CDK4/6 progression in ER+/HER2- metastatic breast cancer.",
-  "Compare frontline regimens for unresectable stage III NSCLC with poor performance status.",
-  "Identify actionable trials for KRAS G12C mutant colorectal cancer with liver mets.",
+  "What are the latest treatment options for my cancer type and stage?",
+  "Compare side effects and effectiveness of my current treatment alternatives.",
+  "What do my biomarker results mean for my treatment options?",
+  "Explore immunotherapy options available for my condition.",
 ] as const;
 
 type RouteLogLevel = "debug" | "info" | "warn" | "error";
@@ -148,21 +149,36 @@ export async function loader({ request }: LoaderFunctionArgs) {
   });
 
   const reports = await listDeepSearchReports(user.id);
+  const pendingReportId =
+    reports.find(
+      (report) => report.status === "processing" || report.status === "queued",
+    )?.id ?? null;
   let fallbackId: string | null = null;
-  if (!startNewSearch) {
-    fallbackId =
-      requestedReportId &&
-      reports.some((report) => report.id === requestedReportId)
-        ? requestedReportId
-        : (reports.at(0)?.id ?? null);
-    if (requestedReportId && requestedReportId !== fallbackId) {
+
+  if (!startNewSearch && requestedReportId) {
+    if (reports.some((report) => report.id === requestedReportId)) {
+      fallbackId = requestedReportId;
+    } else {
       logRouteEvent("warn", "Requested deep search report not found", {
         patientId: user.id,
         requestedReportId,
-        fallbackId,
       });
     }
   }
+
+  if (!fallbackId && pendingReportId) {
+    fallbackId = pendingReportId;
+    logRouteEvent("info", "Auto-selected pending deep search report", {
+      patientId: user.id,
+      pendingReportId,
+      startNewSearch,
+    });
+  }
+
+  if (!fallbackId && !startNewSearch) {
+    fallbackId = reports.at(0)?.id ?? null;
+  }
+
   logRouteEvent("debug", "Resolved deep search report list", {
     patientId: user.id,
     reportCount: reports.length,
@@ -292,6 +308,7 @@ export default function DeepSearchDashboardPage() {
   const wasSubmitting = useRef(false);
   const searchPanelRef = useRef<HTMLDivElement | null>(null);
   const [historyFilter, setHistoryFilter] = useState("");
+  const [selectedQuery, setSelectedQuery] = useState("");
   const filteredReports = useMemo(() => {
     const trimmed = historyFilter.trim().toLowerCase();
     if (!trimmed) {
@@ -433,18 +450,26 @@ export default function DeepSearchDashboardPage() {
             </CardHeader>
             <CardContent>
               <div className="space-y-6">
-                <DeepSearchSearchForm fetcher={fetcher} language={language} />
+                <DeepSearchSearchForm
+                  key={selectedQuery}
+                  fetcher={fetcher}
+                  defaultQuery={selectedQuery}
+                  language={language}
+                />
                 <div className="space-y-3 rounded-lg border border-dashed bg-muted/40 p-4">
                   <p className="font-semibold text-muted-foreground text-xs uppercase tracking-wide">
                     {t?.newSearch?.suggestionsLabel ?? "Need inspiration?"}
                   </p>
                   <ul className="space-y-2 text-muted-foreground text-sm">
                     {DEEP_SEARCH_SUGGESTIONS.map((suggestion) => (
-                      <li
-                        key={suggestion}
-                        className="rounded-md bg-background/60 p-3 shadow-sm"
-                      >
-                        {suggestion}
+                      <li key={suggestion}>
+                        <button
+                          type="button"
+                          className="w-full cursor-pointer rounded-md bg-background/60 p-3 text-left shadow-sm transition-colors hover:bg-background"
+                          onClick={() => setSelectedQuery(suggestion)}
+                        >
+                          {suggestion}
+                        </button>
                       </li>
                     ))}
                   </ul>

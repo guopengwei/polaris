@@ -1139,6 +1139,7 @@ export const en: TranslationDictionary = {
           rerun: "Re-run matching",
           start: "Start matching",
         },
+        progressLabel: "Matching progress",
       },
       empty: {
         title: "Finding Your Trial Matches",
@@ -1196,7 +1197,7 @@ export const en: TranslationDictionary = {
         decision: "Decision",
         phase: "Phase",
         copySelected: "Copy selected ({count})",
-        showingTemplate: "Showing {count} recruiting trials",
+        showingTemplate: "{count} trials",
       },
       card: {
         matchedCriteria: "Matched Criteria",
@@ -1639,6 +1640,7 @@ export const en: TranslationDictionary = {
         takingLonger: "This is taking longer than usual. Please wait...",
         canLeave: "Still processing. You can safely leave this page.",
         retryAttemptTemplate: "Retry attempt {current} of {max}",
+        unknownGuideline: "Guideline analysis",
         stages: {
           queued: {
             title: "Queued",
@@ -1895,6 +1897,8 @@ export const en: TranslationDictionary = {
         belowHelper: "Target ≥ {min}",
         within: "Within range",
         withinHelper: "On target",
+        qualitative: "Qualitative",
+        qualitativeHelper: "Non-numeric result",
       },
       dialog: {
         trigger: "Add reading",

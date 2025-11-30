@@ -470,6 +470,7 @@ function BiomarkerCardView({
     latest.referenceMin,
     latest.referenceMax,
     t.status,
+    latest.resultType,
   );
   const isNumeric = latest.resultType === "numeric";
   const description = getBiomarkerDescription(biomarker);
@@ -596,6 +597,7 @@ function BiomarkerRow({
     latest.referenceMin,
     latest.referenceMax,
     t.status,
+    latest.resultType,
   );
   const isNumeric = latest.resultType === "numeric";
   const description = getBiomarkerDescription(biomarker);
@@ -1004,6 +1006,8 @@ type BiomarkerStatusText = {
   belowHelper: string;
   within: string;
   withinHelper: string;
+  qualitative: string;
+  qualitativeHelper: string;
 };
 
 function resolveThresholdStatus(
@@ -1012,7 +1016,15 @@ function resolveThresholdStatus(
   min: number | null,
   max: number | null,
   copy: BiomarkerStatusText,
+  resultType: "numeric" | "qualitative" | string,
 ): ThresholdStatus {
+  if (resultType !== "numeric") {
+    return {
+      label: copy.qualitative ?? "Qualitative",
+      variant: "outline",
+      helper: copy.qualitativeHelper,
+    };
+  }
   const bounds = resolveReferenceBounds(biomarker, min, max);
   const resolvedMin = bounds.min;
   const resolvedMax = bounds.max;

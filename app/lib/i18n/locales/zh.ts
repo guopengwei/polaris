@@ -1139,6 +1139,13 @@ export const zh: TranslationDictionary = {
         },
         statusUnknown: "状态未知",
       },
+      filterBar: {
+        country: "国家",
+        decision: "决定",
+        phase: "阶段",
+        copySelected: "复制所选 ({count})",
+        showingTemplate: "{count} 个试验",
+      },
       filters: {
         headerTitle: "筛选和入围",
         subtextTemplate:
@@ -1553,6 +1560,7 @@ export const zh: TranslationDictionary = {
         takingLonger: "耗时比预期要长。请稍候...",
         canLeave: "仍在处理中。您可以安全地离开此页面。",
         retryAttemptTemplate: "重试 {current} / {max}",
+        unknownGuideline: "指南分析",
         stages: {
           queued: {
             title: "排队中",
@@ -1799,6 +1807,8 @@ export const zh: TranslationDictionary = {
         belowHelper: "目标 ≥ {min}",
         within: "在范围内",
         withinHelper: "达标",
+        qualitative: "定性",
+        qualitativeHelper: "非数值结果",
       },
       dialog: {
         trigger: "添加读数",

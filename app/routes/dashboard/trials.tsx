@@ -27,6 +27,7 @@ import { Button } from "~/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "~/components/ui/card";
 import { Checkbox } from "~/components/ui/checkbox";
 import { Label } from "~/components/ui/label";
+import { Progress } from "~/components/ui/progress";
 import {
   Select,
   SelectContent,
@@ -602,6 +603,12 @@ export default function TrialsRoute({
   }, [job?.status, revalidator]);
 
   const isJobRunning = job?.status === "queued" || job?.status === "processing";
+  const showJobProgress =
+    job?.status === "queued" ||
+    job?.status === "processing" ||
+    job?.status === "pending";
+  const jobProgress =
+    showJobProgress && job ? getTrialJobProgress(job.status) : null;
   const jobStatusLabel = job
     ? statusLabels[job.status]
     : (statusLabels.idle ?? "Matching not started");
@@ -666,6 +673,24 @@ export default function TrialsRoute({
               })}
             </p>
           ) : null}
+          {showJobProgress && jobProgress !== null && (
+            <div className="mt-3 space-y-1">
+              <p className="font-semibold text-xs uppercase tracking-wide">
+                {matchingCopy?.progressLabel ?? "Matching progress"}
+              </p>
+              <Progress
+                value={jobProgress}
+                className="h-2"
+                aria-label="Trial matching progress"
+                aria-valuenow={jobProgress}
+                aria-valuemin={0}
+                aria-valuemax={100}
+              />
+              <p className="text-right text-muted-foreground text-xs">
+                {jobProgress}%
+              </p>
+            </div>
+          )}
         </div>
         <div className="flex flex-col gap-3 md:items-end">
           <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-4">
@@ -806,9 +831,10 @@ function TrialsFilterBar({
     <div className="flex flex-wrap items-center gap-4 rounded-lg border border-border/60 bg-muted/20 p-4">
       {/* Trial count indicator */}
       <p className="font-medium text-sm">
-        {(
-          t?.filterBar?.showingTemplate ?? "Showing {count} recruiting trials"
-        ).replace("{count}", String(filteredCount))}
+        {(t?.filterBar?.showingTemplate ?? "{count} trials").replace(
+          "{count}",
+          String(filteredCount),
+        )}
       </p>
 
       <Separator orientation="vertical" className="hidden h-6 sm:block" />
@@ -914,6 +940,23 @@ function TrialsFilterBar({
 
 function cn(...classes: (string | boolean | undefined)[]) {
   return classes.filter(Boolean).join(" ");
+}
+
+function getTrialJobProgress(
+  status: TrialMatchingJobSummary["status"],
+): number {
+  switch (status) {
+    case "pending":
+      return 5;
+    case "queued":
+      return 15;
+    case "processing":
+      return 65;
+    case "completed":
+      return 100;
+    default:
+      return 0;
+  }
 }
 
 function TrialCard({

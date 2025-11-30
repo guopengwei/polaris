@@ -321,6 +321,18 @@ export default function GuidelinesPage() {
     () => jobs.filter((job) => isGuidelineJobPending(job)),
     [jobs],
   );
+  const selectedAnalysisJob = useMemo(
+    () =>
+      selectedGuidelineId
+        ? (jobs.find(
+            (job) =>
+              job.type === "analysis" &&
+              job.guidelineId === selectedGuidelineId,
+          ) ?? null)
+        : null,
+    [jobs, selectedGuidelineId],
+  );
+  const pendingSelectedAnalysisJob = isGuidelineJobPending(selectedAnalysisJob);
   const latestRecommendationJob = useMemo(
     () => jobs.find((job) => job.type === "recommendation"),
     [jobs],
@@ -534,6 +546,15 @@ export default function GuidelinesPage() {
               </div>
             </CardHeader>
           </Card>
+
+          {pendingSelectedAnalysisJob &&
+            selectedAnalysisJob &&
+            !currentAnalysis && (
+              <GuidelineAnalysisProgressCard
+                job={selectedAnalysisJob}
+                guidelineId={selectedGuidelineId}
+              />
+            )}
 
           {/* Step 2: Analysis */}
           {currentAnalysis ? (

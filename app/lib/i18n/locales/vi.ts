@@ -1205,6 +1205,13 @@ export const vi: TranslationDictionary = {
         },
         statusUnknown: "Trạng thái không xác định",
       },
+      filterBar: {
+        country: "Quốc gia",
+        decision: "Quyết định",
+        phase: "Giai đoạn",
+        copySelected: "Sao chép đã chọn ({count})",
+        showingTemplate: "{count} thử nghiệm lâm sàng",
+      },
       filters: {
         headerTitle: "Lọc & Chọn lọc",
         subtextTemplate:
@@ -1541,6 +1548,7 @@ export const vi: TranslationDictionary = {
         canLeave:
           "Vẫn đang xử lý. Bạn có thể rời khỏi trang này một cách an toàn.",
         retryAttemptTemplate: "Thử lại lần {current} / {max}",
+        unknownGuideline: "Phân tích hướng dẫn",
         stages: {
           queued: {
             title: "Trong hàng đợi",
@@ -1732,6 +1740,8 @@ export const vi: TranslationDictionary = {
         belowHelper: "Mục tiêu ≥ {min}",
         within: "Trong khoảng tham chiếu",
         withinHelper: "Đang trong ngưỡng mong muốn",
+        qualitative: "Định tính",
+        qualitativeHelper: "Kết quả không phải số",
       },
       dialog: {
         trigger: "Thêm kết quả",

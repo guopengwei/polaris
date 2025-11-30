@@ -227,6 +227,19 @@ export default function SecondOpinionPage() {
     isGuidelineJobPending(job),
   );
 
+  const orphanedPendingJobs = useMemo(
+    () =>
+      pendingJobs.filter(
+        (job) =>
+          !analyses.some(
+            (analysis) =>
+              analysis.guidelineId === job.guidelineId &&
+              analysis.contextHash === job.contextHash,
+          ),
+      ),
+    [analyses, pendingJobs],
+  );
+
   useEffect(() => {
     if (pendingJobs.length === 0) return;
 
@@ -263,6 +276,22 @@ export default function SecondOpinionPage() {
             "Request a candid, NCCN-informed second opinion that reviews diagnostic certainty, uncovers treatment gaps, and outlines precise next steps tailored to your case."}
         </p>
       </header>
+
+      {orphanedPendingJobs.length > 0 && (
+        <div className="space-y-4">
+          {orphanedPendingJobs.map((job) => (
+            <SecondOpinionProgressCard
+              key={job.id}
+              job={job}
+              guidelineId={
+                job.guidelineId ??
+                t?.progress?.unknownGuideline ??
+                "Guideline analysis"
+              }
+            />
+          ))}
+        </div>
+      )}
 
       {analyses.length === 0 ? (
         <Card>
