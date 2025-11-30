@@ -75,7 +75,14 @@ export async function action({ request, context }: Route.ActionArgs) {
   } catch (error) {
     if (error instanceof DocumentStorageError) {
       return data<DocumentMutationResponse>(
-        { status: "error", message: error.message, traceId },
+        {
+          status: "error",
+          message: error.message,
+          traceId,
+          existingDocumentId: error.metadata?.existingDocumentId as
+            | string
+            | undefined,
+        },
         { status: error.statusCode },
       );
     }

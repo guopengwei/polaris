@@ -24,7 +24,7 @@ import {
 import { useTranslations } from "~/lib/i18n/context";
 import type { DocumentMutationResponse } from "~/types/documents";
 
-type UploadStatus = "pending" | "uploading" | "success" | "error";
+type UploadStatus = "pending" | "uploading" | "success" | "error" | "duplicate";
 
 type UploadEntry = {
   id: string;
@@ -34,6 +34,7 @@ type UploadEntry = {
   status: UploadStatus;
   error?: string;
   warning?: string;
+  existingDocumentId?: string;
 };
 
 const MAX_FILE_SIZE_MB = 50;
@@ -146,6 +147,27 @@ export function DocumentUploadPanel({
           return;
         }
 
+        // Handle duplicate (409) specially
+        if (xhr.status === 409) {
+          const duplicateMessage = "This file was already uploaded.";
+          setUploads((prev) => {
+            const newEntry: UploadEntry = {
+              id,
+              fileName: file.name,
+              size: file.size,
+              progress: 100,
+              status: "duplicate",
+              existingDocumentId: response?.existingDocumentId,
+            };
+            const entry = prev.get(id);
+            if (!entry) return new Map(prev).set(id, newEntry);
+            return new Map(prev).set(id, { ...entry, ...newEntry });
+          });
+          toast.warning(`${file.name}: ${duplicateMessage}`);
+          scheduleRemoval(id, 3000);
+          return;
+        }
+
         const traceSuffix = response?.traceId
           ? ` (trace ${response.traceId})`
           : "";
@@ -166,11 +188,27 @@ export function DocumentUploadPanel({
             status: xhr.status,
           });
         }
-        mutateUpload(id, (entry) => ({
-          ...entry,
-          status: "error",
-          error: errorMessage,
-        }));
+        // Fix race condition: use setUploads directly to handle case where entry doesn't exist yet
+        setUploads((prev) => {
+          const entry = prev.get(id);
+          if (!entry) {
+            // Entry doesn't exist yet (race condition) - create it with error state
+            return new Map(prev).set(id, {
+              id,
+              fileName: file.name,
+              size: file.size,
+              progress: 100,
+              status: "error",
+              error: errorMessage,
+            });
+          }
+          // Entry exists - update it
+          return new Map(prev).set(id, {
+            ...entry,
+            status: "error",
+            error: errorMessage,
+          });
+        });
         toast.error(`${file.name}: ${errorMessage}`);
         scheduleRemoval(id, 6000);
       });
@@ -322,6 +360,15 @@ function UploadRow({ entry }: { entry: UploadEntry }) {
     pending: <Loader2 className="size-4 animate-spin text-primary" />,
     success: <CheckCircle className="size-4 text-emerald-500" />,
     error: <XCircle className="size-4 text-destructive" />,
+    duplicate: <AlertTriangle className="size-4 text-amber-500" />,
+  }[entry.status];
+
+  const progressBarColor = {
+    error: "bg-destructive",
+    success: "bg-emerald-500",
+    duplicate: "bg-amber-500",
+    uploading: "bg-primary",
+    pending: "bg-primary",
   }[entry.status];
 
   return (
@@ -337,16 +384,24 @@ function UploadRow({ entry }: { entry: UploadEntry }) {
       </div>
       <div className="h-1.5 w-full rounded-full bg-muted">
         <div
-          className={`h-1.5 rounded-full ${
-            entry.status === "error"
-              ? "bg-destructive"
-              : entry.status === "success"
-                ? "bg-emerald-500"
-                : "bg-primary"
-          } transition-all`}
+          className={`h-1.5 rounded-full ${progressBarColor} transition-all`}
           style={{ width: `${entry.progress}%` }}
         />
       </div>
+      {entry.status === "duplicate" ? (
+        <p className="flex items-center gap-2 text-amber-600 text-xs">
+          <AlertTriangle className="size-3" />
+          Already uploaded.{" "}
+          {entry.existingDocumentId ? (
+            <a
+              href={`/dashboard/documents/${entry.existingDocumentId}`}
+              className="underline hover:no-underline"
+            >
+              View document
+            </a>
+          ) : null}
+        </p>
+      ) : null}
       {entry.error ? (
         <p className="flex items-center gap-2 text-destructive text-xs">
           <AlertTriangle className="size-3" />
