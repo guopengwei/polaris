@@ -37,6 +37,7 @@ export class DocumentStorageError extends Error {
   constructor(
     message: string,
     public readonly statusCode = 400,
+    public readonly metadata?: Record<string, unknown>,
   ) {
     super(message);
     this.name = "DocumentStorageError";
@@ -517,11 +518,13 @@ async function assertNoDuplicate(patientId: string, checksum: string) {
       eq(documents.patientId, patientId),
       eq(documents.checksum, checksum),
     ),
+    columns: { id: true },
   });
   if (existing) {
     throw new DocumentStorageError(
       "This file has already been uploaded. Check your document list.",
       409,
+      { existingDocumentId: existing.id },
     );
   }
 }
