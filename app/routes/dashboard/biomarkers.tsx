@@ -374,22 +374,18 @@ function BiomarkersTable({
             ))}
           </div>
           {/* Desktop: Table layout */}
-          <Table className="hidden sm:table">
+          <Table className="hidden sm:table [&_td]:whitespace-normal [&_td]:break-words [&_th]:whitespace-normal [&_th]:break-words">
             <TableHeader>
               <TableRow>
-                <TableHead className="whitespace-nowrap">
-                  {t.table.biomarker}
-                </TableHead>
+                <TableHead>{t.table.biomarker}</TableHead>
                 <TableHead className="w-[12rem]">{t.table.trend}</TableHead>
-                <TableHead className="whitespace-nowrap text-right">
+                <TableHead className="text-right">
                   {t.table.latestValue}
                 </TableHead>
-                <TableHead className="whitespace-nowrap text-right">
+                <TableHead className="text-right">
                   {t.table.referenceRange}
                 </TableHead>
-                <TableHead className="whitespace-nowrap">
-                  {t.table.date}
-                </TableHead>
+                <TableHead>{t.table.date}</TableHead>
                 <TableHead>{t.table.status}</TableHead>
               </TableRow>
             </TableHeader>

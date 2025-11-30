@@ -127,7 +127,7 @@ export default function DashboardLayout({ loaderData }: Route.ComponentProps) {
         <SidebarInset>
           <CaregiverHeader />
           <div className="flex flex-1 flex-col bg-muted/10">
-            <div className="flex w-full flex-1 flex-col gap-8 px-4 py-8 sm:px-8 lg:px-12 xl:px-16">
+            <div className="flex w-full flex-1 flex-col gap-8 py-8">
               <Outlet />
             </div>
           </div>
@@ -165,7 +165,7 @@ export default function DashboardLayout({ loaderData }: Route.ComponentProps) {
           quickActions={quickActions}
         />
         <div className="flex flex-1 flex-col bg-muted/10">
-          <div className="flex w-full flex-1 flex-col gap-8 px-4 py-8 pb-20 sm:px-8 md:pb-8 lg:px-12 xl:px-16">
+          <div className="flex w-full flex-1 flex-col gap-8 py-8 pb-20 md:pb-8">
             <Outlet />
           </div>
         </div>
