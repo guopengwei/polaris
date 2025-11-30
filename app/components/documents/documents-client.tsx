@@ -2,12 +2,18 @@ import { formatDistanceToNowStrict, parseISO } from "date-fns";
 import { ArrowUpRightIcon } from "lucide-react";
 import { useCallback, useMemo } from "react";
 import { href, Link } from "react-router";
+import { Streamdown } from "streamdown";
 
 import { DocumentRowActions } from "~/components/documents/document-row-actions";
 import { DocumentUploadPanel } from "~/components/documents/document-upload-panel";
 import { Badge } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
 import { CardField, ResponsiveCard } from "~/components/ui/data-table";
+import {
+  HoverCard,
+  HoverCardContent,
+  HoverCardTrigger,
+} from "~/components/ui/hover-card";
 import { StatusBadge } from "~/components/ui/status-badge";
 import {
   type Column,
@@ -316,9 +322,18 @@ function DocumentsTable({
         render: (_value, doc) => (
           <span className="block w-full text-xs">
             {doc.insight?.summary ? (
-              <span className="line-clamp-2" title={doc.insight.summary}>
-                {doc.insight.summary}
-              </span>
+              <HoverCard>
+                <HoverCardTrigger asChild>
+                  <span className="line-clamp-2 cursor-help">
+                    {doc.insight.summary}
+                  </span>
+                </HoverCardTrigger>
+                <HoverCardContent className="w-80 sm:w-96">
+                  <div className="prose dark:prose-invert max-h-80 overflow-y-auto text-xs">
+                    <Streamdown>{doc.insight.summary}</Streamdown>
+                  </div>
+                </HoverCardContent>
+              </HoverCard>
             ) : (
               <span className="text-muted-foreground">
                 {listStrings?.table?.summaryAwaiting ?? "Awaiting AI insight"}
