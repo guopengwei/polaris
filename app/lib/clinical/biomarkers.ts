@@ -166,6 +166,8 @@ export const BIOMARKER_REFERENCE_RANGES: Record<
 
 export const BIOMARKER_DESCRIPTIONS: Record<string, string> = {
   PSA: "Prostate-Specific Antigen (PSA) is a protein produced by both normal and malignant cells of the prostate gland. The PSA test measures the level of PSA in a man's blood. Elevated levels can indicate prostate cancer, but also benign conditions such as enlarged prostate (BPH) or prostatitis. It is used for screening, monitoring treatment effectiveness, and checking for recurrence.",
+  "FREE PSA":
+    "Free PSA is a component of the total PSA in the blood. The ratio of free PSA to total PSA is used to help distinguish between benign prostate conditions and prostate cancer, especially in cases where total PSA levels are moderately elevated.",
   CEA: "Carcinoembryonic Antigen (CEA) is a protein found in the blood of some people with cancer. It is most often used to monitor colorectal cancer treatment and recurrence, but can also be elevated in cancers of the breast, lung, and pancreas, as well as in non-cancerous conditions like smoking, infection, and inflammatory bowel disease.",
   "CA 19-9":
     "CA 19-9 (carbohydrate antigen 19-9) is a protein used as a tumor marker, primarily for pancreatic cancer, but also in the management of other gastrointestinal and non-gastrointestinal cancers. It is a blood test that helps track how well a treatment is working, if the cancer has returned, and can help with prognosis, though it is not a standalone diagnostic tool because high levels can also be caused by benign conditions like gallstones, pancreatitis, and liver disease.",
@@ -174,6 +176,30 @@ export const BIOMARKER_DESCRIPTIONS: Record<string, string> = {
   AFP: "Alpha-Fetoprotein (AFP) is a protein normally produced by a fetus. In adults, elevated AFP levels can indicate liver cancer (hepatocellular carcinoma) or germ cell tumors of the ovaries or testicles. It is used to help diagnose liver cancer and monitor response to treatment.",
   HCG: "Human Chorionic Gonadotropin (HCG) is a hormone typically produced during pregnancy, but it can also be a tumor marker for germ cell tumors of the ovaries and testicles, as well as gestational trophoblastic disease. It is used to help diagnose these conditions and monitor treatment response.",
   LDH: "Lactate Dehydrogenase (LDH) is an enzyme found in almost all body tissues. It is released into the blood when cells are damaged or destroyed. As a tumor marker, it is used to assess the prognosis and monitor treatment for certain cancers, such as germ cell tumors, lymphoma, leukemia, melanoma, and neuroblastoma.",
+  "CA 15-3":
+    "CA 15-3 (Cancer Antigen 15-3) is a tumor marker used primarily to monitor the effectiveness of treatment for breast cancer and to detect recurrence. It can also be elevated in other cancers and benign conditions.",
+  "CA 27-29":
+    "CA 27-29 (Cancer Antigen 27-29) is a tumor marker similar to CA 15-3, predominantly used to monitor breast cancer. It helps track disease progression or recurrence in patients with diagnosed breast cancer.",
+  "CYFRA 21-1":
+    "CYFRA 21-1 (Cytokeratin Fragment 21-1) is a tumor marker primarily used for non-small cell lung cancer (NSCLC). It aids in monitoring treatment response and detecting recurrence, and can also be elevated in other cancers.",
+  NSE: "NSE (Neuron-Specific Enolase) is a tumor marker used mainly for small cell lung cancer (SCLC) and neuroendocrine tumors. It helps in assessing disease stage, monitoring treatment efficacy, and detecting recurrence.",
+  SCC: "SCC (Squamous Cell Carcinoma Antigen) is a tumor marker used for monitoring squamous cell carcinomas, particularly those of the lung, cervix, head and neck, and esophagus. It can help in assessing treatment response and detecting recurrence.",
+  PROGRP:
+    "PROGRP (Pro-gastrin-releasing peptide) is a tumor marker primarily used for small cell lung cancer (SCLC). It is often more specific than NSE for SCLC and can be used for diagnosis, staging, and monitoring treatment.",
+  HE4: "HE4 (Human Epididymis Protein 4) is a tumor marker predominantly used in conjunction with CA 125 for monitoring ovarian cancer, especially to predict the risk of malignancy in women with pelvic masses (ROMA algorithm) and to detect recurrence.",
+  THYROGLOBULIN:
+    "Thyroglobulin is a protein produced by the thyroid gland. It is used as a tumor marker primarily to monitor patients with differentiated thyroid cancer (papillary and follicular) after thyroidectomy, to detect residual disease or recurrence.",
+  CALCITONIN:
+    "Calcitonin is a hormone produced by the thyroid gland. It is a tumor marker for medullary thyroid carcinoma (MTC), used for diagnosis, staging, and monitoring recurrence. Elevated levels can also indicate C-cell hyperplasia.",
+  "CHROMOGRANIN A":
+    "Chromogranin A (CgA) is a protein released by neuroendocrine cells. It is a general tumor marker for neuroendocrine tumors (NETs), aiding in diagnosis, prognosis, and monitoring treatment response across various NET types.",
+  B2M: "Beta-2 Microglobulin (B2M) is a protein found on the surface of most cells. Elevated levels in blood or urine can indicate certain lymphomas, multiple myeloma, and kidney disease. It's used as a prognostic marker and to monitor disease activity in these conditions.",
+  "CA 72-4":
+    "CA 72-4 (Cancer Antigen 72-4) is a tumor marker primarily used for gastric (stomach) cancer, and less commonly for ovarian and colorectal cancers. It helps in monitoring treatment efficacy and detecting recurrence, especially in gastric cancer.",
+  DCP: "DCP (Des-gamma-carboxyprothrombin), also known as PIVKA-II, is an abnormal prothrombin protein. It is a tumor marker for hepatocellular carcinoma (HCC), particularly useful in diagnosing HCC in patients with chronic liver disease and for monitoring recurrence.",
+  "5-HIAA":
+    "5-HIAA (5-hydroxyindoleacetic acid) is a breakdown product of serotonin. Elevated levels in urine can indicate carcinoid tumors, especially those in the gastrointestinal tract or lungs. It is used for diagnosis and monitoring of carcinoid syndrome.",
+  TG: "Thyroglobulin (TG) is a protein produced by the thyroid gland. It is used as a tumor marker primarily to monitor patients with differentiated thyroid cancer (papillary and follicular) after thyroidectomy, to detect residual disease or recurrence.",
 };
 
 export function getBiomarkerReferenceRange(
