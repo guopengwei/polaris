@@ -2006,6 +2006,7 @@ export const es: TranslationDictionary = {
       menu: {
         account: "Cuenta",
         appearance: "Apariencia",
+        language: "Idioma",
         connections: "Conexiones",
         notifications: "Notificaciones",
         sessions: "Sesiones",
@@ -2027,6 +2028,14 @@ export const es: TranslationDictionary = {
           title: "Apariencia",
           description:
             "Personaliza la apariencia de la aplicación. Cambia automáticamente entre temas diurno y nocturno.",
+        },
+        language: {
+          title: "Idioma",
+          description:
+            "Establece tu idioma preferido para el contenido generado por IA y los resúmenes.",
+          hint: "Esta configuración determina el idioma para el contenido generado por IA y los resúmenes.",
+          save: "Guardar preferencia",
+          saving: "Guardando...",
         },
         connections: {
           title: "Conexiones",

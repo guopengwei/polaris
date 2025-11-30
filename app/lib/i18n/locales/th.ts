@@ -1773,6 +1773,7 @@ export const th: TranslationDictionary = {
       menu: {
         account: "บัญชี",
         appearance: "การแสดงผล",
+        language: "ภาษา",
         connections: "การเชื่อมต่อ",
         notifications: "การแจ้งเตือน",
         sessions: "เซสชัน",
@@ -1793,6 +1794,13 @@ export const th: TranslationDictionary = {
           title: "การแสดงผล",
           description:
             "ปรับแต่งรูปแบบการแสดงผลของแอป สามารถสลับโหมดกลางวัน/กลางคืนโดยอัตโนมัติได้",
+        },
+        language: {
+          title: "ภาษา",
+          description: "ตั้งค่าภาษาที่ต้องการสำหรับเนื้อหาที่สร้างโดย AI และสรุป",
+          hint: "การตั้งค่านี้กำหนดภาษาสำหรับเนื้อหาที่สร้างโดย AI และสรุป",
+          save: "บันทึกการตั้งค่า",
+          saving: "กำลังบันทึก...",
         },
         connections: {
           title: "การเชื่อมต่อ",

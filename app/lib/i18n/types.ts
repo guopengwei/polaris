@@ -1185,6 +1185,7 @@ export type TranslationDictionary = {
       menu: {
         account: string;
         appearance: string;
+        language: string;
         connections: string;
         notifications: string;
         sessions: string;
@@ -1202,6 +1203,13 @@ export type TranslationDictionary = {
           deleteDescription: string;
         };
         appearance: { title: string; description: string };
+        language: {
+          title: string;
+          description: string;
+          hint: string;
+          save: string;
+          saving: string;
+        };
         connections: { title: string; description: string };
         notifications: {
           title: string;

@@ -1866,6 +1866,7 @@ export const ms: TranslationDictionary = {
       menu: {
         account: "Akaun",
         appearance: "Penampilan",
+        language: "Bahasa",
         connections: "Sambungan",
         notifications: "Pemberitahuan",
         sessions: "Sesi",
@@ -1886,6 +1887,14 @@ export const ms: TranslationDictionary = {
           title: "Penampilan",
           description:
             "Sesuaikan rupa aplikasi. Tukar antara tema cerah dan gelap secara automatik.",
+        },
+        language: {
+          title: "Bahasa",
+          description:
+            "Tetapkan bahasa pilihan anda untuk kandungan yang dijana AI dan ringkasan.",
+          hint: "Tetapan ini menentukan bahasa untuk kandungan yang dijana AI dan ringkasan.",
+          save: "Simpan keutamaan",
+          saving: "Menyimpan...",
         },
         connections: {
           title: "Sambungan",

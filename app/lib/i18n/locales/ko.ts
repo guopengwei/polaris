@@ -1871,6 +1871,7 @@ export const ko: TranslationDictionary = {
       menu: {
         account: "계정",
         appearance: "화면 설정",
+        language: "언어",
         connections: "연동 관리",
         notifications: "알림",
         sessions: "세션",
@@ -1891,6 +1892,13 @@ export const ko: TranslationDictionary = {
           title: "화면 설정",
           description:
             "앱의 화면 스타일을 설정합니다. 라이트 모드와 다크 모드를 자동으로 전환할 수 있습니다.",
+        },
+        language: {
+          title: "언어",
+          description: "AI 생성 콘텐츠 및 요약의 언어를 설정합니다.",
+          hint: "이 설정은 AI 생성 콘텐츠와 요약의 언어를 결정합니다.",
+          save: "설정 저장",
+          saving: "저장 중...",
         },
         connections: {
           title: "연동 관리",

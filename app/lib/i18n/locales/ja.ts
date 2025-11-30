@@ -1915,6 +1915,7 @@ export const ja: TranslationDictionary = {
       menu: {
         account: "アカウント",
         appearance: "外観",
+        language: "言語",
         connections: "連携",
         notifications: "通知",
         sessions: "セッション",
@@ -1936,6 +1937,13 @@ export const ja: TranslationDictionary = {
           title: "外観",
           description:
             "アプリの見た目をカスタマイズします。昼用・夜間テーマの自動切り替えも設定できます。",
+        },
+        language: {
+          title: "言語",
+          description: "AI生成コンテンツと要約の言語を設定します。",
+          hint: "この設定はAI生成コンテンツと要約の言語を決定します。",
+          save: "設定を保存",
+          saving: "保存中...",
         },
         connections: {
           title: "連携",

@@ -1953,6 +1953,7 @@ export const en: TranslationDictionary = {
       menu: {
         account: "Account",
         appearance: "Appearance",
+        language: "Language",
         connections: "Connections",
         notifications: "Notifications",
         sessions: "Sessions",
@@ -1973,6 +1974,14 @@ export const en: TranslationDictionary = {
           title: "Appearance",
           description:
             "Customize the appearance of the app. Automatically switch between day and night themes.",
+        },
+        language: {
+          title: "Language",
+          description:
+            "Set your preferred language for AI-generated content and summaries.",
+          hint: "This setting determines the language for AI-generated content and summaries.",
+          save: "Save preference",
+          saving: "Saving...",
         },
         connections: {
           title: "Connections",

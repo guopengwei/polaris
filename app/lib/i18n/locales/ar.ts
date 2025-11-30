@@ -1768,6 +1768,7 @@ export const ar: TranslationDictionary = {
       menu: {
         account: "الحساب",
         appearance: "المظهر",
+        language: "اللغة",
         connections: "الاتصالات",
         notifications: "الإشعارات",
         sessions: "الجلسات",
@@ -1788,6 +1789,14 @@ export const ar: TranslationDictionary = {
           title: "المظهر",
           description:
             "خصص مظهر التطبيق. يمكنك التبديل تلقائيًا بين الوضع النهاري والليلي.",
+        },
+        language: {
+          title: "اللغة",
+          description:
+            "حدد لغتك المفضلة للمحتوى الذي ينشئه الذكاء الاصطناعي والملخصات.",
+          hint: "يحدد هذا الإعداد لغة المحتوى الذي ينشئه الذكاء الاصطناعي والملخصات.",
+          save: "حفظ التفضيل",
+          saving: "جارٍ الحفظ...",
         },
         connections: {
           title: "الاتصالات",

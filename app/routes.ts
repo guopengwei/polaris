@@ -65,6 +65,7 @@ export default [
       layout("routes/settings/layout.tsx", [
         route("account", "routes/settings/account.tsx"),
         route("appearance", "routes/settings/appearance.tsx"),
+        route("language", "routes/settings/language.tsx"),
         route("connections", "routes/settings/connections.tsx"),
         route("notifications", "routes/settings/notifications.tsx"),
         route("email-notifications", "routes/settings/email-notifications.tsx"),

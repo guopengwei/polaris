@@ -1796,6 +1796,7 @@ export const vi: TranslationDictionary = {
       menu: {
         account: "Tài khoản",
         appearance: "Giao diện",
+        language: "Ngôn ngữ",
         connections: "Kết nối",
         notifications: "Thông báo",
         sessions: "Phiên đăng nhập",
@@ -1817,6 +1818,14 @@ export const vi: TranslationDictionary = {
           title: "Giao diện",
           description:
             "Tùy chỉnh cách ứng dụng hiển thị. Có thể tự động chuyển giữa chế độ sáng và tối.",
+        },
+        language: {
+          title: "Ngôn ngữ",
+          description:
+            "Đặt ngôn ngữ ưa thích của bạn cho nội dung do AI tạo và tóm tắt.",
+          hint: "Cài đặt này xác định ngôn ngữ cho nội dung do AI tạo và tóm tắt.",
+          save: "Lưu tùy chọn",
+          saving: "Đang lưu...",
         },
         connections: {
           title: "Kết nối",
