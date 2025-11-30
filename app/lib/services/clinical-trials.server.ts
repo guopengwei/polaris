@@ -1,4 +1,4 @@
-import { desc, eq, inArray } from "drizzle-orm";
+import { and, desc, eq, inArray } from "drizzle-orm";
 
 import { db } from "~/lib/database/db.server";
 import {
@@ -74,6 +74,20 @@ export async function getPatientTrialMatches(
     ...normalizedRecommendations,
     ...normalizedResearch,
   ]).sort((a, b) => (b.rankingScore ?? 0) - (a.rankingScore ?? 0));
+}
+
+export async function getPatientTrialMatchById(
+  patientId: string,
+  trialId: string,
+): Promise<TrialMatch | null> {
+  const match = await db.query.clinicalTrialMatches.findFirst({
+    where: and(
+      eq(clinicalTrialMatches.id, trialId),
+      eq(clinicalTrialMatches.patientId, patientId),
+    ),
+  });
+
+  return match ? normalizeMatch(match) : null;
 }
 
 export async function getPatientTrialDetail(

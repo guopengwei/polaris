@@ -3,6 +3,7 @@ import {
   BeakerIcon,
   ClipboardIcon,
   CompassIcon,
+  Loader2Icon,
   SparklesIcon,
 } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -39,6 +40,7 @@ import { DEFAULT_LANGUAGE, isLanguageCode } from "~/lib/i18n/config";
 import { useI18n, useTranslations } from "~/lib/i18n/context";
 import {
   buildTrialShareSummary,
+  getPatientTrialMatchById,
   getPatientTrialMatches,
   type TrialMatch,
 } from "~/lib/services/clinical-trials.server";
@@ -49,6 +51,7 @@ import {
 import {
   getLatestTrialMatchingJob,
   type TrialMatchingJobSummary,
+  triggerSingleTrialAssessment,
   triggerTrialMatchingJob,
 } from "~/lib/services/trial-matching.worker.server";
 import { requireUser } from "~/middlewares/auth-guard";
@@ -283,6 +286,60 @@ export async function action({
     }
   }
 
+  if (intent === "assess-single-trial") {
+    const env = context.cloudflare?.env;
+    if (!env) {
+      return data(
+        {
+          success: false,
+          error: "Cloudflare environment unavailable.",
+        },
+        { status: 500 },
+      );
+    }
+
+    const trialId = formData.get("trialId");
+    const nctId = formData.get("nctId");
+
+    if (typeof trialId !== "string" || !trialId) {
+      return data({ error: "Trial ID is required" }, { status: 400 });
+    }
+
+    if (typeof nctId !== "string" || !nctId) {
+      return data({ error: "NCT ID is required" }, { status: 400 });
+    }
+
+    const normalizedNctId = nctId.trim().toUpperCase();
+    const match = await getPatientTrialMatchById(user.id, trialId);
+    const matchNctId = match?.nctId?.trim().toUpperCase();
+    if (!match || matchNctId !== normalizedNctId) {
+      return data({ error: "Trial not found" }, { status: 404 });
+    }
+
+    try {
+      const { jobId } = await triggerSingleTrialAssessment(env, {
+        patientId: user.id,
+        trialId: match.id,
+        nctId: match.nctId,
+        requestedBy: user.id,
+        language,
+      });
+      return data({ success: true, jobId, assessedTrialId: trialId });
+    } catch (error) {
+      console.error("Failed to trigger single trial assessment", error);
+      return data(
+        {
+          success: false,
+          error:
+            error instanceof Error
+              ? error.message
+              : "Unable to assess trial. Please try again.",
+        },
+        { status: 500 },
+      );
+    }
+  }
+
   return data({ error: "Unsupported action." }, { status: 400 });
 }
 
@@ -341,9 +398,17 @@ export default function TrialsRoute({
     error?: string;
     jobId?: string;
   }>();
+  const assessFetcher = useFetcher<{
+    success?: boolean;
+    error?: string;
+    jobId?: string;
+    assessedTrialId?: string;
+  }>();
   const revalidator = useRevalidator();
   const isMatchSubmitting = matchFetcher.state !== "idle";
   const wasMatchSubmitting = useRef(false);
+  const [assessingTrialId, setAssessingTrialId] = useState<string | null>(null);
+  const wasAssessing = useRef(false);
 
   const filteredTrials = useMemo(() => {
     return trials
@@ -445,6 +510,38 @@ export default function TrialsRoute({
     },
     [navigate],
   );
+
+  const handleAssessTrial = useCallback(
+    (trial: TrialMatch) => {
+      setAssessingTrialId(trial.id);
+      const formData = new FormData();
+      formData.append("_intent", "assess-single-trial");
+      formData.append("trialId", trial.id);
+      formData.append("nctId", trial.nctId);
+      formData.append("language", language);
+      assessFetcher.submit(formData, {
+        method: "post",
+        action: TRIALS_ROUTE,
+      });
+    },
+    [assessFetcher, language],
+  );
+
+  // Handle assess fetcher result
+  useEffect(() => {
+    const submitting = assessFetcher.state !== "idle";
+    if (wasAssessing.current && !submitting) {
+      if (assessFetcher.data?.success) {
+        toast.success("Assessment started. The results will appear shortly.");
+        setAssessingTrialId(null);
+        revalidator.revalidate();
+      } else if (assessFetcher.data?.error) {
+        toast.error(assessFetcher.data.error);
+        setAssessingTrialId(null);
+      }
+    }
+    wasAssessing.current = submitting;
+  }, [assessFetcher.data, assessFetcher.state, revalidator]);
 
   useEffect(() => {
     if (shareFetcher.data?.summary) {
@@ -671,6 +768,8 @@ export default function TrialsRoute({
           selectedTrialIds={selectedTrialIds}
           onToggleTrial={handleToggleTrial}
           onViewDetails={handleViewTrialDetails}
+          onAssessTrial={handleAssessTrial}
+          assessingTrialId={assessingTrialId}
           t={t}
         />
       )}
@@ -822,14 +921,21 @@ function TrialCard({
   isSelected,
   onToggle,
   onViewDetails,
+  onAssess,
+  isAssessing,
   t,
 }: {
   trial: TrialMatch;
   isSelected: boolean;
   onToggle: () => void;
   onViewDetails: () => void;
+  onAssess: () => void;
+  isAssessing: boolean;
   t: ReturnType<typeof useTrialsTranslations>;
 }) {
+  // Check if trial needs assessment (has "Manual review required" in rationale)
+  const needsAssessment = trial.rationale?.includes("Manual review required");
+
   return (
     <Card
       className={cn(
@@ -958,6 +1064,29 @@ function TrialCard({
             </div>
           )}
         </button>
+
+        {/* Assess Now button - only shown for non-assessed trials */}
+        {needsAssessment && (
+          <div className="pt-2">
+            <Button
+              size="sm"
+              variant="outline"
+              disabled={isAssessing}
+              onClick={(e) => {
+                e.stopPropagation();
+                onAssess();
+              }}
+              className="gap-2"
+            >
+              {isAssessing ? (
+                <Loader2Icon className="size-3.5 animate-spin" aria-hidden />
+              ) : (
+                <SparklesIcon className="size-3.5" aria-hidden />
+              )}
+              {isAssessing ? "Assessing..." : "Assess Now"}
+            </Button>
+          </div>
+        )}
       </CardContent>
     </Card>
   );
@@ -968,12 +1097,16 @@ function TrialCardsGrid({
   selectedTrialIds,
   onToggleTrial,
   onViewDetails,
+  onAssessTrial,
+  assessingTrialId,
   t,
 }: {
   trials: TrialMatch[];
   selectedTrialIds: Set<string>;
   onToggleTrial: (id: string) => void;
   onViewDetails: (trial: TrialMatch) => void;
+  onAssessTrial: (trial: TrialMatch) => void;
+  assessingTrialId: string | null;
   t: ReturnType<typeof useTrialsTranslations>;
 }) {
   if (trials.length === 0) {
@@ -994,6 +1127,8 @@ function TrialCardsGrid({
           isSelected={selectedTrialIds.has(trial.id)}
           onToggle={() => onToggleTrial(trial.id)}
           onViewDetails={() => onViewDetails(trial)}
+          onAssess={() => onAssessTrial(trial)}
+          isAssessing={assessingTrialId === trial.id}
           t={t}
         />
       ))}

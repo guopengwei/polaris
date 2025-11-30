@@ -1,10 +1,13 @@
 import {
+  createSingleTrialAssessmentQueueMessage,
   createTrialMatchingQueueMessage,
+  enqueueSingleTrialAssessmentMessage,
   enqueueTrialMatchingMessage,
 } from "@workers/shared/queues";
 import { and, eq } from "drizzle-orm";
 import { db } from "~/lib/database/db.server";
 import {
+  clinicalTrialMatches,
   patientContextSnapshots,
   trialMatchingJobs,
 } from "~/lib/database/schema";
@@ -106,6 +109,64 @@ export async function triggerTrialMatchingJob(
   });
 
   await enqueueTrialMatchingMessage(queue, message);
+  return { jobId };
+}
+
+export async function triggerSingleTrialAssessment(
+  env: EnvWithTrialMatchingQueue,
+  input: {
+    patientId: string;
+    trialId: string;
+    nctId: string;
+    requestedBy: string;
+    language?: string;
+  },
+): Promise<{ jobId: string }> {
+  const queue = env.TRIAL_MATCHING_QUEUE;
+  if (!queue) {
+    throw new Error("TRIAL_MATCHING_QUEUE binding is not configured");
+  }
+
+  const match = await db.query.clinicalTrialMatches.findFirst({
+    where: and(
+      eq(clinicalTrialMatches.id, input.trialId),
+      eq(clinicalTrialMatches.patientId, input.patientId),
+    ),
+  });
+  const normalizedRequestedNctId = input.nctId.trim().toUpperCase();
+  const normalizedMatchNctId = match?.nctId?.trim().toUpperCase();
+
+  if (!match || normalizedMatchNctId !== normalizedRequestedNctId) {
+    throw new Error("Trial not found or access denied.");
+  }
+  const validatedNctId = match.nctId;
+
+  const snapshot = await resolveSnapshot(input.patientId);
+  if (!snapshot) {
+    throw new Error(
+      "We need at least one document or self-report to assess a trial.",
+    );
+  }
+
+  const jobId = crypto.randomUUID();
+  const traceId = crypto.randomUUID();
+
+  const message = createSingleTrialAssessmentQueueMessage({
+    jobId,
+    patientId: input.patientId,
+    trialId: input.trialId,
+    nctId: validatedNctId,
+    requestedBy: input.requestedBy,
+    contextHash: snapshot.inputHash,
+    snapshotId: snapshot.id ?? undefined,
+    language: input.language,
+    traceId,
+    metadata: {
+      snapshotGeneratedAt: snapshot.generatedAt,
+    },
+  });
+
+  await enqueueSingleTrialAssessmentMessage(queue, message);
   return { jobId };
 }
 
