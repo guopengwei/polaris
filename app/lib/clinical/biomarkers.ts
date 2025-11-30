@@ -188,6 +188,152 @@ export const BIOMARKER_DESCRIPTIONS: Record<string, string> = {
   "5-HIAA":
     "5-HIAA (5-hydroxyindoleacetic acid) is a breakdown product of serotonin. Elevated levels in urine can indicate carcinoid tumors, especially those in the gastrointestinal tract or lungs. It is used for diagnosis and monitoring of carcinoid syndrome.",
   TG: "Thyroglobulin (TG) is a protein produced by the thyroid gland. It is used as a tumor marker primarily to monitor patients with differentiated thyroid cancer (papillary and follicular) after thyroidectomy, to detect residual disease or recurrence.",
+  // Genetic Mutations & Alterations
+  EGFR: "Epidermal Growth Factor Receptor (EGFR) is a protein on the surface of cells that binds to epidermal growth factor, causing the cells to grow and divide. Mutations in the EGFR gene can lead to uncontrolled cell growth and are common in certain cancers, particularly non-small cell lung cancer (NSCLC). Targeted therapies (EGFR inhibitors) are often effective against tumors with these specific mutations.",
+  KRAS: "KRAS is a gene that acts as an on/off switch for cell signaling. Mutations in KRAS cause the switch to be permanently 'on,' leading to uncontrolled cell proliferation. KRAS mutations are common in pancreatic, colorectal, and lung cancers. While historically difficult to target, newer therapies like KRAS G12C inhibitors are now available for specific mutations.",
+  NRAS: "NRAS is a gene belonging to the RAS family, similar to KRAS. Mutations in NRAS are most commonly found in melanoma and acute myeloid leukemia (AML), as well as some colorectal and thyroid cancers. These mutations drive cancer cell growth and survival.",
+  HRAS: "HRAS is another member of the RAS oncogene family. Mutations in HRAS are less common than KRAS or NRAS but are found in bladder, thyroid, and head and neck cancers. They lead to constitutive activation of signaling pathways promoting cell growth.",
+  BRAF: "BRAF is a gene that makes a protein involved in cell growth signaling. Mutations in the BRAF gene, most notably V600E, are found in a significant percentage of melanomas, thyroid cancers, and colorectal cancers. BRAF inhibitors are a type of targeted therapy used to treat cancers with specific BRAF mutations, often in combination with MEK inhibitors.",
+  ALK: "Anaplastic Lymphoma Kinase (ALK) is a gene that can undergo rearrangement (fusion) with other genes, creating an abnormal protein that drives cancer cell growth. ALK rearrangements are found in a subset of non-small cell lung cancers (NSCLC) and some lymphomas. ALK inhibitors are highly effective targeted therapies for ALK-positive cancers.",
+  ROS1: "ROS1 is a gene that, when rearranged (fused) with another gene, can drive cancer growth. ROS1 rearrangements are found in about 1-2% of non-small cell lung cancers (NSCLC). ROS1-positive tumors typically respond well to specific tyrosine kinase inhibitors (TKIs).",
+  RET: "RET is a proto-oncogene that can be activated by mutation or rearrangement. RET fusions are found in some non-small cell lung cancers and papillary thyroid cancers, while point mutations are common in medullary thyroid cancer. Selective RET inhibitors are available for treating RET-altered cancers.",
+  NTRK: "Neurotrophic Tyrosine Receptor Kinase (NTRK) gene fusions occur when a piece of an NTRK gene breaks off and joins with another gene. This leads to abnormal proteins that promote cancer cell growth. These fusions are rare but can occur in many different tumor types ('tumor-agnostic'). TRK inhibitors are effective treatments for NTRK fusion-positive solid tumors.",
+  MET: "MET is a gene encoding a receptor tyrosine kinase. Alterations such as MET exon 14 skipping mutations or MET amplification can drive cancer growth, particularly in non-small cell lung cancer (NSCLC). Targeted therapies against MET are available for patients with these specific alterations.",
+  ERBB2:
+    "ERBB2, commonly known as HER2, is a gene that encodes a growth-promoting protein. Amplification or overexpression of this gene leads to aggressive cancer growth. It is a key biomarker in breast and gastric cancers. Anti-HER2 therapies (e.g., trastuzumab) target these cells.",
+  "HER2 AMPLIFICATION":
+    "HER2 Amplification refers to having too many copies of the HER2 gene, leading to overexpression of the HER2 protein. This drives rapid cancer cell growth. It is a critical biomarker for determining eligibility for HER2-targeted therapies in breast, gastric, and other cancers.",
+  BRCA1:
+    "BRCA1 (BReast CAncer gene 1) is a tumor suppressor gene. Germline mutations increase the risk of breast, ovarian, and other cancers. Somatic (tumor-only) mutations can also occur. Cancers with BRCA1 mutations often have defects in DNA repair and may respond to PARP inhibitors.",
+  BRCA2:
+    "BRCA2 (BReast CAncer gene 2) is a tumor suppressor gene similar to BRCA1. Mutations in BRCA2 increase the risk of developing breast, ovarian, prostate, and pancreatic cancers. Like BRCA1-mutated tumors, those with BRCA2 mutations are often sensitive to PARP inhibitors due to homologous recombination deficiency.",
+  PIK3CA:
+    "PIK3CA is a gene that encodes a subunit of the PI3K enzyme, involved in cell growth and survival. Mutations in PIK3CA are common in breast, colorectal, and endometrial cancers. These mutations can stimulate cancer growth and resistance to hormonal therapies. PI3K inhibitors target this pathway.",
+  PTEN: "PTEN is a tumor suppressor gene that acts as a brake on the PI3K/AKT pathway. Loss or mutation of PTEN leads to uncontrolled cell growth and is found in many cancers, including glioblastoma, endometrial, prostate, and breast cancers.",
+  TP53: "TP53 is the most frequently mutated gene in human cancer. It encodes the p53 protein, often called the 'guardian of the genome,' which helps prevent tumor formation. Mutations in TP53 are found in a wide variety of cancers and are often associated with more aggressive disease and poor prognosis.",
+  ATM: "ATM is a gene involved in repairing damaged DNA. Mutations in ATM can increase cancer risk and are found in some leukemias, lymphomas, and solid tumors. Tumors with ATM deficiency may be more sensitive to certain therapies that target DNA repair defects, such as PARP inhibitors.",
+  IDH1: "IDH1 (Isocitrate Dehydrogenase 1) mutations are found in gliomas, acute myeloid leukemia (AML), and cholangiocarcinoma. These mutations produce an abnormal metabolite (2-HG) that blocks normal cell differentiation and promotes tumorigenesis. Targeted IDH1 inhibitors are available.",
+  IDH2: "IDH2 mutations are functionally similar to IDH1 mutations but occur in a different enzyme. They are primarily found in acute myeloid leukemia (AML) and gliomas. Targeted inhibitors for IDH2-mutated cancers are used in treatment.",
+  FGFR2:
+    "Fibroblast Growth Factor Receptor 2 (FGFR2) alterations (fusions or mutations) are found in intrahepatic cholangiocarcinoma (bile duct cancer) and some gastric cancers. These alterations drive cell proliferation. FGFR inhibitors are used to treat tumors with these specific genetic changes.",
+  FGFR3:
+    "FGFR3 alterations, particularly mutations and fusions, are common in urothelial (bladder) cancer. They lead to constant activation of the receptor, promoting tumor growth. Targeted FGFR inhibitors are approved for treating FGFR3-altered bladder cancer.",
+  KIT: "KIT (c-KIT) is a gene that encodes a receptor tyrosine kinase. Mutations in KIT cause the receptor to be permanently active, driving cell growth. These mutations are hallmarks of Gastrointestinal Stromal Tumors (GIST) and are also found in some melanomas and leukemias. Tyrosine kinase inhibitors (like imatinib) are standard treatment.",
+  PDGFRA:
+    "PDGFRA mutations are often found in Gastrointestinal Stromal Tumors (GIST) that lack KIT mutations. They drive tumor growth similarly to KIT mutations. The specific type of PDGFRA mutation determines sensitivity to targeted therapies like imatinib or avapritinib.",
+  TMB: "Tumor Mutational Burden (TMB) measures the total number of mutations found in the DNA of cancer cells. High TMB (TMB-H) suggests the tumor has many neoantigens, which may make it more visible to the immune system. TMB-H is a biomarker for potential response to immunotherapy (checkpoint inhibitors) across solid tumors.",
+  MSI: "Microsatellite Instability (MSI) refers to changes in the length of repetitive DNA sequences (microsatellites) due to defective DNA repair. High MSI (MSI-H) indicates a deficiency in mismatch repair (dMMR) and is a strong predictor of response to immunotherapy in colorectal, endometrial, and other solid tumors.",
+  // IHC & Other Markers
+  ER: "Estrogen Receptor (ER) testing determines if breast cancer cells have receptors for the hormone estrogen. ER-positive cancers depend on estrogen to grow. This biomarker is essential for determining if hormonal therapy (e.g., tamoxifen, aromatase inhibitors) will be effective.",
+  PR: "Progesterone Receptor (PR) testing is performed alongside ER testing in breast cancer. PR-positive cancers grow in response to progesterone. PR status, along with ER and HER2 status, helps classify breast cancer subtypes and guide treatment decisions.",
+  HER2: "Human Epidermal Growth Factor Receptor 2 (HER2) is a protein that promotes cell growth. HER2 testing (by IHC or FISH) determines if cancer cells are making too much of this protein. HER2-positive breast and gastric cancers are treated with targeted anti-HER2 therapies.",
+  "KI-67":
+    "Ki-67 is a protein found in cells that are actively dividing. The Ki-67 index (expressed as a percentage) is a marker of cell proliferation. High Ki-67 levels indicate a fast-growing, aggressive tumor. It is commonly used in breast cancer, neuroendocrine tumors, and lymphomas to help determine prognosis and treatment aggressiveness.",
+  "PD-L1":
+    "Programmed Death-Ligand 1 (PD-L1) is a protein on some cancer cells that helps them hide from the immune system. PD-L1 testing measures the amount of this protein. High PD-L1 expression often indicates that the cancer may respond well to immunotherapy (PD-1/PD-L1 inhibitors).",
+  AR: "Androgen Receptor (AR) is a protein that binds to androgens (male hormones). It is a key driver of prostate cancer growth. AR signaling is the target of androgen deprivation therapy (ADT) and next-generation anti-androgens in prostate cancer treatment.",
+  "TTF-1":
+    "Thyroid Transcription Factor-1 (TTF-1) is a protein used in immunohistochemistry to distinguish lung adenocarcinomas and thyroid tumors from other cancer types. Positivity supports a diagnosis of lung or thyroid origin.",
+  GATA3:
+    "GATA3 is a transcription factor used as an immunohistochemical marker. It is highly sensitive for breast cancer and urothelial carcinoma, helping pathologists determine the origin of a tumor (e.g., confirming a metastasis is from the breast).",
+  PAX8: "PAX8 is a transcription factor used to identify tumors originating from the kidney (renal cell carcinoma), thyroid, ovary, or endometrium. It helps distinguish these tumors from those of lung, breast, or GI origin.",
+  WT1: "WT1 (Wilms Tumor 1) is a protein used as a marker for certain tumors. It is positive in Wilms tumor, mesothelioma, and some ovarian cancers. It helps pathologists distinguish mesothelioma from lung adenocarcinoma.",
+  S100: "S100 proteins are used as markers for cells derived from the neural crest. S100 staining is commonly used to identify melanoma and nerve sheath tumors (like schwannomas), though it can be positive in other tumor types as well.",
+  CK7: "Cytokeratin 7 (CK7) is a protein found in the glandular epithelium of many organs. It is commonly positive in cancers of the lung, breast, ovary, and thyroid, but usually negative in colorectal and prostate cancers. It is often used in a panel with CK20 to determine the primary site of a cancer.",
+  CK20: "Cytokeratin 20 (CK20) is a protein found in the gastrointestinal tract and urothelium. It is commonly positive in colorectal and Merkel cell carcinomas. The CK7/CK20 profile helps distinguish between different types of adenocarcinomas (e.g., colorectal vs. lung).",
+  CDX2: "CDX2 is a transcription factor critical for intestinal development. It is a highly sensitive and specific marker for colorectal cancer and other intestinal tumors. It is used to confirm if a metastasis originated from the GI tract.",
+  P40: "p40 is a highly specific marker for squamous differentiation. It is used to distinguish squamous cell carcinoma (e.g., of the lung) from adenocarcinoma, which is crucial because the treatment for these two types of lung cancer differs significantly.",
+  P63: "p63 is a protein used to identify squamous cell carcinomas and to highlight the basal cells in the prostate and breast. Loss of p63 staining in the prostate can help diagnose prostate cancer.",
+  CD3: "CD3 is a marker found on all T-cells. It is used in the diagnosis of lymphomas to determine if the cancer originated from T-cells (T-cell lymphoma) versus B-cells.",
+  CD20: "CD20 is a marker found on the surface of B-cells. It is used to diagnose B-cell lymphomas and leukemias. It is also the target for anti-CD20 monoclonal antibody therapies (e.g., rituximab).",
+  CD117:
+    "CD117 (c-KIT) is a marker used to identify Gastrointestinal Stromal Tumors (GIST), mast cell tumors, and some leukemias. Positivity typically indicates the tumor may respond to KIT inhibitors.",
+  DOG1: "DOG1 (Discovered on GIST-1) is a highly sensitive and specific marker for Gastrointestinal Stromal Tumors (GIST). It is often used alongside CD117 to confirm a GIST diagnosis, especially in cases where CD117 is negative.",
+  SYNAPTOPHYSIN:
+    "Synaptophysin is a protein found in neuroendocrine cells. It is a broad-spectrum marker used to identify neuroendocrine tumors (e.g., carcinoid, small cell lung cancer) and neuronal tumors.",
+  CHROMOGRANIN:
+    "Chromogranin A is a major protein in neuroendocrine secretory granules. Immunohistochemical staining for Chromogranin is used to confirm the neuroendocrine nature of a tumor, often used in conjunction with Synaptophysin.",
+  "HMB-45":
+    "HMB-45 is a specific marker for melanocytes. It is used to diagnose melanoma and other melanocytic tumors. It is generally less sensitive but more specific than S100 for melanoma.",
+  "MELAN-A":
+    "Melan-A (MART-1) is a protein found in melanocytes. It is a sensitive marker used to identify melanoma and other steroid hormone-producing tumors.",
+  // Additional Diagnostic & Prognostic IHCs
+  P16: "p16 (IHC) is a protein often overexpressed in HPV-driven cancers (e.g., cervical, oropharyngeal squamous cell carcinoma) due to Rb inactivation. Diffuse strong p16 staining is a surrogate marker for high-risk HPV infection. Conversely, loss of p16 staining can be seen in some melanomas and mesotheliomas.",
+  SOX10:
+    "SOX10 is a transcription factor used as a highly sensitive marker for melanoma and tumors of neural crest origin (e.g., schwannoma). It is also positive in some breast and salivary gland cancers.",
+  "PAN-CYTOKERATIN":
+    "Pan-Cytokeratin (e.g., AE1/AE3) is a cocktail of antibodies used to identify carcinomas (epithelial cancers). It differentiates them from sarcomas, lymphomas, and melanomas.",
+  "CK5/6":
+    "Cytokeratin 5/6 (CK5/6) is a high molecular weight cytokeratin. It is often positive in squamous cell carcinomas and mesotheliomas, and negative in lung adenocarcinomas, helping to distinguish between these types.",
+  CD30: "CD30 is a marker found on the cells of classical Hodgkin lymphoma and Anaplastic Large Cell Lymphoma (ALCL). It is the target of the antibody-drug conjugate brentuximab vedotin.",
+  CD45: "CD45 (Leukocyte Common Antigen, LCA) is a marker found on all nucleated white blood cells. It is used to distinguish lymphomas/leukemias (CD45+) from carcinomas and sarcomas (CD45-).",
+  BCL2: "BCL2 is a protein that prevents apoptosis (programmed cell death). Overexpression is a hallmark of follicular lymphoma (due to t(14;18) translocation) and is also seen in other lymphomas and some solid tumors.",
+  "CYCLIN D1":
+    "Cyclin D1 is a protein that regulates the cell cycle. Overexpression is characteristic of Mantle Cell Lymphoma (due to t(11;14) translocation) and is also found in some breast cancers.",
+  CALRETININ:
+    "Calretinin is a calcium-binding protein used primarily to diagnose mesothelioma (where it is typically positive). It helps distinguish mesothelioma from lung adenocarcinoma.",
+  "HEP PAR 1":
+    "Hep Par 1 (Hepatocyte Paraffin 1) is a marker for hepatocytes. It is used to confirm hepatocellular carcinoma (liver cancer) and distinguish it from metastatic cancers to the liver.",
+  CD31: "CD31 is a marker for endothelial cells (blood vessel lining). It is used to diagnose vascular tumors like angiosarcoma and Kaposi sarcoma.",
+  CD34: "CD34 is a marker for hematopoietic stem cells and endothelial cells. It is a key marker for diagnosing Gastrointestinal Stromal Tumors (GIST), solitary fibrous tumors, and dermatofibrosarcoma protuberans (DFSP), as well as assessing blast count in leukemias.",
+  "NKX3.1":
+    "NKX3.1 is a prostate-specific homeobox protein. It is a highly sensitive and specific marker for identifying tumors of prostate origin, especially in metastatic settings.",
+  CD10: "CD10 (CALLA) is a marker used in the subtyping of lymphomas (e.g., follicular lymphoma, Burkitt lymphoma) and leukemias. It is also positive in renal cell carcinoma and endometrial stromal sarcoma.",
+  CD56: "CD56 (NCAM) is a marker for natural killer (NK) cells and neuroendocrine tissues. It is used to diagnose NK-cell lymphomas, multiple myeloma, and neuroendocrine tumors (e.g., small cell lung cancer).",
+  VIMENTIN:
+    "Vimentin is a protein found in mesenchymal cells. It is a general marker for sarcomas and melanomas, but can also be positive in some carcinomas (e.g., renal cell, endometrial). It is often used in a panel to determine tumor lineage.",
+  DESMIN:
+    "Desmin is a marker for muscle tissue. It is used to identify tumors of muscle origin, such as rhabdomyosarcoma and leiomyosarcoma.",
+  // Cell Therapy Targets (CAR-T, ADCs, Bispecifics)
+  CD19: "CD19 is a protein found on the surface of B-cells. It is a primary target for CAR-T cell therapies (e.g., axi-cel, tisagenlecleucel) and bispecific antibodies used to treat B-cell lymphomas and leukemias.",
+  BCMA: "BCMA (B-cell Maturation Antigen) is a protein primarily found on plasma cells. It is a key target for CAR-T therapies and bispecific antibodies in the treatment of Multiple Myeloma.",
+  CD22: "CD22 is a protein found on the surface of mature B-cells. It is targeted by antibody-drug conjugates (e.g., inotuzumab ozogamicin) and CAR-T therapies for acute lymphoblastic leukemia (ALL).",
+  CD33: "CD33 is a transmembrane receptor found on myeloid cells. It is a target for antibody-drug conjugates (e.g., gemtuzumab ozogamicin) used in the treatment of acute myeloid leukemia (AML).",
+  CD38: "CD38 is a glycoprotein found on the surface of many immune cells, especially plasma cells. It is the target of monoclonal antibodies (e.g., daratumumab, isatuximab) used to treat Multiple Myeloma.",
+  CD123:
+    "CD123 (IL-3 Receptor Alpha) is overexpressed in acute myeloid leukemia (AML) and blastic plasmacytoid dendritic cell neoplasm (BPDCN). It is a target for tagraxofusp and emerging CAR-T/bispecific therapies.",
+  "B7-H3":
+    "B7-H3 (CD276) is an immune checkpoint molecule overexpressed in many solid tumors (e.g., neuroblastoma, prostate, lung). It is a target for investigational antibody-drug conjugates and CAR-T therapies.",
+  "B7-H7":
+    "B7-H7 (HHLA2) is a newer immune checkpoint molecule found on antigen-presenting cells and some tumor cells. It is being investigated as a target for immunotherapy in cancers that may be negative for PD-L1.",
+  "CLDN18.2":
+    "Claudin 18.2 (CLDN18.2) is a tight junction protein normally restricted to the stomach lining but exposed in gastric and gastroesophageal junction cancers. It is a target for monoclonal antibodies (e.g., zolbetuximab) and CAR-T therapies.",
+  EGFRvIII:
+    "EGFRvIII is a mutated form of the EGFR protein that is constitutively active and specific to tumor cells, particularly in glioblastoma. It is a target for peptide vaccines and CAR-T cell therapies.",
+  GD2: "GD2 is a disialoganglioside found on the surface of neuroblastoma cells and some other tumors. It is a target for monoclonal antibodies (e.g., dinutuximab) and CAR-T therapies in high-risk neuroblastoma.",
+  GPC3: "Glypican-3 (GPC3) is a protein overexpressed in hepatocellular carcinoma (liver cancer) but absent in healthy liver. It is a promising target for CAR-T cell therapy in liver cancer.",
+  MUC1: "MUC1 is a glycoprotein overexpressed in many adenocarcinomas (breast, lung, pancreatic). Tumor-associated MUC1 (TA-MUC1) has distinct glycosylation patterns, making it a specific target for CAR-T and other immunotherapies.",
+  MSLN: "Mesothelin (MSLN) is a protein present on the surface of mesothelioma, ovarian, pancreatic, and lung cancer cells. It is a target for antibody-drug conjugates, CAR-T cells, and vaccines.",
+  PSMA: "PSMA (Prostate-Specific Membrane Antigen) is a protein highly expressed in prostate cancer cells. It is a major target for radioligand therapy (e.g., Pluvicto) and diagnostic PET imaging.",
+  ROR1: "ROR1 is a receptor tyrosine kinase normally found in the embryo but reactivated in many cancers (e.g., CLL, mantle cell lymphoma, breast, lung). It is a target for antibody-drug conjugates and CAR-T therapies.",
+  // Additional Cancer Drivers & Alterations
+  VHL: "VHL (Von Hippel-Lindau) is a tumor suppressor gene. Mutations in VHL are characteristic of clear cell renal cell carcinoma (kidney cancer) and Von Hippel-Lindau syndrome. Loss of VHL leads to angiogenesis (blood vessel formation) via the HIF pathway. HIF-2α inhibitors are approved for VHL-associated cancers.",
+  RB1: "RB1 (Retinoblastoma 1) is a critical tumor suppressor gene that regulates the cell cycle. Loss of RB1 function allows uncontrolled cell division and is a hallmark of retinoblastoma, small cell lung cancer, and some triple-negative breast cancers.",
+  CDKN2A:
+    "CDKN2A is a tumor suppressor gene that encodes the p16 protein, a cell cycle regulator. Loss or mutation of CDKN2A promotes uncontrolled cell growth and is frequent in melanoma, pancreatic cancer, and lung cancer.",
+  JAK2: "JAK2 (Janus Kinase 2) is a gene involved in signaling pathways that control blood cell production. The JAK2 V617F mutation is a primary driver in myeloproliferative neoplasms (MPNs) like polycythemia vera. JAK inhibitors are standard treatment.",
+  FLT3: "FLT3 is a receptor tyrosine kinase. Mutations in FLT3 (ITD or TKD) are common in acute myeloid leukemia (AML) and are associated with aggressive disease. FLT3 inhibitors are often added to chemotherapy for patients with these mutations.",
+  NPM1: "NPM1 (Nucleophosmin 1) is the most commonly mutated gene in acute myeloid leukemia (AML). NPM1-mutated AML generally has a better prognosis and responds well to chemotherapy, provided FLT3-ITD is not also present.",
+  MYC: "MYC (c-Myc) is a proto-oncogene that regulates cell growth and metabolism. MYC amplification or rearrangement leads to aggressive tumor growth and is common in Burkitt lymphoma, neuroblastoma (N-Myc), and some breast and lung cancers.",
+  SMAD4:
+    "SMAD4 is a tumor suppressor gene in the TGF-beta signaling pathway. Loss of SMAD4 is frequently seen in pancreatic and colorectal cancers and is often associated with poorer prognosis and metastatic potential.",
+  STK11:
+    "STK11 (LKB1) is a tumor suppressor gene. Mutations are common in non-small cell lung cancer (NSCLC) and are often co-occurring with KRAS mutations. STK11 mutations are associated with 'cold' tumors that may respond poorly to immunotherapy alone.",
+  KEAP1:
+    "KEAP1 is a negative regulator of the NRF2 antioxidant pathway. Mutations in KEAP1 are found in non-small cell lung cancer (NSCLC) and often co-occur with KRAS and STK11 mutations. They can confer resistance to chemotherapy and immunotherapy.",
+  POLE: "POLE is a DNA polymerase gene involved in DNA repair. POLE mutations in endometrial and colorectal cancers lead to an 'ultramutated' phenotype (extremely high tumor mutational burden), making these tumors highly responsive to immunotherapy.",
+  AKT1: "AKT1 is a central gene in the PI3K/AKT/mTOR signaling pathway. The E17K mutation activates AKT1, driving cancer growth. It is found in some breast, endometrial, and prostate cancers. AKT inhibitors are used in treatment.",
+  ESR1: "ESR1 encodes the Estrogen Receptor (ER). Mutations in ESR1 often develop in metastatic ER-positive breast cancer after exposure to aromatase inhibitors, leading to resistance. Novel hormonal therapies (SERDs) are designed to target ESR1-mutated tumors.",
+  PIK3R1:
+    "PIK3R1 encodes a regulatory subunit of PI3K. Mutations can activate the PI3K pathway similar to PIK3CA mutations, promoting cancer growth in endometrial, breast, and other cancers.",
+  BAP1: "BAP1 is a tumor suppressor gene. Inherited mutations cause a cancer syndrome, while somatic mutations are found in mesothelioma, uveal melanoma, and renal cell carcinoma.",
+  // Generic Alteration Terms
+  FUSION:
+    "A Gene Fusion occurs when parts of two different genes join together, often due to a chromosomal rearrangement. This can create a new 'fusion protein' that drives cancer growth. Examples include BCR-ABL, ALK, and NTRK fusions.",
+  AMPLIFICATION:
+    "Amplification is an increase in the number of copies of a gene. This leads to overproduction of the protein the gene codes for (e.g., HER2 amplification), fueling cancer cell growth.",
+  MUTATION:
+    "A Mutation is a change in the DNA sequence of a gene. Driver mutations confer a growth advantage to cancer cells. They can be targeted by specific therapies (e.g., EGFR, BRAF inhibitors).",
 };
 
 const BIOMARKER_DESCRIPTION_ALIASES: Record<string, string> = {
@@ -196,6 +342,24 @@ const BIOMARKER_DESCRIPTION_ALIASES: Record<string, string> = {
   "PIVKA-II": "DCP",
   "BETA-2 MICROGLOBULIN": "B2M",
   "SCC-AG": "SCC",
+  // Genetic Aliases
+  NTRK1: "NTRK",
+  NTRK2: "NTRK",
+  NTRK3: "NTRK",
+  "HER2/NEU": "HER2",
+  "C-KIT": "KIT",
+  "C-MET": "MET",
+  // IHC Aliases
+  "AE1/AE3": "PAN-CYTOKERATIN",
+  AE1: "PAN-CYTOKERATIN",
+  AE3: "PAN-CYTOKERATIN",
+  LCA: "CD45",
+  P16INK4A: "P16",
+  // Cell Therapy Aliases
+  CD276: "B7-H3",
+  HHLA2: "B7-H7",
+  TNFRSF17: "BCMA",
+  FOLH1: "PSMA",
 };
 
 const KNOWN_BIOMARKER_NAMES = new Set<string>([
