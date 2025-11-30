@@ -112,18 +112,6 @@ const RAW_GENETIC_HINTS = [
   "NGS",
 ];
 
-const NORMALISED_WHITELIST = new Set(
-  RAW_DYNAMIC_BIOMARKERS.map((value) => normalizeBiomarkerName(value)),
-);
-const NORMALISED_IHC = new Set(
-  RAW_IHC_EXCLUSIONS.map((value) => normalizeBiomarkerName(value)),
-);
-const NORMALISED_GENETIC_HINTS = RAW_GENETIC_HINTS.map((value) =>
-  normalizeBiomarkerName(value),
-);
-
-export const DYNAMIC_BIOMARKER_WHITELIST = [...NORMALISED_WHITELIST];
-
 export interface BiomarkerReferenceRange {
   min: number;
   max: number;
@@ -202,6 +190,31 @@ export const BIOMARKER_DESCRIPTIONS: Record<string, string> = {
   TG: "Thyroglobulin (TG) is a protein produced by the thyroid gland. It is used as a tumor marker primarily to monitor patients with differentiated thyroid cancer (papillary and follicular) after thyroidectomy, to detect residual disease or recurrence.",
 };
 
+const BIOMARKER_DESCRIPTION_ALIASES: Record<string, string> = {
+  FPSA: "FREE PSA",
+  "BETA-HCG": "HCG",
+  "PIVKA-II": "DCP",
+  "BETA-2 MICROGLOBULIN": "B2M",
+  "SCC-AG": "SCC",
+};
+
+const KNOWN_BIOMARKER_NAMES = new Set<string>([
+  ...Object.keys(BIOMARKER_REFERENCE_RANGES),
+  ...Object.keys(BIOMARKER_DESCRIPTIONS),
+]);
+
+const NORMALISED_WHITELIST = new Set(
+  RAW_DYNAMIC_BIOMARKERS.map((value) => normalizeBiomarkerName(value)),
+);
+const NORMALISED_IHC = new Set(
+  RAW_IHC_EXCLUSIONS.map((value) => normalizeBiomarkerName(value)),
+);
+const NORMALISED_GENETIC_HINTS = RAW_GENETIC_HINTS.map((value) =>
+  normalizeBiomarkerName(value),
+);
+
+export const DYNAMIC_BIOMARKER_WHITELIST = [...NORMALISED_WHITELIST];
+
 export function getBiomarkerReferenceRange(
   name: string,
 ): BiomarkerReferenceRange | null {
@@ -211,19 +224,28 @@ export function getBiomarkerReferenceRange(
 
 export function getBiomarkerDescription(name: string): string | null {
   const normalised = normalizeBiomarkerName(name);
-  return BIOMARKER_DESCRIPTIONS[normalised] || null;
+  const canonical = Object.hasOwn(BIOMARKER_DESCRIPTIONS, normalised)
+    ? normalised
+    : BIOMARKER_DESCRIPTION_ALIASES[normalised];
+  if (!canonical) {
+    return null;
+  }
+  return BIOMARKER_DESCRIPTIONS[canonical] || null;
 }
 
 export function normalizeBiomarkerName(name: string): string {
-  return name
+  let normalised = name
     .trim()
     .toUpperCase()
     .replace(/[-_]/g, " ")
-    .replace(/\s+/g, " ")
-    .replace(/^CA\s*(\d+)[\s-]?(\d+)$/, (_match, a, b) => `CA ${a}-${b}`)
+    .replace(/\s+/g, " ");
+
+  normalised = normalizeCaMarker(normalised)
     .replace(/^CYFRA\s*21[\s-]?1$/, "CYFRA 21-1")
     .replace(/^BETA\s*HCG$/, "BETA-HCG")
     .replace(/^BETA\s*2\s*MICROGLOBULIN$/, "BETA-2 MICROGLOBULIN");
+
+  return normalised;
 }
 
 export function isTrendableBiomarker(name: string): boolean {
@@ -250,4 +272,36 @@ function isGeneticMarker(name: string): boolean {
     return true;
   }
   return false;
+}
+
+function normalizeCaMarker(name: string): string {
+  if (!name.startsWith("CA")) {
+    return name;
+  }
+
+  const contiguousDigitsMatch = name.match(/^CA\s*(\d+)$/);
+  if (contiguousDigitsMatch) {
+    const digits = contiguousDigitsMatch[1];
+    if (!digits) {
+      return name;
+    }
+    const spaced = `CA ${digits}`;
+    if (KNOWN_BIOMARKER_NAMES.has(spaced)) {
+      return spaced;
+    }
+    for (let i = 1; i < digits.length; i += 1) {
+      const hyphenCandidate = `CA ${digits.slice(0, i)}-${digits.slice(i)}`;
+      if (KNOWN_BIOMARKER_NAMES.has(hyphenCandidate)) {
+        return hyphenCandidate;
+      }
+    }
+    return spaced;
+  }
+
+  const separatedMatch = name.match(/^CA\s*(\d+)[\s-]+(\d+)$/);
+  if (separatedMatch) {
+    return `CA ${separatedMatch[1]}-${separatedMatch[2]}`;
+  }
+
+  return name;
 }

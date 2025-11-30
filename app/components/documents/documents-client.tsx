@@ -324,9 +324,13 @@ function DocumentsTable({
             {doc.insight?.summary ? (
               <HoverCard>
                 <HoverCardTrigger asChild>
-                  <span className="line-clamp-2 cursor-help">
+                  <button
+                    type="button"
+                    className="line-clamp-2 w-full cursor-help text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+                    aria-label={`View summary for ${doc.title ?? "document"}`}
+                  >
                     {doc.insight.summary}
-                  </span>
+                  </button>
                 </HoverCardTrigger>
                 <HoverCardContent className="w-80 sm:w-96">
                   <div className="prose dark:prose-invert max-h-80 overflow-y-auto text-xs">
