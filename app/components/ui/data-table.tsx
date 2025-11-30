@@ -121,7 +121,7 @@ export function ResponsiveCard({ children, className, onClick }: ResponsiveCardP
   return (
     <div
       className={cn(
-        "sm:hidden rounded-lg border bg-card p-4 mb-4 space-y-3 transition-colors",
+        "sm:hidden rounded-lg border bg-card p-4 mb-4 space-y-3 transition-colors overflow-hidden",
         onClick && "cursor-pointer hover:bg-muted/50",
         className
       )}
@@ -140,9 +140,9 @@ interface CardFieldProps {
 
 export function CardField({ label, value, className }: CardFieldProps) {
   return (
-    <div className={cn("flex justify-between items-start", className)}>
-      <span className="text-sm font-medium text-muted-foreground">{label}</span>
-      <span className="text-sm text-foreground text-right">{value}</span>
+    <div className={cn("flex justify-between items-start gap-2", className)}>
+      <span className="min-w-0 shrink-0 text-sm font-medium text-muted-foreground">{label}</span>
+      <span className="min-w-0 text-sm text-foreground text-right">{value}</span>
     </div>
   );
 }
@@ -200,7 +200,7 @@ export function AnimatedResponsiveCard({
       whileTap={onClick ? { scale: 0.98 } : undefined}
       transition={{ type: "spring", stiffness: 300, damping: 24 }}
       className={cn(
-        "sm:hidden rounded-lg border bg-card p-4 mb-4 space-y-3 transition-colors",
+        "sm:hidden rounded-lg border bg-card p-4 mb-4 space-y-3 transition-colors overflow-hidden",
         onClick && "cursor-pointer hover:bg-muted/50",
         className
       )}
