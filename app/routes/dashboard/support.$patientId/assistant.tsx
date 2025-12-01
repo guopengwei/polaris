@@ -1,8 +1,13 @@
 import { formatDistanceToNowStrict, parseISO } from "date-fns";
 import { MessageSquareIcon, SparklesIcon } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { useMemo } from "react";
 import type { LoaderFunctionArgs } from "react-router";
-import { data, useLoaderData } from "react-router";
+import {
+  data,
+  useLoaderData,
+  useNavigate,
+  useSearchParams,
+} from "react-router";
 
 import { Message, MessageContent } from "~/components/ai-elements/message";
 import { Alert, AlertDescription, AlertTitle } from "~/components/ui/alert";
@@ -24,9 +29,18 @@ import {
 import { logWorkspaceView } from "~/lib/services/audit-log.server";
 import { ensureFeatureAccess } from "~/lib/services/support-workspace-features.server";
 
+type ThreadMessage = {
+  id: string;
+  role: "user" | "assistant" | "system";
+  content: string;
+  createdAt: string;
+};
+
 type LoaderData = {
   patientId: string;
   threads: AssistantThreadSummary[];
+  selectedThreadId: string | null;
+  messages: ThreadMessage[];
   canManage: boolean;
 };
 
@@ -52,23 +66,47 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
 
   const threads = await listAssistantThreads(patientId);
 
+  // Get selected thread from URL search params
+  const url = new URL(request.url);
+  const threadParam = url.searchParams.get("thread");
+  const selectedThreadId = threadParam ?? threads[0]?.id ?? null;
+
+  // Load messages for the selected thread
+  let messages: ThreadMessage[] = [];
+  if (selectedThreadId) {
+    try {
+      messages = await getAssistantThreadMessages(patientId, selectedThreadId);
+    } catch (error) {
+      console.error("Failed to load thread messages:", error);
+      messages = [];
+    }
+  }
+
   return data<LoaderData>({
     patientId,
     threads,
+    selectedThreadId,
+    messages,
     canManage: context.canManage,
   });
 }
 
 export default function SupportPatientAssistantRoute() {
-  const { patientId, threads } = useLoaderData<typeof loader>();
-  const [selectedThreadId, setSelectedThreadId] = useState<string | null>(
-    threads[0]?.id ?? null,
-  );
+  const { threads, selectedThreadId, messages } =
+    useLoaderData<typeof loader>();
+  const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
 
   const selectedThread = useMemo(
     () => threads.find((t) => t.id === selectedThreadId) ?? null,
     [threads, selectedThreadId],
   );
+
+  const handleSelectThread = (threadId: string) => {
+    const newParams = new URLSearchParams(searchParams);
+    newParams.set("thread", threadId);
+    navigate(`?${newParams.toString()}`, { replace: true });
+  };
 
   return (
     <div className="space-y-6">
@@ -115,7 +153,7 @@ export default function SupportPatientAssistantRoute() {
                               : "ghost"
                           }
                           className="w-full justify-start text-left"
-                          onClick={() => setSelectedThreadId(thread.id)}
+                          onClick={() => handleSelectThread(thread.id)}
                         >
                           <div className="truncate">
                             <div className="truncate font-medium text-sm">
@@ -140,7 +178,7 @@ export default function SupportPatientAssistantRoute() {
               {/* Thread Messages */}
               <div className="flex-1">
                 {selectedThread ? (
-                  <ThreadView thread={selectedThread} patientId={patientId} />
+                  <ThreadView thread={selectedThread} messages={messages} />
                 ) : (
                   <div className="text-center text-muted-foreground">
                     Select a conversation to view messages
@@ -157,54 +195,12 @@ export default function SupportPatientAssistantRoute() {
 
 function ThreadView({
   thread,
-  patientId,
+  messages,
 }: {
   thread: AssistantThreadSummary;
-  patientId: string;
+  messages: ThreadMessage[];
 }) {
-  const [messages, setMessages] = useState<Awaited<
-    ReturnType<typeof getAssistantThreadMessages>
-  > | null>(null);
-  const [loading, setLoading] = useState(false);
-
-  // Load messages when thread changes
-  useEffect(() => {
-    let cancelled = false;
-    setLoading(true);
-    setMessages(null);
-
-    getAssistantThreadMessages(patientId, thread.id)
-      .then((msgs) => {
-        if (!cancelled) {
-          setMessages(msgs);
-        }
-      })
-      .catch((error) => {
-        if (!cancelled) {
-          console.error("Failed to load thread messages:", error);
-          setMessages([]);
-        }
-      })
-      .finally(() => {
-        if (!cancelled) {
-          setLoading(false);
-        }
-      });
-
-    return () => {
-      cancelled = true;
-    };
-  }, [thread.id, patientId]);
-
-  if (loading) {
-    return (
-      <div className="flex items-center justify-center py-8">
-        <div className="text-muted-foreground">Loading messages...</div>
-      </div>
-    );
-  }
-
-  if (!messages || messages.length === 0) {
+  if (messages.length === 0) {
     return (
       <div className="text-center text-muted-foreground">
         No messages in this conversation.
