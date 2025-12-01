@@ -424,17 +424,30 @@ export default function DeepSearchDashboardPage() {
 
   return (
     <div className="space-y-8">
-      <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-        <div className="space-y-2">
-          <h1 className="font-semibold text-3xl tracking-tight">
-            {t?.pageTitle ?? "Deep Search Research"}
-          </h1>
-          <p className="text-muted-foreground">
+      <div className="sr-only">
+        <h1>{t?.pageTitle ?? "Deep Search Research"}</h1>
+        <p>
+          {t?.pageDescription ??
+            "Run an iterative Gemini + Google Search workflow to surface fresh treatment options, clinical evidence, and citations tuned to your profile."}
+        </p>
+      </div>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>{t?.pageTitle ?? "Deep Search Research"}</CardTitle>
+          <CardDescription>
             {t?.pageDescription ??
               "Run an iterative Gemini + Google Search workflow to surface fresh treatment options, clinical evidence, and citations tuned to your profile."}
-          </p>
-        </div>
-      </div>
+          </CardDescription>
+        </CardHeader>
+      </Card>
+
+      {isProgressView && activeReport && (
+        <DeepSearchProgressCard
+          report={activeReport.report}
+          rounds={activeReport.rounds}
+        />
+      )}
 
       <div className="grid gap-6 lg:grid-cols-[360px,1fr]">
         <div className="space-y-4" ref={searchPanelRef}>
@@ -541,13 +554,6 @@ export default function DeepSearchDashboardPage() {
         </div>
 
         <div className="space-y-4">
-          {isProgressView && activeReport && (
-            <DeepSearchProgressCard
-              report={activeReport.report}
-              rounds={activeReport.rounds}
-            />
-          )}
-
           {showPlaceholder && (
             <Card className="flex min-h-[320px] flex-col items-center justify-center text-center">
               <SearchIcon

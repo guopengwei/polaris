@@ -1,0 +1,481 @@
+import type { SecondOpinionPayload } from "@workers/second-opinion/shared";
+import { getRuntimeEnv } from "@workers/shared/bindings";
+import { format, parseISO } from "date-fns";
+import { BookOpenCheckIcon } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
+import type { ActionFunctionArgs, LoaderFunctionArgs } from "react-router";
+import { data, useFetcher, useLoaderData, useRevalidator } from "react-router";
+import { toast } from "sonner";
+import { SecondOpinionProgressCard } from "~/components/patient/second-opinion/SecondOpinionProgressCard";
+import { ActionPlanTab } from "~/components/second-opinion/ActionPlanTab";
+import { CandidAssessmentTab } from "~/components/second-opinion/CandidAssessmentTab";
+import { CriticalIssuesTab } from "~/components/second-opinion/CriticalIssuesTab";
+import { DiagnosticReviewTab } from "~/components/second-opinion/DiagnosticReviewTab";
+import { ExecutiveSummaryTab } from "~/components/second-opinion/ExecutiveSummaryTab";
+import { TreatmentOptionsTab } from "~/components/second-opinion/TreatmentOptionsTab";
+import { Alert, AlertDescription, AlertTitle } from "~/components/ui/alert";
+import { Badge } from "~/components/ui/badge";
+import { Button } from "~/components/ui/button";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "~/components/ui/card";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "~/components/ui/tabs";
+import { Textarea } from "~/components/ui/textarea";
+import { resolveRequestLanguage } from "~/lib/i18n/server";
+import {
+  fetchGuidelineAnalyses,
+  fetchGuidelineJobs,
+  type GuidelineAnalysisView,
+  type GuidelineJobView,
+} from "~/lib/queries/guidelines.server";
+import { logWorkspaceView } from "~/lib/services/audit-log.server";
+import { scheduleSecondOpinionJob } from "~/lib/services/second-opinion-worker.server";
+import {
+  ensureFeatureAccess,
+  withAuditLog,
+} from "~/lib/services/support-workspace-features.server";
+
+type LoaderData = {
+  patientId: string;
+  analyses: GuidelineAnalysisView[];
+  jobs: GuidelineJobView[];
+  canManage: boolean;
+};
+
+type ActionData =
+  | {
+      success: true;
+      intent: "second-opinion";
+      guidelineId: string;
+      jobId?: string;
+    }
+  | {
+      success: false;
+      intent?: string;
+      error: string;
+    };
+
+export async function loader({ request, params }: LoaderFunctionArgs) {
+  const patientId = params.patientId;
+  if (!patientId) {
+    throw new Response("Patient ID is required", { status: 400 });
+  }
+
+  const context = await ensureFeatureAccess({
+    request,
+    patientId,
+    feature: "second-opinion",
+    requireManage: false,
+  });
+
+  // Log workspace view
+  await logWorkspaceView({
+    actorId: context.user.id,
+    patientId,
+    tab: "second-opinion",
+  });
+
+  const [analyses, jobs] = await Promise.all([
+    fetchGuidelineAnalyses(patientId),
+    fetchGuidelineJobs(patientId),
+  ]);
+
+  return data<LoaderData>({
+    patientId,
+    analyses,
+    jobs,
+    canManage: context.canManage,
+  });
+}
+
+export async function action({ request, params }: ActionFunctionArgs) {
+  const patientId = params.patientId;
+  if (!patientId) {
+    throw new Response("Patient ID is required", { status: 400 });
+  }
+
+  try {
+    // Require manage permission to generate second opinions
+    const context = await ensureFeatureAccess({
+      request,
+      patientId,
+      feature: "second-opinion",
+      requireManage: true,
+    });
+
+    let env: Env | undefined;
+    try {
+      env = getRuntimeEnv();
+    } catch (runtimeError) {
+      console.error("Second opinion action missing env context", {
+        error: runtimeError instanceof Error ? runtimeError.message : null,
+      });
+      return data<ActionData>(
+        {
+          success: false,
+          error: "Server configuration error. Please try again.",
+        },
+        { status: 500 },
+      );
+    }
+
+    const { language: requestLanguage } = await resolveRequestLanguage(request);
+    const formData = await request.formData();
+    const intent = formData.get("intent");
+
+    if (intent !== "second-opinion") {
+      return data<ActionData>(
+        { success: false, error: "unknown_intent" },
+        { status: 400 },
+      );
+    }
+
+    const guidelineId = parseString(formData.get("guidelineId"));
+    if (!guidelineId) {
+      return data<ActionData>(
+        {
+          success: false,
+          intent: "second-opinion",
+          error: "missing_guideline",
+        },
+        { status: 400 },
+      );
+    }
+
+    const contextHash = parseString(formData.get("contextHash"));
+    if (!contextHash) {
+      return data<ActionData>(
+        {
+          success: false,
+          intent: "second-opinion",
+          error: "missing_analysis_context",
+        },
+        { status: 400 },
+      );
+    }
+
+    const question = parseString(formData.get("question"));
+    const questions = question ? [question] : undefined;
+
+    if (!env) {
+      return data<ActionData>(
+        {
+          success: false,
+          error: "Server configuration error. Please try again.",
+        },
+        { status: 500 },
+      );
+    }
+
+    const job = await withAuditLog(
+      {
+        context,
+        action: "trigger_second_opinion",
+        resourceType: "second_opinion",
+        resourceId: guidelineId,
+        metadata: { contextHash, hasQuestion: !!question },
+      },
+      async () => {
+        return await scheduleSecondOpinionJob(env, {
+          patientId,
+          guidelineId,
+          contextHash,
+          questions,
+          force: formData.get("force") === "1",
+          language: requestLanguage,
+        });
+      },
+    );
+
+    return data<ActionData>({
+      success: true,
+      intent: "second-opinion",
+      guidelineId,
+      jobId: job.jobId,
+    });
+  } catch (error) {
+    if (error instanceof Response) {
+      throw error;
+    }
+    console.error("Second opinion action error", error);
+    return data<ActionData>(
+      {
+        success: false,
+        error:
+          error instanceof Error
+            ? error.message
+            : "An unexpected error occurred",
+      },
+      { status: 500 },
+    );
+  }
+}
+
+export default function SupportPatientSecondOpinionRoute() {
+  const { patientId, analyses, jobs, canManage } =
+    useLoaderData<typeof loader>();
+
+  return (
+    <div className="space-y-6">
+      {!canManage && (
+        <Alert>
+          <AlertTitle>View Only Access</AlertTitle>
+          <AlertDescription>
+            You have read-only access to this patient's second opinions. You
+            cannot generate new reports.
+          </AlertDescription>
+        </Alert>
+      )}
+
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <BookOpenCheckIcon className="size-5" />
+            AI Second Opinion
+          </CardTitle>
+          <CardDescription>
+            View AI-powered second opinion reports based on patient's guideline
+            analyses.
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <SecondOpinionContent
+            patientId={patientId}
+            analyses={analyses}
+            jobs={jobs}
+            canManage={canManage}
+          />
+        </CardContent>
+      </Card>
+    </div>
+  );
+}
+
+function SecondOpinionContent({
+  patientId,
+  analyses,
+  jobs,
+  canManage,
+}: {
+  patientId: string;
+  analyses: GuidelineAnalysisView[];
+  jobs: GuidelineJobView[];
+  canManage: boolean;
+}) {
+  const fetcher = useFetcher<ActionData>();
+  const revalidator = useRevalidator();
+  const [selectedAnalysisId, setSelectedAnalysisId] = useState<string | null>(
+    analyses[0]?.id ?? null,
+  );
+  const [question, setQuestion] = useState("");
+
+  const selectedAnalysis = useMemo(
+    () => analyses.find((a) => a.id === selectedAnalysisId) ?? null,
+    [analyses, selectedAnalysisId],
+  );
+
+  // Find active or most recent second opinion job for selected analysis
+  const relevantJob = useMemo(() => {
+    if (!selectedAnalysis) return null;
+    const filtered = jobs.filter(
+      (j) =>
+        j.guidelineId === selectedAnalysis.guidelineId &&
+        j.type === "second-opinion",
+    );
+    // First try to find active job
+    const active = filtered.find(
+      (j) => j.status === "queued" || j.status === "processing",
+    );
+    if (active) return active;
+    // Otherwise return most recent completed job
+    return filtered.sort((a, b) => {
+      return new Date(b.queuedAt).getTime() - new Date(a.queuedAt).getTime();
+    })[0];
+  }, [jobs, selectedAnalysis]);
+
+  useEffect(() => {
+    if (fetcher.state === "idle" && fetcher.data) {
+      if (fetcher.data.success) {
+        toast.success("Second opinion report generation started");
+        setQuestion("");
+        revalidator.revalidate();
+      } else {
+        toast.error(fetcher.data.error || "Failed to generate report");
+      }
+    }
+  }, [fetcher.state, fetcher.data, revalidator]);
+
+  if (analyses.length === 0) {
+    return (
+      <div className="text-muted-foreground">
+        No guideline analyses found. Please run a guideline analysis first
+        before requesting a second opinion.
+      </div>
+    );
+  }
+
+  const handleGenerate = () => {
+    if (!selectedAnalysis || !canManage) return;
+    const formData = new FormData();
+    formData.append("intent", "second-opinion");
+    formData.append("guidelineId", selectedAnalysis.guidelineId);
+    formData.append("contextHash", selectedAnalysis.contextHash);
+    if (question.trim()) {
+      formData.append("question", question.trim());
+    }
+    fetcher.submit(formData, { method: "post" });
+  };
+
+  // Show progress if there's an active job
+  if (
+    relevantJob &&
+    selectedAnalysis &&
+    (relevantJob.status === "queued" || relevantJob.status === "processing")
+  ) {
+    return (
+      <SecondOpinionProgressCard
+        job={relevantJob}
+        guidelineId={selectedAnalysis.guidelineId}
+      />
+    );
+  }
+
+  // Show completed report
+  if (
+    relevantJob?.status === "completed" &&
+    relevantJob.result &&
+    selectedAnalysis
+  ) {
+    return (
+      <SecondOpinionReport
+        report={relevantJob.result as SecondOpinionPayload}
+        analysis={selectedAnalysis}
+      />
+    );
+  }
+
+  // Show generation form
+  return (
+    <div className="space-y-6">
+      <div className="space-y-4">
+        <div>
+          <label
+            htmlFor="guideline-analysis-select"
+            className="mb-2 block font-medium text-sm"
+          >
+            Select Guideline Analysis
+          </label>
+          <select
+            id="guideline-analysis-select"
+            className="w-full rounded-md border border-input bg-background px-3 py-2"
+            value={selectedAnalysisId ?? ""}
+            onChange={(e) => setSelectedAnalysisId(e.target.value)}
+          >
+            {analyses.map((analysis) => (
+              <option key={analysis.id} value={analysis.id}>
+                {analysis.guidelineId} -{" "}
+                {analysis.generatedAt
+                  ? format(parseISO(analysis.generatedAt), "MMM d, yyyy")
+                  : "N/A"}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        <div>
+          <label
+            htmlFor="optional-question-textarea"
+            className="mb-2 block font-medium text-sm"
+          >
+            Optional Question (optional)
+          </label>
+          <Textarea
+            id="optional-question-textarea"
+            value={question}
+            onChange={(e) => setQuestion(e.target.value)}
+            placeholder="Ask a specific question for the second opinion..."
+            className="min-h-24"
+            disabled={!canManage}
+          />
+        </div>
+
+        {canManage && (
+          <Button
+            onClick={handleGenerate}
+            disabled={!selectedAnalysis || fetcher.state !== "idle"}
+          >
+            Generate Second Opinion
+          </Button>
+        )}
+      </div>
+
+      {!canManage && (
+        <p className="text-muted-foreground text-sm">
+          You need manage permission to generate new second opinion reports.
+        </p>
+      )}
+    </div>
+  );
+}
+
+function SecondOpinionReport({
+  report,
+  analysis,
+}: {
+  report: SecondOpinionPayload;
+  analysis: GuidelineAnalysisView;
+}) {
+  const [activeTab, setActiveTab] = useState("summary");
+
+  return (
+    <div className="space-y-4">
+      <div className="flex items-center justify-between">
+        <div>
+          <h3 className="font-semibold text-lg">Second Opinion Report</h3>
+          <p className="text-muted-foreground text-sm">
+            Based on {analysis.guidelineId} analysis
+          </p>
+        </div>
+        <Badge>Generated</Badge>
+      </div>
+
+      <Tabs value={activeTab} onValueChange={setActiveTab}>
+        <TabsList className="w-full justify-start overflow-x-auto">
+          <TabsTrigger value="summary">Executive Summary</TabsTrigger>
+          <TabsTrigger value="critical">Critical Issues</TabsTrigger>
+          <TabsTrigger value="diagnostic">Diagnostic Review</TabsTrigger>
+          <TabsTrigger value="treatment">Treatment Options</TabsTrigger>
+          <TabsTrigger value="candid">Candid Assessment</TabsTrigger>
+          <TabsTrigger value="action">Action Plan</TabsTrigger>
+        </TabsList>
+        <TabsContent value="summary" className="mt-4">
+          <ExecutiveSummaryTab report={report} />
+        </TabsContent>
+        <TabsContent value="critical" className="mt-4">
+          <CriticalIssuesTab report={report} />
+        </TabsContent>
+        <TabsContent value="diagnostic" className="mt-4">
+          <DiagnosticReviewTab report={report} />
+        </TabsContent>
+        <TabsContent value="treatment" className="mt-4">
+          <TreatmentOptionsTab report={report} />
+        </TabsContent>
+        <TabsContent value="candid" className="mt-4">
+          <CandidAssessmentTab report={report} />
+        </TabsContent>
+        <TabsContent value="action" className="mt-4">
+          <ActionPlanTab report={report} />
+        </TabsContent>
+      </Tabs>
+    </div>
+  );
+}
+
+function parseString(value: FormDataEntryValue | null): string | null {
+  if (typeof value === "string") return value;
+  return null;
+}

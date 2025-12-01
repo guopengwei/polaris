@@ -177,15 +177,38 @@ export async function createAuditEntries(
 export async function logWorkspaceView(params: {
   actorId: string;
   patientId: string;
-  tab: "summary" | "documents" | "messages" | "tasks" | "access";
+  tab:
+    | "summary"
+    | "documents"
+    | "messages"
+    | "tasks"
+    | "access"
+    | "marketplace"
+    | "guidelines"
+    | "trials"
+    | "biomarkers"
+    | "timeline"
+    | "assistant"
+    | "self-reports"
+    | "deep-search"
+    | "second-opinion";
   metadata?: AuditMetadata;
 }): Promise<void> {
-  const actionMap = {
+  const actionMap: Record<typeof params.tab, AuditAction> = {
     summary: AUDIT_ACTIONS.VIEWED_SUMMARY,
     documents: AUDIT_ACTIONS.VIEWED_DOCUMENTS,
     messages: AUDIT_ACTIONS.VIEWED_MESSAGES,
     tasks: AUDIT_ACTIONS.VIEWED_TASKS,
     access: AUDIT_ACTIONS.VIEWED_ACCESS,
+    marketplace: AUDIT_ACTIONS.VIEWED_WORKSPACE,
+    guidelines: AUDIT_ACTIONS.VIEWED_WORKSPACE,
+    trials: AUDIT_ACTIONS.VIEWED_WORKSPACE,
+    biomarkers: AUDIT_ACTIONS.VIEWED_WORKSPACE,
+    timeline: AUDIT_ACTIONS.VIEWED_WORKSPACE,
+    assistant: AUDIT_ACTIONS.VIEWED_WORKSPACE,
+    "self-reports": AUDIT_ACTIONS.VIEWED_WORKSPACE,
+    "deep-search": AUDIT_ACTIONS.VIEWED_WORKSPACE,
+    "second-opinion": AUDIT_ACTIONS.VIEWED_WORKSPACE,
   };
 
   await createAuditEntry({

@@ -166,6 +166,23 @@ The support team model has been enhanced to provide comprehensive tools for pati
 - **Document Access**: Secure access to shared medical records with comprehensive audit logging, maintaining data privacy and compliance.
 - **Access Controls**: Comprehensive access controls and authorization guards ensure that support team members only access patient data relevant to their role and permissions.
 
+**Support Workspace Features (Dec 2025)**:
+A comprehensive patient workspace for support team members with permission-based access control and audit logging:
+- **Timeline**: View patient health events with filters and CSV export (read-only)
+- **Biomarkers**: View lab results, add new readings (manage permission required), and track trends with charts
+- **Documents**: Access to patient medical records with view/edit permissions
+- **Messages**: Secure threaded communication with the patient and support team
+- **Tasks**: View and manage patient tasks with kanban board interface (manage permission required)
+- **Guidelines**: View NCCN guideline analyses and trigger new analyses (manage permission required)
+- **Trials**: View clinical trial matches and trigger new matching runs (manage permission required)
+- **Second Opinion**: View AI-generated second opinions and request new reports (manage permission required)
+- **Deep Search**: View research results and initiate new deep searches (manage permission required)
+- **Assistant**: Read-only view of patient's AI assistant conversation history
+- **Self Reports**: View patient-reported symptoms and add new entries (manage permission required)
+- **Access**: Manage support team permissions and view audit logs
+- **Feature Access Control**: Centralized permission system with `ensureFeatureAccess` and `withAuditLog` utilities
+- **Comprehensive Audit Trail**: All support team actions logged with actor, resource, and metadata for HIPAA compliance
+
 See [REFACTOR_SUMMARY.md](./REFACTOR_SUMMARY.md) for complete implementation details of the UI terminology refresh and related changes.
 
 **Mobile UI/UX Improvements (Nov 2025)**: Comprehensive mobile-first design system overhaul:
@@ -234,6 +251,16 @@ See [REFACTOR_SUMMARY.md](./REFACTOR_SUMMARY.md) for complete implementation det
 ## Repository Layout
 - `app/`: Route modules, loaders, UI components, and co-located assets.
 - `app/routes/dashboard/`: Patient and caregiver (support team) dashboards, including messaging and patient management.
+- `app/routes/dashboard/support.$patientId/`: Support workspace routes with dedicated views for each patient feature:
+  - `_layout.tsx`: Tabbed navigation for support workspace with breadcrumbs and patient context
+  - `assistant.tsx`: Read-only view of patient's AI assistant conversations
+  - `biomarkers.tsx`: View and manage patient biomarkers with charts and trending
+  - `deep-search.tsx`: View and trigger deep literature searches
+  - `guidelines.tsx`: View and run NCCN guideline analyses
+  - `second-opinion.tsx`: View and generate AI second opinion reports
+  - `self-reports.tsx`: View and add patient self-reported symptoms
+  - `timeline.tsx`: View patient health timeline with filters and export
+  - `trials.tsx`: View and trigger clinical trial matching
 - `app/components/caregiver/`: Support team-facing UI components (sidebar, layouts). Filenames retain the `caregiver` prefix for internal consistency.
 - `app/components/patient/`: Patient-specific UI components and workspace.
 - `app/components/ui/`: Shared UI primitives including mobile-optimized components:
@@ -242,8 +269,10 @@ See [REFACTOR_SUMMARY.md](./REFACTOR_SUMMARY.md) for complete implementation det
   - `mobile-back-button.tsx`: Navigation back button for mobile
   - `scroll-to-top.tsx`: Floating scroll-to-top button
   - `pull-to-refresh.tsx`: Pull-to-refresh gesture handler
+  - `alert.tsx`: Alert component with variants for info, warning, and errors
 - `app/lib/`: Shared server helpers (auth, database, bindings) plus `database/schema.ts`.
-- `app/lib/services/`: Business logic (caregiver-access, messaging, assistant-workspace).
+- `app/lib/services/`: Business logic (caregiver-access, messaging, assistant-workspace, support-workspace-features).
+  - `support-workspace-features.server.ts`: Centralized feature access control and audit logging for support workspace
 - `app/lib/guards/`: Authorization guards for role-based access control.
 - `app/lib/assistant/`: AI assistant prompts and role-aware templates.
 - `app/lib/motion/`: Framer Motion patterns and mobile-optimized animation constants.
