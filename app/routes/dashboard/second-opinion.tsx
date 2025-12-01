@@ -1,4 +1,3 @@
-import type { SecondOpinionPayload } from "@workers/second-opinion/shared";
 import { getRuntimeEnv } from "@workers/shared/bindings";
 import { format, formatDistanceToNowStrict, parseISO } from "date-fns";
 import { BookOpenCheckIcon } from "lucide-react";
@@ -16,6 +15,7 @@ import {
   useRevalidator,
 } from "react-router";
 import { toast } from "sonner";
+import { Streamdown } from "streamdown";
 import { SecondOpinionProgressCard } from "~/components/patient/second-opinion/SecondOpinionProgressCard";
 import { ActionPlanTab } from "~/components/second-opinion/ActionPlanTab";
 import { CandidAssessmentTab } from "~/components/second-opinion/CandidAssessmentTab";
@@ -51,6 +51,7 @@ import {
   type GuidelineAnalysisView,
   type GuidelineJobView,
 } from "~/lib/queries/guidelines.server";
+import { normalizeSecondOpinionReport } from "~/lib/second-opinion/report";
 import { scheduleSecondOpinionJob } from "~/lib/services/second-opinion-worker.server";
 import { requireUser } from "~/middlewares/auth-guard";
 
@@ -465,9 +466,9 @@ function SecondOpinionSection({
               <BookOpenCheckIcon className="size-4 text-sky-600" />
               {t?.section.summaryHeading ?? "Guideline Summary"}
             </h3>
-            <p className="text-muted-foreground text-sm leading-relaxed">
-              {analysis.executiveSummary}
-            </p>
+            <div className="text-muted-foreground text-sm leading-relaxed [&>*]:text-muted-foreground [&>*]:text-sm [&>*]:leading-relaxed">
+              <Streamdown>{analysis.executiveSummary}</Streamdown>
+            </div>
           </div>
         )}
 
@@ -745,86 +746,6 @@ function SecondOpinionDisplay({
       </CardContent>
     </Card>
   );
-}
-
-function normalizeSecondOpinionReport(
-  report: SecondOpinionPayload | null,
-): SecondOpinionPayload {
-  const fallback = createFallbackSecondOpinionReport();
-  if (!report) {
-    return fallback;
-  }
-
-  return {
-    executiveSummary: report.executiveSummary ?? fallback.executiveSummary,
-    overallConfidence: report.overallConfidence ?? fallback.overallConfidence,
-    diagnosticCertainty: {
-      assessment:
-        report.diagnosticCertainty?.assessment ??
-        fallback.diagnosticCertainty.assessment,
-      confidence:
-        report.diagnosticCertainty?.confidence ??
-        fallback.diagnosticCertainty.confidence,
-      explanation:
-        report.diagnosticCertainty?.explanation ??
-        fallback.diagnosticCertainty.explanation,
-      differentialDiagnoses:
-        report.diagnosticCertainty?.differentialDiagnoses ?? [],
-      recommendedTests: report.diagnosticCertainty?.recommendedTests ?? [],
-      diagnosticQuality:
-        report.diagnosticCertainty?.diagnosticQuality ??
-        fallback.diagnosticCertainty.diagnosticQuality,
-    },
-    treatmentReview: {
-      currentApproachAssessment:
-        report.treatmentReview?.currentApproachAssessment ??
-        fallback.treatmentReview.currentApproachAssessment,
-      alignmentWithStandards:
-        report.treatmentReview?.alignmentWithStandards ??
-        fallback.treatmentReview.alignmentWithStandards,
-      alternativeOptions: report.treatmentReview?.alternativeOptions ?? [],
-      clinicalTrialMatching:
-        report.treatmentReview?.clinicalTrialMatching ?? [],
-      emergingTherapies: report.treatmentReview?.emergingTherapies ?? [],
-    },
-    gapsIdentified: report.gapsIdentified ?? [],
-    redFlags: report.redFlags ?? [],
-    questionsForOncologist: report.questionsForOncologist ?? [],
-    patientActions: report.patientActions ?? [],
-    candidAssessment: report.candidAssessment ?? fallback.candidAssessment,
-    keyTakeaways: report.keyTakeaways ?? [],
-  };
-}
-
-function createFallbackSecondOpinionReport(): SecondOpinionPayload {
-  return {
-    executiveSummary:
-      "This second opinion could not load complete details. Please re-run the analysis if you need refreshed insights.",
-    overallConfidence: "moderate",
-    diagnosticCertainty: {
-      assessment: "needs_verification",
-      confidence: "moderate",
-      explanation:
-        "Diagnostic certainty details were unavailable in this report.",
-      differentialDiagnoses: [],
-      recommendedTests: [],
-      diagnosticQuality: "No diagnostic quality notes were provided.",
-    },
-    treatmentReview: {
-      currentApproachAssessment:
-        "Treatment assessment details were missing from this report.",
-      alignmentWithStandards: "Alignment with standards was not provided.",
-      alternativeOptions: [],
-      clinicalTrialMatching: [],
-      emergingTherapies: [],
-    },
-    gapsIdentified: [],
-    redFlags: [],
-    questionsForOncologist: [],
-    patientActions: [],
-    candidAssessment: "Candid assessment not available.",
-    keyTakeaways: [],
-  };
 }
 
 function SecondOpinionJobTable({ jobs }: { jobs: GuidelineJobView[] }) {

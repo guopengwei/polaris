@@ -1,9 +1,12 @@
+import type { SecondOpinionPayload } from "@workers/second-opinion/shared";
 import { formatDistanceToNowStrict, parseISO } from "date-fns";
 import type { LoaderFunctionArgs } from "react-router";
 import { data, Link, useLoaderData } from "react-router";
+import { Streamdown } from "streamdown";
 import { Button } from "~/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "~/components/ui/card";
 import { isCaregiverRole } from "~/lib/constants/roles";
+import { normalizeSecondOpinionReport } from "~/lib/second-opinion/report";
 import { logWorkspaceView } from "~/lib/services/audit-log.server";
 import {
   getSupportPatientSummary,
@@ -55,6 +58,9 @@ function SummaryTab({ summary }: { summary: SupportPatientSummary }) {
     recentMessages,
   } = summary;
   const supportBase = `/dashboard/support/${patient.id}`;
+  const secondOpinionDescription = secondOpinionSummary?.report
+    ? extractSecondOpinionSummary(secondOpinionSummary.report)
+    : "No second opinion report has been produced for this patient.";
 
   return (
     <div className="space-y-6">
@@ -100,10 +106,7 @@ function SummaryTab({ summary }: { summary: SupportPatientSummary }) {
         />
         <InsightCard
           title="Second opinion"
-          description={
-            secondOpinionSummary?.report ??
-            "No second opinion report has been produced for this patient."
-          }
+          description={secondOpinionDescription}
           timestamp={secondOpinionSummary?.generatedAt}
           ctaLabel="Review report"
           ctaHref={`${supportBase}/second-opinion`}
@@ -243,9 +246,9 @@ function InsightCard({
         <CardTitle className="text-lg">{title}</CardTitle>
       </CardHeader>
       <CardContent className="space-y-3 text-sm">
-        <p className="line-clamp-4 text-muted-foreground leading-relaxed">
-          {description}
-        </p>
+        <div className="line-clamp-8 break-words text-muted-foreground leading-relaxed [p]:mb-0">
+          <Streamdown>{description}</Streamdown>
+        </div>
         <div className="flex items-center justify-between text-muted-foreground text-xs">
           <span>
             {timestamp ? `Updated ${formatRelative(timestamp)}` : "No activity"}
@@ -268,5 +271,14 @@ function formatRelative(value: string | null | undefined) {
     return formatDistanceToNowStrict(parseISO(value), { addSuffix: true });
   } catch {
     return "recently";
+  }
+}
+
+function extractSecondOpinionSummary(raw: string): string {
+  try {
+    const parsed = JSON.parse(raw) as SecondOpinionPayload | null;
+    return normalizeSecondOpinionReport(parsed).executiveSummary;
+  } catch {
+    return raw;
   }
 }

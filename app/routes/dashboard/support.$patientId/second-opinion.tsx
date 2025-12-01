@@ -32,6 +32,7 @@ import {
   type GuidelineAnalysisView,
   type GuidelineJobView,
 } from "~/lib/queries/guidelines.server";
+import { normalizeSecondOpinionReport } from "~/lib/second-opinion/report";
 import { logWorkspaceView } from "~/lib/services/audit-log.server";
 import { scheduleSecondOpinionJob } from "~/lib/services/second-opinion-worker.server";
 import {
@@ -216,8 +217,7 @@ export async function action({ request, params }: ActionFunctionArgs) {
 }
 
 export default function SupportPatientSecondOpinionRoute() {
-  const { patientId, analyses, jobs, canManage } =
-    useLoaderData<typeof loader>();
+  const { analyses, jobs, canManage } = useLoaderData<typeof loader>();
 
   return (
     <div className="space-y-6">
@@ -244,7 +244,6 @@ export default function SupportPatientSecondOpinionRoute() {
         </CardHeader>
         <CardContent>
           <SecondOpinionContent
-            patientId={patientId}
             analyses={analyses}
             jobs={jobs}
             canManage={canManage}
@@ -256,12 +255,10 @@ export default function SupportPatientSecondOpinionRoute() {
 }
 
 function SecondOpinionContent({
-  patientId,
   analyses,
   jobs,
   canManage,
 }: {
-  patientId: string;
   analyses: GuidelineAnalysisView[];
   jobs: GuidelineJobView[];
   canManage: boolean;
@@ -350,9 +347,12 @@ function SecondOpinionContent({
     relevantJob.result &&
     selectedAnalysis
   ) {
+    const normalizedReport = normalizeSecondOpinionReport(
+      relevantJob.result as SecondOpinionPayload | null,
+    );
     return (
       <SecondOpinionReport
-        report={relevantJob.result as SecondOpinionPayload}
+        report={normalizedReport}
         analysis={selectedAnalysis}
       />
     );
