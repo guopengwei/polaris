@@ -29,8 +29,6 @@ import {
   ResponsiveDialogTitle,
 } from "~/components/ui/responsive-dialog";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "~/components/ui/tabs";
-// @ts-expect-error - JSON import
-import nccnGuidelines from "~/config/nccn.json";
 import { db } from "~/lib/database/db.server";
 import { userGuidelineSelections } from "~/lib/database/schema";
 import {
@@ -48,6 +46,7 @@ import {
   ensureFeatureAccess,
   withAuditLog,
 } from "~/lib/services/support-workspace-features.server";
+import nccnGuidelines from "../../../../config/nccn.json";
 
 type LoaderData = {
   patientId: string;
@@ -557,19 +556,19 @@ function GuidelineSelectorDialog({
           </ResponsiveDialogDescription>
         </ResponsiveDialogHeader>
         <div className="max-h-96 space-y-2 overflow-y-auto">
-          {nccnGuidelines.guidelines.map(
-            (guideline: { id: string; name: string }) => (
+          {Object.keys(nccnGuidelines)
+            .sort()
+            .map((guidelineId) => (
               <Button
-                key={guideline.id}
+                key={guidelineId}
                 variant="outline"
                 className="w-full justify-start text-left"
-                onClick={() => handleSelect(guideline.id)}
+                onClick={() => handleSelect(guidelineId)}
                 disabled={!canManage || fetcher.state !== "idle"}
               >
-                {guideline.name}
+                {guidelineId}
               </Button>
-            ),
-          )}
+            ))}
         </div>
       </ResponsiveDialogContent>
     </ResponsiveDialog>
