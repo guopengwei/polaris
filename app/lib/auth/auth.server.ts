@@ -1,5 +1,9 @@
 import { env as runtimeEnv } from "cloudflare:workers";
-import { type BetterAuthOptions, betterAuth } from "better-auth";
+import {
+  BetterAuthError,
+  type BetterAuthOptions,
+  betterAuth,
+} from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { createFieldAttribute } from "better-auth/db";
 import { cache } from "react";
@@ -22,14 +26,10 @@ const options = {
     user: {
       create: {
         async before(user) {
-          // Set default role to "patient" if not provided
           if (!user.role) {
-            return {
-              data: {
-                ...user,
-                role: "patient",
-              },
-            };
+            throw new BetterAuthError(
+              "Please sign up and choose a role before signing in.",
+            );
           }
           return { data: user };
         },
