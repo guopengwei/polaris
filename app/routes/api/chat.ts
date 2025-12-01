@@ -5,6 +5,7 @@ import { data } from "react-router";
 import { buildRoleAwareSystemPrompt } from "~/lib/assistant/prompts";
 import { estimateTokenUsage } from "~/lib/assistant/token-estimator";
 import { isPatientRole } from "~/lib/constants/roles";
+import { db } from "~/lib/database/db.server";
 import { env } from "~/lib/env.server";
 import { resolveRequestLanguage } from "~/lib/i18n/server";
 import {
@@ -13,12 +14,12 @@ import {
 } from "~/lib/services/assistant-rate-limit.server";
 import {
   createAssistantMessage,
-  fetchAssistantContext,
   getAssistantSession,
   getAssistantThreadMessages,
   touchAssistantSession,
   updateUsageCounters,
 } from "~/lib/services/assistant-workspace.server";
+import { ensureLatestSnapshot } from "~/lib/services/patient-context.server";
 import { requireUser } from "~/middlewares/auth-guard";
 
 export const maxDuration = 30;
@@ -73,8 +74,8 @@ export async function action({
       return data({ error: "Session not found or archived" }, { status: 404 });
     }
 
-    // Fetch patient context for the AI
-    const context = await fetchAssistantContext(user.id);
+    // Load the latest patient context snapshot (creates if needed)
+    const snapshot = await ensureLatestSnapshot(db, user.id);
 
     // Build system prompt with patient context and language
     const systemPrompt = buildRoleAwareSystemPrompt(
@@ -84,8 +85,10 @@ export async function action({
       language,
     );
 
-    // Add context information to the system prompt
-    const contextPrompt = buildContextPrompt(context);
+    // Use snapshot summary as context (includes docs, biomarkers, timeline, todos, queries)
+    const contextPrompt = snapshot?.summary
+      ? `## Current Patient Context\n\n${snapshot.summary}`
+      : "";
 
     const lastClientMessage = messages[messages.length - 1];
     const userMessageContent = extractTextFromMessage(lastClientMessage).trim();
@@ -202,74 +205,6 @@ export async function action({
     console.error("Chat API error:", error);
     return data({ error: "Failed to process chat request" }, { status: 500 });
   }
-}
-
-function buildContextPrompt(
-  context: ReturnType<typeof fetchAssistantContext> extends Promise<infer T>
-    ? T
-    : never,
-): string {
-  const sections: string[] = [];
-
-  sections.push("## Current Patient Context\n");
-
-  // Documents
-  if (context.documents.length > 0) {
-    sections.push("### Recent Documents:");
-    context.documents.slice(0, 3).forEach((doc) => {
-      sections.push(
-        `- ${doc.title || "Untitled"} (${doc.status}) - uploaded ${doc.uploadedAt}`,
-      );
-    });
-  }
-
-  // Biomarkers
-  if (context.biomarkers.length > 0) {
-    sections.push("\n### Biomarkers:");
-    const flagged = context.biomarkers.filter((b) => b.isFlagged);
-    if (flagged.length > 0) {
-      sections.push("Flagged biomarkers:");
-      flagged.forEach((b) => {
-        sections.push(
-          `- ${b.biomarker}: ${b.value}${b.unit || ""} (flagged) - observed ${b.observedAt}`,
-        );
-      });
-    }
-    sections.push("Recent biomarkers:");
-    context.biomarkers.slice(0, 5).forEach((b) => {
-      if (!b.isFlagged) {
-        sections.push(
-          `- ${b.biomarker}: ${b.value}${b.unit || ""} - observed ${b.observedAt}`,
-        );
-      }
-    });
-  }
-
-  // Timeline
-  if (context.timeline.length > 0) {
-    sections.push("\n### Upcoming Timeline Events:");
-    const now = new Date();
-    const upcoming = context.timeline
-      .filter((e) => new Date(e.eventDate) >= now)
-      .slice(0, 3);
-    upcoming.forEach((event) => {
-      sections.push(
-        `- ${event.title} (${event.eventType}) - ${event.eventDate}`,
-      );
-    });
-  }
-
-  // Self Reports
-  if (context.selfReports.length > 0) {
-    sections.push("\n### Recent Self-Reports:");
-    context.selfReports.slice(0, 3).forEach((report) => {
-      sections.push(
-        `- ${report.category}${report.symptom ? ` - ${report.symptom}` : ""} (${report.severity || "N/A"}) - ${report.recordedAt}${report.notes ? `: ${report.notes}` : ""}`,
-      );
-    });
-  }
-
-  return sections.join("\n");
 }
 
 function extractTextFromMessage(message: UIMessage | undefined) {

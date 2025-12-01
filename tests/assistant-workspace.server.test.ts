@@ -104,24 +104,15 @@ describe("assistant workspace services", () => {
 
   it("generates contextual prompt suggestions for flagged biomarkers", () => {
     const context: AssistantWorkspaceContext = {
-      documents: [],
-      timeline: [],
-      selfReports: [],
-      biomarkers: [
-        {
-          id: "reading-1",
-          biomarker: "WBC",
-          resultType: "numeric",
-          value: 14.2,
-          unit: "k/µL",
-          referenceMin: 4.0,
-          referenceMax: 10.0,
-          isFlagged: true,
-          observedAt: new Date().toISOString(),
-          stringValue: null,
-          documentId: null,
-        },
-      ],
+      summary: [
+        "# Patient Context Snapshot",
+        "Generated at: 2024-03-01T00:00:00.000Z",
+        "",
+        "## Biomarkers",
+        "| Biomarker | Value | Flagged | Observed |",
+        "| --- | --- | --- | --- |",
+        "| WBC | 14.2 k/µL | yes | 2024-03-01 |",
+      ].join("\n"),
     };
 
     const suggestions = generatePromptSuggestions(context, "patient");

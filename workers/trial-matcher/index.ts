@@ -229,56 +229,64 @@ async function loadSnapshotForSingleAssessment(
   db: DrizzleD1Database<typeof schema>,
   message: SingleTrialAssessmentQueueMessage,
 ) {
-  if (message.snapshotId) {
-    const snapshot = await db
-      .select()
-      .from(patientContextSnapshots)
-      .where(eq(patientContextSnapshots.id, message.snapshotId))
-      .limit(1);
-    if (snapshot[0]) {
-      return snapshot[0];
-    }
+  const snapshotFromId = message.snapshotId
+    ? await loadSnapshotById(db, message.patientId, message.snapshotId)
+    : null;
+  if (snapshotFromId) {
+    return snapshotFromId;
   }
 
-  const result = await db
-    .select()
-    .from(patientContextSnapshots)
-    .where(
-      and(
-        eq(patientContextSnapshots.patientId, message.patientId),
-        eq(patientContextSnapshots.inputHash, message.contextHash),
-      ),
-    )
-    .limit(1);
-  return result[0] ?? null;
+  return loadSnapshotByHash(db, message.patientId, message.contextHash);
 }
 
 async function loadSnapshot(
   db: DrizzleD1Database<typeof schema>,
   message: TrialMatchingQueueMessage,
 ) {
-  if (message.snapshotId) {
-    const snapshot = await db
-      .select()
-      .from(patientContextSnapshots)
-      .where(eq(patientContextSnapshots.id, message.snapshotId))
-      .limit(1);
-    if (snapshot[0]) {
-      return snapshot[0];
-    }
+  const snapshotFromId = message.snapshotId
+    ? await loadSnapshotById(db, message.patientId, message.snapshotId)
+    : null;
+  if (snapshotFromId) {
+    return snapshotFromId;
   }
 
-  const result = await db
+  return loadSnapshotByHash(db, message.patientId, message.contextHash);
+}
+
+async function loadSnapshotById(
+  db: DrizzleD1Database<typeof schema>,
+  patientId: string,
+  snapshotId: string,
+) {
+  const [snapshot] = await db
     .select()
     .from(patientContextSnapshots)
     .where(
       and(
-        eq(patientContextSnapshots.patientId, message.patientId),
-        eq(patientContextSnapshots.inputHash, message.contextHash),
+        eq(patientContextSnapshots.id, snapshotId),
+        eq(patientContextSnapshots.patientId, patientId),
       ),
     )
     .limit(1);
-  return result[0] ?? null;
+  return snapshot ?? null;
+}
+
+async function loadSnapshotByHash(
+  db: DrizzleD1Database<typeof schema>,
+  patientId: string,
+  contextHash: string,
+) {
+  const [snapshot] = await db
+    .select()
+    .from(patientContextSnapshots)
+    .where(
+      and(
+        eq(patientContextSnapshots.patientId, patientId),
+        eq(patientContextSnapshots.inputHash, contextHash),
+      ),
+    )
+    .limit(1);
+  return snapshot ?? null;
 }
 
 function createGeminiClient(env: TrialMatcherWorkerEnv): GoogleGenAI {

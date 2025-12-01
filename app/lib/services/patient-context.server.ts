@@ -1,12 +1,16 @@
-import { desc, eq } from "drizzle-orm";
+import { and, desc, eq, isNull } from "drizzle-orm";
 import type { DrizzleD1Database } from "drizzle-orm/d1";
 import { sha256Hex } from "~/lib/crypto/hash";
 import type * as schema from "~/lib/database/schema";
 import {
+  assistantMessages,
   biomarkerResults,
+  deepSearchReports,
   documentInsights,
   patientContextSnapshots,
   patientSelfReports,
+  timelineEvents,
+  todo,
 } from "~/lib/database/schema";
 
 type PolarisDb = DrizzleD1Database<typeof schema>;
@@ -75,11 +79,130 @@ export async function updatePatientContextSnapshot(
   return { hash: context.hash, updated: true };
 }
 
+/**
+ * Ensures the latest snapshot exists for a patient.
+ * - Builds current context and computes hash
+ * - If hash matches existing snapshot, returns it (no regeneration)
+ * - If hash differs or no snapshot exists, creates new snapshot
+ *
+ * All LLM services should call this before processing.
+ */
+export async function ensureLatestSnapshot(
+  db: PolarisDb,
+  patientId: string,
+  options?: {
+    logger?: {
+      info?: (message: string, meta?: Record<string, unknown>) => void;
+    };
+  },
+): Promise<typeof patientContextSnapshots.$inferSelect | null> {
+  const logger = options?.logger;
+
+  // Build current context (includes all data types)
+  const context = await buildPatientContext(db, patientId);
+  if (!context) {
+    logger?.info?.("No patient data available for snapshot", { patientId });
+    return null;
+  }
+
+  // Check if snapshot with this hash already exists
+  const existing = await db
+    .select()
+    .from(patientContextSnapshots)
+    .where(
+      and(
+        eq(patientContextSnapshots.patientId, patientId),
+        eq(patientContextSnapshots.inputHash, context.hash),
+      ),
+    )
+    .limit(1);
+
+  if (existing.length > 0 && existing[0]) {
+    // Update lastAccessedAt and return existing
+    const now = new Date();
+    const existingSnapshot = existing[0];
+    await db
+      .update(patientContextSnapshots)
+      .set({ lastAccessedAt: now })
+      .where(eq(patientContextSnapshots.id, existingSnapshot.id));
+
+    logger?.info?.("Using existing snapshot (hash unchanged)", {
+      patientId,
+      hash: context.hash,
+    });
+    return { ...existingSnapshot, lastAccessedAt: now };
+  }
+
+  // Hash changed or no snapshot exists - create new one
+  const now = new Date();
+  const snapshotId = crypto.randomUUID();
+
+  await db
+    .insert(patientContextSnapshots)
+    .values({
+      id: snapshotId,
+      patientId,
+      snapshotLevel: "patient",
+      summary: context.summary,
+      documentIds: JSON.stringify(context.documentIds),
+      documentCount: context.documentIds.length,
+      inputHash: context.hash,
+      metadata: null,
+      tokenCount: null,
+      generatedAt: now,
+      lastAccessedAt: now,
+      createdAt: now,
+    })
+    .onConflictDoUpdate({
+      target: [
+        patientContextSnapshots.patientId,
+        patientContextSnapshots.snapshotLevel,
+        patientContextSnapshots.inputHash,
+      ],
+      set: {
+        summary: context.summary,
+        documentIds: JSON.stringify(context.documentIds),
+        documentCount: context.documentIds.length,
+        lastAccessedAt: now,
+        generatedAt: now,
+      },
+    });
+
+  logger?.info?.("Created new snapshot (content changed)", {
+    patientId,
+    hash: context.hash,
+    documentCount: context.documentIds.length,
+  });
+
+  // Fetch and return the created/updated snapshot
+  const [snapshot] = await db
+    .select()
+    .from(patientContextSnapshots)
+    .where(
+      and(
+        eq(patientContextSnapshots.patientId, patientId),
+        eq(patientContextSnapshots.inputHash, context.hash),
+      ),
+    )
+    .limit(1);
+
+  return snapshot ?? null;
+}
+
 async function buildPatientContext(
   db: PolarisDb,
   patientId: string,
 ): Promise<ContextSnapshot | null> {
-  const [insights, reports, biomarkers] = await Promise.all([
+  const [
+    insights,
+    reports,
+    biomarkers,
+    events,
+    todos,
+    chatQueries,
+    searchQueries,
+  ] = await Promise.all([
+    // Document insights (25 most recent)
     db
       .select({
         documentId: documentInsights.documentId,
@@ -90,6 +213,7 @@ async function buildPatientContext(
       .where(eq(documentInsights.patientId, patientId))
       .orderBy(desc(documentInsights.updatedAt))
       .limit(25),
+    // Self-reports (25 most recent)
     db
       .select({
         recordedAt: patientSelfReports.recordedAt,
@@ -102,6 +226,7 @@ async function buildPatientContext(
       .where(eq(patientSelfReports.patientId, patientId))
       .orderBy(desc(patientSelfReports.recordedAt))
       .limit(25),
+    // Biomarkers (12 most recent) - includes both extracted and user-added
     db.query.biomarkerResults.findMany({
       where: eq(biomarkerResults.patientId, patientId),
       orderBy: (result, { desc: orderDesc }) => [
@@ -110,56 +235,105 @@ async function buildPatientContext(
       ],
       limit: 12,
     }),
+    // Timeline events (25 most recent)
+    db
+      .select({
+        eventType: timelineEvents.eventType,
+        eventDate: timelineEvents.eventDate,
+        title: timelineEvents.title,
+        description: timelineEvents.description,
+      })
+      .from(timelineEvents)
+      .where(eq(timelineEvents.patientId, patientId))
+      .orderBy(desc(timelineEvents.eventDate))
+      .limit(25),
+    // Todos (25 most recent, not deleted, includes completed)
+    db
+      .select({
+        title: todo.title,
+        category: todo.category,
+        priority: todo.priority,
+        dueDate: todo.dueDate,
+        completed: todo.completed,
+      })
+      .from(todo)
+      .where(and(eq(todo.patientId, patientId), isNull(todo.deletedAt)))
+      .orderBy(desc(todo.updatedAt))
+      .limit(25),
+    // Chat queries from assistant (25 most recent user messages)
+    db
+      .select({
+        content: assistantMessages.content,
+        createdAt: assistantMessages.createdAt,
+      })
+      .from(assistantMessages)
+      .where(
+        and(
+          eq(assistantMessages.patientId, patientId),
+          eq(assistantMessages.role, "user"),
+        ),
+      )
+      .orderBy(desc(assistantMessages.createdAt))
+      .limit(25),
+    // Deep search queries (10 most recent)
+    db
+      .select({
+        userQuery: deepSearchReports.userQuery,
+        createdAt: deepSearchReports.createdAt,
+      })
+      .from(deepSearchReports)
+      .where(eq(deepSearchReports.patientId, patientId))
+      .orderBy(desc(deepSearchReports.createdAt))
+      .limit(10),
   ]);
 
-  const summaryParts: string[] = [];
+  const summarySections: string[] = [
+    "# Patient Context Snapshot",
+    `Generated at: ${new Date().toISOString()}`,
+    "",
+  ];
   const documentIds: string[] = [];
+  let hasContent = false;
 
-  insights.forEach((insight: (typeof insights)[number], index: number) => {
-    if (!insight.summary) return;
-    summaryParts.push(
-      `Document ${index + 1}: ${insight.summary.replace(/\s+/g, " ").trim()}`,
-    );
-    documentIds.push(insight.documentId);
-  });
+  const appendSection = (section: string[] | null | undefined) => {
+    if (section && section.length > 0) {
+      summarySections.push(...section);
+      hasContent = true;
+    }
+  };
 
-  if (reports.length > 0) {
-    summaryParts.push("\nRecent self-reports:");
-    reports.forEach((report: (typeof reports)[number]) => {
-      const time =
-        typeof report.recordedAt === "string"
-          ? report.recordedAt
-          : report.recordedAt
-            ? new Date(report.recordedAt).toISOString()
-            : "unknown date";
-      const body = [
-        report.category ?? "symptom",
-        report.symptom ?? "",
-        report.severity ? `severity ${report.severity}` : "",
-        report.notes ?? "",
-      ]
-        .filter(Boolean)
-        .join(" - ");
-      summaryParts.push(`- ${time}: ${body}`);
-    });
-  }
+  appendSection(buildDocumentSummarySection(insights, documentIds));
+  appendSection(buildSelfReportSection(reports));
+  appendSection(buildBiomarkerSection(biomarkers));
+  appendSection(buildTimelineSection(events));
+  appendSection(buildTodoSection(todos));
 
-  if (biomarkers.length > 0) {
-    summaryParts.push("\nRecent biomarkers and molecular findings:");
-    biomarkers.forEach((biomarker) => {
-      const value = describeBiomarkerValue(biomarker);
-      const flag = biomarker.isFlagged ? " (flagged)" : "";
-      summaryParts.push(
-        `- ${biomarker.biomarker}: ${value}${flag} recorded ${formatObservedDate(biomarker.observedAt)}`,
-      );
-    });
-  }
+  const allQueries = [
+    ...chatQueries.map((q) => ({
+      query: q.content,
+      date: q.createdAt,
+      source: "chat" as const,
+    })),
+    ...searchQueries.map((q) => ({
+      query: q.userQuery,
+      date: q.createdAt,
+      source: "search" as const,
+    })),
+  ]
+    .sort((a, b) => {
+      const aTime = a.date instanceof Date ? a.date.getTime() : 0;
+      const bTime = b.date instanceof Date ? b.date.getTime() : 0;
+      return bTime - aTime;
+    })
+    .slice(0, 20);
 
-  if (summaryParts.length === 0) {
+  appendSection(buildQuestionSection(allQueries));
+
+  if (!hasContent) {
     return null;
   }
 
-  const summary = summaryParts.join("\n").slice(0, 18_000);
+  const summary = summarySections.join("\n").trim().slice(0, 18_000);
   const hash = await sha256Hex(summary);
   return { summary, documentIds, hash };
 }
@@ -227,4 +401,216 @@ function formatObservedDate(value: string | null): string {
     return value;
   }
   return new Date(parsed).toISOString().slice(0, 10);
+}
+
+function buildDocumentSummarySection(
+  insights: Array<{
+    documentId: string;
+    summary: string | null;
+    updatedAt: Date | string | number | null;
+  }>,
+  documentIds: string[],
+): string[] | null {
+  const lines: string[] = [];
+  insights.forEach((insight, index) => {
+    if (!insight.summary) return;
+    const normalizedSummary = truncateForSnapshot(
+      sanitizeMarkdownText(insight.summary),
+      600,
+    );
+    const updatedAt = formatSnapshotDate(insight.updatedAt);
+    const metadata = updatedAt ? ` _(updated ${updatedAt})_` : "";
+    lines.push(`${index + 1}. ${normalizedSummary}${metadata}`);
+    documentIds.push(insight.documentId);
+  });
+  if (lines.length === 0) {
+    return null;
+  }
+  return ["## Document Summaries", ...lines, ""];
+}
+
+function buildSelfReportSection(
+  reports: Array<{
+    recordedAt: Date | string | null;
+    category: string | null;
+    symptom: string | null;
+    severity: string | null;
+    notes: string | null;
+  }>,
+): string[] | null {
+  if (reports.length === 0) {
+    return null;
+  }
+  const rows = reports.map((report) => [
+    formatSnapshotDate(report.recordedAt) ?? "unknown",
+    sanitizeMarkdownText(report.category ?? "symptom"),
+    sanitizeMarkdownText(report.symptom),
+    sanitizeMarkdownText(report.severity),
+    truncateForSnapshot(sanitizeMarkdownText(report.notes)),
+  ]);
+  return [
+    "## Self Reports",
+    ...buildMarkdownTable(
+      ["Date", "Category", "Symptom", "Severity", "Notes"],
+      rows,
+    ),
+    "",
+  ];
+}
+
+function buildBiomarkerSection(
+  biomarkers: (typeof biomarkerResults.$inferSelect)[],
+): string[] | null {
+  if (biomarkers.length === 0) {
+    return null;
+  }
+  const rows = biomarkers.map((biomarker) => [
+    sanitizeMarkdownText(biomarker.biomarker ?? "Unknown biomarker"),
+    sanitizeMarkdownText(describeBiomarkerValue(biomarker)),
+    biomarker.isFlagged ? "yes" : "no",
+    formatObservedDate(biomarker.observedAt),
+  ]);
+  return [
+    "## Biomarkers",
+    ...buildMarkdownTable(["Biomarker", "Value", "Flagged", "Observed"], rows),
+    "",
+  ];
+}
+
+function buildTimelineSection(
+  events: Array<{
+    eventType: string | null;
+    eventDate: string | null;
+    title: string | null;
+    description: string | null;
+  }>,
+): string[] | null {
+  if (events.length === 0) {
+    return null;
+  }
+  const rows = events.map((event) => [
+    formatSnapshotDate(event.eventDate) ?? "unknown",
+    sanitizeMarkdownText(event.eventType ?? "event"),
+    sanitizeMarkdownText(event.title ?? "Untitled event"),
+    truncateForSnapshot(sanitizeMarkdownText(event.description)),
+  ]);
+  return [
+    "## Timeline",
+    ...buildMarkdownTable(["Date", "Type", "Title", "Description"], rows),
+    "",
+  ];
+}
+
+function buildTodoSection(
+  todos: Array<{
+    title: string | null;
+    category: string | null;
+    priority: string | null;
+    dueDate: Date | string | null;
+    completed: number | boolean | null;
+  }>,
+): string[] | null {
+  if (todos.length === 0) {
+    return null;
+  }
+  const rows = todos.map((task) => [
+    task.completed ? "done" : "open",
+    sanitizeMarkdownText(task.category ?? "other"),
+    sanitizeMarkdownText(task.priority ?? "normal"),
+    sanitizeMarkdownText(task.title ?? "Untitled task"),
+    formatSnapshotDate(task.dueDate) ?? "—",
+  ]);
+  return [
+    "## Care Tasks",
+    ...buildMarkdownTable(
+      ["Status", "Category", "Priority", "Title", "Due"],
+      rows,
+    ),
+    "",
+  ];
+}
+
+function buildQuestionSection(
+  entries: Array<{
+    query: string;
+    date: Date | string | null;
+    source: "chat" | "search";
+  }>,
+): string[] | null {
+  if (entries.length === 0) {
+    return null;
+  }
+  const lines = ["## Patient Questions"];
+  entries.forEach((entry) => {
+    const when = formatSnapshotDate(entry.date) ?? "recent";
+    const label = entry.source === "chat" ? "assistant-chat" : "deep-search";
+    lines.push(
+      `- **${label}** (${when}): ${truncateForSnapshot(entry.query, 200)}`,
+    );
+  });
+  lines.push("");
+  return lines;
+}
+
+function buildMarkdownTable(headers: string[], rows: string[][]): string[] {
+  if (rows.length === 0) {
+    return [];
+  }
+  const normalizedHeaders = headers.map((header) =>
+    sanitizeMarkdownText(header),
+  );
+  const tableLines = [
+    `| ${normalizedHeaders.join(" | ")} |`,
+    `| ${normalizedHeaders.map(() => "---").join(" | ")} |`,
+  ];
+  rows.forEach((row) => {
+    const normalizedRow = row.map(
+      (cell) => sanitizeMarkdownText(cell ?? "") || "—",
+    );
+    tableLines.push(`| ${normalizedRow.join(" | ")} |`);
+  });
+  return tableLines;
+}
+
+function sanitizeMarkdownText(value: string | null | undefined): string {
+  if (!value) {
+    return "";
+  }
+  return value
+    .replace(/\r?\n/g, " ")
+    .replace(/\|/g, "/")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function formatSnapshotDate(
+  value: Date | string | number | null,
+): string | null {
+  if (value == null) {
+    return null;
+  }
+  const date =
+    value instanceof Date
+      ? value
+      : typeof value === "number"
+        ? new Date(value)
+        : new Date(String(value));
+  if (Number.isNaN(date.getTime())) {
+    if (typeof value === "string" && value.trim().length > 0) {
+      return value.trim();
+    }
+    return null;
+  }
+  return date.toISOString().slice(0, 10);
+}
+
+function truncateForSnapshot(
+  value: string | null | undefined,
+  max = 180,
+): string {
+  const text = sanitizeMarkdownText(value ?? "");
+  if (text.length <= max) {
+    return text;
+  }
+  return `${text.slice(0, max - 3)}...`;
 }
