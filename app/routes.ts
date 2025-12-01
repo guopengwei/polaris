@@ -28,6 +28,14 @@ export default [
           [
             index("routes/dashboard/support.$patientId/summary.tsx"),
             route(
+              "timeline",
+              "routes/dashboard/support.$patientId/timeline.tsx",
+            ),
+            route(
+              "biomarkers",
+              "routes/dashboard/support.$patientId/biomarkers.tsx",
+            ),
+            route(
               "documents",
               "routes/dashboard/support.$patientId/documents.tsx",
               [
@@ -42,7 +50,32 @@ export default [
               "routes/dashboard/support.$patientId/messages.tsx",
             ),
             route("tasks", "routes/dashboard/support.$patientId/tasks.tsx"),
+            route(
+              "guidelines",
+              "routes/dashboard/support.$patientId/guidelines.tsx",
+            ),
+            route("trials", "routes/dashboard/support.$patientId/trials.tsx"),
+            route(
+              "second-opinion",
+              "routes/dashboard/support.$patientId/second-opinion.tsx",
+            ),
+            route(
+              "deep-search",
+              "routes/dashboard/support.$patientId/deep-search.tsx",
+            ),
+            route(
+              "assistant",
+              "routes/dashboard/support.$patientId/assistant.tsx",
+            ),
+            route(
+              "self-reports",
+              "routes/dashboard/support.$patientId/self-reports.tsx",
+            ),
             route("access", "routes/dashboard/support.$patientId/access.tsx"),
+            route(
+              "marketplace",
+              "routes/dashboard/support.$patientId/marketplace.tsx",
+            ),
           ],
         ),
         route("documents", "routes/dashboard/documents/index.tsx"),
