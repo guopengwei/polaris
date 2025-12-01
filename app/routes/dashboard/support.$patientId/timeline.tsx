@@ -1,0 +1,380 @@
+import { format, parseISO } from "date-fns";
+import { CalendarIcon, DownloadIcon, PrinterIcon } from "lucide-react";
+import { Suspense, useId, useMemo, useState } from "react";
+import type { LoaderFunctionArgs } from "react-router";
+import { Await, data, useLoaderData } from "react-router";
+
+import { Alert, AlertDescription, AlertTitle } from "~/components/ui/alert";
+import { Button } from "~/components/ui/button";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "~/components/ui/card";
+import { Label } from "~/components/ui/label";
+import { PullToRefresh } from "~/components/ui/pull-to-refresh";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "~/components/ui/select";
+import { Skeleton } from "~/components/ui/skeleton";
+import {
+  type TimelineEvent,
+  TimelineVisualization,
+} from "~/components/ui/timeline-visualization";
+import { logWorkspaceView } from "~/lib/services/audit-log.server";
+import {
+  getPatientTimeline,
+  type PatientTimelineEvent,
+} from "~/lib/services/patient-dashboard.server";
+import { ensureFeatureAccess } from "~/lib/services/support-workspace-features.server";
+
+type LoaderData = {
+  timelinePromise: Promise<PatientTimelineEvent[]>;
+  canManage: boolean;
+  patientName: string;
+};
+
+export async function loader({ request, params }: LoaderFunctionArgs) {
+  const patientId = params.patientId;
+  if (!patientId) {
+    throw new Response("Patient ID is required", { status: 400 });
+  }
+
+  const context = await ensureFeatureAccess({
+    request,
+    patientId,
+    feature: "timeline",
+    requireManage: false,
+  });
+
+  // Log workspace view
+  await logWorkspaceView({
+    actorId: context.user.id,
+    patientId,
+    tab: "timeline",
+  });
+
+  return data<LoaderData>({
+    timelinePromise: getPatientTimeline(patientId, { limit: 120 }),
+    canManage: context.canManage,
+    patientName: params.patientId ?? "Patient",
+  });
+}
+
+export default function SupportPatientTimelineRoute() {
+  const { timelinePromise, canManage } = useLoaderData<typeof loader>();
+
+  return (
+    <PullToRefresh>
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2 text-xl">
+            <CalendarIcon className="size-5" /> Patient Health Timeline
+          </CardTitle>
+          <CardDescription>
+            View the patient's health events and milestones over time.
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          {!canManage && (
+            <Alert>
+              <AlertTitle>View Only Access</AlertTitle>
+              <AlertDescription>
+                You have read-only access to this patient's timeline. You cannot
+                add or modify timeline events.
+              </AlertDescription>
+            </Alert>
+          )}
+          <Suspense fallback={<TimelineSkeleton />}>
+            <Await resolve={timelinePromise}>
+              {(events: PatientTimelineEvent[]) => (
+                <TimelineView events={events} />
+              )}
+            </Await>
+          </Suspense>
+        </CardContent>
+      </Card>
+    </PullToRefresh>
+  );
+}
+
+const TIMELINE_VIEW_TYPES = [
+  "milestone",
+  "document",
+  "biomarker",
+  "appointment",
+  "treatment",
+  "alert",
+  "medication",
+  "diagnosis",
+  "test",
+  "scan",
+  "consultation",
+  "surgery",
+] as const;
+
+const TIMELINE_VIEW_TYPE_SET = new Set<string>(TIMELINE_VIEW_TYPES);
+
+function resolveTimelineEventType(
+  value?: string | null,
+): TimelineEvent["type"] {
+  const normalized = value?.toLowerCase();
+  if (normalized && TIMELINE_VIEW_TYPE_SET.has(normalized)) {
+    return normalized as TimelineEvent["type"];
+  }
+  return "document";
+}
+
+// Helper function to convert PatientTimelineEvent to TimelineEvent format
+function convertToTimelineEvent(event: PatientTimelineEvent): TimelineEvent {
+  return {
+    id: event.id,
+    date: event.eventDate,
+    title: event.title,
+    description: event.description,
+    type: resolveTimelineEventType(event.eventType),
+    status: "completed",
+    metadata: {
+      documentId: event.documentId || undefined,
+    },
+  };
+}
+
+function TimelineView({ events }: { events: PatientTimelineEvent[] }) {
+  const filterSelectId = useId();
+  const [eventType, setEventType] = useState<string>("all");
+  const [viewMode, setViewMode] = useState<"classic" | "enhanced">("classic");
+
+  const eventTypes = useMemo(() => {
+    const set = new Set(events.map((event) => event.eventType));
+    return Array.from(set).sort((a, b) => a.localeCompare(b));
+  }, [events]);
+
+  const filteredEvents = useMemo(() => {
+    if (eventType === "all") return events;
+    return events.filter((event) => event.eventType === eventType);
+  }, [eventType, events]);
+
+  const groupedEvents = useMemo(
+    () => groupTimelineEvents(filteredEvents, "Unscheduled"),
+    [filteredEvents],
+  );
+
+  const exportCsv = () => {
+    if (typeof window === "undefined") return;
+    const csv = buildTimelineCsv(filteredEvents);
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `polaris-timeline-${new Date()
+      .toISOString()
+      .slice(0, 10)}.csv`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+  };
+
+  const handlePrint = () => {
+    if (typeof window === "undefined") return;
+    window.print();
+  };
+
+  // Convert events for enhanced view
+  const enhancedEvents = useMemo(
+    () => filteredEvents.map(convertToTimelineEvent),
+    [filteredEvents],
+  );
+
+  return (
+    <div className="space-y-6">
+      <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between lg:gap-4">
+        <div className="flex flex-wrap items-center gap-2 md:gap-3">
+          <div className="flex items-center gap-2">
+            <Label htmlFor={filterSelectId} className="whitespace-nowrap">
+              Event Type:
+            </Label>
+            <Select value={eventType} onValueChange={setEventType}>
+              <SelectTrigger id={filterSelectId} className="w-[180px]">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">All Events</SelectItem>
+                {eventTypes.map((type) => (
+                  <SelectItem key={type} value={type}>
+                    {type}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+          <div className="flex items-center gap-2">
+            <Label htmlFor="view-mode" className="whitespace-nowrap">
+              View:
+            </Label>
+            <Select
+              value={viewMode}
+              onValueChange={(v) => setViewMode(v as "classic" | "enhanced")}
+            >
+              <SelectTrigger id="view-mode" className="w-[140px]">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="classic">Classic</SelectItem>
+                <SelectItem value="enhanced">Enhanced</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <Button variant="outline" size="sm" onClick={exportCsv}>
+            <DownloadIcon className="mr-2 size-4" />
+            Export CSV
+          </Button>
+          <Button variant="outline" size="sm" onClick={handlePrint}>
+            <PrinterIcon className="mr-2 size-4" />
+            Print
+          </Button>
+        </div>
+      </div>
+
+      {viewMode === "enhanced" && enhancedEvents.length > 0 && (
+        <TimelineVisualization events={enhancedEvents} />
+      )}
+
+      {viewMode === "classic" && (
+        <div className="space-y-4">
+          {groupedEvents.length === 0 && (
+            <p className="text-center text-muted-foreground">
+              No timeline events found for this patient.
+            </p>
+          )}
+          {groupedEvents.map(({ period, events: periodEvents }) => (
+            <div key={period} className="space-y-3">
+              <h3 className="font-semibold text-foreground/90 text-lg">
+                {period}
+              </h3>
+              <div className="space-y-2">
+                {periodEvents.map((event) => (
+                  <Card key={event.id} className="border-l-4 border-l-primary">
+                    <CardHeader className="pb-3">
+                      <div className="flex items-start justify-between gap-2">
+                        <CardTitle className="text-base">
+                          {event.title}
+                        </CardTitle>
+                        <time className="text-muted-foreground text-xs">
+                          {format(parseISO(event.eventDate), "MMM d, yyyy")}
+                        </time>
+                      </div>
+                      {event.description && (
+                        <CardDescription className="text-sm">
+                          {event.description}
+                        </CardDescription>
+                      )}
+                    </CardHeader>
+                  </Card>
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function TimelineSkeleton() {
+  return (
+    <div className="space-y-4">
+      {[1, 2, 3].map((i) => (
+        <div key={i} className="space-y-3">
+          <Skeleton className="h-7 w-32" />
+          <div className="space-y-2">
+            <Skeleton className="h-24 w-full" />
+            <Skeleton className="h-24 w-full" />
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+type GroupedTimelineEvent = {
+  period: string;
+  events: PatientTimelineEvent[];
+};
+
+function groupTimelineEvents(
+  events: PatientTimelineEvent[],
+  unscheduledLabel: string,
+): GroupedTimelineEvent[] {
+  const groupedMap = new Map<string, PatientTimelineEvent[]>();
+
+  for (const event of events) {
+    try {
+      const date = parseISO(event.eventDate);
+      const period = format(date, "MMMM yyyy");
+      const existing = groupedMap.get(period) || [];
+      existing.push(event);
+      groupedMap.set(period, existing);
+    } catch {
+      const existing = groupedMap.get(unscheduledLabel) || [];
+      existing.push(event);
+      groupedMap.set(unscheduledLabel, existing);
+    }
+  }
+
+  const grouped: GroupedTimelineEvent[] = [];
+  for (const [period, periodEvents] of groupedMap.entries()) {
+    grouped.push({ period, events: periodEvents });
+  }
+
+  // Sort by most recent first (excluding unscheduled)
+  grouped.sort((a, b) => {
+    if (a.period === unscheduledLabel) return 1;
+    if (b.period === unscheduledLabel) return -1;
+    try {
+      const firstA = a.events[0];
+      const firstB = b.events[0];
+      if (!firstA || !firstB) return 0;
+      const dateA = parseISO(firstA.eventDate);
+      const dateB = parseISO(firstB.eventDate);
+      return dateB.getTime() - dateA.getTime();
+    } catch {
+      return 0;
+    }
+  });
+
+  return grouped;
+}
+
+function sanitizeCsvCell(value: string | null | undefined): string {
+  const stringValue = (value ?? "").toString();
+  const guardedValue = /^[=+\-@]/.test(stringValue)
+    ? `\t${stringValue}`
+    : stringValue;
+  const escaped = guardedValue.replace(/"/g, '""');
+  return `"${escaped}"`;
+}
+
+function buildTimelineCsv(events: PatientTimelineEvent[]): string {
+  const headers = ["Date", "Event Type", "Title", "Description"];
+  const rows = events.map((event) => [
+    event.eventDate,
+    event.eventType,
+    event.title,
+    event.description || "",
+  ]);
+
+  return [
+    headers.join(","),
+    ...rows.map((row) => row.map((cell) => sanitizeCsvCell(cell)).join(",")),
+  ].join("\n");
+}

@@ -42,6 +42,14 @@ const TAB_LABELS: Record<PatientWorkspaceTab, string> = {
   tasks: "Tasks",
   access: "Access",
   marketplace: "Marketplace",
+  guidelines: "Guidelines",
+  trials: "Trials",
+  biomarkers: "Biomarkers",
+  timeline: "Timeline",
+  assistant: "Assistant",
+  "self-reports": "Self Reports",
+  "deep-search": "Deep Search",
+  "second-opinion": "Second Opinion",
 };
 
 const TAB_SEGMENTS: Record<PatientWorkspaceTab, string | null> = {
@@ -51,6 +59,14 @@ const TAB_SEGMENTS: Record<PatientWorkspaceTab, string | null> = {
   tasks: "tasks",
   access: "access",
   marketplace: "marketplace",
+  guidelines: "guidelines",
+  trials: "trials",
+  biomarkers: "biomarkers",
+  timeline: "timeline",
+  assistant: "assistant",
+  "self-reports": "self-reports",
+  "deep-search": "deep-search",
+  "second-opinion": "second-opinion",
 };
 
 export const meta: MetaFunction<typeof loader> = ({ data }) => {
@@ -96,9 +112,17 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
     },
     tabs: [
       "summary",
+      "timeline",
+      "biomarkers",
       "documents",
       "messages",
       "tasks",
+      "guidelines",
+      "trials",
+      "second-opinion",
+      "deep-search",
+      "assistant",
+      "self-reports",
       "marketplace",
       "access",
     ],

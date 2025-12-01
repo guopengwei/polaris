@@ -170,7 +170,7 @@ function PatientCard({
     } else if (fetcher.data.error) {
       toast.error(fetcher.data.error);
     }
-  }, [fetcher.data, fetcher.state]);
+  }, [fetcher.data, fetcher.state, revalidator.revalidate]);
 
   return (
     <div className="rounded-xl border border-border/60 bg-muted/20 p-4">

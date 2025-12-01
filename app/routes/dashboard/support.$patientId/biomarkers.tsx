@@ -1,0 +1,561 @@
+import {
+  getFormProps,
+  getInputProps,
+  type SubmissionResult,
+  useForm,
+} from "@conform-to/react";
+import { getZodConstraint, parseWithZod } from "@conform-to/zod";
+import { formatDistanceToNowStrict, parseISO } from "date-fns";
+import { ActivityIcon, AlertTriangleIcon, PlusIcon } from "lucide-react";
+import { Suspense, useEffect, useMemo, useState } from "react";
+import type { ActionFunctionArgs, LoaderFunctionArgs } from "react-router";
+import {
+  Await,
+  data,
+  useFetcher,
+  useLoaderData,
+  useRevalidator,
+} from "react-router";
+import { toast } from "sonner";
+
+import { BiomarkerHistoryChart } from "~/components/charts/biomarker-history-chart";
+import { ErrorList, LoadingButton } from "~/components/forms";
+import { Alert, AlertDescription, AlertTitle } from "~/components/ui/alert";
+import { Badge } from "~/components/ui/badge";
+import { Button } from "~/components/ui/button";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "~/components/ui/card";
+import { CardField, ResponsiveCard } from "~/components/ui/data-table";
+import { Input } from "~/components/ui/input";
+import { Label } from "~/components/ui/label";
+import { PullToRefresh } from "~/components/ui/pull-to-refresh";
+import {
+  ResponsiveDialog,
+  ResponsiveDialogClose,
+  ResponsiveDialogContent,
+  ResponsiveDialogDescription,
+  ResponsiveDialogFooter,
+  ResponsiveDialogHeader,
+  ResponsiveDialogTitle,
+  ResponsiveDialogTrigger,
+} from "~/components/ui/responsive-dialog";
+import { ScrollToTop } from "~/components/ui/scroll-to-top";
+import { Skeleton } from "~/components/ui/skeleton";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "~/components/ui/table";
+import {
+  getBiomarkerDescription,
+  isTrendableBiomarker,
+} from "~/lib/clinical/biomarkers";
+import { composeBiomarkerSummary } from "~/lib/patient-insights/summaries";
+import { logWorkspaceView } from "~/lib/services/audit-log.server";
+import {
+  createBiomarkerReading,
+  getPatientBiomarkers,
+  type PatientBiomarkerReading,
+} from "~/lib/services/patient-dashboard.server";
+import {
+  ensureFeatureAccess,
+  withAuditLog,
+} from "~/lib/services/support-workspace-features.server";
+import { biomarkerEntrySchema } from "~/lib/validations/patient-insights";
+
+type BiomarkerSubmissionResult = SubmissionResult<string[]>;
+
+type BiomarkerActionResponse = {
+  status: "success" | "error";
+  message: string;
+  submission?: BiomarkerSubmissionResult;
+};
+
+type LoaderData = {
+  biomarkersPromise: Promise<PatientBiomarkerReading[]>;
+  canManage: boolean;
+};
+
+export async function loader({ request, params }: LoaderFunctionArgs) {
+  const patientId = params.patientId;
+  if (!patientId) {
+    throw new Response("Patient ID is required", { status: 400 });
+  }
+
+  const context = await ensureFeatureAccess({
+    request,
+    patientId,
+    feature: "biomarkers",
+    requireManage: false,
+  });
+
+  // Log workspace view
+  await logWorkspaceView({
+    actorId: context.user.id,
+    patientId,
+    tab: "biomarkers",
+  });
+
+  return data<LoaderData>({
+    biomarkersPromise: getPatientBiomarkers(patientId, { limit: 200 }),
+    canManage: context.canManage,
+  });
+}
+
+export async function action({ request, params }: ActionFunctionArgs) {
+  const patientId = params.patientId;
+  if (!patientId) {
+    throw new Response("Patient ID is required", { status: 400 });
+  }
+
+  const context = await ensureFeatureAccess({
+    request,
+    patientId,
+    feature: "biomarkers",
+    requireManage: true, // Must have manage permission to create biomarkers
+  });
+
+  const formData = await request.formData();
+  const submission = parseWithZod(formData, { schema: biomarkerEntrySchema });
+
+  if (submission.status !== "success") {
+    return data<BiomarkerActionResponse>(
+      {
+        status: "error",
+        message: "",
+        submission: submission.reply(),
+      },
+      { status: 400 },
+    );
+  }
+
+  try {
+    const entry = submission.value;
+
+    await withAuditLog(
+      {
+        context,
+        action: "create_biomarker",
+        resourceType: "biomarker",
+        metadata: { biomarker: entry.biomarker },
+      },
+      async () => {
+        await createBiomarkerReading({
+          patientId,
+          biomarker: entry.biomarker,
+          value: entry.value,
+          unit: entry.unit,
+          referenceMin: entry.referenceMin,
+          referenceMax: entry.referenceMax,
+          observedAt: entry.observedAt,
+        });
+      },
+    );
+
+    return data<BiomarkerActionResponse>(
+      {
+        status: "success",
+        message: "Biomarker reading added successfully",
+        submission: submission.reply({ resetForm: true }),
+      },
+      { status: 200 },
+    );
+  } catch (error) {
+    console.error("Biomarker entry error", error);
+    return data<BiomarkerActionResponse>(
+      {
+        status: "error",
+        message:
+          error instanceof Error ? error.message : "Failed to add biomarker",
+        submission: submission.reply(),
+      },
+      { status: 500 },
+    );
+  }
+}
+
+export default function SupportPatientBiomarkersRoute() {
+  const { biomarkersPromise, canManage } = useLoaderData<typeof loader>();
+
+  return (
+    <PullToRefresh>
+      <Card>
+        <CardHeader>
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between sm:gap-6">
+            <div className="space-y-2">
+              <CardTitle className="flex items-center gap-2 text-xl">
+                <ActivityIcon className="size-5" /> Patient Biomarkers
+              </CardTitle>
+              <CardDescription>
+                Track and monitor the patient's lab results and biomarkers over
+                time.
+              </CardDescription>
+            </div>
+            {canManage && <BiomarkerEntryDialog />}
+          </div>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          {!canManage && (
+            <Alert>
+              <AlertTitle>View Only Access</AlertTitle>
+              <AlertDescription>
+                You have read-only access to this patient's biomarkers. You
+                cannot add new readings.
+              </AlertDescription>
+            </Alert>
+          )}
+          <Suspense fallback={<BiomarkerSkeleton />}>
+            <Await resolve={biomarkersPromise}>
+              {(readings: PatientBiomarkerReading[]) => (
+                <BiomarkersView readings={readings} />
+              )}
+            </Await>
+          </Suspense>
+        </CardContent>
+      </Card>
+      <ScrollToTop />
+    </PullToRefresh>
+  );
+}
+
+function BiomarkersView({ readings }: { readings: PatientBiomarkerReading[] }) {
+  const summary = useMemo(() => composeBiomarkerSummary(readings), [readings]);
+
+  const meta = useMemo(() => {
+    return [
+      {
+        label:
+          summary.trackedCount === 1
+            ? "Tracked Biomarker"
+            : "Tracked Biomarkers",
+        value: String(summary.trackedCount),
+      },
+      {
+        label: summary.flaggedCount === 1 ? "Flagged Value" : "Flagged Values",
+        value: String(summary.flaggedCount),
+      },
+    ];
+  }, [summary]);
+
+  if (readings.length === 0) {
+    return (
+      <div className="text-center text-muted-foreground">
+        No biomarker readings found for this patient.
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-6">
+      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+        {meta.map((item) => (
+          <ResponsiveCard key={item.label}>
+            <CardField label={item.label} value={item.value} />
+          </ResponsiveCard>
+        ))}
+      </div>
+
+      <div className="space-y-3">
+        <h3 className="font-semibold text-lg">Recent Readings</h3>
+        <BiomarkerReadingsTable readings={readings.slice(0, 20)} />
+      </div>
+
+      <div className="space-y-3">
+        <h3 className="font-semibold text-lg">Trends</h3>
+        <BiomarkerTrendsGrid readings={readings} />
+      </div>
+    </div>
+  );
+}
+
+function BiomarkerReadingsTable({
+  readings,
+}: {
+  readings: PatientBiomarkerReading[];
+}) {
+  if (readings.length === 0) {
+    return <div className="text-muted-foreground">No readings available.</div>;
+  }
+
+  return (
+    <div className="rounded-md border">
+      <Table>
+        <TableHeader>
+          <TableRow>
+            <TableHead>Biomarker</TableHead>
+            <TableHead>Value</TableHead>
+            <TableHead>Reference Range</TableHead>
+            <TableHead>Date</TableHead>
+            <TableHead>Status</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {readings.map((reading) => {
+            const isFlagged =
+              (reading.referenceMin !== null &&
+                reading.value !== null &&
+                reading.value < reading.referenceMin) ||
+              (reading.referenceMax !== null &&
+                reading.value !== null &&
+                reading.value > reading.referenceMax);
+
+            return (
+              <TableRow key={reading.id}>
+                <TableCell className="font-medium">
+                  {reading.biomarker}
+                </TableCell>
+                <TableCell>
+                  {reading.value !== null ? reading.value : reading.stringValue}{" "}
+                  {reading.unit}
+                </TableCell>
+                <TableCell className="text-muted-foreground text-sm">
+                  {reading.referenceMin !== null &&
+                  reading.referenceMax !== null
+                    ? `${reading.referenceMin}-${reading.referenceMax} ${reading.unit}`
+                    : "N/A"}
+                </TableCell>
+                <TableCell className="text-muted-foreground text-sm">
+                  {formatDistanceToNowStrict(parseISO(reading.observedAt), {
+                    addSuffix: true,
+                  })}
+                </TableCell>
+                <TableCell>
+                  {isFlagged ? (
+                    <Badge variant="destructive">
+                      <AlertTriangleIcon className="mr-1 size-3" />
+                      Out of Range
+                    </Badge>
+                  ) : (
+                    <Badge variant="outline">Normal</Badge>
+                  )}
+                </TableCell>
+              </TableRow>
+            );
+          })}
+        </TableBody>
+      </Table>
+    </div>
+  );
+}
+
+function BiomarkerTrendsGrid({
+  readings,
+}: {
+  readings: PatientBiomarkerReading[];
+}) {
+  // Group readings by biomarker
+  const grouped = useMemo(() => {
+    const map = new Map<string, PatientBiomarkerReading[]>();
+    for (const reading of readings) {
+      const existing = map.get(reading.biomarker) || [];
+      existing.push(reading);
+      map.set(reading.biomarker, existing);
+    }
+    return map;
+  }, [readings]);
+
+  // Filter to only trendable biomarkers with multiple readings
+  const trendable = useMemo(() => {
+    const result: Array<{
+      biomarker: string;
+      readings: PatientBiomarkerReading[];
+    }> = [];
+    for (const [biomarker, biomarkerReadings] of grouped.entries()) {
+      if (isTrendableBiomarker(biomarker) && biomarkerReadings.length > 1) {
+        result.push({
+          biomarker,
+          readings: biomarkerReadings.sort(
+            (a, b) =>
+              new Date(a.observedAt).getTime() -
+              new Date(b.observedAt).getTime(),
+          ),
+        });
+      }
+    }
+    return result;
+  }, [grouped]);
+
+  if (trendable.length === 0) {
+    return (
+      <div className="text-muted-foreground">
+        Not enough data to show trends. Multiple readings of the same biomarker
+        are required.
+      </div>
+    );
+  }
+
+  return (
+    <div className="grid gap-4 md:grid-cols-2">
+      {trendable.map(({ biomarker, readings: biomarkerReadings }) => (
+        <Card key={biomarker}>
+          <CardHeader className="pb-3">
+            <CardTitle className="text-base">{biomarker}</CardTitle>
+            <CardDescription className="text-xs">
+              {getBiomarkerDescription(biomarker) ||
+                "Biomarker trend over time"}
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <BiomarkerHistoryChart data={biomarkerReadings} />
+          </CardContent>
+        </Card>
+      ))}
+    </div>
+  );
+}
+
+function BiomarkerEntryDialog() {
+  const [open, setOpen] = useState(false);
+  const fetcher = useFetcher<BiomarkerActionResponse>();
+  const revalidator = useRevalidator();
+
+  const [form, fields] = useForm({
+    constraint: getZodConstraint(biomarkerEntrySchema),
+    lastResult: fetcher.data?.submission as SubmissionResult,
+    onValidate({ formData }) {
+      return parseWithZod(formData, { schema: biomarkerEntrySchema });
+    },
+    shouldValidate: "onBlur",
+    shouldRevalidate: "onInput",
+  });
+
+  useEffect(() => {
+    if (fetcher.state === "idle" && fetcher.data?.status === "success") {
+      toast.success("Biomarker reading added successfully");
+      setOpen(false);
+      revalidator.revalidate();
+    }
+    if (fetcher.state === "idle" && fetcher.data?.status === "error") {
+      toast.error(fetcher.data.message || "Failed to add biomarker reading");
+    }
+  }, [fetcher.state, fetcher.data, revalidator]);
+
+  return (
+    <ResponsiveDialog open={open} onOpenChange={setOpen}>
+      <ResponsiveDialogTrigger asChild>
+        <Button>
+          <PlusIcon className="mr-2 size-4" />
+          Add Reading
+        </Button>
+      </ResponsiveDialogTrigger>
+      <ResponsiveDialogContent>
+        <ResponsiveDialogHeader>
+          <ResponsiveDialogTitle>Add Biomarker Reading</ResponsiveDialogTitle>
+          <ResponsiveDialogDescription>
+            Record a new biomarker reading for this patient.
+          </ResponsiveDialogDescription>
+        </ResponsiveDialogHeader>
+        <fetcher.Form method="post" {...getFormProps(form)}>
+          <input type="hidden" name="intent" value="biomarker:create" />
+          <div className="space-y-4">
+            <div className="space-y-2">
+              <Label htmlFor={fields.biomarker.id}>Biomarker</Label>
+              <Input
+                {...getInputProps(fields.biomarker, { type: "text" })}
+                placeholder="e.g., Glucose, Hemoglobin A1c"
+              />
+              <ErrorList
+                id={fields.biomarker.errorId}
+                errors={fields.biomarker.errors}
+              />
+            </div>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div className="space-y-2">
+                <Label htmlFor={fields.value.id}>Value</Label>
+                <Input
+                  {...getInputProps(fields.value, { type: "number" })}
+                  placeholder="e.g., 5.7"
+                />
+                <ErrorList
+                  id={fields.value.errorId}
+                  errors={fields.value.errors}
+                />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor={fields.unit.id}>Unit</Label>
+                <Input
+                  {...getInputProps(fields.unit, { type: "text" })}
+                  placeholder="e.g., mg/dL, %"
+                />
+                <ErrorList
+                  id={fields.unit.errorId}
+                  errors={fields.unit.errors}
+                />
+              </div>
+            </div>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div className="space-y-2">
+                <Label htmlFor={fields.referenceMin.id}>
+                  Reference Min (optional)
+                </Label>
+                <Input
+                  {...getInputProps(fields.referenceMin, { type: "number" })}
+                  placeholder="e.g., 70"
+                />
+                <ErrorList
+                  id={fields.referenceMin.errorId}
+                  errors={fields.referenceMin.errors}
+                />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor={fields.referenceMax.id}>
+                  Reference Max (optional)
+                </Label>
+                <Input
+                  {...getInputProps(fields.referenceMax, { type: "number" })}
+                  placeholder="e.g., 100"
+                />
+                <ErrorList
+                  id={fields.referenceMax.errorId}
+                  errors={fields.referenceMax.errors}
+                />
+              </div>
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor={fields.observedAt.id}>Observation Date</Label>
+              <Input {...getInputProps(fields.observedAt, { type: "date" })} />
+              <ErrorList
+                id={fields.observedAt.errorId}
+                errors={fields.observedAt.errors}
+              />
+            </div>
+          </div>
+          <ResponsiveDialogFooter className="mt-6">
+            <ResponsiveDialogClose asChild>
+              <Button type="button" variant="outline">
+                Cancel
+              </Button>
+            </ResponsiveDialogClose>
+            <LoadingButton
+              type="submit"
+              buttonText="Add Reading"
+              loadingText="Adding..."
+              isPending={fetcher.state !== "idle"}
+            />
+          </ResponsiveDialogFooter>
+        </fetcher.Form>
+      </ResponsiveDialogContent>
+    </ResponsiveDialog>
+  );
+}
+
+function BiomarkerSkeleton() {
+  return (
+    <div className="space-y-6">
+      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+        {[1, 2, 3].map((i) => (
+          <Skeleton key={i} className="h-24" />
+        ))}
+      </div>
+      <Skeleton className="h-64" />
+    </div>
+  );
+}

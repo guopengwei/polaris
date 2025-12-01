@@ -1,3 +1,4 @@
+import type { SecondOpinionPayload } from "@workers/second-opinion/shared";
 import { getRuntimeEnv } from "@workers/shared/bindings";
 import { format, formatDistanceToNowStrict, parseISO } from "date-fns";
 import { BookOpenCheckIcon } from "lucide-react";
@@ -207,6 +208,21 @@ export default function SecondOpinionPage() {
   const { analyses, jobs } = useLoaderData<typeof loader>();
   const revalidator = useRevalidator();
   const t = useTranslations().dashboard.secondOpinionPage;
+  const latestAnalyses = useMemo(() => {
+    const sortedAnalyses = [...analyses].sort((a, b) => {
+      const aTime = a.generatedAt ? new Date(a.generatedAt).getTime() : 0;
+      const bTime = b.generatedAt ? new Date(b.generatedAt).getTime() : 0;
+      return bTime - aTime;
+    });
+    const seenGuidelines = new Set<string>();
+    return sortedAnalyses.filter((analysis) => {
+      if (seenGuidelines.has(analysis.guidelineId)) {
+        return false;
+      }
+      seenGuidelines.add(analysis.guidelineId);
+      return true;
+    });
+  }, [analyses]);
   const jobAcksRef = useRef<Set<string>>(new Set());
   const notifyJobQueued = useCallback(
     (jobId?: string | null) => {
@@ -227,18 +243,7 @@ export default function SecondOpinionPage() {
     isGuidelineJobPending(job),
   );
 
-  const orphanedPendingJobs = useMemo(
-    () =>
-      pendingJobs.filter(
-        (job) =>
-          !analyses.some(
-            (analysis) =>
-              analysis.guidelineId === job.guidelineId &&
-              analysis.contextHash === job.contextHash,
-          ),
-      ),
-    [analyses, pendingJobs],
-  );
+  const hasPendingJobs = pendingJobs.length > 0;
 
   useEffect(() => {
     if (pendingJobs.length === 0) return;
@@ -267,19 +272,27 @@ export default function SecondOpinionPage() {
 
   return (
     <div className="space-y-8">
-      <header>
-        <h1 className="font-semibold text-3xl tracking-tight">
-          {t?.title ?? "Independent Second Opinion"}
-        </h1>
-        <p className="mt-2 max-w-3xl text-muted-foreground text-sm">
+      <header className="sr-only">
+        <h1>{t?.title ?? "Independent Second Opinion"}</h1>
+        <p>
           {t?.description ??
             "Request a candid, NCCN-informed second opinion that reviews diagnostic certainty, uncovers treatment gaps, and outlines precise next steps tailored to your case."}
         </p>
       </header>
 
-      {orphanedPendingJobs.length > 0 && (
+      <Card>
+        <CardHeader>
+          <CardTitle>{t?.title ?? "Independent Second Opinion"}</CardTitle>
+          <CardDescription>
+            {t?.description ??
+              "Request a candid, NCCN-informed second opinion that reviews diagnostic certainty, uncovers treatment gaps, and outlines precise next steps tailored to your case."}
+          </CardDescription>
+        </CardHeader>
+      </Card>
+
+      {hasPendingJobs && (
         <div className="space-y-4">
-          {orphanedPendingJobs.map((job) => (
+          {pendingJobs.map((job) => (
             <SecondOpinionProgressCard
               key={job.id}
               job={job}
@@ -293,7 +306,7 @@ export default function SecondOpinionPage() {
         </div>
       )}
 
-      {analyses.length === 0 ? (
+      {latestAnalyses.length === 0 ? (
         <Card>
           <CardHeader>
             <CardTitle>
@@ -306,7 +319,7 @@ export default function SecondOpinionPage() {
           </CardHeader>
         </Card>
       ) : (
-        analyses.map((analysis) => (
+        latestAnalyses.map((analysis) => (
           <SecondOpinionSection
             key={analysis.id}
             analysis={analysis}
@@ -335,19 +348,34 @@ function SecondOpinionSection({
   const t = useTranslations().dashboard.secondOpinionPage;
   const { language: uiLanguage } = useI18n();
   const opinionFetcher = useFetcher<ActionData>();
-  const pendingJob = useMemo(
+  const latestOpinion = useMemo(() => {
+    const match = analysis.secondOpinions.find(
+      (opinion) => (opinion.language ?? "en") === uiLanguage,
+    );
+    return match ?? analysis.secondOpinions[0] ?? null;
+  }, [analysis.secondOpinions, uiLanguage]);
+  const latestRelevantJob = useMemo(
     () =>
       jobs.find(
         (job) =>
           job.guidelineId === analysis.guidelineId &&
           job.contextHash === analysis.contextHash &&
-          (job.language ?? "en") === uiLanguage &&
-          isGuidelineJobPending(job),
-      ),
+          (job.language ?? "en") === uiLanguage,
+      ) ?? null,
     [analysis.contextHash, analysis.guidelineId, jobs, uiLanguage],
   );
+  const pendingJob =
+    latestRelevantJob && isGuidelineJobPending(latestRelevantJob)
+      ? latestRelevantJob
+      : null;
 
   const [question, setQuestion] = useState("");
+  const [clearedOpinionId, setClearedOpinionId] = useState<string | null>(null);
+  const handleOpinionSubmit = useCallback(() => {
+    if (latestOpinion) {
+      setClearedOpinionId(latestOpinion.id);
+    }
+  }, [latestOpinion]);
   const lastProcessedJobRef = useRef<string | null>(null);
 
   useEffect(() => {
@@ -375,6 +403,7 @@ function SecondOpinionSection({
       toast.error(errorTitle, {
         description: result.error,
       });
+      setClearedOpinionId(null);
     }
   }, [
     analysis.guidelineId,
@@ -386,12 +415,24 @@ function SecondOpinionSection({
     t?.toasts?.errorTitle,
   ]);
 
-  const latestOpinion = useMemo(() => {
-    const match = analysis.secondOpinions.find(
-      (opinion) => (opinion.language ?? "en") === uiLanguage,
-    );
-    return match ?? analysis.secondOpinions[0] ?? null;
-  }, [analysis.secondOpinions, uiLanguage]);
+  useEffect(() => {
+    if (!clearedOpinionId) return;
+    if (!latestOpinion) return;
+    if (latestOpinion.id !== clearedOpinionId) {
+      setClearedOpinionId(null);
+      return;
+    }
+    if (latestRelevantJob && latestRelevantJob.status === "failed") {
+      setClearedOpinionId(null);
+    }
+  }, [clearedOpinionId, latestOpinion, latestRelevantJob]);
+
+  const hasPendingJob = Boolean(pendingJob);
+  const isClearingOpinion = Boolean(
+    clearedOpinionId && latestOpinion && clearedOpinionId === latestOpinion.id,
+  );
+  const isRefreshingOpinion = hasPendingJob || isClearingOpinion;
+  const shouldShowOpinion = Boolean(latestOpinion) && !isRefreshingOpinion;
 
   return (
     <Card>
@@ -418,13 +459,6 @@ function SecondOpinionSection({
         </div>
       </CardHeader>
       <CardContent className="space-y-6">
-        {pendingJob && (
-          <SecondOpinionProgressCard
-            job={pendingJob}
-            guidelineId={analysis.guidelineId}
-          />
-        )}
-
         {analysis.executiveSummary && (
           <div>
             <h3 className="mb-2 flex items-center gap-2 font-semibold text-sm">
@@ -493,7 +527,11 @@ function SecondOpinionSection({
             </div>
           </div>
 
-          <opinionFetcher.Form method="post" className="space-y-4">
+          <opinionFetcher.Form
+            method="post"
+            className="space-y-4"
+            onSubmit={handleOpinionSubmit}
+          >
             <input type="hidden" name="intent" value="second-opinion" />
             <input
               type="hidden"
@@ -576,11 +614,21 @@ function SecondOpinionSection({
           </opinionFetcher.Form>
         </div>
 
-        {latestOpinion ? (
+        {shouldShowOpinion && latestOpinion ? (
           <SecondOpinionDisplay
             opinion={latestOpinion}
             guidelineId={analysis.guidelineId}
           />
+        ) : isRefreshingOpinion ? (
+          <div className="rounded-lg border border-dashed bg-muted/30 p-4">
+            <p className="font-semibold text-sm">
+              {t?.section.inProgressTitle ?? "Second Opinion in Progress"}
+            </p>
+            <p className="text-muted-foreground text-sm">
+              {t?.section.inProgressDescriptionFallback ??
+                "Processing your second opinion..."}
+            </p>
+          </div>
         ) : (
           <p className="text-muted-foreground text-sm">
             {t?.list.noOpinionYet ??
@@ -612,7 +660,7 @@ function SecondOpinionDisplay({
     );
   }
 
-  const report = opinion.report;
+  const report = normalizeSecondOpinionReport(opinion.report);
 
   return (
     <Card>
@@ -697,6 +745,86 @@ function SecondOpinionDisplay({
       </CardContent>
     </Card>
   );
+}
+
+function normalizeSecondOpinionReport(
+  report: SecondOpinionPayload | null,
+): SecondOpinionPayload {
+  const fallback = createFallbackSecondOpinionReport();
+  if (!report) {
+    return fallback;
+  }
+
+  return {
+    executiveSummary: report.executiveSummary ?? fallback.executiveSummary,
+    overallConfidence: report.overallConfidence ?? fallback.overallConfidence,
+    diagnosticCertainty: {
+      assessment:
+        report.diagnosticCertainty?.assessment ??
+        fallback.diagnosticCertainty.assessment,
+      confidence:
+        report.diagnosticCertainty?.confidence ??
+        fallback.diagnosticCertainty.confidence,
+      explanation:
+        report.diagnosticCertainty?.explanation ??
+        fallback.diagnosticCertainty.explanation,
+      differentialDiagnoses:
+        report.diagnosticCertainty?.differentialDiagnoses ?? [],
+      recommendedTests: report.diagnosticCertainty?.recommendedTests ?? [],
+      diagnosticQuality:
+        report.diagnosticCertainty?.diagnosticQuality ??
+        fallback.diagnosticCertainty.diagnosticQuality,
+    },
+    treatmentReview: {
+      currentApproachAssessment:
+        report.treatmentReview?.currentApproachAssessment ??
+        fallback.treatmentReview.currentApproachAssessment,
+      alignmentWithStandards:
+        report.treatmentReview?.alignmentWithStandards ??
+        fallback.treatmentReview.alignmentWithStandards,
+      alternativeOptions: report.treatmentReview?.alternativeOptions ?? [],
+      clinicalTrialMatching:
+        report.treatmentReview?.clinicalTrialMatching ?? [],
+      emergingTherapies: report.treatmentReview?.emergingTherapies ?? [],
+    },
+    gapsIdentified: report.gapsIdentified ?? [],
+    redFlags: report.redFlags ?? [],
+    questionsForOncologist: report.questionsForOncologist ?? [],
+    patientActions: report.patientActions ?? [],
+    candidAssessment: report.candidAssessment ?? fallback.candidAssessment,
+    keyTakeaways: report.keyTakeaways ?? [],
+  };
+}
+
+function createFallbackSecondOpinionReport(): SecondOpinionPayload {
+  return {
+    executiveSummary:
+      "This second opinion could not load complete details. Please re-run the analysis if you need refreshed insights.",
+    overallConfidence: "moderate",
+    diagnosticCertainty: {
+      assessment: "needs_verification",
+      confidence: "moderate",
+      explanation:
+        "Diagnostic certainty details were unavailable in this report.",
+      differentialDiagnoses: [],
+      recommendedTests: [],
+      diagnosticQuality: "No diagnostic quality notes were provided.",
+    },
+    treatmentReview: {
+      currentApproachAssessment:
+        "Treatment assessment details were missing from this report.",
+      alignmentWithStandards: "Alignment with standards was not provided.",
+      alternativeOptions: [],
+      clinicalTrialMatching: [],
+      emergingTherapies: [],
+    },
+    gapsIdentified: [],
+    redFlags: [],
+    questionsForOncologist: [],
+    patientActions: [],
+    candidAssessment: "Candid assessment not available.",
+    keyTakeaways: [],
+  };
 }
 
 function SecondOpinionJobTable({ jobs }: { jobs: GuidelineJobView[] }) {

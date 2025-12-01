@@ -27,7 +27,15 @@ export type PatientWorkspaceTab =
   | "messages"
   | "tasks"
   | "access"
-  | "marketplace";
+  | "marketplace"
+  | "guidelines"
+  | "trials"
+  | "biomarkers"
+  | "timeline"
+  | "assistant"
+  | "self-reports"
+  | "deep-search"
+  | "second-opinion";
 
 export const SUPPORT_TASK_COLUMNS = ["todo", "in_progress", "done"] as const;
 export type SupportTaskColumnValue = (typeof SUPPORT_TASK_COLUMNS)[number];

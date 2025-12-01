@@ -1,0 +1,484 @@
+import { getRuntimeEnv } from "@workers/shared/bindings";
+import { formatDistance, parseISO } from "date-fns";
+import {
+  BeakerIcon,
+  CompassIcon,
+  Loader2Icon,
+  SparklesIcon,
+} from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
+import type { ActionFunctionArgs, LoaderFunctionArgs } from "react-router";
+import { data, useFetcher, useLoaderData, useRevalidator } from "react-router";
+import { toast } from "sonner";
+
+import { Alert, AlertDescription, AlertTitle } from "~/components/ui/alert";
+import { Badge } from "~/components/ui/badge";
+import { Button } from "~/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "~/components/ui/card";
+import { Label } from "~/components/ui/label";
+import { Progress } from "~/components/ui/progress";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "~/components/ui/select";
+import { DEFAULT_LANGUAGE, isLanguageCode } from "~/lib/i18n/config";
+import { logWorkspaceView } from "~/lib/services/audit-log.server";
+import {
+  getPatientTrialMatches,
+  type TrialMatch,
+} from "~/lib/services/clinical-trials.server";
+import {
+  ensureFeatureAccess,
+  withAuditLog,
+} from "~/lib/services/support-workspace-features.server";
+import { clampTrialAssessmentLimit } from "~/lib/services/trial-matching/constants";
+import {
+  getLatestTrialMatchingJob,
+  type TrialMatchingJobSummary,
+  triggerTrialMatchingJob,
+} from "~/lib/services/trial-matching.worker.server";
+
+type TrialFilters = {
+  countries: string[];
+  decisions: string[];
+  phases: string[];
+};
+
+type LoaderData = {
+  patientId: string;
+  trials: TrialMatch[];
+  filters: TrialFilters;
+  job: TrialMatchingJobSummary | null;
+  canManage: boolean;
+};
+
+type ActionData = {
+  success: boolean;
+  error?: string;
+};
+
+const ASSESSMENT_LIMIT_OPTIONS = [1, 2, 3, 5, 8, 10, 15, 20, 25] as const;
+
+export async function loader({ request, params }: LoaderFunctionArgs) {
+  const patientId = params.patientId;
+  if (!patientId) {
+    throw new Response("Patient ID is required", { status: 400 });
+  }
+
+  const context = await ensureFeatureAccess({
+    request,
+    patientId,
+    feature: "trials",
+    requireManage: false,
+  });
+
+  // Log workspace view
+  await logWorkspaceView({
+    actorId: context.user.id,
+    patientId,
+    tab: "trials",
+  });
+
+  const allTrials = await getPatientTrialMatches(patientId);
+  const job = await getLatestTrialMatchingJob(patientId);
+
+  // Extract unique countries, decisions, and phases for filters
+  const countries = Array.from(
+    new Set(
+      allTrials
+        .map((t) => t.location)
+        .filter((location): location is string => location !== null),
+    ),
+  ).sort();
+  const decisions = Array.from(
+    new Set(allTrials.map((t) => t.decision).filter(Boolean)),
+  ).sort() as string[];
+  const phases = Array.from(
+    new Set(allTrials.map((t) => t.phase).filter(Boolean)),
+  ).sort() as string[];
+
+  return data<LoaderData>({
+    patientId,
+    trials: allTrials,
+    filters: { countries, decisions, phases },
+    job,
+    canManage: context.canManage,
+  });
+}
+
+export async function action({ request, params }: ActionFunctionArgs) {
+  const patientId = params.patientId;
+  if (!patientId) {
+    throw new Response("Patient ID is required", { status: 400 });
+  }
+
+  // Require manage permission to trigger trial matching
+  const context = await ensureFeatureAccess({
+    request,
+    patientId,
+    feature: "trials",
+    requireManage: true,
+  });
+
+  try {
+    const env = getRuntimeEnv();
+    const formData = await request.formData();
+    const languageParam = formData.get("language");
+    const language =
+      typeof languageParam === "string" && isLanguageCode(languageParam)
+        ? languageParam
+        : DEFAULT_LANGUAGE;
+
+    const limitParam = formData.get("assessmentLimit");
+    const limit = clampTrialAssessmentLimit(
+      limitParam ? Number.parseInt(String(limitParam), 10) : 5,
+    );
+
+    await withAuditLog(
+      {
+        context,
+        action: "trigger_trial_matching",
+        resourceType: "trial_matching",
+        metadata: { language, assessmentLimit: limit },
+      },
+      async () => {
+        await triggerTrialMatchingJob(env, {
+          patientId,
+          requestedBy: context.user.id,
+          language,
+          assessmentLimit: limit,
+        });
+      },
+    );
+
+    return data<ActionData>({ success: true });
+  } catch (error) {
+    console.error("Trial matching action error:", error);
+    return data<ActionData>(
+      {
+        success: false,
+        error:
+          error instanceof Error
+            ? error.message
+            : "Failed to start trial matching",
+      },
+      { status: 500 },
+    );
+  }
+}
+
+export default function SupportPatientTrialsRoute() {
+  const { patientId, trials, filters, job, canManage } =
+    useLoaderData<typeof loader>();
+
+  return (
+    <div className="space-y-6">
+      {!canManage && (
+        <Alert>
+          <AlertTitle>View Only Access</AlertTitle>
+          <AlertDescription>
+            You have read-only access to this patient's clinical trials. You
+            cannot run new matching.
+          </AlertDescription>
+        </Alert>
+      )}
+
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <BeakerIcon className="size-5" />
+            Clinical Trial Matching
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          <TrialMatchingSection
+            patientId={patientId}
+            job={job}
+            trialsCount={trials.length}
+            canManage={canManage}
+          />
+        </CardContent>
+      </Card>
+
+      {trials.length > 0 && <TrialsList trials={trials} filters={filters} />}
+    </div>
+  );
+}
+
+function TrialMatchingSection({
+  patientId,
+  job,
+  trialsCount,
+  canManage,
+}: {
+  patientId: string;
+  job: TrialMatchingJobSummary | null;
+  trialsCount: number;
+  canManage: boolean;
+}) {
+  const fetcher = useFetcher<ActionData>();
+  const revalidator = useRevalidator();
+  const [assessmentLimit, setAssessmentLimit] = useState(5);
+
+  const isRunning =
+    job?.status === "pending" ||
+    job?.status === "queued" ||
+    job?.status === "processing";
+
+  useEffect(() => {
+    if (fetcher.state === "idle" && fetcher.data) {
+      if (fetcher.data.success) {
+        toast.success("Trial matching started");
+        revalidator.revalidate();
+      } else {
+        toast.error(fetcher.data.error || "Failed to start matching");
+      }
+    }
+  }, [fetcher.state, fetcher.data, revalidator]);
+
+  const handleStartMatching = () => {
+    if (!canManage) return;
+    const formData = new FormData();
+    formData.append("language", DEFAULT_LANGUAGE);
+    formData.append("assessmentLimit", String(assessmentLimit));
+    fetcher.submit(formData, { method: "post" });
+  };
+
+  return (
+    <div className="space-y-4">
+      {/* Job Status */}
+      {job && (
+        <div className="rounded-lg border bg-muted/50 p-4">
+          <div className="flex items-center justify-between">
+            <div>
+              <div className="font-medium">
+                {isRunning ? "Matching in Progress" : "Last Matching Run"}
+              </div>
+              <div className="text-muted-foreground text-sm">
+                {job.status === "completed" &&
+                  job.updatedAt &&
+                  `Completed ${formatDistance(parseISO(job.updatedAt), new Date(), { addSuffix: true })}`}
+                {job.status === "failed" && "Last attempt failed"}
+                {isRunning && "Processing trials..."}
+              </div>
+            </div>
+            <Badge
+              variant={
+                job.status === "completed"
+                  ? "default"
+                  : job.status === "failed"
+                    ? "destructive"
+                    : "secondary"
+              }
+            >
+              {job.status}
+            </Badge>
+          </div>
+          {isRunning && <Progress value={50} className="mt-3" />}
+        </div>
+      )}
+
+      {/* Matching Info */}
+      <div className="text-muted-foreground text-sm">
+        {trialsCount === 0 && "No trials found yet."}
+        {trialsCount === 1 && "1 trial saved from the last run."}
+        {trialsCount > 1 && `${trialsCount} trials saved from the last run.`}
+      </div>
+
+      {/* Start/Rerun Matching */}
+      {canManage && (
+        <div className="space-y-4">
+          <div className="space-y-2">
+            <Label htmlFor="assessment-limit">Assessment Depth</Label>
+            <Select
+              value={String(assessmentLimit)}
+              onValueChange={(v) => setAssessmentLimit(Number(v))}
+            >
+              <SelectTrigger id="assessment-limit" className="w-48">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {ASSESSMENT_LIMIT_OPTIONS.map((limit) => (
+                  <SelectItem key={limit} value={String(limit)}>
+                    Top {limit} trial{limit > 1 ? "s" : ""}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            <p className="text-muted-foreground text-xs">
+              We'll deeply review the first {assessmentLimit} trials.
+            </p>
+          </div>
+
+          <Button
+            onClick={handleStartMatching}
+            disabled={isRunning || fetcher.state !== "idle"}
+          >
+            {isRunning ? (
+              <>
+                <Loader2Icon className="mr-2 size-4 animate-spin" />
+                Matching in Progress
+              </>
+            ) : (
+              <>
+                <SparklesIcon className="mr-2 size-4" />
+                {job ? "Re-run Matching" : "Start Matching"}
+              </>
+            )}
+          </Button>
+        </div>
+      )}
+
+      {!canManage && (
+        <p className="text-muted-foreground text-sm">
+          You need manage permission to run trial matching.
+        </p>
+      )}
+    </div>
+  );
+}
+
+function TrialsList({
+  trials,
+  filters,
+}: {
+  trials: TrialMatch[];
+  filters: TrialFilters;
+}) {
+  const [countryFilter, setCountryFilter] = useState<string>("all");
+  const [decisionFilter, setDecisionFilter] = useState<string>("all");
+  const [phaseFilter, setPhaseFilter] = useState<string>("all");
+
+  const filteredTrials = useMemo(() => {
+    return trials.filter((trial) => {
+      if (countryFilter !== "all" && trial.location !== countryFilter) {
+        return false;
+      }
+      if (decisionFilter !== "all" && trial.decision !== decisionFilter) {
+        return false;
+      }
+      if (phaseFilter !== "all" && trial.phase !== phaseFilter) {
+        return false;
+      }
+      return true;
+    });
+  }, [trials, countryFilter, decisionFilter, phaseFilter]);
+
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>Matched Trials</CardTitle>
+      </CardHeader>
+      <CardContent className="space-y-4">
+        {/* Filters */}
+        <div className="flex flex-wrap gap-4">
+          {filters.countries.length > 0 && (
+            <div className="space-y-2">
+              <Label htmlFor="country-filter">Country</Label>
+              <Select value={countryFilter} onValueChange={setCountryFilter}>
+                <SelectTrigger id="country-filter" className="w-48">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All Countries</SelectItem>
+                  {filters.countries.map((country) => (
+                    <SelectItem key={country} value={country}>
+                      {country}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+          )}
+
+          {filters.decisions.length > 0 && (
+            <div className="space-y-2">
+              <Label htmlFor="decision-filter">Decision</Label>
+              <Select value={decisionFilter} onValueChange={setDecisionFilter}>
+                <SelectTrigger id="decision-filter" className="w-48">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All Decisions</SelectItem>
+                  {filters.decisions.map((decision) => (
+                    <SelectItem key={decision} value={decision}>
+                      {decision}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+          )}
+
+          {filters.phases.length > 0 && (
+            <div className="space-y-2">
+              <Label htmlFor="phase-filter">Phase</Label>
+              <Select value={phaseFilter} onValueChange={setPhaseFilter}>
+                <SelectTrigger id="phase-filter" className="w-48">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All Phases</SelectItem>
+                  {filters.phases.map((phase) => (
+                    <SelectItem key={phase} value={phase}>
+                      {phase}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+          )}
+        </div>
+
+        {/* Trial Cards */}
+        <div className="space-y-3">
+          {filteredTrials.length === 0 && (
+            <div className="text-center text-muted-foreground">
+              No trials match the selected filters.
+            </div>
+          )}
+          {filteredTrials.map((trial) => (
+            <TrialCard key={trial.nctId} trial={trial} />
+          ))}
+        </div>
+      </CardContent>
+    </Card>
+  );
+}
+
+function TrialCard({ trial }: { trial: TrialMatch }) {
+  return (
+    <Card>
+      <CardHeader>
+        <div className="flex items-start justify-between gap-2">
+          <div className="flex-1">
+            <div className="font-medium">{trial.title}</div>
+            <div className="text-muted-foreground text-sm">{trial.nctId}</div>
+          </div>
+          <div className="flex gap-2">
+            {trial.phase && <Badge variant="outline">{trial.phase}</Badge>}
+            {trial.decision && (
+              <Badge
+                variant={trial.decision === "match" ? "default" : "secondary"}
+              >
+                {trial.decision}
+              </Badge>
+            )}
+          </div>
+        </div>
+      </CardHeader>
+      <CardContent className="space-y-2">
+        {trial.rationale && <p className="text-sm">{trial.rationale}</p>}
+        {trial.location && (
+          <div className="text-muted-foreground text-xs">
+            <CompassIcon className="mr-1 inline size-3" />
+            {trial.location}
+          </div>
+        )}
+      </CardContent>
+    </Card>
+  );
+}
