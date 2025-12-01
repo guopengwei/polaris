@@ -334,14 +334,8 @@ export async function action({ request, params }: ActionFunctionArgs) {
 }
 
 export default function SupportPatientGuidelinesRoute() {
-  const {
-    patientId,
-    selectedGuidelineId,
-    currentAnalysis,
-    allAnalyses,
-    jobs,
-    canManage,
-  } = useLoaderData<typeof loader>();
+  const { selectedGuidelineId, currentAnalysis, jobs, canManage } =
+    useLoaderData<typeof loader>();
 
   return (
     <div className="space-y-6">
@@ -368,7 +362,6 @@ export default function SupportPatientGuidelinesRoute() {
         </CardHeader>
         <CardContent>
           <GuidelinesContent
-            patientId={patientId}
             selectedGuidelineId={selectedGuidelineId}
             currentAnalysis={currentAnalysis}
             jobs={jobs}
@@ -381,13 +374,11 @@ export default function SupportPatientGuidelinesRoute() {
 }
 
 function GuidelinesContent({
-  patientId,
   selectedGuidelineId,
   currentAnalysis,
   jobs,
   canManage,
 }: {
-  patientId: string;
   selectedGuidelineId: string | null;
   currentAnalysis: GuidelineAnalysisView | null;
   jobs: GuidelineJobView[];

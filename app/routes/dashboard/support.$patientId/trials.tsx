@@ -171,8 +171,7 @@ export async function action({ request, params }: ActionFunctionArgs) {
 }
 
 export default function SupportPatientTrialsRoute() {
-  const { patientId, trials, filters, job, canManage } =
-    useLoaderData<typeof loader>();
+  const { trials, filters, job, canManage } = useLoaderData<typeof loader>();
 
   return (
     <div className="space-y-6">
@@ -195,7 +194,6 @@ export default function SupportPatientTrialsRoute() {
         </CardHeader>
         <CardContent>
           <TrialMatchingSection
-            patientId={patientId}
             job={job}
             trialsCount={trials.length}
             canManage={canManage}
@@ -209,12 +207,10 @@ export default function SupportPatientTrialsRoute() {
 }
 
 function TrialMatchingSection({
-  patientId,
   job,
   trialsCount,
   canManage,
 }: {
-  patientId: string;
   job: TrialMatchingJobSummary | null;
   trialsCount: number;
   canManage: boolean;

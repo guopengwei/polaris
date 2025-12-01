@@ -822,6 +822,7 @@ export default function CaregiversRoute({
           resourceTypes={auditResourceTypes}
           title="Support team activity"
           emptyMessage="Your support team hasn't accessed your workspace yet."
+          initialLimit={5}
         />
       )}
     </div>

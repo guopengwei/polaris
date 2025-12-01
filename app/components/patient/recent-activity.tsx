@@ -2,6 +2,7 @@ import { formatDistanceToNowStrict, parseISO } from "date-fns";
 import { useState } from "react";
 
 import { Badge } from "~/components/ui/badge";
+import { Button } from "~/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "~/components/ui/card";
 import {
   Select,
@@ -17,6 +18,7 @@ type RecentActivityProps = {
   resourceTypes: string[];
   title?: string;
   emptyMessage?: string;
+  initialLimit?: number;
 };
 
 export function RecentActivity({
@@ -24,9 +26,11 @@ export function RecentActivity({
   resourceTypes,
   title = "Recent activity",
   emptyMessage = "No recent activity from your support team.",
+  initialLimit,
 }: RecentActivityProps) {
   const [timeframe, setTimeframe] = useState("all");
   const [resourceTypeFilter, setResourceTypeFilter] = useState("all");
+  const [isExpanded, setIsExpanded] = useState(false);
 
   // Filter entries
   const filteredEntries = entries.filter((entry) => {
@@ -60,6 +64,14 @@ export function RecentActivity({
     { value: "7d", label: "Last 7 days" },
     { value: "30d", label: "Last 30 days" },
   ];
+
+  const hasLimit =
+    typeof initialLimit === "number" && Number.isFinite(initialLimit);
+  const visibleEntries =
+    isExpanded || !hasLimit
+      ? filteredEntries
+      : filteredEntries.slice(0, initialLimit);
+  const canToggle = hasLimit && filteredEntries.length > initialLimit;
 
   return (
     <Card>
@@ -112,7 +124,7 @@ export function RecentActivity({
               : "No activity matches your filter."}
           </p>
         ) : (
-          filteredEntries.map((entry) => (
+          visibleEntries.map((entry) => (
             <div
               key={entry.id}
               className="border-muted-foreground/40 border-l-2 pl-4"
@@ -134,6 +146,17 @@ export function RecentActivity({
             </div>
           ))
         )}
+        {canToggle ? (
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            className="px-0 text-primary"
+            onClick={() => setIsExpanded((prev) => !prev)}
+          >
+            {isExpanded ? "Show less" : "Show more"}
+          </Button>
+        ) : null}
       </CardContent>
     </Card>
   );
