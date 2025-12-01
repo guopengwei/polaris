@@ -1,6 +1,7 @@
 import { formatDistanceToNowStrict, parseISO } from "date-fns";
 import {
   CheckCircle2Icon,
+  FolderOpenIcon,
   HeartHandshakeIcon,
   MessageSquareIcon,
   UserIcon,
@@ -223,6 +224,15 @@ function PatientCard({
 
       {relationship.status === "accepted" ? (
         <div className="mt-4 flex flex-wrap gap-2">
+          <Button variant="default" size="sm" asChild>
+            <Link
+              to={`/dashboard/support/${relationship.patientId}/timeline`}
+              prefetch="intent"
+            >
+              <FolderOpenIcon className="mr-2 size-4" />
+              View Workspace
+            </Link>
+          </Button>
           <Button variant="outline" size="sm" asChild>
             <Link
               to={`/dashboard/messages?relationshipId=${relationship.id}`}
