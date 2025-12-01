@@ -10,6 +10,7 @@ import {
 import { parseGeminiJson } from "~/lib/gemini/parse-json";
 import { getResponseText } from "~/lib/gemini/response";
 import { getLanguageName } from "~/lib/i18n/language-names";
+import { ensureLatestSnapshot } from "~/lib/services/patient-context.server";
 
 import nccnGuidelines from "../../config/nccn.json";
 
@@ -196,13 +197,8 @@ export async function loadLatestSnapshot(
   patientId: string,
 ): Promise<SnapshotRecord | null> {
   const db = getWorkerDb(context.env);
-  const records = await db
-    .select()
-    .from(patientContextSnapshots)
-    .where(eq(patientContextSnapshots.patientId, patientId))
-    .orderBy(desc(patientContextSnapshots.generatedAt))
-    .limit(1);
-  return records[0] ?? null;
+  // Use ensureLatestSnapshot to get/create the most up-to-date snapshot
+  return ensureLatestSnapshot(db, patientId);
 }
 
 export async function loadSnapshotByHash(
@@ -211,6 +207,7 @@ export async function loadSnapshotByHash(
   contextHash: string,
 ): Promise<SnapshotRecord | null> {
   const db = getWorkerDb(context.env);
+  // First try to find existing snapshot with this hash
   const records = await db
     .select()
     .from(patientContextSnapshots)
@@ -221,7 +218,12 @@ export async function loadSnapshotByHash(
       ),
     )
     .limit(1);
-  return records[0] ?? null;
+
+  if (records[0]) {
+    return records[0];
+  }
+
+  return null;
 }
 
 export async function loadAnalysisRun(

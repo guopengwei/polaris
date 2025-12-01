@@ -46,7 +46,6 @@ import {
   persistStructuredData,
   StructuredPersistenceError,
 } from "~/lib/services/document-structured-data.server";
-import { updatePatientContextSnapshot } from "~/lib/services/patient-context.server";
 
 export type DocumentWorkerEnv = Env & {
   AI_QUEUE?: Queue;
@@ -792,24 +791,8 @@ async function processDocumentMessage(
       jobLogger.info("Skipping AI follow-up due to empty chunk manifest");
     }
 
-    // Update patient context snapshot for AI guideline recommendations
-    // No automatic analysis is run; users must manually trigger analysis from UI
-    const snapshotStartedAt = Date.now();
-    try {
-      const result = await updatePatientContextSnapshot(db, message.patientId, {
-        logger: jobLogger,
-      });
-      jobLogger.info("Patient context snapshot updated", {
-        hash: result.hash,
-        updated: result.updated,
-        latencyMs: Date.now() - snapshotStartedAt,
-      });
-    } catch (error) {
-      const failure = error instanceof Error ? error : new Error(String(error));
-      jobLogger.error("Patient context snapshot update failed", {
-        error: failure.message,
-      });
-    }
+    // Patient context snapshot is now built on-demand by LLM services
+    // when they call ensureLatestSnapshot() - no eager generation needed
 
     jobLogger.info("Document ingestion completed", {
       chunks: ingestion.chunkManifest.length,

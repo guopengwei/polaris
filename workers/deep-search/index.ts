@@ -9,7 +9,7 @@ import {
   assertDeepSearchMessage,
   type DeepSearchQueueMessage,
 } from "@workers/shared/queues";
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import {
   clampDeepSearchRounds,
   DEEP_SEARCH_MODEL,
@@ -18,6 +18,7 @@ import {
   deepSearchCitations,
   deepSearchReports,
   deepSearchRounds,
+  patientContextSnapshots,
 } from "~/lib/database/schema";
 
 import {
@@ -90,12 +91,23 @@ async function processDeepSearchTask(
   const db = getWorkerDb(context.env);
   const now = new Date();
 
+  const snapshot = message.snapshotId
+    ? await loadSnapshotById(db, message.patientId, message.snapshotId)
+    : null;
+  const patientContext = snapshot?.summary ?? message.contextSummary ?? "";
+  if (!patientContext) {
+    throw new Error("No patient context summary available for deep search");
+  }
+
   logger.info("Received deep search task", {
     requestedRounds: message.totalRounds ?? null,
     userQueryPreview: truncateForLog(message.userQuery),
-    contextChars: message.contextSummary?.length ?? 0,
+    contextChars: patientContext.length,
     biomarkerChars: message.biomarkerContext?.length ?? 0,
     queueTraceId: message.traceId,
+    snapshotHash: snapshot?.inputHash,
+    snapshotId: snapshot?.id ?? message.snapshotId ?? null,
+    contextSource: snapshot ? "snapshot" : "message",
   });
 
   const [existing] = await db
@@ -142,7 +154,7 @@ async function processDeepSearchTask(
     ...sanitizedMetadata,
     queueTraceId: message.traceId,
     language: jobLanguage,
-    contextChars: message.contextSummary?.length ?? 0,
+    contextChars: patientContext.length,
     biomarkerChars: message.biomarkerContext?.length ?? 0,
     updatedAt: nowIso,
   } satisfies Record<string, unknown>;
@@ -205,7 +217,7 @@ async function processDeepSearchTask(
           roundNumber,
           intent,
           userQuery: message.userQuery,
-          patientContext: message.contextSummary,
+          patientContext,
           biomarkerContext: message.biomarkerContext,
           priorInsights,
           language: jobLanguage,
@@ -302,7 +314,7 @@ async function processDeepSearchTask(
     });
     const finalReport = await generateDeepSearchReport(client, {
       userQuery: message.userQuery,
-      patientContext: message.contextSummary,
+      patientContext,
       biomarkerContext: message.biomarkerContext,
       language: jobLanguage,
       rounds: roundResults.map((round) => {
@@ -389,6 +401,24 @@ async function processDeepSearchTask(
       .where(eq(deepSearchReports.id, message.reportId));
     throw failure;
   }
+}
+
+async function loadSnapshotById(
+  db: ReturnType<typeof getWorkerDb>,
+  patientId: string,
+  snapshotId: string,
+) {
+  const [snapshot] = await db
+    .select()
+    .from(patientContextSnapshots)
+    .where(
+      and(
+        eq(patientContextSnapshots.id, snapshotId),
+        eq(patientContextSnapshots.patientId, patientId),
+      ),
+    )
+    .limit(1);
+  return snapshot ?? null;
 }
 
 function resolveRoundIntent(roundNumber: number): RoundIntent {

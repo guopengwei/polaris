@@ -17,6 +17,7 @@ import {
   zhCN,
   zhTW,
 } from "date-fns/locale";
+import { and, eq } from "drizzle-orm";
 import { MessageSquareIcon, PlusIcon, SparklesIcon } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type {
@@ -50,20 +51,27 @@ import {
   CardTitle,
 } from "~/components/ui/card";
 import { isPatientRole } from "~/lib/constants/roles";
+import { db } from "~/lib/database/db.server";
+import { documents } from "~/lib/database/schema";
 import { useI18n, useTranslations } from "~/lib/i18n/context";
 import { resolveRequestLanguage } from "~/lib/i18n/server";
 import type { LanguageCode } from "~/lib/i18n/types";
 import {
   type AssistantPromptSuggestion,
+  type AssistantSnapshotSignals,
   type AssistantThreadSummary,
+  type AssistantWorkspaceContext,
   archiveAssistantSession,
   createAssistantSessionRecord,
   ensureAssistantSession,
-  fetchAssistantContext,
+  extractAssistantSnapshotSignals,
+  findNextTimelineEvent,
   generatePromptSuggestions,
   getAssistantThreadMessages,
   listAssistantThreads,
+  slugifyId,
 } from "~/lib/services/assistant-workspace.server";
+import { ensureLatestSnapshot } from "~/lib/services/patient-context.server";
 import { cn } from "~/lib/utils";
 import { requireUser } from "~/middlewares/auth-guard";
 
@@ -105,6 +113,8 @@ type LoaderData = {
   insights: AssistantWorkspaceInsights;
   userName: string;
 };
+
+type SnapshotRecord = Awaited<ReturnType<typeof ensureLatestSnapshot>>;
 
 const ASSISTANT_ROUTE = "/dashboard/assistant" as const;
 
@@ -179,32 +189,24 @@ export async function loader({
   const ensuredSession = await ensureAssistantSession(user.id, {
     language,
   });
-  const [threads, assistantContext] = await Promise.all([
+  const [threads, snapshot] = await Promise.all([
     listAssistantThreads(user.id),
-    fetchAssistantContext(user.id),
+    ensureLatestSnapshot(db, user.id),
   ]);
 
-  const suggestions = generatePromptSuggestions(assistantContext, "patient");
-
-  const firstDocument = assistantContext.documents.at(0) ?? null;
-
-  const insights: AssistantWorkspaceInsights = {
-    flaggedBiomarkers: assistantContext.biomarkers.filter((b) => b.isFlagged)
-      .length,
-    upcomingEvent:
-      assistantContext.timeline
-        .slice()
-        .sort((a, b) => a.eventDate.localeCompare(b.eventDate))
-        .find((event) => new Date(event.eventDate) >= new Date()) ?? null,
-    latestDocument: firstDocument
-      ? {
-          id: firstDocument.id,
-          title: firstDocument.title,
-          status: firstDocument.status,
-          uploadedAt: firstDocument.uploadedAt,
-        }
-      : null,
+  const assistantContext: AssistantWorkspaceContext = {
+    summary: snapshot?.summary ?? null,
   };
+
+  const suggestions = generatePromptSuggestions(assistantContext, "patient");
+  const snapshotSignals = extractAssistantSnapshotSignals(
+    assistantContext.summary,
+  );
+  const insights = await buildAssistantInsights({
+    patientId: user.id,
+    snapshot,
+    signals: snapshotSignals,
+  });
 
   const defaultSessionId =
     requestedSessionId &&
@@ -873,6 +875,97 @@ function ThreadLink({
       </div>
     </NavLink>
   );
+}
+
+async function buildAssistantInsights({
+  patientId,
+  snapshot,
+  signals,
+}: {
+  patientId: string;
+  snapshot: SnapshotRecord;
+  signals: AssistantSnapshotSignals;
+}): Promise<AssistantWorkspaceInsights> {
+  const latestDocument = snapshot
+    ? await resolveLatestDocument(patientId, snapshot)
+    : null;
+  const upcomingEventSignal = findNextTimelineEvent(signals.timelineEvents);
+  const upcomingEvent = upcomingEventSignal
+    ? {
+        id: `timeline-${slugifyId(
+          `${upcomingEventSignal.title}-${upcomingEventSignal.eventDate}`,
+        )}`,
+        title: upcomingEventSignal.title,
+        eventDate: upcomingEventSignal.eventDate,
+      }
+    : null;
+
+  return {
+    flaggedBiomarkers: signals.flaggedBiomarkers.length,
+    upcomingEvent,
+    latestDocument,
+  };
+}
+
+async function resolveLatestDocument(
+  patientId: string,
+  snapshot: Exclude<SnapshotRecord, null>,
+) {
+  const documentIds = parseDocumentIds(snapshot.documentIds);
+  const [latestDocumentId] = documentIds;
+  if (!latestDocumentId) {
+    return null;
+  }
+  const document = await db.query.documents.findFirst({
+    where: and(
+      eq(documents.id, latestDocumentId),
+      eq(documents.patientId, patientId),
+    ),
+  });
+  if (!document) {
+    return null;
+  }
+  const uploadedAt =
+    document.uploadedAt ?? document.createdAt ?? new Date().toISOString();
+  return {
+    id: document.id,
+    title: document.title,
+    status: document.status,
+    uploadedAt: toIsoString(uploadedAt),
+  };
+}
+
+function parseDocumentIds(serialised: string | null): string[] {
+  if (!serialised) {
+    return [];
+  }
+  try {
+    const parsed = JSON.parse(serialised) as unknown;
+    if (Array.isArray(parsed)) {
+      return parsed
+        .map((value) => (typeof value === "string" ? value : null))
+        .filter((value): value is string => Boolean(value));
+    }
+  } catch {
+    return [];
+  }
+  return [];
+}
+
+function toIsoString(value: Date | string | number | null): string {
+  if (!value) {
+    return new Date().toISOString();
+  }
+  if (value instanceof Date) {
+    return value.toISOString();
+  }
+  if (typeof value === "number") {
+    return new Date(value).toISOString();
+  }
+  const parsed = Date.parse(value);
+  return Number.isNaN(parsed)
+    ? new Date().toISOString()
+    : new Date(parsed).toISOString();
 }
 
 function EmptyState() {

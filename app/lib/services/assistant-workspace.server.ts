@@ -15,16 +15,6 @@ import {
   user,
 } from "~/lib/database/schema";
 import type { LanguageCode } from "~/lib/i18n/types";
-import {
-  getPatientBiomarkers,
-  getPatientDocuments,
-  getPatientSelfReports,
-  getPatientTimeline,
-  type PatientBiomarkerReading,
-  type PatientDocumentSummary,
-  type PatientSelfReport,
-  type PatientTimelineEvent,
-} from "~/lib/services/patient-dashboard.server";
 
 type AssistantSessionRecord = typeof assistantSessions.$inferSelect;
 type AssistantMessageRecord = typeof assistantMessages.$inferSelect;
@@ -57,10 +47,7 @@ export type AssistantPromptSuggestion = {
 };
 
 export type AssistantWorkspaceContext = {
-  documents: PatientDocumentSummary[];
-  timeline: PatientTimelineEvent[];
-  biomarkers: PatientBiomarkerReading[];
-  selfReports: PatientSelfReport[];
+  summary: string | null;
 };
 
 export async function listAssistantThreads(
@@ -350,73 +337,31 @@ export async function verifyCaregiverAccess(
   return relationship !== undefined;
 }
 
-export async function fetchAssistantContext(
-  patientId: string,
-): Promise<AssistantWorkspaceContext> {
-  const [documents, timeline, biomarkers, selfReports] = await Promise.all([
-    getPatientDocuments(patientId, { limit: 6 }),
-    getPatientTimeline(patientId, { limit: 6 }),
-    getPatientBiomarkers(patientId, { limit: 10 }),
-    getPatientSelfReports(patientId, { limit: 6 }),
-  ]);
-
-  return {
-    documents,
-    timeline,
-    biomarkers,
-    selfReports,
-  };
-}
-
 export function generatePromptSuggestions(
   context: AssistantWorkspaceContext,
   userRole?: UserRole,
 ): AssistantPromptSuggestion[] {
-  // Use role-aware suggestions from prompts module
   const baseSuggestions = getRoleAwarePromptSuggestions(userRole ?? "patient");
-
   const suggestions: AssistantPromptSuggestion[] = [...baseSuggestions];
-
-  const flaggedBiomarkers = context.biomarkers.filter(
-    (reading) => reading.isFlagged,
-  );
-
-  const [flaggedPrimary] = flaggedBiomarkers;
+  const signals = extractAssistantSnapshotSignals(context.summary);
+  const [flaggedPrimary] = signals.flaggedBiomarkers;
   if (flaggedPrimary) {
     suggestions.unshift({
-      id: `biomarker-${flaggedPrimary.id}`,
+      id: `biomarker-${slugifyId(flaggedPrimary.biomarker)}`,
       category: "treatment",
       title: `${flaggedPrimary.biomarker} is flagged`,
-      prompt: `Explain why my ${flaggedPrimary.biomarker} value of ${formatBiomarkerReadingValue(flaggedPrimary)} is flagged and how I should follow up.`,
+      prompt: `Explain why my ${flaggedPrimary.biomarker} reading appears flagged and how I should follow up.`,
     });
   }
 
-  if (context.timeline.length > 0) {
-    const nextEvent = context.timeline
-      .slice()
-      .sort((a, b) => a.eventDate.localeCompare(b.eventDate))
-      .find((event) => new Date(event.eventDate) >= new Date());
-
-    if (nextEvent) {
-      suggestions.push({
-        id: `timeline-${nextEvent.id}`,
-        category: "care",
-        title: "Upcoming milestone",
-        prompt: `Help me get ready for the upcoming ${nextEvent.title} on ${formatDisplayDate(nextEvent.eventDate)}.`,
-      });
-    }
-  }
-
-  if (context.documents.length > 0) {
-    const recentDoc = context.documents.at(0);
-    if (recentDoc) {
-      suggestions.push({
-        id: `doc-${recentDoc.id}`,
-        category: "education",
-        title: "Latest document",
-        prompt: `Summarize the key takeaways from the recent "${recentDoc.title ?? "document"}".`,
-      });
-    }
+  const upcomingEvent = findNextTimelineEvent(signals.timelineEvents);
+  if (upcomingEvent) {
+    suggestions.push({
+      id: `timeline-${slugifyId(upcomingEvent.title)}`,
+      category: "care",
+      title: "Upcoming milestone",
+      prompt: `Help me get ready for the upcoming ${upcomingEvent.title} on ${formatDisplayDate(upcomingEvent.eventDate)}.`,
+    });
   }
 
   return suggestions;
@@ -535,16 +480,169 @@ function formatDisplayDate(input: Date | string) {
   }
 }
 
-function formatBiomarkerReadingValue(reading: PatientBiomarkerReading): string {
-  if (reading.resultType === "qualitative") {
-    return reading.stringValue?.trim() || "Not reported";
+export type AssistantSnapshotTimelineEvent = {
+  eventDate: string;
+  title: string;
+  description: string | null;
+  eventType: string | null;
+};
+
+export type AssistantSnapshotSignals = {
+  flaggedBiomarkers: Array<{ biomarker: string; details: string }>;
+  timelineEvents: AssistantSnapshotTimelineEvent[];
+};
+
+export function extractAssistantSnapshotSignals(
+  summary: string | null,
+): AssistantSnapshotSignals {
+  if (!summary) {
+    return { flaggedBiomarkers: [], timelineEvents: [] };
   }
-  if (typeof reading.value === "number" && Number.isFinite(reading.value)) {
-    const unit = reading.unit?.trim() ? ` ${reading.unit.trim()}` : "";
-    return `${reading.value}${unit}`;
+  const flaggedBiomarkers: AssistantSnapshotSignals["flaggedBiomarkers"] = [];
+  const timelineEvents: AssistantSnapshotTimelineEvent[] = [];
+
+  const biomarkerSection = extractMarkdownSection(summary, "Biomarkers");
+  if (biomarkerSection) {
+    const rows = parseMarkdownTable(biomarkerSection);
+    for (const row of rows) {
+      const flagged = row.flagged ?? row.is_flagged ?? row.flag;
+      if (!isAffirmative(flagged)) {
+        continue;
+      }
+      const biomarker =
+        row.biomarker ?? row.name ?? row.marker ?? "Unknown biomarker";
+      const observed = row.observed ?? "";
+      const detailParts = [row.value, observed]
+        .map((part) => part?.trim())
+        .filter((part) => part && part.length > 0);
+      flaggedBiomarkers.push({
+        biomarker: biomarker.trim(),
+        details: detailParts.join(" | "),
+      });
+    }
   }
-  if (reading.stringValue?.trim()) {
-    return reading.stringValue.trim();
+
+  const timelineSection = extractMarkdownSection(summary, "Timeline");
+  if (timelineSection) {
+    const rows = parseMarkdownTable(timelineSection);
+    for (const row of rows) {
+      const eventDate = row.date ?? row.event_date ?? "";
+      const title = row.title ?? "";
+      if (!eventDate || !title) {
+        continue;
+      }
+      timelineEvents.push({
+        eventDate: eventDate.trim(),
+        eventType: (row.type ?? row.event_type ?? "").trim() || null,
+        title: title.trim(),
+        description: (row.description ?? "").trim() || null,
+      });
+    }
   }
-  return "Not reported";
+
+  return { flaggedBiomarkers, timelineEvents };
+}
+
+export function findNextTimelineEvent(
+  events: AssistantSnapshotTimelineEvent[],
+): AssistantSnapshotTimelineEvent | null {
+  if (events.length === 0) {
+    return null;
+  }
+  const candidates = events
+    .map((event) => ({
+      event,
+      timestamp: Date.parse(event.eventDate),
+    }))
+    .filter((entry) => Number.isFinite(entry.timestamp));
+  if (candidates.length === 0) {
+    return null;
+  }
+  candidates.sort((a, b) => (a.timestamp ?? 0) - (b.timestamp ?? 0));
+  const upcoming = candidates.find(
+    (entry) => (entry.timestamp ?? 0) >= Date.now(),
+  );
+  return upcoming?.event ?? candidates[candidates.length - 1]?.event ?? null;
+}
+
+function extractMarkdownSection(
+  summary: string,
+  heading: string,
+): string | null {
+  const escapedHeading = heading.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const pattern = new RegExp(
+    `(^|\\n)## ${escapedHeading}\\s*\\n+([\\s\\S]*?)(?=\\n## |$)`,
+    "i",
+  );
+  const match = pattern.exec(summary);
+  if (!match) {
+    return null;
+  }
+  return match[2]?.trim() ?? null;
+}
+
+function parseMarkdownTable(section: string): Array<Record<string, string>> {
+  const lines = section
+    .split("\n")
+    .map((line) => line.trim())
+    .filter((line) => line.length > 0 && line.startsWith("|"));
+  if (lines.length < 2) {
+    return [];
+  }
+  const headerLine = lines[0];
+  if (!headerLine) {
+    return [];
+  }
+  const header = parseMarkdownRow(headerLine);
+  const normalizedHeader = header.map((cell) => normalizeTableKey(cell));
+  const dataLines = lines.slice(2); // skip header + divider
+  const rows: Array<Record<string, string>> = [];
+  for (const line of dataLines) {
+    const cells = parseMarkdownRow(line);
+    const record: Record<string, string> = {};
+    normalizedHeader.forEach((key, index) => {
+      if (!key) {
+        return;
+      }
+      record[key] = cells[index]?.trim() ?? "";
+    });
+    rows.push(record);
+  }
+  return rows;
+}
+
+function parseMarkdownRow(line: string): string[] {
+  return line
+    .split("|")
+    .slice(1, -1)
+    .map((cell) => cell.trim());
+}
+
+function normalizeTableKey(label: string): string {
+  return label
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "_")
+    .replace(/^_+|_+$/g, "");
+}
+
+function isAffirmative(value: string | undefined): boolean {
+  if (!value) return false;
+  const normalized = value.trim().toLowerCase();
+  return (
+    normalized === "yes" ||
+    normalized === "true" ||
+    normalized === "y" ||
+    normalized === "1" ||
+    normalized === "flagged" ||
+    normalized.includes("⚠")
+  );
+}
+
+export function slugifyId(input: string): string {
+  const slug = input
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+  return slug || "item";
 }
