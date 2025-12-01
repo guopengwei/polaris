@@ -96,7 +96,7 @@ function SummaryTab({ summary }: { summary: SupportPatientSummary }) {
           }
           timestamp={guidelineSummary?.generatedAt}
           ctaLabel="View guidelines"
-          ctaHref="/dashboard/guidelines"
+          ctaHref={`${supportBase}/guidelines`}
         />
         <InsightCard
           title="Second opinion"
@@ -106,7 +106,7 @@ function SummaryTab({ summary }: { summary: SupportPatientSummary }) {
           }
           timestamp={secondOpinionSummary?.generatedAt}
           ctaLabel="Review report"
-          ctaHref="/dashboard/second-opinion"
+          ctaHref={`${supportBase}/second-opinion`}
         />
       </div>
 

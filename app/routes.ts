@@ -181,6 +181,10 @@ export default [
       "patients/:patientId/todos",
       "routes/api/patients.$patientId.todos.ts",
     ),
+    route(
+      "deep-search/reports/:reportId",
+      "routes/api/deep-search.reports.$reportId.ts",
+    ),
   ]),
 
   // Not found
