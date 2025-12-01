@@ -67,11 +67,15 @@ export const signUpSchema = z.object({
     .min(3, "Name must be at least 3 characters long.")
     .trim(),
   role: signUpRoleSchema,
-  agreement: z.literal<boolean>(true, {
-    errorMap: () => ({
-      message: "You must agree to the terms and conditions.",
+  agreement: z.preprocess(
+    (value) =>
+      value === true || value === "true" || value === "on" ? true : value,
+    z.literal(true, {
+      errorMap: () => ({
+        message: "You must agree to the terms and conditions.",
+      }),
     }),
-  }),
+  ),
 });
 
 export const forgetPasswordSchema = z.object({
