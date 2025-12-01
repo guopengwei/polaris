@@ -487,12 +487,7 @@ export default function CaregiversRoute({
       toast.error(inviteFetcher.data.error);
       setLiveMessage(inviteFetcher.data.error);
     }
-  }, [
-    inviteFetcher.data,
-    inviteFetcher.state,
-    revalidator,
-    t.toasts.inviteSent,
-  ]);
+  }, [inviteFetcher.data, inviteFetcher.state, t.toasts.inviteSent]);
 
   useEffect(() => {
     if (revokeFetcher.state !== "idle" || !revokeFetcher.data) return;
@@ -504,12 +499,7 @@ export default function CaregiversRoute({
       toast.error(revokeFetcher.data.error);
       setLiveMessage(revokeFetcher.data.error);
     }
-  }, [
-    revalidator,
-    revokeFetcher.data,
-    revokeFetcher.state,
-    t.toasts.accessRevoked,
-  ]);
+  }, [revokeFetcher.data, revokeFetcher.state, t.toasts.accessRevoked]);
 
   useEffect(() => {
     if (accessFetcher.state !== "idle" || !accessFetcher.data) return;
@@ -521,12 +511,7 @@ export default function CaregiversRoute({
       toast.error(accessFetcher.data.error);
       setLiveMessage(accessFetcher.data.error);
     }
-  }, [
-    accessFetcher.data,
-    accessFetcher.state,
-    revalidator,
-    t.toasts.permissionsUpdated,
-  ]);
+  }, [accessFetcher.data, accessFetcher.state, t.toasts.permissionsUpdated]);
 
   useEffect(() => {
     if (manageRequestFetcher.state !== "idle" || !manageRequestFetcher.data) {
@@ -540,7 +525,7 @@ export default function CaregiversRoute({
       toast.error(manageRequestFetcher.data.error);
       setLiveMessage(manageRequestFetcher.data.error);
     }
-  }, [manageRequestFetcher.data, manageRequestFetcher.state, revalidator]);
+  }, [manageRequestFetcher.data, manageRequestFetcher.state]);
 
   useEffect(() => {
     if (resendFetcher.state !== "idle" || !resendFetcher.data) return;
@@ -552,7 +537,7 @@ export default function CaregiversRoute({
       toast.error(resendFetcher.data.error);
       setLiveMessage(resendFetcher.data.error);
     }
-  }, [resendFetcher.data, resendFetcher.state, revalidator]);
+  }, [resendFetcher.data, resendFetcher.state]);
 
   // Optimistic invitation from form data
   const optimisticInvite = inviteFetcher.formData
