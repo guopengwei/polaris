@@ -5,8 +5,10 @@ import {
   MessageSquareIcon,
   UserIcon,
 } from "lucide-react";
+import { useEffect } from "react";
 import type { LoaderFunctionArgs, MetaFunction } from "react-router";
-import { data, Link } from "react-router";
+import { data, Link, useFetcher, useRevalidator } from "react-router";
+import { toast } from "sonner";
 import { useTranslations } from "~/lib/i18n/context";
 
 function usePatientTranslations() {
@@ -152,11 +154,23 @@ function PatientCard({
   relationship: CaregiverRelationshipWithUsers;
 }) {
   const t = usePatientTranslations();
+  const fetcher = useFetcher<{ success?: boolean; error?: string }>();
+  const revalidator = useRevalidator();
   const statusVariant = {
     pending: "outline" as const,
     accepted: "default" as const,
     revoked: "secondary" as const,
   }[relationship.status];
+
+  useEffect(() => {
+    if (fetcher.state !== "idle" || !fetcher.data) return;
+    if (fetcher.data.success) {
+      toast.success("Invitation accepted successfully");
+      revalidator.revalidate();
+    } else if (fetcher.data.error) {
+      toast.error(fetcher.data.error);
+    }
+  }, [fetcher.data, fetcher.state]);
 
   return (
     <div className="rounded-xl border border-border/60 bg-muted/20 p-4">
@@ -221,17 +235,22 @@ function PatientCard({
         </div>
       ) : relationship.status === "pending" ? (
         <div className="mt-4 flex flex-wrap gap-2">
-          <form method="post" action="/api/caregivers">
+          <fetcher.Form method="post" action="/api/caregivers">
             <input type="hidden" name="action" value="accept" />
             <input
               type="hidden"
               name="relationshipId"
               value={relationship.id}
             />
-            <Button type="submit" variant="default" size="sm">
+            <Button
+              type="submit"
+              variant="default"
+              size="sm"
+              loading={fetcher.state !== "idle"}
+            >
               {t.card.actions.acceptInvitation}
             </Button>
-          </form>
+          </fetcher.Form>
         </div>
       ) : null}
     </div>
