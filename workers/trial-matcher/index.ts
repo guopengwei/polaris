@@ -4,6 +4,7 @@ import {
   type WorkerContext,
 } from "@workers/shared/context";
 import { getWorkerDb } from "@workers/shared/database";
+import { finalizeJobPayment } from "@workers/shared/payment";
 import {
   assertSingleTrialAssessmentMessage,
   assertTrialMatchingMessage,
@@ -152,6 +153,9 @@ async function processTrialMatchingJob(
         updatedAt: completedAt,
       })
       .where(eq(trialMatchingJobs.id, message.jobId));
+
+    // Finalize payment - confirm credit usage on success
+    await finalizeJobPayment(db, message.jobId, "trial_matcher", true);
   } catch (error) {
     const failure = error instanceof Error ? error : new Error(String(error));
     await db
@@ -162,6 +166,10 @@ async function processTrialMatchingJob(
         updatedAt: new Date(),
       })
       .where(eq(trialMatchingJobs.id, message.jobId));
+
+    // Finalize payment - refund credit on failure
+    await finalizeJobPayment(db, message.jobId, "trial_matcher", false);
+
     throw failure;
   }
 }

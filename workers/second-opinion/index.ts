@@ -10,6 +10,7 @@ import {
   createRequestMetricsMiddleware,
   type Handler,
 } from "@workers/shared/middleware";
+import { finalizeJobPayment } from "@workers/shared/payment";
 import {
   assertSecondOpinionMessage,
   type SecondOpinionQueueMessage,
@@ -634,6 +635,10 @@ async function markSecondOpinionJobCompleted(
       nextAttemptAt: null,
     })
     .where(eq(guidelineJobs.id, job.id));
+
+  // Finalize payment - confirm credit usage on success
+  await finalizeJobPayment(db, job.id, "second_opinion", true);
+
   return {
     ...job,
     status: "completed",
@@ -667,6 +672,11 @@ async function markSecondOpinionJobFailure(
       updatedAt: now,
     })
     .where(eq(guidelineJobs.id, job.id));
+
+  // Finalize payment - refund credit on actual failure (not retry)
+  if (!plan.retry) {
+    await finalizeJobPayment(db, job.id, "second_opinion", false);
+  }
 }
 
 async function recordSecondOpinionDeadLetter(

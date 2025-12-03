@@ -36,7 +36,7 @@ const serverEnvSchema = z.object({
     .nonnegative()
     .default(5 * 60),
   GEMINI_API_KEY: z.string().min(1),
-  GEMINI_MODEL: z.string().min(1).default("gemini-3-pro-preview"),
+  GEMINI_MODEL: z.string().min(1).default("gemini-2.5-flash"),
   LLM_CACHE_ENCRYPTION_KEYS: z.string().min(1),
   LLM_CACHE_ACTIVE_KEY_VERSION: z.coerce.number().int().positive().default(1),
   LLM_CACHE_DEFAULT_TTL_SECONDS: z.coerce
@@ -51,6 +51,14 @@ const serverEnvSchema = z.object({
     .optional()
     .default("admin_user_default")
     .transform((val) => val.split(",").map((id) => id.trim())),
+
+  // Stripe billing configuration
+  STRIPE_SECRET_KEY: z.string().min(1).optional(),
+  STRIPE_WEBHOOK_SECRET: z.string().min(1).optional(),
+  STRIPE_PUBLISHABLE_KEY: z.string().min(1).optional(),
+  STRIPE_PRODUCT_ID: z.string().min(1).optional(),
+  CREDIT_PRICE_CENTS: z.coerce.number().int().positive().default(900), // $9 per credit
+  FREE_TRIAL_CREDITS: z.coerce.number().int().nonnegative().default(3),
 
   // Add other server-only variables here...
 });
@@ -102,7 +110,9 @@ export const isProduction = env.ENVIRONMENT === "production";
  */
 export function getPublicEnv() {
   return {
-    // Add other public variables here that are safe to expose...
+    CREDIT_PRICE_CENTS: env.CREDIT_PRICE_CENTS,
+    FREE_TRIAL_CREDITS: env.FREE_TRIAL_CREDITS,
+    STRIPE_PUBLISHABLE_KEY: env.STRIPE_PUBLISHABLE_KEY,
   };
 }
 

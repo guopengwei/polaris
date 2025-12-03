@@ -197,7 +197,7 @@ describe("worker mesh integration", () => {
       markdown: "# Oncology Report\nStable therapy plan.",
       summary: "Assistant Quick Take: therapy stable, monitor labs.",
       rawResponse: { id: "integration-test" },
-      model: "gemini-3-pro-preview",
+      model: "gemini-2.5-flash",
       latencyMs: 1200,
     });
 

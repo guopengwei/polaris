@@ -5,7 +5,7 @@ import {
 import { and, asc, desc, eq } from "drizzle-orm";
 import {
   clampDeepSearchRounds,
-  DEEP_SEARCH_MODEL,
+  DEEP_SEARCH_FINAL_REPORT_MODEL,
 } from "~/lib/constants/deep-search";
 import { db } from "~/lib/database/db.server";
 import {
@@ -17,6 +17,11 @@ import {
 } from "~/lib/database/schema";
 import { DEFAULT_LANGUAGE, isLanguageCode } from "~/lib/i18n/config";
 import type { LanguageCode } from "~/lib/i18n/types";
+import {
+  PaymentRequiredError,
+  processJobPayment,
+  updateJobPaymentRecord,
+} from "./payment-gate.server";
 
 type EnvWithDeepSearchWorker = Env & {
   DEEP_SEARCH_QUEUE?: Queue;
@@ -188,20 +193,42 @@ export async function getDeepSearchReport(
   };
 }
 
+export type TriggerDeepSearchResult = {
+  reportId: string;
+  paymentRecordId: string | null;
+};
+
 export async function triggerDeepSearch(
   env: EnvWithDeepSearchWorker,
   input: {
     patientId: string;
     requestedBy: string;
+    userRole: string;
     userQuery: string;
     totalRounds?: number;
     context?: DeepSearchContext;
     language?: LanguageCode;
   },
-): Promise<{ reportId: string }> {
+): Promise<TriggerDeepSearchResult> {
   const queue = env.DEEP_SEARCH_QUEUE;
   if (!queue) {
     throw new Error("DEEP_SEARCH_QUEUE binding is not configured");
+  }
+
+  // Payment gate: Check and process payment before creating job
+  const paymentResult = await processJobPayment(
+    input.requestedBy,
+    input.userRole,
+    null, // jobId not yet created
+    "deep_search",
+  );
+
+  if (!paymentResult.canProceed) {
+    throw new PaymentRequiredError(
+      paymentResult.reason,
+      paymentResult.creditBalance,
+      paymentResult.freeTrialRemaining,
+    );
   }
 
   const context =
@@ -222,7 +249,7 @@ export async function triggerDeepSearch(
     totalRounds,
     biomarkerContext: context.biomarkerContext,
     citationCount: 0,
-    model: DEEP_SEARCH_MODEL,
+    model: DEEP_SEARCH_FINAL_REPORT_MODEL,
     metadata: JSON.stringify({
       requestedBy: input.requestedBy,
       queuedAt: now.toISOString(),
@@ -244,7 +271,15 @@ export async function triggerDeepSearch(
   });
 
   await enqueueDeepSearchMessage(queue, message);
-  return { reportId };
+
+  // Update payment record with the actual job ID
+  if (paymentResult.paymentRecordId) {
+    await updateJobPaymentRecord(paymentResult.paymentRecordId, {
+      jobId: reportId,
+    });
+  }
+
+  return { reportId, paymentRecordId: paymentResult.paymentRecordId };
 }
 
 export async function buildDeepSearchContext(

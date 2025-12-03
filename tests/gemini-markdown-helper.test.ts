@@ -36,7 +36,7 @@ function mockGeminiResponse(markdown: string) {
   return {
     text: () => markdown,
     response: {
-      modelVersion: "gemini-3-pro-preview",
+      modelVersion: "gemini-2.5-flash",
       candidates: [
         {
           content: {
@@ -96,7 +96,7 @@ describe("generateGeminiMarkdown helper", () => {
     expect(result.summary).toBe("Therapy stable.");
     expect(result.markdown).toContain("## Findings");
     expect(result.markdown).not.toContain("Assistant Quick Take");
-    expect(result.model).toBe("gemini-3-pro-preview");
+    expect(result.model).toBe("gemini-2.5-flash");
   });
 
   it("inlines image data without uploading and preserves base64 payloads", async () => {

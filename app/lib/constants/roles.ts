@@ -73,6 +73,10 @@ export function isPatientRole(role: unknown): role is PatientRole {
   );
 }
 
+export function isAdminRole(role: unknown): role is "admin" {
+  return role === "admin";
+}
+
 export const SIGN_UP_ROLE_OPTIONS = SIGN_UP_ROLE_VALUES.map((value) => ({
   value,
   label: ROLE_LABELS[value],

@@ -137,6 +137,7 @@ export async function action({
         trialId: match.id,
         nctId: match.nctId,
         requestedBy: user.id,
+        userRole: user.role,
         language,
       });
       return data({ success: true, jobId });

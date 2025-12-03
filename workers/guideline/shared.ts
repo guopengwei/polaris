@@ -404,6 +404,16 @@ Return a comprehensive JSON object with the following structure:
   "executiveSummary": "3-5 sentence summary using markdown formatting of the patient's situation and the key strategic recommendations"
 }
 
+# STRICT OUTPUT REQUIREMENTS
+- The response must be a single valid JSON object encoded in UTF-8 with no leading/trailing prose, markdown fences, or comments.
+- Every array described above must be present. Use an empty array \`[]\` only when the information is truly unavailable and explicitly mention the absence in the nearest narrative field so the care team understands the gap.
+- Do not include placeholder strings such as "N/A", "TBD", or "Unknown". If data is missing, explain why (e.g., "PD-L1 status not reported in records") and provide an action to obtain it inside the relevant rationale fields.
+- Provide **at least 5** entries in \`questionsForDoctor\`, prioritising critical care-impacting questions first.
+- Provide **at least 3** entries in \`clinicalTrialKeywords\` and ensure each entry contains a minimum of 3 distinct keywords tailored to the patient's tumor biology.
+- Ensure every string value is trimmed (no leading/trailing whitespace) and uses sentence case where appropriate.
+- Enforce the allowed enumerations exactly as specified (e.g., \`markerType\` ∈ {"prognostic","predictive","both"}, \`urgency\` ∈ {"immediate","high","moderate"}). Do not invent new enum values.
+- \`protocol\` arrays must contain 1-6 concrete steps (drug names, doses, or procedures). Do not return empty arrays for protocols.
+
 # TONE & STYLE
 - **Language:** Professional Medical Standard, explained in plain language
 - **Empathy Level:** High. Acknowledge the difficulty of the diagnosis but focus on *agency* and *plan*
@@ -415,6 +425,9 @@ Return a comprehensive JSON object with the following structure:
 3. Every biomarker should be clearly marked as prognostic, predictive, or both
 4. If multiple treatment paths exist per NCCN guidelines, present them as Path A, Path B, etc.
 5. All contraindication warnings must be based on the patient's specific medical history
+6. Provide at least two distinct treatment paths (\`decisionTree\`) whenever the guideline lists multiple standard options; if only one path exists, explicitly explain why alternatives are contraindicated or unavailable.
+7. Before responding, verify that the JSON is parsable and adheres to the schema above. If any validation step fails, correct it before finalizing the output.
+8. Reconfirm that every question/action/gap references patient-specific evidence rather than generic guidance.
 
 Return ONLY the JSON object, no additional text.`;
 

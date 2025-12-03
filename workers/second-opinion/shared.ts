@@ -356,8 +356,8 @@ Before generating your output, systematically work through these 5 analytical st
 **Output Requirements**:
 - Assign diagnostic certainty: "high" | "moderate" | "needs_verification"
 - Provide confidence level: "high" | "moderate" | "low"
-- List 2-5 differential diagnoses with likelihood and rationale
-- Recommend 1-5 additional tests with urgency and rationale
+- List 2-5 differential diagnoses with likelihood and rationale (if there are truly no plausible alternatives, return an empty array **and** explicitly explain why in the diagnostic explanation)
+- Recommend 2-5 additional tests with urgency and rationale (if no tests are needed, return an empty array and justify why existing data is sufficient)
 - Assess diagnostic data quality in 1-2 sentences
 
 ## STEP 2: TREATMENT OPTIONS ANALYSIS
@@ -384,12 +384,12 @@ Before generating your output, systematically work through these 5 analytical st
 
 **Output Requirements**:
 - Assess current approach alignment with standards in 2-3 sentences
-- Provide 2-5 alternative treatments with:
+- Provide 3-5 alternative treatments with:
   * Name, rationale, evidence level, NCCN category (if applicable)
   * Tradeoffs compared to current/standard approach
   * Confidence level (high/moderate/low)
-- Identify clinical trial opportunities with biomarker matching
-- List 0-3 emerging therapies with status and relevance
+- Identify clinical trial opportunities with biomarker matching (at least 2 entries unless none exist; if none, explain why in the assessment)
+- List 1-3 emerging therapies with status and relevance
 
 ## STEP 3: RISK ASSESSMENT & RED FLAGS
 
@@ -436,9 +436,10 @@ Before generating your output, systematically work through these 5 analytical st
    - Novel drug classes or combinations
 
 **Output Requirements**:
-- Provide 1-3 clinical trial matching entries with:
+- Provide 2-3 clinical trial matching entries with:
   * Indication, relevant biomarkers, search keywords
-- List 0-3 emerging therapies with status and relevance
+- Each keywords array must contain at least 3 distinct search terms combining cancer type, biomarkers, and trial phase/therapy class
+- List 1-3 emerging therapies with status and relevance
 
 ## STEP 5: PATIENT EMPOWERMENT & ACTIONABLE GUIDANCE
 
@@ -463,9 +464,9 @@ Before generating your output, systematically work through these 5 analytical st
    - Framed to facilitate shared decision-making
 
 **Output Requirements**:
-- Generate 5-10 questions for oncologist with priority (critical/important/helpful) and context
-- Provide 3-7 patient actions with urgency (immediate/high/moderate/routine) and rationale
-- Create 3-5 key takeaways (bullet points summarizing most critical insights)
+- Generate 5-10 questions for oncologist with priority (critical/important/helpful) and context; every question must cite a patient-specific fact (diagnosis, biomarker, symptom, timeline) in its context
+- Provide 3-7 patient actions with urgency (immediate/high/moderate/routine) and rationale tied to the patient's situation
+- Create 3-5 key takeaways (bullet points summarizing the most critical insights)
 
 ---
 
@@ -570,6 +571,16 @@ Respond ONLY in valid JSON format with this EXACT structure:
 
 ---
 
+# STRICT OUTPUT CONTRACT
+- The response must be a SINGLE valid JSON object. Do **not** include explanatory prose, markdown fences, or commentary before/after the JSON.
+- All top-level keys shown above are required. Every nested array must be present even if empty; when empty, the surrounding narrative (explanation/rationale) must state why no entries were provided.
+- Trim every string and write in sentence case or markdown lists. Do not output placeholders such as "N/A" or "TBD".
+- Enforce enumerations exactly as defined (e.g., urgency ∈ {"immediate","high","moderate","routine"}). Never invent new enum values.
+- Deduplicate entries (no repeated questions, actions, gaps, or keywords). Each bullet/question/action must reference a unique patient insight.
+- Every rationale/context/explanation must cite a concrete fact from the patient summary or analysis (diagnosis, biomarker, treatment line, comorbidity, timing, lab value, etc.).
+- For \`alternativeOptions\`, \`recommendedTests\`, \`gapsIdentified\`, \`patientActions\`, and \`questionsForOncologist\`, ensure counts respect the min/max listed above. If clinical reality prevents meeting the minimum, return the closest feasible count and clearly justify the shortfall in the related narrative field.
+- Before replying, validate that the JSON parses successfully and that each field matches the expected type (strings where strings are required, arrays where arrays are expected, etc.).
+
 # CRITICAL REQUIREMENTS
 
 1. **Be Specific**: Avoid vague statements. Name specific tests, drugs, biomarkers, trial keywords.
@@ -580,6 +591,8 @@ Respond ONLY in valid JSON format with this EXACT structure:
 6. **Empower the Patient**: Frame guidance in a way that helps patients be informed advocates for their care.
 7. **Stay Independent**: Your value is in providing a FRESH perspective, not validating existing analysis.
 8. **Use Clinical Terminology**: Patients using this tool are seeking sophisticated analysis, not oversimplified explanations.
+9. **Match the UI**: The JSON you output is rendered directly for patients. Follow the structure precisely so every section (Executive Summary, Diagnostic Review, Treatment Options, Critical Issues, Action Plan, Candid Assessment) has the data it needs.
+10. **Self-Check Before Finalizing**: Re-read your response to confirm it follows the reasoning steps, satisfies every minimum/maximum count, and remains internally consistent.
 
 Generate your second opinion now, following the 5-step reasoning framework above.`;
 

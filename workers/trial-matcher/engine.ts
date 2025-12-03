@@ -10,7 +10,7 @@ import { getResponseText } from "~/lib/gemini/response";
 import { getLanguageName } from "~/lib/i18n/language-names";
 import { clampTrialAssessmentLimit } from "~/lib/services/trial-matching/constants";
 
-const SEARCH_MODEL = "gemini-3-pro-preview";
+const SEARCH_MODEL = "gemini-2.5-flash";
 const DEFAULT_CONTEXT_HASH = "unknown";
 const MAX_STORED_TRIALS = 40;
 const MAX_CONTEXT_CHARS = 50_000;
@@ -18,6 +18,7 @@ const MAX_CRITERIA_CHARS = 25_000;
 const MAX_EXTENDED_RESULTS = MAX_STORED_TRIALS * 2;
 const MAX_PAGINATED_PAGES = 2;
 const CTGOV_BATCH_SIZE = 3;
+const MAX_BATCHED_ASSESSMENTS = 10;
 const MAX_QUERY_PLANS = 12;
 const DECISION_SCORE_WEIGHT = 0.7;
 const FIT_SCORE_WEIGHT = 0.3;
@@ -135,6 +136,31 @@ type QueryPlan = {
   originTag: string;
 };
 
+type PendingTrialAssessment = {
+  index: number;
+  trial: ClinicalTrial;
+  trialKey: string;
+};
+
+type TrialAssessmentRequest = {
+  trialKey: string;
+  trialTitle: string;
+  nctId: string;
+  eligibilityCriteria: string;
+};
+
+type PreparedTrialAssessment = TrialAssessmentRequest & {
+  safeCriteria: string;
+};
+
+type BatchAssessmentResponseItem = Partial<TrialAssessment> & {
+  trialKey?: string;
+  key?: string;
+  nctId?: string;
+  matchedCriteria?: string[];
+  missingInformation?: string[];
+};
+
 export class TrialMatcherEngine {
   private readonly maxRetries = 3;
   private readonly requestTimeout = 30000;
@@ -181,6 +207,9 @@ export class TrialMatcherEngine {
     const limitedTrials = trials.slice(0, MAX_STORED_TRIALS);
     const deferredReasonCounts = new Map<string, number>();
     let assessedCount = 0;
+    const assessmentsByIndex = new Map<number, TrialAssessment>();
+    const preAssessmentReasons = new Map<number, string[]>();
+    const pendingAssessments: PendingTrialAssessment[] = [];
 
     for (let index = 0; index < limitedTrials.length; index += 1) {
       const trial = limitedTrials[index];
@@ -189,17 +218,11 @@ export class TrialMatcherEngine {
       }
 
       const preAssessment = this.evaluatePreAssessment(trial, searchTerms);
-      let assessment: TrialAssessment;
+      preAssessmentReasons.set(index, preAssessment.reasons);
 
       if (preAssessment.allowAssessment && assessedCount < assessmentLimit) {
-        assessment = await this.assessEligibility(
-          input.contextSummary,
-          trial.title,
-          trial.nct_id,
-          trial.eligibility_criteria,
-          searchTerms,
-          input.language,
-        );
+        const trialKey = `${trial.nct_id || "unknown"}-${index}`;
+        pendingAssessments.push({ index, trial, trialKey });
         assessedCount += 1;
       } else {
         if (preAssessment.reasons.length === 0) {
@@ -212,18 +235,52 @@ export class TrialMatcherEngine {
             preAssessment.reasons,
           );
         }
-        assessment = this.createDeferredAssessment(
-          trial,
-          preAssessment.reasons.length > 0
-            ? preAssessment.reasons
-            : ["Trial not in top assessed trials"],
+        assessmentsByIndex.set(
+          index,
+          this.createDeferredAssessment(
+            trial,
+            preAssessment.reasons.length > 0
+              ? preAssessment.reasons
+              : ["Trial not in top assessed trials"],
+          ),
         );
       }
+    }
 
+    if (pendingAssessments.length > 0) {
+      const batchRequests: TrialAssessmentRequest[] = pendingAssessments.map(
+        (pending) => ({
+          trialKey: pending.trialKey,
+          trialTitle: pending.trial.title,
+          nctId: pending.trial.nct_id,
+          eligibilityCriteria: pending.trial.eligibility_criteria,
+        }),
+      );
+      const batchResults = await this.assessTrialsWithLlm(
+        input.contextSummary,
+        batchRequests,
+        searchTerms,
+        input.language,
+      );
+      for (const pending of pendingAssessments) {
+        const assessment =
+          batchResults.get(pending.trialKey) ?? this.createAssessmentFallback();
+        assessmentsByIndex.set(pending.index, assessment);
+      }
+    }
+
+    for (let index = 0; index < limitedTrials.length; index += 1) {
+      const trial = limitedTrials[index];
+      if (!trial) {
+        continue;
+      }
+
+      const assessment =
+        assessmentsByIndex.get(index) ?? this.createAssessmentFallback();
       const enriched = this.enrichAssessmentWithSignals(
         assessment,
         trial,
-        preAssessment.reasons,
+        preAssessmentReasons.get(index) ?? [],
       );
       const rankingScore = this.computeRankingScore(
         enriched.decision,
@@ -786,6 +843,15 @@ Return ONLY a JSON object with:
     };
   }
 
+  private createAssessmentFallback(): TrialAssessment {
+    return {
+      decision: "More Information Needed",
+      rationale: "Unable to assess eligibility automatically",
+      matched_criteria: [],
+      missing_information: ["Manual review required"],
+    };
+  }
+
   private incrementDeferredReasonCounts(
     counts: Map<string, number>,
     reasons: string[],
@@ -904,6 +970,131 @@ Return ONLY a JSON object:
       matched_criteria: [],
       missing_information: ["Manual review required"],
     };
+  }
+
+  private async assessTrialsWithLlm(
+    patientContext: string,
+    trials: TrialAssessmentRequest[],
+    searchSignals: TrialSearchTerms,
+    language?: string,
+  ): Promise<Map<string, TrialAssessment>> {
+    const results = new Map<string, TrialAssessment>();
+    if (trials.length === 0) {
+      return results;
+    }
+
+    const safeContext = this.truncateWithWarning(
+      patientContext,
+      MAX_CONTEXT_CHARS,
+      "Patient context for batch assessments",
+    );
+    const searchSignalText = this.formatSearchSignals(searchSignals);
+    const languageInstruction =
+      language && language !== "en"
+        ? "LANGUAGE: Provide the rationale in " +
+          getLanguageName(language) +
+          ". Keep medical terminology and trial criteria in English for clinical accuracy.\n\n"
+        : "";
+
+    for (
+      let offset = 0;
+      offset < trials.length;
+      offset += MAX_BATCHED_ASSESSMENTS
+    ) {
+      const chunk = trials.slice(offset, offset + MAX_BATCHED_ASSESSMENTS);
+      const prepared: PreparedTrialAssessment[] = chunk.map((trial) => ({
+        ...trial,
+        safeCriteria: this.truncateWithWarning(
+          trial.eligibilityCriteria,
+          MAX_CRITERIA_CHARS,
+          `Eligibility criteria for ${trial.nctId}`,
+        ),
+      }));
+      const trialsSection = prepared
+        .map((trial) =>
+          [
+            `Trial Key: ${trial.trialKey}`,
+            `Trial: ${trial.trialTitle}`,
+            `NCT ID: ${trial.nctId}`,
+            "Eligibility Criteria:",
+            trial.safeCriteria,
+          ].join("\n"),
+        )
+        .join("\n\n");
+
+      const prompt =
+        languageInstruction +
+        "You are an expert clinical research associate assessing patient eligibility for multiple clinical trials.\n" +
+        "Compare the patient summary against each trial and reason carefully about inclusion and exclusion criteria.\n\n" +
+        "Patient Summary:\n" +
+        safeContext +
+        "\n\nPatient Matching Signals:\n" +
+        searchSignalText +
+        "\n\nTrials:\n" +
+        trialsSection +
+        "\n\nReturn ONLY a JSON array. Each entry must include trialKey, nctId, decision, rationale, matched_criteria, and missing_information.";
+
+      try {
+        const response = await this.client.models.generateContent({
+          model: SEARCH_MODEL,
+          contents: [{ role: "user", parts: [{ text: prompt }] }],
+          config: {
+            temperature: 0.3,
+            maxOutputTokens: 3072,
+            responseMimeType: "application/json",
+          },
+        });
+
+        const raw = getResponseText(response);
+        const parsed = parseGeminiJson<
+          BatchAssessmentResponseItem | BatchAssessmentResponseItem[]
+        >(raw);
+        const entries = Array.isArray(parsed) ? parsed : parsed ? [parsed] : [];
+        for (const entry of entries) {
+          if (!entry || typeof entry !== "object") {
+            continue;
+          }
+          const trialKeyValue =
+            typeof entry.trialKey === "string" && entry.trialKey.trim()
+              ? entry.trialKey.trim()
+              : typeof entry.key === "string" && entry.key.trim()
+                ? entry.key.trim()
+                : undefined;
+          if (!trialKeyValue) {
+            continue;
+          }
+          if (!prepared.some((trial) => trial.trialKey === trialKeyValue)) {
+            continue;
+          }
+
+          const decision = this.normalizeDecision(entry.decision);
+          const rationale =
+            typeof entry.rationale === "string" && entry.rationale.trim()
+              ? entry.rationale.trim()
+              : "No rationale provided.";
+          const matchedCriteria = this.toStringArray(
+            entry.matched_criteria ?? entry.matchedCriteria,
+          );
+          const missing = this.toStringArray(
+            entry.missing_information ?? entry.missingInformation,
+          );
+
+          results.set(trialKeyValue, {
+            decision,
+            rationale,
+            matched_criteria: matchedCriteria,
+            missing_information: missing,
+          });
+        }
+      } catch (error) {
+        this.logger.warn("Eligibility assessment batch failed", {
+          trials: chunk.map((trial) => trial.nctId),
+          error: error instanceof Error ? error.message : String(error),
+        });
+      }
+    }
+
+    return results;
   }
 
   private enrichAssessmentWithSignals(

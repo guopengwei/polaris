@@ -5,6 +5,7 @@ import {
 } from "@workers/shared/context";
 import { getWorkerDb } from "@workers/shared/database";
 import { jsonResponse } from "@workers/shared/http";
+import { finalizeJobPayment } from "@workers/shared/payment";
 import {
   assertDeepSearchMessage,
   type DeepSearchQueueMessage,
@@ -12,7 +13,7 @@ import {
 import { and, eq } from "drizzle-orm";
 import {
   clampDeepSearchRounds,
-  DEEP_SEARCH_MODEL,
+  DEEP_SEARCH_FINAL_REPORT_MODEL,
 } from "~/lib/constants/deep-search";
 import {
   deepSearchCitations,
@@ -172,7 +173,7 @@ async function processDeepSearchTask(
       startedAt: now,
       updatedAt: now,
       metadata: JSON.stringify(processingMetadata),
-      model: DEEP_SEARCH_MODEL,
+      model: DEEP_SEARCH_FINAL_REPORT_MODEL,
     })
     .where(eq(deepSearchReports.id, message.reportId));
 
@@ -366,6 +367,9 @@ async function processDeepSearchTask(
       })
       .where(eq(deepSearchReports.id, message.reportId));
 
+    // Finalize payment - confirm credit usage on success
+    await finalizeJobPayment(db, message.reportId, "deep_search", true);
+
     logger.info("Deep search report completed", {
       totalRounds: roundResults.length,
       citationCount: citationDirectory.citations.length,
@@ -399,6 +403,10 @@ async function processDeepSearchTask(
         }),
       })
       .where(eq(deepSearchReports.id, message.reportId));
+
+    // Finalize payment - refund credit on failure
+    await finalizeJobPayment(db, message.reportId, "deep_search", false);
+
     throw failure;
   }
 }

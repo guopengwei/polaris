@@ -184,6 +184,8 @@ export async function action({ request, params }: ActionFunctionArgs) {
         return await scheduleSecondOpinionJob(env, {
           patientId,
           guidelineId,
+          userId: context.user.id,
+          userRole: context.user.role,
           contextHash,
           questions,
           force: formData.get("force") === "1",

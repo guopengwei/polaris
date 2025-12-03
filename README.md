@@ -1,6 +1,6 @@
 # Polaris Web Platform
 
-Polaris is a comprehensive healthcare patient management platform that empowers patients to manage their health data, collaborate with support teams, and leverage AI-powered insights. medical disclaimer on landing page (home page)
+Polaris is a comprehensive healthcare patient management platform that empowers patients to manage their health data, collaborate with support teams, and leverage AI-powered insights.
 
 ## Overview
 
@@ -30,8 +30,9 @@ The platform leverages a multi-worker edge architecture for scalability, with qu
 - **Language**: TypeScript with strict mode enabled
 - **Validation**: Zod schemas for all inputs and API boundaries
 - **Authentication**: Better Auth with Google OAuth, email/password, and session management
-- **AI/ML**: Google Gemini 3 Pro for document extraction and clinical insights
-- **Payment Integration**: External provider API for Amazon gift card rewards
+- **AI/ML**: Google Gemini 2.5 Flash for document extraction and clinical insights
+- **Payment Integration**: Stripe for service billing; external provider API for Amazon gift card rewards
+- **Development & Quality**: Biome linting, Vitest testing, GitHub Actions CI/CD
 
 ### Development & Quality
 - **Linting**: Biome for code formatting and static analysis
@@ -150,6 +151,12 @@ Polaris employs a microservices architecture with specialized workers:
 - **Cost Monitoring**: Token usage, API calls, and resource consumption dashboards
 
 ## Recent Updates
+
+**System Optimizations (Dec 2025)**:
+- **AI Model Upgrade**: Migrated all cognitive services to Google Gemini 2.5 Flash for improved reasoning and reduced latency
+- **Trial Matcher**: Enhanced matching engine with batch processing and chain-of-thought assessment for higher precision
+- **Strict Output Validation**: Hardened JSON generation across Deep Search, Guideline, and Second Opinion workers
+- **Payment Infrastructure**: Integrated Stripe for service billing and credit management
 
 **Document Intelligence (Nov 2025)**: Automated the entire ingestion path so every uploaded record produces:
 - Structured timelines and biomarker rows (see `app/lib/documents/structured-extraction.ts`)

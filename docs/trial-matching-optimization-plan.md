@@ -11,7 +11,7 @@ Improve the precision and recall of the LLM-based clinical trial matching system
 - **Heuristics**: `scoreTrial` used simple keyword weighting which might filter out good trials before they reach the LLM.
 
 ## New State (After Changes)
-- **Model**: `gemini-3-pro-preview` (High reasoning capability, 1M token context).
+- **Model**: `gemini-2.5-flash` (High reasoning capability, 1M token context).
 - **Context Handling**: Raised limits to 50k chars (patient) / 25k chars (criteria) with warning logs if exceeded.
 - **Extraction**: Now requests `conditionKeywords` for synonyms and MeSH terms.
 - **Assessment**: Structured chain-of-thought prompt with inclusion/exclusion analysis.
@@ -24,7 +24,7 @@ Improve the precision and recall of the LLM-based clinical trial matching system
 
 1.  **Remove Context Truncation**:
     -   **Action**: Remove `.substring(0, ...)` calls in `engine.ts`.
-    -   **Why**: `gemini-3-pro-preview` has a massive context window. We should pass the full patient summary and full eligibility criteria to ensure accurate matching.
+    -   **Why**: `gemini-2.5-flash` has a massive context window. We should pass the full patient summary and full eligibility criteria to ensure accurate matching.
 
 2.  **Chain-of-Thought (CoT) Assessment**:
     -   **Action**: Rewrite `assessEligibility` prompt to require a structured "thinking" process.

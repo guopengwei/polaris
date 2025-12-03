@@ -180,6 +180,8 @@ export async function action({
       try {
         const scheduled = await scheduleGuidelineRecommendationJob(env, {
           patientId: user.id,
+          userId: user.id,
+          userRole: user.role,
         });
 
         if (scheduled.cached && scheduled.result) {
@@ -260,6 +262,8 @@ export async function action({
       const job = await scheduleGuidelineAnalysisJob(env, {
         patientId: user.id,
         guidelineId,
+        userId: user.id,
+        userRole: user.role,
         force: formData.get("force") === "1",
       });
       return data<ActionData>({
