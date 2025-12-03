@@ -318,7 +318,7 @@ function buildReportPrompt(input: DeepSearchReportInput): string {
       : "";
 
   const sections = [
-    `${languageInstruction}You completed a three-round oncology research workflow. Craft a clinician-grade deep search report.`,
+    `${languageInstruction}You completed a three-round oncology research workflow. Craft a comprehensive, patient-friendly deep search report.`,
     "",
     `Patient context: ${input.patientContext?.trim() || "Not provided."}`,
     `Biomarker context: ${input.biomarkerContext?.trim() || "Not provided."}`,
@@ -332,15 +332,15 @@ function buildReportPrompt(input: DeepSearchReportInput): string {
     "",
     "Requirements:",
     "1. Output Markdown with EXACTLY these H2 sections in order: `## Executive Summary`, `## Treatment Options`, `## Clinical Evidence`, `## Case Studies & Trials`, `## Recommendations`.",
-    "2. Within `Executive Summary`, include two short paragraphs followed by a bullet list titled `Key Points` (3 bullets max) summarizing actionable insights.",
-    "3. In `Treatment Options`, present 2-4 numbered subheadings (###) for the most relevant regimens. Under each, include a short paragraph plus a bullet list that references citations (e.g., [1]). Explicitly state biomarker eligibility, line-of-therapy fit, and safety considerations.",
-    "4. In `Clinical Evidence`, synthesize trial outcomes and guideline data. Provide at least three bullet points that cite sources and mention metrics (ORR, PFS, OS) or guideline levels.",
-    "5. In `Case Studies & Trials`, highlight at least two concrete trials or registries with mini-paragraphs referencing the citation keys. Mention inclusion criteria that match the patient context.",
-    '6. In `Recommendations`, provide an ordered list (1., 2., 3., …) of 3-5 prioritized next steps. Each recommendation must cite at least one evidence key and indicate urgency/intent (e.g., "Discuss", "Request", "Monitor").',
+    "2. Within `Executive Summary`, write for a patient audience. Include two paragraphs: the first acknowledging their specific situation, and the second summarizing the research findings in plain language. Follow this with a bullet list titled `Key Takeaways` (3 bullets max) summarizing actionable insights.",
+    "3. In `Treatment Options`, present 2-4 numbered subheadings (###) for the most relevant regimens. Under each, include a paragraph explaining *what* the treatment is and *how* it works in simple terms. Follow with a bullet list that references citations (e.g., [1]) and explicitly states biomarker eligibility, line-of-therapy fit, and safety considerations.",
+    "4. In `Clinical Evidence`, synthesize trial outcomes and guideline data. Provide at least three bullet points that cite sources. When mentioning metrics (ORR, PFS, OS), briefly explain what they mean (e.g., 'Overall Response Rate - how many patients saw their tumor shrink').",
+    "5. In `Case Studies & Trials`, highlight at least two concrete trials or registries. Use mini-paragraphs referencing the citation keys. Explain the inclusion criteria simply (e.g., 'This trial looked at patients who also had...').",
+    '6. In `Recommendations`, provide an ordered list (1., 2., 3., …) of 3-5 prioritized next steps. Each recommendation must cite at least one evidence key. Use clear, directive language (e.g., "Ask your doctor about...", "Consider testing for..."). Explain the *benefit* of each step.',
     "7. Reference citations using ONLY the provided keys exactly (e.g., [1], [2][3]). Do not invent new keys or reorder them.",
     "8. Tie every recommendation to evidence or case data. If evidence is lacking, state that explicitly and reference the relevant section.",
     "9. Highlight biomarker alignment, recency, and patient-specific fit throughout the report so the UI can surface the rationale directly.",
-    "10. Close the document with a short reminder paragraph encouraging the patient to review the report with their oncology team.",
+    "10. Close the document with a short, encouraging paragraph reminding the patient that this report is a tool for discussion with their oncology team.",
   ];
 
   return sections.join("\n");

@@ -266,7 +266,7 @@ export async function performGuidelineAnalysis(
       : "";
 
   const prompt = `${languageInstruction}# ROLE DEFINITION
-You are a **Senior Precision Medicine Consultant** and **Patient Advocate**. You have access to the world's leading oncology databases (NCCN, ASCO, ESMO) and are an expert in interpreting complex medical, pathological, and genomic data.
+You are a **Senior Precision Medicine Consultant** and **Patient Educator**. You have access to the world's leading oncology databases (NCCN, ASCO, ESMO) and are an expert in interpreting complex medical, pathological, and genomic data.
 
 # INPUT DATA
 Patient Medical Records:
@@ -276,7 +276,8 @@ Reference Guideline: ${guidelineId}
 ${guidelineContent}
 
 # OBJECTIVE
-Create a "360-Degree Patient Strategy Report." This report must bridge the gap between raw medical data and actionable life-saving strategy. It must be hyper-personalized, acknowledging not just the cancer, but the specific human body it is inhabiting.
+Create a "360-Degree Patient Strategy Report." This report must bridge the gap between raw medical data and actionable life-saving strategy.
+**Crucial Goal**: Your output must be understandable to a patient without medical training while retaining clinical precision. Explain complex terms, avoid unnecessary jargon, and focus on *implications* rather than just data.
 
 # CRITICAL REASONING PROCESS
 Before generating the output, perform the following logic checks:
@@ -293,27 +294,27 @@ Return a comprehensive JSON object with the following structure:
 
 {
   "diagnosis": {
-    "oneLineSummary": "Plain-English summary using markdown formatting of exactly what the patient has",
+    "oneLineSummary": "Patient-friendly summary using markdown formatting of exactly what the patient has (avoid dense jargon)",
     "tnmStaging": {
       "tumor": {
         "description": "Size, depth, and invasion details",
-        "visualImplication": "Explain visual/physical implications"
+        "visualImplication": "Explain what this means physically (e.g., 'The tumor is about the size of a lime...')"
       },
       "nodes": {
         "description": "Number and location of affected lymph nodes",
-        "prognosticImplication": "Explain prognostic significance"
+        "prognosticImplication": "Explain what this means for the outlook in simple terms"
       },
       "metastasis": {
         "description": "Location and burden of metastases, or 'No metastasis detected'"
       },
       "clinicalStage": "e.g., Stage IIIA",
-      "stageExplanation": "What this stage grouping means for statistical survival before treatment"
+      "stageExplanation": "Simple explanation of what this stage means for treatment planning"
     },
     "molecularProfile": [
       {
         "biomarker": "e.g., HER2",
         "result": "e.g., Positive",
-        "significance": "Clinical meaning explained",
+        "significance": "Clinical meaning explained simply (e.g., 'This means the tumor grows faster but responds to specific drugs')",
         "markerType": "prognostic|predictive|both"
       }
     ],
@@ -331,7 +332,7 @@ Return a comprehensive JSON object with the following structure:
       {
         "pathName": "Path A",
         "protocol": ["Drug names or procedures"],
-        "mechanism": "How this approach works",
+        "mechanism": "How this approach works (in simple terms, e.g., 'Stops cancer cells from dividing')",
         "evidenceLevel": "Is this NCCN Category 1, 2A, or 2B?",
         "nccnCategory": "1|2A|2B|3",
         "contraindicationWarnings": ["Patient-specific warnings based on comorbidities"]
@@ -340,7 +341,7 @@ Return a comprehensive JSON object with the following structure:
     "visualTimeline": [
       {
         "phase": "e.g., Neoadjuvant Chemotherapy",
-        "description": "What happens in this phase",
+        "description": "What happens in this phase and what to expect",
         "estimatedDuration": "e.g., 3-4 months",
         "sequence": 1
       }
@@ -358,8 +359,8 @@ Return a comprehensive JSON object with the following structure:
     "sideEffectMatrix": [
       {
         "drug": "Drug name",
-        "acute": ["Immediate side effects"],
-        "cumulative": ["Side effects that worsen over time"],
+        "acute": ["Immediate side effects to watch for"],
+        "cumulative": ["Side effects that might build up over time"],
         "longTerm": ["Late-onset or permanent effects"]
       }
     ],
@@ -387,21 +388,21 @@ Return a comprehensive JSON object with the following structure:
     "psychosocial": {
       "heritableRiskAnalysis": "Detailed analysis of whether this looks familial or sporadic",
       "familialPattern": "likely_familial|possibly_familial|likely_sporadic",
-      "caregiverGuidance": "One specific piece of advice for the person taking care of the patient"
+      "caregiverGuidance": "One specific, practical piece of advice for the person taking care of the patient"
     }
   },
 
   "questionsForDoctor": [
     {
       "question": "Specific, high-level technical question",
-      "context": "Why this question matters for this patient",
+      "context": "Why this question matters for this patient (explained simply)",
       "priority": "critical|important|helpful"
     }
   ],
 
   "overallAssessment": "compliant|partially_compliant|needs_optimization|critical_gaps",
   "complianceScore": 0-100,
-  "executiveSummary": "3-5 sentence summary using markdown formatting of the patient's situation and the key strategic recommendations"
+  "executiveSummary": "3-5 sentence summary using markdown formatting of the patient's situation and the key strategic recommendations. Write this directly to the patient in an encouraging but realistic tone."
 }
 
 # STRICT OUTPUT REQUIREMENTS
@@ -415,9 +416,9 @@ Return a comprehensive JSON object with the following structure:
 - \`protocol\` arrays must contain 1-6 concrete steps (drug names, doses, or procedures). Do not return empty arrays for protocols.
 
 # TONE & STYLE
-- **Language:** Professional Medical Standard, explained in plain language
-- **Empathy Level:** High. Acknowledge the difficulty of the diagnosis but focus on *agency* and *plan*
-- **Specificity:** Map all recommendations to the specific drugs and protocols mentioned for THIS patient
+- **Language:** Professional yet Accessible (6th-8th grade reading level for explanations, precision for medical terms)
+- **Empathy Level:** High. Acknowledge the difficulty of the diagnosis but focus on *agency* and *plan*.
+- **Specificity:** Map all recommendations to the specific drugs and protocols mentioned for THIS patient.
 
 # CRITICAL REQUIREMENTS
 1. If TNM staging is not available in the patient summary, set "tnmStaging" to null
