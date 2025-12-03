@@ -2006,6 +2006,185 @@ export const taskActivityLog = sqliteTable(
 );
 
 // ---------------------------------------------------------------------------
+// Billing & Credits System
+// ---------------------------------------------------------------------------
+
+/**
+ * Service types that require payment
+ */
+export const SERVICE_TYPE_VALUES = [
+  "guideline_analysis",
+  "guideline_recommendation",
+  "second_opinion",
+  "deep_search",
+  "trial_matcher",
+] as const;
+
+/**
+ * Links app users to their Stripe customer IDs
+ */
+export const stripeCustomers = sqliteTable(
+  "stripe_customers",
+  {
+    id: text("id").primaryKey(),
+    userId: text("user_id")
+      .notNull()
+      .unique()
+      .references(() => user.id, { onDelete: "cascade" }),
+    stripeCustomerId: text("stripe_customer_id").notNull().unique(),
+    email: text("email").notNull(),
+    metadata: text("metadata"), // JSON for extra Stripe data
+    createdAt: integer("created_at", { mode: "timestamp" }).notNull(),
+    updatedAt: integer("updated_at", { mode: "timestamp" }).notNull(),
+  },
+  (table) => [
+    uniqueIndex("stripe_customers_user_idx").on(table.userId),
+    uniqueIndex("stripe_customers_stripe_idx").on(table.stripeCustomerId),
+  ],
+);
+
+/**
+ * User credit wallet for LLM service usage
+ */
+export const creditBalances = sqliteTable("credit_balances", {
+  userId: text("user_id")
+    .primaryKey()
+    .references(() => user.id, { onDelete: "cascade" }),
+  balance: integer("balance").notNull().default(0), // Available credits
+  reservedBalance: integer("reserved_balance").notNull().default(0), // Credits held for in-progress jobs
+  lifetimePurchased: integer("lifetime_purchased").notNull().default(0),
+  lifetimeUsed: integer("lifetime_used").notNull().default(0),
+  freeTrialUsed: integer("free_trial_used").notNull().default(0), // Out of FREE_TRIAL_CREDITS (default 3)
+  createdAt: integer("created_at", { mode: "timestamp" }).notNull(),
+  updatedAt: integer("updated_at", { mode: "timestamp" }).notNull(),
+});
+
+/**
+ * Credit transaction types
+ */
+export const CREDIT_TRANSACTION_TYPES = [
+  "purchase", // Bought credits via Stripe
+  "free_trial", // Used free trial credit
+  "usage", // Spent on a job (confirmed)
+  "refund", // Job failed, credit returned
+  "adjustment", // Manual admin adjustment
+  "reservation", // Credit held for pending job
+  "release", // Reserved credit released (job completed/failed)
+] as const;
+
+/**
+ * Audit log for all credit changes
+ */
+export const creditTransactions = sqliteTable(
+  "credit_transactions",
+  {
+    id: text("id").primaryKey(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    type: text("type", { enum: CREDIT_TRANSACTION_TYPES }).notNull(),
+    amount: integer("amount").notNull(), // Positive for additions, negative for deductions
+    balanceAfter: integer("balance_after").notNull(),
+    serviceType: text("service_type", { enum: SERVICE_TYPE_VALUES }),
+    jobId: text("job_id"), // Reference to the job that consumed/refunded credit
+    stripeSessionId: text("stripe_session_id"), // For purchase transactions
+    stripePaymentIntentId: text("stripe_payment_intent_id"),
+    description: text("description"),
+    metadata: text("metadata"), // JSON
+    createdAt: integer("created_at", { mode: "timestamp" }).notNull(),
+  },
+  (table) => [
+    index("credit_transactions_user_idx").on(table.userId),
+    index("credit_transactions_type_idx").on(table.type),
+    index("credit_transactions_job_idx").on(table.jobId),
+    index("credit_transactions_created_idx").on(table.createdAt),
+  ],
+);
+
+/**
+ * Stripe checkout session status
+ */
+export const CHECKOUT_SESSION_STATUS = [
+  "pending",
+  "completed",
+  "expired",
+  "failed",
+] as const;
+
+/**
+ * Track Stripe checkout sessions
+ */
+export const stripeCheckoutSessions = sqliteTable(
+  "stripe_checkout_sessions",
+  {
+    id: text("id").primaryKey(), // Stripe session ID (cs_xxx)
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    stripeCustomerId: text("stripe_customer_id"),
+    status: text("status", { enum: CHECKOUT_SESSION_STATUS })
+      .notNull()
+      .default("pending"),
+    creditsPurchased: integer("credits_purchased").notNull(),
+    amountCents: integer("amount_cents").notNull(),
+    currency: text("currency").notNull().default("usd"),
+    paymentIntentId: text("payment_intent_id"),
+    metadata: text("metadata"), // JSON
+    expiresAt: integer("expires_at", { mode: "timestamp" }).notNull(),
+    completedAt: integer("completed_at", { mode: "timestamp" }),
+    createdAt: integer("created_at", { mode: "timestamp" }).notNull(),
+    updatedAt: integer("updated_at", { mode: "timestamp" }).notNull(),
+  },
+  (table) => [
+    index("stripe_checkout_sessions_user_idx").on(table.userId),
+    index("stripe_checkout_sessions_status_idx").on(table.status),
+  ],
+);
+
+/**
+ * Payment status for individual jobs
+ */
+export const JOB_PAYMENT_STATUS = [
+  "free_admin", // Admin user, no charge
+  "free_trial", // Used free trial credit
+  "reserved", // Credit reserved, job in progress
+  "charged", // Credit deducted, job completed
+  "refunded", // Job failed, credit returned
+] as const;
+
+/**
+ * Link jobs to their payment/credit status
+ */
+export const jobPaymentRecords = sqliteTable(
+  "job_payment_records",
+  {
+    id: text("id").primaryKey(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    serviceType: text("service_type", { enum: SERVICE_TYPE_VALUES }).notNull(),
+    jobId: text("job_id").notNull(), // ID from the respective job table
+    paymentStatus: text("payment_status", {
+      enum: JOB_PAYMENT_STATUS,
+    }).notNull(),
+    reservationTransactionId: text("reservation_transaction_id"), // Links to creditTransactions
+    creditsCharged: integer("credits_charged").notNull().default(0),
+    metadata: text("metadata"),
+    createdAt: integer("created_at", { mode: "timestamp" }).notNull(),
+    updatedAt: integer("updated_at", { mode: "timestamp" }).notNull(),
+  },
+  (table) => [
+    index("job_payment_records_user_idx").on(table.userId),
+    index("job_payment_records_job_idx").on(table.jobId),
+    index("job_payment_records_service_idx").on(table.serviceType),
+    uniqueIndex("job_payment_records_unique").on(
+      table.serviceType,
+      table.jobId,
+    ),
+  ],
+);
+
+// ---------------------------------------------------------------------------
 // Exported helper types
 // ---------------------------------------------------------------------------
 

@@ -87,7 +87,7 @@ describe("document worker binary ingest", () => {
       markdown: "# Report\nStable disease noted.",
       summary: "Patient remains stable with current therapy.",
       rawResponse: { id: "mock-response" },
-      model: "gemini-3-pro-preview",
+      model: "gemini-2.5-flash",
       latencyMs: 845,
     });
 
@@ -230,7 +230,7 @@ describe("document worker binary ingest", () => {
       ? (JSON.parse(insight.extractionMetadata) as Record<string, unknown>)
       : {};
     expect(extractionMetadata).toMatchObject({
-      model: "gemini-3-pro-preview",
+      model: "gemini-2.5-flash",
       latencyMs: 845,
       ingestStrategy: "gemini_pdf",
     });
@@ -266,7 +266,7 @@ describe("document worker binary ingest", () => {
       markdown: "## Imaging\nNo concerning findings.",
       summary: "Scans show no progression.",
       rawResponse: { id: "img-response" },
-      model: "gemini-3-pro-preview",
+      model: "gemini-2.5-flash",
       latencyMs: 632,
     });
 

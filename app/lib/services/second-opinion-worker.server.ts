@@ -1,4 +1,9 @@
 import type { SecondOpinionPayload } from "@workers/second-opinion/shared";
+import {
+  PaymentRequiredError,
+  processJobPayment,
+  updateJobPaymentRecord,
+} from "./payment-gate.server";
 
 type SecondOpinionWorkerResponse = {
   cached: boolean;
@@ -62,25 +67,62 @@ export async function triggerSecondOpinion(
   );
 }
 
+export type SecondOpinionJobWithPaymentResponse = SecondOpinionJobResponse & {
+  paymentRecordId: string | null;
+};
+
 export async function scheduleSecondOpinionJob(
   env: EnvWithSecondOpinionService,
   input: {
     patientId: string;
     guidelineId: string;
+    userId: string;
+    userRole: string;
     contextHash?: string;
     questions?: string[];
     force?: boolean;
     language?: string;
   },
-): Promise<SecondOpinionJobResponse> {
-  return requestSecondOpinionWorker<SecondOpinionJobResponse>(
+): Promise<SecondOpinionJobWithPaymentResponse> {
+  // Payment gate: Check and process payment before scheduling job
+  const paymentResult = await processJobPayment(
+    input.userId,
+    input.userRole,
+    null,
+    "second_opinion",
+  );
+
+  if (!paymentResult.canProceed) {
+    throw new PaymentRequiredError(
+      paymentResult.reason,
+      paymentResult.creditBalance,
+      paymentResult.freeTrialRemaining,
+    );
+  }
+
+  const result = await requestSecondOpinionWorker<SecondOpinionJobResponse>(
     env,
     "/v1/guidelines/jobs/second-opinion",
     {
       method: "POST",
-      body: input,
+      body: {
+        patientId: input.patientId,
+        guidelineId: input.guidelineId,
+        contextHash: input.contextHash,
+        questions: input.questions,
+        force: input.force,
+        language: input.language,
+      },
     },
   );
+
+  if (paymentResult.paymentRecordId && result.jobId) {
+    await updateJobPaymentRecord(paymentResult.paymentRecordId, {
+      jobId: result.jobId,
+    });
+  }
+
+  return { ...result, paymentRecordId: paymentResult.paymentRecordId };
 }
 
 export async function fetchSecondOpinion(
@@ -154,8 +196,6 @@ async function requestSecondOpinionWorker<T>(
   return (await response.json()) as T;
 }
 
-export type {
-  SecondOpinionWorkerResponse,
-  SecondOpinionWorkerSecondOpinion,
-  SecondOpinionJobResponse,
-};
+export type { SecondOpinionWorkerResponse, SecondOpinionWorkerSecondOpinion };
+
+export { PaymentRequiredError };

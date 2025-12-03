@@ -148,6 +148,7 @@ export async function action({ request, params }: ActionFunctionArgs) {
         await triggerTrialMatchingJob(env, {
           patientId,
           requestedBy: context.user.id,
+          userRole: context.user.role,
           language,
           assessmentLimit: limit,
         });

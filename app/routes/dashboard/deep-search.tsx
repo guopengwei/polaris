@@ -276,6 +276,7 @@ export async function action({
     const { reportId } = await triggerDeepSearch(env, {
       patientId: user.id,
       requestedBy: user.id,
+      userRole: user.role,
       userQuery: trimmedQuery,
       language: resolvedLanguage,
     });

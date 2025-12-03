@@ -122,6 +122,7 @@ export async function action({ request, params }: ActionFunctionArgs) {
         return await triggerDeepSearch(env, {
           patientId,
           requestedBy: context.user.id,
+          userRole: context.user.role,
           userQuery: query.trim(),
           language,
         });

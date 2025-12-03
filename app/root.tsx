@@ -6,7 +6,6 @@ import {
   Outlet,
   Scripts,
   ScrollRestoration,
-  useLoaderData,
 } from "react-router";
 import { getToast } from "remix-toast";
 import { toast as notify, Toaster } from "sonner";
@@ -21,7 +20,7 @@ import {
 import { parseColorScheme } from "./lib/color-scheme/server";
 import { getPublicEnv } from "./lib/env.server";
 import { requestMiddleware } from "./lib/http.server";
-import { getLanguageMetadata } from "./lib/i18n/config";
+import { DEFAULT_LANGUAGE, getLanguageMetadata } from "./lib/i18n/config";
 import { I18nProvider } from "./lib/i18n/context";
 import { resolveRequestLanguage } from "./lib/i18n/server";
 import stylesheet from "./styles/app.css?url";
@@ -60,10 +59,18 @@ export async function loader({ request }: Route.LoaderArgs) {
   );
 }
 
-export function Layout({ children }: { children: React.ReactNode }) {
+type LoaderData = Route.ComponentProps["loaderData"];
+
+export function Layout({
+  children,
+  data,
+}: {
+  children: React.ReactNode;
+  data: LoaderData;
+}) {
   const nonce = useNonce();
   const colorScheme = useColorScheme();
-  const { language } = useLoaderData<typeof loader>();
+  const language = data?.language ?? DEFAULT_LANGUAGE;
   const languageMetadata = getLanguageMetadata(language);
 
   return (

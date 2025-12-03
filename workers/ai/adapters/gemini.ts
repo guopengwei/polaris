@@ -44,7 +44,7 @@ export interface GeminiResult {
   readonly metadata: Record<string, unknown>;
 }
 
-const DEFAULT_MODEL = "gemini-3-pro-preview";
+const DEFAULT_MODEL = "gemini-2.5-flash";
 const DEFAULT_MAX_ATTEMPTS = 3;
 const DEFAULT_BACKOFF_BASE_MS = 500;
 const DEFAULT_BACKOFF_MAX_MS = 5_000;

@@ -1,11 +1,15 @@
 import type { GoogleGenAI } from "@google/genai";
 
-import { DEEP_SEARCH_MODEL } from "~/lib/constants/deep-search";
+import {
+  DEEP_SEARCH_FINAL_REPORT_MODEL,
+  DEEP_SEARCH_MODEL,
+} from "~/lib/constants/deep-search";
 import { parseGeminiJson } from "~/lib/gemini/parse-json";
 import { getResponseText } from "~/lib/gemini/response";
 import { getLanguageName } from "~/lib/i18n/language-names";
 
-const MODEL_NAME = DEEP_SEARCH_MODEL;
+const ROUND_MODEL = DEEP_SEARCH_MODEL;
+const FINAL_REPORT_MODEL = DEEP_SEARCH_FINAL_REPORT_MODEL;
 const GOOGLE_SEARCH_TOOL = { googleSearch: {} } as const;
 const MAX_PRIOR_INSIGHTS = 5;
 
@@ -139,7 +143,7 @@ export async function runDeepSearchRound(
 ): Promise<DeepSearchRoundResult> {
   const prompt = buildRoundPrompt(input);
   const response = await client.models.generateContent({
-    model: MODEL_NAME,
+    model: ROUND_MODEL,
     contents: prompt,
     config: {
       temperature: determineTemperature(input.intent),
@@ -186,7 +190,7 @@ export async function generateDeepSearchReport(
 ): Promise<string> {
   const prompt = buildReportPrompt(input);
   const response = await client.models.generateContent({
-    model: MODEL_NAME,
+    model: FINAL_REPORT_MODEL,
     contents: [{ role: "user", parts: [{ text: prompt }] }],
     config: {
       temperature: 0.35,
@@ -239,6 +243,18 @@ function buildRoundPrompt(input: DeepSearchRoundInput): string {
     "- Include every top-level key from the schema, even when arrays have to be empty because no evidence is available.",
     "- Use double quotes for all property names and string literals to maintain strict JSON formatting.",
     '- Reference sources by ID (e.g., "s1", "s2") within key findings and recommendations.',
+    "",
+    "Output Requirements:",
+    "1. Populate `queryUsed` with the exact Google query string you executed (70 characters max) rather than repeating the user question.",
+    "2. `roundSummary` must be 2-3 sentences that clearly reference patient-specific facts (diagnosis, biomarkers, prior therapy). If no new evidence is found, explicitly say so.",
+    "3. Provide 3-5 `keyFindings`. Each finding must:",
+    "   - Cite at least one valid `sourceId` that exists in the `sources` array.",
+    "   - Explain why the evidence matters for THIS patient (e.g., biomarker fit, line-of-therapy relevance).",
+    '   - Include the optional `focus` field with values like "therapy", "trial", "safety", or "diagnostic" to aid filtering.',
+    "4. Provide 2-4 `recommendations`, ordered by clinical priority. Reference sources whenever possible; if a recommendation is based on consensus rather than a citation, set `sourceIds` to an empty array and explain the rationale in the action text.",
+    "5. Return 4-6 `sources`. Each source must include `id`, `title`, `url`, `snippet`, `publicationDate`, and `accessedAt` (ISO-8601). If authors are unavailable, supply an empty array. Use IDs in the form `s1`, `s2`, ... and ensure every cited ID matches a source entry exactly.",
+    "6. Deduplicate findings, recommendations, and sources. Never output two sources with the same `id`.",
+    "7. If any array must be empty (e.g., no trials found), keep the array but also state the gap inside `roundSummary` so the UI can surface the limitation.",
     "",
     "JSON Schema & Example:",
     "// The following shows the required structure and provides an example.",
@@ -315,11 +331,16 @@ function buildReportPrompt(input: DeepSearchReportInput): string {
     formatCitationDirectory(input.citations),
     "",
     "Requirements:",
-    "- Output Markdown with the sections: Executive Summary, Treatment Options, Clinical Evidence, Case Studies & Trials, Recommendations.",
-    "- Reference citations using the provided keys exactly (e.g., [1], [2][3]). Do not invent new keys.",
-    "- Tie every recommendation to evidence or case data.",
-    "- Highlight biomarker alignment and recency for key findings.",
-    "- End each section with 2-3 bullet takeaways when appropriate.",
+    "1. Output Markdown with EXACTLY these H2 sections in order: `## Executive Summary`, `## Treatment Options`, `## Clinical Evidence`, `## Case Studies & Trials`, `## Recommendations`.",
+    "2. Within `Executive Summary`, include two short paragraphs followed by a bullet list titled `Key Points` (3 bullets max) summarizing actionable insights.",
+    "3. In `Treatment Options`, present 2-4 numbered subheadings (###) for the most relevant regimens. Under each, include a short paragraph plus a bullet list that references citations (e.g., [1]). Explicitly state biomarker eligibility, line-of-therapy fit, and safety considerations.",
+    "4. In `Clinical Evidence`, synthesize trial outcomes and guideline data. Provide at least three bullet points that cite sources and mention metrics (ORR, PFS, OS) or guideline levels.",
+    "5. In `Case Studies & Trials`, highlight at least two concrete trials or registries with mini-paragraphs referencing the citation keys. Mention inclusion criteria that match the patient context.",
+    '6. In `Recommendations`, provide an ordered list (1., 2., 3., …) of 3-5 prioritized next steps. Each recommendation must cite at least one evidence key and indicate urgency/intent (e.g., "Discuss", "Request", "Monitor").',
+    "7. Reference citations using ONLY the provided keys exactly (e.g., [1], [2][3]). Do not invent new keys or reorder them.",
+    "8. Tie every recommendation to evidence or case data. If evidence is lacking, state that explicitly and reference the relevant section.",
+    "9. Highlight biomarker alignment, recency, and patient-specific fit throughout the report so the UI can surface the rationale directly.",
+    "10. Close the document with a short reminder paragraph encouraging the patient to review the report with their oncology team.",
   ];
 
   return sections.join("\n");

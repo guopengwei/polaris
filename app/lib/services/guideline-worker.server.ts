@@ -1,3 +1,9 @@
+import {
+  PaymentRequiredError,
+  processJobPayment,
+  updateJobPaymentRecord,
+} from "./payment-gate.server";
+
 type GuidelineRecommendationResponse = {
   patientId: string;
   contextHash: string;
@@ -99,15 +105,56 @@ export async function triggerGuidelineAnalysis(
   );
 }
 
+export type GuidelineJobWithPaymentResponse = GuidelineJobResponse & {
+  paymentRecordId: string | null;
+};
+
 export async function scheduleGuidelineRecommendationJob(
   env: EnvWithGuidelineService,
-  input: { patientId: string; limit?: number; language?: string },
-): Promise<GuidelineJobResponse> {
-  return requestGuidelineWorker<GuidelineJobResponse>(
+  input: {
+    patientId: string;
+    userId: string;
+    userRole: string;
+    limit?: number;
+    language?: string;
+  },
+): Promise<GuidelineJobWithPaymentResponse> {
+  // Payment gate: Check and process payment before scheduling job
+  const paymentResult = await processJobPayment(
+    input.userId,
+    input.userRole,
+    null,
+    "guideline_recommendation",
+  );
+
+  if (!paymentResult.canProceed) {
+    throw new PaymentRequiredError(
+      paymentResult.reason,
+      paymentResult.creditBalance,
+      paymentResult.freeTrialRemaining,
+    );
+  }
+
+  const result = await requestGuidelineWorker<GuidelineJobResponse>(
     env,
     "/v1/guidelines/jobs/recommend",
-    { method: "POST", body: input },
+    {
+      method: "POST",
+      body: {
+        patientId: input.patientId,
+        limit: input.limit,
+        language: input.language,
+      },
+    },
   );
+
+  if (paymentResult.paymentRecordId && result.jobId) {
+    await updateJobPaymentRecord(paymentResult.paymentRecordId, {
+      jobId: result.jobId,
+    });
+  }
+
+  return { ...result, paymentRecordId: paymentResult.paymentRecordId };
 }
 
 export async function scheduleGuidelineAnalysisJob(
@@ -115,15 +162,49 @@ export async function scheduleGuidelineAnalysisJob(
   input: {
     patientId: string;
     guidelineId: string;
+    userId: string;
+    userRole: string;
     force?: boolean;
     language?: string;
   },
-): Promise<GuidelineJobResponse> {
-  return requestGuidelineWorker<GuidelineJobResponse>(
+): Promise<GuidelineJobWithPaymentResponse> {
+  // Payment gate: Check and process payment before scheduling job
+  const paymentResult = await processJobPayment(
+    input.userId,
+    input.userRole,
+    null,
+    "guideline_analysis",
+  );
+
+  if (!paymentResult.canProceed) {
+    throw new PaymentRequiredError(
+      paymentResult.reason,
+      paymentResult.creditBalance,
+      paymentResult.freeTrialRemaining,
+    );
+  }
+
+  const result = await requestGuidelineWorker<GuidelineJobResponse>(
     env,
     "/v1/guidelines/jobs/analyze",
-    { method: "POST", body: input },
+    {
+      method: "POST",
+      body: {
+        patientId: input.patientId,
+        guidelineId: input.guidelineId,
+        force: input.force,
+        language: input.language,
+      },
+    },
   );
+
+  if (paymentResult.paymentRecordId && result.jobId) {
+    await updateJobPaymentRecord(paymentResult.paymentRecordId, {
+      jobId: result.jobId,
+    });
+  }
+
+  return { ...result, paymentRecordId: paymentResult.paymentRecordId };
 }
 
 export async function fetchGuidelineAnalysis(
@@ -193,8 +274,6 @@ async function requestGuidelineWorker<T>(
   return (await response.json()) as T;
 }
 
-export type {
-  GuidelineWorkerAnalysis,
-  GuidelineRecommendationResponse,
-  GuidelineJobResponse,
-};
+export type { GuidelineWorkerAnalysis, GuidelineRecommendationResponse };
+
+export { PaymentRequiredError };

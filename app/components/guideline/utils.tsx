@@ -18,6 +18,61 @@ import {
   TableRow,
 } from "~/components/ui/table";
 
+type BadgeVariantName = "default" | "secondary" | "destructive" | "outline";
+
+type BadgeDisplayConfig = {
+  variant: BadgeVariantName;
+  label: string;
+  className?: string;
+};
+
+function formatBadgeLabel(value: unknown, fallback: string): string {
+  if (typeof value !== "string") return fallback;
+  const trimmed = value.trim();
+  if (!trimmed) return fallback;
+  return trimmed
+    .replace(/[_-]+/g, " ")
+    .replace(/\s+/g, " ")
+    .replace(/\b\w/g, (char) => char.toUpperCase());
+}
+
+function resolveBadgeConfig(
+  value: unknown,
+  variants: Record<string, BadgeDisplayConfig>,
+  fallbackLabel: string,
+  context: string,
+): BadgeDisplayConfig {
+  if (typeof value === "string") {
+    const normalized = value.trim().toLowerCase();
+    if (normalized && normalized in variants) {
+      const known = variants[normalized];
+      if (known) {
+        return known;
+      }
+    }
+
+    if (normalized && typeof window !== "undefined") {
+      console.warn(
+        `[GuidelineBadge] Unknown ${context} value "${value}". Falling back to outline badge.`,
+      );
+    }
+
+    return {
+      variant: "outline",
+      label: formatBadgeLabel(value, fallbackLabel),
+    };
+  }
+
+  if (value != null && typeof window !== "undefined") {
+    console.warn(
+      `[GuidelineBadge] Expected ${context} to be a string, received:`,
+      value,
+    );
+  }
+
+  return { variant: "outline", label: fallbackLabel };
+}
+
 // ============================================================================
 // Priority Badge
 // ============================================================================
@@ -33,7 +88,12 @@ export function PriorityBadge({
     helpful: { variant: "secondary" as const, label: "Helpful" },
   };
 
-  const config = variants[priority];
+  const config = resolveBadgeConfig(
+    priority,
+    variants,
+    "Unknown Priority",
+    "priority",
+  );
 
   return <Badge variant={config.variant}>{config.label}</Badge>;
 }
@@ -53,7 +113,12 @@ export function UrgencyBadge({
     moderate: { variant: "secondary" as const, label: "Moderate" },
   };
 
-  const config = variants[urgency];
+  const config = resolveBadgeConfig(
+    urgency,
+    variants,
+    "Unknown Urgency",
+    "urgency",
+  );
 
   return <Badge variant={config.variant}>{config.label}</Badge>;
 }
@@ -73,7 +138,12 @@ export function MarkerTypeBadge({
     both: { variant: "secondary" as const, label: "Both" },
   };
 
-  const config = variants[markerType];
+  const config = resolveBadgeConfig(
+    markerType,
+    variants,
+    "Unknown Marker",
+    "markerType",
+  );
 
   return <Badge variant={config.variant}>{config.label}</Badge>;
 }

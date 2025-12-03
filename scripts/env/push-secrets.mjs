@@ -204,6 +204,8 @@ const WORKER_SECRETS = {
     "LLM_CACHE_ENCRYPTION_KEYS",
     "API_AUTH_TOKEN",
     "RESEND_API_KEY",
+    "STRIPE_SECRET_KEY",
+    "STRIPE_WEBHOOK_SECRET",
   ],
   "wrangler.api.jsonc": [
     "BETTER_AUTH_SECRET",

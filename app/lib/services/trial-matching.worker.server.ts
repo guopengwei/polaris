@@ -13,6 +13,11 @@ import {
 } from "~/lib/database/schema";
 import { updatePatientContextSnapshot } from "~/lib/services/patient-context.server";
 import { clampTrialAssessmentLimit } from "~/lib/services/trial-matching/constants";
+import {
+  PaymentRequiredError,
+  processJobPayment,
+  updateJobPaymentRecord,
+} from "./payment-gate.server";
 
 type TrialMatchingJobRecord = typeof trialMatchingJobs.$inferSelect;
 type SnapshotRecord = typeof patientContextSnapshots.$inferSelect;
@@ -52,18 +57,40 @@ export async function getLatestTrialMatchingJob(
   return mapJobRecord(job);
 }
 
+export type TrialMatchingJobResult = {
+  jobId: string;
+  paymentRecordId: string | null;
+};
+
 export async function triggerTrialMatchingJob(
   env: EnvWithTrialMatchingQueue,
   input: {
     patientId: string;
     requestedBy: string;
+    userRole: string;
     assessmentLimit?: number;
     language?: string;
   },
-): Promise<{ jobId: string }> {
+): Promise<TrialMatchingJobResult> {
   const queue = env.TRIAL_MATCHING_QUEUE;
   if (!queue) {
     throw new Error("TRIAL_MATCHING_QUEUE binding is not configured");
+  }
+
+  // Payment gate: Check and process payment before creating job
+  const paymentResult = await processJobPayment(
+    input.requestedBy,
+    input.userRole,
+    null, // jobId not yet created
+    "trial_matcher",
+  );
+
+  if (!paymentResult.canProceed) {
+    throw new PaymentRequiredError(
+      paymentResult.reason,
+      paymentResult.creditBalance,
+      paymentResult.freeTrialRemaining,
+    );
   }
 
   const limit = clampTrialAssessmentLimit(input.assessmentLimit);
@@ -109,7 +136,15 @@ export async function triggerTrialMatchingJob(
   });
 
   await enqueueTrialMatchingMessage(queue, message);
-  return { jobId };
+
+  // Update payment record with the actual job ID
+  if (paymentResult.paymentRecordId) {
+    await updateJobPaymentRecord(paymentResult.paymentRecordId, {
+      jobId,
+    });
+  }
+
+  return { jobId, paymentRecordId: paymentResult.paymentRecordId };
 }
 
 export async function triggerSingleTrialAssessment(
@@ -119,12 +154,29 @@ export async function triggerSingleTrialAssessment(
     trialId: string;
     nctId: string;
     requestedBy: string;
+    userRole: string;
     language?: string;
   },
-): Promise<{ jobId: string }> {
+): Promise<TrialMatchingJobResult> {
   const queue = env.TRIAL_MATCHING_QUEUE;
   if (!queue) {
     throw new Error("TRIAL_MATCHING_QUEUE binding is not configured");
+  }
+
+  // Payment gate: Check and process payment before creating job
+  const paymentResult = await processJobPayment(
+    input.requestedBy,
+    input.userRole,
+    null, // jobId not yet created
+    "trial_matcher",
+  );
+
+  if (!paymentResult.canProceed) {
+    throw new PaymentRequiredError(
+      paymentResult.reason,
+      paymentResult.creditBalance,
+      paymentResult.freeTrialRemaining,
+    );
   }
 
   const match = await db.query.clinicalTrialMatches.findFirst({
@@ -167,7 +219,15 @@ export async function triggerSingleTrialAssessment(
   });
 
   await enqueueSingleTrialAssessmentMessage(queue, message);
-  return { jobId };
+
+  // Update payment record with the actual job ID
+  if (paymentResult.paymentRecordId) {
+    await updateJobPaymentRecord(paymentResult.paymentRecordId, {
+      jobId,
+    });
+  }
+
+  return { jobId, paymentRecordId: paymentResult.paymentRecordId };
 }
 
 async function resolveSnapshot(
@@ -221,3 +281,5 @@ function toIso(
   }
   return new Date(value).toISOString();
 }
+
+export { PaymentRequiredError };

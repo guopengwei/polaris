@@ -167,6 +167,8 @@ export async function action({ request, params }: ActionFunctionArgs) {
           async () => {
             return await scheduleGuidelineRecommendationJob(env, {
               patientId,
+              userId: context.user.id,
+              userRole: context.user.role,
             });
           },
         );
@@ -296,6 +298,8 @@ export async function action({ request, params }: ActionFunctionArgs) {
           return await scheduleGuidelineAnalysisJob(env, {
             patientId,
             guidelineId,
+            userId: context.user.id,
+            userRole: context.user.role,
             force: formData.get("force") === "1",
           });
         },

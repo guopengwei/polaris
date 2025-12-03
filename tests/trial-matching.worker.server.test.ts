@@ -73,6 +73,7 @@ describe("trial matching worker service", () => {
     const result = await triggerTrialMatchingJob(env, {
       patientId,
       requestedBy: patientId,
+      userRole: "admin",
       assessmentLimit: 3,
     });
 

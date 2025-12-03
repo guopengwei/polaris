@@ -11,6 +11,7 @@ import {
   createRequestMetricsMiddleware,
   type Handler,
 } from "@workers/shared/middleware";
+import { finalizeJobPayment } from "@workers/shared/payment";
 import {
   assertGuidelineMessage,
   createGuidelineQueueMessage,
@@ -155,7 +156,13 @@ async function handleQueue(
       }
 
       const retryPlan = determineRetryPlan(job);
-      await markGuidelineJobFailure(routeContext, job, failure, retryPlan);
+      await markGuidelineJobFailure(
+        routeContext,
+        job,
+        failure,
+        retryPlan,
+        payload.type,
+      );
 
       metrics.queueJob({
         queue: GUIDELINE_QUEUE_NAME,
@@ -244,17 +251,21 @@ async function processGuidelineJob(
   switch (payload.type) {
     case "recommendation": {
       const result = await runRecommendationJob(context, job, payload, logger);
-      return markGuidelineJobCompleted(context, job, {
-        result,
-        resultId: null,
-      });
+      return markGuidelineJobCompleted(
+        context,
+        job,
+        { result, resultId: null },
+        "recommendation",
+      );
     }
     case "analysis": {
       const analysis = await runAnalysisJob(context, job, payload, logger);
-      return markGuidelineJobCompleted(context, job, {
-        resultId: analysis.id,
-        result: serializeAnalysis(analysis),
-      });
+      return markGuidelineJobCompleted(
+        context,
+        job,
+        { resultId: analysis.id, result: serializeAnalysis(analysis) },
+        "analysis",
+      );
     }
     default:
       throw new Error(`Unsupported guideline job type: ${payload.type}`);
@@ -425,6 +436,7 @@ async function markGuidelineJobCompleted(
   context: GuidelineRouteContext,
   job: GuidelineJobRow,
   result: { result?: unknown; resultId?: string | null },
+  jobType?: "recommendation" | "analysis",
 ): Promise<GuidelineJobRow> {
   const db = getWorkerDb(context.env);
   const now = new Date();
@@ -449,6 +461,14 @@ async function markGuidelineJobCompleted(
       nextAttemptAt: null,
     })
     .where(eq(guidelineJobs.id, job.id));
+
+  // Finalize payment - confirm credit usage on success
+  const serviceType =
+    jobType === "recommendation"
+      ? "guideline_recommendation"
+      : "guideline_analysis";
+  await finalizeJobPayment(db, job.id, serviceType, true);
+
   return {
     ...job,
     status: "completed",
@@ -466,6 +486,7 @@ async function markGuidelineJobFailure(
   job: GuidelineJobRow,
   error: Error,
   plan: { retry: boolean; delaySeconds?: number },
+  jobType?: "recommendation" | "analysis",
 ): Promise<void> {
   const db = getWorkerDb(context.env);
   const now = new Date();
@@ -482,6 +503,15 @@ async function markGuidelineJobFailure(
       updatedAt: now,
     })
     .where(eq(guidelineJobs.id, job.id));
+
+  // Finalize payment - refund credit on actual failure (not retry)
+  if (!plan.retry) {
+    const serviceType =
+      jobType === "recommendation"
+        ? "guideline_recommendation"
+        : "guideline_analysis";
+    await finalizeJobPayment(db, job.id, serviceType, false);
+  }
 }
 
 async function recordGuidelineDeadLetter(
@@ -923,14 +953,22 @@ ${summary}
 Available NCCN Guidelines:
 ${guidelineNames.join(", ")}
 
-Return ONLY a JSON array with the top ${boundedLimit} most relevant guidelines, ordered by relevance (most relevant first):
+Return ONLY a JSON array with the top ${boundedLimit} most relevant guidelines, ordered by relevance (most relevant first). The output MUST be valid JSON (no markdown, prose, comments, or trailing text) and must contain **exactly ${boundedLimit} objects** even if confidence is low. Format:
 [
   {
     "guidelineId": "exact guideline name from the list above",
-    "rationale": "brief 1-2 sentence explanation for why this guideline is relevant",
-    "confidence": number between 0 and 1 (0.0 = not relevant, 1.0 = highly relevant)
+    "rationale": "brief 1-2 sentence explanation that cites patient facts supporting this match",
+    "confidence": number between 0 and 1 (0.0 = not relevant, 1.0 = highly relevant; use up to 2 decimal places)
   }
 ]
+
+Output requirements:
+1. Response must be a JSON array with EXACTLY ${boundedLimit} objects. If fewer than ${boundedLimit} strong matches exist, fill the remaining slots with the best available guideline names and set confidence to <= 0.25 while explaining the uncertainty in the rationale.
+2. Each \`guidelineId\` must be a case-sensitive match from the provided guideline list. Never invent or abbreviate names.
+3. Do not repeat the same \`guidelineId\`. Deduplicate before responding.
+4. The \`rationale\` must reference concrete details from the patient summary (diagnosis, biomarkers, stage, symptoms) rather than generic statements.
+5. \`confidence\` must be a number (not a string) between 0 and 1, rounded to at most two decimal places, and monotonically non-increasing through the list.
+6. Do not include any additional keys beyond \`guidelineId\`, \`rationale\`, and \`confidence\`.
 
 Important:
 - Use exact guideline names from the list
@@ -941,16 +979,12 @@ Important:
 
   try {
     const response = await client.models.generateContent({
-      model: "gemini-3-pro-preview",
+      model: "gemini-2.5-flash",
       contents: [{ role: "user", parts: [{ text: prompt }] }],
       config: {
         temperature: 0.1,
         maxOutputTokens: 2048,
         responseMimeType: "application/json",
-        thinkingConfig: {
-          // @ts-expect-error - thinkingLevel is a newer Gemini API feature
-          thinkingLevel: "low",
-        },
       },
     });
 
