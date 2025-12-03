@@ -2,7 +2,6 @@ import type { SecondOpinionPayload } from "@workers/second-opinion/shared";
 import {
   AlertTriangleIcon,
   BeakerIcon,
-  HeartPulseIcon,
   MessageCircleQuestionIcon,
   SparklesIcon,
   StethoscopeIcon,
@@ -13,20 +12,9 @@ import { ConfidenceBadge } from "./utils";
 
 export function ExecutiveSummaryTab({
   report,
-  onNavigate,
 }: {
   report: SecondOpinionPayload;
-  onNavigate?: (tab: string) => void;
 }) {
-  // Navigation items for quick access
-  const navigationItems = [
-    { icon: BeakerIcon, label: "Diagnosis Review", tab: "diagnosis" },
-    { icon: SparklesIcon, label: "Treatment Options", tab: "treatment" },
-    { icon: AlertTriangleIcon, label: "Critical Issues", tab: "critical" },
-    { icon: MessageCircleQuestionIcon, label: "Action Plan", tab: "actions" },
-    { icon: HeartPulseIcon, label: "Candid Assessment", tab: "candid" },
-  ];
-
   return (
     <div className="w-full min-w-0 space-y-6 py-4">
       {/* Overall Confidence Card */}
@@ -92,34 +80,6 @@ export function ExecutiveSummaryTab({
           </CardContent>
         </Card>
       )}
-
-      {/* Quick Navigation */}
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-base">Report Sections</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <p className="mb-4 break-words text-muted-foreground text-sm">
-            Click on any section below to jump to detailed information:
-          </p>
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {navigationItems.map((item) => {
-              const Icon = item.icon;
-              return (
-                <button
-                  key={item.tab}
-                  type="button"
-                  onClick={() => onNavigate?.(item.tab)}
-                  className="flex items-center gap-3 rounded-lg border bg-card p-4 text-left transition-colors hover:bg-accent"
-                >
-                  <Icon className="size-5 text-primary" />
-                  <span className="break-words font-medium">{item.label}</span>
-                </button>
-              );
-            })}
-          </div>
-        </CardContent>
-      </Card>
 
       {/* Summary Stats */}
       <Card>

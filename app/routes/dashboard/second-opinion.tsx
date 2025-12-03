@@ -1,5 +1,5 @@
 import { getRuntimeEnv } from "@workers/shared/bindings";
-import { format, formatDistanceToNowStrict, parseISO } from "date-fns";
+import { formatDistanceToNowStrict, parseISO } from "date-fns";
 import { BookOpenCheckIcon } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type {
@@ -32,14 +32,6 @@ import {
   CardHeader,
   CardTitle,
 } from "~/components/ui/card";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "~/components/ui/table";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "~/components/ui/tabs";
 import { Textarea } from "~/components/ui/textarea";
 import { isPatientRole } from "~/lib/constants/roles";
@@ -330,10 +322,6 @@ export default function SecondOpinionPage() {
             onJobQueued={notifyJobQueued}
           />
         ))
-      )}
-
-      {secondOpinionJobs.length > 0 && (
-        <SecondOpinionJobTable jobs={secondOpinionJobs} />
       )}
     </div>
   );
@@ -719,10 +707,7 @@ function SecondOpinionDisplay({
           </TabsList>
 
           <TabsContent value="overview">
-            <ExecutiveSummaryTab
-              report={report}
-              onNavigate={(tab) => setActiveTab(tab)}
-            />
+            <ExecutiveSummaryTab report={report} />
           </TabsContent>
 
           <TabsContent value="diagnosis">
@@ -750,63 +735,6 @@ function SecondOpinionDisplay({
   );
 }
 
-function SecondOpinionJobTable({ jobs }: { jobs: GuidelineJobView[] }) {
-  const t = useTranslations().dashboard.secondOpinionPage;
-  if (jobs.length === 0) return null;
-  return (
-    <Card>
-      <CardHeader>
-        <CardTitle>{t?.jobs.title ?? "Recent Second Opinion Jobs"}</CardTitle>
-        <CardDescription>
-          {t?.jobs.description ?? "Processing history for the last 10 requests"}
-        </CardDescription>
-      </CardHeader>
-      <CardContent>
-        <div className="overflow-x-auto">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>
-                  {t?.jobs.columns.guideline ?? "Guideline"}
-                </TableHead>
-                <TableHead>{t?.jobs.columns.status ?? "Status"}</TableHead>
-                <TableHead>{t?.jobs.columns.attempts ?? "Attempts"}</TableHead>
-                <TableHead>{t?.jobs.columns.queued ?? "Queued"}</TableHead>
-                <TableHead>
-                  {t?.jobs.columns.completed ?? "Completed"}
-                </TableHead>
-                <TableHead>{t?.jobs.columns.error ?? "Error"}</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {jobs.slice(0, 10).map((job) => (
-                <TableRow key={job.id}>
-                  <TableCell className="text-xs">
-                    {job.guidelineId ?? "—"}
-                  </TableCell>
-                  <TableCell className="text-xs">
-                    {formatGuidelineJobStatus(job)}
-                  </TableCell>
-                  <TableCell className="text-xs">{job.attempts}</TableCell>
-                  <TableCell className="text-muted-foreground text-xs">
-                    {formatDate(job.queuedAt)}
-                  </TableCell>
-                  <TableCell className="text-muted-foreground text-xs">
-                    {job.completedAt ? formatRelative(job.completedAt) : "—"}
-                  </TableCell>
-                  <TableCell className="text-destructive/70 text-xs">
-                    {formatJobErrorMessage(job)}
-                  </TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </div>
-      </CardContent>
-    </Card>
-  );
-}
-
 function parseString(value: FormDataEntryValue | null): string | null {
   return typeof value === "string" && value.trim() ? value.trim() : null;
 }
@@ -816,31 +744,12 @@ function isGuidelineJobPending(job: GuidelineJobView | null | undefined) {
   return job.status === "queued" || job.status === "processing";
 }
 
-function formatJobErrorMessage(job: GuidelineJobView) {
-  if (!job.lastError) return "—";
-  if (job.status === "failed") {
-    return "We couldn't finish this request. Please try again.";
-  }
-  if (job.status === "processing" || job.status === "queued") {
-    return "Retrying automatically...";
-  }
-  return "—";
-}
 function formatGuidelineJobStatus(job: GuidelineJobView) {
   if (job.status === "completed") return "Completed";
   if (job.status === "failed") return "Failed";
   if (job.status === "processing") return "Processing";
   if (job.status === "queued") return "Queued";
   return job.status;
-}
-
-function formatDate(value: string | null) {
-  if (!value) return "—";
-  try {
-    return format(parseISO(value), "PP p");
-  } catch {
-    return value;
-  }
 }
 
 function formatRelative(date: string | Date | number | null | undefined) {
