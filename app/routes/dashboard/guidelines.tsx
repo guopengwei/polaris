@@ -857,10 +857,7 @@ function GuidelineAnalysisCard({
               </TabsList>
 
               <TabsContent value="overview">
-                <ExecutiveSummaryTab
-                  report={analysis.comprehensiveReport}
-                  onNavigate={(tab) => setActiveTab(tab)}
-                />
+                <ExecutiveSummaryTab report={analysis.comprehensiveReport} />
               </TabsContent>
 
               <TabsContent value="diagnosis">

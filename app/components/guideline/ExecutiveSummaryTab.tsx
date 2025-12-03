@@ -15,10 +15,8 @@ import { Progress } from "~/components/ui/progress";
 
 export function ExecutiveSummaryTab({
   report,
-  onNavigate,
 }: {
   report: GuidelineAnalysisPayload;
-  onNavigate?: (tab: string) => void;
 }) {
   const assessmentVariants = {
     compliant: { variant: "default" as const, label: "Compliant" },
@@ -34,15 +32,6 @@ export function ExecutiveSummaryTab({
   };
 
   const assessmentConfig = assessmentVariants[report.overallAssessment];
-
-  // Navigation links for quick access
-  const navigationItems = [
-    { icon: ActivityIcon, label: "Diagnosis", tab: "diagnosis" },
-    { icon: PillIcon, label: "Treatment", tab: "treatment" },
-    { icon: AlertTriangleIcon, label: "Safety", tab: "toxicity" },
-    { icon: AppleIcon, label: "Lifestyle", tab: "holistic" },
-    { icon: MessageCircleQuestionIcon, label: "Questions", tab: "questions" },
-  ];
 
   return (
     <div className="w-full min-w-0 space-y-6 py-4">
@@ -96,34 +85,6 @@ export function ExecutiveSummaryTab({
         <CardContent>
           <div className="[&>*]:overflow-wrap-anywhere break-words text-base leading-relaxed [&>*]:break-words">
             <Streamdown>{report.executiveSummary}</Streamdown>
-          </div>
-        </CardContent>
-      </Card>
-
-      {/* Quick Navigation */}
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-base">Report Sections</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <p className="mb-4 break-words text-muted-foreground text-sm">
-            Click on any section below to jump to detailed information:
-          </p>
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {navigationItems.map((item) => {
-              const Icon = item.icon;
-              return (
-                <button
-                  key={item.tab}
-                  type="button"
-                  onClick={() => onNavigate?.(item.tab)}
-                  className="flex items-center gap-3 rounded-lg border bg-card p-4 text-left transition-colors hover:bg-accent"
-                >
-                  <Icon className="size-5 text-primary" />
-                  <span className="break-words font-medium">{item.label}</span>
-                </button>
-              );
-            })}
           </div>
         </CardContent>
       </Card>
