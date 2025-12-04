@@ -1,0 +1,56 @@
+import {
+  ResponsiveDialog,
+  ResponsiveDialogContent,
+  ResponsiveDialogDescription,
+  ResponsiveDialogHeader,
+  ResponsiveDialogTitle,
+} from "~/components/ui/responsive-dialog";
+import { LEGAL_DOCUMENTS, type LegalDocumentKey } from "~/lib/legal/documents";
+
+type LegalModalProps = {
+  documentKey: LegalDocumentKey | null;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+};
+
+export function LegalModal({
+  documentKey,
+  open,
+  onOpenChange,
+}: LegalModalProps) {
+  const document = documentKey ? LEGAL_DOCUMENTS[documentKey] : null;
+
+  return (
+    <ResponsiveDialog open={open} onOpenChange={onOpenChange}>
+      <ResponsiveDialogContent className="sm:max-w-3xl">
+        {document ? (
+          <div className="flex max-h-[70vh] flex-col gap-4">
+            <ResponsiveDialogHeader>
+              <ResponsiveDialogTitle>{document.title}</ResponsiveDialogTitle>
+              <ResponsiveDialogDescription>
+                {document.description}
+              </ResponsiveDialogDescription>
+            </ResponsiveDialogHeader>
+            <div className="flex-1 space-y-6 overflow-y-auto pr-2 text-sm leading-relaxed">
+              {document.sections.map((section) => (
+                <section key={section.heading} className="space-y-2">
+                  <h3 className="font-semibold text-base text-foreground">
+                    {section.heading}
+                  </h3>
+                  {section.content.map((paragraph, index) => (
+                    <p
+                      key={`${section.heading}-${index}`}
+                      className="text-muted-foreground"
+                    >
+                      {paragraph}
+                    </p>
+                  ))}
+                </section>
+              ))}
+            </div>
+          </div>
+        ) : null}
+      </ResponsiveDialogContent>
+    </ResponsiveDialog>
+  );
+}

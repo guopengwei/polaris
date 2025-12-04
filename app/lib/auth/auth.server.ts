@@ -1,13 +1,9 @@
 import { env as runtimeEnv } from "cloudflare:workers";
-import {
-  BetterAuthError,
-  type BetterAuthOptions,
-  betterAuth,
-} from "better-auth";
+import { type BetterAuthOptions, betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { createFieldAttribute } from "better-auth/db";
 import { cache } from "react";
-import { userRoleSchema } from "~/lib/constants/roles";
+import { PENDING_USER_ROLE, userRoleSchema } from "~/lib/constants/roles";
 import { db } from "~/lib/database/db.server";
 import { env as appEnv, isDevelopment, isProduction } from "~/lib/env.server";
 import { reportError } from "~/lib/utils/error-reporting.server";
@@ -27,9 +23,12 @@ const options = {
       create: {
         async before(user) {
           if (!user.role) {
-            throw new BetterAuthError(
-              "Please sign up and choose a role before signing in.",
-            );
+            return {
+              data: {
+                ...user,
+                role: PENDING_USER_ROLE,
+              },
+            };
           }
           return { data: user };
         },

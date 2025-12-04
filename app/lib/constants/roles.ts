@@ -1,11 +1,18 @@
 import { z } from "zod";
 
+export const PENDING_USER_ROLE = "pending" as const;
+
 export const USER_ROLE_VALUES = [
   "patient",
   "caregiver_support",
   "caregiver_family_doctor",
   "caregiver_oncologist",
   "admin",
+] as const;
+
+export const ALL_USER_ROLE_VALUES = [
+  ...USER_ROLE_VALUES,
+  PENDING_USER_ROLE,
 ] as const;
 
 export const SIGN_UP_ROLE_VALUES = ["patient", "caregiver_support"] as const;
@@ -18,14 +25,15 @@ export const CAREGIVER_ROLE_VALUES = [
 ] as const;
 export const DEFAULT_CAREGIVER_USER_ROLE = CAREGIVER_ROLE_VALUES[0];
 
-export type UserRole = (typeof USER_ROLE_VALUES)[number];
+export type ActiveUserRole = (typeof USER_ROLE_VALUES)[number];
+export type UserRole = (typeof ALL_USER_ROLE_VALUES)[number];
 export type SignUpRole = (typeof SIGN_UP_ROLE_VALUES)[number];
 export type PatientRole = (typeof PATIENT_ROLE_VALUES)[number];
 export type CaregiverRole = (typeof CAREGIVER_ROLE_VALUES)[number];
 
 export type RolePersona = "patient" | "caregiver" | "admin";
 
-export const ROLE_PERSONA_MAP: Record<UserRole, RolePersona> = {
+export const ROLE_PERSONA_MAP: Record<ActiveUserRole, RolePersona> = {
   patient: "patient",
   caregiver_support: "caregiver",
   caregiver_family_doctor: "caregiver",
@@ -45,7 +53,7 @@ export const ROLE_DESCRIPTIONS: Record<SignUpRole, string> = {
     "I’m part of the patient’s support network — family, friends, or care professionals.",
 };
 
-export const ROLE_DISPLAY_LABELS: Record<UserRole, string> = {
+export const ROLE_DISPLAY_LABELS: Record<ActiveUserRole, string> = {
   patient: "Patient or Family Member",
   caregiver_support: "Support Team",
   caregiver_family_doctor: "Family Doctor",
@@ -53,23 +61,28 @@ export const ROLE_DISPLAY_LABELS: Record<UserRole, string> = {
   admin: "Administrator",
 };
 
-export const userRoleSchema = z.enum(USER_ROLE_VALUES);
+export const userRoleSchema = z.enum(ALL_USER_ROLE_VALUES);
 export const signUpRoleSchema = z.enum(SIGN_UP_ROLE_VALUES);
 
 export function isCaregiverRole(role: unknown): role is CaregiverRole {
   return (
     typeof role === "string" &&
-    ROLE_PERSONA_MAP[role as UserRole] === "caregiver"
+    isValidUserRole(role) &&
+    ROLE_PERSONA_MAP[role as ActiveUserRole] === "caregiver"
   );
 }
 
 export function getRolePersona(role: UserRole): RolePersona {
-  return ROLE_PERSONA_MAP[role];
+  return isValidUserRole(role)
+    ? ROLE_PERSONA_MAP[role]
+    : ROLE_PERSONA_MAP.patient;
 }
 
 export function isPatientRole(role: unknown): role is PatientRole {
   return (
-    typeof role === "string" && ROLE_PERSONA_MAP[role as UserRole] === "patient"
+    typeof role === "string" &&
+    isValidUserRole(role) &&
+    ROLE_PERSONA_MAP[role as ActiveUserRole] === "patient"
   );
 }
 
@@ -84,9 +97,10 @@ export const SIGN_UP_ROLE_OPTIONS = SIGN_UP_ROLE_VALUES.map((value) => ({
   persona: ROLE_PERSONA_MAP[value],
 }));
 
-export function isValidUserRole(role: unknown): role is UserRole {
+export function isValidUserRole(role: unknown): role is ActiveUserRole {
   return (
-    typeof role === "string" && USER_ROLE_VALUES.includes(role as UserRole)
+    typeof role === "string" &&
+    USER_ROLE_VALUES.includes(role as ActiveUserRole)
   );
 }
 
@@ -96,17 +110,26 @@ export function isSignUpRole(role: unknown): role is SignUpRole {
   );
 }
 
+export function isPendingUserRole(
+  role: unknown,
+): role is typeof PENDING_USER_ROLE {
+  return role === PENDING_USER_ROLE;
+}
+
 export function toCareRole(role: unknown): "patient" | "caregiver" {
   return isCaregiverRole(role) ? "caregiver" : "patient";
 }
 
 export function getRoleDisplayName(role: UserRole): string {
-  return ROLE_DISPLAY_LABELS[role] ?? role;
+  if (isValidUserRole(role)) {
+    return ROLE_DISPLAY_LABELS[role];
+  }
+  return ROLE_DISPLAY_LABELS.patient;
 }
 
 export function mapCarePersonaToUserRole(
   persona: "patient" | "caregiver",
-): UserRole {
+): ActiveUserRole {
   return persona === "caregiver" ? DEFAULT_CAREGIVER_USER_ROLE : "patient";
 }
 

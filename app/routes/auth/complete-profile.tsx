@@ -1,5 +1,6 @@
 import { getFormProps, getInputProps, useForm } from "@conform-to/react";
 import { parseWithZod } from "@conform-to/zod";
+import { useState } from "react";
 import type {
   ActionFunctionArgs,
   LoaderFunctionArgs,
@@ -10,6 +11,7 @@ import { z } from "zod";
 
 import { AuthLayout } from "~/components/auth-layout";
 import { ErrorList, LoadingButton } from "~/components/forms";
+import { LegalModal } from "~/components/legal/legal-modal";
 import { useIsPending } from "~/hooks/use-is-pending";
 import { serverAuth } from "~/lib/auth/auth.server";
 import {
@@ -20,9 +22,19 @@ import {
   signUpRoleSchema,
 } from "~/lib/constants/roles";
 import { useTranslations } from "~/lib/i18n/context";
+import type { LegalDocumentKey } from "~/lib/legal/documents";
 
 const completeProfileSchema = z.object({
   role: signUpRoleSchema,
+  agreement: z.preprocess(
+    (value) =>
+      value === true || value === "true" || value === "on" ? true : value,
+    z.literal(true, {
+      errorMap: () => ({
+        message: "You must agree to the terms and conditions.",
+      }),
+    }),
+  ),
 });
 
 type LoaderData = {
@@ -89,7 +101,11 @@ export async function action({ request }: ActionFunctionArgs) {
     );
   }
 
-  return redirect("/dashboard");
+  const url = new URL(request.url);
+  const next = url.searchParams.get("next");
+  const safeRedirect = next?.startsWith("/") ? next : "/dashboard";
+
+  return redirect(safeRedirect);
 }
 
 export default function CompleteProfileRoute({
@@ -101,6 +117,9 @@ export default function CompleteProfileRoute({
     auth: { completeProfile, signUp },
   } = useTranslations();
   const { user, defaultRole } = loaderData;
+  const [activeLegalDoc, setActiveLegalDoc] = useState<LegalDocumentKey | null>(
+    null,
+  );
   const [form, fields] = useForm({
     defaultValue: { role: defaultRole },
     shouldRevalidate: "onInput",
@@ -155,12 +174,88 @@ export default function CompleteProfileRoute({
           </div>
           <ErrorList errors={fields.role.errors} />
         </fieldset>
+        <div className="flex items-start gap-3">
+          <input
+            className="mt-1"
+            {...getInputProps(fields.agreement, {
+              type: "checkbox",
+              value: "true",
+            })}
+          />
+          <div className="grid gap-1">
+            <label htmlFor={fields.agreement.id} className="text-sm">
+              {(() => {
+                const template =
+                  signUp.terms.agreement ?? signUp.terms.template;
+
+                const parts = template
+                  .replace("{terms}", ":::terms:::")
+                  .replace("{privacy}", ":::privacy:::")
+                  .replace("{medicalDisclaimer}", ":::medicalDisclaimer:::")
+                  .split(/:::(terms|privacy|medicalDisclaimer):::/);
+
+                return parts.map((part: string) => {
+                  switch (part) {
+                    case "terms":
+                      return (
+                        <button
+                          key="terms"
+                          type="button"
+                          onClick={() => setActiveLegalDoc("terms")}
+                          className="text-primary hover:underline focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary/30"
+                        >
+                          {signUp.terms.termsLabel}
+                        </button>
+                      );
+                    case "privacy":
+                      return (
+                        <button
+                          key="privacy"
+                          type="button"
+                          onClick={() => setActiveLegalDoc("privacy")}
+                          className="text-primary hover:underline focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary/30"
+                        >
+                          {signUp.terms.privacyLabel}
+                        </button>
+                      );
+                    case "medicalDisclaimer":
+                      return (
+                        <button
+                          key="medicalDisclaimer"
+                          type="button"
+                          onClick={() => setActiveLegalDoc("medical")}
+                          className="text-primary hover:underline focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary/30"
+                        >
+                          {signUp.terms.medicalDisclaimerLabel}
+                        </button>
+                      );
+                    default:
+                      return (
+                        <span key={`text-${part.slice(0, 20)}`}>{part}</span>
+                      );
+                  }
+                });
+              })()}
+            </label>
+            <ErrorList errors={fields.agreement.errors} />
+          </div>
+        </div>
         <LoadingButton
           buttonText={completeProfile.button}
           loadingText={completeProfile.buttonLoading}
           isPending={isPending}
         />
       </Form>
+
+      <LegalModal
+        documentKey={activeLegalDoc}
+        open={activeLegalDoc !== null}
+        onOpenChange={(open) => {
+          if (!open) {
+            setActiveLegalDoc(null);
+          }
+        }}
+      />
     </AuthLayout>
   );
 }
