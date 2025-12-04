@@ -1,6 +1,8 @@
 import { type Env, getRuntimeEnv } from "@workers/shared/bindings";
 import { z } from "zod";
 
+import { CREDITS_PER_ANALYSIS } from "~/lib/constants/credits";
+
 /**
  * Server environment schema definition with validation rules
  */
@@ -57,11 +59,72 @@ const serverEnvSchema = z.object({
   STRIPE_WEBHOOK_SECRET: z.string().min(1).optional(),
   STRIPE_PUBLISHABLE_KEY: z.string().min(1).optional(),
   STRIPE_PRODUCT_ID: z.string().min(1).optional(),
-  CREDIT_PRICE_CENTS: z.coerce.number().int().positive().default(900), // $9 per credit
-  FREE_TRIAL_CREDITS: z.coerce.number().int().nonnegative().default(3),
+  CREDIT_PRICE_CENTS: z.coerce.number().int().positive().default(100), // $1 per credit
+  FREE_TRIAL_CREDITS: z.coerce.number().int().nonnegative().default(90), // 90 free = 10 analyses
 
   // Add other server-only variables here...
 });
+
+type ServerEnvValues = z.infer<typeof serverEnvSchema>;
+
+/**
+ * Normalize billing-related env vars so legacy configurations still work
+ */
+function normalizeBillingConfig(
+  values: ServerEnvValues,
+  rawEnv: Record<string, unknown>,
+): Pick<ServerEnvValues, "CREDIT_PRICE_CENTS" | "FREE_TRIAL_CREDITS"> {
+  let creditPriceCents = values.CREDIT_PRICE_CENTS;
+  let freeTrialCredits = values.FREE_TRIAL_CREDITS;
+
+  const priceWasExplicit =
+    rawEnv.CREDIT_PRICE_CENTS !== undefined &&
+    rawEnv.CREDIT_PRICE_CENTS !== null &&
+    `${rawEnv.CREDIT_PRICE_CENTS}` !== "";
+
+  // Legacy deployments stored price per analysis rather than per credit (9 credits)
+  const looksLikeLegacyPrice =
+    priceWasExplicit && creditPriceCents >= CREDITS_PER_ANALYSIS * 100;
+
+  if (looksLikeLegacyPrice) {
+    const convertedPrice = Math.max(
+      1,
+      Math.round(creditPriceCents / CREDITS_PER_ANALYSIS),
+    );
+    if (convertedPrice !== creditPriceCents) {
+      const perCreditDollars = (convertedPrice / 100).toFixed(2);
+      console.warn(
+        `[billing] CREDIT_PRICE_CENTS=${creditPriceCents} appears to be a legacy per-analysis price. Auto-converted to ${convertedPrice} cents per credit ($${perCreditDollars}/credit). Update CREDIT_PRICE_CENTS to the per-credit amount to remove this warning.`,
+      );
+      creditPriceCents = convertedPrice;
+    }
+  }
+
+  const trialWasExplicit =
+    rawEnv.FREE_TRIAL_CREDITS !== undefined &&
+    rawEnv.FREE_TRIAL_CREDITS !== null &&
+    `${rawEnv.FREE_TRIAL_CREDITS}` !== "";
+
+  // Legacy deployments set trial count in "runs" instead of raw credits (<= ~20 runs)
+  const looksLikeLegacyTrial =
+    trialWasExplicit &&
+    freeTrialCredits > 0 &&
+    freeTrialCredits <= 20 &&
+    freeTrialCredits % CREDITS_PER_ANALYSIS !== 0;
+
+  if (looksLikeLegacyTrial) {
+    const convertedTrial = freeTrialCredits * CREDITS_PER_ANALYSIS;
+    console.warn(
+      `[billing] FREE_TRIAL_CREDITS=${freeTrialCredits} looks like a legacy run-based config. Auto-converted to ${convertedTrial} credits so free trials stay the same length. Update FREE_TRIAL_CREDITS to ${convertedTrial} to remove this warning.`,
+    );
+    freeTrialCredits = convertedTrial;
+  }
+
+  return {
+    CREDIT_PRICE_CENTS: creditPriceCents,
+    FREE_TRIAL_CREDITS: freeTrialCredits,
+  };
+}
 
 /**
  * Get the Cloudflare environment (with fallback for tests)
@@ -86,8 +149,13 @@ export const env = (() => {
   }
 
   const base = parsed.data.APP_BASE_URL ?? parsed.data.BETTER_AUTH_URL;
+  const normalizedBilling = normalizeBillingConfig(
+    parsed.data,
+    cloudflareEnv as unknown as Record<string, unknown>,
+  );
   const validatedData = Object.freeze({
     ...parsed.data,
+    ...normalizedBilling,
     APP_BASE_URL: base,
   } as const);
 

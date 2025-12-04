@@ -1,7 +1,7 @@
 import { getRuntimeEnv } from "@workers/shared/bindings";
 import { formatDistanceToNowStrict, parseISO } from "date-fns";
 import { eq } from "drizzle-orm";
-import { BookOpenCheckIcon, SparklesIcon } from "lucide-react";
+import { AlertCircleIcon, BookOpenCheckIcon, SparklesIcon } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type {
   ActionFunctionArgs,
@@ -16,6 +16,7 @@ import {
   useRevalidator,
 } from "react-router";
 import { toast } from "sonner";
+import { PurchaseCreditsDialog } from "~/components/billing/PurchaseCreditsDialog";
 import { DiagnosisTab } from "~/components/guideline/DiagnosisTab";
 import { DoctorQuestionsTab } from "~/components/guideline/DoctorQuestionsTab";
 import { ExecutiveSummaryTab } from "~/components/guideline/ExecutiveSummaryTab";
@@ -23,6 +24,7 @@ import { HolisticCareTab } from "~/components/guideline/HolisticCareTab";
 import { ToxicityTab } from "~/components/guideline/ToxicityTab";
 import { TreatmentStrategyTab } from "~/components/guideline/TreatmentStrategyTab";
 import { GuidelineAnalysisProgressCard } from "~/components/patient/guideline/GuidelineAnalysisProgressCard";
+import { Alert, AlertDescription, AlertTitle } from "~/components/ui/alert";
 import { Button } from "~/components/ui/button";
 import {
   Card,
@@ -39,6 +41,7 @@ import {
   ResponsiveDialogTitle,
 } from "~/components/ui/responsive-dialog";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "~/components/ui/tabs";
+import { CREDITS_PER_ANALYSIS } from "~/lib/constants/credits";
 import { isPatientRole } from "~/lib/constants/roles";
 import { db } from "~/lib/database/db.server";
 import { userGuidelineSelections } from "~/lib/database/schema";
@@ -53,6 +56,7 @@ import {
   scheduleGuidelineAnalysisJob,
   scheduleGuidelineRecommendationJob,
 } from "~/lib/services/guideline-worker.server";
+import { PaymentRequiredError } from "~/lib/services/payment-gate.server";
 import { requireUser } from "~/middlewares/auth-guard";
 
 import nccnGuidelines from "../../../config/nccn.json";
@@ -87,6 +91,13 @@ type ActionData =
       success: false;
       intent?: string;
       error: string;
+    }
+  | {
+      success: false;
+      intent: "run-analysis";
+      error: "payment_required";
+      creditBalance: number;
+      freeTrialRemaining: number;
     };
 
 type RouteLoaderContext = {
@@ -259,19 +270,32 @@ export async function action({
           { status: 400 },
         );
       }
-      const job = await scheduleGuidelineAnalysisJob(env, {
-        patientId: user.id,
-        guidelineId,
-        userId: user.id,
-        userRole: user.role,
-        force: formData.get("force") === "1",
-      });
-      return data<ActionData>({
-        success: true,
-        intent,
-        guidelineId,
-        jobId: job.jobId,
-      });
+      try {
+        const job = await scheduleGuidelineAnalysisJob(env, {
+          patientId: user.id,
+          guidelineId,
+          userId: user.id,
+          userRole: user.role,
+          force: formData.get("force") === "1",
+        });
+        return data<ActionData>({
+          success: true,
+          intent,
+          guidelineId,
+          jobId: job.jobId,
+        });
+      } catch (analysisError) {
+        if (analysisError instanceof PaymentRequiredError) {
+          return data<ActionData>({
+            success: false,
+            intent: "run-analysis",
+            error: "payment_required",
+            creditBalance: analysisError.creditBalance,
+            freeTrialRemaining: analysisError.freeTrialRemaining,
+          });
+        }
+        throw analysisError;
+      }
     }
 
     return data<ActionData>(
@@ -321,6 +345,12 @@ export default function GuidelinesPage() {
 
   const [showSuggestionsDialog, setShowSuggestionsDialog] = useState(false);
   const [showAllGuidelines, setShowAllGuidelines] = useState(false);
+  const [showPurchaseDialog, setShowPurchaseDialog] = useState(false);
+
+  // Check if payment is required from analysis fetcher
+  const paymentRequired =
+    analysisFetcher.data?.success === false &&
+    analysisFetcher.data?.error === "payment_required";
   const pendingJobs = useMemo(
     () => jobs.filter((job) => isGuidelineJobPending(job)),
     [jobs],
@@ -582,7 +612,32 @@ export default function GuidelinesPage() {
                   })()}
                 </CardDescription>
               </CardHeader>
-              <CardContent>
+              <CardContent className="space-y-4">
+                {paymentRequired && (
+                  <Alert
+                    variant="destructive"
+                    className="border-amber-200 bg-amber-50 dark:border-amber-800 dark:bg-amber-950"
+                  >
+                    <AlertCircleIcon className="h-4 w-4 text-amber-600 dark:text-amber-400" />
+                    <AlertTitle className="text-amber-800 dark:text-amber-200">
+                      Credits Required
+                    </AlertTitle>
+                    <AlertDescription className="text-amber-700 dark:text-amber-300">
+                      <p className="mb-3">
+                        You don't have enough credits to run this analysis. Each
+                        analysis costs {CREDITS_PER_ANALYSIS} credits.
+                      </p>
+                      <Button
+                        size="sm"
+                        onClick={() => setShowPurchaseDialog(true)}
+                        className="bg-amber-600 hover:bg-amber-700 dark:bg-amber-500 dark:hover:bg-amber-600"
+                      >
+                        <SparklesIcon className="mr-2 h-4 w-4" />
+                        Purchase Credits
+                      </Button>
+                    </AlertDescription>
+                  </Alert>
+                )}
                 <analysisFetcher.Form method="post">
                   <input type="hidden" name="intent" value="run-analysis" />
                   <input
@@ -607,6 +662,12 @@ export default function GuidelinesPage() {
           )}
         </>
       )}
+
+      {/* Purchase Credits Dialog */}
+      <PurchaseCreditsDialog
+        open={showPurchaseDialog}
+        onOpenChange={setShowPurchaseDialog}
+      />
 
       {/* AI Suggestions Dialog */}
       <ResponsiveDialog

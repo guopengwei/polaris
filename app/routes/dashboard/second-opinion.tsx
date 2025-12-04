@@ -1,6 +1,6 @@
 import { getRuntimeEnv } from "@workers/shared/bindings";
 import { formatDistanceToNowStrict, parseISO } from "date-fns";
-import { BookOpenCheckIcon } from "lucide-react";
+import { AlertCircleIcon, BookOpenCheckIcon, SparklesIcon } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type {
   ActionFunctionArgs,
@@ -16,6 +16,7 @@ import {
 } from "react-router";
 import { toast } from "sonner";
 import { Streamdown } from "streamdown";
+import { PurchaseCreditsDialog } from "~/components/billing";
 import { SecondOpinionProgressCard } from "~/components/patient/second-opinion/SecondOpinionProgressCard";
 import { ActionPlanTab } from "~/components/second-opinion/ActionPlanTab";
 import { CandidAssessmentTab } from "~/components/second-opinion/CandidAssessmentTab";
@@ -23,6 +24,7 @@ import { CriticalIssuesTab } from "~/components/second-opinion/CriticalIssuesTab
 import { DiagnosticReviewTab } from "~/components/second-opinion/DiagnosticReviewTab";
 import { ExecutiveSummaryTab } from "~/components/second-opinion/ExecutiveSummaryTab";
 import { TreatmentOptionsTab } from "~/components/second-opinion/TreatmentOptionsTab";
+import { Alert, AlertDescription, AlertTitle } from "~/components/ui/alert";
 import { Badge } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
 import {
@@ -34,6 +36,10 @@ import {
 } from "~/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "~/components/ui/tabs";
 import { Textarea } from "~/components/ui/textarea";
+import {
+  CREDITS_PER_ANALYSIS,
+  getRunsFromCredits,
+} from "~/lib/constants/credits";
 import { isPatientRole } from "~/lib/constants/roles";
 import { useI18n, useTranslations } from "~/lib/i18n/context";
 import { resolveRequestLanguage } from "~/lib/i18n/server";
@@ -44,6 +50,7 @@ import {
   type GuidelineJobView,
 } from "~/lib/queries/guidelines.server";
 import { normalizeSecondOpinionReport } from "~/lib/second-opinion/report";
+import { PaymentRequiredError } from "~/lib/services/payment-gate.server";
 import { scheduleSecondOpinionJob } from "~/lib/services/second-opinion-worker.server";
 import { requireUser } from "~/middlewares/auth-guard";
 
@@ -64,6 +71,13 @@ type ActionData =
       success: false;
       intent?: string;
       error: string;
+    }
+  | {
+      success: false;
+      intent: "second-opinion";
+      error: "payment_required";
+      creditBalance: number;
+      freeTrialRemaining: number;
     };
 
 type RouteLoaderContext = {
@@ -184,6 +198,15 @@ export async function action({
   } catch (error) {
     if (error instanceof Response) {
       throw error;
+    }
+    if (error instanceof PaymentRequiredError) {
+      return data<ActionData>({
+        success: false,
+        intent: "second-opinion",
+        error: "payment_required",
+        creditBalance: error.creditBalance,
+        freeTrialRemaining: error.freeTrialRemaining,
+      });
     }
     console.error("Second opinion action error", error);
     return data<ActionData>(
@@ -362,6 +385,7 @@ function SecondOpinionSection({
 
   const [question, setQuestion] = useState("");
   const [clearedOpinionId, setClearedOpinionId] = useState<string | null>(null);
+  const [showPurchaseDialog, setShowPurchaseDialog] = useState(false);
   const handleOpinionSubmit = useCallback(() => {
     if (latestOpinion) {
       setClearedOpinionId(latestOpinion.id);
@@ -389,11 +413,14 @@ function SecondOpinionSection({
       }
     } else if (result?.success === false && opinionFetcher.state === "idle") {
       // Only show error when fetcher has finished loading
-      const errorTitle =
-        t?.toasts.errorTitle ?? "Unable to queue second opinion";
-      toast.error(errorTitle, {
-        description: result.error,
-      });
+      // Don't show toast for payment_required - we show inline UI instead
+      if (result.error !== "payment_required") {
+        const errorTitle =
+          t?.toasts.errorTitle ?? "Unable to queue second opinion";
+        toast.error(errorTitle, {
+          description: result.error,
+        });
+      }
       setClearedOpinionId(null);
     }
   }, [
@@ -424,6 +451,25 @@ function SecondOpinionSection({
   );
   const isRefreshingOpinion = hasPendingJob || isClearingOpinion;
   const shouldShowOpinion = Boolean(latestOpinion) && !isRefreshingOpinion;
+
+  const paymentRequired =
+    opinionFetcher.data?.success === false &&
+    opinionFetcher.data.error === "payment_required";
+  const paymentData =
+    paymentRequired &&
+    opinionFetcher.data &&
+    "creditBalance" in opinionFetcher.data
+      ? (opinionFetcher.data as {
+          success: false;
+          intent: "second-opinion";
+          error: "payment_required";
+          creditBalance: number;
+          freeTrialRemaining: number;
+        })
+      : null;
+  const paymentFreeTrialRunsRemaining = paymentData
+    ? getRunsFromCredits(paymentData.freeTrialRemaining)
+    : 0;
 
   return (
     <Card>
@@ -603,6 +649,50 @@ function SecondOpinionSection({
               )}
             </div>
           </opinionFetcher.Form>
+
+          {paymentRequired && paymentData && (
+            <Alert
+              variant="destructive"
+              className="border-amber-200 bg-amber-50 dark:border-amber-800 dark:bg-amber-950"
+            >
+              <AlertCircleIcon className="h-4 w-4 text-amber-600 dark:text-amber-400" />
+              <AlertTitle className="text-amber-800 dark:text-amber-200">
+                Credits Required
+              </AlertTitle>
+              <AlertDescription className="text-amber-700 dark:text-amber-300">
+                <p className="mb-3">
+                  You don't have enough credits to request a second opinion.
+                  Each analysis costs {CREDITS_PER_ANALYSIS} credits.
+                </p>
+                <div className="flex flex-wrap items-center gap-3 text-sm">
+                  {paymentData.creditBalance > 0 && (
+                    <span>
+                      {paymentData.creditBalance} credit
+                      {paymentData.creditBalance !== 1 ? "s" : ""} available
+                    </span>
+                  )}
+                  {paymentData.freeTrialRemaining > 0 && (
+                    <span>
+                      {paymentFreeTrialRunsRemaining} free run
+                      {paymentFreeTrialRunsRemaining !== 1 ? "s" : ""} left (
+                      {paymentData.freeTrialRemaining} free trial credit
+                      {paymentData.freeTrialRemaining !== 1 ? "s" : ""})
+                    </span>
+                  )}
+                </div>
+                <div className="mt-4">
+                  <Button
+                    size="sm"
+                    onClick={() => setShowPurchaseDialog(true)}
+                    className="bg-amber-600 hover:bg-amber-700 dark:bg-amber-500 dark:hover:bg-amber-600"
+                  >
+                    <SparklesIcon className="mr-2 h-4 w-4" />
+                    Purchase Credits
+                  </Button>
+                </div>
+              </AlertDescription>
+            </Alert>
+          )}
         </div>
 
         {shouldShowOpinion && latestOpinion ? (
@@ -627,6 +717,11 @@ function SecondOpinionSection({
           </p>
         )}
       </CardContent>
+
+      <PurchaseCreditsDialog
+        open={showPurchaseDialog}
+        onOpenChange={setShowPurchaseDialog}
+      />
     </Card>
   );
 }

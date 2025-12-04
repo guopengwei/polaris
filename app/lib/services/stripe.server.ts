@@ -1,6 +1,5 @@
 import { eq } from "drizzle-orm";
 import Stripe from "stripe";
-import { getCreditsPriceCents } from "~/lib/constants/credit-packages";
 import { db } from "~/lib/database/db.server";
 import { stripeCheckoutSessions, stripeCustomers } from "~/lib/database/schema";
 import { env } from "~/lib/env.server";
@@ -115,7 +114,9 @@ export async function createCheckoutSession(
   const stripe = getStripeClient();
   const customerId = await getOrCreateStripeCustomer(userId, email, name);
 
-  const amountCents = getCreditsPriceCents(credits, env.CREDIT_PRICE_CENTS);
+  // $1 per credit, quantity = number of credits
+  const unitPriceCents = env.CREDIT_PRICE_CENTS;
+  const totalAmountCents = credits * unitPriceCents;
 
   // Create Stripe Checkout Session
   const session = await stripe.checkout.sessions.create({
@@ -131,14 +132,14 @@ export async function createCheckoutSession(
             ? { product: env.STRIPE_PRODUCT_ID }
             : {
                 product_data: {
-                  name: `${credits} Analysis Credit${credits > 1 ? "s" : ""}`,
+                  name: "Analysis Credits",
                   description:
-                    "Credits for LLM-powered analysis services. Each credit enables one analysis run.",
+                    "Credits for AI-powered analysis services. 9 credits = 1 analysis.",
                 },
               }),
-          unit_amount: amountCents,
+          unit_amount: unitPriceCents,
         },
-        quantity: 1,
+        quantity: credits,
       },
     ],
     success_url: successUrl,
@@ -164,7 +165,7 @@ export async function createCheckoutSession(
     stripeCustomerId: customerId,
     status: "pending",
     creditsPurchased: credits,
-    amountCents,
+    amountCents: totalAmountCents,
     currency: "usd",
     expiresAt,
     createdAt: now,

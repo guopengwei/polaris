@@ -1,5 +1,6 @@
 import type { ActionFunctionArgs, LoaderFunctionArgs } from "react-router";
 import { data } from "react-router";
+import { CREDITS_PER_ANALYSIS } from "~/lib/constants/credits";
 import { env } from "~/lib/env.server";
 import { getCreditBalance } from "~/lib/services/credits.server";
 import {
@@ -43,9 +44,15 @@ export async function action({ request }: ActionFunctionArgs) {
   const { credits } = body;
 
   // Validate credits
-  if (typeof credits !== "number" || credits < 1 || credits > 100) {
+  if (
+    typeof credits !== "number" ||
+    !Number.isInteger(credits) ||
+    credits < CREDITS_PER_ANALYSIS
+  ) {
     return data(
-      { error: "Credits must be a number between 1 and 100" },
+      {
+        error: `Credits must be an integer greater than or equal to ${CREDITS_PER_ANALYSIS}`,
+      },
       { status: 400 },
     );
   }

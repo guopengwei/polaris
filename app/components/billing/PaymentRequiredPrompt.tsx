@@ -9,6 +9,10 @@ import { Link } from "react-router";
 
 import { Alert, AlertDescription, AlertTitle } from "~/components/ui/alert";
 import { Button } from "~/components/ui/button";
+import {
+  CREDITS_PER_ANALYSIS,
+  getRunsFromCredits,
+} from "~/lib/constants/credits";
 import { PurchaseCreditsDialog } from "./PurchaseCreditsDialog";
 
 interface PaymentRequiredPromptProps {
@@ -31,8 +35,10 @@ export function PaymentRequiredPrompt({
 
   const description =
     reason === "free_trial_expired"
-      ? `You've used all your free trial runs. Purchase credits to continue using ${serviceName}.`
-      : `You don't have enough credits to run ${serviceName}. Each run costs 1 credit.`;
+      ? `You've used all your free trial credits. Purchase credits to continue using ${serviceName}.`
+      : `You don't have enough credits to run ${serviceName}. Each analysis costs ${CREDITS_PER_ANALYSIS} credits.`;
+
+  const freeTrialRunsRemaining = getRunsFromCredits(freeTrialRemaining);
 
   return (
     <>
@@ -61,8 +67,10 @@ export function PaymentRequiredPrompt({
               <div className="flex items-center gap-1 text-sm">
                 <GiftIcon className="h-4 w-4" />
                 <span>
-                  {freeTrialRemaining} free run
-                  {freeTrialRemaining !== 1 ? "s" : ""} left
+                  {freeTrialRunsRemaining} free run
+                  {freeTrialRunsRemaining !== 1 ? "s" : ""} left (
+                  {freeTrialRemaining} free trial credit
+                  {freeTrialRemaining !== 1 ? "s" : ""})
                 </span>
               </div>
             )}

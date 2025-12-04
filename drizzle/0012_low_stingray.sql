@@ -1,1 +1,0 @@
-ALTER TABLE `patient_profiles` ADD `preferred_language` text;

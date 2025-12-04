@@ -18,7 +18,7 @@
     {
       "binding": "DB",
       "database_name": "polaris-prod-db",
-      "database_id": "e23db7cb-1a75-4b78-8f57-6faec7dfbd3d",
+      "database_id": "cda78400-d9a2-4fa8-8631-7b881c4dce81",
       "migrations_dir": "drizzle"
     }
   ],

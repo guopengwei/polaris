@@ -1,5 +1,6 @@
 import { formatDistance, parseISO } from "date-fns";
 import {
+  AlertCircleIcon,
   BeakerIcon,
   ClipboardIcon,
   CompassIcon,
@@ -20,8 +21,10 @@ import {
   useRevalidator,
 } from "react-router";
 import { toast } from "sonner";
+import { PurchaseCreditsDialog } from "~/components/billing";
 
 import { WorkspaceActionCard } from "~/components/patient/workspace/workspace-action-card";
+import { Alert, AlertDescription, AlertTitle } from "~/components/ui/alert";
 import { Badge } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "~/components/ui/card";
@@ -36,6 +39,10 @@ import {
   SelectValue,
 } from "~/components/ui/select";
 import { Separator } from "~/components/ui/separator";
+import {
+  CREDITS_PER_ANALYSIS,
+  getRunsFromCredits,
+} from "~/lib/constants/credits";
 import { isPatientRole } from "~/lib/constants/roles";
 import { DEFAULT_LANGUAGE, isLanguageCode } from "~/lib/i18n/config";
 import { useI18n, useTranslations } from "~/lib/i18n/context";
@@ -45,6 +52,7 @@ import {
   getPatientTrialMatches,
   type TrialMatch,
 } from "~/lib/services/clinical-trials.server";
+import { PaymentRequiredError } from "~/lib/services/payment-gate.server";
 import {
   clampTrialAssessmentLimit,
   MAX_TRIAL_ASSESSMENT_LIMIT,
@@ -75,6 +83,14 @@ type LoaderData = {
   trials: TrialMatch[];
   filters: TrialFilters;
   job: TrialMatchingJobSummary | null;
+};
+
+type PaymentGateErrorResponse = {
+  success: false;
+  error: "payment_required";
+  creditBalance: number;
+  freeTrialRemaining: number;
+  intent?: string;
 };
 
 const TRIALS_ROUTE = "/dashboard/trials" as const;
@@ -274,6 +290,14 @@ export async function action({
       });
       return data({ success: true, jobId });
     } catch (error) {
+      if (error instanceof PaymentRequiredError) {
+        return data({
+          success: false,
+          error: "payment_required",
+          creditBalance: error.creditBalance,
+          freeTrialRemaining: error.freeTrialRemaining,
+        });
+      }
       console.error("Failed to enqueue trial matching job", error);
       return data(
         {
@@ -329,6 +353,14 @@ export async function action({
       });
       return data({ success: true, jobId, assessedTrialId: trialId });
     } catch (error) {
+      if (error instanceof PaymentRequiredError) {
+        return data({
+          success: false,
+          error: "payment_required",
+          creditBalance: error.creditBalance,
+          freeTrialRemaining: error.freeTrialRemaining,
+        });
+      }
       console.error("Failed to trigger single trial assessment", error);
       return data(
         {
@@ -393,20 +425,33 @@ export default function TrialsRoute({
     const top = trials.at(0);
     return new Set(top ? [top.id] : []);
   });
+  const [showPurchaseDialog, setShowPurchaseDialog] = useState(false);
 
   const shareFetcher = useFetcher<{ summary?: string; error?: string }>();
   const navigate = useNavigate();
-  const matchFetcher = useFetcher<{
-    success?: boolean;
-    error?: string;
-    jobId?: string;
-  }>();
-  const assessFetcher = useFetcher<{
-    success?: boolean;
-    error?: string;
-    jobId?: string;
-    assessedTrialId?: string;
-  }>();
+  const matchFetcher = useFetcher<
+    | { success?: boolean; error?: string; jobId?: string }
+    | {
+        success: false;
+        error: "payment_required";
+        creditBalance: number;
+        freeTrialRemaining: number;
+      }
+  >();
+  const assessFetcher = useFetcher<
+    | {
+        success?: boolean;
+        error?: string;
+        jobId?: string;
+        assessedTrialId?: string;
+      }
+    | {
+        success: false;
+        error: "payment_required";
+        creditBalance: number;
+        freeTrialRemaining: number;
+      }
+  >();
   const revalidator = useRevalidator();
   const isMatchSubmitting = matchFetcher.state !== "idle";
   const wasMatchSubmitting = useRef(false);
@@ -587,7 +632,10 @@ export default function TrialsRoute({
           "Trial matching started. We'll refresh results as soon as they're ready.",
         );
         revalidator.revalidate();
-      } else if (matchFetcher.data?.error) {
+      } else if (
+        matchFetcher.data?.error &&
+        matchFetcher.data.error !== "payment_required"
+      ) {
         toast.error(matchFetcher.data.error);
       }
     }
@@ -603,6 +651,23 @@ export default function TrialsRoute({
     }
     return undefined;
   }, [job?.status, revalidator]);
+
+  // Payment required state
+  const paymentRequired =
+    (matchFetcher.data?.error === "payment_required" &&
+      "creditBalance" in matchFetcher.data) ||
+    (assessFetcher.data?.error === "payment_required" &&
+      "creditBalance" in assessFetcher.data);
+  const paymentData: PaymentGateErrorResponse | null = paymentRequired
+    ? matchFetcher.data?.error === "payment_required"
+      ? (matchFetcher.data as PaymentGateErrorResponse)
+      : assessFetcher.data?.error === "payment_required"
+        ? (assessFetcher.data as PaymentGateErrorResponse)
+        : null
+    : null;
+  const paymentFreeTrialRunsRemaining = paymentData
+    ? getRunsFromCredits(paymentData.freeTrialRemaining)
+    : 0;
 
   const isJobRunning = job?.status === "queued" || job?.status === "processing";
   const showJobProgress =
@@ -772,6 +837,50 @@ export default function TrialsRoute({
     <div className="flex flex-col gap-6">
       {matchingCard}
 
+      {paymentRequired && paymentData && (
+        <Alert
+          variant="destructive"
+          className="border-amber-200 bg-amber-50 dark:border-amber-800 dark:bg-amber-950"
+        >
+          <AlertCircleIcon className="h-4 w-4 text-amber-600 dark:text-amber-400" />
+          <AlertTitle className="text-amber-800 dark:text-amber-200">
+            Credits Required
+          </AlertTitle>
+          <AlertDescription className="text-amber-700 dark:text-amber-300">
+            <p className="mb-3">
+              You don't have enough credits to run trial matching. Each analysis
+              costs {CREDITS_PER_ANALYSIS} credits.
+            </p>
+            <div className="flex flex-wrap items-center gap-3 text-sm">
+              {paymentData.creditBalance > 0 && (
+                <span>
+                  {paymentData.creditBalance} credit
+                  {paymentData.creditBalance !== 1 ? "s" : ""} available
+                </span>
+              )}
+              {paymentData.freeTrialRemaining > 0 && (
+                <span>
+                  {paymentFreeTrialRunsRemaining} free run
+                  {paymentFreeTrialRunsRemaining !== 1 ? "s" : ""} left (
+                  {paymentData.freeTrialRemaining} free trial credit
+                  {paymentData.freeTrialRemaining !== 1 ? "s" : ""})
+                </span>
+              )}
+            </div>
+            <div className="mt-4">
+              <Button
+                size="sm"
+                onClick={() => setShowPurchaseDialog(true)}
+                className="bg-amber-600 hover:bg-amber-700 dark:bg-amber-500 dark:hover:bg-amber-600"
+              >
+                <SparklesIcon className="mr-2 h-4 w-4" />
+                Purchase Credits
+              </Button>
+            </div>
+          </AlertDescription>
+        </Alert>
+      )}
+
       {trials.length > 0 && (
         <TrialsFilterBar
           filters={filters}
@@ -800,6 +909,11 @@ export default function TrialsRoute({
           t={t}
         />
       )}
+
+      <PurchaseCreditsDialog
+        open={showPurchaseDialog}
+        onOpenChange={setShowPurchaseDialog}
+      />
     </div>
   );
 }

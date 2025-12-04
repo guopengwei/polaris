@@ -10,24 +10,15 @@ import {
   DialogHeader,
   DialogTitle,
 } from "~/components/ui/dialog";
+import { Input } from "~/components/ui/input";
+import { Label } from "~/components/ui/label";
 import { CREDIT_PACKAGE_OPTIONS } from "~/lib/constants/credit-packages";
+import { CREDITS_PER_ANALYSIS } from "~/lib/constants/credits";
 import { cn } from "~/lib/utils";
 
 type RootEnvData = { ENV?: { CREDIT_PRICE_CENTS?: number } };
 
-type CreditPackageOption = (typeof CREDIT_PACKAGE_OPTIONS)[number] & {
-  priceCents: number;
-};
-
-const DEFAULT_PACKAGE_INDEX = 1;
-
-function getDefaultPackage(
-  packages: CreditPackageOption[],
-): CreditPackageOption {
-  // CREDIT_PACKAGE_OPTIONS is a constant array with 3 elements, so packages is never empty
-  return (packages[DEFAULT_PACKAGE_INDEX] ??
-    packages[0]) as CreditPackageOption;
-}
+const MIN_CREDITS = CREDITS_PER_ANALYSIS; // Minimum purchase (1 analysis worth)
 
 function formatPrice(cents: number): string {
   return (cents / 100).toLocaleString("en-US", {
@@ -46,34 +37,72 @@ export function PurchaseCreditsDialog({
   onOpenChange,
 }: PurchaseCreditsDialogProps) {
   const rootData = useRouteLoaderData("root") as RootEnvData | undefined;
-  const basePriceCents = rootData?.ENV?.CREDIT_PRICE_CENTS ?? 900;
-
-  const packages = useMemo<CreditPackageOption[]>(
-    () =>
-      CREDIT_PACKAGE_OPTIONS.map((pkg) => ({
-        ...pkg,
-        priceCents: pkg.priceCents ?? pkg.credits * basePriceCents,
-      })),
+  const basePriceCents = rootData?.ENV?.CREDIT_PRICE_CENTS ?? 100; // $1 per credit
+  const pricePerCreditDisplay = useMemo(
+    () => formatPrice(basePriceCents),
+    [basePriceCents],
+  );
+  const pricePerAnalysisDisplay = useMemo(
+    () => formatPrice(basePriceCents * CREDITS_PER_ANALYSIS),
     [basePriceCents],
   );
 
-  const [selectedPackage, setSelectedPackage] = useState<CreditPackageOption>(
-    () => getDefaultPackage(packages),
+  const [selectedPreset, setSelectedPreset] = useState<number | null>(
+    CREDIT_PACKAGE_OPTIONS[1]?.credits ?? 45,
   );
+  const [customCredits, setCustomCredits] = useState<string>("");
+  const [useCustom, setUseCustom] = useState(false);
+
   const fetcher = useFetcher();
   const isSubmitting = fetcher.state !== "idle";
 
+  const parsedCustomCredits = Number.parseInt(customCredits, 10);
+  const customCreditsValue = Number.isNaN(parsedCustomCredits)
+    ? 0
+    : parsedCustomCredits;
+
+  // Calculate the effective credits to purchase
+  const effectiveCredits = useCustom
+    ? customCreditsValue
+    : (selectedPreset ?? MIN_CREDITS);
+
+  const totalPriceCents = effectiveCredits * basePriceCents;
+  const analysisCount = Math.floor(effectiveCredits / CREDITS_PER_ANALYSIS);
+
+  // Reset state when dialog opens
   useEffect(() => {
-    setSelectedPackage((current) => {
-      const found = packages.find((pkg) => pkg.credits === current.credits);
-      return found ?? getDefaultPackage(packages);
-    });
-  }, [packages]);
+    if (open) {
+      setSelectedPreset(CREDIT_PACKAGE_OPTIONS[1]?.credits ?? 45);
+      setCustomCredits("");
+      setUseCustom(false);
+    }
+  }, [open]);
+
+  const handlePresetSelect = (credits: number) => {
+    setSelectedPreset(credits);
+    setUseCustom(false);
+    setCustomCredits("");
+  };
+
+  const handleCustomFocus = () => {
+    setUseCustom(true);
+    setSelectedPreset(null);
+  };
+
+  const handleCustomChange = (value: string) => {
+    // Only allow numbers
+    const numericValue = value.replace(/\D/g, "");
+    setCustomCredits(numericValue);
+    if (numericValue) {
+      setUseCustom(true);
+      setSelectedPreset(null);
+    }
+  };
 
   const handlePurchase = () => {
-    if (!selectedPackage) return;
+    if (effectiveCredits < MIN_CREDITS) return;
 
-    fetcher.submit(JSON.stringify({ credits: selectedPackage.credits }), {
+    fetcher.submit(JSON.stringify({ credits: effectiveCredits }), {
       method: "POST",
       action: "/api/stripe/checkout",
       encType: "application/json",
@@ -85,6 +114,8 @@ export function PurchaseCreditsDialog({
     window.location.href = fetcher.data.url;
   }
 
+  const isValidPurchase = effectiveCredits >= MIN_CREDITS;
+
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-md">
@@ -94,51 +125,92 @@ export function PurchaseCreditsDialog({
             Purchase Credits
           </DialogTitle>
           <DialogDescription>
-            Credits are used to run AI-powered analyses. 1 credit = 1 analysis
-            run.
+            {CREDITS_PER_ANALYSIS} credits = 1 analysis. $
+            {pricePerCreditDisplay} per credit (${pricePerAnalysisDisplay} per
+            analysis).
           </DialogDescription>
         </DialogHeader>
 
-        <div className="space-y-3 py-4">
-          {packages.map((pkg) => (
-            <button
-              key={pkg.credits}
-              type="button"
-              onClick={() => setSelectedPackage(pkg)}
-              className={cn(
-                "relative w-full rounded-lg border-2 p-4 text-left transition-all",
-                selectedPackage?.credits === pkg.credits
-                  ? "border-primary bg-primary/5"
-                  : "border-border hover:border-primary/50",
-              )}
-            >
-              {pkg.popular && (
-                <span className="-top-2.5 absolute right-3 rounded-full bg-primary px-2 py-0.5 font-medium text-primary-foreground text-xs">
-                  Most Popular
-                </span>
-              )}
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="font-semibold">
-                    {pkg.credits} Credit{pkg.credits > 1 ? "s" : ""}
-                  </p>
-                  {pkg.savings && (
-                    <p className="text-emerald-600 text-sm dark:text-emerald-400">
-                      {pkg.savings}
+        <div className="space-y-4 py-4">
+          {/* Preset options */}
+          <div className="space-y-2">
+            <Label className="font-medium text-sm">Quick Select</Label>
+            <div className="grid grid-cols-3 gap-2">
+              {CREDIT_PACKAGE_OPTIONS.map((pkg) => {
+                const pkgAnalysisCount = Math.floor(
+                  pkg.credits / CREDITS_PER_ANALYSIS,
+                );
+
+                return (
+                  <button
+                    key={pkg.credits}
+                    type="button"
+                    onClick={() => handlePresetSelect(pkg.credits)}
+                    className={cn(
+                      "relative rounded-lg border-2 p-3 text-center transition-all",
+                      selectedPreset === pkg.credits && !useCustom
+                        ? "border-primary bg-primary/5"
+                        : "border-border hover:border-primary/50",
+                    )}
+                  >
+                    {pkg.popular && (
+                      <span className="-top-2 -translate-x-1/2 absolute left-1/2 rounded-full bg-primary px-2 py-0.5 font-medium text-primary-foreground text-xs">
+                        Popular
+                      </span>
+                    )}
+                    <p className="font-semibold">{pkg.credits}</p>
+                    <p className="text-muted-foreground text-xs">
+                      {pkgAnalysisCount} analysis
+                      {pkgAnalysisCount > 1 ? "es" : ""}
                     </p>
-                  )}
-                </div>
-                <div className="flex items-center gap-2">
-                  <span className="font-bold text-xl">
-                    ${formatPrice(pkg.priceCents)}
-                  </span>
-                  {selectedPackage?.credits === pkg.credits && (
-                    <CheckIcon className="h-5 w-5 text-primary" />
-                  )}
-                </div>
+                    {selectedPreset === pkg.credits && !useCustom && (
+                      <CheckIcon className="absolute top-2 right-2 h-4 w-4 text-primary" />
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Custom input */}
+          <div className="space-y-2">
+            <Label htmlFor="custom-credits" className="font-medium text-sm">
+              Or enter custom amount
+            </Label>
+            <Input
+              id="custom-credits"
+              type="text"
+              inputMode="numeric"
+              placeholder={`Minimum ${MIN_CREDITS} credits`}
+              value={customCredits}
+              onChange={(e) => handleCustomChange(e.target.value)}
+              onFocus={handleCustomFocus}
+              className={cn(useCustom && "ring-2 ring-primary")}
+            />
+            {useCustom &&
+              customCredits &&
+              customCreditsValue > 0 &&
+              customCreditsValue < MIN_CREDITS && (
+                <p className="text-destructive text-xs">
+                  Minimum purchase is {MIN_CREDITS} credits (1 analysis)
+                </p>
+              )}
+          </div>
+
+          {/* Summary */}
+          {isValidPurchase && (
+            <div className="rounded-lg bg-muted p-3">
+              <div className="flex justify-between text-sm">
+                <span>{effectiveCredits} credits</span>
+                <span className="font-medium">
+                  ${formatPrice(totalPriceCents)}
+                </span>
               </div>
-            </button>
-          ))}
+              <p className="mt-1 text-muted-foreground text-xs">
+                = {analysisCount} analysis{analysisCount > 1 ? "es" : ""}
+              </p>
+            </div>
+          )}
         </div>
 
         {fetcher.data?.error && (
@@ -148,7 +220,7 @@ export function PurchaseCreditsDialog({
         <div className="flex flex-col gap-2">
           <Button
             onClick={handlePurchase}
-            disabled={!selectedPackage || isSubmitting}
+            disabled={!isValidPurchase || isSubmitting}
             className="w-full"
           >
             {isSubmitting ? (
@@ -158,9 +230,8 @@ export function PurchaseCreditsDialog({
               </>
             ) : (
               <>
-                Purchase {selectedPackage.credits} Credit
-                {selectedPackage.credits > 1 ? "s" : ""} for $
-                {formatPrice(selectedPackage.priceCents)}
+                Purchase {effectiveCredits} Credits for $
+                {formatPrice(totalPriceCents)}
               </>
             )}
           </Button>

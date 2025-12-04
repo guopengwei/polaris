@@ -9,6 +9,7 @@ import {
   CardHeader,
   CardTitle,
 } from "~/components/ui/card";
+import { getRunsFromCredits } from "~/lib/constants/credits";
 
 export interface CreditBalanceData {
   balance: number;
@@ -32,6 +33,7 @@ export function CreditBalance({
   compact = false,
 }: CreditBalanceProps) {
   const availableCredits = data.balance;
+  const freeTrialRunsRemaining = getRunsFromCredits(data.freeTrialRemaining);
 
   if (compact) {
     return (
@@ -41,7 +43,8 @@ export function CreditBalance({
         {data.freeTrialRemaining > 0 && (
           <Badge variant="secondary" className="text-xs">
             <GiftIcon className="mr-1 h-3 w-3" />
-            {data.freeTrialRemaining} free
+            {freeTrialRunsRemaining} free run
+            {freeTrialRunsRemaining === 1 ? "" : "s"}
           </Badge>
         )}
       </div>
@@ -81,10 +84,12 @@ export function CreditBalance({
             <GiftIcon className="h-5 w-5 text-emerald-600 dark:text-emerald-400" />
             <div>
               <p className="font-medium text-emerald-700 dark:text-emerald-300">
-                {data.freeTrialRemaining} free trial runs remaining
+                {freeTrialRunsRemaining} free trial run
+                {freeTrialRunsRemaining === 1 ? "" : "s"} remaining
               </p>
               <p className="text-emerald-600 text-xs dark:text-emerald-400">
-                Try our AI services at no cost
+                {data.freeTrialRemaining} free trial credit
+                {data.freeTrialRemaining === 1 ? "" : "s"} available
               </p>
             </div>
           </div>
