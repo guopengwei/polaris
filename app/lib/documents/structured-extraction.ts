@@ -113,7 +113,7 @@ export async function extractStructuredInsights(
     contents: [{ role: "user", parts: [{ text: prompt }] }],
     config: {
       temperature: 0.1,
-      maxOutputTokens: 4096,
+      maxOutputTokens: 16000,
       responseMimeType: "application/json",
     },
   });

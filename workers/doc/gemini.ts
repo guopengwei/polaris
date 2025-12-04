@@ -239,6 +239,7 @@ async function generateWithRetry(
         contents,
         config: {
           responseMimeType: "text/plain",
+          maxOutputTokens: 128000,
         },
       });
     } catch (error) {
@@ -287,16 +288,31 @@ function extractResponseMarkdown(
       text?: string | (() => string | null | undefined);
     }
   ).text;
-  const inlineText =
-    typeof inlineValue === "function" ? inlineValue() : inlineValue;
+  let inlineText: string | null | undefined;
+
+  try {
+    inlineText =
+      typeof inlineValue === "function" ? inlineValue() : inlineValue;
+  } catch (_e) {
+    // Ignore errors from text() accessor (e.g. on truncation/safety block)
+  }
+
   if (typeof inlineText === "string" && inlineText.trim()) {
     return inlineText;
   }
 
-  const parts = response.candidates?.[0]?.content?.parts ?? [];
-  for (const part of parts) {
-    if (typeof part.text === "string" && part.text.trim()) {
-      return part.text;
+  // Handle candidates manually to recover partial text (e.g. MAX_TOKENS)
+  const candidates = response.candidates ?? [];
+  const firstCandidate = candidates[0];
+
+  if (firstCandidate) {
+    const parts = firstCandidate.content?.parts ?? [];
+    const segments = parts
+      .map((p) => p.text)
+      .filter((t): t is string => typeof t === "string" && t.length > 0);
+
+    if (segments.length > 0) {
+      return segments.join("");
     }
   }
 

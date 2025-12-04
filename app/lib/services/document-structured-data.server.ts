@@ -129,16 +129,16 @@ export async function persistStructuredData({
     updatedAt: now,
   }));
 
-  await db.transaction(async (tx) => {
-    await tx
+  const persistRows = async (client: Pick<PolarisDb, "delete" | "insert">) => {
+    await client
       .delete(timelineEvents)
       .where(eq(timelineEvents.documentId, documentId));
 
     if (timelineRows.length > 0) {
-      await tx.insert(timelineEvents).values(timelineRows);
+      await client.insert(timelineEvents).values(timelineRows);
     }
 
-    await tx
+    await client
       .delete(biomarkerResults)
       .where(eq(biomarkerResults.documentId, documentId));
 
@@ -151,7 +151,7 @@ export async function persistStructuredData({
       ) {
         const chunk = biomarkerRows.slice(offset, offset + BATCH_SIZE);
         try {
-          await tx.insert(biomarkerResults).values(chunk);
+          await client.insert(biomarkerResults).values(chunk);
         } catch (error) {
           const failure =
             error instanceof Error ? error : new Error(String(error));
@@ -179,7 +179,7 @@ export async function persistStructuredData({
       }
     }
 
-    await tx
+    await client
       .delete(documentEntities)
       .where(eq(documentEntities.documentId, documentId));
 
@@ -188,7 +188,7 @@ export async function persistStructuredData({
       for (let offset = 0; offset < entityRows.length; offset += BATCH_SIZE) {
         const chunk = entityRows.slice(offset, offset + BATCH_SIZE);
         try {
-          await tx.insert(documentEntities).values(chunk);
+          await client.insert(documentEntities).values(chunk);
         } catch (error) {
           const failure =
             error instanceof Error ? error : new Error(String(error));
@@ -215,7 +215,30 @@ export async function persistStructuredData({
         }
       }
     }
-  });
+  };
+
+  const runWithTransaction = async () => {
+    await db.transaction(async (tx) => {
+      await persistRows(tx);
+    });
+  };
+
+  try {
+    await runWithTransaction();
+  } catch (error) {
+    if (isTransactionUnsupportedError(error)) {
+      logger?.info?.(
+        "Falling back to non-transactional structured persistence",
+        {
+          documentId,
+          jobId,
+        },
+      );
+      await persistRows(db);
+    } else {
+      throw error;
+    }
+  }
 
   logger?.info?.("Structured data persisted", {
     documentId,
@@ -223,6 +246,21 @@ export async function persistStructuredData({
     biomarkers: structured.biomarkers.length,
     entities: entityRows.length,
   });
+}
+
+function isTransactionUnsupportedError(error: unknown): boolean {
+  if (!(error instanceof Error)) {
+    return false;
+  }
+  const message = error.message.toLowerCase();
+  const cause = describeCause(error)?.toLowerCase() ?? "";
+  if (message.includes("failed query: begin")) {
+    return true;
+  }
+  if (cause.includes("state.storage.transaction")) {
+    return true;
+  }
+  return false;
 }
 
 function describeCause(error: Error): string | undefined {

@@ -27,6 +27,10 @@ export class DocumentActionError extends Error {
   ) {
     super(message);
     this.name = "DocumentActionError";
+    Object.setPrototypeOf(this, new.target.prototype);
+    if (typeof Error.captureStackTrace === "function") {
+      Error.captureStackTrace(this, DocumentActionError);
+    }
   }
 }
 

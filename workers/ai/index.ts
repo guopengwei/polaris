@@ -322,6 +322,7 @@ async function processAiMessage(
       prompt: prompt.prompt,
       context: SYSTEM_CONTEXT,
       language: message.language,
+      maxOutputTokens: 16000,
       metadata: {
         ...prompt.metadata,
         patientId: message.patientId,

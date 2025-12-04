@@ -149,10 +149,19 @@ export async function runDeepSearchRound(
       temperature: determineTemperature(input.intent),
       topP: 0.9,
       topK: 40,
-      maxOutputTokens: 10000,
+      maxOutputTokens: 16000,
       tools: [GOOGLE_SEARCH_TOOL],
     },
   });
+
+  // Check for truncation
+  const firstCandidate = response.candidates?.[0];
+  if (firstCandidate?.finishReason === "MAX_TOKENS") {
+    console.warn("Gemini deep search round truncated (MAX_TOKENS)", {
+      roundNumber: input.roundNumber,
+      intent: input.intent,
+    });
+  }
 
   const raw = getResponseText(response);
   const parsed = parseGeminiJson<GeminiRoundPayload>(raw);
@@ -195,7 +204,7 @@ export async function generateDeepSearchReport(
     config: {
       temperature: 0.35,
       topP: 0.95,
-      maxOutputTokens: 10000,
+      maxOutputTokens: 128000,
     },
   });
   const text = getResponseText(response);
