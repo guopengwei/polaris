@@ -1,3 +1,4 @@
+import { legalDocuments } from "../legal-documents";
 import type { TranslationDictionary } from "../types";
 
 export const id: TranslationDictionary = {
@@ -228,6 +229,9 @@ export const id: TranslationDictionary = {
       legal:
         "© {year} {app}. Hak Cipta Dilindungi. Layanan ini hanya untuk tujuan informasi dan bukan pengganti saran, diagnosis, atau perawatan medis profesional. Selalu minta saran dari dokter Anda atau penyedia layanan kesehatan lain yang memenuhi syarat dengan pertanyaan apa pun yang mungkin Anda miliki mengenai kondisi medis.",
     },
+  },
+  legal: {
+    documents: legalDocuments.id,
   },
   auth: {
     common: {

@@ -5,7 +5,8 @@ import {
   ResponsiveDialogHeader,
   ResponsiveDialogTitle,
 } from "~/components/ui/responsive-dialog";
-import { LEGAL_DOCUMENTS, type LegalDocumentKey } from "~/lib/legal/documents";
+import { useTranslations } from "~/lib/i18n/context";
+import type { LegalDocumentKey } from "~/lib/legal/documents";
 
 type LegalModalProps = {
   documentKey: LegalDocumentKey | null;
@@ -18,7 +19,10 @@ export function LegalModal({
   open,
   onOpenChange,
 }: LegalModalProps) {
-  const document = documentKey ? LEGAL_DOCUMENTS[documentKey] : null;
+  const translations = useTranslations();
+  const document = documentKey
+    ? translations.legal.documents[documentKey]
+    : null;
 
   return (
     <ResponsiveDialog open={open} onOpenChange={onOpenChange}>

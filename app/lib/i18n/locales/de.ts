@@ -1,3 +1,4 @@
+import { legalDocuments } from "../legal-documents";
 import type { TranslationDictionary } from "../types";
 
 export const de: TranslationDictionary = {
@@ -231,6 +232,9 @@ export const de: TranslationDictionary = {
       legal:
         "© {year} {app}. Alle Rechte vorbehalten. Dieser Dienst dient nur zu Informationszwecken und ist kein Ersatz für professionelle medizinische Beratung, Diagnose oder Behandlung. Holen Sie bei Fragen zu einer Erkrankung immer den Rat Ihres Arztes oder eines anderen qualifizierten Gesundheitsdienstleisters ein.",
     },
+  },
+  legal: {
+    documents: legalDocuments.de,
   },
   auth: {
     common: {

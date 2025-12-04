@@ -1,3 +1,4 @@
+import { legalDocuments } from "../legal-documents";
 import type { TranslationDictionary } from "../types";
 
 export const ms: TranslationDictionary = {
@@ -175,6 +176,9 @@ export const ms: TranslationDictionary = {
       legal:
         "© {year} {app}. Hak Cipta Terpelihara. Perkhidmatan ini adalah untuk tujuan maklumat sahaja dan bukan pengganti nasihat, diagnosis, atau rawatan perubatan profesional. Sentiasa dapatkan nasihat doktor anda atau penyedia kesihatan lain yang berkelayakan dengan sebarang soalan yang mungkin anda ada mengenai keadaan perubatan.",
     },
+  },
+  legal: {
+    documents: legalDocuments.ms,
   },
   auth: {
     common: {

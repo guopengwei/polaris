@@ -1,3 +1,4 @@
+import { legalDocuments } from "../legal-documents";
 import type { TranslationDictionary } from "../types";
 
 const deepSearchAr = {
@@ -270,6 +271,9 @@ export const ar: TranslationDictionary = {
       legal:
         "© {year} {app}. كل الحقوق محفوظة. هذه الخدمة مخصصة لأغراض إعلامية فقط وليست بديلاً عن المشورة الطبية المتخصصة أو التشخيص أو العلاج. اطلب دائمًا مشورة طبيبك أو غيره من مقدمي الرعاية الصحية المؤهلين بشأن أي أسئلة قد تكون لديك بشأن حالة طبية.",
     },
+  },
+  legal: {
+    documents: legalDocuments.ar,
   },
   auth: {
     common: {

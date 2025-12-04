@@ -1,3 +1,4 @@
+import { legalDocuments } from "../legal-documents";
 import type { TranslationDictionary } from "../types";
 
 export const es: TranslationDictionary = {
@@ -228,6 +229,9 @@ export const es: TranslationDictionary = {
       legal:
         "© {year} {app}. Todos los derechos reservados. Este servicio es solo para fines informativos y no sustituye el asesoramiento médico profesional, el diagnóstico o el tratamiento. Busca siempre el consejo de tu médico u otro proveedor de salud calificado si tienes alguna pregunta sobre una condición médica.",
     },
+  },
+  legal: {
+    documents: legalDocuments.es,
   },
   auth: {
     common: {
