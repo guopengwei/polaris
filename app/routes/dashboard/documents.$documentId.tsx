@@ -64,6 +64,7 @@ import {
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "~/components/ui/tabs";
 import { Textarea } from "~/components/ui/textarea";
 import { isPatientRole } from "~/lib/constants/roles";
+import { getDocumentStatusLabel } from "~/lib/documents/status";
 import {
   DocumentActionError,
   type DocumentQueueEnv,
@@ -1674,15 +1675,17 @@ function DocumentStatusBadge({
   const styles: Record<string, string> = {
     pending: "bg-amber-100 text-amber-900",
     processing: "bg-sky-100 text-sky-900",
+    manual_review: "bg-amber-100 text-amber-900 border border-amber-300",
     ready: "bg-emerald-100 text-emerald-900",
     failed: "bg-rose-100 text-rose-900",
     archived: "bg-muted text-muted-foreground",
-    manual: "bg-amber-100 text-amber-900 border border-amber-300",
   };
-  const label = needsManualReview
-    ? "Manual Review"
-    : status.charAt(0).toUpperCase() + status.slice(1);
-  const tone = needsManualReview ? styles.manual : styles[status];
+  const isManualReview = needsManualReview || status === "manual_review";
+  const resolvedStatus = (
+    isManualReview ? "manual_review" : status
+  ) as DocumentDetailData["document"]["status"];
+  const label = getDocumentStatusLabel(resolvedStatus);
+  const tone = styles[resolvedStatus];
   return (
     <span
       className={`inline-flex items-center rounded-full px-3 py-1 font-medium text-xs capitalize ${tone ?? "bg-muted text-muted-foreground"}`}

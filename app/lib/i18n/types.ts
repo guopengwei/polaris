@@ -590,6 +590,7 @@ export type TranslationDictionary = {
           all: string;
           pending: string;
           processing: string;
+          manual_review: string;
           ready: string;
           failed: string;
           archived: string;

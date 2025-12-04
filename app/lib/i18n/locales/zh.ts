@@ -700,6 +700,7 @@ export const zh: TranslationDictionary = {
           all: "全部",
           pending: "待处理",
           processing: "处理中",
+          manual_review: "人工审核",
           ready: "已完成",
           failed: "失败",
           archived: "已归档",

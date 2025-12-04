@@ -46,6 +46,10 @@
   },
   // Configure GEMINI_API_KEY via `.dev.vars` or `wrangler secret put`
   "vars": {
-    "ENVIRONMENT": "production"
+    "ENVIRONMENT": "production",
+    "DOC_WORKER_CONCURRENCY": "3",
+    "DOC_STRUCTURED_ATTEMPTS": "3",
+    "DOC_STRUCTURED_BACKOFF_MS": "500",
+    "DOC_STRUCTURED_BACKOFF_MAX_MS": "5000"
   }
 }

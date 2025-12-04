@@ -51,99 +51,57 @@ export async function persistStructuredData({
   const now = new Date();
   const metadata = JSON.stringify({ source: "structured_extraction" });
 
-  await db
-    .delete(timelineEvents)
-    .where(eq(timelineEvents.documentId, documentId));
-
-  if (structured.timelineEvents.length > 0) {
-    const rows = structured.timelineEvents.map((event) => ({
-      id: crypto.randomUUID(),
-      patientId,
-      documentId,
-      sourceJobId: jobId,
-      eventType: event.eventType,
-      eventDate: event.eventDate,
-      title: event.title,
-      description: event.description ?? "",
-      metadata,
-      createdAt: now,
-      updatedAt: now,
-    }));
-    await db.insert(timelineEvents).values(rows);
-  }
-
-  await db
-    .delete(biomarkerResults)
-    .where(eq(biomarkerResults.documentId, documentId));
-
-  if (structured.biomarkers.length > 0) {
-    const rows = structured.biomarkers.map((biomarker) => {
-      const base = {
-        id: crypto.randomUUID(),
-        patientId,
-        documentId,
-        sourceJobId: jobId,
-        biomarker: biomarker.name,
-        referenceMin: null,
-        referenceMax: null,
-        isFlagged: false,
-        observedAt: biomarker.observedAt,
-        createdAt: now,
-        updatedAt: now,
-      };
-      if (biomarker.type === "numeric") {
-        return {
-          ...base,
-          resultType: "numeric" as const,
-          value: biomarker.value,
-          stringValue: null,
-          unit: biomarker.unit ?? "",
-        };
-      }
-      return {
-        ...base,
-        resultType: "qualitative" as const,
-        value: null,
-        stringValue: biomarker.value,
-        unit: "",
-      };
-    });
-
-    const BATCH_SIZE = 2;
-    for (let offset = 0; offset < rows.length; offset += BATCH_SIZE) {
-      const chunk = rows.slice(offset, offset + BATCH_SIZE);
-      try {
-        await db.insert(biomarkerResults).values(chunk);
-      } catch (error) {
-        const failure =
-          error instanceof Error ? error : new Error(String(error));
-        const causeMessage = describeCause(failure);
-        const constraintViolation =
-          causeMessage?.toLowerCase().includes("constraint") ?? false;
-        logger?.error?.("Failed to persist biomarker results", {
-          error: failure.message,
-          cause: causeMessage,
-          biomarkerCount: rows.length,
-          chunkSize: chunk.length,
-          chunkOffset: offset,
+  const timelineRows =
+    structured.timelineEvents.length > 0
+      ? structured.timelineEvents.map((event) => ({
+          id: crypto.randomUUID(),
+          patientId,
           documentId,
-          jobId,
-        });
-        throw new StructuredPersistenceError(
-          "Failed to persist biomarker results",
-          {
-            cause: failure,
-            status: constraintViolation ? 400 : 500,
-            code: "biomarker_persistence_failed",
-          },
-        );
-      }
-    }
-  }
+          sourceJobId: jobId,
+          eventType: event.eventType,
+          eventDate: event.eventDate,
+          title: event.title,
+          description: event.description ?? "",
+          metadata,
+          createdAt: now,
+          updatedAt: now,
+        }))
+      : [];
 
-  await db
-    .delete(documentEntities)
-    .where(eq(documentEntities.documentId, documentId));
+  const biomarkerRows =
+    structured.biomarkers.length > 0
+      ? structured.biomarkers.map((biomarker) => {
+          const base = {
+            id: crypto.randomUUID(),
+            patientId,
+            documentId,
+            sourceJobId: jobId,
+            biomarker: biomarker.name,
+            referenceMin: null,
+            referenceMax: null,
+            isFlagged: false,
+            observedAt: biomarker.observedAt,
+            createdAt: now,
+            updatedAt: now,
+          };
+          if (biomarker.type === "numeric") {
+            return {
+              ...base,
+              resultType: "numeric" as const,
+              value: biomarker.value,
+              stringValue: null,
+              unit: biomarker.unit ?? "",
+            };
+          }
+          return {
+            ...base,
+            resultType: "qualitative" as const,
+            value: null,
+            stringValue: biomarker.value,
+            unit: "",
+          };
+        })
+      : [];
 
   const entityRows = [
     ...structured.entities.diagnoses.map((value) => ({
@@ -171,38 +129,93 @@ export async function persistStructuredData({
     updatedAt: now,
   }));
 
-  if (entityRows.length > 0) {
-    const BATCH_SIZE = 8;
-    for (let offset = 0; offset < entityRows.length; offset += BATCH_SIZE) {
-      const chunk = entityRows.slice(offset, offset + BATCH_SIZE);
-      try {
-        await db.insert(documentEntities).values(chunk);
-      } catch (error) {
-        const failure =
-          error instanceof Error ? error : new Error(String(error));
-        const causeMessage = describeCause(failure);
-        const constraintViolation =
-          causeMessage?.toLowerCase().includes("constraint") ?? false;
-        logger?.error?.("Failed to persist document entities", {
-          error: failure.message,
-          cause: causeMessage,
-          entityCount: entityRows.length,
-          chunkSize: chunk.length,
-          chunkOffset: offset,
-          documentId,
-          jobId,
-        });
-        throw new StructuredPersistenceError(
-          "Failed to persist document entities",
-          {
-            cause: failure,
-            status: constraintViolation ? 400 : 500,
-            code: "entity_persistence_failed",
-          },
-        );
+  await db.transaction(async (tx) => {
+    await tx
+      .delete(timelineEvents)
+      .where(eq(timelineEvents.documentId, documentId));
+
+    if (timelineRows.length > 0) {
+      await tx.insert(timelineEvents).values(timelineRows);
+    }
+
+    await tx
+      .delete(biomarkerResults)
+      .where(eq(biomarkerResults.documentId, documentId));
+
+    if (biomarkerRows.length > 0) {
+      const BATCH_SIZE = 2;
+      for (
+        let offset = 0;
+        offset < biomarkerRows.length;
+        offset += BATCH_SIZE
+      ) {
+        const chunk = biomarkerRows.slice(offset, offset + BATCH_SIZE);
+        try {
+          await tx.insert(biomarkerResults).values(chunk);
+        } catch (error) {
+          const failure =
+            error instanceof Error ? error : new Error(String(error));
+          const causeMessage = describeCause(failure);
+          const constraintViolation =
+            causeMessage?.toLowerCase().includes("constraint") ?? false;
+          logger?.error?.("Failed to persist biomarker results", {
+            error: failure.message,
+            cause: causeMessage,
+            biomarkerCount: biomarkerRows.length,
+            chunkSize: chunk.length,
+            chunkOffset: offset,
+            documentId,
+            jobId,
+          });
+          throw new StructuredPersistenceError(
+            "Failed to persist biomarker results",
+            {
+              cause: failure,
+              status: constraintViolation ? 400 : 500,
+              code: "biomarker_persistence_failed",
+            },
+          );
+        }
       }
     }
-  }
+
+    await tx
+      .delete(documentEntities)
+      .where(eq(documentEntities.documentId, documentId));
+
+    if (entityRows.length > 0) {
+      const BATCH_SIZE = 8;
+      for (let offset = 0; offset < entityRows.length; offset += BATCH_SIZE) {
+        const chunk = entityRows.slice(offset, offset + BATCH_SIZE);
+        try {
+          await tx.insert(documentEntities).values(chunk);
+        } catch (error) {
+          const failure =
+            error instanceof Error ? error : new Error(String(error));
+          const causeMessage = describeCause(failure);
+          const constraintViolation =
+            causeMessage?.toLowerCase().includes("constraint") ?? false;
+          logger?.error?.("Failed to persist document entities", {
+            error: failure.message,
+            cause: causeMessage,
+            entityCount: entityRows.length,
+            chunkSize: chunk.length,
+            chunkOffset: offset,
+            documentId,
+            jobId,
+          });
+          throw new StructuredPersistenceError(
+            "Failed to persist document entities",
+            {
+              cause: failure,
+              status: constraintViolation ? 400 : 500,
+              code: "entity_persistence_failed",
+            },
+          );
+        }
+      }
+    }
+  });
 
   logger?.info?.("Structured data persisted", {
     documentId,

@@ -712,6 +712,7 @@ export const id: TranslationDictionary = {
           all: "Semua",
           pending: "Tertunda",
           processing: "Diproses",
+          manual_review: "Tinjauan manual",
           ready: "Siap",
           failed: "Gagal",
           archived: "Diarsipkan",

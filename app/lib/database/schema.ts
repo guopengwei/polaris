@@ -440,7 +440,14 @@ export const documents = sqliteTable(
     sizeBytes: integer("size_bytes").notNull(),
     language: text("language").notNull().default("en"),
     status: text("status", {
-      enum: ["pending", "processing", "ready", "failed", "archived"],
+      enum: [
+        "pending",
+        "processing",
+        "manual_review",
+        "ready",
+        "failed",
+        "archived",
+      ],
     })
       .notNull()
       .default("pending"),

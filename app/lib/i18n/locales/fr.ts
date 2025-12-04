@@ -755,6 +755,7 @@ export const fr: TranslationDictionary = {
           all: "Tous",
           pending: "En attente",
           processing: "En cours",
+          manual_review: "Revue manuelle",
           ready: "Prêts",
           failed: "Échoués",
           archived: "Archivés",

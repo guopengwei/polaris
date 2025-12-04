@@ -8,6 +8,7 @@ import type { Route } from "./+types/patients.$patientId.documents";
 const ALLOWED_STATUSES: ReadonlySet<DocumentStatus> = new Set([
   "pending",
   "processing",
+  "manual_review",
   "ready",
   "failed",
   "archived",

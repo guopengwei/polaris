@@ -740,6 +740,7 @@ export const ja: TranslationDictionary = {
           all: "すべて",
           pending: "保留中",
           processing: "処理中",
+          manual_review: "手動レビュー",
           ready: "完了",
           failed: "失敗",
           archived: "アーカイブ済み",

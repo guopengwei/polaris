@@ -693,6 +693,7 @@ export const ms: TranslationDictionary = {
           all: "Semua",
           pending: "Tertunda",
           processing: "Sedang diproses",
+          manual_review: "Semakan manual",
           ready: "Sedia",
           failed: "Gagal",
           archived: "Diarkibkan",

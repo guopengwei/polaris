@@ -6,7 +6,6 @@ import { Streamdown } from "streamdown";
 
 import { DocumentRowActions } from "~/components/documents/document-row-actions";
 import { DocumentUploadPanel } from "~/components/documents/document-upload-panel";
-import { Badge } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
 import { CardField, ResponsiveCard } from "~/components/ui/data-table";
 import {
@@ -20,6 +19,7 @@ import {
   VirtualCardView,
   VirtualTable,
 } from "~/components/ui/virtual-table";
+import { getDocumentStatusLabel } from "~/lib/documents/status";
 import {
   useDocumentStatusSummary,
   useInfiniteDocuments,
@@ -35,15 +35,18 @@ const STATUS_KEYS = [
   "all",
   "pending",
   "processing",
+  "manual_review",
   "ready",
   "failed",
   "archived",
 ] as const;
 
 type StatusKey = (typeof STATUS_KEYS)[number];
+type TranslatableStatusKey = Exclude<StatusKey, "manual_review">;
 const TRACKED_STATUSES = [
   "pending",
   "processing",
+  "manual_review",
   "ready",
   "failed",
   "archived",
@@ -55,6 +58,7 @@ function isDocumentStatus(
   return (
     value === "pending" ||
     value === "processing" ||
+    value === "manual_review" ||
     value === "ready" ||
     value === "failed" ||
     value === "archived"
@@ -174,6 +178,15 @@ function DocumentStatusFilters({
   statusSummary?: DocumentStatusSummary;
 }) {
   const listStrings = useTranslations().dashboard.documents.list;
+  const fallbackLabels: Record<StatusKey, string> = {
+    all: "All",
+    pending: "Pending",
+    processing: "Processing",
+    manual_review: "Manual review",
+    ready: "Ready",
+    failed: "Failed",
+    archived: "Archived",
+  };
 
   if (!statusSummary)
     return <div className="h-12 animate-pulse rounded bg-muted" />;
@@ -189,16 +202,16 @@ function DocumentStatusFilters({
             );
 
         const isActive = currentStatus === statusKey;
+        const localizedLabel =
+          statusKey === "manual_review"
+            ? undefined
+            : listStrings?.filters?.[statusKey as TranslatableStatusKey];
         const label =
-          listStrings?.filters?.[statusKey] ??
-          {
-            all: "All",
-            pending: "Pending",
-            processing: "Processing",
-            ready: "Ready",
-            failed: "Failed",
-            archived: "Archived",
-          }[statusKey];
+          localizedLabel ??
+          fallbackLabels[statusKey] ??
+          (isDocumentStatus(statusKey)
+            ? getDocumentStatusLabel(statusKey)
+            : statusKey);
 
         return (
           <Button
@@ -277,17 +290,10 @@ function DocumentsTable({
         header: listStrings?.table?.status ?? "Status",
         width: "120px",
         render: (_value, doc) => {
-          const needsManualReview =
-            doc.latestJob?.status === "needs_manual_review";
           return (
-            <div className="flex flex-col gap-1">
-              <StatusBadge status={doc.status}>{doc.status}</StatusBadge>
-              {needsManualReview ? (
-                <Badge className="w-fit border-amber-400 bg-amber-50 font-semibold text-[10px] text-amber-700 uppercase tracking-wide">
-                  Manual review
-                </Badge>
-              ) : null}
-            </div>
+            <StatusBadge status={doc.status}>
+              {getDocumentStatusLabel(doc.status)}
+            </StatusBadge>
           );
         },
       },
@@ -420,8 +426,6 @@ function DocumentsTable({
     const title = doc.title || doc.documentType || untitled;
     const type = doc.documentType ?? unknownType;
 
-    const needsManualReview = doc.latestJob?.status === "needs_manual_review";
-
     return (
       <ResponsiveCard>
         <div className="mb-3 flex items-start justify-between">
@@ -430,12 +434,9 @@ function DocumentsTable({
             <p className="truncate text-muted-foreground text-xs">{type}</p>
           </div>
           <div className="flex flex-col items-end gap-1">
-            <StatusBadge status={doc.status}>{doc.status}</StatusBadge>
-            {needsManualReview ? (
-              <Badge className="border-amber-400 bg-amber-50 font-semibold text-[10px] text-amber-700 uppercase tracking-wide">
-                Manual review
-              </Badge>
-            ) : null}
+            <StatusBadge status={doc.status}>
+              {getDocumentStatusLabel(doc.status)}
+            </StatusBadge>
           </div>
         </div>
 

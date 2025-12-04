@@ -744,6 +744,7 @@ export const ar: TranslationDictionary = {
           all: "الكل",
           pending: "قيد الانتظار",
           processing: "قيد المعالجة",
+          manual_review: "مراجعة يدوية",
           ready: "جاهز",
           failed: "فشل",
           archived: "مؤرشف",
