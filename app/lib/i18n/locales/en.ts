@@ -748,6 +748,7 @@ export const en: TranslationDictionary = {
           all: "All",
           pending: "Pending",
           processing: "Processing",
+          manual_review: "Manual review",
           ready: "Ready",
           failed: "Failed",
           archived: "Archived",

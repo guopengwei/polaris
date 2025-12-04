@@ -724,6 +724,7 @@ export const ko: TranslationDictionary = {
           all: "전체",
           pending: "대기 중",
           processing: "처리 중",
+          manual_review: "수동 검토",
           ready: "완료",
           failed: "실패",
           archived: "보관됨",

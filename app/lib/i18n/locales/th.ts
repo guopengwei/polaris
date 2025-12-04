@@ -638,6 +638,7 @@ export const th: TranslationDictionary = {
           all: "ทั้งหมด",
           pending: "รอดำเนินการ",
           processing: "กำลังประมวลผล",
+          manual_review: "การตรวจสอบด้วยตนเอง",
           ready: "พร้อมใช้งาน",
           failed: "ไม่สำเร็จ",
           archived: "เก็บถาวร",

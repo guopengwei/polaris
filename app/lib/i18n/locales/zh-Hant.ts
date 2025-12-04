@@ -702,6 +702,7 @@ export const zh_Hant: TranslationDictionary = {
           all: "全部",
           pending: "待處理",
           processing: "處理中",
+          manual_review: "人工審查",
           ready: "已完成",
           failed: "失敗",
           archived: "已封存",

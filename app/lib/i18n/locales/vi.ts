@@ -766,6 +766,7 @@ export const vi: TranslationDictionary = {
           all: "Tất cả",
           pending: "Đang chờ",
           processing: "Đang xử lý",
+          manual_review: "Đánh giá thủ công",
           ready: "Hoàn tất",
           failed: "Thất bại",
           archived: "Đã lưu trữ",

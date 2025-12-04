@@ -90,6 +90,10 @@
   "vars": {
     "APP_BASE_URL": "https://polaris.dpath.ai",
     "ENVIRONMENT": "production",
+    "DOC_WORKER_CONCURRENCY": "3",
+    "DOC_STRUCTURED_ATTEMPTS": "3",
+    "DOC_STRUCTURED_BACKOFF_MS": "500",
+    "DOC_STRUCTURED_BACKOFF_MAX_MS": "5000",
     "BETTER_AUTH_URL": "https://polaris.dpath.ai",
     "ALLOWED_ORIGINS": "https://polaris.dpath.ai",
     "SESSION_MAX_AGE_SECONDS": "1209600",

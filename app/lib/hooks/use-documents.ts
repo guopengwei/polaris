@@ -15,7 +15,11 @@ type DocumentQueryInput =
   | undefined;
 
 const DOCUMENTS_ENDPOINT = "/api/patients" as const;
-const ACTIVE_DOCUMENT_STATUSES: DocumentStatus[] = ["pending", "processing"];
+const ACTIVE_DOCUMENT_STATUSES: DocumentStatus[] = [
+  "pending",
+  "processing",
+  "manual_review",
+];
 const DOCUMENTS_POLL_INTERVAL_MS = 5_000;
 const STATUS_POLL_INTERVAL_MS = 10_000;
 

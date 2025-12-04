@@ -936,6 +936,7 @@ export async function getDocumentStatusSummary(patientId: string) {
   const perStatus: Record<DocumentStatus, number> = {
     pending: 0,
     processing: 0,
+    manual_review: 0,
     ready: 0,
     failed: 0,
     archived: 0,

@@ -72,6 +72,12 @@ type DocumentIngestionResult = {
 
 const router = new Router<DocumentWorkerEnv>();
 
+const DEFAULT_QUEUE_CONCURRENCY = 3;
+const MAX_QUEUE_CONCURRENCY = 10;
+const DEFAULT_STRUCTURED_ATTEMPTS = 3;
+const DEFAULT_STRUCTURED_BACKOFF_MS = 500;
+const DEFAULT_STRUCTURED_BACKOFF_MAX_MS = 5_000;
+
 const composedFetchHandler: Handler<DocumentWorkerEnv> = composeMiddleware(
   (context) => router.handle(context),
   [
@@ -84,6 +90,67 @@ router.get("/health", handleHealth);
 
 function contextLoggerFactory(context: DocContext) {
   return context.logger.child({ worker: "doc" });
+}
+
+function resolveQueueConcurrency(env: DocumentWorkerEnv): number {
+  const record = env as unknown as Record<string, unknown>;
+  const rawValue = record.DOC_WORKER_CONCURRENCY;
+  const configured =
+    typeof rawValue === "string"
+      ? Number.parseInt(rawValue, 10)
+      : typeof rawValue === "number"
+        ? rawValue
+        : Number.NaN;
+  if (Number.isFinite(configured) && configured > 0) {
+    const bounded = Math.min(configured, MAX_QUEUE_CONCURRENCY);
+    return Math.max(1, Math.trunc(bounded));
+  }
+  return DEFAULT_QUEUE_CONCURRENCY;
+}
+
+function resolveStructuredExtractionAttempts(env: DocumentWorkerEnv): number {
+  const record = env as unknown as Record<string, unknown>;
+  const rawValue = record.DOC_STRUCTURED_ATTEMPTS;
+  const configured =
+    typeof rawValue === "string"
+      ? Number.parseInt(rawValue, 10)
+      : typeof rawValue === "number"
+        ? rawValue
+        : Number.NaN;
+  if (Number.isFinite(configured) && configured >= 1) {
+    return Math.max(1, Math.trunc(configured));
+  }
+  return DEFAULT_STRUCTURED_ATTEMPTS;
+}
+
+function resolveStructuredBackoffBase(env: DocumentWorkerEnv): number {
+  const record = env as unknown as Record<string, unknown>;
+  const rawValue = record.DOC_STRUCTURED_BACKOFF_MS;
+  const configured =
+    typeof rawValue === "string"
+      ? Number.parseInt(rawValue, 10)
+      : typeof rawValue === "number"
+        ? rawValue
+        : Number.NaN;
+  if (Number.isFinite(configured) && configured > 0) {
+    return Math.max(50, Math.trunc(configured));
+  }
+  return DEFAULT_STRUCTURED_BACKOFF_MS;
+}
+
+function resolveStructuredBackoffMax(env: DocumentWorkerEnv): number {
+  const record = env as unknown as Record<string, unknown>;
+  const rawValue = record.DOC_STRUCTURED_BACKOFF_MAX_MS;
+  const configured =
+    typeof rawValue === "string"
+      ? Number.parseInt(rawValue, 10)
+      : typeof rawValue === "number"
+        ? rawValue
+        : Number.NaN;
+  if (Number.isFinite(configured) && configured > 0) {
+    return Math.max(100, Math.trunc(configured));
+  }
+  return DEFAULT_STRUCTURED_BACKOFF_MAX_MS;
 }
 
 function recordExtractionMetric(
@@ -204,6 +271,92 @@ function normaliseText(input: string): string {
 
 function normaliseContentType(contentType: string): string {
   return contentType.split(";")[0]?.trim().toLowerCase() ?? "";
+}
+
+async function runWithConcurrencyLimit<T>(
+  values: readonly T[],
+  limit: number,
+  runner: (value: T) => Promise<void>,
+): Promise<void> {
+  if (values.length === 0) return;
+  const workerCount = Math.max(1, Math.min(limit, values.length));
+  let index = 0;
+  const workers = Array.from({ length: workerCount }, async () => {
+    while (index < values.length) {
+      const current = index;
+      index += 1;
+      const value = values[current];
+      if (typeof value === "undefined") {
+        continue;
+      }
+      await runner(value);
+    }
+  });
+  await Promise.all(workers);
+}
+
+async function delay(ms: number): Promise<void> {
+  if (ms <= 0) return;
+  await new Promise<void>((resolve) => {
+    setTimeout(resolve, ms);
+  });
+}
+
+function computeStructuredBackoff(
+  attempt: number,
+  baseDelay: number,
+  maxDelay: number,
+): number {
+  const exponential = baseDelay * 2 ** Math.max(0, attempt - 1);
+  return Math.min(maxDelay, Math.max(baseDelay, exponential));
+}
+
+async function extractStructuredInsightsWithRetry(
+  params: {
+    apiKey: string;
+    documentTitle: string | null;
+    documentText: string;
+    language?: string;
+  },
+  logger: QueueLogger,
+  retryOptions: { attempts: number; baseDelay: number; maxDelay: number },
+): Promise<StructuredExtractionResult> {
+  let attempt = 0;
+  let lastError: Error | undefined;
+  while (attempt < retryOptions.attempts) {
+    attempt += 1;
+    const startedAt = Date.now();
+    try {
+      const result = await extractStructuredInsights(params);
+      logger.info("Structured extraction attempt completed", {
+        attempt,
+        durationMs: Date.now() - startedAt,
+      });
+      return result;
+    } catch (error) {
+      const failure = error instanceof Error ? error : new Error(String(error));
+      lastError = failure;
+      logger.warn("Structured extraction attempt failed", {
+        attempt,
+        durationMs: Date.now() - startedAt,
+        error: failure.message,
+      });
+      if (attempt >= retryOptions.attempts) {
+        break;
+      }
+      await delay(
+        computeStructuredBackoff(
+          attempt,
+          retryOptions.baseDelay,
+          retryOptions.maxDelay,
+        ),
+      );
+    }
+  }
+  throw new HttpError(502, "Structured extraction failed", {
+    code: "structured_extraction_failed",
+    cause: lastError,
+  });
 }
 
 async function createChunkManifest(
@@ -398,7 +551,7 @@ async function markJobNeedsManualReview(
     .where(eq(documentProcessingJobs.id, message.jobId));
   await db
     .update(documents)
-    .set({ status: "failed", updatedAt: now })
+    .set({ status: "manual_review", updatedAt: now })
     .where(eq(documents.id, message.documentId));
 }
 
@@ -649,6 +802,11 @@ async function processDocumentMessage(
     })
     .where(eq(documentProcessingJobs.id, message.jobId));
 
+  await db
+    .update(documents)
+    .set({ status: "processing", updatedAt: now })
+    .where(eq(documents.id, message.documentId));
+
   const [job] = await db
     .select({ attempts: documentProcessingJobs.attempts })
     .from(documentProcessingJobs)
@@ -707,12 +865,20 @@ async function processDocumentMessage(
             })
             .where(eq(documentProcessingJobs.id, message.jobId));
 
-          structured = await extractStructuredInsights({
-            apiKey,
-            documentTitle: document.title ?? null,
-            documentText: structuredInput,
-            language: message.language,
-          });
+          structured = await extractStructuredInsightsWithRetry(
+            {
+              apiKey,
+              documentTitle: document.title ?? null,
+              documentText: structuredInput,
+              language: message.language,
+            },
+            jobLogger,
+            {
+              attempts: resolveStructuredExtractionAttempts(env),
+              baseDelay: resolveStructuredBackoffBase(env),
+              maxDelay: resolveStructuredBackoffMax(env),
+            },
+          );
           jobLogger.info("Structured insights extracted", {
             diagnoses: structured.entities.diagnoses.length,
             treatments: structured.entities.treatments.length,
@@ -726,6 +892,7 @@ async function processDocumentMessage(
           jobLogger.error("Structured extraction failed", {
             error: failure.message,
           });
+          throw failure;
         }
       }
     }
@@ -840,8 +1007,15 @@ async function handleQueue(
     queue: batch.queue,
   });
 
-  await Promise.allSettled(
-    batch.messages.map(async (msg) => {
+  const concurrency = resolveQueueConcurrency(env);
+  logger.info("Processing queue batch with concurrency limit", {
+    batchSize: batch.messages.length,
+    concurrency,
+  });
+  await runWithConcurrencyLimit(
+    batch.messages,
+    concurrency,
+    async (msg): Promise<void> => {
       const payload = assertDocumentMessage(msg.body);
       logger.info("Processing document queue message", {
         messageId: msg.id,
@@ -879,7 +1053,7 @@ async function handleQueue(
           });
         }
       }
-    }),
+    },
   );
 }
 
