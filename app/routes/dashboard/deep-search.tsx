@@ -1,4 +1,9 @@
-import { HistoryIcon, SearchIcon } from "lucide-react";
+import {
+  AlertCircleIcon,
+  HistoryIcon,
+  SearchIcon,
+  SparklesIcon,
+} from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type {
   ActionFunctionArgs,
@@ -15,10 +20,12 @@ import {
   useRevalidator,
 } from "react-router";
 import { toast } from "sonner";
+import { PurchaseCreditsDialog } from "~/components/billing";
 import { DeepSearchProgressCard } from "~/components/patient/deep-search/ProgressCard";
 import { DeepSearchReportCard } from "~/components/patient/deep-search/ReportCard";
 import { DeepSearchReportModal } from "~/components/patient/deep-search/ReportModal";
 import { DeepSearchSearchForm } from "~/components/patient/deep-search/SearchForm";
+import { Alert, AlertDescription, AlertTitle } from "~/components/ui/alert";
 import { Button } from "~/components/ui/button";
 import {
   Card,
@@ -30,6 +37,10 @@ import {
 import { Input } from "~/components/ui/input";
 import { ScrollArea } from "~/components/ui/scroll-area";
 import { Separator } from "~/components/ui/separator";
+import {
+  CREDITS_PER_ANALYSIS,
+  getRunsFromCredits,
+} from "~/lib/constants/credits";
 import {
   DEEP_SEARCH_NEW_SEARCH_QUERY_PARAM,
   DEEP_SEARCH_NEW_SEARCH_QUERY_VALUE,
@@ -44,6 +55,7 @@ import {
   listDeepSearchReports,
   triggerDeepSearch,
 } from "~/lib/services/deep-search-worker.server";
+import { PaymentRequiredError } from "~/lib/services/payment-gate.server";
 import { requireUser } from "~/middlewares/auth-guard";
 
 const DEEP_SEARCH_ROUTE = "/dashboard/deep-search" as const;
@@ -114,11 +126,18 @@ type LoaderData = {
   startNewSearch: boolean;
 };
 
-type ActionResult = {
-  success: boolean;
-  reportId?: string;
-  error?: string;
-};
+type ActionResult =
+  | {
+      success: boolean;
+      reportId?: string;
+      error?: string;
+    }
+  | {
+      success: false;
+      error: "payment_required";
+      creditBalance: number;
+      freeTrialRemaining: number;
+    };
 
 export const meta: MetaFunction = () => [{ title: "Deep Search · Polaris" }];
 
@@ -273,18 +292,30 @@ export async function action({
       queryPreview: previewForLog(trimmedQuery),
       queryLength: trimmedQuery.length,
     });
-    const { reportId } = await triggerDeepSearch(env, {
-      patientId: user.id,
-      requestedBy: user.id,
-      userRole: user.role,
-      userQuery: trimmedQuery,
-      language: resolvedLanguage,
-    });
-    logRouteEvent("info", "Deep search request enqueued", {
-      patientId: user.id,
-      reportId,
-    });
-    return data<ActionResult>({ success: true, reportId });
+    try {
+      const { reportId } = await triggerDeepSearch(env, {
+        patientId: user.id,
+        requestedBy: user.id,
+        userRole: user.role,
+        userQuery: trimmedQuery,
+        language: resolvedLanguage,
+      });
+      logRouteEvent("info", "Deep search request enqueued", {
+        patientId: user.id,
+        reportId,
+      });
+      return data<ActionResult>({ success: true, reportId });
+    } catch (error) {
+      if (error instanceof PaymentRequiredError) {
+        return data<ActionResult>({
+          success: false,
+          error: "payment_required",
+          creditBalance: error.creditBalance,
+          freeTrialRemaining: error.freeTrialRemaining,
+        });
+      }
+      throw error;
+    }
   }
 
   logRouteEvent("warn", "Unknown deep search action intent", {
@@ -344,6 +375,24 @@ export default function DeepSearchDashboardPage() {
     canShowResultsModal && requestedReportIdParam,
   );
   const [isReportModalOpen, setIsReportModalOpen] = useState(shouldModalBeOpen);
+  const [showPurchaseDialog, setShowPurchaseDialog] = useState(false);
+
+  // Payment required state
+  const paymentRequired =
+    fetcher.data?.success === false &&
+    fetcher.data.error === "payment_required";
+  const paymentData =
+    paymentRequired && fetcher.data && "creditBalance" in fetcher.data
+      ? (fetcher.data as {
+          success: false;
+          error: "payment_required";
+          creditBalance: number;
+          freeTrialRemaining: number;
+        })
+      : null;
+  const paymentFreeTrialRunsRemaining = paymentData
+    ? getRunsFromCredits(paymentData.freeTrialRemaining)
+    : 0;
 
   useEffect(() => {
     setIsReportModalOpen(shouldModalBeOpen);
@@ -385,7 +434,10 @@ export default function DeepSearchDashboardPage() {
             replace: true,
           });
         }
-      } else if (fetcher.data.error) {
+      } else if (
+        fetcher.data.error &&
+        fetcher.data.error !== "payment_required"
+      ) {
         toast.error(t?.newSearch.toastError ?? fetcher.data.error);
       }
     }
@@ -470,6 +522,53 @@ export default function DeepSearchDashboardPage() {
                   defaultQuery={selectedQuery}
                   language={language}
                 />
+
+                {paymentRequired && paymentData && (
+                  <Alert
+                    variant="destructive"
+                    className="border-amber-200 bg-amber-50 dark:border-amber-800 dark:bg-amber-950"
+                  >
+                    <AlertCircleIcon className="h-4 w-4 text-amber-600 dark:text-amber-400" />
+                    <AlertTitle className="text-amber-800 dark:text-amber-200">
+                      Credits Required
+                    </AlertTitle>
+                    <AlertDescription className="text-amber-700 dark:text-amber-300">
+                      <p className="mb-3">
+                        You don't have enough credits to run a deep search. Each
+                        analysis costs {CREDITS_PER_ANALYSIS} credits.
+                      </p>
+                      <div className="flex flex-wrap items-center gap-3 text-sm">
+                        {paymentData.creditBalance > 0 && (
+                          <span>
+                            {paymentData.creditBalance} credit
+                            {paymentData.creditBalance !== 1 ? "s" : ""}{" "}
+                            available
+                          </span>
+                        )}
+                        {paymentData.freeTrialRemaining > 0 && (
+                          <span>
+                            {paymentFreeTrialRunsRemaining} free run
+                            {paymentFreeTrialRunsRemaining !== 1 ? "s" : ""}{" "}
+                            left ({paymentData.freeTrialRemaining} free trial
+                            credit
+                            {paymentData.freeTrialRemaining !== 1 ? "s" : ""})
+                          </span>
+                        )}
+                      </div>
+                      <div className="mt-4">
+                        <Button
+                          size="sm"
+                          onClick={() => setShowPurchaseDialog(true)}
+                          className="bg-amber-600 hover:bg-amber-700 dark:bg-amber-500 dark:hover:bg-amber-600"
+                        >
+                          <SparklesIcon className="mr-2 h-4 w-4" />
+                          Purchase Credits
+                        </Button>
+                      </div>
+                    </AlertDescription>
+                  </Alert>
+                )}
+
                 <div className="space-y-3 rounded-lg border border-dashed bg-muted/40 p-4">
                   <p className="font-semibold text-muted-foreground text-xs uppercase tracking-wide">
                     {t?.newSearch?.suggestionsLabel ?? "Need inspiration?"}
@@ -611,6 +710,11 @@ export default function DeepSearchDashboardPage() {
         report={viewerProps.report}
         citations={viewerProps.citations}
         rounds={viewerProps.rounds}
+      />
+
+      <PurchaseCreditsDialog
+        open={showPurchaseDialog}
+        onOpenChange={setShowPurchaseDialog}
       />
     </div>
   );

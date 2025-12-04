@@ -1,4 +1,5 @@
 import { and, desc, eq, sql } from "drizzle-orm";
+import { CREDITS_PER_ANALYSIS } from "~/lib/constants/credits";
 import { db } from "~/lib/database/db.server";
 import {
   creditBalances,
@@ -7,7 +8,7 @@ import {
 } from "~/lib/database/schema";
 
 // Default value for free trial credits - can be overridden via env
-const DEFAULT_FREE_TRIAL_CREDITS = 3;
+const DEFAULT_FREE_TRIAL_CREDITS = 10 * CREDITS_PER_ANALYSIS;
 
 function getFreeTrialCreditsLimit(): number {
   // Lazy import to avoid circular dependency and allow tests to run without full env
@@ -82,7 +83,7 @@ export async function getCreditBalance(userId: string): Promise<CreditBalance> {
  */
 export async function hasAvailableCredits(
   userId: string,
-  amount = 1,
+  amount = CREDITS_PER_ANALYSIS,
 ): Promise<boolean> {
   const balance = await getCreditBalance(userId);
 
@@ -116,7 +117,7 @@ export async function reserveCredits(
   userId: string,
   serviceType: ServiceType,
   jobId: string | null,
-  amount = 1,
+  amount = CREDITS_PER_ANALYSIS,
 ): Promise<ReservationResult> {
   const balance = await getCreditBalance(userId);
 

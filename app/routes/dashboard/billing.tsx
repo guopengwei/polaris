@@ -12,7 +12,7 @@ import {
 } from "lucide-react";
 import { useState } from "react";
 import type { LoaderFunctionArgs, MetaFunction } from "react-router";
-import { data, useLoaderData } from "react-router";
+import { data, useLoaderData, useRouteLoaderData } from "react-router";
 
 import { CreditBalance, PurchaseCreditsDialog } from "~/components/billing";
 import { Badge } from "~/components/ui/badge";
@@ -32,6 +32,7 @@ import {
   TableHeader,
   TableRow,
 } from "~/components/ui/table";
+import { CREDITS_PER_ANALYSIS } from "~/lib/constants/credits";
 import {
   getCreditBalance,
   getTransactionHistory,
@@ -154,9 +155,24 @@ type LoaderData = {
   transactions: TransactionHistoryEntry[];
 };
 
+type RootEnvData = { ENV?: { CREDIT_PRICE_CENTS?: number } };
+
+function formatPrice(cents: number): string {
+  return (cents / 100).toLocaleString("en-US", {
+    minimumFractionDigits: cents % 100 === 0 ? 0 : 2,
+    maximumFractionDigits: 2,
+  });
+}
+
 export default function BillingPage() {
   const { balance, transactions } = useLoaderData<LoaderData>();
+  const rootData = useRouteLoaderData("root") as RootEnvData | undefined;
   const [purchaseDialogOpen, setPurchaseDialogOpen] = useState(false);
+  const basePriceCents = rootData?.ENV?.CREDIT_PRICE_CENTS ?? 100;
+  const pricePerCreditDisplay = formatPrice(basePriceCents);
+  const pricePerAnalysisDisplay = formatPrice(
+    basePriceCents * CREDITS_PER_ANALYSIS,
+  );
 
   return (
     <div className="container max-w-4xl space-y-6 py-6">
@@ -187,10 +203,13 @@ export default function BillingPage() {
             <div className="rounded-lg border p-4">
               <div className="flex items-baseline justify-between">
                 <span className="font-medium">Per Credit</span>
-                <span className="font-bold text-2xl">$9</span>
+                <span className="font-bold text-2xl">
+                  ${pricePerCreditDisplay}
+                </span>
               </div>
               <p className="mt-1 text-muted-foreground text-sm">
-                1 credit = 1 AI analysis run
+                {CREDITS_PER_ANALYSIS} credits = 1 analysis ($
+                {pricePerAnalysisDisplay} per analysis)
               </p>
             </div>
 

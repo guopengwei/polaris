@@ -1,4 +1,5 @@
 import { and, eq } from "drizzle-orm";
+import { CREDITS_PER_ANALYSIS } from "~/lib/constants/credits";
 import { isAdminRole } from "~/lib/constants/roles";
 import { db } from "~/lib/database/db.server";
 import {
@@ -50,8 +51,8 @@ export async function checkPaymentEligibility(
   // Check credit balance
   const balance = await getCreditBalance(userId);
 
-  // Free trial credits available
-  if (balance.freeTrialRemaining > 0) {
+  // Free trial credits available (need CREDITS_PER_ANALYSIS credits for one analysis)
+  if (balance.freeTrialRemaining >= CREDITS_PER_ANALYSIS) {
     return {
       canProceed: true,
       reason: "free_trial",
@@ -61,8 +62,8 @@ export async function checkPaymentEligibility(
     };
   }
 
-  // Purchased credits available
-  if (balance.balance > 0) {
+  // Purchased credits available (need CREDITS_PER_ANALYSIS credits for one analysis)
+  if (balance.balance >= CREDITS_PER_ANALYSIS) {
     return {
       canProceed: true,
       reason: "has_credits",
@@ -77,8 +78,8 @@ export async function checkPaymentEligibility(
     canProceed: false,
     reason: "insufficient_credits",
     requiresPayment: true,
-    freeTrialRemaining: 0,
-    creditBalance: 0,
+    freeTrialRemaining: balance.freeTrialRemaining,
+    creditBalance: balance.balance,
   };
 }
 
@@ -151,7 +152,12 @@ export async function processJobPayment(
   }
 
   // Reserve credits (handles both free trial and purchased)
-  const reservation = await reserveCredits(userId, serviceType, jobId, 1);
+  const reservation = await reserveCredits(
+    userId,
+    serviceType,
+    jobId,
+    CREDITS_PER_ANALYSIS,
+  );
   const updatedBalance = await getCreditBalance(userId);
 
   const paymentStatus: JobPaymentStatus =
@@ -164,7 +170,7 @@ export async function processJobPayment(
     jobId: jobId ?? "pending",
     paymentStatus,
     reservationTransactionId: reservation.transactionId,
-    creditsCharged: 1,
+    creditsCharged: CREDITS_PER_ANALYSIS,
     createdAt: now,
     updatedAt: now,
   });

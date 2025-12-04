@@ -33,7 +33,7 @@
     {
       "binding": "DB",
       "database_name": "polaris-prod-db",
-      "database_id": "e23db7cb-1a75-4b78-8f57-6faec7dfbd3d",
+      "database_id": "cda78400-d9a2-4fa8-8631-7b881c4dce81",
       "preview_database_id": "d1_db_preview_id",
       "migrations_dir": "drizzle"
     }
@@ -106,6 +106,8 @@
     "EMAIL_SENDER_NAME": "Polaris Health",
     "EMAIL_SENDER_ADDRESS": "support@polaris.dpath.ai",
     "STRIPE_PUBLISHABLE_KEY": "pk_live_51Sa70M2dmgAsRO6Ehwuigb101snfabMzoz6lGPyjjG61irMjmeu5kaDBbZ7Qs5PWkAaTWmshzsrfgvEiaBZV9npy00iP05QpaU",
-    "STRIPE_PRODUCT_ID": "prod_TXEyRqSnBv07Ox"
+    "STRIPE_PRODUCT_ID": "prod_TXEyRqSnBv07Ox",
+    "CREDIT_PRICE_CENTS": "100",
+    "FREE_TRIAL_CREDITS": "90"
   }
 }
