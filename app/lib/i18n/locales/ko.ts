@@ -1,3 +1,4 @@
+import { legalDocuments } from "../legal-documents";
 import type { TranslationDictionary } from "../types";
 
 export const ko: TranslationDictionary = {
@@ -219,6 +220,9 @@ export const ko: TranslationDictionary = {
       legal:
         "© {year} {app}. All Rights Reserved. 본 서비스는 정보 제공을 목적으로 하며, 전문적인 의학적 조언, 진단 또는 치료를 대체할 수 없습니다. 건강 관련 문제는 반드시 전문 의료진과 상의하십시오.",
     },
+  },
+  legal: {
+    documents: legalDocuments.ko,
   },
   auth: {
     common: {

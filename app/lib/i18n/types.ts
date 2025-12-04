@@ -27,6 +27,22 @@ type FooterColumn<T extends string> = {
   links: Record<T, string>;
 };
 
+type LegalDocumentSectionCopy = {
+  heading: string;
+  content: string[];
+};
+
+type LegalCopy = {
+  documents: Record<
+    "terms" | "privacy" | "medical",
+    {
+      title: string;
+      description: string;
+      sections: LegalDocumentSectionCopy[];
+    }
+  >;
+};
+
 export type LandingCopy = {
   hero: {
     badge: string;
@@ -239,6 +255,7 @@ export type TranslationDictionary = {
     };
   };
   landing: LandingCopy;
+  legal: LegalCopy;
   auth: AuthCopy;
   notFound: {
     message: string;

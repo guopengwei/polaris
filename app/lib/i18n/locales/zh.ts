@@ -1,3 +1,4 @@
+import { legalDocuments } from "../legal-documents";
 import type { TranslationDictionary } from "../types";
 
 export const zh: TranslationDictionary = {
@@ -216,6 +217,9 @@ export const zh: TranslationDictionary = {
       legal:
         "© {year} {app}。保留所有权利。本服务仅供参考，不能替代专业医疗建议、诊断或治疗。如果您对医疗状况有任何疑问，请始终寻求您的医生或其他合格医疗提供者的建议。",
     },
+  },
+  legal: {
+    documents: legalDocuments.zh,
   },
   auth: {
     common: {

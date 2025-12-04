@@ -1,3 +1,4 @@
+import { legalDocuments } from "../legal-documents";
 import type { TranslationDictionary } from "../types";
 
 export const th: TranslationDictionary = {
@@ -172,6 +173,9 @@ export const th: TranslationDictionary = {
       legal:
         "© {year} {app}. สงวนลิขสิทธิ์. บริการนี้มีไว้สำหรับวัตถุประสงค์ในการให้ข้อมูลเท่านั้น และไม่ใช่สิ่งทดแทนคำแนะนำทางการแพทย์ การวินิจฉัย หรือการรักษาจากผู้เชี่ยวชาญ. ขอคำแนะนำจากแพทย์หรือผู้ให้บริการด้านสุขภาพที่มีคุณสมบัติเหมาะสมเสมอหากมีคำถามใดๆ เกี่ยวกับภาวะทางการแพทย์.",
     },
+  },
+  legal: {
+    documents: legalDocuments.th,
   },
   auth: {
     common: {

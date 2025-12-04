@@ -1,3 +1,4 @@
+import { legalDocuments } from "../legal-documents";
 import type { TranslationDictionary } from "../types";
 
 export const ja: TranslationDictionary = {
@@ -228,6 +229,9 @@ export const ja: TranslationDictionary = {
       legal:
         "© {year} {app}。全著作権所有。このサービスは情報提供のみを目的としており、専門的な医療アドバイス、診断、または治療の代替となるものではありません。医療状態に関するご質問は、必ず医師または他の資格のある医療提供者にご相談ください。",
     },
+  },
+  legal: {
+    documents: legalDocuments.ja,
   },
   auth: {
     common: {

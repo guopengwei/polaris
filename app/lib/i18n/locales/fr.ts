@@ -1,3 +1,4 @@
+import { legalDocuments } from "../legal-documents";
 import type { TranslationDictionary } from "../types";
 
 export const fr: TranslationDictionary = {
@@ -230,6 +231,9 @@ export const fr: TranslationDictionary = {
       legal:
         "© {year} {app}. Tous droits réservés. Ce service est uniquement à des fins d'information et ne remplace pas un avis médical professionnel, un diagnostic ou un traitement. Demandez toujours l'avis de votre médecin ou d'un autre professionnel de la santé qualifié pour toute question que vous pourriez avoir concernant une condition médicale.",
     },
+  },
+  legal: {
+    documents: legalDocuments.fr,
   },
   auth: {
     common: {
