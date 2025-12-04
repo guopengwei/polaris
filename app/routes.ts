@@ -116,6 +116,7 @@ export default [
       route("sign-up", "routes/auth/sign-up.tsx"),
       route("sign-out", "routes/auth/sign-out.tsx"),
       route("resend-verification", "routes/auth/resend-verification.tsx"),
+      route("complete-profile", "routes/auth/complete-profile.tsx"),
     ]),
     route("forget-password", "routes/auth/forget-password.tsx"),
     route("reset-password", "routes/auth/reset-password.tsx"),

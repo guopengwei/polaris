@@ -2,6 +2,7 @@ import { getFormProps, getInputProps, useForm } from "@conform-to/react";
 import { getZodConstraint, parseWithZod } from "@conform-to/zod";
 import {
   Form,
+  href,
   Link,
   redirect,
   useNavigation,
@@ -34,11 +35,15 @@ export async function action({ request }: Route.ActionArgs) {
     : "/dashboard";
 
   if (provider === "google") {
+    const onboardingUrl = `${href(
+      "/auth/complete-profile",
+    )}?reason=role_required&next=${encodeURIComponent(redirectTo)}`;
     // Use Better Auth's server-side API to generate OAuth URL
     const result = await serverAuth.api.signInSocial({
       body: {
         provider: "google",
         callbackURL: redirectTo,
+        newUserCallbackURL: onboardingUrl,
       },
     });
 
@@ -97,9 +102,13 @@ export async function clientAction({ request }: Route.ClientActionArgs) {
 
     case "google": {
       const { provider } = submission.value;
+      const onboardingUrl = `/auth/complete-profile?reason=role_required&next=${encodeURIComponent(
+        redirectTo,
+      )}`;
       const { error } = await authClient.signIn.social({
         provider,
         callbackURL: redirectTo,
+        newUserCallbackURL: onboardingUrl,
       });
       if (error) {
         return toast.error(error.message || `${provider} sign in failed.`);

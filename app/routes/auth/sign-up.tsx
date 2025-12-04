@@ -1,5 +1,6 @@
 import { getFormProps, getInputProps, useForm } from "@conform-to/react";
 import { getZodConstraint, parseWithZod } from "@conform-to/zod";
+import { useState } from "react";
 import { Form, Link, redirect } from "react-router";
 import { toast } from "sonner";
 
@@ -10,11 +11,13 @@ import {
   LoadingButton,
   PasswordField,
 } from "~/components/forms";
+import { LegalModal } from "~/components/legal/legal-modal";
 import { useIsPending } from "~/hooks/use-is-pending";
 import { authClient } from "~/lib/auth/auth.client";
 import { AppInfo } from "~/lib/config";
 import { SIGN_UP_ROLE_OPTIONS } from "~/lib/constants/roles";
 import { useTranslations } from "~/lib/i18n/context";
+import type { LegalDocumentKey } from "~/lib/legal/documents";
 import { signUpSchema } from "~/lib/validations/auth";
 import type { Route } from "./+types/sign-up";
 
@@ -58,6 +61,9 @@ export default function SignUpRoute() {
   const {
     auth: { common: authCommon, signUp },
   } = useTranslations();
+  const [activeLegalDoc, setActiveLegalDoc] = useState<LegalDocumentKey | null>(
+    null,
+  );
   const [form, fields] = useForm({
     onValidate({ formData }) {
       return parseWithZod(formData, { schema: signUpSchema });
@@ -161,37 +167,43 @@ export default function SignUpRoute() {
                   .replace("{medicalDisclaimer}", ":::medicalDisclaimer:::")
                   .split(/:::(terms|privacy|medicalDisclaimer):::/);
 
+                const legalLinkClass =
+                  "text-primary hover:underline focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary/30";
+
                 return parts.map((part: string) => {
                   switch (part) {
                     case "terms":
                       return (
-                        <a
+                        <button
                           key="terms"
-                          href="/"
-                          className="text-primary hover:underline"
+                          type="button"
+                          onClick={() => setActiveLegalDoc("terms")}
+                          className={legalLinkClass}
                         >
                           {signUp.terms.termsLabel}
-                        </a>
+                        </button>
                       );
                     case "privacy":
                       return (
-                        <a
+                        <button
                           key="privacy"
-                          href="/"
-                          className="text-primary hover:underline"
+                          type="button"
+                          onClick={() => setActiveLegalDoc("privacy")}
+                          className={legalLinkClass}
                         >
                           {signUp.terms.privacyLabel}
-                        </a>
+                        </button>
                       );
                     case "medicalDisclaimer":
                       return (
-                        <a
+                        <button
                           key="medicalDisclaimer"
-                          href="/"
-                          className="text-primary hover:underline"
+                          type="button"
+                          onClick={() => setActiveLegalDoc("medical")}
+                          className={legalLinkClass}
                         >
                           {signUp.terms.medicalDisclaimerLabel}
-                        </a>
+                        </button>
                       );
                     default:
                       return (
@@ -218,6 +230,16 @@ export default function SignUpRoute() {
           {signUp.hasAccountCta}
         </Link>
       </div>
+
+      <LegalModal
+        documentKey={activeLegalDoc}
+        open={activeLegalDoc !== null}
+        onOpenChange={(open) => {
+          if (!open) {
+            setActiveLegalDoc(null);
+          }
+        }}
+      />
     </AuthLayout>
   );
 }
