@@ -104,8 +104,21 @@ export async function action({ request }: ActionFunctionArgs) {
   const url = new URL(request.url);
   const next = url.searchParams.get("next");
   const safeRedirect = next?.startsWith("/") ? next : "/dashboard";
+  const refreshedSession = await serverAuth.api.getSession({
+    headers: request.headers,
+    returnHeaders: true,
+  });
 
-  return redirect(safeRedirect);
+  const response = redirect(safeRedirect);
+  if (refreshedSession && "headers" in refreshedSession) {
+    refreshedSession.headers.forEach((value, key) => {
+      if (key.toLowerCase() === "set-cookie") {
+        response.headers.append(key, value);
+      }
+    });
+  }
+
+  return response;
 }
 
 export default function CompleteProfileRoute({
