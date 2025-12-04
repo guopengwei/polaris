@@ -82,6 +82,9 @@ async function main() {
   const response = await ai.models.generateContent({
     model,
     contents,
+    config: {
+      maxOutputTokens: 16000,
+    },
   });
 
   const text =

@@ -1,4 +1,8 @@
-import { GoogleGenAI } from "@google/genai";
+import {
+  type GenerateContentResponse,
+  GoogleGenAI,
+  type Part,
+} from "@google/genai";
 import {
   type CircuitBreaker,
   CircuitBreakerOpenError,
@@ -22,6 +26,7 @@ interface GeminiAdapterOptions {
   readonly maxAttempts?: number;
   readonly backoffBaseMs?: number;
   readonly backoffMaxMs?: number;
+  readonly client?: GoogleGenAI;
 }
 
 export interface GeminiPromptConfig {
@@ -65,7 +70,7 @@ export class GeminiAdapter {
     this.cache = options.cache;
     this.breaker = options.breaker;
     const apiKey = options.apiKey ?? resolveApiKey(options.env);
-    this.client = new GoogleGenAI({ apiKey });
+    this.client = options.client ?? new GoogleGenAI({ apiKey });
     this.defaultModel = options.model ?? DEFAULT_MODEL;
     const resolvedMaxAttempts = resolvePositiveInteger(
       options.maxAttempts,
@@ -192,24 +197,83 @@ export class GeminiAdapter {
       : config.prompt;
 
     try {
-      const response = await this.client.models.generateContent({
-        model,
-        contents: enhancedPrompt,
-        ...(config.context && { systemInstruction: config.context }),
-        config: {
-          temperature: config.temperature ?? 0.35,
-          maxOutputTokens: config.maxOutputTokens ?? 768,
-        },
-      });
-
-      if (!response.text) {
-        throw new AiResponseError(
-          "Gemini response did not include text output",
-          {
-            status: 200,
-            retryable: false,
+      const response: GenerateContentResponse =
+        await this.client.models.generateContent({
+          model,
+          contents: [
+            {
+              role: "user",
+              parts: [{ text: enhancedPrompt }],
+            },
+          ],
+          ...(config.context && {
+            systemInstruction: {
+              parts: [{ text: config.context }],
+              role: "system",
+            },
+          }),
+          config: {
+            temperature: config.temperature ?? 0.35,
+            maxOutputTokens: config.maxOutputTokens ?? 768,
           },
-        );
+        });
+
+      const rawText = (
+        response as unknown as {
+          text?: string | (() => string);
+        }
+      ).text;
+      let text: string | undefined;
+
+      try {
+        text = typeof rawText === "function" ? rawText() : rawText;
+      } catch (_e) {
+        // text() accessor might throw if the response was blocked
+      }
+
+      if (!text) {
+        const candidates = response.candidates;
+        const firstCandidate = candidates?.[0];
+        const finishReason = firstCandidate?.finishReason;
+        const safetyRatings = firstCandidate?.safetyRatings;
+
+        // Attempt to recover partial text if truncated by max tokens
+        if (finishReason === "MAX_TOKENS" && firstCandidate?.content?.parts) {
+          const parts = firstCandidate.content.parts;
+          if (Array.isArray(parts)) {
+            text = parts
+              .map((part: Part) =>
+                typeof part.text === "string" ? part.text : "",
+              )
+              .filter((segment) => segment.length > 0)
+              .join("");
+
+            if (text) {
+              this.logger.warn("Gemini response truncated (MAX_TOKENS)", {
+                model,
+                fingerprint,
+                textLength: text.length,
+              });
+            }
+          }
+        }
+
+        if (!text) {
+          this.logger.error("Gemini response missing text", {
+            finishReason,
+            safetyRatings,
+            model,
+            fingerprint,
+          });
+
+          throw new AiResponseError(
+            `Gemini response did not include text output. Finish reason: ${finishReason || "UNKNOWN"}`,
+            {
+              status: 200,
+              retryable: false,
+            },
+          );
+        }
       }
 
       const elapsedMs = Date.now() - startedAt;
@@ -221,7 +285,7 @@ export class GeminiAdapter {
       });
 
       return {
-        text: response.text,
+        text,
         cached: false,
         cacheKey: fingerprint,
         model,
@@ -232,21 +296,25 @@ export class GeminiAdapter {
         },
       };
     } catch (error) {
+      const errorMessage =
+        error instanceof Error ? error.message : String(error);
       const isRetryable =
-        error instanceof Error &&
-        (error.message.includes("timeout") ||
-          error.message.includes("network") ||
-          error.message.includes("503") ||
-          error.message.includes("429"));
+        errorMessage.includes("timeout") ||
+        errorMessage.includes("network") ||
+        errorMessage.includes("503") ||
+        errorMessage.includes("429");
 
-      if (error instanceof Error && error.message.includes("timeout")) {
-        throw new AiTransportError("Gemini request timed out", {
-          retryable: true,
-          cause: error,
-        });
+      if (errorMessage.includes("timeout")) {
+        throw new AiTransportError(
+          `Gemini request timed out: ${errorMessage}`,
+          {
+            retryable: true,
+            cause: error,
+          },
+        );
       }
 
-      throw new AiTransportError("Gemini request failed", {
+      throw new AiTransportError(`Gemini request failed: ${errorMessage}`, {
         retryable: isRetryable,
         cause: error,
       });

@@ -484,7 +484,7 @@ Return ONLY a JSON object with:
         contents: [{ role: "user", parts: [{ text: prompt }] }],
         config: {
           temperature: 0.1,
-          maxOutputTokens: 2048,
+          maxOutputTokens: 128000,
           responseMimeType: "application/json",
         },
       });
@@ -923,7 +923,7 @@ Return ONLY a JSON object:
         contents: [{ role: "user", parts: [{ text: prompt }] }],
         config: {
           temperature: 0.3,
-          maxOutputTokens: 3072,
+          maxOutputTokens: 128000,
           responseMimeType: "application/json",
         },
       });
@@ -1040,7 +1040,7 @@ Return ONLY a JSON object:
           contents: [{ role: "user", parts: [{ text: prompt }] }],
           config: {
             temperature: 0.3,
-            maxOutputTokens: 3072,
+            maxOutputTokens: 128000,
             responseMimeType: "application/json",
           },
         });
