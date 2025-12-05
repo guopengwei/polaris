@@ -156,6 +156,10 @@ Polaris employs a microservices architecture with specialized workers:
 - **Multi-Provider AI Gateway**: Implemented an abstraction layer to support OpenAI-compatible endpoints (e.g., OpenRouter) as a fallback or primary AI provider. This enhances system resilience by allowing failover from Google Gemini to alternative providers when quotas are exceeded or services are unavailable.
 - **Model Consolidation**: Standardized high-reasoning tasks (Guidelines, Second Opinion) on Gemini 2.5 Pro, retiring the Gemini 3 preview model for greater stability.
 - **Document Processing Reliability**: Implemented concurrency limits and exponential backoff retries for Gemini extraction to prevent rate limiting. Failed extractions now transition to a `manual_review` status instead of failing outright, allowing for human intervention.
+- **Race Condition Handling**: Added "superseded" status for document jobs to prevent stale processing tasks from overwriting newer data. Enforced strict job ordering to ensure the latest document version always wins.
+- **Structured Data Integrity**: Enhanced transactional safety during structured data persistence with fallback mechanisms and robust error handling.
+- **Biomarker Visualization**: Improved date parsing logic and reference range visualization in biomarker history charts.
+- **AI Configuration**: Optimized output token limits (64k) across Deep Search, Guideline, and Second Opinion workers for better latency and cost efficiency.
 - **Transactional Integrity**: Structured data persistence now uses database transactions to ensure atomicity when saving timeline events, biomarkers, and entities.
 - **AI Model Upgrade**: Migrated core cognitive services to Google Gemini 2.5 Flash for improved reasoning and reduced latency.
 - **Trial Matcher**: Enhanced matching engine with batch processing and chain-of-thought assessment for higher precision

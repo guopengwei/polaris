@@ -646,7 +646,7 @@ async function generateWithRetry(
         contents,
         config: {
           responseMimeType: "text/plain",
-          maxOutputTokens: 128000,
+          maxOutputTokens: 64000,
         },
       });
     } catch (error) {
@@ -759,7 +759,13 @@ function extractQuickTake(markdown: string) {
 
 function truncateSummary(markdown: string) {
   const cleaned = markdown.replace(/\s+/gu, " ").trim();
-  return cleaned || "Document summary unavailable.";
+  if (!cleaned) {
+    return "Document summary unavailable.";
+  }
+  const MAX_LENGTH = 400;
+  return cleaned.length > MAX_LENGTH
+    ? `${cleaned.slice(0, MAX_LENGTH - 3).trimEnd()}...`
+    : cleaned;
 }
 
 function bufferToBase64(buffer: ArrayBuffer): string {

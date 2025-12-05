@@ -7,6 +7,8 @@ import {
   biomarkerResults,
   deepSearchReports,
   documentInsights,
+  documentProcessingJobs,
+  documents,
   patientContextSnapshots,
   patientSelfReports,
   timelineEvents,
@@ -20,6 +22,45 @@ type ContextSnapshot = {
   documentIds: string[];
   hash: string;
 };
+
+type ContextQueryClient = Pick<PolarisDb, "select" | "query">;
+
+type PatientContextData = readonly [
+  Array<{
+    documentId: string;
+    summary: string | null;
+    updatedAt: Date | string | number | null;
+  }>,
+  Array<{
+    recordedAt: Date | string | null;
+    category: string | null;
+    symptom: string | null;
+    severity: string | null;
+    notes: string | null;
+  }>,
+  (typeof biomarkerResults.$inferSelect)[],
+  Array<{
+    eventType: string | null;
+    eventDate: string | null;
+    title: string | null;
+    description: string | null;
+  }>,
+  Array<{
+    title: string | null;
+    category: string | null;
+    priority: string | null;
+    dueDate: Date | string | null;
+    completed: number | boolean | null;
+  }>,
+  Array<{
+    content: string;
+    createdAt: Date | string;
+  }>,
+  Array<{
+    userQuery: string;
+    createdAt: Date | string;
+  }>,
+];
 
 /**
  * Updates the patient context snapshot by aggregating recent documents and self-reports.
@@ -38,12 +79,13 @@ export async function updatePatientContextSnapshot(
   options?: {
     logger?: {
       info?: (message: string, meta?: Record<string, unknown>) => void;
+      warn?: (message: string, meta?: Record<string, unknown>) => void;
     };
   },
 ): Promise<{ hash: string; updated: boolean }> {
   const logger = options?.logger;
 
-  const context = await buildPatientContext(db, patientId);
+  const context = await buildPatientContext(db, patientId, logger);
   if (!context) {
     logger?.info?.(
       "Skipping context snapshot update; no patient data available",
@@ -56,7 +98,12 @@ export async function updatePatientContextSnapshot(
   const existing = await db
     .select({ id: patientContextSnapshots.id })
     .from(patientContextSnapshots)
-    .where(eq(patientContextSnapshots.inputHash, context.hash))
+    .where(
+      and(
+        eq(patientContextSnapshots.patientId, patientId),
+        eq(patientContextSnapshots.inputHash, context.hash),
+      ),
+    )
     .limit(1);
 
   if (existing.length > 0) {
@@ -93,13 +140,14 @@ export async function ensureLatestSnapshot(
   options?: {
     logger?: {
       info?: (message: string, meta?: Record<string, unknown>) => void;
+      warn?: (message: string, meta?: Record<string, unknown>) => void;
     };
   },
 ): Promise<typeof patientContextSnapshots.$inferSelect | null> {
   const logger = options?.logger;
 
   // Build current context (includes all data types)
-  const context = await buildPatientContext(db, patientId);
+  const context = await buildPatientContext(db, patientId, logger);
   if (!context) {
     logger?.info?.("No patient data available for snapshot", { patientId });
     return null;
@@ -192,6 +240,10 @@ export async function ensureLatestSnapshot(
 async function buildPatientContext(
   db: PolarisDb,
   patientId: string,
+  logger?: {
+    info?: (message: string, meta?: Record<string, unknown>) => void;
+    warn?: (message: string, meta?: Record<string, unknown>) => void;
+  },
 ): Promise<ContextSnapshot | null> {
   const [
     insights,
@@ -201,97 +253,26 @@ async function buildPatientContext(
     todos,
     chatQueries,
     searchQueries,
-  ] = await Promise.all([
-    // Document insights (25 most recent)
-    db
-      .select({
-        documentId: documentInsights.documentId,
-        summary: documentInsights.summary,
-        updatedAt: documentInsights.updatedAt,
-      })
-      .from(documentInsights)
-      .where(eq(documentInsights.patientId, patientId))
-      .orderBy(desc(documentInsights.updatedAt))
-      .limit(25),
-    // Self-reports (25 most recent)
-    db
-      .select({
-        recordedAt: patientSelfReports.recordedAt,
-        category: patientSelfReports.category,
-        symptom: patientSelfReports.symptom,
-        severity: patientSelfReports.severity,
-        notes: patientSelfReports.notes,
-      })
-      .from(patientSelfReports)
-      .where(eq(patientSelfReports.patientId, patientId))
-      .orderBy(desc(patientSelfReports.recordedAt))
-      .limit(25),
-    // Biomarkers (12 most recent) - includes both extracted and user-added
-    db.query.biomarkerResults.findMany({
-      where: eq(biomarkerResults.patientId, patientId),
-      orderBy: (result, { desc: orderDesc }) => [
-        orderDesc(result.observedAt),
-        orderDesc(result.createdAt),
-      ],
-      limit: 12,
-    }),
-    // Timeline events (25 most recent)
-    db
-      .select({
-        eventType: timelineEvents.eventType,
-        eventDate: timelineEvents.eventDate,
-        title: timelineEvents.title,
-        description: timelineEvents.description,
-      })
-      .from(timelineEvents)
-      .where(eq(timelineEvents.patientId, patientId))
-      .orderBy(desc(timelineEvents.eventDate))
-      .limit(25),
-    // Todos (25 most recent, not deleted, includes completed)
-    db
-      .select({
-        title: todo.title,
-        category: todo.category,
-        priority: todo.priority,
-        dueDate: todo.dueDate,
-        completed: todo.completed,
-      })
-      .from(todo)
-      .where(and(eq(todo.patientId, patientId), isNull(todo.deletedAt)))
-      .orderBy(desc(todo.updatedAt))
-      .limit(25),
-    // Chat queries from assistant (25 most recent user messages)
-    db
-      .select({
-        content: assistantMessages.content,
-        createdAt: assistantMessages.createdAt,
-      })
-      .from(assistantMessages)
-      .where(
-        and(
-          eq(assistantMessages.patientId, patientId),
-          eq(assistantMessages.role, "user"),
-        ),
-      )
-      .orderBy(desc(assistantMessages.createdAt))
-      .limit(25),
-    // Deep search queries (10 most recent)
-    db
-      .select({
-        userQuery: deepSearchReports.userQuery,
-        createdAt: deepSearchReports.createdAt,
-      })
-      .from(deepSearchReports)
-      .where(eq(deepSearchReports.patientId, patientId))
-      .orderBy(desc(deepSearchReports.createdAt))
-      .limit(10),
-  ]);
+  ] = await (async () => {
+    try {
+      return await db.transaction((tx) =>
+        fetchPatientContextData(tx, patientId),
+      );
+    } catch (error) {
+      if (!isTransactionUnsupportedError(error)) {
+        throw error;
+      }
+      logger?.warn?.(
+        "Falling back to non-transactional patient context build",
+        {
+          patientId,
+        },
+      );
+      return fetchPatientContextData(db, patientId);
+    }
+  })();
 
-  const summarySections: string[] = [
-    "# Patient Context Snapshot",
-    `Generated at: ${new Date().toISOString()}`,
-    "",
-  ];
+  const summarySections: string[] = ["# Patient Context Snapshot", ""];
   const documentIds: string[] = [];
   let hasContent = false;
 
@@ -302,7 +283,8 @@ async function buildPatientContext(
     }
   };
 
-  appendSection(buildDocumentSummarySection(insights, documentIds));
+  const uniqueInsights = dedupeInsightsByDocument(insights, 25);
+  appendSection(buildDocumentSummarySection(uniqueInsights, documentIds));
   appendSection(buildSelfReportSection(reports));
   appendSection(buildBiomarkerSection(biomarkers));
   appendSection(buildTimelineSection(events));
@@ -336,6 +318,149 @@ async function buildPatientContext(
   const summary = summarySections.join("\n").trim().slice(0, 18_000);
   const hash = await sha256Hex(summary);
   return { summary, documentIds, hash };
+}
+
+async function fetchPatientContextData(
+  client: ContextQueryClient,
+  patientId: string,
+): Promise<PatientContextData> {
+  const rawInsights = await client
+    .select({
+      documentId: documentInsights.documentId,
+      jobId: documentInsights.jobId,
+      summary: documentInsights.summary,
+      updatedAt: documentInsights.updatedAt,
+    })
+    .from(documentInsights)
+    .where(eq(documentInsights.patientId, patientId))
+    .orderBy(desc(documentInsights.updatedAt))
+    .limit(50);
+
+  const [latestJobs, documentStatuses] = await Promise.all([
+    client
+      .select({
+        documentId: documentProcessingJobs.documentId,
+        jobId: documentProcessingJobs.id,
+        queuedAt: documentProcessingJobs.queuedAt,
+      })
+      .from(documentProcessingJobs)
+      .where(eq(documentProcessingJobs.patientId, patientId))
+      .orderBy(desc(documentProcessingJobs.queuedAt)),
+    client
+      .select({
+        id: documents.id,
+        status: documents.status,
+      })
+      .from(documents)
+      .where(eq(documents.patientId, patientId)),
+  ]);
+
+  const latestJobByDocument = new Map<string, string>();
+  for (const job of latestJobs) {
+    if (!latestJobByDocument.has(job.documentId)) {
+      latestJobByDocument.set(job.documentId, job.jobId);
+    }
+  }
+
+  const documentStatusMap = new Map(
+    documentStatuses.map((row) => [row.id, row.status]),
+  );
+
+  const insights = rawInsights
+    .filter((insight) => {
+      const latestJobId = latestJobByDocument.get(insight.documentId);
+      if (latestJobId && latestJobId !== insight.jobId) return false;
+      const docStatus = documentStatusMap.get(insight.documentId);
+      return docStatus === "ready";
+    })
+    .map((insight) => ({
+      documentId: insight.documentId,
+      summary: insight.summary,
+      updatedAt: insight.updatedAt,
+    }))
+    .slice(0, 25);
+
+  const reports = await client
+    .select({
+      recordedAt: patientSelfReports.recordedAt,
+      category: patientSelfReports.category,
+      symptom: patientSelfReports.symptom,
+      severity: patientSelfReports.severity,
+      notes: patientSelfReports.notes,
+    })
+    .from(patientSelfReports)
+    .where(eq(patientSelfReports.patientId, patientId))
+    .orderBy(desc(patientSelfReports.recordedAt))
+    .limit(25);
+
+  const biomarkers = await client.query.biomarkerResults.findMany({
+    where: eq(biomarkerResults.patientId, patientId),
+    orderBy: (result, { desc: orderDesc }) => [
+      orderDesc(result.observedAt),
+      orderDesc(result.createdAt),
+    ],
+    limit: 12,
+  });
+
+  const events = await client
+    .select({
+      eventType: timelineEvents.eventType,
+      eventDate: timelineEvents.eventDate,
+      title: timelineEvents.title,
+      description: timelineEvents.description,
+    })
+    .from(timelineEvents)
+    .where(eq(timelineEvents.patientId, patientId))
+    .orderBy(desc(timelineEvents.eventDate))
+    .limit(25);
+
+  const todos = await client
+    .select({
+      title: todo.title,
+      category: todo.category,
+      priority: todo.priority,
+      dueDate: todo.dueDate,
+      completed: todo.completed,
+    })
+    .from(todo)
+    .where(and(eq(todo.patientId, patientId), isNull(todo.deletedAt)))
+    .orderBy(desc(todo.updatedAt))
+    .limit(25);
+
+  const chatQueries = await client
+    .select({
+      content: assistantMessages.content,
+      createdAt: assistantMessages.createdAt,
+    })
+    .from(assistantMessages)
+    .where(
+      and(
+        eq(assistantMessages.patientId, patientId),
+        eq(assistantMessages.role, "user"),
+      ),
+    )
+    .orderBy(desc(assistantMessages.createdAt))
+    .limit(25);
+
+  const searchQueries = await client
+    .select({
+      userQuery: deepSearchReports.userQuery,
+      createdAt: deepSearchReports.createdAt,
+    })
+    .from(deepSearchReports)
+    .where(eq(deepSearchReports.patientId, patientId))
+    .orderBy(desc(deepSearchReports.createdAt))
+    .limit(10);
+
+  return [
+    insights,
+    reports,
+    biomarkers,
+    events,
+    todos,
+    chatQueries,
+    searchQueries,
+  ] as const;
 }
 
 async function upsertContextSnapshot(
@@ -401,6 +526,58 @@ function formatObservedDate(value: string | null): string {
     return value;
   }
   return new Date(parsed).toISOString().slice(0, 10);
+}
+
+function isTransactionUnsupportedError(error: unknown): boolean {
+  if (!(error instanceof Error)) {
+    return false;
+  }
+  const message = error.message.toLowerCase();
+  const cause = describeCause(error)?.toLowerCase() ?? "";
+  if (message.includes("failed query: begin")) {
+    return true;
+  }
+  if (cause.includes("state.storage.transaction")) {
+    return true;
+  }
+  return false;
+}
+
+function describeCause(error: Error): string | undefined {
+  if (error.cause instanceof Error) {
+    return error.cause.message;
+  }
+  if (typeof error.cause === "string") {
+    return error.cause;
+  }
+  return undefined;
+}
+
+function dedupeInsightsByDocument(
+  records: Array<{
+    documentId: string;
+    summary: string | null;
+    updatedAt: Date | string | number | null;
+  }>,
+  limit: number,
+): Array<{
+  documentId: string;
+  summary: string | null;
+  updatedAt: Date | string | number | null;
+}> {
+  const seen = new Set<string>();
+  const result: Array<{
+    documentId: string;
+    summary: string | null;
+    updatedAt: Date | string | number | null;
+  }> = [];
+  for (const record of records) {
+    if (seen.has(record.documentId)) continue;
+    seen.add(record.documentId);
+    result.push(record);
+    if (result.length >= limit) break;
+  }
+  return result;
 }
 
 function buildDocumentSummarySection(

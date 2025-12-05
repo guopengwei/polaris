@@ -437,7 +437,7 @@ Return ONLY the JSON object, no additional text.`;
     contents: [{ role: "user", parts: [{ text: prompt }] }],
     config: {
       temperature: 0.2,
-      maxOutputTokens: 128000,
+      maxOutputTokens: 64000,
       responseMimeType: "application/json",
     },
   });

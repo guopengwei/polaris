@@ -1,11 +1,9 @@
 import { GoogleGenAI } from "@google/genai";
 
-import {
-  isTrendableBiomarker,
-  normalizeBiomarkerName,
-} from "~/lib/clinical/biomarkers";
+import { normalizeBiomarkerName } from "~/lib/clinical/biomarkers";
 import {
   formatIsoDate,
+  isValidDateString,
   safeParseDateOrDefault,
 } from "~/lib/clinical/date-utils";
 import { parseGeminiJson } from "~/lib/gemini/parse-json";
@@ -13,7 +11,7 @@ import { getResponseText } from "~/lib/gemini/response";
 import { getLanguageName } from "~/lib/i18n/language-names";
 
 const MODEL_NAME = "gemini-2.5-flash";
-const MAX_CONTEXT_LENGTH = 12_000;
+const MAX_CONTEXT_LENGTH = 32_000;
 
 const ALLOWED_EVENT_TYPES = new Set([
   "diagnosis",
@@ -202,12 +200,10 @@ function normaliseStructuredPayload(
         .map((entry): StructuredBiomarker | null => {
           if (!entry?.name) return null;
           const name = normalizeBiomarkerName(entry.name);
-          const observedAt = formatIsoDate(
-            safeParseDateOrDefault(entry.date, new Date()),
-          );
+          const observedAt = resolveObservedDate(entry.date);
 
           // Handle qualitative biomarkers (IHC, genetic variants)
-          if (entry.qualitativeValue) {
+          if (entry.qualitativeValue && observedAt) {
             return {
               type: "qualitative",
               name,
@@ -217,7 +213,7 @@ function normaliseStructuredPayload(
           }
 
           // Handle numeric biomarkers
-          if (isTrendableBiomarker(name)) {
+          if (observedAt) {
             const value =
               typeof entry.value === "number"
                 ? entry.value
@@ -248,9 +244,10 @@ function normaliseStructuredPayload(
           if (!ALLOWED_EVENT_TYPES.has(eventType)) {
             return null;
           }
-          const eventDate = formatIsoDate(
-            safeParseDateOrDefault(event.eventDate, new Date()),
-          );
+          const eventDate = resolveObservedDate(event.eventDate);
+          if (!eventDate) {
+            return null;
+          }
           return {
             eventType,
             eventDate,
@@ -287,4 +284,11 @@ function emptyStructuredResult(): StructuredExtractionResult {
     biomarkers: [],
     timelineEvents: [],
   };
+}
+
+function resolveObservedDate(value: unknown): string | null {
+  if (!isValidDateString(value)) {
+    return null;
+  }
+  return formatIsoDate(safeParseDateOrDefault(value, new Date(String(value))));
 }

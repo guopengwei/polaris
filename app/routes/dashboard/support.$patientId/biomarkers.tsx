@@ -300,6 +300,7 @@ function BiomarkerReadingsTable({
         <TableBody>
           {readings.map((reading) => {
             const isFlagged =
+              reading.isFlagged ||
               (reading.referenceMin !== null &&
                 reading.value !== null &&
                 reading.value < reading.referenceMin) ||

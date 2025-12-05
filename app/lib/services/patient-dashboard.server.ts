@@ -260,6 +260,7 @@ function reduceInsights(
     summary: string | null;
     highlights: string | null;
     tokenCount: number | null;
+    updatedAt?: Date | string | number | null;
   }>,
 ) {
   const map = new Map<string, PatientDocumentSummary["insight"]>();
@@ -323,7 +324,8 @@ export async function getPatientDocuments(
         tokenCount: documentInsights.tokenCount,
       })
       .from(documentInsights)
-      .where(inArray(documentInsights.documentId, documentIds)),
+      .where(inArray(documentInsights.documentId, documentIds))
+      .orderBy(desc(documentInsights.updatedAt)),
   ]);
 
   const latestJobMap = reduceLatestJobs(jobRows);
@@ -429,6 +431,7 @@ export async function getPatientDocumentDetail(
         })
         .from(documentInsights)
         .where(eq(documentInsights.documentId, documentId))
+        .orderBy(desc(documentInsights.updatedAt))
         .limit(1),
       db.query.documentAuditEntries.findMany({
         where: eq(documentAuditEntries.documentId, documentId),

@@ -1,4 +1,4 @@
-import { format } from "date-fns";
+import { format, parseISO } from "date-fns";
 import {
   CartesianGrid,
   type DotProps,
@@ -30,7 +30,8 @@ export function BiomarkerHistoryChart({
   // Sort data by date ascending
   const sortedData = [...data].sort(
     (a, b) =>
-      new Date(a.observedAt).getTime() - new Date(b.observedAt).getTime(),
+      parseISO(`${a.observedAt}T00:00:00Z`).getTime() -
+      parseISO(`${b.observedAt}T00:00:00Z`).getTime(),
   );
 
   const resolvedReferenceRange = (() => {
@@ -80,12 +81,13 @@ export function BiomarkerHistoryChart({
           (effectiveReferenceMax != null &&
             reading.value > effectiveReferenceMax)));
 
+    const parsedDate = parseISO(`${reading.observedAt}T00:00:00Z`);
     return {
       ...reading,
       referenceMin: effectiveReferenceMin,
       referenceMax: effectiveReferenceMax,
-      date: new Date(reading.observedAt).getTime(),
-      displayDate: format(new Date(reading.observedAt), "MMM d, yyyy"),
+      date: parsedDate.getTime(),
+      displayDate: format(parsedDate, "MMM d, yyyy"),
       isAbnormal,
     };
   });
@@ -159,6 +161,7 @@ export function BiomarkerHistoryChart({
             content={({ active, payload }) => {
               if (active && payload && payload.length) {
                 const data = payload[0].payload;
+                const displayUnit = unit ?? data.unit ?? "";
                 return (
                   <div className="rounded-lg border bg-background p-3 shadow-sm">
                     <div className="mb-1 font-medium text-sm">
@@ -169,7 +172,7 @@ export function BiomarkerHistoryChart({
                         data.isAbnormal ? "text-destructive" : "text-primary"
                       }`}
                     >
-                      {data.value} {unit}
+                      {data.value} {displayUnit}
                     </div>
                     {data.referenceMin != null && data.referenceMax != null && (
                       <div className="text-muted-foreground text-xs">
