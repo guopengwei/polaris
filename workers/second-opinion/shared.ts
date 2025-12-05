@@ -134,7 +134,7 @@ export type SecondOpinionPayload = {
   keyTakeaways: string[]; // 3-5 bullet points summarizing most critical insights
 };
 
-export const SECOND_OPINION_MODEL = "gemini-3-pro-preview";
+export const SECOND_OPINION_MODEL = "gemini-2.5-pro";
 export const SECOND_OPINION_QUEUE_NAME = "polaris-second-opinion";
 export const DEFAULT_SECOND_OPINION_HASH = "default-no-questions";
 export const MAX_JOB_LATENCY_MS = 600_000; // 10 minutes to cover queue delays

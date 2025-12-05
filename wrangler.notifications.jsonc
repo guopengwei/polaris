@@ -48,6 +48,9 @@
     "APP_BASE_URL": "https://polaris.dpath.ai",
     "BETTER_AUTH_URL": "https://polaris.dpath.ai",
     "EMAIL_SENDER_NAME": "Polaris Health",
-    "EMAIL_SENDER_ADDRESS": "support@polaris.dpath.ai"
+    "EMAIL_SENDER_ADDRESS": "support@polaris.dpath.ai",
+    "GENAI_PROVIDER_MODE": "auto",
+    "OPENAI_BASE_URL": "https://openrouter.ai/api/v1",
+    "OPENAI_MODEL": "gemini-2.5-flash"
   }
 }

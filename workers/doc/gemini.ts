@@ -1,12 +1,27 @@
 import { GoogleGenAI } from "@google/genai";
-
+import type { GenaiProviderMode } from "@workers/lib/genai/config";
+import OpenAI from "openai";
+import { getDocument } from "pdfjs-dist/legacy/build/pdf.mjs";
+import type {
+  PDFDocumentProxy,
+  TextContent,
+} from "pdfjs-dist/types/src/display/api";
 import type { GeminiIngestStrategy } from "~/lib/documents/ingest-strategy";
 
-const MODEL_NAME = "gemini-2.5-flash";
+const GOOGLE_MODEL_NAME = "gemini-2.5-flash";
 const MAX_GENERATE_ATTEMPTS = 3;
 const BACKOFF_BASE_MS = 750;
 const UPLOAD_POLL_INTERVAL_MS = 1_000;
 const UPLOAD_TIMEOUT_MS = 120_000;
+const REMOTE_OCR_TIMEOUT_MS = 30_000;
+const REMOTE_OCR_MAX_ATTEMPTS = 2;
+const REMOTE_OCR_BACKOFF_BASE_MS = 1_000;
+const OPENAI_COMPLETION_TIMEOUT_MS = 45_000;
+const OPENAI_COMPLETION_MAX_ATTEMPTS = 2;
+const OPENAI_COMPLETION_BACKOFF_MS = 1_500;
+const OPENAI_PDF_TEXT_CHAR_LIMIT = 180_000;
+const MIN_TEXTUAL_PAGE_RATIO = 0.4;
+const MIN_AVERAGE_CHAR_THRESHOLD = 60;
 
 export type GeminiLogger = {
   info(message: string, meta?: Record<string, unknown>): void;
@@ -20,6 +35,12 @@ export type GeminiMarkdownResult = {
   rawResponse: unknown;
   model: string;
   latencyMs: number;
+};
+
+type PdfTextPage = {
+  pageNumber: number;
+  text: string;
+  charCount: number;
 };
 
 export class GeminiExtractionError extends Error {
@@ -38,12 +59,25 @@ export class GeminiExtractionError extends Error {
 }
 
 type GenerateOptions = {
-  apiKey: string;
   buffer: ArrayBuffer;
   documentTitle: string | null;
   mimeType: string;
   ingestStrategy: GeminiIngestStrategy;
   logger: GeminiLogger;
+  google?: {
+    apiKey: string;
+    client?: GoogleGenAI;
+  };
+  openAi?: {
+    apiKey: string;
+    baseUrl: string;
+    client?: OpenAI;
+    model?: string;
+    defaultHeaders?: Record<string, string>;
+    ocrEndpoint?: string;
+    ocrApiKey?: string;
+  };
+  providerMode?: GenaiProviderMode;
 };
 
 type GeminiPart = {
@@ -63,10 +97,58 @@ type GeminiContent = {
   parts: GeminiPart[];
 };
 
+function resolveOpenAiModel(model?: string): string {
+  const trimmed = model?.trim();
+  if (trimmed && !trimmed.toLowerCase().startsWith("gemini")) {
+    return trimmed;
+  }
+  if (trimmed) {
+    throw new GeminiExtractionError(
+      "OpenAI model for Gemini fallback must be an OpenAI-compatible identifier (e.g. gpt-4o-mini), not a Gemini model name.",
+    );
+  }
+  throw new GeminiExtractionError(
+    "OPENAI_MODEL must be configured for OpenAI-compatible Gemini document extraction",
+  );
+}
+
 export async function generateGeminiMarkdown(
   options: GenerateOptions,
 ): Promise<GeminiMarkdownResult> {
-  const client = new GoogleGenAI({ apiKey: options.apiKey });
+  const providerMode = options.providerMode ?? "auto";
+  const googleConfig = options.google;
+  const openAiConfig = options.openAi;
+
+  if (googleConfig && providerMode !== "openai") {
+    try {
+      return await generateWithGoogle(googleConfig, options);
+    } catch (error) {
+      if (!openAiConfig || providerMode === "google" || !isRetryable(error)) {
+        throw error;
+      }
+      options.logger.warn(
+        "Google Gemini document extraction failed, attempting OpenAI-compatible fallback",
+        {
+          error: error instanceof Error ? error.message : String(error),
+        },
+      );
+    }
+  }
+
+  if (openAiConfig && providerMode !== "google") {
+    return await generateWithOpenAi(openAiConfig, options);
+  }
+
+  throw new GeminiExtractionError(
+    "No configured providers for document ingestion",
+  );
+}
+
+async function generateWithGoogle(
+  config: NonNullable<GenerateOptions["google"]>,
+  options: GenerateOptions,
+): Promise<GeminiMarkdownResult> {
+  const client = config.client ?? new GoogleGenAI({ apiKey: config.apiKey });
   const requestStartedAt = Date.now();
   let uploadedFileName: string | null = null;
 
@@ -93,7 +175,7 @@ export async function generateGeminiMarkdown(
       markdown,
       summary,
       rawResponse: serialiseRawResponse(response),
-      model: response.modelVersion ?? MODEL_NAME,
+      model: response.modelVersion ?? GOOGLE_MODEL_NAME,
       latencyMs,
     };
   } finally {
@@ -101,6 +183,331 @@ export async function generateGeminiMarkdown(
       await deleteFileQuietly(client, uploadedFileName, options.logger);
     }
   }
+}
+
+async function generateWithOpenAi(
+  config: NonNullable<GenerateOptions["openAi"]>,
+  options: GenerateOptions,
+): Promise<GeminiMarkdownResult> {
+  const model = resolveOpenAiModel(config.model);
+  const client =
+    config.client ??
+    new OpenAI({
+      apiKey: config.apiKey,
+      baseURL: config.baseUrl,
+      defaultHeaders: config.defaultHeaders,
+    });
+
+  if (options.ingestStrategy === "gemini_pdf") {
+    return await generatePdfMarkdownWithOpenAi(client, options, model);
+  }
+  return await generateImageMarkdownWithOpenAi(client, options, model);
+}
+
+async function generatePdfMarkdownWithOpenAi(
+  client: OpenAI,
+  options: GenerateOptions,
+  modelOverride: string,
+): Promise<GeminiMarkdownResult> {
+  const startedAt = Date.now();
+  const loadingTask = getDocument({
+    data: options.buffer,
+    useWorkerFetch: false,
+    isEvalSupported: false,
+    disableFontFace: true,
+    worker: undefined,
+  });
+  const pdf = await loadingTask.promise;
+
+  try {
+    const { pages, totalChars, textualPages } = await extractPdfText(pdf);
+    const averageChars = pages.length > 0 ? totalChars / pages.length : 0;
+    const textualRatio = pages.length > 0 ? textualPages / pages.length : 0;
+    const isScanned =
+      textualRatio < MIN_TEXTUAL_PAGE_RATIO ||
+      averageChars < MIN_AVERAGE_CHAR_THRESHOLD;
+    const remoteOcrEndpoint = options.openAi?.ocrEndpoint?.trim();
+    const remoteOcrApiKey = options.openAi?.ocrApiKey?.trim();
+    const canUseRemoteOcr = Boolean(isScanned && remoteOcrEndpoint);
+    let usedRemoteOcr = false;
+
+    if (isScanned) {
+      if (remoteOcrEndpoint) {
+        options.logger.info("PDF appears scanned; using remote OCR endpoint.", {
+          endpoint: remoteOcrEndpoint,
+          textualRatio,
+          averageChars,
+          apiKeyPresent: Boolean(remoteOcrApiKey),
+        });
+      } else {
+        options.logger.warn(
+          "PDF appears scanned but no OCR endpoint is configured; falling back to raw text placeholders.",
+          { textualRatio, averageChars },
+        );
+      }
+    }
+
+    let sourceText: string;
+    if (canUseRemoteOcr && remoteOcrEndpoint) {
+      usedRemoteOcr = true;
+      sourceText = await performRemoteOcrForPdf(
+        options.buffer,
+        remoteOcrEndpoint,
+        options.logger,
+        remoteOcrApiKey,
+      );
+    } else {
+      sourceText = pages
+        .map((page) => {
+          const hasText = page.text.trim().length > 0;
+          const fallbackMessage = isScanned
+            ? "(image-only page; OCR unavailable in this runtime)"
+            : "(no visible text)";
+          return `Page ${page.pageNumber}:\n${
+            hasText ? page.text : fallbackMessage
+          }`;
+        })
+        .join("\n\n");
+    }
+
+    if (!sourceText.trim()) {
+      throw new GeminiExtractionError(
+        "Unable to extract text from the provided PDF document",
+      );
+    }
+
+    const truncated =
+      sourceText.length > OPENAI_PDF_TEXT_CHAR_LIMIT
+        ? `${sourceText.slice(0, OPENAI_PDF_TEXT_CHAR_LIMIT)}\n\n[Truncated for length]`
+        : sourceText;
+
+    const prompt = buildPrompt(options.documentTitle);
+    const response = await callOpenAiWithRetry(
+      (signal) =>
+        client.chat.completions.create(
+          {
+            model: modelOverride,
+            messages: [
+              {
+                role: "system",
+                content:
+                  "You are an expert medical assistant that converts entire documents into structured markdown summaries.",
+              },
+              {
+                role: "user",
+                content: [
+                  {
+                    type: "text",
+                    text: `${prompt}\n\nDocument Content:\n${truncated}`,
+                  },
+                ],
+              },
+            ],
+            temperature: 0.35,
+            max_tokens: 4096,
+          },
+          { signal, timeout: OPENAI_COMPLETION_TIMEOUT_MS },
+        ),
+      options.logger,
+      { context: "openai_pdf_extraction", model: modelOverride },
+    );
+
+    const markdown = extractChatCompletionText(response);
+    if (!markdown) {
+      throw new GeminiExtractionError(
+        "OpenAI-compatible provider returned an empty response for document extraction",
+      );
+    }
+    const { summary, markdown: cleanedMarkdown } = extractQuickTake(markdown);
+
+    const latencyMs = Date.now() - startedAt;
+    return {
+      markdown: cleanedMarkdown,
+      summary,
+      rawResponse: serialiseRawResponse({
+        response,
+        pdfAnalysis: {
+          pages: pages.length,
+          averageChars,
+          textualRatio,
+          isScanned,
+          ocrSkipped: isScanned && !usedRemoteOcr,
+          remoteOcr: usedRemoteOcr,
+        },
+      }),
+      model: response.model ?? modelOverride,
+      latencyMs,
+    };
+  } finally {
+    await pdf.cleanup?.();
+    await pdf.destroy();
+    await loadingTask.destroy?.();
+  }
+}
+
+async function generateImageMarkdownWithOpenAi(
+  client: OpenAI,
+  options: GenerateOptions,
+  modelOverride: string,
+): Promise<GeminiMarkdownResult> {
+  const startedAt = Date.now();
+  const prompt = buildPrompt(options.documentTitle);
+  const base64 = bufferToBase64(options.buffer);
+  const response = await callOpenAiWithRetry(
+    (signal) =>
+      client.chat.completions.create(
+        {
+          model: modelOverride,
+          messages: [
+            {
+              role: "system",
+              content:
+                "You are a medical imaging assistant that summarises scans into clinical markdown.",
+            },
+            {
+              role: "user",
+              content: [
+                {
+                  type: "text",
+                  text: prompt,
+                },
+                {
+                  type: "image_url",
+                  image_url: {
+                    url: `data:${options.mimeType};base64,${base64}`,
+                  },
+                },
+              ],
+            },
+          ],
+          temperature: 0.35,
+          max_tokens: 2048,
+        },
+        { signal, timeout: OPENAI_COMPLETION_TIMEOUT_MS },
+      ),
+    options.logger,
+    { context: "openai_image_extraction", model: modelOverride },
+  );
+
+  const markdown = extractChatCompletionText(response);
+  if (!markdown) {
+    throw new GeminiExtractionError(
+      "OpenAI-compatible provider returned an empty response for image extraction",
+    );
+  }
+  const { summary, markdown: cleanedMarkdown } = extractQuickTake(markdown);
+
+  return {
+    markdown: cleanedMarkdown,
+    summary,
+    rawResponse: serialiseRawResponse(response),
+    model: response.model ?? modelOverride,
+    latencyMs: Date.now() - startedAt,
+  };
+}
+
+async function extractPdfText(pdf: PDFDocumentProxy) {
+  const pages: PdfTextPage[] = [];
+  let totalChars = 0;
+  let textualPages = 0;
+
+  for (let pageNumber = 1; pageNumber <= pdf.numPages; pageNumber += 1) {
+    const page = await pdf.getPage(pageNumber);
+    const textContent = await page.getTextContent();
+    const text = normaliseTextContent(textContent.items ?? []);
+    const charCount = text.length;
+    totalChars += charCount;
+    if (charCount >= 40) {
+      textualPages += 1;
+    }
+    pages.push({ pageNumber, text, charCount });
+    page.cleanup();
+  }
+
+  return { pages, totalChars, textualPages };
+}
+
+async function performRemoteOcrForPdf(
+  buffer: ArrayBuffer,
+  endpoint: string,
+  logger: GeminiLogger,
+  apiKey?: string,
+) {
+  let lastError: unknown;
+
+  for (let attempt = 1; attempt <= REMOTE_OCR_MAX_ATTEMPTS; attempt += 1) {
+    const { controller, cancel } = createAbortController(REMOTE_OCR_TIMEOUT_MS);
+    try {
+      const response = await fetch(endpoint, {
+        method: "POST",
+        headers: {
+          "content-type": "application/pdf",
+          accept: "application/json,text/plain",
+          ...(apiKey ? { "x-api-key": apiKey } : {}),
+        },
+        body: buffer,
+        signal: controller.signal,
+      });
+      cancel();
+
+      if (!response.ok) {
+        const retryable =
+          response.status === 408 ||
+          response.status === 429 ||
+          response.status >= 500;
+        if (retryable && attempt < REMOTE_OCR_MAX_ATTEMPTS) {
+          logger.warn("Remote OCR service returned retryable status", {
+            attempt,
+            status: response.status,
+          });
+          await delay(
+            computeRetryDelay(REMOTE_OCR_BACKOFF_BASE_MS, attempt, 15_000),
+          );
+          continue;
+        }
+        const errorBody = await readErrorBody(response);
+        throw new GeminiExtractionError(
+          `Remote OCR service returned ${response.status}`,
+          {
+            status: response.status,
+            cause: errorBody,
+          },
+        );
+      }
+
+      const text = await parseRemoteOcrResponse(response);
+      logger.info("Remote OCR service succeeded", {
+        endpoint,
+        responseBytes: text.length,
+        attempt,
+      });
+      return text;
+    } catch (error) {
+      cancel();
+      lastError = error;
+      const retryable =
+        isAbortError(error) ||
+        isRetryable(error) ||
+        extractStatus(error) === 503;
+      logger.warn("Remote OCR service request failed", {
+        attempt,
+        retryable,
+        error: error instanceof Error ? error.message : String(error),
+      });
+      if (!retryable || attempt === REMOTE_OCR_MAX_ATTEMPTS) {
+        throw new GeminiExtractionError("Remote OCR service request failed", {
+          cause: error,
+        });
+      }
+      await delay(
+        computeRetryDelay(REMOTE_OCR_BACKOFF_BASE_MS, attempt, 15_000),
+      );
+    }
+  }
+
+  throw new GeminiExtractionError("Remote OCR service request failed", {
+    cause: lastError,
+  });
 }
 
 async function buildContents(
@@ -235,7 +642,7 @@ async function generateWithRetry(
     try {
       logger.info("Calling Gemini generateContent", { attempt });
       return await client.models.generateContent({
-        model: MODEL_NAME,
+        model: GOOGLE_MODEL_NAME,
         contents,
         config: {
           responseMimeType: "text/plain",
@@ -423,6 +830,110 @@ function delay(ms: number) {
   });
 }
 
+function computeRetryDelay(baseMs: number, attempt: number, maxMs: number) {
+  const jitter = Math.random() * 400;
+  return Math.min(maxMs, baseMs * 2 ** (attempt - 1) + jitter);
+}
+
+function createAbortController(timeoutMs: number) {
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
+  const cancel = () => clearTimeout(timeoutId);
+  return { controller, cancel };
+}
+
+function isAbortError(error: unknown): boolean {
+  if (!error) return false;
+  if (typeof error === "object" && "name" in (error as { name?: unknown })) {
+    return (error as { name?: unknown }).name === "AbortError";
+  }
+  return false;
+}
+
+async function readErrorBody(response: Response) {
+  const contentType = response.headers.get("content-type") ?? "";
+  if (contentType.includes("application/json")) {
+    return response.json().catch(() => undefined);
+  }
+  return response.text().catch(() => undefined);
+}
+
+async function parseRemoteOcrResponse(response: Response): Promise<string> {
+  const contentType = response.headers.get("content-type") ?? "";
+  let text: string | undefined;
+  if (contentType.includes("application/json")) {
+    const payload = (await response.json().catch(() => null)) as Record<
+      string,
+      unknown
+    > | null;
+    if (payload) {
+      text =
+        typeof payload.text === "string"
+          ? payload.text
+          : typeof payload.markdown === "string"
+            ? payload.markdown
+            : typeof payload.raw_text === "string"
+              ? payload.raw_text
+              : undefined;
+    }
+  } else {
+    text = await response.text();
+  }
+
+  if (!text || !text.trim()) {
+    throw new GeminiExtractionError(
+      "Remote OCR service returned an empty response",
+      { status: response.status },
+    );
+  }
+  return text;
+}
+
+async function callOpenAiWithRetry<T>(
+  operation: (signal: AbortSignal) => Promise<T>,
+  logger: GeminiLogger,
+  meta: { context: string; model: string },
+): Promise<T> {
+  let lastError: unknown;
+
+  for (
+    let attempt = 1;
+    attempt <= OPENAI_COMPLETION_MAX_ATTEMPTS;
+    attempt += 1
+  ) {
+    const { controller, cancel } = createAbortController(
+      OPENAI_COMPLETION_TIMEOUT_MS,
+    );
+    try {
+      const result = await operation(controller.signal);
+      cancel();
+      return result;
+    } catch (error) {
+      cancel();
+      lastError = error;
+      const retryable =
+        isAbortError(error) ||
+        isRetryable(error) ||
+        extractStatus(error) === 503;
+      logger.warn("OpenAI-compatible Gemini request failed", {
+        context: meta.context,
+        model: meta.model,
+        attempt,
+        retryable,
+        error: error instanceof Error ? error.message : String(error),
+      });
+      if (!retryable || attempt === OPENAI_COMPLETION_MAX_ATTEMPTS) {
+        throw error;
+      }
+      await delay(
+        computeRetryDelay(OPENAI_COMPLETION_BACKOFF_MS, attempt, 20_000),
+      );
+    }
+  }
+
+  throw lastError ?? new Error("OpenAI-compatible Gemini request failed");
+}
+
 function toGeminiError(message: string, cause: unknown) {
   const status = extractStatus(cause);
   const code =
@@ -434,4 +945,56 @@ function toGeminiError(message: string, cause: unknown) {
     status,
     code,
   });
+}
+
+type TextContentItem = TextContent["items"][number];
+
+function normaliseTextContent(items: TextContentItem[]): string {
+  return items
+    .map((item) =>
+      typeof (item as { str?: string }).str === "string"
+        ? (item as { str?: string }).str
+        : "",
+    )
+    .join(" ")
+    .replace(/\s+/gu, " ")
+    .trim();
+}
+
+function extractChatCompletionText(
+  response: OpenAI.Chat.Completions.ChatCompletion,
+) {
+  const choice = response.choices?.[0];
+  if (!choice) return null;
+  const content = choice.message?.content;
+  if (typeof content === "string") return content;
+  const maybeParts = content as unknown;
+  if (Array.isArray(maybeParts)) {
+    return (maybeParts as Array<{ text?: unknown } | string>)
+      .map((part: { text?: unknown } | string) => {
+        if (typeof part === "string") return part;
+        if (
+          typeof part === "object" &&
+          "text" in part &&
+          typeof part.text === "string"
+        ) {
+          return part.text as string;
+        }
+        return "";
+      })
+      .join("");
+  }
+  return null;
+}
+
+function _extractChatCompletionJson(
+  response: OpenAI.Chat.Completions.ChatCompletion,
+) {
+  const text = extractChatCompletionText(response);
+  if (!text) return null;
+  try {
+    return JSON.parse(text);
+  } catch {
+    return null;
+  }
 }

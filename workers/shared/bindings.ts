@@ -4,8 +4,17 @@ type WorkerEnv = Cloudflare.Env & {
   APP_KV: KVNamespace;
   DB: D1Database;
   R2: R2Bucket;
+  APP_BASE_URL?: string;
   API_AUTH_TOKEN?: string;
   GEMINI_API_KEY?: string;
+  OPENAI_API_KEY?: string;
+  OPENAI_BASE_URL?: string;
+  OPENAI_MODEL?: string;
+  OPENAI_OCR_ENDPOINT?: string;
+  OPENAI_OCR_API_KEY?: string;
+  GENAI_PROVIDER_MODE?: string;
+  OPENAI_HTTP_REFERER?: string;
+  OPENAI_HTTP_TITLE?: string;
   RESEND_API_KEY?: string;
   METRICS?: AnalyticsEngineDataset;
   DOCUMENT_QUEUE?: Queue;

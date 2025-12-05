@@ -1,5 +1,10 @@
 import { Buffer } from "node:buffer";
-import { type GeminiLogger, generateGeminiMarkdown } from "@workers/doc/gemini";
+import {
+  GeminiExtractionError,
+  type GeminiLogger,
+  generateGeminiMarkdown,
+} from "@workers/doc/gemini";
+import type OpenAI from "openai";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 const uploadMock = vi.fn();
@@ -72,7 +77,7 @@ describe("generateGeminiMarkdown helper", () => {
     );
 
     const result = await generateGeminiMarkdown({
-      apiKey: "test-key",
+      google: { apiKey: "test-key" },
       buffer,
       documentTitle: "Therapy Report",
       mimeType: "application/pdf",
@@ -111,7 +116,7 @@ describe("generateGeminiMarkdown helper", () => {
     );
 
     const result = await generateGeminiMarkdown({
-      apiKey: "test-key",
+      google: { apiKey: "test-key" },
       buffer,
       documentTitle: "Surgical Photo",
       mimeType: "image/png",
@@ -134,5 +139,57 @@ describe("generateGeminiMarkdown helper", () => {
 
     expect(result.summary).toContain("Clear margins observed.");
     expect(result.markdown).toContain("Image shows no recurrence.");
+  });
+
+  it("falls back to OpenAI-compatible provider when Google extraction fails", async () => {
+    const logger = createLogger();
+    const buffer = new TextEncoder().encode("image-bytes").buffer;
+
+    uploadMock.mockResolvedValue({
+      name: "files/doc.pdf",
+      uri: "files/doc.pdf",
+      state: "ACTIVE",
+    });
+    generateContentMock.mockRejectedValue(
+      new GeminiExtractionError("google unavailable", { status: 503 }),
+    );
+
+    const createResponse = vi.fn().mockResolvedValue({
+      choices: [
+        {
+          message: {
+            role: "assistant",
+            content:
+              "Assistant Quick Take: Fallback.\n\n## Notes\nProcessed via OpenAI.",
+          },
+        },
+      ],
+      model: "gemini-2.5-flash",
+    });
+
+    const result = await generateGeminiMarkdown({
+      buffer,
+      documentTitle: "Fallback",
+      mimeType: "image/png",
+      ingestStrategy: "gemini_image",
+      logger,
+      google: { apiKey: "test-key" },
+      openAi: {
+        apiKey: "openai-key",
+        baseUrl: "https://example.com/v1",
+        model: "gpt-4o-mini",
+        client: {
+          chat: {
+            completions: {
+              create: createResponse,
+            },
+          },
+        } as unknown as OpenAI,
+      },
+    });
+
+    expect(result.summary).toContain("Fallback.");
+    expect(result.markdown).toContain("Processed via OpenAI.");
+    expect(createResponse).toHaveBeenCalledTimes(1);
   });
 });

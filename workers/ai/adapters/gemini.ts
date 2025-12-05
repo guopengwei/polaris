@@ -3,6 +3,7 @@ import {
   GoogleGenAI,
   type Part,
 } from "@google/genai";
+import { resolveGenaiConfig } from "@workers/lib/genai/config";
 import {
   type CircuitBreaker,
   CircuitBreakerOpenError,
@@ -13,6 +14,7 @@ import {
   type LlmCacheReadResult,
 } from "@workers/shared/llm-cache";
 import type { WorkerLogger } from "@workers/shared/logger";
+import OpenAI from "openai";
 
 import { AiResponseError, AiTransportError, isRetryableError } from "../errors";
 
@@ -27,6 +29,7 @@ interface GeminiAdapterOptions {
   readonly backoffBaseMs?: number;
   readonly backoffMaxMs?: number;
   readonly client?: GoogleGenAI;
+  readonly openAiClient?: OpenAI;
 }
 
 export interface GeminiPromptConfig {
@@ -47,9 +50,13 @@ export interface GeminiResult {
   readonly cacheKey: string;
   readonly model: string;
   readonly metadata: Record<string, unknown>;
+  readonly provider: GeminiProvider;
 }
 
-const DEFAULT_MODEL = "gemini-2.5-flash";
+type GeminiProvider = "google" | "openai";
+type ProviderMode = "auto" | "google" | "openai";
+
+const DEFAULT_GOOGLE_MODEL = "gemini-2.5-flash";
 const DEFAULT_MAX_ATTEMPTS = 3;
 const DEFAULT_BACKOFF_BASE_MS = 500;
 const DEFAULT_BACKOFF_MAX_MS = 5_000;
@@ -59,19 +66,42 @@ export class GeminiAdapter {
   private readonly logger: WorkerLogger;
   private readonly cache: EncryptedLlmCache;
   private readonly breaker: CircuitBreaker;
-  private readonly client: GoogleGenAI;
+  private readonly googleClient?: GoogleGenAI;
+  private readonly openAiClient?: OpenAI;
   private readonly defaultModel: string;
+  private readonly openAiModel?: string;
   private readonly maxAttempts: number;
   private readonly backoffBaseMs: number;
   private readonly backoffMaxMs: number;
+  private readonly providerMode: ProviderMode;
 
   constructor(options: GeminiAdapterOptions) {
     this.logger = options.logger.child({ system: "gemini-adapter" });
     this.cache = options.cache;
     this.breaker = options.breaker;
-    const apiKey = options.apiKey ?? resolveApiKey(options.env);
-    this.client = options.client ?? new GoogleGenAI({ apiKey });
-    this.defaultModel = options.model ?? DEFAULT_MODEL;
+    const config = resolveGenaiConfig(options.env);
+    this.providerMode = config.mode;
+    this.openAiModel = config.openAiModel;
+    const googleApiKey = options.apiKey ?? config.googleApiKey;
+    if (this.providerMode !== "openai" && googleApiKey) {
+      this.googleClient =
+        options.client ?? new GoogleGenAI({ apiKey: googleApiKey });
+    }
+    if (this.providerMode !== "google" && config.openAi?.apiKey) {
+      this.openAiClient =
+        options.openAiClient ??
+        new OpenAI({
+          apiKey: config.openAi.apiKey,
+          baseURL: config.openAi.baseUrl,
+          defaultHeaders: config.openAi.defaultHeaders,
+        });
+    }
+    if (!this.googleClient && !this.openAiClient) {
+      throw new Error(
+        "Neither Google nor OpenAI-compatible Gemini providers are configured",
+      );
+    }
+    this.defaultModel = options.model ?? DEFAULT_GOOGLE_MODEL;
     const resolvedMaxAttempts = resolvePositiveInteger(
       options.maxAttempts,
       DEFAULT_MAX_ATTEMPTS,
@@ -93,7 +123,7 @@ export class GeminiAdapter {
   }
 
   async generateText(config: GeminiPromptConfig): Promise<GeminiResult> {
-    const model = config.model ?? this.defaultModel;
+    const model = this.resolveRequestedModel(config.model);
     const fingerprint = await hashFingerprint([
       model,
       config.prompt,
@@ -125,6 +155,7 @@ export class GeminiAdapter {
           language: config.language ?? "en",
           promptMetadata: config.metadata ?? {},
           cachedAt: new Date().toISOString(),
+          provider: result.provider,
         },
         ttlSeconds: config.ttlSeconds,
       });
@@ -187,8 +218,90 @@ export class GeminiAdapter {
     config: GeminiPromptConfig,
     fingerprint: string,
   ): Promise<GeminiResult> {
-    const startedAt = Date.now();
+    const prompt = this.buildPromptPayload(config);
+    const googleEnabled = this.googleClient && this.providerMode !== "openai";
+    const openAiEnabled = this.openAiClient && this.providerMode !== "google";
+    let googleError: unknown;
 
+    if (googleEnabled) {
+      try {
+        return await this.invokeGoogleModel(model, config, fingerprint, prompt);
+      } catch (error) {
+        googleError = error;
+        if (!openAiEnabled || !shouldFallbackToOpenAi(error)) {
+          throw error;
+        }
+        this.logger.warn(
+          "Primary Gemini provider unavailable, using fallback",
+          {
+            namespace: config.namespace,
+            model,
+            reason:
+              error instanceof Error
+                ? error.message
+                : typeof error === "string"
+                  ? error
+                  : "unknown_error",
+          },
+        );
+      }
+    }
+
+    if (openAiEnabled) {
+      return await this.invokeOpenAiModel(model, config, fingerprint, prompt);
+    }
+
+    if (googleError) {
+      throw googleError;
+    }
+
+    throw new Error("No Gemini providers are available for this request");
+  }
+
+  private resolveRequestedModel(requestedModel?: string): string {
+    const trimmed = requestedModel?.trim();
+    if (trimmed) {
+      return trimmed;
+    }
+    if (
+      this.providerMode === "openai" ||
+      (!this.googleClient && this.openAiClient)
+    ) {
+      return this.requireOpenAiModel();
+    }
+    return this.defaultModel;
+  }
+
+  private resolveOpenAiModel(requestedModel?: string): string {
+    const candidate = requestedModel?.trim();
+    if (candidate && !candidate.toLowerCase().startsWith("gemini")) {
+      return candidate;
+    }
+    const configured = this.openAiModel?.trim();
+    if (configured && !configured.toLowerCase().startsWith("gemini")) {
+      return configured;
+    }
+    if (configured) {
+      throw new Error(
+        "OpenAI model configured for Gemini fallback must be an OpenAI-compatible model identifier (e.g. gpt-4o-mini), not a Gemini model name.",
+      );
+    }
+    throw new Error(
+      "OPENAI_MODEL must be configured when using the OpenAI-compatible Gemini provider.",
+    );
+  }
+
+  private requireOpenAiModel(): string {
+    const model = this.resolveOpenAiModel(this.openAiModel);
+    if (!model) {
+      throw new Error(
+        "OPENAI_MODEL must be configured when using the OpenAI-compatible Gemini provider.",
+      );
+    }
+    return model;
+  }
+
+  private buildPromptPayload(config: GeminiPromptConfig) {
     // Build enhanced prompt with language instruction
     const language = config.language ?? "en";
     const languageInstruction = this.buildLanguageInstruction(language);
@@ -196,14 +309,28 @@ export class GeminiAdapter {
       ? `${languageInstruction}\n\n${config.prompt}`
       : config.prompt;
 
+    return { language, enhancedPrompt };
+  }
+
+  private async invokeGoogleModel(
+    model: string,
+    config: GeminiPromptConfig,
+    fingerprint: string,
+    prompt: { enhancedPrompt: string; language: string },
+  ): Promise<GeminiResult> {
+    const startedAt = Date.now();
+    if (!this.googleClient) {
+      throw new Error("Google Gemini client is not configured");
+    }
+
     try {
       const response: GenerateContentResponse =
-        await this.client.models.generateContent({
+        await this.googleClient.models.generateContent({
           model,
           contents: [
             {
               role: "user",
-              parts: [{ text: enhancedPrompt }],
+              parts: [{ text: prompt.enhancedPrompt }],
             },
           ],
           ...(config.context && {
@@ -281,7 +408,8 @@ export class GeminiAdapter {
         model,
         durationMs: elapsedMs,
         fingerprint,
-        language,
+        language: prompt.language,
+        provider: "google",
       });
 
       return {
@@ -292,8 +420,10 @@ export class GeminiAdapter {
         metadata: {
           promptMetadata: config.metadata ?? {},
           durationMs: elapsedMs,
-          language,
+          language: prompt.language,
+          provider: "google",
         },
+        provider: "google",
       };
     } catch (error) {
       const errorMessage =
@@ -318,6 +448,81 @@ export class GeminiAdapter {
         retryable: isRetryable,
         cause: error,
       });
+    }
+  }
+
+  private async invokeOpenAiModel(
+    model: string,
+    config: GeminiPromptConfig,
+    fingerprint: string,
+    prompt: { enhancedPrompt: string; language: string },
+  ): Promise<GeminiResult> {
+    const startedAt = Date.now();
+    if (!this.openAiClient) {
+      throw new Error("OpenAI-compatible Gemini client is not configured");
+    }
+
+    try {
+      const targetModel = this.resolveOpenAiModel(config.model ?? model);
+      const response = await this.openAiClient.chat.completions.create({
+        model: targetModel,
+        messages: [
+          ...(config.context
+            ? [{ role: "system" as const, content: config.context }]
+            : []),
+          {
+            role: "user",
+            content: prompt.enhancedPrompt,
+          },
+        ],
+        temperature: config.temperature ?? 0.35,
+        max_tokens: config.maxOutputTokens ?? 768,
+      });
+
+      const text = extractChatCompletionText(response);
+      if (!text) {
+        throw new AiResponseError(
+          "OpenAI-compatible Gemini response did not include text output",
+          {
+            status: 200,
+            retryable: false,
+          },
+        );
+      }
+
+      const elapsedMs = Date.now() - startedAt;
+      this.logger.info("OpenAI-compatible Gemini request completed", {
+        model: targetModel,
+        durationMs: elapsedMs,
+        fingerprint,
+        language: prompt.language,
+        provider: "openai",
+      });
+
+      return {
+        text,
+        cached: false,
+        cacheKey: fingerprint,
+        model: targetModel,
+        metadata: {
+          promptMetadata: config.metadata ?? {},
+          durationMs: elapsedMs,
+          language: prompt.language,
+          provider: "openai",
+          requestedModel: targetModel,
+        },
+        provider: "openai",
+      };
+    } catch (error) {
+      const errorMessage =
+        error instanceof Error ? error.message : String(error);
+      throw new AiTransportError(
+        `OpenAI-compatible Gemini request failed: ${errorMessage}`,
+        {
+          retryable: isRetryableError(error),
+          cause: error,
+        },
+      );
     }
   }
 
@@ -351,26 +556,20 @@ export class GeminiAdapter {
   }
 }
 
-function resolveApiKey(env: Env): string {
-  const record = env as unknown as Record<string, unknown>;
-  const value = record.GEMINI_API_KEY;
-  if (typeof value !== "string" || value.length === 0) {
-    throw new Error("GEMINI_API_KEY must be configured for GeminiAdapter");
-  }
-  return value;
-}
-
 function toGeminiResult(
   hit: LlmCacheReadResult,
   model: string,
   cached: boolean,
 ): GeminiResult {
+  const provider =
+    (hit.metadata?.provider as GeminiProvider | undefined) ?? "google";
   return {
     text: hit.response,
     cached,
     cacheKey: hit.cacheKey,
     model,
     metadata: hit.metadata ?? {},
+    provider,
   };
 }
 
@@ -387,4 +586,53 @@ function resolvePositiveInteger(
 
 function delay(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+function shouldFallbackToOpenAi(error: unknown): boolean {
+  if (error instanceof AiTransportError) {
+    return true;
+  }
+  if (error instanceof Error) {
+    const message = error.message.toLowerCase();
+    if (
+      message.includes("api key") ||
+      message.includes("quota") ||
+      message.includes("unavailable") ||
+      message.includes("timeout")
+    ) {
+      return true;
+    }
+  }
+  return false;
+}
+
+function extractChatCompletionText(
+  response: OpenAI.Chat.Completions.ChatCompletion,
+): string | null {
+  const choice = response.choices?.[0];
+  if (!choice) return null;
+  const content = choice.message?.content;
+  if (typeof content === "string") {
+    return content;
+  }
+  const maybeParts = content as unknown;
+  if (Array.isArray(maybeParts)) {
+    const text = (maybeParts as Array<{ text?: unknown } | string>)
+      .map((part: { text?: unknown } | string) => {
+        if (typeof part === "string") {
+          return part;
+        }
+        if (
+          typeof part === "object" &&
+          "text" in part &&
+          typeof part.text === "string"
+        ) {
+          return part.text as string;
+        }
+        return "";
+      })
+      .join("");
+    return text.trim() ? text : null;
+  }
+  return null;
 }

@@ -45,6 +45,9 @@
   },
   // Configure GEMINI_API_KEY via `wrangler secret put GEMINI_API_KEY`
   "vars": {
-    "ENVIRONMENT": "production"
+    "ENVIRONMENT": "production",
+    "GENAI_PROVIDER_MODE": "auto",
+    "OPENAI_BASE_URL": "https://openrouter.ai/api/v1",
+    "OPENAI_MODEL": "gemini-2.5-flash"
   }
 }

@@ -1,6 +1,7 @@
 import { Buffer } from "node:buffer";
 import { readdir, readFile } from "node:fs/promises";
 import path from "node:path";
+import type { Env } from "@workers/shared/bindings";
 import { hashPassword } from "better-auth/crypto";
 import type { DrizzleD1Database } from "drizzle-orm/d1";
 import { drizzle } from "drizzle-orm/d1";
@@ -8,7 +9,6 @@ import initSqlJs, {
   type Database as SqlJsDatabase,
   type Statement,
 } from "sql.js";
-
 import adminDefaults from "~/lib/auth/admin-defaults.json";
 import * as schema from "~/lib/database/schema";
 

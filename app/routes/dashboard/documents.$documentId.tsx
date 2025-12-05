@@ -785,9 +785,9 @@ function DocumentPreviewPanel({
                 {t.assistantQuickTake}
               </div>
               {insightSummary ? (
-                <p className="mt-2 text-primary/90 leading-relaxed">
-                  {insightSummary}
-                </p>
+                <div className="prose prose-sm mt-2 max-w-none text-primary/90">
+                  <Streamdown>{insightSummary}</Streamdown>
+                </div>
               ) : (
                 <p className="mt-2 text-primary/80">{t.notSummarized}</p>
               )}
@@ -1442,7 +1442,9 @@ function InsightCard({ insight }: { insight: DocumentDetailData["insight"] }) {
         ) : (
           <>
             {insight.summary && (
-              <p className="leading-relaxed">{insight.summary}</p>
+              <div className="prose prose-sm max-w-none">
+                <Streamdown>{insight.summary}</Streamdown>
+              </div>
             )}
             {highlightItems.length ? (
               <ul className="list-disc space-y-1 pl-5 text-muted-foreground text-sm">

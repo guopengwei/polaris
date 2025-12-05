@@ -201,6 +201,7 @@ const WORKER_SECRETS = {
     "GOOGLE_CLIENT_ID",
     "GOOGLE_CLIENT_SECRET",
     "GEMINI_API_KEY",
+    "OPENAI_API_KEY",
     "LLM_CACHE_ENCRYPTION_KEYS",
     "API_AUTH_TOKEN",
     "RESEND_API_KEY",
@@ -213,16 +214,29 @@ const WORKER_SECRETS = {
     "GOOGLE_CLIENT_SECRET",
     "API_AUTH_TOKEN",
   ],
-  "wrangler.doc.jsonc": ["GEMINI_API_KEY"],
-  "wrangler.ai.jsonc": ["GEMINI_API_KEY", "LLM_CACHE_ENCRYPTION_KEYS"],
-  "wrangler.deep-search.jsonc": ["GEMINI_API_KEY"],
-  "wrangler.guideline.jsonc": ["API_AUTH_TOKEN", "GEMINI_API_KEY"],
+  "wrangler.doc.jsonc": [
+    "GEMINI_API_KEY",
+    "OPENAI_API_KEY",
+    "OPENAI_OCR_API_KEY",
+  ],
+  "wrangler.ai.jsonc": [
+    "GEMINI_API_KEY",
+    "OPENAI_API_KEY",
+    "LLM_CACHE_ENCRYPTION_KEYS",
+  ],
+  "wrangler.deep-search.jsonc": ["GEMINI_API_KEY", "OPENAI_API_KEY"],
+  "wrangler.guideline.jsonc": [
+    "API_AUTH_TOKEN",
+    "GEMINI_API_KEY",
+    "OPENAI_API_KEY",
+  ],
   "wrangler.payments.jsonc": ["PAYMENT_PROVIDER_KEY", "PAYMENT_WEBHOOK_SECRET"],
   "wrangler.notifications.jsonc": [
     "BETTER_AUTH_SECRET",
     "GOOGLE_CLIENT_ID",
     "GOOGLE_CLIENT_SECRET",
     "GEMINI_API_KEY",
+    "OPENAI_API_KEY",
     "LLM_CACHE_ENCRYPTION_KEYS",
     "RESEND_API_KEY",
   ],
@@ -238,8 +252,12 @@ const WORKER_SECRETS = {
     "ANALYTICS_API_TOKEN",
     "ALERTS_WEBHOOK_URL",
   ],
-  "wrangler.second-opinion.jsonc": ["API_AUTH_TOKEN", "GEMINI_API_KEY"],
-  "wrangler.trials.jsonc": ["GEMINI_API_KEY"],
+  "wrangler.second-opinion.jsonc": [
+    "API_AUTH_TOKEN",
+    "GEMINI_API_KEY",
+    "OPENAI_API_KEY",
+  ],
+  "wrangler.trials.jsonc": ["GEMINI_API_KEY", "OPENAI_API_KEY"],
 };
 
 async function main() {
