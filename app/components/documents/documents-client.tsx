@@ -366,10 +366,12 @@ function DocumentsTable({
                 <HoverCardTrigger asChild>
                   <button
                     type="button"
-                    className="line-clamp-2 w-full cursor-help text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+                    className="w-full cursor-help text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
                     aria-label={`View summary for ${doc.title ?? "document"}`}
                   >
-                    {doc.insight.summary}
+                    <Streamdown className="line-clamp-2 text-foreground text-xs [&>*:first-child]:mt-0 [&>*:last-child]:mb-0">
+                      {doc.insight.summary}
+                    </Streamdown>
                   </button>
                 </HoverCardTrigger>
                 <HoverCardContent className="w-80 sm:w-96">
@@ -481,7 +483,9 @@ function DocumentsTable({
             <p className="mb-1 text-muted-foreground text-xs">
               {listStrings?.table?.aiInsight ?? "AI Insight"}
             </p>
-            <p className="line-clamp-3 text-sm">{doc.insight.summary}</p>
+            <Streamdown className="prose prose-sm line-clamp-3 max-w-none text-foreground text-sm [&>*:first-child]:mt-0 [&>*:last-child]:mb-0">
+              {doc.insight.summary}
+            </Streamdown>
           </div>
         )}
         <div className="mt-3 flex gap-2">

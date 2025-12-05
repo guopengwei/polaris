@@ -162,7 +162,7 @@ export type GuidelineAnalysisPayload = {
   executiveSummary: string;
 };
 
-export const MODEL_NAME = "gemini-3-pro-preview";
+export const MODEL_NAME = "gemini-2.5-pro";
 export const MAX_GUIDELINE_CONTENT_CHARS = 20_000;
 
 export function createGeminiClient(context: GuidelineRouteContext) {

@@ -47,6 +47,8 @@
     ]
   },
   "vars": {
-    "ENVIRONMENT": "production"
+    "ENVIRONMENT": "production",
+    "GENAI_PROVIDER_MODE": "auto",
+    "OPENAI_BASE_URL": "https://openrouter.ai/api/v1"
   }
 }

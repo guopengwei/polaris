@@ -49,6 +49,7 @@ To update environment variables:
 
 ## 5. Gemini & LLM Cache Secrets
 - `GEMINI_API_KEY` and `LLM_CACHE_ENCRYPTION_KEYS` are required for the Phase 4 AI pipeline. Both live in the manifest under `secrets`.
+- `OPENAI_API_KEY` allows the workers to fall back to the OpenAI-compatible Gemini endpoint when Google AI Studio is degraded. Pair it with `OPENAI_BASE_URL` (defaults to `https://openrouter.ai/api/v1`) if your proxy runs elsewhere.
 - Generate a fresh 32-byte key for each cache envelope version (base64 encoded). Update `LLM_CACHE_ENCRYPTION_KEYS` with `vX:key` entries and bump `LLM_CACHE_ACTIVE_KEY_VERSION` when rotating.
 - Run `pnpm vitest run tests/llm-cache.test.ts` after changing keys to confirm the cache can decrypt legacy payloads.
 - The Gemini adapter falls back to cached responses; keep `LLM_CACHE_DEFAULT_TTL_SECONDS` aligned with product requirements (default 24h).

@@ -2,7 +2,8 @@ import { GeminiAdapter } from "@workers/ai/adapters/gemini";
 import { CircuitBreaker } from "@workers/shared/circuit-breaker";
 import { EncryptedLlmCache } from "@workers/shared/llm-cache";
 import { createLogger } from "@workers/shared/logger";
-import { afterEach, describe, expect, it } from "vitest";
+import type OpenAI from "openai";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { createTestContext } from "./utils/test-env";
 
@@ -108,5 +109,58 @@ describe("GeminiAdapter", () => {
     });
 
     expect(adapter).toBeInstanceOf(GeminiAdapter);
+  });
+
+  it("falls back to the OpenAI-compatible provider when Google Gemini is unavailable", async () => {
+    const context = await createTestContext({ seed: false });
+    contexts.push(context);
+    const cache = await EncryptedLlmCache.fromEnv(context.env);
+    const breaker = new CircuitBreaker({
+      failureThreshold: 3,
+      successThreshold: 1,
+    });
+    const logger = createLogger("test-ai");
+
+    const env = {
+      ...context.env,
+      GEMINI_API_KEY: "",
+      GENAI_PROVIDER_MODE: "openai",
+      OPENAI_API_KEY: "openai-key",
+      OPENAI_BASE_URL: "https://example.com/v1",
+      OPENAI_MODEL: "gpt-4o-mini",
+    } as unknown as typeof context.env;
+
+    const createResponse = vi.fn().mockResolvedValue({
+      choices: [
+        {
+          message: { role: "assistant", content: "fallback response" },
+        },
+      ],
+      model: "gemini-2.5-flash",
+    });
+
+    const adapter = new GeminiAdapter({
+      env,
+      cache,
+      breaker,
+      logger,
+      openAiClient: {
+        chat: {
+          completions: {
+            create: createResponse,
+          },
+        },
+      } as unknown as OpenAI,
+    });
+
+    const result = await adapter.generateText({
+      namespace: "pipeline",
+      prompt: "Summarize findings",
+      metadata: { taskId: "fallback-test" },
+    });
+
+    expect(result.text).toBe("fallback response");
+    expect(result.provider).toBe("openai");
+    expect(createResponse).toHaveBeenCalledTimes(1);
   });
 });

@@ -2,6 +2,7 @@ import {
   GeminiExtractionError,
   generateGeminiMarkdown,
 } from "@workers/doc/gemini";
+import { resolveGenaiConfig } from "@workers/lib/genai/config";
 import {
   createWorkerContext,
   type WorkerContext,
@@ -430,9 +431,9 @@ async function ingestDocumentContent(
       code: "unsupported_document_type",
     });
   }
-  const apiKey = env.GEMINI_API_KEY;
-  if (!apiKey) {
-    throw new HttpError(503, "Gemini API key is not configured", {
+  const genaiConfig = resolveGenaiConfig(env);
+  if (!genaiConfig.googleApiKey && !genaiConfig.openAi) {
+    throw new HttpError(503, "Gemini providers are not configured", {
       code: "gemini_api_key_missing",
       expose: false,
     });
@@ -440,12 +441,25 @@ async function ingestDocumentContent(
   const mimeType = normaliseContentType(message.contentType);
   try {
     const gemini = await generateGeminiMarkdown({
-      apiKey,
       buffer,
       documentTitle,
       mimeType,
       ingestStrategy: strategy,
       logger,
+      providerMode: genaiConfig.mode,
+      google: genaiConfig.googleApiKey
+        ? { apiKey: genaiConfig.googleApiKey }
+        : undefined,
+      openAi: genaiConfig.openAi
+        ? {
+            apiKey: genaiConfig.openAi.apiKey,
+            baseUrl: genaiConfig.openAi.baseUrl,
+            model: genaiConfig.openAiModel,
+            defaultHeaders: genaiConfig.openAi.defaultHeaders,
+            ocrEndpoint: genaiConfig.openAi.ocrEndpoint,
+            ocrApiKey: genaiConfig.openAi.ocrApiKey,
+          }
+        : undefined,
     });
     const markdown = gemini.markdown?.trim() ?? "";
     const chunkManifest = markdown
