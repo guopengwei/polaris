@@ -1,10 +1,11 @@
-import { eq } from "drizzle-orm";
+import { desc, eq } from "drizzle-orm";
 import type { DrizzleD1Database } from "drizzle-orm/d1";
-
+import { getBiomarkerReferenceRange } from "~/lib/clinical/biomarkers";
 import type * as schema from "~/lib/database/schema";
 import {
   biomarkerResults,
   documentEntities,
+  documentProcessingJobs,
   timelineEvents,
 } from "~/lib/database/schema";
 import type { StructuredExtractionResult } from "~/lib/documents/structured-extraction";
@@ -48,6 +49,25 @@ export async function persistStructuredData({
   structured,
   logger,
 }: PersistStructuredDataOptions) {
+  const [latestJob] = await db
+    .select({
+      id: documentProcessingJobs.id,
+      queuedAt: documentProcessingJobs.queuedAt,
+    })
+    .from(documentProcessingJobs)
+    .where(eq(documentProcessingJobs.documentId, documentId))
+    .orderBy(desc(documentProcessingJobs.queuedAt))
+    .limit(1);
+
+  if (latestJob?.id && latestJob.id !== jobId) {
+    logger?.info?.("Skipping structured persistence for stale job", {
+      documentId,
+      jobId,
+      latestJobId: latestJob.id,
+    });
+    return;
+  }
+
   const now = new Date();
   const metadata = JSON.stringify({ source: "structured_extraction" });
 
@@ -71,15 +91,37 @@ export async function persistStructuredData({
   const biomarkerRows =
     structured.biomarkers.length > 0
       ? structured.biomarkers.map((biomarker) => {
+          const range = getBiomarkerReferenceRange(biomarker.name);
+          const referenceMin = range?.min ?? null;
+          const referenceMax = range?.max ?? null;
+          let isFlagged = false;
+          if (
+            biomarker.type === "numeric" &&
+            referenceMin != null &&
+            referenceMax != null
+          ) {
+            isFlagged =
+              biomarker.value < referenceMin || biomarker.value > referenceMax;
+          }
+          if (biomarker.type === "qualitative") {
+            const value = biomarker.value.toLowerCase();
+            const negativePhrase =
+              /(not\s+detected|no\s+mutation|negative\b|wild[-\s]?type|absent)/i;
+            const positiveSignal =
+              /(positive|detected|mutation|mutated|amplified|fusion|overexpress)/i;
+            if (!negativePhrase.test(value) && positiveSignal.test(value)) {
+              isFlagged = true;
+            }
+          }
           const base = {
             id: crypto.randomUUID(),
             patientId,
             documentId,
             sourceJobId: jobId,
             biomarker: biomarker.name,
-            referenceMin: null,
-            referenceMax: null,
-            isFlagged: false,
+            referenceMin,
+            referenceMax,
+            isFlagged,
             observedAt: biomarker.observedAt,
             createdAt: now,
             updatedAt: now,
@@ -128,6 +170,19 @@ export async function persistStructuredData({
     createdAt: now,
     updatedAt: now,
   }));
+
+  const hasStructuredRows =
+    timelineRows.length > 0 ||
+    biomarkerRows.length > 0 ||
+    entityRows.length > 0;
+
+  if (!hasStructuredRows) {
+    logger?.info?.("Skipping structured persistence (no structured rows)", {
+      documentId,
+      jobId,
+    });
+    return;
+  }
 
   const persistRows = async (client: Pick<PolarisDb, "delete" | "insert">) => {
     await client
@@ -218,6 +273,18 @@ export async function persistStructuredData({
   };
 
   const runWithTransaction = async () => {
+    const latestStillCurrent = await isLatestJobForDocument(
+      db,
+      documentId,
+      jobId,
+    );
+    if (!latestStillCurrent) {
+      logger?.info?.("Skipping structured persistence for stale job", {
+        documentId,
+        jobId,
+      });
+      return;
+    }
     await db.transaction(async (tx) => {
       await persistRows(tx);
     });
@@ -234,7 +301,36 @@ export async function persistStructuredData({
           jobId,
         },
       );
-      await persistRows(db);
+      const latestStillCurrent = await isLatestJobForDocument(
+        db,
+        documentId,
+        jobId,
+      );
+      if (!latestStillCurrent) {
+        logger?.info?.("Skipping non-transactional persistence for stale job", {
+          documentId,
+          jobId,
+        });
+        return;
+      }
+      const snapshot = await captureExistingRows(db, documentId);
+      try {
+        await persistRows(db);
+      } catch (fallbackError) {
+        logger?.error?.(
+          "Structured persistence failed without transaction; restoring previous state",
+          {
+            documentId,
+            jobId,
+            error:
+              fallbackError instanceof Error
+                ? fallbackError.message
+                : String(fallbackError),
+          },
+        );
+        await restoreExistingRows(db, documentId, snapshot, logger);
+        throw fallbackError;
+      }
     } else {
       throw error;
     }
@@ -271,4 +367,97 @@ function describeCause(error: Error): string | undefined {
     return error.cause;
   }
   return undefined;
+}
+
+async function isLatestJobForDocument(
+  db: PolarisDb,
+  documentId: string,
+  jobId: string,
+): Promise<boolean> {
+  const [latestJob] = await db
+    .select({
+      id: documentProcessingJobs.id,
+      queuedAt: documentProcessingJobs.queuedAt,
+    })
+    .from(documentProcessingJobs)
+    .where(eq(documentProcessingJobs.documentId, documentId))
+    .orderBy(desc(documentProcessingJobs.queuedAt))
+    .limit(1);
+  return !latestJob?.id || latestJob.id === jobId;
+}
+
+type ExistingStructuredSnapshot = {
+  timeline: (typeof timelineEvents.$inferSelect)[];
+  biomarkers: (typeof biomarkerResults.$inferSelect)[];
+  entities: (typeof documentEntities.$inferSelect)[];
+};
+
+async function captureExistingRows(
+  db: PolarisDb,
+  documentId: string,
+): Promise<ExistingStructuredSnapshot> {
+  const [timeline, biomarkers, entities] = await Promise.all([
+    db.query.timelineEvents.findMany({
+      where: eq(timelineEvents.documentId, documentId),
+    }),
+    db.query.biomarkerResults.findMany({
+      where: eq(biomarkerResults.documentId, documentId),
+    }),
+    db.query.documentEntities.findMany({
+      where: eq(documentEntities.documentId, documentId),
+    }),
+  ]);
+  return { timeline, biomarkers, entities };
+}
+
+async function restoreExistingRows(
+  db: PolarisDb,
+  documentId: string,
+  snapshot: ExistingStructuredSnapshot,
+  logger?: PersistLogger,
+) {
+  await db
+    .delete(timelineEvents)
+    .where(eq(timelineEvents.documentId, documentId));
+  await db
+    .delete(biomarkerResults)
+    .where(eq(biomarkerResults.documentId, documentId));
+  await db
+    .delete(documentEntities)
+    .where(eq(documentEntities.documentId, documentId));
+
+  if (snapshot.timeline.length > 0) {
+    await db.insert(timelineEvents).values(snapshot.timeline);
+  }
+
+  if (snapshot.biomarkers.length > 0) {
+    const BATCH_SIZE = 2;
+    for (
+      let offset = 0;
+      offset < snapshot.biomarkers.length;
+      offset += BATCH_SIZE
+    ) {
+      const chunk = snapshot.biomarkers.slice(offset, offset + BATCH_SIZE);
+      await db.insert(biomarkerResults).values(chunk);
+    }
+  }
+
+  if (snapshot.entities.length > 0) {
+    const BATCH_SIZE = 8;
+    for (
+      let offset = 0;
+      offset < snapshot.entities.length;
+      offset += BATCH_SIZE
+    ) {
+      const chunk = snapshot.entities.slice(offset, offset + BATCH_SIZE);
+      await db.insert(documentEntities).values(chunk);
+    }
+  }
+
+  logger?.info?.("Restored previous structured rows after failed persistence", {
+    documentId,
+    timelineRestored: snapshot.timeline.length,
+    biomarkersRestored: snapshot.biomarkers.length,
+    entitiesRestored: snapshot.entities.length,
+  });
 }

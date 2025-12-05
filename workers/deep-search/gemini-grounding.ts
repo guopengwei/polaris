@@ -204,7 +204,7 @@ export async function generateDeepSearchReport(
     config: {
       temperature: 0.35,
       topP: 0.95,
-      maxOutputTokens: 128000,
+      maxOutputTokens: 64000,
     },
   });
   const text = getResponseText(response);

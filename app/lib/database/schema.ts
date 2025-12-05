@@ -515,6 +515,8 @@ export const documentProcessingJobs = sqliteTable(
         "gemini_extraction",
         "structured_extraction",
         "entity_persistence",
+        "structured_skipped",
+        "superseded",
         "completed",
       ],
     }).default("queued"),

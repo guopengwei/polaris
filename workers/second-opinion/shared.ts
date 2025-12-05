@@ -602,7 +602,7 @@ Generate your second opinion now, following the 5-step reasoning framework above
     contents: [{ role: "user", parts: [{ text: prompt }] }],
     config: {
       temperature: 0.2,
-      maxOutputTokens: 128000,
+      maxOutputTokens: 64000,
       responseMimeType: "application/json",
     },
   });

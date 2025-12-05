@@ -212,6 +212,24 @@ function getErrorCauseMessage(error: unknown): string | undefined {
   return undefined;
 }
 
+async function isLatestJobForDocument(
+  db: ReturnType<typeof getWorkerDb>,
+  documentId: string,
+  jobId: string,
+): Promise<boolean> {
+  const [latestJob] = await db
+    .select({
+      id: documentProcessingJobs.id,
+      queuedAt: documentProcessingJobs.queuedAt,
+    })
+    .from(documentProcessingJobs)
+    .where(eq(documentProcessingJobs.documentId, documentId))
+    .orderBy(desc(documentProcessingJobs.queuedAt))
+    .limit(1);
+
+  return !latestJob?.id || latestJob.id === jobId;
+}
+
 async function computeSha256Hex(
   data: ArrayBuffer | Uint8Array,
 ): Promise<string> {
@@ -534,6 +552,13 @@ async function markJobFailure(
 ) {
   const db = getWorkerDb(env);
   const now = new Date();
+
+  const isLatest = await isLatestJobForDocument(
+    db,
+    message.documentId,
+    message.jobId,
+  );
+
   await db
     .update(documentProcessingJobs)
     .set({
@@ -542,10 +567,14 @@ async function markJobFailure(
       updatedAt: now,
     })
     .where(eq(documentProcessingJobs.id, message.jobId));
-  await db
-    .update(documents)
-    .set({ status: "failed", updatedAt: now })
-    .where(eq(documents.id, message.documentId));
+
+  // Avoid clobbering document status if a newer job is active/completed.
+  if (isLatest) {
+    await db
+      .update(documents)
+      .set({ status: "failed", updatedAt: now })
+      .where(eq(documents.id, message.documentId));
+  }
 }
 
 async function markJobNeedsManualReview(
@@ -555,6 +584,13 @@ async function markJobNeedsManualReview(
 ) {
   const db = getWorkerDb(env);
   const now = new Date();
+
+  const isLatest = await isLatestJobForDocument(
+    db,
+    message.documentId,
+    message.jobId,
+  );
+
   await db
     .update(documentProcessingJobs)
     .set({
@@ -563,10 +599,36 @@ async function markJobNeedsManualReview(
       updatedAt: now,
     })
     .where(eq(documentProcessingJobs.id, message.jobId));
+
+  if (isLatest) {
+    await db
+      .update(documents)
+      .set({ status: "manual_review", updatedAt: now })
+      .where(eq(documents.id, message.documentId));
+  }
+}
+
+async function markJobSuperseded(
+  env: DocumentWorkerEnv,
+  message: DocumentQueueMessage,
+  newerJobId: string,
+) {
+  const db = getWorkerDb(env);
+  const now = new Date();
   await db
     .update(documents)
-    .set({ status: "manual_review", updatedAt: now })
+    .set({ status: "pending", updatedAt: now })
     .where(eq(documents.id, message.documentId));
+  await db
+    .update(documentProcessingJobs)
+    .set({
+      status: "completed",
+      currentStage: "superseded",
+      lastError: `Superseded by job ${newerJobId}`,
+      completedAt: now,
+      updatedAt: now,
+    })
+    .where(eq(documentProcessingJobs.id, message.jobId));
 }
 
 async function upsertDocumentInsight(
@@ -578,6 +640,39 @@ async function upsertDocumentInsight(
 ): Promise<InsertDocumentInsight> {
   const db = getWorkerDb(env);
   const now = new Date();
+
+  const isLatest = await isLatestJobForDocument(
+    db,
+    message.documentId,
+    message.jobId,
+  );
+  if (!isLatest) {
+    // Avoid overwriting fresher insights when a stale job finishes later.
+    console.warn("Skipping insight upsert for stale job", {
+      documentId: message.documentId,
+      jobId: message.jobId,
+    });
+    return {
+      jobId: message.jobId,
+      documentId: message.documentId,
+      patientId: message.patientId,
+      summary: ingestion.summary,
+      highlights: null,
+      extractedText: ingestion.extractedText,
+      markdown: ingestion.markdown,
+      extractionMethod: ingestion.extractionMethod,
+      extractionMetadata: ingestion.extractionMetadata
+        ? JSON.stringify(ingestion.extractionMetadata)
+        : null,
+      insightMetadata: JSON.stringify({ skipped: "stale_job" }),
+      tokenCount: ingestion.tokenCount,
+      reviewedAt: null,
+      reviewedBy: null,
+      createdAt: now,
+      updatedAt: now,
+    };
+  }
+
   const insightMetadata: Record<string, unknown> = {
     checksum: message.checksum,
     storageKey: message.storageKey,
@@ -645,14 +740,22 @@ async function completeJob(
   env: DocumentWorkerEnv,
   message: DocumentQueueMessage,
   attempts: number,
+  isLatestForDocument?: boolean,
 ) {
   const db = getWorkerDb(env);
   const now = new Date();
 
-  await db
-    .update(documents)
-    .set({ status: "ready", updatedAt: now })
-    .where(eq(documents.id, message.documentId));
+  const isLatest =
+    typeof isLatestForDocument === "boolean"
+      ? isLatestForDocument
+      : await isLatestJobForDocument(db, message.documentId, message.jobId);
+
+  if (isLatest) {
+    await db
+      .update(documents)
+      .set({ status: "ready", updatedAt: now })
+      .where(eq(documents.id, message.documentId));
+  }
 
   await db
     .update(documentProcessingJobs)
@@ -689,10 +792,34 @@ async function enqueueAiFollowUp(
   const taskPriority: "background" | "interactive" =
     ingestPriority === "high" ? "interactive" : "background";
 
-  const idempotencyKey = `doc:${message.documentId}`;
+  const idempotencyKey = `doc:${message.documentId}:${message.jobId}`;
+
+  const [existingTask] = await db
+    .select({
+      id: aiTasks.id,
+      status: aiTasks.status,
+    })
+    .from(aiTasks)
+    .where(eq(aiTasks.idempotencyKey, idempotencyKey))
+    .limit(1);
+
+  if (
+    existingTask?.status === "processing" ||
+    existingTask?.status === "completed"
+  ) {
+    logger.info(
+      "Skipping AI follow-up enqueue (task already active/completed)",
+      {
+        taskId: existingTask.id,
+        documentId: message.documentId,
+        jobId: message.jobId,
+      },
+    );
+    return;
+  }
 
   const task: InsertAiTask = {
-    id: taskId,
+    id: existingTask?.id ?? taskId,
     patientId: message.patientId,
     taskType: "document_summary",
     status: "queued",
@@ -716,14 +843,28 @@ async function enqueueAiFollowUp(
     completedAt: null,
   };
 
-  await db.insert(aiTasks).values(task).onConflictDoNothing();
+  await db
+    .insert(aiTasks)
+    .values(task)
+    .onConflictDoUpdate({
+      target: [aiTasks.idempotencyKey],
+      set: {
+        patientId: task.patientId,
+        taskType: task.taskType,
+        status: "queued",
+        priority: taskPriority,
+        attempts: 0,
+        lastError: null,
+        payload: task.payload,
+        traceId: task.traceId,
+        queuedAt: now,
+        startedAt: null,
+        completedAt: null,
+        updatedAt: now,
+      },
+    });
 
-  const [existing] = await db
-    .select({ id: aiTasks.id })
-    .from(aiTasks)
-    .where(eq(aiTasks.idempotencyKey, idempotencyKey))
-    .limit(1);
-  const resolvedTaskId = existing?.id ?? taskId;
+  const resolvedTaskId = existingTask?.id ?? taskId;
 
   const aiMessage = createAiQueueMessage({
     taskId: resolvedTaskId,
@@ -840,6 +981,25 @@ async function processDocumentMessage(
       });
     }
 
+    const [latestJob] = await db
+      .select({
+        id: documentProcessingJobs.id,
+        queuedAt: documentProcessingJobs.queuedAt,
+      })
+      .from(documentProcessingJobs)
+      .where(eq(documentProcessingJobs.documentId, message.documentId))
+      .orderBy(desc(documentProcessingJobs.queuedAt))
+      .limit(1);
+    if (latestJob?.id && latestJob.id !== message.jobId) {
+      jobLogger.warn("Skipping stale ingestion job in favor of newer job", {
+        latestJobId: latestJob.id,
+        thisJobId: message.jobId,
+        documentId: message.documentId,
+      });
+      await markJobSuperseded(env, message, latestJob.id);
+      return;
+    }
+
     const ingestionStartedAt = Date.now();
     const ingestion = await ingestDocumentContent(
       env,
@@ -870,36 +1030,51 @@ async function processDocumentMessage(
           .where(eq(documentProcessingJobs.id, message.jobId));
 
         try {
-          // Update to structured extraction stage
-          await db
-            .update(documentProcessingJobs)
-            .set({
-              currentStage: "structured_extraction",
-              updatedAt: new Date(),
-            })
-            .where(eq(documentProcessingJobs.id, message.jobId));
+          if (!apiKey) {
+            await db
+              .update(documentProcessingJobs)
+              .set({
+                currentStage: "structured_skipped",
+                updatedAt: new Date(),
+                lastError:
+                  "Structured extraction skipped: no Gemini API key configured",
+              })
+              .where(eq(documentProcessingJobs.id, message.jobId));
+            jobLogger.info(
+              "Skipping structured extraction (Gemini API key missing)",
+            );
+          } else {
+            // Update to structured extraction stage
+            await db
+              .update(documentProcessingJobs)
+              .set({
+                currentStage: "structured_extraction",
+                updatedAt: new Date(),
+              })
+              .where(eq(documentProcessingJobs.id, message.jobId));
 
-          structured = await extractStructuredInsightsWithRetry(
-            {
-              apiKey,
-              documentTitle: document.title ?? null,
-              documentText: structuredInput,
-              language: message.language,
-            },
-            jobLogger,
-            {
-              attempts: resolveStructuredExtractionAttempts(env),
-              baseDelay: resolveStructuredBackoffBase(env),
-              maxDelay: resolveStructuredBackoffMax(env),
-            },
-          );
-          jobLogger.info("Structured insights extracted", {
-            diagnoses: structured.entities.diagnoses.length,
-            treatments: structured.entities.treatments.length,
-            medications: structured.entities.medications.length,
-            biomarkers: structured.biomarkers.length,
-            timelineEvents: structured.timelineEvents.length,
-          });
+            structured = await extractStructuredInsightsWithRetry(
+              {
+                apiKey,
+                documentTitle: document.title ?? null,
+                documentText: structuredInput,
+                language: message.language,
+              },
+              jobLogger,
+              {
+                attempts: resolveStructuredExtractionAttempts(env),
+                baseDelay: resolveStructuredBackoffBase(env),
+                maxDelay: resolveStructuredBackoffMax(env),
+              },
+            );
+            jobLogger.info("Structured insights extracted", {
+              diagnoses: structured.entities.diagnoses.length,
+              treatments: structured.entities.treatments.length,
+              medications: structured.entities.medications.length,
+              biomarkers: structured.biomarkers.length,
+              timelineEvents: structured.timelineEvents.length,
+            });
+          }
         } catch (error) {
           const failure =
             error instanceof Error ? error : new Error(String(error));
@@ -965,11 +1140,29 @@ async function processDocumentMessage(
       }
     }
 
-    await completeJob(env, message, job?.attempts ?? 1);
-    if (ingestion.chunkManifest.length > 0) {
-      await enqueueAiFollowUp(env, message, ingestion.chunkManifest, jobLogger);
+    const isLatest = await isLatestJobForDocument(
+      db,
+      message.documentId,
+      message.jobId,
+    );
+
+    await completeJob(env, message, job?.attempts ?? 1, isLatest);
+    if (isLatest) {
+      if (ingestion.chunkManifest.length > 0) {
+        await enqueueAiFollowUp(
+          env,
+          message,
+          ingestion.chunkManifest,
+          jobLogger,
+        );
+      } else {
+        jobLogger.info("Skipping AI follow-up due to empty chunk manifest");
+      }
     } else {
-      jobLogger.info("Skipping AI follow-up due to empty chunk manifest");
+      jobLogger.info("Skipping AI follow-up for stale job", {
+        documentId: message.documentId,
+        jobId: message.jobId,
+      });
     }
 
     // Patient context snapshot is now built on-demand by LLM services

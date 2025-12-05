@@ -16,7 +16,7 @@ import {
   assertAiQueueMessage,
 } from "@workers/shared/queues";
 import { type RouteContext, Router } from "@workers/shared/router";
-import { and, eq, inArray, sql } from "drizzle-orm";
+import { and, desc, eq, inArray, sql } from "drizzle-orm";
 import {
   aiTaskOutputs,
   aiTasks,
@@ -163,11 +163,15 @@ async function loadDocumentContext(
       updatedAt: documentInsights.updatedAt,
     })
     .from(documentInsights)
-    .where(inArray(documentInsights.documentId, documentIds as string[]));
+    .where(inArray(documentInsights.documentId, documentIds as string[]))
+    .orderBy(desc(documentInsights.updatedAt));
 
-  const insightByDocument = new Map(
-    insights.map((record) => [record.documentId, record]),
-  );
+  const insightByDocument = new Map<string, (typeof insights)[number]>();
+  for (const record of insights) {
+    if (!insightByDocument.has(record.documentId)) {
+      insightByDocument.set(record.documentId, record);
+    }
+  }
 
   const orderedDocs = [...docs].sort((a, b) => {
     const aIndex = documentIds.indexOf(a.id);

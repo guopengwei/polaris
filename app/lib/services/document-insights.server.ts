@@ -59,6 +59,7 @@ export async function updateDocumentMarkdown({
 
   const insight = await db.query.documentInsights.findFirst({
     where: eq(documentInsights.documentId, documentId),
+    orderBy: (row, { desc: orderDesc }) => [orderDesc(row.updatedAt)],
   });
 
   if (!insight) {
@@ -67,6 +68,15 @@ export async function updateDocumentMarkdown({
       409,
     );
   }
+
+  const structured = await rebuildStructuredDataFromManualReview({
+    documentId,
+    patientId,
+    jobId: insight.jobId,
+    markdown: trimmedMarkdown,
+    documentTitle: document.title ?? null,
+    language: document.language ?? "en",
+  });
 
   const chunkManifest = await createChunkManifest(documentId, trimmedMarkdown);
   const tokenCount = chunkManifest.reduce(
@@ -108,21 +118,12 @@ export async function updateDocumentMarkdown({
       tokenCount,
       insightMetadata: JSON.stringify(updatedMetadata),
       extractionMetadata: JSON.stringify(updatedExtraction),
-      extractionMethod: "manual_review",
+      extractionMethod: structured ? "manual_review" : insight.extractionMethod,
       reviewedAt: now,
       reviewedBy: actorId,
       updatedAt: now,
     })
     .where(eq(documentInsights.jobId, insight.jobId));
-
-  await rebuildStructuredDataFromManualReview({
-    documentId,
-    patientId,
-    jobId: insight.jobId,
-    markdown: trimmedMarkdown,
-    documentTitle: document.title ?? null,
-    language: document.language ?? "en",
-  });
 
   await finalizeManualReview({
     documentId,
@@ -157,6 +158,16 @@ async function rebuildStructuredDataFromManualReview({
   language: string;
 }) {
   const apiKey = env.GEMINI_API_KEY;
+  if (!apiKey) {
+    console.warn(
+      "Skipping structured extraction during manual review (Gemini API key missing)",
+      {
+        documentId,
+        jobId,
+      },
+    );
+    return null;
+  }
   let structured: Awaited<ReturnType<typeof extractStructuredInsights>> | null =
     null;
   try {
@@ -177,7 +188,7 @@ async function rebuildStructuredDataFromManualReview({
   }
 
   if (!structured) {
-    return;
+    return null;
   }
 
   try {
@@ -202,6 +213,8 @@ async function rebuildStructuredDataFromManualReview({
     }
     throw error;
   }
+
+  return structured;
 }
 
 async function finalizeManualReview({
