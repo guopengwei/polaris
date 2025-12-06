@@ -151,6 +151,7 @@ Rules:
 - Biomarkers can be numeric (blood markers), IHC (protein expression), or genetic (mutations/variants).
 - For numeric biomarkers, provide a 'value'.
 - For IHC/genetic biomarkers, provide a 'qualitativeValue' with the finding (e.g., "Positive", "Mutated", "Not Detected").
+- Standardize biomarker names: use the canonical analyte name only (no specimen/method qualifiers like "serum", "plasma", "whole blood", "IHC") and prefer common tumor marker spellings (e.g., "CA 19-9", "CA 125", "CEA", "PSA", "LDH", "AFP", "BETA-HCG").
 - Examples:
   - Numeric: {"name": "CA 19-9", "value": 45.2, "unit": "U/mL", "date": "2025-01-15"}
   - IHC: {"name": "PD-L1", "qualitativeValue": "Positive (10%)", "date": "2025-01-15"}

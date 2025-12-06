@@ -1,5 +1,7 @@
 import { format, parseISO } from "date-fns";
 
+import { normalizeBiomarkerName } from "~/lib/clinical/biomarkers";
+
 import type {
   PatientBiomarkerReading,
   PatientSelfReport,
@@ -27,16 +29,25 @@ export type SelfReportSummary = {
 export function composeBiomarkerSummary(
   readings: PatientBiomarkerReading[],
 ): BiomarkerSummary {
-  const numericReadings = readings.filter(
+  const normalisedReadings = readings.map((reading) => ({
+    ...reading,
+    normalizedBiomarker: normalizeBiomarkerName(reading.biomarker),
+  }));
+
+  const numericReadings = normalisedReadings.filter(
     (r) => r.resultType === "numeric" && r.value !== null,
-  ) as (PatientBiomarkerReading & { value: number })[];
+  ) as (PatientBiomarkerReading & {
+    value: number;
+    normalizedBiomarker: string;
+  })[];
 
   const sortedDesc = numericReadings
     .slice()
     .sort((a, b) => (a.observedAt < b.observedAt ? 1 : -1));
   const latest = sortedDesc[0];
-  const trackedCount = new Set(readings.map((reading) => reading.biomarker))
-    .size;
+  const trackedCount = new Set(
+    normalisedReadings.map((reading) => reading.normalizedBiomarker),
+  ).size;
 
   if (!latest) {
     const summary =
@@ -63,7 +74,7 @@ export function composeBiomarkerSummary(
     const unit = latestFlagged.unit ? ` ${latestFlagged.unit}` : "";
     const summary = `Polaris flagged ${flagged.length} biomarker${
       flagged.length === 1 ? "" : "s"
-    }. ${latestFlagged.biomarker} measured ${latestFlagged.value}${unit}${
+    }. ${latestFlagged.normalizedBiomarker} measured ${latestFlagged.value}${unit}${
       flaggedDate ? ` on ${flaggedDate}` : ""
     }.`;
     return {
@@ -80,7 +91,7 @@ export function composeBiomarkerSummary(
     numericReadings.length === 1
       ? "This biomarker is"
       : `All ${numericReadings.length} numeric biomarkers are`;
-  const summary = `${trackedPrefix} trending within range. Latest ${latest.biomarker} recorded ${latest.value}${unit}${
+  const summary = `${trackedPrefix} trending within range. Latest ${latest.normalizedBiomarker} recorded ${latest.value}${unit}${
     latestDate ? ` on ${latestDate}` : ""
   }.`;
 

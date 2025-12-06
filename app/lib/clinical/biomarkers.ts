@@ -404,6 +404,7 @@ export function normalizeBiomarkerName(name: string): string {
     .replace(/[-_]/g, " ")
     .replace(/\s+/g, " ");
 
+  normalised = stripSpecimenQualifiers(normalised);
   normalised = normalizeCaMarker(normalised)
     .replace(/^CYFRA\s*21[\s-]?1$/, "CYFRA 21-1")
     .replace(/^BETA\s*HCG$/, "BETA-HCG")
@@ -436,6 +437,19 @@ function isGeneticMarker(name: string): boolean {
     return true;
   }
   return false;
+}
+
+function stripSpecimenQualifiers(name: string): string {
+  // Drop trailing specimen/context descriptors so aliases resolve to canonical names.
+  const specimenSuffix =
+    /\s*(?:[,;:/-]|\s)*(?:\(|\[)?(SERUM|PLASMA|WHOLE BLOOD|BLOOD|URINE|CSF|PLEURAL FLUID|ASCITIC FLUID|BODY FLUID|EFFUSION|BAL|BRONCHOALVEOLAR LAVAGE|LAVAGE|TISSUE|BIOPSY|FNA|SYNOVIAL FLUID|SYNOVIAL)(?:\)|\])?\s*$/;
+  let current = name;
+  let next = current.replace(specimenSuffix, "").trim();
+  while (next !== current) {
+    current = next;
+    next = current.replace(specimenSuffix, "").trim();
+  }
+  return current.replace(/[,:;]+$/, "").trim();
 }
 
 function normalizeCaMarker(name: string): string {
