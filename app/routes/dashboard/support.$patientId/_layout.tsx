@@ -11,8 +11,11 @@ import {
   useOutletContext,
 } from "react-router";
 
+import { Badge } from "~/components/ui/badge";
+import { Button } from "~/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "~/components/ui/card";
 import { MobileBackButton } from "~/components/ui/mobile-back-button";
+import { Separator } from "~/components/ui/separator";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "~/components/ui/tabs";
 import { db } from "~/lib/database/db.server";
 import { patientProfiles, user as users } from "~/lib/database/schema";
@@ -131,11 +134,12 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
 
 export default function SupportPatientWorkspaceLayout() {
   const loaderData = useLoaderData<typeof loader>();
-  const { patient, tabs } = loaderData;
+  const { patient, caregiver, tabs } = loaderData;
   const location = useLocation();
   const navigate = useNavigate();
 
   const currentTab = resolveTabFromPath(location.pathname);
+  const displayName = patient.preferredName ?? patient.name;
 
   const handleTabChange = useCallback(
     (nextTab: string) => {
@@ -149,40 +153,117 @@ export default function SupportPatientWorkspaceLayout() {
 
   return (
     <div className="flex flex-col gap-6">
-      <MobileBackButton
-        fallbackPath="/dashboard/support"
-        label="Back to patients"
-      />
+      <div className="flex flex-col gap-4 lg:flex-row lg:items-stretch lg:justify-between">
+        <div className="flex-1 space-y-4">
+          <MobileBackButton
+            fallbackPath="/dashboard/support"
+            label="Back to patients"
+          />
 
-      <Card className="border-border/70 bg-background">
-        <CardHeader className="space-y-1">
-          <CardTitle className="font-semibold text-2xl">
-            {patient.name}
-          </CardTitle>
-          <p className="text-muted-foreground text-sm">
-            Overview of guideline insights, key documents, and open follow-ups.
-          </p>
-        </CardHeader>
-        <CardContent className="text-sm">
-          Need more context? Manage caregivers on{" "}
-          <Link
-            to="/dashboard/caregivers"
-            className="text-primary underline underline-offset-4"
-          >
-            the caregiver page
-          </Link>
-          .
-        </CardContent>
-      </Card>
+          <Card className="border-border/70 bg-background/90 shadow-sm">
+            <CardHeader className="space-y-4">
+              <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
+                <div className="space-y-1">
+                  <CardTitle className="font-semibold text-2xl">
+                    {displayName}
+                  </CardTitle>
+                  <p className="text-muted-foreground text-sm">
+                    Workspace overview and collaboration hub for this patient.
+                  </p>
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  <Badge variant="secondary" className="text-xs">
+                    ID · {patient.id}
+                  </Badge>
+                  {patient.diagnosis ? (
+                    <Badge
+                      variant="outline"
+                      className="max-w-[240px] truncate text-xs"
+                    >
+                      {patient.diagnosis}
+                    </Badge>
+                  ) : null}
+                </div>
+              </div>
+              <div className="grid gap-2 text-sm sm:grid-cols-2 lg:grid-cols-3">
+                <div className="rounded-lg border border-border/60 bg-muted/30 px-3 py-2">
+                  <p className="text-muted-foreground text-xs uppercase">
+                    Preferred name
+                  </p>
+                  <p className="font-medium">
+                    {patient.preferredName ?? "Not set"}
+                  </p>
+                </div>
+                <div className="rounded-lg border border-border/60 bg-muted/30 px-3 py-2">
+                  <p className="text-muted-foreground text-xs uppercase">
+                    Signed in as
+                  </p>
+                  <p className="font-medium">
+                    {caregiver.name ?? "Support Team"}
+                  </p>
+                </div>
+                <div className="rounded-lg border border-border/60 bg-muted/30 px-3 py-2">
+                  <p className="text-muted-foreground text-xs uppercase">
+                    Primary diagnosis
+                  </p>
+                  <p className="font-medium">
+                    {patient.diagnosis ?? "Not captured"}
+                  </p>
+                </div>
+              </div>
+            </CardHeader>
+            <Separator />
+            <CardContent className="flex flex-wrap items-center gap-2 text-sm">
+              <span className="text-muted-foreground">Need more context?</span>
+              <Link
+                to="/dashboard/caregivers"
+                className="text-primary underline underline-offset-4"
+              >
+                Manage caregivers
+              </Link>
+            </CardContent>
+          </Card>
+        </div>
+
+        <Card className="lg:w-[320px]">
+          <CardHeader className="space-y-2">
+            <CardTitle className="text-lg">Workspace shortcuts</CardTitle>
+            <p className="text-muted-foreground text-sm">
+              Jump directly to frequent tabs and tools.
+            </p>
+          </CardHeader>
+          <CardContent className="flex flex-wrap gap-2">
+            <Button asChild size="sm">
+              <Link to={buildTabPath(patient.id, "summary")}>Summary</Link>
+            </Button>
+            <Button asChild size="sm" variant="secondary">
+              <Link to={buildTabPath(patient.id, "documents")}>Documents</Link>
+            </Button>
+            <Button asChild size="sm" variant="secondary">
+              <Link to={buildTabPath(patient.id, "messages")}>Messages</Link>
+            </Button>
+            <Button asChild size="sm" variant="outline">
+              <Link to={buildTabPath(patient.id, "tasks")}>Tasks</Link>
+            </Button>
+            <Button asChild size="sm" variant="outline">
+              <Link to={buildTabPath(patient.id, "guidelines")}>
+                Guidelines
+              </Link>
+            </Button>
+          </CardContent>
+        </Card>
+      </div>
 
       <Tabs value={currentTab} onValueChange={handleTabChange}>
-        <TabsList className="w-full justify-start">
-          {tabs.map((tab) => (
-            <TabsTrigger key={tab} value={tab} className="capitalize">
-              {TAB_LABELS[tab]}
-            </TabsTrigger>
-          ))}
-        </TabsList>
+        <div className="overflow-x-auto">
+          <TabsList className="w-full flex-wrap justify-start gap-2">
+            {tabs.map((tab) => (
+              <TabsTrigger key={tab} value={tab} className="capitalize">
+                {TAB_LABELS[tab]}
+              </TabsTrigger>
+            ))}
+          </TabsList>
+        </div>
         <TabsContent value={currentTab} className="mt-4">
           <Outlet context={context} />
         </TabsContent>
