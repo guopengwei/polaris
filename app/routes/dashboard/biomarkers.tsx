@@ -74,6 +74,7 @@ import {
   getBiomarkerDescription,
   getBiomarkerReferenceRange,
   isTrendableBiomarker,
+  normalizeBiomarkerName,
 } from "~/lib/clinical/biomarkers";
 import { isPatientRole } from "~/lib/constants/roles";
 import { composeBiomarkerSummary } from "~/lib/patient-insights/summaries";
@@ -219,7 +220,19 @@ function BiomarkersView({ readings }: { readings: PatientBiomarkerReading[] }) {
     null;
   const assistant = layoutData?.assistant ?? null;
 
-  const summary = useMemo(() => composeBiomarkerSummary(readings), [readings]);
+  const normalizedReadings = useMemo(
+    () =>
+      readings.map((reading) => ({
+        ...reading,
+        biomarker: normalizeBiomarkerName(reading.biomarker),
+      })),
+    [readings],
+  );
+
+  const summary = useMemo(
+    () => composeBiomarkerSummary(normalizedReadings),
+    [normalizedReadings],
+  );
 
   const meta = useMemo(() => {
     const items: Array<{ label: string; value: string }> = [
@@ -266,7 +279,7 @@ function BiomarkersView({ readings }: { readings: PatientBiomarkerReading[] }) {
         assistantActive={assistant?.active ?? false}
         meta={meta}
       />
-      <BiomarkersTable readings={readings} />
+      <BiomarkersTable readings={normalizedReadings} />
     </div>
   );
 }
@@ -869,10 +882,11 @@ function BiomarkerEntryDialog() {
 function groupByBiomarker(readings: PatientBiomarkerReading[]) {
   return readings.reduce<Record<string, PatientBiomarkerReading[]>>(
     (acc, reading) => {
-      let list = acc[reading.biomarker];
+      const key = normalizeBiomarkerName(reading.biomarker);
+      let list = acc[key];
       if (!list) {
         list = [];
-        acc[reading.biomarker] = list;
+        acc[key] = list;
       }
       list.push(reading);
       return acc;

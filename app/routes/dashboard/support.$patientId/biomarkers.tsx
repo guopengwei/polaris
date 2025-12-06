@@ -57,6 +57,7 @@ import {
 import {
   getBiomarkerDescription,
   isTrendableBiomarker,
+  normalizeBiomarkerName,
 } from "~/lib/clinical/biomarkers";
 import { composeBiomarkerSummary } from "~/lib/patient-insights/summaries";
 import { logWorkspaceView } from "~/lib/services/audit-log.server";
@@ -227,7 +228,19 @@ export default function SupportPatientBiomarkersRoute() {
 }
 
 function BiomarkersView({ readings }: { readings: PatientBiomarkerReading[] }) {
-  const summary = useMemo(() => composeBiomarkerSummary(readings), [readings]);
+  const normalizedReadings = useMemo(
+    () =>
+      readings.map((reading) => ({
+        ...reading,
+        biomarker: normalizeBiomarkerName(reading.biomarker),
+      })),
+    [readings],
+  );
+
+  const summary = useMemo(
+    () => composeBiomarkerSummary(normalizedReadings),
+    [normalizedReadings],
+  );
 
   const meta = useMemo(() => {
     return [
@@ -245,7 +258,7 @@ function BiomarkersView({ readings }: { readings: PatientBiomarkerReading[] }) {
     ];
   }, [summary]);
 
-  if (readings.length === 0) {
+  if (normalizedReadings.length === 0) {
     return (
       <div className="text-center text-muted-foreground">
         No biomarker readings found for this patient.
@@ -265,12 +278,12 @@ function BiomarkersView({ readings }: { readings: PatientBiomarkerReading[] }) {
 
       <div className="space-y-3">
         <h3 className="font-semibold text-lg">Recent Readings</h3>
-        <BiomarkerReadingsTable readings={readings.slice(0, 20)} />
+        <BiomarkerReadingsTable readings={normalizedReadings.slice(0, 20)} />
       </div>
 
       <div className="space-y-3">
         <h3 className="font-semibold text-lg">Trends</h3>
-        <BiomarkerTrendsGrid readings={readings} />
+        <BiomarkerTrendsGrid readings={normalizedReadings} />
       </div>
     </div>
   );
@@ -356,9 +369,10 @@ function BiomarkerTrendsGrid({
   const grouped = useMemo(() => {
     const map = new Map<string, PatientBiomarkerReading[]>();
     for (const reading of readings) {
-      const existing = map.get(reading.biomarker) || [];
+      const key = normalizeBiomarkerName(reading.biomarker);
+      const existing = map.get(key) || [];
       existing.push(reading);
-      map.set(reading.biomarker, existing);
+      map.set(key, existing);
     }
     return map;
   }, [readings]);

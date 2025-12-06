@@ -1,5 +1,6 @@
 import { and, desc, eq, gte, inArray, isNull, sql } from "drizzle-orm";
 
+import { normalizeBiomarkerName } from "~/lib/clinical/biomarkers";
 import { db } from "~/lib/database/db.server";
 import {
   assistantSessions,
@@ -719,7 +720,7 @@ function countUpcomingEvents(rows: Array<{ eventDate: string }>) {
 }
 
 function uniqueBiomarkers(rows: Array<{ biomarker: string }>) {
-  return new Set(rows.map((row) => row.biomarker)).size;
+  return new Set(rows.map((row) => normalizeBiomarkerName(row.biomarker))).size;
 }
 
 function calculateStartOfWeek(): string {

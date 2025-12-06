@@ -46,7 +46,7 @@ describe("patient insights summaries", () => {
       const summary = composeBiomarkerSummary(readings);
       expect(summary.tone).toBe("critical");
       expect(summary.flaggedCount).toBe(1);
-      expect(summary.summary).toContain("CA-125");
+      expect(summary.summary).toContain("CA 125");
     });
 
     it("returns an informational tone when values are in range", () => {
