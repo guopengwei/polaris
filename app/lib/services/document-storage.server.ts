@@ -166,6 +166,22 @@ export async function uploadPatientDocument({
   });
   log.info("binary_persisted", { storageKey, sizeBytes: file.size });
 
+  const cleanupBinary = async (reason: string) => {
+    try {
+      await env.R2.delete(storageKey);
+      log.warn("binary_cleaned_up", { storageKey, reason });
+    } catch (cleanupError) {
+      reportWarning("Failed to cleanup orphaned document binary", {
+        storageKey,
+        reason,
+        error:
+          cleanupError instanceof Error
+            ? cleanupError.message
+            : String(cleanupError),
+      });
+    }
+  };
+
   // Use D1 batch API instead of transactions (D1 doesn't support SQL BEGIN/COMMIT)
   try {
     await db.batch([
@@ -226,11 +242,13 @@ export async function uploadPatientDocument({
     ]);
   } catch (error) {
     if (isDuplicateDocumentError(error)) {
+      await cleanupBinary("duplicate_detected");
       throw new DocumentStorageError(
         "This file has already been uploaded. Check your document list.",
         409,
       );
     }
+    await cleanupBinary("db_error");
     throw error;
   }
 
@@ -280,6 +298,7 @@ export async function uploadPatientDocument({
       message: failure.message,
     });
     await markDocumentAsFailed(documentId, jobId, failure.message);
+    await cleanupBinary("queue_enqueue_failed");
     throw new DocumentStorageError(
       "Failed to enqueue document. Please try again shortly.",
       503,

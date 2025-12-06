@@ -171,19 +171,6 @@ export async function persistStructuredData({
     updatedAt: now,
   }));
 
-  const hasStructuredRows =
-    timelineRows.length > 0 ||
-    biomarkerRows.length > 0 ||
-    entityRows.length > 0;
-
-  if (!hasStructuredRows) {
-    logger?.info?.("Skipping structured persistence (no structured rows)", {
-      documentId,
-      jobId,
-    });
-    return;
-  }
-
   const persistRows = async (client: Pick<PolarisDb, "delete" | "insert">) => {
     await client
       .delete(timelineEvents)

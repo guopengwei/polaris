@@ -27,11 +27,30 @@ export function BiomarkerHistoryChart({
   referenceMin,
   referenceMax,
 }: BiomarkerHistoryChartProps) {
+  const numericData = data.filter(
+    (reading) =>
+      typeof reading.value === "number" && Number.isFinite(reading.value),
+  );
+
+  if (numericData.length === 0) {
+    return (
+      <div className="flex h-[300px] items-center justify-center text-muted-foreground text-sm">
+        No numeric readings available to chart.
+      </div>
+    );
+  }
+
+  const parseObservedAt = (value: string) => {
+    const normalized = value.includes("T") ? value : `${value}T00:00:00Z`;
+    const parsed = parseISO(normalized);
+    return Number.isNaN(parsed.getTime()) ? new Date(normalized) : parsed;
+  };
+
   // Sort data by date ascending
-  const sortedData = [...data].sort(
+  const sortedData = [...numericData].sort(
     (a, b) =>
-      parseISO(`${a.observedAt}T00:00:00Z`).getTime() -
-      parseISO(`${b.observedAt}T00:00:00Z`).getTime(),
+      parseObservedAt(a.observedAt).getTime() -
+      parseObservedAt(b.observedAt).getTime(),
   );
 
   const resolvedReferenceRange = (() => {
@@ -81,7 +100,7 @@ export function BiomarkerHistoryChart({
           (effectiveReferenceMax != null &&
             reading.value > effectiveReferenceMax)));
 
-    const parsedDate = parseISO(`${reading.observedAt}T00:00:00Z`);
+    const parsedDate = parseObservedAt(reading.observedAt);
     return {
       ...reading,
       referenceMin: effectiveReferenceMin,

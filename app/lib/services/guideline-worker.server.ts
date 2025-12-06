@@ -1,6 +1,7 @@
 import {
   PaymentRequiredError,
   processJobPayment,
+  refundPaymentRecord,
   updateJobPaymentRecord,
 } from "./payment-gate.server";
 
@@ -119,42 +120,62 @@ export async function scheduleGuidelineRecommendationJob(
     language?: string;
   },
 ): Promise<GuidelineJobWithPaymentResponse> {
-  // Payment gate: Check and process payment before scheduling job
-  const paymentResult = await processJobPayment(
-    input.userId,
-    input.userRole,
-    null,
-    "guideline_recommendation",
-  );
-
-  if (!paymentResult.canProceed) {
-    throw new PaymentRequiredError(
-      paymentResult.reason,
-      paymentResult.creditBalance,
-      paymentResult.freeTrialRemaining,
+  let paymentRecordId: string | null = null;
+  try {
+    const paymentResult = await processJobPayment(
+      input.userId,
+      input.userRole,
+      null,
+      "guideline_recommendation",
     );
-  }
 
-  const result = await requestGuidelineWorker<GuidelineJobResponse>(
-    env,
-    "/v1/guidelines/jobs/recommend",
-    {
-      method: "POST",
-      body: {
-        patientId: input.patientId,
-        limit: input.limit,
-        language: input.language,
+    if (!paymentResult.canProceed) {
+      throw new PaymentRequiredError(
+        paymentResult.reason,
+        paymentResult.creditBalance,
+        paymentResult.freeTrialRemaining,
+      );
+    }
+
+    paymentRecordId = paymentResult.paymentRecordId;
+
+    const result = await requestGuidelineWorker<GuidelineJobResponse>(
+      env,
+      "/v1/guidelines/jobs/recommend",
+      {
+        method: "POST",
+        body: {
+          patientId: input.patientId,
+          limit: input.limit,
+          language: input.language,
+        },
       },
-    },
-  );
+    );
 
-  if (paymentResult.paymentRecordId && result.jobId) {
-    await updateJobPaymentRecord(paymentResult.paymentRecordId, {
-      jobId: result.jobId,
-    });
+    if (paymentRecordId && (!result.queued || result.cached)) {
+      await refundPaymentRecord(
+        paymentRecordId,
+        "guideline_recommendation_cached",
+      );
+      return { ...result, paymentRecordId: null };
+    }
+
+    if (paymentRecordId && result.jobId) {
+      await updateJobPaymentRecord(paymentRecordId, {
+        jobId: result.jobId,
+      });
+    }
+
+    return { ...result, paymentRecordId };
+  } catch (error) {
+    if (paymentRecordId) {
+      await refundPaymentRecord(
+        paymentRecordId,
+        "guideline_recommendation_error",
+      );
+    }
+    throw error;
   }
-
-  return { ...result, paymentRecordId: paymentResult.paymentRecordId };
 }
 
 export async function scheduleGuidelineAnalysisJob(
@@ -168,43 +189,52 @@ export async function scheduleGuidelineAnalysisJob(
     language?: string;
   },
 ): Promise<GuidelineJobWithPaymentResponse> {
-  // Payment gate: Check and process payment before scheduling job
-  const paymentResult = await processJobPayment(
-    input.userId,
-    input.userRole,
-    null,
-    "guideline_analysis",
-  );
-
-  if (!paymentResult.canProceed) {
-    throw new PaymentRequiredError(
-      paymentResult.reason,
-      paymentResult.creditBalance,
-      paymentResult.freeTrialRemaining,
+  let paymentRecordId: string | null = null;
+  try {
+    const paymentResult = await processJobPayment(
+      input.userId,
+      input.userRole,
+      null,
+      "guideline_analysis",
     );
-  }
 
-  const result = await requestGuidelineWorker<GuidelineJobResponse>(
-    env,
-    "/v1/guidelines/jobs/analyze",
-    {
-      method: "POST",
-      body: {
-        patientId: input.patientId,
-        guidelineId: input.guidelineId,
-        force: input.force,
-        language: input.language,
+    if (!paymentResult.canProceed) {
+      throw new PaymentRequiredError(
+        paymentResult.reason,
+        paymentResult.creditBalance,
+        paymentResult.freeTrialRemaining,
+      );
+    }
+
+    paymentRecordId = paymentResult.paymentRecordId;
+
+    const result = await requestGuidelineWorker<GuidelineJobResponse>(
+      env,
+      "/v1/guidelines/jobs/analyze",
+      {
+        method: "POST",
+        body: {
+          patientId: input.patientId,
+          guidelineId: input.guidelineId,
+          force: input.force,
+          language: input.language,
+        },
       },
-    },
-  );
+    );
 
-  if (paymentResult.paymentRecordId && result.jobId) {
-    await updateJobPaymentRecord(paymentResult.paymentRecordId, {
-      jobId: result.jobId,
-    });
+    if (paymentRecordId && result.jobId) {
+      await updateJobPaymentRecord(paymentRecordId, {
+        jobId: result.jobId,
+      });
+    }
+
+    return { ...result, paymentRecordId };
+  } catch (error) {
+    if (paymentRecordId) {
+      await refundPaymentRecord(paymentRecordId, "guideline_analysis_error");
+    }
+    throw error;
   }
-
-  return { ...result, paymentRecordId: paymentResult.paymentRecordId };
 }
 
 export async function fetchGuidelineAnalysis(

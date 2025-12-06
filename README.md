@@ -153,6 +153,9 @@ Polaris employs a microservices architecture with specialized workers:
 ## Recent Updates
 
 **System Optimizations (Dec 2025)**:
+- **Payment Safety**: Implemented automatic refunds for failed jobs (Deep Search, Guidelines, Trial Matcher) and cached results to ensure accurate credit consumption.
+- **Storage Hygiene**: Added automatic cleanup of orphaned R2 binaries if database persistence fails during upload.
+- **Biomarker Visualization**: Enhanced chart robustness for partial dates and non-numeric values.
 - **Multi-Provider AI Gateway**: Implemented an abstraction layer to support OpenAI-compatible endpoints (e.g., OpenRouter) as a fallback or primary AI provider. This enhances system resilience by allowing failover from Google Gemini to alternative providers when quotas are exceeded or services are unavailable.
 - **Model Consolidation**: Standardized high-reasoning tasks (Guidelines, Second Opinion) on Gemini 2.5 Pro, retiring the Gemini 3 preview model for greater stability.
 - **Document Processing Reliability**: Implemented concurrency limits and exponential backoff retries for Gemini extraction to prevent rate limiting. Failed extractions now transition to a `manual_review` status instead of failing outright, allowing for human intervention.

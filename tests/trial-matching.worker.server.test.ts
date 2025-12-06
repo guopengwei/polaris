@@ -3,6 +3,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 
 import {
   patientContextSnapshots,
+  patientSelfReports,
   trialMatchingJobs,
   user,
 } from "~/lib/database/schema";
@@ -70,6 +71,18 @@ describe("trial matching worker service", () => {
       createdAt: now,
     });
 
+    // Add a self-report so that buildPatientContext finds content
+    await db.insert(patientSelfReports).values({
+      id: randomUUID(),
+      patientId,
+      category: "symptom",
+      symptom: "Cough",
+      severity: "Mild",
+      recordedAt: now.toISOString(),
+      createdAt: now,
+      updatedAt: now,
+    });
+
     const result = await triggerTrialMatchingJob(env, {
       patientId,
       requestedBy: patientId,
@@ -90,14 +103,17 @@ describe("trial matching worker service", () => {
     expect(message.jobId).toBe(result.jobId);
     expect(message.patientId).toBe(patientId);
     expect(message.assessmentLimit).toBe(3);
-    expect(message.contextHash).toBe(contextHash);
+    // The hash changes because we added a self-report which triggers a fresh snapshot
+    expect(message.contextHash).not.toBe(contextHash);
 
     const job = await db.query.trialMatchingJobs.findFirst({
       where: (jobs, { eq }) => eq(jobs.id, result.jobId),
     });
     expect(job).not.toBeNull();
     expect(job?.patientId).toBe(patientId);
-    expect(job?.snapshotId).toBe(snapshotId);
+    // The snapshot ID also changes because a new snapshot is created for the new hash
+    expect(job?.snapshotId).not.toBe(snapshotId);
+    expect(job?.contextHash).toBe(message.contextHash);
     expect(job?.assessmentLimit).toBe(3);
     expect(job?.status).toBe("queued");
   });

@@ -30,9 +30,12 @@ import { type RouteContext, Router } from "@workers/shared/router";
 import { desc, eq, sql } from "drizzle-orm";
 import {
   aiTasks,
+  biomarkerResults,
+  documentEntities,
   documentInsights,
   documentProcessingJobs,
   documents,
+  timelineEvents,
 } from "~/lib/database/schema";
 import type { ChunkManifestEntry } from "~/lib/documents/chunking";
 import {
@@ -212,6 +215,22 @@ function getErrorCauseMessage(error: unknown): string | undefined {
   return undefined;
 }
 
+function normaliseToIsoDate(value: unknown): string | null {
+  if (value == null) {
+    return null;
+  }
+  const date =
+    value instanceof Date
+      ? value
+      : typeof value === "number"
+        ? new Date(value)
+        : new Date(String(value));
+  if (Number.isNaN(date.getTime())) {
+    return null;
+  }
+  return date.toISOString().slice(0, 10);
+}
+
 async function isLatestJobForDocument(
   db: ReturnType<typeof getWorkerDb>,
   documentId: string,
@@ -330,12 +349,42 @@ function computeStructuredBackoff(
   return Math.min(maxDelay, Math.max(baseDelay, exponential));
 }
 
+async function hasExistingStructuredData(
+  db: ReturnType<typeof getWorkerDb>,
+  documentId: string,
+): Promise<boolean> {
+  const [timelineCount, biomarkerCount, entityCount] = await Promise.all([
+    db
+      .select({ count: sql<number>`count(*)` })
+      .from(timelineEvents)
+      .where(eq(timelineEvents.documentId, documentId))
+      .limit(1),
+    db
+      .select({ count: sql<number>`count(*)` })
+      .from(biomarkerResults)
+      .where(eq(biomarkerResults.documentId, documentId))
+      .limit(1),
+    db
+      .select({ count: sql<number>`count(*)` })
+      .from(documentEntities)
+      .where(eq(documentEntities.documentId, documentId))
+      .limit(1),
+  ]);
+
+  return (
+    (timelineCount[0]?.count ?? 0) > 0 ||
+    (biomarkerCount[0]?.count ?? 0) > 0 ||
+    (entityCount[0]?.count ?? 0) > 0
+  );
+}
+
 async function extractStructuredInsightsWithRetry(
   params: {
     apiKey: string;
     documentTitle: string | null;
     documentText: string;
     language?: string;
+    fallbackDate?: string | null;
   },
   logger: QueueLogger,
   retryOptions: { attempts: number; baseDelay: number; maxDelay: number },
@@ -937,6 +986,7 @@ async function processDocumentMessage(
     documentId: message.documentId,
     traceId: message.traceId,
   });
+  let manualReviewReason: string | null = null;
   const processingStartedAt = Date.now();
 
   jobLogger.info("Starting document ingestion job", {
@@ -1019,6 +1069,9 @@ async function processDocumentMessage(
     if (!ingestion.needsManualReview) {
       const structuredInput =
         ingestion.markdown ?? ingestion.extractedText ?? "";
+      const fallbackObservedAt = normaliseToIsoDate(
+        document.uploadedAt ?? document.createdAt ?? null,
+      );
       if (structuredInput.trim().length > 0) {
         // Stage: Gemini extraction for structured data
         await db
@@ -1043,6 +1096,8 @@ async function processDocumentMessage(
             jobLogger.info(
               "Skipping structured extraction (Gemini API key missing)",
             );
+            manualReviewReason =
+              "Structured extraction skipped: no Gemini API key configured";
           } else {
             // Update to structured extraction stage
             await db
@@ -1059,6 +1114,7 @@ async function processDocumentMessage(
                 documentTitle: document.title ?? null,
                 documentText: structuredInput,
                 language: message.language,
+                fallbackDate: fallbackObservedAt,
               },
               jobLogger,
               {
@@ -1074,6 +1130,24 @@ async function processDocumentMessage(
               biomarkers: structured.biomarkers.length,
               timelineEvents: structured.timelineEvents.length,
             });
+
+            if (
+              structured.entities.diagnoses.length === 0 &&
+              structured.entities.treatments.length === 0 &&
+              structured.entities.medications.length === 0 &&
+              structured.biomarkers.length === 0 &&
+              structured.timelineEvents.length === 0
+            ) {
+              const hadExistingStructured = await hasExistingStructuredData(
+                db,
+                message.documentId,
+              );
+              if (hadExistingStructured) {
+                manualReviewReason =
+                  "Structured extraction returned no structured data; existing timeline/biomarkers preserved for manual review.";
+                structured = null; // Avoid wiping existing structured rows
+              }
+            }
           }
         } catch (error) {
           const failure =
@@ -1100,6 +1174,19 @@ async function processDocumentMessage(
       );
       jobLogger.warn("Document marked for manual review", {
         reason: ingestion.errorMessage,
+      });
+      return;
+    }
+    if (manualReviewReason) {
+      recordExtractionMetric(metrics, message, "manual_review", {
+        strategy: ingestion.extractionMethod ?? message.ingestStrategy,
+        extractionMethod: ingestion.extractionMethod,
+        sizeBytes: message.sizeBytes,
+        error: manualReviewReason,
+      });
+      await markJobNeedsManualReview(env, message, manualReviewReason);
+      jobLogger.warn("Document marked for manual review", {
+        reason: manualReviewReason,
       });
       return;
     }

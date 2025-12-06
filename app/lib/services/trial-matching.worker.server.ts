@@ -16,6 +16,7 @@ import { clampTrialAssessmentLimit } from "~/lib/services/trial-matching/constan
 import {
   PaymentRequiredError,
   processJobPayment,
+  refundPaymentRecord,
   updateJobPaymentRecord,
 } from "./payment-gate.server";
 
@@ -77,22 +78,6 @@ export async function triggerTrialMatchingJob(
     throw new Error("TRIAL_MATCHING_QUEUE binding is not configured");
   }
 
-  // Payment gate: Check and process payment before creating job
-  const paymentResult = await processJobPayment(
-    input.requestedBy,
-    input.userRole,
-    null, // jobId not yet created
-    "trial_matcher",
-  );
-
-  if (!paymentResult.canProceed) {
-    throw new PaymentRequiredError(
-      paymentResult.reason,
-      paymentResult.creditBalance,
-      paymentResult.freeTrialRemaining,
-    );
-  }
-
   const limit = clampTrialAssessmentLimit(input.assessmentLimit);
   const snapshot = await resolveSnapshot(input.patientId);
   if (!snapshot) {
@@ -104,47 +89,73 @@ export async function triggerTrialMatchingJob(
   const now = new Date();
   const jobId = crypto.randomUUID();
   const traceId = crypto.randomUUID();
+  let paymentRecordId: string | null = null;
 
-  await db.insert(trialMatchingJobs).values({
-    id: jobId,
-    patientId: input.patientId,
-    requestedBy: input.requestedBy,
-    snapshotId: snapshot.id,
-    contextHash: snapshot.inputHash,
-    assessmentLimit: limit,
-    matchCount: 0,
-    status: "queued",
-    queuedAt: now,
-    traceId,
-    createdAt: now,
-    updatedAt: now,
-  });
-
-  const message = createTrialMatchingQueueMessage({
-    jobId,
-    patientId: input.patientId,
-    requestedBy: input.requestedBy,
-    snapshotId: snapshot.id ?? undefined,
-    contextHash: snapshot.inputHash,
-    assessmentLimit: limit,
-    language: input.language,
-    traceId,
-    metadata: {
-      assessmentLimit: limit,
-      snapshotGeneratedAt: snapshot.generatedAt,
-    },
-  });
-
-  await enqueueTrialMatchingMessage(queue, message);
-
-  // Update payment record with the actual job ID
-  if (paymentResult.paymentRecordId) {
-    await updateJobPaymentRecord(paymentResult.paymentRecordId, {
+  try {
+    // Payment gate: Check and process payment before creating job
+    const paymentResult = await processJobPayment(
+      input.requestedBy,
+      input.userRole,
       jobId,
-    });
-  }
+      "trial_matcher",
+    );
 
-  return { jobId, paymentRecordId: paymentResult.paymentRecordId };
+    if (!paymentResult.canProceed) {
+      throw new PaymentRequiredError(
+        paymentResult.reason,
+        paymentResult.creditBalance,
+        paymentResult.freeTrialRemaining,
+      );
+    }
+
+    paymentRecordId = paymentResult.paymentRecordId;
+
+    await db.insert(trialMatchingJobs).values({
+      id: jobId,
+      patientId: input.patientId,
+      requestedBy: input.requestedBy,
+      snapshotId: snapshot.id,
+      contextHash: snapshot.inputHash,
+      assessmentLimit: limit,
+      matchCount: 0,
+      status: "queued",
+      queuedAt: now,
+      traceId,
+      createdAt: now,
+      updatedAt: now,
+    });
+
+    const message = createTrialMatchingQueueMessage({
+      jobId,
+      patientId: input.patientId,
+      requestedBy: input.requestedBy,
+      snapshotId: snapshot.id ?? undefined,
+      contextHash: snapshot.inputHash,
+      assessmentLimit: limit,
+      language: input.language,
+      traceId,
+      metadata: {
+        assessmentLimit: limit,
+        snapshotGeneratedAt: snapshot.generatedAt,
+      },
+    });
+
+    await enqueueTrialMatchingMessage(queue, message);
+
+    // Update payment record with the actual job ID (id already set, but keep metadata in sync)
+    if (paymentRecordId) {
+      await updateJobPaymentRecord(paymentRecordId, {
+        jobId,
+      });
+    }
+
+    return { jobId, paymentRecordId };
+  } catch (error) {
+    if (paymentRecordId) {
+      await refundPaymentRecord(paymentRecordId, "trial_matching_error");
+    }
+    throw error;
+  }
 }
 
 export async function triggerSingleTrialAssessment(
@@ -161,22 +172,6 @@ export async function triggerSingleTrialAssessment(
   const queue = env.TRIAL_MATCHING_QUEUE;
   if (!queue) {
     throw new Error("TRIAL_MATCHING_QUEUE binding is not configured");
-  }
-
-  // Payment gate: Check and process payment before creating job
-  const paymentResult = await processJobPayment(
-    input.requestedBy,
-    input.userRole,
-    null, // jobId not yet created
-    "trial_matcher",
-  );
-
-  if (!paymentResult.canProceed) {
-    throw new PaymentRequiredError(
-      paymentResult.reason,
-      paymentResult.creditBalance,
-      paymentResult.freeTrialRemaining,
-    );
   }
 
   const match = await db.query.clinicalTrialMatches.findFirst({
@@ -202,32 +197,57 @@ export async function triggerSingleTrialAssessment(
 
   const jobId = crypto.randomUUID();
   const traceId = crypto.randomUUID();
+  let paymentRecordId: string | null = null;
 
-  const message = createSingleTrialAssessmentQueueMessage({
-    jobId,
-    patientId: input.patientId,
-    trialId: input.trialId,
-    nctId: validatedNctId,
-    requestedBy: input.requestedBy,
-    contextHash: snapshot.inputHash,
-    snapshotId: snapshot.id ?? undefined,
-    language: input.language,
-    traceId,
-    metadata: {
-      snapshotGeneratedAt: snapshot.generatedAt,
-    },
-  });
-
-  await enqueueSingleTrialAssessmentMessage(queue, message);
-
-  // Update payment record with the actual job ID
-  if (paymentResult.paymentRecordId) {
-    await updateJobPaymentRecord(paymentResult.paymentRecordId, {
+  try {
+    // Payment gate: Check and process payment before creating job
+    const paymentResult = await processJobPayment(
+      input.requestedBy,
+      input.userRole,
       jobId,
-    });
-  }
+      "trial_matcher",
+    );
 
-  return { jobId, paymentRecordId: paymentResult.paymentRecordId };
+    if (!paymentResult.canProceed) {
+      throw new PaymentRequiredError(
+        paymentResult.reason,
+        paymentResult.creditBalance,
+        paymentResult.freeTrialRemaining,
+      );
+    }
+    paymentRecordId = paymentResult.paymentRecordId;
+
+    const message = createSingleTrialAssessmentQueueMessage({
+      jobId,
+      patientId: input.patientId,
+      trialId: input.trialId,
+      nctId: validatedNctId,
+      requestedBy: input.requestedBy,
+      contextHash: snapshot.inputHash,
+      snapshotId: snapshot.id ?? undefined,
+      language: input.language,
+      traceId,
+      metadata: {
+        snapshotGeneratedAt: snapshot.generatedAt,
+      },
+    });
+
+    await enqueueSingleTrialAssessmentMessage(queue, message);
+
+    // Update payment record with the actual job ID (id already set, but keep metadata in sync)
+    if (paymentRecordId) {
+      await updateJobPaymentRecord(paymentRecordId, {
+        jobId,
+      });
+    }
+
+    return { jobId, paymentRecordId };
+  } catch (error) {
+    if (paymentRecordId) {
+      await refundPaymentRecord(paymentRecordId, "trial_assessment_error");
+    }
+    throw error;
+  }
 }
 
 async function resolveSnapshot(
@@ -235,18 +255,17 @@ async function resolveSnapshot(
 ): Promise<SnapshotRecord | null> {
   const { hash } = await updatePatientContextSnapshot(db, patientId);
 
-  const snapshot = hash
-    ? await db.query.patientContextSnapshots.findFirst({
-        where: and(
-          eq(patientContextSnapshots.patientId, patientId),
-          eq(patientContextSnapshots.inputHash, hash),
-        ),
-        orderBy: (table, { desc: orderDesc }) => [orderDesc(table.generatedAt)],
-      })
-    : await db.query.patientContextSnapshots.findFirst({
-        where: eq(patientContextSnapshots.patientId, patientId),
-        orderBy: (table, { desc: orderDesc }) => [orderDesc(table.generatedAt)],
-      });
+  if (!hash) {
+    return null;
+  }
+
+  const snapshot = await db.query.patientContextSnapshots.findFirst({
+    where: and(
+      eq(patientContextSnapshots.patientId, patientId),
+      eq(patientContextSnapshots.inputHash, hash),
+    ),
+    orderBy: (table, { desc: orderDesc }) => [orderDesc(table.generatedAt)],
+  });
 
   return snapshot ?? null;
 }
