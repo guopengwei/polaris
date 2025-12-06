@@ -2,10 +2,13 @@ import { and, eq } from "drizzle-orm";
 
 import { db } from "~/lib/database/db.server";
 import {
+  biomarkerResults,
   documentAuditEntries,
+  documentEntities,
   documentInsights,
   documentProcessingJobs,
   documents,
+  timelineEvents,
 } from "~/lib/database/schema";
 import { createChunkManifest, normaliseText } from "~/lib/documents/chunking";
 import { extractStructuredInsights } from "~/lib/documents/structured-extraction";
@@ -77,6 +80,12 @@ export async function updateDocumentMarkdown({
     documentTitle: document.title ?? null,
     language: document.language ?? "en",
   });
+
+  // If we couldn't rebuild structured data (e.g., Gemini unavailable), clear any
+  // previously persisted structured rows to avoid stale timeline/biomarker data.
+  if (!structured) {
+    await clearStructuredData(documentId);
+  }
 
   const chunkManifest = await createChunkManifest(documentId, trimmedMarkdown);
   const tokenCount = chunkManifest.reduce(
@@ -271,4 +280,16 @@ async function finalizeManualReview({
       error: failure.message,
     });
   }
+}
+
+async function clearStructuredData(documentId: string) {
+  await db
+    .delete(timelineEvents)
+    .where(eq(timelineEvents.documentId, documentId));
+  await db
+    .delete(biomarkerResults)
+    .where(eq(biomarkerResults.documentId, documentId));
+  await db
+    .delete(documentEntities)
+    .where(eq(documentEntities.documentId, documentId));
 }

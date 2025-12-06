@@ -89,6 +89,7 @@ type ExtractionOptions = {
   documentTitle: string | null;
   documentText: string;
   language?: string;
+  fallbackDate?: string | Date | number | null;
 };
 
 export async function extractStructuredInsights(
@@ -123,7 +124,7 @@ export async function extractStructuredInsights(
     return emptyStructuredResult();
   }
 
-  return normaliseStructuredPayload(parsed);
+  return normaliseStructuredPayload(parsed, options.fallbackDate);
 }
 
 function buildStructuredPrompt(
@@ -182,7 +183,9 @@ Return ONLY JSON with this exact shape (no prose):
 
 function normaliseStructuredPayload(
   payload: GeminiStructuredPayload,
+  fallbackDate?: string | Date | number | null,
 ): StructuredExtractionResult {
+  const fallbackObserved = normaliseFallbackDate(fallbackDate);
   const clinicalImplications =
     typeof payload.clinicalImplications === "string" &&
     payload.clinicalImplications.trim().length > 0
@@ -200,7 +203,7 @@ function normaliseStructuredPayload(
         .map((entry): StructuredBiomarker | null => {
           if (!entry?.name) return null;
           const name = normalizeBiomarkerName(entry.name);
-          const observedAt = resolveObservedDate(entry.date);
+          const observedAt = resolveObservedDate(entry.date, fallbackObserved);
 
           // Handle qualitative biomarkers (IHC, genetic variants)
           if (entry.qualitativeValue && observedAt) {
@@ -241,15 +244,18 @@ function normaliseStructuredPayload(
         .map((event) => {
           if (!event?.title) return null;
           const eventType = (event.eventType ?? "").toLowerCase();
-          if (!ALLOWED_EVENT_TYPES.has(eventType)) {
-            return null;
-          }
-          const eventDate = resolveObservedDate(event.eventDate);
+          const normalizedType = ALLOWED_EVENT_TYPES.has(eventType)
+            ? eventType
+            : "consultation";
+          const eventDate = resolveObservedDate(
+            event.eventDate,
+            fallbackObserved,
+          );
           if (!eventDate) {
             return null;
           }
           return {
-            eventType,
+            eventType: normalizedType,
             eventDate,
             title: event.title.trim() || "Medical Event",
             description: (event.description ?? "").trim(),
@@ -286,9 +292,35 @@ function emptyStructuredResult(): StructuredExtractionResult {
   };
 }
 
-function resolveObservedDate(value: unknown): string | null {
-  if (!isValidDateString(value)) {
-    return null;
+function resolveObservedDate(
+  value: unknown,
+  fallback?: string | null,
+): string | null {
+  if (isValidDateString(value)) {
+    return formatIsoDate(
+      safeParseDateOrDefault(value, new Date(String(value))),
+    );
   }
-  return formatIsoDate(safeParseDateOrDefault(value, new Date(String(value))));
+  if (fallback && isValidDateString(fallback)) {
+    return formatIsoDate(safeParseDateOrDefault(fallback, new Date()));
+  }
+  return null;
+}
+
+function normaliseFallbackDate(
+  value: string | Date | number | null | undefined,
+): string | null {
+  if (value instanceof Date) {
+    if (Number.isNaN(value.getTime())) return null;
+    return formatIsoDate(value);
+  }
+  if (typeof value === "number") {
+    const date = new Date(value);
+    if (Number.isNaN(date.getTime())) return null;
+    return formatIsoDate(date);
+  }
+  if (typeof value === "string" && isValidDateString(value)) {
+    return formatIsoDate(safeParseDateOrDefault(value, new Date(value)));
+  }
+  return null;
 }

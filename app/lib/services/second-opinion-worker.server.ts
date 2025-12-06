@@ -2,6 +2,7 @@ import type { SecondOpinionPayload } from "@workers/second-opinion/shared";
 import {
   PaymentRequiredError,
   processJobPayment,
+  refundPaymentRecord,
   updateJobPaymentRecord,
 } from "./payment-gate.server";
 
@@ -37,6 +38,7 @@ type SecondOpinionJobResponse = {
   jobId: string;
   queued: boolean;
   contextHash?: string | null;
+  cached?: boolean;
 };
 
 type SecondOpinionRequestInit = {
@@ -84,45 +86,59 @@ export async function scheduleSecondOpinionJob(
     language?: string;
   },
 ): Promise<SecondOpinionJobWithPaymentResponse> {
-  // Payment gate: Check and process payment before scheduling job
-  const paymentResult = await processJobPayment(
-    input.userId,
-    input.userRole,
-    null,
-    "second_opinion",
-  );
-
-  if (!paymentResult.canProceed) {
-    throw new PaymentRequiredError(
-      paymentResult.reason,
-      paymentResult.creditBalance,
-      paymentResult.freeTrialRemaining,
+  let paymentRecordId: string | null = null;
+  try {
+    const paymentResult = await processJobPayment(
+      input.userId,
+      input.userRole,
+      null,
+      "second_opinion",
     );
-  }
 
-  const result = await requestSecondOpinionWorker<SecondOpinionJobResponse>(
-    env,
-    "/v1/guidelines/jobs/second-opinion",
-    {
-      method: "POST",
-      body: {
-        patientId: input.patientId,
-        guidelineId: input.guidelineId,
-        contextHash: input.contextHash,
-        questions: input.questions,
-        force: input.force,
-        language: input.language,
+    if (!paymentResult.canProceed) {
+      throw new PaymentRequiredError(
+        paymentResult.reason,
+        paymentResult.creditBalance,
+        paymentResult.freeTrialRemaining,
+      );
+    }
+
+    paymentRecordId = paymentResult.paymentRecordId;
+
+    const result = await requestSecondOpinionWorker<SecondOpinionJobResponse>(
+      env,
+      "/v1/guidelines/jobs/second-opinion",
+      {
+        method: "POST",
+        body: {
+          patientId: input.patientId,
+          guidelineId: input.guidelineId,
+          contextHash: input.contextHash,
+          questions: input.questions,
+          force: input.force,
+          language: input.language,
+        },
       },
-    },
-  );
+    );
 
-  if (paymentResult.paymentRecordId && result.jobId) {
-    await updateJobPaymentRecord(paymentResult.paymentRecordId, {
-      jobId: result.jobId,
-    });
+    if (paymentRecordId && (!result.queued || result.cached)) {
+      await refundPaymentRecord(paymentRecordId, "second_opinion_cached");
+      return { ...result, paymentRecordId: null };
+    }
+
+    if (paymentRecordId && result.jobId) {
+      await updateJobPaymentRecord(paymentRecordId, {
+        jobId: result.jobId,
+      });
+    }
+
+    return { ...result, paymentRecordId };
+  } catch (error) {
+    if (paymentRecordId) {
+      await refundPaymentRecord(paymentRecordId, "second_opinion_error");
+    }
+    throw error;
   }
-
-  return { ...result, paymentRecordId: paymentResult.paymentRecordId };
 }
 
 export async function fetchSecondOpinion(

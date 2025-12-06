@@ -315,8 +315,11 @@ async function buildPatientContext(
     return null;
   }
 
-  const summary = summarySections.join("\n").trim().slice(0, 18_000);
-  const hash = await sha256Hex(summary);
+  const rawSummary = summarySections.join("\n").trim();
+  const summary = rawSummary.slice(0, 18_000);
+  const hash = await sha256Hex(
+    JSON.stringify({ summary: rawSummary, documentIds }),
+  );
   return { summary, documentIds, hash };
 }
 
@@ -590,9 +593,12 @@ function buildDocumentSummarySection(
 ): string[] | null {
   const lines: string[] = [];
   insights.forEach((insight, index) => {
-    if (!insight.summary) return;
+    const baseSummary =
+      insight.summary && insight.summary.trim().length > 0
+        ? insight.summary
+        : `Summary not available yet for document ${insight.documentId.slice(0, 8)}`;
     const normalizedSummary = truncateForSnapshot(
-      sanitizeMarkdownText(insight.summary),
+      sanitizeMarkdownText(baseSummary),
       600,
     );
     const updatedAt = formatSnapshotDate(insight.updatedAt);

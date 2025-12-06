@@ -274,6 +274,44 @@ export async function finalizeJobPayment(
 }
 
 /**
+ * Refund (or cancel) a payment reservation when a job is skipped or fails
+ * before reaching worker finalization.
+ */
+export async function refundPaymentRecord(
+  paymentRecordId: string,
+  reason: string,
+): Promise<void> {
+  const record = await db.query.jobPaymentRecords.findFirst({
+    where: eq(jobPaymentRecords.id, paymentRecordId),
+  });
+  if (!record) return;
+  if (
+    record.paymentStatus === "refunded" ||
+    record.paymentStatus === "charged" ||
+    record.paymentStatus === "free_admin"
+  ) {
+    return;
+  }
+
+  if (record.reservationTransactionId) {
+    await refundCredits(
+      record.reservationTransactionId,
+      record.jobId ?? "unknown",
+      reason,
+    );
+  }
+
+  const now = new Date();
+  await db
+    .update(jobPaymentRecords)
+    .set({
+      paymentStatus: "refunded",
+      updatedAt: now,
+    })
+    .where(eq(jobPaymentRecords.id, paymentRecordId));
+}
+
+/**
  * Get payment record for a job
  */
 export async function getJobPaymentRecord(

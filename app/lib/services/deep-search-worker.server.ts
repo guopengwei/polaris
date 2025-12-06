@@ -17,9 +17,11 @@ import {
 } from "~/lib/database/schema";
 import { DEFAULT_LANGUAGE, isLanguageCode } from "~/lib/i18n/config";
 import type { LanguageCode } from "~/lib/i18n/types";
+import { ensureLatestSnapshot } from "./patient-context.server";
 import {
   PaymentRequiredError,
   processJobPayment,
+  refundPaymentRecord,
   updateJobPaymentRecord,
 } from "./payment-gate.server";
 
@@ -215,83 +217,111 @@ export async function triggerDeepSearch(
     throw new Error("DEEP_SEARCH_QUEUE binding is not configured");
   }
 
-  // Payment gate: Check and process payment before creating job
-  const paymentResult = await processJobPayment(
-    input.requestedBy,
-    input.userRole,
-    null, // jobId not yet created
-    "deep_search",
-  );
-
-  if (!paymentResult.canProceed) {
-    throw new PaymentRequiredError(
-      paymentResult.reason,
-      paymentResult.creditBalance,
-      paymentResult.freeTrialRemaining,
+  // Build or refresh snapshot before charging credits
+  const snapshot = await ensureLatestSnapshot(db, input.patientId);
+  if (!snapshot || !snapshot.summary) {
+    throw new Error(
+      "We need at least one document or self-report to run a deep search.",
     );
   }
 
+  const reportId = crypto.randomUUID();
+  let paymentRecordId: string | null = null;
   const context =
-    input.context ?? (await buildDeepSearchContext(input.patientId));
+    input.context ??
+    (await buildDeepSearchContext(input.patientId, { snapshot }));
   const totalRounds = clampDeepSearchRounds(input.totalRounds);
   const now = new Date();
-  const reportId = crypto.randomUUID();
   const resolvedLanguage: LanguageCode = isLanguageCode(input.language)
     ? input.language
     : DEFAULT_LANGUAGE;
 
-  await db.insert(deepSearchReports).values({
-    id: reportId,
-    patientId: input.patientId,
-    patientSnapshotId: context.snapshotId,
-    userQuery: input.userQuery,
-    status: "queued",
-    totalRounds,
-    biomarkerContext: context.biomarkerContext,
-    citationCount: 0,
-    model: DEEP_SEARCH_FINAL_REPORT_MODEL,
-    metadata: JSON.stringify({
-      requestedBy: input.requestedBy,
-      queuedAt: now.toISOString(),
-      language: resolvedLanguage,
-    }),
-    createdAt: now,
-    updatedAt: now,
-  });
+  try {
+    // Payment gate: Check and process payment only after confirming data exists
+    const paymentResult = await processJobPayment(
+      input.requestedBy,
+      input.userRole,
+      reportId,
+      "deep_search",
+    );
 
-  const message = createDeepSearchQueueMessage({
-    reportId,
-    patientId: input.patientId,
-    userQuery: input.userQuery,
-    totalRounds,
-    snapshotId: context.snapshotId ?? undefined,
-    contextSummary: context.contextSummary,
-    biomarkerContext: context.biomarkerContext,
-    language: resolvedLanguage,
-  });
+    if (!paymentResult.canProceed) {
+      throw new PaymentRequiredError(
+        paymentResult.reason,
+        paymentResult.creditBalance,
+        paymentResult.freeTrialRemaining,
+      );
+    }
+    paymentRecordId = paymentResult.paymentRecordId;
 
-  await enqueueDeepSearchMessage(queue, message);
-
-  // Update payment record with the actual job ID
-  if (paymentResult.paymentRecordId) {
-    await updateJobPaymentRecord(paymentResult.paymentRecordId, {
-      jobId: reportId,
+    await db.insert(deepSearchReports).values({
+      id: reportId,
+      patientId: input.patientId,
+      patientSnapshotId: snapshot.id ?? context.snapshotId,
+      userQuery: input.userQuery,
+      status: "queued",
+      totalRounds,
+      biomarkerContext: context.biomarkerContext,
+      citationCount: 0,
+      model: DEEP_SEARCH_FINAL_REPORT_MODEL,
+      metadata: JSON.stringify({
+        requestedBy: input.requestedBy,
+        queuedAt: now.toISOString(),
+        language: resolvedLanguage,
+      }),
+      createdAt: now,
+      updatedAt: now,
     });
-  }
 
-  return { reportId, paymentRecordId: paymentResult.paymentRecordId };
+    const message = createDeepSearchQueueMessage({
+      reportId,
+      patientId: input.patientId,
+      userQuery: input.userQuery,
+      totalRounds,
+      snapshotId: snapshot.id ?? context.snapshotId ?? undefined,
+      contextSummary: snapshot.summary ?? context.contextSummary,
+      biomarkerContext: context.biomarkerContext,
+      language: resolvedLanguage,
+    });
+
+    await enqueueDeepSearchMessage(queue, message);
+
+    // Update payment record with the actual job ID
+    if (paymentRecordId) {
+      await updateJobPaymentRecord(paymentRecordId, {
+        jobId: reportId,
+      });
+    }
+
+    return { reportId, paymentRecordId };
+  } catch (error) {
+    if (paymentRecordId) {
+      await refundPaymentRecord(paymentRecordId, "deep_search_error");
+    }
+    throw error;
+  }
 }
 
 export async function buildDeepSearchContext(
   patientId: string,
-  { biomarkerLimit = 6 }: { biomarkerLimit?: number } = {},
+  {
+    biomarkerLimit = 6,
+    snapshot,
+  }: {
+    biomarkerLimit?: number;
+    snapshot?: typeof patientContextSnapshots.$inferSelect | null;
+  } = {},
 ): Promise<DeepSearchContext> {
-  const [snapshot] = await db
-    .select()
-    .from(patientContextSnapshots)
-    .where(eq(patientContextSnapshots.patientId, patientId))
-    .orderBy(desc(patientContextSnapshots.generatedAt))
-    .limit(1);
+  const resolvedSnapshot =
+    snapshot ??
+    (await ensureLatestSnapshot(db, patientId)) ??
+    (await db
+      .select()
+      .from(patientContextSnapshots)
+      .where(eq(patientContextSnapshots.patientId, patientId))
+      .orderBy(desc(patientContextSnapshots.generatedAt))
+      .limit(1)
+      .then((rows) => rows[0] ?? null));
 
   const biomarkers = await db.query.biomarkerResults.findMany({
     where: eq(biomarkerResults.patientId, patientId),
@@ -303,9 +333,9 @@ export async function buildDeepSearchContext(
   });
 
   return {
-    snapshotId: snapshot?.id ?? null,
+    snapshotId: resolvedSnapshot?.id ?? null,
     contextSummary:
-      snapshot?.summary ??
+      resolvedSnapshot?.summary ??
       "No longitudinal patient summary captured. Include key history manually.",
     biomarkerContext:
       biomarkers.length > 0
