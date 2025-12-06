@@ -1,4 +1,5 @@
 import { ArrowRightIcon } from "lucide-react";
+import { Link } from "react-router";
 import { Badge } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "~/components/ui/card";
@@ -60,12 +61,19 @@ export function PatientCard({ item, onSelect }: PatientCardProps) {
           </span>
         </div>
         <Button
+          asChild
           className="w-full"
           variant="outline"
           onClick={() => onSelect?.(patientId)}
         >
-          Open workspace
-          <ArrowRightIcon className="ml-2 size-4" aria-hidden />
+          <Link
+            to={`/dashboard/support/${patientId}`}
+            prefetch="intent"
+            aria-label={`Open workspace for ${displayName}`}
+          >
+            Open workspace
+            <ArrowRightIcon className="ml-2 size-4" aria-hidden />
+          </Link>
         </Button>
       </CardContent>
     </Card>

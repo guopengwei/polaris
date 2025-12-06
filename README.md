@@ -200,6 +200,8 @@ A comprehensive patient workspace for support team members with permission-based
 - **Access**: Manage support team permissions and view audit logs
 - **Feature Access Control**: Centralized permission system with `ensureFeatureAccess` and `withAuditLog` utilities
 - **Comprehensive Audit Trail**: All support team actions logged with actor, resource, and metadata for HIPAA compliance
+- **Queue Management**: Enhanced support queue with real-time updates, multi-criteria sorting (severity, unread), persistent filters, and quick-stat metrics.
+- **Workspace UX**: Redesigned patient header with "Quick Actions" shortcuts and improved information hierarchy.
 
 See [REFACTOR_SUMMARY.md](./REFACTOR_SUMMARY.md) for complete implementation details of the UI terminology refresh and related changes.
 
