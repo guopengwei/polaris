@@ -5,7 +5,7 @@ import type {
   SideEffectProfile,
   TimelinePhase,
   TreatmentPath,
-} from "@workers/guideline/shared";
+} from "@workers/guideline/types";
 import { AlertCircle, CheckCircle2, InfoIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import { Badge } from "~/components/ui/badge";
@@ -359,7 +359,7 @@ export function SideEffectMatrix({
 
   return (
     <div className="overflow-x-auto rounded-lg border">
-      <Table>
+      <Table className="[&_th]:!whitespace-normal [&_td]:!whitespace-normal [&_td]:break-words [&_td]:align-top [&_th]:align-top">
         <TableHeader>
           <TableRow>
             <TableHead className="w-[150px]">Drug</TableHead>

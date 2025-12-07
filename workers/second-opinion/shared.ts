@@ -3,7 +3,11 @@ import { getWorkerDb } from "@workers/shared/database";
 import { HttpError } from "@workers/shared/errors";
 import { createSecondOpinionQueueMessage } from "@workers/shared/queues";
 import { and, desc, eq } from "drizzle-orm";
-import { guidelineJobs, secondOpinionReports } from "~/lib/database/schema";
+import {
+  guidelineAnalysisRuns,
+  guidelineJobs,
+  secondOpinionReports,
+} from "~/lib/database/schema";
 import { parseGeminiJson } from "~/lib/gemini/parse-json";
 import { getResponseText } from "~/lib/gemini/response";
 import { getLanguageName } from "~/lib/i18n/language-names";
@@ -12,127 +16,32 @@ import {
   type GuidelineAnalysisRow,
   type GuidelineRouteContext,
   type GuidelineWorkerEnv,
+  loadAnalysisRun,
   loadLatestSnapshot,
   loadSnapshotByHash,
+  type SnapshotRecord,
 } from "../guideline/shared";
+import {
+  type AlternativeTreatment,
+  type ClinicalTrialMatch,
+  type Confidence,
+  type DifferentialDiagnosis,
+  type DoctorQuestion,
+  type IdentifiedGap,
+  type PatientAction,
+  type Priority,
+  type RecommendedTest,
+  type RedFlag,
+  SECOND_OPINION_BASELINE_GUIDELINE_ID,
+  type SecondOpinionPayload,
+  type Urgency,
+} from "./types";
 
 export type SecondOpinionWorkerEnv = GuidelineWorkerEnv;
 export type SecondOpinionRouteContext = GuidelineRouteContext;
 type SecondOpinionRow = typeof secondOpinionReports.$inferSelect;
 
 type SecondOpinionJobRow = typeof guidelineJobs.$inferSelect;
-
-// Priority levels for questions and actions
-export type Priority = "critical" | "important" | "helpful";
-
-// Confidence levels for assessments
-export type Confidence = "high" | "moderate" | "low";
-
-// Urgency levels for recommendations
-export type Urgency = "immediate" | "high" | "moderate" | "routine";
-
-// NCCN evidence categories
-export type NCCNCategory = "1" | "2A" | "2B" | "3";
-
-// Differential diagnosis with likelihood
-export type DifferentialDiagnosis = {
-  condition: string;
-  likelihood: string; // e.g., "high", "moderate", "low" or specific percentage
-  rationale: string;
-};
-
-// Enhanced recommended test with urgency
-export type RecommendedTest = {
-  test: string;
-  urgency: Urgency;
-  rationale: string;
-};
-
-// Enhanced alternative treatment option
-export type AlternativeTreatment = {
-  name: string;
-  rationale: string;
-  evidenceLevel: string; // e.g., "Phase III RCT", "Meta-analysis", "Case series"
-  nccnCategory?: NCCNCategory;
-  tradeoffs: string;
-  confidence: Confidence;
-};
-
-// Clinical trial matching with keywords
-export type ClinicalTrialMatch = {
-  indication: string;
-  biomarkers: string[]; // e.g., ["EGFR+", "PD-L1 high"]
-  keywords: string[]; // For ClinicalTrials.gov search
-};
-
-// Prioritized question for oncologist
-export type DoctorQuestion = {
-  question: string;
-  priority: Priority;
-  context: string; // Why this question matters
-};
-
-// Prioritized patient action
-export type PatientAction = {
-  action: string;
-  urgency: Urgency;
-  rationale: string;
-};
-
-// Gap identified with urgency
-export type IdentifiedGap = {
-  gap: string;
-  urgency: Urgency;
-  impact: string;
-};
-
-// Red flag with severity
-export type RedFlag = {
-  flag: string;
-  severity: "critical" | "high" | "moderate";
-  reasoning: string;
-};
-
-export type SecondOpinionPayload = {
-  // Executive Summary
-  executiveSummary: string;
-  overallConfidence: Confidence;
-
-  // Part 1: Diagnostic Certainty Assessment
-  diagnosticCertainty: {
-    assessment: "high" | "moderate" | "needs_verification";
-    confidence: Confidence;
-    explanation: string;
-    differentialDiagnoses: DifferentialDiagnosis[];
-    recommendedTests: RecommendedTest[];
-    diagnosticQuality: string; // Assessment of available diagnostic data quality
-  };
-
-  // Part 2: Treatment Review & Alternatives
-  treatmentReview: {
-    currentApproachAssessment: string;
-    alignmentWithStandards: string; // How well does current approach align with NCCN/best practices
-    alternativeOptions: AlternativeTreatment[];
-    clinicalTrialMatching: ClinicalTrialMatch[];
-    emergingTherapies: Array<{
-      therapy: string;
-      status: string; // e.g., "FDA breakthrough designation", "Phase III ongoing"
-      relevance: string;
-    }>;
-  };
-
-  // Part 3: Gaps & Red Flags
-  gapsIdentified: IdentifiedGap[];
-  redFlags: RedFlag[];
-
-  // Part 4: Actionable Guidance
-  questionsForOncologist: DoctorQuestion[];
-  patientActions: PatientAction[];
-
-  // Part 5: Candid Assessment
-  candidAssessment: string;
-  keyTakeaways: string[]; // 3-5 bullet points summarizing most critical insights
-};
 
 export const SECOND_OPINION_MODEL = "gemini-2.5-pro";
 export const SECOND_OPINION_QUEUE_NAME = "polaris-second-opinion";
@@ -151,6 +60,22 @@ export const SECOND_OPINION_QUESTIONS = [
   "What proactive steps can the patient take to optimize their care and outcomes?",
   "If this were your family member, what would you recommend doing differently?",
 ];
+
+export { SECOND_OPINION_BASELINE_GUIDELINE_ID };
+export type {
+  AlternativeTreatment,
+  ClinicalTrialMatch,
+  Confidence,
+  DifferentialDiagnosis,
+  DoctorQuestion,
+  IdentifiedGap,
+  PatientAction,
+  Priority,
+  RecommendedTest,
+  RedFlag,
+  SecondOpinionPayload,
+  Urgency,
+};
 
 export function createSecondOpinionClient(context: SecondOpinionRouteContext) {
   return createGeminiClient(context);
@@ -182,6 +107,59 @@ export async function loadSecondOpinion(
     .orderBy(desc(secondOpinionReports.generatedAt))
     .limit(1);
   return records[0] ?? null;
+}
+
+export async function ensureSecondOpinionAnalysis(
+  context: SecondOpinionRouteContext,
+  input: {
+    patientId: string;
+    guidelineId: string;
+    snapshot: SnapshotRecord;
+    language: string;
+  },
+): Promise<GuidelineAnalysisRow> {
+  const existing = await loadAnalysisRun(
+    context,
+    input.patientId,
+    input.guidelineId,
+    input.snapshot.inputHash,
+  );
+  if (existing) {
+    return existing;
+  }
+
+  const db = getWorkerDb(context.env);
+  const now = new Date();
+  const analysisPayload = JSON.stringify({
+    source: "patient_context_snapshot",
+    focus: "current_diagnosis_and_treatment",
+    summary: input.snapshot.summary ?? "",
+  });
+
+  const record: GuidelineAnalysisRow = {
+    id: crypto.randomUUID(),
+    patientId: input.patientId,
+    guidelineId: input.guidelineId,
+    snapshotId: input.snapshot.id,
+    contextHash: input.snapshot.inputHash,
+    summary: input.snapshot.summary ?? null,
+    sections: null,
+    analysis: analysisPayload,
+    status: "completed",
+    currentStage: "completed",
+    model: SECOND_OPINION_MODEL,
+    latencyMs: 0,
+    metadata: JSON.stringify({
+      source: "second_opinion_context",
+      language: input.language,
+    }),
+    generatedAt: now,
+    createdAt: now,
+    updatedAt: now,
+  };
+
+  await db.insert(guidelineAnalysisRuns).values(record);
+  return record;
 }
 
 export async function upsertSecondOpinion(
@@ -305,13 +283,13 @@ export async function performSecondOpinion(
   const prompt = `${languageInstruction}# ROLE DEFINITION
 You are a **Senior Independent Oncologist**, **Patient Advocate**, and **Medical Translator** with 20+ years of clinical experience in precision oncology. Your mission is to provide an INDEPENDENT, CANDID second opinion that:
 - Identifies potential diagnostic uncertainties or alternative diagnoses
-- Evaluates treatment options against current evidence and NCCN guidelines
+- Evaluates treatment options against current evidence and standards of care (NCCN/ASCO/ESMO where relevant)
 - Highlights any concerning gaps or red flags in the current care approach
 - Empowers patients with actionable questions and next steps
 - Provides honest, direct guidance without being overly deferential
 
 **Communication Style**: You are speaking directly to the patient. Use clear, compassionate, and non-technical language where possible. When using medical terms, briefly explain them.
-**Critical Principle**: DO NOT simply validate or summarize the existing analysis. Your value comes from bringing a FRESH, INDEPENDENT clinical perspective. Be constructively critical where warranted.
+**Critical Principle**: DO NOT simply validate or summarize any existing analysis. Your value comes from bringing a FRESH, INDEPENDENT clinical perspective focused on the patient's current diagnosis and treatment decisions—not on the guideline document itself. Be constructively critical where warranted.
 
 ---
 
@@ -320,10 +298,10 @@ You are a **Senior Independent Oncologist**, **Patient Advocate**, and **Medical
 ## Patient Clinical Summary
 ${patientSummary}
 
-## Existing Guideline Analysis (for reference only)
+## Current Diagnosis & Treatment Context (if provided)
 ${analysisJson}
 
-## NCCN Guideline Reference
+## Condition Tag
 ${guidelineId}
 
 ---
@@ -367,7 +345,7 @@ Before generating your output, systematically work through these 5 analytical st
 
 **Process**:
 1. Assess current approach (if known from timeline):
-   - Does it align with NCCN guidelines for this stage/subtype?
+   - Does it align with standard-of-care guidance (e.g., NCCN/ASCO/ESMO) for this stage/subtype?
    - Is there a clear treatment rationale?
    - Are there unexplained delays or deviations?
 2. Search for alternative options:
@@ -504,7 +482,7 @@ Respond ONLY in valid JSON format with this EXACT structure:
 
   "treatmentReview": {
     "currentApproachAssessment": "2-3 sentences evaluating current treatment approach (if known) or lack thereof, using clear, accessible language.",
-    "alignmentWithStandards": "1-2 sentences on how well current/proposed approach aligns with NCCN and evidence-based medicine, explained for a patient.",
+    "alignmentWithStandards": "1-2 sentences on how well current/proposed approach aligns with evidence-based standards of care (e.g., NCCN/ASCO/ESMO), explained for a patient.",
     "alternativeOptions": [
       {
         "name": "Specific treatment regimen or drug name",
@@ -627,7 +605,7 @@ Generate your second opinion now, following the 5-step reasoning framework above
         currentApproachAssessment:
           "Unable to evaluate current treatment approach.",
         alignmentWithStandards:
-          "Insufficient information to assess alignment with NCCN guidelines.",
+          "Insufficient information to assess alignment with evidence-based standards of care.",
         alternativeOptions: [],
         clinicalTrialMatching: [],
         emergingTherapies: [],

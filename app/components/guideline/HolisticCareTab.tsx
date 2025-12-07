@@ -1,4 +1,4 @@
-import type { HolisticSection } from "@workers/guideline/shared";
+import type { HolisticSection } from "@workers/guideline/types";
 import {
   AlertCircle,
   AppleIcon,
@@ -92,7 +92,7 @@ export function HolisticCareTab({ holistic }: { holistic: HolisticSection }) {
                 </InfoCallout>
 
                 <div className="overflow-x-auto rounded-lg border">
-                  <Table>
+                  <Table className="[&_th]:!whitespace-normal [&_td]:!whitespace-normal [&_td]:break-words [&_td]:align-top [&_th]:align-top">
                     <TableHeader>
                       <TableRow>
                         <TableHead>Supplement</TableHead>

@@ -19,17 +19,12 @@ import { Router } from "@workers/shared/router";
 import { eq } from "drizzle-orm";
 import { sha256Hex } from "~/lib/crypto/hash";
 import { guidelineJobs, integrationDeadLetters } from "~/lib/database/schema";
-import {
-  loadAnalysisRun,
-  loadLatestSnapshot,
-  loadSnapshotByHash,
-  resolveGuidelineContent,
-  runFreshAnalysis,
-} from "../guideline/shared";
+import { loadLatestSnapshot, loadSnapshotByHash } from "../guideline/shared";
 import {
   createSecondOpinionClient,
   createSecondOpinionJobImpl,
   DEFAULT_SECOND_OPINION_HASH,
+  ensureSecondOpinionAnalysis,
   loadJob,
   loadSecondOpinion,
   MAX_JOB_LATENCY_MS,
@@ -125,29 +120,12 @@ async function handleRunSecondOpinion(context: SecondOpinionRouteContext) {
     });
   }
 
-  const guidelineContent = resolveGuidelineContent(guidelineId);
-  if (!guidelineContent) {
-    throw new HttpError(400, "Unknown guideline identifier", {
-      code: "guideline_unknown",
-      expose: true,
-    });
-  }
-
-  let analysis = await loadAnalysisRun(
-    context,
+  const analysis = await ensureSecondOpinionAnalysis(context, {
     patientId,
     guidelineId,
-    snapshot.inputHash,
-  );
-  if (!analysis || force) {
-    analysis = await runFreshAnalysis(context, {
-      patientId,
-      guidelineId,
-      snapshot,
-      guidelineContent,
-      language: resolvedLanguage,
-    });
-  }
+    snapshot,
+    language: resolvedLanguage,
+  });
 
   const logger = context.logger.child({
     channel: "second-opinion",
@@ -160,7 +138,7 @@ async function handleRunSecondOpinion(context: SecondOpinionRouteContext) {
   const payload = await performSecondOpinion(
     client,
     snapshot.summary ?? "",
-    resolveAnalysisPayload(analysis),
+    resolveAnalysisPayload(analysis, snapshot.summary ?? ""),
     guidelineId,
     resolvedLanguage,
   );
@@ -472,27 +450,13 @@ async function runSecondOpinionJob(
     throw new Error("No context snapshot available for second opinion");
   }
 
-  // Load or create analysis (must happen before stage tracking)
-  // This ensures we have a valid analysisRunId for the foreign key constraint
-  let analysis = await loadAnalysisRun(
-    context,
-    job.patientId,
+  // Load or create context-backed analysis record (needed for FK)
+  const analysis = await ensureSecondOpinionAnalysis(context, {
+    patientId: job.patientId,
     guidelineId,
-    contextHash,
-  );
-  if (!analysis || payload.force) {
-    const guidelineContent = resolveGuidelineContent(guidelineId);
-    if (!guidelineContent) {
-      throw new Error(`Unknown guideline identifier: ${guidelineId}`);
-    }
-    analysis = await runFreshAnalysis(context, {
-      patientId: job.patientId,
-      guidelineId,
-      snapshot,
-      guidelineContent,
-      language: jobLanguage,
-    });
-  }
+    snapshot,
+    language: jobLanguage,
+  });
 
   // Now we have a valid analysisRunId, track stage: loading_analysis
   await updateSecondOpinionStage(context, {
@@ -523,7 +487,7 @@ async function runSecondOpinionJob(
   const secondOpinion = await performSecondOpinion(
     client,
     snapshot.summary ?? "",
-    resolveAnalysisPayload(analysis),
+    resolveAnalysisPayload(analysis, snapshot.summary ?? ""),
     guidelineId,
     jobLanguage,
   );
@@ -753,12 +717,21 @@ async function deriveQuestionHash(
   return sha256Hex(payload);
 }
 
-function resolveAnalysisPayload(analysis: {
-  analysis: string | null;
-  sections: string | null;
-}): string {
+function resolveAnalysisPayload(
+  analysis: {
+    analysis: string | null;
+    sections: string | null;
+  },
+  snapshotSummary?: string | null,
+): string {
   if (analysis.analysis) return analysis.analysis;
   if (analysis.sections) return analysis.sections;
+  if (snapshotSummary) {
+    return JSON.stringify({
+      source: "patient_context_snapshot",
+      summary: snapshotSummary,
+    });
+  }
   return "{}";
 }
 

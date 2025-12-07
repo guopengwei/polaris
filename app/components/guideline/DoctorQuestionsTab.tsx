@@ -1,4 +1,4 @@
-import type { DoctorQuestion } from "@workers/guideline/shared";
+import type { DoctorQuestion } from "@workers/guideline/types";
 import { ClipboardCopyIcon, MessageCircleQuestionIcon } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";

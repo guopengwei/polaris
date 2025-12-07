@@ -1,6 +1,6 @@
 // Import comprehensive report types from worker
-import type { GuidelineAnalysisPayload } from "@workers/guideline/shared";
-import type { SecondOpinionPayload } from "@workers/second-opinion/shared";
+import type { GuidelineAnalysisPayload } from "@workers/guideline/types";
+import type { SecondOpinionPayload } from "@workers/second-opinion/types";
 import { and, desc, eq } from "drizzle-orm";
 import { db } from "~/lib/database/db.server";
 import {

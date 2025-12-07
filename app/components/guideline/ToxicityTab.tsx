@@ -1,4 +1,4 @@
-import type { ToxicitySection } from "@workers/guideline/shared";
+import type { ToxicitySection } from "@workers/guideline/types";
 import { AlertTriangleIcon, ShieldCheckIcon } from "lucide-react";
 
 import {
