@@ -465,7 +465,9 @@ export default function GuidelinesPage() {
   }, [suggestionError]);
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-8">
+      <GuidelinesHero t={t} />
+
       {/* Step 1: Guideline Selection */}
       {!selectedGuidelineId ? (
         <Card>
@@ -1015,6 +1017,34 @@ function extractRecommendationResultsFromPayload(
   if (!payload || typeof payload !== "object") return [];
   const parsed = payload as { recommendations?: GuidelineRecommendation[] };
   return parsed.recommendations ?? [];
+}
+
+function GuidelinesHero({
+  t,
+}: {
+  t: ReturnType<typeof useTranslations>["dashboard"]["guidelines"];
+}) {
+  return (
+    <Card className="overflow-hidden border-slate-200 bg-gradient-to-br from-emerald-50 via-white to-teal-50 shadow-sm dark:border-slate-800 dark:from-slate-900 dark:via-slate-950 dark:to-slate-900">
+      <CardHeader className="pb-4">
+        <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
+          <div className="space-y-3">
+            <div className="inline-flex items-center gap-2 rounded-full bg-white/70 px-3 py-1 font-semibold text-emerald-800 text-xs shadow-sm ring-1 ring-emerald-100 dark:bg-slate-800/70 dark:text-emerald-100 dark:ring-slate-700">
+              <BookOpenCheckIcon className="h-4 w-4" />
+              {t?.breadcrumb ?? "Guidelines"}
+            </div>
+            <CardTitle className="text-2xl sm:text-3xl">
+              {t?.pageTitle ?? "Guideline Analysis"}
+            </CardTitle>
+            <CardDescription className="max-w-3xl text-base text-slate-800 leading-relaxed dark:text-slate-200">
+              {t?.pageDescription ??
+                "Compare your current care plan against NCCN® Clinical Practice Guidelines to ensure you are receiving the standard of care."}
+            </CardDescription>
+          </div>
+        </div>
+      </CardHeader>
+    </Card>
+  );
 }
 
 function formatRelative(date: string | Date | number | null | undefined) {

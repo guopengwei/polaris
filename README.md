@@ -169,6 +169,7 @@ Polaris employs a microservices architecture with specialized workers:
 - **Trial Matcher**: Enhanced matching engine with batch processing and chain-of-thought assessment for higher precision
 - **Strict Output Validation**: Hardened JSON generation across Deep Search, Guideline, and Second Opinion workers
 - **Second Opinion 2.0**: Major upgrade to the second opinion workflow. Now automatically generates insights based on the latest patient context (no prior guideline run needed), features a new 'Hero' UI for clear status tracking, and allows users to submit specific focus questions alongside standard clinical checks.
+- **Dashboard UI Enhancements**: Standardized 'Hero' headers across Deep Search, Guidelines, and Trial Matching pages with improved visual hierarchy, gradients, and responsive layouts.
 - **Payment Infrastructure**: Integrated Stripe for service billing and credit management
 
 **Document Intelligence (Nov 2025)**: Automated the entire ingestion path so every uploaded record produces:
