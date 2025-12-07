@@ -1,7 +1,7 @@
 import { SECOND_OPINION_BASELINE_GUIDELINE_ID } from "@workers/second-opinion/types";
 import { getRuntimeEnv } from "@workers/shared/bindings";
 import { formatDistanceToNowStrict, parseISO } from "date-fns";
-import { AlertCircleIcon, BookOpenCheckIcon, SparklesIcon } from "lucide-react";
+import { AlertCircleIcon, SparklesIcon } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type {
   ActionFunctionArgs,
@@ -16,7 +16,6 @@ import {
   useRevalidator,
 } from "react-router";
 import { toast } from "sonner";
-import { Streamdown } from "streamdown";
 import { PurchaseCreditsDialog } from "~/components/billing";
 import { SecondOpinionProgressCard } from "~/components/patient/second-opinion/SecondOpinionProgressCard";
 import { ActionPlanTab } from "~/components/second-opinion/ActionPlanTab";
@@ -88,6 +87,19 @@ type RouteLoaderContext = {
 };
 
 const ROUTE_PATH = "/dashboard/second-opinion" as const;
+const CURRENT_PLAN_PLACEHOLDER: GuidelineAnalysisView = {
+  id: "current-care-plan-placeholder",
+  guidelineId: SECOND_OPINION_BASELINE_GUIDELINE_ID,
+  contextHash: "",
+  comprehensiveReport: null,
+  executiveSummary: null,
+  overallAssessment: null,
+  complianceScore: null,
+  status: "completed",
+  currentStage: null,
+  generatedAt: null,
+  secondOpinions: [],
+};
 
 export const meta: MetaFunction = () => [{ title: "Second Opinion" }];
 
@@ -232,31 +244,19 @@ export default function SecondOpinionPage() {
       return true;
     });
   }, [analyses]);
-  const displayedAnalyses = useMemo(() => {
-    const hasCurrentPlanAnalysis = latestAnalyses.some(
-      (analysis) =>
-        analysis.guidelineId === SECOND_OPINION_BASELINE_GUIDELINE_ID,
+  const primaryAnalysis = useMemo(() => {
+    return (
+      latestAnalyses.find(
+        (analysis) =>
+          analysis.guidelineId === SECOND_OPINION_BASELINE_GUIDELINE_ID,
+      ) ??
+      latestAnalyses[0] ??
+      CURRENT_PLAN_PLACEHOLDER
     );
-    if (hasCurrentPlanAnalysis) {
-      return latestAnalyses;
-    }
-    return [
-      {
-        id: "current-care-plan-placeholder",
-        guidelineId: SECOND_OPINION_BASELINE_GUIDELINE_ID,
-        contextHash: "",
-        comprehensiveReport: null,
-        executiveSummary: null,
-        overallAssessment: null,
-        complianceScore: null,
-        status: "completed",
-        currentStage: null,
-        generatedAt: null,
-        secondOpinions: [],
-      },
-      ...latestAnalyses,
-    ];
   }, [latestAnalyses]);
+  const displayedAnalyses = useMemo(() => {
+    return primaryAnalysis ? [primaryAnalysis] : [];
+  }, [primaryAnalysis]);
   const jobAcksRef = useRef<Set<string>>(new Set());
   const notifyJobQueued = useCallback(
     (jobId?: string | null) => {
@@ -314,15 +314,11 @@ export default function SecondOpinionPage() {
         </p>
       </header>
 
-      <Card>
-        <CardHeader>
-          <CardTitle>{t?.title ?? "Independent Second Opinion"}</CardTitle>
-          <CardDescription>
-            {t?.description ??
-              "Request a candid second opinion on your current diagnosis and treatment plan—no separate guideline analysis required."}
-          </CardDescription>
-        </CardHeader>
-      </Card>
+      <SecondOpinionHero
+        analysis={primaryAnalysis}
+        jobs={secondOpinionJobs}
+        onJobQueued={notifyJobQueued}
+      />
 
       {hasPendingJobs && (
         <div className="space-y-4">
@@ -345,14 +341,13 @@ export default function SecondOpinionPage() {
           key={analysis.id}
           analysis={analysis}
           jobs={secondOpinionJobs}
-          onJobQueued={notifyJobQueued}
         />
       ))}
     </div>
   );
 }
 
-function SecondOpinionSection({
+function SecondOpinionHero({
   analysis,
   jobs,
   onJobQueued,
@@ -363,38 +358,13 @@ function SecondOpinionSection({
 }) {
   const t = useTranslations().dashboard.secondOpinionPage;
   const { language: uiLanguage } = useI18n();
-  const isCurrentPlan =
-    analysis.guidelineId === SECOND_OPINION_BASELINE_GUIDELINE_ID;
-  const sectionExtras =
-    (t?.section as {
-      currentPlanLabel?: string;
-      currentPlanDescription?: string;
-      currentPlanTemplate?: string;
-    }) ?? {};
-  const guidelineLabel =
-    (isCurrentPlan &&
-      (sectionExtras.currentPlanLabel ?? "Current diagnosis & treatment")) ||
-    analysis.guidelineId;
-  const guidelineDescription = (() => {
-    const time = formatRelative(analysis.generatedAt);
-    if (isCurrentPlan && !analysis.generatedAt) {
-      return (
-        sectionExtras.currentPlanDescription ??
-        "Uses your latest records—no prior guideline analysis required."
-      );
-    }
-    const template = isCurrentPlan
-      ? (sectionExtras.currentPlanTemplate ?? "Latest care context {time}")
-      : (t?.section?.latestAnalysisTemplate ?? "Latest analysis {time}");
-    return template.replace("{time}", time);
-  })();
   const opinionFetcher = useFetcher<ActionData>();
-  const latestOpinion = useMemo(() => {
-    const match = analysis.secondOpinions.find(
-      (opinion) => (opinion.language ?? "en") === uiLanguage,
-    );
-    return match ?? analysis.secondOpinions[0] ?? null;
-  }, [analysis.secondOpinions, uiLanguage]);
+  const section =
+    (t?.section as unknown as Record<string, string | undefined>) ?? {};
+  const [question, setQuestion] = useState("");
+  const [showPurchaseDialog, setShowPurchaseDialog] = useState(false);
+  const guidelineLabel = t?.progress?.unknownGuideline ?? "Your care plan";
+
   const latestRelevantJob = useMemo(() => {
     const matchByHash = jobs.find(
       (job) =>
@@ -413,26 +383,18 @@ function SecondOpinionSection({
       );
     }
     return null;
-  }, [analysis.contextHash, analysis.guidelineId, jobs, uiLanguage]);
+  }, [jobs, analysis, uiLanguage]);
+
   const pendingJob =
     latestRelevantJob && isGuidelineJobPending(latestRelevantJob)
       ? latestRelevantJob
       : null;
 
-  const [question, setQuestion] = useState("");
-  const [clearedOpinionId, setClearedOpinionId] = useState<string | null>(null);
-  const [showPurchaseDialog, setShowPurchaseDialog] = useState(false);
-  const handleOpinionSubmit = useCallback(() => {
-    if (latestOpinion) {
-      setClearedOpinionId(latestOpinion.id);
-    }
-  }, [latestOpinion]);
   const lastProcessedJobRef = useRef<string | null>(null);
 
   useEffect(() => {
     const result = opinionFetcher.data;
     if (result?.success && result.intent === "second-opinion") {
-      // Only show toast if this is a new job we haven't processed yet
       if (result.jobId && result.jobId !== lastProcessedJobRef.current) {
         lastProcessedJobRef.current = result.jobId;
         onJobQueued(result.jobId);
@@ -445,8 +407,6 @@ function SecondOpinionSection({
         setQuestion("");
       }
     } else if (result?.success === false && opinionFetcher.state === "idle") {
-      // Only show error when fetcher has finished loading
-      // Don't show toast for payment_required - we show inline UI instead
       if (result.error !== "payment_required") {
         const errorTitle =
           t?.toasts.errorTitle ?? "Unable to queue second opinion";
@@ -454,36 +414,16 @@ function SecondOpinionSection({
           description: result.error,
         });
       }
-      setClearedOpinionId(null);
     }
   }, [
+    guidelineLabel,
     onJobQueued,
     opinionFetcher.data,
     opinionFetcher.state,
-    t?.toasts?.queuedTitle,
-    t?.toasts?.queuedDescriptionTemplate,
     t?.toasts?.errorTitle,
-    guidelineLabel,
+    t?.toasts?.queuedDescriptionTemplate,
+    t?.toasts?.queuedTitle,
   ]);
-
-  useEffect(() => {
-    if (!clearedOpinionId) return;
-    if (!latestOpinion) return;
-    if (latestOpinion.id !== clearedOpinionId) {
-      setClearedOpinionId(null);
-      return;
-    }
-    if (latestRelevantJob && latestRelevantJob.status === "failed") {
-      setClearedOpinionId(null);
-    }
-  }, [clearedOpinionId, latestOpinion, latestRelevantJob]);
-
-  const hasPendingJob = Boolean(pendingJob);
-  const isClearingOpinion = Boolean(
-    clearedOpinionId && latestOpinion && clearedOpinionId === latestOpinion.id,
-  );
-  const isRefreshingOpinion = hasPendingJob || isClearingOpinion;
-  const shouldShowOpinion = Boolean(latestOpinion) && !isRefreshingOpinion;
 
   const paymentRequired =
     opinionFetcher.data?.success === false &&
@@ -504,97 +444,181 @@ function SecondOpinionSection({
     ? getRunsFromCredits(paymentData.freeTrialRemaining)
     : 0;
 
+  const heroDescription =
+    t?.description ??
+    "Request a candid, NCCN-informed second opinion that reviews diagnostic certainty, uncovers treatment gaps, and outlines precise next steps tailored to your case.";
+
   return (
-    <Card>
-      <CardHeader>
-        <div className="flex flex-wrap items-start justify-between gap-4">
-          <div>
-            <CardTitle className="font-semibold text-xl">
-              {guidelineLabel}
+    <Card className="overflow-hidden border-slate-200 bg-gradient-to-br from-sky-50 via-white to-indigo-50 shadow-sm dark:border-slate-800 dark:from-slate-900 dark:via-slate-950 dark:to-slate-900">
+      <CardHeader className="pb-4">
+        <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
+          <div className="space-y-3">
+            <div className="inline-flex items-center gap-2 rounded-full bg-white/70 px-3 py-1 font-semibold text-sky-800 text-xs shadow-sm ring-1 ring-sky-100 dark:bg-slate-800/70 dark:text-sky-100 dark:ring-slate-700">
+              <SparklesIcon className="h-4 w-4" />
+              {t?.title ?? "Independent Second Opinion"}
+            </div>
+            <CardTitle className="text-2xl sm:text-3xl">
+              {t?.title ?? "Independent Second Opinion"}
             </CardTitle>
-            <CardDescription>{guidelineDescription}</CardDescription>
+            <CardDescription className="max-w-3xl text-base text-slate-800 leading-relaxed dark:text-slate-200">
+              {heroDescription}
+            </CardDescription>
+            <p className="font-medium text-slate-600 text-xs dark:text-slate-300">
+              {section.currentPlanDescription ??
+                "We automatically use your latest care context—no guideline selection needed."}
+            </p>
           </div>
           {pendingJob && (
-            <Badge variant="outline" className="text-xs">
+            <Badge variant="outline" className="self-start text-xs">
               {formatGuidelineJobStatus(pendingJob)}
             </Badge>
           )}
         </div>
       </CardHeader>
-      <CardContent className="space-y-6">
-        {analysis.executiveSummary && (
+      <CardContent className="grid gap-6 lg:grid-cols-[1.1fr_0.9fr]">
+        <div className="space-y-4 rounded-xl border border-white/60 bg-white/70 p-5 shadow-sm backdrop-blur dark:border-slate-800 dark:bg-slate-900/70">
           <div>
-            <h3 className="mb-2 flex items-center gap-2 font-semibold text-sm">
-              <BookOpenCheckIcon className="size-4 text-sky-600" />
-              {t?.section.summaryHeading ?? "Guideline Summary"}
-            </h3>
-            <div className="text-muted-foreground text-sm leading-relaxed [&>*]:text-muted-foreground [&>*]:text-sm [&>*]:leading-relaxed">
-              <Streamdown>{analysis.executiveSummary}</Streamdown>
-            </div>
-          </div>
-        )}
-
-        <div className="space-y-4">
-          <div>
-            <h3 className="mb-3 font-semibold text-sm">
+            <h3 className="mb-2 flex items-center gap-2 font-semibold text-slate-900 text-sm dark:text-slate-100">
               {t?.section.defaultQuestionsHeading ??
                 "Default Clinical Questions"}
             </h3>
-            <div className="space-y-2 rounded-lg border bg-muted/30 p-4">
-              <p className="text-muted-foreground text-xs leading-relaxed">
-                {t?.section.defaultQuestionsIntro ??
-                  "Our comprehensive second opinion automatically addresses:"}
-              </p>
-              <ul className="ml-4 list-disc space-y-1.5 text-muted-foreground text-xs">
-                <li>
-                  <span className="font-medium text-foreground">
-                    {t?.section.defaultQuestionsItems.diagnostic.title ??
-                      "Diagnostic certainty:"}
-                  </span>{" "}
-                  {t?.section.defaultQuestionsItems.diagnostic.description ??
-                    "Are there gaps in the diagnostic workup or additional tests that should be considered?"}
-                </li>
-                <li>
-                  <span className="font-medium text-foreground">
-                    {t?.section.defaultQuestionsItems.treatment.title ??
-                      "Treatment alignment:"}
-                  </span>{" "}
-                  {t?.section.defaultQuestionsItems.treatment.description ??
-                    "Does the current treatment plan align with evidence-based standards of care?"}
-                </li>
-                <li>
-                  <span className="font-medium text-foreground">
-                    {t?.section.defaultQuestionsItems.alternatives.title ??
-                      "Alternative options:"}
-                  </span>{" "}
-                  {t?.section.defaultQuestionsItems.alternatives.description ??
-                    "Are there other evidence-backed therapies or clinical trials that should be explored right now?"}
-                </li>
-                <li>
-                  <span className="font-medium text-foreground">
-                    {t?.section.defaultQuestionsItems.biomarkers.title ??
-                      "Biomarker-driven opportunities:"}
-                  </span>{" "}
-                  {t?.section.defaultQuestionsItems.biomarkers.description ??
-                    "Based on available biomarkers, are there targeted therapies or precision medicine approaches to consider?"}
-                </li>
-                <li>
-                  <span className="font-medium text-foreground">
-                    {t?.section.defaultQuestionsItems.gaps.title ??
-                      "Critical gaps:"}
-                  </span>{" "}
-                  {t?.section.defaultQuestionsItems.gaps.description ??
-                    "What are the most important next steps or information gaps that need to be addressed?"}
-                </li>
-              </ul>
-            </div>
+            <p className="text-muted-foreground text-xs">
+              {t?.section.defaultQuestionsIntro ??
+                "Our comprehensive second opinion automatically addresses:"}
+            </p>
           </div>
+          <div className="sm:hidden">
+            <details className="rounded-lg border border-slate-200 bg-white/80 p-3 text-xs shadow-sm dark:border-slate-800/60 dark:bg-slate-900/80">
+              <summary className="cursor-pointer font-semibold text-foreground">
+                View default questions
+              </summary>
+              <div className="mt-3 space-y-2">
+                <QuestionListItem
+                  title={
+                    t?.section?.defaultQuestionsItems?.diagnostic?.title ??
+                    "Diagnostic certainty:"
+                  }
+                  description={
+                    t?.section?.defaultQuestionsItems?.diagnostic
+                      ?.description ??
+                    "Are there gaps in the diagnostic workup or additional tests that should be considered?"
+                  }
+                />
+                <QuestionListItem
+                  title={
+                    t?.section?.defaultQuestionsItems?.treatment?.title ??
+                    "Treatment alignment:"
+                  }
+                  description={
+                    t?.section?.defaultQuestionsItems?.treatment?.description ??
+                    "Does the current treatment plan align with evidence-based standards of care?"
+                  }
+                />
+                <QuestionListItem
+                  title={
+                    t?.section?.defaultQuestionsItems?.alternatives?.title ??
+                    "Alternative options:"
+                  }
+                  description={
+                    t?.section?.defaultQuestionsItems?.alternatives
+                      ?.description ??
+                    "Are there other evidence-backed therapies or clinical trials that should be explored right now?"
+                  }
+                />
+                <QuestionListItem
+                  title={
+                    t?.section?.defaultQuestionsItems?.biomarkers?.title ??
+                    "Biomarker-driven opportunities:"
+                  }
+                  description={
+                    t?.section?.defaultQuestionsItems?.biomarkers
+                      ?.description ??
+                    "Based on available biomarkers, are there targeted therapies or precision medicine approaches to consider?"
+                  }
+                />
+                <QuestionListItem
+                  title={
+                    t?.section?.defaultQuestionsItems?.gaps?.title ??
+                    "Critical gaps:"
+                  }
+                  description={
+                    t?.section?.defaultQuestionsItems?.gaps?.description ??
+                    "What are the most important next steps or information gaps that need to be addressed?"
+                  }
+                />
+              </div>
+            </details>
+          </div>
+          <div className="hidden grid-cols-2 gap-3 sm:grid">
+            <QuestionListItem
+              title={
+                t?.section?.defaultQuestionsItems?.diagnostic?.title ??
+                "Diagnostic certainty:"
+              }
+              description={
+                t?.section?.defaultQuestionsItems?.diagnostic?.description ??
+                "Are there gaps in the diagnostic workup or additional tests that should be considered?"
+              }
+            />
+            <QuestionListItem
+              title={
+                t?.section?.defaultQuestionsItems?.treatment?.title ??
+                "Treatment alignment:"
+              }
+              description={
+                t?.section?.defaultQuestionsItems?.treatment?.description ??
+                "Does the current treatment plan align with evidence-based standards of care?"
+              }
+            />
+            <QuestionListItem
+              title={
+                t?.section?.defaultQuestionsItems?.alternatives?.title ??
+                "Alternative options:"
+              }
+              description={
+                t?.section?.defaultQuestionsItems?.alternatives?.description ??
+                "Are there other evidence-backed therapies or clinical trials that should be explored right now?"
+              }
+            />
+            <QuestionListItem
+              title={
+                t?.section?.defaultQuestionsItems?.biomarkers?.title ??
+                "Biomarker-driven opportunities:"
+              }
+              description={
+                t?.section?.defaultQuestionsItems?.biomarkers?.description ??
+                "Based on available biomarkers, are there targeted therapies or precision medicine approaches to consider?"
+              }
+            />
+            <QuestionListItem
+              title={
+                t?.section?.defaultQuestionsItems?.gaps?.title ??
+                "Critical gaps:"
+              }
+              description={
+                t?.section?.defaultQuestionsItems?.gaps?.description ??
+                "What are the most important next steps or information gaps that need to be addressed?"
+              }
+            />
+          </div>
+        </div>
 
-          <opinionFetcher.Form
-            method="post"
-            className="space-y-4"
-            onSubmit={handleOpinionSubmit}
-          >
+        <div className="space-y-4 rounded-xl border border-white/60 bg-white/90 p-5 shadow-sm backdrop-blur dark:border-slate-800 dark:bg-slate-900/90">
+          <div className="space-y-1">
+            <p className="font-semibold text-foreground text-sm">
+              {analysis.generatedAt
+                ? (
+                    section.latestAnalysisTemplate ?? "Latest update {time}"
+                  ).replace("{time}", formatRelative(analysis.generatedAt))
+                : (section.currentPlanDescription ??
+                  "Using your latest records—no prior analysis needed.")}
+            </p>
+            <p className="text-muted-foreground text-xs">
+              {section.currentPlanDescription ??
+                "Tied to your most recent records automatically."}
+            </p>
+          </div>
+          <opinionFetcher.Form method="post" className="space-y-3">
             <input type="hidden" name="intent" value="second-opinion" />
             <input
               type="hidden"
@@ -609,55 +633,56 @@ function SecondOpinionSection({
               />
             ) : null}
 
-            <details className="group">
-              <summary className="cursor-pointer text-muted-foreground text-sm hover:text-foreground">
-                <span className="inline-flex items-center gap-1">
-                  <span className="text-xs">▸</span>
-                  <span className="group-open:hidden">
-                    Add a specific focus question (optional)
-                  </span>
-                  <span className="hidden group-open:inline">
-                    Add a specific focus question (optional)
-                  </span>
+            <div className="space-y-2">
+              <div className="flex items-center justify-between gap-2">
+                <label
+                  className="font-semibold text-foreground text-sm"
+                  htmlFor="focus-question"
+                >
+                  {t?.form.questionLabel ?? "Add a specific focus question"}
+                </label>
+                <span
+                  id="focus-question-counter"
+                  className="text-muted-foreground text-xs"
+                >
+                  {(
+                    t?.form.counterTemplate ?? "{count} / 500 characters"
+                  ).replace("{count}", String(question.length))}
                 </span>
-              </summary>
-
-              <div className="mt-3 space-y-2">
-                <div className="flex items-center justify-between">
-                  <label
-                    className="font-medium text-foreground text-sm"
-                    htmlFor={`question-${analysis.id}`}
-                  >
-                    {t?.form.questionLabel ?? "Your specific question"}
-                  </label>
-                  <span className="text-muted-foreground text-xs">
-                    {(
-                      t?.form.counterTemplate ?? "{count} / 500 characters"
-                    ).replace("{count}", String(question.length))}
-                  </span>
-                </div>
-
-                <Textarea
-                  id={`question-${analysis.id}`}
-                  name="question"
-                  value={question}
-                  onChange={(event) =>
-                    setQuestion(event.target.value.slice(0, 500))
-                  }
-                  placeholder={
-                    t?.form.placeholder ??
-                    "e.g. Should we consider switching to combination therapy given the recent scan results?"
-                  }
-                  rows={3}
-                  className="resize-none"
-                />
-
-                <p className="text-muted-foreground text-xs">
-                  {t?.form.helper ??
-                    "This will be addressed in addition to the default clinical questions above."}
-                </p>
               </div>
-            </details>
+              <Textarea
+                id="focus-question"
+                name="question"
+                value={question}
+                onChange={(event) =>
+                  setQuestion(event.target.value.slice(0, 500))
+                }
+                placeholder={
+                  t?.form.placeholder ??
+                  "e.g. Should we consider switching to combination therapy given the recent scan results?"
+                }
+                rows={3}
+                aria-describedby="focus-question-helper focus-question-counter"
+                className="resize-none"
+              />
+              <p
+                id="focus-question-helper"
+                className="text-muted-foreground text-xs"
+              >
+                {t?.form.helper ??
+                  "This will be addressed in addition to the default clinical questions above."}
+              </p>
+            </div>
+
+            {pendingJob && (
+              <div
+                className="rounded-md border border-sky-100 bg-sky-50 px-3 py-2 text-sky-900 text-xs shadow-sm dark:border-slate-700 dark:bg-slate-900 dark:text-sky-100"
+                aria-live="polite"
+              >
+                {t?.form.queuedHelper ??
+                  "Refreshing your second opinion—typically 2–5 minutes."}
+              </div>
+            )}
 
             <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
               <Button
@@ -665,12 +690,13 @@ function SecondOpinionSection({
                 disabled={opinionFetcher.state !== "idle" || !!pendingJob}
                 className="w-full sm:w-auto"
               >
+                <SparklesIcon className="mr-2 h-4 w-4" />
                 {pendingJob
                   ? (t?.form.submitQueuedLabel ?? "Queued")
                   : (t?.form.submitLabel ?? "Request Second Opinion")}
               </Button>
               {pendingJob && (
-                <p className="text-muted-foreground text-xs">
+                <p className="text-muted-foreground text-xs" aria-live="polite">
                   {t?.form.queuedHelper ??
                     "We'll send a notification once the report is ready (typically 2-5 minutes)."}
                 </p>
@@ -722,12 +748,102 @@ function SecondOpinionSection({
             </Alert>
           )}
         </div>
+      </CardContent>
+      <PurchaseCreditsDialog
+        open={showPurchaseDialog}
+        onOpenChange={setShowPurchaseDialog}
+      />
+    </Card>
+  );
+}
 
+function QuestionListItem({
+  title,
+  description,
+}: {
+  title: string;
+  description: string;
+}) {
+  return (
+    <div className="space-y-1 rounded-lg border border-slate-100 bg-white/80 p-3 text-xs shadow-sm dark:border-slate-800/60 dark:bg-slate-900/80">
+      <p className="font-medium text-foreground">{title}</p>
+      <p className="text-muted-foreground leading-relaxed">{description}</p>
+    </div>
+  );
+}
+
+function SecondOpinionSection({
+  analysis,
+  jobs,
+}: {
+  analysis: GuidelineAnalysisView;
+  jobs: GuidelineJobView[];
+}) {
+  const t = useTranslations().dashboard.secondOpinionPage;
+  const { language: uiLanguage } = useI18n();
+  const section =
+    (t?.section as unknown as Record<string, string | undefined>) ?? {};
+  const latestOpinion = useMemo(() => {
+    const match = analysis.secondOpinions.find(
+      (opinion) => (opinion.language ?? "en") === uiLanguage,
+    );
+    return match ?? analysis.secondOpinions[0] ?? null;
+  }, [analysis.secondOpinions, uiLanguage]);
+  const latestRelevantJob = useMemo(() => {
+    const matchByHash = jobs.find(
+      (job) =>
+        job.guidelineId === analysis.guidelineId &&
+        (job.language ?? "en") === uiLanguage &&
+        job.contextHash === analysis.contextHash,
+    );
+    if (matchByHash) return matchByHash;
+    if (!analysis.contextHash) {
+      return (
+        jobs.find(
+          (job) =>
+            job.guidelineId === analysis.guidelineId &&
+            (job.language ?? "en") === uiLanguage,
+        ) ?? null
+      );
+    }
+    return null;
+  }, [analysis.contextHash, analysis.guidelineId, jobs, uiLanguage]);
+  const pendingJob =
+    latestRelevantJob && isGuidelineJobPending(latestRelevantJob)
+      ? latestRelevantJob
+      : null;
+
+  const hasPendingJob = Boolean(pendingJob);
+  const isRefreshingOpinion = hasPendingJob;
+  const shouldShowOpinion = Boolean(latestOpinion) && !isRefreshingOpinion;
+
+  return (
+    <Card>
+      <CardHeader>
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <div>
+            <CardTitle className="font-semibold text-xl">
+              {section.cardTitle ?? "Independent Second Opinion"}
+            </CardTitle>
+            <CardDescription>
+              {analysis.generatedAt
+                ? (
+                    section.latestAnalysisTemplate ?? "Latest update {time}"
+                  ).replace("{time}", formatRelative(analysis.generatedAt))
+                : (section.currentPlanDescription ??
+                  "Uses your latest records—no prior analysis required.")}
+            </CardDescription>
+          </div>
+          {pendingJob && (
+            <Badge variant="outline" className="text-xs">
+              {formatGuidelineJobStatus(pendingJob)}
+            </Badge>
+          )}
+        </div>
+      </CardHeader>
+      <CardContent className="space-y-6">
         {shouldShowOpinion && latestOpinion ? (
-          <SecondOpinionDisplay
-            opinion={latestOpinion}
-            guidelineId={analysis.guidelineId}
-          />
+          <SecondOpinionDisplay opinion={latestOpinion} />
         ) : isRefreshingOpinion ? (
           <div className="rounded-lg border border-dashed bg-muted/30 p-4">
             <p className="font-semibold text-sm">
@@ -745,27 +861,16 @@ function SecondOpinionSection({
           </p>
         )}
       </CardContent>
-
-      <PurchaseCreditsDialog
-        open={showPurchaseDialog}
-        onOpenChange={setShowPurchaseDialog}
-      />
     </Card>
   );
 }
 
 function SecondOpinionDisplay({
   opinion,
-  guidelineId,
 }: {
   opinion: GuidelineAnalysisView["secondOpinions"][number];
-  guidelineId: string;
 }) {
   const [activeTab, setActiveTab] = useState("overview");
-  const guidelineLabel =
-    guidelineId === SECOND_OPINION_BASELINE_GUIDELINE_ID
-      ? "Current diagnosis & treatment"
-      : guidelineId;
 
   if (!opinion.report) {
     return (
@@ -785,7 +890,7 @@ function SecondOpinionDisplay({
       <CardHeader>
         <CardTitle>Independent Second Opinion</CardTitle>
         <CardDescription>
-          {guidelineLabel} • Generated {formatRelative(opinion.generatedAt)}
+          Generated {formatRelative(opinion.generatedAt)}
         </CardDescription>
       </CardHeader>
       <CardContent>
