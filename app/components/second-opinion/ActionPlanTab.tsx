@@ -1,4 +1,4 @@
-import type { SecondOpinionPayload } from "@workers/second-opinion/shared";
+import type { SecondOpinionPayload } from "@workers/second-opinion/types";
 import {
   CheckCircle2Icon,
   ClipboardCopyIcon,

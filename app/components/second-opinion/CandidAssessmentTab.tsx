@@ -1,4 +1,4 @@
-import type { SecondOpinionPayload } from "@workers/second-opinion/shared";
+import type { SecondOpinionPayload } from "@workers/second-opinion/types";
 import { HeartPulseIcon } from "lucide-react";
 import { Streamdown } from "streamdown";
 import { InfoCallout, SectionCard } from "./utils";

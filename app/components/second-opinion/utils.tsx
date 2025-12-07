@@ -6,7 +6,7 @@ import type {
   Priority,
   RecommendedTest,
   Urgency,
-} from "@workers/second-opinion/shared";
+} from "@workers/second-opinion/types";
 import { InfoIcon } from "lucide-react";
 import { Badge } from "~/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "~/components/ui/card";

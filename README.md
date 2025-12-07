@@ -168,6 +168,7 @@ Polaris employs a microservices architecture with specialized workers:
 - **AI Model Upgrade**: Migrated core cognitive services to Google Gemini 2.5 Flash for improved reasoning and reduced latency.
 - **Trial Matcher**: Enhanced matching engine with batch processing and chain-of-thought assessment for higher precision
 - **Strict Output Validation**: Hardened JSON generation across Deep Search, Guideline, and Second Opinion workers
+- **Second Opinion Baseline**: Added capability to generate independent second opinions on a patient's current diagnosis and treatment plan directly from the clinical summary, removing the prerequisite for a prior guideline analysis.
 - **Payment Infrastructure**: Integrated Stripe for service billing and credit management
 
 **Document Intelligence (Nov 2025)**: Automated the entire ingestion path so every uploaded record produces:

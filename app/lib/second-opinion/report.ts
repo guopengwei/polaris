@@ -1,4 +1,4 @@
-import type { SecondOpinionPayload } from "@workers/second-opinion/shared";
+import type { SecondOpinionPayload } from "@workers/second-opinion/types";
 
 export function normalizeSecondOpinionReport(
   report: SecondOpinionPayload | null | undefined,

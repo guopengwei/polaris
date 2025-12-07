@@ -1,4 +1,4 @@
-import type { SecondOpinionPayload } from "@workers/second-opinion/shared";
+import type { SecondOpinionPayload } from "@workers/second-opinion/types";
 import { formatDistanceToNowStrict, parseISO } from "date-fns";
 import type { LoaderFunctionArgs } from "react-router";
 import { data, Link, useLoaderData } from "react-router";

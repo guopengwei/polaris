@@ -1,4 +1,4 @@
-import type { TreatmentStrategySection } from "@workers/guideline/shared";
+import type { TreatmentStrategySection } from "@workers/guideline/types";
 import {
   CalendarClockIcon,
   FlaskConicalIcon,

@@ -1,3 +1,4 @@
+import { SECOND_OPINION_BASELINE_GUIDELINE_ID } from "@workers/second-opinion/types";
 import { getRuntimeEnv } from "@workers/shared/bindings";
 import { formatDistanceToNowStrict, parseISO } from "date-fns";
 import { AlertCircleIcon, BookOpenCheckIcon, SparklesIcon } from "lucide-react";
@@ -164,16 +165,6 @@ export async function action({
     }
 
     const contextHash = parseString(formData.get("contextHash"));
-    if (!contextHash) {
-      return data<ActionData>(
-        {
-          success: false,
-          intent,
-          error: "missing_analysis_context",
-        },
-        { status: 400 },
-      );
-    }
 
     const question = parseString(formData.get("question"));
     const questions = question ? [question] : undefined;
@@ -183,7 +174,7 @@ export async function action({
       guidelineId,
       userId: user.id,
       userRole: user.role,
-      contextHash,
+      contextHash: contextHash ?? undefined,
       questions,
       force: formData.get("force") === "1",
       language: requestLanguage,
@@ -241,6 +232,31 @@ export default function SecondOpinionPage() {
       return true;
     });
   }, [analyses]);
+  const displayedAnalyses = useMemo(() => {
+    const hasCurrentPlanAnalysis = latestAnalyses.some(
+      (analysis) =>
+        analysis.guidelineId === SECOND_OPINION_BASELINE_GUIDELINE_ID,
+    );
+    if (hasCurrentPlanAnalysis) {
+      return latestAnalyses;
+    }
+    return [
+      {
+        id: "current-care-plan-placeholder",
+        guidelineId: SECOND_OPINION_BASELINE_GUIDELINE_ID,
+        contextHash: "",
+        comprehensiveReport: null,
+        executiveSummary: null,
+        overallAssessment: null,
+        complianceScore: null,
+        status: "completed",
+        currentStage: null,
+        generatedAt: null,
+        secondOpinions: [],
+      },
+      ...latestAnalyses,
+    ];
+  }, [latestAnalyses]);
   const jobAcksRef = useRef<Set<string>>(new Set());
   const notifyJobQueued = useCallback(
     (jobId?: string | null) => {
@@ -294,7 +310,7 @@ export default function SecondOpinionPage() {
         <h1>{t?.title ?? "Independent Second Opinion"}</h1>
         <p>
           {t?.description ??
-            "Request a candid, NCCN-informed second opinion that reviews diagnostic certainty, uncovers treatment gaps, and outlines precise next steps tailored to your case."}
+            "Request a candid second opinion on your current diagnosis and treatment plan—no separate guideline analysis required."}
         </p>
       </header>
 
@@ -303,7 +319,7 @@ export default function SecondOpinionPage() {
           <CardTitle>{t?.title ?? "Independent Second Opinion"}</CardTitle>
           <CardDescription>
             {t?.description ??
-              "Request a candid, NCCN-informed second opinion that reviews diagnostic certainty, uncovers treatment gaps, and outlines precise next steps tailored to your case."}
+              "Request a candid second opinion on your current diagnosis and treatment plan—no separate guideline analysis required."}
           </CardDescription>
         </CardHeader>
       </Card>
@@ -324,28 +340,14 @@ export default function SecondOpinionPage() {
         </div>
       )}
 
-      {latestAnalyses.length === 0 ? (
-        <Card>
-          <CardHeader>
-            <CardTitle>
-              {t?.emptyTitle ?? "No guideline analyses yet"}
-            </CardTitle>
-            <CardDescription>
-              {t?.emptyDescription ??
-                "Run a guideline analysis first to unlock second opinions."}
-            </CardDescription>
-          </CardHeader>
-        </Card>
-      ) : (
-        latestAnalyses.map((analysis) => (
-          <SecondOpinionSection
-            key={analysis.id}
-            analysis={analysis}
-            jobs={secondOpinionJobs}
-            onJobQueued={notifyJobQueued}
-          />
-        ))
-      )}
+      {displayedAnalyses.map((analysis) => (
+        <SecondOpinionSection
+          key={analysis.id}
+          analysis={analysis}
+          jobs={secondOpinionJobs}
+          onJobQueued={notifyJobQueued}
+        />
+      ))}
     </div>
   );
 }
@@ -361,6 +363,31 @@ function SecondOpinionSection({
 }) {
   const t = useTranslations().dashboard.secondOpinionPage;
   const { language: uiLanguage } = useI18n();
+  const isCurrentPlan =
+    analysis.guidelineId === SECOND_OPINION_BASELINE_GUIDELINE_ID;
+  const sectionExtras =
+    (t?.section as {
+      currentPlanLabel?: string;
+      currentPlanDescription?: string;
+      currentPlanTemplate?: string;
+    }) ?? {};
+  const guidelineLabel =
+    (isCurrentPlan &&
+      (sectionExtras.currentPlanLabel ?? "Current diagnosis & treatment")) ||
+    analysis.guidelineId;
+  const guidelineDescription = (() => {
+    const time = formatRelative(analysis.generatedAt);
+    if (isCurrentPlan && !analysis.generatedAt) {
+      return (
+        sectionExtras.currentPlanDescription ??
+        "Uses your latest records—no prior guideline analysis required."
+      );
+    }
+    const template = isCurrentPlan
+      ? (sectionExtras.currentPlanTemplate ?? "Latest care context {time}")
+      : (t?.section?.latestAnalysisTemplate ?? "Latest analysis {time}");
+    return template.replace("{time}", time);
+  })();
   const opinionFetcher = useFetcher<ActionData>();
   const latestOpinion = useMemo(() => {
     const match = analysis.secondOpinions.find(
@@ -368,16 +395,25 @@ function SecondOpinionSection({
     );
     return match ?? analysis.secondOpinions[0] ?? null;
   }, [analysis.secondOpinions, uiLanguage]);
-  const latestRelevantJob = useMemo(
-    () =>
-      jobs.find(
-        (job) =>
-          job.guidelineId === analysis.guidelineId &&
-          job.contextHash === analysis.contextHash &&
-          (job.language ?? "en") === uiLanguage,
-      ) ?? null,
-    [analysis.contextHash, analysis.guidelineId, jobs, uiLanguage],
-  );
+  const latestRelevantJob = useMemo(() => {
+    const matchByHash = jobs.find(
+      (job) =>
+        job.guidelineId === analysis.guidelineId &&
+        (job.language ?? "en") === uiLanguage &&
+        job.contextHash === analysis.contextHash,
+    );
+    if (matchByHash) return matchByHash;
+    if (!analysis.contextHash) {
+      return (
+        jobs.find(
+          (job) =>
+            job.guidelineId === analysis.guidelineId &&
+            (job.language ?? "en") === uiLanguage,
+        ) ?? null
+      );
+    }
+    return null;
+  }, [analysis.contextHash, analysis.guidelineId, jobs, uiLanguage]);
   const pendingJob =
     latestRelevantJob && isGuidelineJobPending(latestRelevantJob)
       ? latestRelevantJob
@@ -404,10 +440,7 @@ function SecondOpinionSection({
         const template =
           t?.toasts.queuedDescriptionTemplate ??
           "{guideline} will refresh in a few minutes.";
-        const description = template.replace(
-          "{guideline}",
-          analysis.guidelineId,
-        );
+        const description = template.replace("{guideline}", guidelineLabel);
         toast.success(toastTitle, { description });
         setQuestion("");
       }
@@ -424,13 +457,13 @@ function SecondOpinionSection({
       setClearedOpinionId(null);
     }
   }, [
-    analysis.guidelineId,
     onJobQueued,
     opinionFetcher.data,
     opinionFetcher.state,
     t?.toasts?.queuedTitle,
     t?.toasts?.queuedDescriptionTemplate,
     t?.toasts?.errorTitle,
+    guidelineLabel,
   ]);
 
   useEffect(() => {
@@ -477,16 +510,9 @@ function SecondOpinionSection({
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
             <CardTitle className="font-semibold text-xl">
-              {analysis.guidelineId}
+              {guidelineLabel}
             </CardTitle>
-            <CardDescription>
-              {(() => {
-                const time = formatRelative(analysis.generatedAt);
-                const template =
-                  t?.section.latestAnalysisTemplate ?? "Latest analysis {time}";
-                return template.replace("{time}", time);
-              })()}
-            </CardDescription>
+            <CardDescription>{guidelineDescription}</CardDescription>
           </div>
           {pendingJob && (
             <Badge variant="outline" className="text-xs">
@@ -534,7 +560,7 @@ function SecondOpinionSection({
                       "Treatment alignment:"}
                   </span>{" "}
                   {t?.section.defaultQuestionsItems.treatment.description ??
-                    "Does the current treatment plan align with the latest NCCN guidelines and clinical evidence?"}
+                    "Does the current treatment plan align with evidence-based standards of care?"}
                 </li>
                 <li>
                   <span className="font-medium text-foreground">
@@ -542,7 +568,7 @@ function SecondOpinionSection({
                       "Alternative options:"}
                   </span>{" "}
                   {t?.section.defaultQuestionsItems.alternatives.description ??
-                    "Are there other guideline-recommended therapies or clinical trials that should be explored?"}
+                    "Are there other evidence-backed therapies or clinical trials that should be explored right now?"}
                 </li>
                 <li>
                   <span className="font-medium text-foreground">
@@ -575,11 +601,13 @@ function SecondOpinionSection({
               name="guidelineId"
               value={analysis.guidelineId}
             />
-            <input
-              type="hidden"
-              name="contextHash"
-              value={analysis.contextHash}
-            />
+            {analysis.contextHash ? (
+              <input
+                type="hidden"
+                name="contextHash"
+                value={analysis.contextHash}
+              />
+            ) : null}
 
             <details className="group">
               <summary className="cursor-pointer text-muted-foreground text-sm hover:text-foreground">
@@ -734,6 +762,10 @@ function SecondOpinionDisplay({
   guidelineId: string;
 }) {
   const [activeTab, setActiveTab] = useState("overview");
+  const guidelineLabel =
+    guidelineId === SECOND_OPINION_BASELINE_GUIDELINE_ID
+      ? "Current diagnosis & treatment"
+      : guidelineId;
 
   if (!opinion.report) {
     return (
@@ -753,7 +785,7 @@ function SecondOpinionDisplay({
       <CardHeader>
         <CardTitle>Independent Second Opinion</CardTitle>
         <CardDescription>
-          {guidelineId} • Generated {formatRelative(opinion.generatedAt)}
+          {guidelineLabel} • Generated {formatRelative(opinion.generatedAt)}
         </CardDescription>
       </CardHeader>
       <CardContent>

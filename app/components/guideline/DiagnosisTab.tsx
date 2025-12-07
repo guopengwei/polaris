@@ -1,4 +1,4 @@
-import type { ComprehensiveDiagnosisSection } from "@workers/guideline/shared";
+import type { ComprehensiveDiagnosisSection } from "@workers/guideline/types";
 import { ActivityIcon } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "~/components/ui/card";
 import { Separator } from "~/components/ui/separator";

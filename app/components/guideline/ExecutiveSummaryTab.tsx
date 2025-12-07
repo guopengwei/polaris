@@ -1,4 +1,4 @@
-import type { GuidelineAnalysisPayload } from "@workers/guideline/shared";
+import type { GuidelineAnalysisPayload } from "@workers/guideline/types";
 import {
   ActivityIcon,
   AlertTriangleIcon,
