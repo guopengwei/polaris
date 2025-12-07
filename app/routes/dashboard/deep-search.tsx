@@ -485,15 +485,7 @@ export default function DeepSearchDashboardPage() {
         </p>
       </div>
 
-      <Card>
-        <CardHeader>
-          <CardTitle>{t?.pageTitle ?? "Deep Search Research"}</CardTitle>
-          <CardDescription>
-            {t?.pageDescription ??
-              "Run an iterative Gemini + Google Search workflow to surface fresh treatment options, clinical evidence, and citations tuned to your profile."}
-          </CardDescription>
-        </CardHeader>
-      </Card>
+      <DeepSearchHero t={t} />
 
       {isProgressView && activeReport && (
         <DeepSearchProgressCard
@@ -717,5 +709,33 @@ export default function DeepSearchDashboardPage() {
         onOpenChange={setShowPurchaseDialog}
       />
     </div>
+  );
+}
+
+function DeepSearchHero({
+  t,
+}: {
+  t: ReturnType<typeof useTranslations>["dashboard"]["deepSearch"];
+}) {
+  return (
+    <Card className="overflow-hidden border-slate-200 bg-gradient-to-br from-violet-50 via-white to-fuchsia-50 shadow-sm dark:border-slate-800 dark:from-slate-900 dark:via-slate-950 dark:to-slate-900">
+      <CardHeader className="pb-4">
+        <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
+          <div className="space-y-3">
+            <div className="inline-flex items-center gap-2 rounded-full bg-white/70 px-3 py-1 font-semibold text-violet-800 text-xs shadow-sm ring-1 ring-violet-100 dark:bg-slate-800/70 dark:text-violet-100 dark:ring-slate-700">
+              <SparklesIcon className="h-4 w-4" />
+              {t?.pageTitle ?? "Deep Search Research"}
+            </div>
+            <CardTitle className="text-2xl sm:text-3xl">
+              {t?.pageTitle ?? "Deep Search Research"}
+            </CardTitle>
+            <CardDescription className="max-w-3xl text-base text-slate-800 leading-relaxed dark:text-slate-200">
+              {t?.pageDescription ??
+                "Run an iterative Gemini + Google Search workflow to surface fresh treatment options, clinical evidence, and citations tuned to your profile."}
+            </CardDescription>
+          </div>
+        </div>
+      </CardHeader>
+    </Card>
   );
 }

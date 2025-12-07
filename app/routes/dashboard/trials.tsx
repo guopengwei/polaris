@@ -27,7 +27,13 @@ import { WorkspaceActionCard } from "~/components/patient/workspace/workspace-ac
 import { Alert, AlertDescription, AlertTitle } from "~/components/ui/alert";
 import { Badge } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "~/components/ui/card";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "~/components/ui/card";
 import { Checkbox } from "~/components/ui/checkbox";
 import { Label } from "~/components/ui/label";
 import { Progress } from "~/components/ui/progress";
@@ -142,6 +148,9 @@ const DEFAULT_ASSESSMENT_COPY = {
   selectAria: "Assessment depth selector",
   placeholder: "Select depth",
   optionTemplate: "Top {count} trials",
+};
+type AssessmentCopy = typeof DEFAULT_ASSESSMENT_COPY & {
+  hints?: Record<AssessmentHintKey, string>;
 };
 const DEFAULT_BUTTON_COPY = {
   running: "Matching in progress...",
@@ -399,7 +408,7 @@ export default function TrialsRoute({
     ...DEFAULT_MATCHING_MATCHES,
     ...(matchingCopy?.matches ?? {}),
   };
-  const assessmentCopy = {
+  const assessmentCopy: AssessmentCopy = {
     ...DEFAULT_ASSESSMENT_COPY,
     ...(matchingCopy?.assessment ?? {}),
   };
@@ -413,7 +422,6 @@ export default function TrialsRoute({
   };
   const updatedLabelTemplate =
     matchingCopy?.updatedLabel ?? DEFAULT_MATCHING_UPDATED_LABEL;
-  const matchingCardTitle = matchingCopy?.title ?? "Trial Matching Engine";
 
   const [countryFilter, setCountryFilter] = useState<string>("all");
   const [decisionFilter, setDecisionFilter] = useState<string>("all");
@@ -714,112 +722,31 @@ export default function TrialsRoute({
     },
   );
 
-  const matchingCard = (
-    <Card className="border-primary/40 bg-primary/5">
-      <CardHeader className="flex flex-col gap-2 md:flex-row md:items-center md:justify-between">
-        <div className="space-y-1">
-          <CardTitle className="flex items-center gap-2 text-lg">
-            <SparklesIcon className="size-5 text-primary" aria-hidden />
-            {matchingCardTitle}
-          </CardTitle>
-          <p className="text-muted-foreground text-sm leading-relaxed">
-            {jobDescription}
-          </p>
-        </div>
-        <Badge variant="secondary" className="capitalize">
-          {jobStatusLabel}
-        </Badge>
-      </CardHeader>
-      <CardContent className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-        <div className="text-muted-foreground text-sm">
-          <p>{jobMatchesDescription}</p>
-          {jobTiming ? (
-            <p className="text-xs">
-              {formatTemplate(updatedLabelTemplate, {
-                time: jobTiming,
-              })}
-            </p>
-          ) : null}
-          {showJobProgress && jobProgress !== null && (
-            <div className="mt-3 space-y-1">
-              <p className="font-semibold text-xs uppercase tracking-wide">
-                {matchingCopy?.progressLabel ?? "Matching progress"}
-              </p>
-              <Progress
-                value={jobProgress}
-                className="h-2"
-                aria-label="Trial matching progress"
-                aria-valuenow={jobProgress}
-                aria-valuemin={0}
-                aria-valuemax={100}
-              />
-              <p className="text-right text-muted-foreground text-xs">
-                {jobProgress}%
-              </p>
-            </div>
-          )}
-        </div>
-        <div className="flex flex-col gap-3 md:items-end">
-          <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-4">
-            <div className="space-y-1 text-sm">
-              <p className="font-medium text-foreground">
-                {assessmentCopy.label}
-              </p>
-              <p className="text-muted-foreground text-xs">
-                {assessmentDescription}
-              </p>
-            </div>
-            <Select
-              value={String(assessmentLimit)}
-              onValueChange={handleAssessmentLimitChange}
-              disabled={matchingButtonDisabled}
-            >
-              <SelectTrigger
-                className="w-[170px]"
-                aria-label={assessmentCopy.selectAria}
-              >
-                <SelectValue placeholder={assessmentCopy.placeholder} />
-              </SelectTrigger>
-              <SelectContent>
-                {ASSESSMENT_LIMIT_OPTIONS.map((option) => (
-                  <SelectItem key={option} value={String(option)}>
-                    {formatTemplate(assessmentCopy.optionTemplate, {
-                      count: String(option),
-                    })}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
-          <matchFetcher.Form method="post" className="flex items-center gap-2">
-            <input type="hidden" name="_intent" value="start-trial-matching" />
-            <input
-              type="hidden"
-              name="assessmentLimit"
-              value={assessmentLimit}
-            />
-            <input type="hidden" name="language" value={language} />
-            <Button
-              type="submit"
-              disabled={matchingButtonDisabled}
-              aria-busy={isMatchSubmitting}
-            >
-              {isJobRunning
-                ? buttonCopy.running
-                : job
-                  ? buttonCopy.rerun
-                  : buttonCopy.start}
-            </Button>
-          </matchFetcher.Form>
-        </div>
-      </CardContent>
-    </Card>
-  );
-
   if (trials.length === 0) {
     return (
-      <div className="flex flex-col gap-6">
-        {matchingCard}
+      <div className="flex flex-col gap-8">
+        <TrialsHero
+          t={t}
+          job={job}
+          jobDescription={jobDescription}
+          jobStatusLabel={jobStatusLabel}
+          jobMatchesDescription={jobMatchesDescription}
+          jobTiming={jobTiming}
+          updatedLabelTemplate={updatedLabelTemplate}
+          showJobProgress={showJobProgress}
+          jobProgress={jobProgress}
+          assessmentCopy={assessmentCopy}
+          assessmentDescription={assessmentDescription}
+          assessmentLimit={assessmentLimit}
+          handleAssessmentLimitChange={handleAssessmentLimitChange}
+          matchingButtonDisabled={matchingButtonDisabled}
+          isJobRunning={isJobRunning}
+          isMatchSubmitting={isMatchSubmitting}
+          buttonCopy={buttonCopy}
+          language={language}
+          ASSESSMENT_LIMIT_OPTIONS={ASSESSMENT_LIMIT_OPTIONS}
+          matchFetcher={matchFetcher}
+        />
         <WorkspaceActionCard
           title={t.empty.title}
           description={t.empty.description}
@@ -834,8 +761,29 @@ export default function TrialsRoute({
   }
 
   return (
-    <div className="flex flex-col gap-6">
-      {matchingCard}
+    <div className="flex flex-col gap-8">
+      <TrialsHero
+        t={t}
+        job={job}
+        jobDescription={jobDescription}
+        jobStatusLabel={jobStatusLabel}
+        jobMatchesDescription={jobMatchesDescription}
+        jobTiming={jobTiming}
+        updatedLabelTemplate={updatedLabelTemplate}
+        showJobProgress={showJobProgress}
+        jobProgress={jobProgress}
+        assessmentCopy={assessmentCopy}
+        assessmentDescription={assessmentDescription}
+        assessmentLimit={assessmentLimit}
+        handleAssessmentLimitChange={handleAssessmentLimitChange}
+        matchingButtonDisabled={matchingButtonDisabled}
+        isJobRunning={isJobRunning}
+        isMatchSubmitting={isMatchSubmitting}
+        buttonCopy={buttonCopy}
+        language={language}
+        ASSESSMENT_LIMIT_OPTIONS={ASSESSMENT_LIMIT_OPTIONS}
+        matchFetcher={matchFetcher}
+      />
 
       {paymentRequired && paymentData && (
         <Alert
@@ -915,6 +863,176 @@ export default function TrialsRoute({
         onOpenChange={setShowPurchaseDialog}
       />
     </div>
+  );
+}
+
+function TrialsHero({
+  t,
+  job,
+  jobDescription,
+  jobStatusLabel,
+  jobMatchesDescription,
+  jobTiming,
+  updatedLabelTemplate,
+  showJobProgress,
+  jobProgress,
+  assessmentCopy,
+  assessmentDescription,
+  assessmentLimit,
+  handleAssessmentLimitChange,
+  matchingButtonDisabled,
+  isJobRunning,
+  isMatchSubmitting,
+  buttonCopy,
+  language,
+  ASSESSMENT_LIMIT_OPTIONS,
+  matchFetcher,
+}: {
+  t: ReturnType<typeof useTrialsTranslations>;
+  job: TrialMatchingJobSummary | null;
+  jobDescription: string;
+  jobStatusLabel: string;
+  jobMatchesDescription: string;
+  jobTiming: string | null;
+  updatedLabelTemplate: string;
+  showJobProgress: boolean;
+  jobProgress: number | null;
+  assessmentCopy: AssessmentCopy;
+  assessmentDescription: string;
+  assessmentLimit: number;
+  handleAssessmentLimitChange: (value: string) => void;
+  matchingButtonDisabled: boolean;
+  isJobRunning: boolean;
+  isMatchSubmitting: boolean;
+  buttonCopy: Record<string, string>;
+  language: string;
+  ASSESSMENT_LIMIT_OPTIONS: readonly number[];
+  matchFetcher: ReturnType<typeof useFetcher>;
+}) {
+  return (
+    <Card className="overflow-hidden border-slate-200 bg-gradient-to-br from-indigo-50 via-white to-sky-50 shadow-sm dark:border-slate-800 dark:from-slate-900 dark:via-slate-950 dark:to-slate-900">
+      <CardHeader className="pb-4">
+        <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
+          <div className="space-y-3">
+            <div className="inline-flex items-center gap-2 rounded-full bg-white/70 px-3 py-1 font-semibold text-indigo-800 text-xs shadow-sm ring-1 ring-indigo-100 dark:bg-slate-800/70 dark:text-indigo-100 dark:ring-slate-700">
+              <SparklesIcon className="h-4 w-4" />
+              {t.matching?.title ?? "Trial Matching Engine"}
+            </div>
+            <CardTitle className="text-2xl sm:text-3xl">
+              {t.matching?.title ?? "Clinical Trial Discovery"}
+            </CardTitle>
+            <CardDescription className="max-w-3xl text-base text-slate-800 leading-relaxed dark:text-slate-200">
+              {jobDescription}
+            </CardDescription>
+          </div>
+          <Badge variant="outline" className="self-start text-xs capitalize">
+            {jobStatusLabel}
+          </Badge>
+        </div>
+      </CardHeader>
+      <CardContent className="grid gap-6 lg:grid-cols-[1fr_auto]">
+        <div className="space-y-4 rounded-xl border border-white/60 bg-white/70 p-5 shadow-sm backdrop-blur dark:border-slate-800 dark:bg-slate-900/70">
+          <div className="text-muted-foreground text-sm">
+            <p className="font-medium text-slate-900 dark:text-slate-100">
+              {jobMatchesDescription}
+            </p>
+            {jobTiming ? (
+              <p className="text-xs">
+                {formatTemplate(updatedLabelTemplate, {
+                  time: jobTiming,
+                })}
+              </p>
+            ) : null}
+            {showJobProgress && jobProgress !== null && (
+              <div className="mt-3 space-y-1">
+                <p className="font-semibold text-xs uppercase tracking-wide">
+                  {t.matching?.progressLabel ?? "Matching progress"}
+                </p>
+                <Progress
+                  value={jobProgress}
+                  className="h-2"
+                  aria-label="Trial matching progress"
+                  aria-valuenow={jobProgress}
+                  aria-valuemin={0}
+                  aria-valuemax={100}
+                />
+                <p className="text-right text-muted-foreground text-xs">
+                  {jobProgress}%
+                </p>
+              </div>
+            )}
+          </div>
+        </div>
+
+        <div className="space-y-4 rounded-xl border border-white/60 bg-white/90 p-5 shadow-sm backdrop-blur lg:min-w-[400px] dark:border-slate-800 dark:bg-slate-900/90">
+          <div className="flex flex-col gap-4">
+            <div className="space-y-2">
+              <div className="flex items-center justify-between gap-2">
+                <label
+                  htmlFor="assessment-limit"
+                  className="font-semibold text-foreground text-sm"
+                >
+                  {assessmentCopy.label}
+                </label>
+              </div>
+              <div className="flex gap-2">
+                <Select
+                  value={String(assessmentLimit)}
+                  onValueChange={handleAssessmentLimitChange}
+                  disabled={matchingButtonDisabled}
+                >
+                  <SelectTrigger
+                    id="assessment-limit"
+                    className="w-full"
+                    aria-label={assessmentCopy.selectAria}
+                  >
+                    <SelectValue placeholder={assessmentCopy.placeholder} />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {ASSESSMENT_LIMIT_OPTIONS.map((option) => (
+                      <SelectItem key={option} value={String(option)}>
+                        {formatTemplate(assessmentCopy.optionTemplate, {
+                          count: String(option),
+                        })}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+              <p className="text-muted-foreground text-xs">
+                {assessmentDescription}
+              </p>
+            </div>
+
+            <matchFetcher.Form method="post" className="w-full">
+              <input
+                type="hidden"
+                name="_intent"
+                value="start-trial-matching"
+              />
+              <input
+                type="hidden"
+                name="assessmentLimit"
+                value={assessmentLimit}
+              />
+              <input type="hidden" name="language" value={language} />
+              <Button
+                type="submit"
+                disabled={matchingButtonDisabled}
+                aria-busy={isMatchSubmitting}
+                className="w-full"
+              >
+                {isJobRunning
+                  ? buttonCopy.running
+                  : job
+                    ? buttonCopy.rerun
+                    : buttonCopy.start}
+              </Button>
+            </matchFetcher.Form>
+          </div>
+        </div>
+      </CardContent>
+    </Card>
   );
 }
 
