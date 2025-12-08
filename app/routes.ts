@@ -187,6 +187,8 @@ export default [
       "deep-search/reports/:reportId",
       "routes/api/deep-search.reports.$reportId.ts",
     ),
+    route("stripe/checkout", "routes/api/stripe.checkout.ts"),
+    route("stripe/webhook", "routes/api/stripe.webhook.ts"),
   ]),
 
   // Not found
