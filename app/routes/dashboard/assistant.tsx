@@ -1,22 +1,6 @@
 import { useChat } from "@ai-sdk/react";
 import { DefaultChatTransport } from "ai";
-import type { Locale } from "date-fns";
 import { formatDistanceToNowStrict, parseISO } from "date-fns";
-import {
-  arSA,
-  de,
-  enUS,
-  es,
-  fr,
-  id,
-  ja,
-  ko,
-  ms,
-  th,
-  vi,
-  zhCN,
-  zhTW,
-} from "date-fns/locale";
 import { and, eq } from "drizzle-orm";
 import { MessageSquareIcon, PlusIcon, SparklesIcon } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
@@ -54,8 +38,8 @@ import { isPatientRole } from "~/lib/constants/roles";
 import { db } from "~/lib/database/db.server";
 import { documents } from "~/lib/database/schema";
 import { useI18n, useTranslations } from "~/lib/i18n/context";
+import { getDateFnsLocale } from "~/lib/i18n/date-fns";
 import { resolveRequestLanguage } from "~/lib/i18n/server";
-import type { LanguageCode } from "~/lib/i18n/types";
 import {
   type AssistantPromptSuggestion,
   type AssistantSnapshotSignals,
@@ -118,27 +102,11 @@ type SnapshotRecord = Awaited<ReturnType<typeof ensureLatestSnapshot>>;
 
 const ASSISTANT_ROUTE = "/dashboard/assistant" as const;
 
-const DATE_FNS_LOCALE_MAP: Record<LanguageCode, Locale> = {
-  en: enUS,
-  es,
-  zh: zhCN,
-  "zh-Hant": zhTW,
-  fr,
-  de,
-  ja,
-  ko,
-  id,
-  ms,
-  th,
-  vi,
-  ar: arSA,
-};
-
 function useRelativeTimeFormatter() {
   const { language } = useI18n();
 
   const locale = useMemo(() => {
-    return DATE_FNS_LOCALE_MAP[language] ?? enUS;
+    return getDateFnsLocale(language);
   }, [language]);
 
   return useCallback(

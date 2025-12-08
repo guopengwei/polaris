@@ -310,6 +310,108 @@ export type TranslationDictionary = {
     accountSettings: string;
     adminPanel: string;
     logout: string;
+    avatarAlt?: string;
+  };
+  admin?: {
+    nav: {
+      dashboard: string;
+      users: string;
+      patients: string;
+      systemSettings: string;
+      roles: string;
+      permissions: string;
+      settings: string;
+      cache: string;
+    };
+    userMenu: {
+      accountSettings: string;
+      logout: string;
+      avatarAlt: string;
+    };
+    dashboard: {
+      metaTitle: string;
+      breadcrumb: string;
+      greetingTemplate: string; // {name}
+      description: string;
+      metrics: {
+        totalCampaigns: { title: string; helper: string };
+        activeConsents: { title: string; helper: string };
+        pendingExports: { title: string; helper: string };
+        pendingPayouts: { title: string; helper: string };
+      };
+      campaignManagement: {
+        title: string;
+        description: string;
+        headers: {
+          campaign: string;
+          reward: string;
+          consents: string;
+          pending: string;
+          lastExport: string;
+          status: string;
+          actions: string;
+        };
+        rewardTypeFallback: string;
+        consentsActive: string;
+        consentsRevoked: string;
+        pendingExportsLabel: string;
+        pendingRewardsLabel: string;
+        lastExportEmpty: string;
+        statusSelectLabel: string;
+        queuePayouts: { idle: string; pending: string };
+      };
+      recentConsents: {
+        title: string;
+        description: string;
+        headers: {
+          patient: string;
+          campaign: string;
+          status: string;
+          updated: string;
+          export: string;
+        };
+        statusActive: string;
+        statusRevoked: string;
+        patientUnknown: string;
+        emailUnknown: string;
+        exportButtons: { idle: string; pending: string };
+      };
+      audit: {
+        title: string;
+        description: string;
+        realtime: string;
+        empty: string;
+        actorSystem: string;
+        viewFullLog: string;
+      };
+      exportJobs: {
+        title: string;
+        description: string;
+        empty: string;
+        requestedByTemplate: string; // {name}
+        created: string;
+        completed: string;
+        notAvailable: string;
+      };
+      paymentBatches: {
+        title: string;
+        description: string;
+        empty: string;
+        batchLabelTemplate: string; // {id}
+        itemCountTemplate: string; // {count}
+        submitted: string;
+        notes: string;
+        noNotes: string;
+      };
+      toasts?: {
+        statusUpdated: string;
+        statusUpdateFailed: string;
+        payoutQueued: string;
+        payoutQueueFailed: string;
+        exportRequested: string;
+        exportRequestFailed: string;
+      };
+    };
   };
   dashboard: {
     title: string;
@@ -989,6 +1091,7 @@ export type TranslationDictionary = {
           start: string;
         };
         progressLabel?: string;
+        paymentRequiredToast?: string;
       };
       empty: {
         title: string;
@@ -1538,6 +1641,7 @@ export type TranslationDictionary = {
         };
         toastSuccess: string;
         toastError: string;
+        paymentRequiredToast?: string;
       };
       previousSearches: {
         title: string;
@@ -1644,6 +1748,8 @@ export type TranslationDictionary = {
           browseAll: string;
           emptyLoading: string;
           emptyNoSuggestions: string;
+          paymentRequiredToast?: string;
+          paymentRequiredMessage?: string;
         };
         toasts: {
           guidelineSelectedTemplate: string; // includes {guideline}
@@ -1812,6 +1918,7 @@ export type TranslationDictionary = {
         queuedTitle: string;
         queuedDescriptionTemplate: string; // includes {guideline}
         errorTitle: string;
+        paymentRequired?: string;
       };
       jobs: {
         title: string;
@@ -1859,6 +1966,54 @@ export type TranslationDictionary = {
           generic: string;
         };
       };
+    };
+  };
+  supportWorkspace?: {
+    assistant: {
+      bannerTitle: string;
+      bannerDescription: string;
+      cardTitle: string;
+      cardDescription: string;
+      empty: string;
+      sidebarTitle: string;
+      threadFallbackTitle: string;
+      startedTemplate: string; // {distance}
+      selectThread: string;
+      noMessages: string;
+      readOnlyNote: string;
+    };
+    messages: {
+      noThreadTitle: string;
+      noThreadDescription: string;
+      conversationTitleTemplate: string; // {name}
+      unreadBadgeTemplate: string; // {count}
+      emptyState: string;
+      senderLabels: {
+        patient: string;
+        you: string;
+      };
+      statusLabels: {
+        read: string;
+        sent: string;
+      };
+      selectThreadPrompt: string;
+      quickRepliesLabel: string;
+      quickRepliesPlaceholder: string;
+      textareaPlaceholder: string;
+      send: string;
+      sending: string;
+      cannedResponses: {
+        followUp: { label: string; content: string };
+        documentsReviewed: { label: string; content: string };
+        appointmentReminder: { label: string; content: string };
+        thankYou: { label: string; content: string };
+      };
+      formatRelativeFallbacks: {
+        unknown: string;
+        recently: string;
+      };
+      threadStartedTemplate: string; // {distance}
+      noConversationSelected: string;
     };
   };
 };

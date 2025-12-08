@@ -17,6 +17,7 @@ import {
   useSidebar,
 } from "~/components/ui/sidebar";
 import { useAuthAdmin } from "~/hooks/use-auth-user";
+import { useTranslations } from "~/lib/i18n/context";
 import { getAvatarUrl } from "~/lib/utils";
 
 export function NavUser() {
@@ -24,9 +25,16 @@ export function NavUser() {
   const navigate = useNavigate();
   const { isMobile } = useSidebar();
   const { user } = useAuthAdmin();
+  const translations = useTranslations();
+  const userMenuTranslations = translations.admin?.userMenu ??
+    translations.userNav ?? {
+      accountSettings: "Account Settings",
+      logout: "Log out",
+      avatarAlt: "User avatar",
+    };
   const { avatarUrl, placeholderUrl } = getAvatarUrl(user.image, user.name);
   const initials = user?.name?.slice(0, 2);
-  const alt = user?.name ?? "User avatar";
+  const alt = user?.name ?? userMenuTranslations.avatarAlt;
   const avatar = avatarUrl || placeholderUrl;
 
   return (
@@ -85,7 +93,7 @@ export function NavUser() {
                 onClick={() => navigate(href("/settings/account"))}
               >
                 <CircleUserIcon />
-                Account Settings
+                {userMenuTranslations.accountSettings}
               </DropdownMenuItem>
             </DropdownMenuGroup>
             <DropdownMenuSeparator />
@@ -95,7 +103,7 @@ export function NavUser() {
               }
             >
               <LogOutIcon />
-              Log out
+              {userMenuTranslations.logout}
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>

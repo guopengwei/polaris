@@ -372,6 +372,195 @@ export const id: TranslationDictionary = {
     accountSettings: "Pengaturan Akun",
     adminPanel: "Panel Admin",
     logout: "Keluar",
+    avatarAlt: "Avatar pengguna",
+  },
+  admin: {
+    nav: {
+      dashboard: "Dasbor",
+      users: "Pengguna",
+      patients: "Pasien",
+      systemSettings: "Pengaturan Sistem",
+      roles: "Peran",
+      permissions: "Izin",
+      settings: "Pengaturan",
+      cache: "Manajemen Cache",
+    },
+    userMenu: {
+      accountSettings: "Pengaturan Akun",
+      logout: "Keluar",
+      avatarAlt: "Avatar pengguna",
+    },
+    dashboard: {
+      metaTitle: "Dasbor",
+      breadcrumb: "Dasbor",
+      greetingTemplate: "👋 Hai, {name}",
+      description:
+        "Pantau operasi marketplace, kampanye, ekspor, dan pembayaran.",
+      metrics: {
+        totalCampaigns: {
+          title: "Total kampanye",
+          helper: "Program marketplace yang dipantau",
+        },
+        activeConsents: {
+          title: "Persetujuan aktif",
+          helper: "Persetujuan pasien di seluruh kampanye",
+        },
+        pendingExports: {
+          title: "Ekspor tertunda",
+          helper: "Pekerjaan dalam antrean atau diproses",
+        },
+        pendingPayouts: {
+          title: "Pembayaran tertunda",
+          helper: "Entri yang menunggu diproses",
+        },
+      },
+      campaignManagement: {
+        title: "Manajemen kampanye",
+        description:
+          "Tinjau status, kesehatan persetujuan, dan jalankan pembayaran per kampanye.",
+        headers: {
+          campaign: "Kampanye",
+          reward: "Hadiah",
+          consents: "Persetujuan",
+          pending: "Tertunda",
+          lastExport: "Ekspor terakhir",
+          status: "Status",
+          actions: "Aksi",
+        },
+        rewardTypeFallback: "kartu hadiah",
+        consentsActive: "aktif",
+        consentsRevoked: "dicabut",
+        pendingExportsLabel: "Ekspor",
+        pendingRewardsLabel: "Hadiah",
+        lastExportEmpty: "Belum ada ekspor",
+        statusSelectLabel: "Pilih status kampanye",
+        queuePayouts: {
+          idle: "Antrekan pembayaran",
+          pending: "Mengantre…",
+        },
+      },
+      recentConsents: {
+        title: "Persetujuan terbaru",
+        description: "Tinjau persetujuan pasien dan jalankan ekspor manual.",
+        headers: {
+          patient: "Pasien",
+          campaign: "Kampanye",
+          status: "Status",
+          updated: "Diperbarui",
+          export: "Ekspor",
+        },
+        statusActive: "Aktif",
+        statusRevoked: "Dicabut",
+        patientUnknown: "Tidak diketahui",
+        emailUnknown: "Tidak ada email",
+        exportButtons: {
+          idle: "Minta ekspor",
+          pending: "Meminta…",
+        },
+      },
+      audit: {
+        title: "Aktivitas audit",
+        description: "Peristiwa marketplace terbaru",
+        realtime: "Real-time",
+        empty: "Belum ada entri audit.",
+        actorSystem: "Sistem",
+        viewFullLog: "Lihat log lengkap",
+      },
+      exportJobs: {
+        title: "Pekerjaan ekspor",
+        description: "Ekspor kampanye yang diantrekan atau diproses",
+        empty: "Tidak ada pekerjaan ekspor.",
+        requestedByTemplate: "Diminta oleh {name}",
+        created: "Dibuat",
+        completed: "Selesai",
+        notAvailable: "—",
+      },
+      paymentBatches: {
+        title: "Batch pembayaran",
+        description: "Pengajuan pembayaran terbaru",
+        empty: "Belum ada batch pembayaran dibuat.",
+        batchLabelTemplate: "Batch {id}",
+        itemCountTemplate: "{count} item",
+        submitted: "Diajukan",
+        notes: "Catatan",
+        noNotes: "—",
+      },
+      toasts: {
+        statusUpdated: "Status kampanye diperbarui",
+        statusUpdateFailed: "Gagal memperbarui status",
+        payoutQueued: "Batch pembayaran diantrikan",
+        payoutQueueFailed: "Gagal mengantrikan pembayaran",
+        exportRequested: "Permintaan ekspor dikirim",
+        exportRequestFailed: "Gagal meminta ekspor",
+      },
+    },
+  },
+  supportWorkspace: {
+    assistant: {
+      bannerTitle: "Percakapan Asisten AI (Hanya Baca)",
+      bannerDescription:
+        "Anda melihat riwayat percakapan asisten pasien. Tim pendukung tidak dapat mengirim pesan atas nama pasien.",
+      cardTitle: "Asisten AI",
+      cardDescription: "Lihat percakapan pasien dengan asisten AI.",
+      empty: "Pasien belum memulai percakapan dengan asisten.",
+      sidebarTitle: "Percakapan",
+      threadFallbackTitle: "Percakapan tanpa judul",
+      startedTemplate: "Dimulai {distance} lalu",
+      selectThread: "Pilih percakapan untuk melihat pesan",
+      noMessages: "Belum ada pesan di percakapan ini.",
+      readOnlyNote:
+        "Tampilan hanya baca. Tim pendukung tidak dapat mengirim pesan di thread ini.",
+    },
+    messages: {
+      noThreadTitle: "Thread pesan",
+      noThreadDescription:
+        "Belum ada thread dengan pasien ini. Thread akan dibuat saat Anda mengirim pesan pertama.",
+      conversationTitleTemplate: "Percakapan dengan {name}",
+      unreadBadgeTemplate: "{count} belum dibaca",
+      emptyState: "Belum ada pesan. Mulai percakapan di bawah.",
+      senderLabels: {
+        patient: "Pasien",
+        you: "Anda",
+      },
+      statusLabels: {
+        read: "Dibaca",
+        sent: "Terkirim",
+      },
+      selectThreadPrompt: "Pilih percakapan untuk melihat pesan",
+      quickRepliesLabel: "Balasan cepat:",
+      quickRepliesPlaceholder: "Pilih template",
+      textareaPlaceholder: "Tulis pesan Anda...",
+      send: "Kirim",
+      sending: "Mengirim...",
+      cannedResponses: {
+        followUp: {
+          label: "Perlu tindak lanjut",
+          content:
+            "Hai, sepertinya perlu tindak lanjut. Bisakah Anda memberi lebih banyak detail?",
+        },
+        documentsReviewed: {
+          label: "Dokumen ditinjau",
+          content:
+            "Saya sudah meninjau dokumen Anda dan semuanya terlihat baik. Beri tahu jika ada pertanyaan.",
+        },
+        appointmentReminder: {
+          label: "Pengingat janji",
+          content:
+            "Ini pengingat untuk janji Anda berikutnya. Mohon konfirmasi kehadiran.",
+        },
+        thankYou: {
+          label: "Terima kasih",
+          content:
+            "Terima kasih telah berbagi informasi. Saya akan meninjau dan kembali secepatnya.",
+        },
+      },
+      formatRelativeFallbacks: {
+        unknown: "tidak diketahui",
+        recently: "baru saja",
+      },
+      threadStartedTemplate: "Dimulai {distance} lalu",
+      noConversationSelected: "Pilih percakapan untuk melihat pesan",
+    },
   },
   dashboard: {
     title: "Dasbor",
@@ -1114,6 +1303,8 @@ export const id: TranslationDictionary = {
           rerun: "Jalankan ulang pencocokan",
           start: "Mulai pencocokan",
         },
+        paymentRequiredToast:
+          "Tambahkan kredit untuk menjalankan pencocokan uji klinis atau penilaian.",
       },
       empty: {
         title: "Mencari kecocokan uji klinis Anda",
@@ -1384,6 +1575,10 @@ export const id: TranslationDictionary = {
           emptyLoading: "Membuat saran AI...",
           emptyNoSuggestions:
             "Belum ada saran. Harap unggah dokumen medis terlebih dahulu.",
+          paymentRequiredToast:
+            "Tambahkan kredit untuk terus menggunakan saran AI.",
+          paymentRequiredMessage:
+            "Anda membutuhkan kredit untuk mendapatkan saran AI.",
         },
         toasts: {
           guidelineSelectedTemplate: "Dipilih: {guideline}",
@@ -1512,6 +1707,7 @@ export const id: TranslationDictionary = {
         queuedDescriptionTemplate:
           "{guideline} akan diperbarui dalam beberapa menit.",
         errorTitle: "Tidak dapat mengantrikan pendapat kedua",
+        paymentRequired: "Tambahkan kredit untuk meminta pendapat kedua.",
       },
       jobs: {
         title: "Riwayat permintaan pendapat kedua terbaru",
@@ -1584,8 +1780,12 @@ export const id: TranslationDictionary = {
           rounds: "รอบ: 3",
           references: "แหล่งอ้างอิง: การอ้างอิงแบบอินไลน์ + แหล่งข้อมูลคัดสรร",
         },
-        toastSuccess: "เพิ่มการค้นหาเชิงลึกลงในคิวแล้ว เราจะแจ้งให้ทราบเมื่อเสร็จสิ้น",
-        toastError: "ไม่สามารถเริ่มการค้นหาเชิงลึกได้ โปรดลองอีกครั้ง",
+        toastSuccess:
+          "Pencarian mendalam ditambahkan ke antrean. Kami akan memberi tahu Anda saat selesai.",
+        toastError:
+          "Tidak dapat memulai pencarian mendalam. Silakan coba lagi.",
+        paymentRequiredToast:
+          "Tambahkan kredit untuk memulai pencarian mendalam.",
       },
       previousSearches: {
         title: "การค้นหาก่อนหน้า",

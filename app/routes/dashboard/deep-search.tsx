@@ -407,6 +407,15 @@ export default function DeepSearchDashboardPage() {
     }
   }, [startNewSearch]);
 
+  useEffect(() => {
+    if (!paymentRequired) return;
+    setShowPurchaseDialog(true);
+    toast.error(
+      t?.newSearch?.paymentRequiredToast ??
+        "Add credits to start a deep search.",
+    );
+  }, [paymentRequired, t?.newSearch?.paymentRequiredToast]);
+
   // Auto-revalidate when viewing a report that's in progress
   useEffect(() => {
     if (

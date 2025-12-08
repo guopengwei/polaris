@@ -370,6 +370,198 @@ export const es: TranslationDictionary = {
     accountSettings: "Configuración de cuenta",
     adminPanel: "Panel de administración",
     logout: "Cerrar sesión",
+    avatarAlt: "Avatar de usuario",
+  },
+  admin: {
+    nav: {
+      dashboard: "Panel de control",
+      users: "Usuarios",
+      patients: "Pacientes",
+      systemSettings: "Configuración del sistema",
+      roles: "Roles",
+      permissions: "Permisos",
+      settings: "Configuraciones",
+      cache: "Gestión de caché",
+    },
+    userMenu: {
+      accountSettings: "Configuración de cuenta",
+      logout: "Cerrar sesión",
+      avatarAlt: "Avatar de usuario",
+    },
+    dashboard: {
+      metaTitle: "Panel de control",
+      breadcrumb: "Panel de control",
+      greetingTemplate: "👋 Hola, {name}",
+      description:
+        "Supervisa las operaciones del marketplace, campañas, exportaciones y pagos.",
+      metrics: {
+        totalCampaigns: {
+          title: "Total de campañas",
+          helper: "Programas del marketplace rastreados",
+        },
+        activeConsents: {
+          title: "Consentimientos activos",
+          helper: "Aprobaciones de pacientes en campañas",
+        },
+        pendingExports: {
+          title: "Exportaciones pendientes",
+          helper: "Trabajos en cola o en proceso",
+        },
+        pendingPayouts: {
+          title: "Pagos pendientes",
+          helper: "Asientos en espera de procesamiento",
+        },
+      },
+      campaignManagement: {
+        title: "Gestión de campañas",
+        description:
+          "Revisa estado, salud de consentimientos y activa pagos por campaña.",
+        headers: {
+          campaign: "Campaña",
+          reward: "Recompensa",
+          consents: "Consentimientos",
+          pending: "Pendientes",
+          lastExport: "Última exportación",
+          status: "Estado",
+          actions: "Acciones",
+        },
+        rewardTypeFallback: "tarjeta de regalo",
+        consentsActive: "activos",
+        consentsRevoked: "revocados",
+        pendingExportsLabel: "Exportaciones",
+        pendingRewardsLabel: "Recompensas",
+        lastExportEmpty: "Sin exportaciones",
+        statusSelectLabel: "Selecciona estado de campaña",
+        queuePayouts: {
+          idle: "Encolar pagos",
+          pending: "Encolando…",
+        },
+      },
+      recentConsents: {
+        title: "Consentimientos recientes",
+        description:
+          "Revisa aprobaciones de pacientes y lanza exportaciones manuales.",
+        headers: {
+          patient: "Paciente",
+          campaign: "Campaña",
+          status: "Estado",
+          updated: "Actualizado",
+          export: "Exportar",
+        },
+        statusActive: "Activo",
+        statusRevoked: "Revocado",
+        patientUnknown: "Desconocido",
+        emailUnknown: "Sin correo",
+        exportButtons: {
+          idle: "Solicitar exportación",
+          pending: "Solicitando…",
+        },
+      },
+      audit: {
+        title: "Actividad de auditoría",
+        description: "Últimos eventos del marketplace",
+        realtime: "En tiempo real",
+        empty: "Aún no hay entradas de auditoría.",
+        actorSystem: "Sistema",
+        viewFullLog: "Ver registro completo",
+      },
+      exportJobs: {
+        title: "Trabajos de exportación",
+        description: "Exportaciones de campaña en cola o en proceso",
+        empty: "No se encontraron trabajos de exportación.",
+        requestedByTemplate: "Solicitado por {name}",
+        created: "Creado",
+        completed: "Completado",
+        notAvailable: "—",
+      },
+      paymentBatches: {
+        title: "Lotes de pago",
+        description: "Envíos de pago recientes",
+        empty: "Aún no se han creado lotes de pago.",
+        batchLabelTemplate: "Lote {id}",
+        itemCountTemplate: "{count} elementos",
+        submitted: "Enviado",
+        notes: "Notas",
+        noNotes: "—",
+      },
+      toasts: {
+        statusUpdated: "Estado de campaña actualizado",
+        statusUpdateFailed: "No se pudo actualizar el estado",
+        payoutQueued: "Lote de pago encolado",
+        payoutQueueFailed: "No se pudo encolar el pago",
+        exportRequested: "Solicitud de exportación enviada",
+        exportRequestFailed: "No se pudo solicitar la exportación",
+      },
+    },
+  },
+  supportWorkspace: {
+    assistant: {
+      bannerTitle: "Conversaciones del asistente de IA (solo lectura)",
+      bannerDescription:
+        "Estás viendo el historial de conversaciones del asistente del paciente. El equipo de apoyo no puede enviar mensajes en su nombre.",
+      cardTitle: "Asistente de IA",
+      cardDescription:
+        "Consulta las conversaciones del paciente con el asistente de IA.",
+      empty:
+        "El paciente aún no ha iniciado conversaciones con el asistente de IA.",
+      sidebarTitle: "Conversaciones",
+      threadFallbackTitle: "Conversación sin título",
+      startedTemplate: "Iniciada hace {distance}",
+      selectThread: "Selecciona una conversación para ver mensajes",
+      noMessages: "No hay mensajes en esta conversación.",
+      readOnlyNote:
+        "Vista solo de lectura. El equipo de apoyo no puede enviar mensajes en este hilo.",
+    },
+    messages: {
+      noThreadTitle: "Hilo de mensajes",
+      noThreadDescription:
+        "Aún no existe un hilo con este paciente. Se creará cuando envíes tu primer mensaje.",
+      conversationTitleTemplate: "Conversación con {name}",
+      unreadBadgeTemplate: "{count} sin leer",
+      emptyState: "Sin mensajes. Inicia la conversación abajo.",
+      senderLabels: {
+        patient: "Paciente",
+        you: "Tú",
+      },
+      statusLabels: {
+        read: "Leído",
+        sent: "Enviado",
+      },
+      selectThreadPrompt: "Elige una conversación para ver mensajes",
+      quickRepliesLabel: "Respuestas rápidas:",
+      quickRepliesPlaceholder: "Seleccionar plantilla",
+      textareaPlaceholder: "Escribe tu mensaje...",
+      send: "Enviar",
+      sending: "Enviando...",
+      cannedResponses: {
+        followUp: {
+          label: "Se requiere seguimiento",
+          content:
+            "Hola, noté que esto requiere seguimiento. ¿Podrías dar más detalles?",
+        },
+        documentsReviewed: {
+          label: "Documentos revisados",
+          content:
+            "He revisado tus documentos y todo se ve bien. Avísame si tienes preguntas.",
+        },
+        appointmentReminder: {
+          label: "Recordatorio de cita",
+          content:
+            "Recordatorio de tu próxima cita. Confirma si podrás asistir.",
+        },
+        thankYou: {
+          label: "Gracias",
+          content:
+            "Gracias por compartir esta información. La revisaré y te responderé pronto.",
+        },
+      },
+      formatRelativeFallbacks: {
+        unknown: "desconocido",
+        recently: "recientemente",
+      },
+      threadStartedTemplate: "Iniciada hace {distance}",
+      noConversationSelected: "Selecciona una conversación para ver mensajes",
+    },
   },
   dashboard: {
     title: "Panel de control",
@@ -1170,6 +1362,8 @@ export const es: TranslationDictionary = {
           rerun: "Volver a ejecutar",
           start: "Iniciar emparejamiento",
         },
+        paymentRequiredToast:
+          "Añade créditos para ejecutar la búsqueda de ensayos o evaluaciones.",
       },
       empty: {
         title: "Encontrando tus coincidencias de ensayos",
@@ -1351,6 +1545,8 @@ export const es: TranslationDictionary = {
           "Búsqueda profunda en cola. Te notificaremos cuando se complete.",
         toastError:
           "No se pudo iniciar la búsqueda profunda. Por favor, inténtalo de nuevo.",
+        paymentRequiredToast:
+          "Añade créditos para iniciar una búsqueda profunda.",
       },
       previousSearches: {
         title: "Búsquedas anteriores",
@@ -1535,6 +1731,10 @@ export const es: TranslationDictionary = {
           emptyLoading: "Generando sugerencias de IA...",
           emptyNoSuggestions:
             "No hay sugerencias disponibles. Primero sube documentos médicos.",
+          paymentRequiredToast:
+            "Añade créditos para seguir usando las sugerencias de la IA.",
+          paymentRequiredMessage:
+            "Necesitas créditos para recibir sugerencias de la IA.",
         },
         toasts: {
           guidelineSelectedTemplate: "Seleccionado: {guideline}",
@@ -1664,6 +1864,7 @@ export const es: TranslationDictionary = {
         queuedDescriptionTemplate:
           "{guideline} se actualizará en unos minutos.",
         errorTitle: "No se pudo poner en cola la segunda opinión",
+        paymentRequired: "Añade créditos para solicitar una segunda opinión.",
       },
       jobs: {
         title: "Trabajos recientes de segunda opinión",

@@ -378,6 +378,198 @@ export const de: TranslationDictionary = {
     accountSettings: "Kontoeinstellungen",
     adminPanel: "Admin-Panel",
     logout: "Abmelden",
+    avatarAlt: "Benutzeravatar",
+  },
+  admin: {
+    nav: {
+      dashboard: "Dashboard",
+      users: "Nutzer",
+      patients: "Patienten",
+      systemSettings: "Systemeinstellungen",
+      roles: "Rollen",
+      permissions: "Berechtigungen",
+      settings: "Einstellungen",
+      cache: "Cache-Verwaltung",
+    },
+    userMenu: {
+      accountSettings: "Kontoeinstellungen",
+      logout: "Abmelden",
+      avatarAlt: "Benutzeravatar",
+    },
+    dashboard: {
+      metaTitle: "Dashboard",
+      breadcrumb: "Dashboard",
+      greetingTemplate: "👋 Hallo, {name}",
+      description:
+        "Überwache Marketplace-Operationen, Kampagnen, Exporte und Auszahlungen.",
+      metrics: {
+        totalCampaigns: {
+          title: "Gesamt Kampagnen",
+          helper: "Verfolgte Marketplace-Programme",
+        },
+        activeConsents: {
+          title: "Aktive Einwilligungen",
+          helper: "Patientenzustimmungen über Kampagnen",
+        },
+        pendingExports: {
+          title: "Ausstehende Exporte",
+          helper: "Aufträge in Warteschlange oder Verarbeitung",
+        },
+        pendingPayouts: {
+          title: "Ausstehende Auszahlungen",
+          helper: "Buchungen, die verarbeitet werden müssen",
+        },
+      },
+      campaignManagement: {
+        title: "Kampagnenverwaltung",
+        description:
+          "Status prüfen, Einwilligungen bewerten und Auszahlungen pro Kampagne auslösen.",
+        headers: {
+          campaign: "Kampagne",
+          reward: "Belohnung",
+          consents: "Einwilligungen",
+          pending: "Offen",
+          lastExport: "Letzter Export",
+          status: "Status",
+          actions: "Aktionen",
+        },
+        rewardTypeFallback: "Geschenkkarte",
+        consentsActive: "aktiv",
+        consentsRevoked: "widerrufen",
+        pendingExportsLabel: "Exporte",
+        pendingRewardsLabel: "Belohnungen",
+        lastExportEmpty: "Keine Exporte",
+        statusSelectLabel: "Kampagnenstatus auswählen",
+        queuePayouts: {
+          idle: "Auszahlungen einreihen",
+          pending: "Wird eingereiht…",
+        },
+      },
+      recentConsents: {
+        title: "Aktuelle Einwilligungen",
+        description: "Patientenfreigaben prüfen und manuelle Exporte auslösen.",
+        headers: {
+          patient: "Patient",
+          campaign: "Kampagne",
+          status: "Status",
+          updated: "Aktualisiert",
+          export: "Export",
+        },
+        statusActive: "Aktiv",
+        statusRevoked: "Widerrufen",
+        patientUnknown: "Unbekannt",
+        emailUnknown: "Keine E-Mail",
+        exportButtons: {
+          idle: "Export anfordern",
+          pending: "Anforderung…",
+        },
+      },
+      audit: {
+        title: "Audit-Aktivität",
+        description: "Neueste Marketplace-Ereignisse",
+        realtime: "Echtzeit",
+        empty: "Noch keine Auditeinträge.",
+        actorSystem: "System",
+        viewFullLog: "Vollständiges Protokoll anzeigen",
+      },
+      exportJobs: {
+        title: "Exportaufträge",
+        description: "Kampagnenexporte in Warteschlange oder Verarbeitung",
+        empty: "Keine Exportaufträge gefunden.",
+        requestedByTemplate: "Angefordert von {name}",
+        created: "Erstellt",
+        completed: "Abgeschlossen",
+        notAvailable: "—",
+      },
+      paymentBatches: {
+        title: "Zahlungsbatches",
+        description: "Letzte Auszahlungseinreichungen",
+        empty: "Es wurden noch keine Batches erstellt.",
+        batchLabelTemplate: "Batch {id}",
+        itemCountTemplate: "{count} Positionen",
+        submitted: "Eingereicht",
+        notes: "Notizen",
+        noNotes: "—",
+      },
+      toasts: {
+        statusUpdated: "Kampagnenstatus aktualisiert",
+        statusUpdateFailed: "Status konnte nicht aktualisiert werden",
+        payoutQueued: "Auszahlung eingereiht",
+        payoutQueueFailed: "Auszahlung konnte nicht eingereiht werden",
+        exportRequested: "Exportanforderung gesendet",
+        exportRequestFailed: "Export konnte nicht angefordert werden",
+      },
+    },
+  },
+  supportWorkspace: {
+    assistant: {
+      bannerTitle: "KI-Assistenten-Chats (Nur Lesen)",
+      bannerDescription:
+        "Du siehst den Gesprächsverlauf des Patienten. Unterstützer können keine Nachrichten im Namen des Patienten senden.",
+      cardTitle: "KI-Assistent",
+      cardDescription:
+        "Sieh dir die Gespräche des Patienten mit dem Assistenten an.",
+      empty:
+        "Der Patient hat noch keine Gespräche mit dem Assistenten begonnen.",
+      sidebarTitle: "Konversationen",
+      threadFallbackTitle: "Gespräch ohne Titel",
+      startedTemplate: "Gestartet {distance}",
+      selectThread: "Wähle eine Konversation, um Nachrichten zu sehen",
+      noMessages: "Keine Nachrichten in diesem Gespräch.",
+      readOnlyNote:
+        "Nur Lesezugriff. Unterstützer können in diesem Thread nicht schreiben.",
+    },
+    messages: {
+      noThreadTitle: "Nachrichten-Thread",
+      noThreadDescription:
+        "Es existiert noch kein Thread mit diesem Patienten. Er wird erstellt, wenn du die erste Nachricht sendest.",
+      conversationTitleTemplate: "Konversation mit {name}",
+      unreadBadgeTemplate: "{count} ungelesen",
+      emptyState: "Keine Nachrichten. Starte die Unterhaltung unten.",
+      senderLabels: {
+        patient: "Patient",
+        you: "Du",
+      },
+      statusLabels: {
+        read: "Gelesen",
+        sent: "Gesendet",
+      },
+      selectThreadPrompt: "Wähle eine Konversation, um Nachrichten zu sehen",
+      quickRepliesLabel: "Schnellantworten:",
+      quickRepliesPlaceholder: "Vorlage wählen",
+      textareaPlaceholder: "Schreibe deine Nachricht...",
+      send: "Senden",
+      sending: "Senden...",
+      cannedResponses: {
+        followUp: {
+          label: "Nachverfolgung nötig",
+          content:
+            "Hallo, ich habe gesehen, dass hier Nachverfolgung nötig ist. Kannst du mehr Details geben?",
+        },
+        documentsReviewed: {
+          label: "Dokumente geprüft",
+          content:
+            "Ich habe deine Dokumente geprüft und alles sieht gut aus. Sag Bescheid, falls du Fragen hast.",
+        },
+        appointmentReminder: {
+          label: "Terminerinnerung",
+          content:
+            "Erinnerung an deinen kommenden Termin. Bitte bestätige, ob du teilnehmen kannst.",
+        },
+        thankYou: {
+          label: "Danke",
+          content:
+            "Danke für die Informationen. Ich prüfe sie und melde mich bald.",
+        },
+      },
+      formatRelativeFallbacks: {
+        unknown: "unbekannt",
+        recently: "kürzlich",
+      },
+      threadStartedTemplate: "Gestartet {distance}",
+      noConversationSelected:
+        "Wähle eine Konversation, um Nachrichten zu sehen",
+    },
   },
   dashboard: {
     title: "Dashboard",
@@ -1173,6 +1365,8 @@ export const de: TranslationDictionary = {
           rerun: "Matching erneut starten",
           start: "Matching starten",
         },
+        paymentRequiredToast:
+          "Guthaben aufladen, um Studien-Matching oder Bewertungen durchzuführen.",
       },
       empty: {
         title: "Wir suchen passende Studien für Sie",
@@ -1455,6 +1649,10 @@ export const de: TranslationDictionary = {
           emptyLoading: "KI‑Vorschläge werden generiert...",
           emptyNoSuggestions:
             "Keine Vorschläge verfügbar. Bitte laden Sie zuerst medizinische Dokumente hoch.",
+          paymentRequiredToast:
+            "Laden Sie Ihr Guthaben auf, um weiterhin KI-Vorschläge zu nutzen.",
+          paymentRequiredMessage:
+            "Sie benötigen Guthaben, um KI-Vorschläge zu erhalten.",
         },
         toasts: {
           guidelineSelectedTemplate: "Ausgewählt: {guideline}",
@@ -1585,6 +1783,7 @@ export const de: TranslationDictionary = {
           "{guideline} wird in wenigen Minuten aktualisiert.",
         errorTitle:
           "Zweitmeinung konnte nicht in die Warteschlange gestellt werden",
+        paymentRequired: "Guthaben aufladen, um eine Zweitmeinung anzufordern.",
       },
       jobs: {
         title: "Neueste Zweitmeinungs‑Jobs",
@@ -1663,6 +1862,8 @@ export const de: TranslationDictionary = {
           "Tiefensuche in die Warteschlange gestellt. Wir benachrichtigen Sie nach Abschluss.",
         toastError:
           "Tiefensuche konnte nicht gestartet werden. Bitte erneut versuchen.",
+        paymentRequiredToast:
+          "Guthaben aufladen, um eine Tiefensuche zu starten.",
       },
       previousSearches: {
         title: "Frühere Suchen",

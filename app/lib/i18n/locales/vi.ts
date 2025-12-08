@@ -24,6 +24,7 @@ const deepSearchVi = {
     },
     toastSuccess: "Đã thêm vào hàng đợi. Chúng tôi sẽ thông báo khi hoàn tất.",
     toastError: "Không thể bắt đầu tìm kiếm. Vui lòng thử lại.",
+    paymentRequiredToast: "Nạp thêm tín dụng để bắt đầu tìm kiếm chuyên sâu.",
   },
   previousSearches: {
     title: "Lịch sử tìm kiếm",
@@ -422,6 +423,196 @@ export const vi: TranslationDictionary = {
     accountSettings: "Cài đặt tài khoản",
     adminPanel: "Trang quản trị",
     logout: "Đăng xuất",
+    avatarAlt: "Ảnh đại diện người dùng",
+  },
+  admin: {
+    nav: {
+      dashboard: "Bảng điều khiển",
+      users: "Người dùng",
+      patients: "Bệnh nhân",
+      systemSettings: "Cài đặt hệ thống",
+      roles: "Vai trò",
+      permissions: "Quyền",
+      settings: "Cài đặt",
+      cache: "Quản lý bộ nhớ đệm",
+    },
+    userMenu: {
+      accountSettings: "Cài đặt tài khoản",
+      logout: "Đăng xuất",
+      avatarAlt: "Ảnh đại diện người dùng",
+    },
+    dashboard: {
+      metaTitle: "Bảng điều khiển",
+      breadcrumb: "Bảng điều khiển",
+      greetingTemplate: "👋 Xin chào, {name}",
+      description:
+        "Theo dõi hoạt động marketplace, chiến dịch, xuất dữ liệu và thanh toán.",
+      metrics: {
+        totalCampaigns: {
+          title: "Tổng số chiến dịch",
+          helper: "Các chương trình marketplace đang theo dõi",
+        },
+        activeConsents: {
+          title: "Đồng ý đang hoạt động",
+          helper: "Sự chấp thuận của bệnh nhân trên các chiến dịch",
+        },
+        pendingExports: {
+          title: "Xuất dữ liệu chờ xử lý",
+          helper: "Công việc đang xếp hàng hoặc xử lý",
+        },
+        pendingPayouts: {
+          title: "Thanh toán chờ xử lý",
+          helper: "Bút toán đang chờ xử lý",
+        },
+      },
+      campaignManagement: {
+        title: "Quản lý chiến dịch",
+        description:
+          "Xem trạng thái, tình hình đồng ý và kích hoạt thanh toán theo chiến dịch.",
+        headers: {
+          campaign: "Chiến dịch",
+          reward: "Phần thưởng",
+          consents: "Đồng ý",
+          pending: "Đang chờ",
+          lastExport: "Lần xuất cuối",
+          status: "Trạng thái",
+          actions: "Hành động",
+        },
+        rewardTypeFallback: "thẻ quà tặng",
+        consentsActive: "đang hoạt động",
+        consentsRevoked: "đã thu hồi",
+        pendingExportsLabel: "Xuất dữ liệu",
+        pendingRewardsLabel: "Phần thưởng",
+        lastExportEmpty: "Chưa có lần xuất",
+        statusSelectLabel: "Chọn trạng thái chiến dịch",
+        queuePayouts: {
+          idle: "Xếp hàng thanh toán",
+          pending: "Đang xếp hàng…",
+        },
+      },
+      recentConsents: {
+        title: "Đồng ý gần đây",
+        description:
+          "Xem xét sự chấp thuận của bệnh nhân và chạy xuất dữ liệu thủ công.",
+        headers: {
+          patient: "Bệnh nhân",
+          campaign: "Chiến dịch",
+          status: "Trạng thái",
+          updated: "Cập nhật",
+          export: "Xuất",
+        },
+        statusActive: "Hoạt động",
+        statusRevoked: "Đã thu hồi",
+        patientUnknown: "Không rõ",
+        emailUnknown: "Không có email",
+        exportButtons: {
+          idle: "Yêu cầu xuất",
+          pending: "Đang yêu cầu…",
+        },
+      },
+      audit: {
+        title: "Hoạt động kiểm toán",
+        description: "Sự kiện marketplace mới nhất",
+        realtime: "Thời gian thực",
+        empty: "Chưa có mục kiểm toán.",
+        actorSystem: "Hệ thống",
+        viewFullLog: "Xem toàn bộ nhật ký",
+      },
+      exportJobs: {
+        title: "Tác vụ xuất",
+        description: "Xuất chiến dịch đang xếp hàng hoặc xử lý",
+        empty: "Không tìm thấy tác vụ xuất.",
+        requestedByTemplate: "Được yêu cầu bởi {name}",
+        created: "Tạo",
+        completed: "Hoàn thành",
+        notAvailable: "—",
+      },
+      paymentBatches: {
+        title: "Lô thanh toán",
+        description: "Các đợt thanh toán gần đây",
+        empty: "Chưa có lô thanh toán nào.",
+        batchLabelTemplate: "Lô {id}",
+        itemCountTemplate: "{count} mục",
+        submitted: "Đã gửi",
+        notes: "Ghi chú",
+        noNotes: "—",
+      },
+      toasts: {
+        statusUpdated: "Đã cập nhật trạng thái chiến dịch",
+        statusUpdateFailed: "Không thể cập nhật trạng thái",
+        payoutQueued: "Đã xếp hàng lô thanh toán",
+        payoutQueueFailed: "Không thể xếp hàng thanh toán",
+        exportRequested: "Đã gửi yêu cầu xuất",
+        exportRequestFailed: "Không thể yêu cầu xuất",
+      },
+    },
+  },
+  supportWorkspace: {
+    assistant: {
+      bannerTitle: "Hội thoại Trợ lý AI (Chỉ đọc)",
+      bannerDescription:
+        "Bạn đang xem lịch sử hội thoại trợ lý của bệnh nhân. Nhóm hỗ trợ không thể gửi thay bệnh nhân.",
+      cardTitle: "Trợ lý AI",
+      cardDescription: "Xem hội thoại của bệnh nhân với trợ lý AI.",
+      empty: "Bệnh nhân chưa bắt đầu hội thoại với trợ lý.",
+      sidebarTitle: "Hội thoại",
+      threadFallbackTitle: "Hội thoại chưa có tiêu đề",
+      startedTemplate: "Bắt đầu {distance}",
+      selectThread: "Chọn hội thoại để xem tin nhắn",
+      noMessages: "Chưa có tin nhắn trong hội thoại này.",
+      readOnlyNote:
+        "Chế độ chỉ đọc. Nhóm hỗ trợ không thể gửi tin nhắn trong luồng này.",
+    },
+    messages: {
+      noThreadTitle: "Luồng tin nhắn",
+      noThreadDescription:
+        "Chưa có luồng với bệnh nhân này. Luồng sẽ tạo khi bạn gửi tin đầu tiên.",
+      conversationTitleTemplate: "Hội thoại với {name}",
+      unreadBadgeTemplate: "{count} chưa đọc",
+      emptyState: "Chưa có tin nhắn. Bắt đầu hội thoại bên dưới.",
+      senderLabels: {
+        patient: "Bệnh nhân",
+        you: "Bạn",
+      },
+      statusLabels: {
+        read: "Đã đọc",
+        sent: "Đã gửi",
+      },
+      selectThreadPrompt: "Chọn hội thoại để xem tin nhắn",
+      quickRepliesLabel: "Trả lời nhanh:",
+      quickRepliesPlaceholder: "Chọn mẫu",
+      textareaPlaceholder: "Nhập tin nhắn...",
+      send: "Gửi",
+      sending: "Đang gửi...",
+      cannedResponses: {
+        followUp: {
+          label: "Cần theo dõi",
+          content:
+            "Chào bạn, cần theo dõi thêm. Bạn có thể cung cấp chi tiết hơn không?",
+        },
+        documentsReviewed: {
+          label: "Đã xem tài liệu",
+          content:
+            "Tôi đã xem tài liệu của bạn và mọi thứ ổn. Hãy cho tôi biết nếu có câu hỏi.",
+        },
+        appointmentReminder: {
+          label: "Nhắc nhở lịch hẹn",
+          content:
+            "Đây là lời nhắc lịch hẹn sắp tới. Vui lòng xác nhận tham dự.",
+        },
+        thankYou: {
+          label: "Cảm ơn",
+          content:
+            "Cảm ơn bạn đã chia sẻ thông tin. Tôi sẽ xem và phản hồi sớm.",
+        },
+      },
+      formatRelativeFallbacks: {
+        unknown: "không rõ",
+        recently: "gần đây",
+      },
+      threadStartedTemplate: "Bắt đầu {distance}",
+      noConversationSelected: "Chọn hội thoại để xem tin nhắn",
+    },
   },
   dashboard: {
     title: "Bảng điều khiển",
@@ -1158,6 +1349,8 @@ export const vi: TranslationDictionary = {
           rerun: "Chạy lại ghép",
           start: "Bắt đầu ghép",
         },
+        paymentRequiredToast:
+          "Nạp thêm tín dụng để chạy ghép thử nghiệm hoặc đánh giá.",
       },
       empty: {
         title: "Đang tìm kiếm thử nghiệm phù hợp",
@@ -1406,6 +1599,9 @@ export const vi: TranslationDictionary = {
           emptyLoading: "Đang tạo gợi ý từ AI...",
           emptyNoSuggestions:
             "Chưa có gợi ý nào. Vui lòng tải lên tài liệu y khoa trước.",
+          paymentRequiredToast:
+            "Nạp thêm tín dụng để tiếp tục sử dụng gợi ý AI.",
+          paymentRequiredMessage: "Bạn cần có tín dụng để nhận gợi ý AI.",
         },
         toasts: {
           guidelineSelectedTemplate: "Đã chọn: {guideline}",
@@ -1532,6 +1728,7 @@ export const vi: TranslationDictionary = {
         queuedDescriptionTemplate:
           "{guideline} sẽ được cập nhật trong vài phút.",
         errorTitle: "Không thể đưa yêu cầu ý kiến thứ hai vào hàng đợi",
+        paymentRequired: "Nạp thêm tín dụng để yêu cầu ý kiến thứ hai.",
       },
       jobs: {
         title: "Các phiên xử lý ý kiến thứ hai gần đây",

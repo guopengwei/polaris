@@ -1,5 +1,8 @@
-import type { GoogleGenAI, ToolListUnion } from "@google/genai";
-import type OpenAI from "openai";
+import type {
+  GenerateContentResponse,
+  GoogleGenAI,
+  ToolListUnion,
+} from "@google/genai";
 
 import {
   DEEP_SEARCH_FINAL_REPORT_MODEL,
@@ -11,8 +14,6 @@ import { getLanguageName } from "~/lib/i18n/language-names";
 
 const ROUND_MODEL = DEEP_SEARCH_MODEL;
 const FINAL_REPORT_MODEL = DEEP_SEARCH_FINAL_REPORT_MODEL;
-const KAOPU_ROUND_MODEL = "medgemma-27b-it";
-const KAOPU_MAX_OUTPUT = 8000;
 const GOOGLE_SEARCH_TOOL = { googleSearch: {} } as const;
 const MAX_PRIOR_INSIGHTS = 5;
 
@@ -141,23 +142,16 @@ type GeminiRoundPayload = {
 };
 
 export async function runDeepSearchRound(
-  client: {
-    google: GoogleGenAI;
-    kaopu?: OpenAI;
-    openAi?: OpenAI;
-    openAiModel?: string;
-  },
+  client: { google: GoogleGenAI },
   input: DeepSearchRoundInput,
 ): Promise<DeepSearchRoundResult> {
   const prompt = buildRoundPrompt(input);
-  const raw = await callWithKaopuFallback(prompt, {
+  const tools: ToolListUnion = [GOOGLE_SEARCH_TOOL];
+  const raw = await callGeminiGroundedRound(prompt, {
     google: client.google,
-    kaopu: client.kaopu,
-    openAi: client.openAi,
-    openAiModel: client.openAiModel,
     temperature: determineTemperature(input.intent),
     maxTokens: 16000,
-    tools: [GOOGLE_SEARCH_TOOL],
+    tools,
   });
 
   const parsed = parseGeminiJson<GeminiRoundPayload>(raw);
@@ -190,12 +184,13 @@ export async function runDeepSearchRound(
 }
 
 export async function generateDeepSearchReport(
-  client: { google: GoogleGenAI; openAi?: OpenAI; openAiModel?: string },
+  client: { google: GoogleGenAI },
   input: DeepSearchReportInput,
 ): Promise<string> {
   const prompt = buildReportPrompt(input);
+  let response: GenerateContentResponse;
   try {
-    const response = await client.google.models.generateContent({
+    response = await client.google.models.generateContent({
       model: FINAL_REPORT_MODEL,
       contents: [{ role: "user", parts: [{ text: prompt }] }],
       config: {
@@ -204,46 +199,20 @@ export async function generateDeepSearchReport(
         maxOutputTokens: 64000,
       },
     });
-    const text = getResponseText(response);
-    if (text) {
-      return text.trim();
-    }
   } catch (error) {
-    console.warn("Gemini Pro report failed, attempting OpenRouter fallback", {
-      error: error instanceof Error ? error.message : String(error),
-    });
+    const message =
+      error instanceof Error ? error.message : "Unknown Gemini error";
+    throw new Error(`Gemini failed to generate deep search report: ${message}`);
   }
 
-  if (client.openAi) {
-    const response = await client.openAi.chat.completions.create({
-      model: client.openAiModel ?? "gemini-2.5-flash",
-      messages: [{ role: "user", content: prompt }],
-      temperature: 0.35,
-      max_tokens: 64000,
-    });
-    const choice = response.choices?.[0];
-    const content = choice?.message?.content as unknown;
-    const text =
-      typeof content === "string"
-        ? content
-        : Array.isArray(content)
-          ? (content as Array<unknown>)
-              .map((part: unknown) => {
-                if (typeof part === "string") return part;
-                if (part && typeof part === "object" && "text" in part) {
-                  const value = (part as { text?: unknown }).text;
-                  return typeof value === "string" ? value : "";
-                }
-                return "";
-              })
-              .join("")
-          : "";
-    if (text?.trim()) {
-      return text.trim();
-    }
+  const text = getResponseText(response);
+  if (text) {
+    return text.trim();
   }
 
-  throw new Error("Gemini did not return a final report");
+  throw new Error(
+    "Gemini did not return a final report; Google Search grounding is required for deep search reports.",
+  );
 }
 
 function buildRoundPrompt(input: DeepSearchRoundInput): string {
@@ -352,47 +321,42 @@ function buildRoundPrompt(input: DeepSearchRoundInput): string {
   ].join("\n");
 }
 
-async function callWithKaopuFallback(
+async function callGeminiGroundedRound(
   prompt: unknown,
   options: {
     google: GoogleGenAI;
-    kaopu?: OpenAI;
-    openAi?: OpenAI;
-    openAiModel?: string;
     temperature: number;
     maxTokens: number;
-    tools?: ToolListUnion;
+    tools: ToolListUnion;
   },
 ): Promise<string> {
-  // 1) Kaopu medgemma (no tools)
-  if (options.kaopu && !options.tools?.length) {
-    try {
-      const response = await options.kaopu.chat.completions.create({
-        model: KAOPU_ROUND_MODEL,
-        messages: [{ role: "user", content: prompt as string }],
-        temperature: options.temperature,
-        max_tokens: Math.min(options.maxTokens, KAOPU_MAX_OUTPUT),
-      });
-      const text = extractKaopuText(response);
-      if (text) return text;
-    } catch (error) {
-      console.warn("Kaopu deep search round failed, using Gemini", {
-        error: error instanceof Error ? error.message : String(error),
-      });
-    }
+  const toolsConfigured = hasToolsConfigured(options.tools);
+  if (!toolsConfigured) {
+    throw new Error(
+      "Deep search rounds require Google Search grounding; no tools were configured.",
+    );
   }
 
-  const response = await options.google.models.generateContent({
-    model: ROUND_MODEL,
-    contents: prompt as never,
-    config: {
-      temperature: options.temperature,
-      topP: 0.9,
-      topK: 40,
-      maxOutputTokens: options.maxTokens,
-      ...(options.tools?.length ? { tools: options.tools } : {}),
-    },
-  });
+  let response: GenerateContentResponse;
+  try {
+    response = await options.google.models.generateContent({
+      model: ROUND_MODEL,
+      contents: prompt as never,
+      config: {
+        temperature: options.temperature,
+        topP: 0.9,
+        topK: 40,
+        maxOutputTokens: options.maxTokens,
+        tools: options.tools,
+      },
+    });
+  } catch (error) {
+    const message =
+      error instanceof Error ? error.message : "Unknown Google grounding error";
+    throw new Error(
+      `Google Search grounding failed for deep search round: ${message}`,
+    );
+  }
 
   // Check for truncation
   const firstCandidate = response.candidates?.[0];
@@ -402,51 +366,12 @@ async function callWithKaopuFallback(
 
   const raw = getResponseText(response);
   if (!raw) {
-    // 3) OpenAI-compatible fallback (OpenRouter)
-    if (options.openAi) {
-      const promptText =
-        typeof prompt === "string" ? prompt : JSON.stringify(prompt);
-      const responseOpenAi = await options.openAi.chat.completions.create({
-        model: options.openAiModel ?? "gemini-2.5-flash",
-        messages: [{ role: "user", content: promptText }],
-        temperature: options.temperature,
-        max_tokens: Math.min(options.maxTokens, KAOPU_MAX_OUTPUT),
-      });
-      const text = extractKaopuText(responseOpenAi);
-      if (text) {
-        return text;
-      }
-    }
-
     throw new GeminiStructuredOutputError(
-      "Deep search round returned empty content",
+      "Google Search grounding returned no content for the deep search round. Ensure Gemini grounded search is enabled and the Google Search tool is configured.",
       null,
     );
   }
   return raw;
-}
-
-function extractKaopuText(
-  response: OpenAI.Chat.Completions.ChatCompletion,
-): string | null {
-  const choice = response.choices?.[0];
-  const content = choice?.message?.content as unknown;
-  if (typeof content === "string") return content.trim() || null;
-  if (Array.isArray(content)) {
-    const text = (content as Array<unknown>)
-      .map((part: unknown) => {
-        if (typeof part === "string") return part;
-        if (part && typeof part === "object" && "text" in part) {
-          const value = (part as { text?: unknown }).text;
-          return typeof value === "string" ? value : "";
-        }
-        return "";
-      })
-      .join("")
-      .trim();
-    return text || null;
-  }
-  return null;
 }
 
 function buildReportPrompt(input: DeepSearchReportInput): string {
@@ -612,4 +537,8 @@ function formatCitationDirectory(
       return `${citation.citationKey}: ${citation.title}${authors}${date}${url}${summary}`;
     })
     .join("\n");
+}
+
+function hasToolsConfigured(tools?: ToolListUnion): boolean {
+  return Array.isArray(tools) && tools.length > 0;
 }
