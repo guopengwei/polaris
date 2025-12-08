@@ -28,6 +28,7 @@ import {
 } from "@workers/shared/queues";
 import { type RouteContext, Router } from "@workers/shared/router";
 import { desc, eq, sql } from "drizzle-orm";
+import { PhiAnonymizer } from "~/lib/anonymization/phi-anonymization";
 import {
   aiTasks,
   biomarkerResults,
@@ -311,6 +312,16 @@ function normaliseContentType(contentType: string): string {
   return contentType.split(";")[0]?.trim().toLowerCase() ?? "";
 }
 
+function sanitizeExtractedContent(
+  content: string | null | undefined,
+  anonymizer: PhiAnonymizer,
+): string | null {
+  if (!content) return null;
+  const trimmed = content.trim();
+  if (!trimmed) return null;
+  return anonymizer.anonymize(trimmed);
+}
+
 async function runWithConcurrencyLimit<T>(
   values: readonly T[],
   limit: number,
@@ -471,6 +482,7 @@ async function ingestDocumentContent(
   documentTitle: string | null,
   logger: QueueLogger,
 ): Promise<DocumentIngestionResult> {
+  const anonymizer = new PhiAnonymizer();
   const object = await env.R2.get(message.storageKey);
   if (!object) {
     throw new HttpError(404, "Document payload missing from R2", {
@@ -546,17 +558,20 @@ async function ingestDocumentContent(
         : undefined,
     });
     const markdown = gemini.markdown?.trim() ?? "";
-    const chunkManifest = markdown
-      ? await createChunkManifest(message.documentId, markdown)
+    const sanitizedMarkdown = sanitizeExtractedContent(markdown, anonymizer);
+    const sanitizedSummary =
+      sanitizeExtractedContent(gemini.summary, anonymizer) ?? "";
+    const chunkManifest = sanitizedMarkdown
+      ? await createChunkManifest(message.documentId, sanitizedMarkdown)
       : [];
     const tokenCount = chunkManifest.reduce(
       (total, chunk) => total + chunk.tokenEstimate,
       0,
     );
     return {
-      summary: gemini.summary,
-      extractedText: markdown || null,
-      markdown: markdown || null,
+      summary: sanitizedSummary,
+      extractedText: sanitizedMarkdown,
+      markdown: sanitizedMarkdown,
       chunkManifest,
       tokenCount,
       extractionMethod: strategy,
@@ -564,7 +579,6 @@ async function ingestDocumentContent(
         model: gemini.model,
         latencyMs: gemini.latencyMs,
         sizeBytes: message.sizeBytes,
-        rawResponse: gemini.rawResponse,
         ingestStrategy: strategy,
         contentType: mimeType,
       },
@@ -573,7 +587,9 @@ async function ingestDocumentContent(
   } catch (error) {
     if (error instanceof GeminiExtractionError) {
       const label = documentTitle ?? "Document";
-      const summary = `${label}: automatic extraction requires manual review.`;
+      const safeLabel =
+        sanitizeExtractedContent(label, anonymizer) ?? "Document";
+      const summary = `${safeLabel}: automatic extraction requires manual review.`;
       return {
         summary,
         extractedText: null,
@@ -959,7 +975,6 @@ async function enqueueAiFollowUp(
     taskId: resolvedTaskId,
     documentId: message.documentId,
     jobId: message.jobId,
-    patientId: message.patientId,
     priority: taskPriority,
     messageTraceId: aiMessage.traceId,
   });
@@ -1008,7 +1023,6 @@ async function processDocumentMessage(
 
   jobLogger.info("Starting document ingestion job", {
     storageKey: message.storageKey,
-    patientId: message.patientId,
     priority: message.priority,
     queuedAt: message.queuedAt,
   });

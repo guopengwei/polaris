@@ -316,45 +316,6 @@ function DocumentsTable({
         ),
       },
       {
-        key: "latestJob",
-        header: listStrings?.table?.queueStatus ?? "Queue Status",
-        width: "160px",
-        render: (_value, doc) => {
-          const notAvailable =
-            listStrings?.table?.queueStatusNotAvailable ?? "n/a";
-          const queueText = doc.latestJob?.queuedAt
-            ? formatDistanceToNowStrict(parseISO(doc.latestJob.queuedAt), {
-                addSuffix: true,
-              })
-            : notAvailable;
-          const waitingTemplate =
-            listStrings?.table?.queueStatusWaitingTemplate ??
-            "Waiting for analysis {time}";
-          const waitingText = waitingTemplate.replace("{time}", queueText);
-          const fullText = doc.latestJob
-            ? `${doc.latestJob.status} - ${waitingText}`
-            : (listStrings?.table?.queueStatusNoJobs ?? "No pending jobs");
-
-          return (
-            <span className="block w-full text-muted-foreground text-xs">
-              {doc.latestJob ? (
-                <span
-                  className="flex flex-col gap-1 overflow-hidden"
-                  title={fullText}
-                >
-                  <span className="truncate font-medium text-foreground">
-                    {doc.latestJob.status}
-                  </span>
-                  <span className="truncate">{waitingText}</span>
-                </span>
-              ) : (
-                <span title={fullText}>–</span>
-              )}
-            </span>
-          );
-        },
-      },
-      {
         key: "insight",
         header: listStrings?.table?.summary ?? "Summary",
         width: "2fr",

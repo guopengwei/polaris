@@ -145,6 +145,12 @@ def _convert_image_to_jpeg(file_bytes: bytes) -> bytes:
     return _pil_image_to_jpeg_bytes(image)
 
 
+def _log_snippet(text: str, length: int = 200) -> str:
+  """Compact a text snippet for debug logging."""
+  compact = re.sub(r"\s+", " ", text or "").strip()
+  return compact[:length] + ("..." if len(compact) > length else "")
+
+
 MAX_PDF_PAGES = int(os.getenv("GZFC_MAX_PDF_PAGES", "25"))
 
 # Document type-specific page limits
@@ -197,8 +203,7 @@ def _convert_with_markitdown(file_bytes: bytes, suffix: str) -> Tuple[str | None
     markdown = getattr(converted, "text_content", None) or getattr(converted, "markdown", "")
     if not isinstance(markdown, str):
       markdown = ""
-    plain_text = _markdown_to_plaintext(markdown)
-    return markdown, plain_text
+    return markdown, markdown
   except Exception as exc:  # pragma: no cover
     logger.warning("markitdown conversion failed for %s: %s", suffix, exc)
     return None, None
@@ -256,6 +261,10 @@ def _process_pdf(file_bytes: bytes, is_bundle_subdocument: bool = False) -> Dict
           "Smart early stop at page %d: %s (processed %d pages)",
           page_index + 1, reason, page_index
         )
+        logger.debug(
+          "Early stop snippet (genetic)",
+          extra={"page": page_index + 1, "reason": reason, "snippet": _log_snippet(text)},
+        )
         stopped_at_boilerplate = True
         stop_reason = reason
         break
@@ -264,6 +273,10 @@ def _process_pdf(file_bytes: bytes, is_bundle_subdocument: bool = False) -> Dict
       logger.info(
         "Detected boilerplate content at page %d, stopping early (processed %d pages)",
         page_index + 1, page_index
+      )
+      logger.debug(
+        "Early stop snippet (boilerplate)",
+        extra={"page": page_index + 1, "snippet": _log_snippet(text)},
       )
       stopped_at_boilerplate = True
       stop_reason = "boilerplate marker"
@@ -379,14 +392,20 @@ def _invoke_qwen_ocr(*, image_bytes: bytes, page_number: int) -> Dict[str, Any]:
   messages = [
     {
       "role": "system",
-      "content": "You are a strict OCR engine. Output only the transcribed text and preserve line breaks. Do not summarize.",
+      "content": (
+        "You are a strict OCR engine. Output a faithful Markdown transcription, preserving headings, bullet lists, tables, and line breaks. "
+        "Do not summarize or omit content."
+      ),
     },
     {
       "role": "user",
       "content": [
         {
           "type": "text",
-          "text": "Accurately transcribe the provided document. Preserve numbers, lab ranges, and headers. Reply in plain text only.",
+          "text": (
+            "Accurately transcribe the provided document. Preserve numbers, lab ranges, headers, and section ordering. "
+            "Return Markdown only (use headings, bullet lists, and simple tables when present). Do not paraphrase or add notes."
+          ),
         },
         {
           "type": "image_url",
@@ -429,7 +448,7 @@ def _invoke_hunyuan_ocr(*, image_bytes: bytes, page_number: int) -> Dict[str, An
         {
           "type": "text",
           "text": (
-            "Extract all legible text from this image. Preserve line breaks and section order. Do not summarize."
+            "Transcribe the document to text in Markdown format faithfully. Do not summarize or add commentary."
           ),
         },
         {
@@ -504,29 +523,13 @@ def _run_parallel_ocr(ocr_targets: List[Tuple[int, bytes]]) -> List[Dict[str, An
   return results
 
 
-def _markdown_to_plaintext(markdown_text: str) -> str:
-  if not markdown_text:
-    return ""
-
-  text = re.sub(r"```[\s\S]*?```", " ", markdown_text)
-  text = re.sub(r"!\[[^\]]*\]\([^)]*\)", " ", text)
-  text = re.sub(r"\[([^\]]+)\]\([^)]*\)", r"\1", text)
-  text = re.sub(r"[#>*_`~]", " ", text)
-  text = re.sub(r"\s+", " ", text)
-  return text.strip()
-
-
 def _split_markdown_by_pages(markdown_text: str) -> List[str]:
-  """Split markitdown output into pages using --- separators."""
+  """Split markitdown output into raw per-page markdown blocks."""
   if not markdown_text:
     return []
 
-  # Split by horizontal rules (page markers)
-  # Pattern: newline, optional whitespace, 3+ dashes, optional whitespace, newline
   pages = re.split(r'\n\s*-{3,}\s*\n', markdown_text)
-
-  # Convert each page to plaintext
-  return [_markdown_to_plaintext(page) for page in pages if page.strip()]
+  return [page.strip() for page in pages if page.strip()]
 
 
 def _apply_page_limit_to_markdown(
@@ -538,36 +541,48 @@ def _apply_page_limit_to_markdown(
   Apply page limit and early stopping to markitdown output.
   Returns (limited_text, pages_used).
   """
-  pages = _split_markdown_by_pages(markdown_text)
-  if not pages:
+  markdown_pages = _split_markdown_by_pages(markdown_text)
+  if not markdown_pages:
     return "", 0
 
-  selected_pages: List[str] = []
+  selected_markdown: List[str] = []
+  selected_plain: List[str] = []
 
-  for i, page_text in enumerate(pages):
+  for i, page_markdown in enumerate(markdown_pages):
     if i >= limit:
       break
 
+    plain_page = re.sub(r"\s+", " ", page_markdown).strip()
+
     # Apply smart stopping for genetic reports
     if doc_type == "Genetic Testing":
-      should_stop, reason = _should_stop_genetic_report(i, page_text, selected_pages)
+      should_stop, reason = _should_stop_genetic_report(i, plain_page, selected_plain)
       if should_stop:
         logger.info(
           "Smart early stop in markitdown at page %d: %s",
           i + 1, reason
         )
+        logger.debug(
+          "Markitdown early stop snippet (genetic)",
+          extra={"page": i + 1, "reason": reason, "snippet": _log_snippet(plain_page)},
+        )
         break
     # Generic boilerplate check for other types
-    elif i >= 2 and _is_boilerplate_page(page_text):
+    elif i >= 2 and _is_boilerplate_page(plain_page):
       logger.info(
         "Boilerplate detected in markitdown at page %d",
         i + 1
       )
+      logger.debug(
+        "Markitdown early stop snippet (boilerplate)",
+        extra={"page": i + 1, "snippet": _log_snippet(plain_page)},
+      )
       break
 
-    selected_pages.append(page_text)
+    selected_markdown.append(page_markdown)
+    selected_plain.append(plain_page)
 
-  return " ".join(selected_pages), len(selected_pages)
+  return "\n\n---\n\n".join(selected_markdown).strip(), len(selected_markdown)
 
 
 def _determine_document_type(text: str) -> str:
@@ -688,7 +703,7 @@ def _should_stop_genetic_report(
 
 
 SUMMARY_SYSTEM_PROMPT = (
-  "You are a senior clinical document analyst. Given Markdown or OCR text, identify the document type and summarize clinically relevant findings.\n"
+  "You are a senior clinical document analyst. Given medical document text, identify the document type and summarize clinically relevant findings.\n"
   "Respond ONLY with JSON in this shape:\n"
   "{\n"
   '  "document_type": "short category",\n'
@@ -862,11 +877,13 @@ def _process_office_document(file_bytes: bytes, suffix: str) -> Dict[str, Any]:
   if not (markdown_content or plain_text):
     raise RuntimeError(f"Unable to parse {suffix} content via markitdown.")
 
-  plain_value = (plain_text or _markdown_to_plaintext(markdown_content or "")).strip()
-  summary = _summarize_document(markdown_content, plain_value)
+  clean_markdown = (markdown_content or "").strip()
+  plain_value = (plain_text or clean_markdown).strip()
+  raw_text = clean_markdown or plain_value
+  summary = _summarize_document(clean_markdown, plain_value)
 
   return {
-    "raw_text": plain_value or (markdown_content or ""),
+    "raw_text": raw_text,
     "summary": summary,
     "summary_text": _summary_to_text(summary),
     "pages": [],

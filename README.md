@@ -152,6 +152,12 @@ Polaris employs a microservices architecture with specialized workers:
 
 ## Recent Updates
 
+**Privacy & Safety (Dec 2025)**:
+- **Immediate PHI Scrubbing**: OCR outputs in the document worker are now anonymized before storage or downstream processing to prevent patient identifiers from persisting in markdown, summaries, or logs.
+- **Safer Logging**: Document ingestion logs omit patient identifiers while preserving traceability via job and trace IDs.
+- **Anonymizer Tuning**: Clinical headings (e.g., Assistant, Oncology) are preserved while still redacting real names; IPv6 detection tightened to avoid false positives.
+- **Operational Note**: `pnpm typegen` may require a writable Wrangler config directory and permission to bind `127.0.0.1`; run outside sandboxes or set `HOME/XDG_CONFIG_HOME` appropriately if it fails locally.
+
 **System Optimizations (Dec 2025)**:
 - **Kaopu AI Provider**: Integrated Kaopu (MedGemma/HunyuanOCR) as a high-performance alternative AI provider with OpenAI-compatible endpoints. This enables specialized medical model usage and robust fallback strategies for Deep Search, Trial Matching, and Document Intelligence.
 - **Remote OCR Integration**: Added support for a specialized remote OCR service to handle complex PDF and Word documents, improving text extraction accuracy when local or standard Gemini extraction falls short.
