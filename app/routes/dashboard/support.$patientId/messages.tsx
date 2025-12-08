@@ -1,6 +1,7 @@
+import type { Locale } from "date-fns";
 import { formatDistanceToNowStrict, parseISO } from "date-fns";
 import { SendIcon } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { ActionFunctionArgs, LoaderFunctionArgs } from "react-router";
 import { data, useFetcher, useLoaderData } from "react-router";
 
@@ -17,6 +18,8 @@ import {
 import { Separator } from "~/components/ui/separator";
 import { Textarea } from "~/components/ui/textarea";
 import { toCareRole } from "~/lib/constants/roles";
+import { useI18n, useTranslations } from "~/lib/i18n/context";
+import { getDateFnsLocale } from "~/lib/i18n/date-fns";
 import {
   logMessageSent,
   logMessagesRead,
@@ -43,7 +46,7 @@ type LoaderData = {
   patientId: string;
 };
 
-const CANNED_RESPONSES = [
+const DEFAULT_CANNED_RESPONSES = [
   {
     label: "Follow-up needed",
     content:
@@ -64,7 +67,7 @@ const CANNED_RESPONSES = [
     content:
       "Thank you for sharing this information. I'll review it and get back to you soon.",
   },
-];
+] as const;
 
 export async function loader({ request, params }: LoaderFunctionArgs) {
   const patientId = params.patientId;
@@ -192,10 +195,35 @@ export async function action({ request, params }: ActionFunctionArgs) {
 export default function SupportPatientMessagesRoute() {
   const { currentThread, messages, userId, userRole } =
     useLoaderData<typeof loader>();
+  const { language } = useI18n();
+  const t = useTranslations().supportWorkspace?.messages;
   const sendFetcher = useFetcher<{ status?: string; error?: string }>();
   const [messageContent, setMessageContent] = useState("");
   const [selectedCanned, setSelectedCanned] = useState("");
   const messagesEndRef = useRef<HTMLDivElement>(null);
+  const cannedResponses = useMemo(() => {
+    const canned = t?.cannedResponses;
+    const defaults = DEFAULT_CANNED_RESPONSES;
+    return [
+      {
+        label: canned?.followUp.label ?? defaults[0].label,
+        content: canned?.followUp.content ?? defaults[0].content,
+      },
+      {
+        label: canned?.documentsReviewed.label ?? defaults[1].label,
+        content: canned?.documentsReviewed.content ?? defaults[1].content,
+      },
+      {
+        label: canned?.appointmentReminder.label ?? defaults[2].label,
+        content: canned?.appointmentReminder.content ?? defaults[2].content,
+      },
+      {
+        label: canned?.thankYou.label ?? defaults[3].label,
+        content: canned?.thankYou.content ?? defaults[3].content,
+      },
+    ];
+  }, [t]);
+  const dateFnsLocale = useMemo(() => getDateFnsLocale(language), [language]);
 
   // Auto-scroll to bottom when messages change
   useEffect(() => {
@@ -216,7 +244,7 @@ export default function SupportPatientMessagesRoute() {
   // Apply canned response
   const handleCannedSelect = (value: string) => {
     setSelectedCanned(value);
-    const canned = CANNED_RESPONSES.find((r) => r.label === value);
+    const canned = cannedResponses.find((r) => r.label === value);
     if (canned) {
       setMessageContent(canned.content);
     }
@@ -226,12 +254,14 @@ export default function SupportPatientMessagesRoute() {
     return (
       <Card>
         <CardHeader>
-          <CardTitle className="text-lg">Message thread</CardTitle>
+          <CardTitle className="text-lg">
+            {t?.noThreadTitle ?? "Message thread"}
+          </CardTitle>
         </CardHeader>
         <CardContent className="space-y-4 text-sm">
           <p className="text-muted-foreground">
-            No message thread exists with this patient yet. The thread will be
-            created when you send your first message.
+            {t?.noThreadDescription ??
+              "No message thread exists with this patient yet. The thread will be created when you send your first message."}
           </p>
         </CardContent>
       </Card>
@@ -242,6 +272,15 @@ export default function SupportPatientMessagesRoute() {
     userRole === "patient"
       ? currentThread.unreadCountPatient
       : currentThread.unreadCountCaregiver;
+  const conversationTitle = (
+    t?.conversationTitleTemplate ?? "Conversation with {name}"
+  ).replace("{name}", currentThread.patient.name);
+  const unreadLabel = (t?.unreadBadgeTemplate ?? "{count} unread").replace(
+    "{count}",
+    String(unreadCount),
+  );
+  const emptyMessagesText =
+    t?.emptyState ?? "No messages yet. Start the conversation below.";
 
   return (
     <div className="flex flex-col gap-4">
@@ -249,16 +288,12 @@ export default function SupportPatientMessagesRoute() {
         <CardHeader>
           <div className="flex items-center justify-between">
             <div>
-              <CardTitle className="text-lg">
-                Conversation with {currentThread.patient.name}
-              </CardTitle>
+              <CardTitle className="text-lg">{conversationTitle}</CardTitle>
               <p className="text-muted-foreground text-sm">
                 {currentThread.caregiver.name}
               </p>
             </div>
-            {unreadCount > 0 && (
-              <Badge variant="default">{unreadCount} unread</Badge>
-            )}
+            {unreadCount > 0 && <Badge variant="default">{unreadLabel}</Badge>}
           </div>
         </CardHeader>
         <Separator />
@@ -267,7 +302,7 @@ export default function SupportPatientMessagesRoute() {
           <div className="max-h-96 space-y-3 overflow-y-auto p-4">
             {messages.length === 0 ? (
               <p className="text-center text-muted-foreground text-sm">
-                No messages yet. Start the conversation below.
+                {emptyMessagesText}
               </p>
             ) : (
               messages.map((message) => {
@@ -295,14 +330,26 @@ export default function SupportPatientMessagesRoute() {
                     </div>
                     <div className="flex items-center gap-2 text-muted-foreground text-xs">
                       <span>
-                        {message.senderRole === "patient" ? "Patient" : "You"}
+                        {message.senderRole === "patient"
+                          ? (t?.senderLabels.patient ?? "Patient")
+                          : (t?.senderLabels.you ?? "You")}
                       </span>
                       <span>•</span>
-                      <span>{formatRelative(message.createdAt)}</span>
+                      <span>
+                        {formatRelative(
+                          message.createdAt,
+                          t?.formatRelativeFallbacks,
+                          dateFnsLocale,
+                        )}
+                      </span>
                       {isCurrentUser && (
                         <>
                           <span>•</span>
-                          <span>{isRead ? "Read" : "Sent"}</span>
+                          <span>
+                            {isRead
+                              ? (t?.statusLabels.read ?? "Read")
+                              : (t?.statusLabels.sent ?? "Sent")}
+                          </span>
                         </>
                       )}
                     </div>
@@ -320,14 +367,18 @@ export default function SupportPatientMessagesRoute() {
             {/* Canned responses */}
             <div className="flex items-center gap-2">
               <span className="text-muted-foreground text-sm">
-                Quick replies:
+                {t?.quickRepliesLabel ?? "Quick replies:"}
               </span>
               <Select value={selectedCanned} onValueChange={handleCannedSelect}>
                 <SelectTrigger className="w-48">
-                  <SelectValue placeholder="Select template" />
+                  <SelectValue
+                    placeholder={
+                      t?.quickRepliesPlaceholder ?? "Select template"
+                    }
+                  />
                 </SelectTrigger>
                 <SelectContent>
-                  {CANNED_RESPONSES.map((response) => (
+                  {cannedResponses.map((response) => (
                     <SelectItem key={response.label} value={response.label}>
                       {response.label}
                     </SelectItem>
@@ -341,7 +392,7 @@ export default function SupportPatientMessagesRoute() {
               <input type="hidden" name="threadId" value={currentThread.id} />
               <Textarea
                 name="content"
-                placeholder="Type your message..."
+                placeholder={t?.textareaPlaceholder ?? "Type your message..."}
                 rows={3}
                 value={messageContent}
                 onChange={(e) => setMessageContent(e.currentTarget.value)}
@@ -364,7 +415,9 @@ export default function SupportPatientMessagesRoute() {
                   }
                 >
                   <SendIcon className="mr-2 h-4 w-4" />
-                  {sendFetcher.state !== "idle" ? "Sending..." : "Send"}
+                  {sendFetcher.state !== "idle"
+                    ? (t?.sending ?? "Sending...")
+                    : (t?.send ?? "Send")}
                 </Button>
               </div>
             </sendFetcher.Form>
@@ -375,12 +428,16 @@ export default function SupportPatientMessagesRoute() {
   );
 }
 
-function formatRelative(value: Date | string | null | undefined) {
-  if (!value) return "unknown";
+function formatRelative(
+  value: Date | string | null | undefined,
+  fallbacks?: { unknown?: string; recently?: string },
+  locale?: Locale,
+) {
+  if (!value) return fallbacks?.unknown ?? "unknown";
   try {
     const date = value instanceof Date ? value : parseISO(value.toString());
-    return formatDistanceToNowStrict(date, { addSuffix: true });
+    return formatDistanceToNowStrict(date, { addSuffix: true, locale });
   } catch {
-    return "recently";
+    return fallbacks?.recently ?? "recently";
   }
 }

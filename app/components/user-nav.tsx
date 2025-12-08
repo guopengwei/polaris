@@ -27,7 +27,7 @@ export function UserNav() {
   const submit = useSubmit();
   const { avatarUrl, placeholderUrl } = getAvatarUrl(user.image, user.name);
   const initials = user?.name?.slice(0, 2);
-  const alt = user?.name ?? "User avatar";
+  const alt = user?.name ?? t.avatarAlt ?? "User avatar";
   const avatar = avatarUrl || placeholderUrl;
   const roleLabel = isValidUserRole(user.role)
     ? getRoleDisplayName(user.role)

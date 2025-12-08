@@ -444,6 +444,14 @@ function SecondOpinionHero({
     ? getRunsFromCredits(paymentData.freeTrialRemaining)
     : 0;
 
+  useEffect(() => {
+    if (!paymentRequired) return;
+    setShowPurchaseDialog(true);
+    toast.error(
+      t?.toasts?.paymentRequired ?? "Add credits to request a second opinion.",
+    );
+  }, [paymentRequired, t?.toasts?.paymentRequired]);
+
   const heroDescription =
     t?.description ??
     "Request a candid, NCCN-informed second opinion that reviews diagnostic certainty, uncovers treatment gaps, and outlines precise next steps tailored to your case.";

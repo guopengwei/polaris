@@ -371,6 +371,194 @@ export const ja: TranslationDictionary = {
     accountSettings: "アカウント設定",
     adminPanel: "管理者パネル",
     logout: "ログアウト",
+    avatarAlt: "ユーザーのアバター",
+  },
+  admin: {
+    nav: {
+      dashboard: "ダッシュボード",
+      users: "ユーザー",
+      patients: "患者",
+      systemSettings: "システム設定",
+      roles: "ロール",
+      permissions: "権限",
+      settings: "設定",
+      cache: "キャッシュ管理",
+    },
+    userMenu: {
+      accountSettings: "アカウント設定",
+      logout: "ログアウト",
+      avatarAlt: "ユーザーのアバター",
+    },
+    dashboard: {
+      metaTitle: "ダッシュボード",
+      breadcrumb: "ダッシュボード",
+      greetingTemplate: "👋 こんにちは、{name}",
+      description:
+        "マーケットプレイスの運用、キャンペーン、エクスポート、支払いをモニタリングします。",
+      metrics: {
+        totalCampaigns: {
+          title: "総キャンペーン数",
+          helper: "追跡中のマーケットプレイスプログラム",
+        },
+        activeConsents: {
+          title: "有効な同意",
+          helper: "キャンペーン全体の患者同意",
+        },
+        pendingExports: {
+          title: "保留中のエクスポート",
+          helper: "キューまたは処理中のジョブ",
+        },
+        pendingPayouts: {
+          title: "保留中の支払い",
+          helper: "処理待ちのエントリ",
+        },
+      },
+      campaignManagement: {
+        title: "キャンペーン管理",
+        description:
+          "ステータスや同意状況を確認し、キャンペーン単位で支払いを実行します。",
+        headers: {
+          campaign: "キャンペーン",
+          reward: "報酬",
+          consents: "同意",
+          pending: "保留",
+          lastExport: "最終エクスポート",
+          status: "ステータス",
+          actions: "操作",
+        },
+        rewardTypeFallback: "ギフトカード",
+        consentsActive: "有効",
+        consentsRevoked: "取り消し",
+        pendingExportsLabel: "エクスポート",
+        pendingRewardsLabel: "報酬",
+        lastExportEmpty: "エクスポートなし",
+        statusSelectLabel: "キャンペーンステータスを選択",
+        queuePayouts: {
+          idle: "支払いをキューに追加",
+          pending: "追加中…",
+        },
+      },
+      recentConsents: {
+        title: "最近の同意",
+        description: "患者の同意を確認し、手動エクスポートを実行します。",
+        headers: {
+          patient: "患者",
+          campaign: "キャンペーン",
+          status: "ステータス",
+          updated: "更新",
+          export: "エクスポート",
+        },
+        statusActive: "有効",
+        statusRevoked: "取り消し",
+        patientUnknown: "不明",
+        emailUnknown: "メールなし",
+        exportButtons: {
+          idle: "エクスポートを依頼",
+          pending: "依頼中…",
+        },
+      },
+      audit: {
+        title: "監査アクティビティ",
+        description: "最新のマーケットプレイスイベント",
+        realtime: "リアルタイム",
+        empty: "監査ログはまだありません。",
+        actorSystem: "システム",
+        viewFullLog: "監査ログをすべて表示",
+      },
+      exportJobs: {
+        title: "エクスポートジョブ",
+        description: "キューまたは処理中のキャンペーンエクスポート",
+        empty: "エクスポートジョブがありません。",
+        requestedByTemplate: "{name} が依頼",
+        created: "作成",
+        completed: "完了",
+        notAvailable: "—",
+      },
+      paymentBatches: {
+        title: "支払いバッチ",
+        description: "最近の支払い送信",
+        empty: "支払いバッチはまだありません。",
+        batchLabelTemplate: "バッチ {id}",
+        itemCountTemplate: "{count} 件",
+        submitted: "送信",
+        notes: "メモ",
+        noNotes: "—",
+      },
+      toasts: {
+        statusUpdated: "キャンペーンステータスを更新しました",
+        statusUpdateFailed: "ステータスを更新できませんでした",
+        payoutQueued: "支払いバッチをキューに追加しました",
+        payoutQueueFailed: "支払いをキューに追加できませんでした",
+        exportRequested: "エクスポートをリクエストしました",
+        exportRequestFailed: "エクスポートをリクエストできませんでした",
+      },
+    },
+  },
+  supportWorkspace: {
+    assistant: {
+      bannerTitle: "AI アシスタント会話（閲覧のみ）",
+      bannerDescription:
+        "患者のアシスタント会話履歴を表示しています。サポートメンバーは代わりに送信できません。",
+      cardTitle: "AI アシスタント",
+      cardDescription: "患者と AI アシスタントの会話を確認します。",
+      empty: "患者はまだアシスタントとの会話を開始していません。",
+      sidebarTitle: "会話",
+      threadFallbackTitle: "無題の会話",
+      startedTemplate: "{distance} に開始",
+      selectThread: "会話を選択してメッセージを見る",
+      noMessages: "この会話にはメッセージがありません。",
+      readOnlyNote:
+        "閲覧専用です。サポートメンバーはこのスレッドで送信できません。",
+    },
+    messages: {
+      noThreadTitle: "メッセージスレッド",
+      noThreadDescription:
+        "この患者のスレッドはまだありません。最初のメッセージ送信時に作成されます。",
+      conversationTitleTemplate: "{name} との会話",
+      unreadBadgeTemplate: "{count} 件の未読",
+      emptyState: "メッセージがありません。下で会話を始めてください。",
+      senderLabels: {
+        patient: "患者",
+        you: "あなた",
+      },
+      statusLabels: {
+        read: "既読",
+        sent: "送信済み",
+      },
+      selectThreadPrompt: "会話を選択してメッセージを見る",
+      quickRepliesLabel: "クイック返信:",
+      quickRepliesPlaceholder: "テンプレートを選択",
+      textareaPlaceholder: "メッセージを入力...",
+      send: "送信",
+      sending: "送信中...",
+      cannedResponses: {
+        followUp: {
+          label: "フォローが必要",
+          content:
+            "こんにちは、フォローアップが必要そうです。詳細を教えてください。",
+        },
+        documentsReviewed: {
+          label: "書類を確認しました",
+          content:
+            "書類を確認しました。問題ありません。質問があればお知らせください。",
+        },
+        appointmentReminder: {
+          label: "予約リマインダー",
+          content: "次の予約のリマインダーです。参加できるかご確認ください。",
+        },
+        thankYou: {
+          label: "ありがとうございます",
+          content:
+            "情報を共有してくれてありがとう。確認して、すぐに返信します。",
+        },
+      },
+      formatRelativeFallbacks: {
+        unknown: "不明",
+        recently: "最近",
+      },
+      threadStartedTemplate: "{distance} に開始",
+      noConversationSelected: "会話を選択してメッセージを見る",
+    },
   },
   dashboard: {
     title: "ダッシュボード",
@@ -1151,6 +1339,8 @@ export const ja: TranslationDictionary = {
           rerun: "マッチングを再実行",
           start: "マッチングを開始",
         },
+        paymentRequiredToast:
+          "治験マッチングや評価を実行するには、クレジットを追加してください。",
       },
       empty: {
         title: "あなたに合う試験を探しています",
@@ -1429,6 +1619,9 @@ export const ja: TranslationDictionary = {
           emptyLoading: "AI の提案を生成しています...",
           emptyNoSuggestions:
             "提案がありません。先に医療文書をアップロードしてください。",
+          paymentRequiredToast:
+            "AI提案を使い続けるには、クレジットを追加してください。",
+          paymentRequiredMessage: "AI提案を取得するにはクレジットが必要です。",
         },
         toasts: {
           guidelineSelectedTemplate: "選択しました: {guideline}",
@@ -1551,6 +1744,8 @@ export const ja: TranslationDictionary = {
         queuedTitle: "セカンドオピニオンを依頼しました",
         queuedDescriptionTemplate: "{guideline} は数分以内に更新されます。",
         errorTitle: "セカンドオピニオンをキューに追加できませんでした",
+        paymentRequired:
+          "セカンドオピニオンをリクエストするには、クレジットを追加してください。",
       },
       jobs: {
         title: "最近のセカンドオピニオンジョブ",
@@ -1626,6 +1821,8 @@ export const ja: TranslationDictionary = {
           "ディープサーチをキューに追加しました。完了次第お知らせします。",
         toastError:
           "ディープサーチを開始できませんでした。再試行してください。",
+        paymentRequiredToast:
+          "ディープサーチを開始するには、クレジットを追加してください。",
       },
       previousSearches: {
         title: "過去の検索",

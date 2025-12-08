@@ -379,6 +379,196 @@ export const en: TranslationDictionary = {
     accountSettings: "Account Settings",
     adminPanel: "Admin Panel",
     logout: "Log out",
+    avatarAlt: "User avatar",
+  },
+  admin: {
+    nav: {
+      dashboard: "Dashboard",
+      users: "Users",
+      patients: "Patients",
+      systemSettings: "System Settings",
+      roles: "Roles",
+      permissions: "Permissions",
+      settings: "Settings",
+      cache: "Cache Management",
+    },
+    userMenu: {
+      accountSettings: "Account Settings",
+      logout: "Log out",
+      avatarAlt: "User avatar",
+    },
+    dashboard: {
+      metaTitle: "Dashboard",
+      breadcrumb: "Dashboard",
+      greetingTemplate: "👋 Hi, {name}",
+      description:
+        "Monitor marketplace operations, campaigns, exports, and payouts.",
+      metrics: {
+        totalCampaigns: {
+          title: "Total campaigns",
+          helper: "Tracked marketplace programs",
+        },
+        activeConsents: {
+          title: "Active consents",
+          helper: "Patient approvals across campaigns",
+        },
+        pendingExports: {
+          title: "Pending exports",
+          helper: "Jobs queued or processing",
+        },
+        pendingPayouts: {
+          title: "Pending payouts",
+          helper: "Ledger entries awaiting batches",
+        },
+      },
+      campaignManagement: {
+        title: "Campaign management",
+        description:
+          "Review status, consent health, and trigger payouts per campaign.",
+        headers: {
+          campaign: "Campaign",
+          reward: "Reward",
+          consents: "Consents",
+          pending: "Pending",
+          lastExport: "Last export",
+          status: "Status",
+          actions: "Actions",
+        },
+        rewardTypeFallback: "gift card",
+        consentsActive: "active",
+        consentsRevoked: "revoked",
+        pendingExportsLabel: "Exports",
+        pendingRewardsLabel: "Rewards",
+        lastExportEmpty: "No exports",
+        statusSelectLabel: "Select campaign status",
+        queuePayouts: {
+          idle: "Queue payouts",
+          pending: "Queuing…",
+        },
+      },
+      recentConsents: {
+        title: "Recent consents",
+        description: "Review patient approvals and trigger manual exports.",
+        headers: {
+          patient: "Patient",
+          campaign: "Campaign",
+          status: "Status",
+          updated: "Updated",
+          export: "Export",
+        },
+        statusActive: "Active",
+        statusRevoked: "Revoked",
+        patientUnknown: "Unknown",
+        emailUnknown: "No email",
+        exportButtons: {
+          idle: "Request export",
+          pending: "Requesting…",
+        },
+      },
+      audit: {
+        title: "Audit activity",
+        description: "Latest recorded marketplace events",
+        realtime: "Real-time",
+        empty: "No audit entries yet.",
+        actorSystem: "System",
+        viewFullLog: "View full audit log",
+      },
+      exportJobs: {
+        title: "Export jobs",
+        description: "Queued and processing campaign exports",
+        empty: "No export jobs found.",
+        requestedByTemplate: "Requested by {name}",
+        created: "Created",
+        completed: "Completed",
+        notAvailable: "—",
+      },
+      paymentBatches: {
+        title: "Payment batches",
+        description: "Recent payout submissions",
+        empty: "No payment batches have been created.",
+        batchLabelTemplate: "Batch {id}",
+        itemCountTemplate: "{count} items",
+        submitted: "Submitted",
+        notes: "Notes",
+        noNotes: "—",
+      },
+      toasts: {
+        statusUpdated: "Campaign status updated",
+        statusUpdateFailed: "Unable to update status",
+        payoutQueued: "Payout batch queued",
+        payoutQueueFailed: "Unable to queue payout",
+        exportRequested: "Export request submitted",
+        exportRequestFailed: "Unable to request export",
+      },
+    },
+  },
+  supportWorkspace: {
+    assistant: {
+      bannerTitle: "Patient AI Assistant Conversations (Read-Only)",
+      bannerDescription:
+        "You are viewing the patient's AI assistant conversation history. Support team members cannot send messages on behalf of the patient.",
+      cardTitle: "AI Assistant",
+      cardDescription:
+        "View the patient's conversations with the AI assistant.",
+      empty: "The patient has not started any AI assistant conversations yet.",
+      sidebarTitle: "Conversations",
+      threadFallbackTitle: "Untitled conversation",
+      startedTemplate: "Started {distance}",
+      selectThread: "Select a conversation to view messages",
+      noMessages: "No messages in this conversation.",
+      readOnlyNote:
+        "This is a read-only view of the patient's conversation. Support team cannot send messages in this thread.",
+    },
+    messages: {
+      noThreadTitle: "Message thread",
+      noThreadDescription:
+        "No message thread exists with this patient yet. The thread will be created when you send your first message.",
+      conversationTitleTemplate: "Conversation with {name}",
+      unreadBadgeTemplate: "{count} unread",
+      emptyState: "No messages yet. Start the conversation below.",
+      senderLabels: {
+        patient: "Patient",
+        you: "You",
+      },
+      statusLabels: {
+        read: "Read",
+        sent: "Sent",
+      },
+      selectThreadPrompt: "Select a conversation to view messages",
+      quickRepliesLabel: "Quick replies:",
+      quickRepliesPlaceholder: "Select template",
+      textareaPlaceholder: "Type your message...",
+      send: "Send",
+      sending: "Sending...",
+      cannedResponses: {
+        followUp: {
+          label: "Follow-up needed",
+          content:
+            "Hi, I noticed this requires follow-up. Could you please provide more details?",
+        },
+        documentsReviewed: {
+          label: "Documents reviewed",
+          content:
+            "I've reviewed your documents and everything looks good. Let me know if you have any questions.",
+        },
+        appointmentReminder: {
+          label: "Appointment reminder",
+          content:
+            "This is a reminder about your upcoming appointment. Please confirm if you can make it.",
+        },
+        thankYou: {
+          label: "Thank you",
+          content:
+            "Thank you for sharing this information. I'll review it and get back to you soon.",
+        },
+      },
+      formatRelativeFallbacks: {
+        unknown: "unknown",
+        recently: "recently",
+      },
+      threadStartedTemplate: "Started {distance}",
+      noConversationSelected: "Select a conversation to view messages",
+    },
   },
   dashboard: {
     title: "Dashboard",
@@ -1145,6 +1335,8 @@ export const en: TranslationDictionary = {
           start: "Start matching",
         },
         progressLabel: "Matching progress",
+        paymentRequiredToast:
+          "Add credits to run trial matching or assessments.",
       },
       empty: {
         title: "Finding Your Trial Matches",
@@ -1326,6 +1518,7 @@ export const en: TranslationDictionary = {
         },
         toastSuccess: "Deep Search queued. We'll notify you when it completes.",
         toastError: "Unable to start deep search. Please try again.",
+        paymentRequiredToast: "Add credits to start a deep search.",
       },
       previousSearches: {
         title: "Previous searches",
@@ -1503,6 +1696,8 @@ export const en: TranslationDictionary = {
           emptyLoading: "Generating AI suggestions...",
           emptyNoSuggestions:
             "No suggestions available. Please upload medical documents first.",
+          paymentRequiredToast: "Add credits to continue using AI suggestions.",
+          paymentRequiredMessage: "You need credits to get AI suggestions.",
         },
         toasts: {
           guidelineSelectedTemplate: "Selected: {guideline}",
@@ -1625,6 +1820,7 @@ export const en: TranslationDictionary = {
         queuedTitle: "Second opinion requested",
         queuedDescriptionTemplate: "{guideline} will refresh in a few minutes.",
         errorTitle: "Unable to queue second opinion",
+        paymentRequired: "Add credits to request a second opinion.",
       },
       jobs: {
         title: "Recent Second Opinion Jobs",

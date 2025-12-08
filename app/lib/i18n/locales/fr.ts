@@ -377,6 +377,199 @@ export const fr: TranslationDictionary = {
     accountSettings: "Paramètres du compte",
     adminPanel: "Panneau d'administration",
     logout: "Se déconnecter",
+    avatarAlt: "Avatar utilisateur",
+  },
+  admin: {
+    nav: {
+      dashboard: "Tableau de bord",
+      users: "Utilisateurs",
+      patients: "Patients",
+      systemSettings: "Paramètres système",
+      roles: "Rôles",
+      permissions: "Permissions",
+      settings: "Paramètres",
+      cache: "Gestion du cache",
+    },
+    userMenu: {
+      accountSettings: "Paramètres du compte",
+      logout: "Se déconnecter",
+      avatarAlt: "Avatar utilisateur",
+    },
+    dashboard: {
+      metaTitle: "Tableau de bord",
+      breadcrumb: "Tableau de bord",
+      greetingTemplate: "👋 Bonjour, {name}",
+      description:
+        "Surveillez les opérations du marketplace, les campagnes, les exports et les paiements.",
+      metrics: {
+        totalCampaigns: {
+          title: "Total des campagnes",
+          helper: "Programmes du marketplace suivis",
+        },
+        activeConsents: {
+          title: "Consents actifs",
+          helper: "Approbations patient par campagne",
+        },
+        pendingExports: {
+          title: "Exports en attente",
+          helper: "Tâches en file ou en cours",
+        },
+        pendingPayouts: {
+          title: "Paiements en attente",
+          helper: "Écritures en attente de traitement",
+        },
+      },
+      campaignManagement: {
+        title: "Gestion des campagnes",
+        description:
+          "Vérifiez l'état, la santé des consentements et déclenchez les paiements par campagne.",
+        headers: {
+          campaign: "Campagne",
+          reward: "Récompense",
+          consents: "Consents",
+          pending: "En attente",
+          lastExport: "Dernier export",
+          status: "Statut",
+          actions: "Actions",
+        },
+        rewardTypeFallback: "carte cadeau",
+        consentsActive: "actifs",
+        consentsRevoked: "révoqués",
+        pendingExportsLabel: "Exports",
+        pendingRewardsLabel: "Récompenses",
+        lastExportEmpty: "Aucun export",
+        statusSelectLabel: "Sélectionner le statut de campagne",
+        queuePayouts: {
+          idle: "Mettre en file les paiements",
+          pending: "Mise en file…",
+        },
+      },
+      recentConsents: {
+        title: "Consents récents",
+        description:
+          "Passez en revue les approbations patient et lancez des exports manuels.",
+        headers: {
+          patient: "Patient",
+          campaign: "Campagne",
+          status: "Statut",
+          updated: "Mis à jour",
+          export: "Exporter",
+        },
+        statusActive: "Actif",
+        statusRevoked: "Révoqué",
+        patientUnknown: "Inconnu",
+        emailUnknown: "Pas d'email",
+        exportButtons: {
+          idle: "Demander export",
+          pending: "Demande…",
+        },
+      },
+      audit: {
+        title: "Activité d'audit",
+        description: "Derniers événements du marketplace",
+        realtime: "Temps réel",
+        empty: "Aucune entrée d'audit pour le moment.",
+        actorSystem: "Système",
+        viewFullLog: "Voir le journal complet",
+      },
+      exportJobs: {
+        title: "Tâches d'export",
+        description: "Exports de campagne en file ou en cours",
+        empty: "Aucune tâche d'export trouvée.",
+        requestedByTemplate: "Demandé par {name}",
+        created: "Créé",
+        completed: "Terminé",
+        notAvailable: "—",
+      },
+      paymentBatches: {
+        title: "Lots de paiement",
+        description: "Soumissions de paiement récentes",
+        empty: "Aucun lot de paiement créé.",
+        batchLabelTemplate: "Lot {id}",
+        itemCountTemplate: "{count} éléments",
+        submitted: "Soumis",
+        notes: "Notes",
+        noNotes: "—",
+      },
+      toasts: {
+        statusUpdated: "Statut de campagne mis à jour",
+        statusUpdateFailed: "Impossible de mettre à jour le statut",
+        payoutQueued: "Lot de paiement mis en file",
+        payoutQueueFailed: "Impossible de mettre en file le paiement",
+        exportRequested: "Demande d'export envoyée",
+        exportRequestFailed: "Impossible de demander l'export",
+      },
+    },
+  },
+  supportWorkspace: {
+    assistant: {
+      bannerTitle: "Conversations de l'assistant IA (lecture seule)",
+      bannerDescription:
+        "Vous consultez l'historique de conversation de l'assistant du patient. L'équipe de soutien ne peut pas envoyer de messages en son nom.",
+      cardTitle: "Assistant IA",
+      cardDescription:
+        "Consultez les conversations du patient avec l'assistant.",
+      empty:
+        "Le patient n'a pas encore commencé de conversations avec l'assistant.",
+      sidebarTitle: "Conversations",
+      threadFallbackTitle: "Conversation sans titre",
+      startedTemplate: "Commencé {distance}",
+      selectThread: "Sélectionnez une conversation pour voir les messages",
+      noMessages: "Aucun message dans cette conversation.",
+      readOnlyNote:
+        "Vue en lecture seule. L'équipe de soutien ne peut pas envoyer de messages dans ce fil.",
+    },
+    messages: {
+      noThreadTitle: "Fil de messages",
+      noThreadDescription:
+        "Aucun fil n'existe avec ce patient. Il sera créé lorsque vous enverrez votre premier message.",
+      conversationTitleTemplate: "Conversation avec {name}",
+      unreadBadgeTemplate: "{count} non lus",
+      emptyState: "Aucun message. Commencez la conversation ci-dessous.",
+      senderLabels: {
+        patient: "Patient",
+        you: "Vous",
+      },
+      statusLabels: {
+        read: "Lu",
+        sent: "Envoyé",
+      },
+      selectThreadPrompt: "Choisissez une conversation pour voir les messages",
+      quickRepliesLabel: "Réponses rapides :",
+      quickRepliesPlaceholder: "Sélectionner un modèle",
+      textareaPlaceholder: "Tapez votre message...",
+      send: "Envoyer",
+      sending: "Envoi...",
+      cannedResponses: {
+        followUp: {
+          label: "Suivi requis",
+          content:
+            "Bonjour, j'ai remarqué qu'un suivi est nécessaire. Pouvez-vous donner plus de détails ?",
+        },
+        documentsReviewed: {
+          label: "Documents examinés",
+          content:
+            "J'ai examiné vos documents et tout semble correct. Dites-moi si vous avez des questions.",
+        },
+        appointmentReminder: {
+          label: "Rappel de rendez-vous",
+          content:
+            "Petit rappel pour votre prochain rendez-vous. Merci de confirmer votre disponibilité.",
+        },
+        thankYou: {
+          label: "Merci",
+          content:
+            "Merci d'avoir partagé ces informations. Je les examinerai et reviendrai vers vous bientôt.",
+        },
+      },
+      formatRelativeFallbacks: {
+        unknown: "inconnu",
+        recently: "récemment",
+      },
+      threadStartedTemplate: "Commencé {distance}",
+      noConversationSelected:
+        "Sélectionnez une conversation pour voir les messages",
+    },
   },
   dashboard: {
     title: "Tableau de bord",
@@ -1167,6 +1360,8 @@ export const fr: TranslationDictionary = {
           rerun: "Relancer l’appariement",
           start: "Lancer l’appariement",
         },
+        paymentRequiredToast:
+          "Ajoutez des crédits pour lancer la correspondance d'essais ou les évaluations.",
       },
       empty: {
         title: "Recherche de vos essais cliniques",
@@ -1348,6 +1543,8 @@ export const fr: TranslationDictionary = {
           "Recherche approfondie mise en file d'attente. Nous vous informerons lorsqu'elle sera terminée.",
         toastError:
           "Impossible de lancer la recherche approfondie. Veuillez réessayer.",
+        paymentRequiredToast:
+          "Ajoutez des crédits pour lancer une recherche approfondie.",
       },
       previousSearches: {
         title: "Recherches précédentes",
@@ -1558,6 +1755,10 @@ export const fr: TranslationDictionary = {
           emptyLoading: "Génération des suggestions IA...",
           emptyNoSuggestions:
             "Aucune suggestion disponible. Veuillez d’abord téléverser des documents médicaux.",
+          paymentRequiredToast:
+            "Ajoutez des crédits pour continuer à utiliser les suggestions de l'IA.",
+          paymentRequiredMessage:
+            "Vous avez besoin de crédits pour obtenir des suggestions de l'IA.",
         },
         toasts: {
           guidelineSelectedTemplate: "Sélectionné : {guideline}",
@@ -1690,6 +1891,7 @@ export const fr: TranslationDictionary = {
         queuedDescriptionTemplate:
           "{guideline} sera actualisée dans quelques minutes.",
         errorTitle: "Impossible de mettre le deuxième avis en file d’attente",
+        paymentRequired: "Ajoutez des crédits pour demander un deuxième avis.",
       },
       jobs: {
         title: "Derniers traitements de deuxième avis",

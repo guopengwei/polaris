@@ -38,51 +38,64 @@ export interface NavGroupData {
   items: NavItemUnion[];
 }
 
-export const navigationGroups: NavGroupData[] = [
-  {
-    id: "nav-a",
-    items: [
-      {
-        icon: GaugeIcon,
-        title: "Dashboard",
-        url: href("/admin"),
-      },
-      {
-        icon: UsersIcon,
-        title: "Users",
-        url: href("/admin/users"),
-      },
-      {
-        icon: StethoscopeIcon,
-        title: "Patients",
-        url: href("/admin/patients"),
-      },
-    ],
-  },
-  {
-    id: "nav-b",
-    title: "System Settings",
-    items: [
-      {
-        icon: UserCogIcon,
-        title: "Roles",
-        url: "/admin/roles",
-      },
-      {
-        icon: ShieldIcon,
-        title: "Permissions",
-        url: "/admin/permissions",
-      },
-      {
-        title: "Settings",
-        icon: SettingsIcon,
-        items: [
-          {
-            title: "Cache Management",
-            url: "/admin/cache",
-          },
-        ],
-      },
-    ],
-  },
-];
+export type AdminNavLabels = {
+  dashboard: string;
+  users: string;
+  patients: string;
+  systemSettings: string;
+  roles: string;
+  permissions: string;
+  settings: string;
+  cache: string;
+};
+
+export function buildNavigationGroups(labels: AdminNavLabels): NavGroupData[] {
+  return [
+    {
+      id: "nav-a",
+      items: [
+        {
+          icon: GaugeIcon,
+          title: labels.dashboard,
+          url: href("/admin"),
+        },
+        {
+          icon: UsersIcon,
+          title: labels.users,
+          url: href("/admin/users"),
+        },
+        {
+          icon: StethoscopeIcon,
+          title: labels.patients,
+          url: href("/admin/patients"),
+        },
+      ],
+    },
+    {
+      id: "nav-b",
+      title: labels.systemSettings,
+      items: [
+        {
+          icon: UserCogIcon,
+          title: labels.roles,
+          url: "/admin/roles",
+        },
+        {
+          icon: ShieldIcon,
+          title: labels.permissions,
+          url: "/admin/permissions",
+        },
+        {
+          title: labels.settings,
+          icon: SettingsIcon,
+          items: [
+            {
+              title: labels.cache,
+              url: "/admin/cache",
+            },
+          ],
+        },
+      ],
+    },
+  ];
+}

@@ -319,6 +319,195 @@ export const ms: TranslationDictionary = {
     accountSettings: "Tetapan Akaun",
     adminPanel: "Panel Pentadbir",
     logout: "Log keluar",
+    avatarAlt: "Avatar pengguna",
+  },
+  admin: {
+    nav: {
+      dashboard: "Papan Pemuka",
+      users: "Pengguna",
+      patients: "Pesakit",
+      systemSettings: "Tetapan Sistem",
+      roles: "Peranan",
+      permissions: "Kebenaran",
+      settings: "Tetapan",
+      cache: "Pengurusan Cache",
+    },
+    userMenu: {
+      accountSettings: "Tetapan Akaun",
+      logout: "Log keluar",
+      avatarAlt: "Avatar pengguna",
+    },
+    dashboard: {
+      metaTitle: "Papan Pemuka",
+      breadcrumb: "Papan Pemuka",
+      greetingTemplate: "👋 Hai, {name}",
+      description:
+        "Pantau operasi marketplace, kempen, eksport, dan pembayaran.",
+      metrics: {
+        totalCampaigns: {
+          title: "Jumlah kempen",
+          helper: "Program marketplace yang dipantau",
+        },
+        activeConsents: {
+          title: "Persetujuan aktif",
+          helper: "Kelulusan pesakit merentas kempen",
+        },
+        pendingExports: {
+          title: "Eksport tertunda",
+          helper: "Kerja dalam barisan atau sedang diproses",
+        },
+        pendingPayouts: {
+          title: "Bayaran tertunda",
+          helper: "Entri menunggu pemprosesan",
+        },
+      },
+      campaignManagement: {
+        title: "Pengurusan kempen",
+        description:
+          "Semak status, kesihatan persetujuan, dan jalankan bayaran mengikut kempen.",
+        headers: {
+          campaign: "Kempen",
+          reward: "Ganjaran",
+          consents: "Persetujuan",
+          pending: "Tertunda",
+          lastExport: "Eksport terakhir",
+          status: "Status",
+          actions: "Tindakan",
+        },
+        rewardTypeFallback: "kad hadiah",
+        consentsActive: "aktif",
+        consentsRevoked: "ditarik balik",
+        pendingExportsLabel: "Eksport",
+        pendingRewardsLabel: "Ganjaran",
+        lastExportEmpty: "Tiada eksport",
+        statusSelectLabel: "Pilih status kempen",
+        queuePayouts: {
+          idle: "Bariskan bayaran",
+          pending: "Membariskan…",
+        },
+      },
+      recentConsents: {
+        title: "Persetujuan terkini",
+        description: "Semak kelulusan pesakit dan jalankan eksport manual.",
+        headers: {
+          patient: "Pesakit",
+          campaign: "Kempen",
+          status: "Status",
+          updated: "Dikemas kini",
+          export: "Eksport",
+        },
+        statusActive: "Aktif",
+        statusRevoked: "Ditarik balik",
+        patientUnknown: "Tidak diketahui",
+        emailUnknown: "Tiada emel",
+        exportButtons: {
+          idle: "Minta eksport",
+          pending: "Meminta…",
+        },
+      },
+      audit: {
+        title: "Aktiviti audit",
+        description: "Peristiwa marketplace terkini",
+        realtime: "Masa nyata",
+        empty: "Belum ada rekod audit.",
+        actorSystem: "Sistem",
+        viewFullLog: "Lihat log penuh",
+      },
+      exportJobs: {
+        title: "Kerja eksport",
+        description: "Eksport kempen dalam barisan atau sedang diproses",
+        empty: "Tiada kerja eksport ditemui.",
+        requestedByTemplate: "Diminta oleh {name}",
+        created: "Dicipta",
+        completed: "Selesai",
+        notAvailable: "—",
+      },
+      paymentBatches: {
+        title: "Kumpulan bayaran",
+        description: "Penyerahan bayaran terkini",
+        empty: "Belum ada kumpulan bayaran dibuat.",
+        batchLabelTemplate: "Kumpulan {id}",
+        itemCountTemplate: "{count} item",
+        submitted: "Dihantar",
+        notes: "Nota",
+        noNotes: "—",
+      },
+      toasts: {
+        statusUpdated: "Status kempen dikemas kini",
+        statusUpdateFailed: "Gagal mengemas kini status",
+        payoutQueued: "Kumpulan bayaran dibariskan",
+        payoutQueueFailed: "Gagal membariskan bayaran",
+        exportRequested: "Permintaan eksport dihantar",
+        exportRequestFailed: "Gagal meminta eksport",
+      },
+    },
+  },
+  supportWorkspace: {
+    assistant: {
+      bannerTitle: "Perbualan Pembantu AI (Baca sahaja)",
+      bannerDescription:
+        "Anda sedang melihat sejarah perbualan pembantu pesakit. Pasukan sokongan tidak boleh menghantar mesej bagi pihak pesakit.",
+      cardTitle: "Pembantu AI",
+      cardDescription: "Lihat perbualan pesakit dengan pembantu AI.",
+      empty: "Pesakit belum memulakan sebarang perbualan pembantu.",
+      sidebarTitle: "Perbualan",
+      threadFallbackTitle: "Perbualan tanpa tajuk",
+      startedTemplate: "Bermula {distance} lalu",
+      selectThread: "Pilih perbualan untuk melihat mesej",
+      noMessages: "Tiada mesej dalam perbualan ini.",
+      readOnlyNote:
+        "Paparan baca sahaja. Pasukan sokongan tidak boleh menghantar mesej dalam thread ini.",
+    },
+    messages: {
+      noThreadTitle: "Thread mesej",
+      noThreadDescription:
+        "Belum ada thread dengan pesakit ini. Ia akan dibuat apabila anda menghantar mesej pertama.",
+      conversationTitleTemplate: "Perbualan dengan {name}",
+      unreadBadgeTemplate: "{count} belum dibaca",
+      emptyState: "Tiada mesej. Mulakan perbualan di bawah.",
+      senderLabels: {
+        patient: "Pesakit",
+        you: "Anda",
+      },
+      statusLabels: {
+        read: "Dibaca",
+        sent: "Dihantar",
+      },
+      selectThreadPrompt: "Pilih perbualan untuk melihat mesej",
+      quickRepliesLabel: "Balasan pantas:",
+      quickRepliesPlaceholder: "Pilih templat",
+      textareaPlaceholder: "Tulis mesej anda...",
+      send: "Hantar",
+      sending: "Menghantar...",
+      cannedResponses: {
+        followUp: {
+          label: "Perlu susulan",
+          content:
+            "Hai, ini memerlukan susulan. Boleh berikan lebih banyak maklumat?",
+        },
+        documentsReviewed: {
+          label: "Dokumen disemak",
+          content:
+            "Saya sudah semak dokumen anda dan semuanya baik. Beritahu jika ada soalan.",
+        },
+        appointmentReminder: {
+          label: "Peringatan janji temu",
+          content:
+            "Peringatan untuk janji temu anda yang akan datang. Sila sahkan kehadiran.",
+        },
+        thankYou: {
+          label: "Terima kasih",
+          content:
+            "Terima kasih berkongsi maklumat ini. Saya akan semak dan maklum semula segera.",
+        },
+      },
+      formatRelativeFallbacks: {
+        unknown: "tidak diketahui",
+        recently: "baru-baru ini",
+      },
+      threadStartedTemplate: "Bermula {distance} lalu",
+      noConversationSelected: "Pilih perbualan untuk melihat mesej",
+    },
   },
   dashboard: {
     title: "Papan Pemuka",
@@ -1092,6 +1281,8 @@ export const ms: TranslationDictionary = {
           rerun: "Jalankan semula padanan",
           start: "Mulakan padanan",
         },
+        paymentRequiredToast:
+          "Tambah kredit untuk menjalankan padanan percubaan atau penilaian.",
       },
       empty: {
         title: "Mencari Padanan Ujian Anda",
@@ -1366,6 +1557,10 @@ export const ms: TranslationDictionary = {
           emptyLoading: "Menjana cadangan AI...",
           emptyNoSuggestions:
             "Tiada cadangan tersedia. Sila muat naik dokumen perubatan terlebih dahulu.",
+          paymentRequiredToast:
+            "Tambah kredit untuk terus menggunakan cadangan AI.",
+          paymentRequiredMessage:
+            "Anda memerlukan kredit untuk mendapatkan cadangan AI.",
         },
         toasts: {
           guidelineSelectedTemplate: "Dipilih: {guideline}",
@@ -1494,6 +1689,7 @@ export const ms: TranslationDictionary = {
         queuedDescriptionTemplate:
           "{guideline} akan dikemas kini dalam beberapa minit.",
         errorTitle: "Tidak dapat meletakkan pendapat kedua dalam barisan",
+        paymentRequired: "Tambah kredit untuk meminta pendapat kedua.",
       },
       jobs: {
         title: "Kerja pendapat kedua terkini",
@@ -1572,6 +1768,7 @@ export const ms: TranslationDictionary = {
         toastSuccess:
           "Carian mendalam diletakkan dalam barisan. Kami akan memberitahu anda apabila selesai.",
         toastError: "Gagal memulakan carian mendalam. Sila cuba lagi.",
+        paymentRequiredToast: "Tambah kredit untuk memulakan carian mendalam.",
       },
       previousSearches: {
         title: "Carian Terdahulu",

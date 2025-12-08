@@ -1,3 +1,7 @@
+import { and, desc, eq } from "drizzle-orm";
+import { db } from "~/lib/database/db.server";
+import { guidelineJobs } from "~/lib/database/schema";
+import { ensureLatestSnapshot } from "./patient-context.server";
 import {
   PaymentRequiredError,
   processJobPayment,
@@ -56,6 +60,8 @@ type EnvWithGuidelineService = Env & {
   API_AUTH_TOKEN?: string;
 };
 
+type RecommendationJobRow = typeof guidelineJobs.$inferSelect;
+
 type GuidelineJobResponse = {
   jobId: string;
   queued: boolean;
@@ -70,6 +76,9 @@ type GuidelineRequestInit = {
   signal?: AbortSignal;
   searchParams?: URLSearchParams | Record<string, string | null | undefined>;
 };
+
+const DEFAULT_RECOMMENDATION_LIMIT = 5;
+const RECOMMENDATION_JOB_REUSE_WINDOW_MS = 2 * 60 * 1000; // Align with worker retry window
 
 export async function requestGuidelineRecommendations(
   env: EnvWithGuidelineService,
@@ -120,6 +129,57 @@ export async function scheduleGuidelineRecommendationJob(
     language?: string;
   },
 ): Promise<GuidelineJobWithPaymentResponse> {
+  // Ensure we have an up-to-date snapshot before charging credits
+  const snapshot = await ensureLatestSnapshot(db, input.patientId);
+  if (!snapshot) {
+    throw new Error(
+      "snapshot_missing: we couldn't find any processed documents for this patient",
+    );
+  }
+
+  const requestedLimit = input.limit ?? DEFAULT_RECOMMENDATION_LIMIT;
+  const requestedLanguage = input.language ?? "en";
+  const boundedRequestedLimit = Math.max(
+    1,
+    Math.min(requestedLimit, DEFAULT_RECOMMENDATION_LIMIT),
+  );
+
+  const existingJob = await findReusableRecommendationJob({
+    patientId: input.patientId,
+    contextHash: snapshot.inputHash,
+    requestedLimit: boundedRequestedLimit,
+    requestedLanguage,
+  });
+
+  if (existingJob) {
+    const isPending =
+      existingJob.status === "queued" || existingJob.status === "processing";
+    const isFresh =
+      Date.now() - existingJob.queuedAt.getTime() <
+      RECOMMENDATION_JOB_REUSE_WINDOW_MS;
+
+    if (existingJob.status === "completed" && existingJob.result) {
+      return {
+        jobId: existingJob.id,
+        queued: false,
+        cached: true,
+        contextHash: snapshot.inputHash,
+        result: existingJob.result,
+        paymentRecordId: null,
+      };
+    }
+
+    if (isPending && isFresh) {
+      return {
+        jobId: existingJob.id,
+        queued: false,
+        cached: false,
+        contextHash: snapshot.inputHash,
+        paymentRecordId: null,
+      };
+    }
+  }
+
   let paymentRecordId: string | null = null;
   try {
     const paymentResult = await processJobPayment(
@@ -146,8 +206,8 @@ export async function scheduleGuidelineRecommendationJob(
         method: "POST",
         body: {
           patientId: input.patientId,
-          limit: input.limit,
-          language: input.language,
+          limit: boundedRequestedLimit,
+          language: requestedLanguage,
         },
       },
     );
@@ -302,6 +362,60 @@ async function requestGuidelineWorker<T>(
     );
   }
   return (await response.json()) as T;
+}
+
+function safeParseJson<T>(value: string | null): T | null {
+  if (!value) return null;
+  try {
+    return JSON.parse(value) as T;
+  } catch {
+    return null;
+  }
+}
+
+async function findReusableRecommendationJob(input: {
+  patientId: string;
+  contextHash: string;
+  requestedLimit: number;
+  requestedLanguage: string;
+}): Promise<(RecommendationJobRow & { result?: unknown }) | null> {
+  const [job] = await db
+    .select()
+    .from(guidelineJobs)
+    .where(
+      and(
+        eq(guidelineJobs.patientId, input.patientId),
+        eq(guidelineJobs.contextHash, input.contextHash),
+        eq(guidelineJobs.type, "recommendation"),
+      ),
+    )
+    .orderBy(desc(guidelineJobs.queuedAt))
+    .limit(1);
+
+  if (!job) return null;
+
+  const payload = safeParseJson<{ limit?: number }>(job.payload);
+  const jobLimit = Math.max(
+    1,
+    Math.min(
+      payload?.limit ?? DEFAULT_RECOMMENDATION_LIMIT,
+      DEFAULT_RECOMMENDATION_LIMIT,
+    ),
+  );
+  const jobLanguage = job.language ?? "en";
+
+  // Only reuse if the payload matches the current request
+  if (
+    jobLimit !== input.requestedLimit ||
+    jobLanguage !== input.requestedLanguage
+  ) {
+    return null;
+  }
+
+  return {
+    ...job,
+    result: safeParseJson(job.result),
+  };
 }
 
 export type { GuidelineWorkerAnalysis, GuidelineRecommendationResponse };

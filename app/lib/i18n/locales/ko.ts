@@ -362,6 +362,194 @@ export const ko: TranslationDictionary = {
     accountSettings: "계정 설정",
     adminPanel: "관리자 패널",
     logout: "로그아웃",
+    avatarAlt: "사용자 아바타",
+  },
+  admin: {
+    nav: {
+      dashboard: "대시보드",
+      users: "사용자",
+      patients: "환자",
+      systemSettings: "시스템 설정",
+      roles: "역할",
+      permissions: "권한",
+      settings: "설정",
+      cache: "캐시 관리",
+    },
+    userMenu: {
+      accountSettings: "계정 설정",
+      logout: "로그아웃",
+      avatarAlt: "사용자 아바타",
+    },
+    dashboard: {
+      metaTitle: "대시보드",
+      breadcrumb: "대시보드",
+      greetingTemplate: "👋 안녕하세요, {name}",
+      description:
+        "마켓플레이스 운영, 캠페인, 내보내기, 지급을 모니터링합니다.",
+      metrics: {
+        totalCampaigns: {
+          title: "전체 캠페인",
+          helper: "추적 중인 마켓플레이스 프로그램",
+        },
+        activeConsents: {
+          title: "활성 동의",
+          helper: "캠페인 전반의 환자 동의",
+        },
+        pendingExports: {
+          title: "대기 중인 내보내기",
+          helper: "대기 또는 처리 중인 작업",
+        },
+        pendingPayouts: {
+          title: "대기 중인 지급",
+          helper: "처리 대기 중인 항목",
+        },
+      },
+      campaignManagement: {
+        title: "캠페인 관리",
+        description: "상태, 동의 현황을 확인하고 캠페인별 지급을 실행하세요.",
+        headers: {
+          campaign: "캠페인",
+          reward: "리워드",
+          consents: "동의",
+          pending: "대기",
+          lastExport: "마지막 내보내기",
+          status: "상태",
+          actions: "작업",
+        },
+        rewardTypeFallback: "기프트 카드",
+        consentsActive: "활성",
+        consentsRevoked: "철회",
+        pendingExportsLabel: "내보내기",
+        pendingRewardsLabel: "리워드",
+        lastExportEmpty: "내보내기 없음",
+        statusSelectLabel: "캠페인 상태 선택",
+        queuePayouts: {
+          idle: "지급 대기열 추가",
+          pending: "대기열 추가 중…",
+        },
+      },
+      recentConsents: {
+        title: "최근 동의",
+        description: "환자 동의를 확인하고 수동 내보내기를 실행합니다.",
+        headers: {
+          patient: "환자",
+          campaign: "캠페인",
+          status: "상태",
+          updated: "업데이트",
+          export: "내보내기",
+        },
+        statusActive: "활성",
+        statusRevoked: "철회",
+        patientUnknown: "알 수 없음",
+        emailUnknown: "이메일 없음",
+        exportButtons: {
+          idle: "내보내기 요청",
+          pending: "요청 중…",
+        },
+      },
+      audit: {
+        title: "감사 활동",
+        description: "최신 마켓플레이스 이벤트",
+        realtime: "실시간",
+        empty: "아직 감사 기록이 없습니다.",
+        actorSystem: "시스템",
+        viewFullLog: "전체 감사 로그 보기",
+      },
+      exportJobs: {
+        title: "내보내기 작업",
+        description: "대기열 또는 처리 중인 캠페인 내보내기",
+        empty: "내보내기 작업이 없습니다.",
+        requestedByTemplate: "{name} 요청",
+        created: "생성",
+        completed: "완료",
+        notAvailable: "—",
+      },
+      paymentBatches: {
+        title: "지급 배치",
+        description: "최근 지급 제출 내역",
+        empty: "지급 배치가 아직 없습니다.",
+        batchLabelTemplate: "배치 {id}",
+        itemCountTemplate: "{count}건",
+        submitted: "제출",
+        notes: "메모",
+        noNotes: "—",
+      },
+      toasts: {
+        statusUpdated: "캠페인 상태가 업데이트되었습니다",
+        statusUpdateFailed: "상태를 업데이트할 수 없습니다",
+        payoutQueued: "지급 배치가 대기열에 추가되었습니다",
+        payoutQueueFailed: "지급 대기열 추가에 실패했습니다",
+        exportRequested: "내보내기 요청을 제출했습니다",
+        exportRequestFailed: "내보내기 요청에 실패했습니다",
+      },
+    },
+  },
+  supportWorkspace: {
+    assistant: {
+      bannerTitle: "AI 어시스턴트 대화(읽기 전용)",
+      bannerDescription:
+        "환자의 어시스턴트 대화 기록을 보고 있습니다. 지원 팀은 대신 메시지를 보낼 수 없습니다.",
+      cardTitle: "AI 어시스턴트",
+      cardDescription: "환자의 AI 어시스턴트 대화를 확인하세요.",
+      empty: "환자가 아직 어시스턴트 대화를 시작하지 않았습니다.",
+      sidebarTitle: "대화",
+      threadFallbackTitle: "제목 없는 대화",
+      startedTemplate: "{distance} 시작",
+      selectThread: "메시지를 보려면 대화를 선택하세요",
+      noMessages: "이 대화에는 메시지가 없습니다.",
+      readOnlyNote:
+        "읽기 전용 보기입니다. 지원 팀은 이 스레드에 메시지를 보낼 수 없습니다.",
+    },
+    messages: {
+      noThreadTitle: "메시지 스레드",
+      noThreadDescription:
+        "이 환자와의 스레드가 아직 없습니다. 첫 메시지를 보내면 생성됩니다.",
+      conversationTitleTemplate: "{name}와의 대화",
+      unreadBadgeTemplate: "{count}건 읽지 않음",
+      emptyState: "메시지가 없습니다. 아래에서 대화를 시작하세요.",
+      senderLabels: {
+        patient: "환자",
+        you: "나",
+      },
+      statusLabels: {
+        read: "읽음",
+        sent: "전송됨",
+      },
+      selectThreadPrompt: "메시지를 보려면 대화를 선택하세요",
+      quickRepliesLabel: "빠른 답장:",
+      quickRepliesPlaceholder: "템플릿 선택",
+      textareaPlaceholder: "메시지를 입력하세요...",
+      send: "보내기",
+      sending: "전송 중...",
+      cannedResponses: {
+        followUp: {
+          label: "추가 확인 필요",
+          content:
+            "안녕하세요, 추가 확인이 필요한 것 같습니다. 자세한 내용을 알려주실 수 있나요?",
+        },
+        documentsReviewed: {
+          label: "문서 검토 완료",
+          content:
+            "문서를 검토했고 이상 없습니다. 궁금한 점이 있으면 알려주세요.",
+        },
+        appointmentReminder: {
+          label: "예약 알림",
+          content:
+            "다가오는 예약에 대한 알림입니다. 참석 가능 여부를 알려주세요.",
+        },
+        thankYou: {
+          label: "감사합니다",
+          content:
+            "정보를 공유해주셔서 감사합니다. 확인 후 곧 답변드리겠습니다.",
+        },
+      },
+      formatRelativeFallbacks: {
+        unknown: "알 수 없음",
+        recently: "최근",
+      },
+      threadStartedTemplate: "{distance} 시작",
+      noConversationSelected: "메시지를 보려면 대화를 선택하세요",
+    },
   },
   dashboard: {
     title: "대시보드",
@@ -1110,6 +1298,8 @@ export const ko: TranslationDictionary = {
           rerun: "매칭 다시 실행",
           start: "매칭 시작",
         },
+        paymentRequiredToast:
+          "임상시험 매칭 또는 평가를 실행하려면 크레딧을 추가하세요.",
       },
       empty: {
         title: "임상 시험 찾는 중",
@@ -1386,6 +1576,9 @@ export const ko: TranslationDictionary = {
           emptyLoading: "AI 추천을 생성하는 중...",
           emptyNoSuggestions:
             "추천 항목이 없습니다. 먼저 의료 문서를 업로드해 주세요.",
+          paymentRequiredToast:
+            "AI 제안을 계속 사용하려면 크레딧을 추가하세요.",
+          paymentRequiredMessage: "AI 제안을 받으려면 크레딧이 필요합니다.",
         },
         toasts: {
           guidelineSelectedTemplate: "선택됨: {guideline}",
@@ -1508,6 +1701,7 @@ export const ko: TranslationDictionary = {
         queuedDescriptionTemplate:
           "{guideline} 결과가 수 분 내에 업데이트됩니다.",
         errorTitle: "2차 소견을 대기열에 추가하지 못했습니다",
+        paymentRequired: "2차 소견을 요청하려면 크레딧을 추가하세요.",
       },
       jobs: {
         title: "최근 2차 소견 작업",
@@ -1582,6 +1776,7 @@ export const ko: TranslationDictionary = {
         toastSuccess:
           "심층 검색이 대기열에 추가되었습니다. 완료되면 알려드리겠습니다.",
         toastError: "심층 검색을 시작할 수 없습니다. 다시 시도해 주세요.",
+        paymentRequiredToast: "심층 검색을 시작하려면 크레딧을 추가하세요.",
       },
       previousSearches: {
         title: "이전 검색 기록",

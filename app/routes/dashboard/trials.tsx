@@ -677,6 +677,15 @@ export default function TrialsRoute({
     ? getRunsFromCredits(paymentData.freeTrialRemaining)
     : 0;
 
+  useEffect(() => {
+    if (!paymentRequired) return;
+    setShowPurchaseDialog(true);
+    toast.error(
+      t?.matching?.paymentRequiredToast ??
+        "Add credits to run trial matching or assessments.",
+    );
+  }, [paymentRequired, t?.matching?.paymentRequiredToast]);
+
   const isJobRunning = job?.status === "queued" || job?.status === "processing";
   const showJobProgress =
     job?.status === "queued" ||

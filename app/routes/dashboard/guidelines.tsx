@@ -89,6 +89,13 @@ type ActionData =
     }
   | {
       success: false;
+      intent: "get-suggestions";
+      error: "payment_required";
+      creditBalance: number;
+      freeTrialRemaining: number;
+    }
+  | {
+      success: false;
       intent?: string;
       error: string;
     }
@@ -214,6 +221,18 @@ export async function action({
           jobId: scheduled.jobId,
         });
       } catch (_error) {
+        if (_error instanceof PaymentRequiredError) {
+          return data<ActionData>(
+            {
+              success: false,
+              intent: "get-suggestions",
+              error: "payment_required",
+              creditBalance: _error.creditBalance,
+              freeTrialRemaining: _error.freeTrialRemaining,
+            },
+            { status: 402 },
+          );
+        }
         const message =
           _error instanceof Error ? _error.message : "unknown_error";
         const isSnapshotError =
@@ -375,7 +394,22 @@ export default function GuidelinesPage() {
     latestRecommendationJob,
   );
 
+  const suggestionsPaymentRequired =
+    suggestionsFetcher.data?.success === false &&
+    suggestionsFetcher.data.intent === "get-suggestions" &&
+    suggestionsFetcher.data.error === "payment_required";
+
   useEffect(() => {
+    if (suggestionsPaymentRequired) {
+      setShowSuggestionsDialog(false);
+      setShowPurchaseDialog(true);
+      toast.error(
+        selection?.dialog?.paymentRequiredToast ??
+          "Add credits to continue using AI suggestions.",
+      );
+      return;
+    }
+
     const suggestionsData = suggestionsFetcher.data;
     const analysisData = analysisFetcher.data;
     const jobId =
@@ -389,7 +423,13 @@ export default function GuidelinesPage() {
     if (jobId) {
       notifyJobQueued(jobId);
     }
-  }, [analysisFetcher.data, notifyJobQueued, suggestionsFetcher.data]);
+  }, [
+    analysisFetcher.data,
+    notifyJobQueued,
+    selection?.dialog?.paymentRequiredToast,
+    suggestionsFetcher.data,
+    suggestionsPaymentRequired,
+  ]);
 
   useEffect(() => {
     if (pendingJobs.length === 0) return;
@@ -429,11 +469,21 @@ export default function GuidelinesPage() {
       ? directRecommendations
       : jobRecommendations;
 
-  const suggestionError =
-    suggestionsFetcher.data?.success === false &&
-    suggestionsFetcher.data.intent === "get-suggestions"
-      ? suggestionsFetcher.data.error
-      : null;
+  const suggestionError = (() => {
+    if (suggestionsPaymentRequired) {
+      return (
+        selection?.dialog?.paymentRequiredMessage ??
+        "You need credits to get AI suggestions."
+      );
+    }
+    if (
+      suggestionsFetcher.data?.success === false &&
+      suggestionsFetcher.data.intent === "get-suggestions"
+    ) {
+      return suggestionsFetcher.data.error;
+    }
+    return null;
+  })();
 
   const isLoadingSuggestions = suggestionsFetcher.state !== "idle";
   const isSelectingGuideline = selectionFetcher.state !== "idle";

@@ -23,6 +23,7 @@ const deepSearchAr = {
     },
     toastSuccess: "تم وضع البحث المتعمّق في قائمة الانتظار. سنبلغك عند اكتماله.",
     toastError: "تعذّر بدء البحث المتعمّق. حاول مرة أخرى.",
+    paymentRequiredToast: "أضف أرصدة لبدء بحث متعمّق.",
   },
   previousSearches: {
     title: "عمليات البحث السابقة",
@@ -412,6 +413,190 @@ export const ar: TranslationDictionary = {
     accountSettings: "إعدادات الحساب",
     adminPanel: "لوحة الإدارة",
     logout: "تسجيل الخروج",
+    avatarAlt: "صورة المستخدم",
+  },
+  admin: {
+    nav: {
+      dashboard: "لوحة التحكم",
+      users: "المستخدمون",
+      patients: "المرضى",
+      systemSettings: "إعدادات النظام",
+      roles: "الأدوار",
+      permissions: "الصلاحيات",
+      settings: "الإعدادات",
+      cache: "إدارة الذاكرة المؤقتة",
+    },
+    userMenu: {
+      accountSettings: "إعدادات الحساب",
+      logout: "تسجيل الخروج",
+      avatarAlt: "صورة المستخدم",
+    },
+    dashboard: {
+      metaTitle: "لوحة التحكم",
+      breadcrumb: "لوحة التحكم",
+      greetingTemplate: "👋 أهلاً، {name}",
+      description: "راقب عمليات السوق، الحملات، التصدير والمدفوعات.",
+      metrics: {
+        totalCampaigns: {
+          title: "إجمالي الحملات",
+          helper: "برامج السوق التي تتم متابعتها",
+        },
+        activeConsents: {
+          title: "الموافقات النشطة",
+          helper: "موافقات المرضى عبر الحملات",
+        },
+        pendingExports: {
+          title: "تصدير قيد الانتظار",
+          helper: "مهام في الطابور أو قيد المعالجة",
+        },
+        pendingPayouts: {
+          title: "مدفوعات قيد الانتظار",
+          helper: "سجلات بانتظار المعالجة",
+        },
+      },
+      campaignManagement: {
+        title: "إدارة الحملات",
+        description: "راجع الحالة وصحة الموافقات وشغّل المدفوعات لكل حملة.",
+        headers: {
+          campaign: "الحملة",
+          reward: "المكافأة",
+          consents: "الموافقات",
+          pending: "قيد الانتظار",
+          lastExport: "آخر تصدير",
+          status: "الحالة",
+          actions: "إجراءات",
+        },
+        rewardTypeFallback: "بطاقة هدية",
+        consentsActive: "نشطة",
+        consentsRevoked: "تم إلغاؤها",
+        pendingExportsLabel: "تصدير",
+        pendingRewardsLabel: "مكافآت",
+        lastExportEmpty: "لا يوجد تصدير",
+        statusSelectLabel: "اختر حالة الحملة",
+        queuePayouts: {
+          idle: "إدراج المدفوعات في الطابور",
+          pending: "يتم الإدراج…",
+        },
+      },
+      recentConsents: {
+        title: "الموافقات الأخيرة",
+        description: "راجع موافقات المرضى وشغّل التصدير اليدوي.",
+        headers: {
+          patient: "المريض",
+          campaign: "الحملة",
+          status: "الحالة",
+          updated: "تم التحديث",
+          export: "تصدير",
+        },
+        statusActive: "نشطة",
+        statusRevoked: "تم إلغاؤها",
+        patientUnknown: "غير معروف",
+        emailUnknown: "لا يوجد بريد",
+        exportButtons: {
+          idle: "طلب تصدير",
+          pending: "يتم الطلب…",
+        },
+      },
+      audit: {
+        title: "نشاط التدقيق",
+        description: "أحدث أحداث السوق",
+        realtime: "في الوقت الفعلي",
+        empty: "لا توجد سجلات تدقيق بعد.",
+        actorSystem: "النظام",
+        viewFullLog: "عرض سجل التدقيق كاملًا",
+      },
+      exportJobs: {
+        title: "مهام التصدير",
+        description: "تصدير الحملات في الطابور أو قيد المعالجة",
+        empty: "لا توجد مهام تصدير.",
+        requestedByTemplate: "طُلب بواسطة {name}",
+        created: "تم الإنشاء",
+        completed: "تم الإكمال",
+        notAvailable: "—",
+      },
+      paymentBatches: {
+        title: "دفعات المدفوعات",
+        description: "إرسالات المدفوعات الأخيرة",
+        empty: "لا توجد دفعات مدفوعات بعد.",
+        batchLabelTemplate: "دفعة {id}",
+        itemCountTemplate: "{count} عناصر",
+        submitted: "تم الإرسال",
+        notes: "ملاحظات",
+        noNotes: "—",
+      },
+      toasts: {
+        statusUpdated: "تم تحديث حالة الحملة",
+        statusUpdateFailed: "تعذر تحديث الحالة",
+        payoutQueued: "تم إدراج دفعة المدفوعات في الطابور",
+        payoutQueueFailed: "تعذر إدراج المدفوعات في الطابور",
+        exportRequested: "تم إرسال طلب التصدير",
+        exportRequestFailed: "تعذر طلب التصدير",
+      },
+    },
+  },
+  supportWorkspace: {
+    assistant: {
+      bannerTitle: "محادثات المساعد الذكي (قراءة فقط)",
+      bannerDescription:
+        "أنت تعرض سجل محادثات المريض مع المساعد. لا يمكن لفريق الدعم الإرسال نيابة عن المريض.",
+      cardTitle: "المساعد الذكي",
+      cardDescription: "اطلع على محادثات المريض مع المساعد.",
+      empty: "لم يبدأ المريض أي محادثات مع المساعد بعد.",
+      sidebarTitle: "المحادثات",
+      threadFallbackTitle: "محادثة بلا عنوان",
+      startedTemplate: "بدأت قبل {distance}",
+      selectThread: "اختر محادثة لعرض الرسائل",
+      noMessages: "لا توجد رسائل في هذه المحادثة.",
+      readOnlyNote:
+        "عرض للقراءة فقط. لا يمكن لفريق الدعم الإرسال في هذا المسار.",
+    },
+    messages: {
+      noThreadTitle: "مسار الرسائل",
+      noThreadDescription:
+        "لا يوجد مسار مع هذا المريض بعد. سيتم إنشاؤه عند إرسال أول رسالة.",
+      conversationTitleTemplate: "محادثة مع {name}",
+      unreadBadgeTemplate: "{count} غير مقروءة",
+      emptyState: "لا توجد رسائل. ابدأ المحادثة أدناه.",
+      senderLabels: {
+        patient: "المريض",
+        you: "أنت",
+      },
+      statusLabels: {
+        read: "مقروءة",
+        sent: "مُرسلة",
+      },
+      selectThreadPrompt: "اختر محادثة لعرض الرسائل",
+      quickRepliesLabel: "ردود سريعة:",
+      quickRepliesPlaceholder: "اختر القالب",
+      textareaPlaceholder: "اكتب رسالتك...",
+      send: "إرسال",
+      sending: "جارٍ الإرسال...",
+      cannedResponses: {
+        followUp: {
+          label: "بحاجة لمتابعة",
+          content:
+            "مرحبًا، يبدو أن هذا يحتاج متابعة. هل يمكنك تزويدنا بمزيد من التفاصيل؟",
+        },
+        documentsReviewed: {
+          label: "تمت مراجعة المستندات",
+          content: "لقد راجعت مستنداتك وكل شيء جيد. أخبرني إن كانت لديك أسئلة.",
+        },
+        appointmentReminder: {
+          label: "تذكير بالمواعيد",
+          content: "تذكير بموعدك القادم. يرجى تأكيد الحضور.",
+        },
+        thankYou: {
+          label: "شكرًا لك",
+          content: "شكرًا لمشاركة هذه المعلومات. سأراجعها وأعود إليك قريبًا.",
+        },
+      },
+      formatRelativeFallbacks: {
+        unknown: "غير معروف",
+        recently: "مؤخرًا",
+      },
+      threadStartedTemplate: "بدأت قبل {distance}",
+      noConversationSelected: "اختر محادثة لعرض الرسائل",
+    },
   },
   dashboard: {
     title: "لوحة التحكم",
@@ -1139,6 +1324,7 @@ export const ar: TranslationDictionary = {
           rerun: "إعادة تشغيل المطابقة",
           start: "ابدأ المطابقة",
         },
+        paymentRequiredToast: "أضف أرصدة لتشغيل مطابقة التجارب أو التقييمات.",
       },
       empty: {
         title: "نجِد التجارب المناسبة لحالتك",
@@ -1387,6 +1573,10 @@ export const ar: TranslationDictionary = {
           emptyLoading: "جارٍ إنشاء اقتراحات الذكاء الاصطناعي...",
           emptyNoSuggestions:
             "لا توجد اقتراحات متاحة. يرجى رفع مستندات طبية أولاً.",
+          paymentRequiredToast:
+            "أضف أرصدة لمتابعة استخدام اقتراحات الذكاء الاصطناعي.",
+          paymentRequiredMessage:
+            "تحتاج إلى أرصدة للحصول على اقتراحات الذكاء الاصطناعي.",
         },
         toasts: {
           guidelineSelectedTemplate: "تم الاختيار: {guideline}",
@@ -1508,6 +1698,7 @@ export const ar: TranslationDictionary = {
         queuedTitle: "تم طلب رأي ثانٍ",
         queuedDescriptionTemplate: "سيتم تحديث {guideline} خلال بضع دقائق.",
         errorTitle: "تعذر وضع الرأي الثاني في قائمة الانتظار",
+        paymentRequired: "أضف أرصدة لطلب رأي ثانٍ.",
       },
       jobs: {
         title: "طلبات الرأي الثاني الأخيرة",
