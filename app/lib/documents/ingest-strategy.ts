@@ -2,6 +2,8 @@ const RAW_SUPPORTED_MIME_TYPES = [
   "application/pdf",
   "image/jpeg",
   "image/png",
+  "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+  "application/msword",
 ] as const;
 
 export const SUPPORTED_DOCUMENT_MIME_TYPES = RAW_SUPPORTED_MIME_TYPES;
@@ -23,7 +25,12 @@ export function resolveGeminiIngestStrategy(
   contentType: string,
 ): GeminiIngestStrategy | null {
   const normalised = normaliseContentType(contentType);
-  if (normalised === "application/pdf") {
+  if (
+    normalised === "application/pdf" ||
+    normalised ===
+      "application/vnd.openxmlformats-officedocument.wordprocessingml.document" ||
+    normalised === "application/msword"
+  ) {
     return "gemini_pdf";
   }
   if (normalised === "image/jpeg" || normalised === "image/png") {

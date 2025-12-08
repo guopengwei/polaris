@@ -38,3 +38,24 @@ API_AUTH_TOKEN="replace-with-api-auth-token"
 
 # API key for Resend email service (https://resend.com/api-keys).
 RESEND_API_KEY="replace-with-resend-api-key"
+
+# API key for the remote PDF/Word OCR service (sent as X-API-Key).
+OPENAI_OCR_API_KEY="replace-with-remote-ocr-api-key"
+
+# Fallback API key for the OpenAI-compatible Gemini endpoint.
+OPENAI_API_KEY="replace-with-openai-api-key"
+
+# Stripe secret API key (starts with sk_test_ or sk_live_).
+STRIPE_SECRET_KEY="replace-with-stripe-secret-key"
+
+# Stripe webhook signing secret (starts with whsec_).
+STRIPE_WEBHOOK_SECRET="replace-with-stripe-webhook-secret"
+
+# API key for Kaopu OpenAI-compatible endpoints (medgemma/hunyuanocr).
+KAOPU_API_KEY="replace-with-kaopu-api-key"
+
+# Optional HTTP endpoint for remote PDF OCR when OffscreenCanvas is unavailable.
+OPENAI_OCR_ENDPOINT="https://replace-with-remote-ocr-endpoint"
+
+# Base URL for Kaopu OpenAI-compatible endpoints (medgemma/hunyuanocr).
+KAOPU_BASE_URL="http://157.148.21.100:9000/v1"

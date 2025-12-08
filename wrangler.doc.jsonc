@@ -54,6 +54,7 @@
     "GENAI_PROVIDER_MODE": "auto",
     "OPENAI_BASE_URL": "https://openrouter.ai/api/v1",
     "OPENAI_MODEL": "gemini-2.5-flash",
-    "OPENAI_OCR_ENDPOINT": "https://ocr-raw-text-pvuavmwbpf.cn-shanghai.fcapp.run"
+    "OPENAI_OCR_ENDPOINT": "https://ocr-raw-text-pvuavmwbpf.cn-shanghai.fcapp.run",
+    "KAOPU_BASE_URL": "http://157.148.21.100:9000/v1"
   }
 }

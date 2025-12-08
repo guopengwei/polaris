@@ -1,8 +1,10 @@
 import type { GoogleGenAI } from "@google/genai";
+import { DEFAULT_KAOPU_MEDGEMMA_MODEL } from "@workers/lib/kaopu/client";
 import type { WorkerLogger } from "@workers/shared/logger";
 import type { RateLimiter } from "@workers/shared/rate-limit";
 import { and, eq, notInArray } from "drizzle-orm";
 import type { DrizzleD1Database } from "drizzle-orm/d1";
+import type OpenAI from "openai";
 import type * as schema from "~/lib/database/schema";
 import { clinicalTrialMatches } from "~/lib/database/schema";
 import { parseGeminiJson } from "~/lib/gemini/parse-json";
@@ -11,6 +13,8 @@ import { getLanguageName } from "~/lib/i18n/language-names";
 import { clampTrialAssessmentLimit } from "~/lib/services/trial-matching/constants";
 
 const SEARCH_MODEL = "gemini-2.5-flash";
+const MEDGEMMA_MODEL = DEFAULT_KAOPU_MEDGEMMA_MODEL;
+const MEDGEMMA_MAX_OUTPUT = 8000;
 const DEFAULT_CONTEXT_HASH = "unknown";
 const MAX_STORED_TRIALS = 40;
 const MAX_CONTEXT_CHARS = 50_000;
@@ -170,6 +174,9 @@ export class TrialMatcherEngine {
     private readonly db: DrizzleD1Database<typeof schema>,
     private readonly logger: WorkerLogger,
     private readonly globalRateLimiter?: RateLimiter,
+    private readonly kaopuClient?: OpenAI,
+    private readonly openAiClient?: OpenAI,
+    private readonly openAiModel?: string,
   ) {}
 
   private truncateWithWarning(
@@ -479,17 +486,11 @@ Return ONLY a JSON object with:
 }`;
 
     try {
-      const response = await this.client.models.generateContent({
-        model: SEARCH_MODEL,
-        contents: [{ role: "user", parts: [{ text: prompt }] }],
-        config: {
-          temperature: 0.1,
-          maxOutputTokens: 64000,
-          responseMimeType: "application/json",
-        },
+      const raw = await this.callModelWithFallback(prompt, {
+        temperature: 0.1,
+        maxTokens: 64000,
+        responseMimeType: "application/json",
       });
-
-      const raw = getResponseText(response);
       const parsed = parseGeminiJson<Partial<TrialSearchTerms>>(raw);
       this.logger.info("Extracted trial search terms", {
         condition: parsed?.condition,
@@ -918,17 +919,11 @@ Return ONLY a JSON object:
 }`;
 
     try {
-      const response = await this.client.models.generateContent({
-        model: SEARCH_MODEL,
-        contents: [{ role: "user", parts: [{ text: prompt }] }],
-        config: {
-          temperature: 0.3,
-          maxOutputTokens: 64000,
-          responseMimeType: "application/json",
-        },
+      const raw = await this.callModelWithFallback(prompt, {
+        temperature: 0.3,
+        maxTokens: 64000,
+        responseMimeType: "application/json",
       });
-
-      const raw = getResponseText(response);
       type AssessmentResponse = Partial<TrialAssessment> & {
         matchedCriteria?: string[];
         missingInformation?: string[];
@@ -1035,17 +1030,11 @@ Return ONLY a JSON object:
         "\n\nReturn ONLY a JSON array. Each entry must include trialKey, nctId, decision, rationale, matched_criteria, and missing_information.";
 
       try {
-        const response = await this.client.models.generateContent({
-          model: SEARCH_MODEL,
-          contents: [{ role: "user", parts: [{ text: prompt }] }],
-          config: {
-            temperature: 0.3,
-            maxOutputTokens: 64000,
-            responseMimeType: "application/json",
-          },
+        const raw = await this.callModelWithFallback(prompt, {
+          temperature: 0.3,
+          maxTokens: 64000,
+          responseMimeType: "application/json",
         });
-
-        const raw = getResponseText(response);
         const parsed = parseGeminiJson<
           BatchAssessmentResponseItem | BatchAssessmentResponseItem[]
         >(raw);
@@ -1665,4 +1654,102 @@ Return ONLY a JSON object:
     if (!statusKey) return false;
     return RECRUITING_STATUS_SET.has(statusKey);
   }
+
+  private async callModelWithFallback(
+    prompt: string,
+    config: {
+      temperature: number;
+      maxTokens: number;
+      responseMimeType?: string;
+    },
+  ): Promise<string> {
+    // 1) Try Kaopu/medgemma
+    if (this.kaopuClient) {
+      try {
+        const response = await this.kaopuClient.chat.completions.create({
+          model: MEDGEMMA_MODEL,
+          messages: [{ role: "user", content: prompt }],
+          temperature: config.temperature,
+          max_tokens: Math.min(config.maxTokens, MEDGEMMA_MAX_OUTPUT),
+        });
+        const text = extractKaopuText(response);
+        if (text) {
+          return text;
+        }
+        this.logger.warn("Kaopu response empty, falling back to Gemini");
+      } catch (error) {
+        this.logger.warn(
+          "Kaopu medgemma request failed, using Gemini fallback",
+          {
+            error: error instanceof Error ? error.message : String(error),
+          },
+        );
+      }
+    }
+
+    // 2) Gemini via GoogleGenAI
+    try {
+      const response = await this.client.models.generateContent({
+        model: SEARCH_MODEL,
+        contents: [{ role: "user", parts: [{ text: prompt }] }],
+        config: {
+          temperature: config.temperature,
+          maxOutputTokens: config.maxTokens,
+          ...(config.responseMimeType
+            ? { responseMimeType: config.responseMimeType }
+            : {}),
+        },
+      });
+      const raw = getResponseText(response);
+      if (raw && raw.trim().length > 0) {
+        return raw;
+      }
+    } catch (error) {
+      this.logger.warn(
+        "Gemini (GenAI) request failed, using OpenRouter fallback",
+        {
+          error: error instanceof Error ? error.message : String(error),
+        },
+      );
+    }
+
+    // 3) OpenAI-compatible (OpenRouter) fallback
+    if (this.openAiClient) {
+      const response = await this.openAiClient.chat.completions.create({
+        model: this.openAiModel ?? "gemini-2.5-flash",
+        messages: [{ role: "user", content: prompt }],
+        temperature: config.temperature,
+        max_tokens: Math.min(config.maxTokens, 8000),
+      });
+      const text = extractKaopuText(response);
+      if (text && text.trim().length > 0) {
+        return text;
+      }
+    }
+
+    throw new Error("LLM response was empty");
+  }
+}
+
+function extractKaopuText(
+  response: OpenAI.Chat.Completions.ChatCompletion,
+): string | null {
+  const choice = response.choices?.[0];
+  const content = choice?.message?.content as unknown;
+  if (typeof content === "string") return content.trim() || null;
+  if (Array.isArray(content)) {
+    const text = (content as Array<unknown>)
+      .map((part: unknown) => {
+        if (typeof part === "string") return part;
+        if (part && typeof part === "object" && "text" in part) {
+          const value = (part as { text?: unknown }).text;
+          return typeof value === "string" ? value : "";
+        }
+        return "";
+      })
+      .join("")
+      .trim();
+    return text || null;
+  }
+  return null;
 }

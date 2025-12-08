@@ -83,7 +83,12 @@ async function createGeminiAdapter(
 ): Promise<GeminiAdapter> {
   const cache = await getCachedLlm(env);
   const breaker = getCircuitBreaker(env);
-  return new GeminiAdapter({ env, cache, breaker, logger });
+  return new GeminiAdapter({
+    env,
+    cache,
+    breaker,
+    logger,
+  });
 }
 
 const router = new Router<AiWorkerEnv>();

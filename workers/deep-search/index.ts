@@ -11,6 +11,7 @@ import {
   type DeepSearchQueueMessage,
 } from "@workers/shared/queues";
 import { and, eq } from "drizzle-orm";
+import OpenAI from "openai";
 import {
   clampDeepSearchRounds,
   DEEP_SEARCH_FINAL_REPORT_MODEL,
@@ -433,12 +434,32 @@ function resolveRoundIntent(roundNumber: number): RoundIntent {
   return ROUND_SEQUENCE[roundNumber - 1] ?? "validation";
 }
 
-function createGeminiClient(env: DeepSearchWorkerEnv): GoogleGenAI {
+function createGeminiClient(env: DeepSearchWorkerEnv): {
+  google: GoogleGenAI;
+  kaopu?: OpenAI;
+  openAi?: OpenAI;
+  openAiModel?: string;
+} {
   const apiKey = env.GEMINI_API_KEY;
   if (!apiKey) {
     throw new Error("GEMINI_API_KEY is not configured for deep search worker");
   }
-  return new GoogleGenAI({ apiKey });
+  const google = new GoogleGenAI({ apiKey });
+  const kaopuApiKey = env.KAOPU_API_KEY;
+  const kaopuBase =
+    env.KAOPU_BASE_URL?.trim() || "http://157.148.21.100:9000/v1";
+  const kaopu = kaopuApiKey
+    ? new OpenAI({ apiKey: kaopuApiKey, baseURL: kaopuBase })
+    : undefined;
+  const openAiApiKey = env.OPENAI_API_KEY;
+  const openAiBase =
+    env.OPENAI_BASE_URL?.trim() || "https://openrouter.ai/api/v1";
+  const openAiModel = env.OPENAI_MODEL?.trim() || "gemini-2.5-flash";
+  const openAi =
+    openAiApiKey && openAiApiKey.length > 0
+      ? new OpenAI({ apiKey: openAiApiKey, baseURL: openAiBase })
+      : undefined;
+  return { google, kaopu, openAi, openAiModel };
 }
 
 type CitationRecord = {

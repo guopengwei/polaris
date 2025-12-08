@@ -16,6 +16,10 @@ import {
 import type { WorkerLogger } from "@workers/shared/logger";
 import OpenAI from "openai";
 
+import {
+  createKaopuClient,
+  DEFAULT_KAOPU_MEDGEMMA_MODEL,
+} from "../../lib/kaopu/client";
 import { AiResponseError, AiTransportError, isRetryableError } from "../errors";
 
 interface GeminiAdapterOptions {
@@ -30,6 +34,8 @@ interface GeminiAdapterOptions {
   readonly backoffMaxMs?: number;
   readonly client?: GoogleGenAI;
   readonly openAiClient?: OpenAI;
+  readonly kaopuClient?: OpenAI;
+  readonly kaopuModel?: string;
 }
 
 export interface GeminiPromptConfig {
@@ -53,7 +59,7 @@ export interface GeminiResult {
   readonly provider: GeminiProvider;
 }
 
-type GeminiProvider = "google" | "openai";
+type GeminiProvider = "google" | "openai" | "kaopu";
 type ProviderMode = "auto" | "google" | "openai";
 
 const DEFAULT_GOOGLE_MODEL = "gemini-2.5-flash";
@@ -68,8 +74,10 @@ export class GeminiAdapter {
   private readonly breaker: CircuitBreaker;
   private readonly googleClient?: GoogleGenAI;
   private readonly openAiClient?: OpenAI;
+  private readonly kaopuClient?: OpenAI;
   private readonly defaultModel: string;
   private readonly openAiModel?: string;
+  private readonly kaopuModel?: string;
   private readonly maxAttempts: number;
   private readonly backoffBaseMs: number;
   private readonly backoffMaxMs: number;
@@ -82,6 +90,18 @@ export class GeminiAdapter {
     const config = resolveGenaiConfig(options.env);
     this.providerMode = config.mode;
     this.openAiModel = config.openAiModel;
+    if (config.kaopu?.apiKey) {
+      this.kaopuClient =
+        options.kaopuClient ??
+        createKaopuClient({
+          apiKey: config.kaopu.apiKey,
+          baseUrl: config.kaopu.baseUrl,
+        });
+      this.kaopuModel =
+        options.kaopuModel ??
+        config.kaopu.medgemmaModel ??
+        DEFAULT_KAOPU_MEDGEMMA_MODEL;
+    }
     const googleApiKey = options.apiKey ?? config.googleApiKey;
     if (this.providerMode !== "openai" && googleApiKey) {
       this.googleClient =
@@ -96,12 +116,13 @@ export class GeminiAdapter {
           defaultHeaders: config.openAi.defaultHeaders,
         });
     }
-    if (!this.googleClient && !this.openAiClient) {
+    if (!this.googleClient && !this.openAiClient && !this.kaopuClient) {
       throw new Error(
         "Neither Google nor OpenAI-compatible Gemini providers are configured",
       );
     }
-    this.defaultModel = options.model ?? DEFAULT_GOOGLE_MODEL;
+    this.defaultModel =
+      this.kaopuModel ?? options.model ?? DEFAULT_GOOGLE_MODEL;
     const resolvedMaxAttempts = resolvePositiveInteger(
       options.maxAttempts,
       DEFAULT_MAX_ATTEMPTS,
@@ -219,9 +240,35 @@ export class GeminiAdapter {
     fingerprint: string,
   ): Promise<GeminiResult> {
     const prompt = this.buildPromptPayload(config);
+    const kaopuEnabled = Boolean(this.kaopuClient);
     const googleEnabled = this.googleClient && this.providerMode !== "openai";
     const openAiEnabled = this.openAiClient && this.providerMode !== "google";
+    let kaopuError: unknown;
     let googleError: unknown;
+
+    if (kaopuEnabled) {
+      try {
+        return await this.invokeKaopuModel(
+          this.kaopuModel ?? model,
+          config,
+          fingerprint,
+          prompt,
+        );
+      } catch (error) {
+        kaopuError = error;
+        // Continue to Gemini/OpenRouter fallbacks
+        this.logger.warn("Primary Kaopu provider unavailable, using fallback", {
+          namespace: config.namespace,
+          model: this.kaopuModel ?? model,
+          reason:
+            error instanceof Error
+              ? error.message
+              : typeof error === "string"
+                ? error
+                : "unknown_error",
+        });
+      }
+    }
 
     if (googleEnabled) {
       try {
@@ -254,6 +301,9 @@ export class GeminiAdapter {
     if (googleError) {
       throw googleError;
     }
+    if (kaopuError) {
+      throw kaopuError;
+    }
 
     throw new Error("No Gemini providers are available for this request");
   }
@@ -262,6 +312,9 @@ export class GeminiAdapter {
     const trimmed = requestedModel?.trim();
     if (trimmed) {
       return trimmed;
+    }
+    if (this.kaopuModel) {
+      return this.kaopuModel;
     }
     if (
       this.providerMode === "openai" ||
@@ -526,6 +579,81 @@ export class GeminiAdapter {
     }
   }
 
+  private async invokeKaopuModel(
+    model: string,
+    config: GeminiPromptConfig,
+    fingerprint: string,
+    prompt: { enhancedPrompt: string; language: string },
+  ): Promise<GeminiResult> {
+    const startedAt = Date.now();
+    if (!this.kaopuClient) {
+      throw new Error("Kaopu client is not configured");
+    }
+
+    const targetModel =
+      model || this.kaopuModel || DEFAULT_KAOPU_MEDGEMMA_MODEL;
+    const safePrompt = truncateForKaopu(prompt.enhancedPrompt);
+
+    try {
+      const response = await this.kaopuClient.chat.completions.create({
+        model: targetModel,
+        messages: [
+          ...(config.context
+            ? [{ role: "system" as const, content: config.context }]
+            : []),
+          {
+            role: "user",
+            content: safePrompt,
+          },
+        ],
+        temperature: config.temperature ?? 0.35,
+        max_tokens: Math.min(config.maxOutputTokens ?? 8000, 8000),
+      });
+
+      const text = extractChatCompletionText(response);
+      if (!text) {
+        throw new AiResponseError(
+          "Kaopu response did not include text output",
+          {
+            status: 200,
+            retryable: false,
+          },
+        );
+      }
+
+      const elapsedMs = Date.now() - startedAt;
+      this.logger.info("Kaopu request completed", {
+        model: targetModel,
+        durationMs: elapsedMs,
+        fingerprint,
+        language: prompt.language,
+        provider: "kaopu",
+      });
+
+      return {
+        text,
+        cached: false,
+        cacheKey: fingerprint,
+        model: targetModel,
+        metadata: {
+          promptMetadata: config.metadata ?? {},
+          durationMs: elapsedMs,
+          language: prompt.language,
+          provider: "kaopu",
+          requestedModel: targetModel,
+        },
+        provider: "kaopu",
+      };
+    } catch (error) {
+      const errorMessage =
+        error instanceof Error ? error.message : String(error);
+      throw new AiTransportError(`Kaopu request failed: ${errorMessage}`, {
+        retryable: isRetryableError(error),
+        cause: error,
+      });
+    }
+  }
+
   private buildLanguageInstruction(language: string): string {
     const instructions: Record<string, string> = {
       en: "Please respond in English.",
@@ -635,4 +763,12 @@ function extractChatCompletionText(
     return text.trim() ? text : null;
   }
   return null;
+}
+
+function truncateForKaopu(prompt: string): string {
+  const MAX_CHARS = 120_000; // Approximate cap for ~32k tokens
+  if (prompt.length <= MAX_CHARS) {
+    return prompt;
+  }
+  return `${prompt.slice(0, MAX_CHARS)}\n\n[truncated for length]`;
 }

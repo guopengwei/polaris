@@ -218,13 +218,19 @@ const WORKER_SECRETS = {
     "GEMINI_API_KEY",
     "OPENAI_API_KEY",
     "OPENAI_OCR_API_KEY",
+    "KAOPU_API_KEY",
   ],
   "wrangler.ai.jsonc": [
     "GEMINI_API_KEY",
     "OPENAI_API_KEY",
     "LLM_CACHE_ENCRYPTION_KEYS",
+    "KAOPU_API_KEY",
   ],
-  "wrangler.deep-search.jsonc": ["GEMINI_API_KEY", "OPENAI_API_KEY"],
+  "wrangler.deep-search.jsonc": [
+    "GEMINI_API_KEY",
+    "OPENAI_API_KEY",
+    "KAOPU_API_KEY",
+  ],
   "wrangler.guideline.jsonc": [
     "API_AUTH_TOKEN",
     "GEMINI_API_KEY",
@@ -257,7 +263,11 @@ const WORKER_SECRETS = {
     "GEMINI_API_KEY",
     "OPENAI_API_KEY",
   ],
-  "wrangler.trials.jsonc": ["GEMINI_API_KEY", "OPENAI_API_KEY"],
+  "wrangler.trials.jsonc": [
+    "GEMINI_API_KEY",
+    "OPENAI_API_KEY",
+    "KAOPU_API_KEY",
+  ],
 };
 
 async function main() {
