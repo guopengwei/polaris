@@ -825,14 +825,10 @@ function DocumentPreviewPanel({
           </TabsContent>
           <TabsContent value="full-text">
             <div className="rounded-lg border border-border/70 bg-muted/20 p-4">
-              {markdown ? (
+              {markdown || extractedText ? (
                 <div className="prose max-w-none text-foreground text-sm">
-                  <Streamdown>{markdown}</Streamdown>
+                  <Streamdown>{markdown ?? extractedText ?? ""}</Streamdown>
                 </div>
-              ) : extractedText ? (
-                <pre className="max-h-[28rem] overflow-y-auto whitespace-pre-wrap text-sm leading-relaxed">
-                  {extractedText}
-                </pre>
               ) : (
                 <p className="text-muted-foreground text-sm">
                   {t.structuredTextNotAvailable}

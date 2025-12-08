@@ -9,6 +9,26 @@ export type AnonymizationOptions = {
   removeAllDates?: boolean;
 };
 
+const SECTION_HEADING_LEADS = new Set([
+  "Assistant",
+  "Assessment",
+  "Clinical",
+  "Diagnosis",
+  "Discharge",
+  "Findings",
+  "History",
+  "Impression",
+  "Medical",
+  "Oncology",
+  "Pathology",
+  "Plan",
+  "Progress",
+  "Radiology",
+  "Report",
+  "Summary",
+  "Treatment",
+]);
+
 export class PhiAnonymizer {
   private readonly dateShiftOffset: number;
 
@@ -49,8 +69,13 @@ export class PhiAnonymizer {
       "[NAME]",
     );
     output = output.replace(
-      /\b[A-Z][a-z]{2,}\s+[A-Z][a-z]{2,}(\s+[A-Z][a-z]{2,})?\b/g,
-      "[NAME]",
+      /\b([A-Z][a-z]{2,})\s+[A-Z][a-z]{2,}(\s+[A-Z][a-z]{2,})?\b/g,
+      (match, leadWord: string) => {
+        if (SECTION_HEADING_LEADS.has(leadWord)) {
+          return match;
+        }
+        return "[NAME]";
+      },
     );
     output = output.replace(
       /(patient|name|client):\s*[A-Z][a-z]+\s+[A-Z][a-z]+/gi,
@@ -166,7 +191,12 @@ export class PhiAnonymizer {
 
   private removeIpAddresses(text: string): string {
     let output = text.replace(/\b\d{1,3}(\.\d{1,3}){3}\b/g, "[IP]");
-    output = output.replace(/([0-9a-f]{0,4}:){1,7}[0-9a-f]{0,4}/gi, "[IP6]");
+    output = output.replace(
+      /\b(?=[0-9a-f:]*[0-9a-f])(?:[0-9a-f]{1,4}:){2,7}[0-9a-f]{1,4}\b/gi,
+      "[IP6]",
+    );
+    output = output.replace(/\b[0-9a-f]{1,4}::[0-9a-f]{1,4}\b/gi, "[IP6]");
+    output = output.replace(/\b::1\b/gi, "[IP6]");
     return output;
   }
 
