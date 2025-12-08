@@ -517,6 +517,13 @@ async function ingestDocumentContent(
       google: genaiConfig.googleApiKey
         ? { apiKey: genaiConfig.googleApiKey }
         : undefined,
+      kaopu: genaiConfig.kaopu
+        ? {
+            apiKey: genaiConfig.kaopu.apiKey,
+            baseUrl: genaiConfig.kaopu.baseUrl,
+            ocrModel: genaiConfig.kaopu.ocrModel,
+          }
+        : undefined,
       openAi: genaiConfig.openAi
         ? {
             apiKey: genaiConfig.openAi.apiKey,
@@ -525,6 +532,16 @@ async function ingestDocumentContent(
             defaultHeaders: genaiConfig.openAi.defaultHeaders,
             ocrEndpoint: genaiConfig.openAi.ocrEndpoint,
             ocrApiKey: genaiConfig.openAi.ocrApiKey,
+          }
+        : undefined,
+      remoteOcr: env.OPENAI_OCR_ENDPOINT
+        ? {
+            endpoint: env.OPENAI_OCR_ENDPOINT,
+            apiKey: env.OPENAI_OCR_API_KEY,
+            fileName:
+              mimeType === "application/pdf"
+                ? `${message.documentId}.pdf`
+                : `${message.documentId}.docx`,
           }
         : undefined,
     });

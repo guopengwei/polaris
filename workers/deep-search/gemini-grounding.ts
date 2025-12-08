@@ -1,4 +1,5 @@
-import type { GoogleGenAI } from "@google/genai";
+import type { GoogleGenAI, ToolListUnion } from "@google/genai";
+import type OpenAI from "openai";
 
 import {
   DEEP_SEARCH_FINAL_REPORT_MODEL,
@@ -10,6 +11,8 @@ import { getLanguageName } from "~/lib/i18n/language-names";
 
 const ROUND_MODEL = DEEP_SEARCH_MODEL;
 const FINAL_REPORT_MODEL = DEEP_SEARCH_FINAL_REPORT_MODEL;
+const KAOPU_ROUND_MODEL = "medgemma-27b-it";
+const KAOPU_MAX_OUTPUT = 8000;
 const GOOGLE_SEARCH_TOOL = { googleSearch: {} } as const;
 const MAX_PRIOR_INSIGHTS = 5;
 
@@ -138,32 +141,25 @@ type GeminiRoundPayload = {
 };
 
 export async function runDeepSearchRound(
-  client: GoogleGenAI,
+  client: {
+    google: GoogleGenAI;
+    kaopu?: OpenAI;
+    openAi?: OpenAI;
+    openAiModel?: string;
+  },
   input: DeepSearchRoundInput,
 ): Promise<DeepSearchRoundResult> {
   const prompt = buildRoundPrompt(input);
-  const response = await client.models.generateContent({
-    model: ROUND_MODEL,
-    contents: prompt,
-    config: {
-      temperature: determineTemperature(input.intent),
-      topP: 0.9,
-      topK: 40,
-      maxOutputTokens: 16000,
-      tools: [GOOGLE_SEARCH_TOOL],
-    },
+  const raw = await callWithKaopuFallback(prompt, {
+    google: client.google,
+    kaopu: client.kaopu,
+    openAi: client.openAi,
+    openAiModel: client.openAiModel,
+    temperature: determineTemperature(input.intent),
+    maxTokens: 16000,
+    tools: [GOOGLE_SEARCH_TOOL],
   });
 
-  // Check for truncation
-  const firstCandidate = response.candidates?.[0];
-  if (firstCandidate?.finishReason === "MAX_TOKENS") {
-    console.warn("Gemini deep search round truncated (MAX_TOKENS)", {
-      roundNumber: input.roundNumber,
-      intent: input.intent,
-    });
-  }
-
-  const raw = getResponseText(response);
   const parsed = parseGeminiJson<GeminiRoundPayload>(raw);
   if (!parsed) {
     throw new GeminiStructuredOutputError(
@@ -194,24 +190,60 @@ export async function runDeepSearchRound(
 }
 
 export async function generateDeepSearchReport(
-  client: GoogleGenAI,
+  client: { google: GoogleGenAI; openAi?: OpenAI; openAiModel?: string },
   input: DeepSearchReportInput,
 ): Promise<string> {
   const prompt = buildReportPrompt(input);
-  const response = await client.models.generateContent({
-    model: FINAL_REPORT_MODEL,
-    contents: [{ role: "user", parts: [{ text: prompt }] }],
-    config: {
-      temperature: 0.35,
-      topP: 0.95,
-      maxOutputTokens: 64000,
-    },
-  });
-  const text = getResponseText(response);
-  if (!text) {
-    throw new Error("Gemini did not return a final report");
+  try {
+    const response = await client.google.models.generateContent({
+      model: FINAL_REPORT_MODEL,
+      contents: [{ role: "user", parts: [{ text: prompt }] }],
+      config: {
+        temperature: 0.35,
+        topP: 0.95,
+        maxOutputTokens: 64000,
+      },
+    });
+    const text = getResponseText(response);
+    if (text) {
+      return text.trim();
+    }
+  } catch (error) {
+    console.warn("Gemini Pro report failed, attempting OpenRouter fallback", {
+      error: error instanceof Error ? error.message : String(error),
+    });
   }
-  return text.trim();
+
+  if (client.openAi) {
+    const response = await client.openAi.chat.completions.create({
+      model: client.openAiModel ?? "gemini-2.5-flash",
+      messages: [{ role: "user", content: prompt }],
+      temperature: 0.35,
+      max_tokens: 64000,
+    });
+    const choice = response.choices?.[0];
+    const content = choice?.message?.content as unknown;
+    const text =
+      typeof content === "string"
+        ? content
+        : Array.isArray(content)
+          ? (content as Array<unknown>)
+              .map((part: unknown) => {
+                if (typeof part === "string") return part;
+                if (part && typeof part === "object" && "text" in part) {
+                  const value = (part as { text?: unknown }).text;
+                  return typeof value === "string" ? value : "";
+                }
+                return "";
+              })
+              .join("")
+          : "";
+    if (text?.trim()) {
+      return text.trim();
+    }
+  }
+
+  throw new Error("Gemini did not return a final report");
 }
 
 function buildRoundPrompt(input: DeepSearchRoundInput): string {
@@ -318,6 +350,103 @@ function buildRoundPrompt(input: DeepSearchRoundInput): string {
   ]
 }`,
   ].join("\n");
+}
+
+async function callWithKaopuFallback(
+  prompt: unknown,
+  options: {
+    google: GoogleGenAI;
+    kaopu?: OpenAI;
+    openAi?: OpenAI;
+    openAiModel?: string;
+    temperature: number;
+    maxTokens: number;
+    tools?: ToolListUnion;
+  },
+): Promise<string> {
+  // 1) Kaopu medgemma (no tools)
+  if (options.kaopu && !options.tools?.length) {
+    try {
+      const response = await options.kaopu.chat.completions.create({
+        model: KAOPU_ROUND_MODEL,
+        messages: [{ role: "user", content: prompt as string }],
+        temperature: options.temperature,
+        max_tokens: Math.min(options.maxTokens, KAOPU_MAX_OUTPUT),
+      });
+      const text = extractKaopuText(response);
+      if (text) return text;
+    } catch (error) {
+      console.warn("Kaopu deep search round failed, using Gemini", {
+        error: error instanceof Error ? error.message : String(error),
+      });
+    }
+  }
+
+  const response = await options.google.models.generateContent({
+    model: ROUND_MODEL,
+    contents: prompt as never,
+    config: {
+      temperature: options.temperature,
+      topP: 0.9,
+      topK: 40,
+      maxOutputTokens: options.maxTokens,
+      ...(options.tools?.length ? { tools: options.tools } : {}),
+    },
+  });
+
+  // Check for truncation
+  const firstCandidate = response.candidates?.[0];
+  if (firstCandidate?.finishReason === "MAX_TOKENS") {
+    console.warn("Gemini deep search round truncated (MAX_TOKENS)");
+  }
+
+  const raw = getResponseText(response);
+  if (!raw) {
+    // 3) OpenAI-compatible fallback (OpenRouter)
+    if (options.openAi) {
+      const promptText =
+        typeof prompt === "string" ? prompt : JSON.stringify(prompt);
+      const responseOpenAi = await options.openAi.chat.completions.create({
+        model: options.openAiModel ?? "gemini-2.5-flash",
+        messages: [{ role: "user", content: promptText }],
+        temperature: options.temperature,
+        max_tokens: Math.min(options.maxTokens, KAOPU_MAX_OUTPUT),
+      });
+      const text = extractKaopuText(responseOpenAi);
+      if (text) {
+        return text;
+      }
+    }
+
+    throw new GeminiStructuredOutputError(
+      "Deep search round returned empty content",
+      null,
+    );
+  }
+  return raw;
+}
+
+function extractKaopuText(
+  response: OpenAI.Chat.Completions.ChatCompletion,
+): string | null {
+  const choice = response.choices?.[0];
+  const content = choice?.message?.content as unknown;
+  if (typeof content === "string") return content.trim() || null;
+  if (Array.isArray(content)) {
+    const text = (content as Array<unknown>)
+      .map((part: unknown) => {
+        if (typeof part === "string") return part;
+        if (part && typeof part === "object" && "text" in part) {
+          const value = (part as { text?: unknown }).text;
+          return typeof value === "string" ? value : "";
+        }
+        return "";
+      })
+      .join("")
+      .trim();
+    return text || null;
+  }
+  return null;
 }
 
 function buildReportPrompt(input: DeepSearchReportInput): string {

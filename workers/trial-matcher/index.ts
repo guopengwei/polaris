@@ -14,6 +14,7 @@ import {
 import { GlobalApiRateLimiter } from "@workers/shared/rate-limit";
 import { and, eq } from "drizzle-orm";
 import type { DrizzleD1Database } from "drizzle-orm/d1";
+import OpenAI from "openai";
 import type * as schema from "~/lib/database/schema";
 import {
   clinicalTrialMatches,
@@ -133,7 +134,15 @@ async function processTrialMatchingJob(
       maxSleepChunkMs: 300,
     },
   );
-  const engine = new TrialMatcherEngine(client, db, logger, globalRateLimiter);
+  const engine = new TrialMatcherEngine(
+    client.google,
+    db,
+    logger,
+    globalRateLimiter,
+    client.kaopu,
+    client.openAi?.client,
+    client.openAi?.model,
+  );
   try {
     const matchCount = await engine.matchTrials({
       patientId: message.patientId,
@@ -198,7 +207,15 @@ async function processSingleTrialAssessment(
 
   // Create engine
   const client = createGeminiClient(context.env);
-  const engine = new TrialMatcherEngine(client, db, logger);
+  const engine = new TrialMatcherEngine(
+    client.google,
+    db,
+    logger,
+    undefined,
+    client.kaopu,
+    client.openAi?.client,
+    client.openAi?.model,
+  );
 
   // Run assessment
   const result = await engine.assessSingleTrial({
@@ -297,10 +314,32 @@ async function loadSnapshotByHash(
   return snapshot ?? null;
 }
 
-function createGeminiClient(env: TrialMatcherWorkerEnv): GoogleGenAI {
+function createGeminiClient(env: TrialMatcherWorkerEnv): {
+  google: GoogleGenAI;
+  kaopu?: OpenAI;
+  openAi?: { client: OpenAI; model: string };
+} {
   const apiKey = env.GEMINI_API_KEY;
   if (!apiKey) {
     throw new Error("GEMINI_API_KEY is not configured for trial matcher");
   }
-  return new GoogleGenAI({ apiKey });
+  const google = new GoogleGenAI({ apiKey });
+  const kaopuApiKey = env.KAOPU_API_KEY;
+  const kaopuBase =
+    env.KAOPU_BASE_URL?.trim() || "http://157.148.21.100:9000/v1";
+  const kaopu = kaopuApiKey
+    ? new OpenAI({ apiKey: kaopuApiKey, baseURL: kaopuBase })
+    : undefined;
+  const openAiApiKey = env.OPENAI_API_KEY;
+  const openAiBase =
+    env.OPENAI_BASE_URL?.trim() || "https://openrouter.ai/api/v1";
+  const openAiModel = env.OPENAI_MODEL?.trim() || "gemini-2.5-flash";
+  const openAi =
+    openAiApiKey && openAiApiKey.length > 0
+      ? {
+          client: new OpenAI({ apiKey: openAiApiKey, baseURL: openAiBase }),
+          model: openAiModel,
+        }
+      : undefined;
+  return { google, kaopu, openAi };
 }

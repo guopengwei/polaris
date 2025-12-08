@@ -30,7 +30,7 @@ The platform leverages a multi-worker edge architecture for scalability, with qu
 - **Language**: TypeScript with strict mode enabled
 - **Validation**: Zod schemas for all inputs and API boundaries
 - **Authentication**: Better Auth with Google OAuth, email/password, and session management
-- **AI/ML**: Google Gemini 2.5 Flash for document extraction and clinical insights
+- **AI/ML**: Google Gemini 2.5 Flash, Kaopu (MedGemma 27B, HunyuanOCR) for specialized medical reasoning and document extraction
 - **Payment Integration**: Stripe for service billing; external provider API for Amazon gift card rewards
 - **Development & Quality**: Biome linting, Vitest testing, GitHub Actions CI/CD
 
@@ -153,6 +153,8 @@ Polaris employs a microservices architecture with specialized workers:
 ## Recent Updates
 
 **System Optimizations (Dec 2025)**:
+- **Kaopu AI Provider**: Integrated Kaopu (MedGemma/HunyuanOCR) as a high-performance alternative AI provider with OpenAI-compatible endpoints. This enables specialized medical model usage and robust fallback strategies for Deep Search, Trial Matching, and Document Intelligence.
+- **Remote OCR Integration**: Added support for a specialized remote OCR service to handle complex PDF and Word documents, improving text extraction accuracy when local or standard Gemini extraction falls short.
 - **Payment Safety**: Implemented automatic refunds for failed jobs (Deep Search, Guidelines, Trial Matcher) and cached results to ensure accurate credit consumption.
 - **Storage Hygiene**: Added automatic cleanup of orphaned R2 binaries if database persistence fails during upload.
 - **Biomarker Visualization**: Enhanced chart robustness for partial dates and non-numeric values.
