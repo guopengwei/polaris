@@ -133,10 +133,10 @@ async function handleRunSecondOpinion(context: SecondOpinionRouteContext) {
     guidelineId,
     contextHash: snapshot.inputHash,
   });
-  const client = createSecondOpinionClient(context);
+  const gemini = createSecondOpinionClient(context);
   const startedAt = Date.now();
   const payload = await performSecondOpinion(
-    client,
+    gemini,
     snapshot.summary ?? "",
     resolveAnalysisPayload(analysis, snapshot.summary ?? ""),
     guidelineId,
@@ -482,10 +482,10 @@ async function runSecondOpinionJob(
     language: jobLanguage,
   });
 
-  const client = createSecondOpinionClient(context);
+  const gemini = createSecondOpinionClient(context);
   const startedAt = Date.now();
   const secondOpinion = await performSecondOpinion(
-    client,
+    gemini,
     snapshot.summary ?? "",
     resolveAnalysisPayload(analysis, snapshot.summary ?? ""),
     guidelineId,
