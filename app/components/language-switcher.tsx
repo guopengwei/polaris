@@ -9,6 +9,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "~/components/ui/select";
+import { useScrollToTopOnOpen } from "~/lib/hooks/use-scroll-to-top-on-open";
 import { SUPPORTED_LANGUAGES } from "~/lib/i18n/config";
 import { useI18n, useTranslations } from "~/lib/i18n/context";
 import { cn } from "~/lib/utils";
@@ -32,6 +33,7 @@ export function LanguageSwitcher({
   const [pendingLanguage, setPendingLanguage] = useState<string | null>(null);
   const requestedLanguageRef = useRef<string | null>(null);
   const revalidationScheduledRef = useRef(false);
+  const scrollToTopOnOpen = useScrollToTopOnOpen();
 
   const handleChange = (value: string) => {
     if (value === language) {
@@ -96,7 +98,11 @@ export function LanguageSwitcher({
           {common.languageSwitcher.label}
         </span>
       ) : null}
-      <Select value={currentValue} onValueChange={handleChange}>
+      <Select
+        value={currentValue}
+        onValueChange={handleChange}
+        onOpenChange={scrollToTopOnOpen}
+      >
         <SelectTrigger
           size={size}
           className="min-w-32 justify-between"

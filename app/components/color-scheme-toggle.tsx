@@ -10,6 +10,7 @@ import {
   useColorScheme,
   useSetColorScheme,
 } from "~/lib/color-scheme/components";
+import { useScrollToTopOnOpen } from "~/lib/hooks/use-scroll-to-top-on-open";
 import { Button } from "./ui/button";
 
 const THEME_ICONS = {
@@ -21,6 +22,7 @@ const THEME_ICONS = {
 export function ColorSchemeToggle() {
   const setColorScheme = useSetColorScheme();
   const colorScheme = useColorScheme();
+  const scrollToTopOnOpen = useScrollToTopOnOpen();
 
   const getIcon = () => {
     switch (colorScheme) {
@@ -34,7 +36,7 @@ export function ColorSchemeToggle() {
   };
 
   return (
-    <DropdownMenu>
+    <DropdownMenu onOpenChange={scrollToTopOnOpen}>
       <DropdownMenuTrigger asChild>
         <Button variant="ghost" size="icon" aria-label="Toggle color scheme">
           {getIcon()}
