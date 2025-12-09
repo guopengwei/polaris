@@ -3,6 +3,7 @@ import {
   generateGeminiMarkdown,
 } from "@workers/doc/gemini";
 import { resolveGenaiConfig } from "@workers/lib/genai/config";
+import type { Env as WorkerEnv } from "@workers/shared/bindings";
 import {
   createWorkerContext,
   type WorkerContext,
@@ -52,7 +53,7 @@ import {
   StructuredPersistenceError,
 } from "~/lib/services/document-structured-data.server";
 
-export type DocumentWorkerEnv = Env & {
+export type DocumentWorkerEnv = WorkerEnv & {
   AI_QUEUE?: Queue;
 };
 
