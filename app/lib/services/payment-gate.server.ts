@@ -126,6 +126,7 @@ export async function processJobPayment(
 
   const now = new Date();
   const paymentRecordId = crypto.randomUUID();
+  const provisionalJobId = jobId ?? paymentRecordId;
 
   // Admin users - free access
   if (eligibility.reason === "admin_free") {
@@ -133,7 +134,7 @@ export async function processJobPayment(
       id: paymentRecordId,
       userId,
       serviceType,
-      jobId: jobId ?? "pending",
+      jobId: provisionalJobId,
       paymentStatus: "free_admin",
       creditsCharged: 0,
       createdAt: now,
@@ -155,7 +156,7 @@ export async function processJobPayment(
   const reservation = await reserveCredits(
     userId,
     serviceType,
-    jobId,
+    provisionalJobId,
     CREDITS_PER_ANALYSIS,
   );
   const updatedBalance = await getCreditBalance(userId);
@@ -167,7 +168,7 @@ export async function processJobPayment(
     id: paymentRecordId,
     userId,
     serviceType,
-    jobId: jobId ?? "pending",
+    jobId: provisionalJobId,
     paymentStatus,
     reservationTransactionId: reservation.transactionId,
     creditsCharged: CREDITS_PER_ANALYSIS,
