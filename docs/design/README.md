@@ -1,0 +1,18 @@
+# Design Documents
+
+This directory contains Technical Design Documents (TDDs) and Request for Comments (RFCs) for the Polaris project.
+
+## Process
+
+1.  **Draft**: Copy `000-template.md` to `NNN-short-title.md` (where NNN is the next available number).
+2.  **Propose**: Fill out the template with your proposed design.
+3.  **Review**: Submit a Pull Request for team review. Discuss alternatives and trade-offs.
+4.  **Approve**: Once accepted, merge the PR. The design is now the plan of record.
+5.  **Implement**: Build the feature according to the design. Update the doc if the design changes significantly during implementation.
+6.  **Status**: Update the status in the doc header (Draft -> Accepted -> Implemented -> Deprecated).
+
+## Index
+
+| ID | Title | Status | Author |
+|----|-------|--------|--------|
+| 000 | [Template](./000-template.md) | - | - |

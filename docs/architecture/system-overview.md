@@ -1,0 +1,52 @@
+# Polaris System Architecture
+
+## Overview
+
+Polaris is a multi-worker Cloudflare application designed for healthcare patient management. It relies on edge computing for low latency and high scalability.
+
+## Core Components
+
+### 1. Cloudflare Workers
+The backend logic is distributed across several micro-workers:
+
+*   **`app`**: The primary entry point. Handles server-side rendering (SSR) of the React Router frontend and user-facing API routes.
+*   **`api`**: A dedicated REST API worker for external integrations.
+*   **`doc`**: Handles document ingestion. It retrieves binaries from R2, performs OCR (via Gemini/Kaopu), and extracts structured data.
+*   **`ai`**: Processes background AI tasks like summarization and deep search.
+*   **`notification`**: Manages email delivery and push notifications.
+*   **`payments` / `payouts`**: Handles Stripe integrations and reward logic.
+
+### 2. Data Storage
+
+*   **D1 (SQLite)**: The primary relational database. Stores user data, patient records, metadata, and app state.
+*   **R2 (Object Storage)**: Stores raw document binaries (PDFs, Images) and generated assets.
+*   **KV (Key-Value Store)**: Used for high-speed caching, particularly for LLM responses (encrypted) and session data.
+
+### 3. Asynchronous Processing (Queues)
+Polaris uses Cloudflare Queues to decouple heavy processing from the user request loop:
+
+*   `polaris-documents`: Triggers the `doc` worker for processing new uploads.
+*   `polaris-ai-tasks`: Offloads complex reasoning tasks.
+*   `polaris-notifications`: Ensures reliable delivery of emails.
+
+## Diagram
+
+```mermaid
+graph TD
+    User[User / Client] -->|HTTPS| AppWorker[App Worker (SSR)]
+    User -->|API| APIWorker[API Worker]
+    
+    AppWorker --> D1[(D1 Database)]
+    AppWorker --> KV[(KV Cache)]
+    AppWorker --> Queue[Cloudflare Queues]
+    
+    Queue --> DocWorker[Doc Worker]
+    Queue --> AIWorker[AI Worker]
+    
+    DocWorker --> R2[(R2 Storage)]
+    DocWorker --> D1
+    DocWorker --> Gemini[Gemini 2.5 / Kaopu]
+    
+    AIWorker --> D1
+    AIWorker --> Gemini
+```
