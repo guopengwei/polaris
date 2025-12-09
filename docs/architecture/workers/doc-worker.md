@@ -1,0 +1,22 @@
+# Document Worker
+
+**Entry Point:** `workers/doc/index.ts`
+
+## Overview
+The Document Worker is an asynchronous processor responsible for ingesting, analyzing, and extracting data from uploaded medical records. It runs primarily off the `polaris-documents` queue.
+
+## Workflow
+1.  **Trigger:** Receives a message from the queue containing a `documentId` and `fileKey`.
+2.  **Download:** Fetches the binary file from R2.
+3.  **Validation:** Verifies MD5/SHA-256 checksums.
+4.  **OCR & Extraction:** Uses Google Gemini (or Kaopu fallback) to extract text and structured data (biomarkers, timeline events).
+5.  **Persistence:** Saves extracted text to `ocr_raw_text` (R2) and structured data to D1.
+6.  **Context Update:** Refreshes the patient's "context snapshot" for downstream AI tasks.
+
+## Queues
+- **Consumer:** `polaris-documents`
+
+## Key Bindings
+- `R2`: Document storage.
+- `DB`: Metadata and structured data storage.
+- `AI_MODEL`: Gemini 2.5 Flash for extraction.

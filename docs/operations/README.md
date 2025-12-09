@@ -1,0 +1,9 @@
+# Operations & Deployment
+
+This directory contains guides for deploying, monitoring, and maintaining Polaris.
+
+## Guides
+
+*   **[Deployment](./deployment.md)**: How to deploy to staging and production.
+*   **[Local Development](./local-development.md)**: Setting up your environment.
+*   **[Monitoring](./monitoring.md)**: Understanding metrics and alerts.
