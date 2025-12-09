@@ -1,4 +1,4 @@
-import type { GoogleGenAI } from "@google/genai";
+import type { GoogleGenAI, ToolListUnion } from "@google/genai";
 import { getWorkerDb } from "@workers/shared/database";
 import { HttpError } from "@workers/shared/errors";
 import { createSecondOpinionQueueMessage } from "@workers/shared/queues";
@@ -39,6 +39,7 @@ import {
 
 export type SecondOpinionWorkerEnv = GuidelineWorkerEnv;
 export type SecondOpinionRouteContext = GuidelineRouteContext;
+export type SecondOpinionClient = { google: GoogleGenAI };
 type SecondOpinionRow = typeof secondOpinionReports.$inferSelect;
 
 type SecondOpinionJobRow = typeof guidelineJobs.$inferSelect;
@@ -60,6 +61,7 @@ export const SECOND_OPINION_QUESTIONS = [
   "What proactive steps can the patient take to optimize their care and outcomes?",
   "If this were your family member, what would you recommend doing differently?",
 ];
+const GOOGLE_SEARCH_TOOL = { googleSearch: {} } as const;
 
 export { SECOND_OPINION_BASELINE_GUIDELINE_ID };
 export type {
@@ -77,8 +79,10 @@ export type {
   Urgency,
 };
 
-export function createSecondOpinionClient(context: SecondOpinionRouteContext) {
-  return createGeminiClient(context);
+export function createSecondOpinionClient(
+  context: SecondOpinionRouteContext,
+): SecondOpinionClient {
+  return { google: createGeminiClient(context) };
 }
 
 export async function loadSecondOpinion(
@@ -269,7 +273,7 @@ export function serializeSecondOpinion(row: SecondOpinionRow) {
 }
 
 export async function performSecondOpinion(
-  client: GoogleGenAI,
+  client: SecondOpinionClient,
   patientSummary: string,
   analysisJson: string,
   guidelineId: string,
@@ -575,13 +579,16 @@ Respond ONLY in valid JSON format with this EXACT structure:
 
 Generate your second opinion now, following the 5-step reasoning framework above.`;
 
-  const response = await client.models.generateContent({
+  // Ground generation via Google Search (mirrors deep-search worker behaviour)
+  const tools: ToolListUnion = [GOOGLE_SEARCH_TOOL];
+  const response = await client.google.models.generateContent({
     model: SECOND_OPINION_MODEL,
     contents: [{ role: "user", parts: [{ text: prompt }] }],
     config: {
       temperature: 0.2,
       maxOutputTokens: 64000,
       responseMimeType: "application/json",
+      tools,
     },
   });
 
