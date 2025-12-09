@@ -196,7 +196,7 @@ export async function action({
       success: true,
       intent,
       guidelineId,
-      jobId: job.jobId,
+      jobId: job.jobId ?? undefined,
     });
   } catch (error) {
     if (error instanceof Response) {
@@ -368,6 +368,29 @@ function SecondOpinionHero({
     () => getLatestSecondOpinion(analysis, uiLanguage),
     [analysis, uiLanguage],
   );
+  const paymentRequired =
+    opinionFetcher.data?.success === false &&
+    opinionFetcher.data.error === "payment_required";
+  const paymentData =
+    paymentRequired &&
+    opinionFetcher.data &&
+    "creditBalance" in opinionFetcher.data
+      ? (opinionFetcher.data as {
+          success: false;
+          intent: "second-opinion";
+          error: "payment_required";
+          creditBalance: number;
+          freeTrialRemaining: number;
+        })
+      : null;
+  const paymentFreeTrialRunsRemaining = paymentData
+    ? getRunsFromCredits(paymentData.freeTrialRemaining)
+    : 0;
+  const paymentRecordError =
+    opinionFetcher.data?.success === false &&
+    typeof opinionFetcher.data.error === "string" &&
+    opinionFetcher.data.error.toLowerCase().includes("job_payment_records");
+  const shouldPromptForPayment = paymentRequired || paymentRecordError;
 
   const latestRelevantJob = useMemo(() => {
     const matchByHash = jobs.find(
@@ -411,7 +434,7 @@ function SecondOpinionHero({
         setQuestion("");
       }
     } else if (result?.success === false && opinionFetcher.state === "idle") {
-      if (result.error !== "payment_required") {
+      if (!shouldPromptForPayment) {
         const errorTitle =
           t?.toasts.errorTitle ?? "Unable to queue second opinion";
         toast.error(errorTitle, {
@@ -424,37 +447,22 @@ function SecondOpinionHero({
     onJobQueued,
     opinionFetcher.data,
     opinionFetcher.state,
+    shouldPromptForPayment,
     t?.toasts?.errorTitle,
     t?.toasts?.queuedDescriptionTemplate,
     t?.toasts?.queuedTitle,
   ]);
 
-  const paymentRequired =
-    opinionFetcher.data?.success === false &&
-    opinionFetcher.data.error === "payment_required";
-  const paymentData =
-    paymentRequired &&
-    opinionFetcher.data &&
-    "creditBalance" in opinionFetcher.data
-      ? (opinionFetcher.data as {
-          success: false;
-          intent: "second-opinion";
-          error: "payment_required";
-          creditBalance: number;
-          freeTrialRemaining: number;
-        })
-      : null;
-  const paymentFreeTrialRunsRemaining = paymentData
-    ? getRunsFromCredits(paymentData.freeTrialRemaining)
-    : 0;
-
   useEffect(() => {
-    if (!paymentRequired) return;
+    if (!shouldPromptForPayment) return;
     setShowPurchaseDialog(true);
     toast.error(
-      t?.toasts?.paymentRequired ?? "Add credits to request a second opinion.",
+      paymentRequired
+        ? (t?.toasts?.paymentRequired ??
+            "Add credits to request a second opinion.")
+        : "Add credits to continue. We couldn't reserve credits for this request.",
     );
-  }, [paymentRequired, t?.toasts?.paymentRequired]);
+  }, [paymentRequired, shouldPromptForPayment, t?.toasts?.paymentRequired]);
 
   const heroDescription =
     t?.description ??
@@ -718,7 +726,7 @@ function SecondOpinionHero({
             </div>
           </opinionFetcher.Form>
 
-          {paymentRequired && paymentData && (
+          {shouldPromptForPayment && (
             <Alert
               variant="destructive"
               className="border-amber-200 bg-amber-50 dark:border-amber-800 dark:bg-amber-950"
@@ -729,25 +737,28 @@ function SecondOpinionHero({
               </AlertTitle>
               <AlertDescription className="text-amber-700 dark:text-amber-300">
                 <p className="mb-3">
-                  You don't have enough credits to request a second opinion.
-                  Each analysis costs {CREDITS_PER_ANALYSIS} credits.
+                  {paymentRequired
+                    ? `Not enough credits. Each analysis costs ${CREDITS_PER_ANALYSIS} credits.`
+                    : "We couldn't reserve credits for this request. Add credits and try again."}
                 </p>
-                <div className="flex flex-wrap items-center gap-3 text-sm">
-                  {paymentData.creditBalance > 0 && (
-                    <span>
-                      {paymentData.creditBalance} credit
-                      {paymentData.creditBalance !== 1 ? "s" : ""} available
-                    </span>
-                  )}
-                  {paymentData.freeTrialRemaining > 0 && (
-                    <span>
-                      {paymentFreeTrialRunsRemaining} free run
-                      {paymentFreeTrialRunsRemaining !== 1 ? "s" : ""} left (
-                      {paymentData.freeTrialRemaining} free trial credit
-                      {paymentData.freeTrialRemaining !== 1 ? "s" : ""})
-                    </span>
-                  )}
-                </div>
+                {paymentData && (
+                  <div className="flex flex-wrap items-center gap-3 text-sm">
+                    {paymentData.creditBalance > 0 && (
+                      <span>
+                        {paymentData.creditBalance} credit
+                        {paymentData.creditBalance !== 1 ? "s" : ""} available
+                      </span>
+                    )}
+                    {paymentData.freeTrialRemaining > 0 && (
+                      <span>
+                        {paymentFreeTrialRunsRemaining} free run
+                        {paymentFreeTrialRunsRemaining !== 1 ? "s" : ""} left (
+                        {paymentData.freeTrialRemaining} free trial credit
+                        {paymentData.freeTrialRemaining !== 1 ? "s" : ""})
+                      </span>
+                    )}
+                  </div>
+                )}
                 <div className="mt-4">
                   <Button
                     size="sm"

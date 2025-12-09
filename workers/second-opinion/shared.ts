@@ -113,6 +113,33 @@ export async function loadSecondOpinion(
   return records[0] ?? null;
 }
 
+export async function loadSecondOpinionByContextOnly(
+  context: SecondOpinionRouteContext,
+  input: {
+    patientId: string;
+    contextHash: string;
+    questionHash: string;
+    language: string;
+  },
+): Promise<SecondOpinionRow | null> {
+  const db = getWorkerDb(context.env);
+  const resolvedLanguage = normaliseSecondOpinionLanguage(input.language);
+  const records = await db
+    .select()
+    .from(secondOpinionReports)
+    .where(
+      and(
+        eq(secondOpinionReports.patientId, input.patientId),
+        eq(secondOpinionReports.contextHash, input.contextHash),
+        eq(secondOpinionReports.questionHash, input.questionHash),
+        eq(secondOpinionReports.language, resolvedLanguage),
+      ),
+    )
+    .orderBy(desc(secondOpinionReports.generatedAt))
+    .limit(1);
+  return records[0] ?? null;
+}
+
 export async function ensureSecondOpinionAnalysis(
   context: SecondOpinionRouteContext,
   input: {
@@ -587,7 +614,6 @@ Generate your second opinion now, following the 5-step reasoning framework above
     config: {
       temperature: 0.2,
       maxOutputTokens: 64000,
-      responseMimeType: "application/json",
       tools,
     },
   });
@@ -740,7 +766,7 @@ export async function createSecondOpinionJobImpl(
     force?: boolean;
     language?: string;
   },
-): Promise<{ id: string; contextHash: string }> {
+): Promise<{ id: string | null; contextHash: string; cached: boolean }> {
   const db = getWorkerDb(context.env);
   const queue = (context.env as Env & { SECOND_OPINION_QUEUE?: Queue })
     .SECOND_OPINION_QUEUE;
@@ -767,6 +793,18 @@ export async function createSecondOpinionJobImpl(
   }
 
   const language = normaliseSecondOpinionLanguage(input.language);
+  if (!input.force) {
+    const existingOpinion = await loadSecondOpinionByContextOnly(context, {
+      patientId: input.patientId,
+      contextHash: snapshot.inputHash,
+      questionHash: input.questionHash,
+      language,
+    });
+    if (existingOpinion) {
+      return { id: null, contextHash: snapshot.inputHash, cached: true };
+    }
+  }
+
   const jobId = crypto.randomUUID();
   const now = new Date();
   await db.insert(guidelineJobs).values({
@@ -802,7 +840,7 @@ export async function createSecondOpinionJobImpl(
   });
 
   await queue.send(message);
-  return { id: jobId, contextHash: snapshot.inputHash };
+  return { id: jobId, contextHash: snapshot.inputHash, cached: false };
 }
 
 export async function loadJob(

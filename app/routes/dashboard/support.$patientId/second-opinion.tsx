@@ -198,7 +198,7 @@ export async function action({ request, params }: ActionFunctionArgs) {
       success: true,
       intent: "second-opinion",
       guidelineId,
-      jobId: job.jobId,
+      jobId: job.jobId ?? undefined,
     });
   } catch (error) {
     if (error instanceof Response) {

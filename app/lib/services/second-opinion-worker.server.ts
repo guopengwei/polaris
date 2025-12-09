@@ -35,7 +35,7 @@ type EnvWithSecondOpinionService = Env & {
 };
 
 type SecondOpinionJobResponse = {
-  jobId: string;
+  jobId: string | null;
   queued: boolean;
   contextHash?: string | null;
   cached?: boolean;

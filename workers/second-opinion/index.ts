@@ -245,9 +245,19 @@ async function handleScheduleSecondOpinionJob(
     language: resolvedLanguage,
   });
 
+  if (job.cached) {
+    return jsonResponse({
+      jobId: null,
+      queued: false as const,
+      cached: true as const,
+      contextHash: job.contextHash,
+    });
+  }
+
   return jsonResponse({
     jobId: job.id,
     queued: true as const,
+    cached: false as const,
     contextHash: job.contextHash,
   });
 }
@@ -336,7 +346,7 @@ async function handleQueue(
         continue;
       }
 
-      const retryPlan = determineRetryPlan(job);
+      const retryPlan = determineRetryPlan(job, failure);
       await markSecondOpinionJobFailure(routeContext, job, failure, retryPlan);
 
       metrics.queueJob({
@@ -511,10 +521,16 @@ async function runSecondOpinionJob(
   );
 }
 
-function determineRetryPlan(job: SecondOpinionJobRow): {
+function determineRetryPlan(
+  job: SecondOpinionJobRow,
+  error?: Error,
+): {
   retry: boolean;
   delaySeconds?: number;
 } {
+  if (error && isPermanentSecondOpinionError(error)) {
+    return { retry: false };
+  }
   const ageMs = Date.now() - job.queuedAt.getTime();
   if (ageMs >= MAX_JOB_LATENCY_MS) {
     return { retry: false };
@@ -530,6 +546,16 @@ function determineRetryPlan(job: SecondOpinionJobRow): {
     retry: true,
     delaySeconds: RETRY_SCHEDULE_SECONDS[index],
   };
+}
+
+function isPermanentSecondOpinionError(error: Error): boolean {
+  const message = (error?.message ?? "").toLowerCase();
+  return (
+    message.includes("invalid_argument") ||
+    message.includes("tool use with a response mime type") ||
+    message.includes("response mime type") ||
+    message.includes("responsemimetype")
+  );
 }
 
 async function markSecondOpinionJobProcessing(
