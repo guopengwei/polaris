@@ -16,7 +16,7 @@ type DeepSearchReportModalProps = {
   onOpenChange: (open: boolean) => void;
   report: DeepSearchReportView["report"] | null;
   citations: DeepSearchCitationDetails[];
-  rounds: DeepSearchRoundDetails[];
+  rounds?: DeepSearchRoundDetails[];
 };
 
 export function DeepSearchReportModal({
@@ -24,7 +24,6 @@ export function DeepSearchReportModal({
   onOpenChange,
   report,
   citations,
-  rounds,
 }: DeepSearchReportModalProps) {
   return (
     <ResponsiveDialog open={open} onOpenChange={onOpenChange}>
@@ -40,11 +39,7 @@ export function DeepSearchReportModal({
           </div>
         </ResponsiveDialogHeader>
         <div className="min-h-0 flex-1 overflow-y-auto px-6 py-4">
-          <DeepSearchReportViewer
-            report={report}
-            citations={citations}
-            rounds={rounds}
-          />
+          <DeepSearchReportViewer report={report} citations={citations} />
         </div>
       </ResponsiveDialogContent>
     </ResponsiveDialog>

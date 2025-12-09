@@ -364,6 +364,10 @@ function SecondOpinionHero({
   const [question, setQuestion] = useState("");
   const [showPurchaseDialog, setShowPurchaseDialog] = useState(false);
   const guidelineLabel = t?.progress?.unknownGuideline ?? "Your care plan";
+  const latestOpinion = useMemo(
+    () => getLatestSecondOpinion(analysis, uiLanguage),
+    [analysis, uiLanguage],
+  );
 
   const latestRelevantJob = useMemo(() => {
     const matchByHash = jobs.find(
@@ -455,6 +459,8 @@ function SecondOpinionHero({
   const heroDescription =
     t?.description ??
     "Request a candid, NCCN-informed second opinion that reviews diagnostic certainty, uncovers treatment gaps, and outlines precise next steps tailored to your case.";
+  const latestAnalysisTimestamp =
+    latestOpinion?.generatedAt ?? analysis.generatedAt;
 
   return (
     <Card className="overflow-hidden border-slate-200 bg-gradient-to-br from-sky-50 via-white to-indigo-50 shadow-sm dark:border-slate-800 dark:from-slate-900 dark:via-slate-950 dark:to-slate-900">
@@ -614,10 +620,10 @@ function SecondOpinionHero({
         <div className="space-y-4 rounded-xl border border-white/60 bg-white/90 p-5 shadow-sm backdrop-blur dark:border-slate-800 dark:bg-slate-900/90">
           <div className="space-y-1">
             <p className="font-semibold text-foreground text-sm">
-              {analysis.generatedAt
+              {latestAnalysisTimestamp
                 ? (
                     section.latestAnalysisTemplate ?? "Latest update {time}"
-                  ).replace("{time}", formatRelative(analysis.generatedAt))
+                  ).replace("{time}", formatRelative(latestAnalysisTimestamp))
                 : (section.currentPlanDescription ??
                   "Using your latest records—no prior analysis needed.")}
             </p>
@@ -791,12 +797,10 @@ function SecondOpinionSection({
   const { language: uiLanguage } = useI18n();
   const section =
     (t?.section as unknown as Record<string, string | undefined>) ?? {};
-  const latestOpinion = useMemo(() => {
-    const match = analysis.secondOpinions.find(
-      (opinion) => (opinion.language ?? "en") === uiLanguage,
-    );
-    return match ?? analysis.secondOpinions[0] ?? null;
-  }, [analysis.secondOpinions, uiLanguage]);
+  const latestOpinion = useMemo(
+    () => getLatestSecondOpinion(analysis, uiLanguage),
+    [analysis, uiLanguage],
+  );
   const latestRelevantJob = useMemo(() => {
     const matchByHash = jobs.find(
       (job) =>
@@ -824,6 +828,8 @@ function SecondOpinionSection({
   const hasPendingJob = Boolean(pendingJob);
   const isRefreshingOpinion = hasPendingJob;
   const shouldShowOpinion = Boolean(latestOpinion) && !isRefreshingOpinion;
+  const latestAnalysisTimestamp =
+    latestOpinion?.generatedAt ?? analysis.generatedAt;
 
   return (
     <Card>
@@ -834,10 +840,10 @@ function SecondOpinionSection({
               {section.cardTitle ?? "Independent Second Opinion"}
             </CardTitle>
             <CardDescription>
-              {analysis.generatedAt
+              {latestAnalysisTimestamp
                 ? (
                     section.latestAnalysisTemplate ?? "Latest update {time}"
-                  ).replace("{time}", formatRelative(analysis.generatedAt))
+                  ).replace("{time}", formatRelative(latestAnalysisTimestamp))
                 : (section.currentPlanDescription ??
                   "Uses your latest records—no prior analysis required.")}
             </CardDescription>
@@ -982,6 +988,16 @@ function parseString(value: FormDataEntryValue | null): string | null {
 function isGuidelineJobPending(job: GuidelineJobView | null | undefined) {
   if (!job) return false;
   return job.status === "queued" || job.status === "processing";
+}
+
+function getLatestSecondOpinion(
+  analysis: GuidelineAnalysisView,
+  language: string,
+) {
+  const latestMatch = analysis.secondOpinions.find(
+    (opinion) => (opinion.language ?? "en") === language,
+  );
+  return latestMatch ?? analysis.secondOpinions[0] ?? null;
 }
 
 function formatGuidelineJobStatus(job: GuidelineJobView) {

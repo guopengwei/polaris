@@ -1,3 +1,5 @@
+import { useEffect, useMemo, useState } from "react";
+
 import { Badge } from "~/components/ui/badge";
 import {
   Card,
@@ -15,27 +17,68 @@ export type GuidelineAnalysisProgressCardProps = {
   guidelineId: string;
 };
 
+// Stage-specific progress bands so the bar keeps moving while work is ongoing
+const STAGE_PROGRESS_BOUNDS = {
+  initializing: { floor: 10, ceiling: 35, expectedMs: 10000 },
+  loading_context: { floor: 35, ceiling: 65, expectedMs: 20000 },
+  analyzing_compliance: { floor: 65, ceiling: 95, expectedMs: 60000 },
+  fallback: { floor: 15, ceiling: 70, expectedMs: 25000 },
+} as const;
+
+const STAGE_ORDER = ["initializing", "loading_context", "analyzing_compliance"];
+
+const MAX_PROCESSING_PROGRESS = 99;
+
+type StageKey = Exclude<keyof typeof STAGE_PROGRESS_BOUNDS, "fallback">;
+
+function easeOutCubic(x: number) {
+  return 1 - (1 - x) ** 3;
+}
+
+function getStageBounds(stage: string | null) {
+  if (stage && stage in STAGE_PROGRESS_BOUNDS && stage !== "fallback") {
+    return STAGE_PROGRESS_BOUNDS[stage as StageKey];
+  }
+  return STAGE_PROGRESS_BOUNDS.fallback;
+}
+
 /**
  * Calculate progress percentage based on current stage
- * Simplified 3-stage model: Preparing (40%) → Analyzing (75%) → Complete (100%)
+ * Uses stage bands + elapsed time to avoid large jumps and stagnant bars
  */
-function calculateProgress(stage: string | null, status: string): number {
+function calculateProgress(
+  stage: string | null,
+  status: string,
+  elapsedMs: number,
+): number {
   if (status === "completed") return 100;
   if (status === "failed") return 0;
   if (status === "queued") return 0;
 
-  // Simplified 3-stage mapping
-  switch (stage) {
-    case "initializing":
-    case "loading_context":
-      return 40; // Stage 1: Preparing
-    case "analyzing_compliance":
-      return 75; // Stage 2: Analyzing
-    case "completed":
-      return 100; // Stage 3: Complete
-    default:
-      return 5; // Processing but unknown stage
-  }
+  const bounds = getStageBounds(stage);
+
+  // Approximate how long we've spent in the current stage based on ordering
+  const stageIndex = STAGE_ORDER.indexOf(stage ?? "");
+  const expectedBeforeStage =
+    stageIndex > 0
+      ? STAGE_ORDER.slice(0, stageIndex).reduce((total, key) => {
+          const config =
+            STAGE_PROGRESS_BOUNDS[key as keyof typeof STAGE_PROGRESS_BOUNDS];
+          return total + (config?.expectedMs ?? 0);
+        }, 0)
+      : 0;
+  const stageElapsedMs = Math.max(0, elapsedMs - expectedBeforeStage);
+
+  const progressThroughStage = Math.min(1, stageElapsedMs / bounds.expectedMs);
+
+  const eased = easeOutCubic(progressThroughStage);
+  const interpolated = bounds.floor + (bounds.ceiling - bounds.floor) * eased;
+
+  // Keep a small gap before completion until the server reports completion
+  const cap =
+    status === "processing" ? MAX_PROCESSING_PROGRESS : bounds.ceiling;
+
+  return Math.min(Math.round(interpolated), cap);
 }
 
 /**
@@ -152,7 +195,10 @@ function getHelperText(
         "Your 360-degree strategy report is ready."
       );
     default:
-      return t?.estimatedTime ?? "This typically takes 30-60 seconds.";
+      return (
+        t?.estimatedTime ??
+        "This typically takes about 1-2 minutes (~90 seconds)."
+      );
   }
 }
 
@@ -182,9 +228,22 @@ export function GuidelineAnalysisProgressCard({
 }: GuidelineAnalysisProgressCardProps) {
   const translations = useTranslations();
   const t = translations.dashboard.guidelines?.progress;
-  const elapsed = Date.now() - new Date(job.queuedAt).getTime();
+  const [now, setNow] = useState(() => Date.now());
+  const startedAt = useMemo(
+    () => new Date(job.startedAt ?? job.queuedAt).getTime(),
+    [job.startedAt, job.queuedAt],
+  );
 
-  const percentage = calculateProgress(job.currentStage, job.status);
+  useEffect(() => {
+    const timer = window.setInterval(() => {
+      setNow(Date.now());
+    }, 1000);
+    return () => window.clearInterval(timer);
+  }, []);
+
+  const elapsed = Math.max(0, now - startedAt);
+
+  const percentage = calculateProgress(job.currentStage, job.status, elapsed);
   const currentStage = getCurrentStageNumber(job.currentStage, job.status);
   const statusMessage = getStatusMessage(job.currentStage, job.status, t);
   const helperText = getHelperText(job.currentStage, job.status, elapsed, t);
@@ -251,7 +310,8 @@ export function GuidelineAnalysisProgressCard({
         {/* Show estimated time for processing jobs */}
         {job.status === "processing" && elapsed < 90000 && (
           <p className="text-muted-foreground text-xs">
-            {t?.estimatedTime ?? "This typically takes 30-60 seconds."}
+            {t?.estimatedTime ??
+              "This typically takes about 1-2 minutes (~90 seconds)."}
           </p>
         )}
       </CardContent>
