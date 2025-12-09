@@ -676,6 +676,50 @@ export default function TrialsRoute({
   const paymentFreeTrialRunsRemaining = paymentData
     ? getRunsFromCredits(paymentData.freeTrialRemaining)
     : 0;
+  const paymentAlert =
+    paymentRequired && paymentData ? (
+      <Alert
+        variant="destructive"
+        className="border-amber-200 bg-amber-50 dark:border-amber-800 dark:bg-amber-950"
+      >
+        <AlertCircleIcon className="h-4 w-4 text-amber-600 dark:text-amber-400" />
+        <AlertTitle className="text-amber-800 dark:text-amber-200">
+          Credits Required
+        </AlertTitle>
+        <AlertDescription className="text-amber-700 dark:text-amber-300">
+          <p className="mb-3">
+            You don't have enough credits to run trial matching. Each analysis
+            costs {CREDITS_PER_ANALYSIS} credits.
+          </p>
+          <div className="flex flex-wrap items-center gap-3 text-sm">
+            {paymentData.creditBalance > 0 && (
+              <span>
+                {paymentData.creditBalance} credit
+                {paymentData.creditBalance !== 1 ? "s" : ""} available
+              </span>
+            )}
+            {paymentData.freeTrialRemaining > 0 && (
+              <span>
+                {paymentFreeTrialRunsRemaining} free run
+                {paymentFreeTrialRunsRemaining !== 1 ? "s" : ""} left (
+                {paymentData.freeTrialRemaining} free trial credit
+                {paymentData.freeTrialRemaining !== 1 ? "s" : ""})
+              </span>
+            )}
+          </div>
+          <div className="mt-4">
+            <Button
+              size="sm"
+              onClick={() => setShowPurchaseDialog(true)}
+              className="bg-amber-600 hover:bg-amber-700 dark:bg-amber-500 dark:hover:bg-amber-600"
+            >
+              <SparklesIcon className="mr-2 h-4 w-4" />
+              Purchase Credits
+            </Button>
+          </div>
+        </AlertDescription>
+      </Alert>
+    ) : null;
 
   useEffect(() => {
     if (!paymentRequired) return;
@@ -733,6 +777,51 @@ export default function TrialsRoute({
 
   if (trials.length === 0) {
     return (
+      <>
+        <div className="flex flex-col gap-8">
+          <TrialsHero
+            t={t}
+            job={job}
+            jobDescription={jobDescription}
+            jobStatusLabel={jobStatusLabel}
+            jobMatchesDescription={jobMatchesDescription}
+            jobTiming={jobTiming}
+            updatedLabelTemplate={updatedLabelTemplate}
+            showJobProgress={showJobProgress}
+            jobProgress={jobProgress}
+            assessmentCopy={assessmentCopy}
+            assessmentDescription={assessmentDescription}
+            assessmentLimit={assessmentLimit}
+            handleAssessmentLimitChange={handleAssessmentLimitChange}
+            matchingButtonDisabled={matchingButtonDisabled}
+            isJobRunning={isJobRunning}
+            isMatchSubmitting={isMatchSubmitting}
+            buttonCopy={buttonCopy}
+            language={language}
+            ASSESSMENT_LIMIT_OPTIONS={ASSESSMENT_LIMIT_OPTIONS}
+            matchFetcher={matchFetcher}
+          />
+          {paymentAlert}
+          <WorkspaceActionCard
+            title={t.empty.title}
+            description={t.empty.description}
+            icon={<BeakerIcon className="size-5" aria-hidden />}
+            cta={{
+              label: t.empty.ctaLabel,
+              to: "/dashboard/documents",
+            }}
+          />
+        </div>
+        <PurchaseCreditsDialog
+          open={showPurchaseDialog}
+          onOpenChange={setShowPurchaseDialog}
+        />
+      </>
+    );
+  }
+
+  return (
+    <>
       <div className="flex flex-col gap-8">
         <TrialsHero
           t={t}
@@ -756,122 +845,44 @@ export default function TrialsRoute({
           ASSESSMENT_LIMIT_OPTIONS={ASSESSMENT_LIMIT_OPTIONS}
           matchFetcher={matchFetcher}
         />
-        <WorkspaceActionCard
-          title={t.empty.title}
-          description={t.empty.description}
-          icon={<BeakerIcon className="size-5" aria-hidden />}
-          cta={{
-            label: t.empty.ctaLabel,
-            to: "/dashboard/documents",
-          }}
-        />
+
+        {paymentAlert}
+
+        {trials.length > 0 && (
+          <TrialsFilterBar
+            filters={filters}
+            activeFilters={{
+              country: countryFilter,
+              decision: decisionFilter,
+              phase: phaseFilter,
+            }}
+            onFilterChange={handleFilterChange}
+            selectedCount={selectedTrialIds.size}
+            filteredCount={filteredTrials.length}
+            onCopySelected={handleCopySelected}
+            isCopying={shareFetcher.state !== "idle"}
+            t={t}
+          />
+        )}
+
+        {trials.length > 0 && (
+          <TrialCardsGrid
+            trials={filteredTrials}
+            selectedTrialIds={selectedTrialIds}
+            onToggleTrial={handleToggleTrial}
+            onViewDetails={handleViewTrialDetails}
+            onAssessTrial={handleAssessTrial}
+            assessingTrialId={assessingTrialId}
+            t={t}
+          />
+        )}
       </div>
-    );
-  }
-
-  return (
-    <div className="flex flex-col gap-8">
-      <TrialsHero
-        t={t}
-        job={job}
-        jobDescription={jobDescription}
-        jobStatusLabel={jobStatusLabel}
-        jobMatchesDescription={jobMatchesDescription}
-        jobTiming={jobTiming}
-        updatedLabelTemplate={updatedLabelTemplate}
-        showJobProgress={showJobProgress}
-        jobProgress={jobProgress}
-        assessmentCopy={assessmentCopy}
-        assessmentDescription={assessmentDescription}
-        assessmentLimit={assessmentLimit}
-        handleAssessmentLimitChange={handleAssessmentLimitChange}
-        matchingButtonDisabled={matchingButtonDisabled}
-        isJobRunning={isJobRunning}
-        isMatchSubmitting={isMatchSubmitting}
-        buttonCopy={buttonCopy}
-        language={language}
-        ASSESSMENT_LIMIT_OPTIONS={ASSESSMENT_LIMIT_OPTIONS}
-        matchFetcher={matchFetcher}
-      />
-
-      {paymentRequired && paymentData && (
-        <Alert
-          variant="destructive"
-          className="border-amber-200 bg-amber-50 dark:border-amber-800 dark:bg-amber-950"
-        >
-          <AlertCircleIcon className="h-4 w-4 text-amber-600 dark:text-amber-400" />
-          <AlertTitle className="text-amber-800 dark:text-amber-200">
-            Credits Required
-          </AlertTitle>
-          <AlertDescription className="text-amber-700 dark:text-amber-300">
-            <p className="mb-3">
-              You don't have enough credits to run trial matching. Each analysis
-              costs {CREDITS_PER_ANALYSIS} credits.
-            </p>
-            <div className="flex flex-wrap items-center gap-3 text-sm">
-              {paymentData.creditBalance > 0 && (
-                <span>
-                  {paymentData.creditBalance} credit
-                  {paymentData.creditBalance !== 1 ? "s" : ""} available
-                </span>
-              )}
-              {paymentData.freeTrialRemaining > 0 && (
-                <span>
-                  {paymentFreeTrialRunsRemaining} free run
-                  {paymentFreeTrialRunsRemaining !== 1 ? "s" : ""} left (
-                  {paymentData.freeTrialRemaining} free trial credit
-                  {paymentData.freeTrialRemaining !== 1 ? "s" : ""})
-                </span>
-              )}
-            </div>
-            <div className="mt-4">
-              <Button
-                size="sm"
-                onClick={() => setShowPurchaseDialog(true)}
-                className="bg-amber-600 hover:bg-amber-700 dark:bg-amber-500 dark:hover:bg-amber-600"
-              >
-                <SparklesIcon className="mr-2 h-4 w-4" />
-                Purchase Credits
-              </Button>
-            </div>
-          </AlertDescription>
-        </Alert>
-      )}
-
-      {trials.length > 0 && (
-        <TrialsFilterBar
-          filters={filters}
-          activeFilters={{
-            country: countryFilter,
-            decision: decisionFilter,
-            phase: phaseFilter,
-          }}
-          onFilterChange={handleFilterChange}
-          selectedCount={selectedTrialIds.size}
-          filteredCount={filteredTrials.length}
-          onCopySelected={handleCopySelected}
-          isCopying={shareFetcher.state !== "idle"}
-          t={t}
-        />
-      )}
-
-      {trials.length > 0 && (
-        <TrialCardsGrid
-          trials={filteredTrials}
-          selectedTrialIds={selectedTrialIds}
-          onToggleTrial={handleToggleTrial}
-          onViewDetails={handleViewTrialDetails}
-          onAssessTrial={handleAssessTrial}
-          assessingTrialId={assessingTrialId}
-          t={t}
-        />
-      )}
 
       <PurchaseCreditsDialog
         open={showPurchaseDialog}
         onOpenChange={setShowPurchaseDialog}
       />
-    </div>
+    </>
   );
 }
 
