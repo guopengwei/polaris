@@ -13,6 +13,7 @@ type LanguageResolution = {
 };
 
 const languageCookie = createCookie("__polaris_lang", {
+  path: "/",
   maxAge: 31536000,
   sameSite: "lax",
 });

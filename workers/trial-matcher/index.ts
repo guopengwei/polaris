@@ -1,4 +1,5 @@
 import { GoogleGenAI } from "@google/genai";
+import type { Env as WorkerEnv } from "@workers/shared/bindings";
 import {
   createWorkerContext,
   type WorkerContext,
@@ -24,7 +25,7 @@ import {
 
 import { TrialMatcherEngine } from "./engine";
 
-export type TrialMatcherWorkerEnv = Env & {
+export type TrialMatcherWorkerEnv = WorkerEnv & {
   GEMINI_API_KEY?: string;
 };
 

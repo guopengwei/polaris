@@ -6,6 +6,7 @@ import {
   Outlet,
   Scripts,
   ScrollRestoration,
+  useRouteLoaderData,
 } from "react-router";
 import { getToast } from "remix-toast";
 import { toast as notify, Toaster } from "sonner";
@@ -23,6 +24,7 @@ import { requestMiddleware } from "./lib/http.server";
 import { DEFAULT_LANGUAGE, getLanguageMetadata } from "./lib/i18n/config";
 import { I18nProvider } from "./lib/i18n/context";
 import { resolveRequestLanguage } from "./lib/i18n/server";
+import type { LanguageCode } from "./lib/i18n/types";
 import stylesheet from "./styles/app.css?url";
 
 export const links: Route.LinksFunction = () => [
@@ -92,13 +94,13 @@ export function Layout({
         <link rel="stylesheet" href={stylesheet} precedence="high" />
       </head>
       <body>
-        <I18nProvider language={language}>
+        <I18nProviderWithSync initialLanguage={language}>
           <ProgressBar />
           {children}
           <ScrollRestoration nonce={nonce} />
           <Scripts nonce={nonce} />
           <Toaster position="top-center" theme={colorScheme} />
-        </I18nProvider>
+        </I18nProviderWithSync>
       </body>
     </html>
   );
@@ -133,4 +135,23 @@ export default function App({ loaderData }: Route.ComponentProps) {
 
 export function ErrorBoundary() {
   return <GeneralErrorBoundary />;
+}
+
+function I18nProviderWithSync({
+  initialLanguage,
+  children,
+}: {
+  initialLanguage?: LanguageCode;
+  children: React.ReactNode;
+}) {
+  const rootData = useRouteLoaderData<typeof loader>("root");
+  const language = rootData?.language ?? initialLanguage ?? DEFAULT_LANGUAGE;
+  const languageMetadata = getLanguageMetadata(language);
+
+  useEffect(() => {
+    document.documentElement.lang = language;
+    document.documentElement.dir = languageMetadata.direction;
+  }, [language, languageMetadata.direction]);
+
+  return <I18nProvider language={language}>{children}</I18nProvider>;
 }

@@ -51,7 +51,6 @@ declare namespace Cloudflare {
 		GEMINI_API_KEY: string;
 		OPENAI_API_KEY: string;
 		OPENAI_OCR_API_KEY: string;
-		OPENAI_OCR_ENDPOINT: string;
 		LLM_CACHE_ENCRYPTION_KEYS: string;
 		ALERTS_WEBHOOK_URL: string;
 		ANALYTICS_API_TOKEN: string;
@@ -63,7 +62,6 @@ declare namespace Cloudflare {
 		STRIPE_SECRET_KEY: string;
 		STRIPE_WEBHOOK_SECRET: string;
 		KAOPU_API_KEY: string;
-		KAOPU_BASE_URL: string;
 		R2: R2Bucket;
 		DB: D1Database;
 		API_SERVICE: Fetcher /* polaris-api */;
