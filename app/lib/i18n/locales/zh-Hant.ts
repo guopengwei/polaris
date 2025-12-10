@@ -1321,6 +1321,12 @@ export const zh_Hant: TranslationDictionary = {
         copySelected: "複製所選項目 ({count})",
         showingTemplate: "{count} 項試驗",
       },
+      grouping: {
+        targeted: "標靶治療",
+        immunotherapy: "免疫治療",
+        cell: "細胞治療",
+        other: "其他試驗",
+      },
       filters: {
         headerTitle: "篩選與入圍",
         subtextTemplate:
@@ -1391,6 +1397,10 @@ export const zh_Hant: TranslationDictionary = {
           eligibility: "資格條件",
           criteria: "詳細標準",
           missingInfo: "缺失資訊",
+          whyFit: "為何可能適合您",
+          doubleCheck: "需要再次確認的項目",
+          participation: "參與重點",
+          nextSteps: "下一步",
         },
         labels: {
           nctId: "NCT 編號",
@@ -1408,6 +1418,35 @@ export const zh_Hant: TranslationDictionary = {
           origin: "配對來源",
           none: "無",
           notSpecified: "未指定",
+          matchedCriteria: "符合條件",
+          therapyFocus: "治療類型",
+          therapyFocusUnknown: "治療類型未確認",
+          needsClarification: "需要釐清",
+          matchStrength: "配對強度",
+          matchedUnknown: "配對時間未知",
+        },
+        summary: {
+          title: "摘要",
+          description: "可與家屬或臨床醫師分享的重要資訊。",
+        },
+        buttons: {
+          rerun: "重新評估",
+          assessing: "評估中...",
+        },
+        notes: {
+          safety:
+            "以下內容僅供參考。請與您的醫療團隊與試驗協調員確認最終資格與安排。",
+          focus:
+            "我們優先呈現標靶治療、免疫治療與細胞治療的試驗。如有新紀錄或生物標記，請重新執行配對。",
+        },
+        fallbacks: {
+          rationale: "評估完成後，資格摘要會顯示在此處。",
+          noMissing: "未發現缺項。您的醫療團隊可確認最終資格。",
+        },
+        therapyFocus: {
+          targeted: "標靶治療為主",
+          immunotherapy: "免疫治療為主",
+          cell: "細胞治療為主",
         },
       },
     },

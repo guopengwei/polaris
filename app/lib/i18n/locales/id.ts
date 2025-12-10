@@ -1364,6 +1364,12 @@ export const id: TranslationDictionary = {
         copySelected: "Salin pilihan ({count})",
         showingTemplate: "{count} uji klinis",
       },
+      grouping: {
+        targeted: "Terapi terarah",
+        immunotherapy: "Imunoterapi",
+        cell: "Terapi sel",
+        other: "Uji klinis lainnya",
+      },
       filters: {
         headerTitle: "Filter & buat daftar pendek",
         subtextTemplate:
@@ -1439,6 +1445,10 @@ export const id: TranslationDictionary = {
           eligibility: "Penilaian kelayakan",
           criteria: "Kriteria yang cocok",
           missingInfo: "Informasi yang kurang",
+          whyFit: "Mengapa ini bisa cocok",
+          doubleCheck: "Apa yang perlu dicek",
+          participation: "Dasar partisipasi",
+          nextSteps: "Langkah selanjutnya",
         },
         labels: {
           nctId: "ID NCT",
@@ -1456,6 +1466,38 @@ export const id: TranslationDictionary = {
           origin: "Dicocokkan melalui",
           none: "Tidak ada",
           notSpecified: "Tidak ditentukan",
+          matchedCriteria: "Kriteria yang cocok",
+          therapyFocus: "Fokus terapi",
+          therapyFocusUnknown: "Fokus terapi tidak diidentifikasi",
+          needsClarification: "Perlu klarifikasi",
+          matchStrength: "Kekuatan kecocokan",
+          matchedUnknown: "Waktu kecocokan tidak tersedia",
+        },
+        summary: {
+          title: "Ringkasan",
+          description:
+            "Fakta penting untuk dibagikan kepada pendamping atau klinisi.",
+        },
+        buttons: {
+          rerun: "Jalankan ulang penilaian",
+          assessing: "Menilai...",
+        },
+        notes: {
+          safety:
+            "Detail ini bersifat informatif. Konfirmasikan kelayakan dan logistik dengan tim perawatan dan koordinator uji klinis.",
+          focus:
+            "Kami memprioritaskan uji terapi terarah, imunoterapi, dan terapi sel. Jalankan ulang pencocokan jika ada catatan atau biomarker baru.",
+        },
+        fallbacks: {
+          rationale:
+            "Ringkasan kelayakan akan muncul di sini setelah penilaian selesai.",
+          noMissing:
+            "Tidak ada kekurangan yang ditandai. Tim perawatan Anda dapat mengonfirmasi kelayakan akhir.",
+        },
+        therapyFocus: {
+          targeted: "Fokus terapi terarah",
+          immunotherapy: "Fokus imunoterapi",
+          cell: "Fokus terapi sel",
         },
       },
     },

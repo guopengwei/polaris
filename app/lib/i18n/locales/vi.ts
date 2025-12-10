@@ -1410,6 +1410,12 @@ export const vi: TranslationDictionary = {
         copySelected: "Sao chép đã chọn ({count})",
         showingTemplate: "{count} thử nghiệm lâm sàng",
       },
+      grouping: {
+        targeted: "Liệu pháp nhắm trúng đích",
+        immunotherapy: "Liệu pháp miễn dịch",
+        cell: "Liệu pháp tế bào",
+        other: "Thử nghiệm khác",
+      },
       filters: {
         headerTitle: "Lọc & Chọn lọc",
         subtextTemplate:
@@ -1485,6 +1491,10 @@ export const vi: TranslationDictionary = {
           eligibility: "Đánh giá tính đủ điều kiện",
           criteria: "Tiêu chí phù hợp",
           missingInfo: "Thông tin còn thiếu",
+          whyFit: "Vì sao có thể phù hợp",
+          doubleCheck: "Cần kiểm tra thêm",
+          participation: "Những điều cần biết khi tham gia",
+          nextSteps: "Bước tiếp theo",
         },
         labels: {
           nctId: "Mã NCT",
@@ -1502,6 +1512,38 @@ export const vi: TranslationDictionary = {
           origin: "Ghép qua",
           none: "Không có",
           notSpecified: "Không xác định",
+          matchedCriteria: "Tiêu chí phù hợp",
+          therapyFocus: "Loại liệu pháp",
+          therapyFocusUnknown: "Chưa xác định loại liệu pháp",
+          needsClarification: "Cần làm rõ",
+          matchStrength: "Mức độ phù hợp",
+          matchedUnknown: "Không rõ thời gian khớp",
+        },
+        summary: {
+          title: "Tóm tắt",
+          description:
+            "Thông tin chính để chia sẻ với người chăm sóc hoặc bác sĩ.",
+        },
+        buttons: {
+          rerun: "Chạy lại đánh giá",
+          assessing: "Đang đánh giá...",
+        },
+        notes: {
+          safety:
+            "Nội dung này chỉ mang tính tham khảo. Hãy xác nhận tính đủ điều kiện và lịch trình với đội ngũ y tế và điều phối viên thử nghiệm.",
+          focus:
+            "Chúng tôi ưu tiên các thử nghiệm về liệu pháp nhắm trúng đích, miễn dịch và liệu pháp tế bào. Hãy chạy lại nếu có hồ sơ hoặc biomarker mới.",
+        },
+        fallbacks: {
+          rationale:
+            "Tóm tắt về tính đủ điều kiện sẽ hiển thị tại đây khi đánh giá hoàn tất.",
+          noMissing:
+            "Không có điểm thiếu. Đội ngũ y tế của bạn có thể xác nhận tính đủ điều kiện cuối cùng.",
+        },
+        therapyFocus: {
+          targeted: "Ưu tiên liệu pháp nhắm trúng đích",
+          immunotherapy: "Ưu tiên liệu pháp miễn dịch",
+          cell: "Ưu tiên liệu pháp tế bào",
         },
       },
     },

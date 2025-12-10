@@ -1421,6 +1421,12 @@ export const fr: TranslationDictionary = {
         copySelected: "Copier la sélection ({count})",
         showingTemplate: "{count} essais",
       },
+      grouping: {
+        targeted: "Thérapie ciblée",
+        immunotherapy: "Immunothérapie",
+        cell: "Thérapie cellulaire",
+        other: "Autres essais",
+      },
       filters: {
         headerTitle: "Filtrer et affiner",
         subtextTemplate:
@@ -1498,6 +1504,10 @@ export const fr: TranslationDictionary = {
           eligibility: "Évaluation de l’éligibilité",
           criteria: "Critères correspondants",
           missingInfo: "Informations manquantes",
+          whyFit: "Pourquoi cela peut vous convenir",
+          doubleCheck: "Points à vérifier",
+          participation: "Principes de participation",
+          nextSteps: "Prochaines étapes",
         },
         labels: {
           nctId: "NCT ID",
@@ -1515,6 +1525,38 @@ export const fr: TranslationDictionary = {
           origin: "Mis en correspondance via",
           none: "Aucun",
           notSpecified: "Non précisé",
+          matchedCriteria: "Critères correspondants",
+          therapyFocus: "Type de thérapie",
+          therapyFocusUnknown: "Type de thérapie non identifié",
+          needsClarification: "Nécessite des précisions",
+          matchStrength: "Solidité de la correspondance",
+          matchedUnknown: "Date d'appariement inconnue",
+        },
+        summary: {
+          title: "Résumé",
+          description:
+            "Informations clés à partager avec vos proches ou cliniciens.",
+        },
+        buttons: {
+          rerun: "Relancer l'évaluation",
+          assessing: "Évaluation...",
+        },
+        notes: {
+          safety:
+            "Ces détails sont informatifs. Confirmez l'éligibilité et la logistique avec votre équipe soignante et le coordinateur de l'essai.",
+          focus:
+            "Nous mettons en avant les essais de thérapie ciblée, d'immunothérapie et de thérapie cellulaire. Relancez l'appariement si de nouveaux dossiers ou biomarqueurs sont disponibles.",
+        },
+        fallbacks: {
+          rationale:
+            "Le résumé d'éligibilité apparaîtra ici une fois l'évaluation terminée.",
+          noMissing:
+            "Aucune lacune signalée. Votre équipe soignante peut confirmer l'éligibilité finale.",
+        },
+        therapyFocus: {
+          targeted: "Focus thérapie ciblée",
+          immunotherapy: "Focus immunothérapie",
+          cell: "Focus thérapie cellulaire",
         },
       },
     },
