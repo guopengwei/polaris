@@ -1333,6 +1333,12 @@ export const zh: TranslationDictionary = {
         copySelected: "复制所选 ({count})",
         showingTemplate: "{count} 个试验",
       },
+      grouping: {
+        targeted: "靶向治疗",
+        immunotherapy: "免疫治疗",
+        cell: "细胞治疗",
+        other: "其他试验",
+      },
       filters: {
         headerTitle: "筛选和入围",
         subtextTemplate:
@@ -1403,6 +1409,10 @@ export const zh: TranslationDictionary = {
           eligibility: "资格评估",
           criteria: "匹配标准",
           missingInfo: "缺失信息",
+          whyFit: "为何可能适合您",
+          doubleCheck: "需要再确认的内容",
+          participation: "参与要点",
+          nextSteps: "下一步",
         },
         labels: {
           nctId: "NCT ID",
@@ -1420,6 +1430,35 @@ export const zh: TranslationDictionary = {
           origin: "匹配来源",
           none: "无",
           notSpecified: "未指定",
+          matchedCriteria: "匹配标准",
+          therapyFocus: "治疗类型",
+          therapyFocusUnknown: "治疗类型未确定",
+          needsClarification: "需要澄清",
+          matchStrength: "匹配强度",
+          matchedUnknown: "匹配时间未知",
+        },
+        summary: {
+          title: "摘要",
+          description: "与家属或临床医生分享的关键信息。",
+        },
+        buttons: {
+          rerun: "重新评估",
+          assessing: "评估中...",
+        },
+        notes: {
+          safety:
+            "这些细节仅供参考。请与医疗团队和试验协调员确认最终资格和安排。",
+          focus:
+            "我们优先展示靶向治疗、免疫治疗和细胞治疗的试验。如有新的记录或生物标志物，请重新运行匹配。",
+        },
+        fallbacks: {
+          rationale: "评估完成后，资格摘要会显示在此处。",
+          noMissing: "未发现缺项。您的医疗团队可确认最终资格。",
+        },
+        therapyFocus: {
+          targeted: "靶向治疗优先",
+          immunotherapy: "免疫治疗优先",
+          cell: "细胞治疗优先",
         },
       },
     },

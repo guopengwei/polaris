@@ -1396,6 +1396,12 @@ export const en: TranslationDictionary = {
         copySelected: "Copy selected ({count})",
         showingTemplate: "{count} trials",
       },
+      grouping: {
+        targeted: "Targeted therapy",
+        immunotherapy: "Immunotherapy",
+        cell: "Cell therapy",
+        other: "Other trials",
+      },
       card: {
         matchedCriteria: "Matched Criteria",
         missingInfo: "Missing Information",
@@ -1475,6 +1481,10 @@ export const en: TranslationDictionary = {
           eligibility: "Eligibility Assessment",
           criteria: "Matched Criteria",
           missingInfo: "Missing Information",
+          whyFit: "Why this may fit you",
+          doubleCheck: "What to double-check",
+          participation: "Participation basics",
+          nextSteps: "Next steps",
         },
         labels: {
           nctId: "NCT ID",
@@ -1492,6 +1502,36 @@ export const en: TranslationDictionary = {
           origin: "Matched via",
           none: "None",
           notSpecified: "Not specified",
+          matchedCriteria: "Matched criteria",
+          therapyFocus: "Therapy focus",
+          therapyFocusUnknown: "Therapy focus not identified",
+          needsClarification: "Needs clarification",
+          matchStrength: "Match strength",
+          matchedUnknown: "Match timing unavailable",
+        },
+        summary: {
+          title: "Summary",
+          description: "Key facts to share with caregivers or clinicians.",
+        },
+        buttons: {
+          rerun: "Re-run assessment",
+          assessing: "Assessing...",
+        },
+        notes: {
+          safety:
+            "These details are informational. Confirm eligibility and logistics with your care team and the trial coordinator.",
+          focus:
+            "We focus on targeted therapy, immunotherapy, and cell therapy trials first. Re-run matching if new records or biomarkers are available.",
+        },
+        fallbacks: {
+          rationale: "Eligibility summary will appear here once assessed.",
+          noMissing:
+            "No gaps flagged. Your care team can confirm final eligibility.",
+        },
+        therapyFocus: {
+          targeted: "Targeted therapy focus",
+          immunotherapy: "Immunotherapy focus",
+          cell: "Cell therapy focus",
         },
       },
     },

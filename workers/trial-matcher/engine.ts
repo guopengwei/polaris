@@ -77,6 +77,28 @@ const WEIGHTS = {
   targetedTherapyContext: 4,
 } as const;
 
+const THERAPY_THEMES: {
+  key: "targeted" | "immunotherapy" | "cell";
+  label: string;
+  terms: string[];
+}[] = [
+  {
+    key: "targeted",
+    label: "targeted therapy",
+    terms: ["targeted therapy", "tyrosine kinase inhibitor", "TKI"],
+  },
+  {
+    key: "immunotherapy",
+    label: "immunotherapy",
+    terms: ["immunotherapy", "checkpoint inhibitor", "PD-1", "PD-L1", "CTLA-4"],
+  },
+  {
+    key: "cell",
+    label: "cell therapy",
+    terms: ["cell therapy", "CAR T", "CAR-T", "TIL", "adoptive cell"],
+  },
+];
+
 type ClinicalTrialsApiResponse = {
   studies?: Array<Record<string, unknown>>;
   nextPageToken?: string;
@@ -661,6 +683,15 @@ Return ONLY a JSON object with:
     const title = trial.title.toLowerCase();
     const criteria = trial.eligibility_criteria.toLowerCase();
     const combinedText = `${title}\n${criteria}`;
+
+    for (const theme of THERAPY_THEMES) {
+      if (
+        theme.terms.some((term) => combinedText.includes(term.toLowerCase()))
+      ) {
+        score += WEIGHTS.targetedTherapyContext;
+        matches.add(`${theme.label} signals present`);
+      }
+    }
 
     if (
       combinedText.includes(searchTerms.condition.toLowerCase()) ||
@@ -1362,6 +1393,20 @@ Return ONLY a JSON object:
         }),
         `stage:${searchTerms.staging}`,
       );
+    }
+
+    // Therapy-focused expansions to boost targeted/immuno/cell trial recall
+    for (const theme of THERAPY_THEMES) {
+      for (const term of theme.terms.slice(0, 2)) {
+        addPlan(
+          this.buildCtgovUrl({
+            cond: searchTerms.condition,
+            term,
+            pageSize: 25,
+          }),
+          `${theme.label}:${term}`,
+        );
+      }
     }
 
     return plans;

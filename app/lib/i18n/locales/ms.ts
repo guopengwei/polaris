@@ -1342,6 +1342,12 @@ export const ms: TranslationDictionary = {
         copySelected: "Salin yang dipilih ({count})",
         showingTemplate: "{count} ujian klinikal",
       },
+      grouping: {
+        targeted: "Terapi disasarkan",
+        immunotherapy: "Imunoterapi",
+        cell: "Terapi sel",
+        other: "Ujian lain",
+      },
       filters: {
         headerTitle: "Tapis & Senarai Pendek",
         subtextTemplate:
@@ -1419,6 +1425,10 @@ export const ms: TranslationDictionary = {
           eligibility: "Penilaian Kelayakan",
           criteria: "Kriteria Sepadan",
           missingInfo: "Maklumat Hilang",
+          whyFit: "Mengapa ini mungkin sesuai",
+          doubleCheck: "Perkara untuk disemak",
+          participation: "Asas penyertaan",
+          nextSteps: "Langkah seterusnya",
         },
         labels: {
           nctId: "ID NCT",
@@ -1436,6 +1446,38 @@ export const ms: TranslationDictionary = {
           origin: "Dipadankan melalui",
           none: "Tiada",
           notSpecified: "Tidak dinyatakan",
+          matchedCriteria: "Kriteria sepadan",
+          therapyFocus: "Fokus terapi",
+          therapyFocusUnknown: "Fokus terapi tidak dikenal pasti",
+          needsClarification: "Perlu penjelasan",
+          matchStrength: "Kekuatan padanan",
+          matchedUnknown: "Masa padanan tidak diketahui",
+        },
+        summary: {
+          title: "Ringkasan",
+          description:
+            "Fakta penting untuk dikongsi dengan penjaga atau klinisyen.",
+        },
+        buttons: {
+          rerun: "Jalankan semula penilaian",
+          assessing: "Menilai...",
+        },
+        notes: {
+          safety:
+            "Butiran ini bersifat maklumat. Sahkan kelayakan dan logistik dengan pasukan penjagaan serta penyelaras ujian.",
+          focus:
+            "Kami memfokuskan ujian terapi disasarkan, imunoterapi dan terapi sel dahulu. Jalankan semula padanan jika terdapat rekod atau biomarker baharu.",
+        },
+        fallbacks: {
+          rationale:
+            "Ringkasan kelayakan akan dipaparkan di sini selepas penilaian selesai.",
+          noMissing:
+            "Tiada kekurangan yang ditandakan. Pasukan penjagaan anda boleh mengesahkan kelayakan akhir.",
+        },
+        therapyFocus: {
+          targeted: "Fokus terapi disasarkan",
+          immunotherapy: "Fokus imunoterapi",
+          cell: "Fokus terapi sel",
         },
       },
     },

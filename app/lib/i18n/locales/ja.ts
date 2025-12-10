@@ -1398,6 +1398,12 @@ export const ja: TranslationDictionary = {
         copySelected: "選択をコピー ({count})",
         showingTemplate: "{count} 件の治験",
       },
+      grouping: {
+        targeted: "標的療法",
+        immunotherapy: "免疫療法",
+        cell: "細胞療法",
+        other: "その他の治験",
+      },
       filters: {
         headerTitle: "条件で絞り込み & 候補リスト作成",
         subtextTemplate:
@@ -1473,6 +1479,10 @@ export const ja: TranslationDictionary = {
           eligibility: "適格性の評価",
           criteria: "一致した条件",
           missingInfo: "不足している情報",
+          whyFit: "適している理由",
+          doubleCheck: "確認したい点",
+          participation: "参加の基本",
+          nextSteps: "次のステップ",
         },
         labels: {
           nctId: "NCT ID",
@@ -1490,6 +1500,36 @@ export const ja: TranslationDictionary = {
           origin: "照合方法",
           none: "なし",
           notSpecified: "記載なし",
+          matchedCriteria: "一致した基準",
+          therapyFocus: "治療タイプ",
+          therapyFocusUnknown: "治療タイプ不明",
+          needsClarification: "要確認",
+          matchStrength: "マッチ強度",
+          matchedUnknown: "一致時刻不明",
+        },
+        summary: {
+          title: "サマリー",
+          description: "ケアチームや医師と共有する重要ポイント。",
+        },
+        buttons: {
+          rerun: "再評価を実行",
+          assessing: "評価中...",
+        },
+        notes: {
+          safety:
+            "ここでの内容は参考情報です。最終的な適格性や段取りは主治医や治験コーディネーターに確認してください。",
+          focus:
+            "標的療法・免疫療法・細胞療法の治験を優先表示しています。新しい記録やバイオマーカーがあれば再実行してください。",
+        },
+        fallbacks: {
+          rationale: "評価が完了すると適格性の要約がここに表示されます。",
+          noMissing:
+            "不足は特にありません。最終確認は医療チームにご相談ください。",
+        },
+        therapyFocus: {
+          targeted: "標的療法フォーカス",
+          immunotherapy: "免疫療法フォーカス",
+          cell: "細胞療法フォーカス",
         },
       },
     },

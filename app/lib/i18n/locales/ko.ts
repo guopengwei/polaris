@@ -1357,6 +1357,12 @@ export const ko: TranslationDictionary = {
         copySelected: "선택 항목 복사 ({count})",
         showingTemplate: "{count}건의 임상시험",
       },
+      grouping: {
+        targeted: "표적 치료",
+        immunotherapy: "면역치료",
+        cell: "세포치료",
+        other: "기타 임상시험",
+      },
       filters: {
         headerTitle: "필터 및 선택",
         subtextTemplate:
@@ -1431,6 +1437,10 @@ export const ko: TranslationDictionary = {
           eligibility: "적합성 평가",
           criteria: "일치 조건",
           missingInfo: "누락된 정보",
+          whyFit: "적합할 수 있는 이유",
+          doubleCheck: "다시 확인할 점",
+          participation: "참여 기본사항",
+          nextSteps: "다음 단계",
         },
         labels: {
           nctId: "NCT ID",
@@ -1448,6 +1458,36 @@ export const ko: TranslationDictionary = {
           origin: "매칭 경로",
           none: "없음",
           notSpecified: "명시되지 않음",
+          matchedCriteria: "일치하는 기준",
+          therapyFocus: "치료 유형",
+          therapyFocusUnknown: "치료 유형 확인 안 됨",
+          needsClarification: "추가 확인 필요",
+          matchStrength: "매칭 강도",
+          matchedUnknown: "매칭 시점 알 수 없음",
+        },
+        summary: {
+          title: "요약",
+          description: "보호자나 의료진과 공유할 핵심 정보.",
+        },
+        buttons: {
+          rerun: "재평가 실행",
+          assessing: "평가 중...",
+        },
+        notes: {
+          safety:
+            "본 정보는 참고용입니다. 최종 적합성과 일정은 의료진 및 시험 코디네이터에게 확인하세요.",
+          focus:
+            "표적치료, 면역치료, 세포치료 임상을 우선 표시합니다. 새 기록이나 바이오마커가 있으면 다시 실행하세요.",
+        },
+        fallbacks: {
+          rationale: "평가가 완료되면 적합성 요약이 표시됩니다.",
+          noMissing:
+            "추가로 확인할 사항이 없습니다. 최종 적합성은 의료진이 확인할 수 있습니다.",
+        },
+        therapyFocus: {
+          targeted: "표적 치료 포커스",
+          immunotherapy: "면역치료 포커스",
+          cell: "세포치료 포커스",
         },
       },
     },

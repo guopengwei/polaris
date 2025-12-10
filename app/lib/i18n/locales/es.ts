@@ -1423,6 +1423,12 @@ export const es: TranslationDictionary = {
         copySelected: "Copiar seleccionados ({count})",
         showingTemplate: "{count} ensayos",
       },
+      grouping: {
+        targeted: "Terapia dirigida",
+        immunotherapy: "Inmunoterapia",
+        cell: "Terapia celular",
+        other: "Otros ensayos",
+      },
       filters: {
         headerTitle: "Filtrar y preseleccionar",
         subtextTemplate:
@@ -1500,6 +1506,10 @@ export const es: TranslationDictionary = {
           eligibility: "Evaluación de elegibilidad",
           criteria: "Criterios coincidentes",
           missingInfo: "Información faltante",
+          whyFit: "Por qué puede encajar",
+          doubleCheck: "Qué revisar",
+          participation: "Aspectos básicos de participación",
+          nextSteps: "Próximos pasos",
         },
         labels: {
           nctId: "ID NCT",
@@ -1517,6 +1527,37 @@ export const es: TranslationDictionary = {
           origin: "Coincidencia mediante",
           none: "Ninguno",
           notSpecified: "No especificado",
+          matchedCriteria: "Criterios coincidentes",
+          therapyFocus: "Enfoque de terapia",
+          therapyFocusUnknown: "Enfoque de terapia no identificado",
+          needsClarification: "Requiere aclaración",
+          matchStrength: "Fuerza de la coincidencia",
+          matchedUnknown: "Momento de coincidencia no disponible",
+        },
+        summary: {
+          title: "Resumen",
+          description: "Datos clave para compartir con cuidadores o clínicos.",
+        },
+        buttons: {
+          rerun: "Volver a evaluar",
+          assessing: "Evaluando...",
+        },
+        notes: {
+          safety:
+            "Estos detalles son informativos. Confirma elegibilidad y logística con tu equipo médico y el coordinador del ensayo.",
+          focus:
+            "Priorizamos ensayos de terapia dirigida, inmunoterapia y terapia celular. Vuelve a ejecutar el emparejamiento si hay nuevos registros o biomarcadores.",
+        },
+        fallbacks: {
+          rationale:
+            "El resumen de elegibilidad aparecerá aquí cuando se complete la evaluación.",
+          noMissing:
+            "No se marcaron vacíos. Tu equipo médico puede confirmar la elegibilidad final.",
+        },
+        therapyFocus: {
+          targeted: "Enfoque en terapia dirigida",
+          immunotherapy: "Enfoque en inmunoterapia",
+          cell: "Enfoque en terapia celular",
         },
       },
     },

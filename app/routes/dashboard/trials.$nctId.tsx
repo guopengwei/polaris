@@ -2,9 +2,11 @@ import { formatDistanceToNowStrict, parseISO } from "date-fns";
 import {
   ArrowLeftIcon,
   BeakerIcon,
-  CompassIcon,
+  Building2Icon,
   ExternalLinkIcon,
   Loader2Icon,
+  MapPinIcon,
+  ShieldCheckIcon,
   SparklesIcon,
 } from "lucide-react";
 import { type ReactNode, useEffect, useRef } from "react";
@@ -27,6 +29,7 @@ import {
   CardHeader,
   CardTitle,
 } from "~/components/ui/card";
+import { Progress } from "~/components/ui/progress";
 import { Separator } from "~/components/ui/separator";
 import { isPatientRole } from "~/lib/constants/roles";
 import { DEFAULT_LANGUAGE, isLanguageCode } from "~/lib/i18n/config";
@@ -194,6 +197,31 @@ export default function TrialDetailRoute({
     wasAssessing.current = submitting;
   }, [assessFetcher.data, assessFetcher.state, revalidator]);
 
+  const therapyCategory = deriveTherapyCategory(trial);
+  const matchedDistance = trial.matchedAt
+    ? formatDistanceToNowStrict(parseISO(trial.matchedAt), { addSuffix: true })
+    : null;
+  const notProvided = detailT?.labels.notSpecified ?? "Not specified";
+  const statusLabel = trial.status ?? notProvided;
+  const phaseLabel = trial.phase ?? notProvided;
+  const groupingCopy: Record<
+    "targeted" | "immunotherapy" | "cell",
+    string | undefined
+  > = detailT?.therapyFocus ?? {
+    targeted: undefined,
+    immunotherapy: undefined,
+    cell: undefined,
+  };
+  const groupLabel =
+    (therapyCategory && groupingCopy[therapyCategory]) ||
+    (therapyCategory === "targeted"
+      ? "Targeted therapy focus"
+      : therapyCategory === "immunotherapy"
+        ? "Immunotherapy focus"
+        : therapyCategory === "cell"
+          ? "Cell therapy focus"
+          : null);
+
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -203,7 +231,7 @@ export default function TrialDetailRoute({
             Back to trials
           </Link>
         </Button>
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <Badge variant="secondary" className="capitalize">
             {trial.source === "match"
               ? (t?.eligibility.badge.recommendation ??
@@ -216,302 +244,264 @@ export default function TrialDetailRoute({
               trial.isRecruiting ? "bg-emerald-600 text-emerald-50" : ""
             }
           >
-            {trial.status ?? detailT?.labels.notSpecified ?? "Status unknown"}
+            {statusLabel}
           </Badge>
         </div>
       </div>
 
       <div className="grid gap-6 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
-        <TrialOverviewPanel
-          trial={trial}
-          ctgovUrl={ctgovUrl}
-          t={t}
-          needsAssessment={needsAssessment}
-          assessFetcher={assessFetcher}
-          isAssessing={isAssessing}
-          language={language}
-        />
-        <TrialSummaryPanel trial={trial} ctgovUrl={ctgovUrl} t={t} />
-      </div>
-    </div>
-  );
-}
-
-function TrialOverviewPanel({
-  trial,
-  ctgovUrl,
-  t,
-  needsAssessment,
-  assessFetcher,
-  isAssessing,
-  language,
-}: {
-  trial: TrialDetail;
-  ctgovUrl: string;
-  t: ReturnType<typeof useTranslations>["dashboard"]["trials"];
-  needsAssessment: boolean | undefined;
-  assessFetcher: ReturnType<typeof useFetcher>;
-  isAssessing: boolean;
-  language: string;
-}) {
-  const detailT = t?.detailModal;
-
-  return (
-    <Card className="h-full">
-      <CardHeader>
-        <CardTitle className="flex items-center gap-2 text-xl">
-          <BeakerIcon className="size-5" />
-          {trial.title}
-        </CardTitle>
-        <CardDescription className="flex items-center gap-2">
-          <a
-            href={ctgovUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-1 text-primary underline-offset-4 hover:underline"
-          >
-            NCT {trial.nctId}
-            <ExternalLinkIcon className="size-3" aria-hidden />
-          </a>
-          {trial.phase && ` · ${trial.phase}`}
-        </CardDescription>
-      </CardHeader>
-      <CardContent className="space-y-6">
-        {/* Eligibility Assessment Section */}
-        <section className="space-y-4">
-          <h3 className="font-semibold text-base">
-            {detailT?.sections.eligibility ?? "Eligibility Assessment"}
-          </h3>
-
-          <DetailRow
-            label={detailT?.labels.decision ?? "Decision"}
-            value={
+        <Card className="h-full">
+          <CardHeader className="space-y-3">
+            <div className="flex items-start justify-between gap-3">
+              <div className="space-y-1">
+                <CardTitle className="flex items-center gap-2 text-2xl">
+                  <BeakerIcon className="size-5" />
+                  {trial.title}
+                </CardTitle>
+                <CardDescription className="flex flex-wrap items-center gap-2">
+                  <a
+                    href={ctgovUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 text-primary underline-offset-4 hover:underline"
+                  >
+                    NCT {trial.nctId}
+                    <ExternalLinkIcon className="size-3" aria-hidden />
+                  </a>
+                  <span>·</span>
+                  <span>{phaseLabel}</span>
+                </CardDescription>
+              </div>
+              {groupLabel ? (
+                <Badge variant="outline" className="capitalize">
+                  {groupLabel}
+                </Badge>
+              ) : null}
+            </div>
+            <div className="flex flex-wrap gap-2">
               <Badge variant="secondary" className="capitalize">
                 {trial.decision}
               </Badge>
-            }
-          />
+              <Badge variant="outline">
+                {(detailT?.labels.score ?? "Score") +
+                  ` ${Math.round(trial.rankingScore)}/100`}
+              </Badge>
+              <Badge variant="outline">
+                {matchedDistance
+                  ? (detailT?.labels.matchedOn ?? "Matched {time}").replace(
+                      "{time}",
+                      matchedDistance,
+                    )
+                  : (detailT?.labels.matchedUnknown ??
+                    "Match timing unavailable")}
+              </Badge>
+            </div>
+            <Progress
+              value={Math.min(Math.max(trial.rankingScore, 0), 100)}
+              className="h-2"
+              aria-label={detailT?.labels.matchStrength ?? "Match strength"}
+            />
+          </CardHeader>
+          <CardContent className="space-y-8">
+            <DetailSection
+              title={detailT?.sections.whyFit ?? "Why this may fit you"}
+              icon={<ShieldCheckIcon className="size-4 text-emerald-600" />}
+              body={
+                <>
+                  <p className="text-muted-foreground text-sm leading-relaxed">
+                    {trial.rationale ??
+                      detailT?.fallbacks?.rationale ??
+                      "Eligibility summary will appear here once assessed."}
+                  </p>
+                  {trial.matchedCriteria.length > 0 && (
+                    <PillList
+                      items={trial.matchedCriteria}
+                      label={
+                        detailT?.labels.matchedCriteria ?? "Matched criteria"
+                      }
+                      badgeVariant="outline"
+                    />
+                  )}
+                </>
+              }
+            />
 
-          <DetailRow
-            label={detailT?.labels.score ?? "Score"}
-            value={`${Math.round(trial.rankingScore)}/100`}
-          />
+            <DetailSection
+              title={detailT?.sections.doubleCheck ?? "What to double-check"}
+              icon={<SparklesIcon className="size-4 text-amber-600" />}
+              body={
+                trial.missingInformation.length > 0 ? (
+                  <PillList
+                    items={trial.missingInformation}
+                    label={
+                      detailT?.sections.missingInfo ?? "Missing information"
+                    }
+                    badgeVariant="outline"
+                    badgeClassName="bg-amber-50 text-amber-800 dark:bg-amber-950"
+                  />
+                ) : (
+                  <p className="text-muted-foreground text-sm">
+                    {detailT?.fallbacks?.noMissing ??
+                      "No gaps flagged. Your care team can confirm final eligibility."}
+                  </p>
+                )
+              }
+            />
 
-          {trial.rationale && (
-            <DetailRow
-              label={detailT?.labels.rationale ?? "Rationale"}
-              value={
-                <p className="text-muted-foreground text-sm leading-relaxed">
-                  {trial.rationale}
+            <DetailSection
+              title={detailT?.sections.participation ?? "Participation basics"}
+              icon={<MapPinIcon className="size-4 text-sky-600" />}
+              body={
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <DetailRow
+                    label={detailT?.labels.location ?? "Location"}
+                    value={trial.location ?? notProvided}
+                  />
+                  <DetailRow
+                    label={detailT?.labels.sponsor ?? "Sponsor"}
+                    value={trial.sponsor ?? notProvided}
+                  />
+                  <DetailRow
+                    label={detailT?.labels.status ?? "Status"}
+                    value={statusLabel}
+                  />
+                  <DetailRow
+                    label={detailT?.labels.phase ?? "Phase"}
+                    value={phaseLabel}
+                  />
+                  <DetailRow
+                    label={detailT?.labels.origin ?? "Matched via"}
+                    value={trial.originHint ?? "Polaris matching"}
+                  />
+                  <DetailRow
+                    label={detailT?.labels.matchedOn ?? "Matched on"}
+                    value={matchedDistance ?? notProvided}
+                  />
+                </div>
+              }
+            />
+
+            <DetailSection
+              title={detailT?.sections.nextSteps ?? "Next steps"}
+              icon={<Building2Icon className="size-4 text-indigo-600" />}
+              body={
+                <div className="flex flex-wrap gap-3">
+                  <Button asChild variant="default">
+                    <a
+                      href={ctgovUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-2"
+                    >
+                      <ExternalLinkIcon className="size-4" aria-hidden />
+                      View on ClinicalTrials.gov
+                    </a>
+                  </Button>
+
+                  {needsAssessment && (
+                    <assessFetcher.Form method="post">
+                      <input
+                        type="hidden"
+                        name="_intent"
+                        value="assess-trial"
+                      />
+                      <input type="hidden" name="trialId" value={trial.id} />
+                      <input type="hidden" name="language" value={language} />
+                      <Button
+                        type="submit"
+                        variant="outline"
+                        disabled={isAssessing}
+                        className="gap-2"
+                      >
+                        {isAssessing ? (
+                          <Loader2Icon
+                            className="size-4 animate-spin"
+                            aria-hidden
+                          />
+                        ) : (
+                          <SparklesIcon className="size-4" aria-hidden />
+                        )}
+                        {isAssessing
+                          ? (detailT?.buttons?.assessing ?? "Assessing...")
+                          : (detailT?.buttons?.rerun ?? "Re-run assessment")}
+                      </Button>
+                    </assessFetcher.Form>
+                  )}
+                </div>
+              }
+              footer={
+                <p className="text-muted-foreground text-xs leading-relaxed">
+                  {detailT?.notes?.safety ??
+                    "These details are informational. Confirm eligibility and logistics with your care team and the trial coordinator."}
                 </p>
               }
             />
-          )}
-        </section>
+          </CardContent>
+        </Card>
 
-        {trial.matchedCriteria.length > 0 && (
-          <>
+        <Card className="h-full">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2 text-base">
+              <SparklesIcon className="size-4" />
+              {detailT?.summary?.title ?? "Summary"}
+            </CardTitle>
+            <CardDescription>
+              {detailT?.summary?.description ??
+                "Key facts to share with caregivers or clinicians."}
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <DetailRow
+              label={detailT?.labels.nctId ?? "NCT ID"}
+              value={
+                <a
+                  href={ctgovUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 text-primary underline-offset-4 hover:underline"
+                >
+                  {trial.nctId}
+                  <ExternalLinkIcon className="size-3" aria-hidden />
+                </a>
+              }
+            />
+            <DetailRow
+              label={detailT?.labels.therapyFocus ?? "Therapy focus"}
+              value={
+                groupLabel ?? detailT?.labels.therapyFocusUnknown ?? notProvided
+              }
+            />
+            <DetailRow
+              label={detailT?.labels.status ?? "Status"}
+              value={statusLabel}
+            />
+            <DetailRow
+              label={detailT?.labels.score ?? "Score"}
+              value={`${Math.round(trial.rankingScore)}/100`}
+            />
+            <DetailRow
+              label={detailT?.labels.location ?? "Location"}
+              value={trial.location ?? notProvided}
+            />
+            {trial.missingInformation.length > 0 && (
+              <PillList
+                items={trial.missingInformation.slice(0, 5)}
+                label={
+                  detailT?.labels.needsClarification ?? "Needs clarification"
+                }
+                badgeVariant="outline"
+                badgeClassName="bg-amber-50 text-amber-800 dark:bg-amber-950"
+              />
+            )}
             <Separator />
-            <section className="space-y-4">
-              <h3 className="font-semibold text-base">
-                {detailT?.sections.criteria ?? "Matched Criteria"}
-              </h3>
-              <div className="flex flex-col gap-2">
-                {trial.matchedCriteria.map((criterion) => (
-                  <Badge
-                    key={criterion}
-                    variant="outline"
-                    className="shrink whitespace-normal text-left"
-                  >
-                    {criterion}
-                  </Badge>
-                ))}
-              </div>
-            </section>
-          </>
-        )}
-
-        {trial.missingInformation.length > 0 && (
-          <>
-            <Separator />
-            <section className="space-y-4">
-              <h3 className="font-semibold text-base">
-                {detailT?.sections.missingInfo ?? "Missing Information"}
-              </h3>
-              <div className="flex flex-col gap-2">
-                {trial.missingInformation.map((info) => (
-                  <Badge
-                    key={info}
-                    variant="outline"
-                    className="shrink whitespace-normal bg-amber-50 text-left dark:bg-amber-950"
-                  >
-                    {info}
-                  </Badge>
-                ))}
-              </div>
-            </section>
-          </>
-        )}
-
-        <Separator />
-
-        {/* Action Buttons */}
-        <div className="flex flex-wrap gap-3">
-          <Button asChild variant="default">
-            <a
-              href={ctgovUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-2"
-            >
-              <ExternalLinkIcon className="size-4" aria-hidden />
-              {detailT?.viewOnCtGov ?? "View on ClinicalTrials.gov"}
-            </a>
-          </Button>
-
-          {needsAssessment && (
-            <assessFetcher.Form method="post">
-              <input type="hidden" name="_intent" value="assess-trial" />
-              <input type="hidden" name="trialId" value={trial.id} />
-              <input type="hidden" name="language" value={language} />
-              <Button
-                type="submit"
-                variant="outline"
-                disabled={isAssessing}
-                className="gap-2"
-              >
-                {isAssessing ? (
-                  <Loader2Icon className="size-4 animate-spin" aria-hidden />
-                ) : (
-                  <SparklesIcon className="size-4" aria-hidden />
-                )}
-                {isAssessing ? "Assessing..." : "Assess Now"}
-              </Button>
-            </assessFetcher.Form>
-          )}
-        </div>
-      </CardContent>
-    </Card>
-  );
-}
-
-function TrialSummaryPanel({
-  trial,
-  ctgovUrl,
-  t,
-}: {
-  trial: TrialDetail;
-  ctgovUrl: string;
-  t: ReturnType<typeof useTranslations>["dashboard"]["trials"];
-}) {
-  const detailT = t?.detailModal;
-  const matchedDistance = trial.matchedAt
-    ? formatDistanceToNowStrict(parseISO(trial.matchedAt), {
-        addSuffix: true,
-      })
-    : null;
-
-  return (
-    <Card className="h-full">
-      <CardHeader>
-        <CardTitle className="flex items-center gap-2 text-base">
-          <SparklesIcon className="size-4" />
-          {detailT?.sections.overview ?? "Overview"}
-        </CardTitle>
-        <CardDescription>Trial details and metadata</CardDescription>
-      </CardHeader>
-      <CardContent className="space-y-4">
-        <DetailRow
-          label={detailT?.labels.nctId ?? "NCT ID"}
-          value={
-            <a
-              href={ctgovUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 text-primary underline-offset-4 hover:underline"
-            >
-              {trial.nctId}
-              <ExternalLinkIcon className="size-3" aria-hidden />
-            </a>
-          }
-        />
-
-        <DetailRow
-          label={detailT?.labels.status ?? "Status"}
-          value={
-            trial.status ?? detailT?.labels.notSpecified ?? "Not specified"
-          }
-        />
-
-        {trial.phase && (
-          <DetailRow
-            label={detailT?.labels.phase ?? "Phase"}
-            value={trial.phase}
-          />
-        )}
-
-        <DetailRow
-          label={detailT?.labels.location ?? "Location"}
-          value={
-            trial.location ?? detailT?.labels.notSpecified ?? "Not specified"
-          }
-        />
-
-        {trial.sponsor && (
-          <DetailRow
-            label={detailT?.labels.sponsor ?? "Sponsor"}
-            value={trial.sponsor}
-          />
-        )}
-
-        {trial.originHint && (
-          <DetailRow
-            label={detailT?.labels.origin ?? "Matched via"}
-            value={trial.originHint}
-          />
-        )}
-
-        <DetailRow
-          label={detailT?.labels.score ?? "Score"}
-          value={`${Math.round(trial.rankingScore)}/100`}
-        />
-
-        {trial.matchLevel && (
-          <DetailRow
-            label={detailT?.labels.matchLevel ?? "Match Level"}
-            value={
-              <Badge variant="secondary" className="capitalize">
-                {trial.matchLevel}
-              </Badge>
-            }
-          />
-        )}
-
-        {matchedDistance && (
-          <DetailRow
-            label={detailT?.labels.matchedOn ?? "Matched on"}
-            value={matchedDistance}
-          />
-        )}
-
-        <Separator />
-
-        <div className="space-y-2">
-          <p className="font-semibold text-sm">External Resources</p>
-          <Button asChild variant="outline" size="sm" className="w-full">
-            <a
-              href={ctgovUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center justify-center gap-2"
-            >
-              <CompassIcon className="size-4" aria-hidden />
-              Visit ClinicalTrials.gov
-            </a>
-          </Button>
-        </div>
-      </CardContent>
-    </Card>
+            <p className="text-muted-foreground text-xs leading-relaxed">
+              {detailT?.notes?.focus ??
+                "We focus on targeted therapy, immunotherapy, and cell therapy trials first. Re-run matching if new records or biomarkers are available."}
+            </p>
+          </CardContent>
+        </Card>
+      </div>
+    </div>
   );
 }
 
@@ -524,6 +514,85 @@ function DetailRow({ label, value }: { label: string; value: ReactNode }) {
       </dd>
     </div>
   );
+}
+
+function DetailSection({
+  title,
+  icon,
+  body,
+  footer,
+}: {
+  title: string;
+  icon: ReactNode;
+  body: ReactNode;
+  footer?: ReactNode;
+}) {
+  return (
+    <section className="space-y-3 rounded-lg border border-border/60 p-4">
+      <div className="flex items-center gap-2">
+        {icon}
+        <h3 className="font-semibold text-base">{title}</h3>
+      </div>
+      <div className="space-y-2">{body}</div>
+      {footer ? <div>{footer}</div> : null}
+    </section>
+  );
+}
+
+function PillList({
+  label,
+  items,
+  badgeVariant = "outline",
+  badgeClassName,
+}: {
+  label: string;
+  items: string[];
+  badgeVariant?: "outline" | "secondary" | "default";
+  badgeClassName?: string;
+}) {
+  if (!items.length) return null;
+  return (
+    <div className="space-y-2">
+      <p className="font-medium text-muted-foreground text-xs uppercase tracking-wide">
+        {label}
+      </p>
+      <div className="flex flex-wrap gap-2">
+        {items.map((item) => (
+          <Badge
+            key={item}
+            variant={badgeVariant}
+            className={cn("h-auto whitespace-normal", badgeClassName)}
+          >
+            {item}
+          </Badge>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function deriveTherapyCategory(
+  trial: TrialDetail,
+): "targeted" | "immunotherapy" | "cell" | null {
+  const sourceText = (
+    [...trial.matchedCriteria, trial.rationale ?? ""].join(" ") || ""
+  ).toLowerCase();
+
+  if (sourceText.match(/cell therapy|car[-\s]?t|t[-\s]?cell/)) {
+    return "cell";
+  }
+  if (sourceText.match(/immuno|checkpoint|pd-?l1|ctla-?4|tmb|msi/)) {
+    return "immunotherapy";
+  }
+  if (sourceText.match(/targeted|mutation|variant|her2|egfr|alk|braf/)) {
+    return "targeted";
+  }
+
+  return null;
+}
+
+function cn(...classes: Array<string | false | null | undefined>) {
+  return classes.filter(Boolean).join(" ");
 }
 
 export { RouteErrorBoundary as ErrorBoundary } from "~/components/ui/error-boundary";

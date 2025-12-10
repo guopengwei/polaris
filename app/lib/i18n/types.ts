@@ -1135,6 +1135,12 @@ export type TranslationDictionary = {
         copySelected: string; // Copy selected ({count})
         showingTemplate: string; // Showing {count} recruiting trials
       };
+      grouping?: {
+        targeted: string;
+        immunotherapy: string;
+        cell: string;
+        other: string;
+      };
       card?: {
         matchedCriteria: string;
         missingInfo: string;
@@ -1207,6 +1213,10 @@ export type TranslationDictionary = {
           eligibility: string;
           criteria: string;
           missingInfo: string;
+          whyFit?: string;
+          doubleCheck?: string;
+          participation?: string;
+          nextSteps?: string;
         };
         labels: {
           nctId: string;
@@ -1224,6 +1234,33 @@ export type TranslationDictionary = {
           origin: string;
           none: string;
           notSpecified: string;
+          matchedCriteria?: string;
+          therapyFocus?: string;
+          therapyFocusUnknown?: string;
+          needsClarification?: string;
+          matchStrength?: string;
+          matchedUnknown?: string;
+        };
+        summary?: {
+          title: string;
+          description: string;
+        };
+        buttons?: {
+          rerun?: string;
+          assessing?: string;
+        };
+        notes?: {
+          safety?: string;
+          focus?: string;
+        };
+        fallbacks?: {
+          rationale?: string;
+          noMissing?: string;
+        };
+        therapyFocus?: {
+          targeted: string;
+          immunotherapy: string;
+          cell: string;
         };
       };
     };

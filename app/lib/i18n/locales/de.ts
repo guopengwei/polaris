@@ -1426,6 +1426,12 @@ export const de: TranslationDictionary = {
         copySelected: "Auswahl kopieren ({count})",
         showingTemplate: "{count} Studien",
       },
+      grouping: {
+        targeted: "Zielgerichtete Therapie",
+        immunotherapy: "Immuntherapie",
+        cell: "Zelltherapie",
+        other: "Andere Studien",
+      },
       filters: {
         headerTitle: "Filtern & Auswahlliste",
         subtextTemplate:
@@ -1503,6 +1509,10 @@ export const de: TranslationDictionary = {
           eligibility: "Einschätzung der Eignung",
           criteria: "Erfüllte Kriterien",
           missingInfo: "Fehlende Informationen",
+          whyFit: "Warum dies passen könnte",
+          doubleCheck: "Was zu überprüfen ist",
+          participation: "Teilnahme-Basics",
+          nextSteps: "Nächste Schritte",
         },
         labels: {
           nctId: "NCT ID",
@@ -1520,6 +1530,37 @@ export const de: TranslationDictionary = {
           origin: "Abgleich über",
           none: "Keine",
           notSpecified: "Nicht angegeben",
+          matchedCriteria: "Erfüllte Kriterien",
+          therapyFocus: "Therapiefokus",
+          therapyFocusUnknown: "Therapiefokus nicht identifiziert",
+          needsClarification: "Klärung erforderlich",
+          matchStrength: "Stärke des Abgleichs",
+          matchedUnknown: "Abgleichszeitpunkt unbekannt",
+        },
+        summary: {
+          title: "Zusammenfassung",
+          description: "Wichtige Fakten für Angehörige oder Kliniker.",
+        },
+        buttons: {
+          rerun: "Bewertung erneut starten",
+          assessing: "Bewertung läuft...",
+        },
+        notes: {
+          safety:
+            "Diese Details sind informativ. Bestätigen Sie Eignung und Logistik mit Ihrem Behandlungsteam und dem Studienkoordinator.",
+          focus:
+            "Wir priorisieren Studien zu zielgerichteter Therapie, Immuntherapie und Zelltherapie. Starten Sie das Matching erneut, wenn neue Unterlagen oder Biomarker vorliegen.",
+        },
+        fallbacks: {
+          rationale:
+            "Die Eignungszusammenfassung erscheint hier, sobald die Bewertung abgeschlossen ist.",
+          noMissing:
+            "Keine Lücken markiert. Ihr Behandlungsteam kann die finale Eignung bestätigen.",
+        },
+        therapyFocus: {
+          targeted: "Fokus zielgerichtete Therapie",
+          immunotherapy: "Fokus Immuntherapie",
+          cell: "Fokus Zelltherapie",
         },
       },
     },

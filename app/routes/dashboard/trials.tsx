@@ -490,6 +490,22 @@ export default function TrialsRoute({
       })
       .sort((a, b) => (b.rankingScore ?? 0) - (a.rankingScore ?? 0)); // Sort by score descending
   }, [trials, countryFilter, decisionFilter, phaseFilter]);
+  const groupedTrials = useMemo(() => {
+    const buckets: Record<
+      "targeted" | "immunotherapy" | "cell" | "other",
+      TrialMatch[]
+    > = {
+      targeted: [],
+      immunotherapy: [],
+      cell: [],
+      other: [],
+    };
+    for (const trial of filteredTrials) {
+      const category = deriveTherapyCategory(trial);
+      buckets[category].push(trial);
+    }
+    return buckets;
+  }, [filteredTrials]);
 
   useEffect(() => {
     setSelectedTrialIds((prev) => {
@@ -866,8 +882,8 @@ export default function TrialsRoute({
         )}
 
         {trials.length > 0 && (
-          <TrialCardsGrid
-            trials={filteredTrials}
+          <TrialsGroupedGrid
+            groupedTrials={groupedTrials}
             selectedTrialIds={selectedTrialIds}
             onToggleTrial={handleToggleTrial}
             onViewDetails={handleViewTrialDetails}
@@ -1431,6 +1447,124 @@ function TrialCardsGrid({
       ))}
     </div>
   );
+}
+
+function TrialsGroupedGrid({
+  groupedTrials,
+  selectedTrialIds,
+  onToggleTrial,
+  onViewDetails,
+  onAssessTrial,
+  assessingTrialId,
+  t,
+}: {
+  groupedTrials: Record<
+    "targeted" | "immunotherapy" | "cell" | "other",
+    TrialMatch[]
+  >;
+  selectedTrialIds: Set<string>;
+  onToggleTrial: (id: string) => void;
+  onViewDetails: (trial: TrialMatch) => void;
+  onAssessTrial: (trial: TrialMatch) => void;
+  assessingTrialId: string | null;
+  t: ReturnType<typeof useTrialsTranslations>;
+}) {
+  const groupingCopy =
+    t?.grouping ??
+    ({
+      targeted: undefined,
+      immunotherapy: undefined,
+      cell: undefined,
+      other: undefined,
+    } satisfies Record<
+      "targeted" | "immunotherapy" | "cell" | "other",
+      string | undefined
+    >);
+  const groups = [
+    {
+      key: "targeted",
+      label: groupingCopy.targeted ?? "Targeted therapy",
+    },
+    {
+      key: "immunotherapy",
+      label: groupingCopy.immunotherapy ?? "Immunotherapy",
+    },
+    { key: "cell", label: groupingCopy.cell ?? "Cell therapy" },
+    { key: "other", label: groupingCopy.other ?? "Other trials" },
+  ] as const;
+
+  const hasTrials = groups.some(
+    (group) => groupedTrials[group.key]?.length > 0,
+  );
+  if (!hasTrials) {
+    return (
+      <TrialCardsGrid
+        trials={[]}
+        selectedTrialIds={selectedTrialIds}
+        onToggleTrial={onToggleTrial}
+        onViewDetails={onViewDetails}
+        onAssessTrial={onAssessTrial}
+        assessingTrialId={assessingTrialId}
+        t={t}
+      />
+    );
+  }
+
+  return (
+    <div className="space-y-8">
+      {groups.map((group) => {
+        const bucket = groupedTrials[group.key];
+        if (!bucket || bucket.length === 0) return null;
+        return (
+          <section key={group.key} className="space-y-3">
+            <div className="flex items-center justify-between gap-2">
+              <h3 className="font-semibold text-lg">{group.label}</h3>
+              <Badge variant="outline" className="text-xs">
+                {bucket.length} trial{bucket.length === 1 ? "" : "s"}
+              </Badge>
+            </div>
+            <TrialCardsGrid
+              trials={bucket}
+              selectedTrialIds={selectedTrialIds}
+              onToggleTrial={onToggleTrial}
+              onViewDetails={onViewDetails}
+              onAssessTrial={onAssessTrial}
+              assessingTrialId={assessingTrialId}
+              t={t}
+            />
+          </section>
+        );
+      })}
+    </div>
+  );
+}
+
+/**
+ * Buckets trials by therapy focus for a clearer patient view.
+ */
+function deriveTherapyCategory(
+  trial: TrialMatch,
+): "targeted" | "immunotherapy" | "cell" | "other" {
+  const text = (
+    [
+      trial.title,
+      trial.decision,
+      trial.rationale,
+      ...trial.matchedCriteria,
+    ].join(" ") || ""
+  ).toLowerCase();
+
+  if (text.match(/cell therapy|car[-\s]?t|t[-\s]?cell|til\b/)) {
+    return "cell";
+  }
+  if (text.match(/immuno|checkpoint|pd-?l1|ctla-?4|tmb|msi/)) {
+    return "immunotherapy";
+  }
+  if (text.match(/targeted|mutation|variant|her2|egfr|alk|braf|ros1|ret/)) {
+    return "targeted";
+  }
+
+  return "other";
 }
 
 /**
