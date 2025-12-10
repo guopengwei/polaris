@@ -29,6 +29,10 @@ export type TrialMatcherWorkerEnv = WorkerEnv & {
   GEMINI_API_KEY?: string;
 };
 
+const THERAPY_FOCUS_NOTE =
+  "Trial matcher scope: Only consider targeted therapy, immunotherapy, or cell therapy trials.\n" +
+  "Ignore other modalities unless combined with these therapies.";
+
 export default {
   async fetch(request: Request) {
     const url = new URL(request.url);
@@ -145,9 +149,10 @@ async function processTrialMatchingJob(
     client.openAi?.model,
   );
   try {
+    const focusedSummary = applyTherapyFocus(snapshot.summary);
     const matchCount = await engine.matchTrials({
       patientId: message.patientId,
-      contextSummary: snapshot.summary,
+      contextSummary: focusedSummary,
       contextHash: message.contextHash,
       assessmentLimit: message.assessmentLimit,
       language: message.language,
@@ -219,10 +224,11 @@ async function processSingleTrialAssessment(
   );
 
   // Run assessment
+  const focusedSummary = applyTherapyFocus(snapshot.summary);
   const result = await engine.assessSingleTrial({
     trialId: message.trialId,
     nctId: message.nctId,
-    contextSummary: snapshot.summary,
+    contextSummary: focusedSummary,
     contextHash: message.contextHash,
     language: message.language,
   });
@@ -313,6 +319,15 @@ async function loadSnapshotByHash(
     )
     .limit(1);
   return snapshot ?? null;
+}
+
+function applyTherapyFocus(summary: string): string {
+  if (summary.includes(THERAPY_FOCUS_NOTE)) {
+    return summary;
+  }
+  const trimmed = summary.trim();
+  if (!trimmed) return THERAPY_FOCUS_NOTE;
+  return `${trimmed}\n\n${THERAPY_FOCUS_NOTE}`;
 }
 
 function createGeminiClient(env: TrialMatcherWorkerEnv): {
