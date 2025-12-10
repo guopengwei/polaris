@@ -1346,6 +1346,7 @@ export type TranslationDictionary = {
         language: string;
         connections: string;
         notifications: string;
+        email?: string;
         sessions: string;
         password: string;
       };
