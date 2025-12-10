@@ -16,6 +16,7 @@ import {
 } from "~/components/ui/dropdown-menu";
 import { useAuthUser } from "~/hooks/use-auth-user";
 import { getRoleDisplayName, isValidUserRole } from "~/lib/constants/roles";
+import { useScrollToTopOnOpen } from "~/lib/hooks/use-scroll-to-top-on-open";
 import { useTranslations } from "~/lib/i18n/context";
 import { getAvatarUrl } from "~/lib/utils";
 import { Button } from "./ui/button";
@@ -25,6 +26,7 @@ export function UserNav() {
   const { user } = useAuthUser();
   const navigate = useNavigate();
   const submit = useSubmit();
+  const scrollToTopOnOpen = useScrollToTopOnOpen();
   const { avatarUrl, placeholderUrl } = getAvatarUrl(user.image, user.name);
   const initials = user?.name?.slice(0, 2);
   const alt = user?.name ?? t.avatarAlt ?? "User avatar";
@@ -34,7 +36,7 @@ export function UserNav() {
     : undefined;
 
   return (
-    <DropdownMenu>
+    <DropdownMenu onOpenChange={scrollToTopOnOpen}>
       <DropdownMenuTrigger asChild>
         <Button variant="ghost" size="icon" className="size-8 rounded-full">
           <Avatar className="size-8">
