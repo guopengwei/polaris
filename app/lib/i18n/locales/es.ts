@@ -10,7 +10,7 @@ export const es: TranslationDictionary = {
       signUp: "Crear cuenta",
       getStarted: "Comenzar gratis",
       startFreeToday: "Empieza gratis hoy",
-      seeHowItWorks: "Ver cómo funciona",
+      seeHowItWorks: "Descubre cómo funciona",
     },
     languageSwitcher: {
       label: "Idioma",
@@ -22,42 +22,42 @@ export const es: TranslationDictionary = {
     },
     assistant: {
       breadcrumb: "Asistente",
-      heroTitle: "Espacio de Trabajo del Asistente IA",
+      heroTitle: "Tu Asistente Personal de IA",
       heroDescription:
-        "Continúa conversaciones, usa indicaciones rápidas y transmite respuestas de IA en tiempo real con conciencia contextual inteligente.",
+        "Continúa tus conversaciones, recibe sugerencias útiles y obtén respuestas de la IA al instante, siempre con el contexto completo de tu historia médica.",
       sidebar: {
         title: "Conversaciones",
-        description: "Vuelve a un hilo anterior o comienza uno nuevo.",
+        description: "Retoma un tema anterior o comienza uno nuevo.",
         newChatAria: "Iniciar un nuevo chat",
         empty:
-          "Aún no hay conversaciones. Inicia un nuevo chat para comenzar tu viaje con IA.",
+          "Aún no tienes conversaciones. Inicia un chat y deja que la IA te acompañe en este proceso.",
       },
       header: {
         newConversation: "Nueva conversación",
         updatedAgo: "Actualizado {distance}",
-        readyFirstMessage: "Listo para tu primer mensaje",
+        readyFirstMessage: "Estoy listo para escucharte",
         messagesCount: "{count} mensajes",
       },
       input: {
         placeholder:
-          "Pide al asistente resúmenes, próximos pasos o seguimientos…",
+          "Solicita resúmenes, averigua tus próximos pasos o resuelve tus dudas…",
       },
       toasts: {
         sendFailed:
-          "Error al enviar el mensaje. Por favor, inténtalo de nuevo.",
+          "No pudimos enviar el mensaje. Por favor, inténtalo de nuevo.",
         selectConversation:
-          "Selecciona una conversación antes de enviar un mensaje.",
-        waitStreaming: "Por favor, espera a que termine la respuesta actual.",
+          "Selecciona una conversación antes de enviar tu mensaje.",
+        waitStreaming: "Por favor, espera a que termine la respuesta.",
       },
       stats: {
         online: "En línea y listo",
         idle: "Inactivo",
-        prompts: "Indicaciones",
+        prompts: "Sugerencias",
         responses: "Respuestas",
         thisWeek: "esta semana",
         flagged: "Marcados",
         biomarkers: "biomarcadores",
-        latestDoc: "Último doc:",
+        latestDoc: "Último documento:",
         untitled: "Sin título",
         nextEvent: "Próximo evento:",
         onDate: "el",
@@ -65,141 +65,141 @@ export const es: TranslationDictionary = {
       empty: {
         title: "Inicia tu conversación",
         description:
-          "Pregunta sobre tus documentos, prepárate para próximas citas o solicita resúmenes listos para tu equipo de apoyo. Tu asistente de IA está aquí para ayudarte en cada paso.",
+          "Pregunta sobre tus documentos, prepárate para tus citas o pide resúmenes para tu equipo de apoyo. Tu asistente de IA está aquí para ayudarte en cada paso.",
         features: {
           documentAnalysis: "Análisis de documentos",
-          visitPreparation: "Preparación de citas",
+          visitPreparation: "Preparación para citas",
           healthSummaries: "Resúmenes de salud",
-          biomarkerInsights: "Información de biomarcadores",
+          biomarkerInsights: "Análisis de biomarcadores",
         },
       },
     },
   },
   landing: {
     hero: {
-      badge: "Orientación en investigación y ensayos clínicos",
-      title: "Navega tu viaje de salud con confianza",
-      highlight: "Tu viaje, tus decisiones, nuestro apoyo",
+      badge: "Tu guía en investigación y ensayos clínicos",
+      title: "Navega tu salud con confianza",
+      highlight: "Tu camino, tus decisiones, nuestro apoyo",
       description:
-        "Polaris está aquí para apoyarte a ti y a tus seres queridos. Nuestra IA compasiva ofrece información clara y personalizada, empoderándote para tomar decisiones informadas y seguras sobre tu salud, en cada paso del camino.",
-      primaryCta: "Comienza tu viaje",
+        "Polaris está aquí para ti y los tuyos. Nuestra IA empática te brinda información clara y a tu medida, para que tomes decisiones sobre tu salud con seguridad y tranquilidad en cada paso.",
+      primaryCta: "Comienza tu camino",
       secondaryCta: "Descubre cómo ayudamos",
       trustBadges: [
-        "Siempre gratis para empezar",
-        "No se requiere tarjeta de crédito",
+        "Empieza gratis siempre",
+        "Sin tarjeta de crédito",
         "Tu privacidad es nuestra prioridad",
       ],
     },
     patients: {
       badge: "Para pacientes y familias",
-      heading: "Descubriendo mejores opciones de tratamiento, juntos.",
+      heading: "Juntos, descubramos mejores opciones de tratamiento.",
       description:
-        "Combinando análisis avanzado de IA con la calidez de tu red de apoyo, Polaris es tu compañero desde la comprensión de un diagnóstico hasta la exploración de ensayos clínicos que traen nueva esperanza.",
-      cta: "Comienza tu viaje como paciente",
+        "Uniendo el análisis avanzado de IA con la calidez de tu red de apoyo, Polaris te acompaña desde el momento del diagnóstico hasta la exploración de ensayos clínicos que traen nueva esperanza.",
+      cta: "Comienza tu camino como paciente",
       features: {
         aiCompanion: {
-          title: "Tu compañero personal de salud con IA",
+          title: "Tu compañero de salud personal con IA",
           description:
-            "Tu compañero de IA está aquí para escuchar y entender tu historial de salud completo. Ayuda a clarificar la investigación, explicar resultados de pruebas, prepararte para citas y guiarte suavemente hacia opciones de tratamiento personalizadas y ensayos clínicos.",
+            "Tu compañero de IA te escucha y comprende tu historial médico completo. Te ayuda a entender investigaciones complejas, interpretar resultados y prepararte para tus citas, guiándote con calidez hacia opciones personalizadas y ensayos clínicos.",
         },
         supportTeam: {
           title: "Tu círculo de apoyo, siempre cerca",
           description:
-            "Nunca estás solo en este viaje. Invita fácilmente a familiares y amigos para ayudar a gestionar citas, seguir tu progreso y tomar decisiones importantes contigo, juntos.",
+            "No estás solo en este camino. Invita fácilmente a familiares y amigos para que te ayuden a gestionar citas, seguir tu progreso y tomar decisiones importantes contigo.",
         },
         documentHub: {
-          title: "Tu centro de documentos seguro",
+          title: "Tu centro seguro de documentos",
           description:
-            "Un lugar seguro y sencillo para subir, organizar y compartir tus documentos médicos. Desde resultados de laboratorio hasta informes de imágenes, todo está organizado y accesible cuando lo necesites.",
+            "Un espacio seguro y sencillo para subir, organizar y compartir tus informes médicos. Desde resultados de laboratorio hasta imágenes, todo organizado y accesible cuando lo necesites.",
         },
       },
     },
     caregivers: {
       badge: "Para tu equipo de apoyo",
-      heading: "Apoya a tus seres queridos con claridad y confianza.",
+      heading: "Brinda apoyo a tus seres queridos con claridad y confianza.",
       description:
-        "Ya seas familiar, amigo o cuidador profesional, Polaris te proporciona las herramientas y la información que necesitas para ofrecer el mejor apoyo posible.",
+        "Ya seas familiar, amigo o cuidador profesional, Polaris te ofrece las herramientas y la información que necesitas para dar el mejor apoyo posible.",
       cta: "Únete a un equipo de apoyo",
       features: {
         monitor: {
-          title: "Una visión clara de su viaje",
+          title: "Una visión clara de su situación",
           description:
-            "Un panel de control único y compartido te muestra el estado de cada paciente que te ha invitado, para que puedas mantenerte informado de un vistazo sin necesidad de llamar o enviar mensajes.",
+            "Un panel compartido te muestra el estado de cada paciente que te ha invitado, manteniéndote informado de un vistazo sin necesidad de llamadas o mensajes constantes.",
         },
         coordinate: {
-          title: "Coordinación de cuidados sin interrupciones",
+          title: "Coordinación de cuidados fluida",
           description:
-            "Comunícate directa y de forma segura con los pacientes. Recibe actualizaciones en tiempo real sobre síntomas, medicamentos y citas, todo en un solo lugar.",
+            "Comunícate de forma directa y segura con los pacientes. Recibe actualizaciones en tiempo real sobre síntomas, medicamentos y citas, todo en un solo lugar.",
         },
         assistant: {
-          title: "Un asistente de IA para tu equipo",
+          title: "Un asistente de IA para el equipo",
           description:
-            "Recibe información basada en datos y análisis de tendencias para preparar las visitas al médico. Siéntete seguro sabiendo qué preguntas hacer y cómo apoyarles mejor.",
+            "Obtén información basada en datos y análisis de tendencias para preparar las visitas médicas. Siente la seguridad de saber qué preguntar y cómo apoyar mejor.",
         },
       },
     },
     howItWorks: {
-      heading: "Empezar es sencillo",
+      heading: "Empezar es muy sencillo",
       description:
-        "No se necesita configuración ni capacitación complicada. Solo unos pocos pasos sencillos para comenzar a coordinar la atención.",
+        "Olvídate de configuraciones complejas. Solo unos pasos simples para comenzar a coordinar el cuidado.",
       steps: {
         create: {
           step: "1",
           title: "Crea tu cuenta",
           description:
-            "Registrarse como paciente o miembro de un equipo de apoyo es rápido y fácil—toma menos de dos minutos.",
+            "Registrarse como paciente o miembro del equipo de apoyo es rápido y fácil: te tomará menos de dos minutos.",
         },
         connect: {
           step: "2",
           title: "Conecta tu círculo de cuidado",
           description:
-            "Los pacientes pueden invitar a familiares, amigos o cuidadores a unirse a su círculo. Los miembros del equipo de apoyo simplemente aceptan la invitación para conectarse.",
+            "Como paciente, puedes invitar a familiares o amigos a tu círculo. El equipo de apoyo solo debe aceptar la invitación para conectarse.",
         },
         manage: {
           step: "3",
-          title: "Gestiona tu viaje de salud, juntos",
+          title: "Gestionen juntos el camino hacia la salud",
           description:
-            "Comienza a subir documentos, rastrear síntomas, enviar mensajes de forma segura y recibir información útil impulsada por la IA.",
+            "Suban documentos, registren síntomas, envíen mensajes seguros y reciban información útil impulsada por la IA.",
         },
       },
     },
     testimonials: {
-      heading: "Historias reales de esperanza y empoderamiento",
+      heading: "Historias reales de esperanza y fortaleza",
       description:
-        "Escucha a pacientes y familias que han encontrado nuevos caminos con Polaris.",
+        "Escucha a pacientes y familias que han encontrado nuevos caminos gracias a Polaris.",
       list: {
         sarah: {
           quote:
-            "Polaris encontró un ensayo clínico que nunca habría descubierto por mi cuenta. La IA me ayudó a entender cómo podría ayudar a mi situación específica, y mi familia estuvo ahí para apoyar mi decisión. Nos trajo mucha esperanza.",
+            "Polaris encontró un ensayo clínico que jamás habría descubierto por mi cuenta. La IA me ayudó a entender cómo podía beneficiarme, y mi familia me apoyó en la decisión. Nos devolvió la esperanza.",
           author: "Sarah M.",
           role: "Paciente",
         },
         david: {
           quote:
-            "El análisis de IA descubrió un nuevo enfoque de tratamiento que el médico de mi madre no había considerado. Llevamos la información a su próxima cita, y condujo a un cambio positivo en su plan de tratamiento.",
+            "El análisis de la IA descubrió un enfoque de tratamiento que el médico de mi madre no había considerado. Presentamos esa información en la consulta y logramos un cambio positivo en su plan.",
           author: "David L.",
-          role: "Hijo y partidario",
+          role: "Hijo y cuidador",
         },
         jennifer: {
           quote:
-            "Cada semana, Polaris proporciona la última investigación relevante para la condición de mi padre. Nos sentimos mucho más empoderados sabiendo que no nos estamos perdiendo opciones que potencialmente cambian la vida. El panel de control mantiene a toda nuestra familia en la misma sintonía.",
+            "Cada semana, Polaris me entrega la última investigación relevante para la condición de mi padre. Nos sentimos mucho más capaces sabiendo que no pasamos por alto opciones vitales. El panel mantiene a toda la familia alineada.",
           author: "Jennifer K.",
           role: "Hija y coordinadora de cuidados",
         },
       },
     },
     cta: {
-      heading: "Comienza hoy tu viaje hacia mejores opciones de tratamiento.",
+      heading: "Comienza hoy tu camino hacia mejores opciones de tratamiento.",
       description:
-        "Únete a una comunidad de pacientes que encuentran nueva esperanza a través de la investigación impulsada por IA y la búsqueda de ensayos clínicos, todo mientras estás rodeado del amor y apoyo de familiares y amigos.",
-      primaryCta: "Inicia tu viaje gratis",
+        "Únete a una comunidad de pacientes que encuentran nueva esperanza a través de la investigación con IA y la búsqueda de ensayos clínicos, rodeados del amor y apoyo de los suyos.",
+      primaryCta: "Inicia tu camino gratis",
       secondaryCta: "Inicia sesión en tu cuenta",
       footnote:
-        "Gratis para empezar • No se necesita tarjeta de crédito • Tú tienes el control",
+        "Gratis para empezar • Sin tarjeta de crédito • Tú tienes el control",
     },
     footer: {
       description:
-        "Ayudándote a ti y a tus seres queridos a navegar el camino hacia una mejor salud con IA compasiva y apoyo comunitario.",
+        "Ayudándote a ti y a tus seres queridos a navegar el camino hacia una mejor salud con una IA empática y el apoyo de la comunidad.",
       product: {
         title: "Producto",
         links: {
@@ -227,7 +227,7 @@ export const es: TranslationDictionary = {
         },
       },
       legal:
-        "© {year} {app}. Todos los derechos reservados. Este servicio es solo para fines informativos y no sustituye el asesoramiento médico profesional, el diagnóstico o el tratamiento. Busca siempre el consejo de tu médico u otro proveedor de salud calificado si tienes alguna pregunta sobre una condición médica.",
+        "© {year} {app}. Todos los derechos reservados. Este servicio es solo para fines informativos y no sustituye el asesoramiento médico profesional, diagnóstico o tratamiento. Consulta siempre a tu médico u otro profesional de la salud cualificado si tienes preguntas sobre una condición médica.",
     },
   },
   legal: {
@@ -248,11 +248,11 @@ export const es: TranslationDictionary = {
       orContinue: "O continuar con",
       socialLoginWith: "Continuar con {provider}",
       sessionExpired:
-        "Por tu seguridad, tu sesión ha expirado. Por favor, inicia sesión de nuevo para continuar.",
+        "Por seguridad, tu sesión ha caducado. Por favor, inicia sesión de nuevo para continuar.",
     },
     signIn: {
-      title: "Bienvenido de nuevo",
-      description: "Inicia sesión en tu cuenta para continuar tu viaje.",
+      title: "¡Qué bueno verte de nuevo!",
+      description: "Ingresa a tu cuenta para continuar tu camino.",
       button: "Iniciar sesión",
       buttonLoading: "Iniciando sesión...",
       noAccount: "¿No tienes una cuenta?",
@@ -261,19 +261,19 @@ export const es: TranslationDictionary = {
     signUp: {
       title: "Crea tu cuenta",
       description:
-        "Únete a nuestra comunidad para obtener información de salud personalizada y apoyo. Es gratis para empezar.",
+        "Únete a nuestra comunidad para recibir apoyo y guía personalizada en salud. Empezar es gratis.",
       roleLegend: "¿Cómo te unes hoy?",
       roleHelper:
         "Esto nos ayuda a personalizar tu experiencia. 'Equipo de apoyo' incluye familiares, amigos y cualquier persona que ayude con el cuidado.",
       roles: {
         patient: {
-          label: "Soy paciente o familiar",
+          label: "Soy paciente o familiar directo",
           description:
-            "Estoy navegando un viaje de salud para mí o un ser querido.",
+            "Estoy recorriendo un camino de salud para mí o un ser querido.",
         },
         caregiver_support: {
           label: "Soy miembro de un equipo de apoyo",
-          description: "Estoy ayudando a alguien brindando cuidado y apoyo.",
+          description: "Ayudo brindando cuidados y apoyo a alguien.",
         },
       },
       button: "Crear cuenta",
@@ -292,8 +292,8 @@ export const es: TranslationDictionary = {
     forgotPassword: {
       title: "¿Olvidaste tu contraseña?",
       description:
-        "No hay problema. Introduce tu dirección de correo electrónico a continuación y te enviaremos un enlace para restablecerla.",
-      placeholder: "Introduce tu dirección de correo electrónico",
+        "No hay problema. Introduce tu correo electrónico y te enviaremos un enlace para restablecerla.",
+      placeholder: "Introduce tu correo electrónico",
       button: "Enviar enlace de restablecimiento",
       buttonLoading: "Enviando...",
     },
@@ -305,12 +305,12 @@ export const es: TranslationDictionary = {
       buttonLoading: "Restableciendo...",
     },
     completeProfile: {
-      titleTemplate: "¡Bienvenido, {name}! Configuremos tu perfil.",
+      titleTemplate: "Bienvenido/a, {name}. Vamos a configurar tu perfil.",
       description:
-        "Algunos detalles más nos ayudarán a adaptar tu experiencia y conectarte con los recursos adecuados.",
+        "Unos detalles más nos ayudarán a personalizar tu experiencia y conectarte con los recursos adecuados.",
       roleLegend: "¿Cuál es tu rol principal?",
       roleHelper:
-        "Esto nos ayuda a entender cómo usarás Polaris. Siempre puedes cambiar esto más tarde.",
+        "Esto nos ayuda a entender cómo usarás Polaris. Siempre puedes cambiarlo más tarde.",
       button: "Completar perfil",
       buttonLoading: "Guardando...",
     },
@@ -318,16 +318,16 @@ export const es: TranslationDictionary = {
   notFound: {
     message: "¡Vaya! No encontramos esa página.",
     detail:
-      "Parece que la página que buscas no existe o puede haber sido movida. Vamos a ponerte de nuevo en camino.",
+      "Parece que la página que buscas no existe o se ha movido. Vamos a ponerte de nuevo en camino.",
   },
   todos: {
-    title: "Tareas",
-    addTask: "Agregar tarea",
+    title: "Mis tareas",
+    addTask: "Añadir tarea",
     createTaskTitle: "Crear nueva tarea",
     createTaskDescription:
-      "Agrega una nueva tarea con detalles, prioridad y fecha de vencimiento.",
+      "Añade una nueva tarea indicando detalles, prioridad y fecha límite.",
     noTasksFound: "No se encontraron tareas",
-    noTasksFoundDetail: "Intenta ajustar tus filtros o crea una nueva tarea.",
+    noTasksFoundDetail: "Prueba ajustando los filtros o crea una tarea nueva.",
     filters: {
       allTasks: "Todas las tareas",
       overdue: "Vencidas",
@@ -349,16 +349,16 @@ export const es: TranslationDictionary = {
     },
     form: {
       taskTitle: "Título de la tarea",
-      taskTitlePlaceholder: "Ingresa la descripción de la tarea",
+      taskTitlePlaceholder: "Describe brevemente la tarea",
       priority: "Prioridad",
       selectPriority: "Seleccionar prioridad",
       category: "Categoría",
       selectCategory: "Seleccionar categoría",
-      dueDate: "Fecha de vencimiento (opcional)",
+      dueDate: "Fecha límite (opcional)",
       notes: "Notas (opcional)",
-      notesPlaceholder: "Agrega detalles o instrucciones adicionales",
-      addTask: "Agregar tarea",
-      addingTask: "Agregando...",
+      notesPlaceholder: "Añade detalles o instrucciones adicionales",
+      addTask: "Añadir tarea",
+      addingTask: "Añadiendo...",
     },
     item: {
       overdueBy: "Vencida por",
@@ -366,7 +366,7 @@ export const es: TranslationDictionary = {
     },
   },
   userNav: {
-    homePage: "Página de inicio",
+    homePage: "Inicio",
     accountSettings: "Configuración de cuenta",
     adminPanel: "Panel de administración",
     logout: "Cerrar sesión",
@@ -392,8 +392,7 @@ export const es: TranslationDictionary = {
       metaTitle: "Panel de control",
       breadcrumb: "Panel de control",
       greetingTemplate: "👋 Hola, {name}",
-      description:
-        "Supervisa las operaciones del marketplace, campañas, exportaciones y pagos.",
+      description: "Supervisa operaciones, campañas, exportaciones y pagos.",
       metrics: {
         totalCampaigns: {
           title: "Total de campañas",
@@ -425,7 +424,7 @@ export const es: TranslationDictionary = {
           status: "Estado",
           actions: "Acciones",
         },
-        rewardTypeFallback: "tarjeta de regalo",
+        rewardTypeFallback: "Tarjeta de regalo",
         consentsActive: "activos",
         consentsRevoked: "revocados",
         pendingExportsLabel: "Exportaciones",
@@ -446,7 +445,7 @@ export const es: TranslationDictionary = {
           campaign: "Campaña",
           status: "Estado",
           updated: "Actualizado",
-          export: "Exportar",
+          export: "Exportación",
         },
         statusActive: "Activo",
         statusRevoked: "Revocado",
@@ -498,7 +497,7 @@ export const es: TranslationDictionary = {
     assistant: {
       bannerTitle: "Conversaciones del asistente de IA (solo lectura)",
       bannerDescription:
-        "Estás viendo el historial de conversaciones del asistente del paciente. El equipo de apoyo no puede enviar mensajes en su nombre.",
+        "Estás viendo el historial de conversaciones del asistente. Como miembro del equipo de apoyo, no puedes enviar mensajes en nombre del paciente.",
       cardTitle: "Asistente de IA",
       cardDescription:
         "Consulta las conversaciones del paciente con el asistente de IA.",
@@ -515,7 +514,7 @@ export const es: TranslationDictionary = {
     messages: {
       noThreadTitle: "Hilo de mensajes",
       noThreadDescription:
-        "Aún no existe un hilo con este paciente. Se creará cuando envíes tu primer mensaje.",
+        "Aún no tienes mensajes con este paciente. La conversación se abrirá en cuanto envíes el primer mensaje.",
       conversationTitleTemplate: "Conversación con {name}",
       unreadBadgeTemplate: "{count} sin leer",
       emptyState: "Sin mensajes. Inicia la conversación abajo.",
@@ -528,7 +527,7 @@ export const es: TranslationDictionary = {
         sent: "Enviado",
       },
       selectThreadPrompt: "Elige una conversación para ver mensajes",
-      quickRepliesLabel: "Respuestas rápidas:",
+      quickRepliesLabel: "Plantillas de respuesta:",
       quickRepliesPlaceholder: "Seleccionar plantilla",
       textareaPlaceholder: "Escribe tu mensaje...",
       send: "Enviar",
@@ -537,17 +536,17 @@ export const es: TranslationDictionary = {
         followUp: {
           label: "Se requiere seguimiento",
           content:
-            "Hola, noté que esto requiere seguimiento. ¿Podrías dar más detalles?",
+            "Hola, noté que esto requiere seguimiento. ¿Podrías contarme más?",
         },
         documentsReviewed: {
           label: "Documentos revisados",
           content:
-            "He revisado tus documentos y todo se ve bien. Avísame si tienes preguntas.",
+            "Revisé tus documentos y todo se ve bien. Avísame si tienes dudas.",
         },
         appointmentReminder: {
           label: "Recordatorio de cita",
           content:
-            "Recordatorio de tu próxima cita. Confirma si podrás asistir.",
+            "Te recuerdo tu próxima cita. ¿Me confirmas si podrás asistir?",
         },
         thankYou: {
           label: "Gracias",
@@ -564,12 +563,12 @@ export const es: TranslationDictionary = {
     },
   },
   dashboard: {
-    title: "Panel de control",
+    title: "Mi panel",
     uploadDocument: "Subir documento",
     reviewTimeline: "Revisar línea de tiempo",
-    inviteSupportTeam: "Invitar miembro del equipo de apoyo",
+    inviteSupportTeam: "Invitar a mi equipo de apoyo",
     getSecondOpinion: "Segunda opinión",
-    greeting: "¡Hola, {preferredName}!",
+    greeting: "Hola, {preferredName}",
     sidebar: {
       patientHub: "Centro del paciente",
       carePlanVersionTemplate: "Plan de cuidados v{version}",
@@ -606,54 +605,54 @@ export const es: TranslationDictionary = {
     overview: {
       title: "Tu panel de control",
       breadcrumb: "Resumen",
-      welcomeBack: "Bienvenido de nuevo",
-      healthSummary: "Aquí está tu resumen de salud actual.",
+      welcomeBack: "¡Qué alegría verte!",
+      healthSummary: "Este es tu resumen de salud al día de hoy.",
       pendingReviews: "Próximas tareas",
       document: "documento",
       documents: "documentos",
       upcomingEvents: "Próximos eventos",
       none: "Ninguno",
-      assistantStatus: "Estado del análisis de guías",
+      assistantStatus: "Estado del análisis",
       ready: "Listo",
       wakingUp: "Despertando",
       totalDocuments: "Total de documentos",
-      timelineEventsTracked: "Eventos de línea de tiempo rastreados",
-      biomarkersTracked: "Biomarcadores rastreados",
+      timelineEventsTracked: "Eventos rastreados",
+      biomarkersTracked: "Biomarcadores",
       selfReportsThisWeek: "Auto-reportes esta semana",
       latestDocuments: "Últimos documentos",
       latestDocumentsDescription: "Tus documentos más recientes y su estado.",
       buildYourHealthRecord: "Construye tu historial de salud",
       buildYourHealthRecordDescription:
-        "Comienza subiendo tu primer registro médico. Polaris lo organizará automáticamente y generará resúmenes y entradas de línea de tiempo para ti.",
+        "Sube tu primer registro médico. Polaris lo organizará, creará resúmenes y armará tu línea de tiempo automáticamente.",
       uploadDocumentAction: "Subir documento",
       autoExtractTip:
-        "Polaris extrae automáticamente diagnósticos, medicamentos y biomarcadores para que aparezcan en el centro en segundos.",
+        "Polaris detecta automáticamente diagnósticos, medicamentos y biomarcadores para mostrártelos aquí en segundos.",
       untitledDocument: "Documento sin título",
       uploaded: "Subido",
-      recentTimelineEvents: "Eventos recientes de la línea de tiempo",
+      recentTimelineEvents: "Eventos recientes",
       recentTimelineEventsDescription:
-        "Hitos clave y actividades de tu viaje de salud.",
-      timelineStartsHere: "Tu línea de tiempo de salud comienza aquí",
+        "Hitos clave y actividades de tu camino de salud.",
+      timelineStartsHere: "Tu línea de tiempo comienza aquí",
       timelineStartsHereDescription:
-        "A medida que agregues documentos, los hitos clave aparecerán automáticamente. También puedes agregar tus propios eventos, como citas o tratamientos.",
+        "Al subir documentos, los hitos clave aparecerán solos. También puedes añadir tus propios eventos, como citas o tratamientos.",
       openTimeline: "Abrir línea de tiempo",
       visitBrief: "¿Necesitas un resumen de visita?",
       visitBriefDescription:
-        "Inicia una entrada de línea de tiempo para generar un resumen imprimible para tu próxima cita.",
-      createTimelineEntry: "Crear entrada de línea de tiempo",
+        "Inicia una entrada en la línea de tiempo para generar un resumen imprimible para tu próxima cita.",
+      createTimelineEntry: "Crear entrada",
       biomarkerHighlights: "Destacados de biomarcadores",
       biomarkerHighlightsDescription:
-        "Tus últimos resultados de laboratorio e información impulsada por IA.",
+        "Tus últimos resultados de laboratorio y análisis impulsado por IA.",
       trackedBiomarker: "biomarcador rastreado",
       trackedBiomarkers: "biomarcadores rastreados",
       flaggedValue: "valor marcado",
       flaggedValues: "valores marcados",
       trackFirstBiomarker: "Rastrea tu primer biomarcador",
       trackFirstBiomarkerDescription:
-        "Los documentos que agregues ahora poblarán automáticamente los laboratorios aquí. Registra una lectura manualmente si quieres capturar algo que aún no está en tu historial.",
+        "Los documentos que añadas poblarán automáticamente los laboratorios. Registra una lectura manualmente si quieres capturar algo que aún no está en tu historial.",
       logBiomarker: "Registrar biomarcador",
       baselineLabsTip:
-        "Trae laboratorios de referencia de los últimos 90 días—Polaris resaltará los valores fuera de rango al instante.",
+        "Sube análisis de referencia de los últimos 90 días: Polaris resaltará los valores fuera de rango al instante.",
       observed: "Observado",
       range: "Rango",
       selfReportedNotes: "Notas auto-reportadas",
@@ -667,18 +666,18 @@ export const es: TranslationDictionary = {
       highSeverityNotes: "notas de alta severidad",
       captureHowYouFeel: "Captura cómo te sientes",
       captureHowYouFeelDescription:
-        "Notas diarias cortas ayudan a tu equipo de cuidado a ver qué funciona. Comienza con síntomas, estado de ánimo o efectos de medicamentos.",
+        "Notas diarias cortas ayudan a tu equipo a entender qué te funciona mejor. Empieza registrando síntomas, tu estado de ánimo o efectos de la medicación.",
       addSelfReport: "Agregar auto-reporte",
       sharingPatternTip:
-        "¿Compartiendo un patrón con tu equipo de apoyo? Etiqueta tu nota para que reciban la actualización en su resumen.",
+        "¿Compartes un patrón con tu equipo? Etiqueta tu nota para que reciban la actualización en su resumen.",
       symptom: "Síntoma:",
       unableToLoadDashboard: "No se pudo cargar el panel de control",
       unableToLoadDashboardDescription:
         "Por favor, actualiza la página o inténtalo de nuevo en unos momentos.",
       workflowIllustrations: {
-        title: "Tu viaje en Polaris",
+        title: "Tu experiencia con Polaris",
         description:
-          "Transforma los registros médicos sin procesar en una línea de tiempo estructurada, un panel de biomarcadores y una guía clínica clara en tres pasos.",
+          "Transforma tus registros médicos en una línea de tiempo estructurada, un panel de biomarcadores y una guía clínica clara en tres pasos.",
         cta: "Comenzar",
         steps: {
           uploadRecords: {
@@ -690,7 +689,7 @@ export const es: TranslationDictionary = {
           seeTimeline: {
             title: "Revisa tu línea de tiempo",
             description:
-              "Cada documento alimenta la línea de tiempo de Polaris, resalta hitos y biomarcadores para que puedas seguir tendencias sin hojas de cálculo.",
+              "Cada documento alimenta la línea de tiempo de Polaris, destacando hitos y biomarcadores para que puedas seguir tendencias sin hojas de cálculo.",
             badge: "Línea de tiempo",
           },
           reviewGuidelines: {
@@ -740,28 +739,29 @@ export const es: TranslationDictionary = {
     caregiver: {
       title: "Panel del equipo de apoyo",
       breadcrumb: "Resumen",
-      welcomeBack: "¡Bienvenido de nuevo, {name}!",
-      supportingPatient: "Estás apoyando a {count} paciente.",
-      supportingPatients: "Estás apoyando a {count} pacientes.",
+      welcomeBack: "¡Hola de nuevo, {name}!",
+      supportingPatient: "Estás cuidando a {count} paciente.",
+      supportingPatients: "Estás cuidando a {count} pacientes.",
       description:
         "Este es tu espacio para gestionar invitaciones, revisar actualizaciones y comunicarte de forma segura.",
       activePatients: "Pacientes activos",
-      secureAccess: "Tienes acceso seguro",
+      secureAccess: "Acceso seguro",
       pendingInvitations: "Invitaciones pendientes",
       waitingResponse: "Esperando tu respuesta",
-      unreadThreads: "Hilos no leídos",
-      newMessages: "Nuevos mensajes para revisar",
+      unreadThreads: "Conversaciones no leídas",
+      newMessages: "Nuevos mensajes",
       activePatientsCount: "Pacientes activos ({count})",
       secureAccessDescription:
         "Tienes acceso seguro a los siguientes pacientes.",
       readyToSupport: "Listo para apoyar",
       readyToSupportDescription:
-        "Una vez que un paciente acepte tu invitación para unirse a su equipo de cuidado, aparecerá aquí.",
+        "Cuando un paciente acepte tu invitación para unirse a su equipo, aparecerá aquí.",
       pendingInvitationsCount: "Invitaciones pendientes ({count})",
       acceptInvitations:
-        "Acepta estas invitaciones para comenzar a colaborar en su viaje de salud.",
+        "Acepta estas invitaciones para comenzar a colaborar en su camino de salud.",
       allCaughtUp: "Todo al día",
-      noPendingInvitations: "No tienes invitaciones pendientes ahora mismo.",
+      noPendingInvitations:
+        "No tienes invitaciones pendientes en este momento.",
       relationship: "Relación:",
       unreadMessages: "Mensajes no leídos",
       upToDate: "Al día",
@@ -771,14 +771,14 @@ export const es: TranslationDictionary = {
       manageAccess: "Gestionar acceso",
       invitationPending: "Invitación pendiente",
       reviewInvitation: "Revisar invitación",
-      justNow: "justo ahora",
+      justNow: "ahora mismo",
     },
     documents: {
       title: "Centro de documentos",
       breadcrumb: "Documentos",
       pageTitle: "Tu centro de documentos",
       pageDescription:
-        "Este es tu espacio central para todos los registros de salud. Rastrea su estado y ve información impulsada por IA a medida que se genera.",
+        "Este es el espacio central para todos tus registros de salud. Rastrea su estado y consulta la información generada por IA tan pronto como esté disponible.",
       upload: {
         dragDrop: "Arrastra y suelta documentos aquí, o ",
         browse: "busca archivos",
@@ -787,21 +787,21 @@ export const es: TranslationDictionary = {
           triage: {
             title: "Clasificación inteligente",
             description:
-              "Los documentos se ponen en cola para extracción de IA inmediatamente después de subirlos.",
+              "Los documentos se procesan con IA inmediatamente después de subirlos.",
           },
           storage: {
             title: "Almacenamiento seguro",
             description:
-              "Los archivos están encriptados en reposo y nunca salen de tu región de Cloudflare.",
+              "Los archivos se cifran en reposo y nunca salen de tu región segura.",
           },
         },
         messages: {
-          invalidTypeTemplate: "{file} no es un tipo de archivo admitido.",
+          invalidTypeTemplate: "El archivo {file} no es compatible.",
           tooLargeTemplate: "{file} supera el límite de {size}MB.",
-          successTemplate: "{file} se cargó correctamente.",
-          unexpectedResponse: "Respuesta del servidor inesperada.",
+          successTemplate: "{file} se subió correctamente.",
+          unexpectedResponse: "Respuesta inesperada del servidor.",
           uploadFailed:
-            "Error al cargar el archivo. Por favor, inténtalo de nuevo.",
+            "Error al subir el archivo. Por favor, inténtalo de nuevo.",
           unreachable: "No se pudo conectar con el servidor.",
         },
       },
@@ -817,52 +817,52 @@ export const es: TranslationDictionary = {
         source: "Fuente",
         assistantQuickTake: "Resumen rápido del asistente",
         notSummarized:
-          "Este documento aún no ha sido resumido. Reintenta la ingesta para generar una vista narrativa.",
+          "Este documento aún no ha sido resumido. Reintenta el procesamiento para generar una vista detallada.",
         tokensProcessed: "{count} tokens procesados",
         highlightedFindings: "Hallazgos destacados",
         fullText: "Texto completo",
         clinicalNotes: "Notas clínicas",
         original: "Original",
-        inlineViewer: "Visor en línea",
+        inlineViewer: "Visor",
         structuredTextNotAvailable:
-          "El texto estructurado aún no está disponible para este documento. Reintenta la ingesta una vez que el OCR haya completado.",
+          "El texto estructurado aún no está disponible. Reintenta el procesamiento cuando el OCR haya terminado.",
         reviewTab: "Revisar",
         reviewInstructions:
-          "Edita el resumen en markdown a continuación. Los cambios reemplazarán la salida de Gemini mostrada en la pestaña de texto completo.",
+          "Edita el resumen a continuación. Los cambios reemplazarán la salida de la IA mostrada en la pestaña de texto completo.",
         reviewPlaceholder:
-          "Agrega el markdown limpio que quieres que lean los pacientes y asistentes.",
+          "Escribe el resumen claro que quieres que lean los pacientes y el equipo.",
         markAsReviewed: "Marcar como revisado",
         reviewOptionalLabel: "Paso opcional",
         notReviewedYet: "Aún no revisado.",
         reviewStatusNotReviewed: "No revisado",
         reviewedByCareTeam: "Revisado por el equipo de cuidado",
-        reprocessWithGemini: "Reprocesar con Gemini",
+        reprocessWithGemini: "Reprocesar con IA",
         reprocessing: "Reprocesando…",
         extractionDetails: "Detalles de extracción",
         extractionModelLabel: "Modelo",
         extractionLatencyLabel: "Latencia",
-        extractionFileSizeLabel: "Tamaño del archivo",
+        extractionFileSizeLabel: "Tamaño",
         extractionStrategyLabel: "Estrategia",
         extractionReviewedLabel: "Revisado",
         manualReviewLabel: "Revisión manual",
         geminiPdfLabel: "Gemini PDF",
         geminiImageLabel: "Gemini Imagen",
         downloadOriginal: "Descargar original",
-        addNotePlaceholder: "Agrega una nota u observación…",
+        addNotePlaceholder: "Añade una nota u observación…",
         contextOptional: "Contexto (opcional)",
         useSelectedText: "Usar texto seleccionado",
         pasteExcerptPlaceholder:
-          "Pega un extracto relevante o deja que Polaris capture un destacado.",
+          "Pega un extracto relevante o deja que Polaris capture lo importante.",
         maxCharacters:
           "Máximo 500 caracteres. La selección se guarda con tu nota.",
         saving: "Guardando…",
         saveNote: "Guardar nota",
         notesAndHighlights: "Notas y destacados",
         noAnnotations:
-          "Aún no hay anotaciones. Captura conclusiones o preguntas para discutir con tu equipo de cuidado.",
-        added: "Agregado",
+          "Aún no hay anotaciones. Apunta conclusiones o preguntas para hablar con tu equipo.",
+        added: "Añadido",
         documentMetadata: "Metadatos del documento",
-        operationalDetails: "Detalles operacionales y seguimiento.",
+        operationalDetails: "Detalles operativos y seguimiento.",
         priority: "prioridad",
         version: "v{version}",
         uploadedLabel: "Subido",
@@ -878,7 +878,7 @@ export const es: TranslationDictionary = {
         documentTypePlaceholder:
           "Resultado de laboratorio, imagen, referencia…",
         saveChanges: "Guardar cambios",
-        retryIngestion: "Reintentar ingesta",
+        retryIngestion: "Reintentar procesamiento",
         jobStatus: {
           completed: "Completado",
           failed: "Fallido",
@@ -887,39 +887,39 @@ export const es: TranslationDictionary = {
           queued: "En cola",
           processing: "Procesando...",
           contentIngestion: "Ingesta de contenido...",
-          geminiExtraction: "Extracción Gemini...",
+          geminiExtraction: "Extracción con IA...",
           structuredExtraction: "Extracción estructurada...",
-          entityPersistence: "Persistencia de entidades...",
+          entityPersistence: "Guardando entidades...",
         },
         requeuing: "Volviendo a poner en cola…",
         retryIngestionDescription:
-          "Reenvía este documento a la cola de ingesta. Úsalo si está atascado en procesamiento o falló recientemente.",
+          "Reenvía este documento a la cola de procesamiento. Úsalo si se ha atascado o ha fallado.",
         returnToStandardPriority: "Volver a prioridad estándar",
         escalateToHighPriority: "Escalar a alta prioridad",
         standardPriorityDescription:
-          "La prioridad estándar enruta el documento a través de la cola de lotes habitual.",
+          "La prioridad estándar usa la cola de procesamiento habitual.",
         highPriorityDescription:
-          "La alta prioridad mueve el documento a la cola acelerada.",
+          "La alta prioridad mueve el documento a la cola rápida.",
         updating: "Actualizando…",
         dangerZone: "Zona de peligro",
         dangerZoneDescription:
-          "Eliminar remueve este documento y los insights asociados.",
+          "Eliminar borra este documento y todos los análisis asociados.",
         deleteDocument: "Eliminar documento",
         deleteDocumentTitle: "¿Eliminar este documento?",
         deleteDocumentDescription:
-          "Esta acción no se puede deshacer. El archivo original, anotaciones e insights de IA serán eliminados.",
+          "Esta acción no se puede deshacer. El archivo original, las anotaciones y los análisis de IA se eliminarán permanentemente.",
         cancel: "Cancelar",
         delete: "Eliminar",
         deleting: "Eliminando…",
-        aiInsight: "Insight de IA",
+        aiInsight: "Análisis de IA",
         summariesGenerated:
-          "Resúmenes generados del contenido enriquecido del documento.",
+          "Resúmenes generados a partir del contenido del documento.",
         notProcessed:
           "Este documento aún no ha sido procesado por el asistente.",
         tokensProcessedLabel: "Tokens procesados: {count}",
         processingHistory: "Historial de procesamiento",
         queueAttempts: "Intentos de cola, reintentos e información de errores.",
-        noJobs: "Aún no se han registrado trabajos para este documento.",
+        noJobs: "No hay tareas registradas para este documento.",
         queued: "En cola",
         status: "Estado",
         attempts: "Intentos",
@@ -933,14 +933,13 @@ export const es: TranslationDictionary = {
         value: "Valor",
         confidence: "Confianza",
         revisionHistory: "Historial de revisiones",
-        loggedActions:
-          "Acciones registradas y eventos de versión para este documento.",
+        loggedActions: "Acciones registradas y versiones de este documento.",
         exportAudit: "Exportar auditoría (CSV)",
-        noRevisions: "Aún no se han registrado eventos de revisión.",
+        noRevisions: "No hay revisiones registradas.",
       },
       list: {
         error: {
-          title: "Se produjo un problema al cargar tus documentos.",
+          title: "Hubo un problema al cargar tus documentos.",
           retryLabel: "Intentar de nuevo",
         },
         filters: {
@@ -960,11 +959,11 @@ export const es: TranslationDictionary = {
           queueStatus: "Estado en cola",
           summary: "Resumen",
           aiStatus: "Estado de la IA",
-          queueStatusNoJobs: "No hay tareas pendientes",
-          queueStatusWaitingTemplate: "En espera de análisis desde {time}",
+          queueStatusNoJobs: "Sin tareas pendientes",
+          queueStatusWaitingTemplate: "Esperando análisis desde {time}",
           queueStatusNotAvailable: "n/d",
-          summaryAwaiting: "A la espera del resumen de IA",
-          aiInsight: "Insight de IA",
+          summaryAwaiting: "Esperando resumen de IA",
+          aiInsight: "Análisis de IA",
           documentUntitled: "Documento sin título",
           documentUnknownType: "Tipo desconocido",
           mobileViewDetails: "Ver detalles",
@@ -973,7 +972,7 @@ export const es: TranslationDictionary = {
         },
         empty: {
           message:
-            "Ningún documento coincide con el filtro actual. Prueba a seleccionar otro estado.",
+            "Ningún documento coincide con el filtro. Prueba seleccionando otro estado.",
         },
         rowActions: {
           ariaLabel: "Abrir acciones del documento",
@@ -982,7 +981,7 @@ export const es: TranslationDictionary = {
           delete: "Eliminar",
           confirmTitle: "¿Eliminar documento?",
           confirmDescription:
-            "Esta acción eliminará el documento y todos los datos asociados, incluidos eventos de la línea de tiempo, biomarcadores, insights de IA, anotaciones y resúmenes en caché. Esta acción no se puede deshacer.",
+            "Esta acción eliminará el documento y todos sus datos: eventos de la línea de tiempo, biomarcadores, análisis de IA y anotaciones. No se puede deshacer.",
           confirmCancel: "Cancelar",
           confirmDelete: "Eliminar",
           confirmDeleting: "Eliminando…",
@@ -992,15 +991,15 @@ export const es: TranslationDictionary = {
     },
     assistant: {
       breadcrumb: "Asistente",
-      heroTitle: "Espacio de trabajo del asistente IA",
+      heroTitle: "Tu Asistente de IA",
       heroDescription:
-        "Continúa conversaciones, usa indicaciones rápidas y transmite respuestas de IA en tiempo real con conciencia contextual inteligente.",
+        "Retoma conversaciones, usa sugerencias rápidas y recibe respuestas en tiempo real con todo el contexto de tu historial.",
       sidebar: {
         title: "Conversaciones",
-        description: "Vuelve a un hilo anterior o comienza uno nuevo.",
+        description: "Vuelve a un chat anterior o empieza uno nuevo.",
         newChatAria: "Iniciar un nuevo chat",
         empty:
-          "Aún no hay conversaciones. Inicia un nuevo chat para comenzar tu viaje con IA.",
+          "Aún no hay conversaciones. Inicia un nuevo chat para comenzar tu experiencia con la IA.",
       },
       header: {
         newConversation: "Nueva conversación",
@@ -1010,19 +1009,19 @@ export const es: TranslationDictionary = {
       },
       input: {
         placeholder:
-          "Pide al asistente resúmenes, próximos pasos o seguimientos…",
+          "Pide resúmenes, próximos pasos o ayuda con el seguimiento…",
       },
       toasts: {
         sendFailed:
-          "Error al enviar el mensaje. Por favor, inténtalo de nuevo.",
+          "No pudimos enviar el mensaje. Por favor, inténtalo de nuevo.",
         selectConversation:
           "Selecciona una conversación antes de enviar un mensaje.",
         waitStreaming: "Por favor, espera a que termine la respuesta actual.",
       },
       stats: {
-        online: "En línea y listo",
+        online: "En línea",
         idle: "Inactivo",
-        prompts: "Indicaciones",
+        prompts: "Sugerencias",
         responses: "Respuestas",
         thisWeek: "esta semana",
         flagged: "Marcados",
@@ -1035,12 +1034,12 @@ export const es: TranslationDictionary = {
       empty: {
         title: "Inicia tu conversación",
         description:
-          "Pregunta sobre tus documentos, prepárate para próximas citas o solicita resúmenes listos para tu equipo de apoyo. Tu asistente de IA está aquí para ayudarte en cada paso.",
+          "Pregunta sobre tus documentos, prepárate para citas o pide resúmenes para tu equipo de apoyo. Tu asistente de IA está aquí para ayudarte.",
         features: {
           documentAnalysis: "Análisis de documentos",
           visitPreparation: "Preparación de citas",
           healthSummaries: "Resúmenes de salud",
-          biomarkerInsights: "Información de biomarcadores",
+          biomarkerInsights: "Análisis de biomarcadores",
         },
       },
     },
@@ -1082,11 +1081,11 @@ export const es: TranslationDictionary = {
       breadcrumb: "Equipo de apoyo",
       pageTitle: "Mi equipo de apoyo",
       pageDescriptionTemplate:
-        "{name}, invita a familiares o amigos para acceder a tus datos de salud de forma segura. Tú controlas quién ve qué y puedes revocar el acceso en cualquier momento.",
+        "{name}, invita a familiares o amigos para que accedan a tus datos de salud de forma segura. Tú controlas qué pueden ver y puedes revocar el acceso en cualquier momento.",
       invite: {
         title: "Invitar a un miembro del equipo de apoyo",
         description:
-          "Envía un correo de invitación. Necesitarán crear una cuenta o iniciar sesión para aceptar.",
+          "Envía una invitación por correo. Necesitarán crear una cuenta o iniciar sesión para aceptar.",
         form: {
           emailLabel: "Correo electrónico",
           emailPlaceholder: "apoyo@ejemplo.com",
@@ -1096,14 +1095,14 @@ export const es: TranslationDictionary = {
         },
       },
       empty: {
-        title: "Aún no hay miembros en el equipo de apoyo",
+        title: "Aún no tienes miembros en tu equipo de apoyo",
         description:
           "Invita a alguien para que te apoye compartiendo tus datos de salud de forma segura.",
       },
       active: {
         title: "Equipo de apoyo activo ({count})",
         description:
-          "Estos miembros del equipo de apoyo han aceptado y pueden acceder a tus datos.",
+          "Estos miembros han aceptado la invitación y pueden acceder a tus datos.",
       },
       pending: {
         title: "Invitaciones pendientes ({count})",
@@ -1112,7 +1111,7 @@ export const es: TranslationDictionary = {
       },
       revoked: {
         title: "Acceso revocado ({count})",
-        description: "Estos miembros del equipo de apoyo ya no tienen acceso.",
+        description: "Estos miembros ya no tienen acceso.",
       },
       card: {
         access: {
@@ -1121,7 +1120,7 @@ export const es: TranslationDictionary = {
             "Este miembro puede agregar o modificar tus datos.",
           viewOnlyTitle: "Acceso de solo lectura",
           viewOnlyDescription:
-            "Este miembro puede ver actualizaciones pero no puede editarlas.",
+            "Este miembro puede ver actualizaciones pero no editar nada.",
           editToggleLabel: "Derechos de edición",
           editToggleAriaEnable: "Habilitar derechos de edición para {name}",
           editToggleAriaDisable: "Deshabilitar derechos de edición para {name}",
@@ -1143,18 +1142,18 @@ export const es: TranslationDictionary = {
       toasts: {
         inviteSent: "Invitación enviada",
         accessRevoked: "Acceso revocado",
-        permissionsUpdated: "Permisos del equipo de apoyo actualizados",
+        permissionsUpdated: "Permisos actualizados",
       },
     },
     patients: {
       breadcrumb: "Mis pacientes",
       pageTitle: "Mis pacientes",
       pageDescriptionTemplate:
-        "{name}, tienes acceso seguro a los datos de salud de los pacientes que te han invitado. Puedes ver sus registros de salud y comunicarte a través de mensajería segura.",
+        "{name}, tienes acceso seguro a los datos de los pacientes que te han invitado. Puedes consultar sus registros y comunicarte mediante mensajería segura.",
       empty: {
-        title: "Aún no hay pacientes",
+        title: "Aún no tienes pacientes asignados",
         description:
-          "Espera a que un paciente te invite a su equipo de apoyo. Una vez que acepten, los verás aquí.",
+          "Espera a que un paciente te invite a su equipo de apoyo. Una vez aceptes, aparecerán aquí.",
       },
       active: {
         title: "Pacientes activos ({count})",
@@ -1164,7 +1163,7 @@ export const es: TranslationDictionary = {
       pending: {
         title: "Invitaciones pendientes ({count})",
         description:
-          "Estos pacientes te han invitado pero aún no has aceptado.",
+          "Estos pacientes te han invitado, pero aún no has aceptado.",
       },
       card: {
         relationshipPrefix: "Relación: {relationship}",
@@ -1188,7 +1187,7 @@ export const es: TranslationDictionary = {
       breadcrumb: "Línea de tiempo",
       pageTitle: "Tu línea de tiempo de salud",
       pageDescription:
-        "Cada documento procesado se convierte en un hito fechado automáticamente. Filtra, exporta o agrega tus propios eventos cuando necesites más detalle.",
+        "Cada documento procesado se convierte automáticamente en un hito en tu historia. Filtra, exporta o añade tus propios eventos cuando quieras agregar más detalles.",
       dateRange: {
         all: "Todo el tiempo",
         last3m: "Últimos 3 meses",
@@ -1226,23 +1225,23 @@ export const es: TranslationDictionary = {
         high: "Alta",
       },
       filters: {
-        label: "Filtrar eventos de línea de tiempo",
-        placeholder: "Filtrar por tipo de evento",
+        label: "Filtrar eventos",
+        placeholder: "Filtrar por tipo",
         allEvents: "Todos los eventos",
       },
       views: {
-        enhanced: "Vista mejorada",
+        enhanced: "Vista detallada",
         classic: "Vista clásica",
       },
       showingCount: "Mostrando {filtered} de {total} eventos.",
       actions: {
         print: "Imprimir línea de tiempo",
-        exportCsv: "Exportar CSV",
+        exportCsv: "Exportar a CSV",
       },
       empty:
-        "Ningún evento coincide con este filtro. Polaris continúa agregando entradas en el momento en que nuevos documentos terminan de procesarse.",
+        "No encontramos eventos con este filtro. Polaris seguirá añadiendo entradas a medida que se procesen nuevos documentos.",
       group: {
-        unscheduled: "Sin programar",
+        unscheduled: "Sin fecha",
       },
       event: {
         sourceLinked: "Fuente: Documento vinculado",
@@ -1260,29 +1259,29 @@ export const es: TranslationDictionary = {
     },
     selfReports: {
       breadcrumb: "Auto-reportes",
-      pageTitle: "Notas auto-reportadas",
+      pageTitle: "Mis notas y síntomas",
       pageDescription:
-        "Síntomas diarios, actualizaciones de bienestar y notas ingresadas por el paciente.",
+        "Un espacio para tus síntomas diarios, actualizaciones de bienestar y notas personales.",
       filter: {
-        label: "Filtrar auto-reportes",
+        label: "Filtrar notas",
         placeholder: "Filtrar por categoría",
         all: "Todas las categorías",
       },
       empty:
-        "No hay auto-reportes disponibles para este filtro. Agrega una nueva nota para mantener al asistente informado.",
+        "No hay notas para este filtro. Añade una nueva para mantener informado a tu asistente.",
       list: {
         symptom: "Síntoma: {value}",
         severity: "Severidad: {value}",
       },
       dialog: {
-        trigger: "Agregar nota",
-        title: "Agregar auto-reporte",
+        trigger: "Añadir nota",
+        title: "Añadir auto-reporte",
         description:
-          "Registra una actualización rápida para que el asistente y tu equipo de cuidado puedan monitorear tendencias entre visitas.",
+          "Registra una actualización rápida. Esto ayuda a tu asistente y equipo de cuidado a seguir tu evolución entre visitas.",
         form: {
           categoryLabel: "Categoría",
           categoryPlaceholder: "ej. síntoma, estado de ánimo",
-          categorySuggestionsLabel: "Categorías sugeridas",
+          categorySuggestionsLabel: "Sugerencias",
           categorySuggestions: {
             symptom: "Síntoma",
             mood: "Estado de ánimo",
@@ -1291,112 +1290,111 @@ export const es: TranslationDictionary = {
             sleep: "Sueño",
             energy: "Energía",
           },
-          recordedLabel: "Registrado el",
+          recordedLabel: "Fecha de registro",
           symptomLabel: "Síntoma (opcional)",
-          symptomPlaceholder: "¿Qué cambió?",
+          symptomPlaceholder: "¿Qué ha cambiado?",
           severityLabel: "Severidad",
-          severityPlaceholder: "Seleccionar severidad",
+          severityPlaceholder: "Selecciona el nivel",
           notesLabel: "Notas",
           notesPlaceholder:
-            "Comparte lo que notaste, cómo te sientes o cualquier cosa que valga la pena señalar.",
+            "Comparte lo que has notado, cómo te sientes o cualquier detalle importante.",
           saveButton: "Guardar nota",
           saving: "Guardando...",
           cancel: "Cancelar",
         },
       },
       toasts: {
-        saved: "Auto-reporte capturado.",
-        saveError:
-          "No pudimos guardar esa nota. Por favor, inténtalo de nuevo.",
-        invalid: "Revisa los campos resaltados e inténtalo de nuevo.",
+        saved: "Auto-reporte guardado.",
+        saveError: "No pudimos guardar la nota. Por favor, inténtalo de nuevo.",
+        invalid: "Revisa los campos marcados e inténtalo de nuevo.",
       },
     },
     trials: {
       breadcrumb: "Ensayos",
       pageTitle: "Descubrimiento de ensayos clínicos",
       pageDescriptionTemplate:
-        "{name}, estas coincidencias combinan recomendaciones de Polaris con investigación profunda. Revisa la elegibilidad, aplica filtros y crea un resumen que puedes compartir con confianza.",
+        "{name}, estas coincidencias unen las recomendaciones de Polaris con una investigación profunda. Revisa tu elegibilidad, aplica filtros y genera un resumen para compartir con total confianza.",
       matching: {
-        title: "Motor de coincidencias de ensayos",
+        title: "Motor de búsqueda de ensayos",
         statusLabels: {
           pending: "Pendiente",
           queued: "En cola",
           processing: "Procesando",
           completed: "Completado",
           failed: "Error",
-          idle: "Emparejamiento no iniciado",
+          idle: "Búsqueda no iniciada",
         },
         descriptions: {
-          recently: "hace poco",
-          completed: "Última ejecución completada {time}.",
+          recently: "hace un momento",
+          completed: "Última búsqueda completada {time}.",
           failed: "El último intento {time} falló.",
           failedWithError: "El último intento {time} falló: {error}",
           processing:
-            "El emparejamiento está en curso; puede tardar unos minutos.",
+            "Estamos buscando coincidencias; esto puede tomar unos minutos.",
           queued:
-            "Esperando a que la cola ejecute la solicitud de emparejamiento más reciente.",
-          idle: "Ejecuta el emparejamiento de ensayos para generar recomendaciones.",
+            "Esperando turno para ejecutar tu solicitud de búsqueda más reciente.",
+          idle: "Inicia la búsqueda de ensayos para recibir recomendaciones personalizadas.",
         },
         matches: {
-          singular: "{count} ensayo guardado de la última ejecución.",
-          plural: "{count} ensayos guardados de la última ejecución.",
+          singular: "{count} ensayo encontrado en la última búsqueda.",
+          plural: "{count} ensayos encontrados en la última búsqueda.",
           none: "Aún no se han guardado ensayos.",
         },
         updatedLabel: "Actualizado {time}",
         assessment: {
           label: "Profundidad del análisis",
           descriptionTemplate:
-            "Revisaremos en profundidad los primeros {limit} ensayos (hasta {max}). {hint}",
+            "Analizaremos a fondo los primeros {limit} ensayos (hasta {max}). {hint}",
           selectAria: "Selector de profundidad de análisis",
           placeholder: "Selecciona profundidad",
           optionTemplate: "Primeros {count} ensayos",
           hints: {
-            fastest: "Ejecución más rápida (~15 s).",
+            fastest: "Análisis rápido (~15 s).",
             balanced: "Profundidad equilibrada (~30-45 s).",
             deeper: "Revisión más profunda (~1 min).",
             thorough: "Revisión exhaustiva (~2+ min).",
           },
         },
         buttons: {
-          running: "Emparejamiento en curso...",
-          rerun: "Volver a ejecutar",
-          start: "Iniciar emparejamiento",
+          running: "Buscando coincidencias...",
+          rerun: "Volver a buscar",
+          start: "Iniciar búsqueda",
         },
         paymentRequiredToast:
-          "Añade créditos para ejecutar la búsqueda de ensayos o evaluaciones.",
+          "Añade créditos para realizar búsquedas de ensayos o evaluaciones.",
       },
       empty: {
-        title: "Encontrando tus coincidencias de ensayos",
+        title: "Buscando tus ensayos ideales",
         description:
-          "A medida que Polaris analiza tus registros de salud, los posibles ensayos clínicos que coincidan con tu perfil único aparecerán aquí.",
+          "A medida que Polaris analiza tus registros, aparecerán aquí los ensayos clínicos que mejor se ajusten a tu perfil único.",
         ctaLabel: "Volver a documentos",
       },
       wizard: {
         eligibility: {
           title: "Evaluar elegibilidad",
           description:
-            "Revisa tus mejores coincidencias y ve cómo tu perfil se alinea.",
+            "Revisa tus mejores opciones y comprueba cómo se alinean con tu perfil.",
         },
         filters: {
-          title: "Filtrar y preseleccionar",
+          title: "Filtrar y seleccionar",
           description:
-            "Usa filtros como ubicación y fase del ensayo para reducir tu lista.",
+            "Usa filtros como ubicación y fase del ensayo para acotar tu lista.",
         },
         share: {
           title: "Compartir resumen",
           description:
-            "Genera un resumen compartible para tu médico o equipo de apoyo.",
+            "Genera un resumen listo para compartir con tu médico o equipo de apoyo.",
         },
       },
       hero: {
         title: "Asistente de descubrimiento de ensayos clínicos",
         descriptionTemplate:
-          "{name}, estas coincidencias combinan recomendaciones de Polaris con investigación profunda. Revisa la elegibilidad, aplica filtros y crea un resumen que puedas compartir con confianza.",
+          "{name}, estas coincidencias unen las recomendaciones de Polaris con una investigación profunda. Revisa tu elegibilidad, aplica filtros y genera un resumen para compartir con total confianza.",
       },
       eligibility: {
-        headerTitle: "Tus mejores coincidencias",
+        headerTitle: "Tus mejores opciones",
         headerDescriptionTemplate:
-          "Polaris analizó {total} ensayos y destacó estas fuertes coincidencias basadas en tu perfil de salud único.",
+          "Polaris analizó {total} ensayos y destacó estas opciones sólidas basándose en tu perfil de salud.",
         continueToFilters: "Continuar a filtros",
         labels: {
           location: "Ubicación",
@@ -1404,14 +1402,14 @@ export const es: TranslationDictionary = {
           matchedCriteria: "Criterios coincidentes",
           noCriteria: "Sin criterios listados",
           nextSteps: "Próximos pasos / Info faltante",
-          nothingOutstanding: "Nada pendiente",
-          matchedOn: "Coincidió {time}",
+          nothingOutstanding: "Todo claro",
+          matchedOn: "Coincidencia encontrada {time}",
         },
-        infoTitle: "Cómo Polaris puntúa tus coincidencias",
+        infoTitle: "Cómo Polaris puntúa tus opciones",
         infoDescription:
-          "Nuestra puntuación considera tus biomarcadores, etapa de la condición, terapias previas y ubicación. Los ensayos con puntuación alta suelen ser una buena opción y pueden requerir solo algunos detalles más para confirmar la elegibilidad.",
+          "Nuestra puntuación tiene en cuenta tus biomarcadores, la etapa de tu condición, terapias previas y ubicación. Los ensayos con puntuación alta suelen ser muy prometedores y pueden requerir solo algunos detalles más para confirmar tu elegibilidad.",
         badge: {
-          recommendation: "Recomendación de Polaris",
+          recommendation: "Recomendado por Polaris",
           research: "Investigación profunda",
         },
         statusUnknown: "Estado desconocido",
@@ -1430,13 +1428,13 @@ export const es: TranslationDictionary = {
         other: "Otros ensayos",
       },
       filters: {
-        headerTitle: "Filtrar y preseleccionar",
+        headerTitle: "Filtrar y seleccionar",
         subtextTemplate:
           "Mostrando {shown} de {total} coincidencias. Selecciona los ensayos que quieres incluir en tu resumen compartible.",
         recruitingFocus:
-          "Enfocándonos en {count} ensayos que actualmente reclutan.",
+          "Mostrando {count} ensayos que están reclutando actualmente.",
         recruitingDisabled:
-          "Mostrando todos los estados, incluidos los ensayos cerrados.",
+          "Mostrando todos los estados, incluidos ensayos cerrados.",
         actions: {
           selectAllFiltered: "Seleccionar todos los filtrados",
           clearSelection: "Limpiar selección",
@@ -1449,7 +1447,7 @@ export const es: TranslationDictionary = {
           all: "Todos",
           recruiting: "Reclutando ahora",
           statusHint:
-            "El filtro de reclutamiento muestra primero los ensayos que están inscribiendo participantes.",
+            "El filtro de reclutamiento prioriza los ensayos que están aceptando participantes.",
         },
         card: {
           sourceRecommendation: "Recomendación",
@@ -1465,12 +1463,12 @@ export const es: TranslationDictionary = {
           addToSummary: "Agregar al resumen",
         },
         empty:
-          "Ningún ensayo coincide con los filtros actuales. Intenta ampliar los criterios.",
+          "Ningún ensayo coincide con tus filtros. Intenta ampliar los criterios.",
       },
       share: {
-        headerTitle: "Resumen compartible",
+        headerTitle: "Resumen para compartir",
         headerDescription:
-          "Selecciona qué ensayos destacar y genera un resumen listo para copiar para miembros del equipo de apoyo o médicos.",
+          "Elige qué ensayos destacar y genera un resumen listo para copiar y enviar a tu médico o equipo de apoyo.",
         actions: {
           back: "Atrás",
           preparing: "Preparando…",
@@ -1479,21 +1477,21 @@ export const es: TranslationDictionary = {
         info: {
           title: "¿Por qué compartir este resumen?",
           description:
-            "Este resumen agrupa destacados de ensayos, puntuaciones de elegibilidad y detalles clave para que tu equipo de cuidado pueda actuar rápidamente. También puedes dar este resumen al Asistente de Polaris para obtener ayuda con los próximos pasos.",
+            "Este resumen agrupa los puntos clave, puntuaciones de elegibilidad y detalles importantes para que tu equipo médico pueda actuar con rapidez. También puedes compartirlo con el Asistente de Polaris para recibir orientación sobre los siguientes pasos.",
           openAssistant: "Abrir espacio de trabajo del asistente",
         },
         selectedTrials: "Ensayos seleccionados",
         adjustFilters:
-          "Ajusta los filtros para ver ensayos que puedes incluir en el resumen.",
+          "Ajusta los filtros para ver más ensayos que podrías incluir.",
         summaryPreview: "Vista previa del resumen",
         readyBadge: "Listo para compartir",
         placeholder:
-          'Selecciona ensayos y elige "Copiar resumen" para generar un briefing compartible.',
+          'Selecciona ensayos y haz clic en "Copiar resumen" para generar un informe compartible.',
         toasts: {
           copied: "Resumen copiado al portapapeles.",
           readyTitle: "Resumen listo",
           readyDescription:
-            "Copia manualmente desde la vista previa a continuación.",
+            "Puedes copiarlo manualmente desde la vista previa.",
           selectAtLeastOne: "Selecciona al menos un ensayo para incluir.",
         },
       },
@@ -1506,9 +1504,9 @@ export const es: TranslationDictionary = {
           eligibility: "Evaluación de elegibilidad",
           criteria: "Criterios coincidentes",
           missingInfo: "Información faltante",
-          whyFit: "Por qué puede encajar",
-          doubleCheck: "Qué revisar",
-          participation: "Aspectos básicos de participación",
+          whyFit: "Por qué podría ser para ti",
+          doubleCheck: "Puntos a revisar",
+          participation: "Detalles de participación",
           nextSteps: "Próximos pasos",
         },
         labels: {
@@ -1522,21 +1520,21 @@ export const es: TranslationDictionary = {
           rationale: "Justificación",
           matchLevel: "Nivel de coincidencia",
           score: "Puntuación",
-          matchedOn: "Coincidió el",
+          matchedOn: "Coincidencia encontrada el",
           source: "Fuente",
-          origin: "Coincidencia mediante",
+          origin: "Coincidencia vía",
           none: "Ninguno",
           notSpecified: "No especificado",
           matchedCriteria: "Criterios coincidentes",
-          therapyFocus: "Enfoque de terapia",
-          therapyFocusUnknown: "Enfoque de terapia no identificado",
+          therapyFocus: "Enfoque terapéutico",
+          therapyFocusUnknown: "Enfoque no identificado",
           needsClarification: "Requiere aclaración",
           matchStrength: "Fuerza de la coincidencia",
-          matchedUnknown: "Momento de coincidencia no disponible",
+          matchedUnknown: "Fecha de coincidencia no disponible",
         },
         summary: {
           title: "Resumen",
-          description: "Datos clave para compartir con cuidadores o clínicos.",
+          description: "Datos clave para compartir con tu médico o cuidadores.",
         },
         buttons: {
           rerun: "Volver a evaluar",
@@ -1544,15 +1542,15 @@ export const es: TranslationDictionary = {
         },
         notes: {
           safety:
-            "Estos detalles son informativos. Confirma elegibilidad y logística con tu equipo médico y el coordinador del ensayo.",
+            "Estos detalles son informativos. Confirma siempre la elegibilidad y logística con tu equipo médico y el coordinador del ensayo.",
           focus:
-            "Priorizamos ensayos de terapia dirigida, inmunoterapia y terapia celular. Vuelve a ejecutar el emparejamiento si hay nuevos registros o biomarcadores.",
+            "Priorizamos ensayos de terapia dirigida, inmunoterapia y terapia celular. Vuelve a buscar si tienes nuevos registros o biomarcadores.",
         },
         fallbacks: {
           rationale:
-            "El resumen de elegibilidad aparecerá aquí cuando se complete la evaluación.",
+            "El resumen de elegibilidad aparecerá aquí cuando termine la evaluación.",
           noMissing:
-            "No se marcaron vacíos. Tu equipo médico puede confirmar la elegibilidad final.",
+            "No se detectaron faltantes. Tu equipo médico confirmará la elegibilidad final.",
         },
         therapyFocus: {
           targeted: "Enfoque en terapia dirigida",
@@ -1562,162 +1560,162 @@ export const es: TranslationDictionary = {
       },
     },
     deepSearch: {
-      breadcrumb: "Búsqueda profunda",
-      pageTitle: "Investigación de búsqueda profunda",
+      breadcrumb: "Búsqueda Profunda",
+      pageTitle: "Investigación con Búsqueda Profunda",
       pageDescription:
-        "Ejecuta un flujo de trabajo iterativo con Gemini + Búsqueda de Google para encontrar opciones de tratamiento frescas, evidencia clínica y citas adaptadas a tu perfil.",
+        "Utiliza la potencia combinada de Gemini y la Búsqueda de Google para descubrir nuevas opciones de tratamiento, evidencia clínica relevante y citas adaptadas específicamente a tu perfil.",
       newSearch: {
-        label: "¿Qué deberíamos investigar?",
-        title: "Iniciar una nueva búsqueda",
+        label: "¿Qué te gustaría investigar hoy?",
+        title: "Iniciar nueva búsqueda",
         description:
-          "Describe la pregunta clínica o decisión que estás explorando.",
+          "Cuéntanos qué decisión clínica o pregunta médica estás explorando.",
         placeholder:
-          "Ejemplo: Investigar terapias dirigidas y estrategias de combinación para cáncer de mama ER+/HER2- metastásico después de progresión con CDK4/6.",
-        button: "Iniciar búsqueda profunda",
-        buttonLoading: "Iniciando búsqueda profunda…",
+          "Ejemplo: Investigar terapias dirigidas y estrategias combinadas para cáncer de mama ER+/HER2- metastásico tras progresión con CDK4/6.",
+        button: "Iniciar Búsqueda Profunda",
+        buttonLoading: "Iniciando investigación...",
         helper:
-          "Ejecutaremos una búsqueda profunda de 3 rondas con Gemini usando Google Search: comenzar amplio, profundizar en pistas prometedoras, luego validar con estudios de caso y ensayos.",
+          "Realizaremos una investigación en 3 fases: primero un panorama general, luego profundizaremos en las pistas más prometedoras y finalmente validaremos con estudios de caso y ensayos clínicos.",
         badges: {
           geminiWithSearch: "Gemini 3.0 + Google Search",
-          rounds: "Rondas: 3",
-          references: "Referencias: citas en línea + fuentes curadas",
+          rounds: "Fases: 3",
+          references: "Referencias: fuentes verificadas + citas en línea",
         },
         toastSuccess:
-          "Búsqueda profunda en cola. Te notificaremos cuando se complete.",
+          "Tu Búsqueda Profunda está en cola. Te avisaremos en cuanto termine.",
         toastError:
-          "No se pudo iniciar la búsqueda profunda. Por favor, inténtalo de nuevo.",
+          "No pudimos iniciar la búsqueda. Por favor, inténtalo de nuevo.",
         paymentRequiredToast:
-          "Añade créditos para iniciar una búsqueda profunda.",
+          "Necesitas créditos para iniciar una Búsqueda Profunda.",
       },
       previousSearches: {
         title: "Búsquedas anteriores",
         description:
-          "Selecciona un informe para ver resultados completos, desglose de rondas y referencias.",
+          "Consulta tus informes pasados para ver resultados detallados, el desglose por fases y todas las referencias.",
         empty:
-          "Aún no hay búsquedas. Inicia tu primera búsqueda profunda arriba.",
+          "Aún no tienes búsquedas guardadas. ¡Anímate a iniciar la primera arriba!",
       },
       reportViewer: {
         disclaimer:
-          "La búsqueda profunda actualmente ejecuta tres rondas de investigación automatizadas. Los resultados no sustituyen el consejo médico.",
-        emptyTitle: "Informe de búsqueda profunda",
+          "Esta investigación se genera automáticamente en tres fases. Recuerda que los resultados son informativos y no sustituyen el consejo de tu médico.",
+        emptyTitle: "Informe de Búsqueda Profunda",
         emptyDescription:
-          "Selecciona una búsqueda anterior para revisar los resultados.",
+          "Selecciona una búsqueda anterior para ver los detalles.",
         emptyHelper:
-          "Inicia una nueva búsqueda profunda para generar un informe de investigación personalizado con citas en línea.",
-        headerTitle: "Búsqueda profunda Gemini",
+          "Inicia una nueva búsqueda para obtener un informe personalizado con citas y referencias.",
+        headerTitle: "Búsqueda Profunda con Gemini",
         status: {
-          completed: "Completado",
-          failed: "Fallido",
+          completed: "Completada",
+          failed: "Error",
           researching: "Investigando",
-          queued: "En cola",
-          round1: "Ronda 1: Escaneo del panorama (Amplio)",
-          round2: "Ronda 2: Inmersión profunda",
-          round3: "Ronda 3: Validación",
+          queued: "En espera",
+          round1: "Fase 1: Panorama general (Amplio)",
+          round2: "Fase 2: Análisis profundo",
+          round3: "Fase 3: Validación clínica",
           generating: "Generando informe final...",
         },
-        progressLabel: "Progreso de rondas",
+        progressLabel: "Progreso de la investigación",
         patientContext: {
           title: "Contexto del paciente",
           description:
-            "Instantánea + biomarcadores compartidos con el trabajador de investigación.",
-          contextTitle: "Instantánea de contexto",
-          contextEmpty: "No hay instantánea de contexto disponible.",
-          biomarkerTitle: "Resumen de biomarcadores",
+            "Resumen clínico y biomarcadores utilizados para esta investigación.",
+          contextTitle: "Resumen clínico",
+          contextEmpty: "No hay resumen de contexto disponible.",
+          biomarkerTitle: "Biomarcadores",
           biomarkerEmpty: "No se proporcionaron datos de biomarcadores.",
         },
         rounds: {
-          title: "Rondas de investigación",
+          title: "Fases de investigación",
           description:
-            "Cada ronda se basa en la anterior para encontrar evidencia de mayor calidad.",
-          awaitingFirst: "Esperando los primeros resultados de la ronda…",
-          queuedTemplate: "{count} ronda(s) aún en cola.",
-          badgeTemplate: "Ronda {n}",
-          inProgress: "En progreso",
-          toggleDetails: "Alternar detalles de la ronda",
+            "Cada fase se construye sobre la anterior para asegurar la mayor calidad y relevancia.",
+          awaitingFirst: "Esperando los primeros resultados...",
+          queuedTemplate: "{count} fase(s) pendiente(s).",
+          badgeTemplate: "Fase {n}",
+          inProgress: "En curso",
+          toggleDetails: "Ver detalles",
           queryPrefix: "Consulta:",
           keyFindings: "Hallazgos clave",
-          recommendationsTitle: "Próximos pasos sugeridos",
+          recommendationsTitle: "Siguientes pasos sugeridos",
         },
         mainReport: {
-          title: "Informe principal",
+          title: "Informe final",
           description:
-            "Exportación en Markdown generada después de que todas las rondas terminen. Incluye citas en línea.",
+            "Informe completo generado tras finalizar todas las fases. Incluye citas y fuentes.",
           pending:
-            "El informe final aparecerá una vez que todas las rondas estén completas.",
+            "El informe final estará disponible cuando terminen todas las fases.",
         },
         references: {
           title: "Referencias",
           description:
-            "Las citas en línea corresponden a la lista de fuentes a continuación.",
+            "Todas las afirmaciones están respaldadas por las siguientes fuentes.",
         },
       },
       reportCard: {
         status: {
-          queued: "En cola",
+          queued: "En espera",
           processing: "Procesando",
-          completed: "Completado",
-          failed: "Fallido",
+          completed: "Listo",
+          failed: "Error",
         },
-        inProgress: "En progreso",
+        inProgress: "En curso",
         citationsLabel: "citas",
         readyLabel: "Informe listo",
-        roundProgressTemplate: "Progreso de rondas {done} / {total}",
+        roundProgressTemplate: "Progreso: {done} de {total}",
       },
       citations: {
         empty:
-          "Las citas aparecerán aquí una vez que al menos una ronda se complete.",
+          "Las citas aparecerán aquí cuando se complete al menos una fase.",
         viewSource: "Ver fuente",
-        publishedPrefix: "Publicado ",
-        accessedPrefix: "Accedido ",
+        publishedPrefix: "Publicado: ",
+        accessedPrefix: "Consultado: ",
       },
     },
     guidelines: {
-      breadcrumb: "Guías",
-      pageTitle: "Análisis de guías",
+      breadcrumb: "Guías Clínicas",
+      pageTitle: "Análisis de Guías Clínicas",
       pageDescription:
-        "Polaris traduce las guías clínicas establecidas (de fuentes como NCCN) en tarjetas de puntuación accionables. Esto te ayuda a ver cómo tu plan de cuidado se alinea y dónde podrías necesitar hacer seguimiento con tu médico.",
+        "Polaris traduce guías complejas (como NCCN) en tarjetas de puntuación claras. Esto te ayuda a ver qué tan alineado está tu tratamiento y qué temas podrías comentar con tu médico.",
       empty: {
-        title: "Análisis de guías en progreso",
+        title: "Análisis en curso",
         description:
-          "Comparamos automáticamente tus terapias documentadas contra las vías NCCN tan pronto como nuevos documentos terminan de procesarse. Subir registros adicionales afina las tarjetas de puntuación.",
-        cta: "Abrir documentos",
+          "Estamos comparando tus datos con las guías NCCN. Este proceso es automático y se afina cada vez que subes nuevos documentos.",
+        cta: "Ir a Documentos",
       },
       header: {
-        badgePending: "insight pendiente",
+        badgePending: "Análisis pendiente",
         updated: "Actualizado {time}",
         ringAverageLabel: "Alineación promedio",
-        ringAverageCaption: "Puntuación promedio para todos: {avg}/100",
-        aligned: "alineados",
-        partial: "progreso parcial",
-        needsAttention: "necesitan atención",
+        ringAverageCaption: "Puntuación global: {avg}/100",
+        aligned: "Alineado",
+        partial: "Parcial",
+        needsAttention: "Revisar",
       },
       howItWorks: {
-        title: "Cómo funciona este análisis",
+        title: "¿Cómo funciona este análisis?",
         description:
-          "Comparamos tus terapias documentadas, biomarcadores y planes de seguimiento contra la vía clínica establecida para tu condición. Las tarjetas de puntuación destacan qué está en camino, qué está parcialmente completo y qué partes de la guía pueden requerir una discusión con tu médico.",
+          "Cruzamos tu historial, biomarcadores y planes de seguimiento con las guías clínicas oficiales para tu condición. Las tarjetas te muestran qué partes de tu cuidado siguen las recomendaciones estándar, cuáles están en proceso y cuáles podrían requerir una conversación con tu equipo médico.",
         badges: {
-          nccn: "Referenciado por NCCN",
-          sourced: "Basado en documentos",
+          nccn: "Basado en NCCN",
+          sourced: "Basado en tus documentos",
           readyToShare: "Listo para compartir",
         },
         actions: {
-          askAssistant: "Preguntar al asistente",
-          askAssistantToastTitle: "Asistente listo",
+          askAssistant: "Preguntar al Asistente",
+          askAssistantToastTitle: "Asistente preparado",
           askAssistantToastDesc:
-            "Dile al asistente en qué guía profundizar y redactará puntos de conversación.",
-          reviewDocuments: "Revisar documentos fuente",
-          restart: "Reiniciar análisis de guías",
+            "Dile al asistente qué guía te interesa y te preparará puntos clave para tu consulta.",
+          reviewDocuments: "Ver documentos fuente",
+          restart: "Reiniciar análisis",
           restartPending: "Reiniciando...",
           restartToastTitle: "Reinicio solicitado",
           restartToastDescription:
-            "Estamos reconstruyendo las tarjetas de puntuación NCCN. Actualiza esta página en un momento para ver resultados actualizados.",
+            "Estamos volviendo a generar las tarjetas de puntuación. Actualiza la página en unos instantes.",
           restartToastErrorTitle: "Error al reiniciar",
           restartToastErrorDescription:
-            "No pudimos reiniciar el análisis de guías. Inténtalo de nuevo en un minuto o contacta a soporte.",
-          analyzeToastTitle: "Análisis de guías iniciado",
+            "No pudimos reiniciar el análisis. Por favor, inténtalo de nuevo o contacta a soporte.",
+          analyzeToastTitle: "Análisis iniciado",
           analyzeToastDescription:
-            "Reconstruyendo alineación NCCN ahora. Actualiza pronto para ver resultados.",
-          analyzeToastErrorTitle: "No se pudo iniciar el análisis",
+            "Reconstruyendo alineación con NCCN. Los resultados estarán listos pronto.",
+          analyzeToastErrorTitle: "No se pudo iniciar",
           analyzeToastErrorDescription:
             "Por favor, inténtalo de nuevo o contacta a soporte.",
         },
@@ -1725,88 +1723,88 @@ export const es: TranslationDictionary = {
       card: {
         alignmentLabel: "Alineación con guías",
         updated: "Actualizado {time}",
-        noSummary: "No hay resumen disponible.",
+        noSummary: "Resumen no disponible.",
         sections: {
           summary: "Resumen",
           recommendations: "Recomendaciones",
-          gaps: "Brechas a abordar",
-          education: "Educación",
+          gaps: "Puntos a revisar",
+          education: "Información educativa",
         },
-        statusPending: "estado pendiente",
+        statusPending: "Pendiente",
         status: {
           analysisFailed: "Análisis fallido",
-          initializing: "Inicializando...",
-          loadingContext: "Cargando contexto del paciente...",
-          analyzingCompliance: "Analizando cumplimiento...",
+          initializing: "Iniciando...",
+          loadingContext: "Cargando contexto...",
+          analyzingCompliance: "Verificando cumplimiento...",
           pending: "Pendiente...",
         },
-        alignmentScore: "Puntuación de alineación: {score} / 100",
+        alignmentScore: "Nivel de alineación: {score} / 100",
       },
       selection: {
-        step1Title: "Paso 1: Seleccionar una guía",
+        step1Title: "Paso 1: Elige una guía",
         step1Description:
-          "Elige una guía clínica de NCCN para analizar tu plan de cuidado.",
-        getSuggestions: "Obtener sugerencias de IA",
-        getSuggestionsLoading: "Obteniendo sugerencias de IA...",
+          "Selecciona la guía clínica (ej. NCCN) contra la cual quieres comparar tu plan.",
+        getSuggestions: "Sugerencias de IA",
+        getSuggestionsLoading: "Buscando sugerencias...",
         dividerLabel: "o",
-        browseAllLabelTemplate: "Explorar todas las guías ({count})",
+        browseAllLabelTemplate: "Ver todas ({count})",
         previousAnalysesTitle: "Análisis anteriores",
         previousAnalysesAnalyzedTemplate: "Analizado {time}",
         selectedGuidelineTitle: "Guía seleccionada",
         changeButtonLabel: "Cambiar",
-        step2Title: "Paso 2: Ejecutar análisis",
+        step2Title: "Paso 2: Iniciar análisis",
         step2DescriptionTemplate:
-          "Analiza tu plan de cuidado en relación con las guías NCCN {guideline}.",
+          "Compara tu plan de cuidado con la guía {guideline}.",
         runAnalysis: "▶ Ejecutar análisis",
-        runAnalysisLoading: "Iniciando análisis...",
+        runAnalysisLoading: "Iniciando...",
         dialog: {
-          title: "Guías sugeridas por IA",
-          description: "Basado en tus documentos médicos y perfil de salud",
-          analyzing: "Analizando tus datos de salud...",
+          title: "Guías sugeridas para ti",
+          description: "Basadas en tu perfil y documentos médicos",
+          analyzing: "Analizando tu información...",
           errorHint:
-            "Sube un documento médico o espera a que termine el procesamiento y vuelve a intentarlo.",
+            "Sube un documento médico o espera a que termine el procesamiento para ver sugerencias.",
           confidenceLabel: "Confianza:",
           select: "Seleccionar",
           cancel: "Cancelar",
-          browseAll: "Explorar todas las guías",
-          emptyLoading: "Generando sugerencias de IA...",
+          browseAll: "Ver todas las guías",
+          emptyLoading: "Generando sugerencias...",
           emptyNoSuggestions:
-            "No hay sugerencias disponibles. Primero sube documentos médicos.",
+            "No encontramos sugerencias. Sube documentos médicos para comenzar.",
           paymentRequiredToast:
-            "Añade créditos para seguir usando las sugerencias de la IA.",
+            "Necesitas créditos para usar las sugerencias de IA.",
           paymentRequiredMessage:
-            "Necesitas créditos para recibir sugerencias de la IA.",
+            "Se requieren créditos para recibir sugerencias de la IA.",
         },
         toasts: {
-          guidelineSelectedTemplate: "Seleccionado: {guideline}",
+          guidelineSelectedTemplate: "Seleccionaste: {guideline}",
         },
       },
       analysis: {
-        inProgressTitle: "Análisis en progreso",
-        inProgressDescriptionFallback: "Procesando tu análisis de guías...",
-        reportTitle: "Informe estratégico 360°",
+        inProgressTitle: "Análisis en curso",
+        inProgressDescriptionFallback: "Estamos procesando tu análisis...",
+        reportTitle: "Informe Estratégico 360°",
         reportDescriptionTemplate: "{guideline} • {time}",
-        rerunButton: "🔄 Volver a ejecutar análisis",
+        rerunButton: "🔄 Volver a analizar",
         tabs: {
-          overview: "Resumen general",
+          overview: "Visión general",
           diagnosis: "Diagnóstico",
           treatment: "Tratamiento",
           toxicity: "Seguridad",
           holistic: "Estilo de vida",
-          questions: "Preguntas",
+          questions: "Preguntas clave",
         },
-        legacyBannerTitle: "Se detectó un formato de análisis antiguo",
+        legacyBannerTitle: "Formato de análisis antiguo",
         legacyBannerDescription:
-          'Este análisis se creó con un formato anterior. Haz clic en "Volver a ejecutar análisis" arriba para generar un informe estratégico integral 360°, con secciones detalladas sobre diagnóstico, tratamiento, seguridad y más.',
-        legacyBannerUpgradeButton: "Actualizar a informe integral",
+          'Este análisis usa un formato anterior. Haz clic en "Volver a analizar" para obtener el nuevo Informe Estratégico 360°, mucho más completo y detallado.',
+        legacyBannerUpgradeButton: "Actualizar informe",
       },
       progress: {
-        title: "Análisis de directrices",
-        stageLabel: "Progreso de la etapa",
-        estimatedTime: "Esto suele tardar entre 30 y 60 segundos.",
-        takingLonger: "Está tardando más de lo habitual. Por favor espera...",
+        title: "Progreso del análisis",
+        stageLabel: "Etapa actual",
+        estimatedTime: "Suele tardar entre 30 y 60 segundos.",
+        takingLonger: "Está tardando un poco más de lo normal...",
         canLeave:
-          "Aún procesando. Puedes salir de esta página de forma segura.",
+          "Puedes salir de esta página; el proceso continuará en segundo plano.",
         retryAttemptTemplate: "Intento {current} de {max}",
         stages: {
           queued: {
@@ -1815,101 +1813,99 @@ export const es: TranslationDictionary = {
           },
           preparing: {
             title: "Preparando",
-            description:
-              "Cargando contexto del paciente y registros médicos...",
+            description: "Reuniendo tu contexto y registros médicos...",
           },
           analyzing: {
             title: "Analizando",
-            description:
-              "Comparando plan de atención con las directrices NCCN...",
+            description: "Comparando tu plan con las guías NCCN...",
           },
           completed: {
-            title: "Completado",
-            description: "Tu informe estratégico 360° está listo.",
+            title: "¡Listo!",
+            description: "Tu Informe Estratégico 360° está disponible.",
           },
           failed: {
-            title: "Fallido",
-            description:
-              "No se pudo completar el análisis. Por favor inténtalo de nuevo.",
+            title: "Error",
+            description: "No se pudo completar. Por favor, inténtalo de nuevo.",
           },
         },
         errors: {
           generic:
-            "Análisis fallido. Por favor inténtalo de nuevo o contacta con soporte si continúa.",
+            "El análisis falló. Inténtalo de nuevo o contacta a soporte.",
         },
       },
     },
     secondOpinionPage: {
-      title: "Segunda opinión independiente",
+      title: "Segunda Opinión Independiente",
       description:
-        "Solicita una segunda opinión franca basada en NCCN que revise la certeza diagnóstica, detecte brechas en el tratamiento y resuma los próximos pasos específicos para tu caso.",
-      emptyTitle: "Todavía no hay análisis de guías",
+        "Solicita una revisión objetiva basada en NCCN. Analizaremos la certeza de tu diagnóstico, identificaremos posibles brechas en el tratamiento y te propondremos los siguientes pasos específicos para tu caso.",
+      emptyTitle: "Primero necesitamos un análisis de guías",
       emptyDescription:
-        "Ejecuta primero un análisis de guías para desbloquear las segundas opiniones.",
+        "Para poder generar una segunda opinión, primero debes ejecutar un análisis de guías clínicas.",
       section: {
-        latestAnalysisTemplate: "Último análisis {time}",
-        inProgressTitle: "Segunda opinión en progreso",
-        inProgressDescriptionFallback: "Procesando tu segunda opinión...",
-        summaryHeading: "Resumen de la guía",
-        defaultQuestionsHeading: "Preguntas clínicas predeterminadas",
+        latestAnalysisTemplate: "Último análisis: {time}",
+        inProgressTitle: "Generando segunda opinión",
+        inProgressDescriptionFallback: "Estamos procesando tu solicitud...",
+        summaryHeading: "Resumen ejecutivo",
+        defaultQuestionsHeading: "Análisis clínico estándar",
         defaultQuestionsIntro:
-          "Nuestra segunda opinión integral aborda automáticamente:",
+          "Nuestra evaluación integral cubre automáticamente los siguientes puntos:",
         defaultQuestionsItems: {
           diagnostic: {
             title: "Certeza diagnóstica:",
             description:
-              "¿Hay brechas en el estudio diagnóstico o pruebas adicionales que deberían considerarse?",
+              "¿Existen dudas sobre el diagnóstico o pruebas adicionales que deberían realizarse para confirmarlo?",
           },
           treatment: {
             title: "Alineación del tratamiento:",
             description:
-              "¿El plan de tratamiento actual se alinea con las últimas guías NCCN y la evidencia clínica?",
+              "¿El plan actual sigue las recomendaciones más recientes de la NCCN y la evidencia clínica disponible?",
           },
           alternatives: {
-            title: "Opciones alternativas:",
+            title: "Alternativas terapéuticas:",
             description:
-              "¿Existen otras terapias recomendadas por guías o ensayos clínicos que deberían explorarse?",
+              "¿Hay otras opciones recomendadas por las guías o ensayos clínicos que merezca la pena explorar?",
           },
           biomarkers: {
-            title: "Oportunidades basadas en biomarcadores:",
+            title: "Oportunidades por biomarcadores:",
             description:
-              "Según los biomarcadores disponibles, ¿hay terapias dirigidas o enfoques de medicina de precisión a considerar?",
+              "Basándonos en tus biomarcadores, ¿existen terapias dirigidas o enfoques de medicina de precisión aplicables?",
           },
           gaps: {
             title: "Brechas críticas:",
             description:
-              "¿Cuáles son los próximos pasos más importantes o las lagunas de información que deben abordarse?",
+              "¿Qué información falta o qué pasos importantes se han omitido y deben abordarse?",
           },
         },
       },
       form: {
-        summaryToggleLabel:
-          "Agregar una pregunta específica de enfoque (opcional)",
-        questionLabel: "Tu pregunta específica",
+        summaryToggleLabel: "Añadir una pregunta específica (opcional)",
+        questionLabel: "Tu pregunta",
         counterTemplate: "{count} / 500 caracteres",
         placeholder:
-          "p. ej. ¿Deberíamos considerar cambiar a una terapia combinada dados los resultados recientes de la imagen?",
+          "Ej: ¿Deberíamos considerar cambiar a una terapia combinada dados los resultados recientes de la imagen?",
         helper:
-          "Esto se abordará además de las preguntas clínicas predeterminadas anteriores.",
-        submitLabel: "Solicitar segunda opinión",
+          "Esta pregunta se responderá además del análisis clínico estándar.",
+        submitLabel: "Solicitar Segunda Opinión",
         submitQueuedLabel: "En cola",
         queuedHelper:
-          "Te enviaremos una notificación cuando el informe esté listo (normalmente en 2–5 minutos).",
+          "Te notificaremos cuando el informe esté listo (generalmente en 2-5 minutos).",
       },
       list: {
         noOpinionYet:
-          "Aún no se ha generado una segunda opinión para esta guía.",
+          "Aún no has solicitado una segunda opinión para esta guía.",
       },
       toasts: {
-        queuedTitle: "Segunda opinión solicitada",
+        queuedTitle: "Solicitud recibida",
         queuedDescriptionTemplate:
-          "{guideline} se actualizará en unos minutos.",
-        errorTitle: "No se pudo poner en cola la segunda opinión",
-        paymentRequired: "Añade créditos para solicitar una segunda opinión.",
+          "La segunda opinión para {guideline} estará lista en unos minutos.",
+        errorTitle: "Error al solicitar",
+        paymentRequired:
+          "Necesitas créditos para solicitar una segunda opinión.",
       },
       jobs: {
-        title: "Trabajos recientes de segunda opinión",
-        description: "Historial de procesamiento de las últimas 10 solicitudes",
+        title: "Solicitudes recientes",
+        description:
+          "Historial de tus últimas 10 solicitudes de segunda opinión.",
         columns: {
           guideline: "Guía",
           status: "Estado",
@@ -1920,241 +1916,236 @@ export const es: TranslationDictionary = {
         },
       },
       progress: {
-        title: "Análisis de segunda opinión",
-        stageLabel: "Progreso de etapa",
-        estimatedTime: "Esto típicamente toma 1–2 minutos.",
+        title: "Procesando Segunda Opinión",
+        stageLabel: "Etapa",
+        estimatedTime: "Tiempo estimado: 1-2 minutos.",
         takingLonger:
-          "Esto está tomando más tiempo de lo habitual. Por favor espera...",
+          "Está tardando un poco más de lo habitual. Gracias por tu paciencia...",
         canLeave:
-          "Aún en procesamiento. Puedes salir de esta página de forma segura.",
-        retryAttemptTemplate: "Intento de reintento {current} de {max}",
+          "Puedes salir de esta página; te avisaremos cuando esté listo.",
+        retryAttemptTemplate: "Reintento {current} de {max}",
         unknownGuideline: "Análisis de guía",
         stages: {
           queued: {
             title: "En cola",
-            description:
-              "Tu análisis de segunda opinión comenzará muy pronto...",
+            description: "Tu análisis comenzará en breve...",
           },
           loadingAnalysis: {
-            title: "Cargando análisis",
-            description: "Cargando análisis de guía y contexto del paciente...",
+            title: "Cargando contexto",
+            description: "Recuperando análisis previos y datos del paciente...",
           },
           generatingOpinion: {
             title: "Generando opinión",
             description:
-              "Analizando plan de tratamiento y generando evaluación clínica independiente...",
+              "Evaluando el plan de tratamiento y redactando el informe clínico...",
           },
           completed: {
-            title: "Completado",
-            description: "Tu informe de segunda opinión está listo.",
+            title: "¡Listo!",
+            description: "Tu informe de segunda opinión ya está disponible.",
           },
           failed: {
-            title: "Falló",
+            title: "Error",
             description:
-              "No se pudo completar el análisis. Por favor intenta de nuevo.",
+              "No se pudo completar el análisis. Por favor, inténtalo de nuevo.",
           },
         },
         errors: {
           generic:
-            "El análisis falló. Por favor intenta de nuevo o contacta con soporte si esto continúa.",
+            "Ocurrió un error. Inténtalo de nuevo o contacta a soporte si el problema persiste.",
         },
       },
     },
     marketplace: {
-      breadcrumb: "Mercado de datos",
-      pageTitle: "Mercado de contribución de datos",
+      breadcrumb: "Mercado de Datos",
+      pageTitle: "Mercado de Contribución de Datos",
       pageDescriptionTemplate:
-        "{name}, Polaris te permite participar en investigación en tus términos. Revisa campañas, controla el consentimiento y rastrea los pagos en un solo lugar.",
+        "{name}, con Polaris puedes participar en investigación médica bajo tus propios términos. Explora campañas, decide qué compartir y gestiona tus recompensas en un solo lugar.",
       summaryCards: {
         earnings: {
           title: "Ganancias totales",
           helper:
-            "Recompensas totales de pagos reconciliados en todas las campañas.",
+            "Total de recompensas obtenidas por tu participación en campañas.",
         },
         consents: {
           title: "Consentimientos activos",
           valueTemplate: "{active} / {total}",
           helper:
-            "Rastrea cuántas campañas reciben actualmente tus datos anonimizados.",
+            "Campañas a las que has decidido contribuir con tus datos anonimizados.",
           activeLabel: "Activos",
         },
         privacy: {
-          title: "Garantías de privacidad",
+          title: "Tu privacidad es lo primero",
           helper:
-            "Heredamos las mismas garantías del mercado heredado de Polaris.",
+            "Mantenemos los más altos estándares de seguridad y privacidad.",
           bullets: {
-            encrypt:
-              "Las exportaciones están encriptadas con enlaces de descarga que expiran.",
+            encrypt: "Datos encriptados y enlaces de descarga seguros.",
             audit:
-              "El historial de consentimiento, pago y exportación se registra por campaña.",
+              "Registro detallado de cada consentimiento, pago y exportación.",
             revoke:
-              "Las revocaciones se propagan instantáneamente a investigadores y socios.",
+              "Si cambias de opinión, la revocación es instantánea para todos los socios.",
           },
         },
       },
       empty: {
-        title: "No hay campañas de contribución disponibles",
+        title: "No hay campañas disponibles por el momento",
         description:
-          "Verás campañas de investigación elegibles aquí una vez que Polaris tenga suficientes datos estructurados para emparejarte.",
-        cta: "Revisar documentos",
+          "A medida que Polaris estructure más datos de tu perfil, te mostraremos campañas de investigación para las que seas elegible.",
+        cta: "Revisar mis documentos",
       },
       header: {
-        matches: "{count} coincidencias activas",
+        matches: "{count} oportunidades activas",
       },
       safety: {
-        title: "Seguridad en tres pasos",
+        title: "Seguridad en 3 niveles",
         bullets: {
-          consent: "El panel de consentimiento controla cada compartición.",
-          payout: "Estados de pago transparentes.",
-          exports: "Historial completo de exportaciones y rastro de auditoría.",
+          consent: "Tú tienes el control total sobre qué compartes.",
+          payout: "Transparencia absoluta en los pagos.",
+          exports: "Historial completo y auditable de tus datos.",
         },
       },
       protection: {
-        title: "Cómo protegemos tus datos",
+        title: "Protección de datos",
         description:
-          "Cada campaña publica la organización, recompensa, tipos de datos solicitados y cronograma de procesamiento. Puedes revocar el consentimiento instantáneamente y enviamos actualizaciones de pago a la cola de pagos una vez que los lotes se reconcilian.",
+          "Cada campaña detalla claramente quién investiga, la recompensa, qué datos necesita y cómo se procesarán. Puedes retirar tu permiso al instante. Te notificaremos sobre tus pagos en cuanto se procesen.",
         badges: {
           consentLogged: "Consentimiento registrado",
           payoutTracked: "Pago rastreado",
           exportAudited: "Exportación auditada",
         },
         assistant: {
-          button:
-            "Pedir al asistente de Polaris que revise el texto de consentimiento",
-          toastTitle: "¿Necesitas ayuda?",
+          button: "Preguntar al Asistente sobre el consentimiento",
+          toastTitle: "¿Dudas?",
           toastDescription:
-            "El asistente puede redactar preguntas para el coordinador de investigación.",
+            "El asistente puede ayudarte a entender mejor los términos o redactar preguntas para los investigadores.",
         },
       },
       cohortMatches: {
-        title: "Coincidencias de cohorte",
+        title: "Oportunidades coincidentes",
         description:
-          "La automatización nocturna compara los filtros de cohorte con tus últimos registros. Revisa las coincidencias a continuación antes de otorgar consentimiento.",
+          "Analizamos tu perfil cada noche para encontrar nuevas oportunidades. Revisa estas coincidencias antes de decidir participar.",
         empty:
-          "Aún no hay coincidencias de cohorte. Sube nuevos registros o vuelve después de la próxima actualización.",
+          "Aún no hay coincidencias. Sube más registros médicos o vuelve a consultar mañana.",
         table: {
           campaign: "Campaña",
-          reason: "Razón",
-          matchedAt: "Coincidió",
+          reason: "Motivo",
+          matchedAt: "Fecha de coincidencia",
         },
-        unknownCampaign: "Campaña desconocida",
-        reasonFallback: "Cumple los criterios de cohorte",
+        unknownCampaign: "Campaña no identificada",
+        reasonFallback: "Cumples con los criterios del estudio",
       },
       campaigns: {
-        title: "Campañas",
+        title: "Campañas disponibles",
         description:
-          "Explora programas elegibles, luego activa el consentimiento cuando lo necesites.",
-        organizationFallback: "Estudio independiente",
+          "Explora los estudios para los que eres elegible y decide si quieres participar.",
+        organizationFallback: "Investigación independiente",
         badge: {
-          consented: "Consentido",
+          consented: "Participando",
           review: "Revisar",
         },
-        rewardLabel: "Recompensa {amount}",
+        rewardLabel: "Recompensa: {amount}",
       },
       consent: {
-        title: "Panel de consentimiento",
+        title: "Gestión de Consentimiento",
         description:
-          "Otorga, revisa o revoca el acceso para la campaña seleccionada. Los cambios surten efecto inmediatamente.",
+          "Otorga, revisa o retira tu permiso para esta campaña. Tus decisiones se aplican de inmediato.",
         toggleLabel:
-          "Permitir que Polaris comparta datos anonimizados para esta campaña.",
+          "Autorizar a Polaris a compartir datos anonimizados para este estudio.",
         toggleHelper:
-          "Puedes revocar el consentimiento instantáneamente. Revocar detiene futuras exportaciones y cancela pagos pendientes.",
+          "Puedes cancelar tu participación en cualquier momento. Esto detendrá futuras exportaciones y pagos pendientes.",
         emptyState:
-          "Selecciona una campaña para gestionar el consentimiento y revisar los pagos.",
+          "Selecciona una campaña para ver los detalles y gestionar tu participación.",
         status: {
           pending: "Pendiente de revisión",
-          active: "Consentimiento activo",
-          revoked: "Revocado",
+          active: "Participación activa",
+          revoked: "Participación cancelada",
         },
         revocationDialog: {
-          title: "Revocar consentimiento",
+          title: "Cancelar participación",
           description:
-            "Cuéntanos por qué estás revocando el consentimiento. Registramos esto junto con el historial de pago y exportación para cumplimiento.",
-          reasonLabel: "Razón (opcional)",
-          reasonPlaceholder:
-            "Comparte la razón para revocar el consentimiento…",
-          recentReferences: "Referencias de pago recientes",
+            "Por favor, indícanos por qué deseas retirarte. Esta información nos ayuda a mejorar y queda registrada por motivos de cumplimiento.",
+          reasonLabel: "Motivo (opcional)",
+          reasonPlaceholder: "Comparte la razón de tu decisión...",
+          recentReferences: "Pagos recientes",
           noReferences:
-            "Aún no hay referencias de pago. Aún puedes revocar instantáneamente—los cambios se aplican inmediatamente.",
-          cancel: "Cancelar",
-          submit: "Revocar consentimiento",
-          submitting: "Revocando…",
+            "No hay pagos recientes. Puedes cancelar tu participación inmediatamente.",
+          cancel: "Volver",
+          submit: "Confirmar cancelación",
+          submitting: "Procesando...",
         },
         rewardLedger: {
-          title: "Registro de recompensas",
+          title: "Historial de Recompensas",
           empty:
-            "Aún no se han registrado pagos. A medida que los lotes se reconcilien, las entradas aparecerán aquí.",
+            "Aún no hay pagos registrados. Aparecerán aquí a medida que se procesen.",
           table: {
-            amount: "Monto",
+            amount: "Importe",
             type: "Tipo",
             status: "Estado",
             notes: "Notas",
           },
         },
         exports: {
-          title: "Línea de tiempo de transparencia",
+          title: "Registro de Transparencia",
           empty:
-            "Aún no se han realizado exportaciones. Una vez que se compartan datos, verás registros con referencias de pago.",
-          caption: "Historial de exportaciones para la campaña seleccionada",
+            "Aún no se han compartido datos. Cuando ocurra, verás los detalles aquí.",
+          caption: "Historial de datos compartidos para esta campaña",
           table: {
-            exported: "Exportado",
-            dataTypes: "Tipos de datos",
+            exported: "Fecha",
+            dataTypes: "Datos compartidos",
             records: "Registros",
-            paymentStatus: "Estado de pago",
+            paymentStatus: "Estado del pago",
             reference: "Referencia",
-            download: "Descargar",
+            download: "Descargar copia",
           },
           actions: {
-            generate: "Generar exportación",
-            generating: "Generando…",
+            generate: "Generar reporte",
+            generating: "Procesando...",
             download: "Descargar",
-            downloadAria: "Descargar exportación {format}",
-            expired: "Enlace expirado",
-            unavailable: "No disponible aún",
-            expiresLabel: "El enlace expira {date}",
+            downloadAria: "Descargar reporte en formato {format}",
+            expired: "Enlace caducado",
+            unavailable: "No disponible",
+            expiresLabel: "Expira el {date}",
           },
         },
         batches: {
-          title: "Lotes de pago",
-          description:
-            "Los pagos fluyen a través de la cola de pagos de Polaris. Puedes revisar los últimos lotes a continuación.",
-          caption: "Lotes de pago recientes enviados para pagos del mercado",
+          title: "Lotes de Pagos",
+          description: "Detalle de los lotes de pago procesados por Polaris.",
+          caption: "Lotes de pago recientes enviados",
           table: {
             batch: "Lote",
             processor: "Procesador",
-            items: "Artículos",
+            items: "Ítems",
             submitted: "Enviado",
             status: "Estado",
           },
         },
         payoutReferences: {
-          title: "Referencias de pago recientes",
+          title: "Referencias de Pago",
           description:
-            "Los recibos de exportación con referencias aparecen aquí después de que los lotes se reconcilien.",
-          copied: "Referencia copiada al portapapeles.",
+            "Aquí encontrarás los recibos y referencias de tus pagos procesados.",
+          copied: "Referencia copiada.",
           copiedBadge: "Copiado",
-          copyLabel: "Copiar referencia de pago {reference}",
-          copyError: "No pudimos copiar esa referencia. Inténtalo de nuevo.",
+          copyLabel: "Copiar referencia {reference}",
+          copyError: "Error al copiar. Inténtalo de nuevo.",
         },
       },
       tips: {
-        title: "Consejos del mercado",
-        description: "Mantén el control con estos recordatorios rápidos.",
+        title: "Consejos útiles",
+        description: "Información clave para gestionar tu participación.",
         entries: {
           reviewConsent: {
-            title: "Revisar PDFs de consentimiento",
+            title: "Lee los documentos",
             description:
-              "Cada campaña enlaza a su texto de consentimiento legalmente vinculante. Polaris almacena cada versión para preparación de auditoría.",
+              "Cada campaña tiene un documento de consentimiento legal. Polaris guarda todas las versiones para tu seguridad.",
           },
           trackPayouts: {
-            title: "Rastrear pagos",
+            title: "Sigue tus pagos",
             description:
-              "Los pagos pendientes pasan a enviados una vez que el trabajador de pagos pone en cola el lote. Te notificamos en el panel del asistente.",
+              "Te notificaremos cuando un pago pase de pendiente a enviado.",
           },
           controlExports: {
-            title: "Controlar exportaciones",
+            title: "Control total",
             description:
-              "Puedes descargar tu propio historial de exportaciones o revocar la compartición en cualquier momento. Polaris actualiza a todos los socios automáticamente.",
+              "Puedes descargar un historial de lo que has compartido o cancelar tu participación cuando quieras.",
           },
         },
       },
@@ -2163,15 +2154,15 @@ export const es: TranslationDictionary = {
       breadcrumb: "Biomarcadores",
       pageTitle: "Seguimiento de biomarcadores",
       pageDescription:
-        "Los laboratorios extraídos de tus documentos procesados llegan aquí automáticamente para que puedas monitorear tendencias, comparar con rangos de referencia y recibir alertas. Agrega una lectura manual en cualquier momento.",
+        "Tus resultados de laboratorio se extraen automáticamente de los documentos que subes. Aquí puedes ver tendencias, comparar valores con rangos de referencia y recibir alertas. También puedes añadir resultados manualmente.",
       header: {
         showingTemplate:
-          "Mostrando {biomarkers} biomarcador(es) · {readings} lecturas totales · {flagged} fuera de rango",
-        toggleAll: "Mostrar todos",
+          "Mostrando {biomarkers} biomarcador(es) · {readings} lecturas en total · {flagged} fuera de rango",
+        toggleAll: "Ver todos",
         toggleFlaggedOnly: "Solo fuera de rango",
       },
       empty:
-        "No hay resultados para este filtro. Los documentos recientes poblarán esta tabla automáticamente—registra una lectura manualmente si necesitas algo más pronto.",
+        "No hay resultados con este filtro. Sube documentos recientes para poblar esta tabla automáticamente o añade una lectura manualmente.",
       table: {
         biomarker: "Biomarcador",
         trend: "Tendencia",
@@ -2182,60 +2173,60 @@ export const es: TranslationDictionary = {
       },
       card: {
         readingsCount: "{count} lectura(s)",
-        trendAria: "Tendencia del biomarcador para {biomarker}",
+        trendAria: "Tendencia para {biomarker}",
         latestValue: "Último valor",
         referenceRange: "Rango de referencia",
         date: "Fecha",
         status: "Estado",
       },
       status: {
-        noRange: "Sin rango establecido",
-        noRangeHelper: "Rango de referencia no proporcionado",
-        above: "Por encima del rango",
+        noRange: "Sin rango definido",
+        noRangeHelper: "No se proporcionó un rango de referencia",
+        above: "Alto",
         aboveHelper: "Objetivo ≤ {max}",
-        below: "Por debajo del rango",
+        below: "Bajo",
         belowHelper: "Objetivo ≥ {min}",
-        within: "Dentro del rango",
-        withinHelper: "En objetivo",
+        within: "Normal",
+        withinHelper: "Dentro del objetivo",
         qualitative: "Cualitativo",
         qualitativeHelper: "Resultado no numérico",
       },
       dialog: {
-        trigger: "Agregar lectura",
-        title: "Agregar lectura de biomarcador",
+        trigger: "Añadir lectura",
+        title: "Añadir lectura de biomarcador",
         description:
-          "Registra un nuevo resultado de laboratorio para mantener tus tendencias actualizadas y obtener retroalimentación inmediata sobre cómo se compara con los rangos de referencia.",
+          "Registra un nuevo resultado para mantener tus tendencias al día y recibir feedback inmediato sobre cómo se compara con los rangos de referencia.",
         form: {
           biomarkerLabel: "Biomarcador",
-          biomarkerPlaceholder: "ej. CA-125",
+          biomarkerPlaceholder: "Ej: CA-125",
           valueLabel: "Valor",
           unitLabel: "Unidad",
           unitPlaceholder: "mg/dL",
-          refMinLabel: "Rango de referencia (mín)",
-          refMaxLabel: "Rango de referencia (máx)",
+          refMinLabel: "Mínimo de referencia",
+          refMaxLabel: "Máximo de referencia",
           optionalPlaceholder: "Opcional",
-          observedLabel: "Observado el",
+          observedLabel: "Fecha de la prueba",
           saveButton: "Guardar lectura",
           saving: "Guardando...",
           cancel: "Cancelar",
         },
       },
       toasts: {
-        saved: "Lectura de biomarcador guardada.",
+        saved: "Lectura guardada correctamente.",
         saveError:
-          "No pudimos guardar esa lectura de biomarcador. Inténtalo de nuevo.",
-        invalid: "Por favor, revisa los campos resaltados.",
+          "No pudimos guardar la lectura. Por favor, inténtalo de nuevo.",
+        invalid: "Revisa los campos marcados.",
       },
       categories: {
         trendable: {
           title: "Marcadores tumorales y analíticas",
           description:
-            "Valores numéricos que podemos seguir en el tiempo frente a un rango de referencia.",
+            "Valores numéricos que permiten seguir una tendencia frente a un rango de referencia.",
         },
         molecular: {
           title: "Hallazgos moleculares y genómicos",
           description:
-            "Hallazgos cualitativos como mutaciones, fusiones o marcadores IHQ.",
+            "Resultados cualitativos como mutaciones, fusiones o marcadores IHQ.",
         },
         other: {
           title: "Otros biomarcadores",
@@ -2244,153 +2235,150 @@ export const es: TranslationDictionary = {
       },
       historyDialog: {
         titleTemplate: "Historial de {biomarker}",
-        descriptionTemplate: "Viendo {count} lectura(s) a lo largo del tiempo",
+        descriptionTemplate:
+          "Visualizando {count} lectura(s) a lo largo del tiempo",
         empty: "No hay datos disponibles",
         close: "Cerrar",
       },
     },
     settings: {
       menu: {
-        account: "Cuenta",
+        account: "Mi Cuenta",
         appearance: "Apariencia",
         language: "Idioma",
         connections: "Conexiones",
         notifications: "Notificaciones",
-        sessions: "Sesiones",
+        sessions: "Sesiones activas",
         password: "Contraseña",
       },
       pages: {
         account: {
-          title: "Cuenta",
-          avatar: "Avatar",
-          clickToChange:
-            "Haz clic en el avatar para cambiar la foto de perfil.",
-          nameEmail: "Nombre y correo electrónico",
+          title: "Mi Cuenta",
+          avatar: "Foto de perfil",
+          clickToChange: "Haz clic para actualizar tu foto.",
+          nameEmail: "Datos personales",
           currentSignIn: "Sesión actual",
-          signedInAs: "Has iniciado sesión como {email}",
+          signedInAs: "Sesión iniciada como {email}",
           deleteAccount: "Eliminar cuenta",
-          deleteDescription: "Eliminar permanentemente tu cuenta.",
+          deleteDescription:
+            "Esta acción borrará permanentemente tu cuenta y todos tus datos.",
         },
         appearance: {
           title: "Apariencia",
           description:
-            "Personaliza la apariencia de la aplicación. Cambia automáticamente entre temas diurno y nocturno.",
+            "Personaliza cómo se ve Polaris. Puedes elegir entre modo claro, oscuro o sincronizarlo con tu sistema.",
         },
         language: {
           title: "Idioma",
-          description:
-            "Establece tu idioma preferido para el contenido generado por IA y los resúmenes.",
-          hint: "Esta configuración determina el idioma para el contenido generado por IA y los resúmenes.",
-          save: "Guardar preferencia",
+          description: "Elige el idioma en el que prefieres que te hablemos.",
+          hint: "Esto afectará a la interfaz, los resúmenes generados por IA y las notificaciones.",
+          save: "Guardar cambios",
           saving: "Guardando...",
         },
         connections: {
           title: "Conexiones",
           description:
-            "Puedes conectar tu cuenta a servicios de terceros a continuación.",
+            "Gestiona las cuentas de terceros (como Google o GitHub) vinculadas a tu perfil.",
         },
         notifications: {
           title: "Notificaciones",
           description:
-            "Elige cómo Polaris debe recordarte sobre actualizaciones de cuidado.",
+            "Personaliza cómo y cuándo quieres recibir actualizaciones sobre tu salud.",
           form: {
             cardTitle: "Preferencias de recordatorios",
             cardDescription:
-              "Configura la frecuencia, canales de entrega y horarios de recordatorio.",
-            enableLabel: "Habilitar recordatorios",
+              "Configura la frecuencia y el horario de tus avisos.",
+            enableLabel: "Activar recordatorios",
             enableDescription:
-              "Los recordatorios incluyen resúmenes diarios de documentos, resúmenes de IA y coincidencias de ensayos.",
+              "Incluye resúmenes diarios, actualizaciones de IA y alertas de nuevos ensayos clínicos.",
             cadenceLabel: "Frecuencia",
-            sendTimeLabel: "Hora del recordatorio (UTC)",
+            sendTimeLabel: "Hora de envío (UTC)",
             timezoneLabel: "Zona horaria",
             timezoneFootnote:
-              "La selección de zona horaria se almacena para futura localización.",
-            channelsLabel: "Canales de entrega",
+              "Usaremos esta zona horaria para enviarte las notificaciones en el momento adecuado.",
+            channelsLabel: "Canales",
             cadenceOptions: {
-              daily: "Diario",
+              daily: "Diaria",
               weekly: "Semanal",
               monthly: "Mensual",
             },
             channelNames: {
               email: "Correo electrónico",
               sms: "SMS",
-              push: "Push",
+              push: "Notificación push",
             },
             save: "Guardar preferencias",
             saving: "Guardando...",
           },
           upcoming: {
-            title: "Próximo horario",
+            title: "Próximos envíos",
             description:
-              "Rastrea el próximo envío planificado y entregas recientes.",
-            nextReminder: "Próximo recordatorio",
-            disabled: "Los recordatorios están actualmente deshabilitados.",
-            recentTitle: "Entregas recientes",
-            recentEmpty: "Aún no se han registrado entregas de recordatorios.",
+              "Consulta cuándo recibirás tu próximo recordatorio y el historial reciente.",
+            nextReminder: "Siguiente recordatorio",
+            disabled: "Los recordatorios están desactivados.",
+            recentTitle: "Envíos recientes",
+            recentEmpty: "No hay envíos recientes registrados.",
           },
           components: {
             stats: {
               errorTitle: "Error",
-              errorDescription:
-                "Error al cargar las estadísticas de notificaciones.",
+              errorDescription: "No pudimos cargar las estadísticas.",
               cards: {
                 totalTitle: "Total enviados",
-                totalSubtitle: "Notificaciones de correo de todos los tiempos",
+                totalSubtitle: "Histórico completo",
                 deliveredTitle: "Entregados",
                 deliveredSubtitle: "{rate}% tasa de éxito",
                 failedTitle: "Fallidos",
-                failedSubtitle: "{rate}% tasa de fallo",
+                failedSubtitle: "{rate}% tasa de error",
                 pendingTitle: "Pendientes",
-                pendingSubtitle: "Esperando entrega",
+                pendingSubtitle: "En cola de envío",
               },
               activity: {
                 title: "Actividad reciente",
-                description:
-                  "Actividad de notificaciones por correo en los últimos 7 días",
-                legendDaily: "Actividad diaria",
+                description: "Notificaciones enviadas en los últimos 7 días",
+                legendDaily: "Por día",
                 legendSent: "Enviados",
                 legendFailed: "Fallidos",
-                emptyTitle: "Sin actividad reciente",
-                emptySubtitle: "Tu actividad de notificaciones aparecerá aquí",
+                emptyTitle: "Sin actividad",
+                emptySubtitle: "Aquí verás la actividad de tus notificaciones.",
               },
               quick: {
-                title: "Métricas de rendimiento",
-                description: "Indicadores de rendimiento de entrega de correo",
-                successRate: "Tasa de éxito de entrega",
-                avgDaily: "Correos diarios promedio",
+                title: "Rendimiento",
+                description: "Métricas de entrega de correo",
+                successRate: "Tasa de entrega",
+                avgDaily: "Promedio diario",
                 perDaySuffix: "/día",
-                systemHealth: "Salud del sistema",
-                healthGood: "Bueno",
-                healthNeedsAttention: "Necesita atención",
+                systemHealth: "Estado del sistema",
+                healthGood: "Óptimo",
+                healthNeedsAttention: "Requiere atención",
               },
             },
             history: {
               errorTitle: "Error",
-              errorDescription:
-                "Error al cargar el historial de notificaciones.",
+              errorDescription: "No pudimos cargar el historial.",
               headerTitle: "Historial de correos",
               headerDescription:
-                "Ve tu historial de notificaciones por correo y estado de entrega",
-              totalTemplate: "{count} notificaciones totales",
-              searchPlaceholder: "Buscar notificaciones...",
+                "Registro detallado de todas las notificaciones enviadas.",
+              totalTemplate: "{count} notificaciones",
+              searchPlaceholder: "Buscar...",
               statusPlaceholder: "Filtrar por estado",
-              filterAll: "Todos los estados",
+              filterAll: "Todos",
               filterSent: "Enviados",
               filterFailed: "Fallidos",
               filterPending: "Pendientes",
               filterCancelled: "Cancelados",
               emptyTitle: "No se encontraron notificaciones",
-              emptyAdjustFilters: "Intenta ajustar tus filtros",
+              emptyAdjustFilters: "Prueba con otros filtros",
               emptyWillAppear:
-                "Verás tus notificaciones por correo aquí una vez que se envíen",
-              loadMore: "Cargar más (próximamente)",
+                "Tus notificaciones aparecerán aquí una vez enviadas.",
+              loadMore: "Cargar más",
               item: {
                 toPrefix: "Para: ",
-                sentTemplate: "Enviado {date}",
-                createdTemplate: "Creado {date}",
-                showMore: "Mostrar más",
-                showLess: "Mostrar menos",
-                idLabel: "ID de notificación:",
+                sentTemplate: "Enviado: {date}",
+                createdTemplate: "Creado: {date}",
+                showMore: "Ver más",
+                showLess: "Ver menos",
+                idLabel: "ID:",
                 errorLabel: "Error:",
                 templateLabel: "Plantilla:",
               },
@@ -2398,78 +2386,72 @@ export const es: TranslationDictionary = {
           },
         },
         email: {
-          title: "Notificaciones por correo",
-          description:
-            "Gestiona tus preferencias de notificación por correo y suscripción.",
-          cardTitle: "Configuración de correo",
-          cardDescription:
-            "Configura cómo y cuándo recibes notificaciones por correo.",
-          save: "Guardar preferencias",
+          title: "Configuración de correo",
+          description: "Elige qué tipo de correos quieres recibir de Polaris.",
+          cardTitle: "Preferencias de correo",
+          cardDescription: "Ajusta tus suscripciones y frecuencias.",
+          save: "Guardar cambios",
           saving: "Guardando...",
-          enableLabel: "Habilitar notificaciones por correo",
-          enableDescription: "Recibir notificaciones por correo de Polaris",
-          frequencyLabel: "Frecuencia de notificaciones",
-          frequencyHelp:
-            "Elige con qué frecuencia quieres recibir notificaciones",
+          enableLabel: "Recibir correos",
+          enableDescription:
+            "Permitir que Polaris me envíe notificaciones por correo.",
+          frequencyLabel: "Frecuencia",
+          frequencyHelp: "¿Con qué frecuencia deseas recibir actualizaciones?",
           digestTimeLabel: "Hora del resumen",
-          digestTimeHelp: "¿A qué hora te gustaría recibir tu resumen?",
-          categoriesLabel: "Categorías de notificaciones",
-          categoriesDescription:
-            "Elige qué tipos de notificaciones quieres recibir.",
+          digestTimeHelp: "¿A qué hora prefieres recibir tu resumen?",
+          categoriesLabel: "Categorías",
+          categoriesDescription: "Selecciona los temas que te interesan.",
           frequencyOptions: {
-            instant: "Inmediato",
-            daily: "Diario",
+            instant: "Inmediata",
+            daily: "Diaria",
             weekly: "Semanal",
             never: "Nunca",
           },
           categories: {
             appointments: {
               name: "Citas",
-              description: "Recibir notificaciones sobre próximas citas",
+              description: "Recordatorios de tus próximas visitas médicas",
             },
             documents: {
               name: "Documentos",
-              description:
-                "Recibir notificaciones cuando se suban nuevos documentos",
+              description: "Avisos cuando se procesen nuevos documentos",
             },
             messages: {
               name: "Mensajes",
-              description: "Alertas de nuevos mensajes de tu equipo de cuidado",
+              description: "Alertas de mensajes de tu equipo de apoyo",
             },
             biomarkers: {
               name: "Biomarcadores",
               description:
-                "Notificaciones de resultados y alertas de biomarcadores",
+                "Actualizaciones sobre nuevos resultados y tendencias",
             },
             tasks: {
-              name: "Tareas y recordatorios",
-              description: "Recordatorios de tareas y fechas de vencimiento",
+              name: "Tareas",
+              description: "Recordatorios de tus pendientes y fechas límite",
             },
             system: {
-              name: "Notificaciones del sistema",
-              description:
-                "Actualizaciones importantes del sistema y notificaciones de cuenta",
+              name: "Sistema",
+              description: "Avisos importantes sobre tu cuenta y seguridad",
             },
             marketing: {
-              name: "Marketing y actualizaciones",
-              description: "Actualizaciones de producto, consejos y boletines",
+              name: "Novedades",
+              description: "Noticias sobre Polaris, consejos y actualizaciones",
             },
           },
         },
         password: {
           title: "Contraseña",
-          changeTitle: "Cambiar tu contraseña",
-          changeDescription:
-            "Si ya has establecido tu contraseña, puedes actualizarla aquí. Si has olvidado tu contraseña, por favor restablécela a continuación.",
-          resetTitle: "Restablecer tu contraseña",
+          changeTitle: "Cambiar contraseña",
+          changeDescription: "Actualiza tu contraseña actual por una nueva.",
+          resetTitle: "Restablecer contraseña",
           resetDescription:
-            "Si has olvidado tu contraseña, puedes restablecerla aquí. Alternativamente, si te has registrado a través de Github / Google y más, puedes establecer tu contraseña aquí también.",
-          resetCta: "Restablecer contraseña ↗",
+            "Si olvidaste tu contraseña o ingresaste con una cuenta social (Google, GitHub), puedes crear una contraseña aquí.",
+          resetCta: "Crear o restablecer contraseña ↗",
         },
         sessions: {
-          title: "Sesiones",
+          title: "Sesiones activas",
           description:
-            "Si es necesario, puedes cerrar sesión en todas las otras sesiones del navegador. Algunas de tus sesiones recientes se listan a continuación, pero esta lista puede no estar completa. Si crees que tu cuenta ha sido comprometida, también deberías actualizar tu contraseña.",
+            "Revisa los dispositivos donde has iniciado sesión. Si ves algo sospechoso, puedes cerrar sesión en otros dispositivos y te recomendamos cambiar tu contraseña.",
         },
       },
     },
