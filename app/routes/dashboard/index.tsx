@@ -41,7 +41,7 @@ import { PullToRefresh } from "~/components/ui/pull-to-refresh";
 import { Skeleton } from "~/components/ui/skeleton";
 import { useIsMobile } from "~/hooks/use-mobile";
 import { isPatientRole } from "~/lib/constants/roles";
-import { useTranslations } from "~/lib/i18n/context";
+import { useI18n, useTranslations } from "~/lib/i18n/context";
 import { FadeIn, MotionListItem, StaggerGrid } from "~/lib/motion";
 import {
   fadeInUp,
@@ -108,16 +108,18 @@ function OverviewContent({ overview }: { overview: PatientOverviewData }) {
   const displayName = patient.preferredName || patient.name || "there";
   const isMobile = useIsMobile();
   const staggerDelay = getStaggerDelay(isMobile);
+  const { language } = useI18n();
 
   return (
     <PullToRefresh>
       <div className="space-y-8">
         <HeroSection
+          key={`hero-${language}`}
           name={displayName}
           metrics={metrics}
           guidelineStatus={guidelineStatus}
         />
-        <WorkflowIllustrations />
+        <WorkflowIllustrations key={`workflow-${language}`} />
 
         <StaggerGrid
           staggerDelay={staggerDelay}
