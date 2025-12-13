@@ -5,40 +5,43 @@ const deepSearchVi = {
   breadcrumb: "Tìm kiếm chuyên sâu",
   pageTitle: "Nghiên cứu chuyên sâu",
   pageDescription:
-    "Sử dụng quy trình lặp giữa Gemini và Google Search để khám phá các lựa chọn điều trị mới, bằng chứng lâm sàng và tài liệu tham khảo được cá nhân hóa theo hồ sơ y tế của bạn.",
+    "Kết hợp sức mạnh của Gemini và Google Search để khám phá các phương pháp điều trị mới, bằng chứng lâm sàng và tài liệu tham khảo được cá nhân hóa riêng cho hồ sơ y tế của bạn.",
   newSearch: {
-    label: "Bạn muốn nghiên cứu về vấn đề gì?",
+    label: "Bạn đang băn khoăn điều gì?",
     title: "Bắt đầu tìm kiếm mới",
     description:
-      "Mô tả câu hỏi lâm sàng hoặc quyết định điều trị mà bạn đang cân nhắc.",
+      "Hãy chia sẻ câu hỏi lâm sàng hoặc quyết định điều trị mà bạn đang cân nhắc.",
     placeholder:
-      "Ví dụ: Tìm hiểu về liệu pháp nhắm trúng đích và chiến lược phối hợp điều trị ung thư vú di căn ER+/HER2- sau khi bệnh tiến triển với thuốc ức chế CDK4/6.",
+      "Ví dụ: Tôi muốn tìm hiểu về các liệu pháp nhắm trúng đích cho ung thư vú di căn ER+/HER2- khi bệnh tiến triển sau khi dùng thuốc ức chế CDK4/6.",
     button: "Bắt đầu tìm kiếm chuyên sâu",
     buttonLoading: "Đang khởi tạo...",
     helper:
-      "Hệ thống sẽ thực hiện 3 vòng tìm kiếm chuyên sâu với Gemini và Google Search: bắt đầu từ phạm vi rộng, đi sâu vào các hướng tiềm năng, sau đó kiểm chứng bằng các báo cáo ca lâm sàng và thử nghiệm lâm sàng.",
+      "Hệ thống sẽ thực hiện 3 vòng tìm kiếm chuyên sâu: bắt đầu từ phạm vi rộng, đi sâu vào các hướng tiềm năng, và cuối cùng kiểm chứng bằng các báo cáo ca lâm sàng cùng thử nghiệm thực tế.",
     badges: {
       geminiWithSearch: "Gemini 3.0 + Google Search",
-      rounds: "Số vòng: 3",
-      references: "Tài liệu tham khảo: trích dẫn trong bài + nguồn tin cậy",
+      rounds: "3 vòng nghiên cứu",
+      references: "Tài liệu tham khảo: trích dẫn + nguồn tin cậy",
     },
-    toastSuccess: "Đã thêm vào hàng đợi. Chúng tôi sẽ thông báo khi hoàn tất.",
-    toastError: "Không thể bắt đầu tìm kiếm. Vui lòng thử lại.",
-    paymentRequiredToast: "Nạp thêm tín dụng để bắt đầu tìm kiếm chuyên sâu.",
+    toastSuccess:
+      "Đã thêm vào hàng đợi. Chúng tôi sẽ thông báo ngay khi có kết quả.",
+    toastError: "Không thể bắt đầu tìm kiếm. Vui lòng thử lại sau.",
+    paymentRequiredToast:
+      "Vui lòng nạp thêm tín dụng để sử dụng tính năng tìm kiếm chuyên sâu.",
   },
   previousSearches: {
     title: "Lịch sử tìm kiếm",
     description:
-      "Chọn một báo cáo để xem kết quả đầy đủ, chi tiết từng vòng và tài liệu tham khảo.",
-    empty: "Chưa có lịch sử tìm kiếm. Hãy bắt đầu ở trên.",
+      "Xem lại các báo cáo trước đây để nắm bắt chi tiết từng vòng nghiên cứu và các tài liệu tham khảo liên quan.",
+    empty:
+      "Bạn chưa có lịch sử tìm kiếm nào. Hãy thử bắt đầu một tìm kiếm mới ở trên.",
   },
   reportViewer: {
     disclaimer:
-      "Deep Search thực hiện ba vòng nghiên cứu tự động. Kết quả chỉ mang tính tham khảo, không thay thế lời khuyên y tế chuyên nghiệp.",
+      "Deep Search tự động thực hiện ba vòng nghiên cứu. Kết quả này chỉ mang tính tham khảo và hỗ trợ thông tin, không thay thế cho lời khuyên y tế chuyên nghiệp.",
     emptyTitle: "Báo cáo tìm kiếm chuyên sâu",
-    emptyDescription: "Chọn một mục từ lịch sử tìm kiếm để xem kết quả.",
+    emptyDescription: "Chọn một mục từ lịch sử tìm kiếm để xem chi tiết.",
     emptyHelper:
-      "Bắt đầu tìm kiếm mới để tạo báo cáo nghiên cứu phù hợp, kèm theo trích dẫn tài liệu.",
+      "Bắt đầu tìm kiếm mới để nhận báo cáo nghiên cứu được thiết kế riêng cho bạn, kèm theo dẫn chứng đầy đủ.",
     headerTitle: "Gemini Deep Search",
     status: {
       completed: "Hoàn tất",
@@ -48,22 +51,22 @@ const deepSearchVi = {
       round1: "Vòng 1: Rà soát tổng quan (Phạm vi rộng)",
       round2: "Vòng 2: Phân tích chuyên sâu",
       round3: "Vòng 3: Kiểm chứng & Xác thực",
-      generating: "Đang tạo báo cáo tổng hợp...",
+      generating: "Đang tổng hợp báo cáo...",
     },
     progressLabel: "Tiến độ",
     patientContext: {
       title: "Ngữ cảnh bệnh nhân",
       description:
-        "Thông tin tóm tắt & chỉ số sức khỏe được sử dụng cho quá trình nghiên cứu.",
+        "Tóm tắt bệnh sử và các chỉ số sức khỏe quan trọng được sử dụng làm cơ sở cho quá trình nghiên cứu.",
       contextTitle: "Thông tin ngữ cảnh",
       contextEmpty: "Chưa có thông tin ngữ cảnh.",
       biomarkerTitle: "Tóm tắt chỉ số sức khỏe",
       biomarkerEmpty: "Chưa có dữ liệu chỉ số sức khỏe.",
     },
     rounds: {
-      title: "Các vòng nghiên cứu",
+      title: "Tiến trình nghiên cứu",
       description:
-        "Mỗi vòng nghiên cứu sẽ phát triển dựa trên kết quả của vòng trước để tìm kiếm bằng chứng có độ tin cậy cao hơn.",
+        "Mỗi vòng nghiên cứu sẽ mở rộng dựa trên kết quả của vòng trước đó nhằm tìm kiếm những bằng chứng có độ tin cậy cao nhất.",
       awaitingFirst: "Đang chờ kết quả vòng đầu tiên...",
       queuedTemplate: "Còn {count} vòng đang chờ xử lý.",
       badgeTemplate: "Vòng {n}",
@@ -76,14 +79,14 @@ const deepSearchVi = {
     mainReport: {
       title: "Báo cáo tổng hợp",
       description:
-        "Báo cáo chi tiết được tạo sau khi hoàn tất tất cả các vòng, bao gồm trích dẫn tài liệu.",
+        "Bản báo cáo chi tiết được đúc kết sau khi hoàn tất cả 3 vòng nghiên cứu, bao gồm đầy đủ trích dẫn tài liệu.",
       pending:
-        "Báo cáo cuối cùng sẽ hiển thị sau khi tất cả các vòng hoàn tất.",
+        "Báo cáo cuối cùng sẽ hiển thị sau khi tất cả các vòng nghiên cứu hoàn tất.",
     },
     references: {
       title: "Tài liệu tham khảo",
       description:
-        "Các trích dẫn trong bài tương ứng với danh sách nguồn bên dưới.",
+        "Các trích dẫn trong bài tương ứng với danh sách nguồn tin cậy bên dưới.",
     },
   },
   reportCard: {
@@ -99,7 +102,8 @@ const deepSearchVi = {
     roundProgressTemplate: "Tiến độ: {done} / {total} vòng",
   },
   citations: {
-    empty: "Trích dẫn sẽ xuất hiện tại đây khi có ít nhất một vòng hoàn tất.",
+    empty:
+      "Trích dẫn sẽ xuất hiện tại đây khi có ít nhất một vòng nghiên cứu hoàn tất.",
     viewSource: "Xem nguồn",
     publishedPrefix: "Xuất bản: ",
     accessedPrefix: "Truy cập: ",
@@ -129,70 +133,70 @@ export const vi: TranslationDictionary = {
   landing: {
     hero: {
       badge: "Định hướng Nghiên cứu & Thử nghiệm Lâm sàng",
-      title: "Tự tin làm chủ hành trình sức khỏe",
+      title: "Vững tâm làm chủ hành trình sức khỏe",
       highlight: "Hành trình của bạn. Quyết định của bạn. Chúng tôi đồng hành.",
       description:
-        "Polaris ở đây để hỗ trợ bạn và những người thân yêu. Trí tuệ nhân tạo tận tâm của chúng tôi cung cấp những thông tin rõ ràng, được cá nhân hóa, giúp bạn đưa ra quyết định sáng suốt và tự tin về sức khỏe của mình trên mọi chặng đường.",
+        "Polaris luôn ở bên để hỗ trợ bạn và những người thân yêu. Trí tuệ nhân tạo tận tâm của chúng tôi mang đến những thông tin rõ ràng, được cá nhân hóa, giúp bạn đưa ra những quyết định sáng suốt và tự tin trên mọi chặng đường chăm sóc sức khỏe.",
       primaryCta: "Bắt đầu hành trình ngay",
       secondaryCta: "Tìm hiểu thêm",
       trustBadges: [
         "Miễn phí bắt đầu",
         "Không cần thẻ tín dụng",
-        "Quyền riêng tư là ưu tiên hàng đầu",
+        "Ưu tiên bảo mật quyền riêng tư",
       ],
     },
     patients: {
       badge: "Dành cho Bệnh nhân & Gia đình",
-      heading: "Cùng khám phá các lựa chọn điều trị tốt hơn.",
+      heading: "Đồng hành tìm kiếm giải pháp điều trị tối ưu.",
       description:
-        "Kết hợp khả năng phân tích AI tiên tiến với sự ấm áp từ mạng lưới hỗ trợ của bạn, Polaris là người bạn đồng hành từ việc thấu hiểu chẩn đoán đến khám phá các thử nghiệm lâm sàng mang lại hy vọng mới.",
+        "Kết hợp khả năng phân tích AI tiên tiến với sự ấm áp từ mạng lưới hỗ trợ của bạn, Polaris là người bạn đồng hành tin cậy, từ việc thấu hiểu chẩn đoán đến khám phá các thử nghiệm lâm sàng mang lại hy vọng mới.",
       cta: "Bắt đầu hành trình",
       features: {
         aiCompanion: {
           title: "Trợ lý sức khỏe AI cá nhân",
           description:
-            "Trợ lý AI luôn lắng nghe và thấu hiểu câu chuyện sức khỏe của bạn. Hệ thống giúp làm rõ các nghiên cứu, giải thích kết quả xét nghiệm, chuẩn bị cho các cuộc hẹn và nhẹ nhàng hướng dẫn bạn tới các lựa chọn điều trị và thử nghiệm lâm sàng phù hợp.",
+            "Một người bạn đồng hành AI luôn lắng nghe và thấu hiểu câu chuyện của bạn. Hệ thống giúp làm rõ các nghiên cứu phức tạp, giải thích kết quả xét nghiệm, chuẩn bị kỹ lưỡng cho các cuộc hẹn và nhẹ nhàng hướng dẫn bạn tới các lựa chọn điều trị phù hợp nhất.",
         },
         supportTeam: {
           title: "Mạng lưới hỗ trợ luôn bên cạnh",
           description:
-            "Bạn không bao giờ đơn độc. Dễ dàng mời gia đình và bạn bè giúp quản lý cuộc hẹn, theo dõi tiến trình và cùng nhau đưa ra những quyết định quan trọng.",
+            "Bạn không bao giờ phải chiến đấu một mình. Dễ dàng mời gia đình và bạn bè cùng quản lý cuộc hẹn, theo dõi tiến trình và chia sẻ gánh nặng trong những quyết định quan trọng.",
         },
         documentHub: {
           title: "Kho lưu trữ tài liệu an toàn",
           description:
-            "Nơi an toàn và đơn giản để tải lên, sắp xếp và chia sẻ hồ sơ y tế. Từ kết quả xét nghiệm đến hình ảnh chẩn đoán, mọi thứ đều được tổ chức khoa học và sẵn sàng bất cứ khi nào bạn cần.",
+            "Nơi lưu trữ an toàn và ngăn nắp cho mọi hồ sơ y tế. Từ kết quả xét nghiệm đến hình ảnh chẩn đoán, tất cả đều được sắp xếp khoa học và sẵn sàng bất cứ khi nào bạn cần.",
         },
       },
     },
     caregivers: {
       badge: "Dành cho Nhóm hỗ trợ",
-      heading: "Hỗ trợ người thân yêu với sự rõ ràng và tự tin.",
+      heading: "Trao gửi yêu thương với sự an tâm và thấu hiểu.",
       description:
-        "Dù bạn là người thân, bạn bè hay người chăm sóc chuyên nghiệp, Polaris cung cấp các công cụ và thông tin chi tiết giúp bạn mang lại sự hỗ trợ tốt nhất.",
+        "Dù bạn là người thân, bạn bè hay người chăm sóc chuyên nghiệp, Polaris cung cấp các công cụ và thông tin sâu sắc giúp bạn mang lại sự hỗ trợ tốt nhất cho người mình thương yêu.",
       cta: "Tham gia Nhóm hỗ trợ",
       features: {
         monitor: {
           title: "Cái nhìn toàn diện về hành trình điều trị",
           description:
-            "Bảng điều khiển thống nhất hiển thị trạng thái của mọi bệnh nhân bạn hỗ trợ, giúp bạn nắm bắt thông tin nhanh chóng mà không cần gọi điện hay nhắn tin liên tục.",
+            "Bảng điều khiển thống nhất giúp bạn theo dõi trạng thái của mọi bệnh nhân mà bạn hỗ trợ, nắm bắt thông tin nhanh chóng mà không cần những cuộc gọi hay tin nhắn rời rạc.",
         },
         coordinate: {
           title: "Phối hợp chăm sóc liền mạch",
           description:
-            "Trao đổi trực tiếp và an toàn với bệnh nhân. Nhận cập nhật thời gian thực về triệu chứng, thuốc và lịch hẹn, tất cả tại một nơi.",
+            "Trao đổi trực tiếp và an toàn với bệnh nhân. Cập nhật thời gian thực về triệu chứng, thuốc men và lịch hẹn, tất cả được quy về một mối.",
         },
         assistant: {
-          title: "Trợ lý AI cho nhóm của bạn",
+          title: "Trợ lý AI đắc lực",
           description:
-            "Nhận thông tin chi tiết dựa trên dữ liệu và phân tích xu hướng để chuẩn bị cho các lần thăm khám. Tự tin hơn khi biết cần hỏi gì và cách hỗ trợ tốt nhất.",
+            "Nhận thông tin chi tiết dựa trên dữ liệu và phân tích xu hướng để chuẩn bị tốt nhất cho các lần thăm khám. Tự tin hơn khi biết rõ cần hỏi gì và làm thế nào để hỗ trợ hiệu quả nhất.",
         },
       },
     },
     howItWorks: {
       heading: "Bắt đầu thật đơn giản",
       description:
-        "Không cần cài đặt phức tạp. Chỉ vài bước đơn giản để bắt đầu phối hợp chăm sóc.",
+        "Không cần cài đặt phức tạp. Chỉ vài bước nhẹ nhàng để bắt đầu kết nối và sẻ chia.",
       steps: {
         create: {
           step: "1",
@@ -202,38 +206,38 @@ export const vi: TranslationDictionary = {
         },
         connect: {
           step: "2",
-          title: "Kết nối mạng lưới chăm sóc",
+          title: "Kết nối mạng lưới yêu thương",
           description:
-            "Bệnh nhân mời gia đình, bạn bè hoặc người chăm sóc tham gia. Thành viên nhóm hỗ trợ chỉ cần chấp nhận lời mời để kết nối.",
+            "Bệnh nhân mời gia đình, bạn bè tham gia. Thành viên nhóm hỗ trợ chỉ cần chấp nhận lời mời để bắt đầu kết nối.",
         },
         manage: {
           step: "3",
           title: "Cùng quản lý hành trình sức khỏe",
           description:
-            "Bắt đầu tải lên tài liệu, theo dõi triệu chứng, nhắn tin bảo mật và nhận những thông tin hữu ích từ AI.",
+            "Bắt đầu tải lên tài liệu, theo dõi triệu chứng, nhắn tin bảo mật và nhận những lời khuyên hữu ích từ AI.",
         },
       },
     },
     testimonials: {
-      heading: "Những câu chuyện về hy vọng và sự trao quyền",
+      heading: "Những câu chuyện về hy vọng và sức mạnh",
       description:
         "Lắng nghe chia sẻ từ những bệnh nhân và gia đình đã tìm thấy con đường mới cùng Polaris.",
       list: {
         sarah: {
           quote:
-            "Polaris đã tìm thấy một thử nghiệm lâm sàng mà tôi không bao giờ tự tìm được. AI giúp tôi hiểu nó phù hợp thế nào với tình trạng của mình, và gia đình tôi đã ở đó để ủng hộ. Điều đó mang lại cho chúng tôi rất nhiều hy vọng.",
+            "Polaris đã giúp tôi tìm ra một thử nghiệm lâm sàng mà tôi không thể tự tìm thấy. AI giải thích cặn kẽ vì sao nó phù hợp với tôi, và gia đình tôi đã ở đó để ủng hộ quyết định này. Điều đó thực sự mang lại cho chúng tôi rất nhiều hy vọng.",
           author: "Sarah M.",
           role: "Bệnh nhân",
         },
         david: {
           quote:
-            "Phân tích của AI đã phát hiện một hướng điều trị mới mà bác sĩ chưa đề cập. Chúng tôi mang thông tin đến cuộc hẹn tiếp theo, và nó đã dẫn đến thay đổi tích cực trong phác đồ điều trị của mẹ.",
+            "Phân tích của AI đã phát hiện một hướng điều trị mới mà bác sĩ chưa đề cập đến. Chúng tôi đã mang thông tin này đến cuộc hẹn tiếp theo, và nó đã mở ra một thay đổi tích cực trong phác đồ điều trị của mẹ.",
           author: "David L.",
           role: "Con trai & Người hỗ trợ",
         },
         jennifer: {
           quote:
-            "Mỗi tuần, Polaris cung cấp nghiên cứu mới nhất liên quan đến bệnh của bố. Chúng tôi cảm thấy chủ động hơn khi biết mình không bỏ lỡ các cơ hội có thể thay đổi cuộc sống. Bảng điều khiển giúp cả nhà luôn nắm bắt được tình hình.",
+            "Mỗi tuần, Polaris đều cập nhật những nghiên cứu mới nhất liên quan đến bệnh của bố. Chúng tôi cảm thấy chủ động hơn hẳn khi biết mình không bỏ lỡ cơ hội nào. Bảng điều khiển giúp cả nhà luôn đồng lòng và nắm bắt tình hình.",
           author: "Jennifer K.",
           role: "Con gái & Điều phối viên chăm sóc",
         },
@@ -241,13 +245,13 @@ export const vi: TranslationDictionary = {
     },
     cta: {
       heading:
-        "Bắt đầu hành trình hướng tới các lựa chọn điều trị tốt hơn ngay hôm nay.",
+        "Bắt đầu hành trình hướng tới những lựa chọn điều trị tốt hơn ngay hôm nay.",
       description:
-        "Tham gia cộng đồng bệnh nhân tìm thấy hy vọng mới thông qua nghiên cứu AI và kết nối thử nghiệm lâm sàng, trong vòng tay yêu thương và hỗ trợ của gia đình, bạn bè.",
+        "Tham gia cộng đồng những người đang tìm thấy hy vọng mới thông qua nghiên cứu AI và kết nối thử nghiệm lâm sàng, trong vòng tay yêu thương và hỗ trợ của gia đình, bạn bè.",
       primaryCta: "Bắt đầu miễn phí",
       secondaryCta: "Đăng nhập",
       footnote:
-        "Miễn phí bắt đầu • Không cần thẻ tín dụng • Bạn nắm quyền kiểm soát",
+        "Miễn phí bắt đầu • Không cần thẻ tín dụng • Bạn hoàn toàn làm chủ",
     },
     footer: {
       description:
@@ -304,7 +308,8 @@ export const vi: TranslationDictionary = {
     },
     signIn: {
       title: "Chào mừng bạn trở lại",
-      description: "Đăng nhập để tiếp tục hành trình sức khỏe.",
+      description:
+        "Đăng nhập để tiếp tục hành trình chăm sóc sức khỏe của bạn.",
       button: "Đăng nhập",
       buttonLoading: "Đang đăng nhập...",
       noAccount: "Chưa có tài khoản?",
@@ -324,8 +329,8 @@ export const vi: TranslationDictionary = {
             "Tôi đang tìm kiếm hỗ trợ sức khỏe cho bản thân hoặc người thân.",
         },
         caregiver_support: {
-          label: "Tôi thuộc Nhóm hỗ trợ",
-          description: "Tôi tham gia để hỗ trợ và chăm sóc cho người khác.",
+          label: "Tôi là Người hỗ trợ / Chăm sóc",
+          description: "Tôi tham gia để chăm sóc và hỗ trợ người thân yêu.",
         },
       },
       button: "Tạo tài khoản",
@@ -360,7 +365,7 @@ export const vi: TranslationDictionary = {
     completeProfile: {
       titleTemplate: "Xin chào, {name}! Hãy hoàn tất hồ sơ của bạn.",
       description:
-        "Một vài thông tin bổ sung sẽ giúp chúng tôi tối ưu trải nghiệm và kết nối bạn với các nguồn lực phù hợp.",
+        "Chỉ cần thêm vài thông tin nữa thôi, chúng tôi sẽ giúp bạn kết nối tốt hơn với những nguồn lực cần thiết.",
       roleLegend: "Vai trò chính của bạn là gì?",
       roleHelper:
         "Điều này giúp chúng tôi hiểu cách bạn sẽ sử dụng Polaris. Bạn có thể thay đổi sau.",
@@ -626,7 +631,7 @@ export const vi: TranslationDictionary = {
       title: "Tổng quan",
       breadcrumb: "Tổng quan",
       welcomeBack: "Chào mừng bạn trở lại",
-      healthSummary: "Tóm tắt tình trạng sức khỏe hiện tại.",
+      healthSummary: "Tổng quan tình trạng sức khỏe của bạn.",
       pendingReviews: "Nhiệm vụ sắp tới",
       document: "Tài liệu",
       documents: "Tài liệu",
@@ -655,7 +660,7 @@ export const vi: TranslationDictionary = {
         "Các mốc quan trọng từ hành trình sức khỏe của bạn.",
       timelineStartsHere: "Hành trình sức khỏe bắt đầu từ đây",
       timelineStartsHereDescription:
-        "Khi bạn thêm tài liệu, các sự kiện quan trọng sẽ tự động xuất hiện. Bạn cũng có thể tự thêm các sự kiện như cuộc hẹn hoặc đợt điều trị.",
+        "Dòng thời gian sẽ tự động cập nhật khi bạn thêm tài liệu mới. Bạn cũng có thể chủ động ghi lại các cuộc hẹn hoặc đợt điều trị.",
       openTimeline: "Mở dòng thời gian",
       visitBrief: "Cần tóm tắt cho buổi khám?",
       visitBriefDescription:
@@ -698,11 +703,11 @@ export const vi: TranslationDictionary = {
       workflowIllustrations: {
         title: "Hành trình Polaris của bạn",
         description:
-          "Biến hồ sơ y tế thô thành dòng thời gian có cấu trúc, bảng điều khiển biomarker và hướng dẫn lâm sàng rõ ràng chỉ trong ba bước.",
+          "Chuyển đổi hồ sơ y tế thành dòng thời gian có cấu trúc, bảng điều khiển chỉ số sinh học và hướng dẫn lâm sàng rõ ràng chỉ trong ba bước.",
         cta: "Bắt đầu",
         steps: {
           uploadRecords: {
-            title: "Tải hồ sơ của bạn",
+            title: "Tải lên hồ sơ y tế",
             description:
               "Kéo thả hình ảnh, ghi chú và báo cáo xét nghiệm. Polaris sắp xếp từng trang và tự động trích xuất biomarker, thuốc và ngữ cảnh lần khám.",
             badge: "Tài liệu",
@@ -710,13 +715,13 @@ export const vi: TranslationDictionary = {
           seeTimeline: {
             title: "Xem dòng thời gian",
             description:
-              "Mỗi tài liệu nuôi dòng thời gian Polaris, làm nổi bật các mốc quan trọng và biomarker để bạn theo dõi xu hướng mà không cần bảng tính.",
+              "Mỗi tài liệu sẽ nuôi dưỡng dòng thời gian Polaris, làm nổi bật các mốc quan trọng và biomarker để bạn theo dõi xu hướng mà không cần bảng tính phức tạp.",
             badge: "Dòng thời gian",
           },
           reviewGuidelines: {
             title: "Xem lại hướng dẫn",
             description:
-              "Bộ hướng dẫn toàn diện kiểu NCCN/ESMO chắt lọc nội dung phù hợp, nêu bật xét nghiệm còn thiếu và chuẩn bị bạn cho những cuộc trao đổi sâu.",
+              "Hệ thống tự động đối chiếu với các hướng dẫn điều trị chuẩn (như NCCN/ESMO) để lọc ra thông tin phù hợp nhất, nêu bật các xét nghiệm còn thiếu và giúp bạn chuẩn bị kỹ càng cho những cuộc trao đổi chuyên sâu.",
             badge: "Hướng dẫn",
           },
         },
@@ -754,11 +759,11 @@ export const vi: TranslationDictionary = {
     caregiver: {
       title: "Bảng điều khiển của nhóm hỗ trợ",
       breadcrumb: "Tổng quan",
-      welcomeBack: "Chào mừng trở lại, {name}!",
-      supportingPatient: "Bạn đang hỗ trợ {count} bệnh nhân.",
-      supportingPatients: "Bạn đang hỗ trợ {count} bệnh nhân.",
+      welcomeBack: "Chào mừng bạn quay lại, {name}!",
+      supportingPatient: "Bạn đang đồng hành cùng {count} bệnh nhân.",
+      supportingPatients: "Bạn đang đồng hành cùng {count} bệnh nhân.",
       description:
-        "Đây là không gian của bạn để quản lý lời mời, xem lại cập nhật và giao tiếp an toàn.",
+        "Đây là không gian dành riêng cho bạn để quản lý các kết nối, cập nhật thông tin và trao đổi một cách an toàn.",
       activePatients: "Bệnh nhân đang hoạt động",
       secureAccess: "Bạn có quyền truy cập an toàn",
       pendingInvitations: "Lời mời đang chờ xử lý",
@@ -767,18 +772,18 @@ export const vi: TranslationDictionary = {
       newMessages: "Tin nhắn mới cần xem lại",
       activePatientsCount: "Bệnh nhân đang hoạt động ({count})",
       secureAccessDescription:
-        "Bạn có quyền truy cập an toàn vào các bệnh nhân sau.",
+        "Bạn có quyền truy cập an toàn vào hồ sơ của các bệnh nhân sau.",
       readyToSupport: "Sẵn sàng hỗ trợ",
       readyToSupportDescription:
-        "Khi một bệnh nhân chấp nhận lời mời của bạn để tham gia nhóm chăm sóc của họ, họ sẽ xuất hiện ở đây.",
+        "Khi bệnh nhân chấp nhận lời mời tham gia nhóm chăm sóc, hồ sơ của họ sẽ xuất hiện tại đây.",
       pendingInvitationsCount: "Lời mời đang chờ xử lý ({count})",
       acceptInvitations:
-        "Chấp nhận những lời mời này để bắt đầu hợp tác trong hành trình sức khỏe của họ.",
+        "Chấp nhận lời mời để bắt đầu đồng hành cùng họ trên hành trình sức khỏe.",
       allCaughtUp: "Tất cả đã được xử lý",
-      noPendingInvitations: "Bạn không có lời mời nào đang chờ xử lý.",
+      noPendingInvitations: "Bạn hiện không có lời mời nào đang chờ.",
       relationship: "Mối quan hệ:",
       unreadMessages: "Tin nhắn chưa đọc",
-      upToDate: "Cập nhật",
+      upToDate: "Đã cập nhật",
       joined: "Đã tham gia",
       invited: "Đã mời",
       viewMessages: "Xem tin nhắn",
@@ -788,35 +793,35 @@ export const vi: TranslationDictionary = {
       justNow: "vừa xong",
     },
     documents: {
-      title: "Trung tâm tài liệu",
+      title: "Kho tài liệu",
       breadcrumb: "Tài liệu",
-      pageTitle: "Trung tâm tài liệu của bạn",
+      pageTitle: "Kho tài liệu cá nhân",
       pageDescription:
-        "Đây là không gian trung tâm của bạn cho tất cả các hồ sơ sức khỏe. Theo dõi trạng thái của chúng và xem các thông tin chi tiết do AI cung cấp khi chúng được tạo ra.",
+        "Nơi lưu trữ an toàn cho toàn bộ hồ sơ sức khỏe của bạn. Dễ dàng theo dõi trạng thái xử lý và khám phá những thông tin chi tiết mà AI tìm thấy trong từng tài liệu.",
       upload: {
         dragDrop: "Kéo thả tài liệu vào đây, hoặc ",
-        browse: "chọn tệp",
+        browse: "chọn tệp từ máy",
         acceptsTemplate: "Hỗ trợ PDF, JPEG, PNG · tối đa {size}MB mỗi tệp",
         features: {
           triage: {
-            title: "Phân loại thông minh",
+            title: "Tự động phân loại",
             description:
-              "Tài liệu sẽ được đưa vào hàng đợi trích xuất AI ngay sau khi tải lên.",
+              "Hệ thống sẽ ngay lập tức đưa tài liệu vào hàng đợi để AI xử lý và trích xuất thông tin.",
           },
           storage: {
             title: "Lưu trữ an toàn",
             description:
-              "Tệp được mã hóa khi lưu trữ và không rời khỏi khu vực Cloudflare của bạn.",
+              "Dữ liệu được mã hóa an toàn và lưu trữ riêng biệt trong khu vực Cloudflare của bạn.",
           },
         },
         messages: {
           invalidTypeTemplate:
-            "{file} không phải là định dạng tệp được hỗ trợ.",
-          tooLargeTemplate: "{file} vượt quá giới hạn {size}MB.",
-          successTemplate: "Tải lên {file} thành công.",
-          unexpectedResponse: "Máy chủ trả về phản hồi không mong đợi.",
-          uploadFailed: "Tải tệp lên không thành công. Vui lòng thử lại.",
-          unreachable: "Không thể kết nối tới máy chủ.",
+            "Rất tiếc, định dạng tệp {file} chưa được hỗ trợ.",
+          tooLargeTemplate: "Tệp {file} vượt quá giới hạn cho phép {size}MB.",
+          successTemplate: "Đã tải lên {file} thành công.",
+          unexpectedResponse: "Máy chủ phản hồi không mong đợi.",
+          uploadFailed: "Tải lên thất bại. Vui lòng thử lại.",
+          unreachable: "Không thể kết nối đến máy chủ.",
         },
       },
       detail: {
@@ -1008,128 +1013,131 @@ export const vi: TranslationDictionary = {
       breadcrumb: "Trợ lý",
       heroTitle: "Không gian Trợ lý AI",
       heroDescription:
-        "Tiếp tục hội thoại, sử dụng gợi ý nhanh và nhận phản hồi AI thời gian thực với khả năng nhận biết ngữ cảnh thông minh.",
+        "Trò chuyện, nhận gợi ý nhanh và phản hồi tức thì từ AI thông minh, luôn thấu hiểu ngữ cảnh sức khỏe của bạn.",
       sidebar: {
         title: "Hội thoại",
-        description: "Quay lại chủ đề cũ hoặc bắt đầu mới.",
+        description: "Xem lại các cuộc trò chuyện cũ hoặc bắt đầu chủ đề mới.",
         newChatAria: "Bắt đầu trò chuyện mới",
         empty:
-          "Chưa có cuộc hội thoại nào. Bắt đầu trò chuyện mới để khởi đầu hành trình cùng AI.",
+          "Chưa có cuộc hội thoại nào. Hãy bắt đầu trò chuyện để khởi đầu hành trình cùng người bạn đồng hành AI.",
       },
       header: {
         newConversation: "Cuộc hội thoại mới",
         updatedAgo: "Cập nhật {distance}",
-        readyFirstMessage: "Sẵn sàng cho tin nhắn đầu tiên",
+        readyFirstMessage: "Sẵn sàng hỗ trợ bạn",
         messagesCount: "{count} tin nhắn",
       },
       input: {
         placeholder:
-          "Hỏi trợ lý về tóm tắt, bước tiếp theo, hoặc thông tin chi tiết...",
+          "Hãy hỏi tôi về tóm tắt hồ sơ, gợi ý bước tiếp theo, hoặc bất kỳ thắc mắc nào...",
       },
       toasts: {
-        sendFailed: "Gửi tin nhắn thất bại. Vui lòng thử lại.",
-        selectConversation: "Chọn một cuộc hội thoại trước khi gửi tin nhắn.",
+        sendFailed: "Không thể gửi tin nhắn. Vui lòng thử lại.",
+        selectConversation:
+          "Vui lòng chọn một cuộc hội thoại trước khi bắt đầu.",
         waitStreaming: "Vui lòng đợi phản hồi hiện tại hoàn tất.",
       },
       stats: {
         online: "Trực tuyến & Sẵn sàng",
-        idle: "Nhàn rỗi",
+        idle: "Đang chờ",
         prompts: "Câu hỏi",
         responses: "Phản hồi",
         thisWeek: "tuần này",
-        flagged: "Đã gắn cờ",
+        flagged: "Đã đánh dấu",
         biomarkers: "chỉ số",
         latestDoc: "Tài liệu mới:",
-        untitled: "Không tiêu đề",
-        nextEvent: "Sự kiện tiếp:",
-        onDate: "vào",
+        untitled: "Chưa có tiêu đề",
+        nextEvent: "Sự kiện tiếp theo:",
+        onDate: "vào ngày",
       },
       empty: {
         title: "Bắt đầu cuộc trò chuyện",
         description:
-          "Hỏi về tài liệu của bạn, chuẩn bị cho các lần thăm khám, hoặc yêu cầu tóm tắt cho nhóm hỗ trợ. Trợ lý AI luôn sẵn sàng hỗ trợ bạn trên mọi bước đường.",
+          "Bạn có thể hỏi về tài liệu y tế, chuẩn bị cho buổi khám sắp tới, hoặc yêu cầu tóm tắt thông tin cho người thân. Trợ lý AI luôn sẵn sàng hỗ trợ bạn từng bước một.",
         features: {
-          documentAnalysis: "Phân tích tài liệu",
-          visitPreparation: "Chuẩn bị thăm khám",
-          healthSummaries: "Tóm tắt sức khỏe",
-          biomarkerInsights: "Thông tin chỉ số sinh học",
+          documentAnalysis: "Phân tích tài liệu chuyên sâu",
+          visitPreparation: "Chuẩn bị kỹ lưỡng cho buổi khám",
+          healthSummaries: "Tóm tắt tình trạng sức khỏe",
+          biomarkerInsights: "Phân tích xu hướng chỉ số sinh học",
         },
       },
     },
     messages: {
       breadcrumb: "Tin nhắn",
       pageTitle: "Tin nhắn bảo mật",
-      pageDescriptionPatient: "Trao đổi an toàn với nhóm hỗ trợ của bạn.",
-      pageDescriptionCaregiver: "Trao đổi an toàn với bệnh nhân của bạn.",
+      pageDescriptionPatient:
+        "Trao đổi riêng tư và an toàn với những người thân yêu trong nhóm hỗ trợ.",
+      pageDescriptionCaregiver:
+        "Trao đổi an toàn và riêng tư với bệnh nhân của bạn.",
       threadsTitle: "Hội thoại",
       emptyThreads: {
         title: "Chưa có tin nhắn",
         descriptionPatient:
-          "Bắt đầu bằng cách mời một thành viên nhóm hỗ trợ vào vòng tròn chăm sóc của bạn.",
+          "Hãy mời người thân hoặc bạn bè tham gia vòng tròn chăm sóc để bắt đầu trò chuyện.",
         descriptionCaregiver:
-          "Chờ bệnh nhân mời bạn tham gia nhóm hỗ trợ của họ.",
+          "Khi bệnh nhân mời bạn tham gia nhóm hỗ trợ, cuộc trò chuyện sẽ xuất hiện tại đây.",
       },
       selectThread: {
-        title: "Chọn một cuộc hội thoại",
-        description: "Chọn từ danh sách để xem tin nhắn.",
+        title: "Chọn cuộc hội thoại",
+        description: "Chọn một người từ danh sách để bắt đầu nhắn tin.",
       },
       threadItem: {
         noMessages: "Chưa có tin nhắn",
       },
       input: {
         label: "Nhập tin nhắn",
-        placeholder: "Nhập tin nhắn... (Cmd/Ctrl + Enter để gửi)",
+        placeholder: "Nhập tin nhắn... (Nhấn Cmd/Ctrl + Enter để gửi)",
         shortcutHint: "Nhấn Cmd/Ctrl + Enter để gửi",
         sendAria: "Gửi tin nhắn",
       },
       toasts: {
         sent: "Đã gửi tin nhắn",
         sentLive: "Gửi tin nhắn thành công",
-        sendFailed: "Gửi tin nhắn thất bại",
+        sendFailed: "Không thể gửi tin nhắn",
       },
     },
     caregivers: {
       breadcrumb: "Nhóm hỗ trợ",
       pageTitle: "Nhóm hỗ trợ của tôi",
       pageDescriptionTemplate:
-        "{name}, mời người thân hoặc bạn bè truy cập dữ liệu sức khỏe của bạn một cách an toàn. Bạn kiểm soát ai xem gì và có thể thu hồi quyền truy cập bất cứ lúc nào.",
+        "{name}, hãy mời người thân hoặc bạn bè cùng chia sẻ hành trình sức khỏe. Bạn luôn nắm quyền kiểm soát ai xem gì và có thể thay đổi quyền truy cập bất cứ lúc nào.",
       invite: {
-        title: "Mời thành viên Nhóm hỗ trợ",
+        title: "Mời người đồng hành",
         description:
-          "Gửi email mời. Họ sẽ cần tạo tài khoản hoặc đăng nhập để chấp nhận.",
+          "Gửi email mời họ tham gia. Họ sẽ cần tạo tài khoản hoặc đăng nhập để chấp nhận lời mời.",
         form: {
           emailLabel: "Email",
-          emailPlaceholder: "hotro@example.com",
+          emailPlaceholder: "nguoi.than@example.com",
           relationshipLabel: "Mối quan hệ (tùy chọn)",
-          relationshipPlaceholder: "Mẹ, vợ/chồng, bạn bè...",
+          relationshipPlaceholder: "Mẹ, vợ/chồng, bạn thân...",
           sendButton: "Gửi lời mời",
         },
       },
       empty: {
         title: "Chưa có thành viên nhóm hỗ trợ",
         description:
-          "Mời ai đó hỗ trợ bạn bằng cách chia sẻ dữ liệu sức khỏe một cách an toàn.",
+          "Mời người thân cùng chia sẻ gánh nặng và theo dõi sức khỏe của bạn.",
       },
       active: {
-        title: "Nhóm hỗ trợ đang hoạt động ({count})",
+        title: "Thành viên đang hoạt động ({count})",
         description:
-          "Những thành viên này đã chấp nhận và có thể truy cập dữ liệu của bạn.",
+          "Những người thân này đã tham gia và đang đồng hành cùng bạn.",
       },
       pending: {
         title: "Lời mời đang chờ ({count})",
-        description: "Đang chờ thành viên nhóm hỗ trợ chấp nhận lời mời.",
+        description: "Đang chờ người thân chấp nhận lời mời của bạn.",
       },
       revoked: {
-        title: "Đã thu hồi quyền truy cập ({count})",
+        title: "Đã dừng chia sẻ ({count})",
       },
       card: {
         access: {
           canEditTitle: "Có thể chỉnh sửa",
           canEditDescription:
-            "Thành viên này có thể thêm hoặc sửa dữ liệu của bạn.",
+            "Thành viên này có thể giúp bạn thêm hoặc cập nhật dữ liệu sức khỏe.",
           viewOnlyTitle: "Chỉ xem",
           viewOnlyDescription:
-            "Thành viên này chỉ có thể xem cập nhật, không thể chỉnh sửa.",
+            "Thành viên này chỉ có thể xem thông tin, không thể chỉnh sửa.",
           editToggleLabel: "Quyền chỉnh sửa",
           editToggleAriaEnable: "Bật quyền chỉnh sửa cho {name}",
           editToggleAriaDisable: "Tắt quyền chỉnh sửa cho {name}",
@@ -1137,48 +1145,48 @@ export const vi: TranslationDictionary = {
         meta: {
           invited: "Đã mời {time}",
           accepted: "Đã chấp nhận {time}",
-          revoked: "Đã thu hồi {time}",
+          revoked: "Đã dừng chia sẻ {time}",
         },
-        revokeButton: "Thu hồi quyền",
+        revokeButton: "Dừng chia sẻ",
         sendingInvitation: "Đang gửi lời mời...",
         pending: "đang chờ",
         status: {
           pending: "Đang chờ",
           accepted: "Đã chấp nhận",
-          revoked: "Đã thu hồi",
+          revoked: "Đã dừng",
         },
       },
       toasts: {
-        inviteSent: "Đã gửi lời mời",
-        accessRevoked: "Đã thu hồi quyền truy cập",
-        permissionsUpdated: "Đã cập nhật quyền hạn nhóm hỗ trợ",
+        inviteSent: "Đã gửi lời mời thành công",
+        accessRevoked: "Đã dừng chia sẻ quyền truy cập",
+        permissionsUpdated: "Đã cập nhật quyền hạn thành viên",
       },
     },
     patients: {
       breadcrumb: "Bệnh nhân của tôi",
       pageTitle: "Bệnh nhân của tôi",
       pageDescriptionTemplate:
-        "{name}, bạn có quyền truy cập an toàn vào dữ liệu sức khỏe của những bệnh nhân đã mời bạn. Bạn có thể xem hồ sơ sức khỏe và trao đổi qua tin nhắn bảo mật.",
+        "{name}, đây là nơi bạn kết nối với những người bạn đang hỗ trợ. Bạn có thể xem hồ sơ sức khỏe và nhắn tin bảo mật để cùng họ vượt qua mọi thử thách.",
       empty: {
-        title: "Chưa có bệnh nhân",
+        title: "Chưa kết nối với bệnh nhân nào",
         description:
-          "Chờ bệnh nhân mời bạn vào nhóm hỗ trợ. Khi họ chấp nhận, bạn sẽ thấy họ ở đây.",
+          "Hãy chờ bệnh nhân mời bạn vào nhóm hỗ trợ của họ. Khi họ chấp nhận, hồ sơ của họ sẽ xuất hiện tại đây.",
       },
       active: {
         title: "Bệnh nhân đang theo dõi ({count})",
         description:
-          "Bạn có quyền truy cập dữ liệu sức khỏe và tin nhắn của những bệnh nhân này.",
+          "Bạn đang có quyền truy cập hồ sơ sức khỏe và nhắn tin với những bệnh nhân này.",
       },
       pending: {
         title: "Lời mời đang chờ ({count})",
-        description: "Những bệnh nhân này đã mời bạn nhưng bạn chưa chấp nhận.",
+        description: "Bạn có lời mời tham gia nhóm hỗ trợ chưa được chấp nhận.",
       },
       card: {
         relationshipPrefix: "Mối quan hệ: {relationship}",
         status: {
           pending: "Đang chờ",
           accepted: "Đã chấp nhận",
-          revoked: "Đã thu hồi",
+          revoked: "Đã dừng",
         },
         meta: { invited: "Đã mời {time}", accepted: "Đã chấp nhận {time}" },
         actions: {
@@ -1190,39 +1198,39 @@ export const vi: TranslationDictionary = {
     },
     timeline: {
       breadcrumb: "Dòng thời gian",
-      pageTitle: "Dòng thời gian sức khỏe",
+      pageTitle: "Hành trình sức khỏe",
       pageDescription:
-        "Chế độ xem theo trình tự thời gian về hành trình sức khỏe của bạn, bao gồm các sự kiện chính, tài liệu và các mốc quan trọng.",
+        "Theo dõi toàn bộ hành trình sức khỏe của bạn theo dòng thời gian, từ các sự kiện quan trọng, hồ sơ y tế cho đến những cột mốc đáng nhớ.",
       dateRange: {
-        all: "Toàn thời gian",
+        all: "Toàn bộ thời gian",
         last3m: "3 tháng gần đây",
         last6m: "6 tháng gần đây",
-        last1y: "1 năm gần đây",
+        last1y: "1 năm qua",
       },
       dateAgo: {
         today: "Hôm nay",
         daysAgoTemplate: "{count} ngày trước",
       },
-      moreEventsTemplate: "+{count} sự kiện nữa",
+      moreEventsTemplate: "+{count} sự kiện khác",
       eventTypes: {
-        milestone: "Mốc quan trọng",
-        document: "Tài liệu",
-        biomarker: "Chỉ số sinh học",
+        milestone: "Cột mốc quan trọng",
+        document: "Tài liệu y tế",
+        biomarker: "Chỉ số xét nghiệm",
         appointment: "Cuộc hẹn",
-        treatment: "Điều trị",
-        alert: "Cảnh báo",
-        medication: "Thuốc",
+        treatment: "Đợt điều trị",
+        alert: "Cảnh báo sức khỏe",
+        medication: "Đơn thuốc",
         diagnosis: "Chẩn đoán",
-        test: "Xét nghiệm",
-        scan: "Chụp chiếu",
-        consultation: "Tư vấn",
+        test: "Kết quả xét nghiệm",
+        scan: "Hình ảnh chẩn đoán",
+        consultation: "Tư vấn chuyên môn",
         surgery: "Phẫu thuật",
       },
       status: {
-        completed: "Hoàn tất",
+        completed: "Đã hoàn thành",
         pending: "Đang chờ",
         cancelled: "Đã hủy",
-        upcoming: "Sắp diễn ra",
+        upcoming: "Sắp tới",
       },
       severity: {
         low: "Thấp",
@@ -1231,48 +1239,48 @@ export const vi: TranslationDictionary = {
       },
       filters: {
         label: "Lọc sự kiện",
-        placeholder: "Lọc theo loại sự kiện",
+        placeholder: "Chọn loại sự kiện",
         allEvents: "Tất cả sự kiện",
       },
-      views: { enhanced: "Chế độ Nâng cao", classic: "Chế độ Cổ điển" },
-      showingCount: "Đang hiển thị {filtered} trên {total} sự kiện.",
-      actions: { print: "In Dòng thời gian", exportCsv: "Xuất CSV" },
+      views: { enhanced: "Chế độ Chi tiết", classic: "Chế độ Danh sách" },
+      showingCount: "Đang hiển thị {filtered} trên tổng số {total} sự kiện.",
+      actions: { print: "In Dòng thời gian", exportCsv: "Xuất dữ liệu (CSV)" },
       empty:
-        "Không có sự kiện nào phù hợp với bộ lọc này. Dòng thời gian sẽ tự động cập nhật khi bạn thêm tài liệu và thông tin sức khỏe khác.",
+        "Chưa có sự kiện nào. Dòng thời gian sẽ tự động kể câu chuyện sức khỏe của bạn khi bạn thêm tài liệu và cập nhật thông tin.",
       group: { unscheduled: "Chưa lên lịch" },
-      event: { sourceLinked: "Nguồn: Tài liệu liên kết" },
+      event: { sourceLinked: "Nguồn: Tài liệu đính kèm" },
       csv: {
         headers: {
           date: "Ngày",
-          type: "Loại",
+          type: "Loại sự kiện",
           title: "Tiêu đề",
-          description: "Mô tả",
-          documentId: "ID Tài liệu",
+          description: "Chi tiết",
+          documentId: "Mã tài liệu",
         },
       },
     },
     selfReports: {
-      breadcrumb: "Báo cáo tự thân",
-      pageTitle: "Ghi chú tự báo cáo",
+      breadcrumb: "Nhật ký sức khỏe",
+      pageTitle: "Ghi chú cá nhân",
       pageDescription:
-        "Triệu chứng hàng ngày, cập nhật sức khỏe và ghi chú cá nhân.",
+        "Nơi ghi lại những cảm nhận hàng ngày, triệu chứng và bất kỳ thay đổi nào về sức khỏe của bạn.",
       filter: {
-        label: "Lọc báo cáo",
-        placeholder: "Lọc theo danh mục",
+        label: "Lọc ghi chú",
+        placeholder: "Chọn danh mục",
         all: "Tất cả danh mục",
       },
       empty:
-        "Không có báo cáo nào cho bộ lọc này. Thêm ghi chú mới để cập nhật cho trợ lý.",
+        "Chưa có ghi chú nào. Hãy thử viết nhật ký sức khỏe đầu tiên để trợ lý AI hiểu bạn rõ hơn.",
       list: { symptom: "Triệu chứng: {value}", severity: "Mức độ: {value}" },
       dialog: {
-        trigger: "Thêm ghi chú",
-        title: "Thêm báo cáo tự thân",
+        trigger: "Viết nhật ký",
+        title: "Ghi lại nhật ký sức khỏe",
         description:
-          "Ghi lại cập nhật nhanh để trợ lý và nhóm chăm sóc có thể theo dõi xu hướng giữa các lần khám.",
+          "Những ghi chép nhỏ hàng ngày sẽ giúp bác sĩ và người thân hiểu rõ hơn về tình trạng của bạn giữa các lần thăm khám.",
         form: {
           categoryLabel: "Danh mục",
-          categoryPlaceholder: "ví dụ: triệu chứng, tâm trạng",
-          categorySuggestionsLabel: "Danh mục gợi ý",
+          categoryPlaceholder: "ví dụ: Triệu chứng, Cảm xúc...",
+          categorySuggestionsLabel: "Gợi ý nhanh",
           categorySuggestions: {
             symptom: "Triệu chứng",
             mood: "Tâm trạng",
@@ -1281,98 +1289,99 @@ export const vi: TranslationDictionary = {
             sleep: "Giấc ngủ",
             energy: "Năng lượng",
           },
-          recordedLabel: "Ghi nhận lúc",
-          symptomLabel: "Triệu chứng (tùy chọn)",
-          symptomPlaceholder: "Có gì thay đổi?",
-          severityLabel: "Mức độ",
+          recordedLabel: "Thời gian ghi nhận",
+          symptomLabel: "Triệu chứng (nếu có)",
+          symptomPlaceholder: "Bạn nhận thấy thay đổi gì?",
+          severityLabel: "Mức độ ảnh hưởng",
           severityPlaceholder: "Chọn mức độ",
-          notesLabel: "Ghi chú",
+          notesLabel: "Chi tiết",
           notesPlaceholder:
-            "Chia sẻ những gì bạn nhận thấy, cảm giác của bạn hoặc bất cứ điều gì đáng lưu ý.",
-          saveButton: "Lưu ghi chú",
+            "Hôm nay bạn cảm thấy thế nào? Hãy chia sẻ bất cứ điều gì bạn đang nghĩ...",
+          saveButton: "Lưu nhật ký",
           saving: "Đang lưu...",
-          cancel: "Hủy",
+          cancel: "Hủy bỏ",
         },
       },
       toasts: {
-        saved: "Đã lưu báo cáo.",
-        saveError: "Không thể lưu ghi chú. Vui lòng thử lại.",
-        invalid: "Kiểm tra các trường được đánh dấu và thử lại.",
+        saved: "Đã lưu nhật ký thành công.",
+        saveError: "Không thể lưu nhật ký. Vui lòng thử lại sau.",
+        invalid: "Vui lòng kiểm tra lại các thông tin đã nhập.",
       },
     },
     trials: {
       breadcrumb: "Thử nghiệm lâm sàng",
       pageTitle: "Khám phá thử nghiệm lâm sàng",
       pageDescriptionTemplate:
-        "{name}, các kết quả này kết hợp đề xuất từ Polaris với nghiên cứu chuyên sâu. Xem xét tính đủ điều kiện, áp dụng bộ lọc và tạo tóm tắt để chia sẻ một cách tự tin.",
+        "{name}, chúng tôi kết hợp đề xuất thông minh từ Polaris với khả năng nghiên cứu chuyên sâu để tìm ra những cơ hội tốt nhất cho bạn. Hãy cùng xem xét, lọc kết quả và tạo bản tóm tắt để thảo luận cùng bác sĩ.",
       matching: {
-        title: "Công cụ ghép thử nghiệm lâm sàng",
+        title: "Tìm kiếm thử nghiệm phù hợp",
         statusLabels: {
           pending: "Đang chờ",
           queued: "Trong hàng đợi",
           processing: "Đang xử lý",
           completed: "Hoàn tất",
           failed: "Thất bại",
-          idle: "Chưa khởi chạy",
+          idle: "Sẵn sàng",
         },
         descriptions: {
           recently: "gần đây",
-          completed: "Lần chạy gần nhất hoàn tất {time}.",
-          failed: "Lần thử gần nhất ({time}) thất bại.",
-          failedWithError: "Lần thử gần nhất ({time}) thất bại: {error}",
-          processing: "Hệ thống đang ghép thử nghiệm — có thể mất vài phút.",
-          queued: "Đang chờ hàng đợi xử lý yêu cầu ghép mới nhất.",
-          idle: "Hãy chạy ghép thử nghiệm để tạo gợi ý phù hợp.",
+          completed: "Lần tìm kiếm gần nhất hoàn tất {time}.",
+          failed: "Lần thử gần nhất ({time}) gặp sự cố.",
+          failedWithError: "Lần thử gần nhất ({time}) gặp sự cố: {error}",
+          processing:
+            "Hệ thống đang rà soát hàng ngàn thử nghiệm để tìm ra những lựa chọn tốt nhất — quá trình này có thể mất vài phút.",
+          queued: "Yêu cầu tìm kiếm của bạn đang trong hàng đợi xử lý.",
+          idle: "Hãy bắt đầu tìm kiếm để khám phá các thử nghiệm lâm sàng tiềm năng dành riêng cho bạn.",
         },
         matches: {
-          singular: "{count} thử nghiệm được lưu từ lần chạy gần nhất.",
-          plural: "{count} thử nghiệm được lưu từ lần chạy gần nhất.",
-          none: "Chưa có thử nghiệm nào được lưu.",
+          singular: "Tìm thấy {count} thử nghiệm phù hợp từ lần chạy gần nhất.",
+          plural: "Tìm thấy {count} thử nghiệm phù hợp từ lần chạy gần nhất.",
+          none: "Chưa tìm thấy thử nghiệm phù hợp nào.",
         },
         updatedLabel: "Cập nhật {time}",
         assessment: {
-          label: "Mức độ đánh giá",
+          label: "Phạm vi đánh giá",
           descriptionTemplate:
-            "Chúng tôi sẽ đánh giá kỹ {limit} thử nghiệm đầu tiên (tối đa {max}). {hint}",
-          selectAria: "Bộ chọn mức độ đánh giá",
-          placeholder: "Chọn mức độ",
+            "Chúng tôi sẽ đánh giá kỹ lưỡng {limit} thử nghiệm tiềm năng nhất (tối đa {max}). {hint}",
+          selectAria: "Chọn phạm vi đánh giá",
+          placeholder: "Chọn phạm vi",
           optionTemplate: "Top {count} thử nghiệm",
           hints: {
-            fastest: "Nhanh nhất (~15s).",
-            balanced: "Cân bằng (~30-45s).",
-            deeper: "Sâu hơn (~1 phút).",
+            fastest: "Nhanh nhất (~15 giây).",
+            balanced: "Cân bằng (~30-45 giây).",
+            deeper: "Chi tiết hơn (~1 phút).",
             thorough: "Toàn diện (~2+ phút).",
           },
         },
         buttons: {
-          running: "Đang ghép...",
-          rerun: "Chạy lại ghép",
-          start: "Bắt đầu ghép",
+          running: "Đang tìm kiếm...",
+          rerun: "Tìm kiếm lại",
+          start: "Bắt đầu tìm kiếm",
         },
         paymentRequiredToast:
-          "Nạp thêm tín dụng để chạy ghép thử nghiệm hoặc đánh giá.",
+          "Vui lòng nạp thêm tín dụng để thực hiện tìm kiếm và đánh giá thử nghiệm.",
       },
       empty: {
-        title: "Đang tìm kiếm thử nghiệm phù hợp",
+        title: "Đang tìm kiếm cơ hội mới",
         description:
-          "Khi Polaris phân tích hồ sơ sức khỏe của bạn, các thử nghiệm lâm sàng tiềm năng phù hợp với hồ sơ độc nhất của bạn sẽ xuất hiện tại đây.",
+          "Ngay khi Polaris hoàn tất phân tích hồ sơ sức khỏe của bạn, các thử nghiệm lâm sàng phù hợp nhất sẽ xuất hiện tại đây.",
         ctaLabel: "Quay lại tài liệu",
       },
       wizard: {
         eligibility: {
-          title: "Đánh giá tính đủ điều kiện",
+          title: "Đánh giá mức độ phù hợp",
           description:
-            "Xem lại các kết quả phù hợp nhất và kiểm tra mức độ tương thích với hồ sơ của bạn.",
+            "Xem xét kỹ các lựa chọn hàng đầu và kiểm tra mức độ phù hợp với tình trạng sức khỏe hiện tại của bạn.",
         },
         filters: {
           title: "Lọc & Chọn lọc",
           description:
-            "Sử dụng bộ lọc như địa điểm và giai đoạn thử nghiệm để thu hẹp danh sách.",
+            "Sử dụng bộ lọc về địa điểm, giai đoạn thử nghiệm để thu hẹp danh sách kết quả.",
         },
         share: {
           title: "Chia sẻ tóm tắt",
           description:
-            "Tạo bản tóm tắt có thể chia sẻ cho bác sĩ hoặc nhóm hỗ trợ của bạn.",
+            "Tạo bản tóm tắt ngắn gọn để chia sẻ với bác sĩ hoặc người thân.",
         },
       },
       hero: {
@@ -1381,52 +1390,53 @@ export const vi: TranslationDictionary = {
           "{name}, các kết quả này kết hợp đề xuất từ Polaris với nghiên cứu chuyên sâu. Xem xét tính đủ điều kiện, áp dụng bộ lọc và tạo tóm tắt để chia sẻ một cách tự tin.",
       },
       eligibility: {
-        headerTitle: "Kết quả phù hợp nhất",
+        headerTitle: "Các lựa chọn hàng đầu",
         headerDescriptionTemplate:
-          "Polaris đã phân tích {total} thử nghiệm và làm nổi bật những kết quả phù hợp nhất dựa trên hồ sơ sức khỏe của bạn.",
-        continueToFilters: "Tiếp tục đến bộ lọc",
+          "Polaris đã phân tích {total} thử nghiệm và chọn lọc ra những kết quả hứa hẹn nhất dựa trên hồ sơ sức khỏe của bạn.",
+        continueToFilters: "Tiếp tục: Bộ lọc",
         labels: {
           location: "Địa điểm",
-          score: "Điểm số",
+          score: "Điểm phù hợp",
           matchedCriteria: "Tiêu chí phù hợp",
-          noCriteria: "Không có tiêu chí được liệt kê",
-          nextSteps: "Bước tiếp theo / Thiếu thông tin",
-          nothingOutstanding: "Không có vấn đề tồn đọng",
-          matchedOn: "Đã khớp {time}",
+          noCriteria: "Không có tiêu chí cụ thể",
+          nextSteps: "Bước tiếp theo / Thông tin cần bổ sung",
+          nothingOutstanding: "Đầy đủ thông tin",
+          matchedOn: "Khớp lúc {time}",
         },
         infoTitle: "Cách Polaris chấm điểm",
         infoDescription:
-          "Hệ thống chấm điểm dựa trên chỉ số sinh học, giai đoạn bệnh, các liệu pháp trước đây và địa điểm. Các thử nghiệm có điểm cao thường rất phù hợp và có thể chỉ cần thêm vài chi tiết để xác nhận đủ điều kiện.",
+          "Hệ thống đánh giá dựa trên sự tương thích về chỉ số sinh học, giai đoạn bệnh, lịch sử điều trị và vị trí địa lý. Điểm số càng cao, khả năng phù hợp càng lớn.",
         badge: {
-          recommendation: "Đề xuất từ Polaris",
+          recommendation: "Gợi ý từ Polaris",
           research: "Nghiên cứu chuyên sâu",
         },
-        statusUnknown: "Trạng thái không xác định",
+        statusUnknown: "Trạng thái chưa rõ",
       },
       filterBar: {
         country: "Quốc gia",
         decision: "Quyết định",
         phase: "Giai đoạn",
-        copySelected: "Sao chép đã chọn ({count})",
+        copySelected: "Sao chép ({count} mục)",
         showingTemplate: "{count} thử nghiệm lâm sàng",
       },
       grouping: {
         targeted: "Liệu pháp nhắm trúng đích",
         immunotherapy: "Liệu pháp miễn dịch",
         cell: "Liệu pháp tế bào",
-        other: "Thử nghiệm khác",
+        other: "Các thử nghiệm khác",
       },
       filters: {
         headerTitle: "Lọc & Chọn lọc",
         subtextTemplate:
-          "Đang hiển thị {shown} trên {total} kết quả. Chọn các thử nghiệm bạn muốn đưa vào bản tóm tắt chia sẻ.",
-        recruitingFocus: "Tập trung vào {count} thử nghiệm đang tuyển người.",
+          "Đang hiển thị {shown} trên {total} kết quả. Hãy chọn những thử nghiệm bạn quan tâm để đưa vào bản tóm tắt.",
+        recruitingFocus:
+          "Đang ưu tiên hiển thị {count} thử nghiệm còn nhận bệnh nhân.",
         recruitingDisabled:
-          "Hiển thị mọi trạng thái, kể cả thử nghiệm đã đóng.",
+          "Đang hiển thị tất cả, bao gồm cả các thử nghiệm đã đóng.",
         actions: {
-          selectAllFiltered: "Chọn tất cả",
-          clearSelection: "Xóa lựa chọn",
-          continueToShare: "Tiếp tục để chia sẻ",
+          selectAllFiltered: "Chọn tất cả danh sách này",
+          clearSelection: "Bỏ chọn tất cả",
+          continueToShare: "Tiếp tục: Chia sẻ",
         },
         groups: {
           location: "Địa điểm",
@@ -1435,115 +1445,114 @@ export const vi: TranslationDictionary = {
           all: "Tất cả",
           recruiting: "Đang tuyển",
           statusHint:
-            'Bộ lọc "Đang tuyển" ưu tiên các thử nghiệm vẫn nhận người tham gia.',
+            'Bộ lọc "Đang tuyển" giúp bạn tập trung vào những thử nghiệm vẫn đang mở cửa đón nhận người tham gia.',
         },
         card: {
-          sourceRecommendation: "Đề xuất",
+          sourceRecommendation: "Gợi ý",
           sourceResearch: "Nghiên cứu sâu",
-          statusUnknown: "Trạng thái không xác định",
+          statusUnknown: "Trạng thái chưa rõ",
           phasePrefix: "Giai đoạn {phase}",
           remote: "Từ xa",
-          scoreLabel: "Điểm {score}",
-          lastAssessed: "Đánh giá gần nhất {time}",
+          scoreLabel: "{score} điểm",
+          lastAssessed: "Đánh giá lúc {time}",
           origin: "Nguồn: {origin}",
-          includeInSummary: "Đưa vào tóm tắt",
+          includeInSummary: "Thêm vào tóm tắt",
           selected: "Đã chọn",
           addToSummary: "Thêm vào tóm tắt",
         },
         empty:
-          "Không có thử nghiệm nào phù hợp với bộ lọc hiện tại. Hãy thử mở rộng tiêu chí.",
+          "Không tìm thấy thử nghiệm nào với bộ lọc này. Hãy thử nới rộng tiêu chí tìm kiếm.",
       },
       share: {
         headerTitle: "Tóm tắt chia sẻ",
         headerDescription:
-          "Chọn các thử nghiệm để làm nổi bật và tạo bản tóm tắt sẵn sàng sao chép cho nhóm hỗ trợ hoặc bác sĩ lâm sàng.",
+          "Chọn các thử nghiệm nổi bật nhất để tạo một bản tóm tắt ngắn gọn, dễ dàng gửi cho bác sĩ hoặc người thân.",
         actions: {
           back: "Quay lại",
-          preparing: "Đang chuẩn bị...",
+          preparing: "Đang tạo bản tóm tắt...",
           copySummary: "Sao chép tóm tắt ({count})",
         },
         info: {
-          title: "Tại sao nên chia sẻ tóm tắt này?",
+          title: "Vì sao bản tóm tắt này hữu ích?",
           description:
-            "Bản tóm tắt này tập hợp các điểm nổi bật của thử nghiệm, điểm đủ điều kiện và chi tiết quan trọng để nhóm chăm sóc của bạn có thể hành động nhanh chóng. Bạn cũng có thể đưa tóm tắt này cho Trợ lý Polaris để được giúp đỡ về các bước tiếp theo.",
-          openAssistant: "Mở không gian trợ lý",
+            "Bản tóm tắt này chắt lọc những thông tin quan trọng nhất: điểm nổi bật của thử nghiệm, lý do bạn phù hợp và các chi tiết cần thiết để bác sĩ có thể đánh giá nhanh chóng. Bạn cũng có thể nhờ Trợ lý Polaris giải thích thêm về các bước tiếp theo dựa trên bản tóm tắt này.",
+          openAssistant: "Hỏi Trợ lý Polaris",
         },
         selectedTrials: "Thử nghiệm đã chọn",
-        adjustFilters:
-          "Điều chỉnh bộ lọc để xem thêm thử nghiệm có thể đưa vào tóm tắt.",
-        summaryPreview: "Xem trước tóm tắt",
+        adjustFilters: "Điều chỉnh bộ lọc để tìm thêm thử nghiệm khác.",
+        summaryPreview: "Xem trước nội dung",
         readyBadge: "Sẵn sàng chia sẻ",
         placeholder:
-          "Chọn thử nghiệm và nhấn “Sao chép tóm tắt” để tạo nội dung chia sẻ.",
+          "Hãy chọn ít nhất một thử nghiệm và nhấn “Sao chép tóm tắt” để tạo nội dung.",
         toasts: {
-          copied: "Đã sao chép tóm tắt vào bộ nhớ tạm.",
+          copied: "Đã sao chép nội dung tóm tắt.",
           readyTitle: "Tóm tắt đã sẵn sàng",
-          readyDescription: "Sao chép thủ công từ bản xem trước bên dưới.",
-          selectAtLeastOne: "Chọn ít nhất một thử nghiệm để bao gồm.",
+          readyDescription:
+            "Bạn có thể sao chép thủ công từ khung xem trước bên dưới.",
+          selectAtLeastOne: "Vui lòng chọn ít nhất một thử nghiệm.",
         },
       },
       detailModal: {
         title: "Chi tiết thử nghiệm",
-        viewOnCtGov: "Xem trên ClinicalTrials.gov",
+        viewOnCtGov: "Xem gốc trên ClinicalTrials.gov",
         close: "Đóng",
         sections: {
           overview: "Tổng quan",
-          eligibility: "Đánh giá tính đủ điều kiện",
-          criteria: "Tiêu chí phù hợp",
-          missingInfo: "Thông tin còn thiếu",
-          whyFit: "Vì sao có thể phù hợp",
-          doubleCheck: "Cần kiểm tra thêm",
-          participation: "Những điều cần biết khi tham gia",
+          eligibility: "Đánh giá phù hợp",
+          criteria: "Tiêu chí chi tiết",
+          missingInfo: "Thông tin cần bổ sung",
+          whyFit: "Lý do phù hợp",
+          doubleCheck: "Cần lưu ý",
+          participation: "Thông tin tham gia",
           nextSteps: "Bước tiếp theo",
         },
         labels: {
           nctId: "Mã NCT",
-          title: "Tiêu đề",
+          title: "Tên thử nghiệm",
           status: "Trạng thái",
           phase: "Giai đoạn",
           location: "Địa điểm",
           sponsor: "Nhà tài trợ",
           decision: "Quyết định",
-          rationale: "Lý do",
+          rationale: "Phân tích",
           matchLevel: "Mức độ phù hợp",
           score: "Điểm số",
-          matchedOn: "Đã khớp vào",
+          matchedOn: "Khớp lúc",
           source: "Nguồn",
-          origin: "Ghép qua",
+          origin: "Cơ sở ghép",
           none: "Không có",
-          notSpecified: "Không xác định",
-          matchedCriteria: "Tiêu chí phù hợp",
-          therapyFocus: "Loại liệu pháp",
-          therapyFocusUnknown: "Chưa xác định loại liệu pháp",
-          needsClarification: "Cần làm rõ",
-          matchStrength: "Mức độ phù hợp",
-          matchedUnknown: "Không rõ thời gian khớp",
+          notSpecified: "Chưa xác định",
+          matchedCriteria: "Tiêu chí đã khớp",
+          therapyFocus: "Hướng điều trị",
+          therapyFocusUnknown: "Chưa rõ hướng điều trị",
+          needsClarification: "Cần làm rõ thêm",
+          matchStrength: "Độ mạnh của kết quả",
+          matchedUnknown: "Chưa rõ thời gian khớp",
         },
         summary: {
-          title: "Tóm tắt",
-          description:
-            "Thông tin chính để chia sẻ với người chăm sóc hoặc bác sĩ.",
+          title: "Tóm tắt nhanh",
+          description: "Những điểm chính cần trao đổi với bác sĩ.",
         },
         buttons: {
-          rerun: "Chạy lại đánh giá",
+          rerun: "Đánh giá lại",
           assessing: "Đang đánh giá...",
         },
         notes: {
           safety:
-            "Nội dung này chỉ mang tính tham khảo. Hãy xác nhận tính đủ điều kiện và lịch trình với đội ngũ y tế và điều phối viên thử nghiệm.",
+            "Thông tin này mang tính chất tham khảo. Việc xác nhận đủ điều kiện tham gia cần được thực hiện bởi đội ngũ y tế chuyên trách.",
           focus:
-            "Chúng tôi ưu tiên các thử nghiệm về liệu pháp nhắm trúng đích, miễn dịch và liệu pháp tế bào. Hãy chạy lại nếu có hồ sơ hoặc biomarker mới.",
+            "Chúng tôi ưu tiên tìm kiếm các liệu pháp tiên tiến như nhắm trúng đích, miễn dịch hay tế bào. Hãy cập nhật hồ sơ thường xuyên để có kết quả chính xác nhất.",
         },
         fallbacks: {
           rationale:
-            "Tóm tắt về tính đủ điều kiện sẽ hiển thị tại đây khi đánh giá hoàn tất.",
+            "Phân tích chi tiết sẽ hiển thị tại đây sau khi quá trình đánh giá hoàn tất.",
           noMissing:
-            "Không có điểm thiếu. Đội ngũ y tế của bạn có thể xác nhận tính đủ điều kiện cuối cùng.",
+            "Hồ sơ của bạn có vẻ đã đầy đủ. Hãy nhờ bác sĩ xác nhận bước cuối cùng.",
         },
         therapyFocus: {
-          targeted: "Ưu tiên liệu pháp nhắm trúng đích",
-          immunotherapy: "Ưu tiên liệu pháp miễn dịch",
-          cell: "Ưu tiên liệu pháp tế bào",
+          targeted: "Ưu tiên liệu pháp Nhắm trúng đích",
+          immunotherapy: "Ưu tiên liệu pháp Miễn dịch",
+          cell: "Ưu tiên liệu pháp Tế bào",
         },
       },
     },
@@ -1551,11 +1560,11 @@ export const vi: TranslationDictionary = {
       breadcrumb: "Phác đồ điều trị",
       pageTitle: "Phân tích phác đồ chuẩn",
       pageDescription:
-        "Polaris đối chiếu kế hoạch điều trị của bạn với các hướng dẫn lâm sàng uy tín (như NCCN) để tạo ra bảng điểm hành động. Điều này giúp bạn hiểu rõ mức độ tuân thủ phác đồ và những điểm cần thảo luận thêm với bác sĩ.",
+        "Polaris so sánh kế hoạch điều trị hiện tại của bạn với các chuẩn mực y khoa uy tín (như NCCN) để đưa ra bức tranh tổng thể. Điều này giúp bạn hiểu rõ mình đang đi đúng hướng đến đâu và cần thảo luận thêm điều gì với bác sĩ.",
       empty: {
         title: "Sẵn sàng phân tích phác đồ",
         description:
-          "Khi bạn thêm nhiều hồ sơ sức khỏe hơn, Polaris sẽ so sánh kế hoạch chăm sóc của bạn với các hướng dẫn lâm sàng đã được thiết lập và cho bạn thấy mức độ phù hợp.",
+          "Khi bạn cập nhật thêm hồ sơ sức khỏe, Polaris sẽ tự động đối chiếu quá trình điều trị của bạn với các phác đồ chuẩn và hiển thị mức độ tương đồng.",
         cta: "Tải lên tài liệu",
       },
       header: {
@@ -1565,48 +1574,47 @@ export const vi: TranslationDictionary = {
         ringAverageCaption: "Điểm trung bình: {avg}/100",
         aligned: "phù hợp",
         partial: "một phần",
-        needsAttention: "cần chú ý",
+        needsAttention: "cần lưu ý",
       },
       howItWorks: {
-        title: "Phân tích hoạt động như thế nào",
+        title: "Cơ chế phân tích",
         description:
-          "Chúng tôi so sánh các liệu pháp, chỉ số sinh học và kế hoạch theo dõi được ghi lại của bạn với lộ trình lâm sàng tiêu chuẩn cho tình trạng của bạn. Bảng điểm làm nổi bật những gì đang đi đúng hướng, những gì hoàn thành một phần và phần nào của hướng dẫn có thể cần thảo luận với bác sĩ.",
+          "Chúng tôi phân tích tỉ mỉ các liệu pháp, chỉ số sinh học và kế hoạch theo dõi của bạn, sau đó đối chiếu với lộ trình chuẩn. Kết quả sẽ chỉ ra những điểm bạn đang làm tốt, những phần cần bổ sung và những câu hỏi quan trọng để trao đổi với bác sĩ.",
         badges: {
-          nccn: "Tham chiếu NCCN",
-          sourced: "Nguồn từ tài liệu",
+          nccn: "Chuẩn NCCN",
+          sourced: "Dựa trên hồ sơ thật",
           readyToShare: "Sẵn sàng chia sẻ",
         },
         actions: {
-          askAssistant: "Hỏi trợ lý",
+          askAssistant: "Hỏi Trợ lý Polaris",
           askAssistantToastTitle: "Trợ lý đã sẵn sàng",
           askAssistantToastDesc:
-            "Yêu cầu trợ lý đi sâu vào hướng dẫn nào và nó sẽ soạn thảo các điểm thảo luận.",
-          reviewDocuments: "Xem lại tài liệu nguồn",
-          restart: "Khởi động lại phân tích",
-          restartPending: "Đang khởi động lại...",
-          restartToastTitle: "Đã yêu cầu khởi động lại",
+            "Bạn có thể yêu cầu trợ lý giải thích sâu hơn về bất kỳ phần nào của phác đồ.",
+          reviewDocuments: "Xem tài liệu gốc",
+          restart: "Phân tích lại",
+          restartPending: "Đang phân tích lại...",
+          restartToastTitle: "Đã yêu cầu phân tích lại",
           restartToastDescription:
-            "Chúng tôi đang xây dựng lại bảng điểm NCCN. Hãy làm mới trang sau một chút để xem kết quả cập nhật.",
-          restartToastErrorTitle: "Khởi động lại thất bại",
-          restartToastErrorDescription:
-            "Không thể khởi động lại phân tích hướng dẫn. Vui lòng thử lại sau hoặc liên hệ hỗ trợ.",
+            "Hệ thống đang xây dựng lại bảng điểm. Vui lòng đợi trong giây lát.",
+          restartToastErrorTitle: "Phân tích lại thất bại",
+          restartToastErrorDescription: "Có lỗi xảy ra. Vui lòng thử lại sau.",
         },
       },
       card: {
         alignmentLabel: "Mức độ phù hợp",
         updated: "Cập nhật {time}",
         sections: {
-          summary: "Tóm tắt",
+          summary: "Tổng quan",
           recommendations: "Khuyến nghị",
-          gaps: "Khoảng trống cần giải quyết",
-          education: "Thông tin giáo dục",
+          gaps: "Điểm cần lưu ý",
+          education: "Thông tin thêm",
         },
-        statusPending: "trạng thái chờ",
+        statusPending: "đang chờ xử lý",
         status: {
           analysisFailed: "Phân tích thất bại",
           initializing: "Đang khởi tạo...",
-          loadingContext: "Đang tải ngữ cảnh bệnh nhân...",
-          analyzingCompliance: "Đang phân tích tuân thủ...",
+          loadingContext: "Đang tải dữ liệu bệnh nhân...",
+          analyzingCompliance: "Đang phân tích độ phù hợp với phác đồ...",
           pending: "Đang chờ xử lý...",
         },
         alignmentScore: "Điểm phù hợp: {score} / 100",
@@ -1709,108 +1717,109 @@ export const vi: TranslationDictionary = {
     secondOpinionPage: {
       title: "Ý kiến thứ hai độc lập",
       description:
-        "Yêu cầu một ý kiến thứ hai rõ ràng, dựa trên hướng dẫn NCCN để xem xét độ chắc chắn của chẩn đoán, phát hiện khoảng trống trong điều trị và phác thảo các bước tiếp theo phù hợp với trường hợp của bạn.",
+        "Yêu cầu một bản đánh giá độc lập dựa trên chuẩn NCCN để xác nhận độ chính xác của chẩn đoán, phát hiện những điểm chưa hợp lý trong điều trị và đề xuất các bước đi tiếp theo.",
       emptyTitle: "Chưa có phân tích phác đồ",
       emptyDescription:
-        "Hãy chạy phân tích phác đồ trước để mở khóa tính năng ý kiến thứ hai.",
+        "Vui lòng chạy phân tích phác đồ điều trị trước để sử dụng tính năng này.",
       section: {
-        latestAnalysisTemplate: "Phân tích gần nhất {time}",
-        inProgressTitle: "Đang tạo ý kiến thứ hai",
-        inProgressDescriptionFallback: "Đang xử lý ý kiến thứ hai của bạn...",
+        latestAnalysisTemplate: "Phân tích gần nhất lúc {time}",
+        inProgressTitle: "Đang xử lý yêu cầu",
+        inProgressDescriptionFallback:
+          "Hệ thống đang tổng hợp ý kiến thứ hai cho bạn...",
         summaryHeading: "Tóm tắt phác đồ",
-        defaultQuestionsHeading: "Câu hỏi lâm sàng mặc định",
+        defaultQuestionsHeading: "Nội dung đánh giá mặc định",
         defaultQuestionsIntro:
-          "Ý kiến thứ hai toàn diện của chúng tôi sẽ tự động đề cập đến:",
+          "Bản đánh giá toàn diện của chúng tôi sẽ tự động phân tích các khía cạnh:",
         defaultQuestionsItems: {
           diagnostic: {
-            title: "Độ chắc chắn trong chẩn đoán:",
+            title: "Độ tin cậy của chẩn đoán:",
             description:
-              "Có thiếu sót nào trong quá trình chẩn đoán hoặc xét nghiệm bổ sung nào cần được cân nhắc không?",
+              "Có thiếu sót nào trong quy trình chẩn đoán hoặc cần thực hiện thêm xét nghiệm nào không?",
           },
           treatment: {
             title: "Mức độ phù hợp của điều trị:",
             description:
-              "Kế hoạch điều trị hiện tại có phù hợp với các hướng dẫn NCCN mới nhất và bằng chứng lâm sàng hay không?",
+              "Phác đồ hiện tại có tuân thủ đúng các hướng dẫn NCCN mới nhất và bằng chứng lâm sàng không?",
           },
           alternatives: {
-            title: "Lựa chọn thay thế:",
+            title: "Các lựa chọn thay thế:",
             description:
-              "Có liệu pháp khác được phác đồ khuyến nghị hoặc thử nghiệm lâm sàng nào nên được xem xét hay không?",
+              "Có phương pháp điều trị nào khác hoặc thử nghiệm lâm sàng tiềm năng nào nên được cân nhắc không?",
           },
           biomarkers: {
-            title: "Cơ hội dựa trên biomarker:",
+            title: "Cơ hội từ chỉ số sinh học:",
             description:
-              "Dựa trên các biomarker hiện có, có liệu pháp nhắm trúng đích hoặc hướng tiếp cận y học chính xác nào cần cân nhắc hay không?",
+              "Dựa trên các biomarker, có liệu pháp nhắm trúng đích hoặc y học chính xác nào phù hợp không?",
           },
           gaps: {
-            title: "Khoảng trống quan trọng:",
+            title: "Các vấn đề tồn đọng:",
             description:
-              "Những bước tiếp theo quan trọng nhất hoặc khoảng trống thông tin nào cần được lấp đầy?",
+              "Những bước tiếp theo quan trọng nhất hoặc khoảng trống thông tin nào cần được giải quyết?",
           },
         },
       },
       form: {
-        summaryToggleLabel: "Thêm câu hỏi trọng tâm cụ thể (tùy chọn)",
-        questionLabel: "Câu hỏi cụ thể của bạn",
+        summaryToggleLabel: "Thêm câu hỏi riêng của bạn (tùy chọn)",
+        questionLabel: "Câu hỏi cụ thể",
         counterTemplate: "{count} / 500 ký tự",
         placeholder:
-          "vd. Với kết quả chụp gần đây, chúng ta có nên cân nhắc chuyển sang liệu pháp kết hợp không?",
+          "Ví dụ: Với kết quả chụp chiếu gần đây, tôi có nên cân nhắc chuyển sang liệu pháp kết hợp không?",
         helper:
-          "Câu hỏi này sẽ được trả lời bổ sung ngoài các câu hỏi lâm sàng mặc định ở trên.",
-        submitLabel: "Yêu cầu ý kiến thứ hai",
-        submitQueuedLabel: "Đã đưa vào hàng đợi",
+          "Câu hỏi này sẽ được trả lời bổ sung bên cạnh các nội dung mặc định.",
+        submitLabel: "Gửi yêu cầu đánh giá",
+        submitQueuedLabel: "Đã gửi yêu cầu",
         queuedHelper:
-          "Chúng tôi sẽ thông báo khi báo cáo sẵn sàng (thường trong 2–5 phút).",
+          "Chúng tôi sẽ thông báo ngay khi báo cáo hoàn tất (thường mất 2–5 phút).",
       },
       list: {
         noOpinionYet: "Chưa có ý kiến thứ hai nào được tạo cho phác đồ này.",
       },
       toasts: {
-        queuedTitle: "Đã gửi yêu cầu ý kiến thứ hai",
+        queuedTitle: "Đã gửi yêu cầu thành công",
         queuedDescriptionTemplate:
-          "{guideline} sẽ được cập nhật trong vài phút.",
-        errorTitle: "Không thể đưa yêu cầu ý kiến thứ hai vào hàng đợi",
-        paymentRequired: "Nạp thêm tín dụng để yêu cầu ý kiến thứ hai.",
+          "Kết quả đánh giá cho {guideline} sẽ có trong vài phút.",
+        errorTitle: "Không thể gửi yêu cầu",
+        paymentRequired: "Vui lòng nạp thêm tín dụng để sử dụng tính năng này.",
       },
       jobs: {
-        title: "Các phiên xử lý ý kiến thứ hai gần đây",
-        description: "Lịch sử xử lý cho 10 yêu cầu gần nhất",
+        title: "Lịch sử yêu cầu",
+        description: "Trạng thái xử lý của 10 yêu cầu gần nhất",
         columns: {
           guideline: "Phác đồ",
           status: "Trạng thái",
           attempts: "Lần thử",
-          queued: "Trong hàng đợi",
+          queued: "Thời gian gửi",
           completed: "Hoàn tất",
           error: "Lỗi",
         },
       },
       progress: {
-        title: "Phân tích ý kiến thứ hai",
-        stageLabel: "Tiến độ giai đoạn",
-        estimatedTime: "Điều này thường mất 1–2 phút.",
-        takingLonger: "Điều này đang mất lâu hơn dự kiến. Vui lòng đợi...",
+        title: "Đang phân tích",
+        stageLabel: "Tiến độ",
+        estimatedTime: "Quá trình này thường mất 1–2 phút.",
+        takingLonger:
+          "Hệ thống đang xử lý kỹ hơn dự kiến. Vui lòng đợi thêm chút...",
         canLeave:
-          "Vẫn đang xử lý. Bạn có thể rời khỏi trang này một cách an toàn.",
+          "Bạn có thể rời trang này, chúng tôi sẽ thông báo khi hoàn tất.",
         retryAttemptTemplate: "Thử lại lần {current} / {max}",
         unknownGuideline: "Phân tích hướng dẫn",
         stages: {
           queued: {
             title: "Trong hàng đợi",
-            description: "Phân tích ý kiến thứ hai của bạn sẽ bắt đầu ngay...",
+            description: "Yêu cầu của bạn sắp được xử lý...",
           },
           loadingAnalysis: {
-            title: "Đang tải phân tích",
-            description:
-              "Đang tải phân tích hướng dẫn và bối cảnh bệnh nhân...",
+            title: "Đang tải dữ liệu",
+            description: "Đang tổng hợp thông tin phác đồ và hồ sơ bệnh án...",
           },
           generatingOpinion: {
-            title: "Đang tạo ý kiến",
+            title: "Đang tạo đánh giá",
             description:
-              "Đang phân tích kế hoạch điều trị và tạo ra đánh giá lâm sàng độc lập...",
+              "Đang phân tích chi tiết và xây dựng báo cáo độc lập...",
           },
           completed: {
             title: "Hoàn tất",
-            description: "Báo cáo ý kiến thứ hai của bạn đã sẵn sàng.",
+            description: "Báo cáo ý kiến thứ hai đã sẵn sàng.",
           },
           failed: {
             title: "Thất bại",
@@ -1819,129 +1828,129 @@ export const vi: TranslationDictionary = {
         },
         errors: {
           generic:
-            "Phân tích thất bại. Vui lòng thử lại hoặc liên hệ bộ phận hỗ trợ nếu sự cố tiếp tục.",
+            "Có lỗi xảy ra. Vui lòng thử lại hoặc liên hệ hỗ trợ nếu sự cố vẫn tiếp diễn.",
         },
       },
     },
     marketplace: {
       breadcrumb: "Chợ dữ liệu",
-      pageTitle: "Chợ đóng góp dữ liệu",
+      pageTitle: "Cộng đồng chia sẻ dữ liệu",
       pageDescriptionTemplate:
-        "{name}, Polaris giúp bạn lựa chọn tham gia các nghiên cứu theo điều kiện của riêng mình. Xem các chiến dịch, quản lý sự đồng ý và theo dõi khoản chi trả ở một nơi.",
+        "{name}, tại Polaris, chúng tôi giúp bạn đóng góp vào các nghiên cứu y học một cách minh bạch và tự chủ. Bạn có thể xem các chiến dịch, quản lý quyền chia sẻ và theo dõi các khoản hỗ trợ nhận được.",
       empty: {
-        title: "Chưa có chiến dịch đóng góp dữ liệu phù hợp",
+        title: "Chưa có chiến dịch phù hợp",
         description:
-          "Các chiến dịch nghiên cứu phù hợp sẽ xuất hiện tại đây khi Polaris có đủ dữ liệu có cấu trúc để khớp với hồ sơ của bạn.",
-        cta: "Xem lại tài liệu",
+          "Các chiến dịch nghiên cứu sẽ xuất hiện tại đây khi hệ thống tìm thấy sự tương thích với dữ liệu hồ sơ của bạn.",
+        cta: "Cập nhật hồ sơ",
       },
-      header: { matches: "{count} active matches" },
+      header: { matches: "{count} chiến dịch phù hợp" },
       safety: {
-        title: "Three-step safety",
+        title: "Quy trình bảo mật 3 lớp",
         bullets: {
-          consent: "Consent cockpit controls every share.",
-          payout: "Transparent payout statuses.",
-          exports: "Full export history & audit trail.",
+          consent: "Bạn nắm toàn quyền kiểm soát việc chia sẻ dữ liệu.",
+          payout: "Trạng thái thanh toán minh bạch, rõ ràng.",
+          exports: "Lịch sử xuất dữ liệu và kiểm toán đầy đủ.",
         },
       },
       protection: {
-        title: "How we protect your data",
+        title: "Cách chúng tôi bảo vệ dữ liệu của bạn",
         description:
-          "Every campaign publish the organization, reward, data types requested, and processing timeline. You can revoke consent instantly and we push payout updates to the payments queue once batches reconcile.",
+          "Mọi chiến dịch đều công khai tổ chức thực hiện, quyền lợi, loại dữ liệu cần thu thập và thời gian xử lý. Bạn có thể rút lại quyền chia sẻ bất cứ lúc nào.",
         badges: {
-          consentLogged: "Consent logged",
-          payoutTracked: "Payout tracked",
-          exportAudited: "Export audited",
+          consentLogged: "Ghi nhận đồng thuận",
+          payoutTracked: "Theo dõi thanh toán",
+          exportAudited: "Kiểm toán xuất dữ liệu",
         },
         assistant: {
-          button: "Ask Polaris assistant to review consent text",
-          toastTitle: "Need help?",
+          button: "Nhờ Trợ lý Polaris kiểm tra điều khoản",
+          toastTitle: "Cần trợ giúp?",
           toastDescription:
-            "The assistant can draft questions for the research coordinator.",
+            "Trợ lý có thể giúp bạn soạn câu hỏi gửi tới điều phối viên nghiên cứu.",
         },
       },
       cohortMatches: {
-        title: "Nhóm nghiên cứu phù hợp",
+        title: "Cơ hội tham gia nghiên cứu",
         description:
-          "Mỗi đêm, hệ thống sẽ tự động so sánh tiêu chí nhóm nghiên cứu với hồ sơ sức khỏe mới nhất của bạn. Hãy xem lại các kết quả bên dưới trước khi đồng ý tham gia.",
+          "Hệ thống tự động đối chiếu hồ sơ sức khỏe của bạn với tiêu chí các nhóm nghiên cứu mỗi đêm. Hãy xem xét kỹ lưỡng trước khi quyết định tham gia.",
         empty:
-          "Chưa có nhóm nghiên cứu nào phù hợp. Hãy tải thêm hồ sơ hoặc quay lại sau khi hệ thống được cập nhật.",
+          "Chưa tìm thấy nhóm nghiên cứu phù hợp. Hãy quay lại sau khi cập nhật thêm hồ sơ.",
         table: {
           campaign: "Chiến dịch",
           reason: "Lý do phù hợp",
           matchedAt: "Thời điểm khớp",
         },
         unknownCampaign: "Chiến dịch không xác định",
-        reasonFallback: "Đáp ứng tiêu chí nhóm nghiên cứu",
+        reasonFallback: "Đáp ứng tiêu chí nghiên cứu",
       },
       campaigns: {
-        title: "Campaigns",
+        title: "Danh sách chiến dịch",
         description:
-          "Browse eligible programs, then toggle consent whenever you need.",
-        organizationFallback: "Independent study",
-        badge: { consented: "Consented", review: "Review" },
-        rewardLabel: "Reward {amount}",
+          "Duyệt qua các chương trình phù hợp và quyết định tham gia hoặc ngừng tham gia bất cứ lúc nào.",
+        organizationFallback: "Nghiên cứu độc lập",
+        badge: { consented: "Đã tham gia", review: "Xem xét" },
+        rewardLabel: "Thù lao {amount}",
       },
       consent: {
-        title: "Consent cockpit",
+        title: "Bảng điều khiển quyền riêng tư",
         description:
-          "Grant, review, or revoke access for the selected campaign. Changes take effect immediately.",
+          "Cấp quyền, xem lại hoặc thu hồi quyền truy cập cho từng chiến dịch cụ thể. Thay đổi có hiệu lực ngay lập tức.",
         status: {
-          pending: "Pending review",
-          active: "Active consent",
-          revoked: "Revoked",
+          pending: "Chờ xem xét",
+          active: "Đang chia sẻ",
+          revoked: "Đã dừng chia sẻ",
         },
         rewardLedger: {
-          title: "Sổ theo dõi chi trả",
+          title: "Sổ theo dõi thù lao",
           empty:
-            "Chưa có khoản chi trả nào được ghi nhận. Khi các lô thanh toán được xử lý xong, các bản ghi sẽ xuất hiện tại đây.",
+            "Chưa có ghi nhận thanh toán nào. Các khoản thanh toán sẽ xuất hiện tại đây sau khi được xử lý.",
           table: {
             amount: "Số tiền",
-            type: "Loại",
+            type: "Hình thức",
             status: "Trạng thái",
             notes: "Ghi chú",
           },
         },
         exports: {
-          title: "Lịch sử xuất dữ liệu",
+          title: "Lịch sử chia sẻ dữ liệu",
           empty:
-            "Chưa có lần xuất dữ liệu nào. Khi dữ liệu được chia sẻ, bạn sẽ thấy các bản ghi kèm tham chiếu thanh toán ở đây.",
+            "Chưa có dữ liệu nào được xuất. Lịch sử chia sẻ sẽ được ghi lại tại đây.",
           table: {
-            exported: "Thời điểm xuất",
+            exported: "Thời gian xuất",
             dataTypes: "Loại dữ liệu",
-            records: "Số bản ghi",
+            records: "Số lượng bản ghi",
             paymentStatus: "Trạng thái thanh toán",
           },
         },
         batches: {
-          title: "Payment batches",
-          caption: "Recent payment batches submitted for marketplace payouts",
+          title: "Đợt thanh toán",
+          caption: "Các đợt thanh toán gần đây đã được gửi đi xử lý.",
           table: {
-            batch: "Batch",
-            processor: "Processor",
-            items: "Items",
-            submitted: "Submitted",
-            status: "Status",
+            batch: "Mã đợt",
+            processor: "Bên xử lý",
+            items: "Số mục",
+            submitted: "Ngày gửi",
+            status: "Trạng thái",
           },
         },
       },
       tips: {
-        title: "Marketplace tips",
-        description: "Stay in control with these quick reminders.",
+        title: "Mẹo nhỏ cho bạn",
+        description: "Nắm vững quyền lợi và trách nhiệm của mình.",
         entries: {
           reviewConsent: {
-            title: "Review consent PDFs",
+            title: "Đọc kỹ điều khoản",
             description:
-              "Each campaign links to its legally binding consent text. Polaris stores every version for audit readiness.",
+              "Mỗi chiến dịch đều có văn bản thỏa thuận pháp lý. Polaris lưu trữ mọi phiên bản để đảm bảo tính minh bạch.",
           },
           trackPayouts: {
-            title: "Track payouts",
+            title: "Theo dõi thanh toán",
             description:
-              "Pending payouts move to submitted once the payments worker enqueues the batch. We notify you in the assistant panel.",
+              "Các khoản thanh toán đang chờ sẽ chuyển sang trạng thái đã gửi khi hệ thống xử lý xong. Chúng tôi sẽ thông báo cho bạn.",
           },
           controlExports: {
-            title: "Control exports",
+            title: "Kiểm soát dữ liệu",
             description:
-              "You can download your own export history or revoke sharing at any time. Polaris updates all partners automatically.",
+              "Bạn có thể tải xuống lịch sử xuất dữ liệu hoặc dừng chia sẻ bất cứ lúc nào. Polaris sẽ tự động cập nhật với các đối tác.",
           },
         },
       },
@@ -1950,89 +1959,89 @@ export const vi: TranslationDictionary = {
       breadcrumb: "Chỉ số sinh học",
       pageTitle: "Theo dõi chỉ số sinh học",
       pageDescription:
-        "Theo dõi kết quả xét nghiệm theo thời gian, so sánh với ngưỡng tham chiếu và nhận cảnh báo do AI gợi ý khi có thay đổi quan trọng.",
+        "Theo dõi sát sao các chỉ số xét nghiệm theo thời gian, so sánh với ngưỡng an toàn và nhận cảnh báo sớm từ AI khi có dấu hiệu bất thường.",
       header: {
         showingTemplate:
-          "Đang hiển thị {biomarkers} chỉ số · {readings} lần ghi · {flagged} lần ngoài ngưỡng",
-        toggleAll: "Hiển thị tất cả",
-        toggleFlaggedOnly: "Chỉ hiển thị giá trị ngoài ngưỡng",
+          "Đang hiển thị {biomarkers} chỉ số · {readings} lần ghi · {flagged} lần bất thường",
+        toggleAll: "Hiện tất cả",
+        toggleFlaggedOnly: "Chỉ hiện bất thường",
       },
       empty:
-        "Không có kết quả nào cho bộ lọc này. Hãy thêm kết quả xét nghiệm đầu tiên để bắt đầu theo dõi xu hướng.",
+        "Chưa có dữ liệu. Hãy nhập kết quả xét nghiệm đầu tiên để bắt đầu theo dõi.",
       table: {
-        biomarker: "Chỉ số",
+        biomarker: "Tên chỉ số",
         trend: "Xu hướng",
         latestValue: "Giá trị mới nhất",
-        referenceRange: "Khoảng tham chiếu",
-        date: "Ngày",
-        status: "Trạng thái",
+        referenceRange: "Ngưỡng tham chiếu",
+        date: "Ngày xét nghiệm",
+        status: "Đánh giá",
       },
       card: {
-        readingsCount: "{count} lần ghi",
-        trendAria: "Xu hướng của chỉ số {biomarker}",
-        latestValue: "Giá trị mới nhất",
-        referenceRange: "Khoảng tham chiếu",
-        date: "Ngày",
+        readingsCount: "{count} lần đo",
+        trendAria: "Biểu đồ xu hướng của {biomarker}",
+        latestValue: "Kết quả mới nhất",
+        referenceRange: "Ngưỡng an toàn",
+        date: "Ngày đo",
         status: "Trạng thái",
       },
       status: {
-        noRange: "Chưa đặt khoảng tham chiếu",
-        noRangeHelper: "Chưa có khoảng tham chiếu cho chỉ số này",
-        above: "Trên khoảng tham chiếu",
-        aboveHelper: "Mục tiêu ≤ {max}",
-        below: "Dưới khoảng tham chiếu",
-        belowHelper: "Mục tiêu ≥ {min}",
-        within: "Trong khoảng tham chiếu",
-        withinHelper: "Đang trong ngưỡng mong muốn",
+        noRange: "Chưa có ngưỡng tham chiếu",
+        noRangeHelper: "Chưa thiết lập khoảng an toàn cho chỉ số này",
+        above: "Cao hơn mức bình thường",
+        aboveHelper: "Mức trần ≤ {max}",
+        below: "Thấp hơn mức bình thường",
+        belowHelper: "Mức sàn ≥ {min}",
+        within: "Trong giới hạn bình thường",
+        withinHelper: "Nằm trong ngưỡng an toàn",
         qualitative: "Định tính",
-        qualitativeHelper: "Kết quả không phải số",
+        qualitativeHelper: "Kết quả dạng chữ",
       },
       dialog: {
-        trigger: "Thêm kết quả",
-        title: "Thêm kết quả chỉ số sinh học",
+        trigger: "Thêm kết quả mới",
+        title: "Ghi nhận chỉ số sinh học",
         description:
-          "Ghi lại kết quả xét nghiệm mới để giữ cho xu hướng luôn được cập nhật và biết ngay chỉ số đó so với khoảng tham chiếu.",
+          "Cập nhật kết quả xét nghiệm mới nhất để theo dõi biến động và so sánh ngay với ngưỡng an toàn.",
         form: {
-          biomarkerLabel: "Chỉ số",
-          biomarkerPlaceholder: "ví dụ: CA‑125",
-          valueLabel: "Giá trị",
+          biomarkerLabel: "Tên chỉ số",
+          biomarkerPlaceholder: "Ví dụ: CA‑125, Glucose...",
+          valueLabel: "Kết quả",
           unitLabel: "Đơn vị",
           unitPlaceholder: "mg/dL",
-          refMinLabel: "Khoảng tham chiếu (nhỏ nhất)",
-          refMaxLabel: "Khoảng tham chiếu (lớn nhất)",
+          refMinLabel: "Ngưỡng dưới (Min)",
+          refMaxLabel: "Ngưỡng trên (Max)",
           optionalPlaceholder: "Không bắt buộc",
-          observedLabel: "Ghi nhận lúc",
+          observedLabel: "Thời gian đo",
           saveButton: "Lưu kết quả",
           saving: "Đang lưu...",
-          cancel: "Hủy",
+          cancel: "Hủy bỏ",
         },
       },
       toasts: {
-        saved: "Đã lưu chỉ số sinh học.",
-        saveError: "Không thể lưu chỉ số sinh học này. Vui lòng thử lại.",
-        invalid: "Kiểm tra các trường được đánh dấu rồi thử lại.",
+        saved: "Đã lưu thành công.",
+        saveError: "Không thể lưu. Vui lòng thử lại.",
+        invalid: "Vui lòng kiểm tra lại thông tin đã nhập.",
       },
       categories: {
         trendable: {
-          title: "Dấu ấn khối u & xét nghiệm labo",
+          title: "Dấu ấn khối u & Xét nghiệm máu",
           description:
-            "Giá trị định lượng có thể theo dõi theo thời gian so với khoảng tham chiếu.",
+            "Các chỉ số định lượng có thể vẽ biểu đồ theo dõi theo thời gian.",
         },
         molecular: {
-          title: "Phát hiện phân tử & gen",
+          title: "Sinh học phân tử & Di truyền",
           description:
-            "Các phát hiện định tính như đột biến, tái sắp xếp hoặc marker IHC.",
+            "Các kết quả đột biến gen, tái sắp xếp hoặc nhuộm hóa mô miễn dịch (IHC).",
         },
         other: {
-          title: "Biomarker khác",
-          description: "Các kết quả không thuộc những nhóm trên.",
+          title: "Các chỉ số khác",
+          description: "Những kết quả xét nghiệm không thuộc hai nhóm trên.",
         },
       },
       historyDialog: {
-        titleTemplate: "Lịch sử {biomarker}",
-        descriptionTemplate: "Đang hiển thị {count} lần đo theo thời gian",
-        empty: "Chưa có dữ liệu",
-        close: "Đóng",
+        titleTemplate: "Lịch sử biến động {biomarker}",
+        descriptionTemplate: "Chi tiết {count} lần đo gần nhất",
+        empty: "Chưa có dữ liệu lịch sử",
+        close: "Đóng lại",
       },
     },
 
@@ -2056,37 +2065,37 @@ export const vi: TranslationDictionary = {
           signedInAs: "Bạn đang đăng nhập với email {email}",
           deleteAccount: "Xóa tài khoản",
           deleteDescription:
-            "Tài khoản của bạn sẽ bị xóa vĩnh viễn và không thể khôi phục.",
+            "Tài khoản của bạn sẽ bị xóa vĩnh viễn và không thể khôi phục. Hãy cân nhắc kỹ trước khi thực hiện.",
         },
         appearance: {
           title: "Giao diện",
           description:
-            "Tùy chỉnh cách ứng dụng hiển thị. Có thể tự động chuyển giữa chế độ sáng và tối.",
+            "Tùy chỉnh giao diện ứng dụng theo sở thích của bạn (Sáng/Tối/Hệ thống).",
         },
         language: {
           title: "Ngôn ngữ",
           description:
-            "Đặt ngôn ngữ ưa thích của bạn cho nội dung do AI tạo và tóm tắt.",
-          hint: "Cài đặt này xác định ngôn ngữ cho nội dung do AI tạo và tóm tắt.",
+            "Lựa chọn ngôn ngữ bạn muốn sử dụng cho giao diện và các nội dung do AI tạo ra.",
+          hint: "Cài đặt này sẽ áp dụng cho cả giao diện người dùng và nội dung tóm tắt từ AI.",
           save: "Lưu tùy chọn",
           saving: "Đang lưu...",
         },
         connections: {
           title: "Kết nối",
           description:
-            "Kết nối tài khoản của bạn với các dịch vụ bên thứ ba bên dưới.",
+            "Liên kết tài khoản của bạn với các dịch vụ bên thứ ba để đăng nhập nhanh chóng.",
         },
         notifications: {
           title: "Thông báo",
           description:
-            "Cài đặt cách Polaris nhắc bạn về các cập nhật liên quan đến chăm sóc.",
+            "Cài đặt cách Polaris nhắc nhở bạn về các lịch hẹn, thuốc uống và cập nhật quan trọng khác.",
           form: {
             cardTitle: "Tùy chọn nhắc nhở",
             cardDescription:
               "Thiết lập tần suất, kênh gửi và thời gian gửi nhắc nhở.",
             enableLabel: "Bật nhắc nhở",
             enableDescription:
-              "Nhắc nhở bao gồm tóm tắt tài liệu hằng ngày, tổng hợp từ AI và các thử nghiệm lâm sàng phù hợp.",
+              "Nhận thông báo nhắc nhở hàng ngày, tóm tắt tài liệu và các cơ hội thử nghiệm lâm sàng mới.",
             cadenceLabel: "Tần suất",
             sendTimeLabel: "Thời gian nhắc (UTC)",
             timezoneLabel: "Múi giờ",
@@ -2115,73 +2124,76 @@ export const vi: TranslationDictionary = {
         email: {
           title: "Thông báo qua email",
           description:
-            "Quản lý cài đặt thông báo qua email và đăng ký nhận tin của bạn.",
+            "Quản lý tùy chọn nhận email thông báo và bản tin từ chúng tôi.",
           cardTitle: "Cài đặt email",
-          cardDescription:
-            "Thiết lập cách và thời điểm bạn muốn nhận thông báo qua email.",
+          cardDescription: "Thiết lập loại email và tần suất bạn muốn nhận.",
           save: "Lưu cài đặt",
           saving: "Đang lưu...",
           enableLabel: "Bật thông báo qua email",
-          enableDescription: "Nhận thông báo từ Polaris qua email.",
+          enableDescription:
+            "Cho phép Polaris gửi thông báo quan trọng qua email.",
           frequencyLabel: "Tần suất thông báo",
-          frequencyHelp: "Chọn tần suất bạn muốn nhận thông báo.",
+          frequencyHelp: "Bạn muốn nhận thông báo thường xuyên như thế nào?",
           digestTimeLabel: "Thời gian gửi bản tóm tắt",
-          digestTimeHelp: "Bạn muốn nhận bản tóm tắt hằng ngày lúc mấy giờ?",
-          categoriesLabel: "Nhóm thông báo",
-          categoriesDescription: "Chọn những loại thông báo mà bạn muốn nhận.",
+          digestTimeHelp:
+            "Chọn thời điểm thuận tiện nhất để nhận bản tóm tắt trong ngày.",
+          categoriesLabel: "Loại thông báo",
+          categoriesDescription: "Chọn những nội dung bạn quan tâm.",
           frequencyOptions: {
             instant: "Ngay lập tức",
             daily: "Hằng ngày",
             weekly: "Hằng tuần",
-            never: "Không nhận",
+            never: "Tắt thông báo",
           },
           categories: {
             appointments: {
               name: "Lịch hẹn",
-              description: "Thông báo khi sắp đến các lịch hẹn quan trọng.",
+              description: "Nhắc nhở về các cuộc hẹn khám và điều trị sắp tới.",
             },
             documents: {
               name: "Tài liệu",
-              description: "Thông báo khi có tài liệu y khoa mới được tải lên.",
+              description:
+                "Thông báo khi có tài liệu y khoa mới được tải lên và xử lý xong.",
             },
             messages: {
               name: "Tin nhắn",
-              description: "Cảnh báo khi có tin nhắn mới từ đội ngũ chăm sóc.",
+              description:
+                "Cảnh báo khi có tin nhắn mới từ bác sĩ hoặc người thân.",
             },
             biomarkers: {
-              name: "Chỉ số xét nghiệm",
+              name: "Chỉ số sức khỏe",
               description:
-                "Thông báo kết quả chỉ số xét nghiệm và các cảnh báo liên quan.",
+                "Cảnh báo khi có kết quả xét nghiệm mới hoặc chỉ số vượt ngưỡng an toàn.",
             },
             tasks: {
-              name: "Công việc & nhắc việc",
-              description: "Nhắc nhở công việc cần làm và các hạn chót.",
+              name: "Công việc",
+              description: "Nhắc nhở các việc cần làm và hạn chót quan trọng.",
             },
             system: {
-              name: "Thông báo hệ thống",
-              description:
-                "Cập nhật hệ thống quan trọng và thông tin liên quan đến tài khoản.",
+              name: "Hệ thống",
+              description: "Các cập nhật quan trọng về tài khoản và bảo mật.",
             },
             marketing: {
-              name: "Tin tức & cập nhật",
-              description: "Cập nhật sản phẩm, mẹo sử dụng và bản tin.",
+              name: "Tin tức",
+              description:
+                "Cập nhật tính năng mới, mẹo sử dụng và tin tức y học.",
             },
           },
         },
         password: {
           title: "Mật khẩu",
-          changeTitle: "Thay đổi mật khẩu",
+          changeTitle: "Đổi mật khẩu",
           changeDescription:
-            "Nếu bạn đã đặt mật khẩu, bạn có thể cập nhật tại đây. Nếu quên mật khẩu, hãy đặt lại bằng liên kết bên dưới.",
+            "Cập nhật mật khẩu mới để bảo vệ tài khoản của bạn.",
           resetTitle: "Đặt lại mật khẩu",
           resetDescription:
-            "Nếu bạn quên mật khẩu, bạn có thể đặt lại tại đây. Nếu đăng ký bằng Github / Google hoặc các dịch vụ khác, bạn cũng có thể thiết lập mật khẩu mới từ trang này.",
-          resetCta: "Đặt lại mật khẩu ↗",
+            "Nếu bạn quên mật khẩu hoặc muốn thiết lập mật khẩu cho tài khoản đăng nhập bằng Google/Github, hãy sử dụng tính năng này.",
+          resetCta: "Gửi yêu cầu đặt lại mật khẩu ↗",
         },
         sessions: {
           title: "Phiên đăng nhập",
           description:
-            "Khi cần, bạn có thể đăng xuất khỏi tất cả các phiên đăng nhập trên trình duyệt khác. Một số phiên gần đây được liệt kê bên dưới (danh sách có thể chưa đầy đủ). Nếu bạn nghi ngờ tài khoản bị xâm nhập, hãy đổi mật khẩu ngay.",
+            "Quản lý các thiết bị đang đăng nhập vào tài khoản của bạn. Nếu thấy thiết bị lạ, hãy đăng xuất ngay và đổi mật khẩu.",
         },
       },
     },
