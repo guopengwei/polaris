@@ -373,6 +373,7 @@ export function TimelineVisualization({
 
             {/* Timeline events */}
             <motion.div
+              key={language}
               className="space-y-6"
               variants={staggerContainer({ staggerChildren: 0.1, delayChildren: 0.3 })}
               initial="hidden"

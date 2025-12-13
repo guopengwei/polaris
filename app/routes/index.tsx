@@ -17,7 +17,7 @@ import { LanguageSwitcher } from "~/components/language-switcher";
 import { Badge } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
 import { AppInfo } from "~/lib/config";
-import { useTranslations } from "~/lib/i18n/context";
+import { useI18n, useTranslations } from "~/lib/i18n/context";
 import {
   FadeIn,
   MotionListItem,
@@ -76,6 +76,7 @@ export async function loader() {
 export default function LandingRoute() {
   const howItWorksId = useId();
   const { landing, common } = useTranslations();
+  const { language } = useI18n();
   const { hero, patients, caregivers, howItWorks, testimonials, cta, footer } =
     landing;
   const currentYear = new Date().getFullYear().toString();
@@ -193,6 +194,7 @@ export default function LandingRoute() {
               </p>
             </ScrollReveal>
             <StaggerGrid
+              key={language}
               staggerDelay={0.15}
               className="grid grid-cols-1 gap-8 md:grid-cols-3"
             >
@@ -247,6 +249,7 @@ export default function LandingRoute() {
               </p>
             </ScrollReveal>
             <StaggerGrid
+              key={language}
               staggerDelay={0.15}
               className="grid grid-cols-1 gap-8 md:grid-cols-3"
             >
@@ -301,6 +304,7 @@ export default function LandingRoute() {
               </p>
             </ScrollReveal>
             <StaggerGrid
+              key={language}
               staggerDelay={0.2}
               className="grid gap-8 lg:grid-cols-3"
             >
@@ -343,6 +347,7 @@ export default function LandingRoute() {
               </p>
             </ScrollReveal>
             <StaggerGrid
+              key={language}
               staggerDelay={0.15}
               className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3"
             >
