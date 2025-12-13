@@ -191,6 +191,37 @@ describe("document actions", () => {
       documentId,
     );
     expect((queueMessages[0] as { priority: string }).priority).toBe("high");
+    expect((queueMessages[0] as { language: string }).language).toBe("en");
+  });
+
+  it("reprocesses documents in a new language and persists the override", async () => {
+    const { db, queues } = context;
+    const { documentId, patientId } = await seedDocument({
+      status: "failed",
+      priority: "standard",
+    });
+
+    await enqueueDocumentRetry({
+      patientId,
+      documentId,
+      actorId: patientId,
+      env: context.env as DocumentQueueEnv,
+      languageOverride: "fr",
+    });
+
+    const updatedDocument = await db.query.documents.findFirst({
+      where: eq(documents.id, documentId),
+    });
+    const auditEntries = await db
+      .select()
+      .from(documentAuditEntries)
+      .where(eq(documentAuditEntries.documentId, documentId));
+    const queueMessages = queues.document.drain();
+
+    expect(updatedDocument?.language).toBe("fr");
+    expect(auditEntries.at(0)?.notes).toContain("language: fr");
+    expect(queueMessages).toHaveLength(1);
+    expect((queueMessages[0] as { language: string }).language).toBe("fr");
   });
 
   it("throws a descriptive error when the document queue is missing", async () => {

@@ -127,6 +127,10 @@ export async function scheduleGuidelineRecommendationJob(
     userRole: string;
     limit?: number;
     language?: string;
+    languageRequest?: string;
+    languageRequestSource?: string;
+    languageStoredPreference?: string;
+    languageEffectiveSource?: string;
   },
 ): Promise<GuidelineJobWithPaymentResponse> {
   // Ensure we have an up-to-date snapshot before charging credits
@@ -208,6 +212,10 @@ export async function scheduleGuidelineRecommendationJob(
           patientId: input.patientId,
           limit: boundedRequestedLimit,
           language: requestedLanguage,
+          languageRequest: input.languageRequest,
+          languageRequestSource: input.languageRequestSource,
+          languageStoredPreference: input.languageStoredPreference,
+          languageEffectiveSource: input.languageEffectiveSource,
         },
       },
     );
@@ -247,6 +255,10 @@ export async function scheduleGuidelineAnalysisJob(
     userRole: string;
     force?: boolean;
     language?: string;
+    languageRequest?: string;
+    languageRequestSource?: string;
+    languageStoredPreference?: string;
+    languageEffectiveSource?: string;
   },
 ): Promise<GuidelineJobWithPaymentResponse> {
   let paymentRecordId: string | null = null;
@@ -278,6 +290,10 @@ export async function scheduleGuidelineAnalysisJob(
           guidelineId: input.guidelineId,
           force: input.force,
           language: input.language,
+          languageRequest: input.languageRequest,
+          languageRequestSource: input.languageRequestSource,
+          languageStoredPreference: input.languageStoredPreference,
+          languageEffectiveSource: input.languageEffectiveSource,
         },
       },
     );
@@ -299,7 +315,12 @@ export async function scheduleGuidelineAnalysisJob(
 
 export async function fetchGuidelineAnalysis(
   env: EnvWithGuidelineService,
-  input: { patientId: string; guidelineId: string; contextHash?: string },
+  input: {
+    patientId: string;
+    guidelineId: string;
+    contextHash?: string;
+    language?: string;
+  },
 ): Promise<GuidelineAnalysisResponse> {
   const params = new URLSearchParams({
     patientId: input.patientId,
@@ -307,6 +328,9 @@ export async function fetchGuidelineAnalysis(
   });
   if (input.contextHash) {
     params.set("contextHash", input.contextHash);
+  }
+  if (input.language) {
+    params.set("language", input.language);
   }
   return requestGuidelineWorker<GuidelineAnalysisResponse>(
     env,

@@ -32,8 +32,9 @@ import {
 import { Progress } from "~/components/ui/progress";
 import { Separator } from "~/components/ui/separator";
 import { isPatientRole } from "~/lib/constants/roles";
-import { DEFAULT_LANGUAGE, isLanguageCode } from "~/lib/i18n/config";
 import { useI18n, useTranslations } from "~/lib/i18n/context";
+import { resolveEffectiveAiLanguageResolution } from "~/lib/i18n/effective-language.server";
+import { recordAiLanguageResolution } from "~/lib/i18n/language-observability.server";
 import {
   getPatientTrialDetail,
   getPatientTrialMatchById,
@@ -101,11 +102,17 @@ export async function action({
 
   const formData = await request.formData();
   const intent = formData.get("_intent");
-  const languageInput = formData.get("language");
-  const language =
-    typeof languageInput === "string" && isLanguageCode(languageInput)
-      ? languageInput
-      : DEFAULT_LANGUAGE;
+  const languageResolution = await resolveEffectiveAiLanguageResolution({
+    request,
+    user,
+  });
+  recordAiLanguageResolution({
+    env: context.cloudflare?.env,
+    feature: "trials.single",
+    userRole: user.role,
+    resolution: languageResolution,
+  });
+  const language = languageResolution.language;
 
   if (intent === "assess-trial") {
     const trialId = formData.get("trialId");

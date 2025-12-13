@@ -14,6 +14,7 @@ import {
 import {
   type AiQueueMessage,
   assertAiQueueMessage,
+  normalizeQueueLanguage,
 } from "@workers/shared/queues";
 import { type RouteContext, Router } from "@workers/shared/router";
 import { and, desc, eq, inArray, sql } from "drizzle-orm";
@@ -325,12 +326,13 @@ async function processAiMessage(
       documentIds,
     );
     const prompt = buildSummaryPrompt(message.patientId, context, message);
+    const language = normalizeQueueLanguage(message.language);
 
     const result = await adapter.generateText({
       namespace: `document_summary/${message.patientId}`,
       prompt: prompt.prompt,
       context: SYSTEM_CONTEXT,
-      language: message.language,
+      language,
       maxOutputTokens: 16000,
       metadata: {
         ...prompt.metadata,

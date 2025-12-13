@@ -14,6 +14,7 @@ import {
   type LlmCacheReadResult,
 } from "@workers/shared/llm-cache";
 import type { WorkerLogger } from "@workers/shared/logger";
+import { normalizeQueueLanguage } from "@workers/shared/queues";
 import OpenAI from "openai";
 
 import {
@@ -145,11 +146,12 @@ export class GeminiAdapter {
 
   async generateText(config: GeminiPromptConfig): Promise<GeminiResult> {
     const model = this.resolveRequestedModel(config.model);
+    const language = normalizeQueueLanguage(config.language);
     const fingerprint = await hashFingerprint([
       model,
       config.prompt,
       config.context ?? "",
-      config.language ?? "en",
+      language,
       config.metadata ?? {},
     ]);
     const cacheHit = await this.cache.read(config.namespace, fingerprint);
@@ -173,7 +175,7 @@ export class GeminiAdapter {
         metadata: {
           model,
           fingerprint,
-          language: config.language ?? "en",
+          language,
           promptMetadata: config.metadata ?? {},
           cachedAt: new Date().toISOString(),
           provider: result.provider,
@@ -356,7 +358,7 @@ export class GeminiAdapter {
 
   private buildPromptPayload(config: GeminiPromptConfig) {
     // Build enhanced prompt with language instruction
-    const language = config.language ?? "en";
+    const language = normalizeQueueLanguage(config.language);
     const languageInstruction = this.buildLanguageInstruction(language);
     const enhancedPrompt = languageInstruction
       ? `${languageInstruction}\n\n${config.prompt}`

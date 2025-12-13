@@ -26,6 +26,7 @@ import {
   createAiQueueMessage,
   type DocumentQueueMessage,
   enqueueAiMessage,
+  normalizeQueueLanguage,
 } from "@workers/shared/queues";
 import { type RouteContext, Router } from "@workers/shared/router";
 import { desc, eq, sql } from "drizzle-orm";
@@ -956,7 +957,7 @@ async function enqueueAiFollowUp(
     priority: taskPriority,
     documentIds: [message.documentId],
     traceId: message.traceId,
-    language: message.language ?? "en", // Default to English only when not provided
+    language: normalizeQueueLanguage(message.language),
     metadata: {
       sourceJobId: message.jobId,
       chunkCount: manifest.length,
@@ -1019,6 +1020,7 @@ async function processDocumentMessage(
     documentId: message.documentId,
     traceId: message.traceId,
   });
+  const jobLanguage = normalizeQueueLanguage(message.language);
   let manualReviewReason: string | null = null;
   const processingStartedAt = Date.now();
 
@@ -1145,7 +1147,7 @@ async function processDocumentMessage(
                 apiKey,
                 documentTitle: document.title ?? null,
                 documentText: structuredInput,
-                language: message.language,
+                language: jobLanguage,
                 fallbackDate: fallbackObservedAt,
               },
               jobLogger,

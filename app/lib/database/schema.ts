@@ -1224,6 +1224,7 @@ export const guidelineAnalysisRuns = sqliteTable(
       .notNull()
       .references(() => patientContextSnapshots.id, { onDelete: "cascade" }),
     contextHash: text("context_hash").notNull(),
+    language: text("language").notNull().default("en"),
     summary: text("summary"),
     sections: text("sections"),
     analysis: text("analysis").notNull(),
@@ -1252,6 +1253,7 @@ export const guidelineAnalysisRuns = sqliteTable(
       table.patientId,
       table.guidelineId,
       table.contextHash,
+      table.language,
     ),
     index("guideline_analysis_patient_idx").on(table.patientId),
     index("guideline_analysis_guideline_idx").on(table.guidelineId),

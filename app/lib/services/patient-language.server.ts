@@ -6,6 +6,26 @@ import { DEFAULT_LANGUAGE, isLanguageCode } from "~/lib/i18n/config";
 import type { LanguageCode } from "~/lib/i18n/types";
 
 /**
+ * Get a patient's stored preferred language for AI-generated content.
+ * Returns null when no preference is set or the stored value is invalid.
+ */
+export async function getPatientLanguagePreference(
+  patientId: string,
+): Promise<LanguageCode | null> {
+  const profile = await db.query.patientProfiles.findFirst({
+    where: eq(patientProfiles.patientId, patientId),
+    columns: { preferredLanguage: true },
+  });
+
+  const storedLanguage = profile?.preferredLanguage;
+  if (storedLanguage && isLanguageCode(storedLanguage)) {
+    return storedLanguage;
+  }
+
+  return null;
+}
+
+/**
  * Get a patient's preferred language for AI-generated content.
  * Falls back to "en" if no preference is set or the stored value is invalid.
  */

@@ -26,6 +26,7 @@ import {
   createDocumentQueueMessage,
   enqueueAiMessage,
   enqueueDocumentMessage,
+  normalizeQueueLanguage,
 } from "@workers/shared/queues";
 import { type RouteContext, Router } from "@workers/shared/router";
 import { and, desc, eq, inArray } from "drizzle-orm";
@@ -38,7 +39,6 @@ import {
   patientProfiles,
 } from "~/lib/database/schema";
 import { resolveGeminiIngestStrategy } from "~/lib/documents/ingest-strategy";
-import { DEFAULT_LANGUAGE, isLanguageCode } from "~/lib/i18n/config";
 import type { LanguageCode } from "~/lib/i18n/types";
 import { createPaymentBatchForCampaign } from "~/lib/services/payment-batches.server";
 
@@ -113,11 +113,7 @@ async function resolvePatientLanguage(
     .from(patientProfiles)
     .where(eq(patientProfiles.patientId, patientId))
     .limit(1);
-  const stored = profile?.preferredLanguage;
-  if (stored && isLanguageCode(stored)) {
-    return stored;
-  }
-  return DEFAULT_LANGUAGE;
+  return normalizeQueueLanguage(profile?.preferredLanguage);
 }
 
 const authMiddleware: Middleware<ApiWorkerEnv> = async (context, next) => {
@@ -295,6 +291,7 @@ async function handleCreateDocument(context: ApiContext) {
   const now = new Date();
   const documentId = crypto.randomUUID();
   const jobId = crypto.randomUUID();
+  const language = normalizeQueueLanguage(payload.language);
 
   const documentRecord: InsertDocument = {
     id: documentId,
@@ -305,7 +302,7 @@ async function handleCreateDocument(context: ApiContext) {
     checksum: payload.checksum,
     contentType: payload.contentType,
     sizeBytes: payload.sizeBytes,
-    language: payload.language ?? "en",
+    language,
     status: "pending",
     priority: payload.priority,
     version: 1,
@@ -389,7 +386,7 @@ async function handleCreateDocument(context: ApiContext) {
     sizeBytes: payload.sizeBytes,
     ingestStrategy,
     priority: payload.priority,
-    language: payload.language ?? "en",
+    language,
     traceId: context.traceId,
     metadata: {
       title: payload.title,

@@ -50,8 +50,9 @@ import {
   getRunsFromCredits,
 } from "~/lib/constants/credits";
 import { isPatientRole } from "~/lib/constants/roles";
-import { DEFAULT_LANGUAGE, isLanguageCode } from "~/lib/i18n/config";
 import { useI18n, useTranslations } from "~/lib/i18n/context";
+import { resolveEffectiveAiLanguageResolution } from "~/lib/i18n/effective-language.server";
+import { recordAiLanguageResolution } from "~/lib/i18n/language-observability.server";
 import {
   buildTrialShareSummary,
   getPatientTrialMatchById,
@@ -227,11 +228,17 @@ export async function action({
   }
   const formData = await request.formData();
   const intent = formData.get("_intent");
-  const languageInput = formData.get("language");
-  const language =
-    typeof languageInput === "string" && isLanguageCode(languageInput)
-      ? languageInput
-      : DEFAULT_LANGUAGE;
+  const languageResolution = await resolveEffectiveAiLanguageResolution({
+    request,
+    user,
+  });
+  recordAiLanguageResolution({
+    env: context.cloudflare?.env,
+    feature: "trials",
+    userRole: user.role,
+    resolution: languageResolution,
+  });
+  const language = languageResolution.language;
 
   if (intent === "share-summary") {
     const selectedIds = formData.getAll("trialId").flatMap((value) =>

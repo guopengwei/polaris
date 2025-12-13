@@ -14,6 +14,7 @@ vi.mock("~/lib/services/document-actions.server", async () => {
   };
 });
 
+import { serializeLanguage } from "~/lib/i18n/server";
 import {
   DocumentActionError,
   enqueueDocumentRetry,
@@ -36,10 +37,14 @@ describe("reprocess document API", () => {
       new DocumentActionError("Missing queue", 503),
     );
 
+    const setCookie = await serializeLanguage("en");
+    const cookieHeader = setCookie.split(";")[0] ?? "";
+
     const request = new Request(
       "https://polaris.test/api/documents/doc-1/reprocess",
       {
         method: "POST",
+        headers: { Cookie: cookieHeader },
       },
     );
 
@@ -57,5 +62,30 @@ describe("reprocess document API", () => {
       status: "error",
       message: "Missing queue",
     });
+  });
+
+  it("passes the effective language override when enqueueing reprocessing", async () => {
+    vi.mocked(requireUser).mockResolvedValue({
+      user: { id: "patient-1", role: "patient" },
+    } as never);
+
+    vi.mocked(enqueueDocumentRetry).mockResolvedValue(undefined);
+
+    const request = new Request(
+      "https://polaris.test/api/documents/doc-1/reprocess?lang=es",
+      {
+        method: "POST",
+      },
+    );
+
+    await action({
+      request,
+      params: { documentId: "doc-1" },
+      context: { cloudflare: { env: {} } },
+    } as never);
+
+    expect(enqueueDocumentRetry).toHaveBeenCalledWith(
+      expect.objectContaining({ languageOverride: "es" }),
+    );
   });
 });

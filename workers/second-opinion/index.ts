@@ -3,7 +3,11 @@ import { createWorkerContext } from "@workers/shared/context";
 import { getWorkerDb } from "@workers/shared/database";
 import { HttpError } from "@workers/shared/errors";
 import { jsonResponse } from "@workers/shared/http";
-import { createMetricsDispatcher } from "@workers/shared/metrics";
+import { shouldApplyLanguageGuardrail } from "@workers/shared/language-guardrail";
+import {
+  createMetricsDispatcher,
+  type MetricsDispatcher,
+} from "@workers/shared/metrics";
 import {
   composeMiddleware,
   createErrorMiddleware,
@@ -284,7 +288,11 @@ async function handleQueue(
   for (const message of batch.messages) {
     let payload: SecondOpinionQueueMessage;
     try {
-      payload = assertSecondOpinionMessage(message.body);
+      const parsed = assertSecondOpinionMessage(message.body);
+      payload = {
+        ...parsed,
+        language: normaliseSecondOpinionLanguage(parsed.language),
+      };
     } catch (error) {
       const failure = error instanceof Error ? error : new Error(String(error));
       logger.error("Invalid second opinion queue payload", {
@@ -317,6 +325,7 @@ async function handleQueue(
         routeContext,
         payload,
         jobLogger,
+        metrics,
       );
       message.ack();
       metrics.queueJob({
@@ -402,6 +411,7 @@ async function processSecondOpinionJob(
   context: SecondOpinionRouteContext,
   payload: SecondOpinionQueueMessage,
   logger: ReturnType<SecondOpinionRouteContext["logger"]["child"]>,
+  metrics: MetricsDispatcher,
 ): Promise<SecondOpinionJobRow> {
   const job = await markSecondOpinionJobProcessing(context, payload.jobId);
   if (!job) {
@@ -418,7 +428,13 @@ async function processSecondOpinionJob(
     throw new Error("Second opinion job exceeded max latency window");
   }
 
-  const result = await runSecondOpinionJob(context, job, payload, logger);
+  const result = await runSecondOpinionJob(
+    context,
+    job,
+    payload,
+    logger,
+    metrics,
+  );
   return markSecondOpinionJobCompleted(context, job, {
     resultId: result.id,
     result: serializeSecondOpinion(result),
@@ -430,6 +446,7 @@ async function runSecondOpinionJob(
   job: SecondOpinionJobRow,
   payload: SecondOpinionQueueMessage,
   logger: ReturnType<SecondOpinionRouteContext["logger"]["child"]>,
+  metrics: MetricsDispatcher,
 ) {
   const guidelineId = job.guidelineId ?? payload.guidelineId;
   if (!guidelineId) {
@@ -494,13 +511,94 @@ async function runSecondOpinionJob(
 
   const gemini = createSecondOpinionClient(context);
   const startedAt = Date.now();
-  const secondOpinion = await performSecondOpinion(
+  let secondOpinion = await performSecondOpinion(
     gemini,
     snapshot.summary ?? "",
     resolveAnalysisPayload(analysis, snapshot.summary ?? ""),
     guidelineId,
     jobLanguage,
   );
+  const guardrailText = [
+    secondOpinion.executiveSummary ?? "",
+    secondOpinion.candidAssessment ?? "",
+  ]
+    .map((value) => value.trim())
+    .filter(Boolean)
+    .join("\n\n");
+  const guardrail = shouldApplyLanguageGuardrail(guardrailText, jobLanguage);
+  if (guardrail.apply) {
+    logger.warn("Second opinion language mismatch detected; retrying once", {
+      expectedLanguage: jobLanguage,
+      reason: guardrail.reason,
+    });
+    metrics.record("language.guardrail.triggered", {
+      dims: {
+        worker: "second-opinion",
+        artifact: "payload",
+        expectedLanguage: jobLanguage,
+        reason: guardrail.reason,
+        action: "retry",
+      },
+      traceId: payload.traceId,
+      requestId: context.requestId,
+    });
+
+    const retryStartedAt = Date.now();
+    const retried = await performSecondOpinion(
+      gemini,
+      snapshot.summary ?? "",
+      resolveAnalysisPayload(analysis, snapshot.summary ?? ""),
+      guidelineId,
+      jobLanguage,
+      { strictLanguage: true },
+    );
+
+    const retriedText = [
+      retried.executiveSummary ?? "",
+      retried.candidAssessment ?? "",
+    ]
+      .map((value) => value.trim())
+      .filter(Boolean)
+      .join("\n\n");
+    const retryGuardrail = shouldApplyLanguageGuardrail(
+      retriedText,
+      jobLanguage,
+    );
+
+    if (!retryGuardrail.apply) {
+      secondOpinion = retried;
+      metrics.record("language.guardrail.corrected", {
+        dims: {
+          worker: "second-opinion",
+          artifact: "payload",
+          expectedLanguage: jobLanguage,
+          action: "retry",
+        },
+        values: {
+          durationMs: Date.now() - retryStartedAt,
+        },
+        traceId: payload.traceId,
+        requestId: context.requestId,
+      });
+    } else {
+      metrics.record("language.guardrail.failed", {
+        dims: {
+          worker: "second-opinion",
+          artifact: "payload",
+          expectedLanguage: jobLanguage,
+          action: "retry",
+        },
+        traceId: payload.traceId,
+        requestId: context.requestId,
+        error: `retry_still_mismatched:${retryGuardrail.reason}`,
+      });
+      logger.warn("Second opinion guardrail retry still mismatched", {
+        expectedLanguage: jobLanguage,
+        reason: retryGuardrail.reason,
+      });
+    }
+  }
+
   const latencyMs = Date.now() - startedAt;
 
   // Stage: Completed
@@ -722,6 +820,7 @@ async function deriveQuestionHash(
   language: string,
 ): Promise<string> {
   const normalizedLanguage = normaliseSecondOpinionLanguage(language);
+  const languageKey = normalizedLanguage.toLowerCase();
   const trimmedQuestions = questions
     .map((question) => question.trim())
     .filter((question) => question.length > 0);
@@ -732,12 +831,12 @@ async function deriveQuestionHash(
       (question, index) => question === SECOND_OPINION_QUESTIONS[index],
     );
 
-  if (matchesDefaultSet && normalizedLanguage === "en") {
+  if (matchesDefaultSet && languageKey === "en") {
     return DEFAULT_SECOND_OPINION_HASH;
   }
 
   const payload = JSON.stringify({
-    language: normalizedLanguage,
+    language: languageKey,
     questions: trimmedQuestions,
   });
   return sha256Hex(payload);

@@ -9,6 +9,7 @@ import { finalizeJobPayment } from "@workers/shared/payment";
 import {
   assertSingleTrialAssessmentMessage,
   assertTrialMatchingMessage,
+  normalizeQueueLanguage,
   type SingleTrialAssessmentQueueMessage,
   type TrialMatchingQueueMessage,
 } from "@workers/shared/queues";
@@ -150,12 +151,13 @@ async function processTrialMatchingJob(
   );
   try {
     const focusedSummary = applyTherapyFocus(snapshot.summary);
+    const language = normalizeQueueLanguage(message.language);
     const matchCount = await engine.matchTrials({
       patientId: message.patientId,
       contextSummary: focusedSummary,
       contextHash: message.contextHash,
       assessmentLimit: message.assessmentLimit,
-      language: message.language,
+      language,
     });
 
     const completedAt = new Date();
@@ -225,12 +227,13 @@ async function processSingleTrialAssessment(
 
   // Run assessment
   const focusedSummary = applyTherapyFocus(snapshot.summary);
+  const language = normalizeQueueLanguage(message.language);
   const result = await engine.assessSingleTrial({
     trialId: message.trialId,
     nctId: message.nctId,
     contextSummary: focusedSummary,
     contextHash: message.contextHash,
-    language: message.language,
+    language,
   });
 
   // Update the trial match record

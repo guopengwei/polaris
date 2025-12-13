@@ -19,7 +19,9 @@ import {
 } from "~/components/ui/card";
 import { ScrollArea } from "~/components/ui/scroll-area";
 import { Separator } from "~/components/ui/separator";
-import { DEFAULT_LANGUAGE, isLanguageCode } from "~/lib/i18n/config";
+import { useI18n } from "~/lib/i18n/context";
+import { resolveEffectiveAiLanguageResolution } from "~/lib/i18n/effective-language.server";
+import { recordAiLanguageResolution } from "~/lib/i18n/language-observability.server";
 import { logWorkspaceView } from "~/lib/services/audit-log.server";
 import {
   type DeepSearchReportSummary,
@@ -97,7 +99,7 @@ export async function action({ request, params }: ActionFunctionArgs) {
   try {
     const env = getRuntimeEnv();
     const formData = await request.formData();
-    const query = formData.get("query");
+    const query = formData.get("userQuery") ?? formData.get("query");
     if (typeof query !== "string" || query.trim().length === 0) {
       return data<ActionResult>(
         { success: false, error: "Query is required" },
@@ -105,11 +107,17 @@ export async function action({ request, params }: ActionFunctionArgs) {
       );
     }
 
-    const languageParam = formData.get("language");
-    const language =
-      typeof languageParam === "string" && isLanguageCode(languageParam)
-        ? languageParam
-        : DEFAULT_LANGUAGE;
+    const languageResolution = await resolveEffectiveAiLanguageResolution({
+      request,
+      user: context.user,
+    });
+    recordAiLanguageResolution({
+      env,
+      feature: "deep-search.support",
+      userRole: context.user.role,
+      resolution: languageResolution,
+    });
+    const language = languageResolution.language;
 
     const { reportId } = await withAuditLog(
       {
@@ -147,6 +155,7 @@ export default function SupportPatientDeepSearchRoute() {
   const { patientId, reports, canManage } = useLoaderData<typeof loader>();
   const fetcher = useFetcher<ActionResult>();
   const revalidator = useRevalidator();
+  const { language } = useI18n();
   const [selectedReportId, setSelectedReportId] = useState<string | null>(
     reports[0]?.id ?? null,
   );
@@ -257,10 +266,7 @@ export default function SupportPatientDeepSearchRoute() {
               {showNewSearch && canManage && (
                 <div className="space-y-4">
                   <h3 className="font-semibold text-lg">Start New Search</h3>
-                  <DeepSearchSearchForm
-                    fetcher={fetcher}
-                    language={DEFAULT_LANGUAGE}
-                  />
+                  <DeepSearchSearchForm fetcher={fetcher} language={language} />
                 </div>
               )}
 

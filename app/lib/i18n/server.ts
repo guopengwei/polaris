@@ -7,8 +7,11 @@ import {
 } from "./config";
 import type { LanguageCode } from "./types";
 
+export type LanguageSource = "url" | "cookie" | "header" | "default";
+
 type LanguageResolution = {
   language: LanguageCode;
+  source: LanguageSource;
   setCookie?: string;
 };
 
@@ -26,6 +29,7 @@ export async function resolveRequestLanguage(
   if (urlLang && isLanguageCode(urlLang)) {
     return {
       language: urlLang,
+      source: "url",
       setCookie: await languageCookie.serialize({ language: urlLang }),
     };
   }
@@ -33,7 +37,7 @@ export async function resolveRequestLanguage(
   const cookieHeader = request.headers.get("Cookie");
   const stored = await languageCookie.parse(cookieHeader);
   if (isLanguageCode(stored?.language)) {
-    return { language: stored.language };
+    return { language: stored.language, source: "cookie" };
   }
 
   const acceptLanguage = request.headers.get("accept-language");
@@ -41,11 +45,11 @@ export async function resolveRequestLanguage(
     const preferred = parseAcceptLanguage(acceptLanguage);
     const matched = preferred.find((candidate) => isLanguageCode(candidate));
     if (matched) {
-      return { language: matched };
+      return { language: matched, source: "header" };
     }
   }
 
-  return { language: DEFAULT_LANGUAGE };
+  return { language: DEFAULT_LANGUAGE, source: "default" };
 }
 
 export function getLanguageDirection(language: LanguageCode) {

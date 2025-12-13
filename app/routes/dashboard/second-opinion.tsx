@@ -42,7 +42,8 @@ import {
 } from "~/lib/constants/credits";
 import { isPatientRole } from "~/lib/constants/roles";
 import { useI18n, useTranslations } from "~/lib/i18n/context";
-import { resolveRequestLanguage } from "~/lib/i18n/server";
+import { resolveEffectiveAiLanguageResolution } from "~/lib/i18n/effective-language.server";
+import { recordAiLanguageResolution } from "~/lib/i18n/language-observability.server";
 import {
   fetchGuidelineAnalyses,
   fetchGuidelineJobs,
@@ -91,6 +92,7 @@ const CURRENT_PLAN_PLACEHOLDER: GuidelineAnalysisView = {
   id: "current-care-plan-placeholder",
   guidelineId: SECOND_OPINION_BASELINE_GUIDELINE_ID,
   contextHash: "",
+  language: "en",
   comprehensiveReport: null,
   executiveSummary: null,
   overallAssessment: null,
@@ -158,7 +160,17 @@ export async function action({
       }
     }
 
-    const { language: requestLanguage } = await resolveRequestLanguage(request);
+    const languageResolution = await resolveEffectiveAiLanguageResolution({
+      request,
+      user,
+    });
+    recordAiLanguageResolution({
+      env,
+      feature: "second-opinion",
+      userRole: user.role,
+      resolution: languageResolution,
+    });
+    const requestLanguage = languageResolution.language;
     const formData = await request.formData();
     const intent = formData.get("intent");
     if (intent !== "second-opinion") {

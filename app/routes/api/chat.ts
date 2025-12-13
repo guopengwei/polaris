@@ -7,7 +7,8 @@ import { estimateTokenUsage } from "~/lib/assistant/token-estimator";
 import { isPatientRole } from "~/lib/constants/roles";
 import { db } from "~/lib/database/db.server";
 import { env } from "~/lib/env.server";
-import { resolveRequestLanguage } from "~/lib/i18n/server";
+import { resolveEffectiveAiLanguageResolution } from "~/lib/i18n/effective-language.server";
+import { recordAiLanguageResolution } from "~/lib/i18n/language-observability.server";
 import {
   AssistantRateLimitError,
   enforceAssistantRateLimit,
@@ -30,18 +31,24 @@ type ChatRequestBody = {
   messages?: UIMessage[];
 };
 
-export async function action({
-  request,
-  context: _context,
-}: ActionFunctionArgs) {
+export async function action({ request, context }: ActionFunctionArgs) {
   const { user } = await requireUser(request.headers);
 
   if (!isPatientRole(user.role)) {
     return data({ error: "Unauthorized" }, { status: 403 });
   }
 
-  // Extract user's language preference from cookie
-  const languageResolution = await resolveRequestLanguage(request);
+  // Use the effective AI language for this request (UI override > stored preference > header).
+  const languageResolution = await resolveEffectiveAiLanguageResolution({
+    request,
+    user,
+  });
+  recordAiLanguageResolution({
+    env: (context as { cloudflare?: { env?: Env } }).cloudflare?.env,
+    feature: "assistant.chat",
+    userRole: user.role,
+    resolution: languageResolution,
+  });
   const language = languageResolution.language;
 
   try {

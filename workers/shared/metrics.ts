@@ -5,6 +5,7 @@ export type MetricScope =
   | "api"
   | "doc"
   | "ai"
+  | "deep-search"
   | "guideline"
   | "second-opinion"
   | "notifications"
