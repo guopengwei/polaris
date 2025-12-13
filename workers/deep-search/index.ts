@@ -5,10 +5,16 @@ import {
 } from "@workers/shared/context";
 import { getWorkerDb } from "@workers/shared/database";
 import { jsonResponse } from "@workers/shared/http";
+import { shouldApplyLanguageGuardrail } from "@workers/shared/language-guardrail";
+import {
+  createMetricsDispatcher,
+  type MetricsDispatcher,
+} from "@workers/shared/metrics";
 import { finalizeJobPayment } from "@workers/shared/payment";
 import {
   assertDeepSearchMessage,
   type DeepSearchQueueMessage,
+  normalizeQueueLanguage,
 } from "@workers/shared/queues";
 import { and, eq } from "drizzle-orm";
 import {
@@ -21,6 +27,9 @@ import {
   deepSearchRounds,
   patientContextSnapshots,
 } from "~/lib/database/schema";
+import { getResponseText } from "~/lib/gemini/response";
+import { getLanguageName } from "~/lib/i18n/language-names";
+import type { LanguageCode } from "~/lib/i18n/types";
 
 import {
   type DeepSearchRoundResult,
@@ -32,6 +41,7 @@ import {
 } from "./gemini-grounding";
 
 const FALLBACK_ROUND_SUMMARY = "Unable to generate summary for this round.";
+const DEEP_SEARCH_QUEUE_NAME = "polaris-deep-search-tasks";
 
 export type DeepSearchWorkerEnv = Env & {
   GEMINI_API_KEY?: string;
@@ -59,12 +69,27 @@ export default {
       env,
       execution,
     );
+    const metrics = createMetricsDispatcher({
+      dataset: context.bindings.metrics,
+      scope: "deep-search",
+      logger: context.logger.child({ channel: "queue" }),
+    });
 
     for (const msg of batch.messages) {
       const payload = assertDeepSearchMessage(msg.body);
+      const startedAt = Date.now();
       try {
-        await processDeepSearchTask(context, payload);
+        await processDeepSearchTask(context, payload, metrics);
         msg.ack();
+        metrics.queueJob({
+          queue: DEEP_SEARCH_QUEUE_NAME,
+          jobType: "deep-search",
+          status: "succeeded",
+          durationMs: Date.now() - startedAt,
+          attempts: msg.attempts,
+          traceId: payload.traceId,
+          requestId: context.requestId,
+        });
       } catch (error) {
         const failure =
           error instanceof Error ? error : new Error(String(error));
@@ -73,6 +98,16 @@ export default {
           patientId: payload.patientId,
           error: failure.message,
           stack: failure.stack,
+        });
+        metrics.queueJob({
+          queue: DEEP_SEARCH_QUEUE_NAME,
+          jobType: "deep-search",
+          status: "failed",
+          durationMs: Date.now() - startedAt,
+          attempts: msg.attempts,
+          traceId: payload.traceId,
+          requestId: context.requestId,
+          error: failure.message,
         });
         msg.retry({ delaySeconds: 120 });
       }
@@ -83,6 +118,7 @@ export default {
 async function processDeepSearchTask(
   context: WorkerContext<DeepSearchWorkerEnv>,
   message: DeepSearchQueueMessage,
+  metrics: MetricsDispatcher,
 ) {
   const logger = context.logger.child({
     reportId: message.reportId,
@@ -143,7 +179,7 @@ async function processDeepSearchTask(
     return;
   }
 
-  const jobLanguage = message.language ?? "en";
+  const jobLanguage = normalizeQueueLanguage(message.language);
   const sanitizedMetadata = sanitizeReportMetadata(existingMetadata);
   const totalRounds = clampDeepSearchRounds(message.totalRounds);
   logger.info("Preparing deep search report", {
@@ -313,7 +349,7 @@ async function processDeepSearchTask(
       roundCount: roundResults.length,
       citationCount: citationDirectory.citations.length,
     });
-    const finalReport = await generateDeepSearchReport(client, {
+    let finalReport = await generateDeepSearchReport(client, {
       userQuery: message.userQuery,
       patientContext,
       biomarkerContext: message.biomarkerContext,
@@ -347,6 +383,17 @@ async function processDeepSearchTask(
         authors: citation.authors ?? undefined,
       })),
     });
+    finalReport = await applyFinalReportLanguageGuardrail(
+      client,
+      {
+        traceId: message.traceId,
+        expectedLanguage: jobLanguage,
+      },
+      finalReport,
+      logger,
+      metrics,
+      context.requestId,
+    );
 
     const completedAt = new Date();
     await db
@@ -440,6 +487,116 @@ function createGeminiClient(env: DeepSearchWorkerEnv): { google: GoogleGenAI } {
   }
   const google = new GoogleGenAI({ apiKey });
   return { google };
+}
+
+async function applyFinalReportLanguageGuardrail(
+  client: { google: GoogleGenAI },
+  input: { traceId: string; expectedLanguage: LanguageCode },
+  report: string,
+  logger: WorkerContext<DeepSearchWorkerEnv>["logger"],
+  metrics: MetricsDispatcher,
+  requestId: string,
+): Promise<string> {
+  const decision = shouldApplyLanguageGuardrail(report, input.expectedLanguage);
+  if (!decision.apply) {
+    return report;
+  }
+
+  logger.warn("Deep search final report language mismatch detected", {
+    expectedLanguage: input.expectedLanguage,
+    reason: decision.reason,
+  });
+
+  metrics.record("language.guardrail.triggered", {
+    dims: {
+      worker: "deep-search",
+      artifact: "final-report",
+      expectedLanguage: input.expectedLanguage,
+      reason: decision.reason,
+      action: "translate",
+    },
+    traceId: input.traceId,
+    requestId,
+  });
+
+  const translationStartedAt = Date.now();
+  try {
+    const translated = await translateMarkdownReport(
+      client,
+      report,
+      input.expectedLanguage,
+    );
+    metrics.record("language.guardrail.corrected", {
+      dims: {
+        worker: "deep-search",
+        artifact: "final-report",
+        expectedLanguage: input.expectedLanguage,
+        action: "translate",
+      },
+      values: {
+        durationMs: Date.now() - translationStartedAt,
+      },
+      traceId: input.traceId,
+      requestId,
+    });
+    return translated;
+  } catch (error) {
+    const failure = error instanceof Error ? error : new Error(String(error));
+    logger.warn("Deep search language guardrail translation failed", {
+      expectedLanguage: input.expectedLanguage,
+      error: failure.message,
+    });
+    metrics.record("language.guardrail.failed", {
+      dims: {
+        worker: "deep-search",
+        artifact: "final-report",
+        expectedLanguage: input.expectedLanguage,
+        action: "translate",
+      },
+      traceId: input.traceId,
+      requestId,
+      error: failure.message,
+    });
+    return report;
+  }
+}
+
+async function translateMarkdownReport(
+  client: { google: GoogleGenAI },
+  report: string,
+  language: LanguageCode,
+): Promise<string> {
+  const languageName = getLanguageName(language);
+  const prompt = [
+    `Translate the following Markdown report to ${languageName}.`,
+    "",
+    "Rules:",
+    "- Preserve Markdown structure and formatting.",
+    "- Do NOT translate headings (lines starting with #). Keep them exactly as-is.",
+    "- Preserve citation keys like [1], [2][3] exactly.",
+    "- Keep medical terminology (drug names, biomarkers, trial identifiers, guideline categories) in English.",
+    "- Output ONLY the translated Markdown. Do not add commentary.",
+    "",
+    "Report:",
+    report,
+  ].join("\n");
+
+  const response = await client.google.models.generateContent({
+    model: DEEP_SEARCH_FINAL_REPORT_MODEL,
+    contents: [{ role: "user", parts: [{ text: prompt }] }],
+    config: {
+      temperature: 0.2,
+      topP: 0.95,
+      maxOutputTokens: 64000,
+    },
+  });
+
+  const text = getResponseText(response);
+  if (text) {
+    return text.trim();
+  }
+
+  throw new Error("Gemini did not return translated content");
 }
 
 type CitationRecord = {

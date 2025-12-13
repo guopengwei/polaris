@@ -6,9 +6,11 @@ import { SettingsLayout } from "~/components/settings/settings-layout";
 import { Button } from "~/components/ui/button";
 import { RadioGroup, RadioGroupItem } from "~/components/ui/radio-group";
 import { AppInfo } from "~/lib/config";
+import { isPatientRole } from "~/lib/constants/roles";
 import { SUPPORTED_LANGUAGES } from "~/lib/i18n/config";
 import { useTranslations } from "~/lib/i18n/context";
 import { languageCodeSchema } from "~/lib/i18n/schema";
+import { resolveRequestLanguage, serializeLanguage } from "~/lib/i18n/server";
 import {
   getPatientLanguage,
   setPatientLanguage,
@@ -22,6 +24,12 @@ export const meta: Route.MetaFunction = () => {
 
 export async function loader({ request }: Route.LoaderArgs) {
   const { user } = await requireUser(request.headers);
+
+  if (!isPatientRole(user.role)) {
+    const { language } = await resolveRequestLanguage(request);
+    return data({ preferredLanguage: language });
+  }
+
   const preferredLanguage = await getPatientLanguage(user.id);
   return data({ preferredLanguage });
 }
@@ -38,8 +46,15 @@ export async function action({ request }: Route.ActionArgs) {
     return dataWithError(null, "Invalid language selection.");
   }
 
-  await setPatientLanguage(user.id, result.data);
-  return dataWithSuccess(null, "Language preference updated.");
+  if (isPatientRole(user.role)) {
+    await setPatientLanguage(user.id, result.data);
+  }
+
+  return dataWithSuccess(null, "Language preference updated.", {
+    headers: {
+      "Set-Cookie": await serializeLanguage(result.data),
+    },
+  });
 }
 
 export default function LanguageSettingsRoute() {

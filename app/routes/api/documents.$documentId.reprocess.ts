@@ -1,6 +1,8 @@
 import { type ActionFunctionArgs, data } from "react-router";
 
 import { isPatientRole } from "~/lib/constants/roles";
+import { resolveEffectiveAiLanguageResolution } from "~/lib/i18n/effective-language.server";
+import { recordAiLanguageResolution } from "~/lib/i18n/language-observability.server";
 import {
   DocumentActionError,
   enqueueDocumentRetry,
@@ -42,11 +44,24 @@ export async function action({
   }
 
   try {
+    const languageResolution = await resolveEffectiveAiLanguageResolution({
+      request,
+      user,
+    });
+    recordAiLanguageResolution({
+      env: context.cloudflare.env,
+      feature: "documents.reprocess",
+      userRole: user.role,
+      resolution: languageResolution,
+    });
+    const languageOverride = languageResolution.language;
+
     await enqueueDocumentRetry({
       patientId: user.id,
       documentId: params.documentId,
       actorId: user.id,
       env: context.cloudflare.env,
+      languageOverride,
     });
 
     return data<DocumentMutationResponse>({

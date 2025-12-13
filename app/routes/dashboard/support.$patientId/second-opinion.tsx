@@ -25,7 +25,8 @@ import {
 } from "~/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "~/components/ui/tabs";
 import { Textarea } from "~/components/ui/textarea";
-import { resolveRequestLanguage } from "~/lib/i18n/server";
+import { resolveEffectiveAiLanguageResolution } from "~/lib/i18n/effective-language.server";
+import { recordAiLanguageResolution } from "~/lib/i18n/language-observability.server";
 import {
   fetchGuidelineAnalyses,
   fetchGuidelineJobs,
@@ -124,7 +125,17 @@ export async function action({ request, params }: ActionFunctionArgs) {
       );
     }
 
-    const { language: requestLanguage } = await resolveRequestLanguage(request);
+    const languageResolution = await resolveEffectiveAiLanguageResolution({
+      request,
+      user: context.user,
+    });
+    recordAiLanguageResolution({
+      env,
+      feature: "second-opinion.support",
+      userRole: context.user.role,
+      resolution: languageResolution,
+    });
+    const requestLanguage = languageResolution.language;
     const formData = await request.formData();
     const intent = formData.get("intent");
 

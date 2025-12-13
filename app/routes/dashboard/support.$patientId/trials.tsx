@@ -24,7 +24,9 @@ import {
   SelectTrigger,
   SelectValue,
 } from "~/components/ui/select";
-import { DEFAULT_LANGUAGE, isLanguageCode } from "~/lib/i18n/config";
+import { useI18n } from "~/lib/i18n/context";
+import { resolveEffectiveAiLanguageResolution } from "~/lib/i18n/effective-language.server";
+import { recordAiLanguageResolution } from "~/lib/i18n/language-observability.server";
 import { logWorkspaceView } from "~/lib/services/audit-log.server";
 import {
   getPatientTrialMatches,
@@ -126,11 +128,17 @@ export async function action({ request, params }: ActionFunctionArgs) {
   try {
     const env = getRuntimeEnv();
     const formData = await request.formData();
-    const languageParam = formData.get("language");
-    const language =
-      typeof languageParam === "string" && isLanguageCode(languageParam)
-        ? languageParam
-        : DEFAULT_LANGUAGE;
+    const languageResolution = await resolveEffectiveAiLanguageResolution({
+      request,
+      user: context.user,
+    });
+    recordAiLanguageResolution({
+      env,
+      feature: "trials.support",
+      userRole: context.user.role,
+      resolution: languageResolution,
+    });
+    const language = languageResolution.language;
 
     const limitParam = formData.get("assessmentLimit");
     const limit = clampTrialAssessmentLimit(
@@ -218,6 +226,7 @@ function TrialMatchingSection({
 }) {
   const fetcher = useFetcher<ActionData>();
   const revalidator = useRevalidator();
+  const { language } = useI18n();
   const [assessmentLimit, setAssessmentLimit] = useState(5);
 
   const isRunning =
@@ -239,7 +248,7 @@ function TrialMatchingSection({
   const handleStartMatching = () => {
     if (!canManage) return;
     const formData = new FormData();
-    formData.append("language", DEFAULT_LANGUAGE);
+    formData.append("language", language);
     formData.append("assessmentLimit", String(assessmentLimit));
     fetcher.submit(formData, { method: "post" });
   };

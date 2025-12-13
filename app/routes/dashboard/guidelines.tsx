@@ -46,6 +46,8 @@ import { isPatientRole } from "~/lib/constants/roles";
 import { db } from "~/lib/database/db.server";
 import { userGuidelineSelections } from "~/lib/database/schema";
 import { useTranslations } from "~/lib/i18n/context";
+import { resolveEffectiveAiLanguageResolution } from "~/lib/i18n/effective-language.server";
+import { recordAiLanguageResolution } from "~/lib/i18n/language-observability.server";
 import {
   fetchGuidelineAnalyses,
   fetchGuidelineJobs,
@@ -196,10 +198,22 @@ export async function action({
 
     if (intent === "get-suggestions") {
       try {
+        const languageResolution = await resolveEffectiveAiLanguageResolution({
+          request,
+          user,
+        });
+        recordAiLanguageResolution({
+          env,
+          feature: "guidelines.recommendation",
+          userRole: user.role,
+          resolution: languageResolution,
+        });
+        const language = languageResolution.language;
         const scheduled = await scheduleGuidelineRecommendationJob(env, {
           patientId: user.id,
           userId: user.id,
           userRole: user.role,
+          language,
         });
 
         if (scheduled.cached && scheduled.result) {
@@ -290,12 +304,24 @@ export async function action({
         );
       }
       try {
+        const languageResolution = await resolveEffectiveAiLanguageResolution({
+          request,
+          user,
+        });
+        recordAiLanguageResolution({
+          env,
+          feature: "guidelines.analysis",
+          userRole: user.role,
+          resolution: languageResolution,
+        });
+        const language = languageResolution.language;
         const job = await scheduleGuidelineAnalysisJob(env, {
           patientId: user.id,
           guidelineId,
           userId: user.id,
           userRole: user.role,
           force: formData.get("force") === "1",
+          language,
         });
         return data<ActionData>({
           success: true,

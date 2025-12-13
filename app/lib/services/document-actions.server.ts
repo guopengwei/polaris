@@ -11,6 +11,8 @@ import {
   documents,
 } from "~/lib/database/schema";
 import { resolveGeminiIngestStrategy } from "~/lib/documents/ingest-strategy";
+import { DEFAULT_LANGUAGE, isLanguageCode } from "~/lib/i18n/config";
+import type { LanguageCode } from "~/lib/i18n/types";
 
 type DocumentPriority = (typeof documents.$inferSelect)["priority"];
 type DocumentQueueEnv = {
@@ -108,6 +110,7 @@ type RetryOptions = {
   readonly documentId: string;
   readonly actorId: string;
   readonly env: DocumentQueueEnv;
+  readonly languageOverride?: LanguageCode;
 };
 
 export async function enqueueDocumentRetry({
@@ -115,6 +118,7 @@ export async function enqueueDocumentRetry({
   documentId,
   actorId,
   env,
+  languageOverride,
 }: RetryOptions) {
   const traceId = crypto.randomUUID();
   const log = createDocumentRetryLogger(traceId, {
@@ -132,9 +136,13 @@ export async function enqueueDocumentRetry({
   }
 
   const document = await getDocumentOrThrow(patientId, documentId);
+  const retryLanguage =
+    languageOverride ??
+    (isLanguageCode(document.language) ? document.language : DEFAULT_LANGUAGE);
   log.info("document_loaded_for_retry", {
     priority: document.priority,
     status: document.status,
+    language: retryLanguage,
   });
   const now = new Date();
   const jobId = crypto.randomUUID();
@@ -177,6 +185,7 @@ export async function enqueueDocumentRetry({
       .set({
         status: "pending",
         updatedAt: now,
+        ...(languageOverride ? { language: retryLanguage } : {}),
       })
       .where(
         and(eq(documents.id, documentId), eq(documents.patientId, patientId)),
@@ -187,7 +196,9 @@ export async function enqueueDocumentRetry({
       documentId,
       action: "manual_retry_queued",
       actorId,
-      notes: "Manual retry requested from dashboard.",
+      notes: languageOverride
+        ? `Manual retry requested from dashboard. (language: ${retryLanguage})`
+        : "Manual retry requested from dashboard.",
       createdAt: now,
     });
   });
@@ -204,7 +215,7 @@ export async function enqueueDocumentRetry({
     sizeBytes: document.sizeBytes,
     ingestStrategy,
     priority: document.priority,
-    language: document.language ?? "en",
+    language: retryLanguage,
     traceId,
     metadata: {
       title: document.title,

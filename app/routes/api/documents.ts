@@ -1,6 +1,8 @@
 import { data } from "react-router";
 
 import { isPatientRole } from "~/lib/constants/roles";
+import { resolveEffectiveAiLanguageResolution } from "~/lib/i18n/effective-language.server";
+import { recordAiLanguageResolution } from "~/lib/i18n/language-observability.server";
 import { resolveRequestLanguage } from "~/lib/i18n/server";
 import {
   DocumentStorageError,
@@ -13,7 +15,6 @@ import type { Route } from "./+types/documents";
 export async function action({ request, context }: Route.ActionArgs) {
   const { user } = await requireUser(request.headers);
   const languageResolution = await resolveRequestLanguage(request);
-  const uploadLanguage = languageResolution.language;
 
   if (request.method.toUpperCase() !== "POST") {
     return data<DocumentMutationResponse>(
@@ -44,6 +45,17 @@ export async function action({ request, context }: Route.ActionArgs) {
   const title = formData.get("title");
   const documentType = formData.get("documentType");
   const traceId = crypto.randomUUID();
+  const effectiveLanguage = await resolveEffectiveAiLanguageResolution({
+    request,
+    user,
+  });
+  recordAiLanguageResolution({
+    env: context.cloudflare.env,
+    feature: "documents.upload",
+    userRole: user.role,
+    resolution: effectiveLanguage,
+    traceId,
+  });
 
   try {
     const result = await uploadPatientDocument({
@@ -54,7 +66,7 @@ export async function action({ request, context }: Route.ActionArgs) {
       title: typeof title === "string" ? title : undefined,
       documentType: typeof documentType === "string" ? documentType : undefined,
       traceId,
-      language: uploadLanguage,
+      language: effectiveLanguage.language,
     });
 
     const headers =

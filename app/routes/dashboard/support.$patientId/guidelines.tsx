@@ -31,6 +31,8 @@ import {
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "~/components/ui/tabs";
 import { db } from "~/lib/database/db.server";
 import { userGuidelineSelections } from "~/lib/database/schema";
+import { resolveEffectiveAiLanguageResolution } from "~/lib/i18n/effective-language.server";
+import { recordAiLanguageResolution } from "~/lib/i18n/language-observability.server";
 import {
   fetchGuidelineAnalyses,
   fetchGuidelineJobs,
@@ -158,17 +160,30 @@ export async function action({ request, params }: ActionFunctionArgs) {
       });
 
       try {
+        const languageResolution = await resolveEffectiveAiLanguageResolution({
+          request,
+          user: context.user,
+        });
+        recordAiLanguageResolution({
+          env,
+          feature: "guidelines.recommendation.support",
+          userRole: context.user.role,
+          resolution: languageResolution,
+        });
+        const language = languageResolution.language;
         const result = await withAuditLog(
           {
             context,
             action: "trigger_guideline_recommendation",
             resourceType: "guideline",
+            metadata: { language },
           },
           async () => {
             return await scheduleGuidelineRecommendationJob(env, {
               patientId,
               userId: context.user.id,
               userRole: context.user.role,
+              language,
             });
           },
         );
@@ -287,12 +302,25 @@ export async function action({ request, params }: ActionFunctionArgs) {
         );
       }
 
+      const languageResolution = await resolveEffectiveAiLanguageResolution({
+        request,
+        user: context.user,
+      });
+      recordAiLanguageResolution({
+        env,
+        feature: "guidelines.analysis.support",
+        userRole: context.user.role,
+        resolution: languageResolution,
+      });
+      const language = languageResolution.language;
+
       const job = await withAuditLog(
         {
           context,
           action: "trigger_guideline_analysis",
           resourceType: "guideline",
           resourceId: guidelineId,
+          metadata: { language },
         },
         async () => {
           return await scheduleGuidelineAnalysisJob(env, {
@@ -301,6 +329,7 @@ export async function action({ request, params }: ActionFunctionArgs) {
             userId: context.user.id,
             userRole: context.user.role,
             force: formData.get("force") === "1",
+            language,
           });
         },
       );

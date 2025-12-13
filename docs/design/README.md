@@ -16,3 +16,4 @@ This directory contains Technical Design Documents (TDDs) and Request for Commen
 | ID | Title | Status | Author |
 |----|-------|--------|--------|
 | 000 | [Template](./000-template.md) | - | - |
+| 001 | [Language Preferences + AI Output Language](./001-language-preferences-ai.md) | Implemented | Codex |

@@ -65,6 +65,8 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "~/components/ui/tabs";
 import { Textarea } from "~/components/ui/textarea";
 import { isPatientRole } from "~/lib/constants/roles";
 import { getDocumentStatusLabel } from "~/lib/documents/status";
+import { resolveEffectiveAiLanguageResolution } from "~/lib/i18n/effective-language.server";
+import { recordAiLanguageResolution } from "~/lib/i18n/language-observability.server";
 import {
   DocumentActionError,
   type DocumentQueueEnv,
@@ -199,11 +201,23 @@ export async function action({ request, params, context }: Route.ActionArgs) {
   try {
     switch (intent) {
       case "retry-ingest": {
+        const languageResolution = await resolveEffectiveAiLanguageResolution({
+          request,
+          user,
+        });
+        recordAiLanguageResolution({
+          env: context.cloudflare.env,
+          feature: "documents.retry-ingest",
+          userRole: user.role,
+          resolution: languageResolution,
+        });
+        const languageOverride = languageResolution.language;
         await enqueueDocumentRetry({
           patientId: user.id,
           documentId,
           actorId: user.id,
           env: context.cloudflare.env as DocumentQueueEnv,
+          languageOverride,
         });
         return data<DocumentActionResponse>({
           status: "success",

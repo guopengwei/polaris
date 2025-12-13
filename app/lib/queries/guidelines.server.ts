@@ -30,6 +30,7 @@ export type GuidelineAnalysisView = {
   id: string;
   guidelineId: string;
   contextHash: string;
+  language: string;
   // New comprehensive format
   comprehensiveReport: GuidelineAnalysisPayload | null;
   // Quick access fields from the report
@@ -96,13 +97,15 @@ export async function fetchGuidelineAnalyses(
     const relatedOpinions = opinions.filter(
       (op) =>
         op.guidelineId === run.guidelineId &&
-        op.contextHash === run.contextHash,
+        op.contextHash === run.contextHash &&
+        op.language === run.language,
     );
 
     return {
       id: run.id,
       guidelineId: run.guidelineId,
       contextHash: run.contextHash,
+      language: run.language ?? "en",
       comprehensiveReport,
       executiveSummary: comprehensiveReport?.executiveSummary ?? null,
       overallAssessment: comprehensiveReport?.overallAssessment ?? null,
@@ -137,6 +140,7 @@ export async function fetchGuidelineJobs(
         eq(guidelineJobs.patientId, guidelineAnalysisRuns.patientId),
         eq(guidelineJobs.guidelineId, guidelineAnalysisRuns.guidelineId),
         eq(guidelineJobs.contextHash, guidelineAnalysisRuns.contextHash),
+        eq(guidelineJobs.language, guidelineAnalysisRuns.language),
       ),
     )
     .leftJoin(

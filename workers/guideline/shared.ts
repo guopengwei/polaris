@@ -1,6 +1,7 @@
 import { GoogleGenAI } from "@google/genai";
 import { getWorkerDb } from "@workers/shared/database";
 import { HttpError } from "@workers/shared/errors";
+import { normalizeQueueLanguage } from "@workers/shared/queues";
 import type { RouteContext } from "@workers/shared/router";
 import { and, desc, eq } from "drizzle-orm";
 import {
@@ -125,17 +126,26 @@ export async function loadAnalysisRun(
   patientId: string,
   guidelineId: string,
   contextHash?: string,
+  language?: string,
 ): Promise<GuidelineAnalysisRow | null> {
   const db = getWorkerDb(context.env);
+  const resolvedLanguage =
+    typeof language === "string" ? normalizeQueueLanguage(language) : undefined;
   const whereClause = contextHash
     ? and(
         eq(guidelineAnalysisRuns.patientId, patientId),
         eq(guidelineAnalysisRuns.guidelineId, guidelineId),
         eq(guidelineAnalysisRuns.contextHash, contextHash),
+        ...(resolvedLanguage
+          ? [eq(guidelineAnalysisRuns.language, resolvedLanguage)]
+          : []),
       )
     : and(
         eq(guidelineAnalysisRuns.patientId, patientId),
         eq(guidelineAnalysisRuns.guidelineId, guidelineId),
+        ...(resolvedLanguage
+          ? [eq(guidelineAnalysisRuns.language, resolvedLanguage)]
+          : []),
       );
   const records = await db
     .select()
@@ -153,13 +163,19 @@ export async function performGuidelineAnalysis(
   guidelineContent: string,
   logger: ReturnType<GuidelineRouteContext["logger"]["child"]>,
   language?: string,
+  options?: { strictLanguage?: boolean },
 ): Promise<GuidelineAnalysisPayload> {
   const languageInstruction =
     language && language !== "en"
       ? `\n# LANGUAGE REQUIREMENT\nProvide ALL text content in ${getLanguageName(language)}. Keep medical terminology (biomarker names, drug names, diagnoses, clinical terms, NCCN categories) in English for clinical accuracy and safety.\n`
       : "";
 
-  const prompt = `${languageInstruction}# ROLE DEFINITION
+  const strictLanguageInstruction =
+    options?.strictLanguage && language && language !== "en"
+      ? `\n# LANGUAGE VALIDATION\nBefore finalizing the JSON, verify every human-facing string field is written in ${getLanguageName(language)}. Do not translate keys or enum values.\n`
+      : "";
+
+  const prompt = `${languageInstruction}${strictLanguageInstruction}# ROLE DEFINITION
 You are a **Senior Precision Medicine Consultant** and **Patient Educator**. You have access to the world's leading oncology databases (NCCN, ASCO, ESMO) and are an expert in interpreting complex medical, pathological, and genomic data.
 
 # INPUT DATA
@@ -439,6 +455,7 @@ export async function upsertAnalysisRun(
     patientId: string;
     guidelineId: string;
     snapshot: SnapshotRecord;
+    language: string;
     payload: GuidelineAnalysisPayload;
     latencyMs: number;
   },
@@ -446,12 +463,14 @@ export async function upsertAnalysisRun(
 ): Promise<GuidelineAnalysisRow> {
   const db = getWorkerDb(context.env);
   const now = new Date();
+  const language = normalizeQueueLanguage(input.language);
   const record = {
     id: crypto.randomUUID(),
     patientId: input.patientId,
     guidelineId: input.guidelineId,
     snapshotId: input.snapshot.id,
     contextHash: input.snapshot.inputHash,
+    language,
     summary: input.payload.executiveSummary ?? null,
     sections: JSON.stringify({
       overallAssessment: input.payload.overallAssessment,
@@ -478,6 +497,7 @@ export async function upsertAnalysisRun(
         guidelineAnalysisRuns.patientId,
         guidelineAnalysisRuns.guidelineId,
         guidelineAnalysisRuns.contextHash,
+        guidelineAnalysisRuns.language,
       ],
       set: {
         summary: record.summary,
@@ -501,6 +521,7 @@ export async function upsertAnalysisRun(
     input.patientId,
     input.guidelineId,
     input.snapshot.inputHash,
+    language,
   );
   if (!stored) {
     throw new Error("Failed to load guideline analysis after upsert");
@@ -519,6 +540,7 @@ export async function runFreshAnalysis(
   },
 ): Promise<GuidelineAnalysisRow> {
   const db = getWorkerDb(context.env);
+  const language = normalizeQueueLanguage(input.language);
 
   const pendingId = crypto.randomUUID();
   const now = new Date();
@@ -530,6 +552,7 @@ export async function runFreshAnalysis(
       guidelineId: input.guidelineId,
       snapshotId: input.snapshot.id,
       contextHash: input.snapshot.inputHash,
+      language,
       summary: null,
       sections: null,
       analysis: "{}",
@@ -555,6 +578,7 @@ export async function runFreshAnalysis(
         eq(guidelineAnalysisRuns.patientId, input.patientId),
         eq(guidelineAnalysisRuns.guidelineId, input.guidelineId),
         eq(guidelineAnalysisRuns.contextHash, input.snapshot.inputHash),
+        eq(guidelineAnalysisRuns.language, language),
       ),
     );
 
@@ -569,6 +593,7 @@ export async function runFreshAnalysis(
         eq(guidelineAnalysisRuns.patientId, input.patientId),
         eq(guidelineAnalysisRuns.guidelineId, input.guidelineId),
         eq(guidelineAnalysisRuns.contextHash, input.snapshot.inputHash),
+        eq(guidelineAnalysisRuns.language, language),
       ),
     );
 
@@ -580,7 +605,7 @@ export async function runFreshAnalysis(
     input.guidelineId,
     input.guidelineContent,
     context.logger,
-    input.language,
+    language,
   );
   const latencyMs = Date.now() - startedAt;
   return upsertAnalysisRun(
@@ -589,6 +614,7 @@ export async function runFreshAnalysis(
       patientId: input.patientId,
       guidelineId: input.guidelineId,
       snapshot: input.snapshot,
+      language,
       payload,
       latencyMs,
     },

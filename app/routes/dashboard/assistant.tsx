@@ -39,7 +39,7 @@ import { db } from "~/lib/database/db.server";
 import { documents } from "~/lib/database/schema";
 import { useI18n, useTranslations } from "~/lib/i18n/context";
 import { getDateFnsLocale } from "~/lib/i18n/date-fns";
-import { resolveRequestLanguage } from "~/lib/i18n/server";
+import { resolveEffectiveAiLanguage } from "~/lib/i18n/effective-language.server";
 import {
   type AssistantPromptSuggestion,
   type AssistantSnapshotSignals,
@@ -152,7 +152,7 @@ export async function loader({
   }
   const url = new URL(request.url);
   const requestedSessionId = url.searchParams.get("sessionId");
-  const { language } = await resolveRequestLanguage(request);
+  const language = await resolveEffectiveAiLanguage({ request, user });
 
   const ensuredSession = await ensureAssistantSession(user.id, {
     language,
@@ -212,7 +212,7 @@ export async function action({
   }
   const formData = await request.formData();
   const intent = String(formData.get("_intent") ?? "");
-  const { language } = await resolveRequestLanguage(request);
+  const language = await resolveEffectiveAiLanguage({ request, user });
 
   if (intent === "create-session") {
     const session = await createAssistantSessionRecord(user.id, {

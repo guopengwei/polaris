@@ -1,8 +1,11 @@
 import type { GoogleGenAI, ToolListUnion } from "@google/genai";
 import { getWorkerDb } from "@workers/shared/database";
 import { HttpError } from "@workers/shared/errors";
-import { createSecondOpinionQueueMessage } from "@workers/shared/queues";
-import { and, desc, eq } from "drizzle-orm";
+import {
+  createSecondOpinionQueueMessage,
+  normalizeQueueLanguage,
+} from "@workers/shared/queues";
+import { and, desc, eq, inArray } from "drizzle-orm";
 import {
   guidelineAnalysisRuns,
   guidelineJobs,
@@ -11,6 +14,7 @@ import {
 import { parseGeminiJson } from "~/lib/gemini/parse-json";
 import { getResponseText } from "~/lib/gemini/response";
 import { getLanguageName } from "~/lib/i18n/language-names";
+import type { LanguageCode } from "~/lib/i18n/types";
 import {
   createGeminiClient,
   type GuidelineAnalysisRow,
@@ -95,11 +99,13 @@ export async function loadSecondOpinion(
 ): Promise<SecondOpinionRow | null> {
   const db = getWorkerDb(context.env);
   const resolvedLanguage = normaliseSecondOpinionLanguage(language);
+  const languageCandidates =
+    buildSecondOpinionLanguageCandidates(resolvedLanguage);
   const filters = [
     eq(secondOpinionReports.patientId, patientId),
     eq(secondOpinionReports.guidelineId, guidelineId),
     eq(secondOpinionReports.questionHash, questionHash),
-    eq(secondOpinionReports.language, resolvedLanguage),
+    inArray(secondOpinionReports.language, languageCandidates),
   ];
   if (contextHash) {
     filters.push(eq(secondOpinionReports.contextHash, contextHash));
@@ -124,6 +130,8 @@ export async function loadSecondOpinionByContextOnly(
 ): Promise<SecondOpinionRow | null> {
   const db = getWorkerDb(context.env);
   const resolvedLanguage = normaliseSecondOpinionLanguage(input.language);
+  const languageCandidates =
+    buildSecondOpinionLanguageCandidates(resolvedLanguage);
   const records = await db
     .select()
     .from(secondOpinionReports)
@@ -132,7 +140,7 @@ export async function loadSecondOpinionByContextOnly(
         eq(secondOpinionReports.patientId, input.patientId),
         eq(secondOpinionReports.contextHash, input.contextHash),
         eq(secondOpinionReports.questionHash, input.questionHash),
-        eq(secondOpinionReports.language, resolvedLanguage),
+        inArray(secondOpinionReports.language, languageCandidates),
       ),
     )
     .orderBy(desc(secondOpinionReports.generatedAt))
@@ -149,11 +157,13 @@ export async function ensureSecondOpinionAnalysis(
     language: string;
   },
 ): Promise<GuidelineAnalysisRow> {
+  const language = normaliseSecondOpinionLanguage(input.language);
   const existing = await loadAnalysisRun(
     context,
     input.patientId,
     input.guidelineId,
     input.snapshot.inputHash,
+    language,
   );
   if (existing) {
     return existing;
@@ -173,6 +183,7 @@ export async function ensureSecondOpinionAnalysis(
     guidelineId: input.guidelineId,
     snapshotId: input.snapshot.id,
     contextHash: input.snapshot.inputHash,
+    language,
     summary: input.snapshot.summary ?? null,
     sections: null,
     analysis: analysisPayload,
@@ -182,7 +193,7 @@ export async function ensureSecondOpinionAnalysis(
     latencyMs: 0,
     metadata: JSON.stringify({
       source: "second_opinion_context",
-      language: input.language,
+      language,
     }),
     generatedAt: now,
     createdAt: now,
@@ -287,7 +298,7 @@ export function serializeSecondOpinion(row: SecondOpinionRow) {
     guidelineId: row.guidelineId,
     contextHash: row.contextHash,
     questionHash: row.questionHash,
-    language: row.language,
+    language: normalizeQueueLanguage(row.language),
     questions: safeParseJson<string[]>(row.questions) ?? [],
     report: safeParseJson<SecondOpinionPayload>(row.report),
     status: row.status,
@@ -305,13 +316,19 @@ export async function performSecondOpinion(
   analysisJson: string,
   guidelineId: string,
   language?: string,
+  options?: { strictLanguage?: boolean },
 ): Promise<SecondOpinionPayload> {
   const languageInstruction =
     language && language !== "en"
       ? `\n# LANGUAGE REQUIREMENT\nProvide ALL text content in ${getLanguageName(language)}. Keep medical terminology (biomarker names, drug names, diagnoses, clinical terms, NCCN categories) in English for clinical accuracy and safety.\n`
       : "";
 
-  const prompt = `${languageInstruction}# ROLE DEFINITION
+  const strictLanguageInstruction =
+    options?.strictLanguage && language && language !== "en"
+      ? `\n# LANGUAGE VALIDATION\nBefore finalizing the JSON, verify every human-facing string field is written in ${getLanguageName(language)}. Do not translate keys or enum values.\n`
+      : "";
+
+  const prompt = `${languageInstruction}${strictLanguageInstruction}# ROLE DEFINITION
 You are a **Senior Independent Oncologist**, **Patient Advocate**, and **Medical Translator** with 20+ years of clinical experience in precision oncology. Your mission is to provide an INDEPENDENT, CANDID second opinion that:
 - Identifies potential diagnostic uncertainties or alternative diagnoses
 - Evaluates treatment options against current evidence and standards of care (NCCN/ASCO/ESMO where relevant)
@@ -874,6 +891,8 @@ export async function updateSecondOpinionStage(
 ): Promise<void> {
   const db = getWorkerDb(context.env);
   const now = new Date();
+  const language = normaliseSecondOpinionLanguage(input.language);
+  const languageCandidates = buildSecondOpinionLanguageCandidates(language);
 
   // Find existing second opinion report
   const existing = await db
@@ -885,7 +904,7 @@ export async function updateSecondOpinionStage(
         eq(secondOpinionReports.guidelineId, input.guidelineId),
         eq(secondOpinionReports.contextHash, input.contextHash),
         eq(secondOpinionReports.questionHash, input.questionHash),
-        eq(secondOpinionReports.language, input.language),
+        inArray(secondOpinionReports.language, languageCandidates),
       ),
     )
     .limit(1);
@@ -908,7 +927,7 @@ export async function updateSecondOpinionStage(
       guidelineId: input.guidelineId,
       contextHash: input.contextHash,
       questionHash: input.questionHash,
-      language: input.language,
+      language,
       questions: null,
       report: JSON.stringify({}),
       status: "pending",
@@ -932,12 +951,37 @@ function normaliseStringArray(value: string[] | undefined): string[] {
 
 export function normaliseSecondOpinionLanguage(
   language?: string | null,
-): string {
-  if (!language || typeof language !== "string") {
-    return "en";
+): LanguageCode {
+  const resolved = normalizeQueueLanguage(language);
+
+  if (typeof language === "string") {
+    const trimmed = language.trim();
+    if (trimmed) {
+      const normalizedInput = trimmed.replace(/_/g, "-").toLowerCase();
+      const englishish =
+        normalizedInput === "en" || normalizedInput.startsWith("en-");
+
+      if (resolved === "en" && !englishish) {
+        console.warn(
+          "[second-opinion] Unsupported language, defaulting to en",
+          {
+            language: trimmed,
+          },
+        );
+      }
+    }
   }
-  const trimmed = language.trim().toLowerCase();
-  return trimmed.length > 0 ? trimmed : "en";
+
+  return resolved;
+}
+
+function buildSecondOpinionLanguageCandidates(
+  language: LanguageCode,
+): string[] {
+  const candidates = new Set<string>();
+  candidates.add(language);
+  candidates.add(language.toLowerCase());
+  return [...candidates];
 }
 
 function safeParseJson<T = unknown>(value: string | null): T | null {

@@ -4,7 +4,11 @@ import { createWorkerContext } from "@workers/shared/context";
 import { getWorkerDb } from "@workers/shared/database";
 import { HttpError } from "@workers/shared/errors";
 import { jsonResponse } from "@workers/shared/http";
-import { createMetricsDispatcher } from "@workers/shared/metrics";
+import { shouldApplyLanguageGuardrail } from "@workers/shared/language-guardrail";
+import {
+  createMetricsDispatcher,
+  type MetricsDispatcher,
+} from "@workers/shared/metrics";
 import {
   composeMiddleware,
   createErrorMiddleware,
@@ -16,12 +20,14 @@ import {
   assertGuidelineMessage,
   createGuidelineQueueMessage,
   type GuidelineQueueMessage,
+  normalizeQueueLanguage,
 } from "@workers/shared/queues";
 import { Router } from "@workers/shared/router";
 import { and, desc, eq } from "drizzle-orm";
 import { guidelineJobs, integrationDeadLetters } from "~/lib/database/schema";
 import { parseGeminiJson } from "~/lib/gemini/parse-json";
 import { getResponseText } from "~/lib/gemini/response";
+import { getLanguageName } from "~/lib/i18n/language-names";
 import nccnGuidelines from "../../config/nccn.json";
 import {
   createGeminiClient,
@@ -43,6 +49,13 @@ type GuidelineRecommendation = {
   guidelineId: string;
   rationale: string;
   confidence: number;
+};
+
+type LanguageContext = {
+  languageRequest?: string | null;
+  languageRequestSource?: string | null;
+  languageStoredPreference?: string | null;
+  languageEffectiveSource?: string | null;
 };
 
 const DEFAULT_RECOMMENDATION_LIMIT = 5;
@@ -94,7 +107,11 @@ async function handleQueue(
   for (const message of batch.messages) {
     let payload: GuidelineQueueMessage;
     try {
-      payload = assertGuidelineMessage(message.body);
+      const parsed = assertGuidelineMessage(message.body);
+      payload = {
+        ...parsed,
+        language: normalizeQueueLanguage(parsed.language),
+      };
     } catch (error) {
       const failure = error instanceof Error ? error : new Error(String(error));
       logger.error("Invalid guideline queue payload", {
@@ -126,6 +143,7 @@ async function handleQueue(
         routeContext,
         payload,
         jobLogger,
+        metrics,
       );
       message.ack();
       metrics.queueJob({
@@ -235,6 +253,7 @@ async function processGuidelineJob(
   context: GuidelineRouteContext,
   payload: GuidelineQueueMessage,
   logger: ReturnType<GuidelineRouteContext["logger"]["child"]>,
+  metrics: MetricsDispatcher,
 ): Promise<GuidelineJobRow> {
   const job = await markGuidelineJobProcessing(context, payload.jobId);
   if (!job) {
@@ -259,7 +278,13 @@ async function processGuidelineJob(
       );
     }
     case "analysis": {
-      const analysis = await runAnalysisJob(context, job, payload, logger);
+      const analysis = await runAnalysisJob(
+        context,
+        job,
+        payload,
+        logger,
+        metrics,
+      );
       return markGuidelineJobCompleted(
         context,
         job,
@@ -296,6 +321,7 @@ async function runRecommendationJob(
     snapshot.summary,
     payload.limit ?? DEFAULT_RECOMMENDATION_LIMIT,
     logger,
+    payload.language,
   );
   logger.info("Generated guideline recommendations", {
     count: recommendations.length,
@@ -312,6 +338,7 @@ async function runAnalysisJob(
   job: GuidelineJobRow,
   payload: GuidelineQueueMessage,
   logger: ReturnType<GuidelineRouteContext["logger"]["child"]>,
+  metrics: MetricsDispatcher,
 ): Promise<GuidelineAnalysisRow> {
   const guidelineId = payload.guidelineId;
   if (!guidelineId) {
@@ -335,11 +362,13 @@ async function runAnalysisJob(
     throw new Error("No context snapshot available for analysis");
   }
 
+  const jobLanguage = normalizeQueueLanguage(payload.language);
   const existing = await loadAnalysisRun(
     context,
     job.patientId,
     guidelineId,
     snapshot.inputHash,
+    jobLanguage,
   );
   if (existing && !payload.force) {
     logger.info("Returning cached guideline analysis", {
@@ -350,20 +379,106 @@ async function runAnalysisJob(
 
   const startedAt = Date.now();
   const client = createGeminiClient(context);
-  const analysis = await performGuidelineAnalysis(
+  let analysis = await performGuidelineAnalysis(
     client,
     snapshot.summary,
     guidelineId,
     guidelineContent,
     logger,
-    payload.language,
+    jobLanguage,
   );
+  const guardrailText = [
+    analysis.executiveSummary ?? "",
+    analysis.diagnosis?.oneLineSummary ?? "",
+  ]
+    .map((value) => value.trim())
+    .filter(Boolean)
+    .join("\n\n");
+  const guardrail = shouldApplyLanguageGuardrail(guardrailText, jobLanguage);
+  if (guardrail.apply) {
+    logger.warn(
+      "Guideline analysis language mismatch detected; retrying once",
+      {
+        expectedLanguage: jobLanguage,
+        reason: guardrail.reason,
+      },
+    );
+    metrics.record("language.guardrail.triggered", {
+      dims: {
+        worker: "guideline",
+        artifact: "analysis",
+        expectedLanguage: jobLanguage,
+        reason: guardrail.reason,
+        action: "retry",
+      },
+      traceId: payload.traceId,
+      requestId: context.requestId,
+    });
+
+    const retryStartedAt = Date.now();
+    const retried = await performGuidelineAnalysis(
+      client,
+      snapshot.summary,
+      guidelineId,
+      guidelineContent,
+      logger,
+      jobLanguage,
+      { strictLanguage: true },
+    );
+
+    const retriedText = [
+      retried.executiveSummary ?? "",
+      retried.diagnosis?.oneLineSummary ?? "",
+    ]
+      .map((value) => value.trim())
+      .filter(Boolean)
+      .join("\n\n");
+    const retryGuardrail = shouldApplyLanguageGuardrail(
+      retriedText,
+      jobLanguage,
+    );
+
+    if (!retryGuardrail.apply) {
+      analysis = retried;
+      metrics.record("language.guardrail.corrected", {
+        dims: {
+          worker: "guideline",
+          artifact: "analysis",
+          expectedLanguage: jobLanguage,
+          action: "retry",
+        },
+        values: {
+          durationMs: Date.now() - retryStartedAt,
+        },
+        traceId: payload.traceId,
+        requestId: context.requestId,
+      });
+    } else {
+      metrics.record("language.guardrail.failed", {
+        dims: {
+          worker: "guideline",
+          artifact: "analysis",
+          expectedLanguage: jobLanguage,
+          action: "retry",
+        },
+        traceId: payload.traceId,
+        requestId: context.requestId,
+        error: `retry_still_mismatched:${retryGuardrail.reason}`,
+      });
+      logger.warn("Guideline guardrail retry still mismatched", {
+        expectedLanguage: jobLanguage,
+        reason: retryGuardrail.reason,
+      });
+    }
+  }
+
   const stored = await upsertAnalysisRun(
     context,
     {
       patientId: job.patientId,
       guidelineId,
       snapshot,
+      language: jobLanguage,
       payload: analysis,
       latencyMs: Date.now() - startedAt,
     },
@@ -575,12 +690,14 @@ export default {
 
 async function handleRecommendGuidelines(context: GuidelineRouteContext) {
   ensureAuthorized(context);
-  const { patientId, limit } = await parseJsonBody<{
+  const { patientId, limit, language } = await parseJsonBody<{
     patientId: string;
     limit?: number;
+    language?: string;
   }>(context.request, {
     patientId: "string",
     limit: "number?",
+    language: "string?",
   });
 
   const snapshot = await loadLatestSnapshot(context, patientId);
@@ -597,6 +714,7 @@ async function handleRecommendGuidelines(context: GuidelineRouteContext) {
     snapshot.summary,
     limit ?? DEFAULT_RECOMMENDATION_LIMIT,
     context.logger,
+    language,
   );
 
   return jsonResponse({
@@ -608,14 +726,16 @@ async function handleRecommendGuidelines(context: GuidelineRouteContext) {
 
 async function handleAnalyzeGuideline(context: GuidelineRouteContext) {
   ensureAuthorized(context);
-  const { patientId, guidelineId, force } = await parseJsonBody<{
+  const { patientId, guidelineId, force, language } = await parseJsonBody<{
     patientId: string;
     guidelineId: string;
     force?: boolean;
+    language?: string;
   }>(context.request, {
     patientId: "string",
     guidelineId: "string",
     force: "boolean?",
+    language: "string?",
   });
 
   const guidelineContent = resolveGuidelineContent(guidelineId);
@@ -634,11 +754,14 @@ async function handleAnalyzeGuideline(context: GuidelineRouteContext) {
     });
   }
 
+  const resolvedLanguage = normalizeQueueLanguage(language);
+
   const existing = await loadAnalysisRun(
     context,
     patientId,
     guidelineId,
     snapshot.inputHash,
+    resolvedLanguage,
   );
   if (existing && !force) {
     return jsonResponse({
@@ -660,6 +783,7 @@ async function handleAnalyzeGuideline(context: GuidelineRouteContext) {
     guidelineId,
     guidelineContent,
     logger,
+    resolvedLanguage,
   );
   const latencyMs = Date.now() - startedAt;
 
@@ -669,6 +793,7 @@ async function handleAnalyzeGuideline(context: GuidelineRouteContext) {
       patientId,
       guidelineId,
       snapshot,
+      language: resolvedLanguage,
       payload: analysis,
       latencyMs,
     },
@@ -693,12 +818,14 @@ async function handleGetGuidelineAnalysis(context: GuidelineRouteContext) {
     });
   }
   const contextHash = url.searchParams.get("contextHash") ?? undefined;
+  const language = url.searchParams.get("language") ?? undefined;
 
   const run = await loadAnalysisRun(
     context,
     patientId,
     guidelineId,
     contextHash,
+    language,
   );
   if (!run) {
     throw new HttpError(404, "Guideline analysis not found", {
@@ -825,8 +952,10 @@ async function loadLatestRecommendationJob(
   context: GuidelineRouteContext,
   patientId: string,
   contextHash: string,
+  language?: string,
 ): Promise<(GuidelineJobRow & { result: unknown | null }) | null> {
   const db = getWorkerDb(context.env);
+  const resolvedLanguage = normalizeQueueLanguage(language);
   const records = await db
     .select()
     .from(guidelineJobs)
@@ -835,6 +964,7 @@ async function loadLatestRecommendationJob(
         eq(guidelineJobs.patientId, patientId),
         eq(guidelineJobs.contextHash, contextHash),
         eq(guidelineJobs.type, "recommendation"),
+        eq(guidelineJobs.language, resolvedLanguage),
         eq(guidelineJobs.status, "completed"),
       ),
     )
@@ -864,6 +994,7 @@ async function createGuidelineJob(
         limit: number;
         snapshot?: SnapshotRecord;
         language?: string;
+        languageContext?: LanguageContext;
       }
     | {
         type: "analysis";
@@ -871,6 +1002,7 @@ async function createGuidelineJob(
         guidelineId: string;
         force?: boolean;
         language?: string;
+        languageContext?: LanguageContext;
       },
 ) {
   const db = getWorkerDb(context.env);
@@ -892,17 +1024,21 @@ async function createGuidelineJob(
   }
   const jobId = crypto.randomUUID();
   const now = new Date();
-  const payload = {
+  const language = normalizeQueueLanguage(input.language);
+  const payload: Record<string, unknown> = {
     force: "force" in input ? (input.force ?? false) : undefined,
     limit: input.type === "recommendation" ? input.limit : undefined,
   };
+  if (input.languageContext) {
+    payload.languageContext = input.languageContext;
+  }
   await db.insert(guidelineJobs).values({
     id: jobId,
     type: input.type,
     patientId: input.patientId,
     guidelineId: "guidelineId" in input ? input.guidelineId : null,
     contextHash: snapshot.inputHash,
-    language: input.language ?? "en",
+    language,
     status: "queued",
     attempts: 0,
     maxAttempts: 5,
@@ -919,7 +1055,10 @@ async function createGuidelineJob(
     contextHash: snapshot.inputHash,
     limit: input.type === "recommendation" ? input.limit : undefined,
     force: "force" in input ? input.force : undefined,
-    language: input.language,
+    language,
+    metadata: input.languageContext
+      ? { languageContext: input.languageContext }
+      : undefined,
   });
   await queue.send(message);
   return { id: jobId, contextHash: snapshot.inputHash };
@@ -941,11 +1080,18 @@ async function createGuidelineRecommendations(
   summary: string,
   limit: number,
   logger: ReturnType<GuidelineRouteContext["logger"]["child"]>,
+  language?: string,
 ): Promise<GuidelineRecommendation[]> {
   const boundedLimit = Math.max(1, Math.min(limit, 5)); // Max 5 recommendations
   const guidelineNames = Object.keys(nccnGuidelines);
+  const resolvedLanguage = normalizeQueueLanguage(language);
+  const languageName = getLanguageName(resolvedLanguage);
+  const languageInstruction =
+    resolvedLanguage !== "en"
+      ? `\n# LANGUAGE REQUIREMENT\nWrite the \`rationale\` values in ${languageName}. Do NOT translate \`guidelineId\` values (they must be exact matches from the provided list). Keep medical terminology (diagnoses, biomarkers, drug names) in English for accuracy.\n`
+      : "";
 
-  const prompt = `You are an oncology AI assistant. Based on the patient summary below, identify the top ${boundedLimit} most relevant NCCN clinical guidelines.
+  const prompt = `${languageInstruction}You are an oncology AI assistant. Based on the patient summary below, identify the top ${boundedLimit} most relevant NCCN clinical guidelines.
 
 Patient Summary:
 ${summary}
@@ -1068,6 +1214,7 @@ function serializeAnalysis(row: GuidelineAnalysisRow) {
     guidelineId: row.guidelineId,
     contextHash: row.contextHash,
     snapshotId: row.snapshotId,
+    language: row.language,
     summary: row.summary,
     sections: safeParseJson(row.sections) ?? {},
     analysis: safeParseJson(row.analysis) ?? null,
@@ -1095,15 +1242,43 @@ function toIsoString(value: Date | null) {
 }
 async function handleScheduleRecommendationJob(context: GuidelineRouteContext) {
   ensureAuthorized(context);
-  const { patientId, limit, language } = await parseJsonBody<{
+  const {
+    patientId,
+    limit,
+    language,
+    languageRequest,
+    languageRequestSource,
+    languageStoredPreference,
+    languageEffectiveSource,
+  } = await parseJsonBody<{
     patientId: string;
     limit?: number;
     language?: string;
+    languageRequest?: string;
+    languageRequestSource?: string;
+    languageStoredPreference?: string;
+    languageEffectiveSource?: string;
   }>(context.request, {
     patientId: "string",
     limit: "number?",
     language: "string?",
+    languageRequest: "string?",
+    languageRequestSource: "string?",
+    languageStoredPreference: "string?",
+    languageEffectiveSource: "string?",
   });
+  const languageContext =
+    languageRequest ||
+    languageRequestSource ||
+    languageStoredPreference ||
+    languageEffectiveSource
+      ? ({
+          languageRequest: languageRequest ?? null,
+          languageRequestSource: languageRequestSource ?? null,
+          languageStoredPreference: languageStoredPreference ?? null,
+          languageEffectiveSource: languageEffectiveSource ?? null,
+        } satisfies LanguageContext)
+      : undefined;
   const snapshot = await loadLatestSnapshot(context, patientId);
   if (!snapshot) {
     throw new HttpError(400, "No context snapshot available for patient", {
@@ -1115,6 +1290,7 @@ async function handleScheduleRecommendationJob(context: GuidelineRouteContext) {
     context,
     patientId,
     snapshot.inputHash,
+    language,
   );
   if (existing?.result) {
     return jsonResponse({
@@ -1131,6 +1307,7 @@ async function handleScheduleRecommendationJob(context: GuidelineRouteContext) {
     limit: limit ?? DEFAULT_RECOMMENDATION_LIMIT,
     snapshot,
     language,
+    languageContext,
   });
   return jsonResponse({
     jobId: job.id,
@@ -1142,17 +1319,46 @@ async function handleScheduleRecommendationJob(context: GuidelineRouteContext) {
 
 async function handleScheduleAnalysisJob(context: GuidelineRouteContext) {
   ensureAuthorized(context);
-  const { patientId, guidelineId, force, language } = await parseJsonBody<{
+  const {
+    patientId,
+    guidelineId,
+    force,
+    language,
+    languageRequest,
+    languageRequestSource,
+    languageStoredPreference,
+    languageEffectiveSource,
+  } = await parseJsonBody<{
     patientId: string;
     guidelineId: string;
     force?: boolean;
     language?: string;
+    languageRequest?: string;
+    languageRequestSource?: string;
+    languageStoredPreference?: string;
+    languageEffectiveSource?: string;
   }>(context.request, {
     patientId: "string",
     guidelineId: "string",
     force: "boolean?",
     language: "string?",
+    languageRequest: "string?",
+    languageRequestSource: "string?",
+    languageStoredPreference: "string?",
+    languageEffectiveSource: "string?",
   });
+  const languageContext =
+    languageRequest ||
+    languageRequestSource ||
+    languageStoredPreference ||
+    languageEffectiveSource
+      ? ({
+          languageRequest: languageRequest ?? null,
+          languageRequestSource: languageRequestSource ?? null,
+          languageStoredPreference: languageStoredPreference ?? null,
+          languageEffectiveSource: languageEffectiveSource ?? null,
+        } satisfies LanguageContext)
+      : undefined;
   if (!resolveGuidelineContent(guidelineId)) {
     throw new HttpError(400, "Unknown guideline identifier", {
       code: "guideline_unknown",
@@ -1165,6 +1371,7 @@ async function handleScheduleAnalysisJob(context: GuidelineRouteContext) {
     guidelineId,
     force: !!force,
     language,
+    languageContext,
   });
   return jsonResponse({
     jobId: job.id,

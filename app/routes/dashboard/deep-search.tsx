@@ -46,8 +46,9 @@ import {
   DEEP_SEARCH_NEW_SEARCH_QUERY_VALUE,
 } from "~/lib/constants/deep-search";
 import { isPatientRole } from "~/lib/constants/roles";
-import { DEFAULT_LANGUAGE, isLanguageCode } from "~/lib/i18n/config";
 import { useI18n, useTranslations } from "~/lib/i18n/context";
+import { resolveEffectiveAiLanguageResolution } from "~/lib/i18n/effective-language.server";
+import { recordAiLanguageResolution } from "~/lib/i18n/language-observability.server";
 import {
   type DeepSearchReportSummary,
   type DeepSearchReportView,
@@ -255,11 +256,17 @@ export async function action({
   const env = context.cloudflare.env;
   const formData = await request.formData();
   const intent = formData.get("intent");
-  const languageInput = formData.get("language");
-  const resolvedLanguage =
-    typeof languageInput === "string" && isLanguageCode(languageInput)
-      ? languageInput
-      : DEFAULT_LANGUAGE;
+  const languageResolution = await resolveEffectiveAiLanguageResolution({
+    request,
+    user,
+  });
+  recordAiLanguageResolution({
+    env,
+    feature: "deep-search",
+    userRole: user.role,
+    resolution: languageResolution,
+  });
+  const resolvedLanguage = languageResolution.language;
   logRouteEvent("info", "Processing deep search action", {
     patientId: user.id,
     intent: typeof intent === "string" ? intent : null,

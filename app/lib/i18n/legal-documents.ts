@@ -12,21 +12,21 @@ export const legalDocuments = {
         {
           heading: "Acceptance of Terms",
           content: [
-            "By accessing or using Polaris, you agree to these Terms of Service and our Privacy Policy. Polaris is a healthcare care-coordination and health-record management platform intended to help patients and their authorized caregivers organize information and collaborate with clinical and support teams. If you do not agree, do not use the Service.",
+            "By accessing or using Polaris, you agree to be bound by these Terms of Service and our Privacy Policy. Polaris is a healthcare care-coordination and health-record management platform intended to help patients and their authorized caregivers organize information and collaborate with clinical and support teams. If you do not agree to these terms, you are strictly prohibited from using the Service.",
           ],
         },
         {
           heading: "Eligibility & Local Law Compliance",
           content: [
-            "You must be at least 18 years old (or the age of majority where you live) to create an account. If you are a minor, a parent or legal guardian must create and supervise the account.",
+            "By creating an account, you represent and warrant that you are at least 18 years of age (or the age of majority in your jurisdiction). If you are a minor, a parent or legal guardian must create and supervise the account.",
             "You may use Polaris only in jurisdictions where it is lawful to do so and in compliance with all applicable local laws and regulations, including those relating to health information privacy and data export.",
           ],
         },
         {
           heading: "Use of Services",
           content: [
-            "You agree to use Polaris only for lawful purposes and in accordance with these terms. Do not upload or share health information about another person unless you have their explicit authorization. You are responsible for protecting the privacy of Protected Health Information (PHI) and respecting the rights of your care team members.",
-            "The platform uses advanced technologies, including Google Gemini AI, to process documents and surface insights. AI-generated content is provided for informational purposes only, may be incomplete or inaccurate, and must be reviewed and verified by you and your healthcare professionals.",
+            "You agree to use Polaris solely for lawful purposes and in strict accordance with these terms. Do not upload or share health information about another person unless you have their explicit authorization. You are responsible for protecting the privacy of Protected Health Information (PHI) and respecting the rights of your care team members.",
+            "The platform uses advanced technologies, including Google Gemini AI, to process documents and surface insights. AI-generated content is provided strictly for informational purposes, may be incomplete or inaccurate, and must be reviewed and verified by you and your healthcare professionals.",
             "You must not misuse the Service, including by attempting to access data you are not authorized to see, interfering with the platform, or reverse engineering or scraping the software, except as permitted by law.",
           ],
         },
@@ -54,7 +54,7 @@ export const legalDocuments = {
         {
           heading: "Data Ownership & License",
           content: [
-            "You retain full ownership of the medical documents and personal health information you upload to Polaris. By uploading content, you grant us a limited, non-exclusive license to host, process, encrypt, and display this information solely for the purpose of providing the Polaris services to you and your designated care team.",
+            "You retain full ownership of the medical documents and personal health information you upload to Polaris. By uploading content, you grant us a limited, non-exclusive, worldwide license to host, process, encrypt, and display this information solely for the purpose of providing the Polaris services to you and your designated care team.",
           ],
         },
         {
@@ -74,8 +74,8 @@ export const legalDocuments = {
         {
           heading: "Disclaimers & Limitation of Liability",
           content: [
-            'Polaris is provided on an "as is" and "as available" basis. To the maximum extent permitted by applicable law, we disclaim all warranties, express or implied, including warranties of merchantability, fitness for a particular purpose, and non-infringement.',
-            "To the maximum extent permitted by applicable law, Polaris and its affiliates will not be liable for any indirect, incidental, special, consequential, or punitive damages, or for loss of data, profits, or revenues. Our total liability for any claim relating to the Service will not exceed the amounts you paid to Polaris in the 12 months preceding the event giving rise to the claim, unless a higher liability is required by law.",
+            'POLARIS IS PROVIDED ON AN "AS IS" AND "AS AVAILABLE" BASIS. TO THE MAXIMUM EXTENT PERMITTED BY APPLICABLE LAW, WE DISCLAIM ALL WARRANTIES, EXPRESS OR IMPLIED, INCLUDING WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE, AND NON-INFRINGEMENT.',
+            "TO THE MAXIMUM EXTENT PERMITTED BY APPLICABLE LAW, POLARIS AND ITS AFFILIATES WILL NOT BE LIABLE FOR ANY INDIRECT, INCIDENTAL, SPECIAL, CONSEQUENTIAL, OR PUNITIVE DAMAGES, OR FOR LOSS OF DATA, PROFITS, OR REVENUES. OUR TOTAL LIABILITY FOR ANY CLAIM RELATING TO THE SERVICE WILL NOT EXCEED THE AMOUNTS YOU PAID TO POLARIS IN THE 12 MONTHS PRECEDING THE EVENT GIVING RISE TO THE CLAIM, UNLESS A HIGHER LIABILITY IS REQUIRED BY LAW.",
           ],
         },
         {
@@ -229,41 +229,41 @@ export const legalDocuments = {
     terms: {
       title: "Términos del Servicio",
       description:
-        "Estos términos regulan tu acceso y uso de la plataforma Polaris, incluida nuestra aplicación web, interfaces móviles y servicios impulsados por IA.",
+        "Estos términos regulan su acceso y uso de la plataforma Polaris, incluida nuestra aplicación web, interfaces móviles y servicios impulsados por IA.",
       sections: [
         {
           heading: "Aceptación de los Términos",
           content: [
-            "Al acceder o usar Polaris, aceptas estos Términos del Servicio y nuestra Política de Privacidad. Polaris es una plataforma de coordinación de la atención y gestión de historiales de salud destinada a ayudar a pacientes y a sus cuidadores autorizados a organizar información y colaborar con equipos clínicos y de apoyo. Si no aceptas, no uses el Servicio.",
+            "Al acceder o usar Polaris, usted acepta estos Términos del Servicio y nuestra Política de Privacidad. Polaris es una plataforma de coordinación de la atención y gestión de historiales de salud destinada a ayudar a pacientes y a sus cuidadores autorizados a organizar información y colaborar con equipos clínicos y de apoyo. Si no acepta, no use el Servicio.",
           ],
         },
         {
           heading: "Elegibilidad y cumplimiento de leyes locales",
           content: [
-            "Debes tener al menos 18 años (o la mayoría de edad donde vivas) para crear una cuenta. Si eres menor, un padre, madre o tutor legal debe crear y supervisar la cuenta.",
-            "Solo puedes usar Polaris en jurisdicciones donde sea legal hacerlo y en cumplimiento de todas las leyes y regulaciones locales aplicables, incluidas las relacionadas con la privacidad de la información de salud y la exportación de datos.",
+            "Debe tener al menos 18 años (o la mayoría de edad donde viva) para crear una cuenta. Si es menor, un padre, madre o tutor legal debe crear y supervisar la cuenta.",
+            "Solo puede usar Polaris en jurisdicciones donde sea legal hacerlo y en cumplimiento de todas las leyes y regulaciones locales aplicables, incluidas las relacionadas con la privacidad de la información de salud y la exportación de datos.",
           ],
         },
         {
           heading: "Uso de los Servicios",
           content: [
-            "Te comprometes a usar Polaris solo para fines legales y de acuerdo con estos términos. No subas ni compartas información de salud de otra persona salvo que cuentes con su autorización explícita. Eres responsable de proteger la privacidad de la Información de Salud Protegida (PHI) y de respetar los derechos de los miembros de tu equipo de atención.",
-            "La plataforma utiliza tecnologías avanzadas, incluido Google Gemini AI, para procesar documentos y generar información. El contenido generado por IA se ofrece solo con fines informativos, puede ser incompleto o inexacto y debe ser revisado y verificado por ti y tus profesionales de la salud.",
-            "No debes hacer un uso indebido del Servicio, por ejemplo intentar acceder a datos para los que no estás autorizado, interferir con la plataforma o realizar ingeniería inversa o extracción automatizada del software, salvo que la ley lo permita.",
+            "Se compromete a usar Polaris solo para fines legales y de acuerdo con estos términos. No suba ni comparta información de salud de otra persona salvo que cuente con su autorización explícita. Es responsable de proteger la privacidad de la Información de Salud Protegida (PHI) y de respetar los derechos de los miembros de su equipo de atención.",
+            "La plataforma utiliza tecnologías avanzadas, incluido Google Gemini AI, para procesar documentos y generar información. El contenido generado por IA se ofrece solo con fines informativos, puede ser incompleto o inexacto y debe ser revisado y verificado por usted y sus profesionales de la salud.",
+            "No debe hacer un uso indebido del Servicio, por ejemplo intentar acceder a datos para los que no está autorizado, interferir con la plataforma o realizar ingeniería inversa o extracción automatizada del software, salvo que la ley lo permita.",
           ],
         },
         {
           heading: "Cuentas de Usuario y Seguridad",
           content: [
-            "Eres responsable de mantener la confidencialidad de tus credenciales y de todas las actividades que ocurran en tu cuenta. Empleamos estrictas medidas de seguridad, incluida la autenticación explícita basada en encabezados y el cifrado, para proteger tu cuenta.",
-            "Debes notificar inmediatamente al soporte de Polaris cualquier uso no autorizado o sospecha de violación de seguridad. Nos reservamos el derecho de suspender cuentas que muestren actividad sospechosa o violen nuestras políticas de seguridad.",
+            "Es responsable de mantener la confidencialidad de sus credenciales y de todas las actividades que ocurran en su cuenta. Empleamos estrictas medidas de seguridad, incluida la autenticación explícita basada en encabezados y el cifrado, para proteger su cuenta.",
+            "Debe notificar inmediatamente al soporte de Polaris cualquier uso no autorizado o sospecha de violación de seguridad. Nos reservamos el derecho de suspender cuentas que muestren actividad sospechosa o violen nuestras políticas de seguridad.",
           ],
         },
         {
           heading: "Colaboración con el Equipo de Apoyo",
           content: [
-            "Polaris te permite invitar a familiares, amigos o profesionales a tu «Equipo de Apoyo». Controlas los permisos específicos que recibe cada miembro, como acceso a documentos, biomarcadores o mensajería.",
-            "Todas las acciones realizadas por los miembros del Equipo de Apoyo en el Espacio de Trabajo de Apoyo se registran en un registro de auditoría inmutable para fines de cumplimiento y seguridad. Eres responsable de gestionar quién puede acceder a tus datos de salud.",
+            "Polaris le permite invitar a familiares, amigos o profesionales a su «Equipo de Apoyo». Controla los permisos específicos que recibe cada miembro, como acceso a documentos, biomarcadores o mensajería.",
+            "Todas las acciones realizadas por los miembros del Equipo de Apoyo en el Espacio de Trabajo de Apoyo se registran en un registro de auditoría inmutable para fines de cumplimiento y seguridad. Es responsable de gestionar quién puede acceder a sus datos de salud.",
           ],
         },
         {
@@ -276,21 +276,21 @@ export const legalDocuments = {
         {
           heading: "Propiedad de los Datos y Licencia",
           content: [
-            "Conservas la propiedad completa de los documentos médicos y la información de salud personal que subes a Polaris. Al cargar contenido, nos concedes una licencia limitada y no exclusiva para alojar, procesar, cifrar y mostrar esta información únicamente con el fin de brindarte los servicios de Polaris a ti y a tu equipo de atención designado.",
+            "Conserva la propiedad completa de los documentos médicos y la información de salud personal que sube a Polaris. Al cargar contenido, nos concede una licencia limitada y no exclusiva para alojar, procesar, cifrar y mostrar esta información únicamente con el fin de brindarle los servicios de Polaris a usted y a su equipo de atención designado.",
           ],
         },
         {
           heading: "Disponibilidad del Servicio y Cambios",
           content: [
             "Nuestra plataforma está construida sobre una arquitectura distribuida en el perímetro (Cloudflare Workers) diseñada para alta disponibilidad. Sin embargo, no garantizamos un funcionamiento ininterrumpido o sin errores, y el servicio puede interrumpirse temporalmente por mantenimiento, actualizaciones o factores fuera de nuestro control.",
-            "Podemos modificar, suspender o discontinuar partes del Servicio, o actualizar estos términos, de vez en cuando. Si un cambio afecta de forma material tus derechos, proporcionaremos un aviso razonable según lo exija la ley.",
+            "Podemos modificar, suspender o discontinuar partes del Servicio, o actualizar estos términos, de vez en cuando. Si un cambio afecta de forma material sus derechos, proporcionaremos un aviso razonable según lo exija la ley.",
           ],
         },
         {
           heading: "Terminación",
           content: [
-            "Podemos suspender o terminar tu acceso a Polaris en cualquier momento por violación de estos términos, uso indebido de la plataforma o requisitos legales. Puedes cerrar tu cuenta en cualquier momento desde la configuración.",
-            "Tras la terminación, tu acceso cesará. Conservaremos y eliminaremos los datos de acuerdo con nuestra Política de Privacidad y la ley aplicable.",
+            "Podemos suspender o terminar su acceso a Polaris en cualquier momento por violación de estos términos, uso indebido de la plataforma o requisitos legales. Puede cerrar su cuenta en cualquier momento desde la configuración.",
+            "Tras la terminación, su acceso cesará. Conservaremos y eliminaremos los datos de acuerdo con nuestra Política de Privacidad y la ley aplicable.",
           ],
         },
         {
@@ -298,7 +298,7 @@ export const legalDocuments = {
             "Exenciones de responsabilidad y limitación de responsabilidad",
           content: [
             "Polaris se proporciona «tal cual» y «según disponibilidad». En la máxima medida permitida por la ley aplicable, rechazamos todas las garantías, expresas o implícitas, incluidas las garantías de comerciabilidad, idoneidad para un propósito particular y no infracción.",
-            "En la máxima medida permitida por la ley aplicable, Polaris y sus afiliados no serán responsables de daños indirectos, incidentales, especiales, consecuentes o punitivos, ni de pérdida de datos, ganancias o ingresos. Nuestra responsabilidad total por cualquier reclamación relacionada con el Servicio no excederá las cantidades que nos hayas pagado en los 12 meses anteriores al hecho que dio lugar a la reclamación, salvo que la ley exija una responsabilidad mayor.",
+            "En la máxima medida permitida por la ley aplicable, Polaris y sus afiliados no serán responsables de daños indirectos, incidentales, especiales, consecuentes o punitivos, ni de pérdida de datos, ganancias o ingresos. Nuestra responsabilidad total por cualquier reclamación relacionada con el Servicio no excederá las cantidades que nos haya pagado en los 12 meses anteriores al hecho que dio lugar a la reclamación, salvo que la ley exija una responsabilidad mayor.",
           ],
         },
         {
@@ -452,41 +452,41 @@ export const legalDocuments = {
     terms: {
       title: "服务条款",
       description:
-        "这些条款约束你对 Polaris 平台的访问和使用，包括我们的 Web 应用、移动界面以及由 AI 驱动的服务。",
+        "这些条款约束您对 Polaris 平台的访问和使用，包括我们的 Web 应用、移动界面以及由 AI 驱动的服务。",
       sections: [
         {
           heading: "条款接受",
           content: [
-            "访问或使用 Polaris 即表示你同意本服务条款及我们的隐私政策。Polaris 是一款用于协调护理和管理健康记录的平台，旨在帮助患者及其经授权的照护者整理信息并与临床及支持团队协作。如你不同意，请勿使用本服务。",
+            "访问或使用 Polaris 即表示您同意本服务条款及我们的隐私政策。Polaris 是一款用于协调护理和管理健康记录的平台，旨在帮助患者及其经授权的照护者整理信息并与临床及支持团队协作。如您不同意，请勿使用本服务。",
           ],
         },
         {
           heading: "资格与遵守当地法律",
           content: [
-            "你必须年满 18 周岁（或你所在地的法定成年年龄）才能创建账户。如为未成年人，须由父母或法定监护人创建并监督账户使用。",
-            "你只能在法律允许的地区使用 Polaris，并须遵守所有适用的当地法律和法规，包括与健康信息隐私和数据跨境/出口相关的规定。",
+            "您必须年满 18 周岁（或您所在地的法定成年年龄）才能创建账户。如为未成年人，须由父母或法定监护人创建并监督账户使用。",
+            "您只能在法律允许的地区使用 Polaris，并须遵守所有适用的当地法律和法规，包括与健康信息隐私和数据跨境/出口相关的规定。",
           ],
         },
         {
           heading: "服务使用",
           content: [
-            "你同意仅出于合法目的并依照本条款使用 Polaris。除非获得对方明确授权，否则不得上传或分享他人的健康信息。你有责任保护受保护健康信息 (PHI) 的隐私，并尊重护理团队成员的权利。",
-            "平台使用包括 Google Gemini AI 在内的先进技术来处理文档并提供洞察。AI 生成的内容仅供参考，可能不完整或存在错误，必须由你及你的医疗专业人员审阅和核实。",
-            "你不得滥用本服务，例如试图访问未获授权的数据、干扰平台运行，或对软件进行反向工程或自动化抓取（法律允许的除外）。",
+            "您同意仅出于合法目的并依照本条款使用 Polaris。除非获得对方明确授权，否则不得上传或分享他人的健康信息。您有责任保护受保护健康信息 (PHI) 的隐私，并尊重护理团队成员的权利。",
+            "平台使用包括 Google Gemini AI 在内的先进技术来处理文档并提供洞察。AI 生成的内容仅供参考，可能不完整或存在错误，必须由您及您的医疗专业人员审阅和核实。",
+            "您不得滥用本服务，例如试图访问未获授权的数据、干扰平台运行，或对软件进行反向工程或自动化抓取（法律允许的除外）。",
           ],
         },
         {
           heading: "用户账户与安全",
           content: [
-            "你有责任保管账户凭证，并对账户下发生的所有活动负责。我们采用严格的安全措施，包括显式的基于请求头的身份验证和加密，以保护你的账户。",
-            "如发现未经授权的使用或疑似安全漏洞，你必须立即通知 Polaris 支持。我们保留暂停存在可疑活动或违反安全策略账户的权利。",
+            "您有责任保管账户凭证，并对账户下发生的所有活动负责。我们采用严格的安全措施，包括显式的基于请求头的身份验证和加密，以保护您的账户。",
+            "如发现未经授权的使用或疑似安全漏洞，您必须立即通知 Polaris 支持。我们保留暂停存在可疑活动或违反安全策略账户的权利。",
           ],
         },
         {
           heading: "支持团队协作",
           content: [
-            "Polaris 允许你邀请家人、朋友或专业人士加入你的“支持团队”。你可以为每位成员分配特定权限，例如访问文档、生物标记或消息功能。",
-            "支持团队成员在支持工作区内的所有操作都会记录在不可篡改的审计日志中，以满足合规和安全监控需求。你负责管理谁可以访问你的健康数据。",
+            "Polaris 允许您邀请家人、朋友或专业人士加入您的“支持团队”。您可以为每位成员分配特定权限，例如访问文档、生物标记或消息功能。",
+            "支持团队成员在支持工作区内的所有操作都会记录在不可篡改的审计日志中，以满足合规和安全监控需求。您负责管理谁可以访问您的健康数据。",
           ],
         },
         {
@@ -499,28 +499,28 @@ export const legalDocuments = {
         {
           heading: "数据所有权与许可",
           content: [
-            "你保留上传至 Polaris 的医疗文件和个人健康信息的全部所有权。上传内容即表示你授予我们有限的、非排他性的许可，仅用于为你及指定的护理团队提供 Polaris 服务，以托管、处理、加密和展示这些信息。",
+            "您保留上传至 Polaris 的医疗文件和个人健康信息的全部所有权。上传内容即表示您授予我们有限的、非排他性的许可，仅用于为您及指定的护理团队提供 Polaris 服务，以托管、处理、加密和展示这些信息。",
           ],
         },
         {
           heading: "服务可用性与变更",
           content: [
             "我们的平台构建在分布式边缘架构（Cloudflare Workers）之上，以实现高可用性。但我们不保证服务持续不中断或无错误，服务可能因维护、更新或不可控因素而临时中断。",
-            "我们可能不时修改、暂停或停止部分服务，或更新本条款。如变更对你的权利产生重大影响，我们将按法律要求提供合理通知。",
+            "我们可能不时修改、暂停或停止部分服务，或更新本条款。如变更对您的权利产生重大影响，我们将按法律要求提供合理通知。",
           ],
         },
         {
           heading: "终止",
           content: [
-            "若你违反条款、滥用平台或因法律要求，我们可随时暂停或终止你对 Polaris 的访问。你可以随时在账户设置中关闭账户。",
-            "终止后，你将无法继续访问服务。我们将根据隐私政策及适用法律保留并删除相关数据。",
+            "若您违反条款、滥用平台或因法律要求，我们可随时暂停或终止您对 Polaris 的访问。您可以随时在账户设置中关闭账户。",
+            "终止后，您将无法继续访问服务。我们将根据隐私政策及适用法律保留并删除相关数据。",
           ],
         },
         {
           heading: "免责声明与责任限制",
           content: [
             "Polaris 按“现状”和“可用”基础提供。在适用法律允许的最大范围内，我们不提供任何明示或默示保证，包括适销性、特定用途适用性及不侵权保证。",
-            "在适用法律允许的最大范围内，Polaris 及其关联方不对任何间接、附带、特殊、后果性或惩罚性损害承担责任，也不对数据、利润或收入的损失负责。我们就本服务相关的任何索赔承担的总责任不超过你在索赔事件发生前 12 个月内向 Polaris 支付的金额，除非法律要求更高的责任。",
+            "在适用法律允许的最大范围内，Polaris 及其关联方不对任何间接、附带、特殊、后果性或惩罚性损害承担责任，也不对数据、利润或收入的损失负责。我们就本服务相关的任何索赔承担的总责任不超过您在索赔事件发生前 12 个月内向 Polaris 支付的金额，除非法律要求更高的责任。",
           ],
         },
         {
@@ -657,7 +657,7 @@ export const legalDocuments = {
         {
           heading: "紧急情况",
           content: [
-            "Polaris 并非为紧急情况设计，我们也不会监控平台以处理紧急医疗问题。如遇医疗紧急情况，请拨打当地紧急求助电话（例如美国的 911）或立即前往最近的急诊科。",
+            "Polaris 并非为紧急情况设计，我们也不会监控平台以处理紧急医疗问题。如遇医疗紧急情况，请拨打当地紧急求助电话（例如中国的 120 或美国的 911）或立即前往最近的急诊科。",
           ],
         },
         {
@@ -673,41 +673,41 @@ export const legalDocuments = {
     terms: {
       title: "服務條款",
       description:
-        "這些條款規範你對 Polaris 平台的存取與使用，包括我們的網頁應用程式、行動介面以及由 AI 驅動的服務。",
+        "這些條款規範您對 Polaris 平台的存取與使用，包括我們的網頁應用程式、行動介面以及由 AI 驅動的服務。",
       sections: [
         {
           heading: "同意條款",
           content: [
-            "存取或使用 Polaris 即表示你同意本服務條款及我們的隱私政策。Polaris 是一個用於協調照護與管理健康紀錄的平台，旨在協助患者及其經授權的照護者整理資訊並與臨床及支援團隊合作。如你不同意，請勿使用本服務。",
+            "存取或使用 Polaris 即表示您同意本服務條款及我們的隱私政策。Polaris 是一個用於協調照護與管理健康紀錄的平台，旨在協助患者及其經授權的照護者整理資訊並與臨床及支援團隊合作。如您不同意，請勿使用本服務。",
           ],
         },
         {
           heading: "資格與遵守當地法律",
           content: [
-            "你必須年滿 18 歲（或你所在地的法定成年年齡）才能建立帳戶。如為未成年人，須由父母或法定監護人建立並監督帳戶使用。",
-            "你只能在法律允許的司法管轄區使用 Polaris，並須遵守所有適用的當地法律與法規，包括與健康資訊隱私及資料跨境/出口相關的規定。",
+            "您必須年滿 18 歲（或您所在地的法定成年年齡）才能建立帳戶。如為未成年人，須由父母或法定監護人建立並監督帳戶使用。",
+            "您只能在法律允許的司法管轄區使用 Polaris，並須遵守所有適用的當地法律與法規，包括與健康資訊隱私及資料跨境/出口相關的規定。",
           ],
         },
         {
           heading: "服務使用",
           content: [
-            "你同意僅出於合法目的並依照本條款使用 Polaris。除非取得對方明確授權，不得上傳或分享他人的健康資訊。你有責任保護受保護健康資訊 (PHI) 的隱私，並尊重照護團隊成員的權利。",
-            "平台使用包括 Google Gemini AI 在內的先進技術來處理文件並提供洞察。AI 產生的內容僅供參考，可能不完整或有誤，必須由你及你的醫療專業人員審閱與核實。",
-            "你不得濫用本服務，例如嘗試存取未獲授權的資料、干擾平台運作，或對軟體進行逆向工程或自動化擷取（法律允許者除外）。",
+            "您同意僅出於合法目的並依照本條款使用 Polaris。除非取得對方明確授權，不得上傳或分享他人的健康資訊。您有責任保護受保護健康資訊 (PHI) 的隱私，並尊重照護團隊成員的權利。",
+            "平台使用包括 Google Gemini AI 在內的先進技術來處理文件並提供洞察。AI 產生的內容僅供參考，可能不完整或有誤，必須由您及您的醫療專業人員審閱與核實。",
+            "您不得濫用本服務，例如嘗試存取未獲授權的資料、干擾平台運作，或對軟體進行逆向工程或自動化擷取（法律允許者除外）。",
           ],
         },
         {
           heading: "使用者帳戶與安全",
           content: [
-            "你須對帳戶憑證保密，並對帳戶底下的所有活動負責。我們採取嚴格的安全措施，包括明確的標頭式驗證與加密，以保護你的帳戶。",
+            "您須對帳戶憑證保密，並對帳戶底下的所有活動負責。我們採取嚴格的安全措施，包括明確的標頭式驗證與加密，以保護您的帳戶。",
             "若發現未經授權的使用或疑似安全漏洞，必須立即通知 Polaris 支援。對於出現可疑活動或違反安全政策的帳戶，我們保留暫停的權利。",
           ],
         },
         {
           heading: "支援團隊協作",
           content: [
-            "Polaris 允許你邀請家人、朋友或專業人士加入你的「支援團隊」。你可以為每位成員設定特定權限，例如存取文件、生物標記或訊息功能。",
-            "支援團隊成員在支援工作區內的所有操作，皆會記錄於不可竄改的稽核日誌，以符合法規與安全監控。你負責管理誰能存取你的健康資料。",
+            "Polaris 允許您邀請家人、朋友或專業人士加入您的「支援團隊」。您可以為每位成員設定特定權限，例如存取文件、生物標記或訊息功能。",
+            "支援團隊成員在支援工作區內的所有操作，皆會記錄於不可竄改的稽核日誌，以符合法規與安全監控。您負責管理誰能存取您的健康資料。",
           ],
         },
         {
@@ -720,28 +720,28 @@ export const legalDocuments = {
         {
           heading: "資料所有權與授權",
           content: [
-            "你保有上傳至 Polaris 的醫療文件與個人健康資訊的全部所有權。上傳內容即代表你授予我們有限且非專屬的授權，只為向你與指定照護團隊提供 Polaris 服務而進行託管、處理、加密與展示。",
+            "您保有上傳至 Polaris 的醫療文件與個人健康資訊的全部所有權。上傳內容即代表您授予我們有限且非專屬的授權，只為向您與指定照護團隊提供 Polaris 服務而進行託管、處理、加密與展示。",
           ],
         },
         {
           heading: "服務可用性與變更",
           content: [
             "我們的平台建置於分散式邊緣架構（Cloudflare Workers）上，以實現高可用性。但我們不保證服務持續不中斷或無錯誤，服務可能因維護、更新或不可控因素而暫時中斷。",
-            "我們可能不時修改、暫停或停止部分服務，或更新本條款。如變更對你的權利造成重大影響，我們將依法律要求提供合理通知。",
+            "我們可能不時修改、暫停或停止部分服務，或更新本條款。如變更對您的權利造成重大影響，我們將依法律要求提供合理通知。",
           ],
         },
         {
           heading: "終止",
           content: [
-            "若你違反條款、濫用平台或因法律要求，我們可隨時暫停或終止你對 Polaris 的存取。你也可隨時在帳戶設定中關閉帳戶。",
-            "終止後，你將無法繼續存取服務。我們將依隱私政策及適用法律保留並刪除相關資料。",
+            "若您違反條款、濫用平台或因法律要求，我們可隨時暫停或終止您對 Polaris 的存取。您也可隨時在帳戶設定中關閉帳戶。",
+            "終止後，您將無法繼續存取服務。我們將依隱私政策及適用法律保留並刪除相關資料。",
           ],
         },
         {
           heading: "免責聲明與責任限制",
           content: [
             "Polaris 以「現狀」及「可用」方式提供。在適用法律允許的最大範圍內，我們不提供任何明示或默示保證，包括適銷性、特定用途適用性及不侵權保證。",
-            "在適用法律允許的最大範圍內，Polaris 及其關聯方不對任何間接、附帶、特殊、後果性或懲罰性損害承擔責任，也不對資料、利潤或收入的損失負責。我們就本服務相關的任何索賠承擔的總責任不超過你在索賠事件發生前 12 個月內向 Polaris 支付的金額，除非法律要求更高責任。",
+            "在適用法律允許的最大範圍內，Polaris 及其關聯方不對任何間接、附帶、特殊、後果性或懲罰性損害承擔責任，也不對資料、利潤或收入的損失負責。我們就本服務相關的任何索賠承擔的總責任不超過您在索賠事件發生前 12 個月內向 Polaris 支付的金額，除非法律要求更高責任。",
           ],
         },
         {
@@ -878,7 +878,7 @@ export const legalDocuments = {
         {
           heading: "緊急情況",
           content: [
-            "Polaris 並非為緊急情況設計，我們也不會監控平台以處理緊急醫療問題。如遇醫療緊急情況，請撥打當地緊急求助電話（例如美國的 911）或立即前往最近的急診。",
+            "Polaris 並非為緊急情況設計，我們也不會監控平台以處理緊急醫療問題。如遇醫療緊急情況，請撥打當地緊急求助電話（例如台灣的 119 或美國的 911）或立即前往最近的急診。",
           ],
         },
         {
@@ -1100,7 +1100,7 @@ export const legalDocuments = {
         {
           heading: "Situations d’urgence",
           content: [
-            "Polaris n’est pas conçu pour une utilisation en situation d’urgence et nous ne surveillons pas la plateforme pour des problèmes médicaux urgents. En cas d’urgence médicale, appelez votre numéro d’urgence local (par exemple, le 911 aux États‑Unis) ou rendez‑vous immédiatement au service d’urgences le plus proche.",
+            "Polaris n’est pas conçu pour une utilisation en situation d’urgence et nous ne surveillons pas la plateforme pour des problèmes médicaux urgents. En cas d’urgence médicale, appelez votre numéro d’urgence local (par exemple, le 15 ou le 112 en Europe, ou le 911 aux États‑Unis) ou rendez‑vous immédiatement au service d’urgences le plus proche.",
           ],
         },
         {
@@ -1116,41 +1116,41 @@ export const legalDocuments = {
     terms: {
       title: "Nutzungsbedingungen",
       description:
-        "Diese Bedingungen regeln deinen Zugriff auf die Polaris-Plattform und deren Nutzung, einschließlich unserer Webanwendung, mobiler Oberflächen und KI-gestützter Dienste.",
+        "Diese Bedingungen regeln Ihren Zugriff auf die Polaris-Plattform und deren Nutzung, einschließlich unserer Webanwendung, mobiler Oberflächen und KI-gestützter Dienste.",
       sections: [
         {
           heading: "Annahme der Bedingungen",
           content: [
-            "Durch den Zugriff auf oder die Nutzung von Polaris stimmst du diesen Nutzungsbedingungen sowie unserer Datenschutzrichtlinie zu. Polaris ist eine Plattform zur Versorgungskoordination und Verwaltung von Gesundheitsunterlagen, die Patienten und ihre autorisierten Betreuungspersonen dabei unterstützt, Informationen zu organisieren und mit klinischen sowie Support-Teams zusammenzuarbeiten. Wenn du nicht zustimmst, nutze den Service bitte nicht.",
+            "Durch den Zugriff auf oder die Nutzung von Polaris stimmen Sie diesen Nutzungsbedingungen sowie unserer Datenschutzrichtlinie zu. Polaris ist eine Plattform zur Versorgungskoordination und Verwaltung von Gesundheitsunterlagen, die Patienten und ihre autorisierten Betreuungspersonen dabei unterstützt, Informationen zu organisieren und mit klinischen sowie Support-Teams zusammenzuarbeiten. Wenn Sie nicht zustimmen, nutzen Sie den Service bitte nicht.",
           ],
         },
         {
           heading: "Teilnahmeberechtigung und Einhaltung lokaler Gesetze",
           content: [
-            "Du musst mindestens 18 Jahre alt sein (oder die Volljährigkeit in deinem Wohnsitzland erreicht haben), um ein Konto zu erstellen. Wenn du minderjährig bist, muss ein Elternteil oder gesetzlicher Vertreter das Konto erstellen und beaufsichtigen.",
-            "Du darfst Polaris nur in Rechtsordnungen nutzen, in denen dies rechtmäßig ist, und musst alle anwendbaren lokalen Gesetze und Vorschriften einhalten, insbesondere solche zum Schutz von Gesundheitsdaten und zum Datenexport.",
+            "Sie müssen mindestens 18 Jahre alt sein (oder die Volljährigkeit in Ihrem Wohnsitzland erreicht haben), um ein Konto zu erstellen. Wenn Sie minderjährig sind, muss ein Elternteil oder gesetzlicher Vertreter das Konto erstellen und beaufsichtigen.",
+            "Sie dürfen Polaris nur in Rechtsordnungen nutzen, in denen dies rechtmäßig ist, und müssen alle anwendbaren lokalen Gesetze und Vorschriften einhalten, insbesondere solche zum Schutz von Gesundheitsdaten und zum Datenexport.",
           ],
         },
         {
           heading: "Nutzung der Dienste",
           content: [
-            "Du verpflichtest dich, Polaris nur zu rechtmäßigen Zwecken und im Einklang mit diesen Bedingungen zu nutzen. Lade keine Gesundheitsinformationen über andere Personen hoch oder teile sie, sofern du keine ausdrückliche Genehmigung hast. Du bist dafür verantwortlich, die Privatsphäre geschützter Gesundheitsinformationen (PHI) zu wahren und die Rechte deines Betreuungsteams zu respektieren.",
-            "Die Plattform nutzt fortschrittliche Technologien, einschließlich Google Gemini AI, um Dokumente zu verarbeiten und Erkenntnisse bereitzustellen. KI‑generierte Inhalte dienen ausschließlich Informationszwecken, können unvollständig oder ungenau sein und müssen von dir und deinen medizinischen Fachkräften geprüft und verifiziert werden.",
-            "Du darfst den Service nicht missbrauchen, insbesondere nicht durch den Versuch, auf nicht autorisierte Daten zuzugreifen, die Plattform zu stören oder die Software zu reverse‑engineeren oder automatisiert auszulesen, außer soweit gesetzlich erlaubt.",
+            "Sie verpflichten sich, Polaris nur zu rechtmäßigen Zwecken und im Einklang mit diesen Bedingungen zu nutzen. Laden Sie keine Gesundheitsinformationen über andere Personen hoch oder teilen Sie sie, sofern Sie keine ausdrückliche Genehmigung haben. Sie sind dafür verantwortlich, die Privatsphäre geschützter Gesundheitsinformationen (PHI) zu wahren und die Rechte Ihres Betreuungsteams zu respektieren.",
+            "Die Plattform nutzt fortschrittliche Technologien, einschließlich Google Gemini AI, um Dokumente zu verarbeiten und Erkenntnisse bereitzustellen. KI‑generierte Inhalte dienen ausschließlich Informationszwecken, können unvollständig oder ungenau sein und müssen von Ihnen und Ihren medizinischen Fachkräften geprüft und verifiziert werden.",
+            "Sie dürfen den Service nicht missbrauchen, insbesondere nicht durch den Versuch, auf nicht autorisierte Daten zuzugreifen, die Plattform zu stören oder die Software zu reverse‑engineeren oder automatisiert auszulesen, außer soweit gesetzlich erlaubt.",
           ],
         },
         {
           heading: "Benutzerkonten & Sicherheit",
           content: [
-            "Du bist dafür verantwortlich, deine Zugangsdaten vertraulich zu behandeln und alle Aktivitäten zu überwachen, die über dein Konto erfolgen. Wir setzen strenge Sicherheitsmaßnahmen ein, einschließlich expliziter headerbasierter Authentifizierung und Verschlüsselung, um dein Konto zu schützen.",
-            "Du musst den Polaris-Support umgehend über jede unbefugte Nutzung oder vermutete Sicherheitsverletzung informieren. Wir behalten uns das Recht vor, Konten zu suspendieren, die verdächtige Aktivitäten aufweisen oder unsere Sicherheitsrichtlinien verletzen.",
+            "Sie sind dafür verantwortlich, Ihre Zugangsdaten vertraulich zu behandeln und alle Aktivitäten zu überwachen, die über Ihr Konto erfolgen. Wir setzen strenge Sicherheitsmaßnahmen ein, einschließlich expliziter headerbasierter Authentifizierung und Verschlüsselung, um Ihr Konto zu schützen.",
+            "Sie müssen den Polaris-Support umgehend über jede unbefugte Nutzung oder vermutete Sicherheitsverletzung informieren. Wir behalten uns das Recht vor, Konten zu suspendieren, die verdächtige Aktivitäten aufweisen oder unsere Sicherheitsrichtlinien verletzen.",
           ],
         },
         {
           heading: "Zusammenarbeit mit dem Supportteam",
           content: [
-            "Polaris ermöglicht dir, Familienmitglieder, Freunde oder Fachpersonen in dein „Supportteam“ einzuladen. Du bestimmst die jeweiligen Berechtigungen, wie Zugriff auf Dokumente, Biomarker oder Nachrichten.",
-            "Alle Aktionen von Supportteam-Mitgliedern im Support-Workspace werden in einem unveränderlichen Audit-Log für Compliance- und Sicherheitszwecke aufgezeichnet. Du bist dafür verantwortlich, wer auf deine Gesundheitsdaten zugreifen darf.",
+            "Polaris ermöglicht Ihnen, Familienmitglieder, Freunde oder Fachpersonen in Ihr „Supportteam“ einzuladen. Sie bestimmen die jeweiligen Berechtigungen, wie Zugriff auf Dokumente, Biomarker oder Nachrichten.",
+            "Alle Aktionen von Supportteam-Mitgliedern im Support-Workspace werden in einem unveränderlichen Audit-Log für Compliance- und Sicherheitszwecke aufgezeichnet. Sie sind dafür verantwortlich, wer auf Ihre Gesundheitsdaten zugreifen darf.",
           ],
         },
         {
@@ -1163,28 +1163,28 @@ export const legalDocuments = {
         {
           heading: "Dateneigentum & Lizenz",
           content: [
-            "Du behältst das volle Eigentum an den medizinischen Dokumenten und persönlichen Gesundheitsinformationen, die du bei Polaris hochlädst. Durch das Hochladen erteilst du uns eine eingeschränkte, nicht exklusive Lizenz, diese Informationen ausschließlich zur Bereitstellung der Polaris-Dienste für dich und dein Betreuungsteam zu hosten, zu verarbeiten, zu verschlüsseln und anzuzeigen.",
+            "Sie behalten das volle Eigentum an den medizinischen Dokumenten und persönlichen Gesundheitsinformationen, die Sie bei Polaris hochladen. Durch das Hochladen erteilen Sie uns eine eingeschränkte, nicht exklusive Lizenz, diese Informationen ausschließlich zur Bereitstellung der Polaris-Dienste für Sie und Ihr Betreuungsteam zu hosten, zu verarbeiten, zu verschlüsseln und anzuzeigen.",
           ],
         },
         {
           heading: "Dienstverfügbarkeit und Änderungen",
           content: [
             "Unsere Plattform basiert auf einer verteilten Edge‑Architektur (Cloudflare Workers) für hohe Verfügbarkeit. Wir garantieren jedoch keinen unterbrechungs‑ oder fehlerfreien Betrieb; der Service kann vorübergehend wegen Wartung, Updates oder Umständen außerhalb unserer Kontrolle ausfallen.",
-            "Wir können Teile des Service von Zeit zu Zeit ändern, aussetzen oder einstellen oder diese Bedingungen aktualisieren. Wenn eine Änderung deine Rechte wesentlich beeinträchtigt, werden wir dich wie gesetzlich erforderlich angemessen informieren.",
+            "Wir können Teile des Service von Zeit zu Zeit ändern, aussetzen oder einstellen oder diese Bedingungen aktualisieren. Wenn eine Änderung Ihre Rechte wesentlich beeinträchtigt, werden wir Sie wie gesetzlich erforderlich angemessen informieren.",
           ],
         },
         {
           heading: "Beendigung",
           content: [
-            "Wir können deinen Zugriff auf Polaris jederzeit aussetzen oder beenden, wenn du diese Bedingungen verletzt, die Plattform missbrauchst oder gesetzliche Anforderungen dies verlangen. Du kannst dein Konto jederzeit in den Einstellungen schließen.",
-            "Nach der Beendigung endet dein Zugriff. Wir bewahren Daten auf und löschen sie gemäß unserer Datenschutzrichtlinie und dem anwendbaren Recht.",
+            "Wir können Ihren Zugriff auf Polaris jederzeit aussetzen oder beenden, wenn Sie diese Bedingungen verletzen, die Plattform missbrauchen oder gesetzliche Anforderungen dies verlangen. Sie können Ihr Konto jederzeit in den Einstellungen schließen.",
+            "Nach der Beendigung endet Ihr Zugriff. Wir bewahren Daten auf und löschen sie gemäß unserer Datenschutzrichtlinie und dem anwendbaren Recht.",
           ],
         },
         {
           heading: "Gewährleistungsausschluss und Haftungsbeschränkung",
           content: [
             "Polaris wird „wie besehen“ und „wie verfügbar“ bereitgestellt. Soweit nach anwendbarem Recht zulässig, schließen wir alle ausdrücklichen oder stillschweigenden Gewährleistungen aus, einschließlich der Gewährleistung der Marktgängigkeit, Eignung für einen bestimmten Zweck und Nichtverletzung von Rechten Dritter.",
-            "Soweit nach anwendbarem Recht zulässig, haften Polaris und seine verbundenen Unternehmen nicht für indirekte, zufällige, besondere, Folge‑ oder Strafschäden oder für den Verlust von Daten, Gewinnen oder Umsätzen. Unsere Gesamthaftung für Ansprüche im Zusammenhang mit dem Service übersteigt nicht die Beträge, die du in den 12 Monaten vor dem schadensauslösenden Ereignis an Polaris gezahlt hast, es sei denn, das Gesetz verlangt eine höhere Haftung.",
+            "Soweit nach anwendbarem Recht zulässig, haften Polaris und seine verbundenen Unternehmen nicht für indirekte, zufällige, besondere, Folge‑ oder Strafschäden oder für den Verlust von Daten, Gewinnen oder Umsätzen. Unsere Gesamthaftung für Ansprüche im Zusammenhang mit dem Service übersteigt nicht die Beträge, die Sie in den 12 Monaten vor dem schadensauslösenden Ereignis an Polaris gezahlt haben, es sei denn, das Gesetz verlangt eine höhere Haftung.",
           ],
         },
         {
@@ -1544,7 +1544,7 @@ export const legalDocuments = {
         {
           heading: "緊急時の対応",
           content: [
-            "Polaris は緊急対応を目的としたツールではなく、緊急の医療問題を監視していません。医療上の緊急事態が発生した場合は、地域の緊急通報番号（例：米国では 911）に連絡するか、直ちに最寄りの救急外来を受診してください。",
+            "Polaris は緊急対応を目的としたツールではなく、緊急の医療問題を監視していません。医療上の緊急事態が発生した場合は、地域の緊急通報番号（例：日本では 119、米国では 911）に連絡するか、直ちに最寄りの救急外来を受診してください。",
           ],
         },
         {
@@ -1571,7 +1571,7 @@ export const legalDocuments = {
         {
           heading: "자격 요건 및 현지 법률 준수",
           content: [
-            "계정을 만들려면 만 18세 이상(또는 거주지의 성년 연령)이어야 합니다. 미성년자인 경우 부모 또는 법정 후견인이 계정을 만들고 감독해야 합니다.",
+            "계정을 만들려면 만 19세 이상(또는 거주지의 성년 연령)이어야 합니다. 미성년자인 경우 부모 또는 법정 후견인이 계정을 만들고 감독해야 합니다.",
             "Polaris는 사용이 합법적인 관할 지역에서만 이용할 수 있습니다. 건강 정보의 프라이버시와 데이터 수출/이전에 관한 규정을 포함하여 적용되는 모든 현지 법률과 규정을 준수할 책임은 귀하에게 있습니다.",
           ],
         },
@@ -1988,7 +1988,7 @@ export const legalDocuments = {
         {
           heading: "Situasi Darurat",
           content: [
-            "Polaris tidak dirancang untuk keadaan darurat dan kami tidak memantau platform untuk masalah medis yang mendesak. Jika Anda mengalami keadaan darurat medis, hubungi nomor darurat setempat (misalnya 911 di AS) atau segera pergi ke instalasi gawat darurat terdekat.",
+            "Polaris tidak dirancang untuk keadaan darurat dan kami tidak memantau platform untuk masalah medis yang mendesak. Jika Anda mengalami keadaan darurat medis, hubungi nomor darurat setempat (misalnya 112 di Indonesia atau 911 di AS) atau segera pergi ke instalasi gawat darurat terdekat.",
           ],
         },
         {
@@ -2210,7 +2210,7 @@ export const legalDocuments = {
         {
           heading: "Situasi Kecemasan",
           content: [
-            "Polaris tidak direka untuk penggunaan kecemasan dan kami tidak memantau platform bagi isu perubatan yang mendesak. Jika anda mengalami kecemasan perubatan, hubungi nombor kecemasan tempatan (contohnya 911 di A.S.) atau segera pergi ke jabatan kecemasan terdekat.",
+            "Polaris tidak direka untuk penggunaan kecemasan dan kami tidak memantau platform bagi isu perubatan yang mendesak. Jika anda mengalami kecemasan perubatan, hubungi nombor kecemasan tempatan (contohnya 999 di Malaysia atau 911 di A.S.) atau segera pergi ke jabatan kecemasan terdekat.",
           ],
         },
         {
@@ -2432,7 +2432,7 @@ export const legalDocuments = {
         {
           heading: "กรณีฉุกเฉิน",
           content: [
-            "Polaris ไม่ได้ออกแบบมาสำหรับการใช้งานในกรณีฉุกเฉิน และเราไม่เฝ้าติดตามแพลตฟอร์มเพื่อปัญหาทางการแพทย์เร่งด่วน หากคุณมีเหตุฉุกเฉินทางการแพทย์ โปรดโทรไปยังหมายเลขฉุกเฉินในพื้นที่ของคุณ (เช่น 911 ในสหรัฐฯ) หรือไปยังห้องฉุกเฉินที่ใกล้ที่สุดทันที",
+            "Polaris ไม่ได้ออกแบบมาสำหรับการใช้งานในกรณีฉุกเฉิน และเราไม่เฝ้าติดตามแพลตฟอร์มเพื่อปัญหาทางการแพทย์เร่งด่วน หากคุณมีเหตุฉุกเฉินทางการแพทย์ โปรดโทรไปยังหมายเลขฉุกเฉินในพื้นที่ของคุณ (เช่น 1669 ในไทยหรือ 911 ในสหรัฐฯ) หรือไปยังห้องฉุกเฉินที่ใกล้ที่สุดทันที",
           ],
         },
         {
@@ -2654,7 +2654,7 @@ export const legalDocuments = {
         {
           heading: "Tình huống khẩn cấp",
           content: [
-            "Polaris không được thiết kế để sử dụng trong tình huống khẩn cấp và chúng tôi không theo dõi nền tảng cho các vấn đề y tế khẩn cấp. Nếu bạn gặp tình huống cấp cứu y tế, hãy gọi số khẩn cấp tại địa phương (ví dụ 911 ở Hoa Kỳ) hoặc đến khoa cấp cứu gần nhất ngay lập tức.",
+            "Polaris không được thiết kế để sử dụng trong tình huống khẩn cấp và chúng tôi không theo dõi nền tảng cho các vấn đề y tế khẩn cấp. Nếu bạn gặp tình huống cấp cứu y tế, hãy gọi số khẩn cấp tại địa phương (ví dụ 115 ở Việt Nam hoặc 911 ở Hoa Kỳ) hoặc đến khoa cấp cứu gần nhất ngay lập tức.",
           ],
         },
         {
@@ -2876,7 +2876,7 @@ export const legalDocuments = {
         {
           heading: "حالات الطوارئ",
           content: [
-            "لم تُصمم بولاريس للاستخدام في حالات الطوارئ ولا نراقب المنصة للمشكلات الطبية العاجلة. إذا كنت تواجه حالة طبية طارئة، فاتصل برقم الطوارئ المحلي لديك (مثل 911 في الولايات المتحدة) أو توجّه فورًا إلى أقرب قسم طوارئ.",
+            "لم تُصمم بولاريس للاستخدام في حالات الطوارئ ولا نراقب المنصة للمشكلات الطبية العاجلة. إذا كنت تواجه حالة طبية طارئة، فاتصل برقم الطوارئ المحلي لديك (مثل 998 أو 999 في منطقتك أو 911 في الولايات المتحدة) أو توجّه فورًا إلى أقرب قسم طوارئ.",
           ],
         },
         {
