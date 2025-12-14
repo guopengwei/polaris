@@ -678,6 +678,7 @@ export const ms: TranslationDictionary = {
     },
     caregiver: {
       title: "Papan pemuka pasukan sokongan",
+      metaTitle: "Papan pemuka pasukan sokongan",
       breadcrumb: "Gambaran keseluruhan",
       welcomeBack: "Selamat kembali, {name}!",
       supportingPatient: "Anda menyokong {count} pesakit.",
@@ -928,6 +929,11 @@ export const ms: TranslationDictionary = {
       },
     },
     assistant: {
+      metaTitle: "Ruang Kerja Pembantu",
+      actions: {
+        missingSessionId: "ID sesi hilang",
+        unsupportedAction: "Tindakan tidak disokong",
+      },
       breadcrumb: "Pembantu",
       heroTitle: "Ruang kerja pembantu AI",
       heroDescription:
@@ -1013,7 +1019,31 @@ export const ms: TranslationDictionary = {
       },
     },
     caregivers: {
+      metaTitle: "Pasukan sokongan saya",
       breadcrumb: "Pasukan Sokongan",
+      actions: {
+        inviteErrorRole: "Hanya pesakit boleh menjemput ahli pasukan sokongan.",
+        emailRequired: "E-mel diperlukan.",
+        maxInvitesError:
+          "Anda telah mencapai had maksimum jemputan tertunda (10). Sila tunggu jemputan sedia ada diterima atau batalkan sebelum menghantar lagi.",
+        inviteErrorGeneric: "Tidak dapat menghantar jemputan.",
+        invalidRequest: "Permintaan tidak sah.",
+        updateError: "Tidak dapat mengemas kini kebenaran pasukan sokongan.",
+        revokeError: "Tidak dapat membatalkan akses.",
+        respondErrorRole:
+          "Hanya pesakit boleh menyelesaikan permintaan urus akses.",
+        respondErrorGeneric: "Tidak dapat mengemas kini permintaan akses ini.",
+        resendErrorRole: "Hanya pesakit boleh menghantar semula jemputan.",
+        resendErrorGeneric: "Tidak dapat menghantar semula jemputan.",
+        unsupportedAction: "Tindakan tidak disokong.",
+        successInvite: "Jemputan dihantar",
+        successAccessRevoked: "Akses dibatalkan",
+        successPermissionsUpdated: "Kebenaran pasukan sokongan dikemas kini",
+        successRequestUpdated: "Permintaan akses dikemas kini.",
+        successResend: "Jemputan berjaya dihantar semula",
+        newRequestToast: "Permintaan urus akses diterima",
+        newRequestDesc: "Semak dan balas di bawah.",
+      },
       pageTitle: "Pasukan sokongan saya",
       pageDescriptionTemplate:
         "{name}, jemput ahli keluarga atau rakan untuk mengakses data kesihatan anda dengan selamat. Anda mengawal siapa yang boleh melihat apa, dan anda boleh membatalkan akses pada bila-bila masa.",
@@ -1338,12 +1368,56 @@ export const ms: TranslationDictionary = {
         phase: "Fasa",
         copySelected: "Salin yang dipilih ({count})",
         showingTemplate: "{count} ujian klinikal",
+        all: "Semua",
+        preparing: "Menyediakan...",
       },
       grouping: {
         targeted: "Terapi disasarkan",
         immunotherapy: "Imunoterapi",
         cell: "Terapi sel",
         other: "Ujian lain",
+        trialCount: "{count} ujian",
+      },
+      card: {
+        selectAria: "Pilih {title}",
+        score: "Skor {score}",
+        recruiting: "Merekrut",
+        assessNow: "Nilai Sekarang",
+        assessing: "Menilai...",
+        matchedCriteria: "Kriteria Sepadan",
+        missingInfo: "Maklumat Hilang",
+        moreTemplate: "+{count} lagi",
+      },
+      actions: {
+        shareSummaryError:
+          "Pilih sekurang-kurangnya satu ujian untuk membina ringkasan perkongsian.",
+        shareSummaryMismatch:
+          "Ujian yang anda pilih tidak lagi tersedia. Muat semula dan cuba lagi.",
+        shareSummaryBuildError:
+          "Kami tidak dapat membina ringkasan anda. Sila cuba lagi.",
+        cloudflareError: "Persekitaran Cloudflare tidak tersedia.",
+        startMatchingError:
+          "Tidak dapat memulakan padanan ujian. Sila cuba lagi.",
+        trialIdRequired: "ID Ujian diperlukan",
+        nctIdRequired: "ID NCT diperlukan",
+        trialNotFound: "Ujian tidak ditemui",
+        assessError: "Tidak dapat menilai ujian. Sila cuba lagi.",
+        unsupportedAction: "Tindakan tidak disokong.",
+      },
+      toasts: {
+        assessmentStarted:
+          "Penilaian bermula. Keputusan akan muncul tidak lama lagi.",
+        matchingStarted:
+          "Padanan ujian bermula. Kami akan menyegarkan keputusan sebaik sahaja ia bersedia.",
+      },
+      payment: {
+        creditsRequiredTitle: "Kredit Diperlukan",
+        creditsRequiredDesc:
+          "Anda tidak mempunyai kredit yang mencukupi untuk menjalankan padanan ujian. Setiap analisis berharga {credits} kredit.",
+        availableCredits: "{count} kredit tersedia",
+        freeRunsLeft:
+          "{runs} percubaan percuma tinggal ({credits} kredit percubaan)",
+        purchaseButton: "Beli Kredit",
       },
       filters: {
         headerTitle: "Tapis & senarai pendek",
@@ -1601,9 +1675,24 @@ export const ms: TranslationDictionary = {
             "Tambah kredit untuk terus menggunakan cadangan AI.",
           paymentRequiredMessage:
             "Anda memerlukan kredit untuk mendapatkan cadangan AI.",
+
+          snapshotMissingError:
+            "We couldn't find any processed documents yet. Please upload a medical record and wait for it to finish processing.",
+          genericError: "Failed to get AI suggestions. Please try again.",
         },
         toasts: {
           guidelineSelectedTemplate: "Dipilih: {guideline}",
+        },
+
+        creditsRequired: {
+          title: "Credits Required",
+          descriptionTemplate:
+            "You don't have enough credits to run this analysis. Each analysis costs {credits} credits.",
+          button: "Purchase Credits",
+        },
+        allGuidelines: {
+          title: "All NCCN Guidelines",
+          description: "Select the guideline that best matches your condition",
         },
       },
       analysis: {
@@ -1673,6 +1762,15 @@ export const ms: TranslationDictionary = {
         "Jalankan analisis garis panduan terlebih dahulu untuk membuka ciri pendapat kedua.",
       section: {
         latestAnalysisTemplate: "Analisis terkini {time}",
+        currentPlanDescription:
+          "Kami secara automatik menggunakan konteks penjagaan terkini anda—tiada pemilihan garis panduan diperlukan.",
+        latestRecordsTitle:
+          "Menggunakan rekod terkini anda—tiada analisis terdahulu diperlukan.",
+        latestRecordsSubtitle:
+          "Dipautkan secara automatik ke rekod terkini anda.",
+        viewDefaultQuestions: "Lihat soalan lalai",
+        cardTitle: "Pendapat kedua yang bebas",
+        noReportData: "Data laporan tidak tersedia.",
         inProgressTitle: "Pendapat kedua sedang dijana",
         inProgressDescriptionFallback: "Pendapat kedua anda sedang diproses...",
         summaryHeading: "Ringkasan garis panduan",
@@ -1706,6 +1804,27 @@ export const ms: TranslationDictionary = {
               "Apakah langkah seterusnya yang paling penting atau jurang maklumat utama yang perlu ditangani?",
           },
         },
+      },
+      tabs: {
+        overview: "Gambaran Keseluruhan",
+        diagnosis: "Diagnosis",
+        treatment: "Rawatan",
+        critical: "Kritikal",
+        actions: "Tindakan",
+        candid: "Telus",
+      },
+      credits: {
+        reserveError:
+          "Sila tambah kredit untuk meneruskan. Kami tidak dapat menempah kredit untuk permintaan ini.",
+        creditsRequiredTitle: "Kredit Diperlukan",
+        notEnoughCredits:
+          "Kredit tidak mencukupi. Setiap analisis memerlukan {credits} kredit.",
+        couldNotReserve:
+          "Kami tidak dapat menempah kredit untuk permintaan ini. Sila tambah kredit dan cuba lagi.",
+        availableBalance: "{balance} kredit tersedia",
+        freeTrialRemaining:
+          "{remaining} percubaan percuma tinggal ({total} kredit percubaan percuma)",
+        purchaseButton: "Beli Kredit",
       },
       form: {
         summaryToggleLabel: "Tambah soalan fokus khusus (pilihan)",
@@ -1800,6 +1919,16 @@ export const ms: TranslationDictionary = {
         buttonLoading: "Sedang memulakan carian mendalam...",
         helper:
           "Kami akan menjalankan 3 pusingan carian mendalam menggunakan Gemini dengan Google Search Grounding: bermula luas, mendalami petunjuk berpotensi, kemudian mengesahkan dengan laporan kes dan ujian klinikal.",
+        suggestionsLabel: "Need inspiration?",
+        suggestions: [
+          "What are the latest treatment options for my cancer type and stage?",
+          "Compare side effects and effectiveness of my current treatment alternatives.",
+          "What do my biomarker results mean for my treatment options?",
+          "Explore immunotherapy options available for my condition.",
+        ],
+        placeholderTitle: "Kick off your first Deep Search",
+        placeholderDescription:
+          "Tell us what to research and we will run a 3-round Gemini + Google Search workflow for you.",
         badges: {
           geminiWithSearch: "Gemini 3.0 + Carian Google",
           rounds: "Pusingan: 3",
@@ -1816,6 +1945,27 @@ export const ms: TranslationDictionary = {
           "Pilih laporan untuk melihat hasil penuh, butiran pusingan, dan rujukan.",
         empty:
           "Tiada carian lagi. Mulakan carian mendalam pertama anda di atas.",
+        filterPlaceholder: "Filter by diagnosis, biomarker, or treatment",
+        clearFilter: "Clear",
+        noMatches: "No searches match your filter.",
+        placeholderTitle: "Select a report to view results",
+        placeholderDescription:
+          "Use the panel on the left to reopen a report or create a fresh query.",
+        viewLatest: "View latest report",
+      },
+      errors: {
+        queryTooShort: "Tell us what to research (at least 8 characters).",
+        unknownAction: "Unknown action",
+        roundSummaryFallback: "Unable to generate summary for this round.",
+      },
+      credits: {
+        title: "Credits Required",
+        description:
+          "You don't have enough credits to run a deep search. Each analysis costs {credits} credits.",
+        available: "{count} credit{s} available",
+        freeTrial:
+          "{runs} free run{s_runs} left ({credits} free trial credit{s_credits})",
+        purchase: "Purchase Credits",
       },
       reportViewer: {
         disclaimer:
@@ -2014,6 +2164,7 @@ export const ms: TranslationDictionary = {
       },
     },
     biomarkers: {
+      metaTitle: "Penjejakan biomarker",
       breadcrumb: "Biomarker",
       pageTitle: "Penjejakan biomarker",
       pageDescription:

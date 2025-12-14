@@ -501,6 +501,39 @@ export const th: TranslationDictionary = {
     inviteSupportTeam: "เชิญทีมสนับสนุน",
     getSecondOpinion: "ขอความเห็นที่สอง",
     greeting: "สวัสดี {preferredName}!",
+    sidebar: {
+      patientHub: "ศูนย์ผู้ป่วย",
+      carePlanVersionTemplate: "แผนการดูแล v{version}",
+      items: {
+        overview: "ภาพรวม",
+        supportTeam: "ทีมสนับสนุน",
+        documents: "ศูนย์เอกสาร",
+        selfReports: "รายงานตนเอง",
+        todos: "สิ่งที่ต้องทำ",
+        timeline: "ไทม์ไลน์",
+        biomarkers: "ตัวชี้วัดทางชีวภาพ",
+        guidelines: "แนวทาง",
+        deepSearch: "การค้นหาลึก",
+        trials: "การทดลอง",
+        assistant: "ผู้ช่วย",
+        marketplace: "การสนับสนุน R&D",
+      },
+    },
+    sidebarCaregiver: {
+      supportHub: "ศูนย์ทีมสนับสนุน",
+      patientsCountTemplate: "ผู้ป่วย ({count})",
+      items: {
+        overview: "ภาพรวม",
+        myPatients: "ผู้ป่วยของฉัน",
+        todos: "สิ่งที่ต้องทำ",
+        messages: "ข้อความ",
+      },
+      roleCard: {
+        title: "บทบาททีมสนับสนุน",
+        description:
+          "คุณสามารถเข้าถึงข้อมูลสุขภาพของผู้ป่วยและสื่อสารอย่างปลอดภัยผ่านการส่งข้อความ.",
+      },
+    },
     overview: {
       title: "แดชบอร์ดของคุณ",
       breadcrumb: "ภาพรวม",
@@ -628,6 +661,7 @@ export const th: TranslationDictionary = {
     },
     caregiver: {
       title: "แดชบอร์ดทีมสนับสนุน",
+      metaTitle: "แดชบอร์ดทีมสนับสนุน",
       breadcrumb: "ภาพรวม",
       welcomeBack: "ยินดีต้อนรับกลับ, {name}!",
       supportingPatient: "คุณกำลังสนับสนุนผู้ป่วย {count} คน",
@@ -866,6 +900,11 @@ export const th: TranslationDictionary = {
       },
     },
     assistant: {
+      metaTitle: "พื้นที่ทำงานผู้ช่วย",
+      actions: {
+        missingSessionId: "รหัสเซสชันหายไป",
+        unsupportedAction: "การกระทำที่ไม่รองรับ",
+      },
       breadcrumb: "ผู้ช่วย",
       heroTitle: "พื้นที่ผู้ช่วยส่วนตัว AI",
       heroDescription:
@@ -946,7 +985,30 @@ export const th: TranslationDictionary = {
       },
     },
     caregivers: {
+      metaTitle: "ทีมสนับสนุนของฉัน",
       breadcrumb: "ทีมสนับสนุน",
+      actions: {
+        inviteErrorRole: "เฉพาะผู้ป่วยเท่านั้นที่สามารถเชิญสมาชิกทีมสนับสนุนได้",
+        emailRequired: "จำเป็นต้องระบุอีเมล",
+        maxInvitesError:
+          "คุณมีคำเชิญที่รอดำเนินการครบจำนวนสูงสุดแล้ว (10 รายการ) โปรดรอให้คำเชิญที่มีอยู่ได้รับการยอมรับ หรือยกเลิกก่อนที่จะส่งเพิ่ม",
+        inviteErrorGeneric: "ไม่สามารถส่งคำเชิญได้",
+        invalidRequest: "คำขอไม่ถูกต้อง",
+        updateError: "ไม่สามารถอัปเดตสิทธิ์ของทีมสนับสนุนได้",
+        revokeError: "ไม่สามารถเพิกถอนการเข้าถึงได้",
+        respondErrorRole: "เฉพาะผู้ป่วยเท่านั้นที่สามารถจัดการคำขอการเข้าถึงได้",
+        respondErrorGeneric: "ไม่สามารถอัปเดตคำขอการเข้าถึงนี้ได้",
+        resendErrorRole: "เฉพาะผู้ป่วยเท่านั้นที่สามารถส่งคำเชิญใหม่ได้",
+        resendErrorGeneric: "ไม่สามารถส่งคำเชิญใหม่ได้",
+        unsupportedAction: "การดำเนินการที่ไม่รองรับ",
+        successInvite: "ส่งคำเชิญแล้ว",
+        successAccessRevoked: "เพิกถอนการเข้าถึงแล้ว",
+        successPermissionsUpdated: "อัปเดตสิทธิ์ของทีมสนับสนุนแล้ว",
+        successRequestUpdated: "อัปเดตคำขอการเข้าถึงแล้ว",
+        successResend: "ส่งคำเชิญใหม่สำเร็จแล้ว",
+        newRequestToast: "ได้รับคำขอจัดการการเข้าถึง",
+        newRequestDesc: "ตรวจสอบและตอบกลับด้านล่าง",
+      },
       pageTitle: "ทีมสนับสนุนของฉัน",
       pageDescriptionTemplate:
         "{name} คุณสามารถเชิญครอบครัวหรือเพื่อนให้เข้าถึงข้อมูลสุขภาพของคุณอย่างปลอดภัย โดยคุณเป็นผู้กำหนดว่าใครจะเห็นข้อมูลใด และสามารถยกเลิกสิทธิ์ได้ตลอดเวลา",
@@ -1261,6 +1323,50 @@ export const th: TranslationDictionary = {
         phase: "ระยะ",
         copySelected: "คัดลอกรายการที่เลือก ({count})",
         showingTemplate: "{count} การทดลอง",
+        all: "ทั้งหมด",
+        preparing: "กำลังเตรียม...",
+      },
+      grouping: {
+        targeted: "การรักษาแบบมุ่งเป้า",
+        immunotherapy: "ภูมิคุ้มกันบำบัด",
+        cell: "เซลล์บำบัด",
+        other: "การทดลองอื่น ๆ",
+        trialCount: "{count} การทดลอง",
+      },
+      card: {
+        selectAria: "เลือก {title}",
+        score: "คะแนน {score}",
+        recruiting: "กำลังรับสมัคร",
+        assessNow: "ประเมินทันที",
+        assessing: "กำลังประเมิน...",
+        matchedCriteria: "เกณฑ์ที่ตรงกัน",
+        missingInfo: "ข้อมูลที่ขาดหาย",
+        moreTemplate: "อีก +{count} รายการ",
+      },
+      actions: {
+        shareSummaryError: "กรุณาเลือกการทดลองอย่างน้อยหนึ่งรายการเพื่อสร้างสรุป",
+        shareSummaryMismatch:
+          "การทดลองที่เลือกไม่สามารถใช้งานได้แล้ว กรุณารีเฟรชและลองใหม่",
+        shareSummaryBuildError: "ไม่สามารถสร้างสรุปของคุณได้ กรุณาลองใหม่อีกครั้ง",
+        cloudflareError: "สภาพแวดล้อม Cloudflare ไม่พร้อมใช้งาน",
+        startMatchingError: "ไม่สามารถเริ่มการจับคู่การทดลองได้ กรุณาลองใหม่",
+        trialIdRequired: "ต้องระบุ ID การทดลอง",
+        nctIdRequired: "ต้องระบุ NCT ID",
+        trialNotFound: "ไม่พบการทดลอง",
+        assessError: "ไม่สามารถประเมินการทดลองได้ กรุณาลองใหม่",
+        unsupportedAction: "การกระทำที่ไม่รองรับ",
+      },
+      toasts: {
+        assessmentStarted: "เริ่มการประเมินแล้ว ผลลัพธ์จะปรากฏในไม่ช้า",
+        matchingStarted: "เริ่มการจับคู่การทดลองแล้ว เราจะรีเฟรชผลลัพธ์ทันทีที่พร้อม",
+      },
+      payment: {
+        creditsRequiredTitle: "ต้องใช้เครดิต",
+        creditsRequiredDesc:
+          "คุณมีเครดิตไม่เพียงพอสำหรับการจับคู่การทดลอง แต่ละการวิเคราะห์มีค่าใช้จ่าย {credits} เครดิต",
+        availableCredits: "มี {count} เครดิต",
+        freeRunsLeft: "เหลือใช้งานฟรี {runs} ครั้ง ({credits} เครดิตทดลอง)",
+        purchaseButton: "ซื้อเครดิต",
       },
       filters: {
         headerTitle: "กรองและคัดเลือก",
@@ -1476,9 +1582,24 @@ export const th: TranslationDictionary = {
           emptyNoSuggestions: "ยังไม่มีคำแนะนำ กรุณาอัปโหลดเอกสารทางการแพทย์ก่อน",
           paymentRequiredToast: "กรุณาเติมเครดิตเพื่อใช้งานคำแนะนำจาก AI",
           paymentRequiredMessage: "คุณต้องมีเครดิตเพื่อรับคำแนะนำจาก AI",
+
+          snapshotMissingError:
+            "We couldn't find any processed documents yet. Please upload a medical record and wait for it to finish processing.",
+          genericError: "Failed to get AI suggestions. Please try again.",
         },
         toasts: {
           guidelineSelectedTemplate: "เลือก: {guideline}",
+        },
+
+        creditsRequired: {
+          title: "Credits Required",
+          descriptionTemplate:
+            "You don't have enough credits to run this analysis. Each analysis costs {credits} credits.",
+          button: "Purchase Credits",
+        },
+        allGuidelines: {
+          title: "All NCCN Guidelines",
+          description: "Select the guideline that best matches your condition",
         },
       },
       analysis: {
@@ -1543,6 +1664,13 @@ export const th: TranslationDictionary = {
       emptyDescription: "กรุณารันการวิเคราะห์แนวทางก่อน เพื่อใช้งานฟีเจอร์ความเห็นที่สอง",
       section: {
         latestAnalysisTemplate: "วิเคราะห์ล่าสุดเมื่อ {time}",
+        currentPlanDescription:
+          "เราใช้บริบทการรักษาล่าสุดของคุณโดยอัตโนมัติ ไม่จำเป็นต้องเลือกแนวทาง",
+        latestRecordsTitle: "ใช้ประวัติการรักษาล่าสุดของคุณ ไม่ต้องวิเคราะห์ล่วงหน้า",
+        latestRecordsSubtitle: "เชื่อมโยงกับประวัติล่าสุดของคุณโดยอัตโนมัติ",
+        viewDefaultQuestions: "ดูคำถามเริ่มต้น",
+        cardTitle: "ความเห็นที่สองอย่างเป็นกลาง",
+        noReportData: "ไม่มีข้อมูลรายงาน",
         inProgressTitle: "กำลังสร้างความเห็นที่สอง",
         inProgressDescriptionFallback: "กำลังประมวลผลความเห็นที่สองของคุณ...",
         summaryHeading: "สรุปแนวทาง",
@@ -1574,6 +1702,26 @@ export const th: TranslationDictionary = {
               "ขั้นตอนถัดไปที่สำคัญที่สุด หรือข้อมูลที่ยังขาดหายไปและควรได้รับการแก้ไขคืออะไร?",
           },
         },
+      },
+      tabs: {
+        overview: "ภาพรวม",
+        diagnosis: "การวินิจฉัย",
+        treatment: "การรักษา",
+        critical: "สำคัญ",
+        actions: "การดำเนินการ",
+        candid: "ตรงไปตรงมา",
+      },
+      credits: {
+        reserveError:
+          "กรุณาเติมเครดิตเพื่อดำเนินการต่อ เราไม่สามารถจองเครดิตสำหรับคำขอนี้ได้",
+        creditsRequiredTitle: "ต้องใช้เครดิต",
+        notEnoughCredits: "เครดิตไม่เพียงพอ การวิเคราะห์แต่ละครั้งใช้ {credits} เครดิต",
+        couldNotReserve:
+          "เราไม่สามารถจองเครดิตสำหรับคำขอนี้ได้ กรุณาเติมเครดิตแล้วลองอีกครั้ง",
+        availableBalance: "เครดิตคงเหลือ {balance} เครดิต",
+        freeTrialRemaining:
+          "เหลือการใช้งานฟรี {remaining} ครั้ง ({total} เครดิตทดลองฟรี)",
+        purchaseButton: "ซื้อเครดิต",
       },
       form: {
         summaryToggleLabel: "เพิ่มคำถามที่ต้องการเน้นเป็นพิเศษ (ไม่บังคับ)",
@@ -1658,6 +1806,16 @@ export const th: TranslationDictionary = {
         buttonLoading: "กำลังเริ่ม Deep Search...",
         helper:
           "เราจะทำการค้นหาเชิงลึก 3 รอบโดยใช้ Google Search Grounding: เริ่มจากภาพกว้าง เจาะลึกในส่วนที่น่าสนใจ และตรวจสอบความถูกต้องด้วยกรณีศึกษาและการทดลองทางคลินิก",
+        suggestionsLabel: "Need inspiration?",
+        suggestions: [
+          "What are the latest treatment options for my cancer type and stage?",
+          "Compare side effects and effectiveness of my current treatment alternatives.",
+          "What do my biomarker results mean for my treatment options?",
+          "Explore immunotherapy options available for my condition.",
+        ],
+        placeholderTitle: "Kick off your first Deep Search",
+        placeholderDescription:
+          "Tell us what to research and we will run a 3-round Gemini + Google Search workflow for you.",
         badges: {
           geminiWithSearch: "Gemini 3.0 + Google Search",
           rounds: "จำนวนรอบ: 3",
@@ -1672,6 +1830,27 @@ export const th: TranslationDictionary = {
         description:
           "เลือกรายงานเพื่อดูผลลัพธ์ฉบับเต็ม รายละเอียดแต่ละรอบ และเอกสารอ้างอิง",
         empty: "ยังไม่มีการค้นหา เริ่มการค้นหาเชิงลึกครั้งแรกได้ที่ด้านบน",
+        filterPlaceholder: "Filter by diagnosis, biomarker, or treatment",
+        clearFilter: "Clear",
+        noMatches: "No searches match your filter.",
+        placeholderTitle: "Select a report to view results",
+        placeholderDescription:
+          "Use the panel on the left to reopen a report or create a fresh query.",
+        viewLatest: "View latest report",
+      },
+      errors: {
+        queryTooShort: "Tell us what to research (at least 8 characters).",
+        unknownAction: "Unknown action",
+        roundSummaryFallback: "Unable to generate summary for this round.",
+      },
+      credits: {
+        title: "Credits Required",
+        description:
+          "You don't have enough credits to run a deep search. Each analysis costs {credits} credits.",
+        available: "{count} credit{s} available",
+        freeTrial:
+          "{runs} free run{s_runs} left ({credits} free trial credit{s_credits})",
+        purchase: "Purchase Credits",
       },
       reportViewer: {
         disclaimer:
@@ -1861,6 +2040,7 @@ export const th: TranslationDictionary = {
       },
     },
     biomarkers: {
+      metaTitle: "ติดตามตัวชี้วัดทางชีวภาพ",
       breadcrumb: "ตัวชี้วัดทางชีวภาพ",
       pageTitle: "ติดตามตัวชี้วัดทางชีวภาพ",
       pageDescription:

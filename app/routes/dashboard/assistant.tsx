@@ -37,8 +37,10 @@ import {
 import { isPatientRole } from "~/lib/constants/roles";
 import { db } from "~/lib/database/db.server";
 import { documents } from "~/lib/database/schema";
+import { DEFAULT_LANGUAGE } from "~/lib/i18n/config";
 import { useI18n, useTranslations } from "~/lib/i18n/context";
 import { getDateFnsLocale } from "~/lib/i18n/date-fns";
+import { dictionaries } from "~/lib/i18n/dictionaries";
 import { resolveEffectiveAiLanguage } from "~/lib/i18n/effective-language.server";
 import {
   type AssistantPromptSuggestion,
@@ -96,6 +98,7 @@ type LoaderData = {
   suggestions: AssistantPromptSuggestion[];
   insights: AssistantWorkspaceInsights;
   userName: string;
+  metaTitle: string;
 };
 
 type SnapshotRecord = Awaited<ReturnType<typeof ensureLatestSnapshot>>;
@@ -132,7 +135,9 @@ function getAssistantSessionPath(sessionId?: string | null) {
   return `${ASSISTANT_ROUTE}?sessionId=${sessionId}`;
 }
 
-export const meta: MetaFunction = () => [{ title: "Assistant Workspace" }];
+export const meta: MetaFunction<typeof loader> = ({ data }) => [
+  { title: data?.metaTitle ?? "Assistant Workspace" },
+];
 
 export const handle = {
   // Accepts `t` translator from layout like other routes
@@ -153,6 +158,10 @@ export async function loader({
   const url = new URL(request.url);
   const requestedSessionId = url.searchParams.get("sessionId");
   const language = await resolveEffectiveAiLanguage({ request, user });
+  const t =
+    dictionaries[language]?.dashboard.assistant ??
+    dictionaries[DEFAULT_LANGUAGE].dashboard.assistant;
+  const metaTitle = t.metaTitle ?? "Assistant Workspace";
 
   const ensuredSession = await ensureAssistantSession(user.id, {
     language,
@@ -198,6 +207,7 @@ export async function loader({
     suggestions,
     insights,
     userName: user.name,
+    metaTitle,
   });
 }
 
@@ -213,6 +223,9 @@ export async function action({
   const formData = await request.formData();
   const intent = String(formData.get("_intent") ?? "");
   const language = await resolveEffectiveAiLanguage({ request, user });
+  const t =
+    dictionaries[language]?.dashboard.assistant ??
+    dictionaries[DEFAULT_LANGUAGE].dashboard.assistant;
 
   if (intent === "create-session") {
     const session = await createAssistantSessionRecord(user.id, {
@@ -224,13 +237,23 @@ export async function action({
   if (intent === "archive-session") {
     const sessionId = String(formData.get("sessionId") ?? "");
     if (!sessionId) {
-      return data({ error: "Missing session id" }, { status: 400 });
+      return data(
+        {
+          error: t?.actions?.missingSessionId ?? "Missing session id",
+        },
+        { status: 400 },
+      );
     }
     await archiveAssistantSession(user.id, sessionId);
     return redirect(ASSISTANT_ROUTE);
   }
 
-  return data({ error: "Unsupported action" }, { status: 400 });
+  return data(
+    {
+      error: t?.actions?.unsupportedAction ?? "Unsupported action",
+    },
+    { status: 400 },
+  );
 }
 
 type AssistantRouteComponentProps = {
@@ -669,7 +692,9 @@ function AssistantStats({
   assistant: DashboardLayoutLoaderData["assistant"];
   insights: AssistantWorkspaceInsights;
 }) {
-  const t = useTranslations().dashboard.assistant;
+  const translations = useTranslations();
+  const t = translations.dashboard.assistant;
+  const docStatusT = translations.dashboard.documents?.detail?.jobStatus;
 
   if (!t) {
     throw new Error("Assistant translations not found");
@@ -749,7 +774,11 @@ function AssistantStats({
                 </span>
                 <span className="text-muted-foreground">
                   {" "}
-                  ({insights.latestDocument.status})
+                  (
+                  {docStatusT?.[
+                    insights.latestDocument.status as keyof typeof docStatusT
+                  ] ?? insights.latestDocument.status}
+                  )
                 </span>
               </p>
             </div>

@@ -721,6 +721,7 @@ export const ja: TranslationDictionary = {
     },
     caregiver: {
       title: "サポーターダッシュボード",
+      metaTitle: "サポーターダッシュボード",
       breadcrumb: "概要",
       welcomeBack: "おかえりなさい、{name}さん",
       supportingPatient: "{count}人の患者様をサポート中",
@@ -962,6 +963,11 @@ export const ja: TranslationDictionary = {
       },
     },
     assistant: {
+      metaTitle: "アシスタントワークスペース",
+      actions: {
+        missingSessionId: "セッションIDがありません",
+        unsupportedAction: "サポートされていないアクション",
+      },
       breadcrumb: "アシスタント",
       heroTitle: "AIアシスタント",
       heroDescription:
@@ -1048,7 +1054,30 @@ export const ja: TranslationDictionary = {
       },
     },
     caregivers: {
+      metaTitle: "サポートチーム管理",
       breadcrumb: "サポートチーム",
+      actions: {
+        inviteErrorRole: "患者様のみがサポートチームメンバーを招待できます。",
+        emailRequired: "メールアドレスが必要です。",
+        maxInvitesError:
+          "保留中の招待が上限（10件）に達しました。既存の招待が承諾されるか、キャンセルしてから再試行してください。",
+        inviteErrorGeneric: "招待を送信できませんでした。",
+        invalidRequest: "無効なリクエストです。",
+        updateError: "サポートチームの権限を更新できませんでした。",
+        revokeError: "アクセスを停止できませんでした。",
+        respondErrorRole: "患者様のみがアクセス管理リクエストを解決できます。",
+        respondErrorGeneric: "このアクセスリクエストを更新できませんでした。",
+        resendErrorRole: "患者様のみが招待を再送信できます。",
+        resendErrorGeneric: "招待を再送信できませんでした。",
+        unsupportedAction: "サポートされていない操作です。",
+        successInvite: "招待状を送信しました",
+        successAccessRevoked: "アクセスを停止しました",
+        successPermissionsUpdated: "サポートチームの権限を更新しました",
+        successRequestUpdated: "アクセスリクエストを更新しました。",
+        successResend: "招待を正常に再送信しました",
+        newRequestToast: "アクセス管理リクエストを受信しました",
+        newRequestDesc: "以下で確認し、対応してください。",
+      },
       pageTitle: "サポートチーム管理",
       pageDescriptionTemplate:
         "{name}さん、ご家族やご友人を招待して、健康情報を共有しましょう。誰にどの情報を共有するかは、いつでも変更できます。",
@@ -1374,12 +1403,54 @@ export const ja: TranslationDictionary = {
         phase: "フェーズ",
         copySelected: "選択をコピー（{count}）",
         showingTemplate: "{count}件の治験",
+        all: "すべて",
+        preparing: "準備中...",
       },
       grouping: {
         targeted: "標的療法",
         immunotherapy: "免疫療法",
         cell: "細胞療法",
         other: "その他の治験",
+        trialCount: "{count} 件の試験",
+      },
+      card: {
+        selectAria: "{title}を選択",
+        score: "スコア {score}",
+        recruiting: "募集中",
+        assessNow: "今すぐ評価",
+        assessing: "評価中...",
+        matchedCriteria: "一致した条件",
+        missingInfo: "不足情報",
+        moreTemplate: "他 +{count} 件",
+      },
+      actions: {
+        shareSummaryError:
+          "サマリーを作成するには、少なくとも1つの試験を選択してください。",
+        shareSummaryMismatch:
+          "選択された試験は利用できなくなりました。更新してもう一度お試しください。",
+        shareSummaryBuildError:
+          "サマリーを作成できませんでした。もう一度お試しください。",
+        cloudflareError: "Cloudflare環境が利用できません。",
+        startMatchingError:
+          "治験マッチングを開始できませんでした。もう一度お試しください。",
+        trialIdRequired: "治験IDが必要です",
+        nctIdRequired: "NCT IDが必要です",
+        trialNotFound: "治験が見つかりません",
+        assessError: "治験を評価できませんでした。もう一度お試しください。",
+        unsupportedAction: "サポートされていない操作です。",
+      },
+      toasts: {
+        assessmentStarted: "評価を開始しました。結果はまもなく表示されます。",
+        matchingStarted:
+          "治験マッチングを開始しました。準備ができ次第、結果を更新します。",
+      },
+      payment: {
+        creditsRequiredTitle: "クレジットが必要です",
+        creditsRequiredDesc:
+          "マッチングを実行するクレジットが不足しています。1回の分析に{credits}クレジットかかります。",
+        availableCredits: "利用可能: {count} クレジット",
+        freeRunsLeft: "残り {runs} 回無料（{credits} トライアルクレジット）",
+        purchaseButton: "クレジットを購入",
       },
       filters: {
         headerTitle: "条件で絞り込み・候補リスト作成",
@@ -1640,9 +1711,24 @@ export const ja: TranslationDictionary = {
           paymentRequiredToast:
             "AI提案を使い続けるには、クレジットを追加してください。",
           paymentRequiredMessage: "AI提案を取得するにはクレジットが必要です。",
+
+          snapshotMissingError:
+            "We couldn't find any processed documents yet. Please upload a medical record and wait for it to finish processing.",
+          genericError: "Failed to get AI suggestions. Please try again.",
         },
         toasts: {
           guidelineSelectedTemplate: "選択しました: {guideline}",
+        },
+
+        creditsRequired: {
+          title: "Credits Required",
+          descriptionTemplate:
+            "You don't have enough credits to run this analysis. Each analysis costs {credits} credits.",
+          button: "Purchase Credits",
+        },
+        allGuidelines: {
+          title: "All NCCN Guidelines",
+          description: "Select the guideline that best matches your condition",
         },
       },
       analysis: {
@@ -1708,6 +1794,14 @@ export const ja: TranslationDictionary = {
         "まずガイドライン分析を実行すると、セカンドオピニオン機能が利用できます。",
       section: {
         latestAnalysisTemplate: "最新の分析: {time}",
+        currentPlanDescription:
+          "最新のケアコンテキストを自動的に使用します。ガイドラインの選択は不要です。",
+        latestRecordsTitle:
+          "最新の記録を使用しています。事前の分析は必要ありません。",
+        latestRecordsSubtitle: "最新の記録に自動的にリンクされています。",
+        viewDefaultQuestions: "デフォルトの質問を表示",
+        cardTitle: "独立したセカンドオピニオン",
+        noReportData: "レポートデータがありません。",
         inProgressTitle: "セカンドオピニオンを生成中",
         inProgressDescriptionFallback: "セカンドオピニオンを処理しています...",
         summaryHeading: "ガイドライン要約",
@@ -1741,6 +1835,27 @@ export const ja: TranslationDictionary = {
               "優先して解消すべき次のステップや情報ギャップは何でしょうか？",
           },
         },
+      },
+      tabs: {
+        overview: "概要",
+        diagnosis: "診断",
+        treatment: "治療",
+        critical: "重要",
+        actions: "アクション",
+        candid: "率直な意見",
+      },
+      credits: {
+        reserveError:
+          "続行するにはクレジットを追加してください。このリクエストのクレジットを予約できませんでした。",
+        creditsRequiredTitle: "クレジットが必要です",
+        notEnoughCredits:
+          "クレジットが不足しています。各分析には{credits}クレジットかかります。",
+        couldNotReserve:
+          "このリクエストのクレジットを予約できませんでした。クレジットを追加して、もう一度お試しください。",
+        availableBalance: "{balance} クレジット利用可能",
+        freeTrialRemaining:
+          "残り{remaining}回の無料実行（{total} 無料トライアルクレジット）",
+        purchaseButton: "クレジットを購入",
       },
       form: {
         summaryToggleLabel: "重点的に聞きたい質問を追加（任意）",
@@ -1830,6 +1945,16 @@ export const ja: TranslationDictionary = {
         buttonLoading: "ディープサーチを開始中…",
         helper:
           "Google Search Groundingを使った3ラウンドのGeminiディープサーチを実行します。まず広く調べ、次に有望な手がかりを深掘りし、最後に症例や臨床試験で検証します。",
+        suggestionsLabel: "Need inspiration?",
+        suggestions: [
+          "What are the latest treatment options for my cancer type and stage?",
+          "Compare side effects and effectiveness of my current treatment alternatives.",
+          "What do my biomarker results mean for my treatment options?",
+          "Explore immunotherapy options available for my condition.",
+        ],
+        placeholderTitle: "Kick off your first Deep Search",
+        placeholderDescription:
+          "Tell us what to research and we will run a 3-round Gemini + Google Search workflow for you.",
         badges: {
           geminiWithSearch: "Gemini 3.0 + Google検索",
           rounds: "ラウンド: 3",
@@ -1847,6 +1972,27 @@ export const ja: TranslationDictionary = {
         description:
           "レポートを選択して、結果の全文・ラウンド別の内訳・参考文献を表示します。",
         empty: "まだ検索がありません。まずはディープサーチを開始してください。",
+        filterPlaceholder: "Filter by diagnosis, biomarker, or treatment",
+        clearFilter: "Clear",
+        noMatches: "No searches match your filter.",
+        placeholderTitle: "Select a report to view results",
+        placeholderDescription:
+          "Use the panel on the left to reopen a report or create a fresh query.",
+        viewLatest: "View latest report",
+      },
+      errors: {
+        queryTooShort: "Tell us what to research (at least 8 characters).",
+        unknownAction: "Unknown action",
+        roundSummaryFallback: "Unable to generate summary for this round.",
+      },
+      credits: {
+        title: "Credits Required",
+        description:
+          "You don't have enough credits to run a deep search. Each analysis costs {credits} credits.",
+        available: "{count} credit{s} available",
+        freeTrial:
+          "{runs} free run{s_runs} left ({credits} free trial credit{s_credits})",
+        purchase: "Purchase Credits",
       },
       reportViewer: {
         disclaimer:
@@ -2043,6 +2189,7 @@ export const ja: TranslationDictionary = {
       },
     },
     biomarkers: {
+      metaTitle: "バイオマーカー追跡",
       breadcrumb: "バイオマーカー",
       pageTitle: "バイオマーカーの推移",
       pageDescription:

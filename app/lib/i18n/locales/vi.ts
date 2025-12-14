@@ -17,6 +17,16 @@ const deepSearchVi = {
     buttonLoading: "Đang khởi tạo...",
     helper:
       "Hệ thống sẽ thực hiện 3 vòng tìm kiếm chuyên sâu: bắt đầu từ phạm vi rộng, đi sâu vào các hướng tiềm năng, và cuối cùng kiểm chứng bằng các báo cáo ca lâm sàng cùng thử nghiệm thực tế.",
+    suggestionsLabel: "Need inspiration?",
+    suggestions: [
+      "What are the latest treatment options for my cancer type and stage?",
+      "Compare side effects and effectiveness of my current treatment alternatives.",
+      "What do my biomarker results mean for my treatment options?",
+      "Explore immunotherapy options available for my condition.",
+    ],
+    placeholderTitle: "Kick off your first Deep Search",
+    placeholderDescription:
+      "Tell us what to research and we will run a 3-round Gemini + Google Search workflow for you.",
     badges: {
       geminiWithSearch: "Gemini 3.0 + Google Search",
       rounds: "3 vòng nghiên cứu",
@@ -34,6 +44,27 @@ const deepSearchVi = {
       "Xem lại các báo cáo trước đây để nắm bắt chi tiết từng vòng nghiên cứu và các tài liệu tham khảo liên quan.",
     empty:
       "Bạn chưa có lịch sử tìm kiếm nào. Hãy thử bắt đầu một tìm kiếm mới ở trên.",
+    filterPlaceholder: "Filter by diagnosis, biomarker, or treatment",
+    clearFilter: "Clear",
+    noMatches: "No searches match your filter.",
+    placeholderTitle: "Select a report to view results",
+    placeholderDescription:
+      "Use the panel on the left to reopen a report or create a fresh query.",
+    viewLatest: "View latest report",
+  },
+  errors: {
+    queryTooShort: "Tell us what to research (at least 8 characters).",
+    unknownAction: "Unknown action",
+    roundSummaryFallback: "Unable to generate summary for this round.",
+  },
+  credits: {
+    title: "Credits Required",
+    description:
+      "You don't have enough credits to run a deep search. Each analysis costs {credits} credits.",
+    available: "{count} credit{s} available",
+    freeTrial:
+      "{runs} free run{s_runs} left ({credits} free trial credit{s_credits})",
+    purchase: "Purchase Credits",
   },
   reportViewer: {
     disclaimer:
@@ -108,7 +139,7 @@ const deepSearchVi = {
     publishedPrefix: "Xuất bản: ",
     accessedPrefix: "Truy cập: ",
   },
-} as const;
+};
 
 export const vi: TranslationDictionary = {
   languageName: "Tiếng Việt",
@@ -626,6 +657,39 @@ export const vi: TranslationDictionary = {
     inviteSupportTeam: "Mời thành viên nhóm hỗ trợ",
     getSecondOpinion: "Ý kiến thứ hai",
     greeting: "Xin chào, {preferredName}!",
+    sidebar: {
+      patientHub: "Trung tâm bệnh nhân",
+      carePlanVersionTemplate: "Kế hoạch chăm sóc v{version}",
+      items: {
+        overview: "Tổng quan",
+        supportTeam: "Đội hỗ trợ",
+        documents: "Trung tâm tài liệu",
+        selfReports: "Tự báo cáo",
+        todos: "Danh sách việc cần làm",
+        timeline: "Dòng thời gian",
+        biomarkers: "Chỉ số sinh học",
+        guidelines: "Hướng dẫn",
+        deepSearch: "Tìm kiếm sâu",
+        trials: "Thử nghiệm",
+        assistant: "Trợ lý",
+        marketplace: "Đóng góp R&D",
+      },
+    },
+    sidebarCaregiver: {
+      supportHub: "Trung tâm đội hỗ trợ",
+      patientsCountTemplate: "Bệnh nhân ({count})",
+      items: {
+        overview: "Tổng quan",
+        myPatients: "Bệnh nhân của tôi",
+        todos: "Danh sách việc cần làm",
+        messages: "Tin nhắn",
+      },
+      roleCard: {
+        title: "Vai trò đội hỗ trợ",
+        description:
+          "Bạn có thể truy cập dữ liệu sức khỏe của bệnh nhân và trao đổi an toàn qua tin nhắn.",
+      },
+    },
     deepSearch: deepSearchVi,
     overview: {
       title: "Tổng quan",
@@ -758,6 +822,7 @@ export const vi: TranslationDictionary = {
     },
     caregiver: {
       title: "Bảng điều khiển của nhóm hỗ trợ",
+      metaTitle: "Bảng điều khiển của nhóm hỗ trợ",
       breadcrumb: "Tổng quan",
       welcomeBack: "Chào mừng bạn quay lại, {name}!",
       supportingPatient: "Bạn đang đồng hành cùng {count} bệnh nhân.",
@@ -1010,6 +1075,11 @@ export const vi: TranslationDictionary = {
       },
     },
     assistant: {
+      metaTitle: "Không gian làm việc Trợ lý",
+      actions: {
+        missingSessionId: "Thiếu ID phiên",
+        unsupportedAction: "Hành động không được hỗ trợ",
+      },
       breadcrumb: "Trợ lý",
       heroTitle: "Không gian Trợ lý AI",
       heroDescription:
@@ -1097,7 +1167,31 @@ export const vi: TranslationDictionary = {
       },
     },
     caregivers: {
+      metaTitle: "Nhóm hỗ trợ của tôi",
       breadcrumb: "Nhóm hỗ trợ",
+      actions: {
+        inviteErrorRole: "Chỉ bệnh nhân mới có thể mời thành viên nhóm hỗ trợ.",
+        emailRequired: "Vui lòng nhập email.",
+        maxInvitesError:
+          "Bạn đã đạt giới hạn số lượng lời mời đang chờ (10). Vui lòng đợi các lời mời hiện tại được chấp nhận hoặc hủy bỏ chúng trước khi gửi thêm.",
+        inviteErrorGeneric: "Không thể gửi lời mời.",
+        invalidRequest: "Yêu cầu không hợp lệ.",
+        updateError: "Không thể cập nhật quyền hạn nhóm hỗ trợ.",
+        revokeError: "Không thể thu hồi quyền truy cập.",
+        respondErrorRole:
+          "Chỉ bệnh nhân mới có thể giải quyết yêu cầu quản lý quyền truy cập.",
+        respondErrorGeneric: "Không thể cập nhật yêu cầu truy cập này.",
+        resendErrorRole: "Chỉ bệnh nhân mới có thể gửi lại lời mời.",
+        resendErrorGeneric: "Không thể gửi lại lời mời.",
+        unsupportedAction: "Hành động không được hỗ trợ.",
+        successInvite: "Đã gửi lời mời",
+        successAccessRevoked: "Đã thu hồi quyền truy cập",
+        successPermissionsUpdated: "Đã cập nhật quyền hạn nhóm hỗ trợ",
+        successRequestUpdated: "Đã cập nhật yêu cầu truy cập.",
+        successResend: "Đã gửi lại lời mời thành công",
+        newRequestToast: "Đã nhận được yêu cầu quản lý quyền truy cập",
+        newRequestDesc: "Xem xét và phản hồi bên dưới.",
+      },
       pageTitle: "Nhóm hỗ trợ của tôi",
       pageDescriptionTemplate:
         "{name}, hãy mời người thân hoặc bạn bè cùng chia sẻ hành trình sức khỏe. Bạn luôn nắm quyền kiểm soát ai xem gì và có thể thay đổi quyền truy cập bất cứ lúc nào.",
@@ -1418,12 +1512,54 @@ export const vi: TranslationDictionary = {
         phase: "Giai đoạn",
         copySelected: "Sao chép ({count} mục)",
         showingTemplate: "{count} thử nghiệm lâm sàng",
+        all: "Tất cả",
+        preparing: "Đang chuẩn bị...",
       },
       grouping: {
         targeted: "Liệu pháp nhắm trúng đích",
         immunotherapy: "Liệu pháp miễn dịch",
         cell: "Liệu pháp tế bào",
         other: "Các thử nghiệm khác",
+        trialCount: "{count} thử nghiệm",
+      },
+      card: {
+        selectAria: "Chọn {title}",
+        score: "Điểm {score}",
+        recruiting: "Đang tuyển",
+        assessNow: "Đánh giá ngay",
+        assessing: "Đang đánh giá...",
+        matchedCriteria: "Tiêu chí phù hợp",
+        missingInfo: "Thông tin thiếu",
+        moreTemplate: "+{count} khác",
+      },
+      actions: {
+        shareSummaryError:
+          "Vui lòng chọn ít nhất một thử nghiệm để tạo tóm tắt.",
+        shareSummaryMismatch:
+          "Các thử nghiệm đã chọn không còn khả dụng. Vui lòng làm mới trang và thử lại.",
+        shareSummaryBuildError: "Không thể tạo bản tóm tắt. Vui lòng thử lại.",
+        cloudflareError: "Môi trường Cloudflare không khả dụng.",
+        startMatchingError:
+          "Không thể bắt đầu tìm kiếm thử nghiệm. Vui lòng thử lại.",
+        trialIdRequired: "Cần có ID thử nghiệm",
+        nctIdRequired: "Cần có ID NCT",
+        trialNotFound: "Không tìm thấy thử nghiệm",
+        assessError: "Không thể đánh giá thử nghiệm. Vui lòng thử lại.",
+        unsupportedAction: "Hành động không được hỗ trợ.",
+      },
+      toasts: {
+        assessmentStarted: "Đã bắt đầu đánh giá. Kết quả sẽ sớm xuất hiện.",
+        matchingStarted:
+          "Đã bắt đầu tìm kiếm. Kết quả sẽ được cập nhật ngay khi sẵn sàng.",
+      },
+      payment: {
+        creditsRequiredTitle: "Cần thêm tín dụng",
+        creditsRequiredDesc:
+          "Bạn không đủ tín dụng để chạy tìm kiếm. Mỗi lần phân tích tốn {credits} tín dụng.",
+        availableCredits: "Hiện có {count} tín dụng",
+        freeRunsLeft:
+          "Còn {runs} lần chạy miễn phí ({credits} tín dụng dùng thử)",
+        purchaseButton: "Mua tín dụng",
       },
       filters: {
         headerTitle: "Lọc & Chọn lọc",
@@ -1652,9 +1788,24 @@ export const vi: TranslationDictionary = {
           paymentRequiredToast:
             "Nạp thêm tín dụng để tiếp tục sử dụng gợi ý AI.",
           paymentRequiredMessage: "Bạn cần có tín dụng để nhận gợi ý AI.",
+
+          snapshotMissingError:
+            "We couldn't find any processed documents yet. Please upload a medical record and wait for it to finish processing.",
+          genericError: "Failed to get AI suggestions. Please try again.",
         },
         toasts: {
           guidelineSelectedTemplate: "Đã chọn: {guideline}",
+        },
+
+        creditsRequired: {
+          title: "Credits Required",
+          descriptionTemplate:
+            "You don't have enough credits to run this analysis. Each analysis costs {credits} credits.",
+          button: "Purchase Credits",
+        },
+        allGuidelines: {
+          title: "All NCCN Guidelines",
+          description: "Select the guideline that best matches your condition",
         },
       },
       analysis: {
@@ -1723,6 +1874,14 @@ export const vi: TranslationDictionary = {
         "Vui lòng chạy phân tích phác đồ điều trị trước để sử dụng tính năng này.",
       section: {
         latestAnalysisTemplate: "Phân tích gần nhất lúc {time}",
+        currentPlanDescription:
+          "Chúng tôi tự động sử dụng bối cảnh chăm sóc mới nhất của bạn—không cần chọn phác đồ.",
+        latestRecordsTitle:
+          "Sử dụng hồ sơ mới nhất của bạn—không cần phân tích trước.",
+        latestRecordsSubtitle: "Tự động liên kết với hồ sơ mới nhất của bạn.",
+        viewDefaultQuestions: "Xem câu hỏi mặc định",
+        cardTitle: "Ý kiến thứ hai độc lập",
+        noReportData: "Dữ liệu báo cáo không có sẵn.",
         inProgressTitle: "Đang xử lý yêu cầu",
         inProgressDescriptionFallback:
           "Hệ thống đang tổng hợp ý kiến thứ hai cho bạn...",
@@ -1757,6 +1916,27 @@ export const vi: TranslationDictionary = {
               "Những bước tiếp theo quan trọng nhất hoặc khoảng trống thông tin nào cần được giải quyết?",
           },
         },
+      },
+      tabs: {
+        overview: "Tổng quan",
+        diagnosis: "Chẩn đoán",
+        treatment: "Điều trị",
+        critical: "Quan trọng",
+        actions: "Hành động",
+        candid: "Thẳng thắn",
+      },
+      credits: {
+        reserveError:
+          "Vui lòng nạp thêm tín dụng để tiếp tục. Chúng tôi không thể giữ chỗ tín dụng cho yêu cầu này.",
+        creditsRequiredTitle: "Yêu cầu tín dụng",
+        notEnoughCredits:
+          "Không đủ tín dụng. Mỗi phân tích tốn {credits} tín dụng.",
+        couldNotReserve:
+          "Chúng tôi không thể giữ chỗ tín dụng cho yêu cầu này. Vui lòng nạp thêm tín dụng và thử lại.",
+        availableBalance: "{balance} tín dụng khả dụng",
+        freeTrialRemaining:
+          "Còn lại {remaining} lần chạy miễn phí ({total} tín dụng dùng thử miễn phí)",
+        purchaseButton: "Mua tín dụng",
       },
       form: {
         summaryToggleLabel: "Thêm câu hỏi riêng của bạn (tùy chọn)",
@@ -1956,6 +2136,7 @@ export const vi: TranslationDictionary = {
       },
     },
     biomarkers: {
+      metaTitle: "Theo dõi chỉ số sinh học",
       breadcrumb: "Chỉ số sinh học",
       pageTitle: "Theo dõi chỉ số sinh học",
       pageDescription:

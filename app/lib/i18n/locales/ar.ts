@@ -16,6 +16,16 @@ const deepSearchAr = {
     buttonLoading: "جارٍ بدء البحث…",
     helper:
       "سنقوم بإجراء 3 جولات بحثية متعمقة باستخدام Gemini مع الاستعانة ببحث Google: نبدأ بنظرة شاملة، ثم نتعمّق في المسارات الواعدة، وأخيرًا نتحقق عبر دراسات الحالات والتجارب السريرية.",
+    suggestionsLabel: "Need inspiration?",
+    suggestions: [
+      "What are the latest treatment options for my cancer type and stage?",
+      "Compare side effects and effectiveness of my current treatment alternatives.",
+      "What do my biomarker results mean for my treatment options?",
+      "Explore immunotherapy options available for my condition.",
+    ],
+    placeholderTitle: "Kick off your first Deep Search",
+    placeholderDescription:
+      "Tell us what to research and we will run a 3-round Gemini + Google Search workflow for you.",
     badges: {
       geminiWithSearch: "Gemini 3.0 + بحث Google",
       rounds: "الجولات: 3",
@@ -30,6 +40,27 @@ const deepSearchAr = {
     description:
       "اختر تقريرًا للاطلاع على النتائج الكاملة وتفاصيل الجولات والمراجع.",
     empty: "لا توجد عمليات بحث سابقة. ابدأ أول بحث متعمّق لك من الأعلى.",
+    filterPlaceholder: "Filter by diagnosis, biomarker, or treatment",
+    clearFilter: "Clear",
+    noMatches: "No searches match your filter.",
+    placeholderTitle: "Select a report to view results",
+    placeholderDescription:
+      "Use the panel on the left to reopen a report or create a fresh query.",
+    viewLatest: "View latest report",
+  },
+  errors: {
+    queryTooShort: "Tell us what to research (at least 8 characters).",
+    unknownAction: "Unknown action",
+    roundSummaryFallback: "Unable to generate summary for this round.",
+  },
+  credits: {
+    title: "Credits Required",
+    description:
+      "You don't have enough credits to run a deep search. Each analysis costs {credits} credits.",
+    available: "{count} credit{s} available",
+    freeTrial:
+      "{runs} free run{s_runs} left ({credits} free trial credit{s_credits})",
+    purchase: "Purchase Credits",
   },
   reportViewer: {
     disclaimer:
@@ -98,7 +129,7 @@ const deepSearchAr = {
     publishedPrefix: "نُشر في: ",
     accessedPrefix: "تم الاطلاع في: ",
   },
-} as const;
+};
 
 export const ar: TranslationDictionary = {
   languageName: "العربية",
@@ -607,6 +638,39 @@ export const ar: TranslationDictionary = {
     inviteSupportTeam: "دعوة عضو فريق الدعم",
     getSecondOpinion: "رأي ثان",
     greeting: "مرحباً، {preferredName}!",
+    sidebar: {
+      patientHub: "مركز المريض",
+      carePlanVersionTemplate: "خطة الرعاية v{version}",
+      items: {
+        overview: "نظرة عامة",
+        supportTeam: "فريق الدعم",
+        documents: "مكتبة المستندات",
+        selfReports: "تقارير ذاتية",
+        todos: "قائمة المهام",
+        timeline: "الخط الزمني",
+        biomarkers: "المؤشرات الحيوية",
+        guidelines: "الإرشادات",
+        deepSearch: "بحث عميق",
+        trials: "التجارب",
+        assistant: "المساعد",
+        marketplace: "مساهمة البحث والتطوير",
+      },
+    },
+    sidebarCaregiver: {
+      supportHub: "مركز فريق الدعم",
+      patientsCountTemplate: "المرضى ({count})",
+      items: {
+        overview: "نظرة عامة",
+        myPatients: "مرضاي",
+        todos: "قائمة المهام",
+        messages: "الرسائل",
+      },
+      roleCard: {
+        title: "دور فريق الدعم",
+        description:
+          "يمكنك الوصول إلى بيانات المريض والتواصل بأمان عبر المراسلة.",
+      },
+    },
     deepSearch: deepSearchAr,
     overview: {
       title: "لوحة التحكم",
@@ -736,6 +800,7 @@ export const ar: TranslationDictionary = {
     },
     caregiver: {
       title: "لوحة فريق الدعم",
+      metaTitle: "لوحة فريق الدعم",
       breadcrumb: "نظرة عامة",
       welcomeBack: "أهلاً بك، {name}!",
       supportingPatient: "أنت سند لـ {count} مريض.",
@@ -979,6 +1044,11 @@ export const ar: TranslationDictionary = {
       },
     },
     assistant: {
+      metaTitle: "مساحة المساعد",
+      actions: {
+        missingSessionId: "معرف الجلسة مفقود",
+        unsupportedAction: "إجراء غير مدعوم",
+      },
       breadcrumb: "المساعد",
       heroTitle: "المساعد الطبي الذكي",
       heroDescription:
@@ -1061,7 +1131,30 @@ export const ar: TranslationDictionary = {
       },
     },
     caregivers: {
+      metaTitle: "فريق الدعم",
       breadcrumb: "فريق الدعم",
+      actions: {
+        inviteErrorRole: "يمكن للمرضى فقط دعوة أعضاء فريق الدعم.",
+        emailRequired: "البريد الإلكتروني مطلوب.",
+        maxInvitesError:
+          "لقد وصلت إلى الحد الأقصى للدعوات المعلقة (10). يرجى الانتظار حتى يتم قبول الدعوات الحالية أو إلغاؤها قبل إرسال المزيد.",
+        inviteErrorGeneric: "تعذر إرسال الدعوة.",
+        invalidRequest: "طلب غير صالح.",
+        updateError: "تعذر تحديث أذونات فريق الدعم.",
+        revokeError: "تعذر إلغاء الوصول.",
+        respondErrorRole: "يمكن للمرضى فقط حل طلبات إدارة الوصول.",
+        respondErrorGeneric: "تعذر تحديث طلب الوصول هذا.",
+        resendErrorRole: "يمكن للمرضى فقط إعادة إرسال الدعوات.",
+        resendErrorGeneric: "تعذر إعادة إرسال الدعوة.",
+        unsupportedAction: "إجراء غير مدعوم.",
+        successInvite: "تم إرسال الدعوة",
+        successAccessRevoked: "تم إلغاء الوصول",
+        successPermissionsUpdated: "تم تحديث أذونات فريق الدعم",
+        successRequestUpdated: "تم تحديث طلب الوصول.",
+        successResend: "تم إعادة إرسال الدعوة بنجاح",
+        newRequestToast: "تم استلام طلب إدارة الوصول",
+        newRequestDesc: "راجع واستجب أدناه.",
+      },
       pageTitle: "فريق الدعم",
       pageDescriptionTemplate:
         "{name}، هنا يمكنك بناء دائرة دعمك. ادعُ عائلتك وأصدقائك وشاركهم رحلتك الصحية بأمان، مع تحكم كامل فيمن يرى ماذا.",
@@ -1378,6 +1471,51 @@ export const ar: TranslationDictionary = {
         phase: "المرحلة",
         copySelected: "نسخ ({count})",
         showingTemplate: "{count} تجربة",
+        all: "الكل",
+        preparing: "جارٍ التجهيز...",
+      },
+      grouping: {
+        targeted: "العلاج الموجه",
+        immunotherapy: "العلاج المناعي",
+        cell: "العلاج الخلوي",
+        other: "تجارب أخرى",
+        trialCount: "{count} تجربة",
+      },
+      card: {
+        selectAria: "اختر {title}",
+        score: "التوافق {score}",
+        recruiting: "تقبل مرضى",
+        assessNow: "قيّم الآن",
+        assessing: "جارٍ التقييم...",
+        matchedCriteria: "معايير متطابقة",
+        missingInfo: "معلومات ناقصة",
+        moreTemplate: "+{count} أخرى",
+      },
+      actions: {
+        shareSummaryError: "يجب اختيار تجربة واحدة على الأقل لإنشاء الملخص.",
+        shareSummaryMismatch:
+          "التجارب المختارة لم تعد متاحة. يرجى تحديث الصفحة والمحاولة مرة أخرى.",
+        shareSummaryBuildError: "تعذر إنشاء الملخص. يرجى المحاولة مرة أخرى.",
+        cloudflareError: "بيئة العمل غير متاحة حالياً.",
+        startMatchingError: "تعذر بدء عملية المطابقة. يرجى المحاولة مرة أخرى.",
+        trialIdRequired: "معرف التجربة مطلوب",
+        nctIdRequired: "معرف NCT مطلوب",
+        trialNotFound: "التجربة غير موجودة",
+        assessError: "تعذر تقييم التجربة. يرجى المحاولة مرة أخرى.",
+        unsupportedAction: "إجراء غير مدعوم.",
+      },
+      toasts: {
+        assessmentStarted: "بدأ التقييم. ستظهر النتائج قريبًا.",
+        matchingStarted:
+          "بدأت عملية المطابقة. سنقوم بتحديث النتائج بمجرد جاهزيتها.",
+      },
+      payment: {
+        creditsRequiredTitle: "رصيد غير كافٍ",
+        creditsRequiredDesc:
+          "لا تملك رصيدًا كافيًا لإجراء المطابقة. تكلفة التحليل {credits} نقطة.",
+        availableCredits: "{count} نقطة متاحة",
+        freeRunsLeft: "متبقي {runs} محاولة مجانية ({credits} نقاط تجريبية)",
+        purchaseButton: "شراء رصيد",
       },
       filters: {
         headerTitle: "تخصيص القائمة",
@@ -1566,9 +1704,24 @@ export const ar: TranslationDictionary = {
           paymentRequiredToast: "يرجى شحن الرصيد لاستخدام الميزة الذكية.",
           paymentRequiredMessage:
             "تحتاج لرصيد إضافي للحصول على الاقتراحات التلقائية.",
+
+          snapshotMissingError:
+            "We couldn't find any processed documents yet. Please upload a medical record and wait for it to finish processing.",
+          genericError: "Failed to get AI suggestions. Please try again.",
         },
         toasts: {
           guidelineSelectedTemplate: "تم اختيار: {guideline}",
+        },
+
+        creditsRequired: {
+          title: "Credits Required",
+          descriptionTemplate:
+            "You don't have enough credits to run this analysis. Each analysis costs {credits} credits.",
+          button: "Purchase Credits",
+        },
+        allGuidelines: {
+          title: "All NCCN Guidelines",
+          description: "Select the guideline that best matches your condition",
         },
       },
       analysis: {
@@ -1635,6 +1788,13 @@ export const ar: TranslationDictionary = {
         "نحتاج لتحليل خطتك العلاجية الحالية قبل أن نتمكن من تقديم رأي ثانٍ.",
       section: {
         latestAnalysisTemplate: "آخر تحديث للتحليل: {time}",
+        currentPlanDescription:
+          "نستخدم تلقائيًا أحدث سياق رعاية خاص بك — لا يلزم تحديد إرشادات.",
+        latestRecordsTitle: "استخدام أحدث سجلاتك — لا يلزم إجراء تحليل مسبق.",
+        latestRecordsSubtitle: "مرتبط تلقائيًا بأحدث سجلاتك.",
+        viewDefaultQuestions: "عرض الأسئلة الافتراضية",
+        cardTitle: "رأي ثانٍ مستقل",
+        noReportData: "بيانات التقرير غير متوفرة.",
         inProgressTitle: "جارٍ إعداد التقرير",
         inProgressDescriptionFallback:
           "فريقنا الذكي يعمل الآن على صياغة الرأي الثاني...",
@@ -1669,6 +1829,26 @@ export const ar: TranslationDictionary = {
               "ما هي المعلومات أو الخطوات المفقودة التي يجب استكمالها فورًا؟",
           },
         },
+      },
+      tabs: {
+        overview: "نظرة عامة",
+        diagnosis: "التشخيص",
+        treatment: "العلاج",
+        critical: "حرج",
+        actions: "إجراءات",
+        candid: "صريح",
+      },
+      credits: {
+        reserveError:
+          "يرجى إضافة رصيد للمتابعة. لم نتمكن من حجز رصيد لهذا الطلب.",
+        creditsRequiredTitle: "الرصيد مطلوب",
+        notEnoughCredits: "الرصيد غير كافٍ. كل تحليل يكلف {credits} رصيد.",
+        couldNotReserve:
+          "لم نتمكن من حجز رصيد لهذا الطلب. يرجى إضافة رصيد والمحاولة مرة أخرى.",
+        availableBalance: "{balance} رصيد متاح",
+        freeTrialRemaining:
+          "تبقى {remaining} محاولة مجانية ({total} رصيد تجريبي مجاني)",
+        purchaseButton: "شراء رصيد",
       },
       form: {
         summaryToggleLabel: "لديك سؤال محدد؟ (اختياري)",
@@ -1860,6 +2040,7 @@ export const ar: TranslationDictionary = {
       },
     },
     biomarkers: {
+      metaTitle: "تتبع المؤشرات الحيوية",
       breadcrumb: "المؤشرات الحيوية",
       pageTitle: "لوحة المؤشرات الحيوية",
       pageDescription:

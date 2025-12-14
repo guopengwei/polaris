@@ -739,6 +739,7 @@ export const en: TranslationDictionary = {
     },
     caregiver: {
       title: "Support Team Dashboard",
+      metaTitle: "Caregiver Dashboard",
       breadcrumb: "Overview",
       welcomeBack: "Welcome back, {name}!",
       supportingPatient: "You’re supporting {count} patient.",
@@ -986,6 +987,11 @@ export const en: TranslationDictionary = {
       },
     },
     assistant: {
+      metaTitle: "Assistant Workspace",
+      actions: {
+        missingSessionId: "Missing session id",
+        unsupportedAction: "Unsupported action",
+      },
       breadcrumb: "Assistant",
       heroTitle: "AI Assistant Workspace",
       heroDescription:
@@ -1070,7 +1076,30 @@ export const en: TranslationDictionary = {
       },
     },
     caregivers: {
+      metaTitle: "My Support Team",
       breadcrumb: "Support Team",
+      actions: {
+        inviteErrorRole: "Only patients can invite support team members.",
+        emailRequired: "Email is required.",
+        maxInvitesError:
+          "You have reached the maximum number of pending invitations (10). Please wait for existing invitations to be accepted or cancel them before sending more.",
+        inviteErrorGeneric: "Unable to send invitation.",
+        invalidRequest: "Invalid request.",
+        updateError: "Unable to update support team permissions.",
+        revokeError: "Unable to revoke access.",
+        respondErrorRole: "Only patients can resolve manage access requests.",
+        respondErrorGeneric: "Unable to update this access request.",
+        resendErrorRole: "Only patients can resend invitations.",
+        resendErrorGeneric: "Unable to resend invitation.",
+        unsupportedAction: "Unsupported action.",
+        successInvite: "Invitation sent",
+        successAccessRevoked: "Access revoked",
+        successPermissionsUpdated: "Support team permissions updated",
+        successRequestUpdated: "Access request updated.",
+        successResend: "Invitation resent successfully",
+        newRequestToast: "Manage access request received",
+        newRequestDesc: "Review and respond below.",
+      },
       pageTitle: "My Support Team",
       pageDescriptionTemplate:
         "{name}, invite family members or friends to access your health data securely. You control who sees what and can revoke access anytime.",
@@ -1338,6 +1367,36 @@ export const en: TranslationDictionary = {
         paymentRequiredToast:
           "Add credits to run trial matching or assessments.",
       },
+      actions: {
+        shareSummaryError:
+          "Select at least one trial to build a share summary.",
+        shareSummaryMismatch:
+          "Your selected trials are no longer available. Refresh and try again.",
+        shareSummaryBuildError:
+          "We couldn't build your summary. Please try again.",
+        cloudflareError: "Cloudflare environment unavailable.",
+        startMatchingError: "Unable to start trial matching. Please try again.",
+        trialIdRequired: "Trial ID is required",
+        nctIdRequired: "NCT ID is required",
+        trialNotFound: "Trial not found",
+        assessError: "Unable to assess trial. Please try again.",
+        unsupportedAction: "Unsupported action.",
+      },
+      toasts: {
+        assessmentStarted:
+          "Assessment started. The results will appear shortly.",
+        matchingStarted:
+          "Trial matching started. We'll refresh results as soon as they're ready.",
+      },
+      payment: {
+        creditsRequiredTitle: "Credits Required",
+        creditsRequiredDesc:
+          "You don't have enough credits to run trial matching. Each analysis costs {credits} credits.",
+        availableCredits: "{count} credit{s} available",
+        freeRunsLeft:
+          "{runs} free run{s} left ({credits} free trial credit{s})",
+        purchaseButton: "Purchase Credits",
+      },
       empty: {
         title: "Finding Your Trial Matches",
         description:
@@ -1394,15 +1453,23 @@ export const en: TranslationDictionary = {
         decision: "Decision",
         phase: "Phase",
         copySelected: "Copy selected ({count})",
+        preparing: "Preparing...",
         showingTemplate: "{count} trials",
+        all: "All",
       },
       grouping: {
         targeted: "Targeted therapy",
         immunotherapy: "Immunotherapy",
         cell: "Cell therapy",
         other: "Other trials",
+        trialCount: "{count} trial{s}",
       },
       card: {
+        selectAria: "Select {title}",
+        score: "Score {score}",
+        recruiting: "Recruiting",
+        assessNow: "Assess Now",
+        assessing: "Assessing...",
         matchedCriteria: "Matched Criteria",
         missingInfo: "Missing Information",
         moreTemplate: "+{count} more",
@@ -1551,6 +1618,16 @@ export const en: TranslationDictionary = {
         buttonLoading: "Starting Deep Search…",
         helper:
           "We'll run a 3-round Gemini deep search using Google Search grounding: start wide, dive into promising leads, then validate with case studies and trials.",
+        suggestionsLabel: "Need inspiration?",
+        suggestions: [
+          "What are the latest treatment options for my cancer type and stage?",
+          "Compare side effects and effectiveness of my current treatment alternatives.",
+          "What do my biomarker results mean for my treatment options?",
+          "Explore immunotherapy options available for my condition.",
+        ],
+        placeholderTitle: "Kick off your first Deep Search",
+        placeholderDescription:
+          "Tell us what to research and we will run a 3-round Gemini + Google Search workflow for you.",
         badges: {
           geminiWithSearch: "Gemini 3.0 + Google Search",
           rounds: "Rounds: 3",
@@ -1565,6 +1642,27 @@ export const en: TranslationDictionary = {
         description:
           "Select a report to see full results, round breakdown, and references.",
         empty: "No searches yet. Start your first Deep Search above.",
+        filterPlaceholder: "Filter by diagnosis, biomarker, or treatment",
+        clearFilter: "Clear",
+        noMatches: "No searches match your filter.",
+        placeholderTitle: "Select a report to view results",
+        placeholderDescription:
+          "Use the panel on the left to reopen a report or create a fresh query.",
+        viewLatest: "View latest report",
+      },
+      errors: {
+        queryTooShort: "Tell us what to research (at least 8 characters).",
+        unknownAction: "Unknown action",
+        roundSummaryFallback: "Unable to generate summary for this round.",
+      },
+      credits: {
+        title: "Credits Required",
+        description:
+          "You don't have enough credits to run a deep search. Each analysis costs {credits} credits.",
+        available: "{count} credit{s} available",
+        freeTrial:
+          "{runs} free run{s_runs} left ({credits} free trial credit{s_credits})",
+        purchase: "Purchase Credits",
       },
       reportViewer: {
         disclaimer:
@@ -1738,9 +1836,24 @@ export const en: TranslationDictionary = {
             "No suggestions available. Please upload medical documents first.",
           paymentRequiredToast: "Add credits to continue using AI suggestions.",
           paymentRequiredMessage: "You need credits to get AI suggestions.",
+
+          snapshotMissingError:
+            "We couldn't find any processed documents yet. Please upload a medical record and wait for it to finish processing.",
+          genericError: "Failed to get AI suggestions. Please try again.",
         },
         toasts: {
           guidelineSelectedTemplate: "Selected: {guideline}",
+        },
+
+        creditsRequired: {
+          title: "Credits Required",
+          descriptionTemplate:
+            "You don't have enough credits to run this analysis. Each analysis costs {credits} credits.",
+          button: "Purchase Credits",
+        },
+        allGuidelines: {
+          title: "All NCCN Guidelines",
+          description: "Select the guideline that best matches your condition",
         },
       },
       analysis: {
@@ -1806,6 +1919,15 @@ export const en: TranslationDictionary = {
         "Run a guideline analysis first to unlock second opinions.",
       section: {
         latestAnalysisTemplate: "Latest analysis {time}",
+        currentPlanDescription:
+          "We automatically use your latest care context—no guideline selection needed.",
+        latestRecordsTitle:
+          "Using your latest records—no prior analysis needed.",
+        latestRecordsSubtitle:
+          "Tied to your most recent records automatically.",
+        viewDefaultQuestions: "View default questions",
+        cardTitle: "Independent Second Opinion",
+        noReportData: "Report data unavailable.",
         inProgressTitle: "Second Opinion in Progress",
         inProgressDescriptionFallback: "Processing your second opinion...",
         summaryHeading: "Guideline Summary",
@@ -1839,6 +1961,27 @@ export const en: TranslationDictionary = {
               "What are the most important next steps or information gaps that need to be addressed?",
           },
         },
+      },
+      tabs: {
+        overview: "Overview",
+        diagnosis: "Diagnosis",
+        treatment: "Treatment",
+        critical: "Critical",
+        actions: "Actions",
+        candid: "Candid",
+      },
+      credits: {
+        reserveError:
+          "Add credits to continue. We couldn't reserve credits for this request.",
+        creditsRequiredTitle: "Credits Required",
+        notEnoughCredits:
+          "Not enough credits. Each analysis costs {credits} credits.",
+        couldNotReserve:
+          "We couldn't reserve credits for this request. Add credits and try again.",
+        availableBalance: "{balance} credit{s} available",
+        freeTrialRemaining:
+          "{remaining} free run{s_runs} left ({total} free trial credit{s_credits})",
+        purchaseButton: "Purchase Credits",
       },
       form: {
         summaryToggleLabel: "Add a specific focus question (optional)",
@@ -2101,6 +2244,7 @@ export const en: TranslationDictionary = {
       },
     },
     biomarkers: {
+      metaTitle: "Biomarker Tracking",
       breadcrumb: "Biomarkers",
       pageTitle: "Biomarker Tracking",
       pageDescription:

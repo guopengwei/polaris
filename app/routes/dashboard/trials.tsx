@@ -611,7 +611,10 @@ export default function TrialsRoute({
     const submitting = assessFetcher.state !== "idle";
     if (wasAssessing.current && !submitting) {
       if (assessFetcher.data?.success) {
-        toast.success("Assessment started. The results will appear shortly.");
+        toast.success(
+          t.toasts?.assessmentStarted ??
+            "Assessment started. The results will appear shortly.",
+        );
         setAssessingTrialId(null);
         revalidator.revalidate();
       } else if (assessFetcher.data?.error) {
@@ -620,7 +623,12 @@ export default function TrialsRoute({
       }
     }
     wasAssessing.current = submitting;
-  }, [assessFetcher.data, assessFetcher.state, revalidator]);
+  }, [
+    assessFetcher.data,
+    assessFetcher.state,
+    revalidator,
+    t.toasts?.assessmentStarted,
+  ]);
 
   useEffect(() => {
     if (shareFetcher.data?.summary) {
@@ -660,7 +668,8 @@ export default function TrialsRoute({
     if (wasMatchSubmitting.current && !isSubmitting) {
       if (matchFetcher.data?.success) {
         toast.success(
-          "Trial matching started. We'll refresh results as soon as they're ready.",
+          t.toasts?.matchingStarted ??
+            "Trial matching started. We'll refresh results as soon as they're ready.",
         );
         revalidator.revalidate();
       } else if (
@@ -671,7 +680,12 @@ export default function TrialsRoute({
       }
     }
     wasMatchSubmitting.current = isSubmitting;
-  }, [matchFetcher.data, matchFetcher.state, revalidator]);
+  }, [
+    matchFetcher.data,
+    matchFetcher.state,
+    revalidator,
+    t.toasts?.matchingStarted,
+  ]);
 
   useEffect(() => {
     if (job?.status === "queued" || job?.status === "processing") {
@@ -699,6 +713,26 @@ export default function TrialsRoute({
   const paymentFreeTrialRunsRemaining = paymentData
     ? getRunsFromCredits(paymentData.freeTrialRemaining)
     : 0;
+  const freeTrialRunSuffix = paymentFreeTrialRunsRemaining === 1 ? "" : "s";
+  const freeTrialCreditSuffix = paymentData
+    ? paymentData.freeTrialRemaining === 1
+      ? ""
+      : "s"
+    : "";
+  const paymentFreeRunsCopy = paymentData
+    ? formatTemplate(
+        t.payment?.freeRunsLeft ??
+          "{runs} free run{s_runs} left ({credits} free trial credit{s_credits})",
+        {
+          runs: String(paymentFreeTrialRunsRemaining),
+          credits: String(paymentData.freeTrialRemaining),
+          s_runs: freeTrialRunSuffix,
+          s_credits: freeTrialCreditSuffix,
+        },
+      )
+        .replace("{s}", freeTrialRunSuffix)
+        .replace("{s}", freeTrialCreditSuffix)
+    : null;
   const paymentAlert =
     paymentRequired && paymentData ? (
       <Alert
@@ -707,27 +741,27 @@ export default function TrialsRoute({
       >
         <AlertCircleIcon className="h-4 w-4 text-amber-600 dark:text-amber-400" />
         <AlertTitle className="text-amber-800 dark:text-amber-200">
-          Credits Required
+          {t.payment?.creditsRequiredTitle ?? "Credits Required"}
         </AlertTitle>
         <AlertDescription className="text-amber-700 dark:text-amber-300">
           <p className="mb-3">
-            You don't have enough credits to run trial matching. Each analysis
-            costs {CREDITS_PER_ANALYSIS} credits.
+            {formatTemplate(
+              t.payment?.creditsRequiredDesc ??
+                "You don't have enough credits to run trial matching. Each analysis costs {credits} credits.",
+              { credits: String(CREDITS_PER_ANALYSIS) },
+            )}
           </p>
           <div className="flex flex-wrap items-center gap-3 text-sm">
             {paymentData.creditBalance > 0 && (
               <span>
-                {paymentData.creditBalance} credit
-                {paymentData.creditBalance !== 1 ? "s" : ""} available
+                {formatTemplate(
+                  t.payment?.availableCredits ?? "{count} credit{s} available",
+                  { count: String(paymentData.creditBalance) },
+                ).replace("{s}", paymentData.creditBalance !== 1 ? "s" : "")}
               </span>
             )}
             {paymentData.freeTrialRemaining > 0 && (
-              <span>
-                {paymentFreeTrialRunsRemaining} free run
-                {paymentFreeTrialRunsRemaining !== 1 ? "s" : ""} left (
-                {paymentData.freeTrialRemaining} free trial credit
-                {paymentData.freeTrialRemaining !== 1 ? "s" : ""})
-              </span>
+              <span>{paymentFreeRunsCopy}</span>
             )}
           </div>
           <div className="mt-4">
@@ -737,7 +771,7 @@ export default function TrialsRoute({
               className="bg-amber-600 hover:bg-amber-700 dark:bg-amber-500 dark:hover:bg-amber-600"
             >
               <SparklesIcon className="mr-2 h-4 w-4" />
-              Purchase Credits
+              {t.payment?.purchaseButton ?? "Purchase Credits"}
             </Button>
           </div>
         </AlertDescription>
@@ -1104,6 +1138,7 @@ function TrialsFilterBar({
   isCopying: boolean;
   t: ReturnType<typeof useTrialsTranslations>;
 }) {
+  const allLabel = t?.filterBar?.all ?? "All";
   return (
     <div className="flex flex-wrap items-center gap-4 rounded-lg border border-border/60 bg-muted/20 p-4">
       {/* Trial count indicator */}
@@ -1127,12 +1162,10 @@ function TrialsFilterBar({
             onValueChange={(v) => onFilterChange({ country: v })}
           >
             <SelectTrigger className="w-[160px]">
-              <SelectValue placeholder="All" />
+              <SelectValue placeholder={allLabel} />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">
-                {t?.filters?.groups?.all ?? "All"}
-              </SelectItem>
+              <SelectItem value="all">{allLabel}</SelectItem>
               {filters.countries.map((country) => (
                 <SelectItem key={country} value={country}>
                   {country}
@@ -1152,12 +1185,10 @@ function TrialsFilterBar({
             onValueChange={(v) => onFilterChange({ decision: v })}
           >
             <SelectTrigger className="w-[140px]">
-              <SelectValue placeholder="All" />
+              <SelectValue placeholder={allLabel} />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">
-                {t?.filters?.groups?.all ?? "All"}
-              </SelectItem>
+              <SelectItem value="all">{allLabel}</SelectItem>
               {filters.decisions.map((decision) => (
                 <SelectItem key={decision} value={decision}>
                   {decision}
@@ -1177,12 +1208,10 @@ function TrialsFilterBar({
             onValueChange={(v) => onFilterChange({ phase: v })}
           >
             <SelectTrigger className="w-[130px]">
-              <SelectValue placeholder="All" />
+              <SelectValue placeholder={allLabel} />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">
-                {t?.filters?.groups?.all ?? "All"}
-              </SelectItem>
+              <SelectItem value="all">{allLabel}</SelectItem>
               {filters.phases.map((phase) => (
                 <SelectItem key={phase} value={phase}>
                   {phase}
@@ -1270,7 +1299,9 @@ function TrialCard({
             onCheckedChange={onToggle}
             onClick={(e) => e.stopPropagation()}
             className="mt-1"
-            aria-label={`Select ${trial.title}`}
+            aria-label={formatTemplate(t.card?.selectAria ?? "Select {title}", {
+              title: trial.title,
+            })}
           />
           <button
             type="button"
@@ -1300,13 +1331,16 @@ function TrialCard({
               {trial.decision}
             </Badge>
             <Badge variant="outline">
-              {(t?.filters?.card?.scoreLabel ?? "Score {score}").replace(
+              {(t.card?.score ?? "Score {score}").replace(
                 "{score}",
                 String(Math.round(trial.rankingScore)),
               )}
             </Badge>
             <Badge variant="default" className="bg-emerald-600 text-emerald-50">
-              {trial.status ?? t?.filters?.card?.statusUnknown ?? "Recruiting"}
+              {trial.status ??
+                t?.filters?.card?.statusUnknown ??
+                t.card?.recruiting ??
+                "Recruiting"}
             </Badge>
           </div>
 
@@ -1403,7 +1437,9 @@ function TrialCard({
               ) : (
                 <SparklesIcon className="size-3.5" aria-hidden />
               )}
-              {isAssessing ? "Assessing..." : "Assess Now"}
+              {isAssessing
+                ? (t.card?.assessing ?? "Assessing...")
+                : (t.card?.assessNow ?? "Assess Now")}
             </Button>
           </div>
         )}
@@ -1527,7 +1563,9 @@ function TrialsGroupedGrid({
             <div className="flex items-center justify-between gap-2">
               <h3 className="font-semibold text-lg">{group.label}</h3>
               <Badge variant="outline" className="text-xs">
-                {bucket.length} trial{bucket.length === 1 ? "" : "s"}
+                {formatTemplate(t.grouping?.trialCount ?? "{count} trial{s}", {
+                  count: String(bucket.length),
+                }).replace("{s}", bucket.length === 1 ? "" : "s")}
               </Badge>
             </div>
             <TrialCardsGrid

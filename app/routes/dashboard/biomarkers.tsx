@@ -18,7 +18,10 @@ import {
   useRouteLoaderData,
 } from "react-router";
 import { toast } from "sonner";
+import { DEFAULT_LANGUAGE } from "~/lib/i18n/config";
 import { useTranslations } from "~/lib/i18n/context";
+import { dictionaries } from "~/lib/i18n/dictionaries";
+import { resolveEffectiveAiLanguage } from "~/lib/i18n/effective-language.server";
 
 function useBiomarkerTranslations() {
   const translations = useTranslations().dashboard.biomarkers;
@@ -108,7 +111,9 @@ type DashboardLayoutLoaderData = {
   } | null;
 };
 
-export const meta: Route.MetaFunction = () => [{ title: "Biomarker Tracking" }];
+export const meta: Route.MetaFunction = ({ data }) => [
+  { title: data?.metaTitle ?? "Biomarker Tracking" },
+];
 
 export const handle = {
   breadcrumb: (t: (key: string) => string) => ({
@@ -122,8 +127,15 @@ export async function loader({ request }: Route.LoaderArgs) {
   if (!isPatientRole(user.role)) {
     throw redirect("/dashboard/caregiver");
   }
+  const language = await resolveEffectiveAiLanguage({ request, user });
+  const t =
+    dictionaries[language]?.dashboard.biomarkers ??
+    dictionaries[DEFAULT_LANGUAGE].dashboard.biomarkers;
+  const metaTitle = t?.metaTitle ?? "Biomarker Tracking";
+
   return data({
     biomarkersPromise: getPatientBiomarkers(user.id, { limit: 200 }),
+    metaTitle,
   });
 }
 

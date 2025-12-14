@@ -740,6 +740,7 @@ export const de: TranslationDictionary = {
     },
     caregiver: {
       title: "Team-Dashboard",
+      metaTitle: "Support-Team Dashboard",
       breadcrumb: "Übersicht",
       welcomeBack: "Willkommen, {name}!",
       supportingPatient: "Sie begleiten aktuell {count} Patienten.",
@@ -988,6 +989,11 @@ export const de: TranslationDictionary = {
       },
     },
     assistant: {
+      metaTitle: "Assistenten-Bereich",
+      actions: {
+        missingSessionId: "Sitzungs-ID fehlt",
+        unsupportedAction: "Aktion nicht unterstützt",
+      },
       breadcrumb: "Assistent",
       heroTitle: "Ihr KI-Assistent",
       heroDescription:
@@ -1076,7 +1082,33 @@ export const de: TranslationDictionary = {
       },
     },
     caregivers: {
+      metaTitle: "Mein Support-Team",
       breadcrumb: "Support-Team",
+      actions: {
+        inviteErrorRole:
+          "Nur Patienten können Support-Team-Mitglieder einladen.",
+        emailRequired: "E-Mail-Adresse ist erforderlich.",
+        maxInvitesError:
+          "Sie haben die maximale Anzahl offener Einladungen (10) erreicht. Bitte warten Sie, bis bestehende Einladungen angenommen wurden, oder brechen Sie sie ab, bevor Sie weitere senden.",
+        inviteErrorGeneric: "Einladung konnte nicht gesendet werden.",
+        invalidRequest: "Ungültige Anfrage.",
+        updateError:
+          "Support-Team-Berechtigungen konnten nicht aktualisiert werden.",
+        revokeError: "Zugriff konnte nicht entfernt werden.",
+        respondErrorRole: "Nur Patienten können Zugriffsanfragen verwalten.",
+        respondErrorGeneric:
+          "Diese Zugriffsanfrage konnte nicht aktualisiert werden.",
+        resendErrorRole: "Nur Patienten können Einladungen erneut senden.",
+        resendErrorGeneric: "Einladung konnte nicht erneut gesendet werden.",
+        unsupportedAction: "Aktion nicht unterstützt.",
+        successInvite: "Einladung gesendet",
+        successAccessRevoked: "Zugriff entfernt",
+        successPermissionsUpdated: "Support-Team-Berechtigungen aktualisiert",
+        successRequestUpdated: "Zugriffsanfrage aktualisiert.",
+        successResend: "Einladung erfolgreich erneut gesendet",
+        newRequestToast: "Zugriffsanfrage erhalten",
+        newRequestDesc: "Bitte unten prüfen und antworten.",
+      },
       pageTitle: "Mein Support-Team",
       pageDescriptionTemplate:
         "{name}, hier laden Sie Familie oder Freunde ein, Sie zu begleiten. Sie entscheiden, wer welche Daten sehen darf.",
@@ -1404,12 +1436,56 @@ export const de: TranslationDictionary = {
         phase: "Phase",
         copySelected: "Auswahl kopieren ({count})",
         showingTemplate: "{count} Studien",
+        all: "Alle",
+        preparing: "Bereite vor...",
       },
       grouping: {
         targeted: "Zielgerichtete Therapie",
         immunotherapy: "Immuntherapie",
         cell: "Zelltherapie",
         other: "Weitere Studien",
+        trialCount: "{count} Studie{s}",
+      },
+      card: {
+        selectAria: "{title} auswählen",
+        score: "Score {score}",
+        recruiting: "Rekrutiert",
+        assessNow: "Jetzt prüfen",
+        assessing: "Prüfe...",
+        matchedCriteria: "Erfüllte Kriterien",
+        missingInfo: "Fehlende Infos",
+        moreTemplate: "+{count} weitere",
+      },
+      actions: {
+        shareSummaryError:
+          "Bitte wählen Sie mindestens eine Studie aus, um eine Zusammenfassung zu erstellen.",
+        shareSummaryMismatch:
+          "Die ausgewählten Studien sind nicht mehr verfügbar. Bitte aktualisieren Sie die Seite und versuchen Sie es erneut.",
+        shareSummaryBuildError:
+          "Die Zusammenfassung konnte nicht erstellt werden. Bitte versuchen Sie es erneut.",
+        cloudflareError: "Cloudflare-Umgebung nicht verfügbar.",
+        startMatchingError:
+          "Der Abgleich konnte nicht gestartet werden. Bitte versuchen Sie es erneut.",
+        trialIdRequired: "Studien-ID erforderlich",
+        nctIdRequired: "NCT-ID erforderlich",
+        trialNotFound: "Studie nicht gefunden",
+        assessError:
+          "Studie konnte nicht bewertet werden. Bitte versuchen Sie es erneut.",
+        unsupportedAction: "Aktion nicht unterstützt.",
+      },
+      toasts: {
+        assessmentStarted:
+          "Bewertung gestartet. Die Ergebnisse erscheinen in Kürze.",
+        matchingStarted:
+          "Abgleich gestartet. Wir aktualisieren die Ergebnisse, sobald sie bereit sind.",
+      },
+      payment: {
+        creditsRequiredTitle: "Guthaben erforderlich",
+        creditsRequiredDesc:
+          "Sie haben nicht genügend Guthaben für den Studien-Abgleich. Jede Analyse kostet {credits} Credits.",
+        availableCredits: "{count} Credit{s} verfügbar",
+        freeRunsLeft: "{runs} freie Suche{s} übrig ({credits} Test-Credit{s})",
+        purchaseButton: "Guthaben aufladen",
       },
       filters: {
         headerTitle: "Filtern & Merken",
@@ -1663,9 +1739,24 @@ export const de: TranslationDictionary = {
             "Keine Vorschläge. Bitte laden Sie Dokumente hoch.",
           paymentRequiredToast: "Bitte laden Sie Ihr Guthaben auf.",
           paymentRequiredMessage: "Für diese Funktion benötigen Sie Guthaben.",
+
+          snapshotMissingError:
+            "We couldn't find any processed documents yet. Please upload a medical record and wait for it to finish processing.",
+          genericError: "Failed to get AI suggestions. Please try again.",
         },
         toasts: {
           guidelineSelectedTemplate: "Ausgewählt: {guideline}",
+        },
+
+        creditsRequired: {
+          title: "Credits Required",
+          descriptionTemplate:
+            "You don't have enough credits to run this analysis. Each analysis costs {credits} credits.",
+          button: "Purchase Credits",
+        },
+        allGuidelines: {
+          title: "All NCCN Guidelines",
+          description: "Select the guideline that best matches your condition",
         },
       },
       analysis: {
@@ -1733,6 +1824,15 @@ export const de: TranslationDictionary = {
         "Bitte führen Sie zuerst eine Leitlinienanalyse durch, bevor Sie eine Zweitmeinung anfordern.",
       section: {
         latestAnalysisTemplate: "Letzte Analyse: {time}",
+        currentPlanDescription:
+          "Wir verwenden automatisch Ihren aktuellsten Pflegekontext – keine Leitlinienauswahl erforderlich.",
+        latestRecordsTitle:
+          "Verwendung Ihrer neuesten Datensätze – keine vorherige Analyse erforderlich.",
+        latestRecordsSubtitle:
+          "Automatisch mit Ihren aktuellsten Datensätzen verknüpft.",
+        viewDefaultQuestions: "Standardfragen anzeigen",
+        cardTitle: "Unabhängige Zweitmeinung",
+        noReportData: "Keine Berichtsdaten verfügbar.",
         inProgressTitle: "Erstelle Zweitmeinung",
         inProgressDescriptionFallback: "Bitte warten...",
         summaryHeading: "Zusammenfassung",
@@ -1760,6 +1860,27 @@ export const de: TranslationDictionary = {
             description: "Was sollte als Nächstes geklärt werden?",
           },
         },
+      },
+      tabs: {
+        overview: "Übersicht",
+        diagnosis: "Diagnose",
+        treatment: "Behandlung",
+        critical: "Kritisch",
+        actions: "Aktionen",
+        candid: "Offen",
+      },
+      credits: {
+        reserveError:
+          "Fügen Sie Guthaben hinzu, um fortzufahren. Wir konnten kein Guthaben für diese Anfrage reservieren.",
+        creditsRequiredTitle: "Guthaben erforderlich",
+        notEnoughCredits:
+          "Nicht genügend Guthaben. Jede Analyse kostet {credits} Credits.",
+        couldNotReserve:
+          "Wir konnten kein Guthaben für diese Anfrage reservieren. Fügen Sie Guthaben hinzu und versuchen Sie es erneut.",
+        availableBalance: "{balance} Credit{s} verfügbar",
+        freeTrialRemaining:
+          "{remaining} kostenlose Ausführung{s_runs} verbleibend ({total} kostenlose Test-Credit{s_credits})",
+        purchaseButton: "Guthaben kaufen",
       },
       form: {
         summaryToggleLabel: "Eigene Frage hinzufügen (optional)",
@@ -1846,6 +1967,16 @@ export const de: TranslationDictionary = {
         buttonLoading: "Starte...",
         helper:
           "Wir führen eine mehrstufige Suche durch: Erst ein breiter Überblick, dann eine Vertiefung vielversprechender Ansätze und schließlich eine Validierung durch Studien.",
+        suggestionsLabel: "Brauchen Sie Inspiration?",
+        suggestions: [
+          "Was sind die neuesten Behandlungsoptionen für meine Krebsart und mein Stadium?",
+          "Vergleichen Sie Nebenwirkungen und Wirksamkeit meiner aktuellen Behandlungsalternativen.",
+          "Was bedeuten meine Biomarker-Ergebnisse für meine Behandlungsoptionen?",
+          "Erkunden Sie verfügbare Immuntherapie-Optionen für meine Erkrankung.",
+        ],
+        placeholderTitle: "Starten Sie Ihre erste Tiefenrecherche",
+        placeholderDescription:
+          "Sagen Sie uns, was wir recherchieren sollen, und wir starten einen 3-stufigen Prozess mit Gemini und Google Suche.",
         badges: {
           geminiWithSearch: "Gemini 3.0 + Google Suche",
           rounds: "3 Runden",
@@ -1861,6 +1992,30 @@ export const de: TranslationDictionary = {
         description:
           "Wählen Sie einen Bericht aus, um Details und Quellen zu sehen.",
         empty: "Noch keine Suchen. Starten Sie oben Ihre erste Anfrage.",
+        filterPlaceholder: "Filtern nach Diagnose, Biomarker oder Behandlung",
+        clearFilter: "Löschen",
+        noMatches: "Keine Suchen entsprechen Ihrem Filter.",
+        placeholderTitle:
+          "Wählen Sie einen Bericht aus, um Ergebnisse zu sehen",
+        placeholderDescription:
+          "Nutzen Sie die linke Leiste, um einen Bericht zu öffnen oder eine neue Anfrage zu starten.",
+        viewLatest: "Neuesten Bericht anzeigen",
+      },
+      errors: {
+        queryTooShort:
+          "Bitte beschreiben Sie genauer, was wir recherchieren sollen (mind. 8 Zeichen).",
+        unknownAction: "Unbekannte Aktion",
+        roundSummaryFallback:
+          "Für diese Runde konnte keine Zusammenfassung erstellt werden.",
+      },
+      credits: {
+        title: "Guthaben erforderlich",
+        description:
+          "Sie haben nicht genügend Guthaben für eine Tiefenrecherche. Jede Analyse kostet {credits} Credits.",
+        available: "{count} Credit{s} verfügbar",
+        freeTrial:
+          "{runs} kostenlose Ausführung{s_runs} verbleibend ({credits} Test-Credit{s_credits})",
+        purchase: "Credits kaufen",
       },
       reportViewer: {
         disclaimer:
@@ -2055,6 +2210,7 @@ export const de: TranslationDictionary = {
       },
     },
     biomarkers: {
+      metaTitle: "Biomarker-Tracking",
       breadcrumb: "Biomarker",
       pageTitle: "Biomarker-Verlauf",
       pageDescription:

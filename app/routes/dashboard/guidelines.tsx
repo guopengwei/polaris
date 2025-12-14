@@ -257,8 +257,8 @@ export async function action({
             success: false,
             intent,
             error: isSnapshotError
-              ? "We couldn't find any processed documents yet. Please upload a medical record and wait for it to finish processing."
-              : "Failed to get AI suggestions. Please try again.",
+              ? "snapshot_missing"
+              : "ai_suggestion_failed",
           },
           { status: 500 },
         );
@@ -506,7 +506,20 @@ export default function GuidelinesPage() {
       suggestionsFetcher.data?.success === false &&
       suggestionsFetcher.data.intent === "get-suggestions"
     ) {
-      return suggestionsFetcher.data.error;
+      const error = suggestionsFetcher.data.error;
+      if (error === "snapshot_missing") {
+        return (
+          selection?.dialog?.snapshotMissingError ??
+          "We couldn't find any processed documents yet. Please upload a medical record and wait for it to finish processing."
+        );
+      }
+      if (error === "ai_suggestion_failed") {
+        return (
+          selection?.dialog?.genericError ??
+          "Failed to get AI suggestions. Please try again."
+        );
+      }
+      return error;
     }
     return null;
   })();
@@ -698,12 +711,14 @@ export default function GuidelinesPage() {
                   >
                     <AlertCircleIcon className="h-4 w-4 text-amber-600 dark:text-amber-400" />
                     <AlertTitle className="text-amber-800 dark:text-amber-200">
-                      Credits Required
+                      {selection?.creditsRequired?.title ?? "Credits Required"}
                     </AlertTitle>
                     <AlertDescription className="text-amber-700 dark:text-amber-300">
                       <p className="mb-3">
-                        You don't have enough credits to run this analysis. Each
-                        analysis costs {CREDITS_PER_ANALYSIS} credits.
+                        {(
+                          selection?.creditsRequired?.descriptionTemplate ??
+                          "You don't have enough credits to run this analysis. Each analysis costs {credits} credits."
+                        ).replace("{credits}", String(CREDITS_PER_ANALYSIS))}
                       </p>
                       <Button
                         size="sm"
@@ -711,7 +726,8 @@ export default function GuidelinesPage() {
                         className="bg-amber-600 hover:bg-amber-700 dark:bg-amber-500 dark:hover:bg-amber-600"
                       >
                         <SparklesIcon className="mr-2 h-4 w-4" />
-                        Purchase Credits
+                        {selection?.creditsRequired?.button ??
+                          "Purchase Credits"}
                       </Button>
                     </AlertDescription>
                   </Alert>
@@ -846,9 +862,12 @@ export default function GuidelinesPage() {
       >
         <ResponsiveDialogContent className="max-h-[80vh] max-w-2xl overflow-y-auto">
           <ResponsiveDialogHeader>
-            <ResponsiveDialogTitle>All NCCN Guidelines</ResponsiveDialogTitle>
+            <ResponsiveDialogTitle>
+              {selection?.allGuidelines?.title ?? "All NCCN Guidelines"}
+            </ResponsiveDialogTitle>
             <ResponsiveDialogDescription>
-              Select the guideline that best matches your condition
+              {selection?.allGuidelines?.description ??
+                "Select the guideline that best matches your condition"}
             </ResponsiveDialogDescription>
           </ResponsiveDialogHeader>
 

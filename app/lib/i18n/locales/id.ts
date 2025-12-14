@@ -567,6 +567,39 @@ export const id: TranslationDictionary = {
     inviteSupportTeam: "Undang anggota tim pendukung",
     getSecondOpinion: "Pendapat Kedua",
     greeting: "Hai, {preferredName}!",
+    sidebar: {
+      patientHub: "Pusat Pasien",
+      carePlanVersionTemplate: "Rencana perawatan v{version}",
+      items: {
+        overview: "Ikhtisar",
+        supportTeam: "Tim Dukungan",
+        documents: "Pusat Dokumen",
+        selfReports: "Laporan Mandiri",
+        todos: "Daftar Tugas",
+        timeline: "Linimasa",
+        biomarkers: "Biomarker",
+        guidelines: "Pedoman",
+        deepSearch: "Pencarian Mendalam",
+        trials: "Uji Klinis",
+        assistant: "Asisten",
+        marketplace: "Kontribusi R&D",
+      },
+    },
+    sidebarCaregiver: {
+      supportHub: "Pusat Tim Dukungan",
+      patientsCountTemplate: "Pasien ({count})",
+      items: {
+        overview: "Ikhtisar",
+        myPatients: "Pasien Saya",
+        todos: "Daftar Tugas",
+        messages: "Pesan",
+      },
+      roleCard: {
+        title: "Peran Tim Dukungan",
+        description:
+          "Anda dapat mengakses data kesehatan pasien dan berkomunikasi dengan aman melalui pesan.",
+      },
+    },
     overview: {
       title: "Dasbor Anda",
       breadcrumb: "Gambaran Umum",
@@ -697,6 +730,7 @@ export const id: TranslationDictionary = {
     },
     caregiver: {
       title: "Dasbor Tim Pendukung",
+      metaTitle: "Dasbor Tim Pendukung",
       breadcrumb: "Gambaran Umum",
       welcomeBack: "Selamat datang kembali, {name}!",
       supportingPatient: "Anda mendampingi {count} pasien.",
@@ -944,6 +978,11 @@ export const id: TranslationDictionary = {
       },
     },
     assistant: {
+      metaTitle: "Ruang Kerja Asisten",
+      actions: {
+        missingSessionId: "ID sesi hilang",
+        unsupportedAction: "Tindakan tidak didukung",
+      },
       breadcrumb: "Asisten",
       heroTitle: "Ruang Kerja Asisten AI",
       heroDescription:
@@ -1029,7 +1068,32 @@ export const id: TranslationDictionary = {
       },
     },
     caregivers: {
+      metaTitle: "Tim Pendukung Saya",
       breadcrumb: "Tim Pendukung",
+      actions: {
+        inviteErrorRole:
+          "Hanya pasien yang dapat mengundang anggota tim pendukung.",
+        emailRequired: "Email wajib diisi.",
+        maxInvitesError:
+          "Anda telah mencapai batas maksimal undangan tertunda (10). Harap tunggu undangan yang ada diterima atau batalkan sebelum mengirim lagi.",
+        inviteErrorGeneric: "Tidak dapat mengirim undangan.",
+        invalidRequest: "Permintaan tidak valid.",
+        updateError: "Tidak dapat memperbarui izin tim pendukung.",
+        revokeError: "Tidak dapat mencabut akses.",
+        respondErrorRole:
+          "Hanya pasien yang dapat menyelesaikan permintaan kelola akses.",
+        respondErrorGeneric: "Tidak dapat memperbarui permintaan akses ini.",
+        resendErrorRole: "Hanya pasien yang dapat mengirim ulang undangan.",
+        resendErrorGeneric: "Tidak dapat mengirim ulang undangan.",
+        unsupportedAction: "Tindakan tidak didukung.",
+        successInvite: "Undangan terkirim",
+        successAccessRevoked: "Akses dicabut",
+        successPermissionsUpdated: "Izin tim pendukung diperbarui",
+        successRequestUpdated: "Permintaan akses diperbarui.",
+        successResend: "Undangan berhasil dikirim ulang",
+        newRequestToast: "Permintaan kelola akses diterima",
+        newRequestDesc: "Tinjau dan tanggapi di bawah.",
+      },
       pageTitle: "Tim Pendukung Saya",
       pageDescriptionTemplate:
         "{name}, undang keluarga atau teman untuk mengakses data kesehatan Anda secara aman. Anda memegang kendali penuh atas siapa yang melihat apa dan dapat mencabut akses kapan saja.",
@@ -1358,12 +1422,55 @@ export const id: TranslationDictionary = {
         phase: "Fase",
         copySelected: "Salin Pilihan ({count})",
         showingTemplate: "{count} uji klinis",
+        all: "Semua",
+        preparing: "Menyiapkan...",
       },
       grouping: {
         targeted: "Terapi Terarah",
         immunotherapy: "Imunoterapi",
         cell: "Terapi Sel",
         other: "Uji Klinis Lainnya",
+        trialCount: "{count} uji klinis",
+      },
+      card: {
+        selectAria: "Pilih {title}",
+        score: "Skor {score}",
+        recruiting: "Merekrut",
+        assessNow: "Nilai Sekarang",
+        assessing: "Menilai...",
+        matchedCriteria: "Kriteria Cocok",
+        missingInfo: "Informasi Kurang",
+        moreTemplate: "+{count} lagi",
+      },
+      actions: {
+        shareSummaryError:
+          "Pilih setidaknya satu uji klinis untuk membuat ringkasan.",
+        shareSummaryMismatch:
+          "Uji klinis yang dipilih tidak lagi tersedia. Segarkan dan coba lagi.",
+        shareSummaryBuildError:
+          "Kami tidak dapat membuat ringkasan Anda. Silakan coba lagi.",
+        cloudflareError: "Lingkungan Cloudflare tidak tersedia.",
+        startMatchingError:
+          "Tidak dapat memulai pencocokan uji klinis. Silakan coba lagi.",
+        trialIdRequired: "ID Uji Klinis diperlukan",
+        nctIdRequired: "ID NCT diperlukan",
+        trialNotFound: "Uji klinis tidak ditemukan",
+        assessError: "Tidak dapat menilai uji klinis. Silakan coba lagi.",
+        unsupportedAction: "Tindakan tidak didukung.",
+      },
+      toasts: {
+        assessmentStarted: "Penilaian dimulai. Hasil akan segera muncul.",
+        matchingStarted:
+          "Pencocokan uji klinis dimulai. Kami akan menyegarkan hasil segera setelah siap.",
+      },
+      payment: {
+        creditsRequiredTitle: "Kredit Diperlukan",
+        creditsRequiredDesc:
+          "Anda tidak memiliki cukup kredit untuk menjalankan pencocokan. Setiap analisis biaya {credits} kredit.",
+        availableCredits: "{count} kredit tersedia",
+        freeRunsLeft:
+          "{runs} uji coba gratis tersisa ({credits} kredit uji coba)",
+        purchaseButton: "Beli Kredit",
       },
       filters: {
         headerTitle: "Filter & Daftar Pendek",
@@ -1619,9 +1726,24 @@ export const id: TranslationDictionary = {
             "Tambahkan kredit untuk terus menggunakan saran AI.",
           paymentRequiredMessage:
             "Anda membutuhkan kredit untuk mendapatkan saran AI.",
+
+          snapshotMissingError:
+            "We couldn't find any processed documents yet. Please upload a medical record and wait for it to finish processing.",
+          genericError: "Failed to get AI suggestions. Please try again.",
         },
         toasts: {
           guidelineSelectedTemplate: "Dipilih: {guideline}",
+        },
+
+        creditsRequired: {
+          title: "Credits Required",
+          descriptionTemplate:
+            "You don't have enough credits to run this analysis. Each analysis costs {credits} credits.",
+          button: "Purchase Credits",
+        },
+        allGuidelines: {
+          title: "All NCCN Guidelines",
+          description: "Select the guideline that best matches your condition",
         },
       },
       analysis: {
@@ -1690,6 +1812,15 @@ export const id: TranslationDictionary = {
         "Jalankan analisis pedoman terlebih dahulu untuk membuka fitur pendapat kedua.",
       section: {
         latestAnalysisTemplate: "Analisis terbaru {time}",
+        currentPlanDescription:
+          "Kami secara otomatis menggunakan konteks perawatan terbaru Anda—tidak perlu pemilihan pedoman.",
+        latestRecordsTitle:
+          "Menggunakan rekam medis terbaru Anda—tidak perlu analisis sebelumnya.",
+        latestRecordsSubtitle:
+          "Secara otomatis terhubung ke rekam medis terbaru Anda.",
+        viewDefaultQuestions: "Lihat pertanyaan bawaan",
+        cardTitle: "Pendapat Kedua Independen",
+        noReportData: "Data laporan tidak tersedia.",
         inProgressTitle: "Pendapat Kedua Sedang Diproses",
         inProgressDescriptionFallback: "Pendapat kedua Anda sedang diproses...",
         summaryHeading: "Ringkasan Pedoman",
@@ -1723,6 +1854,27 @@ export const id: TranslationDictionary = {
               "Apa langkah penting berikutnya atau kesenjangan informasi utama yang perlu ditangani?",
           },
         },
+      },
+      tabs: {
+        overview: "Ringkasan",
+        diagnosis: "Diagnosis",
+        treatment: "Pengobatan",
+        critical: "Kritis",
+        actions: "Tindakan",
+        candid: "Jujur",
+      },
+      credits: {
+        reserveError:
+          "Tambahkan kredit untuk melanjutkan. Kami tidak dapat memesan kredit untuk permintaan ini.",
+        creditsRequiredTitle: "Kredit Diperlukan",
+        notEnoughCredits:
+          "Kredit tidak cukup. Setiap analisis membutuhkan {credits} kredit.",
+        couldNotReserve:
+          "Kami tidak dapat memesan kredit untuk permintaan ini. Tambahkan kredit dan coba lagi.",
+        availableBalance: "{balance} kredit tersedia",
+        freeTrialRemaining:
+          "{remaining} percobaan gratis tersisa ({total} kredit percobaan gratis)",
+        purchaseButton: "Beli Kredit",
       },
       form: {
         summaryToggleLabel: "Tambahkan pertanyaan khusus (opsional)",
@@ -1813,6 +1965,16 @@ export const id: TranslationDictionary = {
         buttonLoading: "Memulai pencarian mendalam...",
         helper:
           "Kami akan menjalankan 3 putaran pencarian mendalam Gemini dengan Google Search Grounding: Mulai luas → Dalami jalur potensial → Validasi dengan kasus dan uji klinis.",
+        suggestionsLabel: "Need inspiration?",
+        suggestions: [
+          "What are the latest treatment options for my cancer type and stage?",
+          "Compare side effects and effectiveness of my current treatment alternatives.",
+          "What do my biomarker results mean for my treatment options?",
+          "Explore immunotherapy options available for my condition.",
+        ],
+        placeholderTitle: "Kick off your first Deep Search",
+        placeholderDescription:
+          "Tell us what to research and we will run a 3-round Gemini + Google Search workflow for you.",
         badges: {
           geminiWithSearch: "Gemini 3.0 + Google Search",
           rounds: "Putaran: 3",
@@ -1831,6 +1993,27 @@ export const id: TranslationDictionary = {
           "Pilih laporan untuk melihat hasil lengkap, detail setiap putaran, dan referensi.",
         empty:
           "Belum ada pencarian. Mulai pencarian mendalam pertama Anda di atas.",
+        filterPlaceholder: "Filter by diagnosis, biomarker, or treatment",
+        clearFilter: "Clear",
+        noMatches: "No searches match your filter.",
+        placeholderTitle: "Select a report to view results",
+        placeholderDescription:
+          "Use the panel on the left to reopen a report or create a fresh query.",
+        viewLatest: "View latest report",
+      },
+      errors: {
+        queryTooShort: "Tell us what to research (at least 8 characters).",
+        unknownAction: "Unknown action",
+        roundSummaryFallback: "Unable to generate summary for this round.",
+      },
+      credits: {
+        title: "Credits Required",
+        description:
+          "You don't have enough credits to run a deep search. Each analysis costs {credits} credits.",
+        available: "{count} credit{s} available",
+        freeTrial:
+          "{runs} free run{s_runs} left ({credits} free trial credit{s_credits})",
+        purchase: "Purchase Credits",
       },
       reportViewer: {
         disclaimer:
@@ -2029,6 +2212,7 @@ export const id: TranslationDictionary = {
       },
     },
     biomarkers: {
+      metaTitle: "Pelacakan Biomarker",
       breadcrumb: "Biomarker",
       pageTitle: "Pemantauan Biomarker",
       pageDescription:
