@@ -696,6 +696,7 @@ export const zh: TranslationDictionary = {
     },
     caregiver: {
       title: "支持团队仪表盘",
+      metaTitle: "支持团队仪表盘",
       breadcrumb: "概览",
       welcomeBack: "欢迎回来，{name}！",
       supportingPatient: "您正在支持 {count} 位患者。",
@@ -929,6 +930,11 @@ export const zh: TranslationDictionary = {
       },
     },
     assistant: {
+      metaTitle: "助手工作区",
+      actions: {
+        missingSessionId: "缺少会话 ID",
+        unsupportedAction: "不支持的操作",
+      },
       breadcrumb: "助手",
       heroTitle: "AI 助手工作区",
       heroDescription:
@@ -1009,7 +1015,30 @@ export const zh: TranslationDictionary = {
       },
     },
     caregivers: {
+      metaTitle: "我的支持团队",
       breadcrumb: "支持团队",
+      actions: {
+        inviteErrorRole: "仅患者可邀请支持团队成员。",
+        emailRequired: "电子邮箱为必填项。",
+        maxInvitesError:
+          "您已达到待处理邀请的上限（10 个）。请等待现有邀请被接受或取消后再发送更多邀请。",
+        inviteErrorGeneric: "无法发送邀请。",
+        invalidRequest: "无效的请求。",
+        updateError: "无法更新支持团队权限。",
+        revokeError: "无法撤销访问权限。",
+        respondErrorRole: "仅患者可解决访问管理请求。",
+        respondErrorGeneric: "无法更新此访问请求。",
+        resendErrorRole: "仅患者可重新发送邀请。",
+        resendErrorGeneric: "无法重新发送邀请。",
+        unsupportedAction: "不支持的操作。",
+        successInvite: "邀请已发送",
+        successAccessRevoked: "访问权限已撤销",
+        successPermissionsUpdated: "支持团队权限已更新",
+        successRequestUpdated: "访问请求已更新。",
+        successResend: "邀请已成功重新发送",
+        newRequestToast: "收到访问管理请求",
+        newRequestDesc: "请在下方查看并回应。",
+      },
       pageTitle: "我的支持团队",
       pageDescriptionTemplate:
         "{name}，邀请家人或朋友安全访问您的健康数据。您完全掌控谁能查看什么内容，并随时可以撤销权限。",
@@ -1334,12 +1363,49 @@ export const zh: TranslationDictionary = {
         phase: "阶段",
         copySelected: "复制所选 ({count})",
         showingTemplate: "{count} 项试验",
+        all: "全部",
+        preparing: "准备中...",
       },
       grouping: {
         targeted: "靶向治疗",
         immunotherapy: "免疫治疗",
         cell: "细胞治疗",
         other: "其他试验",
+        trialCount: "{count} 项试验",
+      },
+      card: {
+        selectAria: "选择 {title}",
+        score: "评分 {score}",
+        recruiting: "正在招募",
+        assessNow: "立即评估",
+        assessing: "评估中...",
+        matchedCriteria: "匹配标准",
+        missingInfo: "缺失信息",
+        moreTemplate: "还有 +{count} 项",
+      },
+      actions: {
+        shareSummaryError: "请至少选择一项试验以生成摘要。",
+        shareSummaryMismatch: "所选试验已不再可用。请刷新并重试。",
+        shareSummaryBuildError: "无法生成摘要。请重试。",
+        cloudflareError: "Cloudflare 环境不可用。",
+        startMatchingError: "无法启动试验匹配。请重试。",
+        trialIdRequired: "需要试验 ID",
+        nctIdRequired: "需要 NCT ID",
+        trialNotFound: "未找到试验",
+        assessError: "无法评估试验。请重试。",
+        unsupportedAction: "不支持的操作。",
+      },
+      toasts: {
+        assessmentStarted: "评估已开始。结果将很快显示。",
+        matchingStarted: "试验匹配已开始。结果准备就绪后将自动刷新。",
+      },
+      payment: {
+        creditsRequiredTitle: "需要点数",
+        creditsRequiredDesc:
+          "您的点数不足以运行匹配。每次分析需要 {credits} 点。",
+        availableCredits: "{count} 点可用",
+        freeRunsLeft: "剩余 {runs} 次免费运行（{credits} 试用点数）",
+        purchaseButton: "购买点数",
       },
       filters: {
         headerTitle: "筛选和入围",
@@ -1479,6 +1545,16 @@ export const zh: TranslationDictionary = {
         buttonLoading: "正在启动深度搜索...",
         helper:
           "我们将使用 Gemini 和 Google 搜索进行 3 轮深度搜索：从广泛扫描开始，深入挖掘有希望的线索，最后通过案例研究和试验进行验证。",
+        suggestionsLabel: "Need inspiration?",
+        suggestions: [
+          "What are the latest treatment options for my cancer type and stage?",
+          "Compare side effects and effectiveness of my current treatment alternatives.",
+          "What do my biomarker results mean for my treatment options?",
+          "Explore immunotherapy options available for my condition.",
+        ],
+        placeholderTitle: "Kick off your first Deep Search",
+        placeholderDescription:
+          "Tell us what to research and we will run a 3-round Gemini + Google Search workflow for you.",
         badges: {
           geminiWithSearch: "Gemini 3.0 + Google 搜索",
           rounds: "轮次：3",
@@ -1492,6 +1568,27 @@ export const zh: TranslationDictionary = {
         title: "历史搜索",
         description: "选择一份报告以查看完整结果、各轮次详情及参考文献。",
         empty: "暂无搜索记录。请在上方开始您的第一次深度搜索。",
+        filterPlaceholder: "Filter by diagnosis, biomarker, or treatment",
+        clearFilter: "Clear",
+        noMatches: "No searches match your filter.",
+        placeholderTitle: "Select a report to view results",
+        placeholderDescription:
+          "Use the panel on the left to reopen a report or create a fresh query.",
+        viewLatest: "View latest report",
+      },
+      errors: {
+        queryTooShort: "Tell us what to research (at least 8 characters).",
+        unknownAction: "Unknown action",
+        roundSummaryFallback: "Unable to generate summary for this round.",
+      },
+      credits: {
+        title: "Credits Required",
+        description:
+          "You don't have enough credits to run a deep search. Each analysis costs {credits} credits.",
+        available: "{count} credit{s} available",
+        freeTrial:
+          "{runs} free run{s_runs} left ({credits} free trial credit{s_credits})",
+        purchase: "Purchase Credits",
       },
       reportViewer: {
         disclaimer:
@@ -1659,9 +1756,24 @@ export const zh: TranslationDictionary = {
           emptyNoSuggestions: "当前暂无可用建议。请先上传医疗文档。",
           paymentRequiredToast: "请充值点数以继续使用 AI 建议。",
           paymentRequiredMessage: "您需要点数才能获取 AI 建议。",
+
+          snapshotMissingError:
+            "We couldn't find any processed documents yet. Please upload a medical record and wait for it to finish processing.",
+          genericError: "Failed to get AI suggestions. Please try again.",
         },
         toasts: {
           guidelineSelectedTemplate: "已选择：{guideline}",
+        },
+
+        creditsRequired: {
+          title: "Credits Required",
+          descriptionTemplate:
+            "You don't have enough credits to run this analysis. Each analysis costs {credits} credits.",
+          button: "Purchase Credits",
+        },
+        allGuidelines: {
+          title: "All NCCN Guidelines",
+          description: "Select the guideline that best matches your condition",
         },
       },
       analysis: {
@@ -1725,6 +1837,13 @@ export const zh: TranslationDictionary = {
       emptyDescription: "请先运行一次指南分析，以解锁第二诊疗意见功能。",
       section: {
         latestAnalysisTemplate: "最近一次分析 {time}",
+        currentPlanDescription:
+          "我们会自动使用您最新的护理背景信息——无需选择指南。",
+        latestRecordsTitle: "使用您最新的病历记录——无需事先分析。",
+        latestRecordsSubtitle: "自动链接至您最新的病历记录。",
+        viewDefaultQuestions: "查看预设问题",
+        cardTitle: "独立第二诊疗意见",
+        noReportData: "报告数据不可用。",
         inProgressTitle: "正在生成第二诊疗意见",
         inProgressDescriptionFallback: "正在处理您的第二诊疗意见...",
         summaryHeading: "指南摘要",
@@ -1754,6 +1873,24 @@ export const zh: TranslationDictionary = {
               "接下来的关键步骤是什么？还存在哪些必须填补的信息空白？",
           },
         },
+      },
+      tabs: {
+        overview: "总览",
+        diagnosis: "诊断",
+        treatment: "治疗",
+        critical: "关键",
+        actions: "行动",
+        candid: "坦诚意见",
+      },
+      credits: {
+        reserveError: "请充值点数以继续。我们无法为此请求预留点数。",
+        creditsRequiredTitle: "需要点数",
+        notEnoughCredits: "点数不足。每次分析需要 {credits} 点。",
+        couldNotReserve: "我们无法为此请求预留点数。请充值点数后再试一次。",
+        availableBalance: "可用点数：{balance} 点",
+        freeTrialRemaining:
+          "剩余 {remaining} 次免费运行（{total} 点免费试用点数）",
+        purchaseButton: "购买点数",
       },
       form: {
         summaryToggleLabel: "添加一个您特别关注的具体问题（可选）",
@@ -2004,6 +2141,7 @@ export const zh: TranslationDictionary = {
       },
     },
     biomarkers: {
+      metaTitle: "生物标志物追踪",
       breadcrumb: "生物标志物",
       pageTitle: "生物标志物追踪",
       pageDescription:

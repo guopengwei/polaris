@@ -420,7 +420,7 @@ export type TranslationDictionary = {
     inviteSupportTeam: string;
     getSecondOpinion: string;
     greeting: string;
-    sidebar?: {
+    sidebar: {
       patientHub: string;
       carePlanVersionTemplate: string; // Care plan v{version}
       items: {
@@ -438,7 +438,7 @@ export type TranslationDictionary = {
         marketplace: string;
       };
     };
-    sidebarCaregiver?: {
+    sidebarCaregiver: {
       supportHub: string;
       patientsCountTemplate: string; // Patients ({count})
       items: {
@@ -531,6 +531,7 @@ export type TranslationDictionary = {
       };
     };
     caregiver: {
+      metaTitle: string;
       title: string;
       breadcrumb: string;
       welcomeBack: string;
@@ -750,7 +751,12 @@ export type TranslationDictionary = {
         };
       };
     };
-    assistant?: {
+    assistant: {
+      metaTitle: string;
+      actions?: {
+        missingSessionId: string;
+        unsupportedAction: string;
+      };
       breadcrumb: string;
       heroTitle: string;
       heroDescription: string;
@@ -841,6 +847,28 @@ export type TranslationDictionary = {
       };
     };
     caregivers?: {
+      metaTitle: string;
+      actions?: {
+        inviteErrorRole: string;
+        emailRequired: string;
+        maxInvitesError: string;
+        inviteErrorGeneric: string;
+        invalidRequest: string;
+        updateError: string;
+        revokeError: string;
+        respondErrorRole: string;
+        respondErrorGeneric: string;
+        resendErrorRole: string;
+        resendErrorGeneric: string;
+        unsupportedAction: string;
+        newRequestToast: string;
+        newRequestDesc: string;
+        successInvite: string;
+        successAccessRevoked: string;
+        successPermissionsUpdated: string;
+        successRequestUpdated: string;
+        successResend: string;
+      };
       breadcrumb: string;
       pageTitle: string;
       pageDescriptionTemplate: string; // {name}
@@ -1134,17 +1162,36 @@ export type TranslationDictionary = {
         phase: string;
         copySelected: string; // Copy selected ({count})
         showingTemplate: string; // Showing {count} recruiting trials
+        all: string;
+        preparing: string;
       };
       grouping?: {
         targeted: string;
         immunotherapy: string;
         cell: string;
         other: string;
+        trialCount: string;
       };
       card?: {
         matchedCriteria: string;
         missingInfo: string;
         moreTemplate: string; // +{count} more
+        selectAria: string;
+        score: string;
+        recruiting: string;
+        assessNow: string;
+        assessing: string;
+      };
+      toasts?: {
+        assessmentStarted: string;
+        matchingStarted: string;
+      };
+      payment?: {
+        creditsRequiredTitle: string;
+        creditsRequiredDesc: string;
+        availableCredits: string;
+        freeRunsLeft: string;
+        purchaseButton: string;
       };
       filters: {
         headerTitle: string;
@@ -1203,6 +1250,18 @@ export type TranslationDictionary = {
           readyDescription: string;
           selectAtLeastOne: string;
         };
+      };
+      actions?: {
+        shareSummaryError: string;
+        shareSummaryMismatch: string;
+        shareSummaryBuildError: string;
+        cloudflareError: string;
+        startMatchingError: string;
+        trialIdRequired: string;
+        nctIdRequired: string;
+        trialNotFound: string;
+        assessError: string;
+        unsupportedAction: string;
       };
       detailModal: {
         title: string;
@@ -1265,6 +1324,7 @@ export type TranslationDictionary = {
       };
     };
     biomarkers?: {
+      metaTitle: string;
       breadcrumb: string;
       pageTitle: string;
       pageDescription: string;
@@ -1670,6 +1730,7 @@ export type TranslationDictionary = {
         buttonLoading: string;
         helper: string;
         suggestionsLabel?: string;
+        suggestions?: string[];
         placeholderTitle?: string;
         placeholderDescription?: string;
         badges: {
@@ -1691,6 +1752,18 @@ export type TranslationDictionary = {
         placeholderTitle?: string;
         placeholderDescription?: string;
         viewLatest?: string;
+      };
+      errors?: {
+        queryTooShort: string;
+        unknownAction: string;
+        roundSummaryFallback: string;
+      };
+      credits?: {
+        title: string;
+        description: string; // includes {credits}
+        available: string; // includes {count}, {s}
+        freeTrial: string; // includes {runs}, {s_runs}, {credits}, {s_credits}
+        purchase: string;
       };
       reportViewer: {
         disclaimer: string;
@@ -1788,9 +1861,20 @@ export type TranslationDictionary = {
           emptyNoSuggestions: string;
           paymentRequiredToast?: string;
           paymentRequiredMessage?: string;
+          snapshotMissingError?: string;
+          genericError?: string;
         };
         toasts: {
           guidelineSelectedTemplate: string; // includes {guideline}
+        };
+        creditsRequired?: {
+          title: string;
+          descriptionTemplate: string; // includes {credits}
+          button: string;
+        };
+        allGuidelines?: {
+          title: string;
+          description: string;
         };
       };
       analysis?: {
@@ -1926,6 +2010,12 @@ export type TranslationDictionary = {
       emptyDescription: string;
       section: {
         latestAnalysisTemplate: string; // includes {time}
+        currentPlanDescription?: string;
+        latestRecordsTitle?: string;
+        latestRecordsSubtitle?: string;
+        viewDefaultQuestions?: string;
+        cardTitle?: string;
+        noReportData?: string;
         inProgressTitle: string;
         inProgressDescriptionFallback: string;
         summaryHeading: string;
@@ -1938,6 +2028,23 @@ export type TranslationDictionary = {
           biomarkers: { title: string; description: string };
           gaps: { title: string; description: string };
         };
+      };
+      tabs?: {
+        overview: string;
+        diagnosis: string;
+        treatment: string;
+        critical: string;
+        actions: string;
+        candid: string;
+      };
+      credits?: {
+        reserveError: string;
+        creditsRequiredTitle: string;
+        notEnoughCredits: string;
+        couldNotReserve: string;
+        availableBalance: string;
+        freeTrialRemaining: string;
+        purchaseButton: string;
       };
       form: {
         summaryToggleLabel: string;

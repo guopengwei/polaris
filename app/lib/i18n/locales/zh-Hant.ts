@@ -698,6 +698,7 @@ export const zh_Hant: TranslationDictionary = {
     },
     caregiver: {
       title: "支援團隊儀表板",
+      metaTitle: "支援團隊儀表板",
       breadcrumb: "概覽",
       welcomeBack: "歡迎回來，{name}！",
       supportingPatient: "您正在支援 {count} 位患者。",
@@ -931,6 +932,11 @@ export const zh_Hant: TranslationDictionary = {
       },
     },
     assistant: {
+      metaTitle: "助手工作區",
+      actions: {
+        missingSessionId: "缺少會話 ID",
+        unsupportedAction: "不支援的操作",
+      },
       breadcrumb: "AI 助手",
       heroTitle: "AI 助手工作區",
       heroDescription:
@@ -1011,7 +1017,30 @@ export const zh_Hant: TranslationDictionary = {
       },
     },
     caregivers: {
+      metaTitle: "我的支援團隊",
       breadcrumb: "支援團隊",
+      actions: {
+        inviteErrorRole: "僅患者可邀請支援團隊成員。",
+        emailRequired: "電子信箱為必填項。",
+        maxInvitesError:
+          "您已達到待處理邀請的上限（10 個）。請等待現有邀請被接受或取消後再發送更多邀請。",
+        inviteErrorGeneric: "無法發送邀請。",
+        invalidRequest: "無效的請求。",
+        updateError: "無法更新支援團隊權限。",
+        revokeError: "無法撤銷存取權限。",
+        respondErrorRole: "僅患者可解決存取管理請求。",
+        respondErrorGeneric: "無法更新此存取請求。",
+        resendErrorRole: "僅患者可重新發送邀請。",
+        resendErrorGeneric: "無法重新發送邀請。",
+        unsupportedAction: "不支援的操作。",
+        successInvite: "邀請已發送",
+        successAccessRevoked: "存取權限已撤銷",
+        successPermissionsUpdated: "支援團隊權限已更新",
+        successRequestUpdated: "存取請求已更新。",
+        successResend: "邀請已成功重新發送",
+        newRequestToast: "收到存取管理請求",
+        newRequestDesc: "請在下方查看並回應。",
+      },
       pageTitle: "我的支援團隊",
       pageDescriptionTemplate:
         "{name}，邀請家人或朋友安全存取您的健康資料。您可以隨時控制誰能查看哪些內容，並可隨時撤銷存取權限。",
@@ -1320,12 +1349,49 @@ export const zh_Hant: TranslationDictionary = {
         phase: "階段",
         copySelected: "複製所選項目 ({count})",
         showingTemplate: "{count} 項試驗",
+        all: "全部",
+        preparing: "準備中...",
       },
       grouping: {
         targeted: "標靶治療",
         immunotherapy: "免疫治療",
         cell: "細胞治療",
         other: "其他試驗",
+        trialCount: "{count} 項試驗",
+      },
+      card: {
+        selectAria: "選擇 {title}",
+        score: "評分 {score}",
+        recruiting: "招募中",
+        assessNow: "立即評估",
+        assessing: "評估中...",
+        matchedCriteria: "符合條件",
+        missingInfo: "缺失資訊",
+        moreTemplate: "還有 +{count} 項",
+      },
+      actions: {
+        shareSummaryError: "請選擇至少一項試驗以建立摘要。",
+        shareSummaryMismatch: "所選試驗已不再可用。請重新整理並重試。",
+        shareSummaryBuildError: "無法建立摘要。請重試。",
+        cloudflareError: "Cloudflare 環境不可用。",
+        startMatchingError: "無法開始試驗配對。請重試。",
+        trialIdRequired: "需要試驗 ID",
+        nctIdRequired: "需要 NCT ID",
+        trialNotFound: "找不到試驗",
+        assessError: "無法評估試驗。請重試。",
+        unsupportedAction: "不支援的操作。",
+      },
+      toasts: {
+        assessmentStarted: "評估已開始。結果將稍後顯示。",
+        matchingStarted: "試驗配對已開始。結果準備就緒後將自動更新。",
+      },
+      payment: {
+        creditsRequiredTitle: "需要點數",
+        creditsRequiredDesc:
+          "您的點數不足以執行配對。每次分析需要 {credits} 點。",
+        availableCredits: "可用點數：{count}",
+        freeRunsLeft: "剩餘 {runs} 次免費執行（{credits} 試用點數）",
+        purchaseButton: "購買點數",
       },
       filters: {
         headerTitle: "篩選與入圍",
@@ -1572,9 +1638,24 @@ export const zh_Hant: TranslationDictionary = {
           emptyNoSuggestions: "目前沒有可用推薦。請先上傳醫療文件。",
           paymentRequiredToast: "請加值點數以繼續使用 AI 推薦。",
           paymentRequiredMessage: "您需要點數才能獲得 AI 推薦。",
+
+          snapshotMissingError:
+            "We couldn't find any processed documents yet. Please upload a medical record and wait for it to finish processing.",
+          genericError: "Failed to get AI suggestions. Please try again.",
         },
         toasts: {
           guidelineSelectedTemplate: "已選擇：{guideline}",
+        },
+
+        creditsRequired: {
+          title: "Credits Required",
+          descriptionTemplate:
+            "You don't have enough credits to run this analysis. Each analysis costs {credits} credits.",
+          button: "Purchase Credits",
+        },
+        allGuidelines: {
+          title: "All NCCN Guidelines",
+          description: "Select the guideline that best matches your condition",
         },
       },
       analysis: {
@@ -1638,6 +1719,13 @@ export const zh_Hant: TranslationDictionary = {
       emptyDescription: "請先執行一次指南分析以解鎖第二診療意見功能。",
       section: {
         latestAnalysisTemplate: "最近一次分析 {time}",
+        currentPlanDescription:
+          "我們會自動使用您最新的護理背景資訊——無需選擇指南。",
+        latestRecordsTitle: "使用您最新的病歷記錄——無需事先分析。",
+        latestRecordsSubtitle: "自動連結至您最新的病歷記錄。",
+        viewDefaultQuestions: "查看預設問題",
+        cardTitle: "獨立第二診療意見",
+        noReportData: "報告資料無法使用。",
         inProgressTitle: "第二診療意見建立中",
         inProgressDescriptionFallback: "正在處理您的第二診療意見…",
         summaryHeading: "指南摘要",
@@ -1667,6 +1755,24 @@ export const zh_Hant: TranslationDictionary = {
               "接下來最重要的步驟是什麼？還有哪些關鍵資訊缺口需要補強？",
           },
         },
+      },
+      tabs: {
+        overview: "總覽",
+        diagnosis: "診斷",
+        treatment: "治療",
+        critical: "關鍵",
+        actions: "行動",
+        candid: "坦誠意見",
+      },
+      credits: {
+        reserveError: "請加值點數以繼續。我們無法為此請求預留點數。",
+        creditsRequiredTitle: "需要點數",
+        notEnoughCredits: "點數不足。每次分析需要 {credits} 點。",
+        couldNotReserve: "我們無法為此請求預留點數。請加值點數後再試一次。",
+        availableBalance: "可用點數：{balance} 點",
+        freeTrialRemaining:
+          "剩餘 {remaining} 次免費執行（{total} 點免費試用點數）",
+        purchaseButton: "購買點數",
       },
       form: {
         summaryToggleLabel: "新增想特別聚焦的問題（選填）",
@@ -1750,6 +1856,16 @@ export const zh_Hant: TranslationDictionary = {
         buttonLoading: "正在啟動深度搜尋…",
         helper:
           "我們將執行 3 輪基於 Google 搜尋的 Gemini 深度搜尋：首先進行廣泛檢索，隨後深入挖掘有前景的線索，最後透過病例報告與臨床試驗進行驗證。",
+        suggestionsLabel: "Need inspiration?",
+        suggestions: [
+          "What are the latest treatment options for my cancer type and stage?",
+          "Compare side effects and effectiveness of my current treatment alternatives.",
+          "What do my biomarker results mean for my treatment options?",
+          "Explore immunotherapy options available for my condition.",
+        ],
+        placeholderTitle: "Kick off your first Deep Search",
+        placeholderDescription:
+          "Tell us what to research and we will run a 3-round Gemini + Google Search workflow for you.",
         badges: {
           geminiWithSearch: "Gemini 3.0 + Google 搜尋",
           rounds: "輪次：3",
@@ -1763,6 +1879,27 @@ export const zh_Hant: TranslationDictionary = {
         title: "歷史搜尋",
         description: "選擇報告查看完整結果、輪次明細與參考文獻。",
         empty: "暫無搜尋。請先發起一次深度搜尋。",
+        filterPlaceholder: "Filter by diagnosis, biomarker, or treatment",
+        clearFilter: "Clear",
+        noMatches: "No searches match your filter.",
+        placeholderTitle: "Select a report to view results",
+        placeholderDescription:
+          "Use the panel on the left to reopen a report or create a fresh query.",
+        viewLatest: "View latest report",
+      },
+      errors: {
+        queryTooShort: "Tell us what to research (at least 8 characters).",
+        unknownAction: "Unknown action",
+        roundSummaryFallback: "Unable to generate summary for this round.",
+      },
+      credits: {
+        title: "Credits Required",
+        description:
+          "You don't have enough credits to run a deep search. Each analysis costs {credits} credits.",
+        available: "{count} credit{s} available",
+        freeTrial:
+          "{runs} free run{s_runs} left ({credits} free trial credit{s_credits})",
+        purchase: "Purchase Credits",
       },
       reportViewer: {
         disclaimer:
@@ -2005,6 +2142,7 @@ export const zh_Hant: TranslationDictionary = {
       },
     },
     biomarkers: {
+      metaTitle: "生物標記追蹤",
       breadcrumb: "生物標記",
       pageTitle: "生物標記追蹤",
       pageDescription:

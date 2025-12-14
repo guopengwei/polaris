@@ -23,7 +23,10 @@ import type {
 } from "react-router";
 import { data, useFetcher, useRevalidator } from "react-router";
 import { toast } from "sonner";
+import { DEFAULT_LANGUAGE } from "~/lib/i18n/config";
 import { useTranslations } from "~/lib/i18n/context";
+import { dictionaries } from "~/lib/i18n/dictionaries";
+import { resolveEffectiveAiLanguage } from "~/lib/i18n/effective-language.server";
 
 function useCaregiverTranslations() {
   const translations = useTranslations().dashboard.caregivers;
@@ -105,10 +108,13 @@ type LoaderData = {
   manageRequests: ManageAccessRequest[];
   auditEntries: PatientAuditEntry[];
   auditResourceTypes: string[];
+  metaTitle: string;
 };
 
 const CAREGIVERS_ROUTE = "/dashboard/caregivers" as const;
-export const meta: MetaFunction = () => [{ title: "My Support Team" }];
+export const meta: MetaFunction<typeof loader> = ({ data }) => [
+  { title: data?.metaTitle ?? "My Support Team" },
+];
 
 export const handle = {
   breadcrumb: (t: (key: string) => string) => ({
@@ -133,6 +139,12 @@ export async function loader({ request }: LoaderFunctionArgs) {
       getPatientAuditResourceTypes(user.id),
     ]);
 
+  const language = await resolveEffectiveAiLanguage({ request, user });
+  const t =
+    dictionaries[language]?.dashboard.caregivers ??
+    dictionaries[DEFAULT_LANGUAGE].dashboard.caregivers;
+  const metaTitle = t?.metaTitle ?? "My Support Team";
+
   return data<LoaderData>({
     caregivers,
     patient: {
@@ -141,6 +153,7 @@ export async function loader({ request }: LoaderFunctionArgs) {
     manageRequests,
     auditEntries,
     auditResourceTypes,
+    metaTitle,
   });
 }
 
@@ -150,11 +163,20 @@ export async function action({ request, context }: ActionFunctionArgs) {
 
   const formData = await request.formData();
   const intent = formData.get("_intent");
+  const language = await resolveEffectiveAiLanguage({ request, user });
+  const t =
+    dictionaries[language]?.dashboard.caregivers ??
+    dictionaries[DEFAULT_LANGUAGE].dashboard.caregivers;
+  const actionsT = t?.actions;
 
   if (intent === "invite-caregiver") {
     if (!isPatientRole(user.role)) {
       return data(
-        { error: "Only patients can invite support team members." },
+        {
+          error:
+            actionsT?.inviteErrorRole ??
+            "Only patients can invite support team members.",
+        },
         { status: 403 },
       );
     }
@@ -167,7 +189,10 @@ export async function action({ request, context }: ActionFunctionArgs) {
         : undefined;
 
     if (typeof email !== "string") {
-      return data({ error: "Email is required." }, { status: 400 });
+      return data(
+        { error: actionsT?.emailRequired ?? "Email is required." },
+        { status: 400 },
+      );
     }
 
     // Rate limiting: check pending invitations count
@@ -181,6 +206,7 @@ export async function action({ request, context }: ActionFunctionArgs) {
         {
           status: "error",
           error:
+            actionsT?.maxInvitesError ??
             "You have reached the maximum number of pending invitations (10). Please wait for existing invitations to be accepted or cancel them before sending more.",
         },
         { status: 429 },
@@ -219,7 +245,9 @@ export async function action({ request, context }: ActionFunctionArgs) {
       return data({ status: "success" });
     } catch (error) {
       const message =
-        error instanceof Error ? error.message : "Unable to send invitation.";
+        error instanceof Error
+          ? error.message
+          : (actionsT?.inviteErrorGeneric ?? "Unable to send invitation.");
       return data({ status: "error", error: message }, { status: 400 });
     }
   }
@@ -232,7 +260,10 @@ export async function action({ request, context }: ActionFunctionArgs) {
       typeof relationshipId !== "string" ||
       !isCaregiverAccessLevel(accessLevel)
     ) {
-      return data({ error: "Invalid request." }, { status: 400 });
+      return data(
+        { error: actionsT?.invalidRequest ?? "Invalid request." },
+        { status: 400 },
+      );
     }
 
     try {
@@ -272,7 +303,8 @@ export async function action({ request, context }: ActionFunctionArgs) {
       const message =
         error instanceof Error
           ? error.message
-          : "Unable to update support team permissions.";
+          : (actionsT?.updateError ??
+            "Unable to update support team permissions.");
       return data({ status: "error", error: message }, { status: 400 });
     }
   }
@@ -280,7 +312,10 @@ export async function action({ request, context }: ActionFunctionArgs) {
   if (intent === "revoke-access") {
     const relationshipId = formData.get("relationshipId");
     if (typeof relationshipId !== "string") {
-      return data({ error: "Invalid request." }, { status: 400 });
+      return data(
+        { error: actionsT?.invalidRequest ?? "Invalid request." },
+        { status: 400 },
+      );
     }
 
     try {
@@ -313,7 +348,9 @@ export async function action({ request, context }: ActionFunctionArgs) {
       return data({ status: "success" });
     } catch (error) {
       const message =
-        error instanceof Error ? error.message : "Unable to revoke access.";
+        error instanceof Error
+          ? error.message
+          : (actionsT?.revokeError ?? "Unable to revoke access.");
       return data({ status: "error", error: message }, { status: 400 });
     }
   }
@@ -321,7 +358,11 @@ export async function action({ request, context }: ActionFunctionArgs) {
   if (intent === "respond-manage-request") {
     if (!isPatientRole(user.role)) {
       return data(
-        { error: "Only patients can resolve manage access requests." },
+        {
+          error:
+            actionsT?.respondErrorRole ??
+            "Only patients can resolve manage access requests.",
+        },
         { status: 403 },
       );
     }
@@ -331,7 +372,10 @@ export async function action({ request, context }: ActionFunctionArgs) {
       typeof relationshipId !== "string" ||
       (decision !== "approve" && decision !== "deny")
     ) {
-      return data({ error: "Invalid request." }, { status: 400 });
+      return data(
+        { error: actionsT?.invalidRequest ?? "Invalid request." },
+        { status: 400 },
+      );
     }
     try {
       if (decision === "approve") {
@@ -354,7 +398,8 @@ export async function action({ request, context }: ActionFunctionArgs) {
       const message =
         error instanceof Error
           ? error.message
-          : "Unable to update this access request.";
+          : (actionsT?.respondErrorGeneric ??
+            "Unable to update this access request.");
       return data({ status: "error", error: message }, { status: 400 });
     }
   }
@@ -362,13 +407,20 @@ export async function action({ request, context }: ActionFunctionArgs) {
   if (intent === "resend-invitation") {
     if (!isPatientRole(user.role)) {
       return data(
-        { error: "Only patients can resend invitations." },
+        {
+          error:
+            actionsT?.resendErrorRole ??
+            "Only patients can resend invitations.",
+        },
         { status: 403 },
       );
     }
     const relationshipId = formData.get("relationshipId");
     if (typeof relationshipId !== "string") {
-      return data({ error: "Invalid request." }, { status: 400 });
+      return data(
+        { error: actionsT?.invalidRequest ?? "Invalid request." },
+        { status: 400 },
+      );
     }
     try {
       await resendInvitation({
@@ -400,12 +452,19 @@ export async function action({ request, context }: ActionFunctionArgs) {
       return data({ status: "success" });
     } catch (error) {
       const message =
-        error instanceof Error ? error.message : "Unable to resend invitation.";
+        error instanceof Error
+          ? error.message
+          : (actionsT?.resendErrorGeneric ?? "Unable to resend invitation.");
       return data({ status: "error", error: message }, { status: 400 });
     }
   }
 
-  return data({ error: "Unsupported action." }, { status: 400 });
+  return data(
+    {
+      error: actionsT?.unsupportedAction ?? "Unsupported action.",
+    },
+    { status: 400 },
+  );
 }
 
 export default function CaregiversRoute({

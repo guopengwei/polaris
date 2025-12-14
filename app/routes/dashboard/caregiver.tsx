@@ -8,7 +8,10 @@ import { Button } from "~/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "~/components/ui/card";
 import { Separator } from "~/components/ui/separator";
 import { isCaregiverRole } from "~/lib/constants/roles";
+import { DEFAULT_LANGUAGE } from "~/lib/i18n/config";
 import { useTranslations } from "~/lib/i18n/context";
+import { dictionaries } from "~/lib/i18n/dictionaries";
+import { resolveEffectiveAiLanguage } from "~/lib/i18n/effective-language.server";
 import {
   type CaregiverRelationshipWithUsers,
   getCaregiverPatients,
@@ -28,10 +31,11 @@ type LoaderData = {
   };
   patients: CaregiverRelationshipWithUsers[];
   threads: MessageThreadWithParticipants[];
+  metaTitle: string;
 };
 
-export const meta: Route.MetaFunction = () => [
-  { title: "Caregiver Dashboard" },
+export const meta: Route.MetaFunction = ({ data }) => [
+  { title: data?.metaTitle ?? "Caregiver Dashboard" },
 ];
 
 export const handle = {
@@ -56,6 +60,10 @@ export async function loader({ request }: Route.LoaderArgs) {
     }),
   ]);
 
+  const language = await resolveEffectiveAiLanguage({ request, user });
+  const t = dictionaries[language] ?? dictionaries[DEFAULT_LANGUAGE];
+  const metaTitle = t.dashboard.caregiver.metaTitle ?? "Support Team Dashboard";
+
   return data<LoaderData>({
     caregiver: {
       id: user.id,
@@ -64,6 +72,7 @@ export async function loader({ request }: Route.LoaderArgs) {
     },
     patients,
     threads,
+    metaTitle,
   });
 }
 

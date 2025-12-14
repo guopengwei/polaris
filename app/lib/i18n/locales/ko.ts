@@ -718,6 +718,7 @@ export const ko: TranslationDictionary = {
     },
     caregiver: {
       title: "지원팀 대시보드",
+      metaTitle: "지원팀 대시보드",
       breadcrumb: "개요",
       welcomeBack: "환영합니다, {name}님!",
       supportingPatient: "{count}명의 환자를 지원하고 있습니다.",
@@ -960,6 +961,11 @@ export const ko: TranslationDictionary = {
       },
     },
     assistant: {
+      metaTitle: "어시스턴트 작업 공간",
+      actions: {
+        missingSessionId: "세션 ID가 없습니다",
+        unsupportedAction: "지원되지 않는 작업",
+      },
       breadcrumb: "어시스턴트",
       heroTitle: "AI 어시스턴트 워크스페이스",
       heroDescription:
@@ -1042,7 +1048,30 @@ export const ko: TranslationDictionary = {
       },
     },
     caregivers: {
+      metaTitle: "내 지원팀",
       breadcrumb: "지원팀",
+      actions: {
+        inviteErrorRole: "환자만 지원팀 멤버를 초대할 수 있습니다.",
+        emailRequired: "이메일은 필수입니다.",
+        maxInvitesError:
+          "대기 중인 초대가 최대 수(10개)에 도달했습니다. 추가 초대를 보내려면 기존 초대가 수락되거나 취소될 때까지 기다려 주세요.",
+        inviteErrorGeneric: "초대장을 보낼 수 없습니다.",
+        invalidRequest: "잘못된 요청입니다.",
+        updateError: "지원팀 권한을 업데이트할 수 없습니다.",
+        revokeError: "접근 권한을 취소할 수 없습니다.",
+        respondErrorRole: "환자만 접근 관리 요청을 처리할 수 있습니다.",
+        respondErrorGeneric: "이 접근 요청을 업데이트할 수 없습니다.",
+        resendErrorRole: "환자만 초대장을 다시 보낼 수 있습니다.",
+        resendErrorGeneric: "초대장을 다시 보낼 수 없습니다.",
+        unsupportedAction: "지원되지 않는 작업입니다.",
+        successInvite: "초대장 발송됨",
+        successAccessRevoked: "접근 권한 취소됨",
+        successPermissionsUpdated: "지원팀 권한 업데이트됨",
+        successRequestUpdated: "접근 요청이 업데이트되었습니다.",
+        successResend: "초대장이 성공적으로 다시 전송되었습니다",
+        newRequestToast: "접근 관리 요청을 받았습니다",
+        newRequestDesc: "아래에서 검토하고 응답하세요.",
+      },
       pageTitle: "내 지원팀",
       pageDescriptionTemplate:
         "{name}님, 가족이나 친구를 초대하여 건강 정보를 안전하게 공유하세요. 언제든지 접근 권한을 제어하거나 취소할 수 있습니다.",
@@ -1356,12 +1385,54 @@ export const ko: TranslationDictionary = {
         phase: "단계",
         copySelected: "선택 항목 복사 ({count})",
         showingTemplate: "{count}건의 임상시험",
+        all: "전체",
+        preparing: "준비 중...",
       },
       grouping: {
         targeted: "표적 치료",
         immunotherapy: "면역치료",
         cell: "세포치료",
         other: "기타 임상시험",
+        trialCount: "{count}건의 임상시험",
+      },
+      card: {
+        selectAria: "{title} 선택",
+        score: "점수 {score}",
+        recruiting: "모집 중",
+        assessNow: "지금 평가",
+        assessing: "평가 중...",
+        matchedCriteria: "일치하는 조건",
+        missingInfo: "누락된 정보",
+        moreTemplate: "외 +{count}건",
+      },
+      actions: {
+        shareSummaryError:
+          "요약본을 생성하려면 최소 하나의 임상 시험을 선택하세요.",
+        shareSummaryMismatch:
+          "선택한 임상 시험을 더 이상 사용할 수 없습니다. 새로고침 후 다시 시도해 주세요.",
+        shareSummaryBuildError:
+          "요약본을 생성할 수 없습니다. 다시 시도해 주세요.",
+        cloudflareError: "Cloudflare 환경을 사용할 수 없습니다.",
+        startMatchingError:
+          "임상 시험 매칭을 시작할 수 없습니다. 다시 시도해 주세요.",
+        trialIdRequired: "임상 시험 ID가 필요합니다",
+        nctIdRequired: "NCT ID가 필요합니다",
+        trialNotFound: "임상 시험을 찾을 수 없습니다",
+        assessError: "임상 시험을 평가할 수 없습니다. 다시 시도해 주세요.",
+        unsupportedAction: "지원되지 않는 작업입니다.",
+      },
+      toasts: {
+        assessmentStarted: "평가가 시작되었습니다. 결과는 곧 표시됩니다.",
+        matchingStarted:
+          "임상 시험 매칭이 시작되었습니다. 결과가 준비되는 대로 갱신됩니다.",
+      },
+      payment: {
+        creditsRequiredTitle: "크레딧 필요",
+        creditsRequiredDesc:
+          "매칭을 실행할 크레딧이 부족합니다. 분석 1회당 {credits} 크레딧이 소요됩니다.",
+        availableCredits: "{count} 크레딧 사용 가능",
+        freeRunsLeft: "무료 실행 {runs}회 남음 ({credits} 체험 크레딧)",
+        purchaseButton: "크레딧 구매",
       },
       filters: {
         headerTitle: "필터 및 선택",
@@ -1619,9 +1690,24 @@ export const ko: TranslationDictionary = {
           paymentRequiredToast:
             "AI 제안을 계속 사용하려면 크레딧을 추가하세요.",
           paymentRequiredMessage: "AI 제안을 받으려면 크레딧이 필요합니다.",
+
+          snapshotMissingError:
+            "We couldn't find any processed documents yet. Please upload a medical record and wait for it to finish processing.",
+          genericError: "Failed to get AI suggestions. Please try again.",
         },
         toasts: {
           guidelineSelectedTemplate: "선택됨: {guideline}",
+        },
+
+        creditsRequired: {
+          title: "Credits Required",
+          descriptionTemplate:
+            "You don't have enough credits to run this analysis. Each analysis costs {credits} credits.",
+          button: "Purchase Credits",
+        },
+        allGuidelines: {
+          title: "All NCCN Guidelines",
+          description: "Select the guideline that best matches your condition",
         },
       },
       analysis: {
@@ -1687,6 +1773,13 @@ export const ko: TranslationDictionary = {
         "먼저 가이드라인 분석을 실행하면 2차 소견 기능을 사용할 수 있습니다.",
       section: {
         latestAnalysisTemplate: "최근 분석 {time}",
+        currentPlanDescription:
+          "최신 진료 기록을 자동으로 사용합니다—가이드라인 선택이 필요 없습니다.",
+        latestRecordsTitle: "최신 의료 기록 사용—사전 분석 불필요.",
+        latestRecordsSubtitle: "최신 기록에 자동으로 연결됩니다.",
+        viewDefaultQuestions: "기본 질문 보기",
+        cardTitle: "독립적인 2차 소견",
+        noReportData: "보고서 데이터가 없습니다.",
         inProgressTitle: "2차 소견 생성 중",
         inProgressDescriptionFallback: "2차 소견을 처리하고 있습니다...",
         summaryHeading: "가이드라인 요약",
@@ -1720,6 +1813,27 @@ export const ko: TranslationDictionary = {
               "우선적으로 해결해야 할 다음 단계와 정보 공백이 무엇인지 정리합니다.",
           },
         },
+      },
+      tabs: {
+        overview: "개요",
+        diagnosis: "진단",
+        treatment: "치료",
+        critical: "중요",
+        actions: "조치",
+        candid: "솔직한 의견",
+      },
+      credits: {
+        reserveError:
+          "계속하려면 크레딧을 추가하세요. 이 요청에 대한 크레딧을 예약할 수 없습니다.",
+        creditsRequiredTitle: "크레딧 필요",
+        notEnoughCredits:
+          "크레딧이 부족합니다. 분석 비용은 {credits} 크레딧입니다.",
+        couldNotReserve:
+          "이 요청에 대한 크레딧을 예약할 수 없습니다. 크레딧을 추가하고 다시 시도하세요.",
+        availableBalance: "{balance} 크레딧 사용 가능",
+        freeTrialRemaining:
+          "{remaining}회 무료 실행 남음 ({total} 무료 체험 크레딧)",
+        purchaseButton: "크레딧 구매",
       },
       form: {
         summaryToggleLabel: "집중해서 다루고 싶은 질문 추가 (선택 사항)",
@@ -1808,6 +1922,16 @@ export const ko: TranslationDictionary = {
         buttonLoading: "시작하는 중...",
         helper:
           "Gemini와 Google 검색을 활용하여 3단계 심층 조사를 수행합니다. 광범위한 검색으로 시작하여, 유망한 단서를 깊이 파고들고, 사례 연구와 임상 시험으로 검증합니다.",
+        suggestionsLabel: "Need inspiration?",
+        suggestions: [
+          "What are the latest treatment options for my cancer type and stage?",
+          "Compare side effects and effectiveness of my current treatment alternatives.",
+          "What do my biomarker results mean for my treatment options?",
+          "Explore immunotherapy options available for my condition.",
+        ],
+        placeholderTitle: "Kick off your first Deep Search",
+        placeholderDescription:
+          "Tell us what to research and we will run a 3-round Gemini + Google Search workflow for you.",
         badges: {
           geminiWithSearch: "Gemini 3.0 + Google 검색",
           rounds: "3단계 조사",
@@ -1824,6 +1948,27 @@ export const ko: TranslationDictionary = {
           "보고서를 선택하여 전체 결과, 단계별 상세 내용, 참고 문헌을 확인하세요.",
         empty:
           "검색 기록이 없습니다. 위에서 첫 번째 심층 검색을 시작해 보세요.",
+        filterPlaceholder: "Filter by diagnosis, biomarker, or treatment",
+        clearFilter: "Clear",
+        noMatches: "No searches match your filter.",
+        placeholderTitle: "Select a report to view results",
+        placeholderDescription:
+          "Use the panel on the left to reopen a report or create a fresh query.",
+        viewLatest: "View latest report",
+      },
+      errors: {
+        queryTooShort: "Tell us what to research (at least 8 characters).",
+        unknownAction: "Unknown action",
+        roundSummaryFallback: "Unable to generate summary for this round.",
+      },
+      credits: {
+        title: "Credits Required",
+        description:
+          "You don't have enough credits to run a deep search. Each analysis costs {credits} credits.",
+        available: "{count} credit{s} available",
+        freeTrial:
+          "{runs} free run{s_runs} left ({credits} free trial credit{s_credits})",
+        purchase: "Purchase Credits",
       },
       reportViewer: {
         disclaimer:
@@ -2019,6 +2164,7 @@ export const ko: TranslationDictionary = {
       },
     },
     biomarkers: {
+      metaTitle: "생체 지표 추적",
       breadcrumb: "생체 지표",
       pageTitle: "생체 지표 추적",
       pageDescription:

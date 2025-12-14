@@ -472,9 +472,15 @@ function SecondOpinionHero({
       paymentRequired
         ? (t?.toasts?.paymentRequired ??
             "Add credits to request a second opinion.")
-        : "Add credits to continue. We couldn't reserve credits for this request.",
+        : (t?.credits?.reserveError ??
+            "Add credits to continue. We couldn't reserve credits for this request."),
     );
-  }, [paymentRequired, shouldPromptForPayment, t?.toasts?.paymentRequired]);
+  }, [
+    paymentRequired,
+    shouldPromptForPayment,
+    t?.credits?.reserveError,
+    t?.toasts?.paymentRequired,
+  ]);
 
   const heroDescription =
     t?.description ??
@@ -524,7 +530,7 @@ function SecondOpinionHero({
           <div className="sm:hidden">
             <details className="rounded-lg border border-slate-200 bg-white/80 p-3 text-xs shadow-sm dark:border-slate-800/60 dark:bg-slate-900/80">
               <summary className="cursor-pointer font-semibold text-foreground">
-                View default questions
+                {section.viewDefaultQuestions ?? "View default questions"}
               </summary>
               <div className="mt-3 space-y-2">
                 <QuestionListItem
@@ -644,11 +650,11 @@ function SecondOpinionHero({
                 ? (
                     section.latestAnalysisTemplate ?? "Latest update {time}"
                   ).replace("{time}", formatRelative(latestAnalysisTimestamp))
-                : (section.currentPlanDescription ??
+                : (section.latestRecordsTitle ??
                   "Using your latest records—no prior analysis needed.")}
             </p>
             <p className="text-muted-foreground text-xs">
-              {section.currentPlanDescription ??
+              {section.latestRecordsSubtitle ??
                 "Tied to your most recent records automatically."}
             </p>
           </div>
@@ -745,28 +751,58 @@ function SecondOpinionHero({
             >
               <AlertCircleIcon className="h-4 w-4 text-amber-600 dark:text-amber-400" />
               <AlertTitle className="text-amber-800 dark:text-amber-200">
-                Credits Required
+                {t?.credits?.creditsRequiredTitle ?? "Credits Required"}
               </AlertTitle>
               <AlertDescription className="text-amber-700 dark:text-amber-300">
                 <p className="mb-3">
                   {paymentRequired
-                    ? `Not enough credits. Each analysis costs ${CREDITS_PER_ANALYSIS} credits.`
-                    : "We couldn't reserve credits for this request. Add credits and try again."}
+                    ? (
+                        t?.credits?.notEnoughCredits ??
+                        "Not enough credits. Each analysis costs {credits} credits."
+                      ).replace("{credits}", String(CREDITS_PER_ANALYSIS))
+                    : (t?.credits?.couldNotReserve ??
+                      "We couldn't reserve credits for this request. Add credits and try again.")}
                 </p>
                 {paymentData && (
                   <div className="flex flex-wrap items-center gap-3 text-sm">
                     {paymentData.creditBalance > 0 && (
                       <span>
-                        {paymentData.creditBalance} credit
-                        {paymentData.creditBalance !== 1 ? "s" : ""} available
+                        {(
+                          t?.credits?.availableBalance ??
+                          "{balance} credit{s} available"
+                        )
+                          .replace(
+                            "{balance}",
+                            String(paymentData.creditBalance),
+                          )
+                          .replace(
+                            "{s}",
+                            paymentData.creditBalance !== 1 ? "s" : "",
+                          )}
                       </span>
                     )}
                     {paymentData.freeTrialRemaining > 0 && (
                       <span>
-                        {paymentFreeTrialRunsRemaining} free run
-                        {paymentFreeTrialRunsRemaining !== 1 ? "s" : ""} left (
-                        {paymentData.freeTrialRemaining} free trial credit
-                        {paymentData.freeTrialRemaining !== 1 ? "s" : ""})
+                        {(
+                          t?.credits?.freeTrialRemaining ??
+                          "{remaining} free run{s_runs} left ({total} free trial credit{s_credits})"
+                        )
+                          .replace(
+                            "{remaining}",
+                            String(paymentFreeTrialRunsRemaining),
+                          )
+                          .replace(
+                            "{s_runs}",
+                            paymentFreeTrialRunsRemaining !== 1 ? "s" : "",
+                          )
+                          .replace(
+                            "{total}",
+                            String(paymentData.freeTrialRemaining),
+                          )
+                          .replace(
+                            "{s_credits}",
+                            paymentData.freeTrialRemaining !== 1 ? "s" : "",
+                          )}
                       </span>
                     )}
                   </div>
@@ -778,7 +814,7 @@ function SecondOpinionHero({
                     className="bg-amber-600 hover:bg-amber-700 dark:bg-amber-500 dark:hover:bg-amber-600"
                   >
                     <SparklesIcon className="mr-2 h-4 w-4" />
-                    Purchase Credits
+                    {t?.credits?.purchaseButton ?? "Purchase Credits"}
                   </Button>
                 </div>
               </AlertDescription>
@@ -867,7 +903,7 @@ function SecondOpinionSection({
                 ? (
                     section.latestAnalysisTemplate ?? "Latest update {time}"
                   ).replace("{time}", formatRelative(latestAnalysisTimestamp))
-                : (section.currentPlanDescription ??
+                : (section.latestRecordsTitle ??
                   "Uses your latest records—no prior analysis required.")}
             </CardDescription>
           </div>
@@ -908,13 +944,16 @@ function SecondOpinionDisplay({
   opinion: GuidelineAnalysisView["secondOpinions"][number];
 }) {
   const [activeTab, setActiveTab] = useState("overview");
+  const t = useTranslations().dashboard.secondOpinionPage;
 
   if (!opinion.report) {
     return (
       <Card>
         <CardHeader>
-          <CardTitle>Second Opinion</CardTitle>
-          <CardDescription>Report data unavailable.</CardDescription>
+          <CardTitle>{t?.title ?? "Second Opinion"}</CardTitle>
+          <CardDescription>
+            {t?.section?.noReportData ?? "Report data unavailable."}
+          </CardDescription>
         </CardHeader>
       </Card>
     );
@@ -941,37 +980,37 @@ function SecondOpinionDisplay({
               value="overview"
               className="min-w-[140px] whitespace-normal text-xs sm:text-sm"
             >
-              Overview
+              {t?.tabs?.overview ?? "Overview"}
             </TabsTrigger>
             <TabsTrigger
               value="diagnosis"
               className="min-w-[140px] whitespace-normal text-xs sm:text-sm"
             >
-              Diagnosis
+              {t?.tabs?.diagnosis ?? "Diagnosis"}
             </TabsTrigger>
             <TabsTrigger
               value="treatment"
               className="min-w-[140px] whitespace-normal text-xs sm:text-sm"
             >
-              Treatment
+              {t?.tabs?.treatment ?? "Treatment"}
             </TabsTrigger>
             <TabsTrigger
               value="critical"
               className="min-w-[140px] whitespace-normal text-xs sm:text-sm"
             >
-              Critical
+              {t?.tabs?.critical ?? "Critical"}
             </TabsTrigger>
             <TabsTrigger
               value="actions"
               className="min-w-[140px] whitespace-normal text-xs sm:text-sm"
             >
-              Actions
+              {t?.tabs?.actions ?? "Actions"}
             </TabsTrigger>
             <TabsTrigger
               value="candid"
               className="min-w-[140px] whitespace-normal text-xs sm:text-sm"
             >
-              Candid
+              {t?.tabs?.candid ?? "Candid"}
             </TabsTrigger>
           </TabsList>
 
