@@ -344,6 +344,10 @@ Polaris supports three user roles:
 - **Support Team Member** (internally `caregiver_*`): Monitors patient health data (with permission), participates in secure messaging, leverages role-aware AI assistant tools
 - **Admin**: Platform administration and user management
 
+## Admin access
+- Local development: seed an admin with `pnpm db:create-admin` (defaults in `app/lib/auth/admin-defaults.json`: `admin@example.com` / `admin@8899` / `admin_user_default`), then sign in via `/auth/sign-in` and open `/admin`.
+- Staging/production: provision admins with strong credentials, add their IDs to `ADMIN_USER_IDS`, and follow the detailed checklist in `docs/operations/admin-manual.md`.
+
 ## Authentication Architecture
 
 Polaris uses **explicit header-based authentication** consistently across all routes. React Router middleware has been intentionally removed due to a framework bug where actions with middleware enabled don't execute their handler code.
