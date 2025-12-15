@@ -36,7 +36,7 @@ export function AssistantSummaryCard({
   className,
 }: AssistantSummaryCardProps) {
   const assistantTranslations =
-    useTranslations().dashboard.assistant?.summaryCard ?? null;
+    useTranslations().common.assistant.summaryCard ?? null;
   const title = assistantTranslations?.title ?? "Assistant summary";
   const onlineLabel = assistantTranslations?.online ?? "Online";
   const idleLabel = assistantTranslations?.idle ?? "Idle";

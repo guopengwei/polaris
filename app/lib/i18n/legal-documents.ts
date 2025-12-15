@@ -1,6 +1,21 @@
-import type { LanguageCode, TranslationDictionary } from "./types";
+import type { LanguageCode } from "./types";
 
-type LegalDocumentsContent = TranslationDictionary["legal"]["documents"];
+export type LegalDocumentSection = {
+  heading: string;
+  content: string[];
+};
+
+export type LegalDocument = {
+  title: string;
+  description: string;
+  sections: LegalDocumentSection[];
+};
+
+export type LegalDocumentsContent = {
+  terms: LegalDocument;
+  privacy: LegalDocument;
+  medical: LegalDocument;
+};
 
 export const legalDocuments = {
   en: {

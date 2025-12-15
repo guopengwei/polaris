@@ -1,7 +1,7 @@
 import { legalDocuments } from "../legal-documents";
-import type { TranslationDictionary } from "../types";
+import type { TranslationDictionaryOverride } from "../types";
 
-export const de: TranslationDictionary = {
+export const de: TranslationDictionaryOverride = {
   languageName: "Deutsch",
   common: {
     home: "Startseite",
@@ -11,6 +11,22 @@ export const de: TranslationDictionary = {
       getStarted: "Kostenlos starten",
       startFreeToday: "Heute kostenlos beginnen",
       seeHowItWorks: "So funktioniert es",
+      save: "Speichern",
+      cancel: "Abbrechen",
+      delete: "Löschen",
+      edit: "Bearbeiten",
+      view: "Ansehen",
+      download: "Herunterladen",
+      upload: "Hochladen",
+      search: "Suchen",
+      filter: "Filtern",
+      export: "Exportieren",
+      close: "Schließen",
+      confirm: "Bestätigen",
+      submit: "Senden",
+      continue: "Weiter",
+      back: "Zurück",
+      backToHome: "Zurück zur Startseite",
     },
     languageSwitcher: {
       label: "Sprache",
@@ -19,6 +35,62 @@ export const de: TranslationDictionary = {
     passwordField: {
       show: "Passwort anzeigen",
       hide: "Passwort verbergen",
+    },
+    colorSchemeToggle: {
+      toggleLabel: "Farbschema umschalten",
+      lightTheme: "Hell",
+      darkTheme: "Dunkel",
+      systemTheme: "System",
+    },
+    appLogo: {
+      tagline: "Patientengesteuert",
+    },
+    avatarCropper: {
+      changeImage: "Bild ändern",
+      uploadImage: "Bild hochladen",
+      userAvatar: "Benutzer-Avatar",
+      defaultAvatar: "Standard-Avatar",
+      removeImage: "Bild entfernen",
+      uploadImageFile: "Bilddatei hochladen",
+      avatarCropperTitle: "Avatar-Zuschneiden",
+      avatarCropperDescription: "Avatar-Zuschneide-Dialog",
+      zoomSlider: "Zoom-Regler",
+      cancel: "Abbrechen",
+      setAvatar: "Avatar festlegen",
+    },
+    avatarSelector: {
+      currentAvatarAlt: "Aktueller Avatar",
+      fileSizeError: "Die Dateigröße muss kleiner als {maxSize} sein.",
+      fileTypeError:
+        "Es werden nur die Formate .jpg, .jpeg, .png und .webp unterstützt.",
+      changeAvatar: "Avatar ändern",
+      deleteAvatar: "Avatar löschen",
+      addAvatar: "Avatar hinzufügen",
+    },
+    status: {
+      loading: "Lädt…",
+      saving: "Speichert…",
+      deleting: "Löscht…",
+      processing: "Verarbeitet…",
+      reprocessing: "Wird erneut verarbeitet…",
+      updating: "Aktualisiert…",
+      creating: "Wird erstellt…",
+      success: "Erfolg",
+      error: "Fehler",
+      warning: "Warnung",
+      info: "Info",
+    },
+    messages: {
+      pleaseTryAgain: "Bitte versuche es erneut",
+      noResultsFound: "Keine Ergebnisse gefunden",
+      invalidRequest: "Ungültige Anfrage",
+    },
+    form: {
+      name: "Name",
+      email: "E-Mail",
+      password: "Passwort",
+      confirmPassword: "Passwort bestätigen",
+      description: "Beschreibung",
     },
     assistant: {
       breadcrumb: "Assistent",
@@ -304,6 +376,7 @@ export const de: TranslationDictionary = {
       title: "Neues Passwort vergeben",
       description:
         "Bitte wählen Sie ein sicheres Passwort mit mindestens 8 Zeichen.",
+      emailLabel: "E-Mail-Adresse",
       button: "Passwort ändern",
       buttonLoading: "Wird geändert...",
     },
@@ -317,11 +390,56 @@ export const de: TranslationDictionary = {
       button: "Profil fertigstellen",
       buttonLoading: "Wird gespeichert...",
     },
+    errors: {
+      invalidFormData: "Ungültige Formulardaten.",
+      verifyEmailBeforeSignIn:
+        "Bitte bestätige deine E-Mail-Adresse, bevor du dich anmeldest.",
+      resendEmail: "E-Mail erneut senden",
+      signInFailed: "Anmeldung fehlgeschlagen.",
+      invalidLoginMethod: "Ungültige Anmeldemethode.",
+      unexpectedError: "Ein unerwarteter Fehler ist aufgetreten.",
+      signUpSuccessful:
+        "Registrierung erfolgreich! Bitte prüfe deine E-Mail für den Bestätigungslink.",
+      didntReceiveIt: "Nichts erhalten?",
+    },
+    pageTitles: {
+      signIn: "Anmelden",
+      signUp: "Registrieren",
+    },
+    resendVerification: {
+      invalidEmail: "Bitte gib eine gültige E-Mail-Adresse ein",
+      failedToSend:
+        "Bestätigungs-E-Mail konnte nicht gesendet werden. Bitte versuche es erneut.",
+    },
   },
   notFound: {
+    title: "Nicht gefunden",
     message: "Seite nicht gefunden",
+    content: "Nicht gefunden",
     detail:
       "Die gesuchte Seite existiert leider nicht oder wurde verschoben. Lassen Sie uns gemeinsam zum Dashboard zurückkehren.",
+    pageNotFoundDetail: "Die angeforderte Seite konnte nicht gefunden werden.",
+  },
+  errors: {
+    unexpected: "Ein unerwarteter Fehler ist aufgetreten.",
+    notFound404: "404 Nicht gefunden",
+    error: "Fehler",
+    generic: "Ein Fehler ist aufgetreten",
+  },
+  validation: {
+    password: {
+      required: "Passwort ist erforderlich.",
+      minLength: "Das Passwort muss mindestens 8 Zeichen lang sein.",
+      maxLength: "Das Passwort muss kürzer als 32 Zeichen sein.",
+    },
+    name: {
+      required: "Name ist erforderlich.",
+      minLength: "Der Name muss mindestens 3 Zeichen lang sein.",
+    },
+    adminName: {
+      minLength: "Der Name muss mindestens 2 Zeichen lang sein.",
+      maxLength: "Der Name darf höchstens 120 Zeichen lang sein.",
+    },
   },
   todos: {
     title: "Aufgaben",
@@ -391,6 +509,31 @@ export const de: TranslationDictionary = {
       accountSettings: "Einstellungen",
       logout: "Abmelden",
       avatarAlt: "Profilbild",
+    },
+    patients: {
+      create: {
+        title: "Neuer Patient",
+        description: "Neuen Patientendatensatz erstellen",
+        addPatient: "Patient hinzufügen",
+        fullName: "Vollständiger Name",
+        email: "E-Mail",
+        preferredName: "Bevorzugter Name",
+        preferredLanguage: "Bevorzugte Sprache",
+        primaryDiagnosis: "Hauptdiagnose",
+        diagnosisStage: "Diagnosestadium",
+        careFacility: "Einrichtung",
+        oncologyLead: "Onkologie-Leitung",
+        dateOfBirth: "Geburtsdatum",
+        cancel: "Abbrechen",
+        create: "Patient erstellen",
+        creating: "Patient wird erstellt...",
+      },
+      edit: {
+        title: "Patient bearbeiten",
+        description: "Patientendaten aktualisieren",
+        save: "Änderungen speichern",
+        saving: "Speichert...",
+      },
     },
     dashboard: {
       metaTitle: "Admin Dashboard",
@@ -781,6 +924,7 @@ export const de: TranslationDictionary = {
       pageTitle: "Ihr Dokumentenarchiv",
       pageDescription:
         "Ihr zentraler Speicherort für alle Gesundheitsunterlagen. Verfolgen Sie den Verarbeitungsstatus und nutzen Sie die KI-Einblicke, sobald sie verfügbar sind.",
+      untitledDocument: "Unbenanntes Dokument",
       upload: {
         dragDrop: "Dokumente hier ablegen oder ",
         browse: "Dateien auswählen",
@@ -832,6 +976,37 @@ export const de: TranslationDictionary = {
           'Bearbeiten Sie hier die Zusammenfassung. Ihre Änderungen ersetzen die automatische KI-Ausgabe im Tab "Volltext".',
         reviewPlaceholder:
           "Korrigieren oder ergänzen Sie die Zusammenfassung für Patienten und den Assistenten.",
+        tabs: {
+          quickTake: "Kurzüberblick",
+          fullText: "Volltext",
+          original: "Original",
+          review: "Überprüfung",
+        },
+        validation: {
+          addMarkdownBeforeSave:
+            "Füge Markdown-Inhalt hinzu, bevor du speicherst.",
+          addMarkdownBeforeReview:
+            "Füge Markdown-Inhalt hinzu, bevor du als geprüft markierst.",
+        },
+        status: {
+          saving: "Speichern…",
+          notReviewed: "Nicht geprüft",
+          reviewedByCareTeam: " · Vom Team geprüft",
+        },
+        processing: {
+          completed: "Fertig",
+          failed: "Fehlgeschlagen",
+          canceled: "Abgebrochen",
+          manualReview: "Manuelle Prüfung",
+          queued: "In Warteschlange",
+          steps: {
+            contentIngestion: "Inhalte werden gelesen...",
+            geminiExtraction: "KI-Extraktion...",
+            structuredExtraction: "Datenstrukturierung...",
+            entityPersistence: "Speicherung...",
+            processing: "Verarbeitung läuft...",
+          },
+        },
         markAsReviewed: "Als geprüft markieren",
         reviewOptionalLabel: "Optional",
         notReviewedYet: "Noch ungeprüft.",
@@ -920,7 +1095,7 @@ export const de: TranslationDictionary = {
         queueAttempts: "Versuche, Wiederholungen und Fehlerprotokolle.",
         noJobs: "Keine Verarbeitungsaufträge gefunden.",
         queued: "In Warteschlange",
-        status: "Status",
+        statusLabel: "Status",
         attempts: "Versuche",
         completed: "Fertig",
         error: "Fehler",

@@ -1,6 +1,13 @@
 import { MehIcon } from "lucide-react";
 import { isRouteErrorResponse, Link, useRouteError } from "react-router";
+import { useTranslations } from "~/lib/i18n/context";
 import { buttonVariants } from "./ui/button";
+
+const DEFAULT_ERROR_MESSAGES = {
+  error: "Something went wrong",
+  unexpected: "An unexpected error occurred. Please try again.",
+  notFound404: "Page not found.",
+};
 
 function DevErrorDisplay({
   message,
@@ -29,10 +36,13 @@ function DevErrorDisplay({
 export function ErrorDisplay({
   message,
   detail,
+  title,
 }: {
   message: string;
   detail: string;
+  title?: string;
 }) {
+  const translations = useTranslations();
   return (
     <main className="flex h-screen items-center justify-center p-6">
       <div className="mx-auto flex max-w-sm flex-col items-center gap-4 text-center">
@@ -41,12 +51,12 @@ export function ErrorDisplay({
         </div>
 
         <div className="space-y-1">
-          <h1 className="font-semibold text-lg">{message}</h1>
+          <h1 className="font-semibold text-lg">{title || message}</h1>
           <p className="text-base text-muted-foreground">{detail}</p>
         </div>
 
         <Link to="/" className={buttonVariants()}>
-          Back to home
+          {translations.common.actions.backToHome}
         </Link>
       </div>
     </main>
@@ -55,16 +65,24 @@ export function ErrorDisplay({
 
 export function GeneralErrorBoundary() {
   const error = useRouteError();
+  const translations = useTranslations();
+  const errors = {
+    error: translations?.errors?.error ?? DEFAULT_ERROR_MESSAGES.error,
+    unexpected:
+      translations?.errors?.unexpected ?? DEFAULT_ERROR_MESSAGES.unexpected,
+    notFound404:
+      translations?.errors?.notFound404 ?? DEFAULT_ERROR_MESSAGES.notFound404,
+  };
   const isDev = import.meta.env.DEV;
-  let message = "Oops! Application Error.";
-  let details = "An unexpected error occurred.";
+  let message = errors.error;
+  let details = errors.unexpected;
   let stack: string | undefined;
 
   if (isRouteErrorResponse(error)) {
-    message = error.status === 404 ? "404 Not Found" : "Error";
+    message = error.status === 404 ? errors.notFound404 : errors.error;
     details =
       error.status === 404
-        ? "The requested page could not be found."
+        ? translations.notFound.pageNotFoundDetail
         : error.statusText || details;
   } else if (isDev && error && error instanceof Error) {
     details = error.message;

@@ -21,6 +21,7 @@ import {
 } from "~/components/ui/responsive-dialog";
 import { Slider } from "~/components/ui/slider";
 import { useFileUpload } from "~/hooks/use-file-upload";
+import { useTranslations } from "~/lib/i18n/context";
 import {
   ACCEPTED_IMAGE_TYPES,
   MAX_FILE_SIZE,
@@ -90,6 +91,9 @@ export default function AvatarCropper({
   avatarUrl: string | null;
   placeholderUrl: string;
 }) {
+  const dictionary = useTranslations();
+  const { avatarCropper: t } = dictionary.common;
+
   const [
     { files, isDragging, errors },
     {
@@ -236,13 +240,13 @@ export default function AvatarCropper({
           onDragOver={handleDragOver}
           onDrop={handleDrop}
           data-dragging={isDragging || undefined}
-          aria-label={finalImageUrl ? "Change image" : "Upload image"}
+          aria-label={finalImageUrl ? t.changeImage : t.uploadImage}
           disabled={isUploading}
         >
           <img
             className="size-full object-cover"
             src={finalImageUrl || placeholderUrl}
-            alt={finalImageUrl ? "User avatar" : "Default avatar"}
+            alt={finalImageUrl ? t.userAvatar : t.defaultAvatar}
             width={64}
             height={64}
             style={{ objectFit: "cover" }}
@@ -261,7 +265,7 @@ export default function AvatarCropper({
             onClick={handleRemoveFinalImage}
             size="icon"
             className="-top-0.5 -right-0.5 absolute size-6 rounded-full border-2 border-background shadow-none focus-visible:border-background"
-            aria-label="Remove image"
+            aria-label={t.removeImage}
             disabled={isUploading}
           >
             <XIcon className="size-3.5" />
@@ -271,7 +275,7 @@ export default function AvatarCropper({
           {...getInputProps()}
           name="image"
           className="sr-only"
-          aria-label="Upload image file"
+          aria-label={t.uploadImageFile}
           tabIndex={-1}
         />
       </div>
@@ -281,10 +285,10 @@ export default function AvatarCropper({
         <ResponsiveDialogContent className="gap-0 overflow-hidden p-0 sm:max-w-140 *:[button]:hidden">
           <ResponsiveDialogHeader>
             <ResponsiveDialogTitle className="sr-only">
-              Avatar cropper
+              {t.avatarCropperTitle}
             </ResponsiveDialogTitle>
             <ResponsiveDialogDescription className="sr-only">
-              Avatar cropper dialog
+              {t.avatarCropperDescription}
             </ResponsiveDialogDescription>
           </ResponsiveDialogHeader>
           {previewUrl && (
@@ -319,7 +323,7 @@ export default function AvatarCropper({
                   setZoom(values[0]);
                 }
               }}
-              aria-label="Zoom slider"
+              aria-label={t.zoomSlider}
             />
             <ZoomInIcon
               className="shrink-0 opacity-60"
@@ -332,19 +336,19 @@ export default function AvatarCropper({
             <Button
               type="button"
               variant="outline"
-              aria-label="Cancel"
+              aria-label={t.cancel}
               onClick={() => setIsDialogOpen(false)}
             >
-              Cancel
+              {t.cancel}
             </Button>
             <Button
               type="button"
-              aria-label="Set avatar"
+              aria-label={t.setAvatar}
               onClick={handleApply}
               disabled={!previewUrl}
               autoFocus
             >
-              Set avatar
+              {t.setAvatar}
             </Button>
           </ResponsiveDialogFooter>
         </ResponsiveDialogContent>

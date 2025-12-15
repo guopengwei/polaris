@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useNavigation } from "react-router";
 import { useSpinDelay } from "spin-delay";
+import { useTranslations } from "~/lib/i18n/context";
 import { cn } from "~/lib/utils";
 import { Spinner } from "./spinner";
 
@@ -10,6 +11,7 @@ interface ProgressBarProps {
 
 function ProgressBar({ showSpinner = false }: ProgressBarProps) {
   const transition = useNavigation();
+  const { status } = useTranslations().common;
   const busy = transition.state !== "idle";
   const delayedPending = useSpinDelay(busy, {
     delay: 600,
@@ -35,7 +37,7 @@ function ProgressBar({ showSpinner = false }: ProgressBarProps) {
     // biome-ignore lint/a11y/useAriaPropsSupportedByRole: false positive
     <div
       aria-hidden={delayedPending ? undefined : true}
-      aria-valuetext={delayedPending ? "Loading" : undefined}
+      aria-valuetext={delayedPending ? status.loading : undefined}
       className="fixed inset-x-0 top-0 left-0 z-[99999] h-[2.5px] animate-pulse"
     >
       <div

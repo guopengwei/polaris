@@ -1,5 +1,5 @@
 import { legalDocuments } from "../legal-documents";
-import type { TranslationDictionary } from "../types";
+import type { TranslationDictionaryOverride } from "../types";
 
 const deepSearchAr = {
   breadcrumb: "البحث المتعمّق",
@@ -131,7 +131,7 @@ const deepSearchAr = {
   },
 };
 
-export const ar: TranslationDictionary = {
+export const ar: TranslationDictionaryOverride = {
   languageName: "العربية",
   common: {
     home: "الرئيسية",
@@ -141,6 +141,22 @@ export const ar: TranslationDictionary = {
       getStarted: "ابدأ مجانًا",
       startFreeToday: "ابدأ مجانًا اليوم",
       seeHowItWorks: "كيف يعمل",
+      save: "حفظ",
+      cancel: "إلغاء",
+      delete: "حذف",
+      edit: "تعديل",
+      view: "عرض",
+      download: "تنزيل",
+      upload: "رفع",
+      search: "بحث",
+      filter: "تصفية",
+      export: "تصدير",
+      close: "إغلاق",
+      confirm: "تأكيد",
+      submit: "إرسال",
+      continue: "متابعة",
+      back: "رجوع",
+      backToHome: "العودة إلى الصفحة الرئيسية",
     },
     languageSwitcher: {
       label: "اللغة",
@@ -149,6 +165,61 @@ export const ar: TranslationDictionary = {
     passwordField: {
       show: "إظهار كلمة المرور",
       hide: "إخفاء كلمة المرور",
+    },
+    colorSchemeToggle: {
+      toggleLabel: "تبديل نظام الألوان",
+      lightTheme: "فاتح",
+      darkTheme: "داكن",
+      systemTheme: "النظام",
+    },
+    appLogo: {
+      tagline: "مدعوم بالمرضى",
+    },
+    avatarCropper: {
+      changeImage: "تغيير الصورة",
+      uploadImage: "تحميل الصورة",
+      userAvatar: "صورة المستخدم الرمزية",
+      defaultAvatar: "الصورة الرمزية الافتراضية",
+      removeImage: "إزالة الصورة",
+      uploadImageFile: "تحميل ملف الصورة",
+      avatarCropperTitle: "قص الصورة الرمزية",
+      avatarCropperDescription: "مربع حوار قص الصورة الرمزية",
+      zoomSlider: "شريط تمرير التكبير",
+      cancel: "إلغاء",
+      setAvatar: "تعيين الصورة الرمزية",
+    },
+    avatarSelector: {
+      currentAvatarAlt: "الصورة الرمزية الحالية",
+      fileSizeError: "يجب أن يكون حجم الملف أقل من {maxSize} ميغابايت.",
+      fileTypeError: "يتم دعم تنسيقات .jpg و .jpeg و .png و .webp فقط.",
+      changeAvatar: "تغيير الصورة الرمزية",
+      deleteAvatar: "حذف الصورة الرمزية",
+      addAvatar: "إضافة صورة رمزية",
+    },
+    status: {
+      loading: "جارٍ التحميل…",
+      loadingIndicator: "جار التحميل...",
+      deleting: "جارٍ الحذف…",
+      processing: "جارٍ المعالجة…",
+      reprocessing: "جارٍ إعادة المعالجة…",
+      updating: "جارٍ التحديث…",
+      creating: "جارٍ الإنشاء…",
+      success: "نجاح",
+      error: "خطأ",
+      warning: "تحذير",
+      info: "معلومات",
+    },
+    messages: {
+      pleaseTryAgain: "يرجى المحاولة مرة أخرى",
+      noResultsFound: "لم يتم العثور على نتائج",
+      invalidRequest: "طلب غير صالح",
+    },
+    form: {
+      name: "الاسم",
+      email: "البريد الإلكتروني",
+      password: "كلمة المرور",
+      confirmPassword: "تأكيد كلمة المرور",
+      description: "الوصف",
     },
   },
   landing: {
@@ -377,6 +448,7 @@ export const ar: TranslationDictionary = {
       title: "تعيين كلمة مرور جديدة",
       description:
         "أنشئ كلمة مرور قوية وجديدة لحسابك. يجب أن تتكون من 8 خانات على الأقل.",
+      emailLabel: "عنوان البريد الإلكتروني",
       button: "إعادة تعيين كلمة المرور",
       buttonLoading: "جارٍ إعادة التعيين...",
     },
@@ -390,11 +462,53 @@ export const ar: TranslationDictionary = {
       button: "إكمال الملف الشخصي",
       buttonLoading: "جارٍ الحفظ...",
     },
+    errors: {
+      invalidFormData: "بيانات النموذج غير صالحة.",
+      verifyEmailBeforeSignIn: "يرجى تأكيد بريدك الإلكتروني قبل تسجيل الدخول.",
+      resendEmail: "إعادة إرسال البريد",
+      signInFailed: "فشل تسجيل الدخول.",
+      invalidLoginMethod: "طريقة تسجيل الدخول غير صالحة.",
+      unexpectedError: "حدث خطأ غير متوقع.",
+      signUpSuccessful:
+        "تم إنشاء الحساب بنجاح! يرجى التحقق من بريدك الإلكتروني للحصول على رابط التحقق.",
+      didntReceiveIt: "لم تستلمه؟",
+    },
+    pageTitles: {
+      signIn: "تسجيل الدخول",
+      signUp: "إنشاء حساب",
+    },
+    resendVerification: {
+      invalidEmail: "يرجى إدخال عنوان بريد إلكتروني صالح",
+      failedToSend: "تعذر إرسال رسالة التحقق. يرجى المحاولة مرة أخرى.",
+    },
   },
   notFound: {
+    title: "غير موجود",
     message: "عفوًا! لا يمكننا العثور على تلك الصفحة.",
+    content: "غير موجود",
     detail:
       "يبدو أن الصفحة التي تبحث عنها غير موجودة أو ربما تم نقلها. دعنا نعيدك إلى المسار الصحيح.",
+  },
+  errors: {
+    unexpected: "حدث خطأ غير متوقع.",
+    notFound404: "404 غير موجود",
+    error: "خطأ",
+    generic: "حدث خطأ",
+  },
+  validation: {
+    password: {
+      required: "كلمة المرور مطلوبة.",
+      minLength: "يجب أن تتكون كلمة المرور من 8 أحرف على الأقل.",
+      maxLength: "يجب أن تكون كلمة المرور أقل من 32 حرفًا.",
+    },
+    name: {
+      required: "الاسم مطلوب.",
+      minLength: "يجب أن يتكون الاسم من 3 أحرف على الأقل.",
+    },
+    adminName: {
+      minLength: "يجب أن يتكون الاسم من حرفين على الأقل.",
+      maxLength: "يجب ألا يزيد الاسم عن 120 حرفًا.",
+    },
   },
   todos: {
     title: "المهام",
@@ -463,6 +577,31 @@ export const ar: TranslationDictionary = {
       accountSettings: "إعدادات الحساب",
       logout: "تسجيل الخروج",
       avatarAlt: "صورة المستخدم",
+    },
+    patients: {
+      create: {
+        title: "مريض جديد",
+        description: "إنشاء سجل مريض جديد",
+        addPatient: "إضافة مريض",
+        fullName: "الاسم الكامل",
+        email: "البريد الإلكتروني",
+        preferredName: "الاسم المفضل",
+        preferredLanguage: "اللغة المفضلة",
+        primaryDiagnosis: "التشخيص الأساسي",
+        diagnosisStage: "مرحلة التشخيص",
+        careFacility: "مرفق الرعاية",
+        oncologyLead: "طبيب الأورام المسؤول",
+        dateOfBirth: "تاريخ الميلاد",
+        cancel: "إلغاء",
+        create: "إنشاء مريض",
+        creating: "جارٍ إنشاء المريض...",
+      },
+      edit: {
+        title: "تعديل بيانات المريض",
+        description: "تحديث معلومات المريض",
+        save: "حفظ التغييرات",
+        saving: "جارٍ الحفظ...",
+      },
     },
     dashboard: {
       metaTitle: "لوحة التحكم",
@@ -840,6 +979,7 @@ export const ar: TranslationDictionary = {
       pageTitle: "ملفك الطبي",
       pageDescription:
         "المكان المركزي لكل سجلاتك الطبية. تابع حالة معالجتها واطلع على الرؤى الذكية التي نستخلصها منها.",
+      untitledDocument: "مستند بدون عنوان",
       upload: {
         dragDrop: "اسحب وأفلت المستندات هنا، أو ",
         browse: "اختر من جهازك",
@@ -891,6 +1031,35 @@ export const ar: TranslationDictionary = {
           "قم بتحرير ملخص Markdown أدناه. أي تغييرات ستستبدل المخرجات التلقائية من Gemini.",
         reviewPlaceholder:
           "أضف نسخة Markdown منسقة وسهلة القراءة للمريض والمساعد.",
+        tabs: {
+          quickTake: "ملخص سريع",
+          fullText: "النص الكامل",
+          original: "الأصل",
+          review: "المراجعة",
+        },
+        validation: {
+          addMarkdownBeforeSave: "أضف محتوى Markdown قبل الحفظ.",
+          addMarkdownBeforeReview: "أضف محتوى Markdown قبل تأكيد المراجعة.",
+        },
+        status: {
+          saving: "جارٍ الحفظ…",
+          notReviewed: "غير مُراجع",
+          reviewedByCareTeam: " · تمت مراجعته من الفريق الطبي",
+        },
+        processing: {
+          completed: "مكتمل",
+          failed: "فشل",
+          canceled: "أُلغي",
+          manualReview: "مراجعة يدوية",
+          queued: "في الانتظار",
+          steps: {
+            contentIngestion: "إدخال المحتوى...",
+            geminiExtraction: "استخراج Gemini...",
+            structuredExtraction: "استخراج منظم...",
+            entityPersistence: "حفظ الكيانات...",
+            processing: "جارٍ المعالجة...",
+          },
+        },
         markAsReviewed: "تأكيد المراجعة",
         reviewOptionalLabel: "خطوة اختيارية",
         notReviewedYet: "لم تتم المراجعة بعد.",
@@ -977,7 +1146,7 @@ export const ar: TranslationDictionary = {
         queueAttempts: "محاولات المعالجة وأي أخطاء مسجلة.",
         noJobs: "لا توجد سجلات معالجة لهذا المستند.",
         queued: "في الانتظار",
-        status: "الحالة",
+        statusLabel: "الحالة",
         attempts: "المحاولات",
         completed: "مكتمل",
         error: "خطأ",

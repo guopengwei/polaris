@@ -1,7 +1,7 @@
 import { legalDocuments } from "../legal-documents";
-import type { TranslationDictionary } from "../types";
+import type { TranslationDictionaryOverride } from "../types";
 
-export const ko: TranslationDictionary = {
+export const ko: TranslationDictionaryOverride = {
   languageName: "한국어",
   common: {
     home: "홈",
@@ -11,6 +11,22 @@ export const ko: TranslationDictionary = {
       getStarted: "무료로 시작하기",
       startFreeToday: "오늘 무료로 시작하세요",
       seeHowItWorks: "이용 방법 알아보기",
+      save: "저장",
+      cancel: "취소",
+      delete: "삭제",
+      edit: "편집",
+      view: "보기",
+      download: "다운로드",
+      upload: "업로드",
+      search: "검색",
+      filter: "필터",
+      export: "내보내기",
+      close: "닫기",
+      confirm: "확인",
+      submit: "제출",
+      continue: "계속",
+      back: "뒤로",
+      backToHome: "홈으로 돌아가기",
     },
     languageSwitcher: {
       label: "언어",
@@ -19,6 +35,61 @@ export const ko: TranslationDictionary = {
     passwordField: {
       show: "비밀번호 표시",
       hide: "비밀번호 숨기기",
+    },
+    colorSchemeToggle: {
+      toggleLabel: "색상 테마 전환",
+      lightTheme: "밝게",
+      darkTheme: "어둡게",
+      systemTheme: "시스템",
+    },
+    appLogo: {
+      tagline: "환자 주도",
+    },
+    avatarCropper: {
+      changeImage: "이미지 변경",
+      uploadImage: "이미지 업로드",
+      userAvatar: "사용자 아바타",
+      defaultAvatar: "기본 아바타",
+      removeImage: "이미지 제거",
+      uploadImageFile: "이미지 파일 업로드",
+      avatarCropperTitle: "아바타 자르기",
+      avatarCropperDescription: "아바타 자르기 대화 상자",
+      zoomSlider: "확대/축소 슬라이더",
+      cancel: "취소",
+      setAvatar: "아바타 설정",
+    },
+    avatarSelector: {
+      currentAvatarAlt: "현재 아바타",
+      fileSizeError: "파일 크기는 {maxSize} 미만이어야 합니다.",
+      fileTypeError: ".jpg, .jpeg, .png, .webp 형식만 지원됩니다.",
+      changeAvatar: "아바타 변경",
+      deleteAvatar: "아바타 삭제",
+      addAvatar: "아바타 추가",
+    },
+    status: {
+      loading: "로딩 중…",
+      saving: "저장 중…",
+      deleting: "삭제 중…",
+      processing: "처리 중…",
+      reprocessing: "재처리 중…",
+      updating: "업데이트 중…",
+      creating: "생성 중…",
+      success: "성공",
+      error: "오류",
+      warning: "경고",
+      info: "정보",
+    },
+    messages: {
+      pleaseTryAgain: "다시 시도해 주세요",
+      noResultsFound: "결과를 찾을 수 없습니다",
+      invalidRequest: "잘못된 요청입니다",
+    },
+    form: {
+      name: "이름",
+      email: "이메일",
+      password: "비밀번호",
+      confirmPassword: "비밀번호 확인",
+      description: "설명",
     },
     assistant: {
       breadcrumb: "어시스턴트",
@@ -293,6 +364,7 @@ export const ko: TranslationDictionary = {
       title: "새 비밀번호 설정",
       description:
         "계정을 위한 강력한 새 비밀번호를 만드세요. 8자 이상이어야 합니다.",
+      emailLabel: "이메일 주소",
       button: "비밀번호 재설정",
       buttonLoading: "재설정 중...",
     },
@@ -306,11 +378,54 @@ export const ko: TranslationDictionary = {
       button: "프로필 완료",
       buttonLoading: "저장 중...",
     },
+    errors: {
+      invalidFormData: "유효하지 않은 폼 데이터입니다.",
+      verifyEmailBeforeSignIn: "로그인하기 전에 이메일을 인증해 주세요.",
+      resendEmail: "이메일 다시 보내기",
+      signInFailed: "로그인에 실패했습니다.",
+      invalidLoginMethod: "잘못된 로그인 방법입니다.",
+      unexpectedError: "예기치 않은 오류가 발생했습니다.",
+      signUpSuccessful:
+        "회원가입이 완료되었습니다! 이메일에서 인증 링크를 확인해 주세요.",
+      didntReceiveIt: "받지 못하셨나요?",
+    },
+    pageTitles: {
+      signIn: "로그인",
+      signUp: "회원가입",
+    },
+    resendVerification: {
+      invalidEmail: "유효한 이메일 주소를 입력해 주세요",
+      failedToSend: "인증 이메일을 보내지 못했습니다. 다시 시도해 주세요.",
+    },
   },
   notFound: {
+    title: "찾을 수 없음",
     message: "페이지를 찾을 수 없습니다.",
+    content: "찾을 수 없음",
     detail:
       "요청하신 페이지가 존재하지 않거나 이동되었을 수 있습니다. URL을 다시 확인해 주세요.",
+    pageNotFoundDetail: "요청한 페이지를 찾을 수 없습니다.",
+  },
+  errors: {
+    unexpected: "예기치 않은 오류가 발생했습니다.",
+    notFound404: "404 찾을 수 없음",
+    error: "오류",
+    generic: "오류가 발생했습니다",
+  },
+  validation: {
+    password: {
+      required: "비밀번호는 필수입니다.",
+      minLength: "비밀번호는 8자 이상이어야 합니다.",
+      maxLength: "비밀번호는 32자 미만이어야 합니다.",
+    },
+    name: {
+      required: "이름은 필수입니다.",
+      minLength: "이름은 3자 이상이어야 합니다.",
+    },
+    adminName: {
+      minLength: "이름은 2자 이상이어야 합니다.",
+      maxLength: "이름은 120자 이하여야 합니다.",
+    },
   },
   todos: {
     title: "할 일",
@@ -379,6 +494,31 @@ export const ko: TranslationDictionary = {
       accountSettings: "계정 설정",
       logout: "로그아웃",
       avatarAlt: "사용자 아바타",
+    },
+    patients: {
+      create: {
+        title: "새 환자",
+        description: "새 환자 기록을 생성합니다",
+        addPatient: "환자 추가",
+        fullName: "이름",
+        email: "이메일",
+        preferredName: "선호 이름",
+        preferredLanguage: "선호 언어",
+        primaryDiagnosis: "주 진단",
+        diagnosisStage: "진단 단계",
+        careFacility: "진료 기관",
+        oncologyLead: "담당 종양 전문의",
+        dateOfBirth: "생년월일",
+        cancel: "취소",
+        create: "환자 생성",
+        creating: "환자 생성 중...",
+      },
+      edit: {
+        title: "환자 수정",
+        description: "환자 정보를 업데이트합니다",
+        save: "변경 사항 저장",
+        saving: "저장 중...",
+      },
     },
     dashboard: {
       metaTitle: "대시보드",
@@ -757,6 +897,7 @@ export const ko: TranslationDictionary = {
       pageTitle: "내 문서함",
       pageDescription:
         "모든 의료 기록을 한곳에서 안전하게 관리하고, AI가 분석 및 정리해 드립니다.",
+      untitledDocument: "제목 없음",
       upload: {
         dragDrop: "여기에 문서를 끌어다 놓거나 ",
         browse: "파일 선택",
@@ -807,6 +948,36 @@ export const ko: TranslationDictionary = {
           "아래 Markdown 형식의 요약을 수정할 수 있습니다. 수정된 내용은 AI 결과 대신 표시됩니다.",
         reviewPlaceholder:
           "환자와 어시스턴트에게 표시할 정리된 Markdown 내용을 입력하세요.",
+        tabs: {
+          quickTake: "요약",
+          fullText: "전체 텍스트",
+          original: "원본",
+          review: "검토",
+        },
+        validation: {
+          addMarkdownBeforeSave: "저장하기 전에 markdown 내용을 추가해 주세요.",
+          addMarkdownBeforeReview:
+            "검토 완료로 표시하기 전에 markdown 내용을 추가해 주세요.",
+        },
+        status: {
+          saving: "저장 중…",
+          notReviewed: "미검토",
+          reviewedByCareTeam: " · 케어 팀이 검토함",
+        },
+        processing: {
+          completed: "완료",
+          failed: "실패",
+          canceled: "취소됨",
+          manualReview: "수동 검토",
+          queued: "대기 중",
+          steps: {
+            contentIngestion: "콘텐츠 수집...",
+            geminiExtraction: "Gemini 추출...",
+            structuredExtraction: "구조화 추출...",
+            entityPersistence: "엔티티 저장...",
+            processing: "처리 중...",
+          },
+        },
         markAsReviewed: "검토 완료로 표시",
         reviewOptionalLabel: "선택 사항",
         notReviewedYet: "검토되지 않음",
@@ -893,7 +1064,7 @@ export const ko: TranslationDictionary = {
         queueAttempts: "대기열 시도, 재시도 및 오류 정보입니다.",
         noJobs: "처리 기록이 없습니다.",
         queued: "대기 중",
-        status: "상태",
+        statusLabel: "상태",
         attempts: "시도 횟수",
         completed: "완료",
         error: "오류",

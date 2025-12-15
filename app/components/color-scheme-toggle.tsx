@@ -11,6 +11,7 @@ import {
   useSetColorScheme,
 } from "~/lib/color-scheme/components";
 import { useScrollToTopOnOpen } from "~/lib/hooks/use-scroll-to-top-on-open";
+import { useTranslations } from "~/lib/i18n/context";
 import { Button } from "./ui/button";
 
 const THEME_ICONS = {
@@ -20,6 +21,7 @@ const THEME_ICONS = {
 } as const;
 
 export function ColorSchemeToggle() {
+  const dictionary = useTranslations();
   const setColorScheme = useSetColorScheme();
   const colorScheme = useColorScheme();
   const scrollToTopOnOpen = useScrollToTopOnOpen();
@@ -38,7 +40,11 @@ export function ColorSchemeToggle() {
   return (
     <DropdownMenu onOpenChange={scrollToTopOnOpen}>
       <DropdownMenuTrigger asChild>
-        <Button variant="ghost" size="icon" aria-label="Toggle color scheme">
+        <Button
+          variant="ghost"
+          size="icon"
+          aria-label={dictionary.common.colorSchemeToggle.toggleLabel}
+        >
           {getIcon()}
         </Button>
       </DropdownMenuTrigger>
@@ -48,10 +54,13 @@ export function ColorSchemeToggle() {
             key={value}
             onClick={() => setColorScheme(value)}
             aria-selected={colorScheme === value}
-            className="capitalize"
           >
             {THEME_ICONS[value]}
-            {value}
+            {
+              dictionary.common.colorSchemeToggle[
+                `${value}Theme` as "lightTheme"
+              ]
+            }
           </DropdownMenuItem>
         ))}
       </DropdownMenuContent>

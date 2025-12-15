@@ -1,5 +1,5 @@
 import { legalDocuments } from "../legal-documents";
-import type { TranslationDictionary } from "../types";
+import type { TranslationDictionaryOverride } from "../types";
 
 const deepSearchVi = {
   breadcrumb: "Tìm kiếm chuyên sâu",
@@ -141,7 +141,7 @@ const deepSearchVi = {
   },
 };
 
-export const vi: TranslationDictionary = {
+export const vi: TranslationDictionaryOverride = {
   languageName: "Tiếng Việt",
   common: {
     home: "Trang chủ",
@@ -151,6 +151,22 @@ export const vi: TranslationDictionary = {
       getStarted: "Bắt đầu miễn phí",
       startFreeToday: "Bắt đầu miễn phí ngay",
       seeHowItWorks: "Xem cách hoạt động",
+      save: "Lưu",
+      cancel: "Hủy",
+      delete: "Xóa",
+      edit: "Chỉnh sửa",
+      view: "Xem",
+      download: "Tải xuống",
+      upload: "Tải lên",
+      search: "Tìm kiếm",
+      filter: "Lọc",
+      export: "Xuất",
+      close: "Đóng",
+      confirm: "Xác nhận",
+      submit: "Gửi",
+      continue: "Tiếp tục",
+      back: "Quay lại",
+      backToHome: "Quay lại trang chủ",
     },
     languageSwitcher: {
       label: "Ngôn ngữ",
@@ -159,6 +175,61 @@ export const vi: TranslationDictionary = {
     passwordField: {
       show: "Hiện mật khẩu",
       hide: "Ẩn mật khẩu",
+    },
+    colorSchemeToggle: {
+      toggleLabel: "Chuyển đổi chủ đề màu",
+      lightTheme: "Sáng",
+      darkTheme: "Tối",
+      systemTheme: "Hệ thống",
+    },
+    appLogo: {
+      tagline: "Bệnh nhân là trung tâm",
+    },
+    avatarCropper: {
+      changeImage: "Thay đổi hình ảnh",
+      uploadImage: "Tải hình ảnh lên",
+      userAvatar: "Ảnh đại diện người dùng",
+      defaultAvatar: "Ảnh đại diện mặc định",
+      removeImage: "Xóa hình ảnh",
+      uploadImageFile: "Tải tệp hình ảnh lên",
+      avatarCropperTitle: "Cắt ảnh đại diện",
+      avatarCropperDescription: "Hộp thoại cắt ảnh đại diện",
+      zoomSlider: "Thanh trượt thu phóng",
+      cancel: "Hủy",
+      setAvatar: "Đặt ảnh đại diện",
+    },
+    avatarSelector: {
+      currentAvatarAlt: "Ảnh đại diện hiện tại",
+      fileSizeError: "Kích thước tệp phải nhỏ hơn {maxSize}.",
+      fileTypeError: "Chỉ hỗ trợ các định dạng .jpg, .jpeg, .png và .webp.",
+      changeAvatar: "Thay đổi ảnh đại diện",
+      deleteAvatar: "Xóa ảnh đại diện",
+      addAvatar: "Thêm ảnh đại diện",
+    },
+    status: {
+      loading: "Đang tải…",
+      saving: "Đang lưu…",
+      deleting: "Đang xóa…",
+      processing: "Đang xử lý…",
+      reprocessing: "Đang xử lý lại…",
+      updating: "Đang cập nhật…",
+      creating: "Đang tạo…",
+      success: "Thành công",
+      error: "Lỗi",
+      warning: "Cảnh báo",
+      info: "Thông tin",
+    },
+    messages: {
+      pleaseTryAgain: "Vui lòng thử lại",
+      noResultsFound: "Không tìm thấy kết quả",
+      invalidRequest: "Yêu cầu không hợp lệ",
+    },
+    form: {
+      name: "Tên",
+      email: "Email",
+      password: "Mật khẩu",
+      confirmPassword: "Xác nhận mật khẩu",
+      description: "Mô tả",
     },
   },
   landing: {
@@ -390,6 +461,7 @@ export const vi: TranslationDictionary = {
       title: "Đặt mật khẩu mới",
       description:
         "Tạo mật khẩu mới đủ mạnh cho tài khoản của bạn. Mật khẩu phải có ít nhất 8 ký tự.",
+      emailLabel: "Địa chỉ email",
       button: "Đặt lại mật khẩu",
       buttonLoading: "Đang đặt lại...",
     },
@@ -403,11 +475,55 @@ export const vi: TranslationDictionary = {
       button: "Hoàn tất hồ sơ",
       buttonLoading: "Đang lưu...",
     },
+    errors: {
+      invalidFormData: "Dữ liệu biểu mẫu không hợp lệ.",
+      verifyEmailBeforeSignIn:
+        "Vui lòng xác minh email của bạn trước khi đăng nhập.",
+      resendEmail: "Gửi lại email",
+      signInFailed: "Đăng nhập thất bại.",
+      invalidLoginMethod: "Phương thức đăng nhập không hợp lệ.",
+      unexpectedError: "Đã xảy ra lỗi không mong muốn.",
+      signUpSuccessful:
+        "Đăng ký thành công! Vui lòng kiểm tra email để lấy liên kết xác minh.",
+      didntReceiveIt: "Không nhận được?",
+    },
+    pageTitles: {
+      signIn: "Đăng nhập",
+      signUp: "Đăng ký",
+    },
+    resendVerification: {
+      invalidEmail: "Vui lòng nhập email hợp lệ",
+      failedToSend: "Không thể gửi email xác minh. Vui lòng thử lại.",
+    },
   },
   notFound: {
+    title: "Không tìm thấy",
     message: "Ôi! Chúng tôi không thể tìm thấy trang đó.",
+    content: "Không tìm thấy",
     detail:
       "Có vẻ như trang bạn đang tìm kiếm không tồn tại hoặc có thể đã bị di chuyển. Hãy để chúng tôi giúp bạn quay lại đúng hướng.",
+    pageNotFoundDetail: "Không tìm thấy trang được yêu cầu.",
+  },
+  errors: {
+    unexpected: "Đã xảy ra lỗi không mong muốn.",
+    notFound404: "404 Không tìm thấy",
+    error: "Lỗi",
+    generic: "Đã xảy ra lỗi",
+  },
+  validation: {
+    password: {
+      required: "Yêu cầu mật khẩu.",
+      minLength: "Mật khẩu phải có ít nhất 8 ký tự.",
+      maxLength: "Mật khẩu phải ít hơn 32 ký tự.",
+    },
+    name: {
+      required: "Yêu cầu tên.",
+      minLength: "Tên phải có ít nhất 3 ký tự.",
+    },
+    adminName: {
+      minLength: "Tên phải có ít nhất 2 ký tự.",
+      maxLength: "Tên phải ít hơn 120 ký tự.",
+    },
   },
   todos: {
     title: "Việc cần làm",
@@ -476,6 +592,31 @@ export const vi: TranslationDictionary = {
       accountSettings: "Cài đặt tài khoản",
       logout: "Đăng xuất",
       avatarAlt: "Ảnh đại diện người dùng",
+    },
+    patients: {
+      create: {
+        title: "Bệnh nhân mới",
+        description: "Tạo hồ sơ bệnh nhân mới",
+        addPatient: "Thêm bệnh nhân",
+        fullName: "Họ và tên",
+        email: "Email",
+        preferredName: "Tên gọi",
+        preferredLanguage: "Ngôn ngữ ưu tiên",
+        primaryDiagnosis: "Chẩn đoán chính",
+        diagnosisStage: "Giai đoạn chẩn đoán",
+        careFacility: "Cơ sở điều trị",
+        oncologyLead: "Bác sĩ ung bướu phụ trách",
+        dateOfBirth: "Ngày sinh",
+        cancel: "Hủy",
+        create: "Tạo bệnh nhân",
+        creating: "Đang tạo bệnh nhân...",
+      },
+      edit: {
+        title: "Chỉnh sửa bệnh nhân",
+        description: "Cập nhật thông tin bệnh nhân",
+        save: "Lưu thay đổi",
+        saving: "Đang lưu...",
+      },
     },
     dashboard: {
       metaTitle: "Bảng điều khiển",
@@ -863,6 +1004,7 @@ export const vi: TranslationDictionary = {
       pageTitle: "Kho tài liệu cá nhân",
       pageDescription:
         "Nơi lưu trữ an toàn cho toàn bộ hồ sơ sức khỏe của bạn. Dễ dàng theo dõi trạng thái xử lý và khám phá những thông tin chi tiết mà AI tìm thấy trong từng tài liệu.",
+      untitledDocument: "Tài liệu chưa có tiêu đề",
       upload: {
         dragDrop: "Kéo thả tài liệu vào đây, hoặc ",
         browse: "chọn tệp từ máy",
@@ -915,6 +1057,36 @@ export const vi: TranslationDictionary = {
           "Chỉnh sửa bản tóm tắt Markdown bên dưới. Các thay đổi sẽ thay thế kết quả Gemini hiển thị ở tab Toàn văn.",
         reviewPlaceholder:
           "Thêm Markdown đã tinh chỉnh để bệnh nhân và trợ lý có thể đọc.",
+        tabs: {
+          quickTake: "Tóm tắt",
+          fullText: "Toàn văn",
+          original: "Bản gốc",
+          review: "Xem lại",
+        },
+        validation: {
+          addMarkdownBeforeSave: "Thêm nội dung markdown trước khi lưu.",
+          addMarkdownBeforeReview:
+            "Thêm nội dung markdown trước khi đánh dấu đã xem.",
+        },
+        status: {
+          saving: "Đang lưu…",
+          notReviewed: "Chưa xem",
+          reviewedByCareTeam: " · Được đội ngũ chăm sóc xem lại",
+        },
+        processing: {
+          completed: "Hoàn tất",
+          failed: "Thất bại",
+          canceled: "Đã hủy",
+          manualReview: "Xem lại thủ công",
+          queued: "Trong hàng đợi",
+          steps: {
+            contentIngestion: "Nhập nội dung...",
+            geminiExtraction: "Trích xuất Gemini...",
+            structuredExtraction: "Trích xuất có cấu trúc...",
+            entityPersistence: "Lưu thực thể...",
+            processing: "Đang xử lý...",
+          },
+        },
         markAsReviewed: "Đánh dấu đã xem",
         reviewOptionalLabel: "Bước tùy chọn",
         notReviewedYet: "Chưa được xem lại.",
@@ -1005,7 +1177,7 @@ export const vi: TranslationDictionary = {
           "Số lần thử trong hàng đợi, số lần thử lại và thông tin lỗi.",
         noJobs: "Chưa có công việc nào được ghi lại cho tài liệu này.",
         queued: "Đã xếp hàng",
-        status: "Trạng thái",
+        statusLabel: "Trạng thái",
         attempts: "Số lần thử",
         completed: "Đã hoàn thành",
         error: "Lỗi",

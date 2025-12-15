@@ -164,7 +164,7 @@ export default function LandingRoute() {
                 {...fadeInUp({ delay: 0.5 })}
                 className="mt-8 flex flex-wrap items-center justify-center gap-6 text-muted-foreground text-sm"
               >
-                {hero.trustBadges.map((badge, index) => (
+                {hero.trustBadges.map((badge: string, index: number) => (
                   <motion.div
                     key={badge}
                     {...fadeInUp({ delay: 0.6 + index * 0.1 })}

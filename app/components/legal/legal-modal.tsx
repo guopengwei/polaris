@@ -6,7 +6,11 @@ import {
   ResponsiveDialogTitle,
 } from "~/components/ui/responsive-dialog";
 import { useTranslations } from "~/lib/i18n/context";
-import type { LegalDocumentKey } from "~/lib/legal/documents";
+import type {
+  LegalDocumentKey,
+  LegalDocumentSection,
+} from "~/lib/legal/documents";
+import { getLegalDocument } from "~/lib/legal/documents";
 
 type LegalModalProps = {
   documentKey: LegalDocumentKey | null;
@@ -21,7 +25,7 @@ export function LegalModal({
 }: LegalModalProps) {
   const translations = useTranslations();
   const document = documentKey
-    ? translations.legal.documents[documentKey]
+    ? getLegalDocument(translations, documentKey)
     : null;
 
   return (
@@ -36,12 +40,12 @@ export function LegalModal({
               </ResponsiveDialogDescription>
             </ResponsiveDialogHeader>
             <div className="flex-1 space-y-6 overflow-y-auto pr-2 text-sm leading-relaxed">
-              {document.sections.map((section) => (
+              {document.sections.map((section: LegalDocumentSection) => (
                 <section key={section.heading} className="space-y-2">
                   <h3 className="font-semibold text-base text-foreground">
                     {section.heading}
                   </h3>
-                  {section.content.map((paragraph, index) => (
+                  {section.content.map((paragraph: string, index: number) => (
                     <p
                       key={`${section.heading}-${index}`}
                       className="text-muted-foreground"

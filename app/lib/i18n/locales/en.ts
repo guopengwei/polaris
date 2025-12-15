@@ -1,7 +1,6 @@
 import { legalDocuments } from "../legal-documents";
-import type { TranslationDictionary } from "../types";
 
-export const en: TranslationDictionary = {
+export const en = {
   languageName: "English",
   common: {
     home: "Home",
@@ -11,6 +10,22 @@ export const en: TranslationDictionary = {
       getStarted: "Get Started Free",
       startFreeToday: "Start Free Today",
       seeHowItWorks: "See How It Works",
+      save: "Save",
+      cancel: "Cancel",
+      delete: "Delete",
+      edit: "Edit",
+      view: "View",
+      download: "Download",
+      upload: "Upload",
+      search: "Search",
+      filter: "Filter",
+      export: "Export",
+      close: "Close",
+      confirm: "Confirm",
+      submit: "Submit",
+      continue: "Continue",
+      back: "Back",
+      backToHome: "Back to home",
     },
     languageSwitcher: {
       label: "Language",
@@ -19,6 +34,62 @@ export const en: TranslationDictionary = {
     passwordField: {
       show: "Show password",
       hide: "Hide password",
+    },
+    colorSchemeToggle: {
+      toggleLabel: "Toggle color scheme",
+      lightTheme: "Light",
+      darkTheme: "Dark",
+      systemTheme: "System",
+    },
+    appLogo: {
+      tagline: "Patient Powered",
+    },
+    avatarCropper: {
+      changeImage: "Change image",
+      uploadImage: "Upload image",
+      userAvatar: "User avatar",
+      defaultAvatar: "Default avatar",
+      removeImage: "Remove image",
+      uploadImageFile: "Upload image file",
+      avatarCropperTitle: "Avatar cropper",
+      avatarCropperDescription: "Avatar cropper dialog",
+      zoomSlider: "Zoom slider",
+      cancel: "Cancel",
+      setAvatar: "Set avatar",
+    },
+    avatarSelector: {
+      currentAvatarAlt: "Current avatar",
+      fileSizeError: "File size must be less than {maxSize}.",
+      fileTypeError: "Only .jpg, .jpeg, .png and .webp formats are supported.",
+      changeAvatar: "Change avatar",
+      deleteAvatar: "Delete avatar",
+      addAvatar: "Add avatar",
+    },
+    status: {
+      loading: "Loading…",
+      loadingIndicator: "Loading...",
+      saving: "Saving…",
+      deleting: "Deleting…",
+      processing: "Processing…",
+      reprocessing: "Reprocessing…",
+      updating: "Updating…",
+      creating: "Creating…",
+      success: "Success",
+      error: "Error",
+      warning: "Warning",
+      info: "Info",
+    },
+    messages: {
+      pleaseTryAgain: "Please try again",
+      noResultsFound: "No results found",
+      invalidRequest: "Invalid request",
+    },
+    form: {
+      name: "Name",
+      email: "Email",
+      password: "Password",
+      confirmPassword: "Confirm Password",
+      description: "Description",
     },
     assistant: {
       breadcrumb: "Assistant",
@@ -310,6 +381,7 @@ export const en: TranslationDictionary = {
       title: "Set a New Password",
       description:
         "Create a new, strong password for your account. It must be at least 8 characters long.",
+      emailLabel: "Email address",
       button: "Reset Password",
       buttonLoading: "Resetting...",
     },
@@ -323,11 +395,55 @@ export const en: TranslationDictionary = {
       button: "Complete Profile",
       buttonLoading: "Saving...",
     },
+    errors: {
+      invalidFormData: "Invalid form data.",
+      verifyEmailBeforeSignIn:
+        "Please verify your email address before signing in.",
+      resendEmail: "Resend Email",
+      signInFailed: "Sign in failed.",
+      invalidLoginMethod: "Invalid login method.",
+      unexpectedError: "An unexpected error occurred.",
+      signUpSuccessful:
+        "Sign up successful! Please check your email for a verification link.",
+      didntReceiveIt: "Didn't receive it?",
+    },
+    pageTitles: {
+      signIn: "Sign In",
+      signUp: "Sign Up",
+    },
+    resendVerification: {
+      invalidEmail: "Please enter a valid email address",
+      failedToSend: "Failed to send verification email. Please try again.",
+    },
   },
   notFound: {
+    title: "Not found",
     message: "Oops! We can't find that page.",
+    content: "Not found",
     detail:
       "It looks like the page you're looking for doesn't exist or may have been moved. Let's get you back on track.",
+    pageNotFoundDetail: "The requested page could not be found.",
+  },
+  errors: {
+    unexpected: "An unexpected error occurred.",
+    notFound404: "404 Not Found",
+    error: "Error",
+    generic: "An error occurred",
+  },
+  validation: {
+    password: {
+      required: "Password is required.",
+      minLength: "Password must be at least 8 characters long.",
+      maxLength: "Password must be less than 32 characters long.",
+    },
+    name: {
+      required: "Name is required.",
+      minLength: "Name must be at least 3 characters long.",
+    },
+    adminName: {
+      minLength: "Name must be at least 2 characters.",
+      maxLength: "Name must be under 120 characters.",
+    },
   },
   todos: {
     title: "Tasks",
@@ -396,6 +512,31 @@ export const en: TranslationDictionary = {
       accountSettings: "Account Settings",
       logout: "Log out",
       avatarAlt: "User avatar",
+    },
+    patients: {
+      create: {
+        title: "New patient",
+        description: "Create a new patient record",
+        addPatient: "Add patient",
+        fullName: "Full name",
+        email: "Email",
+        preferredName: "Preferred name",
+        preferredLanguage: "Preferred language",
+        primaryDiagnosis: "Primary diagnosis",
+        diagnosisStage: "Diagnosis stage",
+        careFacility: "Care facility",
+        oncologyLead: "Oncology lead",
+        dateOfBirth: "Date of birth",
+        cancel: "Cancel",
+        create: "Create patient",
+        creating: "Creating patient...",
+      },
+      edit: {
+        title: "Edit patient",
+        description: "Update patient information",
+        save: "Save changes",
+        saving: "Saving...",
+      },
     },
     dashboard: {
       metaTitle: "Dashboard",
@@ -780,6 +921,7 @@ export const en: TranslationDictionary = {
       pageTitle: "Your Document Hub",
       pageDescription:
         "This is your central space for all health records. Track their status and see AI-powered insights as they're generated.",
+      untitledDocument: "Untitled document",
       upload: {
         dragDrop: "Drag and drop documents here, or ",
         browse: "browse files",
@@ -831,7 +973,38 @@ export const en: TranslationDictionary = {
           "Edit the markdown summary below. Changes will replace the Gemini output shown in the Full Text tab.",
         reviewPlaceholder:
           "Add the cleaned-up markdown you want patients and assistants to read.",
+        tabs: {
+          quickTake: "Quick Take",
+          fullText: "Full Text",
+          original: "Original",
+          review: "Review",
+        },
+        validation: {
+          addMarkdownBeforeSave: "Add markdown content before saving.",
+          addMarkdownBeforeReview:
+            "Add markdown content before marking as reviewed.",
+        },
+        status: {
+          saving: "Saving…",
+          notReviewed: "Not reviewed",
+          reviewedByCareTeam: " · Reviewed by care team",
+        },
+        processing: {
+          completed: "Completed",
+          failed: "Failed",
+          canceled: "Canceled",
+          manualReview: "Manual Review",
+          queued: "Queued",
+          steps: {
+            contentIngestion: "Content Ingestion...",
+            geminiExtraction: "Gemini Extraction...",
+            structuredExtraction: "Structured Extraction...",
+            entityPersistence: "Entity Persistence...",
+            processing: "Processing...",
+          },
+        },
         markAsReviewed: "Mark as reviewed",
+        saveChanges: "Save changes",
         reviewOptionalLabel: "Optional step",
         notReviewedYet: "Not reviewed yet.",
         reviewStatusNotReviewed: "Not reviewed",
@@ -875,7 +1048,6 @@ export const en: TranslationDictionary = {
         titlePlaceholder: "e.g. MRI report",
         documentTypeLabel: "Document type",
         documentTypePlaceholder: "Lab result, imaging, referral…",
-        saveChanges: "Save changes",
         retryIngestion: "Retry ingestion",
         jobStatus: {
           completed: "Completed",
@@ -919,7 +1091,7 @@ export const en: TranslationDictionary = {
         queueAttempts: "Queue attempts, retries, and error information.",
         noJobs: "No jobs have been recorded for this document yet.",
         queued: "Queued",
-        status: "Status",
+        statusLabel: "Status",
         attempts: "Attempts",
         completed: "Completed",
         error: "Error",
@@ -1745,6 +1917,30 @@ export const en: TranslationDictionary = {
           "We automatically compare your documented therapies against NCCN pathways as soon as new documents finish processing. Uploading additional records sharpens the scorecards.",
         cta: "Open documents",
       },
+      secondOpinion: {
+        title: "AI Second Opinion",
+        form: {
+          placeholder: "Any specific questions or concerns?",
+          generate: "Generate report",
+          generating: "Generating report…",
+        },
+        toasts: {
+          draftedTitle: "Report drafted",
+          draftedDescription: "A clinical perspective has been added.",
+          errorTitle: "Error",
+          errorDescription: "Please try again.",
+        },
+        display: {
+          draftedAtTemplate: "Drafted {time}",
+          recently: "just now",
+          clinicianOverview: "Clinician overview",
+          keyFindings: "Key findings",
+          concerns: "Concerns",
+          recommendedActions: "Recommended actions",
+          questionsForOncologist: "Questions for your oncologist",
+          promptedWithPrefix: "Your prompt:",
+        },
+      },
       header: {
         badgePending: "insight pending",
         updated: "Updated {time}",
@@ -2341,6 +2537,7 @@ export const en: TranslationDictionary = {
         language: "Language",
         connections: "Connections",
         notifications: "Notifications",
+        email: "Email",
         sessions: "Sessions",
         password: "Password",
       },
@@ -2354,6 +2551,16 @@ export const en: TranslationDictionary = {
           signedInAs: "You are signed in as {email}",
           deleteAccount: "Delete account",
           deleteDescription: "Permanently delete your account.",
+          errors: {
+            invalidFormData: "Invalid form data.",
+            adminAccountCannotDelete: "Admin account cannot be deleted.",
+            accountDeleted: "Account deleted.",
+            noAvatarToDelete: "No avatar to delete.",
+            avatarDeleted: "Avatar deleted.",
+            avatarUpdated: "Avatar updated.",
+            invalidIntent: "Invalid intent.",
+            unexpectedError: "An unexpected error occurred.",
+          },
         },
         appearance: {
           title: "Appearance",
@@ -2542,6 +2749,56 @@ export const en: TranslationDictionary = {
           title: "Sessions",
           description:
             "If necessary, you can sign out of all other browser sessions. Some of your recent sessions are listed below, but this list may not be complete. If you think your account has been compromised, you should also update your password.",
+        },
+      },
+    },
+    support: {
+      taskBoard: {
+        addTask: "Add task",
+        addTaskDisabled: "Only managers can add new tasks.",
+        adding: "Adding...",
+        add: "Add task",
+        viewDetails: "View details",
+        moveUp: "Move up",
+        moveDown: "Move down",
+        toPreviousColumn: "To previous column",
+        dragHandleDescription: "Drag handle",
+        caregiver: "Caregiver",
+        unassigned: "Unassigned",
+        noDueDate: "No due date",
+        due: "Due {date}",
+        normal: "Normal",
+        priority: {
+          low: "Low",
+          normal: "Normal",
+          high: "High",
+          urgent: "Urgent",
+        },
+        keyboardInstructions: {
+          grab: "Focus the drag handle and press Enter or Space to grab this task, then use the arrow keys to move it. Press Escape to cancel.",
+          grabbed:
+            "Task grabbed. Use arrow keys to move within the column or across columns. Press Enter to drop or Escape to cancel.",
+        },
+        form: {
+          title: "Task details",
+          currentlyIn: "Currently in {column}",
+          titleLabel: "Title",
+          priorityLabel: "Priority",
+          dueDateLabel: "Due date",
+          descriptionLabel: "Description",
+          selectPriorityPlaceholder: "Select priority",
+          saveChanges: "Save changes",
+          saving: "Saving…",
+          saveDueDate: "Save due date",
+          savingDueDate: "Saving…",
+        },
+        lanes: {
+          tasks: "Tasks",
+          todo: "To Do",
+          inProgress: "In Progress",
+          review: "Review",
+          done: "Done",
+          notSet: "Not set",
         },
       },
     },

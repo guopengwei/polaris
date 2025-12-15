@@ -1,4 +1,9 @@
-import type { LanguageCode, TranslationDictionary } from "./types";
+import { mergeDictionaries } from "./merge";
+import type {
+  LanguageCode,
+  TranslationDictionary,
+  TranslationDictionaryOverride,
+} from "./types";
 
 export type { TranslationDictionary };
 
@@ -16,18 +21,30 @@ import { vi } from "./locales/vi";
 import { zh } from "./locales/zh";
 import { zh_Hant } from "./locales/zh-Hant";
 
-export const dictionaries: Record<LanguageCode, TranslationDictionary> = {
-  en: en,
-  zh: zh,
-  fr: fr,
-  de: de,
-  "zh-Hant": zh_Hant,
-  ja: ja,
-  ko: ko,
-  id: id,
-  ms: ms,
-  th: th,
-  vi: vi,
-  ar: ar,
-  es: es,
-};
+export const fallbackDictionary: TranslationDictionary = en;
+
+export const dictionaries: Record<LanguageCode, TranslationDictionaryOverride> =
+  {
+    en: en,
+    zh: zh,
+    fr: fr,
+    de: de,
+    "zh-Hant": zh_Hant,
+    ja: ja,
+    ko: ko,
+    id: id,
+    ms: ms,
+    th: th,
+    vi: vi,
+    ar: ar,
+    es: es,
+  };
+
+export function getMergedDictionary(
+  language: LanguageCode,
+): TranslationDictionary {
+  if (language === "en") {
+    return fallbackDictionary;
+  }
+  return mergeDictionaries(fallbackDictionary, dictionaries[language]);
+}

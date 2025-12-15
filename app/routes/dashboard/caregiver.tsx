@@ -8,9 +8,8 @@ import { Button } from "~/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "~/components/ui/card";
 import { Separator } from "~/components/ui/separator";
 import { isCaregiverRole } from "~/lib/constants/roles";
-import { DEFAULT_LANGUAGE } from "~/lib/i18n/config";
 import { useTranslations } from "~/lib/i18n/context";
-import { dictionaries } from "~/lib/i18n/dictionaries";
+import { getMergedDictionary } from "~/lib/i18n/dictionaries";
 import { resolveEffectiveAiLanguage } from "~/lib/i18n/effective-language.server";
 import {
   type CaregiverRelationshipWithUsers,
@@ -61,7 +60,7 @@ export async function loader({ request }: Route.LoaderArgs) {
   ]);
 
   const language = await resolveEffectiveAiLanguage({ request, user });
-  const t = dictionaries[language] ?? dictionaries[DEFAULT_LANGUAGE];
+  const t = getMergedDictionary(language);
   const metaTitle = t.dashboard.caregiver.metaTitle ?? "Support Team Dashboard";
 
   return data<LoaderData>({

@@ -1,7 +1,7 @@
 import { legalDocuments } from "../legal-documents";
-import type { TranslationDictionary } from "../types";
+import type { TranslationDictionaryOverride } from "../types";
 
-export const id: TranslationDictionary = {
+export const id: TranslationDictionaryOverride = {
   languageName: "Bahasa Indonesia",
   common: {
     home: "Beranda",
@@ -11,6 +11,22 @@ export const id: TranslationDictionary = {
       getStarted: "Mulai Gratis",
       startFreeToday: "Mulai Gratis Hari Ini",
       seeHowItWorks: "Pelajari Cara Kerjanya",
+      save: "Simpan",
+      cancel: "Batal",
+      delete: "Hapus",
+      edit: "Edit",
+      view: "Lihat",
+      download: "Unduh",
+      upload: "Unggah",
+      search: "Cari",
+      filter: "Filter",
+      export: "Ekspor",
+      close: "Tutup",
+      confirm: "Konfirmasi",
+      submit: "Kirim",
+      continue: "Lanjutkan",
+      back: "Kembali",
+      backToHome: "Kembali ke beranda",
     },
     languageSwitcher: {
       label: "Bahasa",
@@ -19,6 +35,61 @@ export const id: TranslationDictionary = {
     passwordField: {
       show: "Tampilkan kata sandi",
       hide: "Sembunyikan kata sandi",
+    },
+    colorSchemeToggle: {
+      toggleLabel: "Alihkan skema warna",
+      lightTheme: "Terang",
+      darkTheme: "Gelap",
+      systemTheme: "Sistem",
+    },
+    appLogo: {
+      tagline: "Didukung Pasien",
+    },
+    avatarCropper: {
+      changeImage: "Ubah gambar",
+      uploadImage: "Unggah gambar",
+      userAvatar: "Avatar pengguna",
+      defaultAvatar: "Avatar default",
+      removeImage: "Hapus gambar",
+      uploadImageFile: "Unggah file gambar",
+      avatarCropperTitle: "Pemangkas avatar",
+      avatarCropperDescription: "Dialog pemangkas avatar",
+      zoomSlider: "Penggeser zoom",
+      cancel: "Batal",
+      setAvatar: "Atur avatar",
+    },
+    avatarSelector: {
+      currentAvatarAlt: "Avatar saat ini",
+      fileSizeError: "Ukuran file harus kurang dari {maxSize}.",
+      fileTypeError: "Hanya format .jpg, .jpeg, .png dan .webp yang didukung.",
+      changeAvatar: "Ubah avatar",
+      deleteAvatar: "Hapus avatar",
+      addAvatar: "Tambahkan avatar",
+    },
+    status: {
+      loading: "Memuat…",
+      saving: "Menyimpan…",
+      deleting: "Menghapus…",
+      processing: "Memproses…",
+      reprocessing: "Memproses ulang…",
+      updating: "Memperbarui…",
+      creating: "Membuat…",
+      success: "Berhasil",
+      error: "Error",
+      warning: "Peringatan",
+      info: "Info",
+    },
+    messages: {
+      pleaseTryAgain: "Silakan coba lagi",
+      noResultsFound: "Tidak ada hasil",
+      invalidRequest: "Permintaan tidak valid",
+    },
+    form: {
+      name: "Nama",
+      email: "Email",
+      password: "Kata sandi",
+      confirmPassword: "Konfirmasi kata sandi",
+      description: "Deskripsi",
     },
     assistant: {
       breadcrumb: "Asisten",
@@ -301,6 +372,7 @@ export const id: TranslationDictionary = {
       title: "Atur Kata Sandi Baru",
       description:
         "Buat kata sandi baru yang kuat untuk akun Anda. Minimal 8 karakter.",
+      emailLabel: "Alamat email",
       button: "Reset Kata Sandi",
       buttonLoading: "Mereset...",
     },
@@ -314,11 +386,55 @@ export const id: TranslationDictionary = {
       button: "Lengkapi Profil",
       buttonLoading: "Menyimpan...",
     },
+    errors: {
+      invalidFormData: "Data formulir tidak valid.",
+      verifyEmailBeforeSignIn:
+        "Harap verifikasi alamat email Anda sebelum masuk.",
+      resendEmail: "Kirim ulang email",
+      signInFailed: "Gagal masuk.",
+      invalidLoginMethod: "Metode masuk tidak valid.",
+      unexpectedError: "Terjadi kesalahan yang tidak terduga.",
+      signUpSuccessful:
+        "Pendaftaran berhasil! Silakan cek email Anda untuk tautan verifikasi.",
+      didntReceiveIt: "Tidak menerimanya?",
+    },
+    pageTitles: {
+      signIn: "Masuk",
+      signUp: "Daftar",
+    },
+    resendVerification: {
+      invalidEmail: "Masukkan alamat email yang valid",
+      failedToSend: "Gagal mengirim email verifikasi. Silakan coba lagi.",
+    },
   },
   notFound: {
+    title: "Tidak ditemukan",
     message: "Ups! Kami tidak dapat menemukan halaman itu.",
+    content: "Tidak ditemukan",
     detail:
       "Sepertinya halaman yang Anda cari tidak ada atau mungkin telah dipindahkan. Mari kita kembalikan Anda ke jalur yang benar.",
+    pageNotFoundDetail: "Halaman yang diminta tidak dapat ditemukan.",
+  },
+  errors: {
+    unexpected: "Terjadi kesalahan yang tidak terduga.",
+    notFound404: "404 Tidak ditemukan",
+    error: "Error",
+    generic: "Terjadi kesalahan",
+  },
+  validation: {
+    password: {
+      required: "Kata sandi wajib diisi.",
+      minLength: "Kata sandi harus minimal 8 karakter.",
+      maxLength: "Kata sandi harus kurang dari 32 karakter.",
+    },
+    name: {
+      required: "Nama wajib diisi.",
+      minLength: "Nama harus minimal 3 karakter.",
+    },
+    adminName: {
+      minLength: "Nama harus minimal 2 karakter.",
+      maxLength: "Nama harus kurang dari 120 karakter.",
+    },
   },
   todos: {
     title: "Daftar Tugas",
@@ -387,6 +503,31 @@ export const id: TranslationDictionary = {
       accountSettings: "Pengaturan Akun",
       logout: "Keluar",
       avatarAlt: "Avatar pengguna",
+    },
+    patients: {
+      create: {
+        title: "Pasien baru",
+        description: "Buat catatan pasien baru",
+        addPatient: "Tambah pasien",
+        fullName: "Nama lengkap",
+        email: "Email",
+        preferredName: "Nama panggilan",
+        preferredLanguage: "Bahasa pilihan",
+        primaryDiagnosis: "Diagnosis utama",
+        diagnosisStage: "Stadium diagnosis",
+        careFacility: "Fasilitas perawatan",
+        oncologyLead: "Dokter onkologi penanggung jawab",
+        dateOfBirth: "Tanggal lahir",
+        cancel: "Batal",
+        create: "Buat pasien",
+        creating: "Membuat pasien...",
+      },
+      edit: {
+        title: "Edit pasien",
+        description: "Perbarui informasi pasien",
+        save: "Simpan perubahan",
+        saving: "Menyimpan...",
+      },
     },
     dashboard: {
       metaTitle: "Dasbor",
@@ -770,6 +911,7 @@ export const id: TranslationDictionary = {
       pageTitle: "Pusat Dokumen Anda",
       pageDescription:
         "Pusat penyimpanan aman untuk semua catatan kesehatan. Pantau statusnya dan lihat wawasan cerdas dari AI segera setelah dokumen diproses.",
+      untitledDocument: "Dokumen tanpa judul",
       upload: {
         dragDrop: "Seret dan lepas dokumen di sini, atau ",
         browse: "pilih berkas",
@@ -822,6 +964,36 @@ export const id: TranslationDictionary = {
           "Sunting ringkasan Markdown di bawah ini. Perubahan akan menggantikan hasil Gemini pada tab Teks Lengkap.",
         reviewPlaceholder:
           "Tambahkan ringkasan yang mudah dibaca untuk pasien dan asisten.",
+        tabs: {
+          quickTake: "Ringkasan",
+          fullText: "Teks lengkap",
+          original: "Asli",
+          review: "Tinjauan",
+        },
+        validation: {
+          addMarkdownBeforeSave: "Tambahkan konten markdown sebelum menyimpan.",
+          addMarkdownBeforeReview:
+            "Tambahkan konten markdown sebelum menandai sudah ditinjau.",
+        },
+        status: {
+          saving: "Menyimpan…",
+          notReviewed: "Belum ditinjau",
+          reviewedByCareTeam: " · Ditinjau oleh tim perawatan",
+        },
+        processing: {
+          completed: "Selesai",
+          failed: "Gagal",
+          canceled: "Dibatalkan",
+          manualReview: "Tinjauan manual",
+          queued: "Dalam antrean",
+          steps: {
+            contentIngestion: "Pengambilan konten...",
+            geminiExtraction: "Ekstraksi Gemini...",
+            structuredExtraction: "Ekstraksi terstruktur...",
+            entityPersistence: "Penyimpanan entitas...",
+            processing: "Memproses...",
+          },
+        },
         markAsReviewed: "Tandai Sudah Ditinjau",
         reviewOptionalLabel: "Langkah opsional",
         notReviewedYet: "Belum ditinjau.",
@@ -910,7 +1082,7 @@ export const id: TranslationDictionary = {
         queueAttempts: "Upaya antrean, percobaan ulang, dan info kesalahan.",
         noJobs: "Belum ada pekerjaan tercatat untuk dokumen ini.",
         queued: "Diantrikan",
-        status: "Status",
+        statusLabel: "Status",
         attempts: "Upaya",
         completed: "Selesai",
         error: "Kesalahan",

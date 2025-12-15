@@ -1,7 +1,7 @@
 import { legalDocuments } from "../legal-documents";
-import type { TranslationDictionary } from "../types";
+import type { TranslationDictionaryOverride } from "../types";
 
-export const fr: TranslationDictionary = {
+export const fr: TranslationDictionaryOverride = {
   languageName: "Français",
   common: {
     home: "Accueil",
@@ -11,6 +11,22 @@ export const fr: TranslationDictionary = {
       getStarted: "Commencer gratuitement",
       startFreeToday: "Essayez gratuitement dès aujourd’hui",
       seeHowItWorks: "Découvrir le fonctionnement",
+      save: "Enregistrer",
+      cancel: "Annuler",
+      delete: "Supprimer",
+      edit: "Modifier",
+      view: "Voir",
+      download: "Télécharger",
+      upload: "Téléverser",
+      search: "Rechercher",
+      filter: "Filtrer",
+      export: "Exporter",
+      close: "Fermer",
+      confirm: "Confirmer",
+      submit: "Envoyer",
+      continue: "Continuer",
+      back: "Retour",
+      backToHome: "Retour à l'accueil",
     },
     languageSwitcher: {
       label: "Langue",
@@ -19,6 +35,62 @@ export const fr: TranslationDictionary = {
     passwordField: {
       show: "Afficher le mot de passe",
       hide: "Masquer le mot de passe",
+    },
+    colorSchemeToggle: {
+      toggleLabel: "Basculer le thème de couleur",
+      lightTheme: "Clair",
+      darkTheme: "Sombre",
+      systemTheme: "Système",
+    },
+    appLogo: {
+      tagline: "Propulsé par les patients",
+    },
+    avatarCropper: {
+      changeImage: "Changer l'image",
+      uploadImage: "Télécharger l'image",
+      userAvatar: "Avatar de l'utilisateur",
+      defaultAvatar: "Avatar par défaut",
+      removeImage: "Supprimer l'image",
+      uploadImageFile: "Télécharger un fichier image",
+      avatarCropperTitle: "Recadrage d'avatar",
+      avatarCropperDescription: "Dialogue de recadrage d'avatar",
+      zoomSlider: "Curseur de zoom",
+      cancel: "Annuler",
+      setAvatar: "Définir l'avatar",
+    },
+    avatarSelector: {
+      currentAvatarAlt: "Avatar actuel",
+      fileSizeError: "La taille du fichier doit être inférieure à {maxSize}.",
+      fileTypeError:
+        "Seuls les formats .jpg, .jpeg, .png et .webp sont pris en charge.",
+      changeAvatar: "Changer l'avatar",
+      deleteAvatar: "Supprimer l'avatar",
+      addAvatar: "Ajouter un avatar",
+    },
+    status: {
+      loading: "Chargement…",
+      saving: "Enregistrement…",
+      deleting: "Suppression…",
+      processing: "Traitement…",
+      reprocessing: "Nouveau traitement…",
+      updating: "Mise à jour…",
+      creating: "Création…",
+      success: "Succès",
+      error: "Erreur",
+      warning: "Avertissement",
+      info: "Info",
+    },
+    messages: {
+      pleaseTryAgain: "Veuillez réessayer",
+      noResultsFound: "Aucun résultat trouvé",
+      invalidRequest: "Requête invalide",
+    },
+    form: {
+      name: "Nom",
+      email: "E-mail",
+      password: "Mot de passe",
+      confirmPassword: "Confirmer le mot de passe",
+      description: "Description",
     },
     assistant: {
       breadcrumb: "Assistant",
@@ -305,6 +377,7 @@ export const fr: TranslationDictionary = {
       title: "Nouveau mot de passe",
       description:
         "Choisissez un mot de passe sécurisé pour votre compte (8 caractères minimum).",
+      emailLabel: "Adresse e-mail",
       button: "Réinitialiser le mot de passe",
       buttonLoading: "Réinitialisation…",
     },
@@ -318,11 +391,56 @@ export const fr: TranslationDictionary = {
       button: "Terminer le profil",
       buttonLoading: "Enregistrement…",
     },
+    errors: {
+      invalidFormData: "Données du formulaire invalides.",
+      verifyEmailBeforeSignIn:
+        "Veuillez vérifier votre adresse e-mail avant de vous connecter.",
+      resendEmail: "Renvoyer l’e-mail",
+      signInFailed: "Échec de la connexion.",
+      invalidLoginMethod: "Méthode de connexion invalide.",
+      unexpectedError: "Une erreur inattendue est survenue.",
+      signUpSuccessful:
+        "Inscription réussie ! Veuillez vérifier votre e-mail pour le lien de vérification.",
+      didntReceiveIt: "Vous ne l’avez pas reçu ?",
+    },
+    pageTitles: {
+      signIn: "Se connecter",
+      signUp: "S’inscrire",
+    },
+    resendVerification: {
+      invalidEmail: "Veuillez saisir une adresse e-mail valide",
+      failedToSend:
+        "Impossible d'envoyer l'e-mail de vérification. Veuillez réessayer.",
+    },
   },
   notFound: {
+    title: "Introuvable",
     message: "Page introuvable",
+    content: "Introuvable",
     detail:
       "La page que vous recherchez n'existe pas ou a été déplacée. Revenons en terrain connu.",
+    pageNotFoundDetail: "La page demandée n'a pas pu être trouvée.",
+  },
+  errors: {
+    unexpected: "Une erreur inattendue est survenue.",
+    notFound404: "404 Introuvable",
+    error: "Erreur",
+    generic: "Une erreur est survenue",
+  },
+  validation: {
+    password: {
+      required: "Le mot de passe est requis.",
+      minLength: "Le mot de passe doit contenir au moins 8 caractères.",
+      maxLength: "Le mot de passe doit contenir moins de 32 caractères.",
+    },
+    name: {
+      required: "Le nom est requis.",
+      minLength: "Le nom doit contenir au moins 3 caractères.",
+    },
+    adminName: {
+      minLength: "Le nom doit contenir au moins 2 caractères.",
+      maxLength: "Le nom doit contenir moins de 120 caractères.",
+    },
   },
   todos: {
     title: "Tâches",
@@ -391,6 +509,31 @@ export const fr: TranslationDictionary = {
       accountSettings: "Paramètres",
       logout: "Déconnexion",
       avatarAlt: "Avatar",
+    },
+    patients: {
+      create: {
+        title: "Nouveau patient",
+        description: "Créer un nouveau dossier patient",
+        addPatient: "Ajouter un patient",
+        fullName: "Nom complet",
+        email: "E-mail",
+        preferredName: "Nom d'usage",
+        preferredLanguage: "Langue préférée",
+        primaryDiagnosis: "Diagnostic principal",
+        diagnosisStage: "Stade du diagnostic",
+        careFacility: "Établissement de soins",
+        oncologyLead: "Oncologue référent",
+        dateOfBirth: "Date de naissance",
+        cancel: "Annuler",
+        create: "Créer le patient",
+        creating: "Création du patient…",
+      },
+      edit: {
+        title: "Modifier le patient",
+        description: "Mettre à jour les informations du patient",
+        save: "Enregistrer les modifications",
+        saving: "Enregistrement…",
+      },
     },
     dashboard: {
       metaTitle: "Tableau de bord",
@@ -776,6 +919,7 @@ export const fr: TranslationDictionary = {
       pageTitle: "Centre de documents",
       pageDescription:
         "L'espace central pour tous les dossiers médicaux. Suivez leur traitement et découvrez les analyses IA au fil de l'eau.",
+      untitledDocument: "Document sans titre",
       upload: {
         dragDrop: "Glissez vos fichiers ici, ou ",
         browse: "parcourez vos dossiers",
@@ -826,6 +970,37 @@ export const fr: TranslationDictionary = {
           "Corrigez le résumé Markdown ci-dessous. Vos modifications remplaceront la version IA.",
         reviewPlaceholder:
           "Saisissez ici le texte corrigé pour le patient et l'assistant.",
+        tabs: {
+          quickTake: "Résumé",
+          fullText: "Texte complet",
+          original: "Original",
+          review: "Révision",
+        },
+        validation: {
+          addMarkdownBeforeSave:
+            "Ajoutez du contenu Markdown avant d’enregistrer.",
+          addMarkdownBeforeReview:
+            "Ajoutez du contenu Markdown avant de valider la révision.",
+        },
+        status: {
+          saving: "Enregistrement…",
+          notReviewed: "Non révisé",
+          reviewedByCareTeam: " · Révisé par l'équipe",
+        },
+        processing: {
+          completed: "Terminé",
+          failed: "Échec",
+          canceled: "Annulé",
+          manualReview: "Révision manuelle",
+          queued: "En file",
+          steps: {
+            contentIngestion: "Ingestion du contenu...",
+            geminiExtraction: "Extraction Gemini...",
+            structuredExtraction: "Extraction structurée...",
+            entityPersistence: "Enregistrement des entités...",
+            processing: "Traitement...",
+          },
+        },
         markAsReviewed: "Valider la révision",
         reviewOptionalLabel: "Optionnel",
         notReviewedYet: "Non révisé.",
@@ -910,7 +1085,7 @@ export const fr: TranslationDictionary = {
         queueAttempts: "Journal des tentatives et erreurs.",
         noJobs: "Aucun job enregistré.",
         queued: "En file",
-        status: "Statut",
+        statusLabel: "Statut",
         attempts: "Essais",
         completed: "Terminé",
         error: "Erreur",

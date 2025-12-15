@@ -1,7 +1,7 @@
 import { legalDocuments } from "../legal-documents";
-import type { TranslationDictionary } from "../types";
+import type { TranslationDictionaryOverride } from "../types";
 
-export const ms: TranslationDictionary = {
+export const ms: TranslationDictionaryOverride = {
   languageName: "Bahasa Melayu",
   common: {
     home: "Laman utama",
@@ -11,6 +11,22 @@ export const ms: TranslationDictionary = {
       getStarted: "Mulakan secara percuma",
       startFreeToday: "Mulakan secara percuma hari ini",
       seeHowItWorks: "Lihat bagaimana ia berfungsi",
+      save: "Simpan",
+      cancel: "Batal",
+      delete: "Padam",
+      edit: "Edit",
+      view: "Lihat",
+      download: "Muat turun",
+      upload: "Muat naik",
+      search: "Cari",
+      filter: "Tapis",
+      export: "Eksport",
+      close: "Tutup",
+      confirm: "Sahkan",
+      submit: "Hantar",
+      continue: "Teruskan",
+      back: "Kembali",
+      backToHome: "Kembali ke laman utama",
     },
     languageSwitcher: {
       label: "Bahasa",
@@ -19,6 +35,61 @@ export const ms: TranslationDictionary = {
     passwordField: {
       show: "Tunjuk kata laluan",
       hide: "Sembunyi kata laluan",
+    },
+    colorSchemeToggle: {
+      toggleLabel: "Tukar skema warna",
+      lightTheme: "Cerah",
+      darkTheme: "Gelap",
+      systemTheme: "Sistem",
+    },
+    appLogo: {
+      tagline: "Didorong Pesakit",
+    },
+    avatarCropper: {
+      changeImage: "Tukar imej",
+      uploadImage: "Muat naik imej",
+      userAvatar: "Avatar pengguna",
+      defaultAvatar: "Avatar lalai",
+      removeImage: "Buang imej",
+      uploadImageFile: "Muat naik fail imej",
+      avatarCropperTitle: "Pemotong avatar",
+      avatarCropperDescription: "Dialog pemotong avatar",
+      zoomSlider: "Peluncur zum",
+      cancel: "Batal",
+      setAvatar: "Tetapkan avatar",
+    },
+    avatarSelector: {
+      currentAvatarAlt: "Avatar semasa",
+      fileSizeError: "Saiz fail mestilah kurang daripada {maxSize}.",
+      fileTypeError: "Hanya format .jpg, .jpeg, .png dan .webp disokong.",
+      changeAvatar: "Tukar avatar",
+      deleteAvatar: "Padam avatar",
+      addAvatar: "Tambah avatar",
+    },
+    status: {
+      loading: "Memuat…",
+      saving: "Menyimpan…",
+      deleting: "Memadam…",
+      processing: "Memproses…",
+      reprocessing: "Memproses semula…",
+      updating: "Mengemas kini…",
+      creating: "Mencipta…",
+      success: "Berjaya",
+      error: "Ralat",
+      warning: "Amaran",
+      info: "Info",
+    },
+    messages: {
+      pleaseTryAgain: "Sila cuba lagi",
+      noResultsFound: "Tiada hasil ditemui",
+      invalidRequest: "Permintaan tidak sah",
+    },
+    form: {
+      name: "Nama",
+      email: "E-mel",
+      password: "Kata laluan",
+      confirmPassword: "Sahkan kata laluan",
+      description: "Keterangan",
     },
   },
   landing: {
@@ -249,6 +320,7 @@ export const ms: TranslationDictionary = {
       title: "Tetapkan kata laluan baharu",
       description:
         "Cipta kata laluan baharu yang kukuh untuk akaun anda. Sekurang-kurangnya 8 aksara.",
+      emailLabel: "Alamat e-mel",
       button: "Tetapkan semula kata laluan",
       buttonLoading: "Sedang menetapkan semula...",
     },
@@ -262,11 +334,54 @@ export const ms: TranslationDictionary = {
       button: "Lengkapkan profil",
       buttonLoading: "Sedang menyimpan...",
     },
+    errors: {
+      invalidFormData: "Data borang tidak sah.",
+      verifyEmailBeforeSignIn: "Sila sahkan e-mel anda sebelum log masuk.",
+      resendEmail: "Hantar semula e-mel",
+      signInFailed: "Log masuk gagal.",
+      invalidLoginMethod: "Kaedah log masuk tidak sah.",
+      unexpectedError: "Ralat tidak dijangka telah berlaku.",
+      signUpSuccessful:
+        "Pendaftaran berjaya! Sila semak e-mel anda untuk pautan pengesahan.",
+      didntReceiveIt: "Tak menerimanya?",
+    },
+    pageTitles: {
+      signIn: "Log masuk",
+      signUp: "Daftar",
+    },
+    resendVerification: {
+      invalidEmail: "Sila masukkan alamat e-mel yang sah",
+      failedToSend: "Gagal menghantar e-mel pengesahan. Sila cuba lagi.",
+    },
   },
   notFound: {
+    title: "Tidak ditemui",
     message: "Alamak! Kami tidak dapat mencari halaman itu.",
+    content: "Tidak ditemui",
     detail:
       "Nampaknya halaman yang anda cari tidak wujud atau mungkin telah dialihkan. Mari kami bantu anda kembali ke halaman yang betul.",
+    pageNotFoundDetail: "Halaman yang diminta tidak dapat dijumpai.",
+  },
+  errors: {
+    unexpected: "Ralat tidak dijangka telah berlaku.",
+    notFound404: "404 Tidak ditemui",
+    error: "Ralat",
+    generic: "Ralat telah berlaku",
+  },
+  validation: {
+    password: {
+      required: "Kata laluan diperlukan.",
+      minLength: "Kata laluan mesti sekurang-kurangnya 8 aksara.",
+      maxLength: "Kata laluan mesti kurang daripada 32 aksara.",
+    },
+    name: {
+      required: "Nama diperlukan.",
+      minLength: "Nama mesti sekurang-kurangnya 3 aksara.",
+    },
+    adminName: {
+      minLength: "Nama mesti sekurang-kurangnya 2 aksara.",
+      maxLength: "Nama mesti kurang daripada 120 aksara.",
+    },
   },
   todos: {
     title: "Tugasan",
@@ -335,6 +450,31 @@ export const ms: TranslationDictionary = {
       accountSettings: "Tetapan akaun",
       logout: "Log keluar",
       avatarAlt: "Avatar pengguna",
+    },
+    patients: {
+      create: {
+        title: "Pesakit baharu",
+        description: "Cipta rekod pesakit baharu",
+        addPatient: "Tambah pesakit",
+        fullName: "Nama penuh",
+        email: "E-mel",
+        preferredName: "Nama pilihan",
+        preferredLanguage: "Bahasa pilihan",
+        primaryDiagnosis: "Diagnosis utama",
+        diagnosisStage: "Peringkat diagnosis",
+        careFacility: "Fasiliti penjagaan",
+        oncologyLead: "Onkologi utama",
+        dateOfBirth: "Tarikh lahir",
+        cancel: "Batal",
+        create: "Cipta pesakit",
+        creating: "Mencipta pesakit...",
+      },
+      edit: {
+        title: "Edit pesakit",
+        description: "Kemas kini maklumat pesakit",
+        save: "Simpan perubahan",
+        saving: "Menyimpan...",
+      },
     },
     dashboard: {
       metaTitle: "Papan Pemuka",
@@ -719,6 +859,7 @@ export const ms: TranslationDictionary = {
       pageTitle: "Hab dokumen anda",
       pageDescription:
         "Ini ruang pusat anda untuk semua rekod kesihatan. Jejaki statusnya dan lihat pandangan AI apabila ia dijana.",
+      untitledDocument: "Dokumen tanpa tajuk",
       upload: {
         dragDrop: "Seret dan lepaskan dokumen di sini, atau ",
         browse: "pilih fail",
@@ -771,6 +912,37 @@ export const ms: TranslationDictionary = {
           "Sunting ringkasan Markdown di bawah. Perubahan anda akan menggantikan output Gemini pada tab Teks penuh.",
         reviewPlaceholder:
           "Tambah Markdown yang telah dikemas kini supaya mudah dibaca oleh pesakit dan pembantu.",
+        tabs: {
+          quickTake: "Ringkasan",
+          fullText: "Teks penuh",
+          original: "Asal",
+          review: "Semakan",
+        },
+        validation: {
+          addMarkdownBeforeSave:
+            "Tambahkan kandungan markdown sebelum menyimpan.",
+          addMarkdownBeforeReview:
+            "Tambahkan kandungan markdown sebelum menandakan sebagai disemak.",
+        },
+        status: {
+          saving: "Menyimpan…",
+          notReviewed: "Belum disemak",
+          reviewedByCareTeam: " · Disemak oleh pasukan penjagaan",
+        },
+        processing: {
+          completed: "Selesai",
+          failed: "Gagal",
+          canceled: "Dibatalkan",
+          manualReview: "Semakan manual",
+          queued: "Dalam barisan",
+          steps: {
+            contentIngestion: "Pengambilan kandungan...",
+            geminiExtraction: "Pengekstrakan Gemini...",
+            structuredExtraction: "Pengekstrakan berstruktur...",
+            entityPersistence: "Penyimpanan entiti...",
+            processing: "Memproses...",
+          },
+        },
         markAsReviewed: "Tandakan sebagai disemak",
         reviewOptionalLabel: "Langkah pilihan",
         notReviewedYet: "Belum disemak.",
@@ -860,7 +1032,7 @@ export const ms: TranslationDictionary = {
           "Percubaan barisan, percubaan semula, dan maklumat ralat.",
         noJobs: "Belum ada kerja yang direkodkan untuk dokumen ini.",
         queued: "Dalam barisan",
-        status: "Status",
+        statusLabel: "Status",
         attempts: "Percubaan",
         completed: "Selesai",
         error: "Ralat",

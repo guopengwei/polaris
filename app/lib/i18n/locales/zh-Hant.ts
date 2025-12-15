@@ -1,7 +1,7 @@
 import { legalDocuments } from "../legal-documents";
-import type { TranslationDictionary } from "../types";
+import type { TranslationDictionaryOverride } from "../types";
 
-export const zh_Hant: TranslationDictionary = {
+export const zh_Hant: TranslationDictionaryOverride = {
   languageName: "繁體中文",
   common: {
     home: "首頁",
@@ -11,6 +11,22 @@ export const zh_Hant: TranslationDictionary = {
       getStarted: "免費體驗",
       startFreeToday: "立即免費體驗",
       seeHowItWorks: "了解運作方式",
+      save: "儲存",
+      cancel: "取消",
+      delete: "刪除",
+      edit: "編輯",
+      view: "查看",
+      download: "下載",
+      upload: "上傳",
+      search: "搜尋",
+      filter: "篩選",
+      export: "匯出",
+      close: "關閉",
+      confirm: "確認",
+      submit: "提交",
+      continue: "繼續",
+      back: "返回",
+      backToHome: "返回首頁",
     },
     languageSwitcher: {
       label: "語言",
@@ -19,6 +35,61 @@ export const zh_Hant: TranslationDictionary = {
     passwordField: {
       show: "顯示密碼",
       hide: "隱藏密碼",
+    },
+    colorSchemeToggle: {
+      toggleLabel: "切換顏色主題",
+      lightTheme: "淺色",
+      darkTheme: "深色",
+      systemTheme: "系統",
+    },
+    appLogo: {
+      tagline: "由患者驅動",
+    },
+    avatarCropper: {
+      changeImage: "更改圖片",
+      uploadImage: "上傳圖片",
+      userAvatar: "用戶頭像",
+      defaultAvatar: "默認頭像",
+      removeImage: "刪除圖片",
+      uploadImageFile: "上傳圖片文件",
+      avatarCropperTitle: "頭像裁剪器",
+      avatarCropperDescription: "頭像裁剪對話框",
+      zoomSlider: "縮放滑塊",
+      cancel: "取消",
+      setAvatar: "設置頭像",
+    },
+    avatarSelector: {
+      currentAvatarAlt: "當前頭像",
+      fileSizeError: "文件大小必須小於 {maxSize}。",
+      fileTypeError: "僅支持 .jpg、.jpeg、.png 和 .webp 格式。",
+      changeAvatar: "更改頭像",
+      deleteAvatar: "刪除頭像",
+      addAvatar: "添加頭像",
+    },
+    status: {
+      loading: "載入中…",
+      saving: "儲存中…",
+      deleting: "刪除中…",
+      processing: "處理中…",
+      reprocessing: "重新處理中…",
+      updating: "更新中…",
+      creating: "建立中…",
+      success: "成功",
+      error: "錯誤",
+      warning: "警告",
+      info: "資訊",
+    },
+    messages: {
+      pleaseTryAgain: "請再試一次",
+      noResultsFound: "找不到結果",
+      invalidRequest: "無效的請求",
+    },
+    form: {
+      name: "姓名",
+      email: "電子郵件",
+      password: "密碼",
+      confirmPassword: "確認密碼",
+      description: "描述",
     },
     assistant: {
       breadcrumb: "助手",
@@ -286,6 +357,7 @@ export const zh_Hant: TranslationDictionary = {
     resetPassword: {
       title: "重置密碼",
       description: "請設定一個新的強密碼。長度至少為8個字元。",
+      emailLabel: "電子郵件地址",
       button: "重置密碼",
       buttonLoading: "正在重置...",
     },
@@ -298,10 +370,52 @@ export const zh_Hant: TranslationDictionary = {
       button: "完成設定",
       buttonLoading: "正在儲存...",
     },
+    errors: {
+      invalidFormData: "表單資料無效。",
+      verifyEmailBeforeSignIn: "登入前請先驗證你的電子郵件地址。",
+      resendEmail: "重新寄送郵件",
+      signInFailed: "登入失敗。",
+      invalidLoginMethod: "登入方式無效。",
+      unexpectedError: "發生未預期的錯誤。",
+      signUpSuccessful: "註冊成功！請查看電子郵件中的驗證連結。",
+      didntReceiveIt: "沒收到嗎？",
+    },
+    pageTitles: {
+      signIn: "登入",
+      signUp: "註冊",
+    },
+    resendVerification: {
+      invalidEmail: "請輸入有效的電子郵件地址",
+      failedToSend: "驗證郵件寄送失敗。請再試一次。",
+    },
   },
   notFound: {
+    title: "找不到",
     message: "抱歉，找不到該頁面。",
+    content: "找不到",
     detail: "您欲瀏覽的頁面不存在或已被移動。讓我們帶您回到正軌。",
+    pageNotFoundDetail: "找不到請求的頁面。",
+  },
+  errors: {
+    unexpected: "發生未預期的錯誤。",
+    notFound404: "404 找不到",
+    error: "錯誤",
+    generic: "發生錯誤",
+  },
+  validation: {
+    password: {
+      required: "密碼為必填項。",
+      minLength: "密碼至少需要 8 個字元。",
+      maxLength: "密碼必須少於 32 個字元。",
+    },
+    name: {
+      required: "姓名為必填項。",
+      minLength: "姓名至少需要 3 個字元。",
+    },
+    adminName: {
+      minLength: "姓名至少需要 2 個字元。",
+      maxLength: "姓名長度需小於 120 個字元。",
+    },
   },
   todos: {
     title: "任務",
@@ -369,6 +483,31 @@ export const zh_Hant: TranslationDictionary = {
       accountSettings: "帳戶設定",
       logout: "登出",
       avatarAlt: "使用者頭像",
+    },
+    patients: {
+      create: {
+        title: "新患者",
+        description: "建立新的患者紀錄",
+        addPatient: "新增患者",
+        fullName: "姓名",
+        email: "電子郵件",
+        preferredName: "偏好稱呼",
+        preferredLanguage: "偏好語言",
+        primaryDiagnosis: "主要診斷",
+        diagnosisStage: "診斷階段",
+        careFacility: "醫療機構",
+        oncologyLead: "主治腫瘤科醫師",
+        dateOfBirth: "出生日期",
+        cancel: "取消",
+        create: "建立患者",
+        creating: "正在建立患者...",
+      },
+      edit: {
+        title: "編輯患者",
+        description: "更新患者資訊",
+        save: "儲存變更",
+        saving: "正在儲存...",
+      },
     },
     dashboard: {
       metaTitle: "儀表板",
@@ -736,6 +875,7 @@ export const zh_Hant: TranslationDictionary = {
       pageTitle: "我的文件中心",
       pageDescription:
         "此處彙集了您的所有健康檔案。您可以追蹤其狀態，並查看 AI 生成的洞察報告。",
+      untitledDocument: "無標題文件",
       upload: {
         dragDrop: "將檔案拖放至此，或",
         browse: "選擇檔案",
@@ -783,6 +923,35 @@ export const zh_Hant: TranslationDictionary = {
         reviewInstructions:
           "在下方編輯 Markdown 格式的摘要。您的修改將替代「全文」分頁中顯示的 Gemini 輸出。",
         reviewPlaceholder: "新增整理後的 Markdown 內容，供患者和 AI 助手參考。",
+        tabs: {
+          quickTake: "快速摘要",
+          fullText: "全文",
+          original: "原始文件",
+          review: "審閱",
+        },
+        validation: {
+          addMarkdownBeforeSave: "儲存前請先新增 markdown 內容。",
+          addMarkdownBeforeReview: "標記為已審閱前請先新增 markdown 內容。",
+        },
+        status: {
+          saving: "正在儲存…",
+          notReviewed: "未審閱",
+          reviewedByCareTeam: " · 護理團隊已審閱",
+        },
+        processing: {
+          completed: "已完成",
+          failed: "失敗",
+          canceled: "已取消",
+          manualReview: "手動審閱",
+          queued: "排程中",
+          steps: {
+            contentIngestion: "內容擷取...",
+            geminiExtraction: "Gemini 擷取...",
+            structuredExtraction: "結構化擷取...",
+            entityPersistence: "實體寫入...",
+            processing: "處理中...",
+          },
+        },
         markAsReviewed: "標記為已審閱",
         reviewOptionalLabel: "可選步驟",
         notReviewedYet: "尚未審閱。",
@@ -865,7 +1034,7 @@ export const zh_Hant: TranslationDictionary = {
         queueAttempts: "排程嘗試、重試及錯誤資訊。",
         noJobs: "此文件暫無處理紀錄。",
         queued: "已排程",
-        status: "處理狀態",
+        statusLabel: "處理狀態",
         attempts: "嘗試次數",
         completed: "已完成",
         error: "錯誤",

@@ -50,9 +50,8 @@ import {
 } from "~/components/ui/table";
 import { useAuthAdmin } from "~/hooks/use-auth-user";
 import { ADMIN_CAMPAIGN_STATUSES } from "~/lib/constants/admin";
-import { DEFAULT_LANGUAGE } from "~/lib/i18n/config";
 import { useI18n, useTranslations } from "~/lib/i18n/context";
-import { dictionaries } from "~/lib/i18n/dictionaries";
+import { getMergedDictionary } from "~/lib/i18n/dictionaries";
 import { resolveRequestLanguage } from "~/lib/i18n/server";
 import { getAdminMarketplaceDashboard } from "~/lib/services/admin-marketplace.server";
 import { requireUser } from "~/middlewares/auth-guard";
@@ -76,12 +75,8 @@ export async function loader({ request }: Route.LoaderArgs) {
   }
 
   const { language } = await resolveRequestLanguage(request);
-  const fallbackDictionary = dictionaries[DEFAULT_LANGUAGE];
-  const dictionary = dictionaries[language] ?? fallbackDictionary;
-  const metaTitle =
-    dictionary?.admin?.dashboard?.metaTitle ??
-    fallbackDictionary?.admin?.dashboard?.metaTitle ??
-    "Dashboard";
+  const dictionary = getMergedDictionary(language);
+  const metaTitle = dictionary.admin?.dashboard?.metaTitle ?? "Dashboard";
 
   const dashboard = await getAdminMarketplaceDashboard();
   return data({ dashboard, metaTitle });
