@@ -87,6 +87,7 @@ type DocumentDetail = Awaited<ReturnType<typeof getPatientDocumentDetail>>;
 type DocumentDetailData = Exclude<DocumentDetail, null>;
 
 import { useTranslations } from "~/lib/i18n/context";
+import type { TranslationDictionary } from "~/lib/i18n/types";
 
 export const meta: Route.MetaFunction = ({ data: loaderData }) => {
   const detail = loaderData as DocumentDetail | undefined;
@@ -494,7 +495,7 @@ export default function DocumentDetailRoute({
     { addSuffix: true },
   );
   const documentTitle =
-    document.title || document.documentType || "Untitled document";
+    document.title || document.documentType || t.untitledDocument;
   const documentDownloadUrl = `/api/documents/${document.id}/download`;
   const documentInlineUrl = `${documentDownloadUrl}?disposition=inline`;
   const extractionMetadata = insight?.extractionMetadata ?? null;
@@ -506,9 +507,11 @@ export default function DocumentDetailRoute({
   const canMarkReviewed = markdownHasContent;
   const isGeminiExtraction =
     insight?.extractionMethod?.startsWith("gemini") ?? false;
+  const addMarkdownBeforeSave = t.detail.validation.addMarkdownBeforeSave;
+  const addMarkdownBeforeReview = t.detail.validation.addMarkdownBeforeReview;
   const handleMarkdownSave = useCallback(() => {
     if (!markdownHasContent) {
-      toast.error("Add markdown content before saving.");
+      toast.error(addMarkdownBeforeSave);
       return;
     }
     const formData = new FormData();
@@ -521,6 +524,7 @@ export default function DocumentDetailRoute({
       action: `/api/documents/${document.id}/markdown`,
     });
   }, [
+    addMarkdownBeforeSave,
     document.id,
     insight?.summary,
     markdownDraft,
@@ -530,7 +534,7 @@ export default function DocumentDetailRoute({
 
   const handleMarkReviewed = useCallback(() => {
     if (!markdownHasContent) {
-      toast.error("Add markdown content before marking as reviewed.");
+      toast.error(addMarkdownBeforeReview);
       return;
     }
     const formData = new FormData();
@@ -543,6 +547,7 @@ export default function DocumentDetailRoute({
       action: `/api/documents/${document.id}/markdown`,
     });
   }, [
+    addMarkdownBeforeReview,
     document.id,
     insight?.summary,
     markdownDraft,
@@ -750,16 +755,16 @@ function DocumentPreviewPanel({
   );
 
   const reviewedLabel = useMemo(() => {
-    if (!reviewedAt) return "Not reviewed yet.";
+    if (!reviewedAt) return t.status.notReviewed;
     const distance = formatDistanceToNowStrict(parseISO(reviewedAt), {
       addSuffix: true,
     });
     const reviewer =
       reviewedBy && reviewedBy !== currentUserId
-        ? " · Reviewed by care team"
+        ? t.status.reviewedByCareTeam
         : "";
     return `Reviewed ${distance}${reviewer}`;
-  }, [reviewedAt, reviewedBy, currentUserId]);
+  }, [t.status, reviewedAt, reviewedBy, currentUserId]);
 
   return (
     <Card className="h-full overflow-hidden">
@@ -776,19 +781,19 @@ function DocumentPreviewPanel({
         <Tabs value={tabValue} onValueChange={setTabValue}>
           <TabsList className="flex flex-wrap gap-2">
             <TabsTrigger value="quick-take" className="min-w-[120px] flex-1">
-              {t.assistantQuickTake}
+              {t.tabs.quickTake}
             </TabsTrigger>
             <TabsTrigger value="full-text" className="min-w-[120px] flex-1">
-              {t.fullText}
+              {t.tabs.fullText}
             </TabsTrigger>
             {documentUrl ? (
               <TabsTrigger value="original" className="min-w-[120px] flex-1">
-                {t.original}
+                {t.tabs.original}
               </TabsTrigger>
             ) : null}
             {isGeminiExtraction ? (
               <TabsTrigger value="review" className="min-w-[120px] flex-1">
-                Review
+                {t.tabs.review}
               </TabsTrigger>
             ) : null}
           </TabsList>
@@ -895,7 +900,7 @@ function DocumentPreviewPanel({
                         onClick={onMarkReviewed}
                         disabled={!canMarkReviewed || isMarkdownSaving}
                       >
-                        {isMarkdownSaving ? "Saving…" : "Mark as reviewed"}
+                        {isMarkdownSaving ? t.status.saving : t.markAsReviewed}
                       </Button>
                       <span className="font-semibold text-[11px] text-muted-foreground uppercase tracking-wide">
                         {t.reviewOptionalLabel}
@@ -906,7 +911,7 @@ function DocumentPreviewPanel({
                       onClick={onMarkdownSave}
                       disabled={!canSaveMarkdown || isMarkdownSaving}
                     >
-                      {isMarkdownSaving ? "Saving…" : "Save changes"}
+                      {isMarkdownSaving ? t.status.saving : t.saveChanges}
                     </Button>
                   </div>
                 </div>
@@ -1158,7 +1163,7 @@ function DocumentSummaryPanel({
             onClick={onRequestReprocess}
             disabled={isReprocessing}
           >
-            {isReprocessing ? "Reprocessing…" : "Reprocess with Gemini"}
+            {isReprocessing ? t.reprocessing : t.reprocessWithGemini}
           </Button>
         </div>
 
@@ -1166,7 +1171,7 @@ function DocumentSummaryPanel({
           <section className="space-y-3 rounded-lg border border-border/70 bg-muted/30 p-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <Badge variant="outline">
-                {formatExtractionMethodLabel(insight.extractionMethod)}
+                {formatExtractionMethodLabel(insight.extractionMethod, t)}
               </Badge>
               {extractionUpdated ? (
                 <p className="text-muted-foreground text-xs">
@@ -1211,7 +1216,7 @@ function DocumentSummaryPanel({
                     Strategy
                   </dt>
                   <dd className="font-medium text-foreground">
-                    {formatExtractionMethodLabel(extractionStrategy)}
+                    {formatExtractionMethodLabel(extractionStrategy, t)}
                   </dd>
                 </div>
               ) : null}
@@ -1399,15 +1404,21 @@ function MetadataItem({
   );
 }
 
-function formatExtractionMethodLabel(method: string | null | undefined) {
-  if (!method) return "Manual review";
+type DocumentDetailTranslations =
+  TranslationDictionary["dashboard"]["documents"]["detail"];
+
+function formatExtractionMethodLabel(
+  method: string | null | undefined,
+  t: DocumentDetailTranslations,
+) {
+  if (!method) return t.manualReviewLabel;
   switch (method) {
     case "gemini_pdf":
-      return "Gemini PDF";
+      return t.geminiPdfLabel;
     case "gemini_image":
-      return "Gemini Image";
+      return t.geminiImageLabel;
     case "manual_review":
-      return "Manual review";
+      return t.manualReviewLabel;
     default:
       return method
         .split("_")
@@ -1519,7 +1530,7 @@ function JobHistory({ jobs }: { jobs: DocumentDetailData["jobs"] }) {
             <TableHeader>
               <TableRow>
                 <TableHead>{t.queued}</TableHead>
-                <TableHead>{t.status}</TableHead>
+                <TableHead>{t.statusLabel}</TableHead>
                 <TableHead>{t.attempts}</TableHead>
                 <TableHead>{t.completed}</TableHead>
                 <TableHead>{t.error}</TableHead>

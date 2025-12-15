@@ -2,6 +2,7 @@ import { type ChangeEvent, useEffect, useRef, useState } from "react";
 import { useFetcher } from "react-router";
 import { toast } from "sonner";
 import { formatBytes } from "~/hooks/use-file-upload";
+import { useTranslations } from "~/lib/i18n/context";
 import {
   ACCEPTED_IMAGE_TYPES,
   MAX_FILE_SIZE,
@@ -15,6 +16,9 @@ export function AvatarSelector({
   avatarUrl: string | null;
   placeholderUrl: string;
 }) {
+  const dictionary = useTranslations();
+  const { avatarSelector: t } = dictionary.common;
+
   const [previewUrl, setPreviewUrl] = useState<string | null>(avatarUrl);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const fetcher = useFetcher();
@@ -27,12 +31,14 @@ export function AvatarSelector({
     setPreviewUrl(URL.createObjectURL(file));
 
     if (file.size > MAX_FILE_SIZE) {
-      toast.error(`File size must be less than ${formatBytes(MAX_FILE_SIZE)}.`);
+      toast.error(
+        t.fileSizeError.replace("{maxSize}", formatBytes(MAX_FILE_SIZE)),
+      );
       return;
     }
 
     if (!ACCEPTED_IMAGE_TYPES.includes(file.type)) {
-      toast.error("Only .jpg, .jpeg, .png and .webp formats are supported.");
+      toast.error(t.fileTypeError);
       if (fileInputRef.current) {
         fileInputRef.current.value = "";
       }
@@ -77,7 +83,7 @@ export function AvatarSelector({
     <div className="relative flex size-24 overflow-hidden rounded-full bg-muted">
       <img
         src={previewUrl || placeholderUrl}
-        alt="Current avatar"
+        alt={t.currentAvatarAlt}
         className="size-full object-cover"
       />
 
@@ -104,29 +110,29 @@ export function AvatarSelector({
               <>
                 <button
                   type="button"
-                  aria-label="Change avatar"
+                  aria-label={t.changeAvatar}
                   className="grid font-medium text-white/60 text-xs hover:bg-black/10 hover:text-white"
                   onClick={triggerFileInput}
                 >
-                  <span className="mb-3 self-end">Change</span>
+                  <span className="mb-3 self-end">{t.changeAvatar}</span>
                 </button>
                 <button
                   type="button"
-                  aria-label="Delete avatar"
+                  aria-label={t.deleteAvatar}
                   className="grid font-medium text-white/60 text-xs hover:bg-black/10 hover:text-white"
                   onClick={handleDeleteAvatar}
                 >
-                  <span className="mt-3 self-start">Delete</span>
+                  <span className="mt-3 self-start">{t.deleteAvatar}</span>
                 </button>
               </>
             ) : (
               <button
                 type="button"
-                aria-label="Add avatar"
+                aria-label={t.addAvatar}
                 className="font-medium text-white/60 text-xs hover:bg-black/20 hover:text-white"
                 onClick={triggerFileInput}
               >
-                Add avatar
+                {t.addAvatar}
               </button>
             )}
           </div>

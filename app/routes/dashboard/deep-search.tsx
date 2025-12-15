@@ -663,7 +663,7 @@ export default function DeepSearchDashboardPage() {
                     {suggestionsLabel}
                   </p>
                   <ul className="space-y-2 text-muted-foreground text-sm">
-                    {suggestions.map((suggestion) => (
+                    {suggestions.map((suggestion: string) => (
                       <li key={suggestion}>
                         <button
                           type="button"

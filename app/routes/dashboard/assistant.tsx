@@ -37,10 +37,9 @@ import {
 import { isPatientRole } from "~/lib/constants/roles";
 import { db } from "~/lib/database/db.server";
 import { documents } from "~/lib/database/schema";
-import { DEFAULT_LANGUAGE } from "~/lib/i18n/config";
 import { useI18n, useTranslations } from "~/lib/i18n/context";
 import { getDateFnsLocale } from "~/lib/i18n/date-fns";
-import { dictionaries } from "~/lib/i18n/dictionaries";
+import { getMergedDictionary } from "~/lib/i18n/dictionaries";
 import { resolveEffectiveAiLanguage } from "~/lib/i18n/effective-language.server";
 import {
   type AssistantPromptSuggestion,
@@ -158,9 +157,7 @@ export async function loader({
   const url = new URL(request.url);
   const requestedSessionId = url.searchParams.get("sessionId");
   const language = await resolveEffectiveAiLanguage({ request, user });
-  const t =
-    dictionaries[language]?.dashboard.assistant ??
-    dictionaries[DEFAULT_LANGUAGE].dashboard.assistant;
+  const t = getMergedDictionary(language).dashboard.assistant;
   const metaTitle = t.metaTitle ?? "Assistant Workspace";
 
   const ensuredSession = await ensureAssistantSession(user.id, {
@@ -223,9 +220,7 @@ export async function action({
   const formData = await request.formData();
   const intent = String(formData.get("_intent") ?? "");
   const language = await resolveEffectiveAiLanguage({ request, user });
-  const t =
-    dictionaries[language]?.dashboard.assistant ??
-    dictionaries[DEFAULT_LANGUAGE].dashboard.assistant;
+  const t = getMergedDictionary(language).dashboard.assistant;
 
   if (intent === "create-session") {
     const session = await createAssistantSessionRecord(user.id, {
@@ -273,14 +268,10 @@ export default function AssistantWorkspaceRoute({
   } = loaderData;
 
   const t = useTranslations().dashboard.assistant;
-
-  if (!t) {
-    throw new Error("Assistant translations not found");
-  }
-  const uiStrings = t.ui ?? null;
-  const quickPromptsLabel = uiStrings?.quickPrompts ?? "Quick Prompts";
-  const thinkingLabel = uiStrings?.thinking ?? "Thinking...";
-  const sendLabel = uiStrings?.send ?? "Send message";
+  const uiStrings = useTranslations().common.assistant.ui;
+  const quickPromptsLabel = uiStrings.quickPrompts;
+  const thinkingLabel = uiStrings.thinking;
+  const sendLabel = uiStrings.send;
   const navigate = useNavigate();
   const layoutData =
     useRouteLoaderData<DashboardLayoutLoaderData>("routes/dashboard/layout") ??

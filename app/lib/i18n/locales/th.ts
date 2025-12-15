@@ -1,7 +1,7 @@
 import { legalDocuments } from "../legal-documents";
-import type { TranslationDictionary } from "../types";
+import type { TranslationDictionaryOverride } from "../types";
 
-export const th: TranslationDictionary = {
+export const th: TranslationDictionaryOverride = {
   languageName: "ไทย",
   common: {
     home: "หน้าหลัก",
@@ -11,6 +11,22 @@ export const th: TranslationDictionary = {
       getStarted: "เริ่มต้นใช้งานฟรี",
       startFreeToday: "เริ่มต้นใช้งานฟรีวันนี้",
       seeHowItWorks: "ดูหลักการทำงาน",
+      save: "บันทึก",
+      cancel: "ยกเลิก",
+      delete: "ลบ",
+      edit: "แก้ไข",
+      view: "ดู",
+      download: "ดาวน์โหลด",
+      upload: "อัปโหลด",
+      search: "ค้นหา",
+      filter: "กรอง",
+      export: "ส่งออก",
+      close: "ปิด",
+      confirm: "ยืนยัน",
+      submit: "ส่ง",
+      continue: "ดำเนินการต่อ",
+      back: "กลับ",
+      backToHome: "กลับสู่หน้าหลัก",
     },
     languageSwitcher: {
       label: "ภาษา",
@@ -19,6 +35,61 @@ export const th: TranslationDictionary = {
     passwordField: {
       show: "แสดงรหัสผ่าน",
       hide: "ซ่อนรหัสผ่าน",
+    },
+    colorSchemeToggle: {
+      toggleLabel: "สลับธีมสี",
+      lightTheme: "สว่าง",
+      darkTheme: "มืด",
+      systemTheme: "ระบบ",
+    },
+    appLogo: {
+      tagline: "ขับเคลื่อนโดยผู้ป่วย",
+    },
+    avatarCropper: {
+      changeImage: "เปลี่ยนรูปภาพ",
+      uploadImage: "อัปโหลดรูปภาพ",
+      userAvatar: "อวาตาร์ผู้ใช้",
+      defaultAvatar: "อวาตาร์เริ่มต้น",
+      removeImage: "ลบรูปภาพ",
+      uploadImageFile: "อัปโหลดไฟล์รูปภาพ",
+      avatarCropperTitle: "เครื่องมือตัดอวาตาร์",
+      avatarCropperDescription: "กล่องโต้ตอบเครื่องมือตัดอวาตาร์",
+      zoomSlider: "แถบเลื่อนซูม",
+      cancel: "ยกเลิก",
+      setAvatar: "ตั้งค่าอวาตาร์",
+    },
+    avatarSelector: {
+      currentAvatarAlt: "อวาตาร์ปัจจุบัน",
+      fileSizeError: "ขนาดไฟล์ต้องน้อยกว่า {maxSize}",
+      fileTypeError: "รองรับเฉพาะไฟล์รูปแบบ .jpg, .jpeg, .png และ .webp",
+      changeAvatar: "เปลี่ยนอวาตาร์",
+      deleteAvatar: "ลบอวาตาร์",
+      addAvatar: "เพิ่มอวาตาร์",
+    },
+    status: {
+      loading: "กำลังโหลด…",
+      saving: "กำลังบันทึก…",
+      deleting: "กำลังลบ…",
+      processing: "กำลังประมวลผล…",
+      reprocessing: "กำลังประมวลผลซ้ำ…",
+      updating: "กำลังอัปเดต…",
+      creating: "กำลังสร้าง…",
+      success: "สำเร็จ",
+      error: "ข้อผิดพลาด",
+      warning: "คำเตือน",
+      info: "ข้อมูล",
+    },
+    messages: {
+      pleaseTryAgain: "โปรดลองอีกครั้ง",
+      noResultsFound: "ไม่พบผลลัพธ์",
+      invalidRequest: "คำขอไม่ถูกต้อง",
+    },
+    form: {
+      name: "ชื่อ",
+      email: "อีเมล",
+      password: "รหัสผ่าน",
+      confirmPassword: "ยืนยันรหัสผ่าน",
+      description: "คำอธิบาย",
     },
   },
   landing: {
@@ -242,6 +313,7 @@ export const th: TranslationDictionary = {
     resetPassword: {
       title: "ตั้งรหัสผ่านใหม่",
       description: "สร้างรหัสผ่านใหม่ที่คาดเดายากสำหรับบัญชีของคุณ (อย่างน้อย 8 ตัวอักษร)",
+      emailLabel: "ที่อยู่อีเมล",
       button: "รีเซ็ตรหัสผ่าน",
       buttonLoading: "กำลังรีเซ็ต...",
     },
@@ -254,10 +326,52 @@ export const th: TranslationDictionary = {
       button: "บันทึกโปรไฟล์",
       buttonLoading: "กำลังบันทึก...",
     },
+    errors: {
+      invalidFormData: "ข้อมูลแบบฟอร์มไม่ถูกต้อง",
+      verifyEmailBeforeSignIn: "โปรดยืนยันอีเมลของคุณก่อนเข้าสู่ระบบ",
+      resendEmail: "ส่งอีเมลอีกครั้ง",
+      signInFailed: "เข้าสู่ระบบไม่สำเร็จ",
+      invalidLoginMethod: "วิธีเข้าสู่ระบบไม่ถูกต้อง",
+      unexpectedError: "เกิดข้อผิดพลาดที่ไม่คาดคิด",
+      signUpSuccessful: "สมัครสมาชิกสำเร็จ! โปรดตรวจสอบอีเมลเพื่อดูลิงก์ยืนยัน",
+      didntReceiveIt: "ไม่ได้รับใช่ไหม?",
+    },
+    pageTitles: {
+      signIn: "เข้าสู่ระบบ",
+      signUp: "สมัครสมาชิก",
+    },
+    resendVerification: {
+      invalidEmail: "โปรดกรอกอีเมลที่ถูกต้อง",
+      failedToSend: "ส่งอีเมลยืนยันไม่สำเร็จ โปรดลองอีกครั้ง",
+    },
   },
   notFound: {
+    title: "ไม่พบหน้า",
     message: "อ๊ะ! ไม่พบหน้าที่คุณต้องการ",
+    content: "ไม่พบหน้า",
     detail: "ดูเหมือนว่าหน้าที่คุณค้นหาไม่มีอยู่หรือถูกย้ายไปแล้ว ให้เราพาคุณกลับสู่หน้าหลักดีกว่า",
+    pageNotFoundDetail: "ไม่พบหน้าที่ร้องขอ",
+  },
+  errors: {
+    unexpected: "เกิดข้อผิดพลาดที่ไม่คาดคิด",
+    notFound404: "404 ไม่พบหน้า",
+    error: "ข้อผิดพลาด",
+    generic: "เกิดข้อผิดพลาด",
+  },
+  validation: {
+    password: {
+      required: "ต้องระบุรหัสผ่าน",
+      minLength: "รหัสผ่านต้องมีอย่างน้อย 8 ตัวอักษร",
+      maxLength: "รหัสผ่านต้องน้อยกว่า 32 ตัวอักษร",
+    },
+    name: {
+      required: "ต้องระบุชื่อ",
+      minLength: "ชื่อต้องมีอย่างน้อย 3 ตัวอักษร",
+    },
+    adminName: {
+      minLength: "ชื่อต้องมีอย่างน้อย 2 ตัวอักษร",
+      maxLength: "ชื่อต้องไม่เกิน 120 ตัวอักษร",
+    },
   },
   todos: {
     title: "สิ่งที่ต้องทำ",
@@ -325,6 +439,31 @@ export const th: TranslationDictionary = {
       accountSettings: "ตั้งค่าบัญชี",
       logout: "ออกจากระบบ",
       avatarAlt: "รูปโปรไฟล์ผู้ใช้",
+    },
+    patients: {
+      create: {
+        title: "ผู้ป่วยใหม่",
+        description: "สร้างระเบียนผู้ป่วยใหม่",
+        addPatient: "เพิ่มผู้ป่วย",
+        fullName: "ชื่อ-นามสกุล",
+        email: "อีเมล",
+        preferredName: "ชื่อที่ต้องการให้เรียก",
+        preferredLanguage: "ภาษาที่ต้องการ",
+        primaryDiagnosis: "การวินิจฉัยหลัก",
+        diagnosisStage: "ระยะของโรค",
+        careFacility: "สถานพยาบาล",
+        oncologyLead: "แพทย์มะเร็งที่ดูแลหลัก",
+        dateOfBirth: "วันเกิด",
+        cancel: "ยกเลิก",
+        create: "สร้างผู้ป่วย",
+        creating: "กำลังสร้างผู้ป่วย...",
+      },
+      edit: {
+        title: "แก้ไขผู้ป่วย",
+        description: "อัปเดตข้อมูลผู้ป่วย",
+        save: "บันทึกการเปลี่ยนแปลง",
+        saving: "กำลังบันทึก...",
+      },
     },
     dashboard: {
       metaTitle: "แดชบอร์ด",
@@ -701,6 +840,7 @@ export const th: TranslationDictionary = {
       pageTitle: "ศูนย์รวมเอกสารของคุณ",
       pageDescription:
         "พื้นที่จัดเก็บและรวบรวมบันทึกสุขภาพทั้งหมด ติดตามสถานะและดูข้อมูลเชิงลึกจาก AI ได้ทันทีที่มีการประมวลผล",
+      untitledDocument: "เอกสารไม่มีชื่อ",
       upload: {
         dragDrop: "ลากไฟล์มาวางที่นี่ หรือ ",
         browse: "เลือกไฟล์",
@@ -749,6 +889,36 @@ export const th: TranslationDictionary = {
         reviewInstructions:
           "แก้ไขสรุป Markdown ด้านล่าง การเปลี่ยนแปลงจะไปแทนที่ผลลัพธ์จาก Gemini ในแท็บเนื้อหาเต็ม",
         reviewPlaceholder: "เพิ่ม Markdown ที่จัดรูปแบบแล้วเพื่อให้ผู้ป่วยและผู้ช่วยอ่านได้ง่าย",
+        tabs: {
+          quickTake: "สรุปย่อ",
+          fullText: "เนื้อหาเต็ม",
+          original: "ต้นฉบับ",
+          review: "ตรวจสอบ",
+        },
+        validation: {
+          addMarkdownBeforeSave: "เพิ่มเนื้อหา markdown ก่อนบันทึก",
+          addMarkdownBeforeReview:
+            "เพิ่มเนื้อหา markdown ก่อนทำเครื่องหมายว่าตรวจสอบแล้ว",
+        },
+        status: {
+          saving: "กำลังบันทึก…",
+          notReviewed: "ยังไม่ตรวจสอบ",
+          reviewedByCareTeam: " · ตรวจสอบแล้วโดยทีมดูแล",
+        },
+        processing: {
+          completed: "เสร็จสมบูรณ์",
+          failed: "ล้มเหลว",
+          canceled: "ยกเลิกแล้ว",
+          manualReview: "ตรวจสอบด้วยตนเอง",
+          queued: "อยู่ในคิว",
+          steps: {
+            contentIngestion: "นำเข้าข้อมูล...",
+            geminiExtraction: "ดึงข้อมูลด้วย Gemini...",
+            structuredExtraction: "ดึงข้อมูลแบบโครงสร้าง...",
+            entityPersistence: "บันทึกเอนทิตี...",
+            processing: "กำลังประมวลผล...",
+          },
+        },
         markAsReviewed: "ทำเครื่องหมายว่าตรวจสอบแล้ว",
         reviewOptionalLabel: "ขั้นตอนทางเลือก",
         notReviewedYet: "ยังไม่ได้ตรวจสอบ",
@@ -833,7 +1003,7 @@ export const th: TranslationDictionary = {
         queueAttempts: "จำนวนครั้งที่พยายาม และข้อมูลข้อผิดพลาด",
         noJobs: "ยังไม่มีประวัติการทำงานสำหรับเอกสารนี้",
         queued: "อยู่ในคิว",
-        status: "สถานะ",
+        statusLabel: "สถานะ",
         attempts: "ความพยายาม",
         completed: "เสร็จสมบูรณ์",
         error: "ข้อผิดพลาด",

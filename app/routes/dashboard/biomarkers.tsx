@@ -18,9 +18,8 @@ import {
   useRouteLoaderData,
 } from "react-router";
 import { toast } from "sonner";
-import { DEFAULT_LANGUAGE } from "~/lib/i18n/config";
 import { useTranslations } from "~/lib/i18n/context";
-import { dictionaries } from "~/lib/i18n/dictionaries";
+import { getMergedDictionary } from "~/lib/i18n/dictionaries";
 import { resolveEffectiveAiLanguage } from "~/lib/i18n/effective-language.server";
 
 function useBiomarkerTranslations() {
@@ -128,10 +127,8 @@ export async function loader({ request }: Route.LoaderArgs) {
     throw redirect("/dashboard/caregiver");
   }
   const language = await resolveEffectiveAiLanguage({ request, user });
-  const t =
-    dictionaries[language]?.dashboard.biomarkers ??
-    dictionaries[DEFAULT_LANGUAGE].dashboard.biomarkers;
-  const metaTitle = t?.metaTitle ?? "Biomarker Tracking";
+  const t = getMergedDictionary(language).dashboard.biomarkers;
+  const metaTitle = t.metaTitle ?? "Biomarker Tracking";
 
   return data({
     biomarkersPromise: getPatientBiomarkers(user.id, { limit: 200 }),

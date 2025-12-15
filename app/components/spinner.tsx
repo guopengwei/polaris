@@ -1,14 +1,16 @@
+import { useTranslations } from "~/lib/i18n/context";
 import { cn } from "~/lib/utils";
 
 export function Spinner({ className }: { className?: string }) {
+  const dictionary = useTranslations();
   return (
     <svg
       className={cn("animate-spin", className)}
       viewBox="0 0 24 24"
       xmlns="http://www.w3.org/2000/svg"
-      aria-label="Loading..."
+      aria-label={dictionary.common.status.loadingIndicator}
     >
-      <title>Loading...</title>
+      <title>{dictionary.common.status.loadingIndicator}</title>
       <circle
         className="opacity-25"
         cx="12"

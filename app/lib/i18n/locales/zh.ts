@@ -1,7 +1,7 @@
 import { legalDocuments } from "../legal-documents";
-import type { TranslationDictionary } from "../types";
+import type { TranslationDictionaryOverride } from "../types";
 
-export const zh: TranslationDictionary = {
+export const zh: TranslationDictionaryOverride = {
   languageName: "简体中文",
   common: {
     home: "首页",
@@ -11,6 +11,22 @@ export const zh: TranslationDictionary = {
       getStarted: "免费开启",
       startFreeToday: "立即免费开始",
       seeHowItWorks: "了解运作方式",
+      save: "保存",
+      cancel: "取消",
+      delete: "删除",
+      edit: "编辑",
+      view: "查看",
+      download: "下载",
+      upload: "上传",
+      search: "搜索",
+      filter: "筛选",
+      export: "导出",
+      close: "关闭",
+      confirm: "确认",
+      submit: "提交",
+      continue: "继续",
+      back: "返回",
+      backToHome: "返回主页",
     },
     languageSwitcher: {
       label: "语言",
@@ -19,6 +35,61 @@ export const zh: TranslationDictionary = {
     passwordField: {
       show: "显示密码",
       hide: "隐藏密码",
+    },
+    colorSchemeToggle: {
+      toggleLabel: "切换配色方案",
+      lightTheme: "亮色",
+      darkTheme: "暗色",
+      systemTheme: "系统",
+    },
+    appLogo: {
+      tagline: "患者赋能",
+    },
+    avatarCropper: {
+      changeImage: "更改图片",
+      uploadImage: "上传图片",
+      userAvatar: "用户头像",
+      defaultAvatar: "默认头像",
+      removeImage: "删除图片",
+      uploadImageFile: "上传图片文件",
+      avatarCropperTitle: "头像裁剪器",
+      avatarCropperDescription: "头像裁剪对话框",
+      zoomSlider: "缩放滑块",
+      cancel: "取消",
+      setAvatar: "设置头像",
+    },
+    avatarSelector: {
+      currentAvatarAlt: "当前头像",
+      fileSizeError: "文件大小必须小于{maxSize}。",
+      fileTypeError: "仅支持.jpg、.jpeg、.png和.webp格式。",
+      changeAvatar: "更改头像",
+      deleteAvatar: "删除头像",
+      addAvatar: "添加头像",
+    },
+    status: {
+      loading: "加载中…",
+      saving: "保存中…",
+      deleting: "删除中…",
+      processing: "处理中…",
+      reprocessing: "重新处理中…",
+      updating: "更新中…",
+      creating: "创建中…",
+      success: "成功",
+      error: "错误",
+      warning: "警告",
+      info: "信息",
+    },
+    messages: {
+      pleaseTryAgain: "请重试",
+      noResultsFound: "未找到结果",
+      invalidRequest: "请求无效",
+    },
+    form: {
+      name: "姓名",
+      email: "邮箱",
+      password: "密码",
+      confirmPassword: "确认密码",
+      description: "描述",
     },
     assistant: {
       breadcrumb: "助手",
@@ -285,6 +356,7 @@ export const zh: TranslationDictionary = {
     resetPassword: {
       title: "设置新密码",
       description: "请为您的账户设置一个新的安全密码。长度至少为 8 个字符。",
+      emailLabel: "邮箱地址",
       button: "重置密码",
       buttonLoading: "正在重置...",
     },
@@ -297,10 +369,52 @@ export const zh: TranslationDictionary = {
       button: "完成个人资料",
       buttonLoading: "正在保存...",
     },
+    errors: {
+      invalidFormData: "表单数据无效。",
+      verifyEmailBeforeSignIn: "登录前请先验证你的邮箱地址。",
+      resendEmail: "重新发送邮件",
+      signInFailed: "登录失败。",
+      invalidLoginMethod: "登录方式无效。",
+      unexpectedError: "发生了意外错误。",
+      signUpSuccessful: "注册成功！请检查邮箱中的验证链接。",
+      didntReceiveIt: "没收到？",
+    },
+    pageTitles: {
+      signIn: "登录",
+      signUp: "注册",
+    },
+    resendVerification: {
+      invalidEmail: "请输入有效的邮箱地址",
+      failedToSend: "验证邮件发送失败。请重试。",
+    },
   },
   notFound: {
+    title: "未找到",
     message: "哎呀！我们找不到那个页面。",
+    content: "未找到",
     detail: "看起来您要找的页面不存在或可能已被移动。让我们帮您回到正轨。",
+    pageNotFoundDetail: "找不到请求的页面。",
+  },
+  errors: {
+    unexpected: "发生了意外错误。",
+    notFound404: "404 未找到",
+    error: "错误",
+    generic: "发生错误",
+  },
+  validation: {
+    password: {
+      required: "密码为必填项。",
+      minLength: "密码至少需要 8 个字符。",
+      maxLength: "密码必须少于 32 个字符。",
+    },
+    name: {
+      required: "姓名为必填项。",
+      minLength: "姓名至少需要 3 个字符。",
+    },
+    adminName: {
+      minLength: "姓名至少需要 2 个字符。",
+      maxLength: "姓名长度需小于 120 个字符。",
+    },
   },
   todos: {
     title: "任务",
@@ -368,6 +482,31 @@ export const zh: TranslationDictionary = {
       accountSettings: "账户设置",
       logout: "退出登录",
       avatarAlt: "用户头像",
+    },
+    patients: {
+      create: {
+        title: "新患者",
+        description: "创建新的患者记录",
+        addPatient: "添加患者",
+        fullName: "姓名",
+        email: "邮箱",
+        preferredName: "首选称呼",
+        preferredLanguage: "首选语言",
+        primaryDiagnosis: "主要诊断",
+        diagnosisStage: "诊断阶段",
+        careFacility: "医疗机构",
+        oncologyLead: "主治肿瘤科医生",
+        dateOfBirth: "出生日期",
+        cancel: "取消",
+        create: "创建患者",
+        creating: "正在创建患者...",
+      },
+      edit: {
+        title: "编辑患者",
+        description: "更新患者信息",
+        save: "保存更改",
+        saving: "正在保存...",
+      },
     },
     dashboard: {
       metaTitle: "仪表盘",
@@ -734,6 +873,7 @@ export const zh: TranslationDictionary = {
       pageTitle: "您的文档中心",
       pageDescription:
         "这里是您所有健康记录的集中存储空间。您可以追踪文档状态，并查看生成的 AI 洞察。",
+      untitledDocument: "无标题文档",
       upload: {
         dragDrop: "拖放文件至此，或",
         browse: "浏览文件",
@@ -782,6 +922,35 @@ export const zh: TranslationDictionary = {
         reviewInstructions:
           "请在下方编辑 Markdown 摘要。保存后将替换全文选项卡中显示的 AI 输出。",
         reviewPlaceholder: "添加您希望患者和助手看到的清晰摘要。",
+        tabs: {
+          quickTake: "快速概览",
+          fullText: "全文",
+          original: "原文",
+          review: "审核",
+        },
+        validation: {
+          addMarkdownBeforeSave: "保存前请添加 markdown 内容。",
+          addMarkdownBeforeReview: "标记为已审核前请添加 markdown 内容。",
+        },
+        status: {
+          saving: "保存中…",
+          notReviewed: "未审核",
+          reviewedByCareTeam: " · 已由护理团队审核",
+        },
+        processing: {
+          completed: "已完成",
+          failed: "失败",
+          canceled: "已取消",
+          manualReview: "人工审核",
+          queued: "排队中",
+          steps: {
+            contentIngestion: "内容摄入...",
+            geminiExtraction: "Gemini 提取...",
+            structuredExtraction: "结构化提取...",
+            entityPersistence: "实体入库...",
+            processing: "处理中...",
+          },
+        },
         markAsReviewed: "标记为已审核",
         reviewOptionalLabel: "可选步骤",
         notReviewedYet: "尚未审核。",
@@ -863,7 +1032,7 @@ export const zh: TranslationDictionary = {
         queueAttempts: "队列尝试、重试与错误日志。",
         noJobs: "此文档尚未记录任何任务。",
         queued: "排队时间",
-        status: "状态",
+        statusLabel: "状态",
         attempts: "尝试次数",
         completed: "完成时间",
         error: "错误",

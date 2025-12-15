@@ -23,9 +23,8 @@ import type {
 } from "react-router";
 import { data, useFetcher, useRevalidator } from "react-router";
 import { toast } from "sonner";
-import { DEFAULT_LANGUAGE } from "~/lib/i18n/config";
 import { useTranslations } from "~/lib/i18n/context";
-import { dictionaries } from "~/lib/i18n/dictionaries";
+import { getMergedDictionary } from "~/lib/i18n/dictionaries";
 import { resolveEffectiveAiLanguage } from "~/lib/i18n/effective-language.server";
 
 function useCaregiverTranslations() {
@@ -140,10 +139,8 @@ export async function loader({ request }: LoaderFunctionArgs) {
     ]);
 
   const language = await resolveEffectiveAiLanguage({ request, user });
-  const t =
-    dictionaries[language]?.dashboard.caregivers ??
-    dictionaries[DEFAULT_LANGUAGE].dashboard.caregivers;
-  const metaTitle = t?.metaTitle ?? "My Support Team";
+  const t = getMergedDictionary(language).dashboard.caregivers;
+  const metaTitle = t.metaTitle ?? "My Support Team";
 
   return data<LoaderData>({
     caregivers,
@@ -164,10 +161,8 @@ export async function action({ request, context }: ActionFunctionArgs) {
   const formData = await request.formData();
   const intent = formData.get("_intent");
   const language = await resolveEffectiveAiLanguage({ request, user });
-  const t =
-    dictionaries[language]?.dashboard.caregivers ??
-    dictionaries[DEFAULT_LANGUAGE].dashboard.caregivers;
-  const actionsT = t?.actions;
+  const t = getMergedDictionary(language).dashboard.caregivers;
+  const actionsT = t.actions;
 
   if (intent === "invite-caregiver") {
     if (!isPatientRole(user.role)) {

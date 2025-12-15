@@ -18,5 +18,11 @@ export default function NotFound() {
 
 export function ErrorBoundary() {
   const { notFound } = useTranslations();
-  return <ErrorDisplay message={notFound.message} detail={notFound.detail} />;
+  return (
+    <ErrorDisplay
+      message={notFound.message}
+      detail={notFound.detail}
+      title={notFound.title}
+    />
+  );
 }

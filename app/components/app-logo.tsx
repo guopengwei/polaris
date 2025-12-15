@@ -1,7 +1,10 @@
 import { PolarisIcon, PolarisWordmark } from "~/components/icons";
 import { AppInfo } from "~/lib/config";
+import { useTranslations } from "~/lib/i18n/context";
 
 export function AppLogo() {
+  const dictionary = useTranslations();
+
   return (
     <div className="flex items-center gap-3">
       <PolarisWordmark className="block h-8 dark:hidden" />
@@ -12,7 +15,7 @@ export function AppLogo() {
             {AppInfo.name}
           </span>
           <span className="block text-[11px] text-muted-foreground/80 uppercase tracking-wide">
-            Patient Powered
+            {dictionary.common.appLogo.tagline}
           </span>
         </div>
       </div>

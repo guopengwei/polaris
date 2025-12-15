@@ -16,6 +16,7 @@ import {
   ResponsiveDialogTitle,
   ResponsiveDialogTrigger,
 } from "~/components/ui/responsive-dialog";
+import { useTranslations } from "~/lib/i18n/context";
 import { adminPatientCreateSchema } from "~/lib/validations/admin-patients";
 import type { AdminPatientActionResponse } from "~/types/admin-patients";
 
@@ -30,6 +31,7 @@ export function CreatePatientDialog({
 }: CreatePatientDialogProps) {
   const [open, setOpen] = useState(false);
   const isSubmitting = fetcher.state !== "idle";
+  const t = useTranslations();
 
   const [form, fields] = useForm({
     id: "admin-patient-create",
@@ -56,6 +58,8 @@ export function CreatePatientDialog({
     }
   }, [fetcher.state, fetcher.data, onSuccess]);
 
+  const patientT = t.admin?.patients?.create;
+
   return (
     <ResponsiveDialog
       open={open}
@@ -64,14 +68,16 @@ export function CreatePatientDialog({
       }}
     >
       <ResponsiveDialogTrigger asChild>
-        <Button size="sm">Add patient</Button>
+        <Button size="sm">{patientT?.addPatient ?? "Add patient"}</Button>
       </ResponsiveDialogTrigger>
       <ResponsiveDialogContent className="sm:max-w-xl">
         <ResponsiveDialogHeader>
-          <ResponsiveDialogTitle>New patient</ResponsiveDialogTitle>
+          <ResponsiveDialogTitle>
+            {patientT?.title ?? "New patient"}
+          </ResponsiveDialogTitle>
           <ResponsiveDialogDescription>
-            Create a patient record so the support team can connect and upload
-            documents on their behalf.
+            {patientT?.description ??
+              "Create a patient record so the support team can connect and upload documents on their behalf."}
           </ResponsiveDialogDescription>
         </ResponsiveDialogHeader>
         <fetcher.Form
@@ -85,7 +91,9 @@ export function CreatePatientDialog({
           />
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-2">
-              <Label htmlFor={fields.name.id}>Full name</Label>
+              <Label htmlFor={fields.name.id}>
+                {patientT?.fullName ?? "Full name"}
+              </Label>
               <Input
                 {...getInputProps(fields.name, { type: "text" })}
                 placeholder="Jordan Matthews"
@@ -95,7 +103,9 @@ export function CreatePatientDialog({
               <ErrorList errors={fields.name.errors} />
             </div>
             <div className="space-y-2">
-              <Label htmlFor={fields.email.id}>Email</Label>
+              <Label htmlFor={fields.email.id}>
+                {patientT?.email ?? "Email"}
+              </Label>
               <Input
                 {...getInputProps(fields.email, { type: "email" })}
                 placeholder="patient@example.com"
@@ -107,7 +117,9 @@ export function CreatePatientDialog({
           </div>
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-2">
-              <Label htmlFor={fields.preferredName.id}>Preferred name</Label>
+              <Label htmlFor={fields.preferredName.id}>
+                {patientT?.preferredName ?? "Preferred name"}
+              </Label>
               <Input
                 {...getInputProps(fields.preferredName, { type: "text" })}
                 placeholder="Optional"
@@ -116,7 +128,7 @@ export function CreatePatientDialog({
             </div>
             <div className="space-y-2">
               <Label htmlFor={fields.preferredLanguage.id}>
-                Preferred language
+                {patientT?.preferredLanguage ?? "Preferred language"}
               </Label>
               <Input
                 {...getInputProps(fields.preferredLanguage, { type: "text" })}
@@ -128,7 +140,7 @@ export function CreatePatientDialog({
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-2">
               <Label htmlFor={fields.primaryDiagnosis.id}>
-                Primary diagnosis
+                {patientT?.primaryDiagnosis ?? "Primary diagnosis"}
               </Label>
               <Input
                 {...getInputProps(fields.primaryDiagnosis, { type: "text" })}
@@ -137,7 +149,9 @@ export function CreatePatientDialog({
               <ErrorList errors={fields.primaryDiagnosis.errors} />
             </div>
             <div className="space-y-2">
-              <Label htmlFor={fields.diagnosisStage.id}>Diagnosis stage</Label>
+              <Label htmlFor={fields.diagnosisStage.id}>
+                {patientT?.diagnosisStage ?? "Diagnosis stage"}
+              </Label>
               <Input
                 {...getInputProps(fields.diagnosisStage, { type: "text" })}
                 placeholder="Optional"
@@ -147,7 +161,9 @@ export function CreatePatientDialog({
           </div>
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-2">
-              <Label htmlFor={fields.careFacility.id}>Care facility</Label>
+              <Label htmlFor={fields.careFacility.id}>
+                {patientT?.careFacility ?? "Care facility"}
+              </Label>
               <Input
                 {...getInputProps(fields.careFacility, { type: "text" })}
                 placeholder="Optional"
@@ -155,7 +171,9 @@ export function CreatePatientDialog({
               <ErrorList errors={fields.careFacility.errors} />
             </div>
             <div className="space-y-2">
-              <Label htmlFor={fields.oncologyLead.id}>Oncology lead</Label>
+              <Label htmlFor={fields.oncologyLead.id}>
+                {patientT?.oncologyLead ?? "Oncology lead"}
+              </Label>
               <Input
                 {...getInputProps(fields.oncologyLead, { type: "text" })}
                 placeholder="Optional"
@@ -165,14 +183,18 @@ export function CreatePatientDialog({
           </div>
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-2">
-              <Label htmlFor={fields.dateOfBirth.id}>Date of birth</Label>
+              <Label htmlFor={fields.dateOfBirth.id}>
+                {patientT?.dateOfBirth ?? "Date of birth"}
+              </Label>
               <Input {...getInputProps(fields.dateOfBirth, { type: "date" })} />
               <ErrorList errors={fields.dateOfBirth.errors} />
             </div>
           </div>
           <ResponsiveDialogFooter>
             <Button type="submit" disabled={isSubmitting}>
-              {isSubmitting ? "Saving..." : "Save patient"}
+              {isSubmitting
+                ? (patientT?.creating ?? "Creating patient...")
+                : (patientT?.create ?? "Create patient")}
             </Button>
           </ResponsiveDialogFooter>
         </fetcher.Form>

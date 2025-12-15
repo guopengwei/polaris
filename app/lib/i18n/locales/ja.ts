@@ -1,7 +1,7 @@
 import { legalDocuments } from "../legal-documents";
-import type { TranslationDictionary } from "../types";
+import type { TranslationDictionaryOverride } from "../types";
 
-export const ja: TranslationDictionary = {
+export const ja: TranslationDictionaryOverride = {
   languageName: "日本語",
   common: {
     home: "ホーム",
@@ -11,6 +11,22 @@ export const ja: TranslationDictionary = {
       getStarted: "無料で始める",
       startFreeToday: "今すぐ無料で始める",
       seeHowItWorks: "使い方を見る",
+      save: "保存",
+      cancel: "キャンセル",
+      delete: "削除",
+      edit: "編集",
+      view: "表示",
+      download: "ダウンロード",
+      upload: "アップロード",
+      search: "検索",
+      filter: "フィルター",
+      export: "エクスポート",
+      close: "閉じる",
+      confirm: "確認",
+      submit: "送信",
+      continue: "続行",
+      back: "戻る",
+      backToHome: "ホームに戻る",
     },
     languageSwitcher: {
       label: "言語",
@@ -19,6 +35,61 @@ export const ja: TranslationDictionary = {
     passwordField: {
       show: "パスワードを表示",
       hide: "パスワードを非表示",
+    },
+    colorSchemeToggle: {
+      toggleLabel: "配色を切り替える",
+      lightTheme: "ライト",
+      darkTheme: "ダーク",
+      systemTheme: "システム",
+    },
+    appLogo: {
+      tagline: "患者主導",
+    },
+    avatarCropper: {
+      changeImage: "画像を編集",
+      uploadImage: "画像をアップロード",
+      userAvatar: "ユーザーアバター",
+      defaultAvatar: "デフォルトアバター",
+      removeImage: "画像を削除",
+      uploadImageFile: "画像ファイルをアップロード",
+      avatarCropperTitle: "アバター切り抜き",
+      avatarCropperDescription: "アバター切り抜きダイアログ",
+      zoomSlider: "ズームスライダー",
+      cancel: "キャンセル",
+      setAvatar: "アバターを設定",
+    },
+    avatarSelector: {
+      currentAvatarAlt: "現在のアバター",
+      fileSizeError: "ファイルサイズは{maxSize}未満である必要があります。",
+      fileTypeError: ".jpg、.jpeg、.png、.webp形式のみがサポートされています。",
+      changeAvatar: "アバターを変更",
+      deleteAvatar: "アバターを削除",
+      addAvatar: "アバターを追加",
+    },
+    status: {
+      loading: "読み込み中…",
+      saving: "保存中…",
+      deleting: "削除中…",
+      processing: "処理中…",
+      reprocessing: "再処理中…",
+      updating: "更新中…",
+      creating: "作成中…",
+      success: "成功",
+      error: "エラー",
+      warning: "警告",
+      info: "情報",
+    },
+    messages: {
+      pleaseTryAgain: "もう一度お試しください",
+      noResultsFound: "結果が見つかりません",
+      invalidRequest: "無効なリクエストです",
+    },
+    form: {
+      name: "名前",
+      email: "メール",
+      password: "パスワード",
+      confirmPassword: "パスワード確認",
+      description: "説明",
     },
     assistant: {
       breadcrumb: "アシスタント",
@@ -300,6 +371,7 @@ export const ja: TranslationDictionary = {
       title: "新しいパスワードの設定",
       description:
         "8文字以上の新しいパスワードを入力してください。できるだけ強力なパスワードをおすすめします。",
+      emailLabel: "メールアドレス",
       button: "パスワードを変更",
       buttonLoading: "変更中...",
     },
@@ -313,11 +385,55 @@ export const ja: TranslationDictionary = {
       button: "プロフィールを保存",
       buttonLoading: "保存中...",
     },
+    errors: {
+      invalidFormData: "フォームデータが無効です。",
+      verifyEmailBeforeSignIn:
+        "サインインする前にメールアドレスを確認してください。",
+      resendEmail: "メールを再送信",
+      signInFailed: "サインインに失敗しました。",
+      invalidLoginMethod: "無効なログイン方法です。",
+      unexpectedError: "予期しないエラーが発生しました。",
+      signUpSuccessful:
+        "登録が完了しました！確認リンクをメールでご確認ください。",
+      didntReceiveIt: "届きませんでしたか？",
+    },
+    pageTitles: {
+      signIn: "サインイン",
+      signUp: "サインアップ",
+    },
+    resendVerification: {
+      invalidEmail: "有効なメールアドレスを入力してください",
+      failedToSend: "確認メールの送信に失敗しました。もう一度お試しください。",
+    },
   },
   notFound: {
+    title: "見つかりません",
     message: "お探しのページが見つかりませんでした。",
+    content: "見つかりません",
     detail:
       "お探しのページは存在しないか、移動された可能性があります。前のページに戻るか、ホームへお戻りください。",
+    pageNotFoundDetail: "要求されたページは見つかりませんでした。",
+  },
+  errors: {
+    unexpected: "予期しないエラーが発生しました。",
+    notFound404: "404 見つかりません",
+    error: "エラー",
+    generic: "エラーが発生しました",
+  },
+  validation: {
+    password: {
+      required: "パスワードは必須です。",
+      minLength: "パスワードは8文字以上である必要があります。",
+      maxLength: "パスワードは32文字未満である必要があります。",
+    },
+    name: {
+      required: "名前は必須です。",
+      minLength: "名前は3文字以上である必要があります。",
+    },
+    adminName: {
+      minLength: "名前は2文字以上である必要があります。",
+      maxLength: "名前は120文字以内である必要があります。",
+    },
   },
   todos: {
     title: "タスク",
@@ -385,6 +501,31 @@ export const ja: TranslationDictionary = {
       accountSettings: "アカウント設定",
       logout: "ログアウト",
       avatarAlt: "ユーザーアバター",
+    },
+    patients: {
+      create: {
+        title: "新規患者",
+        description: "新しい患者記録を作成します",
+        addPatient: "患者を追加",
+        fullName: "氏名",
+        email: "メール",
+        preferredName: "呼び名",
+        preferredLanguage: "希望言語",
+        primaryDiagnosis: "主診断",
+        diagnosisStage: "診断ステージ",
+        careFacility: "医療機関",
+        oncologyLead: "担当腫瘍内科医",
+        dateOfBirth: "生年月日",
+        cancel: "キャンセル",
+        create: "患者を作成",
+        creating: "患者を作成中...",
+      },
+      edit: {
+        title: "患者を編集",
+        description: "患者情報を更新します",
+        save: "変更を保存",
+        saving: "保存中...",
+      },
     },
     dashboard: {
       metaTitle: "ダッシュボード",
@@ -760,6 +901,7 @@ export const ja: TranslationDictionary = {
       pageTitle: "ドキュメント管理",
       pageDescription:
         "健康記録を一元管理する場所です。アップロードされた書類はAIが分析し、重要な情報を自動で抽出・整理します。",
+      untitledDocument: "無題のドキュメント",
       upload: {
         dragDrop: "ここにファイルをドラッグ＆ドロップ、または",
         browse: "ファイルを選択",
@@ -812,6 +954,36 @@ export const ja: TranslationDictionary = {
           "以下のMarkdown要約を編集できます。変更内容は「全文」タブのAI出力に反映されます。",
         reviewPlaceholder:
           "患者様やアシスタント向けに、整形した内容を入力してください。",
+        tabs: {
+          quickTake: "要約",
+          fullText: "全文",
+          original: "原本",
+          review: "レビュー",
+        },
+        validation: {
+          addMarkdownBeforeSave: "保存する前にMarkdown内容を追加してください。",
+          addMarkdownBeforeReview:
+            "確認済みにする前にMarkdown内容を追加してください。",
+        },
+        status: {
+          saving: "保存中…",
+          notReviewed: "未確認",
+          reviewedByCareTeam: " · ケアチーム確認済み",
+        },
+        processing: {
+          completed: "完了",
+          failed: "失敗",
+          canceled: "キャンセル",
+          manualReview: "手動確認",
+          queued: "待機中",
+          steps: {
+            contentIngestion: "コンテンツ取り込み...",
+            geminiExtraction: "Gemini抽出...",
+            structuredExtraction: "構造化抽出...",
+            entityPersistence: "エンティティ保存...",
+            processing: "処理中...",
+          },
+        },
         markAsReviewed: "確認済みにする",
         reviewOptionalLabel: "任意",
         notReviewedYet: "未確認",
@@ -896,7 +1068,7 @@ export const ja: TranslationDictionary = {
         queueAttempts: "処理の試行状況とエラーログです。",
         noJobs: "処理履歴はありません。",
         queued: "キューに追加済み",
-        status: "ステータス",
+        statusLabel: "ステータス",
         attempts: "試行回数",
         completed: "完了",
         error: "エラー",
