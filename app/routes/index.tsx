@@ -123,7 +123,7 @@ export default function LandingRoute() {
               </FadeIn>
               <motion.h1
                 {...fadeInUp({ delay: 0.2 })}
-                className="mb-6 font-bold text-5xl leading-tight tracking-tight sm:text-6xl lg:text-7xl"
+                className="mb-6 font-bold text-4xl leading-tight tracking-tight sm:text-5xl lg:text-6xl"
               >
                 {hero.title}
                 <br />
