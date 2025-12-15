@@ -282,6 +282,8 @@ Creates or resets the default admin account.
 pnpm db:create-admin
 # or with custom values
 pnpm db:create-admin --email=admin@polaris.health --password=NewPassword123
+# target a remote env (requires authenticated Wrangler):
+pnpm db:create-admin --env production --email=admin@polaris.health --password=NewPassword123 --name="Polaris Admin" --id=admin_ops
 ```
 
 **Purpose:** Sets up an admin user in the local database for testing and development.
@@ -291,6 +293,9 @@ pnpm db:create-admin --email=admin@polaris.health --password=NewPassword123
 - `--password` - Admin password (plain text, will be hashed)
 - `--name` - Admin display name
 - `--id` - Admin user ID
+- `--binding` - D1 binding name (defaults to `DB`)
+- `--env` - Wrangler environment for remote execution (omit to run `--local`)
+- `--profile` / `--config` - Wrangler profile or config file path
 
 **Default values** are loaded from `app/lib/auth/admin-defaults.json`.
 

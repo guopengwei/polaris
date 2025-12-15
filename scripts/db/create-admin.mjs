@@ -42,6 +42,9 @@ function usage() {
 Usage:
   pnpm db:create-admin [--email=user@example.com] [--password=secret]
                        [--name="Polaris Admin"] [--id=admin_user_default]
+                       [--accountId=admin_account_credential]
+                       [--binding=DB] [--env=production] [--profile=prod-profile]
+                       [--config=wrangler.jsonc]
 
 Options default to values from app/lib/auth/admin-defaults.json. You can also
 override via environment variables ADMIN_EMAIL, ADMIN_PASSWORD, ADMIN_NAME, and ADMIN_USER_ID.`);
@@ -79,6 +82,10 @@ async function main() {
     args.accountId ??
     process.env.ADMIN_ACCOUNT_ROW_ID ??
     "admin_account_credential";
+  const binding = args.binding ?? "DB";
+  const env = args.env;
+  const profile = args.profile;
+  const config = args.config;
 
   if (!email || !password || !name || !userId) {
     console.error(
@@ -167,10 +174,24 @@ ON CONFLICT(id) DO UPDATE SET
 COMMIT;
 `;
 
+  const wranglerArgs = ["d1", "execute", binding];
+  if (env) {
+    wranglerArgs.push("--env", env);
+  } else {
+    wranglerArgs.push("--local");
+  }
+  wranglerArgs.push("--command", sql);
+  if (profile) {
+    wranglerArgs.push("--profile", profile);
+  }
+  if (config) {
+    wranglerArgs.push("--config", config);
+  }
+
   try {
     const { stdout, stderr } = await execFileAsync(
       "wrangler",
-      ["d1", "execute", "DB", "--local", "--command", sql],
+      wranglerArgs,
       {
         cwd: projectRoot,
         maxBuffer: 10 * 1024 * 1024,
