@@ -5,6 +5,7 @@ import { motion, type HTMLMotionProps } from "framer-motion";
 import { Children, forwardRef } from "react";
 import type * as React from "react";
 
+import { useTranslations } from "~/lib/i18n/context";
 import { cn } from "~/lib/utils";
 import { buttonVariants } from "~/components/ui/button";
 import { tapScale } from "~/lib/motion/patterns";
@@ -33,6 +34,7 @@ const AnimatedButton = forwardRef<HTMLButtonElement, AnimatedButtonProps>(
     },
     ref
   ) => {
+    const { common } = useTranslations();
     if (import.meta.env.DEV && asChild) {
       const childCount = Children.count(children);
       if (childCount !== 1) {
@@ -73,7 +75,9 @@ const AnimatedButton = forwardRef<HTMLButtonElement, AnimatedButtonProps>(
         {loading && (
           <>
             <Loader2 className="animate-spin" aria-hidden="true" />
-            <span className="sr-only">Loading...</span>
+            <span className="sr-only">
+              {common.status.loadingIndicator ?? "Loading..."}
+            </span>
           </>
         )}
         {children}

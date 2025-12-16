@@ -1,4 +1,5 @@
 import { useCallback, useEffect } from "react";
+import { useTranslations } from "~/lib/i18n/context";
 
 interface KeyboardShortcut {
   key: string;
@@ -66,64 +67,6 @@ export function useKeyboardShortcuts({
   }, [handleKeyDown]);
 }
 
-// Predefined common shortcuts
-export const commonShortcuts = {
-  // Navigation
-  goToDashboard: {
-    key: "g",
-    shiftKey: true,
-    description: "Go to Dashboard",
-  },
-  goToDocuments: {
-    key: "d",
-    shiftKey: true,
-    description: "Go to Documents",
-  },
-  goToMessages: {
-    key: "m",
-    shiftKey: true,
-    description: "Go to Messages",
-  },
-  goToSettings: {
-    key: ",",
-    description: "Go to Settings",
-  },
-
-  // Actions
-  search: {
-    key: "k",
-    ctrlKey: true,
-    metaKey: true,
-    description: "Search",
-  },
-  newDocument: {
-    key: "n",
-    shiftKey: true,
-    description: "New Document",
-  },
-  refresh: {
-    key: "r",
-    ctrlKey: true,
-    metaKey: true,
-    description: "Refresh",
-  },
-
-  // Interface
-  toggleTheme: {
-    key: "t",
-    shiftKey: true,
-    description: "Toggle Theme",
-  },
-  showHelp: {
-    key: "?",
-    description: "Show Help",
-  },
-  escape: {
-    key: "Escape",
-    description: "Escape/Cancel",
-  },
-} as const;
-
 // Hook for application-wide shortcuts
 export function useAppShortcuts({
   onNavigate,
@@ -138,37 +81,54 @@ export function useAppShortcuts({
   onToggleTheme?: () => void;
   onShowHelp?: () => void;
 }) {
+  const { common } = useTranslations();
+  const d = common.shortcuts.descriptions;
   const shortcuts: KeyboardShortcut[] = [
     {
-      ...commonShortcuts.goToDashboard,
+      key: "g",
+      shiftKey: true,
+      description: d.goToDashboard,
       action: () => onNavigate?.("/dashboard"),
     },
     {
-      ...commonShortcuts.goToDocuments,
+      key: "d",
+      shiftKey: true,
+      description: d.goToDocuments,
       action: () => onNavigate?.("/dashboard/documents"),
     },
     {
-      ...commonShortcuts.goToMessages,
+      key: "m",
+      shiftKey: true,
+      description: d.goToMessages,
       action: () => onNavigate?.("/dashboard/messages"),
     },
     {
-      ...commonShortcuts.goToSettings,
+      key: ",",
+      description: d.goToSettings,
       action: () => onNavigate?.("/dashboard/settings"),
     },
     {
-      ...commonShortcuts.search,
+      key: "k",
+      ctrlKey: true,
+      metaKey: true,
+      description: d.search,
       action: onSearch || (() => {}),
     },
     {
-      ...commonShortcuts.newDocument,
+      key: "n",
+      shiftKey: true,
+      description: d.newDocument,
       action: onNewDocument || (() => {}),
     },
     {
-      ...commonShortcuts.toggleTheme,
+      key: "t",
+      shiftKey: true,
+      description: d.toggleTheme,
       action: onToggleTheme || (() => {}),
     },
     {
-      ...commonShortcuts.showHelp,
+      key: "?",
+      description: d.showHelp,
       action: onShowHelp || (() => {}),
     },
   ];
@@ -189,23 +149,25 @@ export function useFormShortcuts({
   onCancel?: () => void;
   onReset?: () => void;
 }) {
+  const { common } = useTranslations();
+  const d = common.shortcuts.descriptions;
   const shortcuts: KeyboardShortcut[] = [
     {
       key: "Enter",
       ctrlKey: true,
       action: onSubmit || (() => {}),
-      description: "Submit form",
+      description: d.formSubmit,
     },
     {
       key: "Escape",
       action: onCancel || (() => {}),
-      description: "Cancel",
+      description: d.formCancel,
     },
     {
       key: "r",
       altKey: true,
       action: onReset || (() => {}),
-      description: "Reset form",
+      description: d.formReset,
     },
   ];
 
@@ -228,36 +190,38 @@ export function useTableShortcuts({
   onSelectRow?: () => void;
   onOpenRow?: () => void;
 }) {
+  const { common } = useTranslations();
+  const d = common.shortcuts.descriptions.table;
   const shortcuts: KeyboardShortcut[] = [
     {
       key: "ArrowDown",
       action: onNextRow || (() => {}),
-      description: "Next row",
+      description: d.next,
     },
     {
       key: "ArrowUp",
       action: onPreviousRow || (() => {}),
-      description: "Previous row",
+      description: d.previous,
     },
     {
       key: "Home",
       action: onFirstRow || (() => {}),
-      description: "First row",
+      description: d.first,
     },
     {
       key: "End",
       action: onLastRow || (() => {}),
-      description: "Last row",
+      description: d.last,
     },
     {
       key: " ",
       action: onSelectRow || (() => {}),
-      description: "Select row",
+      description: d.select,
     },
     {
       key: "Enter",
       action: onOpenRow || (() => {}),
-      description: "Open row",
+      description: d.open,
     },
   ];
 

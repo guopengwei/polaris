@@ -2,7 +2,6 @@ import { formatDistanceToNowStrict, parseISO } from "date-fns";
 import { useEffect, useState } from "react";
 import type { LoaderFunctionArgs } from "react-router";
 import { data, Link, useFetcher, useLoaderData, useParams } from "react-router";
-
 import { Badge } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "~/components/ui/card";
@@ -14,6 +13,7 @@ import {
   SheetTitle,
 } from "~/components/ui/sheet";
 import { Textarea } from "~/components/ui/textarea";
+import { useTranslations } from "~/lib/i18n/context";
 import { logWorkspaceView } from "~/lib/services/audit-log.server";
 import type { PatientDocumentSummary } from "~/lib/services/patient-dashboard.server";
 import { canManageSupportPatient } from "~/lib/services/support-patient-access.server";
@@ -70,6 +70,9 @@ function DocumentsTab({
   documents: PatientDocumentSummary[];
   canManage: boolean;
 }) {
+  const translations = useTranslations();
+  const t = translations.supportWorkspace.documents;
+  const previewMessages = translations.supportWorkspace.documentsPreview;
   const [selected, setSelected] = useState<PatientDocumentSummary | null>(null);
   const params = useParams();
   const patientId = params.patientId ?? null;
@@ -99,13 +102,11 @@ function DocumentsTab({
     <>
       <Card>
         <CardHeader>
-          <CardTitle className="text-lg">Document library</CardTitle>
+          <CardTitle className="text-lg">{t.title}</CardTitle>
         </CardHeader>
         <CardContent className="space-y-3 text-sm">
           {documents.length === 0 ? (
-            <p className="text-muted-foreground">
-              No documents available. Encourage the patient to upload records.
-            </p>
+            <p className="text-muted-foreground">{t.empty}</p>
           ) : (
             documents.map((doc) => (
               <button
@@ -116,11 +117,11 @@ function DocumentsTab({
               >
                 <div className="flex items-center justify-between gap-3">
                   <div>
-                    <p className="font-medium">
-                      {doc.title ?? "Untitled document"}
-                    </p>
+                    <p className="font-medium">{doc.title ?? t.untitled}</p>
                     <div className="mt-1 flex flex-wrap gap-2 text-muted-foreground text-xs">
-                      <span>{doc.documentType ?? "Uncategorized"}</span>
+                      <span>
+                        {doc.documentType ?? t.metadata.uncategorized}
+                      </span>
                       <span>•</span>
                       <span>{formatRelative(doc.uploadedAt)}</span>
                     </div>
@@ -136,7 +137,7 @@ function DocumentsTab({
             to="/dashboard/documents"
             className="text-primary text-sm underline underline-offset-4"
           >
-            Go to full document workspace
+            {t.goToWorkspace}
           </Link>
         </CardContent>
       </Card>
@@ -155,6 +156,8 @@ function DocumentsTab({
             detailFetcher.load(previewPath);
           }
         }}
+        t={t}
+        previewMessages={previewMessages}
       />
     </>
   );
@@ -169,6 +172,8 @@ function DocumentPreviewSheet({
   isLoading,
   resourcePath,
   onRefresh,
+  t,
+  previewMessages,
 }: {
   document: PatientDocumentSummary | null;
   open: boolean;
@@ -178,10 +183,15 @@ function DocumentPreviewSheet({
   isLoading: boolean;
   resourcePath: string | null;
   onRefresh: () => void;
+  t: ReturnType<typeof useTranslations>["supportWorkspace"]["documents"];
+  previewMessages: ReturnType<
+    typeof useTranslations
+  >["supportWorkspace"]["documentsPreview"];
 }) {
   const actionFetcher = useFetcher<{
     status: "success" | "error";
     message?: string;
+    code?: string;
   }>();
   const annotations = detail?.annotations ?? [];
   const insight = detail?.insight;
@@ -212,10 +222,14 @@ function DocumentPreviewSheet({
         {document ? (
           <>
             <SheetHeader className="border-border/60 border-b pb-4">
-              <SheetTitle>{document.title ?? "Untitled document"}</SheetTitle>
+              <SheetTitle>{document.title ?? t.untitled}</SheetTitle>
               <SheetDescription>
-                Uploaded {formatRelative(document.uploadedAt)} ·{" "}
-                {document.documentType ?? "Uncategorized"}
+                {t.header.uploadedTemplate
+                  .replace("{relative}", formatRelative(document.uploadedAt))
+                  .replace(
+                    "{type}",
+                    document.documentType ?? t.metadata.uncategorized,
+                  )}
               </SheetDescription>
               <div className="flex gap-2">
                 <Badge variant="outline" className="uppercase">
@@ -229,40 +243,46 @@ function DocumentPreviewSheet({
               <div className="flex-1 space-y-4 overflow-y-auto p-4 text-sm">
                 <div className="rounded-lg border border-border/60 p-3">
                   <p className="font-semibold text-muted-foreground text-xs uppercase">
-                    Metadata
+                    {t.metadata.title}
                   </p>
                   <div className="mt-2 grid gap-2 text-sm sm:grid-cols-2">
                     <MetadataRow
-                      label="Type"
-                      value={document.documentType ?? "Uncategorized"}
+                      label={t.metadata.type}
+                      value={document.documentType ?? t.metadata.uncategorized}
                     />
-                    <MetadataRow label="Source" value={document.sourceType} />
-                    <MetadataRow label="Priority" value={document.priority} />
                     <MetadataRow
-                      label="Uploaded"
+                      label={t.metadata.source}
+                      value={document.sourceType}
+                    />
+                    <MetadataRow
+                      label={t.metadata.priority}
+                      value={document.priority}
+                    />
+                    <MetadataRow
+                      label={t.metadata.uploaded}
                       value={formatRelative(document.uploadedAt)}
                     />
                   </div>
                 </div>
                 {isLoading && !detail ? (
                   <div className="rounded-lg border border-border/60 p-3 text-muted-foreground">
-                    Loading document insights…
+                    {t.loading}
                   </div>
                 ) : null}
                 {detail && insight ? (
                   <div className="rounded-lg border border-border/60 p-3">
                     <div className="flex items-center justify-between">
                       <p className="font-semibold text-muted-foreground text-xs uppercase">
-                        AI summary
+                        {t.summary.title}
                       </p>
                       {insight.reviewedAt ? (
                         <Badge variant="secondary" className="text-xs">
-                          Approved
+                          {t.summary.approved}
                         </Badge>
                       ) : null}
                     </div>
                     <p className="mt-2 text-sm">
-                      {insight.summary ?? "Summary pending."}
+                      {insight.summary ?? t.summary.pending}
                     </p>
                     {insight.highlights.length > 0 ? (
                       <ul className="mt-3 list-disc space-y-1 pl-4 text-sm">
@@ -294,20 +314,23 @@ function DocumentPreviewSheet({
                             disabled={actionFetcher.state !== "idle"}
                           >
                             {actionFetcher.state !== "idle"
-                              ? "Approving..."
-                              : "Approve AI extraction"}
+                              ? t.summary.approving
+                              : t.summary.approve}
                           </Button>
                         </actionFetcher.Form>
                         <p className="mt-2 text-muted-foreground text-xs">
-                          Review and approve the AI-generated summary and
-                          highlights before they're finalized.
+                          {t.summary.helper}
                         </p>
                       </div>
                     ) : null}
                     {insight.reviewedAt && insight.reviewedBy ? (
                       <p className="mt-2 text-muted-foreground text-xs">
-                        Reviewed {formatRelative(insight.reviewedAt)} by support
-                        team
+                        {t.summary.reviewedTemplate
+                          .replace(
+                            "{relative}",
+                            formatRelative(insight.reviewedAt),
+                          )
+                          .replace("{team}", t.summary.reviewedByTeam)}
                       </p>
                     ) : null}
                   </div>
@@ -315,37 +338,40 @@ function DocumentPreviewSheet({
                 {detail && latestJob ? (
                   <div className="rounded-lg border border-border/60 p-3">
                     <p className="font-semibold text-muted-foreground text-xs uppercase">
-                      Processing status
+                      {t.processing.title}
                     </p>
                     <div className="mt-2 grid gap-2 text-sm sm:grid-cols-2">
                       <MetadataRow
-                        label="Job status"
+                        label={t.processing.jobStatus}
                         value={latestJob.status}
                       />
                       <MetadataRow
-                        label="Stage"
-                        value={latestJob.currentStage ?? "queued"}
+                        label={t.processing.stage}
+                        value={latestJob.currentStage ?? t.processing.queued}
                       />
                       <MetadataRow
-                        label="Queued"
+                        label={t.processing.queuedAt}
                         value={
                           latestJob.queuedAt
                             ? formatRelative(latestJob.queuedAt)
-                            : "—"
+                            : t.common.notAvailable
                         }
                       />
                       <MetadataRow
-                        label="Completed"
+                        label={t.processing.completedAt}
                         value={
                           latestJob.completedAt
                             ? formatRelative(latestJob.completedAt)
-                            : "Processing"
+                            : t.processing.inProgress
                         }
                       />
                     </div>
                     {latestJob.lastError ? (
                       <p className="mt-2 text-destructive text-xs">
-                        Last error: {latestJob.lastError}
+                        {t.processing.lastError.replace(
+                          "{error}",
+                          latestJob.lastError,
+                        )}
                       </p>
                     ) : null}
                   </div>
@@ -353,7 +379,7 @@ function DocumentPreviewSheet({
                 {detail ? (
                   <div className="rounded-lg border border-border/60 p-3">
                     <p className="font-semibold text-muted-foreground text-xs uppercase">
-                      Internal notes
+                      {t.notes.title}
                     </p>
                     {canManage && resourcePath ? (
                       <actionFetcher.Form
@@ -364,7 +390,7 @@ function DocumentPreviewSheet({
                         <input type="hidden" name="_intent" value="add-note" />
                         <Textarea
                           name="body"
-                          placeholder="Add internal note…"
+                          placeholder={t.notes.placeholder}
                           rows={3}
                           value={noteDraft}
                           onChange={(event) =>
@@ -379,14 +405,14 @@ function DocumentPreviewSheet({
                             noteDraft.trim().length === 0
                           }
                         >
-                          Save note
+                          {t.notes.save}
                         </Button>
                       </actionFetcher.Form>
                     ) : null}
                     <div className="mt-3 space-y-3">
                       {annotations.length === 0 ? (
                         <p className="text-muted-foreground text-sm">
-                          No notes yet.
+                          {t.notes.empty}
                         </p>
                       ) : (
                         annotations.map((annotation) => (
@@ -397,8 +423,11 @@ function DocumentPreviewSheet({
                             <p className="text-sm">{annotation.body}</p>
                             <p className="mt-1 text-muted-foreground text-xs">
                               {annotation.authorId
-                                ? `Author: ${annotation.authorId}`
-                                : "Support team"}{" "}
+                                ? t.notes.authorTemplate.replace(
+                                    "{author}",
+                                    annotation.authorId,
+                                  )
+                                : t.notes.supportAuthor}{" "}
                               · {formatRelative(annotation.createdAt)}
                             </p>
                           </div>
@@ -409,7 +438,7 @@ function DocumentPreviewSheet({
                 ) : null}
               </div>
               <div className="border-border/60 border-t bg-muted/10 p-4">
-                {actionFetcher.data?.message ? (
+                {actionFetcher.data?.code || actionFetcher.data?.message ? (
                   <p
                     className={`mb-2 text-xs ${
                       actionFetcher.data.status === "success"
@@ -417,13 +446,17 @@ function DocumentPreviewSheet({
                         : "text-destructive"
                     }`}
                   >
-                    {actionFetcher.data.message}
+                    {translateActionMessage(
+                      actionFetcher.data.code,
+                      actionFetcher.data.message,
+                      previewMessages,
+                    )}
                   </p>
                 ) : null}
                 <div className="flex flex-wrap gap-2">
                   <Button asChild>
                     <Link to={`/dashboard/documents/${document.id}`}>
-                      Open full details
+                      {t.footer.openDetails}
                     </Link>
                   </Button>
                   {canManage && resourcePath ? (
@@ -440,7 +473,7 @@ function DocumentPreviewSheet({
                           variant="secondary"
                           disabled={actionFetcher.state !== "idle"}
                         >
-                          Mark ready
+                          {t.footer.markReady}
                         </Button>
                       </actionFetcher.Form>
                       <actionFetcher.Form method="post" action={resourcePath}>
@@ -459,7 +492,7 @@ function DocumentPreviewSheet({
                           variant="outline"
                           disabled={actionFetcher.state !== "idle"}
                         >
-                          Flag follow-up
+                          {t.footer.flagFollowUp}
                         </Button>
                       </actionFetcher.Form>
                     </>
@@ -467,8 +500,7 @@ function DocumentPreviewSheet({
                 </div>
                 {!canManage ? (
                   <p className="mt-2 text-muted-foreground text-xs">
-                    You can inspect this document, but only editors can approve
-                    AI extractions or update metadata.
+                    {t.footer.readOnly}
                   </p>
                 ) : null}
               </div>
@@ -496,4 +528,17 @@ function formatRelative(value: string | null | undefined) {
   } catch {
     return "recently";
   }
+}
+
+function translateActionMessage(
+  code: string | undefined,
+  fallback: string | undefined,
+  messages: ReturnType<
+    typeof useTranslations
+  >["supportWorkspace"]["documentsPreview"],
+) {
+  if (!code) return fallback;
+  const success = messages.success as Record<string, string | undefined>;
+  const errors = messages.errors as Record<string, string | undefined>;
+  return success[code] ?? errors[code] ?? fallback;
 }

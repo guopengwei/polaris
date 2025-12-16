@@ -13,6 +13,8 @@ import {
   CREDITS_PER_ANALYSIS,
   getRunsFromCredits,
 } from "~/lib/constants/credits";
+import { useTranslations } from "~/lib/i18n/context";
+import { formatTranslation } from "~/lib/i18n/format";
 import { PurchaseCreditsDialog } from "./PurchaseCreditsDialog";
 
 interface PaymentRequiredPromptProps {
@@ -26,19 +28,37 @@ export function PaymentRequiredPrompt({
   reason,
   freeTrialRemaining = 0,
   creditBalance = 0,
-  serviceName = "this service",
+  serviceName: serviceNameProp,
 }: PaymentRequiredPromptProps) {
+  const {
+    dashboard: {
+      billing: { paymentRequired: t },
+    },
+  } = useTranslations();
+  const serviceName = serviceNameProp ?? t.serviceNameFallback;
   const [purchaseDialogOpen, setPurchaseDialogOpen] = useState(false);
 
   const title =
-    reason === "free_trial_expired" ? "Free Trial Expired" : "Credits Required";
+    reason === "free_trial_expired" ? t.titles.expired : t.titles.insufficient;
 
   const description =
     reason === "free_trial_expired"
-      ? `You've used all your free trial credits. Purchase credits to continue using ${serviceName}.`
-      : `You don't have enough credits to run ${serviceName}. Each analysis costs ${CREDITS_PER_ANALYSIS} credits.`;
+      ? formatTranslation(t.descriptions.expired, { serviceName })
+      : formatTranslation(t.descriptions.insufficient, {
+          serviceName,
+          credits: CREDITS_PER_ANALYSIS,
+        });
 
   const freeTrialRunsRemaining = getRunsFromCredits(freeTrialRemaining);
+  const balanceCopy = formatTranslation(t.balanceLabel, {
+    count: creditBalance,
+  }).replace("{s}", creditBalance !== 1 ? "s" : "");
+  const freeTrialCopy = formatTranslation(t.freeTrialLabel, {
+    runs: freeTrialRunsRemaining,
+    credits: freeTrialRemaining,
+    s_runs: freeTrialRunsRemaining !== 1 ? "s" : "",
+    s_credits: freeTrialRemaining !== 1 ? "s" : "",
+  });
 
   return (
     <>
@@ -57,21 +77,13 @@ export function PaymentRequiredPrompt({
             {creditBalance > 0 && (
               <div className="flex items-center gap-1 text-sm">
                 <CoinsIcon className="h-4 w-4" />
-                <span>
-                  {creditBalance} credit{creditBalance !== 1 ? "s" : ""}{" "}
-                  available
-                </span>
+                <span>{balanceCopy}</span>
               </div>
             )}
             {freeTrialRemaining > 0 && (
               <div className="flex items-center gap-1 text-sm">
                 <GiftIcon className="h-4 w-4" />
-                <span>
-                  {freeTrialRunsRemaining} free run
-                  {freeTrialRunsRemaining !== 1 ? "s" : ""} left (
-                  {freeTrialRemaining} free trial credit
-                  {freeTrialRemaining !== 1 ? "s" : ""})
-                </span>
+                <span>{freeTrialCopy}</span>
               </div>
             )}
           </div>
@@ -83,7 +95,7 @@ export function PaymentRequiredPrompt({
               className="bg-amber-600 hover:bg-amber-700 dark:bg-amber-500 dark:hover:bg-amber-600"
             >
               <SparklesIcon className="mr-2 h-4 w-4" />
-              Purchase Credits
+              {t.actions.purchase}
             </Button>
             <Button
               size="sm"
@@ -91,7 +103,7 @@ export function PaymentRequiredPrompt({
               asChild
               className="border-amber-300 text-amber-800 hover:bg-amber-100 dark:border-amber-700 dark:text-amber-200 dark:hover:bg-amber-900"
             >
-              <Link to="/dashboard/billing">View Billing</Link>
+              <Link to="/dashboard/billing">{t.actions.viewBilling}</Link>
             </Button>
           </div>
         </AlertDescription>
@@ -113,12 +125,18 @@ export function PaymentRequiredBanner({
 }: {
   onPurchase?: () => void;
 }) {
+  const {
+    dashboard: {
+      billing: { paymentRequired: t },
+    },
+  } = useTranslations();
+
   return (
     <div className="flex items-center justify-between rounded-lg border border-amber-200 bg-amber-50 p-3 dark:border-amber-800 dark:bg-amber-950">
       <div className="flex items-center gap-2">
         <CoinsIcon className="h-5 w-5 text-amber-600 dark:text-amber-400" />
         <span className="font-medium text-amber-800 text-sm dark:text-amber-200">
-          Credits required to run analysis
+          {t.banner.title}
         </span>
       </div>
       <Button
@@ -127,7 +145,7 @@ export function PaymentRequiredBanner({
         onClick={onPurchase}
         className="border-amber-300 text-amber-800 hover:bg-amber-100 dark:border-amber-700 dark:text-amber-200 dark:hover:bg-amber-900"
       >
-        Purchase
+        {t.banner.purchase}
       </Button>
     </div>
   );

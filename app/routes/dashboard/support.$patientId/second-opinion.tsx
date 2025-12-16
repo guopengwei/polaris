@@ -25,6 +25,7 @@ import {
 } from "~/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "~/components/ui/tabs";
 import { Textarea } from "~/components/ui/textarea";
+import { useTranslations } from "~/lib/i18n/context";
 import { resolveEffectiveAiLanguageResolution } from "~/lib/i18n/effective-language.server";
 import { recordAiLanguageResolution } from "~/lib/i18n/language-observability.server";
 import {
@@ -59,6 +60,7 @@ type ActionData =
       success: false;
       intent?: string;
       error: string;
+      message?: string;
     };
 
 export async function loader({ request, params }: LoaderFunctionArgs) {
@@ -119,7 +121,7 @@ export async function action({ request, params }: ActionFunctionArgs) {
       return data<ActionData>(
         {
           success: false,
-          error: "Server configuration error. Please try again.",
+          error: "server_config",
         },
         { status: 500 },
       );
@@ -177,7 +179,7 @@ export async function action({ request, params }: ActionFunctionArgs) {
       return data<ActionData>(
         {
           success: false,
-          error: "Server configuration error. Please try again.",
+          error: "server_config",
         },
         { status: 500 },
       );
@@ -219,10 +221,8 @@ export async function action({ request, params }: ActionFunctionArgs) {
     return data<ActionData>(
       {
         success: false,
-        error:
-          error instanceof Error
-            ? error.message
-            : "An unexpected error occurred",
+        error: "unexpected_error",
+        message: error instanceof Error ? error.message : undefined,
       },
       { status: 500 },
     );
@@ -231,16 +231,15 @@ export async function action({ request, params }: ActionFunctionArgs) {
 
 export default function SupportPatientSecondOpinionRoute() {
   const { analyses, jobs, canManage } = useLoaderData<typeof loader>();
+  const translations = useTranslations();
+  const t = translations.supportWorkspace.secondOpinion;
 
   return (
     <div className="space-y-6">
       {!canManage && (
         <Alert>
-          <AlertTitle>View Only Access</AlertTitle>
-          <AlertDescription>
-            You have read-only access to this patient's second opinions. You
-            cannot generate new reports.
-          </AlertDescription>
+          <AlertTitle>{t.viewOnly.title}</AlertTitle>
+          <AlertDescription>{t.viewOnly.description}</AlertDescription>
         </Alert>
       )}
 
@@ -248,12 +247,9 @@ export default function SupportPatientSecondOpinionRoute() {
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <BookOpenCheckIcon className="size-5" />
-            AI Second Opinion
+            {t.cardTitle}
           </CardTitle>
-          <CardDescription>
-            View AI-powered second opinion reports based on patient's guideline
-            analyses.
-          </CardDescription>
+          <CardDescription>{t.cardDescription}</CardDescription>
         </CardHeader>
         <CardContent>
           <SecondOpinionContent
@@ -278,6 +274,8 @@ function SecondOpinionContent({
 }) {
   const fetcher = useFetcher<ActionData>();
   const revalidator = useRevalidator();
+  const translations = useTranslations();
+  const t = translations.supportWorkspace.secondOpinion;
   const [selectedAnalysisId, setSelectedAnalysisId] = useState<string | null>(
     analyses[0]?.id ?? null,
   );
@@ -310,22 +308,22 @@ function SecondOpinionContent({
   useEffect(() => {
     if (fetcher.state === "idle" && fetcher.data) {
       if (fetcher.data.success) {
-        toast.success("Second opinion report generation started");
+        toast.success(t.toasts.started);
         setQuestion("");
         revalidator.revalidate();
       } else {
-        toast.error(fetcher.data.error || "Failed to generate report");
+        const errorCode = fetcher.data.error;
+        const errorMessage =
+          (errorCode && t.errors[errorCode as keyof typeof t.errors]) ||
+          fetcher.data.message ||
+          t.toasts.failed;
+        toast.error(errorMessage);
       }
     }
-  }, [fetcher.state, fetcher.data, revalidator]);
+  }, [fetcher.state, fetcher.data, revalidator, t]);
 
   if (analyses.length === 0) {
-    return (
-      <div className="text-muted-foreground">
-        No guideline analyses found. Please run a guideline analysis first
-        before requesting a second opinion.
-      </div>
-    );
+    return <div className="text-muted-foreground">{t.messages.noAnalyses}</div>;
   }
 
   const handleGenerate = () => {
@@ -380,7 +378,7 @@ function SecondOpinionContent({
             htmlFor="guideline-analysis-select"
             className="mb-2 block font-medium text-sm"
           >
-            Select Guideline Analysis
+            {t.form.analysisLabel}
           </label>
           <select
             id="guideline-analysis-select"
@@ -393,7 +391,7 @@ function SecondOpinionContent({
                 {analysis.guidelineId} -{" "}
                 {analysis.generatedAt
                   ? format(parseISO(analysis.generatedAt), "MMM d, yyyy")
-                  : "N/A"}
+                  : t.form.notAvailable}
               </option>
             ))}
           </select>
@@ -404,13 +402,13 @@ function SecondOpinionContent({
             htmlFor="optional-question-textarea"
             className="mb-2 block font-medium text-sm"
           >
-            Optional Question (optional)
+            {t.form.questionLabel}
           </label>
           <Textarea
             id="optional-question-textarea"
             value={question}
             onChange={(e) => setQuestion(e.target.value)}
-            placeholder="Ask a specific question for the second opinion..."
+            placeholder={t.form.questionPlaceholder}
             className="min-h-24"
             disabled={!canManage}
           />
@@ -421,14 +419,14 @@ function SecondOpinionContent({
             onClick={handleGenerate}
             disabled={!selectedAnalysis || fetcher.state !== "idle"}
           >
-            Generate Second Opinion
+            {t.actions.generate}
           </Button>
         )}
       </div>
 
       {!canManage && (
         <p className="text-muted-foreground text-sm">
-          You need manage permission to generate new second opinion reports.
+          {t.messages.manageRequired}
         </p>
       )}
     </div>
@@ -442,36 +440,42 @@ function SecondOpinionReport({
   report: SecondOpinionPayload;
   analysis: GuidelineAnalysisView;
 }) {
-  const [activeTab, setActiveTab] = useState("summary");
+  const [activeTab, setActiveTab] = useState("overview");
+  const translations = useTranslations();
+  const t = translations.supportWorkspace.secondOpinion;
+  const tabs = translations.dashboard.secondOpinionPage.tabs;
 
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
         <div>
-          <h3 className="font-semibold text-lg">Second Opinion Report</h3>
+          <h3 className="font-semibold text-lg">{t.report.title}</h3>
           <p className="text-muted-foreground text-sm">
-            Based on {analysis.guidelineId} analysis
+            {t.report.subtitleTemplate.replace(
+              "{guideline}",
+              analysis.guidelineId,
+            )}
           </p>
         </div>
-        <Badge>Generated</Badge>
+        <Badge>{t.report.badge}</Badge>
       </div>
 
       <Tabs value={activeTab} onValueChange={setActiveTab}>
         <TabsList className="w-full justify-start overflow-x-auto">
-          <TabsTrigger value="summary">Executive Summary</TabsTrigger>
-          <TabsTrigger value="critical">Critical Issues</TabsTrigger>
-          <TabsTrigger value="diagnostic">Diagnostic Review</TabsTrigger>
-          <TabsTrigger value="treatment">Treatment Options</TabsTrigger>
-          <TabsTrigger value="candid">Candid Assessment</TabsTrigger>
-          <TabsTrigger value="action">Action Plan</TabsTrigger>
+          <TabsTrigger value="overview">{tabs.overview}</TabsTrigger>
+          <TabsTrigger value="critical">{tabs.critical}</TabsTrigger>
+          <TabsTrigger value="diagnosis">{tabs.diagnosis}</TabsTrigger>
+          <TabsTrigger value="treatment">{tabs.treatment}</TabsTrigger>
+          <TabsTrigger value="candid">{tabs.candid}</TabsTrigger>
+          <TabsTrigger value="actions">{tabs.actions}</TabsTrigger>
         </TabsList>
-        <TabsContent value="summary" className="mt-4">
+        <TabsContent value="overview" className="mt-4">
           <ExecutiveSummaryTab report={report} />
         </TabsContent>
         <TabsContent value="critical" className="mt-4">
           <CriticalIssuesTab report={report} />
         </TabsContent>
-        <TabsContent value="diagnostic" className="mt-4">
+        <TabsContent value="diagnosis" className="mt-4">
           <DiagnosticReviewTab report={report} />
         </TabsContent>
         <TabsContent value="treatment" className="mt-4">
@@ -480,7 +484,7 @@ function SecondOpinionReport({
         <TabsContent value="candid" className="mt-4">
           <CandidAssessmentTab report={report} />
         </TabsContent>
-        <TabsContent value="action" className="mt-4">
+        <TabsContent value="actions" className="mt-4">
           <ActionPlanTab report={report} />
         </TabsContent>
       </Tabs>

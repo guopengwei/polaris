@@ -1,3 +1,4 @@
+import { useTranslations } from "~/lib/i18n/context";
 import { cn } from "~/lib/utils";
 
 interface KeyboardShortcut {
@@ -17,6 +18,7 @@ interface ShortcutHelpProps {
 }
 
 export function ShortcutHelp({ shortcuts, className }: ShortcutHelpProps) {
+  const { common } = useTranslations();
   const formatKey = (shortcut: KeyboardShortcut) => {
     const keys = [];
 
@@ -34,7 +36,9 @@ export function ShortcutHelp({ shortcuts, className }: ShortcutHelpProps) {
 
   return (
     <div className={className}>
-      <h3 className="font-semibold mb-3">Keyboard Shortcuts</h3>
+      <h3 className="font-semibold mb-3">
+        {common.shortcuts.heading}
+      </h3>
       <div className="space-y-2">
         {enabledShortcuts.map((shortcut, index) => (
           <div key={index} className="flex justify-between items-center text-sm">

@@ -48,9 +48,9 @@ import {
   SelectValue,
 } from "~/components/ui/select";
 import { Skeleton } from "~/components/ui/skeleton";
+import { useTranslations } from "~/lib/i18n/context";
 import {
   capitalize,
-  composeSelfReportSummary,
   formatSelfReportRecordedDate,
 } from "~/lib/patient-insights/summaries";
 import { logWorkspaceView } from "~/lib/services/audit-log.server";
@@ -89,6 +89,20 @@ type LoaderData = {
   reportsPromise: Promise<PatientSelfReport[]>;
   canManage: boolean;
 };
+
+const SELF_REPORTS_PAGE_COPY = {
+  cardTitle: "Patient Self-Reports",
+  cardDescription: "View patient-reported symptoms, mood, and experiences.",
+  viewOnlyTitle: "View Only Access",
+  viewOnlyDescription:
+    "You have read-only access to this patient's self-reports. You cannot add new entries.",
+  filterLabel: "Category:",
+  filterPlaceholder: "Filter by category",
+  filterAll: "All Categories",
+  countTemplate: "{count} report{s} found",
+  fallbackTitle: "Self Report",
+  severityLabel: "{value} severity",
+} as const;
 
 export async function loader({ request, params }: LoaderFunctionArgs) {
   const patientId = params.patientId;
@@ -189,6 +203,7 @@ export async function action({ request, params }: ActionFunctionArgs) {
 
 export default function SupportPatientSelfReportsRoute() {
   const { reportsPromise, canManage } = useLoaderData<typeof loader>();
+  const tPage = SELF_REPORTS_PAGE_COPY;
 
   return (
     <>
@@ -197,11 +212,9 @@ export default function SupportPatientSelfReportsRoute() {
           <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between sm:gap-6">
             <div className="space-y-2">
               <CardTitle className="flex items-center gap-2 text-xl">
-                <NotebookPenIcon className="size-5" /> Patient Self-Reports
+                <NotebookPenIcon className="size-5" /> {tPage.cardTitle}
               </CardTitle>
-              <CardDescription>
-                View patient-reported symptoms, mood, and experiences.
-              </CardDescription>
+              <CardDescription>{tPage.cardDescription}</CardDescription>
             </div>
             {canManage && <SelfReportEntryDialog />}
           </div>
@@ -209,17 +222,14 @@ export default function SupportPatientSelfReportsRoute() {
         <CardContent className="space-y-4">
           {!canManage && (
             <Alert>
-              <AlertTitle>View Only Access</AlertTitle>
-              <AlertDescription>
-                You have read-only access to this patient's self-reports. You
-                cannot add new entries.
-              </AlertDescription>
+              <AlertTitle>{tPage.viewOnlyTitle}</AlertTitle>
+              <AlertDescription>{tPage.viewOnlyDescription}</AlertDescription>
             </Alert>
           )}
           <Suspense fallback={<SelfReportsSkeleton />}>
             <Await resolve={reportsPromise}>
               {(reports: PatientSelfReport[]) => (
-                <SelfReportsView reports={reports} />
+                <SelfReportsView reports={reports} tPage={tPage} />
               )}
             </Await>
           </Suspense>
@@ -230,7 +240,13 @@ export default function SupportPatientSelfReportsRoute() {
   );
 }
 
-function SelfReportsView({ reports }: { reports: PatientSelfReport[] }) {
+function SelfReportsView({
+  reports,
+  tPage,
+}: {
+  reports: PatientSelfReport[];
+  tPage: typeof SELF_REPORTS_PAGE_COPY;
+}) {
   const filterSelectId = useId();
   const [categoryFilter, setCategoryFilter] = useState<string>("all");
 
@@ -244,11 +260,6 @@ function SelfReportsView({ reports }: { reports: PatientSelfReport[] }) {
     return reports.filter((r) => r.category === categoryFilter);
   }, [categoryFilter, reports]);
 
-  const _summary = useMemo(
-    () => composeSelfReportSummary(filteredReports),
-    [filteredReports],
-  );
-
   if (reports.length === 0) {
     return (
       <div className="text-center text-muted-foreground">
@@ -260,13 +271,13 @@ function SelfReportsView({ reports }: { reports: PatientSelfReport[] }) {
   return (
     <div className="space-y-6">
       <div className="flex items-center gap-3">
-        <Label htmlFor={filterSelectId}>Category:</Label>
+        <Label htmlFor={filterSelectId}>{tPage.filterLabel}</Label>
         <Select value={categoryFilter} onValueChange={setCategoryFilter}>
           <SelectTrigger id={filterSelectId} className="w-[200px]">
-            <SelectValue />
+            <SelectValue placeholder={tPage.filterPlaceholder} />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="all">All Categories</SelectItem>
+            <SelectItem value="all">{tPage.filterAll}</SelectItem>
             {categories.map((cat) => (
               <SelectItem key={cat} value={cat}>
                 {capitalize(cat)}
@@ -278,8 +289,9 @@ function SelfReportsView({ reports }: { reports: PatientSelfReport[] }) {
 
       <div className="space-y-3">
         <p className="text-muted-foreground text-sm">
-          {filteredReports.length} report
-          {filteredReports.length !== 1 ? "s" : ""} found
+          {tPage.countTemplate
+            .replace("{count}", String(filteredReports.length))
+            .replace("{s}", filteredReports.length !== 1 ? "s" : "")}
         </p>
 
         <div className="space-y-3">
@@ -289,7 +301,7 @@ function SelfReportsView({ reports }: { reports: PatientSelfReport[] }) {
                 <div className="flex items-start justify-between gap-2">
                   <div className="flex-1">
                     <CardTitle className="text-base">
-                      {report.symptom || "Self Report"}
+                      {report.symptom || tPage.fallbackTitle}
                     </CardTitle>
                     <CardDescription className="mt-1 flex flex-wrap items-center gap-2 text-xs">
                       <span className="capitalize">{report.category}</span>
@@ -297,7 +309,10 @@ function SelfReportsView({ reports }: { reports: PatientSelfReport[] }) {
                         <>
                           <span>•</span>
                           <span className="capitalize">
-                            {report.severity} severity
+                            {tPage.severityLabel.replace(
+                              "{value}",
+                              report.severity,
+                            )}
                           </span>
                         </>
                       )}
@@ -328,6 +343,9 @@ function SelfReportEntryDialog() {
   const [open, setOpen] = useState(false);
   const fetcher = useFetcher<SelfReportActionResponse>();
   const revalidator = useRevalidator();
+  const { supportWorkspace } = useTranslations();
+  const t = supportWorkspace.selfReports.addReport;
+  const toasts = supportWorkspace.selfReports.toasts;
 
   const [form, fields] = useForm({
     constraint: getZodConstraint(selfReportEntrySchema),
@@ -341,41 +359,45 @@ function SelfReportEntryDialog() {
 
   useEffect(() => {
     if (fetcher.state === "idle" && fetcher.data?.status === "success") {
-      toast.success("Self-report entry added successfully");
+      toast.success(toasts.success);
       setOpen(false);
       revalidator.revalidate();
     }
     if (fetcher.state === "idle" && fetcher.data?.status === "error") {
-      toast.error(fetcher.data.message || "Failed to add self-report");
+      toast.error(fetcher.data.message || toasts.error);
     }
-  }, [fetcher.state, fetcher.data, revalidator]);
+  }, [fetcher.state, fetcher.data, revalidator, toasts]);
 
   return (
     <ResponsiveDialog open={open} onOpenChange={setOpen}>
       <ResponsiveDialogTrigger asChild>
         <Button>
           <PlusIcon className="mr-2 size-4" />
-          Add Report
+          {t.trigger}
         </Button>
       </ResponsiveDialogTrigger>
       <ResponsiveDialogContent>
         <ResponsiveDialogHeader>
-          <ResponsiveDialogTitle>Add Self-Report Entry</ResponsiveDialogTitle>
+          <ResponsiveDialogTitle>{t.title}</ResponsiveDialogTitle>
           <ResponsiveDialogDescription>
-            Record a new self-report entry for this patient.
+            {t.description}
           </ResponsiveDialogDescription>
         </ResponsiveDialogHeader>
         <fetcher.Form method="post" {...getFormProps(form)}>
           <input type="hidden" name="intent" value="self-report:create" />
           <div className="space-y-4">
             <div className="space-y-2">
-              <Label htmlFor={fields.category.id}>Category</Label>
+              <Label htmlFor={fields.category.id}>
+                {t.fieldLabels.category}
+              </Label>
               <Select
                 name={fields.category.name}
                 defaultValue={fields.category.initialValue}
               >
                 <SelectTrigger id={fields.category.id}>
-                  <SelectValue placeholder="Select category" />
+                  <SelectValue
+                    placeholder={t.fieldLabels.categoryPlaceholder}
+                  />
                 </SelectTrigger>
                 <SelectContent>
                   {SELF_REPORT_CATEGORY_PRESETS.map((cat) => (
@@ -391,10 +413,10 @@ function SelfReportEntryDialog() {
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor={fields.symptom.id}>Symptom</Label>
+              <Label htmlFor={fields.symptom.id}>{t.fieldLabels.symptom}</Label>
               <Input
                 {...getInputProps(fields.symptom, { type: "text" })}
-                placeholder="e.g., Mild headache"
+                placeholder={t.fieldLabels.symptomPlaceholder}
               />
               <ErrorList
                 id={fields.symptom.errorId}
@@ -402,10 +424,10 @@ function SelfReportEntryDialog() {
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor={fields.notes.id}>Notes (optional)</Label>
+              <Label htmlFor={fields.notes.id}>{t.fieldLabels.notes}</Label>
               <Input
                 {...getInputProps(fields.notes, { type: "text" })}
-                placeholder="Additional details"
+                placeholder={t.fieldLabels.notesPlaceholder}
               />
               <ErrorList
                 id={fields.notes.errorId}
@@ -413,13 +435,17 @@ function SelfReportEntryDialog() {
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor={fields.severity.id}>Severity</Label>
+              <Label htmlFor={fields.severity.id}>
+                {t.fieldLabels.severity}
+              </Label>
               <Select
                 name={fields.severity.name}
                 defaultValue={fields.severity.initialValue}
               >
                 <SelectTrigger id={fields.severity.id}>
-                  <SelectValue placeholder="Select severity" />
+                  <SelectValue
+                    placeholder={t.fieldLabels.severityPlaceholder}
+                  />
                 </SelectTrigger>
                 <SelectContent>
                   {SELF_REPORT_SEVERITY_OPTIONS.map((severity) => (
@@ -435,7 +461,9 @@ function SelfReportEntryDialog() {
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor={fields.recordedAt.id}>Recorded Date</Label>
+              <Label htmlFor={fields.recordedAt.id}>
+                {t.fieldLabels.recordedAt}
+              </Label>
               <Input {...getInputProps(fields.recordedAt, { type: "date" })} />
               <ErrorList
                 id={fields.recordedAt.errorId}
@@ -446,13 +474,13 @@ function SelfReportEntryDialog() {
           <ResponsiveDialogFooter className="mt-6">
             <ResponsiveDialogClose asChild>
               <Button type="button" variant="outline">
-                Cancel
+                {t.actions.cancel}
               </Button>
             </ResponsiveDialogClose>
             <LoadingButton
               type="submit"
-              buttonText="Add Report"
-              loadingText="Adding..."
+              buttonText={t.actions.submit}
+              loadingText={t.actions.submitting}
               isPending={fetcher.state !== "idle"}
             />
           </ResponsiveDialogFooter>

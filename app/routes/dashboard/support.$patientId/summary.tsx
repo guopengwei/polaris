@@ -6,6 +6,7 @@ import { Streamdown } from "streamdown";
 import { Button } from "~/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "~/components/ui/card";
 import { isCaregiverRole } from "~/lib/constants/roles";
+import { useTranslations } from "~/lib/i18n/context";
 import { normalizeSecondOpinionReport } from "~/lib/second-opinion/report";
 import { logWorkspaceView } from "~/lib/services/audit-log.server";
 import {
@@ -17,6 +18,10 @@ import { requireSupportWorkspaceUser } from "~/lib/services/support-workspace-ac
 type LoaderData = {
   summary: SupportPatientSummary;
 };
+
+type SummaryTranslations = ReturnType<
+  typeof useTranslations
+>["supportWorkspace"]["summary"];
 
 export async function loader({ request, params }: LoaderFunctionArgs) {
   const patientId = params.patientId;
@@ -48,6 +53,9 @@ export default function SupportPatientSummaryRoute() {
 }
 
 function SummaryTab({ summary }: { summary: SupportPatientSummary }) {
+  const { supportWorkspace } = useTranslations();
+  const t = supportWorkspace.summary;
+  const messagesT = supportWorkspace.messages;
   const {
     patient,
     guidelineSummary,
@@ -60,7 +68,7 @@ function SummaryTab({ summary }: { summary: SupportPatientSummary }) {
   const supportBase = `/dashboard/support/${patient.id}`;
   const secondOpinionDescription = secondOpinionSummary?.report
     ? extractSecondOpinionSummary(secondOpinionSummary.report)
-    : "No second opinion report has been produced for this patient.";
+    : t.insights.secondOpinion.empty;
 
   return (
     <div className="space-y-6">
@@ -68,26 +76,35 @@ function SummaryTab({ summary }: { summary: SupportPatientSummary }) {
         <CardHeader className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <p className="text-muted-foreground text-xs uppercase">
-              Patient overview
+              {t.overview.label}
             </p>
             <h2 className="font-semibold text-2xl">
               {patient.preferredName ?? patient.name}
             </h2>
             {patient.diagnosis ? (
               <p className="text-muted-foreground text-sm">
-                Primary diagnosis: {patient.diagnosis}
+                {t.overview.diagnosisLabel.replace(
+                  "{diagnosis}",
+                  patient.diagnosis,
+                )}
               </p>
             ) : null}
           </div>
           <div className="flex flex-wrap gap-2">
             <Button asChild size="sm" variant="secondary">
-              <Link to={`${supportBase}/documents`}>Documents</Link>
+              <Link to={`${supportBase}/documents`}>
+                {t.overview.buttons.documents}
+              </Link>
             </Button>
             <Button asChild size="sm" variant="secondary">
-              <Link to={`${supportBase}/tasks`}>Tasks</Link>
+              <Link to={`${supportBase}/tasks`}>
+                {t.overview.buttons.tasks}
+              </Link>
             </Button>
             <Button asChild size="sm" variant="secondary">
-              <Link to={`${supportBase}/messages`}>Messages</Link>
+              <Link to={`${supportBase}/messages`}>
+                {t.overview.buttons.messages}
+              </Link>
             </Button>
           </div>
         </CardHeader>
@@ -95,41 +112,39 @@ function SummaryTab({ summary }: { summary: SupportPatientSummary }) {
 
       <div className="grid gap-4 md:grid-cols-2">
         <InsightCard
-          title="Guideline insights"
-          description={
-            guidelineSummary?.summary ??
-            "No guideline analysis has been generated yet for this patient."
-          }
+          title={t.insights.guideline.title}
+          description={guidelineSummary?.summary ?? t.insights.guideline.empty}
           timestamp={guidelineSummary?.generatedAt}
-          ctaLabel="View guidelines"
+          ctaLabel={t.insights.guideline.cta}
           ctaHref={`${supportBase}/guidelines`}
+          t={t}
         />
         <InsightCard
-          title="Second opinion"
+          title={t.insights.secondOpinion.title}
           description={secondOpinionDescription}
           timestamp={secondOpinionSummary?.generatedAt}
-          ctaLabel="Review report"
+          ctaLabel={t.insights.secondOpinion.cta}
           ctaHref={`${supportBase}/second-opinion`}
+          t={t}
         />
       </div>
 
       <div className="grid gap-4 lg:grid-cols-2">
         <Card>
           <CardHeader>
-            <CardTitle className="text-lg">Recent documents</CardTitle>
+            <CardTitle className="text-lg">{t.documents.title}</CardTitle>
           </CardHeader>
           <CardContent className="space-y-3 text-sm">
             {recentDocuments.length === 0 ? (
-              <p className="text-muted-foreground">
-                No documents uploaded yet.
-              </p>
+              <p className="text-muted-foreground">{t.documents.empty}</p>
             ) : (
               recentDocuments.map((doc) => (
                 <div key={doc.id} className="flex flex-col">
                   <span className="font-medium">{doc.title}</span>
                   <span className="text-muted-foreground text-xs">
-                    {doc.status.replace("_", " ")} •{" "}
-                    {formatRelative(doc.uploadedAt)}
+                    {t.documents.metaTemplate
+                      .replace("{status}", formatReadable(doc.status))
+                      .replace("{relative}", formatRelative(doc.uploadedAt, t))}
                   </span>
                 </div>
               ))
@@ -138,17 +153,17 @@ function SummaryTab({ summary }: { summary: SupportPatientSummary }) {
               to={`${supportBase}/documents`}
               className="text-primary text-xs underline underline-offset-4"
             >
-              View all documents
+              {t.documents.viewAll}
             </Link>
           </CardContent>
         </Card>
         <Card>
           <CardHeader>
-            <CardTitle className="text-lg">Open tasks</CardTitle>
+            <CardTitle className="text-lg">{t.tasks.title}</CardTitle>
           </CardHeader>
           <CardContent className="space-y-3 text-sm">
             {openTasks.length === 0 ? (
-              <p className="text-muted-foreground">No open support tasks.</p>
+              <p className="text-muted-foreground">{t.tasks.empty}</p>
             ) : (
               openTasks.map((task) => (
                 <div
@@ -159,12 +174,15 @@ function SummaryTab({ summary }: { summary: SupportPatientSummary }) {
                     <span className="font-medium">{task.title}</span>
                     <span className="text-muted-foreground text-xs">
                       {task.dueDate
-                        ? `Due ${formatRelative(task.dueDate)}`
-                        : "No due date"}
+                        ? t.tasks.dueTemplate.replace(
+                            "{relative}",
+                            formatRelative(task.dueDate, t),
+                          )
+                        : t.tasks.noDueDate}
                     </span>
                   </div>
                   <span className="text-muted-foreground text-xs uppercase">
-                    {task.priority}
+                    {formatReadable(task.priority)}
                   </span>
                 </div>
               ))
@@ -173,12 +191,12 @@ function SummaryTab({ summary }: { summary: SupportPatientSummary }) {
               to={`${supportBase}/tasks`}
               className="text-primary text-xs underline underline-offset-4"
             >
-              Review all tasks
+              {t.tasks.viewAll}
             </Link>
           </CardContent>
           <div className="border-border/60 border-t p-4">
             <Button asChild size="sm" variant="secondary">
-              <Link to={`${supportBase}/messages`}>Open messages</Link>
+              <Link to={`${supportBase}/messages`}>{t.tasks.openMessages}</Link>
             </Button>
           </div>
         </Card>
@@ -186,18 +204,20 @@ function SummaryTab({ summary }: { summary: SupportPatientSummary }) {
 
       <Card>
         <CardHeader>
-          <CardTitle className="text-lg">Messages</CardTitle>
+          <CardTitle className="text-lg">{t.messages.title}</CardTitle>
         </CardHeader>
         <CardContent className="space-y-3 text-sm">
           {unreadMessages > 0 ? (
             <p>
-              {unreadMessages} unread message{unreadMessages === 1 ? "" : "s"}{" "}
-              awaiting your response.
+              {t.messages.unreadTemplate
+                .replace("{count}", unreadMessages.toString())
+                .replace(
+                  "{suffix}",
+                  unreadMessages === 1 ? "" : t.messages.unreadSuffixPlural,
+                )}
             </p>
           ) : (
-            <p className="text-muted-foreground">
-              All caught up—no unread messages.
-            </p>
+            <p className="text-muted-foreground">{t.messages.caughtUp}</p>
           )}
           {recentMessages.length > 0 ? (
             recentMessages.slice(0, 3).map((message) => (
@@ -206,19 +226,21 @@ function SummaryTab({ summary }: { summary: SupportPatientSummary }) {
                 className="border-t pt-2 first:border-t-0 first:pt-0"
               >
                 <p className="font-medium">
-                  {message.senderRole === "patient" ? "Patient" : "You"}
+                  {message.senderRole === "patient"
+                    ? messagesT.senderLabels.patient
+                    : messagesT.senderLabels.you}
                 </p>
                 <p className="line-clamp-2 text-muted-foreground text-sm">
                   {message.content}
                 </p>
                 <p className="text-muted-foreground text-xs">
-                  {formatRelative(message.createdAt)}
+                  {formatRelative(message.createdAt, t)}
                 </p>
               </div>
             ))
           ) : (
             <p className="text-muted-foreground text-xs">
-              No conversations yet. Start a thread from the Messages tab.
+              {t.messages.recentEmpty}
             </p>
           )}
         </CardContent>
@@ -233,12 +255,14 @@ function InsightCard({
   timestamp,
   ctaHref,
   ctaLabel,
+  t,
 }: {
   title: string;
   description: string;
   timestamp: string | null | undefined;
   ctaHref: string;
   ctaLabel: string;
+  t: SummaryTranslations;
 }) {
   return (
     <Card>
@@ -251,7 +275,12 @@ function InsightCard({
         </div>
         <div className="flex items-center justify-between text-muted-foreground text-xs">
           <span>
-            {timestamp ? `Updated ${formatRelative(timestamp)}` : "No activity"}
+            {timestamp
+              ? t.insightCard.updatedTemplate.replace(
+                  "{relative}",
+                  formatRelative(timestamp, t),
+                )
+              : t.insightCard.noActivity}
           </span>
           <Link
             to={ctaHref}
@@ -265,13 +294,23 @@ function InsightCard({
   );
 }
 
-function formatRelative(value: string | null | undefined) {
-  if (!value) return "unknown";
+function formatRelative(
+  value: string | null | undefined,
+  t: SummaryTranslations,
+) {
+  if (!value) return t.relativeFallbacks.unknown;
   try {
     return formatDistanceToNowStrict(parseISO(value), { addSuffix: true });
   } catch {
-    return "recently";
+    return t.relativeFallbacks.recently;
   }
+}
+
+function formatReadable(value: string) {
+  return value
+    .split("_")
+    .map((segment) => segment.charAt(0).toUpperCase() + segment.slice(1))
+    .join(" ");
 }
 
 function extractSecondOpinionSummary(raw: string): string {

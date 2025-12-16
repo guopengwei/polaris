@@ -21,6 +21,8 @@ export const ja: TranslationDictionaryOverride = {
       search: "検索",
       filter: "フィルター",
       export: "エクスポート",
+      remove: "削除",
+      more: "その他",
       close: "閉じる",
       confirm: "確認",
       submit: "送信",
@@ -84,6 +86,37 @@ export const ja: TranslationDictionaryOverride = {
       noResultsFound: "結果が見つかりません",
       invalidRequest: "無効なリクエストです",
     },
+    shortcuts: {
+      heading: "キーボードショートカット",
+      descriptions: {
+        goToDashboard: "ダッシュボードへ移動",
+        goToDocuments: "ドキュメントへ移動",
+        goToMessages: "メッセージへ移動",
+        goToSettings: "設定へ移動",
+        search: "検索",
+        newDocument: "新しいドキュメント",
+        toggleTheme: "テーマ切り替え",
+        showHelp: "ヘルプを表示",
+        formSubmit: "フォーム送信",
+        formCancel: "キャンセル",
+        formReset: "フォームをリセット",
+        table: {
+          next: "次の行",
+          previous: "前の行",
+          first: "先頭行",
+          last: "最終行",
+          select: "行を選択",
+          open: "行を開く",
+        },
+      },
+    },
+    pagination: {
+      previous: "前へ",
+      next: "次へ",
+      goToPrevious: "前のページへ",
+      goToNext: "次のページへ",
+      morePages: "他のページ",
+    },
     form: {
       name: "名前",
       email: "メール",
@@ -142,6 +175,13 @@ export const ja: TranslationDictionaryOverride = {
           healthSummaries: "健康状態の要約",
           biomarkerInsights: "検査値の傾向分析",
         },
+      },
+      ui: {
+        quickPrompts: "クイックプロンプト",
+        thinking: "考え中...",
+        thoughtShort: "数秒考えました",
+        thoughtDuration: "{seconds} 秒考えました",
+        send: "メッセージを送信",
       },
     },
   },
@@ -402,6 +442,22 @@ export const ja: TranslationDictionaryOverride = {
       signUp: "サインアップ",
     },
     resendVerification: {
+      title: "確認メールの再送信",
+      description: "メールアドレスを入力して、新しい確認リンクを受け取ります。",
+      emailLabel: "メールアドレス",
+      emailPlaceholder: "email@example.com",
+      submit: "確認メールを送信",
+      submitting: "送信中...",
+      tipsTitle: "メールが届きませんか？",
+      tips: [
+        "迷惑メール（Spam）フォルダをご確認ください",
+        "入力したメールアドレスが正しいかご確認ください",
+        "数分待ってからもう一度ご確認ください",
+      ],
+      alreadyVerified: "すでに確認済みですか？",
+      signInCta: "ログイン",
+      success:
+        "確認メールを送信しました。受信トレイと迷惑メールをご確認ください。",
       invalidEmail: "有効なメールアドレスを入力してください",
       failedToSend: "確認メールの送信に失敗しました。もう一度お試しください。",
     },
@@ -633,6 +689,168 @@ export const ja: TranslationDictionaryOverride = {
     },
   },
   supportWorkspace: {
+    queue: {
+      metaTitle: "サポートワークスペース",
+      subtitle: {
+        caughtUp: "すべて対応済みです。",
+        trackingTemplate: "注意が必要な患者様を{count}人追跡しています。",
+      },
+      welcomeTemplate: "おかえりなさい、{name}さん",
+      welcomeFallbackName: "サポートチーム",
+      stats: {
+        patientsInView: {
+          label: "表示中の患者様",
+          help: "フィルターに一致",
+        },
+        highPriority: {
+          label: "高優先度",
+          help: "高/重大アラート",
+        },
+        unreadMessages: {
+          label: "未読メッセージ",
+          help: "返信待ちのスレッド",
+        },
+        pendingInvites: {
+          label: "保留中の招待",
+          help: "フォローが必要なアクセス変更",
+        },
+      },
+      controls: {
+        title: "キューの操作",
+        description: "フィルターを調整し、患者様を検索し、表示を更新します。",
+        searchPlaceholder: "患者様を検索",
+        searchAriaLabel: "患者様を検索",
+        searchButton: "検索",
+        sortAriaLabel: "キューを並び替え",
+        sortPlaceholder: "キューを並び替え",
+        sortOptions: {
+          attention: "標準の順序",
+          severity: "重症度が高い順",
+          unread: "未読が多い順",
+          name: "名前 A–Z",
+        },
+        refresh: "キューを更新",
+        refreshing: "更新中...",
+        configureAlerts: "アラートを設定",
+      },
+      filters: {
+        labels: {
+          all: "すべて",
+          unread: "未読",
+          high: "高優先度",
+          "pending-invite": "保留中の招待",
+        },
+        descriptions: {
+          all: "現在、注意サインが開いているすべての患者様。",
+          unread: "サポートメッセージに未読がある患者様。",
+          high: "重症度が高い/重大なアラートのみ表示します。",
+          "pending-invite":
+            "未承諾の招待、またはフォローが必要なアクセス変更。",
+        },
+      },
+      empty: {
+        title: "注意が必要な患者様はいません",
+        description:
+          "新しいメッセージ、タスク、ドキュメントが届くと自動的にここに表示されます。",
+      },
+      pagination: {
+        template: "ページ {page}/{totalPages} · {total} {unit}",
+        unitSingular: "患者様",
+        unitPlural: "患者様",
+        previous: "前へ",
+        next: "次へ",
+      },
+      patientCard: {
+        needsAttention: "要対応",
+        counts: {
+          messages: "メッセージ",
+          tasks: "タスク",
+          documents: "ドキュメント",
+        },
+        openWorkspace: "ワークスペースを開く",
+        openWorkspaceAria: "{name}さんのワークスペースを開く",
+      },
+      attentionSummary: {
+        unread_message: {
+          label: "未読メッセージ",
+          singular: "未読メッセージ 1件",
+          pluralTemplate: "未読メッセージ {count}件",
+        },
+        overdue_todo: {
+          label: "期限切れタスク",
+          singular: "期限切れタスク 1件",
+          pluralTemplate: "期限切れタスク {count}件",
+        },
+        due_soon_todo: {
+          label: "まもなく期限のタスク",
+          singular: "まもなく期限のタスク 1件",
+          pluralTemplate: "まもなく期限のタスク {count}件",
+        },
+        new_document: {
+          label: "新しいドキュメント",
+          singular: "新しいドキュメント 1件",
+          pluralTemplate: "新しいドキュメント {count}件",
+        },
+        manual_review: {
+          label: "手動レビュー",
+        },
+        pending_invite: {
+          label: "保留中の招待",
+        },
+        guideline_alert: {
+          label: "ガイドラインアラート",
+        },
+        compliance_audit: {
+          label: "コンプライアンス監査",
+        },
+      },
+      attentionReasons: {
+        unread_message: "未読メッセージ",
+        overdue_todo: "期限切れタスク",
+        due_soon_todo: "まもなく期限のタスク",
+        new_document: "新しいドキュメント",
+        manual_review: "手動レビュー",
+        pending_invite: "保留中の招待",
+        guideline_alert: "ガイドラインアラート",
+        compliance_audit: "コンプライアンス監査",
+      },
+    },
+    layout: {
+      metaTitle: "患者ワークスペース",
+      backToPatients: "患者一覧へ戻る",
+      overviewDescription:
+        "この患者様の概要と、共同作業のためのワークスペースです。",
+      fallbackPatientName: "患者様",
+      idLabelTemplate: "ID · {id}",
+      preferredNameLabel: "表示名",
+      preferredNameFallback: "未設定",
+      signedInAsLabel: "ログイン中",
+      signedInAsFallback: "サポートチーム",
+      primaryDiagnosisLabel: "主診断",
+      primaryDiagnosisFallback: "未登録",
+      contextPrompt: "追加の背景情報が必要ですか？",
+      manageCaregivers: "サポーターを管理",
+      shortcuts: {
+        title: "ワークスペースのショートカット",
+        description: "よく使うタブやツールにすぐ移動できます。",
+      },
+      tabs: {
+        summary: "サマリー",
+        documents: "ドキュメント",
+        messages: "メッセージ",
+        tasks: "タスク",
+        access: "アクセス",
+        marketplace: "マーケットプレイス",
+        guidelines: "ガイドライン",
+        trials: "治験",
+        biomarkers: "バイオマーカー",
+        timeline: "タイムライン",
+        assistant: "アシスタント",
+        "self-reports": "体調メモ",
+        "deep-search": "ディープサーチ",
+        "second-opinion": "セカンドオピニオン",
+      },
+    },
     assistant: {
       bannerTitle: "AIアシスタントとの会話（閲覧専用）",
       bannerDescription:
@@ -661,6 +879,13 @@ export const ja: TranslationDictionaryOverride = {
       statusLabels: {
         read: "既読",
         sent: "送信済み",
+      },
+      errors: {
+        "patient-id-required": "患者IDが必要です。",
+        "invalid-request": "無効なリクエストです",
+        "content-required": "メッセージは空にできません",
+        "send-failed": "メッセージの送信に失敗しました",
+        "invalid-action": "無効な操作です",
       },
       selectThreadPrompt: "会話を選択してメッセージを表示",
       quickRepliesLabel: "定型文:",
@@ -695,6 +920,478 @@ export const ja: TranslationDictionaryOverride = {
       },
       threadStartedTemplate: "開始: {distance}",
       noConversationSelected: "会話を選択してメッセージを表示",
+    },
+    guidelines: {
+      viewOnlyTitle: "閲覧専用アクセス",
+      viewOnlyDescription:
+        "この患者様のガイドラインは閲覧専用です。新しい分析の実行やガイドラインの選択はできません。",
+      cardTitle: "NCCN ガイドライン分析",
+      cardDescription:
+        "NCCNの臨床実践ガイドラインに基づく患者様の分析を表示します。",
+      noReport: "包括的レポートのデータはありません。",
+    },
+    timeline: {
+      cardTitle: "患者様の健康タイムライン",
+      cardDescription: "健康イベントやマイルストーンを時系列で確認します。",
+      viewOnly: {
+        title: "閲覧専用アクセス",
+        description:
+          "この患者様のタイムラインは閲覧専用です。イベントの追加・編集はできません。",
+      },
+      filters: {
+        eventTypeLabel: "イベント種別",
+        viewLabel: "表示",
+      },
+      empty: "この患者様のタイムラインイベントは見つかりませんでした。",
+    },
+    biomarkers: {
+      cardTitle: "患者様のバイオマーカー",
+      cardDescription:
+        "検査結果やバイオマーカーの推移を追跡し、モニタリングします。",
+      viewOnlyTitle: "閲覧専用アクセス",
+      viewOnlyDescription:
+        "この患者様のバイオマーカーは閲覧専用です。新しい測定値の追加はできません。",
+      empty: "この患者様のバイオマーカー記録は見つかりませんでした。",
+      recentReadings: "最近の測定",
+      trends: "推移",
+      metrics: {
+        trackedSingular: "追跡中の項目",
+        trackedPlural: "追跡中の項目",
+        flaggedSingular: "範囲外の値",
+        flaggedPlural: "範囲外の値",
+      },
+      table: {
+        empty: "利用できる測定値がありません。",
+        headers: {
+          biomarker: "バイオマーカー",
+          value: "値",
+          referenceRange: "基準範囲",
+          date: "日付",
+          status: "ステータス",
+        },
+        referenceRangeNa: "N/A",
+      },
+    },
+    selfReports: {
+      addReport: {
+        trigger: "メモを追加",
+        title: "体調メモを追加",
+        description: "この患者様の体調メモを新しく記録します。",
+        fieldLabels: {
+          category: "カテゴリ",
+          categoryPlaceholder: "カテゴリを選択",
+          symptom: "症状",
+          symptomPlaceholder: "例: 軽い頭痛",
+          notes: "メモ（任意）",
+          notesPlaceholder: "追加の詳細",
+          severity: "重症度",
+          severityPlaceholder: "重症度を選択",
+          recordedAt: "記録日",
+        },
+        actions: {
+          cancel: "キャンセル",
+          submit: "追加",
+          submitting: "追加中...",
+        },
+      },
+      toasts: {
+        success: "体調メモを追加しました",
+        error: "体調メモの追加に失敗しました",
+      },
+    },
+    deepSearch: {
+      viewOnly: {
+        title: "閲覧専用アクセス",
+        description:
+          "この患者様のディープサーチは閲覧専用です。新しい検索は実行できません。",
+      },
+      cardTitle: "文献ディープサーチ",
+      cardDescription: "患者様に関連する医学文献を検索します。",
+      actions: {
+        newSearch: "新しい検索",
+      },
+      history: {
+        title: "検索履歴",
+      },
+      newSearch: {
+        heading: "新しい検索を開始",
+      },
+      messages: {
+        manageRequired: "新しい検索を実行するには管理権限が必要です。",
+        empty: "検索結果がありません。新しい検索を開始してください。",
+        selectFromHistory: "履歴から検索を選択して結果を表示します。",
+      },
+      toasts: {
+        started: "ディープサーチを開始しました",
+        failed: "検索の開始に失敗しました",
+        permission: "検索を実行するには管理権限が必要です",
+      },
+      errors: {
+        "query-required": "検索クエリが必要です。",
+        "start-failed": "検索の開始に失敗しました。",
+      },
+      failed: {
+        title: "検索に失敗しました",
+        description: "検索でエラーが発生しました。もう一度お試しください。",
+      },
+    },
+    marketplace: {
+      overview: {
+        title: "データ提供の管理",
+        descriptionTemplate:
+          "{name}さんのキャンペーン招待、同意状況、エクスポート履歴を確認します。",
+        stats: {
+          eligibleCampaigns: "対象キャンペーン",
+          eligibleHint: "コホート条件に基づく",
+          activeConsents: "有効な同意",
+          activeHint: "保留・取り消しは除外",
+          exportsRecorded: "エクスポート記録",
+          exportsHint: "キューと完了を含む",
+        },
+      },
+      matches: {
+        title: "コホート一致候補",
+        description:
+          "一致は夜間に自動更新されます。同意前の会話の参考にしてください。",
+        empty: "コホート一致候補はありません。",
+        headers: {
+          campaign: "キャンペーン",
+          reason: "理由",
+          matched: "一致",
+        },
+        reasonFallback: "コホート条件を満たしています",
+      },
+      campaigns: {
+        title: "キャンペーン招待",
+        description:
+          "同意は患者ダッシュボードで切り替えできます。同意が有効な場合、サポート側でエクスポート更新を実行できます。",
+        empty: "この患者様に発行されたキャンペーンはまだありません。",
+        headers: {
+          campaign: "キャンペーン",
+          organization: "組織",
+          consent: "同意",
+          reward: "報酬",
+          updated: "更新",
+          actions: "操作",
+        },
+        invitePending: "招待処理中",
+        independent: "独立",
+      },
+      exports: {
+        title: "エクスポートログ",
+        description: "匿名化エクスポートと支払い状態を追跡します。",
+        empty: "エクスポートはまだ生成されていません。",
+        headers: {
+          campaign: "キャンペーン",
+          exported: "エクスポート",
+          sections: "セクション",
+          records: "レコード",
+          payment: "支払い",
+          reference: "参照",
+          download: "ダウンロード",
+        },
+        paymentStatus: {
+          pending: "保留",
+          processing: "処理中",
+          paid: "支払い済み",
+          failed: "失敗",
+        },
+        copyReference: "支払い参照をコピー",
+        copied: "コピーしました",
+        download: "ダウンロード",
+        expiresLabel: "有効期限 {datetime}",
+        linkExpired: "リンク期限切れ",
+      },
+      actions: {
+        export: "エクスポートを生成",
+        exporting: "エクスポート中…",
+      },
+      toasts: {
+        exportCreated: "エクスポートを作成しました",
+        exportQueued:
+          "エクスポートをキューに追加しました。完了を下で確認してください。",
+        exportQueuedWithCount:
+          "{count}件をキューに追加しました。完了を下で確認してください。",
+        exportFailed: "データのエクスポートに失敗しました",
+        referenceCopied: "参照をコピーしました",
+        referenceCopyFailed: "参照をコピーできませんでした",
+        clipboardUnavailable: "クリップボードが利用できません",
+      },
+      common: {
+        na: "N/A",
+        notAvailable: "利用不可",
+      },
+    },
+    documentsPreview: {
+      errors: {
+        "missing-context": "ドキュメントのコンテキストが不足しています。",
+        permission: "この操作は編集者のみ可能です。",
+        "note-required": "メモは空にできません。",
+        "note-failed": "メモを追加できませんでした。",
+        "invalid-action": "無効なクイック操作です。",
+        "status-failed": "ドキュメントの状態を更新できませんでした。",
+        "job-required": "ジョブIDが必要です。",
+        "extraction-failed": "抽出の承認に失敗しました。",
+        "unsupported-action": "未対応の操作です。",
+      },
+      success: {
+        "note-added": "メモを追加しました。",
+        "status-ready": "ドキュメントを「準備完了」にしました。",
+        "status-flagged": "ドキュメントを「要フォロー」にしました。",
+        "extraction-approved": "AI抽出を承認しました。",
+      },
+    },
+    documents: {
+      title: "ドキュメントライブラリ",
+      empty:
+        "利用可能なドキュメントがありません。患者様にアップロードを促してください。",
+      goToWorkspace: "ドキュメントワークスペースへ",
+      untitled: "無題のドキュメント",
+      header: {
+        uploadedTemplate: "{relative}にアップロード · {type}",
+      },
+      metadata: {
+        title: "メタデータ",
+        type: "種類",
+        source: "ソース",
+        priority: "優先度",
+        uploaded: "アップロード",
+        uncategorized: "未分類",
+      },
+      loading: "ドキュメントのインサイトを読み込み中…",
+      summary: {
+        title: "AI要約",
+        pending: "要約を準備中です。",
+        approve: "AI抽出を承認",
+        approving: "承認中...",
+        helper:
+          "AIが生成した要約とハイライトを、確定前にレビューして承認してください。",
+        approved: "承認済み",
+        reviewedTemplate: "{team}が{relative}にレビュー",
+        reviewedByTeam: "サポートチーム",
+      },
+      processing: {
+        title: "処理ステータス",
+        jobStatus: "ジョブステータス",
+        stage: "ステージ",
+        queuedAt: "キュー投入",
+        completedAt: "完了",
+        queued: "待機中",
+        inProgress: "処理中",
+        lastError: "最後のエラー: {error}",
+      },
+      notes: {
+        title: "内部メモ",
+        placeholder: "内部メモを追加…",
+        save: "メモを保存",
+        empty: "メモはまだありません。",
+        authorTemplate: "作成者: {author}",
+        supportAuthor: "サポートチーム",
+      },
+      footer: {
+        openDetails: "詳細を開く",
+        markReady: "準備完了にする",
+        flagFollowUp: "要フォローにする",
+        readOnly:
+          "ドキュメントは閲覧できますが、AI抽出の承認やメタデータ更新は編集者のみ可能です。",
+      },
+      common: {
+        notAvailable: "—",
+      },
+    },
+    secondOpinion: {
+      viewOnly: {
+        title: "閲覧専用アクセス",
+        description:
+          "この患者様のセカンドオピニオンは閲覧専用です。新しいレポートは生成できません。",
+      },
+      cardTitle: "AIセカンドオピニオン",
+      cardDescription:
+        "ガイドライン分析に基づくAIセカンドオピニオンレポートを表示します。",
+      toasts: {
+        started: "セカンドオピニオンレポートの生成を開始しました",
+        failed: "レポートの生成に失敗しました",
+      },
+      errors: {
+        server_config: "サーバー設定エラーです。もう一度お試しください。",
+        unexpected_error: "予期しないエラーが発生しました。",
+        unknown_intent: "不明なリクエストです。",
+        missing_guideline: "ガイドライン分析が必要です。",
+        missing_analysis_context: "分析コンテキストが見つかりません。",
+      },
+      messages: {
+        noAnalyses:
+          "ガイドライン分析が見つかりません。先に分析を実行してください。",
+        manageRequired:
+          "新しいセカンドオピニオンを生成するには管理権限が必要です。",
+      },
+      form: {
+        analysisLabel: "ガイドライン分析を選択",
+        notAvailable: "N/A",
+        questionLabel: "質問（任意）",
+        questionPlaceholder: "セカンドオピニオンへの質問を入力...",
+      },
+      actions: {
+        generate: "セカンドオピニオンを生成",
+      },
+      report: {
+        title: "セカンドオピニオンレポート",
+        subtitleTemplate: "{guideline}の分析に基づく",
+        badge: "生成済み",
+      },
+    },
+    access: {
+      permission: {
+        title: "あなたの権限レベル",
+        labels: {
+          admin: "管理者",
+          edit: "管理可能",
+          view: "閲覧のみ",
+          none: "直接アクセスなし",
+        },
+        status: {
+          fullAccess: "フルアクセス",
+          waiting: "招待の承諾待ち",
+        },
+        request: {
+          title: "ドキュメントやタスクを管理したいですか？",
+          description: "権限の引き上げを申請し、患者様に承認してもらいます。",
+          buttons: {
+            default: "管理権限を申請",
+            requesting: "申請中...",
+            sent: "申請済み",
+          },
+          success: "申請を送信しました。患者様に通知され、確認されます。",
+          errorFallback: "申請を送信できませんでした。",
+          errors: {
+            "patient-id-required": "患者IDが必要です。",
+            "only-caregiver": "申請できるのはサポーターのみです。",
+            "request-failed": "申請を送信できませんでした。",
+            "unsupported-action": "未対応の操作です。",
+          },
+        },
+      },
+      caregivers: {
+        title: "サポートチームのアクセス",
+        empty: "現在、この患者様に接続されているサポートメンバーはいません。",
+        pendingName: "保留中のサポーター",
+        pendingEmail: "招待の承諾待ち",
+        acceptedAtTemplate: "{relative}に承諾",
+        invitedAtTemplate: "{relative}に招待",
+      },
+      audit: {
+        title: "最近のアクティビティ",
+        timeframeLabel: "期間",
+        timeframePlaceholder: "期間",
+        filterLabel: "フィルター",
+        filterPlaceholder: "すべてのアクティビティ",
+        timeframes: {
+          all: "全期間",
+          "24h": "過去24時間",
+          "7d": "過去7日",
+          "30d": "過去30日",
+        },
+        filters: {
+          all: "すべてのアクティビティ",
+        },
+        empty: {
+          none: "まだワークスペースのアクティビティは記録されていません。",
+          filtered: "フィルターに一致するアクティビティがありません。",
+        },
+        actorFallback: "システム",
+        resourceIdLabel: "リソースID: {id}",
+        actions: {},
+        resourceTypes: {
+          data_campaign: "データキャンペーン",
+        },
+      },
+      relationshipStatus: {
+        accepted: "有効",
+        pending: "保留",
+        revoked: "取り消し",
+        unknown: "不明",
+      },
+      relativeFallback: "最近",
+    },
+    summary: {
+      overview: {
+        label: "患者様の概要",
+        diagnosisLabel: "主診断: {diagnosis}",
+        buttons: {
+          documents: "ドキュメント",
+          tasks: "タスク",
+          messages: "メッセージ",
+        },
+      },
+      insights: {
+        guideline: {
+          title: "ガイドラインのインサイト",
+          empty: "まだガイドライン分析が生成されていません。",
+          cta: "ガイドラインを見る",
+        },
+        secondOpinion: {
+          title: "セカンドオピニオン",
+          empty: "この患者様のセカンドオピニオンレポートはまだありません。",
+          cta: "レポートを確認",
+        },
+      },
+      documents: {
+        title: "最近のドキュメント",
+        empty: "まだドキュメントはアップロードされていません。",
+        metaTemplate: "{status} • {relative}",
+        viewAll: "すべてのドキュメントを見る",
+      },
+      tasks: {
+        title: "未完了タスク",
+        empty: "未完了のサポートタスクはありません。",
+        dueTemplate: "期限 {relative}",
+        noDueDate: "期限なし",
+        viewAll: "すべてのタスクを確認",
+        openMessages: "メッセージを開く",
+      },
+      messages: {
+        title: "メッセージ",
+        unreadTemplate: "未読メッセージ{count}件があります。",
+        unreadSuffixPlural: "s",
+        caughtUp: "未読メッセージはありません。",
+        recentEmpty:
+          "まだ会話はありません。「メッセージ」タブから開始してください。",
+      },
+      insightCard: {
+        updatedTemplate: "{relative}に更新",
+        noActivity: "アクティビティなし",
+      },
+      relativeFallbacks: {
+        unknown: "不明",
+        recently: "最近",
+      },
+    },
+    trials: {
+      viewOnlyTitle: "閲覧専用アクセス",
+      viewOnlyDescription:
+        "この患者様の治験は閲覧専用です。新しいマッチングは実行できません。",
+      cardTitle: "治験マッチング",
+      toasts: {
+        started: "治験マッチングを開始しました",
+        failed: "マッチングの開始に失敗しました",
+      },
+      status: {
+        running: "マッチング実行中",
+        lastRun: "前回のマッチング",
+        completedTemplate: "{distance}に完了",
+        failed: "前回の実行に失敗しました",
+        processing: "治験を処理中...",
+      },
+      matches: {
+        none: "まだ治験は見つかっていません。",
+        singular: "前回の実行から治験を1件保存しました。",
+        plural: "前回の実行から治験を{count}件保存しました。",
+      },
+      assessment: {
+        label: "評価の深さ",
+        optionTemplate: "上位 {count} 件の治験{s}",
+        description: "最初の{limit}件を深掘りしてレビューします。",
+      },
     },
   },
   dashboard: {
@@ -894,6 +1591,112 @@ export const ja: TranslationDictionaryOverride = {
       invitationPending: "招待保留中",
       reviewInvitation: "招待を確認",
       justNow: "たった今",
+    },
+    billing: {
+      breadcrumb: "請求",
+      pageTitle: "請求とクレジット",
+      pageDescription: "クレジットの管理と取引履歴の確認",
+      balance: {
+        title: "クレジット残高",
+        subtitle: "AI分析の実行にクレジットを使用します",
+        availableLabel: "利用可能なクレジット",
+        readyToUseTemplate: "{count} クレジット利用可能",
+        reservedSuffixTemplate: "（進行中のジョブ用に{count}を予約済み）",
+        freeTrialRunsTemplate: "無料トライアル {runs}回{s} 残り",
+        freeTrialCreditsTemplate:
+          "無料トライアル {credits} クレジット{s} 利用可能",
+        lifetimePurchased: "累計購入",
+        lifetimeUsed: "累計利用",
+        purchaseCta: "クレジットを購入",
+        compactLabel: "{count} クレジット{s}",
+        freeTrialBadge: "無料 {runs}回{s}",
+      },
+      paymentRequired: {
+        titles: {
+          expired: "無料トライアルが終了しました",
+          insufficient: "クレジットが必要です",
+        },
+        descriptions: {
+          expired:
+            "無料トライアルのクレジットを使い切りました。{serviceName}を続けて利用するにはクレジットを購入してください。",
+          insufficient:
+            "{serviceName}を実行するためのクレジットが不足しています。1回の分析には{credits}クレジットが必要です。",
+        },
+        serviceNameFallback: "このサービス",
+        balanceLabel: "利用可能: {count} クレジット{s}",
+        freeTrialLabel:
+          "無料 {runs}回{s_runs} 残り（無料 {credits} クレジット{s_credits}）",
+        actions: {
+          purchase: "クレジットを購入",
+          viewBilling: "請求を表示",
+        },
+        banner: {
+          title: "分析を実行するにはクレジットが必要です",
+          purchase: "購入",
+        },
+      },
+      purchaseDialog: {
+        title: "クレジットを購入",
+        descriptionTemplate:
+          "{creditsPerAnalysis}クレジット = 1分析。1クレジット $" +
+          "{pricePerCredit}（1分析 $" +
+          "{pricePerAnalysis}）。",
+        quickSelectLabel: "クイック選択",
+        popularBadge: "人気",
+        analysisCountTemplate: "{count}件の分析{suffix}",
+        customAmountLabel: "または任意の数量を入力",
+        customAmountPlaceholder: "最小 {minCredits} クレジット",
+        customAmountError: "最小購入は{minCredits}クレジット（1分析）です",
+        summaryLabel: "{count} クレジット",
+        summaryAnalysisTemplate: "＝ {count}件の分析{suffix}",
+        submit: {
+          defaultTemplate: "{credits} クレジットを $" + "{price} で購入",
+          processing: "処理中...",
+        },
+        stripeNote: "Stripeによる安全な決済",
+      },
+      pricing: {
+        title: "料金",
+        description: "AIサービスのシンプルで透明な料金体系",
+        perCredit: "1クレジットあたり",
+        perCreditHelperTemplate:
+          "{creditsPerAnalysis}クレジット = 1分析（1分析 $" +
+          "{pricePerAnalysis}）",
+        bullets: {
+          cached: "キャッシュ結果の閲覧は常に無料",
+          refund: "分析が失敗した場合は全額返金",
+          neverExpire: "クレジットの有効期限なし",
+        },
+        purchaseCta: "クレジットを購入",
+      },
+      transactions: {
+        title: "取引履歴",
+        description: "最近のクレジット取引",
+        empty: "取引はまだありません",
+        headers: {
+          date: "日付",
+          type: "種別",
+          service: "サービス",
+          description: "内容",
+          amount: "数量",
+        },
+        badgeLabels: {
+          purchase: "購入",
+          usage: "使用",
+          freeTrial: "無料トライアル",
+          refund: "返金",
+          reservation: "予約",
+          release: "解放",
+        },
+        serviceLabels: {
+          guideline_analysis: "ガイドライン分析",
+          guideline_recommendation: "ガイドライン推奨",
+          second_opinion: "セカンドオピニオン",
+          deep_search: "ディープサーチ",
+          trial_matcher: "治験マッチング",
+          fallback: "{service}",
+        },
+      },
     },
     documents: {
       title: "ドキュメント",
@@ -2655,7 +3458,122 @@ export const ja: TranslationDictionaryOverride = {
           title: "セッション",
           description:
             "必要に応じて、他のブラウザやデバイス上のログインセッションをすべてサインアウトできます。下には最近のセッションの一部が表示されます（すべてではない場合があります）。アカウントが侵害された可能性がある場合は、パスワードも更新してください。",
+          errorLoading: "セッションの読み込み中にエラーが発生しました。",
+          refresh: "更新",
+          empty: "セッションが見つかりません。",
+          toastSuccess: "他のセッションからサインアウトしました。",
+          toastError: "予期しないエラーが発生しました。",
+          revoke: {
+            trigger: "他のセッションからサインアウト",
+            title: "よろしいですか？",
+            description:
+              "他のセッションからサインアウトしますか？現在のセッション以外のすべてからサインアウトされます。",
+            cancel: "キャンセル",
+            confirm: "サインアウト",
+            confirming: "サインアウト中...",
+          },
+          labels: {
+            currentDevice: "現在のデバイス",
+            ipAddress: "IPアドレス: {address}",
+            unknownIp: "不明",
+            lastActive: "最終アクティブ: {timestamp}",
+          },
         },
+      },
+    },
+    support: {
+      taskBoard: {
+        addTask: "タスクを追加",
+        addTaskDisabled: "新しいタスクを追加できるのは管理者のみです。",
+        adding: "追加中...",
+        add: "追加",
+        addPlaceholder: "{column}に追加",
+        viewDetails: "詳細を見る",
+        moveUp: "上へ移動",
+        moveDown: "下へ移動",
+        toPreviousColumn: "前の列へ",
+        toNextColumn: "次の列へ",
+        dragHandleDescription: "ドラッグハンドル",
+        caregiver: "サポーター",
+        unassigned: "未割り当て",
+        noDueDate: "期限なし",
+        due: "{date}まで",
+        empty: {
+          manage: "タスクはまだありません。追加して作業を見える化しましょう。",
+          view: "このレーンにタスクはありません。",
+        },
+        reorderAriaLabel: "タスク「{title}」を並べ替え",
+        normal: "通常",
+        priority: {
+          low: "低",
+          normal: "通常",
+          high: "高",
+          urgent: "緊急",
+        },
+        keyboardInstructions: {
+          grab: "ドラッグハンドルにフォーカスし、Enter または Space でタスクを掴みます。矢印キーで移動し、Escape でキャンセルします。",
+          grabbed:
+            "タスクを掴みました。矢印キーで列内/列間を移動し、Enter で確定、Escape でキャンセルします。",
+        },
+        form: {
+          title: "タスク詳細",
+          currentlyIn: "現在の列: {column}",
+          titleLabel: "タイトル",
+          priorityLabel: "優先度",
+          dueDateLabel: "期限",
+          descriptionLabel: "説明",
+          selectPriorityPlaceholder: "優先度を選択",
+          saveChanges: "変更を保存",
+          saving: "保存中…",
+          saveDueDate: "期限を保存",
+          savingDueDate: "保存中…",
+          clearDueDate: "期限をクリア",
+          descriptionPlaceholder:
+            "このタスクの背景や次のステップを追加してください。",
+        },
+        lanes: {
+          tasks: "タスク",
+          todo: "To Do",
+          inProgress: "進行中",
+          review: "レビュー",
+          done: "完了",
+          notSet: "未設定",
+        },
+        summary: {
+          lane: "レーン",
+          assignee: "担当者",
+          dueDate: "期限",
+          priority: "優先度",
+          notSet: "未設定",
+        },
+        activity: {
+          title: "アクティビティ履歴",
+          loading: "アクティビティを読み込み中...",
+          empty: "まだアクティビティはありません。",
+        },
+        assignSelf: "自分に割り当て",
+        clearAssignee: "担当者を解除",
+        readOnly: {
+          titleLabel: "タイトル",
+          descriptionLabel: "説明",
+          noDetails: "追加の詳細はまだありません。",
+          notice:
+            "このタスクは閲覧できますが、編集できるのは管理権限のあるサポーターのみです。",
+        },
+        errors: {
+          "patient-id-required": "患者IDが必要です。",
+          "permission-denied": "タスクを管理する権限がありません。",
+          "title-required": "タスクのタイトルが必要です。",
+          "invalid-column": "無効な列です。",
+          "invalid-due-date": "無効な期限です。",
+          "invalid-assignment": "無効な担当者の変更です。",
+          "task-id-required": "タスクIDが必要です。",
+          "invalid-description": "無効な説明です。",
+          "invalid-priority": "無効な優先度です。",
+          "no-changes": "変更がありません。",
+          "unsupported-action": "未対応の操作です。",
+        },
+        relativeFallback: "まもなく",
       },
     },
   },

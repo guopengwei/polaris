@@ -21,6 +21,8 @@ export const id: TranslationDictionaryOverride = {
       search: "Cari",
       filter: "Filter",
       export: "Ekspor",
+      remove: "Hapus",
+      more: "Lainnya",
       close: "Tutup",
       confirm: "Konfirmasi",
       submit: "Kirim",
@@ -84,6 +86,37 @@ export const id: TranslationDictionaryOverride = {
       noResultsFound: "Tidak ada hasil",
       invalidRequest: "Permintaan tidak valid",
     },
+    shortcuts: {
+      heading: "Pintasan Keyboard",
+      descriptions: {
+        goToDashboard: "Buka Dasbor",
+        goToDocuments: "Buka Dokumen",
+        goToMessages: "Buka Pesan",
+        goToSettings: "Buka Pengaturan",
+        search: "Cari",
+        newDocument: "Dokumen baru",
+        toggleTheme: "Ganti tema",
+        showHelp: "Tampilkan bantuan",
+        formSubmit: "Kirim formulir",
+        formCancel: "Batal",
+        formReset: "Reset formulir",
+        table: {
+          next: "Baris berikutnya",
+          previous: "Baris sebelumnya",
+          first: "Baris pertama",
+          last: "Baris terakhir",
+          select: "Pilih baris",
+          open: "Buka baris",
+        },
+      },
+    },
+    pagination: {
+      previous: "Sebelumnya",
+      next: "Berikutnya",
+      goToPrevious: "Ke halaman sebelumnya",
+      goToNext: "Ke halaman berikutnya",
+      morePages: "Halaman lainnya",
+    },
     form: {
       name: "Nama",
       email: "Email",
@@ -141,6 +174,20 @@ export const id: TranslationDictionaryOverride = {
           healthSummaries: "Ringkasan kesehatan",
           biomarkerInsights: "Wawasan biomarker",
         },
+      },
+      summaryCard: {
+        title: "Ringkasan asisten",
+        online: "Online",
+        idle: "Tidak aktif",
+        updated: "Diperbarui {relative}",
+        updatedFallback: "Baru saja diperbarui",
+      },
+      ui: {
+        quickPrompts: "Instruksi cepat",
+        thinking: "Berpikir...",
+        thoughtShort: "Berpikir beberapa detik",
+        thoughtDuration: "Berpikir selama {seconds} detik",
+        send: "Kirim pesan",
       },
     },
   },
@@ -403,6 +450,23 @@ export const id: TranslationDictionaryOverride = {
       signUp: "Daftar",
     },
     resendVerification: {
+      title: "Kirim Ulang Email Verifikasi",
+      description:
+        "Masukkan email Anda untuk menerima tautan verifikasi yang baru.",
+      emailLabel: "Alamat email",
+      emailPlaceholder: "email@example.com",
+      submit: "Kirim email verifikasi",
+      submitting: "Mengirim...",
+      tipsTitle: "Belum menerima email?",
+      tips: [
+        "Periksa folder spam atau sampah",
+        "Pastikan email yang dimasukkan sudah benar",
+        "Tunggu beberapa menit hingga email terkirim",
+      ],
+      alreadyVerified: "Sudah terverifikasi?",
+      signInCta: "Masuk",
+      success:
+        "Email verifikasi terkirim! Periksa kotak masuk dan folder spam Anda.",
       invalidEmail: "Masukkan alamat email yang valid",
       failedToSend: "Gagal mengirim email verifikasi. Silakan coba lagi.",
     },
@@ -635,6 +699,169 @@ export const id: TranslationDictionaryOverride = {
     },
   },
   supportWorkspace: {
+    queue: {
+      metaTitle: "Ruang Kerja Dukungan",
+      subtitle: {
+        caughtUp: "Semua sudah terkendali.",
+        trackingTemplate: "Memantau {count} pasien yang perlu perhatian.",
+      },
+      welcomeTemplate: "Selamat datang kembali, {name}",
+      welcomeFallbackName: "Tim Dukungan",
+      stats: {
+        patientsInView: {
+          label: "Pasien ditampilkan",
+          help: "Sesuai dengan filter Anda",
+        },
+        highPriority: {
+          label: "Prioritas tinggi",
+          help: "Peringatan tinggi atau kritis",
+        },
+        unreadMessages: {
+          label: "Pesan belum dibaca",
+          help: "Percakapan yang menunggu respons Anda",
+        },
+        pendingInvites: {
+          label: "Undangan tertunda",
+          help: "Perubahan akses untuk ditindaklanjuti",
+        },
+      },
+      controls: {
+        title: "Kontrol antrean",
+        description:
+          "Sesuaikan filter, cari pasien, dan segarkan tampilan Anda.",
+        searchPlaceholder: "Cari pasien",
+        searchAriaLabel: "Cari pasien",
+        searchButton: "Cari",
+        sortAriaLabel: "Urutkan antrean",
+        sortPlaceholder: "Urutkan antrean",
+        sortOptions: {
+          attention: "Urutan default",
+          severity: "Tingkat keparahan tertinggi",
+          unread: "Paling banyak belum dibaca",
+          name: "Nama A–Z",
+        },
+        refresh: "Segarkan antrean",
+        refreshing: "Menyegarkan...",
+        configureAlerts: "Atur peringatan",
+      },
+      filters: {
+        labels: {
+          all: "Semua",
+          unread: "Belum dibaca",
+          high: "Prioritas Tinggi",
+          "pending-invite": "Undangan Tertunda",
+        },
+        descriptions: {
+          all: "Semua pasien yang saat ini memiliki sinyal perhatian terbuka.",
+          unread: "Pasien dengan pesan dukungan yang belum dibaca.",
+          high: "Hanya tampilkan peringatan tingkat tinggi/kritis.",
+          "pending-invite":
+            "Undangan yang belum diterima atau perubahan akses untuk ditindaklanjuti.",
+        },
+      },
+      empty: {
+        title: "Tidak ada pasien yang perlu perhatian",
+        description:
+          "Saat ada pesan, tugas, atau dokumen baru, item tersebut akan muncul di sini secara otomatis.",
+      },
+      pagination: {
+        template: "Halaman {page} dari {totalPages} · {total} {unit}",
+        unitSingular: "pasien",
+        unitPlural: "pasien",
+        previous: "Sebelumnya",
+        next: "Berikutnya",
+      },
+      patientCard: {
+        needsAttention: "Perlu perhatian",
+        counts: {
+          messages: "Pesan",
+          tasks: "Tugas",
+          documents: "Dokumen",
+        },
+        openWorkspace: "Buka ruang kerja",
+        openWorkspaceAria: "Buka ruang kerja untuk {name}",
+      },
+      attentionSummary: {
+        unread_message: {
+          label: "Pesan belum dibaca",
+          singular: "1 pesan belum dibaca",
+          pluralTemplate: "{count} pesan belum dibaca",
+        },
+        overdue_todo: {
+          label: "Tugas terlambat",
+          singular: "1 tugas terlambat",
+          pluralTemplate: "{count} tugas terlambat",
+        },
+        due_soon_todo: {
+          label: "Tugas segera jatuh tempo",
+          singular: "1 tugas segera jatuh tempo",
+          pluralTemplate: "{count} tugas segera jatuh tempo",
+        },
+        new_document: {
+          label: "Dokumen baru",
+          singular: "1 dokumen baru",
+          pluralTemplate: "{count} dokumen baru",
+        },
+        manual_review: {
+          label: "Tinjauan manual",
+        },
+        pending_invite: {
+          label: "Undangan tertunda",
+        },
+        guideline_alert: {
+          label: "Peringatan pedoman",
+        },
+        compliance_audit: {
+          label: "Audit kepatuhan",
+        },
+      },
+      attentionReasons: {
+        unread_message: "Pesan belum dibaca",
+        overdue_todo: "Tugas terlambat",
+        due_soon_todo: "Tugas segera jatuh tempo",
+        new_document: "Dokumen baru",
+        manual_review: "Tinjauan manual",
+        pending_invite: "Undangan tertunda",
+        guideline_alert: "Peringatan pedoman",
+        compliance_audit: "Audit kepatuhan",
+      },
+    },
+    layout: {
+      metaTitle: "Ruang Kerja Pasien",
+      backToPatients: "Kembali ke pasien",
+      overviewDescription:
+        "Gambaran ruang kerja dan pusat kolaborasi untuk pasien ini.",
+      fallbackPatientName: "Pasien",
+      idLabelTemplate: "ID · {id}",
+      preferredNameLabel: "Nama pilihan",
+      preferredNameFallback: "Belum diatur",
+      signedInAsLabel: "Masuk sebagai",
+      signedInAsFallback: "Tim Dukungan",
+      primaryDiagnosisLabel: "Diagnosis utama",
+      primaryDiagnosisFallback: "Belum dicatat",
+      contextPrompt: "Butuh konteks tambahan?",
+      manageCaregivers: "Kelola pengasuh",
+      shortcuts: {
+        title: "Pintasan ruang kerja",
+        description: "Langsung menuju tab dan alat yang sering digunakan.",
+      },
+      tabs: {
+        summary: "Ringkasan",
+        documents: "Dokumen",
+        messages: "Pesan",
+        tasks: "Tugas",
+        access: "Akses",
+        marketplace: "Marketplace",
+        guidelines: "Pedoman",
+        trials: "Uji Klinis",
+        biomarkers: "Biomarker",
+        timeline: "Linimasa",
+        assistant: "Asisten",
+        "self-reports": "Laporan Mandiri",
+        "deep-search": "Deep Search",
+        "second-opinion": "Second Opinion",
+      },
+    },
     assistant: {
       bannerTitle: "Percakapan Asisten AI (Baca Saja)",
       bannerDescription:
@@ -664,6 +891,13 @@ export const id: TranslationDictionaryOverride = {
       statusLabels: {
         read: "Dibaca",
         sent: "Terkirim",
+      },
+      errors: {
+        "patient-id-required": "ID pasien wajib diisi.",
+        "invalid-request": "Permintaan tidak valid",
+        "content-required": "Pesan tidak boleh kosong",
+        "send-failed": "Gagal mengirim pesan",
+        "invalid-action": "Aksi tidak valid",
       },
       selectThreadPrompt: "Pilih percakapan untuk melihat pesan",
       quickRepliesLabel: "Balasan Cepat:",
@@ -699,6 +933,482 @@ export const id: TranslationDictionaryOverride = {
       },
       threadStartedTemplate: "Dimulai {distance} lalu",
       noConversationSelected: "Pilih percakapan untuk melihat pesan",
+    },
+    guidelines: {
+      viewOnlyTitle: "Akses Hanya Lihat",
+      viewOnlyDescription:
+        "Anda memiliki akses baca-saja ke pedoman pasien ini. Anda tidak dapat menjalankan analisis baru atau memilih pedoman.",
+      cardTitle: "Analisis Pedoman NCCN",
+      cardDescription:
+        "Lihat analisis pedoman pasien berdasarkan pedoman praktik klinis NCCN.",
+      noReport: "Tidak ada data laporan komprehensif yang tersedia.",
+    },
+    timeline: {
+      cardTitle: "Linimasa Kesehatan Pasien",
+      cardDescription:
+        "Lihat peristiwa kesehatan dan tonggak pasien dari waktu ke waktu.",
+      viewOnly: {
+        title: "Akses Hanya Lihat",
+        description:
+          "Anda memiliki akses baca-saja ke linimasa pasien ini. Anda tidak dapat menambah atau mengubah peristiwa linimasa.",
+      },
+      filters: {
+        eventTypeLabel: "Jenis Peristiwa",
+        viewLabel: "Tampilan",
+      },
+      empty: "Tidak ada peristiwa linimasa untuk pasien ini.",
+    },
+    biomarkers: {
+      cardTitle: "Biomarker Pasien",
+      cardDescription:
+        "Pantau dan lacak hasil lab serta biomarker pasien dari waktu ke waktu.",
+      viewOnlyTitle: "Akses Hanya Lihat",
+      viewOnlyDescription:
+        "Anda memiliki akses baca-saja ke biomarker pasien ini. Anda tidak dapat menambah pembacaan baru.",
+      empty: "Tidak ada pembacaan biomarker untuk pasien ini.",
+      recentReadings: "Pembacaan terbaru",
+      trends: "Tren",
+      metrics: {
+        trackedSingular: "Biomarker terlacak",
+        trackedPlural: "Biomarker terlacak",
+        flaggedSingular: "Nilai ditandai",
+        flaggedPlural: "Nilai ditandai",
+      },
+      table: {
+        empty: "Tidak ada pembacaan tersedia.",
+        headers: {
+          biomarker: "Biomarker",
+          value: "Nilai",
+          referenceRange: "Rentang Referensi",
+          date: "Tanggal",
+          status: "Status",
+        },
+        referenceRangeNa: "N/A",
+      },
+    },
+    selfReports: {
+      addReport: {
+        trigger: "Tambah laporan",
+        title: "Tambah Entri Laporan Mandiri",
+        description: "Catat entri laporan mandiri baru untuk pasien ini.",
+        fieldLabels: {
+          category: "Kategori",
+          categoryPlaceholder: "Pilih kategori",
+          symptom: "Gejala",
+          symptomPlaceholder: "misalnya, Sakit kepala ringan",
+          notes: "Catatan (opsional)",
+          notesPlaceholder: "Detail tambahan",
+          severity: "Tingkat keparahan",
+          severityPlaceholder: "Pilih tingkat keparahan",
+          recordedAt: "Tanggal dicatat",
+        },
+        actions: {
+          cancel: "Batal",
+          submit: "Tambah laporan",
+          submitting: "Menambahkan...",
+        },
+      },
+      toasts: {
+        success: "Entri laporan mandiri berhasil ditambahkan",
+        error: "Gagal menambahkan laporan mandiri",
+      },
+    },
+    deepSearch: {
+      viewOnly: {
+        title: "Akses Hanya Lihat",
+        description:
+          "Anda memiliki akses baca-saja ke deep search pasien ini. Anda tidak dapat menjalankan pencarian baru.",
+      },
+      cardTitle: "Pencarian Literatur Mendalam",
+      cardDescription: "Cari literatur medis untuk insight spesifik pasien.",
+      actions: {
+        newSearch: "Pencarian Baru",
+      },
+      history: {
+        title: "Riwayat Pencarian",
+      },
+      newSearch: {
+        heading: "Mulai Pencarian Baru",
+      },
+      messages: {
+        manageRequired:
+          "Anda perlu izin kelola untuk menjalankan pencarian baru.",
+        empty: "Belum ada pencarian. Mulai pencarian baru untuk memulai.",
+        selectFromHistory: "Pilih pencarian dari riwayat untuk melihat hasil.",
+      },
+      toasts: {
+        started: "Deep search berhasil dimulai",
+        failed: "Gagal memulai pencarian",
+        permission: "Anda perlu izin kelola untuk menjalankan pencarian",
+      },
+      errors: {
+        "query-required": "Kueri wajib diisi.",
+        "start-failed": "Gagal memulai pencarian.",
+      },
+      failed: {
+        title: "Pencarian Gagal",
+        description: "Pencarian mengalami error. Silakan coba lagi.",
+      },
+    },
+    marketplace: {
+      overview: {
+        title: "Pengawasan kontribusi data",
+        descriptionTemplate:
+          "Tinjau undangan kampanye, status persetujuan, dan riwayat ekspor untuk {name}.",
+        stats: {
+          eligibleCampaigns: "Kampanye memenuhi syarat",
+          eligibleHint: "Berdasarkan filter kohort",
+          activeConsents: "Persetujuan aktif",
+          activeHint: "Persetujuan tertunda atau dicabut tidak dihitung",
+          exportsRecorded: "Ekspor tercatat",
+          exportsHint: "Termasuk antrean dan yang sudah selesai",
+        },
+      },
+      matches: {
+        title: "Kecocokan kohort",
+        description:
+          "Otomasi Polaris memperbarui kecocokan setiap malam. Gunakan daftar ini untuk memandu percakapan sebelum memulai ekspor.",
+        empty: "Belum ada kecocokan kohort.",
+        headers: {
+          campaign: "Kampanye",
+          reason: "Alasan",
+          matched: "Cocok",
+        },
+        reasonFallback: "Memenuhi filter kohort",
+      },
+      campaigns: {
+        title: "Undangan kampanye",
+        description:
+          "Ubah persetujuan dari dasbor pasien. Dukungan dapat memicu ekspor ulang saat persetujuan aktif.",
+        empty: "Belum ada kampanye untuk pasien ini.",
+        headers: {
+          campaign: "Kampanye",
+          organization: "Organisasi",
+          consent: "Persetujuan",
+          reward: "Imbalan",
+          updated: "Diperbarui",
+          actions: "Aksi",
+        },
+        invitePending: "Undangan sedang diproses",
+        independent: "Independen",
+      },
+      exports: {
+        title: "Log ekspor",
+        description:
+          "Lacak ekspor anonim dan status pembayaran untuk setiap kampanye.",
+        empty: "Belum ada ekspor yang dihasilkan.",
+        headers: {
+          campaign: "Kampanye",
+          exported: "Diekspor",
+          sections: "Bagian",
+          records: "Rekaman",
+          payment: "Pembayaran",
+          reference: "Referensi",
+          download: "Unduh",
+        },
+        paymentStatus: {
+          pending: "Tertunda",
+          processing: "Diproses",
+          paid: "Dibayar",
+          failed: "Gagal",
+        },
+        copyReference: "Salin referensi payout",
+        copied: "Tersalin",
+        download: "Unduh",
+        expiresLabel: "Kedaluwarsa {datetime}",
+        linkExpired: "Tautan kedaluwarsa",
+      },
+      actions: {
+        export: "Buat ekspor",
+        exporting: "Mengekspor…",
+      },
+      toasts: {
+        exportCreated: "Ekspor dibuat",
+        exportQueued: "Pekerjaan ekspor diantrikan. Pantau di bawah.",
+        exportQueuedWithCount:
+          "{count} rekaman diantrikan untuk pengiriman. Pantau di bawah.",
+        exportFailed: "Gagal mengekspor data",
+        referenceCopied: "Referensi tersalin",
+        referenceCopyFailed: "Tidak dapat menyalin referensi",
+        clipboardUnavailable: "Akses clipboard tidak tersedia",
+      },
+      common: {
+        na: "N/A",
+        notAvailable: "Tidak tersedia",
+      },
+    },
+    documentsPreview: {
+      errors: {
+        "missing-context": "Konteks dokumen tidak tersedia.",
+        permission: "Hanya editor yang dapat melakukan aksi ini.",
+        "note-required": "Catatan tidak boleh kosong.",
+        "note-failed": "Tidak dapat menambahkan catatan.",
+        "invalid-action": "Aksi cepat tidak valid.",
+        "status-failed": "Tidak dapat memperbarui status dokumen.",
+        "job-required": "ID pekerjaan wajib diisi.",
+        "extraction-failed": "Tidak dapat menyetujui ekstraksi.",
+        "unsupported-action": "Aksi tidak didukung.",
+      },
+      success: {
+        "note-added": "Catatan ditambahkan.",
+        "status-ready": "Dokumen ditandai siap.",
+        "status-flagged": "Dokumen ditandai untuk tindak lanjut.",
+        "extraction-approved": "Ekstraksi AI disetujui.",
+      },
+    },
+    documents: {
+      title: "Perpustakaan dokumen",
+      empty: "Tidak ada dokumen. Sarankan pasien untuk mengunggah rekam medis.",
+      goToWorkspace: "Buka ruang kerja dokumen lengkap",
+      untitled: "Dokumen tanpa judul",
+      header: {
+        uploadedTemplate: "Diunggah {relative} · {type}",
+      },
+      metadata: {
+        title: "Metadata",
+        type: "Jenis",
+        source: "Sumber",
+        priority: "Prioritas",
+        uploaded: "Diunggah",
+        uncategorized: "Tidak dikategorikan",
+      },
+      loading: "Memuat insight dokumen…",
+      summary: {
+        title: "Ringkasan AI",
+        pending: "Ringkasan belum tersedia.",
+        approve: "Setujui ekstraksi AI",
+        approving: "Menyetujui...",
+        helper:
+          "Tinjau dan setujui ringkasan serta sorotan yang dibuat AI sebelum difinalisasi.",
+        approved: "Disetujui",
+        reviewedTemplate: "Ditinjau {relative} oleh {team}",
+        reviewedByTeam: "tim dukungan",
+      },
+      processing: {
+        title: "Status pemrosesan",
+        jobStatus: "Status pekerjaan",
+        stage: "Tahap",
+        queuedAt: "Diantrikan",
+        completedAt: "Selesai",
+        queued: "diantrikan",
+        inProgress: "Memproses",
+        lastError: "Error terakhir: {error}",
+      },
+      notes: {
+        title: "Catatan internal",
+        placeholder: "Tambahkan catatan internal…",
+        save: "Simpan catatan",
+        empty: "Belum ada catatan.",
+        authorTemplate: "Penulis: {author}",
+        supportAuthor: "Tim dukungan",
+      },
+      footer: {
+        openDetails: "Buka detail lengkap",
+        markReady: "Tandai siap",
+        flagFollowUp: "Tandai tindak lanjut",
+        readOnly:
+          "Anda dapat melihat dokumen ini, tetapi hanya editor yang dapat menyetujui ekstraksi AI atau memperbarui metadata.",
+      },
+      common: {
+        notAvailable: "—",
+      },
+    },
+    secondOpinion: {
+      viewOnly: {
+        title: "Akses Hanya Lihat",
+        description:
+          "Anda memiliki akses baca-saja ke second opinion pasien ini. Anda tidak dapat membuat laporan baru.",
+      },
+      cardTitle: "AI Second Opinion",
+      cardDescription:
+        "Lihat laporan second opinion berbasis AI berdasarkan analisis pedoman pasien.",
+      toasts: {
+        started: "Pembuatan laporan second opinion dimulai",
+        failed: "Gagal membuat laporan",
+      },
+      errors: {
+        server_config: "Kesalahan konfigurasi server. Silakan coba lagi.",
+        unexpected_error: "Terjadi kesalahan yang tidak terduga.",
+        unknown_intent: "Permintaan tidak dikenal.",
+        missing_guideline: "Analisis pedoman diperlukan.",
+        missing_analysis_context: "Konteks analisis tidak tersedia.",
+      },
+      messages: {
+        noAnalyses:
+          "Tidak ada analisis pedoman. Jalankan analisis pedoman terlebih dahulu sebelum meminta second opinion.",
+        manageRequired:
+          "Anda perlu izin kelola untuk membuat laporan second opinion baru.",
+      },
+      form: {
+        analysisLabel: "Pilih Analisis Pedoman",
+        notAvailable: "N/A",
+        questionLabel: "Pertanyaan (opsional)",
+        questionPlaceholder:
+          "Ajukan pertanyaan spesifik untuk second opinion...",
+      },
+      actions: {
+        generate: "Buat Second Opinion",
+      },
+      report: {
+        title: "Laporan Second Opinion",
+        subtitleTemplate: "Berdasarkan analisis {guideline}",
+        badge: "Dibuat",
+      },
+    },
+    access: {
+      permission: {
+        title: "Tingkat izin Anda",
+        labels: {
+          admin: "Administrator",
+          edit: "Dapat Mengelola",
+          view: "Hanya Lihat",
+          none: "Tidak ada akses langsung",
+        },
+        status: {
+          fullAccess: "Akses penuh",
+          waiting: "Menunggu undangan diterima",
+        },
+        request: {
+          title: "Perlu mengelola dokumen atau tugas?",
+          description:
+            "Minta akses kelola agar pasien dapat menyetujui permintaan Anda.",
+          buttons: {
+            default: "Minta akses kelola",
+            requesting: "Meminta...",
+            sent: "Permintaan terkirim",
+          },
+          success:
+            "Permintaan terkirim. Pasien akan diberi tahu untuk meninjaunya.",
+          errorFallback: "Tidak dapat mengirim permintaan.",
+          errors: {
+            "patient-id-required": "ID pasien wajib diisi.",
+            "only-caregiver": "Hanya pengasuh yang dapat meminta akses kelola.",
+            "request-failed": "Tidak dapat mengirim permintaan.",
+            "unsupported-action": "Aksi tidak didukung.",
+          },
+        },
+      },
+      caregivers: {
+        title: "Akses tim dukungan",
+        empty:
+          "Belum ada anggota tim dukungan yang terhubung dengan pasien ini.",
+        pendingName: "Pengasuh tertunda",
+        pendingEmail: "Menunggu undangan diterima",
+        acceptedAtTemplate: "Diterima {relative}",
+        invitedAtTemplate: "Diundang {relative}",
+      },
+      audit: {
+        title: "Aktivitas terbaru",
+        timeframeLabel: "Rentang waktu",
+        timeframePlaceholder: "Rentang waktu",
+        filterLabel: "Filter",
+        filterPlaceholder: "Semua aktivitas",
+        timeframes: {
+          all: "Semua waktu",
+          "24h": "24 jam terakhir",
+          "7d": "7 hari terakhir",
+          "30d": "30 hari terakhir",
+        },
+        filters: {
+          all: "Semua aktivitas",
+        },
+        empty: {
+          none: "Belum ada aktivitas ruang kerja yang tercatat.",
+          filtered: "Tidak ada aktivitas yang sesuai filter.",
+        },
+        actorFallback: "Sistem",
+        resourceIdLabel: "ID sumber: {id}",
+        actions: {},
+        resourceTypes: {
+          data_campaign: "Kampanye Data",
+        },
+      },
+      relationshipStatus: {
+        accepted: "Aktif",
+        pending: "Tertunda",
+        revoked: "Dicabut",
+        unknown: "Tidak diketahui",
+      },
+      relativeFallback: "baru-baru ini",
+    },
+    summary: {
+      overview: {
+        label: "Ikhtisar pasien",
+        diagnosisLabel: "Diagnosis utama: {diagnosis}",
+        buttons: {
+          documents: "Dokumen",
+          tasks: "Tugas",
+          messages: "Pesan",
+        },
+      },
+      insights: {
+        guideline: {
+          title: "Insight pedoman",
+          empty: "Belum ada analisis pedoman untuk pasien ini.",
+          cta: "Lihat pedoman",
+        },
+        secondOpinion: {
+          title: "Second opinion",
+          empty: "Belum ada laporan second opinion untuk pasien ini.",
+          cta: "Tinjau laporan",
+        },
+      },
+      documents: {
+        title: "Dokumen terbaru",
+        empty: "Belum ada dokumen diunggah.",
+        metaTemplate: "{status} • {relative}",
+        viewAll: "Lihat semua dokumen",
+      },
+      tasks: {
+        title: "Tugas terbuka",
+        empty: "Tidak ada tugas dukungan terbuka.",
+        dueTemplate: "Jatuh tempo {relative}",
+        noDueDate: "Tidak ada tanggal jatuh tempo",
+        viewAll: "Tinjau semua tugas",
+        openMessages: "Buka pesan",
+      },
+      messages: {
+        title: "Pesan",
+        unreadTemplate: "{count} pesan belum dibaca menunggu respons Anda.",
+        unreadSuffixPlural: "s",
+        caughtUp: "Semua terkendali—tidak ada pesan belum dibaca.",
+        recentEmpty: "Belum ada percakapan. Mulai percakapan dari tab Pesan.",
+      },
+      insightCard: {
+        updatedTemplate: "Diperbarui {relative}",
+        noActivity: "Tidak ada aktivitas",
+      },
+      relativeFallbacks: {
+        unknown: "tidak diketahui",
+        recently: "baru saja",
+      },
+    },
+    trials: {
+      viewOnlyTitle: "Akses Hanya Lihat",
+      viewOnlyDescription:
+        "Anda memiliki akses baca-saja ke uji klinis pasien ini. Anda tidak dapat menjalankan pencocokan baru.",
+      cardTitle: "Pencocokan Uji Klinis",
+      toasts: {
+        started: "Pencocokan uji klinis dimulai",
+        failed: "Gagal memulai pencocokan",
+      },
+      status: {
+        running: "Pencocokan sedang berlangsung",
+        lastRun: "Pencocokan terakhir",
+        completedTemplate: "Selesai {distance}",
+        failed: "Upaya terakhir gagal",
+        processing: "Memproses uji klinis...",
+      },
+      matches: {
+        none: "Belum ada uji klinis ditemukan.",
+        singular: "1 uji klinis tersimpan dari proses terakhir.",
+        plural: "{count} uji klinis tersimpan dari proses terakhir.",
+      },
+      assessment: {
+        label: "Kedalaman penilaian",
+        optionTemplate: "{count} uji klinis teratas{s}",
+        description: "Kami akan meninjau mendalam {limit} uji klinis pertama.",
+      },
     },
   },
   dashboard: {
@@ -904,6 +1614,113 @@ export const id: TranslationDictionaryOverride = {
       invitationPending: "Undangan tertunda",
       reviewInvitation: "Tinjau undangan",
       justNow: "baru saja",
+    },
+    billing: {
+      breadcrumb: "Penagihan",
+      pageTitle: "Penagihan & Kredit",
+      pageDescription: "Kelola kredit Anda dan lihat riwayat transaksi",
+      balance: {
+        title: "Saldo Kredit",
+        subtitle: "Gunakan kredit untuk menjalankan analisis berbasis AI",
+        availableLabel: "kredit tersedia",
+        readyToUseTemplate: "{count} kredit siap digunakan",
+        reservedSuffixTemplate:
+          ", ditambah {count} yang dicadangkan untuk job berjalan",
+        freeTrialRunsTemplate: "{runs} uji coba gratis tersisa{s}",
+        freeTrialCreditsTemplate:
+          "{credits} kredit uji coba gratis tersedia{s}",
+        lifetimePurchased: "Total dibeli",
+        lifetimeUsed: "Total digunakan",
+        purchaseCta: "Beli Kredit",
+        compactLabel: "{count} kredit{s}",
+        freeTrialBadge: "{runs} uji coba gratis{s}",
+      },
+      paymentRequired: {
+        titles: {
+          expired: "Uji Coba Gratis Berakhir",
+          insufficient: "Kredit Diperlukan",
+        },
+        descriptions: {
+          expired:
+            "Anda telah menggunakan semua kredit uji coba gratis. Beli kredit untuk terus menggunakan {serviceName}.",
+          insufficient:
+            "Kredit Anda tidak cukup untuk menjalankan {serviceName}. Setiap analisis memerlukan {credits} kredit.",
+        },
+        serviceNameFallback: "layanan ini",
+        balanceLabel: "{count} kredit{s} tersedia",
+        freeTrialLabel:
+          "{runs} uji coba gratis{s_runs} tersisa ({credits} kredit uji coba gratis{s_credits})",
+        actions: {
+          purchase: "Beli Kredit",
+          viewBilling: "Lihat Penagihan",
+        },
+        banner: {
+          title: "Kredit diperlukan untuk menjalankan analisis",
+          purchase: "Beli",
+        },
+      },
+      purchaseDialog: {
+        title: "Beli Kredit",
+        descriptionTemplate:
+          "{creditsPerAnalysis} kredit = 1 analisis. $" +
+          "{pricePerCredit} per kredit ($" +
+          "{pricePerAnalysis} per analisis).",
+        quickSelectLabel: "Pilihan Cepat",
+        popularBadge: "Populer",
+        analysisCountTemplate: "{count} analisis{suffix}",
+        customAmountLabel: "Atau masukkan jumlah khusus",
+        customAmountPlaceholder: "Minimal {minCredits} kredit",
+        customAmountError: "Minimal pembelian {minCredits} kredit (1 analisis)",
+        summaryLabel: "{count} kredit",
+        summaryAnalysisTemplate: "= {count} analisis{suffix}",
+        submit: {
+          defaultTemplate: "Beli {credits} Kredit seharga $" + "{price}",
+          processing: "Memproses...",
+        },
+        stripeNote: "Pembayaran aman didukung oleh Stripe",
+      },
+      pricing: {
+        title: "Harga",
+        description: "Harga sederhana dan transparan untuk layanan AI",
+        perCredit: "Per Kredit",
+        perCreditHelperTemplate:
+          "{creditsPerAnalysis} kredit = 1 analisis ($" +
+          "{pricePerAnalysis} per analisis)",
+        bullets: {
+          cached: "Melihat hasil tersimpan selalu gratis",
+          refund: "Pengembalian penuh jika analisis gagal",
+          neverExpire: "Kredit tidak pernah kedaluwarsa",
+        },
+        purchaseCta: "Beli Kredit",
+      },
+      transactions: {
+        title: "Riwayat Transaksi",
+        description: "Transaksi kredit terbaru Anda",
+        empty: "Belum ada transaksi",
+        headers: {
+          date: "Tanggal",
+          type: "Jenis",
+          service: "Layanan",
+          description: "Deskripsi",
+          amount: "Jumlah",
+        },
+        badgeLabels: {
+          purchase: "Pembelian",
+          usage: "Digunakan",
+          freeTrial: "Uji coba gratis",
+          refund: "Refund",
+          reservation: "Dicadangkan",
+          release: "Dilepas",
+        },
+        serviceLabels: {
+          guideline_analysis: "Analisis Pedoman",
+          guideline_recommendation: "Rekomendasi Pedoman",
+          second_opinion: "Second Opinion",
+          deep_search: "Deep Search",
+          trial_matcher: "Pencocokan Uji Klinis",
+          fallback: "{service}",
+        },
+      },
     },
     documents: {
       title: "Pusat Dokumen",
@@ -2624,7 +3441,124 @@ export const id: TranslationDictionaryOverride = {
           title: "Sesi",
           description:
             "Anda dapat keluar dari semua sesi di perangkat lain jika diperlukan. Daftar di bawah menunjukkan sesi terbaru (mungkin tidak lengkap). Jika curiga akun disusupi, segera ubah kata sandi.",
+          errorLoading: "Terjadi kesalahan saat memuat sesi.",
+          refresh: "Segarkan",
+          empty: "Tidak ada sesi.",
+          toastSuccess: "Berhasil keluar dari sesi lain.",
+          toastError: "Terjadi kesalahan yang tidak terduga.",
+          revoke: {
+            trigger: "Keluar dari sesi lain",
+            title: "Anda yakin?",
+            description:
+              "Anda yakin ingin keluar dari sesi lain? Ini akan mengeluarkan Anda dari semua sesi kecuali sesi saat ini.",
+            cancel: "Batal",
+            confirm: "Keluar",
+            confirming: "Mengeluarkan...",
+          },
+          labels: {
+            currentDevice: "Perangkat saat ini",
+            ipAddress: "Alamat IP: {address}",
+            unknownIp: "tidak diketahui",
+            lastActive: "Terakhir aktif: {timestamp}",
+          },
         },
+      },
+    },
+    support: {
+      taskBoard: {
+        addTask: "Tambah tugas",
+        addTaskDisabled: "Hanya manajer yang dapat menambah tugas baru.",
+        adding: "Menambahkan...",
+        add: "Tambah tugas",
+        addPlaceholder: "Tambahkan ke {column}",
+        viewDetails: "Lihat detail",
+        moveUp: "Pindahkan ke atas",
+        moveDown: "Pindahkan ke bawah",
+        toPreviousColumn: "Ke kolom sebelumnya",
+        toNextColumn: "Ke kolom berikutnya",
+        dragHandleDescription: "Pegangan seret",
+        caregiver: "Pengasuh",
+        unassigned: "Belum ditetapkan",
+        noDueDate: "Tidak ada tanggal jatuh tempo",
+        due: "Jatuh tempo {date}",
+        empty: {
+          manage:
+            "Belum ada tugas. Tambahkan satu untuk menjaga pekerjaan terlihat.",
+          view: "Tidak ada tugas di jalur ini.",
+        },
+        reorderAriaLabel: "Atur ulang urutan tugas {title}",
+        normal: "Normal",
+        priority: {
+          low: "Rendah",
+          normal: "Normal",
+          high: "Tinggi",
+          urgent: "Mendesak",
+        },
+        keyboardInstructions: {
+          grab: "Fokus pada pegangan seret lalu tekan Enter atau Space untuk mengambil tugas ini, kemudian gunakan tombol panah untuk memindahkannya. Tekan Escape untuk membatalkan.",
+          grabbed:
+            "Tugas diambil. Gunakan tombol panah untuk memindahkan dalam kolom atau antar kolom. Tekan Enter untuk meletakkan atau Escape untuk membatalkan.",
+        },
+        form: {
+          title: "Detail tugas",
+          currentlyIn: "Saat ini di {column}",
+          titleLabel: "Judul",
+          priorityLabel: "Prioritas",
+          dueDateLabel: "Tanggal jatuh tempo",
+          descriptionLabel: "Deskripsi",
+          selectPriorityPlaceholder: "Pilih prioritas",
+          saveChanges: "Simpan perubahan",
+          saving: "Menyimpan…",
+          saveDueDate: "Simpan tanggal",
+          savingDueDate: "Menyimpan…",
+          clearDueDate: "Hapus tanggal",
+          descriptionPlaceholder:
+            "Tambahkan konteks atau langkah selanjutnya untuk tugas ini.",
+        },
+        lanes: {
+          tasks: "Tugas",
+          todo: "To Do",
+          inProgress: "Sedang dikerjakan",
+          review: "Tinjauan",
+          done: "Selesai",
+          notSet: "Belum diatur",
+        },
+        summary: {
+          lane: "Jalur",
+          assignee: "Penanggung jawab",
+          dueDate: "Tanggal jatuh tempo",
+          priority: "Prioritas",
+          notSet: "Belum diatur",
+        },
+        activity: {
+          title: "Riwayat Aktivitas",
+          loading: "Memuat aktivitas...",
+          empty: "Belum ada aktivitas yang tercatat.",
+        },
+        assignSelf: "Tetapkan ke saya",
+        clearAssignee: "Hapus penanggung jawab",
+        readOnly: {
+          titleLabel: "Judul",
+          descriptionLabel: "Deskripsi",
+          noDetails: "Belum ada detail tambahan.",
+          notice:
+            "Anda dapat melihat tugas ini, tetapi hanya pengasuh dengan akses kelola yang dapat mengeditnya.",
+        },
+        errors: {
+          "patient-id-required": "ID pasien wajib diisi.",
+          "permission-denied":
+            "Anda tidak memiliki izin untuk mengelola tugas.",
+          "title-required": "Judul tugas wajib diisi.",
+          "invalid-column": "Kolom tidak valid.",
+          "invalid-due-date": "Tanggal jatuh tempo tidak valid.",
+          "invalid-assignment": "Perubahan penugasan tidak valid.",
+          "task-id-required": "ID tugas wajib diisi.",
+          "invalid-description": "Deskripsi tidak valid.",
+          "invalid-priority": "Prioritas tidak valid.",
+          "no-changes": "Tidak ada perubahan yang dikirim.",
+          "unsupported-action": "Aksi tidak didukung.",
+        },
+        relativeFallback: "segera",
       },
     },
   },

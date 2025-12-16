@@ -19,7 +19,7 @@ import {
 } from "~/components/ui/card";
 import { ScrollArea } from "~/components/ui/scroll-area";
 import { Separator } from "~/components/ui/separator";
-import { useI18n } from "~/lib/i18n/context";
+import { useI18n, useTranslations } from "~/lib/i18n/context";
 import { resolveEffectiveAiLanguageResolution } from "~/lib/i18n/effective-language.server";
 import { recordAiLanguageResolution } from "~/lib/i18n/language-observability.server";
 import { logWorkspaceView } from "~/lib/services/audit-log.server";
@@ -34,13 +34,6 @@ import {
   withAuditLog,
 } from "~/lib/services/support-workspace-features.server";
 
-const _DEEP_SEARCH_SUGGESTIONS = [
-  "What are the latest treatment options for this cancer type and stage?",
-  "Compare side effects and effectiveness of current treatment alternatives.",
-  "What do the biomarker results mean for treatment options?",
-  "Explore immunotherapy options available for this condition.",
-] as const;
-
 type LoaderData = {
   patientId: string;
   reports: DeepSearchReportSummary[];
@@ -51,6 +44,7 @@ type ActionResult = {
   success: boolean;
   reportId?: string;
   error?: string;
+  message?: string;
 };
 
 export async function loader({ request, params }: LoaderFunctionArgs) {
@@ -102,7 +96,7 @@ export async function action({ request, params }: ActionFunctionArgs) {
     const query = formData.get("userQuery") ?? formData.get("query");
     if (typeof query !== "string" || query.trim().length === 0) {
       return data<ActionResult>(
-        { success: false, error: "Query is required" },
+        { success: false, error: "query-required" },
         { status: 400 },
       );
     }
@@ -143,8 +137,8 @@ export async function action({ request, params }: ActionFunctionArgs) {
     return data<ActionResult>(
       {
         success: false,
-        error:
-          error instanceof Error ? error.message : "Failed to start search",
+        error: "start-failed",
+        message: error instanceof Error ? error.message : undefined,
       },
       { status: 500 },
     );
@@ -156,6 +150,10 @@ export default function SupportPatientDeepSearchRoute() {
   const fetcher = useFetcher<ActionResult>();
   const revalidator = useRevalidator();
   const { language } = useI18n();
+  const translations = useTranslations();
+  const { supportWorkspace, dashboard } = translations;
+  const t = supportWorkspace.deepSearch;
+  const statusLabels = dashboard.deepSearch.reportViewer.status;
   const [selectedReportId, setSelectedReportId] = useState<string | null>(
     reports[0]?.id ?? null,
   );
@@ -164,21 +162,26 @@ export default function SupportPatientDeepSearchRoute() {
   useEffect(() => {
     if (fetcher.state === "idle" && fetcher.data) {
       if (fetcher.data.success) {
-        toast.success("Deep search started successfully");
+        toast.success(t.toasts.started);
         setShowNewSearch(false);
         revalidator.revalidate();
         if (fetcher.data.reportId) {
           setSelectedReportId(fetcher.data.reportId);
         }
       } else {
-        toast.error(fetcher.data.error || "Failed to start search");
+        const errorMessage =
+          (fetcher.data.error &&
+            t.errors[fetcher.data.error as keyof typeof t.errors]) ||
+          fetcher.data.message ||
+          t.toasts.failed;
+        toast.error(errorMessage);
       }
     }
-  }, [fetcher.state, fetcher.data, revalidator]);
+  }, [fetcher.state, fetcher.data, revalidator, t]);
 
   const handleNewSearch = () => {
     if (!canManage) {
-      toast.error("You need manage permission to run searches");
+      toast.error(t.toasts.permission);
       return;
     }
     setShowNewSearch(true);
@@ -193,11 +196,8 @@ export default function SupportPatientDeepSearchRoute() {
     <div className="space-y-6">
       {!canManage && (
         <Alert>
-          <AlertTitle>View Only Access</AlertTitle>
-          <AlertDescription>
-            You have read-only access to this patient's deep searches. You
-            cannot run new searches.
-          </AlertDescription>
+          <AlertTitle>{t.viewOnly.title}</AlertTitle>
+          <AlertDescription>{t.viewOnly.description}</AlertDescription>
         </Alert>
       )}
 
@@ -207,15 +207,13 @@ export default function SupportPatientDeepSearchRoute() {
             <div>
               <CardTitle className="flex items-center gap-2">
                 <SearchIcon className="size-5" />
-                Deep Literature Search
+                {t.cardTitle}
               </CardTitle>
-              <CardDescription>
-                Search medical literature for patient-specific insights.
-              </CardDescription>
+              <CardDescription>{t.cardDescription}</CardDescription>
             </div>
             {canManage && (
               <Button onClick={handleNewSearch} disabled={showNewSearch}>
-                New Search
+                {t.actions.newSearch}
               </Button>
             )}
           </div>
@@ -226,7 +224,7 @@ export default function SupportPatientDeepSearchRoute() {
             {reports.length > 0 && (
               <div className="w-64 shrink-0">
                 <div className="space-y-2">
-                  <h3 className="font-semibold text-sm">Search History</h3>
+                  <h3 className="font-semibold text-sm">{t.history.title}</h3>
                   <ScrollArea className="h-96">
                     <div className="space-y-2">
                       {reports.map((report) => (
@@ -248,7 +246,9 @@ export default function SupportPatientDeepSearchRoute() {
                               {report.userQuery}
                             </div>
                             <div className="text-muted-foreground text-xs">
-                              {report.status}
+                              {statusLabels[
+                                report.status as keyof typeof statusLabels
+                              ] ?? report.status}
                             </div>
                           </div>
                         </Button>
@@ -265,14 +265,16 @@ export default function SupportPatientDeepSearchRoute() {
             <div className="flex-1">
               {showNewSearch && canManage && (
                 <div className="space-y-4">
-                  <h3 className="font-semibold text-lg">Start New Search</h3>
+                  <h3 className="font-semibold text-lg">
+                    {t.newSearch.heading}
+                  </h3>
                   <DeepSearchSearchForm fetcher={fetcher} language={language} />
                 </div>
               )}
 
               {showNewSearch && !canManage && (
                 <div className="text-center text-muted-foreground">
-                  You need manage permission to run new searches.
+                  {t.messages.manageRequired}
                 </div>
               )}
 
@@ -285,13 +287,13 @@ export default function SupportPatientDeepSearchRoute() {
 
               {!showNewSearch && !selectedReport && reports.length === 0 && (
                 <div className="text-center text-muted-foreground">
-                  No searches found. Start a new search to begin.
+                  {t.messages.empty}
                 </div>
               )}
 
               {!showNewSearch && !selectedReport && reports.length > 0 && (
                 <div className="text-center text-muted-foreground">
-                  Select a search from history to view results.
+                  {t.messages.selectFromHistory}
                 </div>
               )}
             </div>
@@ -312,6 +314,8 @@ function DeepSearchReportViewComponent({
   const [fullReport, setFullReport] = useState<DeepSearchReportView | null>(
     null,
   );
+  const translations = useTranslations();
+  const t = translations.supportWorkspace.deepSearch;
   const [showModal, setShowModal] = useState(false);
   const [_isLoading, setIsLoading] = useState(false);
 
@@ -356,10 +360,8 @@ function DeepSearchReportViewComponent({
   if (report.status === "failed") {
     return (
       <Alert variant="destructive">
-        <AlertTitle>Search Failed</AlertTitle>
-        <AlertDescription>
-          The search encountered an error. Please try again.
-        </AlertDescription>
+        <AlertTitle>{t.failed.title}</AlertTitle>
+        <AlertDescription>{t.failed.description}</AlertDescription>
       </Alert>
     );
   }

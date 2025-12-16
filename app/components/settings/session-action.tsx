@@ -1,6 +1,7 @@
 import { CircleAlertIcon } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useFetcher } from "react-router";
+import { toast } from "sonner";
 
 import {
   AlertDialog,
@@ -13,6 +14,7 @@ import {
   AlertDialogTrigger,
 } from "~/components/ui/alert-dialog";
 import { Button } from "~/components/ui/button";
+import { useTranslations } from "~/lib/i18n/context";
 import type { clientAction } from "~/routes/settings/sessions";
 import { LoadingButton } from "../forms";
 
@@ -22,17 +24,22 @@ export function SignOutOfOtherSessions() {
   });
   const isPending = fetcher.state !== "idle";
   const [open, setOpen] = useState(false);
+  const { dashboard } = useTranslations();
+  const t = dashboard.settings.pages.sessions;
 
   useEffect(() => {
     if (fetcher.data?.status === "success") {
       setOpen(false);
+      toast.success(t.toastSuccess);
+    } else if (fetcher.data?.status === "error") {
+      toast.error(fetcher.data.message ?? t.toastError);
     }
-  }, [fetcher.data]);
+  }, [fetcher.data, t]);
 
   return (
     <AlertDialog open={open} onOpenChange={setOpen}>
       <AlertDialogTrigger asChild>
-        <Button variant="outline">Sign out of other sessions</Button>
+        <Button variant="outline">{t.revoke.trigger}</Button>
       </AlertDialogTrigger>
       <AlertDialogContent className="sm:max-w-md">
         <div className="flex flex-col gap-2 max-sm:items-center sm:flex-row sm:gap-4">
@@ -43,19 +50,20 @@ export function SignOutOfOtherSessions() {
             <CircleAlertIcon className="opacity-80" size={16} />
           </div>
           <AlertDialogHeader>
-            <AlertDialogTitle>Are you sure?</AlertDialogTitle>
+            <AlertDialogTitle>{t.revoke.title}</AlertDialogTitle>
             <AlertDialogDescription>
-              Are you sure you want to sign out of other sessions? This will
-              sign you out of all sessions except the current one.
+              {t.revoke.description}
             </AlertDialogDescription>
           </AlertDialogHeader>
         </div>
         <fetcher.Form method="post" action=".">
           <AlertDialogFooter>
-            <AlertDialogCancel disabled={isPending}>Cancel</AlertDialogCancel>
+            <AlertDialogCancel disabled={isPending}>
+              {t.revoke.cancel}
+            </AlertDialogCancel>
             <LoadingButton
-              buttonText="Sign out"
-              loadingText="Signing out..."
+              buttonText={t.revoke.confirm}
+              loadingText={t.revoke.confirming}
               isPending={isPending}
             />
           </AlertDialogFooter>

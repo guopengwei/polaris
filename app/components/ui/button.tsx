@@ -4,6 +4,7 @@ import { Loader2 } from "lucide-react";
 import { Children } from "react";
 import type * as React from "react";
 
+import { useTranslations } from "~/lib/i18n/context";
 import { cn } from "~/lib/utils";
 
 const buttonVariants = cva(
@@ -56,6 +57,7 @@ function Button({
   disabled,
   ...props
 }: ButtonProps) {
+  const { common } = useTranslations();
   if (import.meta.env.DEV && asChild) {
     const childCount = Children.count(children);
     if (childCount !== 1) {
@@ -90,7 +92,9 @@ function Button({
       {loading && (
         <>
           <Loader2 className="animate-spin" aria-hidden="true" />
-          <span className="sr-only">Loading...</span>
+          <span className="sr-only">
+            {common.status.loadingIndicator ?? "Loading..."}
+          </span>
         </>
       )}
       {children}

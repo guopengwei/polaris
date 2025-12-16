@@ -53,15 +53,15 @@ export function SupportTaskBoardView({
   canManage,
   patientId,
 }: SupportTaskBoardProps) {
-  const t: TaskBoardTranslations =
-    useTranslations().dashboard.support.taskBoard;
+  const translations = useTranslations();
+  const t: TaskBoardTranslations = translations.dashboard.support.taskBoard;
 
   const priorityLabels = useMemo(
     () => ({
-      low: t?.priority?.low ?? DEFAULT_PRIORITY_LABELS.low,
-      normal: t?.priority?.normal ?? DEFAULT_PRIORITY_LABELS.normal,
-      high: t?.priority?.high ?? DEFAULT_PRIORITY_LABELS.high,
-      urgent: t?.priority?.urgent ?? DEFAULT_PRIORITY_LABELS.urgent,
+      low: t.priority.low,
+      normal: t.priority.normal,
+      high: t.priority.high,
+      urgent: t.priority.urgent,
     }),
     [t],
   );
@@ -182,6 +182,7 @@ function TaskColumn({
   const fetcher = useFetcher<{ error?: string; status?: string }>();
   const [isAdding, setIsAdding] = useState(false);
   const isSubmitting = fetcher.state !== "idle";
+  const { common } = useTranslations();
 
   useEffect(() => {
     if (fetcher.state === "idle" && fetcher.data?.status === "success") {
@@ -202,11 +203,7 @@ function TaskColumn({
               size="icon"
               variant="ghost"
               disabled={!canManage || isSubmitting}
-              title={
-                canManage
-                  ? (t?.addTask ?? "Add task")
-                  : (t?.addTaskDisabled ?? "Only managers can add new tasks.")
-              }
+              title={canManage ? t.addTask : t.addTaskDisabled}
               onClick={() => setIsAdding((value) => !value)}
             >
               <PlusIcon className="size-4" />
@@ -220,18 +217,18 @@ function TaskColumn({
             <input type="hidden" name="column" value={column.id} />
             <Input
               name="title"
-              placeholder={`Add to ${column.title}`}
+              placeholder={t.addPlaceholder.replace("{column}", column.title)}
               required
               disabled={isSubmitting}
             />
             {fetcher.data?.error ? (
-              <p className="text-destructive text-xs">{fetcher.data.error}</p>
+              <p className="text-destructive text-xs">
+                {translateError(fetcher.data.error, t)}
+              </p>
             ) : null}
             <div className="flex gap-2">
               <Button type="submit" size="sm" disabled={isSubmitting}>
-                {isSubmitting
-                  ? (t?.adding ?? "Adding...")
-                  : (t?.add ?? "Add task")}
+                {isSubmitting ? t.adding : t.add}
               </Button>
               <Button
                 type="button"
@@ -240,7 +237,7 @@ function TaskColumn({
                 onClick={() => setIsAdding(false)}
                 disabled={isSubmitting}
               >
-                Cancel
+                {common.actions.cancel}
               </Button>
             </div>
           </fetcher.Form>
@@ -261,9 +258,7 @@ function TaskColumn({
       >
         {column.tasks.length === 0 ? (
           <p className="text-muted-foreground text-sm">
-            {canManage
-              ? "No tasks yet. Add one to keep work visible."
-              : "No tasks in this lane."}
+            {canManage ? t.empty.manage : t.empty.view}
           </p>
         ) : (
           column.tasks.map((task, index) => {
@@ -453,10 +448,10 @@ function TaskCard({
               size="icon"
               variant="ghost"
               className="cursor-grab p-1 text-muted-foreground data-[pressed=true]:cursor-grabbing"
-              aria-label={`Reorder task ${task.title}`}
+              aria-label={t.reorderAriaLabel.replace("{title}", task.title)}
               aria-describedby={handleInstructionsId}
               aria-pressed={keyboardHandleActive}
-              aria-roledescription={t?.dragHandleDescription ?? "Drag handle"}
+              aria-roledescription={t.dragHandleDescription}
               data-pressed={keyboardHandleActive}
               onClick={(event) => {
                 event.preventDefault();
@@ -487,10 +482,8 @@ function TaskCard({
       {canManage ? (
         <p id={handleInstructionsId} className="sr-only">
           {keyboardHandleActive
-            ? (t?.keyboardInstructions?.grabbed ??
-              "Task grabbed. Use arrow keys to move within the column or across columns. Press Enter to drop or Escape to cancel.")
-            : (t?.keyboardInstructions?.grab ??
-              "Focus the drag handle and press Enter or Space to grab this task, then use the arrow keys to move it. Press Escape to cancel.")}
+            ? t.keyboardInstructions.grabbed
+            : t.keyboardInstructions.grab}
         </p>
       ) : null}
       {task.description ? (
@@ -501,16 +494,15 @@ function TaskCard({
       <div className="mt-3 flex flex-wrap items-center gap-3 text-muted-foreground text-xs">
         {task.dueDate ? (
           <span>
-            {t?.due?.replace("{date}", formatRelative(task.dueDate)) ??
-              `Due ${formatRelative(task.dueDate)}`}
+            {t.due.replace("{date}", formatRelative(task.dueDate, t))}
           </span>
         ) : (
-          <span>{t?.noDueDate ?? "No due date"}</span>
+          <span>{t.noDueDate}</span>
         )}
         {task.assignee ? (
           <>
             <span>•</span>
-            <span>{task.assignee.name ?? t?.caregiver ?? "Caregiver"}</span>
+            <span>{task.assignee.name ?? t.caregiver}</span>
           </>
         ) : null}
       </div>
@@ -525,7 +517,7 @@ function TaskCard({
             onViewDetails(task);
           }}
         >
-          {t?.viewDetails ?? "View details"}
+          {t.viewDetails}
         </Button>
       </div>
       {canManage ? (
@@ -543,7 +535,7 @@ function TaskCard({
                 }
               }}
             >
-              {t?.moveUp ?? "Move up"}
+              {t.moveUp}
             </Button>
             <Button
               size="sm"
@@ -557,7 +549,7 @@ function TaskCard({
                 }
               }}
             >
-              {t?.moveDown ?? "Move down"}
+              {t.moveDown}
             </Button>
             {previousColumnId ? (
               <Button
@@ -572,7 +564,7 @@ function TaskCard({
                   );
                 }}
               >
-                {t?.toPreviousColumn ?? "To previous column"}
+                {t.toPreviousColumn}
               </Button>
             ) : null}
             {nextColumnId ? (
@@ -585,7 +577,7 @@ function TaskCard({
                   handleKeyboardMove(nextColumnId, null);
                 }}
               >
-                To next column
+                {t.toNextColumn}
               </Button>
             ) : null}
           </div>
@@ -602,9 +594,7 @@ function TaskCard({
               className="h-8 w-40"
             />
             <Button type="submit" size="sm" disabled={isUpdating}>
-              {isUpdating
-                ? (t?.form?.savingDueDate ?? "Saving…")
-                : (t?.form?.saveDueDate ?? "Save due date")}
+              {isUpdating ? t.form.savingDueDate : t.form.saveDueDate}
             </Button>
             <Button
               type="submit"
@@ -614,7 +604,7 @@ function TaskCard({
               name="dueDate"
               value=""
             >
-              Clear date
+              {t.form.clearDueDate}
             </Button>
           </updateFetcher.Form>
           <div className="flex flex-wrap gap-2">
@@ -628,7 +618,7 @@ function TaskCard({
                 variant="secondary"
                 disabled={isUpdating}
               >
-                Assign to me
+                {t.assignSelf}
               </Button>
             </updateFetcher.Form>
             {task.assignee ? (
@@ -642,13 +632,15 @@ function TaskCard({
                   variant="ghost"
                   disabled={isUpdating}
                 >
-                  Clear assignee
+                  {t.clearAssignee}
                 </Button>
               </updateFetcher.Form>
             ) : null}
           </div>
           {updateFetcher.data?.error ? (
-            <p className="text-destructive">{updateFetcher.data.error}</p>
+            <p className="text-destructive">
+              {translateError(updateFetcher.data.error, t)}
+            </p>
           ) : null}
         </div>
       ) : null}
@@ -703,27 +695,25 @@ function TaskDetailSheet({
   const summary = task ? (
     <div className="rounded-xl border border-border/60 bg-muted/30 p-3 text-sm">
       <div className="flex items-center justify-between">
-        <span className="text-muted-foreground">Lane</span>
+        <span className="text-muted-foreground">{t.summary.lane}</span>
         <span className="font-semibold">
-          {detail?.columnTitle ?? t?.lanes?.tasks ?? "Tasks"}
+          {detail?.columnTitle ?? t.lanes.tasks}
         </span>
       </div>
       <div className="mt-2 flex items-center justify-between">
-        <span className="text-muted-foreground">Assignee</span>
+        <span className="text-muted-foreground">{t.summary.assignee}</span>
         <span className="font-medium">
-          {task.assignee?.name ?? t?.unassigned ?? "Unassigned"}
+          {task.assignee?.name ?? t.unassigned}
         </span>
       </div>
       <div className="mt-2 flex items-center justify-between">
-        <span className="text-muted-foreground">Due date</span>
+        <span className="text-muted-foreground">{t.summary.dueDate}</span>
         <span className="font-medium">
-          {task.dueDate
-            ? formatRelative(task.dueDate)
-            : (t?.lanes?.notSet ?? "Not set")}
+          {task.dueDate ? formatRelative(task.dueDate, t) : t.summary.notSet}
         </span>
       </div>
       <div className="mt-2 flex items-center justify-between">
-        <span className="text-muted-foreground">Priority</span>
+        <span className="text-muted-foreground">{t.summary.priority}</span>
         <Badge variant={priorityVariant[task.priority]}>
           {priorityLabels[task.priority]}
         </Badge>
@@ -748,11 +738,8 @@ function TaskDetailSheet({
               <SheetTitle>{task.title}</SheetTitle>
               <SheetDescription>
                 {detail?.columnTitle
-                  ? (t?.form?.currentlyIn?.replace(
-                      "{column}",
-                      detail.columnTitle,
-                    ) ?? `Currently in ${detail.columnTitle}`)
-                  : (t?.form?.title ?? "Task details")}
+                  ? t.form.currentlyIn.replace("{column}", detail.columnTitle)
+                  : t.form.title}
               </SheetDescription>
             </SheetHeader>
             <div className="flex flex-1 flex-col overflow-hidden">
@@ -763,9 +750,7 @@ function TaskDetailSheet({
                   <div className="space-y-4 overflow-y-auto p-4">
                     {summary}
                     <div className="space-y-2">
-                      <Label htmlFor={titleFieldId}>
-                        {t?.form?.titleLabel ?? "Title"}
-                      </Label>
+                      <Label htmlFor={titleFieldId}>{t.form.titleLabel}</Label>
                       <Input
                         id={titleFieldId}
                         name="title"
@@ -777,7 +762,7 @@ function TaskDetailSheet({
                     <div className="grid gap-4 sm:grid-cols-2">
                       <div className="space-y-2">
                         <Label htmlFor={priorityFieldId}>
-                          {t?.form?.priorityLabel ?? "Priority"}
+                          {t.form.priorityLabel}
                         </Label>
                         <Select
                           name="priority"
@@ -786,10 +771,7 @@ function TaskDetailSheet({
                         >
                           <SelectTrigger id={priorityFieldId}>
                             <SelectValue
-                              placeholder={
-                                t?.form?.selectPriorityPlaceholder ??
-                                "Select priority"
-                              }
+                              placeholder={t.form.selectPriorityPlaceholder}
                             />
                           </SelectTrigger>
                           <SelectContent>
@@ -803,7 +785,7 @@ function TaskDetailSheet({
                       </div>
                       <div className="space-y-2">
                         <Label htmlFor={dueDateFieldId}>
-                          {t?.form?.dueDateLabel ?? "Due date"}
+                          {t.form.dueDateLabel}
                         </Label>
                         <Input
                           id={dueDateFieldId}
@@ -816,12 +798,12 @@ function TaskDetailSheet({
                     </div>
                     <div className="space-y-2">
                       <Label htmlFor={descriptionFieldId}>
-                        {t?.form?.descriptionLabel ?? "Description"}
+                        {t.form.descriptionLabel}
                       </Label>
                       <Textarea
                         id={descriptionFieldId}
                         name="description"
-                        placeholder="Add more context or next steps for this task."
+                        placeholder={t.form.descriptionPlaceholder}
                         defaultValue={task.description ?? ""}
                         rows={5}
                         disabled={isSaving}
@@ -834,12 +816,12 @@ function TaskDetailSheet({
                       <div className="flex items-center gap-2">
                         <ClockIcon className="size-4 text-muted-foreground" />
                         <Label className="font-semibold text-sm">
-                          Activity History
+                          {t.activity.title}
                         </Label>
                       </div>
                       {activityFetcher.state === "loading" ? (
                         <p className="text-muted-foreground text-sm">
-                          Loading activity...
+                          {t.activity.loading}
                         </p>
                       ) : activityFetcher.data?.activities &&
                         activityFetcher.data.activities.length > 0 ? (
@@ -857,6 +839,7 @@ function TaskDetailSheet({
                                   activity.createdAt instanceof Date
                                     ? activity.createdAt.toISOString()
                                     : String(activity.createdAt),
+                                  t,
                                 )}
                               </p>
                             </div>
@@ -864,21 +847,19 @@ function TaskDetailSheet({
                         </div>
                       ) : (
                         <p className="text-muted-foreground text-sm">
-                          No activity recorded yet.
+                          {t.activity.empty}
                         </p>
                       )}
                     </div>
                   </div>
                   {fetcher.data?.error ? (
                     <p className="px-4 text-destructive text-sm">
-                      {fetcher.data.error}
+                      {translateError(fetcher.data.error, t)}
                     </p>
                   ) : null}
                   <SheetFooter className="border-border/60 border-t bg-background/80 p-4">
                     <Button type="submit" disabled={isSaving}>
-                      {isSaving
-                        ? (t?.form?.saving ?? "Saving…")
-                        : (t?.form?.saveChanges ?? "Save changes")}
+                      {isSaving ? t.form.saving : t.form.saveChanges}
                     </Button>
                   </SheetFooter>
                 </fetcher.Form>
@@ -888,16 +869,16 @@ function TaskDetailSheet({
                     {summary}
                     <div className="space-y-1">
                       <Label className="text-muted-foreground text-xs uppercase">
-                        Title
+                        {t.readOnly.titleLabel}
                       </Label>
                       <p className="font-medium text-sm">{task.title}</p>
                     </div>
                     <div className="space-y-1">
                       <Label className="text-muted-foreground text-xs uppercase">
-                        Description
+                        {t.readOnly.descriptionLabel}
                       </Label>
                       <p className="whitespace-pre-wrap text-muted-foreground text-sm">
-                        {task.description ?? "No additional details yet."}
+                        {task.description ?? t.readOnly.noDetails}
                       </p>
                     </div>
 
@@ -907,12 +888,12 @@ function TaskDetailSheet({
                       <div className="flex items-center gap-2">
                         <ClockIcon className="size-4 text-muted-foreground" />
                         <Label className="font-semibold text-sm">
-                          Activity History
+                          {t.activity.title}
                         </Label>
                       </div>
                       {activityFetcher.state === "loading" ? (
                         <p className="text-muted-foreground text-sm">
-                          Loading activity...
+                          {t.activity.loading}
                         </p>
                       ) : activityFetcher.data?.activities &&
                         activityFetcher.data.activities.length > 0 ? (
@@ -930,6 +911,7 @@ function TaskDetailSheet({
                                   activity.createdAt instanceof Date
                                     ? activity.createdAt.toISOString()
                                     : String(activity.createdAt),
+                                  t,
                                 )}
                               </p>
                             </div>
@@ -937,14 +919,13 @@ function TaskDetailSheet({
                         </div>
                       ) : (
                         <p className="text-muted-foreground text-sm">
-                          No activity recorded yet.
+                          {t.activity.empty}
                         </p>
                       )}
                     </div>
                   </div>
                   <div className="border-border/60 border-t bg-muted/30 p-4 text-muted-foreground text-sm">
-                    You can view this task but only caregivers with manage
-                    access can edit it.
+                    {t.readOnly.notice}
                   </div>
                 </div>
               )}
@@ -956,13 +937,6 @@ function TaskDetailSheet({
   );
 }
 
-const DEFAULT_PRIORITY_LABELS: Record<SupportTaskItem["priority"], string> = {
-  low: "Low",
-  normal: "Normal",
-  high: "High",
-  urgent: "Urgent",
-};
-
 const priorityVariant: Record<
   SupportTaskItem["priority"],
   "secondary" | "default" | "outline" | "destructive"
@@ -973,11 +947,11 @@ const priorityVariant: Record<
   urgent: "destructive",
 };
 
-function formatRelative(value: string) {
+function formatRelative(value: string, t: TaskBoardTranslations) {
   try {
     return formatDistanceToNowStrict(parseISO(value), { addSuffix: true });
   } catch {
-    return "soon";
+    return t.relativeFallback;
   }
 }
 
@@ -988,4 +962,13 @@ function toDateInputValue(value: string | null) {
   } catch {
     return "";
   }
+}
+
+function translateError(
+  code: string | undefined,
+  t: TaskBoardTranslations,
+): string {
+  if (!code) return "";
+  const map = t.errors as Record<string, string | undefined>;
+  return map?.[code] ?? code;
 }

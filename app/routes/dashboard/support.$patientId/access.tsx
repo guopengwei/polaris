@@ -2,7 +2,6 @@ import { formatDistanceToNowStrict, parseISO } from "date-fns";
 import { useMemo, useState } from "react";
 import type { ActionFunctionArgs, LoaderFunctionArgs } from "react-router";
 import { data, useFetcher, useLoaderData } from "react-router";
-
 import { Badge } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "~/components/ui/card";
@@ -15,6 +14,7 @@ import {
 } from "~/components/ui/select";
 import { Separator } from "~/components/ui/separator";
 import { isCaregiverRole } from "~/lib/constants/roles";
+import { useTranslations } from "~/lib/i18n/context";
 import { logWorkspaceView } from "~/lib/services/audit-log.server";
 import type {
   CaregiverAccessLevel,
@@ -28,6 +28,10 @@ import {
 import { requireSupportWorkspaceUser } from "~/lib/services/support-workspace-access.server";
 
 type LoaderData = SupportPatientAccessSummary;
+
+type AccessTranslations = ReturnType<
+  typeof useTranslations
+>["supportWorkspace"]["access"];
 
 export async function loader({ request, params }: LoaderFunctionArgs) {
   const patientId = params.patientId;
@@ -55,7 +59,7 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
 export async function action({ request, params, context }: ActionFunctionArgs) {
   const patientId = params.patientId;
   if (!patientId) {
-    return data({ error: "Patient ID is required." }, { status: 400 });
+    return data({ error: "patient-id-required" }, { status: 400 });
   }
 
   const user = await requireSupportWorkspaceUser(request, patientId);
@@ -65,10 +69,7 @@ export async function action({ request, params, context }: ActionFunctionArgs) {
 
   if (intent === "request-manage-access") {
     if (!isCaregiverRole(user.role)) {
-      return data(
-        { error: "Only caregivers can request manage access." },
-        { status: 403 },
-      );
+      return data({ error: "only-caregiver" }, { status: 403 });
     }
     try {
       await requestSupportAccessElevation({
@@ -77,18 +78,19 @@ export async function action({ request, params, context }: ActionFunctionArgs) {
         env,
       });
     } catch (error) {
-      const message =
-        error instanceof Error ? error.message : "Unable to submit request.";
-      return data({ error: message }, { status: 400 });
+      const message = error instanceof Error ? error.message : "request-failed";
+      return data({ error: "request-failed", message }, { status: 400 });
     }
     return data({ status: "success" });
   }
 
-  return data({ error: "Unsupported action." }, { status: 400 });
+  return data({ error: "unsupported-action" }, { status: 400 });
 }
 
 export default function SupportPatientAccessRoute() {
   const summary = useLoaderData<typeof loader>();
+  const { supportWorkspace } = useTranslations();
+  const t = supportWorkspace.access;
   const resourceTypes = useMemo(() => {
     const unique = new Set(
       summary.auditEntries.map((entry) => entry.resourceType),
@@ -106,8 +108,8 @@ export default function SupportPatientAccessRoute() {
 
   return (
     <div className="space-y-6">
-      <PermissionCard viewer={summary.viewer} />
-      <CaregiverList caregivers={summary.caregivers} />
+      <PermissionCard viewer={summary.viewer} t={t} />
+      <CaregiverList caregivers={summary.caregivers} t={t} />
       <AuditTimeline
         entries={summary.auditEntries}
         filter={auditFilter}
@@ -115,6 +117,7 @@ export default function SupportPatientAccessRoute() {
         resourceTypes={resourceTypes}
         timeframe={auditTimeframe}
         onTimeframeChange={setAuditTimeframe}
+        t={t}
       />
     </div>
   );
@@ -122,34 +125,47 @@ export default function SupportPatientAccessRoute() {
 
 function PermissionCard({
   viewer,
+  t,
 }: {
   viewer: SupportPatientAccessSummary["viewer"];
+  t: AccessTranslations;
 }) {
-  const requestFetcher = useFetcher<{ status?: string; error?: string }>();
+  const requestFetcher = useFetcher<{
+    status?: string;
+    error?: string;
+    message?: string;
+  }>();
   const accessLevel = viewer.caregiverAccess?.accessLevel;
   const hasManageAccess = accessLevel === "edit";
   const isRequesting = requestFetcher.state !== "idle";
   const requestSucceeded = requestFetcher.data?.status === "success";
+  const errorMessageKey = requestFetcher.data?.error;
+  const errorMessage =
+    (errorMessageKey &&
+      t.permission.request.errors[
+        errorMessageKey as keyof typeof t.permission.request.errors
+      ]) ||
+    t.permission.request.errorFallback;
 
   const permissionLabel =
     viewer.role === "admin"
-      ? "Administrator"
+      ? t.permission.labels.admin
       : hasManageAccess
-        ? "Can Manage"
+        ? t.permission.labels.edit
         : accessLevel === "view"
-          ? "View Only"
-          : "No direct access";
+          ? t.permission.labels.view
+          : t.permission.labels.none;
 
   const statusLabel = viewer.caregiverAccess
-    ? formatRelationshipStatus(viewer.caregiverAccess.status)
+    ? formatRelationshipStatus(viewer.caregiverAccess.status, t)
     : viewer.role === "admin"
-      ? "Full access"
-      : "Waiting for invitation acceptance";
+      ? t.permission.status.fullAccess
+      : t.permission.status.waiting;
 
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="text-lg">Your permission level</CardTitle>
+        <CardTitle className="text-lg">{t.permission.title}</CardTitle>
       </CardHeader>
       <CardContent className="space-y-4 text-sm">
         <div className="flex flex-wrap items-center gap-3">
@@ -160,7 +176,10 @@ function PermissionCard({
         </div>
         {viewer.caregiverAccess?.acceptedAt ? (
           <p className="text-muted-foreground text-xs">
-            Accepted {formatRelative(viewer.caregiverAccess.acceptedAt)}
+            {t.caregivers.acceptedAtTemplate.replace(
+              "{relative}",
+              formatRelative(viewer.caregiverAccess.acceptedAt, t),
+            )}
           </p>
         ) : null}
         {viewer.canRequestElevation ? (
@@ -169,10 +188,10 @@ function PermissionCard({
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
                 <p className="font-medium text-sm">
-                  Need to manage documents or tasks?
+                  {t.permission.request.title}
                 </p>
                 <p className="text-muted-foreground text-xs">
-                  Request elevated access so the patient can approve it.
+                  {t.permission.request.description}
                 </p>
               </div>
               <requestFetcher.Form method="post">
@@ -188,21 +207,19 @@ function PermissionCard({
                   disabled={isRequesting || requestSucceeded}
                 >
                   {requestSucceeded
-                    ? "Request sent"
+                    ? t.permission.request.buttons.sent
                     : isRequesting
-                      ? "Requesting..."
-                      : "Request manage access"}
+                      ? t.permission.request.buttons.requesting
+                      : t.permission.request.buttons.default}
                 </Button>
               </requestFetcher.Form>
             </div>
             <div aria-live="polite">
               {requestFetcher.data?.error ? (
-                <p className="text-destructive text-xs">
-                  {requestFetcher.data.error}
-                </p>
+                <p className="text-destructive text-xs">{errorMessage}</p>
               ) : requestSucceeded ? (
                 <p className="text-muted-foreground text-xs">
-                  Request submitted. The patient will be notified to review it.
+                  {t.permission.request.success}
                 </p>
               ) : null}
             </div>
@@ -215,19 +232,19 @@ function PermissionCard({
 
 function CaregiverList({
   caregivers,
+  t,
 }: {
   caregivers: SupportPatientAccessSummary["caregivers"];
+  t: AccessTranslations;
 }) {
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="text-lg">Support team access</CardTitle>
+        <CardTitle className="text-lg">{t.caregivers.title}</CardTitle>
       </CardHeader>
       <CardContent className="space-y-4 text-sm">
         {caregivers.length === 0 ? (
-          <p className="text-muted-foreground">
-            No support team members are currently connected to this patient.
-          </p>
+          <p className="text-muted-foreground">{t.caregivers.empty}</p>
         ) : (
           caregivers.map((caregiver) => (
             <div
@@ -237,10 +254,10 @@ function CaregiverList({
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
                   <p className="font-medium">
-                    {caregiver.name ?? "Pending caregiver"}
+                    {caregiver.name ?? t.caregivers.pendingName}
                   </p>
                   <p className="text-muted-foreground text-xs">
-                    {caregiver.email ?? "Awaiting invite acceptance"}
+                    {caregiver.email ?? t.caregivers.pendingEmail}
                   </p>
                 </div>
                 <div className="flex items-center gap-2">
@@ -249,17 +266,23 @@ function CaregiverList({
                       caregiver.accessLevel === "edit" ? "default" : "secondary"
                     }
                   >
-                    {formatAccessLevel(caregiver.accessLevel)}
+                    {formatAccessLevel(caregiver.accessLevel, t)}
                   </Badge>
                   <Badge variant="outline">
-                    {formatRelationshipStatus(caregiver.status)}
+                    {formatRelationshipStatus(caregiver.status, t)}
                   </Badge>
                 </div>
               </div>
               <div className="mt-2 text-muted-foreground text-xs">
                 {caregiver.acceptedAt
-                  ? `Accepted ${formatRelative(caregiver.acceptedAt)}`
-                  : `Invited ${formatRelative(caregiver.invitedAt)}`}
+                  ? t.caregivers.acceptedAtTemplate.replace(
+                      "{relative}",
+                      formatRelative(caregiver.acceptedAt, t),
+                    )
+                  : t.caregivers.invitedAtTemplate.replace(
+                      "{relative}",
+                      formatRelative(caregiver.invitedAt, t),
+                    )}
               </div>
             </div>
           ))
@@ -276,6 +299,7 @@ function AuditTimeline({
   resourceTypes,
   timeframe,
   onTimeframeChange,
+  t,
 }: {
   entries: SupportPatientAccessSummary["auditEntries"];
   filter: string;
@@ -283,6 +307,7 @@ function AuditTimeline({
   resourceTypes: string[];
   timeframe: string;
   onTimeframeChange: (value: string) => void;
+  t: AccessTranslations;
 }) {
   const now = Date.now();
   const timeframeThreshold =
@@ -308,22 +333,24 @@ function AuditTimeline({
   });
 
   const timeframeOptions = [
-    { value: "all", label: "All time" },
-    { value: "24h", label: "Last 24 hours" },
-    { value: "7d", label: "Last 7 days" },
-    { value: "30d", label: "Last 30 days" },
+    { value: "all", label: t.audit.timeframes.all },
+    { value: "24h", label: t.audit.timeframes["24h"] },
+    { value: "7d", label: t.audit.timeframes["7d"] },
+    { value: "30d", label: t.audit.timeframes["30d"] },
   ];
 
   return (
     <Card>
       <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <CardTitle className="text-lg">Recent activity</CardTitle>
+        <CardTitle className="text-lg">{t.audit.title}</CardTitle>
         <div className="flex flex-wrap items-center gap-3 text-xs">
           <div className="flex items-center gap-2">
-            <span className="text-muted-foreground">Timeframe</span>
+            <span className="text-muted-foreground">
+              {t.audit.timeframeLabel}
+            </span>
             <Select value={timeframe} onValueChange={onTimeframeChange}>
               <SelectTrigger className="w-40">
-                <SelectValue placeholder="Timeframe" />
+                <SelectValue placeholder={t.audit.timeframePlaceholder} />
               </SelectTrigger>
               <SelectContent>
                 {timeframeOptions.map((option) => (
@@ -336,16 +363,18 @@ function AuditTimeline({
           </div>
           {resourceTypes.length > 1 ? (
             <div className="flex items-center gap-2 text-xs">
-              <span className="text-muted-foreground">Filter</span>
+              <span className="text-muted-foreground">
+                {t.audit.filterLabel}
+              </span>
               <Select value={filter} onValueChange={onFilterChange}>
                 <SelectTrigger className="w-40">
-                  <SelectValue placeholder="All activity" />
+                  <SelectValue placeholder={t.audit.filterPlaceholder} />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="all">All activity</SelectItem>
+                  <SelectItem value="all">{t.audit.filters.all}</SelectItem>
                   {resourceTypes.map((type) => (
                     <SelectItem key={type} value={type}>
-                      {formatResourceType(type)}
+                      {formatResourceType(type, t)}
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -357,9 +386,7 @@ function AuditTimeline({
       <CardContent className="space-y-4 text-sm">
         {filteredEntries.length === 0 ? (
           <p className="text-muted-foreground">
-            {entries.length === 0
-              ? "No workspace activity has been logged yet."
-              : "No activity matches your filter."}
+            {entries.length === 0 ? t.audit.empty.none : t.audit.empty.filtered}
           </p>
         ) : (
           filteredEntries.map((entry) => (
@@ -368,15 +395,19 @@ function AuditTimeline({
               className="border-muted-foreground/40 border-l-2 pl-4"
             >
               <p className="font-medium">
-                {formatActionLabel(entry.action)} · {entry.resourceType}
+                {formatActionLabel(entry.action, t)} ·{" "}
+                {formatResourceType(entry.resourceType, t)}
               </p>
               <p className="text-muted-foreground text-xs">
-                {entry.actorName ?? "System"} •{" "}
-                {formatRelative(entry.createdAt)}
+                {entry.actorName ?? t.audit.actorFallback} •{" "}
+                {formatRelative(entry.createdAt, t)}
               </p>
               {entry.resourceId ? (
                 <p className="text-muted-foreground text-xs">
-                  Resource ID: {entry.resourceId}
+                  {t.audit.resourceIdLabel.replace(
+                    "{id}",
+                    entry.resourceId ?? "",
+                  )}
                 </p>
               ) : null}
             </div>
@@ -387,42 +418,47 @@ function AuditTimeline({
   );
 }
 
-function formatRelative(value: string | null | undefined) {
-  if (!value) return "recently";
+function formatRelative(
+  value: string | null | undefined,
+  t: AccessTranslations,
+) {
+  if (!value) return t.relativeFallback;
   try {
     return formatDistanceToNowStrict(parseISO(value), { addSuffix: true });
   } catch {
-    return "recently";
+    return t.relativeFallback;
   }
 }
 
-function formatAccessLevel(level: CaregiverAccessLevel) {
-  return level === "edit" ? "Can Manage" : "View Only";
+function formatAccessLevel(level: CaregiverAccessLevel, t: AccessTranslations) {
+  return level === "edit" ? t.permission.labels.edit : t.permission.labels.view;
 }
 
-function formatRelationshipStatus(status: CaregiverRelationshipStatus) {
-  switch (status) {
-    case "accepted":
-      return "Active";
-    case "pending":
-      return "Pending";
-    case "revoked":
-      return "Revoked";
-    default:
-      return status;
-  }
+function formatRelationshipStatus(
+  status: CaregiverRelationshipStatus,
+  t: AccessTranslations,
+) {
+  return (
+    t.relationshipStatus[status as keyof typeof t.relationshipStatus] ?? status
+  );
 }
 
-function formatActionLabel(action: string) {
-  return action
+function formatReadable(value: string) {
+  return value
     .split("_")
     .map((segment) => segment.charAt(0).toUpperCase() + segment.slice(1))
     .join(" ");
 }
 
-function formatResourceType(resourceType: string) {
-  return resourceType
-    .split("_")
-    .map((segment) => segment.charAt(0).toUpperCase() + segment.slice(1))
-    .join(" ");
+function formatActionLabel(action: string, t: AccessTranslations) {
+  const actionMap = t.audit.actions as Record<string, string | undefined>;
+  return actionMap?.[action] ?? formatReadable(action);
+}
+
+function formatResourceType(resourceType: string, t: AccessTranslations) {
+  const resourceMap = t.audit.resourceTypes as Record<
+    string,
+    string | undefined
+  >;
+  return resourceMap?.[resourceType] ?? formatReadable(resourceType);
 }

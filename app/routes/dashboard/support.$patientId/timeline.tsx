@@ -3,7 +3,6 @@ import { CalendarIcon, DownloadIcon, PrinterIcon } from "lucide-react";
 import { Suspense, useId, useMemo, useState } from "react";
 import type { LoaderFunctionArgs } from "react-router";
 import { Await, data, useLoaderData } from "react-router";
-
 import { Alert, AlertDescription, AlertTitle } from "~/components/ui/alert";
 import { Button } from "~/components/ui/button";
 import {
@@ -27,6 +26,7 @@ import {
   type TimelineEvent,
   TimelineVisualization,
 } from "~/components/ui/timeline-visualization";
+import { useTranslations } from "~/lib/i18n/context";
 import { logWorkspaceView } from "~/lib/services/audit-log.server";
 import {
   getPatientTimeline,
@@ -69,26 +69,23 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
 
 export default function SupportPatientTimelineRoute() {
   const { timelinePromise, canManage } = useLoaderData<typeof loader>();
+  const { supportWorkspace } = useTranslations();
+  const t = supportWorkspace.timeline;
 
   return (
     <PullToRefresh>
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2 text-xl">
-            <CalendarIcon className="size-5" /> Patient Health Timeline
+            <CalendarIcon className="size-5" /> {t.cardTitle}
           </CardTitle>
-          <CardDescription>
-            View the patient's health events and milestones over time.
-          </CardDescription>
+          <CardDescription>{t.cardDescription}</CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
           {!canManage && (
             <Alert>
-              <AlertTitle>View Only Access</AlertTitle>
-              <AlertDescription>
-                You have read-only access to this patient's timeline. You cannot
-                add or modify timeline events.
-              </AlertDescription>
+              <AlertTitle>{t.viewOnly.title}</AlertTitle>
+              <AlertDescription>{t.viewOnly.description}</AlertDescription>
             </Alert>
           )}
           <Suspense fallback={<TimelineSkeleton />}>
@@ -147,6 +144,11 @@ function convertToTimelineEvent(event: PatientTimelineEvent): TimelineEvent {
 }
 
 function TimelineView({ events }: { events: PatientTimelineEvent[] }) {
+  const translations = useTranslations();
+  const { supportWorkspace, dashboard } = translations;
+  const common = translations.common;
+  const t = supportWorkspace.timeline;
+  const timelineT = dashboard.timeline;
   const filterSelectId = useId();
   const [eventType, setEventType] = useState<string>("all");
   const [viewMode, setViewMode] = useState<"classic" | "enhanced">("classic");
@@ -162,13 +164,20 @@ function TimelineView({ events }: { events: PatientTimelineEvent[] }) {
   }, [eventType, events]);
 
   const groupedEvents = useMemo(
-    () => groupTimelineEvents(filteredEvents, "Unscheduled"),
-    [filteredEvents],
+    () =>
+      groupTimelineEvents(filteredEvents, timelineT.group.unscheduled ?? ""),
+    [filteredEvents, timelineT.group.unscheduled],
   );
+
+  const eventTypeLabels = timelineT.eventTypes;
+
+  const formatEventType = (type: string) =>
+    eventTypeLabels?.[type as keyof typeof eventTypeLabels] ??
+    type.charAt(0).toUpperCase() + type.slice(1);
 
   const exportCsv = () => {
     if (typeof window === "undefined") return;
-    const csv = buildTimelineCsv(filteredEvents);
+    const csv = buildTimelineCsv(filteredEvents, timelineT.csv.headers);
     const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
@@ -199,17 +208,19 @@ function TimelineView({ events }: { events: PatientTimelineEvent[] }) {
         <div className="flex flex-wrap items-center gap-2 md:gap-3">
           <div className="flex items-center gap-2">
             <Label htmlFor={filterSelectId} className="whitespace-nowrap">
-              Event Type:
+              {t.filters.eventTypeLabel}
             </Label>
             <Select value={eventType} onValueChange={setEventType}>
               <SelectTrigger id={filterSelectId} className="w-[180px]">
-                <SelectValue />
+                <SelectValue placeholder={timelineT.filters.allEvents} />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="all">All Events</SelectItem>
+                <SelectItem value="all">
+                  {timelineT.filters.allEvents}
+                </SelectItem>
                 {eventTypes.map((type) => (
                   <SelectItem key={type} value={type}>
-                    {type}
+                    {formatEventType(type)}
                   </SelectItem>
                 ))}
               </SelectContent>
@@ -217,18 +228,28 @@ function TimelineView({ events }: { events: PatientTimelineEvent[] }) {
           </div>
           <div className="flex items-center gap-2">
             <Label htmlFor="view-mode" className="whitespace-nowrap">
-              View:
+              {t.filters.viewLabel}
             </Label>
             <Select
               value={viewMode}
               onValueChange={(v) => setViewMode(v as "classic" | "enhanced")}
             >
               <SelectTrigger id="view-mode" className="w-[140px]">
-                <SelectValue />
+                <SelectValue
+                  placeholder={
+                    viewMode === "classic"
+                      ? timelineT.views.classic
+                      : timelineT.views.enhanced
+                  }
+                />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="classic">Classic</SelectItem>
-                <SelectItem value="enhanced">Enhanced</SelectItem>
+                <SelectItem value="classic">
+                  {timelineT.views.classic}
+                </SelectItem>
+                <SelectItem value="enhanced">
+                  {timelineT.views.enhanced}
+                </SelectItem>
               </SelectContent>
             </Select>
           </div>
@@ -236,11 +257,11 @@ function TimelineView({ events }: { events: PatientTimelineEvent[] }) {
         <div className="flex flex-wrap gap-2">
           <Button variant="outline" size="sm" onClick={exportCsv}>
             <DownloadIcon className="mr-2 size-4" />
-            Export CSV
+            {timelineT.actions.exportCsv ?? common.actions.export}
           </Button>
           <Button variant="outline" size="sm" onClick={handlePrint}>
             <PrinterIcon className="mr-2 size-4" />
-            Print
+            {timelineT.actions.print}
           </Button>
         </div>
       </div>
@@ -252,9 +273,7 @@ function TimelineView({ events }: { events: PatientTimelineEvent[] }) {
       {viewMode === "classic" && (
         <div className="space-y-4">
           {groupedEvents.length === 0 && (
-            <p className="text-center text-muted-foreground">
-              No timeline events found for this patient.
-            </p>
+            <p className="text-center text-muted-foreground">{t.empty}</p>
           )}
           {groupedEvents.map(({ period, events: periodEvents }) => (
             <div key={period} className="space-y-3">
@@ -364,8 +383,21 @@ function sanitizeCsvCell(value: string | null | undefined): string {
   return `"${escaped}"`;
 }
 
-function buildTimelineCsv(events: PatientTimelineEvent[]): string {
-  const headers = ["Date", "Event Type", "Title", "Description"];
+function buildTimelineCsv(
+  events: PatientTimelineEvent[],
+  headers: {
+    date: string;
+    type: string;
+    title: string;
+    description: string;
+  },
+): string {
+  const headerRow = [
+    headers.date,
+    headers.type,
+    headers.title,
+    headers.description,
+  ];
   const rows = events.map((event) => [
     event.eventDate,
     event.eventType,
@@ -374,7 +406,7 @@ function buildTimelineCsv(events: PatientTimelineEvent[]): string {
   ]);
 
   return [
-    headers.join(","),
+    headerRow.join(","),
     ...rows.map((row) => row.map((cell) => sanitizeCsvCell(cell)).join(",")),
   ].join("\n");
 }

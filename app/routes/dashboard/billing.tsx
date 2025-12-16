@@ -33,6 +33,10 @@ import {
   TableRow,
 } from "~/components/ui/table";
 import { CREDITS_PER_ANALYSIS } from "~/lib/constants/credits";
+import { useTranslations } from "~/lib/i18n/context";
+import type { TranslationDictionary } from "~/lib/i18n/dictionaries";
+import { fallbackDictionary } from "~/lib/i18n/dictionaries";
+import { formatTranslation } from "~/lib/i18n/format";
 import {
   getCreditBalance,
   getTransactionHistory,
@@ -40,11 +44,16 @@ import {
 } from "~/lib/services/credits.server";
 import { requireUser } from "~/middlewares/auth-guard";
 
-export const meta: MetaFunction = () => [{ title: "Billing & Credits" }];
+export const meta: MetaFunction = () => [
+  {
+    title:
+      fallbackDictionary.dashboard.billing.pageTitle ?? "Billing & Credits",
+  },
+];
 
 export const handle = {
-  breadcrumb: () => ({
-    label: "Billing",
+  breadcrumb: (t: (key: string) => string) => ({
+    label: t("dashboard.billing.breadcrumb"),
     to: "/dashboard/billing",
   }),
 };
@@ -69,6 +78,8 @@ export async function loader({ request }: LoaderFunctionArgs) {
   });
 }
 
+type BillingTranslations = TranslationDictionary["dashboard"]["billing"];
+
 function getTransactionIcon(type: string) {
   switch (type) {
     case "purchase":
@@ -88,59 +99,65 @@ function getTransactionIcon(type: string) {
   }
 }
 
-function getTransactionBadge(type: string) {
+function getTransactionBadge(
+  type: string,
+  labels?: BillingTranslations["transactions"]["badgeLabels"],
+) {
   switch (type) {
     case "purchase":
       return (
         <Badge variant="default" className="bg-emerald-500">
-          Purchase
+          {labels?.purchase ?? "Purchase"}
         </Badge>
       );
     case "usage":
-      return <Badge variant="destructive">Used</Badge>;
+      return <Badge variant="destructive">{labels?.usage ?? "Used"}</Badge>;
     case "free_trial":
       return (
         <Badge
           variant="secondary"
           className="bg-purple-100 text-purple-700 dark:bg-purple-900 dark:text-purple-300"
         >
-          Free Trial
+          {labels?.freeTrial ?? "Free Trial"}
         </Badge>
       );
     case "refund":
       return (
         <Badge variant="outline" className="border-blue-500 text-blue-500">
-          Refund
+          {labels?.refund ?? "Refund"}
         </Badge>
       );
     case "reservation":
       return (
         <Badge variant="outline" className="border-amber-500 text-amber-500">
-          Reserved
+          {labels?.reservation ?? "Reserved"}
         </Badge>
       );
     case "release":
-      return <Badge variant="outline">Released</Badge>;
+      return <Badge variant="outline">{labels?.release ?? "Released"}</Badge>;
     default:
       return <Badge variant="outline">{type}</Badge>;
   }
 }
 
-function getServiceLabel(serviceType: string | null) {
+function getServiceLabel(
+  serviceType: string | null,
+  labels?: BillingTranslations["transactions"]["serviceLabels"],
+) {
   if (!serviceType) return null;
   switch (serviceType) {
     case "guideline_analysis":
-      return "Guideline Analysis";
+      return labels?.guideline_analysis ?? "Guideline Analysis";
     case "guideline_recommendation":
-      return "Guideline Recommendation";
+      return labels?.guideline_recommendation ?? "Guideline Recommendation";
     case "second_opinion":
-      return "Second Opinion";
+      return labels?.second_opinion ?? "Second Opinion";
     case "deep_search":
-      return "Deep Search";
+      return labels?.deep_search ?? "Deep Search";
     case "trial_matcher":
-      return "Trial Matcher";
+      return labels?.trial_matcher ?? "Trial Matcher";
     default:
-      return serviceType;
+      return labels?.fallback?.replace("{service}", serviceType) ?? serviceType;
   }
 }
 
@@ -173,14 +190,16 @@ export default function BillingPage() {
   const pricePerAnalysisDisplay = formatPrice(
     basePriceCents * CREDITS_PER_ANALYSIS,
   );
+  const { dashboard } = useTranslations();
+  const t = dashboard.billing;
+  const badgeLabels = t.transactions.badgeLabels;
+  const serviceLabels = t.transactions.serviceLabels;
 
   return (
     <div className="container max-w-4xl space-y-6 py-6">
       <div>
-        <h1 className="font-bold text-2xl tracking-tight">Billing & Credits</h1>
-        <p className="text-muted-foreground">
-          Manage your credits and view transaction history
-        </p>
+        <h1 className="font-bold text-2xl tracking-tight">{t.pageTitle}</h1>
+        <p className="text-muted-foreground">{t.pageDescription}</p>
       </div>
 
       <div className="grid gap-6 md:grid-cols-2">
@@ -193,38 +212,38 @@ export default function BillingPage() {
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               <CreditCardIcon className="h-5 w-5 text-blue-500" />
-              Pricing
+              {t.pricing.title}
             </CardTitle>
-            <CardDescription>
-              Simple, transparent pricing for AI services
-            </CardDescription>
+            <CardDescription>{t.pricing.description}</CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
             <div className="rounded-lg border p-4">
               <div className="flex items-baseline justify-between">
-                <span className="font-medium">Per Credit</span>
+                <span className="font-medium">{t.pricing.perCredit}</span>
                 <span className="font-bold text-2xl">
                   ${pricePerCreditDisplay}
                 </span>
               </div>
               <p className="mt-1 text-muted-foreground text-sm">
-                {CREDITS_PER_ANALYSIS} credits = 1 analysis ($
-                {pricePerAnalysisDisplay} per analysis)
+                {formatTranslation(t.pricing.perCreditHelperTemplate, {
+                  creditsPerAnalysis: CREDITS_PER_ANALYSIS,
+                  pricePerAnalysis: pricePerAnalysisDisplay,
+                })}
               </p>
             </div>
 
             <div className="space-y-2 text-muted-foreground text-sm">
               <p className="flex items-center gap-2">
                 <CheckCircle2Icon className="h-4 w-4 text-emerald-500" />
-                Viewing cached results is always free
+                {t.pricing.bullets.cached}
               </p>
               <p className="flex items-center gap-2">
                 <CheckCircle2Icon className="h-4 w-4 text-emerald-500" />
-                Full refund if analysis fails
+                {t.pricing.bullets.refund}
               </p>
               <p className="flex items-center gap-2">
                 <CheckCircle2Icon className="h-4 w-4 text-emerald-500" />
-                Credits never expire
+                {t.pricing.bullets.neverExpire}
               </p>
             </div>
 
@@ -233,7 +252,7 @@ export default function BillingPage() {
               className="w-full"
             >
               <SparklesIcon className="mr-2 h-4 w-4" />
-              Purchase Credits
+              {t.pricing.purchaseCta}
             </Button>
           </CardContent>
         </Card>
@@ -243,27 +262,29 @@ export default function BillingPage() {
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <HistoryIcon className="h-5 w-5" />
-            Transaction History
+            {t.transactions.title}
           </CardTitle>
-          <CardDescription>Your recent credit transactions</CardDescription>
+          <CardDescription>{t.transactions.description}</CardDescription>
         </CardHeader>
         <CardContent>
           {transactions.length === 0 ? (
             <div className="py-8 text-center">
               <CoinsIcon className="mx-auto h-12 w-12 text-muted-foreground/50" />
               <p className="mt-2 text-muted-foreground text-sm">
-                No transactions yet
+                {t.transactions.empty}
               </p>
             </div>
           ) : (
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Date</TableHead>
-                  <TableHead>Type</TableHead>
-                  <TableHead>Service</TableHead>
-                  <TableHead>Description</TableHead>
-                  <TableHead className="text-right">Amount</TableHead>
+                  <TableHead>{t.transactions.headers.date}</TableHead>
+                  <TableHead>{t.transactions.headers.type}</TableHead>
+                  <TableHead>{t.transactions.headers.service}</TableHead>
+                  <TableHead>{t.transactions.headers.description}</TableHead>
+                  <TableHead className="text-right">
+                    {t.transactions.headers.amount}
+                  </TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -275,11 +296,11 @@ export default function BillingPage() {
                     <TableCell>
                       <div className="flex items-center gap-2">
                         {getTransactionIcon(tx.type)}
-                        {getTransactionBadge(tx.type)}
+                        {getTransactionBadge(tx.type, badgeLabels)}
                       </div>
                     </TableCell>
                     <TableCell className="text-sm">
-                      {getServiceLabel(tx.serviceType)}
+                      {getServiceLabel(tx.serviceType, serviceLabels)}
                     </TableCell>
                     <TableCell className="max-w-[200px] truncate text-muted-foreground text-sm">
                       {tx.description}
