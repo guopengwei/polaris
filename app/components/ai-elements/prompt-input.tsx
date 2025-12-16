@@ -66,6 +66,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "~/components/ui/select";
+import { useTranslations } from "~/lib/i18n/context";
 import { cn } from "~/lib/utils";
 // ============================================================================
 // Provider Context & Types
@@ -268,6 +269,7 @@ export function PromptInputAttachment({
   className,
   ...props
 }: PromptInputAttachmentProps) {
+  const { common } = useTranslations();
   const attachments = usePromptInputAttachments();
 
   const filename = data.filename || "";
@@ -277,6 +279,8 @@ export function PromptInputAttachment({
   const isImage = mediaType === "image";
 
   const attachmentLabel = filename || (isImage ? "Image" : "Attachment");
+  const removeLabel = common.actions.remove ?? "Remove";
+  const removeAttachmentLabel = `${removeLabel} attachment`;
 
   return (
     <PromptInputHoverCard>
@@ -306,7 +310,7 @@ export function PromptInputAttachment({
               )}
             </div>
             <Button
-              aria-label="Remove attachment"
+              aria-label={removeAttachmentLabel}
               className="absolute inset-0 size-5 cursor-pointer rounded p-0 opacity-0 transition-opacity group-hover:pointer-events-auto group-hover:opacity-100 [&>svg]:size-2.5"
               onClick={(e) => {
                 e.stopPropagation();
@@ -316,7 +320,7 @@ export function PromptInputAttachment({
               variant="ghost"
             >
               <XIcon />
-              <span className="sr-only">Remove</span>
+              <span className="sr-only">{removeLabel}</span>
             </Button>
           </div>
 

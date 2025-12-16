@@ -3,6 +3,7 @@ import { XIcon } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import type * as React from "react";
 
+import { useTranslations } from "~/lib/i18n/context";
 import { cn } from "~/lib/utils";
 import { modalBackdrop, modalSlideUp } from "~/lib/motion/patterns";
 
@@ -64,6 +65,7 @@ function DialogContent({
     onAnimationEnd: _onAnimationEnd,
     ...contentProps
   } = props;
+  const { common } = useTranslations();
 
   return (
     <DialogPortal data-slot="dialog-portal">
@@ -84,7 +86,9 @@ function DialogContent({
           {showCloseButton ? (
             <DialogPrimitive.Close className="absolute top-4 right-4 rounded-xs opacity-70 ring-offset-background transition-opacity hover:opacity-100 focus:outline-hidden focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:pointer-events-none data-[state=open]:bg-accent data-[state=open]:text-muted-foreground [&_svg:not([class*='size-'])]:size-4 [&_svg]:pointer-events-none [&_svg]:shrink-0">
               <XIcon />
-              <span className="sr-only">Close</span>
+              <span className="sr-only">
+                {common.actions.close ?? "Close"}
+              </span>
             </DialogPrimitive.Close>
           ) : null}
         </motion.div>

@@ -25,6 +25,7 @@ type LoaderData = {
 type ActionResponse = {
   status: "success" | "error";
   message?: string;
+  code?: string;
 };
 
 export async function loader({ request, params }: LoaderFunctionArgs) {
@@ -69,7 +70,7 @@ export async function action({ request, params }: ActionFunctionArgs) {
   const documentId = params.documentId;
   if (!patientId || !documentId) {
     return data<ActionResponse>(
-      { status: "error", message: "Missing document context." },
+      { status: "error", code: "missing-context" },
       { status: 400 },
     );
   }
@@ -91,7 +92,7 @@ export async function action({ request, params }: ActionFunctionArgs) {
   if (intent === "add-note") {
     if (!canManage) {
       return data<ActionResponse>(
-        { status: "error", message: "Only editors can add notes." },
+        { status: "error", code: "permission" },
         { status: 403 },
       );
     }
@@ -99,7 +100,7 @@ export async function action({ request, params }: ActionFunctionArgs) {
     const excerpt = formData.get("excerpt");
     if (typeof body !== "string" || body.trim().length === 0) {
       return data<ActionResponse>(
-        { status: "error", message: "Note cannot be empty." },
+        { status: "error", code: "note-required" },
         { status: 400 },
       );
     }
@@ -126,13 +127,12 @@ export async function action({ request, params }: ActionFunctionArgs) {
 
       return data<ActionResponse>({
         status: "success",
-        message: "Note added.",
+        code: "note-added",
       });
     } catch (error) {
-      const message =
-        error instanceof Error ? error.message : "Unable to add note.";
+      const message = error instanceof Error ? error.message : undefined;
       return data<ActionResponse>(
-        { status: "error", message },
+        { status: "error", code: "note-failed", message },
         { status: 400 },
       );
     }
@@ -141,14 +141,14 @@ export async function action({ request, params }: ActionFunctionArgs) {
   if (intent === "update-status") {
     if (!canManage) {
       return data<ActionResponse>(
-        { status: "error", message: "Only editors can update status." },
+        { status: "error", code: "permission" },
         { status: 403 },
       );
     }
     const status = formData.get("status");
     if (status !== "ready" && status !== "needs_follow_up") {
       return data<ActionResponse>(
-        { status: "error", message: "Invalid quick action." },
+        { status: "error", code: "invalid-action" },
         { status: 400 },
       );
     }
@@ -178,18 +178,12 @@ export async function action({ request, params }: ActionFunctionArgs) {
 
       return data<ActionResponse>({
         status: "success",
-        message:
-          status === "ready"
-            ? "Document marked as ready."
-            : "Document flagged for follow-up.",
+        code: status === "ready" ? "status-ready" : "status-flagged",
       });
     } catch (error) {
-      const message =
-        error instanceof Error
-          ? error.message
-          : "Unable to update document status.";
+      const message = error instanceof Error ? error.message : undefined;
       return data<ActionResponse>(
-        { status: "error", message },
+        { status: "error", code: "status-failed", message },
         { status: 400 },
       );
     }
@@ -198,14 +192,14 @@ export async function action({ request, params }: ActionFunctionArgs) {
   if (intent === "approve-extraction") {
     if (!canManage) {
       return data<ActionResponse>(
-        { status: "error", message: "Only editors can approve extractions." },
+        { status: "error", code: "permission" },
         { status: 403 },
       );
     }
     const jobId = formData.get("jobId");
     if (typeof jobId !== "string" || jobId.length === 0) {
       return data<ActionResponse>(
-        { status: "error", message: "Job ID is required." },
+        { status: "error", code: "job-required" },
         { status: 400 },
       );
     }
@@ -227,22 +221,19 @@ export async function action({ request, params }: ActionFunctionArgs) {
 
       return data<ActionResponse>({
         status: "success",
-        message: "AI extraction approved.",
+        code: "extraction-approved",
       });
     } catch (error) {
-      const message =
-        error instanceof Error
-          ? error.message
-          : "Unable to approve extraction.";
+      const message = error instanceof Error ? error.message : undefined;
       return data<ActionResponse>(
-        { status: "error", message },
+        { status: "error", code: "extraction-failed", message },
         { status: 400 },
       );
     }
   }
 
   return data<ActionResponse>(
-    { status: "error", message: "Unsupported action." },
+    { status: "error", code: "unsupported-action" },
     { status: 400 },
   );
 }

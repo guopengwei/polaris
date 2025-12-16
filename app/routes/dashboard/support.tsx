@@ -24,6 +24,9 @@ import {
 } from "~/components/ui/select";
 import { Separator } from "~/components/ui/separator";
 import { isCaregiverRole } from "~/lib/constants/roles";
+import { useTranslations } from "~/lib/i18n/context";
+import { fallbackDictionary } from "~/lib/i18n/dictionaries";
+import { formatTranslation } from "~/lib/i18n/format";
 import {
   getSupportQueue,
   type SupportQueueQuickFilterValue,
@@ -40,7 +43,9 @@ type QueuePreferences = {
 
 type QueueSortOption = "attention" | "severity" | "unread" | "name";
 
-export const meta: MetaFunction = () => [{ title: "Support Workspace" }];
+export const meta: MetaFunction = () => [
+  { title: fallbackDictionary.supportWorkspace.queue.metaTitle },
+];
 
 export async function loader({ request }: LoaderFunctionArgs) {
   const { user } = await requireUser(request.headers);
@@ -91,6 +96,8 @@ export default function SupportQueueRoute() {
   const loaderData = useLoaderData<typeof loader>();
   const { caregiver, queue, quickFilters, activeFilter, pagination, search } =
     loaderData;
+  const translations = useTranslations();
+  const t = translations.supportWorkspace.queue;
   const navigate = useNavigate();
   const location = useLocation();
   const revalidator = useRevalidator();
@@ -102,12 +109,12 @@ export default function SupportQueueRoute() {
 
   useRealtimeQueueFeed(() => revalidator.revalidate());
 
-  const subtitle = useMemo(() => {
-    if (pagination.total === 0) {
-      return "You're all caught up.";
-    }
-    return `Tracking ${pagination.total} patients who need attention.`;
-  }, [pagination.total]);
+  const subtitle =
+    pagination.total === 0
+      ? t.subtitle.caughtUp
+      : formatTranslation(t.subtitle.trackingTemplate, {
+          count: pagination.total,
+        });
 
   const trackInteraction = useQueueAnalytics();
   const persistPreferences = useCallback(
@@ -273,30 +280,32 @@ export default function SupportQueueRoute() {
         <CardHeader className="space-y-4">
           <div className="space-y-2">
             <CardTitle className="text-xl">
-              Welcome back, {caregiver.name ?? "Support Team"}
+              {formatTranslation(t.welcomeTemplate, {
+                name: caregiver.name ?? t.welcomeFallbackName,
+              })}
             </CardTitle>
             <p className="text-muted-foreground text-sm">{subtitle}</p>
           </div>
           <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
             <QueueStat
-              label="Patients in view"
+              label={t.stats.patientsInView.label}
               value={pagination.total}
-              helpText="Matches your filters"
+              helpText={t.stats.patientsInView.help}
             />
             <QueueStat
-              label="High priority"
+              label={t.stats.highPriority.label}
               value={highSeverityCount}
-              helpText="High or critical alerts"
+              helpText={t.stats.highPriority.help}
             />
             <QueueStat
-              label="Unread messages"
+              label={t.stats.unreadMessages.label}
               value={unreadMessageCount}
-              helpText="Threads waiting on you"
+              helpText={t.stats.unreadMessages.help}
             />
             <QueueStat
-              label="Pending invites"
+              label={t.stats.pendingInvites.label}
               value={pendingInviteCount}
-              helpText="Access changes to follow up"
+              helpText={t.stats.pendingInvites.help}
             />
           </div>
         </CardHeader>
@@ -304,15 +313,18 @@ export default function SupportQueueRoute() {
 
       <Card>
         <CardHeader className="space-y-2">
-          <CardTitle className="text-lg">Queue controls</CardTitle>
+          <CardTitle className="text-lg">{t.controls.title}</CardTitle>
           <p className="text-muted-foreground text-sm">
-            Adjust filters, search for patients, and refresh your view.
+            {t.controls.description}
           </p>
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="flex flex-wrap gap-2">
             {quickFilters.map((filter) => {
               const isActive = activeFilter === filter.value;
+              const label = t.filters.labels[filter.value] ?? filter.label;
+              const description =
+                t.filters.descriptions[filter.value] ?? filter.description;
               return (
                 <Button
                   key={filter.value}
@@ -325,9 +337,9 @@ export default function SupportQueueRoute() {
                   <Link
                     to={buildFilterLink(filter.value)}
                     prefetch="intent"
-                    aria-label={filter.description}
+                    aria-label={description}
                   >
-                    {filter.label}
+                    {label}
                   </Link>
                 </Button>
               );
@@ -346,17 +358,17 @@ export default function SupportQueueRoute() {
               <Input
                 type="search"
                 name="q"
-                placeholder="Search patients"
+                placeholder={t.controls.searchPlaceholder}
                 value={searchValue}
                 onChange={(event) => {
                   const value = event.currentTarget.value;
                   setSearchValue(value);
                   persistPreferences(activeFilter, value);
                 }}
-                aria-label="Search patients"
+                aria-label={t.controls.searchAriaLabel}
               />
               <Button type="submit" variant="secondary">
-                Search
+                {t.controls.searchButton}
               </Button>
             </Form>
             <div className="flex flex-wrap items-center gap-2">
@@ -364,20 +376,31 @@ export default function SupportQueueRoute() {
                 value={sortBy}
                 onValueChange={(value) => setSortBy(value as QueueSortOption)}
               >
-                <SelectTrigger className="w-[180px]" aria-label="Sort queue">
-                  <SelectValue placeholder="Sort queue" />
+                <SelectTrigger
+                  className="w-[180px]"
+                  aria-label={t.controls.sortAriaLabel}
+                >
+                  <SelectValue placeholder={t.controls.sortPlaceholder} />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="attention">Default ordering</SelectItem>
-                  <SelectItem value="severity">Highest severity</SelectItem>
-                  <SelectItem value="unread">Most unread items</SelectItem>
-                  <SelectItem value="name">Name A–Z</SelectItem>
+                  <SelectItem value="attention">
+                    {t.controls.sortOptions.attention}
+                  </SelectItem>
+                  <SelectItem value="severity">
+                    {t.controls.sortOptions.severity}
+                  </SelectItem>
+                  <SelectItem value="unread">
+                    {t.controls.sortOptions.unread}
+                  </SelectItem>
+                  <SelectItem value="name">
+                    {t.controls.sortOptions.name}
+                  </SelectItem>
                 </SelectContent>
               </Select>
               <Button variant="secondary" size="sm" onClick={handleRefresh}>
                 {isRefreshing || isRevalidating
-                  ? "Refreshing..."
-                  : "Refresh queue"}
+                  ? t.controls.refreshing
+                  : t.controls.refresh}
               </Button>
               <Button
                 variant="ghost"
@@ -385,7 +408,7 @@ export default function SupportQueueRoute() {
                 type="button"
                 onClick={handleConfigureAlerts}
               >
-                Configure alerts
+                {t.controls.configureAlerts}
               </Button>
             </div>
           </div>
@@ -394,8 +417,8 @@ export default function SupportQueueRoute() {
 
       {queue.length === 0 ? (
         <WorkspaceActionCard
-          title="No patients need attention"
-          description="When new messages, tasks, or documents arrive, they will appear here automatically."
+          title={t.empty.title}
+          description={t.empty.description}
         />
       ) : (
         <>
@@ -410,8 +433,15 @@ export default function SupportQueueRoute() {
           </div>
           <div className="flex flex-wrap items-center justify-between gap-3 text-muted-foreground text-sm">
             <span>
-              Page {pagination.page} of {totalPages} · {pagination.total}{" "}
-              {pagination.total === 1 ? "patient" : "patients"}
+              {formatTranslation(t.pagination.template, {
+                page: pagination.page,
+                totalPages,
+                total: pagination.total,
+                unit:
+                  pagination.total === 1
+                    ? t.pagination.unitSingular
+                    : t.pagination.unitPlural,
+              })}
             </span>
             <div className="flex gap-2">
               <Button
@@ -420,7 +450,7 @@ export default function SupportQueueRoute() {
                 disabled={pagination.page <= 1}
                 onClick={() => handlePageChange(pagination.page - 1)}
               >
-                Previous
+                {t.pagination.previous}
               </Button>
               <Button
                 size="sm"
@@ -428,7 +458,7 @@ export default function SupportQueueRoute() {
                 disabled={pagination.page >= totalPages}
                 onClick={() => handlePageChange(pagination.page + 1)}
               >
-                Next
+                {t.pagination.next}
               </Button>
             </div>
           </div>

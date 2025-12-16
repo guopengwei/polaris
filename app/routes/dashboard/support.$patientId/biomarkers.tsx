@@ -59,6 +59,7 @@ import {
   isTrendableBiomarker,
   normalizeBiomarkerName,
 } from "~/lib/clinical/biomarkers";
+import { useTranslations } from "~/lib/i18n/context";
 import { composeBiomarkerSummary } from "~/lib/patient-insights/summaries";
 import { logWorkspaceView } from "~/lib/services/audit-log.server";
 import {
@@ -185,6 +186,8 @@ export async function action({ request, params }: ActionFunctionArgs) {
 
 export default function SupportPatientBiomarkersRoute() {
   const { biomarkersPromise, canManage } = useLoaderData<typeof loader>();
+  const { supportWorkspace } = useTranslations();
+  const t = supportWorkspace.biomarkers;
 
   return (
     <PullToRefresh>
@@ -193,12 +196,9 @@ export default function SupportPatientBiomarkersRoute() {
           <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between sm:gap-6">
             <div className="space-y-2">
               <CardTitle className="flex items-center gap-2 text-xl">
-                <ActivityIcon className="size-5" /> Patient Biomarkers
+                <ActivityIcon className="size-5" /> {t.cardTitle}
               </CardTitle>
-              <CardDescription>
-                Track and monitor the patient's lab results and biomarkers over
-                time.
-              </CardDescription>
+              <CardDescription>{t.cardDescription}</CardDescription>
             </div>
             {canManage && <BiomarkerEntryDialog />}
           </div>
@@ -206,11 +206,8 @@ export default function SupportPatientBiomarkersRoute() {
         <CardContent className="space-y-4">
           {!canManage && (
             <Alert>
-              <AlertTitle>View Only Access</AlertTitle>
-              <AlertDescription>
-                You have read-only access to this patient's biomarkers. You
-                cannot add new readings.
-              </AlertDescription>
+              <AlertTitle>{t.viewOnlyTitle}</AlertTitle>
+              <AlertDescription>{t.viewOnlyDescription}</AlertDescription>
             </Alert>
           )}
           <Suspense fallback={<BiomarkerSkeleton />}>
@@ -228,6 +225,8 @@ export default function SupportPatientBiomarkersRoute() {
 }
 
 function BiomarkersView({ readings }: { readings: PatientBiomarkerReading[] }) {
+  const { supportWorkspace } = useTranslations();
+  const t = supportWorkspace.biomarkers;
   const normalizedReadings = useMemo(
     () =>
       readings.map((reading) => ({
@@ -243,27 +242,27 @@ function BiomarkersView({ readings }: { readings: PatientBiomarkerReading[] }) {
   );
 
   const meta = useMemo(() => {
+    const metrics = t.metrics;
     return [
       {
         label:
           summary.trackedCount === 1
-            ? "Tracked Biomarker"
-            : "Tracked Biomarkers",
+            ? metrics.trackedSingular
+            : metrics.trackedPlural,
         value: String(summary.trackedCount),
       },
       {
-        label: summary.flaggedCount === 1 ? "Flagged Value" : "Flagged Values",
+        label:
+          summary.flaggedCount === 1
+            ? metrics.flaggedSingular
+            : metrics.flaggedPlural,
         value: String(summary.flaggedCount),
       },
     ];
-  }, [summary]);
+  }, [summary.flaggedCount, summary.trackedCount, t.metrics]);
 
   if (normalizedReadings.length === 0) {
-    return (
-      <div className="text-center text-muted-foreground">
-        No biomarker readings found for this patient.
-      </div>
-    );
+    return <div className="text-center text-muted-foreground">{t.empty}</div>;
   }
 
   return (
@@ -277,12 +276,12 @@ function BiomarkersView({ readings }: { readings: PatientBiomarkerReading[] }) {
       </div>
 
       <div className="space-y-3">
-        <h3 className="font-semibold text-lg">Recent Readings</h3>
+        <h3 className="font-semibold text-lg">{t.recentReadings}</h3>
         <BiomarkerReadingsTable readings={normalizedReadings.slice(0, 20)} />
       </div>
 
       <div className="space-y-3">
-        <h3 className="font-semibold text-lg">Trends</h3>
+        <h3 className="font-semibold text-lg">{t.trends}</h3>
         <BiomarkerTrendsGrid readings={normalizedReadings} />
       </div>
     </div>
@@ -294,8 +293,10 @@ function BiomarkerReadingsTable({
 }: {
   readings: PatientBiomarkerReading[];
 }) {
+  const { supportWorkspace } = useTranslations();
+  const t = supportWorkspace.biomarkers.table;
   if (readings.length === 0) {
-    return <div className="text-muted-foreground">No readings available.</div>;
+    return <div className="text-muted-foreground">{t.empty}</div>;
   }
 
   return (
@@ -303,11 +304,11 @@ function BiomarkerReadingsTable({
       <Table>
         <TableHeader>
           <TableRow>
-            <TableHead>Biomarker</TableHead>
-            <TableHead>Value</TableHead>
-            <TableHead>Reference Range</TableHead>
-            <TableHead>Date</TableHead>
-            <TableHead>Status</TableHead>
+            <TableHead>{t.headers.biomarker}</TableHead>
+            <TableHead>{t.headers.value}</TableHead>
+            <TableHead>{t.headers.referenceRange}</TableHead>
+            <TableHead>{t.headers.date}</TableHead>
+            <TableHead>{t.headers.status}</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
@@ -334,7 +335,7 @@ function BiomarkerReadingsTable({
                   {reading.referenceMin !== null &&
                   reading.referenceMax !== null
                     ? `${reading.referenceMin}-${reading.referenceMax} ${reading.unit}`
-                    : "N/A"}
+                    : t.referenceRangeNa}
                 </TableCell>
                 <TableCell className="text-muted-foreground text-sm">
                   {formatDistanceToNowStrict(parseISO(reading.observedAt), {

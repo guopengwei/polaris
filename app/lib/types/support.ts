@@ -12,6 +12,7 @@ export type PatientQueueItem = {
     severity: AttentionSeverity;
     detectedAt: string;
     summary: string;
+    summaries: AttentionSummaryEntry[];
     reasons: AttentionReason[];
   };
   unreadCounts: {
@@ -69,3 +70,8 @@ export type SupportTaskColumn = {
 };
 
 export type SupportTaskBoard = SupportTaskColumn[];
+
+export type AttentionSummaryEntry = {
+  reason: AttentionReason;
+  count?: number;
+};

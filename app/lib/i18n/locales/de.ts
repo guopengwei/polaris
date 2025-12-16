@@ -21,6 +21,8 @@ export const de: TranslationDictionaryOverride = {
       search: "Suchen",
       filter: "Filtern",
       export: "Exportieren",
+      remove: "Entfernen",
+      more: "Mehr",
       close: "Schließen",
       confirm: "Bestätigen",
       submit: "Senden",
@@ -85,6 +87,37 @@ export const de: TranslationDictionaryOverride = {
       noResultsFound: "Keine Ergebnisse gefunden",
       invalidRequest: "Ungültige Anfrage",
     },
+    shortcuts: {
+      heading: "Tastenkürzel",
+      descriptions: {
+        goToDashboard: "Zum Dashboard",
+        goToDocuments: "Zu den Dokumenten",
+        goToMessages: "Zu den Nachrichten",
+        goToSettings: "Zu den Einstellungen",
+        search: "Suchen",
+        newDocument: "Neues Dokument",
+        toggleTheme: "Theme umschalten",
+        showHelp: "Hilfe anzeigen",
+        formSubmit: "Formular absenden",
+        formCancel: "Abbrechen",
+        formReset: "Formular zurücksetzen",
+        table: {
+          next: "Nächste Zeile",
+          previous: "Vorherige Zeile",
+          first: "Erste Zeile",
+          last: "Letzte Zeile",
+          select: "Zeile auswählen",
+          open: "Zeile öffnen",
+        },
+      },
+    },
+    pagination: {
+      previous: "Zurück",
+      next: "Weiter",
+      goToPrevious: "Zur vorherigen Seite",
+      goToNext: "Zur nächsten Seite",
+      morePages: "Weitere Seiten",
+    },
     form: {
       name: "Name",
       email: "E-Mail",
@@ -144,6 +177,13 @@ export const de: TranslationDictionaryOverride = {
           healthSummaries: "Gesundheits-Updates",
           biomarkerInsights: "Laborwerte verstehen",
         },
+      },
+      ui: {
+        quickPrompts: "Schnell-Prompts",
+        thinking: "Denke...",
+        thoughtShort: "Ein paar Sekunden nachgedacht",
+        thoughtDuration: "{seconds} Sekunden nachgedacht",
+        send: "Nachricht senden",
       },
     },
   },
@@ -407,6 +447,23 @@ export const de: TranslationDictionaryOverride = {
       signUp: "Registrieren",
     },
     resendVerification: {
+      title: "Bestätigungs-E-Mail erneut senden",
+      description:
+        "Gib deine E-Mail-Adresse ein, um einen neuen Bestätigungslink zu erhalten",
+      emailLabel: "E-Mail-Adresse",
+      emailPlaceholder: "email@beispiel.com",
+      submit: "Bestätigungs-E-Mail senden",
+      submitting: "Wird gesendet...",
+      tipsTitle: "Keine E-Mail erhalten?",
+      tips: [
+        "Prüfe deinen Spam- oder Junk-Ordner",
+        "Stelle sicher, dass du die richtige E-Mail-Adresse eingegeben hast",
+        "Warte ein paar Minuten, bis die E-Mail ankommt",
+      ],
+      alreadyVerified: "Bereits bestätigt?",
+      signInCta: "Anmelden",
+      success:
+        "Bestätigungs-E-Mail gesendet! Bitte prüfe deinen Posteingang und Spam-Ordner.",
       invalidEmail: "Bitte gib eine gültige E-Mail-Adresse ein",
       failedToSend:
         "Bestätigungs-E-Mail konnte nicht gesendet werden. Bitte versuche es erneut.",
@@ -641,6 +698,162 @@ export const de: TranslationDictionaryOverride = {
     },
   },
   supportWorkspace: {
+    queue: {
+      metaTitle: "Support-Arbeitsbereich",
+      subtitle: {
+        caughtUp: "Alles erledigt.",
+        trackingTemplate:
+          "Verfolgt {count} Patienten, die Aufmerksamkeit benötigen.",
+      },
+      welcomeTemplate: "Willkommen zurück, {name}",
+      welcomeFallbackName: "Support-Team",
+      stats: {
+        patientsInView: {
+          label: "Patienten in Ansicht",
+          help: "Entspricht Ihren Filtern",
+        },
+        highPriority: {
+          label: "Hohe Priorität",
+          help: "Hohe oder kritische Warnungen",
+        },
+        unreadMessages: {
+          label: "Ungelesene Nachrichten",
+          help: "Threads warten auf Sie",
+        },
+        pendingInvites: {
+          label: "Ausstehende Einladungen",
+          help: "Zugriffe nachverfolgen",
+        },
+      },
+      controls: {
+        title: "Queue-Steuerung",
+        description:
+          "Filter anpassen, Patienten suchen und Ansicht aktualisieren.",
+        searchPlaceholder: "Patienten suchen",
+        searchAriaLabel: "Patienten suchen",
+        searchButton: "Suchen",
+        sortAriaLabel: "Queue sortieren",
+        sortPlaceholder: "Queue sortieren",
+        sortOptions: {
+          attention: "Standardreihenfolge",
+          severity: "Höchste Schwere",
+          unread: "Meiste ungelesene Elemente",
+          name: "Name A–Z",
+        },
+        refresh: "Queue aktualisieren",
+        refreshing: "Aktualisieren...",
+        configureAlerts: "Warnungen konfigurieren",
+      },
+      filters: {
+        labels: {
+          all: "Alle",
+          unread: "Ungelesen",
+          high: "Hohe Priorität",
+          "pending-invite": "Ausstehende Einladungen",
+        },
+        descriptions: {
+          all: "Alle Patienten mit einem offenen Aufmerksamkeitssignal.",
+          unread: "Patienten mit ungelesenen Support-Nachrichten.",
+          high: "Nur Warnungen mit hoher/kritischer Schwere anzeigen.",
+          "pending-invite":
+            "Nicht angenommene Einladungen oder Zugriffsänderungen verfolgen.",
+        },
+      },
+      empty: {
+        title: "Keine Patienten benötigen Aufmerksamkeit",
+        description:
+          "Wenn neue Nachrichten, Aufgaben oder Dokumente eintreffen, erscheinen sie hier automatisch.",
+      },
+      pagination: {
+        template: "Seite {page} von {totalPages} · {total} {unit}",
+        unitSingular: "Patient",
+        unitPlural: "Patienten",
+        previous: "Zurück",
+        next: "Weiter",
+      },
+      patientCard: {
+        needsAttention: "Benötigt Aufmerksamkeit",
+        counts: {
+          messages: "Nachrichten",
+          tasks: "Aufgaben",
+          documents: "Dokumente",
+        },
+        openWorkspace: "Workspace öffnen",
+        openWorkspaceAria: "Workspace für {name} öffnen",
+      },
+      attentionSummary: {
+        unread_message: {
+          label: "Ungelesene Nachricht",
+          singular: "1 ungelesene Nachricht",
+          pluralTemplate: "{count} ungelesene Nachrichten",
+        },
+        overdue_todo: {
+          label: "Überfällige Aufgabe",
+          singular: "1 überfällige Aufgabe",
+          pluralTemplate: "{count} überfällige Aufgaben",
+        },
+        due_soon_todo: {
+          label: "Aufgabe bald fällig",
+          singular: "1 Aufgabe bald fällig",
+          pluralTemplate: "{count} Aufgaben bald fällig",
+        },
+        new_document: {
+          label: "Neues Dokument",
+          singular: "1 neues Dokument",
+          pluralTemplate: "{count} neue Dokumente",
+        },
+        manual_review: { label: "Manuelle Prüfung" },
+        pending_invite: { label: "Ausstehende Einladung" },
+        guideline_alert: { label: "Leitlinien-Hinweis" },
+        compliance_audit: { label: "Compliance-Audit" },
+      },
+      attentionReasons: {
+        unread_message: "Ungelesene Nachricht",
+        overdue_todo: "Überfällige Aufgabe",
+        due_soon_todo: "Aufgabe bald fällig",
+        new_document: "Neues Dokument",
+        manual_review: "Manuelle Prüfung",
+        pending_invite: "Ausstehende Einladung",
+        guideline_alert: "Leitlinien-Hinweis",
+        compliance_audit: "Compliance-Audit",
+      },
+    },
+    layout: {
+      metaTitle: "Patienten-Workspace",
+      backToPatients: "Zurück zu Patienten",
+      overviewDescription:
+        "Workspace-Überblick und Kollaborationsbereich für diesen Patienten.",
+      fallbackPatientName: "Patient",
+      idLabelTemplate: "ID · {id}",
+      preferredNameLabel: "Bevorzugter Name",
+      preferredNameFallback: "Nicht gesetzt",
+      signedInAsLabel: "Angemeldet als",
+      signedInAsFallback: "Support-Team",
+      primaryDiagnosisLabel: "Hauptdiagnose",
+      primaryDiagnosisFallback: "Nicht erfasst",
+      contextPrompt: "Mehr Kontext nötig?",
+      manageCaregivers: "Betreuer verwalten",
+      shortcuts: {
+        title: "Workspace-Verknüpfungen",
+        description: "Schnell zu häufig genutzten Tabs und Tools springen.",
+      },
+      tabs: {
+        summary: "Übersicht",
+        documents: "Dokumente",
+        messages: "Nachrichten",
+        tasks: "Aufgaben",
+        access: "Zugriff",
+        marketplace: "Marketplace",
+        guidelines: "Leitlinien",
+        trials: "Studien",
+        biomarkers: "Biomarker",
+        timeline: "Verlauf",
+        assistant: "Assistent",
+        "self-reports": "Selbstberichte",
+        "deep-search": "Recherche",
+        "second-opinion": "Zweitmeinung",
+      },
+    },
     assistant: {
       bannerTitle: "KI-Assistenten-Chats (Nur Lesezugriff)",
       bannerDescription:
@@ -672,6 +885,13 @@ export const de: TranslationDictionaryOverride = {
       statusLabels: {
         read: "Gelesen",
         sent: "Gesendet",
+      },
+      errors: {
+        "patient-id-required": "Patienten-ID ist erforderlich.",
+        "invalid-request": "Ungültige Anfrage",
+        "content-required": "Nachricht darf nicht leer sein",
+        "send-failed": "Nachricht konnte nicht gesendet werden",
+        "invalid-action": "Ungültige Aktion",
       },
       selectThreadPrompt: "Bitte wählen Sie eine Konversation aus",
       quickRepliesLabel: "Schnellantworten:",
@@ -708,6 +928,489 @@ export const de: TranslationDictionaryOverride = {
       threadStartedTemplate: "Gestartet {distance}",
       noConversationSelected: "Bitte wählen Sie eine Konversation aus",
     },
+    guidelines: {
+      viewOnlyTitle: "Nur Lesezugriff",
+      viewOnlyDescription:
+        "Sie haben nur Lesezugriff auf die Leitlinien dieses Patienten. Sie können keine neuen Analysen starten oder Leitlinien auswählen.",
+      cardTitle: "NCCN-Leitlinienanalyse",
+      cardDescription:
+        "Leitlinienanalyse basierend auf NCCN Clinical Practice Guidelines.",
+      noReport: "Keine vollständigen Berichtsdaten verfügbar.",
+    },
+    timeline: {
+      cardTitle: "Gesundheitsverlauf des Patienten",
+      cardDescription:
+        "Gesundheitsereignisse und Meilensteine im Zeitverlauf ansehen.",
+      viewOnly: {
+        title: "Nur Lesezugriff",
+        description:
+          "Sie haben nur Lesezugriff auf den Verlauf. Sie können keine Ereignisse hinzufügen oder ändern.",
+      },
+      filters: {
+        eventTypeLabel: "Ereignistyp",
+        viewLabel: "Ansicht",
+      },
+      empty: "Keine Verlaufseinträge für diesen Patienten gefunden.",
+    },
+    biomarkers: {
+      cardTitle: "Biomarker des Patienten",
+      cardDescription:
+        "Laborwerte und Biomarker im Zeitverlauf verfolgen und überwachen.",
+      viewOnlyTitle: "Nur Lesezugriff",
+      viewOnlyDescription:
+        "Sie haben nur Lesezugriff auf Biomarker. Sie können keine neuen Werte hinzufügen.",
+      empty: "Keine Biomarker-Werte für diesen Patienten gefunden.",
+      recentReadings: "Neueste Werte",
+      trends: "Trends",
+      metrics: {
+        trackedSingular: "Erfasster Biomarker",
+        trackedPlural: "Erfasste Biomarker",
+        flaggedSingular: "Auffälliger Wert",
+        flaggedPlural: "Auffällige Werte",
+      },
+      table: {
+        empty: "Keine Werte verfügbar.",
+        headers: {
+          biomarker: "Biomarker",
+          value: "Wert",
+          referenceRange: "Referenzbereich",
+          date: "Datum",
+          status: "Status",
+        },
+        referenceRangeNa: "k. A.",
+      },
+    },
+    selfReports: {
+      addReport: {
+        trigger: "Eintrag hinzufügen",
+        title: "Selbstbericht hinzufügen",
+        description: "Neuen Selbstbericht für diesen Patienten erfassen.",
+        fieldLabels: {
+          category: "Kategorie",
+          categoryPlaceholder: "Kategorie wählen",
+          symptom: "Symptom",
+          symptomPlaceholder: "z. B. leichter Kopfschmerz",
+          notes: "Notizen (optional)",
+          notesPlaceholder: "Zusätzliche Details",
+          severity: "Schweregrad",
+          severityPlaceholder: "Schweregrad wählen",
+          recordedAt: "Erfasst am",
+        },
+        actions: {
+          cancel: "Abbrechen",
+          submit: "Hinzufügen",
+          submitting: "Wird hinzugefügt...",
+        },
+      },
+      toasts: {
+        success: "Selbstbericht erfolgreich hinzugefügt",
+        error: "Selbstbericht konnte nicht hinzugefügt werden",
+      },
+    },
+    deepSearch: {
+      viewOnly: {
+        title: "Nur Lesezugriff",
+        description:
+          "Sie haben nur Lesezugriff auf Deep Searches dieses Patienten. Sie können keine neuen Suchen starten.",
+      },
+      cardTitle: "Tiefgehende Literaturrecherche",
+      cardDescription:
+        "Medizinische Literatur nach patientenspezifischen Erkenntnissen durchsuchen.",
+      actions: {
+        newSearch: "Neue Suche",
+      },
+      history: {
+        title: "Suchverlauf",
+      },
+      newSearch: {
+        heading: "Neue Suche starten",
+      },
+      messages: {
+        manageRequired:
+          "Sie benötigen Manage-Rechte, um neue Suchen zu starten.",
+        empty: "Keine Suchen gefunden. Starten Sie eine neue Suche.",
+        selectFromHistory:
+          "Wählen Sie eine Suche aus dem Verlauf, um Ergebnisse zu sehen.",
+      },
+      toasts: {
+        started: "Deep Search erfolgreich gestartet",
+        failed: "Deep Search konnte nicht gestartet werden",
+        permission: "Sie benötigen Manage-Rechte, um Suchen zu starten",
+      },
+      errors: {
+        "query-required": "Eine Anfrage ist erforderlich.",
+        "start-failed": "Start der Suche fehlgeschlagen.",
+      },
+      failed: {
+        title: "Suche fehlgeschlagen",
+        description:
+          "Die Suche ist fehlgeschlagen. Bitte versuchen Sie es erneut.",
+      },
+    },
+    marketplace: {
+      overview: {
+        title: "Datenbeitrags-Übersicht",
+        descriptionTemplate:
+          "Einladungen, Einwilligungen und Exporthistorie für {name} prüfen.",
+        stats: {
+          eligibleCampaigns: "Geeignete Kampagnen",
+          eligibleHint: "Basierend auf Kohortenfiltern",
+          activeConsents: "Aktive Einwilligungen",
+          activeHint:
+            "Ausstehende oder widerrufene Einwilligungen ausgeschlossen",
+          exportsRecorded: "Erfasste Exporte",
+          exportsHint: "Enthält eingereihte und abgeschlossene Exporte",
+        },
+      },
+      matches: {
+        title: "Kohorten-Matches",
+        description:
+          "Polaris aktualisiert Matches nachts. Nutzen Sie diese Liste für Gespräche, bevor Exporte gestartet werden.",
+        empty: "Noch keine Kohorten-Matches.",
+        headers: {
+          campaign: "Kampagne",
+          reason: "Grund",
+          matched: "Gematcht",
+        },
+        reasonFallback: "Entspricht Kohortenfiltern",
+      },
+      campaigns: {
+        title: "Kampagnen-Einladungen",
+        description:
+          "Einwilligung wird im Patientendashboard verwaltet. Support kann bei aktiver Einwilligung Exporte anstoßen.",
+        empty: "Für diesen Patienten wurden noch keine Kampagnen ausgegeben.",
+        headers: {
+          campaign: "Kampagne",
+          organization: "Organisation",
+          consent: "Einwilligung",
+          reward: "Vergütung",
+          updated: "Aktualisiert",
+          actions: "Aktionen",
+        },
+        invitePending: "Einladung läuft",
+        independent: "Unabhängig",
+      },
+      exports: {
+        title: "Export-Protokoll",
+        description:
+          "Anonymisierte Exporte und Zahlungsstatus je Kampagne nachverfolgen.",
+        empty: "Noch keine Exporte erstellt.",
+        headers: {
+          campaign: "Kampagne",
+          exported: "Exportiert",
+          sections: "Abschnitte",
+          records: "Datensätze",
+          payment: "Zahlung",
+          reference: "Referenz",
+          download: "Download",
+        },
+        paymentStatus: {
+          pending: "Ausstehend",
+          processing: "In Bearbeitung",
+          paid: "Bezahlt",
+          failed: "Fehlgeschlagen",
+        },
+        copyReference: "Auszahlungsreferenz kopieren",
+        copied: "Kopiert",
+        download: "Download",
+        expiresLabel: "Läuft ab {datetime}",
+        linkExpired: "Link abgelaufen",
+      },
+      actions: {
+        export: "Export erstellen",
+        exporting: "Exportiert…",
+      },
+      toasts: {
+        exportCreated: "Export erstellt",
+        exportQueued: "Export eingereiht. Status unten verfolgen.",
+        exportQueuedWithCount:
+          "{count} Datensätze eingereiht. Status unten verfolgen.",
+        exportFailed: "Export fehlgeschlagen",
+        referenceCopied: "Referenz kopiert",
+        referenceCopyFailed: "Referenz konnte nicht kopiert werden",
+        clipboardUnavailable: "Kein Zugriff auf die Zwischenablage",
+      },
+      common: {
+        na: "k. A.",
+        notAvailable: "Nicht verfügbar",
+      },
+    },
+    documentsPreview: {
+      errors: {
+        "missing-context": "Dokumentkontext fehlt.",
+        permission: "Nur Editoren können diese Aktion ausführen.",
+        "note-required": "Notiz darf nicht leer sein.",
+        "note-failed": "Notiz konnte nicht hinzugefügt werden.",
+        "invalid-action": "Ungültige Schnellaktion.",
+        "status-failed": "Dokumentstatus konnte nicht aktualisiert werden.",
+        "job-required": "Job-ID ist erforderlich.",
+        "extraction-failed": "Extraktion konnte nicht freigegeben werden.",
+        "unsupported-action": "Nicht unterstützte Aktion.",
+      },
+      success: {
+        "note-added": "Notiz hinzugefügt.",
+        "status-ready": "Dokument als bereit markiert.",
+        "status-flagged": "Dokument für Nachverfolgung markiert.",
+        "extraction-approved": "KI-Extraktion freigegeben.",
+      },
+    },
+    documents: {
+      title: "Dokumentenbibliothek",
+      empty:
+        "Keine Dokumente verfügbar. Bitten Sie den Patienten, Unterlagen hochzuladen.",
+      goToWorkspace: "Zum vollständigen Dokumenten-Workspace",
+      untitled: "Unbenanntes Dokument",
+      header: {
+        uploadedTemplate: "Hochgeladen {relative} · {type}",
+      },
+      metadata: {
+        title: "Metadaten",
+        type: "Typ",
+        source: "Quelle",
+        priority: "Priorität",
+        uploaded: "Hochgeladen",
+        uncategorized: "Nicht kategorisiert",
+      },
+      loading: "Dokument-Insights werden geladen…",
+      summary: {
+        title: "KI-Zusammenfassung",
+        pending: "Zusammenfassung ausstehend.",
+        approve: "KI-Extraktion freigeben",
+        approving: "Freigeben...",
+        helper:
+          "Prüfen und freigeben, bevor Zusammenfassung und Highlights finalisiert werden.",
+        approved: "Freigegeben",
+        reviewedTemplate: "Geprüft {relative} von {team}",
+        reviewedByTeam: "Support-Team",
+      },
+      processing: {
+        title: "Verarbeitungsstatus",
+        jobStatus: "Jobstatus",
+        stage: "Phase",
+        queuedAt: "Eingereiht",
+        completedAt: "Abgeschlossen",
+        queued: "eingereiht",
+        inProgress: "In Bearbeitung",
+        lastError: "Letzter Fehler: {error}",
+      },
+      notes: {
+        title: "Interne Notizen",
+        placeholder: "Interne Notiz hinzufügen…",
+        save: "Notiz speichern",
+        empty: "Noch keine Notizen.",
+        authorTemplate: "Autor: {author}",
+        supportAuthor: "Support-Team",
+      },
+      footer: {
+        openDetails: "Vollständige Details öffnen",
+        markReady: "Als bereit markieren",
+        flagFollowUp: "Für Nachverfolgung markieren",
+        readOnly:
+          "Sie können das Dokument ansehen, aber nur Editoren können KI-Extraktionen freigeben oder Metadaten aktualisieren.",
+      },
+      common: {
+        notAvailable: "—",
+      },
+    },
+    secondOpinion: {
+      viewOnly: {
+        title: "Nur Lesezugriff",
+        description:
+          "Sie haben nur Lesezugriff auf Zweitmeinungen. Sie können keine neuen Berichte erzeugen.",
+      },
+      cardTitle: "KI-Zweitmeinung",
+      cardDescription:
+        "Zweitmeinungsberichte basierend auf Leitlinienanalysen ansehen.",
+      toasts: {
+        started: "Zweitmeinung gestartet",
+        failed: "Bericht konnte nicht erstellt werden",
+      },
+      errors: {
+        server_config:
+          "Serverkonfigurationsfehler. Bitte versuchen Sie es erneut.",
+        unexpected_error: "Ein unerwarteter Fehler ist aufgetreten.",
+        unknown_intent: "Unbekannte Anfrage.",
+        missing_guideline: "Eine Leitlinienanalyse ist erforderlich.",
+        missing_analysis_context: "Analysekontext fehlt.",
+      },
+      messages: {
+        noAnalyses:
+          "Keine Leitlinienanalysen gefunden. Führen Sie zuerst eine Analyse aus.",
+        manageRequired:
+          "Sie benötigen Manage-Rechte, um neue Zweitmeinungen zu generieren.",
+      },
+      form: {
+        analysisLabel: "Leitlinienanalyse auswählen",
+        notAvailable: "k. A.",
+        questionLabel: "Optionale Frage",
+        questionPlaceholder:
+          "Stellen Sie eine konkrete Frage für die Zweitmeinung...",
+      },
+      actions: {
+        generate: "Zweitmeinung generieren",
+      },
+      report: {
+        title: "Zweitmeinungsbericht",
+        subtitleTemplate: "Basierend auf {guideline}-Analyse",
+        badge: "Generiert",
+      },
+    },
+    access: {
+      permission: {
+        title: "Ihr Berechtigungsniveau",
+        labels: {
+          admin: "Administrator",
+          edit: "Kann verwalten",
+          view: "Nur ansehen",
+          none: "Kein direkter Zugriff",
+        },
+        status: {
+          fullAccess: "Voller Zugriff",
+          waiting: "Warten auf Annahme der Einladung",
+        },
+        request: {
+          title: "Dokumente oder Aufgaben verwalten?",
+          description:
+            "Erhöhten Zugriff anfragen, damit der Patient ihn freigeben kann.",
+          buttons: {
+            default: "Manage-Zugriff anfragen",
+            requesting: "Anfrage...",
+            sent: "Anfrage gesendet",
+          },
+          success: "Anfrage gesendet. Der Patient wird benachrichtigt.",
+          errorFallback: "Anfrage konnte nicht gesendet werden.",
+          errors: {
+            "patient-id-required": "Patienten-ID ist erforderlich.",
+            "only-caregiver": "Nur Betreuer können Manage-Zugriff anfragen.",
+            "request-failed": "Anfrage konnte nicht gesendet werden.",
+            "unsupported-action": "Nicht unterstützte Aktion.",
+          },
+        },
+      },
+      caregivers: {
+        title: "Support-Team-Zugriff",
+        empty:
+          "Derzeit sind keine Support-Team-Mitglieder mit diesem Patienten verbunden.",
+        pendingName: "Ausstehender Betreuer",
+        pendingEmail: "Warten auf Annahme",
+        acceptedAtTemplate: "Angenommen {relative}",
+        invitedAtTemplate: "Eingeladen {relative}",
+      },
+      audit: {
+        title: "Letzte Aktivitäten",
+        timeframeLabel: "Zeitraum",
+        timeframePlaceholder: "Zeitraum",
+        filterLabel: "Filter",
+        filterPlaceholder: "Alle Aktivitäten",
+        timeframes: {
+          all: "Gesamter Zeitraum",
+          "24h": "Letzte 24 Stunden",
+          "7d": "Letzte 7 Tage",
+          "30d": "Letzte 30 Tage",
+        },
+        filters: {
+          all: "Alle Aktivitäten",
+        },
+        empty: {
+          none: "Noch keine Aktivitäten protokolliert.",
+          filtered: "Keine Aktivitäten entsprechen dem Filter.",
+        },
+        actorFallback: "System",
+        resourceIdLabel: "Ressourcen-ID: {id}",
+        actions: {},
+        resourceTypes: {
+          data_campaign: "Datenkampagne",
+        },
+      },
+      relationshipStatus: {
+        accepted: "Aktiv",
+        pending: "Ausstehend",
+        revoked: "Widerrufen",
+        unknown: "Unbekannt",
+      },
+      relativeFallback: "kürzlich",
+    },
+    summary: {
+      overview: {
+        label: "Patientenübersicht",
+        diagnosisLabel: "Hauptdiagnose: {diagnosis}",
+        buttons: {
+          documents: "Dokumente",
+          tasks: "Aufgaben",
+          messages: "Nachrichten",
+        },
+      },
+      insights: {
+        guideline: {
+          title: "Leitlinien-Insights",
+          empty: "Für diesen Patienten wurde noch keine Analyse erstellt.",
+          cta: "Leitlinien ansehen",
+        },
+        secondOpinion: {
+          title: "Zweitmeinung",
+          empty: "Noch kein Zweitmeinungsbericht vorhanden.",
+          cta: "Bericht ansehen",
+        },
+      },
+      documents: {
+        title: "Neueste Dokumente",
+        empty: "Noch keine Dokumente hochgeladen.",
+        metaTemplate: "{status} • {relative}",
+        viewAll: "Alle Dokumente ansehen",
+      },
+      tasks: {
+        title: "Offene Aufgaben",
+        empty: "Keine offenen Support-Aufgaben.",
+        dueTemplate: "Fällig {relative}",
+        noDueDate: "Kein Fälligkeitsdatum",
+        viewAll: "Alle Aufgaben ansehen",
+        openMessages: "Nachrichten öffnen",
+      },
+      messages: {
+        title: "Nachrichten",
+        unreadTemplate:
+          "{count} ungelesene Nachricht{suffix} wartet auf Antwort.",
+        unreadSuffixPlural: "en",
+        caughtUp: "Alles erledigt – keine ungelesenen Nachrichten.",
+        recentEmpty:
+          "Noch keine Unterhaltungen. Starten Sie einen Thread im Tab Nachrichten.",
+      },
+      insightCard: {
+        updatedTemplate: "Aktualisiert {relative}",
+        noActivity: "Keine Aktivität",
+      },
+      relativeFallbacks: {
+        unknown: "unbekannt",
+        recently: "kürzlich",
+      },
+    },
+    trials: {
+      viewOnlyTitle: "Nur Lesezugriff",
+      viewOnlyDescription:
+        "Sie haben nur Lesezugriff auf die Studien dieses Patienten. Sie können kein neues Matching starten.",
+      cardTitle: "Studien-Matching",
+      toasts: {
+        started: "Studien-Matching gestartet",
+        failed: "Start fehlgeschlagen",
+      },
+      status: {
+        running: "Matching läuft",
+        lastRun: "Letzter Lauf",
+        completedTemplate: "Abgeschlossen {distance}",
+        failed: "Letzter Versuch fehlgeschlagen",
+        processing: "Studien werden verarbeitet...",
+      },
+      matches: {
+        none: "Noch keine Studien gefunden.",
+        singular: "1 Studie aus dem letzten Lauf gespeichert.",
+        plural: "{count} Studien aus dem letzten Lauf gespeichert.",
+      },
+      assessment: {
+        label: "Bewertungstiefe",
+        optionTemplate: "Top {count} Studie{s}",
+        description: "Wir prüfen die ersten {limit} Studien im Detail.",
+      },
+    },
   },
   dashboard: {
     title: "Dashboard",
@@ -715,6 +1418,112 @@ export const de: TranslationDictionaryOverride = {
     reviewTimeline: "Zeitstrahl prüfen",
     inviteSupportTeam: "Unterstützer einladen",
     getSecondOpinion: "Zweitmeinung",
+    billing: {
+      breadcrumb: "Abrechnung",
+      pageTitle: "Abrechnung & Credits",
+      pageDescription: "Credits verwalten und Transaktionen ansehen",
+      balance: {
+        title: "Credit-Guthaben",
+        subtitle: "Credits nutzen, um KI-Analysen auszuführen",
+        availableLabel: "Credits verfügbar",
+        readyToUseTemplate: "{count} Credits einsatzbereit",
+        reservedSuffixTemplate: ", plus {count} für laufende Jobs reserviert",
+        freeTrialRunsTemplate: "{runs} kostenloser Testlauf{s} verbleibend",
+        freeTrialCreditsTemplate:
+          "{credits} kostenloses Test-Credit{s} verfügbar",
+        lifetimePurchased: "Insgesamt gekauft",
+        lifetimeUsed: "Insgesamt verwendet",
+        purchaseCta: "Credits kaufen",
+        compactLabel: "{count} Credit{s}",
+        freeTrialBadge: "{runs} Gratis-Lauf{s}",
+      },
+      paymentRequired: {
+        titles: {
+          expired: "Gratis-Test abgelaufen",
+          insufficient: "Credits erforderlich",
+        },
+        descriptions: {
+          expired:
+            "Du hast alle Gratis-Credits aufgebraucht. Kaufe Credits, um {serviceName} weiter zu nutzen.",
+          insufficient:
+            "Du hast nicht genug Credits für {serviceName}. Jede Analyse kostet {credits} Credits.",
+        },
+        serviceNameFallback: "diesen Service",
+        balanceLabel: "{count} Credit{s} verfügbar",
+        freeTrialLabel:
+          "{runs} Gratis-Lauf{s_runs} übrig ({credits} Gratis-Test-Credit{s_credits})",
+        actions: {
+          purchase: "Credits kaufen",
+          viewBilling: "Abrechnung ansehen",
+        },
+        banner: {
+          title: "Credits erforderlich, um die Analyse auszuführen",
+          purchase: "Kaufen",
+        },
+      },
+      purchaseDialog: {
+        title: "Credits kaufen",
+        descriptionTemplate:
+          "{creditsPerAnalysis} Credits = 1 Analyse. $" +
+          "{pricePerCredit} pro Credit ($" +
+          "{pricePerAnalysis} pro Analyse).",
+        quickSelectLabel: "Schnellauswahl",
+        popularBadge: "Beliebt",
+        analysisCountTemplate: "{count} Analyse{suffix}",
+        customAmountLabel: "Oder eigenen Betrag eingeben",
+        customAmountPlaceholder: "Mindestens {minCredits} Credits",
+        customAmountError: "Mindestkauf: {minCredits} Credits (1 Analyse)",
+        summaryLabel: "{count} Credits",
+        summaryAnalysisTemplate: "= {count} Analyse{suffix}",
+        submit: {
+          defaultTemplate: "{credits} Credits für $" + "{price} kaufen",
+          processing: "Wird verarbeitet...",
+        },
+        stripeNote: "Sichere Zahlung über Stripe",
+      },
+      pricing: {
+        title: "Preise",
+        description: "Einfache, transparente Preise für KI-Services",
+        perCredit: "Pro Credit",
+        perCreditHelperTemplate:
+          "{creditsPerAnalysis} Credits = 1 Analyse ($" +
+          "{pricePerAnalysis} pro Analyse)",
+        bullets: {
+          cached: "Zwischengespeicherte Ergebnisse ansehen ist immer kostenlos",
+          refund: "Volle Rückerstattung, wenn die Analyse fehlschlägt",
+          neverExpire: "Credits verfallen nie",
+        },
+        purchaseCta: "Credits kaufen",
+      },
+      transactions: {
+        title: "Transaktionsverlauf",
+        description: "Deine letzten Credit-Transaktionen",
+        empty: "Noch keine Transaktionen",
+        headers: {
+          date: "Datum",
+          type: "Typ",
+          service: "Service",
+          description: "Beschreibung",
+          amount: "Betrag",
+        },
+        badgeLabels: {
+          purchase: "Kauf",
+          usage: "Verwendet",
+          freeTrial: "Gratis-Test",
+          refund: "Rückerstattung",
+          reservation: "Reserviert",
+          release: "Freigegeben",
+        },
+        serviceLabels: {
+          guideline_analysis: "Leitlinienanalyse",
+          guideline_recommendation: "Leitlinienempfehlung",
+          second_opinion: "Zweitmeinung",
+          deep_search: "Deep Search",
+          trial_matcher: "Studien-Matching",
+          fallback: "{service}",
+        },
+      },
+    },
     greeting: "Hallo, {preferredName}!",
     sidebar: {
       patientHub: "Patientenbereich",
@@ -2678,10 +3487,127 @@ export const de: TranslationDictionaryOverride = {
           resetCta: "Zum Reset-Formular ↗",
         },
         sessions: {
-          title: "Aktive Sitzungen",
+          title: "Sitzungen",
           description:
-            "Hier sehen Sie, wo Sie angemeldet sind. Sie können sich bei Bedarf von allen anderen Geräten abmelden.",
+            "Falls nötig, kannst du dich von allen anderen Browser-Sitzungen abmelden. Einige deiner letzten Sitzungen werden unten angezeigt, aber diese Liste ist möglicherweise nicht vollständig. Wenn du glaubst, dass dein Konto kompromittiert wurde, solltest du auch dein Passwort ändern.",
+          errorLoading: "Fehler beim Laden der Sitzungen.",
+          refresh: "Aktualisieren",
+          empty: "Keine Sitzungen gefunden.",
+          toastSuccess: "Andere Sitzungen wurden erfolgreich abgemeldet.",
+          toastError: "Ein unerwarteter Fehler ist aufgetreten.",
+          revoke: {
+            trigger: "Andere Sitzungen abmelden",
+            title: "Bist du sicher?",
+            description:
+              "Möchtest du dich von anderen Sitzungen abmelden? Du bleibst nur in der aktuellen Sitzung angemeldet.",
+            cancel: "Abbrechen",
+            confirm: "Abmelden",
+            confirming: "Wird abgemeldet...",
+          },
+          labels: {
+            currentDevice: "Aktuelles Gerät",
+            ipAddress: "IP-Adresse: {address}",
+            unknownIp: "unbekannt",
+            lastActive: "Zuletzt aktiv: {timestamp}",
+          },
         },
+      },
+    },
+    support: {
+      taskBoard: {
+        addTask: "Aufgabe hinzufügen",
+        addTaskDisabled: "Nur Manager können neue Aufgaben hinzufügen.",
+        adding: "Wird hinzugefügt...",
+        add: "Aufgabe hinzufügen",
+        addPlaceholder: "Zu {column} hinzufügen",
+        viewDetails: "Details ansehen",
+        moveUp: "Nach oben",
+        moveDown: "Nach unten",
+        toPreviousColumn: "Zur vorherigen Spalte",
+        toNextColumn: "Zur nächsten Spalte",
+        dragHandleDescription: "Ziehgriff",
+        caregiver: "Betreuer",
+        unassigned: "Nicht zugewiesen",
+        noDueDate: "Kein Fälligkeitsdatum",
+        due: "Fällig {date}",
+        empty: {
+          manage:
+            "Noch keine Aufgaben. Füge eine hinzu, um Arbeit sichtbar zu machen.",
+          view: "Keine Aufgaben in dieser Spalte.",
+        },
+        reorderAriaLabel: "Aufgabe {title} neu anordnen",
+        normal: "Normal",
+        priority: {
+          low: "Niedrig",
+          normal: "Normal",
+          high: "Hoch",
+          urgent: "Dringend",
+        },
+        keyboardInstructions: {
+          grab: "Fokussiere den Ziehgriff und drücke Enter oder Leertaste, um die Aufgabe zu greifen. Nutze dann die Pfeiltasten zum Verschieben. Mit Escape abbrechen.",
+          grabbed:
+            "Aufgabe gegriffen. Mit Pfeiltasten innerhalb oder zwischen Spalten bewegen. Enter zum Ablegen oder Escape zum Abbrechen.",
+        },
+        form: {
+          title: "Aufgabendetails",
+          currentlyIn: "Aktuell in {column}",
+          titleLabel: "Titel",
+          priorityLabel: "Priorität",
+          dueDateLabel: "Fälligkeitsdatum",
+          descriptionLabel: "Beschreibung",
+          selectPriorityPlaceholder: "Priorität wählen",
+          saveChanges: "Änderungen speichern",
+          saving: "Speichern…",
+          saveDueDate: "Fälligkeitsdatum speichern",
+          savingDueDate: "Speichern…",
+          clearDueDate: "Datum entfernen",
+          descriptionPlaceholder:
+            "Mehr Kontext oder nächste Schritte für diese Aufgabe hinzufügen.",
+        },
+        lanes: {
+          tasks: "Aufgaben",
+          todo: "Zu erledigen",
+          inProgress: "In Bearbeitung",
+          review: "Prüfen",
+          done: "Erledigt",
+          notSet: "Nicht gesetzt",
+        },
+        summary: {
+          lane: "Spalte",
+          assignee: "Zuständig",
+          dueDate: "Fälligkeitsdatum",
+          priority: "Priorität",
+          notSet: "Nicht gesetzt",
+        },
+        activity: {
+          title: "Aktivitätsverlauf",
+          loading: "Aktivität wird geladen...",
+          empty: "Noch keine Aktivität aufgezeichnet.",
+        },
+        assignSelf: "Mir zuweisen",
+        clearAssignee: "Zuweisung entfernen",
+        readOnly: {
+          titleLabel: "Titel",
+          descriptionLabel: "Beschreibung",
+          noDetails: "Noch keine zusätzlichen Details.",
+          notice:
+            "Du kannst diese Aufgabe ansehen, aber nur Betreuer mit Manage-Zugriff können sie bearbeiten.",
+        },
+        errors: {
+          "patient-id-required": "Patienten-ID ist erforderlich.",
+          "permission-denied":
+            "Du hast keine Berechtigung, Aufgaben zu verwalten.",
+          "title-required": "Aufgabentitel ist erforderlich.",
+          "invalid-column": "Ungültige Spalte.",
+          "invalid-due-date": "Ungültiges Fälligkeitsdatum.",
+          "invalid-assignment": "Ungültige Zuweisungsänderung.",
+          "task-id-required": "Aufgaben-ID ist erforderlich.",
+          "invalid-description": "Ungültige Beschreibung.",
+          "invalid-priority": "Ungültige Priorität.",
+          "no-changes": "Keine Änderungen übermittelt.",
+          "unsupported-action": "Nicht unterstützte Aktion.",
+        },
+        relativeFallback: "bald",
       },
     },
   },

@@ -10,6 +10,8 @@ import {
   CardTitle,
 } from "~/components/ui/card";
 import { getRunsFromCredits } from "~/lib/constants/credits";
+import { useTranslations } from "~/lib/i18n/context";
+import { formatTranslation } from "~/lib/i18n/format";
 
 export interface CreditBalanceData {
   balance: number;
@@ -32,19 +34,47 @@ export function CreditBalance({
   showPurchaseButton = true,
   compact = false,
 }: CreditBalanceProps) {
+  const {
+    dashboard: {
+      billing: { balance: t },
+    },
+  } = useTranslations();
   const availableCredits = data.balance;
   const freeTrialRunsRemaining = getRunsFromCredits(data.freeTrialRemaining);
+  const creditSuffix = availableCredits === 1 ? "" : "s";
+  const compactCreditCopy = formatTranslation(t.compactLabel, {
+    count: availableCredits,
+  }).replace("{s}", creditSuffix);
+  const freeTrialSuffix = freeTrialRunsRemaining === 1 ? "" : "s";
+  const freeTrialCreditSuffix = data.freeTrialRemaining === 1 ? "" : "s";
+  const freeTrialBadgeCopy = formatTranslation(t.freeTrialBadge, {
+    runs: freeTrialRunsRemaining,
+  }).replace("{s}", freeTrialSuffix);
+  const availableCopy = formatTranslation(t.readyToUseTemplate, {
+    count: availableCredits,
+  });
+  const reservedCopy =
+    data.reservedBalance > 0
+      ? formatTranslation(t.reservedSuffixTemplate, {
+          count: data.reservedBalance,
+        })
+      : "";
+  const freeTrialRunsCopy = formatTranslation(t.freeTrialRunsTemplate, {
+    runs: freeTrialRunsRemaining,
+  }).replace("{s}", freeTrialSuffix);
+  const freeTrialCreditsCopy = formatTranslation(t.freeTrialCreditsTemplate, {
+    credits: data.freeTrialRemaining,
+  }).replace("{s}", freeTrialCreditSuffix);
 
   if (compact) {
     return (
       <div className="flex items-center gap-2">
         <CoinsIcon className="h-4 w-4 text-amber-500" />
-        <span className="font-medium text-sm">{availableCredits} credits</span>
+        <span className="font-medium text-sm">{compactCreditCopy}</span>
         {data.freeTrialRemaining > 0 && (
           <Badge variant="secondary" className="text-xs">
             <GiftIcon className="mr-1 h-3 w-3" />
-            {freeTrialRunsRemaining} free run
-            {freeTrialRunsRemaining === 1 ? "" : "s"}
+            {freeTrialBadgeCopy}
           </Badge>
         )}
       </div>
@@ -56,27 +86,21 @@ export function CreditBalance({
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
           <CoinsIcon className="h-5 w-5 text-amber-500" />
-          Credit Balance
+          {t.title}
         </CardTitle>
-        <CardDescription>
-          Use credits to run AI-powered analyses
-        </CardDescription>
+        <CardDescription>{t.subtitle}</CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
         <div className="flex items-baseline gap-2">
           <span className="font-bold text-4xl">{availableCredits}</span>
-          <span className="text-muted-foreground">credits available</span>
+          <span className="text-muted-foreground">{t.availableLabel}</span>
         </div>
 
         <p className="text-muted-foreground text-sm">
-          {availableCredits} credits ready to use
-          {data.reservedBalance > 0 && ", plus "}
+          {availableCopy}
           {data.reservedBalance > 0 && (
-            <span className="font-medium text-foreground">
-              {` ${data.reservedBalance} reserved`}
-            </span>
+            <span className="font-medium text-foreground">{reservedCopy}</span>
           )}
-          {data.reservedBalance > 0 && " for jobs in progress"}
         </p>
 
         {data.freeTrialRemaining > 0 && (
@@ -84,12 +108,10 @@ export function CreditBalance({
             <GiftIcon className="h-5 w-5 text-emerald-600 dark:text-emerald-400" />
             <div>
               <p className="font-medium text-emerald-700 dark:text-emerald-300">
-                {freeTrialRunsRemaining} free trial run
-                {freeTrialRunsRemaining === 1 ? "" : "s"} remaining
+                {freeTrialRunsCopy}
               </p>
               <p className="text-emerald-600 text-xs dark:text-emerald-400">
-                {data.freeTrialRemaining} free trial credit
-                {data.freeTrialRemaining === 1 ? "" : "s"} available
+                {freeTrialCreditsCopy}
               </p>
             </div>
           </div>
@@ -97,11 +119,13 @@ export function CreditBalance({
 
         <div className="grid grid-cols-2 gap-4 border-t pt-4">
           <div>
-            <p className="text-muted-foreground text-sm">Lifetime purchased</p>
+            <p className="text-muted-foreground text-sm">
+              {t.lifetimePurchased}
+            </p>
             <p className="font-semibold text-lg">{data.lifetimePurchased}</p>
           </div>
           <div>
-            <p className="text-muted-foreground text-sm">Lifetime used</p>
+            <p className="text-muted-foreground text-sm">{t.lifetimeUsed}</p>
             <p className="font-semibold text-lg">{data.lifetimeUsed}</p>
           </div>
         </div>
@@ -109,7 +133,7 @@ export function CreditBalance({
         {showPurchaseButton && (
           <Button onClick={onPurchase} className="w-full">
             <SparklesIcon className="mr-2 h-4 w-4" />
-            Purchase Credits
+            {t.purchaseCta}
           </Button>
         )}
       </CardContent>

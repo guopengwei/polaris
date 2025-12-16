@@ -19,6 +19,9 @@ import { Separator } from "~/components/ui/separator";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "~/components/ui/tabs";
 import { db } from "~/lib/database/db.server";
 import { patientProfiles, user as users } from "~/lib/database/schema";
+import { useTranslations } from "~/lib/i18n/context";
+import { fallbackDictionary } from "~/lib/i18n/dictionaries";
+import { formatTranslation } from "~/lib/i18n/format";
 import { requireSupportWorkspaceUser } from "~/lib/services/support-workspace-access.server";
 import type { PatientWorkspaceTab } from "~/lib/types/support";
 
@@ -38,23 +41,6 @@ type LoaderData = {
 
 type PatientWorkspaceContext = LoaderData;
 
-const TAB_LABELS: Record<PatientWorkspaceTab, string> = {
-  summary: "Summary",
-  documents: "Documents",
-  messages: "Messages",
-  tasks: "Tasks",
-  access: "Access",
-  marketplace: "Marketplace",
-  guidelines: "Guidelines",
-  trials: "Trials",
-  biomarkers: "Biomarkers",
-  timeline: "Timeline",
-  assistant: "Assistant",
-  "self-reports": "Self Reports",
-  "deep-search": "Deep Search",
-  "second-opinion": "Second Opinion",
-};
-
 const TAB_SEGMENTS: Record<PatientWorkspaceTab, string | null> = {
   summary: null,
   documents: "documents",
@@ -72,13 +58,15 @@ const TAB_SEGMENTS: Record<PatientWorkspaceTab, string | null> = {
   "second-opinion": "second-opinion",
 };
 
+const layoutTranslations = fallbackDictionary.supportWorkspace.layout;
+
 export const meta: MetaFunction<typeof loader> = ({ data }) => {
   const suffix = data?.patient?.name
     ? ` – ${data.patient.name}`
     : data?.patient?.id
       ? ` – ${data.patient.id}`
       : "";
-  return [{ title: `Patient Workspace${suffix}` }];
+  return [{ title: `${layoutTranslations.metaTitle}${suffix}` }];
 };
 
 export async function loader({ request, params }: LoaderFunctionArgs) {
@@ -105,7 +93,8 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
   return data<LoaderData>({
     patient: {
       id: patient.id,
-      name: patient.name ?? patient.email ?? "Patient",
+      name:
+        patient.name ?? patient.email ?? layoutTranslations.fallbackPatientName,
       preferredName: profile?.preferredName ?? null,
       diagnosis: profile?.primaryDiagnosis ?? null,
     },
@@ -137,6 +126,9 @@ export default function SupportPatientWorkspaceLayout() {
   const { patient, caregiver, tabs } = loaderData;
   const location = useLocation();
   const navigate = useNavigate();
+  const translations = useTranslations();
+  const t = translations.supportWorkspace.layout;
+  const tabLabels = t.tabs;
 
   const currentTab = resolveTabFromPath(location.pathname);
   const displayName = patient.preferredName ?? patient.name;
@@ -157,7 +149,7 @@ export default function SupportPatientWorkspaceLayout() {
         <div className="flex-1 space-y-4">
           <MobileBackButton
             fallbackPath="/dashboard/support"
-            label="Back to patients"
+            label={t.backToPatients}
           />
 
           <Card className="border-border/70 bg-background/90 shadow-sm">
@@ -168,12 +160,12 @@ export default function SupportPatientWorkspaceLayout() {
                     {displayName}
                   </CardTitle>
                   <p className="text-muted-foreground text-sm">
-                    Workspace overview and collaboration hub for this patient.
+                    {t.overviewDescription}
                   </p>
                 </div>
                 <div className="flex flex-wrap gap-2">
                   <Badge variant="secondary" className="text-xs">
-                    ID · {patient.id}
+                    {formatTranslation(t.idLabelTemplate, { id: patient.id })}
                   </Badge>
                   {patient.diagnosis ? (
                     <Badge
@@ -188,38 +180,38 @@ export default function SupportPatientWorkspaceLayout() {
               <div className="grid gap-2 text-sm sm:grid-cols-2 lg:grid-cols-3">
                 <div className="rounded-lg border border-border/60 bg-muted/30 px-3 py-2">
                   <p className="text-muted-foreground text-xs uppercase">
-                    Preferred name
+                    {t.preferredNameLabel}
                   </p>
                   <p className="font-medium">
-                    {patient.preferredName ?? "Not set"}
+                    {patient.preferredName ?? t.preferredNameFallback}
                   </p>
                 </div>
                 <div className="rounded-lg border border-border/60 bg-muted/30 px-3 py-2">
                   <p className="text-muted-foreground text-xs uppercase">
-                    Signed in as
+                    {t.signedInAsLabel}
                   </p>
                   <p className="font-medium">
-                    {caregiver.name ?? "Support Team"}
+                    {caregiver.name ?? t.signedInAsFallback}
                   </p>
                 </div>
                 <div className="rounded-lg border border-border/60 bg-muted/30 px-3 py-2">
                   <p className="text-muted-foreground text-xs uppercase">
-                    Primary diagnosis
+                    {t.primaryDiagnosisLabel}
                   </p>
                   <p className="font-medium">
-                    {patient.diagnosis ?? "Not captured"}
+                    {patient.diagnosis ?? t.primaryDiagnosisFallback}
                   </p>
                 </div>
               </div>
             </CardHeader>
             <Separator />
             <CardContent className="flex flex-wrap items-center gap-2 text-sm">
-              <span className="text-muted-foreground">Need more context?</span>
+              <span className="text-muted-foreground">{t.contextPrompt}</span>
               <Link
                 to="/dashboard/caregivers"
                 className="text-primary underline underline-offset-4"
               >
-                Manage caregivers
+                {t.manageCaregivers}
               </Link>
             </CardContent>
           </Card>
@@ -227,27 +219,35 @@ export default function SupportPatientWorkspaceLayout() {
 
         <Card className="lg:w-[320px]">
           <CardHeader className="space-y-2">
-            <CardTitle className="text-lg">Workspace shortcuts</CardTitle>
+            <CardTitle className="text-lg">{t.shortcuts.title}</CardTitle>
             <p className="text-muted-foreground text-sm">
-              Jump directly to frequent tabs and tools.
+              {t.shortcuts.description}
             </p>
           </CardHeader>
           <CardContent className="flex flex-wrap gap-2">
             <Button asChild size="sm">
-              <Link to={buildTabPath(patient.id, "summary")}>Summary</Link>
+              <Link to={buildTabPath(patient.id, "summary")}>
+                {tabLabels.summary}
+              </Link>
             </Button>
             <Button asChild size="sm" variant="secondary">
-              <Link to={buildTabPath(patient.id, "documents")}>Documents</Link>
+              <Link to={buildTabPath(patient.id, "documents")}>
+                {tabLabels.documents}
+              </Link>
             </Button>
             <Button asChild size="sm" variant="secondary">
-              <Link to={buildTabPath(patient.id, "messages")}>Messages</Link>
+              <Link to={buildTabPath(patient.id, "messages")}>
+                {tabLabels.messages}
+              </Link>
             </Button>
             <Button asChild size="sm" variant="outline">
-              <Link to={buildTabPath(patient.id, "tasks")}>Tasks</Link>
+              <Link to={buildTabPath(patient.id, "tasks")}>
+                {tabLabels.tasks}
+              </Link>
             </Button>
             <Button asChild size="sm" variant="outline">
               <Link to={buildTabPath(patient.id, "guidelines")}>
-                Guidelines
+                {tabLabels.guidelines}
               </Link>
             </Button>
           </CardContent>
@@ -259,7 +259,7 @@ export default function SupportPatientWorkspaceLayout() {
           <TabsList className="w-full flex-wrap justify-start gap-2">
             {tabs.map((tab) => (
               <TabsTrigger key={tab} value={tab} className="capitalize">
-                {TAB_LABELS[tab]}
+                {tabLabels[tab]}
               </TabsTrigger>
             ))}
           </TabsList>

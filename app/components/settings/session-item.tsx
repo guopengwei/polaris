@@ -1,6 +1,8 @@
 import { MonitorIcon, SmartphoneIcon } from "lucide-react";
 
 import type { authClient } from "~/lib/auth/auth.client";
+import { useTranslations } from "~/lib/i18n/context";
+import { formatTranslation } from "~/lib/i18n/format";
 import { formatDate, parseUserAgent } from "~/lib/utils";
 
 export function SessionItem({
@@ -10,8 +12,14 @@ export function SessionItem({
   session: typeof authClient.$Infer.Session.session;
   currentSessionToken: string;
 }) {
+  const { dashboard } = useTranslations();
+  const t = dashboard.settings.pages.sessions;
   const { system, browser, isMobile } = parseUserAgent(session.userAgent || "");
   const isCurrentSession = session.token === currentSessionToken;
+  const ipAddress = session.ipAddress ?? t.labels.unknownIp;
+  const lastActive = formatTranslation(t.labels.lastActive, {
+    timestamp: formatDate(session.createdAt, "MMM d, yyyy hh:mm a"),
+  });
 
   return (
     <div className="flex w-full items-center justify-between gap-4 px-4 py-3">
@@ -32,16 +40,16 @@ export function SessionItem({
           {isCurrentSession && (
             <span className="flex h-3 flex-shrink-0 items-center gap-1 rounded-md border border-primary px-0.5 text-primary text-xs sm:h-auto sm:px-1.5">
               <span className="size-1.5 rounded-full bg-primary" />
-              <span className="hidden sm:inline">Current device</span>
+              <span className="hidden sm:inline">{t.labels.currentDevice}</span>
             </span>
           )}
         </div>
 
         <div className="space-x-2 text-muted-foreground text-xs">
-          <span>IP Address: {session.ipAddress || "unknown"}</span>
           <span>
-            Last active: {formatDate(session.createdAt, "MMM d, yyyy hh:mm a")}
+            {formatTranslation(t.labels.ipAddress, { address: ipAddress })}
           </span>
+          <span>{lastActive}</span>
         </div>
       </div>
     </div>

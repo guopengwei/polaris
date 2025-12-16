@@ -189,14 +189,10 @@ COMMIT;
   }
 
   try {
-    const { stdout, stderr } = await execFileAsync(
-      "wrangler",
-      wranglerArgs,
-      {
-        cwd: projectRoot,
-        maxBuffer: 10 * 1024 * 1024,
-      },
-    );
+    const { stdout, stderr } = await execFileAsync("wrangler", wranglerArgs, {
+      cwd: projectRoot,
+      maxBuffer: 10 * 1024 * 1024,
+    });
     if (stdout.trim()) {
       console.log(stdout.trim());
     }

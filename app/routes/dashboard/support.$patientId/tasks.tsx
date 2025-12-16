@@ -73,7 +73,7 @@ export default function SupportPatientTasksRoute() {
 export async function action({ request, params }: ActionFunctionArgs) {
   const patientId = params.patientId;
   if (!patientId) {
-    return data({ error: "Patient ID is required." }, { status: 400 });
+    return data({ error: "patient-id-required" }, { status: 400 });
   }
 
   const user = await requireSupportWorkspaceUser(request, patientId);
@@ -92,18 +92,15 @@ export async function action({ request, params }: ActionFunctionArgs) {
 
   if (intent === "create-task") {
     if (!canManage) {
-      return data(
-        { error: "You do not have permission to manage tasks." },
-        { status: 403 },
-      );
+      return data({ error: "permission-denied" }, { status: 403 });
     }
     const title = formData.get("title");
     const column = formData.get("column");
     if (typeof title !== "string" || title.trim().length === 0) {
-      return data({ error: "Task title is required." }, { status: 400 });
+      return data({ error: "title-required" }, { status: 400 });
     }
     if (!isTaskColumn(column)) {
-      return data({ error: "Invalid column." }, { status: 400 });
+      return data({ error: "invalid-column" }, { status: 400 });
     }
     await createSupportTask({
       patientId,
@@ -117,18 +114,15 @@ export async function action({ request, params }: ActionFunctionArgs) {
 
   if (intent === "move-task") {
     if (!canManage) {
-      return data(
-        { error: "You do not have permission to manage tasks." },
-        { status: 403 },
-      );
+      return data({ error: "permission-denied" }, { status: 403 });
     }
     const taskId = formData.get("taskId");
     const column = formData.get("column");
     if (typeof taskId !== "string" || taskId.length === 0) {
-      return data({ error: "Task ID is required." }, { status: 400 });
+      return data({ error: "task-id-required" }, { status: 400 });
     }
     if (!isTaskColumn(column)) {
-      return data({ error: "Invalid column." }, { status: 400 });
+      return data({ error: "invalid-column" }, { status: 400 });
     }
     const beforeTask = formData.get("beforeTaskId");
     const beforeTaskId =
@@ -150,14 +144,11 @@ export async function action({ request, params }: ActionFunctionArgs) {
 
   if (intent === "update-task") {
     if (!canManage) {
-      return data(
-        { error: "You do not have permission to manage tasks." },
-        { status: 403 },
-      );
+      return data({ error: "permission-denied" }, { status: 403 });
     }
     const taskId = formData.get("taskId");
     if (typeof taskId !== "string" || taskId.length === 0) {
-      return data({ error: "Task ID is required." }, { status: 400 });
+      return data({ error: "task-id-required" }, { status: 400 });
     }
     const assignAction = formData.get("assign");
 
@@ -166,14 +157,14 @@ export async function action({ request, params }: ActionFunctionArgs) {
     let dueDate: Date | null | undefined;
     if (hasDueDate) {
       if (typeof dueDateValue !== "string") {
-        return data({ error: "Invalid due date." }, { status: 400 });
+        return data({ error: "invalid-due-date" }, { status: 400 });
       }
       dueDate =
         dueDateValue.trim().length === 0
           ? null
           : parseDateInput(dueDateValue.trim());
       if (dueDate === undefined) {
-        return data({ error: "Invalid due date." }, { status: 400 });
+        return data({ error: "invalid-due-date" }, { status: 400 });
       }
     }
 
@@ -184,7 +175,7 @@ export async function action({ request, params }: ActionFunctionArgs) {
       } else if (assignAction === "clear") {
         assigneeId = null;
       } else {
-        return data({ error: "Invalid assignment change." }, { status: 400 });
+        return data({ error: "invalid-assignment" }, { status: 400 });
       }
     }
 
@@ -192,7 +183,7 @@ export async function action({ request, params }: ActionFunctionArgs) {
     if (formData.has("title")) {
       const titleValue = formData.get("title");
       if (typeof titleValue !== "string" || titleValue.trim().length === 0) {
-        return data({ error: "Task title is required." }, { status: 400 });
+        return data({ error: "title-required" }, { status: 400 });
       }
       title = titleValue.trim();
     }
@@ -201,7 +192,7 @@ export async function action({ request, params }: ActionFunctionArgs) {
     if (formData.has("description")) {
       const descriptionValue = formData.get("description");
       if (typeof descriptionValue !== "string") {
-        return data({ error: "Invalid description." }, { status: 400 });
+        return data({ error: "invalid-description" }, { status: 400 });
       }
       const normalized = descriptionValue.trim();
       description = normalized.length === 0 ? null : normalized;
@@ -223,7 +214,7 @@ export async function action({ request, params }: ActionFunctionArgs) {
       typeof description === "undefined" &&
       typeof priority === "undefined"
     ) {
-      return data({ error: "No changes submitted." }, { status: 400 });
+      return data({ error: "no-changes" }, { status: 400 });
     }
 
     await updateSupportTaskMetadata({
@@ -239,7 +230,7 @@ export async function action({ request, params }: ActionFunctionArgs) {
     return data({ status: "success" });
   }
 
-  return data({ error: "Unsupported action." }, { status: 400 });
+  return data({ error: "unsupported-action" }, { status: 400 });
 }
 
 function isTaskColumn(value: unknown): value is SupportTaskColumnValue {

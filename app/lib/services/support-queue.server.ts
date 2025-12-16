@@ -15,8 +15,12 @@ import {
   patientProfiles,
   todo,
 } from "~/lib/database/schema";
+import { fallbackDictionary } from "~/lib/i18n/dictionaries";
 import { getCaregiverPatients } from "~/lib/services/caregiver-access.server";
-import type { PatientQueueItem } from "~/lib/types/support";
+import type {
+  AttentionSummaryEntry,
+  PatientQueueItem,
+} from "~/lib/types/support";
 
 type QueueEvent = {
   id: string;
@@ -53,21 +57,24 @@ type QuickFilterDefinition = SupportQueueFilterOption & {
 const QUICK_FILTERS: QuickFilterDefinition[] = [
   {
     value: "all",
-    label: "All",
-    description: "Every patient that currently has an open attention signal.",
+    label: fallbackDictionary.supportWorkspace.queue.filters.labels.all,
+    description:
+      fallbackDictionary.supportWorkspace.queue.filters.descriptions.all,
     predicate: (events) => events.length > 0,
   },
   {
     value: "unread",
-    label: "Unread",
-    description: "Patients with unread support messages.",
+    label: fallbackDictionary.supportWorkspace.queue.filters.labels.unread,
+    description:
+      fallbackDictionary.supportWorkspace.queue.filters.descriptions.unread,
     predicate: (events) =>
       events.some((event) => event.reason === "unread_message"),
   },
   {
     value: "high",
-    label: "High Priority",
-    description: "Only show high/critical severity alerts.",
+    label: fallbackDictionary.supportWorkspace.queue.filters.labels.high,
+    description:
+      fallbackDictionary.supportWorkspace.queue.filters.descriptions.high,
     predicate: (events) =>
       events.some(
         (event) => event.severity === "high" || event.severity === "critical",
@@ -75,8 +82,14 @@ const QUICK_FILTERS: QuickFilterDefinition[] = [
   },
   {
     value: "pending-invite",
-    label: "Pending Invites",
-    description: "Unaccepted invitations or access changes to follow up on.",
+    label:
+      fallbackDictionary.supportWorkspace.queue.filters.labels[
+        "pending-invite"
+      ],
+    description:
+      fallbackDictionary.supportWorkspace.queue.filters.descriptions[
+        "pending-invite"
+      ],
     predicate: (events) =>
       events.some((event) => event.reason === "pending_invite"),
   },
@@ -166,7 +179,7 @@ export async function getSupportQueue({
       if (events.length === 0) {
         return [];
       }
-      const { primary, summary } = summarizeAttention(events);
+      const { primary, summary, summaries } = summarizeAttention(events);
       return [
         {
           patientId: relationship.patient.id,
@@ -181,6 +194,7 @@ export async function getSupportQueue({
             severity: primary.severity,
             detectedAt: primary.detectedAt.toISOString(),
             summary,
+            summaries,
             reasons: Array.from(
               new Set(events.map((event) => event.reason)),
             ) as AttentionReason[],
@@ -358,44 +372,70 @@ function summarizeAttention(events: QueueEvent[]) {
   if (!primary) {
     throw new Error("summarizeAttention requires at least one event.");
   }
-  const summary = sorted
-    .map((event) => summarizeEvent(event))
+  const summaries = sorted
+    .map((event) => buildSummaryEntry(event))
     .filter(Boolean)
-    .slice(0, 3)
-    .join(" • ");
+    .slice(0, 3) as AttentionSummaryEntry[];
+  const summary = formatSummaryEntries(summaries, primary.reason);
   return {
     primary,
-    summary: summary || getAttentionConfig(primary.reason).description,
+    summary,
+    summaries,
   };
 }
 
-function summarizeEvent(event: QueueEvent): string {
-  const config = getAttentionConfig(event.reason);
+function buildSummaryEntry(event: QueueEvent): AttentionSummaryEntry | null {
   switch (event.reason) {
     case "unread_message": {
       const count = Number(event.metadata?.unreadCount ?? 0);
-      if (count > 0) {
-        return `${count} unread message${count === 1 ? "" : "s"}`;
-      }
-      return config.label;
+      return { reason: event.reason, count: count > 0 ? count : undefined };
     }
     case "overdue_todo": {
       const count = Number(event.metadata?.todoCount ?? 0);
-      if (count > 0) {
-        return `${count} overdue task${count === 1 ? "" : "s"}`;
-      }
-      return config.label;
+      return { reason: event.reason, count: count > 0 ? count : undefined };
     }
     case "new_document": {
       const count = Number(event.metadata?.documentCount ?? 0);
-      if (count > 0) {
-        return `${count} new document${count === 1 ? "" : "s"}`;
-      }
-      return config.label;
+      return { reason: event.reason, count: count > 0 ? count : undefined };
     }
     default:
-      return config.label;
+      return { reason: event.reason };
   }
+}
+
+function formatSummaryEntries(
+  entries: AttentionSummaryEntry[],
+  fallbackReason: AttentionReason,
+): string {
+  const translations =
+    fallbackDictionary.supportWorkspace.queue.attentionSummary;
+  const attentionLabels =
+    fallbackDictionary.supportWorkspace.queue.attentionReasons;
+  if (entries.length === 0) {
+    const fallbackConfig = getAttentionConfig(fallbackReason);
+    return fallbackConfig.description;
+  }
+  const formatted = entries.map((entry) => {
+    const translation = translations[entry.reason];
+    if (entry.count && entry.count > 0 && translation) {
+      if (
+        entry.count === 1 &&
+        "singular" in translation &&
+        translation.singular
+      ) {
+        return translation.singular;
+      }
+      if ("pluralTemplate" in translation && translation.pluralTemplate) {
+        return translation.pluralTemplate.replace("{count}", `${entry.count}`);
+      }
+    }
+    return (
+      translation?.label ??
+      attentionLabels[entry.reason] ??
+      getAttentionConfig(entry.reason).label
+    );
+  });
+  return formatted.join(" • ");
 }
 
 function safeJsonParse<T>(value: string): T | undefined {

@@ -1,6 +1,5 @@
 import { Suspense } from "react";
 import { Await, data, useNavigate } from "react-router";
-import { toast } from "sonner";
 
 import { SignOutOfOtherSessions } from "~/components/settings/session-action";
 import { SessionItem } from "~/components/settings/session-item";
@@ -12,10 +11,17 @@ import { authClient } from "~/lib/auth/auth.client";
 import { serverAuth } from "~/lib/auth/auth.server";
 import { AppInfo } from "~/lib/config";
 import { useTranslations } from "~/lib/i18n/context";
+import { fallbackDictionary } from "~/lib/i18n/dictionaries";
 import type { Route } from "./+types/sessions";
 
 export const meta: Route.MetaFunction = () => {
-  return [{ title: `Sessions - ${AppInfo.name}` }];
+  const title =
+    fallbackDictionary.dashboard.settings.pages.sessions.title ?? "Sessions";
+  return [
+    {
+      title: `${title} - ${AppInfo.name}`,
+    },
+  ];
 };
 
 export async function loader({ request }: Route.LoaderArgs) {
@@ -29,21 +35,25 @@ export async function clientAction(_: Route.ClientActionArgs) {
   const { error } = await authClient.revokeOtherSessions();
 
   if (error) {
-    toast.error(error.message || "An unexpected error occurred.");
-    return { status: "error" };
+    return {
+      status: "error",
+      message:
+        error.message ??
+        fallbackDictionary.dashboard.settings.pages.sessions.toastError ??
+        "An unexpected error occurred.",
+    };
   }
 
-  toast.success("Other sessions signed out successfully.");
   return { status: "success" };
 }
 
 export default function SessionsRoute({ loaderData }: Route.ComponentProps) {
   const { session } = useAuthUser();
   const navigate = useNavigate();
-  const t = useTranslations().dashboard.settings?.pages.sessions;
+  const t = useTranslations().dashboard.settings.pages.sessions;
 
   return (
-    <SettingsLayout title={t?.title ?? "Sessions"} description={t?.description}>
+    <SettingsLayout title={t.title} description={t.description}>
       <div className="py-4">
         <Suspense
           fallback={
@@ -63,7 +73,7 @@ export default function SessionsRoute({ loaderData }: Route.ComponentProps) {
             resolve={loaderData.listSessions}
             errorElement={
               <div className="flex items-center justify-between rounded-lg border px-4 py-3 shadow-xs">
-                <p>Error loading sessions.</p>
+                <p>{t.errorLoading}</p>
                 <Button
                   variant="outline"
                   size="sm"
@@ -71,7 +81,7 @@ export default function SessionsRoute({ loaderData }: Route.ComponentProps) {
                     navigate(".");
                   }}
                 >
-                  Refresh
+                  {t.refresh}
                 </Button>
               </div>
             }
@@ -80,7 +90,7 @@ export default function SessionsRoute({ loaderData }: Route.ComponentProps) {
               <div className="space-y-4">
                 <div className="divide-y rounded-lg border shadow-xs">
                   {resolvedSessions.length === 0 ? (
-                    <div className="px-4 py-3">No sessions found.</div>
+                    <div className="px-4 py-3">{t.empty}</div>
                   ) : (
                     resolvedSessions.map((item) => (
                       <SessionItem

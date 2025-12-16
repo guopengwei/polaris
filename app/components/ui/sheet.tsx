@@ -8,6 +8,7 @@ import {
 } from "framer-motion";
 import * as React from "react";
 
+import { useTranslations } from "~/lib/i18n/context";
 import { cn } from "~/lib/utils";
 import { modalBackdrop, sheetSlideLeft, sheetSlideRight } from "~/lib/motion/patterns";
 
@@ -73,6 +74,7 @@ function SheetContent({
   side?: "top" | "right" | "bottom" | "left";
   onOpenChange?: (open: boolean) => void;
 }) {
+  const { common } = useTranslations();
   const {
     onDrag: _onDrag,
     onDragStart: _onDragStart,
@@ -142,7 +144,9 @@ function SheetContent({
           {children}
           <SheetPrimitive.Close className="absolute top-4 right-4 rounded-xs opacity-70 ring-offset-background transition-opacity hover:opacity-100 focus:outline-hidden focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:pointer-events-none data-[state=open]:bg-secondary">
             <XIcon className="size-4" />
-            <span className="sr-only">Close</span>
+            <span className="sr-only">
+              {common.actions.close ?? "Close"}
+            </span>
           </SheetPrimitive.Close>
         </motion.div>
       </SheetPrimitive.Content>

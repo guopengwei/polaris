@@ -8,6 +8,7 @@ import {
   CollapsibleContent,
   CollapsibleTrigger,
 } from "~/components/ui/collapsible";
+import { useTranslations } from "~/lib/i18n/context";
 import { cn } from "~/lib/utils";
 import { Shimmer } from "./shimmer";
 
@@ -111,19 +112,35 @@ export const Reasoning = memo(
 
 export type ReasoningTriggerProps = ComponentProps<typeof CollapsibleTrigger>;
 
-const getThinkingMessage = (isStreaming: boolean, duration?: number) => {
+const getThinkingMessage = (
+  isStreaming: boolean,
+  duration: number | undefined,
+  messages: {
+    thinking: string;
+    short: string;
+    durationTemplate: string;
+  },
+) => {
   if (isStreaming || duration === 0) {
-    return <Shimmer duration={1}>Thinking...</Shimmer>;
+    return <Shimmer duration={1}>{messages.thinking}</Shimmer>;
   }
   if (duration === undefined) {
-    return <p>Thought for a few seconds</p>;
+    return <p>{messages.short}</p>;
   }
-  return <p>Thought for {duration} seconds</p>;
+  return (
+    <p>{messages.durationTemplate.replace("{seconds}", String(duration))}</p>
+  );
 };
 
 export const ReasoningTrigger = memo(
   ({ className, children, ...props }: ReasoningTriggerProps) => {
     const { isStreaming, isOpen, duration } = useReasoning();
+    const { common } = useTranslations();
+    const thinkingMessages = {
+      thinking: common.assistant.ui.thinking,
+      short: common.assistant.ui.thoughtShort,
+      durationTemplate: common.assistant.ui.thoughtDuration,
+    };
 
     return (
       <CollapsibleTrigger
@@ -136,7 +153,7 @@ export const ReasoningTrigger = memo(
         {children ?? (
           <>
             <BrainIcon className="size-4" />
-            {getThinkingMessage(isStreaming, duration)}
+            {getThinkingMessage(isStreaming, duration, thinkingMessages)}
             <ChevronDownIcon
               className={cn(
                 "size-4 transition-transform",

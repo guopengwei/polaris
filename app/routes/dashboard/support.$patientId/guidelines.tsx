@@ -31,6 +31,7 @@ import {
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "~/components/ui/tabs";
 import { db } from "~/lib/database/db.server";
 import { userGuidelineSelections } from "~/lib/database/schema";
+import { useTranslations } from "~/lib/i18n/context";
 import { resolveEffectiveAiLanguageResolution } from "~/lib/i18n/effective-language.server";
 import { recordAiLanguageResolution } from "~/lib/i18n/language-observability.server";
 import {
@@ -369,16 +370,15 @@ export async function action({ request, params }: ActionFunctionArgs) {
 export default function SupportPatientGuidelinesRoute() {
   const { selectedGuidelineId, currentAnalysis, jobs, canManage } =
     useLoaderData<typeof loader>();
+  const { supportWorkspace } = useTranslations();
+  const t = supportWorkspace.guidelines;
 
   return (
     <div className="space-y-6">
       {!canManage && (
         <Alert>
-          <AlertTitle>View Only Access</AlertTitle>
-          <AlertDescription>
-            You have read-only access to this patient's guidelines. You cannot
-            trigger new analyses or select guidelines.
-          </AlertDescription>
+          <AlertTitle>{t.viewOnlyTitle}</AlertTitle>
+          <AlertDescription>{t.viewOnlyDescription}</AlertDescription>
         </Alert>
       )}
 
@@ -386,12 +386,9 @@ export default function SupportPatientGuidelinesRoute() {
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <BookOpenCheckIcon className="size-5" />
-            NCCN Guideline Analysis
+            {t.cardTitle}
           </CardTitle>
-          <CardDescription>
-            View patient's guideline analysis based on NCCN clinical practice
-            guidelines.
-          </CardDescription>
+          <CardDescription>{t.cardDescription}</CardDescription>
         </CardHeader>
         <CardContent>
           <GuidelinesContent
@@ -507,14 +504,13 @@ function GuidelineAnalysisViewComponent({
 }: {
   analysis: GuidelineAnalysisView;
 }) {
-  const [activeTab, setActiveTab] = useState("summary");
+  const [activeTab, setActiveTab] = useState("overview");
+  const { dashboard, supportWorkspace } = useTranslations();
+  const tabsT = dashboard.guidelines.analysis.tabs;
+  const t = supportWorkspace.guidelines;
 
   if (!analysis.comprehensiveReport) {
-    return (
-      <div className="text-muted-foreground">
-        No comprehensive report data available.
-      </div>
-    );
+    return <div className="text-muted-foreground">{t.noReport}</div>;
   }
 
   const report = analysis.comprehensiveReport;
@@ -522,14 +518,14 @@ function GuidelineAnalysisViewComponent({
   return (
     <Tabs value={activeTab} onValueChange={setActiveTab}>
       <TabsList className="w-full justify-start overflow-x-auto">
-        <TabsTrigger value="summary">Executive Summary</TabsTrigger>
-        <TabsTrigger value="diagnosis">Diagnosis</TabsTrigger>
-        <TabsTrigger value="treatment">Treatment Strategy</TabsTrigger>
-        <TabsTrigger value="toxicity">Toxicity Management</TabsTrigger>
-        <TabsTrigger value="holistic">Holistic Care</TabsTrigger>
-        <TabsTrigger value="questions">Doctor Questions</TabsTrigger>
+        <TabsTrigger value="overview">{tabsT.overview}</TabsTrigger>
+        <TabsTrigger value="diagnosis">{tabsT.diagnosis}</TabsTrigger>
+        <TabsTrigger value="treatment">{tabsT.treatment}</TabsTrigger>
+        <TabsTrigger value="toxicity">{tabsT.toxicity}</TabsTrigger>
+        <TabsTrigger value="holistic">{tabsT.holistic}</TabsTrigger>
+        <TabsTrigger value="questions">{tabsT.questions}</TabsTrigger>
       </TabsList>
-      <TabsContent value="summary" className="mt-4">
+      <TabsContent value="overview" className="mt-4">
         <ExecutiveSummaryTab report={report} />
       </TabsContent>
       <TabsContent value="diagnosis" className="mt-4">

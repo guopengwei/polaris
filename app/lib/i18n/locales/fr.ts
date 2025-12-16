@@ -21,6 +21,8 @@ export const fr: TranslationDictionaryOverride = {
       search: "Rechercher",
       filter: "Filtrer",
       export: "Exporter",
+      remove: "Retirer",
+      more: "Plus",
       close: "Fermer",
       confirm: "Confirmer",
       submit: "Envoyer",
@@ -85,6 +87,37 @@ export const fr: TranslationDictionaryOverride = {
       noResultsFound: "Aucun résultat trouvé",
       invalidRequest: "Requête invalide",
     },
+    shortcuts: {
+      heading: "Raccourcis clavier",
+      descriptions: {
+        goToDashboard: "Aller au tableau de bord",
+        goToDocuments: "Aller aux documents",
+        goToMessages: "Aller aux messages",
+        goToSettings: "Aller aux paramètres",
+        search: "Rechercher",
+        newDocument: "Nouveau document",
+        toggleTheme: "Basculer le thème",
+        showHelp: "Afficher l'aide",
+        formSubmit: "Envoyer le formulaire",
+        formCancel: "Annuler",
+        formReset: "Réinitialiser le formulaire",
+        table: {
+          next: "Ligne suivante",
+          previous: "Ligne précédente",
+          first: "Première ligne",
+          last: "Dernière ligne",
+          select: "Sélectionner la ligne",
+          open: "Ouvrir la ligne",
+        },
+      },
+    },
+    pagination: {
+      previous: "Précédent",
+      next: "Suivant",
+      goToPrevious: "Aller à la page précédente",
+      goToNext: "Aller à la page suivante",
+      morePages: "Plus de pages",
+    },
     form: {
       name: "Nom",
       email: "E-mail",
@@ -145,6 +178,13 @@ export const fr: TranslationDictionaryOverride = {
           healthSummaries: "Synthèses de santé",
           biomarkerInsights: "Suivi des biomarqueurs",
         },
+      },
+      ui: {
+        quickPrompts: "Suggestions rapides",
+        thinking: "Réflexion...",
+        thoughtShort: "Réflexion de quelques secondes",
+        thoughtDuration: "Réflexion pendant {seconds} secondes",
+        send: "Envoyer le message",
       },
     },
   },
@@ -408,6 +448,23 @@ export const fr: TranslationDictionaryOverride = {
       signUp: "S’inscrire",
     },
     resendVerification: {
+      title: "Renvoyer l’e-mail de vérification",
+      description:
+        "Saisissez votre adresse e-mail pour recevoir un nouveau lien de vérification",
+      emailLabel: "Adresse e-mail",
+      emailPlaceholder: "email@exemple.com",
+      submit: "Envoyer l’e-mail de vérification",
+      submitting: "Envoi...",
+      tipsTitle: "Vous n'avez pas reçu l’e-mail ?",
+      tips: [
+        "Vérifiez votre dossier spam ou courrier indésirable",
+        "Assurez-vous d’avoir saisi la bonne adresse e-mail",
+        "Patientez quelques minutes le temps que l’e-mail arrive",
+      ],
+      alreadyVerified: "Déjà vérifié ?",
+      signInCta: "Se connecter",
+      success:
+        "E-mail de vérification envoyé ! Vérifiez votre boîte de réception et vos spams.",
       invalidEmail: "Veuillez saisir une adresse e-mail valide",
       failedToSend:
         "Impossible d'envoyer l'e-mail de vérification. Veuillez réessayer.",
@@ -641,6 +698,161 @@ export const fr: TranslationDictionaryOverride = {
     },
   },
   supportWorkspace: {
+    queue: {
+      metaTitle: "Espace de soutien",
+      subtitle: {
+        caughtUp: "Vous êtes à jour.",
+        trackingTemplate:
+          "Suivi de {count} patients nécessitant une attention.",
+      },
+      welcomeTemplate: "Bon retour, {name}",
+      welcomeFallbackName: "Équipe de soutien",
+      stats: {
+        patientsInView: {
+          label: "Patients affichés",
+          help: "Selon vos filtres",
+        },
+        highPriority: {
+          label: "Priorité élevée",
+          help: "Alertes élevées ou critiques",
+        },
+        unreadMessages: {
+          label: "Messages non lus",
+          help: "Fils en attente de réponse",
+        },
+        pendingInvites: {
+          label: "Invitations en attente",
+          help: "Accès à relancer",
+        },
+      },
+      controls: {
+        title: "Contrôles de la file",
+        description:
+          "Ajustez les filtres, recherchez un patient et actualisez la vue.",
+        searchPlaceholder: "Rechercher des patients",
+        searchAriaLabel: "Rechercher des patients",
+        searchButton: "Rechercher",
+        sortAriaLabel: "Trier la file",
+        sortPlaceholder: "Trier la file",
+        sortOptions: {
+          attention: "Ordre par défaut",
+          severity: "Sévérité la plus élevée",
+          unread: "Le plus d’éléments non lus",
+          name: "Nom A–Z",
+        },
+        refresh: "Actualiser la file",
+        refreshing: "Actualisation...",
+        configureAlerts: "Configurer les alertes",
+      },
+      filters: {
+        labels: {
+          all: "Tous",
+          unread: "Non lus",
+          high: "Priorité élevée",
+          "pending-invite": "Invitations en attente",
+        },
+        descriptions: {
+          all: "Tous les patients ayant un signal d’attention ouvert.",
+          unread: "Patients avec des messages de support non lus.",
+          high: "Afficher uniquement les alertes élevées/critiques.",
+          "pending-invite":
+            "Invitations non acceptées ou changements d’accès à relancer.",
+        },
+      },
+      empty: {
+        title: "Aucun patient ne nécessite d’attention",
+        description:
+          "Lorsque de nouveaux messages, tâches ou documents arrivent, ils apparaîtront ici automatiquement.",
+      },
+      pagination: {
+        template: "Page {page} sur {totalPages} · {total} {unit}",
+        unitSingular: "patient",
+        unitPlural: "patients",
+        previous: "Précédent",
+        next: "Suivant",
+      },
+      patientCard: {
+        needsAttention: "Nécessite une attention",
+        counts: {
+          messages: "Messages",
+          tasks: "Tâches",
+          documents: "Documents",
+        },
+        openWorkspace: "Ouvrir l’espace",
+        openWorkspaceAria: "Ouvrir l’espace pour {name}",
+      },
+      attentionSummary: {
+        unread_message: {
+          label: "Message non lu",
+          singular: "1 message non lu",
+          pluralTemplate: "{count} messages non lus",
+        },
+        overdue_todo: {
+          label: "Tâche en retard",
+          singular: "1 tâche en retard",
+          pluralTemplate: "{count} tâches en retard",
+        },
+        due_soon_todo: {
+          label: "Tâche bientôt due",
+          singular: "1 tâche bientôt due",
+          pluralTemplate: "{count} tâches bientôt dues",
+        },
+        new_document: {
+          label: "Nouveau document",
+          singular: "1 nouveau document",
+          pluralTemplate: "{count} nouveaux documents",
+        },
+        manual_review: { label: "Revue manuelle" },
+        pending_invite: { label: "Invitation en attente" },
+        guideline_alert: { label: "Alerte recommandations" },
+        compliance_audit: { label: "Audit de conformité" },
+      },
+      attentionReasons: {
+        unread_message: "Message non lu",
+        overdue_todo: "Tâche en retard",
+        due_soon_todo: "Tâche bientôt due",
+        new_document: "Nouveau document",
+        manual_review: "Revue manuelle",
+        pending_invite: "Invitation en attente",
+        guideline_alert: "Alerte recommandations",
+        compliance_audit: "Audit de conformité",
+      },
+    },
+    layout: {
+      metaTitle: "Espace patient",
+      backToPatients: "Retour aux patients",
+      overviewDescription: "Aperçu et centre de collaboration pour ce patient.",
+      fallbackPatientName: "Patient",
+      idLabelTemplate: "ID · {id}",
+      preferredNameLabel: "Prénom d’usage",
+      preferredNameFallback: "Non renseigné",
+      signedInAsLabel: "Connecté en tant que",
+      signedInAsFallback: "Équipe de soutien",
+      primaryDiagnosisLabel: "Diagnostic principal",
+      primaryDiagnosisFallback: "Non renseigné",
+      contextPrompt: "Besoin de plus de contexte ?",
+      manageCaregivers: "Gérer les aidants",
+      shortcuts: {
+        title: "Raccourcis de l’espace",
+        description: "Accéder rapidement aux onglets et outils fréquents.",
+      },
+      tabs: {
+        summary: "Synthèse",
+        documents: "Documents",
+        messages: "Messages",
+        tasks: "Tâches",
+        access: "Accès",
+        marketplace: "Marketplace",
+        guidelines: "Recommandations",
+        trials: "Essais",
+        biomarkers: "Biomarqueurs",
+        timeline: "Chronologie",
+        assistant: "Assistant",
+        "self-reports": "Auto-déclarations",
+        "deep-search": "Recherche avancée",
+        "second-opinion": "Second avis",
+      },
+    },
     assistant: {
       bannerTitle: "Historique Assistant IA (Consultation)",
       bannerDescription:
@@ -671,6 +883,13 @@ export const fr: TranslationDictionaryOverride = {
       statusLabels: {
         read: "Lu",
         sent: "Envoyé",
+      },
+      errors: {
+        "patient-id-required": "L’identifiant patient est requis.",
+        "invalid-request": "Requête invalide",
+        "content-required": "Le message ne peut pas être vide",
+        "send-failed": "Échec de l’envoi du message",
+        "invalid-action": "Action invalide",
       },
       selectThreadPrompt: "Choisissez une conversation",
       quickRepliesLabel: "Réponses rapides :",
@@ -708,6 +927,491 @@ export const fr: TranslationDictionaryOverride = {
       noConversationSelected:
         "Sélectionnez une conversation pour voir les messages",
     },
+    guidelines: {
+      viewOnlyTitle: "Accès en consultation",
+      viewOnlyDescription:
+        "Vous avez un accès en lecture seule aux recommandations de ce patient. Vous ne pouvez pas lancer de nouvelles analyses ni sélectionner des recommandations.",
+      cardTitle: "Analyse des recommandations NCCN",
+      cardDescription:
+        "Consultez l’analyse des recommandations basée sur les guides cliniques NCCN.",
+      noReport: "Aucune donnée de rapport complet disponible.",
+    },
+    timeline: {
+      cardTitle: "Chronologie de santé du patient",
+      cardDescription:
+        "Consultez les événements et jalons de santé au fil du temps.",
+      viewOnly: {
+        title: "Accès en consultation",
+        description:
+          "Vous avez un accès en lecture seule à la chronologie. Vous ne pouvez pas ajouter ou modifier des événements.",
+      },
+      filters: {
+        eventTypeLabel: "Type d’événement",
+        viewLabel: "Vue",
+      },
+      empty: "Aucun événement de chronologie trouvé pour ce patient.",
+    },
+    biomarkers: {
+      cardTitle: "Biomarqueurs du patient",
+      cardDescription:
+        "Suivez les résultats de laboratoire et biomarqueurs au fil du temps.",
+      viewOnlyTitle: "Accès en consultation",
+      viewOnlyDescription:
+        "Vous avez un accès en lecture seule aux biomarqueurs. Vous ne pouvez pas ajouter de nouvelles valeurs.",
+      empty: "Aucune valeur de biomarqueur trouvée pour ce patient.",
+      recentReadings: "Lectures récentes",
+      trends: "Tendances",
+      metrics: {
+        trackedSingular: "Biomarqueur suivi",
+        trackedPlural: "Biomarqueurs suivis",
+        flaggedSingular: "Valeur signalée",
+        flaggedPlural: "Valeurs signalées",
+      },
+      table: {
+        empty: "Aucune lecture disponible.",
+        headers: {
+          biomarker: "Biomarqueur",
+          value: "Valeur",
+          referenceRange: "Plage de référence",
+          date: "Date",
+          status: "Statut",
+        },
+        referenceRangeNa: "N/A",
+      },
+    },
+    selfReports: {
+      addReport: {
+        trigger: "Ajouter un rapport",
+        title: "Ajouter une entrée d’auto-déclaration",
+        description: "Enregistrer une nouvelle entrée pour ce patient.",
+        fieldLabels: {
+          category: "Catégorie",
+          categoryPlaceholder: "Sélectionner une catégorie",
+          symptom: "Symptôme",
+          symptomPlaceholder: "ex. : Légère migraine",
+          notes: "Notes (facultatif)",
+          notesPlaceholder: "Détails supplémentaires",
+          severity: "Sévérité",
+          severityPlaceholder: "Sélectionner une sévérité",
+          recordedAt: "Date d’enregistrement",
+        },
+        actions: {
+          cancel: "Annuler",
+          submit: "Ajouter",
+          submitting: "Ajout...",
+        },
+      },
+      toasts: {
+        success: "Entrée ajoutée avec succès",
+        error: "Échec de l’ajout de l’auto-déclaration",
+      },
+    },
+    deepSearch: {
+      viewOnly: {
+        title: "Accès en consultation",
+        description:
+          "Vous avez un accès en lecture seule aux recherches approfondies. Vous ne pouvez pas lancer de nouvelles recherches.",
+      },
+      cardTitle: "Recherche bibliographique approfondie",
+      cardDescription:
+        "Recherchez dans la littérature médicale des informations adaptées au patient.",
+      actions: {
+        newSearch: "Nouvelle recherche",
+      },
+      history: {
+        title: "Historique des recherches",
+      },
+      newSearch: {
+        heading: "Démarrer une nouvelle recherche",
+      },
+      messages: {
+        manageRequired:
+          "Vous devez avoir les droits de gestion pour lancer une recherche.",
+        empty: "Aucune recherche trouvée. Lancez-en une pour commencer.",
+        selectFromHistory:
+          "Sélectionnez une recherche de l’historique pour voir les résultats.",
+      },
+      toasts: {
+        started: "Recherche approfondie lancée",
+        failed: "Échec du lancement de la recherche",
+        permission:
+          "Vous devez avoir les droits de gestion pour lancer des recherches",
+      },
+      errors: {
+        "query-required": "La requête est requise.",
+        "start-failed": "Échec du lancement de la recherche.",
+      },
+      failed: {
+        title: "Échec de la recherche",
+        description: "La recherche a rencontré une erreur. Veuillez réessayer.",
+      },
+    },
+    marketplace: {
+      overview: {
+        title: "Supervision des contributions de données",
+        descriptionTemplate:
+          "Examinez les invitations de campagne, le consentement et l’historique d’export pour {name}.",
+        stats: {
+          eligibleCampaigns: "Campagnes éligibles",
+          eligibleHint: "Selon les filtres de cohorte",
+          activeConsents: "Consentements actifs",
+          activeHint: "Consentements en attente ou révoqués exclus",
+          exportsRecorded: "Exports enregistrés",
+          exportsHint: "Inclut les exports en attente et terminés",
+        },
+      },
+      matches: {
+        title: "Correspondances de cohorte",
+        description:
+          "L’automatisation Polaris actualise les correspondances chaque nuit. Utilisez cette liste pour préparer les échanges avant de lancer des exports.",
+        empty: "Aucune correspondance de cohorte pour le moment.",
+        headers: {
+          campaign: "Campagne",
+          reason: "Raison",
+          matched: "Correspondance",
+        },
+        reasonFallback: "Correspond aux filtres de cohorte",
+      },
+      campaigns: {
+        title: "Invitations de campagne",
+        description:
+          "Le patient gère le consentement depuis son tableau de bord. Le support peut relancer des exports quand le consentement est actif.",
+        empty: "Aucune campagne n’a été émise pour ce patient.",
+        headers: {
+          campaign: "Campagne",
+          organization: "Organisation",
+          consent: "Consentement",
+          reward: "Récompense",
+          updated: "Mis à jour",
+          actions: "Actions",
+        },
+        invitePending: "Invitation en cours",
+        independent: "Indépendant",
+      },
+      exports: {
+        title: "Journal des exports",
+        description:
+          "Suivez les exports anonymisés et l’état des paiements pour chaque campagne.",
+        empty: "Aucun export généré pour le moment.",
+        headers: {
+          campaign: "Campagne",
+          exported: "Exporté",
+          sections: "Sections",
+          records: "Enregistrements",
+          payment: "Paiement",
+          reference: "Référence",
+          download: "Télécharger",
+        },
+        paymentStatus: {
+          pending: "En attente",
+          processing: "En cours",
+          paid: "Payé",
+          failed: "Échoué",
+        },
+        copyReference: "Copier la référence de paiement",
+        copied: "Copié",
+        download: "Télécharger",
+        expiresLabel: "Expire {datetime}",
+        linkExpired: "Lien expiré",
+      },
+      actions: {
+        export: "Générer l’export",
+        exporting: "Génération…",
+      },
+      toasts: {
+        exportCreated: "Export créé",
+        exportQueued:
+          "Tâche d’export mise en file. Surveillez ci-dessous l’avancement.",
+        exportQueuedWithCount:
+          "{count} enregistrements mis en file. Surveillez ci-dessous l’avancement.",
+        exportFailed: "Échec de l’export des données",
+        referenceCopied: "Référence copiée",
+        referenceCopyFailed: "Impossible de copier la référence",
+        clipboardUnavailable: "Accès au presse-papiers indisponible",
+      },
+      common: {
+        na: "N/A",
+        notAvailable: "Indisponible",
+      },
+    },
+    documentsPreview: {
+      errors: {
+        "missing-context": "Contexte du document manquant.",
+        permission: "Seuls les éditeurs peuvent effectuer cette action.",
+        "note-required": "La note ne peut pas être vide.",
+        "note-failed": "Impossible d’ajouter une note.",
+        "invalid-action": "Action rapide invalide.",
+        "status-failed": "Impossible de mettre à jour le statut du document.",
+        "job-required": "L’identifiant de tâche est requis.",
+        "extraction-failed": "Impossible d’approuver l’extraction.",
+        "unsupported-action": "Action non prise en charge.",
+      },
+      success: {
+        "note-added": "Note ajoutée.",
+        "status-ready": "Document marqué comme prêt.",
+        "status-flagged": "Document signalé pour suivi.",
+        "extraction-approved": "Extraction IA approuvée.",
+      },
+    },
+    documents: {
+      title: "Bibliothèque de documents",
+      empty:
+        "Aucun document disponible. Encouragez le patient à téléverser des dossiers.",
+      goToWorkspace: "Aller à l’espace documents complet",
+      untitled: "Document sans titre",
+      header: {
+        uploadedTemplate: "Téléversé {relative} · {type}",
+      },
+      metadata: {
+        title: "Métadonnées",
+        type: "Type",
+        source: "Source",
+        priority: "Priorité",
+        uploaded: "Téléversé",
+        uncategorized: "Non catégorisé",
+      },
+      loading: "Chargement des insights…",
+      summary: {
+        title: "Résumé IA",
+        pending: "Résumé en attente.",
+        approve: "Approuver l’extraction IA",
+        approving: "Approbation...",
+        helper:
+          "Vérifiez et approuvez le résumé et les points clés générés par l’IA avant finalisation.",
+        approved: "Approuvé",
+        reviewedTemplate: "Relu {relative} par {team}",
+        reviewedByTeam: "équipe de soutien",
+      },
+      processing: {
+        title: "Statut du traitement",
+        jobStatus: "Statut de la tâche",
+        stage: "Étape",
+        queuedAt: "Mis en file",
+        completedAt: "Terminé",
+        queued: "en file",
+        inProgress: "En cours",
+        lastError: "Dernière erreur : {error}",
+      },
+      notes: {
+        title: "Notes internes",
+        placeholder: "Ajouter une note interne…",
+        save: "Enregistrer la note",
+        empty: "Aucune note pour le moment.",
+        authorTemplate: "Auteur : {author}",
+        supportAuthor: "Équipe de soutien",
+      },
+      footer: {
+        openDetails: "Ouvrir les détails complets",
+        markReady: "Marquer prêt",
+        flagFollowUp: "Signaler un suivi",
+        readOnly:
+          "Vous pouvez consulter ce document, mais seuls les éditeurs peuvent approuver les extractions IA ou modifier les métadonnées.",
+      },
+      common: {
+        notAvailable: "—",
+      },
+    },
+    secondOpinion: {
+      viewOnly: {
+        title: "Accès en consultation",
+        description:
+          "Vous avez un accès en lecture seule aux seconds avis. Vous ne pouvez pas générer de nouveaux rapports.",
+      },
+      cardTitle: "Second avis IA",
+      cardDescription:
+        "Consultez les rapports de second avis IA basés sur les analyses de recommandations.",
+      toasts: {
+        started: "Génération du second avis lancée",
+        failed: "Échec de la génération du rapport",
+      },
+      errors: {
+        server_config: "Erreur de configuration serveur. Veuillez réessayer.",
+        unexpected_error: "Une erreur inattendue est survenue.",
+        unknown_intent: "Requête inconnue.",
+        missing_guideline: "Une analyse de recommandations est requise.",
+        missing_analysis_context: "Le contexte d’analyse est manquant.",
+      },
+      messages: {
+        noAnalyses:
+          "Aucune analyse de recommandations trouvée. Lancez d’abord une analyse avant de demander un second avis.",
+        manageRequired:
+          "Vous devez avoir les droits de gestion pour générer un second avis.",
+      },
+      form: {
+        analysisLabel: "Sélectionner une analyse",
+        notAvailable: "N/A",
+        questionLabel: "Question (facultatif)",
+        questionPlaceholder:
+          "Poser une question spécifique pour le second avis...",
+      },
+      actions: {
+        generate: "Générer un second avis",
+      },
+      report: {
+        title: "Rapport de second avis",
+        subtitleTemplate: "Basé sur l’analyse {guideline}",
+        badge: "Généré",
+      },
+    },
+    access: {
+      permission: {
+        title: "Votre niveau d’autorisation",
+        labels: {
+          admin: "Administrateur",
+          edit: "Gestion",
+          view: "Consultation",
+          none: "Aucun accès direct",
+        },
+        status: {
+          fullAccess: "Accès complet",
+          waiting: "En attente d’acceptation de l’invitation",
+        },
+        request: {
+          title: "Besoin de gérer des documents ou des tâches ?",
+          description:
+            "Demandez un accès de gestion pour que le patient puisse l’approuver.",
+          buttons: {
+            default: "Demander l’accès gestion",
+            requesting: "Demande...",
+            sent: "Demande envoyée",
+          },
+          success: "Demande envoyée. Le patient sera notifié pour l’examiner.",
+          errorFallback: "Impossible d’envoyer la demande.",
+          errors: {
+            "patient-id-required": "L’identifiant patient est requis.",
+            "only-caregiver":
+              "Seuls les aidants peuvent demander un accès de gestion.",
+            "request-failed": "Impossible d’envoyer la demande.",
+            "unsupported-action": "Action non prise en charge.",
+          },
+        },
+      },
+      caregivers: {
+        title: "Accès de l’équipe de soutien",
+        empty:
+          "Aucun membre de l’équipe de soutien n’est connecté à ce patient.",
+        pendingName: "Aidant en attente",
+        pendingEmail: "En attente d’acceptation",
+        acceptedAtTemplate: "Accepté {relative}",
+        invitedAtTemplate: "Invité {relative}",
+      },
+      audit: {
+        title: "Activité récente",
+        timeframeLabel: "Période",
+        timeframePlaceholder: "Période",
+        filterLabel: "Filtre",
+        filterPlaceholder: "Toute l’activité",
+        timeframes: {
+          all: "Depuis le début",
+          "24h": "Dernières 24 h",
+          "7d": "7 derniers jours",
+          "30d": "30 derniers jours",
+        },
+        filters: {
+          all: "Toute l’activité",
+        },
+        empty: {
+          none: "Aucune activité n’a encore été enregistrée.",
+          filtered: "Aucune activité ne correspond à votre filtre.",
+        },
+        actorFallback: "Système",
+        resourceIdLabel: "ID ressource : {id}",
+        actions: {},
+        resourceTypes: {
+          data_campaign: "Campagne de données",
+        },
+      },
+      relationshipStatus: {
+        accepted: "Actif",
+        pending: "En attente",
+        revoked: "Révoqué",
+        unknown: "Inconnu",
+      },
+      relativeFallback: "récemment",
+    },
+    summary: {
+      overview: {
+        label: "Aperçu patient",
+        diagnosisLabel: "Diagnostic principal : {diagnosis}",
+        buttons: {
+          documents: "Documents",
+          tasks: "Tâches",
+          messages: "Messages",
+        },
+      },
+      insights: {
+        guideline: {
+          title: "Insights recommandations",
+          empty:
+            "Aucune analyse de recommandations n’a encore été générée pour ce patient.",
+          cta: "Voir les recommandations",
+        },
+        secondOpinion: {
+          title: "Second avis",
+          empty:
+            "Aucun rapport de second avis n’a été produit pour ce patient.",
+          cta: "Consulter le rapport",
+        },
+      },
+      documents: {
+        title: "Documents récents",
+        empty: "Aucun document téléversé.",
+        metaTemplate: "{status} • {relative}",
+        viewAll: "Voir tous les documents",
+      },
+      tasks: {
+        title: "Tâches ouvertes",
+        empty: "Aucune tâche de support ouverte.",
+        dueTemplate: "Échéance {relative}",
+        noDueDate: "Aucune échéance",
+        viewAll: "Voir toutes les tâches",
+        openMessages: "Ouvrir les messages",
+      },
+      messages: {
+        title: "Messages",
+        unreadTemplate:
+          "{count} message{suffix} non lu{suffix} en attente de réponse.",
+        unreadSuffixPlural: "s",
+        caughtUp: "À jour — aucun message non lu.",
+        recentEmpty:
+          "Aucune conversation. Démarrez un fil depuis l’onglet Messages.",
+      },
+      insightCard: {
+        updatedTemplate: "Mis à jour {relative}",
+        noActivity: "Aucune activité",
+      },
+      relativeFallbacks: {
+        unknown: "inconnu",
+        recently: "récemment",
+      },
+    },
+    trials: {
+      viewOnlyTitle: "Accès en consultation",
+      viewOnlyDescription:
+        "Vous avez un accès en lecture seule aux essais cliniques de ce patient. Vous ne pouvez pas lancer un nouveau matching.",
+      cardTitle: "Matching d’essais cliniques",
+      toasts: {
+        started: "Matching d’essais cliniques lancé",
+        failed: "Échec du lancement du matching",
+      },
+      status: {
+        running: "Matching en cours",
+        lastRun: "Dernière exécution",
+        completedTemplate: "Terminé {distance}",
+        failed: "Dernière tentative échouée",
+        processing: "Traitement des essais...",
+      },
+      matches: {
+        none: "Aucun essai trouvé pour le moment.",
+        singular: "1 essai enregistré lors de la dernière exécution.",
+        plural: "{count} essais enregistrés lors de la dernière exécution.",
+      },
+      assessment: {
+        label: "Profondeur d’évaluation",
+        optionTemplate: "Top {count} essai{s}",
+        description: "Nous analyserons en détail les {limit} premiers essais.",
+      },
+    },
   },
   dashboard: {
     title: "Tableau de bord",
@@ -715,6 +1419,115 @@ export const fr: TranslationDictionaryOverride = {
     reviewTimeline: "Voir la chronologie",
     inviteSupportTeam: "Inviter un proche",
     getSecondOpinion: "Second avis",
+    billing: {
+      breadcrumb: "Facturation",
+      pageTitle: "Facturation et crédits",
+      pageDescription:
+        "Gérez vos crédits et consultez l’historique des transactions",
+      balance: {
+        title: "Solde de crédits",
+        subtitle: "Utilisez des crédits pour lancer des analyses IA",
+        availableLabel: "crédits disponibles",
+        readyToUseTemplate: "{count} crédits prêts à l’emploi",
+        reservedSuffixTemplate:
+          ", dont {count} réservés pour les tâches en cours",
+        freeTrialRunsTemplate: "{runs} essai{s} gratuit{s} restant{s}",
+        freeTrialCreditsTemplate:
+          "{credits} crédit{s} d’essai gratuit{s} disponible{s}",
+        lifetimePurchased: "Total acheté",
+        lifetimeUsed: "Total utilisé",
+        purchaseCta: "Acheter des crédits",
+        compactLabel: "{count} crédit{s}",
+        freeTrialBadge: "{runs} essai{s} gratuit{s}",
+      },
+      paymentRequired: {
+        titles: {
+          expired: "Essai gratuit terminé",
+          insufficient: "Crédits requis",
+        },
+        descriptions: {
+          expired:
+            "Vous avez utilisé tous vos crédits d’essai gratuit. Achetez des crédits pour continuer à utiliser {serviceName}.",
+          insufficient:
+            "Vous n’avez pas assez de crédits pour lancer {serviceName}. Chaque analyse coûte {credits} crédits.",
+        },
+        serviceNameFallback: "ce service",
+        balanceLabel: "{count} crédit{s} disponible{s}",
+        freeTrialLabel:
+          "{runs} essai{s_runs} restant{s_runs} ({credits} crédit{s_credits} d’essai gratuit{s_credits})",
+        actions: {
+          purchase: "Acheter des crédits",
+          viewBilling: "Voir la facturation",
+        },
+        banner: {
+          title: "Crédits requis pour lancer l’analyse",
+          purchase: "Acheter",
+        },
+      },
+      purchaseDialog: {
+        title: "Acheter des crédits",
+        descriptionTemplate:
+          "{creditsPerAnalysis} crédits = 1 analyse. $" +
+          "{pricePerCredit} par crédit ($" +
+          "{pricePerAnalysis} par analyse).",
+        quickSelectLabel: "Sélection rapide",
+        popularBadge: "Populaire",
+        analysisCountTemplate: "{count} analyse{suffix}",
+        customAmountLabel: "Ou saisir un montant personnalisé",
+        customAmountPlaceholder: "Minimum {minCredits} crédits",
+        customAmountError:
+          "Le minimum d’achat est de {minCredits} crédits (1 analyse)",
+        summaryLabel: "{count} crédits",
+        summaryAnalysisTemplate: "= {count} analyse{suffix}",
+        submit: {
+          defaultTemplate: "Acheter {credits} crédits pour $" + "{price}",
+          processing: "Traitement...",
+        },
+        stripeNote: "Paiement sécurisé via Stripe",
+      },
+      pricing: {
+        title: "Tarifs",
+        description: "Tarification simple et transparente pour les services IA",
+        perCredit: "Par crédit",
+        perCreditHelperTemplate:
+          "{creditsPerAnalysis} crédits = 1 analyse ($" +
+          "{pricePerAnalysis} par analyse)",
+        bullets: {
+          cached: "Consulter les résultats en cache est toujours gratuit",
+          refund: "Remboursement complet si l’analyse échoue",
+          neverExpire: "Les crédits n’expirent jamais",
+        },
+        purchaseCta: "Acheter des crédits",
+      },
+      transactions: {
+        title: "Historique des transactions",
+        description: "Vos transactions de crédits récentes",
+        empty: "Aucune transaction pour le moment",
+        headers: {
+          date: "Date",
+          type: "Type",
+          service: "Service",
+          description: "Description",
+          amount: "Montant",
+        },
+        badgeLabels: {
+          purchase: "Achat",
+          usage: "Utilisé",
+          freeTrial: "Essai gratuit",
+          refund: "Remboursement",
+          reservation: "Réservé",
+          release: "Libéré",
+        },
+        serviceLabels: {
+          guideline_analysis: "Analyse des recommandations",
+          guideline_recommendation: "Recommandation",
+          second_opinion: "Second avis",
+          deep_search: "Recherche avancée",
+          trial_matcher: "Essais cliniques",
+          fallback: "{service}",
+        },
+      },
+    },
     greeting: "Bonjour {preferredName} !",
     sidebar: {
       patientHub: "Espace Patient",
@@ -2661,8 +3474,126 @@ export const fr: TranslationDictionaryOverride = {
         sessions: {
           title: "Sessions actives",
           description:
-            "Gérez les appareils connectés à votre compte. En cas de doute, changez votre mot de passe.",
+            "Si nécessaire, vous pouvez vous déconnecter de toutes les autres sessions. Certaines de vos sessions récentes sont listées ci-dessous, mais cette liste peut être incomplète. Si vous pensez que votre compte a été compromis, mettez également à jour votre mot de passe.",
+          errorLoading: "Erreur lors du chargement des sessions.",
+          refresh: "Actualiser",
+          empty: "Aucune session trouvée.",
+          toastSuccess: "Déconnexion des autres sessions réussie.",
+          toastError: "Une erreur inattendue est survenue.",
+          revoke: {
+            trigger: "Se déconnecter des autres sessions",
+            title: "Êtes-vous sûr ?",
+            description:
+              "Voulez-vous vous déconnecter des autres sessions ? Vous resterez connecté uniquement sur cette session.",
+            cancel: "Annuler",
+            confirm: "Se déconnecter",
+            confirming: "Déconnexion...",
+          },
+          labels: {
+            currentDevice: "Appareil actuel",
+            ipAddress: "Adresse IP : {address}",
+            unknownIp: "inconnue",
+            lastActive: "Dernière activité : {timestamp}",
+          },
         },
+      },
+    },
+    support: {
+      taskBoard: {
+        addTask: "Ajouter une tâche",
+        addTaskDisabled:
+          "Seuls les gestionnaires peuvent ajouter de nouvelles tâches.",
+        adding: "Ajout...",
+        add: "Ajouter la tâche",
+        addPlaceholder: "Ajouter à {column}",
+        viewDetails: "Voir les détails",
+        moveUp: "Monter",
+        moveDown: "Descendre",
+        toPreviousColumn: "Vers la colonne précédente",
+        toNextColumn: "Vers la colonne suivante",
+        dragHandleDescription: "Poignée de déplacement",
+        caregiver: "Aidant",
+        unassigned: "Non assigné",
+        noDueDate: "Aucune échéance",
+        due: "Échéance {date}",
+        empty: {
+          manage:
+            "Aucune tâche. Ajoutez-en une pour rendre le travail visible.",
+          view: "Aucune tâche dans cette colonne.",
+        },
+        reorderAriaLabel: "Réordonner la tâche {title}",
+        normal: "Normal",
+        priority: {
+          low: "Faible",
+          normal: "Normal",
+          high: "Élevée",
+          urgent: "Urgente",
+        },
+        keyboardInstructions: {
+          grab: "Placez le focus sur la poignée et appuyez sur Entrée ou Espace pour saisir la tâche, puis utilisez les flèches pour la déplacer. Appuyez sur Échap pour annuler.",
+          grabbed:
+            "Tâche saisie. Utilisez les flèches pour déplacer dans la colonne ou entre colonnes. Appuyez sur Entrée pour déposer ou Échap pour annuler.",
+        },
+        form: {
+          title: "Détails de la tâche",
+          currentlyIn: "Actuellement dans {column}",
+          titleLabel: "Titre",
+          priorityLabel: "Priorité",
+          dueDateLabel: "Échéance",
+          descriptionLabel: "Description",
+          selectPriorityPlaceholder: "Sélectionner une priorité",
+          saveChanges: "Enregistrer",
+          saving: "Enregistrement…",
+          saveDueDate: "Enregistrer l’échéance",
+          savingDueDate: "Enregistrement…",
+          clearDueDate: "Effacer la date",
+          descriptionPlaceholder:
+            "Ajouter du contexte ou les prochaines étapes pour cette tâche.",
+        },
+        lanes: {
+          tasks: "Tâches",
+          todo: "À faire",
+          inProgress: "En cours",
+          review: "Revue",
+          done: "Terminé",
+          notSet: "Non défini",
+        },
+        summary: {
+          lane: "Colonne",
+          assignee: "Assigné à",
+          dueDate: "Échéance",
+          priority: "Priorité",
+          notSet: "Non défini",
+        },
+        activity: {
+          title: "Historique d’activité",
+          loading: "Chargement de l’activité...",
+          empty: "Aucune activité enregistrée.",
+        },
+        assignSelf: "M’assigner",
+        clearAssignee: "Retirer l’assignation",
+        readOnly: {
+          titleLabel: "Titre",
+          descriptionLabel: "Description",
+          noDetails: "Aucun détail supplémentaire pour le moment.",
+          notice:
+            "Vous pouvez consulter cette tâche, mais seuls les aidants avec accès de gestion peuvent la modifier.",
+        },
+        errors: {
+          "patient-id-required": "L’identifiant patient est requis.",
+          "permission-denied":
+            "Vous n’avez pas l’autorisation de gérer les tâches.",
+          "title-required": "Le titre de la tâche est requis.",
+          "invalid-column": "Colonne invalide.",
+          "invalid-due-date": "Date d’échéance invalide.",
+          "invalid-assignment": "Changement d’assignation invalide.",
+          "task-id-required": "L’identifiant de tâche est requis.",
+          "invalid-description": "Description invalide.",
+          "invalid-priority": "Priorité invalide.",
+          "no-changes": "Aucun changement soumis.",
+          "unsupported-action": "Action non prise en charge.",
+        },
+        relativeFallback: "bientôt",
       },
     },
   },

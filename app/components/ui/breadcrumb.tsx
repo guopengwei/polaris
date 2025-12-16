@@ -3,6 +3,7 @@ import { ChevronRight, MoreHorizontal } from "lucide-react";
 import { Children } from "react";
 import type * as React from "react";
 
+import { useTranslations } from "~/lib/i18n/context";
 import { cn } from "~/lib/utils";
 
 function Breadcrumb({ ...props }: React.ComponentProps<"nav">) {
@@ -96,6 +97,7 @@ function BreadcrumbEllipsis({
   className,
   ...props
 }: React.ComponentProps<"span">) {
+  const { common } = useTranslations();
   return (
     <span
       data-slot="breadcrumb-ellipsis"
@@ -105,7 +107,9 @@ function BreadcrumbEllipsis({
       {...props}
     >
       <MoreHorizontal className="size-4" />
-      <span className="sr-only">More</span>
+      <span className="sr-only">
+        {common.actions.more ?? "More"}
+      </span>
     </span>
   );
 }

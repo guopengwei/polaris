@@ -161,6 +161,8 @@ export const vi: TranslationDictionaryOverride = {
       search: "Tìm kiếm",
       filter: "Lọc",
       export: "Xuất",
+      remove: "Gỡ",
+      more: "Thêm",
       close: "Đóng",
       confirm: "Xác nhận",
       submit: "Gửi",
@@ -224,12 +226,52 @@ export const vi: TranslationDictionaryOverride = {
       noResultsFound: "Không tìm thấy kết quả",
       invalidRequest: "Yêu cầu không hợp lệ",
     },
+    shortcuts: {
+      heading: "Phím tắt bàn phím",
+      descriptions: {
+        goToDashboard: "Đi tới Bảng điều khiển",
+        goToDocuments: "Đi tới Tài liệu",
+        goToMessages: "Đi tới Tin nhắn",
+        goToSettings: "Đi tới Cài đặt",
+        search: "Tìm kiếm",
+        newDocument: "Tài liệu mới",
+        toggleTheme: "Chuyển đổi giao diện",
+        showHelp: "Hiển thị trợ giúp",
+        formSubmit: "Gửi biểu mẫu",
+        formCancel: "Hủy",
+        formReset: "Đặt lại biểu mẫu",
+        table: {
+          next: "Hàng tiếp theo",
+          previous: "Hàng trước đó",
+          first: "Hàng đầu tiên",
+          last: "Hàng cuối cùng",
+          select: "Chọn hàng",
+          open: "Mở hàng",
+        },
+      },
+    },
+    pagination: {
+      previous: "Trước",
+      next: "Sau",
+      goToPrevious: "Tới trang trước",
+      goToNext: "Tới trang sau",
+      morePages: "Nhiều trang hơn",
+    },
     form: {
       name: "Tên",
       email: "Email",
       password: "Mật khẩu",
       confirmPassword: "Xác nhận mật khẩu",
       description: "Mô tả",
+    },
+    assistant: {
+      ui: {
+        quickPrompts: "Gợi ý nhanh",
+        thinking: "Đang suy nghĩ...",
+        thoughtShort: "Suy nghĩ trong vài giây",
+        thoughtDuration: "Suy nghĩ trong {seconds} giây",
+        send: "Gửi tin nhắn",
+      },
     },
   },
   landing: {
@@ -492,6 +534,22 @@ export const vi: TranslationDictionaryOverride = {
       signUp: "Đăng ký",
     },
     resendVerification: {
+      title: "Gửi lại email xác minh",
+      description: "Nhập email của bạn để nhận một liên kết xác minh mới.",
+      emailLabel: "Địa chỉ email",
+      emailPlaceholder: "email@example.com",
+      submit: "Gửi email xác minh",
+      submitting: "Đang gửi...",
+      tipsTitle: "Chưa nhận được email?",
+      tips: [
+        "Kiểm tra thư mục spam/rác",
+        "Đảm bảo email bạn nhập là chính xác",
+        "Chờ vài phút để email được gửi đến",
+      ],
+      alreadyVerified: "Đã xác minh rồi?",
+      signInCta: "Đăng nhập",
+      success:
+        "Đã gửi email xác minh! Vui lòng kiểm tra hộp thư đến và thư rác.",
       invalidEmail: "Vui lòng nhập email hợp lệ",
       failedToSend: "Không thể gửi email xác minh. Vui lòng thử lại.",
     },
@@ -725,6 +783,159 @@ export const vi: TranslationDictionaryOverride = {
     },
   },
   supportWorkspace: {
+    queue: {
+      metaTitle: "Không gian hỗ trợ",
+      subtitle: {
+        caughtUp: "Bạn đã theo kịp mọi thứ.",
+        trackingTemplate: "Đang theo dõi {count} bệnh nhân cần được hỗ trợ.",
+      },
+      welcomeTemplate: "Chào mừng bạn quay lại, {name}",
+      welcomeFallbackName: "Đội hỗ trợ",
+      stats: {
+        patientsInView: {
+          label: "Bệnh nhân đang hiển thị",
+          help: "Khớp bộ lọc",
+        },
+        highPriority: {
+          label: "Ưu tiên cao",
+          help: "Cảnh báo cao hoặc nghiêm trọng",
+        },
+        unreadMessages: {
+          label: "Tin nhắn chưa đọc",
+          help: "Luồng đang chờ bạn",
+        },
+        pendingInvites: {
+          label: "Lời mời đang chờ",
+          help: "Thay đổi quyền cần theo dõi",
+        },
+      },
+      controls: {
+        title: "Điều khiển hàng đợi",
+        description: "Điều chỉnh bộ lọc, tìm bệnh nhân và làm mới danh sách.",
+        searchPlaceholder: "Tìm bệnh nhân",
+        searchAriaLabel: "Tìm bệnh nhân",
+        searchButton: "Tìm kiếm",
+        sortAriaLabel: "Sắp xếp hàng đợi",
+        sortPlaceholder: "Sắp xếp hàng đợi",
+        sortOptions: {
+          attention: "Mặc định",
+          severity: "Mức độ nghiêm trọng cao nhất",
+          unread: "Nhiều mục chưa đọc nhất",
+          name: "Tên A–Z",
+        },
+        refresh: "Làm mới hàng đợi",
+        refreshing: "Đang làm mới...",
+        configureAlerts: "Cấu hình cảnh báo",
+      },
+      filters: {
+        labels: {
+          all: "Tất cả",
+          unread: "Chưa đọc",
+          high: "Ưu tiên cao",
+          "pending-invite": "Lời mời đang chờ",
+        },
+        descriptions: {
+          all: "Mọi bệnh nhân hiện có tín hiệu cần chú ý.",
+          unread: "Bệnh nhân có tin nhắn hỗ trợ chưa đọc.",
+          high: "Chỉ hiển thị cảnh báo mức cao/nghiêm trọng.",
+          "pending-invite":
+            "Lời mời chưa được chấp nhận hoặc thay đổi quyền cần theo dõi.",
+        },
+      },
+      empty: {
+        title: "Không có bệnh nhân nào cần chú ý",
+        description:
+          "Khi có tin nhắn, công việc hoặc tài liệu mới, chúng sẽ tự động xuất hiện ở đây.",
+      },
+      pagination: {
+        template: "Trang {page} / {totalPages} · {total} {unit}",
+        unitSingular: "bệnh nhân",
+        unitPlural: "bệnh nhân",
+        previous: "Trước",
+        next: "Sau",
+      },
+      patientCard: {
+        needsAttention: "Cần chú ý",
+        counts: {
+          messages: "Tin nhắn",
+          tasks: "Công việc",
+          documents: "Tài liệu",
+        },
+        openWorkspace: "Mở không gian làm việc",
+        openWorkspaceAria: "Mở không gian làm việc cho {name}",
+      },
+      attentionSummary: {
+        unread_message: {
+          label: "Tin nhắn chưa đọc",
+          singular: "1 tin nhắn chưa đọc",
+          pluralTemplate: "{count} tin nhắn chưa đọc",
+        },
+        overdue_todo: {
+          label: "Công việc quá hạn",
+          singular: "1 công việc quá hạn",
+          pluralTemplate: "{count} công việc quá hạn",
+        },
+        due_soon_todo: {
+          label: "Công việc sắp đến hạn",
+          singular: "1 công việc sắp đến hạn",
+          pluralTemplate: "{count} công việc sắp đến hạn",
+        },
+        new_document: {
+          label: "Tài liệu mới",
+          singular: "1 tài liệu mới",
+          pluralTemplate: "{count} tài liệu mới",
+        },
+        manual_review: { label: "Xem xét thủ công" },
+        pending_invite: { label: "Lời mời đang chờ" },
+        guideline_alert: { label: "Cảnh báo hướng dẫn" },
+        compliance_audit: { label: "Kiểm tra tuân thủ" },
+      },
+      attentionReasons: {
+        unread_message: "Tin nhắn chưa đọc",
+        overdue_todo: "Công việc quá hạn",
+        due_soon_todo: "Công việc sắp đến hạn",
+        new_document: "Tài liệu mới",
+        manual_review: "Xem xét thủ công",
+        pending_invite: "Lời mời đang chờ",
+        guideline_alert: "Cảnh báo hướng dẫn",
+        compliance_audit: "Kiểm tra tuân thủ",
+      },
+    },
+    layout: {
+      metaTitle: "Không gian bệnh nhân",
+      backToPatients: "Quay lại danh sách bệnh nhân",
+      overviewDescription: "Tổng quan và trung tâm phối hợp cho bệnh nhân này.",
+      fallbackPatientName: "Bệnh nhân",
+      idLabelTemplate: "ID · {id}",
+      preferredNameLabel: "Tên ưu tiên",
+      preferredNameFallback: "Chưa thiết lập",
+      signedInAsLabel: "Đang đăng nhập với",
+      signedInAsFallback: "Đội hỗ trợ",
+      primaryDiagnosisLabel: "Chẩn đoán chính",
+      primaryDiagnosisFallback: "Chưa ghi nhận",
+      contextPrompt: "Cần thêm ngữ cảnh?",
+      manageCaregivers: "Quản lý người hỗ trợ",
+      shortcuts: {
+        title: "Phím tắt không gian làm việc",
+        description: "Đi nhanh tới các tab và công cụ thường dùng.",
+      },
+      tabs: {
+        summary: "Tóm tắt",
+        documents: "Tài liệu",
+        messages: "Tin nhắn",
+        tasks: "Công việc",
+        access: "Quyền truy cập",
+        marketplace: "Marketplace",
+        guidelines: "Hướng dẫn",
+        trials: "Thử nghiệm",
+        biomarkers: "Chỉ số sinh học",
+        timeline: "Dòng thời gian",
+        assistant: "Trợ lý",
+        "self-reports": "Tự báo cáo",
+        "deep-search": "Tìm kiếm sâu",
+        "second-opinion": "Ý kiến thứ hai",
+      },
+    },
     assistant: {
       bannerTitle: "Hội thoại Trợ lý AI (Chỉ đọc)",
       bannerDescription:
@@ -754,6 +965,13 @@ export const vi: TranslationDictionaryOverride = {
       statusLabels: {
         read: "Đã đọc",
         sent: "Đã gửi",
+      },
+      errors: {
+        "patient-id-required": "Cần có ID bệnh nhân.",
+        "invalid-request": "Yêu cầu không hợp lệ",
+        "content-required": "Tin nhắn không được để trống",
+        "send-failed": "Gửi tin nhắn thất bại",
+        "invalid-action": "Hành động không hợp lệ",
       },
       selectThreadPrompt: "Chọn hội thoại để xem tin nhắn",
       quickRepliesLabel: "Trả lời nhanh:",
@@ -789,6 +1007,394 @@ export const vi: TranslationDictionaryOverride = {
       },
       threadStartedTemplate: "Bắt đầu {distance}",
       noConversationSelected: "Chọn hội thoại để xem tin nhắn",
+    },
+    guidelines: {
+      viewOnlyTitle: "Chỉ xem",
+      viewOnlyDescription:
+        "Bạn chỉ có quyền xem hướng dẫn của bệnh nhân này. Bạn không thể chạy phân tích mới hoặc chọn hướng dẫn.",
+      cardTitle: "Phân tích hướng dẫn NCCN",
+      cardDescription:
+        "Xem phân tích hướng dẫn dựa trên hướng dẫn thực hành lâm sàng NCCN.",
+      noReport: "Không có dữ liệu báo cáo tổng hợp.",
+    },
+    timeline: {
+      cardTitle: "Dòng thời gian sức khỏe bệnh nhân",
+      cardDescription: "Xem các sự kiện sức khỏe và cột mốc theo thời gian.",
+      viewOnly: {
+        title: "Chỉ xem",
+        description:
+          "Bạn chỉ có quyền xem dòng thời gian. Bạn không thể thêm hoặc chỉnh sửa sự kiện.",
+      },
+      filters: {
+        eventTypeLabel: "Loại sự kiện",
+        viewLabel: "Chế độ xem",
+      },
+      empty: "Không tìm thấy sự kiện dòng thời gian cho bệnh nhân này.",
+    },
+    biomarkers: {
+      cardTitle: "Chỉ số sinh học của bệnh nhân",
+      cardDescription:
+        "Theo dõi kết quả xét nghiệm và các chỉ số sinh học theo thời gian.",
+      viewOnlyTitle: "Chỉ xem",
+      viewOnlyDescription:
+        "Bạn chỉ có quyền xem chỉ số sinh học. Bạn không thể thêm bản ghi mới.",
+      empty: "Không có dữ liệu chỉ số sinh học cho bệnh nhân này.",
+      recentReadings: "Kết quả gần đây",
+      trends: "Xu hướng",
+      metrics: {
+        trackedSingular: "Chỉ số đang theo dõi",
+        trackedPlural: "Chỉ số đang theo dõi",
+        flaggedSingular: "Giá trị cần chú ý",
+        flaggedPlural: "Giá trị cần chú ý",
+      },
+      table: {
+        empty: "Không có dữ liệu.",
+        headers: {
+          biomarker: "Chỉ số",
+          value: "Giá trị",
+          referenceRange: "Khoảng tham chiếu",
+          date: "Ngày",
+          status: "Trạng thái",
+        },
+        referenceRangeNa: "N/A",
+      },
+    },
+    selfReports: {
+      addReport: {
+        trigger: "Thêm báo cáo",
+        title: "Thêm mục tự báo cáo",
+        description: "Ghi lại một mục tự báo cáo mới cho bệnh nhân này.",
+        fieldLabels: {
+          category: "Danh mục",
+          categoryPlaceholder: "Chọn danh mục",
+          symptom: "Triệu chứng",
+          symptomPlaceholder: "ví dụ: Đau đầu nhẹ",
+          notes: "Ghi chú (tùy chọn)",
+          notesPlaceholder: "Thông tin bổ sung",
+          severity: "Mức độ",
+          severityPlaceholder: "Chọn mức độ",
+          recordedAt: "Ngày ghi nhận",
+        },
+        actions: {
+          cancel: "Hủy",
+          submit: "Thêm báo cáo",
+          submitting: "Đang thêm...",
+        },
+      },
+      toasts: {
+        success: "Đã thêm mục tự báo cáo",
+        error: "Không thể thêm tự báo cáo",
+      },
+    },
+    deepSearch: {
+      viewOnly: {
+        title: "Chỉ xem",
+        description:
+          "Bạn chỉ có quyền xem các tìm kiếm sâu của bệnh nhân này. Bạn không thể chạy tìm kiếm mới.",
+      },
+      cardTitle: "Tìm kiếm tài liệu chuyên sâu",
+      cardDescription:
+        "Tìm kiếm tài liệu y khoa để có thông tin phù hợp bệnh nhân.",
+      actions: {
+        newSearch: "Tìm kiếm mới",
+      },
+      history: {
+        title: "Lịch sử tìm kiếm",
+      },
+      newSearch: {
+        heading: "Bắt đầu tìm kiếm mới",
+      },
+      messages: {
+        manageRequired: "Bạn cần quyền quản lý để chạy tìm kiếm mới.",
+        empty: "Không có tìm kiếm nào. Hãy bắt đầu tìm kiếm mới.",
+        selectFromHistory: "Chọn một tìm kiếm trong lịch sử để xem kết quả.",
+      },
+      toasts: {
+        started: "Đã bắt đầu tìm kiếm sâu",
+        failed: "Không thể bắt đầu tìm kiếm",
+        permission: "Bạn cần quyền quản lý để chạy tìm kiếm",
+      },
+      errors: {
+        "query-required": "Cần có truy vấn.",
+        "start-failed": "Không thể bắt đầu tìm kiếm.",
+      },
+      failed: {
+        title: "Tìm kiếm thất bại",
+        description: "Tìm kiếm gặp lỗi. Vui lòng thử lại.",
+      },
+    },
+    documentsPreview: {
+      errors: {
+        "missing-context": "Thiếu ngữ cảnh tài liệu.",
+        permission: "Chỉ người chỉnh sửa mới có thể thực hiện thao tác này.",
+        "note-required": "Ghi chú không được để trống.",
+        "note-failed": "Không thể thêm ghi chú.",
+        "invalid-action": "Thao tác nhanh không hợp lệ.",
+        "status-failed": "Không thể cập nhật trạng thái tài liệu.",
+        "job-required": "Cần có ID công việc.",
+        "extraction-failed": "Không thể phê duyệt trích xuất.",
+        "unsupported-action": "Hành động không được hỗ trợ.",
+      },
+      success: {
+        "note-added": "Đã thêm ghi chú.",
+        "status-ready": "Đã đánh dấu tài liệu sẵn sàng.",
+        "status-flagged": "Đã gắn cờ theo dõi.",
+        "extraction-approved": "Đã phê duyệt trích xuất AI.",
+      },
+    },
+    documents: {
+      title: "Thư viện tài liệu",
+      empty:
+        "Không có tài liệu. Hãy khuyến khích bệnh nhân tải lên hồ sơ y tế.",
+      goToWorkspace: "Đi tới không gian tài liệu đầy đủ",
+      untitled: "Tài liệu chưa có tiêu đề",
+      header: {
+        uploadedTemplate: "Tải lên {relative} · {type}",
+      },
+      metadata: {
+        title: "Siêu dữ liệu",
+        type: "Loại",
+        source: "Nguồn",
+        priority: "Ưu tiên",
+        uploaded: "Đã tải lên",
+        uncategorized: "Chưa phân loại",
+      },
+      loading: "Đang tải thông tin tài liệu…",
+      summary: {
+        title: "Tóm tắt AI",
+        pending: "Đang chờ tóm tắt.",
+        approve: "Phê duyệt trích xuất AI",
+        approving: "Đang phê duyệt...",
+        helper:
+          "Xem lại và phê duyệt tóm tắt và điểm nổi bật do AI tạo trước khi hoàn tất.",
+        approved: "Đã phê duyệt",
+        reviewedTemplate: "Đã xem {relative} bởi {team}",
+        reviewedByTeam: "đội hỗ trợ",
+      },
+      processing: {
+        title: "Trạng thái xử lý",
+        jobStatus: "Trạng thái công việc",
+        stage: "Giai đoạn",
+        queuedAt: "Vào hàng đợi",
+        completedAt: "Hoàn tất",
+        queued: "đang chờ",
+        inProgress: "Đang xử lý",
+        lastError: "Lỗi gần nhất: {error}",
+      },
+      notes: {
+        title: "Ghi chú nội bộ",
+        placeholder: "Thêm ghi chú nội bộ…",
+        save: "Lưu ghi chú",
+        empty: "Chưa có ghi chú.",
+        authorTemplate: "Tác giả: {author}",
+        supportAuthor: "đội hỗ trợ",
+      },
+      footer: {
+        openDetails: "Mở chi tiết đầy đủ",
+        markReady: "Đánh dấu sẵn sàng",
+        flagFollowUp: "Gắn cờ theo dõi",
+        readOnly:
+          "Bạn có thể xem tài liệu, nhưng chỉ người chỉnh sửa mới có thể phê duyệt trích xuất AI hoặc cập nhật siêu dữ liệu.",
+      },
+      common: {
+        notAvailable: "—",
+      },
+    },
+    secondOpinion: {
+      viewOnly: {
+        title: "Chỉ xem",
+        description:
+          "Bạn chỉ có quyền xem ý kiến thứ hai của bệnh nhân này. Bạn không thể tạo báo cáo mới.",
+      },
+      cardTitle: "Ý kiến thứ hai AI",
+      cardDescription:
+        "Xem báo cáo ý kiến thứ hai do AI tạo dựa trên phân tích hướng dẫn của bệnh nhân.",
+      toasts: {
+        started: "Đã bắt đầu tạo báo cáo ý kiến thứ hai",
+        failed: "Không thể tạo báo cáo",
+      },
+      errors: {
+        server_config: "Lỗi cấu hình máy chủ. Vui lòng thử lại.",
+        unexpected_error: "Đã xảy ra lỗi không mong muốn.",
+        unknown_intent: "Yêu cầu không xác định.",
+        missing_guideline: "Cần có phân tích hướng dẫn.",
+        missing_analysis_context: "Thiếu ngữ cảnh phân tích.",
+      },
+      messages: {
+        noAnalyses:
+          "Không tìm thấy phân tích hướng dẫn. Vui lòng chạy phân tích trước khi yêu cầu ý kiến thứ hai.",
+        manageRequired:
+          "Bạn cần quyền quản lý để tạo báo cáo ý kiến thứ hai mới.",
+      },
+      form: {
+        analysisLabel: "Chọn phân tích hướng dẫn",
+        notAvailable: "N/A",
+        questionLabel: "Câu hỏi (tùy chọn)",
+        questionPlaceholder: "Nhập câu hỏi cụ thể cho ý kiến thứ hai...",
+      },
+      actions: {
+        generate: "Tạo ý kiến thứ hai",
+      },
+      report: {
+        title: "Báo cáo ý kiến thứ hai",
+        subtitleTemplate: "Dựa trên phân tích {guideline}",
+        badge: "Đã tạo",
+      },
+    },
+    access: {
+      permission: {
+        title: "Mức quyền của bạn",
+        labels: {
+          admin: "Quản trị viên",
+          edit: "Có thể quản lý",
+          view: "Chỉ xem",
+          none: "Không có quyền trực tiếp",
+        },
+        status: {
+          fullAccess: "Toàn quyền",
+          waiting: "Đang chờ chấp nhận lời mời",
+        },
+        request: {
+          title: "Cần quản lý tài liệu hoặc công việc?",
+          description: "Yêu cầu nâng quyền để bệnh nhân phê duyệt.",
+          buttons: {
+            default: "Yêu cầu quyền quản lý",
+            requesting: "Đang yêu cầu...",
+            sent: "Đã gửi yêu cầu",
+          },
+          success:
+            "Đã gửi yêu cầu. Bệnh nhân sẽ nhận được thông báo để xem xét.",
+          errorFallback: "Không thể gửi yêu cầu.",
+          errors: {
+            "patient-id-required": "Cần có ID bệnh nhân.",
+            "only-caregiver":
+              "Chỉ người hỗ trợ mới có thể yêu cầu quyền quản lý.",
+            "request-failed": "Không thể gửi yêu cầu.",
+            "unsupported-action": "Hành động không được hỗ trợ.",
+          },
+        },
+      },
+      caregivers: {
+        title: "Quyền truy cập đội hỗ trợ",
+        empty:
+          "Chưa có thành viên đội hỗ trợ nào được kết nối với bệnh nhân này.",
+        pendingName: "Người hỗ trợ đang chờ",
+        pendingEmail: "Đang chờ chấp nhận lời mời",
+        acceptedAtTemplate: "Đã chấp nhận {relative}",
+        invitedAtTemplate: "Đã mời {relative}",
+      },
+      audit: {
+        title: "Hoạt động gần đây",
+        timeframeLabel: "Khoảng thời gian",
+        timeframePlaceholder: "Khoảng thời gian",
+        filterLabel: "Bộ lọc",
+        filterPlaceholder: "Tất cả hoạt động",
+        timeframes: {
+          all: "Tất cả",
+          "24h": "24 giờ qua",
+          "7d": "7 ngày qua",
+          "30d": "30 ngày qua",
+        },
+        filters: {
+          all: "Tất cả hoạt động",
+        },
+        empty: {
+          none: "Chưa có hoạt động nào được ghi lại.",
+          filtered: "Không có hoạt động nào khớp bộ lọc.",
+        },
+        actorFallback: "Hệ thống",
+        resourceIdLabel: "ID tài nguyên: {id}",
+        actions: {},
+        resourceTypes: {
+          data_campaign: "Chiến dịch dữ liệu",
+        },
+      },
+      relationshipStatus: {
+        accepted: "Đang hoạt động",
+        pending: "Đang chờ",
+        revoked: "Đã thu hồi",
+        unknown: "Không rõ",
+      },
+      relativeFallback: "gần đây",
+    },
+    summary: {
+      overview: {
+        label: "Tổng quan bệnh nhân",
+        diagnosisLabel: "Chẩn đoán chính: {diagnosis}",
+        buttons: {
+          documents: "Tài liệu",
+          tasks: "Công việc",
+          messages: "Tin nhắn",
+        },
+      },
+      insights: {
+        guideline: {
+          title: "Thông tin hướng dẫn",
+          empty: "Chưa có phân tích hướng dẫn cho bệnh nhân này.",
+          cta: "Xem hướng dẫn",
+        },
+        secondOpinion: {
+          title: "Ý kiến thứ hai",
+          empty: "Chưa có báo cáo ý kiến thứ hai cho bệnh nhân này.",
+          cta: "Xem báo cáo",
+        },
+      },
+      documents: {
+        title: "Tài liệu gần đây",
+        empty: "Chưa có tài liệu nào được tải lên.",
+        metaTemplate: "{status} • {relative}",
+        viewAll: "Xem tất cả tài liệu",
+      },
+      tasks: {
+        title: "Công việc đang mở",
+        empty: "Không có công việc hỗ trợ nào đang mở.",
+        dueTemplate: "Đến hạn {relative}",
+        noDueDate: "Không có hạn",
+        viewAll: "Xem tất cả công việc",
+        openMessages: "Mở tin nhắn",
+      },
+      messages: {
+        title: "Tin nhắn",
+        unreadTemplate: "{count} tin nhắn chưa đọc đang chờ phản hồi.",
+        unreadSuffixPlural: "s",
+        caughtUp: "Đã theo kịp—không có tin nhắn chưa đọc.",
+        recentEmpty: "Chưa có hội thoại nào. Bắt đầu luồng từ tab Tin nhắn.",
+      },
+      insightCard: {
+        updatedTemplate: "Cập nhật {relative}",
+        noActivity: "Không có hoạt động",
+      },
+      relativeFallbacks: {
+        unknown: "không rõ",
+        recently: "gần đây",
+      },
+    },
+    trials: {
+      viewOnlyTitle: "Chỉ xem",
+      viewOnlyDescription:
+        "Bạn chỉ có quyền xem các thử nghiệm của bệnh nhân này. Bạn không thể chạy ghép cặp mới.",
+      cardTitle: "Ghép cặp thử nghiệm lâm sàng",
+      toasts: {
+        started: "Đã bắt đầu ghép cặp",
+        failed: "Không thể bắt đầu ghép cặp",
+      },
+      status: {
+        running: "Đang ghép cặp",
+        lastRun: "Lần chạy gần nhất",
+        completedTemplate: "Hoàn tất {distance}",
+        failed: "Lần chạy gần nhất thất bại",
+        processing: "Đang xử lý thử nghiệm...",
+      },
+      matches: {
+        none: "Chưa có thử nghiệm nào.",
+        singular: "Đã lưu 1 thử nghiệm từ lần chạy gần nhất.",
+        plural: "Đã lưu {count} thử nghiệm từ lần chạy gần nhất.",
+      },
+      assessment: {
+        label: "Độ sâu đánh giá",
+        optionTemplate: "{count} thử nghiệm hàng đầu{s}",
+        description: "Chúng tôi sẽ đánh giá sâu {limit} thử nghiệm đầu tiên.",
+      },
     },
   },
   dashboard: {
@@ -997,6 +1603,113 @@ export const vi: TranslationDictionaryOverride = {
       invitationPending: "Lời mời đang chờ xử lý",
       reviewInvitation: "Xem lại lời mời",
       justNow: "vừa xong",
+    },
+    billing: {
+      breadcrumb: "Thanh toán",
+      pageTitle: "Thanh toán & Tín dụng",
+      pageDescription: "Quản lý tín dụng và xem lịch sử giao dịch",
+      balance: {
+        title: "Số dư tín dụng",
+        subtitle: "Dùng tín dụng để chạy các phân tích AI",
+        availableLabel: "tín dụng khả dụng",
+        readyToUseTemplate: "{count} tín dụng sẵn sàng sử dụng",
+        reservedSuffixTemplate:
+          ", cộng thêm {count} tín dụng được giữ cho tác vụ đang chạy",
+        freeTrialRunsTemplate: "Còn {runs} lượt dùng thử miễn phí{s}",
+        freeTrialCreditsTemplate:
+          "{credits} tín dụng dùng thử miễn phí{s} khả dụng",
+        lifetimePurchased: "Tổng đã mua",
+        lifetimeUsed: "Tổng đã dùng",
+        purchaseCta: "Mua tín dụng",
+        compactLabel: "{count} tín dụng{s}",
+        freeTrialBadge: "{runs} lượt miễn phí{s}",
+      },
+      paymentRequired: {
+        titles: {
+          expired: "Hết thời gian dùng thử",
+          insufficient: "Cần tín dụng",
+        },
+        descriptions: {
+          expired:
+            "Bạn đã dùng hết tín dụng dùng thử miễn phí. Hãy mua tín dụng để tiếp tục sử dụng {serviceName}.",
+          insufficient:
+            "Bạn không đủ tín dụng để chạy {serviceName}. Mỗi lần phân tích cần {credits} tín dụng.",
+        },
+        serviceNameFallback: "dịch vụ này",
+        balanceLabel: "{count} tín dụng{s} khả dụng",
+        freeTrialLabel:
+          "Còn {runs} lượt miễn phí{s_runs} ({credits} tín dụng dùng thử miễn phí{s_credits})",
+        actions: {
+          purchase: "Mua tín dụng",
+          viewBilling: "Xem thanh toán",
+        },
+        banner: {
+          title: "Cần tín dụng để chạy phân tích",
+          purchase: "Mua",
+        },
+      },
+      purchaseDialog: {
+        title: "Mua tín dụng",
+        descriptionTemplate:
+          "{creditsPerAnalysis} tín dụng = 1 phân tích. $" +
+          "{pricePerCredit} mỗi tín dụng ($" +
+          "{pricePerAnalysis} mỗi phân tích).",
+        quickSelectLabel: "Chọn nhanh",
+        popularBadge: "Phổ biến",
+        analysisCountTemplate: "{count} phân tích{suffix}",
+        customAmountLabel: "Hoặc nhập số lượng tùy chọn",
+        customAmountPlaceholder: "Tối thiểu {minCredits} tín dụng",
+        customAmountError: "Mua tối thiểu {minCredits} tín dụng (1 phân tích)",
+        summaryLabel: "{count} tín dụng",
+        summaryAnalysisTemplate: "= {count} phân tích{suffix}",
+        submit: {
+          defaultTemplate: "Mua {credits} tín dụng với $" + "{price}",
+          processing: "Đang xử lý...",
+        },
+        stripeNote: "Thanh toán an toàn qua Stripe",
+      },
+      pricing: {
+        title: "Bảng giá",
+        description: "Giá đơn giản, minh bạch cho dịch vụ AI",
+        perCredit: "Theo tín dụng",
+        perCreditHelperTemplate:
+          "{creditsPerAnalysis} tín dụng = 1 phân tích ($" +
+          "{pricePerAnalysis} mỗi phân tích)",
+        bullets: {
+          cached: "Xem kết quả đã lưu luôn miễn phí",
+          refund: "Hoàn tiền nếu phân tích thất bại",
+          neverExpire: "Tín dụng không hết hạn",
+        },
+        purchaseCta: "Mua tín dụng",
+      },
+      transactions: {
+        title: "Lịch sử giao dịch",
+        description: "Giao dịch tín dụng gần đây của bạn",
+        empty: "Chưa có giao dịch",
+        headers: {
+          date: "Ngày",
+          type: "Loại",
+          service: "Dịch vụ",
+          description: "Mô tả",
+          amount: "Số lượng",
+        },
+        badgeLabels: {
+          purchase: "Mua",
+          usage: "Dùng",
+          freeTrial: "Dùng thử",
+          refund: "Hoàn tiền",
+          reservation: "Giữ chỗ",
+          release: "Giải phóng",
+        },
+        serviceLabels: {
+          guideline_analysis: "Phân tích hướng dẫn",
+          guideline_recommendation: "Đề xuất hướng dẫn",
+          second_opinion: "Ý kiến thứ hai",
+          deep_search: "Tìm kiếm chuyên sâu",
+          trial_matcher: "Ghép cặp thử nghiệm",
+          fallback: "{service}",
+        },
+      },
     },
     documents: {
       title: "Kho tài liệu",
@@ -2547,7 +3260,122 @@ export const vi: TranslationDictionaryOverride = {
           title: "Phiên đăng nhập",
           description:
             "Quản lý các thiết bị đang đăng nhập vào tài khoản của bạn. Nếu thấy thiết bị lạ, hãy đăng xuất ngay và đổi mật khẩu.",
+          errorLoading: "Lỗi khi tải danh sách phiên.",
+          refresh: "Làm mới",
+          empty: "Không có phiên nào.",
+          toastSuccess: "Đã đăng xuất các phiên khác thành công.",
+          toastError: "Đã xảy ra lỗi không mong muốn.",
+          revoke: {
+            trigger: "Đăng xuất các phiên khác",
+            title: "Bạn có chắc không?",
+            description:
+              "Bạn có chắc muốn đăng xuất các phiên khác không? Thao tác này sẽ đăng xuất khỏi tất cả phiên trừ phiên hiện tại.",
+            cancel: "Hủy",
+            confirm: "Đăng xuất",
+            confirming: "Đang đăng xuất...",
+          },
+          labels: {
+            currentDevice: "Thiết bị hiện tại",
+            ipAddress: "Địa chỉ IP: {address}",
+            unknownIp: "không rõ",
+            lastActive: "Hoạt động gần nhất: {timestamp}",
+          },
         },
+      },
+    },
+    support: {
+      taskBoard: {
+        addTask: "Thêm công việc",
+        addTaskDisabled: "Chỉ quản lý mới có thể thêm công việc mới.",
+        adding: "Đang thêm...",
+        add: "Thêm",
+        addPlaceholder: "Thêm vào {column}",
+        viewDetails: "Xem chi tiết",
+        moveUp: "Di chuyển lên",
+        moveDown: "Di chuyển xuống",
+        toPreviousColumn: "Sang cột trước",
+        toNextColumn: "Sang cột sau",
+        dragHandleDescription: "Tay cầm kéo",
+        caregiver: "Người hỗ trợ",
+        unassigned: "Chưa phân công",
+        noDueDate: "Không có hạn",
+        due: "Hạn {date}",
+        empty: {
+          manage: "Chưa có công việc nào. Hãy thêm để dễ theo dõi.",
+          view: "Không có công việc trong làn này.",
+        },
+        reorderAriaLabel: "Sắp xếp lại công việc {title}",
+        normal: "Bình thường",
+        priority: {
+          low: "Thấp",
+          normal: "Bình thường",
+          high: "Cao",
+          urgent: "Khẩn cấp",
+        },
+        keyboardInstructions: {
+          grab: "Đưa focus vào tay cầm kéo và nhấn Enter hoặc Space để giữ công việc, sau đó dùng phím mũi tên để di chuyển. Nhấn Escape để hủy.",
+          grabbed:
+            "Đã giữ công việc. Dùng phím mũi tên để di chuyển trong/giữa các cột. Nhấn Enter để thả hoặc Escape để hủy.",
+        },
+        form: {
+          title: "Chi tiết công việc",
+          currentlyIn: "Hiện ở {column}",
+          titleLabel: "Tiêu đề",
+          priorityLabel: "Ưu tiên",
+          dueDateLabel: "Hạn",
+          descriptionLabel: "Mô tả",
+          selectPriorityPlaceholder: "Chọn mức ưu tiên",
+          saveChanges: "Lưu thay đổi",
+          saving: "Đang lưu…",
+          saveDueDate: "Lưu hạn",
+          savingDueDate: "Đang lưu…",
+          clearDueDate: "Xóa hạn",
+          descriptionPlaceholder:
+            "Thêm bối cảnh hoặc bước tiếp theo cho công việc này.",
+        },
+        lanes: {
+          tasks: "Công việc",
+          todo: "Cần làm",
+          inProgress: "Đang làm",
+          review: "Xem lại",
+          done: "Hoàn tất",
+          notSet: "Chưa đặt",
+        },
+        summary: {
+          lane: "Làn",
+          assignee: "Người phụ trách",
+          dueDate: "Hạn",
+          priority: "Ưu tiên",
+          notSet: "Chưa đặt",
+        },
+        activity: {
+          title: "Lịch sử hoạt động",
+          loading: "Đang tải hoạt động...",
+          empty: "Chưa có hoạt động nào được ghi lại.",
+        },
+        assignSelf: "Gán cho tôi",
+        clearAssignee: "Bỏ gán",
+        readOnly: {
+          titleLabel: "Tiêu đề",
+          descriptionLabel: "Mô tả",
+          noDetails: "Chưa có thêm chi tiết.",
+          notice:
+            "Bạn có thể xem công việc này nhưng chỉ người hỗ trợ có quyền quản lý mới có thể chỉnh sửa.",
+        },
+        errors: {
+          "patient-id-required": "Cần có ID bệnh nhân.",
+          "permission-denied": "Bạn không có quyền quản lý công việc.",
+          "title-required": "Cần có tiêu đề công việc.",
+          "invalid-column": "Cột không hợp lệ.",
+          "invalid-due-date": "Hạn không hợp lệ.",
+          "invalid-assignment": "Thay đổi phân công không hợp lệ.",
+          "task-id-required": "Cần có ID công việc.",
+          "invalid-description": "Mô tả không hợp lệ.",
+          "invalid-priority": "Mức ưu tiên không hợp lệ.",
+          "no-changes": "Không có thay đổi nào được gửi.",
+          "unsupported-action": "Hành động không được hỗ trợ.",
+        },
+        relativeFallback: "sắp tới",
       },
     },
   },

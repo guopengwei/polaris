@@ -139,7 +139,7 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
 export async function action({ request, params }: ActionFunctionArgs) {
   const patientId = params.patientId;
   if (!patientId) {
-    return data({ error: "Patient ID is required." }, { status: 400 });
+    return data({ error: "patient-id-required" }, { status: 400 });
   }
 
   const user = await requireSupportWorkspaceUser(request, patientId);
@@ -151,11 +151,11 @@ export async function action({ request, params }: ActionFunctionArgs) {
     const content = formData.get("content");
 
     if (typeof threadId !== "string" || typeof content !== "string") {
-      return data({ error: "Invalid request" }, { status: 400 });
+      return data({ error: "invalid-request" }, { status: 400 });
     }
 
     if (content.trim().length === 0) {
-      return data({ error: "Message cannot be empty" }, { status: 400 });
+      return data({ error: "content-required" }, { status: 400 });
     }
 
     const senderRole = toCareRole(user.role);
@@ -183,13 +183,12 @@ export async function action({ request, params }: ActionFunctionArgs) {
 
       return data({ status: "success" });
     } catch (error) {
-      const message =
-        error instanceof Error ? error.message : "Failed to send message";
-      return data({ error: message }, { status: 400 });
+      const message = error instanceof Error ? error.message : undefined;
+      return data({ error: "send-failed", message }, { status: 400 });
     }
   }
 
-  return data({ error: "Invalid action" }, { status: 400 });
+  return data({ error: "invalid-action" }, { status: 400 });
 }
 
 export default function SupportPatientMessagesRoute() {
@@ -402,7 +401,7 @@ export default function SupportPatientMessagesRoute() {
                 <div className="text-muted-foreground text-xs">
                   {sendFetcher.data?.error && (
                     <span className="text-destructive">
-                      {sendFetcher.data.error}
+                      {translateError(sendFetcher.data.error, t)}
                     </span>
                   )}
                 </div>
@@ -440,4 +439,13 @@ function formatRelative(
   } catch {
     return fallbacks?.recently ?? "recently";
   }
+}
+
+function translateError(
+  code: string | undefined,
+  t?: ReturnType<typeof useTranslations>["supportWorkspace"]["messages"],
+) {
+  if (!code || !t?.errors) return code;
+  const map = t.errors as Record<string, string | undefined>;
+  return map[code] ?? code;
 }

@@ -20,6 +20,8 @@ export const en = {
       search: "Search",
       filter: "Filter",
       export: "Export",
+      remove: "Remove",
+      more: "More",
       close: "Close",
       confirm: "Confirm",
       submit: "Submit",
@@ -83,6 +85,37 @@ export const en = {
       pleaseTryAgain: "Please try again",
       noResultsFound: "No results found",
       invalidRequest: "Invalid request",
+    },
+    shortcuts: {
+      heading: "Keyboard Shortcuts",
+      descriptions: {
+        goToDashboard: "Go to Dashboard",
+        goToDocuments: "Go to Documents",
+        goToMessages: "Go to Messages",
+        goToSettings: "Go to Settings",
+        search: "Search",
+        newDocument: "New Document",
+        toggleTheme: "Toggle Theme",
+        showHelp: "Show Help",
+        formSubmit: "Submit form",
+        formCancel: "Cancel",
+        formReset: "Reset form",
+        table: {
+          next: "Next row",
+          previous: "Previous row",
+          first: "First row",
+          last: "Last row",
+          select: "Select row",
+          open: "Open row",
+        },
+      },
+    },
+    pagination: {
+      previous: "Previous",
+      next: "Next",
+      goToPrevious: "Go to previous page",
+      goToNext: "Go to next page",
+      morePages: "More pages",
     },
     form: {
       name: "Name",
@@ -152,6 +185,8 @@ export const en = {
       ui: {
         quickPrompts: "Quick Prompts",
         thinking: "Thinking...",
+        thoughtShort: "Thought for a few seconds",
+        thoughtDuration: "Thought for {seconds} seconds",
         send: "Send message",
       },
     },
@@ -412,6 +447,23 @@ export const en = {
       signUp: "Sign Up",
     },
     resendVerification: {
+      title: "Resend Verification Email",
+      description:
+        "Enter your email address to receive a new verification link",
+      emailLabel: "Email address",
+      emailPlaceholder: "email@example.com",
+      submit: "Send Verification Email",
+      submitting: "Sending...",
+      tipsTitle: "Didn't receive the email?",
+      tips: [
+        "Check your spam or junk folder",
+        "Make sure you entered the correct email address",
+        "Wait a few minutes for the email to arrive",
+      ],
+      alreadyVerified: "Already verified?",
+      signInCta: "Sign in",
+      success:
+        "Verification email sent! Please check your inbox and spam folder.",
       invalidEmail: "Please enter a valid email address",
       failedToSend: "Failed to send verification email. Please try again.",
     },
@@ -644,6 +696,169 @@ export const en = {
     },
   },
   supportWorkspace: {
+    queue: {
+      metaTitle: "Support Workspace",
+      subtitle: {
+        caughtUp: "You're all caught up.",
+        trackingTemplate: "Tracking {count} patients who need attention.",
+      },
+      welcomeTemplate: "Welcome back, {name}",
+      welcomeFallbackName: "Support Team",
+      stats: {
+        patientsInView: {
+          label: "Patients in view",
+          help: "Matches your filters",
+        },
+        highPriority: {
+          label: "High priority",
+          help: "High or critical alerts",
+        },
+        unreadMessages: {
+          label: "Unread messages",
+          help: "Threads waiting on you",
+        },
+        pendingInvites: {
+          label: "Pending invites",
+          help: "Access changes to follow up",
+        },
+      },
+      controls: {
+        title: "Queue controls",
+        description:
+          "Adjust filters, search for patients, and refresh your view.",
+        searchPlaceholder: "Search patients",
+        searchAriaLabel: "Search patients",
+        searchButton: "Search",
+        sortAriaLabel: "Sort queue",
+        sortPlaceholder: "Sort queue",
+        sortOptions: {
+          attention: "Default ordering",
+          severity: "Highest severity",
+          unread: "Most unread items",
+          name: "Name A–Z",
+        },
+        refresh: "Refresh queue",
+        refreshing: "Refreshing...",
+        configureAlerts: "Configure alerts",
+      },
+      filters: {
+        labels: {
+          all: "All",
+          unread: "Unread",
+          high: "High Priority",
+          "pending-invite": "Pending Invites",
+        },
+        descriptions: {
+          all: "Every patient that currently has an open attention signal.",
+          unread: "Patients with unread support messages.",
+          high: "Only show high/critical severity alerts.",
+          "pending-invite":
+            "Unaccepted invitations or access changes to follow up on.",
+        },
+      },
+      empty: {
+        title: "No patients need attention",
+        description:
+          "When new messages, tasks, or documents arrive, they will appear here automatically.",
+      },
+      pagination: {
+        template: "Page {page} of {totalPages} · {total} {unit}",
+        unitSingular: "patient",
+        unitPlural: "patients",
+        previous: "Previous",
+        next: "Next",
+      },
+      patientCard: {
+        needsAttention: "Needs attention",
+        counts: {
+          messages: "Messages",
+          tasks: "Tasks",
+          documents: "Documents",
+        },
+        openWorkspace: "Open workspace",
+        openWorkspaceAria: "Open workspace for {name}",
+      },
+      attentionSummary: {
+        unread_message: {
+          label: "Unread message",
+          singular: "1 unread message",
+          pluralTemplate: "{count} unread messages",
+        },
+        overdue_todo: {
+          label: "Overdue task",
+          singular: "1 overdue task",
+          pluralTemplate: "{count} overdue tasks",
+        },
+        due_soon_todo: {
+          label: "Task due soon",
+          singular: "1 task due soon",
+          pluralTemplate: "{count} tasks due soon",
+        },
+        new_document: {
+          label: "New document",
+          singular: "1 new document",
+          pluralTemplate: "{count} new documents",
+        },
+        manual_review: {
+          label: "Manual review",
+        },
+        pending_invite: {
+          label: "Pending invite",
+        },
+        guideline_alert: {
+          label: "Guideline alert",
+        },
+        compliance_audit: {
+          label: "Compliance audit",
+        },
+      },
+      attentionReasons: {
+        unread_message: "Unread message",
+        overdue_todo: "Overdue task",
+        due_soon_todo: "Task due soon",
+        new_document: "New document",
+        manual_review: "Manual review",
+        pending_invite: "Pending invite",
+        guideline_alert: "Guideline alert",
+        compliance_audit: "Compliance audit",
+      },
+    },
+    layout: {
+      metaTitle: "Patient Workspace",
+      backToPatients: "Back to patients",
+      overviewDescription:
+        "Workspace overview and collaboration hub for this patient.",
+      fallbackPatientName: "Patient",
+      idLabelTemplate: "ID · {id}",
+      preferredNameLabel: "Preferred name",
+      preferredNameFallback: "Not set",
+      signedInAsLabel: "Signed in as",
+      signedInAsFallback: "Support Team",
+      primaryDiagnosisLabel: "Primary diagnosis",
+      primaryDiagnosisFallback: "Not captured",
+      contextPrompt: "Need more context?",
+      manageCaregivers: "Manage caregivers",
+      shortcuts: {
+        title: "Workspace shortcuts",
+        description: "Jump directly to frequent tabs and tools.",
+      },
+      tabs: {
+        summary: "Summary",
+        documents: "Documents",
+        messages: "Messages",
+        tasks: "Tasks",
+        access: "Access",
+        marketplace: "Marketplace",
+        guidelines: "Guidelines",
+        trials: "Trials",
+        biomarkers: "Biomarkers",
+        timeline: "Timeline",
+        assistant: "Assistant",
+        "self-reports": "Self Reports",
+        "deep-search": "Deep Search",
+        "second-opinion": "Second Opinion",
+      },
+    },
     assistant: {
       bannerTitle: "Patient AI Assistant Conversations (Read-Only)",
       bannerDescription:
@@ -674,6 +889,13 @@ export const en = {
       statusLabels: {
         read: "Read",
         sent: "Sent",
+      },
+      errors: {
+        "patient-id-required": "Patient ID is required.",
+        "invalid-request": "Invalid request",
+        "content-required": "Message cannot be empty",
+        "send-failed": "Failed to send message",
+        "invalid-action": "Invalid action",
       },
       selectThreadPrompt: "Select a conversation to view messages",
       quickRepliesLabel: "Quick replies:",
@@ -709,6 +931,484 @@ export const en = {
       },
       threadStartedTemplate: "Started {distance}",
       noConversationSelected: "Select a conversation to view messages",
+    },
+    guidelines: {
+      viewOnlyTitle: "View Only Access",
+      viewOnlyDescription:
+        "You have read-only access to this patient's guidelines. You cannot trigger new analyses or select guidelines.",
+      cardTitle: "NCCN Guideline Analysis",
+      cardDescription:
+        "View the patient's guideline analysis based on NCCN clinical practice guidelines.",
+      noReport: "No comprehensive report data available.",
+    },
+    timeline: {
+      cardTitle: "Patient Health Timeline",
+      cardDescription:
+        "View the patient's health events and milestones over time.",
+      viewOnly: {
+        title: "View Only Access",
+        description:
+          "You have read-only access to this patient's timeline. You cannot add or modify timeline events.",
+      },
+      filters: {
+        eventTypeLabel: "Event Type",
+        viewLabel: "View",
+      },
+      empty: "No timeline events found for this patient.",
+    },
+    biomarkers: {
+      cardTitle: "Patient Biomarkers",
+      cardDescription:
+        "Track and monitor the patient's lab results and biomarkers over time.",
+      viewOnlyTitle: "View Only Access",
+      viewOnlyDescription:
+        "You have read-only access to this patient's biomarkers. You cannot add new readings.",
+      empty: "No biomarker readings found for this patient.",
+      recentReadings: "Recent Readings",
+      trends: "Trends",
+      metrics: {
+        trackedSingular: "Tracked Biomarker",
+        trackedPlural: "Tracked Biomarkers",
+        flaggedSingular: "Flagged Value",
+        flaggedPlural: "Flagged Values",
+      },
+      table: {
+        empty: "No readings available.",
+        headers: {
+          biomarker: "Biomarker",
+          value: "Value",
+          referenceRange: "Reference Range",
+          date: "Date",
+          status: "Status",
+        },
+        referenceRangeNa: "N/A",
+      },
+    },
+    selfReports: {
+      addReport: {
+        trigger: "Add Report",
+        title: "Add Self-Report Entry",
+        description: "Record a new self-report entry for this patient.",
+        fieldLabels: {
+          category: "Category",
+          categoryPlaceholder: "Select category",
+          symptom: "Symptom",
+          symptomPlaceholder: "e.g., Mild headache",
+          notes: "Notes (optional)",
+          notesPlaceholder: "Additional details",
+          severity: "Severity",
+          severityPlaceholder: "Select severity",
+          recordedAt: "Recorded Date",
+        },
+        actions: {
+          cancel: "Cancel",
+          submit: "Add Report",
+          submitting: "Adding...",
+        },
+      },
+      toasts: {
+        success: "Self-report entry added successfully",
+        error: "Failed to add self-report",
+      },
+    },
+    deepSearch: {
+      viewOnly: {
+        title: "View Only Access",
+        description:
+          "You have read-only access to this patient's deep searches. You cannot run new searches.",
+      },
+      cardTitle: "Deep Literature Search",
+      cardDescription:
+        "Search medical literature for patient-specific insights.",
+      actions: {
+        newSearch: "New Search",
+      },
+      history: {
+        title: "Search History",
+      },
+      newSearch: {
+        heading: "Start New Search",
+      },
+      messages: {
+        manageRequired: "You need manage permission to run new searches.",
+        empty: "No searches found. Start a new search to begin.",
+        selectFromHistory: "Select a search from history to view results.",
+      },
+      toasts: {
+        started: "Deep search started successfully",
+        failed: "Failed to start search",
+        permission: "You need manage permission to run searches",
+      },
+      errors: {
+        "query-required": "Query is required.",
+        "start-failed": "Failed to start search.",
+      },
+      failed: {
+        title: "Search Failed",
+        description: "The search encountered an error. Please try again.",
+      },
+    },
+    marketplace: {
+      overview: {
+        title: "Data contribution oversight",
+        descriptionTemplate:
+          "Review campaign invitations, consent status, and export history for {name}.",
+        stats: {
+          eligibleCampaigns: "Eligible campaigns",
+          eligibleHint: "Based on cohort filters",
+          activeConsents: "Active consents",
+          activeHint: "Pending or revoked consents excluded",
+          exportsRecorded: "Exports recorded",
+          exportsHint: "Includes queued and completed exports",
+        },
+      },
+      matches: {
+        title: "Cohort matches",
+        description:
+          "Polaris automation refreshes matches nightly. Use this list to guide caregiver conversations before initiating exports.",
+        empty: "No cohort matches yet.",
+        headers: {
+          campaign: "Campaign",
+          reason: "Reason",
+          matched: "Matched",
+        },
+        reasonFallback: "Meets cohort filters",
+      },
+      campaigns: {
+        title: "Campaign invitations",
+        description:
+          "Toggle consent from the patient dashboard. Support can trigger refreshed exports below when consent is active.",
+        empty: "No campaigns have been issued to this patient yet.",
+        headers: {
+          campaign: "Campaign",
+          organization: "Organization",
+          consent: "Consent",
+          reward: "Reward",
+          updated: "Updated",
+          actions: "Actions",
+        },
+        invitePending: "Invitation in progress",
+        independent: "Independent",
+      },
+      exports: {
+        title: "Export log",
+        description:
+          "Track anonymized exports and payment states for each campaign.",
+        empty: "No exports have been generated yet.",
+        headers: {
+          campaign: "Campaign",
+          exported: "Exported",
+          sections: "Sections",
+          records: "Records",
+          payment: "Payment",
+          reference: "Reference",
+          download: "Download",
+        },
+        paymentStatus: {
+          pending: "Pending",
+          processing: "Processing",
+          paid: "Paid",
+          failed: "Failed",
+        },
+        copyReference: "Copy payout reference",
+        copied: "Copied",
+        download: "Download",
+        expiresLabel: "Expires {datetime}",
+        linkExpired: "Link expired",
+      },
+      actions: {
+        export: "Generate export",
+        exporting: "Exporting…",
+      },
+      toasts: {
+        exportCreated: "Export created",
+        exportQueued: "Export job queued. Monitor below for completion.",
+        exportQueuedWithCount:
+          "Queued {count} records for delivery. Monitor below for completion.",
+        exportFailed: "Failed to export data",
+        referenceCopied: "Reference copied",
+        referenceCopyFailed: "Unable to copy reference",
+        clipboardUnavailable: "Clipboard access unavailable",
+      },
+      common: {
+        na: "N/A",
+        notAvailable: "Not available",
+      },
+    },
+    documentsPreview: {
+      errors: {
+        "missing-context": "Missing document context.",
+        permission: "Only editors can perform this action.",
+        "note-required": "Note cannot be empty.",
+        "note-failed": "Unable to add note.",
+        "invalid-action": "Invalid quick action.",
+        "status-failed": "Unable to update document status.",
+        "job-required": "Job ID is required.",
+        "extraction-failed": "Unable to approve extraction.",
+        "unsupported-action": "Unsupported action.",
+      },
+      success: {
+        "note-added": "Note added.",
+        "status-ready": "Document marked as ready.",
+        "status-flagged": "Document flagged for follow-up.",
+        "extraction-approved": "AI extraction approved.",
+      },
+    },
+    documents: {
+      title: "Document library",
+      empty: "No documents available. Encourage the patient to upload records.",
+      goToWorkspace: "Go to full document workspace",
+      untitled: "Untitled document",
+      header: {
+        uploadedTemplate: "Uploaded {relative} · {type}",
+      },
+      metadata: {
+        title: "Metadata",
+        type: "Type",
+        source: "Source",
+        priority: "Priority",
+        uploaded: "Uploaded",
+        uncategorized: "Uncategorized",
+      },
+      loading: "Loading document insights…",
+      summary: {
+        title: "AI summary",
+        pending: "Summary pending.",
+        approve: "Approve AI extraction",
+        approving: "Approving...",
+        helper:
+          "Review and approve the AI-generated summary and highlights before they're finalized.",
+        approved: "Approved",
+        reviewedTemplate: "Reviewed {relative} by {team}",
+        reviewedByTeam: "support team",
+      },
+      processing: {
+        title: "Processing status",
+        jobStatus: "Job status",
+        stage: "Stage",
+        queuedAt: "Queued",
+        completedAt: "Completed",
+        queued: "queued",
+        inProgress: "Processing",
+        lastError: "Last error: {error}",
+      },
+      notes: {
+        title: "Internal notes",
+        placeholder: "Add internal note…",
+        save: "Save note",
+        empty: "No notes yet.",
+        authorTemplate: "Author: {author}",
+        supportAuthor: "Support team",
+      },
+      footer: {
+        openDetails: "Open full details",
+        markReady: "Mark ready",
+        flagFollowUp: "Flag follow-up",
+        readOnly:
+          "You can inspect this document, but only editors can approve AI extractions or update metadata.",
+      },
+      common: {
+        notAvailable: "—",
+      },
+    },
+    secondOpinion: {
+      viewOnly: {
+        title: "View Only Access",
+        description:
+          "You have read-only access to this patient's second opinions. You cannot generate new reports.",
+      },
+      cardTitle: "AI Second Opinion",
+      cardDescription:
+        "View AI-powered second opinion reports based on patient's guideline analyses.",
+      toasts: {
+        started: "Second opinion report generation started",
+        failed: "Failed to generate report",
+      },
+      errors: {
+        server_config: "Server configuration error. Please try again.",
+        unexpected_error: "An unexpected error occurred.",
+        unknown_intent: "Unknown request.",
+        missing_guideline: "Guideline analysis is required.",
+        missing_analysis_context: "Analysis context is missing.",
+      },
+      messages: {
+        noAnalyses:
+          "No guideline analyses found. Please run a guideline analysis first before requesting a second opinion.",
+        manageRequired:
+          "You need manage permission to generate new second opinion reports.",
+      },
+      form: {
+        analysisLabel: "Select Guideline Analysis",
+        notAvailable: "N/A",
+        questionLabel: "Optional Question",
+        questionPlaceholder:
+          "Ask a specific question for the second opinion...",
+      },
+      actions: {
+        generate: "Generate Second Opinion",
+      },
+      report: {
+        title: "Second Opinion Report",
+        subtitleTemplate: "Based on {guideline} analysis",
+        badge: "Generated",
+      },
+    },
+    access: {
+      permission: {
+        title: "Your permission level",
+        labels: {
+          admin: "Administrator",
+          edit: "Can Manage",
+          view: "View Only",
+          none: "No direct access",
+        },
+        status: {
+          fullAccess: "Full access",
+          waiting: "Waiting for invitation acceptance",
+        },
+        request: {
+          title: "Need to manage documents or tasks?",
+          description: "Request elevated access so the patient can approve it.",
+          buttons: {
+            default: "Request manage access",
+            requesting: "Requesting...",
+            sent: "Request sent",
+          },
+          success:
+            "Request submitted. The patient will be notified to review it.",
+          errorFallback: "Unable to submit request.",
+          errors: {
+            "patient-id-required": "Patient ID is required.",
+            "only-caregiver": "Only caregivers can request manage access.",
+            "request-failed": "Unable to submit request.",
+            "unsupported-action": "Unsupported action.",
+          },
+        },
+      },
+      caregivers: {
+        title: "Support team access",
+        empty:
+          "No support team members are currently connected to this patient.",
+        pendingName: "Pending caregiver",
+        pendingEmail: "Awaiting invite acceptance",
+        acceptedAtTemplate: "Accepted {relative}",
+        invitedAtTemplate: "Invited {relative}",
+      },
+      audit: {
+        title: "Recent activity",
+        timeframeLabel: "Timeframe",
+        timeframePlaceholder: "Timeframe",
+        filterLabel: "Filter",
+        filterPlaceholder: "All activity",
+        timeframes: {
+          all: "All time",
+          "24h": "Last 24 hours",
+          "7d": "Last 7 days",
+          "30d": "Last 30 days",
+        },
+        filters: {
+          all: "All activity",
+        },
+        empty: {
+          none: "No workspace activity has been logged yet.",
+          filtered: "No activity matches your filter.",
+        },
+        actorFallback: "System",
+        resourceIdLabel: "Resource ID: {id}",
+        actions: {},
+        resourceTypes: {
+          data_campaign: "Data Campaign",
+        },
+      },
+      relationshipStatus: {
+        accepted: "Active",
+        pending: "Pending",
+        revoked: "Revoked",
+        unknown: "Unknown",
+      },
+      relativeFallback: "recently",
+    },
+    summary: {
+      overview: {
+        label: "Patient overview",
+        diagnosisLabel: "Primary diagnosis: {diagnosis}",
+        buttons: {
+          documents: "Documents",
+          tasks: "Tasks",
+          messages: "Messages",
+        },
+      },
+      insights: {
+        guideline: {
+          title: "Guideline insights",
+          empty:
+            "No guideline analysis has been generated yet for this patient.",
+          cta: "View guidelines",
+        },
+        secondOpinion: {
+          title: "Second opinion",
+          empty: "No second opinion report has been produced for this patient.",
+          cta: "Review report",
+        },
+      },
+      documents: {
+        title: "Recent documents",
+        empty: "No documents uploaded yet.",
+        metaTemplate: "{status} • {relative}",
+        viewAll: "View all documents",
+      },
+      tasks: {
+        title: "Open tasks",
+        empty: "No open support tasks.",
+        dueTemplate: "Due {relative}",
+        noDueDate: "No due date",
+        viewAll: "Review all tasks",
+        openMessages: "Open messages",
+      },
+      messages: {
+        title: "Messages",
+        unreadTemplate:
+          "{count} unread message{suffix} awaiting your response.",
+        unreadSuffixPlural: "s",
+        caughtUp: "All caught up—no unread messages.",
+        recentEmpty:
+          "No conversations yet. Start a thread from the Messages tab.",
+      },
+      insightCard: {
+        updatedTemplate: "Updated {relative}",
+        noActivity: "No activity",
+      },
+      relativeFallbacks: {
+        unknown: "unknown",
+        recently: "recently",
+      },
+    },
+    trials: {
+      viewOnlyTitle: "View Only Access",
+      viewOnlyDescription:
+        "You have read-only access to this patient's clinical trials. You cannot run new matching.",
+      cardTitle: "Clinical Trial Matching",
+      toasts: {
+        started: "Trial matching started",
+        failed: "Failed to start matching",
+      },
+      status: {
+        running: "Matching in Progress",
+        lastRun: "Last Matching Run",
+        completedTemplate: "Completed {distance}",
+        failed: "Last attempt failed",
+        processing: "Processing trials...",
+      },
+      matches: {
+        none: "No trials found yet.",
+        singular: "1 trial saved from the last run.",
+        plural: "{count} trials saved from the last run.",
+      },
+      assessment: {
+        label: "Assessment Depth",
+        optionTemplate: "Top {count} trial{s}",
+        description: "We'll deeply review the first {limit} trials.",
+      },
     },
   },
   dashboard: {
@@ -914,6 +1614,112 @@ export const en = {
       invitationPending: "Invitation pending",
       reviewInvitation: "Review invitation",
       justNow: "just now",
+    },
+    billing: {
+      breadcrumb: "Billing",
+      pageTitle: "Billing & Credits",
+      pageDescription: "Manage your credits and view transaction history",
+      balance: {
+        title: "Credit Balance",
+        subtitle: "Use credits to run AI-powered analyses",
+        availableLabel: "credits available",
+        readyToUseTemplate: "{count} credits ready to use",
+        reservedSuffixTemplate: ", plus {count} reserved for jobs in progress",
+        freeTrialRunsTemplate: "{runs} free trial run{s} remaining",
+        freeTrialCreditsTemplate: "{credits} free trial credit{s} available",
+        lifetimePurchased: "Lifetime purchased",
+        lifetimeUsed: "Lifetime used",
+        purchaseCta: "Purchase Credits",
+        compactLabel: "{count} credit{s}",
+        freeTrialBadge: "{runs} free run{s}",
+      },
+      paymentRequired: {
+        titles: {
+          expired: "Free Trial Expired",
+          insufficient: "Credits Required",
+        },
+        descriptions: {
+          expired:
+            "You've used all your free trial credits. Purchase credits to continue using {serviceName}.",
+          insufficient:
+            "You don't have enough credits to run {serviceName}. Each analysis costs {credits} credits.",
+        },
+        serviceNameFallback: "this service",
+        balanceLabel: "{count} credit{s} available",
+        freeTrialLabel:
+          "{runs} free run{s_runs} left ({credits} free trial credit{s_credits})",
+        actions: {
+          purchase: "Purchase Credits",
+          viewBilling: "View Billing",
+        },
+        banner: {
+          title: "Credits required to run analysis",
+          purchase: "Purchase",
+        },
+      },
+      purchaseDialog: {
+        title: "Purchase Credits",
+        descriptionTemplate:
+          "{creditsPerAnalysis} credits = 1 analysis. $" +
+          "{pricePerCredit} per credit ($" +
+          "{pricePerAnalysis} per analysis).",
+        quickSelectLabel: "Quick Select",
+        popularBadge: "Popular",
+        analysisCountTemplate: "{count} analysis{suffix}",
+        customAmountLabel: "Or enter custom amount",
+        customAmountPlaceholder: "Minimum {minCredits} credits",
+        customAmountError:
+          "Minimum purchase is {minCredits} credits (1 analysis)",
+        summaryLabel: "{count} credits",
+        summaryAnalysisTemplate: "= {count} analysis{suffix}",
+        submit: {
+          defaultTemplate: "Purchase {credits} Credits for $" + "{price}",
+          processing: "Processing...",
+        },
+        stripeNote: "Secure payment powered by Stripe",
+      },
+      pricing: {
+        title: "Pricing",
+        description: "Simple, transparent pricing for AI services",
+        perCredit: "Per Credit",
+        perCreditHelperTemplate:
+          "{creditsPerAnalysis} credits = 1 analysis ($" +
+          "{pricePerAnalysis} per analysis)",
+        bullets: {
+          cached: "Viewing cached results is always free",
+          refund: "Full refund if analysis fails",
+          neverExpire: "Credits never expire",
+        },
+        purchaseCta: "Purchase Credits",
+      },
+      transactions: {
+        title: "Transaction History",
+        description: "Your recent credit transactions",
+        empty: "No transactions yet",
+        headers: {
+          date: "Date",
+          type: "Type",
+          service: "Service",
+          description: "Description",
+          amount: "Amount",
+        },
+        badgeLabels: {
+          purchase: "Purchase",
+          usage: "Used",
+          freeTrial: "Free Trial",
+          refund: "Refund",
+          reservation: "Reserved",
+          release: "Released",
+        },
+        serviceLabels: {
+          guideline_analysis: "Guideline Analysis",
+          guideline_recommendation: "Guideline Recommendation",
+          second_opinion: "Second Opinion",
+          deep_search: "Deep Search",
+          trial_matcher: "Trial Matcher",
+          fallback: "{service}",
+        },
+      },
     },
     documents: {
       title: "Document Hub",
@@ -1437,6 +2243,20 @@ export const en = {
       },
     },
     selfReports: {
+      page: {
+        cardTitle: "Patient Self-Reports",
+        cardDescription:
+          "View patient-reported symptoms, mood, and experiences.",
+        viewOnlyTitle: "View Only Access",
+        viewOnlyDescription:
+          "You have read-only access to this patient's self-reports. You cannot add new entries.",
+        filterLabel: "Category:",
+        filterPlaceholder: "Filter by category",
+        filterAll: "All Categories",
+        countTemplate: "{count} report{s} found",
+        fallbackTitle: "Self Report",
+        severityLabel: "{value} severity",
+      },
       breadcrumb: "Self reports",
       pageTitle: "Self-reported notes",
       pageDescription:
@@ -2749,6 +3569,26 @@ export const en = {
           title: "Sessions",
           description:
             "If necessary, you can sign out of all other browser sessions. Some of your recent sessions are listed below, but this list may not be complete. If you think your account has been compromised, you should also update your password.",
+          errorLoading: "Error loading sessions.",
+          refresh: "Refresh",
+          empty: "No sessions found.",
+          toastSuccess: "Other sessions signed out successfully.",
+          toastError: "An unexpected error occurred.",
+          revoke: {
+            trigger: "Sign out of other sessions",
+            title: "Are you sure?",
+            description:
+              "Are you sure you want to sign out of other sessions? This will sign you out of all sessions except the current one.",
+            cancel: "Cancel",
+            confirm: "Sign out",
+            confirming: "Signing out...",
+          },
+          labels: {
+            currentDevice: "Current device",
+            ipAddress: "IP Address: {address}",
+            unknownIp: "unknown",
+            lastActive: "Last active: {timestamp}",
+          },
         },
       },
     },
@@ -2758,15 +3598,22 @@ export const en = {
         addTaskDisabled: "Only managers can add new tasks.",
         adding: "Adding...",
         add: "Add task",
+        addPlaceholder: "Add to {column}",
         viewDetails: "View details",
         moveUp: "Move up",
         moveDown: "Move down",
         toPreviousColumn: "To previous column",
+        toNextColumn: "To next column",
         dragHandleDescription: "Drag handle",
         caregiver: "Caregiver",
         unassigned: "Unassigned",
         noDueDate: "No due date",
         due: "Due {date}",
+        empty: {
+          manage: "No tasks yet. Add one to keep work visible.",
+          view: "No tasks in this lane.",
+        },
+        reorderAriaLabel: "Reorder task {title}",
         normal: "Normal",
         priority: {
           low: "Low",
@@ -2791,6 +3638,9 @@ export const en = {
           saving: "Saving…",
           saveDueDate: "Save due date",
           savingDueDate: "Saving…",
+          clearDueDate: "Clear date",
+          descriptionPlaceholder:
+            "Add more context or next steps for this task.",
         },
         lanes: {
           tasks: "Tasks",
@@ -2800,6 +3650,41 @@ export const en = {
           done: "Done",
           notSet: "Not set",
         },
+        summary: {
+          lane: "Lane",
+          assignee: "Assignee",
+          dueDate: "Due date",
+          priority: "Priority",
+          notSet: "Not set",
+        },
+        activity: {
+          title: "Activity History",
+          loading: "Loading activity...",
+          empty: "No activity recorded yet.",
+        },
+        assignSelf: "Assign to me",
+        clearAssignee: "Clear assignee",
+        readOnly: {
+          titleLabel: "Title",
+          descriptionLabel: "Description",
+          noDetails: "No additional details yet.",
+          notice:
+            "You can view this task but only caregivers with manage access can edit it.",
+        },
+        errors: {
+          "patient-id-required": "Patient ID is required.",
+          "permission-denied": "You do not have permission to manage tasks.",
+          "title-required": "Task title is required.",
+          "invalid-column": "Invalid column.",
+          "invalid-due-date": "Invalid due date.",
+          "invalid-assignment": "Invalid assignment change.",
+          "task-id-required": "Task ID is required.",
+          "invalid-description": "Invalid description.",
+          "invalid-priority": "Invalid priority.",
+          "no-changes": "No changes submitted.",
+          "unsupported-action": "Unsupported action.",
+        },
+        relativeFallback: "soon",
       },
     },
   },

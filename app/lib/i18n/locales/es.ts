@@ -21,6 +21,8 @@ export const es: TranslationDictionaryOverride = {
       search: "Buscar",
       filter: "Filtrar",
       export: "Exportar",
+      remove: "Quitar",
+      more: "Más",
       close: "Cerrar",
       confirm: "Confirmar",
       submit: "Enviar",
@@ -84,6 +86,37 @@ export const es: TranslationDictionaryOverride = {
       noResultsFound: "No se encontraron resultados",
       invalidRequest: "Solicitud inválida",
     },
+    shortcuts: {
+      heading: "Atajos de teclado",
+      descriptions: {
+        goToDashboard: "Ir al panel",
+        goToDocuments: "Ir a documentos",
+        goToMessages: "Ir a mensajes",
+        goToSettings: "Ir a ajustes",
+        search: "Buscar",
+        newDocument: "Nuevo documento",
+        toggleTheme: "Cambiar tema",
+        showHelp: "Mostrar ayuda",
+        formSubmit: "Enviar formulario",
+        formCancel: "Cancelar",
+        formReset: "Restablecer formulario",
+        table: {
+          next: "Fila siguiente",
+          previous: "Fila anterior",
+          first: "Primera fila",
+          last: "Última fila",
+          select: "Seleccionar fila",
+          open: "Abrir fila",
+        },
+      },
+    },
+    pagination: {
+      previous: "Anterior",
+      next: "Siguiente",
+      goToPrevious: "Ir a la página anterior",
+      goToNext: "Ir a la página siguiente",
+      morePages: "Más páginas",
+    },
     form: {
       name: "Nombre",
       email: "Correo electrónico",
@@ -143,6 +176,13 @@ export const es: TranslationDictionaryOverride = {
           healthSummaries: "Resúmenes de salud",
           biomarkerInsights: "Análisis de biomarcadores",
         },
+      },
+      ui: {
+        quickPrompts: "Sugerencias rápidas",
+        thinking: "Pensando...",
+        thoughtShort: "Pensó durante unos segundos",
+        thoughtDuration: "Pensó durante {seconds} segundos",
+        send: "Enviar mensaje",
       },
     },
   },
@@ -403,6 +443,23 @@ export const es: TranslationDictionaryOverride = {
       signUp: "Crear cuenta",
     },
     resendVerification: {
+      title: "Reenviar correo de verificación",
+      description:
+        "Introduce tu correo electrónico para recibir un nuevo enlace de verificación",
+      emailLabel: "Correo electrónico",
+      emailPlaceholder: "correo@ejemplo.com",
+      submit: "Enviar correo de verificación",
+      submitting: "Enviando...",
+      tipsTitle: "¿No recibiste el correo?",
+      tips: [
+        "Revisa tu carpeta de spam o correo no deseado",
+        "Asegúrate de haber escrito el correo correcto",
+        "Espera unos minutos a que llegue el correo",
+      ],
+      alreadyVerified: "¿Ya verificado?",
+      signInCta: "Iniciar sesión",
+      success:
+        "¡Correo de verificación enviado! Revisa tu bandeja de entrada y spam.",
       invalidEmail: "Introduce un correo electrónico válido",
       failedToSend:
         "No se pudo enviar el correo de verificación. Inténtalo de nuevo.",
@@ -636,6 +693,161 @@ export const es: TranslationDictionaryOverride = {
     },
   },
   supportWorkspace: {
+    queue: {
+      metaTitle: "Espacio de soporte",
+      subtitle: {
+        caughtUp: "Todo al día.",
+        trackingTemplate:
+          "Siguiendo a {count} pacientes que necesitan atención.",
+      },
+      welcomeTemplate: "Bienvenido de nuevo, {name}",
+      welcomeFallbackName: "Equipo de soporte",
+      stats: {
+        patientsInView: {
+          label: "Pacientes en vista",
+          help: "Coincide con tus filtros",
+        },
+        highPriority: {
+          label: "Alta prioridad",
+          help: "Alertas altas o críticas",
+        },
+        unreadMessages: {
+          label: "Mensajes sin leer",
+          help: "Hilos esperando tu respuesta",
+        },
+        pendingInvites: {
+          label: "Invitaciones pendientes",
+          help: "Cambios de acceso por revisar",
+        },
+      },
+      controls: {
+        title: "Controles de la cola",
+        description: "Ajusta filtros, busca pacientes y actualiza tu vista.",
+        searchPlaceholder: "Buscar pacientes",
+        searchAriaLabel: "Buscar pacientes",
+        searchButton: "Buscar",
+        sortAriaLabel: "Ordenar cola",
+        sortPlaceholder: "Ordenar cola",
+        sortOptions: {
+          attention: "Orden predeterminado",
+          severity: "Mayor gravedad",
+          unread: "Más elementos sin leer",
+          name: "Nombre A–Z",
+        },
+        refresh: "Actualizar cola",
+        refreshing: "Actualizando...",
+        configureAlerts: "Configurar alertas",
+      },
+      filters: {
+        labels: {
+          all: "Todos",
+          unread: "Sin leer",
+          high: "Alta prioridad",
+          "pending-invite": "Invitaciones pendientes",
+        },
+        descriptions: {
+          all: "Todos los pacientes con una señal de atención abierta.",
+          unread: "Pacientes con mensajes de soporte sin leer.",
+          high: "Mostrar solo alertas de gravedad alta/crítica.",
+          "pending-invite":
+            "Invitaciones no aceptadas o cambios de acceso por revisar.",
+        },
+      },
+      empty: {
+        title: "Ningún paciente necesita atención",
+        description:
+          "Cuando lleguen nuevos mensajes, tareas o documentos, aparecerán aquí automáticamente.",
+      },
+      pagination: {
+        template: "Página {page} de {totalPages} · {total} {unit}",
+        unitSingular: "paciente",
+        unitPlural: "pacientes",
+        previous: "Anterior",
+        next: "Siguiente",
+      },
+      patientCard: {
+        needsAttention: "Requiere atención",
+        counts: {
+          messages: "Mensajes",
+          tasks: "Tareas",
+          documents: "Documentos",
+        },
+        openWorkspace: "Abrir espacio",
+        openWorkspaceAria: "Abrir espacio para {name}",
+      },
+      attentionSummary: {
+        unread_message: {
+          label: "Mensaje sin leer",
+          singular: "1 mensaje sin leer",
+          pluralTemplate: "{count} mensajes sin leer",
+        },
+        overdue_todo: {
+          label: "Tarea vencida",
+          singular: "1 tarea vencida",
+          pluralTemplate: "{count} tareas vencidas",
+        },
+        due_soon_todo: {
+          label: "Tarea próxima a vencer",
+          singular: "1 tarea próxima a vencer",
+          pluralTemplate: "{count} tareas próximas a vencer",
+        },
+        new_document: {
+          label: "Nuevo documento",
+          singular: "1 nuevo documento",
+          pluralTemplate: "{count} nuevos documentos",
+        },
+        manual_review: { label: "Revisión manual" },
+        pending_invite: { label: "Invitación pendiente" },
+        guideline_alert: { label: "Alerta de guías" },
+        compliance_audit: { label: "Auditoría de cumplimiento" },
+      },
+      attentionReasons: {
+        unread_message: "Mensaje sin leer",
+        overdue_todo: "Tarea vencida",
+        due_soon_todo: "Tarea próxima a vencer",
+        new_document: "Nuevo documento",
+        manual_review: "Revisión manual",
+        pending_invite: "Invitación pendiente",
+        guideline_alert: "Alerta de guías",
+        compliance_audit: "Auditoría de cumplimiento",
+      },
+    },
+    layout: {
+      metaTitle: "Espacio del paciente",
+      backToPatients: "Volver a pacientes",
+      overviewDescription:
+        "Resumen y centro de colaboración para este paciente.",
+      fallbackPatientName: "Paciente",
+      idLabelTemplate: "ID · {id}",
+      preferredNameLabel: "Nombre preferido",
+      preferredNameFallback: "No establecido",
+      signedInAsLabel: "Sesión iniciada como",
+      signedInAsFallback: "Equipo de soporte",
+      primaryDiagnosisLabel: "Diagnóstico principal",
+      primaryDiagnosisFallback: "No registrado",
+      contextPrompt: "¿Necesitas más contexto?",
+      manageCaregivers: "Gestionar cuidadores",
+      shortcuts: {
+        title: "Atajos del espacio",
+        description: "Accede rápido a pestañas y herramientas frecuentes.",
+      },
+      tabs: {
+        summary: "Resumen",
+        documents: "Documentos",
+        messages: "Mensajes",
+        tasks: "Tareas",
+        access: "Acceso",
+        marketplace: "Marketplace",
+        guidelines: "Guías",
+        trials: "Ensayos",
+        biomarkers: "Biomarcadores",
+        timeline: "Línea de tiempo",
+        assistant: "Asistente",
+        "self-reports": "Auto-reportes",
+        "deep-search": "Búsqueda profunda",
+        "second-opinion": "Segunda opinión",
+      },
+    },
     assistant: {
       bannerTitle: "Conversaciones del asistente de IA (solo lectura)",
       bannerDescription:
@@ -667,6 +879,13 @@ export const es: TranslationDictionaryOverride = {
       statusLabels: {
         read: "Leído",
         sent: "Enviado",
+      },
+      errors: {
+        "patient-id-required": "Se requiere el ID del paciente.",
+        "invalid-request": "Solicitud inválida",
+        "content-required": "El mensaje no puede estar vacío",
+        "send-failed": "No se pudo enviar el mensaje",
+        "invalid-action": "Acción inválida",
       },
       selectThreadPrompt: "Elige una conversación para ver mensajes",
       quickRepliesLabel: "Plantillas de respuesta:",
@@ -703,6 +922,490 @@ export const es: TranslationDictionaryOverride = {
       threadStartedTemplate: "Iniciada hace {distance}",
       noConversationSelected: "Selecciona una conversación para ver mensajes",
     },
+    guidelines: {
+      viewOnlyTitle: "Acceso solo lectura",
+      viewOnlyDescription:
+        "Tienes acceso de solo lectura a las guías de este paciente. No puedes iniciar nuevos análisis ni seleccionar guías.",
+      cardTitle: "Análisis de guías NCCN",
+      cardDescription:
+        "Consulta el análisis del paciente basado en guías clínicas NCCN.",
+      noReport: "No hay datos de informe completo disponibles.",
+    },
+    timeline: {
+      cardTitle: "Línea de tiempo de salud del paciente",
+      cardDescription:
+        "Consulta eventos e hitos de salud a lo largo del tiempo.",
+      viewOnly: {
+        title: "Acceso solo lectura",
+        description:
+          "Tienes acceso de solo lectura a la línea de tiempo. No puedes añadir ni modificar eventos.",
+      },
+      filters: {
+        eventTypeLabel: "Tipo de evento",
+        viewLabel: "Vista",
+      },
+      empty: "No se encontraron eventos para este paciente.",
+    },
+    biomarkers: {
+      cardTitle: "Biomarcadores del paciente",
+      cardDescription:
+        "Sigue y supervisa resultados y biomarcadores a lo largo del tiempo.",
+      viewOnlyTitle: "Acceso solo lectura",
+      viewOnlyDescription:
+        "Tienes acceso de solo lectura a los biomarcadores. No puedes añadir nuevas lecturas.",
+      empty: "No se encontraron lecturas de biomarcadores para este paciente.",
+      recentReadings: "Lecturas recientes",
+      trends: "Tendencias",
+      metrics: {
+        trackedSingular: "Biomarcador seguido",
+        trackedPlural: "Biomarcadores seguidos",
+        flaggedSingular: "Valor marcado",
+        flaggedPlural: "Valores marcados",
+      },
+      table: {
+        empty: "No hay lecturas disponibles.",
+        headers: {
+          biomarker: "Biomarcador",
+          value: "Valor",
+          referenceRange: "Rango de referencia",
+          date: "Fecha",
+          status: "Estado",
+        },
+        referenceRangeNa: "N/D",
+      },
+    },
+    selfReports: {
+      addReport: {
+        trigger: "Añadir informe",
+        title: "Añadir auto-reporte",
+        description: "Registra una nueva entrada para este paciente.",
+        fieldLabels: {
+          category: "Categoría",
+          categoryPlaceholder: "Seleccionar categoría",
+          symptom: "Síntoma",
+          symptomPlaceholder: "p. ej., dolor de cabeza leve",
+          notes: "Notas (opcional)",
+          notesPlaceholder: "Detalles adicionales",
+          severity: "Gravedad",
+          severityPlaceholder: "Seleccionar gravedad",
+          recordedAt: "Fecha de registro",
+        },
+        actions: {
+          cancel: "Cancelar",
+          submit: "Añadir",
+          submitting: "Añadiendo...",
+        },
+      },
+      toasts: {
+        success: "Auto-reporte añadido correctamente",
+        error: "No se pudo añadir el auto-reporte",
+      },
+    },
+    deepSearch: {
+      viewOnly: {
+        title: "Acceso solo lectura",
+        description:
+          "Tienes acceso de solo lectura a las búsquedas profundas. No puedes iniciar nuevas búsquedas.",
+      },
+      cardTitle: "Búsqueda profunda en literatura",
+      cardDescription:
+        "Busca en la literatura médica insights específicos para el paciente.",
+      actions: {
+        newSearch: "Nueva búsqueda",
+      },
+      history: {
+        title: "Historial de búsquedas",
+      },
+      newSearch: {
+        heading: "Iniciar nueva búsqueda",
+      },
+      messages: {
+        manageRequired:
+          "Necesitas permisos de gestión para iniciar nuevas búsquedas.",
+        empty: "No se encontraron búsquedas. Inicia una para comenzar.",
+        selectFromHistory:
+          "Selecciona una búsqueda del historial para ver los resultados.",
+      },
+      toasts: {
+        started: "Búsqueda profunda iniciada",
+        failed: "No se pudo iniciar la búsqueda",
+        permission: "Necesitas permisos de gestión para ejecutar búsquedas",
+      },
+      errors: {
+        "query-required": "La consulta es obligatoria.",
+        "start-failed": "No se pudo iniciar la búsqueda.",
+      },
+      failed: {
+        title: "Búsqueda fallida",
+        description: "La búsqueda tuvo un error. Inténtalo de nuevo.",
+      },
+    },
+    marketplace: {
+      overview: {
+        title: "Supervisión de contribución de datos",
+        descriptionTemplate:
+          "Revisa invitaciones de campaña, consentimientos e historial de exportación para {name}.",
+        stats: {
+          eligibleCampaigns: "Campañas elegibles",
+          eligibleHint: "Según filtros de cohorte",
+          activeConsents: "Consentimientos activos",
+          activeHint: "Se excluyen pendientes o revocados",
+          exportsRecorded: "Exportaciones registradas",
+          exportsHint: "Incluye en cola y completadas",
+        },
+      },
+      matches: {
+        title: "Coincidencias de cohorte",
+        description:
+          "Polaris actualiza coincidencias cada noche. Usa esta lista para guiar conversaciones antes de iniciar exportaciones.",
+        empty: "Aún no hay coincidencias de cohorte.",
+        headers: {
+          campaign: "Campaña",
+          reason: "Motivo",
+          matched: "Coincidencia",
+        },
+        reasonFallback: "Cumple filtros de cohorte",
+      },
+      campaigns: {
+        title: "Invitaciones a campañas",
+        description:
+          "El paciente gestiona el consentimiento desde su panel. Soporte puede activar exportaciones cuando el consentimiento está activo.",
+        empty: "Aún no se han emitido campañas para este paciente.",
+        headers: {
+          campaign: "Campaña",
+          organization: "Organización",
+          consent: "Consentimiento",
+          reward: "Recompensa",
+          updated: "Actualizado",
+          actions: "Acciones",
+        },
+        invitePending: "Invitación en curso",
+        independent: "Independiente",
+      },
+      exports: {
+        title: "Registro de exportaciones",
+        description:
+          "Sigue exportaciones anonimizadas y el estado de pagos por campaña.",
+        empty: "Aún no se han generado exportaciones.",
+        headers: {
+          campaign: "Campaña",
+          exported: "Exportado",
+          sections: "Secciones",
+          records: "Registros",
+          payment: "Pago",
+          reference: "Referencia",
+          download: "Descargar",
+        },
+        paymentStatus: {
+          pending: "Pendiente",
+          processing: "Procesando",
+          paid: "Pagado",
+          failed: "Fallido",
+        },
+        copyReference: "Copiar referencia de pago",
+        copied: "Copiado",
+        download: "Descargar",
+        expiresLabel: "Caduca {datetime}",
+        linkExpired: "Enlace caducado",
+      },
+      actions: {
+        export: "Generar exportación",
+        exporting: "Generando…",
+      },
+      toasts: {
+        exportCreated: "Exportación creada",
+        exportQueued: "Exportación en cola. Revisa abajo para ver el progreso.",
+        exportQueuedWithCount:
+          "{count} registros en cola. Revisa abajo para ver el progreso.",
+        exportFailed: "No se pudo exportar la información",
+        referenceCopied: "Referencia copiada",
+        referenceCopyFailed: "No se pudo copiar la referencia",
+        clipboardUnavailable: "Acceso al portapapeles no disponible",
+      },
+      common: {
+        na: "N/D",
+        notAvailable: "No disponible",
+      },
+    },
+    documentsPreview: {
+      errors: {
+        "missing-context": "Falta el contexto del documento.",
+        permission: "Solo editores pueden realizar esta acción.",
+        "note-required": "La nota no puede estar vacía.",
+        "note-failed": "No se pudo añadir la nota.",
+        "invalid-action": "Acción rápida inválida.",
+        "status-failed": "No se pudo actualizar el estado del documento.",
+        "job-required": "Se requiere el ID del trabajo.",
+        "extraction-failed": "No se pudo aprobar la extracción.",
+        "unsupported-action": "Acción no compatible.",
+      },
+      success: {
+        "note-added": "Nota añadida.",
+        "status-ready": "Documento marcado como listo.",
+        "status-flagged": "Documento marcado para seguimiento.",
+        "extraction-approved": "Extracción de IA aprobada.",
+      },
+    },
+    documents: {
+      title: "Biblioteca de documentos",
+      empty: "No hay documentos. Anima al paciente a subir registros.",
+      goToWorkspace: "Ir al espacio completo de documentos",
+      untitled: "Documento sin título",
+      header: {
+        uploadedTemplate: "Subido {relative} · {type}",
+      },
+      metadata: {
+        title: "Metadatos",
+        type: "Tipo",
+        source: "Fuente",
+        priority: "Prioridad",
+        uploaded: "Subido",
+        uncategorized: "Sin categorizar",
+      },
+      loading: "Cargando insights del documento…",
+      summary: {
+        title: "Resumen de IA",
+        pending: "Resumen pendiente.",
+        approve: "Aprobar extracción de IA",
+        approving: "Aprobando...",
+        helper:
+          "Revisa y aprueba el resumen y puntos clave generados por IA antes de finalizarlos.",
+        approved: "Aprobado",
+        reviewedTemplate: "Revisado {relative} por {team}",
+        reviewedByTeam: "equipo de soporte",
+      },
+      processing: {
+        title: "Estado de procesamiento",
+        jobStatus: "Estado del trabajo",
+        stage: "Etapa",
+        queuedAt: "En cola",
+        completedAt: "Completado",
+        queued: "en cola",
+        inProgress: "Procesando",
+        lastError: "Último error: {error}",
+      },
+      notes: {
+        title: "Notas internas",
+        placeholder: "Añadir nota interna…",
+        save: "Guardar nota",
+        empty: "Aún no hay notas.",
+        authorTemplate: "Autor: {author}",
+        supportAuthor: "Equipo de soporte",
+      },
+      footer: {
+        openDetails: "Abrir detalles completos",
+        markReady: "Marcar como listo",
+        flagFollowUp: "Marcar para seguimiento",
+        readOnly:
+          "Puedes inspeccionar este documento, pero solo editores pueden aprobar extracciones de IA o actualizar metadatos.",
+      },
+      common: {
+        notAvailable: "—",
+      },
+    },
+    secondOpinion: {
+      viewOnly: {
+        title: "Acceso solo lectura",
+        description:
+          "Tienes acceso de solo lectura a segundas opiniones. No puedes generar nuevos informes.",
+      },
+      cardTitle: "Segunda opinión de IA",
+      cardDescription:
+        "Consulta informes de segunda opinión basados en análisis de guías.",
+      toasts: {
+        started: "Generación de segunda opinión iniciada",
+        failed: "No se pudo generar el informe",
+      },
+      errors: {
+        server_config:
+          "Error de configuración del servidor. Inténtalo de nuevo.",
+        unexpected_error: "Ocurrió un error inesperado.",
+        unknown_intent: "Solicitud desconocida.",
+        missing_guideline: "Se requiere un análisis de guías.",
+        missing_analysis_context: "Falta el contexto de análisis.",
+      },
+      messages: {
+        noAnalyses:
+          "No se encontraron análisis de guías. Ejecuta uno antes de pedir una segunda opinión.",
+        manageRequired:
+          "Necesitas permisos de gestión para generar nuevas segundas opiniones.",
+      },
+      form: {
+        analysisLabel: "Seleccionar análisis de guías",
+        notAvailable: "N/D",
+        questionLabel: "Pregunta opcional",
+        questionPlaceholder:
+          "Haz una pregunta específica para la segunda opinión...",
+      },
+      actions: {
+        generate: "Generar segunda opinión",
+      },
+      report: {
+        title: "Informe de segunda opinión",
+        subtitleTemplate: "Basado en análisis de {guideline}",
+        badge: "Generado",
+      },
+    },
+    access: {
+      permission: {
+        title: "Tu nivel de permiso",
+        labels: {
+          admin: "Administrador",
+          edit: "Puede gestionar",
+          view: "Solo lectura",
+          none: "Sin acceso directo",
+        },
+        status: {
+          fullAccess: "Acceso completo",
+          waiting: "Esperando aceptación de invitación",
+        },
+        request: {
+          title: "¿Necesitas gestionar documentos o tareas?",
+          description:
+            "Solicita acceso elevado para que el paciente lo apruebe.",
+          buttons: {
+            default: "Solicitar acceso de gestión",
+            requesting: "Solicitando...",
+            sent: "Solicitud enviada",
+          },
+          success:
+            "Solicitud enviada. El paciente recibirá una notificación para revisarla.",
+          errorFallback: "No se pudo enviar la solicitud.",
+          errors: {
+            "patient-id-required": "Se requiere el ID del paciente.",
+            "only-caregiver":
+              "Solo cuidadores pueden solicitar acceso de gestión.",
+            "request-failed": "No se pudo enviar la solicitud.",
+            "unsupported-action": "Acción no compatible.",
+          },
+        },
+      },
+      caregivers: {
+        title: "Acceso del equipo de soporte",
+        empty:
+          "No hay miembros del equipo de soporte conectados a este paciente.",
+        pendingName: "Cuidador pendiente",
+        pendingEmail: "Esperando aceptación",
+        acceptedAtTemplate: "Aceptado {relative}",
+        invitedAtTemplate: "Invitado {relative}",
+      },
+      audit: {
+        title: "Actividad reciente",
+        timeframeLabel: "Periodo",
+        timeframePlaceholder: "Periodo",
+        filterLabel: "Filtro",
+        filterPlaceholder: "Toda la actividad",
+        timeframes: {
+          all: "Todo el tiempo",
+          "24h": "Últimas 24 horas",
+          "7d": "Últimos 7 días",
+          "30d": "Últimos 30 días",
+        },
+        filters: {
+          all: "Toda la actividad",
+        },
+        empty: {
+          none: "Aún no se ha registrado actividad.",
+          filtered: "No hay actividad que coincida con tu filtro.",
+        },
+        actorFallback: "Sistema",
+        resourceIdLabel: "ID de recurso: {id}",
+        actions: {},
+        resourceTypes: {
+          data_campaign: "Campaña de datos",
+        },
+      },
+      relationshipStatus: {
+        accepted: "Activo",
+        pending: "Pendiente",
+        revoked: "Revocado",
+        unknown: "Desconocido",
+      },
+      relativeFallback: "recientemente",
+    },
+    summary: {
+      overview: {
+        label: "Resumen del paciente",
+        diagnosisLabel: "Diagnóstico principal: {diagnosis}",
+        buttons: {
+          documents: "Documentos",
+          tasks: "Tareas",
+          messages: "Mensajes",
+        },
+      },
+      insights: {
+        guideline: {
+          title: "Insights de guías",
+          empty:
+            "Aún no se ha generado un análisis de guías para este paciente.",
+          cta: "Ver guías",
+        },
+        secondOpinion: {
+          title: "Segunda opinión",
+          empty:
+            "No se ha producido un informe de segunda opinión para este paciente.",
+          cta: "Revisar informe",
+        },
+      },
+      documents: {
+        title: "Documentos recientes",
+        empty: "Aún no se han subido documentos.",
+        metaTemplate: "{status} • {relative}",
+        viewAll: "Ver todos los documentos",
+      },
+      tasks: {
+        title: "Tareas abiertas",
+        empty: "No hay tareas de soporte abiertas.",
+        dueTemplate: "Vence {relative}",
+        noDueDate: "Sin fecha de vencimiento",
+        viewAll: "Revisar todas las tareas",
+        openMessages: "Abrir mensajes",
+      },
+      messages: {
+        title: "Mensajes",
+        unreadTemplate:
+          "{count} mensaje{suffix} sin leer esperando tu respuesta.",
+        unreadSuffixPlural: "s",
+        caughtUp: "Todo al día: no hay mensajes sin leer.",
+        recentEmpty:
+          "Aún no hay conversaciones. Inicia un hilo desde la pestaña Mensajes.",
+      },
+      insightCard: {
+        updatedTemplate: "Actualizado {relative}",
+        noActivity: "Sin actividad",
+      },
+      relativeFallbacks: {
+        unknown: "desconocido",
+        recently: "recientemente",
+      },
+    },
+    trials: {
+      viewOnlyTitle: "Acceso solo lectura",
+      viewOnlyDescription:
+        "Tienes acceso de solo lectura a los ensayos clínicos de este paciente. No puedes iniciar nuevo matching.",
+      cardTitle: "Matching de ensayos clínicos",
+      toasts: {
+        started: "Matching de ensayos iniciado",
+        failed: "No se pudo iniciar el matching",
+      },
+      status: {
+        running: "Matching en curso",
+        lastRun: "Última ejecución",
+        completedTemplate: "Completado {distance}",
+        failed: "Falló el último intento",
+        processing: "Procesando ensayos...",
+      },
+      matches: {
+        none: "Aún no se encontraron ensayos.",
+        singular: "1 ensayo guardado de la última ejecución.",
+        plural: "{count} ensayos guardados de la última ejecución.",
+      },
+      assessment: {
+        label: "Profundidad de evaluación",
+        optionTemplate: "Top {count} ensayo{s}",
+        description: "Revisaremos en detalle los primeros {limit} ensayos.",
+      },
+    },
   },
   dashboard: {
     title: "Mi panel",
@@ -710,6 +1413,115 @@ export const es: TranslationDictionaryOverride = {
     reviewTimeline: "Revisar línea de tiempo",
     inviteSupportTeam: "Invitar a mi equipo de apoyo",
     getSecondOpinion: "Segunda opinión",
+    billing: {
+      breadcrumb: "Facturación",
+      pageTitle: "Facturación y créditos",
+      pageDescription:
+        "Gestiona tus créditos y consulta el historial de transacciones",
+      balance: {
+        title: "Saldo de créditos",
+        subtitle: "Usa créditos para ejecutar análisis con IA",
+        availableLabel: "créditos disponibles",
+        readyToUseTemplate: "{count} créditos listos para usar",
+        reservedSuffixTemplate:
+          ", más {count} reservados para trabajos en curso",
+        freeTrialRunsTemplate: "{runs} intento{s} gratis restante{s}",
+        freeTrialCreditsTemplate:
+          "{credits} crédito{s} de prueba gratis disponible{s}",
+        lifetimePurchased: "Comprados de por vida",
+        lifetimeUsed: "Usados de por vida",
+        purchaseCta: "Comprar créditos",
+        compactLabel: "{count} crédito{s}",
+        freeTrialBadge: "{runs} ejecución{s} gratis",
+      },
+      paymentRequired: {
+        titles: {
+          expired: "Prueba gratuita finalizada",
+          insufficient: "Créditos requeridos",
+        },
+        descriptions: {
+          expired:
+            "Has usado todos tus créditos de prueba gratuita. Compra créditos para seguir usando {serviceName}.",
+          insufficient:
+            "No tienes suficientes créditos para ejecutar {serviceName}. Cada análisis cuesta {credits} créditos.",
+        },
+        serviceNameFallback: "este servicio",
+        balanceLabel: "{count} crédito{s} disponible{s}",
+        freeTrialLabel:
+          "{runs} ejecución{s_runs} gratis restante{s_runs} ({credits} crédito{s_credits} de prueba gratis)",
+        actions: {
+          purchase: "Comprar créditos",
+          viewBilling: "Ver facturación",
+        },
+        banner: {
+          title: "Se requieren créditos para ejecutar el análisis",
+          purchase: "Comprar",
+        },
+      },
+      purchaseDialog: {
+        title: "Comprar créditos",
+        descriptionTemplate:
+          "{creditsPerAnalysis} créditos = 1 análisis. $" +
+          "{pricePerCredit} por crédito ($" +
+          "{pricePerAnalysis} por análisis).",
+        quickSelectLabel: "Selección rápida",
+        popularBadge: "Popular",
+        analysisCountTemplate: "{count} análisis{suffix}",
+        customAmountLabel: "O ingresa una cantidad personalizada",
+        customAmountPlaceholder: "Mínimo {minCredits} créditos",
+        customAmountError:
+          "La compra mínima es {minCredits} créditos (1 análisis)",
+        summaryLabel: "{count} créditos",
+        summaryAnalysisTemplate: "= {count} análisis{suffix}",
+        submit: {
+          defaultTemplate: "Comprar {credits} créditos por $" + "{price}",
+          processing: "Procesando...",
+        },
+        stripeNote: "Pago seguro impulsado por Stripe",
+      },
+      pricing: {
+        title: "Precios",
+        description: "Precios simples y transparentes para servicios de IA",
+        perCredit: "Por crédito",
+        perCreditHelperTemplate:
+          "{creditsPerAnalysis} créditos = 1 análisis ($" +
+          "{pricePerAnalysis} por análisis)",
+        bullets: {
+          cached: "Ver resultados en caché siempre es gratis",
+          refund: "Reembolso completo si el análisis falla",
+          neverExpire: "Los créditos no caducan",
+        },
+        purchaseCta: "Comprar créditos",
+      },
+      transactions: {
+        title: "Historial de transacciones",
+        description: "Tus transacciones recientes de créditos",
+        empty: "Aún no hay transacciones",
+        headers: {
+          date: "Fecha",
+          type: "Tipo",
+          service: "Servicio",
+          description: "Descripción",
+          amount: "Importe",
+        },
+        badgeLabels: {
+          purchase: "Compra",
+          usage: "Usado",
+          freeTrial: "Prueba gratis",
+          refund: "Reembolso",
+          reservation: "Reservado",
+          release: "Liberado",
+        },
+        serviceLabels: {
+          guideline_analysis: "Análisis de guías",
+          guideline_recommendation: "Recomendación",
+          second_opinion: "Segunda opinión",
+          deep_search: "Búsqueda profunda",
+          trial_matcher: "Ensayos clínicos",
+          fallback: "{service}",
+        },
+      },
+    },
     greeting: "Hola, {preferredName}",
     sidebar: {
       patientHub: "Centro del paciente",
@@ -2777,10 +3589,126 @@ export const es: TranslationDictionaryOverride = {
           resetCta: "Crear o restablecer contraseña ↗",
         },
         sessions: {
-          title: "Sesiones activas",
+          title: "Sesiones",
           description:
-            "Revisa los dispositivos donde has iniciado sesión. Si ves algo sospechoso, puedes cerrar sesión en otros dispositivos y te recomendamos cambiar tu contraseña.",
+            "Si es necesario, puedes cerrar sesión en todas las demás sesiones del navegador. Abajo se muestran algunas de tus sesiones recientes, pero esta lista puede no estar completa. Si crees que tu cuenta ha sido comprometida, también deberías cambiar tu contraseña.",
+          errorLoading: "Error al cargar las sesiones.",
+          refresh: "Actualizar",
+          empty: "No se encontraron sesiones.",
+          toastSuccess: "Se cerró sesión en otras sesiones correctamente.",
+          toastError: "Ocurrió un error inesperado.",
+          revoke: {
+            trigger: "Cerrar sesión en otras sesiones",
+            title: "¿Estás seguro?",
+            description:
+              "¿Seguro que quieres cerrar sesión en otras sesiones? Permanecerás conectado solo en la sesión actual.",
+            cancel: "Cancelar",
+            confirm: "Cerrar sesión",
+            confirming: "Cerrando sesión...",
+          },
+          labels: {
+            currentDevice: "Dispositivo actual",
+            ipAddress: "Dirección IP: {address}",
+            unknownIp: "desconocida",
+            lastActive: "Última actividad: {timestamp}",
+          },
         },
+      },
+    },
+    support: {
+      taskBoard: {
+        addTask: "Añadir tarea",
+        addTaskDisabled: "Solo los gestores pueden añadir nuevas tareas.",
+        adding: "Añadiendo...",
+        add: "Añadir tarea",
+        addPlaceholder: "Añadir a {column}",
+        viewDetails: "Ver detalles",
+        moveUp: "Mover arriba",
+        moveDown: "Mover abajo",
+        toPreviousColumn: "A la columna anterior",
+        toNextColumn: "A la columna siguiente",
+        dragHandleDescription: "Asa de arrastre",
+        caregiver: "Cuidador",
+        unassigned: "Sin asignar",
+        noDueDate: "Sin fecha límite",
+        due: "Vence {date}",
+        empty: {
+          manage:
+            "Aún no hay tareas. Añade una para mantener el trabajo visible.",
+          view: "No hay tareas en esta columna.",
+        },
+        reorderAriaLabel: "Reordenar tarea {title}",
+        normal: "Normal",
+        priority: {
+          low: "Baja",
+          normal: "Normal",
+          high: "Alta",
+          urgent: "Urgente",
+        },
+        keyboardInstructions: {
+          grab: "Enfoca el asa de arrastre y pulsa Enter o Espacio para agarrar esta tarea, luego usa las flechas para moverla. Pulsa Escape para cancelar.",
+          grabbed:
+            "Tarea agarrada. Usa las flechas para mover dentro de la columna o entre columnas. Pulsa Enter para soltar o Escape para cancelar.",
+        },
+        form: {
+          title: "Detalles de la tarea",
+          currentlyIn: "Actualmente en {column}",
+          titleLabel: "Título",
+          priorityLabel: "Prioridad",
+          dueDateLabel: "Fecha límite",
+          descriptionLabel: "Descripción",
+          selectPriorityPlaceholder: "Seleccionar prioridad",
+          saveChanges: "Guardar cambios",
+          saving: "Guardando…",
+          saveDueDate: "Guardar fecha",
+          savingDueDate: "Guardando…",
+          clearDueDate: "Borrar fecha",
+          descriptionPlaceholder:
+            "Añade más contexto o próximos pasos para esta tarea.",
+        },
+        lanes: {
+          tasks: "Tareas",
+          todo: "Por hacer",
+          inProgress: "En progreso",
+          review: "Revisión",
+          done: "Hecho",
+          notSet: "Sin definir",
+        },
+        summary: {
+          lane: "Columna",
+          assignee: "Asignado a",
+          dueDate: "Fecha límite",
+          priority: "Prioridad",
+          notSet: "Sin definir",
+        },
+        activity: {
+          title: "Historial de actividad",
+          loading: "Cargando actividad...",
+          empty: "Aún no hay actividad registrada.",
+        },
+        assignSelf: "Asignarme",
+        clearAssignee: "Quitar asignación",
+        readOnly: {
+          titleLabel: "Título",
+          descriptionLabel: "Descripción",
+          noDetails: "Aún no hay detalles adicionales.",
+          notice:
+            "Puedes ver esta tarea, pero solo cuidadores con acceso de gestión pueden editarla.",
+        },
+        errors: {
+          "patient-id-required": "Se requiere el ID del paciente.",
+          "permission-denied": "No tienes permisos para gestionar tareas.",
+          "title-required": "El título de la tarea es obligatorio.",
+          "invalid-column": "Columna inválida.",
+          "invalid-due-date": "Fecha inválida.",
+          "invalid-assignment": "Cambio de asignación inválido.",
+          "task-id-required": "Se requiere el ID de la tarea.",
+          "invalid-description": "Descripción inválida.",
+          "invalid-priority": "Prioridad inválida.",
+          "no-changes": "No se enviaron cambios.",
+          "unsupported-action": "Acción no compatible.",
+        },
+        relativeFallback: "pronto",
       },
     },
   },

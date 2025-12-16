@@ -26,6 +26,7 @@ import {
   StatusBadge,
   type StatusBadgeProps,
 } from "~/components/ui/status-badge";
+import { useTranslations } from "~/lib/i18n/context";
 import {
   AUDIT_ACTIONS,
   AUDIT_RESOURCE_TYPES,
@@ -154,6 +155,8 @@ export async function action({ request, params, context }: ActionFunctionArgs) {
 export default function SupportMarketplaceRoute() {
   const snapshot = useLoaderData<typeof loader>();
   const { patient } = usePatientWorkspaceContext();
+  const { supportWorkspace } = useTranslations();
+  const t = supportWorkspace.marketplace;
   const exportFetcher = useFetcher<ExportActionResponse>();
   const revalidator = useRevalidator();
   const [copiedReferenceId, setCopiedReferenceId] = useState<string | null>(
@@ -181,18 +184,21 @@ export default function SupportMarketplaceRoute() {
   useEffect(() => {
     if (exportFetcher.state !== "idle" || !exportFetcher.data) return;
     if (exportFetcher.data.status === "success") {
-      toast.success("Export created", {
+      toast.success(t.toasts.exportCreated, {
         description: exportFetcher.data.recordCount
-          ? `Queued ${exportFetcher.data.recordCount} records for delivery.`
-          : "Export job queued. Monitor below for completion.",
+          ? t.toasts.exportQueuedWithCount.replace(
+              "{count}",
+              String(exportFetcher.data.recordCount),
+            )
+          : t.toasts.exportQueued,
       });
       revalidator.revalidate();
     } else {
-      toast.error("Failed to export data", {
-        description: exportFetcher.data.message,
+      toast.error(t.toasts.exportFailed, {
+        description: exportFetcher.data.message || t.toasts.exportFailed,
       });
     }
-  }, [exportFetcher.data, exportFetcher.state, revalidator]);
+  }, [exportFetcher.data, exportFetcher.state, revalidator, t.toasts]);
 
   const handleExport = (campaignId: string) => {
     const form = new FormData();
@@ -224,18 +230,22 @@ export default function SupportMarketplaceRoute() {
           typeof navigator === "undefined" ||
           !navigator.clipboard?.writeText
         ) {
-          throw new Error("Clipboard API unavailable");
+          throw new Error("clipboard_unavailable");
         }
         await navigator.clipboard.writeText(value);
         setCopiedReferenceId(entryId);
-        toast.success("Reference copied");
+        toast.success(t.toasts.referenceCopied);
         setTimeout(() => setCopiedReferenceId(null), 2000);
       } catch (error) {
         console.error("Support copy payout reference failed", error);
-        toast.error("Unable to copy reference");
+        toast.error(
+          error instanceof Error && error.message === "clipboard_unavailable"
+            ? t.toasts.clipboardUnavailable
+            : t.toasts.referenceCopyFailed,
+        );
       }
     },
-    [],
+    [t.toasts],
   );
 
   return (
@@ -243,52 +253,46 @@ export default function SupportMarketplaceRoute() {
       <Card className="border-border/70 bg-background">
         <CardHeader className="space-y-1">
           <CardTitle className="font-semibold text-xl">
-            Data contribution oversight
+            {t.overview.title}
           </CardTitle>
           <CardDescription>
-            Review campaign invitations, consent status, and export history for{" "}
-            {patient.name}.
+            {t.overview.descriptionTemplate.replace("{name}", patient.name)}
           </CardDescription>
         </CardHeader>
         <CardContent className="grid gap-4 md:grid-cols-3">
           <SnapshotStat
-            label="Eligible campaigns"
+            label={t.overview.stats.eligibleCampaigns}
             value={snapshot.matches.length}
-            hint="Based on cohort filters"
+            hint={t.overview.stats.eligibleHint}
           />
           <SnapshotStat
-            label="Active consents"
+            label={t.overview.stats.activeConsents}
             value={snapshot.consents.filter((c) => c.consentGiven).length}
-            hint="Pending or revoked consents excluded"
+            hint={t.overview.stats.activeHint}
           />
           <SnapshotStat
-            label="Exports recorded"
+            label={t.overview.stats.exportsRecorded}
             value={snapshot.exports.length}
-            hint="Includes queued and completed exports"
+            hint={t.overview.stats.exportsHint}
           />
         </CardContent>
       </Card>
 
       <Card className="border-border/70 bg-background">
         <CardHeader>
-          <CardTitle>Cohort matches</CardTitle>
-          <CardDescription>
-            Polaris automation refreshes matches nightly. Use this list to guide
-            caregiver conversations before initiating exports.
-          </CardDescription>
+          <CardTitle>{t.matches.title}</CardTitle>
+          <CardDescription>{t.matches.description}</CardDescription>
         </CardHeader>
         <CardContent>
           {snapshot.matches.length === 0 ? (
-            <p className="text-muted-foreground text-sm">
-              No cohort matches yet.
-            </p>
+            <p className="text-muted-foreground text-sm">{t.matches.empty}</p>
           ) : (
             <DataTable>
               <DataTableHeader>
                 <DataTableRow>
-                  <DataTableHead>Campaign</DataTableHead>
-                  <DataTableHead>Reason</DataTableHead>
-                  <DataTableHead>Matched</DataTableHead>
+                  <DataTableHead>{t.matches.headers.campaign}</DataTableHead>
+                  <DataTableHead>{t.matches.headers.reason}</DataTableHead>
+                  <DataTableHead>{t.matches.headers.matched}</DataTableHead>
                 </DataTableRow>
               </DataTableHeader>
               <DataTableBody>
@@ -301,7 +305,7 @@ export default function SupportMarketplaceRoute() {
                       )}
                     </DataTableCell>
                     <DataTableCell className="text-xs">
-                      {match.matchReason ?? "Meets cohort filters"}
+                      {match.matchReason ?? t.matches.reasonFallback}
                     </DataTableCell>
                     <DataTableCell className="text-xs">
                       {new Date(match.matchedAt).toLocaleDateString()}
@@ -316,27 +320,26 @@ export default function SupportMarketplaceRoute() {
 
       <Card className="border-border/70 bg-background">
         <CardHeader>
-          <CardTitle>Campaign invitations</CardTitle>
-          <CardDescription>
-            Toggle consent from the patient dashboard. Support can trigger
-            refreshed exports below when consent is active.
-          </CardDescription>
+          <CardTitle>{t.campaigns.title}</CardTitle>
+          <CardDescription>{t.campaigns.description}</CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
           {snapshot.campaigns.length === 0 ? (
-            <p className="text-muted-foreground text-sm">
-              No campaigns have been issued to this patient yet.
-            </p>
+            <p className="text-muted-foreground text-sm">{t.campaigns.empty}</p>
           ) : (
             <DataTable>
               <DataTableHeader>
                 <DataTableRow>
-                  <DataTableHead>Campaign</DataTableHead>
-                  <DataTableHead>Organization</DataTableHead>
-                  <DataTableHead>Consent</DataTableHead>
-                  <DataTableHead>Reward</DataTableHead>
-                  <DataTableHead>Updated</DataTableHead>
-                  <DataTableHead className="text-right">Actions</DataTableHead>
+                  <DataTableHead>{t.campaigns.headers.campaign}</DataTableHead>
+                  <DataTableHead>
+                    {t.campaigns.headers.organization}
+                  </DataTableHead>
+                  <DataTableHead>{t.campaigns.headers.consent}</DataTableHead>
+                  <DataTableHead>{t.campaigns.headers.reward}</DataTableHead>
+                  <DataTableHead>{t.campaigns.headers.updated}</DataTableHead>
+                  <DataTableHead className="text-right">
+                    {t.campaigns.headers.actions}
+                  </DataTableHead>
                 </DataTableRow>
               </DataTableHeader>
               <DataTableBody>
@@ -350,11 +353,11 @@ export default function SupportMarketplaceRoute() {
                       <DataTableCell className="font-medium text-foreground">
                         {campaign.title}
                         <p className="text-muted-foreground text-xs">
-                          {campaign.description ?? "Invitation in progress"}
+                          {campaign.description ?? t.campaigns.invitePending}
                         </p>
                       </DataTableCell>
                       <DataTableCell>
-                        {campaign.organizationName ?? "Independent"}
+                        {campaign.organizationName ?? t.campaigns.independent}
                       </DataTableCell>
                       <DataTableCell>
                         <ConsentBadge consent={consent ?? null} />
@@ -362,7 +365,7 @@ export default function SupportMarketplaceRoute() {
                       <DataTableCell>
                         {campaign.rewardValue
                           ? `$${(campaign.rewardValue / 100).toFixed(2)}`
-                          : "N/A"}
+                          : t.common.na}
                       </DataTableCell>
                       <DataTableCell>
                         {formatDistanceToNow(new Date(campaign.createdAt), {
@@ -376,7 +379,7 @@ export default function SupportMarketplaceRoute() {
                           disabled={!consent?.consentGiven || isPending}
                           onClick={() => handleExport(campaign.id)}
                         >
-                          {isPending ? "Exporting…" : "Generate export"}
+                          {isPending ? t.actions.exporting : t.actions.export}
                         </Button>
                       </DataTableCell>
                     </DataTableRow>
@@ -390,27 +393,23 @@ export default function SupportMarketplaceRoute() {
 
       <Card className="border-border/70 bg-background">
         <CardHeader>
-          <CardTitle>Export log</CardTitle>
-          <CardDescription>
-            Track anonymized exports and payment states for each campaign.
-          </CardDescription>
+          <CardTitle>{t.exports.title}</CardTitle>
+          <CardDescription>{t.exports.description}</CardDescription>
         </CardHeader>
         <CardContent>
           {snapshot.exports.length === 0 ? (
-            <p className="text-muted-foreground text-sm">
-              No exports have been generated yet.
-            </p>
+            <p className="text-muted-foreground text-sm">{t.exports.empty}</p>
           ) : (
             <DataTable>
               <DataTableHeader>
                 <DataTableRow>
-                  <DataTableHead>Campaign</DataTableHead>
-                  <DataTableHead>Exported</DataTableHead>
-                  <DataTableHead>Sections</DataTableHead>
-                  <DataTableHead>Records</DataTableHead>
-                  <DataTableHead>Payment</DataTableHead>
-                  <DataTableHead>Reference</DataTableHead>
-                  <DataTableHead>Download</DataTableHead>
+                  <DataTableHead>{t.exports.headers.campaign}</DataTableHead>
+                  <DataTableHead>{t.exports.headers.exported}</DataTableHead>
+                  <DataTableHead>{t.exports.headers.sections}</DataTableHead>
+                  <DataTableHead>{t.exports.headers.records}</DataTableHead>
+                  <DataTableHead>{t.exports.headers.payment}</DataTableHead>
+                  <DataTableHead>{t.exports.headers.reference}</DataTableHead>
+                  <DataTableHead>{t.exports.headers.download}</DataTableHead>
                 </DataTableRow>
               </DataTableHeader>
               <DataTableBody>
@@ -435,7 +434,9 @@ export default function SupportMarketplaceRoute() {
                         <StatusBadge
                           status={resolveStatusBadge(entry.paymentStatus)}
                         >
-                          {entry.paymentStatus}
+                          {t.exports.paymentStatus[
+                            entry.paymentStatus as keyof typeof t.exports.paymentStatus
+                          ] ?? entry.paymentStatus}
                         </StatusBadge>
                       </DataTableCell>
                       <DataTableCell>
@@ -452,14 +453,14 @@ export default function SupportMarketplaceRoute() {
                                   entry.paymentReference,
                                 )
                               }
-                              aria-label="Copy payout reference"
+                              aria-label={t.exports.copyReference}
                             >
                               {copiedReferenceId === entry.id ? (
                                 <Badge
                                   variant="secondary"
                                   className="text-[10px]"
                                 >
-                                  Copied
+                                  {t.exports.copied}
                                 </Badge>
                               ) : (
                                 <CopyIcon className="size-4" aria-hidden />
@@ -467,7 +468,9 @@ export default function SupportMarketplaceRoute() {
                             </Button>
                           </div>
                         ) : (
-                          <span className="text-muted-foreground">—</span>
+                          <span className="text-muted-foreground">
+                            {t.common.notAvailable}
+                          </span>
                         )}
                       </DataTableCell>
                       <DataTableCell>
@@ -488,21 +491,23 @@ export default function SupportMarketplaceRoute() {
                                   className="mr-1 size-4"
                                   aria-hidden
                                 />
-                                Download
+                                {t.exports.download}
                               </a>
                             </Button>
                             {downloadState.expiresAt ? (
                               <span className="text-[11px] text-muted-foreground">
-                                Expires{" "}
-                                {downloadState.expiresAt.toLocaleString()}
+                                {t.exports.expiresLabel.replace(
+                                  "{datetime}",
+                                  downloadState.expiresAt.toLocaleString(),
+                                )}
                               </span>
                             ) : null}
                           </div>
                         ) : (
                           <div className="text-muted-foreground text-xs">
                             {downloadState.expired
-                              ? "Link expired"
-                              : "Not available"}
+                              ? t.exports.linkExpired
+                              : t.common.notAvailable}
                           </div>
                         )}
                       </DataTableCell>

@@ -24,7 +24,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "~/components/ui/select";
-import { useI18n } from "~/lib/i18n/context";
+import { useI18n, useTranslations } from "~/lib/i18n/context";
 import { resolveEffectiveAiLanguageResolution } from "~/lib/i18n/effective-language.server";
 import { recordAiLanguageResolution } from "~/lib/i18n/language-observability.server";
 import { logWorkspaceView } from "~/lib/services/audit-log.server";
@@ -181,16 +181,15 @@ export async function action({ request, params }: ActionFunctionArgs) {
 
 export default function SupportPatientTrialsRoute() {
   const { trials, filters, job, canManage } = useLoaderData<typeof loader>();
+  const { supportWorkspace } = useTranslations();
+  const t = supportWorkspace.trials;
 
   return (
     <div className="space-y-6">
       {!canManage && (
         <Alert>
-          <AlertTitle>View Only Access</AlertTitle>
-          <AlertDescription>
-            You have read-only access to this patient's clinical trials. You
-            cannot run new matching.
-          </AlertDescription>
+          <AlertTitle>{t.viewOnlyTitle}</AlertTitle>
+          <AlertDescription>{t.viewOnlyDescription}</AlertDescription>
         </Alert>
       )}
 
@@ -198,7 +197,7 @@ export default function SupportPatientTrialsRoute() {
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <BeakerIcon className="size-5" />
-            Clinical Trial Matching
+            {t.cardTitle}
           </CardTitle>
         </CardHeader>
         <CardContent>
@@ -227,6 +226,8 @@ function TrialMatchingSection({
   const fetcher = useFetcher<ActionData>();
   const revalidator = useRevalidator();
   const { language } = useI18n();
+  const { supportWorkspace } = useTranslations();
+  const t = supportWorkspace.trials;
   const [assessmentLimit, setAssessmentLimit] = useState(5);
 
   const isRunning =
@@ -237,13 +238,19 @@ function TrialMatchingSection({
   useEffect(() => {
     if (fetcher.state === "idle" && fetcher.data) {
       if (fetcher.data.success) {
-        toast.success("Trial matching started");
+        toast.success(t.toasts.started);
         revalidator.revalidate();
       } else {
-        toast.error(fetcher.data.error || "Failed to start matching");
+        toast.error(fetcher.data.error || t.toasts.failed);
       }
     }
-  }, [fetcher.state, fetcher.data, revalidator]);
+  }, [
+    fetcher.state,
+    fetcher.data,
+    revalidator,
+    t.toasts.failed,
+    t.toasts.started,
+  ]);
 
   const handleStartMatching = () => {
     if (!canManage) return;
@@ -261,14 +268,19 @@ function TrialMatchingSection({
           <div className="flex items-center justify-between">
             <div>
               <div className="font-medium">
-                {isRunning ? "Matching in Progress" : "Last Matching Run"}
+                {isRunning ? t.status.running : t.status.lastRun}
               </div>
               <div className="text-muted-foreground text-sm">
                 {job.status === "completed" &&
                   job.updatedAt &&
-                  `Completed ${formatDistance(parseISO(job.updatedAt), new Date(), { addSuffix: true })}`}
-                {job.status === "failed" && "Last attempt failed"}
-                {isRunning && "Processing trials..."}
+                  t.status.completedTemplate.replace(
+                    "{distance}",
+                    formatDistance(parseISO(job.updatedAt), new Date(), {
+                      addSuffix: true,
+                    }),
+                  )}
+                {job.status === "failed" && t.status.failed}
+                {isRunning && t.status.processing}
               </div>
             </div>
             <Badge
@@ -289,16 +301,17 @@ function TrialMatchingSection({
 
       {/* Matching Info */}
       <div className="text-muted-foreground text-sm">
-        {trialsCount === 0 && "No trials found yet."}
-        {trialsCount === 1 && "1 trial saved from the last run."}
-        {trialsCount > 1 && `${trialsCount} trials saved from the last run.`}
+        {trialsCount === 0 && t.matches.none}
+        {trialsCount === 1 && t.matches.singular}
+        {trialsCount > 1 &&
+          t.matches.plural.replace("{count}", String(trialsCount))}
       </div>
 
       {/* Start/Rerun Matching */}
       {canManage && (
         <div className="space-y-4">
           <div className="space-y-2">
-            <Label htmlFor="assessment-limit">Assessment Depth</Label>
+            <Label htmlFor="assessment-limit">{t.assessment.label}</Label>
             <Select
               value={String(assessmentLimit)}
               onValueChange={(v) => setAssessmentLimit(Number(v))}
@@ -309,13 +322,18 @@ function TrialMatchingSection({
               <SelectContent>
                 {ASSESSMENT_LIMIT_OPTIONS.map((limit) => (
                   <SelectItem key={limit} value={String(limit)}>
-                    Top {limit} trial{limit > 1 ? "s" : ""}
+                    {t.assessment.optionTemplate
+                      .replace("{count}", String(limit))
+                      .replace("{s}", limit > 1 ? "s" : "")}
                   </SelectItem>
                 ))}
               </SelectContent>
             </Select>
             <p className="text-muted-foreground text-xs">
-              We'll deeply review the first {assessmentLimit} trials.
+              {t.assessment.description.replace(
+                "{limit}",
+                String(assessmentLimit),
+              )}
             </p>
           </div>
 

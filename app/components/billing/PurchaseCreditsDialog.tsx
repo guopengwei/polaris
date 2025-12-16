@@ -14,6 +14,8 @@ import { Input } from "~/components/ui/input";
 import { Label } from "~/components/ui/label";
 import { CREDIT_PACKAGE_OPTIONS } from "~/lib/constants/credit-packages";
 import { CREDITS_PER_ANALYSIS } from "~/lib/constants/credits";
+import { useTranslations } from "~/lib/i18n/context";
+import { formatTranslation } from "~/lib/i18n/format";
 import { cn } from "~/lib/utils";
 
 type RootEnvData = { ENV?: { CREDIT_PRICE_CENTS?: number } };
@@ -36,6 +38,11 @@ export function PurchaseCreditsDialog({
   open,
   onOpenChange,
 }: PurchaseCreditsDialogProps) {
+  const {
+    dashboard: {
+      billing: { purchaseDialog: t },
+    },
+  } = useTranslations();
   const rootData = useRouteLoaderData("root") as RootEnvData | undefined;
   const basePriceCents = rootData?.ENV?.CREDIT_PRICE_CENTS ?? 100; // $1 per credit
   const pricePerCreditDisplay = useMemo(
@@ -122,19 +129,21 @@ export function PurchaseCreditsDialog({
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <SparklesIcon className="h-5 w-5 text-amber-500" />
-            Purchase Credits
+            {t.title}
           </DialogTitle>
           <DialogDescription>
-            {CREDITS_PER_ANALYSIS} credits = 1 analysis. $
-            {pricePerCreditDisplay} per credit (${pricePerAnalysisDisplay} per
-            analysis).
+            {formatTranslation(t.descriptionTemplate, {
+              creditsPerAnalysis: CREDITS_PER_ANALYSIS,
+              pricePerCredit: pricePerCreditDisplay,
+              pricePerAnalysis: pricePerAnalysisDisplay,
+            })}
           </DialogDescription>
         </DialogHeader>
 
         <div className="space-y-4 py-4">
           {/* Preset options */}
           <div className="space-y-2">
-            <Label className="font-medium text-sm">Quick Select</Label>
+            <Label className="font-medium text-sm">{t.quickSelectLabel}</Label>
             <div className="grid grid-cols-3 gap-2">
               {CREDIT_PACKAGE_OPTIONS.map((pkg) => {
                 const pkgAnalysisCount = Math.floor(
@@ -155,13 +164,15 @@ export function PurchaseCreditsDialog({
                   >
                     {pkg.popular && (
                       <span className="-top-2 -translate-x-1/2 absolute left-1/2 rounded-full bg-primary px-2 py-0.5 font-medium text-primary-foreground text-xs">
-                        Popular
+                        {t.popularBadge}
                       </span>
                     )}
                     <p className="font-semibold">{pkg.credits}</p>
                     <p className="text-muted-foreground text-xs">
-                      {pkgAnalysisCount} analysis
-                      {pkgAnalysisCount > 1 ? "es" : ""}
+                      {formatTranslation(t.analysisCountTemplate, {
+                        count: pkgAnalysisCount,
+                        suffix: pkgAnalysisCount > 1 ? "es" : "",
+                      })}
                     </p>
                     {selectedPreset === pkg.credits && !useCustom && (
                       <CheckIcon className="absolute top-2 right-2 h-4 w-4 text-primary" />
@@ -175,13 +186,15 @@ export function PurchaseCreditsDialog({
           {/* Custom input */}
           <div className="space-y-2">
             <Label htmlFor="custom-credits" className="font-medium text-sm">
-              Or enter custom amount
+              {t.customAmountLabel}
             </Label>
             <Input
               id="custom-credits"
               type="text"
               inputMode="numeric"
-              placeholder={`Minimum ${MIN_CREDITS} credits`}
+              placeholder={formatTranslation(t.customAmountPlaceholder, {
+                minCredits: MIN_CREDITS,
+              })}
               value={customCredits}
               onChange={(e) => handleCustomChange(e.target.value)}
               onFocus={handleCustomFocus}
@@ -192,7 +205,9 @@ export function PurchaseCreditsDialog({
               customCreditsValue > 0 &&
               customCreditsValue < MIN_CREDITS && (
                 <p className="text-destructive text-xs">
-                  Minimum purchase is {MIN_CREDITS} credits (1 analysis)
+                  {formatTranslation(t.customAmountError, {
+                    minCredits: MIN_CREDITS,
+                  })}
                 </p>
               )}
           </div>
@@ -201,13 +216,20 @@ export function PurchaseCreditsDialog({
           {isValidPurchase && (
             <div className="rounded-lg bg-muted p-3">
               <div className="flex justify-between text-sm">
-                <span>{effectiveCredits} credits</span>
+                <span>
+                  {formatTranslation(t.summaryLabel, {
+                    count: effectiveCredits,
+                  })}
+                </span>
                 <span className="font-medium">
                   ${formatPrice(totalPriceCents)}
                 </span>
               </div>
               <p className="mt-1 text-muted-foreground text-xs">
-                = {analysisCount} analysis{analysisCount > 1 ? "es" : ""}
+                {formatTranslation(t.summaryAnalysisTemplate, {
+                  count: analysisCount,
+                  suffix: analysisCount > 1 ? "es" : "",
+                })}
               </p>
             </div>
           )}
@@ -226,17 +248,17 @@ export function PurchaseCreditsDialog({
             {isSubmitting ? (
               <>
                 <LoaderIcon className="mr-2 h-4 w-4 animate-spin" />
-                Processing...
+                {t.submit.processing}
               </>
             ) : (
-              <>
-                Purchase {effectiveCredits} Credits for $
-                {formatPrice(totalPriceCents)}
-              </>
+              formatTranslation(t.submit.defaultTemplate, {
+                credits: effectiveCredits,
+                price: formatPrice(totalPriceCents),
+              })
             )}
           </Button>
           <p className="text-center text-muted-foreground text-xs">
-            Secure payment powered by Stripe
+            {t.stripeNote}
           </p>
         </div>
       </DialogContent>
