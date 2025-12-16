@@ -552,9 +552,6 @@ function BiomarkerCardView({
                 ? `${latest.value} ${latest.unit}`
                 : latest.stringValue}
             </div>
-            {latest.isFlagged && (
-              <div className="text-destructive text-xs">{t.table.status}</div>
-            )}
           </div>
         }
       />
@@ -674,9 +671,6 @@ function BiomarkerRow({
           <span>
             {isNumeric ? `${latest.value} ${latest.unit}` : latest.stringValue}
           </span>
-          {latest.isFlagged ? (
-            <span className="text-destructive text-xs">{t.table.status}</span>
-          ) : null}
         </div>
       </TableCell>
       <TableCell className="text-right text-muted-foreground text-xs">
