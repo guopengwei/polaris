@@ -104,6 +104,39 @@ describe("generateGeminiMarkdown helper", () => {
     expect(result.model).toBe("gemini-2.5-flash");
   });
 
+  it("adds language instructions to the prompt when requested", async () => {
+    const logger = createLogger();
+    const buffer = new TextEncoder().encode("pdf payload").buffer;
+
+    uploadMock.mockResolvedValue({
+      name: "files/doc.pdf",
+      uri: "files/doc.pdf",
+      state: "ACTIVE",
+    });
+    generateContentMock.mockResolvedValue(
+      mockGeminiResponse(
+        "Assistant Quick Take: Therapy stable.\n\n## Findings\nNo progression detected.",
+      ),
+    );
+
+    await generateGeminiMarkdown({
+      google: { apiKey: "test-key" },
+      buffer,
+      documentTitle: "Therapy Report",
+      mimeType: "application/pdf",
+      ingestStrategy: "gemini_pdf",
+      language: "zh",
+      logger,
+    });
+
+    const generateArgs = generateContentMock.mock.calls[0]?.[0];
+    const promptText = String(generateArgs?.contents?.[0]?.parts?.[0]?.text);
+    expect(promptText).toContain("Chinese (Simplified)");
+    expect(promptText).toContain(
+      'Keep the literal label "Assistant Quick Take:"',
+    );
+  });
+
   it("inlines image data without uploading and preserves base64 payloads", async () => {
     const logger = createLogger();
     const buffer = new TextEncoder().encode("image-bytes").buffer;
@@ -137,8 +170,35 @@ describe("generateGeminiMarkdown helper", () => {
       },
     });
 
-    expect(result.summary).toContain("Clear margins observed.");
+    expect(result.summary).toBe("Clear margins observed.");
     expect(result.markdown).toContain("Image shows no recurrence.");
+    expect(result.markdown).not.toContain("Clear margins observed.");
+    expect(result.markdown).not.toContain("Assistant Quick Take");
+  });
+
+  it("extracts quick take when the label is bolded", async () => {
+    const logger = createLogger();
+    const buffer = new TextEncoder().encode("image-bytes").buffer;
+
+    generateContentMock.mockResolvedValue(
+      mockGeminiResponse(
+        "**Assistant Quick Take:** Clear margins observed.\n\n### Details\nImage shows no recurrence.",
+      ),
+    );
+
+    const result = await generateGeminiMarkdown({
+      google: { apiKey: "test-key" },
+      buffer,
+      documentTitle: "Surgical Photo",
+      mimeType: "image/png",
+      ingestStrategy: "gemini_image",
+      logger,
+    });
+
+    expect(result.summary).toBe("Clear margins observed.");
+    expect(result.markdown).toContain("Image shows no recurrence.");
+    expect(result.markdown).not.toContain("Clear margins observed.");
+    expect(result.markdown).not.toContain("Assistant Quick Take");
   });
 
   it("falls back to OpenAI-compatible provider when Google extraction fails", async () => {

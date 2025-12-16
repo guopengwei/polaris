@@ -9,6 +9,7 @@ import type {
   TextContent,
 } from "pdfjs-dist/types/src/display/api";
 import type { GeminiIngestStrategy } from "~/lib/documents/ingest-strategy";
+import { buildLanguageInstruction } from "~/lib/i18n/language-names";
 
 const GOOGLE_MODEL_NAME = "gemini-2.5-flash";
 const MAX_GENERATE_ATTEMPTS = 3;
@@ -65,6 +66,7 @@ type GenerateOptions = {
   documentTitle: string | null;
   mimeType: string;
   ingestStrategy: GeminiIngestStrategy;
+  language?: string;
   logger: GeminiLogger;
   google?: {
     apiKey: string;
@@ -477,7 +479,7 @@ async function generatePdfMarkdownWithOpenAi(
         ? `${sourceText.slice(0, OPENAI_PDF_TEXT_CHAR_LIMIT)}\n\n[Truncated for length]`
         : sourceText;
 
-    const prompt = buildPrompt(options.documentTitle);
+    const prompt = buildPrompt(options.documentTitle, options.language);
     const response = await callOpenAiWithRetry(
       (signal) =>
         client.chat.completions.create(
@@ -547,7 +549,7 @@ async function generateImageMarkdownWithOpenAi(
   modelOverride: string,
 ): Promise<GeminiMarkdownResult> {
   const startedAt = Date.now();
-  const prompt = buildPrompt(options.documentTitle);
+  const prompt = buildPrompt(options.documentTitle, options.language);
   const base64 = bufferToBase64(options.buffer);
   const response = await callOpenAiWithRetry(
     (signal) =>
@@ -710,7 +712,7 @@ async function buildContents(
   client: GoogleGenAI,
   options: GenerateOptions,
 ): Promise<{ contents: GeminiContent[]; uploadedFileName: string | null }> {
-  const prompt = buildPrompt(options.documentTitle);
+  const prompt = buildPrompt(options.documentTitle, options.language);
 
   if (options.ingestStrategy === "gemini_pdf") {
     const file = await uploadDocumentFile(
@@ -870,17 +872,34 @@ function computeBackoff(attempt: number) {
   return Math.min(10_000, BACKOFF_BASE_MS * 2 ** (attempt - 1) + jitter);
 }
 
-function buildPrompt(title: string | null) {
-  const header = title ? `Document Title: ${title}\n` : "";
-  return (
-    header +
-    [
-      "Return markdown summarizing the entire document, preserving original headings and sections where possible.",
-      'Begin with a single paragraph labeled "Assistant Quick Take:" containing at most two sentences that capture the most critical updates for clinicians.',
+function buildPrompt(title: string | null, language?: string) {
+  const languageInstruction = language
+    ? buildLanguageInstruction(language)
+    : "";
+
+  const lines: string[] = [];
+  if (languageInstruction) {
+    lines.push(languageInstruction);
+    lines.push(
+      'NOTE: Keep the literal label "Assistant Quick Take:" in English (do not translate that label).',
+    );
+  }
+
+  if (title) {
+    lines.push(`Document Title: ${title}`);
+  }
+
+  lines.push(
+    ...[
+      "Return markdown summarizing the entire document, preserving the original section structure and ordering where possible.",
+      'The very first line must begin with the literal text "Assistant Quick Take:" (no headings, no bold/italics, no lists) followed by a single paragraph.',
+      "That paragraph must contain at most two sentences that capture the most critical updates for clinicians.",
       "Follow the quick take with structured markdown that calls out diagnoses, therapies, medications, labs, imaging, and follow-up actions.",
-      "Use concise sentences and bullet lists for findings, and prefer the document's own section names when available.",
-    ].join("\n")
+      "Use concise sentences and bullet lists for findings.",
+    ],
   );
+
+  return lines.join("\n");
 }
 
 function extractResponseMarkdown(
@@ -924,23 +943,83 @@ function extractResponseMarkdown(
 
 function extractQuickTake(markdown: string) {
   const lines = markdown.split(/\r?\n/u);
+  const labelPattern = /^(?:#{1,6}\s*)?(?:>\s*)?(?:[-*+]\s+)?/iu;
+  const quickTakePattern = /^assistant quick take\b/iu;
+
+  const stripQuickTakeLabel = (line: string): string | null => {
+    const trimmed = line.trim();
+    if (!trimmed) return null;
+
+    const stripped = trimmed.replace(labelPattern, "").trimStart();
+    const withoutLeadingEmphasis = stripped.replace(/^(\*\*|__)\s*/u, "");
+    if (!quickTakePattern.test(withoutLeadingEmphasis)) {
+      return null;
+    }
+    const remainder = withoutLeadingEmphasis
+      .replace(quickTakePattern, "")
+      .replace(/^[\s:*_\-–—]+/u, "")
+      .trim();
+    return remainder;
+  };
+
+  const isHorizontalRule = (line: string | undefined): boolean => {
+    if (!line) return false;
+    const trimmed = line.trim();
+    return /^(-{3,}|\*{3,}|_{3,})$/u.test(trimmed);
+  };
+
+  const isStructuralLine = (line: string): boolean => {
+    const trimmed = line.trim();
+    if (!trimmed) return true;
+    if (/^#{1,6}\s/u.test(trimmed)) return true;
+    if (isHorizontalRule(trimmed)) return true;
+    if (/^([-*+]|\d+\.)\s+/u.test(trimmed)) return true;
+    return false;
+  };
+
   const quickTakeIndex = lines.findIndex(
-    (line) =>
-      /^#+\s*assistant quick take\b[:-]*/iu.test(line.trim()) ||
-      /^assistant quick take\b[:-]*/iu.test(line.trim()),
+    (line) => stripQuickTakeLabel(line) !== null,
   );
 
   if (quickTakeIndex >= 0) {
-    const line = lines[quickTakeIndex] ?? "";
-    const summary = line
-      .replace(/^#+/u, "")
-      .replace(/assistant quick take\b[:-]*/iu, "")
-      .trim();
     const nextLines = [...lines];
+    const line = nextLines[quickTakeIndex] ?? "";
+    const inlineSummary = stripQuickTakeLabel(line) ?? "";
     nextLines.splice(quickTakeIndex, 1);
-    if (nextLines[quickTakeIndex]?.trim() === "") {
-      nextLines.splice(quickTakeIndex, 1);
+    let summary = inlineSummary;
+
+    const sliceStart = quickTakeIndex;
+    const removeTrailingBlank = () => {
+      if (nextLines[sliceStart]?.trim() === "") {
+        nextLines.splice(sliceStart, 1);
+      }
+    };
+
+    if (!summary) {
+      while (nextLines[sliceStart]?.trim() === "") {
+        nextLines.splice(sliceStart, 1);
+      }
+
+      const paragraph: string[] = [];
+      while (sliceStart < nextLines.length) {
+        const candidate = nextLines[sliceStart] ?? "";
+        if (isStructuralLine(candidate)) {
+          break;
+        }
+        paragraph.push(candidate.trim());
+        nextLines.splice(sliceStart, 1);
+      }
+      summary = paragraph.join(" ").trim();
+      removeTrailingBlank();
+    } else {
+      removeTrailingBlank();
     }
+
+    if (isHorizontalRule(nextLines[sliceStart])) {
+      nextLines.splice(sliceStart, 1);
+      removeTrailingBlank();
+    }
+
     return {
       summary: summary || truncateSummary(markdown),
       markdown: nextLines.join("\n").trim(),
