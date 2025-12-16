@@ -1418,6 +1418,21 @@ export const en = {
     inviteSupportTeam: "Invite support team member",
     getSecondOpinion: "Second Opinion",
     greeting: "Hi, {preferredName}!",
+    header: {
+      assistant: {
+        ready: "Assistant ready",
+        inactive: "Assistant inactive",
+        lastSessionTemplate: "Last session {timestamp}",
+        promptsTemplate: "Prompts {count}",
+        repliesTemplate: "Replies {count}",
+      },
+      careCircle: {
+        label: "Care circle",
+        membersSingular: "{count} support team member",
+        membersPlural: "{count} support team members",
+      },
+      quickActions: "Quick actions",
+    },
     sidebar: {
       patientHub: "Patient Hub",
       carePlanVersionTemplate: "Care plan v{version}",
@@ -2261,6 +2276,17 @@ export const en = {
       pageTitle: "Self-reported notes",
       pageDescription:
         "Daily symptoms, wellbeing updates, and patient-entered notes.",
+      assistantSummary: {
+        empty:
+          "No self reports captured yet. Share a quick note so the assistant can surface patterns for your care team.",
+        severityLabelTemplate: " ({severity})",
+        symptomLabelTemplate: " about {symptom}",
+        dateLabelTemplate: " recorded {date}",
+        summaryOneTemplate:
+          "Latest {category}{severityLabel}{symptomLabel}{dateLabel}. 1 note logged overall.",
+        summaryManyTemplate:
+          "Latest {category}{severityLabel}{symptomLabel}{dateLabel}. {count} notes logged overall.",
+      },
       filter: {
         label: "Filter self reports",
         placeholder: "Filter by category",
@@ -3289,6 +3315,23 @@ export const en = {
         date: "Date",
         status: "Status",
       },
+      assistantSummary: {
+        emptyNoNumeric:
+          "No numeric biomarker trends to display. Add a lab value with a number to see trends.",
+        emptyNoReadings:
+          "No biomarker readings captured yet. Add your first lab value so the assistant can surface trends and alerts.",
+        dateLabelTemplate: " on {date}",
+        flaggedOneTemplate:
+          "Polaris flagged 1 biomarker. {biomarker} measured {value}{unit}{dateLabel}.",
+        flaggedManyTemplate:
+          "Polaris flagged {count} biomarkers. {biomarker} measured {value}{unit}{dateLabel}.",
+        inRangeOneTemplate:
+          "This biomarker is trending within range. Latest {biomarker} recorded {value}{unit}{dateLabel}.",
+        inRangeManyTemplate:
+          "All {count} numeric biomarkers are trending within range. Latest {biomarker} recorded {value}{unit}{dateLabel}.",
+      },
+      statusLegend:
+        "Status compares the latest value to the reference range. Red means outside range.",
       status: {
         noRange: "No Range Set",
         noRangeHelper: "Reference range not provided",

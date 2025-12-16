@@ -173,6 +173,13 @@ export const zh: TranslationDictionaryOverride = {
           biomarkerInsights: "指标解读",
         },
       },
+      summaryCard: {
+        title: "助手摘要",
+        online: "在线",
+        idle: "空闲",
+        updated: "更新于{relative}",
+        updatedFallback: "刚刚更新",
+      },
       ui: {
         quickPrompts: "快捷提示",
         thinking: "思考中...",
@@ -1453,6 +1460,21 @@ export const zh: TranslationDictionaryOverride = {
       },
     },
     greeting: "您好，{preferredName}！",
+    header: {
+      assistant: {
+        ready: "助手已就绪",
+        inactive: "助手未激活",
+        lastSessionTemplate: "上次会话 {timestamp}",
+        promptsTemplate: "提问 {count}",
+        repliesTemplate: "回复 {count}",
+      },
+      careCircle: {
+        label: "关怀圈",
+        membersSingular: "{count} 位支持团队成员",
+        membersPlural: "{count} 位支持团队成员",
+      },
+      quickActions: "快捷操作",
+    },
     sidebar: {
       patientHub: "患者中心",
       carePlanVersionTemplate: "护理计划 v{version}",
@@ -2155,6 +2177,17 @@ export const zh: TranslationDictionaryOverride = {
       breadcrumb: "自我报告",
       pageTitle: "自我报告笔记",
       pageDescription: "记录每日症状、健康状况更新以及个人笔记。",
+      assistantSummary: {
+        empty:
+          "还没有记录自我报告。写一条简短备注，助手就能为您的照护团队发现模式。",
+        severityLabelTemplate: "（{severity}）",
+        symptomLabelTemplate: "，症状：{symptom}",
+        dateLabelTemplate: "，记录于{date}",
+        summaryOneTemplate:
+          "最新 {category}{severityLabel}{symptomLabel}{dateLabel}。共记录 1 条。",
+        summaryManyTemplate:
+          "最新 {category}{severityLabel}{symptomLabel}{dateLabel}。共记录 {count} 条。",
+      },
       filter: {
         label: "筛选自我报告",
         placeholder: "按类别筛选",
@@ -3113,6 +3146,22 @@ export const zh: TranslationDictionaryOverride = {
         date: "日期",
         status: "状态",
       },
+      assistantSummary: {
+        emptyNoNumeric:
+          "暂无可显示的数值型生物标志物趋势。添加一个带数字的化验值即可查看趋势。",
+        emptyNoReadings:
+          "暂无生物标志物读数。添加首个化验值后，助手将为您呈现趋势并提示异常。",
+        dateLabelTemplate: " 于{date}",
+        flaggedOneTemplate:
+          "Polaris 已标记 1 个生物标志物。{biomarker} 测得 {value}{unit}{dateLabel}。",
+        flaggedManyTemplate:
+          "Polaris 已标记 {count} 个生物标志物。{biomarker} 测得 {value}{unit}{dateLabel}。",
+        inRangeOneTemplate:
+          "该生物标志物趋势处于正常范围。最新 {biomarker} 为 {value}{unit}{dateLabel}。",
+        inRangeManyTemplate:
+          "所有 {count} 个数值型生物标志物趋势均处于正常范围。最新 {biomarker} 为 {value}{unit}{dateLabel}。",
+      },
+      statusLegend: "状态表示最新值与参考范围的对比。红色表示超出范围。",
       status: {
         noRange: "未设置范围",
         noRangeHelper: "无参考范围",

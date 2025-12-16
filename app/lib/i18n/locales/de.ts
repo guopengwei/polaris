@@ -178,6 +178,13 @@ export const de: TranslationDictionaryOverride = {
           biomarkerInsights: "Laborwerte verstehen",
         },
       },
+      summaryCard: {
+        title: "Assistentenzusammenfassung",
+        online: "Online",
+        idle: "Inaktiv",
+        updated: "Aktualisiert {relative}",
+        updatedFallback: "Gerade aktualisiert",
+      },
       ui: {
         quickPrompts: "Schnell-Prompts",
         thinking: "Denke...",
@@ -1525,6 +1532,21 @@ export const de: TranslationDictionaryOverride = {
       },
     },
     greeting: "Hallo, {preferredName}!",
+    header: {
+      assistant: {
+        ready: "Assistent bereit",
+        inactive: "Assistent inaktiv",
+        lastSessionTemplate: "Letzte Sitzung {timestamp}",
+        promptsTemplate: "Fragen {count}",
+        repliesTemplate: "Antworten {count}",
+      },
+      careCircle: {
+        label: "Betreuungskreis",
+        membersSingular: "{count} Mitglied im Support-Team",
+        membersPlural: "{count} Mitglieder im Support-Team",
+      },
+      quickActions: "Schnellaktionen",
+    },
     sidebar: {
       patientHub: "Patientenbereich",
       carePlanVersionTemplate: "Versorgungsplan v{version}",
@@ -2263,6 +2285,17 @@ export const de: TranslationDictionaryOverride = {
       pageTitle: "Gesundheitstagebuch",
       pageDescription:
         "Ihr persönlicher Ort für tägliche Notizen zu Symptomen, Stimmung und Wohlbefinden.",
+      assistantSummary: {
+        empty:
+          "Noch keine Selbstberichte erfasst. Fügen Sie eine kurze Notiz hinzu, damit der Assistent Muster für Ihr Betreuungsteam erkennen kann.",
+        severityLabelTemplate: " ({severity})",
+        symptomLabelTemplate: " zu {symptom}",
+        dateLabelTemplate: " erfasst am {date}",
+        summaryOneTemplate:
+          "Neuester Eintrag: {category}{severityLabel}{symptomLabel}{dateLabel}. Insgesamt 1 Notiz.",
+        summaryManyTemplate:
+          "Neuester Eintrag: {category}{severityLabel}{symptomLabel}{dateLabel}. Insgesamt {count} Notizen.",
+      },
       filter: {
         label: "Filter",
         placeholder: "Kategorie wählen",
@@ -3223,6 +3256,23 @@ export const de: TranslationDictionaryOverride = {
         date: "Datum",
         status: "Status",
       },
+      assistantSummary: {
+        emptyNoNumeric:
+          "Keine numerischen Biomarker-Trends verfügbar. Fügen Sie einen Laborwert mit Zahl hinzu, um Trends zu sehen.",
+        emptyNoReadings:
+          "Noch keine Biomarkerwerte erfasst. Fügen Sie Ihren ersten Laborwert hinzu, damit der Assistent Trends und Warnungen erkennen kann.",
+        dateLabelTemplate: " am {date}",
+        flaggedOneTemplate:
+          "Polaris hat 1 Biomarker markiert. {biomarker} wurde mit {value}{unit}{dateLabel} gemessen.",
+        flaggedManyTemplate:
+          "Polaris hat {count} Biomarker markiert. {biomarker} wurde mit {value}{unit}{dateLabel} gemessen.",
+        inRangeOneTemplate:
+          "Dieser Biomarker liegt im Referenzbereich. Letzter Wert: {biomarker} {value}{unit}{dateLabel}.",
+        inRangeManyTemplate:
+          "Alle {count} numerischen Biomarker liegen im Referenzbereich. Letzter Wert: {biomarker} {value}{unit}{dateLabel}.",
+      },
+      statusLegend:
+        "Status vergleicht den neuesten Wert mit dem Referenzbereich. Rot bedeutet außerhalb des Bereichs.",
       status: {
         noRange: "Kein Bereich",
         noRangeHelper: "Keine Normwerte verfügbar",

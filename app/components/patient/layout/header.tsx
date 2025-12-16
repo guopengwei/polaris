@@ -1,11 +1,14 @@
+import { format, parseISO } from "date-fns";
 import { CalendarCheck2Icon, SparklesIcon, UsersIcon } from "lucide-react";
 import type { ReactNode } from "react";
-import { memo } from "react";
+import { memo, useMemo } from "react";
 import { Link } from "react-router";
 import { Breadcrumbs } from "~/components/admin/layout/breadcrumbs";
 import { Button } from "~/components/ui/button";
 import { Separator } from "~/components/ui/separator";
 import { SidebarTrigger } from "~/components/ui/sidebar";
+import { useI18n, useTranslations } from "~/lib/i18n/context";
+import { getDateFnsLocale } from "~/lib/i18n/date-fns";
 import { cn } from "~/lib/utils";
 
 type PatientHeaderProps = {
@@ -80,9 +83,22 @@ function AssistantGlance({
   assistantPrompts: number;
   assistantResponses: number;
 }) {
-  const label = assistantActive ? "Assistant ready" : "Assistant inactive";
-  const timestamp =
-    lastAssistantSession && new Date(lastAssistantSession).toLocaleString();
+  const t = useTranslations().dashboard.header;
+  const { language } = useI18n();
+  const dateFnsLocale = useMemo(() => getDateFnsLocale(language), [language]);
+  const label = assistantActive ? t.assistant.ready : t.assistant.inactive;
+  const timestamp = useMemo(() => {
+    if (!lastAssistantSession) {
+      return null;
+    }
+    try {
+      return format(parseISO(lastAssistantSession), "PP p", {
+        locale: dateFnsLocale,
+      });
+    } catch {
+      return lastAssistantSession;
+    }
+  }, [dateFnsLocale, lastAssistantSession]);
 
   return (
     <span
@@ -98,12 +114,22 @@ function AssistantGlance({
       <span className="font-medium">{label}</span>
       {timestamp && (
         <span className="hidden text-muted-foreground sm:block">
-          · Last session {timestamp}
+          · {t.assistant.lastSessionTemplate.replace("{timestamp}", timestamp)}
         </span>
       )}
       <span className="hidden gap-2 text-muted-foreground sm:inline-flex">
-        <span>Prompts {assistantPrompts}</span>
-        <span>Replies {assistantResponses}</span>
+        <span>
+          {t.assistant.promptsTemplate.replace(
+            "{count}",
+            String(assistantPrompts),
+          )}
+        </span>
+        <span>
+          {t.assistant.repliesTemplate.replace(
+            "{count}",
+            String(assistantResponses),
+          )}
+        </span>
       </span>
     </span>
   );
@@ -114,16 +140,18 @@ function CareTeamSummaryPill({
 }: {
   summary: { supportTeamMembers: number };
 }) {
+  const t = useTranslations().dashboard.header;
   const memberCount = summary.supportTeamMembers;
-  const memberLabel = memberCount === 1 ? "member" : "members";
+  const memberLabel =
+    memberCount === 1
+      ? t.careCircle.membersSingular.replace("{count}", String(memberCount))
+      : t.careCircle.membersPlural.replace("{count}", String(memberCount));
 
   return (
     <div className="inline-flex items-center gap-2 rounded-full border border-border/60 bg-muted/40 px-4 py-1.5 text-muted-foreground text-xs">
       <UsersIcon className="size-3.5" aria-hidden />
-      <span className="font-medium text-foreground">Care circle</span>
-      <span className="text-foreground">
-        {memberCount} support team {memberLabel}
-      </span>
+      <span className="font-medium text-foreground">{t.careCircle.label}</span>
+      <span className="text-foreground">{memberLabel}</span>
     </div>
   );
 }
@@ -133,11 +161,13 @@ function QuickActionsRow({
 }: {
   actions: Array<{ label: string; to: string; icon?: ReactNode }>;
 }) {
+  const t = useTranslations().dashboard.header;
+
   return (
     <div className="flex flex-wrap items-center gap-2">
       <div className="inline-flex items-center gap-2 text-muted-foreground text-xs uppercase tracking-wide">
         <CalendarCheck2Icon className="size-3.5" aria-hidden />
-        Quick actions
+        {t.quickActions}
       </div>
       {actions.map((action) => (
         <Button

@@ -255,6 +255,13 @@ export const ar: TranslationDictionaryOverride = {
       description: "الوصف",
     },
     assistant: {
+      summaryCard: {
+        title: "ملخص المساعد",
+        online: "متصل",
+        idle: "خامل",
+        updated: "تم التحديث {relative}",
+        updatedFallback: "تم التحديث للتو",
+      },
       ui: {
         quickPrompts: "اقتراحات سريعة",
         thinking: "يفكّر...",
@@ -1460,6 +1467,21 @@ export const ar: TranslationDictionaryOverride = {
     inviteSupportTeam: "دعوة عضو فريق الدعم",
     getSecondOpinion: "رأي ثان",
     greeting: "مرحباً، {preferredName}!",
+    header: {
+      assistant: {
+        ready: "المساعد جاهز",
+        inactive: "المساعد غير نشط",
+        lastSessionTemplate: "آخر جلسة {timestamp}",
+        promptsTemplate: "الأسئلة {count}",
+        repliesTemplate: "الردود {count}",
+      },
+      careCircle: {
+        label: "دائرة الرعاية",
+        membersSingular: "{count} عضو من فريق الدعم",
+        membersPlural: "{count} أعضاء من فريق الدعم",
+      },
+      quickActions: "إجراءات سريعة",
+    },
     sidebar: {
       patientHub: "مركز المريض",
       carePlanVersionTemplate: "خطة الرعاية v{version}",
@@ -2278,6 +2300,17 @@ export const ar: TranslationDictionaryOverride = {
       pageTitle: "سجلي اليومي",
       pageDescription:
         "مساحتك الخاصة لتدوين ما تشعر به يوميًا من أعراض، تغيرات في المزاج، أو ملاحظات عامة.",
+      assistantSummary: {
+        empty:
+          "لم يتم تسجيل أي تقارير ذاتية بعد. أضف ملاحظة قصيرة ليتمكن المساعد من اكتشاف الأنماط لفريق رعايتك.",
+        severityLabelTemplate: " ({severity})",
+        symptomLabelTemplate: " حول {symptom}",
+        dateLabelTemplate: " تم تسجيله {date}",
+        summaryOneTemplate:
+          "آخر تقرير: {category}{severityLabel}{symptomLabel}{dateLabel}. تم تسجيل ملاحظة واحدة إجمالًا.",
+        summaryManyTemplate:
+          "آخر تقرير: {category}{severityLabel}{symptomLabel}{dateLabel}. تم تسجيل {count} ملاحظات إجمالًا.",
+      },
       filter: {
         label: "تصفية الملاحظات",
         placeholder: "اختر الفئة",
@@ -3027,6 +3060,23 @@ export const ar: TranslationDictionaryOverride = {
         date: "التاريخ",
         status: "التصنيف",
       },
+      assistantSummary: {
+        emptyNoNumeric:
+          "لا توجد اتجاهات رقمية للمؤشرات الحيوية لعرضها. أضف قيمة مخبرية رقمية لرؤية الاتجاهات.",
+        emptyNoReadings:
+          "لم يتم تسجيل أي قراءات للمؤشرات الحيوية بعد. أضف أول نتيجة مخبرية ليعرض المساعد الاتجاهات والتنبيهات.",
+        dateLabelTemplate: " بتاريخ {date}",
+        flaggedOneTemplate:
+          "قام Polaris بتمييز مؤشر حيوي واحد. تم قياس {biomarker} بقيمة {value}{unit}{dateLabel}.",
+        flaggedManyTemplate:
+          "قام Polaris بتمييز {count} مؤشرات حيوية. تم قياس {biomarker} بقيمة {value}{unit}{dateLabel}.",
+        inRangeOneTemplate:
+          "هذا المؤشر الحيوي ضمن النطاق. أحدث قراءة لـ {biomarker} هي {value}{unit}{dateLabel}.",
+        inRangeManyTemplate:
+          "جميع {count} المؤشرات الحيوية الرقمية ضمن النطاق. أحدث قراءة لـ {biomarker} هي {value}{unit}{dateLabel}.",
+      },
+      statusLegend:
+        "التصنيف يقارن آخر نتيجة بالنطاق المرجعي. اللون الأحمر يعني خارج النطاق.",
       status: {
         noRange: "نطاق غير محدد",
         noRangeHelper: "لا يوجد مرجع قياسي لهذا الفحص",

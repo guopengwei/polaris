@@ -1418,6 +1418,21 @@ export const id: TranslationDictionaryOverride = {
     inviteSupportTeam: "Undang anggota tim pendukung",
     getSecondOpinion: "Pendapat Kedua",
     greeting: "Hai, {preferredName}!",
+    header: {
+      assistant: {
+        ready: "Asisten siap",
+        inactive: "Asisten tidak aktif",
+        lastSessionTemplate: "Sesi terakhir {timestamp}",
+        promptsTemplate: "Instruksi {count}",
+        repliesTemplate: "Respons {count}",
+      },
+      careCircle: {
+        label: "Lingkaran dukungan",
+        membersSingular: "{count} anggota tim dukungan",
+        membersPlural: "{count} anggota tim dukungan",
+      },
+      quickActions: "Aksi cepat",
+    },
     sidebar: {
       patientHub: "Pusat Pasien",
       carePlanVersionTemplate: "Rencana perawatan v{version}",
@@ -2252,6 +2267,17 @@ export const id: TranslationDictionaryOverride = {
       pageTitle: "Laporan Mandiri",
       pageDescription:
         "Catat gejala harian, perkembangan kondisi, dan catatan pribadi Anda.",
+      assistantSummary: {
+        empty:
+          "Belum ada laporan mandiri. Tambahkan catatan singkat agar asisten dapat menemukan pola untuk tim perawatan Anda.",
+        severityLabelTemplate: " ({severity})",
+        symptomLabelTemplate: " tentang {symptom}",
+        dateLabelTemplate: " dicatat pada {date}",
+        summaryOneTemplate:
+          "Terbaru: {category}{severityLabel}{symptomLabel}{dateLabel}. Total 1 catatan.",
+        summaryManyTemplate:
+          "Terbaru: {category}{severityLabel}{symptomLabel}{dateLabel}. Total {count} catatan.",
+      },
       filter: {
         label: "Filter laporan",
         placeholder: "Filter berdasarkan kategori",
@@ -3230,6 +3256,23 @@ export const id: TranslationDictionaryOverride = {
         date: "Tanggal",
         status: "Status",
       },
+      assistantSummary: {
+        emptyNoNumeric:
+          "Tidak ada tren biomarker numerik untuk ditampilkan. Tambahkan nilai lab berupa angka untuk melihat tren.",
+        emptyNoReadings:
+          "Belum ada catatan biomarker. Tambahkan nilai lab pertama Anda agar asisten dapat menampilkan tren dan peringatan.",
+        dateLabelTemplate: " pada {date}",
+        flaggedOneTemplate:
+          "Polaris menandai 1 biomarker. {biomarker} tercatat {value}{unit}{dateLabel}.",
+        flaggedManyTemplate:
+          "Polaris menandai {count} biomarker. {biomarker} tercatat {value}{unit}{dateLabel}.",
+        inRangeOneTemplate:
+          "Biomarker ini berada dalam rentang. Catatan terbaru: {biomarker} {value}{unit}{dateLabel}.",
+        inRangeManyTemplate:
+          "Semua {count} biomarker numerik berada dalam rentang. Catatan terbaru: {biomarker} {value}{unit}{dateLabel}.",
+      },
+      statusLegend:
+        "Status membandingkan nilai terbaru dengan rentang referensi. Merah berarti di luar rentang.",
       status: {
         noRange: "Rentang Belum Diatur",
         noRangeHelper: "Rentang referensi belum ditentukan",

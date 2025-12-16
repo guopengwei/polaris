@@ -17,7 +17,8 @@ import {
   useRouteLoaderData,
 } from "react-router";
 import { toast } from "sonner";
-import { useTranslations } from "~/lib/i18n/context";
+import { useI18n, useTranslations } from "~/lib/i18n/context";
+import { getDateFnsLocale } from "~/lib/i18n/date-fns";
 
 function useSelfReportTranslations() {
   const translations = useTranslations().dashboard.selfReports;
@@ -211,12 +212,21 @@ export default function SelfReportsRoute({
 }
 
 function SelfReportsView({ reports }: { reports: PatientSelfReport[] }) {
+  const { language } = useI18n();
   const td = useTranslations().dashboard;
   const layoutData =
     useRouteLoaderData<DashboardLayoutLoaderData>("routes/dashboard/layout") ??
     null;
   const assistant = layoutData?.assistant ?? null;
-  const summary = useMemo(() => composeSelfReportSummary(reports), [reports]);
+  const dateFnsLocale = useMemo(() => getDateFnsLocale(language), [language]);
+  const summary = useMemo(
+    () =>
+      composeSelfReportSummary(reports, {
+        copy: td.selfReports.assistantSummary,
+        locale: dateFnsLocale,
+      }),
+    [dateFnsLocale, reports, td.selfReports.assistantSummary],
+  );
 
   const meta = useMemo(() => {
     const items: Array<{ label: string; value: string }> = [
@@ -268,12 +278,18 @@ function SelfReportsView({ reports }: { reports: PatientSelfReport[] }) {
         assistantActive={assistant?.active ?? false}
         meta={meta}
       />
-      <ReportsList reports={reports} />
+      <ReportsList reports={reports} dateFnsLocale={dateFnsLocale} />
     </div>
   );
 }
 
-function ReportsList({ reports }: { reports: PatientSelfReport[] }) {
+function ReportsList({
+  reports,
+  dateFnsLocale,
+}: {
+  reports: PatientSelfReport[];
+  dateFnsLocale: ReturnType<typeof getDateFnsLocale>;
+}) {
   const t = useSelfReportTranslations();
   const selectId = useId();
   const [category, setCategory] = useState<string>("all");
@@ -337,7 +353,9 @@ function ReportsList({ reports }: { reports: PatientSelfReport[] }) {
                   )}
                 </div>
                 <time className="text-muted-foreground text-xs">
-                  {formatSelfReportRecordedDate(report.recordedAt)}
+                  {formatSelfReportRecordedDate(report.recordedAt, {
+                    locale: dateFnsLocale,
+                  })}
                 </time>
               </div>
               {report.notes && (

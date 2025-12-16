@@ -125,6 +125,13 @@ export const th: TranslationDictionaryOverride = {
       description: "คำอธิบาย",
     },
     assistant: {
+      summaryCard: {
+        title: "สรุปจากผู้ช่วย",
+        online: "ออนไลน์",
+        idle: "ว่าง",
+        updated: "อัปเดต {relative}",
+        updatedFallback: "เพิ่งอัปเดตเมื่อสักครู่",
+      },
       ui: {
         quickPrompts: "พรอมป์ต์ด่วน",
         thinking: "กำลังคิด...",
@@ -1231,6 +1238,21 @@ export const th: TranslationDictionaryOverride = {
     inviteSupportTeam: "เชิญทีมสนับสนุน",
     getSecondOpinion: "ขอความเห็นที่สอง",
     greeting: "สวัสดี {preferredName}!",
+    header: {
+      assistant: {
+        ready: "ผู้ช่วยพร้อมใช้งาน",
+        inactive: "ผู้ช่วยไม่ทำงาน",
+        lastSessionTemplate: "เซสชันล่าสุด {timestamp}",
+        promptsTemplate: "พรอมป์ต์ {count}",
+        repliesTemplate: "คำตอบ {count}",
+      },
+      careCircle: {
+        label: "วงดูแล",
+        membersSingular: "ทีมสนับสนุน {count} คน",
+        membersPlural: "ทีมสนับสนุน {count} คน",
+      },
+      quickActions: "การทำงานด่วน",
+    },
     sidebar: {
       patientHub: "ศูนย์ผู้ป่วย",
       carePlanVersionTemplate: "แผนการดูแล v{version}",
@@ -2034,6 +2056,17 @@ export const th: TranslationDictionaryOverride = {
       breadcrumb: "บันทึกอาการ",
       pageTitle: "บันทึกอาการประจำวัน",
       pageDescription: "อาการในแต่ละวัน การอัปเดตความเป็นอยู่ และบันทึกส่วนตัวของคุณ",
+      assistantSummary: {
+        empty:
+          "ยังไม่มีบันทึกตนเอง เพิ่มบันทึกสั้น ๆ เพื่อให้ผู้ช่วยช่วยสรุปแนวโน้มสำหรับทีมดูแลของคุณได้",
+        severityLabelTemplate: " ({severity})",
+        symptomLabelTemplate: " เกี่ยวกับ {symptom}",
+        dateLabelTemplate: " บันทึกเมื่อ {date}",
+        summaryOneTemplate:
+          "ล่าสุด {category}{severityLabel}{symptomLabel}{dateLabel} มีบันทึกรวมทั้งหมด 1 รายการ",
+        summaryManyTemplate:
+          "ล่าสุด {category}{severityLabel}{symptomLabel}{dateLabel} มีบันทึกรวมทั้งหมด {count} รายการ",
+      },
       filter: {
         label: "กรองบันทึก",
         placeholder: "กรองตามหมวดหมู่",
@@ -2933,6 +2966,22 @@ export const th: TranslationDictionaryOverride = {
         date: "วันที่",
         status: "สถานะ",
       },
+      assistantSummary: {
+        emptyNoNumeric:
+          "ยังไม่มีแนวโน้มตัวชี้วัดแบบตัวเลขให้แสดง เพิ่มผลตรวจที่เป็นตัวเลขเพื่อดูแนวโน้ม",
+        emptyNoReadings:
+          "ยังไม่มีผลตรวจตัวชี้วัด เพิ่มผลตรวจแรกของคุณเพื่อให้ผู้ช่วยช่วยสรุปแนวโน้มและแจ้งเตือน",
+        dateLabelTemplate: " เมื่อ {date}",
+        flaggedOneTemplate:
+          "Polaris ตรวจพบตัวชี้วัดที่อยู่นอกช่วง 1 รายการ {biomarker} มีค่า {value}{unit}{dateLabel}",
+        flaggedManyTemplate:
+          "Polaris ตรวจพบตัวชี้วัดที่อยู่นอกช่วง {count} รายการ {biomarker} มีค่า {value}{unit}{dateLabel}",
+        inRangeOneTemplate:
+          "ตัวชี้วัดนี้อยู่ในช่วงปกติ ค่าล่าสุด {biomarker} {value}{unit}{dateLabel}",
+        inRangeManyTemplate:
+          "ตัวชี้วัดแบบตัวเลข {count} รายการอยู่ในช่วงปกติ ค่าล่าสุด {biomarker} {value}{unit}{dateLabel}",
+      },
+      statusLegend: "สถานะเปรียบเทียบค่าล่าสุดกับช่วงอ้างอิง สีแดงหมายถึงอยู่นอกช่วง",
       status: {
         noRange: "ยังไม่กำหนดช่วง",
         noRangeHelper: "ยังไม่มีการระบุช่วงอ้างอิง",

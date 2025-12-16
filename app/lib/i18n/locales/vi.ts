@@ -265,6 +265,13 @@ export const vi: TranslationDictionaryOverride = {
       description: "Mô tả",
     },
     assistant: {
+      summaryCard: {
+        title: "Tóm tắt từ trợ lý",
+        online: "Trực tuyến",
+        idle: "Nhàn rỗi",
+        updated: "Cập nhật {relative}",
+        updatedFallback: "Vừa cập nhật",
+      },
       ui: {
         quickPrompts: "Gợi ý nhanh",
         thinking: "Đang suy nghĩ...",
@@ -1404,6 +1411,21 @@ export const vi: TranslationDictionaryOverride = {
     inviteSupportTeam: "Mời thành viên nhóm hỗ trợ",
     getSecondOpinion: "Ý kiến thứ hai",
     greeting: "Xin chào, {preferredName}!",
+    header: {
+      assistant: {
+        ready: "Trợ lý sẵn sàng",
+        inactive: "Trợ lý chưa hoạt động",
+        lastSessionTemplate: "Phiên gần nhất {timestamp}",
+        promptsTemplate: "Câu hỏi {count}",
+        repliesTemplate: "Trả lời {count}",
+      },
+      careCircle: {
+        label: "Vòng chăm sóc",
+        membersSingular: "{count} thành viên nhóm hỗ trợ",
+        membersPlural: "{count} thành viên nhóm hỗ trợ",
+      },
+      quickActions: "Thao tác nhanh",
+    },
     sidebar: {
       patientHub: "Trung tâm bệnh nhân",
       carePlanVersionTemplate: "Kế hoạch chăm sóc v{version}",
@@ -2243,6 +2265,17 @@ export const vi: TranslationDictionaryOverride = {
       pageTitle: "Ghi chú cá nhân",
       pageDescription:
         "Nơi ghi lại những cảm nhận hàng ngày, triệu chứng và bất kỳ thay đổi nào về sức khỏe của bạn.",
+      assistantSummary: {
+        empty:
+          "Chưa có tự báo cáo nào. Hãy thêm một ghi chú ngắn để trợ lý nhận diện xu hướng cho đội hỗ trợ của bạn.",
+        severityLabelTemplate: " ({severity})",
+        symptomLabelTemplate: " về {symptom}",
+        dateLabelTemplate: " ghi nhận {date}",
+        summaryOneTemplate:
+          "Gần nhất: {category}{severityLabel}{symptomLabel}{dateLabel}. Tổng cộng 1 ghi chú.",
+        summaryManyTemplate:
+          "Gần nhất: {category}{severityLabel}{symptomLabel}{dateLabel}. Tổng cộng {count} ghi chú.",
+      },
       filter: {
         label: "Lọc ghi chú",
         placeholder: "Chọn danh mục",
@@ -3050,6 +3083,23 @@ export const vi: TranslationDictionaryOverride = {
         date: "Ngày đo",
         status: "Trạng thái",
       },
+      assistantSummary: {
+        emptyNoNumeric:
+          "Không có xu hướng chỉ số sinh học dạng số để hiển thị. Hãy thêm kết quả xét nghiệm có giá trị số để xem xu hướng.",
+        emptyNoReadings:
+          "Chưa có chỉ số sinh học nào được ghi nhận. Hãy thêm kết quả đầu tiên để trợ lý có thể theo dõi xu hướng và cảnh báo.",
+        dateLabelTemplate: " vào {date}",
+        flaggedOneTemplate:
+          "Polaris đã đánh dấu 1 chỉ số sinh học. {biomarker} ghi nhận {value}{unit}{dateLabel}.",
+        flaggedManyTemplate:
+          "Polaris đã đánh dấu {count} chỉ số sinh học. {biomarker} ghi nhận {value}{unit}{dateLabel}.",
+        inRangeOneTemplate:
+          "Chỉ số này đang trong giới hạn. Mới nhất: {biomarker} {value}{unit}{dateLabel}.",
+        inRangeManyTemplate:
+          "Tất cả {count} chỉ số sinh học dạng số đang trong giới hạn. Mới nhất: {biomarker} {value}{unit}{dateLabel}.",
+      },
+      statusLegend:
+        "Trạng thái so sánh kết quả mới nhất với ngưỡng tham chiếu. Màu đỏ nghĩa là ngoài ngưỡng.",
       status: {
         noRange: "Chưa có ngưỡng tham chiếu",
         noRangeHelper: "Chưa thiết lập khoảng an toàn cho chỉ số này",
