@@ -485,6 +485,7 @@ async function ingestDocumentContent(
   logger: QueueLogger,
 ): Promise<DocumentIngestionResult> {
   const anonymizer = new PhiAnonymizer();
+  const language = normalizeQueueLanguage(message.language);
   const object = await env.R2.get(message.storageKey);
   if (!object) {
     throw new HttpError(404, "Document payload missing from R2", {
@@ -526,6 +527,7 @@ async function ingestDocumentContent(
       documentTitle,
       mimeType,
       ingestStrategy: strategy,
+      language,
       logger,
       providerMode: genaiConfig.mode,
       google: genaiConfig.googleApiKey
