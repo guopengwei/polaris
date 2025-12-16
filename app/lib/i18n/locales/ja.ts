@@ -176,6 +176,13 @@ export const ja: TranslationDictionaryOverride = {
           biomarkerInsights: "検査値の傾向分析",
         },
       },
+      summaryCard: {
+        title: "アシスタント要約",
+        online: "オンライン",
+        idle: "待機中",
+        updated: "更新：{relative}",
+        updatedFallback: "たった今更新",
+      },
       ui: {
         quickPrompts: "クイックプロンプト",
         thinking: "考え中...",
@@ -1401,6 +1408,21 @@ export const ja: TranslationDictionaryOverride = {
     inviteSupportTeam: "サポートチームを招待",
     getSecondOpinion: "セカンドオピニオン",
     greeting: "こんにちは、{preferredName}さん",
+    header: {
+      assistant: {
+        ready: "アシスタント利用可能",
+        inactive: "アシスタント停止中",
+        lastSessionTemplate: "前回のセッション {timestamp}",
+        promptsTemplate: "質問 {count}",
+        repliesTemplate: "回答 {count}",
+      },
+      careCircle: {
+        label: "サポートサークル",
+        membersSingular: "サポートチーム {count} 名",
+        membersPlural: "サポートチーム {count} 名",
+      },
+      quickActions: "クイックアクション",
+    },
     sidebar: {
       patientHub: "患者ホーム",
       carePlanVersionTemplate: "ケアプラン v{version}",
@@ -2222,6 +2244,17 @@ export const ja: TranslationDictionaryOverride = {
       pageTitle: "体調メモ",
       pageDescription:
         "日々の体調や気分の変化を記録し、ケアチームと共有できます。",
+      assistantSummary: {
+        empty:
+          "まだ体調メモはありません。短いメモを追加すると、アシスタントが傾向を把握しやすくなります。",
+        severityLabelTemplate: "（{severity}）",
+        symptomLabelTemplate: "：{symptom}",
+        dateLabelTemplate: "（{date}）",
+        summaryOneTemplate:
+          "最新：{category}{severityLabel}{symptomLabel}{dateLabel}。合計 1 件のメモがあります。",
+        summaryManyTemplate:
+          "最新：{category}{severityLabel}{symptomLabel}{dateLabel}。合計 {count} 件のメモがあります。",
+      },
       filter: {
         label: "フィルター",
         placeholder: "カテゴリで絞り込み",
@@ -3193,6 +3226,23 @@ export const ja: TranslationDictionaryOverride = {
         date: "日付",
         status: "ステータス",
       },
+      assistantSummary: {
+        emptyNoNumeric:
+          "数値のバイオマーカー推移がありません。数値の検査結果を追加すると推移を確認できます。",
+        emptyNoReadings:
+          "バイオマーカーの記録がまだありません。最初の検査値を追加すると、アシスタントが傾向や注意点を提示できます。",
+        dateLabelTemplate: "（{date}）",
+        flaggedOneTemplate:
+          "Polaris が 1 件のバイオマーカーを範囲外として検出しました。{biomarker} は {value}{unit}{dateLabel} に測定されました。",
+        flaggedManyTemplate:
+          "Polaris が {count} 件のバイオマーカーを範囲外として検出しました。{biomarker} は {value}{unit}{dateLabel} に測定されました。",
+        inRangeOneTemplate:
+          "このバイオマーカーは基準範囲内で推移しています。最新：{biomarker} {value}{unit}{dateLabel}。",
+        inRangeManyTemplate:
+          "数値のバイオマーカー {count} 件はいずれも基準範囲内で推移しています。最新：{biomarker} {value}{unit}{dateLabel}。",
+      },
+      statusLegend:
+        "ステータスは最新値を基準範囲と比較したものです。赤は範囲外を示します。",
       status: {
         noRange: "基準範囲が未設定",
         noRangeHelper: "基準範囲が登録されていません",

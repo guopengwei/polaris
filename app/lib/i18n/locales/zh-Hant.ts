@@ -1272,6 +1272,21 @@ export const zh_Hant: TranslationDictionaryOverride = {
     inviteSupportTeam: "邀請支援團隊成員",
     getSecondOpinion: "第二診療意見",
     greeting: "你好，{preferredName}！",
+    header: {
+      assistant: {
+        ready: "助手已就緒",
+        inactive: "助手未啟用",
+        lastSessionTemplate: "上次對話 {timestamp}",
+        promptsTemplate: "提問 {count}",
+        repliesTemplate: "回覆 {count}",
+      },
+      careCircle: {
+        label: "支援圈",
+        membersSingular: "{count} 位支援團隊成員",
+        membersPlural: "{count} 位支援團隊成員",
+      },
+      quickActions: "快速操作",
+    },
     sidebar: {
       patientHub: "患者中心",
       carePlanVersionTemplate: "照護計畫 v{version}",
@@ -2066,6 +2081,17 @@ export const zh_Hant: TranslationDictionaryOverride = {
       breadcrumb: "自我報告",
       pageTitle: "自我報告筆記",
       pageDescription: "每日症狀、健康狀況更新以及患者自行記錄的筆記。",
+      assistantSummary: {
+        empty:
+          "尚未記錄任何自我報告。新增一則簡短筆記，讓助手為您的照護團隊找出重要模式。",
+        severityLabelTemplate: "（{severity}）",
+        symptomLabelTemplate: "，症狀：{symptom}",
+        dateLabelTemplate: "，記錄於{date}",
+        summaryOneTemplate:
+          "最新 {category}{severityLabel}{symptomLabel}{dateLabel}。總共記錄 1 則。",
+        summaryManyTemplate:
+          "最新 {category}{severityLabel}{symptomLabel}{dateLabel}。總共記錄 {count} 則。",
+      },
       filter: {
         label: "篩選自我報告",
         placeholder: "按類別篩選",
@@ -3034,6 +3060,22 @@ export const zh_Hant: TranslationDictionaryOverride = {
         date: "日期",
         status: "狀態",
       },
+      assistantSummary: {
+        emptyNoNumeric:
+          "沒有可顯示的數值型生物標記趨勢。新增一筆含數字的檢驗值以查看趨勢。",
+        emptyNoReadings:
+          "尚未記錄任何生物標記讀數。新增第一筆檢驗值，讓助手呈現趨勢並提醒異常。",
+        dateLabelTemplate: " 於{date}",
+        flaggedOneTemplate:
+          "Polaris 已標記 1 個生物標記。{biomarker} 測得 {value}{unit}{dateLabel}。",
+        flaggedManyTemplate:
+          "Polaris 已標記 {count} 個生物標記。{biomarker} 測得 {value}{unit}{dateLabel}。",
+        inRangeOneTemplate:
+          "此生物標記趨勢在參考範圍內。最新 {biomarker} 為 {value}{unit}{dateLabel}。",
+        inRangeManyTemplate:
+          "所有 {count} 個數值型生物標記趨勢皆在參考範圍內。最新 {biomarker} 為 {value}{unit}{dateLabel}。",
+      },
+      statusLegend: "狀態表示最新值與參考範圍的比較。紅色表示超出範圍。",
       status: {
         noRange: "未設定範圍",
         noRangeHelper: "未提供參考範圍",

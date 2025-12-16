@@ -179,6 +179,13 @@ export const fr: TranslationDictionaryOverride = {
           biomarkerInsights: "Suivi des biomarqueurs",
         },
       },
+      summaryCard: {
+        title: "Résumé de l’assistant",
+        online: "En ligne",
+        idle: "Inactif",
+        updated: "Mis à jour {relative}",
+        updatedFallback: "Mis à jour à l’instant",
+      },
       ui: {
         quickPrompts: "Suggestions rapides",
         thinking: "Réflexion...",
@@ -1529,6 +1536,21 @@ export const fr: TranslationDictionaryOverride = {
       },
     },
     greeting: "Bonjour {preferredName} !",
+    header: {
+      assistant: {
+        ready: "Assistant prêt",
+        inactive: "Assistant inactif",
+        lastSessionTemplate: "Dernière session {timestamp}",
+        promptsTemplate: "Prompts {count}",
+        repliesTemplate: "Réponses {count}",
+      },
+      careCircle: {
+        label: "Cercle de soutien",
+        membersSingular: "{count} membre de l’équipe de soutien",
+        membersPlural: "{count} membres de l’équipe de soutien",
+      },
+      quickActions: "Actions rapides",
+    },
     sidebar: {
       patientHub: "Espace Patient",
       carePlanVersionTemplate: "Parcours v{version}",
@@ -2254,6 +2276,17 @@ export const fr: TranslationDictionaryOverride = {
       pageTitle: "Notes personnelles",
       pageDescription:
         "Suivez vos symptômes, votre moral et ajoutez vos observations quotidiennes.",
+      assistantSummary: {
+        empty:
+          "Aucun auto-suivi enregistré. Ajoutez une note rapide pour que l’assistant repère des tendances pour votre équipe de soutien.",
+        severityLabelTemplate: " ({severity})",
+        symptomLabelTemplate: " au sujet de {symptom}",
+        dateLabelTemplate: " enregistré le {date}",
+        summaryOneTemplate:
+          "Dernier {category}{severityLabel}{symptomLabel}{dateLabel}. 1 note enregistrée au total.",
+        summaryManyTemplate:
+          "Dernier {category}{severityLabel}{symptomLabel}{dateLabel}. {count} notes enregistrées au total.",
+      },
       filter: {
         label: "Filtrer les notes",
         placeholder: "Catégorie",
@@ -3211,6 +3244,23 @@ export const fr: TranslationDictionaryOverride = {
         date: "Date",
         status: "Statut",
       },
+      assistantSummary: {
+        emptyNoNumeric:
+          "Aucune tendance numérique de biomarqueurs à afficher. Ajoutez une valeur de laboratoire chiffrée pour voir les tendances.",
+        emptyNoReadings:
+          "Aucune mesure de biomarqueur enregistrée pour le moment. Ajoutez votre première valeur pour que l’assistant détecte tendances et alertes.",
+        dateLabelTemplate: " le {date}",
+        flaggedOneTemplate:
+          "Polaris a signalé 1 biomarqueur. {biomarker} mesuré à {value}{unit}{dateLabel}.",
+        flaggedManyTemplate:
+          "Polaris a signalé {count} biomarqueurs. {biomarker} mesuré à {value}{unit}{dateLabel}.",
+        inRangeOneTemplate:
+          "Ce biomarqueur est dans la plage. Dernier {biomarker} : {value}{unit}{dateLabel}.",
+        inRangeManyTemplate:
+          "Les {count} biomarqueurs numériques sont dans la plage. Dernier {biomarker} : {value}{unit}{dateLabel}.",
+      },
+      statusLegend:
+        "Le statut compare la dernière valeur à la plage de référence. Le rouge signifie hors plage.",
       status: {
         noRange: "Pas de cible",
         noRangeHelper: "Plage de référence inconnue",

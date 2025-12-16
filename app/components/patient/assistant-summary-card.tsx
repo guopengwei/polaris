@@ -1,8 +1,8 @@
 import { formatDistanceToNowStrict, parseISO } from "date-fns";
 import { SparklesIcon } from "lucide-react";
 import type { ReactNode } from "react";
-
-import { useTranslations } from "~/lib/i18n/context";
+import { useI18n, useTranslations } from "~/lib/i18n/context";
+import { getDateFnsLocale } from "~/lib/i18n/date-fns";
 import { cn } from "~/lib/utils";
 
 type AssistantSummaryCardProps = {
@@ -35,6 +35,8 @@ export function AssistantSummaryCard({
   actions,
   className,
 }: AssistantSummaryCardProps) {
+  const { language } = useI18n();
+  const dateFnsLocale = getDateFnsLocale(language);
   const assistantTranslations =
     useTranslations().common.assistant.summaryCard ?? null;
   const title = assistantTranslations?.title ?? "Assistant summary";
@@ -47,6 +49,7 @@ export function AssistantSummaryCard({
   const relative = updatedAt
     ? formatDistanceToNowStrict(parseAssistantDate(updatedAt), {
         addSuffix: true,
+        locale: dateFnsLocale,
       })
     : null;
   const updatedText = relative

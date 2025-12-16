@@ -5,7 +5,12 @@ import {
   useForm,
 } from "@conform-to/react";
 import { getZodConstraint, parseWithZod } from "@conform-to/zod";
-import { format, formatDistanceToNowStrict, parseISO } from "date-fns";
+import {
+  format,
+  formatDistanceToNowStrict,
+  type Locale,
+  parseISO,
+} from "date-fns";
 import { ActivityIcon, AlertTriangleIcon, PlusIcon } from "lucide-react";
 import { Fragment, Suspense, useEffect, useMemo, useState } from "react";
 import {
@@ -18,7 +23,8 @@ import {
   useRouteLoaderData,
 } from "react-router";
 import { toast } from "sonner";
-import { useTranslations } from "~/lib/i18n/context";
+import { useI18n, useTranslations } from "~/lib/i18n/context";
+import { getDateFnsLocale } from "~/lib/i18n/date-fns";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries";
 import { resolveEffectiveAiLanguage } from "~/lib/i18n/effective-language.server";
 
@@ -223,11 +229,13 @@ export default function BiomarkersRoute({
 }
 
 function BiomarkersView({ readings }: { readings: PatientBiomarkerReading[] }) {
+  const { language } = useI18n();
   const td = useTranslations().dashboard;
   const layoutData =
     useRouteLoaderData<DashboardLayoutLoaderData>("routes/dashboard/layout") ??
     null;
   const assistant = layoutData?.assistant ?? null;
+  const dateFnsLocale = useMemo(() => getDateFnsLocale(language), [language]);
 
   const normalizedReadings = useMemo(
     () =>
@@ -239,8 +247,12 @@ function BiomarkersView({ readings }: { readings: PatientBiomarkerReading[] }) {
   );
 
   const summary = useMemo(
-    () => composeBiomarkerSummary(normalizedReadings),
-    [normalizedReadings],
+    () =>
+      composeBiomarkerSummary(normalizedReadings, {
+        copy: td.biomarkers.assistantSummary,
+        locale: dateFnsLocale,
+      }),
+    [dateFnsLocale, normalizedReadings, td.biomarkers.assistantSummary],
   );
 
   const meta = useMemo(() => {
@@ -288,15 +300,20 @@ function BiomarkersView({ readings }: { readings: PatientBiomarkerReading[] }) {
         assistantActive={assistant?.active ?? false}
         meta={meta}
       />
-      <BiomarkersTable readings={normalizedReadings} />
+      <BiomarkersTable
+        readings={normalizedReadings}
+        dateFnsLocale={dateFnsLocale}
+      />
     </div>
   );
 }
 
 function BiomarkersTable({
   readings,
+  dateFnsLocale,
 }: {
   readings: PatientBiomarkerReading[];
+  dateFnsLocale: Locale;
 }) {
   const t = useBiomarkerTranslations();
   const [showFlaggedOnly, setShowFlaggedOnly] = useState(false);
@@ -339,10 +356,17 @@ function BiomarkersTable({
     <div className="space-y-4">
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
         <div className="text-muted-foreground text-sm">
-          {t.header.showingTemplate
-            .replace("{biomarkers}", String(visibleBiomarkerCount))
-            .replace("{readings}", String(readings.length))
-            .replace("{flagged}", String(flaggedCount))}
+          <div>
+            {t.header.showingTemplate
+              .replace("{biomarkers}", String(visibleBiomarkerCount))
+              .replace("{readings}", String(readings.length))
+              .replace("{flagged}", String(flaggedCount))}
+          </div>
+          {visibleBiomarkerCount > 0 ? (
+            <div className="mt-1 text-muted-foreground/80 text-xs">
+              {t.statusLegend}
+            </div>
+          ) : null}
         </div>
         <Button
           variant={showFlaggedOnly ? "default" : "outline"}
@@ -387,6 +411,7 @@ function BiomarkersTable({
                         key={key}
                         biomarker={key}
                         history={history}
+                        dateFnsLocale={dateFnsLocale}
                         onSelect={() => setSelectedBiomarker(key)}
                       />
                     );
@@ -437,6 +462,7 @@ function BiomarkersTable({
                         key={key}
                         biomarker={key}
                         history={history}
+                        dateFnsLocale={dateFnsLocale}
                         onSelect={() => setSelectedBiomarker(key)}
                       />
                     );
@@ -463,10 +489,12 @@ function BiomarkersTable({
 function BiomarkerCardView({
   biomarker,
   history,
+  dateFnsLocale,
   onSelect,
 }: {
   biomarker: string;
   history: PatientBiomarkerReading[];
+  dateFnsLocale: Locale;
   onSelect: () => void;
 }) {
   const t = useBiomarkerTranslations();
@@ -481,6 +509,7 @@ function BiomarkerCardView({
   const observedDate = parseObservedAt(latest.observedAt);
   const relativeObserved = formatDistanceToNowStrict(observedDate, {
     addSuffix: true,
+    locale: dateFnsLocale,
   });
   const status = resolveThresholdStatus(
     biomarker,
@@ -568,7 +597,7 @@ function BiomarkerCardView({
         label={t.card.date}
         value={
           <div className="text-right">
-            <div>{format(observedDate, "PPP")}</div>
+            <div>{format(observedDate, "PPP", { locale: dateFnsLocale })}</div>
             <div className="text-muted-foreground text-xs">
               {relativeObserved}
             </div>
@@ -587,10 +616,12 @@ function BiomarkerCardView({
 function BiomarkerRow({
   biomarker,
   history,
+  dateFnsLocale,
   onSelect,
 }: {
   biomarker: string;
   history: PatientBiomarkerReading[];
+  dateFnsLocale: Locale;
   onSelect: () => void;
 }) {
   const t = useBiomarkerTranslations();
@@ -605,6 +636,7 @@ function BiomarkerRow({
   const observedDate = parseObservedAt(latest.observedAt);
   const relativeObserved = formatDistanceToNowStrict(observedDate, {
     addSuffix: true,
+    locale: dateFnsLocale,
   });
   const status = resolveThresholdStatus(
     biomarker,
@@ -683,7 +715,7 @@ function BiomarkerRow({
       </TableCell>
       <TableCell className="text-muted-foreground text-xs">
         <div className="flex flex-col gap-0.5">
-          <span>{format(observedDate, "PPP")}</span>
+          <span>{format(observedDate, "PPP", { locale: dateFnsLocale })}</span>
           <span className="text-muted-foreground/80">{relativeObserved}</span>
         </div>
       </TableCell>
@@ -1065,7 +1097,7 @@ function resolveThresholdStatus(
   if (resolvedMin != null && value < resolvedMin) {
     return {
       label: copy.below,
-      variant: "secondary",
+      variant: "destructive",
       helper: copy.belowHelper.replace("{min}", String(resolvedMin)),
     };
   }

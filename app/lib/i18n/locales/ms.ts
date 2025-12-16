@@ -125,6 +125,13 @@ export const ms: TranslationDictionaryOverride = {
       description: "Keterangan",
     },
     assistant: {
+      summaryCard: {
+        title: "Ringkasan pembantu",
+        online: "Dalam talian",
+        idle: "Tidak aktif",
+        updated: "Dikemas kini {relative}",
+        updatedFallback: "Baru sahaja dikemas kini",
+      },
       ui: {
         quickPrompts: "Prompt pantas",
         thinking: "Sedang berfikir...",
@@ -1264,6 +1271,21 @@ export const ms: TranslationDictionaryOverride = {
     inviteSupportTeam: "Jemput ahli pasukan sokongan",
     getSecondOpinion: "Pendapat Kedua",
     greeting: "Hai, {preferredName}!",
+    header: {
+      assistant: {
+        ready: "Pembantu sedia",
+        inactive: "Pembantu tidak aktif",
+        lastSessionTemplate: "Sesi terakhir {timestamp}",
+        promptsTemplate: "Prompt {count}",
+        repliesTemplate: "Balasan {count}",
+      },
+      careCircle: {
+        label: "Lingkaran penjagaan",
+        membersSingular: "{count} ahli pasukan sokongan",
+        membersPlural: "{count} ahli pasukan sokongan",
+      },
+      quickActions: "Tindakan pantas",
+    },
     sidebar: {
       patientHub: "Hab Pesakit",
       carePlanVersionTemplate: "Pelan penjagaan v{version}",
@@ -2102,6 +2124,17 @@ export const ms: TranslationDictionaryOverride = {
       pageTitle: "Nota laporan kendiri",
       pageDescription:
         "Gejala harian, kemas kini kesejahteraan, dan nota pesakit.",
+      assistantSummary: {
+        empty:
+          "Belum ada laporan kendiri. Tambahkan nota ringkas supaya pembantu boleh mengenal pasti corak untuk pasukan penjagaan anda.",
+        severityLabelTemplate: " ({severity})",
+        symptomLabelTemplate: " tentang {symptom}",
+        dateLabelTemplate: " direkod pada {date}",
+        summaryOneTemplate:
+          "Terbaharu: {category}{severityLabel}{symptomLabel}{dateLabel}. Jumlah 1 nota direkodkan.",
+        summaryManyTemplate:
+          "Terbaharu: {category}{severityLabel}{symptomLabel}{dateLabel}. Jumlah {count} nota direkodkan.",
+      },
       filter: {
         label: "Tapis laporan kendiri",
         placeholder: "Tapis mengikut kategori",
@@ -3082,6 +3115,23 @@ export const ms: TranslationDictionaryOverride = {
         date: "Tarikh",
         status: "Status",
       },
+      assistantSummary: {
+        emptyNoNumeric:
+          "Tiada trend biomarker numerik untuk dipaparkan. Tambah nilai makmal berbentuk nombor untuk melihat trend.",
+        emptyNoReadings:
+          "Belum ada bacaan biomarker. Tambah bacaan pertama anda supaya pembantu boleh memaparkan trend dan amaran.",
+        dateLabelTemplate: " pada {date}",
+        flaggedOneTemplate:
+          "Polaris menandakan 1 biomarker. {biomarker} diukur {value}{unit}{dateLabel}.",
+        flaggedManyTemplate:
+          "Polaris menandakan {count} biomarker. {biomarker} diukur {value}{unit}{dateLabel}.",
+        inRangeOneTemplate:
+          "Biomarker ini berada dalam julat. Bacaan terkini {biomarker}: {value}{unit}{dateLabel}.",
+        inRangeManyTemplate:
+          "Semua {count} biomarker numerik berada dalam julat. Bacaan terkini {biomarker}: {value}{unit}{dateLabel}.",
+      },
+      statusLegend:
+        "Status membandingkan nilai terkini dengan julat rujukan. Merah bermaksud di luar julat.",
       status: {
         noRange: "Tiada julat ditetapkan",
         noRangeHelper: "Julat rujukan belum disediakan",

@@ -177,6 +177,13 @@ export const es: TranslationDictionaryOverride = {
           biomarkerInsights: "Análisis de biomarcadores",
         },
       },
+      summaryCard: {
+        title: "Resumen del asistente",
+        online: "En línea",
+        idle: "Inactivo",
+        updated: "Actualizado {relative}",
+        updatedFallback: "Actualizado hace un momento",
+      },
       ui: {
         quickPrompts: "Sugerencias rápidas",
         thinking: "Pensando...",
@@ -1523,6 +1530,21 @@ export const es: TranslationDictionaryOverride = {
       },
     },
     greeting: "Hola, {preferredName}",
+    header: {
+      assistant: {
+        ready: "Asistente listo",
+        inactive: "Asistente inactivo",
+        lastSessionTemplate: "Última sesión {timestamp}",
+        promptsTemplate: "Preguntas {count}",
+        repliesTemplate: "Respuestas {count}",
+      },
+      careCircle: {
+        label: "Círculo de apoyo",
+        membersSingular: "{count} miembro del equipo de apoyo",
+        membersPlural: "{count} miembros del equipo de apoyo",
+      },
+      quickActions: "Acciones rápidas",
+    },
     sidebar: {
       patientHub: "Centro del paciente",
       carePlanVersionTemplate: "Plan de cuidados v{version}",
@@ -2280,6 +2302,17 @@ export const es: TranslationDictionaryOverride = {
       pageTitle: "Mis notas y síntomas",
       pageDescription:
         "Un espacio para tus síntomas diarios, actualizaciones de bienestar y notas personales.",
+      assistantSummary: {
+        empty:
+          "Aún no hay auto-reportes. Añade una nota rápida para que el asistente detecte patrones para tu equipo de cuidado.",
+        severityLabelTemplate: " ({severity})",
+        symptomLabelTemplate: " sobre {symptom}",
+        dateLabelTemplate: " registrado el {date}",
+        summaryOneTemplate:
+          "Último {category}{severityLabel}{symptomLabel}{dateLabel}. 1 nota registrada en total.",
+        summaryManyTemplate:
+          "Último {category}{severityLabel}{symptomLabel}{dateLabel}. {count} notas registradas en total.",
+      },
       filter: {
         label: "Filtrar notas",
         placeholder: "Filtrar por categoría",
@@ -3319,6 +3352,23 @@ export const es: TranslationDictionaryOverride = {
         date: "Fecha",
         status: "Estado",
       },
+      assistantSummary: {
+        emptyNoNumeric:
+          "No hay tendencias numéricas de biomarcadores para mostrar. Añade un valor de laboratorio numérico para ver tendencias.",
+        emptyNoReadings:
+          "Aún no hay lecturas de biomarcadores. Añade tu primer valor de laboratorio para que el asistente detecte tendencias y alertas.",
+        dateLabelTemplate: " el {date}",
+        flaggedOneTemplate:
+          "Polaris marcó 1 biomarcador. {biomarker} se midió en {value}{unit}{dateLabel}.",
+        flaggedManyTemplate:
+          "Polaris marcó {count} biomarcadores. {biomarker} se midió en {value}{unit}{dateLabel}.",
+        inRangeOneTemplate:
+          "Este biomarcador está dentro del rango. Último registro: {biomarker} {value}{unit}{dateLabel}.",
+        inRangeManyTemplate:
+          "Los {count} biomarcadores numéricos están dentro del rango. Último registro: {biomarker} {value}{unit}{dateLabel}.",
+      },
+      statusLegend:
+        "El estado compara el último valor con el rango de referencia. El rojo indica que está fuera de rango.",
       status: {
         noRange: "Sin rango definido",
         noRangeHelper: "No se proporcionó un rango de referencia",

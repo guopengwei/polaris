@@ -173,6 +173,13 @@ export const ko: TranslationDictionaryOverride = {
           biomarkerInsights: "수치 변화 분석",
         },
       },
+      summaryCard: {
+        title: "어시스턴트 요약",
+        online: "온라인",
+        idle: "대기",
+        updated: "{relative} 업데이트",
+        updatedFallback: "방금 업데이트됨",
+      },
       ui: {
         quickPrompts: "빠른 프롬프트",
         thinking: "생각 중...",
@@ -1379,6 +1386,21 @@ export const ko: TranslationDictionaryOverride = {
     inviteSupportTeam: "지원팀 초대",
     getSecondOpinion: "2차 소견",
     greeting: "안녕하세요, {preferredName}님!",
+    header: {
+      assistant: {
+        ready: "어시스턴트 준비됨",
+        inactive: "어시스턴트 비활성",
+        lastSessionTemplate: "마지막 세션 {timestamp}",
+        promptsTemplate: "질문 {count}",
+        repliesTemplate: "답변 {count}",
+      },
+      careCircle: {
+        label: "케어 서클",
+        membersSingular: "지원팀 {count}명",
+        membersPlural: "지원팀 {count}명",
+      },
+      quickActions: "빠른 작업",
+    },
     sidebar: {
       patientHub: "환자 허브",
       carePlanVersionTemplate: "케어 플랜 v{version}",
@@ -2190,6 +2212,17 @@ export const ko: TranslationDictionaryOverride = {
       breadcrumb: "자가 보고",
       pageTitle: "자가 보고 노트",
       pageDescription: "매일의 증상, 컨디션, 특이사항을 기록하세요.",
+      assistantSummary: {
+        empty:
+          "아직 자가 보고가 없습니다. 간단한 메모를 남기면 어시스턴트가 패턴을 파악하는 데 도움이 됩니다.",
+        severityLabelTemplate: " ({severity})",
+        symptomLabelTemplate: " - {symptom}",
+        dateLabelTemplate: " ({date})",
+        summaryOneTemplate:
+          "최근 {category}{severityLabel}{symptomLabel}{dateLabel}. 전체 1건의 노트가 기록되었습니다.",
+        summaryManyTemplate:
+          "최근 {category}{severityLabel}{symptomLabel}{dateLabel}. 전체 {count}건의 노트가 기록되었습니다.",
+      },
       filter: {
         label: "필터",
         placeholder: "카테고리 선택",
@@ -3150,6 +3183,23 @@ export const ko: TranslationDictionaryOverride = {
         date: "날짜",
         status: "상태",
       },
+      assistantSummary: {
+        emptyNoNumeric:
+          "표시할 수 있는 숫자형 생체 지표 추세가 없습니다. 숫자 값이 있는 검사 결과를 추가해 주세요.",
+        emptyNoReadings:
+          "아직 생체 지표 기록이 없습니다. 첫 번째 검사 결과를 추가하면 어시스턴트가 추세와 알림을 제공할 수 있습니다.",
+        dateLabelTemplate: " ({date})",
+        flaggedOneTemplate:
+          "Polaris가 1개의 생체 지표를 범위 밖으로 표시했습니다. {biomarker}는 {value}{unit}{dateLabel}에 측정되었습니다.",
+        flaggedManyTemplate:
+          "Polaris가 {count}개의 생체 지표를 범위 밖으로 표시했습니다. {biomarker}는 {value}{unit}{dateLabel}에 측정되었습니다.",
+        inRangeOneTemplate:
+          "이 생체 지표는 범위 내에서 추세를 보입니다. 최신 {biomarker}: {value}{unit}{dateLabel}.",
+        inRangeManyTemplate:
+          "{count}개의 숫자형 생체 지표가 모두 범위 내에 있습니다. 최신 {biomarker}: {value}{unit}{dateLabel}.",
+      },
+      statusLegend:
+        "상태는 최신 값을 참고 범위와 비교한 결과입니다. 빨간색은 범위 밖을 의미합니다.",
       status: {
         noRange: "범위 미설정",
         noRangeHelper: "참고 범위 정보 없음",
