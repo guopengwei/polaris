@@ -11,6 +11,7 @@ export const th: TranslationDictionaryOverride = {
       getStarted: "เริ่มต้นใช้งานฟรี",
       startFreeToday: "เริ่มต้นใช้งานฟรีวันนี้",
       seeHowItWorks: "ดูหลักการทำงาน",
+      signOut: "ออกจากระบบ",
       save: "บันทึก",
       cancel: "ยกเลิก",
       delete: "ลบ",
@@ -72,6 +73,7 @@ export const th: TranslationDictionaryOverride = {
       loading: "กำลังโหลด…",
       saving: "กำลังบันทึก…",
       deleting: "กำลังลบ…",
+      signingOut: "กำลังออกจากระบบ…",
       processing: "กำลังประมวลผล…",
       reprocessing: "กำลังประมวลผลซ้ำ…",
       updating: "กำลังอัปเดต…",
@@ -137,6 +139,7 @@ export const th: TranslationDictionaryOverride = {
         thinking: "กำลังคิด...",
         thoughtShort: "คิดอยู่ไม่กี่วินาที",
         thoughtDuration: "คิดอยู่ {seconds} วินาที",
+        usedSourcesTemplate: "ใช้แหล่งข้อมูล {count} แห่ง",
         send: "ส่งข้อความ",
       },
     },
@@ -1580,6 +1583,11 @@ export const th: TranslationDictionaryOverride = {
           unexpectedResponse: "เซิร์ฟเวอร์ตอบกลับไม่ตรงตามที่คาดไว้",
           uploadFailed: "การอัปโหลดล้มเหลว โปรดลองใหม่อีกครั้ง",
           unreachable: "ไม่สามารถเชื่อมต่อกับเซิร์ฟเวอร์ได้",
+          duplicate: {
+            alreadyUploadedToast: "ไฟล์นี้ถูกอัปโหลดแล้ว",
+            alreadyUploadedInline: "อัปโหลดแล้ว",
+            viewDocument: "ดูเอกสาร",
+          },
         },
       },
       detail: {
@@ -1756,6 +1764,7 @@ export const th: TranslationDictionaryOverride = {
           uploaded: "วันที่อัปโหลด",
           queueStatus: "สถานะคิว",
           summary: "สรุป",
+          viewSummaryAriaTemplate: "ดูสรุปสำหรับ {title}",
           aiStatus: "สถานะ AI",
           queueStatusNoJobs: "ไม่มีงานที่รอดำเนินการ",
           queueStatusWaitingTemplate: "รอการวิเคราะห์ตั้งแต่ {time}",
@@ -1783,6 +1792,10 @@ export const th: TranslationDictionaryOverride = {
           confirmDelete: "ยืนยันการลบ",
           confirmDeleting: "กำลังลบ...",
           toastDeleted: "ลบเอกสารเรียบร้อยแล้ว",
+        },
+        actions: {
+          loadMore: "โหลดเอกสารเพิ่มเติม",
+          loadingMore: "กำลังโหลด…",
         },
       },
     },
@@ -1847,6 +1860,10 @@ export const th: TranslationDictionaryOverride = {
       pageDescriptionPatient: "พื้นที่สื่อสารกับทีมสนับสนุนของคุณอย่างปลอดภัย",
       pageDescriptionCaregiver: "พื้นที่สื่อสารกับผู้ป่วยของคุณอย่างปลอดภัย",
       threadsTitle: "การสนทนา",
+      typingIndicator: {
+        anonymous: "กำลังพิมพ์...",
+        namedTemplate: "{name} กำลังพิมพ์...",
+      },
       emptyThreads: {
         title: "ยังไม่มีการสนทนา",
         descriptionPatient: "เริ่มต้นง่าย ๆ ด้วยการเชิญทีมสนับสนุนเข้ามาร่วมดูแลคุณ",
@@ -2805,6 +2822,8 @@ export const th: TranslationDictionaryOverride = {
       },
     },
     secondOpinionPage: {
+      breadcrumb: "ความเห็นที่สอง",
+      metaTitle: "ความเห็นที่สองอย่างเป็นกลาง",
       title: "ความเห็นที่สองอย่างเป็นกลาง",
       description:
         "ขอรับความเห็นที่สองที่ตรงไปตรงมาโดยอิงจากแนวทาง NCCN เพื่อประเมินความแม่นยำของการวินิจฉัย ค้นหา 'ช่องว่าง' ของการรักษา และสรุปขั้นตอนถัดไปที่เหมาะสมที่สุดสำหรับคุณ",
@@ -2812,6 +2831,9 @@ export const th: TranslationDictionaryOverride = {
       emptyDescription: "กรุณารันการวิเคราะห์แนวทางก่อน เพื่อใช้งานฟีเจอร์ความเห็นที่สอง",
       section: {
         latestAnalysisTemplate: "วิเคราะห์ล่าสุดเมื่อ {time}",
+        generatedTemplate: "สร้างเมื่อ {time}",
+        unknownTime: "ไม่ทราบ",
+        carePlanLabel: "แผนการรักษาของคุณ",
         currentPlanDescription:
           "เราใช้บริบทการรักษาล่าสุดของคุณโดยอัตโนมัติ ไม่จำเป็นต้องเลือกแนวทาง",
         latestRecordsTitle: "ใช้ประวัติการรักษาล่าสุดของคุณ ไม่ต้องวิเคราะห์ล่วงหน้า",
@@ -2878,6 +2900,7 @@ export const th: TranslationDictionaryOverride = {
         placeholder:
           "เช่น จากผลสแกนล่าสุด เราควรพิจารณาเปลี่ยนสูตรยาเป็นแบบผสมผสานหรือไม่?",
         helper: "คำถามนี้จะถูกนำไปหาคำตอบเพิ่มเติมจากคำถามมาตรฐานด้านบน",
+        refreshingHelper: "กำลังรีเฟรชความเห็นที่สองของคุณ—โดยปกติ 2–5 นาที",
         submitLabel: "ขอความเห็นที่สอง",
         submitQueuedLabel: "อยู่ในคิว",
         queuedHelper: "เราจะแจ้งให้ทราบเมื่อรายงานพร้อม (ปกติใช้เวลา 2–5 นาที)",
@@ -2890,6 +2913,19 @@ export const th: TranslationDictionaryOverride = {
         queuedDescriptionTemplate: "ข้อมูลสำหรับ {guideline} จะได้รับการอัปเดตในไม่ช้า",
         errorTitle: "ไม่สามารถส่งคำขอความเห็นที่สองได้",
         paymentRequired: "กรุณาเติมเครดิตเพื่อขอความเห็นที่สอง",
+      },
+      statuses: {
+        queued: "รอคิว",
+        processing: "กำลังประมวลผล",
+        completed: "เสร็จสมบูรณ์",
+        failed: "ล้มเหลว",
+        unknown: "ไม่ทราบ",
+      },
+      errors: {
+        unknownIntent: "คำขอไม่ถูกต้อง",
+        missingGuideline: "ไม่ได้เลือกแนวทาง",
+        serverConfiguration: "การตั้งค่าเซิร์ฟเวอร์ผิดพลาด โปรดลองใหม่อีกครั้ง",
+        unexpected: "เกิดข้อผิดพลาด โปรดลองใหม่อีกครั้ง",
       },
       jobs: {
         title: "ประวัติการขอความเห็นที่สอง",
@@ -2944,6 +2980,9 @@ export const th: TranslationDictionaryOverride = {
       pageTitle: "การค้นหาข้อมูลเชิงลึก",
       pageDescription:
         "รันกระบวนการทำงานซ้ำระหว่าง Gemini และ Google Search เพื่อค้นหาทางเลือกการรักษาล่าสุด หลักฐานทางคลินิก และเอกสารอ้างอิงที่เกี่ยวข้องกับเคสของคุณ",
+      reportModal: {
+        userQuestionLabel: "คำถามของผู้ใช้",
+      },
       newSearch: {
         label: "ค้นหาเรื่องอะไร?",
         title: "เริ่มการค้นหาใหม่",
@@ -3003,6 +3042,11 @@ export const th: TranslationDictionaryOverride = {
       reportViewer: {
         disclaimer:
           "Deep Search ทำงานอัตโนมัติ 3 รอบ ผลลัพธ์ที่ได้ไม่ใช่คำแนะนำทางการแพทย์",
+        helpers: {
+          queued: "Deep Search ของคุณอยู่ในคิวและจะเริ่มในไม่ช้า...",
+          processing: "กำลังค้นคว้าและวิเคราะห์แหล่งข้อมูล อาจใช้เวลาสักครู่...",
+          failed: "เกิดข้อผิดพลาดระหว่างการค้นหา โปรดลองอีกครั้ง",
+        },
         emptyTitle: "รายงาน Deep Search",
         emptyDescription: "เลือกการค้นหาที่ผ่านมาเพื่อดูผลลัพธ์",
         emptyHelper: "เริ่ม Deep Search ใหม่เพื่อสร้างรายงานแบบเจาะจงพร้อมการอ้างอิง",
@@ -3311,6 +3355,12 @@ export const th: TranslationDictionaryOverride = {
           signedInAs: "คุณเข้าสู่ระบบในชื่อ {email}",
           deleteAccount: "ลบบัญชี",
           deleteDescription: "เมื่อลบแล้ว บัญชีของคุณจะถูกลบอย่างถาวรและไม่สามารถกู้คืนได้",
+          deleteDialog: {
+            title: "ยืนยันครั้งสุดท้าย",
+            descriptionTemplate:
+              "การดำเนินการนี้ย้อนกลับไม่ได้ เพื่อยืนยัน โปรดกรอกอีเมล {email}.",
+            placeholderTemplate: "พิมพ์ {email} เพื่อยืนยัน",
+          },
         },
         appearance: {
           title: "การแสดงผล",
@@ -3327,6 +3377,10 @@ export const th: TranslationDictionaryOverride = {
         connections: {
           title: "การเชื่อมต่อ",
           description: "เชื่อมต่อบัญชีของคุณกับบริการของบุคคลที่สามจากรายการด้านล่าง",
+          status: {
+            connectedOnTemplate: "เชื่อมต่อเมื่อ {date}",
+            notConnected: "ยังไม่ได้เชื่อมต่อ",
+          },
         },
         notifications: {
           title: "การแจ้งเตือน",
@@ -3372,14 +3426,26 @@ export const th: TranslationDictionaryOverride = {
           cardDescription: "กำหนดว่าเมื่อใดและอย่างไรที่คุณต้องการรับการแจ้งเตือนทางอีเมล",
           save: "บันทึกการตั้งค่า",
           saving: "กำลังบันทึก...",
+          unsavedChanges: "คุณมีการเปลี่ยนแปลงที่ยังไม่ได้บันทึก",
+          toasts: {
+            saveSuccess: "อัปเดตการตั้งค่าการแจ้งเตือนเรียบร้อยแล้ว",
+            saveError: "ไม่สามารถอัปเดตการตั้งค่าได้",
+          },
           enableLabel: "เปิดการแจ้งเตือนทางอีเมล",
           enableDescription: "รับการแจ้งเตือนจาก Polaris ผ่านทางอีเมล",
+          enableDescriptionTemplate: "รับการแจ้งเตือนทางอีเมลที่ {email}",
           frequencyLabel: "ความถี่ของการแจ้งเตือน",
           frequencyHelp: "เลือกความถี่ที่คุณต้องการรับข้อมูล",
           digestTimeLabel: "เวลาส่งสรุป",
           digestTimeHelp: "คุณอยากรับสรุปรายวันเวลาใด?",
           categoriesLabel: "หมวดหมู่การแจ้งเตือน",
           categoriesDescription: "เลือกประเภทของการแจ้งเตือนที่คุณต้องการรับ",
+          testEmail: {
+            button: "ทดสอบอีเมล",
+            sendingLabel: "กำลังส่ง…",
+            successToast: "ส่งอีเมลทดสอบเรียบร้อยแล้ว",
+            errorToast: "ส่งอีเมลทดสอบไม่สำเร็จ",
+          },
           frequencyOptions: {
             instant: "ทันที",
             daily: "รายวัน",

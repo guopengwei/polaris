@@ -25,19 +25,17 @@ export function TreatmentStrategyTab({
     <div className="w-full min-w-0 space-y-6 py-4">
       {/* Decision Tree (Treatment Options) */}
       <SectionCard
-        title={t?.decisionTree?.title ?? "Treatment Decision Tree"}
+        title={t.decisionTree.title}
         icon={<GitBranchIcon className="size-5 text-primary" />}
       >
         {strategy.decisionTree.length > 0 ? (
           <>
             <InfoCallout>
               <p className="break-words font-semibold">
-                {t?.decisionTree?.understanding ??
-                  "Understanding Treatment Paths:"}
+                {t.decisionTree.understanding}
               </p>
               <p className="mt-1 break-words">
-                {t?.decisionTree?.understandingDesc ??
-                  "The NCCN guidelines offer multiple treatment approaches. Each path below represents a valid treatment strategy with different considerations. Discuss with your oncologist which path is best for your specific situation."}
+                {t.decisionTree.understandingDesc}
               </p>
             </InfoCallout>
 
@@ -52,34 +50,28 @@ export function TreatmentStrategyTab({
           </>
         ) : (
           <p className="break-words text-muted-foreground text-sm">
-            {t?.decisionTree?.notAvailable ??
-              "Treatment decision tree not available. Please discuss treatment options with your oncologist."}
+            {t.decisionTree.notAvailable}
           </p>
         )}
       </SectionCard>
 
       {/* Visual Timeline */}
       <SectionCard
-        title={t?.timeline?.title ?? "Treatment Timeline"}
+        title={t.timeline.title}
         icon={<CalendarClockIcon className="size-5 text-primary" />}
       >
         {strategy.visualTimeline.length > 0 ? (
           <>
             <InfoCallout>
-              <p className="break-words font-semibold">
-                {t?.timeline?.phases ?? "Treatment Phases:"}
-              </p>
-              <p className="mt-1 break-words">
-                {t?.timeline?.phasesDesc ??
-                  "This timeline shows the expected sequence of care and estimated duration for each phase. Actual timelines may vary based on your response to treatment and side effects."}
-              </p>
+              <p className="break-words font-semibold">{t.timeline.phases}</p>
+              <p className="mt-1 break-words">{t.timeline.phasesDesc}</p>
             </InfoCallout>
 
             <TreatmentTimeline phases={strategy.visualTimeline} />
           </>
         ) : (
           <p className="break-words text-muted-foreground text-sm">
-            {t?.timeline?.notAvailable ?? "Treatment timeline not available"}
+            {t.timeline.notAvailable}
           </p>
         )}
       </SectionCard>
@@ -87,16 +79,13 @@ export function TreatmentStrategyTab({
       {/* Clinical Trial Matching */}
       {strategy.clinicalTrialKeywords.length > 0 && (
         <SectionCard
-          title={t?.trials?.title ?? "Clinical Trial Matching"}
+          title={t.trials.title}
           icon={<FlaskConicalIcon className="size-5 text-primary" />}
         >
           <InfoCallout>
-            <p className="break-words font-semibold">
-              {t?.trials?.howToFind ?? "How to Find Relevant Trials:"}
-            </p>
+            <p className="break-words font-semibold">{t.trials.howToFind}</p>
             <p className="mt-1 break-words">
-              {t?.trials?.howToFindDescPrefix ??
-                "Use these keywords to search "}{" "}
+              {t.trials.howToFindDescPrefix}{" "}
               <a
                 href="https://clinicaltrials.gov"
                 target="_blank"
@@ -105,8 +94,7 @@ export function TreatmentStrategyTab({
               >
                 ClinicalTrials.gov
               </a>{" "}
-              {t?.trials?.howToFindDescSuffix ??
-                "or ask your oncologist about trials that match your specific mutations."}
+              {t.trials.howToFindDescSuffix}
             </p>
           </InfoCallout>
 
@@ -123,7 +111,7 @@ export function TreatmentStrategyTab({
 
                 <div>
                   <p className="mb-2 break-words font-medium text-sm">
-                    {t?.trials?.keywords ?? "Search Keywords:"}
+                    {t.trials.keywords}
                   </p>
                   <div className="flex flex-wrap gap-2">
                     {trial.keywords.map((keyword) => (

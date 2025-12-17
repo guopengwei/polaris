@@ -29,6 +29,7 @@ const KNOWN_STATUSES = ["queued", "processing", "completed", "failed"] as const;
 
 export function DeepSearchProgressCard({ report, rounds }: ProgressCardProps) {
   const t = useTranslations().dashboard.deepSearch;
+  const helpers = t.reportViewer.helpers;
 
   const completedRounds = rounds.length;
   const totalRounds = report.totalRounds || DEFAULT_DEEP_SEARCH_ROUNDS;
@@ -49,34 +50,30 @@ export function DeepSearchProgressCard({ report, rounds }: ProgressCardProps) {
   // Generate detailed status message
   const getStatusMessage = () => {
     if (report.status === "completed") {
-      return t?.reportViewer.status?.completed ?? "Completed";
+      return t.reportViewer.status.completed;
     }
     if (report.status === "failed") {
-      return t?.reportViewer.status?.failed ?? "Failed";
+      return t.reportViewer.status.failed;
     }
     if (report.status === "queued") {
-      return t?.reportViewer.status?.queued ?? "Queued";
+      return t.reportViewer.status.queued;
     }
     if (report.status === "processing") {
       if (currentRound === 1) {
-        return (
-          t?.reportViewer.status?.round1 ?? "Round 1: Landscape Scan (Broad)"
-        );
+        return t.reportViewer.status.round1;
       }
       if (currentRound === 2) {
-        return t?.reportViewer.status?.round2 ?? "Round 2: Deep Dive";
+        return t.reportViewer.status.round2;
       }
       if (currentRound === 3) {
-        return t?.reportViewer.status?.round3 ?? "Round 3: Validation";
+        return t.reportViewer.status.round3;
       }
       if (currentRound > totalRounds) {
-        return (
-          t?.reportViewer.status?.generating ?? "Generating final report..."
-        );
+        return t.reportViewer.status.generating;
       }
-      return t?.reportViewer.status?.researching ?? "Researching";
+      return t.reportViewer.status.researching;
     }
-    return t?.reportViewer.status?.researching ?? "Researching";
+    return t.reportViewer.status.researching;
   };
 
   return (
@@ -85,7 +82,7 @@ export function DeepSearchProgressCard({ report, rounds }: ProgressCardProps) {
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="space-y-1">
             <CardTitle className="text-2xl">
-              {t?.reportViewer.headerTitle ?? "Gemini Deep Search"}
+              {t.reportViewer.headerTitle}
             </CardTitle>
             <CardDescription className="text-sm">
               {report.userQuery}
@@ -108,7 +105,7 @@ export function DeepSearchProgressCard({ report, rounds }: ProgressCardProps) {
         </div>
         <div className="space-y-2">
           <div className="flex items-center justify-between font-medium text-muted-foreground text-xs">
-            <span>{t?.reportViewer.progressLabel ?? "Round progress"}</span>
+            <span>{t.reportViewer.progressLabel}</span>
             <span>
               {completedRounds}/{totalRounds}
             </span>
@@ -119,11 +116,11 @@ export function DeepSearchProgressCard({ report, rounds }: ProgressCardProps) {
       <CardContent>
         <p className="text-muted-foreground text-sm">
           {report.status === "queued"
-            ? "Your deep search is queued and will start shortly..."
+            ? helpers.queued
             : report.status === "processing"
-              ? "Researching and analyzing sources. This may take a few minutes..."
+              ? helpers.processing
               : report.status === "failed"
-                ? "Something went wrong during the search. Please try again."
+                ? helpers.failed
                 : null}
         </p>
       </CardContent>

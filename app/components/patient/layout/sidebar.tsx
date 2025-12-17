@@ -38,36 +38,36 @@ type NavItem = {
 
 function useNavItems(): NavItem[] {
   const translations = useTranslations();
-  const t = translations.dashboard.sidebar?.items;
+  const t = translations.dashboard.sidebar.items;
   return [
     {
-      label: t?.overview ?? "Overview",
+      label: t.overview,
       to: href("/dashboard"),
       icon: LayoutDashboardIcon,
       end: true,
     },
     {
-      label: t?.documents ?? "Document Hub",
+      label: t.documents,
       to: href("/dashboard/documents"),
       icon: FileTextIcon,
     },
     {
-      label: t?.selfReports ?? "Self Reports",
+      label: t.selfReports,
       to: href("/dashboard/self-reports"),
       icon: NotebookPenIcon,
     },
     {
-      label: t?.timeline ?? "Timeline",
+      label: t.timeline,
       to: href("/dashboard/timeline"),
       icon: CalendarClockIcon,
     },
     {
-      label: t?.biomarkers ?? "Biomarkers",
+      label: t.biomarkers,
       to: href("/dashboard/biomarkers"),
       icon: ActivityIcon,
     },
     {
-      label: t?.guidelines ?? "Guidelines",
+      label: t.guidelines,
       to: "/dashboard/guidelines",
       icon: ScaleIcon,
     },
@@ -77,32 +77,32 @@ function useNavItems(): NavItem[] {
       icon: StethoscopeIcon,
     },
     {
-      label: t?.deepSearch ?? "Deep Search",
+      label: t.deepSearch,
       to: "/dashboard/deep-search",
       icon: SearchIcon,
     },
     {
-      label: t?.trials ?? "Trials",
+      label: t.trials,
       to: "/dashboard/trials",
       icon: FlaskConicalIcon,
     },
     {
-      label: t?.assistant ?? "Assistant",
+      label: t.assistant,
       to: "/dashboard/assistant",
       icon: SparklesIcon,
     },
     {
-      label: t?.todos ?? "To Do List",
+      label: t.todos,
       to: href("/dashboard/todos"),
       icon: ListTodoIcon,
     },
     {
-      label: t?.supportTeam ?? "Support Team",
+      label: t.supportTeam,
       to: href("/dashboard/caregivers"),
       icon: UsersIcon,
     },
     {
-      label: t?.marketplace ?? "R&D Contribution",
+      label: t.marketplace,
       to: "/dashboard/data-marketplace",
       icon: SparklesIcon,
     },

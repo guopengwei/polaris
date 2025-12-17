@@ -107,31 +107,29 @@ function getCurrentStageNumber(stage: string | null, status: string): number {
 function getStatusMessage(
   stage: string | null,
   status: string,
-  t: NonNullable<
-    ReturnType<typeof useTranslations>["dashboard"]["guidelines"]
-  >["progress"],
+  t: ReturnType<typeof useTranslations>["dashboard"]["guidelines"]["progress"],
 ): string {
   if (status === "completed") {
-    return t?.stages.completed.title ?? "Complete";
+    return t.stages.completed.title;
   }
   if (status === "failed") {
-    return t?.stages.failed.title ?? "Failed";
+    return t.stages.failed.title;
   }
   if (status === "queued") {
-    return t?.stages.queued.title ?? "Queued";
+    return t.stages.queued.title;
   }
 
   // Map stages to simplified 3-stage model
   switch (stage) {
     case "initializing":
     case "loading_context":
-      return t?.stages.preparing.title ?? "Preparing";
+      return t.stages.preparing.title;
     case "analyzing_compliance":
-      return t?.stages.analyzing.title ?? "Analyzing";
+      return t.stages.analyzing.title;
     case "completed":
-      return t?.stages.completed.title ?? "Complete";
+      return t.stages.completed.title;
     default:
-      return t?.stages.queued.title ?? "Processing";
+      return t.stages.queued.title;
   }
 }
 
@@ -142,63 +140,39 @@ function getHelperText(
   stage: string | null,
   status: string,
   elapsed: number,
-  t: NonNullable<
-    ReturnType<typeof useTranslations>["dashboard"]["guidelines"]
-  >["progress"],
+  t: ReturnType<typeof useTranslations>["dashboard"]["guidelines"]["progress"],
 ): string {
   if (status === "failed") {
-    return (
-      t?.errors.generic ??
-      "Analysis failed. Please try again or contact support if this continues."
-    );
+    return t.errors.generic;
   }
   if (status === "completed") {
-    return (
-      t?.stages.completed.description ??
-      "Your 360-degree strategy report is ready."
-    );
+    return t.stages.completed.description;
   }
   if (status === "queued") {
-    return (
-      t?.stages.queued.description ?? "Your analysis will start shortly..."
-    );
+    return t.stages.queued.description;
   }
 
   // Time-based warnings for long-running jobs
   if (elapsed > 120000) {
     // >2 minutes
-    return t?.canLeave ?? "Still processing. You can safely leave this page.";
+    return t.canLeave;
   }
   if (elapsed > 90000) {
     // >90 seconds
-    return (
-      t?.takingLonger ?? "This is taking longer than usual. Please wait..."
-    );
+    return t.takingLonger;
   }
 
   // Stage-specific messages
   switch (stage) {
     case "initializing":
     case "loading_context":
-      return (
-        t?.stages.preparing.description ??
-        "Loading patient context and medical records..."
-      );
+      return t.stages.preparing.description;
     case "analyzing_compliance":
-      return (
-        t?.stages.analyzing.description ??
-        "Comparing care plan against NCCN guidelines..."
-      );
+      return t.stages.analyzing.description;
     case "completed":
-      return (
-        t?.stages.completed.description ??
-        "Your 360-degree strategy report is ready."
-      );
+      return t.stages.completed.description;
     default:
-      return (
-        t?.estimatedTime ??
-        "This typically takes about 1-2 minutes (~90 seconds)."
-      );
+      return t.estimatedTime;
   }
 }
 
@@ -227,7 +201,7 @@ export function GuidelineAnalysisProgressCard({
   guidelineId,
 }: GuidelineAnalysisProgressCardProps) {
   const translations = useTranslations();
-  const t = translations.dashboard.guidelines?.progress;
+  const t = translations.dashboard.guidelines.progress;
   const [now, setNow] = useState(() => Date.now());
   const startedAt = useMemo(
     () => new Date(job.startedAt ?? job.queuedAt).getTime(),
@@ -255,9 +229,7 @@ export function GuidelineAnalysisProgressCard({
     <Card className="border-blue-200 bg-blue-50 dark:border-blue-900 dark:bg-blue-950">
       <CardHeader>
         <div className="flex items-center justify-between">
-          <CardTitle className="text-base">
-            {t?.title ?? "Guideline Analysis"}
-          </CardTitle>
+          <CardTitle className="text-base">{t.title}</CardTitle>
           <Badge
             variant={getBadgeVariant(job.status)}
             className={job.status === "processing" ? "animate-pulse" : ""}
@@ -270,9 +242,7 @@ export function GuidelineAnalysisProgressCard({
       <CardContent className="space-y-4">
         {/* Stage indicator */}
         <div className="flex items-center justify-between text-sm">
-          <span className="text-muted-foreground">
-            {t?.stageLabel ?? "Stage progress"}
-          </span>
+          <span className="text-muted-foreground">{t.stageLabel}</span>
           <span className="font-medium">{currentStage}/3</span>
         </div>
 
@@ -281,9 +251,7 @@ export function GuidelineAnalysisProgressCard({
           <Progress
             value={percentage}
             className="h-2"
-            aria-label={
-              t?.progressAriaLabel ?? translations.common.a11y.analysisProgress
-            }
+            aria-label={t.progressAriaLabel}
             aria-valuenow={percentage}
             aria-valuemin={0}
             aria-valuemax={100}
@@ -298,23 +266,16 @@ export function GuidelineAnalysisProgressCard({
           <p className="text-sm">{helperText}</p>
           {showRetryInfo && (
             <p className="text-muted-foreground text-xs">
-              {(() => {
-                const template =
-                  t?.retryAttemptTemplate ?? "Retry attempt {current} of {max}";
-                return template
-                  .replace("{current}", String(job.attempts))
-                  .replace("{max}", String(job.maxAttempts));
-              })()}
+              {t.retryAttemptTemplate
+                .replace("{current}", String(job.attempts))
+                .replace("{max}", String(job.maxAttempts))}
             </p>
           )}
         </div>
 
         {/* Show estimated time for processing jobs */}
         {job.status === "processing" && elapsed < 90000 && (
-          <p className="text-muted-foreground text-xs">
-            {t?.estimatedTime ??
-              "This typically takes about 1-2 minutes (~90 seconds)."}
-          </p>
+          <p className="text-muted-foreground text-xs">{t.estimatedTime}</p>
         )}
       </CardContent>
     </Card>

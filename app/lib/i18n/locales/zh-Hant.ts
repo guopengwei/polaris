@@ -11,6 +11,7 @@ export const zh_Hant: TranslationDictionaryOverride = {
       getStarted: "免費體驗",
       startFreeToday: "立即免費體驗",
       seeHowItWorks: "了解運作方式",
+      signOut: "登出",
       save: "儲存",
       cancel: "取消",
       delete: "刪除",
@@ -72,6 +73,7 @@ export const zh_Hant: TranslationDictionaryOverride = {
       loading: "載入中…",
       saving: "儲存中…",
       deleting: "刪除中…",
+      signingOut: "正在登出…",
       processing: "處理中…",
       reprocessing: "重新處理中…",
       updating: "更新中…",
@@ -185,6 +187,7 @@ export const zh_Hant: TranslationDictionaryOverride = {
         thinking: "思考中...",
         thoughtShort: "思考了幾秒",
         thoughtDuration: "思考了 {seconds} 秒",
+        usedSourcesTemplate: "使用了 {count} 個來源",
         send: "發送訊息",
       },
     },
@@ -1607,6 +1610,11 @@ export const zh_Hant: TranslationDictionaryOverride = {
           unexpectedResponse: "伺服器回傳了非預期的回應。",
           uploadFailed: "上傳失敗，請再試一次。",
           unreachable: "無法連線至伺服器。",
+          duplicate: {
+            alreadyUploadedToast: "此檔案已上傳過。",
+            alreadyUploadedInline: "已上傳。",
+            viewDocument: "檢視文件",
+          },
         },
       },
       detail: {
@@ -1780,6 +1788,7 @@ export const zh_Hant: TranslationDictionaryOverride = {
           uploaded: "上傳時間",
           queueStatus: "佇列狀態",
           summary: "摘要",
+          viewSummaryAriaTemplate: "檢視「{title}」的摘要",
           aiStatus: "AI 狀態",
           queueStatusNoJobs: "目前沒有待處理的工作",
           queueStatusWaitingTemplate: "自 {time} 起等待分析",
@@ -1807,6 +1816,10 @@ export const zh_Hant: TranslationDictionaryOverride = {
           confirmDelete: "刪除",
           confirmDeleting: "正在刪除…",
           toastDeleted: "文件已刪除。",
+        },
+        actions: {
+          loadMore: "載入更多文件",
+          loadingMore: "載入中…",
         },
       },
     },
@@ -1871,6 +1884,10 @@ export const zh_Hant: TranslationDictionaryOverride = {
       pageDescriptionPatient: "與您的支援團隊安全溝通。",
       pageDescriptionCaregiver: "與您的患者安全溝通。",
       threadsTitle: "對話",
+      typingIndicator: {
+        anonymous: "正在輸入...",
+        namedTemplate: "{name} 正在輸入...",
+      },
       emptyThreads: {
         title: "暫無對話",
         descriptionPatient: "首先邀請一位支援團隊成員加入您的護理圈。",
@@ -2847,6 +2864,8 @@ export const zh_Hant: TranslationDictionaryOverride = {
       },
     },
     secondOpinionPage: {
+      breadcrumb: "第二診療意見",
+      metaTitle: "獨立第二診療意見",
       title: "獨立第二診療意見",
       description:
         "申請一份以 NCCN 指南為依據、坦誠客觀的第二診療意見，協助評估診斷的確定性、找出治療中的缺口，並整理出最適合您情況的下一步計畫。",
@@ -2854,6 +2873,9 @@ export const zh_Hant: TranslationDictionaryOverride = {
       emptyDescription: "請先執行一次指南分析以解鎖第二診療意見功能。",
       section: {
         latestAnalysisTemplate: "最近一次分析 {time}",
+        generatedTemplate: "生成於 {time}",
+        unknownTime: "未知",
+        carePlanLabel: "您的照護計畫",
         currentPlanDescription:
           "我們會自動使用您最新的護理背景資訊——無需選擇指南。",
         latestRecordsTitle: "使用您最新的病歷記錄——無需事先分析。",
@@ -2916,6 +2938,7 @@ export const zh_Hant: TranslationDictionaryOverride = {
         placeholder:
           "例如：依照最近影像檢查結果，我們是否應該考慮改用聯合治療？",
         helper: "此問題會在上述預設臨床問題之外一併處理。",
+        refreshingHelper: "正在更新您的第二診療意見——通常約 2–5 分鐘。",
         submitLabel: "申請第二診療意見",
         submitQueuedLabel: "已加入佇列",
         queuedHelper: "報告準備完成後我們會通知您（通常約 2–5 分鐘）。",
@@ -2928,6 +2951,19 @@ export const zh_Hant: TranslationDictionaryOverride = {
         queuedDescriptionTemplate: "{guideline} 將在幾分鐘內更新結果。",
         errorTitle: "無法將第二診療意見請求加入佇列",
         paymentRequired: "請加值點數以申請第二診療意見。",
+      },
+      statuses: {
+        queued: "已加入佇列",
+        processing: "處理中",
+        completed: "已完成",
+        failed: "失敗",
+        unknown: "未知",
+      },
+      errors: {
+        unknownIntent: "請求無效。",
+        missingGuideline: "缺少指南選擇。",
+        serverConfiguration: "伺服器設定錯誤，請稍後再試。",
+        unexpected: "發生錯誤，請稍後再試。",
       },
       jobs: {
         title: "近期第二診療工作",
@@ -2981,6 +3017,9 @@ export const zh_Hant: TranslationDictionaryOverride = {
       pageTitle: "深度搜尋研究",
       pageDescription:
         "利用 Gemini 與 Google 搜尋的迭代流程，根據您的健康檔案發現最新治療方案、臨床證據和引文。",
+      reportModal: {
+        userQuestionLabel: "使用者問題",
+      },
       newSearch: {
         label: "您想研究什麼主題？",
         title: "開始新搜尋",
@@ -3039,6 +3078,11 @@ export const zh_Hant: TranslationDictionaryOverride = {
       reportViewer: {
         disclaimer:
           "深度搜尋包含 3 個自動研究輪次。結果僅供參考，不構成醫療建議。",
+        helpers: {
+          queued: "深度搜尋已排入佇列，將很快開始…",
+          processing: "正在檢索並分析來源，可能需要幾分鐘…",
+          failed: "搜尋過程中出現問題，請重試。",
+        },
         emptyTitle: "深度搜尋報告",
         emptyDescription: "請選擇一個歷史搜尋以查看結果。",
         emptyHelper: "開始新的深度搜尋以生成帶有內嵌引文的研究報告。",
@@ -3399,6 +3443,12 @@ export const zh_Hant: TranslationDictionaryOverride = {
           signedInAs: "您目前以 {email} 身分登入",
           deleteAccount: "刪除帳戶",
           deleteDescription: "永久刪除您的帳戶。",
+          deleteDialog: {
+            title: "最終確認",
+            descriptionTemplate:
+              "此操作無法復原。為確認，請輸入電子郵件地址 {email}。",
+            placeholderTemplate: "輸入 {email} 以確認",
+          },
         },
         appearance: {
           title: "外觀",
@@ -3414,6 +3464,10 @@ export const zh_Hant: TranslationDictionaryOverride = {
         connections: {
           title: "連結",
           description: "您可以在下方將您的帳戶連結至第三方服務。",
+          status: {
+            connectedOnTemplate: "連線日期：{date}",
+            notConnected: "未連線",
+          },
         },
         notifications: {
           title: "通知",
@@ -3516,14 +3570,26 @@ export const zh_Hant: TranslationDictionaryOverride = {
           cardDescription: "設定接收電子郵件通知的方式與時間。",
           save: "儲存偏好",
           saving: "正在儲存...",
+          unsavedChanges: "你有未儲存的變更",
+          toasts: {
+            saveSuccess: "通知偏好已成功更新。",
+            saveError: "更新偏好失敗。",
+          },
           enableLabel: "啟用電子郵件通知",
           enableDescription: "接收來自 Polaris 的電子郵件通知",
+          enableDescriptionTemplate: "在 {email} 接收電子郵件通知",
           frequencyLabel: "通知頻率",
           frequencyHelp: "選擇您希望收到通知的頻率",
           digestTimeLabel: "摘要時間",
           digestTimeHelp: "您希望在什麼時間收到摘要？",
           categoriesLabel: "通知類別",
           categoriesDescription: "選擇您希望接收的通知類型。",
+          testEmail: {
+            button: "測試郵件",
+            sendingLabel: "傳送中…",
+            successToast: "測試郵件已成功傳送。",
+            errorToast: "傳送測試郵件失敗。",
+          },
           frequencyOptions: {
             instant: "即時",
             daily: "每日",

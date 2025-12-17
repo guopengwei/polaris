@@ -241,11 +241,11 @@ export function TimelineVisualization({
   // Export timeline data
   const exportTimeline = () => {
     const headers = [
-      tTimeline?.csv?.headers?.date ?? "Date",
-      tTimeline?.csv?.headers?.type ?? "Type",
-      tTimeline?.csv?.headers?.title ?? "Title",
-      tTimeline?.csv?.headers?.description ?? "Description",
-      tTimeline?.csv?.headers?.status ?? "Status",
+      tTimeline.csv.headers.date,
+      tTimeline.csv.headers.type,
+      tTimeline.csv.headers.title,
+      tTimeline.csv.headers.description,
+      tTimeline.csv.headers.status,
     ];
     const csvContent = [
       headers,
@@ -274,8 +274,7 @@ export function TimelineVisualization({
       <CardHeader>
         <div className="flex items-center justify-between">
           <CardTitle>
-            {useTranslations().dashboard.timeline?.pageTitle ??
-              "Patient Journey Timeline"}
+            {tTimeline.pageTitle}
           </CardTitle>
           <div className="flex items-center gap-2">
             {showFilters && (
@@ -283,8 +282,7 @@ export function TimelineVisualization({
                 <DropdownMenuTrigger asChild>
                   <Button variant="outline" size="sm" className="gap-2">
                     <FilterIcon className="h-4 w-4" />
-                    {useTranslations().dashboard.timeline?.filters.label ??
-                      "Filter timeline events"}
+                    {tTimeline.filters.label}
                   </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent>
@@ -304,7 +302,7 @@ export function TimelineVisualization({
                         "w-4 h-4 rounded",
                         selectedTypes.includes(type) ? "bg-primary" : "bg-muted"
                       )} />
-                      {tTimeline?.eventTypes?.[type as keyof NonNullable<typeof tTimeline>["eventTypes"]] ??
+                      {tTimeline.eventTypes[type as keyof typeof tTimeline.eventTypes] ??
                         type.charAt(0).toUpperCase() + type.slice(1)}
                     </DropdownMenuItem>
                   ))}
@@ -316,26 +314,26 @@ export function TimelineVisualization({
               <DropdownMenuTrigger asChild>
                 <Button variant="outline" size="sm">
                   {dateRange === "all"
-                    ? tTimeline?.dateRange?.all ?? "All Time"
+                    ? tTimeline.dateRange.all
                     : dateRange === "3m"
-                      ? tTimeline?.dateRange?.last3m ?? "Last 3 Months"
+                      ? tTimeline.dateRange.last3m
                       : dateRange === "6m"
-                        ? tTimeline?.dateRange?.last6m ?? "Last 6 Months"
-                        : tTimeline?.dateRange?.last1y ?? "Last Year"}
+                        ? tTimeline.dateRange.last6m
+                        : tTimeline.dateRange.last1y}
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent>
                 <DropdownMenuItem onClick={() => setDateRange("all")}>
-                  {tTimeline?.dateRange?.all ?? "All Time"}
+                  {tTimeline.dateRange.all}
                 </DropdownMenuItem>
                 <DropdownMenuItem onClick={() => setDateRange("3m")}>
-                  {tTimeline?.dateRange?.last3m ?? "Last 3 Months"}
+                  {tTimeline.dateRange.last3m}
                 </DropdownMenuItem>
                 <DropdownMenuItem onClick={() => setDateRange("6m")}>
-                  {tTimeline?.dateRange?.last6m ?? "Last 6 Months"}
+                  {tTimeline.dateRange.last6m}
                 </DropdownMenuItem>
                 <DropdownMenuItem onClick={() => setDateRange("1y")}>
-                  {tTimeline?.dateRange?.last1y ?? "Last Year"}
+                  {tTimeline.dateRange.last1y}
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
@@ -425,7 +423,7 @@ export function TimelineVisualization({
                           <h3 className="font-semibold truncate">{event.title}</h3>
                           {event.status && (
                             <Badge variant={event.status === "completed" ? "default" : "secondary"}>
-                              {tTimeline?.status?.[event.status] ?? event.status}
+                              {tTimeline.status[event.status] ?? event.status}
                             </Badge>
                           )}
                         </div>
@@ -443,8 +441,8 @@ export function TimelineVisualization({
                           </span>
                           <span>
                             {daysAgo === 0
-                              ? tTimeline?.dateAgo?.today ?? "Today"
-                              : (tTimeline?.dateAgo?.daysAgoTemplate ?? "{count} days ago").replace(
+                              ? tTimeline.dateAgo.today
+                              : tTimeline.dateAgo.daysAgoTemplate.replace(
                                   "{count}",
                                   String(daysAgo),
                                 )}
@@ -468,7 +466,8 @@ export function TimelineVisualization({
 
                           {event.metadata?.severity && (
                             <Badge variant={event.metadata.severity === "high" ? "destructive" : "secondary"} className="text-xs">
-                              {tTimeline?.severity?.[event.metadata.severity] ?? event.metadata.severity}
+                              {tTimeline.severity[event.metadata.severity] ??
+                                event.metadata.severity}
                             </Badge>
                           )}
                         </div>
@@ -521,7 +520,7 @@ export function CompactTimeline({ events, maxItems = 5, className }: CompactTime
 
       {events.length > maxItems && (
         <p className="text-xs text-muted-foreground text-center pt-2">
-          {(tTimeline?.moreEventsTemplate ?? "+{count} more events").replace(
+          {tTimeline.moreEventsTemplate.replace(
             "{count}",
             String(events.length - maxItems),
           )}

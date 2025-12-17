@@ -11,6 +11,7 @@ export const es: TranslationDictionaryOverride = {
       getStarted: "Comenzar gratis",
       startFreeToday: "Empieza gratis hoy",
       seeHowItWorks: "Descubre cómo funciona",
+      signOut: "Cerrar sesión",
       save: "Guardar",
       cancel: "Cancelar",
       delete: "Eliminar",
@@ -81,6 +82,7 @@ export const es: TranslationDictionaryOverride = {
       loading: "Cargando…",
       saving: "Guardando…",
       deleting: "Eliminando…",
+      signingOut: "Cerrando sesión…",
       processing: "Procesando…",
       reprocessing: "Reprocesando…",
       updating: "Actualizando…",
@@ -220,6 +222,7 @@ export const es: TranslationDictionaryOverride = {
         thinking: "Pensando...",
         thoughtShort: "Pensó durante unos segundos",
         thoughtDuration: "Pensó durante {seconds} segundos",
+        usedSourcesTemplate: "Se usaron {count} fuentes",
         send: "Enviar mensaje",
         previousBranch: "Rama anterior",
         nextBranch: "Siguiente rama",
@@ -1833,6 +1836,11 @@ export const es: TranslationDictionaryOverride = {
           uploadFailed:
             "Error al subir el archivo. Por favor, inténtalo de nuevo.",
           unreachable: "No se pudo conectar con el servidor.",
+          duplicate: {
+            alreadyUploadedToast: "Este archivo ya se subió.",
+            alreadyUploadedInline: "Ya subido.",
+            viewDocument: "Ver documento",
+          },
         },
       },
       detail: {
@@ -2019,6 +2027,7 @@ export const es: TranslationDictionaryOverride = {
           uploaded: "Fecha de subida",
           queueStatus: "Estado en cola",
           summary: "Resumen",
+          viewSummaryAriaTemplate: "Ver resumen de {title}",
           aiStatus: "Estado de la IA",
           queueStatusNoJobs: "Sin tareas pendientes",
           queueStatusWaitingTemplate: "Esperando análisis desde {time}",
@@ -2047,6 +2056,10 @@ export const es: TranslationDictionaryOverride = {
           confirmDelete: "Eliminar",
           confirmDeleting: "Eliminando…",
           toastDeleted: "Documento eliminado.",
+        },
+        actions: {
+          loadMore: "Cargar más documentos",
+          loadingMore: "Cargando…",
         },
       },
     },
@@ -2116,6 +2129,10 @@ export const es: TranslationDictionaryOverride = {
         "Comunícate de forma segura con tu equipo de apoyo.",
       pageDescriptionCaregiver: "Comunícate de forma segura con tus pacientes.",
       threadsTitle: "Conversaciones",
+      typingIndicator: {
+        anonymous: "Escribiendo...",
+        namedTemplate: "{name} está escribiendo...",
+      },
       emptyThreads: {
         title: "Aún no hay conversaciones",
         descriptionPatient:
@@ -2712,6 +2729,9 @@ export const es: TranslationDictionaryOverride = {
       pageTitle: "Investigación con Búsqueda Profunda",
       pageDescription:
         "Utiliza la potencia combinada de Gemini y la Búsqueda de Google para descubrir nuevas opciones de tratamiento, evidencia clínica relevante y citas adaptadas específicamente a tu perfil.",
+      reportModal: {
+        userQuestionLabel: "Pregunta del usuario",
+      },
       newSearch: {
         label: "¿Qué te gustaría investigar hoy?",
         title: "Iniciar nueva búsqueda",
@@ -2776,6 +2796,12 @@ export const es: TranslationDictionaryOverride = {
       reportViewer: {
         disclaimer:
           "Esta investigación se genera automáticamente en tres fases. Recuerda que los resultados son informativos y no sustituyen el consejo de tu médico.",
+        helpers: {
+          queued: "Tu Búsqueda Profunda está en cola y comenzará pronto...",
+          processing:
+            "Investigando y analizando fuentes. Esto puede tardar unos minutos...",
+          failed: "Algo salió mal durante la búsqueda. Inténtalo de nuevo.",
+        },
         emptyTitle: "Informe de Búsqueda Profunda",
         emptyDescription:
           "Selecciona una búsqueda anterior para ver los detalles.",
@@ -3311,6 +3337,8 @@ export const es: TranslationDictionaryOverride = {
       },
     },
     secondOpinionPage: {
+      breadcrumb: "Segunda opinión",
+      metaTitle: "Segunda Opinión Independiente",
       title: "Segunda Opinión Independiente",
       description:
         "Solicita una revisión objetiva basada en NCCN. Analizaremos la certeza de tu diagnóstico, identificaremos posibles brechas en el tratamiento y te propondremos los siguientes pasos específicos para tu caso.",
@@ -3319,6 +3347,9 @@ export const es: TranslationDictionaryOverride = {
         "Para poder generar una segunda opinión, primero debes ejecutar un análisis de guías clínicas.",
       section: {
         latestAnalysisTemplate: "Último análisis: {time}",
+        generatedTemplate: "Generado {time}",
+        unknownTime: "desconocido",
+        carePlanLabel: "Tu plan de atención",
         currentPlanDescription:
           "Usamos automáticamente tu contexto médico más reciente; no es necesario seleccionar una guía.",
         latestRecordsTitle:
@@ -3391,6 +3422,8 @@ export const es: TranslationDictionaryOverride = {
           "Ej: ¿Deberíamos considerar cambiar a una terapia combinada dados los resultados recientes de la imagen?",
         helper:
           "Esta pregunta se responderá además del análisis clínico estándar.",
+        refreshingHelper:
+          "Actualizando tu segunda opinión—normalmente 2–5 minutos.",
         submitLabel: "Solicitar Segunda Opinión",
         submitQueuedLabel: "En cola",
         queuedHelper:
@@ -3407,6 +3440,20 @@ export const es: TranslationDictionaryOverride = {
         errorTitle: "Error al solicitar",
         paymentRequired:
           "Necesitas créditos para solicitar una segunda opinión.",
+      },
+      statuses: {
+        queued: "En cola",
+        processing: "Procesando",
+        completed: "Completado",
+        failed: "Fallido",
+        unknown: "Desconocido",
+      },
+      errors: {
+        unknownIntent: "Solicitud inválida.",
+        missingGuideline: "Falta seleccionar una guía.",
+        serverConfiguration:
+          "Error de configuración del servidor. Inténtalo de nuevo.",
+        unexpected: "Algo salió mal. Inténtalo de nuevo.",
       },
       jobs: {
         title: "Solicitudes recientes",
@@ -3786,6 +3833,12 @@ export const es: TranslationDictionaryOverride = {
           deleteAccount: "Eliminar cuenta",
           deleteDescription:
             "Esta acción borrará permanentemente tu cuenta y todos tus datos.",
+          deleteDialog: {
+            title: "Confirmación final",
+            descriptionTemplate:
+              "Esta acción no se puede deshacer. Para confirmar, introduce la dirección de correo {email}.",
+            placeholderTemplate: "Escribe {email} para confirmar",
+          },
         },
         appearance: {
           title: "Apariencia",
@@ -3803,6 +3856,10 @@ export const es: TranslationDictionaryOverride = {
           title: "Conexiones",
           description:
             "Gestiona las cuentas de terceros (como Google o GitHub) vinculadas a tu perfil.",
+          status: {
+            connectedOnTemplate: "Conectado el {date}",
+            notConnected: "No conectado",
+          },
         },
         notifications: {
           title: "Notificaciones",
@@ -3916,15 +3973,29 @@ export const es: TranslationDictionaryOverride = {
           cardDescription: "Ajusta tus suscripciones y frecuencias.",
           save: "Guardar cambios",
           saving: "Guardando...",
+          unsavedChanges: "Tienes cambios sin guardar",
+          toasts: {
+            saveSuccess:
+              "Preferencias de notificaciones actualizadas correctamente.",
+            saveError: "No se pudieron actualizar las preferencias.",
+          },
           enableLabel: "Recibir correos",
           enableDescription:
             "Permitir que Polaris me envíe notificaciones por correo.",
+          enableDescriptionTemplate:
+            "Recibe notificaciones por correo en {email}",
           frequencyLabel: "Frecuencia",
           frequencyHelp: "¿Con qué frecuencia deseas recibir actualizaciones?",
           digestTimeLabel: "Hora del resumen",
           digestTimeHelp: "¿A qué hora prefieres recibir tu resumen?",
           categoriesLabel: "Categorías",
           categoriesDescription: "Selecciona los temas que te interesan.",
+          testEmail: {
+            button: "Correo de prueba",
+            sendingLabel: "Enviando…",
+            successToast: "Correo de prueba enviado correctamente.",
+            errorToast: "No se pudo enviar el correo de prueba.",
+          },
           frequencyOptions: {
             instant: "Inmediata",
             daily: "Diaria",

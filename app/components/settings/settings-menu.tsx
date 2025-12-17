@@ -20,40 +20,40 @@ interface MenuItem {
 }
 
 function useMenuItems(): MenuItem[] {
-  const t = useTranslations().dashboard.settings?.menu;
+  const t = useTranslations().dashboard.settings.menu;
   return [
     {
-      title: t?.account ?? "Account",
+      title: t.account,
       url: href("/settings/account"),
       icon: UserIcon,
     },
     {
-      title: t?.appearance ?? "Appearance",
+      title: t.appearance,
       url: href("/settings/appearance"),
       icon: SunMoonIcon,
     },
     {
-      title: t?.language ?? "Language",
+      title: t.language,
       url: href("/settings/language"),
       icon: GlobeIcon,
     },
     {
-      title: t?.connections ?? "Connections",
+      title: t.connections,
       url: href("/settings/connections"),
       icon: Link2Icon,
     },
     {
-      title: t?.notifications ?? "Notifications",
+      title: t.notifications,
       url: href("/settings/notifications"),
       icon: BellIcon,
     },
     {
-      title: t?.sessions ?? "Sessions",
+      title: t.sessions,
       url: href("/settings/sessions"),
       icon: HardDriveIcon,
     },
     {
-      title: t?.password ?? "Password",
+      title: t.password,
       url: href("/settings/password"),
       icon: KeyIcon,
     },

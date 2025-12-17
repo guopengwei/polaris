@@ -10,6 +10,7 @@ export const en = {
       getStarted: "Get Started Free",
       startFreeToday: "Start Free Today",
       seeHowItWorks: "See How It Works",
+      signOut: "Sign out",
       save: "Save",
       cancel: "Cancel",
       delete: "Delete",
@@ -81,6 +82,7 @@ export const en = {
       loadingIndicator: "Loading...",
       saving: "Saving…",
       deleting: "Deleting…",
+      signingOut: "Signing out…",
       processing: "Processing…",
       reprocessing: "Reprocessing…",
       updating: "Updating…",
@@ -218,6 +220,7 @@ export const en = {
         thinking: "Thinking...",
         thoughtShort: "Thought for a few seconds",
         thoughtDuration: "Thought for {seconds} seconds",
+        usedSourcesTemplate: "Used {count} sources",
         send: "Send message",
         previousBranch: "Previous branch",
         nextBranch: "Next branch",
@@ -2032,6 +2035,11 @@ export const en = {
           unexpectedResponse: "Unexpected server response.",
           uploadFailed: "Upload failed. Please try again.",
           unreachable: "Could not reach the server.",
+          duplicate: {
+            alreadyUploadedToast: "This file was already uploaded.",
+            alreadyUploadedInline: "Already uploaded.",
+            viewDocument: "View document",
+          },
         },
       },
       detail: {
@@ -2214,6 +2222,7 @@ export const en = {
           uploaded: "Uploaded",
           queueStatus: "Queue Status",
           summary: "Summary",
+          viewSummaryAriaTemplate: "View summary for {title}",
           aiStatus: "AI Status",
           queueStatusNoJobs: "No pending jobs",
           queueStatusWaitingTemplate: "Waiting for analysis {time}",
@@ -2242,6 +2251,10 @@ export const en = {
           confirmDelete: "Delete",
           confirmDeleting: "Deleting…",
           toastDeleted: "Document deleted.",
+        },
+        actions: {
+          loadMore: "Load more documents",
+          loadingMore: "Loading…",
         },
       },
     },
@@ -2308,6 +2321,10 @@ export const en = {
       pageDescriptionPatient: "Communicate securely with your support team.",
       pageDescriptionCaregiver: "Communicate securely with your patients.",
       threadsTitle: "Conversations",
+      typingIndicator: {
+        anonymous: "Typing...",
+        namedTemplate: "{name} is typing...",
+      },
       emptyThreads: {
         title: "No conversations yet",
         descriptionPatient:
@@ -2898,6 +2915,9 @@ export const en = {
       pageTitle: "Deep Search Research",
       pageDescription:
         "Run an iterative Gemini + Google Search workflow to surface fresh treatment options, clinical evidence, and citations tuned to your profile.",
+      reportModal: {
+        userQuestionLabel: "User question",
+      },
       newSearch: {
         label: "What should we research?",
         title: "Start a new search",
@@ -2958,6 +2978,12 @@ export const en = {
       reportViewer: {
         disclaimer:
           "Deep Search currently runs three automated research rounds. Results are not a substitute for medical advice.",
+        helpers: {
+          queued: "Your deep search is queued and will start shortly...",
+          processing:
+            "Researching and analyzing sources. This may take a few minutes...",
+          failed: "Something went wrong during the search. Please try again.",
+        },
         emptyTitle: "Deep Search report",
         emptyDescription: "Select a previous search to review results.",
         emptyHelper:
@@ -3482,6 +3508,8 @@ export const en = {
       },
     },
     secondOpinionPage: {
+      breadcrumb: "Second Opinion",
+      metaTitle: "Independent Second Opinion",
       title: "Independent Second Opinion",
       description:
         "Request a candid, NCCN-informed second opinion that reviews diagnostic certainty, uncovers treatment gaps, and outlines precise next steps tailored to your case.",
@@ -3490,6 +3518,9 @@ export const en = {
         "Run a guideline analysis first to unlock second opinions.",
       section: {
         latestAnalysisTemplate: "Latest analysis {time}",
+        generatedTemplate: "Generated {time}",
+        unknownTime: "unknown",
+        carePlanLabel: "Your care plan",
         currentPlanDescription:
           "We automatically use your latest care context—no guideline selection needed.",
         latestRecordsTitle:
@@ -3851,6 +3882,8 @@ export const en = {
           "e.g. Should we consider switching to combination therapy given the recent scan results?",
         helper:
           "This will be addressed in addition to the default clinical questions above.",
+        refreshingHelper:
+          "Refreshing your second opinion—typically 2–5 minutes.",
         submitLabel: "Request Second Opinion",
         submitQueuedLabel: "Queued",
         queuedHelper:
@@ -3864,6 +3897,19 @@ export const en = {
         queuedDescriptionTemplate: "{guideline} will refresh in a few minutes.",
         errorTitle: "Unable to queue second opinion",
         paymentRequired: "Add credits to request a second opinion.",
+      },
+      statuses: {
+        queued: "Queued",
+        processing: "Processing",
+        completed: "Completed",
+        failed: "Failed",
+        unknown: "Unknown",
+      },
+      errors: {
+        unknownIntent: "Invalid request.",
+        missingGuideline: "Missing guideline selection.",
+        serverConfiguration: "Server configuration error. Please try again.",
+        unexpected: "Something went wrong. Please try again.",
       },
       jobs: {
         title: "Recent Second Opinion Jobs",
@@ -4233,6 +4279,12 @@ export const en = {
           signedInAs: "You are signed in as {email}",
           deleteAccount: "Delete account",
           deleteDescription: "Permanently delete your account.",
+          deleteDialog: {
+            title: "Final confirmation",
+            descriptionTemplate:
+              "This action cannot be undone. To confirm, please enter the email address {email}.",
+            placeholderTemplate: "Type {email} to confirm",
+          },
           errors: {
             invalidFormData: "Invalid form data.",
             adminAccountCannotDelete: "Admin account cannot be deleted.",
@@ -4261,6 +4313,10 @@ export const en = {
           title: "Connections",
           description:
             "You can connect your account to third-party services below.",
+          status: {
+            connectedOnTemplate: "Connected on {date}",
+            notConnected: "Not connected",
+          },
         },
         notifications: {
           title: "Notifications",
@@ -4371,8 +4427,14 @@ export const en = {
             "Configure how and when you receive email notifications.",
           save: "Save Preferences",
           saving: "Saving...",
+          unsavedChanges: "You have unsaved changes",
+          toasts: {
+            saveSuccess: "Notification preferences updated successfully.",
+            saveError: "Failed to update preferences.",
+          },
           enableLabel: "Enable Email Notifications",
           enableDescription: "Receive email notifications from Polaris",
+          enableDescriptionTemplate: "Receive email notifications at {email}",
           frequencyLabel: "Notification Frequency",
           frequencyHelp: "Choose how often you want to receive notifications",
           digestTimeLabel: "Digest Time",
@@ -4380,6 +4442,12 @@ export const en = {
           categoriesLabel: "Notification Categories",
           categoriesDescription:
             "Choose which types of notifications you want to receive.",
+          testEmail: {
+            button: "Test Email",
+            sendingLabel: "Sending...",
+            successToast: "Test email sent successfully.",
+            errorToast: "Failed to send test email.",
+          },
           frequencyOptions: {
             instant: "Immediate",
             daily: "Daily",

@@ -79,20 +79,15 @@ export function DocumentUploadPanel({
 
   const startUpload = useCallback(
     (file: File) => {
-      const messages = tu?.messages;
+      const messages = tu.messages;
 
       if (!isFileAllowed(file)) {
-        const template =
-          messages?.invalidTypeTemplate ??
-          "{file} is not an accepted file type.";
-        toast.error(template.replace("{file}", file.name));
+        toast.error(messages.invalidTypeTemplate.replace("{file}", file.name));
         return;
       }
       if (file.size > MAX_FILE_SIZE_MB * 1024 * 1024) {
-        const template =
-          messages?.tooLargeTemplate ?? "{file} exceeds the {size}MB limit.";
         toast.error(
-          template
+          messages.tooLargeTemplate
             .replace("{file}", file.name)
             .replace("{size}", String(MAX_FILE_SIZE_MB)),
         );
@@ -138,9 +133,9 @@ export function DocumentUploadPanel({
           if (response?.warnings?.length) {
             toast.warning(`${file.name}: ${response.warnings[0]}`);
           } else {
-            const template =
-              messages?.successTemplate ?? "{file} uploaded successfully.";
-            toast.success(template.replace("{file}", file.name));
+            toast.success(
+              messages.successTemplate.replace("{file}", file.name),
+            );
           }
           onUploadComplete?.();
           scheduleRemoval(id);
@@ -149,7 +144,7 @@ export function DocumentUploadPanel({
 
         // Handle duplicate (409) specially
         if (xhr.status === 409) {
-          const duplicateMessage = "This file was already uploaded.";
+          const duplicateMessage = messages.duplicate.alreadyUploadedToast;
           setUploads((prev) => {
             const newEntry: UploadEntry = {
               id,
@@ -171,10 +166,8 @@ export function DocumentUploadPanel({
         const traceSuffix = response?.traceId
           ? ` (trace ${response.traceId})`
           : "";
-        const fallbackUnexpected =
-          messages?.unexpectedResponse ?? "Unexpected server response.";
-        const fallbackFailed =
-          messages?.uploadFailed ?? "Upload failed. Please try again.";
+        const fallbackUnexpected = messages.unexpectedResponse;
+        const fallbackFailed = messages.uploadFailed;
         const message =
           response?.message ||
           (parseError ? fallbackUnexpected : null) ||
@@ -217,10 +210,9 @@ export function DocumentUploadPanel({
         mutateUpload(id, (entry) => ({
           ...entry,
           status: "error",
-          error: messages?.unreachable ?? "Could not reach the server.",
+          error: messages.unreachable,
         }));
-        const fallbackFailed =
-          messages?.uploadFailed ?? "Upload failed. Please try again.";
+        const fallbackFailed = messages.uploadFailed;
         toast.error(`${file.name}: ${fallbackFailed}`);
         scheduleRemoval(id, 6000);
       });
@@ -232,7 +224,7 @@ export function DocumentUploadPanel({
       xhr.open("POST", "/api/documents");
       xhr.send(formData);
     },
-    [mutateUpload, onUploadComplete, scheduleRemoval, tu?.messages],
+    [mutateUpload, onUploadComplete, scheduleRemoval, tu.messages],
   );
 
   const queueFiles = useCallback(
@@ -303,16 +295,13 @@ export function DocumentUploadPanel({
         />
         <UploadCloud className="mx-auto mb-4 size-10 text-muted-foreground" />
         <p className="text-muted-foreground text-sm">
-          {tu?.dragDrop ?? "Drag and drop documents here, or "}{" "}
+          {tu.dragDrop}{" "}
           <span className="font-semibold text-primary underline-offset-2 hover:underline">
-            {tu?.browse ?? "browse files"}
+            {tu.browse}
           </span>
         </p>
         <p className="mt-2 text-muted-foreground text-xs">
-          {(
-            tu?.acceptsTemplate ??
-            "Accepts PDF, JPEG, PNG · up to {size}MB each"
-          ).replace("{size}", String(MAX_FILE_SIZE_MB))}
+          {tu.acceptsTemplate.replace("{size}", String(MAX_FILE_SIZE_MB))}
         </p>
       </button>
 
@@ -320,24 +309,18 @@ export function DocumentUploadPanel({
         <div className="flex items-start gap-3 rounded-lg border border-border/50 bg-background p-3">
           <FileText className="mt-1 size-5 text-primary" />
           <div>
-            <p className="font-semibold">
-              {tu?.features?.triage.title ?? "Smart triage"}
-            </p>
+            <p className="font-semibold">{tu.features.triage.title}</p>
             <p className="text-muted-foreground">
-              {tu?.features?.triage.description ??
-                "Documents are queued for AI extraction immediately after upload."}
+              {tu.features.triage.description}
             </p>
           </div>
         </div>
         <div className="flex items-start gap-3 rounded-lg border border-border/50 bg-background p-3">
           <ShieldCheck className="mt-1 size-5 text-emerald-500" />
           <div>
-            <p className="font-semibold">
-              {tu?.features?.storage.title ?? "Secure storage"}
-            </p>
+            <p className="font-semibold">{tu.features.storage.title}</p>
             <p className="text-muted-foreground">
-              {tu?.features?.storage.description ??
-                "Files are encrypted at rest and never leave your Cloudflare region."}
+              {tu.features.storage.description}
             </p>
           </div>
         </div>
@@ -355,6 +338,7 @@ export function DocumentUploadPanel({
 }
 
 function UploadRow({ entry }: { entry: UploadEntry }) {
+  const t = useTranslations().dashboard.documents.upload.messages.duplicate;
   const statusIcon = {
     uploading: <Loader2 className="size-4 animate-spin text-primary" />,
     pending: <Loader2 className="size-4 animate-spin text-primary" />,
@@ -391,13 +375,13 @@ function UploadRow({ entry }: { entry: UploadEntry }) {
       {entry.status === "duplicate" ? (
         <p className="flex items-center gap-2 text-amber-600 text-xs">
           <AlertTriangle className="size-3" />
-          Already uploaded.{" "}
+          {t.alreadyUploadedInline}{" "}
           {entry.existingDocumentId ? (
             <a
               href={`/dashboard/documents/${entry.existingDocumentId}`}
               className="underline hover:no-underline"
             >
-              View document
+              {t.viewDocument}
             </a>
           ) : null}
         </p>

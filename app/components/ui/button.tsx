@@ -90,15 +90,15 @@ function Button({
       {...props}
     >
       {loading && (
-        <>
-          <Loader2 className="animate-spin" aria-hidden="true" />
-          <span className="sr-only">
-            {common.status.loadingIndicator ?? "Loading..."}
-          </span>
-        </>
-      )}
-      {children}
-    </Comp>
+          <>
+            <Loader2 className="animate-spin" aria-hidden="true" />
+            <span className="sr-only">
+              {common.status.loadingIndicator}
+            </span>
+          </>
+        )}
+        {children}
+      </Comp>
   );
 }
 

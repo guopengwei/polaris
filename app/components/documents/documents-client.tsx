@@ -42,7 +42,6 @@ const STATUS_KEYS = [
 ] as const;
 
 type StatusKey = (typeof STATUS_KEYS)[number];
-type TranslatableStatusKey = Exclude<StatusKey, "manual_review">;
 const TRACKED_STATUSES = [
   "pending",
   "processing",
@@ -133,12 +132,9 @@ export function DocumentsClient({
   if (documentsError) {
     return (
       <div className="py-12 text-center">
-        <p className="mb-4 text-red-500">
-          {listStrings?.error?.title ??
-            "There was an issue loading your documents."}
-        </p>
+        <p className="mb-4 text-red-500">{listStrings.error.title}</p>
         <Button onClick={() => refetchDocuments()} variant="outline">
-          {listStrings?.error?.retryLabel ?? "Try Again"}
+          {listStrings.error.retryLabel}
         </Button>
       </div>
     );
@@ -178,15 +174,6 @@ function DocumentStatusFilters({
   statusSummary?: DocumentStatusSummary;
 }) {
   const listStrings = useTranslations().dashboard.documents.list;
-  const fallbackLabels: Record<StatusKey, string> = {
-    all: "All",
-    pending: "Pending",
-    processing: "Processing",
-    manual_review: "Manual review",
-    ready: "Ready",
-    failed: "Failed",
-    archived: "Archived",
-  };
 
   if (!statusSummary)
     return <div className="h-12 animate-pulse rounded bg-muted" />;
@@ -202,16 +189,8 @@ function DocumentStatusFilters({
             );
 
         const isActive = currentStatus === statusKey;
-        const localizedLabel =
-          statusKey === "manual_review"
-            ? undefined
-            : listStrings?.filters?.[statusKey as TranslatableStatusKey];
         const label =
-          localizedLabel ??
-          fallbackLabels[statusKey] ??
-          (isDocumentStatus(statusKey)
-            ? getDocumentStatusLabel(statusKey)
-            : statusKey);
+          listStrings.filters[statusKey as keyof typeof listStrings.filters];
 
         return (
           <Button
@@ -258,14 +237,12 @@ function DocumentsTable({
     () => [
       {
         key: "title",
-        header: listStrings?.table?.document ?? "Document",
+        header: listStrings.table.document,
         width: "1fr",
         minWidth: "200px",
         render: (_value, doc) => {
-          const untitled =
-            listStrings?.table?.documentUntitled ?? "Untitled document";
-          const unknownType =
-            listStrings?.table?.documentUnknownType ?? "Unknown type";
+          const untitled = listStrings.table.documentUntitled;
+          const unknownType = listStrings.table.documentUnknownType;
 
           const title = doc.title || doc.documentType || untitled;
           const type = doc.documentType ?? unknownType;
@@ -287,7 +264,7 @@ function DocumentsTable({
       },
       {
         key: "status",
-        header: listStrings?.table?.status ?? "Status",
+        header: listStrings.table.status,
         width: "120px",
         render: (_value, doc) => {
           return (
@@ -299,13 +276,13 @@ function DocumentsTable({
       },
       {
         key: "priority",
-        header: listStrings?.table?.priority ?? "Priority",
+        header: listStrings.table.priority,
         width: "100px",
         render: (value) => <span className="text-xs capitalize">{value}</span>,
       },
       {
         key: "uploadedAt",
-        header: listStrings?.table?.uploaded ?? "Uploaded",
+        header: listStrings.table.uploaded,
         width: "120px",
         render: (value) => (
           <span className="text-muted-foreground text-xs">
@@ -317,37 +294,45 @@ function DocumentsTable({
       },
       {
         key: "insight",
-        header: listStrings?.table?.summary ?? "Summary",
+        header: listStrings.table.summary,
         width: "2fr",
         minWidth: "200px",
-        render: (_value, doc) => (
-          <span className="block w-full text-xs">
-            {doc.insight?.summary ? (
-              <HoverCard>
-                <HoverCardTrigger asChild>
-                  <button
-                    type="button"
-                    className="w-full cursor-help text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
-                    aria-label={`View summary for ${doc.title ?? "document"}`}
-                  >
-                    <Streamdown className="line-clamp-2 text-foreground text-xs [&>*:first-child]:mt-0 [&>*:last-child]:mb-0">
-                      {doc.insight.summary}
-                    </Streamdown>
-                  </button>
-                </HoverCardTrigger>
-                <HoverCardContent className="w-80 sm:w-96">
-                  <div className="prose dark:prose-invert max-h-80 overflow-y-auto text-xs">
-                    <Streamdown>{doc.insight.summary}</Streamdown>
-                  </div>
-                </HoverCardContent>
-              </HoverCard>
-            ) : (
-              <span className="text-muted-foreground">
-                {listStrings?.table?.summaryAwaiting ?? "Awaiting AI insight"}
-              </span>
-            )}
-          </span>
-        ),
+        render: (_value, doc) => {
+          const title =
+            doc.title || doc.documentType || listStrings.table.documentUntitled;
+          const ariaLabel = listStrings.table.viewSummaryAriaTemplate.replace(
+            "{title}",
+            title,
+          );
+          return (
+            <span className="block w-full text-xs">
+              {doc.insight?.summary ? (
+                <HoverCard>
+                  <HoverCardTrigger asChild>
+                    <button
+                      type="button"
+                      className="w-full cursor-help text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+                      aria-label={ariaLabel}
+                    >
+                      <Streamdown className="line-clamp-2 text-foreground text-xs [&>*:first-child]:mt-0 [&>*:last-child]:mb-0">
+                        {doc.insight.summary}
+                      </Streamdown>
+                    </button>
+                  </HoverCardTrigger>
+                  <HoverCardContent className="w-80 sm:w-96">
+                    <div className="prose dark:prose-invert max-h-80 overflow-y-auto text-xs">
+                      <Streamdown>{doc.insight.summary}</Streamdown>
+                    </div>
+                  </HoverCardContent>
+                </HoverCard>
+              ) : (
+                <span className="text-muted-foreground">
+                  {listStrings.table.summaryAwaiting}
+                </span>
+              )}
+            </span>
+          );
+        },
       },
       {
         key: "actions" as keyof PatientDocumentSummary,
@@ -368,10 +353,7 @@ function DocumentsTable({
 
   const emptyState = (
     <div className="flex flex-col items-center justify-center gap-2 py-12 text-muted-foreground text-sm">
-      <p>
-        {listStrings?.empty?.message ??
-          "No documents match your current filter. Try selecting another status."}
-      </p>
+      <p>{listStrings.empty.message}</p>
     </div>
   );
 
@@ -381,10 +363,8 @@ function DocumentsTable({
 
   // Mobile card renderer for virtual view
   const renderMobileCard = (doc: PatientDocumentSummary) => {
-    const untitled =
-      listStrings?.table?.documentUntitled ?? "Untitled document";
-    const unknownType =
-      listStrings?.table?.documentUnknownType ?? "Unknown type";
+    const untitled = listStrings.table.documentUntitled;
+    const unknownType = listStrings.table.documentUnknownType;
 
     const title = doc.title || doc.documentType || untitled;
     const type = doc.documentType ?? unknownType;
@@ -404,35 +384,35 @@ function DocumentsTable({
         </div>
 
         <CardField
-          label={listStrings?.table?.priority ?? "Priority"}
+          label={listStrings.table.priority}
           value={<span className="capitalize">{doc.priority}</span>}
         />
         <CardField
-          label={listStrings?.table?.uploaded ?? "Uploaded"}
+          label={listStrings.table.uploaded}
           value={formatDistanceToNowStrict(parseISO(doc.uploadedAt), {
             addSuffix: true,
           })}
         />
         {doc.latestJob && (
           <CardField
-            label={listStrings?.table?.aiStatus ?? "AI Status"}
+            label={listStrings.table.aiStatus}
             value={
               <div className="text-right">
                 <div className="font-medium">{doc.latestJob.status}</div>
                 <div className="text-muted-foreground text-xs">
                   {(() => {
                     const notAvailable =
-                      listStrings?.table?.queueStatusNotAvailable ?? "n/a";
+                      listStrings.table.queueStatusNotAvailable;
                     const queueText = doc.latestJob?.queuedAt
                       ? formatDistanceToNowStrict(
                           parseISO(doc.latestJob.queuedAt),
                           { addSuffix: true },
                         )
                       : notAvailable;
-                    const waitingTemplate =
-                      listStrings?.table?.queueStatusWaitingTemplate ??
-                      "Waiting for analysis {time}";
-                    return waitingTemplate.replace("{time}", queueText);
+                    return listStrings.table.queueStatusWaitingTemplate.replace(
+                      "{time}",
+                      queueText,
+                    );
                   })()}
                 </div>
               </div>
@@ -442,7 +422,7 @@ function DocumentsTable({
         {doc.insight?.summary && (
           <div className="mt-3 border-t pt-3">
             <p className="mb-1 text-muted-foreground text-xs">
-              {listStrings?.table?.aiInsight ?? "AI Insight"}
+              {listStrings.table.aiInsight}
             </p>
             <Streamdown className="prose prose-sm line-clamp-3 max-w-none text-foreground text-sm [&>*:first-child]:mt-0 [&>*:last-child]:mb-0">
               {doc.insight.summary}
@@ -457,7 +437,7 @@ function DocumentsTable({
               })}
             >
               <span className="flex items-center">
-                {listStrings?.table?.mobileViewDetails ?? "View Details"}
+                {listStrings.table.mobileViewDetails}
                 <ArrowUpRightIcon className="ml-2 size-4" />
               </span>
             </Link>
@@ -468,7 +448,7 @@ function DocumentsTable({
               target="_blank"
               rel="noreferrer"
             >
-              {listStrings?.table?.mobileDownload ?? "Download"}
+              {listStrings.table.mobileDownload}
             </a>
           </Button>
         </div>
@@ -489,15 +469,10 @@ function DocumentsTable({
           loading={isLoading}
         />
         <p className="mt-4 text-center text-muted-foreground text-xs">
-          {(() => {
-            const template = listStrings?.table?.mobileShowingTemplate;
-            if (template) {
-              return template.replace("{count}", String(documents.length));
-            }
-            return `Showing ${documents.length} document${
-              documents.length === 1 ? "" : "s"
-            }`;
-          })()}
+          {listStrings.table.mobileShowingTemplate.replace(
+            "{count}",
+            String(documents.length),
+          )}
         </p>
       </div>
 
@@ -512,15 +487,10 @@ function DocumentsTable({
           loading={isLoading}
         />
         <p className="mt-4 text-center text-muted-foreground text-xs">
-          {(() => {
-            const template = listStrings?.table?.mobileShowingTemplate;
-            if (template) {
-              return template.replace("{count}", String(documents.length));
-            }
-            return `Showing ${documents.length} document${
-              documents.length === 1 ? "" : "s"
-            }`;
-          })()}
+          {listStrings.table.mobileShowingTemplate.replace(
+            "{count}",
+            String(documents.length),
+          )}
         </p>
       </div>
 
@@ -532,7 +502,9 @@ function DocumentsTable({
             onClick={onLoadMore}
             disabled={isLoadingMore}
           >
-            {isLoadingMore ? "Loading…" : "Load more documents"}
+            {isLoadingMore
+              ? listStrings.actions.loadingMore
+              : listStrings.actions.loadMore}
           </Button>
         </div>
       ) : null}

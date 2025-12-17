@@ -1,3 +1,4 @@
+import { useTranslations } from "~/lib/i18n/context";
 import { cn } from "~/lib/utils";
 
 interface TypingIndicatorProps {
@@ -6,6 +7,7 @@ interface TypingIndicatorProps {
 }
 
 export function TypingIndicator({ name, className }: TypingIndicatorProps) {
+  const t = useTranslations().dashboard.messages.typingIndicator;
   return (
     <div
       className={cn(
@@ -29,7 +31,9 @@ export function TypingIndicator({ name, className }: TypingIndicatorProps) {
           style={{ animationDelay: "300ms" }}
         />
       </div>
-      <span>{name ? `${name} is typing...` : "Typing..."}</span>
+      <span>
+        {name ? t.namedTemplate.replace("{name}", name) : t.anonymous}
+      </span>
     </div>
   );
 }

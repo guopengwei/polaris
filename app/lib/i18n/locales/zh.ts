@@ -11,6 +11,7 @@ export const zh: TranslationDictionaryOverride = {
       getStarted: "免费开启",
       startFreeToday: "立即免费开始",
       seeHowItWorks: "了解运作方式",
+      signOut: "退出登录",
       save: "保存",
       cancel: "取消",
       delete: "删除",
@@ -72,6 +73,7 @@ export const zh: TranslationDictionaryOverride = {
       loading: "加载中…",
       saving: "保存中…",
       deleting: "删除中…",
+      signingOut: "正在退出…",
       processing: "处理中…",
       reprocessing: "重新处理中…",
       updating: "更新中…",
@@ -185,6 +187,7 @@ export const zh: TranslationDictionaryOverride = {
         thinking: "思考中...",
         thoughtShort: "思考了几秒",
         thoughtDuration: "思考了 {seconds} 秒",
+        usedSourcesTemplate: "使用了 {count} 个来源",
         send: "发送消息",
       },
     },
@@ -1692,6 +1695,11 @@ export const zh: TranslationDictionaryOverride = {
           unexpectedResponse: "服务器响应异常。",
           uploadFailed: "上传失败，请重试。",
           unreachable: "无法连接到服务器。",
+          duplicate: {
+            alreadyUploadedToast: "该文件已上传过。",
+            alreadyUploadedInline: "已上传。",
+            viewDocument: "查看文档",
+          },
         },
       },
       detail: {
@@ -1864,6 +1872,7 @@ export const zh: TranslationDictionaryOverride = {
           uploaded: "上传时间",
           queueStatus: "队列状态",
           summary: "摘要",
+          viewSummaryAriaTemplate: "查看“{title}”的摘要",
           aiStatus: "AI 状态",
           queueStatusNoJobs: "当前没有待处理任务",
           queueStatusWaitingTemplate: "自 {time} 起等待分析",
@@ -1891,6 +1900,10 @@ export const zh: TranslationDictionaryOverride = {
           confirmDelete: "删除",
           confirmDeleting: "正在删除...",
           toastDeleted: "文档已删除。",
+        },
+        actions: {
+          loadMore: "加载更多文档",
+          loadingMore: "加载中…",
         },
       },
     },
@@ -1955,6 +1968,10 @@ export const zh: TranslationDictionaryOverride = {
       pageDescriptionPatient: "与您的支持团队安全沟通。",
       pageDescriptionCaregiver: "与您的患者安全沟通。",
       threadsTitle: "对话",
+      typingIndicator: {
+        anonymous: "正在输入...",
+        namedTemplate: "{name} 正在输入...",
+      },
       emptyThreads: {
         title: "暂无对话",
         descriptionPatient: "邀请支持团队成员加入您的护理圈，开始沟通。",
@@ -2511,6 +2528,9 @@ export const zh: TranslationDictionaryOverride = {
       pageTitle: "深度搜索研究",
       pageDescription:
         "利用 Gemini + Google 搜索运行迭代工作流，为您寻找最新的治疗方案、临床证据和文献引用。",
+      reportModal: {
+        userQuestionLabel: "用户问题",
+      },
       newSearch: {
         label: "我们应该研究什么？",
         title: "开始新搜索",
@@ -2569,6 +2589,11 @@ export const zh: TranslationDictionaryOverride = {
       reportViewer: {
         disclaimer:
           "深度搜索目前运行三轮自动化研究。结果不能替代专业医疗建议。",
+        helpers: {
+          queued: "深度搜索已排队，稍后将开始...",
+          processing: "正在检索并分析来源，可能需要几分钟...",
+          failed: "搜索过程中出现问题，请重试。",
+        },
         emptyTitle: "深度搜索报告",
         emptyDescription: "选择之前的搜索以查看结果。",
         emptyHelper: "开始新的深度搜索以生成包含内联引用的个性化研究报告。",
@@ -3051,6 +3076,8 @@ export const zh: TranslationDictionaryOverride = {
       },
     },
     secondOpinionPage: {
+      breadcrumb: "第二诊疗意见",
+      metaTitle: "独立第二诊疗意见",
       title: "独立第二诊疗意见",
       description:
         "申请一份基于 NCCN 指南的、客观坦诚的第二诊疗意见。这有助于评估诊断的确切性、发现治疗方案中的潜在缺口，并梳理适合您情况的下一步计划。",
@@ -3058,6 +3085,9 @@ export const zh: TranslationDictionaryOverride = {
       emptyDescription: "请先运行一次指南分析，以解锁第二诊疗意见功能。",
       section: {
         latestAnalysisTemplate: "最近一次分析 {time}",
+        generatedTemplate: "生成于 {time}",
+        unknownTime: "未知",
+        carePlanLabel: "您的治疗计划",
         currentPlanDescription:
           "我们会自动使用您最新的护理背景信息——无需选择指南。",
         latestRecordsTitle: "使用您最新的病历记录——无需事先分析。",
@@ -3119,6 +3149,7 @@ export const zh: TranslationDictionaryOverride = {
         counterTemplate: "{count} / 500 字",
         placeholder: "例如：结合最近的影像结果，我们是否应该考虑改用联合治疗？",
         helper: "此问题将在上述默认临床问题的基础上进行额外解答。",
+        refreshingHelper: "正在刷新您的第二诊疗意见——通常需要 2–5 分钟。",
         submitLabel: "申请第二诊疗意见",
         submitQueuedLabel: "已排队",
         queuedHelper: "报告准备好后我们会通知您（通常需要 2–5 分钟）。",
@@ -3131,6 +3162,19 @@ export const zh: TranslationDictionaryOverride = {
         queuedDescriptionTemplate: "{guideline} 结果将在几分钟内刷新。",
         errorTitle: "无法提交第二诊疗意见请求",
         paymentRequired: "请充值点数以申请第二诊疗意见。",
+      },
+      statuses: {
+        queued: "已排队",
+        processing: "处理中",
+        completed: "已完成",
+        failed: "失败",
+        unknown: "未知",
+      },
+      errors: {
+        unknownIntent: "请求无效。",
+        missingGuideline: "缺少指南选择。",
+        serverConfiguration: "服务器配置错误，请稍后再试。",
+        unexpected: "发生错误，请稍后再试。",
       },
       jobs: {
         title: "最近的第二诊疗任务",
@@ -3485,6 +3529,12 @@ export const zh: TranslationDictionaryOverride = {
           signedInAs: "当前登录账号：{email}",
           deleteAccount: "删除账户",
           deleteDescription: "永久删除您的账户。",
+          deleteDialog: {
+            title: "最终确认",
+            descriptionTemplate:
+              "此操作无法撤销。为确认，请输入邮箱地址 {email}。",
+            placeholderTemplate: "输入 {email} 以确认",
+          },
         },
         appearance: {
           title: "外观",
@@ -3500,6 +3550,10 @@ export const zh: TranslationDictionaryOverride = {
         connections: {
           title: "连接",
           description: "您可以在下方将账户关联至第三方服务。",
+          status: {
+            connectedOnTemplate: "连接时间：{date}",
+            notConnected: "未连接",
+          },
         },
         notifications: {
           title: "通知",
@@ -3606,14 +3660,26 @@ export const zh: TranslationDictionaryOverride = {
           cardDescription: "配置接收电子邮件通知的方式和时间。",
           save: "保存偏好",
           saving: "正在保存...",
+          unsavedChanges: "你有未保存的更改",
+          toasts: {
+            saveSuccess: "通知偏好已成功更新。",
+            saveError: "更新偏好失败。",
+          },
           enableLabel: "启用电子邮件通知",
           enableDescription: "接收来自 Polaris 的电子邮件通知",
+          enableDescriptionTemplate: "在 {email} 接收邮件通知",
           frequencyLabel: "通知频率",
           frequencyHelp: "选择您希望接收通知的频率",
           digestTimeLabel: "摘要时间",
           digestTimeHelp: "您希望何时收到摘要？",
           categoriesLabel: "通知类别",
           categoriesDescription: "选择您希望接收的通知类型。",
+          testEmail: {
+            button: "测试邮件",
+            sendingLabel: "发送中…",
+            successToast: "测试邮件发送成功。",
+            errorToast: "测试邮件发送失败。",
+          },
           frequencyOptions: {
             instant: "即时",
             daily: "每日",

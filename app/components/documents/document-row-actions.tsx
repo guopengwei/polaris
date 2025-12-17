@@ -31,7 +31,7 @@ export function DocumentRowActions({
   documentId,
   onDeleted,
 }: DocumentRowActionsProps) {
-  const t = useTranslations().dashboard.documents.list?.rowActions;
+  const t = useTranslations().dashboard.documents.list.rowActions;
   const [confirmOpen, setConfirmOpen] = useState(false);
   const deleteFetcher = useFetcher<DocumentMutationResponse>();
   const wasSubmitting = useRef(false);
@@ -41,7 +41,7 @@ export function DocumentRowActions({
   useEffect(() => {
     if (wasSubmitting.current && !isDeleting) {
       if (deleteFetcher.data?.status === "success") {
-        toast.success(t?.toastDeleted ?? "Document deleted.");
+        toast.success(t.toastDeleted);
         onDeleted?.();
       } else if (deleteFetcher.data?.status === "error") {
         toast.error(deleteFetcher.data.message);
@@ -49,17 +49,13 @@ export function DocumentRowActions({
       setConfirmOpen(false);
     }
     wasSubmitting.current = isDeleting;
-  }, [deleteFetcher.data, isDeleting, onDeleted, t?.toastDeleted]);
+  }, [deleteFetcher.data, isDeleting, onDeleted, t.toastDeleted]);
 
   return (
     <>
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <Button
-            variant="ghost"
-            size="icon"
-            aria-label={t?.ariaLabel ?? "Open document actions"}
-          >
+          <Button variant="ghost" size="icon" aria-label={t.ariaLabel}>
             {isDeleting ? (
               <Loader2 className="size-4 animate-spin" />
             ) : (
@@ -73,7 +69,7 @@ export function DocumentRowActions({
               to={href("/dashboard/documents/:documentId", { documentId })}
               prefetch="intent"
             >
-              {t?.viewDetails ?? "View details"}
+              {t.viewDetails}
             </Link>
           </DropdownMenuItem>
           <DropdownMenuItem asChild>
@@ -82,7 +78,7 @@ export function DocumentRowActions({
               target="_blank"
               rel="noreferrer"
             >
-              {t?.downloadOriginal ?? "Download original"}
+              {t.downloadOriginal}
             </a>
           </DropdownMenuItem>
           <DropdownMenuItem
@@ -94,7 +90,7 @@ export function DocumentRowActions({
           >
             <span className="flex items-center">
               <Trash className="mr-2 size-4" />
-              {t?.delete ?? "Delete"}
+              {t.delete}
             </span>
           </DropdownMenuItem>
         </DropdownMenuContent>
@@ -103,17 +99,14 @@ export function DocumentRowActions({
       <AlertDialog open={confirmOpen} onOpenChange={setConfirmOpen}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>
-              {t?.confirmTitle ?? "Delete document?"}
-            </AlertDialogTitle>
+            <AlertDialogTitle>{t.confirmTitle}</AlertDialogTitle>
             <AlertDialogDescription>
-              {t?.confirmDescription ??
-                "This permanently removes the document and all associated data, including timeline events, biomarkers, AI insights, annotations, and cached summaries. This action cannot be undone."}
+              {t.confirmDescription}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel disabled={isDeleting}>
-              {t?.confirmCancel ?? "Cancel"}
+              {t.confirmCancel}
             </AlertDialogCancel>
             <AlertDialogAction
               className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
@@ -128,12 +121,12 @@ export function DocumentRowActions({
               {isDeleting ? (
                 <span className="flex items-center">
                   <Loader2 className="mr-2 size-4 animate-spin" />
-                  {t?.confirmDeleting ?? "Deleting…"}
+                  {t.confirmDeleting}
                 </span>
               ) : (
                 <span className="flex items-center">
                   <Trash className="mr-2 size-4" />
-                  {t?.confirmDelete ?? "Delete"}
+                  {t.confirmDelete}
                 </span>
               )}
             </AlertDialogAction>

@@ -14,18 +14,22 @@ import {
   ResponsiveDialogTitle,
   ResponsiveDialogTrigger,
 } from "~/components/ui/responsive-dialog";
+import { useTranslations } from "~/lib/i18n/context";
 import { LoadingButton } from "../forms";
 
 export function DeleteAccount({ email }: { email: string }) {
   const [inputValue, setInputValue] = useState("");
   const fetcher = useFetcher({ key: "delete-account" });
   const isPending = fetcher.state !== "idle";
+  const { common, dashboard } = useTranslations();
+  const t = dashboard.settings.pages.account.deleteDialog;
+  const descriptionParts = t.descriptionTemplate.split("{email}");
 
   return (
     <ResponsiveDialog>
       <ResponsiveDialogTrigger asChild>
         <Button variant="destructive" size="sm">
-          Delete
+          {common.actions.delete}
         </Button>
       </ResponsiveDialogTrigger>
       <ResponsiveDialogContent className="sm:max-w-sm">
@@ -38,11 +42,12 @@ export function DeleteAccount({ email }: { email: string }) {
           </div>
           <ResponsiveDialogHeader>
             <ResponsiveDialogTitle className="sm:text-center">
-              Final confirmation
+              {t.title}
             </ResponsiveDialogTitle>
             <ResponsiveDialogDescription className="sm:text-center">
-              This action cannot be undone. To confirm, please enter the email
-              address <span className="text-foreground">{email}</span>.
+              {descriptionParts[0]}
+              <span className="text-foreground">{email}</span>
+              {descriptionParts.slice(1).join("{email}")}
             </ResponsiveDialogDescription>
           </ResponsiveDialogHeader>
         </div>
@@ -52,7 +57,7 @@ export function DeleteAccount({ email }: { email: string }) {
             <Input
               type="text"
               name="email"
-              placeholder={`Type ${email} to confirm`}
+              placeholder={t.placeholderTemplate.replace("{email}", email)}
               value={inputValue}
               onChange={(e) => setInputValue(e.target.value)}
             />
@@ -61,12 +66,12 @@ export function DeleteAccount({ email }: { email: string }) {
           <ResponsiveDialogFooter>
             <ResponsiveDialogClose asChild>
               <Button type="button" variant="outline" className="flex-1">
-                Cancel
+                {common.actions.cancel}
               </Button>
             </ResponsiveDialogClose>
             <LoadingButton
-              buttonText="Delete"
-              loadingText="Deleting..."
+              buttonText={common.actions.delete}
+              loadingText={common.status.deleting}
               isPending={isPending}
               variant="destructive"
               className="flex-1"
@@ -80,13 +85,14 @@ export function DeleteAccount({ email }: { email: string }) {
 }
 
 export function SignOut() {
+  const { common } = useTranslations();
   const signOutFetcher = useFetcher();
   const signOutIsPending = signOutFetcher.state !== "idle";
 
   return (
     <LoadingButton
-      buttonText="Sign out"
-      loadingText="Signing out..."
+      buttonText={common.actions.signOut}
+      loadingText={common.status.signingOut}
       isPending={signOutIsPending}
       variant="outline"
       size="sm"

@@ -11,6 +11,7 @@ export const de: TranslationDictionaryOverride = {
       getStarted: "Kostenlos starten",
       startFreeToday: "Heute kostenlos beginnen",
       seeHowItWorks: "So funktioniert es",
+      signOut: "Abmelden",
       save: "Speichern",
       cancel: "Abbrechen",
       delete: "Löschen",
@@ -82,6 +83,7 @@ export const de: TranslationDictionaryOverride = {
       loading: "Lädt…",
       saving: "Speichert…",
       deleting: "Löscht…",
+      signingOut: "Abmelden…",
       processing: "Verarbeitet…",
       reprocessing: "Wird erneut verarbeitet…",
       updating: "Aktualisiert…",
@@ -221,6 +223,7 @@ export const de: TranslationDictionaryOverride = {
         thinking: "Denke...",
         thoughtShort: "Ein paar Sekunden nachgedacht",
         thoughtDuration: "{seconds} Sekunden nachgedacht",
+        usedSourcesTemplate: "{count} Quellen verwendet",
         send: "Nachricht senden",
         previousBranch: "Vorheriger Zweig",
         nextBranch: "Nächster Zweig",
@@ -1834,6 +1837,11 @@ export const de: TranslationDictionaryOverride = {
           unexpectedResponse: "Unerwartete Antwort vom Server.",
           uploadFailed: "Upload fehlgeschlagen. Bitte versuchen Sie es erneut.",
           unreachable: "Server nicht erreichbar.",
+          duplicate: {
+            alreadyUploadedToast: "Diese Datei wurde bereits hochgeladen.",
+            alreadyUploadedInline: "Bereits hochgeladen.",
+            viewDocument: "Dokument ansehen",
+          },
         },
       },
       detail: {
@@ -2019,6 +2027,7 @@ export const de: TranslationDictionaryOverride = {
           uploaded: "Datum",
           queueStatus: "Verarbeitung",
           summary: "Zusammenfassung",
+          viewSummaryAriaTemplate: "Zusammenfassung für {title} anzeigen",
           aiStatus: "KI",
           queueStatusNoJobs: "Keine Aufträge",
           queueStatusWaitingTemplate: "Wartet seit {time}",
@@ -2046,6 +2055,10 @@ export const de: TranslationDictionaryOverride = {
           confirmDelete: "Löschen",
           confirmDeleting: "Lösche…",
           toastDeleted: "Dokument gelöscht.",
+        },
+        actions: {
+          loadMore: "Weitere Dokumente laden",
+          loadingMore: "Wird geladen…",
         },
       },
     },
@@ -2116,6 +2129,10 @@ export const de: TranslationDictionaryOverride = {
         "Hier können Sie sich sicher mit Ihrem Support-Team austauschen.",
       pageDescriptionCaregiver: "Sichere Kommunikation mit Ihren Patienten.",
       threadsTitle: "Unterhaltungen",
+      typingIndicator: {
+        anonymous: "Tippt...",
+        namedTemplate: "{name} tippt...",
+      },
       emptyThreads: {
         title: "Keine Nachrichten",
         descriptionPatient:
@@ -3145,6 +3162,8 @@ export const de: TranslationDictionaryOverride = {
       },
     },
     secondOpinionPage: {
+      breadcrumb: "Zweitmeinung",
+      metaTitle: "Unabhängige Zweitmeinung",
       title: "Unabhängige Zweitmeinung",
       description:
         "Erhalten Sie eine neutrale, leitlinienbasierte Einschätzung: Ist die Diagnose sicher? Gibt es Behandlungslücken? Welche Optionen sollten Sie prüfen?",
@@ -3153,6 +3172,9 @@ export const de: TranslationDictionaryOverride = {
         "Bitte führen Sie zuerst eine Leitlinienanalyse durch, bevor Sie eine Zweitmeinung anfordern.",
       section: {
         latestAnalysisTemplate: "Letzte Analyse: {time}",
+        generatedTemplate: "Erstellt {time}",
+        unknownTime: "unbekannt",
+        carePlanLabel: "Ihr Behandlungsplan",
         currentPlanDescription:
           "Wir verwenden automatisch Ihren aktuellsten Pflegekontext – keine Leitlinienauswahl erforderlich.",
         latestRecordsTitle:
@@ -3218,6 +3240,8 @@ export const de: TranslationDictionaryOverride = {
         placeholder: "z. B.: Ist eine Kombinationstherapie sinnvoll?",
         helper:
           "Wir beantworten diese Frage zusätzlich zu den Standard-Punkten.",
+        refreshingHelper:
+          "Ihre Zweitmeinung wird aktualisiert – in der Regel 2–5 Minuten.",
         submitLabel: "Zweitmeinung anfordern",
         submitQueuedLabel: "Eingereiht",
         queuedHelper:
@@ -3231,6 +3255,20 @@ export const de: TranslationDictionaryOverride = {
         queuedDescriptionTemplate: "Aktualisierung für {guideline} läuft.",
         errorTitle: "Fehler",
         paymentRequired: "Bitte Guthaben aufladen.",
+      },
+      statuses: {
+        queued: "Eingereiht",
+        processing: "In Bearbeitung",
+        completed: "Abgeschlossen",
+        failed: "Fehlgeschlagen",
+        unknown: "Unbekannt",
+      },
+      errors: {
+        unknownIntent: "Ungültige Anfrage.",
+        missingGuideline: "Leitlinie fehlt.",
+        serverConfiguration:
+          "Serverkonfigurationsfehler. Bitte versuchen Sie es erneut.",
+        unexpected: "Etwas ist schiefgelaufen. Bitte versuchen Sie es erneut.",
       },
       jobs: {
         title: "Verlauf",
@@ -3285,6 +3323,9 @@ export const de: TranslationDictionaryOverride = {
       pageTitle: "Tiefenrecherche",
       pageDescription:
         "Nutzen Sie die Kraft von Gemini und Google Suche, um fundierte Antworten auf komplexe medizinische Fragen zu finden – basierend auf Ihren Daten und aktueller Forschung.",
+      reportModal: {
+        userQuestionLabel: "Frage des Nutzers",
+      },
       newSearch: {
         label: "Was möchten Sie wissen?",
         title: "Neue Suche starten",
@@ -3349,6 +3390,14 @@ export const de: TranslationDictionaryOverride = {
       reportViewer: {
         disclaimer:
           "Die Recherche erfolgt automatisch. Die Ergebnisse ersetzen keine ärztliche Beratung.",
+        helpers: {
+          queued:
+            "Ihre Tiefenrecherche ist in der Warteschlange und startet in Kürze...",
+          processing:
+            "Quellen werden recherchiert und analysiert. Das kann ein paar Minuten dauern...",
+          failed:
+            "Während der Suche ist ein Fehler aufgetreten. Bitte versuchen Sie es erneut.",
+        },
         emptyTitle: "Berichtsansicht",
         emptyDescription: "Bitte wählen Sie links eine Suche aus.",
         emptyHelper:
@@ -3666,6 +3715,12 @@ export const de: TranslationDictionaryOverride = {
           signedInAs: "Angemeldet als {email}",
           deleteAccount: "Konto löschen",
           deleteDescription: "Löscht Ihr Konto und alle Daten unwiderruflich.",
+          deleteDialog: {
+            title: "Letzte Bestätigung",
+            descriptionTemplate:
+              "Diese Aktion kann nicht rückgängig gemacht werden. Zur Bestätigung geben Sie bitte die E-Mail-Adresse {email} ein.",
+            placeholderTemplate: "Geben Sie {email} zur Bestätigung ein",
+          },
         },
         appearance: {
           title: "Design",
@@ -3684,6 +3739,10 @@ export const de: TranslationDictionaryOverride = {
           title: "Verbundene Konten",
           description:
             "Verwalten Sie hier Anmeldungen über Drittanbieter (z. B. Google).",
+          status: {
+            connectedOnTemplate: "Verbunden am {date}",
+            notConnected: "Nicht verbunden",
+          },
         },
         notifications: {
           title: "Benachrichtigungen",
@@ -3794,14 +3853,28 @@ export const de: TranslationDictionaryOverride = {
           cardDescription: "Verwalten Sie Kategorien und Häufigkeit.",
           save: "Speichern",
           saving: "Speichert…",
+          unsavedChanges: "Sie haben ungespeicherte Änderungen",
+          toasts: {
+            saveSuccess:
+              "Benachrichtigungseinstellungen erfolgreich aktualisiert.",
+            saveError: "Aktualisierung der Einstellungen fehlgeschlagen.",
+          },
           enableLabel: "E-Mails empfangen",
           enableDescription: "Genereller Empfang von Polaris-E-Mails.",
+          enableDescriptionTemplate:
+            "E-Mail-Benachrichtigungen an {email} erhalten",
           frequencyLabel: "Häufigkeit",
           frequencyHelp: "Wie oft möchten Sie informiert werden?",
           digestTimeLabel: "Zusammenfassungs-Zeit",
           digestTimeHelp: "Wann soll die tägliche Zusammenfassung kommen?",
           categoriesLabel: "Themen",
           categoriesDescription: "Wählen Sie die für Sie relevanten Bereiche.",
+          testEmail: {
+            button: "Test-E-Mail",
+            sendingLabel: "Wird gesendet…",
+            successToast: "Test-E-Mail erfolgreich gesendet.",
+            errorToast: "Senden der Test-E-Mail fehlgeschlagen.",
+          },
           frequencyOptions: {
             instant: "Sofort",
             daily: "Täglich",

@@ -42,8 +42,13 @@ import {
 } from "~/lib/constants/credits";
 import { isPatientRole } from "~/lib/constants/roles";
 import { useI18n, useTranslations } from "~/lib/i18n/context";
+import {
+  fallbackDictionary,
+  getMergedDictionary,
+} from "~/lib/i18n/dictionaries";
 import { resolveEffectiveAiLanguageResolution } from "~/lib/i18n/effective-language.server";
 import { recordAiLanguageResolution } from "~/lib/i18n/language-observability.server";
+import { resolveRequestLanguage } from "~/lib/i18n/server";
 import {
   fetchGuidelineAnalyses,
   fetchGuidelineJobs,
@@ -59,6 +64,7 @@ type LoaderData = {
   patient: { name: string | null };
   analyses: GuidelineAnalysisView[];
   jobs: GuidelineJobView[];
+  metaTitle: string;
 };
 
 type ActionData =
@@ -71,7 +77,12 @@ type ActionData =
   | {
       success: false;
       intent?: string;
-      error: string;
+      error:
+        | "missing_guideline"
+        | "server_configuration_error"
+        | "unexpected_error"
+        | "unknown_intent"
+        | string;
     }
   | {
       success: false;
@@ -80,6 +91,11 @@ type ActionData =
       creditBalance: number;
       freeTrialRemaining: number;
     };
+
+type SecondOpinionActionError = Extract<
+  ActionData,
+  { success: false }
+>["error"];
 
 type RouteLoaderContext = {
   cloudflare: {
@@ -103,11 +119,17 @@ const CURRENT_PLAN_PLACEHOLDER: GuidelineAnalysisView = {
   secondOpinions: [],
 };
 
-export const meta: MetaFunction = () => [{ title: "Second Opinion" }];
+export const meta: MetaFunction<typeof loader> = ({ data }) => [
+  {
+    title:
+      data?.metaTitle ??
+      fallbackDictionary.dashboard.secondOpinionPage.metaTitle,
+  },
+];
 
 export const handle = {
-  breadcrumb: () => ({
-    label: "Second Opinion",
+  breadcrumb: (t: (key: string) => string) => ({
+    label: t("dashboard.secondOpinionPage.breadcrumb"),
     to: ROUTE_PATH,
   }),
 };
@@ -123,10 +145,15 @@ export async function loader({ request }: LoaderFunctionArgs) {
     fetchGuidelineJobs(user.id),
   ]);
 
+  const { language } = await resolveRequestLanguage(request);
+  const metaTitle =
+    getMergedDictionary(language).dashboard.secondOpinionPage.metaTitle;
+
   return data<LoaderData>({
     patient: { name: user.name ?? null },
     analyses,
     jobs,
+    metaTitle,
   });
 }
 
@@ -153,7 +180,7 @@ export async function action({
         return data<ActionData>(
           {
             success: false,
-            error: "Server configuration error. Please try again.",
+            error: "server_configuration_error",
           },
           { status: 500 },
         );
@@ -227,10 +254,7 @@ export async function action({
     return data<ActionData>(
       {
         success: false,
-        error:
-          error instanceof Error
-            ? error.message
-            : "An unexpected error occurred",
+        error: "unexpected_error",
       },
       { status: 500 },
     );
@@ -319,11 +343,8 @@ export default function SecondOpinionPage() {
   return (
     <div className="space-y-8">
       <header className="sr-only">
-        <h1>{t?.title ?? "Independent Second Opinion"}</h1>
-        <p>
-          {t?.description ??
-            "Request a candid second opinion on your current diagnosis and treatment plan—no separate guideline analysis required."}
-        </p>
+        <h1>{t.title}</h1>
+        <p>{t.description}</p>
       </header>
 
       <SecondOpinionHero
@@ -338,11 +359,7 @@ export default function SecondOpinionPage() {
             <SecondOpinionProgressCard
               key={job.id}
               job={job}
-              guidelineId={
-                job.guidelineId ??
-                t?.progress?.unknownGuideline ??
-                "Guideline analysis"
-              }
+              guidelineId={job.guidelineId ?? t.progress.unknownGuideline}
             />
           ))}
         </div>
@@ -371,11 +388,9 @@ function SecondOpinionHero({
   const t = useTranslations().dashboard.secondOpinionPage;
   const { language: uiLanguage } = useI18n();
   const opinionFetcher = useFetcher<ActionData>();
-  const section =
-    (t?.section as unknown as Record<string, string | undefined>) ?? {};
   const [question, setQuestion] = useState("");
   const [showPurchaseDialog, setShowPurchaseDialog] = useState(false);
-  const guidelineLabel = t?.progress?.unknownGuideline ?? "Your care plan";
+  const guidelineLabel = t.section.carePlanLabel;
   const latestOpinion = useMemo(
     () => getLatestSecondOpinion(analysis, uiLanguage),
     [analysis, uiLanguage],
@@ -437,20 +452,17 @@ function SecondOpinionHero({
       if (result.jobId && result.jobId !== lastProcessedJobRef.current) {
         lastProcessedJobRef.current = result.jobId;
         onJobQueued(result.jobId);
-        const toastTitle = t?.toasts.queuedTitle ?? "Second opinion requested";
-        const template =
-          t?.toasts.queuedDescriptionTemplate ??
-          "{guideline} will refresh in a few minutes.";
+        const toastTitle = t.toasts.queuedTitle;
+        const template = t.toasts.queuedDescriptionTemplate;
         const description = template.replace("{guideline}", guidelineLabel);
         toast.success(toastTitle, { description });
         setQuestion("");
       }
     } else if (result?.success === false && opinionFetcher.state === "idle") {
       if (!shouldPromptForPayment) {
-        const errorTitle =
-          t?.toasts.errorTitle ?? "Unable to queue second opinion";
+        const errorTitle = t.toasts.errorTitle;
         toast.error(errorTitle, {
-          description: result.error,
+          description: resolveActionError(result.error, t),
         });
       }
     }
@@ -460,31 +472,17 @@ function SecondOpinionHero({
     opinionFetcher.data,
     opinionFetcher.state,
     shouldPromptForPayment,
-    t?.toasts?.errorTitle,
-    t?.toasts?.queuedDescriptionTemplate,
-    t?.toasts?.queuedTitle,
+    t,
   ]);
 
   useEffect(() => {
     if (!shouldPromptForPayment) return;
     setShowPurchaseDialog(true);
     toast.error(
-      paymentRequired
-        ? (t?.toasts?.paymentRequired ??
-            "Add credits to request a second opinion.")
-        : (t?.credits?.reserveError ??
-            "Add credits to continue. We couldn't reserve credits for this request."),
+      paymentRequired ? t.toasts.paymentRequired : t.credits.reserveError,
     );
-  }, [
-    paymentRequired,
-    shouldPromptForPayment,
-    t?.credits?.reserveError,
-    t?.toasts?.paymentRequired,
-  ]);
+  }, [paymentRequired, shouldPromptForPayment, t]);
 
-  const heroDescription =
-    t?.description ??
-    "Request a candid, NCCN-informed second opinion that reviews diagnostic certainty, uncovers treatment gaps, and outlines precise next steps tailored to your case.";
   const latestAnalysisTimestamp =
     latestOpinion?.generatedAt ?? analysis.generatedAt;
 
@@ -495,22 +493,19 @@ function SecondOpinionHero({
           <div className="space-y-3">
             <div className="inline-flex items-center gap-2 rounded-full bg-white/70 px-3 py-1 font-semibold text-sky-800 text-xs shadow-sm ring-1 ring-sky-100 dark:bg-slate-800/70 dark:text-sky-100 dark:ring-slate-700">
               <SparklesIcon className="h-4 w-4" />
-              {t?.title ?? "Independent Second Opinion"}
+              {t.title}
             </div>
-            <CardTitle className="text-2xl sm:text-3xl">
-              {t?.title ?? "Independent Second Opinion"}
-            </CardTitle>
+            <CardTitle className="text-2xl sm:text-3xl">{t.title}</CardTitle>
             <CardDescription className="max-w-3xl text-base text-slate-800 leading-relaxed dark:text-slate-200">
-              {heroDescription}
+              {t.description}
             </CardDescription>
             <p className="font-medium text-slate-600 text-xs dark:text-slate-300">
-              {section.currentPlanDescription ??
-                "We automatically use your latest care context—no guideline selection needed."}
+              {t.section.currentPlanDescription}
             </p>
           </div>
           {pendingJob && (
             <Badge variant="outline" className="self-start text-xs">
-              {formatGuidelineJobStatus(pendingJob)}
+              {formatGuidelineJobStatus(pendingJob, t.statuses)}
             </Badge>
           )}
         </div>
@@ -519,126 +514,77 @@ function SecondOpinionHero({
         <div className="space-y-4 rounded-xl border border-white/60 bg-white/70 p-5 shadow-sm backdrop-blur dark:border-slate-800 dark:bg-slate-900/70">
           <div>
             <h3 className="mb-2 flex items-center gap-2 font-semibold text-slate-900 text-sm dark:text-slate-100">
-              {t?.section.defaultQuestionsHeading ??
-                "Default Clinical Questions"}
+              {t.section.defaultQuestionsHeading}
             </h3>
             <p className="text-muted-foreground text-xs">
-              {t?.section.defaultQuestionsIntro ??
-                "Our comprehensive second opinion automatically addresses:"}
+              {t.section.defaultQuestionsIntro}
             </p>
           </div>
           <div className="sm:hidden">
             <details className="rounded-lg border border-slate-200 bg-white/80 p-3 text-xs shadow-sm dark:border-slate-800/60 dark:bg-slate-900/80">
               <summary className="cursor-pointer font-semibold text-foreground">
-                {section.viewDefaultQuestions ?? "View default questions"}
+                {t.section.viewDefaultQuestions}
               </summary>
               <div className="mt-3 space-y-2">
                 <QuestionListItem
-                  title={
-                    t?.section?.defaultQuestionsItems?.diagnostic?.title ??
-                    "Diagnostic certainty:"
-                  }
+                  title={t.section.defaultQuestionsItems.diagnostic.title}
                   description={
-                    t?.section?.defaultQuestionsItems?.diagnostic
-                      ?.description ??
-                    "Are there gaps in the diagnostic workup or additional tests that should be considered?"
+                    t.section.defaultQuestionsItems.diagnostic.description
                   }
                 />
                 <QuestionListItem
-                  title={
-                    t?.section?.defaultQuestionsItems?.treatment?.title ??
-                    "Treatment alignment:"
-                  }
+                  title={t.section.defaultQuestionsItems.treatment.title}
                   description={
-                    t?.section?.defaultQuestionsItems?.treatment?.description ??
-                    "Does the current treatment plan align with evidence-based standards of care?"
+                    t.section.defaultQuestionsItems.treatment.description
                   }
                 />
                 <QuestionListItem
-                  title={
-                    t?.section?.defaultQuestionsItems?.alternatives?.title ??
-                    "Alternative options:"
-                  }
+                  title={t.section.defaultQuestionsItems.alternatives.title}
                   description={
-                    t?.section?.defaultQuestionsItems?.alternatives
-                      ?.description ??
-                    "Are there other evidence-backed therapies or clinical trials that should be explored right now?"
+                    t.section.defaultQuestionsItems.alternatives.description
                   }
                 />
                 <QuestionListItem
-                  title={
-                    t?.section?.defaultQuestionsItems?.biomarkers?.title ??
-                    "Biomarker-driven opportunities:"
-                  }
+                  title={t.section.defaultQuestionsItems.biomarkers.title}
                   description={
-                    t?.section?.defaultQuestionsItems?.biomarkers
-                      ?.description ??
-                    "Based on available biomarkers, are there targeted therapies or precision medicine approaches to consider?"
+                    t.section.defaultQuestionsItems.biomarkers.description
                   }
                 />
                 <QuestionListItem
-                  title={
-                    t?.section?.defaultQuestionsItems?.gaps?.title ??
-                    "Critical gaps:"
-                  }
-                  description={
-                    t?.section?.defaultQuestionsItems?.gaps?.description ??
-                    "What are the most important next steps or information gaps that need to be addressed?"
-                  }
+                  title={t.section.defaultQuestionsItems.gaps.title}
+                  description={t.section.defaultQuestionsItems.gaps.description}
                 />
               </div>
             </details>
           </div>
           <div className="hidden grid-cols-2 gap-3 sm:grid">
             <QuestionListItem
-              title={
-                t?.section?.defaultQuestionsItems?.diagnostic?.title ??
-                "Diagnostic certainty:"
-              }
+              title={t.section.defaultQuestionsItems.diagnostic.title}
               description={
-                t?.section?.defaultQuestionsItems?.diagnostic?.description ??
-                "Are there gaps in the diagnostic workup or additional tests that should be considered?"
+                t.section.defaultQuestionsItems.diagnostic.description
               }
             />
             <QuestionListItem
-              title={
-                t?.section?.defaultQuestionsItems?.treatment?.title ??
-                "Treatment alignment:"
-              }
+              title={t.section.defaultQuestionsItems.treatment.title}
               description={
-                t?.section?.defaultQuestionsItems?.treatment?.description ??
-                "Does the current treatment plan align with evidence-based standards of care?"
+                t.section.defaultQuestionsItems.treatment.description
               }
             />
             <QuestionListItem
-              title={
-                t?.section?.defaultQuestionsItems?.alternatives?.title ??
-                "Alternative options:"
-              }
+              title={t.section.defaultQuestionsItems.alternatives.title}
               description={
-                t?.section?.defaultQuestionsItems?.alternatives?.description ??
-                "Are there other evidence-backed therapies or clinical trials that should be explored right now?"
+                t.section.defaultQuestionsItems.alternatives.description
               }
             />
             <QuestionListItem
-              title={
-                t?.section?.defaultQuestionsItems?.biomarkers?.title ??
-                "Biomarker-driven opportunities:"
-              }
+              title={t.section.defaultQuestionsItems.biomarkers.title}
               description={
-                t?.section?.defaultQuestionsItems?.biomarkers?.description ??
-                "Based on available biomarkers, are there targeted therapies or precision medicine approaches to consider?"
+                t.section.defaultQuestionsItems.biomarkers.description
               }
             />
             <QuestionListItem
-              title={
-                t?.section?.defaultQuestionsItems?.gaps?.title ??
-                "Critical gaps:"
-              }
-              description={
-                t?.section?.defaultQuestionsItems?.gaps?.description ??
-                "What are the most important next steps or information gaps that need to be addressed?"
-              }
+              title={t.section.defaultQuestionsItems.gaps.title}
+              description={t.section.defaultQuestionsItems.gaps.description}
             />
           </div>
         </div>
@@ -647,15 +593,17 @@ function SecondOpinionHero({
           <div className="space-y-1">
             <p className="font-semibold text-foreground text-sm">
               {latestAnalysisTimestamp
-                ? (
-                    section.latestAnalysisTemplate ?? "Latest update {time}"
-                  ).replace("{time}", formatRelative(latestAnalysisTimestamp))
-                : (section.latestRecordsTitle ??
-                  "Using your latest records—no prior analysis needed.")}
+                ? t.section.latestAnalysisTemplate.replace(
+                    "{time}",
+                    formatRelative(
+                      latestAnalysisTimestamp,
+                      t.section.unknownTime,
+                    ),
+                  )
+                : t.section.latestRecordsTitle}
             </p>
             <p className="text-muted-foreground text-xs">
-              {section.latestRecordsSubtitle ??
-                "Tied to your most recent records automatically."}
+              {t.section.latestRecordsSubtitle}
             </p>
           </div>
           <opinionFetcher.Form method="post" className="space-y-3">
@@ -679,15 +627,16 @@ function SecondOpinionHero({
                   className="font-semibold text-foreground text-sm"
                   htmlFor="focus-question"
                 >
-                  {t?.form.questionLabel ?? "Add a specific focus question"}
+                  {t.form.summaryToggleLabel}
                 </label>
                 <span
                   id="focus-question-counter"
                   className="text-muted-foreground text-xs"
                 >
-                  {(
-                    t?.form.counterTemplate ?? "{count} / 500 characters"
-                  ).replace("{count}", String(question.length))}
+                  {t.form.counterTemplate.replace(
+                    "{count}",
+                    String(question.length),
+                  )}
                 </span>
               </div>
               <Textarea
@@ -697,10 +646,7 @@ function SecondOpinionHero({
                 onChange={(event) =>
                   setQuestion(event.target.value.slice(0, 500))
                 }
-                placeholder={
-                  t?.form.placeholder ??
-                  "e.g. Should we consider switching to combination therapy given the recent scan results?"
-                }
+                placeholder={t.form.placeholder}
                 rows={3}
                 aria-describedby="focus-question-helper focus-question-counter"
                 className="resize-none"
@@ -709,8 +655,7 @@ function SecondOpinionHero({
                 id="focus-question-helper"
                 className="text-muted-foreground text-xs"
               >
-                {t?.form.helper ??
-                  "This will be addressed in addition to the default clinical questions above."}
+                {t.form.helper}
               </p>
             </div>
 
@@ -719,8 +664,7 @@ function SecondOpinionHero({
                 className="rounded-md border border-sky-100 bg-sky-50 px-3 py-2 text-sky-900 text-xs shadow-sm dark:border-slate-700 dark:bg-slate-900 dark:text-sky-100"
                 aria-live="polite"
               >
-                {t?.form.queuedHelper ??
-                  "Refreshing your second opinion—typically 2–5 minutes."}
+                {t.form.refreshingHelper}
               </div>
             )}
 
@@ -731,14 +675,11 @@ function SecondOpinionHero({
                 className="w-full sm:w-auto"
               >
                 <SparklesIcon className="mr-2 h-4 w-4" />
-                {pendingJob
-                  ? (t?.form.submitQueuedLabel ?? "Queued")
-                  : (t?.form.submitLabel ?? "Request Second Opinion")}
+                {pendingJob ? t.form.submitQueuedLabel : t.form.submitLabel}
               </Button>
               {pendingJob && (
                 <p className="text-muted-foreground text-xs" aria-live="polite">
-                  {t?.form.queuedHelper ??
-                    "We'll send a notification once the report is ready (typically 2-5 minutes)."}
+                  {t.form.queuedHelper}
                 </p>
               )}
             </div>
@@ -751,26 +692,22 @@ function SecondOpinionHero({
             >
               <AlertCircleIcon className="h-4 w-4 text-amber-600 dark:text-amber-400" />
               <AlertTitle className="text-amber-800 dark:text-amber-200">
-                {t?.credits?.creditsRequiredTitle ?? "Credits Required"}
+                {t.credits.creditsRequiredTitle}
               </AlertTitle>
               <AlertDescription className="text-amber-700 dark:text-amber-300">
                 <p className="mb-3">
                   {paymentRequired
-                    ? (
-                        t?.credits?.notEnoughCredits ??
-                        "Not enough credits. Each analysis costs {credits} credits."
-                      ).replace("{credits}", String(CREDITS_PER_ANALYSIS))
-                    : (t?.credits?.couldNotReserve ??
-                      "We couldn't reserve credits for this request. Add credits and try again.")}
+                    ? t.credits.notEnoughCredits.replace(
+                        "{credits}",
+                        String(CREDITS_PER_ANALYSIS),
+                      )
+                    : t.credits.couldNotReserve}
                 </p>
                 {paymentData && (
                   <div className="flex flex-wrap items-center gap-3 text-sm">
                     {paymentData.creditBalance > 0 && (
                       <span>
-                        {(
-                          t?.credits?.availableBalance ??
-                          "{balance} credit{s} available"
-                        )
+                        {t.credits.availableBalance
                           .replace(
                             "{balance}",
                             String(paymentData.creditBalance),
@@ -783,10 +720,7 @@ function SecondOpinionHero({
                     )}
                     {paymentData.freeTrialRemaining > 0 && (
                       <span>
-                        {(
-                          t?.credits?.freeTrialRemaining ??
-                          "{remaining} free run{s_runs} left ({total} free trial credit{s_credits})"
-                        )
+                        {t.credits.freeTrialRemaining
                           .replace(
                             "{remaining}",
                             String(paymentFreeTrialRunsRemaining),
@@ -814,7 +748,7 @@ function SecondOpinionHero({
                     className="bg-amber-600 hover:bg-amber-700 dark:bg-amber-500 dark:hover:bg-amber-600"
                   >
                     <SparklesIcon className="mr-2 h-4 w-4" />
-                    {t?.credits?.purchaseButton ?? "Purchase Credits"}
+                    {t.credits.purchaseButton}
                   </Button>
                 </div>
               </AlertDescription>
@@ -854,8 +788,6 @@ function SecondOpinionSection({
 }) {
   const t = useTranslations().dashboard.secondOpinionPage;
   const { language: uiLanguage } = useI18n();
-  const section =
-    (t?.section as unknown as Record<string, string | undefined>) ?? {};
   const latestOpinion = useMemo(
     () => getLatestSecondOpinion(analysis, uiLanguage),
     [analysis, uiLanguage],
@@ -896,20 +828,23 @@ function SecondOpinionSection({
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
             <CardTitle className="font-semibold text-xl">
-              {section.cardTitle ?? "Independent Second Opinion"}
+              {t.section.cardTitle}
             </CardTitle>
             <CardDescription>
               {latestAnalysisTimestamp
-                ? (
-                    section.latestAnalysisTemplate ?? "Latest update {time}"
-                  ).replace("{time}", formatRelative(latestAnalysisTimestamp))
-                : (section.latestRecordsTitle ??
-                  "Uses your latest records—no prior analysis required.")}
+                ? t.section.latestAnalysisTemplate.replace(
+                    "{time}",
+                    formatRelative(
+                      latestAnalysisTimestamp,
+                      t.section.unknownTime,
+                    ),
+                  )
+                : t.section.latestRecordsTitle}
             </CardDescription>
           </div>
           {pendingJob && (
             <Badge variant="outline" className="text-xs">
-              {formatGuidelineJobStatus(pendingJob)}
+              {formatGuidelineJobStatus(pendingJob, t.statuses)}
             </Badge>
           )}
         </div>
@@ -919,19 +854,13 @@ function SecondOpinionSection({
           <SecondOpinionDisplay opinion={latestOpinion} />
         ) : isRefreshingOpinion ? (
           <div className="rounded-lg border border-dashed bg-muted/30 p-4">
-            <p className="font-semibold text-sm">
-              {t?.section.inProgressTitle ?? "Second Opinion in Progress"}
-            </p>
+            <p className="font-semibold text-sm">{t.section.inProgressTitle}</p>
             <p className="text-muted-foreground text-sm">
-              {t?.section.inProgressDescriptionFallback ??
-                "Processing your second opinion..."}
+              {t.section.inProgressDescriptionFallback}
             </p>
           </div>
         ) : (
-          <p className="text-muted-foreground text-sm">
-            {t?.list.noOpinionYet ??
-              "No second opinion generated yet for this guideline."}
-          </p>
+          <p className="text-muted-foreground text-sm">{t.list.noOpinionYet}</p>
         )}
       </CardContent>
     </Card>
@@ -950,10 +879,8 @@ function SecondOpinionDisplay({
     return (
       <Card>
         <CardHeader>
-          <CardTitle>{t?.title ?? "Second Opinion"}</CardTitle>
-          <CardDescription>
-            {t?.section?.noReportData ?? "Report data unavailable."}
-          </CardDescription>
+          <CardTitle>{t.breadcrumb}</CardTitle>
+          <CardDescription>{t.section.noReportData}</CardDescription>
         </CardHeader>
       </Card>
     );
@@ -964,9 +891,12 @@ function SecondOpinionDisplay({
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Independent Second Opinion</CardTitle>
+        <CardTitle>{t.section.cardTitle}</CardTitle>
         <CardDescription>
-          Generated {formatRelative(opinion.generatedAt)}
+          {t.section.generatedTemplate.replace(
+            "{time}",
+            formatRelative(opinion.generatedAt, t.section.unknownTime),
+          )}
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -980,37 +910,37 @@ function SecondOpinionDisplay({
               value="overview"
               className="min-w-[140px] whitespace-normal text-xs sm:text-sm"
             >
-              {t?.tabs?.overview ?? "Overview"}
+              {t.tabs.overview}
             </TabsTrigger>
             <TabsTrigger
               value="diagnosis"
               className="min-w-[140px] whitespace-normal text-xs sm:text-sm"
             >
-              {t?.tabs?.diagnosis ?? "Diagnosis"}
+              {t.tabs.diagnosis}
             </TabsTrigger>
             <TabsTrigger
               value="treatment"
               className="min-w-[140px] whitespace-normal text-xs sm:text-sm"
             >
-              {t?.tabs?.treatment ?? "Treatment"}
+              {t.tabs.treatment}
             </TabsTrigger>
             <TabsTrigger
               value="critical"
               className="min-w-[140px] whitespace-normal text-xs sm:text-sm"
             >
-              {t?.tabs?.critical ?? "Critical"}
+              {t.tabs.critical}
             </TabsTrigger>
             <TabsTrigger
               value="actions"
               className="min-w-[140px] whitespace-normal text-xs sm:text-sm"
             >
-              {t?.tabs?.actions ?? "Actions"}
+              {t.tabs.actions}
             </TabsTrigger>
             <TabsTrigger
               value="candid"
               className="min-w-[140px] whitespace-normal text-xs sm:text-sm"
             >
-              {t?.tabs?.candid ?? "Candid"}
+              {t.tabs.candid}
             </TabsTrigger>
           </TabsList>
 
@@ -1062,17 +992,25 @@ function getLatestSecondOpinion(
   return latestMatch ?? analysis.secondOpinions[0] ?? null;
 }
 
-function formatGuidelineJobStatus(job: GuidelineJobView) {
-  if (job.status === "completed") return "Completed";
-  if (job.status === "failed") return "Failed";
-  if (job.status === "processing") return "Processing";
-  if (job.status === "queued") return "Queued";
+function formatGuidelineJobStatus(
+  job: GuidelineJobView,
+  t: ReturnType<
+    typeof useTranslations
+  >["dashboard"]["secondOpinionPage"]["statuses"],
+) {
+  if (job.status === "completed") return t.completed;
+  if (job.status === "failed") return t.failed;
+  if (job.status === "processing") return t.processing;
+  if (job.status === "queued") return t.queued;
   return job.status;
 }
 
-function formatRelative(date: string | Date | number | null | undefined) {
+function formatRelative(
+  date: string | Date | number | null | undefined,
+  unknownLabel: string,
+) {
   if (!date) {
-    return "unknown";
+    return unknownLabel;
   }
   try {
     const parsed =
@@ -1083,6 +1021,26 @@ function formatRelative(date: string | Date | number | null | undefined) {
           : new Date(date);
     return formatDistanceToNowStrict(parsed, { addSuffix: true });
   } catch {
-    return "unknown";
+    return unknownLabel;
+  }
+}
+
+function resolveActionError(
+  error: SecondOpinionActionError,
+  t: ReturnType<typeof useTranslations>["dashboard"]["secondOpinionPage"],
+) {
+  switch (error) {
+    case "unknown_intent":
+      return t.errors.unknownIntent;
+    case "missing_guideline":
+      return t.errors.missingGuideline;
+    case "server_configuration_error":
+      return t.errors.serverConfiguration;
+    case "unexpected_error":
+      return t.errors.unexpected;
+    default:
+      return typeof error === "string" && error.trim()
+        ? error
+        : t.errors.unexpected;
   }
 }

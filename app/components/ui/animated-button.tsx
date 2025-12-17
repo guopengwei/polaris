@@ -76,7 +76,7 @@ const AnimatedButton = forwardRef<HTMLButtonElement, AnimatedButtonProps>(
           <>
             <Loader2 className="animate-spin" aria-hidden="true" />
             <span className="sr-only">
-              {common.status.loadingIndicator ?? "Loading..."}
+              {common.status.loadingIndicator}
             </span>
           </>
         )}

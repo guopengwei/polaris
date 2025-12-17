@@ -18,7 +18,7 @@ const LoaderIcon = ({ size = 16 }: LoaderIconProps) => {
       viewBox="0 0 16 16"
       width={size}
     >
-      <title>{common.status.loadingIndicator ?? "Loading..."}</title>
+      <title>{common.status.loadingIndicator}</title>
       <g clipPath={`url(#${clipId})`}>
         <path d="M8 0V4" stroke="currentColor" strokeWidth="1.5" />
         <path

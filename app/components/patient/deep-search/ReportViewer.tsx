@@ -29,17 +29,11 @@ export function DeepSearchReportViewer({
     return (
       <Card>
         <CardHeader>
-          <CardTitle>
-            {t?.reportViewer.emptyTitle ?? "Deep Search report"}
-          </CardTitle>
-          <CardDescription>
-            {t?.reportViewer.emptyDescription ??
-              "Select a previous search to review results."}
-          </CardDescription>
+          <CardTitle>{t.reportViewer.emptyTitle}</CardTitle>
+          <CardDescription>{t.reportViewer.emptyDescription}</CardDescription>
         </CardHeader>
         <CardContent className="text-muted-foreground text-sm">
-          {t?.reportViewer.emptyHelper ??
-            "Start a new deep search to generate a tailored research report with inline citations."}
+          {t.reportViewer.emptyHelper}
         </CardContent>
       </Card>
     );
@@ -47,15 +41,13 @@ export function DeepSearchReportViewer({
 
   const awaitingFinalReport =
     report.status !== "completed" || !report.fullReport;
-  const mainReportDescription = t?.reportViewer.mainReport?.description;
+  const mainReportDescription = t.reportViewer.mainReport.description;
 
   return (
     <div className="space-y-6">
       <Card>
         <CardHeader>
-          <CardTitle>
-            {t?.reportViewer.mainReport?.title ?? "Main report"}
-          </CardTitle>
+          <CardTitle>{t.reportViewer.mainReport.title}</CardTitle>
           {mainReportDescription ? (
             <CardDescription>{mainReportDescription}</CardDescription>
           ) : null}
@@ -67,8 +59,7 @@ export function DeepSearchReportViewer({
               <Skeleton className="h-4 w-full" />
               <Skeleton className="h-4 w-11/12" />
               <p className="text-muted-foreground text-sm">
-                {t?.reportViewer.mainReport?.pending ??
-                  "Final report will appear once all rounds are complete."}
+                {t.reportViewer.mainReport.pending}
               </p>
             </div>
           ) : (
@@ -81,12 +72,9 @@ export function DeepSearchReportViewer({
 
       <Card>
         <CardHeader>
-          <CardTitle>
-            {t?.reportViewer.references?.title ?? "References"}
-          </CardTitle>
+          <CardTitle>{t.reportViewer.references.title}</CardTitle>
           <CardDescription>
-            {t?.reportViewer.references?.description ??
-              "Inline citations map to the source list below."}
+            {t.reportViewer.references.description}
           </CardDescription>
         </CardHeader>
         <CardContent>

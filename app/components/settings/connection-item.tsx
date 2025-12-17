@@ -1,6 +1,7 @@
 import type { FC, SVGProps } from "react";
 
 import type { AllowedProvider } from "~/lib/config";
+import { useTranslations } from "~/lib/i18n/context";
 import { ConnectionAction } from "./connection-action";
 
 export function ConnectionItem({
@@ -14,6 +15,7 @@ export function ConnectionItem({
     createdAt: string | null;
   };
 }) {
+  const t = useTranslations().dashboard.settings.pages.connections.status;
   return (
     <div className="flex flex-col gap-2 px-4 py-3 hover:bg-accent">
       <div className="flex items-center gap-2">
@@ -24,8 +26,8 @@ export function ConnectionItem({
           <p className="font-medium text-sm">{connection.displayName}</p>
           <p className="text-muted-foreground text-xs">
             {connection.isConnected && connection.createdAt
-              ? `Connected on ${connection.createdAt}`
-              : "Not connected"}
+              ? t.connectedOnTemplate.replace("{date}", connection.createdAt)
+              : t.notConnected}
           </p>
         </div>
         <div className="ml-auto">

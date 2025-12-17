@@ -6,6 +6,9 @@ const deepSearchAr = {
   pageTitle: "بحوث متعمّقة",
   pageDescription:
     "نقوم بتشغيل بحث متكرر وشامل عبر Gemini، مدعومًا ببحث Google، لاستخلاص أحدث خيارات العلاج والأدلة السريرية والاستشهادات التي تتناسب بدقة مع ملفك الصحي.",
+  reportModal: {
+    userQuestionLabel: "سؤال المستخدم",
+  },
   newSearch: {
     label: "بماذا يمكننا مساعدتك في البحث اليوم؟",
     title: "ابدأ بحثًا جديدًا",
@@ -65,6 +68,11 @@ const deepSearchAr = {
   reportViewer: {
     disclaimer:
       "يعمل البحث المتعمّق حاليًا عبر ثلاث جولات آلية. هذه النتائج للاسترشاد فقط وليست بديلًا عن المشورة الطبية المتخصصة.",
+    helpers: {
+      queued: "تمت إضافة البحث العميق إلى قائمة الانتظار وسيبدأ قريبًا...",
+      processing: "جارٍ البحث وتحليل المصادر. قد يستغرق ذلك بضع دقائق...",
+      failed: "حدث خطأ أثناء البحث. يرجى المحاولة مرة أخرى.",
+    },
     emptyTitle: "تقرير البحث المتعمّق",
     emptyDescription: "اختر عملية بحث سابقة لمراجعة نتائجها.",
     emptyHelper: "ابدأ بحثًا جديدًا للحصول على تقرير مُخصص يتضمن استشهادات موثقة.",
@@ -141,6 +149,7 @@ export const ar: TranslationDictionaryOverride = {
       getStarted: "ابدأ مجانًا",
       startFreeToday: "ابدأ مجانًا اليوم",
       seeHowItWorks: "كيف يعمل",
+      signOut: "تسجيل الخروج",
       save: "حفظ",
       cancel: "إلغاء",
       delete: "حذف",
@@ -202,6 +211,7 @@ export const ar: TranslationDictionaryOverride = {
       loading: "جارٍ التحميل…",
       loadingIndicator: "جار التحميل...",
       deleting: "جارٍ الحذف…",
+      signingOut: "جارٍ تسجيل الخروج…",
       processing: "جارٍ المعالجة…",
       reprocessing: "جارٍ إعادة المعالجة…",
       updating: "جارٍ التحديث…",
@@ -267,6 +277,7 @@ export const ar: TranslationDictionaryOverride = {
         thinking: "يفكّر...",
         thoughtShort: "فكّر لبضع ثوانٍ",
         thoughtDuration: "فكّر لمدة {seconds} ثانية",
+        usedSourcesTemplate: "تم استخدام {count} مصدر",
         send: "إرسال رسالة",
       },
     },
@@ -1814,6 +1825,11 @@ export const ar: TranslationDictionaryOverride = {
           unexpectedResponse: "استجابة غير متوقعة من الخادم.",
           uploadFailed: "تعذر رفع الملف. يرجى المحاولة مرة أخرى.",
           unreachable: "لا يمكن الاتصال بالخادم حاليًا.",
+          duplicate: {
+            alreadyUploadedToast: "تم رفع هذا الملف مسبقًا.",
+            alreadyUploadedInline: "تم رفعه مسبقًا.",
+            viewDocument: "عرض المستند",
+          },
         },
       },
       detail: {
@@ -1993,6 +2009,7 @@ export const ar: TranslationDictionaryOverride = {
           uploaded: "تاريخ الرفع",
           queueStatus: "حالة الطابور",
           summary: "الملخص",
+          viewSummaryAriaTemplate: "عرض الملخص لـ {title}",
           aiStatus: "تحليل الذكاء الاصطناعي",
           queueStatusNoJobs: "لا توجد مهام في الطابور",
           queueStatusWaitingTemplate: "بانتظار التحليل منذ {time}",
@@ -2020,6 +2037,10 @@ export const ar: TranslationDictionaryOverride = {
           confirmDelete: "حذف نهائي",
           confirmDeleting: "جارٍ الحذف...",
           toastDeleted: "تم حذف المستند بنجاح.",
+        },
+        actions: {
+          loadMore: "تحميل المزيد من المستندات",
+          loadingMore: "جارٍ التحميل…",
         },
       },
     },
@@ -2085,6 +2106,10 @@ export const ar: TranslationDictionaryOverride = {
       pageDescriptionPatient: "مساحة آمنة للتواصل مع فريق الدعم الخاص بك.",
       pageDescriptionCaregiver: "تواصل مباشر وآمن مع المرضى.",
       threadsTitle: "المحادثات",
+      typingIndicator: {
+        anonymous: "جارٍ الكتابة...",
+        namedTemplate: "{name} يكتب...",
+      },
       emptyThreads: {
         title: "صندوق الرسائل فارغ",
         descriptionPatient: "ادعُ شخصًا لفريق الدعم لتبدأ التواصل معه هنا.",
@@ -3024,6 +3049,8 @@ export const ar: TranslationDictionaryOverride = {
       },
     },
     secondOpinionPage: {
+      breadcrumb: "رأي ثانٍ",
+      metaTitle: "رأي ثانٍ مستقل",
       title: "رأي ثانٍ مستقل",
       description:
         "احصل على مراجعة شاملة ومستقلة لحالتك بناءً على معايير NCCN العالمية. نساعدك في التأكد من التشخيص، اكتشاف أي نقص في الخطة العلاجية، وتحديد أفضل الخطوات القادمة.",
@@ -3032,6 +3059,9 @@ export const ar: TranslationDictionaryOverride = {
         "نحتاج لتحليل خطتك العلاجية الحالية قبل أن نتمكن من تقديم رأي ثانٍ.",
       section: {
         latestAnalysisTemplate: "آخر تحديث للتحليل: {time}",
+        generatedTemplate: "تم إنشاؤه {time}",
+        unknownTime: "غير معروف",
+        carePlanLabel: "خطة رعايتك",
         currentPlanDescription:
           "نستخدم تلقائيًا أحدث سياق رعاية خاص بك — لا يلزم تحديد إرشادات.",
         latestRecordsTitle: "استخدام أحدث سجلاتك — لا يلزم إجراء تحليل مسبق.",
@@ -3102,6 +3132,7 @@ export const ar: TranslationDictionaryOverride = {
           "مثال: هل الانتقال لعلاج مركب سيكون مفيدًا بعد نتائج الأشعة الأخيرة؟",
         helper:
           "سنجيب على هذا السؤال بالإضافة إلى الأسئلة الأساسية الموضحة أعلاه.",
+        refreshingHelper: "جارٍ تحديث الرأي الثاني — عادةً 2–5 دقائق.",
         submitLabel: "طلب الرأي الثاني",
         submitQueuedLabel: "تم الطلب",
         queuedHelper:
@@ -3115,6 +3146,19 @@ export const ar: TranslationDictionaryOverride = {
         queuedDescriptionTemplate: "سيتم تحديث تقرير {guideline} قريبًا.",
         errorTitle: "تعذر إرسال الطلب",
         paymentRequired: "يرجى شحن الرصيد لطلب رأي ثانٍ.",
+      },
+      statuses: {
+        queued: "في الانتظار",
+        processing: "قيد المعالجة",
+        completed: "مكتمل",
+        failed: "فشل",
+        unknown: "غير معروف",
+      },
+      errors: {
+        unknownIntent: "طلب غير صالح.",
+        missingGuideline: "لم يتم تحديد الإرشادات.",
+        serverConfiguration: "خطأ في إعدادات الخادم. يرجى المحاولة مرة أخرى.",
+        unexpected: "حدث خطأ. يرجى المحاولة مرة أخرى.",
       },
       jobs: {
         title: "الطلبات السابقة",
@@ -3411,6 +3455,12 @@ export const ar: TranslationDictionaryOverride = {
           deleteAccount: "حذف الحساب نهائيًا",
           deleteDescription:
             "تحذير: هذا الإجراء سيحذف جميع بياناتك ولا يمكن التراجع عنه.",
+          deleteDialog: {
+            title: "التأكيد النهائي",
+            descriptionTemplate:
+              "لا يمكن التراجع عن هذا الإجراء. للتأكيد، الرجاء إدخال عنوان البريد الإلكتروني {email}.",
+            placeholderTemplate: "اكتب {email} للتأكيد",
+          },
         },
         appearance: {
           title: "المظهر",
@@ -3428,6 +3478,10 @@ export const ar: TranslationDictionaryOverride = {
         connections: {
           title: "الحسابات المرتبطة",
           description: "قم بربط حسابك بمنصات خارجية لتسهيل الدخول.",
+          status: {
+            connectedOnTemplate: "تم الاتصال في {date}",
+            notConnected: "غير متصل",
+          },
         },
         notifications: {
           title: "التنبيهات",
@@ -3472,14 +3526,27 @@ export const ar: TranslationDictionaryOverride = {
           cardDescription: "خصص نوعية الرسائل وتوقيتها.",
           save: "حفظ الإعدادات",
           saving: "جارٍ الحفظ...",
+          unsavedChanges: "لديك تغييرات غير محفوظة",
+          toasts: {
+            saveSuccess: "تم تحديث تفضيلات الإشعارات بنجاح.",
+            saveError: "فشل تحديث التفضيلات.",
+          },
           enableLabel: "استلام رسائل البريد",
           enableDescription: "السماح لبولاريس بمراسلتك عبر البريد.",
+          enableDescriptionTemplate:
+            "تلقي إشعارات البريد الإلكتروني على {email}",
           frequencyLabel: "وتيرة الإرسال",
           frequencyHelp: "كم مرة تود أن تسمع منا؟",
           digestTimeLabel: "وقت الملخص",
           digestTimeHelp: "متى تفضل قراءة ملخصك اليومي؟",
           categoriesLabel: "أنواع الرسائل",
           categoriesDescription: "اختر المواضيع التي تهمك فقط.",
+          testEmail: {
+            button: "بريد تجريبي",
+            sendingLabel: "جارٍ الإرسال…",
+            successToast: "تم إرسال البريد التجريبي بنجاح.",
+            errorToast: "فشل إرسال البريد التجريبي.",
+          },
           frequencyOptions: {
             instant: "فوري (وقت الحدث)",
             daily: "ملخص يومي",
