@@ -21,6 +21,7 @@ export const id: TranslationDictionaryOverride = {
       upload: "Unggah",
       search: "Cari",
       filter: "Filter",
+      addFilter: "Tambahkan filter",
       export: "Ekspor",
       remove: "Hapus",
       more: "Lainnya",
@@ -68,6 +69,9 @@ export const id: TranslationDictionaryOverride = {
       changeAvatar: "Ubah avatar",
       deleteAvatar: "Hapus avatar",
       addAvatar: "Tambahkan avatar",
+    },
+    aiTipBadge: {
+      label: "Tips Polaris",
     },
     status: {
       loading: "Memuat…",
@@ -126,6 +130,10 @@ export const id: TranslationDictionaryOverride = {
       confirmPassword: "Konfirmasi kata sandi",
       description: "Deskripsi",
     },
+    commandPalette: {
+      title: "Palet Perintah",
+      description: "Cari perintah untuk dijalankan...",
+    },
     assistant: {
       breadcrumb: "Asisten",
       heroTitle: "Ruang Kerja Asisten AI",
@@ -143,6 +151,12 @@ export const id: TranslationDictionaryOverride = {
         updatedAgo: "Diperbarui {distance}",
         readyFirstMessage: "Siap menerima pesan pertama Anda",
         messagesCount: "{count} pesan",
+      },
+      conversation: {
+        emptyState: {
+          title: "Belum ada pesan",
+          description: "Mulai percakapan untuk melihat pesan di sini",
+        },
       },
       input: {
         placeholder:
@@ -191,6 +205,9 @@ export const id: TranslationDictionaryOverride = {
         thoughtDuration: "Berpikir selama {seconds} detik",
         usedSourcesTemplate: "Menggunakan {count} sumber",
         send: "Kirim pesan",
+      },
+      attachments: {
+        addPhotosOrFiles: "Tambahkan foto atau file",
       },
     },
   },
@@ -487,6 +504,7 @@ export const id: TranslationDictionaryOverride = {
     notFound404: "404 Tidak ditemukan",
     error: "Error",
     generic: "Terjadi kesalahan",
+    operationFailed: "Operasi gagal",
   },
   validation: {
     password: {
@@ -1641,17 +1659,31 @@ export const id: TranslationDictionaryOverride = {
         title: "Saldo Kredit",
         subtitle: "Gunakan kredit untuk menjalankan analisis berbasis AI",
         availableLabel: "kredit tersedia",
-        readyToUseTemplate: "{count} kredit siap digunakan",
+        readyToUseTemplate: {
+          singular: "1 kredit siap digunakan",
+          pluralTemplate: "{count} kredit siap digunakan",
+        },
         reservedSuffixTemplate:
           ", ditambah {count} yang dicadangkan untuk job berjalan",
-        freeTrialRunsTemplate: "{runs} uji coba gratis tersisa{s}",
-        freeTrialCreditsTemplate:
-          "{credits} kredit uji coba gratis tersedia{s}",
+        freeTrialRunsTemplate: {
+          singular: "1 uji coba gratis tersisa",
+          pluralTemplate: "{count} uji coba gratis tersisa",
+        },
+        freeTrialCreditsTemplate: {
+          singular: "1 kredit uji coba gratis tersedia",
+          pluralTemplate: "{count} kredit uji coba gratis tersedia",
+        },
         lifetimePurchased: "Total dibeli",
         lifetimeUsed: "Total digunakan",
         purchaseCta: "Beli Kredit",
-        compactLabel: "{count} kredit{s}",
-        freeTrialBadge: "{runs} uji coba gratis{s}",
+        compactLabel: {
+          singular: "1 kredit",
+          pluralTemplate: "{count} kredit",
+        },
+        freeTrialBadge: {
+          singular: "1 uji coba gratis",
+          pluralTemplate: "{count} uji coba gratis",
+        },
       },
       paymentRequired: {
         titles: {
@@ -1665,9 +1697,19 @@ export const id: TranslationDictionaryOverride = {
             "Kredit Anda tidak cukup untuk menjalankan {serviceName}. Setiap analisis memerlukan {credits} kredit.",
         },
         serviceNameFallback: "layanan ini",
-        balanceLabel: "{count} kredit{s} tersedia",
-        freeTrialLabel:
-          "{runs} uji coba gratis{s_runs} tersisa ({credits} kredit uji coba gratis{s_credits})",
+        balanceLabel: {
+          singular: "1 kredit tersedia",
+          pluralTemplate: "{count} kredit tersedia",
+        },
+        freeTrialRunsLabel: {
+          singular: "1 uji coba gratis tersisa",
+          pluralTemplate: "{count} uji coba gratis tersisa",
+        },
+        freeTrialCreditsLabel: {
+          singular: "1 kredit uji coba gratis",
+          pluralTemplate: "{count} kredit uji coba gratis",
+        },
+        freeTrialLabel: "{runsLabel} ({creditsLabel})",
         actions: {
           purchase: "Beli Kredit",
           viewBilling: "Lihat Penagihan",
@@ -1685,12 +1727,15 @@ export const id: TranslationDictionaryOverride = {
           "{pricePerAnalysis} per analisis).",
         quickSelectLabel: "Pilihan Cepat",
         popularBadge: "Populer",
-        analysisCountTemplate: "{count} analisis{suffix}",
+        analysisCount: {
+          singular: "1 analisis",
+          pluralTemplate: "{count} analisis",
+        },
         customAmountLabel: "Atau masukkan jumlah khusus",
         customAmountPlaceholder: "Minimal {minCredits} kredit",
         customAmountError: "Minimal pembelian {minCredits} kredit (1 analisis)",
         summaryLabel: "{count} kredit",
-        summaryAnalysisTemplate: "= {count} analisis{suffix}",
+        summaryAnalysisTemplate: "= {analysisLabel}",
         submit: {
           defaultTemplate: "Beli {credits} Kredit seharga $" + "{price}",
           processing: "Memproses...",
@@ -3684,6 +3729,16 @@ export const id: TranslationDictionaryOverride = {
             connectedOnTemplate: "Terhubung pada {date}",
             notConnected: "Tidak terhubung",
           },
+          actions: {
+            connect: "Hubungkan",
+            disconnect: "Putuskan",
+            connecting: "Menghubungkan...",
+            disconnecting: "Memutuskan...",
+          },
+          toasts: {
+            connectFailed: "Gagal menghubungkan.",
+            disconnectFailed: "Gagal memutuskan koneksi.",
+          },
         },
         notifications: {
           title: "Notifikasi",
@@ -3750,6 +3805,7 @@ export const id: TranslationDictionaryOverride = {
           testEmail: {
             button: "Email Uji",
             sendingLabel: "Mengirim…",
+            firstNameFallback: "Pengguna uji",
             successToast: "Email uji berhasil dikirim.",
             errorToast: "Gagal mengirim email uji.",
           },

@@ -159,6 +159,7 @@ export const ar: TranslationDictionaryOverride = {
       upload: "رفع",
       search: "بحث",
       filter: "تصفية",
+      addFilter: "إضافة عامل تصفية",
       export: "تصدير",
       remove: "إزالة",
       more: "المزيد",
@@ -206,6 +207,9 @@ export const ar: TranslationDictionaryOverride = {
       changeAvatar: "تغيير الصورة الرمزية",
       deleteAvatar: "حذف الصورة الرمزية",
       addAvatar: "إضافة صورة رمزية",
+    },
+    aiTipBadge: {
+      label: "نصيحة Polaris",
     },
     status: {
       loading: "جارٍ التحميل…",
@@ -264,7 +268,17 @@ export const ar: TranslationDictionaryOverride = {
       confirmPassword: "تأكيد كلمة المرور",
       description: "الوصف",
     },
+    commandPalette: {
+      title: "لوحة الأوامر",
+      description: "ابحث عن أمر لتشغيله...",
+    },
     assistant: {
+      conversation: {
+        emptyState: {
+          title: "لا توجد رسائل بعد",
+          description: "ابدأ محادثة لعرض الرسائل هنا",
+        },
+      },
       summaryCard: {
         title: "ملخص المساعد",
         online: "متصل",
@@ -279,6 +293,9 @@ export const ar: TranslationDictionaryOverride = {
         thoughtDuration: "فكّر لمدة {seconds} ثانية",
         usedSourcesTemplate: "تم استخدام {count} مصدر",
         send: "إرسال رسالة",
+      },
+      attachments: {
+        addPhotosOrFiles: "إضافة صور أو ملفات",
       },
     },
   },
@@ -570,6 +587,7 @@ export const ar: TranslationDictionaryOverride = {
     notFound404: "404 غير موجود",
     error: "خطأ",
     generic: "حدث خطأ",
+    operationFailed: "فشلت العملية",
   },
   validation: {
     password: {
@@ -1696,16 +1714,31 @@ export const ar: TranslationDictionaryOverride = {
       balance: {
         title: "رصيد الأرصدة",
         subtitle: "استخدم الأرصدة لتشغيل تحليلات مدعومة بالذكاء الاصطناعي",
-        availableLabel: "رصيد{s} متاح",
-        readyToUseTemplate: "{count} رصيد{s} جاهز للاستخدام",
+        availableLabel: "الأرصدة المتاحة",
+        readyToUseTemplate: {
+          singular: "1 رصيد جاهز للاستخدام",
+          pluralTemplate: "{count} أرصدة جاهزة للاستخدام",
+        },
         reservedSuffixTemplate: "، بالإضافة إلى {count} محجوزة للمهام الجارية",
-        freeTrialRunsTemplate: "{runs} تشغيل{s} تجريبي مجاني متبقٍ",
-        freeTrialCreditsTemplate: "{credits} رصيد{s} تجريبي مجاني متاح",
+        freeTrialRunsTemplate: {
+          singular: "تشغيل تجريبي مجاني واحد متبقٍ",
+          pluralTemplate: "{count} تشغيلات تجريبية مجانية متبقية",
+        },
+        freeTrialCreditsTemplate: {
+          singular: "رصيد تجريبي مجاني واحد متاح",
+          pluralTemplate: "{count} أرصدة تجريبية مجانية متاحة",
+        },
         lifetimePurchased: "إجمالي ما تم شراؤه",
         lifetimeUsed: "إجمالي ما تم استخدامه",
         purchaseCta: "شراء أرصدة",
-        compactLabel: "{count} رصيد{s}",
-        freeTrialBadge: "{runs} تشغيل{s} مجاني",
+        compactLabel: {
+          singular: "1 رصيد",
+          pluralTemplate: "{count} أرصدة",
+        },
+        freeTrialBadge: {
+          singular: "تشغيل مجاني واحد",
+          pluralTemplate: "{count} تشغيلات مجانية",
+        },
       },
       paymentRequired: {
         titles: {
@@ -1719,9 +1752,19 @@ export const ar: TranslationDictionaryOverride = {
             "لا تملك أرصدة كافية لتشغيل {serviceName}. كل تحليل يكلف {credits} رصيدًا.",
         },
         serviceNameFallback: "هذه الخدمة",
-        balanceLabel: "{count} رصيد{s} متاح",
-        freeTrialLabel:
-          "{runs} تشغيل{s_runs} مجاني متبقٍ ({credits} رصيد{s_credits} تجريبي مجاني)",
+        balanceLabel: {
+          singular: "1 رصيد متاح",
+          pluralTemplate: "{count} أرصدة متاحة",
+        },
+        freeTrialRunsLabel: {
+          singular: "تشغيل مجاني واحد متبقٍ",
+          pluralTemplate: "{count} تشغيلات مجانية متبقية",
+        },
+        freeTrialCreditsLabel: {
+          singular: "رصيد تجريبي مجاني واحد",
+          pluralTemplate: "{count} أرصدة تجريبية مجانية",
+        },
+        freeTrialLabel: "{runsLabel} ({creditsLabel})",
         actions: {
           purchase: "شراء أرصدة",
           viewBilling: "عرض الفوترة",
@@ -1739,13 +1782,16 @@ export const ar: TranslationDictionaryOverride = {
           "{pricePerAnalysis} لكل تحليل).",
         quickSelectLabel: "اختيار سريع",
         popularBadge: "الأكثر شيوعًا",
-        analysisCountTemplate: "{count} تحليل{suffix}",
+        analysisCount: {
+          singular: "تحليل واحد",
+          pluralTemplate: "{count} تحليلات",
+        },
         customAmountLabel: "أو أدخل مبلغًا مخصصًا",
         customAmountPlaceholder: "الحد الأدنى {minCredits} رصيد",
         customAmountError:
           "الحد الأدنى للشراء هو {minCredits} رصيد (تحليل واحد)",
         summaryLabel: "{count} رصيد",
-        summaryAnalysisTemplate: "= {count} تحليل{suffix}",
+        summaryAnalysisTemplate: "= {analysisLabel}",
         submit: {
           defaultTemplate: "اشترِ {credits} رصيدًا مقابل $" + "{price}",
           processing: "جارٍ المعالجة...",
@@ -3482,6 +3528,16 @@ export const ar: TranslationDictionaryOverride = {
             connectedOnTemplate: "تم الاتصال في {date}",
             notConnected: "غير متصل",
           },
+          actions: {
+            connect: "اتصل",
+            disconnect: "قطع الاتصال",
+            connecting: "جارٍ الاتصال...",
+            disconnecting: "جارٍ قطع الاتصال...",
+          },
+          toasts: {
+            connectFailed: "فشل الاتصال.",
+            disconnectFailed: "فشل قطع الاتصال.",
+          },
         },
         notifications: {
           title: "التنبيهات",
@@ -3544,6 +3600,7 @@ export const ar: TranslationDictionaryOverride = {
           testEmail: {
             button: "بريد تجريبي",
             sendingLabel: "جارٍ الإرسال…",
+            firstNameFallback: "مستخدم تجريبي",
             successToast: "تم إرسال البريد التجريبي بنجاح.",
             errorToast: "فشل إرسال البريد التجريبي.",
           },

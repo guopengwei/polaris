@@ -26,6 +26,7 @@ import {
 } from "~/components/ui/select";
 import { useEmailNotifications } from "~/lib/hooks/use-email-notifications";
 import { useI18n, useTranslations } from "~/lib/i18n/context";
+import { getIntlLocaleTag } from "~/lib/i18n/intl";
 
 interface NotificationHistoryProps {
   userId: string;
@@ -232,33 +233,7 @@ function NotificationItem({
   const t =
     useTranslations().dashboard.settings.pages.notifications.components.history;
   const { language } = useI18n();
-
-  const localeTag =
-    language === "en"
-      ? "en-US"
-      : language === "zh"
-        ? "zh-CN"
-        : language === "zh-Hant"
-          ? "zh-TW"
-          : language === "fr"
-            ? "fr-FR"
-            : language === "de"
-              ? "de-DE"
-              : language === "ja"
-                ? "ja-JP"
-                : language === "ko"
-                  ? "ko-KR"
-                  : language === "id"
-                    ? "id-ID"
-                    : language === "ms"
-                      ? "ms-MY"
-                      : language === "th"
-                        ? "th-TH"
-                        : language === "vi"
-                          ? "vi-VN"
-                          : language === "ar"
-                            ? "ar-SA"
-                            : "en-US";
+  const localeTag = getIntlLocaleTag(language);
 
   const formatDate = (dateString: string) => {
     try {

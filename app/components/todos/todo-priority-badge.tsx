@@ -1,3 +1,4 @@
+import { useTranslations } from "~/lib/i18n/context";
 import { cn } from "~/lib/utils";
 
 type Priority = "low" | "normal" | "high" | "urgent";
@@ -33,18 +34,20 @@ const priorityStyles: Record<
   },
 };
 
-const priorityLabels: Record<Priority, string> = {
-  low: "Low",
-  normal: "Normal",
-  high: "High",
-  urgent: "Urgent",
-};
-
 export function TodoPriorityBadge({
   priority,
   className,
 }: TodoPriorityBadgeProps) {
+  const { todos } = useTranslations();
   const styles = priorityStyles[priority] || priorityStyles.normal;
+  const priorityLabel =
+    priority === "urgent"
+      ? todos.filters.urgent
+      : priority === "high"
+        ? todos.filters.high
+        : priority === "normal"
+          ? todos.filters.normal
+          : todos.filters.low;
 
   return (
     <span
@@ -56,7 +59,7 @@ export function TodoPriorityBadge({
         className,
       )}
     >
-      {priorityLabels[priority]}
+      {priorityLabel}
     </span>
   );
 }

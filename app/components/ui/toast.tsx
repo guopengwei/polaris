@@ -1,6 +1,7 @@
 import { createContext, useContext, useState, useCallback, useEffect } from "react";
 import { CheckCircle, XCircle, AlertCircle, Info, X } from "lucide-react";
 import { Button } from "~/components/ui/button";
+import { useTranslations } from "~/lib/i18n/context";
 import { cn } from "~/lib/utils";
 
 type ToastType = "success" | "error" | "warning" | "info";
@@ -185,6 +186,7 @@ function ToastComponent({ toast, onRemove }: { toast: Toast; onRemove: (id: stri
 // Hook for async operations with toast notifications
 export function useAsyncToast() {
   const { success, error, addToast } = useToast();
+  const { errors } = useTranslations();
 
   const executeAsync = useCallback(
     async <T,>(
@@ -233,12 +235,13 @@ export function useAsyncToast() {
           }, 100);
         }
 
-        const errorMessage = err instanceof Error ? err.message : "An error occurred";
-        error(options.error || "Operation failed", errorMessage);
+        const errorMessage =
+          err instanceof Error ? err.message : errors.generic;
+        error(options.error || errors.operationFailed, errorMessage);
         throw err;
       }
     },
-    [success, error, addToast]
+    [success, error, addToast, errors.generic, errors.operationFailed]
   );
 
   return { executeAsync };

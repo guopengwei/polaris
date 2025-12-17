@@ -21,6 +21,7 @@ export const ja: TranslationDictionaryOverride = {
       upload: "アップロード",
       search: "検索",
       filter: "フィルター",
+      addFilter: "フィルターを追加",
       export: "エクスポート",
       remove: "削除",
       more: "その他",
@@ -68,6 +69,9 @@ export const ja: TranslationDictionaryOverride = {
       changeAvatar: "アバターを変更",
       deleteAvatar: "アバターを削除",
       addAvatar: "アバターを追加",
+    },
+    aiTipBadge: {
+      label: "Polarisのヒント",
     },
     status: {
       loading: "読み込み中…",
@@ -126,6 +130,10 @@ export const ja: TranslationDictionaryOverride = {
       confirmPassword: "パスワード確認",
       description: "説明",
     },
+    commandPalette: {
+      title: "コマンドパレット",
+      description: "実行するコマンドを検索...",
+    },
     assistant: {
       breadcrumb: "アシスタント",
       heroTitle: "AIアシスタント",
@@ -144,6 +152,12 @@ export const ja: TranslationDictionaryOverride = {
         updatedAgo: "最終更新: {distance}",
         readyFirstMessage: "どんなことでも、遠慮なくご相談ください",
         messagesCount: "{count}件のメッセージ",
+      },
+      conversation: {
+        emptyState: {
+          title: "まだメッセージはありません",
+          description: "会話を開始すると、ここにメッセージが表示されます",
+        },
       },
       input: {
         placeholder: "要約や次の一歩、不安なことなど、何でも聞いてください...",
@@ -192,6 +206,9 @@ export const ja: TranslationDictionaryOverride = {
         thoughtDuration: "{seconds} 秒考えました",
         usedSourcesTemplate: "{count} 件のソースを使用",
         send: "メッセージを送信",
+      },
+      attachments: {
+        addPhotosOrFiles: "写真またはファイルを追加",
       },
     },
   },
@@ -485,6 +502,7 @@ export const ja: TranslationDictionaryOverride = {
     notFound404: "404 見つかりません",
     error: "エラー",
     generic: "エラーが発生しました",
+    operationFailed: "操作に失敗しました",
   },
   validation: {
     password: {
@@ -1625,16 +1643,30 @@ export const ja: TranslationDictionaryOverride = {
         title: "クレジット残高",
         subtitle: "AI分析の実行にクレジットを使用します",
         availableLabel: "利用可能なクレジット",
-        readyToUseTemplate: "{count} クレジット利用可能",
+        readyToUseTemplate: {
+          singular: "1 クレジット利用可能",
+          pluralTemplate: "{count} クレジット利用可能",
+        },
         reservedSuffixTemplate: "（進行中のジョブ用に{count}を予約済み）",
-        freeTrialRunsTemplate: "無料トライアル {runs}回{s} 残り",
-        freeTrialCreditsTemplate:
-          "無料トライアル {credits} クレジット{s} 利用可能",
+        freeTrialRunsTemplate: {
+          singular: "無料トライアル 1回 残り",
+          pluralTemplate: "無料トライアル {count}回 残り",
+        },
+        freeTrialCreditsTemplate: {
+          singular: "無料トライアル 1 クレジット 利用可能",
+          pluralTemplate: "無料トライアル {count} クレジット 利用可能",
+        },
         lifetimePurchased: "累計購入",
         lifetimeUsed: "累計利用",
         purchaseCta: "クレジットを購入",
-        compactLabel: "{count} クレジット{s}",
-        freeTrialBadge: "無料 {runs}回{s}",
+        compactLabel: {
+          singular: "1 クレジット",
+          pluralTemplate: "{count} クレジット",
+        },
+        freeTrialBadge: {
+          singular: "無料 1回",
+          pluralTemplate: "無料 {count}回",
+        },
       },
       paymentRequired: {
         titles: {
@@ -1648,9 +1680,19 @@ export const ja: TranslationDictionaryOverride = {
             "{serviceName}を実行するためのクレジットが不足しています。1回の分析には{credits}クレジットが必要です。",
         },
         serviceNameFallback: "このサービス",
-        balanceLabel: "利用可能: {count} クレジット{s}",
-        freeTrialLabel:
-          "無料 {runs}回{s_runs} 残り（無料 {credits} クレジット{s_credits}）",
+        balanceLabel: {
+          singular: "利用可能: 1 クレジット",
+          pluralTemplate: "利用可能: {count} クレジット",
+        },
+        freeTrialRunsLabel: {
+          singular: "無料 1回 残り",
+          pluralTemplate: "無料 {count}回 残り",
+        },
+        freeTrialCreditsLabel: {
+          singular: "無料 1 クレジット",
+          pluralTemplate: "無料 {count} クレジット",
+        },
+        freeTrialLabel: "{runsLabel}（{creditsLabel}）",
         actions: {
           purchase: "クレジットを購入",
           viewBilling: "請求を表示",
@@ -1668,12 +1710,15 @@ export const ja: TranslationDictionaryOverride = {
           "{pricePerAnalysis}）。",
         quickSelectLabel: "クイック選択",
         popularBadge: "人気",
-        analysisCountTemplate: "{count}件の分析{suffix}",
+        analysisCount: {
+          singular: "1件の分析",
+          pluralTemplate: "{count}件の分析",
+        },
         customAmountLabel: "または任意の数量を入力",
         customAmountPlaceholder: "最小 {minCredits} クレジット",
         customAmountError: "最小購入は{minCredits}クレジット（1分析）です",
         summaryLabel: "{count} クレジット",
-        summaryAnalysisTemplate: "＝ {count}件の分析{suffix}",
+        summaryAnalysisTemplate: "＝ {analysisLabel}",
         submit: {
           defaultTemplate: "{credits} クレジットを $" + "{price} で購入",
           processing: "処理中...",
@@ -3647,6 +3692,16 @@ export const ja: TranslationDictionaryOverride = {
             connectedOnTemplate: "接続日: {date}",
             notConnected: "未接続",
           },
+          actions: {
+            connect: "接続",
+            disconnect: "切断",
+            connecting: "接続中...",
+            disconnecting: "切断中...",
+          },
+          toasts: {
+            connectFailed: "接続に失敗しました。",
+            disconnectFailed: "切断に失敗しました。",
+          },
         },
         notifications: {
           title: "リマインダー",
@@ -3770,6 +3825,7 @@ export const ja: TranslationDictionaryOverride = {
           testEmail: {
             button: "テストメール",
             sendingLabel: "送信中…",
+            firstNameFallback: "テストユーザー",
             successToast: "テストメールを送信しました。",
             errorToast: "テストメールの送信に失敗しました。",
           },

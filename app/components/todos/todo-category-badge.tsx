@@ -6,6 +6,7 @@ import {
   TestTube,
   Utensils,
 } from "lucide-react";
+import { useTranslations } from "~/lib/i18n/context";
 import { cn } from "~/lib/utils";
 
 type Category =
@@ -24,35 +25,29 @@ interface TodoCategoryBadgeProps {
 
 const categoryConfig: Record<
   Category,
-  { label: string; icon: React.ElementType; color: string }
+  { icon: React.ElementType; color: string }
 > = {
   medication: {
-    label: "Medication",
     icon: Pill,
     color: "text-purple-600",
   },
   appointment: {
-    label: "Appointment",
     icon: Calendar,
     color: "text-blue-600",
   },
   exercise: {
-    label: "Exercise",
     icon: Activity,
     color: "text-green-600",
   },
   diet: {
-    label: "Diet",
     icon: Utensils,
     color: "text-orange-600",
   },
   lab_work: {
-    label: "Lab Work",
     icon: TestTube,
     color: "text-pink-600",
   },
   other: {
-    label: "Other",
     icon: MoreHorizontal,
     color: "text-gray-600",
   },
@@ -63,8 +58,27 @@ export function TodoCategoryBadge({
   className,
   showIcon = true,
 }: TodoCategoryBadgeProps) {
+  const { todos } = useTranslations();
   const config = categoryConfig[category] || categoryConfig.other;
   const Icon = config.icon;
+  const labels = todos.filters;
+
+  const label = (() => {
+    switch (category) {
+      case "medication":
+        return labels.medication;
+      case "appointment":
+        return labels.appointment;
+      case "exercise":
+        return labels.exercise;
+      case "diet":
+        return labels.diet;
+      case "lab_work":
+        return labels.labWork;
+      default:
+        return labels.other;
+    }
+  })();
 
   return (
     <span
@@ -74,7 +88,7 @@ export function TodoCategoryBadge({
       )}
     >
       {showIcon && <Icon className={cn("h-3 w-3", config.color)} />}
-      {config.label}
+      {label}
     </span>
   );
 }

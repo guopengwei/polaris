@@ -21,6 +21,7 @@ export const th: TranslationDictionaryOverride = {
       upload: "อัปโหลด",
       search: "ค้นหา",
       filter: "กรอง",
+      addFilter: "เพิ่มตัวกรอง",
       export: "ส่งออก",
       remove: "นำออก",
       more: "เพิ่มเติม",
@@ -68,6 +69,9 @@ export const th: TranslationDictionaryOverride = {
       changeAvatar: "เปลี่ยนอวาตาร์",
       deleteAvatar: "ลบอวาตาร์",
       addAvatar: "เพิ่มอวาตาร์",
+    },
+    aiTipBadge: {
+      label: "เคล็ดลับ Polaris",
     },
     status: {
       loading: "กำลังโหลด…",
@@ -126,7 +130,17 @@ export const th: TranslationDictionaryOverride = {
       confirmPassword: "ยืนยันรหัสผ่าน",
       description: "คำอธิบาย",
     },
+    commandPalette: {
+      title: "พาเลตคำสั่ง",
+      description: "ค้นหาคำสั่งเพื่อเรียกใช้งาน...",
+    },
     assistant: {
+      conversation: {
+        emptyState: {
+          title: "ยังไม่มีข้อความ",
+          description: "เริ่มการสนทนาเพื่อดูข้อความที่นี่",
+        },
+      },
       summaryCard: {
         title: "สรุปจากผู้ช่วย",
         online: "ออนไลน์",
@@ -141,6 +155,9 @@ export const th: TranslationDictionaryOverride = {
         thoughtDuration: "คิดอยู่ {seconds} วินาที",
         usedSourcesTemplate: "ใช้แหล่งข้อมูล {count} แห่ง",
         send: "ส่งข้อความ",
+      },
+      attachments: {
+        addPhotosOrFiles: "เพิ่มรูปภาพหรือไฟล์",
       },
     },
   },
@@ -424,6 +441,7 @@ export const th: TranslationDictionaryOverride = {
     notFound404: "404 ไม่พบหน้า",
     error: "ข้อผิดพลาด",
     generic: "เกิดข้อผิดพลาด",
+    operationFailed: "การดำเนินการล้มเหลว",
   },
   validation: {
     password: {
@@ -1458,15 +1476,30 @@ export const th: TranslationDictionaryOverride = {
         title: "ยอดเครดิต",
         subtitle: "ใช้เครดิตเพื่อเรียกใช้การวิเคราะห์ด้วย AI",
         availableLabel: "เครดิตที่ใช้ได้",
-        readyToUseTemplate: "มีเครดิตพร้อมใช้ {count} เครดิต",
+        readyToUseTemplate: {
+          singular: "มีเครดิตพร้อมใช้ 1 เครดิต",
+          pluralTemplate: "มีเครดิตพร้อมใช้ {count} เครดิต",
+        },
         reservedSuffixTemplate: " และ {count} เครดิตถูกกันไว้สำหรับงานที่กำลังดำเนินอยู่",
-        freeTrialRunsTemplate: "ทดลองใช้ฟรีเหลือ {runs} ครั้ง{s}",
-        freeTrialCreditsTemplate: "เครดิตทดลองใช้ฟรี {credits} เครดิต{s} ใช้ได้",
+        freeTrialRunsTemplate: {
+          singular: "ทดลองใช้ฟรีเหลือ 1 ครั้ง",
+          pluralTemplate: "ทดลองใช้ฟรีเหลือ {count} ครั้ง",
+        },
+        freeTrialCreditsTemplate: {
+          singular: "เครดิตทดลองใช้ฟรี 1 เครดิต ใช้ได้",
+          pluralTemplate: "เครดิตทดลองใช้ฟรี {count} เครดิต ใช้ได้",
+        },
         lifetimePurchased: "ซื้อทั้งหมด",
         lifetimeUsed: "ใช้ทั้งหมด",
         purchaseCta: "ซื้อเครดิต",
-        compactLabel: "{count} เครดิต{s}",
-        freeTrialBadge: "ฟรี {runs} ครั้ง{s}",
+        compactLabel: {
+          singular: "1 เครดิต",
+          pluralTemplate: "{count} เครดิต",
+        },
+        freeTrialBadge: {
+          singular: "ฟรี 1 ครั้ง",
+          pluralTemplate: "ฟรี {count} ครั้ง",
+        },
       },
       paymentRequired: {
         titles: {
@@ -1479,9 +1512,19 @@ export const th: TranslationDictionaryOverride = {
             "คุณมีเครดิตไม่เพียงพอสำหรับ {serviceName} การวิเคราะห์แต่ละครั้งใช้ {credits} เครดิต",
         },
         serviceNameFallback: "บริการนี้",
-        balanceLabel: "มีเครดิต {count} เครดิต{s} ใช้ได้",
-        freeTrialLabel:
-          "ฟรี {runs} ครั้ง{s_runs} เหลือ ({credits} เครดิต{s_credits} ทดลองใช้ฟรี)",
+        balanceLabel: {
+          singular: "มีเครดิต 1 เครดิต ใช้ได้",
+          pluralTemplate: "มีเครดิต {count} เครดิต ใช้ได้",
+        },
+        freeTrialRunsLabel: {
+          singular: "เหลือฟรี 1 ครั้ง",
+          pluralTemplate: "เหลือฟรี {count} ครั้ง",
+        },
+        freeTrialCreditsLabel: {
+          singular: "1 เครดิตทดลองใช้ฟรี",
+          pluralTemplate: "{count} เครดิตทดลองใช้ฟรี",
+        },
+        freeTrialLabel: "{runsLabel} ({creditsLabel})",
         actions: {
           purchase: "ซื้อเครดิต",
           viewBilling: "ดูการเรียกเก็บเงิน",
@@ -1499,12 +1542,15 @@ export const th: TranslationDictionaryOverride = {
           "{pricePerAnalysis} ต่อการวิเคราะห์).",
         quickSelectLabel: "เลือกแบบเร็ว",
         popularBadge: "ยอดนิยม",
-        analysisCountTemplate: "{count} การวิเคราะห์{suffix}",
+        analysisCount: {
+          singular: "1 การวิเคราะห์",
+          pluralTemplate: "{count} การวิเคราะห์",
+        },
         customAmountLabel: "หรือกรอกจำนวนเอง",
         customAmountPlaceholder: "ขั้นต่ำ {minCredits} เครดิต",
         customAmountError: "จำนวนซื้อขั้นต่ำคือ {minCredits} เครดิต (1 การวิเคราะห์)",
         summaryLabel: "{count} เครดิต",
-        summaryAnalysisTemplate: "= {count} การวิเคราะห์{suffix}",
+        summaryAnalysisTemplate: "= {analysisLabel}",
         submit: {
           defaultTemplate: "ซื้อ {credits} เครดิต ราคา $" + "{price}",
           processing: "กำลังประมวลผล...",
@@ -3381,6 +3427,16 @@ export const th: TranslationDictionaryOverride = {
             connectedOnTemplate: "เชื่อมต่อเมื่อ {date}",
             notConnected: "ยังไม่ได้เชื่อมต่อ",
           },
+          actions: {
+            connect: "เชื่อมต่อ",
+            disconnect: "ยกเลิกการเชื่อมต่อ",
+            connecting: "กำลังเชื่อมต่อ...",
+            disconnecting: "กำลังยกเลิกการเชื่อมต่อ...",
+          },
+          toasts: {
+            connectFailed: "เชื่อมต่อไม่สำเร็จ",
+            disconnectFailed: "ยกเลิกการเชื่อมต่อไม่สำเร็จ",
+          },
         },
         notifications: {
           title: "การแจ้งเตือน",
@@ -3443,6 +3499,7 @@ export const th: TranslationDictionaryOverride = {
           testEmail: {
             button: "ทดสอบอีเมล",
             sendingLabel: "กำลังส่ง…",
+            firstNameFallback: "ผู้ใช้ทดสอบ",
             successToast: "ส่งอีเมลทดสอบเรียบร้อยแล้ว",
             errorToast: "ส่งอีเมลทดสอบไม่สำเร็จ",
           },

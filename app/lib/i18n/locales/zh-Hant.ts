@@ -21,6 +21,7 @@ export const zh_Hant: TranslationDictionaryOverride = {
       upload: "上傳",
       search: "搜尋",
       filter: "篩選",
+      addFilter: "新增篩選條件",
       export: "匯出",
       remove: "移除",
       more: "更多",
@@ -68,6 +69,9 @@ export const zh_Hant: TranslationDictionaryOverride = {
       changeAvatar: "更改頭像",
       deleteAvatar: "刪除頭像",
       addAvatar: "添加頭像",
+    },
+    aiTipBadge: {
+      label: "Polaris 小貼士",
     },
     status: {
       loading: "載入中…",
@@ -126,6 +130,10 @@ export const zh_Hant: TranslationDictionaryOverride = {
       confirmPassword: "確認密碼",
       description: "描述",
     },
+    commandPalette: {
+      title: "命令面板",
+      description: "搜尋要執行的命令...",
+    },
     assistant: {
       breadcrumb: "助手",
       heroTitle: "AI 助手工作空間",
@@ -142,6 +150,12 @@ export const zh_Hant: TranslationDictionaryOverride = {
         updatedAgo: "{distance}前更新",
         readyFirstMessage: "已準備好接收您的第一則訊息",
         messagesCount: "{count} 則訊息",
+      },
+      conversation: {
+        emptyState: {
+          title: "尚無訊息",
+          description: "開始對話以在此查看訊息",
+        },
       },
       input: {
         placeholder: "向助手詢問摘要、下一步建議或後續追蹤…",
@@ -189,6 +203,9 @@ export const zh_Hant: TranslationDictionaryOverride = {
         thoughtDuration: "思考了 {seconds} 秒",
         usedSourcesTemplate: "使用了 {count} 個來源",
         send: "發送訊息",
+      },
+      attachments: {
+        addPhotosOrFiles: "新增相片或檔案",
       },
     },
   },
@@ -466,6 +483,7 @@ export const zh_Hant: TranslationDictionaryOverride = {
     notFound404: "404 找不到",
     error: "錯誤",
     generic: "發生錯誤",
+    operationFailed: "操作失敗",
   },
   validation: {
     password: {
@@ -1486,15 +1504,30 @@ export const zh_Hant: TranslationDictionaryOverride = {
         title: "點數餘額",
         subtitle: "使用點數執行 AI 分析",
         availableLabel: "可用點數",
-        readyToUseTemplate: "{count} 點數可用",
+        readyToUseTemplate: {
+          singular: "1 點數可用",
+          pluralTemplate: "{count} 點數可用",
+        },
         reservedSuffixTemplate: "，另有 {count} 點數保留給進行中的任務",
-        freeTrialRunsTemplate: "免費試用剩餘 {runs} 次{s}",
-        freeTrialCreditsTemplate: "免費試用點數 {credits} 點{s} 可用",
+        freeTrialRunsTemplate: {
+          singular: "免費試用剩餘 1 次",
+          pluralTemplate: "免費試用剩餘 {count} 次",
+        },
+        freeTrialCreditsTemplate: {
+          singular: "免費試用點數 1 點可用",
+          pluralTemplate: "免費試用點數 {count} 點可用",
+        },
         lifetimePurchased: "累計購買",
         lifetimeUsed: "累計使用",
         purchaseCta: "購買點數",
-        compactLabel: "{count} 點{s}",
-        freeTrialBadge: "免費 {runs} 次{s}",
+        compactLabel: {
+          singular: "1 點",
+          pluralTemplate: "{count} 點",
+        },
+        freeTrialBadge: {
+          singular: "免費 1 次",
+          pluralTemplate: "免費 {count} 次",
+        },
       },
       paymentRequired: {
         titles: {
@@ -1507,9 +1540,19 @@ export const zh_Hant: TranslationDictionaryOverride = {
             "點數不足以執行 {serviceName}。每次分析需要 {credits} 點數。",
         },
         serviceNameFallback: "此服務",
-        balanceLabel: "{count} 點{s} 可用",
-        freeTrialLabel:
-          "免費 {runs} 次{s_runs} 剩餘（免費試用點數 {credits} 點{s_credits}）",
+        balanceLabel: {
+          singular: "1 點可用",
+          pluralTemplate: "{count} 點可用",
+        },
+        freeTrialRunsLabel: {
+          singular: "免費 1 次剩餘",
+          pluralTemplate: "免費 {count} 次剩餘",
+        },
+        freeTrialCreditsLabel: {
+          singular: "免費試用點數 1 點",
+          pluralTemplate: "免費試用點數 {count} 點",
+        },
+        freeTrialLabel: "{runsLabel}（{creditsLabel}）",
         actions: {
           purchase: "購買點數",
           viewBilling: "查看帳務",
@@ -1527,12 +1570,15 @@ export const zh_Hant: TranslationDictionaryOverride = {
           "{pricePerAnalysis}）。",
         quickSelectLabel: "快速選擇",
         popularBadge: "熱門",
-        analysisCountTemplate: "{count} 次分析{suffix}",
+        analysisCount: {
+          singular: "1 次分析",
+          pluralTemplate: "{count} 次分析",
+        },
         customAmountLabel: "或輸入自訂數量",
         customAmountPlaceholder: "最低 {minCredits} 點",
         customAmountError: "最低購買為 {minCredits} 點（1 次分析）",
         summaryLabel: "{count} 點",
-        summaryAnalysisTemplate: "＝ {count} 次分析{suffix}",
+        summaryAnalysisTemplate: "＝ {analysisLabel}",
         submit: {
           defaultTemplate: "以 $" + "{price} 購買 {credits} 點數",
           processing: "處理中...",
@@ -3468,6 +3514,16 @@ export const zh_Hant: TranslationDictionaryOverride = {
             connectedOnTemplate: "連線日期：{date}",
             notConnected: "未連線",
           },
+          actions: {
+            connect: "連線",
+            disconnect: "中斷連線",
+            connecting: "連線中...",
+            disconnecting: "中斷連線中...",
+          },
+          toasts: {
+            connectFailed: "連線失敗。",
+            disconnectFailed: "中斷連線失敗。",
+          },
         },
         notifications: {
           title: "通知",
@@ -3587,6 +3643,7 @@ export const zh_Hant: TranslationDictionaryOverride = {
           testEmail: {
             button: "測試郵件",
             sendingLabel: "傳送中…",
+            firstNameFallback: "測試使用者",
             successToast: "測試郵件已成功傳送。",
             errorToast: "傳送測試郵件失敗。",
           },

@@ -3,6 +3,7 @@ import { useNavigate } from "react-router";
 
 import { Button } from "~/components/ui/button";
 import { useIsMobile } from "~/hooks/use-mobile";
+import { useTranslations } from "~/lib/i18n/context";
 
 interface MobileBackButtonProps {
   fallbackPath?: string;
@@ -21,6 +22,8 @@ export function MobileBackButton({
 }: MobileBackButtonProps) {
   const navigate = useNavigate();
   const isMobile = useIsMobile();
+  const { common } = useTranslations();
+  const resolvedLabel = label ?? common.actions.back;
 
   if (!isMobile) return null;
 
@@ -39,7 +42,7 @@ export function MobileBackButton({
       size="icon-lg"
       onClick={handleBack}
       className={className}
-      aria-label={label || "Go back"}
+      aria-label={resolvedLabel}
     >
       <ChevronLeft className="size-5" />
       {label && <span className="sr-only">{label}</span>}

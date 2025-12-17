@@ -9,6 +9,7 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "~/components/ui/popover";
+import { useTranslations } from "~/lib/i18n/context";
 import type { UserItem } from "./users-table";
 
 interface UserStatusFilterProps {
@@ -17,6 +18,7 @@ interface UserStatusFilterProps {
 
 export function UserStatusFilter({ table }: UserStatusFilterProps) {
   const id = useId();
+  const { admin, common } = useTranslations();
 
   // Role filter
   const roleColumn = table.getColumn("role");
@@ -84,6 +86,9 @@ export function UserStatusFilter({ table }: UserStatusFilterProps) {
 
   const totalActiveFilters = selectedRoles.length + selectedStatuses.length;
 
+  const roleLabels = admin.users.table.roles;
+  const statusLabels = admin.users.table.status;
+
   return (
     <Popover>
       <PopoverTrigger asChild>
@@ -93,7 +98,7 @@ export function UserStatusFilter({ table }: UserStatusFilterProps) {
             size={16}
             aria-hidden="true"
           />
-          Filter
+          {common.actions.filter}
           {totalActiveFilters > 0 && (
             <span className="-me-1 ms-3 inline-flex h-5 max-h-full items-center rounded border border-border bg-background px-1 font-[inherit] font-medium text-[0.625rem] text-muted-foreground/70">
               {totalActiveFilters}
@@ -106,7 +111,7 @@ export function UserStatusFilter({ table }: UserStatusFilterProps) {
           {/* Role Filter */}
           <div className="space-y-3">
             <div className="font-medium text-muted-foreground/60 text-xs uppercase">
-              Role
+              {admin.users.table.columns.role}
             </div>
             <div className="space-y-2">
               {uniqueRoleValues.map((value, i) => (
@@ -122,7 +127,7 @@ export function UserStatusFilter({ table }: UserStatusFilterProps) {
                     htmlFor={`${id}-role-${i}`}
                     className="flex grow justify-between gap-2 font-normal capitalize"
                   >
-                    {value}{" "}
+                    {roleLabels[value as keyof typeof roleLabels] ?? value}{" "}
                     <span className="ms-2 text-muted-foreground text-xs">
                       {roleCounts.get(value)}
                     </span>
@@ -135,7 +140,7 @@ export function UserStatusFilter({ table }: UserStatusFilterProps) {
           {/* Status Filter */}
           <div className="space-y-3">
             <div className="font-medium text-muted-foreground/60 text-xs uppercase">
-              Status
+              {admin.users.table.columns.status}
             </div>
             <div className="space-y-2">
               {["active", "banned"].map((value, i) => (
@@ -151,7 +156,7 @@ export function UserStatusFilter({ table }: UserStatusFilterProps) {
                     htmlFor={`${id}-status-${i}`}
                     className="flex grow justify-between gap-2 font-normal capitalize"
                   >
-                    {value}
+                    {statusLabels[value as keyof typeof statusLabels]}
                   </Label>
                 </div>
               ))}

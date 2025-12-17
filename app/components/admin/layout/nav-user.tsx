@@ -25,13 +25,8 @@ export function NavUser() {
   const navigate = useNavigate();
   const { isMobile } = useSidebar();
   const { user } = useAuthAdmin();
-  const translations = useTranslations();
-  const userMenuTranslations = translations.admin?.userMenu ??
-    translations.userNav ?? {
-      accountSettings: "Account Settings",
-      logout: "Log out",
-      avatarAlt: "User avatar",
-    };
+  const { admin } = useTranslations();
+  const userMenuTranslations = admin.userMenu;
   const { avatarUrl, placeholderUrl } = getAvatarUrl(user.image, user.name);
   const initials = user?.name?.slice(0, 2);
   const alt = user?.name ?? userMenuTranslations.avatarAlt;

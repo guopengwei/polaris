@@ -14,7 +14,7 @@ import {
   getRunsFromCredits,
 } from "~/lib/constants/credits";
 import { useTranslations } from "~/lib/i18n/context";
-import { formatTranslation } from "~/lib/i18n/format";
+import { formatCountTranslation, formatTranslation } from "~/lib/i18n/format";
 import { PurchaseCreditsDialog } from "./PurchaseCreditsDialog";
 
 interface PaymentRequiredPromptProps {
@@ -50,14 +50,16 @@ export function PaymentRequiredPrompt({
         });
 
   const freeTrialRunsRemaining = getRunsFromCredits(freeTrialRemaining);
-  const balanceCopy = formatTranslation(t.balanceLabel, {
-    count: creditBalance,
-  }).replace("{s}", creditBalance !== 1 ? "s" : "");
+  const balanceCopy = formatCountTranslation(t.balanceLabel, creditBalance);
   const freeTrialCopy = formatTranslation(t.freeTrialLabel, {
-    runs: freeTrialRunsRemaining,
-    credits: freeTrialRemaining,
-    s_runs: freeTrialRunsRemaining !== 1 ? "s" : "",
-    s_credits: freeTrialRemaining !== 1 ? "s" : "",
+    runsLabel: formatCountTranslation(
+      t.freeTrialRunsLabel,
+      freeTrialRunsRemaining,
+    ),
+    creditsLabel: formatCountTranslation(
+      t.freeTrialCreditsLabel,
+      freeTrialRemaining,
+    ),
   });
 
   return (
