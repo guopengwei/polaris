@@ -87,24 +87,19 @@ export function PriorityBadge({
   const variants = {
     critical: {
       variant: "destructive" as const,
-      label: t?.critical ?? "Critical",
+      label: t.critical,
     },
     important: {
       variant: "default" as const,
-      label: t?.important ?? "Important",
+      label: t.important,
     },
     helpful: {
       variant: "secondary" as const,
-      label: t?.helpful ?? "Helpful",
+      label: t.helpful,
     },
   };
 
-  const config = resolveBadgeConfig(
-    priority,
-    variants,
-    t?.unknown ?? "Unknown Priority",
-    "priority",
-  );
+  const config = resolveBadgeConfig(priority, variants, t.unknown, "priority");
 
   return <Badge variant={config.variant}>{config.label}</Badge>;
 }
@@ -122,21 +117,16 @@ export function UrgencyBadge({
   const variants = {
     immediate: {
       variant: "destructive" as const,
-      label: t?.immediate ?? "Immediate",
+      label: t.immediate,
     },
-    high: { variant: "default" as const, label: t?.high ?? "High" },
+    high: { variant: "default" as const, label: t.high },
     moderate: {
       variant: "secondary" as const,
-      label: t?.moderate ?? "Moderate",
+      label: t.moderate,
     },
   };
 
-  const config = resolveBadgeConfig(
-    urgency,
-    variants,
-    t?.unknown ?? "Unknown Urgency",
-    "urgency",
-  );
+  const config = resolveBadgeConfig(urgency, variants, t.unknown, "urgency");
 
   return <Badge variant={config.variant}>{config.label}</Badge>;
 }
@@ -154,19 +144,19 @@ export function MarkerTypeBadge({
   const variants = {
     prognostic: {
       variant: "outline" as const,
-      label: t?.prognostic ?? "Prognostic",
+      label: t.prognostic,
     },
     predictive: {
       variant: "default" as const,
-      label: t?.predictive ?? "Predictive",
+      label: t.predictive,
     },
-    both: { variant: "secondary" as const, label: t?.both ?? "Both" },
+    both: { variant: "secondary" as const, label: t.both },
   };
 
   const config = resolveBadgeConfig(
     markerType,
     variants,
-    t?.unknown ?? "Unknown Marker",
+    t.unknown,
     "markerType",
   );
 
@@ -181,11 +171,7 @@ export function BiomarkerTable({ markers }: { markers: MolecularMarker[] }) {
   const t =
     useTranslations().dashboard.guidelines.components.utils.biomarkerTable;
   if (markers.length === 0) {
-    return (
-      <p className="text-muted-foreground text-sm">
-        {t?.empty ?? "No molecular markers identified"}
-      </p>
-    );
+    return <p className="text-muted-foreground text-sm">{t.empty}</p>;
   }
 
   return (
@@ -198,7 +184,7 @@ export function BiomarkerTable({ markers }: { markers: MolecularMarker[] }) {
           <div className="flex flex-wrap items-center gap-3">
             <div className="flex-1">
               <p className="font-semibold text-muted-foreground text-xs uppercase">
-                {t?.biomarker ?? "Biomarker"}
+                {t.biomarker}
               </p>
               <p className="break-words font-semibold text-lg">
                 {marker.biomarker}
@@ -210,13 +196,13 @@ export function BiomarkerTable({ markers }: { markers: MolecularMarker[] }) {
           <div className="grid gap-3 md:grid-cols-2">
             <div className="rounded-md border bg-background p-3">
               <p className="font-semibold text-muted-foreground text-xs uppercase">
-                {t?.result ?? "Result"}
+                {t.result}
               </p>
               <p className="break-words text-sm">{marker.result}</p>
             </div>
             <div className="rounded-md border bg-background p-3 md:col-span-2">
               <p className="font-semibold text-muted-foreground text-xs uppercase">
-                {t?.significance ?? "Clinical Significance"}
+                {t.significance}
               </p>
               <p className="break-words text-muted-foreground text-sm">
                 {marker.significance}
@@ -268,11 +254,7 @@ export function DataGapsAlert({ gaps }: { gaps: DataGap[] }) {
 export function TreatmentTimeline({ phases }: { phases: TimelinePhase[] }) {
   const t = useTranslations().dashboard.guidelines.components.utils.timeline;
   if (phases.length === 0) {
-    return (
-      <p className="text-muted-foreground text-sm">
-        {t?.notAvailable ?? "Treatment timeline not available"}
-      </p>
-    );
+    return <p className="text-muted-foreground text-sm">{t.notAvailable}</p>;
   }
 
   const sorted = [...phases].sort((a, b) => a.sequence - b.sequence);
@@ -323,9 +305,7 @@ export function TreatmentPathCard({ path }: { path: TreatmentPath }) {
 
       <div className="space-y-2">
         <div>
-          <p className="break-words font-medium text-sm">
-            {t?.protocol ?? "Protocol:"}
-          </p>
+          <p className="break-words font-medium text-sm">{t.protocol}</p>
           <ul className="mt-1 list-inside list-disc space-y-1">
             {path.protocol.map((drug) => (
               <li key={drug} className="break-words text-sm">
@@ -336,18 +316,14 @@ export function TreatmentPathCard({ path }: { path: TreatmentPath }) {
         </div>
 
         <div>
-          <p className="break-words font-medium text-sm">
-            {t?.mechanism ?? "Mechanism:"}
-          </p>
+          <p className="break-words font-medium text-sm">{t.mechanism}</p>
           <p className="break-words text-muted-foreground text-sm">
             {path.mechanism}
           </p>
         </div>
 
         <div>
-          <p className="break-words font-medium text-sm">
-            {t?.evidence ?? "Evidence Level:"}
-          </p>
+          <p className="break-words font-medium text-sm">{t.evidence}</p>
           <p className="break-words text-muted-foreground text-sm">
             {path.evidenceLevel}
           </p>
@@ -357,7 +333,7 @@ export function TreatmentPathCard({ path }: { path: TreatmentPath }) {
           <div className="rounded-md border border-destructive/50 bg-destructive/10 p-3">
             <p className="mb-2 flex items-center gap-2 break-words font-semibold text-destructive text-sm">
               <AlertCircle className="size-4" />
-              {t?.contraindications ?? "Contraindication Warnings"}
+              {t.contraindications}
             </p>
             <ul className="space-y-1">
               {path.contraindicationWarnings.map((warning, idx) => (
@@ -388,11 +364,7 @@ export function SideEffectMatrix({
   const t =
     useTranslations().dashboard.guidelines.components.utils.sideEffectMatrix;
   if (profiles.length === 0) {
-    return (
-      <p className="text-muted-foreground text-sm">
-        {t?.empty ?? "No side effect information available"}
-      </p>
-    );
+    return <p className="text-muted-foreground text-sm">{t.empty}</p>;
   }
 
   return (
@@ -400,10 +372,10 @@ export function SideEffectMatrix({
       <Table className="[&_th]:!whitespace-normal [&_td]:!whitespace-normal [&_td]:break-words [&_td]:align-top [&_th]:align-top">
         <TableHeader>
           <TableRow>
-            <TableHead className="w-[150px]">{t?.drug ?? "Drug"}</TableHead>
-            <TableHead>{t?.acute ?? "Acute (Immediate)"}</TableHead>
-            <TableHead>{t?.cumulative ?? "Cumulative (Over Time)"}</TableHead>
-            <TableHead>{t?.longTerm ?? "Long-term/Latent"}</TableHead>
+            <TableHead className="w-[150px]">{t.drug}</TableHead>
+            <TableHead>{t.acute}</TableHead>
+            <TableHead>{t.cumulative}</TableHead>
+            <TableHead>{t.longTerm}</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
@@ -446,11 +418,7 @@ export function SideEffectMatrix({
 export function PrehabChecklist({ actions }: { actions: PrehabAction[] }) {
   const t = useTranslations().dashboard.guidelines.components.utils.prehab;
   if (actions.length === 0) {
-    return (
-      <p className="text-muted-foreground text-sm">
-        {t?.empty ?? "No prehabilitation recommendations available"}
-      </p>
-    );
+    return <p className="text-muted-foreground text-sm">{t.empty}</p>;
   }
 
   return (
@@ -467,8 +435,7 @@ export function PrehabChecklist({ actions }: { actions: PrehabAction[] }) {
               {action.rationale}
             </p>
             <p className="break-words text-muted-foreground text-xs">
-              <span className="font-medium">{t?.timing ?? "Timing:"}</span>{" "}
-              {action.timing}
+              <span className="font-medium">{t.timing}</span> {action.timing}
             </p>
           </div>
         </div>

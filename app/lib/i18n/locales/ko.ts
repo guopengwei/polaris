@@ -11,6 +11,7 @@ export const ko: TranslationDictionaryOverride = {
       getStarted: "무료로 시작하기",
       startFreeToday: "오늘 무료로 시작하세요",
       seeHowItWorks: "이용 방법 알아보기",
+      signOut: "로그아웃",
       save: "저장",
       cancel: "취소",
       delete: "삭제",
@@ -72,6 +73,7 @@ export const ko: TranslationDictionaryOverride = {
       loading: "로딩 중…",
       saving: "저장 중…",
       deleting: "삭제 중…",
+      signingOut: "로그아웃 중…",
       processing: "처리 중…",
       reprocessing: "재처리 중…",
       updating: "업데이트 중…",
@@ -185,6 +187,7 @@ export const ko: TranslationDictionaryOverride = {
         thinking: "생각 중...",
         thoughtShort: "몇 초 동안 생각했습니다",
         thoughtDuration: "{seconds}초 동안 생각했습니다",
+        usedSourcesTemplate: "출처 {count}개 사용",
         send: "메시지 보내기",
       },
     },
@@ -1728,6 +1731,11 @@ export const ko: TranslationDictionaryOverride = {
           unexpectedResponse: "서버에서 예기치 않은 응답을 반환했습니다.",
           uploadFailed: "업로드에 실패했습니다. 다시 시도해 주세요.",
           unreachable: "서버에 연결할 수 없습니다.",
+          duplicate: {
+            alreadyUploadedToast: "이 파일은 이미 업로드되었습니다.",
+            alreadyUploadedInline: "이미 업로드됨.",
+            viewDocument: "문서 보기",
+          },
         },
       },
       detail: {
@@ -1908,6 +1916,7 @@ export const ko: TranslationDictionaryOverride = {
           uploaded: "업로드 시각",
           queueStatus: "대기열 상태",
           summary: "요약",
+          viewSummaryAriaTemplate: "{title} 요약 보기",
           aiStatus: "AI 상태",
           queueStatusNoJobs: "대기 중인 작업이 없습니다",
           queueStatusWaitingTemplate: "{time}부터 분석 대기 중",
@@ -1936,6 +1945,10 @@ export const ko: TranslationDictionaryOverride = {
           confirmDelete: "삭제",
           confirmDeleting: "삭제 중…",
           toastDeleted: "문서가 삭제되었습니다.",
+        },
+        actions: {
+          loadMore: "문서 더 불러오기",
+          loadingMore: "불러오는 중…",
         },
       },
     },
@@ -2000,6 +2013,10 @@ export const ko: TranslationDictionaryOverride = {
       pageDescriptionPatient: "지원팀과 안전하게 소통하세요.",
       pageDescriptionCaregiver: "환자와 안전하게 소통하세요.",
       threadsTitle: "대화 목록",
+      typingIndicator: {
+        anonymous: "입력 중...",
+        namedTemplate: "{name}님이 입력 중...",
+      },
       emptyThreads: {
         title: "대화가 없습니다",
         descriptionPatient:
@@ -3005,6 +3022,8 @@ export const ko: TranslationDictionaryOverride = {
       },
     },
     secondOpinionPage: {
+      breadcrumb: "2차 소견",
+      metaTitle: "독립적인 2차 소견",
       title: "독립적인 2차 소견",
       description:
         "NCCN 가이드라인을 기반으로 진단의 확실성을 검토하고, 치료의 빈틈을 찾아내며, 사례에 맞는 다음 단계까지 제시하는 솔직한 2차 소견을 요청할 수 있습니다.",
@@ -3013,6 +3032,9 @@ export const ko: TranslationDictionaryOverride = {
         "먼저 가이드라인 분석을 실행하면 2차 소견 기능을 사용할 수 있습니다.",
       section: {
         latestAnalysisTemplate: "최근 분석 {time}",
+        generatedTemplate: "{time} 생성됨",
+        unknownTime: "알 수 없음",
+        carePlanLabel: "내 치료 계획",
         currentPlanDescription:
           "최신 진료 기록을 자동으로 사용합니다—가이드라인 선택이 필요 없습니다.",
         latestRecordsTitle: "최신 의료 기록 사용—사전 분석 불필요.",
@@ -3082,6 +3104,7 @@ export const ko: TranslationDictionaryOverride = {
         placeholder:
           "예: 최근 영상 검사 결과를 고려했을 때, 병합 요법으로 변경해야 할까요?",
         helper: "이 질문은 위의 기본 임상 질문에 더해 추가로 다뤄집니다.",
+        refreshingHelper: "2차 소견을 새로 고치는 중 — 보통 2~5분.",
         submitLabel: "2차 소견 요청",
         submitQueuedLabel: "대기열에 추가됨",
         queuedHelper: "보고서가 준비되면 알려드립니다 (보통 2~5분 소요).",
@@ -3096,6 +3119,19 @@ export const ko: TranslationDictionaryOverride = {
           "{guideline} 결과가 수 분 내에 업데이트됩니다.",
         errorTitle: "2차 소견을 대기열에 추가하지 못했습니다",
         paymentRequired: "2차 소견을 요청하려면 크레딧을 추가하세요.",
+      },
+      statuses: {
+        queued: "대기 중",
+        processing: "처리 중",
+        completed: "완료",
+        failed: "실패",
+        unknown: "알 수 없음",
+      },
+      errors: {
+        unknownIntent: "유효하지 않은 요청입니다.",
+        missingGuideline: "가이드라인 선택이 누락되었습니다.",
+        serverConfiguration: "서버 설정 오류입니다. 다시 시도해 주세요.",
+        unexpected: "문제가 발생했습니다. 다시 시도해 주세요.",
       },
       jobs: {
         title: "최근 2차 소견 작업",
@@ -3151,6 +3187,9 @@ export const ko: TranslationDictionaryOverride = {
       pageTitle: "심층 검색 연구",
       pageDescription:
         "Gemini와 Google 검색을 연동하여 최신 치료 옵션, 임상 근거, 관련 문헌을 귀하의 프로필에 맞춰 심층적으로 조사합니다.",
+      reportModal: {
+        userQuestionLabel: "사용자 질문",
+      },
       newSearch: {
         label: "어떤 주제를 조사할까요?",
         title: "새 검색 시작",
@@ -3213,6 +3252,12 @@ export const ko: TranslationDictionaryOverride = {
       reportViewer: {
         disclaimer:
           "심층 검색은 3단계 자동화 프로세스로 진행됩니다. 결과는 전문적인 의학적 조언을 대체할 수 없습니다.",
+        helpers: {
+          queued: "딥 서치가 대기열에 있으며 곧 시작됩니다...",
+          processing:
+            "소스를 조사하고 분석하는 중입니다. 몇 분 걸릴 수 있습니다...",
+          failed: "검색 중 문제가 발생했습니다. 다시 시도해 주세요.",
+        },
         emptyTitle: "심층 검색 보고서",
         emptyDescription: "결과를 보려면 이전 검색을 선택하세요.",
         emptyHelper:
@@ -3530,6 +3575,12 @@ export const ko: TranslationDictionaryOverride = {
           signedInAs: "현재 로그인된 계정: {email}",
           deleteAccount: "계정 삭제",
           deleteDescription: "계정을 영구적으로 삭제합니다.",
+          deleteDialog: {
+            title: "최종 확인",
+            descriptionTemplate:
+              "이 작업은 되돌릴 수 없습니다. 확인하려면 이메일 주소 {email}을(를) 입력하세요.",
+            placeholderTemplate: "확인을 위해 {email} 입력",
+          },
         },
         appearance: {
           title: "화면 설정",
@@ -3546,6 +3597,10 @@ export const ko: TranslationDictionaryOverride = {
         connections: {
           title: "연동 관리",
           description: "타사 서비스와 계정을 연결할 수 있습니다.",
+          status: {
+            connectedOnTemplate: "{date}에 연결됨",
+            notConnected: "연결되지 않음",
+          },
         },
         notifications: {
           title: "알림",
@@ -3649,14 +3704,26 @@ export const ko: TranslationDictionaryOverride = {
           cardDescription: "어떤 이메일을 언제 받을지 설정하세요.",
           save: "설정 저장",
           saving: "저장 중...",
+          unsavedChanges: "저장되지 않은 변경 사항이 있습니다",
+          toasts: {
+            saveSuccess: "알림 설정이 업데이트되었습니다.",
+            saveError: "설정을 업데이트하지 못했습니다.",
+          },
           enableLabel: "이메일 알림 켜기",
           enableDescription: "Polaris의 이메일 알림을 받습니다.",
+          enableDescriptionTemplate: "{email}로 이메일 알림 받기",
           frequencyLabel: "알림 빈도",
           frequencyHelp: "얼마나 자주 알림을 받을지 선택하세요.",
           digestTimeLabel: "요약 시간",
           digestTimeHelp: "언제 요약 메일을 받으시겠습니까?",
           categoriesLabel: "알림 카테고리",
           categoriesDescription: "수신할 알림 유형을 선택하세요.",
+          testEmail: {
+            button: "테스트 이메일",
+            sendingLabel: "전송 중…",
+            successToast: "테스트 이메일을 전송했습니다.",
+            errorToast: "테스트 이메일 전송에 실패했습니다.",
+          },
           frequencyOptions: {
             instant: "즉시",
             daily: "매일",

@@ -11,6 +11,7 @@ export const fr: TranslationDictionaryOverride = {
       getStarted: "Commencer gratuitement",
       startFreeToday: "Essayez gratuitement dès aujourd’hui",
       seeHowItWorks: "Découvrir le fonctionnement",
+      signOut: "Se déconnecter",
       save: "Enregistrer",
       cancel: "Annuler",
       delete: "Supprimer",
@@ -73,6 +74,7 @@ export const fr: TranslationDictionaryOverride = {
       loading: "Chargement…",
       saving: "Enregistrement…",
       deleting: "Suppression…",
+      signingOut: "Déconnexion…",
       processing: "Traitement…",
       reprocessing: "Nouveau traitement…",
       updating: "Mise à jour…",
@@ -191,6 +193,7 @@ export const fr: TranslationDictionaryOverride = {
         thinking: "Réflexion...",
         thoughtShort: "Réflexion de quelques secondes",
         thoughtDuration: "Réflexion pendant {seconds} secondes",
+        usedSourcesTemplate: "Sources utilisées : {count}",
         send: "Envoyer le message",
       },
     },
@@ -1777,6 +1780,11 @@ export const fr: TranslationDictionaryOverride = {
           unexpectedResponse: "Erreur serveur inattendue.",
           uploadFailed: "Échec de l'envoi. Veuillez réessayer.",
           unreachable: "Serveur injoignable.",
+          duplicate: {
+            alreadyUploadedToast: "Ce fichier a déjà été téléversé.",
+            alreadyUploadedInline: "Déjà téléversé.",
+            viewDocument: "Voir le document",
+          },
         },
       },
       detail: {
@@ -1956,6 +1964,7 @@ export const fr: TranslationDictionaryOverride = {
           uploaded: "Date d'ajout",
           queueStatus: "File d'attente",
           summary: "Résumé",
+          viewSummaryAriaTemplate: "Afficher le résumé de {title}",
           aiStatus: "Analyse IA",
           queueStatusNoJobs: "Aucune tâche",
           queueStatusWaitingTemplate: "En attente depuis {time}",
@@ -1983,6 +1992,10 @@ export const fr: TranslationDictionaryOverride = {
           confirmDelete: "Supprimer définitivement",
           confirmDeleting: "Suppression...",
           toastDeleted: "Document supprimé.",
+        },
+        actions: {
+          loadMore: "Charger plus de documents",
+          loadingMore: "Chargement…",
         },
       },
     },
@@ -2051,6 +2064,10 @@ export const fr: TranslationDictionaryOverride = {
       pageDescriptionCaregiver:
         "Communiquez en toute sécurité avec vos patients.",
       threadsTitle: "Conversations",
+      typingIndicator: {
+        anonymous: "Saisie...",
+        namedTemplate: "{name} est en train d’écrire...",
+      },
       emptyThreads: {
         title: "Aucune conversation",
         descriptionPatient:
@@ -2623,6 +2640,9 @@ export const fr: TranslationDictionaryOverride = {
       pageTitle: "Recherche médicale avancée",
       pageDescription:
         "Combinez la puissance de Gemini et Google Search pour identifier de nouvelles pistes thérapeutiques et accéder aux dernières preuves cliniques pertinentes pour votre dossier.",
+      reportModal: {
+        userQuestionLabel: "Question de l’utilisateur",
+      },
       newSearch: {
         label: "Sujet de la recherche",
         title: "Nouvelle recherche",
@@ -2684,6 +2704,14 @@ export const fr: TranslationDictionaryOverride = {
       reportViewer: {
         disclaimer:
           "Cette recherche automatisée est fournie à titre informatif et ne remplace pas un avis médical professionnel.",
+        helpers: {
+          queued:
+            "Votre recherche avancée est en file d’attente et va démarrer sous peu...",
+          processing:
+            "Recherche et analyse des sources. Cela peut prendre quelques minutes...",
+          failed:
+            "Une erreur s’est produite pendant la recherche. Veuillez réessayer.",
+        },
         emptyTitle: "Rapport de recherche",
         emptyDescription: "Sélectionnez une recherche pour voir les résultats.",
         emptyHelper:
@@ -3209,6 +3237,8 @@ export const fr: TranslationDictionaryOverride = {
       },
     },
     secondOpinionPage: {
+      breadcrumb: "Deuxième avis",
+      metaTitle: "Second Avis Indépendant",
       title: "Second Avis Indépendant",
       description:
         "Obtenez un éclairage objectif basé sur les standards NCCN : évaluation du diagnostic, analyse du traitement, identification des écarts et recommandations pour la suite.",
@@ -3217,6 +3247,9 @@ export const fr: TranslationDictionaryOverride = {
         "Veuillez d'abord lancer une analyse des recommandations pour activer cette fonctionnalité.",
       section: {
         latestAnalysisTemplate: "Dernière analyse {time}",
+        generatedTemplate: "Généré {time}",
+        unknownTime: "inconnu",
+        carePlanLabel: "Votre plan de soins",
         currentPlanDescription:
           "Nous utilisons automatiquement votre contexte de soins le plus récent — aucune sélection de guide nécessaire.",
         latestRecordsTitle:
@@ -3289,6 +3322,8 @@ export const fr: TranslationDictionaryOverride = {
           "Ex: Au vu de mon dernier scanner, une combinaison de traitements est-elle envisageable ?",
         helper:
           "Cette question sera traitée en priorité, en plus de l'analyse standard.",
+        refreshingHelper:
+          "Actualisation de votre second avis — généralement 2 à 5 minutes.",
         submitLabel: "Demander le Second Avis",
         submitQueuedLabel: "En file d'attente",
         queuedHelper:
@@ -3302,6 +3337,20 @@ export const fr: TranslationDictionaryOverride = {
         queuedDescriptionTemplate: "Mise à jour pour {guideline} en cours.",
         errorTitle: "Erreur",
         paymentRequired: "Crédits insuffisants pour cette demande.",
+      },
+      statuses: {
+        queued: "En file d'attente",
+        processing: "En cours",
+        completed: "Terminé",
+        failed: "Échec",
+        unknown: "Inconnu",
+      },
+      errors: {
+        unknownIntent: "Demande invalide.",
+        missingGuideline: "Sélection de protocole manquante.",
+        serverConfiguration:
+          "Erreur de configuration du serveur. Veuillez réessayer.",
+        unexpected: "Une erreur est survenue. Veuillez réessayer.",
       },
       jobs: {
         title: "Historique",
@@ -3599,6 +3648,12 @@ export const fr: TranslationDictionaryOverride = {
           deleteAccount: "Supprimer mon compte",
           deleteDescription:
             "Action irréversible. Toutes vos données seront effacées.",
+          deleteDialog: {
+            title: "Confirmation finale",
+            descriptionTemplate:
+              "Cette action est irréversible. Pour confirmer, saisissez l’adresse e-mail {email}.",
+            placeholderTemplate: "Saisissez {email} pour confirmer",
+          },
         },
         appearance: {
           title: "Apparence",
@@ -3614,6 +3669,10 @@ export const fr: TranslationDictionaryOverride = {
         connections: {
           title: "Comptes liés",
           description: "Gérez vos connexions aux services tiers.",
+          status: {
+            connectedOnTemplate: "Connecté le {date}",
+            notConnected: "Non connecté",
+          },
         },
         notifications: {
           title: "Notifications",
@@ -3724,15 +3783,29 @@ export const fr: TranslationDictionaryOverride = {
           cardDescription: "Sélectionnez vos thématiques d'intérêt.",
           save: "Mettre à jour",
           saving: "Mise à jour...",
+          unsavedChanges: "Vous avez des modifications non enregistrées",
+          toasts: {
+            saveSuccess:
+              "Les préférences de notification ont été mises à jour.",
+            saveError: "Impossible de mettre à jour les préférences.",
+          },
           enableLabel: "Recevoir des e-mails",
           enableDescription:
             "Active ou désactive tous les e-mails non essentiels.",
+          enableDescriptionTemplate:
+            "Recevoir des notifications par e-mail à {email}",
           frequencyLabel: "Fréquence globale",
           frequencyHelp: "Rythme souhaité pour les communications.",
           digestTimeLabel: "Heure du digest",
           digestTimeHelp: "Heure d'envoi de votre récapitulatif.",
           categoriesLabel: "Thématiques",
           categoriesDescription: "Cochez les catégories qui vous intéressent.",
+          testEmail: {
+            button: "E-mail de test",
+            sendingLabel: "Envoi…",
+            successToast: "E-mail de test envoyé.",
+            errorToast: "Échec de l’envoi de l’e-mail de test.",
+          },
           frequencyOptions: {
             instant: "Immédiat",
             daily: "Quotidien",

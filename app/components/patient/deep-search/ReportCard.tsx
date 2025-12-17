@@ -22,19 +22,16 @@ export function DeepSearchReportCard({
   isActive,
   onSelect,
 }: ReportCardProps) {
-  const t = useTranslations().dashboard.deepSearch;
-  const statusLabels: Record<string, string> = t?.reportCard?.status ?? {
-    queued: "Queued",
-    processing: "Processing",
-    completed: "Completed",
-    failed: "Failed",
-  };
+  const { common, dashboard } = useTranslations();
+  const t = dashboard.deepSearch;
+  const statusLabels = t.reportCard.status;
   const completedLabel = report.completedAt
     ? formatDistanceToNowStrict(new Date(report.completedAt), {
         addSuffix: true,
       })
-    : (t?.reportCard?.inProgress ?? "In progress");
-  const statusLabel = statusLabels[report.status] ?? report.status;
+    : t.reportCard.inProgress;
+  const statusLabel =
+    statusLabels[report.status as keyof typeof statusLabels] ?? report.status;
   const badgeStatus: StatusBadgeProps["status"] = KNOWN_STATUSES.includes(
     report.status as (typeof KNOWN_STATUSES)[number],
   )
@@ -80,16 +77,12 @@ export function DeepSearchReportCard({
       <div className="mt-3 flex items-center justify-between gap-2">
         <div className="flex items-center gap-3 text-muted-foreground text-xs">
           <span>
-            {report.citationCount}{" "}
-            {t?.reportCard?.citationsLabel ?? "citations"}
+            {report.citationCount} {t.reportCard.citationsLabel}
           </span>
           <span>
             {report.status === "completed"
-              ? (t?.reportCard?.readyLabel ?? "Report ready")
-              : (
-                  t?.reportCard?.roundProgressTemplate ??
-                  "Round progress {done} / {total}"
-                )
+              ? t.reportCard.readyLabel
+              : t.reportCard.roundProgressTemplate
                   .replace("{done}", String(completedRounds))
                   .replace("{total}", String(totalRoundTarget))}
           </span>
@@ -100,7 +93,7 @@ export function DeepSearchReportCard({
             variant="outline"
             onClick={() => onSelect?.(report.id)}
           >
-            View
+            {common.actions.view}
           </Button>
         )}
       </div>

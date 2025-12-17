@@ -115,7 +115,7 @@ function BreadcrumbEllipsis({
     >
       <MoreHorizontal className="size-4" />
       <span className="sr-only">
-        {common.actions.more ?? "More"}
+        {common.actions.more}
       </span>
     </span>
   );

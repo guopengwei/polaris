@@ -6,6 +6,9 @@ const deepSearchVi = {
   pageTitle: "Nghiên cứu chuyên sâu",
   pageDescription:
     "Kết hợp sức mạnh của Gemini và Google Search để khám phá các phương pháp điều trị mới, bằng chứng lâm sàng và tài liệu tham khảo được cá nhân hóa riêng cho hồ sơ y tế của bạn.",
+  reportModal: {
+    userQuestionLabel: "Câu hỏi của người dùng",
+  },
   newSearch: {
     label: "Bạn đang băn khoăn điều gì?",
     title: "Bắt đầu tìm kiếm mới",
@@ -69,6 +72,11 @@ const deepSearchVi = {
   reportViewer: {
     disclaimer:
       "Deep Search tự động thực hiện ba vòng nghiên cứu. Kết quả này chỉ mang tính tham khảo và hỗ trợ thông tin, không thay thế cho lời khuyên y tế chuyên nghiệp.",
+    helpers: {
+      queued: "Deep Search của bạn đang ở hàng đợi và sẽ bắt đầu sớm...",
+      processing: "Đang nghiên cứu và phân tích nguồn. Có thể mất vài phút...",
+      failed: "Đã xảy ra lỗi trong quá trình tìm kiếm. Vui lòng thử lại.",
+    },
     emptyTitle: "Báo cáo tìm kiếm chuyên sâu",
     emptyDescription: "Chọn một mục từ lịch sử tìm kiếm để xem chi tiết.",
     emptyHelper:
@@ -151,6 +159,7 @@ export const vi: TranslationDictionaryOverride = {
       getStarted: "Bắt đầu miễn phí",
       startFreeToday: "Bắt đầu miễn phí ngay",
       seeHowItWorks: "Xem cách hoạt động",
+      signOut: "Đăng xuất",
       save: "Lưu",
       cancel: "Hủy",
       delete: "Xóa",
@@ -212,6 +221,7 @@ export const vi: TranslationDictionaryOverride = {
       loading: "Đang tải…",
       saving: "Đang lưu…",
       deleting: "Đang xóa…",
+      signingOut: "Đang đăng xuất…",
       processing: "Đang xử lý…",
       reprocessing: "Đang xử lý lại…",
       updating: "Đang cập nhật…",
@@ -277,6 +287,7 @@ export const vi: TranslationDictionaryOverride = {
         thinking: "Đang suy nghĩ...",
         thoughtShort: "Suy nghĩ trong vài giây",
         thoughtDuration: "Suy nghĩ trong {seconds} giây",
+        usedSourcesTemplate: "Đã sử dụng {count} nguồn",
         send: "Gửi tin nhắn",
       },
     },
@@ -1764,6 +1775,11 @@ export const vi: TranslationDictionaryOverride = {
           unexpectedResponse: "Máy chủ phản hồi không mong đợi.",
           uploadFailed: "Tải lên thất bại. Vui lòng thử lại.",
           unreachable: "Không thể kết nối đến máy chủ.",
+          duplicate: {
+            alreadyUploadedToast: "Tệp này đã được tải lên rồi.",
+            alreadyUploadedInline: "Đã tải lên.",
+            viewDocument: "Xem tài liệu",
+          },
         },
       },
       detail: {
@@ -1950,6 +1966,7 @@ export const vi: TranslationDictionaryOverride = {
           uploaded: "Thời gian tải lên",
           queueStatus: "Trạng thái hàng chờ",
           summary: "Tóm tắt",
+          viewSummaryAriaTemplate: "Xem tóm tắt cho {title}",
           aiStatus: "Trạng thái AI",
           queueStatusNoJobs: "Không có tác vụ nào đang chờ",
           queueStatusWaitingTemplate: "Đang chờ phân tích từ {time}",
@@ -1978,6 +1995,10 @@ export const vi: TranslationDictionaryOverride = {
           confirmDelete: "Xóa",
           confirmDeleting: "Đang xóa…",
           toastDeleted: "Đã xóa tài liệu.",
+        },
+        actions: {
+          loadMore: "Tải thêm tài liệu",
+          loadingMore: "Đang tải…",
         },
       },
     },
@@ -2047,6 +2068,10 @@ export const vi: TranslationDictionaryOverride = {
       pageDescriptionCaregiver:
         "Trao đổi an toàn và riêng tư với bệnh nhân của bạn.",
       threadsTitle: "Hội thoại",
+      typingIndicator: {
+        anonymous: "Đang nhập...",
+        namedTemplate: "{name} đang nhập...",
+      },
       emptyThreads: {
         title: "Chưa có tin nhắn",
         descriptionPatient:
@@ -3038,6 +3063,8 @@ export const vi: TranslationDictionaryOverride = {
       },
     },
     secondOpinionPage: {
+      breadcrumb: "Ý kiến thứ hai",
+      metaTitle: "Ý kiến thứ hai độc lập",
       title: "Ý kiến thứ hai độc lập",
       description:
         "Yêu cầu một bản đánh giá độc lập dựa trên chuẩn NCCN để xác nhận độ chính xác của chẩn đoán, phát hiện những điểm chưa hợp lý trong điều trị và đề xuất các bước đi tiếp theo.",
@@ -3046,6 +3073,9 @@ export const vi: TranslationDictionaryOverride = {
         "Vui lòng chạy phân tích phác đồ điều trị trước để sử dụng tính năng này.",
       section: {
         latestAnalysisTemplate: "Phân tích gần nhất lúc {time}",
+        generatedTemplate: "Tạo {time}",
+        unknownTime: "không rõ",
+        carePlanLabel: "Kế hoạch điều trị của bạn",
         currentPlanDescription:
           "Chúng tôi tự động sử dụng bối cảnh chăm sóc mới nhất của bạn—không cần chọn phác đồ.",
         latestRecordsTitle:
@@ -3118,6 +3148,8 @@ export const vi: TranslationDictionaryOverride = {
           "Ví dụ: Với kết quả chụp chiếu gần đây, tôi có nên cân nhắc chuyển sang liệu pháp kết hợp không?",
         helper:
           "Câu hỏi này sẽ được trả lời bổ sung bên cạnh các nội dung mặc định.",
+        refreshingHelper:
+          "Đang làm mới ý kiến thứ hai của bạn—thường mất 2–5 phút.",
         submitLabel: "Gửi yêu cầu đánh giá",
         submitQueuedLabel: "Đã gửi yêu cầu",
         queuedHelper:
@@ -3132,6 +3164,19 @@ export const vi: TranslationDictionaryOverride = {
           "Kết quả đánh giá cho {guideline} sẽ có trong vài phút.",
         errorTitle: "Không thể gửi yêu cầu",
         paymentRequired: "Vui lòng nạp thêm tín dụng để sử dụng tính năng này.",
+      },
+      statuses: {
+        queued: "Trong hàng đợi",
+        processing: "Đang xử lý",
+        completed: "Hoàn tất",
+        failed: "Thất bại",
+        unknown: "không rõ",
+      },
+      errors: {
+        unknownIntent: "Yêu cầu không hợp lệ.",
+        missingGuideline: "Thiếu lựa chọn phác đồ.",
+        serverConfiguration: "Lỗi cấu hình máy chủ. Vui lòng thử lại.",
+        unexpected: "Đã xảy ra lỗi. Vui lòng thử lại.",
       },
       jobs: {
         title: "Lịch sử yêu cầu",
@@ -3436,6 +3481,12 @@ export const vi: TranslationDictionaryOverride = {
           deleteAccount: "Xóa tài khoản",
           deleteDescription:
             "Tài khoản của bạn sẽ bị xóa vĩnh viễn và không thể khôi phục. Hãy cân nhắc kỹ trước khi thực hiện.",
+          deleteDialog: {
+            title: "Xác nhận cuối cùng",
+            descriptionTemplate:
+              "Hành động này không thể hoàn tác. Để xác nhận, vui lòng nhập địa chỉ email {email}.",
+            placeholderTemplate: "Nhập {email} để xác nhận",
+          },
         },
         appearance: {
           title: "Giao diện",
@@ -3454,6 +3505,10 @@ export const vi: TranslationDictionaryOverride = {
           title: "Kết nối",
           description:
             "Liên kết tài khoản của bạn với các dịch vụ bên thứ ba để đăng nhập nhanh chóng.",
+          status: {
+            connectedOnTemplate: "Đã kết nối vào {date}",
+            notConnected: "Chưa kết nối",
+          },
         },
         notifications: {
           title: "Thông báo",
@@ -3499,9 +3554,15 @@ export const vi: TranslationDictionaryOverride = {
           cardDescription: "Thiết lập loại email và tần suất bạn muốn nhận.",
           save: "Lưu cài đặt",
           saving: "Đang lưu...",
+          unsavedChanges: "Bạn có thay đổi chưa được lưu",
+          toasts: {
+            saveSuccess: "Đã cập nhật tùy chọn thông báo.",
+            saveError: "Không thể cập nhật tùy chọn.",
+          },
           enableLabel: "Bật thông báo qua email",
           enableDescription:
             "Cho phép Polaris gửi thông báo quan trọng qua email.",
+          enableDescriptionTemplate: "Nhận thông báo email tại {email}",
           frequencyLabel: "Tần suất thông báo",
           frequencyHelp: "Bạn muốn nhận thông báo thường xuyên như thế nào?",
           digestTimeLabel: "Thời gian gửi bản tóm tắt",
@@ -3509,6 +3570,12 @@ export const vi: TranslationDictionaryOverride = {
             "Chọn thời điểm thuận tiện nhất để nhận bản tóm tắt trong ngày.",
           categoriesLabel: "Loại thông báo",
           categoriesDescription: "Chọn những nội dung bạn quan tâm.",
+          testEmail: {
+            button: "Email thử",
+            sendingLabel: "Đang gửi…",
+            successToast: "Đã gửi email thử thành công.",
+            errorToast: "Gửi email thử thất bại.",
+          },
           frequencyOptions: {
             instant: "Ngay lập tức",
             daily: "Hằng ngày",

@@ -69,26 +69,26 @@ function getStatusMessage(
   >["progress"],
 ): string {
   if (status === "completed") {
-    return t?.stages.completed.title ?? "Complete";
+    return t.stages.completed.title;
   }
   if (status === "failed") {
-    return t?.stages.failed.title ?? "Failed";
+    return t.stages.failed.title;
   }
   if (status === "queued") {
-    return t?.stages.queued.title ?? "Queued";
+    return t.stages.queued.title;
   }
 
   // Map stages to 3-stage model
   switch (stage) {
     case "initializing":
     case "loading_analysis":
-      return t?.stages.loadingAnalysis.title ?? "Loading Analysis";
+      return t.stages.loadingAnalysis.title;
     case "generating_opinion":
-      return t?.stages.generatingOpinion.title ?? "Generating Opinion";
+      return t.stages.generatingOpinion.title;
     case "completed":
-      return t?.stages.completed.title ?? "Complete";
+      return t.stages.completed.title;
     default:
-      return t?.stages.queued.title ?? "Processing";
+      return t.stages.queued.title;
   }
 }
 
@@ -104,55 +104,36 @@ function getHelperText(
   >["progress"],
 ): string {
   if (status === "failed") {
-    return (
-      t?.errors.generic ??
-      "Analysis failed. Please try again or contact support if this continues."
-    );
+    return t.errors.generic;
   }
   if (status === "completed") {
-    return (
-      t?.stages.completed.description ?? "Your second opinion report is ready."
-    );
+    return t.stages.completed.description;
   }
   if (status === "queued") {
-    return (
-      t?.stages.queued.description ??
-      "Your second opinion analysis will start shortly..."
-    );
+    return t.stages.queued.description;
   }
 
   // Time-based warnings for long-running jobs (second opinions take longer)
   if (elapsed > 180000) {
     // >3 minutes
-    return t?.canLeave ?? "Still processing. You can safely leave this page.";
+    return t.canLeave;
   }
   if (elapsed > 120000) {
     // >2 minutes
-    return (
-      t?.takingLonger ?? "This is taking longer than usual. Please wait..."
-    );
+    return t.takingLonger;
   }
 
   // Stage-specific messages
   switch (stage) {
     case "initializing":
     case "loading_analysis":
-      return (
-        t?.stages.loadingAnalysis.description ??
-        "Loading guideline analysis and patient context..."
-      );
+      return t.stages.loadingAnalysis.description;
     case "generating_opinion":
-      return (
-        t?.stages.generatingOpinion.description ??
-        "Analyzing care plan and generating independent clinical assessment..."
-      );
+      return t.stages.generatingOpinion.description;
     case "completed":
-      return (
-        t?.stages.completed.description ??
-        "Your second opinion report is ready."
-      );
+      return t.stages.completed.description;
     default:
-      return t?.estimatedTime ?? "This typically takes 1-2 minutes.";
+      return t.estimatedTime;
   }
 }
 
@@ -181,7 +162,7 @@ export function SecondOpinionProgressCard({
   guidelineId,
 }: SecondOpinionProgressCardProps) {
   const translations = useTranslations();
-  const t = translations.dashboard.secondOpinionPage?.progress;
+  const t = translations.dashboard.secondOpinionPage.progress;
   const elapsed = Date.now() - new Date(job.queuedAt).getTime();
 
   const percentage = calculateProgress(job.currentStage, job.status);
@@ -196,9 +177,7 @@ export function SecondOpinionProgressCard({
     <Card className="border-blue-200 bg-blue-50 dark:border-blue-900 dark:bg-blue-950">
       <CardHeader>
         <div className="flex items-center justify-between">
-          <CardTitle className="text-base">
-            {t?.title ?? "Second Opinion Analysis"}
-          </CardTitle>
+          <CardTitle className="text-base">{t.title}</CardTitle>
           <Badge
             variant={getBadgeVariant(job.status)}
             className={job.status === "processing" ? "animate-pulse" : ""}
@@ -211,9 +190,7 @@ export function SecondOpinionProgressCard({
       <CardContent className="space-y-4">
         {/* Stage indicator */}
         <div className="flex items-center justify-between text-sm">
-          <span className="text-muted-foreground">
-            {t?.stageLabel ?? "Stage progress"}
-          </span>
+          <span className="text-muted-foreground">{t.stageLabel}</span>
           <span className="font-medium">{currentStage}/3</span>
         </div>
 
@@ -222,10 +199,7 @@ export function SecondOpinionProgressCard({
           <Progress
             value={percentage}
             className="h-2"
-            aria-label={
-              t?.progressAriaLabel ??
-              translations.common.a11y.secondOpinionAnalysisProgress
-            }
+            aria-label={t.progressAriaLabel}
             aria-valuenow={percentage}
             aria-valuemin={0}
             aria-valuemax={100}
@@ -240,22 +214,16 @@ export function SecondOpinionProgressCard({
           <p className="text-sm">{helperText}</p>
           {showRetryInfo && (
             <p className="text-muted-foreground text-xs">
-              {(() => {
-                const template =
-                  t?.retryAttemptTemplate ?? "Retry attempt {current} of {max}";
-                return template
-                  .replace("{current}", String(job.attempts))
-                  .replace("{max}", String(job.maxAttempts));
-              })()}
+              {t.retryAttemptTemplate
+                .replace("{current}", String(job.attempts))
+                .replace("{max}", String(job.maxAttempts))}
             </p>
           )}
         </div>
 
         {/* Show estimated time for processing jobs */}
         {job.status === "processing" && elapsed < 120000 && (
-          <p className="text-muted-foreground text-xs">
-            {t?.estimatedTime ?? "This typically takes 1-2 minutes."}
-          </p>
+          <p className="text-muted-foreground text-xs">{t.estimatedTime}</p>
         )}
       </CardContent>
     </Card>

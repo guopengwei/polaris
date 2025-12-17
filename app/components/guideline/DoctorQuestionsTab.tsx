@@ -20,7 +20,7 @@ export function DoctorQuestionsTab({
   const handleCopyQuestion = (question: string, index: number) => {
     navigator.clipboard.writeText(question);
     setCopiedIndex(index);
-    toast.success(t?.toasts?.questionCopied ?? "Question copied to clipboard");
+    toast.success(t.toasts.questionCopied);
     setTimeout(() => setCopiedIndex(null), 2000);
   };
 
@@ -29,7 +29,7 @@ export function DoctorQuestionsTab({
       .map((q, idx) => `${idx + 1}. ${q.question}`)
       .join("\n\n");
     navigator.clipboard.writeText(allQuestions);
-    toast.success(t?.toasts?.allCopied ?? "All questions copied to clipboard");
+    toast.success(t.toasts.allCopied);
   };
 
   // Group questions by priority
@@ -42,24 +42,19 @@ export function DoctorQuestionsTab({
   return (
     <div className="w-full min-w-0 space-y-6 py-4">
       <SectionCard
-        title={t?.title ?? "Doctor Discussion Guide"}
+        title={t.title}
         icon={<MessageCircleQuestionIcon className="size-5 text-primary" />}
       >
         <InfoCallout>
-          <p className="break-words font-semibold">
-            {t?.howToUse?.title ?? "How to Use This Guide:"}
-          </p>
-          <p className="mt-1 break-words">
-            {t?.howToUse?.description ??
-              "These questions are tailored to your specific medical situation and designed to help you have a productive conversation with your oncologist. Feel free to copy them to your notes or print this page to bring to your appointment."}
-          </p>
+          <p className="break-words font-semibold">{t.howToUse.title}</p>
+          <p className="mt-1 break-words">{t.howToUse.description}</p>
         </InfoCallout>
 
         {questions.length > 0 && (
           <div className="flex justify-end">
             <Button onClick={handleCopyAll} variant="outline" size="sm">
               <ClipboardCopyIcon className="mr-2 size-4" />
-              {t?.copyAll ?? "Copy All Questions"}
+              {t.copyAll}
             </Button>
           </div>
         )}
@@ -70,13 +65,12 @@ export function DoctorQuestionsTab({
         <div className="space-y-3">
           <div className="flex items-center gap-2">
             <h3 className="break-words font-semibold text-lg">
-              {t?.critical?.title ?? "Critical Questions"}
+              {t.critical.title}
             </h3>
             <PriorityBadge priority="critical" />
           </div>
           <p className="break-words text-muted-foreground text-sm">
-            {t?.critical?.description ??
-              "These questions address urgent or crucial aspects of your care that should be discussed as soon as possible."}
+            {t.critical.description}
           </p>
 
           <div className="space-y-4">
@@ -103,13 +97,12 @@ export function DoctorQuestionsTab({
         <div className="space-y-3">
           <div className="flex items-center gap-2">
             <h3 className="break-words font-semibold text-lg">
-              {t?.important?.title ?? "Important Questions"}
+              {t.important.title}
             </h3>
             <PriorityBadge priority="important" />
           </div>
           <p className="break-words text-muted-foreground text-sm">
-            {t?.important?.description ??
-              "These questions will help clarify important treatment decisions and optimize your care plan."}
+            {t.important.description}
           </p>
 
           <div className="space-y-4">
@@ -137,13 +130,12 @@ export function DoctorQuestionsTab({
         <div className="space-y-3">
           <div className="flex items-center gap-2">
             <h3 className="break-words font-semibold text-lg">
-              {t?.helpful?.title ?? "Helpful Questions"}
+              {t.helpful.title}
             </h3>
             <PriorityBadge priority="helpful" />
           </div>
           <p className="break-words text-muted-foreground text-sm">
-            {t?.helpful?.description ??
-              "These questions can provide additional insights and help you better understand your condition and treatment."}
+            {t.helpful.description}
           </p>
 
           <div className="space-y-4">
@@ -173,8 +165,7 @@ export function DoctorQuestionsTab({
 
       {questions.length === 0 && (
         <p className="break-words text-muted-foreground text-sm">
-          {t?.noQuestions ??
-            "No specific questions identified. Please discuss your treatment plan and any concerns with your oncologist."}
+          {t.noQuestions}
         </p>
       )}
     </div>
@@ -202,9 +193,7 @@ function QuestionCard({
             {index + 1}. {question.question}
           </p>
           <div className="rounded-md bg-muted/50 p-3">
-            <p className="break-words font-medium text-sm">
-              {t?.whyMatters ?? "Why this matters:"}
-            </p>
+            <p className="break-words font-medium text-sm">{t.whyMatters}</p>
             <p className="mt-1 break-words text-muted-foreground text-sm">
               {question.context}
             </p>
@@ -212,9 +201,7 @@ function QuestionCard({
         </div>
         <Button onClick={onCopy} variant="ghost" size="sm" className="shrink-0">
           <ClipboardCopyIcon className="size-4" />
-          <span className="ml-2">
-            {isCopied ? (t?.copied ?? "Copied!") : (t?.copy ?? "Copy")}
-          </span>
+          <span className="ml-2">{isCopied ? t.copied : t.copy}</span>
         </Button>
       </div>
     </div>

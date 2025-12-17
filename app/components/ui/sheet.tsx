@@ -10,7 +10,11 @@ import * as React from "react";
 
 import { useTranslations } from "~/lib/i18n/context";
 import { cn } from "~/lib/utils";
-import { modalBackdrop, sheetSlideLeft, sheetSlideRight } from "~/lib/motion/patterns";
+import {
+  modalBackdrop,
+  sheetSlideLeft,
+  sheetSlideRight,
+} from "~/lib/motion/patterns";
 
 function Sheet({ ...props }: React.ComponentProps<typeof SheetPrimitive.Root>) {
   return <SheetPrimitive.Root data-slot="sheet" {...props} />;
@@ -145,7 +149,7 @@ function SheetContent({
           <SheetPrimitive.Close className="absolute top-4 right-4 rounded-xs opacity-70 ring-offset-background transition-opacity hover:opacity-100 focus:outline-hidden focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:pointer-events-none data-[state=open]:bg-secondary">
             <XIcon className="size-4" />
             <span className="sr-only">
-              {common.actions.close ?? "Close"}
+              {common.actions.close}
             </span>
           </SheetPrimitive.Close>
         </motion.div>

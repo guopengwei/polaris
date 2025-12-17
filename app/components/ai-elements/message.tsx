@@ -335,13 +335,15 @@ export function MessageAttachment({
   ...props
 }: MessageAttachmentProps) {
   const { common } = useTranslations();
+  const attachments = common.assistant.attachments;
   const filename = data.filename || "";
   const mediaType =
     data.mediaType?.startsWith("image/") && data.url ? "image" : "file";
   const isImage = mediaType === "image";
-  const attachmentLabel = filename || (isImage ? "Image" : "Attachment");
-  const removeLabel = common.actions.remove ?? "Remove";
-  const removeAttachmentLabel = `${removeLabel} attachment`;
+  const attachmentLabel =
+    filename || (isImage ? attachments.imageLabel : attachments.fileLabel);
+  const removeLabel = common.actions.remove;
+  const removeAttachmentLabel = attachments.removeAttachmentAria;
 
   return (
     <div
@@ -354,7 +356,7 @@ export function MessageAttachment({
       {isImage ? (
         <>
           <img
-            alt={filename || "attachment"}
+            alt={filename || attachments.altFallback}
             className="size-full object-cover"
             height={100}
             src={data.url}

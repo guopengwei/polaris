@@ -11,6 +11,7 @@ export const id: TranslationDictionaryOverride = {
       getStarted: "Mulai Gratis",
       startFreeToday: "Mulai Gratis Hari Ini",
       seeHowItWorks: "Pelajari Cara Kerjanya",
+      signOut: "Keluar",
       save: "Simpan",
       cancel: "Batal",
       delete: "Hapus",
@@ -72,6 +73,7 @@ export const id: TranslationDictionaryOverride = {
       loading: "Memuat…",
       saving: "Menyimpan…",
       deleting: "Menghapus…",
+      signingOut: "Sedang keluar…",
       processing: "Memproses…",
       reprocessing: "Memproses ulang…",
       updating: "Memperbarui…",
@@ -187,6 +189,7 @@ export const id: TranslationDictionaryOverride = {
         thinking: "Berpikir...",
         thoughtShort: "Berpikir beberapa detik",
         thoughtDuration: "Berpikir selama {seconds} detik",
+        usedSourcesTemplate: "Menggunakan {count} sumber",
         send: "Kirim pesan",
       },
     },
@@ -1768,6 +1771,11 @@ export const id: TranslationDictionaryOverride = {
           unexpectedResponse: "Respons server tidak terduga.",
           uploadFailed: "Gagal mengunggah berkas. Silakan coba lagi.",
           unreachable: "Tidak dapat menjangkau server.",
+          duplicate: {
+            alreadyUploadedToast: "Berkas ini sudah diunggah.",
+            alreadyUploadedInline: "Sudah diunggah.",
+            viewDocument: "Lihat dokumen",
+          },
         },
       },
       detail: {
@@ -1950,6 +1958,7 @@ export const id: TranslationDictionaryOverride = {
           uploaded: "Waktu Unggah",
           queueStatus: "Status Antrean",
           summary: "Ringkasan",
+          viewSummaryAriaTemplate: "Lihat ringkasan untuk {title}",
           aiStatus: "Status AI",
           queueStatusNoJobs: "Tidak ada tugas tertunda",
           queueStatusWaitingTemplate: "Menunggu analisis sejak {time}",
@@ -1978,6 +1987,10 @@ export const id: TranslationDictionaryOverride = {
           confirmDelete: "Hapus",
           confirmDeleting: "Menghapus…",
           toastDeleted: "Dokumen telah dihapus.",
+        },
+        actions: {
+          loadMore: "Muat lebih banyak dokumen",
+          loadingMore: "Memuat…",
         },
       },
     },
@@ -2045,6 +2058,10 @@ export const id: TranslationDictionaryOverride = {
         "Berkomunikasi dengan tim pendukung Anda secara aman.",
       pageDescriptionCaregiver: "Berkomunikasi dengan pasien Anda secara aman.",
       threadsTitle: "Percakapan",
+      typingIndicator: {
+        anonymous: "Sedang mengetik...",
+        namedTemplate: "{name} sedang mengetik...",
+      },
       emptyThreads: {
         title: "Belum ada percakapan",
         descriptionPatient:
@@ -3075,6 +3092,8 @@ export const id: TranslationDictionaryOverride = {
       },
     },
     secondOpinionPage: {
+      breadcrumb: "Pendapat Kedua",
+      metaTitle: "Pendapat Kedua Independen",
       title: "Pendapat Kedua Independen",
       description:
         "Minta pendapat kedua yang jujur dan sesuai pedoman NCCN untuk meninjau kepastian diagnosis, menemukan celah pengobatan, dan merangkum langkah terbaik berikutnya untuk kasus Anda.",
@@ -3083,6 +3102,9 @@ export const id: TranslationDictionaryOverride = {
         "Jalankan analisis pedoman terlebih dahulu untuk membuka fitur pendapat kedua.",
       section: {
         latestAnalysisTemplate: "Analisis terbaru {time}",
+        generatedTemplate: "Dibuat {time}",
+        unknownTime: "tidak diketahui",
+        carePlanLabel: "Rencana perawatan Anda",
         currentPlanDescription:
           "Kami secara otomatis menggunakan konteks perawatan terbaru Anda—tidak perlu pemilihan pedoman.",
         latestRecordsTitle:
@@ -3155,6 +3177,7 @@ export const id: TranslationDictionaryOverride = {
           "mis. Haruskah kami mempertimbangkan terapi kombinasi mengingat hasil pemindaian terbaru?",
         helper:
           "Pertanyaan ini akan dibahas selain pertanyaan klinis bawaan di atas.",
+        refreshingHelper: "Menyegarkan pendapat kedua Anda—biasanya 2–5 menit.",
         submitLabel: "Minta Pendapat Kedua",
         submitQueuedLabel: "Diantrikan",
         queuedHelper:
@@ -3169,6 +3192,19 @@ export const id: TranslationDictionaryOverride = {
           "{guideline} akan diperbarui dalam beberapa menit.",
         errorTitle: "Gagal Mengantrikan",
         paymentRequired: "Tambahkan kredit untuk meminta pendapat kedua.",
+      },
+      statuses: {
+        queued: "Dalam Antrean",
+        processing: "Memproses",
+        completed: "Selesai",
+        failed: "Gagal",
+        unknown: "Tidak diketahui",
+      },
+      errors: {
+        unknownIntent: "Permintaan tidak valid.",
+        missingGuideline: "Pemilihan pedoman tidak ada.",
+        serverConfiguration: "Kesalahan konfigurasi server. Silakan coba lagi.",
+        unexpected: "Terjadi kesalahan. Silakan coba lagi.",
       },
       jobs: {
         title: "Riwayat Permintaan Terbaru",
@@ -3225,6 +3261,9 @@ export const id: TranslationDictionaryOverride = {
       pageTitle: "Riset Pencarian Mendalam",
       pageDescription:
         "Jalankan alur kerja Gemini + Google Search secara berulang untuk menemukan opsi pengobatan, bukti klinis, dan referensi yang disesuaikan dengan profil Anda.",
+      reportModal: {
+        userQuestionLabel: "Pertanyaan pengguna",
+      },
       newSearch: {
         label: "Apa yang ingin Anda cari?",
         title: "Mulai Pencarian Baru",
@@ -3289,6 +3328,13 @@ export const id: TranslationDictionaryOverride = {
       reportViewer: {
         disclaimer:
           "Pencarian mendalam berjalan otomatis dalam 3 putaran. Hasil ini bukan saran medis.",
+        helpers: {
+          queued:
+            "Pencarian mendalam Anda sedang dalam antrean dan akan segera dimulai...",
+          processing:
+            "Meneliti dan menganalisis sumber. Ini mungkin memerlukan beberapa menit...",
+          failed: "Terjadi kesalahan saat pencarian. Silakan coba lagi.",
+        },
         emptyTitle: "Laporan Pencarian Mendalam",
         emptyDescription: "Pilih pencarian sebelumnya untuk melihat hasil.",
         emptyHelper:
@@ -3610,6 +3656,12 @@ export const id: TranslationDictionaryOverride = {
           deleteAccount: "Hapus Akun",
           deleteDescription:
             "Tindakan ini akan menghapus akun Anda secara permanen.",
+          deleteDialog: {
+            title: "Konfirmasi terakhir",
+            descriptionTemplate:
+              "Tindakan ini tidak dapat dibatalkan. Untuk mengonfirmasi, masukkan alamat email {email}.",
+            placeholderTemplate: "Ketik {email} untuk mengonfirmasi",
+          },
         },
         appearance: {
           title: "Tampilan",
@@ -3628,6 +3680,10 @@ export const id: TranslationDictionaryOverride = {
           title: "Koneksi",
           description:
             "Hubungkan akun Anda dengan layanan pihak ketiga di bawah ini.",
+          status: {
+            connectedOnTemplate: "Terhubung pada {date}",
+            notConnected: "Tidak terhubung",
+          },
         },
         notifications: {
           title: "Notifikasi",
@@ -3673,9 +3729,15 @@ export const id: TranslationDictionaryOverride = {
             "Atur bagaimana dan kapan Anda ingin menerima notifikasi melalui email.",
           save: "Simpan Pengaturan",
           saving: "Menyimpan...",
+          unsavedChanges: "Anda memiliki perubahan yang belum disimpan",
+          toasts: {
+            saveSuccess: "Preferensi notifikasi berhasil diperbarui.",
+            saveError: "Gagal memperbarui preferensi.",
+          },
           enableLabel: "Aktifkan Notifikasi Email",
           enableDescription:
             "Terima notifikasi penting dari Polaris melalui email.",
+          enableDescriptionTemplate: "Terima notifikasi email di {email}",
           frequencyLabel: "Frekuensi Notifikasi",
           frequencyHelp:
             "Pilih seberapa sering Anda ingin menerima notifikasi.",
@@ -3685,6 +3747,12 @@ export const id: TranslationDictionaryOverride = {
           categoriesLabel: "Kategori Notifikasi",
           categoriesDescription:
             "Pilih jenis notifikasi yang ingin Anda terima.",
+          testEmail: {
+            button: "Email Uji",
+            sendingLabel: "Mengirim…",
+            successToast: "Email uji berhasil dikirim.",
+            errorToast: "Gagal mengirim email uji.",
+          },
           frequencyOptions: {
             instant: "Seketika",
             daily: "Harian",

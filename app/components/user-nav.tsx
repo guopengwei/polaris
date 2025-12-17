@@ -29,7 +29,7 @@ export function UserNav() {
   const scrollToTopOnOpen = useScrollToTopOnOpen();
   const { avatarUrl, placeholderUrl } = getAvatarUrl(user.image, user.name);
   const initials = user?.name?.slice(0, 2);
-  const alt = user?.name ?? t.avatarAlt ?? "User avatar";
+  const alt = user?.name ?? t.avatarAlt;
   const avatar = avatarUrl || placeholderUrl;
   const roleLabel = isValidUserRole(user.role)
     ? getRoleDisplayName(user.role)

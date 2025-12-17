@@ -27,26 +27,26 @@ type NavItem = {
 };
 
 function useNavItems(): NavItem[] {
-  const t = useTranslations().dashboard.sidebarCaregiver?.items;
+  const t = useTranslations().dashboard.sidebarCaregiver.items;
   return [
     {
-      label: t?.overview ?? "Overview",
+      label: t.overview,
       to: "/dashboard/caregiver",
       icon: LayoutDashboardIcon,
       end: true,
     },
     {
-      label: t?.myPatients ?? "My Patients",
+      label: t.myPatients,
       to: "/dashboard/patients",
       icon: UsersIcon,
     },
     {
-      label: t?.todos ?? "To Do List",
+      label: t.todos,
       to: "/dashboard/todos",
       icon: ListTodoIcon,
     },
     {
-      label: t?.messages ?? "Messages",
+      label: t.messages,
       to: "/dashboard/messages",
       icon: MessageSquareIcon,
     },
@@ -78,10 +78,9 @@ function SidebarNavItem({ item }: { item: NavItem }) {
 }
 
 export function CaregiverSidebar({
-  patientCount = 0,
+  patientCount: _patientCount = 0,
   ...props
 }: SidebarProps & { patientCount?: number }) {
-  const _t = useTranslations().dashboard.sidebarCaregiver;
   const navItems = useNavItems();
   return (
     <Sidebar

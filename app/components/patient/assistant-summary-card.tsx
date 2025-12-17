@@ -37,15 +37,12 @@ export function AssistantSummaryCard({
 }: AssistantSummaryCardProps) {
   const { language } = useI18n();
   const dateFnsLocale = getDateFnsLocale(language);
-  const assistantTranslations =
-    useTranslations().common.assistant.summaryCard ?? null;
-  const title = assistantTranslations?.title ?? "Assistant summary";
-  const onlineLabel = assistantTranslations?.online ?? "Online";
-  const idleLabel = assistantTranslations?.idle ?? "Idle";
-  const updatedTemplate =
-    assistantTranslations?.updated ?? "Updated {relative}";
-  const updatedFallback =
-    assistantTranslations?.updatedFallback ?? "Updated moments ago";
+  const assistantTranslations = useTranslations().common.assistant.summaryCard;
+  const title = assistantTranslations.title;
+  const onlineLabel = assistantTranslations.online;
+  const idleLabel = assistantTranslations.idle;
+  const updatedTemplate = assistantTranslations.updated;
+  const updatedFallback = assistantTranslations.updatedFallback;
   const relative = updatedAt
     ? formatDistanceToNowStrict(parseAssistantDate(updatedAt), {
         addSuffix: true,

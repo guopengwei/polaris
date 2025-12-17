@@ -75,13 +75,13 @@ function PaginationPrevious({
   const t = common.pagination;
   return (
     <PaginationLink
-      aria-label={t.goToPrevious ?? "Go to previous page"}
+      aria-label={t.goToPrevious}
       size="default"
       className={cn("gap-1 px-2.5 sm:pl-2.5", className)}
       {...props}
     >
       <ChevronLeftIcon />
-      <span className="hidden sm:block">{t.previous ?? "Previous"}</span>
+      <span className="hidden sm:block">{t.previous}</span>
     </PaginationLink>
   );
 }
@@ -94,12 +94,12 @@ function PaginationNext({
   const t = common.pagination;
   return (
     <PaginationLink
-      aria-label={t.goToNext ?? "Go to next page"}
+      aria-label={t.goToNext}
       size="default"
       className={cn("gap-1 px-2.5 sm:pr-2.5", className)}
       {...props}
     >
-      <span className="hidden sm:block">{t.next ?? "Next"}</span>
+      <span className="hidden sm:block">{t.next}</span>
       <ChevronRightIcon />
     </PaginationLink>
   );
@@ -119,7 +119,7 @@ function PaginationEllipsis({
       {...props}
     >
       <MoreHorizontalIcon className="size-4" />
-      <span className="sr-only">{t.morePages ?? "More pages"}</span>
+      <span className="sr-only">{t.morePages}</span>
     </span>
   );
 }

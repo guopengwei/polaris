@@ -21,8 +21,7 @@ export function DeepSearchCitationList({
   if (citations.length === 0) {
     return (
       <p className={cn("text-muted-foreground", "text-sm", className)}>
-        {t?.citations?.empty ??
-          "Citations will appear here once at least one round completes."}
+        {t.citations.empty}
       </p>
     );
   }
@@ -59,12 +58,10 @@ export function DeepSearchCitationList({
             {(citation.publicationDate || citation.accessedAt) && (
               <p>
                 {citation.publicationDate &&
-                  `${t?.citations?.publishedPrefix ?? "Published "}${
-                    citation.publicationDate
-                  }`}
+                  `${t.citations.publishedPrefix}${citation.publicationDate}`}
                 {citation.publicationDate && citation.accessedAt && " · "}
                 {citation.accessedAt &&
-                  `${t?.citations?.accessedPrefix ?? "Accessed "}${new Date(
+                  `${t.citations.accessedPrefix}${new Date(
                     citation.accessedAt,
                   ).toLocaleDateString()}`}
               </p>
@@ -77,7 +74,7 @@ export function DeepSearchCitationList({
               rel="noreferrer"
               className="inline-flex items-center gap-1 font-medium text-primary text-xs underline-offset-2 hover:underline"
             >
-              {t?.citations?.viewSource ?? "View source"}
+              {t.citations.viewSource}
               <ExternalLinkIcon className="size-3.5" aria-hidden />
             </a>
           )}

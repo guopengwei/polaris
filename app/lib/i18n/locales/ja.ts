@@ -11,6 +11,7 @@ export const ja: TranslationDictionaryOverride = {
       getStarted: "無料で始める",
       startFreeToday: "今すぐ無料で始める",
       seeHowItWorks: "使い方を見る",
+      signOut: "サインアウト",
       save: "保存",
       cancel: "キャンセル",
       delete: "削除",
@@ -72,6 +73,7 @@ export const ja: TranslationDictionaryOverride = {
       loading: "読み込み中…",
       saving: "保存中…",
       deleting: "削除中…",
+      signingOut: "サインアウト中…",
       processing: "処理中…",
       reprocessing: "再処理中…",
       updating: "更新中…",
@@ -188,6 +190,7 @@ export const ja: TranslationDictionaryOverride = {
         thinking: "考え中...",
         thoughtShort: "数秒考えました",
         thoughtDuration: "{seconds} 秒考えました",
+        usedSourcesTemplate: "{count} 件のソースを使用",
         send: "メッセージを送信",
       },
     },
@@ -1751,6 +1754,12 @@ export const ja: TranslationDictionaryOverride = {
             "予期しないエラーが発生しました。お手数ですが、もう一度お試しください。",
           uploadFailed: "アップロードに失敗しました。もう一度お試しください。",
           unreachable: "サーバーに接続できませんでした。",
+          duplicate: {
+            alreadyUploadedToast:
+              "このファイルはすでにアップロードされています。",
+            alreadyUploadedInline: "アップロード済み。",
+            viewDocument: "ドキュメントを表示",
+          },
         },
       },
       detail: {
@@ -1929,6 +1938,7 @@ export const ja: TranslationDictionaryOverride = {
           uploaded: "アップロード日",
           queueStatus: "処理状況",
           summary: "要約",
+          viewSummaryAriaTemplate: "「{title}」の要約を表示",
           aiStatus: "AIステータス",
           queueStatusNoJobs: "待機中のジョブなし",
           queueStatusWaitingTemplate: "{time}から待機中",
@@ -1956,6 +1966,10 @@ export const ja: TranslationDictionaryOverride = {
           confirmDelete: "削除",
           confirmDeleting: "削除中...",
           toastDeleted: "ドキュメントを削除しました。",
+        },
+        actions: {
+          loadMore: "さらにドキュメントを読み込む",
+          loadingMore: "読み込み中…",
         },
       },
     },
@@ -2025,6 +2039,10 @@ export const ja: TranslationDictionaryOverride = {
       pageDescriptionCaregiver:
         "担当の患者様と安全に連絡を取り合うことができます。",
       threadsTitle: "会話",
+      typingIndicator: {
+        anonymous: "入力中...",
+        namedTemplate: "{name} が入力中...",
+      },
       emptyThreads: {
         title: "まだ会話がありません",
         descriptionPatient:
@@ -3045,6 +3063,8 @@ export const ja: TranslationDictionaryOverride = {
       },
     },
     secondOpinionPage: {
+      breadcrumb: "セカンドオピニオン",
+      metaTitle: "独立したセカンドオピニオン",
       title: "独立したセカンドオピニオン",
       description:
         "診断の確かさを確認し、治療の抜け漏れがないか整理し、あなたの状況に合った次の一手を示すNCCNガイドラインに基づく率直なセカンドオピニオンを依頼できます。",
@@ -3053,6 +3073,9 @@ export const ja: TranslationDictionaryOverride = {
         "まずガイドライン分析を実行すると、セカンドオピニオン機能が利用できます。",
       section: {
         latestAnalysisTemplate: "最新の分析: {time}",
+        generatedTemplate: "{time}に生成",
+        unknownTime: "不明",
+        carePlanLabel: "あなたの治療計画",
         currentPlanDescription:
           "最新のケアコンテキストを自動的に使用します。ガイドラインの選択は不要です。",
         latestRecordsTitle:
@@ -3123,6 +3146,7 @@ export const ja: TranslationDictionaryOverride = {
         placeholder:
           "例：最近の画像検査の結果を踏まえ、併用療法への変更を検討すべきでしょうか？",
         helper: "この質問は、上の基本質問に追加して取り上げられます。",
+        refreshingHelper: "セカンドオピニオンを更新しています（通常2〜5分）。",
         submitLabel: "セカンドオピニオンを依頼する",
         submitQueuedLabel: "キューに追加済み",
         queuedHelper:
@@ -3138,6 +3162,19 @@ export const ja: TranslationDictionaryOverride = {
         errorTitle: "セカンドオピニオンをキューに追加できませんでした",
         paymentRequired:
           "セカンドオピニオンをリクエストするには、クレジットを追加してください。",
+      },
+      statuses: {
+        queued: "キュー待機",
+        processing: "処理中",
+        completed: "完了",
+        failed: "失敗",
+        unknown: "不明",
+      },
+      errors: {
+        unknownIntent: "無効なリクエストです。",
+        missingGuideline: "ガイドラインが指定されていません。",
+        serverConfiguration: "サーバー設定エラーです。もう一度お試しください。",
+        unexpected: "問題が発生しました。もう一度お試しください。",
       },
       jobs: {
         title: "最近のセカンドオピニオンジョブ",
@@ -3193,6 +3230,9 @@ export const ja: TranslationDictionaryOverride = {
       pageTitle: "ディープサーチ",
       pageDescription:
         "GeminiとGoogle検索を組み合わせて、あなたのプロフィールに合わせた最新の治療選択肢や臨床エビデンス、引用文献を探します。",
+      reportModal: {
+        userQuestionLabel: "ユーザーの質問",
+      },
       newSearch: {
         label: "何を調査しますか？",
         title: "新しいディープサーチを始める",
@@ -3256,6 +3296,12 @@ export const ja: TranslationDictionaryOverride = {
       reportViewer: {
         disclaimer:
           "ディープサーチは自動で3つのリサーチラウンドを実行します。結果は医療上の助言に代わるものではありません。参考情報としてご利用ください。",
+        helpers: {
+          queued: "ディープサーチはキューに入り、まもなく開始します...",
+          processing:
+            "ソースを調査・分析しています。数分かかる場合があります...",
+          failed: "検索中に問題が発生しました。もう一度お試しください。",
+        },
         emptyTitle: "ディープサーチレポート",
         emptyDescription: "過去の検索を選択すると結果を表示します。",
         emptyHelper:
@@ -3575,6 +3621,12 @@ export const ja: TranslationDictionaryOverride = {
           signedInAs: "現在は{email}でログインしています",
           deleteAccount: "アカウントを削除",
           deleteDescription: "アカウントと関連データを完全に削除します。",
+          deleteDialog: {
+            title: "最終確認",
+            descriptionTemplate:
+              "この操作は元に戻せません。確認のため、メールアドレス {email} を入力してください。",
+            placeholderTemplate: "確認のため {email} を入力",
+          },
         },
         appearance: {
           title: "外観",
@@ -3591,6 +3643,10 @@ export const ja: TranslationDictionaryOverride = {
         connections: {
           title: "連携",
           description: "以下からアカウントを外部サービスと安全に連携できます。",
+          status: {
+            connectedOnTemplate: "接続日: {date}",
+            notConnected: "未接続",
+          },
         },
         notifications: {
           title: "リマインダー",
@@ -3694,9 +3750,15 @@ export const ja: TranslationDictionaryOverride = {
             "どのような内容を、いつメールで受け取るかを細かく調整できます。",
           save: "設定を保存",
           saving: "保存中...",
+          unsavedChanges: "未保存の変更があります",
+          toasts: {
+            saveSuccess: "通知設定を更新しました。",
+            saveError: "設定の更新に失敗しました。",
+          },
           enableLabel: "メール通知を有効にする",
           enableDescription:
             "Polarisからの重要なお知らせをメールで受け取ります。",
+          enableDescriptionTemplate: "{email} 宛てにメール通知を受け取る",
           frequencyLabel: "通知頻度",
           frequencyHelp:
             "どのくらいの頻度で通知を受け取りたいかを選択してください。",
@@ -3705,6 +3767,12 @@ export const ja: TranslationDictionaryOverride = {
             "毎日のダイジェストメールを受け取りたい時刻を指定します。",
           categoriesLabel: "通知カテゴリ",
           categoriesDescription: "受け取りたい通知の種類を選択してください。",
+          testEmail: {
+            button: "テストメール",
+            sendingLabel: "送信中…",
+            successToast: "テストメールを送信しました。",
+            errorToast: "テストメールの送信に失敗しました。",
+          },
           frequencyOptions: {
             instant: "リアルタイム",
             daily: "毎日",
