@@ -11,7 +11,7 @@ import {
 } from "~/components/ui/card";
 import { getRunsFromCredits } from "~/lib/constants/credits";
 import { useTranslations } from "~/lib/i18n/context";
-import { formatTranslation } from "~/lib/i18n/format";
+import { formatCountTranslation, formatTranslation } from "~/lib/i18n/format";
 
 export interface CreditBalanceData {
   balance: number;
@@ -41,30 +41,32 @@ export function CreditBalance({
   } = useTranslations();
   const availableCredits = data.balance;
   const freeTrialRunsRemaining = getRunsFromCredits(data.freeTrialRemaining);
-  const creditSuffix = availableCredits === 1 ? "" : "s";
-  const compactCreditCopy = formatTranslation(t.compactLabel, {
-    count: availableCredits,
-  }).replace("{s}", creditSuffix);
-  const freeTrialSuffix = freeTrialRunsRemaining === 1 ? "" : "s";
-  const freeTrialCreditSuffix = data.freeTrialRemaining === 1 ? "" : "s";
-  const freeTrialBadgeCopy = formatTranslation(t.freeTrialBadge, {
-    runs: freeTrialRunsRemaining,
-  }).replace("{s}", freeTrialSuffix);
-  const availableCopy = formatTranslation(t.readyToUseTemplate, {
-    count: availableCredits,
-  });
+  const compactCreditCopy = formatCountTranslation(
+    t.compactLabel,
+    availableCredits,
+  );
+  const freeTrialBadgeCopy = formatCountTranslation(
+    t.freeTrialBadge,
+    freeTrialRunsRemaining,
+  );
+  const availableCopy = formatCountTranslation(
+    t.readyToUseTemplate,
+    availableCredits,
+  );
   const reservedCopy =
     data.reservedBalance > 0
       ? formatTranslation(t.reservedSuffixTemplate, {
           count: data.reservedBalance,
         })
       : "";
-  const freeTrialRunsCopy = formatTranslation(t.freeTrialRunsTemplate, {
-    runs: freeTrialRunsRemaining,
-  }).replace("{s}", freeTrialSuffix);
-  const freeTrialCreditsCopy = formatTranslation(t.freeTrialCreditsTemplate, {
-    credits: data.freeTrialRemaining,
-  }).replace("{s}", freeTrialCreditSuffix);
+  const freeTrialRunsCopy = formatCountTranslation(
+    t.freeTrialRunsTemplate,
+    freeTrialRunsRemaining,
+  );
+  const freeTrialCreditsCopy = formatCountTranslation(
+    t.freeTrialCreditsTemplate,
+    data.freeTrialRemaining,
+  );
 
   if (compact) {
     return (

@@ -14,16 +14,17 @@ import { Input } from "~/components/ui/input";
 import { Label } from "~/components/ui/label";
 import { CREDIT_PACKAGE_OPTIONS } from "~/lib/constants/credit-packages";
 import { CREDITS_PER_ANALYSIS } from "~/lib/constants/credits";
-import { useTranslations } from "~/lib/i18n/context";
-import { formatTranslation } from "~/lib/i18n/format";
+import { useI18n, useTranslations } from "~/lib/i18n/context";
+import { formatCountTranslation, formatTranslation } from "~/lib/i18n/format";
+import { getIntlLocaleTag } from "~/lib/i18n/intl";
 import { cn } from "~/lib/utils";
 
 type RootEnvData = { ENV?: { CREDIT_PRICE_CENTS?: number } };
 
 const MIN_CREDITS = CREDITS_PER_ANALYSIS; // Minimum purchase (1 analysis worth)
 
-function formatPrice(cents: number): string {
-  return (cents / 100).toLocaleString("en-US", {
+function formatPrice(cents: number, localeTag: string): string {
+  return (cents / 100).toLocaleString(localeTag, {
     minimumFractionDigits: cents % 100 === 0 ? 0 : 2,
     maximumFractionDigits: 2,
   });
@@ -43,15 +44,17 @@ export function PurchaseCreditsDialog({
       billing: { purchaseDialog: t },
     },
   } = useTranslations();
+  const { language } = useI18n();
+  const localeTag = getIntlLocaleTag(language);
   const rootData = useRouteLoaderData("root") as RootEnvData | undefined;
   const basePriceCents = rootData?.ENV?.CREDIT_PRICE_CENTS ?? 100; // $1 per credit
   const pricePerCreditDisplay = useMemo(
-    () => formatPrice(basePriceCents),
-    [basePriceCents],
+    () => formatPrice(basePriceCents, localeTag),
+    [basePriceCents, localeTag],
   );
   const pricePerAnalysisDisplay = useMemo(
-    () => formatPrice(basePriceCents * CREDITS_PER_ANALYSIS),
-    [basePriceCents],
+    () => formatPrice(basePriceCents * CREDITS_PER_ANALYSIS, localeTag),
+    [basePriceCents, localeTag],
   );
 
   const [selectedPreset, setSelectedPreset] = useState<number | null>(
@@ -75,6 +78,7 @@ export function PurchaseCreditsDialog({
 
   const totalPriceCents = effectiveCredits * basePriceCents;
   const analysisCount = Math.floor(effectiveCredits / CREDITS_PER_ANALYSIS);
+  const analysisLabel = formatCountTranslation(t.analysisCount, analysisCount);
 
   // Reset state when dialog opens
   useEffect(() => {
@@ -169,10 +173,10 @@ export function PurchaseCreditsDialog({
                     )}
                     <p className="font-semibold">{pkg.credits}</p>
                     <p className="text-muted-foreground text-xs">
-                      {formatTranslation(t.analysisCountTemplate, {
-                        count: pkgAnalysisCount,
-                        suffix: pkgAnalysisCount > 1 ? "es" : "",
-                      })}
+                      {formatCountTranslation(
+                        t.analysisCount,
+                        pkgAnalysisCount,
+                      )}
                     </p>
                     {selectedPreset === pkg.credits && !useCustom && (
                       <CheckIcon className="absolute top-2 right-2 h-4 w-4 text-primary" />
@@ -222,13 +226,12 @@ export function PurchaseCreditsDialog({
                   })}
                 </span>
                 <span className="font-medium">
-                  ${formatPrice(totalPriceCents)}
+                  ${formatPrice(totalPriceCents, localeTag)}
                 </span>
               </div>
               <p className="mt-1 text-muted-foreground text-xs">
                 {formatTranslation(t.summaryAnalysisTemplate, {
-                  count: analysisCount,
-                  suffix: analysisCount > 1 ? "es" : "",
+                  analysisLabel,
                 })}
               </p>
             </div>
@@ -253,7 +256,7 @@ export function PurchaseCreditsDialog({
             ) : (
               formatTranslation(t.submit.defaultTemplate, {
                 credits: effectiveCredits,
-                price: formatPrice(totalPriceCents),
+                price: formatPrice(totalPriceCents, localeTag),
               })
             )}
           </Button>

@@ -114,7 +114,7 @@ export function NotificationPreferences({
       await sendTestEmail({
         template: "test_notification",
         data: {
-          firstName: "Test User",
+          firstName: t.testEmail.firstNameFallback,
           email: localPreferences?.email || "",
         },
       });

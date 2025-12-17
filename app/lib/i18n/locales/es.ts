@@ -21,6 +21,7 @@ export const es: TranslationDictionaryOverride = {
       upload: "Subir",
       search: "Buscar",
       filter: "Filtrar",
+      addFilter: "Agregar filtro",
       export: "Exportar",
       remove: "Quitar",
       clear: "Limpiar",
@@ -77,6 +78,9 @@ export const es: TranslationDictionaryOverride = {
       changeAvatar: "Cambiar avatar",
       deleteAvatar: "Eliminar avatar",
       addAvatar: "Añadir avatar",
+    },
+    aiTipBadge: {
+      label: "Consejo de Polaris",
     },
     status: {
       loading: "Cargando…",
@@ -156,6 +160,10 @@ export const es: TranslationDictionaryOverride = {
       quickPlaceholder: "Búsqueda rápida...",
       recent: "Reciente",
     },
+    commandPalette: {
+      title: "Paleta de comandos",
+      description: "Busca un comando para ejecutar...",
+    },
     assistant: {
       breadcrumb: "Asistente",
       heroTitle: "Tu Asistente Personal de IA",
@@ -173,6 +181,12 @@ export const es: TranslationDictionaryOverride = {
         updatedAgo: "Actualizado {distance}",
         readyFirstMessage: "Estoy listo para escucharte",
         messagesCount: "{count} mensajes",
+      },
+      conversation: {
+        emptyState: {
+          title: "Aún no hay mensajes",
+          description: "Inicia una conversación para ver los mensajes aquí",
+        },
       },
       input: {
         placeholder:
@@ -229,6 +243,7 @@ export const es: TranslationDictionaryOverride = {
         branchPageTemplate: "{current} de {total}",
       },
       attachments: {
+        addPhotosOrFiles: "Añadir fotos o archivos",
         uploadFiles: "Subir archivos",
         imageLabel: "Imagen",
         fileLabel: "Adjunto",
@@ -534,6 +549,7 @@ export const es: TranslationDictionaryOverride = {
     notFound404: "404 No encontrado",
     error: "Error",
     generic: "Ocurrió un error",
+    operationFailed: "Operación fallida",
     boundary: {
       title: "Vaya… algo salió mal",
       notFoundTitle: "Página no encontrada.",
@@ -1484,17 +1500,31 @@ export const es: TranslationDictionaryOverride = {
         title: "Saldo de créditos",
         subtitle: "Usa créditos para ejecutar análisis con IA",
         availableLabel: "créditos disponibles",
-        readyToUseTemplate: "{count} créditos listos para usar",
+        readyToUseTemplate: {
+          singular: "1 crédito listo para usar",
+          pluralTemplate: "{count} créditos listos para usar",
+        },
         reservedSuffixTemplate:
           ", más {count} reservados para trabajos en curso",
-        freeTrialRunsTemplate: "{runs} intento{s} gratis restante{s}",
-        freeTrialCreditsTemplate:
-          "{credits} crédito{s} de prueba gratis disponible{s}",
+        freeTrialRunsTemplate: {
+          singular: "1 intento gratis restante",
+          pluralTemplate: "{count} intentos gratis restantes",
+        },
+        freeTrialCreditsTemplate: {
+          singular: "1 crédito de prueba gratis disponible",
+          pluralTemplate: "{count} créditos de prueba gratis disponibles",
+        },
         lifetimePurchased: "Comprados de por vida",
         lifetimeUsed: "Usados de por vida",
         purchaseCta: "Comprar créditos",
-        compactLabel: "{count} crédito{s}",
-        freeTrialBadge: "{runs} ejecución{s} gratis",
+        compactLabel: {
+          singular: "1 crédito",
+          pluralTemplate: "{count} créditos",
+        },
+        freeTrialBadge: {
+          singular: "1 ejecución gratis",
+          pluralTemplate: "{count} ejecuciones gratis",
+        },
       },
       paymentRequired: {
         titles: {
@@ -1508,9 +1538,19 @@ export const es: TranslationDictionaryOverride = {
             "No tienes suficientes créditos para ejecutar {serviceName}. Cada análisis cuesta {credits} créditos.",
         },
         serviceNameFallback: "este servicio",
-        balanceLabel: "{count} crédito{s} disponible{s}",
-        freeTrialLabel:
-          "{runs} ejecución{s_runs} gratis restante{s_runs} ({credits} crédito{s_credits} de prueba gratis)",
+        balanceLabel: {
+          singular: "1 crédito disponible",
+          pluralTemplate: "{count} créditos disponibles",
+        },
+        freeTrialRunsLabel: {
+          singular: "1 ejecución gratis restante",
+          pluralTemplate: "{count} ejecuciones gratis restantes",
+        },
+        freeTrialCreditsLabel: {
+          singular: "1 crédito de prueba gratis",
+          pluralTemplate: "{count} créditos de prueba gratis",
+        },
+        freeTrialLabel: "{runsLabel} ({creditsLabel})",
         actions: {
           purchase: "Comprar créditos",
           viewBilling: "Ver facturación",
@@ -1528,13 +1568,16 @@ export const es: TranslationDictionaryOverride = {
           "{pricePerAnalysis} por análisis).",
         quickSelectLabel: "Selección rápida",
         popularBadge: "Popular",
-        analysisCountTemplate: "{count} análisis{suffix}",
+        analysisCount: {
+          singular: "1 análisis",
+          pluralTemplate: "{count} análisis",
+        },
         customAmountLabel: "O ingresa una cantidad personalizada",
         customAmountPlaceholder: "Mínimo {minCredits} créditos",
         customAmountError:
           "La compra mínima es {minCredits} créditos (1 análisis)",
         summaryLabel: "{count} créditos",
-        summaryAnalysisTemplate: "= {count} análisis{suffix}",
+        summaryAnalysisTemplate: "= {analysisLabel}",
         submit: {
           defaultTemplate: "Comprar {credits} créditos por $" + "{price}",
           processing: "Procesando...",
@@ -3860,6 +3903,16 @@ export const es: TranslationDictionaryOverride = {
             connectedOnTemplate: "Conectado el {date}",
             notConnected: "No conectado",
           },
+          actions: {
+            connect: "Conectar",
+            disconnect: "Desconectar",
+            connecting: "Conectando...",
+            disconnecting: "Desconectando...",
+          },
+          toasts: {
+            connectFailed: "No se pudo conectar.",
+            disconnectFailed: "No se pudo desconectar.",
+          },
         },
         notifications: {
           title: "Notificaciones",
@@ -3993,6 +4046,7 @@ export const es: TranslationDictionaryOverride = {
           testEmail: {
             button: "Correo de prueba",
             sendingLabel: "Enviando…",
+            firstNameFallback: "Usuario de prueba",
             successToast: "Correo de prueba enviado correctamente.",
             errorToast: "No se pudo enviar el correo de prueba.",
           },

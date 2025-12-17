@@ -400,10 +400,12 @@ export type PromptInputActionAddAttachmentsProps = ComponentProps<
 };
 
 export const PromptInputActionAddAttachments = ({
-  label = "Add photos or files",
+  label,
   ...props
 }: PromptInputActionAddAttachmentsProps) => {
   const attachments = usePromptInputAttachments();
+  const { common } = useTranslations();
+  const resolvedLabel = label ?? common.assistant.attachments.addPhotosOrFiles;
 
   return (
     <DropdownMenuItem
@@ -413,7 +415,7 @@ export const PromptInputActionAddAttachments = ({
         attachments.openFileDialog();
       }}
     >
-      <ImageIcon className="mr-2 size-4" /> {label}
+      <ImageIcon className="mr-2 size-4" /> {resolvedLabel}
     </DropdownMenuItem>
   );
 };

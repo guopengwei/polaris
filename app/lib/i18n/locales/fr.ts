@@ -21,6 +21,7 @@ export const fr: TranslationDictionaryOverride = {
       upload: "Téléverser",
       search: "Rechercher",
       filter: "Filtrer",
+      addFilter: "Ajouter un filtre",
       export: "Exporter",
       remove: "Retirer",
       more: "Plus",
@@ -69,6 +70,9 @@ export const fr: TranslationDictionaryOverride = {
       changeAvatar: "Changer l'avatar",
       deleteAvatar: "Supprimer l'avatar",
       addAvatar: "Ajouter un avatar",
+    },
+    aiTipBadge: {
+      label: "Astuce Polaris",
     },
     status: {
       loading: "Chargement…",
@@ -127,6 +131,10 @@ export const fr: TranslationDictionaryOverride = {
       confirmPassword: "Confirmer le mot de passe",
       description: "Description",
     },
+    commandPalette: {
+      title: "Palette de commandes",
+      description: "Recherchez une commande à exécuter...",
+    },
     assistant: {
       breadcrumb: "Assistant",
       heroTitle: "Espace Assistant IA",
@@ -145,6 +153,12 @@ export const fr: TranslationDictionaryOverride = {
         updatedAgo: "Mis à jour il y a {distance}",
         readyFirstMessage: "Prêt pour votre premier message",
         messagesCount: "{count} messages",
+      },
+      conversation: {
+        emptyState: {
+          title: "Aucun message pour le moment",
+          description: "Démarrez une conversation pour voir les messages ici",
+        },
       },
       input: {
         placeholder:
@@ -195,6 +209,9 @@ export const fr: TranslationDictionaryOverride = {
         thoughtDuration: "Réflexion pendant {seconds} secondes",
         usedSourcesTemplate: "Sources utilisées : {count}",
         send: "Envoyer le message",
+      },
+      attachments: {
+        addPhotosOrFiles: "Ajouter des photos ou des fichiers",
       },
     },
   },
@@ -493,6 +510,7 @@ export const fr: TranslationDictionaryOverride = {
     notFound404: "404 Introuvable",
     error: "Erreur",
     generic: "Une erreur est survenue",
+    operationFailed: "Échec de l’opération",
   },
   validation: {
     password: {
@@ -1438,17 +1456,31 @@ export const fr: TranslationDictionaryOverride = {
         title: "Solde de crédits",
         subtitle: "Utilisez des crédits pour lancer des analyses IA",
         availableLabel: "crédits disponibles",
-        readyToUseTemplate: "{count} crédits prêts à l’emploi",
+        readyToUseTemplate: {
+          singular: "1 crédit prêt à l’emploi",
+          pluralTemplate: "{count} crédits prêts à l’emploi",
+        },
         reservedSuffixTemplate:
           ", dont {count} réservés pour les tâches en cours",
-        freeTrialRunsTemplate: "{runs} essai{s} gratuit{s} restant{s}",
-        freeTrialCreditsTemplate:
-          "{credits} crédit{s} d’essai gratuit{s} disponible{s}",
+        freeTrialRunsTemplate: {
+          singular: "1 essai gratuit restant",
+          pluralTemplate: "{count} essais gratuits restants",
+        },
+        freeTrialCreditsTemplate: {
+          singular: "1 crédit d’essai gratuit disponible",
+          pluralTemplate: "{count} crédits d’essai gratuits disponibles",
+        },
         lifetimePurchased: "Total acheté",
         lifetimeUsed: "Total utilisé",
         purchaseCta: "Acheter des crédits",
-        compactLabel: "{count} crédit{s}",
-        freeTrialBadge: "{runs} essai{s} gratuit{s}",
+        compactLabel: {
+          singular: "1 crédit",
+          pluralTemplate: "{count} crédits",
+        },
+        freeTrialBadge: {
+          singular: "1 essai gratuit",
+          pluralTemplate: "{count} essais gratuits",
+        },
       },
       paymentRequired: {
         titles: {
@@ -1462,9 +1494,19 @@ export const fr: TranslationDictionaryOverride = {
             "Vous n’avez pas assez de crédits pour lancer {serviceName}. Chaque analyse coûte {credits} crédits.",
         },
         serviceNameFallback: "ce service",
-        balanceLabel: "{count} crédit{s} disponible{s}",
-        freeTrialLabel:
-          "{runs} essai{s_runs} restant{s_runs} ({credits} crédit{s_credits} d’essai gratuit{s_credits})",
+        balanceLabel: {
+          singular: "1 crédit disponible",
+          pluralTemplate: "{count} crédits disponibles",
+        },
+        freeTrialRunsLabel: {
+          singular: "1 essai gratuit restant",
+          pluralTemplate: "{count} essais gratuits restants",
+        },
+        freeTrialCreditsLabel: {
+          singular: "1 crédit d’essai gratuit",
+          pluralTemplate: "{count} crédits d’essai gratuits",
+        },
+        freeTrialLabel: "{runsLabel} ({creditsLabel})",
         actions: {
           purchase: "Acheter des crédits",
           viewBilling: "Voir la facturation",
@@ -1482,13 +1524,16 @@ export const fr: TranslationDictionaryOverride = {
           "{pricePerAnalysis} par analyse).",
         quickSelectLabel: "Sélection rapide",
         popularBadge: "Populaire",
-        analysisCountTemplate: "{count} analyse{suffix}",
+        analysisCount: {
+          singular: "1 analyse",
+          pluralTemplate: "{count} analyses",
+        },
         customAmountLabel: "Ou saisir un montant personnalisé",
         customAmountPlaceholder: "Minimum {minCredits} crédits",
         customAmountError:
           "Le minimum d’achat est de {minCredits} crédits (1 analyse)",
         summaryLabel: "{count} crédits",
-        summaryAnalysisTemplate: "= {count} analyse{suffix}",
+        summaryAnalysisTemplate: "= {analysisLabel}",
         submit: {
           defaultTemplate: "Acheter {credits} crédits pour $" + "{price}",
           processing: "Traitement...",
@@ -3673,6 +3718,16 @@ export const fr: TranslationDictionaryOverride = {
             connectedOnTemplate: "Connecté le {date}",
             notConnected: "Non connecté",
           },
+          actions: {
+            connect: "Connecter",
+            disconnect: "Déconnecter",
+            connecting: "Connexion...",
+            disconnecting: "Déconnexion...",
+          },
+          toasts: {
+            connectFailed: "Échec de la connexion.",
+            disconnectFailed: "Échec de la déconnexion.",
+          },
         },
         notifications: {
           title: "Notifications",
@@ -3803,6 +3858,7 @@ export const fr: TranslationDictionaryOverride = {
           testEmail: {
             button: "E-mail de test",
             sendingLabel: "Envoi…",
+            firstNameFallback: "Utilisateur de test",
             successToast: "E-mail de test envoyé.",
             errorToast: "Échec de l’envoi de l’e-mail de test.",
           },

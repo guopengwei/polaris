@@ -12,6 +12,7 @@ import {
   YAxis,
 } from "recharts";
 import { getBiomarkerReferenceRange } from "~/lib/clinical/biomarkers";
+import { useTranslations } from "~/lib/i18n/context";
 import type { PatientBiomarkerReading } from "~/lib/services/patient-dashboard.server";
 
 interface BiomarkerHistoryChartProps {
@@ -27,6 +28,8 @@ export function BiomarkerHistoryChart({
   referenceMin,
   referenceMax,
 }: BiomarkerHistoryChartProps) {
+  const dictionary = useTranslations();
+
   const numericData = data.filter(
     (reading) =>
       typeof reading.value === "number" && Number.isFinite(reading.value),
@@ -35,7 +38,7 @@ export function BiomarkerHistoryChart({
   if (numericData.length === 0) {
     return (
       <div className="flex h-[300px] items-center justify-center text-muted-foreground text-sm">
-        No numeric readings available to chart.
+        {dictionary.dashboard.biomarkers.assistantSummary.emptyNoNumeric}
       </div>
     );
   }
@@ -195,7 +198,8 @@ export function BiomarkerHistoryChart({
                     </div>
                     {data.referenceMin != null && data.referenceMax != null && (
                       <div className="text-muted-foreground text-xs">
-                        Ref: {data.referenceMin} - {data.referenceMax}
+                        {dictionary.dashboard.biomarkers.table.referenceRange}:{" "}
+                        {data.referenceMin} - {data.referenceMax}
                       </div>
                     )}
                   </div>
@@ -214,7 +218,7 @@ export function BiomarkerHistoryChart({
                 strokeOpacity={0}
                 className="text-muted-foreground"
                 label={{
-                  value: "Reference range",
+                  value: dictionary.dashboard.biomarkers.table.referenceRange,
                   position: "insideLeft",
                   fontSize: 10,
                 }}

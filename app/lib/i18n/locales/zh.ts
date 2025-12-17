@@ -21,6 +21,7 @@ export const zh: TranslationDictionaryOverride = {
       upload: "上传",
       search: "搜索",
       filter: "筛选",
+      addFilter: "添加筛选条件",
       export: "导出",
       remove: "移除",
       more: "更多",
@@ -68,6 +69,9 @@ export const zh: TranslationDictionaryOverride = {
       changeAvatar: "更改头像",
       deleteAvatar: "删除头像",
       addAvatar: "添加头像",
+    },
+    aiTipBadge: {
+      label: "Polaris 小贴士",
     },
     status: {
       loading: "加载中…",
@@ -126,6 +130,10 @@ export const zh: TranslationDictionaryOverride = {
       confirmPassword: "确认密码",
       description: "描述",
     },
+    commandPalette: {
+      title: "命令面板",
+      description: "搜索要运行的命令...",
+    },
     assistant: {
       breadcrumb: "助手",
       heroTitle: "AI 助手工作区",
@@ -142,6 +150,12 @@ export const zh: TranslationDictionaryOverride = {
         updatedAgo: "{distance}前更新",
         readyFirstMessage: "准备好接收您的第一条消息",
         messagesCount: "{count} 条消息",
+      },
+      conversation: {
+        emptyState: {
+          title: "暂无消息",
+          description: "开始对话以在此查看消息",
+        },
       },
       input: {
         placeholder: "向助手询问摘要、后续步骤或跟进问题…",
@@ -189,6 +203,9 @@ export const zh: TranslationDictionaryOverride = {
         thoughtDuration: "思考了 {seconds} 秒",
         usedSourcesTemplate: "使用了 {count} 个来源",
         send: "发送消息",
+      },
+      attachments: {
+        addPhotosOrFiles: "添加照片或文件",
       },
     },
   },
@@ -465,6 +482,7 @@ export const zh: TranslationDictionaryOverride = {
     notFound404: "404 未找到",
     error: "错误",
     generic: "发生错误",
+    operationFailed: "操作失败",
   },
   validation: {
     password: {
@@ -1366,15 +1384,30 @@ export const zh: TranslationDictionaryOverride = {
         title: "积分余额",
         subtitle: "使用积分运行 AI 分析",
         availableLabel: "可用积分",
-        readyToUseTemplate: "{count} 积分可用",
+        readyToUseTemplate: {
+          singular: "1 积分可用",
+          pluralTemplate: "{count} 积分可用",
+        },
         reservedSuffixTemplate: "，另有 {count} 积分用于进行中的任务",
-        freeTrialRunsTemplate: "剩余 {runs} 次免费试用{s}",
-        freeTrialCreditsTemplate: "可用 {credits} 个免费试用积分{s}",
+        freeTrialRunsTemplate: {
+          singular: "剩余 1 次免费试用",
+          pluralTemplate: "剩余 {count} 次免费试用",
+        },
+        freeTrialCreditsTemplate: {
+          singular: "可用 1 个免费试用积分",
+          pluralTemplate: "可用 {count} 个免费试用积分",
+        },
         lifetimePurchased: "累计购买",
         lifetimeUsed: "累计使用",
         purchaseCta: "购买积分",
-        compactLabel: "{count} 积分{s}",
-        freeTrialBadge: "{runs} 次免费试用{s}",
+        compactLabel: {
+          singular: "1 积分",
+          pluralTemplate: "{count} 积分",
+        },
+        freeTrialBadge: {
+          singular: "1 次免费试用",
+          pluralTemplate: "{count} 次免费试用",
+        },
       },
       paymentRequired: {
         titles: {
@@ -1387,9 +1420,19 @@ export const zh: TranslationDictionaryOverride = {
             "您的积分不足以运行 {serviceName}。每次分析需要 {credits} 积分。",
         },
         serviceNameFallback: "该服务",
-        balanceLabel: "可用 {count} 积分{s}",
-        freeTrialLabel:
-          "剩余 {runs} 次免费试用{s_runs}（{credits} 个免费试用积分{s_credits}）",
+        balanceLabel: {
+          singular: "可用 1 积分",
+          pluralTemplate: "可用 {count} 积分",
+        },
+        freeTrialRunsLabel: {
+          singular: "剩余 1 次免费试用",
+          pluralTemplate: "剩余 {count} 次免费试用",
+        },
+        freeTrialCreditsLabel: {
+          singular: "1 个免费试用积分",
+          pluralTemplate: "{count} 个免费试用积分",
+        },
+        freeTrialLabel: "{runsLabel}（{creditsLabel}）",
         actions: {
           purchase: "购买积分",
           viewBilling: "查看账单",
@@ -1407,12 +1450,15 @@ export const zh: TranslationDictionaryOverride = {
           "{pricePerAnalysis}）。",
         quickSelectLabel: "快速选择",
         popularBadge: "热门",
-        analysisCountTemplate: "{count} 次分析{suffix}",
+        analysisCount: {
+          singular: "1 次分析",
+          pluralTemplate: "{count} 次分析",
+        },
         customAmountLabel: "或输入自定义数量",
         customAmountPlaceholder: "至少 {minCredits} 积分",
         customAmountError: "最低购买 {minCredits} 积分（1 次分析）",
         summaryLabel: "{count} 积分",
-        summaryAnalysisTemplate: "= {count} 次分析{suffix}",
+        summaryAnalysisTemplate: "= {analysisLabel}",
         submit: {
           defaultTemplate: "购买 {credits} 积分，支付 $" + "{price}",
           processing: "处理中...",
@@ -3554,6 +3600,16 @@ export const zh: TranslationDictionaryOverride = {
             connectedOnTemplate: "连接时间：{date}",
             notConnected: "未连接",
           },
+          actions: {
+            connect: "连接",
+            disconnect: "断开连接",
+            connecting: "连接中...",
+            disconnecting: "断开连接中...",
+          },
+          toasts: {
+            connectFailed: "连接失败。",
+            disconnectFailed: "断开连接失败。",
+          },
         },
         notifications: {
           title: "通知",
@@ -3677,6 +3733,7 @@ export const zh: TranslationDictionaryOverride = {
           testEmail: {
             button: "测试邮件",
             sendingLabel: "发送中…",
+            firstNameFallback: "测试用户",
             successToast: "测试邮件发送成功。",
             errorToast: "测试邮件发送失败。",
           },

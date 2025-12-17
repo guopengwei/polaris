@@ -12,6 +12,7 @@ import {
   TableHeader,
   TableRow,
 } from "~/components/ui/table";
+import { useTranslations } from "~/lib/i18n/context";
 import { cn } from "~/lib/utils";
 
 interface DataTableProps<TData, TValue> {
@@ -24,8 +25,11 @@ interface DataTableProps<TData, TValue> {
 export function DataTable<TData, TValue>({
   columns,
   table,
-  emptyMessage = "No results.",
+  emptyMessage,
 }: DataTableProps<TData, TValue>) {
+  const { common } = useTranslations();
+  const resolvedEmptyMessage = emptyMessage ?? common.messages.noResultsFound;
+
   return (
     <Table className="table-fixed border-separate border-spacing-0 [&_tr:not(:last-child)_td]:border-b">
       <TableHeader>
@@ -110,7 +114,7 @@ export function DataTable<TData, TValue>({
         ) : (
           <TableRow className="hover:bg-transparent [&:first-child>td:first-child]:rounded-tl-lg [&:first-child>td:last-child]:rounded-tr-lg [&:last-child>td:first-child]:rounded-bl-lg [&:last-child>td:last-child]:rounded-br-lg">
             <TableCell colSpan={columns.length} className="h-24 text-center">
-              {emptyMessage}
+              {resolvedEmptyMessage}
             </TableCell>
           </TableRow>
         )}

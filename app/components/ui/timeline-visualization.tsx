@@ -27,6 +27,7 @@ import {
 } from "~/components/ui/dropdown-menu";
 import { cn } from "~/lib/utils";
 import { useI18n, useTranslations } from "~/lib/i18n/context";
+import { getIntlLocaleTag } from "~/lib/i18n/intl";
 import { staggerContainer, staggerItem } from "~/lib/motion/patterns";
 
 export interface TimelineEvent {
@@ -160,34 +161,7 @@ export function TimelineVisualization({
   const [dateRange, setDateRange] = useState<"all" | "3m" | "6m" | "1y">("all");
   const tTimeline = useTranslations().dashboard.timeline;
   const { language } = useI18n();
-
-  // Basic BCP47 mapping for Intl date formatting
-  const localeTag =
-    language === "en"
-      ? "en-US"
-      : language === "zh"
-        ? "zh-CN"
-        : language === "zh-Hant"
-          ? "zh-TW"
-      : language === "fr"
-      ? "fr-FR"
-      : language === "de"
-      ? "de-DE"
-      : language === "ja"
-      ? "ja-JP"
-      : language === "ko"
-      ? "ko-KR"
-      : language === "id"
-      ? "id-ID"
-      : language === "ms"
-      ? "ms-MY"
-      : language === "th"
-      ? "th-TH"
-      : language === "vi"
-      ? "vi-VN"
-      : language === "ar"
-      ? "ar-SA"
-      : "en-US";
+  const localeTag = getIntlLocaleTag(language);
 
   const formatDateShort = (date: Date) =>
     new Intl.DateTimeFormat(localeTag, {
@@ -341,8 +315,7 @@ export function TimelineVisualization({
             {exportable && (
               <Button variant="outline" size="sm" onClick={exportTimeline} className="gap-2">
                 <DownloadIcon className="h-4 w-4" />
-                {useTranslations().dashboard.timeline?.actions.exportCsv ??
-                  "Export"}
+                {tTimeline.actions.exportCsv}
               </Button>
             )}
           </div>
@@ -354,8 +327,7 @@ export function TimelineVisualization({
           <div className="text-center py-12 text-muted-foreground">
             <CalendarIcon className="h-12 w-12 mx-auto mb-4 opacity-50" />
             <p>
-              {useTranslations().dashboard.timeline?.empty ??
-                "No timeline events found for the selected filters."}
+              {tTimeline.empty}
             </p>
           </div>
         ) : (

@@ -43,13 +43,15 @@ export function AdvancedSearch<T extends Record<string, any>>({
   data,
   options,
   onResultsChange,
-  placeholder = "Search...",
+  placeholder,
   className,
   enableFilters = true,
   enableSuggestions = true,
   maxSuggestions = 5,
   debounceMs = 300,
 }: AdvancedSearchProps<T>) {
+  const { common } = useTranslations();
+  const resolvedPlaceholder = placeholder ?? `${common.actions.search}…`;
   const [query, setQuery] = useState("");
   const [filters, setFilters] = useState<FilterValue[]>([]);
   const [suggestions, setSuggestions] = useState<string[]>([]);
@@ -204,7 +206,7 @@ export function AdvancedSearch<T extends Record<string, any>>({
           type="text"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder={placeholder}
+          placeholder={resolvedPlaceholder}
           className="pl-10 pr-10"
           onFocus={() => setShowSuggestions(true)}
         />
@@ -259,7 +261,7 @@ export function AdvancedSearch<T extends Record<string, any>>({
             <DropdownMenuTrigger asChild>
               <Button variant="outline" size="sm" className="gap-2">
                 <FilterIcon className="h-4 w-4" />
-                Add Filter
+                {common.actions.addFilter}
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent className="w-56">

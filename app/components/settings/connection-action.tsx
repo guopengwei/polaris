@@ -4,6 +4,7 @@ import { toast } from "sonner";
 
 import { authClient } from "~/lib/auth/auth.client";
 import type { AllowedProvider } from "~/lib/config";
+import { useTranslations } from "~/lib/i18n/context";
 import { LoadingButton } from "../forms";
 
 export function ConnectionAction({
@@ -13,10 +14,14 @@ export function ConnectionAction({
   provider: AllowedProvider;
   isConnected: boolean;
 }) {
+  const t = useTranslations().dashboard.settings.pages.connections;
   const navigate = useNavigate();
   const [isConnecting, setIsConnecting] = useState(false);
   const variant = isConnected ? "secondary" : "outline";
-  const label = isConnected ? "Disconnect" : "Connect";
+  const label = isConnected ? t.actions.disconnect : t.actions.connect;
+  const loadingText = isConnected
+    ? t.actions.disconnecting
+    : t.actions.connecting;
 
   const handleLinkSocial = async () => {
     setIsConnecting(true);
@@ -25,7 +30,8 @@ export function ConnectionAction({
       callbackURL: "/settings/connections",
     });
     if (error) {
-      toast.error(error.message || "Failed to connect.");
+      toast.error(error.message || t.toasts.connectFailed);
+      setIsConnecting(false);
     }
   };
 
@@ -35,7 +41,7 @@ export function ConnectionAction({
       providerId: provider,
     });
     if (error) {
-      toast.error(error.message || "Failed to disconnect.");
+      toast.error(error.message || t.toasts.disconnectFailed);
     }
     setIsConnecting(false);
     navigate(".");
@@ -46,7 +52,7 @@ export function ConnectionAction({
       size="sm"
       variant={variant}
       buttonText={label}
-      loadingText={isConnecting ? "Connecting..." : "Disconnecting..."}
+      loadingText={loadingText}
       isPending={isConnecting}
       onClick={isConnected ? handleUnlinkSocial : handleLinkSocial}
     />

@@ -20,6 +20,7 @@ export const en = {
       upload: "Upload",
       search: "Search",
       filter: "Filter",
+      addFilter: "Add Filter",
       export: "Export",
       remove: "Remove",
       clear: "Clear",
@@ -76,6 +77,9 @@ export const en = {
       changeAvatar: "Change avatar",
       deleteAvatar: "Delete avatar",
       addAvatar: "Add avatar",
+    },
+    aiTipBadge: {
+      label: "Polaris tip",
     },
     status: {
       loading: "Loading…",
@@ -156,6 +160,10 @@ export const en = {
       quickPlaceholder: "Quick search...",
       recent: "Recent",
     },
+    commandPalette: {
+      title: "Command Palette",
+      description: "Search for a command to run...",
+    },
     assistant: {
       breadcrumb: "Assistant",
       heroTitle: "AI Assistant Workspace",
@@ -173,6 +181,12 @@ export const en = {
         updatedAgo: "Updated {distance}",
         readyFirstMessage: "Ready for your first message",
         messagesCount: "{count} messages",
+      },
+      conversation: {
+        emptyState: {
+          title: "No messages yet",
+          description: "Start a conversation to see messages here",
+        },
       },
       input: {
         placeholder:
@@ -227,6 +241,7 @@ export const en = {
         branchPageTemplate: "{current} of {total}",
       },
       attachments: {
+        addPhotosOrFiles: "Add photos or files",
         uploadFiles: "Upload files",
         imageLabel: "Image",
         fileLabel: "Attachment",
@@ -530,6 +545,7 @@ export const en = {
     notFound404: "404 Not Found",
     error: "Error",
     generic: "An error occurred",
+    operationFailed: "Operation failed",
     boundary: {
       title: "Oops! Something went wrong",
       notFoundTitle: "Page not found.",
@@ -1907,15 +1923,30 @@ export const en = {
         title: "Credit Balance",
         subtitle: "Use credits to run AI-powered analyses",
         availableLabel: "credits available",
-        readyToUseTemplate: "{count} credits ready to use",
+        readyToUseTemplate: {
+          singular: "1 credit ready to use",
+          pluralTemplate: "{count} credits ready to use",
+        },
         reservedSuffixTemplate: ", plus {count} reserved for jobs in progress",
-        freeTrialRunsTemplate: "{runs} free trial run{s} remaining",
-        freeTrialCreditsTemplate: "{credits} free trial credit{s} available",
+        freeTrialRunsTemplate: {
+          singular: "1 free trial run remaining",
+          pluralTemplate: "{count} free trial runs remaining",
+        },
+        freeTrialCreditsTemplate: {
+          singular: "1 free trial credit available",
+          pluralTemplate: "{count} free trial credits available",
+        },
         lifetimePurchased: "Lifetime purchased",
         lifetimeUsed: "Lifetime used",
         purchaseCta: "Purchase Credits",
-        compactLabel: "{count} credit{s}",
-        freeTrialBadge: "{runs} free run{s}",
+        compactLabel: {
+          singular: "1 credit",
+          pluralTemplate: "{count} credits",
+        },
+        freeTrialBadge: {
+          singular: "1 free run",
+          pluralTemplate: "{count} free runs",
+        },
       },
       paymentRequired: {
         titles: {
@@ -1929,9 +1960,19 @@ export const en = {
             "You don't have enough credits to run {serviceName}. Each analysis costs {credits} credits.",
         },
         serviceNameFallback: "this service",
-        balanceLabel: "{count} credit{s} available",
-        freeTrialLabel:
-          "{runs} free run{s_runs} left ({credits} free trial credit{s_credits})",
+        balanceLabel: {
+          singular: "1 credit available",
+          pluralTemplate: "{count} credits available",
+        },
+        freeTrialRunsLabel: {
+          singular: "1 free run left",
+          pluralTemplate: "{count} free runs left",
+        },
+        freeTrialCreditsLabel: {
+          singular: "1 free trial credit",
+          pluralTemplate: "{count} free trial credits",
+        },
+        freeTrialLabel: "{runsLabel} ({creditsLabel})",
         actions: {
           purchase: "Purchase Credits",
           viewBilling: "View Billing",
@@ -1949,13 +1990,16 @@ export const en = {
           "{pricePerAnalysis} per analysis).",
         quickSelectLabel: "Quick Select",
         popularBadge: "Popular",
-        analysisCountTemplate: "{count} analysis{suffix}",
+        analysisCount: {
+          singular: "1 analysis",
+          pluralTemplate: "{count} analyses",
+        },
         customAmountLabel: "Or enter custom amount",
         customAmountPlaceholder: "Minimum {minCredits} credits",
         customAmountError:
           "Minimum purchase is {minCredits} credits (1 analysis)",
         summaryLabel: "{count} credits",
-        summaryAnalysisTemplate: "= {count} analysis{suffix}",
+        summaryAnalysisTemplate: "= {analysisLabel}",
         submit: {
           defaultTemplate: "Purchase {credits} Credits for $" + "{price}",
           processing: "Processing...",
@@ -4317,6 +4361,16 @@ export const en = {
             connectedOnTemplate: "Connected on {date}",
             notConnected: "Not connected",
           },
+          actions: {
+            connect: "Connect",
+            disconnect: "Disconnect",
+            connecting: "Connecting...",
+            disconnecting: "Disconnecting...",
+          },
+          toasts: {
+            connectFailed: "Failed to connect.",
+            disconnectFailed: "Failed to disconnect.",
+          },
         },
         notifications: {
           title: "Notifications",
@@ -4445,6 +4499,7 @@ export const en = {
           testEmail: {
             button: "Test Email",
             sendingLabel: "Sending...",
+            firstNameFallback: "Test User",
             successToast: "Test email sent successfully.",
             errorToast: "Failed to send test email.",
           },

@@ -21,6 +21,7 @@ export const ko: TranslationDictionaryOverride = {
       upload: "업로드",
       search: "검색",
       filter: "필터",
+      addFilter: "필터 추가",
       export: "내보내기",
       remove: "제거",
       more: "더보기",
@@ -68,6 +69,9 @@ export const ko: TranslationDictionaryOverride = {
       changeAvatar: "아바타 변경",
       deleteAvatar: "아바타 삭제",
       addAvatar: "아바타 추가",
+    },
+    aiTipBadge: {
+      label: "Polaris 팁",
     },
     status: {
       loading: "로딩 중…",
@@ -126,6 +130,10 @@ export const ko: TranslationDictionaryOverride = {
       confirmPassword: "비밀번호 확인",
       description: "설명",
     },
+    commandPalette: {
+      title: "명령 팔레트",
+      description: "실행할 명령을 검색...",
+    },
     assistant: {
       breadcrumb: "어시스턴트",
       heroTitle: "AI 어시스턴트 워크스페이스",
@@ -142,6 +150,12 @@ export const ko: TranslationDictionaryOverride = {
         updatedAgo: "{distance} 전 업데이트",
         readyFirstMessage: "대화를 시작할 준비가 되었습니다.",
         messagesCount: "메시지 {count}개",
+      },
+      conversation: {
+        emptyState: {
+          title: "아직 메시지가 없습니다",
+          description: "대화를 시작하면 여기에 메시지가 표시됩니다",
+        },
       },
       input: {
         placeholder: "요약 요청, 다음 단계, 또는 궁금한 점을 물어보세요...",
@@ -189,6 +203,9 @@ export const ko: TranslationDictionaryOverride = {
         thoughtDuration: "{seconds}초 동안 생각했습니다",
         usedSourcesTemplate: "출처 {count}개 사용",
         send: "메시지 보내기",
+      },
+      attachments: {
+        addPhotosOrFiles: "사진 또는 파일 추가",
       },
     },
   },
@@ -477,6 +494,7 @@ export const ko: TranslationDictionaryOverride = {
     notFound404: "404 찾을 수 없음",
     error: "오류",
     generic: "오류가 발생했습니다",
+    operationFailed: "작업에 실패했습니다",
   },
   validation: {
     password: {
@@ -1605,15 +1623,30 @@ export const ko: TranslationDictionaryOverride = {
         title: "크레딧 잔액",
         subtitle: "AI 기반 분석 실행에 크레딧을 사용합니다",
         availableLabel: "사용 가능한 크레딧",
-        readyToUseTemplate: "사용 가능한 크레딧 {count}개",
+        readyToUseTemplate: {
+          singular: "사용 가능한 크레딧 1개",
+          pluralTemplate: "사용 가능한 크레딧 {count}개",
+        },
         reservedSuffixTemplate: " (진행 중인 작업에 {count}개 예약됨)",
-        freeTrialRunsTemplate: "무료 체험 {runs}회{s} 남음",
-        freeTrialCreditsTemplate: "무료 체험 크레딧 {credits}개{s} 사용 가능",
+        freeTrialRunsTemplate: {
+          singular: "무료 체험 1회 남음",
+          pluralTemplate: "무료 체험 {count}회 남음",
+        },
+        freeTrialCreditsTemplate: {
+          singular: "무료 체험 크레딧 1개 사용 가능",
+          pluralTemplate: "무료 체험 크레딧 {count}개 사용 가능",
+        },
         lifetimePurchased: "총 구매",
         lifetimeUsed: "총 사용",
         purchaseCta: "크레딧 구매",
-        compactLabel: "{count} 크레딧{s}",
-        freeTrialBadge: "무료 {runs}회{s}",
+        compactLabel: {
+          singular: "1 크레딧",
+          pluralTemplate: "{count} 크레딧",
+        },
+        freeTrialBadge: {
+          singular: "무료 1회",
+          pluralTemplate: "무료 {count}회",
+        },
       },
       paymentRequired: {
         titles: {
@@ -1627,9 +1660,19 @@ export const ko: TranslationDictionaryOverride = {
             "{serviceName}을(를) 실행할 크레딧이 부족합니다. 분석 1회당 {credits} 크레딧이 필요합니다.",
         },
         serviceNameFallback: "이 서비스",
-        balanceLabel: "사용 가능: {count} 크레딧{s}",
-        freeTrialLabel:
-          "무료 {runs}회{s_runs} 남음 (무료 체험 크레딧 {credits}개{s_credits})",
+        balanceLabel: {
+          singular: "사용 가능: 1 크레딧",
+          pluralTemplate: "사용 가능: {count} 크레딧",
+        },
+        freeTrialRunsLabel: {
+          singular: "무료 1회 남음",
+          pluralTemplate: "무료 {count}회 남음",
+        },
+        freeTrialCreditsLabel: {
+          singular: "무료 체험 크레딧 1개",
+          pluralTemplate: "무료 체험 크레딧 {count}개",
+        },
+        freeTrialLabel: "{runsLabel} ({creditsLabel})",
         actions: {
           purchase: "크레딧 구매",
           viewBilling: "청구 보기",
@@ -1647,12 +1690,15 @@ export const ko: TranslationDictionaryOverride = {
           "{pricePerAnalysis} / 분석).",
         quickSelectLabel: "빠른 선택",
         popularBadge: "인기",
-        analysisCountTemplate: "{count}회 분석{suffix}",
+        analysisCount: {
+          singular: "1회 분석",
+          pluralTemplate: "{count}회 분석",
+        },
         customAmountLabel: "또는 직접 입력",
         customAmountPlaceholder: "최소 {minCredits} 크레딧",
         customAmountError: "최소 구매는 {minCredits} 크레딧(1회 분석)입니다",
         summaryLabel: "{count} 크레딧",
-        summaryAnalysisTemplate: "= {count}회 분석{suffix}",
+        summaryAnalysisTemplate: "= {analysisLabel}",
         submit: {
           defaultTemplate: "{credits} 크레딧을 $" + "{price}에 구매",
           processing: "처리 중...",
@@ -3601,6 +3647,16 @@ export const ko: TranslationDictionaryOverride = {
             connectedOnTemplate: "{date}에 연결됨",
             notConnected: "연결되지 않음",
           },
+          actions: {
+            connect: "연결",
+            disconnect: "연결 해제",
+            connecting: "연결 중...",
+            disconnecting: "연결 해제 중...",
+          },
+          toasts: {
+            connectFailed: "연결에 실패했습니다.",
+            disconnectFailed: "연결 해제에 실패했습니다.",
+          },
         },
         notifications: {
           title: "알림",
@@ -3721,6 +3777,7 @@ export const ko: TranslationDictionaryOverride = {
           testEmail: {
             button: "테스트 이메일",
             sendingLabel: "전송 중…",
+            firstNameFallback: "테스트 사용자",
             successToast: "테스트 이메일을 전송했습니다.",
             errorToast: "테스트 이메일 전송에 실패했습니다.",
           },

@@ -1,6 +1,7 @@
 import { SparklesIcon } from "lucide-react";
 import type { PropsWithChildren } from "react";
 
+import { useTranslations } from "~/lib/i18n/context";
 import { cn } from "~/lib/utils";
 
 type AiTipBadgeProps = PropsWithChildren<{
@@ -20,8 +21,11 @@ const toneStyles: Record<NonNullable<AiTipBadgeProps["tone"]>, string> = {
 export function AiTipBadge({
   children,
   tone = "default",
-  label = "Polaris tip",
+  label,
 }: AiTipBadgeProps) {
+  const { common } = useTranslations();
+  const resolvedLabel = label ?? common.aiTipBadge.label;
+
   return (
     <div
       className={cn(
@@ -33,7 +37,9 @@ export function AiTipBadge({
         <SparklesIcon className="size-4" aria-hidden />
       </div>
       <div className="space-y-1">
-        <p className="font-semibold text-xs uppercase tracking-wide">{label}</p>
+        <p className="font-semibold text-xs uppercase tracking-wide">
+          {resolvedLabel}
+        </p>
         <p className="leading-relaxed">{children}</p>
       </div>
     </div>

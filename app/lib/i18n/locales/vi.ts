@@ -169,6 +169,7 @@ export const vi: TranslationDictionaryOverride = {
       upload: "Tải lên",
       search: "Tìm kiếm",
       filter: "Lọc",
+      addFilter: "Thêm bộ lọc",
       export: "Xuất",
       remove: "Gỡ",
       more: "Thêm",
@@ -216,6 +217,9 @@ export const vi: TranslationDictionaryOverride = {
       changeAvatar: "Thay đổi ảnh đại diện",
       deleteAvatar: "Xóa ảnh đại diện",
       addAvatar: "Thêm ảnh đại diện",
+    },
+    aiTipBadge: {
+      label: "Mẹo Polaris",
     },
     status: {
       loading: "Đang tải…",
@@ -274,7 +278,17 @@ export const vi: TranslationDictionaryOverride = {
       confirmPassword: "Xác nhận mật khẩu",
       description: "Mô tả",
     },
+    commandPalette: {
+      title: "Bảng lệnh",
+      description: "Tìm lệnh để chạy...",
+    },
     assistant: {
+      conversation: {
+        emptyState: {
+          title: "Chưa có tin nhắn",
+          description: "Bắt đầu cuộc trò chuyện để xem tin nhắn ở đây",
+        },
+      },
       summaryCard: {
         title: "Tóm tắt từ trợ lý",
         online: "Trực tuyến",
@@ -289,6 +303,9 @@ export const vi: TranslationDictionaryOverride = {
         thoughtDuration: "Suy nghĩ trong {seconds} giây",
         usedSourcesTemplate: "Đã sử dụng {count} nguồn",
         send: "Gửi tin nhắn",
+      },
+      attachments: {
+        addPhotosOrFiles: "Thêm ảnh hoặc tệp",
       },
     },
   },
@@ -585,6 +602,7 @@ export const vi: TranslationDictionaryOverride = {
     notFound404: "404 Không tìm thấy",
     error: "Lỗi",
     generic: "Đã xảy ra lỗi",
+    operationFailed: "Thao tác thất bại",
   },
   validation: {
     password: {
@@ -1645,17 +1663,31 @@ export const vi: TranslationDictionaryOverride = {
         title: "Số dư tín dụng",
         subtitle: "Dùng tín dụng để chạy các phân tích AI",
         availableLabel: "tín dụng khả dụng",
-        readyToUseTemplate: "{count} tín dụng sẵn sàng sử dụng",
+        readyToUseTemplate: {
+          singular: "1 tín dụng sẵn sàng sử dụng",
+          pluralTemplate: "{count} tín dụng sẵn sàng sử dụng",
+        },
         reservedSuffixTemplate:
           ", cộng thêm {count} tín dụng được giữ cho tác vụ đang chạy",
-        freeTrialRunsTemplate: "Còn {runs} lượt dùng thử miễn phí{s}",
-        freeTrialCreditsTemplate:
-          "{credits} tín dụng dùng thử miễn phí{s} khả dụng",
+        freeTrialRunsTemplate: {
+          singular: "Còn 1 lượt dùng thử miễn phí",
+          pluralTemplate: "Còn {count} lượt dùng thử miễn phí",
+        },
+        freeTrialCreditsTemplate: {
+          singular: "1 tín dụng dùng thử miễn phí khả dụng",
+          pluralTemplate: "{count} tín dụng dùng thử miễn phí khả dụng",
+        },
         lifetimePurchased: "Tổng đã mua",
         lifetimeUsed: "Tổng đã dùng",
         purchaseCta: "Mua tín dụng",
-        compactLabel: "{count} tín dụng{s}",
-        freeTrialBadge: "{runs} lượt miễn phí{s}",
+        compactLabel: {
+          singular: "1 tín dụng",
+          pluralTemplate: "{count} tín dụng",
+        },
+        freeTrialBadge: {
+          singular: "1 lượt miễn phí",
+          pluralTemplate: "{count} lượt miễn phí",
+        },
       },
       paymentRequired: {
         titles: {
@@ -1669,9 +1701,19 @@ export const vi: TranslationDictionaryOverride = {
             "Bạn không đủ tín dụng để chạy {serviceName}. Mỗi lần phân tích cần {credits} tín dụng.",
         },
         serviceNameFallback: "dịch vụ này",
-        balanceLabel: "{count} tín dụng{s} khả dụng",
-        freeTrialLabel:
-          "Còn {runs} lượt miễn phí{s_runs} ({credits} tín dụng dùng thử miễn phí{s_credits})",
+        balanceLabel: {
+          singular: "1 tín dụng khả dụng",
+          pluralTemplate: "{count} tín dụng khả dụng",
+        },
+        freeTrialRunsLabel: {
+          singular: "Còn 1 lượt miễn phí",
+          pluralTemplate: "Còn {count} lượt miễn phí",
+        },
+        freeTrialCreditsLabel: {
+          singular: "1 tín dụng dùng thử miễn phí",
+          pluralTemplate: "{count} tín dụng dùng thử miễn phí",
+        },
+        freeTrialLabel: "{runsLabel} ({creditsLabel})",
         actions: {
           purchase: "Mua tín dụng",
           viewBilling: "Xem thanh toán",
@@ -1689,12 +1731,15 @@ export const vi: TranslationDictionaryOverride = {
           "{pricePerAnalysis} mỗi phân tích).",
         quickSelectLabel: "Chọn nhanh",
         popularBadge: "Phổ biến",
-        analysisCountTemplate: "{count} phân tích{suffix}",
+        analysisCount: {
+          singular: "1 phân tích",
+          pluralTemplate: "{count} phân tích",
+        },
         customAmountLabel: "Hoặc nhập số lượng tùy chọn",
         customAmountPlaceholder: "Tối thiểu {minCredits} tín dụng",
         customAmountError: "Mua tối thiểu {minCredits} tín dụng (1 phân tích)",
         summaryLabel: "{count} tín dụng",
-        summaryAnalysisTemplate: "= {count} phân tích{suffix}",
+        summaryAnalysisTemplate: "= {analysisLabel}",
         submit: {
           defaultTemplate: "Mua {credits} tín dụng với $" + "{price}",
           processing: "Đang xử lý...",
@@ -3509,6 +3554,16 @@ export const vi: TranslationDictionaryOverride = {
             connectedOnTemplate: "Đã kết nối vào {date}",
             notConnected: "Chưa kết nối",
           },
+          actions: {
+            connect: "Kết nối",
+            disconnect: "Ngắt kết nối",
+            connecting: "Đang kết nối...",
+            disconnecting: "Đang ngắt kết nối...",
+          },
+          toasts: {
+            connectFailed: "Không thể kết nối.",
+            disconnectFailed: "Không thể ngắt kết nối.",
+          },
         },
         notifications: {
           title: "Thông báo",
@@ -3573,6 +3628,7 @@ export const vi: TranslationDictionaryOverride = {
           testEmail: {
             button: "Email thử",
             sendingLabel: "Đang gửi…",
+            firstNameFallback: "Người dùng thử",
             successToast: "Đã gửi email thử thành công.",
             errorToast: "Gửi email thử thất bại.",
           },

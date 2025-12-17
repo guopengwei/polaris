@@ -21,6 +21,7 @@ export const ms: TranslationDictionaryOverride = {
       upload: "Muat naik",
       search: "Cari",
       filter: "Tapis",
+      addFilter: "Tambah penapis",
       export: "Eksport",
       remove: "Alih keluar",
       more: "Lagi",
@@ -68,6 +69,9 @@ export const ms: TranslationDictionaryOverride = {
       changeAvatar: "Tukar avatar",
       deleteAvatar: "Padam avatar",
       addAvatar: "Tambah avatar",
+    },
+    aiTipBadge: {
+      label: "Tip Polaris",
     },
     status: {
       loading: "Memuat…",
@@ -126,7 +130,17 @@ export const ms: TranslationDictionaryOverride = {
       confirmPassword: "Sahkan kata laluan",
       description: "Keterangan",
     },
+    commandPalette: {
+      title: "Palet Arahan",
+      description: "Cari arahan untuk dijalankan...",
+    },
     assistant: {
+      conversation: {
+        emptyState: {
+          title: "Belum ada mesej",
+          description: "Mulakan perbualan untuk melihat mesej di sini",
+        },
+      },
       summaryCard: {
         title: "Ringkasan pembantu",
         online: "Dalam talian",
@@ -141,6 +155,9 @@ export const ms: TranslationDictionaryOverride = {
         thoughtDuration: "Berfikir selama {seconds} saat",
         usedSourcesTemplate: "Menggunakan {count} sumber",
         send: "Hantar mesej",
+      },
+      attachments: {
+        addPhotosOrFiles: "Tambah foto atau fail",
       },
     },
   },
@@ -436,6 +453,7 @@ export const ms: TranslationDictionaryOverride = {
     notFound404: "404 Tidak ditemui",
     error: "Ralat",
     generic: "Ralat telah berlaku",
+    operationFailed: "Operasi gagal",
   },
   validation: {
     password: {
@@ -1495,17 +1513,31 @@ export const ms: TranslationDictionaryOverride = {
         title: "Baki kredit",
         subtitle: "Gunakan kredit untuk menjalankan analisis berkuasa AI",
         availableLabel: "kredit tersedia",
-        readyToUseTemplate: "{count} kredit sedia digunakan",
+        readyToUseTemplate: {
+          singular: "1 kredit sedia digunakan",
+          pluralTemplate: "{count} kredit sedia digunakan",
+        },
         reservedSuffixTemplate:
           ", serta {count} dikhaskan untuk kerja sedang berjalan",
-        freeTrialRunsTemplate: "{runs} larian percubaan percuma{s} berbaki",
-        freeTrialCreditsTemplate:
-          "{credits} kredit percubaan percuma{s} tersedia",
+        freeTrialRunsTemplate: {
+          singular: "1 larian percubaan percuma berbaki",
+          pluralTemplate: "{count} larian percubaan percuma berbaki",
+        },
+        freeTrialCreditsTemplate: {
+          singular: "1 kredit percubaan percuma tersedia",
+          pluralTemplate: "{count} kredit percubaan percuma tersedia",
+        },
         lifetimePurchased: "Jumlah dibeli",
         lifetimeUsed: "Jumlah digunakan",
         purchaseCta: "Beli kredit",
-        compactLabel: "{count} kredit{s}",
-        freeTrialBadge: "{runs} larian percuma{s}",
+        compactLabel: {
+          singular: "1 kredit",
+          pluralTemplate: "{count} kredit",
+        },
+        freeTrialBadge: {
+          singular: "1 larian percuma",
+          pluralTemplate: "{count} larian percuma",
+        },
       },
       paymentRequired: {
         titles: {
@@ -1519,9 +1551,19 @@ export const ms: TranslationDictionaryOverride = {
             "Anda tidak mempunyai kredit mencukupi untuk menjalankan {serviceName}. Setiap analisis memerlukan {credits} kredit.",
         },
         serviceNameFallback: "perkhidmatan ini",
-        balanceLabel: "{count} kredit{s} tersedia",
-        freeTrialLabel:
-          "{runs} larian percuma{s_runs} berbaki ({credits} kredit percubaan percuma{s_credits})",
+        balanceLabel: {
+          singular: "1 kredit tersedia",
+          pluralTemplate: "{count} kredit tersedia",
+        },
+        freeTrialRunsLabel: {
+          singular: "1 larian percuma berbaki",
+          pluralTemplate: "{count} larian percuma berbaki",
+        },
+        freeTrialCreditsLabel: {
+          singular: "1 kredit percubaan percuma",
+          pluralTemplate: "{count} kredit percubaan percuma",
+        },
+        freeTrialLabel: "{runsLabel} ({creditsLabel})",
         actions: {
           purchase: "Beli kredit",
           viewBilling: "Lihat bil",
@@ -1539,13 +1581,16 @@ export const ms: TranslationDictionaryOverride = {
           "{pricePerAnalysis} setiap analisis).",
         quickSelectLabel: "Pilih pantas",
         popularBadge: "Popular",
-        analysisCountTemplate: "{count} analisis{suffix}",
+        analysisCount: {
+          singular: "1 analisis",
+          pluralTemplate: "{count} analisis",
+        },
         customAmountLabel: "Atau masukkan jumlah tersuai",
         customAmountPlaceholder: "Minimum {minCredits} kredit",
         customAmountError:
           "Minimum pembelian ialah {minCredits} kredit (1 analisis)",
         summaryLabel: "{count} kredit",
-        summaryAnalysisTemplate: "= {count} analisis{suffix}",
+        summaryAnalysisTemplate: "= {analysisLabel}",
         submit: {
           defaultTemplate: "Beli {credits} kredit dengan $" + "{price}",
           processing: "Sedang memproses...",
@@ -3543,6 +3588,16 @@ export const ms: TranslationDictionaryOverride = {
             connectedOnTemplate: "Disambungkan pada {date}",
             notConnected: "Tidak disambungkan",
           },
+          actions: {
+            connect: "Sambung",
+            disconnect: "Putuskan sambungan",
+            connecting: "Menyambung...",
+            disconnecting: "Memutuskan sambungan...",
+          },
+          toasts: {
+            connectFailed: "Gagal menyambung.",
+            disconnectFailed: "Gagal memutuskan sambungan.",
+          },
         },
         notifications: {
           title: "Pemberitahuan",
@@ -3613,6 +3668,7 @@ export const ms: TranslationDictionaryOverride = {
           testEmail: {
             button: "E-mel Ujian",
             sendingLabel: "Menghantar…",
+            firstNameFallback: "Pengguna ujian",
             successToast: "E-mel ujian berjaya dihantar.",
             errorToast: "Gagal menghantar e-mel ujian.",
           },
