@@ -22,6 +22,7 @@ export const es: TranslationDictionaryOverride = {
       filter: "Filtrar",
       export: "Exportar",
       remove: "Quitar",
+      clear: "Limpiar",
       more: "Más",
       close: "Cerrar",
       confirm: "Confirmar",
@@ -29,6 +30,14 @@ export const es: TranslationDictionaryOverride = {
       continue: "Continuar",
       back: "Atrás",
       backToHome: "Volver a inicio",
+      goHome: "Ir al inicio",
+      reloadPage: "Recargar página",
+      scrollToTop: "Ir arriba",
+    },
+    a11y: {
+      breadcrumb: "Ruta de navegación",
+      analysisProgress: "Progreso del análisis",
+      secondOpinionAnalysisProgress: "Progreso del análisis de segunda opinión",
     },
     languageSwitcher: {
       label: "Idioma",
@@ -85,6 +94,7 @@ export const es: TranslationDictionaryOverride = {
       pleaseTryAgain: "Por favor, inténtalo de nuevo",
       noResultsFound: "No se encontraron resultados",
       invalidRequest: "Solicitud inválida",
+      failedToLoadImage: "No se pudo cargar la imagen",
     },
     shortcuts: {
       heading: "Atajos de teclado",
@@ -111,11 +121,27 @@ export const es: TranslationDictionaryOverride = {
       },
     },
     pagination: {
+      ariaLabel: "Paginación",
+      pageOfTemplate: "Página {page} de {total}",
       previous: "Anterior",
       next: "Siguiente",
       goToPrevious: "Ir a la página anterior",
       goToNext: "Ir a la página siguiente",
       morePages: "Más páginas",
+    },
+    sidebar: {
+      title: "Barra lateral",
+      mobileDescription: "Muestra la barra lateral móvil.",
+      toggleLabel: "Alternar barra lateral",
+    },
+    workspace: {
+      viewModeLegend: "Modo de vista del espacio de trabajo",
+    },
+    brand: {
+      polarisIconAlt: "Icono de Polaris",
+      polarisWordmarkAlt: "Logotipo de Polaris",
+      google: "Google",
+      github: "GitHub",
     },
     form: {
       name: "Nombre",
@@ -123,6 +149,10 @@ export const es: TranslationDictionaryOverride = {
       password: "Contraseña",
       confirmPassword: "Confirmar contraseña",
       description: "Descripción",
+    },
+    search: {
+      quickPlaceholder: "Búsqueda rápida...",
+      recent: "Reciente",
     },
     assistant: {
       breadcrumb: "Asistente",
@@ -145,6 +175,7 @@ export const es: TranslationDictionaryOverride = {
       input: {
         placeholder:
           "Solicita resúmenes, averigua tus próximos pasos o resuelve tus dudas…",
+        placeholderGeneric: "¿Qué te gustaría saber?",
       },
       toasts: {
         sendFailed:
@@ -190,6 +221,21 @@ export const es: TranslationDictionaryOverride = {
         thoughtShort: "Pensó durante unos segundos",
         thoughtDuration: "Pensó durante {seconds} segundos",
         send: "Enviar mensaje",
+        previousBranch: "Rama anterior",
+        nextBranch: "Siguiente rama",
+        branchPageTemplate: "{current} de {total}",
+      },
+      attachments: {
+        uploadFiles: "Subir archivos",
+        imageLabel: "Imagen",
+        fileLabel: "Adjunto",
+        altFallback: "adjunto",
+        removeAttachmentAria: "Eliminar adjunto",
+        errors: {
+          accept: "Ningún archivo coincide con los tipos permitidos.",
+          maxFileSize: "Todos los archivos superan el tamaño máximo.",
+          maxFiles: "Demasiados archivos. Algunos no se añadieron.",
+        },
       },
     },
   },
@@ -485,6 +531,12 @@ export const es: TranslationDictionaryOverride = {
     notFound404: "404 No encontrado",
     error: "Error",
     generic: "Ocurrió un error",
+    boundary: {
+      title: "Vaya… algo salió mal",
+      notFoundTitle: "Página no encontrada.",
+      unexpectedDetail: "Ocurrió un error inesperado. Inténtalo de nuevo.",
+      stackTrace: "Rastro de pila",
+    },
   },
   validation: {
     password: {
@@ -2797,182 +2849,464 @@ export const es: TranslationDictionaryOverride = {
       },
     },
     guidelines: {
+      components: {
+        diagnosis: {
+          summary: {
+            title: "Resumen de Diagnóstico",
+          },
+          tnm: {
+            title: "Análisis Profundo de Estadificación TNM",
+            tumor: "T - Tumor",
+            visualImplication: "Implicación Visual:",
+            nodes: "N - Ganglios Linfáticos",
+            prognosticImplication: "Implicación Pronóstica:",
+            metastasis: "M - Metástasis",
+            clinicalStage: "Grupo de Estadio Clínico",
+            notAvailable: "Información de estadificación TNM no disponible",
+            notAvailableDesc:
+              "Los detalles de la estadificación no se encontraron en sus registros médicos. Por favor, discuta con su oncólogo para obtener la información completa de estadificación.",
+          },
+          molecular: {
+            title: "Perfil Molecular y Biológico (La 'Huella Digital')",
+            understanding: "Comprendiendo los Biomarcadores:",
+            prognosticLabel: "Marcadores Pronósticos:",
+            prognosticDesc: "Indican la agresividad de la enfermedad",
+            predictiveLabel: "Marcadores Predictivos:",
+            predictiveDesc: "Indican qué medicamentos funcionarán mejor",
+            bothLabel: "Ambos:",
+            bothDesc: "Marcadores que tienen valor pronóstico y predictivo",
+          },
+          gaps: {
+            title: "Lagunas Críticas de Datos (Acción Requerida)",
+            nextSteps: "Próximos Pasos:",
+            requestTests:
+              "Solicite estas pruebas inmediatamente a su oncólogo. Estas pruebas son requeridas por las guías NCCN para una planificación óptima del tratamiento.",
+          },
+        },
+        doctorQuestions: {
+          title: "Guía de Discusión con el Médico",
+          howToUse: {
+            title: "Cómo Usar Esta Guía:",
+            description:
+              "Estas preguntas están adaptadas a su situación médica específica y diseñadas para ayudarle a tener una conversación productiva con su oncólogo. Siéntase libre de copiarlas en sus notas o imprimir esta página para llevar a su cita.",
+          },
+          copyAll: "Copiar Todas las Preguntas",
+          critical: {
+            title: "Preguntas Críticas",
+            description:
+              "Estas preguntas abordan aspectos urgentes o cruciales de su atención que deben discutirse lo antes posible.",
+          },
+          important: {
+            title: "Preguntas Importantes",
+            description:
+              "Estas preguntas le ayudarán a aclarar decisiones importantes sobre el tratamiento y a optimizar su plan de atención.",
+          },
+          helpful: {
+            title: "Preguntas Útiles",
+            description:
+              "Estas preguntas pueden proporcionar información adicional y ayudarle a comprender mejor su condición y tratamiento.",
+          },
+          noQuestions:
+            "No se identificaron preguntas específicas. Por favor, discuta su plan de tratamiento y cualquier inquietud con su oncólogo.",
+          whyMatters: "Por qué esto importa:",
+          copied: "¡Copiado!",
+          copy: "Copiar",
+          toasts: {
+            questionCopied: "Pregunta copiada al portapapeles",
+            allCopied: "Todas las preguntas copiadas al portapapeles",
+          },
+        },
+        executiveSummary: {
+          assessment: {
+            compliant: "Conforme",
+            partiallyCompliant: "Parcialmente Conforme",
+            needsOptimization: "Necesita Optimización",
+            criticalGaps: "Lagunas Críticas",
+          },
+          overallAssessment: {
+            title: "Evaluación General",
+            statusLabel: "Estado de Cumplimiento NCCN:",
+            scoreLabel: "Puntuación de Cumplimiento:",
+            scoreVisualization: "Visualización de Puntuación:",
+          },
+          summary: {
+            title: "Resumen Ejecutivo",
+          },
+          insights: {
+            title: "Contenido de Este Informe",
+            diagnosis: {
+              title: "Diagnóstico de Precisión",
+              description:
+                "Estadificación TNM, perfil molecular y lagunas de datos identificadas",
+            },
+            treatment: {
+              title: "Estrategia de Tratamiento",
+              description:
+                "Opciones de tratamiento basadas en la evidencia, cronograma y ensayos clínicos",
+            },
+            toxicity: {
+              title: "Gestión de Toxicidad",
+              description:
+                "Perfiles de efectos secundarios y pasos de preparación previos al tratamiento",
+            },
+            holistic: {
+              title: "Atención Holística",
+              description:
+                "Estrategias de nutrición, interacciones con suplementos y consideraciones familiares",
+            },
+            questions: {
+              title: "Preguntas para el Médico",
+              description:
+                "Preguntas priorizadas adaptadas a su situación específica",
+            },
+            trials: {
+              title: "Ensayos Clínicos",
+              keyword: "palabra clave de coincidencia de ensayo",
+              keywordSingular: "palabra clave de coincidencia de ensayo",
+              keywordPlural: "palabras clave de coincidencia de ensayos",
+              identified: "identificado",
+            },
+          },
+          disclaimer: {
+            title: "📋 Este Informe Está Diseñado para Empoderar",
+            description:
+              "Este análisis exhaustivo tiene como objetivo ayudarle a comprender su diagnóstico y opciones de tratamiento en profundidad. No sustituye el consejo médico profesional. Siempre discuta el contenido de este informe con su equipo oncológico antes de tomar cualquier decisión de tratamiento.",
+          },
+        },
+        holistic: {
+          patterns: {
+            likelyFamilial: "Probablemente Familiar (Hereditario)",
+            possiblyFamilial: "Posiblemente Familiar",
+            likelySporadic: "Probablemente Esporádico (No Hereditario)",
+          },
+          nutritional: {
+            title: "Precisión Nutricional",
+            dietaryApproach: "Enfoque Dietético:",
+            specificRecommendations: "Recomendaciones Específicas:",
+            supplementInteractions: "Interacciones con Suplementos:",
+            important: "Importante:",
+            supplementWarning:
+              "Algunos suplementos pueden interferir con su tratamiento. Revise esta lista con su oncólogo antes de tomar cualquier suplemento, hierba o vitamina.",
+            notAvailable:
+              "Información sobre estrategia nutricional no disponible",
+            table: {
+              supplement: "Suplemento",
+              interaction: "Interacción",
+              recommendation: "Recomendación",
+            },
+          },
+          psychosocial: {
+            title: "Consideraciones Psicosociales y Familiares",
+            heritableRisk: "Análisis de Riesgo Hereditario:",
+            geneticCounseling: "Asesoramiento Genético Recomendado:",
+            geneticCounselingDesc:
+              "Basado en el análisis, usted podría beneficiarse de asesoramiento y pruebas genéticas. Esto puede ayudar a identificar síndromes de cáncer hereditarios (como el síndrome de Lynch o mutaciones BRCA) que podrían afectar las decisiones de tratamiento y las recomendaciones de detección para los miembros de la familia.",
+            caregiver: "Para Su Equipo de Apoyo / Cuidador:",
+          },
+        },
+        toxicity: {
+          matrix: {
+            title: "Matriz Personalizada de Efectos Secundarios",
+            understanding: "Comprendiendo los Efectos Secundarios:",
+            acuteLabel: "Agudos/Inmediatos:",
+            acuteDesc:
+              "Efectos secundarios que ocurren durante o poco después del tratamiento (p. ej., náuseas, reacciones a la infusión)",
+            cumulativeLabel: "Acumulativos:",
+            cumulativeDesc:
+              "Efectos secundarios que empeoran o se acumulan con el tiempo con dosis repetidas (p. ej., neuropatía, fatiga, anemia)",
+            longTermLabel: "A Largo Plazo/Latentes:",
+            longTermDesc:
+              "Efectos secundarios que pueden aparecer meses o años después del tratamiento (p. ej., toxicidad cardíaca, segunda neoplasia maligna)",
+            importantNote: "Nota Importante:",
+            importantNoteDesc:
+              "Estos efectos secundarios se asignan a los medicamentos específicos de su plan de tratamiento propuesto. No todos los pacientes experimentan todos los efectos secundarios. Su equipo médico le monitorizará de cerca y le proporcionará atención de apoyo para manejar cualquier efecto secundario que ocurra.",
+          },
+          prehab: {
+            title: "Plan de Prehabilitación",
+            preparing: "Preparación para el Tratamiento:",
+            preparingDesc:
+              "Estas acciones deben tomarse antes de que comience el tratamiento para minimizar los riesgos y optimizar la preparación de su cuerpo para la terapia. Discuta cada elemento con su equipo de atención.",
+            notAvailable:
+              "No se identificaron recomendaciones específicas de prehabilitación en este momento.",
+          },
+        },
+        treatmentStrategy: {
+          decisionTree: {
+            title: "Árbol de Decisión de Tratamiento",
+            understanding: "Comprendiendo las Rutas de Tratamiento:",
+            understandingDesc:
+              "Las guías NCCN ofrecen múltiples enfoques de tratamiento. Cada ruta a continuación representa una estrategia de tratamiento válida con diferentes consideraciones. Discuta con su oncólogo qué ruta es la mejor para su situación específica.",
+            notAvailable:
+              "Árbol de decisión de tratamiento no disponible. Por favor, discuta las opciones de tratamiento con su oncólogo.",
+          },
+          timeline: {
+            title: "Cronograma de Tratamiento",
+            phases: "Fases del Tratamiento:",
+            phasesDesc:
+              "Este cronograma muestra la secuencia esperada de atención y la duración estimada para cada fase. Los cronogramas reales pueden variar según su respuesta al tratamiento y los efectos secundarios.",
+            notAvailable: "Cronograma de tratamiento no disponible",
+          },
+          trials: {
+            title: "Coincidencia de Ensayos Clínicos",
+            howToFind: "Cómo Encontrar Ensayos Relevantes:",
+            howToFindDescPrefix: "Use estas palabras clave para buscar ",
+            howToFindDescSuffix:
+              "o pregunte a su oncólogo sobre ensayos que coincidan con sus mutaciones específicas.",
+            keywords: "Palabras Clave de Búsqueda:",
+          },
+        },
+        utils: {
+          priority: {
+            critical: "Crítico",
+            important: "Importante",
+            helpful: "Útil",
+            unknown: "Prioridad Desconocida",
+          },
+          urgency: {
+            immediate: "Inmediato",
+            high: "Alta",
+            moderate: "Moderada",
+            unknown: "Urgencia Desconocida",
+          },
+          markerType: {
+            prognostic: "Pronóstico",
+            predictive: "Predictivo",
+            both: "Ambos",
+            unknown: "Marcador Desconocido",
+          },
+          biomarkerTable: {
+            empty: "No se identificaron marcadores moleculares",
+            biomarker: "Biomarcador",
+            result: "Resultado",
+            significance: "Significado Clínico",
+          },
+          timeline: {
+            notAvailable: "Cronograma de tratamiento no disponible",
+          },
+          treatmentPath: {
+            protocol: "Protocolo:",
+            mechanism: "Mecanismo:",
+            evidence: "Nivel de Evidencia:",
+            contraindications: "Advertencias de Contraindicación",
+          },
+          sideEffectMatrix: {
+            empty: "Información de efectos secundarios no disponible",
+            drug: "Medicamento",
+            acute: "Agudo (Inmediato)",
+            cumulative: "Acumulativo (Con el Tiempo)",
+            longTerm: "A Largo Plazo/Latente",
+          },
+          prehab: {
+            empty: "Recomendaciones de prehabilitación no disponibles",
+            timing: "Momento:",
+          },
+        },
+      },
+      common: {
+        unknown: "desconocido",
+      },
       breadcrumb: "Guías Clínicas",
       pageTitle: "Análisis de Guías Clínicas",
       pageDescription:
-        "Polaris traduce guías complejas (como NCCN) en tarjetas de puntuación claras. Esto te ayuda a ver qué tan alineado está tu tratamiento y qué temas podrías comentar con tu médico.",
+        "Polaris traduce guías clínicas establecidas (de fuentes como NCCN) en tarjetas de puntuación accionables. Esto le ayuda a ver cómo se alinea su plan de atención y dónde podría necesitar hacer un seguimiento con su médico.",
       empty: {
-        title: "Análisis en curso",
+        title: "Análisis de guías en curso",
         description:
-          "Estamos comparando tus datos con las guías NCCN. Este proceso es automático y se afina cada vez que subes nuevos documentos.",
-        cta: "Ir a Documentos",
+          "Comparamos automáticamente sus terapias documentadas con las vías NCCN tan pronto como los nuevos documentos terminan de procesarse. Subir registros adicionales afina las tarjetas de puntuación.",
+        cta: "Abrir documentos",
+      },
+      secondOpinion: {
+        title: "Segunda Opinión de IA",
+        form: {
+          placeholder: "¿Alguna pregunta o preocupación específica?",
+          generate: "Generar informe",
+          generating: "Generando informe…",
+        },
+        toasts: {
+          draftedTitle: "Informe redactado",
+          draftedDescription: "Se ha añadido una perspectiva clínica.",
+          errorTitle: "Error",
+          errorDescription: "Por favor, inténtelo de nuevo.",
+        },
+        display: {
+          draftedAtTemplate: "Redactado {time}",
+          recently: "justo ahora",
+          clinicianOverview: "Resumen del clínico",
+          keyFindings: "Hallazgos clave",
+          concerns: "Preocupaciones",
+          recommendedActions: "Acciones recomendadas",
+          questionsForOncologist: "Preguntas para su oncólogo",
+          promptedWithPrefix: "Su pregunta:",
+        },
       },
       header: {
-        badgePending: "Análisis pendiente",
+        badgePending: "información pendiente",
         updated: "Actualizado {time}",
-        ringAverageLabel: "Alineación promedio",
-        ringAverageCaption: "Puntuación global: {avg}/100",
-        aligned: "Alineado",
-        partial: "Parcial",
-        needsAttention: "Revisar",
+        ringAverageLabel: "Alineación Media",
+        ringAverageCaption: "Puntuación media para todos: {avg}/100",
+        aligned: "alineado",
+        partial: "progreso parcial",
+        needsAttention: "necesita atención",
       },
       howItWorks: {
-        title: "¿Cómo funciona este análisis?",
+        title: "Cómo Funciona Este Análisis",
         description:
-          "Cruzamos tu historial, biomarcadores y planes de seguimiento con las guías clínicas oficiales para tu condición. Las tarjetas te muestran qué partes de tu cuidado siguen las recomendaciones estándar, cuáles están en proceso y cuáles podrían requerir una conversación con tu equipo médico.",
+          "Comparamos sus terapias documentadas, biomarcadores y planes de seguimiento con la vía clínica establecida para su condición. Las tarjetas de puntuación resaltan lo que está en marcha, lo que está parcialmente completo y qué partes de la guía pueden requerir una discusión con su médico.",
         badges: {
-          nccn: "Basado en NCCN",
-          sourced: "Basado en tus documentos",
-          readyToShare: "Listo para compartir",
+          nccn: "Referenciado por NCCN",
+          sourced: "Origen del documento",
+          readyToShare: "Listo para Compartir",
         },
         actions: {
-          askAssistant: "Preguntar al Asistente",
-          askAssistantToastTitle: "Asistente preparado",
+          askAssistant: "Preguntar al asistente",
+          askAssistantToastTitle: "Asistente listo",
           askAssistantToastDesc:
-            "Dile al asistente qué guía te interesa y te preparará puntos clave para tu consulta.",
-          reviewDocuments: "Ver documentos fuente",
-          restart: "Reiniciar análisis",
+            "Dile al asistente en qué guía profundizar y redactará puntos clave.",
+          reviewDocuments: "Revisar documentos fuente",
+          restart: "Reiniciar análisis de guía",
           restartPending: "Reiniciando...",
           restartToastTitle: "Reinicio solicitado",
           restartToastDescription:
-            "Estamos volviendo a generar las tarjetas de puntuación. Actualiza la página en unos instantes.",
-          restartToastErrorTitle: "Error al reiniciar",
+            "Estamos reconstruyendo las tarjetas de puntuación NCCN. Actualice esta página en breve para ver los resultados actualizados.",
+          restartToastErrorTitle: "Fallo al reiniciar",
           restartToastErrorDescription:
-            "No pudimos reiniciar el análisis. Por favor, inténtalo de nuevo o contacta a soporte.",
-          analyzeToastTitle: "Análisis iniciado",
+            "No pudimos reiniciar el análisis de guía. Inténtelo de nuevo en un minuto o contacte con soporte.",
+          analyzeToastTitle: "Análisis de guía iniciado",
           analyzeToastDescription:
-            "Reconstruyendo alineación con NCCN. Los resultados estarán listos pronto.",
-          analyzeToastErrorTitle: "No se pudo iniciar",
+            "Reconstruyendo la alineación NCCN. Actualice en breve para ver los resultados.",
+          analyzeToastErrorTitle: "No se pudo iniciar el análisis",
           analyzeToastErrorDescription:
-            "Por favor, inténtalo de nuevo o contacta a soporte.",
+            "Por favor, inténtelo de nuevo o contacte con soporte.",
         },
       },
       card: {
-        alignmentLabel: "Alineación con guías",
+        alignmentLabel: "Alineación de Guías",
         updated: "Actualizado {time}",
-        noSummary: "Resumen no disponible.",
+        noSummary: "No hay resumen disponible.",
         sections: {
           summary: "Resumen",
           recommendations: "Recomendaciones",
-          gaps: "Puntos a revisar",
-          education: "Información educativa",
+          gaps: "Lagunas a abordar",
+          education: "Educación",
         },
-        statusPending: "Pendiente",
+        statusPending: "estado pendiente",
         status: {
-          analysisFailed: "Análisis fallido",
-          initializing: "Iniciando...",
-          loadingContext: "Cargando contexto...",
-          analyzingCompliance: "Verificando cumplimiento...",
+          analysisFailed: "Análisis Fallido",
+          initializing: "Inicializando...",
+          loadingContext: "Cargando Contexto del Paciente...",
+          analyzingCompliance: "Analizando Cumplimiento...",
           pending: "Pendiente...",
         },
-        alignmentScore: "Nivel de alineación: {score} / 100",
+        alignmentScore: "Puntuación de Alineación: {score} / 100",
       },
       selection: {
-        step1Title: "Paso 1: Elige una guía",
+        step1Title: "Paso 1: Seleccionar una Guía",
         step1Description:
-          "Selecciona la guía clínica (ej. NCCN) contra la cual quieres comparar tu plan.",
-        getSuggestions: "Sugerencias de IA",
-        getSuggestionsLoading: "Buscando sugerencias...",
+          "Elija una guía clínica NCCN para analizar su plan de atención.",
+        getSuggestions: "Obtener Sugerencias de IA",
+        getSuggestionsLoading: "Obteniendo Sugerencias de IA...",
         dividerLabel: "o",
-        browseAllLabelTemplate: "Ver todas ({count})",
-        previousAnalysesTitle: "Análisis anteriores",
+        browseAllLabelTemplate: "Explorar Todas las Guías ({count})",
+        previousAnalysesTitle: "Análisis Anteriores",
         previousAnalysesAnalyzedTemplate: "Analizado {time}",
-        selectedGuidelineTitle: "Guía seleccionada",
+        selectedGuidelineTitle: "Guía Seleccionada",
         changeButtonLabel: "Cambiar",
-        step2Title: "Paso 2: Iniciar análisis",
+        step2Title: "Paso 2: Ejecutar Análisis",
         step2DescriptionTemplate:
-          "Compara tu plan de cuidado con la guía {guideline}.",
-        runAnalysis: "▶ Ejecutar análisis",
-        runAnalysisLoading: "Iniciando...",
+          "Analice su plan de atención con las guías NCCN {guideline}.",
+        runAnalysis: "▶ Ejecutar Análisis",
+        runAnalysisLoading: "Iniciando Análisis...",
         dialog: {
-          title: "Guías sugeridas para ti",
-          description: "Basadas en tu perfil y documentos médicos",
-          analyzing: "Analizando tu información...",
+          title: "Guías Sugeridas por IA",
+          description: "Basado en sus documentos médicos y perfil de salud",
+          analyzing: "Analizando sus datos de salud...",
           errorHint:
-            "Sube un documento médico o espera a que termine el procesamiento para ver sugerencias.",
+            "Cargue un documento médico o espere a que termine el procesamiento, luego inténtelo de nuevo.",
           confidenceLabel: "Confianza:",
           select: "Seleccionar",
           cancel: "Cancelar",
-          browseAll: "Ver todas las guías",
-          emptyLoading: "Generando sugerencias...",
+          browseAll: "Explorar Todas las Guías",
+          emptyLoading: "Generando sugerencias de IA...",
           emptyNoSuggestions:
-            "No encontramos sugerencias. Sube documentos médicos para comenzar.",
+            "No hay sugerencias disponibles. Por favor, cargue documentos médicos primero.",
           paymentRequiredToast:
-            "Necesitas créditos para usar las sugerencias de IA.",
+            "Añada créditos para seguir usando las sugerencias de IA.",
           paymentRequiredMessage:
-            "Se requieren créditos para recibir sugerencias de la IA.",
-
+            "Necesita créditos para obtener sugerencias de IA.",
           snapshotMissingError:
-            "We couldn't find any processed documents yet. Please upload a medical record and wait for it to finish processing.",
-          genericError: "Failed to get AI suggestions. Please try again.",
+            "No pudimos encontrar ningún documento procesado aún. Por favor, cargue un registro médico y espere a que termine de procesarse.",
+          genericError:
+            "Fallo al obtener sugerencias de IA. Por favor, inténtelo de nuevo.",
         },
         toasts: {
-          guidelineSelectedTemplate: "Seleccionaste: {guideline}",
+          guidelineSelectedTemplate: "Seleccionado: {guideline}",
         },
-
         creditsRequired: {
-          title: "Credits Required",
+          title: "Créditos Requeridos",
           descriptionTemplate:
-            "You don't have enough credits to run this analysis. Each analysis costs {credits} credits.",
-          button: "Purchase Credits",
+            "No tiene suficientes créditos para ejecutar este análisis. Cada análisis cuesta {credits} créditos.",
+          button: "Comprar Créditos",
         },
         allGuidelines: {
-          title: "All NCCN Guidelines",
-          description: "Select the guideline that best matches your condition",
+          title: "Todas las Guías NCCN",
+          description: "Seleccione la guía que mejor se adapte a su condición",
         },
       },
       analysis: {
-        inProgressTitle: "Análisis en curso",
-        inProgressDescriptionFallback: "Estamos procesando tu análisis...",
+        inProgressTitle: "Análisis en Curso",
+        inProgressDescriptionFallback: "Procesando su análisis de guía...",
         reportTitle: "Informe Estratégico 360°",
         reportDescriptionTemplate: "{guideline} • {time}",
-        rerunButton: "🔄 Volver a analizar",
+        rerunButton: "🔄 Volver a Ejecutar Análisis",
         tabs: {
-          overview: "Visión general",
+          overview: "Resumen",
           diagnosis: "Diagnóstico",
           treatment: "Tratamiento",
           toxicity: "Seguridad",
-          holistic: "Estilo de vida",
-          questions: "Preguntas clave",
+          holistic: "Holístico",
+          questions: "Preguntas",
         },
-        legacyBannerTitle: "Formato de análisis antiguo",
+        legacyBannerTitle: "Formato de Análisis Heredado Detectado",
         legacyBannerDescription:
-          'Este análisis usa un formato anterior. Haz clic en "Volver a analizar" para obtener el nuevo Informe Estratégico 360°, mucho más completo y detallado.',
-        legacyBannerUpgradeButton: "Actualizar informe",
+          'Este análisis fue creado con un formato antiguo. Haga clic en "Volver a Ejecutar Análisis" arriba para generar un informe estratégico completo de 360 grados con secciones detalladas sobre diagnóstico, tratamiento, seguridad y más.',
+        legacyBannerUpgradeButton: "Actualizar a Informe Completo",
       },
       progress: {
-        title: "Progreso del análisis",
-        stageLabel: "Etapa actual",
-        estimatedTime: "Suele tardar entre 30 y 60 segundos.",
-        takingLonger: "Está tardando un poco más de lo normal...",
+        title: "Análisis de Guía",
+        stageLabel: "Progreso de la etapa",
+        estimatedTime: "Esto suele tardar entre 30 y 60 segundos.",
+        takingLonger:
+          "Esto está tardando más de lo habitual. Por favor, espere...",
         canLeave:
-          "Puedes salir de esta página; el proceso continuará en segundo plano.",
-        retryAttemptTemplate: "Intento {current} de {max}",
+          "Todavía procesando. Puede salir de esta página de forma segura.",
+        retryAttemptTemplate: "Intento de reintento {current} / {max}",
         stages: {
           queued: {
-            title: "En cola",
-            description: "Tu análisis comenzará en breve...",
+            title: "En Cola",
+            description: "Su análisis comenzará en breve...",
           },
           preparing: {
             title: "Preparando",
-            description: "Reuniendo tu contexto y registros médicos...",
+            description:
+              "Cargando el contexto del paciente y los registros médicos...",
           },
           analyzing: {
             title: "Analizando",
-            description: "Comparando tu plan con las guías NCCN...",
+            description: "Comparando el plan de atención con las guías NCCN...",
           },
           completed: {
-            title: "¡Listo!",
-            description: "Tu Informe Estratégico 360° está disponible.",
+            title: "Completo",
+            description: "Su informe estratégico de 360 grados está listo.",
           },
           failed: {
-            title: "Error",
-            description: "No se pudo completar. Por favor, inténtalo de nuevo.",
+            title: "Fallido",
+            description:
+              "No se pudo completar el análisis. Por favor, inténtelo de nuevo.",
           },
         },
         errors: {
           generic:
-            "El análisis falló. Inténtalo de nuevo o contacta a soporte.",
+            "Fallo del análisis. Por favor, inténtelo de nuevo o contacte con soporte si esto continúa.",
         },
       },
     },

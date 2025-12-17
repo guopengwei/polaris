@@ -7,7 +7,14 @@ import { useTranslations } from "~/lib/i18n/context";
 import { cn } from "~/lib/utils";
 
 function Breadcrumb({ ...props }: React.ComponentProps<"nav">) {
-  return <nav aria-label="breadcrumb" data-slot="breadcrumb" {...props} />;
+  const { common } = useTranslations();
+  return (
+    <nav
+      aria-label={common.a11y.breadcrumb}
+      data-slot="breadcrumb"
+      {...props}
+    />
+  );
 }
 
 function BreadcrumbList({ className, ...props }: React.ComponentProps<"ol">) {

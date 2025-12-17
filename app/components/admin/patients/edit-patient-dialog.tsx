@@ -16,6 +16,7 @@ import {
   ResponsiveDialogTitle,
   ResponsiveDialogTrigger,
 } from "~/components/ui/responsive-dialog";
+import { useTranslations } from "~/lib/i18n/context";
 import type { AdminPatientDetail } from "~/lib/services/admin-patients.server";
 import { adminPatientUpdateSchema } from "~/lib/validations/admin-patients";
 import type { AdminPatientActionResponse } from "~/types/admin-patients";
@@ -30,6 +31,7 @@ export function EditPatientDialog({
   onSuccess,
 }: EditPatientDialogProps) {
   const [open, setOpen] = useState(false);
+  const t = useTranslations().admin.patients;
   const fetcher = useFetcher<AdminPatientActionResponse>({
     key: `edit-patient-${patient.id}`,
   });
@@ -63,13 +65,19 @@ export function EditPatientDialog({
       return;
     }
     if (fetcher.data.status === "success") {
-      toast.success(fetcher.data.message ?? "Patient updated.");
+      toast.success(fetcher.data.message ?? t.edit.toasts.updated);
       setOpen(false);
       onSuccess?.();
     } else if (fetcher.data.status === "error") {
-      toast.error(fetcher.data.message ?? "Unable to update patient.");
+      toast.error(fetcher.data.message ?? t.edit.toasts.updateFailed);
     }
-  }, [fetcher.state, fetcher.data, onSuccess]);
+  }, [
+    fetcher.state,
+    fetcher.data,
+    onSuccess,
+    t.edit.toasts.updateFailed,
+    t.edit.toasts.updated,
+  ]);
 
   return (
     <ResponsiveDialog
@@ -80,15 +88,14 @@ export function EditPatientDialog({
     >
       <ResponsiveDialogTrigger asChild>
         <Button variant="outline" size="sm">
-          Edit profile
+          {t.edit.trigger}
         </Button>
       </ResponsiveDialogTrigger>
       <ResponsiveDialogContent className="sm:max-w-2xl">
         <ResponsiveDialogHeader>
-          <ResponsiveDialogTitle>Edit patient</ResponsiveDialogTitle>
+          <ResponsiveDialogTitle>{t.edit.title}</ResponsiveDialogTitle>
           <ResponsiveDialogDescription>
-            Update patient details. Changes will be visible to their support
-            team immediately.
+            {t.edit.description}
           </ResponsiveDialogDescription>
         </ResponsiveDialogHeader>
         <fetcher.Form
@@ -106,19 +113,19 @@ export function EditPatientDialog({
           />
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-2">
-              <Label htmlFor={fields.name.id}>Full name</Label>
+              <Label htmlFor={fields.name.id}>{t.create.fullName}</Label>
               <Input
                 {...getInputProps(fields.name, { type: "text" })}
-                placeholder="Full name"
+                placeholder={t.create.fullName}
                 autoComplete="name"
               />
               <ErrorList errors={fields.name.errors} />
             </div>
             <div className="space-y-2">
-              <Label htmlFor={fields.email.id}>Email</Label>
+              <Label htmlFor={fields.email.id}>{t.create.email}</Label>
               <Input
                 {...getInputProps(fields.email, { type: "email" })}
-                placeholder="Email"
+                placeholder={t.create.email}
                 autoComplete="email"
               />
               <ErrorList errors={fields.email.errors} />
@@ -126,20 +133,22 @@ export function EditPatientDialog({
           </div>
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-2">
-              <Label htmlFor={fields.preferredName.id}>Preferred name</Label>
+              <Label htmlFor={fields.preferredName.id}>
+                {t.create.preferredName}
+              </Label>
               <Input
                 {...getInputProps(fields.preferredName, { type: "text" })}
-                placeholder="Optional"
+                placeholder={t.create.placeholders.optional}
               />
               <ErrorList errors={fields.preferredName.errors} />
             </div>
             <div className="space-y-2">
               <Label htmlFor={fields.preferredLanguage.id}>
-                Preferred language
+                {t.create.preferredLanguage}
               </Label>
               <Input
                 {...getInputProps(fields.preferredLanguage, { type: "text" })}
-                placeholder="Optional"
+                placeholder={t.create.placeholders.optional}
               />
               <ErrorList errors={fields.preferredLanguage.errors} />
             </div>
@@ -147,7 +156,7 @@ export function EditPatientDialog({
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-2">
               <Label htmlFor={fields.primaryDiagnosis.id}>
-                Primary diagnosis
+                {t.create.primaryDiagnosis}
               </Label>
               <Input
                 {...getInputProps(fields.primaryDiagnosis, { type: "text" })}
@@ -155,7 +164,9 @@ export function EditPatientDialog({
               <ErrorList errors={fields.primaryDiagnosis.errors} />
             </div>
             <div className="space-y-2">
-              <Label htmlFor={fields.diagnosisStage.id}>Diagnosis stage</Label>
+              <Label htmlFor={fields.diagnosisStage.id}>
+                {t.create.diagnosisStage}
+              </Label>
               <Input
                 {...getInputProps(fields.diagnosisStage, { type: "text" })}
               />
@@ -164,14 +175,18 @@ export function EditPatientDialog({
           </div>
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-2">
-              <Label htmlFor={fields.careFacility.id}>Care facility</Label>
+              <Label htmlFor={fields.careFacility.id}>
+                {t.create.careFacility}
+              </Label>
               <Input
                 {...getInputProps(fields.careFacility, { type: "text" })}
               />
               <ErrorList errors={fields.careFacility.errors} />
             </div>
             <div className="space-y-2">
-              <Label htmlFor={fields.oncologyLead.id}>Oncology lead</Label>
+              <Label htmlFor={fields.oncologyLead.id}>
+                {t.create.oncologyLead}
+              </Label>
               <Input
                 {...getInputProps(fields.oncologyLead, { type: "text" })}
               />
@@ -180,14 +195,16 @@ export function EditPatientDialog({
           </div>
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-2">
-              <Label htmlFor={fields.dateOfBirth.id}>Date of birth</Label>
+              <Label htmlFor={fields.dateOfBirth.id}>
+                {t.create.dateOfBirth}
+              </Label>
               <Input {...getInputProps(fields.dateOfBirth, { type: "date" })} />
               <ErrorList errors={fields.dateOfBirth.errors} />
             </div>
           </div>
           <ResponsiveDialogFooter>
             <Button type="submit" disabled={isSubmitting}>
-              {isSubmitting ? "Saving..." : "Save changes"}
+              {isSubmitting ? t.edit.saving : t.edit.save}
             </Button>
           </ResponsiveDialogFooter>
         </fetcher.Form>

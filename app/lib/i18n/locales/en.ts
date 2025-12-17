@@ -21,6 +21,7 @@ export const en = {
       filter: "Filter",
       export: "Export",
       remove: "Remove",
+      clear: "Clear",
       more: "More",
       close: "Close",
       confirm: "Confirm",
@@ -28,6 +29,14 @@ export const en = {
       continue: "Continue",
       back: "Back",
       backToHome: "Back to home",
+      goHome: "Go home",
+      reloadPage: "Reload page",
+      scrollToTop: "Scroll to top",
+    },
+    a11y: {
+      breadcrumb: "Breadcrumb",
+      analysisProgress: "Analysis progress",
+      secondOpinionAnalysisProgress: "Second opinion analysis progress",
     },
     languageSwitcher: {
       label: "Language",
@@ -85,6 +94,7 @@ export const en = {
       pleaseTryAgain: "Please try again",
       noResultsFound: "No results found",
       invalidRequest: "Invalid request",
+      failedToLoadImage: "Failed to load image",
     },
     shortcuts: {
       heading: "Keyboard Shortcuts",
@@ -111,11 +121,27 @@ export const en = {
       },
     },
     pagination: {
+      ariaLabel: "Pagination",
+      pageOfTemplate: "Page {page} of {total}",
       previous: "Previous",
       next: "Next",
       goToPrevious: "Go to previous page",
       goToNext: "Go to next page",
       morePages: "More pages",
+    },
+    sidebar: {
+      title: "Sidebar",
+      mobileDescription: "Displays the mobile sidebar.",
+      toggleLabel: "Toggle Sidebar",
+    },
+    workspace: {
+      viewModeLegend: "Workspace view mode",
+    },
+    brand: {
+      polarisIconAlt: "Polaris icon",
+      polarisWordmarkAlt: "Polaris wordmark",
+      google: "Google",
+      github: "GitHub",
     },
     form: {
       name: "Name",
@@ -123,6 +149,10 @@ export const en = {
       password: "Password",
       confirmPassword: "Confirm Password",
       description: "Description",
+    },
+    search: {
+      quickPlaceholder: "Quick search...",
+      recent: "Recent",
     },
     assistant: {
       breadcrumb: "Assistant",
@@ -145,6 +175,7 @@ export const en = {
       input: {
         placeholder:
           "Ask the assistant for summaries, next steps, or follow-ups…",
+        placeholderGeneric: "What would you like to know?",
       },
       toasts: {
         sendFailed: "Failed to send message. Please try again.",
@@ -188,6 +219,21 @@ export const en = {
         thoughtShort: "Thought for a few seconds",
         thoughtDuration: "Thought for {seconds} seconds",
         send: "Send message",
+        previousBranch: "Previous branch",
+        nextBranch: "Next branch",
+        branchPageTemplate: "{current} of {total}",
+      },
+      attachments: {
+        uploadFiles: "Upload files",
+        imageLabel: "Image",
+        fileLabel: "Attachment",
+        altFallback: "attachment",
+        removeAttachmentAria: "Remove attachment",
+        errors: {
+          accept: "No files match the accepted types.",
+          maxFileSize: "All files exceed the maximum size.",
+          maxFiles: "Too many files. Some were not added.",
+        },
       },
     },
   },
@@ -481,6 +527,12 @@ export const en = {
     notFound404: "404 Not Found",
     error: "Error",
     generic: "An error occurred",
+    boundary: {
+      title: "Oops! Something went wrong",
+      notFoundTitle: "Page not found.",
+      unexpectedDetail: "An unexpected error occurred. Please try again.",
+      stackTrace: "Stack trace",
+    },
   },
   validation: {
     password: {
@@ -525,6 +577,8 @@ export const en = {
       other: "Other",
     },
     form: {
+      patient: "Patient",
+      selectPatient: "Select patient",
       taskTitle: "Task Title",
       taskTitlePlaceholder: "Enter task description",
       priority: "Priority",
@@ -582,12 +636,166 @@ export const en = {
         cancel: "Cancel",
         create: "Create patient",
         creating: "Creating patient...",
+        placeholders: {
+          name: "Jordan Matthews",
+          email: "patient@example.com",
+          optional: "Optional",
+        },
+        toasts: {
+          added: "Patient added.",
+          saveFailed: "Unable to save patient.",
+        },
       },
       edit: {
+        trigger: "Edit profile",
         title: "Edit patient",
-        description: "Update patient information",
+        description:
+          "Update patient details. Changes will be visible to their support team immediately.",
         save: "Save changes",
         saving: "Saving...",
+        toasts: {
+          updated: "Patient updated.",
+          updateFailed: "Unable to update patient.",
+        },
+      },
+      table: {
+        emptyMessage: "No patients yet.",
+        notAvailable: "—",
+        search: {
+          placeholder: "Search by name or email",
+          ariaLabel: "Search patients",
+          clearFilterAriaLabel: "Clear filter",
+        },
+        columns: {
+          patient: "Patient",
+          diagnosis: "Diagnosis",
+          supportTeam: "Support team",
+          createdAt: "Created",
+          preferredTemplate: "Preferred: {name}",
+        },
+        supportTeam: {
+          activeTemplate: "Active: {count}",
+          pendingTemplate: "Pending: {count}",
+        },
+        actions: {
+          open: "Open",
+          remove: "Remove",
+        },
+        deleteDialog: {
+          title: "Delete patient record?",
+          description:
+            "This removes the patient, their documents, and support connections. This action cannot be undone.",
+          cancel: "Cancel",
+          confirm: "Delete",
+        },
+      },
+      support: {
+        add: {
+          trigger: "Add support member",
+          title: "Invite support team member",
+          description:
+            "Connect caregivers, family members, or clinicians to this patient.",
+          fields: {
+            relationship: "Relationship (optional)",
+            permissions: "Permissions",
+            status: "Status",
+          },
+          placeholders: {
+            email: "support@example.com",
+            relationship: "e.g. Sister, Oncologist",
+            accessLevel: "Select level",
+            status: "Select status",
+          },
+          accessLevels: {
+            view: "View only",
+            edit: "Can manage",
+          },
+          statuses: {
+            pending: "Pending",
+            accepted: "Accepted",
+            revoked: "Revoked",
+          },
+          actions: {
+            invite: "Invite support",
+            inviting: "Inviting...",
+          },
+          toasts: {
+            added: "Support member added.",
+            addFailed: "Unable to add support member.",
+          },
+        },
+        edit: {
+          title: "Edit access",
+          descriptionTemplate: "Adjust permissions or status for {name}.",
+          supportMemberFallback: "the support member",
+          fields: {
+            relationship: "Relationship (optional)",
+            permissions: "Permissions",
+            status: "Status",
+          },
+          placeholders: {
+            relationship: "e.g. Sister",
+            accessLevel: "Select level",
+            status: "Select status",
+          },
+          accessLevels: {
+            view: "View only",
+            edit: "Can manage",
+          },
+          statuses: {
+            pending: "Pending",
+            accepted: "Accepted",
+            revoked: "Revoked",
+          },
+          actions: {
+            save: "Save",
+            saving: "Saving...",
+          },
+          toasts: {
+            updated: "Support member updated.",
+            updateFailed: "Unable to update support member.",
+          },
+        },
+      },
+    },
+    users: {
+      table: {
+        emptyMessage: "No users found.",
+        selection: {
+          selectAllAria: "Select all",
+          selectRowAria: "Select row",
+        },
+        search: {
+          placeholder: "Search by name",
+          ariaLabel: "Search by name",
+          clearFilterAriaLabel: "Clear filter",
+        },
+        columns: {
+          user: "User",
+          id: "ID",
+          role: "Role",
+          status: "Status",
+          emailVerified: "Email Verified",
+          createdAt: "Created At",
+        },
+        roles: {
+          admin: "Admin",
+          user: "User",
+        },
+        status: {
+          active: "Active",
+          banned: "Banned",
+        },
+        emailVerified: {
+          verified: "Verified",
+          notVerified: "Not Verified",
+        },
+        deleteDialog: {
+          title: "Are you absolutely sure?",
+          descriptionTemplate:
+            "This action cannot be undone. This will permanently delete {count} selected user{suffix}.",
+          suffixPlural: "s",
+        },
       },
     },
     dashboard: {
@@ -887,9 +1095,12 @@ export const en = {
         you: "You",
       },
       statusLabels: {
+        sending: "Sending",
         read: "Read",
         sent: "Sent",
+        delivered: "Delivered",
       },
+      statusAriaTemplate: "Message {status}",
       errors: {
         "patient-id-required": "Patient ID is required.",
         "invalid-request": "Invalid request",
@@ -1315,7 +1526,16 @@ export const en = {
         },
         actorFallback: "System",
         resourceIdLabel: "Resource ID: {id}",
-        actions: {},
+        actions: {
+          showMore: "Show more",
+          showLess: "Show less",
+        },
+        roles: {
+          admin: "Admin",
+          patient: "Patient",
+          supportTeam: "Support Team",
+          unknown: "Unknown",
+        },
         resourceTypes: {
           data_campaign: "Data Campaign",
         },
@@ -1451,6 +1671,17 @@ export const en = {
         marketplace: "R&D Contribution",
       },
     },
+    bottomNav: {
+      ariaLabel: "Mobile bottom navigation",
+      items: {
+        home: "Home",
+        assistant: "Assistant",
+        documents: "Documents",
+        todos: "To Do",
+        timeline: "Timeline",
+        health: "Health",
+      },
+    },
     sidebarCaregiver: {
       supportHub: "Support Team Hub",
       patientsCountTemplate: "Patients ({count})",
@@ -1465,6 +1696,41 @@ export const en = {
         description:
           "You have access to patient health data and can communicate securely via messaging.",
       },
+    },
+    access: {
+      audit: {
+        title: "Recent activity",
+        timeframeLabel: "Timeframe",
+        timeframePlaceholder: "Timeframe",
+        filterLabel: "Filter",
+        filterPlaceholder: "All activity",
+        timeframes: {
+          all: "All time",
+          "24h": "Last 24 hours",
+          "7d": "Last 7 days",
+          "30d": "Last 30 days",
+        },
+        filters: {
+          all: "All activity",
+        },
+        empty: {
+          none: "No workspace activity has been logged yet.",
+          filtered: "No activity matches your filter.",
+        },
+        actorFallback: "System",
+        actions: {
+          showMore: "Show more",
+          showLess: "Show less",
+        },
+        roles: {
+          admin: "Admin",
+          patient: "Patient",
+          supportTeam: "Support Team",
+          unknown: "Unknown",
+        },
+        resourceTypes: {},
+      },
+      relativeFallback: "recently",
     },
     overview: {
       title: "Your Dashboard",
@@ -2056,6 +2322,13 @@ export const en = {
       threadItem: {
         noMessages: "No messages yet",
       },
+      statusLabels: {
+        sending: "Sending",
+        sent: "Sent",
+        delivered: "Delivered",
+        read: "Read",
+      },
+      statusAriaTemplate: "Message {status}",
       input: {
         label: "Type your message",
         placeholder: "Type your message... (Cmd/Ctrl + Enter to send)",
@@ -2753,6 +3026,261 @@ export const en = {
       },
     },
     guidelines: {
+      components: {
+        diagnosis: {
+          summary: {
+            title: "Diagnosis Summary",
+          },
+          tnm: {
+            title: "TNM Staging Deep Dive",
+            tumor: "T - Tumor",
+            visualImplication: "Visual Implication:",
+            nodes: "N - Lymph Nodes",
+            prognosticImplication: "Prognostic Implication:",
+            metastasis: "M - Metastasis",
+            clinicalStage: "Clinical Stage Group",
+            notAvailable: "TNM staging information not available",
+            notAvailableDesc:
+              "Staging details were not found in your medical records. Please discuss with your oncologist to obtain complete staging information.",
+          },
+          molecular: {
+            title: "Molecular & Biological Profile (The 'Fingerprint')",
+            understanding: "Understanding Biomarkers:",
+            prognosticLabel: "Prognostic Markers:",
+            prognosticDesc: "Indicate how aggressive the disease is",
+            predictiveLabel: "Predictive Markers:",
+            predictiveDesc: "Indicate which drugs will work best",
+            bothLabel: "Both:",
+            bothDesc: "Markers that have both prognostic and predictive value",
+          },
+          gaps: {
+            title: "Critical Data Gaps (Action Required)",
+            nextSteps: "Next Steps:",
+            requestTests:
+              "Request these tests immediately from your oncologist. These tests are required by NCCN guidelines for optimal treatment planning.",
+          },
+        },
+        doctorQuestions: {
+          title: "Doctor Discussion Guide",
+          howToUse: {
+            title: "How to Use This Guide:",
+            description:
+              "These questions are tailored to your specific medical situation and designed to help you have a productive conversation with your oncologist. Feel free to copy them to your notes or print this page to bring to your appointment.",
+          },
+          copyAll: "Copy All Questions",
+          critical: {
+            title: "Critical Questions",
+            description:
+              "These questions address urgent or crucial aspects of your care that should be discussed as soon as possible.",
+          },
+          important: {
+            title: "Important Questions",
+            description:
+              "These questions will help clarify important treatment decisions and optimize your care plan.",
+          },
+          helpful: {
+            title: "Helpful Questions",
+            description:
+              "These questions can provide additional insights and help you better understand your condition and treatment.",
+          },
+          noQuestions:
+            "No specific questions identified. Please discuss your treatment plan and any concerns with your oncologist.",
+          whyMatters: "Why this matters:",
+          copied: "Copied!",
+          copy: "Copy",
+          toasts: {
+            questionCopied: "Question copied to clipboard",
+            allCopied: "All questions copied to clipboard",
+          },
+        },
+        executiveSummary: {
+          assessment: {
+            compliant: "Compliant",
+            partiallyCompliant: "Partially Compliant",
+            needsOptimization: "Needs Optimization",
+            criticalGaps: "Critical Gaps",
+          },
+          overallAssessment: {
+            title: "Overall Assessment",
+            statusLabel: "NCCN Compliance Status:",
+            scoreLabel: "Compliance Score:",
+            scoreVisualization: "Score Visualization:",
+          },
+          summary: {
+            title: "Executive Summary",
+          },
+          insights: {
+            title: "What This Report Contains",
+            diagnosis: {
+              title: "Precision Diagnosis",
+              description:
+                "TNM staging, molecular profile, and identified data gaps",
+            },
+            treatment: {
+              title: "Treatment Strategy",
+              description:
+                "Evidence-based treatment options, timeline, and clinical trials",
+            },
+            toxicity: {
+              title: "Toxicity Management",
+              description:
+                "Side effect profiles and pre-treatment preparation steps",
+            },
+            holistic: {
+              title: "Holistic Care",
+              description:
+                "Nutrition strategies, supplement interactions, and family considerations",
+            },
+            questions: {
+              title: "Doctor Questions",
+              description:
+                "Prioritized questions tailored to your specific situation",
+            },
+            trials: {
+              title: "Clinical Trials",
+              keyword: "trial matching keyword",
+              keywordSingular: "trial matching keyword",
+              keywordPlural: "trial matching keywords",
+              identified: "identified",
+            },
+          },
+          disclaimer: {
+            title: "📋 This Report is Designed for Empowerment",
+            description:
+              "This comprehensive analysis is meant to help you understand your diagnosis and treatment options in depth. It is not a substitute for professional medical advice. Always discuss the contents of this report with your oncology team before making any treatment decisions.",
+          },
+        },
+        holistic: {
+          patterns: {
+            likelyFamilial: "Likely Familial (Hereditary)",
+            possiblyFamilial: "Possibly Familial",
+            likelySporadic: "Likely Sporadic (Non-hereditary)",
+          },
+          nutritional: {
+            title: "Nutritional Precision",
+            dietaryApproach: "Dietary Strategy:",
+            specificRecommendations: "Specific Recommendations:",
+            supplementInteractions: "Supplement Interactions:",
+            important: "Important:",
+            supplementWarning:
+              "Some supplements can interfere with your treatment. Review this list with your oncologist before taking any supplements, herbs, or vitamins.",
+            notAvailable: "Nutritional strategy information not available",
+            table: {
+              supplement: "Supplement",
+              interaction: "Interaction",
+              recommendation: "Recommendation",
+            },
+          },
+          psychosocial: {
+            title: "Psychosocial & Family Considerations",
+            heritableRisk: "Heritable Risk Analysis:",
+            geneticCounseling: "Genetic Counseling Recommended:",
+            geneticCounselingDesc:
+              "Based on the analysis, you may benefit from genetic counseling and testing. This can help identify hereditary cancer syndromes (like Lynch syndrome or BRCA mutations) that could affect treatment decisions and screening recommendations for family members.",
+            caregiver: "For Your Support Team / Caregiver:",
+          },
+        },
+        toxicity: {
+          matrix: {
+            title: "Personalized Side Effect Matrix",
+            understanding: "Understanding Side Effects:",
+            acuteLabel: "Acute/Immediate:",
+            acuteDesc:
+              "Side effects that occur during or shortly after treatment (e.g., nausea, infusion reactions)",
+            cumulativeLabel: "Cumulative:",
+            cumulativeDesc:
+              "Side effects that worsen or accumulate over time with repeated doses (e.g., neuropathy, fatigue, anemia)",
+            longTermLabel: "Long-term/Latent:",
+            longTermDesc:
+              "Side effects that may appear months or years after treatment (e.g., cardiac toxicity, secondary malignancy)",
+            importantNote: "Important Note:",
+            importantNoteDesc:
+              "These side effects are mapped to the specific drugs in your proposed treatment plan. Not all patients experience all side effects. Your medical team will monitor you closely and provide supportive care to manage any side effects that occur.",
+          },
+          prehab: {
+            title: "Pre-Habilitation Plan",
+            preparing: "Preparing for Treatment:",
+            preparingDesc:
+              "These actions should be taken before treatment starts to minimize risks and optimize your body's readiness for therapy. Discuss each item with your care team.",
+            notAvailable:
+              "No specific prehabilitation recommendations identified at this time.",
+          },
+        },
+        treatmentStrategy: {
+          decisionTree: {
+            title: "Treatment Decision Tree",
+            understanding: "Understanding Treatment Paths:",
+            understandingDesc:
+              "The NCCN guidelines offer multiple treatment approaches. Each path below represents a valid treatment strategy with different considerations. Discuss with your oncologist which path is best for your specific situation.",
+            notAvailable:
+              "Treatment decision tree not available. Please discuss treatment options with your oncologist.",
+          },
+          timeline: {
+            title: "Treatment Timeline",
+            phases: "Treatment Phases:",
+            phasesDesc:
+              "This timeline shows the expected sequence of care and estimated duration for each phase. Actual timelines may vary based on your response to treatment and side effects.",
+            notAvailable: "Treatment timeline not available",
+          },
+          trials: {
+            title: "Clinical Trial Matching",
+            howToFind: "How to Find Relevant Trials:",
+            howToFindDescPrefix: "Use these keywords to search ",
+            howToFindDescSuffix:
+              "or ask your oncologist about trials that match your specific mutations.",
+            keywords: "Search Keywords:",
+          },
+        },
+        utils: {
+          priority: {
+            critical: "Critical",
+            important: "Important",
+            helpful: "Helpful",
+            unknown: "Unknown Priority",
+          },
+          urgency: {
+            immediate: "Immediate",
+            high: "High",
+            moderate: "Moderate",
+            unknown: "Unknown Urgency",
+          },
+          markerType: {
+            prognostic: "Prognostic",
+            predictive: "Predictive",
+            both: "Both",
+            unknown: "Unknown Marker",
+          },
+          biomarkerTable: {
+            empty: "No molecular markers identified",
+            biomarker: "Biomarker",
+            result: "Result",
+            significance: "Clinical Significance",
+          },
+          timeline: {
+            notAvailable: "Treatment timeline not available",
+          },
+          treatmentPath: {
+            protocol: "Protocol:",
+            mechanism: "Mechanism:",
+            evidence: "Evidence Level:",
+            contraindications: "Contraindication Warnings",
+          },
+          sideEffectMatrix: {
+            empty: "No side effect information available",
+            drug: "Drug",
+            acute: "Acute (Immediate)",
+            cumulative: "Cumulative (Over Time)",
+            longTerm: "Long-term/Latent",
+          },
+          prehab: {
+            empty: "No prehabilitation recommendations available",
+            timing: "Timing:",
+          },
+        },
+      },
+      common: {
+        unknown: "unknown",
+      },
       breadcrumb: "Guidelines",
       pageTitle: "Guideline Analysis",
       pageDescription:
@@ -2920,6 +3448,7 @@ export const en = {
       progress: {
         title: "Guideline Analysis",
         stageLabel: "Stage progress",
+        progressAriaLabel: "Analysis progress",
         estimatedTime: "This typically takes 30-60 seconds.",
         takingLonger: "This is taking longer than usual. Please wait...",
         canLeave: "Still processing. You can safely leave this page.",
@@ -3012,6 +3541,295 @@ export const en = {
         actions: "Actions",
         candid: "Candid",
       },
+      report: {
+        badges: {
+          severity: {
+            critical: "Critical",
+            high: "High",
+            moderate: "Moderate",
+          },
+          priority: {
+            critical: "Critical",
+            important: "Important",
+            helpful: "Helpful",
+          },
+          urgency: {
+            immediate: "Immediate",
+            high: "High",
+            moderate: "Moderate",
+            routine: "Routine",
+          },
+          confidence: {
+            high: "High Confidence",
+            moderate: "Moderate Confidence",
+            low: "Low Confidence",
+          },
+        },
+        likelihood: {
+          unknown: "Unknown",
+        },
+        executiveSummary: {
+          headerTitle: "Independent Second Opinion",
+          labels: {
+            overallConfidence: "Overall Confidence:",
+            diagnosticCertainty: "Diagnostic Certainty:",
+          },
+          sections: {
+            executiveSummaryTitle: "Executive Summary",
+            keyTakeawaysTitle: "Key Takeaways",
+            reportContainsTitle: "What This Report Contains",
+            diagnosticReviewTitle: "Diagnostic Review",
+            treatmentOptionsTitle: "Treatment Options",
+            criticalIssuesTitle: "Critical Issues",
+            actionableGuidanceTitle: "Actionable Guidance",
+          },
+          stats: {
+            diagnosticTemplate:
+              "{differentials} differential diagnoses, {tests} recommended tests",
+            treatmentTemplate:
+              "{alternatives} alternative treatments, {trials} clinical trial matches",
+            criticalTemplate:
+              "{redFlags} red flags identified, {gaps} gaps in care noted",
+            actionableTemplate:
+              "{questions} questions for oncologist, {actions} patient actions",
+          },
+          disclaimer: {
+            title: "📋 This is an Independent Second Opinion",
+            description:
+              "This analysis provides a fresh, independent clinical perspective on your case. It is designed to help you ask better questions and make more informed decisions with your oncology team. Always discuss the contents of this report with your doctors before making treatment changes.",
+          },
+        },
+        diagnosticReview: {
+          assessment: {
+            high: "High Certainty",
+            moderate: "Moderate Certainty",
+            needsVerification: "Needs Verification",
+            unavailable: "Assessment unavailable",
+          },
+          titles: {
+            certaintyAssessment: "Diagnostic Certainty Assessment",
+            differentialDiagnoses: "Differential Diagnoses",
+            recommendedTests: "Recommended Additional Tests",
+            summary: "Diagnostic Assessment Summary",
+          },
+          labels: {
+            assessment: "Assessment:",
+            confidence: "Confidence Level:",
+            explanation: "Explanation:",
+            diagnosticDataQuality: "Diagnostic Data Quality:",
+          },
+          differentialDiagnoses: {
+            calloutTitle: "Understanding Differential Diagnoses:",
+            calloutDescription:
+              "These are alternative conditions that could potentially explain your symptoms or findings. The likelihood indicates how probable each alternative is based on available data. Discuss these with your oncologist if you have concerns.",
+            empty: "No alternative diagnoses identified",
+            columns: {
+              condition: "Condition",
+              clinicalReasoning: "Clinical reasoning",
+            },
+          },
+          recommendedTests: {
+            calloutTitle: "Why Additional Tests Matter:",
+            calloutDescription:
+              "These tests could provide additional diagnostic certainty, guide treatment selection, or rule out alternative diagnoses. Tests are prioritized by urgency. Discuss with your oncologist which tests are appropriate for your situation.",
+            empty: "No additional tests recommended at this time",
+            columns: {
+              test: "Test",
+              whyItHelps: "Why it helps",
+            },
+          },
+          summary: {
+            goodTitle: "✓ Strong Diagnostic Foundation",
+            goodDescription:
+              "The diagnosis appears well-established with high certainty based on available data. No significant alternative diagnoses or additional testing gaps were identified.",
+          },
+        },
+        treatmentOptions: {
+          titles: {
+            currentApproachAssessment: "Current Treatment Approach Assessment",
+            alternativeOptions: "Alternative Treatment Options",
+            clinicalTrials: "Clinical Trial Opportunities",
+            emergingTherapies: "Emerging Therapies",
+            summary: "Treatment Assessment Summary",
+          },
+          labels: {
+            assessment: "Assessment:",
+            alignmentWithStandards: "Alignment with Standards:",
+            evidence: "Evidence:",
+            rationale: "Rationale:",
+            tradeoffs: "Tradeoffs:",
+            relevantBiomarkers: "Relevant Biomarkers:",
+            searchKeywords: "Search Keywords for ClinicalTrials.gov:",
+          },
+          alternativeOptions: {
+            calloutTitle: "Understanding Treatment Alternatives:",
+            calloutDescription:
+              "These are evidence-based treatment options worth considering based on your specific case. Each includes the evidence level (strength of supporting data) and NCCN category where applicable. Discuss these alternatives with your oncologist to understand which might be appropriate for you.",
+          },
+          clinicalTrials: {
+            calloutTitle: "How to Find Relevant Trials:",
+            calloutBeforeLink: "Use the provided keywords to search",
+            calloutAfterLink:
+              "or discuss with your oncologist about trials that match your biomarker profile. Clinical trials can provide access to cutting-edge treatments not yet widely available.",
+          },
+          emergingTherapies: {
+            calloutTitle: "About Emerging Therapies:",
+            calloutDescription:
+              "These are novel treatments currently in development that show promise for your condition. While not yet standard of care, they may become available through clinical trials or compassionate use programs. Discuss with your oncologist whether these might be relevant to your situation.",
+          },
+          summary: {
+            goodTitle: "✓ Current Approach Appears Optimal",
+            goodDescription:
+              "Based on current evidence and your specific case, no significant alternative treatment options or clinical trial opportunities were identified that would clearly improve upon the current approach. This suggests the treatment plan is well-aligned with best practices.",
+          },
+        },
+        actionPlan: {
+          toasts: {
+            copiedTitle: "Copied to clipboard",
+            questionCopiedDescription: "Question copied",
+            allCopiedDescription: "All questions copied",
+          },
+          clipboard: {
+            headerTitle:
+              "Questions for My Oncologist (from Second Opinion Report)",
+            contextLabel: "Context:",
+            priorityLabels: {
+              critical: "CRITICAL",
+              important: "IMPORTANT",
+              helpful: "HELPFUL",
+            },
+          },
+          questions: {
+            title: "Questions for Your Oncologist",
+            calloutTitle: "How to Use These Questions:",
+            calloutDescription:
+              "These questions are tailored to your specific situation and prioritized by clinical importance. Critical questions could affect treatment decisions immediately, while important questions clarify strategy and helpful questions improve understanding. Copy individual questions or the full list to bring to your next appointment.",
+            copyAll: "Copy All Questions",
+            whyThisMatters: "Why this matters:",
+            copyQuestion: "Copy Question",
+          },
+          patientActions: {
+            title: "Recommended Patient Actions",
+            calloutTitle: "Taking Action:",
+            calloutDescription:
+              "These are concrete steps you can take to optimize your care. Actions are prioritized by urgency (Immediate = within days, High = within 1-2 weeks, Moderate = next appointment, Routine = long-term). Check off actions as you complete them.",
+          },
+          prep: {
+            title: "Preparing for Your Next Appointment",
+            tipsTitle: "Tips for a Productive Discussion:",
+            items: {
+              shareTitle: "Share this report:",
+              shareDescription:
+                "Bring a copy of this second opinion (or share digitally) with your oncologist before or during the appointment.",
+              startTitle: "Start with critical questions:",
+              startDescription:
+                "Address high-priority questions first in case time runs short.",
+              notesTitle: "Take notes:",
+              notesDescription:
+                "Write down (or record with permission) your doctor's responses to review later.",
+              clarifyTitle: "Ask for clarification:",
+              clarifyDescription:
+                "If answers are unclear, ask your doctor to explain in simpler terms or provide additional resources.",
+              timeTitle: "Request time to decide:",
+              timeDescription:
+                "If major treatment changes are discussed, it's okay to ask for time to think or get additional input.",
+            },
+          },
+          whyLabel: "Why: ",
+        },
+        criticalIssues: {
+          noIssues: {
+            title: "Care Assessment",
+            goodTitle: "✓ No Critical Issues Identified",
+            goodDescription:
+              "No significant red flags or critical gaps were identified in the current care approach. This suggests that care is being managed appropriately based on available information.",
+          },
+          redFlags: {
+            title: "Red Flags",
+            calloutTitle: "Understanding Red Flags:",
+            calloutDescription:
+              "These are concerning patterns or issues that warrant immediate attention. Red flags are prioritized by severity (Critical → High → Moderate). Discuss these findings with your oncologist as soon as possible.",
+          },
+          gaps: {
+            title: "Gaps in Care",
+            calloutTitle: "About Care Gaps:",
+            calloutDescription:
+              "These are elements of standard care that appear to be missing or incomplete based on available information. Gaps are prioritized by urgency (Immediate → High → Moderate → Routine). Addressing these gaps could improve outcomes or quality of care.",
+            potentialImpactLabel: "Potential Impact:",
+          },
+          guidance: {
+            title: "How to Address These Issues",
+            recommendedNextSteps: "Recommended Next Steps:",
+            steps: {
+              reviewTitle: "Review with Your Oncologist:",
+              reviewDescription:
+                "Share this second opinion report with your care team. Ask them to address each red flag and gap identified.",
+              prioritizeTitle: "Prioritize by Severity/Urgency:",
+              prioritizeDescription:
+                "Focus first on critical/immediate issues, then work through high-priority items.",
+              documentTitle: "Document Responses:",
+              documentDescription:
+                "Keep notes on how your oncologist addresses each concern. If explanations are unclear, ask for clarification.",
+              considerTitle: "Consider a Second Medical Opinion:",
+              considerDescription:
+                "If you have concerns about how issues are being addressed, you may want to consult another oncologist in person.",
+            },
+          },
+        },
+        candidAssessment: {
+          title: "Candid Assessment",
+          calloutTitle: "What This Section Provides:",
+          calloutDescription:
+            "This is a direct, honest assessment of your situation as if you were a family member of the oncologist providing this second opinion. It synthesizes all findings into practical, straightforward guidance about strengths in your current approach and areas of concern.",
+          quickReference: {
+            title: "Quick Reference: Where to Focus",
+            items: {
+              onlyOne: {
+                title: "If you only have time to review one section:",
+                prefix: "Start with the",
+                suffix:
+                  "tab to identify any red flags or gaps that need immediate attention.",
+              },
+              doctorVisit: {
+                title: "If you're preparing for a doctor visit:",
+                prefix: "Focus on the",
+                suffix:
+                  "tab, which contains prioritized questions and a copy-to-clipboard feature for easy preparation.",
+              },
+              treatmentOptions: {
+                title: "If you want to explore treatment options:",
+                prefix: "Review the",
+                suffix:
+                  "tab for evidence-based alternatives, clinical trials, and emerging therapies relevant to your case.",
+              },
+              diagnosisConcerns: {
+                title: "If you have concerns about the diagnosis:",
+                prefix: "Check the",
+                suffix:
+                  "tab for assessment of diagnostic certainty, differential diagnoses, and recommended additional tests.",
+              },
+            },
+          },
+          reminders: {
+            title: "Important Reminders",
+            disclaimerTitle:
+              "This is a second opinion, not a replacement for your care team",
+            disclaimerDescription:
+              "This analysis is based on available documentation and standard clinical guidelines. Your oncologist has additional context about your case (performance status, comorbidities, personal preferences, logistical factors) that influences treatment decisions. Use this report as a tool for discussion, not as definitive medical advice.",
+            nextSteps: "Next Steps:",
+            items: {
+              share: "Share this report with your oncologist and care team",
+              discuss:
+                "Discuss any discrepancies between this assessment and your current plan",
+              ask: "Ask your doctor to address specific concerns or gaps identified",
+              consider:
+                "If you remain uncertain, consider an in-person second opinion with another oncologist",
+              remember:
+                "Remember: It's your right to understand your treatment and ask questions",
+            },
+          },
+        },
+      },
       credits: {
         reserveError:
           "Add credits to continue. We couldn't reserve credits for this request.",
@@ -3062,6 +3880,7 @@ export const en = {
       progress: {
         title: "Second Opinion Analysis",
         stageLabel: "Stage progress",
+        progressAriaLabel: "Second opinion analysis progress",
         estimatedTime: "This typically takes 1-2 minutes.",
         takingLonger: "This is taking longer than usual. Please wait...",
         canLeave: "Still processing. You can safely leave this page.",
@@ -3607,6 +4426,25 @@ export const en = {
           resetDescription:
             "If you have forgotten your password, you can reset it here. Alternatively, if have signed up via Github / Google and more, you can set your password here too.",
           resetCta: "Reset password ↗",
+          dialog: {
+            trigger: "Change Password",
+            title: "Change Password",
+            description:
+              "Make changes to your password here. You can change your password and set a new password.",
+            fields: {
+              currentPassword: "Current Password",
+              newPassword: "New Password",
+              confirmNewPassword: "Confirm New Password",
+            },
+            actions: {
+              save: "Save changes",
+              saving: "Saving...",
+            },
+            toasts: {
+              success: "Password changed successfully! Other sessions revoked.",
+              error: "An unexpected error occurred.",
+            },
+          },
         },
         sessions: {
           title: "Sessions",

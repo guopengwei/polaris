@@ -23,6 +23,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "~/components/ui/select";
+import { useTranslations } from "~/lib/i18n/context";
 import { adminSupportAddSchema } from "~/lib/validations/admin-patients";
 import type { AdminPatientActionResponse } from "~/types/admin-patients";
 
@@ -31,21 +32,16 @@ type AddSupportDialogProps = {
   onSuccess?: () => void;
 };
 
-const ACCESS_LEVEL_OPTIONS = [
-  { value: "view", label: "View only" },
-  { value: "edit", label: "Can manage" },
-] as const;
-
-const STATUS_OPTIONS = [
-  { value: "pending", label: "Pending" },
-  { value: "accepted", label: "Accepted" },
-  { value: "revoked", label: "Revoked" },
-] as const;
+const ACCESS_LEVEL_OPTIONS = ["view", "edit"] as const;
+const STATUS_OPTIONS = ["pending", "accepted", "revoked"] as const;
 
 export function AddSupportDialog({
   patientId,
   onSuccess,
 }: AddSupportDialogProps) {
+  const translations = useTranslations();
+  const t = translations.admin.patients.support.add;
+  const common = translations.common;
   const [open, setOpen] = useState(false);
   const fetcher = useFetcher<AdminPatientActionResponse>({
     key: `support-add-${patientId}`,
@@ -73,13 +69,19 @@ export function AddSupportDialog({
       return;
     }
     if (fetcher.data.status === "success") {
-      toast.success(fetcher.data.message ?? "Support member added.");
+      toast.success(fetcher.data.message ?? t.toasts.added);
       setOpen(false);
       onSuccess?.();
     } else if (fetcher.data.status === "error") {
-      toast.error(fetcher.data.message ?? "Unable to add support member.");
+      toast.error(fetcher.data.message ?? t.toasts.addFailed);
     }
-  }, [fetcher.state, fetcher.data, onSuccess]);
+  }, [
+    fetcher.state,
+    fetcher.data,
+    onSuccess,
+    t.toasts.addFailed,
+    t.toasts.added,
+  ]);
 
   return (
     <ResponsiveDialog
@@ -89,15 +91,13 @@ export function AddSupportDialog({
       }}
     >
       <ResponsiveDialogTrigger asChild>
-        <Button size="sm">Add support member</Button>
+        <Button size="sm">{t.trigger}</Button>
       </ResponsiveDialogTrigger>
       <ResponsiveDialogContent className="sm:max-w-lg">
         <ResponsiveDialogHeader>
-          <ResponsiveDialogTitle>
-            Invite support team member
-          </ResponsiveDialogTitle>
+          <ResponsiveDialogTitle>{t.title}</ResponsiveDialogTitle>
           <ResponsiveDialogDescription>
-            Connect caregivers, family members, or clinicians to this patient.
+            {t.description}
           </ResponsiveDialogDescription>
         </ResponsiveDialogHeader>
         <fetcher.Form
@@ -114,27 +114,31 @@ export function AddSupportDialog({
             value={patientId}
           />
           <div className="space-y-2">
-            <Label htmlFor={fields.caregiverEmail.id}>Email</Label>
+            <Label htmlFor={fields.caregiverEmail.id}>
+              {common.form.email}
+            </Label>
             <Input
               {...getInputProps(fields.caregiverEmail, { type: "email" })}
-              placeholder="support@example.com"
+              placeholder={t.placeholders.email}
               autoComplete="email"
             />
             <ErrorList errors={fields.caregiverEmail.errors} />
           </div>
           <div className="space-y-2">
             <Label htmlFor={fields.relationship.id}>
-              Relationship (optional)
+              {t.fields.relationship}
             </Label>
             <Input
               {...getInputProps(fields.relationship, { type: "text" })}
-              placeholder="e.g. Sister, Oncologist"
+              placeholder={t.placeholders.relationship}
             />
             <ErrorList errors={fields.relationship.errors} />
           </div>
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-2">
-              <Label htmlFor={fields.accessLevel.id}>Permissions</Label>
+              <Label htmlFor={fields.accessLevel.id}>
+                {t.fields.permissions}
+              </Label>
               <Select
                 name={fields.accessLevel.name}
                 defaultValue={
@@ -144,12 +148,12 @@ export function AddSupportDialog({
                 }
               >
                 <SelectTrigger>
-                  <SelectValue placeholder="Select level" />
+                  <SelectValue placeholder={t.placeholders.accessLevel} />
                 </SelectTrigger>
                 <SelectContent>
-                  {ACCESS_LEVEL_OPTIONS.map((option) => (
-                    <SelectItem key={option.value} value={option.value}>
-                      {option.label}
+                  {ACCESS_LEVEL_OPTIONS.map((value) => (
+                    <SelectItem key={value} value={value}>
+                      {t.accessLevels[value]}
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -157,7 +161,7 @@ export function AddSupportDialog({
               <ErrorList errors={fields.accessLevel.errors} />
             </div>
             <div className="space-y-2">
-              <Label htmlFor={fields.status.id}>Status</Label>
+              <Label htmlFor={fields.status.id}>{t.fields.status}</Label>
               <Select
                 name={fields.status.name}
                 defaultValue={
@@ -167,12 +171,12 @@ export function AddSupportDialog({
                 }
               >
                 <SelectTrigger>
-                  <SelectValue placeholder="Select status" />
+                  <SelectValue placeholder={t.placeholders.status} />
                 </SelectTrigger>
                 <SelectContent>
-                  {STATUS_OPTIONS.map((option) => (
-                    <SelectItem key={option.value} value={option.value}>
-                      {option.label}
+                  {STATUS_OPTIONS.map((value) => (
+                    <SelectItem key={value} value={value}>
+                      {t.statuses[value]}
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -182,7 +186,7 @@ export function AddSupportDialog({
           </div>
           <ResponsiveDialogFooter>
             <Button type="submit" disabled={isSubmitting}>
-              {isSubmitting ? "Inviting..." : "Invite support"}
+              {isSubmitting ? t.actions.inviting : t.actions.invite}
             </Button>
           </ResponsiveDialogFooter>
         </fetcher.Form>

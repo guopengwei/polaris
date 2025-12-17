@@ -1,4 +1,5 @@
 import { Check, CheckCheck, Clock } from "lucide-react";
+import { useTranslations } from "~/lib/i18n/context";
 import { cn } from "~/lib/utils";
 
 interface MessageStatusProps {
@@ -12,25 +13,27 @@ export function MessageStatus({
   className,
   showLabel = false,
 }: MessageStatusProps) {
+  const t = useTranslations().dashboard.messages;
+
   const statusConfig = {
     sending: {
       icon: Clock,
-      label: "Sending",
+      label: t.statusLabels.sending,
       color: "text-muted-foreground",
     },
     sent: {
       icon: Check,
-      label: "Sent",
+      label: t.statusLabels.sent,
       color: "text-muted-foreground",
     },
     delivered: {
       icon: CheckCheck,
-      label: "Delivered",
+      label: t.statusLabels.delivered,
       color: "text-muted-foreground",
     },
     read: {
       icon: CheckCheck,
-      label: "Read",
+      label: t.statusLabels.read,
       color: "text-blue-600 dark:text-blue-400",
     },
   };
@@ -44,7 +47,9 @@ export function MessageStatus({
       {showLabel && (
         <span className={cn("text-xs", config.color)}>{config.label}</span>
       )}
-      <span className="sr-only">Message {config.label.toLowerCase()}</span>
+      <span className="sr-only">
+        {t.statusAriaTemplate.replace("{status}", config.label)}
+      </span>
     </div>
   );
 }

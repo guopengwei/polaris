@@ -5,6 +5,7 @@ import {
   ShieldAlertIcon,
 } from "lucide-react";
 import { Badge } from "~/components/ui/badge";
+import { useTranslations } from "~/lib/i18n/context";
 import { InfoCallout, SectionCard, UrgencyBadge } from "./utils";
 
 export function CriticalIssuesTab({
@@ -12,6 +13,8 @@ export function CriticalIssuesTab({
 }: {
   report: SecondOpinionPayload;
 }) {
+  const t = useTranslations().dashboard.secondOpinionPage.report.criticalIssues;
+  const badgesT = useTranslations().dashboard.secondOpinionPage.report.badges;
   // Sort red flags by severity
   const sortedRedFlags = [...report.redFlags].sort((a, b) => {
     const severityOrder = { critical: 0, high: 1, moderate: 2 };
@@ -29,17 +32,17 @@ export function CriticalIssuesTab({
       critical: {
         variant: "destructive" as const,
         className: "bg-red-600",
-        label: "Critical",
+        label: badgesT.severity.critical,
       },
       high: {
         variant: "destructive" as const,
         className: "bg-orange-600",
-        label: "High",
+        label: badgesT.severity.high,
       },
       moderate: {
         variant: "default" as const,
         className: "bg-amber-600",
-        label: "Moderate",
+        label: badgesT.severity.moderate,
       },
     };
     return configs[severity];
@@ -52,17 +55,15 @@ export function CriticalIssuesTab({
     <div className="w-full min-w-0 space-y-6 py-4">
       {!hasIssues ? (
         <SectionCard
-          title="Care Assessment"
+          title={t.noIssues.title}
           icon={<ClipboardListIcon className="size-5 text-green-600" />}
         >
           <div className="rounded-lg border-green-500 border-l-4 bg-green-50 p-4 dark:bg-green-950">
             <p className="break-words font-semibold text-green-900 text-sm dark:text-green-100">
-              ✓ No Critical Issues Identified
+              {t.noIssues.goodTitle}
             </p>
             <p className="mt-2 break-words text-green-800 text-sm dark:text-green-200">
-              No significant red flags or critical gaps were identified in the
-              current care approach. This suggests that care is being managed
-              appropriately based on available information.
+              {t.noIssues.goodDescription}
             </p>
           </div>
         </SectionCard>
@@ -71,18 +72,15 @@ export function CriticalIssuesTab({
           {/* Red Flags Section */}
           {report.redFlags.length > 0 && (
             <SectionCard
-              title="Red Flags"
+              title={t.redFlags.title}
               icon={<ShieldAlertIcon className="size-5 text-red-600" />}
             >
               <InfoCallout>
                 <p className="break-words font-semibold">
-                  Understanding Red Flags:
+                  {t.redFlags.calloutTitle}
                 </p>
                 <p className="mt-1 break-words">
-                  These are concerning patterns or issues that warrant immediate
-                  attention. Red flags are prioritized by severity (Critical →
-                  High → Moderate). Discuss these findings with your oncologist
-                  as soon as possible.
+                  {t.redFlags.calloutDescription}
                 </p>
               </InfoCallout>
 
@@ -118,18 +116,14 @@ export function CriticalIssuesTab({
           {/* Gaps Identified Section */}
           {report.gapsIdentified.length > 0 && (
             <SectionCard
-              title="Gaps in Care"
+              title={t.gaps.title}
               icon={<ClipboardListIcon className="size-5 text-amber-600" />}
             >
               <InfoCallout>
-                <p className="break-words font-semibold">About Care Gaps:</p>
-                <p className="mt-1 break-words">
-                  These are elements of standard care that appear to be missing
-                  or incomplete based on available information. Gaps are
-                  prioritized by urgency (Immediate → High → Moderate →
-                  Routine). Addressing these gaps could improve outcomes or
-                  quality of care.
+                <p className="break-words font-semibold">
+                  {t.gaps.calloutTitle}
                 </p>
+                <p className="mt-1 break-words">{t.gaps.calloutDescription}</p>
               </InfoCallout>
 
               <div className="space-y-4">
@@ -145,7 +139,7 @@ export function CriticalIssuesTab({
                     <div className="space-y-2 text-sm">
                       <div>
                         <span className="break-words font-medium text-muted-foreground">
-                          Potential Impact:{" "}
+                          {t.gaps.potentialImpactLabel}{" "}
                         </span>
                         <span className="break-words text-muted-foreground">
                           {gap.impact}
@@ -160,31 +154,29 @@ export function CriticalIssuesTab({
 
           {/* Summary Guidance */}
           <SectionCard
-            title="How to Address These Issues"
+            title={t.guidance.title}
             icon={<AlertTriangleIcon className="size-5 text-blue-600" />}
           >
             <div className="space-y-3 text-sm">
-              <p className="break-words font-medium">Recommended Next Steps:</p>
+              <p className="break-words font-medium">
+                {t.guidance.recommendedNextSteps}
+              </p>
               <ol className="list-decimal space-y-2 pl-5">
                 <li className="break-words">
-                  <strong>Review with Your Oncologist:</strong> Share this
-                  second opinion report with your care team. Ask them to address
-                  each red flag and gap identified.
+                  <strong>{t.guidance.steps.reviewTitle}</strong>{" "}
+                  {t.guidance.steps.reviewDescription}
                 </li>
                 <li className="break-words">
-                  <strong>Prioritize by Severity/Urgency:</strong> Focus first
-                  on critical/immediate issues, then work through high-priority
-                  items.
+                  <strong>{t.guidance.steps.prioritizeTitle}</strong>{" "}
+                  {t.guidance.steps.prioritizeDescription}
                 </li>
                 <li className="break-words">
-                  <strong>Document Responses:</strong> Keep notes on how your
-                  oncologist addresses each concern. If explanations are
-                  unclear, ask for clarification.
+                  <strong>{t.guidance.steps.documentTitle}</strong>{" "}
+                  {t.guidance.steps.documentDescription}
                 </li>
                 <li className="break-words">
-                  <strong>Consider a Second Medical Opinion:</strong> If you
-                  have concerns about how issues are being addressed, you may
-                  want to consult another oncologist in person.
+                  <strong>{t.guidance.steps.considerTitle}</strong>{" "}
+                  {t.guidance.steps.considerDescription}
                 </li>
               </ol>
             </div>

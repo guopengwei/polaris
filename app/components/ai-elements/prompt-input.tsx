@@ -278,9 +278,14 @@ export function PromptInputAttachment({
     data.mediaType?.startsWith("image/") && data.url ? "image" : "file";
   const isImage = mediaType === "image";
 
-  const attachmentLabel = filename || (isImage ? "Image" : "Attachment");
-  const removeLabel = common.actions.remove ?? "Remove";
-  const removeAttachmentLabel = `${removeLabel} attachment`;
+  const attachmentLabel =
+    filename ||
+    (isImage
+      ? common.assistant.attachments.imageLabel
+      : common.assistant.attachments.fileLabel);
+  const removeLabel = common.actions.remove;
+  const removeAttachmentLabel =
+    common.assistant.attachments.removeAttachmentAria;
 
   return (
     <PromptInputHoverCard>
@@ -297,7 +302,7 @@ export function PromptInputAttachment({
             <div className="absolute inset-0 flex size-5 items-center justify-center overflow-hidden rounded bg-background transition-opacity group-hover:opacity-0">
               {isImage ? (
                 <img
-                  alt={filename || "attachment"}
+                  alt={filename || common.assistant.attachments.altFallback}
                   className="size-5 object-cover"
                   height={20}
                   src={data.url}
@@ -332,7 +337,7 @@ export function PromptInputAttachment({
           {isImage && (
             <div className="flex max-h-96 w-96 items-center justify-center overflow-hidden rounded-md border">
               <img
-                alt={filename || "attachment preview"}
+                alt={filename || common.assistant.attachments.altFallback}
                 className="max-h-full max-w-full object-contain"
                 height={384}
                 src={data.url}
@@ -343,7 +348,7 @@ export function PromptInputAttachment({
           <div className="flex items-center gap-2.5">
             <div className="min-w-0 flex-1 space-y-1 px-0.5">
               <h4 className="truncate font-semibold text-sm leading-none">
-                {filename || (isImage ? "Image" : "Attachment")}
+                {attachmentLabel}
               </h4>
               {data.mediaType && (
                 <p className="truncate font-mono text-muted-foreground text-xs">
@@ -460,6 +465,7 @@ export const PromptInput = ({
   // Try to use a provider controller if present
   const controller = useOptionalPromptInputController();
   const usingProvider = !!controller;
+  const { common } = useTranslations();
 
   // Refs
   const inputRef = useRef<HTMLInputElement | null>(null);
@@ -503,7 +509,7 @@ export const PromptInput = ({
       if (incoming.length && accepted.length === 0) {
         onError?.({
           code: "accept",
-          message: "No files match the accepted types.",
+          message: common.assistant.attachments.errors.accept,
         });
         return;
       }
@@ -513,7 +519,7 @@ export const PromptInput = ({
       if (accepted.length > 0 && sized.length === 0) {
         onError?.({
           code: "max_file_size",
-          message: "All files exceed the maximum size.",
+          message: common.assistant.attachments.errors.maxFileSize,
         });
         return;
       }
@@ -528,7 +534,7 @@ export const PromptInput = ({
         if (typeof capacity === "number" && sized.length > capacity) {
           onError?.({
             code: "max_files",
-            message: "Too many files. Some were not added.",
+            message: common.assistant.attachments.errors.maxFiles,
           });
         }
         const next: (FileUIPart & { id: string })[] = [];
@@ -544,7 +550,15 @@ export const PromptInput = ({
         return prev.concat(next);
       });
     },
-    [matchesAccept, maxFiles, maxFileSize, onError],
+    [
+      matchesAccept,
+      maxFiles,
+      maxFileSize,
+      onError,
+      common.assistant.attachments.errors.accept,
+      common.assistant.attachments.errors.maxFileSize,
+      common.assistant.attachments.errors.maxFiles,
+    ],
   );
 
   const add = usingProvider
@@ -745,12 +759,12 @@ export const PromptInput = ({
       <span aria-hidden="true" className="hidden" ref={anchorRef} />
       <input
         accept={accept}
-        aria-label="Upload files"
+        aria-label={common.assistant.attachments.uploadFiles}
         className="hidden"
         multiple={multiple}
         onChange={handleChange}
         ref={inputRef}
-        title="Upload files"
+        title={common.assistant.attachments.uploadFiles}
         type="file"
       />
       <form
@@ -788,12 +802,15 @@ export type PromptInputTextareaProps = ComponentProps<
 export const PromptInputTextarea = ({
   onChange,
   className,
-  placeholder = "What would you like to know?",
+  placeholder,
   ...props
 }: PromptInputTextareaProps) => {
   const controller = useOptionalPromptInputController();
   const attachments = usePromptInputAttachments();
+  const { common } = useTranslations();
   const [isComposing, setIsComposing] = useState(false);
+  const resolvedPlaceholder =
+    placeholder ?? common.assistant.input.placeholderGeneric;
 
   const handleKeyDown: KeyboardEventHandler<HTMLTextAreaElement> = (e) => {
     if (e.key === "Enter") {
@@ -875,7 +892,7 @@ export const PromptInputTextarea = ({
       onCompositionStart={() => setIsComposing(true)}
       onKeyDown={handleKeyDown}
       onPaste={handlePaste}
-      placeholder={placeholder}
+      placeholder={resolvedPlaceholder}
       {...props}
       {...controlledProps}
     />
@@ -1007,6 +1024,7 @@ export const PromptInputSubmit = ({
   children,
   ...props
 }: PromptInputSubmitProps) => {
+  const { common } = useTranslations();
   let Icon = <CornerDownLeftIcon className="size-4" />;
 
   if (status === "submitted") {
@@ -1019,7 +1037,7 @@ export const PromptInputSubmit = ({
 
   return (
     <InputGroupButton
-      aria-label="Submit"
+      aria-label={common.actions.submit}
       className={cn(className)}
       size={size}
       type="submit"

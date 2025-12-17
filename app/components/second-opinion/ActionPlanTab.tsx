@@ -7,9 +7,11 @@ import {
 import { useState } from "react";
 import { toast } from "sonner";
 import { Button } from "~/components/ui/button";
+import { useTranslations } from "~/lib/i18n/context";
 import { InfoCallout, PriorityBadge, SectionCard, UrgencyBadge } from "./utils";
 
 export function ActionPlanTab({ report }: { report: SecondOpinionPayload }) {
+  const t = useTranslations().dashboard.secondOpinionPage.report.actionPlan;
   // Sort questions by priority
   const sortedQuestions = [...report.questionsForOncologist].sort((a, b) => {
     const priorityOrder = { critical: 0, important: 1, helpful: 2 };
@@ -24,7 +26,7 @@ export function ActionPlanTab({ report }: { report: SecondOpinionPayload }) {
 
   const copyToClipboard = (text: string, description: string) => {
     navigator.clipboard.writeText(text).then(() => {
-      toast.success("Copied to clipboard", { description });
+      toast.success(t.toasts.copiedTitle, { description });
     });
   };
 
@@ -32,19 +34,16 @@ export function ActionPlanTab({ report }: { report: SecondOpinionPayload }) {
     const allQuestions = sortedQuestions
       .map((q, idx) => {
         const priorityLabel = {
-          critical: "CRITICAL",
-          important: "IMPORTANT",
-          helpful: "HELPFUL",
+          critical: t.clipboard.priorityLabels.critical,
+          important: t.clipboard.priorityLabels.important,
+          helpful: t.clipboard.priorityLabels.helpful,
         }[q.priority];
-        return `${idx + 1}. [${priorityLabel}] ${q.question}\n   Context: ${q.context}`;
+        return `${idx + 1}. [${priorityLabel}] ${q.question}\n   ${t.clipboard.contextLabel} ${q.context}`;
       })
       .join("\n\n");
 
-    const header =
-      "Questions for My Oncologist (from Second Opinion Report)\n" +
-      "=".repeat(65) +
-      "\n\n";
-    copyToClipboard(header + allQuestions, "All questions copied");
+    const header = `${t.clipboard.headerTitle}\n${"=".repeat(65)}\n\n`;
+    copyToClipboard(header + allQuestions, t.toasts.allCopiedDescription);
   };
 
   return (
@@ -52,21 +51,14 @@ export function ActionPlanTab({ report }: { report: SecondOpinionPayload }) {
       {/* Questions for Oncologist */}
       {report.questionsForOncologist.length > 0 && (
         <SectionCard
-          title="Questions for Your Oncologist"
+          title={t.questions.title}
           icon={<MessageCircleQuestionIcon className="size-5 text-blue-600" />}
         >
           <InfoCallout>
             <p className="break-words font-semibold">
-              How to Use These Questions:
+              {t.questions.calloutTitle}
             </p>
-            <p className="mt-1 break-words">
-              These questions are tailored to your specific situation and
-              prioritized by clinical importance. Critical questions could
-              affect treatment decisions immediately, while important questions
-              clarify strategy and helpful questions improve understanding. Copy
-              individual questions or the full list to bring to your next
-              appointment.
-            </p>
+            <p className="mt-1 break-words">{t.questions.calloutDescription}</p>
           </InfoCallout>
 
           <div className="flex justify-end">
@@ -77,7 +69,7 @@ export function ActionPlanTab({ report }: { report: SecondOpinionPayload }) {
               className="gap-2"
             >
               <ClipboardCopyIcon className="size-4" />
-              Copy All Questions
+              {t.questions.copyAll}
             </Button>
           </div>
 
@@ -96,7 +88,7 @@ export function ActionPlanTab({ report }: { report: SecondOpinionPayload }) {
 
                 <div className="text-muted-foreground text-sm">
                   <span className="break-words font-medium">
-                    Why this matters:{" "}
+                    {t.questions.whyThisMatters}{" "}
                   </span>
                   <span className="break-words">{q.context}</span>
                 </div>
@@ -104,8 +96,8 @@ export function ActionPlanTab({ report }: { report: SecondOpinionPayload }) {
                 <Button
                   onClick={() =>
                     copyToClipboard(
-                      `${q.question}\n\nContext: ${q.context}`,
-                      "Question copied",
+                      `${q.question}\n\n${t.clipboard.contextLabel} ${q.context}`,
+                      t.toasts.questionCopiedDescription,
                     )
                   }
                   variant="ghost"
@@ -113,7 +105,7 @@ export function ActionPlanTab({ report }: { report: SecondOpinionPayload }) {
                   className="gap-2"
                 >
                   <ClipboardCopyIcon className="size-3" />
-                  Copy Question
+                  {t.questions.copyQuestion}
                 </Button>
               </div>
             ))}
@@ -124,16 +116,15 @@ export function ActionPlanTab({ report }: { report: SecondOpinionPayload }) {
       {/* Patient Actions */}
       {report.patientActions.length > 0 && (
         <SectionCard
-          title="Recommended Patient Actions"
+          title={t.patientActions.title}
           icon={<CheckCircle2Icon className="size-5 text-emerald-600" />}
         >
           <InfoCallout>
-            <p className="break-words font-semibold">Taking Action:</p>
+            <p className="break-words font-semibold">
+              {t.patientActions.calloutTitle}
+            </p>
             <p className="mt-1 break-words">
-              These are concrete steps you can take to optimize your care.
-              Actions are prioritized by urgency (Immediate = within days, High
-              = within 1-2 weeks, Moderate = next appointment, Routine =
-              long-term). Check off actions as you complete them.
+              {t.patientActions.calloutDescription}
             </p>
           </InfoCallout>
 
@@ -153,38 +144,33 @@ export function ActionPlanTab({ report }: { report: SecondOpinionPayload }) {
       {/* Preparation for Doctor Visit */}
       {report.questionsForOncologist.length > 0 && (
         <SectionCard
-          title="Preparing for Your Next Appointment"
+          title={t.prep.title}
           icon={
             <MessageCircleQuestionIcon className="size-5 text-indigo-600" />
           }
         >
           <div className="space-y-3 text-sm">
-            <p className="break-words font-medium">
-              Tips for a Productive Discussion:
-            </p>
+            <p className="break-words font-medium">{t.prep.tipsTitle}</p>
             <ol className="list-decimal space-y-2 pl-5">
               <li className="break-words">
-                <strong>Share this report:</strong> Bring a copy of this second
-                opinion (or share digitally) with your oncologist before or
-                during the appointment.
+                <strong>{t.prep.items.shareTitle}</strong>{" "}
+                {t.prep.items.shareDescription}
               </li>
               <li className="break-words">
-                <strong>Start with critical questions:</strong> Address
-                high-priority questions first in case time runs short.
+                <strong>{t.prep.items.startTitle}</strong>{" "}
+                {t.prep.items.startDescription}
               </li>
               <li className="break-words">
-                <strong>Take notes:</strong> Write down (or record with
-                permission) your doctor's responses to review later.
+                <strong>{t.prep.items.notesTitle}</strong>{" "}
+                {t.prep.items.notesDescription}
               </li>
               <li className="break-words">
-                <strong>Ask for clarification:</strong> If answers are unclear,
-                ask your doctor to explain in simpler terms or provide
-                additional resources.
+                <strong>{t.prep.items.clarifyTitle}</strong>{" "}
+                {t.prep.items.clarifyDescription}
               </li>
               <li className="break-words">
-                <strong>Request time to decide:</strong> If major treatment
-                changes are discussed, it's okay to ask for time to think or get
-                additional input.
+                <strong>{t.prep.items.timeTitle}</strong>{" "}
+                {t.prep.items.timeDescription}
               </li>
             </ol>
           </div>
@@ -203,6 +189,7 @@ function ActionChecklistItem({
   urgency: "immediate" | "high" | "moderate" | "routine";
   rationale: string;
 }) {
+  const t = useTranslations().dashboard.secondOpinionPage.report.actionPlan;
   const [checked, setChecked] = useState(false);
 
   return (
@@ -224,7 +211,7 @@ function ActionChecklistItem({
             <UrgencyBadge urgency={urgency} />
           </div>
           <p className="text-muted-foreground text-sm">
-            <span className="break-words font-medium">Why: </span>
+            <span className="break-words font-medium">{t.whyLabel}</span>
             <span className="break-words">{rationale}</span>
           </p>
         </div>

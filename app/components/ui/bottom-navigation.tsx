@@ -7,10 +7,11 @@ import {
   SparklesIcon,
   ListTodoIcon,
 } from "lucide-react";
+import { useTranslations } from "~/lib/i18n/context";
 import { cn } from "~/lib/utils";
 
 type NavItem = {
-  label: string;
+  id: "home" | "assistant" | "documents" | "todos" | "timeline" | "health";
   icon: typeof HomeIcon;
   href: string;
   match: string | string[];
@@ -18,37 +19,37 @@ type NavItem = {
 
 const NAV_ITEMS: NavItem[] = [
   {
-    label: "Home",
+    id: "home",
     icon: HomeIcon,
     href: "/dashboard",
     match: ["/dashboard", "/dashboard/"],
   },
   {
-    label: "Assistant",
+    id: "assistant",
     icon: SparklesIcon,
     href: "/dashboard/assistant",
     match: "/dashboard/assistant",
   },
   {
-    label: "Documents",
+    id: "documents",
     icon: FileTextIcon,
     href: "/dashboard/documents",
     match: "/dashboard/documents",
   },
   {
-    label: "To Do",
+    id: "todos",
     icon: ListTodoIcon,
     href: "/dashboard/todos",
     match: "/dashboard/todos",
   },
   {
-    label: "Timeline",
+    id: "timeline",
     icon: CalendarIcon,
     href: "/dashboard/timeline",
     match: "/dashboard/timeline",
   },
   {
-    label: "Health",
+    id: "health",
     icon: ActivityIcon,
     href: "/dashboard/biomarkers",
     match: "/dashboard/biomarkers",
@@ -57,6 +58,7 @@ const NAV_ITEMS: NavItem[] = [
 
 export function BottomNavigation() {
   const location = useLocation();
+  const t = useTranslations().dashboard.bottomNav;
 
   const isActive = (item: NavItem): boolean => {
     const matches = Array.isArray(item.match) ? item.match : [item.match];
@@ -66,12 +68,13 @@ export function BottomNavigation() {
   return (
     <nav
       className="fixed inset-x-0 bottom-0 z-50 border-border/60 border-t bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/80 md:hidden"
-      aria-label="Mobile bottom navigation"
+      aria-label={t.ariaLabel}
     >
       <div className="mx-auto flex max-w-md items-center justify-around px-2 py-2 safe-area-inset-bottom">
         {NAV_ITEMS.map((item) => {
           const active = isActive(item);
           const Icon = item.icon;
+          const label = t.items[item.id];
 
           return (
             <Link
@@ -99,7 +102,7 @@ export function BottomNavigation() {
                   active && "font-semibold",
                 )}
               >
-                {item.label}
+                {label}
               </span>
             </Link>
           );

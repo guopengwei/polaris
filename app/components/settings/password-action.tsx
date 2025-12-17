@@ -15,11 +15,15 @@ import {
   ResponsiveDialogTitle,
   ResponsiveDialogTrigger,
 } from "~/components/ui/responsive-dialog";
+import { useTranslations } from "~/lib/i18n/context";
 import { changePasswordSchema } from "~/lib/validations/auth";
 import type { action as changePasswordAction } from "~/routes/settings/password";
 import { LoadingButton, PasswordField } from "../forms";
 
 export function ChangePassword() {
+  const translations = useTranslations();
+  const { common } = translations;
+  const t = translations.dashboard.settings.pages.password.dialog;
   const fetcher = useFetcher<typeof changePasswordAction>({
     key: "change-password",
   });
@@ -39,29 +43,25 @@ export function ChangePassword() {
       return;
     }
     if (fetcher.data.status === "success") {
-      toast.success(
-        fetcher.data.message ||
-          "Password changed successfully! Other sessions revoked.",
-      );
+      toast.success(fetcher.data.message || t.toasts.success);
       setOpen(false);
     } else if (fetcher.data.status === "error") {
-      toast.error(fetcher.data.message || "An unexpected error occurred.");
+      toast.error(fetcher.data.message || t.toasts.error);
     }
-  }, [fetcher.data]);
+  }, [fetcher.data, t.toasts.error, t.toasts.success]);
 
   return (
     <ResponsiveDialog open={open} onOpenChange={setOpen}>
       <ResponsiveDialogTrigger asChild>
         <Button variant="outline" size="sm">
-          Change Password
+          {t.trigger}
         </Button>
       </ResponsiveDialogTrigger>
       <ResponsiveDialogContent className="sm:max-w-md">
         <ResponsiveDialogHeader>
-          <ResponsiveDialogTitle>Change Password</ResponsiveDialogTitle>
+          <ResponsiveDialogTitle>{t.title}</ResponsiveDialogTitle>
           <ResponsiveDialogDescription>
-            Make changes to your password here. You can change your password and
-            set a new password.
+            {t.description}
           </ResponsiveDialogDescription>
         </ResponsiveDialogHeader>
         <fetcher.Form
@@ -71,7 +71,7 @@ export function ChangePassword() {
           {...getFormProps(form)}
         >
           <PasswordField
-            labelProps={{ children: "Current Password" }}
+            labelProps={{ children: t.fields.currentPassword }}
             inputProps={{
               ...getInputProps(fields.currentPassword, { type: "password" }),
               autoComplete: "current-password",
@@ -80,7 +80,7 @@ export function ChangePassword() {
             errors={fields.currentPassword.errors}
           />
           <PasswordField
-            labelProps={{ children: "New Password" }}
+            labelProps={{ children: t.fields.newPassword }}
             inputProps={{
               ...getInputProps(fields.newPassword, { type: "password" }),
               autoComplete: "new-password",
@@ -89,7 +89,7 @@ export function ChangePassword() {
             errors={fields.newPassword.errors}
           />
           <PasswordField
-            labelProps={{ children: "Confirm New Password" }}
+            labelProps={{ children: t.fields.confirmNewPassword }}
             inputProps={{
               ...getInputProps(fields.confirmPassword, { type: "password" }),
               autoComplete: "confirm-password",
@@ -100,12 +100,12 @@ export function ChangePassword() {
           <ResponsiveDialogFooter>
             <ResponsiveDialogClose asChild>
               <Button type="button" variant="outline" disabled={isPending}>
-                Cancel
+                {common.actions.cancel}
               </Button>
             </ResponsiveDialogClose>
             <LoadingButton
-              buttonText="Save changes"
-              loadingText="Saving..."
+              buttonText={t.actions.save}
+              loadingText={t.actions.saving}
               isPending={isPending}
             />
           </ResponsiveDialogFooter>

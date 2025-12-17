@@ -14,6 +14,7 @@ import {
 import { useMemo, useState } from "react";
 import { DataTable } from "~/components/admin/data-table";
 import { DataTablePagination } from "~/components/admin/data-table-pagination";
+import { useTranslations } from "~/lib/i18n/context";
 import { getUsersTableColumns } from "./users-table-columns";
 import { UsersTableToolbar } from "./users-table-toolbar";
 
@@ -21,6 +22,7 @@ export type UsersData = Route.ComponentProps["loaderData"]["users"];
 export type UserItem = UsersData[number];
 
 export function UsersTable({ data }: { data: UsersData }) {
+  const t = useTranslations().admin.users.table;
   const [tableData, setTableData] = useState<UsersData>(data);
   const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([]);
   const [columnVisibility, setColumnVisibility] = useState<VisibilityState>({});
@@ -36,7 +38,7 @@ export function UsersTable({ data }: { data: UsersData }) {
     },
   ]);
 
-  const columns = useMemo(() => getUsersTableColumns(), []);
+  const columns = useMemo(() => getUsersTableColumns(t), [t]);
 
   const handleDeleteRows = () => {
     const selectedRows = table.getSelectedRowModel().rows;
@@ -78,7 +80,7 @@ export function UsersTable({ data }: { data: UsersData }) {
         columns={columns}
         data={tableData}
         table={table}
-        emptyMessage="No users found."
+        emptyMessage={t.emptyMessage}
       />
 
       {/* Pagination */}

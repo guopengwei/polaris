@@ -8,6 +8,7 @@ import {
 } from "lucide-react";
 import { Streamdown } from "streamdown";
 import { Card, CardContent, CardHeader, CardTitle } from "~/components/ui/card";
+import { useTranslations } from "~/lib/i18n/context";
 import { ConfidenceBadge } from "./utils";
 
 export function ExecutiveSummaryTab({
@@ -15,6 +16,8 @@ export function ExecutiveSummaryTab({
 }: {
   report: SecondOpinionPayload;
 }) {
+  const t =
+    useTranslations().dashboard.secondOpinionPage.report.executiveSummary;
   return (
     <div className="w-full min-w-0 space-y-6 py-4">
       {/* Overall Confidence Card */}
@@ -22,20 +25,20 @@ export function ExecutiveSummaryTab({
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <StethoscopeIcon className="size-5" />
-            Independent Second Opinion
+            {t.headerTitle}
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="flex items-center justify-between">
             <div>
               <p className="mb-2 break-words font-medium text-sm">
-                Overall Confidence:
+                {t.labels.overallConfidence}
               </p>
               <ConfidenceBadge confidence={report.overallConfidence} />
             </div>
             <div className="text-right">
               <p className="mb-2 break-words font-medium text-sm">
-                Diagnostic Certainty:
+                {t.labels.diagnosticCertainty}
               </p>
               <div className="inline-block break-words rounded-md border px-3 py-1 font-medium text-sm capitalize">
                 {report.diagnosticCertainty.assessment.replace(/_/g, " ")}
@@ -48,7 +51,7 @@ export function ExecutiveSummaryTab({
       {/* Executive Summary */}
       <Card>
         <CardHeader>
-          <CardTitle>Executive Summary</CardTitle>
+          <CardTitle>{t.sections.executiveSummaryTitle}</CardTitle>
         </CardHeader>
         <CardContent>
           <div className="[&>*]:overflow-wrap-anywhere break-words text-base leading-relaxed [&>*]:break-words">
@@ -61,7 +64,7 @@ export function ExecutiveSummaryTab({
       {report.keyTakeaways.length > 0 && (
         <Card>
           <CardHeader>
-            <CardTitle>Key Takeaways</CardTitle>
+            <CardTitle>{t.sections.keyTakeawaysTitle}</CardTitle>
           </CardHeader>
           <CardContent>
             <ul className="space-y-2">
@@ -84,7 +87,9 @@ export function ExecutiveSummaryTab({
       {/* Summary Stats */}
       <Card>
         <CardHeader>
-          <CardTitle className="text-base">What This Report Contains</CardTitle>
+          <CardTitle className="text-base">
+            {t.sections.reportContainsTitle}
+          </CardTitle>
         </CardHeader>
         <CardContent>
           <div className="grid gap-4 sm:grid-cols-2">
@@ -92,14 +97,21 @@ export function ExecutiveSummaryTab({
               <div className="flex items-center gap-2">
                 <BeakerIcon className="size-4 text-purple-600" />
                 <h4 className="break-words font-semibold text-sm">
-                  Diagnostic Review
+                  {t.sections.diagnosticReviewTitle}
                 </h4>
               </div>
               <p className="break-words text-muted-foreground text-sm">
-                {report.diagnosticCertainty.differentialDiagnoses.length}{" "}
-                differential diagnoses,{" "}
-                {report.diagnosticCertainty.recommendedTests.length} recommended
-                tests
+                {t.stats.diagnosticTemplate
+                  .replace(
+                    "{differentials}",
+                    String(
+                      report.diagnosticCertainty.differentialDiagnoses.length,
+                    ),
+                  )
+                  .replace(
+                    "{tests}",
+                    String(report.diagnosticCertainty.recommendedTests.length),
+                  )}
               </p>
             </div>
 
@@ -107,14 +119,19 @@ export function ExecutiveSummaryTab({
               <div className="flex items-center gap-2">
                 <SparklesIcon className="size-4 text-indigo-600" />
                 <h4 className="break-words font-semibold text-sm">
-                  Treatment Options
+                  {t.sections.treatmentOptionsTitle}
                 </h4>
               </div>
               <p className="break-words text-muted-foreground text-sm">
-                {report.treatmentReview.alternativeOptions.length} alternative
-                treatments,{" "}
-                {report.treatmentReview.clinicalTrialMatching.length} clinical
-                trial matches
+                {t.stats.treatmentTemplate
+                  .replace(
+                    "{alternatives}",
+                    String(report.treatmentReview.alternativeOptions.length),
+                  )
+                  .replace(
+                    "{trials}",
+                    String(report.treatmentReview.clinicalTrialMatching.length),
+                  )}
               </p>
             </div>
 
@@ -122,12 +139,13 @@ export function ExecutiveSummaryTab({
               <div className="flex items-center gap-2">
                 <AlertTriangleIcon className="size-4 text-amber-600" />
                 <h4 className="break-words font-semibold text-sm">
-                  Critical Issues
+                  {t.sections.criticalIssuesTitle}
                 </h4>
               </div>
               <p className="break-words text-muted-foreground text-sm">
-                {report.redFlags.length} red flags identified,{" "}
-                {report.gapsIdentified.length} gaps in care noted
+                {t.stats.criticalTemplate
+                  .replace("{redFlags}", String(report.redFlags.length))
+                  .replace("{gaps}", String(report.gapsIdentified.length))}
               </p>
             </div>
 
@@ -135,12 +153,16 @@ export function ExecutiveSummaryTab({
               <div className="flex items-center gap-2">
                 <MessageCircleQuestionIcon className="size-4 text-blue-600" />
                 <h4 className="break-words font-semibold text-sm">
-                  Actionable Guidance
+                  {t.sections.actionableGuidanceTitle}
                 </h4>
               </div>
               <p className="break-words text-muted-foreground text-sm">
-                {report.questionsForOncologist.length} questions for oncologist,{" "}
-                {report.patientActions.length} patient actions
+                {t.stats.actionableTemplate
+                  .replace(
+                    "{questions}",
+                    String(report.questionsForOncologist.length),
+                  )
+                  .replace("{actions}", String(report.patientActions.length))}
               </p>
             </div>
           </div>
@@ -151,14 +173,10 @@ export function ExecutiveSummaryTab({
       <Card className="border-blue-200 bg-blue-50 dark:border-blue-900 dark:bg-blue-950">
         <CardContent className="pt-6">
           <p className="break-words font-semibold text-sm">
-            📋 This is an Independent Second Opinion
+            {t.disclaimer.title}
           </p>
           <p className="mt-2 break-words text-muted-foreground text-sm">
-            This analysis provides a fresh, independent clinical perspective on
-            your case. It is designed to help you ask better questions and make
-            more informed decisions with your oncology team. Always discuss the
-            contents of this report with your doctors before making treatment
-            changes.
+            {t.disclaimer.description}
           </p>
         </CardContent>
       </Card>

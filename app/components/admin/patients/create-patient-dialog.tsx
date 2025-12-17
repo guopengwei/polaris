@@ -32,6 +32,7 @@ export function CreatePatientDialog({
   const [open, setOpen] = useState(false);
   const isSubmitting = fetcher.state !== "idle";
   const t = useTranslations();
+  const patientT = t.admin.patients.create;
 
   const [form, fields] = useForm({
     id: "admin-patient-create",
@@ -50,15 +51,19 @@ export function CreatePatientDialog({
     }
 
     if (fetcher.data.status === "success") {
-      toast.success(fetcher.data.message ?? "Patient added.");
+      toast.success(fetcher.data.message ?? patientT.toasts.added);
       setOpen(false);
       onSuccess?.();
     } else if (fetcher.data.status === "error") {
-      toast.error(fetcher.data.message ?? "Unable to save patient.");
+      toast.error(fetcher.data.message ?? patientT.toasts.saveFailed);
     }
-  }, [fetcher.state, fetcher.data, onSuccess]);
-
-  const patientT = t.admin?.patients?.create;
+  }, [
+    fetcher.state,
+    fetcher.data,
+    onSuccess,
+    patientT.toasts.added,
+    patientT.toasts.saveFailed,
+  ]);
 
   return (
     <ResponsiveDialog
@@ -68,16 +73,13 @@ export function CreatePatientDialog({
       }}
     >
       <ResponsiveDialogTrigger asChild>
-        <Button size="sm">{patientT?.addPatient ?? "Add patient"}</Button>
+        <Button size="sm">{patientT.addPatient}</Button>
       </ResponsiveDialogTrigger>
       <ResponsiveDialogContent className="sm:max-w-xl">
         <ResponsiveDialogHeader>
-          <ResponsiveDialogTitle>
-            {patientT?.title ?? "New patient"}
-          </ResponsiveDialogTitle>
+          <ResponsiveDialogTitle>{patientT.title}</ResponsiveDialogTitle>
           <ResponsiveDialogDescription>
-            {patientT?.description ??
-              "Create a patient record so the support team can connect and upload documents on their behalf."}
+            {patientT.description}
           </ResponsiveDialogDescription>
         </ResponsiveDialogHeader>
         <fetcher.Form
@@ -91,24 +93,20 @@ export function CreatePatientDialog({
           />
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-2">
-              <Label htmlFor={fields.name.id}>
-                {patientT?.fullName ?? "Full name"}
-              </Label>
+              <Label htmlFor={fields.name.id}>{patientT.fullName}</Label>
               <Input
                 {...getInputProps(fields.name, { type: "text" })}
-                placeholder="Jordan Matthews"
+                placeholder={patientT.placeholders.name}
                 autoComplete="name"
                 required
               />
               <ErrorList errors={fields.name.errors} />
             </div>
             <div className="space-y-2">
-              <Label htmlFor={fields.email.id}>
-                {patientT?.email ?? "Email"}
-              </Label>
+              <Label htmlFor={fields.email.id}>{patientT.email}</Label>
               <Input
                 {...getInputProps(fields.email, { type: "email" })}
-                placeholder="patient@example.com"
+                placeholder={patientT.placeholders.email}
                 autoComplete="email"
                 required
               />
@@ -118,21 +116,21 @@ export function CreatePatientDialog({
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-2">
               <Label htmlFor={fields.preferredName.id}>
-                {patientT?.preferredName ?? "Preferred name"}
+                {patientT.preferredName}
               </Label>
               <Input
                 {...getInputProps(fields.preferredName, { type: "text" })}
-                placeholder="Optional"
+                placeholder={patientT.placeholders.optional}
               />
               <ErrorList errors={fields.preferredName.errors} />
             </div>
             <div className="space-y-2">
               <Label htmlFor={fields.preferredLanguage.id}>
-                {patientT?.preferredLanguage ?? "Preferred language"}
+                {patientT.preferredLanguage}
               </Label>
               <Input
                 {...getInputProps(fields.preferredLanguage, { type: "text" })}
-                placeholder="Optional"
+                placeholder={patientT.placeholders.optional}
               />
               <ErrorList errors={fields.preferredLanguage.errors} />
             </div>
@@ -140,21 +138,21 @@ export function CreatePatientDialog({
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-2">
               <Label htmlFor={fields.primaryDiagnosis.id}>
-                {patientT?.primaryDiagnosis ?? "Primary diagnosis"}
+                {patientT.primaryDiagnosis}
               </Label>
               <Input
                 {...getInputProps(fields.primaryDiagnosis, { type: "text" })}
-                placeholder="Optional"
+                placeholder={patientT.placeholders.optional}
               />
               <ErrorList errors={fields.primaryDiagnosis.errors} />
             </div>
             <div className="space-y-2">
               <Label htmlFor={fields.diagnosisStage.id}>
-                {patientT?.diagnosisStage ?? "Diagnosis stage"}
+                {patientT.diagnosisStage}
               </Label>
               <Input
                 {...getInputProps(fields.diagnosisStage, { type: "text" })}
-                placeholder="Optional"
+                placeholder={patientT.placeholders.optional}
               />
               <ErrorList errors={fields.diagnosisStage.errors} />
             </div>
@@ -162,21 +160,21 @@ export function CreatePatientDialog({
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-2">
               <Label htmlFor={fields.careFacility.id}>
-                {patientT?.careFacility ?? "Care facility"}
+                {patientT.careFacility}
               </Label>
               <Input
                 {...getInputProps(fields.careFacility, { type: "text" })}
-                placeholder="Optional"
+                placeholder={patientT.placeholders.optional}
               />
               <ErrorList errors={fields.careFacility.errors} />
             </div>
             <div className="space-y-2">
               <Label htmlFor={fields.oncologyLead.id}>
-                {patientT?.oncologyLead ?? "Oncology lead"}
+                {patientT.oncologyLead}
               </Label>
               <Input
                 {...getInputProps(fields.oncologyLead, { type: "text" })}
-                placeholder="Optional"
+                placeholder={patientT.placeholders.optional}
               />
               <ErrorList errors={fields.oncologyLead.errors} />
             </div>
@@ -184,7 +182,7 @@ export function CreatePatientDialog({
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-2">
               <Label htmlFor={fields.dateOfBirth.id}>
-                {patientT?.dateOfBirth ?? "Date of birth"}
+                {patientT.dateOfBirth}
               </Label>
               <Input {...getInputProps(fields.dateOfBirth, { type: "date" })} />
               <ErrorList errors={fields.dateOfBirth.errors} />
@@ -192,9 +190,7 @@ export function CreatePatientDialog({
           </div>
           <ResponsiveDialogFooter>
             <Button type="submit" disabled={isSubmitting}>
-              {isSubmitting
-                ? (patientT?.creating ?? "Creating patient...")
-                : (patientT?.create ?? "Create patient")}
+              {isSubmitting ? patientT.creating : patientT.create}
             </Button>
           </ResponsiveDialogFooter>
         </fetcher.Form>

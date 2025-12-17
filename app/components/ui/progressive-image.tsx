@@ -1,4 +1,5 @@
-import { useState, useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
+import { useTranslations } from "~/lib/i18n/context";
 import { cn } from "~/lib/utils";
 
 interface ProgressiveImageProps {
@@ -28,6 +29,7 @@ export function ProgressiveImage({
   onError,
   priority = false,
 }: ProgressiveImageProps) {
+  const { common } = useTranslations();
   const [imageState, setImageState] = useState<
     "loading" | "loaded" | "error"
   >("loading");
@@ -134,7 +136,7 @@ export function ProgressiveImage({
                 d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
               />
             </svg>
-            <p className="mt-1 text-xs">Failed to load image</p>
+            <p className="mt-1 text-xs">{common.messages.failedToLoadImage}</p>
           </div>
         </div>
       )}

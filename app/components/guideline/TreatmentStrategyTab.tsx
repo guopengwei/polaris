@@ -5,6 +5,7 @@ import {
   GitBranchIcon,
 } from "lucide-react";
 import { Badge } from "~/components/ui/badge";
+import { useTranslations } from "~/lib/i18n/context";
 
 import {
   InfoCallout,
@@ -18,24 +19,25 @@ export function TreatmentStrategyTab({
 }: {
   strategy: TreatmentStrategySection;
 }) {
+  const t = useTranslations().dashboard.guidelines.components.treatmentStrategy;
+
   return (
     <div className="w-full min-w-0 space-y-6 py-4">
       {/* Decision Tree (Treatment Options) */}
       <SectionCard
-        title="Treatment Decision Tree"
+        title={t?.decisionTree?.title ?? "Treatment Decision Tree"}
         icon={<GitBranchIcon className="size-5 text-primary" />}
       >
         {strategy.decisionTree.length > 0 ? (
           <>
             <InfoCallout>
               <p className="break-words font-semibold">
-                Understanding Treatment Paths:
+                {t?.decisionTree?.understanding ??
+                  "Understanding Treatment Paths:"}
               </p>
               <p className="mt-1 break-words">
-                The NCCN guidelines offer multiple treatment approaches. Each
-                path below represents a valid treatment strategy with different
-                considerations. Discuss with your oncologist which path is best
-                for your specific situation.
+                {t?.decisionTree?.understandingDesc ??
+                  "The NCCN guidelines offer multiple treatment approaches. Each path below represents a valid treatment strategy with different considerations. Discuss with your oncologist which path is best for your specific situation."}
               </p>
             </InfoCallout>
 
@@ -50,25 +52,26 @@ export function TreatmentStrategyTab({
           </>
         ) : (
           <p className="break-words text-muted-foreground text-sm">
-            Treatment decision tree not available. Please discuss treatment
-            options with your oncologist.
+            {t?.decisionTree?.notAvailable ??
+              "Treatment decision tree not available. Please discuss treatment options with your oncologist."}
           </p>
         )}
       </SectionCard>
 
       {/* Visual Timeline */}
       <SectionCard
-        title="Treatment Timeline"
+        title={t?.timeline?.title ?? "Treatment Timeline"}
         icon={<CalendarClockIcon className="size-5 text-primary" />}
       >
         {strategy.visualTimeline.length > 0 ? (
           <>
             <InfoCallout>
-              <p className="break-words font-semibold">Treatment Phases:</p>
+              <p className="break-words font-semibold">
+                {t?.timeline?.phases ?? "Treatment Phases:"}
+              </p>
               <p className="mt-1 break-words">
-                This timeline shows the expected sequence of care and estimated
-                duration for each phase. Actual timelines may vary based on your
-                response to treatment and side effects.
+                {t?.timeline?.phasesDesc ??
+                  "This timeline shows the expected sequence of care and estimated duration for each phase. Actual timelines may vary based on your response to treatment and side effects."}
               </p>
             </InfoCallout>
 
@@ -76,7 +79,7 @@ export function TreatmentStrategyTab({
           </>
         ) : (
           <p className="break-words text-muted-foreground text-sm">
-            Treatment timeline not available
+            {t?.timeline?.notAvailable ?? "Treatment timeline not available"}
           </p>
         )}
       </SectionCard>
@@ -84,15 +87,16 @@ export function TreatmentStrategyTab({
       {/* Clinical Trial Matching */}
       {strategy.clinicalTrialKeywords.length > 0 && (
         <SectionCard
-          title="Clinical Trial Matching"
+          title={t?.trials?.title ?? "Clinical Trial Matching"}
           icon={<FlaskConicalIcon className="size-5 text-primary" />}
         >
           <InfoCallout>
             <p className="break-words font-semibold">
-              How to Find Relevant Trials:
+              {t?.trials?.howToFind ?? "How to Find Relevant Trials:"}
             </p>
             <p className="mt-1 break-words">
-              Use these keywords to search{" "}
+              {t?.trials?.howToFindDescPrefix ??
+                "Use these keywords to search "}{" "}
               <a
                 href="https://clinicaltrials.gov"
                 target="_blank"
@@ -101,8 +105,8 @@ export function TreatmentStrategyTab({
               >
                 ClinicalTrials.gov
               </a>{" "}
-              or ask your oncologist about trials that match your specific
-              mutations.
+              {t?.trials?.howToFindDescSuffix ??
+                "or ask your oncologist about trials that match your specific mutations."}
             </p>
           </InfoCallout>
 
@@ -119,7 +123,7 @@ export function TreatmentStrategyTab({
 
                 <div>
                   <p className="mb-2 break-words font-medium text-sm">
-                    Search Keywords:
+                    {t?.trials?.keywords ?? "Search Keywords:"}
                   </p>
                   <div className="flex flex-wrap gap-2">
                     {trial.keywords.map((keyword) => (

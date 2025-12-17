@@ -239,10 +239,11 @@ export const MessageBranchPrevious = ({
   ...props
 }: MessageBranchPreviousProps) => {
   const { goToPrevious, totalBranches } = useMessageBranch();
+  const t = useTranslations().common.assistant.ui;
 
   return (
     <Button
-      aria-label="Previous branch"
+      aria-label={t.previousBranch}
       disabled={totalBranches <= 1}
       onClick={goToPrevious}
       size="icon"
@@ -263,10 +264,11 @@ export const MessageBranchNext = ({
   ...props
 }: MessageBranchNextProps) => {
   const { goToNext, totalBranches } = useMessageBranch();
+  const t = useTranslations().common.assistant.ui;
 
   return (
     <Button
-      aria-label="Next branch"
+      aria-label={t.nextBranch}
       disabled={totalBranches <= 1}
       onClick={goToNext}
       size="icon"
@@ -286,6 +288,7 @@ export const MessageBranchPage = ({
   ...props
 }: MessageBranchPageProps) => {
   const { currentBranch, totalBranches } = useMessageBranch();
+  const t = useTranslations().common.assistant.ui;
 
   return (
     <ButtonGroupText
@@ -295,7 +298,9 @@ export const MessageBranchPage = ({
       )}
       {...props}
     >
-      {currentBranch + 1} of {totalBranches}
+      {t.branchPageTemplate
+        .replace("{current}", String(currentBranch + 1))
+        .replace("{total}", String(totalBranches))}
     </ButtonGroupText>
   );
 };

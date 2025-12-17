@@ -3,12 +3,6 @@ import { isRouteErrorResponse, Link, useRouteError } from "react-router";
 import { useTranslations } from "~/lib/i18n/context";
 import { buttonVariants } from "./ui/button";
 
-const DEFAULT_ERROR_MESSAGES = {
-  error: "Something went wrong",
-  unexpected: "An unexpected error occurred. Please try again.",
-  notFound404: "Page not found.",
-};
-
 function DevErrorDisplay({
   message,
   detail,
@@ -66,20 +60,14 @@ export function ErrorDisplay({
 export function GeneralErrorBoundary() {
   const error = useRouteError();
   const translations = useTranslations();
-  const errors = {
-    error: translations?.errors?.error ?? DEFAULT_ERROR_MESSAGES.error,
-    unexpected:
-      translations?.errors?.unexpected ?? DEFAULT_ERROR_MESSAGES.unexpected,
-    notFound404:
-      translations?.errors?.notFound404 ?? DEFAULT_ERROR_MESSAGES.notFound404,
-  };
+  const boundaryT = translations.errors.boundary;
   const isDev = import.meta.env.DEV;
-  let message = errors.error;
-  let details = errors.unexpected;
+  let message = boundaryT.title;
+  let details = boundaryT.unexpectedDetail;
   let stack: string | undefined;
 
   if (isRouteErrorResponse(error)) {
-    message = error.status === 404 ? errors.notFound404 : errors.error;
+    message = error.status === 404 ? boundaryT.notFoundTitle : boundaryT.title;
     details =
       error.status === 404
         ? translations.notFound.pageNotFoundDetail

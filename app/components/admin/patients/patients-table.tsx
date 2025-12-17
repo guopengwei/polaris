@@ -13,6 +13,7 @@ import {
 import { useEffect, useMemo, useState } from "react";
 import { DataTable } from "~/components/admin/data-table";
 import { DataTablePagination } from "~/components/admin/data-table-pagination";
+import { useTranslations } from "~/lib/i18n/context";
 import type { AdminPatientSummary } from "~/lib/services/admin-patients.server";
 import { getPatientColumns } from "./patients-table-columns";
 import { PatientsTableToolbar } from "./patients-table-toolbar";
@@ -25,6 +26,7 @@ type PatientsTableProps = {
 };
 
 export function PatientsTable({ data, onDelete }: PatientsTableProps) {
+  const t = useTranslations().admin.patients.table;
   const [tableData, setTableData] = useState<PatientTableData>(data);
   const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([]);
   const [sorting, setSorting] = useState<SortingState>([
@@ -43,8 +45,9 @@ export function PatientsTable({ data, onDelete }: PatientsTableProps) {
     () =>
       getPatientColumns({
         onDelete,
+        t,
       }),
-    [onDelete],
+    [onDelete, t],
   );
 
   const table = useReactTable({
@@ -71,7 +74,7 @@ export function PatientsTable({ data, onDelete }: PatientsTableProps) {
         columns={columns}
         data={tableData}
         table={table}
-        emptyMessage="No patients yet."
+        emptyMessage={t.emptyMessage}
       />
       <DataTablePagination table={table} />
     </div>

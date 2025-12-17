@@ -633,7 +633,10 @@ export default function GuidelinesPage() {
                       </p>
                       <p className="text-muted-foreground text-xs">
                         {(() => {
-                          const time = formatRelative(analysis.generatedAt);
+                          const time = formatRelative(
+                            analysis.generatedAt,
+                            t?.common?.unknown ?? "unknown",
+                          );
                           const template =
                             selection?.previousAnalysesAnalyzedTemplate ??
                             "Analyzed {time}";
@@ -901,7 +904,8 @@ function GuidelineAnalysisCard({
   analysisFetcher: ReturnType<typeof useFetcher<ActionData>>;
   jobs: GuidelineJobView[];
 }) {
-  const analysisCopy = useTranslations().dashboard.guidelines?.analysis;
+  const t = useTranslations().dashboard.guidelines;
+  const analysisCopy = t?.analysis;
   const [activeTab, setActiveTab] = useState("overview");
   const analysisJob = useMemo(
     () =>
@@ -936,7 +940,10 @@ function GuidelineAnalysisCard({
               </CardTitle>
               <CardDescription>
                 {(() => {
-                  const time = formatRelative(analysis.generatedAt);
+                  const time = formatRelative(
+                    analysis.generatedAt,
+                    t?.common?.unknown ?? "unknown",
+                  );
                   const template =
                     analysisCopy?.reportDescriptionTemplate ??
                     "{guideline} • {time}";
@@ -1142,9 +1149,12 @@ function GuidelinesHero({
   );
 }
 
-function formatRelative(date: string | Date | number | null | undefined) {
+function formatRelative(
+  date: string | Date | number | null | undefined,
+  unknownLabel = "unknown",
+) {
   if (!date) {
-    return "unknown";
+    return unknownLabel;
   }
   try {
     const parsed =
@@ -1155,6 +1165,6 @@ function formatRelative(date: string | Date | number | null | undefined) {
           : new Date(date);
     return formatDistanceToNowStrict(parsed, { addSuffix: true });
   } catch {
-    return "unknown";
+    return unknownLabel;
   }
 }

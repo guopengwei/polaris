@@ -15,14 +15,19 @@ import {
   TableHeader,
   TableRow,
 } from "~/components/ui/table";
+import { useTranslations } from "~/lib/i18n/context";
 
 import { InfoCallout, SectionCard } from "./utils";
 
 export function HolisticCareTab({ holistic }: { holistic: HolisticSection }) {
+  const t = useTranslations().dashboard.guidelines.components.holistic;
+
   const familialPatternLabels = {
-    likely_familial: "Likely Familial (Hereditary)",
-    possibly_familial: "Possibly Familial",
-    likely_sporadic: "Likely Sporadic (Non-hereditary)",
+    likely_familial:
+      t?.patterns?.likelyFamilial ?? "Likely Familial (Hereditary)",
+    possibly_familial: t?.patterns?.possiblyFamilial ?? "Possibly Familial",
+    likely_sporadic:
+      t?.patterns?.likelySporadic ?? "Likely Sporadic (Non-hereditary)",
   };
 
   const familialPatternVariants = {
@@ -41,14 +46,14 @@ export function HolisticCareTab({ holistic }: { holistic: HolisticSection }) {
     <div className="w-full min-w-0 space-y-6 py-4">
       {/* Nutritional Strategy */}
       <SectionCard
-        title="Nutritional Precision"
+        title={t?.nutritional?.title ?? "Nutritional Precision"}
         icon={<AppleIcon className="size-5 text-emerald-600" />}
       >
         {holistic.nutritionalStrategy.dietaryApproach ? (
           <>
             <div className="rounded-lg border bg-card p-4">
               <h4 className="mb-2 break-words font-semibold text-sm">
-                Dietary Strategy:
+                {t?.nutritional?.dietaryApproach ?? "Dietary Strategy:"}
               </h4>
               <p className="break-words text-sm">
                 {holistic.nutritionalStrategy.dietaryApproach}
@@ -59,7 +64,8 @@ export function HolisticCareTab({ holistic }: { holistic: HolisticSection }) {
               0 && (
               <div className="space-y-2">
                 <h4 className="break-words font-semibold text-sm">
-                  Specific Recommendations:
+                  {t?.nutritional?.specificRecommendations ??
+                    "Specific Recommendations:"}
                 </h4>
                 <ul className="space-y-2">
                   {holistic.nutritionalStrategy.specificRecommendations.map(
@@ -80,14 +86,16 @@ export function HolisticCareTab({ holistic }: { holistic: HolisticSection }) {
             {holistic.nutritionalStrategy.supplementInteractions.length > 0 && (
               <div className="space-y-3">
                 <h4 className="break-words font-semibold text-sm">
-                  Supplement Interactions:
+                  {t?.nutritional?.supplementInteractions ??
+                    "Supplement Interactions:"}
                 </h4>
                 <InfoCallout>
-                  <p className="break-words font-semibold">Important:</p>
+                  <p className="break-words font-semibold">
+                    {t?.nutritional?.important ?? "Important:"}
+                  </p>
                   <p className="mt-1 break-words">
-                    Some supplements can interfere with your treatment. Review
-                    this list with your oncologist before taking any
-                    supplements, herbs, or vitamins.
+                    {t?.nutritional?.supplementWarning ??
+                      "Some supplements can interfere with your treatment. Review this list with your oncologist before taking any supplements, herbs, or vitamins."}
                   </p>
                 </InfoCallout>
 
@@ -95,10 +103,15 @@ export function HolisticCareTab({ holistic }: { holistic: HolisticSection }) {
                   <Table className="[&_th]:!whitespace-normal [&_td]:!whitespace-normal [&_td]:break-words [&_td]:align-top [&_th]:align-top">
                     <TableHeader>
                       <TableRow>
-                        <TableHead>Supplement</TableHead>
-                        <TableHead>Interaction</TableHead>
+                        <TableHead>
+                          {t?.nutritional?.table?.supplement ?? "Supplement"}
+                        </TableHead>
+                        <TableHead>
+                          {t?.nutritional?.table?.interaction ?? "Interaction"}
+                        </TableHead>
                         <TableHead className="w-[150px]">
-                          Recommendation
+                          {t?.nutritional?.table?.recommendation ??
+                            "Recommendation"}
                         </TableHead>
                       </TableRow>
                     </TableHeader>
@@ -140,14 +153,15 @@ export function HolisticCareTab({ holistic }: { holistic: HolisticSection }) {
           </>
         ) : (
           <p className="break-words text-muted-foreground text-sm">
-            Nutritional strategy information not available
+            {t?.nutritional?.notAvailable ??
+              "Nutritional strategy information not available"}
           </p>
         )}
       </SectionCard>
 
       {/* Psychosocial & Family */}
       <SectionCard
-        title="Psychosocial & Family Considerations"
+        title={t?.psychosocial?.title ?? "Psychosocial & Family Considerations"}
         icon={<HeartIcon className="size-5 text-rose-600" />}
       >
         {/* Heritable Risk Analysis */}
@@ -155,7 +169,7 @@ export function HolisticCareTab({ holistic }: { holistic: HolisticSection }) {
           <div className="space-y-3">
             <div className="flex items-center gap-2">
               <h4 className="break-words font-semibold text-sm">
-                Heritable Risk Analysis:
+                {t?.psychosocial?.heritableRisk ?? "Heritable Risk Analysis:"}
               </h4>
               <Badge
                 variant={
@@ -175,14 +189,12 @@ export function HolisticCareTab({ holistic }: { holistic: HolisticSection }) {
             {holistic.psychosocial.familialPattern !== "likely_sporadic" && (
               <InfoCallout>
                 <p className="break-words font-semibold">
-                  Genetic Counseling Recommended:
+                  {t?.psychosocial?.geneticCounseling ??
+                    "Genetic Counseling Recommended:"}
                 </p>
                 <p className="mt-1 break-words">
-                  Based on the analysis, you may benefit from genetic counseling
-                  and testing. This can help identify hereditary cancer
-                  syndromes (like Lynch syndrome or BRCA mutations) that could
-                  affect treatment decisions and screening recommendations for
-                  family members.
+                  {t?.psychosocial?.geneticCounselingDesc ??
+                    "Based on the analysis, you may benefit from genetic counseling and testing. This can help identify hereditary cancer syndromes (like Lynch syndrome or BRCA mutations) that could affect treatment decisions and screening recommendations for family members."}
                 </p>
               </InfoCallout>
             )}
@@ -193,7 +205,8 @@ export function HolisticCareTab({ holistic }: { holistic: HolisticSection }) {
         {holistic.psychosocial.caregiverGuidance && (
           <div className="mt-6 rounded-lg border border-blue-200 bg-blue-50 p-4 dark:border-blue-900 dark:bg-blue-950">
             <h4 className="mb-2 break-words font-semibold text-sm">
-              For Your Support Team / Caregiver:
+              {t?.psychosocial?.caregiver ??
+                "For Your Support Team / Caregiver:"}
             </h4>
             <p className="break-words text-sm">
               {holistic.psychosocial.caregiverGuidance}

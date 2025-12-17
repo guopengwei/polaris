@@ -14,6 +14,7 @@ import {
 } from "~/components/ui/alert-dialog";
 import { Button, buttonVariants } from "~/components/ui/button";
 import { Input } from "~/components/ui/input";
+import { useTranslations } from "~/lib/i18n/context";
 import { cn } from "~/lib/utils";
 import { UserStatusFilter } from "./user-status-filter";
 import type { UserItem } from "./users-table";
@@ -27,6 +28,9 @@ export function UsersTableToolbar({
   table,
   onDeleteRows,
 }: UsersTableToolbarProps) {
+  const translations = useTranslations();
+  const { common } = translations;
+  const t = translations.admin.users.table;
   const id = useId();
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -46,9 +50,9 @@ export function UsersTableToolbar({
             onChange={(e) =>
               table.getColumn("name")?.setFilterValue(e.target.value)
             }
-            placeholder="Search by name"
+            placeholder={t.search.placeholder}
             type="text"
-            aria-label="Search by name"
+            aria-label={t.search.ariaLabel}
           />
           <div className="pointer-events-none absolute inset-y-0 start-0 flex items-center justify-center ps-2 text-muted-foreground/60 peer-disabled:opacity-50">
             <SearchIcon size={16} aria-hidden="true" />
@@ -57,7 +61,7 @@ export function UsersTableToolbar({
             <button
               type="button"
               className="absolute inset-y-0 end-0 flex h-full w-9 items-center justify-center rounded-e-lg text-muted-foreground/60 outline-offset-2 transition-colors hover:text-foreground focus:z-10 focus-visible:outline-2 focus-visible:outline-ring/70 disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50"
-              aria-label="Clear filter"
+              aria-label={t.search.clearFilterAriaLabel}
               onClick={() => {
                 table.getColumn("name")?.setFilterValue("");
                 if (inputRef.current) {
@@ -83,7 +87,7 @@ export function UsersTableToolbar({
                   size={16}
                   aria-hidden="true"
                 />
-                Delete
+                {common.actions.delete}
                 <span className="-me-1 ms-1 inline-flex h-5 max-h-full items-center rounded border border-border bg-background px-1 font-[inherit] font-medium text-[0.625rem] text-muted-foreground/70">
                   {table.getSelectedRowModel().rows.length}
                 </span>
@@ -98,24 +102,29 @@ export function UsersTableToolbar({
                   <AlertCircleIcon className="opacity-80" size={16} />
                 </div>
                 <AlertDialogHeader>
-                  <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
+                  <AlertDialogTitle>{t.deleteDialog.title}</AlertDialogTitle>
                   <AlertDialogDescription>
-                    This action cannot be undone. This will permanently delete{" "}
-                    {table.getSelectedRowModel().rows.length} selected{" "}
-                    {table.getSelectedRowModel().rows.length === 1
-                      ? "user"
-                      : "users"}
-                    .
+                    {t.deleteDialog.descriptionTemplate
+                      .replace(
+                        "{count}",
+                        String(table.getSelectedRowModel().rows.length),
+                      )
+                      .replace(
+                        "{suffix}",
+                        table.getSelectedRowModel().rows.length === 1
+                          ? ""
+                          : t.deleteDialog.suffixPlural,
+                      )}
                   </AlertDialogDescription>
                 </AlertDialogHeader>
               </div>
               <AlertDialogFooter>
-                <AlertDialogCancel>Cancel</AlertDialogCancel>
+                <AlertDialogCancel>{common.actions.cancel}</AlertDialogCancel>
                 <AlertDialogAction
                   className={cn(buttonVariants({ variant: "destructive" }))}
                   onClick={onDeleteRows}
                 >
-                  Delete
+                  {common.actions.delete}
                 </AlertDialogAction>
               </AlertDialogFooter>
             </AlertDialogContent>

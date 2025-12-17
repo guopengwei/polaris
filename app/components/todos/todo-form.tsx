@@ -75,7 +75,7 @@ export function TodoForm({
         />
       ) : (
         <div className="space-y-2">
-          <Label htmlFor={patientIdField.id}>Patient</Label>
+          <Label htmlFor={patientIdField.id}>{t.patient}</Label>
           <Select
             name={patientIdField.name}
             defaultValue={
@@ -86,7 +86,7 @@ export function TodoForm({
             disabled={!patientOptions?.length}
           >
             <SelectTrigger>
-              <SelectValue placeholder="Select patient" />
+              <SelectValue placeholder={t.selectPatient} />
             </SelectTrigger>
             <SelectContent>
               {patientOptions?.map((option) => (

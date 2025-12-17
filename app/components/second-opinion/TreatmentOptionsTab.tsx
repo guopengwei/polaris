@@ -7,6 +7,7 @@ import {
 } from "lucide-react";
 import { Streamdown } from "streamdown";
 import { Badge } from "~/components/ui/badge";
+import { useTranslations } from "~/lib/i18n/context";
 import {
   ClinicalTrialCard,
   InfoCallout,
@@ -19,16 +20,20 @@ export function TreatmentOptionsTab({
 }: {
   report: SecondOpinionPayload;
 }) {
+  const t =
+    useTranslations().dashboard.secondOpinionPage.report.treatmentOptions;
   return (
     <div className="w-full min-w-0 space-y-6 py-4">
       {/* Current Approach Assessment */}
       <SectionCard
-        title="Current Treatment Approach Assessment"
+        title={t.titles.currentApproachAssessment}
         icon={<CheckCircle2Icon className="size-5 text-emerald-600" />}
       >
         <div className="space-y-4">
           <div>
-            <p className="mb-2 break-words font-medium text-sm">Assessment:</p>
+            <p className="mb-2 break-words font-medium text-sm">
+              {t.labels.assessment}
+            </p>
             <div className="[&>*]:overflow-wrap-anywhere break-words text-muted-foreground text-sm leading-relaxed [&>*]:break-words">
               <Streamdown>
                 {report.treatmentReview.currentApproachAssessment}
@@ -38,7 +43,7 @@ export function TreatmentOptionsTab({
 
           <div>
             <p className="mb-2 break-words font-medium text-sm">
-              Alignment with Standards:
+              {t.labels.alignmentWithStandards}
             </p>
             <div className="[&>*]:overflow-wrap-anywhere break-words text-muted-foreground text-sm leading-relaxed [&>*]:break-words">
               <Streamdown>
@@ -52,19 +57,15 @@ export function TreatmentOptionsTab({
       {/* Alternative Treatment Options */}
       {report.treatmentReview.alternativeOptions.length > 0 && (
         <SectionCard
-          title="Alternative Treatment Options"
+          title={t.titles.alternativeOptions}
           icon={<PillIcon className="size-5 text-blue-600" />}
         >
           <InfoCallout>
             <p className="break-words font-semibold">
-              Understanding Treatment Alternatives:
+              {t.alternativeOptions.calloutTitle}
             </p>
             <p className="mt-1 break-words">
-              These are evidence-based treatment options worth considering based
-              on your specific case. Each includes the evidence level (strength
-              of supporting data) and NCCN category where applicable. Discuss
-              these alternatives with your oncologist to understand which might
-              be appropriate for you.
+              {t.alternativeOptions.calloutDescription}
             </p>
           </InfoCallout>
 
@@ -82,15 +83,15 @@ export function TreatmentOptionsTab({
       {/* Clinical Trial Matching */}
       {report.treatmentReview.clinicalTrialMatching.length > 0 && (
         <SectionCard
-          title="Clinical Trial Opportunities"
+          title={t.titles.clinicalTrials}
           icon={<FlaskConicalIcon className="size-5 text-indigo-600" />}
         >
           <InfoCallout>
             <p className="break-words font-semibold">
-              How to Find Relevant Trials:
+              {t.clinicalTrials.calloutTitle}
             </p>
             <p className="mt-1 break-words">
-              Use the provided keywords to search{" "}
+              {t.clinicalTrials.calloutBeforeLink}{" "}
               <a
                 href="https://clinicaltrials.gov"
                 target="_blank"
@@ -99,9 +100,7 @@ export function TreatmentOptionsTab({
               >
                 ClinicalTrials.gov
               </a>{" "}
-              or discuss with your oncologist about trials that match your
-              biomarker profile. Clinical trials can provide access to
-              cutting-edge treatments not yet widely available.
+              {t.clinicalTrials.calloutAfterLink}
             </p>
           </InfoCallout>
 
@@ -119,19 +118,15 @@ export function TreatmentOptionsTab({
       {/* Emerging Therapies */}
       {report.treatmentReview.emergingTherapies.length > 0 && (
         <SectionCard
-          title="Emerging Therapies"
+          title={t.titles.emergingTherapies}
           icon={<SparklesIcon className="size-5 text-purple-600" />}
         >
           <InfoCallout>
             <p className="break-words font-semibold">
-              About Emerging Therapies:
+              {t.emergingTherapies.calloutTitle}
             </p>
             <p className="mt-1 break-words">
-              These are novel treatments currently in development that show
-              promise for your condition. While not yet standard of care, they
-              may become available through clinical trials or compassionate use
-              programs. Discuss with your oncologist whether these might be
-              relevant to your situation.
+              {t.emergingTherapies.calloutDescription}
             </p>
           </InfoCallout>
 
@@ -161,19 +156,15 @@ export function TreatmentOptionsTab({
         report.treatmentReview.clinicalTrialMatching.length === 0 &&
         report.treatmentReview.emergingTherapies.length === 0 && (
           <SectionCard
-            title="Treatment Assessment Summary"
+            title={t.titles.summary}
             icon={<CheckCircle2Icon className="size-5 text-green-600" />}
           >
             <div className="rounded-lg border-green-500 border-l-4 bg-green-50 p-4 dark:bg-green-950">
               <p className="break-words font-semibold text-green-900 text-sm dark:text-green-100">
-                ✓ Current Approach Appears Optimal
+                {t.summary.goodTitle}
               </p>
               <p className="mt-2 break-words text-green-800 text-sm dark:text-green-200">
-                Based on current evidence and your specific case, no significant
-                alternative treatment options or clinical trial opportunities
-                were identified that would clearly improve upon the current
-                approach. This suggests the treatment plan is well-aligned with
-                best practices.
+                {t.summary.goodDescription}
               </p>
             </div>
           </SectionCard>

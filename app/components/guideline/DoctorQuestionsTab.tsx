@@ -4,6 +4,8 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { Button } from "~/components/ui/button";
 import { Separator } from "~/components/ui/separator";
+import { useTranslations } from "~/lib/i18n/context";
+import type { TranslationDictionary } from "~/lib/i18n/types";
 
 import { InfoCallout, PriorityBadge, SectionCard } from "./utils";
 
@@ -12,12 +14,13 @@ export function DoctorQuestionsTab({
 }: {
   questions: DoctorQuestion[];
 }) {
+  const t = useTranslations().dashboard.guidelines.components.doctorQuestions;
   const [copiedIndex, setCopiedIndex] = useState<number | null>(null);
 
   const handleCopyQuestion = (question: string, index: number) => {
     navigator.clipboard.writeText(question);
     setCopiedIndex(index);
-    toast.success("Question copied to clipboard");
+    toast.success(t?.toasts?.questionCopied ?? "Question copied to clipboard");
     setTimeout(() => setCopiedIndex(null), 2000);
   };
 
@@ -26,7 +29,7 @@ export function DoctorQuestionsTab({
       .map((q, idx) => `${idx + 1}. ${q.question}`)
       .join("\n\n");
     navigator.clipboard.writeText(allQuestions);
-    toast.success("All questions copied to clipboard");
+    toast.success(t?.toasts?.allCopied ?? "All questions copied to clipboard");
   };
 
   // Group questions by priority
@@ -39,16 +42,16 @@ export function DoctorQuestionsTab({
   return (
     <div className="w-full min-w-0 space-y-6 py-4">
       <SectionCard
-        title="Doctor Discussion Guide"
+        title={t?.title ?? "Doctor Discussion Guide"}
         icon={<MessageCircleQuestionIcon className="size-5 text-primary" />}
       >
         <InfoCallout>
-          <p className="break-words font-semibold">How to Use This Guide:</p>
+          <p className="break-words font-semibold">
+            {t?.howToUse?.title ?? "How to Use This Guide:"}
+          </p>
           <p className="mt-1 break-words">
-            These questions are tailored to your specific medical situation and
-            designed to help you have a productive conversation with your
-            oncologist. Feel free to copy them to your notes or print this page
-            to bring to your appointment.
+            {t?.howToUse?.description ??
+              "These questions are tailored to your specific medical situation and designed to help you have a productive conversation with your oncologist. Feel free to copy them to your notes or print this page to bring to your appointment."}
           </p>
         </InfoCallout>
 
@@ -56,7 +59,7 @@ export function DoctorQuestionsTab({
           <div className="flex justify-end">
             <Button onClick={handleCopyAll} variant="outline" size="sm">
               <ClipboardCopyIcon className="mr-2 size-4" />
-              Copy All Questions
+              {t?.copyAll ?? "Copy All Questions"}
             </Button>
           </div>
         )}
@@ -67,13 +70,13 @@ export function DoctorQuestionsTab({
         <div className="space-y-3">
           <div className="flex items-center gap-2">
             <h3 className="break-words font-semibold text-lg">
-              Critical Questions
+              {t?.critical?.title ?? "Critical Questions"}
             </h3>
             <PriorityBadge priority="critical" />
           </div>
           <p className="break-words text-muted-foreground text-sm">
-            These questions address urgent or crucial aspects of your care that
-            should be discussed as soon as possible.
+            {t?.critical?.description ??
+              "These questions address urgent or crucial aspects of your care that should be discussed as soon as possible."}
           </p>
 
           <div className="space-y-4">
@@ -84,6 +87,7 @@ export function DoctorQuestionsTab({
                 index={idx}
                 isCopied={copiedIndex === idx}
                 onCopy={() => handleCopyQuestion(q.question, idx)}
+                t={t}
               />
             ))}
           </div>
@@ -99,13 +103,13 @@ export function DoctorQuestionsTab({
         <div className="space-y-3">
           <div className="flex items-center gap-2">
             <h3 className="break-words font-semibold text-lg">
-              Important Questions
+              {t?.important?.title ?? "Important Questions"}
             </h3>
             <PriorityBadge priority="important" />
           </div>
           <p className="break-words text-muted-foreground text-sm">
-            These questions will help clarify important treatment decisions and
-            optimize your care plan.
+            {t?.important?.description ??
+              "These questions will help clarify important treatment decisions and optimize your care plan."}
           </p>
 
           <div className="space-y-4">
@@ -118,6 +122,7 @@ export function DoctorQuestionsTab({
                 onCopy={() =>
                   handleCopyQuestion(q.question, criticalQuestions.length + idx)
                 }
+                t={t}
               />
             ))}
           </div>
@@ -132,13 +137,13 @@ export function DoctorQuestionsTab({
         <div className="space-y-3">
           <div className="flex items-center gap-2">
             <h3 className="break-words font-semibold text-lg">
-              Helpful Questions
+              {t?.helpful?.title ?? "Helpful Questions"}
             </h3>
             <PriorityBadge priority="helpful" />
           </div>
           <p className="break-words text-muted-foreground text-sm">
-            These questions can provide additional insights and help you better
-            understand your condition and treatment.
+            {t?.helpful?.description ??
+              "These questions can provide additional insights and help you better understand your condition and treatment."}
           </p>
 
           <div className="space-y-4">
@@ -159,6 +164,7 @@ export function DoctorQuestionsTab({
                     criticalQuestions.length + importantQuestions.length + idx,
                   )
                 }
+                t={t}
               />
             ))}
           </div>
@@ -167,8 +173,8 @@ export function DoctorQuestionsTab({
 
       {questions.length === 0 && (
         <p className="break-words text-muted-foreground text-sm">
-          No specific questions identified. Please discuss your treatment plan
-          and any concerns with your oncologist.
+          {t?.noQuestions ??
+            "No specific questions identified. Please discuss your treatment plan and any concerns with your oncologist."}
         </p>
       )}
     </div>
@@ -180,11 +186,13 @@ function QuestionCard({
   index,
   isCopied,
   onCopy,
+  t,
 }: {
   question: DoctorQuestion;
   index: number;
   isCopied: boolean;
   onCopy: () => void;
+  t: TranslationDictionary["dashboard"]["guidelines"]["components"]["doctorQuestions"];
 }) {
   return (
     <div className="space-y-3 rounded-lg border bg-card p-4">
@@ -194,7 +202,9 @@ function QuestionCard({
             {index + 1}. {question.question}
           </p>
           <div className="rounded-md bg-muted/50 p-3">
-            <p className="break-words font-medium text-sm">Why this matters:</p>
+            <p className="break-words font-medium text-sm">
+              {t?.whyMatters ?? "Why this matters:"}
+            </p>
             <p className="mt-1 break-words text-muted-foreground text-sm">
               {question.context}
             </p>
@@ -202,7 +212,9 @@ function QuestionCard({
         </div>
         <Button onClick={onCopy} variant="ghost" size="sm" className="shrink-0">
           <ClipboardCopyIcon className="size-4" />
-          <span className="ml-2">{isCopied ? "Copied!" : "Copy"}</span>
+          <span className="ml-2">
+            {isCopied ? (t?.copied ?? "Copied!") : (t?.copy ?? "Copy")}
+          </span>
         </Button>
       </div>
     </div>

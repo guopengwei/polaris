@@ -2475,6 +2475,260 @@ export const ms: TranslationDictionaryOverride = {
       },
     },
     guidelines: {
+      components: {
+        diagnosis: {
+          summary: {
+            title: "Ringkasan Diagnosis",
+          },
+          tnm: {
+            title: "Kupasan Mendalam Peringkat TNM",
+            tumor: "T - Tumor",
+            visualImplication: "Implikasi Visual:",
+            nodes: "N - Nodus Limfa",
+            prognosticImplication: "Implikasi Prognostik:",
+            metastasis: "M - Metastasis",
+            clinicalStage: "Kumpulan Peringkat Klinikal",
+            notAvailable: "Maklumat peringkat TNM tidak tersedia",
+            notAvailableDesc:
+              "Butiran peringkat tidak ditemui dalam rekod perubatan anda. Sila berbincang dengan pakar onkologi anda untuk mendapatkan maklumat peringkat yang lengkap.",
+          },
+          molecular: {
+            title: 'Profil Molekul & Biologi ("Cap Jari")',
+            understanding: "Memahami Biomarker:",
+            prognosticLabel: "Penanda Prognostik:",
+            prognosticDesc: "Menunjukkan betapa agresifnya penyakit",
+            predictiveLabel: "Penanda Prediktif:",
+            predictiveDesc: "Menunjukkan ubat mana yang paling berkesan",
+            bothLabel: "Kedua-duanya:",
+            bothDesc: "Penanda yang mempunyai nilai prognostik dan prediktif",
+          },
+          gaps: {
+            title: "Jurang Data Kritikal (Tindakan Diperlukan)",
+            nextSteps: "Langkah Seterusnya:",
+            requestTests:
+              "Minta ujian ini segera daripada pakar onkologi anda. Ujian ini diperlukan oleh garis panduan NCCN untuk perancangan rawatan yang optimum.",
+          },
+        },
+        doctorQuestions: {
+          title: "Panduan Perbincangan Dengan Doktor",
+          howToUse: {
+            title: "Cara Menggunakan Panduan Ini:",
+            description:
+              "Soalan-soalan ini disesuaikan dengan situasi perubatan anda dan direka untuk membantu anda berbincang secara produktif dengan pakar onkologi. Anda boleh menyalinnya ke nota atau mencetak halaman ini untuk dibawa ke temujanji.",
+          },
+          copyAll: "Salin Semua Soalan",
+          critical: {
+            title: "Soalan Kritikal",
+            description:
+              "Soalan-soalan ini merangkumi aspek mendesak atau penting dalam penjagaan anda yang perlu dibincangkan secepat mungkin.",
+          },
+          important: {
+            title: "Soalan Penting",
+            description:
+              "Soalan-soalan ini membantu menjelaskan keputusan rawatan yang penting dan mengoptimumkan pelan penjagaan anda.",
+          },
+          helpful: {
+            title: "Soalan Membantu",
+            description:
+              "Soalan-soalan ini boleh memberikan pandangan tambahan dan membantu anda memahami keadaan serta rawatan anda dengan lebih baik.",
+          },
+          noQuestions:
+            "Tiada soalan khusus dikenal pasti. Sila bincangkan pelan rawatan anda dan sebarang kebimbangan dengan pakar onkologi anda.",
+          whyMatters: "Mengapa ini penting:",
+          copied: "Disalin!",
+          copy: "Salin",
+          toasts: {
+            questionCopied: "Soalan disalin ke papan klip",
+            allCopied: "Semua soalan disalin ke papan klip",
+          },
+        },
+        executiveSummary: {
+          assessment: {
+            compliant: "Patuh",
+            partiallyCompliant: "Sebahagian patuh",
+            needsOptimization: "Perlu dioptimumkan",
+            criticalGaps: "Jurang Kritikal",
+          },
+          overallAssessment: {
+            title: "Penilaian Keseluruhan",
+            statusLabel: "Status Kepatuhan NCCN:",
+            scoreLabel: "Skor Kepatuhan:",
+            scoreVisualization: "Visualisasi Skor:",
+          },
+          summary: {
+            title: "Ringkasan Eksekutif",
+          },
+          insights: {
+            title: "Apa Yang Terkandung Dalam Laporan Ini",
+            diagnosis: {
+              title: "Diagnosis Tepat",
+              description:
+                "Peringkat TNM, profil molekul, dan jurang data dikenal pasti",
+            },
+            treatment: {
+              title: "Strategi Rawatan",
+              description:
+                "Pilihan rawatan berasaskan bukti, garis masa, dan ujian klinikal",
+            },
+            toxicity: {
+              title: "Pengurusan Toksisiti",
+              description:
+                "Profil kesan sampingan dan langkah persediaan pra-rawatan",
+            },
+            holistic: {
+              title: "Penjagaan Holistik",
+              description:
+                "Strategi pemakanan, interaksi suplemen, dan pertimbangan keluarga",
+            },
+            questions: {
+              title: "Soalan Doktor",
+              description: "Soalan berkeutamaan mengikut situasi anda",
+            },
+            trials: {
+              title: "Ujian Klinikal",
+              keyword: "kata kunci padanan ujian klinikal",
+              keywordSingular: "kata kunci padanan ujian klinikal",
+              keywordPlural: "kata kunci padanan ujian klinikal",
+              identified: "dikenal pasti",
+            },
+          },
+          disclaimer: {
+            title: "📋 Laporan Ini Direka untuk Memperkasakan Anda",
+            description:
+              "Analisis komprehensif ini bertujuan membantu anda memahami diagnosis dan pilihan rawatan secara mendalam. Ia bukan pengganti nasihat perubatan profesional. Sentiasa bincangkan kandungan laporan ini dengan pasukan onkologi anda sebelum membuat sebarang keputusan rawatan.",
+          },
+        },
+        holistic: {
+          patterns: {
+            likelyFamilial: "Kemungkinan Keluarga (Keturunan)",
+            possiblyFamilial: "Mungkin Keluarga",
+            likelySporadic: "Kemungkinan Sporadik (Bukan Keturunan)",
+          },
+          nutritional: {
+            title: "Ketepatan Pemakanan",
+            dietaryApproach: "Strategi Diet:",
+            specificRecommendations: "Cadangan Khusus:",
+            supplementInteractions: "Interaksi Suplemen:",
+            important: "Penting:",
+            supplementWarning:
+              "Sesetengah suplemen boleh mengganggu rawatan anda. Semak senarai ini dengan pakar onkologi anda sebelum mengambil sebarang suplemen, herba atau vitamin.",
+            notAvailable: "Maklumat strategi pemakanan tidak tersedia",
+            table: {
+              supplement: "Suplemen",
+              interaction: "Interaksi",
+              recommendation: "Cadangan",
+            },
+          },
+          psychosocial: {
+            title: "Pertimbangan Psikososial & Keluarga",
+            heritableRisk: "Analisis Risiko Keturunan:",
+            geneticCounseling: "Kaunseling Genetik Disyorkan:",
+            geneticCounselingDesc:
+              "Berdasarkan analisis, anda mungkin mendapat manfaat daripada kaunseling dan ujian genetik. Ini boleh membantu mengenal pasti sindrom kanser keturunan (seperti sindrom Lynch atau mutasi BRCA) yang boleh mempengaruhi keputusan rawatan dan cadangan saringan untuk ahli keluarga.",
+            caregiver: "Untuk Pasukan Sokongan / Penjaga Anda:",
+          },
+        },
+        toxicity: {
+          matrix: {
+            title: "Matriks Kesan Sampingan Peribadi",
+            understanding: "Memahami Kesan Sampingan:",
+            acuteLabel: "Akut/Serta-merta:",
+            acuteDesc:
+              "Kesan sampingan yang berlaku semasa atau sejurus selepas rawatan (cth., loya, reaksi infusi)",
+            cumulativeLabel: "Kumulatif:",
+            cumulativeDesc:
+              "Kesan sampingan yang bertambah teruk atau terkumpul dari masa ke masa dengan dos berulang (cth., neuropati, keletihan, anemia)",
+            longTermLabel: "Jangka panjang/Laten:",
+            longTermDesc:
+              "Kesan sampingan yang boleh muncul beberapa bulan atau tahun selepas rawatan (cth., toksisiti jantung, keganasan sekunder)",
+            importantNote: "Nota Penting:",
+            importantNoteDesc:
+              "Kesan sampingan ini dipadankan dengan ubat khusus dalam pelan rawatan yang dicadangkan. Tidak semua pesakit mengalami semua kesan sampingan. Pasukan perubatan anda akan memantau dengan teliti dan menyediakan penjagaan sokongan untuk mengurus kesan sampingan yang berlaku.",
+          },
+          prehab: {
+            title: "Pelan Prahabilitasi",
+            preparing: "Persediaan untuk Rawatan:",
+            preparingDesc:
+              "Tindakan ini perlu diambil sebelum rawatan bermula untuk meminimumkan risiko dan mengoptimumkan kesediaan badan anda untuk terapi. Bincangkan setiap item dengan pasukan penjagaan anda.",
+            notAvailable:
+              "Tiada cadangan prahabilitasi khusus dikenal pasti buat masa ini.",
+          },
+        },
+        treatmentStrategy: {
+          decisionTree: {
+            title: "Pokok Keputusan Rawatan",
+            understanding: "Memahami Laluan Rawatan:",
+            understandingDesc:
+              "Garis panduan NCCN menawarkan beberapa pendekatan rawatan. Setiap laluan di bawah mewakili strategi rawatan yang sah dengan pertimbangan yang berbeza. Bincangkan dengan pakar onkologi laluan mana yang terbaik untuk situasi anda.",
+            notAvailable:
+              "Pokok keputusan rawatan tidak tersedia. Sila bincangkan pilihan rawatan dengan pakar onkologi anda.",
+          },
+          timeline: {
+            title: "Garis Masa Rawatan",
+            phases: "Fasa Rawatan:",
+            phasesDesc:
+              "Garis masa ini menunjukkan urutan penjagaan yang dijangka dan tempoh anggaran bagi setiap fasa. Garis masa sebenar mungkin berbeza bergantung pada respons rawatan dan kesan sampingan.",
+            notAvailable: "Garis masa rawatan tidak tersedia",
+          },
+          trials: {
+            title: "Padanan Ujian Klinikal",
+            howToFind: "Cara Mencari Ujian Berkaitan:",
+            howToFindDescPrefix: "Gunakan kata kunci ini untuk mencari ",
+            howToFindDescSuffix:
+              "atau tanya pakar onkologi anda tentang ujian yang sepadan dengan mutasi khusus anda.",
+            keywords: "Kata Kunci Carian:",
+          },
+        },
+        utils: {
+          priority: {
+            critical: "Kritikal",
+            important: "Penting",
+            helpful: "Membantu",
+            unknown: "Keutamaan Tidak Diketahui",
+          },
+          urgency: {
+            immediate: "Serta-merta",
+            high: "Tinggi",
+            moderate: "Sederhana",
+            unknown: "Kesegeraan Tidak Diketahui",
+          },
+          markerType: {
+            prognostic: "Prognostik",
+            predictive: "Prediktif",
+            both: "Kedua-duanya",
+            unknown: "Penanda Tidak Diketahui",
+          },
+          biomarkerTable: {
+            empty: "Tiada penanda molekul dikenal pasti",
+            biomarker: "Biomarker",
+            result: "Keputusan",
+            significance: "Signifikan Klinikal",
+          },
+          timeline: {
+            notAvailable: "Garis masa rawatan tidak tersedia",
+          },
+          treatmentPath: {
+            protocol: "Protokol:",
+            mechanism: "Mekanisme:",
+            evidence: "Tahap Bukti:",
+            contraindications: "Amaran Kontraindikasi",
+          },
+          sideEffectMatrix: {
+            empty: "Tiada maklumat kesan sampingan tersedia",
+            drug: "Ubat",
+            acute: "Akut (Serta-merta)",
+            cumulative: "Kumulatif (Dari Masa ke Masa)",
+            longTerm: "Jangka panjang/Laten",
+          },
+          prehab: {
+            empty: "Tiada cadangan prahabilitasi tersedia",
+            timing: "Masa:",
+          },
+        },
+      },
+      common: {
+        unknown: "tidak diketahui",
+      },
       breadcrumb: "Garis panduan",
       pageTitle: "Analisis garis panduan",
       pageDescription:

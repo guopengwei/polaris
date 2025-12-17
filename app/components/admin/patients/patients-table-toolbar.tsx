@@ -2,6 +2,7 @@ import type { Table } from "@tanstack/react-table";
 import { SearchIcon, XIcon } from "lucide-react";
 import { useId, useRef } from "react";
 import { Input } from "~/components/ui/input";
+import { useTranslations } from "~/lib/i18n/context";
 import type { AdminPatientSummary } from "~/lib/services/admin-patients.server";
 import { cn } from "~/lib/utils";
 
@@ -10,6 +11,7 @@ type PatientsTableToolbarProps = {
 };
 
 export function PatientsTableToolbar({ table }: PatientsTableToolbarProps) {
+  const t = useTranslations().admin.patients.table.search;
   const id = useId();
   const inputRef = useRef<HTMLInputElement>(null);
   const nameColumn = table.getColumn("name");
@@ -27,9 +29,9 @@ export function PatientsTableToolbar({ table }: PatientsTableToolbarProps) {
           )}
           value={filterValue}
           onChange={(event) => nameColumn?.setFilterValue(event.target.value)}
-          placeholder="Search by name or email"
+          placeholder={t.placeholder}
           type="search"
-          aria-label="Search patients"
+          aria-label={t.ariaLabel}
         />
         <div className="pointer-events-none absolute inset-y-0 start-0 flex items-center justify-center ps-2 text-muted-foreground/60 peer-disabled:opacity-50">
           <SearchIcon size={16} aria-hidden="true" />
@@ -38,7 +40,7 @@ export function PatientsTableToolbar({ table }: PatientsTableToolbarProps) {
           <button
             type="button"
             className="absolute inset-y-0 end-0 flex h-full w-9 items-center justify-center rounded-e-lg text-muted-foreground/60 outline-offset-2 transition-colors hover:text-foreground focus:z-10 focus-visible:outline-2 focus-visible:outline-ring/70"
-            aria-label="Clear filter"
+            aria-label={t.clearFilterAriaLabel}
             onClick={() => {
               nameColumn?.setFilterValue("");
               inputRef.current?.focus();
