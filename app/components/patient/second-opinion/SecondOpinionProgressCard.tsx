@@ -222,7 +222,10 @@ export function SecondOpinionProgressCard({
           <Progress
             value={percentage}
             className="h-2"
-            aria-label="Second opinion analysis progress"
+            aria-label={
+              t?.progressAriaLabel ??
+              translations.common.a11y.secondOpinionAnalysisProgress
+            }
             aria-valuenow={percentage}
             aria-valuemin={0}
             aria-valuemax={100}

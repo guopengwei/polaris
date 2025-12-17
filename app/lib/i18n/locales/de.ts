@@ -22,6 +22,7 @@ export const de: TranslationDictionaryOverride = {
       filter: "Filtern",
       export: "Exportieren",
       remove: "Entfernen",
+      clear: "Leeren",
       more: "Mehr",
       close: "Schließen",
       confirm: "Bestätigen",
@@ -29,6 +30,14 @@ export const de: TranslationDictionaryOverride = {
       continue: "Weiter",
       back: "Zurück",
       backToHome: "Zurück zur Startseite",
+      goHome: "Zur Startseite",
+      reloadPage: "Seite neu laden",
+      scrollToTop: "Nach oben scrollen",
+    },
+    a11y: {
+      breadcrumb: "Breadcrumb",
+      analysisProgress: "Analysefortschritt",
+      secondOpinionAnalysisProgress: "Fortschritt der Zweitmeinungsanalyse",
     },
     languageSwitcher: {
       label: "Sprache",
@@ -86,6 +95,7 @@ export const de: TranslationDictionaryOverride = {
       pleaseTryAgain: "Bitte versuche es erneut",
       noResultsFound: "Keine Ergebnisse gefunden",
       invalidRequest: "Ungültige Anfrage",
+      failedToLoadImage: "Bild konnte nicht geladen werden",
     },
     shortcuts: {
       heading: "Tastenkürzel",
@@ -112,11 +122,27 @@ export const de: TranslationDictionaryOverride = {
       },
     },
     pagination: {
+      ariaLabel: "Seitennavigation",
+      pageOfTemplate: "Seite {page} von {total}",
       previous: "Zurück",
       next: "Weiter",
       goToPrevious: "Zur vorherigen Seite",
       goToNext: "Zur nächsten Seite",
       morePages: "Weitere Seiten",
+    },
+    sidebar: {
+      title: "Seitenleiste",
+      mobileDescription: "Zeigt die mobile Seitenleiste an.",
+      toggleLabel: "Seitenleiste umschalten",
+    },
+    workspace: {
+      viewModeLegend: "Ansichtsmodus im Arbeitsbereich",
+    },
+    brand: {
+      polarisIconAlt: "Polaris-Symbol",
+      polarisWordmarkAlt: "Polaris-Wortmarke",
+      google: "Google",
+      github: "GitHub",
     },
     form: {
       name: "Name",
@@ -124,6 +150,10 @@ export const de: TranslationDictionaryOverride = {
       password: "Passwort",
       confirmPassword: "Passwort bestätigen",
       description: "Beschreibung",
+    },
+    search: {
+      quickPlaceholder: "Schnellsuche...",
+      recent: "Zuletzt",
     },
     assistant: {
       breadcrumb: "Assistent",
@@ -147,6 +177,7 @@ export const de: TranslationDictionaryOverride = {
       input: {
         placeholder:
           "Fragen Sie nach Zusammenfassungen, nächsten Schritten oder Hintergründen…",
+        placeholderGeneric: "Was möchten Sie wissen?",
       },
       toasts: {
         sendFailed:
@@ -191,6 +222,21 @@ export const de: TranslationDictionaryOverride = {
         thoughtShort: "Ein paar Sekunden nachgedacht",
         thoughtDuration: "{seconds} Sekunden nachgedacht",
         send: "Nachricht senden",
+        previousBranch: "Vorheriger Zweig",
+        nextBranch: "Nächster Zweig",
+        branchPageTemplate: "{current} von {total}",
+      },
+      attachments: {
+        uploadFiles: "Dateien hochladen",
+        imageLabel: "Bild",
+        fileLabel: "Anhang",
+        altFallback: "Anhang",
+        removeAttachmentAria: "Anhang entfernen",
+        errors: {
+          accept: "Keine Dateien entsprechen den akzeptierten Typen.",
+          maxFileSize: "Alle Dateien überschreiten die maximale Größe.",
+          maxFiles: "Zu viele Dateien. Einige wurden nicht hinzugefügt.",
+        },
       },
     },
   },
@@ -489,6 +535,13 @@ export const de: TranslationDictionaryOverride = {
     notFound404: "404 Nicht gefunden",
     error: "Fehler",
     generic: "Ein Fehler ist aufgetreten",
+    boundary: {
+      title: "Ups! Etwas ist schiefgelaufen",
+      notFoundTitle: "Seite nicht gefunden.",
+      unexpectedDetail:
+        "Ein unerwarteter Fehler ist aufgetreten. Bitte versuchen Sie es erneut.",
+      stackTrace: "Stacktrace",
+    },
   },
   validation: {
     password: {
@@ -534,6 +587,8 @@ export const de: TranslationDictionaryOverride = {
       other: "Sonstiges",
     },
     form: {
+      patient: "Patient",
+      selectPatient: "Patient auswählen",
       taskTitle: "Titel",
       taskTitlePlaceholder: "Was ist zu tun?",
       priority: "Priorität",
@@ -2631,6 +2686,263 @@ export const de: TranslationDictionaryOverride = {
       },
     },
     guidelines: {
+      components: {
+        diagnosis: {
+          summary: {
+            title: "Diagnose-Zusammenfassung",
+          },
+          tnm: {
+            title: "TNM-Staging im Detail",
+            tumor: "T - Tumor",
+            visualImplication: "Visuelle Auswirkung:",
+            nodes: "N - Lymphknoten",
+            prognosticImplication: "Prognostische Bedeutung:",
+            metastasis: "M - Metastasen",
+            clinicalStage: "Klinische Stadiengruppe",
+            notAvailable: "Keine TNM-Staging-Informationen verfügbar",
+            notAvailableDesc:
+              "Staging-Details wurden in Ihren medizinischen Unterlagen nicht gefunden. Bitte besprechen Sie dies mit Ihrem Onkologen, um vollständige Staging-Informationen zu erhalten.",
+          },
+          molecular: {
+            title: "Molekulares & biologisches Profil (der „Fingerabdruck“)",
+            understanding: "Biomarker verstehen:",
+            prognosticLabel: "Prognostische Marker:",
+            prognosticDesc: "Zeigen an, wie aggressiv die Erkrankung ist",
+            predictiveLabel: "Prädiktive Marker:",
+            predictiveDesc: "Zeigen an, welche Medikamente am besten wirken",
+            bothLabel: "Beides:",
+            bothDesc:
+              "Marker mit sowohl prognostischem als auch prädiktivem Wert",
+          },
+          gaps: {
+            title: "Kritische Datenlücken (Handlungsbedarf)",
+            nextSteps: "Nächste Schritte:",
+            requestTests:
+              "Bitten Sie Ihren Onkologen umgehend um diese Tests. Diese Tests sind gemäß NCCN-Leitlinien für eine optimale Therapieplanung erforderlich.",
+          },
+        },
+        doctorQuestions: {
+          title: "Leitfaden für das Arztgespräch",
+          howToUse: {
+            title: "So nutzen Sie diesen Leitfaden:",
+            description:
+              "Diese Fragen sind auf Ihre medizinische Situation zugeschnitten und sollen Ihnen helfen, ein produktives Gespräch mit Ihrem Onkologen zu führen. Sie können sie gern in Ihre Notizen kopieren oder diese Seite ausdrucken und zum Termin mitnehmen.",
+          },
+          copyAll: "Alle Fragen kopieren",
+          critical: {
+            title: "Kritische Fragen",
+            description:
+              "Diese Fragen betreffen dringende oder entscheidende Aspekte Ihrer Versorgung und sollten so bald wie möglich besprochen werden.",
+          },
+          important: {
+            title: "Wichtige Fragen",
+            description:
+              "Diese Fragen helfen, wichtige Therapieentscheidungen zu klären und Ihren Versorgungsplan zu optimieren.",
+          },
+          helpful: {
+            title: "Hilfreiche Fragen",
+            description:
+              "Diese Fragen können zusätzliche Einblicke liefern und helfen, Ihre Erkrankung und Behandlung besser zu verstehen.",
+          },
+          noQuestions:
+            "Keine spezifischen Fragen identifiziert. Bitte besprechen Sie Ihren Behandlungsplan und alle Anliegen mit Ihrem Onkologen.",
+          whyMatters: "Warum das wichtig ist:",
+          copied: "Kopiert!",
+          copy: "Kopieren",
+          toasts: {
+            questionCopied: "Frage in die Zwischenablage kopiert",
+            allCopied: "Alle Fragen in die Zwischenablage kopiert",
+          },
+        },
+        executiveSummary: {
+          assessment: {
+            compliant: "Konform",
+            partiallyCompliant: "Teilweise konform",
+            needsOptimization: "Optimierungsbedarf",
+            criticalGaps: "Kritische Lücken",
+          },
+          overallAssessment: {
+            title: "Gesamtbewertung",
+            statusLabel: "NCCN-Konformitätsstatus:",
+            scoreLabel: "Konformitäts-Score:",
+            scoreVisualization: "Score-Visualisierung:",
+          },
+          summary: {
+            title: "Executive Summary",
+          },
+          insights: {
+            title: "Was dieser Bericht enthält",
+            diagnosis: {
+              title: "Präzisionsdiagnose",
+              description:
+                "TNM-Staging, molekulares Profil und identifizierte Datenlücken",
+            },
+            treatment: {
+              title: "Therapiestrategie",
+              description:
+                "Evidenzbasierte Therapieoptionen, Zeitplan und klinische Studien",
+            },
+            toxicity: {
+              title: "Toxizitätsmanagement",
+              description:
+                "Nebenwirkungsprofile und Vorbereitungsschritte vor Therapiebeginn",
+            },
+            holistic: {
+              title: "Ganzheitliche Versorgung",
+              description:
+                "Ernährungsstrategien, Supplement-Interaktionen und Familienaspekte",
+            },
+            questions: {
+              title: "Arztfragen",
+              description:
+                "Priorisierte Fragen, zugeschnitten auf Ihre spezifische Situation",
+            },
+            trials: {
+              title: "Klinische Studien",
+              keyword: "Studien-Matching-Schlüsselwort",
+              keywordSingular: "Studien-Matching-Schlüsselwort",
+              keywordPlural: "Studien-Matching-Schlüsselwörter",
+              identified: "identifiziert",
+            },
+          },
+          disclaimer: {
+            title: "📋 Dieser Bericht soll Sie stärken",
+            description:
+              "Diese umfassende Analyse soll Ihnen helfen, Ihre Diagnose und Therapieoptionen im Detail zu verstehen. Sie ersetzt keine professionelle medizinische Beratung. Besprechen Sie die Inhalte dieses Berichts immer mit Ihrem Onkologie-Team, bevor Sie Therapieentscheidungen treffen.",
+          },
+        },
+        holistic: {
+          patterns: {
+            likelyFamilial: "Wahrscheinlich familiär (erblich)",
+            possiblyFamilial: "Möglicherweise familiär",
+            likelySporadic: "Wahrscheinlich sporadisch (nicht erblich)",
+          },
+          nutritional: {
+            title: "Ernährungspräzision",
+            dietaryApproach: "Ernährungsstrategie:",
+            specificRecommendations: "Konkrete Empfehlungen:",
+            supplementInteractions: "Supplement-Interaktionen:",
+            important: "Wichtig:",
+            supplementWarning:
+              "Einige Supplemente können Ihre Behandlung beeinträchtigen. Besprechen Sie diese Liste mit Ihrem Onkologen, bevor Sie Supplemente, Kräuter oder Vitamine einnehmen.",
+            notAvailable:
+              "Informationen zur Ernährungsstrategie nicht verfügbar",
+            table: {
+              supplement: "Supplement",
+              interaction: "Interaktion",
+              recommendation: "Empfehlung",
+            },
+          },
+          psychosocial: {
+            title: "Psychosoziale & familiäre Aspekte",
+            heritableRisk: "Analyse des erblichen Risikos:",
+            geneticCounseling: "Genetische Beratung empfohlen:",
+            geneticCounselingDesc:
+              "Basierend auf der Analyse könnten Sie von genetischer Beratung und Testung profitieren. Das kann helfen, erbliche Krebssyndrome (wie Lynch-Syndrom oder BRCA-Mutationen) zu erkennen, die Therapieentscheidungen sowie Screening-Empfehlungen für Familienmitglieder beeinflussen können.",
+            caregiver: "Für Ihr Support-Team / Ihre Betreuungsperson:",
+          },
+        },
+        toxicity: {
+          matrix: {
+            title: "Personalisierte Nebenwirkungsmatrix",
+            understanding: "Nebenwirkungen verstehen:",
+            acuteLabel: "Akut/sofort:",
+            acuteDesc:
+              "Nebenwirkungen, die während oder kurz nach der Behandlung auftreten (z. B. Übelkeit, Infusionsreaktionen)",
+            cumulativeLabel: "Kumulativ:",
+            cumulativeDesc:
+              "Nebenwirkungen, die sich mit wiederholten Dosen im Laufe der Zeit verschlimmern oder ansammeln (z. B. Neuropathie, Müdigkeit, Anämie)",
+            longTermLabel: "Langfristig/latent:",
+            longTermDesc:
+              "Nebenwirkungen, die Monate oder Jahre nach der Behandlung auftreten können (z. B. Kardiotoxizität, sekundäre Malignome)",
+            importantNote: "Wichtiger Hinweis:",
+            importantNoteDesc:
+              "Diese Nebenwirkungen sind den spezifischen Medikamenten Ihres vorgeschlagenen Behandlungsplans zugeordnet. Nicht alle Patienten erleben alle Nebenwirkungen. Ihr medizinisches Team wird Sie engmaschig überwachen und unterstützende Maßnahmen anbieten, um auftretende Nebenwirkungen zu behandeln.",
+          },
+          prehab: {
+            title: "Prähabilitationsplan",
+            preparing: "Vorbereitung auf die Behandlung:",
+            preparingDesc:
+              "Diese Maßnahmen sollten vor Beginn der Behandlung erfolgen, um Risiken zu minimieren und Ihren Körper optimal auf die Therapie vorzubereiten. Besprechen Sie jeden Punkt mit Ihrem Behandlungsteam.",
+            notAvailable:
+              "Derzeit keine spezifischen Prähabilitationsempfehlungen identifiziert.",
+          },
+        },
+        treatmentStrategy: {
+          decisionTree: {
+            title: "Therapie-Entscheidungsbaum",
+            understanding: "Therapiepfade verstehen:",
+            understandingDesc:
+              "Die NCCN-Leitlinien bieten mehrere Behandlungsansätze. Jeder Pfad unten stellt eine gültige Therapiestrategie mit unterschiedlichen Überlegungen dar. Besprechen Sie mit Ihrem Onkologen, welcher Pfad für Ihre Situation am besten ist.",
+            notAvailable:
+              "Therapie-Entscheidungsbaum nicht verfügbar. Bitte besprechen Sie Behandlungsoptionen mit Ihrem Onkologen.",
+          },
+          timeline: {
+            title: "Behandlungszeitplan",
+            phases: "Behandlungsphasen:",
+            phasesDesc:
+              "Diese Zeitleiste zeigt die erwartete Abfolge der Versorgung und die geschätzte Dauer jeder Phase. Tatsächliche Zeitpläne können je nach Ansprechen und Nebenwirkungen variieren.",
+            notAvailable: "Behandlungszeitplan nicht verfügbar",
+          },
+          trials: {
+            title: "Abgleich klinischer Studien",
+            howToFind: "So finden Sie relevante Studien:",
+            howToFindDescPrefix: "Verwenden Sie diese Suchbegriffe für ",
+            howToFindDescSuffix:
+              "oder fragen Sie Ihren Onkologen nach Studien, die zu Ihren spezifischen Mutationen passen.",
+            keywords: "Suchbegriffe:",
+          },
+        },
+        utils: {
+          priority: {
+            critical: "Kritisch",
+            important: "Wichtig",
+            helpful: "Hilfreich",
+            unknown: "Unbekannte Priorität",
+          },
+          urgency: {
+            immediate: "Sofort",
+            high: "Hoch",
+            moderate: "Moderat",
+            unknown: "Unbekannte Dringlichkeit",
+          },
+          markerType: {
+            prognostic: "Prognostisch",
+            predictive: "Prädiktiv",
+            both: "Beides",
+            unknown: "Unbekannter Marker",
+          },
+          biomarkerTable: {
+            empty: "Keine molekularen Marker identifiziert",
+            biomarker: "Biomarker",
+            result: "Ergebnis",
+            significance: "Klinische Bedeutung",
+          },
+          timeline: {
+            notAvailable: "Behandlungszeitplan nicht verfügbar",
+          },
+          treatmentPath: {
+            protocol: "Protokoll:",
+            mechanism: "Mechanismus:",
+            evidence: "Evidenzgrad:",
+            contraindications: "Warnungen zu Kontraindikationen",
+          },
+          sideEffectMatrix: {
+            empty: "Keine Nebenwirkungsinformationen verfügbar",
+            drug: "Wirkstoff",
+            acute: "Akut (sofort)",
+            cumulative: "Kumulativ (im Verlauf)",
+            longTerm: "Langfristig/latent",
+          },
+          prehab: {
+            empty: "Keine Prähabilitationsempfehlungen verfügbar",
+            timing: "Zeitpunkt:",
+          },
+        },
+      },
+      common: {
+        unknown: "unbekannt",
+      },
       breadcrumb: "Leitlinien",
       pageTitle: "Leitlinien-Check",
       pageDescription:

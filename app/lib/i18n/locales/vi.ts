@@ -2611,6 +2611,260 @@ export const vi: TranslationDictionaryOverride = {
       },
     },
     guidelines: {
+      components: {
+        diagnosis: {
+          summary: {
+            title: "Tóm tắt chẩn đoán",
+          },
+          tnm: {
+            title: "Phân tích sâu giai đoạn TNM",
+            tumor: "T - Khối u",
+            visualImplication: "Ý nghĩa trực quan:",
+            nodes: "N - Hạch bạch huyết",
+            prognosticImplication: "Ý nghĩa tiên lượng:",
+            metastasis: "M - Di căn",
+            clinicalStage: "Nhóm giai đoạn lâm sàng",
+            notAvailable: "Không có thông tin giai đoạn TNM",
+            notAvailableDesc:
+              "Không tìm thấy chi tiết giai đoạn trong hồ sơ y tế của bạn. Vui lòng trao đổi với bác sĩ ung bướu để có đầy đủ thông tin về giai đoạn bệnh.",
+          },
+          molecular: {
+            title: 'Hồ sơ phân tử & sinh học ("Dấu vân tay")',
+            understanding: "Hiểu về biomarker:",
+            prognosticLabel: "Dấu ấn tiên lượng:",
+            prognosticDesc: "Cho biết mức độ ác tính của bệnh",
+            predictiveLabel: "Dấu ấn dự đoán:",
+            predictiveDesc: "Cho biết thuốc nào sẽ hiệu quả nhất",
+            bothLabel: "Cả hai:",
+            bothDesc: "Dấu ấn có giá trị vừa tiên lượng vừa dự đoán",
+          },
+          gaps: {
+            title: "Khoảng trống dữ liệu quan trọng (Cần hành động)",
+            nextSteps: "Bước tiếp theo:",
+            requestTests:
+              "Hãy yêu cầu các xét nghiệm này ngay với bác sĩ ung bướu. Đây là những xét nghiệm được khuyến nghị trong hướng dẫn NCCN để lập kế hoạch điều trị tối ưu.",
+          },
+        },
+        doctorQuestions: {
+          title: "Hướng dẫn trao đổi với bác sĩ",
+          howToUse: {
+            title: "Cách sử dụng hướng dẫn này:",
+            description:
+              "Những câu hỏi này được cá nhân hóa theo tình huống y tế của bạn và nhằm giúp cuộc trao đổi với bác sĩ ung bướu hiệu quả hơn. Bạn có thể sao chép vào ghi chú hoặc in trang này để mang theo khi đi khám.",
+          },
+          copyAll: "Sao chép tất cả câu hỏi",
+          critical: {
+            title: "Câu hỏi then chốt",
+            description:
+              "Những câu hỏi này liên quan đến các vấn đề cấp bách hoặc rất quan trọng trong chăm sóc và nên được thảo luận sớm nhất có thể.",
+          },
+          important: {
+            title: "Câu hỏi quan trọng",
+            description:
+              "Những câu hỏi này giúp làm rõ các quyết định điều trị quan trọng và tối ưu hóa kế hoạch chăm sóc.",
+          },
+          helpful: {
+            title: "Câu hỏi hữu ích",
+            description:
+              "Những câu hỏi này có thể cung cấp thêm góc nhìn và giúp bạn hiểu rõ hơn về bệnh và điều trị.",
+          },
+          noQuestions:
+            "Không xác định được câu hỏi cụ thể. Vui lòng thảo luận kế hoạch điều trị và mọi lo lắng với bác sĩ ung bướu.",
+          whyMatters: "Vì sao quan trọng:",
+          copied: "Đã sao chép!",
+          copy: "Sao chép",
+          toasts: {
+            questionCopied: "Đã sao chép câu hỏi vào bộ nhớ tạm",
+            allCopied: "Đã sao chép tất cả câu hỏi vào bộ nhớ tạm",
+          },
+        },
+        executiveSummary: {
+          assessment: {
+            compliant: "Tuân thủ",
+            partiallyCompliant: "Tuân thủ một phần",
+            needsOptimization: "Cần tối ưu",
+            criticalGaps: "Khoảng trống nghiêm trọng",
+          },
+          overallAssessment: {
+            title: "Đánh giá tổng quan",
+            statusLabel: "Tình trạng tuân thủ NCCN:",
+            scoreLabel: "Điểm tuân thủ:",
+            scoreVisualization: "Hiển thị điểm:",
+          },
+          summary: {
+            title: "Tóm tắt điều hành",
+          },
+          insights: {
+            title: "Nội dung báo cáo",
+            diagnosis: {
+              title: "Chẩn đoán chính xác",
+              description:
+                "Giai đoạn TNM, hồ sơ phân tử và các khoảng trống dữ liệu",
+            },
+            treatment: {
+              title: "Chiến lược điều trị",
+              description:
+                "Lựa chọn dựa trên bằng chứng, lộ trình và thử nghiệm lâm sàng",
+            },
+            toxicity: {
+              title: "Quản lý độc tính",
+              description:
+                "Hồ sơ tác dụng phụ và các bước chuẩn bị trước điều trị",
+            },
+            holistic: {
+              title: "Chăm sóc toàn diện",
+              description:
+                "Chiến lược dinh dưỡng, tương tác thực phẩm bổ sung và yếu tố gia đình",
+            },
+            questions: {
+              title: "Câu hỏi cho bác sĩ",
+              description: "Các câu hỏi được ưu tiên theo tình huống của bạn",
+            },
+            trials: {
+              title: "Thử nghiệm lâm sàng",
+              keyword: "từ khóa khớp thử nghiệm lâm sàng",
+              keywordSingular: "từ khóa khớp thử nghiệm lâm sàng",
+              keywordPlural: "từ khóa khớp thử nghiệm lâm sàng",
+              identified: "được xác định",
+            },
+          },
+          disclaimer: {
+            title: "📋 Báo cáo này nhằm giúp bạn chủ động hơn",
+            description:
+              "Phân tích toàn diện này nhằm giúp bạn hiểu sâu về chẩn đoán và lựa chọn điều trị. Đây không phải là sự thay thế cho tư vấn y khoa chuyên nghiệp. Hãy luôn trao đổi nội dung báo cáo này với đội ngũ ung bướu trước khi đưa ra quyết định điều trị.",
+          },
+        },
+        holistic: {
+          patterns: {
+            likelyFamilial: "Có khả năng gia đình (di truyền)",
+            possiblyFamilial: "Có thể liên quan gia đình",
+            likelySporadic: "Có khả năng lẻ tẻ (không di truyền)",
+          },
+          nutritional: {
+            title: "Dinh dưỡng chính xác",
+            dietaryApproach: "Chiến lược ăn uống:",
+            specificRecommendations: "Khuyến nghị cụ thể:",
+            supplementInteractions: "Tương tác thực phẩm bổ sung:",
+            important: "Quan trọng:",
+            supplementWarning:
+              "Một số thực phẩm bổ sung có thể ảnh hưởng đến điều trị. Hãy xem danh sách này với bác sĩ ung bướu trước khi dùng bất kỳ thực phẩm bổ sung, thảo dược hoặc vitamin nào.",
+            notAvailable: "Không có thông tin về chiến lược dinh dưỡng",
+            table: {
+              supplement: "Thực phẩm bổ sung",
+              interaction: "Tương tác",
+              recommendation: "Khuyến nghị",
+            },
+          },
+          psychosocial: {
+            title: "Yếu tố tâm lý-xã hội & gia đình",
+            heritableRisk: "Phân tích nguy cơ di truyền:",
+            geneticCounseling: "Khuyến nghị tư vấn di truyền:",
+            geneticCounselingDesc:
+              "Dựa trên phân tích, bạn có thể hưởng lợi từ tư vấn và xét nghiệm di truyền. Điều này giúp xác định các hội chứng ung thư di truyền (như Lynch hoặc đột biến BRCA) có thể ảnh hưởng đến quyết định điều trị và khuyến nghị tầm soát cho người thân.",
+            caregiver: "Dành cho đội hỗ trợ / người chăm sóc:",
+          },
+        },
+        toxicity: {
+          matrix: {
+            title: "Ma trận tác dụng phụ cá nhân hóa",
+            understanding: "Hiểu về tác dụng phụ:",
+            acuteLabel: "Cấp tính/Ngay lập tức:",
+            acuteDesc:
+              "Tác dụng phụ xảy ra trong hoặc ngay sau điều trị (ví dụ: buồn nôn, phản ứng truyền dịch)",
+            cumulativeLabel: "Tích lũy:",
+            cumulativeDesc:
+              "Tác dụng phụ nặng dần hoặc tích lũy theo thời gian khi dùng lặp lại (ví dụ: bệnh lý thần kinh, mệt mỏi, thiếu máu)",
+            longTermLabel: "Dài hạn/Tiềm ẩn:",
+            longTermDesc:
+              "Tác dụng phụ có thể xuất hiện sau nhiều tháng hoặc nhiều năm (ví dụ: độc tính tim, ung thư thứ phát)",
+            importantNote: "Lưu ý quan trọng:",
+            importantNoteDesc:
+              "Các tác dụng phụ này được gắn với các thuốc cụ thể trong kế hoạch điều trị đề xuất. Không phải ai cũng gặp tất cả tác dụng phụ. Đội ngũ y tế sẽ theo dõi sát và cung cấp chăm sóc hỗ trợ để xử trí các tác dụng phụ xảy ra.",
+          },
+          prehab: {
+            title: "Kế hoạch chuẩn bị trước điều trị",
+            preparing: "Chuẩn bị cho điều trị:",
+            preparingDesc:
+              "Những việc này nên thực hiện trước khi bắt đầu điều trị để giảm rủi ro và tối ưu sự sẵn sàng của cơ thể. Hãy trao đổi từng mục với đội ngũ chăm sóc.",
+            notAvailable:
+              "Hiện chưa xác định được khuyến nghị chuẩn bị trước điều trị cụ thể.",
+          },
+        },
+        treatmentStrategy: {
+          decisionTree: {
+            title: "Cây quyết định điều trị",
+            understanding: "Hiểu các hướng điều trị:",
+            understandingDesc:
+              "Hướng dẫn NCCN đưa ra nhiều cách tiếp cận điều trị. Mỗi nhánh bên dưới đại diện cho một chiến lược hợp lệ với các cân nhắc khác nhau. Hãy trao đổi với bác sĩ ung bướu về nhánh phù hợp nhất với tình huống của bạn.",
+            notAvailable:
+              "Không có cây quyết định điều trị. Vui lòng trao đổi lựa chọn điều trị với bác sĩ ung bướu.",
+          },
+          timeline: {
+            title: "Lộ trình điều trị",
+            phases: "Các giai đoạn điều trị:",
+            phasesDesc:
+              "Lộ trình này cho thấy trình tự chăm sóc dự kiến và thời lượng ước tính cho từng giai đoạn. Thời gian thực tế có thể thay đổi tùy đáp ứng điều trị và tác dụng phụ.",
+            notAvailable: "Không có lộ trình điều trị",
+          },
+          trials: {
+            title: "Khớp thử nghiệm lâm sàng",
+            howToFind: "Cách tìm thử nghiệm phù hợp:",
+            howToFindDescPrefix: "Dùng các từ khóa này để tìm trên ",
+            howToFindDescSuffix:
+              "hoặc hỏi bác sĩ ung bướu về các thử nghiệm phù hợp với đột biến cụ thể của bạn.",
+            keywords: "Từ khóa tìm kiếm:",
+          },
+        },
+        utils: {
+          priority: {
+            critical: "Then chốt",
+            important: "Quan trọng",
+            helpful: "Hữu ích",
+            unknown: "Ưu tiên không rõ",
+          },
+          urgency: {
+            immediate: "Ngay lập tức",
+            high: "Cao",
+            moderate: "Trung bình",
+            unknown: "Mức độ khẩn cấp không rõ",
+          },
+          markerType: {
+            prognostic: "Tiên lượng",
+            predictive: "Dự đoán",
+            both: "Cả hai",
+            unknown: "Dấu ấn không rõ",
+          },
+          biomarkerTable: {
+            empty: "Không xác định được dấu ấn phân tử",
+            biomarker: "Biomarker",
+            result: "Kết quả",
+            significance: "Ý nghĩa lâm sàng",
+          },
+          timeline: {
+            notAvailable: "Không có lộ trình điều trị",
+          },
+          treatmentPath: {
+            protocol: "Phác đồ:",
+            mechanism: "Cơ chế:",
+            evidence: "Mức độ bằng chứng:",
+            contraindications: "Cảnh báo chống chỉ định",
+          },
+          sideEffectMatrix: {
+            empty: "Không có thông tin tác dụng phụ",
+            drug: "Thuốc",
+            acute: "Cấp tính (ngay)",
+            cumulative: "Tích lũy (theo thời gian)",
+            longTerm: "Dài hạn/Tiềm ẩn",
+          },
+          prehab: {
+            empty: "Không có khuyến nghị chuẩn bị trước điều trị",
+            timing: "Thời điểm:",
+          },
+        },
+      },
+      common: {
+        unknown: "không rõ",
+      },
       breadcrumb: "Phác đồ điều trị",
       pageTitle: "Phân tích phác đồ chuẩn",
       pageDescription:

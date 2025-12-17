@@ -9,11 +9,12 @@ import { useTranslations } from "~/lib/i18n/context";
 import { cn } from "~/lib/utils";
 
 function Pagination({ className, ...props }: React.ComponentProps<"nav">) {
+  const { common } = useTranslations();
   return (
     <nav
       // biome-ignore lint/a11y/noRedundantRoles: false positive
       role="navigation"
-      aria-label="pagination"
+      aria-label={common.pagination.ariaLabel}
       data-slot="pagination"
       className={cn("mx-auto flex w-full justify-center", className)}
       {...props}

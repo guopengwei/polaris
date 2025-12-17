@@ -2590,6 +2590,257 @@ export const ja: TranslationDictionaryOverride = {
       },
     },
     guidelines: {
+      components: {
+        diagnosis: {
+          summary: {
+            title: "診断サマリー",
+          },
+          tnm: {
+            title: "TNM病期の詳細",
+            tumor: "T - 腫瘍",
+            visualImplication: "視覚的な意味:",
+            nodes: "N - リンパ節",
+            prognosticImplication: "予後への影響:",
+            metastasis: "M - 遠隔転移",
+            clinicalStage: "臨床病期グループ",
+            notAvailable: "TNM病期の情報がありません",
+            notAvailableDesc:
+              "病期の詳細が医療記録に見つかりませんでした。完全な病期情報を得るために、主治医（腫瘍内科医）にご相談ください。",
+          },
+          molecular: {
+            title: "分子・生物学的プロファイル（「指紋」）",
+            understanding: "バイオマーカーの見方:",
+            prognosticLabel: "予後マーカー:",
+            prognosticDesc: "病気の進行の激しさを示します",
+            predictiveLabel: "予測マーカー:",
+            predictiveDesc: "どの薬が効きやすいかを示します",
+            bothLabel: "両方:",
+            bothDesc: "予後と予測の両方の価値を持つマーカー",
+          },
+          gaps: {
+            title: "重要なデータ不足（要対応）",
+            nextSteps: "次のステップ:",
+            requestTests:
+              "これらの検査を至急、主治医（腫瘍内科医）に依頼してください。最適な治療計画のため、NCCNガイドラインで求められている検査です。",
+          },
+        },
+        doctorQuestions: {
+          title: "医師との相談ガイド",
+          howToUse: {
+            title: "このガイドの使い方:",
+            description:
+              "これらの質問はあなたの状況に合わせて作成されており、主治医（腫瘍内科医）との会話を有意義にするためのものです。メモにコピーしたり、このページを印刷して受診時に持参してください。",
+          },
+          copyAll: "質問をすべてコピー",
+          critical: {
+            title: "最重要の質問",
+            description:
+              "早急に確認すべき、または非常に重要なケアのポイントに関する質問です。",
+          },
+          important: {
+            title: "重要な質問",
+            description:
+              "重要な治療判断を明確にし、ケアプランを最適化するのに役立つ質問です。",
+          },
+          helpful: {
+            title: "参考になる質問",
+            description:
+              "追加の理解を深め、状態や治療をよりよく把握するのに役立つ質問です。",
+          },
+          noQuestions:
+            "特定の質問は見つかりませんでした。治療計画や不安な点は主治医（腫瘍内科医）にご相談ください。",
+          whyMatters: "重要な理由:",
+          copied: "コピーしました！",
+          copy: "コピー",
+          toasts: {
+            questionCopied: "質問をクリップボードにコピーしました",
+            allCopied: "すべての質問をクリップボードにコピーしました",
+          },
+        },
+        executiveSummary: {
+          assessment: {
+            compliant: "適合",
+            partiallyCompliant: "一部適合",
+            needsOptimization: "改善が必要",
+            criticalGaps: "重大な不足",
+          },
+          overallAssessment: {
+            title: "全体評価",
+            statusLabel: "NCCN適合状況:",
+            scoreLabel: "適合スコア:",
+            scoreVisualization: "スコアの表示:",
+          },
+          summary: {
+            title: "エグゼクティブサマリー",
+          },
+          insights: {
+            title: "このレポートの内容",
+            diagnosis: {
+              title: "精密診断",
+              description: "TNM病期、分子プロファイル、特定されたデータ不足",
+            },
+            treatment: {
+              title: "治療戦略",
+              description:
+                "エビデンスに基づく治療選択肢、タイムライン、臨床試験",
+            },
+            toxicity: {
+              title: "毒性（副作用）管理",
+              description: "副作用プロファイルと治療前に行う準備ステップ",
+            },
+            holistic: {
+              title: "ホリスティックケア",
+              description: "栄養戦略、サプリ相互作用、家族に関する考慮事項",
+            },
+            questions: {
+              title: "医師への質問",
+              description: "あなたの状況に合わせて優先順位付けされた質問",
+            },
+            trials: {
+              title: "臨床試験",
+              keyword: "臨床試験マッチング用キーワード",
+              keywordSingular: "臨床試験マッチング用キーワード",
+              keywordPlural: "臨床試験マッチング用キーワード",
+              identified: "特定",
+            },
+          },
+          disclaimer: {
+            title: "📋 このレポートはあなたを支援するためのものです",
+            description:
+              "この包括的な分析は、診断と治療選択肢を深く理解する助けとなることを目的としています。専門的な医療助言の代わりではありません。治療に関する決定を行う前に、必ずこのレポートの内容を医療チームと相談してください。",
+          },
+        },
+        holistic: {
+          patterns: {
+            likelyFamilial: "家族性の可能性が高い（遺伝性）",
+            possiblyFamilial: "家族性の可能性あり",
+            likelySporadic: "散発性の可能性が高い（非遺伝性）",
+          },
+          nutritional: {
+            title: "栄養の最適化",
+            dietaryApproach: "食事戦略:",
+            specificRecommendations: "具体的な推奨:",
+            supplementInteractions: "サプリメントの相互作用:",
+            important: "重要:",
+            supplementWarning:
+              "一部のサプリメントは治療に影響する可能性があります。サプリメント、ハーブ、ビタミンを摂取する前に、この一覧を主治医（腫瘍内科医）と確認してください。",
+            notAvailable: "栄養戦略の情報がありません",
+            table: {
+              supplement: "サプリメント",
+              interaction: "相互作用",
+              recommendation: "推奨",
+            },
+          },
+          psychosocial: {
+            title: "心理社会的・家族の考慮事項",
+            heritableRisk: "遺伝性リスク解析:",
+            geneticCounseling: "遺伝カウンセリング推奨:",
+            geneticCounselingDesc:
+              "分析の結果、遺伝カウンセリングや遺伝学的検査が有用な場合があります。これにより、治療方針や家族のスクリーニング推奨に影響し得る遺伝性がん症候群（リンチ症候群やBRCA変異など）を特定できる可能性があります。",
+            caregiver: "サポートチーム／介護者の方へ:",
+          },
+        },
+        toxicity: {
+          matrix: {
+            title: "個別化された副作用マトリクス",
+            understanding: "副作用の見方:",
+            acuteLabel: "急性/即時:",
+            acuteDesc:
+              "治療中または治療直後に起こる副作用（例：吐き気、点滴反応）",
+            cumulativeLabel: "累積:",
+            cumulativeDesc:
+              "反復投与により時間とともに悪化または蓄積する副作用（例：末梢神経障害、疲労、貧血）",
+            longTermLabel: "長期/潜在:",
+            longTermDesc:
+              "治療後数か月〜数年経ってから現れる可能性のある副作用（例：心毒性、二次がん）",
+            importantNote: "重要な注意:",
+            importantNoteDesc:
+              "これらの副作用は、提案された治療計画の薬剤に紐づけて整理しています。すべての患者がすべての副作用を経験するわけではありません。医療チームが継続的にモニタリングし、必要に応じて支持療法を提供します。",
+          },
+          prehab: {
+            title: "プレハビリテーション計画",
+            preparing: "治療前の準備:",
+            preparingDesc:
+              "治療開始前に行うことで、リスクを減らし、体の準備を整えるための項目です。各項目を医療チームと相談してください。",
+            notAvailable:
+              "現時点で、特定のプレハビリ推奨は見つかりませんでした。",
+          },
+        },
+        treatmentStrategy: {
+          decisionTree: {
+            title: "治療方針の意思決定ツリー",
+            understanding: "治療パスの理解:",
+            understandingDesc:
+              "NCCNガイドラインには複数の治療アプローチがあります。以下の各パスは、異なる考慮点を持つ有効な治療戦略です。どのパスが最適かは主治医（腫瘍内科医）と相談してください。",
+            notAvailable:
+              "治療方針の意思決定ツリーが利用できません。治療選択肢は主治医（腫瘍内科医）にご相談ください。",
+          },
+          timeline: {
+            title: "治療タイムライン",
+            phases: "治療フェーズ:",
+            phasesDesc:
+              "このタイムラインは、想定されるケアの流れと各フェーズの目安期間を示します。実際の期間は治療反応や副作用により変動します。",
+            notAvailable: "治療タイムラインが利用できません",
+          },
+          trials: {
+            title: "臨床試験マッチング",
+            howToFind: "関連する試験の探し方:",
+            howToFindDescPrefix: "これらのキーワードを使って ",
+            howToFindDescSuffix:
+              "を検索するか、あなたの変異に合う試験について主治医（腫瘍内科医）に相談してください。",
+            keywords: "検索キーワード:",
+          },
+        },
+        utils: {
+          priority: {
+            critical: "最重要",
+            important: "重要",
+            helpful: "参考",
+            unknown: "不明な優先度",
+          },
+          urgency: {
+            immediate: "至急",
+            high: "高",
+            moderate: "中",
+            unknown: "不明な緊急度",
+          },
+          markerType: {
+            prognostic: "予後",
+            predictive: "予測",
+            both: "両方",
+            unknown: "不明なマーカー",
+          },
+          biomarkerTable: {
+            empty: "分子マーカーが見つかりません",
+            biomarker: "バイオマーカー",
+            result: "結果",
+            significance: "臨床的意義",
+          },
+          timeline: {
+            notAvailable: "治療タイムラインが利用できません",
+          },
+          treatmentPath: {
+            protocol: "プロトコル:",
+            mechanism: "作用機序:",
+            evidence: "エビデンスレベル:",
+            contraindications: "禁忌に関する警告",
+          },
+          sideEffectMatrix: {
+            empty: "副作用情報がありません",
+            drug: "薬剤",
+            acute: "急性（即時）",
+            cumulative: "累積（時間経過）",
+            longTerm: "長期/潜在",
+          },
+          prehab: {
+            empty: "プレハビリ推奨がありません",
+            timing: "タイミング:",
+          },
+        },
+      },
+      common: {
+        unknown: "不明",
+      },
       breadcrumb: "ガイドライン",
       pageTitle: "ガイドライン分析",
       pageDescription:

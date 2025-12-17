@@ -1,3 +1,4 @@
+import { useTranslations } from "~/lib/i18n/context";
 import { cn } from "~/lib/utils";
 
 export type WorkspaceViewMode = {
@@ -19,6 +20,7 @@ export function WorkspaceViewToggle({
   modes,
   className,
 }: WorkspaceViewToggleProps) {
+  const { common } = useTranslations();
   return (
     <fieldset
       className={cn(
@@ -26,7 +28,7 @@ export function WorkspaceViewToggle({
         className,
       )}
     >
-      <legend className="sr-only">Workspace view mode</legend>
+      <legend className="sr-only">{common.workspace.viewModeLegend}</legend>
       {modes.map((mode) => {
         const isActive = value === mode.id;
         return (

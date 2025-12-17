@@ -14,27 +14,30 @@ import {
 } from "~/components/ui/alert-dialog";
 import { Badge } from "~/components/ui/badge";
 import { Button, buttonVariants } from "~/components/ui/button";
+import type { TranslationDictionary } from "~/lib/i18n/dictionaries";
 import type { AdminPatientSummary } from "~/lib/services/admin-patients.server";
 import { cn } from "~/lib/utils";
 
 type ColumnOptions = {
   onDelete: (patient: AdminPatientSummary) => void;
+  t: TranslationDictionary["admin"]["patients"]["table"];
 };
 
-function formatDate(value: Date) {
+function formatDate(value: Date, fallback: string) {
   try {
     return formatDistanceToNowStrict(value, { addSuffix: true });
   } catch {
-    return "—";
+    return fallback;
   }
 }
 
 export function getPatientColumns({
   onDelete,
+  t,
 }: ColumnOptions): ColumnDef<AdminPatientSummary>[] {
   return [
     {
-      header: "Patient",
+      header: t.columns.patient,
       accessorKey: "name",
       size: 280,
       cell: ({ row }) => (
@@ -45,24 +48,27 @@ export function getPatientColumns({
           </div>
           {row.original.profile.preferredName ? (
             <div className="text-muted-foreground text-xs">
-              Preferred: {row.original.profile.preferredName}
+              {t.columns.preferredTemplate.replace(
+                "{name}",
+                row.original.profile.preferredName,
+              )}
             </div>
           ) : null}
         </div>
       ),
     },
     {
-      header: "Diagnosis",
+      header: t.columns.diagnosis,
       accessorKey: "profile.primaryDiagnosis",
       size: 180,
       cell: ({ row }) => (
         <span className="text-sm">
-          {row.original.profile.primaryDiagnosis ?? "—"}
+          {row.original.profile.primaryDiagnosis ?? t.notAvailable}
         </span>
       ),
     },
     {
-      header: "Support team",
+      header: t.columns.supportTeam,
       accessorKey: "supportTeam",
       size: 200,
       cell: ({ row }) => {
@@ -73,25 +79,28 @@ export function getPatientColumns({
               variant="outline"
               className="border-emerald-200 text-emerald-700"
             >
-              Active: {active}
+              {t.supportTeam.activeTemplate.replace("{count}", String(active))}
             </Badge>
             <Badge
               variant="outline"
               className="border-amber-200 text-amber-700"
             >
-              Pending: {pending}
+              {t.supportTeam.pendingTemplate.replace(
+                "{count}",
+                String(pending),
+              )}
             </Badge>
           </div>
         );
       },
     },
     {
-      header: "Created",
+      header: t.columns.createdAt,
       accessorKey: "createdAt",
       size: 160,
       cell: ({ row }) => (
         <div className="text-muted-foreground text-sm">
-          {formatDate(row.original.createdAt)}
+          {formatDate(row.original.createdAt, t.notAvailable)}
         </div>
       ),
     },
@@ -102,7 +111,9 @@ export function getPatientColumns({
       cell: ({ row }) => (
         <div className="flex justify-end gap-2">
           <Button variant="outline" size="sm" asChild>
-            <Link to={`/admin/patients/${row.original.id}`}>Open</Link>
+            <Link to={`/admin/patients/${row.original.id}`}>
+              {t.actions.open}
+            </Link>
           </Button>
           <AlertDialog>
             <AlertDialogTrigger
@@ -111,23 +122,22 @@ export function getPatientColumns({
                 "text-destructive hover:text-destructive",
               )}
             >
-              Remove
+              {t.actions.remove}
             </AlertDialogTrigger>
             <AlertDialogContent>
               <AlertDialogHeader>
-                <AlertDialogTitle>Delete patient record?</AlertDialogTitle>
+                <AlertDialogTitle>{t.deleteDialog.title}</AlertDialogTitle>
                 <AlertDialogDescription>
-                  This removes the patient, their documents, and support
-                  connections. This action cannot be undone.
+                  {t.deleteDialog.description}
                 </AlertDialogDescription>
               </AlertDialogHeader>
               <AlertDialogFooter>
-                <AlertDialogCancel>Cancel</AlertDialogCancel>
+                <AlertDialogCancel>{t.deleteDialog.cancel}</AlertDialogCancel>
                 <AlertDialogAction
                   className={cn(buttonVariants({ variant: "destructive" }))}
                   onClick={() => onDelete(row.original)}
                 >
-                  Delete
+                  {t.deleteDialog.confirm}
                 </AlertDialogAction>
               </AlertDialogFooter>
             </AlertDialogContent>

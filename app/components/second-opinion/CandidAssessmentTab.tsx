@@ -1,6 +1,7 @@
 import type { SecondOpinionPayload } from "@workers/second-opinion/types";
 import { HeartPulseIcon } from "lucide-react";
 import { Streamdown } from "streamdown";
+import { useTranslations } from "~/lib/i18n/context";
 import { InfoCallout, SectionCard } from "./utils";
 
 export function CandidAssessmentTab({
@@ -8,22 +9,18 @@ export function CandidAssessmentTab({
 }: {
   report: SecondOpinionPayload;
 }) {
+  const translations = useTranslations();
+  const t = translations.dashboard.secondOpinionPage.report.candidAssessment;
+  const tabs = translations.dashboard.secondOpinionPage.tabs;
   return (
     <div className="w-full min-w-0 space-y-6 py-4">
       <SectionCard
-        title="Candid Assessment"
+        title={t.title}
         icon={<HeartPulseIcon className="size-5 text-rose-600" />}
       >
         <InfoCallout>
-          <p className="break-words font-semibold">
-            What This Section Provides:
-          </p>
-          <p className="mt-1 break-words">
-            This is a direct, honest assessment of your situation as if you were
-            a family member of the oncologist providing this second opinion. It
-            synthesizes all findings into practical, straightforward guidance
-            about strengths in your current approach and areas of concern.
-          </p>
+          <p className="break-words font-semibold">{t.calloutTitle}</p>
+          <p className="mt-1 break-words">{t.calloutDescription}</p>
         </InfoCallout>
 
         <div className="rounded-lg border-rose-500 border-l-4 bg-rose-50 p-6 dark:bg-rose-950">
@@ -35,50 +32,51 @@ export function CandidAssessmentTab({
 
       {/* Summary of Report Sections */}
       <SectionCard
-        title="Quick Reference: Where to Focus"
+        title={t.quickReference.title}
         icon={<HeartPulseIcon className="size-5 text-blue-600" />}
       >
         <div className="space-y-4 text-sm">
           <div>
             <p className="mb-2 break-words font-semibold">
-              If you only have time to review one section:
+              {t.quickReference.items.onlyOne.title}
             </p>
             <p className="break-words text-muted-foreground">
-              Start with the <strong>Critical Issues tab</strong> to identify
-              any red flags or gaps that need immediate attention.
+              {t.quickReference.items.onlyOne.prefix}{" "}
+              <strong>{tabs.critical}</strong>{" "}
+              {t.quickReference.items.onlyOne.suffix}
             </p>
           </div>
 
           <div>
             <p className="mb-2 break-words font-semibold">
-              If you're preparing for a doctor visit:
+              {t.quickReference.items.doctorVisit.title}
             </p>
             <p className="break-words text-muted-foreground">
-              Focus on the <strong>Action Plan tab</strong>, which contains
-              prioritized questions and a copy-to-clipboard feature for easy
-              preparation.
+              {t.quickReference.items.doctorVisit.prefix}{" "}
+              <strong>{tabs.actions}</strong>{" "}
+              {t.quickReference.items.doctorVisit.suffix}
             </p>
           </div>
 
           <div>
             <p className="mb-2 break-words font-semibold">
-              If you want to explore treatment options:
+              {t.quickReference.items.treatmentOptions.title}
             </p>
             <p className="break-words text-muted-foreground">
-              Review the <strong>Treatment Options tab</strong> for
-              evidence-based alternatives, clinical trials, and emerging
-              therapies relevant to your case.
+              {t.quickReference.items.treatmentOptions.prefix}{" "}
+              <strong>{tabs.treatment}</strong>{" "}
+              {t.quickReference.items.treatmentOptions.suffix}
             </p>
           </div>
 
           <div>
             <p className="mb-2 break-words font-semibold">
-              If you have concerns about the diagnosis:
+              {t.quickReference.items.diagnosisConcerns.title}
             </p>
             <p className="break-words text-muted-foreground">
-              Check the <strong>Diagnosis Review tab</strong> for assessment of
-              diagnostic certainty, differential diagnoses, and recommended
-              additional tests.
+              {t.quickReference.items.diagnosisConcerns.prefix}{" "}
+              <strong>{tabs.diagnosis}</strong>{" "}
+              {t.quickReference.items.diagnosisConcerns.suffix}
             </p>
           </div>
         </div>
@@ -86,45 +84,27 @@ export function CandidAssessmentTab({
 
       {/* Important Disclaimer */}
       <SectionCard
-        title="Important Reminders"
+        title={t.reminders.title}
         icon={<HeartPulseIcon className="size-5 text-amber-600" />}
       >
         <div className="space-y-3 text-sm">
           <div className="rounded-lg border-amber-500 border-l-4 bg-amber-50 p-4 dark:bg-amber-950">
             <p className="break-words font-semibold text-amber-900 dark:text-amber-100">
-              This is a second opinion, not a replacement for your care team
+              {t.reminders.disclaimerTitle}
             </p>
             <p className="mt-2 break-words text-amber-800 dark:text-amber-200">
-              This analysis is based on available documentation and standard
-              clinical guidelines. Your oncologist has additional context about
-              your case (performance status, comorbidities, personal
-              preferences, logistical factors) that influences treatment
-              decisions. Use this report as a tool for discussion, not as
-              definitive medical advice.
+              {t.reminders.disclaimerDescription}
             </p>
           </div>
 
           <div className="space-y-2">
-            <p className="break-words font-medium">Next Steps:</p>
+            <p className="break-words font-medium">{t.reminders.nextSteps}</p>
             <ul className="list-disc space-y-1 pl-5 text-muted-foreground">
-              <li className="break-words">
-                Share this report with your oncologist and care team
-              </li>
-              <li className="break-words">
-                Discuss any discrepancies between this assessment and your
-                current plan
-              </li>
-              <li className="break-words">
-                Ask your doctor to address specific concerns or gaps identified
-              </li>
-              <li className="break-words">
-                If you remain uncertain, consider an in-person second opinion
-                with another oncologist
-              </li>
-              <li className="break-words">
-                Remember: It's your right to understand your treatment and ask
-                questions
-              </li>
+              <li className="break-words">{t.reminders.items.share}</li>
+              <li className="break-words">{t.reminders.items.discuss}</li>
+              <li className="break-words">{t.reminders.items.ask}</li>
+              <li className="break-words">{t.reminders.items.consider}</li>
+              <li className="break-words">{t.reminders.items.remember}</li>
             </ul>
           </div>
         </div>

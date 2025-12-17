@@ -2751,6 +2751,264 @@ export const fr: TranslationDictionaryOverride = {
       },
     },
     guidelines: {
+      components: {
+        diagnosis: {
+          summary: {
+            title: "Résumé du diagnostic",
+          },
+          tnm: {
+            title: "Analyse approfondie de la stadification TNM",
+            tumor: "T - Tumeur",
+            visualImplication: "Implication visuelle :",
+            nodes: "N - Ganglions lymphatiques",
+            prognosticImplication: "Implication pronostique :",
+            metastasis: "M - Métastases",
+            clinicalStage: "Groupe de stade clinique",
+            notAvailable: "Informations de stadification TNM indisponibles",
+            notAvailableDesc:
+              "Les détails de stadification n'ont pas été trouvés dans vos dossiers médicaux. Veuillez en discuter avec votre oncologue afin d'obtenir des informations complètes de stadification.",
+          },
+          molecular: {
+            title: "Profil moléculaire et biologique (l’« empreinte »)",
+            understanding: "Comprendre les biomarqueurs :",
+            prognosticLabel: "Marqueurs pronostiques :",
+            prognosticDesc: "Indiquent l’agressivité de la maladie",
+            predictiveLabel: "Marqueurs prédictifs :",
+            predictiveDesc:
+              "Indiquent quels médicaments fonctionneront le mieux",
+            bothLabel: "Les deux :",
+            bothDesc:
+              "Marqueurs ayant une valeur à la fois pronostique et prédictive",
+          },
+          gaps: {
+            title: "Lacunes critiques de données (action requise)",
+            nextSteps: "Étapes suivantes :",
+            requestTests:
+              "Demandez immédiatement ces examens à votre oncologue. Ces examens sont requis par les recommandations NCCN pour une planification optimale du traitement.",
+          },
+        },
+        doctorQuestions: {
+          title: "Guide de discussion avec le médecin",
+          howToUse: {
+            title: "Comment utiliser ce guide :",
+            description:
+              "Ces questions sont adaptées à votre situation médicale et conçues pour vous aider à avoir une conversation productive avec votre oncologue. N’hésitez pas à les copier dans vos notes ou à imprimer cette page pour l’apporter à votre rendez-vous.",
+          },
+          copyAll: "Copier toutes les questions",
+          critical: {
+            title: "Questions critiques",
+            description:
+              "Ces questions portent sur des aspects urgents ou cruciaux de vos soins et devraient être abordées dès que possible.",
+          },
+          important: {
+            title: "Questions importantes",
+            description:
+              "Ces questions vous aideront à clarifier des décisions de traitement importantes et à optimiser votre plan de soins.",
+          },
+          helpful: {
+            title: "Questions utiles",
+            description:
+              "Ces questions peuvent apporter des informations supplémentaires et vous aider à mieux comprendre votre état et votre traitement.",
+          },
+          noQuestions:
+            "Aucune question spécifique n’a été identifiée. Veuillez discuter de votre plan de traitement et de toute préoccupation avec votre oncologue.",
+          whyMatters: "Pourquoi c’est important :",
+          copied: "Copié !",
+          copy: "Copier",
+          toasts: {
+            questionCopied: "Question copiée dans le presse-papiers",
+            allCopied: "Toutes les questions copiées dans le presse-papiers",
+          },
+        },
+        executiveSummary: {
+          assessment: {
+            compliant: "Conforme",
+            partiallyCompliant: "Partiellement conforme",
+            needsOptimization: "À optimiser",
+            criticalGaps: "Lacunes critiques",
+          },
+          overallAssessment: {
+            title: "Évaluation globale",
+            statusLabel: "Statut de conformité NCCN :",
+            scoreLabel: "Score de conformité :",
+            scoreVisualization: "Visualisation du score :",
+          },
+          summary: {
+            title: "Résumé exécutif",
+          },
+          insights: {
+            title: "Ce que contient ce rapport",
+            diagnosis: {
+              title: "Diagnostic de précision",
+              description:
+                "Stadification TNM, profil moléculaire et lacunes de données identifiées",
+            },
+            treatment: {
+              title: "Stratégie de traitement",
+              description:
+                "Options fondées sur les preuves, chronologie et essais cliniques",
+            },
+            toxicity: {
+              title: "Gestion de la toxicité",
+              description:
+                "Profils d’effets secondaires et étapes de préparation avant traitement",
+            },
+            holistic: {
+              title: "Prise en charge globale",
+              description:
+                "Stratégies nutritionnelles, interactions de suppléments et considérations familiales",
+            },
+            questions: {
+              title: "Questions pour le médecin",
+              description:
+                "Questions priorisées adaptées à votre situation spécifique",
+            },
+            trials: {
+              title: "Essais cliniques",
+              keyword: "mot-clé de correspondance d’essai",
+              keywordSingular: "mot-clé de correspondance d’essai",
+              keywordPlural: "mots-clés de correspondance d’essais",
+              identified: "identifié",
+            },
+          },
+          disclaimer: {
+            title: "📋 Ce rapport est conçu pour vous autonomiser",
+            description:
+              "Cette analyse approfondie vise à vous aider à comprendre votre diagnostic et vos options de traitement en détail. Elle ne remplace pas un avis médical professionnel. Discutez toujours du contenu de ce rapport avec votre équipe d’oncologie avant de prendre toute décision de traitement.",
+          },
+        },
+        holistic: {
+          patterns: {
+            likelyFamilial: "Probablement familial (héréditaire)",
+            possiblyFamilial: "Possiblement familial",
+            likelySporadic: "Probablement sporadique (non héréditaire)",
+          },
+          nutritional: {
+            title: "Précision nutritionnelle",
+            dietaryApproach: "Stratégie alimentaire :",
+            specificRecommendations: "Recommandations spécifiques :",
+            supplementInteractions: "Interactions avec les suppléments :",
+            important: "Important :",
+            supplementWarning:
+              "Certains suppléments peuvent interférer avec votre traitement. Passez en revue cette liste avec votre oncologue avant de prendre des suppléments, des plantes ou des vitamines.",
+            notAvailable:
+              "Informations sur la stratégie nutritionnelle indisponibles",
+            table: {
+              supplement: "Supplément",
+              interaction: "Interaction",
+              recommendation: "Recommandation",
+            },
+          },
+          psychosocial: {
+            title: "Considérations psychosociales et familiales",
+            heritableRisk: "Analyse du risque héréditaire :",
+            geneticCounseling: "Conseil génétique recommandé :",
+            geneticCounselingDesc:
+              "Sur la base de l’analyse, vous pourriez bénéficier d’un conseil génétique et de tests. Cela peut aider à identifier des syndromes de cancer héréditaires (comme le syndrome de Lynch ou des mutations BRCA) susceptibles d’influencer les décisions de traitement et les recommandations de dépistage pour les membres de la famille.",
+            caregiver: "Pour votre équipe de soutien / aidant :",
+          },
+        },
+        toxicity: {
+          matrix: {
+            title: "Matrice personnalisée des effets secondaires",
+            understanding: "Comprendre les effets secondaires :",
+            acuteLabel: "Aigus/immédiats :",
+            acuteDesc:
+              "Effets secondaires qui surviennent pendant ou peu après le traitement (p. ex., nausées, réactions à la perfusion)",
+            cumulativeLabel: "Cumulatifs :",
+            cumulativeDesc:
+              "Effets secondaires qui s’aggravent ou s’accumulent au fil du temps avec des doses répétées (p. ex., neuropathie, fatigue, anémie)",
+            longTermLabel: "À long terme/latents :",
+            longTermDesc:
+              "Effets secondaires pouvant apparaître des mois ou des années après le traitement (p. ex., toxicité cardiaque, cancers secondaires)",
+            importantNote: "Note importante :",
+            importantNoteDesc:
+              "Ces effets secondaires sont associés aux médicaments spécifiques de votre plan de traitement proposé. Tous les patients ne ressentent pas tous les effets secondaires. Votre équipe médicale vous surveillera de près et fournira des soins de soutien pour gérer les effets secondaires qui surviennent.",
+          },
+          prehab: {
+            title: "Plan de préhabilitation",
+            preparing: "Préparation au traitement :",
+            preparingDesc:
+              "Ces actions doivent être effectuées avant le début du traitement pour minimiser les risques et optimiser la préparation de votre corps à la thérapie. Discutez de chaque élément avec votre équipe soignante.",
+            notAvailable:
+              "Aucune recommandation spécifique de préhabilitation identifiée pour le moment.",
+          },
+        },
+        treatmentStrategy: {
+          decisionTree: {
+            title: "Arbre décisionnel du traitement",
+            understanding: "Comprendre les parcours de traitement :",
+            understandingDesc:
+              "Les recommandations NCCN proposent plusieurs approches de traitement. Chaque parcours ci-dessous représente une stratégie valide avec des considérations différentes. Discutez avec votre oncologue du parcours le mieux adapté à votre situation.",
+            notAvailable:
+              "Arbre décisionnel du traitement indisponible. Veuillez discuter des options de traitement avec votre oncologue.",
+          },
+          timeline: {
+            title: "Chronologie du traitement",
+            phases: "Phases du traitement :",
+            phasesDesc:
+              "Cette chronologie montre la séquence de soins attendue et la durée estimée de chaque phase. Les délais réels peuvent varier selon votre réponse au traitement et les effets secondaires.",
+            notAvailable: "Chronologie du traitement indisponible",
+          },
+          trials: {
+            title: "Correspondance d’essais cliniques",
+            howToFind: "Comment trouver des essais pertinents :",
+            howToFindDescPrefix: "Utilisez ces mots-clés pour rechercher ",
+            howToFindDescSuffix:
+              "ou demandez à votre oncologue des essais qui correspondent à vos mutations spécifiques.",
+            keywords: "Mots-clés de recherche :",
+          },
+        },
+        utils: {
+          priority: {
+            critical: "Critique",
+            important: "Important",
+            helpful: "Utile",
+            unknown: "Priorité inconnue",
+          },
+          urgency: {
+            immediate: "Immédiate",
+            high: "Élevée",
+            moderate: "Modérée",
+            unknown: "Urgence inconnue",
+          },
+          markerType: {
+            prognostic: "Pronostique",
+            predictive: "Prédictif",
+            both: "Les deux",
+            unknown: "Marqueur inconnu",
+          },
+          biomarkerTable: {
+            empty: "Aucun marqueur moléculaire identifié",
+            biomarker: "Biomarqueur",
+            result: "Résultat",
+            significance: "Signification clinique",
+          },
+          timeline: {
+            notAvailable: "Chronologie du traitement indisponible",
+          },
+          treatmentPath: {
+            protocol: "Protocole :",
+            mechanism: "Mécanisme :",
+            evidence: "Niveau de preuve :",
+            contraindications: "Avertissements de contre-indication",
+          },
+          sideEffectMatrix: {
+            empty: "Aucune information sur les effets secondaires disponible",
+            drug: "Médicament",
+            acute: "Aigu (immédiat)",
+            cumulative: "Cumulatif (dans le temps)",
+            longTerm: "À long terme/latent",
+          },
+          prehab: {
+            empty: "Aucune recommandation de préhabilitation disponible",
+            timing: "Moment :",
+          },
+        },
+      },
+      common: {
+        unknown: "inconnu",
+      },
       breadcrumb: "Recommandations",
       pageTitle: "Analyse des recommandations",
       pageDescription:

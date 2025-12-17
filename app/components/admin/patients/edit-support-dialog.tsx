@@ -23,6 +23,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "~/components/ui/select";
+import { useTranslations } from "~/lib/i18n/context";
 import type { AdminSupportConnection } from "~/lib/services/admin-patients.server";
 import { adminSupportUpdateSchema } from "~/lib/validations/admin-patients";
 import type { AdminPatientActionResponse } from "~/types/admin-patients";
@@ -33,22 +34,17 @@ type EditSupportDialogProps = {
   onSuccess?: () => void;
 };
 
-const ACCESS_LEVEL_OPTIONS = [
-  { value: "view", label: "View only" },
-  { value: "edit", label: "Can manage" },
-] as const;
-
-const STATUS_OPTIONS = [
-  { value: "pending", label: "Pending" },
-  { value: "accepted", label: "Accepted" },
-  { value: "revoked", label: "Revoked" },
-] as const;
+const ACCESS_LEVEL_OPTIONS = ["view", "edit"] as const;
+const STATUS_OPTIONS = ["pending", "accepted", "revoked"] as const;
 
 export function EditSupportDialog({
   patientId,
   connection,
   onSuccess,
 }: EditSupportDialogProps) {
+  const translations = useTranslations();
+  const t = translations.admin.patients.support.edit;
+  const common = translations.common;
   const [open, setOpen] = useState(false);
   const fetcher = useFetcher<AdminPatientActionResponse>({
     key: `support-update-${connection.id}`,
@@ -78,13 +74,19 @@ export function EditSupportDialog({
       return;
     }
     if (fetcher.data.status === "success") {
-      toast.success(fetcher.data.message ?? "Support member updated.");
+      toast.success(fetcher.data.message ?? t.toasts.updated);
       setOpen(false);
       onSuccess?.();
     } else if (fetcher.data.status === "error") {
-      toast.error(fetcher.data.message ?? "Unable to update support member.");
+      toast.error(fetcher.data.message ?? t.toasts.updateFailed);
     }
-  }, [fetcher.state, fetcher.data, onSuccess]);
+  }, [
+    fetcher.state,
+    fetcher.data,
+    onSuccess,
+    t.toasts.updateFailed,
+    t.toasts.updated,
+  ]);
 
   return (
     <ResponsiveDialog
@@ -95,15 +97,17 @@ export function EditSupportDialog({
     >
       <ResponsiveDialogTrigger asChild>
         <Button variant="outline" size="sm">
-          Edit
+          {common.actions.edit}
         </Button>
       </ResponsiveDialogTrigger>
       <ResponsiveDialogContent className="sm:max-w-md">
         <ResponsiveDialogHeader>
-          <ResponsiveDialogTitle>Edit access</ResponsiveDialogTitle>
+          <ResponsiveDialogTitle>{t.title}</ResponsiveDialogTitle>
           <ResponsiveDialogDescription>
-            Adjust permissions or status for{" "}
-            {connection.caregiverName ?? "the support member"}.
+            {t.descriptionTemplate.replace(
+              "{name}",
+              connection.caregiverName ?? t.supportMemberFallback,
+            )}
           </ResponsiveDialogDescription>
         </ResponsiveDialogHeader>
         <fetcher.Form
@@ -125,17 +129,19 @@ export function EditSupportDialog({
           />
           <div className="space-y-2">
             <Label htmlFor={fields.relationship.id}>
-              Relationship (optional)
+              {t.fields.relationship}
             </Label>
             <Input
               {...getInputProps(fields.relationship, { type: "text" })}
-              placeholder="e.g. Sister"
+              placeholder={t.placeholders.relationship}
             />
             <ErrorList errors={fields.relationship.errors} />
           </div>
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-2">
-              <Label htmlFor={fields.accessLevel.id}>Permissions</Label>
+              <Label htmlFor={fields.accessLevel.id}>
+                {t.fields.permissions}
+              </Label>
               <Select
                 name={fields.accessLevel.name}
                 defaultValue={
@@ -145,12 +151,12 @@ export function EditSupportDialog({
                 }
               >
                 <SelectTrigger>
-                  <SelectValue placeholder="Select level" />
+                  <SelectValue placeholder={t.placeholders.accessLevel} />
                 </SelectTrigger>
                 <SelectContent>
-                  {ACCESS_LEVEL_OPTIONS.map((option) => (
-                    <SelectItem key={option.value} value={option.value}>
-                      {option.label}
+                  {ACCESS_LEVEL_OPTIONS.map((value) => (
+                    <SelectItem key={value} value={value}>
+                      {t.accessLevels[value]}
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -158,7 +164,7 @@ export function EditSupportDialog({
               <ErrorList errors={fields.accessLevel.errors} />
             </div>
             <div className="space-y-2">
-              <Label htmlFor={fields.status.id}>Status</Label>
+              <Label htmlFor={fields.status.id}>{t.fields.status}</Label>
               <Select
                 name={fields.status.name}
                 defaultValue={
@@ -168,12 +174,12 @@ export function EditSupportDialog({
                 }
               >
                 <SelectTrigger>
-                  <SelectValue placeholder="Select status" />
+                  <SelectValue placeholder={t.placeholders.status} />
                 </SelectTrigger>
                 <SelectContent>
-                  {STATUS_OPTIONS.map((option) => (
-                    <SelectItem key={option.value} value={option.value}>
-                      {option.label}
+                  {STATUS_OPTIONS.map((value) => (
+                    <SelectItem key={value} value={value}>
+                      {t.statuses[value]}
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -183,7 +189,7 @@ export function EditSupportDialog({
           </div>
           <ResponsiveDialogFooter>
             <Button type="submit" disabled={isSubmitting}>
-              {isSubmitting ? "Saving..." : "Save"}
+              {isSubmitting ? t.actions.saving : t.actions.save}
             </Button>
           </ResponsiveDialogFooter>
         </fetcher.Form>

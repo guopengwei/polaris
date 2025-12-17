@@ -10,6 +10,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "~/components/ui/dropdown-menu";
+import { useTranslations } from "~/lib/i18n/context";
 import { cn } from "~/lib/utils";
 
 interface SearchOption<T = any> {
@@ -323,6 +324,7 @@ interface QuickSearchProps {
 }
 
 export function QuickSearch({ onSearch, placeholder, className }: QuickSearchProps) {
+  const { common } = useTranslations();
   const [query, setQuery] = useState("");
   const [isOpen, setIsOpen] = useState(false);
   const { history, addToHistory, clearHistory } = useSearchHistory();
@@ -346,7 +348,7 @@ export function QuickSearch({ onSearch, placeholder, className }: QuickSearchPro
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             onFocus={() => setIsOpen(true)}
-            placeholder={placeholder || "Quick search..."}
+            placeholder={placeholder ?? common.search.quickPlaceholder}
             className="pl-10"
           />
         </div>
@@ -357,14 +359,16 @@ export function QuickSearch({ onSearch, placeholder, className }: QuickSearchPro
           {history.length > 0 && (
             <div className="mb-2">
               <div className="flex items-center justify-between px-2 py-1">
-                <span className="text-xs font-medium text-muted-foreground">Recent</span>
+                <span className="text-xs font-medium text-muted-foreground">
+                  {common.search.recent}
+                </span>
                 <Button
                   variant="ghost"
                   size="sm"
                   className="h-auto p-0 text-xs"
                   onClick={clearHistory}
                 >
-                  Clear
+                  {common.actions.clear}
                 </Button>
               </div>
               {history.map((item, index) => (

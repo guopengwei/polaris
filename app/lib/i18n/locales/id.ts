@@ -2619,6 +2619,262 @@ export const id: TranslationDictionaryOverride = {
       },
     },
     guidelines: {
+      components: {
+        diagnosis: {
+          summary: {
+            title: "Ringkasan Diagnosis",
+          },
+          tnm: {
+            title: "Pendalaman Stadifikasi TNM",
+            tumor: "T - Tumor",
+            visualImplication: "Implikasi Visual:",
+            nodes: "N - Kelenjar Getah Bening",
+            prognosticImplication: "Implikasi Prognostik:",
+            metastasis: "M - Metastasis",
+            clinicalStage: "Kelompok Stadium Klinis",
+            notAvailable: "Informasi stadifikasi TNM tidak tersedia",
+            notAvailableDesc:
+              "Detail stadifikasi tidak ditemukan di rekam medis Anda. Silakan diskusikan dengan ahli onkologi Anda untuk mendapatkan informasi stadifikasi yang lengkap.",
+          },
+          molecular: {
+            title: 'Profil Molekuler & Biologis ("Sidik Jari")',
+            understanding: "Memahami Biomarker:",
+            prognosticLabel: "Penanda Prognostik:",
+            prognosticDesc: "Menunjukkan seberapa agresif penyakit",
+            predictiveLabel: "Penanda Prediktif:",
+            predictiveDesc: "Menunjukkan obat mana yang paling efektif",
+            bothLabel: "Keduanya:",
+            bothDesc:
+              "Penanda yang memiliki nilai prognostik dan prediktif sekaligus",
+          },
+          gaps: {
+            title: "Kesenjangan Data Kritis (Perlu Tindakan)",
+            nextSteps: "Langkah Selanjutnya:",
+            requestTests:
+              "Minta pemeriksaan ini segera kepada ahli onkologi Anda. Pemeriksaan ini diwajibkan oleh pedoman NCCN untuk perencanaan terapi yang optimal.",
+          },
+        },
+        doctorQuestions: {
+          title: "Panduan Diskusi dengan Dokter",
+          howToUse: {
+            title: "Cara Menggunakan Panduan Ini:",
+            description:
+              "Pertanyaan-pertanyaan ini disesuaikan dengan situasi medis Anda dan dirancang untuk membantu Anda berdiskusi secara produktif dengan ahli onkologi. Anda dapat menyalinnya ke catatan atau mencetak halaman ini untuk dibawa ke janji temu.",
+          },
+          copyAll: "Salin Semua Pertanyaan",
+          critical: {
+            title: "Pertanyaan Kritis",
+            description:
+              "Pertanyaan-pertanyaan ini membahas aspek mendesak atau krusial dari perawatan Anda yang perlu didiskusikan sesegera mungkin.",
+          },
+          important: {
+            title: "Pertanyaan Penting",
+            description:
+              "Pertanyaan-pertanyaan ini membantu memperjelas keputusan terapi penting dan mengoptimalkan rencana perawatan Anda.",
+          },
+          helpful: {
+            title: "Pertanyaan Membantu",
+            description:
+              "Pertanyaan-pertanyaan ini dapat memberi wawasan tambahan dan membantu Anda memahami kondisi serta terapi Anda dengan lebih baik.",
+          },
+          noQuestions:
+            "Tidak ada pertanyaan spesifik yang teridentifikasi. Silakan diskusikan rencana perawatan Anda dan kekhawatiran apa pun dengan ahli onkologi.",
+          whyMatters: "Mengapa ini penting:",
+          copied: "Tersalin!",
+          copy: "Salin",
+          toasts: {
+            questionCopied: "Pertanyaan disalin ke papan klip",
+            allCopied: "Semua pertanyaan disalin ke papan klip",
+          },
+        },
+        executiveSummary: {
+          assessment: {
+            compliant: "Sesuai",
+            partiallyCompliant: "Sebagian sesuai",
+            needsOptimization: "Perlu optimalisasi",
+            criticalGaps: "Kesenjangan kritis",
+          },
+          overallAssessment: {
+            title: "Penilaian Keseluruhan",
+            statusLabel: "Status Kepatuhan NCCN:",
+            scoreLabel: "Skor Kepatuhan:",
+            scoreVisualization: "Visualisasi Skor:",
+          },
+          summary: {
+            title: "Ringkasan Eksekutif",
+          },
+          insights: {
+            title: "Isi Laporan Ini",
+            diagnosis: {
+              title: "Diagnosis Presisi",
+              description:
+                "Stadifikasi TNM, profil molekuler, dan kesenjangan data yang teridentifikasi",
+            },
+            treatment: {
+              title: "Strategi Perawatan",
+              description:
+                "Opsi terapi berbasis bukti, linimasa, dan uji klinis",
+            },
+            toxicity: {
+              title: "Manajemen Toksisitas",
+              description:
+                "Profil efek samping dan langkah persiapan sebelum terapi",
+            },
+            holistic: {
+              title: "Perawatan Holistik",
+              description:
+                "Strategi nutrisi, interaksi suplemen, dan pertimbangan keluarga",
+            },
+            questions: {
+              title: "Pertanyaan untuk Dokter",
+              description:
+                "Pertanyaan yang diprioritaskan dan disesuaikan dengan situasi Anda",
+            },
+            trials: {
+              title: "Uji Klinis",
+              keyword: "kata kunci pencocokan uji klinis",
+              keywordSingular: "kata kunci pencocokan uji klinis",
+              keywordPlural: "kata kunci pencocokan uji klinis",
+              identified: "teridentifikasi",
+            },
+          },
+          disclaimer: {
+            title: "📋 Laporan Ini Dirancang untuk Memberdayakan",
+            description:
+              "Analisis komprehensif ini bertujuan membantu Anda memahami diagnosis dan opsi terapi secara mendalam. Ini bukan pengganti nasihat medis profesional. Selalu diskusikan isi laporan ini dengan tim onkologi Anda sebelum membuat keputusan terapi.",
+          },
+        },
+        holistic: {
+          patterns: {
+            likelyFamilial: "Kemungkinan keluarga (turunan)",
+            possiblyFamilial: "Mungkin keluarga",
+            likelySporadic: "Kemungkinan sporadis (bukan turunan)",
+          },
+          nutritional: {
+            title: "Presisi Nutrisi",
+            dietaryApproach: "Strategi Diet:",
+            specificRecommendations: "Rekomendasi Spesifik:",
+            supplementInteractions: "Interaksi Suplemen:",
+            important: "Penting:",
+            supplementWarning:
+              "Beberapa suplemen dapat mengganggu terapi Anda. Tinjau daftar ini bersama ahli onkologi sebelum mengonsumsi suplemen, herbal, atau vitamin apa pun.",
+            notAvailable: "Informasi strategi nutrisi tidak tersedia",
+            table: {
+              supplement: "Suplemen",
+              interaction: "Interaksi",
+              recommendation: "Rekomendasi",
+            },
+          },
+          psychosocial: {
+            title: "Pertimbangan Psikososial & Keluarga",
+            heritableRisk: "Analisis Risiko Turunan:",
+            geneticCounseling: "Konseling Genetik Direkomendasikan:",
+            geneticCounselingDesc:
+              "Berdasarkan analisis, Anda mungkin mendapat manfaat dari konseling dan tes genetik. Ini dapat membantu mengidentifikasi sindrom kanker turunan (seperti sindrom Lynch atau mutasi BRCA) yang dapat memengaruhi keputusan terapi dan rekomendasi skrining bagi anggota keluarga.",
+            caregiver: "Untuk Tim Dukungan / Pengasuh Anda:",
+          },
+        },
+        toxicity: {
+          matrix: {
+            title: "Matriks Efek Samping yang Dipersonalisasi",
+            understanding: "Memahami Efek Samping:",
+            acuteLabel: "Akut/Segera:",
+            acuteDesc:
+              "Efek samping yang terjadi selama atau segera setelah terapi (misalnya mual, reaksi infus)",
+            cumulativeLabel: "Kumulatif:",
+            cumulativeDesc:
+              "Efek samping yang memburuk atau menumpuk seiring waktu dengan dosis berulang (misalnya neuropati, kelelahan, anemia)",
+            longTermLabel: "Jangka panjang/Laten:",
+            longTermDesc:
+              "Efek samping yang dapat muncul berbulan-bulan atau bertahun-tahun setelah terapi (misalnya toksisitas jantung, keganasan sekunder)",
+            importantNote: "Catatan Penting:",
+            importantNoteDesc:
+              "Efek samping ini dipetakan ke obat-obatan spesifik dalam rencana terapi Anda. Tidak semua pasien mengalami semua efek samping. Tim medis Anda akan memantau dengan saksama dan memberikan perawatan suportif untuk menangani efek samping yang terjadi.",
+          },
+          prehab: {
+            title: "Rencana Prahabilitasi",
+            preparing: "Persiapan untuk Terapi:",
+            preparingDesc:
+              "Tindakan ini sebaiknya dilakukan sebelum terapi dimulai untuk meminimalkan risiko dan mengoptimalkan kesiapan tubuh Anda. Diskusikan setiap item dengan tim perawatan.",
+            notAvailable:
+              "Tidak ada rekomendasi pra-habilitasi spesifik yang teridentifikasi saat ini.",
+          },
+        },
+        treatmentStrategy: {
+          decisionTree: {
+            title: "Pohon Keputusan Perawatan",
+            understanding: "Memahami Jalur Terapi:",
+            understandingDesc:
+              "Pedoman NCCN menawarkan beberapa pendekatan terapi. Setiap jalur di bawah ini merupakan strategi yang valid dengan pertimbangan yang berbeda. Diskusikan dengan ahli onkologi jalur mana yang terbaik untuk situasi Anda.",
+            notAvailable:
+              "Pohon keputusan perawatan tidak tersedia. Silakan diskusikan opsi terapi dengan ahli onkologi.",
+          },
+          timeline: {
+            title: "Linimasa Perawatan",
+            phases: "Tahap Perawatan:",
+            phasesDesc:
+              "Linimasa ini menunjukkan urutan perawatan yang diharapkan dan perkiraan durasi tiap tahap. Waktu sebenarnya dapat bervariasi tergantung respons terapi dan efek samping.",
+            notAvailable: "Linimasa perawatan tidak tersedia",
+          },
+          trials: {
+            title: "Pencocokan Uji Klinis",
+            howToFind: "Cara Menemukan Uji yang Relevan:",
+            howToFindDescPrefix: "Gunakan kata kunci ini untuk mencari ",
+            howToFindDescSuffix:
+              "atau tanyakan kepada ahli onkologi tentang uji yang sesuai dengan mutasi spesifik Anda.",
+            keywords: "Kata Kunci Pencarian:",
+          },
+        },
+        utils: {
+          priority: {
+            critical: "Kritis",
+            important: "Penting",
+            helpful: "Membantu",
+            unknown: "Prioritas tidak diketahui",
+          },
+          urgency: {
+            immediate: "Segera",
+            high: "Tinggi",
+            moderate: "Sedang",
+            unknown: "Urgensi tidak diketahui",
+          },
+          markerType: {
+            prognostic: "Prognostik",
+            predictive: "Prediktif",
+            both: "Keduanya",
+            unknown: "Penanda tidak diketahui",
+          },
+          biomarkerTable: {
+            empty: "Tidak ada penanda molekuler yang teridentifikasi",
+            biomarker: "Biomarker",
+            result: "Hasil",
+            significance: "Makna Klinis",
+          },
+          timeline: {
+            notAvailable: "Linimasa perawatan tidak tersedia",
+          },
+          treatmentPath: {
+            protocol: "Protokol:",
+            mechanism: "Mekanisme:",
+            evidence: "Tingkat Bukti:",
+            contraindications: "Peringatan Kontraindikasi",
+          },
+          sideEffectMatrix: {
+            empty: "Tidak ada informasi efek samping yang tersedia",
+            drug: "Obat",
+            acute: "Akut (Segera)",
+            cumulative: "Kumulatif (Seiring Waktu)",
+            longTerm: "Jangka panjang/Laten",
+          },
+          prehab: {
+            empty: "Tidak ada rekomendasi pra-habilitasi yang tersedia",
+            timing: "Waktu:",
+          },
+        },
+      },
+      common: {
+        unknown: "tidak diketahui",
+      },
       breadcrumb: "Pedoman",
       pageTitle: "Analisis Pedoman Klinis",
       pageDescription:

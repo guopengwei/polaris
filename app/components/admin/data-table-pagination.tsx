@@ -5,6 +5,7 @@ import {
   PaginationContent,
   PaginationItem,
 } from "~/components/ui/pagination";
+import { useTranslations } from "~/lib/i18n/context";
 
 interface DataTablePaginationProps<TData> {
   table: Table<TData>;
@@ -13,9 +14,15 @@ interface DataTablePaginationProps<TData> {
 export function DataTablePagination<TData>({
   table,
 }: DataTablePaginationProps<TData>) {
+  const { common } = useTranslations();
+  const t = common.pagination;
   if (table.getRowModel().rows.length === 0) {
     return null;
   }
+
+  const pageLabel = t.pageOfTemplate
+    .replace("{page}", String(table.getState().pagination.pageIndex + 1))
+    .replace("{total}", String(table.getPageCount()));
 
   return (
     <div className="flex items-center justify-between gap-3">
@@ -23,11 +30,7 @@ export function DataTablePagination<TData>({
         className="flex-1 whitespace-nowrap text-muted-foreground text-sm"
         aria-live="polite"
       >
-        Page{" "}
-        <span className="text-foreground">
-          {table.getState().pagination.pageIndex + 1}
-        </span>{" "}
-        of <span className="text-foreground">{table.getPageCount()}</span>
+        {pageLabel}
       </p>
       <Pagination className="w-auto">
         <PaginationContent className="gap-3">
@@ -37,9 +40,9 @@ export function DataTablePagination<TData>({
               className="aria-disabled:pointer-events-none aria-disabled:opacity-50"
               onClick={() => table.previousPage()}
               disabled={!table.getCanPreviousPage()}
-              aria-label="Go to previous page"
+              aria-label={t.goToPrevious}
             >
-              Previous
+              {t.previous}
             </Button>
           </PaginationItem>
           <PaginationItem>
@@ -48,9 +51,9 @@ export function DataTablePagination<TData>({
               className="aria-disabled:pointer-events-none aria-disabled:opacity-50"
               onClick={() => table.nextPage()}
               disabled={!table.getCanNextPage()}
-              aria-label="Go to next page"
+              aria-label={t.goToNext}
             >
-              Next
+              {t.next}
             </Button>
           </PaginationItem>
         </PaginationContent>

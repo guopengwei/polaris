@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 import { Badge } from "~/components/ui/badge";
 import { Checkbox } from "~/components/ui/checkbox";
+import type { TranslationDictionary } from "~/lib/i18n/dictionaries";
 import { getAvatarUrl } from "~/lib/utils";
 import type { UserItem } from "./users-table";
 
@@ -34,7 +35,12 @@ const bannedFilterFn: FilterFn<UserItem> = (
   return filterValue.includes(bannedStatus);
 };
 
-export const getUsersTableColumns = (): ColumnDef<UserItem>[] => [
+export type UsersTableTranslations =
+  TranslationDictionary["admin"]["users"]["table"];
+
+export const getUsersTableColumns = (
+  t: UsersTableTranslations,
+): ColumnDef<UserItem>[] => [
   {
     id: "select",
     header: ({ table }) => (
@@ -44,14 +50,14 @@ export const getUsersTableColumns = (): ColumnDef<UserItem>[] => [
           (table.getIsSomePageRowsSelected() && "indeterminate")
         }
         onCheckedChange={(value) => table.toggleAllPageRowsSelected(!!value)}
-        aria-label="Select all"
+        aria-label={t.selection.selectAllAria}
       />
     ),
     cell: ({ row }) => (
       <Checkbox
         checked={row.getIsSelected()}
         onCheckedChange={(value) => row.toggleSelected(!!value)}
-        aria-label="Select row"
+        aria-label={t.selection.selectRowAria}
       />
     ),
     size: 28,
@@ -59,7 +65,7 @@ export const getUsersTableColumns = (): ColumnDef<UserItem>[] => [
     enableHiding: false,
   },
   {
-    header: "User",
+    header: t.columns.user,
     accessorKey: "name",
     cell: ({ row }) => {
       const { avatarUrl, placeholderUrl } = getAvatarUrl(
@@ -99,7 +105,7 @@ export const getUsersTableColumns = (): ColumnDef<UserItem>[] => [
     enableHiding: false,
   },
   {
-    header: "ID",
+    header: t.columns.id,
     accessorKey: "id",
     cell: ({ row }) => (
       <span className="font-mono text-muted-foreground text-xs">
@@ -109,7 +115,7 @@ export const getUsersTableColumns = (): ColumnDef<UserItem>[] => [
     size: 80,
   },
   {
-    header: "Role",
+    header: t.columns.role,
     accessorKey: "role",
     cell: ({ row }) => (
       <Badge
@@ -121,26 +127,26 @@ export const getUsersTableColumns = (): ColumnDef<UserItem>[] => [
         ) : (
           <UserIcon className="size-3" />
         )}
-        {row.original.role}
+        {row.original.role === "admin" ? t.roles.admin : t.roles.user}
       </Badge>
     ),
     size: 80,
     filterFn: roleFilterFn,
   },
   {
-    header: "Status",
+    header: t.columns.status,
     accessorKey: "banned",
     cell: ({ row }) => (
       <div className="flex items-center gap-2">
         {row.original.banned ? (
           <Badge variant="destructive" className="gap-1">
             <AlertTriangleIcon className="h-3 w-3" />
-            Banned
+            {t.status.banned}
           </Badge>
         ) : (
           <Badge variant="outline" className="gap-1 text-emerald-600">
             <CheckIcon className="h-3 w-3" />
-            Active
+            {t.status.active}
           </Badge>
         )}
       </div>
@@ -149,7 +155,7 @@ export const getUsersTableColumns = (): ColumnDef<UserItem>[] => [
     filterFn: bannedFilterFn,
   },
   {
-    header: "Email Verified",
+    header: t.columns.emailVerified,
     accessorKey: "emailVerified",
     cell: ({ row }) => (
       <div className="flex items-center justify-center gap-1">
@@ -159,14 +165,16 @@ export const getUsersTableColumns = (): ColumnDef<UserItem>[] => [
           <MailCheckIcon className="size-4 text-muted-foreground" />
         )}
         <span className="sr-only">
-          {row.original.emailVerified ? "Verified" : "Not Verified"}
+          {row.original.emailVerified
+            ? t.emailVerified.verified
+            : t.emailVerified.notVerified}
         </span>
       </div>
     ),
     size: 90,
   },
   {
-    header: "Created At",
+    header: t.columns.createdAt,
     accessorKey: "createdAt",
     cell: ({ row }) => (
       <div className="flex items-center gap-1 text-muted-foreground text-sm">

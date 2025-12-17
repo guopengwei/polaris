@@ -2634,6 +2634,251 @@ export const zh: TranslationDictionaryOverride = {
       },
     },
     guidelines: {
+      components: {
+        diagnosis: {
+          summary: {
+            title: "诊断摘要",
+          },
+          tnm: {
+            title: "TNM 分期深度解析",
+            tumor: "T - 肿瘤",
+            visualImplication: "影像含义：",
+            nodes: "N - 淋巴结",
+            prognosticImplication: "预后含义：",
+            metastasis: "M - 转移",
+            clinicalStage: "临床分期分组",
+            notAvailable: "暂无 TNM 分期信息",
+            notAvailableDesc:
+              "在您的医疗记录中未找到分期细节。请与您的肿瘤科医生沟通以获取完整的分期信息。",
+          },
+          molecular: {
+            title: "分子与生物学特征（“指纹”）",
+            understanding: "理解生物标志物：",
+            prognosticLabel: "预后标志物：",
+            prognosticDesc: "提示疾病的侵袭性程度",
+            predictiveLabel: "预测标志物：",
+            predictiveDesc: "提示哪些药物更可能有效",
+            bothLabel: "两者：",
+            bothDesc: "同时具有预后与预测价值的标志物",
+          },
+          gaps: {
+            title: "关键数据缺口（需处理）",
+            nextSteps: "下一步：",
+            requestTests:
+              "请尽快向肿瘤科医生申请这些检测。这些检测是 NCCN 指南进行最佳治疗规划所要求的。",
+          },
+        },
+        doctorQuestions: {
+          title: "医生沟通指南",
+          howToUse: {
+            title: "如何使用本指南：",
+            description:
+              "这些问题已根据您的具体医疗情况定制，旨在帮助您与肿瘤科医生进行更高效的沟通。您可以将其复制到笔记中，或打印本页带去就诊。",
+          },
+          copyAll: "复制全部问题",
+          critical: {
+            title: "关键问题",
+            description: "这些问题涉及需要尽快讨论的紧急或关键护理事项。",
+          },
+          important: {
+            title: "重要问题",
+            description: "这些问题有助于澄清重要治疗决策并优化您的护理计划。",
+          },
+          helpful: {
+            title: "有帮助的问题",
+            description:
+              "这些问题可以提供额外洞见，帮助您更好地理解病情与治疗。",
+          },
+          noQuestions:
+            "未识别到具体问题。请与您的肿瘤科医生讨论治疗方案及任何疑虑。",
+          whyMatters: "为什么重要：",
+          copied: "已复制！",
+          copy: "复制",
+          toasts: {
+            questionCopied: "问题已复制到剪贴板",
+            allCopied: "所有问题已复制到剪贴板",
+          },
+        },
+        executiveSummary: {
+          assessment: {
+            compliant: "符合",
+            partiallyCompliant: "部分符合",
+            needsOptimization: "需要优化",
+            criticalGaps: "关键缺口",
+          },
+          overallAssessment: {
+            title: "总体评估",
+            statusLabel: "NCCN 符合状态：",
+            scoreLabel: "符合评分：",
+            scoreVisualization: "评分可视化：",
+          },
+          summary: {
+            title: "执行摘要",
+          },
+          insights: {
+            title: "本报告包含",
+            diagnosis: {
+              title: "精准诊断",
+              description: "TNM 分期、分子特征及已识别的数据缺口",
+            },
+            treatment: {
+              title: "治疗策略",
+              description: "循证治疗选项、时间线与临床试验",
+            },
+            toxicity: {
+              title: "毒性管理",
+              description: "副作用特征与治疗前准备步骤",
+            },
+            holistic: {
+              title: "整体照护",
+              description: "营养策略、补充剂相互作用与家庭考量",
+            },
+            questions: {
+              title: "医生问题",
+              description: "针对您情况优先级排序的问题",
+            },
+            trials: {
+              title: "临床试验",
+              keyword: "试验匹配关键词",
+              keywordSingular: "试验匹配关键词",
+              keywordPlural: "试验匹配关键词",
+              identified: "已识别",
+            },
+          },
+          disclaimer: {
+            title: "📋 本报告旨在帮助您更好地做出决策",
+            description:
+              "本综合分析旨在帮助您深入理解诊断与治疗选择，并不替代专业医疗建议。在做出任何治疗决定之前，请务必与您的肿瘤科团队讨论本报告内容。",
+          },
+        },
+        holistic: {
+          patterns: {
+            likelyFamilial: "可能为家族性（遗传）",
+            possiblyFamilial: "可能与家族相关",
+            likelySporadic: "可能为散发性（非遗传）",
+          },
+          nutritional: {
+            title: "营养精准策略",
+            dietaryApproach: "饮食策略：",
+            specificRecommendations: "具体建议：",
+            supplementInteractions: "补充剂相互作用：",
+            important: "重要：",
+            supplementWarning:
+              "部分补充剂可能影响治疗。在服用任何补充剂、草药或维生素前，请与肿瘤科医生共同核对此列表。",
+            notAvailable: "暂无营养策略信息",
+            table: {
+              supplement: "补充剂",
+              interaction: "相互作用",
+              recommendation: "建议",
+            },
+          },
+          psychosocial: {
+            title: "心理社会与家庭考量",
+            heritableRisk: "遗传风险分析：",
+            geneticCounseling: "建议进行遗传咨询：",
+            geneticCounselingDesc:
+              "根据分析结果，您可能会从遗传咨询与检测中获益。这有助于识别可能影响治疗决策与家属筛查建议的遗传性癌症综合征（如 Lynch 综合征或 BRCA 突变）。",
+            caregiver: "给支持团队/照护者：",
+          },
+        },
+        toxicity: {
+          matrix: {
+            title: "个性化副作用矩阵",
+            understanding: "理解副作用：",
+            acuteLabel: "急性/即时：",
+            acuteDesc:
+              "在治疗期间或治疗后不久出现的副作用（例如：恶心、输注反应）",
+            cumulativeLabel: "累积性：",
+            cumulativeDesc:
+              "随反复给药逐渐加重或累积的副作用（例如：神经病变、乏力、贫血）",
+            longTermLabel: "长期/潜伏：",
+            longTermDesc:
+              "可能在数月或数年后出现的副作用（例如：心脏毒性、继发恶性肿瘤）",
+            importantNote: "重要提示：",
+            importantNoteDesc:
+              "这些副作用已映射到您拟定治疗方案中的具体药物。并非所有患者都会经历所有副作用。您的医疗团队将密切监测并提供支持治疗以管理发生的副作用。",
+          },
+          prehab: {
+            title: "治疗前准备计划",
+            preparing: "治疗前准备：",
+            preparingDesc:
+              "这些措施应在治疗开始前完成，以降低风险并优化身体对治疗的准备度。请与您的医疗团队逐项讨论。",
+            notAvailable: "目前未识别到具体的治疗前准备建议。",
+          },
+        },
+        treatmentStrategy: {
+          decisionTree: {
+            title: "治疗决策树",
+            understanding: "理解治疗路径：",
+            understandingDesc:
+              "NCCN 指南提供多种治疗路径。下方每条路径都代表一种可行的治疗策略，侧重点不同。请与肿瘤科医生讨论哪条路径最适合您的情况。",
+            notAvailable: "暂无治疗决策树。请与肿瘤科医生讨论治疗选项。",
+          },
+          timeline: {
+            title: "治疗时间线",
+            phases: "治疗阶段：",
+            phasesDesc:
+              "此时间线展示预期的治疗顺序及各阶段的估计持续时间。实际时间可能因治疗反应与副作用而变化。",
+            notAvailable: "暂无治疗时间线",
+          },
+          trials: {
+            title: "临床试验匹配",
+            howToFind: "如何查找相关试验：",
+            howToFindDescPrefix: "使用这些关键词搜索 ",
+            howToFindDescSuffix: "，或向肿瘤科医生咨询与您特定突变匹配的试验。",
+            keywords: "搜索关键词：",
+          },
+        },
+        utils: {
+          priority: {
+            critical: "关键",
+            important: "重要",
+            helpful: "有帮助",
+            unknown: "未知优先级",
+          },
+          urgency: {
+            immediate: "立即",
+            high: "高",
+            moderate: "中等",
+            unknown: "未知紧急程度",
+          },
+          markerType: {
+            prognostic: "预后",
+            predictive: "预测",
+            both: "两者",
+            unknown: "未知标志物",
+          },
+          biomarkerTable: {
+            empty: "未识别到分子标志物",
+            biomarker: "生物标志物",
+            result: "结果",
+            significance: "临床意义",
+          },
+          timeline: {
+            notAvailable: "暂无治疗时间线",
+          },
+          treatmentPath: {
+            protocol: "方案：",
+            mechanism: "机制：",
+            evidence: "证据等级：",
+            contraindications: "禁忌警示",
+          },
+          sideEffectMatrix: {
+            empty: "暂无副作用信息",
+            drug: "药物",
+            acute: "急性（即时）",
+            cumulative: "累积（随时间）",
+            longTerm: "长期/潜伏",
+          },
+          prehab: {
+            empty: "暂无治疗前准备建议",
+            timing: "时间：",
+          },
+        },
+      },
+      common: {
+        unknown: "未知",
+      },
       breadcrumb: "指南",
       pageTitle: "指南分析",
       pageDescription:

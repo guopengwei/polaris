@@ -281,7 +281,9 @@ export function GuidelineAnalysisProgressCard({
           <Progress
             value={percentage}
             className="h-2"
-            aria-label="Analysis progress"
+            aria-label={
+              t?.progressAriaLabel ?? translations.common.a11y.analysisProgress
+            }
             aria-valuenow={percentage}
             aria-valuemin={0}
             aria-valuemax={100}

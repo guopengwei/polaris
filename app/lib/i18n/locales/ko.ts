@@ -2553,6 +2553,256 @@ export const ko: TranslationDictionaryOverride = {
       },
     },
     guidelines: {
+      components: {
+        diagnosis: {
+          summary: {
+            title: "진단 요약",
+          },
+          tnm: {
+            title: "TNM 병기 심층 분석",
+            tumor: "T - 종양",
+            visualImplication: "시각적 의미:",
+            nodes: "N - 림프절",
+            prognosticImplication: "예후적 의미:",
+            metastasis: "M - 전이",
+            clinicalStage: "임상 병기 그룹",
+            notAvailable: "TNM 병기 정보가 없습니다",
+            notAvailableDesc:
+              "병기 관련 세부 정보가 의료 기록에서 확인되지 않았습니다. 정확한 병기 정보를 위해 담당 종양 전문의와 상의해 주세요.",
+          },
+          molecular: {
+            title: "분자 및 생물학적 프로필(‘지문’)",
+            understanding: "바이오마커 이해:",
+            prognosticLabel: "예후 마커:",
+            prognosticDesc: "질환의 공격성을 나타냅니다",
+            predictiveLabel: "예측 마커:",
+            predictiveDesc: "어떤 약물이 가장 효과적인지 나타냅니다",
+            bothLabel: "둘 다:",
+            bothDesc: "예후 및 예측 가치가 모두 있는 마커",
+          },
+          gaps: {
+            title: "중요 데이터 공백(조치 필요)",
+            nextSteps: "다음 단계:",
+            requestTests:
+              "이 검사를 즉시 담당 종양 전문의에게 요청하세요. 최적의 치료 계획을 위해 NCCN 가이드라인에서 요구하는 검사입니다.",
+          },
+        },
+        doctorQuestions: {
+          title: "의사 상담 가이드",
+          howToUse: {
+            title: "이 가이드 사용 방법:",
+            description:
+              "이 질문들은 귀하의 의료 상황에 맞춰 구성되어 있으며, 담당 종양 전문의와 생산적인 대화를 나누는 데 도움이 되도록 설계되었습니다. 메모로 복사하거나 이 페이지를 인쇄해 진료 시 가져가셔도 됩니다.",
+          },
+          copyAll: "모든 질문 복사",
+          critical: {
+            title: "핵심 질문",
+            description:
+              "빠르게 확인해야 하거나 치료에 매우 중요한 사항을 다루는 질문들입니다.",
+          },
+          important: {
+            title: "중요 질문",
+            description:
+              "중요한 치료 결정을 명확히 하고 치료 계획을 최적화하는 데 도움이 되는 질문들입니다.",
+          },
+          helpful: {
+            title: "도움 되는 질문",
+            description:
+              "추가적인 통찰을 제공하고 상태와 치료를 더 잘 이해하는 데 도움이 되는 질문들입니다.",
+          },
+          noQuestions:
+            "특정 질문이 확인되지 않았습니다. 치료 계획과 우려 사항은 담당 종양 전문의와 상의해 주세요.",
+          whyMatters: "왜 중요한가:",
+          copied: "복사됨!",
+          copy: "복사",
+          toasts: {
+            questionCopied: "질문이 클립보드에 복사되었습니다",
+            allCopied: "모든 질문이 클립보드에 복사되었습니다",
+          },
+        },
+        executiveSummary: {
+          assessment: {
+            compliant: "준수",
+            partiallyCompliant: "부분 준수",
+            needsOptimization: "최적화 필요",
+            criticalGaps: "중대한 공백",
+          },
+          overallAssessment: {
+            title: "종합 평가",
+            statusLabel: "NCCN 준수 상태:",
+            scoreLabel: "준수 점수:",
+            scoreVisualization: "점수 시각화:",
+          },
+          summary: {
+            title: "요약",
+          },
+          insights: {
+            title: "이 보고서 구성",
+            diagnosis: {
+              title: "정밀 진단",
+              description: "TNM 병기, 분자 프로필, 데이터 공백",
+            },
+            treatment: {
+              title: "치료 전략",
+              description: "근거 기반 치료 옵션, 일정, 임상 시험",
+            },
+            toxicity: {
+              title: "독성 관리",
+              description: "부작용 프로필과 치료 전 준비 단계",
+            },
+            holistic: {
+              title: "전인적 케어",
+              description: "영양 전략, 보충제 상호작용, 가족 고려사항",
+            },
+            questions: {
+              title: "의사 질문",
+              description: "상황에 맞춘 우선순위 질문",
+            },
+            trials: {
+              title: "임상 시험",
+              keyword: "임상 시험 매칭 키워드",
+              keywordSingular: "임상 시험 매칭 키워드",
+              keywordPlural: "임상 시험 매칭 키워드",
+              identified: "확인됨",
+            },
+          },
+          disclaimer: {
+            title: "📋 이 보고서는 이해를 돕기 위한 자료입니다",
+            description:
+              "이 종합 분석은 진단과 치료 옵션을 깊이 이해하도록 돕기 위한 것입니다. 전문적인 의료 조언을 대체하지 않습니다. 치료 결정을 내리기 전에 반드시 이 보고서 내용을 의료진과 상의해 주세요.",
+          },
+        },
+        holistic: {
+          patterns: {
+            likelyFamilial: "가족력 가능성 높음(유전)",
+            possiblyFamilial: "가족력 가능성 있음",
+            likelySporadic: "산발적 가능성 높음(비유전)",
+          },
+          nutritional: {
+            title: "영양 정밀화",
+            dietaryApproach: "식이 전략:",
+            specificRecommendations: "구체적 권장 사항:",
+            supplementInteractions: "보충제 상호작용:",
+            important: "중요:",
+            supplementWarning:
+              "일부 보충제는 치료에 영향을 줄 수 있습니다. 어떤 보충제, 허브, 비타민이든 복용하기 전에 이 목록을 담당 종양 전문의와 함께 검토하세요.",
+            notAvailable: "영양 전략 정보가 없습니다",
+            table: {
+              supplement: "보충제",
+              interaction: "상호작용",
+              recommendation: "권장",
+            },
+          },
+          psychosocial: {
+            title: "심리사회적 및 가족 고려사항",
+            heritableRisk: "유전 위험 분석:",
+            geneticCounseling: "유전 상담 권장:",
+            geneticCounselingDesc:
+              "분석 결과에 따라 유전 상담 및 유전자 검사가 도움이 될 수 있습니다. 이는 치료 결정과 가족 구성원의 검진 권고에 영향을 줄 수 있는 유전성 암 증후군(예: 린치 증후군, BRCA 변이)을 확인하는 데 도움이 됩니다.",
+            caregiver: "지원팀 / 보호자에게:",
+          },
+        },
+        toxicity: {
+          matrix: {
+            title: "개인 맞춤 부작용 매트릭스",
+            understanding: "부작용 이해:",
+            acuteLabel: "급성/즉시:",
+            acuteDesc:
+              "치료 중 또는 치료 직후 발생하는 부작용(예: 오심, 주입 반응)",
+            cumulativeLabel: "누적:",
+            cumulativeDesc:
+              "반복 투여로 시간이 지날수록 악화되거나 누적되는 부작용(예: 신경병증, 피로, 빈혈)",
+            longTermLabel: "장기/잠복:",
+            longTermDesc:
+              "치료 후 수개월~수년 뒤 나타날 수 있는 부작용(예: 심장 독성, 2차 악성종양)",
+            importantNote: "중요 안내:",
+            importantNoteDesc:
+              "이 부작용들은 제안된 치료 계획의 특정 약물에 매핑되어 있습니다. 모든 환자가 모든 부작용을 겪는 것은 아닙니다. 의료진이 면밀히 모니터링하며 발생하는 부작용을 관리하기 위한 지지 치료를 제공합니다.",
+          },
+          prehab: {
+            title: "사전 준비(프리해빌리테이션) 계획",
+            preparing: "치료 준비:",
+            preparingDesc:
+              "치료 시작 전에 시행하여 위험을 줄이고 치료에 대한 신체 준비를 최적화하기 위한 항목입니다. 각 항목을 의료진과 상의하세요.",
+            notAvailable:
+              "현재 확인된 구체적인 프리해빌리테이션 권장 사항이 없습니다.",
+          },
+        },
+        treatmentStrategy: {
+          decisionTree: {
+            title: "치료 결정 트리",
+            understanding: "치료 경로 이해:",
+            understandingDesc:
+              "NCCN 가이드라인은 여러 치료 접근법을 제시합니다. 아래의 각 경로는 서로 다른 고려 사항을 가진 유효한 치료 전략입니다. 귀하의 상황에 가장 적합한 경로를 담당 종양 전문의와 상의하세요.",
+            notAvailable:
+              "치료 결정 트리를 사용할 수 없습니다. 치료 옵션은 담당 종양 전문의와 상의해 주세요.",
+          },
+          timeline: {
+            title: "치료 일정",
+            phases: "치료 단계:",
+            phasesDesc:
+              "이 일정은 예상되는 치료 순서와 각 단계의 추정 기간을 보여줍니다. 실제 일정은 치료 반응과 부작용에 따라 달라질 수 있습니다.",
+            notAvailable: "치료 일정이 없습니다",
+          },
+          trials: {
+            title: "임상 시험 매칭",
+            howToFind: "관련 임상 시험 찾는 방법:",
+            howToFindDescPrefix: "이 키워드로 ",
+            howToFindDescSuffix:
+              "을 검색하거나, 특정 변이에 맞는 임상 시험이 있는지 담당 종양 전문의에게 문의하세요.",
+            keywords: "검색 키워드:",
+          },
+        },
+        utils: {
+          priority: {
+            critical: "매우 중요",
+            important: "중요",
+            helpful: "유용",
+            unknown: "알 수 없는 우선순위",
+          },
+          urgency: {
+            immediate: "즉시",
+            high: "높음",
+            moderate: "보통",
+            unknown: "알 수 없는 긴급도",
+          },
+          markerType: {
+            prognostic: "예후",
+            predictive: "예측",
+            both: "둘 다",
+            unknown: "알 수 없는 마커",
+          },
+          biomarkerTable: {
+            empty: "확인된 분자 마커가 없습니다",
+            biomarker: "바이오마커",
+            result: "결과",
+            significance: "임상적 의미",
+          },
+          timeline: {
+            notAvailable: "치료 일정이 없습니다",
+          },
+          treatmentPath: {
+            protocol: "프로토콜:",
+            mechanism: "작용 기전:",
+            evidence: "근거 수준:",
+            contraindications: "금기 경고",
+          },
+          sideEffectMatrix: {
+            empty: "부작용 정보가 없습니다",
+            drug: "약물",
+            acute: "급성(즉시)",
+            cumulative: "누적(시간 경과)",
+            longTerm: "장기/잠복",
+          },
+          prehab: {
+            empty: "프리해빌리테이션 권장 사항이 없습니다",
+            timing: "시기:",
+          },
+        },
+      },
+      common: {
+        unknown: "알 수 없음",
+      },
       breadcrumb: "가이드라인",
       pageTitle: "가이드라인 분석",
       pageDescription:

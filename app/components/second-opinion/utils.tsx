@@ -10,21 +10,23 @@ import type {
 import { InfoIcon } from "lucide-react";
 import { Badge } from "~/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "~/components/ui/card";
+import { useTranslations } from "~/lib/i18n/context";
 
 // Priority badge component
 export function PriorityBadge({ priority }: { priority: Priority }) {
+  const t = useTranslations().dashboard.secondOpinionPage.report;
   const variants = {
     critical: {
       variant: "destructive" as const,
-      label: "Critical",
+      label: t.badges.priority.critical,
     },
     important: {
       variant: "default" as const,
-      label: "Important",
+      label: t.badges.priority.important,
     },
     helpful: {
       variant: "secondary" as const,
-      label: "Helpful",
+      label: t.badges.priority.helpful,
     },
   };
 
@@ -34,26 +36,27 @@ export function PriorityBadge({ priority }: { priority: Priority }) {
 
 // Urgency badge component
 export function UrgencyBadge({ urgency }: { urgency: Urgency }) {
+  const t = useTranslations().dashboard.secondOpinionPage.report;
   const variants = {
     immediate: {
       variant: "destructive" as const,
       className: "bg-red-600",
-      label: "Immediate",
+      label: t.badges.urgency.immediate,
     },
     high: {
       variant: "default" as const,
       className: "bg-orange-600",
-      label: "High",
+      label: t.badges.urgency.high,
     },
     moderate: {
       variant: "secondary" as const,
       className: "bg-amber-600",
-      label: "Moderate",
+      label: t.badges.urgency.moderate,
     },
     routine: {
       variant: "outline" as const,
       className: "",
-      label: "Routine",
+      label: t.badges.urgency.routine,
     },
   };
 
@@ -67,21 +70,22 @@ export function UrgencyBadge({ urgency }: { urgency: Urgency }) {
 
 // Confidence badge component
 export function ConfidenceBadge({ confidence }: { confidence: Confidence }) {
+  const t = useTranslations().dashboard.secondOpinionPage.report;
   const variants = {
     high: {
       variant: "default" as const,
       className: "bg-green-600",
-      label: "High Confidence",
+      label: t.badges.confidence.high,
     },
     moderate: {
       variant: "secondary" as const,
       className: "bg-yellow-600",
-      label: "Moderate Confidence",
+      label: t.badges.confidence.moderate,
     },
     low: {
       variant: "outline" as const,
       className: "",
-      label: "Low Confidence",
+      label: t.badges.confidence.low,
     },
   };
 
@@ -95,7 +99,8 @@ export function ConfidenceBadge({ confidence }: { confidence: Confidence }) {
 
 // Likelihood badge component
 export function LikelihoodBadge({ likelihood }: { likelihood: string }) {
-  const label = likelihood?.trim() || "Unknown";
+  const t = useTranslations().dashboard.secondOpinionPage.report;
+  const label = likelihood?.trim() || t.likelihood.unknown;
   const normalized = label.toLowerCase();
 
   const config =
@@ -141,10 +146,12 @@ export function DifferentialDiagnosisTable({
 }: {
   diagnoses: DifferentialDiagnosis[];
 }) {
+  const t =
+    useTranslations().dashboard.secondOpinionPage.report.diagnosticReview;
   if (diagnoses.length === 0) {
     return (
       <p className="text-muted-foreground text-sm">
-        No alternative diagnoses identified
+        {t.differentialDiagnoses.empty}
       </p>
     );
   }
@@ -159,7 +166,7 @@ export function DifferentialDiagnosisTable({
           <div className="flex items-start justify-between gap-4">
             <div className="min-w-0">
               <p className="font-medium text-muted-foreground text-xs uppercase">
-                Condition
+                {t.differentialDiagnoses.columns.condition}
               </p>
               <h4 className="break-words font-semibold text-base">
                 {diagnosis.condition}
@@ -169,7 +176,7 @@ export function DifferentialDiagnosisTable({
           </div>
           <div className="space-y-1 text-sm">
             <p className="font-medium text-muted-foreground text-xs uppercase">
-              Clinical reasoning
+              {t.differentialDiagnoses.columns.clinicalReasoning}
             </p>
             <p className="break-words text-muted-foreground leading-relaxed">
               {diagnosis.rationale}
@@ -183,10 +190,12 @@ export function DifferentialDiagnosisTable({
 
 // Recommended tests table
 export function RecommendedTestsTable({ tests }: { tests: RecommendedTest[] }) {
+  const t =
+    useTranslations().dashboard.secondOpinionPage.report.diagnosticReview;
   if (tests.length === 0) {
     return (
       <p className="text-muted-foreground text-sm">
-        No additional tests recommended at this time
+        {t.recommendedTests.empty}
       </p>
     );
   }
@@ -201,7 +210,7 @@ export function RecommendedTestsTable({ tests }: { tests: RecommendedTest[] }) {
           <div className="flex items-start justify-between gap-4">
             <div className="min-w-0">
               <p className="font-medium text-muted-foreground text-xs uppercase">
-                Test
+                {t.recommendedTests.columns.test}
               </p>
               <h4 className="break-words font-semibold text-base">
                 {test.test}
@@ -211,7 +220,7 @@ export function RecommendedTestsTable({ tests }: { tests: RecommendedTest[] }) {
           </div>
           <div className="space-y-1 text-sm">
             <p className="font-medium text-muted-foreground text-xs uppercase">
-              Why it helps
+              {t.recommendedTests.columns.whyItHelps}
             </p>
             <p className="break-words text-muted-foreground leading-relaxed">
               {test.rationale}
@@ -229,6 +238,8 @@ export function TreatmentOptionCard({
 }: {
   treatment: AlternativeTreatment;
 }) {
+  const t =
+    useTranslations().dashboard.secondOpinionPage.report.treatmentOptions;
   return (
     <div className="space-y-3 rounded-lg border bg-card p-4">
       <div className="flex items-center justify-between">
@@ -239,7 +250,7 @@ export function TreatmentOptionCard({
       <div className="space-y-2 text-sm">
         <div>
           <span className="break-words font-medium text-muted-foreground">
-            Evidence:{" "}
+            {t.labels.evidence}{" "}
           </span>
           <span className="break-words">{treatment.evidenceLevel}</span>
           {treatment.nccnCategory && (
@@ -251,14 +262,14 @@ export function TreatmentOptionCard({
 
         <div>
           <span className="break-words font-medium text-muted-foreground">
-            Rationale:{" "}
+            {t.labels.rationale}{" "}
           </span>
           <span className="break-words">{treatment.rationale}</span>
         </div>
 
         <div>
           <span className="break-words font-medium text-muted-foreground">
-            Tradeoffs:{" "}
+            {t.labels.tradeoffs}{" "}
           </span>
           <span className="break-words">{treatment.tradeoffs}</span>
         </div>
@@ -269,6 +280,8 @@ export function TreatmentOptionCard({
 
 // Clinical trial matching card
 export function ClinicalTrialCard({ trial }: { trial: ClinicalTrialMatch }) {
+  const t =
+    useTranslations().dashboard.secondOpinionPage.report.treatmentOptions;
   return (
     <div className="space-y-3 rounded-lg border bg-card p-4">
       <h4 className="break-words font-semibold">{trial.indication}</h4>
@@ -276,7 +289,7 @@ export function ClinicalTrialCard({ trial }: { trial: ClinicalTrialMatch }) {
       {trial.biomarkers.length > 0 && (
         <div>
           <p className="mb-2 break-words font-medium text-sm">
-            Relevant Biomarkers:
+            {t.labels.relevantBiomarkers}
           </p>
           <div className="flex flex-wrap gap-2">
             {trial.biomarkers.map((marker) => (
@@ -291,7 +304,7 @@ export function ClinicalTrialCard({ trial }: { trial: ClinicalTrialMatch }) {
       {trial.keywords.length > 0 && (
         <div>
           <p className="mb-2 break-words font-medium text-sm">
-            Search Keywords for ClinicalTrials.gov:
+            {t.labels.searchKeywords}
           </p>
           <div className="flex flex-wrap gap-2">
             {trial.keywords.map((keyword) => (

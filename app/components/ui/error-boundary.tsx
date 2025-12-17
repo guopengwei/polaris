@@ -1,10 +1,14 @@
 import { AlertTriangleIcon, HomeIcon, RefreshCwIcon } from "lucide-react";
 import { isRouteErrorResponse, useRouteError } from "react-router";
+import { useTranslations } from "~/lib/i18n/context";
 import { Button } from "./button";
 import { Card, CardContent, CardHeader, CardTitle } from "./card";
 
 export function RouteErrorBoundary() {
   const error = useRouteError();
+  const translations = useTranslations();
+  const { common } = translations;
+  const boundaryT = translations.errors.boundary;
 
   if (isRouteErrorResponse(error)) {
     return (
@@ -23,7 +27,9 @@ export function RouteErrorBoundary() {
           <CardContent className="space-y-4">
             {error.data && (
               <p className="text-center text-muted-foreground text-sm">
-                {typeof error.data === "string" ? error.data : "An error occurred"}
+                {typeof error.data === "string"
+                  ? error.data
+                  : translations.errors.generic}
               </p>
             )}
             <div className="flex flex-col gap-2 sm:flex-row sm:justify-center">
@@ -33,12 +39,12 @@ export function RouteErrorBoundary() {
                 className="gap-2"
               >
                 <RefreshCwIcon className="size-4" aria-hidden="true" />
-                Reload Page
+                {common.actions.reloadPage}
               </Button>
               <Button asChild className="gap-2">
                 <a href="/dashboard">
                   <HomeIcon className="size-4" aria-hidden="true" />
-                  Go Home
+                  {common.actions.goHome}
                 </a>
               </Button>
             </div>
@@ -48,7 +54,8 @@ export function RouteErrorBoundary() {
     );
   }
 
-  const errorMessage = error instanceof Error ? error.message : "An unexpected error occurred";
+  const errorMessage =
+    error instanceof Error ? error.message : translations.errors.unexpected;
 
   return (
     <div className="flex min-h-[400px] items-center justify-center p-6">
@@ -60,7 +67,7 @@ export function RouteErrorBoundary() {
             </div>
           </div>
           <CardTitle className="text-center text-2xl">
-            Oops! Something went wrong
+            {boundaryT.title}
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
@@ -69,7 +76,9 @@ export function RouteErrorBoundary() {
           </p>
           {process.env.NODE_ENV === "development" && error instanceof Error && error.stack && (
             <details className="rounded-lg bg-muted p-4 text-xs">
-              <summary className="cursor-pointer font-medium">Stack trace</summary>
+              <summary className="cursor-pointer font-medium">
+                {boundaryT.stackTrace}
+              </summary>
               <pre className="mt-2 overflow-auto whitespace-pre-wrap text-xs">
                 {error.stack}
               </pre>
@@ -82,12 +91,12 @@ export function RouteErrorBoundary() {
               className="gap-2"
             >
               <RefreshCwIcon className="size-4" aria-hidden="true" />
-              Reload Page
+              {common.actions.reloadPage}
             </Button>
             <Button asChild className="gap-2">
               <a href="/dashboard">
                 <HomeIcon className="size-4" aria-hidden="true" />
-                Go Home
+                {common.actions.goHome}
               </a>
             </Button>
           </div>

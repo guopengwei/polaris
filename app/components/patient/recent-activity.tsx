@@ -11,6 +11,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "~/components/ui/select";
+import { useTranslations } from "~/lib/i18n/context";
 import type { PatientAuditEntry } from "~/lib/services/patient-audit.server";
 
 type RecentActivityProps = {
@@ -24,10 +25,14 @@ type RecentActivityProps = {
 export function RecentActivity({
   entries,
   resourceTypes,
-  title = "Recent activity",
-  emptyMessage = "No recent activity from your support team.",
+  title,
+  emptyMessage,
   initialLimit,
 }: RecentActivityProps) {
+  const translations = useTranslations();
+  const t = translations.dashboard.access.audit;
+  const accessT = translations.dashboard.access;
+
   const [timeframe, setTimeframe] = useState("all");
   const [resourceTypeFilter, setResourceTypeFilter] = useState("all");
   const [isExpanded, setIsExpanded] = useState(false);
@@ -59,10 +64,10 @@ export function RecentActivity({
   });
 
   const timeframeOptions = [
-    { value: "all", label: "All time" },
-    { value: "24h", label: "Last 24 hours" },
-    { value: "7d", label: "Last 7 days" },
-    { value: "30d", label: "Last 30 days" },
+    { value: "all", label: t.timeframes.all },
+    { value: "24h", label: t.timeframes["24h"] },
+    { value: "7d", label: t.timeframes["7d"] },
+    { value: "30d", label: t.timeframes["30d"] },
   ];
 
   const hasLimit =
@@ -76,13 +81,13 @@ export function RecentActivity({
   return (
     <Card>
       <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <CardTitle className="text-lg">{title}</CardTitle>
+        <CardTitle className="text-lg">{title ?? t.title}</CardTitle>
         <div className="flex flex-wrap items-center gap-3 text-xs">
           <div className="flex items-center gap-2">
-            <span className="text-muted-foreground">Timeframe</span>
+            <span className="text-muted-foreground">{t.timeframeLabel}</span>
             <Select value={timeframe} onValueChange={setTimeframe}>
               <SelectTrigger className="w-40">
-                <SelectValue placeholder="Timeframe" />
+                <SelectValue placeholder={t.timeframePlaceholder} />
               </SelectTrigger>
               <SelectContent>
                 {timeframeOptions.map((option) => (
@@ -95,19 +100,19 @@ export function RecentActivity({
           </div>
           {resourceTypes.length > 1 ? (
             <div className="flex items-center gap-2 text-xs">
-              <span className="text-muted-foreground">Filter</span>
+              <span className="text-muted-foreground">{t.filterLabel}</span>
               <Select
                 value={resourceTypeFilter}
                 onValueChange={setResourceTypeFilter}
               >
                 <SelectTrigger className="w-40">
-                  <SelectValue placeholder="All activity" />
+                  <SelectValue placeholder={t.filterPlaceholder} />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="all">All activity</SelectItem>
+                  <SelectItem value="all">{t.filters.all}</SelectItem>
                   {resourceTypes.map((type) => (
                     <SelectItem key={type} value={type}>
-                      {formatResourceType(type)}
+                      {formatResourceType(type, t.resourceTypes)}
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -120,8 +125,8 @@ export function RecentActivity({
         {filteredEntries.length === 0 ? (
           <p className="text-muted-foreground">
             {entries.length === 0
-              ? emptyMessage
-              : "No activity matches your filter."}
+              ? (emptyMessage ?? t.empty.none)
+              : t.empty.filtered}
           </p>
         ) : (
           visibleEntries.map((entry) => (
@@ -131,14 +136,16 @@ export function RecentActivity({
             >
               <p className="font-medium">{entry.description}</p>
               <div className="mt-1 flex flex-wrap items-center gap-2 text-muted-foreground text-xs">
-                <span>{entry.actorName ?? "System"}</span>
+                <span>{entry.actorName ?? t.actorFallback}</span>
                 <span>•</span>
-                <span>{formatRelative(entry.createdAt)}</span>
+                <span>
+                  {formatRelative(entry.createdAt, accessT.relativeFallback)}
+                </span>
                 {entry.actorRole ? (
                   <>
                     <span>•</span>
                     <Badge variant="outline" className="text-xs">
-                      {formatRole(entry.actorRole)}
+                      {formatRole(entry.actorRole, t.roles)}
                     </Badge>
                   </>
                 ) : null}
@@ -154,7 +161,7 @@ export function RecentActivity({
             className="px-0 text-primary"
             onClick={() => setIsExpanded((prev) => !prev)}
           >
-            {isExpanded ? "Show less" : "Show more"}
+            {isExpanded ? t.actions.showLess : t.actions.showMore}
           </Button>
         ) : null}
       </CardContent>
@@ -162,27 +169,42 @@ export function RecentActivity({
   );
 }
 
-function formatRelative(value: string | null | undefined) {
-  if (!value) return "recently";
+function formatRelative(value: string | null | undefined, fallback: string) {
+  if (!value) return fallback;
   try {
     return formatDistanceToNowStrict(parseISO(value), { addSuffix: true });
   } catch {
-    return "recently";
+    return fallback;
   }
 }
 
-function formatResourceType(resourceType: string) {
+function formatResourceType(
+  resourceType: string,
+  translations?: Record<string, string>,
+) {
+  const resolved = translations?.[resourceType];
+  if (resolved) {
+    return resolved;
+  }
   return resourceType
     .split("_")
     .map((segment) => segment.charAt(0).toUpperCase() + segment.slice(1))
     .join(" ");
 }
 
-function formatRole(role: string) {
-  if (role === "admin") return "Admin";
-  if (role === "patient") return "Patient";
+function formatRole(
+  role: string,
+  translations: {
+    admin: string;
+    patient: string;
+    supportTeam: string;
+    unknown: string;
+  },
+) {
+  if (role === "admin") return translations.admin;
+  if (role === "patient") return translations.patient;
   if (role.startsWith("caregiver")) {
-    return "Support Team";
+    return translations.supportTeam;
   }
-  return role;
+  return translations.unknown;
 }

@@ -5,6 +5,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { cn } from "~/lib/utils";
 import { Button } from "~/components/ui/button";
 import { useIsMobile } from "~/hooks/use-mobile";
+import { useTranslations } from "~/lib/i18n/context";
 
 interface ScrollToTopProps {
   threshold?: number;
@@ -22,6 +23,7 @@ export function ScrollToTop({
   className,
   mobileOnly = true,
 }: ScrollToTopProps) {
+  const { common } = useTranslations();
   const [isVisible, setIsVisible] = React.useState(false);
   const isMobile = useIsMobile();
 
@@ -67,7 +69,7 @@ export function ScrollToTop({
             size="icon-lg"
             onClick={scrollToTop}
             className="rounded-full shadow-lg"
-            aria-label="Scroll to top"
+            aria-label={common.actions.scrollToTop}
           >
             <ChevronUp className="size-5" />
           </Button>

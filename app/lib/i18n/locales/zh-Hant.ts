@@ -2407,6 +2407,251 @@ export const zh_Hant: TranslationDictionaryOverride = {
       },
     },
     guidelines: {
+      components: {
+        diagnosis: {
+          summary: {
+            title: "診斷摘要",
+          },
+          tnm: {
+            title: "TNM 分期深度解析",
+            tumor: "T - 腫瘤",
+            visualImplication: "影像意涵：",
+            nodes: "N - 淋巴結",
+            prognosticImplication: "預後意涵：",
+            metastasis: "M - 轉移",
+            clinicalStage: "臨床分期分組",
+            notAvailable: "未提供 TNM 分期資訊",
+            notAvailableDesc:
+              "在您的醫療記錄中未找到分期細節。請與您的腫瘤科醫師討論以取得完整的分期資訊。",
+          },
+          molecular: {
+            title: "分子與生物學特徵（「指紋」）",
+            understanding: "理解生物標記：",
+            prognosticLabel: "預後標記：",
+            prognosticDesc: "提示疾病的侵襲性程度",
+            predictiveLabel: "預測標記：",
+            predictiveDesc: "提示哪些藥物更可能有效",
+            bothLabel: "兩者：",
+            bothDesc: "同時具有預後與預測價值的標記",
+          },
+          gaps: {
+            title: "關鍵資料缺口（需處理）",
+            nextSteps: "下一步：",
+            requestTests:
+              "請盡快向腫瘤科醫師申請這些檢測。這些檢測是 NCCN 指南進行最佳治療規劃所要求的。",
+          },
+        },
+        doctorQuestions: {
+          title: "醫師溝通指南",
+          howToUse: {
+            title: "如何使用本指南：",
+            description:
+              "這些問題已依您的醫療情況量身打造，旨在協助您與腫瘤科醫師進行更有效的討論。您可以複製到筆記或列印本頁，於就診時攜帶。",
+          },
+          copyAll: "複製全部問題",
+          critical: {
+            title: "關鍵問題",
+            description: "這些問題涉及需要盡快討論的緊急或重要照護事項。",
+          },
+          important: {
+            title: "重要問題",
+            description: "這些問題將協助釐清重要治療決策，並優化您的照護計劃。",
+          },
+          helpful: {
+            title: "有幫助的問題",
+            description: "這些問題可提供額外洞見，幫助您更了解病情與治療。",
+          },
+          noQuestions:
+            "未識別到特定問題。請與您的腫瘤科醫師討論治療計劃與任何疑慮。",
+          whyMatters: "為什麼重要：",
+          copied: "已複製！",
+          copy: "複製",
+          toasts: {
+            questionCopied: "問題已複製到剪貼簿",
+            allCopied: "所有問題已複製到剪貼簿",
+          },
+        },
+        executiveSummary: {
+          assessment: {
+            compliant: "符合",
+            partiallyCompliant: "部分符合",
+            needsOptimization: "需要優化",
+            criticalGaps: "關鍵缺口",
+          },
+          overallAssessment: {
+            title: "整體評估",
+            statusLabel: "NCCN 符合狀態：",
+            scoreLabel: "符合分數：",
+            scoreVisualization: "分數視覺化：",
+          },
+          summary: {
+            title: "執行摘要",
+          },
+          insights: {
+            title: "本報告包含",
+            diagnosis: {
+              title: "精準診斷",
+              description: "TNM 分期、分子特徵與已識別的資料缺口",
+            },
+            treatment: {
+              title: "治療策略",
+              description: "循證治療選項、時間線與臨床試驗",
+            },
+            toxicity: {
+              title: "毒性管理",
+              description: "副作用特徵與治療前準備步驟",
+            },
+            holistic: {
+              title: "全人照護",
+              description: "營養策略、補充品交互作用與家庭考量",
+            },
+            questions: {
+              title: "醫師問題",
+              description: "依您的情況排序的優先問題",
+            },
+            trials: {
+              title: "臨床試驗",
+              keyword: "試驗配對關鍵字",
+              keywordSingular: "試驗配對關鍵字",
+              keywordPlural: "試驗配對關鍵字",
+              identified: "已識別",
+            },
+          },
+          disclaimer: {
+            title: "📋 本報告旨在協助您更好地做出決策",
+            description:
+              "此綜合分析旨在協助您深入理解診斷與治療選擇，並不取代專業醫療建議。在做出任何治療決策前，請務必與您的腫瘤科團隊討論本報告內容。",
+          },
+        },
+        holistic: {
+          patterns: {
+            likelyFamilial: "可能為家族性（遺傳）",
+            possiblyFamilial: "可能與家族相關",
+            likelySporadic: "可能為散發性（非遺傳）",
+          },
+          nutritional: {
+            title: "營養精準策略",
+            dietaryApproach: "飲食策略：",
+            specificRecommendations: "具體建議：",
+            supplementInteractions: "補充品交互作用：",
+            important: "重要：",
+            supplementWarning:
+              "部分補充品可能影響治療。在服用任何補充品、草藥或維生素前，請與腫瘤科醫師共同檢視此清單。",
+            notAvailable: "未提供營養策略資訊",
+            table: {
+              supplement: "補充品",
+              interaction: "交互作用",
+              recommendation: "建議",
+            },
+          },
+          psychosocial: {
+            title: "心理社會與家庭考量",
+            heritableRisk: "遺傳風險分析：",
+            geneticCounseling: "建議遺傳諮詢：",
+            geneticCounselingDesc:
+              "根據分析結果，您可能會從遺傳諮詢與檢測中受益。這有助於識別可能影響治療決策與家屬篩檢建議的遺傳性癌症症候群（如 Lynch 症候群或 BRCA 變異）。",
+            caregiver: "給支持團隊／照護者：",
+          },
+        },
+        toxicity: {
+          matrix: {
+            title: "個人化副作用矩陣",
+            understanding: "理解副作用：",
+            acuteLabel: "急性／即時：",
+            acuteDesc:
+              "在治療期間或治療後不久出現的副作用（例如：噁心、輸注反應）",
+            cumulativeLabel: "累積性：",
+            cumulativeDesc:
+              "隨重複劑量在時間上加重或累積的副作用（例如：神經病變、疲勞、貧血）",
+            longTermLabel: "長期／潛伏：",
+            longTermDesc:
+              "可能在數月或數年後出現的副作用（例如：心臟毒性、繼發性惡性腫瘤）",
+            importantNote: "重要提示：",
+            importantNoteDesc:
+              "這些副作用已對應到您擬定治療計劃中的特定藥物。並非所有患者都會經歷所有副作用。您的醫療團隊將密切監測，並提供支持性照護以管理發生的副作用。",
+          },
+          prehab: {
+            title: "治療前準備計劃",
+            preparing: "治療前準備：",
+            preparingDesc:
+              "這些措施應在治療開始前完成，以降低風險並提升身體對治療的準備度。請與您的醫療團隊逐項討論。",
+            notAvailable: "目前未識別到具體的治療前準備建議。",
+          },
+        },
+        treatmentStrategy: {
+          decisionTree: {
+            title: "治療決策樹",
+            understanding: "理解治療路徑：",
+            understandingDesc:
+              "NCCN 指南提供多種治療路徑。下方每條路徑皆代表一種可行的治療策略，考量點各不相同。請與腫瘤科醫師討論哪條路徑最適合您的情況。",
+            notAvailable: "未提供治療決策樹。請與腫瘤科醫師討論治療選項。",
+          },
+          timeline: {
+            title: "治療時間線",
+            phases: "治療階段：",
+            phasesDesc:
+              "此時間線展示預期的照護順序與各階段的估計時間。實際時間可能因治療反應與副作用而有所不同。",
+            notAvailable: "未提供治療時間線",
+          },
+          trials: {
+            title: "臨床試驗配對",
+            howToFind: "如何尋找相關試驗：",
+            howToFindDescPrefix: "使用這些關鍵字搜尋 ",
+            howToFindDescSuffix:
+              "，或詢問腫瘤科醫師是否有與您特定變異相符的試驗。",
+            keywords: "搜尋關鍵字：",
+          },
+        },
+        utils: {
+          priority: {
+            critical: "關鍵",
+            important: "重要",
+            helpful: "有幫助",
+            unknown: "未知優先度",
+          },
+          urgency: {
+            immediate: "立即",
+            high: "高",
+            moderate: "中等",
+            unknown: "未知緊急程度",
+          },
+          markerType: {
+            prognostic: "預後",
+            predictive: "預測",
+            both: "兩者",
+            unknown: "未知標記",
+          },
+          biomarkerTable: {
+            empty: "未識別到分子標記",
+            biomarker: "生物標記",
+            result: "結果",
+            significance: "臨床意義",
+          },
+          timeline: {
+            notAvailable: "未提供治療時間線",
+          },
+          treatmentPath: {
+            protocol: "方案：",
+            mechanism: "機制：",
+            evidence: "證據等級：",
+            contraindications: "禁忌警示",
+          },
+          sideEffectMatrix: {
+            empty: "未提供副作用資訊",
+            drug: "藥物",
+            acute: "急性（即時）",
+            cumulative: "累積（隨時間）",
+            longTerm: "長期／潛伏",
+          },
+          prehab: {
+            empty: "未提供治療前準備建議",
+            timing: "時間：",
+          },
+        },
+      },
+      common: {
+        unknown: "未知",
+      },
       breadcrumb: "指南",
       pageTitle: "指南分析",
       pageDescription:
