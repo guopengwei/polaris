@@ -150,7 +150,7 @@ export async function runDeepSearchRound(
   const raw = await callGeminiGroundedRound(prompt, {
     google: client.google,
     temperature: determineTemperature(input.intent),
-    maxTokens: 16000,
+    maxTokens: 65536,
     tools,
   });
 
@@ -196,7 +196,7 @@ export async function generateDeepSearchReport(
       config: {
         temperature: 0.35,
         topP: 0.95,
-        maxOutputTokens: 64000,
+        maxOutputTokens: 65536,
       },
     });
   } catch (error) {

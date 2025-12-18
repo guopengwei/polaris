@@ -42,7 +42,7 @@ describe("GeminiAdapter", () => {
       namespace: "pipeline",
       fingerprint: await import("@workers/shared/llm-cache").then((m) =>
         m.hashFingerprint([
-          "gemini-2.5-flash",
+          "gemini-3-flash-preview",
           "Summarise document",
           "",
           "en",
@@ -102,7 +102,7 @@ describe("GeminiAdapter", () => {
       breaker,
       logger,
       apiKey: "custom-key",
-      model: "gemini-2.5-flash",
+      model: "gemini-3-flash-preview",
       maxAttempts: 2,
       backoffBaseMs: 100,
       backoffMaxMs: 1000,
@@ -136,7 +136,7 @@ describe("GeminiAdapter", () => {
           message: { role: "assistant", content: "fallback response" },
         },
       ],
-      model: "gemini-2.5-flash",
+      model: "gemini-3-flash-preview",
     });
 
     const adapter = new GeminiAdapter({

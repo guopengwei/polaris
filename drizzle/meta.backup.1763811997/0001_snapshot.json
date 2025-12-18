@@ -2702,7 +2702,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "'gemini-2.5-flash'"
+          "default": "'gemini-3-flash-preview'"
         },
         "metadata": {
           "name": "metadata",

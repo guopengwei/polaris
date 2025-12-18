@@ -63,7 +63,7 @@ export interface GeminiResult {
 type GeminiProvider = "google" | "openai" | "kaopu";
 type ProviderMode = "auto" | "google" | "openai";
 
-const DEFAULT_GOOGLE_MODEL = "gemini-2.5-flash";
+const DEFAULT_GOOGLE_MODEL = "gemini-3-flash-preview";
 const DEFAULT_MAX_ATTEMPTS = 3;
 const DEFAULT_BACKOFF_BASE_MS = 500;
 const DEFAULT_BACKOFF_MAX_MS = 5_000;

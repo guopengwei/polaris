@@ -352,7 +352,7 @@ function createGeminiClient(env: TrialMatcherWorkerEnv): {
   const openAiApiKey = env.OPENAI_API_KEY;
   const openAiBase =
     env.OPENAI_BASE_URL?.trim() || "https://openrouter.ai/api/v1";
-  const openAiModel = env.OPENAI_MODEL?.trim() || "gemini-2.5-flash";
+  const openAiModel = env.OPENAI_MODEL?.trim() || "gemini-3-flash-preview";
   const openAi =
     openAiApiKey && openAiApiKey.length > 0
       ? {

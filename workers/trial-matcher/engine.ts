@@ -12,7 +12,7 @@ import { getResponseText } from "~/lib/gemini/response";
 import { getLanguageName } from "~/lib/i18n/language-names";
 import { clampTrialAssessmentLimit } from "~/lib/services/trial-matching/constants";
 
-const SEARCH_MODEL = "gemini-2.5-flash";
+const SEARCH_MODEL = "gemini-3-flash-preview";
 const MEDGEMMA_MODEL = DEFAULT_KAOPU_MEDGEMMA_MODEL;
 const MEDGEMMA_MAX_OUTPUT = 8000;
 const DEFAULT_CONTEXT_HASH = "unknown";
@@ -510,7 +510,7 @@ Return ONLY a JSON object with:
     try {
       const raw = await this.callModelWithFallback(prompt, {
         temperature: 0.1,
-        maxTokens: 64000,
+        maxTokens: 65536,
         responseMimeType: "application/json",
       });
       const parsed = parseGeminiJson<Partial<TrialSearchTerms>>(raw);
@@ -952,7 +952,7 @@ Return ONLY a JSON object:
     try {
       const raw = await this.callModelWithFallback(prompt, {
         temperature: 0.3,
-        maxTokens: 64000,
+        maxTokens: 65536,
         responseMimeType: "application/json",
       });
       type AssessmentResponse = Partial<TrialAssessment> & {
@@ -1063,7 +1063,7 @@ Return ONLY a JSON object:
       try {
         const raw = await this.callModelWithFallback(prompt, {
           temperature: 0.3,
-          maxTokens: 64000,
+          maxTokens: 65536,
           responseMimeType: "application/json",
         });
         const parsed = parseGeminiJson<
@@ -1761,7 +1761,7 @@ Return ONLY a JSON object:
     // 3) OpenAI-compatible (OpenRouter) fallback
     if (this.openAiClient) {
       const response = await this.openAiClient.chat.completions.create({
-        model: this.openAiModel ?? "gemini-2.5-flash",
+        model: this.openAiModel ?? "gemini-3-flash-preview",
         messages: [{ role: "user", content: prompt }],
         temperature: config.temperature,
         max_tokens: Math.min(config.maxTokens, 8000),

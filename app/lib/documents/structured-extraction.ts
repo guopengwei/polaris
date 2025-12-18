@@ -10,7 +10,7 @@ import { parseGeminiJson } from "~/lib/gemini/parse-json";
 import { getResponseText } from "~/lib/gemini/response";
 import { getLanguageName } from "~/lib/i18n/language-names";
 
-const MODEL_NAME = "gemini-2.5-flash";
+const MODEL_NAME = "gemini-3-flash-preview";
 const MAX_CONTEXT_LENGTH = 32_000;
 
 const ALLOWED_EVENT_TYPES = new Set([

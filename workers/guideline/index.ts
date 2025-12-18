@@ -1125,11 +1125,11 @@ Important:
 
   try {
     const response = await client.models.generateContent({
-      model: "gemini-2.5-flash",
+      model: "gemini-3-flash-preview",
       contents: [{ role: "user", parts: [{ text: prompt }] }],
       config: {
         temperature: 0.1,
-        maxOutputTokens: 16000,
+        maxOutputTokens: 65536,
         responseMimeType: "application/json",
       },
     });

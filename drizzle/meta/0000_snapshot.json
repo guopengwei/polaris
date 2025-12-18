@@ -3148,7 +3148,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "'gemini-2.5-pro'"
+          "default": "'gemini-3-flash-preview'"
         },
         "metadata": {
           "name": "metadata",

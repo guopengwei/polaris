@@ -48,7 +48,7 @@ type SecondOpinionRow = typeof secondOpinionReports.$inferSelect;
 
 type SecondOpinionJobRow = typeof guidelineJobs.$inferSelect;
 
-export const SECOND_OPINION_MODEL = "gemini-2.5-pro";
+export const SECOND_OPINION_MODEL = "gemini-3-flash-preview";
 export const SECOND_OPINION_QUEUE_NAME = "polaris-second-opinion";
 export const DEFAULT_SECOND_OPINION_HASH = "default-no-questions";
 export const MAX_JOB_LATENCY_MS = 600_000; // 10 minutes to cover queue delays
@@ -630,7 +630,7 @@ Generate your second opinion now, following the 5-step reasoning framework above
     contents: [{ role: "user", parts: [{ text: prompt }] }],
     config: {
       temperature: 0.2,
-      maxOutputTokens: 64000,
+      maxOutputTokens: 65536,
       tools,
     },
   });
