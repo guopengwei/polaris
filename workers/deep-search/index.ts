@@ -587,7 +587,7 @@ async function translateMarkdownReport(
     config: {
       temperature: 0.2,
       topP: 0.95,
-      maxOutputTokens: 64000,
+      maxOutputTokens: 65536,
     },
   });
 

@@ -12,7 +12,7 @@ CREATE TABLE `deep_search_reports_new` (
   `biomarker_context` text,
   `full_report` text,
   `citation_count` integer DEFAULT 0 NOT NULL,
-  `model` text DEFAULT 'gemini-2.5-pro' NOT NULL,
+  `model` text DEFAULT 'gemini-3-flash-preview' NOT NULL,
   `metadata` text,
   `started_at` integer,
   `completed_at` integer,
@@ -54,5 +54,5 @@ PRAGMA foreign_keys=ON;
 
 -- Ensure any legacy rows referencing the deprecated model value are updated
 UPDATE `deep_search_reports`
-  SET `model` = 'gemini-2.5-pro'
+  SET `model` = 'gemini-3-flash-preview'
   WHERE `model` = 'gemini-3-pro-preview';

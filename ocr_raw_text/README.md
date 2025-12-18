@@ -49,9 +49,7 @@ Primary (Kaopu / Hunyuan & Medgemma)
 - `PRIMARY_MAX_RETRIES` – Retry attempts for primary OCR (default inherits Qwen retry config)
 
 Fallback (Aizex / Qwen)
-- `AIZEX_API_BASE_URL` – Base URL for Aizex fallback (default `https://aizex.top/v1`)
-- `AIZEX_API_KEY` / `PRIMARY_FALLBACK_API_KEY` / `PPAICODE_API_KEY` – Aizex fallback API key
-- `AIZEX_MODEL` / `SECONDARY_MODEL` – Fallback model (default `gemini-2.5-flash`)
+- (Removed) Aizex fallback is no longer supported.
 - `QWEN_API_KEY` – API key for DashScope/Qwen fallback
 - `QWEN_API_BASE_URL` / `QWEN_OPENAI_BASE_URL` – Base URL for Qwen OpenAI-compatible endpoint (default `https://dashscope.aliyuncs.com/compatible-mode/v1`)
 - `QWEN_OCR_MODEL` – OCR fallback model (default `qwen-ocr`)
@@ -75,9 +73,6 @@ Security / Limits / Misc
   "HUNYUAN_OCR_MODEL": "hunyuanocr",
   "MEDGEMMA_MODEL": "medgemma-27b-it",
   "PRIMARY_MAX_RETRIES": "3",
-  "AIZEX_API_BASE_URL": "https://aizex.top/v1",
-  "AIZEX_API_KEY": "",
-  "AIZEX_MODEL": "gemini-2.5-flash",
   "QWEN_API_BASE_URL": "https://dashscope.aliyuncs.com/compatible-mode/v1",
   "QWEN_API_KEY": "",
   "QWEN_OCR_MODEL": "qwen-ocr",

@@ -12,10 +12,10 @@ declare namespace Cloudflare {
 		DOC_STRUCTURED_ATTEMPTS: "3";
 		DOC_STRUCTURED_BACKOFF_MS: "500";
 		DOC_STRUCTURED_BACKOFF_MAX_MS: "5000";
-		GEMINI_MODEL: "gemini-2.5-flash";
+		GEMINI_MODEL: "gemini-3-flash-preview";
 		GENAI_PROVIDER_MODE: "auto";
 		OPENAI_BASE_URL: "https://openrouter.ai/api/v1";
-		OPENAI_MODEL: "gemini-2.5-flash";
+		OPENAI_MODEL: "gemini-3-flash-preview";
 		ADMIN_USER_IDS: "admin_ops_prod";
 		DOC_FAILURE_ALERT_THRESHOLD: "0.1";
 		DOC_FAILURE_ALERT_WINDOW_HOURS: "24";

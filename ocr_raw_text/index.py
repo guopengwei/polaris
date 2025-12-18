@@ -77,20 +77,6 @@ def _get_fallback_client() -> OpenAI:
   return OpenAI(api_key=_get_env("QWEN_API_KEY"), base_url=base_url.rstrip("/"))
 
 
-@lru_cache(maxsize=1)
-def _get_aizex_client() -> OpenAI:
-  """First fallback client (Aizex)."""
-  base_url = os.getenv("AIZEX_API_BASE_URL") or "https://aizex.top/v1"
-  api_key = (
-    os.getenv("AIZEX_API_KEY")
-    or os.getenv("PRIMARY_FALLBACK_API_KEY")
-    or os.getenv("PPAICODE_API_KEY")
-  )
-  if not api_key:
-    raise ConfigurationError("AIZEX_API_KEY or PRIMARY_FALLBACK_API_KEY is required for Aizex fallback.")
-  return OpenAI(api_key=api_key, base_url=base_url.rstrip("/"))
-
-
 def _parse_event(event: Any) -> tuple[Dict[str, str], Dict[str, Any]]:
   envelope: Dict[str, Any] = {}
   if isinstance(event, (bytes, bytearray)):
@@ -799,28 +785,7 @@ def _summarize_document(markdown_text: Optional[str], plain_text: str) -> Dict[s
           logger.info("Primary API summary successful with model %s", primary_model)
           return summary
     except Exception as exc:
-      logger.warning("Primary API summary failed: %s, falling back to Aizex/Qwen", exc)
-
-  # First fallback to Aizex if configured
-  if os.getenv("AIZEX_API_KEY") or os.getenv("PRIMARY_FALLBACK_API_KEY") or os.getenv("PPAICODE_API_KEY"):
-    try:
-      client = _get_aizex_client()
-      aizex_model = os.getenv("AIZEX_MODEL") or os.getenv("SECONDARY_MODEL") or "gemini-2.5-flash"
-      completion = client.chat.completions.create(
-        model=aizex_model,
-        messages=messages,
-        temperature=0.1,
-      )
-      if completion.choices:
-        content = _extract_message_text(completion.choices[0].message.content)
-        if content:
-          summary = _parse_summary_json(content)
-          if not summary.get("document_type"):
-            summary["document_type"] = _determine_document_type(plain_text_clean)
-          logger.info("Aizex summary successful with model %s", aizex_model)
-          return summary
-    except Exception as exc:
-      logger.warning("Aizex summary failed: %s, falling back to Qwen", exc)
+      logger.warning("Primary API summary failed: %s, falling back to Qwen", exc)
 
   # Fallback to Qwen
   client = _get_fallback_client()

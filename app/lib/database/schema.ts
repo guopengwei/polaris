@@ -921,7 +921,7 @@ export const deepSearchReports = sqliteTable(
     biomarkerContext: text("biomarker_context"),
     fullReport: text("full_report"),
     citationCount: integer("citation_count").notNull().default(0),
-    model: text("model").notNull().default("gemini-2.5-pro"),
+    model: text("model").notNull().default("gemini-3-flash-preview"),
     metadata: text("metadata"),
     startedAt: integer("started_at", { mode: "timestamp" }),
     completedAt: integer("completed_at", { mode: "timestamp" }),

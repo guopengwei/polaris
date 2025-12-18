@@ -41,7 +41,7 @@ function mockGeminiResponse(markdown: string) {
   return {
     text: () => markdown,
     response: {
-      modelVersion: "gemini-2.5-flash",
+      modelVersion: "gemini-3-flash-preview",
       candidates: [
         {
           content: {
@@ -101,7 +101,7 @@ describe("generateGeminiMarkdown helper", () => {
     expect(result.summary).toBe("Therapy stable.");
     expect(result.markdown).toContain("## Findings");
     expect(result.markdown).not.toContain("Assistant Quick Take");
-    expect(result.model).toBe("gemini-2.5-flash");
+    expect(result.model).toBe("gemini-3-flash-preview");
   });
 
   it("adds language instructions to the prompt when requested", async () => {
@@ -224,7 +224,7 @@ describe("generateGeminiMarkdown helper", () => {
           },
         },
       ],
-      model: "gemini-2.5-flash",
+      model: "gemini-3-flash-preview",
     });
 
     const result = await generateGeminiMarkdown({
