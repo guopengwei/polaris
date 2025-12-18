@@ -16,12 +16,16 @@ import { Button } from "~/components/ui/button";
 import { authClient } from "~/lib/auth/auth.client";
 import { serverAuth } from "~/lib/auth/auth.server";
 import { AppInfo, SOCIAL_PROVIDER_CONFIGS } from "~/lib/config";
+import { resolveClientLanguage } from "~/lib/i18n/client";
 import { useTranslations } from "~/lib/i18n/context";
+import { getMergedDictionary } from "~/lib/i18n/dictionaries";
+import { getMetaDictionary } from "~/lib/i18n/meta";
 import { signInSchema } from "~/lib/validations/auth";
 import type { Route } from "./+types/sign-in";
 
-export const meta: Route.MetaFunction = () => {
-  return [{ title: `Sign In - ${AppInfo.name}` }];
+export const meta: Route.MetaFunction = ({ matches }) => {
+  const title = getMetaDictionary(matches).auth.pageTitles.signIn;
+  return [{ title: `${title} - ${AppInfo.name}` }];
 };
 
 // Server-side action handles form POST when client JS hasn't hydrated yet.
@@ -59,11 +63,13 @@ export async function action({ request }: Route.ActionArgs) {
 }
 
 export async function clientAction({ request }: Route.ClientActionArgs) {
+  const authErrors = getMergedDictionary(resolveClientLanguage(request)).auth
+    .errors;
   const formData = await request.clone().formData();
   const submission = parseWithZod(formData, { schema: signInSchema });
 
   if (submission.status !== "success") {
-    return toast.error("Invalid form data.");
+    return toast.error(authErrors.invalidFormData);
   }
 
   const redirectCandidate = submission.value.redirectTo;
@@ -83,9 +89,9 @@ export async function clientAction({ request }: Route.ClientActionArgs) {
       if (error) {
         // Check if error is due to unverified email (403 status)
         if (error.status === 403) {
-          toast.error("Please verify your email address before signing in.", {
+          toast.error(authErrors.verifyEmailBeforeSignIn, {
             action: {
-              label: "Resend Email",
+              label: authErrors.resendEmail,
               onClick: () => {
                 window.location.href = "/auth/resend-verification";
               },
@@ -94,7 +100,7 @@ export async function clientAction({ request }: Route.ClientActionArgs) {
           });
           return null;
         }
-        return toast.error(error.message || "Sign in failed.");
+        return toast.error(error.message || authErrors.signInFailed);
       }
       shouldRedirectAfterAuth = true;
       break;
@@ -111,13 +117,13 @@ export async function clientAction({ request }: Route.ClientActionArgs) {
         newUserCallbackURL: onboardingUrl,
       });
       if (error) {
-        return toast.error(error.message || `${provider} sign in failed.`);
+        return toast.error(error.message || authErrors.signInFailed);
       }
       break;
     }
 
     default:
-      return toast.error("Invalid login method.");
+      return toast.error(authErrors.invalidLoginMethod);
   }
 
   if (shouldRedirectAfterAuth) {

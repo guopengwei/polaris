@@ -11,6 +11,7 @@ import { isCaregiverRole } from "~/lib/constants/roles";
 import { useTranslations } from "~/lib/i18n/context";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries";
 import { resolveEffectiveAiLanguage } from "~/lib/i18n/effective-language.server";
+import { getMetaDictionary } from "~/lib/i18n/meta";
 import {
   type CaregiverRelationshipWithUsers,
   getCaregiverPatients,
@@ -33,9 +34,11 @@ type LoaderData = {
   metaTitle: string;
 };
 
-export const meta: Route.MetaFunction = ({ data }) => [
-  { title: data?.metaTitle ?? "Caregiver Dashboard" },
-];
+export const meta: Route.MetaFunction = ({ data, matches }) => {
+  const fallbackTitle =
+    getMetaDictionary(matches).dashboard.caregiver.metaTitle;
+  return [{ title: data?.metaTitle ?? fallbackTitle }];
+};
 
 export const handle = {
   breadcrumb: (t: (key: string) => string) => ({
@@ -48,7 +51,7 @@ export async function loader({ request }: Route.LoaderArgs) {
   const { user } = await requireUser(request.headers);
 
   if (!isCaregiverRole(user.role)) {
-    throw new Response("Not Found", { status: 404 });
+    throw new Response(null, { status: 404 });
   }
 
   const [patients, threads] = await Promise.all([
@@ -61,12 +64,12 @@ export async function loader({ request }: Route.LoaderArgs) {
 
   const language = await resolveEffectiveAiLanguage({ request, user });
   const t = getMergedDictionary(language);
-  const metaTitle = t.dashboard.caregiver.metaTitle ?? "Support Team Dashboard";
+  const metaTitle = t.dashboard.caregiver.metaTitle;
 
   return data<LoaderData>({
     caregiver: {
       id: user.id,
-      name: user.name ?? user.email ?? "Caregiver",
+      name: user.name ?? user.email ?? t.dashboard.caregiver.nameFallback,
       email: user.email ?? "",
     },
     patients,

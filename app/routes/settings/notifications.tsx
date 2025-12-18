@@ -25,6 +25,9 @@ import {
   TableRow,
 } from "~/components/ui/table";
 import { useTranslations } from "~/lib/i18n/context";
+import { getMergedDictionary } from "~/lib/i18n/dictionaries";
+import { getMetaDictionary } from "~/lib/i18n/meta";
+import { resolveRequestLanguage } from "~/lib/i18n/server";
 import {
   normaliseSendMinutes,
   REMINDER_CADENCES,
@@ -48,7 +51,11 @@ const timezoneOptions = [
   "Asia/Singapore",
 ];
 
-export const meta: Route.MetaFunction = () => [{ title: "Notifications" }];
+export const meta: Route.MetaFunction = ({ matches }) => {
+  const title =
+    getMetaDictionary(matches).dashboard.settings.pages.notifications.title;
+  return [{ title }];
+};
 
 export async function loader({ request }: Route.LoaderArgs) {
   const { user } = await requireUser(request.headers);
@@ -78,11 +85,14 @@ function minutesToTimeString(minutes: number): string {
 
 export async function action({ request, context: _context }: Route.ActionArgs) {
   const { user } = await requireUser(request.headers);
+  const { language } = await resolveRequestLanguage(request);
+  const notificationsT =
+    getMergedDictionary(language).dashboard.settings.pages.notifications;
 
   const formData = await request.clone().formData();
   const intent = formData.get("intent");
   if (intent !== "update-preferences") {
-    return dataWithError(null, "Unsupported action");
+    return dataWithError(null, notificationsT.toasts.unsupportedAction);
   }
 
   const enabled = formData.get("enabled") === "on";
@@ -103,20 +113,20 @@ export async function action({ request, context: _context }: Route.ActionArgs) {
     const firstIssue = result.error.issues.at(0);
     const message =
       firstIssue?.path?.[0] === "channels"
-        ? (firstIssue.message ?? "Select at least one delivery channel.")
-        : "Unable to update reminder preferences.";
+        ? notificationsT.toasts.channelsRequired
+        : notificationsT.toasts.updateFailed;
     return dataWithError(result.error.format(), message);
   }
 
   await updateReminderSettings(user.id, result.data);
-  return dataWithSuccess(null, "Reminder preferences updated.");
+  return dataWithSuccess(null, notificationsT.toasts.updated);
 }
 
 export default function NotificationSettingsRoute() {
   const { reminders } = useLoaderData<typeof loader>();
   const navigation = useNavigation();
   const isSubmitting = navigation.state !== "idle";
-  const t = useTranslations().dashboard.settings?.pages.notifications;
+  const t = useTranslations().dashboard.settings.pages.notifications;
   const cadenceId = useId();
   const sendTimeId = useId();
   const timezoneId = useId();
@@ -125,21 +135,14 @@ export default function NotificationSettingsRoute() {
   const defaultTime = minutesToTimeString(settings.sendMinutes);
 
   return (
-    <SettingsLayout
-      title={t?.title ?? "Notifications"}
-      description={t?.description}
-    >
+    <SettingsLayout title={t.title} description={t.description}>
       <div className="space-y-6 py-6">
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-base">
-              <BellIcon className="size-4" />{" "}
-              {t?.form?.cardTitle ?? "Reminder preferences"}
+              <BellIcon className="size-4" /> {t.form.cardTitle}
             </CardTitle>
-            <CardDescription>
-              {t?.form?.cardDescription ??
-                "Configure cadence, delivery channels, and reminder times."}
-            </CardDescription>
+            <CardDescription>{t.form.cardDescription}</CardDescription>
           </CardHeader>
           <CardContent>
             <Form method="POST" className="space-y-6">
@@ -147,19 +150,16 @@ export default function NotificationSettingsRoute() {
               <div className="space-y-2">
                 <Label className="flex items-center gap-2">
                   <Checkbox name="enabled" defaultChecked={settings.enabled} />
-                  {t?.form?.enableLabel ?? "Enable reminders"}
+                  {t.form.enableLabel}
                 </Label>
                 <p className="text-muted-foreground text-xs">
-                  {t?.form?.enableDescription ??
-                    "Reminders include daily digests of documents, AI summaries, and trial matches."}
+                  {t.form.enableDescription}
                 </p>
               </div>
 
               <div className="grid gap-4 sm:grid-cols-2">
                 <div className="space-y-2">
-                  <Label htmlFor={cadenceId}>
-                    {t?.form?.cadenceLabel ?? "Cadence"}
-                  </Label>
+                  <Label htmlFor={cadenceId}>{t.form.cadenceLabel}</Label>
                   <select
                     id={cadenceId}
                     name="cadence"
@@ -169,19 +169,17 @@ export default function NotificationSettingsRoute() {
                     {REMINDER_CADENCES.map((value) => (
                       <option key={value} value={value}>
                         {value === "daily"
-                          ? (t?.form?.cadenceOptions.daily ?? "Daily")
+                          ? t.form.cadenceOptions.daily
                           : value === "weekly"
-                            ? (t?.form?.cadenceOptions.weekly ?? "Weekly")
-                            : (t?.form?.cadenceOptions.monthly ?? "Monthly")}
+                            ? t.form.cadenceOptions.weekly
+                            : t.form.cadenceOptions.monthly}
                       </option>
                     ))}
                   </select>
                 </div>
 
                 <div className="space-y-2">
-                  <Label htmlFor={sendTimeId}>
-                    {t?.form?.sendTimeLabel ?? "Reminder time (UTC)"}
-                  </Label>
+                  <Label htmlFor={sendTimeId}>{t.form.sendTimeLabel}</Label>
                   <Input
                     type="time"
                     id={sendTimeId}
@@ -191,9 +189,7 @@ export default function NotificationSettingsRoute() {
                 </div>
 
                 <div className="space-y-2">
-                  <Label htmlFor={timezoneId}>
-                    {t?.form?.timezoneLabel ?? "Timezone"}
-                  </Label>
+                  <Label htmlFor={timezoneId}>{t.form.timezoneLabel}</Label>
                   <select
                     id={timezoneId}
                     name="timezone"
@@ -207,13 +203,12 @@ export default function NotificationSettingsRoute() {
                     ))}
                   </select>
                   <p className="text-muted-foreground text-xs">
-                    {t?.form?.timezoneFootnote ??
-                      "Timezone selection is stored for future localisation."}
+                    {t.form.timezoneFootnote}
                   </p>
                 </div>
 
                 <div className="space-y-2">
-                  <Label>{t?.form?.channelsLabel ?? "Delivery channels"}</Label>
+                  <Label>{t.form.channelsLabel}</Label>
                   <div className="flex flex-col gap-2">
                     {REMINDER_CHANNELS.map((channel) => (
                       <Label key={channel} className="flex items-center gap-2">
@@ -222,12 +217,9 @@ export default function NotificationSettingsRoute() {
                           value={channel}
                           defaultChecked={settings.channels.includes(channel)}
                         />
-                        {channel === "email" &&
-                          (t?.form?.channelNames.email ?? "Email")}
-                        {channel === "sms" &&
-                          (t?.form?.channelNames.sms ?? "SMS")}
-                        {channel === "push" &&
-                          (t?.form?.channelNames.push ?? "Push")}
+                        {channel === "email" && t.form.channelNames.email}
+                        {channel === "sms" && t.form.channelNames.sms}
+                        {channel === "push" && t.form.channelNames.push}
                       </Label>
                     ))}
                   </div>
@@ -235,9 +227,7 @@ export default function NotificationSettingsRoute() {
               </div>
               <div className="flex justify-end">
                 <Button type="submit" disabled={isSubmitting}>
-                  {isSubmitting
-                    ? (t?.form?.saving ?? "Saving...")
-                    : (t?.form?.save ?? "Save preferences")}
+                  {isSubmitting ? t.form.saving : t.form.save}
                 </Button>
               </div>
             </Form>
@@ -246,19 +236,12 @@ export default function NotificationSettingsRoute() {
 
         <Card>
           <CardHeader>
-            <CardTitle className="text-base">
-              {t?.upcoming?.title ?? "Upcoming schedule"}
-            </CardTitle>
-            <CardDescription>
-              {t?.upcoming?.description ??
-                "Track the next planned send and recent deliveries."}
-            </CardDescription>
+            <CardTitle className="text-base">{t.upcoming.title}</CardTitle>
+            <CardDescription>{t.upcoming.description}</CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
             <div className="rounded-md border border-border/60 bg-muted/40 p-3 text-sm">
-              <p className="font-medium">
-                {t?.upcoming?.nextReminder ?? "Next reminder"}
-              </p>
+              <p className="font-medium">{t.upcoming.nextReminder}</p>
               {settings.nextRunAt ? (
                 <p className="text-muted-foreground text-sm">
                   {format(parseISO(settings.nextRunAt), "PPP p")} ·{" "}
@@ -268,28 +251,27 @@ export default function NotificationSettingsRoute() {
                 </p>
               ) : (
                 <p className="text-muted-foreground text-sm">
-                  {t?.upcoming?.disabled ?? "Reminders are currently disabled."}
+                  {t.upcoming.disabled}
                 </p>
               )}
             </div>
 
             <div className="space-y-2">
-              <p className="font-medium text-sm">
-                {t?.upcoming?.recentTitle ?? "Recent deliveries"}
-              </p>
+              <p className="font-medium text-sm">{t.upcoming.recentTitle}</p>
               {deliveries.length === 0 ? (
                 <p className="text-muted-foreground text-sm">
-                  {t?.upcoming?.recentEmpty ??
-                    "No reminder deliveries recorded yet."}
+                  {t.upcoming.recentEmpty}
                 </p>
               ) : (
                 <Table>
                   <TableHeader>
                     <TableRow>
-                      <TableHead>Scheduled</TableHead>
-                      <TableHead>Channel</TableHead>
-                      <TableHead>Status</TableHead>
-                      <TableHead>Sent</TableHead>
+                      <TableHead>
+                        {t.upcoming.table.headers.scheduled}
+                      </TableHead>
+                      <TableHead>{t.upcoming.table.headers.channel}</TableHead>
+                      <TableHead>{t.upcoming.table.headers.status}</TableHead>
+                      <TableHead>{t.upcoming.table.headers.sent}</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
@@ -299,7 +281,13 @@ export default function NotificationSettingsRoute() {
                           {format(parseISO(delivery.scheduledFor), "PPP p")}
                         </TableCell>
                         <TableCell className="text-xs capitalize">
-                          {delivery.channel}
+                          {delivery.channel === "email"
+                            ? t.form.channelNames.email
+                            : delivery.channel === "sms"
+                              ? t.form.channelNames.sms
+                              : delivery.channel === "push"
+                                ? t.form.channelNames.push
+                                : delivery.channel}
                         </TableCell>
                         <TableCell>
                           <Badge
@@ -311,13 +299,17 @@ export default function NotificationSettingsRoute() {
                                   : "secondary"
                             }
                           >
-                            {delivery.status}
+                            {delivery.status === "sent"
+                              ? t.upcoming.table.statuses.sent
+                              : delivery.status === "failed"
+                                ? t.upcoming.table.statuses.failed
+                                : t.upcoming.table.statuses.pending}
                           </Badge>
                         </TableCell>
                         <TableCell className="text-muted-foreground text-xs">
                           {delivery.sentAt
                             ? format(parseISO(delivery.sentAt), "PPP p")
-                            : "—"}
+                            : t.upcoming.table.notAvailable}
                         </TableCell>
                       </TableRow>
                     ))}

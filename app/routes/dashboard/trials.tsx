@@ -51,8 +51,11 @@ import {
 } from "~/lib/constants/credits";
 import { isPatientRole } from "~/lib/constants/roles";
 import { useI18n, useTranslations } from "~/lib/i18n/context";
+import { getMergedDictionary } from "~/lib/i18n/dictionaries";
 import { resolveEffectiveAiLanguageResolution } from "~/lib/i18n/effective-language.server";
 import { recordAiLanguageResolution } from "~/lib/i18n/language-observability.server";
+import { getMetaDictionary } from "~/lib/i18n/meta";
+import { resolveRequestLanguage } from "~/lib/i18n/server";
 import {
   buildTrialShareSummary,
   getPatientTrialMatchById,
@@ -109,57 +112,16 @@ const ASSESSMENT_SPEED_HINTS = [
   { max: Number.POSITIVE_INFINITY, key: "thorough" },
 ] as const;
 type AssessmentHintKey = (typeof ASSESSMENT_SPEED_HINTS)[number]["key"];
-const DEFAULT_ASSESSMENT_HINTS: Record<AssessmentHintKey, string> = {
-  fastest: "Fastest run (~15s).",
-  balanced: "Balanced depth (~30-45s).",
-  deeper: "Deeper review (~1 min).",
-  thorough: "Thorough review (~2+ min).",
-};
+type AssessmentCopy = ReturnType<
+  typeof useTrialsTranslations
+>["matching"]["assessment"];
+type ButtonCopy = ReturnType<
+  typeof useTrialsTranslations
+>["matching"]["buttons"];
 
-const DEFAULT_JOB_STATUS_LABELS: Record<
-  TrialMatchingJobSummary["status"] | "idle",
-  string
-> = {
-  pending: "Pending",
-  queued: "Queued",
-  processing: "Processing",
-  completed: "Completed",
-  failed: "Failed",
-  idle: "Matching not started",
-};
-const DEFAULT_MATCHING_DESCRIPTIONS = {
-  recently: "recently",
-  completed: "Last completed {time}.",
-  failed: "Last attempt {time} failed.",
-  failedWithError: "Last attempt {time} failed: {error}",
-  processing: "Matching is in progress—this may take a couple of minutes.",
-  queued: "Waiting for the queue to run the latest matching request.",
-  idle: "Run trial matching to generate clinical trial recommendations.",
-};
-const DEFAULT_MATCHING_MATCHES = {
-  singular: "{count} trial saved from the last run.",
-  plural: "{count} trials saved from the last run.",
-  none: "No trials saved yet.",
-};
-const DEFAULT_MATCHING_UPDATED_LABEL = "Updated {time}";
-const DEFAULT_ASSESSMENT_COPY = {
-  label: "Assessment depth",
-  descriptionTemplate:
-    "We'll deeply review the first {limit} trials (up to {max}). {hint}",
-  selectAria: "Assessment depth selector",
-  placeholder: "Select depth",
-  optionTemplate: "Top {count} trials",
-};
-type AssessmentCopy = typeof DEFAULT_ASSESSMENT_COPY & {
-  hints?: Record<AssessmentHintKey, string>;
-};
-const DEFAULT_BUTTON_COPY = {
-  running: "Matching in progress...",
-  rerun: "Re-run matching",
-  start: "Start matching",
-};
-
-export const meta: MetaFunction = () => [{ title: "Clinical Trial Discovery" }];
+export const meta: MetaFunction = ({ matches }) => [
+  { title: getMetaDictionary(matches).dashboard.trials.pageTitle },
+];
 
 export const handle = {
   breadcrumb: (t: (key: string) => string) => ({
@@ -226,6 +188,10 @@ export async function action({
   if (!isPatientRole(user.role)) {
     throw redirect("/dashboard/caregiver");
   }
+
+  const { language: uiLanguage } = await resolveRequestLanguage(request);
+  const actionsT = getMergedDictionary(uiLanguage).dashboard.trials.actions;
+
   const formData = await request.formData();
   const intent = formData.get("_intent");
   const languageResolution = await resolveEffectiveAiLanguageResolution({
@@ -249,10 +215,7 @@ export async function action({
     );
 
     if (selectedIds.length === 0) {
-      return data(
-        { error: "Select at least one trial to build a share summary." },
-        { status: 400 },
-      );
+      return data({ error: actionsT.shareSummaryError }, { status: 400 });
     }
 
     const trials = await getPatientTrialMatches(user.id);
@@ -270,8 +233,8 @@ export async function action({
         error instanceof Error &&
         /At least one trial must be selected/.test(error.message);
       const message = selectionMismatch
-        ? "Your selected trials are no longer available. Refresh and try again."
-        : "We couldn't build your summary. Please try again.";
+        ? actionsT.shareSummaryMismatch
+        : actionsT.shareSummaryBuildError;
       return data(
         { error: message },
         { status: selectionMismatch ? 400 : 500 },
@@ -285,7 +248,7 @@ export async function action({
       return data(
         {
           success: false,
-          error: "Cloudflare environment unavailable.",
+          error: actionsT.cloudflareError,
         },
         { status: 500 },
       );
@@ -321,7 +284,7 @@ export async function action({
           error:
             error instanceof Error
               ? error.message
-              : "Unable to start trial matching. Please try again.",
+              : actionsT.startMatchingError,
         },
         { status: 500 },
       );
@@ -334,7 +297,7 @@ export async function action({
       return data(
         {
           success: false,
-          error: "Cloudflare environment unavailable.",
+          error: actionsT.cloudflareError,
         },
         { status: 500 },
       );
@@ -344,18 +307,18 @@ export async function action({
     const nctId = formData.get("nctId");
 
     if (typeof trialId !== "string" || !trialId) {
-      return data({ error: "Trial ID is required" }, { status: 400 });
+      return data({ error: actionsT.trialIdRequired }, { status: 400 });
     }
 
     if (typeof nctId !== "string" || !nctId) {
-      return data({ error: "NCT ID is required" }, { status: 400 });
+      return data({ error: actionsT.nctIdRequired }, { status: 400 });
     }
 
     const normalizedNctId = nctId.trim().toUpperCase();
     const match = await getPatientTrialMatchById(user.id, trialId);
     const matchNctId = match?.nctId?.trim().toUpperCase();
     if (!match || matchNctId !== normalizedNctId) {
-      return data({ error: "Trial not found" }, { status: 404 });
+      return data({ error: actionsT.trialNotFound }, { status: 404 });
     }
 
     try {
@@ -381,17 +344,14 @@ export async function action({
       return data(
         {
           success: false,
-          error:
-            error instanceof Error
-              ? error.message
-              : "Unable to assess trial. Please try again.",
+          error: error instanceof Error ? error.message : actionsT.assessError,
         },
         { status: 500 },
       );
     }
   }
 
-  return data({ error: "Unsupported action." }, { status: 400 });
+  return data({ error: actionsT.unsupportedAction }, { status: 400 });
 }
 
 export default function TrialsRoute({
@@ -403,32 +363,14 @@ export default function TrialsRoute({
   const t = useTrialsTranslations();
   const { language } = useI18n();
   const matchingCopy = t.matching;
-  const statusLabels = {
-    ...DEFAULT_JOB_STATUS_LABELS,
-    ...(matchingCopy?.statusLabels ?? {}),
-  };
-  const descriptionCopy = {
-    ...DEFAULT_MATCHING_DESCRIPTIONS,
-    ...(matchingCopy?.descriptions ?? {}),
-  };
-  const matchesCopy = {
-    ...DEFAULT_MATCHING_MATCHES,
-    ...(matchingCopy?.matches ?? {}),
-  };
-  const assessmentCopy: AssessmentCopy = {
-    ...DEFAULT_ASSESSMENT_COPY,
-    ...(matchingCopy?.assessment ?? {}),
-  };
-  const assessmentHints: Record<AssessmentHintKey, string> = {
-    ...DEFAULT_ASSESSMENT_HINTS,
-    ...(matchingCopy?.assessment?.hints ?? {}),
-  };
-  const buttonCopy = {
-    ...DEFAULT_BUTTON_COPY,
-    ...(matchingCopy?.buttons ?? {}),
-  };
-  const updatedLabelTemplate =
-    matchingCopy?.updatedLabel ?? DEFAULT_MATCHING_UPDATED_LABEL;
+  const statusLabels = matchingCopy.statusLabels;
+  const descriptionCopy = matchingCopy.descriptions;
+  const matchesCopy = matchingCopy.matches;
+  const assessmentCopy = matchingCopy.assessment;
+  const assessmentHints: Record<AssessmentHintKey, string> =
+    matchingCopy.assessment.hints;
+  const buttonCopy = matchingCopy.buttons;
+  const updatedLabelTemplate = matchingCopy.updatedLabel;
 
   const [countryFilter, setCountryFilter] = useState<string>("all");
   const [decisionFilter, setDecisionFilter] = useState<string>("all");
@@ -611,10 +553,7 @@ export default function TrialsRoute({
     const submitting = assessFetcher.state !== "idle";
     if (wasAssessing.current && !submitting) {
       if (assessFetcher.data?.success) {
-        toast.success(
-          t.toasts?.assessmentStarted ??
-            "Assessment started. The results will appear shortly.",
-        );
+        toast.success(t.toasts.assessmentStarted);
         setAssessingTrialId(null);
         revalidator.revalidate();
       } else if (assessFetcher.data?.error) {
@@ -627,7 +566,7 @@ export default function TrialsRoute({
     assessFetcher.data,
     assessFetcher.state,
     revalidator,
-    t.toasts?.assessmentStarted,
+    t.toasts.assessmentStarted,
   ]);
 
   useEffect(() => {
@@ -651,13 +590,11 @@ export default function TrialsRoute({
         });
       }
     } else if (shareFetcher.data?.error) {
-      toast.error(
-        shareFetcher.data.error ||
-          "Unable to prepare the share summary. Please try again.",
-      );
+      toast.error(shareFetcher.data.error ?? t.actions.shareSummaryBuildError);
     }
   }, [
     shareFetcher.data,
+    t.actions.shareSummaryBuildError,
     t.share.toasts.copied,
     t.share.toasts.readyDescription,
     t.share.toasts.readyTitle,
@@ -667,10 +604,7 @@ export default function TrialsRoute({
     const isSubmitting = matchFetcher.state !== "idle";
     if (wasMatchSubmitting.current && !isSubmitting) {
       if (matchFetcher.data?.success) {
-        toast.success(
-          t.toasts?.matchingStarted ??
-            "Trial matching started. We'll refresh results as soon as they're ready.",
-        );
+        toast.success(t.toasts.matchingStarted);
         revalidator.revalidate();
       } else if (
         matchFetcher.data?.error &&
@@ -684,7 +618,7 @@ export default function TrialsRoute({
     matchFetcher.data,
     matchFetcher.state,
     revalidator,
-    t.toasts?.matchingStarted,
+    t.toasts.matchingStarted,
   ]);
 
   useEffect(() => {
@@ -720,16 +654,12 @@ export default function TrialsRoute({
       : "s"
     : "";
   const paymentFreeRunsCopy = paymentData
-    ? formatTemplate(
-        t.payment?.freeRunsLeft ??
-          "{runs} free run{s_runs} left ({credits} free trial credit{s_credits})",
-        {
-          runs: String(paymentFreeTrialRunsRemaining),
-          credits: String(paymentData.freeTrialRemaining),
-          s_runs: freeTrialRunSuffix,
-          s_credits: freeTrialCreditSuffix,
-        },
-      )
+    ? formatTemplate(t.payment.freeRunsLeft, {
+        runs: String(paymentFreeTrialRunsRemaining),
+        credits: String(paymentData.freeTrialRemaining),
+        s_runs: freeTrialRunSuffix,
+        s_credits: freeTrialCreditSuffix,
+      })
         .replace("{s}", freeTrialRunSuffix)
         .replace("{s}", freeTrialCreditSuffix)
     : null;
@@ -741,23 +671,20 @@ export default function TrialsRoute({
       >
         <AlertCircleIcon className="h-4 w-4 text-amber-600 dark:text-amber-400" />
         <AlertTitle className="text-amber-800 dark:text-amber-200">
-          {t.payment?.creditsRequiredTitle ?? "Credits Required"}
+          {t.payment.creditsRequiredTitle}
         </AlertTitle>
         <AlertDescription className="text-amber-700 dark:text-amber-300">
           <p className="mb-3">
-            {formatTemplate(
-              t.payment?.creditsRequiredDesc ??
-                "You don't have enough credits to run trial matching. Each analysis costs {credits} credits.",
-              { credits: String(CREDITS_PER_ANALYSIS) },
-            )}
+            {formatTemplate(t.payment.creditsRequiredDesc, {
+              credits: String(CREDITS_PER_ANALYSIS),
+            })}
           </p>
           <div className="flex flex-wrap items-center gap-3 text-sm">
             {paymentData.creditBalance > 0 && (
               <span>
-                {formatTemplate(
-                  t.payment?.availableCredits ?? "{count} credit{s} available",
-                  { count: String(paymentData.creditBalance) },
-                ).replace("{s}", paymentData.creditBalance !== 1 ? "s" : "")}
+                {formatTemplate(t.payment.availableCredits, {
+                  count: String(paymentData.creditBalance),
+                }).replace("{s}", paymentData.creditBalance !== 1 ? "s" : "")}
               </span>
             )}
             {paymentData.freeTrialRemaining > 0 && (
@@ -771,7 +698,7 @@ export default function TrialsRoute({
               className="bg-amber-600 hover:bg-amber-700 dark:bg-amber-500 dark:hover:bg-amber-600"
             >
               <SparklesIcon className="mr-2 h-4 w-4" />
-              {t.payment?.purchaseButton ?? "Purchase Credits"}
+              {t.payment.purchaseButton}
             </Button>
           </div>
         </AlertDescription>
@@ -781,11 +708,8 @@ export default function TrialsRoute({
   useEffect(() => {
     if (!paymentRequired) return;
     setShowPurchaseDialog(true);
-    toast.error(
-      t?.matching?.paymentRequiredToast ??
-        "Add credits to run trial matching or assessments.",
-    );
-  }, [paymentRequired, t?.matching?.paymentRequiredToast]);
+    toast.error(t.matching.paymentRequiredToast);
+  }, [paymentRequired, t.matching.paymentRequiredToast]);
 
   const isJobRunning = job?.status === "queued" || job?.status === "processing";
   const showJobProgress =
@@ -794,9 +718,7 @@ export default function TrialsRoute({
     job?.status === "pending";
   const jobProgress =
     showJobProgress && job ? getTrialJobProgress(job.status) : null;
-  const jobStatusLabel = job
-    ? statusLabels[job.status]
-    : (statusLabels.idle ?? "Matching not started");
+  const jobStatusLabel = job ? statusLabels[job.status] : statusLabels.idle;
   const jobTimingSource =
     job?.completedAt ?? job?.updatedAt ?? job?.createdAt ?? null;
   const jobTiming = jobTimingSource ? formatRelative(jobTimingSource) : null;
@@ -981,7 +903,7 @@ function TrialsHero({
   matchingButtonDisabled: boolean;
   isJobRunning: boolean;
   isMatchSubmitting: boolean;
-  buttonCopy: Record<string, string>;
+  buttonCopy: ButtonCopy;
   language: string;
   ASSESSMENT_LIMIT_OPTIONS: readonly number[];
   matchFetcher: ReturnType<typeof useFetcher>;
@@ -993,10 +915,10 @@ function TrialsHero({
           <div className="space-y-3">
             <div className="inline-flex items-center gap-2 rounded-full bg-white/70 px-3 py-1 font-semibold text-indigo-800 text-xs shadow-sm ring-1 ring-indigo-100 dark:bg-slate-800/70 dark:text-indigo-100 dark:ring-slate-700">
               <SparklesIcon className="h-4 w-4" />
-              {t.matching?.title ?? "Trial Matching Engine"}
+              {t.matching.title}
             </div>
             <CardTitle className="text-2xl sm:text-3xl">
-              {t.matching?.title ?? "Clinical Trial Discovery"}
+              {t.pageTitle}
             </CardTitle>
             <CardDescription className="max-w-3xl text-base text-slate-800 leading-relaxed dark:text-slate-200">
               {jobDescription}
@@ -1023,12 +945,12 @@ function TrialsHero({
             {showJobProgress && jobProgress !== null && (
               <div className="mt-3 space-y-1">
                 <p className="font-semibold text-xs uppercase tracking-wide">
-                  {t.matching?.progressLabel ?? "Matching progress"}
+                  {t.matching.progressLabel}
                 </p>
                 <Progress
                   value={jobProgress}
                   className="h-2"
-                  aria-label="Trial matching progress"
+                  aria-label={t.matching.progressLabel}
                   aria-valuenow={jobProgress}
                   aria-valuemin={0}
                   aria-valuemax={100}
@@ -1138,15 +1060,12 @@ function TrialsFilterBar({
   isCopying: boolean;
   t: ReturnType<typeof useTrialsTranslations>;
 }) {
-  const allLabel = t?.filterBar?.all ?? "All";
+  const allLabel = t.filterBar.all;
   return (
     <div className="flex flex-wrap items-center gap-4 rounded-lg border border-border/60 bg-muted/20 p-4">
       {/* Trial count indicator */}
       <p className="font-medium text-sm">
-        {(t?.filterBar?.showingTemplate ?? "{count} trials").replace(
-          "{count}",
-          String(filteredCount),
-        )}
+        {t.filterBar.showingTemplate.replace("{count}", String(filteredCount))}
       </p>
 
       <Separator orientation="vertical" className="hidden h-6 sm:block" />
@@ -1155,7 +1074,7 @@ function TrialsFilterBar({
         {/* Country Select - Most important filter */}
         <div className="flex items-center gap-2">
           <Label className="font-medium text-muted-foreground text-sm">
-            {t?.filterBar?.country ?? "Country"}
+            {t.filterBar.country}
           </Label>
           <Select
             value={activeFilters.country}
@@ -1178,7 +1097,7 @@ function TrialsFilterBar({
         {/* Decision Select */}
         <div className="flex items-center gap-2">
           <Label className="font-medium text-muted-foreground text-sm">
-            {t?.filterBar?.decision ?? "Decision"}
+            {t.filterBar.decision}
           </Label>
           <Select
             value={activeFilters.decision}
@@ -1201,7 +1120,7 @@ function TrialsFilterBar({
         {/* Phase Select */}
         <div className="flex items-center gap-2">
           <Label className="font-medium text-muted-foreground text-sm">
-            {t?.filterBar?.phase ?? "Phase"}
+            {t.filterBar.phase}
           </Label>
           <Select
             value={activeFilters.phase}
@@ -1214,7 +1133,7 @@ function TrialsFilterBar({
               <SelectItem value="all">{allLabel}</SelectItem>
               {filters.phases.map((phase) => (
                 <SelectItem key={phase} value={phase}>
-                  {phase}
+                  {formatPhaseLabel(phase, t.filters.card.phasePrefix)}
                 </SelectItem>
               ))}
             </SelectContent>
@@ -1234,11 +1153,8 @@ function TrialsFilterBar({
       >
         <ClipboardIcon className="size-4" aria-hidden />
         {isCopying
-          ? (t?.share?.actions?.preparing ?? "Preparing...")
-          : (t?.filterBar?.copySelected ?? "Copy selected ({count})").replace(
-              "{count}",
-              String(selectedCount),
-            )}
+          ? t.share.actions.preparing
+          : t.filterBar.copySelected.replace("{count}", String(selectedCount))}
       </Button>
     </div>
   );
@@ -1282,8 +1198,11 @@ function TrialCard({
   isAssessing: boolean;
   t: ReturnType<typeof useTrialsTranslations>;
 }) {
-  // Check if trial needs assessment (has "Manual review required" in rationale)
-  const needsAssessment = trial.rationale?.includes("Manual review required");
+  const needsAssessment = trial.needsAssessment;
+  const normalizedPhase = trial.phase ? normalizePhase(trial.phase) : null;
+  const phaseLabel = normalizedPhase
+    ? formatPhaseLabel(normalizedPhase, t.filters.card.phasePrefix)
+    : null;
 
   return (
     <Card
@@ -1299,7 +1218,7 @@ function TrialCard({
             onCheckedChange={onToggle}
             onClick={(e) => e.stopPropagation()}
             className="mt-1"
-            aria-label={formatTemplate(t.card?.selectAria ?? "Select {title}", {
+            aria-label={formatTemplate(t.card.selectAria, {
               title: trial.title,
             })}
           />
@@ -1312,8 +1231,8 @@ function TrialCard({
               {trial.title}
             </CardTitle>
             <p className="mt-1 text-muted-foreground text-sm">
-              NCT {trial.nctId}
-              {trial.phase && ` · ${trial.phase}`}
+              {t.card.nctPrefix} {trial.nctId}
+              {phaseLabel ? ` · ${phaseLabel}` : ""}
             </p>
           </button>
         </div>
@@ -1331,16 +1250,13 @@ function TrialCard({
               {trial.decision}
             </Badge>
             <Badge variant="outline">
-              {(t.card?.score ?? "Score {score}").replace(
+              {t.card.score.replace(
                 "{score}",
                 String(Math.round(trial.rankingScore)),
               )}
             </Badge>
             <Badge variant="default" className="bg-emerald-600 text-emerald-50">
-              {trial.status ??
-                t?.filters?.card?.statusUnknown ??
-                t.card?.recruiting ??
-                "Recruiting"}
+              {trial.status ?? t.card.recruiting}
             </Badge>
           </div>
 
@@ -1363,7 +1279,7 @@ function TrialCard({
           {trial.matchedCriteria.length > 0 && (
             <div className="space-y-1.5">
               <p className="font-medium text-muted-foreground text-xs uppercase tracking-wide">
-                {t?.card?.matchedCriteria ?? "Matched Criteria"}
+                {t.card.matchedCriteria}
               </p>
               <div className="flex flex-wrap gap-1.5 overflow-hidden">
                 {trial.matchedCriteria.slice(0, 5).map((criterion) => (
@@ -1377,7 +1293,7 @@ function TrialCard({
                 ))}
                 {trial.matchedCriteria.length > 5 && (
                   <Badge variant="outline" className="text-xs">
-                    {(t?.card?.moreTemplate ?? "+{count} more").replace(
+                    {t.card.moreTemplate.replace(
                       "{count}",
                       String(trial.matchedCriteria.length - 5),
                     )}
@@ -1391,7 +1307,7 @@ function TrialCard({
           {trial.missingInformation.length > 0 && (
             <div className="space-y-1.5">
               <p className="font-medium text-amber-700 text-xs uppercase tracking-wide dark:text-amber-400">
-                {t?.card?.missingInfo ?? "Missing Information"}
+                {t.card.missingInfo}
               </p>
               <div className="flex flex-wrap gap-1.5 overflow-hidden">
                 {trial.missingInformation.slice(0, 4).map((info) => (
@@ -1408,7 +1324,7 @@ function TrialCard({
                     variant="outline"
                     className="border-amber-200 bg-amber-50 text-amber-800 text-xs dark:bg-amber-950"
                   >
-                    {(t?.card?.moreTemplate ?? "+{count} more").replace(
+                    {t.card.moreTemplate.replace(
                       "{count}",
                       String(trial.missingInformation.length - 4),
                     )}
@@ -1437,9 +1353,7 @@ function TrialCard({
               ) : (
                 <SparklesIcon className="size-3.5" aria-hidden />
               )}
-              {isAssessing
-                ? (t.card?.assessing ?? "Assessing...")
-                : (t.card?.assessNow ?? "Assess Now")}
+              {isAssessing ? t.card.assessing : t.card.assessNow}
             </Button>
           </div>
         )}
@@ -1468,8 +1382,7 @@ function TrialCardsGrid({
   if (trials.length === 0) {
     return (
       <div className="rounded-lg border border-border/60 border-dashed p-8 text-center text-muted-foreground">
-        {t?.filters?.empty ??
-          "No trials match the current filters. Try broadening the criteria."}
+        {t.filters.empty}
       </div>
     );
   }
@@ -1512,28 +1425,17 @@ function TrialsGroupedGrid({
   assessingTrialId: string | null;
   t: ReturnType<typeof useTrialsTranslations>;
 }) {
-  const groupingCopy =
-    t?.grouping ??
-    ({
-      targeted: undefined,
-      immunotherapy: undefined,
-      cell: undefined,
-      other: undefined,
-    } satisfies Record<
-      "targeted" | "immunotherapy" | "cell" | "other",
-      string | undefined
-    >);
   const groups = [
     {
       key: "targeted",
-      label: groupingCopy.targeted ?? "Targeted therapy",
+      label: t.grouping.targeted,
     },
     {
       key: "immunotherapy",
-      label: groupingCopy.immunotherapy ?? "Immunotherapy",
+      label: t.grouping.immunotherapy,
     },
-    { key: "cell", label: groupingCopy.cell ?? "Cell therapy" },
-    { key: "other", label: groupingCopy.other ?? "Other trials" },
+    { key: "cell", label: t.grouping.cell },
+    { key: "other", label: t.grouping.other },
   ] as const;
 
   const hasTrials = groups.some(
@@ -1563,7 +1465,7 @@ function TrialsGroupedGrid({
             <div className="flex items-center justify-between gap-2">
               <h3 className="font-semibold text-lg">{group.label}</h3>
               <Badge variant="outline" className="text-xs">
-                {formatTemplate(t.grouping?.trialCount ?? "{count} trial{s}", {
+                {formatTemplate(t.grouping.trialCount, {
                   count: String(bucket.length),
                 }).replace("{s}", bucket.length === 1 ? "" : "s")}
               </Badge>
@@ -1638,37 +1540,51 @@ function normalizePhase(phase: string | null | undefined): string | null {
   const cleaned = lower.replace(/^phase\s*/i, "");
 
   // Map to standard format
-  if (cleaned === "1" || cleaned === "i") return "Phase I";
-  if (cleaned === "2" || cleaned === "ii") return "Phase II";
-  if (cleaned === "3" || cleaned === "iii") return "Phase III";
-  if (cleaned === "4" || cleaned === "iv") return "Phase IV";
-  if (/1.*2|i.*ii/i.test(cleaned)) return "Phase I/II";
-  if (/2.*3|ii.*iii/i.test(cleaned)) return "Phase II/III";
-  if (/3.*4|iii.*iv/i.test(cleaned)) return "Phase III/IV";
+  if (cleaned === "1" || cleaned === "i") return "I";
+  if (cleaned === "2" || cleaned === "ii") return "II";
+  if (cleaned === "3" || cleaned === "iii") return "III";
+  if (cleaned === "4" || cleaned === "iv") return "IV";
+  if (/1.*2|i.*ii/i.test(cleaned)) return "I/II";
+  if (/2.*3|ii.*iii/i.test(cleaned)) return "II/III";
+  if (/3.*4|iii.*iv/i.test(cleaned)) return "III/IV";
 
   // Return original with proper casing if no match
   return phase;
+}
+
+const PHASE_SORT_ORDER = [
+  "I",
+  "I/II",
+  "II",
+  "II/III",
+  "III",
+  "III/IV",
+  "IV",
+] as const;
+
+type NormalizedPhase = (typeof PHASE_SORT_ORDER)[number];
+
+function isNormalizedPhase(value: string): value is NormalizedPhase {
+  return (PHASE_SORT_ORDER as readonly string[]).includes(value);
 }
 
 /**
  * Comparator for sorting phases in order I, I/II, II, II/III, III, III/IV, IV
  */
 function phaseComparator(a: string, b: string): number {
-  const order = [
-    "Phase I",
-    "Phase I/II",
-    "Phase II",
-    "Phase II/III",
-    "Phase III",
-    "Phase III/IV",
-    "Phase IV",
-  ];
-  const aIndex = order.indexOf(a);
-  const bIndex = order.indexOf(b);
+  const aIndex = PHASE_SORT_ORDER.indexOf(a as NormalizedPhase);
+  const bIndex = PHASE_SORT_ORDER.indexOf(b as NormalizedPhase);
   if (aIndex === -1 && bIndex === -1) return a.localeCompare(b);
   if (aIndex === -1) return 1;
   if (bIndex === -1) return -1;
   return aIndex - bIndex;
+}
+
+function formatPhaseLabel(phase: string, phasePrefixTemplate: string): string {
+  if (!isNormalizedPhase(phase)) {
+    return phase;
+  }
+  return formatTemplate(phasePrefixTemplate, { phase });
 }
 
 function areSetsEqual<T>(a: Set<T>, b: Set<T>) {
@@ -1697,7 +1613,7 @@ function getAssessmentHint(
   if (!hint) {
     return "";
   }
-  return hints[hint.key] ?? DEFAULT_ASSESSMENT_HINTS[hint.key];
+  return hints[hint.key] ?? "";
 }
 
 function formatTemplate(

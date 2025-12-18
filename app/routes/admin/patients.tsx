@@ -4,6 +4,9 @@ import { data, href, useFetcher, useRevalidator } from "react-router";
 import { toast } from "sonner";
 import { CreatePatientDialog } from "~/components/admin/patients/create-patient-dialog";
 import { PatientsTable } from "~/components/admin/patients/patients-table";
+import { useTranslations } from "~/lib/i18n/context";
+import { formatCountTranslation } from "~/lib/i18n/format";
+import { getMetaDictionary } from "~/lib/i18n/meta";
 import {
   type AdminPatientSummary,
   createAdminPatient,
@@ -15,16 +18,22 @@ import { requireUser } from "~/middlewares/auth-guard";
 import type { AdminPatientActionResponse } from "~/types/admin-patients";
 import type { Route } from "./+types/patients";
 
-export const meta: Route.MetaFunction = () => [{ title: "Admin · Patients" }];
+export const meta: Route.MetaFunction = ({ matches }) => {
+  const t = getMetaDictionary(matches);
+  return [{ title: t.admin.nav.patients }];
+};
 
 export const handle = {
-  breadcrumb: () => ({ label: "Patients", to: href("/admin/patients") }),
+  breadcrumb: (t: (key: string) => string) => ({
+    label: t("admin.nav.patients"),
+    to: href("/admin/patients"),
+  }),
 };
 
 export async function loader({ request }: Route.LoaderArgs) {
   const { user } = await requireUser(request.headers);
   if (user.role !== "admin") {
-    throw data({ error: "Forbidden" }, { status: 403 });
+    throw data({ error: "forbidden" }, { status: 403 });
   }
 
   const patients = await listAdminPatients();
@@ -34,7 +43,7 @@ export async function loader({ request }: Route.LoaderArgs) {
 export async function action({ request }: Route.ActionArgs) {
   const { user } = await requireUser(request.headers);
   if (user.role !== "admin") {
-    throw data({ error: "Forbidden" }, { status: 403 });
+    throw data({ error: "forbidden" }, { status: 403 });
   }
 
   const formData = await request.formData();
@@ -46,7 +55,6 @@ export async function action({ request }: Route.ActionArgs) {
     return data<AdminPatientActionResponse>(
       {
         status: "error",
-        message: "Please check the form for errors.",
         submission: submission.reply(),
       },
       { status: 400 },
@@ -62,7 +70,6 @@ export async function action({ request }: Route.ActionArgs) {
         await createAdminPatient(values);
         return data<AdminPatientActionResponse>({
           status: "success",
-          message: "Patient created.",
           submission: submission.reply({ resetForm: true }),
         });
       }
@@ -70,7 +77,6 @@ export async function action({ request }: Route.ActionArgs) {
         await deleteAdminPatient(payload.patientId);
         return data<AdminPatientActionResponse>({
           status: "success",
-          message: "Patient deleted.",
           submission: submission.reply(),
         });
       }
@@ -78,7 +84,6 @@ export async function action({ request }: Route.ActionArgs) {
         return data<AdminPatientActionResponse>(
           {
             status: "error",
-            message: "Unsupported action.",
             submission: submission.reply(),
           },
           { status: 400 },
@@ -89,10 +94,7 @@ export async function action({ request }: Route.ActionArgs) {
     return data<AdminPatientActionResponse>(
       {
         status: "error",
-        message:
-          error instanceof Error
-            ? error.message
-            : "Unable to process that request.",
+        message: error instanceof Error ? error.message : undefined,
         submission: submission.reply(),
       },
       { status: 500 },
@@ -104,6 +106,7 @@ export default function AdminPatientsRoute({
   loaderData,
 }: Route.ComponentProps) {
   const { patients } = loaderData;
+  const t = useTranslations().admin.patients;
   const revalidator = useRevalidator();
   const createFetcher = useFetcher<AdminPatientActionResponse>({
     key: "admin-patient-create",
@@ -117,12 +120,18 @@ export default function AdminPatientsRoute({
       return;
     }
     if (deleteFetcher.data.status === "success") {
-      toast.success(deleteFetcher.data.message ?? "Patient removed.");
+      toast.success(deleteFetcher.data.message ?? t.toasts.deleted);
       revalidator.revalidate();
     } else if (deleteFetcher.data.status === "error") {
-      toast.error(deleteFetcher.data.message ?? "Unable to delete patient.");
+      toast.error(deleteFetcher.data.message ?? t.toasts.deleteFailed);
     }
-  }, [deleteFetcher.state, deleteFetcher.data, revalidator]);
+  }, [
+    deleteFetcher.state,
+    deleteFetcher.data,
+    revalidator,
+    t.toasts.deleted,
+    t.toasts.deleteFailed,
+  ]);
 
   const handleDelete = (patient: AdminPatientSummary) => {
     const formData = new FormData();
@@ -135,10 +144,9 @@ export default function AdminPatientsRoute({
     <div className="space-y-6">
       <header className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="font-semibold text-2xl">Patients</h1>
+          <h1 className="font-semibold text-2xl">{t.pageTitle}</h1>
           <p className="text-muted-foreground text-sm">
-            {patients.length} active record
-            {patients.length === 1 ? "" : "s"}.
+            {formatCountTranslation(t.activeRecordsTemplate, patients.length)}
           </p>
         </div>
         <CreatePatientDialog

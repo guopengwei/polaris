@@ -3,6 +3,8 @@ import { data } from "react-router";
 import { db } from "~/lib/database/db.server";
 import { emailNotifications, todo, user } from "~/lib/database/schema";
 import { env as appEnv } from "~/lib/env.server";
+import { getMergedDictionary } from "~/lib/i18n/dictionaries";
+import { resolveRequestLanguage } from "~/lib/i18n/server";
 import { assertPatientAccess } from "~/lib/services/patient-access.server";
 import { todoSchema } from "~/lib/validations/todo";
 import { requireUser } from "~/middlewares/auth-guard";
@@ -14,10 +16,15 @@ export async function loader({
   context: _context,
 }: Route.LoaderArgs) {
   const { user: currentUser } = await requireUser(request.headers);
+  const { language } = await resolveRequestLanguage(request);
+  const uiCopy = getMergedDictionary(language);
   const patientId = params.patientId;
 
   if (!patientId) {
-    return data({ error: "Patient id is required" }, { status: 400 });
+    return data(
+      { error: uiCopy.common.messages.patientIdRequired },
+      { status: 400 },
+    );
   }
 
   await assertPatientAccess(currentUser.id, currentUser.role, patientId);
@@ -89,10 +96,15 @@ export async function action({
   context: _context,
 }: Route.ActionArgs) {
   const { user: currentUser } = await requireUser(request.headers);
+  const { language } = await resolveRequestLanguage(request);
+  const uiCopy = getMergedDictionary(language);
   const patientId = params.patientId;
 
   if (!patientId) {
-    return data({ error: "Patient id is required" }, { status: 400 });
+    return data(
+      { error: uiCopy.common.messages.patientIdRequired },
+      { status: 400 },
+    );
   }
 
   await assertPatientAccess(currentUser.id, currentUser.role, patientId);
@@ -100,22 +112,26 @@ export async function action({
   const method = request.method;
 
   if (method === "POST") {
-    return handleCreate(request, patientId, currentUser.id);
+    return handleCreate(request, patientId, currentUser.id, uiCopy);
   }
   if (method === "PATCH") {
-    return handleUpdate(request, patientId, currentUser.id);
+    return handleUpdate(request, patientId, currentUser.id, uiCopy);
   }
   if (method === "DELETE") {
-    return handleDelete(request, patientId, currentUser.id);
+    return handleDelete(request, patientId, currentUser.id, uiCopy);
   }
 
-  return data({ error: "Method not allowed" }, { status: 405 });
+  return data(
+    { error: uiCopy.common.messages.methodNotAllowed },
+    { status: 405 },
+  );
 }
 
 async function handleCreate(
   request: Request,
   patientId: string,
   userId: string,
+  uiCopy: ReturnType<typeof getMergedDictionary>,
 ) {
   const formData = (await request.json()) as Record<string, unknown>;
 
@@ -127,13 +143,19 @@ async function handleCreate(
 
   if (!validation.success) {
     return data(
-      { error: "Validation failed", issues: validation.error.issues },
+      {
+        error: uiCopy.common.messages.validationFailed,
+        issues: validation.error.issues,
+      },
       { status: 400 },
     );
   }
 
   if (validation.data.intent !== "create") {
-    return data({ error: "Invalid intent" }, { status: 400 });
+    return data(
+      { error: uiCopy.common.messages.invalidIntent },
+      { status: 400 },
+    );
   }
 
   const { title, dueDate, priority, category, notes } = validation.data;
@@ -220,6 +242,7 @@ async function handleUpdate(
   request: Request,
   patientId: string,
   _userId: string,
+  uiCopy: ReturnType<typeof getMergedDictionary>,
 ) {
   const formData = (await request.json()) as Record<string, unknown>;
 
@@ -230,13 +253,19 @@ async function handleUpdate(
 
   if (!validation.success) {
     return data(
-      { error: "Validation failed", issues: validation.error.issues },
+      {
+        error: uiCopy.common.messages.validationFailed,
+        issues: validation.error.issues,
+      },
       { status: 400 },
     );
   }
 
   if (validation.data.intent !== "update") {
-    return data({ error: "Invalid intent" }, { status: 400 });
+    return data(
+      { error: uiCopy.common.messages.invalidIntent },
+      { status: 400 },
+    );
   }
 
   const { id, title, dueDate, priority, category, notes } = validation.data;
@@ -249,7 +278,7 @@ async function handleUpdate(
     .limit(1);
 
   if (existingTodo.length === 0) {
-    return data({ error: "Todo not found" }, { status: 404 });
+    return data({ error: uiCopy.todos.errors.todoNotFound }, { status: 404 });
   }
 
   const now = new Date();
@@ -276,11 +305,15 @@ async function handleDelete(
   request: Request,
   patientId: string,
   _userId: string,
+  uiCopy: ReturnType<typeof getMergedDictionary>,
 ) {
   const formData = (await request.json()) as { id?: string };
 
   if (!formData.id) {
-    return data({ error: "Todo ID is required" }, { status: 400 });
+    return data(
+      { error: uiCopy.todos.apiErrors.todoIdRequired },
+      { status: 400 },
+    );
   }
 
   const id = formData.id;
@@ -293,7 +326,7 @@ async function handleDelete(
     .limit(1);
 
   if (existingTodo.length === 0) {
-    return data({ error: "Todo not found" }, { status: 404 });
+    return data({ error: uiCopy.todos.errors.todoNotFound }, { status: 404 });
   }
 
   // Soft delete

@@ -33,6 +33,9 @@ import {
 } from "~/lib/database/schema";
 import { env as appEnv } from "~/lib/env.server";
 import { useTranslations } from "~/lib/i18n/context";
+import { getMergedDictionary } from "~/lib/i18n/dictionaries";
+import { getMetaDictionary } from "~/lib/i18n/meta";
+import { resolveRequestLanguage } from "~/lib/i18n/server";
 import { formatDate, parseTodoDueDate } from "~/lib/utils";
 import { todoSchema } from "~/lib/validations/todo";
 import { requireUser } from "~/middlewares/auth-guard";
@@ -41,15 +44,23 @@ import type { Route } from "./+types/todos";
 type DashboardTodo = SelectTodo & { patientName?: string };
 type PatientOption = { id: string; name: string };
 
-export const meta: Route.MetaFunction = () => {
-  return [{ title: `To Do List - ${AppInfo.name}` }];
+export const meta: Route.MetaFunction = ({ matches }) => {
+  const title = getMetaDictionary(matches).todos.title;
+  return [{ title: `${title} · ${AppInfo.name}` }];
 };
 
 export async function loader({ request }: Route.LoaderArgs) {
   const { user: currentUser } = await requireUser(request.headers);
+  const { language } = await resolveRequestLanguage(request);
+  const uiCopy = getMergedDictionary(language);
+  const patientFallbackName = uiCopy.common.labels.patient;
+  const selfFallbackName = uiCopy.common.labels.you;
 
   const isPatient = currentUser.role === "patient";
-  const patientAccessMap = await getAccessiblePatientMap(currentUser);
+  const patientAccessMap = await getAccessiblePatientMap(currentUser, {
+    patientFallbackName,
+    selfFallbackName,
+  });
   const accessiblePatientIds = Array.from(patientAccessMap.keys());
 
   let todos: DashboardTodo[] = [];
@@ -69,7 +80,8 @@ export async function loader({ request }: Route.LoaderArgs) {
       ? rows
       : rows.map((row) => ({
           ...row,
-          patientName: patientAccessMap.get(row.patientId) ?? "Patient",
+          patientName:
+            patientAccessMap.get(row.patientId) ?? patientFallbackName,
         }));
   }
 
@@ -77,7 +89,7 @@ export async function loader({ request }: Route.LoaderArgs) {
     ? []
     : accessiblePatientIds.map((id) => ({
         id,
-        name: patientAccessMap.get(id) ?? "Patient",
+        name: patientAccessMap.get(id) ?? patientFallbackName,
       }));
 
   return data({
@@ -90,7 +102,15 @@ export async function loader({ request }: Route.LoaderArgs) {
 
 export async function action({ request, context: _context }: Route.ActionArgs) {
   const { user: currentUser } = await requireUser(request.headers);
-  const patientAccessMap = await getAccessiblePatientMap(currentUser);
+  const { language } = await resolveRequestLanguage(request);
+  const uiCopy = getMergedDictionary(language);
+  const errorsT = uiCopy.todos.errors;
+  const patientFallbackName = uiCopy.common.labels.patient;
+  const selfFallbackName = uiCopy.common.labels.you;
+  const patientAccessMap = await getAccessiblePatientMap(currentUser, {
+    patientFallbackName,
+    selfFallbackName,
+  });
 
   const formData = await request.formData();
   const submission = parseWithZod(formData, { schema: todoSchema });
@@ -111,12 +131,12 @@ export async function action({ request, context: _context }: Route.ActionArgs) {
       if (!patientId) {
         return data(
           submission.reply({
-            formErrors: ["Patient is required."],
+            formErrors: [errorsT.patientRequired],
           }),
           { status: 400 },
         );
       }
-      ensurePatientAccess(patientAccessMap, patientId);
+      ensurePatientAccess(patientAccessMap, patientId, errorsT.accessDenied);
 
       await db.insert(todo).values({
         id: todoId,
@@ -188,12 +208,16 @@ export async function action({ request, context: _context }: Route.ActionArgs) {
       if (!ownership) {
         return data(
           submission.reply({
-            formErrors: ["Todo not found"],
+            formErrors: [errorsT.todoNotFound],
           }),
           { status: 404 },
         );
       }
-      ensurePatientAccess(patientAccessMap, ownership.patientId);
+      ensurePatientAccess(
+        patientAccessMap,
+        ownership.patientId,
+        errorsT.accessDenied,
+      );
 
       await db
         .update(todo)
@@ -214,12 +238,16 @@ export async function action({ request, context: _context }: Route.ActionArgs) {
       if (!ownership) {
         return data(
           submission.reply({
-            formErrors: ["Todo not found"],
+            formErrors: [errorsT.todoNotFound],
           }),
           { status: 404 },
         );
       }
-      ensurePatientAccess(patientAccessMap, ownership.patientId);
+      ensurePatientAccess(
+        patientAccessMap,
+        ownership.patientId,
+        errorsT.accessDenied,
+      );
 
       await db
         .update(todo)
@@ -345,7 +373,7 @@ export default function TodosRoute() {
 
       {!canCreateTask ? (
         <p className="text-muted-foreground text-xs">
-          You need an assigned patient to create tasks.
+          {t.assignedPatientRequired}
         </p>
       ) : null}
 
@@ -396,15 +424,25 @@ export default function TodosRoute() {
   );
 }
 
-async function getAccessiblePatientMap(userAccount: {
-  id: string;
-  role: string;
-  email: string | null;
-  name?: string | null;
-}) {
+async function getAccessiblePatientMap(
+  userAccount: {
+    id: string;
+    role: string;
+    email: string | null;
+    name?: string | null;
+  },
+  options: {
+    patientFallbackName: string;
+    selfFallbackName: string;
+  },
+) {
+  const { patientFallbackName, selfFallbackName } = options;
   if (userAccount.role === "patient") {
     return new Map([
-      [userAccount.id, userAccount.name ?? userAccount.email ?? "You"],
+      [
+        userAccount.id,
+        userAccount.name ?? userAccount.email ?? selfFallbackName,
+      ],
     ]);
   }
 
@@ -452,11 +490,11 @@ async function getAccessiblePatientMap(userAccount: {
 
   const map = new Map<string, string>();
   for (const record of patientRecords) {
-    map.set(record.id, record.name ?? record.email ?? "Patient");
+    map.set(record.id, record.name ?? record.email ?? patientFallbackName);
   }
   for (const patientId of uniquePatientIds) {
     if (!map.has(patientId)) {
-      map.set(patientId, "Patient");
+      map.set(patientId, patientFallbackName);
     }
   }
   return map;
@@ -465,9 +503,10 @@ async function getAccessiblePatientMap(userAccount: {
 function ensurePatientAccess(
   accessMap: Map<string, string>,
   patientId: string,
+  accessDeniedMessage: string,
 ) {
   if (!accessMap.has(patientId)) {
-    throw new Response("You do not have access to this patient.", {
+    throw new Response(accessDeniedMessage, {
       status: 403,
     });
   }

@@ -5,6 +5,10 @@ export const zh_Hant: TranslationDictionaryOverride = {
   languageName: "繁體中文",
   common: {
     home: "首頁",
+    labels: {
+      patient: "患者",
+      you: "您",
+    },
     actions: {
       signIn: "登入",
       signUp: "註冊",
@@ -91,6 +95,19 @@ export const zh_Hant: TranslationDictionaryOverride = {
       pleaseTryAgain: "請再試一次",
       noResultsFound: "找不到結果",
       invalidRequest: "無效的請求",
+      unknown: "未知",
+      unauthorized: "未授權",
+      forbidden: "禁止存取",
+      internalServerError: "伺服器內部錯誤",
+      methodNotAllowed: "方法不允許",
+      invalidJsonPayload: "無效的 JSON 負載",
+      invalidJsonBody: "無效的 JSON 請求本文",
+      templateRequired: "必須提供模板",
+      patientIdRequired: "需要患者 ID。",
+      validationFailed: "驗證失敗",
+      invalidIntent: "無效的意圖",
+      invalidAction: "無效的操作。",
+      invalidColorScheme: "無效的配色方案",
     },
     shortcuts: {
       heading: "鍵盤快捷鍵",
@@ -210,6 +227,11 @@ export const zh_Hant: TranslationDictionaryOverride = {
     },
   },
   landing: {
+    meta: {
+      titleTemplate: "{app} | 由患者驅動",
+      description:
+        "{app} 幫助患者與支持團隊整理醫療記錄、追蹤生物標誌物，並以富同理心的 AI 引導探索臨床試驗。",
+    },
     hero: {
       badge: "先進研究與臨床試驗指南",
       title: "從容駕馭您的健康旅程",
@@ -420,6 +442,7 @@ export const zh_Hant: TranslationDictionaryOverride = {
       placeholder: "輸入您的電子信箱",
       button: "寄送重置信件",
       buttonLoading: "正在寄送...",
+      successToast: "重設密碼連結已寄送至您的電子郵件！",
     },
     resetPassword: {
       title: "重置密碼",
@@ -427,15 +450,32 @@ export const zh_Hant: TranslationDictionaryOverride = {
       emailLabel: "電子郵件地址",
       button: "重置密碼",
       buttonLoading: "正在重置...",
+      successToast: "密碼重設成功！請重新登入。",
+    },
+    betterError: {
+      metaTitle: "身份驗證錯誤",
+      title: "身份驗證錯誤",
+      descriptionFallback:
+        "處理您的請求時遇到問題。請再試一次；若問題仍然存在，請聯絡應用程式擁有者。",
+      actions: {
+        signIn: "前往登入",
+        goHome: "帶我回首頁",
+      },
+      errorCodeTemplate: "錯誤代碼：{code}",
     },
     completeProfile: {
       titleTemplate: "歡迎您，{name}！請完善您的個人資料。",
+      title: "歡迎！讓我們設定您的資料。",
       description: "完善資訊有助於我們為您提供更精準的個人化服務和資源推薦。",
       roleLegend: "您的主要身份是？",
       roleHelper:
         "這有助於我們瞭解您將如何使用 Polaris。您可以隨時更改此設定。",
       button: "完成設定",
       buttonLoading: "正在儲存...",
+      errors: {
+        agreementRequired: "您必須同意條款與條件。",
+        saveFailed: "暫時無法儲存您的角色。請再試一次。",
+      },
     },
     errors: {
       invalidFormData: "表單資料無效。",
@@ -484,6 +524,7 @@ export const zh_Hant: TranslationDictionaryOverride = {
     error: "錯誤",
     generic: "發生錯誤",
     operationFailed: "操作失敗",
+    serverConfiguration: "伺服器設定錯誤。請再試一次。",
   },
   validation: {
     password: {
@@ -503,8 +544,19 @@ export const zh_Hant: TranslationDictionaryOverride = {
   todos: {
     title: "任務",
     addTask: "新增任務",
+    viewAllTasks: "查看所有任務",
     createTaskTitle: "建立新任務",
     createTaskDescription: "新建任務，設定詳情、優先權和截止日期。",
+    assignedPatientRequired: "您需要先指派患者才能建立任務。",
+    summary: {
+      caughtUp: "您已全部完成。",
+      pendingTemplate: "未完成任務：{pending}",
+      pendingOverdueTemplate: "未完成：{pending} · 逾期：{overdue}",
+    },
+    emptyState: {
+      title: "尚無任務",
+      description: "新增任務以開始追蹤您的照護計畫。",
+    },
     noTasksFound: "暫無任務",
     noTasksFoundDetail: "請嘗試調整篩選條件或建立新任務。",
     filters: {
@@ -542,6 +594,17 @@ export const zh_Hant: TranslationDictionaryOverride = {
     item: {
       overdueBy: "逾期",
       due: "截止於",
+      overdueByTemplate: "逾期 {distance}",
+      dueToday: "今日到期",
+      dueTemplate: "到期 {distance}",
+    },
+    errors: {
+      patientRequired: "必須選擇患者。",
+      todoNotFound: "找不到任務。",
+      accessDenied: "存取被拒絕。",
+    },
+    apiErrors: {
+      todoIdRequired: "需要任務 ID。",
     },
   },
   userNav: {
@@ -568,6 +631,21 @@ export const zh_Hant: TranslationDictionaryOverride = {
       avatarAlt: "使用者頭像",
     },
     patients: {
+      pageTitle: "患者",
+      activeRecordsTemplate: {
+        singular: "1 筆活躍記錄。",
+        pluralTemplate: "{count} 筆活躍記錄。",
+      },
+      toasts: {
+        deleted: "已移除患者。",
+        deleteFailed: "無法刪除患者。",
+      },
+      detail: {
+        joinedTemplate: "加入於 {relative}",
+        lastUpdatedTemplate: "最後更新 {relative}",
+        supportTeamDescription: "管理照護者存取與邀請。",
+        supportTeamEmpty: "尚無支持成員。",
+      },
       create: {
         title: "新患者",
         description: "建立新的患者紀錄",
@@ -590,6 +668,27 @@ export const zh_Hant: TranslationDictionaryOverride = {
         description: "更新患者資訊",
         save: "儲存變更",
         saving: "正在儲存...",
+      },
+      support: {
+        table: {
+          headers: {
+            supportMember: "支持成員",
+            relationship: "關係",
+            permissions: "權限",
+            status: "狀態",
+            invited: "已邀請",
+            actions: "操作",
+          },
+          fallbackSupportMember: "支持成員",
+        },
+        removeDialog: {
+          title: "移除支持成員？",
+          description: "他們將立即失去對此患者的存取權限。",
+        },
+        toasts: {
+          removed: "支持成員已移除。",
+          removeFailed: "無法移除成員。",
+        },
       },
     },
     dashboard: {
@@ -693,6 +792,64 @@ export const zh_Hant: TranslationDictionaryOverride = {
         exportRequested: "匯出請求已提交",
         exportRequestFailed: "無法請求匯出",
       },
+      apiErrors: {
+        forbidden: "禁止存取",
+        missingIntent: "缺少意圖。",
+        campaignReferenceMissing: "缺少活動參考。",
+        statusRequired: "需要狀態。",
+        patientReferenceMissing: "缺少患者參考。",
+        unsupportedIntent: "不支援的管理端 Marketplace 意圖。",
+        internalServerError: "伺服器內部錯誤。",
+      },
+    },
+    auditLog: {
+      metaTitle: "審計日誌",
+      breadcrumb: "審計日誌",
+      title: "審計日誌",
+      description: "用於合規與安全監控的完整審計追蹤",
+      stats: {
+        totalEntries: "總條目",
+        last24Hours: "過去 24 小時",
+        uniqueActors: "唯一行為者",
+        uniquePatients: "唯一患者",
+      },
+      export: {
+        title: "匯出",
+        fields: {
+          format: "格式",
+          actor: "行為者",
+          action: "動作",
+          resourceType: "資源類型",
+          startDate: "開始日期",
+          endDate: "結束日期",
+        },
+        formats: {
+          csv: "CSV",
+          json: "JSON",
+        },
+        download: "下載匯出",
+      },
+      common: {
+        allActors: "所有行為者",
+        allActions: "所有動作",
+        allResourceTypes: "所有類型",
+      },
+      filters: {
+        title: "篩選",
+        actor: "行為者",
+        action: "動作",
+        resourceType: "資源類型",
+        patientId: "患者 ID",
+        patientIdPlaceholder: "輸入患者 ID",
+      },
+      entries: {
+        titleTemplate: "審計條目（共 {total} 條）",
+        empty: "沒有符合篩選條件的審計條目。",
+        actorSystem: "系統",
+        patientTemplate: "患者：{name}（{email}）",
+        resourceTemplate: "資源：{resourceId}",
+      },
+      relativeFallback: "最近",
     },
   },
   supportWorkspace: {
@@ -921,6 +1078,19 @@ export const zh_Hant: TranslationDictionaryOverride = {
       cardTitle: "NCCN 指南分析",
       cardDescription: "查看基於 NCCN 臨床實務指南的分析結果。",
       noReport: "沒有可用的完整報告資料。",
+      toasts: {
+        analysisStarted: "已開始指南分析。",
+      },
+      emptyState: {
+        noGuidelineSelected: "尚未選擇指南。",
+        selectGuidelineButton: "選擇指南",
+        noAnalysisYet: "此指南尚無分析結果。",
+        runAnalysisButton: "執行分析",
+      },
+      selectorDialog: {
+        title: "選擇指南",
+        description: "選擇要執行分析的指南。",
+      },
     },
     timeline: {
       cardTitle: "患者健康時間軸",
@@ -943,6 +1113,10 @@ export const zh_Hant: TranslationDictionaryOverride = {
       empty: "找不到此患者的生物標記資料。",
       recentReadings: "近期讀數",
       trends: "趨勢",
+      trendsPanel: {
+        empty: "目前尚無生物標記趨勢。",
+        descriptionFallback: "沒有提供描述。",
+      },
       metrics: {
         trackedSingular: "已追蹤生物標記",
         trackedPlural: "已追蹤生物標記",
@@ -957,6 +1131,10 @@ export const zh_Hant: TranslationDictionaryOverride = {
           referenceRange: "參考範圍",
           date: "日期",
           status: "狀態",
+        },
+        status: {
+          outOfRange: "超出範圍",
+          normal: "正常",
         },
         referenceRangeNa: "N/A",
       },
@@ -1285,6 +1463,13 @@ export const zh_Hant: TranslationDictionaryOverride = {
         description: "我們將深入評估前 {limit} 項臨床試驗。",
       },
     },
+    marketplace: {
+      consentStatus: {
+        pending: "待處理",
+        active: "有效",
+        revoked: "已撤回",
+      },
+    },
   },
   dashboard: {
     title: "儀表板",
@@ -1293,12 +1478,14 @@ export const zh_Hant: TranslationDictionaryOverride = {
     inviteSupportTeam: "邀請支援團隊成員",
     getSecondOpinion: "第二診療意見",
     greeting: "你好，{preferredName}！",
+    greetingFallback: "你好！",
     header: {
       assistant: {
         ready: "助手已就緒",
         inactive: "助手未啟用",
         lastSessionTemplate: "上次對話 {timestamp}",
         promptsTemplate: "提問 {count}",
+        promptsThisWeekLabel: "本週提問",
         repliesTemplate: "回覆 {count}",
       },
       careCircle: {
@@ -1466,6 +1653,7 @@ export const zh_Hant: TranslationDictionaryOverride = {
       title: "支援團隊儀表板",
       metaTitle: "支援團隊儀表板",
       breadcrumb: "概覽",
+      nameFallback: "照護者",
       welcomeBack: "歡迎回來，{name}！",
       supportingPatient: "您正在支援 {count} 位患者。",
       supportingPatients: "您正在支援 {count} 位患者。",
@@ -1500,6 +1688,12 @@ export const zh_Hant: TranslationDictionaryOverride = {
       breadcrumb: "帳務",
       pageTitle: "帳務與點數",
       pageDescription: "管理點數並查看交易紀錄",
+      apiErrors: {
+        paymentNotConfigured: "尚未設定付款處理",
+        invalidJsonBody: "無效的 JSON 請求本文",
+        invalidCreditsTemplate: "點數必須是大於等於 {minCredits} 的整數",
+        checkoutFailed: "建立結帳失敗",
+      },
       balance: {
         title: "點數餘額",
         subtitle: "使用點數執行 AI 分析",
@@ -1655,6 +1849,9 @@ export const zh_Hant: TranslationDictionaryOverride = {
           successTemplate: "{file} 上傳成功。",
           unexpectedResponse: "伺服器回傳了非預期的回應。",
           uploadFailed: "上傳失敗，請再試一次。",
+          onlyPatientsCanUploadDocuments: "僅患者可上傳文件。",
+          documentFileRequired: "需要文件。",
+          processingStarted: "文件已上傳，處理已開始。",
           unreachable: "無法連線至伺服器。",
           duplicate: {
             alreadyUploadedToast: "此檔案已上傳過。",
@@ -1672,6 +1869,7 @@ export const zh_Hant: TranslationDictionaryOverride = {
         document: "文件",
         documentDetail: "文件詳情",
         uploaded: "上傳時間",
+        updatedTemplate: "更新於 {relative}",
         source: "文件來源",
         assistantQuickTake: "AI 快速摘要",
         notSummarized: "此文件尚未生成摘要。請嘗試重新提取以生成敘述檢視。",
@@ -1697,10 +1895,32 @@ export const zh_Hant: TranslationDictionaryOverride = {
           addMarkdownBeforeSave: "儲存前請先新增 markdown 內容。",
           addMarkdownBeforeReview: "標記為已審閱前請先新增 markdown 內容。",
         },
+        actionMessages: {
+          missingDocumentReference: "缺少文件參考。",
+          retryQueued: "已加入重試隊列。",
+          invalidPriority: "無效的優先級。",
+          priorityUpdatedTemplate: "優先級已更新為 {priority}。",
+          noteRequired: "需要備註。",
+          annotationAdded: "備註已新增。",
+          unsupportedAction: "不支援的操作。",
+          requestFailed: "請求失敗。請再試一次。",
+          onlyPatientsCanManageDocuments: "僅患者可管理文件。",
+          documentDetailsUpdated: "文件詳細資訊已更新。",
+          documentRemoved: "文件已移除。",
+          onlyPatientsCanEditDocuments: "僅患者可編輯文件。",
+          markdownContentRequired: "需要 Markdown 內容。",
+          documentMarkdownUpdated: "文件 Markdown 已更新。",
+          onlyPatientsCanReprocessDocuments: "僅患者可重新處理文件。",
+          documentReprocessingRequested: "已提交重新處理文件的請求。",
+          documentNotFound: "找不到文件。",
+          documentDataUnavailable: "文件資料不可用。",
+          unsupportedExportFormat: "不支援的匯出格式。",
+        },
         status: {
           saving: "正在儲存…",
           notReviewed: "未審閱",
           reviewedByCareTeam: " · 護理團隊已審閱",
+          reviewedTemplate: "已審閱 {relative}{reviewer}",
         },
         processing: {
           completed: "已完成",
@@ -1875,6 +2095,14 @@ export const zh_Hant: TranslationDictionaryOverride = {
         missingSessionId: "缺少會話 ID",
         unsupportedAction: "不支援的操作",
       },
+      apiErrors: {
+        invalidRequestBody: "無效的請求本文",
+        missingMessages: "缺少訊息",
+        missingSessionId: "缺少會話 ID",
+        sessionNotFoundOrArchived: "找不到會話或已封存",
+        emptyPrompt: "輸入內容為空",
+        failedToProcessRequest: "無法處理聊天請求",
+      },
       breadcrumb: "AI 助手",
       heroTitle: "AI 助手工作區",
       heroDescription:
@@ -1946,6 +2174,10 @@ export const zh_Hant: TranslationDictionaryOverride = {
       threadItem: {
         noMessages: "暫無訊息",
       },
+      threadEmptyState: {
+        title: "開始對話",
+        description: "傳送第一則訊息以開始。",
+      },
       input: {
         label: "輸入您的訊息",
         placeholder: "輸入您的訊息... (Cmd/Ctrl + Enter 傳送)",
@@ -1957,10 +2189,24 @@ export const zh_Hant: TranslationDictionaryOverride = {
         sentLive: "訊息傳送成功",
         sendFailed: "訊息傳送失敗",
       },
+      apiErrors: {
+        failedToGetThread: "無法取得對話。",
+        failedToGetMessages: "無法取得訊息。",
+        failedToGetThreads: "無法取得對話列表。",
+        threadIdAndContentRequired: "需要對話 ID 與內容。",
+        threadIdRequired: "需要對話 ID。",
+        messageIdRequired: "需要訊息 ID。",
+        invalidAction: "無效的操作。",
+        failedToSendMessage: "傳送訊息失敗。",
+        failedToMarkRead: "無法將訊息標記為已讀。",
+        failedToArchiveThread: "無法封存對話。",
+        failedToDeleteMessage: "無法刪除訊息。",
+      },
     },
     caregivers: {
       metaTitle: "我的支援團隊",
       breadcrumb: "支援團隊",
+      patientNameFallback: "患者",
       actions: {
         inviteErrorRole: "僅患者可邀請支援團隊成員。",
         emailRequired: "電子信箱為必填項。",
@@ -1983,6 +2229,12 @@ export const zh_Hant: TranslationDictionaryOverride = {
         newRequestToast: "收到存取管理請求",
         newRequestDesc: "請在下方查看並回應。",
       },
+      apiErrors: {
+        acceptRoleRequired: "僅支援團隊成員可接受邀請。",
+        relationshipIdRequired: "需要關係 ID。",
+        acceptFailed: "接受邀請失敗。",
+        revokeFailed: "撤銷存取失敗。",
+      },
       pageTitle: "我的支援團隊",
       pageDescriptionTemplate:
         "{name}，邀請家人或朋友安全存取您的健康資料。您可以隨時控制誰能查看哪些內容，並可隨時撤銷存取權限。",
@@ -1995,6 +2247,10 @@ export const zh_Hant: TranslationDictionaryOverride = {
           relationshipLabel: "關係 (選填)",
           relationshipPlaceholder: "例如：媽媽、配偶、朋友…",
           sendButton: "傳送邀請",
+        },
+        validation: {
+          alreadyInvited: "此人已有待處理邀請。",
+          alreadyMember: "此人已是您的支援團隊成員。",
         },
       },
       empty: {
@@ -2013,6 +2269,22 @@ export const zh_Hant: TranslationDictionaryOverride = {
         title: "已撤銷存取權限 ({count})",
         description: "這些支援團隊成員已不再擁有存取權限。",
       },
+      activity: {
+        title: "支援團隊活動",
+        emptyMessage: "您的支援團隊尚未存取過您的工作區。",
+      },
+      manageRequests: {
+        title: "管理存取請求",
+        description: "照護者可從支援工作區請求管理級權限。請在下方核准或拒絕。",
+        caregiverNameFallback: "照護者",
+        emailPending: "電子郵件待定",
+        requestedTemplate: "於 {time} 申請",
+        pendingReview: "待審核",
+        actions: {
+          grant: "授予管理權限",
+          deny: "拒絕請求",
+        },
+      },
       card: {
         access: {
           canEditTitle: "可編輯資料",
@@ -2027,6 +2299,66 @@ export const zh_Hant: TranslationDictionaryOverride = {
           invited: "{time} 邀請",
           accepted: "{time} 接受",
           revoked: "{time} 撤銷",
+        },
+        invitationExpiry: {
+          expiredTemplate: "邀請已於 {time} 過期",
+          expiresTemplate: "邀請將於 {time} 過期",
+        },
+        actions: {
+          resendInvitation: "重新發送邀請",
+          cancelInvitation: "取消邀請",
+        },
+        dialogs: {
+          cancelInvitation: {
+            title: "取消邀請？",
+            descriptionTemplate:
+              "確定要取消對 {name} 的邀請嗎？他們將無法再接受此邀請。",
+            cancel: "保留邀請",
+            confirm: "確認取消邀請",
+          },
+          revokeAccess: {
+            title: "撤銷存取？",
+            descriptionTemplate:
+              "確定要撤銷 {name} 的存取權限嗎？他們將立即失去對您健康資訊的存取。",
+            cancel: "保留存取",
+            confirm: "確認撤銷存取",
+          },
+        },
+        permissionsSheet: {
+          title: "權限",
+          viewDetailsAria: "查看權限詳情",
+          descriptionTemplate: "存取級別：{level}",
+          whatTheyCanDo: "他們可以做什麼",
+          levels: {
+            manage: "管理",
+            view: "僅查看",
+          },
+          items: {
+            viewDocuments: {
+              label: "查看文件",
+              description: "可查看已上傳的文件",
+            },
+            uploadDocuments: {
+              label: "上傳文件",
+              description: "可上傳新文件",
+            },
+            readMessages: {
+              label: "閱讀訊息",
+              description: "可查看訊息對話",
+            },
+            sendMessages: {
+              label: "傳送訊息",
+              description: "可向您及團隊傳送訊息",
+            },
+            viewTasks: {
+              label: "查看任務",
+              description: "可查看待辦清單與任務",
+            },
+            manageTasks: {
+              label: "管理任務",
+              description: "可新增、編輯或完成任務",
+            },
+          },
         },
         revokeButton: "撤銷存取權限",
         sendingInvitation: "正在傳送邀請...",
@@ -2072,8 +2404,12 @@ export const zh_Hant: TranslationDictionaryOverride = {
         actions: {
           message: "傳送訊息",
           acceptInvitation: "接受邀請",
+          viewWorkspace: "查看工作區",
         },
         pending: "待處理",
+      },
+      toasts: {
+        invitationAccepted: "邀請已接受",
       },
     },
     timeline: {
@@ -2314,6 +2650,7 @@ export const zh_Hant: TranslationDictionaryOverride = {
       },
       card: {
         selectAria: "選擇 {title}",
+        nctPrefix: "NCT",
         score: "評分 {score}",
         recruiting: "招募中",
         assessNow: "立即評估",
@@ -3112,6 +3449,11 @@ export const zh_Hant: TranslationDictionaryOverride = {
         unknownAction: "Unknown action",
         roundSummaryFallback: "Unable to generate summary for this round.",
       },
+      apiErrors: {
+        reportIdRequired: "需要報告 ID",
+        patientIdRequired: "需要患者 ID",
+        reportNotFound: "找不到報告",
+      },
       credits: {
         title: "Credits Required",
         description:
@@ -3198,6 +3540,7 @@ export const zh_Hant: TranslationDictionaryOverride = {
       pageTitle: "資料貢獻市集",
       pageDescriptionTemplate:
         "{name}，Polaris 讓您能夠按照自己的意願參與研究。您可以在此審閱專案、控制同意書並追蹤報酬。",
+      nameFallback: "病患",
       summaryCards: {
         earnings: { title: "總收益", helper: "來自所有已完成的專案" },
         consents: {
@@ -3267,6 +3610,7 @@ export const zh_Hant: TranslationDictionaryOverride = {
         organizationFallback: "獨立研究",
         badge: { consented: "已同意", review: "審閱" },
         rewardLabel: "報酬 {amount}",
+        descriptionFallback: "沒有提供描述。",
       },
       consent: {
         title: "同意書控制台",
@@ -3326,6 +3670,7 @@ export const zh_Hant: TranslationDictionaryOverride = {
         batches: {
           title: "付款批次",
           description: "檢視與此專案相關的付款批次。",
+          empty: "尚未記錄任何付款批次。",
           caption: "近期提交至市集報酬的付款批次",
           table: {
             batch: "批次",
@@ -3342,6 +3687,22 @@ export const zh_Hant: TranslationDictionaryOverride = {
           copiedBadge: "複製成功",
           copyLabel: "複製參考編號",
           copyError: "複製失敗",
+        },
+      },
+      toasts: {
+        consent: {
+          grantedTitle: "已授予同意",
+          grantedDescription: "Polaris 將在下一次匯出中包含你的匿名化資料。",
+          revokedTitle: "已撤回同意",
+          revokedDescription: "後續匯出將立即停止。",
+          updateFailedTitle: "無法更新同意",
+        },
+        exports: {
+          queuedTitle: "匯出已加入佇列",
+          queuedDescriptionTemplate: "已將 {count} 筆資料加入匯出佇列。",
+          queuedDescriptionFallback:
+            "匯出工作已加入佇列。請在下方查看完成情況。",
+          failedTitle: "匯出資料失敗",
         },
       },
       tips: {
@@ -3506,6 +3867,10 @@ export const zh_Hant: TranslationDictionaryOverride = {
           hint: "此設定決定 AI 生成內容及摘要的語言。",
           save: "儲存偏好設定",
           saving: "儲存中...",
+          toasts: {
+            invalidSelection: "請選擇有效的語言。",
+            updated: "語言偏好已更新。",
+          },
         },
         connections: {
           title: "連結",
@@ -3528,6 +3893,12 @@ export const zh_Hant: TranslationDictionaryOverride = {
         notifications: {
           title: "通知",
           description: "選擇 Polaris 該如何提醒您有關照護的更新。",
+          toasts: {
+            channelsRequired: "請至少選擇一個傳送管道。",
+            unsupportedAction: "不支援的操作。",
+            updateFailed: "更新通知偏好失敗。",
+            updated: "通知偏好已更新。",
+          },
           form: {
             cardTitle: "提醒偏好",
             cardDescription: "設定頻率、傳送管道與提醒時間。",
@@ -3554,6 +3925,20 @@ export const zh_Hant: TranslationDictionaryOverride = {
             disabled: "目前已停用提醒。",
             recentTitle: "近期送達",
             recentEmpty: "暫無提醒送達記錄。",
+            table: {
+              headers: {
+                scheduled: "排程",
+                channel: "管道",
+                status: "狀態",
+                sent: "已送出",
+              },
+              statuses: {
+                sent: "已送出",
+                failed: "失敗",
+                pending: "待處理",
+              },
+              notAvailable: "—",
+            },
           },
           components: {
             stats: {

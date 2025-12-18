@@ -37,13 +37,12 @@ import { ensureFeatureAccess } from "~/lib/services/support-workspace-features.s
 type LoaderData = {
   timelinePromise: Promise<PatientTimelineEvent[]>;
   canManage: boolean;
-  patientName: string;
 };
 
 export async function loader({ request, params }: LoaderFunctionArgs) {
   const patientId = params.patientId;
   if (!patientId) {
-    throw new Response("Patient ID is required", { status: 400 });
+    throw new Response(null, { status: 400 });
   }
 
   const context = await ensureFeatureAccess({
@@ -63,7 +62,6 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
   return data<LoaderData>({
     timelinePromise: getPatientTimeline(patientId, { limit: 120 }),
     canManage: context.canManage,
-    patientName: params.patientId ?? "Patient",
   });
 }
 

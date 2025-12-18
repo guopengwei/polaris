@@ -1,5 +1,7 @@
 import { type ActionFunctionArgs, data } from "react-router";
 
+import { getMergedDictionary } from "~/lib/i18n/dictionaries";
+import { resolveRequestLanguage } from "~/lib/i18n/server";
 import {
   getNotificationPreferencesForUser,
   type NotificationPreferenceUpdateInput,
@@ -19,16 +21,24 @@ export async function action({
   context: _context,
 }: ActionFunctionArgs) {
   const { user } = await requireUser(request.headers);
+  const { language } = await resolveRequestLanguage(request);
+  const uiCopy = getMergedDictionary(language);
 
   if (request.method.toUpperCase() !== "PUT") {
-    return data({ error: "Method not allowed" }, { status: 405 });
+    return data(
+      { error: uiCopy.common.messages.methodNotAllowed },
+      { status: 405 },
+    );
   }
 
   let payload: unknown;
   try {
     payload = await request.json();
   } catch (_error) {
-    return data({ error: "Invalid JSON payload" }, { status: 400 });
+    return data(
+      { error: uiCopy.common.messages.invalidJsonPayload },
+      { status: 400 },
+    );
   }
   try {
     const preferences = await updateNotificationPreferencesForUser(
@@ -38,7 +48,9 @@ export async function action({
     return data(preferences);
   } catch (error) {
     const message =
-      error instanceof Error ? error.message : "Failed to update preferences";
+      error instanceof Error
+        ? error.message
+        : uiCopy.dashboard.settings.pages.email.toasts.saveError;
     return data({ error: message }, { status: 400 });
   }
 }

@@ -40,6 +40,9 @@ import {
 import { toast } from "sonner";
 import { useTranslations } from "~/lib/i18n/context";
 import type { TranslationDictionary } from "~/lib/i18n/dictionaries";
+import { getMergedDictionary } from "~/lib/i18n/dictionaries";
+import { getMetaDictionary } from "~/lib/i18n/meta";
+import { resolveRequestLanguage } from "~/lib/i18n/server";
 
 function useMarketplaceTranslations(): NonNullable<
   TranslationDictionary["dashboard"]["marketplace"]
@@ -148,77 +151,9 @@ type ActionResponse = ConsentActionResponse | ExportActionResponse;
 
 const LAYOUT_ROUTE_ID = "routes/dashboard/layout";
 const MARKETPLACE_ROUTE = "/dashboard/data-marketplace" as const;
-const DEFAULT_SUMMARY_CARDS = {
-  earnings: {
-    title: "Lifetime earnings",
-    helper: "Total rewards from reconciled payouts across all campaigns.",
-  },
-  consents: {
-    title: "Active consents",
-    valueTemplate: "{active} / {total}",
-    helper: "Track how many campaigns currently receive your anonymized data.",
-    activeLabel: "Active",
-  },
-  privacy: {
-    title: "Privacy assurances",
-    helper:
-      "We inherited the same guarantees from the legacy Polaris marketplace.",
-    bullets: {
-      encrypt: "Exports are encrypted with expiring download links.",
-      audit: "Consent, payout, and export history is logged per campaign.",
-      revoke: "Revocations propagate instantly to researchers and partners.",
-    },
-  },
-} as const;
-const DEFAULT_CONSENT_COPY = {
-  toggleLabel: "Allow Polaris to share anonymized data for this campaign.",
-  toggleHelper:
-    "You can revoke consent instantly. Revoking stops future exports and cancels pending payouts.",
-  emptyState: "Select a campaign to manage consent and review payouts.",
-  revocationDialog: {
-    title: "Revoke consent",
-    description:
-      "Tell us why you are revoking consent. We record this alongside the payout and export history for compliance.",
-    reasonLabel: "Reason (optional)",
-    reasonPlaceholder: "Share the reason for revoking consent…",
-    recentReferences: "Recent payout references",
-    noReferences:
-      "No payout references yet. You can still revoke instantly—changes apply immediately.",
-    cancel: "Cancel",
-    submit: "Revoke consent",
-    submitting: "Revoking…",
-  },
-  exports: {
-    caption: "Export history for the selected campaign",
-    table: {
-      reference: "Reference",
-      download: "Download",
-    },
-    actions: {
-      generate: "Generate export",
-      generating: "Generating…",
-      download: "Download",
-      downloadAria: "Download {format} export",
-      expired: "Link expired",
-      unavailable: "Not available yet",
-      expiresLabel: "Link expires {date}",
-    },
-  },
-  batchesDescription:
-    "Payments flow through the Polaris payments queue. You can review the latest batches below.",
-  payoutReferences: {
-    title: "Recent payout references",
-    description:
-      "Export receipts with references appear here after batches reconcile.",
-    copied: "Reference copied to clipboard.",
-    copiedBadge: "Copied",
-    copyLabel: "Copy payout reference {reference}",
-    copyError: "We couldn't copy that reference. Try again.",
-  },
-} as const;
 
-export const meta: MetaFunction = () => [
-  { title: "Data contribution marketplace" },
+export const meta: MetaFunction = ({ matches }) => [
+  { title: getMetaDictionary(matches).dashboard.marketplace.pageTitle },
 ];
 
 export const handle = {
@@ -278,6 +213,8 @@ export async function action({ request, context }: ActionFunctionArgs) {
   if (!isPatientRole(user.role)) {
     throw redirect("/dashboard/caregiver");
   }
+  const { language } = await resolveRequestLanguage(request);
+  const uiCopy = getMergedDictionary(language);
 
   const formData = await request.formData();
   const intent = formData.get("intent");
@@ -287,7 +224,7 @@ export async function action({ request, context }: ActionFunctionArgs) {
       {
         intent: "toggle-consent",
         status: "error",
-        message: "Unsupported action.",
+        message: uiCopy.common.messages.invalidRequest,
       },
       { status: 400 },
     );
@@ -299,7 +236,7 @@ export async function action({ request, context }: ActionFunctionArgs) {
       {
         intent,
         status: "error",
-        message: "Missing campaign reference.",
+        message: uiCopy.common.messages.invalidRequest,
       },
       { status: 400 },
     );
@@ -314,7 +251,7 @@ export async function action({ request, context }: ActionFunctionArgs) {
         {
           intent,
           status: "error",
-          message: "Missing consent selection.",
+          message: uiCopy.common.messages.invalidRequest,
         },
         { status: 400 },
       );
@@ -326,7 +263,7 @@ export async function action({ request, context }: ActionFunctionArgs) {
         {
           intent,
           status: "error",
-          message: "Invalid consent selection.",
+          message: uiCopy.common.messages.invalidRequest,
         },
         { status: 400 },
       );
@@ -375,8 +312,7 @@ export async function action({ request, context }: ActionFunctionArgs) {
         {
           intent,
           status: "error",
-          message:
-            "We couldn't update your consent right now. Please try again shortly.",
+          message: uiCopy.errors.boundary.unexpectedDetail,
         },
         { status: 500 },
       );
@@ -439,8 +375,7 @@ export async function action({ request, context }: ActionFunctionArgs) {
       {
         intent,
         status: "error",
-        message:
-          "We couldn't process that export request. Please try again shortly.",
+        message: uiCopy.errors.boundary.unexpectedDetail,
       },
       { status: 500 },
     );
@@ -465,8 +400,9 @@ function parseBoolean(
 function resolveCampaignName(
   campaignId: string,
   campaignMap: Map<string, DataCampaign>,
+  fallbackTitle: string,
 ) {
-  return campaignMap.get(campaignId)?.title ?? "Unknown campaign";
+  return campaignMap.get(campaignId)?.title ?? fallbackTitle;
 }
 
 export default function DataMarketplaceRoute({
@@ -483,11 +419,13 @@ export default function DataMarketplaceRoute({
     matches,
     patient,
   } = loaderData;
+  // Explicit typing to ensure marketplace keys are strongly typed even when optional in dictionary
+  const t = useMarketplaceTranslations();
   const matchCount = matches.length;
   const layoutData =
     useRouteLoaderData<DashboardLayoutLoaderData>(LAYOUT_ROUTE_ID) ?? null;
   const preferredName =
-    layoutData?.profile?.preferredName ?? patient.name ?? "there";
+    layoutData?.profile?.preferredName ?? patient.name ?? t.nameFallback;
   const navigate = useNavigate();
   const consentFetcher = useFetcher<ActionResponse>();
   const exportFetcher = useFetcher<ActionResponse>();
@@ -602,39 +540,14 @@ export default function DataMarketplaceRoute({
   const activeConsentPanelId = selectedCampaign
     ? `${consentPanelId}-${selectedCampaign.id}`
     : `${consentPanelId}-none`;
-  // Explicit typing to ensure marketplace keys are strongly typed even when optional in dictionary
-  const t = useMarketplaceTranslations();
-  const summaryCopy = t.summaryCards ?? DEFAULT_SUMMARY_CARDS;
-  const toggleLabel = t.consent.toggleLabel ?? DEFAULT_CONSENT_COPY.toggleLabel;
-  const toggleHelper =
-    t.consent.toggleHelper ?? DEFAULT_CONSENT_COPY.toggleHelper;
-  const consentEmptyState =
-    t.consent.emptyState ?? DEFAULT_CONSENT_COPY.emptyState;
-  const revocationCopy = {
-    ...DEFAULT_CONSENT_COPY.revocationDialog,
-    ...(t.consent.revocationDialog ?? {}),
-  };
-  const exportCopy = {
-    caption: t.consent.exports.caption ?? DEFAULT_CONSENT_COPY.exports.caption,
-    table: {
-      reference:
-        t.consent.exports.table.reference ??
-        DEFAULT_CONSENT_COPY.exports.table.reference,
-      download:
-        t.consent.exports.table.download ??
-        DEFAULT_CONSENT_COPY.exports.table.download,
-    },
-    actions: {
-      ...DEFAULT_CONSENT_COPY.exports.actions,
-      ...(t.consent.exports.actions ?? {}),
-    },
-  } as const;
-  const batchesDescription =
-    t.consent.batches.description ?? DEFAULT_CONSENT_COPY.batchesDescription;
-  const payoutReferencesCopy = {
-    ...DEFAULT_CONSENT_COPY.payoutReferences,
-    ...(t.consent.payoutReferences ?? {}),
-  } as const;
+  const summaryCopy = t.summaryCards;
+  const toggleLabel = t.consent.toggleLabel;
+  const toggleHelper = t.consent.toggleHelper;
+  const consentEmptyState = t.consent.emptyState;
+  const revocationCopy = t.consent.revocationDialog;
+  const exportCopy = t.consent.exports;
+  const batchesDescription = t.consent.batches.description;
+  const payoutReferencesCopy = t.consent.payoutReferences;
   const summaryCards = [
     {
       key: "earnings" as const,
@@ -690,14 +603,15 @@ export default function DataMarketplaceRoute({
     ) {
       lastConsentResultRef.current = consentFetcher.data;
       if (consentFetcher.data.status === "success") {
+        const consentToasts = t.toasts.consent;
         toast.success(
           consentFetcher.data.consent.consentGiven
-            ? "Consent granted"
-            : "Consent revoked",
+            ? consentToasts.grantedTitle
+            : consentToasts.revokedTitle,
           {
             description: consentFetcher.data.consent.consentGiven
-              ? "We'll include your anonymized data in this campaign."
-              : "We'll pause future exports and payouts for this campaign.",
+              ? consentToasts.grantedDescription
+              : consentToasts.revokedDescription,
           },
         );
         if (consentFetcher.data.consent.consentGiven === false) {
@@ -707,12 +621,17 @@ export default function DataMarketplaceRoute({
         }
         revalidator.revalidate();
       } else {
-        toast.error("Unable to update consent", {
+        toast.error(t.toasts.consent.updateFailedTitle, {
           description: consentFetcher.data.message,
         });
       }
     }
-  }, [consentFetcher.data, consentFetcher.state, revalidator]);
+  }, [
+    consentFetcher.data,
+    consentFetcher.state,
+    revalidator,
+    t.toasts.consent,
+  ]);
 
   useEffect(() => {
     if (
@@ -723,19 +642,24 @@ export default function DataMarketplaceRoute({
     ) {
       lastExportResultRef.current = exportFetcher.data;
       if (exportFetcher.data.status === "success") {
-        toast.success("Export queued", {
+        const exportToasts = t.toasts.exports;
+        toast.success(exportToasts.queuedTitle, {
           description: exportFetcher.data.recordCount
-            ? `Created ${exportFetcher.data.recordCount} records.`
-            : "We'll send a notification when the export is ready.",
+            ? exportToasts.queuedDescriptionTemplate.replace(
+                "{count}",
+                String(exportFetcher.data.recordCount),
+              )
+            : exportToasts.queuedDescriptionFallback,
         });
         revalidator.revalidate();
       } else {
-        toast.error("Unable to export data", {
+        const exportToasts = t.toasts.exports;
+        toast.error(exportToasts.failedTitle, {
           description: exportFetcher.data.message,
         });
       }
     }
-  }, [exportFetcher.data, exportFetcher.state, revalidator]);
+  }, [exportFetcher.data, exportFetcher.state, revalidator, t.toasts.exports]);
 
   const pendingCampaignId =
     typeof consentFetcher.formData?.get("campaignId") === "string"
@@ -805,7 +729,7 @@ export default function DataMarketplaceRoute({
           typeof navigator === "undefined" ||
           !navigator.clipboard?.writeText
         ) {
-          throw new Error("Clipboard API unavailable");
+          throw new Error("clipboard_unavailable");
         }
         await navigator.clipboard.writeText(reference);
         setCopiedReferenceId(entryId);
@@ -1059,8 +983,7 @@ export default function DataMarketplaceRoute({
                       </Badge>
                     </div>
                     <p className="text-muted-foreground text-xs leading-relaxed">
-                      {campaign.description ??
-                        "Invitation details coming soon."}
+                      {campaign.description ?? t.campaigns.descriptionFallback}
                     </p>
                     <div className="flex flex-wrap gap-2 text-[11px] text-muted-foreground">
                       {campaign.rewardValue ? (
@@ -1110,7 +1033,11 @@ export default function DataMarketplaceRoute({
                     {matches.map((match) => (
                       <DataTableRow key={match.id}>
                         <DataTableCell className="font-medium text-foreground">
-                          {resolveCampaignName(match.campaignId, campaignMap)}
+                          {resolveCampaignName(
+                            match.campaignId,
+                            campaignMap,
+                            t.cohortMatches.unknownCampaign,
+                          )}
                         </DataTableCell>
                         <DataTableCell className="text-xs">
                           {match.matchReason ?? t.cohortMatches.reasonFallback}
@@ -1152,14 +1079,14 @@ export default function DataMarketplaceRoute({
                         </p>
                         <p className="text-muted-foreground text-xs">
                           {selectedCampaign.organizationName ??
-                            "Independent study"}
+                            t.campaigns.organizationFallback}
                         </p>
                       </div>
                       <ConsentBadge consent={selectedConsent} />
                     </div>
                     <p className="text-muted-foreground text-sm leading-relaxed">
                       {selectedCampaign.description ??
-                        "No description provided."}
+                        t.campaigns.descriptionFallback}
                     </p>
                   </div>
 
@@ -1205,7 +1132,7 @@ export default function DataMarketplaceRoute({
                           {selectedRewards.map((entry) => (
                             <ResponsiveCard key={entry.id}>
                               <CardField
-                                label="Amount"
+                                label={t.consent.rewardLedger.table.amount}
                                 value={
                                   <span className="font-semibold text-foreground">
                                     ${(entry.amountCents / 100).toFixed(2)}{" "}
@@ -1214,7 +1141,7 @@ export default function DataMarketplaceRoute({
                                 }
                               />
                               <CardField
-                                label="Type"
+                                label={t.consent.rewardLedger.table.type}
                                 value={
                                   <span className="capitalize">
                                     {entry.entryType}
@@ -1222,7 +1149,7 @@ export default function DataMarketplaceRoute({
                                 }
                               />
                               <CardField
-                                label="Status"
+                                label={t.consent.rewardLedger.table.status}
                                 value={
                                   <StatusBadge
                                     status={resolveStatusBadge(entry.status)}
@@ -1232,7 +1159,7 @@ export default function DataMarketplaceRoute({
                                 }
                               />
                               <CardField
-                                label="Notes"
+                                label={t.consent.rewardLedger.table.notes}
                                 value={entry.notes ?? "—"}
                               />
                             </ResponsiveCard>
@@ -1241,7 +1168,7 @@ export default function DataMarketplaceRoute({
                         {/* Desktop: Table layout */}
                         <DataTable className="hidden sm:block">
                           <caption className="sr-only">
-                            Reward ledger entries for the selected campaign
+                            {t.consent.rewardLedger.title}
                           </caption>
                           <DataTableHeader>
                             <DataTableRow>
@@ -1501,7 +1428,7 @@ export default function DataMarketplaceRoute({
           <CardContent className="space-y-3">
             {paymentBatches.length === 0 ? (
               <p className="text-muted-foreground text-sm">
-                No payment batches have been created yet.
+                {t.consent.batches.empty}
               </p>
             ) : (
               <>
@@ -1510,17 +1437,23 @@ export default function DataMarketplaceRoute({
                   {paymentBatches.map((batch) => (
                     <ResponsiveCard key={batch.id}>
                       <CardField
-                        label="Batch"
+                        label={t.consent.batches.table.batch}
                         value={
                           <span className="font-semibold text-foreground">
                             {batch.id}
                           </span>
                         }
                       />
-                      <CardField label="Processor" value={batch.processor} />
-                      <CardField label="Items" value={batch.itemCount} />
                       <CardField
-                        label="Submitted"
+                        label={t.consent.batches.table.processor}
+                        value={batch.processor}
+                      />
+                      <CardField
+                        label={t.consent.batches.table.items}
+                        value={batch.itemCount}
+                      />
+                      <CardField
+                        label={t.consent.batches.table.submitted}
                         value={
                           batch.submittedAt
                             ? new Date(batch.submittedAt).toLocaleDateString()
@@ -1528,7 +1461,7 @@ export default function DataMarketplaceRoute({
                         }
                       />
                       <CardField
-                        label="Status"
+                        label={t.consent.batches.table.status}
                         value={
                           <StatusBadge
                             status={resolveStatusBadge(batch.status)}

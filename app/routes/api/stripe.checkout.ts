@@ -2,6 +2,9 @@ import type { ActionFunctionArgs, LoaderFunctionArgs } from "react-router";
 import { data } from "react-router";
 import { CREDITS_PER_ANALYSIS } from "~/lib/constants/credits";
 import { env } from "~/lib/env.server";
+import { getMergedDictionary } from "~/lib/i18n/dictionaries";
+import { formatTranslation } from "~/lib/i18n/format";
+import { resolveRequestLanguage } from "~/lib/i18n/server";
 import { getCreditBalance } from "~/lib/services/credits.server";
 import {
   createCheckoutSession,
@@ -24,13 +27,13 @@ import { requireUser } from "~/middlewares/auth-guard";
  */
 export async function action({ request }: ActionFunctionArgs) {
   const { user } = await requireUser(request.headers);
+  const { language } = await resolveRequestLanguage(request);
+  const uiCopy = getMergedDictionary(language);
+  const apiErrors = uiCopy.dashboard.billing.apiErrors;
 
   // Check if Stripe is configured
   if (!isStripeConfigured()) {
-    return data(
-      { error: "Payment processing is not configured" },
-      { status: 503 },
-    );
+    return data({ error: apiErrors.paymentNotConfigured }, { status: 503 });
   }
 
   // Parse request body
@@ -38,7 +41,7 @@ export async function action({ request }: ActionFunctionArgs) {
   try {
     body = await request.json();
   } catch {
-    return data({ error: "Invalid JSON body" }, { status: 400 });
+    return data({ error: apiErrors.invalidJsonBody }, { status: 400 });
   }
 
   const { credits } = body;
@@ -51,7 +54,9 @@ export async function action({ request }: ActionFunctionArgs) {
   ) {
     return data(
       {
-        error: `Credits must be an integer greater than or equal to ${CREDITS_PER_ANALYSIS}`,
+        error: formatTranslation(apiErrors.invalidCreditsTemplate, {
+          minCredits: CREDITS_PER_ANALYSIS,
+        }),
       },
       { status: 400 },
     );
@@ -75,7 +80,7 @@ export async function action({ request }: ActionFunctionArgs) {
   } catch (error) {
     console.error("Failed to create checkout session:", error);
     const message =
-      error instanceof Error ? error.message : "Failed to create checkout";
+      error instanceof Error ? error.message : apiErrors.checkoutFailed;
     return data({ error: message }, { status: 500 });
   }
 }

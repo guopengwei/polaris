@@ -42,6 +42,7 @@ import {
   getRunsFromCredits,
 } from "~/lib/constants/credits";
 import {
+  DEEP_SEARCH_FALLBACK_ROUND_SUMMARY,
   DEEP_SEARCH_NEW_SEARCH_QUERY_PARAM,
   DEEP_SEARCH_NEW_SEARCH_QUERY_VALUE,
 } from "~/lib/constants/deep-search";
@@ -49,6 +50,7 @@ import { isPatientRole } from "~/lib/constants/roles";
 import { useI18n, useTranslations } from "~/lib/i18n/context";
 import { resolveEffectiveAiLanguageResolution } from "~/lib/i18n/effective-language.server";
 import { recordAiLanguageResolution } from "~/lib/i18n/language-observability.server";
+import { getMetaDictionary } from "~/lib/i18n/meta";
 import {
   type DeepSearchReportSummary,
   type DeepSearchReportView,
@@ -61,34 +63,6 @@ import { requireUser } from "~/middlewares/auth-guard";
 
 const DEEP_SEARCH_ROUTE = "/dashboard/deep-search" as const;
 const ROUTE_LOG_SCOPE = "dashboard:deep-search" as const;
-const ROUND_SUMMARY_FALLBACK = "Unable to generate summary for this round.";
-const DEFAULT_DEEP_SEARCH_COPY = {
-  paymentRequiredToast: "Add credits to start a deep search.",
-  newSearch: {
-    suggestionsLabel: "Need inspiration?",
-    suggestions: [
-      "What are the latest treatment options for my cancer type and stage?",
-      "Compare side effects and effectiveness of my current treatment " +
-        "alternatives.",
-      "What do my biomarker results mean for my treatment options?",
-      "Explore immunotherapy options available for my condition.",
-    ],
-    placeholderTitle: "Kick off your first Deep Search",
-    placeholderDescription:
-      "Tell us what to research and we will run a 3-round Gemini + " +
-      "Google Search workflow for you.",
-  },
-  previousSearches: {
-    filterPlaceholder: "Filter by diagnosis, biomarker, or treatment",
-    clearFilter: "Clear",
-    empty: "No searches yet. Start your first Deep Search above.",
-    noMatches: "No searches match your filter.",
-    placeholderTitle: "Select a report to view results",
-    placeholderDescription:
-      "Use the panel on the left to reopen a report or create a fresh query.",
-    viewLatest: "View latest report",
-  },
-} as const;
 
 type RouteLogLevel = "debug" | "info" | "warn" | "error";
 
@@ -133,7 +107,7 @@ function isFallbackRoundSummary(summary: string | null | undefined) {
   if (!summary) {
     return true;
   }
-  return summary.trim() === ROUND_SUMMARY_FALLBACK;
+  return summary.trim() === DEEP_SEARCH_FALLBACK_ROUND_SUMMARY;
 }
 
 type RouteContext = {
@@ -161,7 +135,9 @@ type ActionResult =
       freeTrialRemaining: number;
     };
 
-export const meta: MetaFunction = () => [{ title: "Deep Search · Polaris" }];
+export const meta: MetaFunction = ({ matches }) => [
+  { title: getMetaDictionary(matches).dashboard.deepSearch.pageTitle },
+];
 
 export const handle = {
   breadcrumb: (t: (key: string) => string) => ({
@@ -404,43 +380,12 @@ export default function DeepSearchDashboardPage() {
   );
   const [isReportModalOpen, setIsReportModalOpen] = useState(shouldModalBeOpen);
   const [showPurchaseDialog, setShowPurchaseDialog] = useState(false);
-  const paymentRequiredToastMessage =
-    t?.newSearch?.paymentRequiredToast ??
-    DEFAULT_DEEP_SEARCH_COPY.paymentRequiredToast;
-  const suggestionsLabel =
-    t?.newSearch?.suggestionsLabel ??
-    DEFAULT_DEEP_SEARCH_COPY.newSearch.suggestionsLabel;
-  const suggestions =
-    t?.newSearch?.suggestions ?? DEFAULT_DEEP_SEARCH_COPY.newSearch.suggestions;
-  const previousSearchesCopy = {
-    filterPlaceholder:
-      t?.previousSearches.filterPlaceholder ??
-      DEFAULT_DEEP_SEARCH_COPY.previousSearches.filterPlaceholder,
-    clearFilter:
-      t?.previousSearches.clearFilter ??
-      DEFAULT_DEEP_SEARCH_COPY.previousSearches.clearFilter,
-    empty:
-      t?.previousSearches.empty ??
-      DEFAULT_DEEP_SEARCH_COPY.previousSearches.empty,
-    noMatches:
-      t?.previousSearches.noMatches ??
-      DEFAULT_DEEP_SEARCH_COPY.previousSearches.noMatches,
-    placeholderTitle:
-      t?.previousSearches.placeholderTitle ??
-      DEFAULT_DEEP_SEARCH_COPY.previousSearches.placeholderTitle,
-    placeholderDescription:
-      t?.previousSearches.placeholderDescription ??
-      DEFAULT_DEEP_SEARCH_COPY.previousSearches.placeholderDescription,
-    viewLatest:
-      t?.previousSearches.viewLatest ??
-      DEFAULT_DEEP_SEARCH_COPY.previousSearches.viewLatest,
-  };
-  const newSearchPlaceholderTitle =
-    t?.newSearch.placeholderTitle ??
-    DEFAULT_DEEP_SEARCH_COPY.newSearch.placeholderTitle;
-  const newSearchPlaceholderDescription =
-    t?.newSearch.placeholderDescription ??
-    DEFAULT_DEEP_SEARCH_COPY.newSearch.placeholderDescription;
+  const paymentRequiredToastMessage = t.newSearch.paymentRequiredToast;
+  const suggestionsLabel = t.newSearch.suggestionsLabel;
+  const suggestions = t.newSearch.suggestions;
+  const previousSearchesCopy = t.previousSearches;
+  const newSearchPlaceholderTitle = t.newSearch.placeholderTitle;
+  const newSearchPlaceholderDescription = t.newSearch.placeholderDescription;
 
   // Payment required state
   const paymentRequired =
@@ -495,10 +440,7 @@ export default function DeepSearchDashboardPage() {
     const isSubmitting = fetcher.state !== "idle";
     if (wasSubmitting.current && !isSubmitting && fetcher.data) {
       if (fetcher.data.success) {
-        toast.success(
-          t?.newSearch.toastSuccess ??
-            "Deep Search queued. We'll notify you when it completes.",
-        );
+        toast.success(t.newSearch.toastSuccess);
         revalidator.revalidate();
         if (fetcher.data.reportId) {
           navigate(`${DEEP_SEARCH_ROUTE}?reportId=${fetcher.data.reportId}`, {
@@ -511,11 +453,11 @@ export default function DeepSearchDashboardPage() {
       ) {
         let message = fetcher.data.error;
         if (message === "query_too_short") {
-          message = t?.errors?.queryTooShort ?? message;
+          message = t.errors.queryTooShort;
         } else if (message === "unknown_action") {
-          message = t?.errors?.unknownAction ?? message;
+          message = t.errors.unknownAction;
         } else {
-          message = t?.newSearch.toastError ?? message;
+          message = t.newSearch.toastError;
         }
         toast.error(message);
       }
@@ -555,11 +497,8 @@ export default function DeepSearchDashboardPage() {
   return (
     <div className="space-y-8">
       <div className="sr-only">
-        <h1>{t?.pageTitle ?? "Deep Search Research"}</h1>
-        <p>
-          {t?.pageDescription ??
-            "Run an iterative Gemini + Google Search workflow to surface fresh treatment options, clinical evidence, and citations tuned to your profile."}
-        </p>
+        <h1>{t.pageTitle}</h1>
+        <p>{t.pageDescription}</p>
       </div>
 
       <DeepSearchHero t={t} />
@@ -575,13 +514,8 @@ export default function DeepSearchDashboardPage() {
         <div className="space-y-4" ref={searchPanelRef}>
           <Card>
             <CardHeader>
-              <CardTitle>
-                {t?.newSearch.title ?? "Start a new search"}
-              </CardTitle>
-              <CardDescription>
-                {t?.newSearch.description ??
-                  "Describe the clinical question or decision you are exploring."}
-              </CardDescription>
+              <CardTitle>{t.newSearch.title}</CardTitle>
+              <CardDescription>{t.newSearch.description}</CardDescription>
             </CardHeader>
             <CardContent>
               <div className="space-y-6">
@@ -599,11 +533,11 @@ export default function DeepSearchDashboardPage() {
                   >
                     <AlertCircleIcon className="h-4 w-4 text-amber-600 dark:text-amber-400" />
                     <AlertTitle className="text-amber-800 dark:text-amber-200">
-                      {t?.credits?.title}
+                      {t.credits.title}
                     </AlertTitle>
                     <AlertDescription className="text-amber-700 dark:text-amber-300">
                       <p className="mb-3">
-                        {t?.credits?.description.replace(
+                        {t.credits.description.replace(
                           "{credits}",
                           String(CREDITS_PER_ANALYSIS),
                         )}
@@ -611,7 +545,7 @@ export default function DeepSearchDashboardPage() {
                       <div className="flex flex-wrap items-center gap-3 text-sm">
                         {paymentData.creditBalance > 0 && (
                           <span>
-                            {t?.credits?.available
+                            {t.credits.available
                               .replace(
                                 "{count}",
                                 String(paymentData.creditBalance),
@@ -624,7 +558,7 @@ export default function DeepSearchDashboardPage() {
                         )}
                         {paymentData.freeTrialRemaining > 0 && (
                           <span>
-                            {t?.credits?.freeTrial
+                            {t.credits.freeTrial
                               .replace(
                                 "{runs}",
                                 String(paymentFreeTrialRunsRemaining),
@@ -651,7 +585,7 @@ export default function DeepSearchDashboardPage() {
                           className="bg-amber-600 hover:bg-amber-700 dark:bg-amber-500 dark:hover:bg-amber-600"
                         >
                           <SparklesIcon className="mr-2 h-4 w-4" />
-                          {t?.credits?.purchase}
+                          {t.credits.purchase}
                         </Button>
                       </div>
                     </AlertDescription>
@@ -684,11 +618,10 @@ export default function DeepSearchDashboardPage() {
             <CardHeader className="space-y-3">
               <div className="flex items-center gap-2 font-medium text-muted-foreground text-sm uppercase tracking-wide">
                 <HistoryIcon className="size-4" aria-hidden />
-                <span>{t?.previousSearches.title ?? "All searches"}</span>
+                <span>{t.previousSearches.title}</span>
               </div>
               <CardDescription>
-                {t?.previousSearches.description ??
-                  "Reopen completed reports or monitor in-progress searches."}
+                {t.previousSearches.description}
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
@@ -697,7 +630,7 @@ export default function DeepSearchDashboardPage() {
                   value={historyFilter}
                   onChange={(event) => setHistoryFilter(event.target.value)}
                   placeholder={previousSearchesCopy.filterPlaceholder}
-                  aria-label="Filter previous searches"
+                  aria-label={previousSearchesCopy.filterPlaceholder}
                 />
                 {historyFilter.length > 0 && (
                   <Button
@@ -776,7 +709,7 @@ export default function DeepSearchDashboardPage() {
 
       <Separator />
       <p className="text-muted-foreground text-xs">
-        {t?.reportViewer.disclaimer}
+        {t.reportViewer.disclaimer}
       </p>
 
       <DeepSearchReportModal
@@ -810,14 +743,13 @@ function DeepSearchHero({
           <div className="space-y-3">
             <div className="inline-flex items-center gap-2 rounded-full bg-white/70 px-3 py-1 font-semibold text-violet-800 text-xs shadow-sm ring-1 ring-violet-100 dark:bg-slate-800/70 dark:text-violet-100 dark:ring-slate-700">
               <SparklesIcon className="h-4 w-4" />
-              {t?.pageTitle ?? "Deep Search Research"}
+              {t.pageTitle}
             </div>
             <CardTitle className="text-2xl sm:text-3xl">
-              {t?.pageTitle ?? "Deep Search Research"}
+              {t.pageTitle}
             </CardTitle>
             <CardDescription className="max-w-3xl text-base text-slate-800 leading-relaxed dark:text-slate-200">
-              {t?.pageDescription ??
-                "Run an iterative Gemini + Google Search workflow to surface fresh treatment options, clinical evidence, and citations tuned to your profile."}
+              {t.pageDescription}
             </CardDescription>
           </div>
         </div>

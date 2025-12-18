@@ -9,24 +9,32 @@ import { useAuthUser } from "~/hooks/use-auth-user";
 import { deleteUserImageFromR2, serverAuth } from "~/lib/auth/auth.server";
 import { AppInfo } from "~/lib/config";
 import { useTranslations } from "~/lib/i18n/context";
+import { getMergedDictionary } from "~/lib/i18n/dictionaries";
+import { getMetaDictionary } from "~/lib/i18n/meta";
+import { resolveRequestLanguage } from "~/lib/i18n/server";
 import { getAvatarUrl } from "~/lib/utils";
 import { accountSchema } from "~/lib/validations/settings";
 import { requireUser } from "~/middlewares/auth-guard";
 import type { Route } from "./+types/account";
 
-export const meta: Route.MetaFunction = () => {
-  return [{ title: `Account - ${AppInfo.name}` }];
+export const meta: Route.MetaFunction = ({ matches }) => {
+  const pageTitle =
+    getMetaDictionary(matches).dashboard.settings.pages.account.title;
+  return [{ title: `${pageTitle} - ${AppInfo.name}` }];
 };
 
 export async function action({ request, context }: Route.ActionArgs) {
   const { user } = await requireUser(request.headers);
+  const { language } = await resolveRequestLanguage(request);
+  const errors =
+    getMergedDictionary(language).dashboard.settings.pages.account.errors;
 
   try {
     const formData = await request.clone().formData();
     const submission = parseWithZod(formData, { schema: accountSchema });
 
     if (submission.status !== "success") {
-      return dataWithError(null, "Invalid form data.");
+      return dataWithError(null, errors.invalidFormData);
     }
 
     const headers = request.headers;
@@ -37,19 +45,19 @@ export async function action({ request, context }: Route.ActionArgs) {
     switch (intent) {
       case "delete-account":
         if (user.role === "admin") {
-          return dataWithError(null, "Admin account cannot be deleted.");
+          return dataWithError(null, errors.adminAccountCannotDelete);
         }
 
         await Promise.all([
           serverAuth.api.revokeSessions({ headers }),
           serverAuth.api.deleteUser({ body: {}, asResponse: false, headers }),
         ]);
-        message = "Account deleted.";
+        message = errors.accountDeleted;
         break;
 
       case "delete-avatar": {
         if (!user.image) {
-          return dataWithError(null, "No avatar to delete.");
+          return dataWithError(null, errors.noAvatarToDelete);
         }
 
         await Promise.all([
@@ -61,7 +69,7 @@ export async function action({ request, context }: Route.ActionArgs) {
             headers,
           }),
         ]);
-        message = "Avatar deleted.";
+        message = errors.avatarDeleted;
         break;
       }
 
@@ -82,33 +90,31 @@ export async function action({ request, context }: Route.ActionArgs) {
             headers,
           }),
         ]);
-        message = "Avatar updated.";
+        message = errors.avatarUpdated;
         break;
       }
 
       default:
-        return dataWithError(null, "Invalid intent.");
+        return dataWithError(null, errors.invalidIntent);
     }
 
     return dataWithSuccess(null, message);
   } catch (error) {
     console.error("Account action error:", error);
-    return dataWithError(null, "An unexpected error occurred.");
+    return dataWithError(null, errors.unexpectedError);
   }
 }
 
 export default function AccountRoute() {
   const { user } = useAuthUser();
   const { avatarUrl, placeholderUrl } = getAvatarUrl(user.image, user.name);
-  const t = useTranslations().dashboard.settings?.pages.account;
+  const t = useTranslations().dashboard.settings.pages.account;
 
   return (
-    <SettingsLayout title={t?.title ?? "Account"}>
+    <SettingsLayout title={t.title}>
       <SettingRow
-        title={t?.avatar ?? "Avatar"}
-        description={
-          t?.clickToChange ?? "Click avatar to change profile picture."
-        }
+        title={t.avatar}
+        description={t.clickToChange}
         action={
           <AvatarCropper
             avatarUrl={avatarUrl}
@@ -117,20 +123,17 @@ export default function AccountRoute() {
         }
       />
       <SettingRow
-        title={t?.nameEmail ?? "Name & Email address"}
+        title={t.nameEmail}
         description={`${user.name}, ${user.email}`}
       />
       <SettingRow
-        title={t?.currentSignIn ?? "Current sign in"}
-        description={(t?.signedInAs ?? "You are signed in as {email}").replace(
-          "{email}",
-          user.email,
-        )}
+        title={t.currentSignIn}
+        description={t.signedInAs.replace("{email}", user.email)}
         action={<SignOut />}
       />
       <SettingRow
-        title={t?.deleteAccount ?? "Delete account"}
-        description={t?.deleteDescription ?? "Permanently delete your account."}
+        title={t.deleteAccount}
+        description={t.deleteDescription}
         action={<DeleteAccount email={user.email} />}
       />
     </SettingsLayout>

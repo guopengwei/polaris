@@ -60,6 +60,8 @@ import {
   normalizeBiomarkerName,
 } from "~/lib/clinical/biomarkers";
 import { useTranslations } from "~/lib/i18n/context";
+import { getMergedDictionary } from "~/lib/i18n/dictionaries";
+import { resolveRequestLanguage } from "~/lib/i18n/server";
 import { composeBiomarkerSummary } from "~/lib/patient-insights/summaries";
 import { logWorkspaceView } from "~/lib/services/audit-log.server";
 import {
@@ -89,7 +91,13 @@ type LoaderData = {
 export async function loader({ request, params }: LoaderFunctionArgs) {
   const patientId = params.patientId;
   if (!patientId) {
-    throw new Response("Patient ID is required", { status: 400 });
+    const { language } = await resolveRequestLanguage(request);
+    throw new Response(
+      getMergedDictionary(language).supportWorkspace.messages.errors[
+        "patient-id-required"
+      ],
+      { status: 400 },
+    );
   }
 
   const context = await ensureFeatureAccess({
@@ -115,7 +123,13 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
 export async function action({ request, params }: ActionFunctionArgs) {
   const patientId = params.patientId;
   if (!patientId) {
-    throw new Response("Patient ID is required", { status: 400 });
+    const { language } = await resolveRequestLanguage(request);
+    throw new Response(
+      getMergedDictionary(language).supportWorkspace.messages.errors[
+        "patient-id-required"
+      ],
+      { status: 400 },
+    );
   }
 
   const context = await ensureFeatureAccess({
@@ -126,13 +140,16 @@ export async function action({ request, params }: ActionFunctionArgs) {
   });
 
   const formData = await request.formData();
+  const { language } = await resolveRequestLanguage(request);
+  const biomarkerToasts =
+    getMergedDictionary(language).dashboard.biomarkers.toasts;
   const submission = parseWithZod(formData, { schema: biomarkerEntrySchema });
 
   if (submission.status !== "success") {
     return data<BiomarkerActionResponse>(
       {
         status: "error",
-        message: "",
+        message: biomarkerToasts.invalid,
         submission: submission.reply(),
       },
       { status: 400 },
@@ -165,7 +182,7 @@ export async function action({ request, params }: ActionFunctionArgs) {
     return data<BiomarkerActionResponse>(
       {
         status: "success",
-        message: "Biomarker reading added successfully",
+        message: biomarkerToasts.saved,
         submission: submission.reply({ resetForm: true }),
       },
       { status: 200 },
@@ -175,8 +192,7 @@ export async function action({ request, params }: ActionFunctionArgs) {
     return data<BiomarkerActionResponse>(
       {
         status: "error",
-        message:
-          error instanceof Error ? error.message : "Failed to add biomarker",
+        message: biomarkerToasts.saveError,
         submission: submission.reply(),
       },
       { status: 500 },
@@ -346,10 +362,10 @@ function BiomarkerReadingsTable({
                   {isFlagged ? (
                     <Badge variant="destructive">
                       <AlertTriangleIcon className="mr-1 size-3" />
-                      Out of Range
+                      {t.status.outOfRange}
                     </Badge>
                   ) : (
-                    <Badge variant="outline">Normal</Badge>
+                    <Badge variant="outline">{t.status.normal}</Badge>
                   )}
                 </TableCell>
               </TableRow>
@@ -366,6 +382,9 @@ function BiomarkerTrendsGrid({
 }: {
   readings: PatientBiomarkerReading[];
 }) {
+  const { supportWorkspace } = useTranslations();
+  const trendsCopy = supportWorkspace.biomarkers.trendsPanel;
+
   // Group readings by biomarker
   const grouped = useMemo(() => {
     const map = new Map<string, PatientBiomarkerReading[]>();
@@ -400,12 +419,7 @@ function BiomarkerTrendsGrid({
   }, [grouped]);
 
   if (trendable.length === 0) {
-    return (
-      <div className="text-muted-foreground">
-        Not enough data to show trends. Multiple readings of the same biomarker
-        are required.
-      </div>
-    );
+    return <div className="text-muted-foreground">{trendsCopy.empty}</div>;
   }
 
   return (
@@ -416,7 +430,7 @@ function BiomarkerTrendsGrid({
             <CardTitle className="text-base">{biomarker}</CardTitle>
             <CardDescription className="text-xs">
               {getBiomarkerDescription(biomarker) ||
-                "Biomarker trend over time"}
+                trendsCopy.descriptionFallback}
             </CardDescription>
           </CardHeader>
           <CardContent>
@@ -432,6 +446,9 @@ function BiomarkerEntryDialog() {
   const [open, setOpen] = useState(false);
   const fetcher = useFetcher<BiomarkerActionResponse>();
   const revalidator = useRevalidator();
+  const { dashboard } = useTranslations();
+  const dialogCopy = dashboard.biomarkers.dialog;
+  const toasts = dashboard.biomarkers.toasts;
 
   const [form, fields] = useForm({
     constraint: getZodConstraint(biomarkerEntrySchema),
@@ -445,38 +462,46 @@ function BiomarkerEntryDialog() {
 
   useEffect(() => {
     if (fetcher.state === "idle" && fetcher.data?.status === "success") {
-      toast.success("Biomarker reading added successfully");
+      toast.success(fetcher.data.message || toasts.saved);
       setOpen(false);
       revalidator.revalidate();
     }
     if (fetcher.state === "idle" && fetcher.data?.status === "error") {
-      toast.error(fetcher.data.message || "Failed to add biomarker reading");
+      toast.error(fetcher.data.message || toasts.saveError);
     }
-  }, [fetcher.state, fetcher.data, revalidator]);
+  }, [
+    fetcher.state,
+    fetcher.data,
+    revalidator,
+    toasts.saved,
+    toasts.saveError,
+  ]);
 
   return (
     <ResponsiveDialog open={open} onOpenChange={setOpen}>
       <ResponsiveDialogTrigger asChild>
         <Button>
           <PlusIcon className="mr-2 size-4" />
-          Add Reading
+          {dialogCopy.trigger}
         </Button>
       </ResponsiveDialogTrigger>
       <ResponsiveDialogContent>
         <ResponsiveDialogHeader>
-          <ResponsiveDialogTitle>Add Biomarker Reading</ResponsiveDialogTitle>
+          <ResponsiveDialogTitle>{dialogCopy.title}</ResponsiveDialogTitle>
           <ResponsiveDialogDescription>
-            Record a new biomarker reading for this patient.
+            {dialogCopy.description}
           </ResponsiveDialogDescription>
         </ResponsiveDialogHeader>
         <fetcher.Form method="post" {...getFormProps(form)}>
           <input type="hidden" name="intent" value="biomarker:create" />
           <div className="space-y-4">
             <div className="space-y-2">
-              <Label htmlFor={fields.biomarker.id}>Biomarker</Label>
+              <Label htmlFor={fields.biomarker.id}>
+                {dialogCopy.form.biomarkerLabel}
+              </Label>
               <Input
                 {...getInputProps(fields.biomarker, { type: "text" })}
-                placeholder="e.g., Glucose, Hemoglobin A1c"
+                placeholder={dialogCopy.form.biomarkerPlaceholder}
               />
               <ErrorList
                 id={fields.biomarker.errorId}
@@ -485,10 +510,12 @@ function BiomarkerEntryDialog() {
             </div>
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="space-y-2">
-                <Label htmlFor={fields.value.id}>Value</Label>
+                <Label htmlFor={fields.value.id}>
+                  {dialogCopy.form.valueLabel}
+                </Label>
                 <Input
                   {...getInputProps(fields.value, { type: "number" })}
-                  placeholder="e.g., 5.7"
+                  placeholder={dialogCopy.form.optionalPlaceholder}
                 />
                 <ErrorList
                   id={fields.value.errorId}
@@ -496,10 +523,12 @@ function BiomarkerEntryDialog() {
                 />
               </div>
               <div className="space-y-2">
-                <Label htmlFor={fields.unit.id}>Unit</Label>
+                <Label htmlFor={fields.unit.id}>
+                  {dialogCopy.form.unitLabel}
+                </Label>
                 <Input
                   {...getInputProps(fields.unit, { type: "text" })}
-                  placeholder="e.g., mg/dL, %"
+                  placeholder={dialogCopy.form.unitPlaceholder}
                 />
                 <ErrorList
                   id={fields.unit.errorId}
@@ -510,11 +539,11 @@ function BiomarkerEntryDialog() {
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="space-y-2">
                 <Label htmlFor={fields.referenceMin.id}>
-                  Reference Min (optional)
+                  {dialogCopy.form.refMinLabel}
                 </Label>
                 <Input
                   {...getInputProps(fields.referenceMin, { type: "number" })}
-                  placeholder="e.g., 70"
+                  placeholder={dialogCopy.form.optionalPlaceholder}
                 />
                 <ErrorList
                   id={fields.referenceMin.errorId}
@@ -523,11 +552,11 @@ function BiomarkerEntryDialog() {
               </div>
               <div className="space-y-2">
                 <Label htmlFor={fields.referenceMax.id}>
-                  Reference Max (optional)
+                  {dialogCopy.form.refMaxLabel}
                 </Label>
                 <Input
                   {...getInputProps(fields.referenceMax, { type: "number" })}
-                  placeholder="e.g., 100"
+                  placeholder={dialogCopy.form.optionalPlaceholder}
                 />
                 <ErrorList
                   id={fields.referenceMax.errorId}
@@ -536,7 +565,9 @@ function BiomarkerEntryDialog() {
               </div>
             </div>
             <div className="space-y-2">
-              <Label htmlFor={fields.observedAt.id}>Observation Date</Label>
+              <Label htmlFor={fields.observedAt.id}>
+                {dialogCopy.form.observedLabel}
+              </Label>
               <Input {...getInputProps(fields.observedAt, { type: "date" })} />
               <ErrorList
                 id={fields.observedAt.errorId}
@@ -547,13 +578,13 @@ function BiomarkerEntryDialog() {
           <ResponsiveDialogFooter className="mt-6">
             <ResponsiveDialogClose asChild>
               <Button type="button" variant="outline">
-                Cancel
+                {dialogCopy.form.cancel}
               </Button>
             </ResponsiveDialogClose>
             <LoadingButton
               type="submit"
-              buttonText="Add Reading"
-              loadingText="Adding..."
+              buttonText={dialogCopy.form.saveButton}
+              loadingText={dialogCopy.form.saving}
               isPending={fetcher.state !== "idle"}
             />
           </ResponsiveDialogFooter>

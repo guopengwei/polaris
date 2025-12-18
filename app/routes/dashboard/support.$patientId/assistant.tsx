@@ -24,6 +24,7 @@ import { ScrollArea } from "~/components/ui/scroll-area";
 import { Separator } from "~/components/ui/separator";
 import { useI18n, useTranslations } from "~/lib/i18n/context";
 import { getDateFnsLocale } from "~/lib/i18n/date-fns";
+import { formatTranslation } from "~/lib/i18n/format";
 import {
   type AssistantThreadSummary,
   getAssistantThreadMessages,
@@ -50,7 +51,7 @@ type LoaderData = {
 export async function loader({ request, params }: LoaderFunctionArgs) {
   const patientId = params.patientId;
   if (!patientId) {
-    throw new Response("Patient ID is required", { status: 400 });
+    throw new Response(null, { status: 400 });
   }
 
   const context = await ensureFeatureAccess({
@@ -97,7 +98,7 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
 export default function SupportPatientAssistantRoute() {
   const { threads, selectedThreadId, messages } =
     useLoaderData<typeof loader>();
-  const t = useTranslations().supportWorkspace?.assistant;
+  const t = useTranslations().supportWorkspace.assistant;
   const { language } = useI18n();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
@@ -119,39 +120,28 @@ export default function SupportPatientAssistantRoute() {
       <Alert>
         <AlertTitle>
           <MessageSquareIcon className="mr-2 inline size-4" />
-          {t?.bannerTitle ?? "Patient AI Assistant Conversations (Read-Only)"}
+          {t.bannerTitle}
         </AlertTitle>
-        <AlertDescription>
-          {t?.bannerDescription ??
-            "You are viewing the patient's AI assistant conversation history. Support team members cannot send messages on behalf of the patient."}
-        </AlertDescription>
+        <AlertDescription>{t.bannerDescription}</AlertDescription>
       </Alert>
 
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <SparklesIcon className="size-5" />
-            {t?.cardTitle ?? "AI Assistant"}
+            {t.cardTitle}
           </CardTitle>
-          <CardDescription>
-            {t?.cardDescription ??
-              "View the patient's conversations with the AI assistant."}
-          </CardDescription>
+          <CardDescription>{t.cardDescription}</CardDescription>
         </CardHeader>
         <CardContent>
           {threads.length === 0 ? (
-            <div className="text-center text-muted-foreground">
-              {t?.empty ??
-                "The patient has not started any AI assistant conversations yet."}
-            </div>
+            <div className="text-center text-muted-foreground">{t.empty}</div>
           ) : (
             <div className="flex gap-6">
               {/* Thread List Sidebar */}
               <div className="w-64 shrink-0">
                 <div className="space-y-2">
-                  <h3 className="font-semibold text-sm">
-                    {t?.sidebarTitle ?? "Conversations"}
-                  </h3>
+                  <h3 className="font-semibold text-sm">{t.sidebarTitle}</h3>
                   <ScrollArea className="h-96">
                     <div className="space-y-2">
                       {threads.map((thread) => (
@@ -167,9 +157,7 @@ export default function SupportPatientAssistantRoute() {
                         >
                           <div className="truncate">
                             <div className="truncate font-medium text-sm">
-                              {thread.title ||
-                                t?.threadFallbackTitle ||
-                                "Untitled conversation"}
+                              {thread.title || t.threadFallbackTitle}
                             </div>
                             <div className="text-muted-foreground text-xs">
                               {formatDistanceToNowStrict(
@@ -197,8 +185,7 @@ export default function SupportPatientAssistantRoute() {
                   />
                 ) : (
                   <div className="text-center text-muted-foreground">
-                    {t?.selectThread ??
-                      "Select a conversation to view messages"}
+                    {t.selectThread}
                   </div>
                 )}
               </div>
@@ -219,29 +206,29 @@ function ThreadView({
   messages: ThreadMessage[];
   locale: Locale;
 }) {
-  const t = useTranslations().supportWorkspace?.assistant;
+  const t = useTranslations().supportWorkspace.assistant;
   if (messages.length === 0) {
     return (
-      <div className="text-center text-muted-foreground">
-        {t?.noMessages ?? "No messages in this conversation."}
-      </div>
+      <div className="text-center text-muted-foreground">{t.noMessages}</div>
     );
   }
+
+  const startedDistance = formatDistanceToNowStrict(
+    parseISO(thread.startedAt),
+    {
+      addSuffix: true,
+      locale,
+    },
+  );
 
   return (
     <div className="space-y-4">
       <div>
         <h3 className="font-semibold text-lg">
-          {thread.title || t?.threadFallbackTitle || "Untitled conversation"}
+          {thread.title || t.threadFallbackTitle}
         </h3>
         <p className="text-muted-foreground text-sm">
-          {(t?.startedTemplate ?? "Started {distance}").replace(
-            "{distance}",
-            formatDistanceToNowStrict(parseISO(thread.startedAt), {
-              addSuffix: true,
-              locale,
-            }),
-          )}
+          {formatTranslation(t.startedTemplate, { distance: startedDistance })}
         </p>
       </div>
 
@@ -261,8 +248,7 @@ function ThreadView({
 
       <Alert className="bg-muted">
         <AlertDescription className="text-xs">
-          {t?.readOnlyNote ??
-            "This is a read-only view of the patient's conversation. Support team cannot send messages in this thread."}
+          {t.readOnlyNote}
         </AlertDescription>
       </Alert>
     </div>

@@ -1,6 +1,8 @@
 import { formatISO } from "date-fns";
 import { data, type LoaderFunctionArgs } from "react-router";
 
+import { getMergedDictionary } from "~/lib/i18n/dictionaries";
+import { resolveRequestLanguage } from "~/lib/i18n/server";
 import { getPatientDocumentDetail } from "~/lib/services/patient-dashboard.server";
 import { requireUser } from "~/middlewares/auth-guard";
 
@@ -10,21 +12,24 @@ export async function loader({
   context: _context,
 }: LoaderFunctionArgs) {
   const { user } = await requireUser(request.headers);
+  const { language } = await resolveRequestLanguage(request);
+  const uiCopy = getMergedDictionary(language);
+  const messages = uiCopy.dashboard.documents.detail.actionMessages;
   const documentId = params.documentId;
 
   if (!documentId) {
-    throw new Response("Missing document id", { status: 400 });
+    throw new Response(messages.missingDocumentReference, { status: 400 });
   }
 
   const url = new URL(request.url);
   const format = url.searchParams.get("format") ?? "csv";
   if (format !== "csv") {
-    throw new Response("Unsupported export format.", { status: 400 });
+    throw new Response(messages.unsupportedExportFormat, { status: 400 });
   }
 
   const detail = await getPatientDocumentDetail(user.id, documentId);
   if (!detail) {
-    throw new Response("Document not found.", { status: 404 });
+    throw new Response(messages.documentNotFound, { status: 404 });
   }
 
   const header = ["timestamp", "action", "notes"];

@@ -12,6 +12,7 @@ import {
 import { Suspense, useId, useMemo, useState } from "react";
 import { Await, data, href, Link, redirect } from "react-router";
 import { useTranslations } from "~/lib/i18n/context";
+import { getMetaDictionary } from "~/lib/i18n/meta";
 
 function useTimelineTranslations() {
   const translations = useTranslations().dashboard.timeline;
@@ -51,8 +52,8 @@ import {
 import { requireUser } from "~/middlewares/auth-guard";
 import type { Route } from "./+types/timeline";
 
-export const meta: Route.MetaFunction = () => [
-  { title: "Your Health Timeline" },
+export const meta: Route.MetaFunction = ({ matches }) => [
+  { title: getMetaDictionary(matches).dashboard.timeline.pageTitle },
 ];
 
 export const handle = {

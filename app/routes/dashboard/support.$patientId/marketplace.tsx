@@ -27,6 +27,8 @@ import {
   type StatusBadgeProps,
 } from "~/components/ui/status-badge";
 import { useTranslations } from "~/lib/i18n/context";
+import { getMergedDictionary } from "~/lib/i18n/dictionaries";
+import { resolveRequestLanguage } from "~/lib/i18n/server";
 import {
   AUDIT_ACTIONS,
   AUDIT_RESOURCE_TYPES,
@@ -62,7 +64,13 @@ type ExportActionResponse =
 export async function loader({ request, params }: LoaderFunctionArgs) {
   const patientId = params.patientId;
   if (!patientId) {
-    throw new Response("Patient ID is required", { status: 400 });
+    const { language } = await resolveRequestLanguage(request);
+    throw new Response(
+      getMergedDictionary(language).supportWorkspace.messages.errors[
+        "patient-id-required"
+      ],
+      { status: 400 },
+    );
   }
 
   await requireSupportWorkspaceUser(request, patientId);
@@ -73,8 +81,16 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
 export async function action({ request, params, context }: ActionFunctionArgs) {
   const patientId = params.patientId;
   if (!patientId) {
-    throw new Response("Patient ID is required", { status: 400 });
+    const { language } = await resolveRequestLanguage(request);
+    throw new Response(
+      getMergedDictionary(language).supportWorkspace.messages.errors[
+        "patient-id-required"
+      ],
+      { status: 400 },
+    );
   }
+  const { language } = await resolveRequestLanguage(request);
+  const uiCopy = getMergedDictionary(language);
 
   const user = await requireSupportWorkspaceUser(request, patientId);
   const formData = await request.formData();
@@ -82,7 +98,7 @@ export async function action({ request, params, context }: ActionFunctionArgs) {
 
   if (intent !== "request-export") {
     return data<ExportActionResponse>(
-      { status: "error", message: "Unsupported action." },
+      { status: "error", message: uiCopy.common.messages.invalidRequest },
       { status: 400 },
     );
   }
@@ -90,7 +106,7 @@ export async function action({ request, params, context }: ActionFunctionArgs) {
   const campaignId = formData.get("campaignId");
   if (typeof campaignId !== "string" || campaignId.length === 0) {
     return data<ExportActionResponse>(
-      { status: "error", message: "Missing campaign identifier." },
+      { status: "error", message: uiCopy.common.messages.invalidRequest },
       { status: 400 },
     );
   }
@@ -144,8 +160,7 @@ export async function action({ request, params, context }: ActionFunctionArgs) {
     return data<ExportActionResponse>(
       {
         status: "error",
-        message:
-          "We couldn't start that export. Please try again or escalate to engineering.",
+        message: uiCopy.errors.boundary.unexpectedDetail,
       },
       { status: 500 },
     );
@@ -360,7 +375,10 @@ export default function SupportMarketplaceRoute() {
                         {campaign.organizationName ?? t.campaigns.independent}
                       </DataTableCell>
                       <DataTableCell>
-                        <ConsentBadge consent={consent ?? null} />
+                        <ConsentBadge
+                          consent={consent ?? null}
+                          labels={t.consentStatus}
+                        />
                       </DataTableCell>
                       <DataTableCell>
                         {campaign.rewardValue
@@ -541,11 +559,17 @@ function SnapshotStat({
   );
 }
 
-function ConsentBadge({ consent }: { consent: CampaignConsent | null }) {
+function ConsentBadge({
+  consent,
+  labels,
+}: {
+  consent: CampaignConsent | null;
+  labels: { pending: string; active: string; revoked: string };
+}) {
   if (!consent) {
     return (
       <Badge variant="outline" className="capitalize">
-        Pending
+        {labels.pending}
       </Badge>
     );
   }
@@ -553,14 +577,14 @@ function ConsentBadge({ consent }: { consent: CampaignConsent | null }) {
   if (consent.consentGiven) {
     return (
       <Badge variant="secondary" className="capitalize">
-        Active
+        {labels.active}
       </Badge>
     );
   }
 
   return (
     <Badge variant="outline" className="capitalize">
-      Revoked
+      {labels.revoked}
     </Badge>
   );
 }

@@ -14,6 +14,9 @@ import {
 } from "react-router";
 import { toast } from "sonner";
 import { useTranslations } from "~/lib/i18n/context";
+import { getMergedDictionary } from "~/lib/i18n/dictionaries";
+import { getMetaDictionary } from "~/lib/i18n/meta";
+import { resolveRequestLanguage } from "~/lib/i18n/server";
 
 function useMessagesTranslations() {
   const translations = useTranslations().dashboard.messages;
@@ -56,7 +59,9 @@ type LoaderData = {
 
 const MESSAGES_ROUTE = "/dashboard/messages" as const;
 
-export const meta: MetaFunction = () => [{ title: "Messages" }];
+export const meta: MetaFunction = ({ matches }) => [
+  { title: getMetaDictionary(matches).dashboard.messages.breadcrumb },
+];
 
 export const handle = {
   breadcrumb: (t: (key: string) => string) => ({
@@ -142,6 +147,8 @@ export async function action({
   context: _context,
 }: ActionFunctionArgs) {
   const { user } = await requireUser(request.headers);
+  const { language } = await resolveRequestLanguage(request);
+  const uiCopy = getMergedDictionary(language);
 
   const formData = await request.formData();
   const actionType = formData.get("action");
@@ -151,7 +158,10 @@ export async function action({
     const content = formData.get("content");
 
     if (typeof threadId !== "string" || typeof content !== "string") {
-      return data({ error: "Invalid request" }, { status: 400 });
+      return data(
+        { error: uiCopy.common.messages.invalidRequest },
+        { status: 400 },
+      );
     }
 
     const senderRole = toCareRole(user.role);
@@ -166,12 +176,17 @@ export async function action({
       return data({ status: "success" });
     } catch (error) {
       const message =
-        error instanceof Error ? error.message : "Failed to send message";
+        error instanceof Error
+          ? error.message
+          : uiCopy.dashboard.messages.toasts.sendFailed;
       return data({ status: "error", error: message }, { status: 400 });
     }
   }
 
-  return data({ error: "Invalid action" }, { status: 400 });
+  return data(
+    { error: uiCopy.common.messages.invalidRequest },
+    { status: 400 },
+  );
 }
 
 export default function MessagesRoute({
@@ -436,10 +451,7 @@ function MessageThread({
       <CardHeader className="border-b">
         <div className="flex items-center gap-3">
           <div className="flex size-10 items-center justify-center rounded-full bg-primary/10">
-            <UserIcon
-              className="size-5 text-primary"
-              aria-label={`${otherUser.name} avatar`}
-            />
+            <UserIcon className="size-5 text-primary" aria-hidden="true" />
           </div>
           <div className="flex-1">
             <CardTitle className="text-base">{otherUser.name}</CardTitle>
@@ -452,8 +464,8 @@ function MessageThread({
         {messages.length === 0 && !optimisticMessage ? (
           <div className="flex h-full items-center justify-center">
             <WorkspaceActionCard
-              title="Start the conversation"
-              description="Send a message to begin chatting."
+              title={t.threadEmptyState.title}
+              description={t.threadEmptyState.description}
               icon={<MessageSquareIcon className="size-5" aria-hidden />}
             />
           </div>

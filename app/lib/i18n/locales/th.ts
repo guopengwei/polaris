@@ -5,6 +5,10 @@ export const th: TranslationDictionaryOverride = {
   languageName: "ไทย",
   common: {
     home: "หน้าหลัก",
+    labels: {
+      patient: "ผู้ป่วย",
+      you: "คุณ",
+    },
     actions: {
       signIn: "เข้าสู่ระบบ",
       signUp: "สมัครสมาชิก",
@@ -91,6 +95,19 @@ export const th: TranslationDictionaryOverride = {
       pleaseTryAgain: "โปรดลองอีกครั้ง",
       noResultsFound: "ไม่พบผลลัพธ์",
       invalidRequest: "คำขอไม่ถูกต้อง",
+      unknown: "ไม่ทราบ",
+      unauthorized: "ไม่ได้รับอนุญาต",
+      forbidden: "ถูกปฏิเสธ",
+      internalServerError: "ข้อผิดพลาดภายในเซิร์ฟเวอร์",
+      methodNotAllowed: "ไม่อนุญาตให้ใช้เมธอดนี้",
+      invalidJsonPayload: "เพย์โหลด JSON ไม่ถูกต้อง",
+      invalidJsonBody: "เนื้อหา JSON ไม่ถูกต้อง",
+      templateRequired: "ต้องระบุเทมเพลต",
+      patientIdRequired: "ต้องระบุรหัสผู้ป่วย",
+      validationFailed: "การตรวจสอบไม่ผ่าน",
+      invalidIntent: "intent ไม่ถูกต้อง",
+      invalidAction: "การกระทำไม่ถูกต้อง",
+      invalidColorScheme: "โทนสีไม่ถูกต้อง",
     },
     shortcuts: {
       heading: "คีย์ลัดแป้นพิมพ์",
@@ -162,6 +179,11 @@ export const th: TranslationDictionaryOverride = {
     },
   },
   landing: {
+    meta: {
+      titleTemplate: "{app} | ขับเคลื่อนโดยผู้ป่วย",
+      description:
+        "{app} ช่วยให้ผู้ป่วยและทีมสนับสนุนจัดระเบียบเวชระเบียน ติดตามไบโอมาร์กเกอร์ และสำรวจการทดลองทางคลินิกด้วยคำแนะนำจาก AI ที่เข้าอกเข้าใจ",
+    },
     hero: {
       badge: "คำแนะนำจากงานวิจัยและการทดลองทางคลินิก",
       title: "ดูแลเส้นทางสุขภาพของคุณอย่างมั่นใจ",
@@ -378,6 +400,7 @@ export const th: TranslationDictionaryOverride = {
       placeholder: "กรอกอีเมลของคุณ",
       button: "ส่งลิงก์รีเซ็ต",
       buttonLoading: "กำลังส่ง...",
+      successToast: "ส่งลิงก์รีเซ็ตรหัสผ่านไปยังอีเมลของคุณแล้ว!",
     },
     resetPassword: {
       title: "ตั้งรหัสผ่านใหม่",
@@ -385,15 +408,32 @@ export const th: TranslationDictionaryOverride = {
       emailLabel: "ที่อยู่อีเมล",
       button: "รีเซ็ตรหัสผ่าน",
       buttonLoading: "กำลังรีเซ็ต...",
+      successToast: "รีเซ็ตรหัสผ่านสำเร็จ! โปรดเข้าสู่ระบบใหม่อีกครั้ง",
+    },
+    betterError: {
+      metaTitle: "ข้อผิดพลาดในการยืนยันตัวตน",
+      title: "ข้อผิดพลาดในการยืนยันตัวตน",
+      descriptionFallback:
+        "เกิดปัญหาระหว่างประมวลผลคำขอของคุณ โปรดลองอีกครั้ง หรือหากปัญหายังคงอยู่ โปรดติดต่อเจ้าของแอป",
+      actions: {
+        signIn: "ไปที่เข้าสู่ระบบ",
+        goHome: "พากลับหน้าหลัก",
+      },
+      errorCodeTemplate: "รหัสข้อผิดพลาด: {code}",
     },
     completeProfile: {
       titleTemplate: "ยินดีต้อนรับ {name}! มาตั้งค่าโปรไฟล์กัน",
+      title: "ยินดีต้อนรับ! มาตั้งค่าโปรไฟล์กัน",
       description:
         "ข้อมูลเพิ่มเติมเพียงเล็กน้อยจะช่วยให้เราปรับแต่งประสบการณ์และเชื่อมต่อคุณกับแหล่งข้อมูลที่เหมาะสมได้ดียิ่งขึ้น",
       roleLegend: "บทบาทหลักของคุณคืออะไร?",
       roleHelper: "เพื่อให้เราเข้าใจรูปแบบการใช้งานของคุณ (สามารถเปลี่ยนแปลงได้ภายหลัง)",
       button: "บันทึกโปรไฟล์",
       buttonLoading: "กำลังบันทึก...",
+      errors: {
+        agreementRequired: "คุณต้องยอมรับข้อกำหนดและเงื่อนไข",
+        saveFailed: "ยังไม่สามารถบันทึกบทบาทของคุณได้ โปรดลองอีกครั้ง",
+      },
     },
     errors: {
       invalidFormData: "ข้อมูลแบบฟอร์มไม่ถูกต้อง",
@@ -442,6 +482,7 @@ export const th: TranslationDictionaryOverride = {
     error: "ข้อผิดพลาด",
     generic: "เกิดข้อผิดพลาด",
     operationFailed: "การดำเนินการล้มเหลว",
+    serverConfiguration: "เกิดข้อผิดพลาดในการกำหนดค่าเซิร์ฟเวอร์ โปรดลองอีกครั้ง",
   },
   validation: {
     password: {
@@ -461,8 +502,19 @@ export const th: TranslationDictionaryOverride = {
   todos: {
     title: "สิ่งที่ต้องทำ",
     addTask: "เพิ่มงาน",
+    viewAllTasks: "ดูงานทั้งหมด",
     createTaskTitle: "สร้างงานใหม่",
     createTaskDescription: "เพิ่มงานใหม่พร้อมรายละเอียด ลำดับความสำคัญ และกำหนดส่ง",
+    assignedPatientRequired: "คุณต้องมีผู้ป่วยที่ได้รับมอบหมายก่อนจึงจะสร้างงานได้",
+    summary: {
+      caughtUp: "ไม่มีงานค้างแล้ว",
+      pendingTemplate: "งานที่เปิดอยู่: {pending}",
+      pendingOverdueTemplate: "เปิดอยู่: {pending} · เลยกำหนด: {overdue}",
+    },
+    emptyState: {
+      title: "ยังไม่มีงาน",
+      description: "เพิ่มงานเพื่อเริ่มติดตามแผนการดูแลของคุณ",
+    },
     noTasksFound: "ไม่พบงาน",
     noTasksFoundDetail: "ลองปรับตัวกรองของคุณหรือสร้างงานใหม่",
     filters: {
@@ -500,6 +552,17 @@ export const th: TranslationDictionaryOverride = {
     item: {
       overdueBy: "เกินกำหนดมาแล้ว",
       due: "ครบกำหนด",
+      overdueByTemplate: "เลยกำหนด {distance}",
+      dueToday: "ครบกำหนดวันนี้",
+      dueTemplate: "ครบกำหนด {distance}",
+    },
+    errors: {
+      patientRequired: "ต้องระบุผู้ป่วย",
+      todoNotFound: "ไม่พบงาน",
+      accessDenied: "การเข้าถึงถูกปฏิเสธ",
+    },
+    apiErrors: {
+      todoIdRequired: "ต้องระบุรหัสงาน",
     },
   },
   userNav: {
@@ -526,6 +589,21 @@ export const th: TranslationDictionaryOverride = {
       avatarAlt: "รูปโปรไฟล์ผู้ใช้",
     },
     patients: {
+      pageTitle: "ผู้ป่วย",
+      activeRecordsTemplate: {
+        singular: "มี 1 ระเบียนที่ใช้งานอยู่",
+        pluralTemplate: "มี {count} ระเบียนที่ใช้งานอยู่",
+      },
+      toasts: {
+        deleted: "นำผู้ป่วยออกแล้ว",
+        deleteFailed: "ไม่สามารถลบผู้ป่วยได้",
+      },
+      detail: {
+        joinedTemplate: "เข้าร่วม {relative}",
+        lastUpdatedTemplate: "อัปเดตล่าสุด {relative}",
+        supportTeamDescription: "จัดการการเข้าถึงของผู้ดูแลและคำเชิญ",
+        supportTeamEmpty: "ยังไม่มีสมาชิกทีมสนับสนุน",
+      },
       create: {
         title: "ผู้ป่วยใหม่",
         description: "สร้างระเบียนผู้ป่วยใหม่",
@@ -548,6 +626,27 @@ export const th: TranslationDictionaryOverride = {
         description: "อัปเดตข้อมูลผู้ป่วย",
         save: "บันทึกการเปลี่ยนแปลง",
         saving: "กำลังบันทึก...",
+      },
+      support: {
+        table: {
+          headers: {
+            supportMember: "สมาชิกทีมสนับสนุน",
+            relationship: "ความสัมพันธ์",
+            permissions: "สิทธิ์",
+            status: "สถานะ",
+            invited: "เชิญแล้ว",
+            actions: "การดำเนินการ",
+          },
+          fallbackSupportMember: "สมาชิกทีมสนับสนุน",
+        },
+        removeDialog: {
+          title: "นำสมาชิกทีมสนับสนุนออกหรือไม่?",
+          description: "พวกเขาจะสูญเสียการเข้าถึงผู้ป่วยรายนี้ทันที",
+        },
+        toasts: {
+          removed: "นำสมาชิกทีมสนับสนุนออกแล้ว",
+          removeFailed: "ไม่สามารถนำสมาชิกออกได้",
+        },
       },
     },
     dashboard: {
@@ -651,6 +750,65 @@ export const th: TranslationDictionaryOverride = {
         exportRequested: "ส่งคำขอส่งออกข้อมูลเรียบร้อยแล้ว",
         exportRequestFailed: "ไม่สามารถขอส่งออกข้อมูลได้",
       },
+      apiErrors: {
+        forbidden: "ถูกปฏิเสธ",
+        missingIntent: "ไม่มี intent",
+        campaignReferenceMissing: "ไม่มีการอ้างอิงแคมเปญ",
+        statusRequired: "ต้องระบุสถานะ",
+        patientReferenceMissing: "ไม่มีการอ้างอิงผู้ป่วย",
+        unsupportedIntent: "ไม่รองรับ intent ของ marketplace สำหรับผู้ดูแลระบบ",
+        internalServerError: "ข้อผิดพลาดภายในเซิร์ฟเวอร์",
+      },
+    },
+    auditLog: {
+      metaTitle: "บันทึกการตรวจสอบ",
+      breadcrumb: "บันทึกการตรวจสอบ",
+      title: "บันทึกการตรวจสอบ",
+      description:
+        "บันทึกการตรวจสอบแบบครบถ้วนสำหรับการปฏิบัติตามข้อกำหนดและการเฝ้าระวังความปลอดภัย",
+      stats: {
+        totalEntries: "รายการทั้งหมด",
+        last24Hours: "24 ชั่วโมงที่ผ่านมา",
+        uniqueActors: "ผู้กระทำที่ไม่ซ้ำ",
+        uniquePatients: "ผู้ป่วยที่ไม่ซ้ำ",
+      },
+      export: {
+        title: "ส่งออก",
+        fields: {
+          format: "รูปแบบ",
+          actor: "ผู้กระทำ",
+          action: "การกระทำ",
+          resourceType: "ประเภททรัพยากร",
+          startDate: "วันที่เริ่มต้น",
+          endDate: "วันที่สิ้นสุด",
+        },
+        formats: {
+          csv: "CSV",
+          json: "JSON",
+        },
+        download: "ดาวน์โหลดการส่งออก",
+      },
+      common: {
+        allActors: "ผู้กระทำทั้งหมด",
+        allActions: "การกระทำทั้งหมด",
+        allResourceTypes: "ทุกประเภท",
+      },
+      filters: {
+        title: "ตัวกรอง",
+        actor: "ผู้กระทำ",
+        action: "การกระทำ",
+        resourceType: "ประเภททรัพยากร",
+        patientId: "รหัสผู้ป่วย",
+        patientIdPlaceholder: "กรอกรหัสผู้ป่วย",
+      },
+      entries: {
+        titleTemplate: "รายการตรวจสอบ ({total} รายการ)",
+        empty: "ไม่มีรายการที่ตรงกับตัวกรองของคุณ",
+        actorSystem: "ระบบ",
+        patientTemplate: "ผู้ป่วย: {name} ({email})",
+        resourceTemplate: "ทรัพยากร: {resourceId}",
+      },
+      relativeFallback: "เมื่อไม่นานมานี้",
     },
   },
   supportWorkspace: {
@@ -882,6 +1040,19 @@ export const th: TranslationDictionaryOverride = {
       cardTitle: "การวิเคราะห์แนวทาง NCCN",
       cardDescription: "ดูการวิเคราะห์แนวทางของผู้ป่วยตามแนวทางเวชปฏิบัติของ NCCN",
       noReport: "ไม่มีข้อมูลรายงานแบบสรุปครบถ้วน",
+      toasts: {
+        analysisStarted: "เริ่มการวิเคราะห์แนวทางแล้ว",
+      },
+      emptyState: {
+        noGuidelineSelected: "ยังไม่ได้เลือกแนวทาง",
+        selectGuidelineButton: "เลือกแนวทาง",
+        noAnalysisYet: "ยังไม่มีการวิเคราะห์สำหรับแนวทางนี้",
+        runAnalysisButton: "เรียกใช้การวิเคราะห์",
+      },
+      selectorDialog: {
+        title: "เลือกแนวทาง",
+        description: "เลือกแนวทางเพื่อเรียกใช้การวิเคราะห์",
+      },
     },
     timeline: {
       cardTitle: "ไทม์ไลน์สุขภาพของผู้ป่วย",
@@ -904,6 +1075,10 @@ export const th: TranslationDictionaryOverride = {
       empty: "ไม่พบค่าการวัดตัวชี้วัดทางชีวภาพสำหรับผู้ป่วยรายนี้",
       recentReadings: "ค่าล่าสุด",
       trends: "แนวโน้ม",
+      trendsPanel: {
+        empty: "ยังไม่มีแนวโน้มไบโอมาร์คเกอร์",
+        descriptionFallback: "ไม่มีคำอธิบาย",
+      },
       metrics: {
         trackedSingular: "ตัวชี้วัดที่ติดตาม",
         trackedPlural: "ตัวชี้วัดที่ติดตาม",
@@ -918,6 +1093,10 @@ export const th: TranslationDictionaryOverride = {
           referenceRange: "ช่วงอ้างอิง",
           date: "วันที่",
           status: "สถานะ",
+        },
+        status: {
+          outOfRange: "อยู่นอกช่วง",
+          normal: "ปกติ",
         },
         referenceRangeNa: "N/A",
       },
@@ -1251,6 +1430,13 @@ export const th: TranslationDictionaryOverride = {
         description: "เราจะรีวิวเชิงลึก {limit} การทดลองแรก",
       },
     },
+    marketplace: {
+      consentStatus: {
+        pending: "รอดำเนินการ",
+        active: "ใช้งาน",
+        revoked: "เพิกถอน",
+      },
+    },
   },
   dashboard: {
     title: "แดชบอร์ด",
@@ -1259,12 +1445,14 @@ export const th: TranslationDictionaryOverride = {
     inviteSupportTeam: "เชิญทีมสนับสนุน",
     getSecondOpinion: "ขอความเห็นที่สอง",
     greeting: "สวัสดี {preferredName}!",
+    greetingFallback: "สวัสดี!",
     header: {
       assistant: {
         ready: "ผู้ช่วยพร้อมใช้งาน",
         inactive: "ผู้ช่วยไม่ทำงาน",
         lastSessionTemplate: "เซสชันล่าสุด {timestamp}",
         promptsTemplate: "พรอมป์ต์ {count}",
+        promptsThisWeekLabel: "คำถามสัปดาห์นี้",
         repliesTemplate: "คำตอบ {count}",
       },
       careCircle: {
@@ -1436,6 +1624,7 @@ export const th: TranslationDictionaryOverride = {
       title: "แดชบอร์ดทีมสนับสนุน",
       metaTitle: "แดชบอร์ดทีมสนับสนุน",
       breadcrumb: "ภาพรวม",
+      nameFallback: "ผู้ดูแล",
       welcomeBack: "ยินดีต้อนรับกลับ, {name}!",
       supportingPatient: "คุณกำลังสนับสนุนผู้ป่วย {count} คน",
       supportingPatients: "คุณกำลังสนับสนุนผู้ป่วย {count} คน",
@@ -1472,6 +1661,13 @@ export const th: TranslationDictionaryOverride = {
       breadcrumb: "การเรียกเก็บเงิน",
       pageTitle: "การเรียกเก็บเงินและเครดิต",
       pageDescription: "จัดการเครดิตและดูประวัติธุรกรรม",
+      apiErrors: {
+        paymentNotConfigured: "ยังไม่ได้ตั้งค่าการประมวลผลการชำระเงิน",
+        invalidJsonBody: "เนื้อหา JSON ไม่ถูกต้อง",
+        invalidCreditsTemplate:
+          "เครดิตต้องเป็นจำนวนเต็มที่มากกว่าหรือเท่ากับ {minCredits}",
+        checkoutFailed: "สร้าง checkout ไม่สำเร็จ",
+      },
       balance: {
         title: "ยอดเครดิต",
         subtitle: "ใช้เครดิตเพื่อเรียกใช้การวิเคราะห์ด้วย AI",
@@ -1629,6 +1825,9 @@ export const th: TranslationDictionaryOverride = {
           unexpectedResponse: "เซิร์ฟเวอร์ตอบกลับไม่ตรงตามที่คาดไว้",
           uploadFailed: "การอัปโหลดล้มเหลว โปรดลองใหม่อีกครั้ง",
           unreachable: "ไม่สามารถเชื่อมต่อกับเซิร์ฟเวอร์ได้",
+          documentFileRequired: "ต้องระบุไฟล์เอกสาร",
+          onlyPatientsCanUploadDocuments: "เฉพาะผู้ป่วยเท่านั้นที่สามารถอัปโหลดเอกสารได้",
+          processingStarted: "อัปโหลดเอกสารแล้ว เริ่มการประมวลผลแล้ว",
           duplicate: {
             alreadyUploadedToast: "ไฟล์นี้ถูกอัปโหลดแล้ว",
             alreadyUploadedInline: "อัปโหลดแล้ว",
@@ -1671,9 +1870,33 @@ export const th: TranslationDictionaryOverride = {
           addMarkdownBeforeReview:
             "เพิ่มเนื้อหา markdown ก่อนทำเครื่องหมายว่าตรวจสอบแล้ว",
         },
+        updatedTemplate: "อัปเดตเมื่อ {relative}",
+        actionMessages: {
+          missingDocumentReference: "ไม่มีการอ้างอิงเอกสาร",
+          retryQueued: "จัดคิวลองใหม่แล้ว",
+          invalidPriority: "ความสำคัญไม่ถูกต้อง",
+          priorityUpdatedTemplate: "อัปเดตความสำคัญเป็น {priority} แล้ว",
+          noteRequired: "ต้องระบุโน้ต",
+          annotationAdded: "เพิ่มโน้ตแล้ว",
+          unsupportedAction: "การกระทำที่ไม่รองรับ",
+          requestFailed: "คำขอล้มเหลว โปรดลองอีกครั้ง",
+          onlyPatientsCanManageDocuments: "เฉพาะผู้ป่วยเท่านั้นที่สามารถจัดการเอกสารได้",
+          documentDetailsUpdated: "อัปเดตรายละเอียดเอกสารแล้ว",
+          documentRemoved: "ลบเอกสารแล้ว",
+          onlyPatientsCanEditDocuments: "เฉพาะผู้ป่วยเท่านั้นที่สามารถแก้ไขเอกสารได้",
+          markdownContentRequired: "ต้องระบุเนื้อหา Markdown",
+          documentMarkdownUpdated: "อัปเดต Markdown ของเอกสารแล้ว",
+          onlyPatientsCanReprocessDocuments:
+            "เฉพาะผู้ป่วยเท่านั้นที่สามารถประมวลผลเอกสารใหม่ได้",
+          documentReprocessingRequested: "ส่งคำขอประมวลผลเอกสารใหม่แล้ว",
+          documentNotFound: "ไม่พบเอกสาร",
+          documentDataUnavailable: "ไม่มีข้อมูลเอกสาร",
+          unsupportedExportFormat: "รูปแบบการส่งออกที่ไม่รองรับ",
+        },
         status: {
           saving: "กำลังบันทึก…",
           notReviewed: "ยังไม่ตรวจสอบ",
+          reviewedTemplate: "ตรวจสอบแล้ว {relative}{reviewer}",
           reviewedByCareTeam: " · ตรวจสอบแล้วโดยทีมดูแล",
         },
         processing: {
@@ -1851,6 +2074,14 @@ export const th: TranslationDictionaryOverride = {
         missingSessionId: "รหัสเซสชันหายไป",
         unsupportedAction: "การกระทำที่ไม่รองรับ",
       },
+      apiErrors: {
+        invalidRequestBody: "เนื้อหาคำขอไม่ถูกต้อง",
+        missingMessages: "ไม่มีข้อความ",
+        missingSessionId: "ไม่มีรหัสเซสชัน",
+        sessionNotFoundOrArchived: "ไม่พบเซสชันหรือถูกเก็บถาวรแล้ว",
+        emptyPrompt: "พรอมป์ว่าง",
+        failedToProcessRequest: "ประมวลผลคำขอแชทไม่สำเร็จ",
+      },
       breadcrumb: "ผู้ช่วย",
       heroTitle: "พื้นที่ผู้ช่วยส่วนตัว AI",
       heroDescription:
@@ -1922,6 +2153,10 @@ export const th: TranslationDictionaryOverride = {
       threadItem: {
         noMessages: "ยังไม่มีข้อความ",
       },
+      threadEmptyState: {
+        title: "เริ่มการสนทนา",
+        description: "ส่งข้อความแรกเพื่อเริ่มต้น",
+      },
       input: {
         label: "พิมพ์ข้อความของคุณ",
         placeholder: "พิมพ์ข้อความ... (กด Cmd/Ctrl + Enter เพื่อส่ง)",
@@ -1933,10 +2168,24 @@ export const th: TranslationDictionaryOverride = {
         sentLive: "ส่งข้อความสำเร็จ",
         sendFailed: "ไม่สามารถส่งข้อความได้",
       },
+      apiErrors: {
+        failedToGetThread: "ดึงเธรดไม่สำเร็จ",
+        failedToGetMessages: "ดึงข้อความไม่สำเร็จ",
+        failedToGetThreads: "ดึงรายการเธรดไม่สำเร็จ",
+        threadIdAndContentRequired: "ต้องระบุรหัสเธรดและเนื้อหา",
+        threadIdRequired: "ต้องระบุรหัสเธรด",
+        messageIdRequired: "ต้องระบุรหัสข้อความ",
+        invalidAction: "การกระทำไม่ถูกต้อง",
+        failedToSendMessage: "ส่งข้อความไม่สำเร็จ",
+        failedToMarkRead: "ทำเครื่องหมายว่าอ่านแล้วไม่สำเร็จ",
+        failedToArchiveThread: "เก็บเธรดถาวรไม่สำเร็จ",
+        failedToDeleteMessage: "ลบข้อความไม่สำเร็จ",
+      },
     },
     caregivers: {
       metaTitle: "ทีมสนับสนุนของฉัน",
       breadcrumb: "ทีมสนับสนุน",
+      patientNameFallback: "ผู้ป่วย",
       actions: {
         inviteErrorRole: "เฉพาะผู้ป่วยเท่านั้นที่สามารถเชิญสมาชิกทีมสนับสนุนได้",
         emailRequired: "จำเป็นต้องระบุอีเมล",
@@ -1959,6 +2208,12 @@ export const th: TranslationDictionaryOverride = {
         newRequestToast: "ได้รับคำขอจัดการการเข้าถึง",
         newRequestDesc: "ตรวจสอบและตอบกลับด้านล่าง",
       },
+      apiErrors: {
+        acceptRoleRequired: "เฉพาะสมาชิกทีมสนับสนุนเท่านั้นที่สามารถยอมรับคำเชิญได้",
+        relationshipIdRequired: "ต้องระบุรหัสความสัมพันธ์",
+        acceptFailed: "ยอมรับคำเชิญไม่สำเร็จ",
+        revokeFailed: "เพิกถอนการเข้าถึงไม่สำเร็จ",
+      },
       pageTitle: "ทีมสนับสนุนของฉัน",
       pageDescriptionTemplate:
         "{name} คุณสามารถเชิญครอบครัวหรือเพื่อนให้เข้าถึงข้อมูลสุขภาพของคุณอย่างปลอดภัย โดยคุณเป็นผู้กำหนดว่าใครจะเห็นข้อมูลใด และสามารถยกเลิกสิทธิ์ได้ตลอดเวลา",
@@ -1971,6 +2226,10 @@ export const th: TranslationDictionaryOverride = {
           relationshipLabel: "ความสัมพันธ์ (ระบุหรือไม่ก็ได้)",
           relationshipPlaceholder: "เช่น แม่, คู่ชีวิต, เพื่อนสนิท",
           sendButton: "ส่งคำเชิญ",
+        },
+        validation: {
+          alreadyInvited: "บุคคลนี้มีคำเชิญที่รอดำเนินการอยู่แล้ว",
+          alreadyMember: "บุคคลนี้เป็นส่วนหนึ่งของทีมสนับสนุนของคุณอยู่แล้ว",
         },
       },
       empty: {
@@ -1989,6 +2248,23 @@ export const th: TranslationDictionaryOverride = {
         title: "การเข้าถึงที่ถูกยกเลิก ({count})",
         description: "สมาชิกเหล่านี้ไม่มีสิทธิ์เข้าถึงข้อมูลของคุณอีกต่อไป",
       },
+      activity: {
+        title: "กิจกรรมของทีมสนับสนุน",
+        emptyMessage: "ทีมสนับสนุนของคุณยังไม่ได้เข้าถึงพื้นที่ทำงานของคุณ",
+      },
+      manageRequests: {
+        title: "คำขอสิทธิ์จัดการการเข้าถึง",
+        description:
+          "ผู้ดูแลสามารถขอสิทธิ์ระดับจัดการจากพื้นที่ทำงานทีมสนับสนุนได้ อนุมัติหรือปฏิเสธคำขอด้านล่าง",
+        caregiverNameFallback: "ผู้ดูแล",
+        emailPending: "อีเมลรอดำเนินการ",
+        pendingReview: "รอการตรวจสอบ",
+        requestedTemplate: "ขอเมื่อ {time}",
+        actions: {
+          grant: "ให้สิทธิ์จัดการ",
+          deny: "ปฏิเสธคำขอ",
+        },
+      },
       card: {
         access: {
           canEditTitle: "สิทธิ์แก้ไขข้อมูล",
@@ -2003,6 +2279,66 @@ export const th: TranslationDictionaryOverride = {
           invited: "เชิญเมื่อ {time}",
           accepted: "ยอมรับเมื่อ {time}",
           revoked: "ยกเลิกการเข้าถึงเมื่อ {time}",
+        },
+        invitationExpiry: {
+          expiredTemplate: "คำเชิญหมดอายุ {time}",
+          expiresTemplate: "คำเชิญจะหมดอายุ {time}",
+        },
+        actions: {
+          resendInvitation: "ส่งคำเชิญอีกครั้ง",
+          cancelInvitation: "ยกเลิกคำเชิญ",
+        },
+        dialogs: {
+          cancelInvitation: {
+            title: "ยกเลิกคำเชิญ?",
+            descriptionTemplate:
+              "คุณแน่ใจหรือไม่ว่าต้องการยกเลิกคำเชิญสำหรับ {name}? พวกเขาจะไม่สามารถยอมรับคำเชิญนี้ได้อีกต่อไป",
+            cancel: "เก็บคำเชิญไว้",
+            confirm: "ใช่, ยกเลิกคำเชิญ",
+          },
+          revokeAccess: {
+            title: "เพิกถอนการเข้าถึง?",
+            descriptionTemplate:
+              "คุณแน่ใจหรือไม่ว่าต้องการเพิกถอนการเข้าถึงสำหรับ {name}? พวกเขาจะสูญเสียการเข้าถึงข้อมูลสุขภาพของคุณทันที",
+            cancel: "คงสิทธิ์การเข้าถึงไว้",
+            confirm: "ใช่, เพิกถอนการเข้าถึง",
+          },
+        },
+        permissionsSheet: {
+          title: "สิทธิ์",
+          viewDetailsAria: "ดูรายละเอียดสิทธิ์",
+          descriptionTemplate: "ระดับการเข้าถึง: {level}",
+          whatTheyCanDo: "สิ่งที่สามารถทำได้",
+          levels: {
+            manage: "จัดการ",
+            view: "ดูอย่างเดียว",
+          },
+          items: {
+            viewDocuments: {
+              label: "ดูเอกสาร",
+              description: "สามารถดูเอกสารที่อัปโหลดได้",
+            },
+            uploadDocuments: {
+              label: "อัปโหลดเอกสาร",
+              description: "สามารถอัปโหลดเอกสารใหม่ได้",
+            },
+            readMessages: {
+              label: "อ่านข้อความ",
+              description: "สามารถดูเธรดข้อความได้",
+            },
+            sendMessages: {
+              label: "ส่งข้อความ",
+              description: "สามารถส่งข้อความถึงคุณและทีมของคุณได้",
+            },
+            viewTasks: {
+              label: "ดูงาน",
+              description: "สามารถดูรายการสิ่งที่ต้องทำและงานของคุณได้",
+            },
+            manageTasks: {
+              label: "จัดการงาน",
+              description: "สามารถสร้าง แก้ไข และทำงานให้เสร็จได้",
+            },
+          },
         },
         revokeButton: "ยกเลิกการเข้าถึง",
         sendingInvitation: "กำลังส่งคำเชิญ...",
@@ -2047,8 +2383,12 @@ export const th: TranslationDictionaryOverride = {
         actions: {
           message: "ส่งข้อความ",
           acceptInvitation: "ยอมรับคำเชิญ",
+          viewWorkspace: "ดูพื้นที่ทำงาน",
         },
         pending: "รอดำเนินการ",
+      },
+      toasts: {
+        invitationAccepted: "รับคำเชิญแล้ว",
       },
     },
     timeline: {
@@ -2298,6 +2638,7 @@ export const th: TranslationDictionaryOverride = {
         selectAria: "เลือก {title}",
         score: "คะแนน {score}",
         recruiting: "กำลังรับสมัคร",
+        nctPrefix: "NCT",
         assessNow: "ประเมินทันที",
         assessing: "กำลังประเมิน...",
         matchedCriteria: "เกณฑ์ที่ตรงกัน",
@@ -3026,6 +3367,11 @@ export const th: TranslationDictionaryOverride = {
       pageTitle: "การค้นหาข้อมูลเชิงลึก",
       pageDescription:
         "รันกระบวนการทำงานซ้ำระหว่าง Gemini และ Google Search เพื่อค้นหาทางเลือกการรักษาล่าสุด หลักฐานทางคลินิก และเอกสารอ้างอิงที่เกี่ยวข้องกับเคสของคุณ",
+      apiErrors: {
+        reportIdRequired: "ต้องระบุรหัสรายงาน",
+        patientIdRequired: "ต้องระบุรหัสผู้ป่วย",
+        reportNotFound: "ไม่พบรายงาน",
+      },
       reportModal: {
         userQuestionLabel: "คำถามของผู้ใช้",
       },
@@ -3162,6 +3508,7 @@ export const th: TranslationDictionaryOverride = {
       pageTitle: "ตลาดแบ่งปันข้อมูล",
       pageDescriptionTemplate:
         "{name} คุณสามารถเลือกเข้าร่วมการวิจัยได้ตามเงื่อนไขที่คุณพึงพอใจ ตรวจสอบแคมเปญ จัดการคำยินยอม และติดตามผลตอบแทนได้ในที่เดียว",
+      nameFallback: "ผู้ป่วย",
       empty: {
         title: "ยังไม่พบแคมเปญแบ่งปันข้อมูล",
         description:
@@ -3212,6 +3559,7 @@ export const th: TranslationDictionaryOverride = {
         organizationFallback: "การศึกษาอิสระ",
         badge: { consented: "ยินยอมแล้ว", review: "รอตรวจสอบ" },
         rewardLabel: "รับ {amount}",
+        descriptionFallback: "ไม่มีคำอธิบาย",
       },
       consent: {
         title: "ศูนย์ควบคุมความยินยอม",
@@ -3245,6 +3593,7 @@ export const th: TranslationDictionaryOverride = {
         },
         batches: {
           title: "รอบการจ่ายเงิน",
+          empty: "ยังไม่มีชุดการชำระเงินที่บันทึกไว้",
           caption: "รายการส่งจ่ายเงินล่าสุดสำหรับมาร์เก็ตเพลส",
           table: {
             batch: "รอบที่",
@@ -3253,6 +3602,22 @@ export const th: TranslationDictionaryOverride = {
             submitted: "ส่งเมื่อ",
             status: "สถานะ",
           },
+        },
+      },
+      toasts: {
+        consent: {
+          grantedTitle: "ให้ความยินยอมแล้ว",
+          grantedDescription:
+            "Polaris จะรวมข้อมูลที่ไม่ระบุตัวตนของคุณในการส่งออกครั้งถัดไป",
+          revokedTitle: "ยกเลิกความยินยอมแล้ว",
+          revokedDescription: "การส่งออกในอนาคตจะหยุดทันที",
+          updateFailedTitle: "ไม่สามารถอัปเดตความยินยอมได้",
+        },
+        exports: {
+          queuedTitle: "จัดคิวการส่งออกแล้ว",
+          queuedDescriptionTemplate: "จัดคิว {count} รายการสำหรับการส่งออก",
+          queuedDescriptionFallback: "จัดคิวงานส่งออกแล้ว โปรดติดตามด้านล่างจนเสร็จสิ้น",
+          failedTitle: "ส่งออกข้อมูลไม่สำเร็จ",
         },
       },
       tips: {
@@ -3419,6 +3784,10 @@ export const th: TranslationDictionaryOverride = {
           hint: "การตั้งค่านี้จะกำหนดภาษาที่ใช้แสดงผลเนื้อหาจาก AI",
           save: "บันทึกการตั้งค่า",
           saving: "กำลังบันทึก...",
+          toasts: {
+            invalidSelection: "การเลือกภาษาไม่ถูกต้อง",
+            updated: "อัปเดตการตั้งค่าภาษาแล้ว",
+          },
         },
         connections: {
           title: "การเชื่อมต่อ",
@@ -3442,6 +3811,12 @@ export const th: TranslationDictionaryOverride = {
           title: "การแจ้งเตือน",
           description:
             "กำหนดช่องทางและเวลาที่ต้องการให้ Polaris แจ้งเตือนเกี่ยวกับสุขภาพของคุณ",
+          toasts: {
+            unsupportedAction: "การดำเนินการที่ไม่รองรับ",
+            channelsRequired: "เลือกช่องทางการส่งอย่างน้อยหนึ่งช่องทาง",
+            updateFailed: "ไม่สามารถอัปเดตการตั้งค่าการเตือนได้",
+            updated: "อัปเดตการตั้งค่าการเตือนแล้ว",
+          },
           form: {
             cardTitle: "ตั้งค่าการแจ้งเตือน",
             cardDescription: "ระบุความถี่และช่องทางรับข่าวสาร",
@@ -3473,6 +3848,20 @@ export const th: TranslationDictionaryOverride = {
             disabled: "ขณะนี้ปิดการใช้งานการแจ้งเตือนอยู่",
             recentTitle: "การแจ้งเตือนล่าสุด",
             recentEmpty: "ยังไม่มีประวัติการแจ้งเตือน",
+            table: {
+              headers: {
+                scheduled: "กำหนดเวลา",
+                channel: "ช่องทาง",
+                status: "สถานะ",
+                sent: "ส่งแล้ว",
+              },
+              statuses: {
+                sent: "ส่งแล้ว",
+                failed: "ล้มเหลว",
+                pending: "รอดำเนินการ",
+              },
+              notAvailable: "—",
+            },
           },
         },
         email: {

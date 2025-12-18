@@ -20,8 +20,10 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "~/components/ui/tabs";
 import { db } from "~/lib/database/db.server";
 import { patientProfiles, user as users } from "~/lib/database/schema";
 import { useTranslations } from "~/lib/i18n/context";
-import { fallbackDictionary } from "~/lib/i18n/dictionaries";
+import { getMergedDictionary } from "~/lib/i18n/dictionaries";
 import { formatTranslation } from "~/lib/i18n/format";
+import { getMetaDictionary } from "~/lib/i18n/meta";
+import { resolveRequestLanguage } from "~/lib/i18n/server";
 import { requireSupportWorkspaceUser } from "~/lib/services/support-workspace-access.server";
 import type { PatientWorkspaceTab } from "~/lib/types/support";
 
@@ -58,22 +60,25 @@ const TAB_SEGMENTS: Record<PatientWorkspaceTab, string | null> = {
   "second-opinion": "second-opinion",
 };
 
-const layoutTranslations = fallbackDictionary.supportWorkspace.layout;
-
-export const meta: MetaFunction<typeof loader> = ({ data }) => {
+export const meta: MetaFunction<typeof loader> = ({ data, matches }) => {
+  const t = getMetaDictionary(matches).supportWorkspace.layout;
   const suffix = data?.patient?.name
     ? ` – ${data.patient.name}`
     : data?.patient?.id
       ? ` – ${data.patient.id}`
       : "";
-  return [{ title: `${layoutTranslations.metaTitle}${suffix}` }];
+  return [{ title: `${t.metaTitle}${suffix}` }];
 };
 
 export async function loader({ request, params }: LoaderFunctionArgs) {
   const patientId = params.patientId;
   if (!patientId) {
-    throw new Response("Patient ID is required", { status: 400 });
+    throw new Response(null, { status: 400 });
   }
+
+  const { language } = await resolveRequestLanguage(request);
+  const layoutTranslations =
+    getMergedDictionary(language).supportWorkspace.layout;
 
   const user = await requireSupportWorkspaceUser(request, patientId);
 
@@ -87,7 +92,7 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
   ]);
 
   if (!patient) {
-    throw new Response("Patient not found", { status: 404 });
+    throw new Response(null, { status: 404 });
   }
 
   return data<LoaderData>({

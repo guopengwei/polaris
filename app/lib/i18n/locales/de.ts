@@ -5,6 +5,10 @@ export const de: TranslationDictionaryOverride = {
   languageName: "Deutsch",
   common: {
     home: "Startseite",
+    labels: {
+      patient: "Patient",
+      you: "Sie",
+    },
     actions: {
       signIn: "Anmelden",
       signUp: "Registrieren",
@@ -102,6 +106,19 @@ export const de: TranslationDictionaryOverride = {
       noResultsFound: "Keine Ergebnisse gefunden",
       invalidRequest: "Ungültige Anfrage",
       failedToLoadImage: "Bild konnte nicht geladen werden",
+      unknown: "Unbekannt",
+      unauthorized: "Nicht autorisiert",
+      forbidden: "Zugriff verweigert",
+      internalServerError: "Interner Serverfehler",
+      methodNotAllowed: "Methode nicht erlaubt",
+      invalidJsonPayload: "Ungültige JSON-Nutzlast",
+      invalidJsonBody: "Ungültiger JSON-Body",
+      templateRequired: "Vorlage ist erforderlich",
+      patientIdRequired: "Patienten-ID ist erforderlich.",
+      validationFailed: "Validierung fehlgeschlagen",
+      invalidIntent: "Ungültiger Intent",
+      invalidAction: "Ungültige Aktion.",
+      invalidColorScheme: "Ungültiges Farbschema",
     },
     shortcuts: {
       heading: "Tastenkürzel",
@@ -260,6 +277,11 @@ export const de: TranslationDictionaryOverride = {
     },
   },
   landing: {
+    meta: {
+      titleTemplate: "{app} | Patientengesteuert",
+      description:
+        "{app} hilft Patienten und Betreuungsteams, medizinische Unterlagen zu organisieren, Biomarker zu verfolgen und klinische Studien mit einfühlsamer KI-Unterstützung zu entdecken.",
+    },
     hero: {
       badge: "Wegweisend durch Forschung & Studien",
       title: "Ihre Gesundheitsreise – selbstbestimmt und sicher",
@@ -483,6 +505,8 @@ export const de: TranslationDictionaryOverride = {
       placeholder: "Ihre E-Mail-Adresse",
       button: "Link anfordern",
       buttonLoading: "Wird gesendet...",
+      successToast:
+        "Link zum Zurücksetzen des Passworts wurde per E-Mail gesendet!",
     },
     resetPassword: {
       title: "Neues Passwort vergeben",
@@ -491,8 +515,22 @@ export const de: TranslationDictionaryOverride = {
       emailLabel: "E-Mail-Adresse",
       button: "Passwort ändern",
       buttonLoading: "Wird geändert...",
+      successToast:
+        "Passwort erfolgreich zurückgesetzt! Bitte melden Sie sich erneut an.",
+    },
+    betterError: {
+      metaTitle: "Authentifizierungsfehler",
+      title: "Authentifizierungsfehler",
+      descriptionFallback:
+        "Beim Verarbeiten Ihrer Anfrage ist ein Problem aufgetreten. Bitte versuchen Sie es erneut oder wenden Sie sich an den App-Inhaber, falls das Problem weiterhin besteht.",
+      actions: {
+        signIn: "Zur Anmeldung",
+        goHome: "Zur Startseite",
+      },
+      errorCodeTemplate: "Fehlercode: {code}",
     },
     completeProfile: {
+      title: "Willkommen! Lassen Sie uns Ihr Profil einrichten.",
       titleTemplate: "Hallo {name}, herzlich willkommen!",
       description:
         "Bitte ergänzen Sie noch ein paar Details, damit wir Ihr Profil einrichten können.",
@@ -501,6 +539,12 @@ export const de: TranslationDictionaryOverride = {
         "Das hilft uns zu verstehen, wie Sie Polaris nutzen. Sie können dies später jederzeit ändern.",
       button: "Profil fertigstellen",
       buttonLoading: "Wird gespeichert...",
+      errors: {
+        agreementRequired:
+          "Sie müssen den Nutzungsbedingungen und Datenschutzbestimmungen zustimmen.",
+        saveFailed:
+          "Ihre Rolle konnte noch nicht gespeichert werden. Bitte versuchen Sie es erneut.",
+      },
     },
     errors: {
       invalidFormData: "Ungültige Formulardaten.",
@@ -555,6 +599,7 @@ export const de: TranslationDictionaryOverride = {
     error: "Fehler",
     generic: "Ein Fehler ist aufgetreten",
     operationFailed: "Vorgang fehlgeschlagen",
+    serverConfiguration: "Serverkonfigurationsfehler. Bitte erneut versuchen.",
     boundary: {
       title: "Ups! Etwas ist schiefgelaufen",
       notFoundTitle: "Seite nicht gefunden.",
@@ -581,9 +626,21 @@ export const de: TranslationDictionaryOverride = {
   todos: {
     title: "Aufgaben",
     addTask: "Aufgabe hinzufügen",
+    viewAllTasks: "Alle Aufgaben anzeigen",
     createTaskTitle: "Neue Aufgabe",
     createTaskDescription:
       "Erstellen Sie eine neue Aufgabe mit Details, Priorität und Fälligkeit.",
+    assignedPatientRequired:
+      "Sie benötigen einen zugewiesenen Patienten, um Aufgaben zu erstellen.",
+    summary: {
+      caughtUp: "Alles erledigt.",
+      pendingTemplate: "Offene Aufgaben: {pending}",
+      pendingOverdueTemplate: "Offen: {pending} · Überfällig: {overdue}",
+    },
+    emptyState: {
+      title: "Noch keine Aufgaben",
+      description: "Erstellen Sie eine Aufgabe, um den Überblick zu behalten.",
+    },
     noTasksFound: "Keine Aufgaben gefunden",
     noTasksFoundDetail:
       "Passen Sie die Filter an oder erstellen Sie eine neue Aufgabe.",
@@ -624,6 +681,17 @@ export const de: TranslationDictionaryOverride = {
     item: {
       overdueBy: "Überfällig seit",
       due: "Fällig",
+      overdueByTemplate: "Überfällig seit {distance}",
+      dueToday: "Heute fällig",
+      dueTemplate: "Fällig {distance}",
+    },
+    errors: {
+      patientRequired: "Patient ist erforderlich.",
+      todoNotFound: "Aufgabe nicht gefunden.",
+      accessDenied: "Zugriff verweigert.",
+    },
+    apiErrors: {
+      todoIdRequired: "Aufgaben-ID ist erforderlich.",
     },
   },
   userNav: {
@@ -672,6 +740,44 @@ export const de: TranslationDictionaryOverride = {
         description: "Patientendaten aktualisieren",
         save: "Änderungen speichern",
         saving: "Speichert...",
+      },
+      pageTitle: "Patienten",
+      activeRecordsTemplate: {
+        singular: "1 aktiver Datensatz.",
+        pluralTemplate: "{count} aktive Datensätze.",
+      },
+      toasts: {
+        deleted: "Patient entfernt.",
+        deleteFailed: "Patient konnte nicht gelöscht werden.",
+      },
+      detail: {
+        joinedTemplate: "Beigetreten {relative}",
+        lastUpdatedTemplate: "Zuletzt aktualisiert {relative}",
+        supportTeamDescription:
+          "Zugriff und Einladungen für Betreuer verwalten.",
+        supportTeamEmpty: "Noch keine Support-Mitglieder.",
+      },
+      support: {
+        table: {
+          headers: {
+            supportMember: "Support-Mitglied",
+            relationship: "Beziehung",
+            permissions: "Berechtigungen",
+            status: "Status",
+            invited: "Eingeladen",
+            actions: "Aktionen",
+          },
+          fallbackSupportMember: "Support-Mitglied",
+        },
+        removeDialog: {
+          title: "Support-Mitglied entfernen?",
+          description:
+            "Diese Person verliert sofort den Zugriff auf diesen Patienten.",
+        },
+        toasts: {
+          removed: "Support-Mitglied entfernt.",
+          removeFailed: "Mitglied konnte nicht entfernt werden.",
+        },
       },
     },
     dashboard: {
@@ -777,6 +883,65 @@ export const de: TranslationDictionaryOverride = {
         exportRequested: "Export angefordert",
         exportRequestFailed: "Fehler bei Anforderung",
       },
+      apiErrors: {
+        forbidden: "Zugriff verweigert",
+        missingIntent: "Intent fehlt.",
+        campaignReferenceMissing: "Kampagnenreferenz fehlt.",
+        statusRequired: "Status ist erforderlich.",
+        patientReferenceMissing: "Patientenreferenz fehlt.",
+        unsupportedIntent: "Nicht unterstützter Admin-Marketplace-Intent.",
+        internalServerError: "Interner Serverfehler.",
+      },
+    },
+    auditLog: {
+      metaTitle: "Audit-Log",
+      breadcrumb: "Audit-Log",
+      title: "Audit-Log",
+      description:
+        "Umfassendes Audit-Protokoll für Compliance- und Sicherheitsüberwachung",
+      stats: {
+        totalEntries: "Einträge gesamt",
+        uniqueActors: "Eindeutige Akteure",
+        uniquePatients: "Eindeutige Patienten",
+        last24Hours: "Letzte 24 Stunden",
+      },
+      export: {
+        title: "Export",
+        fields: {
+          format: "Format",
+          actor: "Akteur",
+          action: "Aktion",
+          resourceType: "Ressourcentyp",
+          startDate: "Startdatum",
+          endDate: "Enddatum",
+        },
+        formats: {
+          csv: "CSV",
+          json: "JSON",
+        },
+        download: "Export herunterladen",
+      },
+      common: {
+        allActors: "Alle Akteure",
+        allActions: "Alle Aktionen",
+        allResourceTypes: "Alle Typen",
+      },
+      filters: {
+        title: "Filter",
+        actor: "Akteur",
+        action: "Aktion",
+        resourceType: "Ressourcentyp",
+        patientId: "Patienten-ID",
+        patientIdPlaceholder: "Patienten-ID eingeben",
+      },
+      entries: {
+        titleTemplate: "Audit-Einträge ({total} insgesamt)",
+        empty: "Keine Audit-Einträge entsprechen Ihren Filtern.",
+        actorSystem: "System",
+        patientTemplate: "Patient: {name} ({email})",
+        resourceTemplate: "Ressource: {resourceId}",
+      },
+      relativeFallback: "kürzlich",
     },
   },
   supportWorkspace: {
@@ -1018,6 +1183,19 @@ export const de: TranslationDictionaryOverride = {
       cardDescription:
         "Leitlinienanalyse basierend auf NCCN Clinical Practice Guidelines.",
       noReport: "Keine vollständigen Berichtsdaten verfügbar.",
+      toasts: {
+        analysisStarted: "Leitlinienanalyse gestartet.",
+      },
+      emptyState: {
+        noGuidelineSelected: "Noch keine Leitlinie ausgewählt.",
+        selectGuidelineButton: "Leitlinie auswählen",
+        noAnalysisYet: "Für diese Leitlinie ist noch keine Analyse verfügbar.",
+        runAnalysisButton: "Analyse starten",
+      },
+      selectorDialog: {
+        title: "Leitlinie auswählen",
+        description: "Wählen Sie eine Leitlinie für die Analyse aus.",
+      },
     },
     timeline: {
       cardTitle: "Gesundheitsverlauf des Patienten",
@@ -1044,6 +1222,10 @@ export const de: TranslationDictionaryOverride = {
       empty: "Keine Biomarker-Werte für diesen Patienten gefunden.",
       recentReadings: "Neueste Werte",
       trends: "Trends",
+      trendsPanel: {
+        empty: "Noch keine Biomarker-Trends verfügbar.",
+        descriptionFallback: "Keine Beschreibung verfügbar.",
+      },
       metrics: {
         trackedSingular: "Erfasster Biomarker",
         trackedPlural: "Erfasste Biomarker",
@@ -1058,6 +1240,10 @@ export const de: TranslationDictionaryOverride = {
           referenceRange: "Referenzbereich",
           date: "Datum",
           status: "Status",
+        },
+        status: {
+          outOfRange: "Außerhalb des Bereichs",
+          normal: "Normal",
         },
         referenceRangeNa: "k. A.",
       },
@@ -1171,6 +1357,11 @@ export const de: TranslationDictionaryOverride = {
         },
         invitePending: "Einladung läuft",
         independent: "Unabhängig",
+      },
+      consentStatus: {
+        pending: "Ausstehend",
+        active: "Aktiv",
+        revoked: "Widerrufen",
       },
       exports: {
         title: "Export-Protokoll",
@@ -1504,6 +1695,13 @@ export const de: TranslationDictionaryOverride = {
       breadcrumb: "Abrechnung",
       pageTitle: "Abrechnung & Credits",
       pageDescription: "Credits verwalten und Transaktionen ansehen",
+      apiErrors: {
+        paymentNotConfigured: "Zahlungsabwicklung ist nicht konfiguriert",
+        invalidJsonBody: "Ungültiger JSON-Body",
+        invalidCreditsTemplate:
+          "Credits müssen eine ganze Zahl größer oder gleich {minCredits} sein",
+        checkoutFailed: "Checkout konnte nicht erstellt werden",
+      },
       balance: {
         title: "Credit-Guthaben",
         subtitle: "Credits nutzen, um KI-Analysen auszuführen",
@@ -1634,12 +1832,14 @@ export const de: TranslationDictionaryOverride = {
       },
     },
     greeting: "Hallo, {preferredName}!",
+    greetingFallback: "Hallo!",
     header: {
       assistant: {
         ready: "Assistent bereit",
         inactive: "Assistent inaktiv",
         lastSessionTemplate: "Letzte Sitzung {timestamp}",
         promptsTemplate: "Fragen {count}",
+        promptsThisWeekLabel: "Fragen diese Woche",
         repliesTemplate: "Antworten {count}",
       },
       careCircle: {
@@ -1818,6 +2018,7 @@ export const de: TranslationDictionaryOverride = {
       title: "Team-Dashboard",
       metaTitle: "Support-Team Dashboard",
       breadcrumb: "Übersicht",
+      nameFallback: "Betreuer",
       welcomeBack: "Willkommen, {name}!",
       supportingPatient: "Sie begleiten aktuell {count} Patienten.",
       supportingPatients: "Sie begleiten aktuell {count} Patienten.",
@@ -1880,6 +2081,11 @@ export const de: TranslationDictionaryOverride = {
           successTemplate: "{file} erfolgreich hochgeladen.",
           unexpectedResponse: "Unerwartete Antwort vom Server.",
           uploadFailed: "Upload fehlgeschlagen. Bitte versuchen Sie es erneut.",
+          onlyPatientsCanUploadDocuments:
+            "Nur Patienten können Dokumente hochladen.",
+          documentFileRequired: "Dokumentdatei ist erforderlich.",
+          processingStarted:
+            "Dokument hochgeladen. Die Verarbeitung wurde gestartet.",
           unreachable: "Server nicht erreichbar.",
           duplicate: {
             alreadyUploadedToast: "Diese Datei wurde bereits hochgeladen.",
@@ -1897,6 +2103,7 @@ export const de: TranslationDictionaryOverride = {
         document: "Dokument",
         documentDetail: "Dokumentendetails",
         uploaded: "Hochgeladen",
+        updatedTemplate: "Aktualisiert {relative}",
         source: "Quelle",
         assistantQuickTake: "KI-Zusammenfassung",
         notSummarized:
@@ -1930,6 +2137,31 @@ export const de: TranslationDictionaryOverride = {
           saving: "Speichern…",
           notReviewed: "Nicht geprüft",
           reviewedByCareTeam: " · Vom Team geprüft",
+          reviewedTemplate: "Geprüft {relative}{reviewer}",
+        },
+        actionMessages: {
+          missingDocumentReference: "Dokumentreferenz fehlt.",
+          retryQueued: "Erneuter Versuch eingereiht.",
+          invalidPriority: "Ungültige Priorität.",
+          priorityUpdatedTemplate: "Priorität auf {priority} gesetzt.",
+          noteRequired: "Notiz ist erforderlich.",
+          annotationAdded: "Notiz hinzugefügt.",
+          unsupportedAction: "Aktion nicht unterstützt.",
+          requestFailed: "Anfrage fehlgeschlagen. Bitte erneut versuchen.",
+          onlyPatientsCanManageDocuments:
+            "Nur Patienten können Dokumente verwalten.",
+          documentDetailsUpdated: "Dokumentdetails aktualisiert.",
+          documentRemoved: "Dokument entfernt.",
+          onlyPatientsCanEditDocuments:
+            "Nur Patienten können Dokumente bearbeiten.",
+          markdownContentRequired: "Markdown-Inhalt ist erforderlich.",
+          documentMarkdownUpdated: "Dokument-Markdown aktualisiert.",
+          onlyPatientsCanReprocessDocuments:
+            "Nur Patienten können Dokumente erneut verarbeiten.",
+          documentReprocessingRequested: "Erneute Verarbeitung angefordert.",
+          documentNotFound: "Dokument nicht gefunden.",
+          documentDataUnavailable: "Dokumentdaten nicht verfügbar.",
+          unsupportedExportFormat: "Nicht unterstütztes Exportformat.",
         },
         processing: {
           completed: "Fertig",
@@ -2112,6 +2344,14 @@ export const de: TranslationDictionaryOverride = {
         missingSessionId: "Sitzungs-ID fehlt",
         unsupportedAction: "Aktion nicht unterstützt",
       },
+      apiErrors: {
+        invalidRequestBody: "Ungültiger Request-Body",
+        missingMessages: "Nachrichten fehlen",
+        missingSessionId: "Sitzungs-ID fehlt",
+        sessionNotFoundOrArchived: "Sitzung nicht gefunden oder archiviert",
+        emptyPrompt: "Leere Eingabe",
+        failedToProcessRequest: "Chat-Anfrage konnte nicht verarbeitet werden",
+      },
       breadcrumb: "Assistent",
       heroTitle: "Ihr KI-Assistent",
       heroDescription:
@@ -2191,6 +2431,10 @@ export const de: TranslationDictionaryOverride = {
       threadItem: {
         noMessages: "Noch keine Nachrichten",
       },
+      threadEmptyState: {
+        title: "Unterhaltung starten",
+        description: "Senden Sie die erste Nachricht, um zu beginnen.",
+      },
       input: {
         label: "Nachricht",
         placeholder: "Schreiben Sie eine Nachricht… (Enter zum Senden)",
@@ -2202,10 +2446,25 @@ export const de: TranslationDictionaryOverride = {
         sentLive: "Nachricht gesendet",
         sendFailed: "Fehler beim Senden",
       },
+      apiErrors: {
+        failedToGetThread: "Thread konnte nicht geladen werden.",
+        failedToGetMessages: "Nachrichten konnten nicht geladen werden.",
+        failedToGetThreads: "Threads konnten nicht geladen werden.",
+        threadIdAndContentRequired: "Thread-ID und Inhalt sind erforderlich.",
+        threadIdRequired: "Thread-ID ist erforderlich.",
+        messageIdRequired: "Nachrichten-ID ist erforderlich.",
+        invalidAction: "Ungültige Aktion.",
+        failedToSendMessage: "Nachricht konnte nicht gesendet werden.",
+        failedToMarkRead:
+          "Nachrichten konnten nicht als gelesen markiert werden.",
+        failedToArchiveThread: "Thread konnte nicht archiviert werden.",
+        failedToDeleteMessage: "Nachricht konnte nicht gelöscht werden.",
+      },
     },
     caregivers: {
       metaTitle: "Mein Support-Team",
       breadcrumb: "Support-Team",
+      patientNameFallback: "Patient",
       actions: {
         inviteErrorRole:
           "Nur Patienten können Support-Team-Mitglieder einladen.",
@@ -2231,6 +2490,13 @@ export const de: TranslationDictionaryOverride = {
         newRequestToast: "Zugriffsanfrage erhalten",
         newRequestDesc: "Bitte unten prüfen und antworten.",
       },
+      apiErrors: {
+        acceptRoleRequired:
+          "Nur Support-Team-Mitglieder können Einladungen annehmen.",
+        relationshipIdRequired: "Beziehungs-ID ist erforderlich.",
+        acceptFailed: "Einladung konnte nicht angenommen werden.",
+        revokeFailed: "Zugriff konnte nicht entfernt werden.",
+      },
       pageTitle: "Mein Support-Team",
       pageDescriptionTemplate:
         "{name}, hier laden Sie Familie oder Freunde ein, Sie zu begleiten. Sie entscheiden, wer welche Daten sehen darf.",
@@ -2244,6 +2510,11 @@ export const de: TranslationDictionaryOverride = {
           relationshipLabel: "Beziehung (optional)",
           relationshipPlaceholder: "Mutter, Partner, Freund…",
           sendButton: "Einladung senden",
+        },
+        validation: {
+          alreadyInvited:
+            "Diese Person hat bereits eine ausstehende Einladung.",
+          alreadyMember: "Diese Person ist bereits Teil Ihres Support-Teams.",
         },
       },
       empty: {
@@ -2263,6 +2534,24 @@ export const de: TranslationDictionaryOverride = {
         title: "Ehemalige ({count})",
         description: "Personen ohne Zugriff.",
       },
+      activity: {
+        title: "Aktivität des Support-Teams",
+        emptyMessage:
+          "Ihr Support-Team hat noch nicht auf Ihren Arbeitsbereich zugegriffen.",
+      },
+      manageRequests: {
+        title: "Zugriffsanfragen verwalten",
+        description:
+          "Betreuer können im Support-Arbeitsbereich Berechtigungen auf Verwaltungsebene anfordern. Genehmigen oder lehnen Sie diese Anfragen unten ab.",
+        caregiverNameFallback: "Betreuer",
+        emailPending: "E-Mail ausstehend",
+        pendingReview: "Prüfung ausstehend",
+        requestedTemplate: "Angefragt {time}",
+        actions: {
+          grant: "Verwaltungszugriff gewähren",
+          deny: "Anfrage ablehnen",
+        },
+      },
       card: {
         access: {
           canEditTitle: "Darf bearbeiten",
@@ -2277,6 +2566,67 @@ export const de: TranslationDictionaryOverride = {
           invited: "Eingeladen am {time}",
           accepted: "Dabei seit {time}",
           revoked: "Entfernt am {time}",
+        },
+        invitationExpiry: {
+          expiredTemplate: "Einladung abgelaufen {time}",
+          expiresTemplate: "Einladung läuft ab {time}",
+        },
+        actions: {
+          resendInvitation: "Einladung erneut senden",
+          cancelInvitation: "Einladung stornieren",
+        },
+        dialogs: {
+          cancelInvitation: {
+            title: "Einladung stornieren?",
+            descriptionTemplate:
+              "Möchten Sie die Einladung für {name} wirklich stornieren? Diese Person kann die Einladung danach nicht mehr annehmen.",
+            cancel: "Einladung behalten",
+            confirm: "Ja, Einladung stornieren",
+          },
+          revokeAccess: {
+            title: "Zugriff entziehen?",
+            descriptionTemplate:
+              "Möchten Sie den Zugriff für {name} wirklich entziehen? Diese Person verliert sofort den Zugriff auf Ihre Gesundheitsdaten.",
+            cancel: "Zugriff behalten",
+            confirm: "Ja, Zugriff entziehen",
+          },
+        },
+        permissionsSheet: {
+          title: "Berechtigungen",
+          viewDetailsAria: "Berechtigungsdetails anzeigen",
+          descriptionTemplate: "Zugriffsstufe: {level}",
+          whatTheyCanDo: "Was sie tun können",
+          levels: {
+            manage: "Verwalten",
+            view: "Nur ansehen",
+          },
+          items: {
+            viewDocuments: {
+              label: "Dokumente ansehen",
+              description: "Kann hochgeladene Dokumente ansehen",
+            },
+            uploadDocuments: {
+              label: "Dokumente hochladen",
+              description: "Kann neue Dokumente hochladen",
+            },
+            readMessages: {
+              label: "Nachrichten lesen",
+              description: "Kann Nachrichten-Threads ansehen",
+            },
+            sendMessages: {
+              label: "Nachrichten senden",
+              description: "Kann Ihnen und Ihrem Team Nachrichten senden",
+            },
+            viewTasks: {
+              label: "Aufgaben ansehen",
+              description: "Kann Ihre To-do-Liste und Aufgaben sehen",
+            },
+            manageTasks: {
+              label: "Aufgaben verwalten",
+              description:
+                "Kann Aufgaben erstellen, bearbeiten und abschließen",
+            },
+          },
         },
         revokeButton: "Zugriff entfernen",
         sendingInvitation: "Sende...",
@@ -2323,10 +2673,14 @@ export const de: TranslationDictionaryOverride = {
           accepted: "Angenommen: {time}",
         },
         actions: {
+          viewWorkspace: "Arbeitsbereich öffnen",
           message: "Nachricht schreiben",
           acceptInvitation: "Annehmen",
         },
         pending: "offen",
+      },
+      toasts: {
+        invitationAccepted: "Einladung angenommen",
       },
     },
     timeline: {
@@ -2581,6 +2935,7 @@ export const de: TranslationDictionaryOverride = {
       },
       card: {
         selectAria: "{title} auswählen",
+        nctPrefix: "NCT",
         score: "Score {score}",
         recruiting: "Rekrutiert",
         assessNow: "Jetzt prüfen",
@@ -3422,6 +3777,11 @@ export const de: TranslationDictionaryOverride = {
         roundSummaryFallback:
           "Für diese Runde konnte keine Zusammenfassung erstellt werden.",
       },
+      apiErrors: {
+        reportIdRequired: "Berichts-ID ist erforderlich",
+        patientIdRequired: "Patienten-ID ist erforderlich",
+        reportNotFound: "Bericht nicht gefunden",
+      },
       credits: {
         title: "Guthaben erforderlich",
         description:
@@ -3515,6 +3875,7 @@ export const de: TranslationDictionaryOverride = {
       pageTitle: "Forschungs-Marktplatz",
       pageDescriptionTemplate:
         "{name}, hier können Sie die Forschung unterstützen – zu Ihren Bedingungen. Prüfen Sie Anfragen, steuern Sie Ihre Einwilligungen und verfolgen Sie Vergütungen.",
+      nameFallback: "Patient",
       empty: {
         title: "Keine passenden Kampagnen",
         description:
@@ -3567,6 +3928,7 @@ export const de: TranslationDictionaryOverride = {
         organizationFallback: "Unabhängige Studie",
         badge: { consented: "Teilnahme aktiv", review: "Prüfen" },
         rewardLabel: "Vergütung: {amount}",
+        descriptionFallback: "Keine Beschreibung verfügbar.",
       },
       consent: {
         title: "Zustimmungs-Cockpit",
@@ -3599,6 +3961,7 @@ export const de: TranslationDictionaryOverride = {
         },
         batches: {
           title: "Auszahlungsläufe",
+          empty: "Noch keine Zahlungsbatches erfasst.",
           caption: "Übersicht der letzten Auszahlungen",
           table: {
             batch: "ID",
@@ -3607,6 +3970,24 @@ export const de: TranslationDictionaryOverride = {
             submitted: "Eingereicht",
             status: "Status",
           },
+        },
+      },
+      toasts: {
+        consent: {
+          grantedTitle: "Zustimmung erteilt",
+          grantedDescription:
+            "Polaris wird Ihre anonymisierten Daten in den nächsten Export aufnehmen.",
+          revokedTitle: "Zustimmung widerrufen",
+          revokedDescription: "Zukünftige Exporte werden sofort gestoppt.",
+          updateFailedTitle: "Zustimmung konnte nicht aktualisiert werden",
+        },
+        exports: {
+          queuedTitle: "Export in Warteschlange",
+          queuedDescriptionTemplate:
+            "{count} Datensätze für den Export in die Warteschlange gestellt.",
+          queuedDescriptionFallback:
+            "Exportauftrag in die Warteschlange gestellt. Unten den Fortschritt verfolgen.",
+          failedTitle: "Datenexport fehlgeschlagen",
         },
       },
       tips: {
@@ -3778,6 +4159,10 @@ export const de: TranslationDictionaryOverride = {
           hint: "Dies beeinflusst auch die Sprache der KI-Zusammenfassungen.",
           save: "Speichern",
           saving: "Speichert...",
+          toasts: {
+            invalidSelection: "Ungültige Sprachauswahl.",
+            updated: "Spracheinstellung aktualisiert.",
+          },
         },
         connections: {
           title: "Verbundene Konten",
@@ -3802,6 +4187,13 @@ export const de: TranslationDictionaryOverride = {
           title: "Benachrichtigungen",
           description:
             "Entscheiden Sie, worüber und wie oft Polaris Sie informieren soll.",
+          toasts: {
+            unsupportedAction: "Aktion nicht unterstützt",
+            channelsRequired: "Wählen Sie mindestens einen Versandkanal aus.",
+            updateFailed:
+              "Erinnerungseinstellungen konnten nicht aktualisiert werden.",
+            updated: "Erinnerungseinstellungen aktualisiert.",
+          },
           form: {
             cardTitle: "Einstellungen",
             cardDescription: "Steuern Sie Kanäle und Zeitpunkte für Updates.",
@@ -3834,6 +4226,20 @@ export const de: TranslationDictionaryOverride = {
             disabled: "Benachrichtigungen sind deaktiviert.",
             recentTitle: "Verlauf",
             recentEmpty: "Keine gesendeten Benachrichtigungen.",
+            table: {
+              headers: {
+                scheduled: "Geplant",
+                channel: "Kanal",
+                status: "Status",
+                sent: "Gesendet",
+              },
+              statuses: {
+                sent: "Gesendet",
+                failed: "Fehlgeschlagen",
+                pending: "Ausstehend",
+              },
+              notAvailable: "—",
+            },
           },
           components: {
             stats: {

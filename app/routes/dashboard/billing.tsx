@@ -35,8 +35,8 @@ import {
 import { CREDITS_PER_ANALYSIS } from "~/lib/constants/credits";
 import { useTranslations } from "~/lib/i18n/context";
 import type { TranslationDictionary } from "~/lib/i18n/dictionaries";
-import { fallbackDictionary } from "~/lib/i18n/dictionaries";
 import { formatTranslation } from "~/lib/i18n/format";
+import { getMetaDictionary } from "~/lib/i18n/meta";
 import {
   getCreditBalance,
   getTransactionHistory,
@@ -44,12 +44,10 @@ import {
 } from "~/lib/services/credits.server";
 import { requireUser } from "~/middlewares/auth-guard";
 
-export const meta: MetaFunction = () => [
-  {
-    title:
-      fallbackDictionary.dashboard.billing.pageTitle ?? "Billing & Credits",
-  },
-];
+export const meta: MetaFunction = ({ matches }) => {
+  const title = getMetaDictionary(matches).dashboard.billing.pageTitle;
+  return [{ title }];
+};
 
 export const handle = {
   breadcrumb: (t: (key: string) => string) => ({
@@ -101,40 +99,40 @@ function getTransactionIcon(type: string) {
 
 function getTransactionBadge(
   type: string,
-  labels?: BillingTranslations["transactions"]["badgeLabels"],
+  labels: BillingTranslations["transactions"]["badgeLabels"],
 ) {
   switch (type) {
     case "purchase":
       return (
         <Badge variant="default" className="bg-emerald-500">
-          {labels?.purchase ?? "Purchase"}
+          {labels.purchase}
         </Badge>
       );
     case "usage":
-      return <Badge variant="destructive">{labels?.usage ?? "Used"}</Badge>;
+      return <Badge variant="destructive">{labels.usage}</Badge>;
     case "free_trial":
       return (
         <Badge
           variant="secondary"
           className="bg-purple-100 text-purple-700 dark:bg-purple-900 dark:text-purple-300"
         >
-          {labels?.freeTrial ?? "Free Trial"}
+          {labels.freeTrial}
         </Badge>
       );
     case "refund":
       return (
         <Badge variant="outline" className="border-blue-500 text-blue-500">
-          {labels?.refund ?? "Refund"}
+          {labels.refund}
         </Badge>
       );
     case "reservation":
       return (
         <Badge variant="outline" className="border-amber-500 text-amber-500">
-          {labels?.reservation ?? "Reserved"}
+          {labels.reservation}
         </Badge>
       );
     case "release":
-      return <Badge variant="outline">{labels?.release ?? "Released"}</Badge>;
+      return <Badge variant="outline">{labels.release}</Badge>;
     default:
       return <Badge variant="outline">{type}</Badge>;
   }
@@ -142,22 +140,22 @@ function getTransactionBadge(
 
 function getServiceLabel(
   serviceType: string | null,
-  labels?: BillingTranslations["transactions"]["serviceLabels"],
+  labels: BillingTranslations["transactions"]["serviceLabels"],
 ) {
   if (!serviceType) return null;
   switch (serviceType) {
     case "guideline_analysis":
-      return labels?.guideline_analysis ?? "Guideline Analysis";
+      return labels.guideline_analysis;
     case "guideline_recommendation":
-      return labels?.guideline_recommendation ?? "Guideline Recommendation";
+      return labels.guideline_recommendation;
     case "second_opinion":
-      return labels?.second_opinion ?? "Second Opinion";
+      return labels.second_opinion;
     case "deep_search":
-      return labels?.deep_search ?? "Deep Search";
+      return labels.deep_search;
     case "trial_matcher":
-      return labels?.trial_matcher ?? "Trial Matcher";
+      return labels.trial_matcher;
     default:
-      return labels?.fallback?.replace("{service}", serviceType) ?? serviceType;
+      return formatTranslation(labels.fallback, { service: serviceType });
   }
 }
 

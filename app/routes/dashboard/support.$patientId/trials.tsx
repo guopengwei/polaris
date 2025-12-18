@@ -25,8 +25,10 @@ import {
   SelectValue,
 } from "~/components/ui/select";
 import { useI18n, useTranslations } from "~/lib/i18n/context";
+import { getMergedDictionary } from "~/lib/i18n/dictionaries";
 import { resolveEffectiveAiLanguageResolution } from "~/lib/i18n/effective-language.server";
 import { recordAiLanguageResolution } from "~/lib/i18n/language-observability.server";
+import { resolveRequestLanguage } from "~/lib/i18n/server";
 import { logWorkspaceView } from "~/lib/services/audit-log.server";
 import {
   getPatientTrialMatches,
@@ -67,7 +69,13 @@ const ASSESSMENT_LIMIT_OPTIONS = [1, 2, 3, 5, 8, 10, 15, 20, 25] as const;
 export async function loader({ request, params }: LoaderFunctionArgs) {
   const patientId = params.patientId;
   if (!patientId) {
-    throw new Response("Patient ID is required", { status: 400 });
+    const { language } = await resolveRequestLanguage(request);
+    throw new Response(
+      getMergedDictionary(language).supportWorkspace.messages.errors[
+        "patient-id-required"
+      ],
+      { status: 400 },
+    );
   }
 
   const context = await ensureFeatureAccess({
@@ -114,7 +122,13 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
 export async function action({ request, params }: ActionFunctionArgs) {
   const patientId = params.patientId;
   if (!patientId) {
-    throw new Response("Patient ID is required", { status: 400 });
+    const { language } = await resolveRequestLanguage(request);
+    throw new Response(
+      getMergedDictionary(language).supportWorkspace.messages.errors[
+        "patient-id-required"
+      ],
+      { status: 400 },
+    );
   }
 
   // Require manage permission to trigger trial matching
@@ -124,6 +138,9 @@ export async function action({ request, params }: ActionFunctionArgs) {
     feature: "trials",
     requireManage: true,
   });
+
+  const { language: uiLanguage } = await resolveRequestLanguage(request);
+  const uiCopy = getMergedDictionary(uiLanguage).supportWorkspace.trials;
 
   try {
     const env = getRuntimeEnv();
@@ -169,10 +186,7 @@ export async function action({ request, params }: ActionFunctionArgs) {
     return data<ActionData>(
       {
         success: false,
-        error:
-          error instanceof Error
-            ? error.message
-            : "Failed to start trial matching",
+        error: error instanceof Error ? error.message : uiCopy.toasts.failed,
       },
       { status: 500 },
     );
@@ -228,6 +242,9 @@ function TrialMatchingSection({
   const { language } = useI18n();
   const { supportWorkspace } = useTranslations();
   const t = supportWorkspace.trials;
+  const dashboardTrials = useTranslations().dashboard.trials;
+  const matchingButtons = dashboardTrials.matching.buttons;
+  const statusLabels = dashboardTrials.matching.statusLabels;
   const [assessmentLimit, setAssessmentLimit] = useState(5);
 
   const isRunning =
@@ -292,7 +309,7 @@ function TrialMatchingSection({
                     : "secondary"
               }
             >
-              {job.status}
+              {statusLabels[job.status]}
             </Badge>
           </div>
           {isRunning && <Progress value={50} className="mt-3" />}
@@ -344,22 +361,16 @@ function TrialMatchingSection({
             {isRunning ? (
               <>
                 <Loader2Icon className="mr-2 size-4 animate-spin" />
-                Matching in Progress
+                {matchingButtons.running}
               </>
             ) : (
               <>
                 <SparklesIcon className="mr-2 size-4" />
-                {job ? "Re-run Matching" : "Start Matching"}
+                {job ? matchingButtons.rerun : matchingButtons.start}
               </>
             )}
           </Button>
         </div>
-      )}
-
-      {!canManage && (
-        <p className="text-muted-foreground text-sm">
-          You need manage permission to run trial matching.
-        </p>
       )}
     </div>
   );
@@ -375,6 +386,10 @@ function TrialsList({
   const [countryFilter, setCountryFilter] = useState<string>("all");
   const [decisionFilter, setDecisionFilter] = useState<string>("all");
   const [phaseFilter, setPhaseFilter] = useState<string>("all");
+  const { dashboard, supportWorkspace } = useTranslations();
+  const filterBar = dashboard.trials.filterBar;
+  const emptyCopy = dashboard.trials.filters.empty;
+  const supportCopy = supportWorkspace.trials;
 
   const filteredTrials = useMemo(() => {
     return trials.filter((trial) => {
@@ -394,20 +409,20 @@ function TrialsList({
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Matched Trials</CardTitle>
+        <CardTitle>{supportCopy.cardTitle}</CardTitle>
       </CardHeader>
       <CardContent className="space-y-4">
         {/* Filters */}
         <div className="flex flex-wrap gap-4">
           {filters.countries.length > 0 && (
             <div className="space-y-2">
-              <Label htmlFor="country-filter">Country</Label>
+              <Label htmlFor="country-filter">{filterBar.country}</Label>
               <Select value={countryFilter} onValueChange={setCountryFilter}>
                 <SelectTrigger id="country-filter" className="w-48">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="all">All Countries</SelectItem>
+                  <SelectItem value="all">{filterBar.all}</SelectItem>
                   {filters.countries.map((country) => (
                     <SelectItem key={country} value={country}>
                       {country}
@@ -420,13 +435,13 @@ function TrialsList({
 
           {filters.decisions.length > 0 && (
             <div className="space-y-2">
-              <Label htmlFor="decision-filter">Decision</Label>
+              <Label htmlFor="decision-filter">{filterBar.decision}</Label>
               <Select value={decisionFilter} onValueChange={setDecisionFilter}>
                 <SelectTrigger id="decision-filter" className="w-48">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="all">All Decisions</SelectItem>
+                  <SelectItem value="all">{filterBar.all}</SelectItem>
                   {filters.decisions.map((decision) => (
                     <SelectItem key={decision} value={decision}>
                       {decision}
@@ -439,13 +454,13 @@ function TrialsList({
 
           {filters.phases.length > 0 && (
             <div className="space-y-2">
-              <Label htmlFor="phase-filter">Phase</Label>
+              <Label htmlFor="phase-filter">{filterBar.phase}</Label>
               <Select value={phaseFilter} onValueChange={setPhaseFilter}>
                 <SelectTrigger id="phase-filter" className="w-48">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="all">All Phases</SelectItem>
+                  <SelectItem value="all">{filterBar.all}</SelectItem>
                   {filters.phases.map((phase) => (
                     <SelectItem key={phase} value={phase}>
                       {phase}
@@ -460,9 +475,7 @@ function TrialsList({
         {/* Trial Cards */}
         <div className="space-y-3">
           {filteredTrials.length === 0 && (
-            <div className="text-center text-muted-foreground">
-              No trials match the selected filters.
-            </div>
+            <div className="text-center text-muted-foreground">{emptyCopy}</div>
           )}
           {filteredTrials.map((trial) => (
             <TrialCard key={trial.nctId} trial={trial} />

@@ -11,6 +11,9 @@ import type { LoaderFunctionArgs, MetaFunction } from "react-router";
 import { data, Link, useFetcher, useRevalidator } from "react-router";
 import { toast } from "sonner";
 import { useTranslations } from "~/lib/i18n/context";
+import { getMergedDictionary } from "~/lib/i18n/dictionaries";
+import { getMetaDictionary } from "~/lib/i18n/meta";
+import { resolveRequestLanguage } from "~/lib/i18n/server";
 
 function usePatientTranslations() {
   const translations = useTranslations().dashboard.patients;
@@ -41,7 +44,9 @@ type LoaderData = {
 
 const PATIENTS_ROUTE = "/dashboard/patients" as const;
 
-export const meta: MetaFunction = () => [{ title: "My Patients" }];
+export const meta: MetaFunction = ({ matches }) => [
+  { title: getMetaDictionary(matches).dashboard.patients.pageTitle },
+];
 
 export const handle = {
   breadcrumb: (t: (key: string) => string) => ({
@@ -55,7 +60,10 @@ export async function loader({ request }: LoaderFunctionArgs) {
 
   // Only caregivers can access this route
   if (!isCaregiverRole(user.role)) {
-    throw new Response("Not Found", { status: 404 });
+    const { language } = await resolveRequestLanguage(request);
+    throw new Response(getMergedDictionary(language).notFound.title, {
+      status: 404,
+    });
   }
 
   const patients = await getCaregiverPatients(user.id);
@@ -166,12 +174,17 @@ function PatientCard({
   useEffect(() => {
     if (fetcher.state !== "idle" || !fetcher.data) return;
     if (fetcher.data.success) {
-      toast.success("Invitation accepted successfully");
+      toast.success(t.toasts.invitationAccepted);
       revalidator.revalidate();
     } else if (fetcher.data.error) {
       toast.error(fetcher.data.error);
     }
-  }, [fetcher.data, fetcher.state, revalidator.revalidate]);
+  }, [
+    fetcher.data,
+    fetcher.state,
+    revalidator.revalidate,
+    t.toasts.invitationAccepted,
+  ]);
 
   return (
     <div className="rounded-xl border border-border/60 bg-muted/20 p-4">
@@ -193,7 +206,7 @@ function PatientCard({
           ) : null}
         </div>
         <Badge variant={statusVariant} className="capitalize">
-          {t.card.status[relationship.status] ?? relationship.status}
+          {t.card.status[relationship.status]}
         </Badge>
       </div>
 
@@ -205,7 +218,7 @@ function PatientCard({
             "{time}",
             formatRelative(
               relationship.invitedAt.toISOString(),
-              t.card.pending ?? "pending",
+              t.card.pending,
             ),
           )}
         </span>
@@ -215,7 +228,7 @@ function PatientCard({
               "{time}",
               formatRelative(
                 relationship.acceptedAt.toISOString(),
-                t.card.pending ?? "pending",
+                t.card.pending,
               ),
             )}
           </span>
@@ -230,7 +243,7 @@ function PatientCard({
               prefetch="intent"
             >
               <FolderOpenIcon className="mr-2 size-4" />
-              View Workspace
+              {t.card.actions.viewWorkspace}
             </Link>
           </Button>
           <Button variant="outline" size="sm" asChild>

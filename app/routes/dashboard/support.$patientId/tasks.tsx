@@ -3,6 +3,8 @@ import { data, useLoaderData, useParams } from "react-router";
 
 import { SupportTaskBoardView } from "~/components/support/task-board";
 import { isCaregiverRole } from "~/lib/constants/roles";
+import { getMergedDictionary } from "~/lib/i18n/dictionaries";
+import { resolveRequestLanguage } from "~/lib/i18n/server";
 import { logWorkspaceView } from "~/lib/services/audit-log.server";
 import { canManageSupportPatient } from "~/lib/services/support-patient-access.server";
 import {
@@ -28,7 +30,13 @@ type LoaderData = {
 export async function loader({ request, params }: LoaderFunctionArgs) {
   const patientId = params.patientId;
   if (!patientId) {
-    throw new Response("Patient ID is required", { status: 400 });
+    const { language } = await resolveRequestLanguage(request);
+    throw new Response(
+      getMergedDictionary(language).supportWorkspace.messages.errors[
+        "patient-id-required"
+      ],
+      { status: 400 },
+    );
   }
 
   const user = await requireSupportWorkspaceUser(request, patientId);
@@ -202,7 +210,7 @@ export async function action({ request, params }: ActionFunctionArgs) {
     if (formData.has("priority")) {
       const priorityValue = formData.get("priority");
       if (!isTaskPriority(priorityValue)) {
-        return data({ error: "Invalid priority." }, { status: 400 });
+        return data({ error: "invalid-priority" }, { status: 400 });
       }
       priority = priorityValue;
     }

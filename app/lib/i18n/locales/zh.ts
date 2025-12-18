@@ -5,6 +5,10 @@ export const zh: TranslationDictionaryOverride = {
   languageName: "简体中文",
   common: {
     home: "首页",
+    labels: {
+      patient: "患者",
+      you: "您",
+    },
     actions: {
       signIn: "登录",
       signUp: "注册",
@@ -91,6 +95,19 @@ export const zh: TranslationDictionaryOverride = {
       pleaseTryAgain: "请重试",
       noResultsFound: "未找到结果",
       invalidRequest: "请求无效",
+      unknown: "未知",
+      unauthorized: "未授权",
+      forbidden: "禁止访问",
+      internalServerError: "服务器内部错误",
+      methodNotAllowed: "方法不允许",
+      invalidJsonPayload: "JSON 负载无效",
+      invalidJsonBody: "JSON 请求体无效",
+      templateRequired: "需要提供模板",
+      patientIdRequired: "需要患者 ID。",
+      validationFailed: "验证失败",
+      invalidIntent: "意图无效",
+      invalidAction: "操作无效。",
+      invalidColorScheme: "配色方案无效",
     },
     shortcuts: {
       heading: "键盘快捷键",
@@ -210,6 +227,11 @@ export const zh: TranslationDictionaryOverride = {
     },
   },
   landing: {
+    meta: {
+      titleTemplate: "{app} | 患者赋能",
+      description:
+        "{app} 帮助患者与支持团队整理医疗记录、追踪生物标志物，并借助富有同理心的 AI 引导探索临床试验。",
+    },
     hero: {
       badge: "研究与临床试验向导",
       title: "自信从容，掌控您的健康旅程",
@@ -419,6 +441,7 @@ export const zh: TranslationDictionaryOverride = {
       placeholder: "请输入您的电子邮箱",
       button: "发送重置链接",
       buttonLoading: "正在发送...",
+      successToast: "重置密码链接已发送至您的邮箱！",
     },
     resetPassword: {
       title: "设置新密码",
@@ -426,15 +449,32 @@ export const zh: TranslationDictionaryOverride = {
       emailLabel: "邮箱地址",
       button: "重置密码",
       buttonLoading: "正在重置...",
+      successToast: "密码重置成功！请重新登录。",
+    },
+    betterError: {
+      metaTitle: "认证错误",
+      title: "认证错误",
+      descriptionFallback:
+        "处理您的请求时遇到问题。请重试；若问题仍然存在，请联系应用所有者。",
+      actions: {
+        signIn: "前往登录",
+        goHome: "带我回首页",
+      },
+      errorCodeTemplate: "错误代码：{code}",
     },
     completeProfile: {
       titleTemplate: "欢迎您，{name}！请完善您的个人资料。",
+      title: "欢迎！让我们设置您的资料。",
       description:
         "完善信息有助于我们为您提供更精准的服务，并链接到合适的资源。",
       roleLegend: "您的主要角色是什么？",
       roleHelper: "这有助于我们理解您将如何使用 Polaris。您之后可以随时更改。",
       button: "完成个人资料",
       buttonLoading: "正在保存...",
+      errors: {
+        agreementRequired: "您必须同意条款与条件。",
+        saveFailed: "暂时无法保存您的角色。请重试。",
+      },
     },
     errors: {
       invalidFormData: "表单数据无效。",
@@ -483,6 +523,7 @@ export const zh: TranslationDictionaryOverride = {
     error: "错误",
     generic: "发生错误",
     operationFailed: "操作失败",
+    serverConfiguration: "服务器配置错误。请重试。",
   },
   validation: {
     password: {
@@ -502,8 +543,19 @@ export const zh: TranslationDictionaryOverride = {
   todos: {
     title: "任务",
     addTask: "添加任务",
+    viewAllTasks: "查看所有任务",
     createTaskTitle: "创建新任务",
     createTaskDescription: "添加具有详细信息、优先级和截止日期的新任务。",
+    assignedPatientRequired: "您需要先分配患者才能创建任务。",
+    summary: {
+      caughtUp: "已全部处理完。",
+      pendingTemplate: "未完成任务：{pending}",
+      pendingOverdueTemplate: "未完成：{pending} · 逾期：{overdue}",
+    },
+    emptyState: {
+      title: "暂无任务",
+      description: "添加一个任务以开始追踪您的护理计划。",
+    },
     noTasksFound: "未找到任务",
     noTasksFoundDetail: "尝试调整筛选条件或创建新任务。",
     filters: {
@@ -541,6 +593,17 @@ export const zh: TranslationDictionaryOverride = {
     item: {
       overdueBy: "逾期",
       due: "到期",
+      overdueByTemplate: "逾期 {distance}",
+      dueToday: "今日到期",
+      dueTemplate: "到期 {distance}",
+    },
+    errors: {
+      patientRequired: "需要选择患者。",
+      todoNotFound: "未找到任务。",
+      accessDenied: "访问被拒绝。",
+    },
+    apiErrors: {
+      todoIdRequired: "需要任务 ID。",
     },
   },
   userNav: {
@@ -567,6 +630,21 @@ export const zh: TranslationDictionaryOverride = {
       avatarAlt: "用户头像",
     },
     patients: {
+      pageTitle: "患者",
+      activeRecordsTemplate: {
+        singular: "1 条活跃记录。",
+        pluralTemplate: "{count} 条活跃记录。",
+      },
+      toasts: {
+        deleted: "患者已移除。",
+        deleteFailed: "无法删除患者。",
+      },
+      detail: {
+        joinedTemplate: "加入于 {relative}",
+        lastUpdatedTemplate: "最后更新 {relative}",
+        supportTeamDescription: "管理照护者访问与邀请。",
+        supportTeamEmpty: "暂无支持成员。",
+      },
       create: {
         title: "新患者",
         description: "创建新的患者记录",
@@ -589,6 +667,27 @@ export const zh: TranslationDictionaryOverride = {
         description: "更新患者信息",
         save: "保存更改",
         saving: "正在保存...",
+      },
+      support: {
+        table: {
+          headers: {
+            supportMember: "支持成员",
+            relationship: "关系",
+            permissions: "权限",
+            status: "状态",
+            invited: "邀请",
+            actions: "操作",
+          },
+          fallbackSupportMember: "支持成员",
+        },
+        removeDialog: {
+          title: "移除支持成员？",
+          description: "他们将立即失去对此患者的访问权限。",
+        },
+        toasts: {
+          removed: "支持成员已移除。",
+          removeFailed: "无法移除成员。",
+        },
       },
     },
     dashboard: {
@@ -692,6 +791,64 @@ export const zh: TranslationDictionaryOverride = {
         exportRequested: "导出请求已提交",
         exportRequestFailed: "无法请求导出",
       },
+      apiErrors: {
+        forbidden: "禁止访问",
+        missingIntent: "缺少意图。",
+        campaignReferenceMissing: "缺少活动引用。",
+        statusRequired: "需要状态。",
+        patientReferenceMissing: "缺少患者引用。",
+        unsupportedIntent: "不支持的管理端 Marketplace 意图。",
+        internalServerError: "服务器内部错误。",
+      },
+    },
+    auditLog: {
+      metaTitle: "审计日志",
+      breadcrumb: "审计日志",
+      title: "审计日志",
+      description: "用于合规与安全监控的完整审计追踪",
+      stats: {
+        totalEntries: "总条目",
+        last24Hours: "过去 24 小时",
+        uniqueActors: "唯一操作方",
+        uniquePatients: "唯一患者",
+      },
+      export: {
+        title: "导出",
+        fields: {
+          format: "格式",
+          actor: "操作方",
+          action: "动作",
+          resourceType: "资源类型",
+          startDate: "开始日期",
+          endDate: "结束日期",
+        },
+        formats: {
+          csv: "CSV",
+          json: "JSON",
+        },
+        download: "下载导出文件",
+      },
+      common: {
+        allActors: "所有操作方",
+        allActions: "所有动作",
+        allResourceTypes: "所有类型",
+      },
+      filters: {
+        title: "筛选",
+        actor: "操作方",
+        action: "动作",
+        resourceType: "资源类型",
+        patientId: "患者 ID",
+        patientIdPlaceholder: "输入患者 ID",
+      },
+      entries: {
+        titleTemplate: "审计条目（共 {total} 条）",
+        empty: "没有与筛选条件匹配的审计条目。",
+        actorSystem: "系统",
+        patientTemplate: "患者：{name}（{email}）",
+        resourceTemplate: "资源：{resourceId}",
+      },
+      relativeFallback: "最近",
     },
   },
   supportWorkspace: {
@@ -919,6 +1076,19 @@ export const zh: TranslationDictionaryOverride = {
       cardTitle: "NCCN 指南分析",
       cardDescription: "查看基于 NCCN 临床实践指南的分析结果。",
       noReport: "暂无完整报告数据。",
+      toasts: {
+        analysisStarted: "已开始指南分析。",
+      },
+      emptyState: {
+        noGuidelineSelected: "尚未选择指南。",
+        selectGuidelineButton: "选择指南",
+        noAnalysisYet: "该指南暂无分析结果。",
+        runAnalysisButton: "运行分析",
+      },
+      selectorDialog: {
+        title: "选择指南",
+        description: "选择要运行分析的指南。",
+      },
     },
     timeline: {
       cardTitle: "患者健康时间线",
@@ -941,6 +1111,10 @@ export const zh: TranslationDictionaryOverride = {
       empty: "未找到该患者的生物标志物读数。",
       recentReadings: "近期读数",
       trends: "趋势",
+      trendsPanel: {
+        empty: "暂无生物标志物趋势。",
+        descriptionFallback: "暂无描述。",
+      },
       metrics: {
         trackedSingular: "已跟踪指标",
         trackedPlural: "已跟踪指标",
@@ -955,6 +1129,10 @@ export const zh: TranslationDictionaryOverride = {
           referenceRange: "参考范围",
           date: "日期",
           status: "状态",
+        },
+        status: {
+          outOfRange: "超出范围",
+          normal: "正常",
         },
         referenceRangeNa: "不适用",
       },
@@ -1099,6 +1277,11 @@ export const zh: TranslationDictionaryOverride = {
         referenceCopied: "参考号已复制",
         referenceCopyFailed: "无法复制参考号",
         clipboardUnavailable: "无法访问剪贴板",
+      },
+      consentStatus: {
+        pending: "待处理",
+        active: "有效",
+        revoked: "已撤回",
       },
       common: {
         na: "不适用",
@@ -1380,6 +1563,12 @@ export const zh: TranslationDictionaryOverride = {
       breadcrumb: "账单",
       pageTitle: "账单与积分",
       pageDescription: "管理积分并查看交易记录",
+      apiErrors: {
+        paymentNotConfigured: "未配置支付处理",
+        invalidJsonBody: "JSON 请求体无效",
+        invalidCreditsTemplate: "积分必须是大于等于 {minCredits} 的整数",
+        checkoutFailed: "创建结账失败",
+      },
       balance: {
         title: "积分余额",
         subtitle: "使用积分运行 AI 分析",
@@ -1509,12 +1698,14 @@ export const zh: TranslationDictionaryOverride = {
       },
     },
     greeting: "您好，{preferredName}！",
+    greetingFallback: "你好！",
     header: {
       assistant: {
         ready: "助手已就绪",
         inactive: "助手未激活",
         lastSessionTemplate: "上次会话 {timestamp}",
         promptsTemplate: "提问 {count}",
+        promptsThisWeekLabel: "本周提问",
         repliesTemplate: "回复 {count}",
       },
       careCircle: {
@@ -1682,6 +1873,7 @@ export const zh: TranslationDictionaryOverride = {
       title: "支持团队仪表盘",
       metaTitle: "支持团队仪表盘",
       breadcrumb: "概览",
+      nameFallback: "照护者",
       welcomeBack: "欢迎回来，{name}！",
       supportingPatient: "您正在支持 {count} 位患者。",
       supportingPatients: "您正在支持 {count} 位患者。",
@@ -1740,6 +1932,9 @@ export const zh: TranslationDictionaryOverride = {
           successTemplate: "{file} 上传成功。",
           unexpectedResponse: "服务器响应异常。",
           uploadFailed: "上传失败，请重试。",
+          onlyPatientsCanUploadDocuments: "仅患者可以上传文档。",
+          documentFileRequired: "需要上传文档文件。",
+          processingStarted: "文档已上传，处理已开始。",
           unreachable: "无法连接到服务器。",
           duplicate: {
             alreadyUploadedToast: "该文件已上传过。",
@@ -1757,6 +1952,7 @@ export const zh: TranslationDictionaryOverride = {
         document: "文档",
         documentDetail: "文档详情",
         uploaded: "已上传",
+        updatedTemplate: "更新于 {relative}",
         source: "来源",
         assistantQuickTake: "助手速览",
         notSummarized: "此文档尚未生成摘要。请重试摄入以生成叙述性视图。",
@@ -1782,10 +1978,32 @@ export const zh: TranslationDictionaryOverride = {
           addMarkdownBeforeSave: "保存前请添加 markdown 内容。",
           addMarkdownBeforeReview: "标记为已审核前请添加 markdown 内容。",
         },
+        actionMessages: {
+          missingDocumentReference: "缺少文档引用。",
+          retryQueued: "已排队重试。",
+          invalidPriority: "优先级无效。",
+          priorityUpdatedTemplate: "优先级已更新为 {priority}。",
+          noteRequired: "请填写备注。",
+          annotationAdded: "备注已添加。",
+          unsupportedAction: "不支持的操作。",
+          requestFailed: "请求失败，请重试。",
+          onlyPatientsCanManageDocuments: "仅患者可以管理文档。",
+          documentDetailsUpdated: "文档详情已更新。",
+          documentRemoved: "文档已移除。",
+          onlyPatientsCanEditDocuments: "仅患者可以编辑文档。",
+          markdownContentRequired: "需要提供 Markdown 内容。",
+          documentMarkdownUpdated: "文档 Markdown 已更新。",
+          onlyPatientsCanReprocessDocuments: "仅患者可以重新处理文档。",
+          documentReprocessingRequested: "已发起文档重新处理。",
+          documentNotFound: "未找到文档。",
+          documentDataUnavailable: "文档数据不可用。",
+          unsupportedExportFormat: "不支持的导出格式。",
+        },
         status: {
           saving: "保存中…",
           notReviewed: "未审核",
           reviewedByCareTeam: " · 已由护理团队审核",
+          reviewedTemplate: "已审核 {relative}{reviewer}",
         },
         processing: {
           completed: "已完成",
@@ -1959,6 +2177,14 @@ export const zh: TranslationDictionaryOverride = {
         missingSessionId: "缺少会话 ID",
         unsupportedAction: "不支持的操作",
       },
+      apiErrors: {
+        invalidRequestBody: "请求体无效",
+        missingMessages: "缺少消息",
+        missingSessionId: "缺少会话 ID",
+        sessionNotFoundOrArchived: "会话不存在或已归档",
+        emptyPrompt: "输入内容为空",
+        failedToProcessRequest: "无法处理聊天请求",
+      },
       breadcrumb: "助手",
       heroTitle: "AI 助手工作区",
       heroDescription:
@@ -2030,6 +2256,10 @@ export const zh: TranslationDictionaryOverride = {
       threadItem: {
         noMessages: "暂无消息",
       },
+      threadEmptyState: {
+        title: "开始对话",
+        description: "发送第一条消息开始。",
+      },
       input: {
         label: "输入您的消息",
         placeholder: "输入您的消息...（Cmd/Ctrl + Enter 发送）",
@@ -2041,10 +2271,24 @@ export const zh: TranslationDictionaryOverride = {
         sentLive: "消息发送成功",
         sendFailed: "发送消息失败",
       },
+      apiErrors: {
+        failedToGetThread: "无法获取对话。",
+        failedToGetMessages: "无法获取消息。",
+        failedToGetThreads: "无法获取对话列表。",
+        threadIdAndContentRequired: "需要对话 ID 和内容。",
+        threadIdRequired: "需要对话 ID。",
+        messageIdRequired: "需要消息 ID。",
+        invalidAction: "操作无效。",
+        failedToSendMessage: "发送消息失败。",
+        failedToMarkRead: "无法将消息标记为已读。",
+        failedToArchiveThread: "无法归档对话。",
+        failedToDeleteMessage: "无法删除消息。",
+      },
     },
     caregivers: {
       metaTitle: "我的支持团队",
       breadcrumb: "支持团队",
+      patientNameFallback: "患者",
       actions: {
         inviteErrorRole: "仅患者可邀请支持团队成员。",
         emailRequired: "电子邮箱为必填项。",
@@ -2067,6 +2311,12 @@ export const zh: TranslationDictionaryOverride = {
         newRequestToast: "收到访问管理请求",
         newRequestDesc: "请在下方查看并回应。",
       },
+      apiErrors: {
+        acceptRoleRequired: "仅支持团队成员可接受邀请。",
+        relationshipIdRequired: "需要关系 ID。",
+        acceptFailed: "接受邀请失败。",
+        revokeFailed: "撤销访问权限失败。",
+      },
       pageTitle: "我的支持团队",
       pageDescriptionTemplate:
         "{name}，邀请家人或朋友安全访问您的健康数据。您完全掌控谁能查看什么内容，并随时可以撤销权限。",
@@ -2079,6 +2329,10 @@ export const zh: TranslationDictionaryOverride = {
           relationshipLabel: "关系（可选）",
           relationshipPlaceholder: "母亲、配偶、朋友...",
           sendButton: "发送邀请",
+        },
+        validation: {
+          alreadyInvited: "此人已存在待处理邀请。",
+          alreadyMember: "此人已是您的支持团队成员。",
         },
       },
       empty: {
@@ -2097,6 +2351,22 @@ export const zh: TranslationDictionaryOverride = {
         title: "已撤销访问（{count}）",
         description: "以下成员的访问权限已被撤销。",
       },
+      activity: {
+        title: "支持团队活动",
+        emptyMessage: "您的支持团队尚未访问过您的工作区。",
+      },
+      manageRequests: {
+        title: "管理访问请求",
+        description: "照护者可从支持工作区请求管理级权限。请在下方批准或拒绝。",
+        caregiverNameFallback: "照护者",
+        emailPending: "邮箱待定",
+        requestedTemplate: "{time} 请求",
+        pendingReview: "待审核",
+        actions: {
+          grant: "授予管理权限",
+          deny: "拒绝请求",
+        },
+      },
       card: {
         access: {
           canEditTitle: "可编辑数据",
@@ -2111,6 +2381,66 @@ export const zh: TranslationDictionaryOverride = {
           invited: "邀请于 {time}",
           accepted: "接受于 {time}",
           revoked: "撤销于 {time}",
+        },
+        invitationExpiry: {
+          expiredTemplate: "邀请已于 {time} 过期",
+          expiresTemplate: "邀请将于 {time} 过期",
+        },
+        actions: {
+          resendInvitation: "重新发送邀请",
+          cancelInvitation: "取消邀请",
+        },
+        dialogs: {
+          cancelInvitation: {
+            title: "取消邀请？",
+            descriptionTemplate:
+              "确定要取消对 {name} 的邀请吗？他们将无法再接受此邀请。",
+            cancel: "保留邀请",
+            confirm: "确认取消邀请",
+          },
+          revokeAccess: {
+            title: "撤销访问权限？",
+            descriptionTemplate:
+              "确定要撤销 {name} 的访问权限吗？他们将立即失去对您健康信息的访问。",
+            cancel: "保留访问权限",
+            confirm: "确认撤销访问权限",
+          },
+        },
+        permissionsSheet: {
+          title: "权限",
+          viewDetailsAria: "查看权限详情",
+          descriptionTemplate: "访问级别：{level}",
+          whatTheyCanDo: "他们可以做什么",
+          levels: {
+            manage: "管理",
+            view: "仅查看",
+          },
+          items: {
+            viewDocuments: {
+              label: "查看文档",
+              description: "可查看已上传的文档",
+            },
+            uploadDocuments: {
+              label: "上传文档",
+              description: "可上传新文档",
+            },
+            readMessages: {
+              label: "阅读消息",
+              description: "可查看消息会话",
+            },
+            sendMessages: {
+              label: "发送消息",
+              description: "可向您及团队发送消息",
+            },
+            viewTasks: {
+              label: "查看任务",
+              description: "可查看待办清单与任务",
+            },
+            manageTasks: {
+              label: "管理任务",
+              description: "可添加、编辑或完成任务",
+            },
+          },
         },
         revokeButton: "撤销访问",
         sendingInvitation: "正在发送邀请...",
@@ -2159,8 +2489,12 @@ export const zh: TranslationDictionaryOverride = {
         actions: {
           message: "消息",
           acceptInvitation: "接受邀请",
+          viewWorkspace: "查看工作区",
         },
         pending: "待处理",
+      },
+      toasts: {
+        invitationAccepted: "邀请已接受",
       },
     },
     timeline: {
@@ -2414,6 +2748,7 @@ export const zh: TranslationDictionaryOverride = {
       },
       card: {
         selectAria: "选择 {title}",
+        nctPrefix: "NCT",
         score: "评分 {score}",
         recruiting: "正在招募",
         assessNow: "立即评估",
@@ -2622,6 +2957,11 @@ export const zh: TranslationDictionaryOverride = {
         queryTooShort: "Tell us what to research (at least 8 characters).",
         unknownAction: "Unknown action",
         roundSummaryFallback: "Unable to generate summary for this round.",
+      },
+      apiErrors: {
+        reportIdRequired: "需要报告 ID",
+        patientIdRequired: "需要患者 ID",
+        reportNotFound: "未找到报告",
       },
       credits: {
         title: "Credits Required",
@@ -3274,6 +3614,7 @@ export const zh: TranslationDictionaryOverride = {
       pageTitle: "数据贡献市场",
       pageDescriptionTemplate:
         "{name}，Polaris 让您能够按自己的意愿参与研究。您可以在此一站式审查活动、管理授权并追踪收益。",
+      nameFallback: "患者",
       summaryCards: {
         earnings: {
           title: "总收益",
@@ -3349,6 +3690,7 @@ export const zh: TranslationDictionaryOverride = {
           review: "审查",
         },
         rewardLabel: "奖励 {amount}",
+        descriptionFallback: "暂无描述。",
       },
       consent: {
         title: "授权管理面板",
@@ -3411,6 +3753,7 @@ export const zh: TranslationDictionaryOverride = {
           title: "支付批次",
           description:
             "支付通过 Polaris 支付队列进行流转。您可以在下方审查最近的批次。",
+          empty: "尚未记录任何付款批次。",
           caption: "为市场支付提交的最近批次",
           table: {
             batch: "批次号",
@@ -3427,6 +3770,21 @@ export const zh: TranslationDictionaryOverride = {
           copiedBadge: "已复制",
           copyLabel: "复制支付参考号 {reference}",
           copyError: "无法复制参考号，请重试。",
+        },
+      },
+      toasts: {
+        consent: {
+          grantedTitle: "已授予同意",
+          grantedDescription: "Polaris 将在下一次导出中包含你的匿名化数据。",
+          revokedTitle: "已撤销同意",
+          revokedDescription: "后续导出将立即停止。",
+          updateFailedTitle: "无法更新同意",
+        },
+        exports: {
+          queuedTitle: "导出已排队",
+          queuedDescriptionTemplate: "已将 {count} 条记录加入导出队列。",
+          queuedDescriptionFallback: "导出任务已排队。请在下方查看完成情况。",
+          failedTitle: "导出数据失败",
         },
       },
       tips: {
@@ -3592,6 +3950,10 @@ export const zh: TranslationDictionaryOverride = {
           hint: "此设置决定了 AI 生成内容和摘要所使用的语言。",
           save: "保存偏好",
           saving: "正在保存...",
+          toasts: {
+            invalidSelection: "请选择有效的语言。",
+            updated: "语言偏好已更新。",
+          },
         },
         connections: {
           title: "连接",
@@ -3614,6 +3976,12 @@ export const zh: TranslationDictionaryOverride = {
         notifications: {
           title: "通知",
           description: "选择 Polaris 提醒您护理更新的方式。",
+          toasts: {
+            channelsRequired: "请至少选择一个推送渠道。",
+            unsupportedAction: "不支持的操作。",
+            updateFailed: "更新通知偏好失败。",
+            updated: "通知偏好已更新。",
+          },
           form: {
             cardTitle: "提醒偏好",
             cardDescription: "设置提醒频率、推送渠道和时间。",
@@ -3644,6 +4012,20 @@ export const zh: TranslationDictionaryOverride = {
             disabled: "提醒功能当前已禁用。",
             recentTitle: "最近推送",
             recentEmpty: "暂无推送记录。",
+            table: {
+              headers: {
+                scheduled: "计划时间",
+                channel: "渠道",
+                status: "状态",
+                sent: "发送时间",
+              },
+              statuses: {
+                sent: "已发送",
+                failed: "失败",
+                pending: "待处理",
+              },
+              notAvailable: "—",
+            },
           },
           components: {
             stats: {

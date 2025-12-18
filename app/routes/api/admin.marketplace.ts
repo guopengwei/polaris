@@ -1,6 +1,7 @@
 import type { ActionFunctionArgs } from "react-router";
 import { data } from "react-router";
-
+import { getMergedDictionary } from "~/lib/i18n/dictionaries";
+import { resolveRequestLanguage } from "~/lib/i18n/server";
 import {
   type AdminCampaignStatus,
   AdminMarketplaceActionError,
@@ -33,9 +34,13 @@ type IntentResponse =
 
 export async function action({ request, context }: ActionFunctionArgs) {
   const { user } = await requireUser(request.headers);
+  const { language } = await resolveRequestLanguage(request);
+  const uiCopy = getMergedDictionary(language);
+  const errorsT = uiCopy.admin.dashboard.apiErrors;
+
   if (user.role !== "admin") {
     return data<IntentResponse>(
-      { intent: "unknown", status: "error", message: "Unauthorized." },
+      { intent: "unknown", status: "error", message: errorsT.forbidden },
       { status: 403 },
     );
   }
@@ -48,7 +53,7 @@ export async function action({ request, context }: ActionFunctionArgs) {
   const intentValue = formData.get("intent");
   if (typeof intentValue !== "string") {
     return data<IntentResponse>(
-      { intent: "unknown", status: "error", message: "Missing intent." },
+      { intent: "unknown", status: "error", message: errorsT.missingIntent },
       { status: 400 },
     );
   }
@@ -62,10 +67,10 @@ export async function action({ request, context }: ActionFunctionArgs) {
       const notes = formData.get("notes");
 
       if (typeof campaignId !== "string" || campaignId.length === 0) {
-        throw new AdminMarketplaceActionError("Campaign reference missing.");
+        throw new AdminMarketplaceActionError(errorsT.campaignReferenceMissing);
       }
       if (typeof status !== "string") {
-        throw new AdminMarketplaceActionError("Status is required.");
+        throw new AdminMarketplaceActionError(errorsT.statusRequired);
       }
 
       const normalizedStatus = status as AdminCampaignStatus;
@@ -93,10 +98,10 @@ export async function action({ request, context }: ActionFunctionArgs) {
       const campaignId = formData.get("campaignId");
       const patientId = formData.get("patientId");
       if (typeof campaignId !== "string" || campaignId.length === 0) {
-        throw new AdminMarketplaceActionError("Campaign reference missing.");
+        throw new AdminMarketplaceActionError(errorsT.campaignReferenceMissing);
       }
       if (typeof patientId !== "string" || patientId.length === 0) {
-        throw new AdminMarketplaceActionError("Patient reference missing.");
+        throw new AdminMarketplaceActionError(errorsT.patientReferenceMissing);
       }
 
       const includeDocuments = parseBoolean(formData.get("includeDocuments"));
@@ -131,7 +136,7 @@ export async function action({ request, context }: ActionFunctionArgs) {
     if (intent === "queue-payout") {
       const campaignId = formData.get("campaignId");
       if (typeof campaignId !== "string" || campaignId.length === 0) {
-        throw new AdminMarketplaceActionError("Campaign reference missing.");
+        throw new AdminMarketplaceActionError(errorsT.campaignReferenceMissing);
       }
       const processor = formData.get("processor");
       const queue = context.cloudflare?.env?.PAYMENT_QUEUE;
@@ -164,7 +169,7 @@ export async function action({ request, context }: ActionFunctionArgs) {
       {
         intent,
         status: "error",
-        message: "Unsupported admin marketplace intent.",
+        message: errorsT.unsupportedIntent,
       },
       { status: 400 },
     );
@@ -188,7 +193,7 @@ export async function action({ request, context }: ActionFunctionArgs) {
       {
         intent,
         status: "error",
-        message: "Internal server error.",
+        message: errorsT.internalServerError,
       },
       { status: 500 },
     );

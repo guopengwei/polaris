@@ -20,6 +20,7 @@ import { db } from "~/lib/database/db.server";
 import { patientCaregivers, patientProfiles } from "~/lib/database/schema";
 import { isLanguageCode } from "~/lib/i18n/config";
 import { useTranslations } from "~/lib/i18n/context";
+import { formatTranslation } from "~/lib/i18n/format";
 import { resolveRequestLanguage, serializeLanguage } from "~/lib/i18n/server";
 import { getAssistantSummary } from "~/lib/services/patient-dashboard.server";
 import { setPatientLanguage } from "~/lib/services/patient-language.server";
@@ -186,7 +187,10 @@ export default function DashboardLayout({ loaderData }: Route.ComponentProps) {
     typeof loaderData,
     { userRole: "patient" }
   >;
-  const preferredName = profile?.preferredName ?? user.name ?? "there";
+  const preferredName = profile?.preferredName ?? user.name;
+  const greeting = preferredName
+    ? formatTranslation(t.greeting, { preferredName })
+    : t.greetingFallback;
 
   return (
     <SidebarProvider
@@ -201,7 +205,7 @@ export default function DashboardLayout({ loaderData }: Route.ComponentProps) {
       <PatientSidebar profile={profile} />
       <SidebarInset>
         <PatientHeader
-          greeting={t.greeting.replace("{preferredName}", preferredName)}
+          greeting={greeting}
           assistantActive={assistant?.active ?? false}
           lastAssistantSession={assistant?.lastSessionAt}
           assistantPrompts={assistant?.promptsThisWeek ?? 0}

@@ -11,17 +11,13 @@ import { authClient } from "~/lib/auth/auth.client";
 import { serverAuth } from "~/lib/auth/auth.server";
 import { AppInfo } from "~/lib/config";
 import { useTranslations } from "~/lib/i18n/context";
-import { fallbackDictionary } from "~/lib/i18n/dictionaries";
+import { getMetaDictionary } from "~/lib/i18n/meta";
 import type { Route } from "./+types/sessions";
 
-export const meta: Route.MetaFunction = () => {
+export const meta: Route.MetaFunction = ({ matches }) => {
   const title =
-    fallbackDictionary.dashboard.settings.pages.sessions.title ?? "Sessions";
-  return [
-    {
-      title: `${title} - ${AppInfo.name}`,
-    },
-  ];
+    getMetaDictionary(matches).dashboard.settings.pages.sessions.title;
+  return [{ title: `${title} - ${AppInfo.name}` }];
 };
 
 export async function loader({ request }: Route.LoaderArgs) {
@@ -37,10 +33,7 @@ export async function clientAction(_: Route.ClientActionArgs) {
   if (error) {
     return {
       status: "error",
-      message:
-        error.message ??
-        fallbackDictionary.dashboard.settings.pages.sessions.toastError ??
-        "An unexpected error occurred.",
+      message: error.message,
     };
   }
 

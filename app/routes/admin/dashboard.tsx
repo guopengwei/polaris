@@ -52,14 +52,16 @@ import { useAuthAdmin } from "~/hooks/use-auth-user";
 import { ADMIN_CAMPAIGN_STATUSES } from "~/lib/constants/admin";
 import { useI18n, useTranslations } from "~/lib/i18n/context";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries";
+import { getMetaDictionary } from "~/lib/i18n/meta";
 import { resolveRequestLanguage } from "~/lib/i18n/server";
 import { getAdminMarketplaceDashboard } from "~/lib/services/admin-marketplace.server";
 import { requireUser } from "~/middlewares/auth-guard";
 import type { Route } from "./+types/dashboard";
 
-export const meta: Route.MetaFunction = ({ data }) => [
-  { title: data?.metaTitle ?? "Dashboard" },
-];
+export const meta: Route.MetaFunction = ({ data, matches }) => {
+  const fallbackTitle = getMetaDictionary(matches).admin.dashboard.metaTitle;
+  return [{ title: data?.metaTitle ?? fallbackTitle }];
+};
 
 export const handle = {
   breadcrumb: (t: (key: string) => string) => ({
@@ -76,7 +78,7 @@ export async function loader({ request }: Route.LoaderArgs) {
 
   const { language } = await resolveRequestLanguage(request);
   const dictionary = getMergedDictionary(language);
-  const metaTitle = dictionary.admin?.dashboard?.metaTitle ?? "Dashboard";
+  const metaTitle = dictionary.admin.dashboard.metaTitle;
 
   const dashboard = await getAdminMarketplaceDashboard();
   return data({ dashboard, metaTitle });
@@ -96,14 +98,14 @@ export default function AdminIndexRoute({
 }: Route.ComponentProps) {
   const { user } = useAuthAdmin();
   const { language } = useI18n();
-  const t = useTranslations().admin?.dashboard;
-  const metricsCopy = t?.metrics;
+  const t = useTranslations().admin.dashboard;
+  const metricsCopy = t.metrics;
   const numberLocale = language === "en" ? "en-US" : language;
   const revalidator = useRevalidator();
   const statusFetcher = useFetcher<IntentResponse>();
   const payoutFetcher = useFetcher<IntentResponse>();
   const exportFetcher = useFetcher<IntentResponse>();
-  const toastCopy = t?.toasts;
+  const toastCopy = t.toasts;
   const [pendingStatusCampaignId, setPendingStatusCampaignId] = useState<
     string | null
   >(null);
@@ -121,37 +123,28 @@ export default function AdminIndexRoute({
       setPendingStatusValue(null);
     },
     onSuccess: () => {
-      toast.success(toastCopy?.statusUpdated ?? "Campaign status updated");
+      toast.success(toastCopy.statusUpdated);
       revalidator.revalidate();
     },
-    onError: (message) =>
-      toast.error(
-        message ?? toastCopy?.statusUpdateFailed ?? "Unable to update status",
-      ),
+    onError: (message) => toast.error(message ?? toastCopy.statusUpdateFailed),
   });
 
   useFetcherResult(payoutFetcher, {
     onComplete: () => setPendingPayoutCampaignId(null),
     onSuccess: () => {
-      toast.success(toastCopy?.payoutQueued ?? "Payout batch queued");
+      toast.success(toastCopy.payoutQueued);
       revalidator.revalidate();
     },
-    onError: (message) =>
-      toast.error(
-        message ?? toastCopy?.payoutQueueFailed ?? "Unable to queue payout",
-      ),
+    onError: (message) => toast.error(message ?? toastCopy.payoutQueueFailed),
   });
 
   useFetcherResult(exportFetcher, {
     onComplete: () => setPendingExportKey(null),
     onSuccess: () => {
-      toast.success(toastCopy?.exportRequested ?? "Export request submitted");
+      toast.success(toastCopy.exportRequested);
       revalidator.revalidate();
     },
-    onError: (message) =>
-      toast.error(
-        message ?? toastCopy?.exportRequestFailed ?? "Unable to request export",
-      ),
+    onError: (message) => toast.error(message ?? toastCopy.exportRequestFailed),
   });
 
   const campaignStatusOptions = useMemo(
@@ -164,18 +157,13 @@ export default function AdminIndexRoute({
       })),
     [],
   );
-  const greeting = (t?.greetingTemplate ?? "👋 Hi, {name}").replace(
-    "{name}",
-    user.name,
-  );
-  const pageDescription =
-    t?.description ??
-    "Monitor marketplace operations, campaigns, exports, and payouts.";
-  const campaignCopy = t?.campaignManagement;
-  const recentConsentsCopy = t?.recentConsents;
-  const auditCopy = t?.audit;
-  const exportJobsCopy = t?.exportJobs;
-  const paymentCopy = t?.paymentBatches;
+  const greeting = t.greetingTemplate.replace("{name}", user.name);
+  const pageDescription = t.description;
+  const campaignCopy = t.campaignManagement;
+  const recentConsentsCopy = t.recentConsents;
+  const auditCopy = t.audit;
+  const exportJobsCopy = t.exportJobs;
+  const paymentCopy = t.paymentBatches;
 
   return (
     <div className="space-y-8">
@@ -187,40 +175,29 @@ export default function AdminIndexRoute({
       <section>
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
           <MetricCard
-            title={metricsCopy?.totalCampaigns?.title ?? "Total campaigns"}
-            helper={
-              metricsCopy?.totalCampaigns?.helper ??
-              "Tracked marketplace programs"
-            }
+            title={metricsCopy.totalCampaigns.title}
+            helper={metricsCopy.totalCampaigns.helper}
             icon={BarChartBigIcon}
             value={dashboard.metrics.totalCampaigns}
             locale={numberLocale}
           />
           <MetricCard
-            title={metricsCopy?.activeConsents?.title ?? "Active consents"}
-            helper={
-              metricsCopy?.activeConsents?.helper ??
-              "Patient approvals across campaigns"
-            }
+            title={metricsCopy.activeConsents.title}
+            helper={metricsCopy.activeConsents.helper}
             icon={UsersIcon}
             value={dashboard.metrics.totalConsents}
             locale={numberLocale}
           />
           <MetricCard
-            title={metricsCopy?.pendingExports?.title ?? "Pending exports"}
-            helper={
-              metricsCopy?.pendingExports?.helper ?? "Jobs queued or processing"
-            }
+            title={metricsCopy.pendingExports.title}
+            helper={metricsCopy.pendingExports.helper}
             icon={DownloadIcon}
             value={dashboard.metrics.pendingExports}
             locale={numberLocale}
           />
           <MetricCard
-            title={metricsCopy?.pendingPayouts?.title ?? "Pending payouts"}
-            helper={
-              metricsCopy?.pendingPayouts?.helper ??
-              "Ledger entries awaiting batches"
-            }
+            title={metricsCopy.pendingPayouts.title}
+            helper={metricsCopy.pendingPayouts.helper}
             icon={BadgeDollarSignIcon}
             value={dashboard.metrics.pendingPayouts}
             locale={numberLocale}
@@ -232,39 +209,22 @@ export default function AdminIndexRoute({
         <Card>
           <CardHeader className="flex flex-col gap-2 lg:flex-row lg:items-center lg:justify-between">
             <div>
-              <CardTitle>
-                {campaignCopy?.title ?? "Campaign management"}
-              </CardTitle>
-              <CardDescription>
-                {campaignCopy?.description ??
-                  "Review status, consent health, and trigger payouts per campaign."}
-              </CardDescription>
+              <CardTitle>{campaignCopy.title}</CardTitle>
+              <CardDescription>{campaignCopy.description}</CardDescription>
             </div>
           </CardHeader>
           <CardContent className="overflow-x-auto">
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>
-                    {campaignCopy?.headers?.campaign ?? "Campaign"}
-                  </TableHead>
-                  <TableHead>
-                    {campaignCopy?.headers?.reward ?? "Reward"}
-                  </TableHead>
-                  <TableHead>
-                    {campaignCopy?.headers?.consents ?? "Consents"}
-                  </TableHead>
-                  <TableHead>
-                    {campaignCopy?.headers?.pending ?? "Pending"}
-                  </TableHead>
-                  <TableHead>
-                    {campaignCopy?.headers?.lastExport ?? "Last export"}
-                  </TableHead>
-                  <TableHead>
-                    {campaignCopy?.headers?.status ?? "Status"}
-                  </TableHead>
+                  <TableHead>{campaignCopy.headers.campaign}</TableHead>
+                  <TableHead>{campaignCopy.headers.reward}</TableHead>
+                  <TableHead>{campaignCopy.headers.consents}</TableHead>
+                  <TableHead>{campaignCopy.headers.pending}</TableHead>
+                  <TableHead>{campaignCopy.headers.lastExport}</TableHead>
+                  <TableHead>{campaignCopy.headers.status}</TableHead>
                   <TableHead className="text-right">
-                    {campaignCopy?.headers?.actions ?? "Actions"}
+                    {campaignCopy.headers.actions}
                   </TableHead>
                 </TableRow>
               </TableHeader>
@@ -296,30 +256,29 @@ export default function AdminIndexRoute({
                         </div>
                         <div className="text-muted-foreground text-sm">
                           {campaign.rewardType ??
-                            campaignCopy?.rewardTypeFallback ??
-                            "gift card"}
+                            campaignCopy.rewardTypeFallback}
                         </div>
                       </TableCell>
                       <TableCell className="align-top">
                         <div className="font-semibold">
                           {campaign.activeConsents.toLocaleString(numberLocale)}{" "}
-                          {campaignCopy?.consentsActive ?? "active"}
+                          {campaignCopy.consentsActive}
                         </div>
                         <div className="text-muted-foreground text-sm">
                           {campaign.revokedConsents.toLocaleString(
                             numberLocale,
                           )}{" "}
-                          {campaignCopy?.consentsRevoked ?? "revoked"}
+                          {campaignCopy.consentsRevoked}
                         </div>
                       </TableCell>
                       <TableCell className="space-y-1 align-top">
                         <StatusPill
-                          label={campaignCopy?.pendingExportsLabel ?? "Exports"}
+                          label={campaignCopy.pendingExportsLabel}
                           value={pendingExports}
                           locale={numberLocale}
                         />
                         <StatusPill
-                          label={campaignCopy?.pendingRewardsLabel ?? "Rewards"}
+                          label={campaignCopy.pendingRewardsLabel}
                           value={pendingRewards}
                           locale={numberLocale}
                         />
@@ -327,7 +286,7 @@ export default function AdminIndexRoute({
                       <TableCell className="align-top text-sm">
                         {campaign.lastExportedAt
                           ? formatRelative(campaign.lastExportedAt)
-                          : (campaignCopy?.lastExportEmpty ?? "No exports")}
+                          : campaignCopy.lastExportEmpty}
                       </TableCell>
                       <TableCell className="align-top">
                         <Select
@@ -352,10 +311,7 @@ export default function AdminIndexRoute({
                           }}
                         >
                           <SelectTrigger
-                            aria-label={
-                              campaignCopy?.statusSelectLabel ??
-                              "Select campaign status"
-                            }
+                            aria-label={campaignCopy.statusSelectLabel}
                           >
                             <SelectValue />
                           </SelectTrigger>
@@ -388,10 +344,8 @@ export default function AdminIndexRoute({
                           }}
                         >
                           {payoutPending
-                            ? (campaignCopy?.queuePayouts?.pending ??
-                              "Queuing…")
-                            : (campaignCopy?.queuePayouts?.idle ??
-                              "Queue payouts")}
+                            ? campaignCopy.queuePayouts.pending
+                            : campaignCopy.queuePayouts.idle}
                         </Button>
                       </TableCell>
                     </TableRow>
@@ -406,40 +360,27 @@ export default function AdminIndexRoute({
       <section className="grid gap-6 lg:grid-cols-3">
         <Card className="lg:col-span-2">
           <CardHeader>
-            <CardTitle>
-              {recentConsentsCopy?.title ?? "Recent consents"}
-            </CardTitle>
-            <CardDescription>
-              {recentConsentsCopy?.description ??
-                "Review patient approvals and trigger manual exports."}
-            </CardDescription>
+            <CardTitle>{recentConsentsCopy.title}</CardTitle>
+            <CardDescription>{recentConsentsCopy.description}</CardDescription>
           </CardHeader>
           <CardContent className="overflow-x-auto">
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>
-                    {recentConsentsCopy?.headers?.patient ?? "Patient"}
-                  </TableHead>
-                  <TableHead>
-                    {recentConsentsCopy?.headers?.campaign ?? "Campaign"}
-                  </TableHead>
-                  <TableHead>
-                    {recentConsentsCopy?.headers?.status ?? "Status"}
-                  </TableHead>
-                  <TableHead>
-                    {recentConsentsCopy?.headers?.updated ?? "Updated"}
-                  </TableHead>
+                  <TableHead>{recentConsentsCopy.headers.patient}</TableHead>
+                  <TableHead>{recentConsentsCopy.headers.campaign}</TableHead>
+                  <TableHead>{recentConsentsCopy.headers.status}</TableHead>
+                  <TableHead>{recentConsentsCopy.headers.updated}</TableHead>
                   <TableHead className="text-right">
-                    {recentConsentsCopy?.headers?.export ?? "Export"}
+                    {recentConsentsCopy.headers.export}
                   </TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {dashboard.recentConsents.map((consent) => {
                   const statusLabel = consent.consentGiven
-                    ? (recentConsentsCopy?.statusActive ?? "Active")
-                    : (recentConsentsCopy?.statusRevoked ?? "Revoked");
+                    ? recentConsentsCopy.statusActive
+                    : recentConsentsCopy.statusRevoked;
                   const exportKey = `${consent.campaignId}:${consent.patientId}`;
                   const exportPending =
                     pendingExportKey === exportKey &&
@@ -449,13 +390,11 @@ export default function AdminIndexRoute({
                       <TableCell>
                         <div className="font-medium">
                           {consent.patientName ??
-                            recentConsentsCopy?.patientUnknown ??
-                            "Unknown"}
+                            recentConsentsCopy.patientUnknown}
                         </div>
                         <div className="text-muted-foreground text-sm">
                           {consent.patientEmail ??
-                            recentConsentsCopy?.emailUnknown ??
-                            "No email"}
+                            recentConsentsCopy.emailUnknown}
                         </div>
                       </TableCell>
                       <TableCell>
@@ -496,10 +435,8 @@ export default function AdminIndexRoute({
                           }}
                         >
                           {exportPending
-                            ? (recentConsentsCopy?.exportButtons?.pending ??
-                              "Requesting…")
-                            : (recentConsentsCopy?.exportButtons?.idle ??
-                              "Request export")}
+                            ? recentConsentsCopy.exportButtons.pending
+                            : recentConsentsCopy.exportButtons.idle}
                         </Button>
                       </TableCell>
                     </TableRow>
@@ -512,21 +449,19 @@ export default function AdminIndexRoute({
         <Card>
           <CardHeader className="flex flex-row items-start justify-between">
             <div>
-              <CardTitle>{auditCopy?.title ?? "Audit activity"}</CardTitle>
-              <CardDescription>
-                {auditCopy?.description ?? "Latest recorded marketplace events"}
-              </CardDescription>
+              <CardTitle>{auditCopy.title}</CardTitle>
+              <CardDescription>{auditCopy.description}</CardDescription>
             </div>
             <Badge variant="outline" className="flex items-center gap-1">
               <ActivityIcon className="size-3" />
-              {auditCopy?.realtime ?? "Real-time"}
+              {auditCopy.realtime}
             </Badge>
           </CardHeader>
           <CardContent>
             <ul className="space-y-4">
               {dashboard.auditEntries.length === 0 && (
                 <li className="text-muted-foreground text-sm">
-                  {auditCopy?.empty ?? "No audit entries yet."}
+                  {auditCopy.empty}
                 </li>
               )}
               {dashboard.auditEntries.map((entry) => (
@@ -534,7 +469,7 @@ export default function AdminIndexRoute({
                   <p className="font-medium text-sm">{entry.description}</p>
                   <p className="text-muted-foreground text-xs">
                     {formatRelative(entry.createdAt)} ·{" "}
-                    {entry.actorName ?? auditCopy?.actorSystem ?? "System"}
+                    {entry.actorName ?? auditCopy.actorSystem}
                   </p>
                 </li>
               ))}
@@ -542,9 +477,7 @@ export default function AdminIndexRoute({
           </CardContent>
           <CardFooter>
             <Button asChild variant="link" className="p-0 text-sm">
-              <Link to="/admin/audit-log">
-                {auditCopy?.viewFullLog ?? "View full audit log"}
-              </Link>
+              <Link to="/admin/audit-log">{auditCopy.viewFullLog}</Link>
             </Button>
           </CardFooter>
         </Card>
@@ -553,16 +486,13 @@ export default function AdminIndexRoute({
       <section className="grid gap-6 lg:grid-cols-2">
         <Card>
           <CardHeader>
-            <CardTitle>{exportJobsCopy?.title ?? "Export jobs"}</CardTitle>
-            <CardDescription>
-              {exportJobsCopy?.description ??
-                "Queued and processing campaign exports"}
-            </CardDescription>
+            <CardTitle>{exportJobsCopy.title}</CardTitle>
+            <CardDescription>{exportJobsCopy.description}</CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
             {dashboard.exportJobs.length === 0 && (
               <p className="text-muted-foreground text-sm">
-                {exportJobsCopy?.empty ?? "No export jobs found."}
+                {exportJobsCopy.empty}
               </p>
             )}
             {dashboard.exportJobs.map((job) => (
@@ -571,14 +501,9 @@ export default function AdminIndexRoute({
                   <div>
                     <p className="font-medium">{job.campaignTitle}</p>
                     <p className="text-muted-foreground text-xs">
-                      {(
-                        exportJobsCopy?.requestedByTemplate ??
-                        "Requested by {name}"
-                      ).replace(
+                      {exportJobsCopy.requestedByTemplate.replace(
                         "{name}",
-                        job.requestedBy.name ??
-                          exportJobsCopy?.notAvailable ??
-                          "—",
+                        job.requestedBy.name ?? exportJobsCopy.notAvailable,
                       )}
                     </p>
                   </div>
@@ -588,15 +513,15 @@ export default function AdminIndexRoute({
                 </div>
                 <dl className="mt-3 grid grid-cols-2 gap-2 text-muted-foreground text-xs">
                   <div>
-                    <dt>{exportJobsCopy?.created ?? "Created"}</dt>
+                    <dt>{exportJobsCopy.created}</dt>
                     <dd>{formatRelative(job.createdAt)}</dd>
                   </div>
                   <div>
-                    <dt>{exportJobsCopy?.completed ?? "Completed"}</dt>
+                    <dt>{exportJobsCopy.completed}</dt>
                     <dd>
                       {job.completedAt
                         ? formatRelative(job.completedAt)
-                        : (exportJobsCopy?.notAvailable ?? "—")}
+                        : exportJobsCopy.notAvailable}
                     </dd>
                   </div>
                 </dl>
@@ -611,15 +536,13 @@ export default function AdminIndexRoute({
         </Card>
         <Card>
           <CardHeader>
-            <CardTitle>{paymentCopy?.title ?? "Payment batches"}</CardTitle>
-            <CardDescription>
-              {paymentCopy?.description ?? "Recent payout submissions"}
-            </CardDescription>
+            <CardTitle>{paymentCopy.title}</CardTitle>
+            <CardDescription>{paymentCopy.description}</CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
             {dashboard.paymentBatches.length === 0 && (
               <p className="text-muted-foreground text-sm">
-                {paymentCopy?.empty ?? "No payment batches have been created."}
+                {paymentCopy.empty}
               </p>
             )}
             {dashboard.paymentBatches.map((batch) => (
@@ -627,15 +550,17 @@ export default function AdminIndexRoute({
                 <div className="flex items-center justify-between">
                   <div>
                     <p className="font-medium">
-                      {(
-                        paymentCopy?.batchLabelTemplate ?? "Batch {id}"
-                      ).replace("{id}", batch.id.slice(0, 8))}
+                      {paymentCopy.batchLabelTemplate.replace(
+                        "{id}",
+                        batch.id.slice(0, 8),
+                      )}
                     </p>
                     <p className="text-muted-foreground text-xs">
                       {batch.processor} ·{" "}
-                      {(
-                        paymentCopy?.itemCountTemplate ?? "{count} items"
-                      ).replace("{count}", String(batch.itemCount))}
+                      {paymentCopy.itemCountTemplate.replace(
+                        "{count}",
+                        String(batch.itemCount),
+                      )}
                     </p>
                   </div>
                   <Badge
@@ -649,12 +574,12 @@ export default function AdminIndexRoute({
                 </div>
                 <dl className="mt-3 grid grid-cols-2 gap-2 text-muted-foreground text-xs">
                   <div>
-                    <dt>{paymentCopy?.submitted ?? "Submitted"}</dt>
+                    <dt>{paymentCopy.submitted}</dt>
                     <dd>{formatRelative(batch.submittedAt)}</dd>
                   </div>
                   <div>
-                    <dt>{paymentCopy?.notes ?? "Notes"}</dt>
-                    <dd>{batch.notes ?? paymentCopy?.noNotes ?? "—"}</dd>
+                    <dt>{paymentCopy.notes}</dt>
+                    <dd>{batch.notes ?? paymentCopy.noNotes}</dd>
                   </div>
                 </dl>
               </div>

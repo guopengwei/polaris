@@ -56,6 +56,11 @@ const deepSearchAr = {
     unknownAction: "Unknown action",
     roundSummaryFallback: "Unable to generate summary for this round.",
   },
+  apiErrors: {
+    reportIdRequired: "معرّف التقرير مطلوب",
+    patientIdRequired: "معرّف المريض مطلوب",
+    reportNotFound: "لم يتم العثور على التقرير",
+  },
   credits: {
     title: "Credits Required",
     description:
@@ -143,6 +148,10 @@ export const ar: TranslationDictionaryOverride = {
   languageName: "العربية",
   common: {
     home: "الرئيسية",
+    labels: {
+      patient: "المريض",
+      you: "أنت",
+    },
     actions: {
       signIn: "تسجيل الدخول",
       signUp: "إنشاء حساب",
@@ -229,6 +238,19 @@ export const ar: TranslationDictionaryOverride = {
       pleaseTryAgain: "يرجى المحاولة مرة أخرى",
       noResultsFound: "لم يتم العثور على نتائج",
       invalidRequest: "طلب غير صالح",
+      unknown: "غير معروف",
+      unauthorized: "غير مصرح",
+      forbidden: "ممنوع",
+      internalServerError: "خطأ داخلي في الخادم",
+      methodNotAllowed: "الطريقة غير مسموح بها",
+      invalidJsonPayload: "بيانات JSON غير صالحة",
+      invalidJsonBody: "محتوى JSON غير صالح",
+      templateRequired: "القالب مطلوب",
+      patientIdRequired: "معرّف المريض مطلوب.",
+      validationFailed: "فشل التحقق",
+      invalidIntent: "نية غير صالحة",
+      invalidAction: "إجراء غير صالح.",
+      invalidColorScheme: "نظام ألوان غير صالح",
     },
     shortcuts: {
       heading: "اختصارات لوحة المفاتيح",
@@ -300,6 +322,11 @@ export const ar: TranslationDictionaryOverride = {
     },
   },
   landing: {
+    meta: {
+      titleTemplate: "{app} | مدعوم بالمرضى",
+      description:
+        "{app} يساعد المرضى وفرق الدعم على تنظيم السجلات الطبية وتتبع المؤشرات الحيوية واستكشاف التجارب السريرية بإرشاد ذكاء اصطناعي متعاطف.",
+    },
     hero: {
       badge: "دليلك عبر الأبحاث والتجارب السريرية",
       title: "واجه رحلتك الصحية بكل ثقة",
@@ -520,6 +547,8 @@ export const ar: TranslationDictionaryOverride = {
       placeholder: "أدخل عنوان بريدك الإلكتروني",
       button: "إرسال رابط إعادة التعيين",
       buttonLoading: "جارٍ الإرسال...",
+      successToast:
+        "تم إرسال رابط إعادة تعيين كلمة المرور إلى بريدك الإلكتروني!",
     },
     resetPassword: {
       title: "تعيين كلمة مرور جديدة",
@@ -528,8 +557,22 @@ export const ar: TranslationDictionaryOverride = {
       emailLabel: "عنوان البريد الإلكتروني",
       button: "إعادة تعيين كلمة المرور",
       buttonLoading: "جارٍ إعادة التعيين...",
+      successToast:
+        "تمت إعادة تعيين كلمة المرور بنجاح! يرجى تسجيل الدخول مرة أخرى.",
+    },
+    betterError: {
+      metaTitle: "خطأ في المصادقة",
+      title: "خطأ في المصادقة",
+      descriptionFallback:
+        "واجهنا مشكلة أثناء معالجة طلبك. يرجى المحاولة مرة أخرى أو التواصل مع مالك التطبيق إذا استمرت المشكلة.",
+      actions: {
+        signIn: "الانتقال إلى تسجيل الدخول",
+        goHome: "أعدني إلى الصفحة الرئيسية",
+      },
+      errorCodeTemplate: "رمز الخطأ: {code}",
     },
     completeProfile: {
+      title: "مرحبًا! لنقم بإعداد ملفك الشخصي.",
       titleTemplate: "مرحبًا بك، {name}! لنكمل إعداد ملفك.",
       description:
         "بعض التفاصيل الإضافية ستساعدنا في تخصيص تجربتك وربطك بالموارد الأنسب لك.",
@@ -538,6 +581,10 @@ export const ar: TranslationDictionaryOverride = {
         "يساعدنا هذا في فهم كيفية استخدامك لـ Polaris. ويمكنك تغيير هذا لاحقًا.",
       button: "إكمال الملف الشخصي",
       buttonLoading: "جارٍ الحفظ...",
+      errors: {
+        agreementRequired: "يجب عليك الموافقة على الشروط والأحكام.",
+        saveFailed: "لم نتمكن من حفظ دورك بعد. يرجى المحاولة مرة أخرى.",
+      },
     },
     errors: {
       invalidFormData: "بيانات النموذج غير صالحة.",
@@ -588,6 +635,7 @@ export const ar: TranslationDictionaryOverride = {
     error: "خطأ",
     generic: "حدث خطأ",
     operationFailed: "فشلت العملية",
+    serverConfiguration: "خطأ في إعدادات الخادم. يرجى المحاولة مرة أخرى.",
   },
   validation: {
     password: {
@@ -606,10 +654,21 @@ export const ar: TranslationDictionaryOverride = {
   },
   todos: {
     title: "المهام",
+    viewAllTasks: "عرض جميع المهام",
     addTask: "إضافة مهمة",
     createTaskTitle: "إنشاء مهمة جديدة",
     createTaskDescription:
       "أضف مهمة جديدة مع التفاصيل والأولوية وتاريخ الاستحقاق.",
+    assignedPatientRequired: "تحتاج إلى مريض مُعيّن لإنشاء مهام.",
+    summary: {
+      caughtUp: "أنت على اطلاع بكل شيء.",
+      pendingTemplate: "المهام المفتوحة: {pending}",
+      pendingOverdueTemplate: "المفتوحة: {pending} · المتأخرة: {overdue}",
+    },
+    emptyState: {
+      title: "لا توجد مهام بعد",
+      description: "أضف مهمة لبدء تتبع خطة الرعاية الخاصة بك.",
+    },
     noTasksFound: "لم يتم العثور على مهام",
     noTasksFoundDetail: "حاول تعديل عوامل التصفية أو إنشاء مهمة جديدة.",
     filters: {
@@ -644,9 +703,20 @@ export const ar: TranslationDictionaryOverride = {
       addTask: "إضافة مهمة",
       addingTask: "جارٍ الإضافة...",
     },
+    errors: {
+      patientRequired: "المريض مطلوب.",
+      todoNotFound: "لم يتم العثور على المهمة.",
+      accessDenied: "تم رفض الوصول.",
+    },
+    apiErrors: {
+      todoIdRequired: "معرّف المهمة مطلوب.",
+    },
     item: {
       overdueBy: "متأخرة بـ",
+      overdueByTemplate: "متأخر بـ {distance}",
+      dueToday: "مستحق اليوم",
       due: "تستحق",
+      dueTemplate: "مستحق {distance}",
     },
   },
   userNav: {
@@ -695,6 +765,42 @@ export const ar: TranslationDictionaryOverride = {
         description: "تحديث معلومات المريض",
         save: "حفظ التغييرات",
         saving: "جارٍ الحفظ...",
+      },
+      pageTitle: "المرضى",
+      activeRecordsTemplate: {
+        singular: "سجل نشط واحد.",
+        pluralTemplate: "{count} سجلات نشطة.",
+      },
+      toasts: {
+        deleted: "تمت إزالة المريض.",
+        deleteFailed: "تعذر حذف المريض.",
+      },
+      detail: {
+        joinedTemplate: "انضم {relative}",
+        lastUpdatedTemplate: "آخر تحديث {relative}",
+        supportTeamDescription: "إدارة وصول ودعوات مقدمي الرعاية.",
+        supportTeamEmpty: "لا يوجد أعضاء دعم بعد.",
+      },
+      support: {
+        table: {
+          headers: {
+            supportMember: "عضو الدعم",
+            relationship: "العلاقة",
+            permissions: "الأذونات",
+            status: "الحالة",
+            invited: "تمت الدعوة",
+            actions: "إجراءات",
+          },
+          fallbackSupportMember: "عضو الدعم",
+        },
+        removeDialog: {
+          title: "إزالة عضو دعم؟",
+          description: "سيفقد الوصول إلى هذا المريض فورًا.",
+        },
+        toasts: {
+          removed: "تمت إزالة عضو الدعم.",
+          removeFailed: "تعذر إزالة العضو.",
+        },
       },
     },
     dashboard: {
@@ -798,6 +904,64 @@ export const ar: TranslationDictionaryOverride = {
         exportRequested: "تم إرسال طلب التصدير",
         exportRequestFailed: "تعذر طلب التصدير",
       },
+      apiErrors: {
+        forbidden: "ممنوع",
+        missingIntent: "النية مفقودة.",
+        campaignReferenceMissing: "مرجع الحملة مفقود.",
+        statusRequired: "الحالة مطلوبة.",
+        patientReferenceMissing: "مرجع المريض مفقود.",
+        unsupportedIntent: "نية سوق المسؤول غير مدعومة.",
+        internalServerError: "خطأ داخلي في الخادم.",
+      },
+    },
+    auditLog: {
+      metaTitle: "سجل التدقيق",
+      breadcrumb: "سجل التدقيق",
+      title: "سجل التدقيق",
+      description: "سجل تدقيق شامل لمراقبة الامتثال والأمان",
+      stats: {
+        totalEntries: "إجمالي الإدخالات",
+        uniqueActors: "جهات فاعلة فريدة",
+        uniquePatients: "مرضى فريدون",
+        last24Hours: "آخر 24 ساعة",
+      },
+      export: {
+        title: "تصدير",
+        fields: {
+          format: "التنسيق",
+          actor: "الفاعل",
+          action: "الإجراء",
+          resourceType: "نوع المورد",
+          startDate: "تاريخ البدء",
+          endDate: "تاريخ الانتهاء",
+        },
+        formats: {
+          csv: "CSV",
+          json: "JSON",
+        },
+        download: "تنزيل التصدير",
+      },
+      common: {
+        allActors: "كل الجهات الفاعلة",
+        allActions: "كل الإجراءات",
+        allResourceTypes: "كل الأنواع",
+      },
+      filters: {
+        title: "عوامل التصفية",
+        actor: "الفاعل",
+        action: "الإجراء",
+        resourceType: "نوع المورد",
+        patientId: "معرّف المريض",
+        patientIdPlaceholder: "أدخل معرّف المريض",
+      },
+      entries: {
+        titleTemplate: "إدخالات التدقيق ({total} إجماليًا)",
+        empty: "لا توجد إدخالات تدقيق تطابق عوامل التصفية.",
+        actorSystem: "النظام",
+        patientTemplate: "المريض: {name} ({email})",
+        resourceTemplate: "المورد: {resourceId}",
+      },
+      relativeFallback: "مؤخرًا",
     },
   },
   supportWorkspace: {
@@ -1030,6 +1194,19 @@ export const ar: TranslationDictionaryOverride = {
       cardDescription:
         "اعرض تحليل الإرشادات اعتمادًا على إرشادات الممارسة السريرية NCCN.",
       noReport: "لا تتوفر بيانات تقرير شامل.",
+      toasts: {
+        analysisStarted: "بدأ تحليل الإرشادات.",
+      },
+      emptyState: {
+        noGuidelineSelected: "لم يتم اختيار إرشاد بعد.",
+        selectGuidelineButton: "اختر إرشادًا",
+        noAnalysisYet: "لا يوجد تحليل متاح بعد لهذا الإرشاد.",
+        runAnalysisButton: "تشغيل التحليل",
+      },
+      selectorDialog: {
+        title: "اختر إرشادًا",
+        description: "اختر إرشادًا لتشغيل التحليل.",
+      },
     },
     timeline: {
       cardTitle: "الخط الزمني الصحي للمريض",
@@ -1054,6 +1231,10 @@ export const ar: TranslationDictionaryOverride = {
       empty: "لم يتم العثور على قراءات للمؤشرات الحيوية لهذا المريض.",
       recentReadings: "القراءات الأخيرة",
       trends: "الاتجاهات",
+      trendsPanel: {
+        empty: "لا توجد اتجاهات للمؤشرات الحيوية بعد.",
+        descriptionFallback: "لا يوجد وصف متاح.",
+      },
       metrics: {
         trackedSingular: "مؤشر حيوي مُتتبّع",
         trackedPlural: "مؤشرات حيوية مُتتبّعة",
@@ -1068,6 +1249,10 @@ export const ar: TranslationDictionaryOverride = {
           referenceRange: "المدى المرجعي",
           date: "التاريخ",
           status: "الحالة",
+        },
+        status: {
+          outOfRange: "خارج النطاق",
+          normal: "طبيعي",
         },
         referenceRangeNa: "غير متاح",
       },
@@ -1176,6 +1361,11 @@ export const ar: TranslationDictionaryOverride = {
         },
         invitePending: "الدعوة قيد التنفيذ",
         independent: "مستقل",
+      },
+      consentStatus: {
+        pending: "قيد الانتظار",
+        active: "نشط",
+        revoked: "ملغى",
       },
       exports: {
         title: "سجل التصدير",
@@ -1496,12 +1686,14 @@ export const ar: TranslationDictionaryOverride = {
     inviteSupportTeam: "دعوة عضو فريق الدعم",
     getSecondOpinion: "رأي ثان",
     greeting: "مرحباً، {preferredName}!",
+    greetingFallback: "مرحبًا!",
     header: {
       assistant: {
         ready: "المساعد جاهز",
         inactive: "المساعد غير نشط",
         lastSessionTemplate: "آخر جلسة {timestamp}",
         promptsTemplate: "الأسئلة {count}",
+        promptsThisWeekLabel: "المحفزات هذا الأسبوع",
         repliesTemplate: "الردود {count}",
       },
       careCircle: {
@@ -1675,6 +1867,7 @@ export const ar: TranslationDictionaryOverride = {
       title: "لوحة فريق الدعم",
       metaTitle: "لوحة فريق الدعم",
       breadcrumb: "نظرة عامة",
+      nameFallback: "مقدم رعاية",
       welcomeBack: "أهلاً بك، {name}!",
       supportingPatient: "أنت سند لـ {count} مريض.",
       supportingPatients: "أنت سند لـ {count} مريض.",
@@ -1711,6 +1904,13 @@ export const ar: TranslationDictionaryOverride = {
       breadcrumb: "الفوترة",
       pageTitle: "الفوترة والأرصدة",
       pageDescription: "إدارة أرصدتك وعرض سجل المعاملات",
+      apiErrors: {
+        paymentNotConfigured: "لم يتم إعداد معالجة الدفع",
+        invalidJsonBody: "محتوى JSON غير صالح",
+        invalidCreditsTemplate:
+          "يجب أن تكون الأرصدة عددًا صحيحًا أكبر من أو يساوي {minCredits}",
+        checkoutFailed: "تعذر إنشاء صفحة الدفع",
+      },
       balance: {
         title: "رصيد الأرصدة",
         subtitle: "استخدم الأرصدة لتشغيل تحليلات مدعومة بالذكاء الاصطناعي",
@@ -1871,6 +2071,9 @@ export const ar: TranslationDictionaryOverride = {
           unexpectedResponse: "استجابة غير متوقعة من الخادم.",
           uploadFailed: "تعذر رفع الملف. يرجى المحاولة مرة أخرى.",
           unreachable: "لا يمكن الاتصال بالخادم حاليًا.",
+          documentFileRequired: "ملف المستند مطلوب.",
+          onlyPatientsCanUploadDocuments: "يمكن للمرضى فقط رفع المستندات.",
+          processingStarted: "تم رفع المستند. بدأت المعالجة.",
           duplicate: {
             alreadyUploadedToast: "تم رفع هذا الملف مسبقًا.",
             alreadyUploadedInline: "تم رفعه مسبقًا.",
@@ -1914,9 +2117,33 @@ export const ar: TranslationDictionaryOverride = {
           addMarkdownBeforeSave: "أضف محتوى Markdown قبل الحفظ.",
           addMarkdownBeforeReview: "أضف محتوى Markdown قبل تأكيد المراجعة.",
         },
+        updatedTemplate: "آخر تحديث {relative}",
+        actionMessages: {
+          missingDocumentReference: "مرجع المستند مفقود.",
+          retryQueued: "تمت إضافة إعادة المحاولة إلى قائمة الانتظار.",
+          invalidPriority: "أولوية غير صالحة.",
+          priorityUpdatedTemplate: "تم تحديث الأولوية إلى {priority}.",
+          noteRequired: "الملاحظة مطلوبة.",
+          annotationAdded: "تمت إضافة الملاحظة.",
+          unsupportedAction: "إجراء غير مدعوم.",
+          requestFailed: "فشل الطلب. يرجى المحاولة مرة أخرى.",
+          onlyPatientsCanManageDocuments: "يمكن للمرضى فقط إدارة المستندات.",
+          documentDetailsUpdated: "تم تحديث تفاصيل المستند.",
+          documentRemoved: "تمت إزالة المستند.",
+          onlyPatientsCanEditDocuments: "يمكن للمرضى فقط تعديل المستندات.",
+          markdownContentRequired: "محتوى Markdown مطلوب.",
+          documentMarkdownUpdated: "تم تحديث Markdown للمستند.",
+          onlyPatientsCanReprocessDocuments:
+            "يمكن للمرضى فقط إعادة معالجة المستندات.",
+          documentReprocessingRequested: "تم طلب إعادة معالجة المستند.",
+          documentNotFound: "لم يتم العثور على المستند.",
+          documentDataUnavailable: "بيانات المستند غير متاحة.",
+          unsupportedExportFormat: "تنسيق تصدير غير مدعوم.",
+        },
         status: {
           saving: "جارٍ الحفظ…",
           notReviewed: "غير مُراجع",
+          reviewedTemplate: "تمت المراجعة {relative}{reviewer}",
           reviewedByCareTeam: " · تمت مراجعته من الفريق الطبي",
         },
         processing: {
@@ -2096,6 +2323,14 @@ export const ar: TranslationDictionaryOverride = {
         missingSessionId: "معرف الجلسة مفقود",
         unsupportedAction: "إجراء غير مدعوم",
       },
+      apiErrors: {
+        invalidRequestBody: "محتوى الطلب غير صالح",
+        missingMessages: "الرسائل مفقودة",
+        missingSessionId: "معرّف الجلسة مفقود",
+        sessionNotFoundOrArchived: "لم يتم العثور على الجلسة أو تم أرشفتها",
+        emptyPrompt: "موجّه فارغ",
+        failedToProcessRequest: "تعذر معالجة طلب الدردشة",
+      },
       breadcrumb: "المساعد",
       heroTitle: "المساعد الطبي الذكي",
       heroDescription:
@@ -2169,6 +2404,10 @@ export const ar: TranslationDictionaryOverride = {
       threadItem: {
         noMessages: "محادثة جديدة",
       },
+      threadEmptyState: {
+        title: "ابدأ المحادثة",
+        description: "أرسل الرسالة الأولى للبدء.",
+      },
       input: {
         label: "نص الرسالة",
         placeholder: "اكتب هنا... (اضغط Cmd/Ctrl + Enter للإرسال)",
@@ -2180,10 +2419,24 @@ export const ar: TranslationDictionaryOverride = {
         sentLive: "وصلت رسالتك بنجاح",
         sendFailed: "لم نتمكن من إرسال الرسالة",
       },
+      apiErrors: {
+        failedToGetThread: "تعذر الحصول على سلسلة الرسائل.",
+        failedToGetMessages: "تعذر الحصول على الرسائل.",
+        failedToGetThreads: "تعذر الحصول على سلاسل الرسائل.",
+        threadIdAndContentRequired: "معرّف السلسلة والمحتوى مطلوبان.",
+        threadIdRequired: "معرّف السلسلة مطلوب.",
+        messageIdRequired: "معرّف الرسالة مطلوب.",
+        invalidAction: "إجراء غير صالح.",
+        failedToSendMessage: "تعذر إرسال الرسالة.",
+        failedToMarkRead: "تعذر وضع علامة مقروء.",
+        failedToArchiveThread: "تعذر أرشفة السلسلة.",
+        failedToDeleteMessage: "تعذر حذف الرسالة.",
+      },
     },
     caregivers: {
       metaTitle: "فريق الدعم",
       breadcrumb: "فريق الدعم",
+      patientNameFallback: "المريض",
       actions: {
         inviteErrorRole: "يمكن للمرضى فقط دعوة أعضاء فريق الدعم.",
         emailRequired: "البريد الإلكتروني مطلوب.",
@@ -2206,6 +2459,12 @@ export const ar: TranslationDictionaryOverride = {
         newRequestToast: "تم استلام طلب إدارة الوصول",
         newRequestDesc: "راجع واستجب أدناه.",
       },
+      apiErrors: {
+        acceptRoleRequired: "يمكن لأعضاء فريق الدعم فقط قبول الدعوات.",
+        relationshipIdRequired: "معرّف العلاقة مطلوب.",
+        acceptFailed: "تعذر قبول الدعوة.",
+        revokeFailed: "تعذر إلغاء الوصول.",
+      },
       pageTitle: "فريق الدعم",
       pageDescriptionTemplate:
         "{name}، هنا يمكنك بناء دائرة دعمك. ادعُ عائلتك وأصدقائك وشاركهم رحلتك الصحية بأمان، مع تحكم كامل فيمن يرى ماذا.",
@@ -2219,6 +2478,10 @@ export const ar: TranslationDictionaryOverride = {
           relationshipLabel: "صلة القرابة (اختياري)",
           relationshipPlaceholder: "الأم، الزوج، صديق مقرب…",
           sendButton: "إرسال الدعوة",
+        },
+        validation: {
+          alreadyInvited: "هذا الشخص لديه دعوة معلقة بالفعل.",
+          alreadyMember: "هذا الشخص بالفعل ضمن فريق الدعم الخاص بك.",
         },
       },
       empty: {
@@ -2237,6 +2500,23 @@ export const ar: TranslationDictionaryOverride = {
         title: "صلاحيات ملغاة ({count})",
         description: "أعضاء لم يعد لديهم إمكانية الوصول لبياناتك.",
       },
+      activity: {
+        title: "نشاط فريق الدعم",
+        emptyMessage: "لم يصل فريق الدعم الخاص بك إلى مساحة عملك بعد.",
+      },
+      manageRequests: {
+        title: "طلبات إدارة الوصول",
+        description:
+          "يمكن لمقدمي الرعاية طلب أذونات مستوى الإدارة من مساحة عمل الدعم. وافق أو ارفض هذه الطلبات أدناه.",
+        caregiverNameFallback: "مقدم رعاية",
+        emailPending: "البريد الإلكتروني قيد الانتظار",
+        pendingReview: "بانتظار المراجعة",
+        requestedTemplate: "تم الطلب {time}",
+        actions: {
+          grant: "منح صلاحية الإدارة",
+          deny: "رفض الطلب",
+        },
+      },
       card: {
         access: {
           canEditTitle: "صلاحية كاملة",
@@ -2251,6 +2531,66 @@ export const ar: TranslationDictionaryOverride = {
           invited: "أُرسلت الدعوة: {time}",
           accepted: "انضم: {time}",
           revoked: "أُلغي الوصول: {time}",
+        },
+        invitationExpiry: {
+          expiredTemplate: "انتهت صلاحية الدعوة {time}",
+          expiresTemplate: "ستنتهي صلاحية الدعوة {time}",
+        },
+        actions: {
+          resendInvitation: "إعادة إرسال الدعوة",
+          cancelInvitation: "إلغاء الدعوة",
+        },
+        dialogs: {
+          cancelInvitation: {
+            title: "إلغاء الدعوة؟",
+            descriptionTemplate:
+              "هل أنت متأكد أنك تريد إلغاء الدعوة لـ {name}? لن يتمكن من قبول هذه الدعوة بعد الآن.",
+            cancel: "الاحتفاظ بالدعوة",
+            confirm: "نعم، إلغاء الدعوة",
+          },
+          revokeAccess: {
+            title: "إلغاء الوصول؟",
+            descriptionTemplate:
+              "هل أنت متأكد أنك تريد إلغاء وصول {name}? سيفقد الوصول إلى معلوماتك الصحية فورًا.",
+            cancel: "الاحتفاظ بالوصول",
+            confirm: "نعم، إلغاء الوصول",
+          },
+        },
+        permissionsSheet: {
+          title: "الأذونات",
+          viewDetailsAria: "عرض تفاصيل الأذونات",
+          descriptionTemplate: "مستوى الوصول: {level}",
+          whatTheyCanDo: "ما يمكنه فعله",
+          levels: {
+            manage: "إدارة",
+            view: "عرض فقط",
+          },
+          items: {
+            viewDocuments: {
+              label: "عرض المستندات",
+              description: "يمكنه عرض المستندات المرفوعة",
+            },
+            uploadDocuments: {
+              label: "رفع المستندات",
+              description: "يمكنه رفع مستندات جديدة",
+            },
+            readMessages: {
+              label: "قراءة الرسائل",
+              description: "يمكنه عرض سلاسل الرسائل",
+            },
+            sendMessages: {
+              label: "إرسال الرسائل",
+              description: "يمكنه إرسال رسائل إليك وإلى فريقك",
+            },
+            viewTasks: {
+              label: "عرض المهام",
+              description: "يمكنه رؤية قائمة المهام والواجبات",
+            },
+            manageTasks: {
+              label: "إدارة المهام",
+              description: "يمكنه إنشاء المهام وتعديلها وإكمالها",
+            },
+          },
         },
         revokeButton: "إلغاء الوصول",
         sendingInvitation: "جارٍ الإرسال...",
@@ -2299,8 +2639,12 @@ export const ar: TranslationDictionaryOverride = {
         actions: {
           message: "تواصل",
           acceptInvitation: "قبول الانضمام",
+          viewWorkspace: "عرض مساحة العمل",
         },
         pending: "معلق",
+      },
+      toasts: {
+        invitationAccepted: "تم قبول الدعوة",
       },
     },
     timeline: {
@@ -2547,6 +2891,7 @@ export const ar: TranslationDictionaryOverride = {
         selectAria: "اختر {title}",
         score: "التوافق {score}",
         recruiting: "تقبل مرضى",
+        nctPrefix: "NCT",
         assessNow: "قيّم الآن",
         assessing: "جارٍ التقييم...",
         matchedCriteria: "معايير متطابقة",
@@ -3259,6 +3604,7 @@ export const ar: TranslationDictionaryOverride = {
       pageTitle: "برامج المساهمة بالبيانات",
       pageDescriptionTemplate:
         "{name}، يمكنك دعم الأبحاث الطبية من خلال مشاركة بياناتك بشروطك الخاصة. راجع الحملات، وافق على المشاركة، وتابع مكافآتك بكل شفافية.",
+      nameFallback: "المريض",
       empty: {
         title: "لا توجد حملات متاحة حاليًا",
         description:
@@ -3310,6 +3656,7 @@ export const ar: TranslationDictionaryOverride = {
         organizationFallback: "جهة بحثية مستقلة",
         badge: { consented: "مشترك", review: "مراجعة" },
         rewardLabel: "مكافأة {amount}",
+        descriptionFallback: "لا يوجد وصف متاح.",
       },
       consent: {
         title: "إدارة الموافقات",
@@ -3341,6 +3688,7 @@ export const ar: TranslationDictionaryOverride = {
         },
         batches: {
           title: "دفعات التحويل",
+          empty: "لا توجد دفعات دفع مسجلة بعد.",
           caption: "آخر التحويلات المالية المرسلة لك",
           table: {
             batch: "رقم الدفعة",
@@ -3349,6 +3697,23 @@ export const ar: TranslationDictionaryOverride = {
             submitted: "تاريخ الإرسال",
             status: "الحالة",
           },
+        },
+      },
+      toasts: {
+        consent: {
+          grantedTitle: "تم منح الموافقة",
+          grantedDescription:
+            "ستضم Polaris بياناتك المجهولة الهوية في التصدير القادم.",
+          revokedTitle: "تم سحب الموافقة",
+          revokedDescription: "ستتوقف عمليات التصدير المستقبلية فورًا.",
+          updateFailedTitle: "تعذّر تحديث الموافقة",
+        },
+        exports: {
+          queuedTitle: "تمت جدولة التصدير",
+          queuedDescriptionTemplate: "تمت جدولة {count} سجل(سجلات) للتصدير.",
+          queuedDescriptionFallback:
+            "تمت جدولة مهمة التصدير. راقب أدناه للاكتمال.",
+          failedTitle: "فشل تصدير البيانات",
         },
       },
       tips: {
@@ -3520,6 +3885,10 @@ export const ar: TranslationDictionaryOverride = {
           hint: "سيتم إنشاء جميع التقارير الجديدة باللغة المختارة.",
           save: "حفظ التغييرات",
           saving: "جارٍ الحفظ...",
+          toasts: {
+            invalidSelection: "اختيار اللغة غير صالح.",
+            updated: "تم تحديث تفضيل اللغة.",
+          },
         },
         connections: {
           title: "الحسابات المرتبطة",
@@ -3542,6 +3911,12 @@ export const ar: TranslationDictionaryOverride = {
         notifications: {
           title: "التنبيهات",
           description: "تحكم في كيفية ووقت استلامك للتحديثات الهامة حول صحتك.",
+          toasts: {
+            unsupportedAction: "إجراء غير مدعوم",
+            channelsRequired: "اختر قناة تسليم واحدة على الأقل.",
+            updateFailed: "تعذر تحديث تفضيلات التذكير.",
+            updated: "تم تحديث تفضيلات التذكير.",
+          },
           form: {
             cardTitle: "جدولة التذكيرات",
             cardDescription: "حدد التوقيت المناسب لك لاستلام ملخصاتنا.",
@@ -3573,6 +3948,20 @@ export const ar: TranslationDictionaryOverride = {
             disabled: "التذكيرات متوقفة حاليًا.",
             recentTitle: "السجل الأخير",
             recentEmpty: "لم نرسل أي تذكيرات بعد.",
+            table: {
+              headers: {
+                scheduled: "المجدول",
+                channel: "القناة",
+                status: "الحالة",
+                sent: "تم الإرسال",
+              },
+              statuses: {
+                sent: "تم الإرسال",
+                failed: "فشل",
+                pending: "قيد الانتظار",
+              },
+              notAvailable: "—",
+            },
           },
         },
         email: {

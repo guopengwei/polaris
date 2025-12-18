@@ -18,6 +18,7 @@ import { Badge } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
 import { AppInfo } from "~/lib/config";
 import { useI18n, useTranslations } from "~/lib/i18n/context";
+import { getMetaDictionary } from "~/lib/i18n/meta";
 import {
   FadeIn,
   MotionListItem,
@@ -54,15 +55,15 @@ const CAREGIVER_FEATURES: Array<{
 const TESTIMONIALS: TestimonialKey[] = ["sarah", "david", "jennifer"];
 const HOW_IT_WORKS_STEPS: HowItWorksKey[] = ["create", "connect", "manage"];
 
-export const meta: Route.MetaFunction = () => {
+export const meta: Route.MetaFunction = ({ matches }) => {
+  const metaT = getMetaDictionary(matches).landing.meta;
   return [
     {
-      title: `${AppInfo.name} · Navigate Your Treatment Journey with AI & Support`,
+      title: metaT.titleTemplate.replace("{app}", AppInfo.name),
     },
     {
       name: "description",
-      content:
-        "Advanced AI continuously analyzes the latest research and matches you with clinical trials. Combined with your support team, Polaris helps you find better treatment options and navigate your health journey with confidence.",
+      content: metaT.description.replace("{app}", AppInfo.name),
     },
   ];
 };

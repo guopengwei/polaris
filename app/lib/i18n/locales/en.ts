@@ -4,6 +4,10 @@ export const en = {
   languageName: "English",
   common: {
     home: "Home",
+    labels: {
+      patient: "Patient",
+      you: "You",
+    },
     actions: {
       signIn: "Sign In",
       signUp: "Sign Up",
@@ -101,6 +105,19 @@ export const en = {
       noResultsFound: "No results found",
       invalidRequest: "Invalid request",
       failedToLoadImage: "Failed to load image",
+      unknown: "Unknown",
+      unauthorized: "Unauthorized",
+      forbidden: "Forbidden",
+      internalServerError: "Internal server error",
+      methodNotAllowed: "Method not allowed",
+      invalidJsonPayload: "Invalid JSON payload",
+      invalidJsonBody: "Invalid JSON body",
+      templateRequired: "Template is required",
+      patientIdRequired: "Patient ID is required.",
+      validationFailed: "Validation failed",
+      invalidIntent: "Invalid intent",
+      invalidAction: "Invalid action.",
+      invalidColorScheme: "Invalid color scheme",
     },
     shortcuts: {
       heading: "Keyboard Shortcuts",
@@ -256,6 +273,11 @@ export const en = {
     },
   },
   landing: {
+    meta: {
+      titleTemplate: "{app} | Patient Powered",
+      description:
+        "{app} helps patients and support teams organize medical records, track biomarkers, and explore clinical trials with compassionate AI guidance.",
+    },
     hero: {
       badge: "Guidance Through Research & Clinical Trials",
       title: "Navigate Your Health Journey with Confidence",
@@ -475,6 +497,7 @@ export const en = {
       placeholder: "Enter your email address",
       button: "Send Reset Link",
       buttonLoading: "Sending...",
+      successToast: "Password reset link sent to your email!",
     },
     resetPassword: {
       title: "Set a New Password",
@@ -483,9 +506,22 @@ export const en = {
       emailLabel: "Email address",
       button: "Reset Password",
       buttonLoading: "Resetting...",
+      successToast: "Password reset successfully! Please sign in again.",
+    },
+    betterError: {
+      metaTitle: "Authentication Error",
+      title: "Authentication Error",
+      descriptionFallback:
+        "We encountered an issue while processing your request. Please try again or contact the application owner if the problem persists.",
+      actions: {
+        signIn: "Go to sign in",
+        goHome: "Take me home",
+      },
+      errorCodeTemplate: "Error code: {code}",
     },
     completeProfile: {
       titleTemplate: "Welcome, {name}! Let's set up your profile.",
+      title: "Welcome! Let's set up your profile.",
       description:
         "A few more details will help us tailor your experience and connect you with the right resources.",
       roleLegend: "What is your primary role?",
@@ -493,6 +529,10 @@ export const en = {
         "This helps us understand how you'll be using Polaris. You can always change this later.",
       button: "Complete Profile",
       buttonLoading: "Saving...",
+      errors: {
+        agreementRequired: "You must agree to the terms and conditions.",
+        saveFailed: "We couldn't save your role just yet. Please try again.",
+      },
     },
     errors: {
       invalidFormData: "Invalid form data.",
@@ -546,6 +586,7 @@ export const en = {
     error: "Error",
     generic: "An error occurred",
     operationFailed: "Operation failed",
+    serverConfiguration: "Server configuration error. Please try again.",
     boundary: {
       title: "Oops! Something went wrong",
       notFoundTitle: "Page not found.",
@@ -571,9 +612,20 @@ export const en = {
   todos: {
     title: "Tasks",
     addTask: "Add Task",
+    viewAllTasks: "View all tasks",
     createTaskTitle: "Create New Task",
     createTaskDescription:
       "Add a new task with details, priority, and due date.",
+    assignedPatientRequired: "You need an assigned patient to create tasks.",
+    summary: {
+      caughtUp: "You're all caught up.",
+      pendingTemplate: "Open tasks: {pending}",
+      pendingOverdueTemplate: "Open: {pending} · Overdue: {overdue}",
+    },
+    emptyState: {
+      title: "No tasks yet",
+      description: "Add a task to start tracking your care plan.",
+    },
     noTasksFound: "No tasks found",
     noTasksFoundDetail: "Try adjusting your filters or create a new task.",
     filters: {
@@ -613,6 +665,17 @@ export const en = {
     item: {
       overdueBy: "Overdue by",
       due: "Due",
+      overdueByTemplate: "Overdue by {distance}",
+      dueToday: "Due today",
+      dueTemplate: "Due {distance}",
+    },
+    errors: {
+      patientRequired: "Patient is required.",
+      todoNotFound: "Todo not found.",
+      accessDenied: "Access denied.",
+    },
+    apiErrors: {
+      todoIdRequired: "Todo ID is required.",
     },
   },
   userNav: {
@@ -639,6 +702,21 @@ export const en = {
       avatarAlt: "User avatar",
     },
     patients: {
+      pageTitle: "Patients",
+      activeRecordsTemplate: {
+        singular: "1 active record.",
+        pluralTemplate: "{count} active records.",
+      },
+      toasts: {
+        deleted: "Patient removed.",
+        deleteFailed: "Unable to delete patient.",
+      },
+      detail: {
+        joinedTemplate: "Joined {relative}",
+        lastUpdatedTemplate: "Last updated {relative}",
+        supportTeamDescription: "Manage caregiver access and invitations.",
+        supportTeamEmpty: "No support members yet.",
+      },
       create: {
         title: "New patient",
         description: "Create a new patient record",
@@ -709,6 +787,25 @@ export const en = {
         },
       },
       support: {
+        table: {
+          headers: {
+            supportMember: "Support member",
+            relationship: "Relationship",
+            permissions: "Permissions",
+            status: "Status",
+            invited: "Invited",
+            actions: "Actions",
+          },
+          fallbackSupportMember: "Support member",
+        },
+        removeDialog: {
+          title: "Remove support member?",
+          description: "They will immediately lose access to this patient.",
+        },
+        toasts: {
+          removed: "Support member removed.",
+          removeFailed: "Unable to remove member.",
+        },
         add: {
           trigger: "Add support member",
           title: "Invite support team member",
@@ -920,6 +1017,65 @@ export const en = {
         exportRequested: "Export request submitted",
         exportRequestFailed: "Unable to request export",
       },
+      apiErrors: {
+        forbidden: "Forbidden",
+        missingIntent: "Missing intent.",
+        campaignReferenceMissing: "Campaign reference missing.",
+        statusRequired: "Status is required.",
+        patientReferenceMissing: "Patient reference missing.",
+        unsupportedIntent: "Unsupported admin marketplace intent.",
+        internalServerError: "Internal server error.",
+      },
+    },
+    auditLog: {
+      metaTitle: "Audit Log",
+      breadcrumb: "Audit Log",
+      title: "Audit Log",
+      description:
+        "Comprehensive audit trail for compliance and security monitoring",
+      stats: {
+        totalEntries: "Total Entries",
+        last24Hours: "Last 24 Hours",
+        uniqueActors: "Unique Actors",
+        uniquePatients: "Unique Patients",
+      },
+      export: {
+        title: "Export",
+        fields: {
+          format: "Format",
+          actor: "Actor",
+          action: "Action",
+          resourceType: "Resource Type",
+          startDate: "Start Date",
+          endDate: "End Date",
+        },
+        formats: {
+          csv: "CSV",
+          json: "JSON",
+        },
+        download: "Download Export",
+      },
+      common: {
+        allActors: "All actors",
+        allActions: "All actions",
+        allResourceTypes: "All types",
+      },
+      filters: {
+        title: "Filters",
+        actor: "Actor",
+        action: "Action",
+        resourceType: "Resource Type",
+        patientId: "Patient ID",
+        patientIdPlaceholder: "Enter patient ID",
+      },
+      entries: {
+        titleTemplate: "Audit Entries ({total} total)",
+        empty: "No audit entries match your filters.",
+        actorSystem: "System",
+        patientTemplate: "Patient: {name} ({email})",
+        resourceTemplate: "Resource: {resourceId}",
+      },
+      relativeFallback: "recently",
     },
   },
   supportWorkspace: {
@@ -1170,6 +1326,19 @@ export const en = {
       cardDescription:
         "View the patient's guideline analysis based on NCCN clinical practice guidelines.",
       noReport: "No comprehensive report data available.",
+      toasts: {
+        analysisStarted: "Guideline analysis started.",
+      },
+      emptyState: {
+        noGuidelineSelected: "No guideline selected yet.",
+        selectGuidelineButton: "Select a guideline",
+        noAnalysisYet: "No analysis available yet for this guideline.",
+        runAnalysisButton: "Run analysis",
+      },
+      selectorDialog: {
+        title: "Select a guideline",
+        description: "Choose a guideline to run analysis.",
+      },
     },
     timeline: {
       cardTitle: "Patient Health Timeline",
@@ -1196,6 +1365,10 @@ export const en = {
       empty: "No biomarker readings found for this patient.",
       recentReadings: "Recent Readings",
       trends: "Trends",
+      trendsPanel: {
+        empty: "No biomarker trends available yet.",
+        descriptionFallback: "No description available.",
+      },
       metrics: {
         trackedSingular: "Tracked Biomarker",
         trackedPlural: "Tracked Biomarkers",
@@ -1210,6 +1383,10 @@ export const en = {
           referenceRange: "Reference Range",
           date: "Date",
           status: "Status",
+        },
+        status: {
+          outOfRange: "Out of range",
+          normal: "Normal",
         },
         referenceRangeNa: "N/A",
       },
@@ -1319,6 +1496,11 @@ export const en = {
         },
         invitePending: "Invitation in progress",
         independent: "Independent",
+      },
+      consentStatus: {
+        pending: "Pending",
+        active: "Active",
+        revoked: "Revoked",
       },
       exports: {
         title: "Export log",
@@ -1657,12 +1839,14 @@ export const en = {
     inviteSupportTeam: "Invite support team member",
     getSecondOpinion: "Second Opinion",
     greeting: "Hi, {preferredName}!",
+    greetingFallback: "Hi there!",
     header: {
       assistant: {
         ready: "Assistant ready",
         inactive: "Assistant inactive",
         lastSessionTemplate: "Last session {timestamp}",
         promptsTemplate: "Prompts {count}",
+        promptsThisWeekLabel: "Prompts this week",
         repliesTemplate: "Replies {count}",
       },
       careCircle: {
@@ -1881,6 +2065,7 @@ export const en = {
     caregiver: {
       title: "Support Team Dashboard",
       metaTitle: "Caregiver Dashboard",
+      nameFallback: "Caregiver",
       breadcrumb: "Overview",
       welcomeBack: "Welcome back, {name}!",
       supportingPatient: "You’re supporting {count} patient.",
@@ -1919,6 +2104,13 @@ export const en = {
       breadcrumb: "Billing",
       pageTitle: "Billing & Credits",
       pageDescription: "Manage your credits and view transaction history",
+      apiErrors: {
+        paymentNotConfigured: "Payment processing is not configured",
+        invalidJsonBody: "Invalid JSON body",
+        invalidCreditsTemplate:
+          "Credits must be an integer greater than or equal to {minCredits}",
+        checkoutFailed: "Failed to create checkout",
+      },
       balance: {
         title: "Credit Balance",
         subtitle: "Use credits to run AI-powered analyses",
@@ -2078,6 +2270,9 @@ export const en = {
           successTemplate: "{file} uploaded successfully.",
           unexpectedResponse: "Unexpected server response.",
           uploadFailed: "Upload failed. Please try again.",
+          onlyPatientsCanUploadDocuments: "Only patients can upload documents.",
+          documentFileRequired: "Document file is required.",
+          processingStarted: "Document uploaded. Processing has started.",
           unreachable: "Could not reach the server.",
           duplicate: {
             alreadyUploadedToast: "This file was already uploaded.",
@@ -2095,6 +2290,7 @@ export const en = {
         document: "Document",
         documentDetail: "Document detail",
         uploaded: "Uploaded",
+        updatedTemplate: "Updated {relative}",
         source: "Source",
         assistantQuickTake: "Assistant quick take",
         notSummarized:
@@ -2123,10 +2319,33 @@ export const en = {
           addMarkdownBeforeReview:
             "Add markdown content before marking as reviewed.",
         },
+        actionMessages: {
+          missingDocumentReference: "Missing document reference.",
+          retryQueued: "Retry queued.",
+          invalidPriority: "Invalid priority.",
+          priorityUpdatedTemplate: "Priority updated to {priority}.",
+          noteRequired: "Note is required.",
+          annotationAdded: "Note added.",
+          unsupportedAction: "Unsupported action.",
+          requestFailed: "Request failed. Please try again.",
+          onlyPatientsCanManageDocuments: "Only patients can manage documents.",
+          documentDetailsUpdated: "Document details updated.",
+          documentRemoved: "Document removed.",
+          onlyPatientsCanEditDocuments: "Only patients can edit documents.",
+          markdownContentRequired: "Markdown content is required.",
+          documentMarkdownUpdated: "Document markdown updated.",
+          onlyPatientsCanReprocessDocuments:
+            "Only patients can reprocess documents.",
+          documentReprocessingRequested: "Document reprocessing requested.",
+          documentNotFound: "Document not found.",
+          documentDataUnavailable: "Document data unavailable.",
+          unsupportedExportFormat: "Unsupported export format.",
+        },
         status: {
           saving: "Saving…",
           notReviewed: "Not reviewed",
           reviewedByCareTeam: " · Reviewed by care team",
+          reviewedTemplate: "Reviewed {relative}{reviewer}",
         },
         processing: {
           completed: "Completed",
@@ -2308,6 +2527,14 @@ export const en = {
         missingSessionId: "Missing session id",
         unsupportedAction: "Unsupported action",
       },
+      apiErrors: {
+        invalidRequestBody: "Invalid request body",
+        missingMessages: "Missing messages",
+        missingSessionId: "Missing session ID",
+        sessionNotFoundOrArchived: "Session not found or archived",
+        emptyPrompt: "Empty prompt",
+        failedToProcessRequest: "Failed to process chat request",
+      },
       breadcrumb: "Assistant",
       heroTitle: "AI Assistant Workspace",
       heroDescription:
@@ -2383,6 +2610,10 @@ export const en = {
       threadItem: {
         noMessages: "No messages yet",
       },
+      threadEmptyState: {
+        title: "Start the conversation",
+        description: "Send the first message to begin.",
+      },
       statusLabels: {
         sending: "Sending",
         sent: "Sent",
@@ -2401,10 +2632,24 @@ export const en = {
         sentLive: "Message sent successfully",
         sendFailed: "Failed to send message",
       },
+      apiErrors: {
+        failedToGetThread: "Failed to get thread.",
+        failedToGetMessages: "Failed to get messages.",
+        failedToGetThreads: "Failed to get threads.",
+        threadIdAndContentRequired: "Thread ID and content are required.",
+        threadIdRequired: "Thread ID is required.",
+        messageIdRequired: "Message ID is required.",
+        invalidAction: "Invalid action.",
+        failedToSendMessage: "Failed to send message.",
+        failedToMarkRead: "Failed to mark messages as read.",
+        failedToArchiveThread: "Failed to archive thread.",
+        failedToDeleteMessage: "Failed to delete message.",
+      },
     },
     caregivers: {
       metaTitle: "My Support Team",
       breadcrumb: "Support Team",
+      patientNameFallback: "Patient",
       actions: {
         inviteErrorRole: "Only patients can invite support team members.",
         emailRequired: "Email is required.",
@@ -2427,6 +2672,12 @@ export const en = {
         newRequestToast: "Manage access request received",
         newRequestDesc: "Review and respond below.",
       },
+      apiErrors: {
+        acceptRoleRequired: "Only support team members can accept invitations.",
+        relationshipIdRequired: "Relationship ID is required.",
+        acceptFailed: "Failed to accept invitation.",
+        revokeFailed: "Failed to revoke access.",
+      },
       pageTitle: "My Support Team",
       pageDescriptionTemplate:
         "{name}, invite family members or friends to access your health data securely. You control who sees what and can revoke access anytime.",
@@ -2440,6 +2691,10 @@ export const en = {
           relationshipLabel: "Relationship (optional)",
           relationshipPlaceholder: "Mom, spouse, friend…",
           sendButton: "Send Invitation",
+        },
+        validation: {
+          alreadyInvited: "This person already has a pending invitation.",
+          alreadyMember: "This person is already part of your support team.",
         },
       },
       empty: {
@@ -2461,6 +2716,23 @@ export const en = {
         title: "Revoked Access ({count})",
         description: "These support team members no longer have access.",
       },
+      activity: {
+        title: "Support team activity",
+        emptyMessage: "Your support team hasn't accessed your workspace yet.",
+      },
+      manageRequests: {
+        title: "Manage access requests",
+        description:
+          "Caregivers can request manage-level permissions from the Support workspace. Approve or deny those requests below.",
+        caregiverNameFallback: "Caregiver",
+        emailPending: "Email pending",
+        requestedTemplate: "Requested {time}",
+        pendingReview: "Pending review",
+        actions: {
+          grant: "Grant manage access",
+          deny: "Deny request",
+        },
+      },
       card: {
         access: {
           canEditTitle: "Can edit data",
@@ -2476,6 +2748,66 @@ export const en = {
           invited: "Invited {time}",
           accepted: "Accepted {time}",
           revoked: "Revoked {time}",
+        },
+        invitationExpiry: {
+          expiredTemplate: "Invitation expired {time}",
+          expiresTemplate: "Invitation expires {time}",
+        },
+        actions: {
+          resendInvitation: "Resend Invitation",
+          cancelInvitation: "Cancel Invitation",
+        },
+        dialogs: {
+          cancelInvitation: {
+            title: "Cancel invitation?",
+            descriptionTemplate:
+              "Are you sure you want to cancel the invitation for {name}? They will no longer be able to accept this invitation.",
+            cancel: "Keep Invitation",
+            confirm: "Yes, Cancel Invitation",
+          },
+          revokeAccess: {
+            title: "Revoke access?",
+            descriptionTemplate:
+              "Are you sure you want to revoke access for {name}? They will immediately lose access to your health information.",
+            cancel: "Keep Access",
+            confirm: "Yes, Revoke Access",
+          },
+        },
+        permissionsSheet: {
+          title: "Permissions",
+          viewDetailsAria: "View permission details",
+          descriptionTemplate: "Access level: {level}",
+          whatTheyCanDo: "What they can do",
+          levels: {
+            manage: "Manage",
+            view: "View only",
+          },
+          items: {
+            viewDocuments: {
+              label: "View documents",
+              description: "Can view uploaded documents",
+            },
+            uploadDocuments: {
+              label: "Upload documents",
+              description: "Can upload new documents",
+            },
+            readMessages: {
+              label: "Read messages",
+              description: "Can view message threads",
+            },
+            sendMessages: {
+              label: "Send messages",
+              description: "Can send messages to you and your team",
+            },
+            viewTasks: {
+              label: "View tasks",
+              description: "Can see your to-do list and tasks",
+            },
+            manageTasks: {
+              label: "Manage tasks",
+              description: "Can create, edit, and complete tasks",
+            },
+          },
         },
         revokeButton: "Revoke Access",
         sendingInvitation: "Sending invitation...",
@@ -2521,10 +2853,14 @@ export const en = {
         },
         meta: { invited: "Invited {time}", accepted: "Accepted {time}" },
         actions: {
+          viewWorkspace: "View Workspace",
           message: "Message",
           acceptInvitation: "Accept Invitation",
         },
         pending: "pending",
+      },
+      toasts: {
+        invitationAccepted: "Invitation accepted",
       },
     },
     timeline: {
@@ -2818,6 +3154,7 @@ export const en = {
       },
       card: {
         selectAria: "Select {title}",
+        nctPrefix: "NCT",
         score: "Score {score}",
         recruiting: "Recruiting",
         assessNow: "Assess Now",
@@ -3009,6 +3346,11 @@ export const en = {
         queryTooShort: "Tell us what to research (at least 8 characters).",
         unknownAction: "Unknown action",
         roundSummaryFallback: "Unable to generate summary for this round.",
+      },
+      apiErrors: {
+        reportIdRequired: "Report ID is required",
+        patientIdRequired: "Patient ID is required",
+        reportNotFound: "Report not found",
       },
       credits: {
         title: "Credits Required",
@@ -4010,6 +4352,7 @@ export const en = {
       pageTitle: "Data contribution marketplace",
       pageDescriptionTemplate:
         "{name}, Polaris lets you opt into research on your terms. Review campaigns, control consent, and track payouts in one place.",
+      nameFallback: "Patient",
       summaryCards: {
         earnings: {
           title: "Lifetime earnings",
@@ -4087,6 +4430,7 @@ export const en = {
         organizationFallback: "Independent study",
         badge: { consented: "Consented", review: "Review" },
         rewardLabel: "Reward {amount}",
+        descriptionFallback: "No description available.",
       },
       consent: {
         title: "Consent cockpit",
@@ -4153,6 +4497,7 @@ export const en = {
           title: "Payment batches",
           description:
             "Payments flow through the Polaris payments queue. You can review the latest batches below.",
+          empty: "No payment batches recorded yet.",
           caption: "Recent payment batches submitted for marketplace payouts",
           table: {
             batch: "Batch",
@@ -4170,6 +4515,23 @@ export const en = {
           copiedBadge: "Copied",
           copyLabel: "Copy payout reference {reference}",
           copyError: "We couldn't copy that reference. Try again.",
+        },
+      },
+      toasts: {
+        consent: {
+          grantedTitle: "Consent granted",
+          grantedDescription:
+            "Polaris will include your anonymized data in the next export.",
+          revokedTitle: "Consent revoked",
+          revokedDescription: "Future exports will stop immediately.",
+          updateFailedTitle: "Unable to update consent",
+        },
+        exports: {
+          queuedTitle: "Export queued",
+          queuedDescriptionTemplate: "Queued {count} records for export.",
+          queuedDescriptionFallback:
+            "Export job queued. Monitor below for completion.",
+          failedTitle: "Failed to export data",
         },
       },
       tips: {
@@ -4352,6 +4714,10 @@ export const en = {
           hint: "This setting determines the language for AI-generated content and summaries.",
           save: "Save preference",
           saving: "Saving...",
+          toasts: {
+            invalidSelection: "Invalid language selection.",
+            updated: "Language preference updated.",
+          },
         },
         connections: {
           title: "Connections",
@@ -4376,6 +4742,12 @@ export const en = {
           title: "Notifications",
           description:
             "Choose how Polaris should remind you about care updates.",
+          toasts: {
+            unsupportedAction: "Unsupported action",
+            channelsRequired: "Select at least one delivery channel.",
+            updateFailed: "Unable to update reminder preferences.",
+            updated: "Reminder preferences updated.",
+          },
           form: {
             cardTitle: "Reminder preferences",
             cardDescription:
@@ -4405,6 +4777,20 @@ export const en = {
             disabled: "Reminders are currently disabled.",
             recentTitle: "Recent deliveries",
             recentEmpty: "No reminder deliveries recorded yet.",
+            table: {
+              headers: {
+                scheduled: "Scheduled",
+                channel: "Channel",
+                status: "Status",
+                sent: "Sent",
+              },
+              statuses: {
+                sent: "Sent",
+                failed: "Failed",
+                pending: "Pending",
+              },
+              notAvailable: "—",
+            },
           },
           components: {
             stats: {

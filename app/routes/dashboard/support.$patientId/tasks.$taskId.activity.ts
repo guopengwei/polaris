@@ -1,6 +1,8 @@
 import type { LoaderFunctionArgs } from "react-router";
 import { data } from "react-router";
 
+import { getMergedDictionary } from "~/lib/i18n/dictionaries";
+import { resolveRequestLanguage } from "~/lib/i18n/server";
 import { requireSupportWorkspaceUser } from "~/lib/services/support-workspace-access.server";
 import {
   formatActivityMessage,
@@ -19,7 +21,13 @@ export type TaskActivityLoaderData = {
 export async function loader({ request, params }: LoaderFunctionArgs) {
   const { patientId, taskId } = params;
   if (!patientId || !taskId) {
-    throw new Response("Invalid task reference", { status: 400 });
+    const { language } = await resolveRequestLanguage(request);
+    throw new Response(
+      getMergedDictionary(language).common.messages.invalidRequest,
+      {
+        status: 400,
+      },
+    );
   }
 
   await requireSupportWorkspaceUser(request, patientId);

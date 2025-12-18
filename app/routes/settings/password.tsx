@@ -8,13 +8,21 @@ import { buttonVariants } from "~/components/ui/button";
 import { serverAuth } from "~/lib/auth/auth.server";
 import { AppInfo } from "~/lib/config";
 import { useTranslations } from "~/lib/i18n/context";
+import { getMetaDictionary } from "~/lib/i18n/meta";
 import { cn } from "~/lib/utils";
 import { changePasswordSchema } from "~/lib/validations/auth";
 import { requireUser } from "~/middlewares/auth-guard";
 import type { Route } from "./+types/password";
 
-export const meta: Route.MetaFunction = () => {
-  return [{ title: `Password - ${AppInfo.name}` }];
+export const meta: Route.MetaFunction = ({ matches }) => {
+  const title =
+    getMetaDictionary(matches).dashboard.settings.pages.password.title;
+  return [{ title: `${title} - ${AppInfo.name}` }];
+};
+
+type ChangePasswordActionData = {
+  status: "success" | "error";
+  message?: string;
 };
 
 export async function action({ request, context: _context }: Route.ActionArgs) {
@@ -24,10 +32,7 @@ export async function action({ request, context: _context }: Route.ActionArgs) {
   const submission = parseWithZod(formData, { schema: changePasswordSchema });
 
   if (submission.status !== "success") {
-    return data(
-      { status: "error", message: "Invalid form data." },
-      { status: 400 },
-    );
+    return data<ChangePasswordActionData>({ status: "error" }, { status: 400 });
   }
 
   try {
@@ -40,61 +45,57 @@ export async function action({ request, context: _context }: Route.ActionArgs) {
       },
       asResponse: false,
     });
-    return data(
-      {
-        status: "success",
-        message: "Password changed successfully! Other sessions revoked.",
-      },
+    return data<ChangePasswordActionData>(
+      { status: "success" },
       { status: 200 },
     );
   } catch (error) {
     if (error instanceof Response) {
-      let message = "An unexpected error occurred.";
       try {
         const payload = (await error.clone().json()) as {
           error?: { message?: string };
           message?: string;
         };
-        message = payload?.error?.message ?? payload?.message ?? message;
+        const message = payload?.error?.message ?? payload?.message;
+        if (message) {
+          return data<ChangePasswordActionData>(
+            { status: "error", message },
+            { status: error.status },
+          );
+        }
       } catch {
         // ignore JSON parsing errors
       }
-      return data({ status: "error", message }, { status: error.status });
+      return data<ChangePasswordActionData>(
+        { status: "error" },
+        { status: error.status },
+      );
     }
 
     console.error("Change password error:", error);
-    return data(
-      { status: "error", message: "An unexpected error occurred." },
-      { status: 500 },
-    );
+    return data<ChangePasswordActionData>({ status: "error" }, { status: 500 });
   }
 }
 
 export default function ChangePasswordRoute() {
-  const t = useTranslations().dashboard.settings?.pages.password;
+  const t = useTranslations().dashboard.settings.pages.password;
   return (
-    <SettingsLayout title={t?.title ?? "Password"}>
+    <SettingsLayout title={t.title}>
       <SettingRow
-        title={t?.changeTitle ?? "Change your password"}
-        description={
-          t?.changeDescription ??
-          "If you have already set your password, you can update it here. If you have forgotten your password, please reset it below."
-        }
+        title={t.changeTitle}
+        description={t.changeDescription}
         action={<ChangePassword />}
       />
       <SettingRow
-        title={t?.resetTitle ?? "Reset your password"}
-        description={
-          t?.resetDescription ??
-          "If you have forgotten your password, you can reset it here. Alternatively, if have signed up via Github / Google and more, you can set your password here too."
-        }
+        title={t.resetTitle}
+        description={t.resetDescription}
         action={
           <Link
             target="_blank"
             to={href("/auth/forget-password")}
             className={cn(buttonVariants({ variant: "outline", size: "sm" }))}
           >
-            {t?.resetCta ?? "Reset password ↗"}
+            {t.resetCta}
           </Link>
         }
       />

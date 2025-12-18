@@ -9,6 +9,8 @@ import { AppInfo } from "~/lib/config";
 import { isPatientRole } from "~/lib/constants/roles";
 import { SUPPORTED_LANGUAGES } from "~/lib/i18n/config";
 import { useTranslations } from "~/lib/i18n/context";
+import { getMergedDictionary } from "~/lib/i18n/dictionaries";
+import { getMetaDictionary } from "~/lib/i18n/meta";
 import { languageCodeSchema } from "~/lib/i18n/schema";
 import { resolveRequestLanguage, serializeLanguage } from "~/lib/i18n/server";
 import {
@@ -18,8 +20,10 @@ import {
 import { requireUser } from "~/middlewares/auth-guard";
 import type { Route } from "./+types/language";
 
-export const meta: Route.MetaFunction = () => {
-  return [{ title: `Language - ${AppInfo.name}` }];
+export const meta: Route.MetaFunction = ({ matches }) => {
+  const pageTitle =
+    getMetaDictionary(matches).dashboard.settings.pages.language.title;
+  return [{ title: `${pageTitle} - ${AppInfo.name}` }];
 };
 
 export async function loader({ request }: Route.LoaderArgs) {
@@ -36,6 +40,10 @@ export async function loader({ request }: Route.LoaderArgs) {
 
 export async function action({ request }: Route.ActionArgs) {
   const { user } = await requireUser(request.headers);
+  const { language: currentLanguage } = await resolveRequestLanguage(request);
+  const toasts =
+    getMergedDictionary(currentLanguage).dashboard.settings.pages.language
+      .toasts;
 
   const formData = await request.formData();
   const language = formData.get("language");
@@ -43,14 +51,17 @@ export async function action({ request }: Route.ActionArgs) {
   const result = languageCodeSchema.safeParse(language);
 
   if (!result.success) {
-    return dataWithError(null, "Invalid language selection.");
+    return dataWithError(null, toasts.invalidSelection);
   }
 
   if (isPatientRole(user.role)) {
     await setPatientLanguage(user.id, result.data);
   }
 
-  return dataWithSuccess(null, "Language preference updated.", {
+  const updatedToasts = getMergedDictionary(result.data).dashboard.settings
+    .pages.language.toasts;
+
+  return dataWithSuccess(null, updatedToasts.updated, {
     headers: {
       "Set-Cookie": await serializeLanguage(result.data),
     },
@@ -61,10 +72,10 @@ export default function LanguageSettingsRoute() {
   const { preferredLanguage } = useLoaderData<typeof loader>();
   const navigation = useNavigation();
   const isSubmitting = navigation.state !== "idle";
-  const t = useTranslations().dashboard.settings?.pages.language;
+  const t = useTranslations().dashboard.settings.pages.language;
 
   return (
-    <SettingsLayout title={t?.title ?? "Language"} description={t?.description}>
+    <SettingsLayout title={t.title} description={t.description}>
       <Form method="POST" className="py-6">
         <RadioGroup
           className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4"
@@ -103,13 +114,10 @@ export default function LanguageSettingsRoute() {
         <div className="mt-6 flex items-center justify-between border-t pt-6">
           <p className="flex items-center gap-2 text-muted-foreground text-sm">
             <GlobeIcon className="size-4" />
-            {t?.hint ??
-              "This setting determines the language for AI-generated content and summaries."}
+            {t.hint}
           </p>
           <Button type="submit" disabled={isSubmitting}>
-            {isSubmitting
-              ? (t?.saving ?? "Saving...")
-              : (t?.save ?? "Save preference")}
+            {isSubmitting ? t.saving : t.save}
           </Button>
         </div>
       </Form>

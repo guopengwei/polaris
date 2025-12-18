@@ -2,7 +2,13 @@ import { formatDistanceToNowStrict, parseISO } from "date-fns";
 import { DownloadIcon } from "lucide-react";
 import { useState } from "react";
 import type { ActionFunctionArgs, LoaderFunctionArgs } from "react-router";
-import { data, Form, useLoaderData, useSearchParams } from "react-router";
+import {
+  data,
+  Form,
+  type MetaFunction,
+  useLoaderData,
+  useSearchParams,
+} from "react-router";
 
 import { Badge } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
@@ -16,6 +22,9 @@ import {
   SelectTrigger,
   SelectValue,
 } from "~/components/ui/select";
+import { useTranslations } from "~/lib/i18n/context";
+import { formatTranslation } from "~/lib/i18n/format";
+import { getMetaDictionary } from "~/lib/i18n/meta";
 import {
   type AdminAuditResult,
   exportAuditToCSV,
@@ -36,12 +45,24 @@ type LoaderData = {
   resourceTypes: string[];
 };
 
+export const meta: MetaFunction = ({ matches }) => {
+  const t = getMetaDictionary(matches).admin.auditLog;
+  return [{ title: t.metaTitle }];
+};
+
+export const handle = {
+  breadcrumb: (t: (key: string) => string) => ({
+    label: t("admin.auditLog.breadcrumb"),
+    to: "/admin/audit-log",
+  }),
+};
+
 export async function loader({ request }: LoaderFunctionArgs) {
   const { user } = await requireUser(request.headers);
 
   // Only admins can access this route
   if (user.role !== "admin") {
-    throw new Response("Unauthorized", { status: 403 });
+    throw new Response(null, { status: 403 });
   }
 
   const url = new URL(request.url);
@@ -84,7 +105,7 @@ export async function action({ request }: ActionFunctionArgs) {
   const { user } = await requireUser(request.headers);
 
   if (user.role !== "admin") {
-    return data({ error: "Unauthorized" }, { status: 403 });
+    return data({ error: "unauthorized" }, { status: 403 });
   }
 
   const formData = await request.formData();
@@ -134,10 +155,14 @@ export async function action({ request }: ActionFunctionArgs) {
     });
   }
 
-  return data({ error: "Invalid action" }, { status: 400 });
+  return data({ error: "invalid-action" }, { status: 400 });
 }
 
 export default function AdminAuditLogRoute() {
+  const translations = useTranslations();
+  const t = translations.admin.auditLog;
+  const commonT = translations.common;
+  const paginationT = translations.common.pagination;
   const { result, stats, actors, actions, resourceTypes } =
     useLoaderData<typeof loader>();
   const [searchParams, setSearchParams] = useSearchParams();
@@ -167,17 +192,15 @@ export default function AdminAuditLogRoute() {
     <div className="container mx-auto space-y-6 py-8">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="font-bold text-3xl">Audit Log</h1>
-          <p className="text-muted-foreground">
-            Comprehensive audit trail for compliance and security monitoring
-          </p>
+          <h1 className="font-bold text-3xl">{t.title}</h1>
+          <p className="text-muted-foreground">{t.description}</p>
         </div>
         <Button
           onClick={() => setShowExportForm(!showExportForm)}
           variant="outline"
         >
           <DownloadIcon className="mr-2 h-4 w-4" />
-          Export
+          {commonT.actions.export}
         </Button>
       </div>
 
@@ -185,7 +208,9 @@ export default function AdminAuditLogRoute() {
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
         <Card>
           <CardHeader className="pb-2">
-            <CardTitle className="font-medium text-sm">Total Entries</CardTitle>
+            <CardTitle className="font-medium text-sm">
+              {t.stats.totalEntries}
+            </CardTitle>
           </CardHeader>
           <CardContent>
             <div className="font-bold text-2xl">
@@ -195,7 +220,9 @@ export default function AdminAuditLogRoute() {
         </Card>
         <Card>
           <CardHeader className="pb-2">
-            <CardTitle className="font-medium text-sm">Last 24 Hours</CardTitle>
+            <CardTitle className="font-medium text-sm">
+              {t.stats.last24Hours}
+            </CardTitle>
           </CardHeader>
           <CardContent>
             <div className="font-bold text-2xl">
@@ -205,7 +232,9 @@ export default function AdminAuditLogRoute() {
         </Card>
         <Card>
           <CardHeader className="pb-2">
-            <CardTitle className="font-medium text-sm">Unique Actors</CardTitle>
+            <CardTitle className="font-medium text-sm">
+              {t.stats.uniqueActors}
+            </CardTitle>
           </CardHeader>
           <CardContent>
             <div className="font-bold text-2xl">
@@ -216,7 +245,7 @@ export default function AdminAuditLogRoute() {
         <Card>
           <CardHeader className="pb-2">
             <CardTitle className="font-medium text-sm">
-              Unique Patients
+              {t.stats.uniquePatients}
             </CardTitle>
           </CardHeader>
           <CardContent>
@@ -231,7 +260,7 @@ export default function AdminAuditLogRoute() {
       {showExportForm && (
         <Card>
           <CardHeader>
-            <CardTitle>Export Audit Log</CardTitle>
+            <CardTitle>{t.export.title}</CardTitle>
           </CardHeader>
           <CardContent>
             <Form method="post" className="space-y-4">
@@ -239,26 +268,32 @@ export default function AdminAuditLogRoute() {
 
               <div className="grid gap-4 md:grid-cols-2">
                 <div>
-                  <Label htmlFor="export-format">Format</Label>
+                  <Label htmlFor="export-format">
+                    {t.export.fields.format}
+                  </Label>
                   <Select name="format" defaultValue="csv">
                     <SelectTrigger id="export-format">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="csv">CSV</SelectItem>
-                      <SelectItem value="json">JSON</SelectItem>
+                      <SelectItem value="csv">
+                        {t.export.formats.csv}
+                      </SelectItem>
+                      <SelectItem value="json">
+                        {t.export.formats.json}
+                      </SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
 
                 <div>
-                  <Label htmlFor="export-actor">Actor</Label>
+                  <Label htmlFor="export-actor">{t.export.fields.actor}</Label>
                   <Select name="actorId" defaultValue="">
                     <SelectTrigger id="export-actor">
-                      <SelectValue placeholder="All actors" />
+                      <SelectValue placeholder={t.common.allActors} />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="">All actors</SelectItem>
+                      <SelectItem value="">{t.common.allActors}</SelectItem>
                       {actors.map((actor) => (
                         <SelectItem key={actor.id} value={actor.id}>
                           {actor.name ?? actor.email ?? actor.id}
@@ -269,13 +304,15 @@ export default function AdminAuditLogRoute() {
                 </div>
 
                 <div>
-                  <Label htmlFor="export-action">Action</Label>
+                  <Label htmlFor="export-action">
+                    {t.export.fields.action}
+                  </Label>
                   <Select name="action" defaultValue="">
                     <SelectTrigger id="export-action">
-                      <SelectValue placeholder="All actions" />
+                      <SelectValue placeholder={t.common.allActions} />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="">All actions</SelectItem>
+                      <SelectItem value="">{t.common.allActions}</SelectItem>
                       {actions.map((action) => (
                         <SelectItem key={action} value={action}>
                           {action}
@@ -286,13 +323,17 @@ export default function AdminAuditLogRoute() {
                 </div>
 
                 <div>
-                  <Label htmlFor="export-resource">Resource Type</Label>
+                  <Label htmlFor="export-resource">
+                    {t.export.fields.resourceType}
+                  </Label>
                   <Select name="resourceType" defaultValue="">
                     <SelectTrigger id="export-resource">
-                      <SelectValue placeholder="All types" />
+                      <SelectValue placeholder={t.common.allResourceTypes} />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="">All types</SelectItem>
+                      <SelectItem value="">
+                        {t.common.allResourceTypes}
+                      </SelectItem>
                       {resourceTypes.map((type) => (
                         <SelectItem key={type} value={type}>
                           {type}
@@ -303,7 +344,9 @@ export default function AdminAuditLogRoute() {
                 </div>
 
                 <div>
-                  <Label htmlFor="export-start">Start Date</Label>
+                  <Label htmlFor="export-start">
+                    {t.export.fields.startDate}
+                  </Label>
                   <Input
                     type="date"
                     id="export-start"
@@ -313,7 +356,7 @@ export default function AdminAuditLogRoute() {
                 </div>
 
                 <div>
-                  <Label htmlFor="export-end">End Date</Label>
+                  <Label htmlFor="export-end">{t.export.fields.endDate}</Label>
                   <Input
                     type="date"
                     id="export-end"
@@ -324,13 +367,13 @@ export default function AdminAuditLogRoute() {
               </div>
 
               <div className="flex gap-2">
-                <Button type="submit">Download Export</Button>
+                <Button type="submit">{t.export.download}</Button>
                 <Button
                   type="button"
                   variant="outline"
                   onClick={() => setShowExportForm(false)}
                 >
-                  Cancel
+                  {commonT.actions.cancel}
                 </Button>
               </div>
             </Form>
@@ -341,21 +384,21 @@ export default function AdminAuditLogRoute() {
       {/* Filters */}
       <Card>
         <CardHeader>
-          <CardTitle>Filters</CardTitle>
+          <CardTitle>{t.filters.title}</CardTitle>
         </CardHeader>
         <CardContent>
           <div className="grid gap-4 md:grid-cols-4">
             <div>
-              <Label htmlFor="filter-actor">Actor</Label>
+              <Label htmlFor="filter-actor">{t.filters.actor}</Label>
               <Select
                 value={searchParams.get("actorId") || ""}
                 onValueChange={(value) => handleFilterChange("actorId", value)}
               >
                 <SelectTrigger id="filter-actor">
-                  <SelectValue placeholder="All actors" />
+                  <SelectValue placeholder={t.common.allActors} />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="">All actors</SelectItem>
+                  <SelectItem value="">{t.common.allActors}</SelectItem>
                   {actors.map((actor) => (
                     <SelectItem key={actor.id} value={actor.id}>
                       {actor.name ?? actor.email ?? actor.id}
@@ -366,16 +409,16 @@ export default function AdminAuditLogRoute() {
             </div>
 
             <div>
-              <Label htmlFor="filter-action">Action</Label>
+              <Label htmlFor="filter-action">{t.filters.action}</Label>
               <Select
                 value={searchParams.get("action") || ""}
                 onValueChange={(value) => handleFilterChange("action", value)}
               >
                 <SelectTrigger id="filter-action">
-                  <SelectValue placeholder="All actions" />
+                  <SelectValue placeholder={t.common.allActions} />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="">All actions</SelectItem>
+                  <SelectItem value="">{t.common.allActions}</SelectItem>
                   {actions.map((action) => (
                     <SelectItem key={action} value={action}>
                       {action}
@@ -386,7 +429,7 @@ export default function AdminAuditLogRoute() {
             </div>
 
             <div>
-              <Label htmlFor="filter-resource">Resource Type</Label>
+              <Label htmlFor="filter-resource">{t.filters.resourceType}</Label>
               <Select
                 value={searchParams.get("resourceType") || ""}
                 onValueChange={(value) =>
@@ -394,10 +437,10 @@ export default function AdminAuditLogRoute() {
                 }
               >
                 <SelectTrigger id="filter-resource">
-                  <SelectValue placeholder="All types" />
+                  <SelectValue placeholder={t.common.allResourceTypes} />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="">All types</SelectItem>
+                  <SelectItem value="">{t.common.allResourceTypes}</SelectItem>
                   {resourceTypes.map((type) => (
                     <SelectItem key={type} value={type}>
                       {type}
@@ -408,11 +451,11 @@ export default function AdminAuditLogRoute() {
             </div>
 
             <div>
-              <Label htmlFor="filter-patient">Patient ID</Label>
+              <Label htmlFor="filter-patient">{t.filters.patientId}</Label>
               <Input
                 type="text"
                 id="filter-patient"
-                placeholder="Enter patient ID"
+                placeholder={t.filters.patientIdPlaceholder}
                 value={searchParams.get("patientId") || ""}
                 onChange={(e) =>
                   handleFilterChange("patientId", e.target.value)
@@ -427,14 +470,16 @@ export default function AdminAuditLogRoute() {
       <Card>
         <CardHeader>
           <CardTitle>
-            Audit Entries ({result.total.toLocaleString()} total)
+            {formatTranslation(t.entries.titleTemplate, {
+              total: result.total.toLocaleString(),
+            })}
           </CardTitle>
         </CardHeader>
         <CardContent>
           <div className="space-y-4">
             {result.entries.length === 0 ? (
               <p className="text-center text-muted-foreground">
-                No audit entries match your filters.
+                {t.entries.empty}
               </p>
             ) : (
               result.entries.map((entry) => (
@@ -446,21 +491,28 @@ export default function AdminAuditLogRoute() {
                     <div className="flex-1">
                       <p className="font-medium">{entry.description}</p>
                       <div className="mt-2 flex flex-wrap items-center gap-2 text-muted-foreground text-xs">
-                        <span>{entry.actorName ?? "System"}</span>
+                        <span>{entry.actorName ?? t.entries.actorSystem}</span>
                         <span>({entry.actorEmail})</span>
                         <span>•</span>
                         <Badge variant="outline" className="text-xs">
                           {entry.actorRole}
                         </Badge>
                         <span>•</span>
-                        <span>{formatRelative(entry.createdAt)}</span>
+                        <span>
+                          {formatRelative(entry.createdAt, t.relativeFallback)}
+                        </span>
                       </div>
                       <div className="mt-1 text-muted-foreground text-xs">
-                        Patient: {entry.patientName} ({entry.patientEmail})
+                        {formatTranslation(t.entries.patientTemplate, {
+                          name: entry.patientName ?? "",
+                          email: entry.patientEmail ?? "",
+                        })}
                       </div>
                       {entry.resourceId && (
                         <div className="mt-1 text-muted-foreground text-xs">
-                          Resource: {entry.resourceId}
+                          {formatTranslation(t.entries.resourceTemplate, {
+                            resourceId: entry.resourceId,
+                          })}
                         </div>
                       )}
                     </div>
@@ -475,7 +527,10 @@ export default function AdminAuditLogRoute() {
           {totalPages > 1 && (
             <div className="mt-6 flex items-center justify-between">
               <p className="text-muted-foreground text-sm">
-                Page {currentPage} of {totalPages}
+                {formatTranslation(paginationT.pageOfTemplate, {
+                  page: currentPage,
+                  total: totalPages,
+                })}
               </p>
               <div className="flex gap-2">
                 <Button
@@ -484,7 +539,7 @@ export default function AdminAuditLogRoute() {
                   onClick={() => handlePageChange(result.offset - result.limit)}
                   disabled={result.offset === 0}
                 >
-                  Previous
+                  {paginationT.previous}
                 </Button>
                 <Button
                   variant="outline"
@@ -492,7 +547,7 @@ export default function AdminAuditLogRoute() {
                   onClick={() => handlePageChange(result.offset + result.limit)}
                   disabled={!result.hasMore}
                 >
-                  Next
+                  {paginationT.next}
                 </Button>
               </div>
             </div>
@@ -503,11 +558,11 @@ export default function AdminAuditLogRoute() {
   );
 }
 
-function formatRelative(value: string | null | undefined) {
-  if (!value) return "recently";
+function formatRelative(value: string | null | undefined, fallback: string) {
+  if (!value) return fallback;
   try {
     return formatDistanceToNowStrict(parseISO(value), { addSuffix: true });
   } catch {
-    return "recently";
+    return fallback;
   }
 }

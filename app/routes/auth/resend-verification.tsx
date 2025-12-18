@@ -1,5 +1,6 @@
 import { getFormProps, getInputProps, useForm } from "@conform-to/react";
 import { getZodConstraint, parseWithZod } from "@conform-to/zod";
+import { useMemo } from "react";
 import { Form, Link } from "react-router";
 import { toast } from "sonner";
 import { z } from "zod";
@@ -9,32 +10,30 @@ import { InputField, LoadingButton } from "~/components/forms";
 import { useIsPending } from "~/hooks/use-is-pending";
 import { authClient } from "~/lib/auth/auth.client";
 import { AppInfo } from "~/lib/config";
+import { resolveClientLanguage } from "~/lib/i18n/client";
 import { useTranslations } from "~/lib/i18n/context";
-import { fallbackDictionary } from "~/lib/i18n/dictionaries";
+import { getMergedDictionary } from "~/lib/i18n/dictionaries";
+import { getMetaDictionary } from "~/lib/i18n/meta";
 import type { Route } from "./+types/resend-verification";
 
-export const meta: Route.MetaFunction = () => {
-  const title =
-    fallbackDictionary.auth.resendVerification.title ??
-    "Resend Verification Email";
-  return [
-    {
-      title: `${title} - ${AppInfo.name}`,
-    },
-  ];
+export const meta: Route.MetaFunction = ({ matches }) => {
+  const title = getMetaDictionary(matches).auth.resendVerification.title;
+  return [{ title: `${title} - ${AppInfo.name}` }];
 };
 
-const resendVerificationSchema = z.object({
-  email: z
-    .string()
-    .email(
-      fallbackDictionary.auth.resendVerification.invalidEmail ??
-        "Please enter a valid email address",
-    ),
-});
+function createResendVerificationSchema(invalidEmailMessage: string) {
+  return z.object({
+    email: z.string().email(invalidEmailMessage),
+  });
+}
 
 export async function clientAction({ request }: Route.ClientActionArgs) {
   const formData = await request.formData();
+  const pageCopy = getMergedDictionary(resolveClientLanguage(request)).auth
+    .resendVerification;
+  const resendVerificationSchema = createResendVerificationSchema(
+    pageCopy.invalidEmail,
+  );
   const submission = parseWithZod(formData, {
     schema: resendVerificationSchema,
   });
@@ -51,17 +50,10 @@ export async function clientAction({ request }: Route.ClientActionArgs) {
   });
 
   if (error) {
-    return toast.error(
-      error.message ||
-        (fallbackDictionary.auth.resendVerification.failedToSend ??
-          "Failed to send verification email. Please try again."),
-    );
+    return toast.error(error.message || pageCopy.failedToSend);
   }
 
-  toast.success(
-    fallbackDictionary.auth.resendVerification.success ??
-      "Verification email sent! Please check your inbox and spam folder.",
-  );
+  toast.success(pageCopy.success);
 
   return null;
 }
@@ -69,6 +61,9 @@ export async function clientAction({ request }: Route.ClientActionArgs) {
 export default function ResendVerificationRoute() {
   const { auth: t } = useTranslations();
   const pageCopy = t.resendVerification;
+  const resendVerificationSchema = useMemo(() => {
+    return createResendVerificationSchema(pageCopy.invalidEmail);
+  }, [pageCopy.invalidEmail]);
   const [form, fields] = useForm({
     onValidate({ formData }) {
       return parseWithZod(formData, { schema: resendVerificationSchema });

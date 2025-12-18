@@ -19,6 +19,7 @@ import {
 import { toast } from "sonner";
 import { useI18n, useTranslations } from "~/lib/i18n/context";
 import { getDateFnsLocale } from "~/lib/i18n/date-fns";
+import { getMetaDictionary } from "~/lib/i18n/meta";
 
 function useSelfReportTranslations() {
   const translations = useTranslations().dashboard.selfReports;
@@ -107,7 +108,9 @@ const SELF_REPORT_CATEGORY_PRESETS = [
 
 type SelfReportCategoryPreset = (typeof SELF_REPORT_CATEGORY_PRESETS)[number];
 
-export const meta: Route.MetaFunction = () => [{ title: "Self reports" }];
+export const meta: Route.MetaFunction = ({ matches }) => [
+  { title: getMetaDictionary(matches).dashboard.selfReports.breadcrumb },
+];
 
 export const handle = {
   breadcrumb: (t: (key: string) => string) => ({
@@ -256,7 +259,7 @@ function SelfReportsView({ reports }: { reports: PatientSelfReport[] }) {
     }
     if (assistant) {
       items.push({
-        label: `${td.assistant?.stats.prompts ?? "Prompts"} ${td.assistant?.stats.thisWeek ?? "this week"}`,
+        label: td.header.assistant.promptsThisWeekLabel,
         value: String(assistant.promptsThisWeek ?? 0),
       });
     }

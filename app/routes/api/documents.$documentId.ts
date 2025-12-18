@@ -1,6 +1,8 @@
 import { data } from "react-router";
 
 import { isPatientRole } from "~/lib/constants/roles";
+import { getMergedDictionary } from "~/lib/i18n/dictionaries";
+import { resolveRequestLanguage } from "~/lib/i18n/server";
 import {
   DocumentStorageError,
   deletePatientDocument,
@@ -12,17 +14,20 @@ import type { Route } from "./+types/documents.$documentId";
 
 export async function action({ request, params, context }: Route.ActionArgs) {
   const { user } = await requireUser(request.headers);
+  const { language } = await resolveRequestLanguage(request);
+  const uiCopy = getMergedDictionary(language);
+  const messages = uiCopy.dashboard.documents.detail.actionMessages;
 
   if (!params.documentId) {
     return data<DocumentMutationResponse>(
-      { status: "error", message: "Document reference is missing." },
+      { status: "error", message: messages.missingDocumentReference },
       { status: 400 },
     );
   }
 
   if (!isPatientRole(user.role)) {
     return data<DocumentMutationResponse>(
-      { status: "error", message: "Only patients can manage documents." },
+      { status: "error", message: messages.onlyPatientsCanManageDocuments },
       { status: 403 },
     );
   }
@@ -43,7 +48,7 @@ export async function action({ request, params, context }: Route.ActionArgs) {
 
       return data<DocumentMutationResponse>({
         status: "success",
-        message: "Document details updated.",
+        message: messages.documentDetailsUpdated,
         documentId: params.documentId,
       });
     }
@@ -56,13 +61,13 @@ export async function action({ request, params, context }: Route.ActionArgs) {
       });
       return data<DocumentMutationResponse>({
         status: "success",
-        message: "Document removed.",
+        message: messages.documentRemoved,
         documentId: params.documentId,
       });
     }
 
     return data<DocumentMutationResponse>(
-      { status: "error", message: "Method not allowed." },
+      { status: "error", message: uiCopy.common.messages.methodNotAllowed },
       { status: 405 },
     );
   } catch (error) {
@@ -76,7 +81,7 @@ export async function action({ request, params, context }: Route.ActionArgs) {
     return data<DocumentMutationResponse>(
       {
         status: "error",
-        message: "We could not complete this request. Please try again.",
+        message: messages.requestFailed,
       },
       { status: 500 },
     );

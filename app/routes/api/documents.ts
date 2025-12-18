@@ -1,6 +1,7 @@
 import { data } from "react-router";
 
 import { isPatientRole } from "~/lib/constants/roles";
+import { getMergedDictionary } from "~/lib/i18n/dictionaries";
 import { resolveEffectiveAiLanguageResolution } from "~/lib/i18n/effective-language.server";
 import { recordAiLanguageResolution } from "~/lib/i18n/language-observability.server";
 import { resolveRequestLanguage } from "~/lib/i18n/server";
@@ -15,10 +16,12 @@ import type { Route } from "./+types/documents";
 export async function action({ request, context }: Route.ActionArgs) {
   const { user } = await requireUser(request.headers);
   const languageResolution = await resolveRequestLanguage(request);
+  const uiCopy = getMergedDictionary(languageResolution.language);
+  const uploadMessages = uiCopy.dashboard.documents.upload.messages;
 
   if (request.method.toUpperCase() !== "POST") {
     return data<DocumentMutationResponse>(
-      { status: "error", message: "Method not allowed." },
+      { status: "error", message: uiCopy.common.messages.methodNotAllowed },
       { status: 405 },
     );
   }
@@ -27,7 +30,7 @@ export async function action({ request, context }: Route.ActionArgs) {
     return data<DocumentMutationResponse>(
       {
         status: "error",
-        message: "Only patients can upload documents.",
+        message: uploadMessages.onlyPatientsCanUploadDocuments,
       },
       { status: 403 },
     );
@@ -37,7 +40,7 @@ export async function action({ request, context }: Route.ActionArgs) {
   const fileEntry = formData.get("file");
   if (!(fileEntry instanceof File)) {
     return data<DocumentMutationResponse>(
-      { status: "error", message: "Document file is required." },
+      { status: "error", message: uploadMessages.documentFileRequired },
       { status: 400 },
     );
   }
@@ -77,7 +80,7 @@ export async function action({ request, context }: Route.ActionArgs) {
     return data<DocumentMutationResponse>(
       {
         status: "success",
-        message: "Document uploaded. Processing has started.",
+        message: uploadMessages.processingStarted,
         documentId: result.documentId,
         warnings: result.warnings,
         traceId,
@@ -102,7 +105,7 @@ export async function action({ request, context }: Route.ActionArgs) {
     return data<DocumentMutationResponse>(
       {
         status: "error",
-        message: "We could not upload this document. Please try again.",
+        message: uploadMessages.uploadFailed,
         traceId,
       },
       { status: 500 },
