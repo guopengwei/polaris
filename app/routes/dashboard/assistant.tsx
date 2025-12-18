@@ -41,6 +41,7 @@ import { useI18n, useTranslations } from "~/lib/i18n/context";
 import { getDateFnsLocale } from "~/lib/i18n/date-fns";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries";
 import { resolveEffectiveAiLanguage } from "~/lib/i18n/effective-language.server";
+import { getMetaDictionary } from "~/lib/i18n/meta";
 import {
   type AssistantPromptSuggestion,
   type AssistantSnapshotSignals,
@@ -134,9 +135,11 @@ function getAssistantSessionPath(sessionId?: string | null) {
   return `${ASSISTANT_ROUTE}?sessionId=${sessionId}`;
 }
 
-export const meta: MetaFunction<typeof loader> = ({ data }) => [
-  { title: data?.metaTitle ?? "Assistant Workspace" },
-];
+export const meta: MetaFunction<typeof loader> = ({ data, matches }) => {
+  const fallbackTitle =
+    getMetaDictionary(matches).dashboard.assistant.metaTitle;
+  return [{ title: data?.metaTitle ?? fallbackTitle }];
+};
 
 export const handle = {
   // Accepts `t` translator from layout like other routes
@@ -158,7 +161,7 @@ export async function loader({
   const requestedSessionId = url.searchParams.get("sessionId");
   const language = await resolveEffectiveAiLanguage({ request, user });
   const t = getMergedDictionary(language).dashboard.assistant;
-  const metaTitle = t.metaTitle ?? "Assistant Workspace";
+  const metaTitle = t.metaTitle;
 
   const ensuredSession = await ensureAssistantSession(user.id, {
     language,
@@ -234,7 +237,7 @@ export async function action({
     if (!sessionId) {
       return data(
         {
-          error: t?.actions?.missingSessionId ?? "Missing session id",
+          error: t.actions.missingSessionId,
         },
         { status: 400 },
       );
@@ -245,7 +248,7 @@ export async function action({
 
   return data(
     {
-      error: t?.actions?.unsupportedAction ?? "Unsupported action",
+      error: t.actions.unsupportedAction,
     },
     { status: 400 },
   );

@@ -1,4 +1,6 @@
 import { data } from "react-router";
+import { getMergedDictionary } from "~/lib/i18n/dictionaries";
+import { resolveRequestLanguage } from "~/lib/i18n/server";
 import { assertPatientAccess } from "~/lib/services/patient-access.server";
 import type { DocumentStatus } from "~/lib/services/patient-dashboard.server";
 import { getPatientDocuments } from "~/lib/services/patient-dashboard.server";
@@ -20,9 +22,14 @@ export async function loader({
   context: _context,
 }: Route.LoaderArgs) {
   const { user } = await requireUser(request.headers);
+  const { language } = await resolveRequestLanguage(request);
+  const uiCopy = getMergedDictionary(language);
   const patientId = params.patientId;
   if (!patientId) {
-    return data({ error: "Patient id is required" }, { status: 400 });
+    return data(
+      { error: uiCopy.common.messages.patientIdRequired },
+      { status: 400 },
+    );
   }
 
   await assertPatientAccess(user.id, user.role, patientId);

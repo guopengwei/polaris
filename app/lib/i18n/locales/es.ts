@@ -5,6 +5,10 @@ export const es: TranslationDictionaryOverride = {
   languageName: "Español",
   common: {
     home: "Inicio",
+    labels: {
+      patient: "Paciente",
+      you: "Tú",
+    },
     actions: {
       signIn: "Iniciar sesión",
       signUp: "Crear cuenta",
@@ -101,6 +105,19 @@ export const es: TranslationDictionaryOverride = {
       noResultsFound: "No se encontraron resultados",
       invalidRequest: "Solicitud inválida",
       failedToLoadImage: "No se pudo cargar la imagen",
+      unknown: "Desconocido",
+      unauthorized: "No autorizado",
+      forbidden: "Prohibido",
+      internalServerError: "Error interno del servidor",
+      methodNotAllowed: "Método no permitido",
+      invalidJsonPayload: "Carga útil JSON inválida",
+      invalidJsonBody: "Cuerpo JSON inválido",
+      templateRequired: "Se requiere una plantilla",
+      patientIdRequired: "Se requiere el ID del paciente.",
+      validationFailed: "La validación falló",
+      invalidIntent: "Intención inválida",
+      invalidAction: "Acción inválida.",
+      invalidColorScheme: "Esquema de color inválido",
     },
     shortcuts: {
       heading: "Atajos de teclado",
@@ -258,6 +275,11 @@ export const es: TranslationDictionaryOverride = {
     },
   },
   landing: {
+    meta: {
+      titleTemplate: "{app} | Impulsado por el paciente",
+      description:
+        "{app} ayuda a pacientes y equipos de apoyo a organizar historiales médicos, hacer seguimiento de biomarcadores y explorar ensayos clínicos con orientación compasiva de IA.",
+    },
     hero: {
       badge: "Tu guía en investigación y ensayos clínicos",
       title: "Navega tu salud con confianza",
@@ -478,6 +500,7 @@ export const es: TranslationDictionaryOverride = {
       placeholder: "Introduce tu correo electrónico",
       button: "Enviar enlace de restablecimiento",
       buttonLoading: "Enviando...",
+      successToast: "¡Enlace de restablecimiento enviado a tu correo!",
     },
     resetPassword: {
       title: "Establece una nueva contraseña",
@@ -486,8 +509,22 @@ export const es: TranslationDictionaryOverride = {
       emailLabel: "Dirección de correo electrónico",
       button: "Restablecer contraseña",
       buttonLoading: "Restableciendo...",
+      successToast:
+        "¡Contraseña restablecida correctamente! Inicia sesión de nuevo.",
+    },
+    betterError: {
+      metaTitle: "Error de autenticación",
+      title: "Error de autenticación",
+      descriptionFallback:
+        "Tuvimos un problema al procesar tu solicitud. Inténtalo de nuevo o contacta al propietario de la aplicación si el problema persiste.",
+      actions: {
+        signIn: "Ir a iniciar sesión",
+        goHome: "Llévame al inicio",
+      },
+      errorCodeTemplate: "Código de error: {code}",
     },
     completeProfile: {
+      title: "¡Bienvenido/a! Configuremos tu perfil.",
       titleTemplate: "Bienvenido/a, {name}. Vamos a configurar tu perfil.",
       description:
         "Unos detalles más nos ayudarán a personalizar tu experiencia y conectarte con los recursos adecuados.",
@@ -496,6 +533,10 @@ export const es: TranslationDictionaryOverride = {
         "Esto nos ayuda a entender cómo usarás Polaris. Siempre puedes cambiarlo más tarde.",
       button: "Completar perfil",
       buttonLoading: "Guardando...",
+      errors: {
+        agreementRequired: "Debes aceptar los términos y condiciones.",
+        saveFailed: "Aún no pudimos guardar tu rol. Inténtalo de nuevo.",
+      },
     },
     errors: {
       invalidFormData: "Datos del formulario no válidos.",
@@ -550,6 +591,8 @@ export const es: TranslationDictionaryOverride = {
     error: "Error",
     generic: "Ocurrió un error",
     operationFailed: "Operación fallida",
+    serverConfiguration:
+      "Error de configuración del servidor. Inténtalo de nuevo.",
     boundary: {
       title: "Vaya… algo salió mal",
       notFoundTitle: "Página no encontrada.",
@@ -575,9 +618,21 @@ export const es: TranslationDictionaryOverride = {
   todos: {
     title: "Mis tareas",
     addTask: "Añadir tarea",
+    viewAllTasks: "Ver todas las tareas",
     createTaskTitle: "Crear nueva tarea",
     createTaskDescription:
       "Añade una nueva tarea indicando detalles, prioridad y fecha límite.",
+    assignedPatientRequired:
+      "Necesitas un paciente asignado para crear tareas.",
+    summary: {
+      caughtUp: "Estás al día.",
+      pendingTemplate: "Tareas abiertas: {pending}",
+      pendingOverdueTemplate: "Abiertas: {pending} · Vencidas: {overdue}",
+    },
+    emptyState: {
+      title: "Aún no hay tareas",
+      description: "Añade una tarea para comenzar a planificar tu cuidado.",
+    },
     noTasksFound: "No se encontraron tareas",
     noTasksFoundDetail: "Prueba ajustando los filtros o crea una tarea nueva.",
     filters: {
@@ -615,6 +670,17 @@ export const es: TranslationDictionaryOverride = {
     item: {
       overdueBy: "Vencida por",
       due: "Vence",
+      overdueByTemplate: "Vencida por {distance}",
+      dueToday: "Vence hoy",
+      dueTemplate: "Vence {distance}",
+    },
+    errors: {
+      patientRequired: "Selecciona un paciente.",
+      todoNotFound: "Tarea no encontrada.",
+      accessDenied: "Acceso denegado.",
+    },
+    apiErrors: {
+      todoIdRequired: "Se requiere el ID de la tarea.",
     },
   },
   userNav: {
@@ -663,6 +729,43 @@ export const es: TranslationDictionaryOverride = {
         description: "Actualizar la información del paciente",
         save: "Guardar cambios",
         saving: "Guardando...",
+      },
+      pageTitle: "Pacientes",
+      activeRecordsTemplate: {
+        singular: "1 registro activo.",
+        pluralTemplate: "{count} registros activos.",
+      },
+      toasts: {
+        deleted: "Paciente eliminado.",
+        deleteFailed: "No se pudo eliminar el paciente.",
+      },
+      detail: {
+        joinedTemplate: "Se unió {relative}",
+        lastUpdatedTemplate: "Última actualización {relative}",
+        supportTeamDescription:
+          "Gestiona el acceso y las invitaciones de cuidadores.",
+        supportTeamEmpty: "Aún no hay miembros de apoyo.",
+      },
+      support: {
+        table: {
+          headers: {
+            supportMember: "Miembro de apoyo",
+            relationship: "Relación",
+            permissions: "Permisos",
+            status: "Estado",
+            invited: "Invitado",
+            actions: "Acciones",
+          },
+          fallbackSupportMember: "Miembro de apoyo",
+        },
+        removeDialog: {
+          title: "¿Eliminar miembro de apoyo?",
+          description: "Perderá el acceso a este paciente de inmediato.",
+        },
+        toasts: {
+          removed: "Miembro de apoyo eliminado.",
+          removeFailed: "No se pudo eliminar el miembro.",
+        },
       },
     },
     dashboard: {
@@ -768,6 +871,66 @@ export const es: TranslationDictionaryOverride = {
         exportRequested: "Solicitud de exportación enviada",
         exportRequestFailed: "No se pudo solicitar la exportación",
       },
+      apiErrors: {
+        forbidden: "Prohibido",
+        missingIntent: "Falta el intent.",
+        campaignReferenceMissing: "Falta la referencia de la campaña.",
+        statusRequired: "El estado es obligatorio.",
+        patientReferenceMissing: "Falta la referencia del paciente.",
+        unsupportedIntent:
+          "Intent de marketplace de administrador no compatible.",
+        internalServerError: "Error interno del servidor.",
+      },
+    },
+    auditLog: {
+      metaTitle: "Registro de auditoría",
+      breadcrumb: "Registro de auditoría",
+      title: "Registro de auditoría",
+      description:
+        "Registro de auditoría completo para el monitoreo de cumplimiento y seguridad",
+      stats: {
+        totalEntries: "Total de entradas",
+        uniqueActors: "Actores únicos",
+        uniquePatients: "Pacientes únicos",
+        last24Hours: "Últimas 24 horas",
+      },
+      export: {
+        title: "Exportar",
+        fields: {
+          format: "Formato",
+          actor: "Actor",
+          action: "Acción",
+          resourceType: "Tipo de recurso",
+          startDate: "Fecha de inicio",
+          endDate: "Fecha de fin",
+        },
+        formats: {
+          csv: "CSV",
+          json: "JSON",
+        },
+        download: "Descargar exportación",
+      },
+      common: {
+        allActors: "Todos los actores",
+        allActions: "Todas las acciones",
+        allResourceTypes: "Todos los tipos",
+      },
+      filters: {
+        title: "Filtros",
+        actor: "Actor",
+        action: "Acción",
+        resourceType: "Tipo de recurso",
+        patientId: "ID del paciente",
+        patientIdPlaceholder: "Introduce el ID del paciente",
+      },
+      entries: {
+        titleTemplate: "Entradas de auditoría ({total} en total)",
+        empty: "No hay entradas de auditoría que coincidan con tus filtros.",
+        actorSystem: "Sistema",
+        patientTemplate: "Paciente: {name} ({email})",
+        resourceTemplate: "Recurso: {resourceId}",
+      },
+      relativeFallback: "recientemente",
     },
   },
   supportWorkspace: {
@@ -1008,6 +1171,19 @@ export const es: TranslationDictionaryOverride = {
       cardDescription:
         "Consulta el análisis del paciente basado en guías clínicas NCCN.",
       noReport: "No hay datos de informe completo disponibles.",
+      toasts: {
+        analysisStarted: "Análisis de guías iniciado.",
+      },
+      emptyState: {
+        noGuidelineSelected: "Aún no se ha seleccionado ninguna guía.",
+        selectGuidelineButton: "Seleccionar una guía",
+        noAnalysisYet: "Aún no hay análisis disponible para esta guía.",
+        runAnalysisButton: "Ejecutar análisis",
+      },
+      selectorDialog: {
+        title: "Seleccionar una guía",
+        description: "Elige una guía para ejecutar el análisis.",
+      },
     },
     timeline: {
       cardTitle: "Línea de tiempo de salud del paciente",
@@ -1034,6 +1210,10 @@ export const es: TranslationDictionaryOverride = {
       empty: "No se encontraron lecturas de biomarcadores para este paciente.",
       recentReadings: "Lecturas recientes",
       trends: "Tendencias",
+      trendsPanel: {
+        empty: "Aún no hay tendencias de biomarcadores.",
+        descriptionFallback: "No hay descripción disponible.",
+      },
       metrics: {
         trackedSingular: "Biomarcador seguido",
         trackedPlural: "Biomarcadores seguidos",
@@ -1048,6 +1228,10 @@ export const es: TranslationDictionaryOverride = {
           referenceRange: "Rango de referencia",
           date: "Fecha",
           status: "Estado",
+        },
+        status: {
+          outOfRange: "Fuera de rango",
+          normal: "Normal",
         },
         referenceRangeNa: "N/D",
       },
@@ -1159,6 +1343,11 @@ export const es: TranslationDictionaryOverride = {
         },
         invitePending: "Invitación en curso",
         independent: "Independiente",
+      },
+      consentStatus: {
+        pending: "Pendiente",
+        active: "Activo",
+        revoked: "Revocado",
       },
       exports: {
         title: "Registro de exportaciones",
@@ -1496,6 +1685,13 @@ export const es: TranslationDictionaryOverride = {
       pageTitle: "Facturación y créditos",
       pageDescription:
         "Gestiona tus créditos y consulta el historial de transacciones",
+      apiErrors: {
+        paymentNotConfigured: "El procesamiento de pagos no está configurado",
+        invalidJsonBody: "Cuerpo JSON no válido",
+        invalidCreditsTemplate:
+          "Los créditos deben ser un número entero mayor o igual que {minCredits}",
+        checkoutFailed: "No se pudo crear el checkout",
+      },
       balance: {
         title: "Saldo de créditos",
         subtitle: "Usa créditos para ejecutar análisis con IA",
@@ -1628,12 +1824,14 @@ export const es: TranslationDictionaryOverride = {
       },
     },
     greeting: "Hola, {preferredName}",
+    greetingFallback: "¡Hola!",
     header: {
       assistant: {
         ready: "Asistente listo",
         inactive: "Asistente inactivo",
         lastSessionTemplate: "Última sesión {timestamp}",
         promptsTemplate: "Preguntas {count}",
+        promptsThisWeekLabel: "Preguntas de esta semana",
         repliesTemplate: "Respuestas {count}",
       },
       careCircle: {
@@ -1814,6 +2012,7 @@ export const es: TranslationDictionaryOverride = {
       title: "Panel del equipo de apoyo",
       metaTitle: "Panel del equipo de apoyo",
       breadcrumb: "Resumen",
+      nameFallback: "Cuidador",
       welcomeBack: "¡Hola de nuevo, {name}!",
       supportingPatient: "Estás cuidando a {count} paciente.",
       supportingPatients: "Estás cuidando a {count} pacientes.",
@@ -1878,6 +2077,10 @@ export const es: TranslationDictionaryOverride = {
           unexpectedResponse: "Respuesta inesperada del servidor.",
           uploadFailed:
             "Error al subir el archivo. Por favor, inténtalo de nuevo.",
+          onlyPatientsCanUploadDocuments:
+            "Solo los pacientes pueden subir documentos.",
+          documentFileRequired: "Se requiere el archivo del documento.",
+          processingStarted: "Documento subido. El procesamiento ha comenzado.",
           unreachable: "No se pudo conectar con el servidor.",
           duplicate: {
             alreadyUploadedToast: "Este archivo ya se subió.",
@@ -1895,6 +2098,7 @@ export const es: TranslationDictionaryOverride = {
         document: "Documento",
         documentDetail: "Detalle del documento",
         uploaded: "Subido",
+        updatedTemplate: "Actualizado {relative}",
         source: "Fuente",
         assistantQuickTake: "Resumen rápido del asistente",
         notSummarized:
@@ -1928,6 +2132,33 @@ export const es: TranslationDictionaryOverride = {
           saving: "Guardando…",
           notReviewed: "No revisado",
           reviewedByCareTeam: " · Revisado por el equipo de cuidado",
+          reviewedTemplate: "Revisado {relative}{reviewer}",
+        },
+        actionMessages: {
+          missingDocumentReference: "Falta la referencia del documento.",
+          retryQueued: "Reintento en cola.",
+          invalidPriority: "Prioridad inválida.",
+          priorityUpdatedTemplate: "Prioridad actualizada a {priority}.",
+          noteRequired: "Se requiere una nota.",
+          annotationAdded: "Nota añadida.",
+          unsupportedAction: "Acción no compatible.",
+          requestFailed: "La solicitud falló. Por favor, inténtalo de nuevo.",
+          onlyPatientsCanManageDocuments:
+            "Solo los pacientes pueden gestionar documentos.",
+          documentDetailsUpdated: "Detalles del documento actualizados.",
+          documentRemoved: "Documento eliminado.",
+          onlyPatientsCanEditDocuments:
+            "Solo los pacientes pueden editar documentos.",
+          markdownContentRequired: "Se requiere contenido Markdown.",
+          documentMarkdownUpdated: "Markdown del documento actualizado.",
+          onlyPatientsCanReprocessDocuments:
+            "Solo los pacientes pueden reprocesar documentos.",
+          documentReprocessingRequested:
+            "Se solicitó el reprocesamiento del documento.",
+          documentNotFound: "Documento no encontrado.",
+          documentDataUnavailable:
+            "Los datos del documento no están disponibles.",
+          unsupportedExportFormat: "Formato de exportación no compatible.",
         },
         processing: {
           completed: "Completado",
@@ -2112,6 +2343,14 @@ export const es: TranslationDictionaryOverride = {
         missingSessionId: "Falta ID de sesión",
         unsupportedAction: "Acción no soportada",
       },
+      apiErrors: {
+        invalidRequestBody: "Cuerpo de solicitud inválido",
+        missingMessages: "Faltan mensajes",
+        missingSessionId: "Falta el ID de sesión",
+        sessionNotFoundOrArchived: "Sesión no encontrada o archivada",
+        emptyPrompt: "El mensaje está vacío",
+        failedToProcessRequest: "No se pudo procesar la solicitud de chat",
+      },
       breadcrumb: "Asistente",
       heroTitle: "Tu Asistente de IA",
       heroDescription:
@@ -2191,6 +2430,10 @@ export const es: TranslationDictionaryOverride = {
       threadItem: {
         noMessages: "Aún no hay mensajes",
       },
+      threadEmptyState: {
+        title: "Iniciar la conversación",
+        description: "Envía el primer mensaje para empezar.",
+      },
       input: {
         label: "Escribe tu mensaje",
         placeholder: "Escribe tu mensaje... (Cmd/Ctrl + Enter para enviar)",
@@ -2202,10 +2445,25 @@ export const es: TranslationDictionaryOverride = {
         sentLive: "Mensaje enviado exitosamente",
         sendFailed: "Error al enviar el mensaje",
       },
+      apiErrors: {
+        failedToGetThread: "No se pudo obtener el hilo.",
+        failedToGetMessages: "No se pudieron obtener los mensajes.",
+        failedToGetThreads: "No se pudieron obtener los hilos.",
+        threadIdAndContentRequired:
+          "Se requieren el ID del hilo y el contenido.",
+        threadIdRequired: "Se requiere el ID del hilo.",
+        messageIdRequired: "Se requiere el ID del mensaje.",
+        invalidAction: "Acción inválida.",
+        failedToSendMessage: "No se pudo enviar el mensaje.",
+        failedToMarkRead: "No se pudieron marcar los mensajes como leídos.",
+        failedToArchiveThread: "No se pudo archivar el hilo.",
+        failedToDeleteMessage: "No se pudo eliminar el mensaje.",
+      },
     },
     caregivers: {
       metaTitle: "Mi equipo de apoyo",
       breadcrumb: "Equipo de apoyo",
+      patientNameFallback: "Paciente",
       actions: {
         inviteErrorRole:
           "Solo los pacientes pueden invitar a miembros del equipo de apoyo.",
@@ -2231,6 +2489,13 @@ export const es: TranslationDictionaryOverride = {
         newRequestToast: "Solicitud de gestión de acceso recibida",
         newRequestDesc: "Revisar y responder a continuación.",
       },
+      apiErrors: {
+        acceptRoleRequired:
+          "Solo los miembros del equipo de apoyo pueden aceptar invitaciones.",
+        relationshipIdRequired: "Se requiere el ID de la relación.",
+        acceptFailed: "No se pudo aceptar la invitación.",
+        revokeFailed: "No se pudo revocar el acceso.",
+      },
       pageTitle: "Mi equipo de apoyo",
       pageDescriptionTemplate:
         "{name}, invita a familiares o amigos para que accedan a tus datos de salud de forma segura. Tú controlas qué pueden ver y puedes revocar el acceso en cualquier momento.",
@@ -2244,6 +2509,10 @@ export const es: TranslationDictionaryOverride = {
           relationshipLabel: "Relación (opcional)",
           relationshipPlaceholder: "Mamá, esposo/a, amigo/a…",
           sendButton: "Enviar invitación",
+        },
+        validation: {
+          alreadyInvited: "Esta persona ya tiene una invitación pendiente.",
+          alreadyMember: "Esta persona ya forma parte de tu equipo de apoyo.",
         },
       },
       empty: {
@@ -2265,6 +2534,24 @@ export const es: TranslationDictionaryOverride = {
         title: "Acceso revocado ({count})",
         description: "Estos miembros ya no tienen acceso.",
       },
+      activity: {
+        title: "Actividad del equipo de apoyo",
+        emptyMessage:
+          "Tu equipo de apoyo aún no ha accedido a tu espacio de trabajo.",
+      },
+      manageRequests: {
+        title: "Solicitudes de acceso",
+        description:
+          "Los cuidadores pueden solicitar permisos de nivel de gestión desde el espacio de soporte. Aprueba o rechaza esas solicitudes abajo.",
+        caregiverNameFallback: "Cuidador",
+        emailPending: "Correo pendiente",
+        pendingReview: "Revisión pendiente",
+        requestedTemplate: "Solicitado {time}",
+        actions: {
+          grant: "Conceder acceso de gestión",
+          deny: "Rechazar solicitud",
+        },
+      },
       card: {
         access: {
           canEditTitle: "Puede editar datos",
@@ -2281,6 +2568,66 @@ export const es: TranslationDictionaryOverride = {
           invited: "Invitado {time}",
           accepted: "Aceptado {time}",
           revoked: "Revocado {time}",
+        },
+        invitationExpiry: {
+          expiredTemplate: "La invitación expiró {time}",
+          expiresTemplate: "La invitación expira {time}",
+        },
+        actions: {
+          resendInvitation: "Reenviar invitación",
+          cancelInvitation: "Cancelar invitación",
+        },
+        dialogs: {
+          cancelInvitation: {
+            title: "¿Cancelar invitación?",
+            descriptionTemplate:
+              "¿Seguro que quieres cancelar la invitación para {name}? Ya no podrá aceptar esta invitación.",
+            cancel: "Conservar invitación",
+            confirm: "Sí, cancelar invitación",
+          },
+          revokeAccess: {
+            title: "¿Revocar acceso?",
+            descriptionTemplate:
+              "¿Seguro que quieres revocar el acceso de {name}? Perderá el acceso a tu información de salud de inmediato.",
+            cancel: "Conservar acceso",
+            confirm: "Sí, revocar acceso",
+          },
+        },
+        permissionsSheet: {
+          title: "Permisos",
+          viewDetailsAria: "Ver detalles de permisos",
+          descriptionTemplate: "Nivel de acceso: {level}",
+          whatTheyCanDo: "Lo que puede hacer",
+          levels: {
+            manage: "Gestionar",
+            view: "Solo ver",
+          },
+          items: {
+            viewDocuments: {
+              label: "Ver documentos",
+              description: "Puede ver los documentos cargados",
+            },
+            uploadDocuments: {
+              label: "Subir documentos",
+              description: "Puede subir nuevos documentos",
+            },
+            readMessages: {
+              label: "Leer mensajes",
+              description: "Puede ver hilos de mensajes",
+            },
+            sendMessages: {
+              label: "Enviar mensajes",
+              description: "Puede enviarte mensajes a ti y a tu equipo",
+            },
+            viewTasks: {
+              label: "Ver tareas",
+              description: "Puede ver tu lista de tareas y pendientes",
+            },
+            manageTasks: {
+              label: "Gestionar tareas",
+              description: "Puede crear, editar y completar tareas",
+            },
+          },
         },
         revokeButton: "Revocar acceso",
         sendingInvitation: "Enviando invitación...",
@@ -2329,10 +2676,14 @@ export const es: TranslationDictionaryOverride = {
           accepted: "Aceptado {time}",
         },
         actions: {
+          viewWorkspace: "Ver espacio de trabajo",
           message: "Mensaje",
           acceptInvitation: "Aceptar invitación",
         },
         pending: "pendiente",
+      },
+      toasts: {
+        invitationAccepted: "Invitación aceptada",
       },
     },
     timeline: {
@@ -2595,6 +2946,7 @@ export const es: TranslationDictionaryOverride = {
       },
       card: {
         selectAria: "Seleccionar {title}",
+        nctPrefix: "NCT",
         score: "Puntuación {score}",
         recruiting: "Reclutando",
         assessNow: "Evaluar ahora",
@@ -2772,6 +3124,11 @@ export const es: TranslationDictionaryOverride = {
       pageTitle: "Investigación con Búsqueda Profunda",
       pageDescription:
         "Utiliza la potencia combinada de Gemini y la Búsqueda de Google para descubrir nuevas opciones de tratamiento, evidencia clínica relevante y citas adaptadas específicamente a tu perfil.",
+      apiErrors: {
+        reportIdRequired: "Se requiere el ID del informe",
+        patientIdRequired: "Se requiere el ID del paciente",
+        reportNotFound: "No se encontró el informe",
+      },
       reportModal: {
         userQuestionLabel: "Pregunta del usuario",
       },
@@ -3556,6 +3913,7 @@ export const es: TranslationDictionaryOverride = {
       pageTitle: "Mercado de Contribución de Datos",
       pageDescriptionTemplate:
         "{name}, con Polaris puedes participar en investigación médica bajo tus propios términos. Explora campañas, decide qué compartir y gestiona tus recompensas en un solo lugar.",
+      nameFallback: "Paciente",
       summaryCards: {
         earnings: {
           title: "Ganancias totales",
@@ -3639,6 +3997,7 @@ export const es: TranslationDictionaryOverride = {
           review: "Revisar",
         },
         rewardLabel: "Recompensa: {amount}",
+        descriptionFallback: "No hay descripción disponible.",
       },
       consent: {
         title: "Gestión de Consentimiento",
@@ -3705,6 +4064,7 @@ export const es: TranslationDictionaryOverride = {
         batches: {
           title: "Lotes de Pagos",
           description: "Detalle de los lotes de pago procesados por Polaris.",
+          empty: "Aún no hay lotes de pago registrados.",
           caption: "Lotes de pago recientes enviados",
           table: {
             batch: "Lote",
@@ -3722,6 +4082,25 @@ export const es: TranslationDictionaryOverride = {
           copiedBadge: "Copiado",
           copyLabel: "Copiar referencia {reference}",
           copyError: "Error al copiar. Inténtalo de nuevo.",
+        },
+      },
+      toasts: {
+        consent: {
+          grantedTitle: "Consentimiento otorgado",
+          grantedDescription:
+            "Polaris incluirá tus datos anonimizados en la próxima exportación.",
+          revokedTitle: "Consentimiento revocado",
+          revokedDescription:
+            "Las futuras exportaciones se detendrán inmediatamente.",
+          updateFailedTitle: "No se pudo actualizar el consentimiento",
+        },
+        exports: {
+          queuedTitle: "Exportación en cola",
+          queuedDescriptionTemplate:
+            "{count} registros en cola para exportación.",
+          queuedDescriptionFallback:
+            "Exportación en cola. Supervisa abajo para completar.",
+          failedTitle: "Error al exportar datos",
         },
       },
       tips: {
@@ -3894,6 +4273,10 @@ export const es: TranslationDictionaryOverride = {
           hint: "Esto afectará a la interfaz, los resúmenes generados por IA y las notificaciones.",
           save: "Guardar cambios",
           saving: "Guardando...",
+          toasts: {
+            invalidSelection: "Selección de idioma no válida.",
+            updated: "Preferencia de idioma actualizada.",
+          },
         },
         connections: {
           title: "Conexiones",
@@ -3918,6 +4301,13 @@ export const es: TranslationDictionaryOverride = {
           title: "Notificaciones",
           description:
             "Personaliza cómo y cuándo quieres recibir actualizaciones sobre tu salud.",
+          toasts: {
+            unsupportedAction: "Acción no compatible",
+            channelsRequired: "Selecciona al menos un canal de entrega.",
+            updateFailed:
+              "No se pudieron actualizar las preferencias de recordatorios.",
+            updated: "Preferencias de recordatorios actualizadas.",
+          },
           form: {
             cardTitle: "Preferencias de recordatorios",
             cardDescription:
@@ -3952,6 +4342,20 @@ export const es: TranslationDictionaryOverride = {
             disabled: "Los recordatorios están desactivados.",
             recentTitle: "Envíos recientes",
             recentEmpty: "No hay envíos recientes registrados.",
+            table: {
+              headers: {
+                scheduled: "Programado",
+                channel: "Canal",
+                status: "Estado",
+                sent: "Enviado",
+              },
+              statuses: {
+                sent: "Enviado",
+                failed: "Fallido",
+                pending: "Pendiente",
+              },
+              notAvailable: "—",
+            },
           },
           components: {
             stats: {

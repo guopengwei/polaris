@@ -5,6 +5,10 @@ export const id: TranslationDictionaryOverride = {
   languageName: "Bahasa Indonesia",
   common: {
     home: "Beranda",
+    labels: {
+      patient: "Pasien",
+      you: "Anda",
+    },
     actions: {
       signIn: "Masuk",
       signUp: "Daftar",
@@ -91,6 +95,19 @@ export const id: TranslationDictionaryOverride = {
       pleaseTryAgain: "Silakan coba lagi",
       noResultsFound: "Tidak ada hasil",
       invalidRequest: "Permintaan tidak valid",
+      unknown: "Tidak diketahui",
+      unauthorized: "Tidak berwenang",
+      forbidden: "Dilarang",
+      internalServerError: "Kesalahan server internal",
+      methodNotAllowed: "Metode tidak diizinkan",
+      invalidJsonPayload: "Payload JSON tidak valid",
+      invalidJsonBody: "Body JSON tidak valid",
+      templateRequired: "Template wajib diisi",
+      patientIdRequired: "ID pasien wajib diisi.",
+      validationFailed: "Validasi gagal",
+      invalidIntent: "Intent tidak valid",
+      invalidAction: "Aksi tidak valid.",
+      invalidColorScheme: "Skema warna tidak valid",
     },
     shortcuts: {
       heading: "Pintasan Keyboard",
@@ -212,6 +229,11 @@ export const id: TranslationDictionaryOverride = {
     },
   },
   landing: {
+    meta: {
+      titleTemplate: "{app} | Didukung Pasien",
+      description:
+        "{app} membantu pasien dan tim pendukung mengatur rekam medis, melacak biomarker, dan menjelajahi uji klinis dengan panduan AI yang penuh empati.",
+    },
     hero: {
       badge: "Pemandu Anda dalam Riset & Uji Klinis",
       title: "Jalani Perjalanan Kesehatan Anda dengan Penuh Keyakinan",
@@ -434,6 +456,7 @@ export const id: TranslationDictionaryOverride = {
       placeholder: "Masukkan alamat email Anda",
       button: "Kirim Tautan Reset",
       buttonLoading: "Mengirim...",
+      successToast: "Tautan reset kata sandi telah dikirim ke email Anda!",
     },
     resetPassword: {
       title: "Atur Kata Sandi Baru",
@@ -442,8 +465,21 @@ export const id: TranslationDictionaryOverride = {
       emailLabel: "Alamat email",
       button: "Reset Kata Sandi",
       buttonLoading: "Mereset...",
+      successToast: "Kata sandi berhasil direset! Silakan masuk kembali.",
+    },
+    betterError: {
+      metaTitle: "Kesalahan Autentikasi",
+      title: "Kesalahan Autentikasi",
+      descriptionFallback:
+        "Kami mengalami masalah saat memproses permintaan Anda. Silakan coba lagi atau hubungi pemilik aplikasi jika masalah berlanjut.",
+      actions: {
+        signIn: "Ke halaman masuk",
+        goHome: "Kembali ke beranda",
+      },
+      errorCodeTemplate: "Kode kesalahan: {code}",
     },
     completeProfile: {
+      title: "Selamat datang! Mari siapkan profil Anda.",
       titleTemplate: "Selamat datang, {name}! Mari lengkapi profil Anda.",
       description:
         "Beberapa detail lagi akan membantu kami menyesuaikan pengalaman dan menghubungkan Anda dengan sumber daya yang tepat.",
@@ -452,6 +488,10 @@ export const id: TranslationDictionaryOverride = {
         "Ini membantu kami memahami bagaimana Anda akan menggunakan Polaris. Anda bisa mengubahnya nanti.",
       button: "Lengkapi Profil",
       buttonLoading: "Menyimpan...",
+      errors: {
+        agreementRequired: "Anda harus menyetujui syarat dan ketentuan.",
+        saveFailed: "Kami belum dapat menyimpan peran Anda. Silakan coba lagi.",
+      },
     },
     errors: {
       invalidFormData: "Data formulir tidak valid.",
@@ -505,6 +545,7 @@ export const id: TranslationDictionaryOverride = {
     error: "Error",
     generic: "Terjadi kesalahan",
     operationFailed: "Operasi gagal",
+    serverConfiguration: "Kesalahan konfigurasi server. Silakan coba lagi.",
   },
   validation: {
     password: {
@@ -524,9 +565,22 @@ export const id: TranslationDictionaryOverride = {
   todos: {
     title: "Daftar Tugas",
     addTask: "Tambah Tugas",
+    viewAllTasks: "Lihat semua tugas",
     createTaskTitle: "Buat Tugas Baru",
     createTaskDescription:
       "Tambahkan tugas baru dengan detail, prioritas, dan tanggal jatuh tempo.",
+    assignedPatientRequired:
+      "Anda perlu pasien yang ditugaskan untuk membuat tugas.",
+    summary: {
+      caughtUp: "Anda sudah mengejar semuanya.",
+      pendingTemplate: "Tugas terbuka: {pending}",
+      pendingOverdueTemplate: "Terbuka: {pending} · Terlambat: {overdue}",
+    },
+    emptyState: {
+      title: "Belum ada tugas",
+      description:
+        "Tambahkan tugas untuk mulai melacak rencana perawatan Anda.",
+    },
     noTasksFound: "Tidak ada tugas ditemukan",
     noTasksFoundDetail: "Coba sesuaikan filter Anda atau buat tugas baru.",
     filters: {
@@ -564,6 +618,17 @@ export const id: TranslationDictionaryOverride = {
     item: {
       overdueBy: "Terlewat",
       due: "Jatuh tempo",
+      overdueByTemplate: "Terlambat {distance}",
+      dueToday: "Jatuh tempo hari ini",
+      dueTemplate: "Jatuh tempo {distance}",
+    },
+    errors: {
+      patientRequired: "Pasien wajib diisi.",
+      todoNotFound: "Tugas tidak ditemukan.",
+      accessDenied: "Akses ditolak.",
+    },
+    apiErrors: {
+      todoIdRequired: "ID tugas wajib diisi.",
     },
   },
   userNav: {
@@ -612,6 +677,42 @@ export const id: TranslationDictionaryOverride = {
         description: "Perbarui informasi pasien",
         save: "Simpan perubahan",
         saving: "Menyimpan...",
+      },
+      pageTitle: "Pasien",
+      activeRecordsTemplate: {
+        singular: "1 catatan aktif.",
+        pluralTemplate: "{count} catatan aktif.",
+      },
+      toasts: {
+        deleted: "Pasien dihapus.",
+        deleteFailed: "Tidak dapat menghapus pasien.",
+      },
+      detail: {
+        joinedTemplate: "Bergabung {relative}",
+        lastUpdatedTemplate: "Terakhir diperbarui {relative}",
+        supportTeamDescription: "Kelola akses dan undangan pendamping.",
+        supportTeamEmpty: "Belum ada anggota dukungan.",
+      },
+      support: {
+        table: {
+          headers: {
+            supportMember: "Anggota dukungan",
+            relationship: "Hubungan",
+            permissions: "Izin",
+            status: "Status",
+            invited: "Diundang",
+            actions: "Aksi",
+          },
+          fallbackSupportMember: "Anggota dukungan",
+        },
+        removeDialog: {
+          title: "Hapus anggota dukungan?",
+          description: "Mereka akan langsung kehilangan akses ke pasien ini.",
+        },
+        toasts: {
+          removed: "Anggota dukungan dihapus.",
+          removeFailed: "Tidak dapat menghapus anggota.",
+        },
       },
     },
     dashboard: {
@@ -717,6 +818,65 @@ export const id: TranslationDictionaryOverride = {
         exportRequested: "Permintaan ekspor dikirim",
         exportRequestFailed: "Gagal meminta ekspor",
       },
+      apiErrors: {
+        forbidden: "Dilarang",
+        missingIntent: "Intent tidak ada.",
+        campaignReferenceMissing: "Referensi kampanye tidak ada.",
+        statusRequired: "Status wajib diisi.",
+        patientReferenceMissing: "Referensi pasien tidak ada.",
+        unsupportedIntent: "Intent marketplace admin tidak didukung.",
+        internalServerError: "Kesalahan server internal.",
+      },
+    },
+    auditLog: {
+      metaTitle: "Log Audit",
+      breadcrumb: "Log Audit",
+      title: "Log Audit",
+      description:
+        "Jejak audit lengkap untuk pemantauan kepatuhan dan keamanan",
+      stats: {
+        totalEntries: "Total entri",
+        uniqueActors: "Aktor unik",
+        uniquePatients: "Pasien unik",
+        last24Hours: "24 jam terakhir",
+      },
+      export: {
+        title: "Ekspor",
+        fields: {
+          format: "Format",
+          actor: "Aktor",
+          action: "Aksi",
+          resourceType: "Jenis sumber daya",
+          startDate: "Tanggal mulai",
+          endDate: "Tanggal selesai",
+        },
+        formats: {
+          csv: "CSV",
+          json: "JSON",
+        },
+        download: "Unduh ekspor",
+      },
+      common: {
+        allActors: "Semua aktor",
+        allActions: "Semua aksi",
+        allResourceTypes: "Semua jenis",
+      },
+      filters: {
+        title: "Filter",
+        actor: "Aktor",
+        action: "Aksi",
+        resourceType: "Jenis sumber daya",
+        patientId: "ID pasien",
+        patientIdPlaceholder: "Masukkan ID pasien",
+      },
+      entries: {
+        titleTemplate: "Entri audit ({total} total)",
+        empty: "Tidak ada entri audit yang cocok dengan filter Anda.",
+        actorSystem: "Sistem",
+        patientTemplate: "Pasien: {name} ({email})",
+        resourceTemplate: "Sumber daya: {resourceId}",
+      },
+      relativeFallback: "baru saja",
     },
   },
   supportWorkspace: {
@@ -963,6 +1123,19 @@ export const id: TranslationDictionaryOverride = {
       cardDescription:
         "Lihat analisis pedoman pasien berdasarkan pedoman praktik klinis NCCN.",
       noReport: "Tidak ada data laporan komprehensif yang tersedia.",
+      toasts: {
+        analysisStarted: "Analisis pedoman dimulai.",
+      },
+      emptyState: {
+        noGuidelineSelected: "Belum ada pedoman yang dipilih.",
+        selectGuidelineButton: "Pilih pedoman",
+        noAnalysisYet: "Belum ada analisis untuk pedoman ini.",
+        runAnalysisButton: "Jalankan analisis",
+      },
+      selectorDialog: {
+        title: "Pilih pedoman",
+        description: "Pilih pedoman untuk menjalankan analisis.",
+      },
     },
     timeline: {
       cardTitle: "Linimasa Kesehatan Pasien",
@@ -989,6 +1162,10 @@ export const id: TranslationDictionaryOverride = {
       empty: "Tidak ada pembacaan biomarker untuk pasien ini.",
       recentReadings: "Pembacaan terbaru",
       trends: "Tren",
+      trendsPanel: {
+        empty: "Belum ada tren biomarker.",
+        descriptionFallback: "Tidak ada deskripsi tersedia.",
+      },
       metrics: {
         trackedSingular: "Biomarker terlacak",
         trackedPlural: "Biomarker terlacak",
@@ -1003,6 +1180,10 @@ export const id: TranslationDictionaryOverride = {
           referenceRange: "Rentang Referensi",
           date: "Tanggal",
           status: "Status",
+        },
+        status: {
+          outOfRange: "Di luar rentang",
+          normal: "Normal",
         },
         referenceRangeNa: "N/A",
       },
@@ -1112,6 +1293,11 @@ export const id: TranslationDictionaryOverride = {
         },
         invitePending: "Undangan sedang diproses",
         independent: "Independen",
+      },
+      consentStatus: {
+        pending: "Tertunda",
+        active: "Aktif",
+        revoked: "Dicabut",
       },
       exports: {
         title: "Log ekspor",
@@ -1439,12 +1625,14 @@ export const id: TranslationDictionaryOverride = {
     inviteSupportTeam: "Undang anggota tim pendukung",
     getSecondOpinion: "Pendapat Kedua",
     greeting: "Hai, {preferredName}!",
+    greetingFallback: "Hai!",
     header: {
       assistant: {
         ready: "Asisten siap",
         inactive: "Asisten tidak aktif",
         lastSessionTemplate: "Sesi terakhir {timestamp}",
         promptsTemplate: "Instruksi {count}",
+        promptsThisWeekLabel: "Instruksi minggu ini",
         repliesTemplate: "Respons {count}",
       },
       careCircle: {
@@ -1619,6 +1807,7 @@ export const id: TranslationDictionaryOverride = {
       title: "Dasbor Tim Pendukung",
       metaTitle: "Dasbor Tim Pendukung",
       breadcrumb: "Gambaran Umum",
+      nameFallback: "Pendamping",
       welcomeBack: "Selamat datang kembali, {name}!",
       supportingPatient: "Anda mendampingi {count} pasien.",
       supportingPatients: "Anda mendampingi {count} pasien.",
@@ -1655,6 +1844,13 @@ export const id: TranslationDictionaryOverride = {
       breadcrumb: "Penagihan",
       pageTitle: "Penagihan & Kredit",
       pageDescription: "Kelola kredit Anda dan lihat riwayat transaksi",
+      apiErrors: {
+        paymentNotConfigured: "Pemrosesan pembayaran tidak dikonfigurasi",
+        invalidJsonBody: "Body JSON tidak valid",
+        invalidCreditsTemplate:
+          "Kredit harus berupa bilangan bulat yang lebih besar atau sama dengan {minCredits}",
+        checkoutFailed: "Gagal membuat checkout",
+      },
       balance: {
         title: "Saldo Kredit",
         subtitle: "Gunakan kredit untuk menjalankan analisis berbasis AI",
@@ -1815,6 +2011,10 @@ export const id: TranslationDictionaryOverride = {
           successTemplate: "{file} berhasil diunggah.",
           unexpectedResponse: "Respons server tidak terduga.",
           uploadFailed: "Gagal mengunggah berkas. Silakan coba lagi.",
+          onlyPatientsCanUploadDocuments:
+            "Hanya pasien yang dapat mengunggah dokumen.",
+          documentFileRequired: "File dokumen wajib diisi.",
+          processingStarted: "Dokumen diunggah. Pemrosesan telah dimulai.",
           unreachable: "Tidak dapat menjangkau server.",
           duplicate: {
             alreadyUploadedToast: "Berkas ini sudah diunggah.",
@@ -1832,6 +2032,7 @@ export const id: TranslationDictionaryOverride = {
         document: "Dokumen",
         documentDetail: "Detail Dokumen",
         uploaded: "Diunggah",
+        updatedTemplate: "Diperbarui {relative}",
         source: "Sumber",
         assistantQuickTake: "Ringkasan Cepat Asisten",
         notSummarized:
@@ -1864,6 +2065,32 @@ export const id: TranslationDictionaryOverride = {
           saving: "Menyimpan…",
           notReviewed: "Belum ditinjau",
           reviewedByCareTeam: " · Ditinjau oleh tim perawatan",
+          reviewedTemplate: "Ditinjau {relative}{reviewer}",
+        },
+        actionMessages: {
+          missingDocumentReference: "Referensi dokumen tidak ditemukan.",
+          retryQueued: "Percobaan ulang masuk antrean.",
+          invalidPriority: "Prioritas tidak valid.",
+          priorityUpdatedTemplate: "Prioritas diperbarui menjadi {priority}.",
+          noteRequired: "Catatan wajib diisi.",
+          annotationAdded: "Catatan ditambahkan.",
+          unsupportedAction: "Aksi tidak didukung.",
+          requestFailed: "Permintaan gagal. Silakan coba lagi.",
+          onlyPatientsCanManageDocuments:
+            "Hanya pasien yang dapat mengelola dokumen.",
+          documentDetailsUpdated: "Detail dokumen diperbarui.",
+          documentRemoved: "Dokumen dihapus.",
+          onlyPatientsCanEditDocuments:
+            "Hanya pasien yang dapat mengedit dokumen.",
+          markdownContentRequired: "Konten Markdown wajib diisi.",
+          documentMarkdownUpdated: "Markdown dokumen diperbarui.",
+          onlyPatientsCanReprocessDocuments:
+            "Hanya pasien yang dapat memproses ulang dokumen.",
+          documentReprocessingRequested:
+            "Permintaan pemrosesan ulang dokumen dikirim.",
+          documentNotFound: "Dokumen tidak ditemukan.",
+          documentDataUnavailable: "Data dokumen tidak tersedia.",
+          unsupportedExportFormat: "Format ekspor tidak didukung.",
         },
         processing: {
           completed: "Selesai",
@@ -2045,6 +2272,14 @@ export const id: TranslationDictionaryOverride = {
         missingSessionId: "ID sesi hilang",
         unsupportedAction: "Tindakan tidak didukung",
       },
+      apiErrors: {
+        invalidRequestBody: "Body permintaan tidak valid",
+        missingMessages: "Pesan tidak ada",
+        missingSessionId: "ID sesi tidak ada",
+        sessionNotFoundOrArchived: "Sesi tidak ditemukan atau diarsipkan",
+        emptyPrompt: "Prompt kosong",
+        failedToProcessRequest: "Gagal memproses permintaan chat",
+      },
       breadcrumb: "Asisten",
       heroTitle: "Ruang Kerja Asisten AI",
       heroDescription:
@@ -2121,6 +2356,10 @@ export const id: TranslationDictionaryOverride = {
       threadItem: {
         noMessages: "Belum ada pesan",
       },
+      threadEmptyState: {
+        title: "Mulai percakapan",
+        description: "Kirim pesan pertama untuk memulai.",
+      },
       input: {
         label: "Ketik pesan Anda",
         placeholder: "Ketik pesan... (Cmd/Ctrl + Enter untuk mengirim)",
@@ -2132,10 +2371,24 @@ export const id: TranslationDictionaryOverride = {
         sentLive: "Pesan berhasil dikirim",
         sendFailed: "Gagal mengirim pesan",
       },
+      apiErrors: {
+        failedToGetThread: "Gagal mengambil thread.",
+        failedToGetMessages: "Gagal mengambil pesan.",
+        failedToGetThreads: "Gagal mengambil daftar thread.",
+        threadIdAndContentRequired: "ID thread dan konten wajib diisi.",
+        threadIdRequired: "ID thread wajib diisi.",
+        messageIdRequired: "ID pesan wajib diisi.",
+        invalidAction: "Aksi tidak valid.",
+        failedToSendMessage: "Gagal mengirim pesan.",
+        failedToMarkRead: "Gagal menandai pesan sebagai dibaca.",
+        failedToArchiveThread: "Gagal mengarsipkan thread.",
+        failedToDeleteMessage: "Gagal menghapus pesan.",
+      },
     },
     caregivers: {
       metaTitle: "Tim Pendukung Saya",
       breadcrumb: "Tim Pendukung",
+      patientNameFallback: "Pasien",
       actions: {
         inviteErrorRole:
           "Hanya pasien yang dapat mengundang anggota tim pendukung.",
@@ -2160,6 +2413,13 @@ export const id: TranslationDictionaryOverride = {
         newRequestToast: "Permintaan kelola akses diterima",
         newRequestDesc: "Tinjau dan tanggapi di bawah.",
       },
+      apiErrors: {
+        acceptRoleRequired:
+          "Hanya anggota tim pendukung yang dapat menerima undangan.",
+        relationshipIdRequired: "ID hubungan wajib diisi.",
+        acceptFailed: "Gagal menerima undangan.",
+        revokeFailed: "Gagal mencabut akses.",
+      },
       pageTitle: "Tim Pendukung Saya",
       pageDescriptionTemplate:
         "{name}, undang keluarga atau teman untuk mengakses data kesehatan Anda secara aman. Anda memegang kendali penuh atas siapa yang melihat apa dan dapat mencabut akses kapan saja.",
@@ -2173,6 +2433,11 @@ export const id: TranslationDictionaryOverride = {
           relationshipLabel: "Hubungan (opsional)",
           relationshipPlaceholder: "Ibu, pasangan, teman…",
           sendButton: "Kirim Undangan",
+        },
+        validation: {
+          alreadyInvited: "Orang ini sudah memiliki undangan tertunda.",
+          alreadyMember:
+            "Orang ini sudah menjadi bagian dari tim pendukung Anda.",
         },
       },
       empty: {
@@ -2193,6 +2458,23 @@ export const id: TranslationDictionaryOverride = {
         title: "Akses dicabut ({count})",
         description: "Anggota ini tidak lagi memiliki akses.",
       },
+      activity: {
+        title: "Aktivitas tim pendukung",
+        emptyMessage: "Tim pendukung Anda belum mengakses ruang kerja Anda.",
+      },
+      manageRequests: {
+        title: "Kelola permintaan akses",
+        description:
+          "Pendamping dapat meminta izin tingkat kelola dari Ruang Kerja Dukungan. Setujui atau tolak permintaan tersebut di bawah.",
+        caregiverNameFallback: "Pendamping",
+        emailPending: "Email tertunda",
+        pendingReview: "Menunggu tinjauan",
+        requestedTemplate: "Diminta {time}",
+        actions: {
+          grant: "Berikan akses kelola",
+          deny: "Tolak permintaan",
+        },
+      },
       card: {
         access: {
           canEditTitle: "Dapat menyunting data",
@@ -2209,6 +2491,66 @@ export const id: TranslationDictionaryOverride = {
           invited: "Diundang {time}",
           accepted: "Diterima {time}",
           revoked: "Dicabut {time}",
+        },
+        invitationExpiry: {
+          expiredTemplate: "Undangan kedaluwarsa {time}",
+          expiresTemplate: "Undangan akan kedaluwarsa {time}",
+        },
+        actions: {
+          resendInvitation: "Kirim ulang undangan",
+          cancelInvitation: "Batalkan undangan",
+        },
+        dialogs: {
+          cancelInvitation: {
+            title: "Batalkan undangan?",
+            descriptionTemplate:
+              "Anda yakin ingin membatalkan undangan untuk {name}? Mereka tidak akan bisa menerima undangan ini lagi.",
+            cancel: "Simpan undangan",
+            confirm: "Ya, batalkan undangan",
+          },
+          revokeAccess: {
+            title: "Cabut akses?",
+            descriptionTemplate:
+              "Anda yakin ingin mencabut akses untuk {name}? Mereka akan langsung kehilangan akses ke informasi kesehatan Anda.",
+            cancel: "Pertahankan akses",
+            confirm: "Ya, cabut akses",
+          },
+        },
+        permissionsSheet: {
+          title: "Izin",
+          viewDetailsAria: "Lihat detail izin",
+          descriptionTemplate: "Tingkat akses: {level}",
+          whatTheyCanDo: "Yang dapat mereka lakukan",
+          levels: {
+            manage: "Kelola",
+            view: "Hanya lihat",
+          },
+          items: {
+            viewDocuments: {
+              label: "Lihat dokumen",
+              description: "Dapat melihat dokumen yang diunggah",
+            },
+            uploadDocuments: {
+              label: "Unggah dokumen",
+              description: "Dapat mengunggah dokumen baru",
+            },
+            readMessages: {
+              label: "Baca pesan",
+              description: "Dapat melihat thread pesan",
+            },
+            sendMessages: {
+              label: "Kirim pesan",
+              description: "Dapat mengirim pesan kepada Anda dan tim Anda",
+            },
+            viewTasks: {
+              label: "Lihat tugas",
+              description: "Dapat melihat daftar tugas dan pekerjaan Anda",
+            },
+            manageTasks: {
+              label: "Kelola tugas",
+              description: "Dapat membuat, mengedit, dan menyelesaikan tugas",
+            },
+          },
         },
         revokeButton: "Cabut akses",
         sendingInvitation: "Mengirim undangan...",
@@ -2254,10 +2596,14 @@ export const id: TranslationDictionaryOverride = {
         },
         meta: { invited: "Diundang {time}", accepted: "Diterima {time}" },
         actions: {
+          viewWorkspace: "Lihat ruang kerja",
           message: "Kirim pesan",
           acceptInvitation: "Terima undangan",
         },
         pending: "tertunda",
+      },
+      toasts: {
+        invitationAccepted: "Undangan diterima",
       },
     },
     timeline: {
@@ -2511,6 +2857,7 @@ export const id: TranslationDictionaryOverride = {
       },
       card: {
         selectAria: "Pilih {title}",
+        nctPrefix: "NCT",
         score: "Skor {score}",
         recruiting: "Merekrut",
         assessNow: "Nilai Sekarang",
@@ -3361,6 +3708,11 @@ export const id: TranslationDictionaryOverride = {
         unknownAction: "Unknown action",
         roundSummaryFallback: "Unable to generate summary for this round.",
       },
+      apiErrors: {
+        reportIdRequired: "ID laporan wajib diisi",
+        patientIdRequired: "ID pasien wajib diisi",
+        reportNotFound: "Laporan tidak ditemukan",
+      },
       credits: {
         title: "Credits Required",
         description:
@@ -3454,6 +3806,7 @@ export const id: TranslationDictionaryOverride = {
       pageTitle: "Marketplace Kontribusi Data",
       pageDescriptionTemplate:
         "{name}, Polaris membantu Anda berkontribusi pada riset dengan cara yang Anda kendalikan. Tinjau kampanye, atur persetujuan, dan pantau pembayaran di satu tempat.",
+      nameFallback: "Pasien",
       empty: {
         title: "Belum Ada Kampanye Kontribusi Tersedia",
         description:
@@ -3506,6 +3859,7 @@ export const id: TranslationDictionaryOverride = {
         organizationFallback: "Studi Independen",
         badge: { consented: "Disetujui", review: "Tinjau" },
         rewardLabel: "Hadiah {amount}",
+        descriptionFallback: "Tidak ada deskripsi tersedia.",
       },
       consent: {
         title: "Kokpit Persetujuan",
@@ -3540,6 +3894,7 @@ export const id: TranslationDictionaryOverride = {
         },
         batches: {
           title: "Batch Pembayaran",
+          empty: "Belum ada batch pembayaran yang tercatat.",
           caption:
             "Batch pembayaran terbaru yang diajukan untuk pembayaran marketplace",
           table: {
@@ -3549,6 +3904,24 @@ export const id: TranslationDictionaryOverride = {
             submitted: "Diajukan",
             status: "Status",
           },
+        },
+      },
+      toasts: {
+        consent: {
+          grantedTitle: "Izin diberikan",
+          grantedDescription:
+            "Polaris akan menyertakan data anonim Anda pada ekspor berikutnya.",
+          revokedTitle: "Izin dicabut",
+          revokedDescription: "Ekspor berikutnya akan berhenti segera.",
+          updateFailedTitle: "Gagal memperbarui izin",
+        },
+        exports: {
+          queuedTitle: "Ekspor diantrikan",
+          queuedDescriptionTemplate:
+            "Mengantrikan {count} catatan untuk diekspor.",
+          queuedDescriptionFallback:
+            "Tugas ekspor diantrikan. Pantau di bawah hingga selesai.",
+          failedTitle: "Gagal mengekspor data",
         },
       },
       tips: {
@@ -3720,6 +4093,10 @@ export const id: TranslationDictionaryOverride = {
           hint: "Pengaturan ini menentukan bahasa untuk konten AI dan ringkasan.",
           save: "Simpan Preferensi",
           saving: "Menyimpan...",
+          toasts: {
+            invalidSelection: "Pilihan bahasa tidak valid.",
+            updated: "Preferensi bahasa diperbarui.",
+          },
         },
         connections: {
           title: "Koneksi",
@@ -3744,6 +4121,12 @@ export const id: TranslationDictionaryOverride = {
           title: "Notifikasi",
           description:
             "Atur bagaimana Polaris memberi tahu Anda tentang pembaruan penting.",
+          toasts: {
+            unsupportedAction: "Tindakan tidak didukung",
+            channelsRequired: "Pilih setidaknya satu saluran pengiriman.",
+            updateFailed: "Tidak dapat memperbarui preferensi pengingat.",
+            updated: "Preferensi pengingat diperbarui.",
+          },
           form: {
             cardTitle: "Preferensi Pengingat",
             cardDescription:
@@ -3774,6 +4157,20 @@ export const id: TranslationDictionaryOverride = {
             disabled: "Pengingat saat ini dinonaktifkan.",
             recentTitle: "Pengiriman Terbaru",
             recentEmpty: "Belum ada pengingat yang tercatat.",
+            table: {
+              headers: {
+                scheduled: "Dijadwalkan",
+                channel: "Saluran",
+                status: "Status",
+                sent: "Terkirim",
+              },
+              statuses: {
+                sent: "Terkirim",
+                failed: "Gagal",
+                pending: "Tertunda",
+              },
+              notAvailable: "—",
+            },
           },
         },
         email: {

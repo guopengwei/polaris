@@ -1,13 +1,18 @@
 import { db } from "~/lib/database/db.server";
+import { getMergedDictionary } from "~/lib/i18n/dictionaries";
+import { resolveRequestLanguage } from "~/lib/i18n/server";
 import { assertPatientAccess } from "~/lib/services/patient-access.server";
 import { requireUser } from "~/middlewares/auth-guard";
 import type { Route } from "./+types/documents.$documentId.download";
 
 export async function loader({ params, request, context }: Route.LoaderArgs) {
   const { user } = await requireUser(request.headers);
+  const { language } = await resolveRequestLanguage(request);
+  const uiCopy = getMergedDictionary(language);
+  const messages = uiCopy.dashboard.documents.detail.actionMessages;
   const documentId = params.documentId;
   if (!documentId) {
-    return new Response("Missing document reference.", { status: 400 });
+    return new Response(messages.missingDocumentReference, { status: 400 });
   }
 
   const record = await db.query.documents.findFirst({
@@ -15,14 +20,14 @@ export async function loader({ params, request, context }: Route.LoaderArgs) {
   });
 
   if (!record) {
-    return new Response("Document not found.", { status: 404 });
+    return new Response(messages.documentNotFound, { status: 404 });
   }
 
   await assertPatientAccess(user.id, user.role, record.patientId);
 
   const object = await context.cloudflare.env.R2.get(record.storageKey);
   if (!object) {
-    return new Response("Document data unavailable.", { status: 404 });
+    return new Response(messages.documentDataUnavailable, { status: 404 });
   }
 
   const url = new URL(request.url);

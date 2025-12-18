@@ -1,6 +1,8 @@
 import { type ActionFunctionArgs, data } from "react-router";
 
 import { isPatientRole } from "~/lib/constants/roles";
+import { getMergedDictionary } from "~/lib/i18n/dictionaries";
+import { resolveRequestLanguage } from "~/lib/i18n/server";
 import {
   DocumentInsightError,
   updateDocumentMarkdown,
@@ -8,10 +10,14 @@ import {
 import { requireUser } from "~/middlewares/auth-guard";
 import type { DocumentMutationResponse } from "~/types/documents";
 export async function action({ request, params }: ActionFunctionArgs) {
+  const { language } = await resolveRequestLanguage(request);
+  const uiCopy = getMergedDictionary(language);
+  const messages = uiCopy.dashboard.documents.detail.actionMessages;
+
   const method = request.method.toUpperCase();
   if (method !== "PATCH") {
     return data<DocumentMutationResponse>(
-      { status: "error", message: "Method not allowed." },
+      { status: "error", message: uiCopy.common.messages.methodNotAllowed },
       { status: 405 },
     );
   }
@@ -19,14 +25,14 @@ export async function action({ request, params }: ActionFunctionArgs) {
   const { user } = await requireUser(request.headers);
   if (!isPatientRole(user.role)) {
     return data<DocumentMutationResponse>(
-      { status: "error", message: "Only patients can edit documents." },
+      { status: "error", message: messages.onlyPatientsCanEditDocuments },
       { status: 403 },
     );
   }
 
   if (!params.documentId) {
     return data<DocumentMutationResponse>(
-      { status: "error", message: "Document reference is missing." },
+      { status: "error", message: messages.missingDocumentReference },
       { status: 400 },
     );
   }
@@ -39,7 +45,7 @@ export async function action({ request, params }: ActionFunctionArgs) {
 
   if (!markdown) {
     return data<DocumentMutationResponse>(
-      { status: "error", message: "Markdown content is required." },
+      { status: "error", message: messages.markdownContentRequired },
       { status: 422 },
     );
   }
@@ -55,7 +61,7 @@ export async function action({ request, params }: ActionFunctionArgs) {
 
     return data<DocumentMutationResponse>({
       status: "success",
-      message: "Document markdown updated.",
+      message: messages.documentMarkdownUpdated,
       documentId: params.documentId,
     });
   } catch (error) {
@@ -69,7 +75,7 @@ export async function action({ request, params }: ActionFunctionArgs) {
     return data<DocumentMutationResponse>(
       {
         status: "error",
-        message: "We could not update this document. Please try again.",
+        message: messages.requestFailed,
       },
       { status: 500 },
     );

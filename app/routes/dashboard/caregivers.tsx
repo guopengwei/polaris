@@ -26,6 +26,9 @@ import { toast } from "sonner";
 import { useTranslations } from "~/lib/i18n/context";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries";
 import { resolveEffectiveAiLanguage } from "~/lib/i18n/effective-language.server";
+import { formatTranslation } from "~/lib/i18n/format";
+import { getMetaDictionary } from "~/lib/i18n/meta";
+import { resolveRequestLanguage } from "~/lib/i18n/server";
 
 function useCaregiverTranslations() {
   const translations = useTranslations().dashboard.caregivers;
@@ -66,10 +69,7 @@ import {
 } from "~/components/ui/sheet";
 import { StatusBadge } from "~/components/ui/status-badge";
 import { Switch } from "~/components/ui/switch";
-import {
-  getCaregiverPermissionConfig,
-  isPatientRole,
-} from "~/lib/constants/roles";
+import { isPatientRole } from "~/lib/constants/roles";
 import {
   type CaregiverAccessLevel,
   type CaregiverRelationshipWithUsers,
@@ -111,9 +111,11 @@ type LoaderData = {
 };
 
 const CAREGIVERS_ROUTE = "/dashboard/caregivers" as const;
-export const meta: MetaFunction<typeof loader> = ({ data }) => [
-  { title: data?.metaTitle ?? "My Support Team" },
-];
+export const meta: MetaFunction<typeof loader> = ({ data, matches }) => {
+  const fallbackTitle =
+    getMetaDictionary(matches).dashboard.caregivers.metaTitle;
+  return [{ title: data?.metaTitle ?? fallbackTitle }];
+};
 
 export const handle = {
   breadcrumb: (t: (key: string) => string) => ({
@@ -127,7 +129,12 @@ export async function loader({ request }: LoaderFunctionArgs) {
 
   // Only patients can manage their caregivers via this route
   if (!isPatientRole(user.role)) {
-    throw new Response("Not Found", { status: 404 });
+    const { language } = await resolveRequestLanguage(request);
+    const uiCopy = getMergedDictionary(language);
+    throw new Response(uiCopy.notFound.pageNotFoundDetail, {
+      status: 404,
+      statusText: uiCopy.errors.boundary.notFoundTitle,
+    });
   }
 
   const [caregivers, manageRequests, auditEntries, auditResourceTypes] =
@@ -140,7 +147,7 @@ export async function loader({ request }: LoaderFunctionArgs) {
 
   const language = await resolveEffectiveAiLanguage({ request, user });
   const t = getMergedDictionary(language).dashboard.caregivers;
-  const metaTitle = t.metaTitle ?? "My Support Team";
+  const metaTitle = t.metaTitle;
 
   return data<LoaderData>({
     caregivers,
@@ -168,9 +175,7 @@ export async function action({ request, context }: ActionFunctionArgs) {
     if (!isPatientRole(user.role)) {
       return data(
         {
-          error:
-            actionsT?.inviteErrorRole ??
-            "Only patients can invite support team members.",
+          error: actionsT.inviteErrorRole,
         },
         { status: 403 },
       );
@@ -184,10 +189,7 @@ export async function action({ request, context }: ActionFunctionArgs) {
         : undefined;
 
     if (typeof email !== "string") {
-      return data(
-        { error: actionsT?.emailRequired ?? "Email is required." },
-        { status: 400 },
-      );
+      return data({ error: actionsT.emailRequired }, { status: 400 });
     }
 
     // Rate limiting: check pending invitations count
@@ -200,9 +202,7 @@ export async function action({ request, context }: ActionFunctionArgs) {
       return data(
         {
           status: "error",
-          error:
-            actionsT?.maxInvitesError ??
-            "You have reached the maximum number of pending invitations (10). Please wait for existing invitations to be accepted or cancel them before sending more.",
+          error: actionsT.maxInvitesError,
         },
         { status: 429 },
       );
@@ -223,7 +223,7 @@ export async function action({ request, context }: ActionFunctionArgs) {
           {
             relationshipId,
             patientId: user.id,
-            patientName: user.name || "Patient",
+            patientName: user.name || t.patientNameFallback,
             patientEmail: user.email,
             caregiverId: relationshipData.caregiverId,
             caregiverName: relationshipData.caregiver.name,
@@ -240,9 +240,7 @@ export async function action({ request, context }: ActionFunctionArgs) {
       return data({ status: "success" });
     } catch (error) {
       const message =
-        error instanceof Error
-          ? error.message
-          : (actionsT?.inviteErrorGeneric ?? "Unable to send invitation.");
+        error instanceof Error ? error.message : actionsT.inviteErrorGeneric;
       return data({ status: "error", error: message }, { status: 400 });
     }
   }
@@ -255,10 +253,7 @@ export async function action({ request, context }: ActionFunctionArgs) {
       typeof relationshipId !== "string" ||
       !isCaregiverAccessLevel(accessLevel)
     ) {
-      return data(
-        { error: actionsT?.invalidRequest ?? "Invalid request." },
-        { status: 400 },
-      );
+      return data({ error: actionsT.invalidRequest }, { status: 400 });
     }
 
     try {
@@ -279,7 +274,7 @@ export async function action({ request, context }: ActionFunctionArgs) {
           {
             relationshipId,
             patientId: user.id,
-            patientName: user.name || "Patient",
+            patientName: user.name || t.patientNameFallback,
             patientEmail: user.email,
             caregiverId: updatedRelationship.caregiverId,
             caregiverName: updatedRelationship.caregiver.name,
@@ -296,10 +291,7 @@ export async function action({ request, context }: ActionFunctionArgs) {
       return data({ status: "success" });
     } catch (error) {
       const message =
-        error instanceof Error
-          ? error.message
-          : (actionsT?.updateError ??
-            "Unable to update support team permissions.");
+        error instanceof Error ? error.message : actionsT.updateError;
       return data({ status: "error", error: message }, { status: 400 });
     }
   }
@@ -307,10 +299,7 @@ export async function action({ request, context }: ActionFunctionArgs) {
   if (intent === "revoke-access") {
     const relationshipId = formData.get("relationshipId");
     if (typeof relationshipId !== "string") {
-      return data(
-        { error: actionsT?.invalidRequest ?? "Invalid request." },
-        { status: 400 },
-      );
+      return data({ error: actionsT.invalidRequest }, { status: 400 });
     }
 
     try {
@@ -328,7 +317,7 @@ export async function action({ request, context }: ActionFunctionArgs) {
           {
             relationshipId,
             patientId: user.id,
-            patientName: user.name || "Patient",
+            patientName: user.name || t.patientNameFallback,
             patientEmail: user.email,
             caregiverId: relationshipData.caregiverId,
             caregiverName: relationshipData.caregiver.name,
@@ -343,9 +332,7 @@ export async function action({ request, context }: ActionFunctionArgs) {
       return data({ status: "success" });
     } catch (error) {
       const message =
-        error instanceof Error
-          ? error.message
-          : (actionsT?.revokeError ?? "Unable to revoke access.");
+        error instanceof Error ? error.message : actionsT.revokeError;
       return data({ status: "error", error: message }, { status: 400 });
     }
   }
@@ -354,9 +341,7 @@ export async function action({ request, context }: ActionFunctionArgs) {
     if (!isPatientRole(user.role)) {
       return data(
         {
-          error:
-            actionsT?.respondErrorRole ??
-            "Only patients can resolve manage access requests.",
+          error: actionsT.respondErrorRole,
         },
         { status: 403 },
       );
@@ -367,10 +352,7 @@ export async function action({ request, context }: ActionFunctionArgs) {
       typeof relationshipId !== "string" ||
       (decision !== "approve" && decision !== "deny")
     ) {
-      return data(
-        { error: actionsT?.invalidRequest ?? "Invalid request." },
-        { status: 400 },
-      );
+      return data({ error: actionsT.invalidRequest }, { status: 400 });
     }
     try {
       if (decision === "approve") {
@@ -391,10 +373,7 @@ export async function action({ request, context }: ActionFunctionArgs) {
       return data({ status: "success" });
     } catch (error) {
       const message =
-        error instanceof Error
-          ? error.message
-          : (actionsT?.respondErrorGeneric ??
-            "Unable to update this access request.");
+        error instanceof Error ? error.message : actionsT.respondErrorGeneric;
       return data({ status: "error", error: message }, { status: 400 });
     }
   }
@@ -403,19 +382,14 @@ export async function action({ request, context }: ActionFunctionArgs) {
     if (!isPatientRole(user.role)) {
       return data(
         {
-          error:
-            actionsT?.resendErrorRole ??
-            "Only patients can resend invitations.",
+          error: actionsT.resendErrorRole,
         },
         { status: 403 },
       );
     }
     const relationshipId = formData.get("relationshipId");
     if (typeof relationshipId !== "string") {
-      return data(
-        { error: actionsT?.invalidRequest ?? "Invalid request." },
-        { status: 400 },
-      );
+      return data({ error: actionsT.invalidRequest }, { status: 400 });
     }
     try {
       await resendInvitation({
@@ -430,7 +404,7 @@ export async function action({ request, context }: ActionFunctionArgs) {
           {
             relationshipId,
             patientId: user.id,
-            patientName: user.name || "Patient",
+            patientName: user.name || t.patientNameFallback,
             patientEmail: user.email,
             caregiverId: relationshipData.caregiverId,
             caregiverName: relationshipData.caregiver.name,
@@ -447,16 +421,14 @@ export async function action({ request, context }: ActionFunctionArgs) {
       return data({ status: "success" });
     } catch (error) {
       const message =
-        error instanceof Error
-          ? error.message
-          : (actionsT?.resendErrorGeneric ?? "Unable to resend invitation.");
+        error instanceof Error ? error.message : actionsT.resendErrorGeneric;
       return data({ status: "error", error: message }, { status: 400 });
     }
   }
 
   return data(
     {
-      error: actionsT?.unsupportedAction ?? "Unsupported action.",
+      error: actionsT.unsupportedAction,
     },
     { status: 400 },
   );
@@ -519,8 +491,8 @@ export default function CaregiversRoute({
         e.preventDefault();
         const message =
           existingCaregiver.status === "pending"
-            ? "This person already has a pending invitation."
-            : "This person is already part of your support team.";
+            ? t.invite.validation.alreadyInvited
+            : t.invite.validation.alreadyMember;
         setEmailError(message);
         toast.error(message);
         return;
@@ -587,9 +559,9 @@ export default function CaregiversRoute({
       return;
     }
     if (manageRequestFetcher.data.status === "success") {
-      toast.success("Access request updated.");
+      toast.success(t.actions.successRequestUpdated);
       revalidator.revalidate();
-      setLiveMessage("Access request updated.");
+      setLiveMessage(t.actions.successRequestUpdated);
     } else if (manageRequestFetcher.data.error) {
       toast.error(manageRequestFetcher.data.error);
       setLiveMessage(manageRequestFetcher.data.error);
@@ -598,19 +570,25 @@ export default function CaregiversRoute({
     manageRequestFetcher.data,
     manageRequestFetcher.state,
     revalidator.revalidate,
+    t.actions.successRequestUpdated,
   ]);
 
   useEffect(() => {
     if (resendFetcher.state !== "idle" || !resendFetcher.data) return;
     if (resendFetcher.data.status === "success") {
-      toast.success("Invitation resent successfully");
+      toast.success(t.actions.successResend);
       revalidator.revalidate();
-      setLiveMessage("Invitation resent successfully");
+      setLiveMessage(t.actions.successResend);
     } else if (resendFetcher.data.error) {
       toast.error(resendFetcher.data.error);
       setLiveMessage(resendFetcher.data.error);
     }
-  }, [resendFetcher.data, resendFetcher.state, revalidator.revalidate]);
+  }, [
+    resendFetcher.data,
+    resendFetcher.state,
+    revalidator.revalidate,
+    t.actions.successResend,
+  ]);
 
   // Optimistic invitation from form data
   const optimisticInvite = inviteFetcher.formData
@@ -672,13 +650,17 @@ export default function CaregiversRoute({
 
   useEffect(() => {
     if (pendingManageRequests.length > pendingRequestCountRef.current) {
-      toast.message("Manage access request received", {
-        description: "Review and respond below.",
+      toast.message(t.actions.newRequestToast, {
+        description: t.actions.newRequestDesc,
       });
-      setLiveMessage("New manage access request received.");
+      setLiveMessage(t.actions.newRequestToast);
     }
     pendingRequestCountRef.current = pendingManageRequests.length;
-  }, [pendingManageRequests.length]);
+  }, [
+    pendingManageRequests.length,
+    t.actions.newRequestToast,
+    t.actions.newRequestDesc,
+  ]);
 
   return (
     <div className="flex flex-col gap-6">
@@ -849,8 +831,7 @@ export default function CaregiversRoute({
                   )}
                 </CardTitle>
                 <p className="text-muted-foreground text-sm">
-                  {t.revoked.description ??
-                    "These support team members no longer have access."}
+                  {t.revoked.description}
                 </p>
               </CardHeader>
               <CardContent className="space-y-4">
@@ -874,8 +855,8 @@ export default function CaregiversRoute({
         <RecentActivity
           entries={auditEntries}
           resourceTypes={auditResourceTypes}
-          title="Support team activity"
-          emptyMessage="Your support team hasn't accessed your workspace yet."
+          title={t.activity.title}
+          emptyMessage={t.activity.emptyMessage}
           initialLimit={5}
         />
       )}
@@ -890,6 +871,9 @@ function ManageRequestsCard({
   requests: ManageAccessRequest[];
   requestFetcher: ReturnType<typeof useFetcher>;
 }) {
+  const t = useCaregiverTranslations();
+  const manageT = t.manageRequests;
+
   if (requests.length === 0) {
     return null;
   }
@@ -903,13 +887,10 @@ function ManageRequestsCard({
       <CardHeader className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
         <CardTitle className="flex items-center gap-2 text-lg">
           <ShieldIcon className="size-5 text-primary" aria-hidden />
-          Manage access requests
+          {manageT.title}
           <Badge variant="secondary">{requests.length}</Badge>
         </CardTitle>
-        <p className="text-muted-foreground text-sm">
-          Caregivers can request manage-level permissions from the Support
-          workspace. Approve or deny those requests below.
-        </p>
+        <p className="text-muted-foreground text-sm">{manageT.description}</p>
       </CardHeader>
       <CardContent className="space-y-4">
         {requests.map((request) => {
@@ -924,16 +905,18 @@ function ManageRequestsCard({
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
                   <p className="font-semibold text-sm">
-                    {request.caregiverName ?? "Caregiver"}
+                    {request.caregiverName ?? manageT.caregiverNameFallback}
                   </p>
                   <p className="text-muted-foreground text-xs">
-                    {request.caregiverEmail ?? "Email pending"}
+                    {request.caregiverEmail ?? manageT.emailPending}
                   </p>
                   <p className="text-muted-foreground text-xs">
-                    Requested {formatRelative(request.requestedAt)}
+                    {formatTranslation(manageT.requestedTemplate, {
+                      time: formatRelative(request.requestedAt, t.card.pending),
+                    })}
                   </p>
                 </div>
-                <Badge variant="secondary">Pending review</Badge>
+                <Badge variant="secondary">{manageT.pendingReview}</Badge>
               </div>
               <div className="mt-3 flex flex-wrap gap-2">
                 <requestFetcher.Form method="post">
@@ -954,7 +937,7 @@ function ManageRequestsCard({
                     loading={isGranting}
                     disabled={isGranting}
                   >
-                    Grant manage access
+                    {manageT.actions.grant}
                   </Button>
                 </requestFetcher.Form>
                 <requestFetcher.Form method="post">
@@ -976,7 +959,7 @@ function ManageRequestsCard({
                     loading={isDenying}
                     disabled={isDenying}
                   >
-                    Deny request
+                    {manageT.actions.deny}
                   </Button>
                 </requestFetcher.Form>
               </div>
@@ -1040,6 +1023,7 @@ function CaregiverCard({
   isOptimistic?: boolean;
 }) {
   const t = useCaregiverTranslations();
+  const commonT = useTranslations().common;
   const isRevoking = fetcher.formData?.get("relationshipId") === caregiver.id;
   const isResending =
     resendFetcher.formData?.get("relationshipId") === caregiver.id;
@@ -1053,6 +1037,11 @@ function CaregiverCard({
       ? requestedAccess
       : caregiver.accessLevel;
   const canEdit = effectiveAccessLevel === "edit";
+  const accessLabel = canEdit
+    ? t.card.permissionsSheet.levels.manage
+    : t.card.permissionsSheet.levels.view;
+  const caregiverDisplayName =
+    caregiver.caregiver.name ?? caregiver.caregiver.email;
 
   const expirationStatus = getInvitationExpirationStatus(
     caregiver.invitationExpiresAt,
@@ -1097,7 +1086,7 @@ function CaregiverCard({
         <div className="flex flex-wrap items-center gap-2">
           {caregiver.status !== "revoked" && !isOptimistic && (
             <Badge variant={canEdit ? "default" : "secondary"}>
-              {getCaregiverPermissionConfig(effectiveAccessLevel).label}
+              {accessLabel}
             </Badge>
           )}
           <StatusBadge status={caregiver.status} pulse={isOptimistic}>
@@ -1109,9 +1098,14 @@ function CaregiverCard({
         <div className="mt-3 flex items-center gap-2 rounded-lg border border-destructive/60 bg-destructive/10 px-3 py-2">
           <AlertTriangleIcon className="size-4 text-destructive" />
           <p className="font-medium text-destructive text-sm">
-            Invitation expired{" "}
-            {caregiver.invitationExpiresAt &&
-              formatRelative(caregiver.invitationExpiresAt.toISOString())}
+            {formatTranslation(t.card.invitationExpiry.expiredTemplate, {
+              time: caregiver.invitationExpiresAt
+                ? formatRelative(
+                    caregiver.invitationExpiresAt.toISOString(),
+                    t.card.pending,
+                  )
+                : t.card.pending,
+            })}
           </p>
         </div>
       )}
@@ -1119,9 +1113,14 @@ function CaregiverCard({
         <div className="mt-3 flex items-center gap-2 rounded-lg border border-amber-500/60 bg-amber-50 px-3 py-2 dark:bg-amber-950/30">
           <AlertTriangleIcon className="size-4 text-amber-600 dark:text-amber-500" />
           <p className="font-medium text-amber-800 text-sm dark:text-amber-200">
-            Invitation expires{" "}
-            {caregiver.invitationExpiresAt &&
-              formatRelative(caregiver.invitationExpiresAt.toISOString())}
+            {formatTranslation(t.card.invitationExpiry.expiresTemplate, {
+              time: caregiver.invitationExpiresAt
+                ? formatRelative(
+                    caregiver.invitationExpiresAt.toISOString(),
+                    t.card.pending,
+                  )
+                : t.card.pending,
+            })}
           </p>
         </div>
       )}
@@ -1142,27 +1141,28 @@ function CaregiverCard({
                     className="h-auto p-0.5 hover:bg-transparent"
                   >
                     <InfoIcon className="size-4 text-muted-foreground hover:text-foreground" />
-                    <span className="sr-only">View detailed permissions</span>
+                    <span className="sr-only">
+                      {t.card.permissionsSheet.viewDetailsAria}
+                    </span>
                   </Button>
                 </SheetTrigger>
                 <SheetContent>
                   <SheetHeader>
-                    <SheetTitle>Permission Details</SheetTitle>
+                    <SheetTitle>{t.card.permissionsSheet.title}</SheetTitle>
                     <SheetDescription>
-                      {caregiver.caregiver.name} has{" "}
-                      <strong>
+                      {formatTranslation(
+                        t.card.permissionsSheet.descriptionTemplate,
                         {
-                          getCaregiverPermissionConfig(effectiveAccessLevel)
-                            .label
-                        }
-                      </strong>{" "}
-                      permissions
+                          name: caregiverDisplayName,
+                          level: accessLabel,
+                        },
+                      )}
                     </SheetDescription>
                   </SheetHeader>
                   <div className="mt-6 space-y-6">
                     <div>
                       <h4 className="mb-3 font-semibold text-sm">
-                        What they can do:
+                        {t.card.permissionsSheet.whatTheyCanDo}
                       </h4>
                       <div className="space-y-3">
                         <PermissionItem
@@ -1173,8 +1173,13 @@ function CaregiverCard({
                               <CheckCircleIcon className="size-5 text-green-600" />
                             )
                           }
-                          label="View documents"
-                          description="Can see all uploaded medical documents"
+                          label={
+                            t.card.permissionsSheet.items.viewDocuments.label
+                          }
+                          description={
+                            t.card.permissionsSheet.items.viewDocuments
+                              .description
+                          }
                         />
                         <PermissionItem
                           icon={
@@ -1184,8 +1189,13 @@ function CaregiverCard({
                               <XCircleIcon className="size-5 text-muted-foreground" />
                             )
                           }
-                          label="Upload documents"
-                          description="Can upload new documents to your record"
+                          label={
+                            t.card.permissionsSheet.items.uploadDocuments.label
+                          }
+                          description={
+                            t.card.permissionsSheet.items.uploadDocuments
+                              .description
+                          }
                           disabled={!canEdit}
                         />
                         <PermissionItem
@@ -1196,8 +1206,13 @@ function CaregiverCard({
                               <CheckCircleIcon className="size-5 text-green-600" />
                             )
                           }
-                          label="Read messages"
-                          description="Can view message threads"
+                          label={
+                            t.card.permissionsSheet.items.readMessages.label
+                          }
+                          description={
+                            t.card.permissionsSheet.items.readMessages
+                              .description
+                          }
                         />
                         <PermissionItem
                           icon={
@@ -1207,8 +1222,13 @@ function CaregiverCard({
                               <XCircleIcon className="size-5 text-muted-foreground" />
                             )
                           }
-                          label="Send messages"
-                          description="Can send messages to you and your team"
+                          label={
+                            t.card.permissionsSheet.items.sendMessages.label
+                          }
+                          description={
+                            t.card.permissionsSheet.items.sendMessages
+                              .description
+                          }
                           disabled={!canEdit}
                         />
                         <PermissionItem
@@ -1219,8 +1239,10 @@ function CaregiverCard({
                               <CheckCircleIcon className="size-5 text-green-600" />
                             )
                           }
-                          label="View tasks"
-                          description="Can see your to-do list and tasks"
+                          label={t.card.permissionsSheet.items.viewTasks.label}
+                          description={
+                            t.card.permissionsSheet.items.viewTasks.description
+                          }
                         />
                         <PermissionItem
                           icon={
@@ -1230,8 +1252,13 @@ function CaregiverCard({
                               <XCircleIcon className="size-5 text-muted-foreground" />
                             )
                           }
-                          label="Manage tasks"
-                          description="Can create, edit, and complete tasks"
+                          label={
+                            t.card.permissionsSheet.items.manageTasks.label
+                          }
+                          description={
+                            t.card.permissionsSheet.items.manageTasks
+                              .description
+                          }
                           disabled={!canEdit}
                         />
                       </div>
@@ -1239,7 +1266,7 @@ function CaregiverCard({
                   </div>
                   <SheetFooter className="mt-6">
                     <SheetClose asChild>
-                      <Button variant="outline">Close</Button>
+                      <Button variant="outline">{commonT.actions.close}</Button>
                     </SheetClose>
                   </SheetFooter>
                 </SheetContent>
@@ -1281,14 +1308,17 @@ function CaregiverCard({
         <span>
           {t.card.meta.invited.replace(
             "{time}",
-            formatRelative(caregiver.invitedAt.toISOString()),
+            formatRelative(caregiver.invitedAt.toISOString(), t.card.pending),
           )}
         </span>
         {caregiver.acceptedAt ? (
           <span>
             {t.card.meta.accepted.replace(
               "{time}",
-              formatRelative(caregiver.acceptedAt.toISOString()),
+              formatRelative(
+                caregiver.acceptedAt.toISOString(),
+                t.card.pending,
+              ),
             )}
           </span>
         ) : null}
@@ -1296,7 +1326,7 @@ function CaregiverCard({
           <span>
             {t.card.meta.revoked.replace(
               "{time}",
-              formatRelative(caregiver.revokedAt.toISOString()),
+              formatRelative(caregiver.revokedAt.toISOString(), t.card.pending),
             )}
           </span>
         ) : null}
@@ -1314,7 +1344,7 @@ function CaregiverCard({
                 loading={isResending}
                 disabled={isResending}
               >
-                Resend Invitation
+                {t.card.actions.resendInvitation}
               </Button>
             </resendFetcher.Form>
           )}
@@ -1322,7 +1352,7 @@ function CaregiverCard({
             <AlertDialogTrigger asChild>
               <Button variant="outline" size="sm" disabled={isRevoking}>
                 {caregiver.status === "pending"
-                  ? "Cancel Invitation"
+                  ? t.card.actions.cancelInvitation
                   : t.card.revokeButton}
               </Button>
             </AlertDialogTrigger>
@@ -1330,29 +1360,26 @@ function CaregiverCard({
               <AlertDialogHeader>
                 <AlertDialogTitle>
                   {caregiver.status === "pending"
-                    ? "Cancel invitation?"
-                    : "Revoke access?"}
+                    ? t.card.dialogs.cancelInvitation.title
+                    : t.card.dialogs.revokeAccess.title}
                 </AlertDialogTitle>
                 <AlertDialogDescription>
-                  {caregiver.status === "pending" ? (
-                    <>
-                      Are you sure you want to cancel the invitation for{" "}
-                      <strong>{caregiver.caregiver.name}</strong>? They will no
-                      longer be able to accept this invitation.
-                    </>
-                  ) : (
-                    <>
-                      Are you sure you want to revoke access for{" "}
-                      <strong>{caregiver.caregiver.name}</strong>? They will
-                      immediately lose access to your health information.
-                    </>
-                  )}
+                  {caregiver.status === "pending"
+                    ? formatTranslation(
+                        t.card.dialogs.cancelInvitation.descriptionTemplate,
+                        { name: caregiverDisplayName },
+                      )
+                    : formatTranslation(
+                        t.card.dialogs.revokeAccess.descriptionTemplate,
+                        { name: caregiverDisplayName },
+                      )}
                 </AlertDialogDescription>
               </AlertDialogHeader>
               <AlertDialogFooter>
                 <AlertDialogCancel>
-                  Keep{" "}
-                  {caregiver.status === "pending" ? "Invitation" : "Access"}
+                  {caregiver.status === "pending"
+                    ? t.card.dialogs.cancelInvitation.cancel
+                    : t.card.dialogs.revokeAccess.cancel}
                 </AlertDialogCancel>
                 <AlertDialogAction asChild>
                   <fetcher.Form method="post">
@@ -1369,8 +1396,8 @@ function CaregiverCard({
                       loading={isRevoking}
                     >
                       {caregiver.status === "pending"
-                        ? "Yes, Cancel Invitation"
-                        : "Yes, Revoke Access"}
+                        ? t.card.dialogs.cancelInvitation.confirm
+                        : t.card.dialogs.revokeAccess.confirm}
                     </Button>
                   </fetcher.Form>
                 </AlertDialogAction>
@@ -1388,12 +1415,12 @@ function CaregiverCard({
   );
 }
 
-function formatRelative(date: string | null) {
-  if (!date) return "pending";
+function formatRelative(date: string | null, fallback: string) {
+  if (!date) return fallback;
   try {
     return formatDistanceToNowStrict(parseISO(date), { addSuffix: true });
   } catch {
-    return date;
+    return fallback;
   }
 }
 

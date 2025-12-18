@@ -1,8 +1,10 @@
 import { type ActionFunctionArgs, data } from "react-router";
 
 import { isPatientRole } from "~/lib/constants/roles";
+import { getMergedDictionary } from "~/lib/i18n/dictionaries";
 import { resolveEffectiveAiLanguageResolution } from "~/lib/i18n/effective-language.server";
 import { recordAiLanguageResolution } from "~/lib/i18n/language-observability.server";
+import { resolveRequestLanguage } from "~/lib/i18n/server";
 import {
   DocumentActionError,
   enqueueDocumentRetry,
@@ -21,9 +23,13 @@ export async function action({
   params,
   context,
 }: CloudflareActionArgs) {
+  const { language } = await resolveRequestLanguage(request);
+  const uiCopy = getMergedDictionary(language);
+  const messages = uiCopy.dashboard.documents.detail.actionMessages;
+
   if (request.method.toUpperCase() !== "POST") {
     return data<DocumentMutationResponse>(
-      { status: "error", message: "Method not allowed." },
+      { status: "error", message: uiCopy.common.messages.methodNotAllowed },
       { status: 405 },
     );
   }
@@ -31,14 +37,14 @@ export async function action({
   const { user } = await requireUser(request.headers);
   if (!isPatientRole(user.role)) {
     return data<DocumentMutationResponse>(
-      { status: "error", message: "Only patients can reprocess documents." },
+      { status: "error", message: messages.onlyPatientsCanReprocessDocuments },
       { status: 403 },
     );
   }
 
   if (!params.documentId) {
     return data<DocumentMutationResponse>(
-      { status: "error", message: "Document reference is missing." },
+      { status: "error", message: messages.missingDocumentReference },
       { status: 400 },
     );
   }
@@ -66,7 +72,7 @@ export async function action({
 
     return data<DocumentMutationResponse>({
       status: "success",
-      message: "Document reprocessing requested.",
+      message: messages.documentReprocessingRequested,
       documentId: params.documentId,
     });
   } catch (error) {
@@ -80,7 +86,7 @@ export async function action({
     return data<DocumentMutationResponse>(
       {
         status: "error",
-        message: "We could not reprocess this document. Please try again.",
+        message: messages.requestFailed,
       },
       { status: 500 },
     );

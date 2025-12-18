@@ -14,6 +14,8 @@ import {
 } from "~/components/ui/sheet";
 import { Textarea } from "~/components/ui/textarea";
 import { useTranslations } from "~/lib/i18n/context";
+import { getMergedDictionary } from "~/lib/i18n/dictionaries";
+import { resolveRequestLanguage } from "~/lib/i18n/server";
 import { logWorkspaceView } from "~/lib/services/audit-log.server";
 import type { PatientDocumentSummary } from "~/lib/services/patient-dashboard.server";
 import { canManageSupportPatient } from "~/lib/services/support-patient-access.server";
@@ -31,7 +33,13 @@ type LoaderData = {
 export async function loader({ request, params }: LoaderFunctionArgs) {
   const patientId = params.patientId;
   if (!patientId) {
-    throw new Response("Patient ID is required", { status: 400 });
+    const { language } = await resolveRequestLanguage(request);
+    throw new Response(
+      getMergedDictionary(language).supportWorkspace.messages.errors[
+        "patient-id-required"
+      ],
+      { status: 400 },
+    );
   }
 
   const user = await requireSupportWorkspaceUser(request, patientId);

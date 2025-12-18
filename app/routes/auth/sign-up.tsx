@@ -16,16 +16,22 @@ import { useIsPending } from "~/hooks/use-is-pending";
 import { authClient } from "~/lib/auth/auth.client";
 import { AppInfo } from "~/lib/config";
 import { SIGN_UP_ROLE_OPTIONS } from "~/lib/constants/roles";
+import { resolveClientLanguage } from "~/lib/i18n/client";
 import { useTranslations } from "~/lib/i18n/context";
+import { getMergedDictionary } from "~/lib/i18n/dictionaries";
+import { getMetaDictionary } from "~/lib/i18n/meta";
 import type { LegalDocumentKey } from "~/lib/legal/documents";
 import { signUpSchema } from "~/lib/validations/auth";
 import type { Route } from "./+types/sign-up";
 
-export const meta: Route.MetaFunction = () => {
-  return [{ title: `Sign Up - ${AppInfo.name}` }];
+export const meta: Route.MetaFunction = ({ matches }) => {
+  const title = getMetaDictionary(matches).auth.pageTitles.signUp;
+  return [{ title: `${title} - ${AppInfo.name}` }];
 };
 
 export async function clientAction({ request }: Route.ClientActionArgs) {
+  const authErrors = getMergedDictionary(resolveClientLanguage(request)).auth
+    .errors;
   const formData = await request.formData();
   const submission = parseWithZod(formData, { schema: signUpSchema });
 
@@ -39,21 +45,18 @@ export async function clientAction({ request }: Route.ClientActionArgs) {
   });
 
   if (error) {
-    return toast.error(error.message || "An unexpected error occurred.");
+    return toast.error(error.message || authErrors.unexpectedError);
   }
 
-  toast.success(
-    "Sign up successful! Please check your email for a verification link.",
-    {
-      action: {
-        label: "Didn't receive it?",
-        onClick: () => {
-          window.location.href = "/auth/resend-verification";
-        },
+  toast.success(authErrors.signUpSuccessful, {
+    action: {
+      label: authErrors.didntReceiveIt,
+      onClick: () => {
+        window.location.href = "/auth/resend-verification";
       },
-      duration: 10000,
     },
-  );
+    duration: 10000,
+  });
   return redirect("/auth/sign-in");
 }
 

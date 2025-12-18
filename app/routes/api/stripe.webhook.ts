@@ -21,12 +21,12 @@ export async function action({ request }: ActionFunctionArgs) {
   // Check if Stripe is configured
   if (!isStripeConfigured()) {
     console.error("Stripe webhook received but Stripe is not configured");
-    return new Response("Stripe not configured", { status: 503 });
+    return new Response(null, { status: 503 });
   }
 
   // Only accept POST requests
   if (request.method !== "POST") {
-    return new Response("Method not allowed", { status: 405 });
+    return new Response(null, { status: 405 });
   }
 
   // Get the raw body and signature
@@ -35,7 +35,7 @@ export async function action({ request }: ActionFunctionArgs) {
 
   if (!signature) {
     console.error("Missing Stripe signature header");
-    return new Response("Missing signature", { status: 400 });
+    return new Response(null, { status: 400 });
   }
 
   let event: Stripe.Event;
@@ -43,9 +43,9 @@ export async function action({ request }: ActionFunctionArgs) {
   try {
     event = verifyWebhookSignature(payload, signature);
   } catch (err) {
-    const message = err instanceof Error ? err.message : "Unknown error";
+    const message = err instanceof Error ? err.message : "";
     console.error("Webhook signature verification failed:", message);
-    return new Response(`Webhook Error: ${message}`, { status: 400 });
+    return new Response(message, { status: 400 });
   }
 
   // Handle the event
@@ -68,11 +68,11 @@ export async function action({ request }: ActionFunctionArgs) {
         console.log(`Unhandled Stripe event type: ${event.type}`);
     }
 
-    return new Response("OK", { status: 200 });
+    return new Response(null, { status: 200 });
   } catch (err) {
-    const message = err instanceof Error ? err.message : "Unknown error";
+    const message = err instanceof Error ? err.message : "";
     console.error(`Error handling Stripe event ${event.type}:`, message);
-    return new Response(`Webhook handler error: ${message}`, { status: 500 });
+    return new Response(message, { status: 500 });
   }
 }
 
@@ -138,5 +138,5 @@ async function handleCheckoutSessionExpired(
  * Loader - returns method not allowed for GET requests
  */
 export function loader() {
-  return new Response("Method not allowed", { status: 405 });
+  return new Response(null, { status: 405 });
 }

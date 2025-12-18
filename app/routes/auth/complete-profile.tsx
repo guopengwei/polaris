@@ -1,6 +1,6 @@
 import { getFormProps, getInputProps, useForm } from "@conform-to/react";
 import { parseWithZod } from "@conform-to/zod";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import type {
   ActionFunctionArgs,
   LoaderFunctionArgs,
@@ -22,31 +22,37 @@ import {
   signUpRoleSchema,
 } from "~/lib/constants/roles";
 import { useTranslations } from "~/lib/i18n/context";
+import { getMergedDictionary } from "~/lib/i18n/dictionaries";
+import { getMetaDictionary } from "~/lib/i18n/meta";
+import { resolveRequestLanguage } from "~/lib/i18n/server";
 import type { LegalDocumentKey } from "~/lib/legal/documents";
 
-const completeProfileSchema = z.object({
-  role: signUpRoleSchema,
-  agreement: z.preprocess(
-    (value) =>
-      value === true || value === "true" || value === "on" ? true : value,
-    z.literal(true, {
-      errorMap: () => ({
-        message: "You must agree to the terms and conditions.",
+function createCompleteProfileSchema(agreementRequiredMessage: string) {
+  return z.object({
+    role: signUpRoleSchema,
+    agreement: z.preprocess(
+      (value) =>
+        value === true || value === "true" || value === "on" ? true : value,
+      z.literal(true, {
+        errorMap: () => ({
+          message: agreementRequiredMessage,
+        }),
       }),
-    }),
-  ),
-});
+    ),
+  });
+}
 
 type LoaderData = {
   user: {
-    name: string;
+    name: string | null;
     email: string;
   };
   defaultRole: SignUpRole;
 };
 
-export const meta: MetaFunction = () => {
-  return [{ title: "Complete Profile · Polaris" }];
+export const meta: MetaFunction = ({ matches }) => {
+  const metaTitle = getMetaDictionary(matches).auth.completeProfile.button;
+  return [{ title: metaTitle }];
 };
 
 export async function loader({ request }: LoaderFunctionArgs) {
@@ -65,7 +71,7 @@ export async function loader({ request }: LoaderFunctionArgs) {
 
   return data<LoaderData>({
     user: {
-      name: session.user.name ?? "there",
+      name: session.user.name ?? null,
       email: session.user.email,
     },
     defaultRole,
@@ -77,6 +83,13 @@ export async function action({ request }: ActionFunctionArgs) {
   if (!session?.user) {
     throw redirect("/auth/sign-in");
   }
+
+  const { language } = await resolveRequestLanguage(request);
+  const completeProfileErrors =
+    getMergedDictionary(language).auth.completeProfile.errors;
+  const completeProfileSchema = createCompleteProfileSchema(
+    completeProfileErrors.agreementRequired,
+  );
 
   const formData = await request.formData();
   const submission = parseWithZod(formData, { schema: completeProfileSchema });
@@ -95,7 +108,7 @@ export async function action({ request }: ActionFunctionArgs) {
     console.error("Failed to update role", error);
     return data(
       submission.reply({
-        formErrors: ["We couldn't save your role just yet. Please try again."],
+        formErrors: [completeProfileErrors.saveFailed],
       }),
       { status: 500 },
     );
@@ -130,6 +143,11 @@ export default function CompleteProfileRoute({
     auth: { completeProfile, signUp },
   } = useTranslations();
   const { user, defaultRole } = loaderData;
+  const completeProfileSchema = useMemo(() => {
+    return createCompleteProfileSchema(
+      completeProfile.errors.agreementRequired,
+    );
+  }, [completeProfile.errors.agreementRequired]);
   const [activeLegalDoc, setActiveLegalDoc] = useState<LegalDocumentKey | null>(
     null,
   );
@@ -144,7 +162,11 @@ export default function CompleteProfileRoute({
 
   return (
     <AuthLayout
-      title={completeProfile.titleTemplate.replace("{name}", user.name)}
+      title={
+        user.name
+          ? completeProfile.titleTemplate.replace("{name}", user.name)
+          : completeProfile.title
+      }
       description={completeProfile.description}
     >
       <Form method="post" className="grid gap-4" {...getFormProps(form)}>

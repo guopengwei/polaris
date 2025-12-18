@@ -1,6 +1,8 @@
 import type { ActionFunctionArgs, LoaderFunctionArgs } from "react-router";
 import { data } from "react-router";
 
+import { getMergedDictionary } from "~/lib/i18n/dictionaries";
+import { resolveRequestLanguage } from "~/lib/i18n/server";
 import {
   AUDIT_ACTIONS,
   AUDIT_RESOURCE_TYPES,
@@ -32,7 +34,13 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
   const patientId = params.patientId;
   const documentId = params.documentId;
   if (!patientId || !documentId) {
-    throw new Response("Invalid document reference.", { status: 400 });
+    const { language } = await resolveRequestLanguage(request);
+    throw new Response(
+      getMergedDictionary(language).common.messages.invalidRequest,
+      {
+        status: 400,
+      },
+    );
   }
 
   const user = await requireSupportWorkspaceUser(request, patientId);
@@ -51,7 +59,13 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
   ]);
 
   if (!detail) {
-    throw new Response("Document not found.", { status: 404 });
+    const { language } = await resolveRequestLanguage(request);
+    throw new Response(
+      getMergedDictionary(language).notFound.pageNotFoundDetail,
+      {
+        status: 404,
+      },
+    );
   }
 
   // Log document view

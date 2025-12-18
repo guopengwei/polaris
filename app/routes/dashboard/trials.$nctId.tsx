@@ -33,13 +33,17 @@ import { Progress } from "~/components/ui/progress";
 import { Separator } from "~/components/ui/separator";
 import { isPatientRole } from "~/lib/constants/roles";
 import { useI18n, useTranslations } from "~/lib/i18n/context";
+import { getMergedDictionary } from "~/lib/i18n/dictionaries";
 import { resolveEffectiveAiLanguageResolution } from "~/lib/i18n/effective-language.server";
+import { formatTranslation } from "~/lib/i18n/format";
 import { recordAiLanguageResolution } from "~/lib/i18n/language-observability.server";
+import { getMetaDictionary } from "~/lib/i18n/meta";
 import {
   getPatientTrialDetail,
   getPatientTrialMatchById,
 } from "~/lib/services/clinical-trials.server";
 import { triggerSingleTrialAssessment } from "~/lib/services/trial-matching.worker.server";
+import { cn } from "~/lib/utils";
 import { requireUser } from "~/middlewares/auth-guard";
 import type { Route } from "./+types/trials.$nctId";
 
@@ -48,11 +52,13 @@ type TrialDetail = Exclude<
   null
 >;
 
-export const meta: Route.MetaFunction = ({ data: loaderData }) => {
+export const meta: Route.MetaFunction = ({ data: loaderData, matches }) => {
   const trial = loaderData as TrialDetail | undefined;
+  const dictionary = getMetaDictionary(matches).dashboard.trials;
   const title =
-    trial?.title ?? (trial?.nctId ? `NCT ${trial.nctId}` : "Trial Details");
-  return [{ title: `${title} · Trials` }];
+    trial?.title ??
+    (trial?.nctId ? `NCT ${trial.nctId}` : dictionary.detailModal.title);
+  return [{ title: `${title} · ${dictionary.breadcrumb}` }];
 };
 
 export const handle = {
@@ -79,12 +85,12 @@ export async function loader({ params, request }: Route.LoaderArgs) {
   const nctId = params.nctId;
 
   if (!nctId) {
-    throw new Response("Missing NCT ID", { status: 400 });
+    throw new Response(null, { status: 400 });
   }
 
   const trial = await getPatientTrialDetail(user.id, nctId);
   if (!trial) {
-    throw new Response("Trial not found", { status: 404 });
+    throw new Response(null, { status: 404 });
   }
 
   return data(trial as TrialDetail);
@@ -113,30 +119,31 @@ export async function action({
     resolution: languageResolution,
   });
   const language = languageResolution.language;
+  const actionsT = getMergedDictionary(language).dashboard.trials.actions;
 
   if (intent === "assess-trial") {
     const trialId = formData.get("trialId");
     const nctId = params.nctId;
 
     if (typeof trialId !== "string" || !trialId) {
-      return data({ error: "Trial ID is required" }, { status: 400 });
+      return data({ error: actionsT.trialIdRequired }, { status: 400 });
     }
 
     if (!nctId) {
-      return data({ error: "NCT ID is required" }, { status: 400 });
+      return data({ error: actionsT.nctIdRequired }, { status: 400 });
     }
 
     const normalizedNctId = nctId.trim().toUpperCase();
     const match = await getPatientTrialMatchById(user.id, trialId);
     const matchNctId = match?.nctId?.trim().toUpperCase();
     if (!match || matchNctId !== normalizedNctId) {
-      return data({ error: "Trial not found" }, { status: 404 });
+      return data({ error: actionsT.trialNotFound }, { status: 404 });
     }
 
     const env = context.cloudflare?.env;
     if (!env) {
       return data(
-        { success: false, error: "Cloudflare environment unavailable." },
+        { success: false, error: actionsT.cloudflareError },
         { status: 500 },
       );
     }
@@ -156,25 +163,24 @@ export async function action({
       return data(
         {
           success: false,
-          error:
-            error instanceof Error
-              ? error.message
-              : "Unable to assess trial. Please try again.",
+          error: error instanceof Error ? error.message : actionsT.assessError,
         },
         { status: 500 },
       );
     }
   }
 
-  return data({ error: "Unsupported action." }, { status: 400 });
+  return data({ error: actionsT.unsupportedAction }, { status: 400 });
 }
 
 export default function TrialDetailRoute({
   loaderData: trial,
 }: Route.ComponentProps) {
-  const t = useTranslations().dashboard.trials;
+  const translations = useTranslations();
+  const t = translations.dashboard.trials;
+  const commonT = translations.common;
   const { language } = useI18n();
-  const detailT = t?.detailModal;
+  const detailT = t.detailModal;
   const ctgovUrl = `https://clinicaltrials.gov/study/${trial.nctId}`;
 
   const assessFetcher = useFetcher<{
@@ -186,48 +192,41 @@ export default function TrialDetailRoute({
   const wasAssessing = useRef(false);
   const revalidator = useRevalidator();
 
-  // Check if trial needs assessment (has "Manual review required" in rationale)
-  const needsAssessment = trial.rationale?.includes("Manual review required");
+  const needsAssessment = trial.needsAssessment;
 
   useEffect(() => {
     const submitting = assessFetcher.state !== "idle";
     if (wasAssessing.current && !submitting) {
       if (assessFetcher.data?.success) {
-        toast.success(
-          "Assessment started. The page will refresh when complete.",
-        );
+        toast.success(t.toasts.assessmentStarted);
         revalidator.revalidate();
       } else if (assessFetcher.data?.error) {
         toast.error(assessFetcher.data.error);
       }
     }
     wasAssessing.current = submitting;
-  }, [assessFetcher.data, assessFetcher.state, revalidator]);
+  }, [
+    assessFetcher.data,
+    assessFetcher.state,
+    revalidator.revalidate,
+    t.toasts.assessmentStarted,
+  ]);
 
   const therapyCategory = deriveTherapyCategory(trial);
   const matchedDistance = trial.matchedAt
     ? formatDistanceToNowStrict(parseISO(trial.matchedAt), { addSuffix: true })
     : null;
-  const notProvided = detailT?.labels.notSpecified ?? "Not specified";
+  const notProvided = detailT.labels.notSpecified;
   const statusLabel = trial.status ?? notProvided;
   const phaseLabel = trial.phase ?? notProvided;
-  const groupingCopy: Record<
-    "targeted" | "immunotherapy" | "cell",
-    string | undefined
-  > = detailT?.therapyFocus ?? {
-    targeted: undefined,
-    immunotherapy: undefined,
-    cell: undefined,
-  };
-  const groupLabel =
-    (therapyCategory && groupingCopy[therapyCategory]) ||
-    (therapyCategory === "targeted"
-      ? "Targeted therapy focus"
-      : therapyCategory === "immunotherapy"
-        ? "Immunotherapy focus"
-        : therapyCategory === "cell"
-          ? "Cell therapy focus"
-          : null);
+  const groupLabel = therapyCategory
+    ? detailT.therapyFocus[therapyCategory]
+    : null;
+  const originLabel =
+    trial.originHint ??
+    (trial.source === "match"
+      ? t.eligibility.badge.recommendation
+      : t.eligibility.badge.research);
 
   return (
     <div className="space-y-6">
@@ -235,15 +234,14 @@ export default function TrialDetailRoute({
         <Button variant="ghost" size="sm" asChild>
           <Link to={href("/dashboard/trials")} prefetch="intent">
             <ArrowLeftIcon className="mr-2 size-4" aria-hidden />
-            Back to trials
+            {commonT.actions.back}
           </Link>
         </Button>
         <div className="flex flex-wrap items-center gap-2">
           <Badge variant="secondary" className="capitalize">
             {trial.source === "match"
-              ? (t?.eligibility.badge.recommendation ??
-                "Polaris recommendation")
-              : (t?.eligibility.badge.research ?? "Deep research")}
+              ? t.eligibility.badge.recommendation
+              : t.eligibility.badge.research}
           </Badge>
           <Badge
             variant={trial.isRecruiting ? "default" : "outline"}
@@ -272,7 +270,7 @@ export default function TrialDetailRoute({
                     rel="noopener noreferrer"
                     className="inline-flex items-center gap-1 text-primary underline-offset-4 hover:underline"
                   >
-                    NCT {trial.nctId}
+                    {t.card.nctPrefix} {trial.nctId}
                     <ExternalLinkIcon className="size-3" aria-hidden />
                   </a>
                   <span>·</span>
@@ -290,42 +288,35 @@ export default function TrialDetailRoute({
                 {trial.decision}
               </Badge>
               <Badge variant="outline">
-                {(detailT?.labels.score ?? "Score") +
-                  ` ${Math.round(trial.rankingScore)}/100`}
+                {detailT.labels.score} {Math.round(trial.rankingScore)}/100
               </Badge>
               <Badge variant="outline">
                 {matchedDistance
-                  ? (detailT?.labels.matchedOn ?? "Matched {time}").replace(
-                      "{time}",
-                      matchedDistance,
-                    )
-                  : (detailT?.labels.matchedUnknown ??
-                    "Match timing unavailable")}
+                  ? formatTranslation(t.eligibility.labels.matchedOn, {
+                      time: matchedDistance,
+                    })
+                  : detailT.labels.matchedUnknown}
               </Badge>
             </div>
             <Progress
               value={Math.min(Math.max(trial.rankingScore, 0), 100)}
               className="h-2"
-              aria-label={detailT?.labels.matchStrength ?? "Match strength"}
+              aria-label={detailT.labels.matchStrength}
             />
           </CardHeader>
           <CardContent className="space-y-8">
             <DetailSection
-              title={detailT?.sections.whyFit ?? "Why this may fit you"}
+              title={detailT.sections.whyFit}
               icon={<ShieldCheckIcon className="size-4 text-emerald-600" />}
               body={
                 <>
                   <p className="text-muted-foreground text-sm leading-relaxed">
-                    {trial.rationale ??
-                      detailT?.fallbacks?.rationale ??
-                      "Eligibility summary will appear here once assessed."}
+                    {trial.rationale ?? detailT.fallbacks.rationale}
                   </p>
                   {trial.matchedCriteria.length > 0 && (
                     <PillList
                       items={trial.matchedCriteria}
-                      label={
-                        detailT?.labels.matchedCriteria ?? "Matched criteria"
-                      }
+                      label={detailT.labels.matchedCriteria}
                       badgeVariant="outline"
                     />
                   )}
@@ -334,54 +325,48 @@ export default function TrialDetailRoute({
             />
 
             <DetailSection
-              title={detailT?.sections.doubleCheck ?? "What to double-check"}
+              title={detailT.sections.doubleCheck}
               icon={<SparklesIcon className="size-4 text-amber-600" />}
               body={
                 trial.missingInformation.length > 0 ? (
                   <PillList
                     items={trial.missingInformation}
-                    label={
-                      detailT?.sections.missingInfo ?? "Missing information"
-                    }
+                    label={detailT.sections.missingInfo}
                     badgeVariant="outline"
                     badgeClassName="bg-amber-50 text-amber-800 dark:bg-amber-950"
                   />
                 ) : (
                   <p className="text-muted-foreground text-sm">
-                    {detailT?.fallbacks?.noMissing ??
-                      "No gaps flagged. Your care team can confirm final eligibility."}
+                    {detailT.fallbacks.noMissing}
                   </p>
                 )
               }
             />
 
             <DetailSection
-              title={detailT?.sections.participation ?? "Participation basics"}
+              title={detailT.sections.participation}
               icon={<MapPinIcon className="size-4 text-sky-600" />}
               body={
                 <div className="grid gap-4 sm:grid-cols-2">
                   <DetailRow
-                    label={detailT?.labels.location ?? "Location"}
+                    label={detailT.labels.location}
                     value={trial.location ?? notProvided}
                   />
                   <DetailRow
-                    label={detailT?.labels.sponsor ?? "Sponsor"}
+                    label={detailT.labels.sponsor}
                     value={trial.sponsor ?? notProvided}
                   />
                   <DetailRow
-                    label={detailT?.labels.status ?? "Status"}
+                    label={detailT.labels.status}
                     value={statusLabel}
                   />
+                  <DetailRow label={detailT.labels.phase} value={phaseLabel} />
                   <DetailRow
-                    label={detailT?.labels.phase ?? "Phase"}
-                    value={phaseLabel}
+                    label={detailT.labels.origin}
+                    value={originLabel}
                   />
                   <DetailRow
-                    label={detailT?.labels.origin ?? "Matched via"}
-                    value={trial.originHint ?? "Polaris matching"}
-                  />
-                  <DetailRow
-                    label={detailT?.labels.matchedOn ?? "Matched on"}
+                    label={detailT.labels.matchedOn}
                     value={matchedDistance ?? notProvided}
                   />
                 </div>
@@ -389,7 +374,7 @@ export default function TrialDetailRoute({
             />
 
             <DetailSection
-              title={detailT?.sections.nextSteps ?? "Next steps"}
+              title={detailT.sections.nextSteps}
               icon={<Building2Icon className="size-4 text-indigo-600" />}
               body={
                 <div className="flex flex-wrap gap-3">
@@ -401,7 +386,7 @@ export default function TrialDetailRoute({
                       className="inline-flex items-center gap-2"
                     >
                       <ExternalLinkIcon className="size-4" aria-hidden />
-                      View on ClinicalTrials.gov
+                      {detailT.viewOnCtGov}
                     </a>
                   </Button>
 
@@ -429,8 +414,8 @@ export default function TrialDetailRoute({
                           <SparklesIcon className="size-4" aria-hidden />
                         )}
                         {isAssessing
-                          ? (detailT?.buttons?.assessing ?? "Assessing...")
-                          : (detailT?.buttons?.rerun ?? "Re-run assessment")}
+                          ? detailT.buttons.assessing
+                          : detailT.buttons.rerun}
                       </Button>
                     </assessFetcher.Form>
                   )}
@@ -438,8 +423,7 @@ export default function TrialDetailRoute({
               }
               footer={
                 <p className="text-muted-foreground text-xs leading-relaxed">
-                  {detailT?.notes?.safety ??
-                    "These details are informational. Confirm eligibility and logistics with your care team and the trial coordinator."}
+                  {detailT.notes.safety}
                 </p>
               }
             />
@@ -450,16 +434,13 @@ export default function TrialDetailRoute({
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-base">
               <SparklesIcon className="size-4" />
-              {detailT?.summary?.title ?? "Summary"}
+              {detailT.summary.title}
             </CardTitle>
-            <CardDescription>
-              {detailT?.summary?.description ??
-                "Key facts to share with caregivers or clinicians."}
-            </CardDescription>
+            <CardDescription>{detailT.summary.description}</CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
             <DetailRow
-              label={detailT?.labels.nctId ?? "NCT ID"}
+              label={detailT.labels.nctId}
               value={
                 <a
                   href={ctgovUrl}
@@ -473,37 +454,31 @@ export default function TrialDetailRoute({
               }
             />
             <DetailRow
-              label={detailT?.labels.therapyFocus ?? "Therapy focus"}
+              label={detailT.labels.therapyFocus}
               value={
-                groupLabel ?? detailT?.labels.therapyFocusUnknown ?? notProvided
+                groupLabel ?? detailT.labels.therapyFocusUnknown ?? notProvided
               }
             />
+            <DetailRow label={detailT.labels.status} value={statusLabel} />
             <DetailRow
-              label={detailT?.labels.status ?? "Status"}
-              value={statusLabel}
-            />
-            <DetailRow
-              label={detailT?.labels.score ?? "Score"}
+              label={detailT.labels.score}
               value={`${Math.round(trial.rankingScore)}/100`}
             />
             <DetailRow
-              label={detailT?.labels.location ?? "Location"}
+              label={detailT.labels.location}
               value={trial.location ?? notProvided}
             />
             {trial.missingInformation.length > 0 && (
               <PillList
                 items={trial.missingInformation.slice(0, 5)}
-                label={
-                  detailT?.labels.needsClarification ?? "Needs clarification"
-                }
+                label={detailT.labels.needsClarification}
                 badgeVariant="outline"
                 badgeClassName="bg-amber-50 text-amber-800 dark:bg-amber-950"
               />
             )}
             <Separator />
             <p className="text-muted-foreground text-xs leading-relaxed">
-              {detailT?.notes?.focus ??
-                "We focus on targeted therapy, immunotherapy, and cell therapy trials first. Re-run matching if new records or biomarkers are available."}
+              {detailT.notes.focus}
             </p>
           </CardContent>
         </Card>
@@ -596,10 +571,6 @@ function deriveTherapyCategory(
   }
 
   return null;
-}
-
-function cn(...classes: Array<string | false | null | undefined>) {
-  return classes.filter(Boolean).join(" ");
 }
 
 export { RouteErrorBoundary as ErrorBoundary } from "~/components/ui/error-boundary";

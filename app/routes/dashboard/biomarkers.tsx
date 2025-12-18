@@ -27,6 +27,7 @@ import { useI18n, useTranslations } from "~/lib/i18n/context";
 import { getDateFnsLocale } from "~/lib/i18n/date-fns";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries";
 import { resolveEffectiveAiLanguage } from "~/lib/i18n/effective-language.server";
+import { getMetaDictionary } from "~/lib/i18n/meta";
 
 function useBiomarkerTranslations() {
   const translations = useTranslations().dashboard.biomarkers;
@@ -116,9 +117,11 @@ type DashboardLayoutLoaderData = {
   } | null;
 };
 
-export const meta: Route.MetaFunction = ({ data }) => [
-  { title: data?.metaTitle ?? "Biomarker Tracking" },
-];
+export const meta: Route.MetaFunction = ({ data, matches }) => {
+  const fallbackTitle =
+    getMetaDictionary(matches).dashboard.biomarkers.metaTitle;
+  return [{ title: data?.metaTitle ?? fallbackTitle }];
+};
 
 export const handle = {
   breadcrumb: (t: (key: string) => string) => ({
@@ -134,7 +137,7 @@ export async function loader({ request }: Route.LoaderArgs) {
   }
   const language = await resolveEffectiveAiLanguage({ request, user });
   const t = getMergedDictionary(language).dashboard.biomarkers;
-  const metaTitle = t.metaTitle ?? "Biomarker Tracking";
+  const metaTitle = t.metaTitle;
 
   return data({
     biomarkersPromise: getPatientBiomarkers(user.id, { limit: 200 }),
@@ -274,7 +277,7 @@ function BiomarkersView({ readings }: { readings: PatientBiomarkerReading[] }) {
     ];
     if (assistant) {
       items.push({
-        label: `${td.assistant?.stats.responses ?? "Responses"} ${td.assistant?.stats.thisWeek ?? "this week"}`,
+        label: `${td.assistant.stats.responses} ${td.assistant.stats.thisWeek}`,
         value: String(assistant.responsesThisWeek ?? 0),
       });
     }
@@ -766,17 +769,13 @@ function BiomarkerEntryDialog() {
     }
 
     if (fetcher.data.status === "success") {
-      const message =
-        t?.toasts?.saved ?? fetcher.data.message ?? "Biomarker reading saved.";
+      const message = fetcher.data.message || t.toasts.saved;
       toast.success(message);
       setLiveMessage(message);
       setOpen(false);
       revalidator.revalidate();
     } else if (fetcher.data.status === "error") {
-      const message =
-        fetcher.data.message ??
-        t?.toasts?.saveError ??
-        "We couldn't save that biomarker reading. Try again.";
+      const message = fetcher.data.message || t.toasts.saveError;
       toast.error(message);
       setLiveMessage(message);
     }
@@ -794,11 +793,9 @@ function BiomarkerEntryDialog() {
       <ResponsiveDialogTrigger asChild>
         <Button size="sm" className="min-h-9">
           <PlusIcon className="mr-2 size-4" aria-hidden />
-          <span className="hidden sm:inline">
-            {t?.dialog?.trigger ?? "Add reading"}
-          </span>
+          <span className="hidden sm:inline">{t.dialog.trigger}</span>
           <span className="sm:hidden">
-            {t?.dialog?.trigger?.split(" ")?.[0] ?? "Add"}
+            {t.dialog.trigger.split(" ")?.[0] ?? t.dialog.trigger}
           </span>
         </Button>
       </ResponsiveDialogTrigger>
@@ -807,11 +804,9 @@ function BiomarkerEntryDialog() {
           {liveMessage}
         </div>
         <ResponsiveDialogHeader>
-          <ResponsiveDialogTitle>
-            {t?.dialog?.title ?? "Add biomarker reading"}
-          </ResponsiveDialogTitle>
+          <ResponsiveDialogTitle>{t.dialog.title}</ResponsiveDialogTitle>
           <ResponsiveDialogDescription>
-            {t?.dialog?.description}
+            {t.dialog.description}
           </ResponsiveDialogDescription>
         </ResponsiveDialogHeader>
         <fetcher.Form
@@ -826,12 +821,10 @@ function BiomarkerEntryDialog() {
 
           <div className="space-y-2">
             <Label htmlFor={fields.biomarker.id}>
-              {t?.dialog?.form.biomarkerLabel ?? "Biomarker"}
+              {t.dialog.form.biomarkerLabel}
             </Label>
             <Input
-              placeholder={
-                t?.dialog?.form?.optionalPlaceholder ?? "e.g. CA-125"
-              }
+              placeholder={t.dialog.form.biomarkerPlaceholder}
               autoComplete="off"
               {...getInputProps(fields.biomarker, { type: "text" })}
             />
@@ -841,7 +834,7 @@ function BiomarkerEntryDialog() {
           <div className="grid gap-4 sm:grid-cols-[minmax(0,1fr)_minmax(0,0.6fr)]">
             <div className="space-y-2">
               <Label htmlFor={fields.value.id}>
-                {t?.dialog?.form.valueLabel ?? "Value"}
+                {t.dialog.form.valueLabel}
               </Label>
               <Input
                 inputMode="decimal"
@@ -851,11 +844,9 @@ function BiomarkerEntryDialog() {
               <ErrorList errors={fields.value.errors} />
             </div>
             <div className="space-y-2">
-              <Label htmlFor={fields.unit.id}>
-                {t?.dialog?.form.unitLabel ?? "Unit"}
-              </Label>
+              <Label htmlFor={fields.unit.id}>{t.dialog.form.unitLabel}</Label>
               <Input
-                placeholder={t?.dialog?.form?.optionalPlaceholder ?? "mg/dL"}
+                placeholder={t.dialog.form.unitPlaceholder}
                 autoComplete="off"
                 {...getInputProps(fields.unit, { type: "text" })}
               />
@@ -866,22 +857,22 @@ function BiomarkerEntryDialog() {
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-2">
               <Label htmlFor={fields.referenceMin.id}>
-                {t?.dialog?.form.refMinLabel ?? "Reference Range (Min)"}
+                {t.dialog.form.refMinLabel}
               </Label>
               <Input
                 inputMode="decimal"
-                placeholder={t?.dialog?.form?.optionalPlaceholder ?? "Optional"}
+                placeholder={t.dialog.form.optionalPlaceholder}
                 {...getInputProps(fields.referenceMin, { type: "text" })}
               />
               <ErrorList errors={fields.referenceMin.errors} />
             </div>
             <div className="space-y-2">
               <Label htmlFor={fields.referenceMax.id}>
-                {t?.dialog?.form.refMaxLabel ?? "Reference Range (Max)"}
+                {t.dialog.form.refMaxLabel}
               </Label>
               <Input
                 inputMode="decimal"
-                placeholder={t?.dialog?.form?.optionalPlaceholder ?? "Optional"}
+                placeholder={t.dialog.form.optionalPlaceholder}
                 {...getInputProps(fields.referenceMax, { type: "text" })}
               />
               <ErrorList errors={fields.referenceMax.errors} />
@@ -890,7 +881,7 @@ function BiomarkerEntryDialog() {
 
           <div className="space-y-2">
             <Label htmlFor={fields.observedAt.id}>
-              {t?.dialog?.form.observedLabel ?? "Observed on"}
+              {t.dialog.form.observedLabel}
             </Label>
             <Input {...getInputProps(fields.observedAt, { type: "date" })} />
             <ErrorList errors={fields.observedAt.errors} />
@@ -899,12 +890,12 @@ function BiomarkerEntryDialog() {
           <ResponsiveDialogFooter className="flex items-center gap-2">
             <ResponsiveDialogClose asChild>
               <Button type="button" variant="outline" disabled={isSubmitting}>
-                {t?.dialog?.form.cancel ?? "Cancel"}
+                {t.dialog.form.cancel}
               </Button>
             </ResponsiveDialogClose>
             <LoadingButton
-              buttonText={t?.dialog?.form.saveButton ?? "Save reading"}
-              loadingText={t?.dialog?.form.saving ?? "Saving..."}
+              buttonText={t.dialog.form.saveButton}
+              loadingText={t.dialog.form.saving}
               isPending={isSubmitting}
             />
           </ResponsiveDialogFooter>
@@ -939,33 +930,14 @@ type BiomarkerCategoryGroup = {
   biomarkers: string[];
 };
 
-const CATEGORY_METADATA: Record<
+type BiomarkerCategoryCopy = Record<
   BiomarkerCategoryKey,
   { title: string; description: string }
-> = {
-  trendable: {
-    title: "Tumor markers & labs",
-    description:
-      "Numeric values we can trend over time against a reference range.",
-  },
-  molecular: {
-    title: "Molecular & genomic findings",
-    description:
-      "Qualitative findings such as mutations, fusions, or IHC markers.",
-  },
-  other: {
-    title: "Other biomarkers",
-    description: "Readings that don’t fit the categories above.",
-  },
-};
+>;
 
 function buildBiomarkerCategories(
   grouped: Record<string, PatientBiomarkerReading[]>,
-  categories?: {
-    trendable: { title: string; description: string };
-    molecular: { title: string; description: string };
-    other: { title: string; description: string };
-  },
+  categories: BiomarkerCategoryCopy,
 ): BiomarkerCategoryGroup[] {
   const buckets: Record<BiomarkerCategoryKey, string[]> = {
     trendable: [],
@@ -979,13 +951,11 @@ function buildBiomarkerCategories(
     buckets[category].push(name);
   }
 
-  const meta = categories ?? CATEGORY_METADATA;
-
   return (Object.keys(buckets) as BiomarkerCategoryKey[])
     .map((key) => ({
       key,
-      title: meta[key].title,
-      description: meta[key].description,
+      title: categories[key].title,
+      description: categories[key].description,
       biomarkers: buckets[key].sort((a, b) => a.localeCompare(b)),
     }))
     .filter((category) => category.biomarkers.length > 0);
@@ -1020,11 +990,10 @@ function renderRange(
   biomarker: string,
   min: number | null,
   max: number | null,
-  noRangeLabel?: string,
+  noRangeLabel: string,
 ) {
   const bounds = resolveReferenceBounds(biomarker, min, max);
-  if (bounds.min == null && bounds.max == null)
-    return noRangeLabel ?? "No Range Set";
+  if (bounds.min == null && bounds.max == null) return noRangeLabel;
   if (bounds.min != null && bounds.max != null)
     return `${bounds.min} – ${bounds.max}`;
   if (bounds.min != null) return `≥ ${bounds.min}`;
@@ -1065,7 +1034,7 @@ function resolveThresholdStatus(
 ): ThresholdStatus {
   if (resultType !== "numeric") {
     return {
-      label: copy.qualitative ?? "Qualitative",
+      label: copy.qualitative,
       variant: "outline",
       helper: copy.qualitativeHelper,
     };
@@ -1157,16 +1126,10 @@ function BiomarkerHistoryDialog({
       <ResponsiveDialogContent className="sm:max-w-3xl">
         <ResponsiveDialogHeader>
           <ResponsiveDialogTitle>
-            {(historyCopy?.titleTemplate ?? "{biomarker} History").replace(
-              "{biomarker}",
-              biomarker,
-            )}
+            {historyCopy.titleTemplate.replace("{biomarker}", biomarker)}
           </ResponsiveDialogTitle>
           <ResponsiveDialogDescription>
-            {(
-              historyCopy?.descriptionTemplate ??
-              "Viewing {count} readings over time"
-            ).replace("{count}", String(count))}
+            {historyCopy.descriptionTemplate.replace("{count}", String(count))}
           </ResponsiveDialogDescription>
         </ResponsiveDialogHeader>
         <div className="py-6">
@@ -1179,13 +1142,13 @@ function BiomarkerHistoryDialog({
             />
           ) : (
             <div className="flex h-[300px] items-center justify-center text-muted-foreground">
-              {historyCopy?.empty ?? "No data available"}
+              {historyCopy.empty}
             </div>
           )}
         </div>
         <ResponsiveDialogFooter>
           <ResponsiveDialogClose asChild>
-            <Button variant="outline">{historyCopy?.close ?? "Close"}</Button>
+            <Button variant="outline">{historyCopy.close}</Button>
           </ResponsiveDialogClose>
         </ResponsiveDialogFooter>
       </ResponsiveDialogContent>

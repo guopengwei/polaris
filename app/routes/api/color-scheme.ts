@@ -2,6 +2,8 @@ import { parseWithZod } from "@conform-to/zod";
 import { data, redirect } from "react-router";
 import { ColorSchemeSchema } from "~/lib/color-scheme/components";
 import { serializeColorScheme } from "~/lib/color-scheme/server";
+import { getMergedDictionary } from "~/lib/i18n/dictionaries";
+import { resolveRequestLanguage } from "~/lib/i18n/server";
 import type { Route } from "./+types/color-scheme";
 
 export async function action({ request }: Route.ActionArgs) {
@@ -9,7 +11,11 @@ export async function action({ request }: Route.ActionArgs) {
   const submission = parseWithZod(formData, { schema: ColorSchemeSchema });
 
   if (submission.status !== "success") {
-    throw data("Invalid color scheme", { status: 400 });
+    const { language } = await resolveRequestLanguage(request);
+    throw data(
+      getMergedDictionary(language).common.messages.invalidColorScheme,
+      { status: 400 },
+    );
   }
 
   const { colorScheme, returnTo } = submission.value;

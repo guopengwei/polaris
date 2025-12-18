@@ -49,6 +49,8 @@ import {
 } from "~/components/ui/select";
 import { Skeleton } from "~/components/ui/skeleton";
 import { useTranslations } from "~/lib/i18n/context";
+import { getMergedDictionary } from "~/lib/i18n/dictionaries";
+import { resolveRequestLanguage } from "~/lib/i18n/server";
 import {
   capitalize,
   formatSelfReportRecordedDate,
@@ -90,24 +92,16 @@ type LoaderData = {
   canManage: boolean;
 };
 
-const SELF_REPORTS_PAGE_COPY = {
-  cardTitle: "Patient Self-Reports",
-  cardDescription: "View patient-reported symptoms, mood, and experiences.",
-  viewOnlyTitle: "View Only Access",
-  viewOnlyDescription:
-    "You have read-only access to this patient's self-reports. You cannot add new entries.",
-  filterLabel: "Category:",
-  filterPlaceholder: "Filter by category",
-  filterAll: "All Categories",
-  countTemplate: "{count} report{s} found",
-  fallbackTitle: "Self Report",
-  severityLabel: "{value} severity",
-} as const;
-
 export async function loader({ request, params }: LoaderFunctionArgs) {
   const patientId = params.patientId;
   if (!patientId) {
-    throw new Response("Patient ID is required", { status: 400 });
+    const { language } = await resolveRequestLanguage(request);
+    throw new Response(
+      getMergedDictionary(language).supportWorkspace.messages.errors[
+        "patient-id-required"
+      ],
+      { status: 400 },
+    );
   }
 
   const context = await ensureFeatureAccess({
@@ -131,9 +125,14 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
 }
 
 export async function action({ request, params }: ActionFunctionArgs) {
+  const { language } = await resolveRequestLanguage(request);
+  const uiCopy = getMergedDictionary(language);
   const patientId = params.patientId;
   if (!patientId) {
-    throw new Response("Patient ID is required", { status: 400 });
+    throw new Response(
+      uiCopy.supportWorkspace.messages.errors["patient-id-required"],
+      { status: 400 },
+    );
   }
 
   const context = await ensureFeatureAccess({
@@ -182,7 +181,7 @@ export async function action({ request, params }: ActionFunctionArgs) {
     return data<SelfReportActionResponse>(
       {
         status: "success",
-        message: "Self-report entry added successfully",
+        message: uiCopy.supportWorkspace.selfReports.toasts.success,
         submission: submission.reply({ resetForm: true }),
       },
       { status: 200 },
@@ -193,7 +192,9 @@ export async function action({ request, params }: ActionFunctionArgs) {
       {
         status: "error",
         message:
-          error instanceof Error ? error.message : "Failed to add self-report",
+          error instanceof Error
+            ? error.message
+            : uiCopy.supportWorkspace.selfReports.toasts.error,
         submission: submission.reply(),
       },
       { status: 500 },
@@ -203,7 +204,7 @@ export async function action({ request, params }: ActionFunctionArgs) {
 
 export default function SupportPatientSelfReportsRoute() {
   const { reportsPromise, canManage } = useLoaderData<typeof loader>();
-  const tPage = SELF_REPORTS_PAGE_COPY;
+  const tPage = useTranslations().dashboard.selfReports.page;
 
   return (
     <>
@@ -229,7 +230,7 @@ export default function SupportPatientSelfReportsRoute() {
           <Suspense fallback={<SelfReportsSkeleton />}>
             <Await resolve={reportsPromise}>
               {(reports: PatientSelfReport[]) => (
-                <SelfReportsView reports={reports} tPage={tPage} />
+                <SelfReportsView reports={reports} />
               )}
             </Await>
           </Suspense>
@@ -240,15 +241,13 @@ export default function SupportPatientSelfReportsRoute() {
   );
 }
 
-function SelfReportsView({
-  reports,
-  tPage,
-}: {
-  reports: PatientSelfReport[];
-  tPage: typeof SELF_REPORTS_PAGE_COPY;
-}) {
+function SelfReportsView({ reports }: { reports: PatientSelfReport[] }) {
   const filterSelectId = useId();
   const [categoryFilter, setCategoryFilter] = useState<string>("all");
+  const translations = useTranslations();
+  const tPage = translations.dashboard.selfReports.page;
+  const emptyMessage =
+    translations.dashboard.selfReports.assistantSummary.empty;
 
   const categories = useMemo(() => {
     const set = new Set(reports.map((r) => r.category));
@@ -262,9 +261,7 @@ function SelfReportsView({
 
   if (reports.length === 0) {
     return (
-      <div className="text-center text-muted-foreground">
-        No self-reports found for this patient.
-      </div>
+      <div className="text-center text-muted-foreground">{emptyMessage}</div>
     );
   }
 

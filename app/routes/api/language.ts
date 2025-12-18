@@ -2,8 +2,9 @@ import { parseWithZod } from "@conform-to/zod";
 import type { ActionFunctionArgs } from "react-router";
 import { data, redirect } from "react-router";
 import { isPatientRole } from "~/lib/constants/roles";
+import { getMergedDictionary } from "~/lib/i18n/dictionaries";
 import { languageFormSchema } from "~/lib/i18n/schema";
-import { serializeLanguage } from "~/lib/i18n/server";
+import { resolveRequestLanguage, serializeLanguage } from "~/lib/i18n/server";
 import { setPatientLanguage } from "~/lib/services/patient-language.server";
 import { getCurrentUser } from "~/middlewares/auth-guard";
 
@@ -12,7 +13,12 @@ export async function action({ request }: ActionFunctionArgs) {
   const submission = parseWithZod(formData, { schema: languageFormSchema });
 
   if (submission.status !== "success") {
-    throw data("Invalid language selection", { status: 400 });
+    const { language } = await resolveRequestLanguage(request);
+    throw data(
+      getMergedDictionary(language).dashboard.settings.pages.language.toasts
+        .invalidSelection,
+      { status: 400 },
+    );
   }
 
   const { language, returnTo } = submission.value;

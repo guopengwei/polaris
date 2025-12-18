@@ -42,6 +42,8 @@ import { Skeleton } from "~/components/ui/skeleton";
 import { useIsMobile } from "~/hooks/use-mobile";
 import { isPatientRole } from "~/lib/constants/roles";
 import { useI18n, useTranslations } from "~/lib/i18n/context";
+import { formatTranslation } from "~/lib/i18n/format";
+import { getMetaDictionary } from "~/lib/i18n/meta";
 import { FadeIn, MotionListItem, StaggerGrid } from "~/lib/motion";
 import {
   fadeInUp,
@@ -62,7 +64,10 @@ import {
 import { requireUser } from "~/middlewares/auth-guard";
 import type { Route } from "./+types/index";
 
-export const meta: Route.MetaFunction = () => [{ title: "Your Dashboard" }];
+export const meta: Route.MetaFunction = ({ matches }) => {
+  const title = getMetaDictionary(matches).dashboard.overview.title;
+  return [{ title }];
+};
 
 export const handle = {
   breadcrumb: (t: (key: string) => string) => ({
@@ -105,7 +110,7 @@ function OverviewContent({ overview }: { overview: PatientOverviewData }) {
     todos,
   } = overview;
 
-  const displayName = patient.preferredName || patient.name || "there";
+  const preferredName = patient.preferredName || patient.name || null;
   const isMobile = useIsMobile();
   const staggerDelay = getStaggerDelay(isMobile);
   const { language } = useI18n();
@@ -115,7 +120,7 @@ function OverviewContent({ overview }: { overview: PatientOverviewData }) {
       <div className="space-y-8">
         <HeroSection
           key={`hero-${language}`}
-          name={displayName}
+          preferredName={preferredName}
           metrics={metrics}
           guidelineStatus={guidelineStatus}
         />
@@ -162,30 +167,34 @@ function OverviewContent({ overview }: { overview: PatientOverviewData }) {
 }
 
 function HeroSection({
-  name,
+  preferredName,
   metrics,
   guidelineStatus,
 }: {
-  name: string;
+  preferredName: string | null;
   metrics: PatientOverviewData["metrics"];
   guidelineStatus: PatientOverviewData["guidelineStatus"];
 }) {
   const translations = useTranslations().dashboard;
   const t = translations.overview;
 
-  const statusLabels = translations.trials?.matching?.statusLabels;
+  const greeting = preferredName
+    ? formatTranslation(translations.greeting, { preferredName })
+    : translations.greetingFallback;
+
+  const statusLabels = translations.trials.matching.statusLabels;
   const guidelineStatusLabel = (() => {
     switch (guidelineStatus.state) {
       case "queued":
-        return statusLabels?.queued ?? "Queued";
+        return statusLabels.queued;
       case "processing":
-        return statusLabels?.processing ?? "Processing";
+        return statusLabels.processing;
       case "completed":
-        return statusLabels?.completed ?? "Completed";
+        return statusLabels.completed;
       case "failed":
-        return statusLabels?.failed ?? "Failed";
+        return statusLabels.failed;
       case "pending":
-        return statusLabels?.processing ?? "Processing";
+        return statusLabels.processing;
       default:
         return t.none;
     }
@@ -222,10 +231,7 @@ function HeroSection({
             {t.welcomeBack}
           </CardDescription>
           <CardTitle className="text-2xl sm:text-3xl">
-            {`${translations.greeting.replace(
-              "{preferredName}",
-              name,
-            )} ${t.healthSummary}`}
+            {greeting} {t.healthSummary}
           </CardTitle>
         </CardHeader>
         <CardContent className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
@@ -684,15 +690,23 @@ function TodoPanel({ todos }: { todos: PatientOverviewData["todos"] }) {
         </CardTitle>
         <CardDescription>
           {pendingTodos.length === 0
-            ? "All caught up!"
-            : `${pendingTodos.length} pending${overdueTodos.length > 0 ? `, ${overdueTodos.length} overdue` : ""}`}
+            ? todosT.summary.caughtUp
+            : formatTranslation(
+                overdueTodos.length > 0
+                  ? todosT.summary.pendingOverdueTemplate
+                  : todosT.summary.pendingTemplate,
+                {
+                  pending: pendingTodos.length,
+                  overdue: overdueTodos.length,
+                },
+              )}
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
         {todos.length === 0 ? (
           <CoachState
-            title="No tasks yet"
-            description="Create your first task to keep track of important actions."
+            title={todosT.emptyState.title}
+            description={todosT.emptyState.description}
             action={{ label: todosT.addTask, to: href("/dashboard/todos") }}
           />
         ) : (
@@ -733,12 +747,16 @@ function TodoPanel({ todos }: { todos: PatientOverviewData["todos"] }) {
                         }`}
                       >
                         {isOverdue
-                          ? `Overdue by ${formatDistanceToNowStrict(dueDate)}`
+                          ? formatTranslation(todosT.item.overdueByTemplate, {
+                              distance: formatDistanceToNowStrict(dueDate),
+                            })
                           : isDueToday
-                            ? "Due today"
-                            : `Due ${formatDistanceToNowStrict(dueDate, {
-                                addSuffix: true,
-                              })}`}
+                            ? todosT.item.dueToday
+                            : formatTranslation(todosT.item.dueTemplate, {
+                                distance: formatDistanceToNowStrict(dueDate, {
+                                  addSuffix: true,
+                                }),
+                              })}
                       </p>
                     )}
                   </div>
@@ -755,7 +773,7 @@ function TodoPanel({ todos }: { todos: PatientOverviewData["todos"] }) {
             asChild
           >
             <Link to={href("/dashboard/todos")} prefetch="intent">
-              View all tasks
+              {todosT.viewAllTasks}
             </Link>
           </Button>
         )}

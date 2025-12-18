@@ -25,8 +25,10 @@ import {
 import { Separator } from "~/components/ui/separator";
 import { isCaregiverRole } from "~/lib/constants/roles";
 import { useTranslations } from "~/lib/i18n/context";
-import { fallbackDictionary } from "~/lib/i18n/dictionaries";
+import { getMergedDictionary } from "~/lib/i18n/dictionaries";
 import { formatTranslation } from "~/lib/i18n/format";
+import { getMetaDictionary } from "~/lib/i18n/meta";
+import { resolveRequestLanguage } from "~/lib/i18n/server";
 import {
   getSupportQueue,
   type SupportQueueQuickFilterValue,
@@ -43,15 +45,18 @@ type QueuePreferences = {
 
 type QueueSortOption = "attention" | "severity" | "unread" | "name";
 
-export const meta: MetaFunction = () => [
-  { title: fallbackDictionary.supportWorkspace.queue.metaTitle },
+export const meta: MetaFunction = ({ matches }) => [
+  { title: getMetaDictionary(matches).supportWorkspace.queue.metaTitle },
 ];
 
 export async function loader({ request }: LoaderFunctionArgs) {
   const { user } = await requireUser(request.headers);
 
   if (!isCaregiverRole(user.role) && user.role !== "admin") {
-    throw new Response("Not Found", { status: 404 });
+    const { language } = await resolveRequestLanguage(request);
+    throw new Response(getMergedDictionary(language).notFound.title, {
+      status: 404,
+    });
   }
 
   const url = new URL(request.url);

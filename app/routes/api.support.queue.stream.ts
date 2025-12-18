@@ -1,5 +1,7 @@
 import type { LoaderFunctionArgs } from "react-router";
 import { QUEUE_STREAM_HEARTBEAT_INTERVAL_MS } from "~/lib/constants/support-workspace";
+import { getMergedDictionary } from "~/lib/i18n/dictionaries";
+import { resolveRequestLanguage } from "~/lib/i18n/server";
 import { reportError } from "~/lib/utils/error-reporting.server";
 import { getCurrentUser } from "~/middlewares/auth-guard";
 
@@ -8,11 +10,15 @@ import { getCurrentUser } from "~/middlewares/auth-guard";
  * Clients connect via EventSource to receive live updates when queue changes
  */
 export async function loader({ request }: LoaderFunctionArgs) {
+  const { language } = await resolveRequestLanguage(request);
+  const uiCopy = getMergedDictionary(language);
   try {
     // Authenticate user
     const user = await getCurrentUser(request.headers);
     if (!user) {
-      return new Response("Unauthorized", { status: 401 });
+      return new Response(uiCopy.common.messages.unauthorized, {
+        status: 401,
+      });
     }
 
     // Create SSE stream
@@ -68,7 +74,9 @@ export async function loader({ request }: LoaderFunctionArgs) {
     reportError("support_queue_stream_failed", error, {
       url: request.url,
     });
-    return new Response("Internal Server Error", { status: 500 });
+    return new Response(uiCopy.common.messages.internalServerError, {
+      status: 500,
+    });
   }
 }
 

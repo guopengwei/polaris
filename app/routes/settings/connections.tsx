@@ -5,11 +5,14 @@ import { SettingsLayout } from "~/components/settings/settings-layout";
 import { serverAuth } from "~/lib/auth/auth.server";
 import { AppInfo, SOCIAL_PROVIDER_CONFIGS } from "~/lib/config";
 import { useTranslations } from "~/lib/i18n/context";
+import { getMetaDictionary } from "~/lib/i18n/meta";
 import { formatDate } from "~/lib/utils";
 import type { Route } from "./+types/connections";
 
-export const meta: Route.MetaFunction = () => {
-  return [{ title: `Connections - ${AppInfo.name}` }];
+export const meta: Route.MetaFunction = ({ matches }) => {
+  const title =
+    getMetaDictionary(matches).dashboard.settings.pages.connections.title;
+  return [{ title: `${title} - ${AppInfo.name}` }];
 };
 
 export async function loader({ request }: Route.LoaderArgs) {
@@ -22,7 +25,7 @@ export async function loader({ request }: Route.LoaderArgs) {
 export default function ConnectionsRoute({
   loaderData: { accounts },
 }: Route.ComponentProps) {
-  const t = useTranslations().dashboard.settings?.pages.connections;
+  const t = useTranslations().dashboard.settings.pages.connections;
   const connections = SOCIAL_PROVIDER_CONFIGS.map((config) => {
     const account = accounts.find((acc) => acc.providerId === config.id);
     return {
@@ -37,10 +40,7 @@ export default function ConnectionsRoute({
   });
 
   return (
-    <SettingsLayout
-      title={t?.title ?? "Connections"}
-      description={t?.description}
-    >
+    <SettingsLayout title={t.title} description={t.description}>
       <div className="py-4">
         <div className="divide-y overflow-hidden rounded-lg border shadow-xs">
           {connections.map((connection) => (

@@ -32,8 +32,10 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "~/components/ui/tabs";
 import { db } from "~/lib/database/db.server";
 import { userGuidelineSelections } from "~/lib/database/schema";
 import { useTranslations } from "~/lib/i18n/context";
+import { getMergedDictionary } from "~/lib/i18n/dictionaries";
 import { resolveEffectiveAiLanguageResolution } from "~/lib/i18n/effective-language.server";
 import { recordAiLanguageResolution } from "~/lib/i18n/language-observability.server";
+import { resolveRequestLanguage } from "~/lib/i18n/server";
 import {
   fetchGuidelineAnalyses,
   fetchGuidelineJobs,
@@ -95,7 +97,13 @@ const _GUIDELINES_ROUTE = "/dashboard/guidelines" as const;
 export async function loader({ request, params }: LoaderFunctionArgs) {
   const patientId = params.patientId;
   if (!patientId) {
-    throw new Response("Patient ID is required", { status: 400 });
+    const { language } = await resolveRequestLanguage(request);
+    throw new Response(
+      getMergedDictionary(language).supportWorkspace.messages.errors[
+        "patient-id-required"
+      ],
+      { status: 400 },
+    );
   }
 
   const context = await ensureFeatureAccess({
@@ -143,8 +151,17 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
 export async function action({ request, params }: ActionFunctionArgs) {
   const patientId = params.patientId;
   if (!patientId) {
-    throw new Response("Patient ID is required", { status: 400 });
+    const { language } = await resolveRequestLanguage(request);
+    throw new Response(
+      getMergedDictionary(language).supportWorkspace.messages.errors[
+        "patient-id-required"
+      ],
+      { status: 400 },
+    );
   }
+
+  const { language: uiLanguage } = await resolveRequestLanguage(request);
+  const uiCopy = getMergedDictionary(uiLanguage);
 
   try {
     const env = getRuntimeEnv();
@@ -218,8 +235,9 @@ export async function action({ request, params }: ActionFunctionArgs) {
             success: false,
             intent: "get-suggestions",
             error: isSnapshotError
-              ? "We couldn't find any processed documents yet. Please upload a medical record and wait for it to finish processing."
-              : "Failed to get AI suggestions. Please try again.",
+              ? uiCopy.dashboard.guidelines.selection.dialog
+                  .snapshotMissingError
+              : uiCopy.dashboard.guidelines.selection.dialog.genericError,
           },
           { status: 500 },
         );
@@ -358,9 +376,7 @@ export async function action({ request, params }: ActionFunctionArgs) {
       {
         success: false,
         error:
-          error instanceof Error
-            ? error.message
-            : "An unexpected error occurred",
+          error instanceof Error ? error.message : uiCopy.errors.unexpected,
       },
       { status: 500 },
     );
@@ -417,35 +433,50 @@ function GuidelinesContent({
   const [showGuidelineSelector, setShowGuidelineSelector] = useState(false);
   const fetcher = useFetcher<ActionData>();
   const revalidator = useRevalidator();
+  const translations = useTranslations();
+  const t = translations.supportWorkspace.guidelines;
+  const selectionToasts = translations.dashboard.guidelines.selection.toasts;
 
   // Handle action results
   useEffect(() => {
     if (fetcher.state === "idle" && fetcher.data) {
       if (fetcher.data.success && fetcher.data.intent === "select-guideline") {
-        toast.success("Guideline selected successfully");
+        toast.success(
+          selectionToasts.guidelineSelectedTemplate.replace(
+            "{guideline}",
+            fetcher.data.guidelineId,
+          ),
+        );
         revalidator.revalidate();
         setShowGuidelineSelector(false);
       } else if (
         fetcher.data.success &&
         fetcher.data.intent === "run-analysis"
       ) {
-        toast.success("Analysis started");
+        toast.success(t.toasts.analysisStarted);
         revalidator.revalidate();
       } else if (!fetcher.data.success) {
-        toast.error(fetcher.data.error || "Action failed");
+        toast.error(fetcher.data.error || translations.errors.operationFailed);
       }
     }
-  }, [fetcher.state, fetcher.data, revalidator]);
+  }, [
+    fetcher.data,
+    fetcher.state,
+    revalidator,
+    selectionToasts.guidelineSelectedTemplate,
+    t.toasts.analysisStarted,
+    translations.errors.operationFailed,
+  ]);
 
   if (!selectedGuidelineId) {
     return (
       <div className="space-y-4">
         <p className="text-muted-foreground">
-          No guideline has been selected for this patient yet.
+          {t.emptyState.noGuidelineSelected}
         </p>
         {canManage && (
           <Button onClick={() => setShowGuidelineSelector(true)}>
-            Select Guideline
+            {t.emptyState.selectGuidelineButton}
           </Button>
         )}
         <GuidelineSelectorDialog
@@ -475,9 +506,7 @@ function GuidelinesContent({
   if (!currentAnalysis) {
     return (
       <div className="space-y-4">
-        <p className="text-muted-foreground">
-          No analysis has been run for the selected guideline yet.
-        </p>
+        <p className="text-muted-foreground">{t.emptyState.noAnalysisYet}</p>
         {canManage && (
           <fetcher.Form method="post">
             <input type="hidden" name="intent" value="run-analysis" />
@@ -488,7 +517,7 @@ function GuidelinesContent({
             />
             <Button type="submit" disabled={fetcher.state !== "idle"}>
               <SparklesIcon className="mr-2 size-4" />
-              Run Analysis
+              {t.emptyState.runAnalysisButton}
             </Button>
           </fetcher.Form>
         )}
@@ -557,6 +586,7 @@ function GuidelineSelectorDialog({
   canManage: boolean;
 }) {
   const fetcher = useFetcher<ActionData>();
+  const t = useTranslations().supportWorkspace.guidelines;
 
   const handleSelect = (guidelineId: string) => {
     if (!canManage) return;
@@ -570,9 +600,11 @@ function GuidelineSelectorDialog({
     <ResponsiveDialog open={open} onOpenChange={onOpenChange}>
       <ResponsiveDialogContent>
         <ResponsiveDialogHeader>
-          <ResponsiveDialogTitle>Select NCCN Guideline</ResponsiveDialogTitle>
+          <ResponsiveDialogTitle>
+            {t.selectorDialog.title}
+          </ResponsiveDialogTitle>
           <ResponsiveDialogDescription>
-            Choose the appropriate NCCN guideline for this patient's condition.
+            {t.selectorDialog.description}
           </ResponsiveDialogDescription>
         </ResponsiveDialogHeader>
         <div className="max-h-96 space-y-2 overflow-y-auto">

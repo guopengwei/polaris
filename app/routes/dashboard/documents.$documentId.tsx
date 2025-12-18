@@ -87,12 +87,16 @@ type DocumentDetail = Awaited<ReturnType<typeof getPatientDocumentDetail>>;
 type DocumentDetailData = Exclude<DocumentDetail, null>;
 
 import { useTranslations } from "~/lib/i18n/context";
+import { getMergedDictionary } from "~/lib/i18n/dictionaries";
+import { getMetaDictionary } from "~/lib/i18n/meta";
+import { resolveRequestLanguage } from "~/lib/i18n/server";
 import type { TranslationDictionary } from "~/lib/i18n/types";
 
-export const meta: Route.MetaFunction = ({ data: loaderData }) => {
+export const meta: Route.MetaFunction = ({ data: loaderData, matches }) => {
   const detail = loaderData as DocumentDetail | undefined;
-  const title = detail?.document?.title ?? "Document";
-  return [{ title: `${title} · Documents` }];
+  const metaT = getMetaDictionary(matches).dashboard.documents.detail;
+  const title = detail?.document?.title ?? metaT.metaTitle;
+  return [{ title: `${title} · ${metaT.metaTitleDocument}` }];
 };
 
 export function shouldRevalidate({
@@ -139,10 +143,12 @@ export async function loader({ params, request }: Route.LoaderArgs) {
   if (!isPatientRole(user.role)) {
     throw redirect("/dashboard/caregiver");
   }
+  const { language } = await resolveRequestLanguage(request);
+  const uiCopy = getMergedDictionary(language);
   const documentId = params.documentId;
 
   if (!documentId) {
-    throw new Response("Missing document id", { status: 400 });
+    throw new Response(uiCopy.common.messages.invalidRequest, { status: 400 });
   }
 
   const detail = await getPatientDocumentDetail(user.id, documentId);
@@ -152,7 +158,7 @@ export async function loader({ params, request }: Route.LoaderArgs) {
       userId: user.id,
       userRole: user.role,
     });
-    throw new Response("Document not found", { status: 404 });
+    throw new Response(uiCopy.notFound.pageNotFoundDetail, { status: 404 });
   }
 
   return data(detail as DocumentDetailData);
@@ -187,11 +193,14 @@ export async function action({ request, params, context }: Route.ActionArgs) {
   if (!isPatientRole(user.role)) {
     throw redirect("/dashboard/caregiver");
   }
+  const { language } = await resolveRequestLanguage(request);
+  const uiCopy = getMergedDictionary(language);
+  const messages = uiCopy.dashboard.documents.detail.actionMessages;
   const documentId = params.documentId;
 
   if (!documentId) {
     return data<DocumentActionResponse>(
-      { status: "error", message: "Missing document reference." },
+      { status: "error", message: messages.missingDocumentReference },
       { status: 400 },
     );
   }
@@ -222,18 +231,21 @@ export async function action({ request, params, context }: Route.ActionArgs) {
         });
         return data<DocumentActionResponse>({
           status: "success",
-          message: "Document re-queued for processing.",
+          message: messages.retryQueued,
         });
       }
       case "set-priority": {
         const priority = formData.get("priority");
         if (priority !== "standard" && priority !== "high") {
-          throw new DocumentActionError("Invalid priority value.", 400);
+          throw new DocumentActionError(messages.invalidPriority, 400);
         }
         await updateDocumentPriority(user.id, documentId, priority, user.id);
         return data<DocumentActionResponse>({
           status: "success",
-          message: `Priority updated to ${priority}.`,
+          message: messages.priorityUpdatedTemplate.replace(
+            "{priority}",
+            priority,
+          ),
         });
       }
       case "add-annotation": {
@@ -241,7 +253,7 @@ export async function action({ request, params, context }: Route.ActionArgs) {
         const excerpt = formData.get("excerpt");
         if (typeof body !== "string") {
           return data<DocumentActionResponse>(
-            { status: "error", message: "Note cannot be empty." },
+            { status: "error", message: messages.noteRequired },
             { status: 400 },
           );
         }
@@ -254,13 +266,13 @@ export async function action({ request, params, context }: Route.ActionArgs) {
         });
         return data<DocumentActionResponse>({
           status: "success",
-          message: "Annotation added.",
+          message: messages.annotationAdded,
           annotation,
         });
       }
       default:
         return data<DocumentActionResponse>(
-          { status: "error", message: "Unsupported action." },
+          { status: "error", message: messages.unsupportedAction },
           { status: 400 },
         );
     }
@@ -283,7 +295,7 @@ export async function action({ request, params, context }: Route.ActionArgs) {
     return data<DocumentActionResponse>(
       {
         status: "error",
-        message: "We couldn't complete that request. Please try again shortly.",
+        message: messages.requestFailed,
       },
       { status: 500 },
     );
@@ -295,7 +307,9 @@ export default function DocumentDetailRoute({
 }: {
   loaderData: DocumentDetailData;
 }) {
-  const { documents: t } = useTranslations().dashboard;
+  const translations = useTranslations();
+  const t = translations.dashboard.documents;
+  const common = translations.common;
   const { document, jobs, insight, auditTrail, entities, annotations } =
     loaderData;
   const retryFetcher = useFetcher<DocumentActionResponse>();
@@ -430,7 +444,7 @@ export default function DocumentDetailRoute({
     const isSubmitting = deleteFetcher.state !== "idle";
     if (deleteWasSubmitting.current && !isSubmitting) {
       if (deleteFetcher.data?.status === "success") {
-        toast.success(deleteFetcher.data.message || "Document deleted.");
+        toast.success(deleteFetcher.data.message);
         navigate("/dashboard/documents", { replace: true });
       } else if (deleteFetcher.data?.status === "error") {
         toast.error(deleteFetcher.data.message);
@@ -489,7 +503,7 @@ export default function DocumentDetailRoute({
 
   const uploadedAt = document.uploadedAt
     ? format(parseISO(document.uploadedAt), "PPP p")
-    : "Unknown";
+    : common.messages.unknown;
   const lastTouched = formatDistanceToNowStrict(
     parseISO(document.updatedAt ?? new Date().toISOString()),
     { addSuffix: true },
@@ -737,7 +751,7 @@ function DocumentPreviewPanel({
       const bodyValue = (formData.get("body") || "").toString().trim();
       if (!bodyValue) {
         event.preventDefault();
-        setLocalError("Note cannot be empty.");
+        setLocalError(t.actionMessages.noteRequired);
         return;
       }
       const excerptValue = excerptInput.trim();
@@ -751,7 +765,12 @@ function DocumentPreviewPanel({
         updatedAt: new Date().toISOString(),
       });
     },
-    [excerptInput, currentUserId, onAddAnnotationOptimistic],
+    [
+      excerptInput,
+      currentUserId,
+      onAddAnnotationOptimistic,
+      t.actionMessages.noteRequired,
+    ],
   );
 
   const reviewedLabel = useMemo(() => {
@@ -763,7 +782,9 @@ function DocumentPreviewPanel({
       reviewedBy && reviewedBy !== currentUserId
         ? t.status.reviewedByCareTeam
         : "";
-    return `Reviewed ${distance}${reviewer}`;
+    return t.status.reviewedTemplate
+      .replace("{relative}", distance)
+      .replace("{reviewer}", reviewer);
   }, [t.status, reviewedAt, reviewedBy, currentUserId]);
 
   return (
@@ -860,7 +881,7 @@ function DocumentPreviewPanel({
               <div className="rounded-lg border border-border/70 bg-muted/10">
                 <iframe
                   src={documentUrl}
-                  title="Document viewer"
+                  title={t.inlineViewer}
                   className="h-[28rem] w-full rounded-lg border-0 bg-white"
                 />
                 <div className="border-border/50 border-t bg-background px-4 py-2 text-right text-muted-foreground text-xs">
@@ -878,15 +899,14 @@ function DocumentPreviewPanel({
             <TabsContent value="review">
               <div className="space-y-3 rounded-lg border border-border/70 bg-muted/20 p-4">
                 <p className="text-muted-foreground text-sm">
-                  Edit the markdown summary below. Changes will replace the
-                  Gemini output shown in the Full Text tab.
+                  {t.reviewInstructions}
                 </p>
                 <Textarea
                   value={markdownDraft}
                   onChange={(event) => onMarkdownChange(event.target.value)}
                   rows={14}
                   className="resize-none text-sm"
-                  placeholder="Add the cleaned-up markdown you want patients and assistants to read."
+                  placeholder={t.reviewPlaceholder}
                 />
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <p className="text-muted-foreground text-xs">
@@ -1175,7 +1195,7 @@ function DocumentSummaryPanel({
               </Badge>
               {extractionUpdated ? (
                 <p className="text-muted-foreground text-xs">
-                  Updated {extractionUpdated}
+                  {t.updatedTemplate.replace("{relative}", extractionUpdated)}
                 </p>
               ) : null}
             </div>
@@ -1183,7 +1203,7 @@ function DocumentSummaryPanel({
               {extractionModel ? (
                 <div>
                   <dt className="text-muted-foreground text-xs uppercase tracking-[0.2em]">
-                    Model
+                    {t.extractionModelLabel}
                   </dt>
                   <dd className="font-medium text-foreground">
                     {extractionModel}
@@ -1193,7 +1213,7 @@ function DocumentSummaryPanel({
               {extractionLatency ? (
                 <div>
                   <dt className="text-muted-foreground text-xs uppercase tracking-[0.2em]">
-                    Latency
+                    {t.extractionLatencyLabel}
                   </dt>
                   <dd className="font-medium text-foreground">
                     {extractionLatency}
@@ -1203,7 +1223,7 @@ function DocumentSummaryPanel({
               {extractionSize ? (
                 <div>
                   <dt className="text-muted-foreground text-xs uppercase tracking-[0.2em]">
-                    File Size
+                    {t.extractionFileSizeLabel}
                   </dt>
                   <dd className="font-medium text-foreground">
                     {extractionSize}
@@ -1213,7 +1233,7 @@ function DocumentSummaryPanel({
               {extractionStrategy ? (
                 <div>
                   <dt className="text-muted-foreground text-xs uppercase tracking-[0.2em]">
-                    Strategy
+                    {t.extractionStrategyLabel}
                   </dt>
                   <dd className="font-medium text-foreground">
                     {formatExtractionMethodLabel(extractionStrategy, t)}
@@ -1222,10 +1242,10 @@ function DocumentSummaryPanel({
               ) : null}
               <div>
                 <dt className="text-muted-foreground text-xs uppercase tracking-[0.2em]">
-                  Reviewed
+                  {t.extractionReviewedLabel}
                 </dt>
                 <dd className="font-medium text-foreground">
-                  {reviewedDistance ?? "Not reviewed"}
+                  {reviewedDistance ?? t.status.notReviewed}
                 </dd>
               </div>
             </dl>
@@ -1494,22 +1514,21 @@ function JobHistory({ jobs }: { jobs: DocumentDetailData["jobs"] }) {
     status: string,
     currentStage?: string | null,
   ): string => {
-    if (status === "completed") return t.jobStatus?.completed ?? "Completed";
-    if (status === "failed") return t.jobStatus?.failed ?? "Failed";
-    if (status === "canceled") return t.jobStatus?.canceled ?? "Canceled";
-    if (status === "needs_manual_review")
-      return t.jobStatus?.needsManualReview ?? "Manual Review";
-    if (status === "queued") return t.jobStatus?.queued ?? "Queued";
+    if (status === "completed") return t.jobStatus.completed;
+    if (status === "failed") return t.jobStatus.failed;
+    if (status === "canceled") return t.jobStatus.canceled;
+    if (status === "needs_manual_review") return t.jobStatus.needsManualReview;
+    if (status === "queued") return t.jobStatus.queued;
     if (status === "processing") {
       if (currentStage === "content_ingestion")
-        return t.jobStatus?.contentIngestion ?? "Content Ingestion...";
+        return t.jobStatus.contentIngestion;
       if (currentStage === "gemini_extraction")
-        return t.jobStatus?.geminiExtraction ?? "Gemini Extraction...";
+        return t.jobStatus.geminiExtraction;
       if (currentStage === "structured_extraction")
-        return t.jobStatus?.structuredExtraction ?? "Structured Extraction...";
+        return t.jobStatus.structuredExtraction;
       if (currentStage === "entity_persistence")
-        return t.jobStatus?.entityPersistence ?? "Entity Persistence...";
-      return t.jobStatus?.processing ?? "Processing...";
+        return t.jobStatus.entityPersistence;
+      return t.jobStatus.processing;
     }
     return status;
   };

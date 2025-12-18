@@ -9,6 +9,8 @@ import { PageTransition } from "~/components/ui/page-transition";
 import { ToastProvider } from "~/components/ui/toast";
 import { UserNav } from "~/components/user-nav";
 import { isPatientRole, isValidUserRole } from "~/lib/constants/roles";
+import { useTranslations } from "~/lib/i18n/context";
+import { formatCountTranslation } from "~/lib/i18n/format";
 import { getCreditBalance } from "~/lib/services/credits.server";
 import { requireUser } from "~/middlewares/auth-guard";
 import type { Route } from "./+types/layout";
@@ -88,16 +90,19 @@ function CreditBalanceBadge({
   balance: number;
   freeTrialCredits: number;
 }) {
+  const t = useTranslations();
+  const billingT = t.dashboard.billing.balance;
+
   return (
     <div className="inline-flex items-center gap-2 rounded-full border border-amber-200 bg-amber-50 px-3 py-1.5 font-medium text-amber-800 text-xs dark:border-amber-800 dark:bg-amber-950 dark:text-amber-200">
       <span className="inline-flex items-center gap-1">
         <CoinsIcon className="h-3.5 w-3.5" aria-hidden />
-        {balance} credit{balance === 1 ? "" : "s"}
+        {formatCountTranslation(billingT.compactLabel, balance)}
       </span>
       {freeTrialCredits > 0 && (
         <span className="inline-flex items-center gap-1 text-amber-600 dark:text-amber-300">
           <GiftIcon className="h-3.5 w-3.5" aria-hidden />
-          {freeTrialCredits} free
+          {formatCountTranslation(billingT.freeTrialBadge, freeTrialCredits)}
         </span>
       )}
     </div>

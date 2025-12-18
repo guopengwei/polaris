@@ -8,12 +8,16 @@ import { LoadingButton, PasswordField } from "~/components/forms";
 import { useIsPending } from "~/hooks/use-is-pending";
 import { authClient } from "~/lib/auth/auth.client";
 import { AppInfo } from "~/lib/config";
+import { resolveClientLanguage } from "~/lib/i18n/client";
 import { useTranslations } from "~/lib/i18n/context";
+import { getMergedDictionary } from "~/lib/i18n/dictionaries";
+import { getMetaDictionary } from "~/lib/i18n/meta";
 import { resetPasswordSchema } from "~/lib/validations/auth";
 import type { Route } from "./+types/reset-password";
 
-export const meta: Route.MetaFunction = () => {
-  return [{ title: `Password Reset - ${AppInfo.name}` }];
+export const meta: Route.MetaFunction = ({ matches }) => {
+  const title = getMetaDictionary(matches).auth.resetPassword.title;
+  return [{ title: `${title} - ${AppInfo.name}` }];
 };
 
 export async function loader({ request }: Route.LoaderArgs) {
@@ -24,6 +28,7 @@ export async function loader({ request }: Route.LoaderArgs) {
 }
 
 export async function clientAction({ request }: Route.ClientActionArgs) {
+  const dictionary = getMergedDictionary(resolveClientLanguage(request)).auth;
   const formData = await request.formData();
   const submission = parseWithZod(formData, { schema: resetPasswordSchema });
 
@@ -37,10 +42,10 @@ export async function clientAction({ request }: Route.ClientActionArgs) {
   });
 
   if (error) {
-    return toast.error(error.message || "An unexpected error occurred.");
+    return toast.error(error.message || dictionary.errors.unexpectedError);
   }
 
-  toast.success("Password reset successfully! Please sign in again.");
+  toast.success(dictionary.resetPassword.successToast);
   return redirect("/auth/sign-in");
 }
 

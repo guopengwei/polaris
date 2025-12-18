@@ -3,6 +3,8 @@ import { data } from "react-router";
 
 import { isCaregiverRole, isPatientRole } from "~/lib/constants/roles";
 import { assertPatient } from "~/lib/guards/caregiver-guards.server";
+import { getMergedDictionary } from "~/lib/i18n/dictionaries";
+import { resolveRequestLanguage } from "~/lib/i18n/server";
 import {
   acceptInvitation,
   getCaregiverPatients,
@@ -24,6 +26,9 @@ export async function action({
   context: _context,
 }: ActionFunctionArgs) {
   const { user } = await requireUser(request.headers);
+  const { language } = await resolveRequestLanguage(request);
+  const uiCopy = getMergedDictionary(language);
+  const { actions: actionsT, apiErrors: errorsT } = uiCopy.dashboard.caregivers;
 
   const formData = await request.formData();
   const actionType = formData.get("action");
@@ -36,10 +41,7 @@ export async function action({
     const relationship = formData.get("relationship");
 
     if (typeof caregiverEmail !== "string") {
-      return data(
-        { error: "Support team member email is required." },
-        { status: 400 },
-      );
+      return data({ error: actionsT.emailRequired }, { status: 400 });
     }
 
     try {
@@ -60,9 +62,7 @@ export async function action({
       });
     } catch (error) {
       const message =
-        error instanceof Error
-          ? error.message
-          : "Failed to invite support team member.";
+        error instanceof Error ? error.message : actionsT.inviteErrorGeneric;
       return data({ error: message }, { status: 400 });
     }
   }
@@ -70,16 +70,13 @@ export async function action({
   if (actionType === "accept") {
     // Only caregivers can accept invitations
     if (!isCaregiverRole(user.role)) {
-      return data(
-        { error: "Only support team members can accept invitations." },
-        { status: 403 },
-      );
+      return data({ error: errorsT.acceptRoleRequired }, { status: 403 });
     }
 
     const relationshipId = formData.get("relationshipId");
 
     if (typeof relationshipId !== "string") {
-      return data({ error: "Relationship ID is required." }, { status: 400 });
+      return data({ error: errorsT.relationshipIdRequired }, { status: 400 });
     }
 
     try {
@@ -91,7 +88,7 @@ export async function action({
       return data({ success: true });
     } catch (error) {
       const message =
-        error instanceof Error ? error.message : "Failed to accept invitation.";
+        error instanceof Error ? error.message : errorsT.acceptFailed;
       return data({ error: message }, { status: 400 });
     }
   }
@@ -100,7 +97,7 @@ export async function action({
     const relationshipId = formData.get("relationshipId");
 
     if (typeof relationshipId !== "string") {
-      return data({ error: "Relationship ID is required." }, { status: 400 });
+      return data({ error: errorsT.relationshipIdRequired }, { status: 400 });
     }
 
     try {
@@ -112,12 +109,12 @@ export async function action({
       return data({ success: true });
     } catch (error) {
       const message =
-        error instanceof Error ? error.message : "Failed to revoke access.";
+        error instanceof Error ? error.message : errorsT.revokeFailed;
       return data({ error: message }, { status: 400 });
     }
   }
 
-  return data({ error: "Invalid action." }, { status: 400 });
+  return data({ error: uiCopy.common.messages.invalidAction }, { status: 400 });
 }
 
 export async function loader({ request }: LoaderFunctionArgs) {

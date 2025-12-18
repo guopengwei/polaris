@@ -26,6 +26,7 @@ export type TrialMatch = {
   rationale: string | null;
   matchedCriteria: string[];
   missingInformation: string[];
+  needsAssessment: boolean;
   contextHash?: string | null;
   matchedAt: string | null;
   source: TrialSource;
@@ -235,6 +236,11 @@ async function fetchDeepResearchTrials(patientId: string) {
 function normalizeMatch(trial: ClinicalTrialMatchRecord): TrialMatch {
   const matchedCriteriaRaw = parseJsonArray(trial.matchedCriteria);
   const { originHint, filtered } = extractOriginHint(matchedCriteriaRaw);
+  const missingInformation = parseJsonArray(trial.missingInformation);
+  const needsAssessment = resolveNeedsAssessment({
+    rationale: trial.rationale,
+    missingInformation,
+  });
   return {
     id: trial.id,
     nctId: trial.nctId,
@@ -245,7 +251,8 @@ function normalizeMatch(trial: ClinicalTrialMatchRecord): TrialMatch {
     rankingScore: sanitizeScore(trial.rankingScore),
     rationale: trial.rationale,
     matchedCriteria: filtered,
-    missingInformation: parseJsonArray(trial.missingInformation),
+    missingInformation,
+    needsAssessment,
     contextHash: trial.contextHash,
     matchedAt: toIsoString(trial.matchedAt),
     source: "match",
@@ -280,6 +287,7 @@ function normalizeResearchTrial(
     rationale: trial.rationale ?? request.topic ?? null,
     matchedCriteria: filtered,
     missingInformation: [],
+    needsAssessment: false,
     contextHash: request.traceId ?? null,
     matchedAt: toIsoString(request.completedAt ?? request.updatedAt),
     source: "deep_research",
@@ -287,6 +295,26 @@ function normalizeResearchTrial(
     isRecruiting: isRecruitingStatus(trial.status),
     originHint: originHint ?? "Deep research request",
   };
+}
+
+function resolveNeedsAssessment(input: {
+  rationale: string | null | undefined;
+  missingInformation: string[];
+}): boolean {
+  const rationale = input.rationale?.trim();
+  if (!rationale) {
+    return true;
+  }
+  const normalizedRationale = rationale.toLowerCase();
+  if (normalizedRationale.startsWith("manual review required")) {
+    return true;
+  }
+  if (normalizedRationale === "unable to assess eligibility automatically") {
+    return true;
+  }
+  return input.missingInformation.some(
+    (entry) => entry.trim().toLowerCase() === "manual review required",
+  );
 }
 
 const RECRUITING_STATUS_LABELS = new Set(

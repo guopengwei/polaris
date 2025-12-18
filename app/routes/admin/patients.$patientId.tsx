@@ -35,6 +35,9 @@ import {
   TableHeader,
   TableRow,
 } from "~/components/ui/table";
+import { useTranslations } from "~/lib/i18n/context";
+import { formatTranslation } from "~/lib/i18n/format";
+import { getMetaDictionary } from "~/lib/i18n/meta";
 import {
   type AdminPatientDetail,
   type AdminSupportConnection,
@@ -50,37 +53,42 @@ import { requireUser } from "~/middlewares/auth-guard";
 import type { AdminPatientActionResponse } from "~/types/admin-patients";
 import type { Route } from "./+types/patients.\$patientId";
 
-export const meta: Route.MetaFunction = ({ data }) => {
-  if (!data?.patient) {
-    return [{ title: "Patient · Admin" }];
+export const meta: Route.MetaFunction = ({ data, matches }) => {
+  const patient = data?.patient;
+  const dictionary = getMetaDictionary(matches);
+  const patientsLabel = dictionary.admin.nav.patients;
+  if (!patient) {
+    return [{ title: patientsLabel }];
   }
-  return [{ title: `${data.patient.name} · Patients · Admin` }];
+  return [{ title: `${patient.name} · ${patientsLabel}` }];
 };
 
 export const handle = {
   breadcrumb: (
-    _t: (key: string) => string,
+    t: (key: string) => string,
     data?: { patient?: AdminPatientDetail },
   ) => [
-    { label: "Patients", to: href("/admin/patients") },
-    { label: data?.patient?.name ?? "Patient" },
+    { label: t("admin.nav.patients"), to: href("/admin/patients") },
+    {
+      label: data?.patient?.name ?? t("admin.patients.table.columns.patient"),
+    },
   ],
 };
 
 export async function loader({ request, params }: Route.LoaderArgs) {
   const { user } = await requireUser(request.headers);
   if (user.role !== "admin") {
-    throw data({ error: "Forbidden" }, { status: 403 });
+    throw data({ error: "forbidden" }, { status: 403 });
   }
 
   const patientId = params.patientId;
   if (!patientId) {
-    throw data({ error: "Missing patient id" }, { status: 400 });
+    throw data({ error: "missing-patient-id" }, { status: 400 });
   }
 
   const patient = await getAdminPatient(patientId);
   if (!patient) {
-    throw data({ error: "Patient not found" }, { status: 404 });
+    throw data({ error: "patient-not-found" }, { status: 404 });
   }
 
   return data({ patient });
@@ -89,7 +97,7 @@ export async function loader({ request, params }: Route.LoaderArgs) {
 export async function action({ request }: Route.ActionArgs) {
   const { user } = await requireUser(request.headers);
   if (user.role !== "admin") {
-    throw data({ error: "Forbidden" }, { status: 403 });
+    throw data({ error: "forbidden" }, { status: 403 });
   }
 
   const formData = await request.formData();
@@ -101,7 +109,6 @@ export async function action({ request }: Route.ActionArgs) {
     return data<AdminPatientActionResponse>(
       {
         status: "error",
-        message: "Please fix the highlighted fields.",
         submission: submission.reply(),
       },
       { status: 400 },
@@ -116,7 +123,6 @@ export async function action({ request }: Route.ActionArgs) {
         await updateAdminPatient(payload);
         return data<AdminPatientActionResponse>({
           status: "success",
-          message: "Patient updated.",
           submission: submission.reply(),
         });
       }
@@ -124,7 +130,6 @@ export async function action({ request }: Route.ActionArgs) {
         await addSupportConnection({ ...payload, actorId: user.id });
         return data<AdminPatientActionResponse>({
           status: "success",
-          message: "Support member added.",
           submission: submission.reply({ resetForm: true }),
         });
       }
@@ -132,7 +137,6 @@ export async function action({ request }: Route.ActionArgs) {
         await updateSupportConnection(payload);
         return data<AdminPatientActionResponse>({
           status: "success",
-          message: "Support member updated.",
           submission: submission.reply(),
         });
       }
@@ -140,7 +144,6 @@ export async function action({ request }: Route.ActionArgs) {
         await removeSupportConnection(payload);
         return data<AdminPatientActionResponse>({
           status: "success",
-          message: "Support member removed.",
           submission: submission.reply(),
         });
       }
@@ -148,7 +151,6 @@ export async function action({ request }: Route.ActionArgs) {
         await deleteAdminPatient(payload.patientId);
         return data<AdminPatientActionResponse>({
           status: "success",
-          message: "Patient deleted.",
           submission: submission.reply(),
         });
       }
@@ -156,7 +158,6 @@ export async function action({ request }: Route.ActionArgs) {
         return data<AdminPatientActionResponse>(
           {
             status: "error",
-            message: "Unsupported action.",
             submission: submission.reply(),
           },
           { status: 400 },
@@ -167,10 +168,7 @@ export async function action({ request }: Route.ActionArgs) {
     return data<AdminPatientActionResponse>(
       {
         status: "error",
-        message:
-          error instanceof Error
-            ? error.message
-            : "Unable to process that request.",
+        message: error instanceof Error ? error.message : undefined,
         submission: submission.reply(),
       },
       { status: 500 },
@@ -181,6 +179,9 @@ export async function action({ request }: Route.ActionArgs) {
 export default function AdminPatientDetailRoute({
   loaderData,
 }: Route.ComponentProps) {
+  const t = useTranslations();
+  const patientsT = t.admin.patients;
+  const commonT = t.common;
   const { patient } = loaderData;
   const revalidator = useRevalidator();
   const deleteFetcher = useFetcher<AdminPatientActionResponse>({
@@ -192,12 +193,17 @@ export default function AdminPatientDetailRoute({
       return;
     }
     if (deleteFetcher.data.status === "success") {
-      toast.success(deleteFetcher.data.message ?? "Patient deleted.");
+      toast.success(deleteFetcher.data.message ?? patientsT.toasts.deleted);
       window.location.assign("/admin/patients");
     } else if (deleteFetcher.data.status === "error") {
-      toast.error(deleteFetcher.data.message ?? "Unable to delete patient.");
+      toast.error(deleteFetcher.data.message ?? patientsT.toasts.deleteFailed);
     }
-  }, [deleteFetcher.state, deleteFetcher.data]);
+  }, [
+    deleteFetcher.state,
+    deleteFetcher.data,
+    patientsT.toasts.deleted,
+    patientsT.toasts.deleteFailed,
+  ]);
 
   return (
     <div className="space-y-6">
@@ -209,7 +215,12 @@ export default function AdminPatientDetailRoute({
           </div>
           <div className="flex items-center gap-2">
             <Badge variant="outline">
-              Joined {formatRelative(patient.createdAt)}
+              {formatTranslation(patientsT.detail.joinedTemplate, {
+                relative: formatRelative(
+                  patient.createdAt,
+                  patientsT.table.notAvailable,
+                ),
+              })}
             </Badge>
             <EditPatientDialog
               patient={patient}
@@ -219,18 +230,21 @@ export default function AdminPatientDetailRoute({
               <AlertDialogTrigger
                 className={buttonVariants({ variant: "ghost", size: "sm" })}
               >
-                Delete
+                {commonT.actions.delete}
               </AlertDialogTrigger>
               <AlertDialogContent>
                 <AlertDialogHeader>
-                  <AlertDialogTitle>Delete patient record?</AlertDialogTitle>
+                  <AlertDialogTitle>
+                    {patientsT.table.deleteDialog.title}
+                  </AlertDialogTitle>
                   <AlertDialogDescription>
-                    This permanently removes the patient, their documents, and
-                    support connections.
+                    {patientsT.table.deleteDialog.description}
                   </AlertDialogDescription>
                 </AlertDialogHeader>
                 <AlertDialogFooter>
-                  <AlertDialogCancel>Cancel</AlertDialogCancel>
+                  <AlertDialogCancel>
+                    {patientsT.table.deleteDialog.cancel}
+                  </AlertDialogCancel>
                   <AlertDialogAction
                     className={buttonVariants({ variant: "destructive" })}
                     onClick={() => {
@@ -240,7 +254,7 @@ export default function AdminPatientDetailRoute({
                       deleteFetcher.submit(formData, { method: "post" });
                     }}
                   >
-                    Delete
+                    {patientsT.table.deleteDialog.confirm}
                   </AlertDialogAction>
                 </AlertDialogFooter>
               </AlertDialogContent>
@@ -249,31 +263,31 @@ export default function AdminPatientDetailRoute({
         </CardHeader>
         <CardContent className="grid gap-4 md:grid-cols-2">
           <ProfileField
-            label="Preferred name"
+            label={patientsT.create.preferredName}
             value={patient.profile.preferredName}
           />
           <ProfileField
-            label="Preferred language"
+            label={patientsT.create.preferredLanguage}
             value={patient.profile.preferredLanguage}
           />
           <ProfileField
-            label="Primary diagnosis"
+            label={patientsT.create.primaryDiagnosis}
             value={patient.profile.primaryDiagnosis}
           />
           <ProfileField
-            label="Diagnosis stage"
+            label={patientsT.create.diagnosisStage}
             value={patient.profile.diagnosisStage}
           />
           <ProfileField
-            label="Care facility"
+            label={patientsT.create.careFacility}
             value={patient.profile.careFacility}
           />
           <ProfileField
-            label="Oncology lead"
+            label={patientsT.create.oncologyLead}
             value={patient.profile.oncologyLead}
           />
           <ProfileField
-            label="Date of birth"
+            label={patientsT.create.dateOfBirth}
             value={patient.profile.dateOfBirth}
             formatter={(value) =>
               value ? new Date(value).toLocaleDateString() : null
@@ -282,7 +296,12 @@ export default function AdminPatientDetailRoute({
         </CardContent>
         <CardFooter>
           <div className="text-muted-foreground text-sm">
-            Last updated {formatRelative(patient.updatedAt)}
+            {formatTranslation(patientsT.detail.lastUpdatedTemplate, {
+              relative: formatRelative(
+                patient.updatedAt,
+                patientsT.table.notAvailable,
+              ),
+            })}
           </div>
         </CardFooter>
       </Card>
@@ -290,9 +309,9 @@ export default function AdminPatientDetailRoute({
       <Card>
         <CardHeader className="flex flex-wrap items-start justify-between gap-4">
           <div>
-            <CardTitle>Support team</CardTitle>
+            <CardTitle>{patientsT.table.columns.supportTeam}</CardTitle>
             <CardDescription>
-              Manage caregiver access and invitations.
+              {patientsT.detail.supportTeamDescription}
             </CardDescription>
           </div>
           <AddSupportDialog
@@ -303,15 +322,19 @@ export default function AdminPatientDetailRoute({
         <CardContent>
           <div className="mb-4 flex flex-wrap gap-3 text-sm">
             <Badge variant="secondary">
-              Active: {patient.supportTeam.active}
+              {formatTranslation(patientsT.table.supportTeam.activeTemplate, {
+                count: patient.supportTeam.active,
+              })}
             </Badge>
             <Badge variant="outline">
-              Pending: {patient.supportTeam.pending}
+              {formatTranslation(patientsT.table.supportTeam.pendingTemplate, {
+                count: patient.supportTeam.pending,
+              })}
             </Badge>
           </div>
           {patient.supportTeamConnections.length === 0 ? (
             <p className="text-muted-foreground text-sm">
-              No support members yet.
+              {patientsT.detail.supportTeamEmpty}
             </p>
           ) : (
             <SupportConnectionsTable
@@ -335,14 +358,16 @@ function ProfileField({
   value: string | null;
   formatter?: (value: string | null) => string | null;
 }) {
+  const notAvailableLabel = useTranslations().admin.patients.table.notAvailable;
   const display = formatter ? formatter(value) : value;
+
   return (
     <div>
       <p className="text-muted-foreground text-xs uppercase tracking-wide">
         {label}
       </p>
       <p className="font-medium text-sm">
-        {display && display.length > 0 ? display : "—"}
+        {display && display.length > 0 ? display : notAvailableLabel}
       </p>
     </div>
   );
@@ -357,6 +382,9 @@ function SupportConnectionsTable({
   connections: AdminSupportConnection[];
   onChange: () => void;
 }) {
+  const translations = useTranslations();
+  const t = translations.admin.patients;
+  const commonT = translations.common;
   const removeFetcher = useFetcher<AdminPatientActionResponse>();
 
   useEffect(() => {
@@ -364,23 +392,31 @@ function SupportConnectionsTable({
       return;
     }
     if (removeFetcher.data.status === "success") {
-      toast.success(removeFetcher.data.message ?? "Support member removed.");
+      toast.success(removeFetcher.data.message ?? t.support.toasts.removed);
       onChange();
     } else if (removeFetcher.data.status === "error") {
-      toast.error(removeFetcher.data.message ?? "Unable to remove member.");
+      toast.error(removeFetcher.data.message ?? t.support.toasts.removeFailed);
     }
-  }, [removeFetcher.state, removeFetcher.data, onChange]);
+  }, [
+    removeFetcher.state,
+    removeFetcher.data,
+    onChange,
+    t.support.toasts.removed,
+    t.support.toasts.removeFailed,
+  ]);
 
   return (
     <Table>
       <TableHeader>
         <TableRow>
-          <TableHead>Support member</TableHead>
-          <TableHead>Relationship</TableHead>
-          <TableHead>Permissions</TableHead>
-          <TableHead>Status</TableHead>
-          <TableHead>Invited</TableHead>
-          <TableHead className="text-right">Actions</TableHead>
+          <TableHead>{t.support.table.headers.supportMember}</TableHead>
+          <TableHead>{t.support.table.headers.relationship}</TableHead>
+          <TableHead>{t.support.table.headers.permissions}</TableHead>
+          <TableHead>{t.support.table.headers.status}</TableHead>
+          <TableHead>{t.support.table.headers.invited}</TableHead>
+          <TableHead className="text-right">
+            {t.support.table.headers.actions}
+          </TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>
@@ -389,7 +425,8 @@ function SupportConnectionsTable({
             <TableCell>
               <div className="flex flex-col gap-1">
                 <span className="font-medium text-sm">
-                  {connection.caregiverName ?? "Support member"}
+                  {connection.caregiverName ??
+                    t.support.table.fallbackSupportMember}
                 </span>
                 <span className="text-muted-foreground text-xs">
                   {connection.caregiverEmail}
@@ -397,11 +434,13 @@ function SupportConnectionsTable({
               </div>
             </TableCell>
             <TableCell className="text-sm">
-              {connection.relationship ?? "—"}
+              {connection.relationship ?? t.table.notAvailable}
             </TableCell>
             <TableCell>
               <Badge variant="secondary" className="capitalize">
-                {connection.accessLevel === "edit" ? "Can manage" : "View only"}
+                {connection.accessLevel === "edit"
+                  ? t.support.add.accessLevels.edit
+                  : t.support.add.accessLevels.view}
               </Badge>
             </TableCell>
             <TableCell>
@@ -415,13 +454,17 @@ function SupportConnectionsTable({
                 }
                 className="capitalize"
               >
-                {connection.status}
+                {connection.status === "accepted"
+                  ? t.support.add.statuses.accepted
+                  : connection.status === "pending"
+                    ? t.support.add.statuses.pending
+                    : t.support.add.statuses.revoked}
               </Badge>
             </TableCell>
             <TableCell className="text-muted-foreground text-sm">
               {connection.invitedAt
-                ? formatRelative(connection.invitedAt)
-                : "—"}
+                ? formatRelative(connection.invitedAt, t.table.notAvailable)
+                : t.table.notAvailable}
             </TableCell>
             <TableCell>
               <div className="flex justify-end gap-2">
@@ -437,19 +480,21 @@ function SupportConnectionsTable({
                       size: "sm",
                     })}
                   >
-                    Remove
+                    {commonT.actions.remove}
                   </AlertDialogTrigger>
                   <AlertDialogContent>
                     <AlertDialogHeader>
                       <AlertDialogTitle>
-                        Remove support member?
+                        {t.support.removeDialog.title}
                       </AlertDialogTitle>
                       <AlertDialogDescription>
-                        They will immediately lose access to this patient.
+                        {t.support.removeDialog.description}
                       </AlertDialogDescription>
                     </AlertDialogHeader>
                     <AlertDialogFooter>
-                      <AlertDialogCancel>Cancel</AlertDialogCancel>
+                      <AlertDialogCancel>
+                        {commonT.actions.cancel}
+                      </AlertDialogCancel>
                       <AlertDialogAction
                         className={buttonVariants({ variant: "destructive" })}
                         onClick={() => {
@@ -463,7 +508,7 @@ function SupportConnectionsTable({
                           removeFetcher.submit(formData, { method: "post" });
                         }}
                       >
-                        Remove
+                        {commonT.actions.remove}
                       </AlertDialogAction>
                     </AlertDialogFooter>
                   </AlertDialogContent>
@@ -477,10 +522,10 @@ function SupportConnectionsTable({
   );
 }
 
-function formatRelative(value: Date) {
+function formatRelative(value: Date, fallback: string) {
   try {
     return formatDistanceToNowStrict(value, { addSuffix: true });
   } catch {
-    return "—";
+    return fallback;
   }
 }

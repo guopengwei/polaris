@@ -1,6 +1,8 @@
 import type { ActionFunctionArgs, LoaderFunctionArgs } from "react-router";
 import { data } from "react-router";
 import { toCareRole } from "~/lib/constants/roles";
+import { getMergedDictionary } from "~/lib/i18n/dictionaries";
+import { resolveRequestLanguage } from "~/lib/i18n/server";
 import {
   deleteMessage,
   getOrCreateThread,
@@ -25,6 +27,9 @@ export async function loader({
   context: _context,
 }: LoaderFunctionArgs) {
   const { user } = await requireUser(request.headers);
+  const { language } = await resolveRequestLanguage(request);
+  const uiCopy = getMergedDictionary(language);
+  const errorsT = uiCopy.dashboard.messages.apiErrors;
   const url = new URL(request.url);
   const threadId = url.searchParams.get("threadId");
   const relationshipId = url.searchParams.get("relationshipId");
@@ -39,7 +44,7 @@ export async function loader({
       return data({ thread });
     } catch (error) {
       const message =
-        error instanceof Error ? error.message : "Failed to get thread.";
+        error instanceof Error ? error.message : errorsT.failedToGetThread;
       return data({ error: message }, { status: 400 });
     }
   }
@@ -59,7 +64,7 @@ export async function loader({
       return data({ messages: threadMessages });
     } catch (error) {
       const message =
-        error instanceof Error ? error.message : "Failed to get messages.";
+        error instanceof Error ? error.message : errorsT.failedToGetMessages;
       return data({ error: message }, { status: 400 });
     }
   }
@@ -77,7 +82,7 @@ export async function loader({
     return data({ threads });
   } catch (error) {
     const message =
-      error instanceof Error ? error.message : "Failed to get threads.";
+      error instanceof Error ? error.message : errorsT.failedToGetThreads;
     return data({ error: message }, { status: 400 });
   }
 }
@@ -87,6 +92,9 @@ export async function action({
   context: _context,
 }: ActionFunctionArgs) {
   const { user } = await requireUser(request.headers);
+  const { language } = await resolveRequestLanguage(request);
+  const uiCopy = getMergedDictionary(language);
+  const errorsT = uiCopy.dashboard.messages.apiErrors;
 
   const formData = await request.formData();
   const actionType = formData.get("action");
@@ -98,7 +106,7 @@ export async function action({
 
     if (typeof threadId !== "string" || typeof content !== "string") {
       return data(
-        { error: "Thread ID and content are required." },
+        { error: errorsT.threadIdAndContentRequired },
         { status: 400 },
       );
     }
@@ -117,7 +125,7 @@ export async function action({
       return data({ success: true, message });
     } catch (error) {
       const errorMessage =
-        error instanceof Error ? error.message : "Failed to send message.";
+        error instanceof Error ? error.message : errorsT.failedToSendMessage;
       return data({ error: errorMessage }, { status: 400 });
     }
   }
@@ -126,7 +134,7 @@ export async function action({
     const threadId = formData.get("threadId");
 
     if (typeof threadId !== "string") {
-      return data({ error: "Thread ID is required." }, { status: 400 });
+      return data({ error: errorsT.threadIdRequired }, { status: 400 });
     }
 
     const userRole = toCareRole(user.role);
@@ -140,9 +148,7 @@ export async function action({
       return data({ success: true });
     } catch (error) {
       const message =
-        error instanceof Error
-          ? error.message
-          : "Failed to mark messages as read.";
+        error instanceof Error ? error.message : errorsT.failedToMarkRead;
       return data({ error: message }, { status: 400 });
     }
   }
@@ -152,7 +158,7 @@ export async function action({
     const archived = formData.get("archived") === "true";
 
     if (typeof threadId !== "string") {
-      return data({ error: "Thread ID is required." }, { status: 400 });
+      return data({ error: errorsT.threadIdRequired }, { status: 400 });
     }
 
     const userRole = toCareRole(user.role);
@@ -167,7 +173,7 @@ export async function action({
       return data({ success: true });
     } catch (error) {
       const message =
-        error instanceof Error ? error.message : "Failed to archive thread.";
+        error instanceof Error ? error.message : errorsT.failedToArchiveThread;
       return data({ error: message }, { status: 400 });
     }
   }
@@ -176,7 +182,7 @@ export async function action({
     const messageId = formData.get("messageId");
 
     if (typeof messageId !== "string") {
-      return data({ error: "Message ID is required." }, { status: 400 });
+      return data({ error: errorsT.messageIdRequired }, { status: 400 });
     }
 
     try {
@@ -187,10 +193,10 @@ export async function action({
       return data({ success: true });
     } catch (error) {
       const message =
-        error instanceof Error ? error.message : "Failed to delete message.";
+        error instanceof Error ? error.message : errorsT.failedToDeleteMessage;
       return data({ error: message }, { status: 400 });
     }
   }
 
-  return data({ error: "Invalid action." }, { status: 400 });
+  return data({ error: errorsT.invalidAction }, { status: 400 });
 }

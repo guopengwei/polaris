@@ -7,8 +7,10 @@ import { estimateTokenUsage } from "~/lib/assistant/token-estimator";
 import { isPatientRole } from "~/lib/constants/roles";
 import { db } from "~/lib/database/db.server";
 import { env } from "~/lib/env.server";
+import { getMergedDictionary } from "~/lib/i18n/dictionaries";
 import { resolveEffectiveAiLanguageResolution } from "~/lib/i18n/effective-language.server";
 import { recordAiLanguageResolution } from "~/lib/i18n/language-observability.server";
+import { resolveRequestLanguage } from "~/lib/i18n/server";
 import {
   AssistantRateLimitError,
   enforceAssistantRateLimit,
@@ -33,9 +35,12 @@ type ChatRequestBody = {
 
 export async function action({ request, context }: ActionFunctionArgs) {
   const { user } = await requireUser(request.headers);
+  const { language: uiLanguage } = await resolveRequestLanguage(request);
+  const uiCopy = getMergedDictionary(uiLanguage);
+  const errorsT = uiCopy.dashboard.assistant.apiErrors;
 
   if (!isPatientRole(user.role)) {
-    return data({ error: "Unauthorized" }, { status: 403 });
+    return data({ error: uiCopy.common.messages.forbidden }, { status: 403 });
   }
 
   // Use the effective AI language for this request (UI override > stored preference > header).
@@ -55,7 +60,7 @@ export async function action({ request, context }: ActionFunctionArgs) {
     const body: unknown = await request.json();
 
     if (!body || typeof body !== "object") {
-      return data({ error: "Invalid request body" }, { status: 400 });
+      return data({ error: errorsT.invalidRequestBody }, { status: 400 });
     }
 
     const {
@@ -65,20 +70,23 @@ export async function action({ request, context }: ActionFunctionArgs) {
     } = body as ChatRequestBody;
 
     if (!Array.isArray(clientMessages) || clientMessages.length === 0) {
-      return data({ error: "Missing messages" }, { status: 400 });
+      return data({ error: errorsT.missingMessages }, { status: 400 });
     }
     const messages = clientMessages as UIMessage[];
 
     const sessionId = explicitSessionId ?? id;
 
     if (!sessionId) {
-      return data({ error: "Missing session ID" }, { status: 400 });
+      return data({ error: errorsT.missingSessionId }, { status: 400 });
     }
 
     // Verify session exists and is active
     const session = await getAssistantSession(user.id, sessionId);
     if (!session || session.status === "archived") {
-      return data({ error: "Session not found or archived" }, { status: 404 });
+      return data(
+        { error: errorsT.sessionNotFoundOrArchived },
+        { status: 404 },
+      );
     }
 
     // Load the latest patient context snapshot (creates if needed)
@@ -100,7 +108,7 @@ export async function action({ request, context }: ActionFunctionArgs) {
     const lastClientMessage = messages[messages.length - 1];
     const userMessageContent = extractTextFromMessage(lastClientMessage).trim();
     if (!userMessageContent) {
-      return data({ error: "Empty prompt" }, { status: 400 });
+      return data({ error: errorsT.emptyPrompt }, { status: 400 });
     }
 
     await enforceAssistantRateLimit(user.id);
@@ -210,7 +218,7 @@ export async function action({ request, context }: ActionFunctionArgs) {
       return data({ error: error.message }, { status: 429 });
     }
     console.error("Chat API error:", error);
-    return data({ error: "Failed to process chat request" }, { status: 500 });
+    return data({ error: errorsT.failedToProcessRequest }, { status: 500 });
   }
 }
 

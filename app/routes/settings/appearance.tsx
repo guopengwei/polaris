@@ -10,6 +10,7 @@ import {
 } from "~/lib/color-scheme/components";
 import { AppInfo } from "~/lib/config";
 import { useTranslations } from "~/lib/i18n/context";
+import { getMetaDictionary } from "~/lib/i18n/meta";
 import type { Route } from "./+types/appearance";
 
 const THEME_PREVIEWS: Record<
@@ -37,20 +38,25 @@ const THEME_PREVIEWS: Record<
   },
 };
 
-export const meta: Route.MetaFunction = () => {
-  return [{ title: `Appearance - ${AppInfo.name}` }];
+export const meta: Route.MetaFunction = ({ matches }) => {
+  const title =
+    getMetaDictionary(matches).dashboard.settings.pages.appearance.title;
+  return [{ title: `${title} - ${AppInfo.name}` }];
 };
 
 export default function AppearanceRoute() {
   const setColorScheme = useSetColorScheme();
   const colorScheme = useColorScheme();
-  const t = useTranslations().dashboard.settings?.pages.appearance;
+  const translations = useTranslations();
+  const t = translations.dashboard.settings.pages.appearance;
+  const themeLabels: Record<ColorScheme, string> = {
+    light: translations.common.colorSchemeToggle.lightTheme,
+    dark: translations.common.colorSchemeToggle.darkTheme,
+    system: translations.common.colorSchemeToggle.systemTheme,
+  };
 
   return (
-    <SettingsLayout
-      title={t?.title ?? "Appearance"}
-      description={t?.description}
-    >
+    <SettingsLayout title={t.title} description={t.description}>
       <RadioGroup
         className="grid grid-cols-3 gap-4 py-4 sm:gap-6"
         name="colorScheme"
@@ -93,7 +99,7 @@ export default function AppearanceRoute() {
                 className="group-peer-data-[state=checked]:hidden"
                 aria-hidden="true"
               />
-              <span className="font-medium text-xs">{value}</span>
+              <span className="font-medium text-xs">{themeLabels[value]}</span>
             </span>
           </label>
         ))}
