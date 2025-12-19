@@ -309,9 +309,15 @@ export async function getPatientCaregivers(
 
   // Fetch caregiver details separately
   const caregiverIds = relationships.map((r) => r.caregiverId);
-  const caregivers = await db.query.user.findMany({
-    where: or(...caregiverIds.map((id) => eq(user.id, id))),
-  });
+  const caregivers =
+    caregiverIds.length === 0
+      ? []
+      : await db.query.user.findMany({
+          where:
+            caregiverIds.length === 1 && caregiverIds[0]
+              ? eq(user.id, caregiverIds[0])
+              : or(...caregiverIds.map((id) => eq(user.id, id))),
+        });
 
   const caregiverMap = new Map(caregivers.map((c) => [c.id, c]));
 
@@ -387,9 +393,15 @@ export async function getCaregiverPatients(
 
   // Fetch patient details separately
   const patientIds = relationships.map((r) => r.patientId);
-  const patients = await db.query.user.findMany({
-    where: or(...patientIds.map((id) => eq(user.id, id))),
-  });
+  const patients =
+    patientIds.length === 0
+      ? []
+      : await db.query.user.findMany({
+          where:
+            patientIds.length === 1 && patientIds[0]
+              ? eq(user.id, patientIds[0])
+              : or(...patientIds.map((id) => eq(user.id, id))),
+        });
 
   const patientMap = new Map(patients.map((p) => [p.id, p]));
 
