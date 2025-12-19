@@ -16,8 +16,13 @@ export function ExecutiveSummaryTab({
 }: {
   report: SecondOpinionPayload;
 }) {
-  const t =
-    useTranslations().dashboard.secondOpinionPage.report.executiveSummary;
+  const t = useTranslations().dashboard.secondOpinionPage.report;
+  const assessmentLabels = {
+    high: t.diagnosticReview.assessment.high,
+    moderate: t.diagnosticReview.assessment.moderate,
+    needs_verification: t.diagnosticReview.assessment.needsVerification,
+  };
+
   return (
     <div className="w-full min-w-0 space-y-6 py-4">
       {/* Overall Confidence Card */}
@@ -25,23 +30,24 @@ export function ExecutiveSummaryTab({
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <StethoscopeIcon className="size-5" />
-            {t.headerTitle}
+            {t.executiveSummary.headerTitle}
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="flex items-center justify-between">
             <div>
               <p className="mb-2 break-words font-medium text-sm">
-                {t.labels.overallConfidence}
+                {t.executiveSummary.labels.overallConfidence}
               </p>
               <ConfidenceBadge confidence={report.overallConfidence} />
             </div>
             <div className="text-right">
               <p className="mb-2 break-words font-medium text-sm">
-                {t.labels.diagnosticCertainty}
+                {t.executiveSummary.labels.diagnosticCertainty}
               </p>
               <div className="inline-block break-words rounded-md border px-3 py-1 font-medium text-sm capitalize">
-                {report.diagnosticCertainty.assessment.replace(/_/g, " ")}
+                {assessmentLabels[report.diagnosticCertainty.assessment] ??
+                  report.diagnosticCertainty.assessment.replace(/_/g, " ")}
               </div>
             </div>
           </div>
@@ -51,7 +57,9 @@ export function ExecutiveSummaryTab({
       {/* Executive Summary */}
       <Card>
         <CardHeader>
-          <CardTitle>{t.sections.executiveSummaryTitle}</CardTitle>
+          <CardTitle>
+            {t.executiveSummary.sections.executiveSummaryTitle}
+          </CardTitle>
         </CardHeader>
         <CardContent>
           <div className="[&>*]:overflow-wrap-anywhere break-words text-base leading-relaxed [&>*]:break-words">
@@ -64,7 +72,9 @@ export function ExecutiveSummaryTab({
       {report.keyTakeaways.length > 0 && (
         <Card>
           <CardHeader>
-            <CardTitle>{t.sections.keyTakeawaysTitle}</CardTitle>
+            <CardTitle>
+              {t.executiveSummary.sections.keyTakeawaysTitle}
+            </CardTitle>
           </CardHeader>
           <CardContent>
             <ul className="space-y-2">
@@ -88,7 +98,7 @@ export function ExecutiveSummaryTab({
       <Card>
         <CardHeader>
           <CardTitle className="text-base">
-            {t.sections.reportContainsTitle}
+            {t.executiveSummary.sections.reportContainsTitle}
           </CardTitle>
         </CardHeader>
         <CardContent>
@@ -97,11 +107,11 @@ export function ExecutiveSummaryTab({
               <div className="flex items-center gap-2">
                 <BeakerIcon className="size-4 text-purple-600" />
                 <h4 className="break-words font-semibold text-sm">
-                  {t.sections.diagnosticReviewTitle}
+                  {t.executiveSummary.sections.diagnosticReviewTitle}
                 </h4>
               </div>
               <p className="break-words text-muted-foreground text-sm">
-                {t.stats.diagnosticTemplate
+                {t.executiveSummary.stats.diagnosticTemplate
                   .replace(
                     "{differentials}",
                     String(
@@ -119,11 +129,11 @@ export function ExecutiveSummaryTab({
               <div className="flex items-center gap-2">
                 <SparklesIcon className="size-4 text-indigo-600" />
                 <h4 className="break-words font-semibold text-sm">
-                  {t.sections.treatmentOptionsTitle}
+                  {t.executiveSummary.sections.treatmentOptionsTitle}
                 </h4>
               </div>
               <p className="break-words text-muted-foreground text-sm">
-                {t.stats.treatmentTemplate
+                {t.executiveSummary.stats.treatmentTemplate
                   .replace(
                     "{alternatives}",
                     String(report.treatmentReview.alternativeOptions.length),
@@ -139,11 +149,11 @@ export function ExecutiveSummaryTab({
               <div className="flex items-center gap-2">
                 <AlertTriangleIcon className="size-4 text-amber-600" />
                 <h4 className="break-words font-semibold text-sm">
-                  {t.sections.criticalIssuesTitle}
+                  {t.executiveSummary.sections.criticalIssuesTitle}
                 </h4>
               </div>
               <p className="break-words text-muted-foreground text-sm">
-                {t.stats.criticalTemplate
+                {t.executiveSummary.stats.criticalTemplate
                   .replace("{redFlags}", String(report.redFlags.length))
                   .replace("{gaps}", String(report.gapsIdentified.length))}
               </p>
@@ -153,11 +163,11 @@ export function ExecutiveSummaryTab({
               <div className="flex items-center gap-2">
                 <MessageCircleQuestionIcon className="size-4 text-blue-600" />
                 <h4 className="break-words font-semibold text-sm">
-                  {t.sections.actionableGuidanceTitle}
+                  {t.executiveSummary.sections.actionableGuidanceTitle}
                 </h4>
               </div>
               <p className="break-words text-muted-foreground text-sm">
-                {t.stats.actionableTemplate
+                {t.executiveSummary.stats.actionableTemplate
                   .replace(
                     "{questions}",
                     String(report.questionsForOncologist.length),
@@ -173,10 +183,10 @@ export function ExecutiveSummaryTab({
       <Card className="border-blue-200 bg-blue-50 dark:border-blue-900 dark:bg-blue-950">
         <CardContent className="pt-6">
           <p className="break-words font-semibold text-sm">
-            {t.disclaimer.title}
+            {t.executiveSummary.disclaimer.title}
           </p>
           <p className="mt-2 break-words text-muted-foreground text-sm">
-            {t.disclaimer.description}
+            {t.executiveSummary.disclaimer.description}
           </p>
         </CardContent>
       </Card>

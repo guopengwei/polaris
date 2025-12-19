@@ -3519,6 +3519,288 @@ export const zh: TranslationDictionaryOverride = {
         actions: "行动",
         candid: "坦诚意见",
       },
+      report: {
+        badges: {
+          severity: {
+            critical: "紧急",
+            high: "高",
+            moderate: "中",
+          },
+          priority: {
+            critical: "极重要",
+            important: "重要",
+            helpful: "有帮助",
+          },
+          urgency: {
+            immediate: "立即",
+            high: "高",
+            moderate: "中",
+            routine: "常规",
+          },
+          confidence: {
+            high: "高可信度",
+            moderate: "中等可信度",
+            low: "低可信度",
+          },
+        },
+        likelihood: {
+          unknown: "未知",
+        },
+        executiveSummary: {
+          headerTitle: "独立第二诊疗意见",
+          labels: {
+            overallConfidence: "总体可信度：",
+            diagnosticCertainty: "诊断确定性：",
+          },
+          sections: {
+            executiveSummaryTitle: "执行摘要",
+            keyTakeawaysTitle: "关键要点",
+            reportContainsTitle: "本报告包含内容",
+            diagnosticReviewTitle: "诊断评估",
+            treatmentOptionsTitle: "治疗方案",
+            criticalIssuesTitle: "关键问题",
+            actionableGuidanceTitle: "行动建议",
+          },
+          stats: {
+            diagnosticTemplate:
+              "{differentials} 个鉴别诊断，{tests} 项建议检查",
+            treatmentTemplate:
+              "{alternatives} 种替代疗法，{trials} 项临床试验匹配",
+            criticalTemplate: "发现 {redFlags} 个红旗指标，{gaps} 处护理缺口",
+            actionableTemplate:
+              "{questions} 个待咨询问题，{actions} 项患者行动",
+          },
+          disclaimer: {
+            title: "📋 这是一份独立的第二诊疗意见",
+            description:
+              "本分析为您的情况提供了一个全新的、独立的临床视角。它旨在帮助您向肿瘤团队提出更好的问题，并做出更明智的决定。在更改治疗方案前，请务必与您的医生讨论本报告的内容。",
+          },
+        },
+        diagnosticReview: {
+          assessment: {
+            high: "高确定性",
+            moderate: "中等确定性",
+            needsVerification: "需要核实",
+            unavailable: "评估不可用",
+          },
+          titles: {
+            certaintyAssessment: "诊断确定性评估",
+            differentialDiagnoses: "鉴别诊断",
+            recommendedTests: "建议补充检查",
+            summary: "诊断评估摘要",
+          },
+          labels: {
+            assessment: "评估：",
+            confidence: "置信水平：",
+            explanation: "解释：",
+            diagnosticDataQuality: "诊断数据质量：",
+          },
+          differentialDiagnoses: {
+            calloutTitle: "了解鉴别诊断：",
+            calloutDescription:
+              "这些是可能解释您症状或发现的其他潜在情况。可能性表示根据现有数据，每种替代方案的概率。如果您有疑虑，请与您的肿瘤医生讨论这些内容。",
+            empty: "未发现替代诊断",
+            columns: {
+              condition: "情况",
+              clinicalReasoning: "临床推理",
+            },
+          },
+          recommendedTests: {
+            calloutTitle: "为什么补充检查很重要：",
+            calloutDescription:
+              "这些检查可以提供额外的诊断确定性，指导治疗选择，或排除其他诊断。检查按紧急程度排序。请与您的肿瘤医生讨论哪些检查适合您的情况。",
+            empty: "目前没有建议的补充检查",
+            columns: {
+              test: "检查项目",
+              whyItHelps: "帮助原因",
+            },
+          },
+          summary: {
+            goodTitle: "✓ 诊断基础扎实",
+            goodDescription:
+              "根据现有数据，诊断似乎已明确建立，确定性高。未发现显著的替代诊断或额外的检查缺口。",
+          },
+        },
+        treatmentOptions: {
+          titles: {
+            currentApproachAssessment: "当前治疗方案评估",
+            alternativeOptions: "替代治疗选项",
+            clinicalTrials: "临床试验机会",
+            emergingTherapies: "新兴疗法",
+            summary: "治疗评估摘要",
+          },
+          labels: {
+            assessment: "评估：",
+            alignmentWithStandards: "符合标准程度：",
+            evidence: "证据：",
+            rationale: "依据：",
+            tradeoffs: "权衡：",
+            relevantBiomarkers: "相关生物标志物：",
+            searchKeywords: "ClinicalTrials.gov 搜索关键词：",
+          },
+          alternativeOptions: {
+            calloutTitle: "了解治疗替代方案：",
+            calloutDescription:
+              "这些是根据您的具体情况值得考虑的循证治疗选项。每个选项都包含了证据级别（支持数据的强度）以及适用的 NCCN 类别。请与您的肿瘤医生讨论这些替代方案，以了解哪些可能适合您。",
+          },
+          clinicalTrials: {
+            calloutTitle: "如何寻找相关试验：",
+            calloutBeforeLink: "使用提供的关键词在",
+            calloutAfterLink:
+              "上搜索，或与您的肿瘤医生讨论符合您生物标志物特征的试验。临床试验可以提供尚未广泛使用的前沿治疗机会。",
+          },
+          emergingTherapies: {
+            calloutTitle: "关于新兴疗法：",
+            calloutDescription:
+              "这些是目前正在开发中的、对您的情况显示出前景的新型治疗方法。虽然尚未成为标准护理，但可能通过临床试验或同情使用计划获得。请与您的医生讨论这些是否与您的情况相关。",
+          },
+          summary: {
+            goodTitle: "✓ 当前方案似乎是最佳的",
+            goodDescription:
+              "根据现有证据和您的具体情况，未发现能够明显改善当前方案的显著替代治疗选项或临床试验机会。这表明目前的治疗计划与最佳实践保持良好一致。",
+          },
+        },
+        actionPlan: {
+          toasts: {
+            copiedTitle: "已复制到剪贴板",
+            questionCopiedDescription: "问题已复制",
+            allCopiedDescription: "所有问题已复制",
+          },
+          clipboard: {
+            headerTitle: "向我的肿瘤医生咨询的问题（源自第二诊疗意见报告）",
+            contextLabel: "背景：",
+            priorityLabels: {
+              critical: "【紧急】",
+              important: "【重要】",
+              helpful: "【有帮助】",
+            },
+          },
+          questions: {
+            title: "向您的医生咨询的问题",
+            calloutTitle: "如何使用这些问题：",
+            calloutDescription:
+              "这些问题是根据您的具体情况量身定制的，并按临床重要性排序。紧急问题可能会立即影响治疗决策，而重要问题有助于明确策略，有帮助的问题则能增进理解。您可以复制单个问题或完整列表，在下次就诊时携带。",
+            copyAll: "复制所有问题",
+            whyThisMatters: "重要性说明：",
+            copyQuestion: "复制问题",
+          },
+          patientActions: {
+            title: "建议的患者行动",
+            calloutTitle: "采取行动：",
+            calloutDescription:
+              "这些是您可以采取的优化护理的具体步骤。行动按紧急程度排序（立即 = 几天内，高 = 1-2 周内，中 = 下次就诊，常规 = 长期）。完成每项行动后请勾选。",
+          },
+          prep: {
+            title: "为下次就诊做准备",
+            tipsTitle: "高效讨论技巧：",
+            items: {
+              shareTitle: "分享报告：",
+              shareDescription:
+                "在就诊前或就诊期间，向您的肿瘤医生提供本报告的副本（或数字版）。",
+              startTitle: "从紧急问题开始：",
+              startDescription: "优先处理高优先级的问题，以防时间不够。",
+              notesTitle: "做笔记：",
+              notesDescription:
+                "记下（或在允许的情况下录音）医生的回答，以便日后查阅。",
+              clarifyTitle: "寻求澄清：",
+              clarifyDescription:
+                "如果回答不清楚，请医生用更简单的术语解释或提供额外资源。",
+              timeTitle: "预留决定时间：",
+              timeDescription:
+                "如果讨论了重大的治疗变更，可以要求时间思考或征求其他意见。",
+            },
+          },
+          whyLabel: "原因：",
+        },
+        criticalIssues: {
+          noIssues: {
+            title: "护理评估",
+            goodTitle: "✓ 未发现关键问题",
+            goodDescription:
+              "在当前的护理方案中未发现显著的红旗指标或关键缺口。这表明目前的护理管理是恰当的。",
+          },
+          redFlags: {
+            title: "红旗指标",
+            calloutTitle: "了解红旗指标：",
+            calloutDescription:
+              "这些是需要立即关注的令人担忧的情况或问题。红旗指标按严重程度（紧急 → 高 → 中）排序。请尽快与您的肿瘤医生讨论这些发现。",
+          },
+          gaps: {
+            title: "护理缺口",
+            calloutTitle: "关于护理缺口：",
+            calloutDescription:
+              "根据现有信息，这些似乎是标准护理中缺失或不完整的要素。缺口按紧急程度（立即 → 高 → 中 → 常规）排序。解决这些缺口可能会改善结果或护理质量。",
+            potentialImpactLabel: "潜在影响：",
+          },
+          guidance: {
+            title: "如何处理这些问题",
+            recommendedNextSteps: "建议的下一步操作：",
+            steps: {
+              reviewTitle: "与您的肿瘤医生一起审查：",
+              reviewDescription:
+                "与您的护理团队分享本报告。要求他们解决发现的每个红旗指标和缺口。",
+              prioritizeTitle: "按严重程度/紧急程度排序：",
+              prioritizeDescription:
+                "首先关注紧急/立即的问题，然后逐步处理高优先级项目。",
+              documentTitle: "记录回答：",
+              documentDescription:
+                "记录医生如何处理每个担忧。如果解释不清楚，请要求澄清。",
+              considerTitle: "考虑寻求面对面的第二意见：",
+              considerDescription:
+                "如果您对问题的处理方式仍有疑虑，可能需要亲自咨询另一位肿瘤医生。",
+            },
+          },
+        },
+        candidAssessment: {
+          title: "坦诚评估",
+          calloutTitle: "本节提供的内容：",
+          calloutDescription:
+            "这是一份直接、诚实的评估，就好像您是提供此第二意见的肿瘤医生的家人一样。它将所有发现综合为切实、直接的指导，涵盖当前方案的优势和令人担忧的领域。",
+          quickReference: {
+            title: "快速参考：重点关注何处",
+            items: {
+              onlyOne: {
+                title: "如果您只有时间阅读一个章节：",
+                prefix: "从",
+                suffix: "选项卡开始，以识别任何需要立即关注的红旗指标或缺口。",
+              },
+              doctorVisit: {
+                title: "如果您正在为医生就诊做准备：",
+                prefix: "关注",
+                suffix:
+                  "选项卡，其中包含优先排序的问题和方便准备的复制到剪贴板功能。",
+              },
+              treatmentOptions: {
+                title: "如果您想探索治疗方案：",
+                prefix: "查看",
+                suffix:
+                  "选项卡，了解与您的情况相关的循证替代方案、临床试验和新兴疗法。",
+              },
+              diagnosisConcerns: {
+                title: "如果您对诊断有疑虑：",
+                prefix: "检查",
+                suffix:
+                  "选项卡，了解对诊断确定性的评估、鉴别诊断和建议的补充检查。",
+              },
+            },
+          },
+          reminders: {
+            title: "重要提示",
+            disclaimerTitle: "这是第二诊疗意见，而非替代您的护理团队",
+            disclaimerDescription:
+              "本分析基于现有文档和标准临床指南。您的肿瘤医生拥有更多关于您情况的背景信息（体力状态、并发症、个人偏好、物流因素），这些都会影响治疗决策。请将本报告视为讨论工具，而非最终医疗建议。",
+            nextSteps: "下一步：",
+            items: {
+              share: "与您的肿瘤医生和护理团队分享此报告",
+              discuss: "讨论本评估与您当前计划之间的任何差异",
+              ask: "要求医生解决发现的具体担忧或缺口",
+              consider:
+                "如果您仍不确定，请考虑亲自向另一位肿瘤医生寻求第二意见",
+              remember: "请记住：了解您的治疗方案并提出问题是您的权利",
+            },
+          },
+        },
+      },
       credits: {
         reserveError: "请充值点数以继续。我们无法为此请求预留点数。",
         creditsRequiredTitle: "需要点数",

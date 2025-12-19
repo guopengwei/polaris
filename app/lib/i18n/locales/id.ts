@@ -3541,12 +3541,305 @@ export const id: TranslationDictionaryOverride = {
         },
       },
       tabs: {
-        overview: "Ringkasan",
+        overview: "Ikhtisar",
         diagnosis: "Diagnosis",
         treatment: "Pengobatan",
         critical: "Kritis",
         actions: "Tindakan",
         candid: "Jujur",
+      },
+      report: {
+        badges: {
+          severity: {
+            critical: "Kritis",
+            high: "Tinggi",
+            moderate: "Sedang",
+          },
+          priority: {
+            critical: "Kritis",
+            important: "Penting",
+            helpful: "Bermanfaat",
+          },
+          urgency: {
+            immediate: "Segera",
+            high: "Tinggi",
+            moderate: "Sedang",
+            routine: "Rutin",
+          },
+          confidence: {
+            high: "Keyakinan Tinggi",
+            moderate: "Keyakinan Sedang",
+            low: "Keyakinan Rendah",
+          },
+        },
+        likelihood: {
+          unknown: "Tidak Diketahui",
+        },
+        executiveSummary: {
+          headerTitle: "Opini Kedua Independen",
+          labels: {
+            overallConfidence: "Keyakinan Keseluruhan:",
+            diagnosticCertainty: "Kepastian Diagnostik:",
+          },
+          sections: {
+            executiveSummaryTitle: "Ringkasan Eksekutif",
+            keyTakeawaysTitle: "Poin-poin Penting",
+            reportContainsTitle: "Isi Laporan Ini",
+            diagnosticReviewTitle: "Tinjauan Diagnostik",
+            treatmentOptionsTitle: "Opsi Pengobatan",
+            criticalIssuesTitle: "Masalah Kritis",
+            actionableGuidanceTitle: "Panduan Tindakan",
+          },
+          stats: {
+            diagnosticTemplate:
+              "{differentials} diagnosis banding, {tests} tes yang direkomendasikan",
+            treatmentTemplate:
+              "{alternatives} pengobatan alternatif, {trials} kecocokan uji klinis",
+            criticalTemplate:
+              "{redFlags} tanda peringatan teridentifikasi, {gaps} celah perawatan dicatat",
+            actionableTemplate:
+              "{questions} pertanyaan untuk onkolog, {actions} tindakan pasien",
+          },
+          disclaimer: {
+            title: "📋 Ini adalah Opini Kedua Independen",
+            description:
+              "Analisis ini memberikan perspektif klinis yang segar dan independen tentang kasus Anda. Ini dirancang untuk membantu Anda mengajukan pertanyaan yang lebih baik dan membuat keputusan yang lebih tepat bersama tim onkologi Anda. Selalu diskusikan isi laporan ini dengan dokter Anda sebelum melakukan perubahan pengobatan.",
+          },
+        },
+        diagnosticReview: {
+          assessment: {
+            high: "Kepastian Tinggi",
+            moderate: "Kepastian Sedang",
+            needsVerification: "Perlu Verifikasi",
+            unavailable: "Penilaian tidak tersedia",
+          },
+          titles: {
+            certaintyAssessment: "Penilaian Kepastian Diagnostik",
+            differentialDiagnoses: "Diagnosis Banding",
+            recommendedTests: "Tes Tambahan yang Direkomendasikan",
+            summary: "Ringkasan Penilaian Diagnostik",
+          },
+          labels: {
+            assessment: "Penilaian:",
+            confidence: "Tingkat Keyakinan:",
+            explanation: "Penjelasan:",
+            diagnosticDataQuality: "Kualitas Data Diagnostik:",
+          },
+          differentialDiagnoses: {
+            calloutTitle: "Memahami Diagnosis Banding:",
+            calloutDescription:
+              "Ini adalah kondisi alternatif yang berpotensi menjelaskan gejala atau temuan Anda. Kemungkinan menunjukkan seberapa besar probabilitas setiap alternatif berdasarkan data yang tersedia. Diskusikan hal ini dengan onkolog Anda jika Anda memiliki kekhawatiran.",
+            empty: "Tidak ada diagnosis alternatif yang teridentifikasi",
+            columns: {
+              condition: "Kondisi",
+              clinicalReasoning: "Penalaran klinis",
+            },
+          },
+          recommendedTests: {
+            calloutTitle: "Mengapa Tes Tambahan Penting:",
+            calloutDescription:
+              "Tes-tes ini dapat memberikan kepastian diagnostik tambahan, memandu pemilihan pengobatan, atau menyingkirkan diagnosis alternatif. Tes diprioritaskan berdasarkan urgensi. Diskusikan dengan onkolog Anda tes mana yang sesuai untuk situasi Anda.",
+            empty: "Tidak ada tes tambahan yang direkomendasikan saat ini",
+            columns: {
+              test: "Tes",
+              whyItHelps: "Mengapa ini membantu",
+            },
+          },
+          summary: {
+            goodTitle: "✓ Fondasi Diagnostik yang Kuat",
+            goodDescription:
+              "Diagnosis tampak sudah mapan dengan kepastian tinggi berdasarkan data yang tersedia. Tidak ada diagnosis alternatif yang signifikan atau celah pengujian tambahan yang teridentifikasi.",
+          },
+        },
+        treatmentOptions: {
+          titles: {
+            currentApproachAssessment:
+              "Penilaian Pendekatan Pengobatan Saat Ini",
+            alternativeOptions: "Opsi Pengobatan Alternatif",
+            clinicalTrials: "Peluang Uji Klinis",
+            emergingTherapies: "Terapi Baru (Emerging)",
+            summary: "Ringkasan Penilaian Pengobatan",
+          },
+          labels: {
+            assessment: "Penilaian:",
+            alignmentWithStandards: "Kesesuaian dengan Standar:",
+            evidence: "Bukti:",
+            rationale: "Rasional:",
+            tradeoffs: "Pertimbangan (Tradeoffs):",
+            relevantBiomarkers: "Biomarker Relevan:",
+            searchKeywords: "Kata Kunci Pencarian untuk ClinicalTrials.gov:",
+          },
+          alternativeOptions: {
+            calloutTitle: "Memahami Alternatif Pengobatan:",
+            calloutDescription:
+              "Ini adalah opsi pengobatan berbasis bukti yang layak dipertimbangkan berdasarkan kasus spesifik Anda. Masing-masing menyertakan tingkat bukti (kekuatan data pendukung) und kategori NCCN jika berlaku. Diskusikan alternatif-alternatif ini dengan onkolog Anda untuk memahami mana yang mungkin sesuai untuk Anda.",
+          },
+          clinicalTrials: {
+            calloutTitle: "Cara Menemukan Uji Klinis yang Relevan:",
+            calloutBeforeLink:
+              "Gunakan kata kunci yang disediakan untuk mencari di",
+            calloutAfterLink:
+              "atau diskusikan dengan onkolog Anda tentang uji klinis yang sesuai dengan profil biomarker Anda. Uji klinis dapat memberikan akses ke pengobatan mutakhir yang belum tersedia secara luas.",
+          },
+          emergingTherapies: {
+            calloutTitle: "Tentang Terapi Baru:",
+            calloutDescription:
+              "Ini adalah pengobatan baru yang saat ini sedang dikembangkan und menunjukkan harapan untuk kondisi Anda. Meskipun belum menjadi standar perawatan, terapi ini mungkin tersedia melalui uji klinis atau program penggunaan khusus. Diskusikan dengan onkolog Anda apakah ini mungkin relevan dengan situasi Anda.",
+          },
+          summary: {
+            goodTitle: "✓ Pendekatan Saat Ini Tampak Optimal",
+            goodDescription:
+              "Berdasarkan bukti saat ini und kasus spesifik Anda, tidak ada opsi pengobatan alternatif yang signifikan atau peluang uji klinis yang teridentifikasi yang secara jelas akan meningkatkan pendekatan saat ini. Ini menunjukkan bahwa rencana pengobatan selaras dengan praktik terbaik.",
+          },
+        },
+        actionPlan: {
+          toasts: {
+            copiedTitle: "Disalin ke papan klip",
+            questionCopiedDescription: "Pertanyaan disalin",
+            allCopiedDescription: "Semua pertanyaan disalin",
+          },
+          clipboard: {
+            headerTitle:
+              "Pertanyaan untuk Onkolog Saya (dari Laporan Opini Kedua)",
+            contextLabel: "Konteks:",
+            priorityLabels: {
+              critical: "KRITIS",
+              important: "PENTING",
+              helpful: "BERMANFAAT",
+            },
+          },
+          questions: {
+            title: "Pertanyaan untuk Onkolog Anda",
+            calloutTitle: "Cara Menggunakan Pertanyaan-pertanyaan Ini:",
+            calloutDescription:
+              "Pertanyaan-pertanyaan ini disesuaikan dengan situasi spesifik Anda und diprioritaskan berdasarkan kepentingan klinis. Pertanyaan kritis dapat memengaruhi keputusan pengobatan segera, sementara pertanyaan penting memperjelas strategi und pertanyaan bermanfaat meningkatkan pemahaman. Salin pertanyaan individu atau daftar lengkap untuk dibawa ke janji temu berikutnya.",
+            copyAll: "Salin Semua Pertanyaan",
+            whyThisMatters: "Mengapa ini penting:",
+            copyQuestion: "Salin Pertanyaan",
+          },
+          patientActions: {
+            title: "Tindakan Pasien yang Direkomendasikan",
+            calloutTitle: "Mengambil Tindakan:",
+            calloutDescription:
+              "Ini adalah langkah-langkah konkret yang dapat Anda ambil untuk mengoptimalkan perawatan Anda. Tindakan diprioritaskan berdasarkan urgensi (Segera = dalam beberapa hari, Tinggi = dalam 1-2 minggu, Sedang = janji temu berikutnya, Rutin = jangka panjang). Centang tindakan setelah Anda menyelesaikannya.",
+          },
+          prep: {
+            title: "Mempersiapkan Janji Temu Anda Berikutnya",
+            tipsTitle: "Tips untuk Diskusi yang Produktif:",
+            items: {
+              shareTitle: "Bagikan laporan ini:",
+              shareDescription:
+                "Bawa salinan opini kedua ini (atau bagikan secara digital) kepada onkolog Anda sebelum atau selama janji temu.",
+              startTitle: "Mulai dengan pertanyaan kritis:",
+              startDescription:
+                "Sampaikan pertanyaan prioritas tinggi terlebih dahulu jika waktu terbatas.",
+              notesTitle: "Buat catatan:",
+              notesDescription:
+                "Tuliskan (atau rekam dengan izin) tanggapan dokter Anda untuk ditinjau nanti.",
+              clarifyTitle: "Minta klarifikasi:",
+              clarifyDescription:
+                "Jika jawaban tidak jelas, minta dokter Anda untuk menjelaskan dalam istilah yang lebih sederhana atau berikan sumber daya tambahan.",
+              timeTitle: "Minta waktu untuk memutuskan:",
+              timeDescription:
+                "Jika perubahan pengobatan besar dibahas, tidak apa-apa untuk meminta waktu untuk berpikir atau mencari masukan tambahan.",
+            },
+          },
+          whyLabel: "Mengapa: ",
+        },
+        criticalIssues: {
+          noIssues: {
+            title: "Penilaian Perawatan",
+            goodTitle: "✓ Tidak Ada Masalah Kritis yang Teridentifikasi",
+            goodDescription:
+              "Tidak ada tanda peringatan signifikan atau celah kritis yang teridentifikasi dalam pendekatan perawatan saat ini. Ini menunjukkan bahwa perawatan dikelola dengan tepat berdasarkan informasi yang tersedia.",
+          },
+          redFlags: {
+            title: "Tanda Peringatan (Red Flags)",
+            calloutTitle: "Memahami Tanda Peringatan:",
+            calloutDescription:
+              "Ini adalah pola atau masalah yang mengkhawatirkan yang memerlukan perhatian segera. Tanda peringatan diprioritaskan berdasarkan keparahan (Kritis → Tinggi → Sedang). Diskusikan temuan ini dengan onkolog Anda sesegera mungkin.",
+          },
+          gaps: {
+            title: "Celah dalam Perawatan",
+            calloutTitle: "Tentang Celah Perawatan:",
+            calloutDescription:
+              "Ini adalah elemen perawatan standar yang tampak hilang atau tidak lengkap berdasarkan informasi yang tersedia. Celah diprioritaskan berdasarkan urgensi (Segera → Tinggi → Sedang → Rutin). Mengatasi celah ini dapat meningkatkan hasil atau kualitas perawatan.",
+            potentialImpactLabel: "Dampak Potensial:",
+          },
+          guidance: {
+            title: "Cara Mengatasi Masalah Ini",
+            recommendedNextSteps: "Langkah Selanjutnya yang Direkomendasikan:",
+            steps: {
+              reviewTitle: "Tinjau dengan Onkolog Anda:",
+              reviewDescription:
+                "Bagikan laporan opini kedua ini dengan tim perawatan Anda. Minta mereka untuk menangani setiap tanda peringatan und celah yang teridentifikasi.",
+              prioritizeTitle: "Prioritaskan berdasarkan Keparahan/Urgensi:",
+              prioritizeDescription:
+                "Fokuslah terlebih dahulu pada masalah kritis/segera, lalu kerjakan item prioritas tinggi.",
+              documentTitle: "Dokumentasikan Tanggapan:",
+              documentDescription:
+                "Simpan catatan tentang bagaimana onkolog Anda menangani setiap kekhawatiran. Jika penjelasan tidak jelas, minta klarifikasi.",
+              considerTitle: "Pertimbangkan Opini Medis Kedua:",
+              considerDescription:
+                "Jika Anda memiliki kekhawatiran tentang bagaimana masalah ditangani, Anda mungkin ingin berkonsultasi dengan onkolog lain secara langsung.",
+            },
+          },
+        },
+        candidAssessment: {
+          title: "Penilaian Jujur",
+          calloutTitle: "Apa yang Disediakan Bagian Ini:",
+          calloutDescription:
+            "Ini adalah penilaian langsung und jujur tentang situasi Anda, seolah-olah Anda adalah anggota keluarga dari onkolog yang memberikan opini kedua ini. Ini mensintesis semua temuan menjadi panduan praktis und sederhana tentang kekuatan dalam pendekatan Anda saat ini und area yang perlu dikhawatirkan.",
+          quickReference: {
+            title: "Referensi Cepat: Di Mana Harus Fokus",
+            items: {
+              onlyOne: {
+                title:
+                  "Jika Anda hanya punya waktu untuk meninjau satu bagian:",
+                prefix: "Mulailah dengan tab",
+                suffix:
+                  "untuk mengidentifikasi tanda peringatan atau celah yang memerlukan perhatian segera.",
+              },
+              doctorVisit: {
+                title: "Jika Anda sedang mempersiapkan kunjungan dokter:",
+                prefix: "Fokuslah pada tab",
+                suffix:
+                  ", yang berisi pertanyaan yang diprioritaskan und fitur salin-ke-papan-klip untuk persiapan yang mudah.",
+              },
+              treatmentOptions: {
+                title: "Jika Anda ingin menjelajahi opsi pengobatan:",
+                prefix: "Tinjau tab",
+                suffix:
+                  "untuk alternatif berbasis bukti, uji klinis, und terapi baru yang relevan dengan kasus Anda.",
+              },
+              diagnosisConcerns: {
+                title: "Jika Anda memiliki kekhawatiran tentang diagnosis:",
+                prefix: "Periksa tab",
+                suffix:
+                  "untuk penilaian kepastian diagnostik, diagnosis banding, und tes tambahan yang direkomendasikan.",
+              },
+            },
+          },
+          reminders: {
+            title: "Pengingat Penting",
+            disclaimerTitle:
+              "Ini adalah opini kedua, bukan pengganti tim perawatan Anda",
+            disclaimerDescription:
+              "Analisis ini didasarkan pada dokumentasi yang tersedia und panduan klinis standar. Onkolog Anda memiliki konteks tambahan tentang kasus Anda (status performa, komorbiditas, preferensi pribadi, faktor logistik) yang memengaruhi keputusan pengobatan. Gunakan laporan ini sebagai alat untuk diskusi, bukan sebagai saran medis definitif.",
+            nextSteps: "Langkah Selanjutnya:",
+            items: {
+              share:
+                "Bagikan laporan ini kepada onkolog und tim perawatan Anda",
+              discuss:
+                "Diskusikan setiap perbedaan antara penilaian ini und rencana Anda saat ini",
+              ask: "Minta dokter Anda untuk menangani kekhawatiran atau celah spesifik yang teridentifikasi",
+              consider:
+                "Jika Anda tetap tidak yakin, pertimbangkan opini kedua secara langsung dengan onkolog lain",
+              remember:
+                "Ingat: Adalah hak Anda untuk memahami pengobatan Anda und mengajukan pertanyaan",
+            },
+          },
+        },
       },
       credits: {
         reserveError:

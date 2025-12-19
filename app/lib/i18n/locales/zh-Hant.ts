@@ -3304,6 +3304,288 @@ export const zh_Hant: TranslationDictionaryOverride = {
         actions: "行動",
         candid: "坦誠意見",
       },
+      report: {
+        badges: {
+          severity: {
+            critical: "緊急",
+            high: "高",
+            moderate: "中",
+          },
+          priority: {
+            critical: "極重要",
+            important: "重要",
+            helpful: "有幫助",
+          },
+          urgency: {
+            immediate: "立即",
+            high: "高",
+            moderate: "中",
+            routine: "常規",
+          },
+          confidence: {
+            high: "高可信度",
+            moderate: "中等可信度",
+            low: "低可信度",
+          },
+        },
+        likelihood: {
+          unknown: "未知",
+        },
+        executiveSummary: {
+          headerTitle: "獨立第二診療意見",
+          labels: {
+            overallConfidence: "總體可信度：",
+            diagnosticCertainty: "診斷確定性：",
+          },
+          sections: {
+            executiveSummaryTitle: "執行摘要",
+            keyTakeawaysTitle: "關鍵要點",
+            reportContainsTitle: "本報告包含內容",
+            diagnosticReviewTitle: "診斷評估",
+            treatmentOptionsTitle: "治療方案",
+            criticalIssuesTitle: "關鍵問題",
+            actionableGuidanceTitle: "行動建議",
+          },
+          stats: {
+            diagnosticTemplate:
+              "{differentials} 個鑑別診斷，{tests} 項建議檢查",
+            treatmentTemplate:
+              "{alternatives} 種替代療法，{trials} 項臨床試驗匹配",
+            criticalTemplate: "發現 {redFlags} 個紅旗指標，{gaps} 處護理缺口",
+            actionableTemplate:
+              "{questions} 個待諮詢問題，{actions} 項患者行動",
+          },
+          disclaimer: {
+            title: "📋 這是一份獨立的第二診療意見",
+            description:
+              "本分析為您的情況提供了一個全新的、獨立的臨床視角。它旨在幫助您向腫瘤團隊提出更好的問題，並做出更明智的決定。在更改治療方案前，請務必與您的醫生討論本報告的内容。",
+          },
+        },
+        diagnosticReview: {
+          assessment: {
+            high: "高確定性",
+            moderate: "中等確定性",
+            needsVerification: "需要核實",
+            unavailable: "評估不可用",
+          },
+          titles: {
+            certaintyAssessment: "診斷確定性評估",
+            differentialDiagnoses: "鑑別診斷",
+            recommendedTests: "建議補充檢查",
+            summary: "診斷評估摘要",
+          },
+          labels: {
+            assessment: "評估：",
+            confidence: "置信水平：",
+            explanation: "解釋：",
+            diagnosticDataQuality: "診斷數據質量：",
+          },
+          differentialDiagnoses: {
+            calloutTitle: "瞭解鑑別診斷：",
+            calloutDescription:
+              "這些是可能解釋您症狀或發現的其他潛在情況。可能性表示根據現有數據，每種替代方案的概率。如果您有疑慮，請與您的腫瘤醫生討論這些内容。",
+            empty: "未發現替代診斷",
+            columns: {
+              condition: "情況",
+              clinicalReasoning: "臨床推理",
+            },
+          },
+          recommendedTests: {
+            calloutTitle: "為什麼補充檢查很重要：",
+            calloutDescription:
+              "這些檢查可以提供額外的診斷確定性，指導治療選擇，或排除其他診斷。檢查按緊急程度排序。請與您的腫瘤醫生討論哪些檢查適合您的情況。",
+            empty: "目前沒有建議的補充檢查",
+            columns: {
+              test: "檢查項目",
+              whyItHelps: "幫助原因",
+            },
+          },
+          summary: {
+            goodTitle: "✓ 診斷基礎紮實",
+            goodDescription:
+              "根據現有數據，診斷似乎已明確建立，確定性高。未發現顯著的替代診斷或額外的檢查缺口。",
+          },
+        },
+        treatmentOptions: {
+          titles: {
+            currentApproachAssessment: "當前治療方案評估",
+            alternativeOptions: "替代治療選項",
+            clinicalTrials: "臨床試驗機會",
+            emergingTherapies: "新興療法",
+            summary: "治療評估摘要",
+          },
+          labels: {
+            assessment: "評估：",
+            alignmentWithStandards: "符合標準程度：",
+            evidence: "證據：",
+            rationale: "依據：",
+            tradeoffs: "權衡：",
+            relevantBiomarkers: "相關生物標誌物：",
+            searchKeywords: "ClinicalTrials.gov 搜索關鍵詞：",
+          },
+          alternativeOptions: {
+            calloutTitle: "瞭解治療替代方案：",
+            calloutDescription:
+              "這些是根據您的具體情況值得考慮的循證治療選項。每個選項都包含了證據級別（支持數據的強度）以及適用的 NCCN 類別。請與您的腫瘤醫生討論這些替代方案，以瞭解哪些可能適合您。",
+          },
+          clinicalTrials: {
+            calloutTitle: "如何尋找相關試驗：",
+            calloutBeforeLink: "使用提供的關鍵詞在",
+            calloutAfterLink:
+              "上搜索，或與您的腫瘤醫生討論符合您生物標誌物特徵的試驗。臨床試驗可以提供尚未廣泛使用的前沿治療機會。",
+          },
+          emergingTherapies: {
+            calloutTitle: "關於新興療法：",
+            calloutDescription:
+              "這些是目前正在開發中的、對您的情況顯示出前景的新型治療方法。雖然尚未成為標準護理，但可能通過臨床試驗或同情使用計劃獲得。請與您的醫生討論這些是否與您的情況相關。",
+          },
+          summary: {
+            goodTitle: "✓ 當前方案似乎是最佳的",
+            goodDescription:
+              "根據現有證據和您的具體情況，未發現能夠明顯改善當前方案的顯著替代治療選項或臨床試驗機會。這表明目前的治療計劃與最佳實踐保持良好一致。",
+          },
+        },
+        actionPlan: {
+          toasts: {
+            copiedTitle: "已複製到剪貼簿",
+            questionCopiedDescription: "問題已複製",
+            allCopiedDescription: "所有問題已複製",
+          },
+          clipboard: {
+            headerTitle: "向我的腫瘤醫生諮詢的問題（源自第二診療意見報告）",
+            contextLabel: "背景：",
+            priorityLabels: {
+              critical: "【緊急】",
+              important: "【重要】",
+              helpful: "【有幫助】",
+            },
+          },
+          questions: {
+            title: "向您的醫生諮詢的問題",
+            calloutTitle: "如何使用這些問題：",
+            calloutDescription:
+              "這些問題是根據您的具體情況量身定制的，並按臨床重要性排序。緊急問題可能會立即影響治療決策，而重要問題有助於明確策略，有幫助的問題則能增進理解。您可以複製單個問題或完整列表，在下次就診時攜帶。",
+            copyAll: "複製所有問題",
+            whyThisMatters: "重要性說明：",
+            copyQuestion: "複製問題",
+          },
+          patientActions: {
+            title: "建議的患者行動",
+            calloutTitle: "採取行動：",
+            calloutDescription:
+              "這些是您可以採取的操作化護理的具体步驟。行動按緊急程度排序（立即 = 幾天內，高 = 1-2 週內，中 = 下次就診，常規 = 長期）。完成每項行動後請勾選。",
+          },
+          prep: {
+            title: "為下次就診做準備",
+            tipsTitle: "高效討論技巧：",
+            items: {
+              shareTitle: "分享報告：",
+              shareDescription:
+                "在就診前或就診期間，向您的腫瘤醫生提供本報告的副本（或數位版）。",
+              startTitle: "從緊急問題開始：",
+              startDescription: "優先處理高優先級的問題，以防時間不夠。",
+              notesTitle: "做筆記：",
+              notesDescription:
+                "記下（或在允許的情況下錄音）醫生的回答，以便日後查閱。",
+              clarifyTitle: "尋求澄清：",
+              clarifyDescription:
+                "如果回答不清楚，請醫生用更簡單的術語解釋或提供額外資源。",
+              timeTitle: "預留決定時間：",
+              timeDescription:
+                "如果討論了重大的治療變更，可以要求時間思考或徵求其他意見。",
+            },
+          },
+          whyLabel: "原因：",
+        },
+        criticalIssues: {
+          noIssues: {
+            title: "護理評估",
+            goodTitle: "✓ 未發現關鍵問題",
+            goodDescription:
+              "在當前的護理方案中未發現顯著的紅旗指標或關鍵缺口。這表明目前的護理管理是恰當的。",
+          },
+          redFlags: {
+            title: "紅旗指標",
+            calloutTitle: "瞭解紅旗指標：",
+            calloutDescription:
+              "這些是需要立即關注的令人擔憂的情況或問題。紅旗指標按嚴重程度（緊急 → 高 → 中）排序。請儘快與您的腫瘤醫生討論這些發現。",
+          },
+          gaps: {
+            title: "護理缺口",
+            calloutTitle: "關於護理缺口：",
+            calloutDescription:
+              "根據現有信息，這些似乎是標準護理中缺失或不完整的要素。缺口按緊急程度（立即 → 高 → 中 → 常規）排序。解決這些缺口可能會改善結果或護理質量。",
+            potentialImpactLabel: "潛在影響：",
+          },
+          guidance: {
+            title: "如何處理這些問題",
+            recommendedNextSteps: "建議的下一步操作：",
+            steps: {
+              reviewTitle: "與您的腫瘤醫生一起審查：",
+              reviewDescription:
+                "與您的護理團隊分享本報告。要求他們解決發現的每個紅旗指標和缺口。",
+              prioritizeTitle: "按嚴重程度/緊急程度排序：",
+              prioritizeDescription:
+                "首先關注緊急/立即的問題，然後逐步處理高優先級項目。",
+              documentTitle: "記錄回答：",
+              documentDescription:
+                "記錄醫生如何處理每個擔憂。如果解釋不清楚，請要求澄清。",
+              considerTitle: "考慮尋求面對面的第二意見：",
+              considerDescription:
+                "如果您對問題的處理方式仍有疑慮，可能需要親自諮詢另一位腫瘤醫生。",
+            },
+          },
+        },
+        candidAssessment: {
+          title: "坦誠評估",
+          calloutTitle: "本節提供的内容：",
+          calloutDescription:
+            "這是一份直接、誠實的評估，就好像您是提供此第二意見的腫瘤醫生的家人一樣。它將所有發現綜合為切實、直接的指導，涵蓋當前方案的優勢和令人擔憂的領域。",
+          quickReference: {
+            title: "快速參考：重點關注何處",
+            items: {
+              onlyOne: {
+                title: "如果您只有時間閱讀一個章節：",
+                prefix: "從",
+                suffix: "選項卡開始，以識別任何需要立即關注的紅旗指標或缺口。",
+              },
+              doctorVisit: {
+                title: "如果您正在為醫生就診做準備：",
+                prefix: "關注",
+                suffix:
+                  "選項卡，其中包含優先排序的問題和方便準備的複製到剪貼簿功能。",
+              },
+              treatmentOptions: {
+                title: "如果您想探索治療方案：",
+                prefix: "查看",
+                suffix:
+                  "選項卡，瞭解與您的情況相關的循證替代方案、臨床試驗和新興療法。",
+              },
+              diagnosisConcerns: {
+                title: "如果您對診斷有疑慮：",
+                prefix: "檢查",
+                suffix:
+                  "選項卡，瞭解對診斷確定性的評估、鑑別診斷和建議的補充檢查。",
+              },
+            },
+          },
+          reminders: {
+            title: "重要提示",
+            disclaimerTitle: "這是第二診療意見，而非替代您的護理團隊",
+            disclaimerDescription:
+              "本分析基於現有文件和標準臨床指南。您的腫瘤醫生擁有更多關於您情況的背景信息（體力狀態、併發症、個人偏好、物流因素），這些都會影響治療決策。請將本報告視為討論工具，而非最終醫療建議。",
+            nextSteps: "下一步：",
+            items: {
+              share: "與您的腫瘤醫生和護理團隊分享此報告",
+              discuss: "討論本評估與您當前計劃之間的任何差異",
+              ask: "要求醫生解決發現的具體擔憂或缺口",
+              consider:
+                "如果您仍不確定，請考慮親自向另一位腫瘤醫生尋求第二意見",
+              remember: "請記住：瞭解您的治療方案並提出問題是您的權利",
+            },
+          },
+        },
+      },
       credits: {
         reserveError: "請加值點數以繼續。我們無法為此請求預留點數。",
         creditsRequiredTitle: "需要點數",

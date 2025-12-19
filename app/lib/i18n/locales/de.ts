@@ -3619,6 +3619,298 @@ export const de: TranslationDictionaryOverride = {
         actions: "Aktionen",
         candid: "Offen",
       },
+      report: {
+        badges: {
+          severity: {
+            critical: "Kritisch",
+            high: "Hoch",
+            moderate: "Mittel",
+          },
+          priority: {
+            critical: "Kritisch",
+            important: "Wichtig",
+            helpful: "Hilfreich",
+          },
+          urgency: {
+            immediate: "Sofort",
+            high: "Hoch",
+            moderate: "Mittel",
+            routine: "Routine",
+          },
+          confidence: {
+            high: "Hohes Vertrauen",
+            moderate: "Mittleres Vertrauen",
+            low: "Geringes Vertrauen",
+          },
+        },
+        likelihood: {
+          unknown: "Unbekannt",
+        },
+        executiveSummary: {
+          headerTitle: "Unabhängige Zweitmeinung",
+          labels: {
+            overallConfidence: "Gesamtvertrauen:",
+            diagnosticCertainty: "Diagnostische Sicherheit:",
+          },
+          sections: {
+            executiveSummaryTitle: "Zusammenfassung",
+            keyTakeawaysTitle: "Wichtigste Erkenntnisse",
+            reportContainsTitle: "Inhalt des Berichts",
+            diagnosticReviewTitle: "Diagnostische Überprüfung",
+            treatmentOptionsTitle: "Behandlungsoptionen",
+            criticalIssuesTitle: "Kritische Themen",
+            actionableGuidanceTitle: "Handlungsempfehlungen",
+          },
+          stats: {
+            diagnosticTemplate:
+              "{differentials} Differenzialdiagnosen, {tests} empfohlene Tests",
+            treatmentTemplate:
+              "{alternatives} alternative Behandlungen, {trials} passende klinische Studien",
+            criticalTemplate:
+              "{redFlags} Warnsignale identifiziert, {gaps} Versorgungslücken festgestellt",
+            actionableTemplate:
+              "{questions} Fragen an den Onkologen, {actions} Maßnahmen für den Patienten",
+          },
+          disclaimer: {
+            title: "📋 Dies ist eine unabhängige Zweitmeinung",
+            description:
+              "Diese Analyse bietet eine frische, unabhängige klinische Perspektive auf Ihren Fall. Sie soll Ihnen helfen, bessere Fragen zu stellen und fundiertere Entscheidungen gemeinsam mit Ihrem Onkologie-Team zu treffen. Besprechen Sie den Inhalt dieses Berichts immer mit Ihren Ärzten, bevor Sie Änderungen an der Behandlung vornehmen.",
+          },
+        },
+        diagnosticReview: {
+          assessment: {
+            high: "Hohe Sicherheit",
+            moderate: "Mittlere Sicherheit",
+            needsVerification: "Überprüfung erforderlich",
+            unavailable: "Bewertung nicht verfügbar",
+          },
+          titles: {
+            certaintyAssessment: "Bewertung der diagnostischen Sicherheit",
+            differentialDiagnoses: "Differenzialdiagnosen",
+            recommendedTests: "Empfohlene zusätzliche Tests",
+            summary: "Zusammenfassung der diagnostischen Bewertung",
+          },
+          labels: {
+            assessment: "Bewertung:",
+            confidence: "Vertrauensniveau:",
+            explanation: "Erläuterung:",
+            diagnosticDataQuality: "Qualität der diagnostischen Daten:",
+          },
+          differentialDiagnoses: {
+            calloutTitle: "Differenzialdiagnosen verstehen:",
+            calloutDescription:
+              "Dies sind alternative Erkrankungen, die Ihre Symptome oder Befunde potenziell erklären könnten. Die Wahrscheinlichkeit gibt an, wie plausibel jede Alternative basierend auf den verfügbaren Daten ist. Besprechen Sie diese mit Ihrem Onkologen, wenn Sie Bedenken haben.",
+            empty: "Keine alternativen Diagnosen identifiziert",
+            columns: {
+              condition: "Erkrankung",
+              clinicalReasoning: "Klinische Begründung",
+            },
+          },
+          recommendedTests: {
+            calloutTitle: "Warum zusätzliche Tests wichtig sind:",
+            calloutDescription:
+              "Diese Tests könnten zusätzliche diagnostische Sicherheit bieten, die Behandlungswahl unterstützen oder alternative Diagnosen ausschließen. Tests sind nach Dringlichkeit priorisiert. Besprechen Sie mit Ihrem Onkologen, welche Tests für Ihre Situation angemessen sind.",
+            empty: "Derzeit keine zusätzlichen Tests empfohlen",
+            columns: {
+              test: "Test",
+              whyItHelps: "Warum es hilft",
+            },
+          },
+          summary: {
+            goodTitle: "✓ Fundierte diagnostische Basis",
+            goodDescription:
+              "Die Diagnose scheint basierend auf den verfügbaren Daten mit hoher Sicherheit festzustehen. Es wurden keine signifikanten alternativen Diagnosen oder Lücken in der Testung identifiziert.",
+          },
+        },
+        treatmentOptions: {
+          titles: {
+            currentApproachAssessment:
+              "Bewertung des aktuellen Behandlungsansatzes",
+            alternativeOptions: "Alternative Behandlungsoptionen",
+            clinicalTrials: "Möglichkeiten klinischer Studien",
+            emergingTherapies: "Neue Therapien",
+            summary: "Zusammenfassung der Behandlungsbewertung",
+          },
+          labels: {
+            assessment: "Bewertung:",
+            alignmentWithStandards: "Übereinstimmung mit Standards:",
+            evidence: "Evidenz:",
+            rationale: "Begründung:",
+            tradeoffs: "Abwägungen:",
+            relevantBiomarkers: "Relevante Biomarker:",
+            searchKeywords: "Suchbegriffe für ClinicalTrials.gov:",
+          },
+          alternativeOptions: {
+            calloutTitle: "Alternative Behandlungen verstehen:",
+            calloutDescription:
+              "Dies sind evidenzbasierte Behandlungsoptionen, die aufgrund Ihres spezifischen Falls in Betracht gezogen werden sollten. Jede enthält den Evidenzgrad (Stärke der unterstützenden Daten) und ggf. die NCCN-Kategorie. Besprechen Sie diese Alternativen mit Ihrem Onkologen, um zu verstehen, welche für Sie geeignet sein könnten.",
+          },
+          clinicalTrials: {
+            calloutTitle: "So finden Sie relevante Studien:",
+            calloutBeforeLink: "Verwenden Sie die angegebenen Suchbegriffe auf",
+            calloutAfterLink:
+              "oder besprechen Sie mit Ihrem Onkologen Studien, die zu Ihrem Biomarker-Profil passen. Klinische Studien können Zugang zu modernsten Behandlungen bieten, die noch nicht allgemein verfügbar sind.",
+          },
+          emergingTherapies: {
+            calloutTitle: "Über neue Therapien:",
+            calloutDescription:
+              "Dies sind neuartige Behandlungen, die sich derzeit in der Entwicklung befinden und vielversprechend für Ihre Erkrankung sind. Obwohl sie noch kein Standard sind, können sie über klinische Studien oder Härtefallprogramme verfügbar sein. Besprechen Sie mit Ihrem Onkologen, ob diese für Ihre Situation relevant sein könnten.",
+          },
+          summary: {
+            goodTitle: "✓ Aktueller Ansatz erscheint optimal",
+            goodDescription:
+              "Basierend auf der aktuellen Evidenz und Ihrem spezifischen Fall wurden keine signifikanten alternativen Behandlungsoptionen oder Studienmöglichkeiten identifiziert, die den aktuellen Ansatz deutlich verbessern würden. Dies deutet darauf hin, dass der Behandlungsplan gut auf Best Practices abgestimmt ist.",
+          },
+        },
+        actionPlan: {
+          toasts: {
+            copiedTitle: "In die Zwischenablage kopiert",
+            questionCopiedDescription: "Frage kopiert",
+            allCopiedDescription: "Alle Fragen kopiert",
+          },
+          clipboard: {
+            headerTitle:
+              "Fragen an meinen Onkologen (aus dem Zweitmeinungsbericht)",
+            contextLabel: "Kontext:",
+            priorityLabels: {
+              critical: "KRITISCH",
+              important: "WICHTIG",
+              helpful: "HILFREICH",
+            },
+          },
+          questions: {
+            title: "Fragen an Ihren Onkologen",
+            calloutTitle: "So nutzen Sie diese Fragen:",
+            calloutDescription:
+              "Diese Fragen sind auf Ihre spezifische Situation zugeschnitten und nach klinischer Bedeutung priorisiert. Kritische Fragen könnten Behandlungsentscheidungen sofort beeinflussen, während wichtige Fragen die Strategie klären und hilfreiche Fragen das Verständnis fördern. Kopieren Sie einzelne Fragen oder die gesamte Liste für Ihren nächsten Termin.",
+            copyAll: "Alle Fragen kopieren",
+            whyThisMatters: "Warum dies wichtig ist:",
+            copyQuestion: "Frage kopieren",
+          },
+          patientActions: {
+            title: "Empfohlene Maßnahmen für den Patienten",
+            calloutTitle: "Aktiv werden:",
+            calloutDescription:
+              "Dies sind konkrete Schritte, die Sie unternehmen können, um Ihre Versorgung zu optimieren. Maßnahmen sind nach Dringlichkeit priorisiert (Sofort = innerhalb weniger Tage, Hoch = innerhalb von 1-2 Wochen, Mittel = nächster Termin, Routine = langfristig). Haken Sie die Maßnahmen ab, wenn Sie sie abgeschlossen haben.",
+          },
+          prep: {
+            title: "Vorbereitung auf Ihren nächsten Termin",
+            tipsTitle: "Tipps für ein produktives Gespräch:",
+            items: {
+              shareTitle: "Diesen Bericht teilen:",
+              shareDescription:
+                "Bringen Sie eine Kopie dieser Zweitmeinung zum Termin mit (oder teilen Sie sie digital) und zeigen Sie sie Ihrem Onkologen.",
+              startTitle: "Mit kritischen Fragen beginnen:",
+              startDescription:
+                "Sprechen Sie hochpriorisierte Fragen zuerst an, falls die Zeit knapp wird.",
+              notesTitle: "Notizen machen:",
+              notesDescription:
+                "Schreiben Sie die Antworten Ihres Arztes auf (oder nehmen Sie sie mit Erlaubnis auf), um sie später zu überprüfen.",
+              clarifyTitle: "Um Klärung bitten:",
+              clarifyDescription:
+                "Wenn Antworten unklar sind, bitten Sie Ihren Arzt, sie in einfacheren Worten zu erklären oder zusätzliche Ressourcen bereitzustellen.",
+              timeTitle: "Zeit für Entscheidungen erbitten:",
+              timeDescription:
+                "Wenn wichtige Behandlungsänderungen besprochen werden, ist es in Ordnung, um Bedenkzeit oder eine weitere Meinung zu bitten.",
+            },
+          },
+          whyLabel: "Warum: ",
+        },
+        criticalIssues: {
+          noIssues: {
+            title: "Versorgungsbewertung",
+            goodTitle: "✓ Keine kritischen Probleme identifiziert",
+            goodDescription:
+              "Im aktuellen Versorgungsansatz wurden keine signifikanten Warnsignale oder kritischen Lücken identifiziert. Dies deutet darauf hin, dass die Versorgung angemessen verwaltet wird.",
+          },
+          redFlags: {
+            title: "Warnsignale (Red Flags)",
+            calloutTitle: "Warnsignale verstehen:",
+            calloutDescription:
+              "Dies sind besorgniserregende Muster oder Probleme, die sofortige Aufmerksamkeit erfordern. Warnsignale sind nach Schweregrad priorisiert (Kritisch → Hoch → Mittel). Besprechen Sie diese Ergebnisse so schnell wie möglich mit Ihrem Onkologen.",
+          },
+          gaps: {
+            title: "Versorgungslücken",
+            calloutTitle: "Über Versorgungslücken:",
+            calloutDescription:
+              "Dies sind Elemente der Standardversorgung, die basierend auf den verfügbaren Informationen zu fehlen scheinen oder unvollständig sind. Lücken sind nach Dringlichkeit priorisiert (Sofort → Hoch → Mittel → Routine). Das Schließen dieser Lücken könnte die Ergebnisse oder die Qualität der Versorgung verbessern.",
+            potentialImpactLabel: "Mögliche Auswirkungen:",
+          },
+          guidance: {
+            title: "Umgang mit diesen Themen",
+            recommendedNextSteps: "Empfohlene nächste Schritte:",
+            steps: {
+              reviewTitle: "Mit Ihrem Onkologen besprechen:",
+              reviewDescription:
+                "Teilen Sie diesen Zweitmeinungsbericht mit Ihrem Versorgungsteam. Bitten Sie darum, jedes Warnsignal und jede Lücke anzusprechen.",
+              prioritizeTitle: "Nach Schweregrad/Dringlichkeit priorisieren:",
+              prioritizeDescription:
+                "Konzentrieren Sie sich zuerst auf kritische/sofortige Probleme und arbeiten Sie sich dann zu den hochpriorisierten Punkten vor.",
+              documentTitle: "Antworten dokumentieren:",
+              documentDescription:
+                "Notieren Sie sich, wie Ihr Onkologe auf jedes Anliegen eingeht. Wenn Erklärungen unklar sind, bitten Sie um Präzisierung.",
+              considerTitle:
+                "Eine persönliche Zweitmeinung in Betracht ziehen:",
+              considerDescription:
+                "Wenn Sie Bedenken hinsichtlich des Umgangs mit den Problemen haben, möchten Sie vielleicht einen anderen Onkologen persönlich konsultieren.",
+            },
+          },
+        },
+        candidAssessment: {
+          title: "Ehrliche Einschätzung",
+          calloutTitle: "Was dieser Abschnitt bietet:",
+          calloutDescription:
+            "Dies ist eine direkte, ehrliche Einschätzung Ihrer Situation, so als wären Sie ein Familienmitglied des Onkologen, der diese Zweitmeinung erstellt hat. Sie fasst alle Erkenntnisse in praktische, klare Empfehlungen zu den Stärken Ihres aktuellen Ansatzes und zu besorgniserregenden Bereichen zusammen.",
+          quickReference: {
+            title: "Kurzübersicht: Worauf Sie sich konzentrieren sollten",
+            items: {
+              onlyOne: {
+                title: "Wenn Sie nur Zeit für einen Abschnitt haben:",
+                prefix: "Beginnen Sie mit dem Tab",
+                suffix:
+                  ", um Warnsignale oder Lücken zu identifizieren, die sofortige Aufmerksamkeit erfordern.",
+              },
+              doctorVisit: {
+                title: "Wenn Sie sich auf einen Arztbesuch vorbereiten:",
+                prefix: "Konzentrieren Sie sich auf den Tab",
+                suffix:
+                  ", der priorisierte Fragen und eine Kopierfunktion für eine einfache Vorbereitung enthält.",
+              },
+              treatmentOptions: {
+                title: "Wenn Sie Behandlungsoptionen erkunden möchten:",
+                prefix: "Prüfen Sie den Tab",
+                suffix:
+                  "für evidenzbasierte Alternativen, klinische Studien und neue Therapien für Ihren Fall.",
+              },
+              diagnosisConcerns: {
+                title: "Wenn Sie Bedenken hinsichtlich der Diagnose haben:",
+                prefix: "Prüfen Sie den Tab",
+                suffix:
+                  "für die Bewertung der diagnostischen Sicherheit, Differenzialdiagnosen und empfohlene Tests.",
+              },
+            },
+          },
+          reminders: {
+            title: "Wichtige Hinweise",
+            disclaimerTitle:
+              "Dies ist eine Zweitmeinung, kein Ersatz für Ihr Behandlungsteam",
+            disclaimerDescription:
+              "Diese Analyse basiert auf der verfügbaren Dokumentation und klinischen Standardleitlinien. Ihr Onkologe verfügt über zusätzlichen Kontext zu Ihrem Fall (Allgemeinzustand, Vorerkrankungen, persönliche Vorlieben, logistische Faktoren), der die Behandlungsentscheidungen beeinflusst. Nutzen Sie diesen Bericht als Instrument für das Gespräch, nicht als definitive medizinische Beratung.",
+            nextSteps: "Nächste Schritte:",
+            items: {
+              share:
+                "Teilen Sie diesen Bericht mit Ihrem Onkologen und Behandlungsteam",
+              discuss:
+                "Besprechen Sie etwaige Unstimmigkeiten zwischen dieser Einschätzung und Ihrem aktuellen Plan",
+              ask: "Bitten Sie Ihren Arzt, spezifische Bedenken oder Lücken anzusprechen",
+              consider:
+                "Wenn Sie unsicher bleiben, ziehen Sie eine persönliche Zweitmeinung bei einem anderen Onkologen in Betracht",
+              remember:
+                "Denken Sie daran: Es ist Ihr Recht, Ihre Behandlung zu verstehen und Fragen zu stellen",
+            },
+          },
+        },
+      },
       credits: {
         reserveError:
           "Fügen Sie Guthaben hinzu, um fortzufahren. Wir konnten kein Guthaben für diese Anfrage reservieren.",

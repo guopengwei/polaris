@@ -3801,6 +3801,298 @@ export const es: TranslationDictionaryOverride = {
         actions: "Acciones",
         candid: "Franco",
       },
+      report: {
+        badges: {
+          severity: {
+            critical: "Crítico",
+            high: "Alto",
+            moderate: "Moderado",
+          },
+          priority: {
+            critical: "Crítico",
+            important: "Importante",
+            helpful: "Útil",
+          },
+          urgency: {
+            immediate: "Inmediato",
+            high: "Alto",
+            moderate: "Moderado",
+            routine: "Rutina",
+          },
+          confidence: {
+            high: "Confianza Alta",
+            moderate: "Confianza Media",
+            low: "Confianza Baja",
+          },
+        },
+        likelihood: {
+          unknown: "Desconocido",
+        },
+        executiveSummary: {
+          headerTitle: "Segunda Opinión Independiente",
+          labels: {
+            overallConfidence: "Confianza General:",
+            diagnosticCertainty: "Certeza Diagnóstica:",
+          },
+          sections: {
+            executiveSummaryTitle: "Resumen Ejecutivo",
+            keyTakeawaysTitle: "Puntos Clave",
+            reportContainsTitle: "Contenido del Informe",
+            diagnosticReviewTitle: "Revisión Diagnóstica",
+            treatmentOptionsTitle: "Opciones de Tratamiento",
+            criticalIssuesTitle: "Asuntos Críticos",
+            actionableGuidanceTitle: "Guía de Acción",
+          },
+          stats: {
+            diagnosticTemplate:
+              "{differentials} diagnósticos diferenciales, {tests} pruebas recomendadas",
+            treatmentTemplate:
+              "{alternatives} tratamientos alternativos, {trials} ensayos clínicos encontrados",
+            criticalTemplate:
+              "{redFlags} alertas identificadas, {gaps} brechas de atención",
+            actionableTemplate:
+              "{questions} preguntas para el oncólogo, {actions} acciones del paciente",
+          },
+          disclaimer: {
+            title: "📋 Esta es una Segunda Opinión Independiente",
+            description:
+              "Este análisis ofrece una perspectiva clínica fresca e independiente sobre tu caso. Está diseñado para ayudarte a hacer mejores preguntas y tomar decisiones más informadas con tu equipo de oncología. Siempre discute el contenido de este informe con tus médicos antes de realizar cambios en el tratamiento.",
+          },
+        },
+        diagnosticReview: {
+          assessment: {
+            high: "Alta Certeza",
+            moderate: "Certeza Moderada",
+            needsVerification: "Necesita Verificación",
+            unavailable: "Evaluación no disponible",
+          },
+          titles: {
+            certaintyAssessment: "Evaluación de Certeza Diagnóstica",
+            differentialDiagnoses: "Diagnósticos Diferenciales",
+            recommendedTests: "Pruebas Adicionales Recomendadas",
+            summary: "Resumen de Evaluación Diagnóstica",
+          },
+          labels: {
+            assessment: "Evaluación:",
+            confidence: "Nivel de Confianza:",
+            explanation: "Explicación:",
+            diagnosticDataQuality: "Calidad de Datos Diagnósticos:",
+          },
+          differentialDiagnoses: {
+            calloutTitle: "Entendiendo los Diagnósticos Diferenciales:",
+            calloutDescription:
+              "Estas son condiciones alternativas que podrían explicar tus síntomas o hallazgos. La probabilidad indica qué tan posible es cada alternativa según los datos disponibles. Discute estos puntos con tu oncólogo si tienes dudas.",
+            empty: "No se identificaron diagnósticos alternativos",
+            columns: {
+              condition: "Condición",
+              clinicalReasoning: "Razonamiento clínico",
+            },
+          },
+          recommendedTests: {
+            calloutTitle: "Por qué importan las pruebas adicionales:",
+            calloutDescription:
+              "Estas pruebas podrían proporcionar mayor certeza diagnóstica, guiar la selección del tratamiento o descartar diagnósticos alternativos. Las pruebas se priorizan por urgencia. Consulta con tu oncólogo cuáles son apropiadas para ti.",
+            empty: "No hay pruebas adicionales recomendadas en este momento",
+            columns: {
+              test: "Prueba",
+              whyItHelps: "Cómo ayuda",
+            },
+          },
+          summary: {
+            goodTitle: "✓ Base Diagnóstica Sólida",
+            goodDescription:
+              "El diagnóstico parece bien establecido con alta certeza según los datos disponibles. No se identificaron diagnósticos alternativos significativos ni brechas en las pruebas.",
+          },
+        },
+        treatmentOptions: {
+          titles: {
+            currentApproachAssessment:
+              "Evaluación del Enfoque de Tratamiento Actual",
+            alternativeOptions: "Opciones de Tratamiento Alternativas",
+            clinicalTrials: "Oportunidades de Ensayos Clínicos",
+            emergingTherapies: "Terapias Emergentes",
+            summary: "Resumen de Evaluación de Tratamiento",
+          },
+          labels: {
+            assessment: "Evaluación:",
+            alignmentWithStandards: "Alineación con Estándares:",
+            evidence: "Evidencia:",
+            rationale: "Justificación:",
+            tradeoffs: "Consideraciones:",
+            relevantBiomarkers: "Biomarcadores Relevantes:",
+            searchKeywords: "Palabras clave para ClinicalTrials.gov:",
+          },
+          alternativeOptions: {
+            calloutTitle: "Entendiendo las Alternativas de Tratamiento:",
+            calloutDescription:
+              "Estas son opciones de tratamiento basadas en evidencia que vale la pena considerar según tu caso específico. Cada una incluye el nivel de evidencia y la categoría NCCN cuando corresponda. Discute estas alternativas con tu oncólogo para entender cuáles podrían ser adecuadas para ti.",
+          },
+          clinicalTrials: {
+            calloutTitle: "Cómo encontrar ensayos relevantes:",
+            calloutBeforeLink:
+              "Usa las palabras clave proporcionadas para buscar en",
+            calloutAfterLink:
+              "o consulta con tu oncólogo sobre ensayos que coincidan con tu perfil de biomarcadores. Los ensayos clínicos pueden dar acceso a tratamientos de vanguardia que aún no están ampliamente disponibles.",
+          },
+          emergingTherapies: {
+            calloutTitle: "Sobre las Terapias Emergentes:",
+            calloutDescription:
+              "Estos son tratamientos novedosos actualmente en desarrollo que prometen para tu condición. Aunque no son el estándar de atención, pueden estar disponibles a través de ensayos clínicos o programas de uso compasivo. Consulta con tu oncólogo si podrían ser relevantes para ti.",
+          },
+          summary: {
+            goodTitle: "✓ El Enfoque Actual Parece Óptimo",
+            goodDescription:
+              "Según la evidencia actual y tu caso específico, no se identificaron opciones de tratamiento alternativas significativas ni oportunidades de ensayos clínicos que mejorarían claramente el enfoque actual. Esto sugiere que el plan de tratamiento está bien alineado con las mejores prácticas.",
+          },
+        },
+        actionPlan: {
+          toasts: {
+            copiedTitle: "Copiado al portapapeles",
+            questionCopiedDescription: "Pregunta copiada",
+            allCopiedDescription: "Todas las preguntas copiadas",
+          },
+          clipboard: {
+            headerTitle:
+              "Preguntas para mi Oncólogo (del Informe de Segunda Opinión)",
+            contextLabel: "Contexto:",
+            priorityLabels: {
+              critical: "CRÍTICO",
+              important: "IMPORTANTE",
+              helpful: "ÚTIL",
+            },
+          },
+          questions: {
+            title: "Preguntas para tu Oncólogo",
+            calloutTitle: "Cómo usar estas preguntas:",
+            calloutDescription:
+              "Estas preguntas están adaptadas a tu situación y priorizadas por importancia clínica. Las preguntas críticas podrían afectar las decisiones de tratamiento de inmediato, mientras que las importantes aclaran la estrategia y las útiles mejoran la comprensión. Copia preguntas individuales o la lista completa para llevarla a tu próxima cita.",
+            copyAll: "Copiar Todas las Preguntas",
+            whyThisMatters: "Por qué importa esto:",
+            copyQuestion: "Copiar Pregunta",
+          },
+          patientActions: {
+            title: "Acciones Recomendadas para el Paciente",
+            calloutTitle: "Tomando Acción:",
+            calloutDescription:
+              "Estos son pasos concretos que puedes tomar para optimizar tu atención. Las acciones se priorizan por urgencia (Inmediato = en días, Alto = en 1-2 semanas, Moderado = próxima cita, Rutina = largo plazo). Marca las acciones a medida que las completes.",
+          },
+          prep: {
+            title: "Preparándote para tu Próxima Cita",
+            tipsTitle: "Consejos para una Discusión Productiva:",
+            items: {
+              shareTitle: "Comparte este informe:",
+              shareDescription:
+                "Lleva una copia de esta segunda opinión (o compártela digitalmente) con tu oncólogo antes o durante la cita.",
+              startTitle: "Empieza con las preguntas críticas:",
+              startDescription:
+                "Aborda primero las preguntas de alta prioridad por si se acaba el tiempo.",
+              notesTitle: "Toma notas:",
+              notesDescription:
+                "Escribe (o graba con permiso) las respuestas de tu médico para revisarlas después.",
+              clarifyTitle: "Pide aclaraciones:",
+              clarifyDescription:
+                "Si las respuestas no son claras, pide a tu médico que te explique en términos más sencillos o que te dé recursos adicionales.",
+              timeTitle: "Solicita tiempo para decidir:",
+              timeDescription:
+                "Si se discuten cambios importantes en el tratamiento, está bien pedir tiempo para pensar o buscar más información.",
+            },
+          },
+          whyLabel: "Por qué: ",
+        },
+        criticalIssues: {
+          noIssues: {
+            title: "Evaluación de Atención",
+            goodTitle: "✓ No se Identificaron Problemas Críticos",
+            goodDescription:
+              "No se identificaron alertas significativas ni brechas críticas en el enfoque de atención actual. Esto sugiere que la atención se está gestionando adecuadamente.",
+          },
+          redFlags: {
+            title: "Alertas (Red Flags)",
+            calloutTitle: "Entendiendo las Alertas:",
+            calloutDescription:
+              "Estos son patrones o problemas preocupantes que requieren atención inmediata. Las alertas se priorizan por gravedad (Crítico → Alto → Moderado). Discute estos hallazgos con tu oncólogo lo antes posible.",
+          },
+          gaps: {
+            title: "Brechas en la Atención",
+            calloutTitle: "Sobre las Brechas en la Atención:",
+            calloutDescription:
+              "Estos son elementos de la atención estándar que parecen faltar o estar incompletos según la información disponible. Las brechas se priorizan por urgencia (Inmediato → Alto → Moderado → Rutina). Abordar estas brechas podría mejorar los resultados o la calidad de la atención.",
+            potentialImpactLabel: "Impacto Potencial:",
+          },
+          guidance: {
+            title: "Cómo Abordar Estos Problemas",
+            recommendedNextSteps: "Próximos Pasos Recomendados:",
+            steps: {
+              reviewTitle: "Revisa con tu Oncólogo:",
+              reviewDescription:
+                "Comparte este informe de segunda opinión con tu equipo de atención. Pídeles que aborden cada alerta y brecha identificada.",
+              prioritizeTitle: "Prioriza por Gravedad/Urgencia:",
+              prioritizeDescription:
+                "Enfócate primero en los problemas críticos/inmediatos, luego trabaja en los de alta prioridad.",
+              documentTitle: "Documenta las Respuestas:",
+              documentDescription:
+                "Lleva notas sobre cómo tu oncólogo aborda cada preocupación. Si las explicaciones no son claras, pide aclaraciones.",
+              considerTitle: "Considera una Segunda Opinión Médica:",
+              considerDescription:
+                "Si tienes dudas sobre cómo se están abordando los problemas, podrías consultar a otro oncólogo en persona.",
+            },
+          },
+        },
+        candidAssessment: {
+          title: "Evaluación Franca",
+          calloutTitle: "Qué Proporciona esta Sección:",
+          calloutDescription:
+            "Esta es una evaluación directa y honesta de tu situación, como si fueras un familiar del oncólogo que proporciona esta segunda opinión. Sintetiza todos los hallazgos en una guía práctica y clara sobre las fortalezas de tu enfoque actual y las áreas de preocupación.",
+          quickReference: {
+            title: "Referencia Rápida: Dónde Enfocarse",
+            items: {
+              onlyOne: {
+                title: "Si solo tienes tiempo para revisar una sección:",
+                prefix: "Empieza con la pestaña",
+                suffix:
+                  "para identificar cualquier alerta o brecha que requiera atención inmediata.",
+              },
+              doctorVisit: {
+                title: "Si te estás preparando para una cita médica:",
+                prefix: "Enfócate en la pestaña",
+                suffix:
+                  ", que contiene preguntas priorizadas y una función de copiado para facilitar la preparación.",
+              },
+              treatmentOptions: {
+                title: "Si quieres explorar opciones de tratamiento:",
+                prefix: "Revisa la pestaña",
+                suffix:
+                  "para ver alternativas basadas en evidencia, ensayos clínicos y terapias emergentes.",
+              },
+              diagnosisConcerns: {
+                title: "Si tienes dudas sobre el diagnóstico:",
+                prefix: "Consulta la pestaña",
+                suffix:
+                  "para ver la evaluación de la certeza diagnóstica, diagnósticos diferenciales y pruebas adicionales.",
+              },
+            },
+          },
+          reminders: {
+            title: "Recordatorios Importantes",
+            disclaimerTitle:
+              "Esta es una segunda opinión, no un reemplazo de tu equipo médico",
+            disclaimerDescription:
+              "Este análisis se basa en la documentación disponible y en las guías clínicas estándar. Tu oncólogo tiene contexto adicional (estado funcional, comorbilidades, preferencias personales, factores logísticos) que influye en las decisiones. Usa este informe como una herramienta de discusión, no como consejo médico definitivo.",
+            nextSteps: "Siguientes Pasos:",
+            items: {
+              share:
+                "Comparte este informe con tu oncólogo y equipo de atención",
+              discuss:
+                "Discute cualquier discrepancia entre esta evaluación y tu plan actual",
+              ask: "Pide a tu médico que aborde preocupaciones o brechas específicas",
+              consider:
+                "Si sigues con dudas, considera una segunda opinión en persona con otro oncólogo",
+              remember:
+                "Recuerda: Es tu derecho entender tu tratamiento y hacer preguntas",
+            },
+          },
+        },
+      },
       credits: {
         reserveError:
           "Añade créditos para continuar. No pudimos reservar créditos para esta solicitud.",

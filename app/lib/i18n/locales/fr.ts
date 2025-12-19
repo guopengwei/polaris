@@ -3697,12 +3697,307 @@ export const fr: TranslationDictionaryOverride = {
         },
       },
       tabs: {
-        overview: "Aperçu",
+        overview: "Résumé",
         diagnosis: "Diagnostic",
         treatment: "Traitement",
         critical: "Critique",
         actions: "Actions",
-        candid: "Franc",
+        candid: "Franco",
+      },
+      report: {
+        badges: {
+          severity: {
+            critical: "Critique",
+            high: "Élevé",
+            moderate: "Modéré",
+          },
+          priority: {
+            critical: "Critique",
+            important: "Important",
+            helpful: "Utile",
+          },
+          urgency: {
+            immediate: "Immédiat",
+            high: "Élevé",
+            moderate: "Modéré",
+            routine: "Routine",
+          },
+          confidence: {
+            high: "Confiance Élevée",
+            moderate: "Confiance Modérée",
+            low: "Confiance Faible",
+          },
+        },
+        likelihood: {
+          unknown: "Inconnu",
+        },
+        executiveSummary: {
+          headerTitle: "Deuxième Avis Indépendant",
+          labels: {
+            overallConfidence: "Confiance Globale :",
+            diagnosticCertainty: "Certitude Diagnostique :",
+          },
+          sections: {
+            executiveSummaryTitle: "Résumé Exécutif",
+            keyTakeawaysTitle: "Points Clés",
+            reportContainsTitle: "Contenu du Rapport",
+            diagnosticReviewTitle: "Examen Diagnostique",
+            treatmentOptionsTitle: "Options de Traitement",
+            criticalIssuesTitle: "Problèmes Critiques",
+            actionableGuidanceTitle: "Conseils Pratiques",
+          },
+          stats: {
+            diagnosticTemplate:
+              "{differentials} diagnostics différentiels, {tests} tests recommandés",
+            treatmentTemplate:
+              "{alternatives} traitements alternatifs, {trials} essais cliniques correspondants",
+            criticalTemplate:
+              "{redFlags} alertes identifiées, {gaps} lacunes dans les soins notées",
+            actionableTemplate:
+              "{questions} questions pour l'oncologue, {actions} actions du patient",
+          },
+          disclaimer: {
+            title: "📋 Ceci est un Deuxième Avis Indépendant",
+            description:
+              "Cette analyse offre une perspective clinique fraîche et indépendante sur votre cas. Elle est conçue pour vous aider à poser de meilleures questions et à prendre des décisions plus éclairées avec votre équipe d'oncologie. Discutez toujours du contenu de ce rapport avec vos médecins avant d'apporter des changements à votre traitement.",
+          },
+        },
+        diagnosticReview: {
+          assessment: {
+            high: "Certitude Élevée",
+            moderate: "Certitude Modérée",
+            needsVerification: "Nécessite une Vérification",
+            unavailable: "Évaluation non disponible",
+          },
+          titles: {
+            certaintyAssessment: "Évaluation de la Certitude Diagnostique",
+            differentialDiagnoses: "Diagnostics Différentiels",
+            recommendedTests: "Tests Supplémentaires Recommandés",
+            summary: "Résumé de l'Évaluation Diagnostique",
+          },
+          labels: {
+            assessment: "Évaluation :",
+            confidence: "Niveau de Confiance :",
+            explanation: "Explication :",
+            diagnosticDataQuality: "Qualité des Données Diagnostiques :",
+          },
+          differentialDiagnoses: {
+            calloutTitle: "Comprendre les Diagnostics Différentiels :",
+            calloutDescription:
+              "Il s'agit de conditions alternatives qui pourraient potentiellement expliquer vos symptômes ou vos découvertes. La probabilité indique à quel point chaque alternative est probable sur la base des données disponibles. Discutez-en avec votre oncologue si vous avez des inquiétudes.",
+            empty: "Aucun diagnostic alternatif identifié",
+            columns: {
+              condition: "Condition",
+              clinicalReasoning: "Raisonnement clinique",
+            },
+          },
+          recommendedTests: {
+            calloutTitle:
+              "Pourquoi les tests supplémentaires sont importants :",
+            calloutDescription:
+              "Ces tests pourraient apporter une certitude diagnostique supplémentaire, guider le choix du traitement ou exclure des diagnostics alternatifs. Les tests sont prioritaires par urgence. Discutez avec votre oncologue pour savoir quels tests sont appropriés pour votre situation.",
+            empty: "Aucun test supplémentaire recommandé pour le moment",
+            columns: {
+              test: "Test",
+              whyItHelps: "Pourquoi cela aide",
+            },
+          },
+          summary: {
+            goodTitle: "✓ Base Diagnostique Solide",
+            goodDescription:
+              "Le diagnostic semble bien établi avec une certitude élevée sur la base des données disponibles. Aucun diagnostic alternatif significatif ou lacune dans les tests supplémentaires n'a été identifié.",
+          },
+        },
+        treatmentOptions: {
+          titles: {
+            currentApproachAssessment:
+              "Évaluation de l'Approche Thérapeutique Actuelle",
+            alternativeOptions: "Options de Traitement Alternatives",
+            clinicalTrials: "Opportunités d'Essais Cliniques",
+            emergingTherapies: "Thérapies Émergentes",
+            summary: "Résumé de l'Évaluation du Traitement",
+          },
+          labels: {
+            assessment: "Évaluation :",
+            alignmentWithStandards: "Alignement avec les Standards :",
+            evidence: "Preuve :",
+            rationale: "Justification :",
+            tradeoffs: "Compromis :",
+            relevantBiomarkers: "Biomarqueurs Pertinents :",
+            searchKeywords: "Mots-clés de recherche pour ClinicalTrials.gov :",
+          },
+          alternativeOptions: {
+            calloutTitle: "Comprendre les Alternatives de Traitement :",
+            calloutDescription:
+              "Il s'agit d'options de traitement fondées sur des preuves qui méritent d'être considérées en fonction de votre cas spécifique. Chacune comprend le niveau de preuve (force des données de soutien) et la catégorie NCCN le cas échéant. Discutez de ces alternatives avec votre oncologue pour comprendre lesquelles pourraient vous convenir.",
+          },
+          clinicalTrials: {
+            calloutTitle: "Comment trouver des essais pertinents :",
+            calloutBeforeLink:
+              "Utilisez les mots-clés fournis pour effectuer une recherche sur",
+            calloutAfterLink:
+              "ou discutez avec votre oncologue des essais qui correspondent à votre profil de biomarqueurs. Les essais cliniques peuvent donner accès à des traitements de pointe qui ne sont pas encore largement disponibles.",
+          },
+          emergingTherapies: {
+            calloutTitle: "À propos des thérapies émergentes :",
+            calloutDescription:
+              "Il s'agit de nouveaux traitements actuellement en développement qui sont prometteurs pour votre condition. Bien qu'ils ne constituent pas encore la norme de soins, ils peuvent devenir disponibles par le biais d'essais cliniques ou de programmes d'usage compassionnel. Discutez avec votre oncologue de la pertinence de ces traitements pour votre situation.",
+          },
+          summary: {
+            goodTitle: "✓ L'Approche Actuelle Semble Optimale",
+            goodDescription:
+              "Sur la base des preuves actuelles et de votre cas spécifique, aucune option de traitement alternative significative ni aucune opportunité d'essai clinique n'a été identifiée qui améliorerait clairement l'approche actuelle. Cela suggère que le plan de traitement est bien aligné sur les meilleures pratiques.",
+          },
+        },
+        actionPlan: {
+          toasts: {
+            copiedTitle: "Copié dans le presse-papiers",
+            questionCopiedDescription: "Question copiée",
+            allCopiedDescription: "Toutes les questions copiées",
+          },
+          clipboard: {
+            headerTitle:
+              "Questions pour mon Oncologue (du Rapport de Deuxième Avis)",
+            contextLabel: "Contexte :",
+            priorityLabels: {
+              critical: "CRITIQUE",
+              important: "IMPORTANT",
+              helpful: "UTILE",
+            },
+          },
+          questions: {
+            title: "Questions pour votre Oncologue",
+            calloutTitle: "Comment utiliser ces questions :",
+            calloutDescription:
+              "Ces questions sont adaptées à votre situation spécifique et prioritaires selon leur importance clinique. Les questions critiques pourraient affecter les décisions de traitement immédiatement, tandis que les questions importantes clarifient la stratégie et les questions utiles améliorent la compréhension. Copiez des questions individuelles ou la liste complète pour les apporter lors de votre prochain rendez-vous.",
+            copyAll: "Copier Toutes les Questions",
+            whyThisMatters: "Pourquoi c'est important :",
+            copyQuestion: "Copier la Question",
+          },
+          patientActions: {
+            title: "Actions Patient Recommandées",
+            calloutTitle: "Passer à l'Action :",
+            calloutDescription:
+              "Il s'agit d'étapes concrètes que vous pouvez suivre pour optimiser vos soins. Les actions sont prioritaires par urgence (Immédiat = d'ici quelques jours, Élevé = d'ici 1 à 2 semaines, Modéré = prochain rendez-vous, Routine = long terme). Cochez les actions au fur et à mesure que vous les terminez.",
+          },
+          prep: {
+            title: "Préparation de votre Prochain Rendez-vous",
+            tipsTitle: "Conseils pour une Discussion Productive :",
+            items: {
+              shareTitle: "Partagez ce rapport :",
+              shareDescription:
+                "Apportez une copie de ce deuxième avis (ou partagez-le numériquement) avec votre oncologue avant ou pendant le rendez-vous.",
+              startTitle: "Commencez par les questions critiques :",
+              startDescription:
+                "Abordez les questions de haute priorité en premier au cas où le temps viendrait à manquer.",
+              notesTitle: "Prenez des notes :",
+              notesDescription:
+                "Notez (ou enregistrez avec permission) les réponses de votre médecin pour les relire plus tard.",
+              clarifyTitle: "Demandez des clarifications :",
+              clarifyDescription:
+                " Si les réponses ne sont pas claires, demandez à votre médecin d'expliquer en termes plus simples ou de vous fournir des ressources supplémentaires.",
+              timeTitle: "Demandez du temps pour décider :",
+              timeDescription:
+                "Si des changements de traitement majeurs sont discutés, il est tout à fait acceptable de demander du temps pour réfléchir ou obtenir d'autres avis.",
+            },
+          },
+          whyLabel: "Pourquoi : ",
+        },
+        criticalIssues: {
+          noIssues: {
+            title: "Évaluation des Soins",
+            goodTitle: "✓ Aucun Problème Critique Identifié",
+            goodDescription:
+              "Aucune alerte significative ni lacune critique n'a été identifiée dans l'approche de soins actuelle. Cela suggère que les soins sont gérés de manière appropriée sur la base des informations disponibles.",
+          },
+          redFlags: {
+            title: "Alertes (Red Flags)",
+            calloutTitle: "Comprendre les Alertes :",
+            calloutDescription:
+              "Il s'agit de modèles ou de problèmes préoccupants qui nécessitent une attention immédiate. Les alertes sont prioritaires par gravité (Critique → Élevé → Modéré). Discutez de ces conclusions avec votre oncologue dès que possible.",
+          },
+          gaps: {
+            title: "Lacunes dans les Soins",
+            calloutTitle: "À propos des Lacunes dans les Soins :",
+            calloutDescription:
+              "Il s'agit d'éléments de soins standards qui semblent manquer ou être incomplets sur la base des informations disponibles. Les lacunes sont prioritaires par urgence (Immédiat → Élevé → Modéré → Routine). Combler ces lacunes pourrait améliorer les résultats ou la qualité des soins.",
+            potentialImpactLabel: "Impact Potentiel :",
+          },
+          guidance: {
+            title: "Comment Aborder ces Problèmes",
+            recommendedNextSteps: "Prochaines Étapes Recommandées :",
+            steps: {
+              reviewTitle: "Revoir avec votre Oncologue :",
+              reviewDescription:
+                "Partagez ce rapport de deuxième avis avec votre équipe de soins. Demandez-leur d'aborder chaque alerte et lacune identifiée.",
+              prioritizeTitle: "Prioriser par Gravité/Urgence :",
+              prioritizeDescription:
+                "Concentrez-vous d'abord sur les problèmes critiques/immédiats, puis travaillez sur les points de haute priorité.",
+              documentTitle: "Documenter les Réponses :",
+              documentDescription:
+                "Prenez des notes sur la façon dont votre oncologue aborde chaque préoccupation. Si les explications ne sont pas claires, demandez des précisions.",
+              considerTitle: "Envisager un Deuxième Avis Médical :",
+              considerDescription:
+                "Si vous avez des inquiétudes sur la manière dont les problèmes sont abordés, vous pouvez consulter un autre oncologue en personne.",
+            },
+          },
+        },
+        candidAssessment: {
+          title: "Évaluation Franche",
+          calloutTitle: "Ce que cette Section Fournit :",
+          calloutDescription:
+            "Il s'agit d'une évaluation directe et honnête de votre situation, comme si vous étiez un membre de la famille de l'oncologue fournissant ce deuxième avis. Elle synthétise toutes les conclusions en des conseils pratiques et simples sur les points forts de votre approche actuelle et les domaines de préoccupation.",
+          quickReference: {
+            title: "Référence Rapide : Où se Concentrer",
+            items: {
+              onlyOne: {
+                title:
+                  "Si vous n'avez le temps de consulter qu'une seule section :",
+                prefix: "Commencez par l'onglet",
+                suffix:
+                  "pour identifier toute alerte ou lacune nécessitant une attention immédiate.",
+              },
+              doctorVisit: {
+                title: "Si vous préparez une visite chez le médecin :",
+                prefix: "Concentrez-vous sur l'onglet",
+                suffix:
+                  ", qui contient les questions prioritaires et une fonction de copie dans le presse-papiers pour une préparation facile.",
+              },
+              treatmentOptions: {
+                title: "Si vous voulez explorer les options de traitement :",
+                prefix: "Consultez l'onglet",
+                suffix:
+                  "pour les alternatives basées sur les preuves, les essais cliniques et les thérapies émergentes pertinentes pour votre cas.",
+              },
+              diagnosisConcerns: {
+                title:
+                  "Si vous avez des inquiétudes concernant le diagnostic :",
+                prefix: "Vérifiez l'onglet",
+                suffix:
+                  "pour l'évaluation de la certitude diagnostique, les diagnostics différentiels et les tests supplémentaires recommandés.",
+              },
+            },
+          },
+          reminders: {
+            title: "Rappels Importants",
+            disclaimerTitle:
+              "Ceci est un deuxième avis, pas un remplacement de votre équipe de soins",
+            disclaimerDescription:
+              "Cette analyse est basée sur la documentation disponible et les guides cliniques standards. Votre oncologue dispose d'un contexte supplémentaire sur votre cas (état de performance, comorbidités, préférences personnelles, facteurs logistiques) qui influence les décisions de traitement. Utilisez ce rapport comme un outil de discussion, pas comme un avis médical définitif.",
+            nextSteps: "Prochaines Étapes :",
+            items: {
+              share:
+                "Partagez ce rapport avec votre oncologue et votre équipe de soins",
+              discuss:
+                "Discutez de toute divergence entre cette évaluation et votre plan actuel",
+              ask: "Demandez à votre médecin d'aborder les préoccupations ou les lacunes spécifiques identifiées",
+              consider:
+                "Si vous restez incertain, envisagez un deuxième avis en personne avec un autre oncologue",
+              remember:
+                "N'oubliez pas : c'est votre droit de comprendre votre traitement et de poser des questions",
+            },
+          },
+        },
       },
       credits: {
         reserveError:

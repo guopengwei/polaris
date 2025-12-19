@@ -1,5 +1,6 @@
 import { SECOND_OPINION_BASELINE_GUIDELINE_ID } from "@workers/second-opinion/types";
 import { getRuntimeEnv } from "@workers/shared/bindings";
+import type { Locale } from "date-fns";
 import { formatDistanceToNowStrict, parseISO } from "date-fns";
 import { AlertCircleIcon, SparklesIcon } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -42,6 +43,7 @@ import {
 } from "~/lib/constants/credits";
 import { isPatientRole } from "~/lib/constants/roles";
 import { useI18n, useTranslations } from "~/lib/i18n/context";
+import { getDateFnsLocale } from "~/lib/i18n/date-fns";
 import {
   fallbackDictionary,
   getMergedDictionary,
@@ -387,6 +389,7 @@ function SecondOpinionHero({
 }) {
   const t = useTranslations().dashboard.secondOpinionPage;
   const { language: uiLanguage } = useI18n();
+  const dateLocale = useMemo(() => getDateFnsLocale(uiLanguage), [uiLanguage]);
   const opinionFetcher = useFetcher<ActionData>();
   const [question, setQuestion] = useState("");
   const [showPurchaseDialog, setShowPurchaseDialog] = useState(false);
@@ -598,6 +601,7 @@ function SecondOpinionHero({
                     formatRelative(
                       latestAnalysisTimestamp,
                       t.section.unknownTime,
+                      dateLocale,
                     ),
                   )
                 : t.section.latestRecordsTitle}
@@ -788,6 +792,7 @@ function SecondOpinionSection({
 }) {
   const t = useTranslations().dashboard.secondOpinionPage;
   const { language: uiLanguage } = useI18n();
+  const dateLocale = useMemo(() => getDateFnsLocale(uiLanguage), [uiLanguage]);
   const latestOpinion = useMemo(
     () => getLatestSecondOpinion(analysis, uiLanguage),
     [analysis, uiLanguage],
@@ -837,6 +842,7 @@ function SecondOpinionSection({
                     formatRelative(
                       latestAnalysisTimestamp,
                       t.section.unknownTime,
+                      dateLocale,
                     ),
                   )
                 : t.section.latestRecordsTitle}
@@ -874,6 +880,8 @@ function SecondOpinionDisplay({
 }) {
   const [activeTab, setActiveTab] = useState("overview");
   const t = useTranslations().dashboard.secondOpinionPage;
+  const { language: uiLanguage } = useI18n();
+  const dateLocale = useMemo(() => getDateFnsLocale(uiLanguage), [uiLanguage]);
 
   if (!opinion.report) {
     return (
@@ -895,7 +903,11 @@ function SecondOpinionDisplay({
         <CardDescription>
           {t.section.generatedTemplate.replace(
             "{time}",
-            formatRelative(opinion.generatedAt, t.section.unknownTime),
+            formatRelative(
+              opinion.generatedAt,
+              t.section.unknownTime,
+              dateLocale,
+            ),
           )}
         </CardDescription>
       </CardHeader>
@@ -1008,6 +1020,7 @@ function formatGuidelineJobStatus(
 function formatRelative(
   date: string | Date | number | null | undefined,
   unknownLabel: string,
+  locale?: Locale,
 ) {
   if (!date) {
     return unknownLabel;
@@ -1019,7 +1032,7 @@ function formatRelative(
         : date instanceof Date
           ? date
           : new Date(date);
-    return formatDistanceToNowStrict(parsed, { addSuffix: true });
+    return formatDistanceToNowStrict(parsed, { addSuffix: true, locale });
   } catch {
     return unknownLabel;
   }

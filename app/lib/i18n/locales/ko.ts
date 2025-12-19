@@ -3461,12 +3461,297 @@ export const ko: TranslationDictionaryOverride = {
         },
       },
       tabs: {
-        overview: "개요",
+        overview: "요약",
         diagnosis: "진단",
         treatment: "치료",
-        critical: "중요",
-        actions: "조치",
-        candid: "솔직한 의견",
+        critical: "주요이슈",
+        actions: "실행",
+        candid: "솔직한평가",
+      },
+      report: {
+        badges: {
+          severity: {
+            critical: "심각",
+            high: "높음",
+            moderate: "보통",
+          },
+          priority: {
+            critical: "최우선",
+            important: "중요",
+            helpful: "도움됨",
+          },
+          urgency: {
+            immediate: "즉시",
+            high: "높음",
+            moderate: "보통",
+            routine: "정기",
+          },
+          confidence: {
+            high: "높은 신뢰도",
+            moderate: "보통 신뢰도",
+            low: "낮은 신뢰도",
+          },
+        },
+        likelihood: {
+          unknown: "알 수 없음",
+        },
+        executiveSummary: {
+          headerTitle: "독립적 세컨드 오피니언",
+          labels: {
+            overallConfidence: "전체 신뢰도:",
+            diagnosticCertainty: "진단 확실성:",
+          },
+          sections: {
+            executiveSummaryTitle: "요약 보고서",
+            keyTakeawaysTitle: "핵심 요약",
+            reportContainsTitle: "보고서 포함 내용",
+            diagnosticReviewTitle: "진단 검토",
+            treatmentOptionsTitle: "치료 옵션",
+            criticalIssuesTitle: "주요 이슈",
+            actionableGuidanceTitle: "실행 가이드",
+          },
+          stats: {
+            diagnosticTemplate:
+              "{diffentials}개의 감별 진단, {tests}개의 권장 검사",
+            treatmentTemplate:
+              "{alternatives}개의 대체 치료법, {trials}개의 임상 시험 매칭",
+            criticalTemplate:
+              "{redFlags}개의 주의 신호 확인, {gaps}개의 치료 공백 발견",
+            actionableTemplate:
+              "{questions}개의 의료진 질문, {actions}개의 환자 실행 지침",
+          },
+          disclaimer: {
+            title: "📋 본 보고서는 독립적 세컨드 오피니언입니다",
+            description:
+              "이 분석은 귀하의 사례에 대해 새롭고 독립적인 임상적 관점을 제공합니다. 이는 귀하가 의료진에게 더 나은 질문을 하고 더 정보에 입각한 결정을 내릴 수 있도록 돕기 위해 설계되었습니다. 치료법을 변경하기 전에 반드시 담당 의사와 본 보고서의 내용을 상담하십시오.",
+          },
+        },
+        diagnosticReview: {
+          assessment: {
+            high: "높은 확실성",
+            moderate: "보통 확실성",
+            needsVerification: "확인 필요",
+            unavailable: "평가 불가",
+          },
+          titles: {
+            certaintyAssessment: "진단 확실성 평가",
+            differentialDiagnoses: "감별 진단",
+            recommendedTests: "권장 추가 검사",
+            summary: "진단 평가 요약",
+          },
+          labels: {
+            assessment: "평가:",
+            confidence: "신뢰 수준:",
+            explanation: "설명:",
+            diagnosticDataQuality: "진단 데이터 품질:",
+          },
+          differentialDiagnoses: {
+            calloutTitle: "감별 진단 이해하기:",
+            calloutDescription:
+              "이는 현재의 증상이나 소견을 설명할 수 있는 다른 잠재적 질환들입니다. 가능성은 가용 데이터를 바탕으로 각 대안이 얼마나 타당한지를 나타냅니다. 우려 사항이 있다면 담당 의사와 상담하십시오.",
+            empty: "확인된 대체 진단 없음",
+            columns: {
+              condition: "질환",
+              clinicalReasoning: "임상적 근거",
+            },
+          },
+          recommendedTests: {
+            calloutTitle: "추가 검사가 중요한 이유:",
+            calloutDescription:
+              "이 검사들은 진단 확실성을 높이거나, 치료법 선택을 돕거나, 다른 진단을 배제하는 데 도움이 될 수 있습니다. 검사는 시급성에 따라 우선순위가 정해집니다. 귀하의 상황에 적합한 검사가 무엇인지 담당 의사와 상의하십시오.",
+            empty: "현재 권장되는 추가 검사 없음",
+            columns: {
+              test: "검사명",
+              whyItHelps: "도움이 되는 이유",
+            },
+          },
+          summary: {
+            goodTitle: "✓ 견고한 진단 토대",
+            goodDescription:
+              "가용 데이터를 바탕으로 진단이 높은 확실성으로 확립된 것으로 보입니다. 중요한 대체 진단이나 추가 검사 공백은 발견되지 않았습니다.",
+          },
+        },
+        treatmentOptions: {
+          titles: {
+            currentApproachAssessment: "현재 치료 접근법 평가",
+            alternativeOptions: "대체 치료 옵션",
+            clinicalTrials: "임상 시험 기회",
+            emergingTherapies: "최신 요법",
+            summary: "치료 평가 요약",
+          },
+          labels: {
+            assessment: "평가:",
+            alignmentWithStandards: "표준 지침 부합 여부:",
+            evidence: "근거:",
+            rationale: "근거 및 이유:",
+            tradeoffs: "장단점 고려:",
+            relevantBiomarkers: "관련 바이오마커:",
+            searchKeywords: "ClinicalTrials.gov 검색 키워드:",
+          },
+          alternativeOptions: {
+            calloutTitle: "대체 치료법 이해하기:",
+            calloutDescription:
+              "이는 귀하의 특정 사례를 바탕으로 고려해 볼 가치가 있는 근거 중심 치료 옵션들입니다. 각각의 근거 수준(지원 데이터의 강도)과 해당되는 경우 NCCN 카테고리가 포함되어 있습니다. 담당 의사와 상담하여 어떤 옵션이 적합한지 파악하십시오.",
+          },
+          clinicalTrials: {
+            calloutTitle: "관련 임상 시험 찾는 법:",
+            calloutBeforeLink: "제공된 키워드를 사용하여",
+            calloutAfterLink:
+              "에서 검색하거나, 귀하의 바이오마커 프로필에 맞는 시험에 대해 담당 의사와 상의하십시오. 임상 시험은 아직 널리 보급되지 않은 최첨단 치료를 받을 수 있는 기회를 제공할 수 있습니다.",
+          },
+          emergingTherapies: {
+            calloutTitle: "최신 요법에 대하여:",
+            calloutDescription:
+              "이는 현재 개발 중이며 귀하의 상태에 희망적인 결과를 보여주는 새로운 치료법들입니다. 아직 표준 치료는 아니지만, 임상 시험이나 인도적 차원의 사용 프로그램을 통해 이용 가능할 수 있습니다. 귀하의 상황과 관련이 있는지 의사와 상의하십시오.",
+          },
+          summary: {
+            goodTitle: "✓ 현재 접근법이 최적으로 보임",
+            goodDescription:
+              "현재의 근거와 귀하의 특정 사례를 바탕으로, 현재의 접근법보다 명확하게 개선된 결과를 낼 수 있는 중요한 대체 치료 옵션이나 임상 시험 기회는 발견되지 않았습니다. 이는 치료 계획이 최선의 사례와 잘 부합함을 시사합니다.",
+          },
+        },
+        actionPlan: {
+          toasts: {
+            copiedTitle: "클립보드에 복사됨",
+            questionCopiedDescription: "질문 복사됨",
+            allCopiedDescription: "모든 질문 복사됨",
+          },
+          clipboard: {
+            headerTitle:
+              "담당 의사를 위한 질문 리스트 (세컨드 오피니언 보고서 발췌)",
+            contextLabel: "배경:",
+            priorityLabels: {
+              critical: "심각",
+              important: "중요",
+              helpful: "도움됨",
+            },
+          },
+          questions: {
+            title: "담당 의사에게 물어볼 질문",
+            calloutTitle: "이 질문들을 활용하는 법:",
+            calloutDescription:
+              "이 질문들은 귀하의 상황에 맞게 작성되었으며 임상적 중요도에 따라 우선순위가 정해져 있습니다. 심각 단계의 질문은 즉시 치료 결정에 영향을 줄 수 있으며, 중요 단계의 질문은 전략을 명확히 하고, 도움됨 단계의 질문은 이해를 높이는 데 도움이 됩니다. 개별 질문이나 전체 리스트를 복사하여 다음 진료 시 활용하십시오.",
+            copyAll: "모든 질문 복사",
+            whyThisMatters: "이 질문이 중요한 이유:",
+            copyQuestion: "질문 복사",
+          },
+          patientActions: {
+            title: "권장 환자 행동 지침",
+            calloutTitle: "행동 지침:",
+            calloutDescription:
+              "이는 치료를 최적화하기 위해 귀하가 취할 수 있는 구체적인 단계들입니다. 지침은 시급성에 따라 우선순위가 정해집니다 (즉시 = 수일 내, 높음 = 1-2주 내, 보통 = 다음 진료 시, 정기 = 장기적). 완료한 지침은 체크 표시를 하십시오.",
+          },
+          prep: {
+            title: "다음 진료 준비하기",
+            tipsTitle: "생산적인 상담을 위한 팁:",
+            items: {
+              shareTitle: "보고서 공유하기:",
+              shareDescription:
+                "진료 전이나 진료 중에 이 세컨드 오피니언 보고서의 사본(또는 디지털 파일)을 담당 의사에게 전달하십시오.",
+              startTitle: "심각한 질문부터 시작하기:",
+              startDescription:
+                "시간이 부족할 경우를 대비해 우선순위가 높은 질문부터 먼저 해결하십시오.",
+              notesTitle: "메모하기:",
+              notesDescription:
+                "나중에 검토할 수 있도록 의사의 답변을 적거나(허가된 경우 녹음) 하십시오.",
+              clarifyTitle: "명확한 설명 요구하기:",
+              clarifyDescription:
+                "답변이 명확하지 않다면 의사에게 더 쉬운 용어로 설명해 달라고 하거나 추가 자료를 요청하십시오.",
+              timeTitle: "결정을 위한 시간 요청하기:",
+              timeDescription:
+                "중요한 치료법 변경에 대해 논의하는 경우, 생각할 시간이나 추가 의견을 구할 시간을 요청해도 괜찮습니다.",
+            },
+          },
+          whyLabel: "이유: ",
+        },
+        criticalIssues: {
+          noIssues: {
+            title: "치료 평가",
+            goodTitle: "✓ 확인된 주요 이슈 없음",
+            goodDescription:
+              "현재의 치료 접근법에서 중요한 주의 신호나 치료 공백이 발견되지 않았습니다. 이는 치료가 가용 정보를 바탕으로 적절하게 관리되고 있음을 시사합니다.",
+          },
+          redFlags: {
+            title: "주의 신호 (Red Flags)",
+            calloutTitle: "주의 신호 이해하기:",
+            calloutDescription:
+              "이는 즉각적인 주의가 필요한 우려되는 패턴이나 이슈들입니다. 주의 신호는 심각도(심각 → 높음 → 보통)에 따라 우선순위가 정해집니다. 이 발견 사항에 대해 가능한 한 빨리 담당 의사와 상의하십시오.",
+          },
+          gaps: {
+            title: "치료 공백",
+            calloutTitle: "치료 공백에 대하여:",
+            calloutDescription:
+              "이는 가용 정보를 바탕으로 볼 때 표준 치료에서 누락되었거나 불완전해 보이는 요소들입니다. 공백은 시급성(즉시 → 높음 → 보통 → 정기)에 따라 우선순위가 정해집니다. 이 공백을 메우면 결과나 치료의 질이 향상될 수 있습니다.",
+            potentialImpactLabel: "잠재적 영향:",
+          },
+          guidance: {
+            title: "이러한 이슈를 해결하는 법",
+            recommendedNextSteps: "권장되는 다음 단계:",
+            steps: {
+              reviewTitle: "담당 의사와 함께 검토하기:",
+              reviewDescription:
+                "이 세컨드 오피니언 보고서를 의료진과 공유하십시오. 확인된 각 주의 신호와 공백을 해결해 달라고 요청하십시오.",
+              prioritizeTitle: "심각도/시급성에 따라 우선순위 정하기:",
+              prioritizeDescription:
+                "심각/즉시 이슈에 먼저 집중한 다음, 우선순위가 높은 항목들을 해결해 나가십시오.",
+              documentTitle: "답변 기록하기:",
+              documentDescription:
+                "담당 의사가 각 우려 사항을 어떻게 해결하는지 기록하십시오. 설명이 명확하지 않다면 명확한 설명을 요청하십시오.",
+              considerTitle: "대면 세컨드 오피니언 고려하기:",
+              considerDescription:
+                "이슈들이 해결되는 방식에 대해 여전히 우려가 있다면, 다른 의사에게 직접 대면 상담을 받는 것을 고려해 볼 수 있습니다.",
+            },
+          },
+        },
+        candidAssessment: {
+          title: "솔직한 평가",
+          calloutTitle: "이 섹션에서 제공하는 것:",
+          calloutDescription:
+            "이 섹션은 이 세컨드 오피니언을 제공하는 의사의 가족인 것처럼 귀하의 상황을 직접적이고 정직하게 평가한 내용입니다. 모든 발견 사항을 현재 접근법의 장점과 우려되는 부분에 대한 실질적이고 직설적인 가이드로 종합합니다.",
+          quickReference: {
+            title: "빠른 참조: 집중할 부분",
+            items: {
+              onlyOne: {
+                title: "한 섹션만 볼 시간이 있다면:",
+                prefix: "즉각적인 주의가 필요한 주의 신호나 공백을 확인하려면",
+                suffix: "탭부터 시작하십시오.",
+              },
+              doctorVisit: {
+                title: "의료진 진료를 준비 중이라면:",
+                prefix: "우선순위 질문과 간편한 복사 기능이 있는",
+                suffix: "탭에 집중하십시오.",
+              },
+              treatmentOptions: {
+                title: "치료 옵션을 탐색하고 싶다면:",
+                prefix:
+                  "귀하의 사례와 관련된 근거 중심 대체 요법, 임상 시험 등이 있는",
+                suffix: "탭을 검토하십시오.",
+              },
+              diagnosisConcerns: {
+                title: "진단에 대해 우려가 있다면:",
+                prefix: "진단 확실성 평가, 감별 진단, 권장 추가 검사가 있는",
+                suffix: "탭을 확인하십시오.",
+              },
+            },
+          },
+          reminders: {
+            title: "중요 리마인더",
+            disclaimerTitle:
+              "본 보고서는 의료진을 대신하는 것이 아닌 세컨드 오피니언입니다",
+            disclaimerDescription:
+              "이 분석은 가용 문서와 표준 임상 지침을 바탕으로 합니다. 담당 의사는 치료 결정에 영향을 주는 귀하의 사례에 대한 추가적인 배경 정보(활동 상태, 동반 질환, 개인적 선호도 등)를 가지고 있습니다. 이 보고서를 확정적인 의학적 조언이 아닌 상담을 위한 도구로 활용하십시오.",
+            nextSteps: "다음 단계:",
+            items: {
+              share: "이 보고서를 담당 의사 및 의료진과 공유하기",
+              discuss: "이 평가와 현재 계획 사이의 차이점에 대해 논의하기",
+              ask: "확인된 특정 우려 사항이나 공백을 해결해 달라고 의사에게 요청하기",
+              consider:
+                "여전히 불확실하다면 다른 전문의에게 대면 세컨드 오피니언을 받는 것을 고려하기",
+              remember:
+                "기억하십시오: 귀하의 치료법을 이해하고 질문하는 것은 귀하의 권리입니다",
+            },
+          },
+        },
       },
       credits: {
         reserveError:

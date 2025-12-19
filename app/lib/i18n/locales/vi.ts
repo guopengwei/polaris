@@ -3526,6 +3526,296 @@ export const vi: TranslationDictionaryOverride = {
         actions: "Hành động",
         candid: "Thẳng thắn",
       },
+      report: {
+        badges: {
+          severity: {
+            critical: "Nguy cấp",
+            high: "Cao",
+            moderate: "Trung bình",
+          },
+          priority: {
+            critical: "Cực kỳ quan trọng",
+            important: "Quan trọng",
+            helpful: "Hữu ích",
+          },
+          urgency: {
+            immediate: "Ngay lập tức",
+            high: "Cao",
+            moderate: "Trung bình",
+            routine: "Thông thường",
+          },
+          confidence: {
+            high: "Độ tin cậy cao",
+            moderate: "Độ tin cậy trung bình",
+            low: "Độ tin cậy thấp",
+          },
+        },
+        likelihood: {
+          unknown: "Không xác định",
+        },
+        executiveSummary: {
+          headerTitle: "Ý kiến Y tế Độc lập Thứ hai",
+          labels: {
+            overallConfidence: "Độ tin cậy tổng thể:",
+            diagnosticCertainty: "Mức độ chắc chắn của chẩn đoán:",
+          },
+          sections: {
+            executiveSummaryTitle: "Tóm tắt Dự án",
+            keyTakeawaysTitle: "Những điểm chính",
+            reportContainsTitle: "Nội dung Báo cáo này",
+            diagnosticReviewTitle: "Đánh giá Chẩn đoán",
+            treatmentOptionsTitle: "Lựa chọn Điều trị",
+            criticalIssuesTitle: "Các Vấn đề Quan trọng",
+            actionableGuidanceTitle: "Hướng dẫn Hành động",
+          },
+          stats: {
+            diagnosticTemplate:
+              "{differentials} chẩn đoán phân biệt, {tests} xét nghiệm được khuyến nghị",
+            treatmentTemplate:
+              "{alternatives} phương pháp điều trị thay thế, {trials} thử nghiệm lâm sàng phù hợp",
+            criticalTemplate:
+              "{redFlags} dấu hiệu cảnh báo, {gaps} lỗ hổng trong chăm sóc",
+            actionableTemplate:
+              "{questions} câu hỏi cho bác sĩ, {actions} hành động của bệnh nhân",
+          },
+          disclaimer: {
+            title: "📋 Đây là Ý kiến Y tế Độc lập Thứ hai",
+            description:
+              "Phân tích này cung cấp một góc nhìn lâm sàng mới mẻ, độc lập về trường hợp của bạn. Nó được thiết kế để giúp bạn đặt những câu hỏi tốt hơn và đưa ra quyết định sáng suốt hơn cùng với đội ngũ y bác sĩ ung bướu của mình. Luôn thảo luận nội dung báo cáo này với bác sĩ trước khi thực hiện các thay đổi trong điều trị.",
+          },
+        },
+        diagnosticReview: {
+          assessment: {
+            high: "Độ chắc chắn cao",
+            moderate: "Độ chắc chắn trung bình",
+            needsVerification: "Cần xác minh",
+            unavailable: "Không có đánh giá",
+          },
+          titles: {
+            certaintyAssessment: "Đánh giá Mức độ chắc chắn của Chẩn đoán",
+            differentialDiagnoses: "Chẩn đoán Phân biệt",
+            recommendedTests: "Xét nghiệm Bổ sung được Khuyến nghị",
+            summary: "Tóm tắt Đánh giá Chẩn đoán",
+          },
+          labels: {
+            assessment: "Đánh giá:",
+            confidence: "Mức độ tin cậy:",
+            explanation: "Giải thích:",
+            diagnosticDataQuality: "Chất lượng dữ liệu chẩn đoán:",
+          },
+          differentialDiagnoses: {
+            calloutTitle: "Hiểu về Chẩn đoán Phân biệt:",
+            calloutDescription:
+              "Đây là các tình trạng bệnh lý thay thế có khả năng giải thích cho các triệu chứng hoặc phát hiện của bạn. Khả năng xảy ra cho biết xác suất của từng phương án dựa trên dữ liệu hiện có. Hãy thảo luận những điều này với bác sĩ ung bướu nếu bạn có lo ngại.",
+            empty: "Không xác định được chẩn đoán thay thế nào",
+            columns: {
+              condition: "Tình trạng",
+              clinicalReasoning: "Lý luận lâm sàng",
+            },
+          },
+          recommendedTests: {
+            calloutTitle: "Tại sao các xét nghiệm bổ sung lại quan trọng:",
+            calloutDescription:
+              "Các xét nghiệm này có thể cung cấp thêm độ chắc chắn cho chẩn đoán, hướng dẫn lựa chọn điều trị hoặc loại trừ các chẩn đoán thay thế. Các xét nghiệm được ưu tiên theo mức độ khẩn cấp. Hãy thảo luận với bác sĩ ung bướu xem xét nghiệm nào phù hợp với tình trạng của bạn.",
+            empty: "Hiện chưa có xét nghiệm bổ sung nào được khuyến nghị",
+            columns: {
+              test: "Xét nghiệm",
+              whyItHelps: "Lợi ích",
+            },
+          },
+          summary: {
+            goodTitle: "✓ Cơ sở Chẩn đoán Vững chắc",
+            goodDescription:
+              "Chẩn đoán có vẻ đã được thiết lập rõ ràng với độ chắc chắn cao dựa trên dữ liệu hiện có. Không có chẩn đoán thay thế đáng kể hoặc lỗ hổng xét nghiệm bổ sung nào được xác định.",
+          },
+        },
+        treatmentOptions: {
+          titles: {
+            currentApproachAssessment: "Đánh giá Phương pháp Điều trị Hiện tại",
+            alternativeOptions: "Các Lựa chọn Điều trị Thay thế",
+            clinicalTrials: "Cơ hội Thử nghiệm Lâm sàng",
+            emergingTherapies: "Các Liệu pháp Mới nổi",
+            summary: "Tóm tắt Đánh giá Điều trị",
+          },
+          labels: {
+            assessment: "Đánh giá:",
+            alignmentWithStandards: "Mức độ phù hợp với tiêu chuẩn:",
+            evidence: "Bằng chứng:",
+            rationale: "Cơ sở lý luận:",
+            tradeoffs: "Sự đánh đổi (Tradeoffs):",
+            relevantBiomarkers: "Dấu ấn sinh học liên quan:",
+            searchKeywords: "Từ khóa tìm kiếm trên ClinicalTrials.gov:",
+          },
+          alternativeOptions: {
+            calloutTitle: "Hiểu về các lựa chọn thay thế trong điều trị:",
+            calloutDescription:
+              "Đây là các lựa chọn điều trị dựa trên bằng chứng đáng cân nhắc dựa trên trường hợp cụ thể của bạn. Mỗi lựa chọn bao gồm mức độ bằng chứng (độ mạnh của dữ liệu hỗ trợ) và phân loại NCCN nếu có. Hãy thảo luận về những lựa chọn này với bác sĩ ung bướu để hiểu phương án nào có thể phù hợp với bạn.",
+          },
+          clinicalTrials: {
+            calloutTitle: "Cách tìm các thử nghiệm lâm sàng phù hợp:",
+            calloutBeforeLink:
+              "Sử dụng các từ khóa được cung cấp để tìm kiếm trên",
+            calloutAfterLink:
+              "hoặc thảo luận với bác sĩ về các thử nghiệm phù hợp với hồ sơ dấu ấn sinh học của bạn. Các thử nghiệm lâm sàng có thể giúp bạn tiếp cận với các phương pháp điều trị tiên tiến chưa được phổ biến rộng rãi.",
+          },
+          emergingTherapies: {
+            calloutTitle: "Về các liệu pháp mới nổi:",
+            calloutDescription:
+              "Đây là các phương pháp điều trị mới hiện đang được phát triển và cho thấy triển vọng đối với tình trạng của bạn. Mặc dù chưa phải là tiêu chuẩn chăm sóc, chúng có thể được cung cấp thông qua các thử nghiệm lâm sàng hoặc chương trình sử dụng thuốc nhân đạo. Hãy thảo luận với bác sĩ xem những liệu pháp này có liên quan đến trường hợp của bạn không.",
+          },
+          summary: {
+            goodTitle: "✓ Phương pháp Hiện tại có vẻ Tối ưu",
+            goodDescription:
+              "Dựa trên các bằng chứng hiện tại và trường hợp cụ thể của bạn, không có lựa chọn điều trị thay thế đáng kể hoặc cơ hội thử nghiệm lâm sàng nào được xác định có thể cải thiện rõ rệt phương pháp hiện tại. Điều này cho thấy kế hoạch điều trị đang phù hợp tốt với các thực hành tốt nhất.",
+          },
+        },
+        actionPlan: {
+          toasts: {
+            copiedTitle: "Đã sao chép vào bộ nhớ tạm",
+            questionCopiedDescription: "Đã sao chép câu hỏi",
+            allCopiedDescription: "Đã sao chép tất cả câu hỏi",
+          },
+          clipboard: {
+            headerTitle: "Câu hỏi dành cho Bác sĩ (từ Báo cáo Ý kiến Thứ hai)",
+            contextLabel: "Bối cảnh:",
+            priorityLabels: {
+              critical: "NGUY CẤP",
+              important: "QUAN TRỌNG",
+              helpful: "HỮU ÍCH",
+            },
+          },
+          questions: {
+            title: "Câu hỏi dành cho Bác sĩ của bạn",
+            calloutTitle: "Cách sử dụng các câu hỏi này:",
+            calloutDescription:
+              "Các câu hỏi này được điều chỉnh cho phù hợp với tình trạng cụ thể của bạn và được ưu tiên theo tầm quan trọng lâm sàng. Các câu hỏi nguy cấp có thể ảnh hưởng đến các quyết định điều trị ngay lập tức, trong khi các câu hỏi quan trọng giúp làm rõ chiến lược và các câu hỏi hữu ích giúp tăng cường hiểu biết. Hãy sao chép từng câu hỏi hoặc toàn bộ danh sách để mang theo trong lần khám tới.",
+            copyAll: "Sao chép Tất cả Câu hỏi",
+            whyThisMatters: "Tại sao điều này lại quan trọng:",
+            copyQuestion: "Sao chép Câu hỏi",
+          },
+          patientActions: {
+            title: "Hành động Khuyến nghị cho Bệnh nhân",
+            calloutTitle: "Thực hiện Hành động:",
+            calloutDescription:
+              "Đây là các bước cụ thể bạn có thể thực hiện để tối ưu hóa việc chăm sóc của mình. Các hành động được ưu tiên theo mức độ khẩn cấp (Ngay lập tức = trong vòng vài ngày, Cao = trong vòng 1-2 tuần, Trung bình = lần khám tới, Thông thường = dài hạn). Hãy đánh dấu vào các hành động khi bạn hoàn thành chúng.",
+          },
+          prep: {
+            title: "Chuẩn bị cho Lần khám tới",
+            tipsTitle: "Mẹo để có một cuộc thảo luận hiệu quả:",
+            items: {
+              shareTitle: "Chia sẻ báo cáo này:",
+              shareDescription:
+                "Mang theo một bản sao của ý kiến thứ hai này (hoặc chia sẻ bản điện tử) cho bác sĩ ung bướu trước hoặc trong khi khám.",
+              startTitle: "Bắt đầu với các câu hỏi nguy cấp:",
+              startDescription:
+                "Giải quyết các câu hỏi ưu tiên cao trước đề phòng trường hợp không đủ thời gian.",
+              notesTitle: "Ghi chú:",
+              notesDescription:
+                "Ghi lại (hoặc ghi âm nếu được phép) các câu trả lời của bác sĩ để xem lại sau.",
+              clarifyTitle: "Yêu cầu làm rõ:",
+              clarifyDescription:
+                "Nếu câu trả lời không rõ ràng, hãy yêu cầu bác sĩ giải thích bằng các thuật ngữ đơn giản hơn hoặc cung cấp thêm tài liệu.",
+              timeTitle: "Yêu cầu thời gian để quyết định:",
+              timeDescription:
+                "Nếu có những thay đổi lớn trong điều trị được thảo luận, bạn có thể yêu cầu thêm thời gian để suy nghĩ hoặc tham khảo thêm ý kiến khác.",
+            },
+          },
+          whyLabel: "Lý do: ",
+        },
+        criticalIssues: {
+          noIssues: {
+            title: "Đánh giá Chăm sóc",
+            goodTitle: "✓ Không xác định được Vấn đề Quan trọng nào",
+            goodDescription:
+              "Không có dấu hiệu cảnh báo đáng kể hoặc lỗ hổng quan trọng nào được xác định trong phương pháp chăm sóc hiện tại. Điều này cho thấy việc chăm sóc đang được quản lý phù hợp dựa trên các thông tin hiện có.",
+          },
+          redFlags: {
+            title: "Dấu hiệu Cảnh báo (Red Flags)",
+            calloutTitle: "Hiểu về các Dấu hiệu Cảnh báo:",
+            calloutDescription:
+              "Đây là các mô hình hoặc vấn đề đáng lo ngại cần được chú ý ngay lập tức. Các dấu hiệu cảnh báo được ưu tiên theo mức độ nghiêm trọng (Nguy cấp → Cao → Trung bình). Hãy thảo luận những phát hiện này với bác sĩ ung bướu càng sớm càng tốt.",
+          },
+          gaps: {
+            title: "Lỗ hổng trong Chăm sóc",
+            calloutTitle: "Về các Lỗ hổng trong Chăm sóc:",
+            calloutDescription:
+              "Đây là các yếu tố chăm sóc tiêu chuẩn dường như bị thiếu hoặc không đầy đủ dựa trên thông tin hiện có. Các lỗ hổng được ưu tiên theo mức độ khẩn cấp (Ngay lập tức → Cao → Trung bình → Thông thường). Giải quyết các lỗ hổng này có thể cải thiện kết quả hoặc chất lượng chăm sóc.",
+            potentialImpactLabel: "Tác động Tiềm tàng:",
+          },
+          guidance: {
+            title: "Cách giải quyết các vấn đề này",
+            recommendedNextSteps: "Các bước Tiếp theo Khuyến nghị:",
+            steps: {
+              reviewTitle: "Đánh giá cùng Bác sĩ của bạn:",
+              reviewDescription:
+                "Chia sẻ báo cáo ý kiến thứ hai này với đội ngũ chăm sóc của bạn. Yêu cầu họ giải quyết từng dấu hiệu cảnh báo và lỗ hổng đã được xác định.",
+              prioritizeTitle: "Ưu tiên theo Mức độ nghiêm trọng/Khẩn cấp:",
+              prioritizeDescription:
+                "Tập trung trước tiên vào các vấn đề nguy cấp/tức thời, sau đó giải quyết các mục ưu tiên cao.",
+              documentTitle: "Ghi chép các Câu trả lời:",
+              documentDescription:
+                "Ghi lại cách bác sĩ ung bướu giải quyết từng mối lo ngại. Nếu các giải thích không rõ ràng, hãy yêu cầu làm rõ.",
+              considerTitle: "Cân nhắc một Ý kiến Y tế Thứ hai Trực tiếp:",
+              considerDescription:
+                "Nếu bạn vẫn lo lắng về cách các vấn đề đang được giải quyết, bạn có thể muốn tham khảo ý kiến trực tiếp của một bác sĩ ung bướu khác.",
+            },
+          },
+        },
+        candidAssessment: {
+          title: "Đánh giá Thẳng thắn",
+          calloutTitle: "Phần này Cung cấp những gì:",
+          calloutDescription:
+            "Đây là một đánh giá trực tiếp, trung thực về tình trạng của bạn giống như thể bạn là người thân của bác sĩ ung bướu cung cấp ý kiến thứ hai này. Nó tổng hợp tất cả các phát hiện thành những hướng dẫn thực tế, đơn giản về thế mạnh trong phương pháp hiện tại của bạn và các lĩnh vực cần lo ngại.",
+          quickReference: {
+            title: "Tham khảo Nhanh: Những điểm cần tập trung",
+            items: {
+              onlyOne: {
+                title: "Nếu bạn chỉ có thời gian để xem một phần:",
+                prefix: "Bắt đầu với thẻ",
+                suffix:
+                  "để xác định bất kỳ dấu hiệu cảnh báo hoặc lỗ hổng nào cần chú ý ngay lập tức.",
+              },
+              doctorVisit: {
+                title: "Nếu bạn đang chuẩn bị cho một lần khám bệnh:",
+                prefix: "Tập trung vào thẻ",
+                suffix:
+                  ", nơi chứa các câu hỏi được ưu tiên và tính năng sao chép vào bộ nhớ tạm để chuẩn bị dễ dàng.",
+              },
+              treatmentOptions: {
+                title: "Nếu bạn muốn khám phá các lựa chọn điều trị:",
+                prefix: "Xem xét thẻ",
+                suffix:
+                  "để biết các phương pháp thay thế dựa trên bằng chứng, thử nghiệm lâm sàng và các liệu pháp mới nổi liên quan đến trường hợp của bạn.",
+              },
+              diagnosisConcerns: {
+                title: "Nếu bạn có lo ngại về chẩn đoán:",
+                prefix: "Kiểm tra thẻ",
+                suffix:
+                  "để đánh giá mức độ chắc chắn của chẩn đoán, các chẩn đoán phân biệt và các xét nghiệm bổ sung được khuyến nghị.",
+              },
+            },
+          },
+          reminders: {
+            title: "Nhắc nhở Quan trọng",
+            disclaimerTitle:
+              "Đây là ý kiến thứ hai, không thay thế cho đội ngũ chăm sóc của bạn",
+            disclaimerDescription:
+              "Phân tích này dựa trên các tài liệu hiện có và các hướng dẫn lâm sàng tiêu chuẩn. Bác sĩ ung bướu của bạn có thêm bối cảnh về trường hợp của bạn (trạng thái hoạt động, bệnh kèm theo, sở thích cá nhân, các yếu tố hậu cần) ảnh hưởng đến các quyết định điều trị. Hãy sử dụng báo cáo này như một công cụ để thảo luận, không phải là lời khuyên y tế dứt khoát.",
+            nextSteps: "Các bước Tiếp theo:",
+            items: {
+              share:
+                "Chia sẻ báo cáo này với bác sĩ ung bướu và đội ngũ chăm sóc của bạn",
+              discuss:
+                "Thảo luận về bất kỳ sự khác biệt nào giữa đánh giá này và kế hoạch hiện tại của bạn",
+              ask: "Yêu cầu bác sĩ giải quyết các lo ngại hoặc lỗ hổng cụ thể đã được xác định",
+              consider:
+                "Nếu bạn vẫn không chắc chắn, hãy cân nhắc một ý kiến thứ hai trực tiếp với một bác sĩ ung bướu khác",
+              remember:
+                "Hãy nhớ rằng: Bạn có quyền hiểu về phương pháp điều trị của mình và đặt câu hỏi",
+            },
+          },
+        },
+      },
       credits: {
         reserveError:
           "Vui lòng nạp thêm tín dụng để tiếp tục. Chúng tôi không thể giữ chỗ tín dụng cho yêu cầu này.",
