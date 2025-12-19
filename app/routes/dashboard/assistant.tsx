@@ -175,7 +175,11 @@ export async function loader({
     summary: snapshot?.summary ?? null,
   };
 
-  const suggestions = generatePromptSuggestions(assistantContext, "patient");
+  const suggestions = generatePromptSuggestions(
+    assistantContext,
+    "patient",
+    language,
+  );
   const snapshotSignals = extractAssistantSnapshotSignals(
     assistantContext.summary,
   );

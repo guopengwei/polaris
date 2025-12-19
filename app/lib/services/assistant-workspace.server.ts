@@ -340,8 +340,12 @@ export async function verifyCaregiverAccess(
 export function generatePromptSuggestions(
   context: AssistantWorkspaceContext,
   userRole?: UserRole,
+  language: LanguageCode = "en",
 ): AssistantPromptSuggestion[] {
-  const baseSuggestions = getRoleAwarePromptSuggestions(userRole ?? "patient");
+  const baseSuggestions = getRoleAwarePromptSuggestions(
+    userRole ?? "patient",
+    language,
+  );
   const suggestions: AssistantPromptSuggestion[] = [...baseSuggestions];
   const signals = extractAssistantSnapshotSignals(context.summary);
   const [flaggedPrimary] = signals.flaggedBiomarkers;
