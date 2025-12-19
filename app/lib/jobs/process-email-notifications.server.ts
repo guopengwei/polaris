@@ -3,6 +3,9 @@ import { and, eq, isNull, or } from "drizzle-orm";
 
 import { db } from "~/lib/database/db.server";
 import { emailNotifications } from "~/lib/database/schema";
+import { DEFAULT_LANGUAGE, isLanguageCode } from "~/lib/i18n/config";
+import { getMergedDictionary } from "~/lib/i18n/dictionaries";
+import type { LanguageCode } from "~/lib/i18n/types";
 import { sendEmail } from "~/lib/services/email-sender.server";
 import { reportError } from "~/lib/utils/error-reporting.server";
 
@@ -31,6 +34,150 @@ function renderTemplate(
   result = result.replace(/{{#each.*?}}[\s\S]*?{{\/each}}/g, "");
 
   return result;
+}
+
+type TaskReminderCopy = {
+  subject: string;
+  heading: string;
+  intro: string;
+  introWithCreator?: string;
+  closing: string;
+};
+
+type TaskReminderCopyBundle = {
+  created: TaskReminderCopy;
+  dueSoon: TaskReminderCopy;
+  dueUrgent: TaskReminderCopy;
+  common: {
+    greeting: string;
+    labels: {
+      task: string;
+      due: string;
+      priority: string;
+      category: string;
+      notes: string;
+      createdBy: string;
+    };
+    cta: string;
+    signature: string;
+  };
+};
+
+type TaskReminderTemplateId =
+  | "todo_created"
+  | "todo_due_soon"
+  | "todo_due_urgent";
+
+const taskReminderTemplateIds = new Set<TaskReminderTemplateId>([
+  "todo_created",
+  "todo_due_soon",
+  "todo_due_urgent",
+]);
+
+function getTaskReminderCopy(language: LanguageCode): TaskReminderCopyBundle {
+  return getMergedDictionary(language).emails.taskReminder;
+}
+
+function renderTaskReminderTemplates(
+  templateId: TaskReminderTemplateId,
+  language: LanguageCode,
+  data: Record<string, unknown>,
+) {
+  const copy = getTaskReminderCopy(language);
+  const strings =
+    templateId === "todo_created"
+      ? copy.created
+      : templateId === "todo_due_soon"
+        ? copy.dueSoon
+        : copy.dueUrgent;
+  const replacePlaceholders = (value: string) =>
+    value
+      .replace("{title}", String(data.title ?? ""))
+      .replace("{name}", String(data.firstName ?? ""));
+  const subject = replacePlaceholders(strings.subject);
+  const greeting = copy.common.greeting.replace(
+    "{name}",
+    String(data.firstName ?? ""),
+  );
+  const intro =
+    templateId === "todo_created" &&
+    strings.introWithCreator &&
+    data.createdByName
+      ? strings.introWithCreator.replace(
+          "{creator}",
+          String(data.createdByName ?? ""),
+        )
+      : strings.intro;
+
+  const detailRow = (label: string, value?: unknown) => {
+    if (!value) return "";
+    return `<p><strong>${label}:</strong> ${value}</p>`;
+  };
+
+  const accent =
+    templateId === "todo_due_urgent"
+      ? "#dc2626"
+      : templateId === "todo_due_soon"
+        ? "#f59e0b"
+        : "#0891b2";
+  const panelBg =
+    templateId === "todo_due_urgent"
+      ? "#fef2f2"
+      : templateId === "todo_due_soon"
+        ? "#fffbeb"
+        : "#ecfeff";
+
+  const htmlBody = `
+    <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
+      <h2 style="color: ${accent};">${strings.heading}</h2>
+      <p>${greeting}</p>
+      <p>${intro}</p>
+      <div style="background: ${panelBg}; padding: 20px; border-radius: 8px; margin: 20px 0; border-left: 4px solid ${accent};">
+        <h3>${data.title ?? ""}</h3>
+        ${detailRow(copy.common.labels.due, data.dueDate)}
+        ${detailRow(copy.common.labels.priority, data.priority)}
+        ${detailRow(copy.common.labels.category, data.category)}
+        ${detailRow(copy.common.labels.notes, data.notes)}
+        ${
+          templateId === "todo_created" && data.createdByName
+            ? detailRow(copy.common.labels.createdBy, data.createdByName)
+            : ""
+        }
+      </div>
+      <p>${strings.closing}</p>
+      <p><a href="${data.todosUrl ?? "#"}" style="background: ${accent}; color: white; padding: 12px 24px; text-decoration: none; border-radius: 6px;">${
+        copy.common.cta
+      }</a></p>
+      <p>${copy.common.signature.replace(/\n/g, "<br>")}</p>
+    </div>
+  `;
+
+  const textLines = [
+    `${copy.common.labels.task}: ${data.title ?? ""}`,
+    data.dueDate ? `${copy.common.labels.due}: ${data.dueDate}` : "",
+    data.priority ? `${copy.common.labels.priority}: ${data.priority}` : "",
+    data.category ? `${copy.common.labels.category}: ${data.category}` : "",
+    data.notes ? `${copy.common.labels.notes}: ${data.notes}` : "",
+    templateId === "todo_created" && data.createdByName
+      ? `${copy.common.labels.createdBy}: ${data.createdByName}`
+      : "",
+  ].filter(Boolean);
+
+  const textBody = `
+${greeting}
+
+${intro}
+
+${textLines.join("\n")}
+
+${strings.closing}
+
+${copy.common.cta}: ${data.todosUrl ?? ""}
+
+${copy.common.signature}
+  `.trim();
+
+  return { subject, htmlBody, textBody };
 }
 
 // Email template definitions
@@ -207,8 +354,24 @@ export async function processEmailNotifications(_env?: Env) {
         ? (JSON.parse(notification.data) as Record<string, unknown>)
         : {};
 
-      // Get template
-      const template = emailTemplates[notification.template];
+      const language: LanguageCode = isLanguageCode(data.language)
+        ? data.language
+        : DEFAULT_LANGUAGE;
+
+      // Get template (task reminders are localized; others use default definitions)
+      const template =
+        taskReminderTemplateIds.has(
+          notification.template as TaskReminderTemplateId,
+        ) &&
+        (notification.template === "todo_due_soon" ||
+          notification.template === "todo_due_urgent")
+          ? renderTaskReminderTemplates(
+              notification.template as TaskReminderTemplateId,
+              language,
+              data,
+            )
+          : emailTemplates[notification.template];
+
       if (!template) {
         console.error(`Unknown email template: ${notification.template}`);
         await db

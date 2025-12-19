@@ -3,9 +3,11 @@ import { data } from "react-router";
 import { db } from "~/lib/database/db.server";
 import { emailNotifications, todo, user } from "~/lib/database/schema";
 import { env as appEnv } from "~/lib/env.server";
+import { DEFAULT_LANGUAGE } from "~/lib/i18n/config";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries";
 import { resolveRequestLanguage } from "~/lib/i18n/server";
 import { assertPatientAccess } from "~/lib/services/patient-access.server";
+import { getPatientLanguage } from "~/lib/services/patient-language.server";
 import { todoSchema } from "~/lib/validations/todo";
 import { requireUser } from "~/middlewares/auth-guard";
 import type { Route } from "./+types/patients.$patientId.todos";
@@ -159,6 +161,7 @@ async function handleCreate(
   }
 
   const { title, dueDate, priority, category, notes } = validation.data;
+  const dueDateValue = dueDate ? new Date(dueDate) : null;
 
   const now = new Date();
   const todoId = crypto.randomUUID();
@@ -170,7 +173,7 @@ async function handleCreate(
     userId: patientId, // For compatibility, keeping userId as patientId
     patientId,
     createdBy: userId,
-    dueDate: dueDate ? new Date(dueDate) : null,
+    dueDate: dueDateValue,
     priority: priority || "normal",
     category: category || "other",
     notes: notes || null,
@@ -204,14 +207,16 @@ async function handleCreate(
       urgent: "#dc2626",
     };
 
+    const language = (await getPatientLanguage(patientId)) ?? DEFAULT_LANGUAGE;
     const emailData = {
+      language,
       firstName: patient[0].name || "there",
       title,
-      dueDate: dueDate
-        ? new Date(dueDate).toLocaleString("en-US", {
+      dueDate: dueDateValue
+        ? new Intl.DateTimeFormat(language, {
             dateStyle: "full",
             timeStyle: "short",
-          })
+          }).format(dueDateValue)
         : undefined,
       priority: priority || "normal",
       priorityColor:

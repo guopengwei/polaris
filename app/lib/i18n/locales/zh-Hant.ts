@@ -382,6 +382,129 @@ export const zh_Hant: TranslationDictionaryOverride = {
   legal: {
     documents: legalDocuments["zh-Hant"],
   },
+  emails: {
+    footerCopyright: "© 2024 Polaris Health。版權所有。",
+    verification: {
+      subject: "驗證您的 Polaris Health 帳戶",
+      heroTitle: "歡迎來到 Polaris Health",
+      heroSubtitle: "您的健康之旅從這裡開始",
+      heading: "驗證您的電子郵件地址",
+      greeting: "您好，{name}",
+      intro:
+        "感謝註冊 Polaris Health！請點擊下方按鈕驗證電子郵件，完成註冊並開始管理您的健康資訊。",
+      action: "驗證電子郵件",
+      copyInstruction: "或者將以下連結複製到瀏覽器：",
+      expiryLabel: "重要提示：",
+      expiryDetail: "為了您的安全，此驗證連結將在 24 小時後失效。",
+      ignore: "如果這不是您本人操作，請忽略此郵件。",
+    },
+    passwordReset: {
+      subject: "重置您的 Polaris Health 密碼",
+      heroTitle: "重置密碼",
+      heroSubtitle: "保護您的帳戶安全",
+      heading: "重置您的密碼",
+      greeting: "您好，{name}",
+      intro:
+        "我們收到了重置 Polaris Health 帳戶密碼的請求。如果是您本人操作，請點擊下方按鈕設置新密碼。",
+      action: "重置密碼",
+      copyInstruction: "或者將以下連結複製到瀏覽器：",
+      expiryLabel: "安全提醒：",
+      expiryDetail: "為了保護安全，該連結將在 1 小時後失效。",
+      ignore: "如果不是您本人請求，請忽略此郵件，您的帳戶仍然安全。",
+      supportNote: "如果需要更多幫助，請聯繫支援團隊。",
+    },
+    taskReminder: {
+      common: {
+        greeting: "您好，{name}",
+        labels: {
+          task: "任務",
+          due: "截止時間",
+          priority: "優先級",
+          category: "類別",
+          notes: "備註",
+          createdBy: "創建人",
+        },
+        cta: "查看任務",
+        signature: "此致，\nPolaris Health 團隊",
+      },
+      created: {
+        subject: "新任務：{title}",
+        heading: "已添加新任務",
+        intro: "已添加一個新任務：",
+        introWithCreator: "由 {creator} 添加了一個新任務：",
+        closing: "您可以隨時查看和管理此任務。",
+      },
+      dueSoon: {
+        subject: "提醒：{title} 將在 24 小時後到期",
+        heading: "任務即將到期",
+        intro: "以下任務將在 24 小時後到期，請及時處理：",
+        closing: "別忘了在截止時間前完成任務！",
+      },
+      dueUrgent: {
+        subject: "緊急：{title} 將在 1 小時後到期",
+        heading: "緊急任務提醒",
+        intro: "該任務將在 1 小時後到期：",
+        closing: "請盡快完成此任務！",
+      },
+    },
+    templates: {
+      message_received: {
+        subject: "來自 {{senderName}} 的新訊息",
+        html: '<div><p>您好，{{firstName}}，</p><p>您收到來自 {{senderName}} 的新訊息。</p><p><strong>發送時間：</strong> {{sentTime}}</p><p>{{message}}</p><p><a href="{{messageUrl}}">查看訊息</a></p><p>致敬，<br/>Polaris Health 團隊</p></div>',
+        text: "您好，{{firstName}}，\n您收到來自 {{senderName}} 的新訊息（發送時間：{{sentTime}}）：\n{{message}}\n查看：{{messageUrl}}\n\n致敬，\nPolaris Health 團隊",
+      },
+      caregiver_invitation_sent: {
+        subject: "{{patientName}} 邀請您加入他們的支援團隊",
+        html: '<div><p>您好，{{caregiverName}}，</p><p>{{patientName}} 邀請您加入 Polaris Health 的支援團隊。</p><p>角色：{{relationship}}</p><p>邀請截止：{{expirationDate}}</p><p><a href="{{acceptInvitationUrl}}">接受邀請</a></p><p>致敬，<br/>Polaris Health 團隊</p></div>',
+        text: "您好，{{caregiverName}}，\n{{patientName}} 邀請您加入他們的支援團隊。\n角色：{{relationship}}\n邀請截止：{{expirationDate}}\n接受邀請：{{acceptInvitationUrl}}\n\n致敬，\nPolaris Health 團隊",
+      },
+      caregiver_invitation_accepted: {
+        subject: "{{caregiverName}} 已接受您的邀請",
+        html: '<div><p>您好，{{patientName}}，</p><p>{{caregiverName}} 已接受您的邀請。</p><p>電子郵件：{{caregiverEmail}}</p><p>關係：{{relationship}}</p><p><a href="{{caregiversUrl}}">管理支援團隊</a></p><p>致敬，<br/>Polaris Health 團隊</p></div>',
+        text: "您好，{{patientName}}，\n{{caregiverName}} 已接受您的邀請。\n電子郵件：{{caregiverEmail}}\n關係：{{relationship}}\n管理：{{caregiversUrl}}\n\n致敬，\nPolaris Health 團隊",
+      },
+      caregiver_invitation_cancelled: {
+        subject: "{{patientName}} 已取消邀請",
+        html: "<div><p>您好，{{caregiverName}}，</p><p>{{patientName}} 已取消邀請您加入他們的支援團隊。</p><p>如有疑問，請直接聯繫對方。</p><p>致敬，<br/>Polaris Health 團隊</p></div>",
+        text: "您好，{{caregiverName}}，\n{{patientName}} 已取消邀請您加入他們的支援團隊。如有疑問，請直接聯繫對方。\n\n致敬，\nPolaris Health 團隊",
+      },
+      caregiver_invitation_resent: {
+        subject: "提醒：{{patientName}} 邀請您加入支援團隊",
+        html: '<div><p>您好，{{caregiverName}}，</p><p>提醒：{{patientName}} 邀請您加入他們的支援團隊。</p><p>角色：{{relationship}}</p><p>邀請截止：{{newExpirationDate}}</p><p><a href="{{acceptInvitationUrl}}">接受邀請</a></p><p>致敬，<br/>Polaris Health 團隊</p></div>',
+        text: "您好，{{caregiverName}}，\n提醒：{{patientName}} 邀請您加入他們的支援團隊。\n角色：{{relationship}}\n邀請截止：{{newExpirationDate}}\n接受邀請：{{acceptInvitationUrl}}\n\n致敬，\nPolaris Health 團隊",
+      },
+      caregiver_permission_updated: {
+        subject: "您在 {{patientName}} 的權限已更新",
+        html: '<div><p>您好，{{caregiverName}}，</p><p>{{patientName}} 更新了您在其帳戶中的權限。</p><p>之前：{{previousPermission}}</p><p>現在：{{newPermission}}</p><p><a href="{{supportWorkspaceUrl}}">打開支援工作區</a></p><p>致敬，<br/>Polaris Health 團隊</p></div>',
+        text: "您好，{{caregiverName}}，\n{{patientName}} 更新了您在其帳戶中的權限。\n之前：{{previousPermission}}\n現在：{{newPermission}}\n工作區：{{supportWorkspaceUrl}}\n\n致敬，\nPolaris Health 團隊",
+      },
+      caregiver_access_revoked: {
+        subject: "您對 {{patientName}} 的訪問已被撤銷",
+        html: "<div><p>您好，{{caregiverName}}，</p><p>{{patientName}} 已撤銷您對其健康資訊的訪問權限。</p><p>如有疑問，請直接聯繫對方。</p><p>致敬，<br/>Polaris Health 團隊</p></div>",
+        text: "您好，{{caregiverName}}，\n{{patientName}} 已撤銷您對其健康資訊的訪問權限。如有疑問，請直接聯繫對方。\n\n致敬，\nPolaris Health 團隊",
+      },
+      caregiver_manage_access_approved: {
+        subject: "{{patientName}} 已批准您的管理權限請求",
+        html: '<div><p>您好，{{caregiverName}}，</p><p>{{patientName}} 已批准您的管理權限請求，您現在可以管理文件、訊息和任務。</p><p><a href="{{supportWorkspaceUrl}}">打開支援工作區</a></p><p>致敬，<br/>Polaris Health 團隊</p></div>',
+        text: "您好，{{caregiverName}}，\n{{patientName}} 已批准您的管理權限請求，您現在可以管理文件、訊息和任務。\n工作區：{{supportWorkspaceUrl}}\n\n致敬，\nPolaris Health 團隊",
+      },
+      caregiver_manage_access_denied: {
+        subject: "{{patientName}} 拒絕了您的管理權限請求",
+        html: '<div><p>您好，{{caregiverName}}，</p><p>{{patientName}} 拒絕了您的管理權限請求。您仍保留唯讀權限。</p><p><a href="{{supportWorkspaceUrl}}">打開支援工作區</a></p><p>致敬，<br/>Polaris Health 團隊</p></div>',
+        text: "您好，{{caregiverName}}，\n{{patientName}} 拒絕了您的管理權限請求，您仍保留唯讀權限。\n工作區：{{supportWorkspaceUrl}}\n\n致敬，\nPolaris Health 團隊",
+      },
+      manage_access_request_patient: {
+        subject: "{{caregiverName}} 請求管理權限",
+        html: '<div><p>您好，{{patientName}}，</p><p>{{caregiverName}}（{{caregiverEmail}}）請求獲得管理級權限，以便協助處理文件和任務。</p><p><a href="{{dashboardUrl}}">查看並處理請求</a></p><p>如果您已處理，可忽略此郵件。</p><p>致敬，<br/>Polaris Health 團隊</p></div>',
+        text: "您好，{{patientName}}，\n{{caregiverName}}（{{caregiverEmail}}）請求獲得管理級權限，以便協助處理文件和任務。\n查看請求：{{dashboardUrl}}\n如果您已處理，可忽略此郵件。\n\n致敬，\nPolaris Health 團隊",
+      },
+      manage_access_request_decision: {
+        subject: "您的管理權限請求已{{decision}}",
+        html: '<div><p>您好，{{caregiverName}}，</p><p>您為 {{patientName}} 提交的管理權限請求已 {{decision}}。</p><p><a href="{{dashboardUrl}}">打開工作區</a></p><p>致敬，<br/>Polaris Health 團隊</p></div>',
+        text: "您好，{{caregiverName}}，\n您為 {{patientName}} 提交的管理權限請求已 {{decision}}。\n工作區：{{dashboardUrl}}\n\n致敬，\nPolaris Health 團隊",
+      },
+    },
+  },
   auth: {
     common: {
       emailLabel: "電子信箱",

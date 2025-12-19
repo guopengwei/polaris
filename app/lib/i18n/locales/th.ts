@@ -339,6 +339,129 @@ export const th: TranslationDictionaryOverride = {
   legal: {
     documents: legalDocuments.th,
   },
+  emails: {
+    footerCopyright: "© 2024 Polaris Health สงวนลิขสิทธิ์",
+    verification: {
+      subject: "ยืนยันบัญชี Polaris Health ของคุณ",
+      heroTitle: "ยินดีต้อนรับสู่ Polaris Health",
+      heroSubtitle: "เส้นทางสุขภาพของคุณเริ่มต้นที่นี่",
+      heading: "ยืนยันที่อยู่อีเมลของคุณ",
+      greeting: "สวัสดีคุณ {name}",
+      intro:
+        "ขอบคุณที่สมัครสมาชิก Polaris Health! เพื่อให้การลงทะเบียนเสร็จสมบูรณ์และเริ่มจัดการข้อมูลสุขภาพของคุณ โปรดยืนยันที่อยู่อีเมลของคุณโดยคลิกปุ่มด้านล่าง",
+      action: "ยืนยันที่อยู่อีเมล",
+      copyInstruction: "หรือคัดลอกและวางลิงก์นี้ลงในเบราว์เซอร์ของคุณ:",
+      expiryLabel: "สำคัญ:",
+      expiryDetail: "ลิงก์ยืนยันนี้จะหมดอายุใน 24 ชั่วโมงเพื่อความปลอดภัยของคุณ",
+      ignore: "หากคุณไม่ได้สร้างบัญชีกับ Polaris Health โปรดเพิกเฉยต่ออีเมลนี้",
+    },
+    passwordReset: {
+      subject: "รีเซ็ตรหัสผ่าน Polaris Health ของคุณ",
+      heroTitle: "รีเซ็ตรหัสผ่าน",
+      heroSubtitle: "รักษาความปลอดภัยบัญชีของคุณ",
+      heading: "รีเซ็ตรหัสผ่านของคุณ",
+      greeting: "สวัสดีคุณ {name}",
+      intro:
+        "เราได้รับคำขอให้รีเซ็ตรหัสผ่านบัญชี Polaris Health ของคุณ หากคุณเป็นผู้ส่งคำขอนี้ โปรดคลิกปุ่มด้านล่างเพื่อสร้างรหัสผ่านใหม่",
+      action: "รีเซ็ตรหัสผ่าน",
+      copyInstruction: "หรือคัดลอกและวางลิงก์นี้ลงในเบราว์เซอร์ของคุณ:",
+      expiryLabel: "แจ้งเตือนความปลอดภัย:",
+      expiryDetail: "ลิงก์รีเซ็ตรหัสผ่านนี้จะหมดอายุใน 1 ชั่วโมงเพื่อการป้องกันของคุณ",
+      ignore: "หากคุณไม่ได้ขอรีเซ็ตรหัสผ่าน โปรดเพิกเฉยต่ออีเมลนี้ บัญชีของคุณยังคงปลอดภัย",
+      supportNote: "หากคุณต้องการความช่วยเหลือเพิ่มเติม โปรดติดต่อทีมสนับสนุนของเรา",
+    },
+    taskReminder: {
+      common: {
+        greeting: "สวัสดีคุณ {name}",
+        labels: {
+          task: "งาน",
+          due: "ครบกำหนด",
+          priority: "ลำดับความสำคัญ",
+          category: "หมวดหมู่",
+          notes: "บันทึก",
+          createdBy: "สร้างโดย",
+        },
+        cta: "ดูงาน",
+        signature: "ขอแสดงความนับถือ\nทีมงาน Polaris Health",
+      },
+      created: {
+        subject: "งานใหม่: {title}",
+        heading: "เพิ่มงานใหม่แล้ว",
+        intro: "มีการเพิ่มงานใหม่แล้ว:",
+        introWithCreator: "มีการเพิ่มงานใหม่โดย {creator}:",
+        closing: "คุณสามารถดูและจัดการงานนี้ได้ตลอดเวลา",
+      },
+      dueSoon: {
+        subject: "แจ้งเตือน: {title} ครบกำหนดใน 24 ชั่วโมง",
+        heading: "งานใกล้ครบกำหนด",
+        intro: "นี่คือการแจ้งเตือนว่างานต่อไปนี้จะครบกำหนดใน 24 ชั่วโมง:",
+        closing: "อย่าลืมทำงานนี้ให้เสร็จก่อนกำหนดเวลา!",
+      },
+      dueUrgent: {
+        subject: "ด่วน: {title} ครบกำหนดใน 1 ชั่วโมง",
+        heading: "แจ้งเตือนงานด่วน",
+        intro: "งานนี้จะครบกำหนดใน 1 ชั่วโมง:",
+        closing: "โปรดทำงานนี้ให้เสร็จโดยเร็วที่สุด!",
+      },
+    },
+    templates: {
+      message_received: {
+        subject: "ข้อความใหม่จาก {{senderName}}",
+        html: '<div><p>สวัสดีคุณ {{firstName}}</p><p>คุณมีข้อความใหม่จาก {{senderName}}</p><p><strong>ส่งเมื่อ:</strong> {{sentTime}}</p><p>{{message}}</p><p><a href="{{messageUrl}}">ดูข้อความ</a></p><p>ขอแสดงความนับถือ<br/>ทีมงาน Polaris Health</p></div>',
+        text: "สวัสดีคุณ {{firstName}}\nคุณมีข้อความใหม่จาก {{senderName}} (ส่งเมื่อ {{sentTime}}):\n{{message}}\nดู: {{messageUrl}}\n\nขอแสดงความนับถือ\nทีมงาน Polaris Health",
+      },
+      caregiver_invitation_sent: {
+        subject: "{{patientName}} เชิญคุณเข้าร่วมทีมสนับสนุน",
+        html: '<div><p>สวัสดีคุณ {{caregiverName}}</p><p>{{patientName}} เชิญคุณเข้าร่วมทีมสนับสนุนบน Polaris Health</p><p>บทบาท: {{relationship}}</p><p>คำเชิญหมดอายุ: {{expirationDate}}</p><p><a href="{{acceptInvitationUrl}}">ตอบรับคำเชิญ</a></p><p>ขอแสดงความนับถือ<br/>ทีมงาน Polaris Health</p></div>',
+        text: "สวัสดีคุณ {{caregiverName}}\n{{patientName}} เชิญคุณเข้าร่วมทีมสนับสนุน\nบทบาท: {{relationship}}\nคำเชิญหมดอายุ: {{expirationDate}}\nตอบรับ: {{acceptInvitationUrl}}\n\nขอแสดงความนับถือ\nทีมงาน Polaris Health",
+      },
+      caregiver_invitation_accepted: {
+        subject: "{{caregiverName}} ตอบรับคำเชิญของคุณแล้ว",
+        html: '<div><p>สวัสดีคุณ {{patientName}}</p><p>{{caregiverName}} ตอบรับคำเชิญของคุณแล้ว</p><p>อีเมล: {{caregiverEmail}}</p><p>ความสัมพันธ์: {{relationship}}</p><p><a href="{{caregiversUrl}}">จัดการทีมสนับสนุน</a></p><p>ขอแสดงความนับถือ<br/>ทีมงาน Polaris Health</p></div>',
+        text: "สวัสดีคุณ {{patientName}}\n{{caregiverName}} ตอบรับคำเชิญของคุณแล้ว\nอีเมล: {{caregiverEmail}}\nความสัมพันธ์: {{relationship}}\nจัดการ: {{caregiversUrl}}\n\nขอแสดงความนับถือ\nทีมงาน Polaris Health",
+      },
+      caregiver_invitation_cancelled: {
+        subject: "{{patientName}} ยกเลิกคำเชิญของคุณแล้ว",
+        html: "<div><p>สวัสดีคุณ {{caregiverName}}</p><p>{{patientName}} ยกเลิกคำเชิญเข้าร่วมทีมสนับสนุนแล้ว</p><p>หากคุณสงสัย โปรดติดต่อเขาโดยตรง</p><p>ขอแสดงความนับถือ<br/>ทีมงาน Polaris Health</p></div>",
+        text: "สวัสดีคุณ {{caregiverName}}\n{{patientName}} ยกเลิกคำเชิญเข้าร่วมทีมสนับสนุนแล้ว\nหากคุณสงสัย โปรดติดต่อเขาโดยตรง\n\nขอแสดงความนับถือ\nทีมงาน Polaris Health",
+      },
+      caregiver_invitation_resent: {
+        subject: "แจ้งเตือน: {{patientName}} เชิญคุณเข้าร่วมทีมสนับสนุน",
+        html: '<div><p>สวัสดีคุณ {{caregiverName}}</p><p>นี่คือการแจ้งเตือนว่า {{patientName}} เชิญคุณเข้าร่วมทีมสนับสนุน</p><p>บทบาท: {{relationship}}</p><p>คำเชิญหมดอายุ: {{newExpirationDate}}</p><p><a href="{{acceptInvitationUrl}}">ตอบรับคำเชิญ</a></p><p>ขอแสดงความนับถือ<br/>ทีมงาน Polaris Health</p></div>',
+        text: "สวัสดีคุณ {{caregiverName}}\nแจ้งเตือน: {{patientName}} เชิญคุณเข้าร่วมทีมสนับสนุน\nบทบาท: {{relationship}}\nคำเชิญหมดอายุ: {{newExpirationDate}}\nตอบรับ: {{acceptInvitationUrl}}\n\nขอแสดงความนับถือ\nทีมงาน Polaris Health",
+      },
+      caregiver_permission_updated: {
+        subject: "สิทธิ์การเข้าถึงของคุณสำหรับ {{patientName}} ได้รับการอัปเดตแล้ว",
+        html: '<div><p>สวัสดีคุณ {{caregiverName}}</p><p>{{patientName}} ได้อัปเดตสิทธิ์การเข้าถึงของคุณแล้ว</p><p>เดิม: {{previousPermission}}</p><p>ใหม่: {{newPermission}}</p><p><a href="{{supportWorkspaceUrl}}">เปิดพื้นที่ทำงานทีมสนับสนุน</a></p><p>ขอแสดงความนับถือ<br/>ทีมงาน Polaris Health</p></div>',
+        text: "สวัสดีคุณ {{caregiverName}}\n{{patientName}} ได้อัปเดตสิทธิ์การเข้าถึงของคุณแล้ว\nเดิม: {{previousPermission}}\nใหม่: {{newPermission}}\nเปิดพื้นที่ทำงาน: {{supportWorkspaceUrl}}\n\nขอแสดงความนับถือ\nทีมงาน Polaris Health",
+      },
+      caregiver_access_revoked: {
+        subject: "สิทธิ์การเข้าถึงของคุณสำหรับ {{patientName}} ถูกยกเลิกแล้ว",
+        html: "<div><p>สวัสดีคุณ {{caregiverName}}</p><p>{{patientName}} ยกเลิกสิทธิ์การเข้าถึงข้อมูลสุขภาพของเขาแล้ว</p><p>หากคุณสงสัย โปรดติดต่อเขาโดยตรง</p><p>ขอแสดงความนับถือ<br/>ทีมงาน Polaris Health</p></div>",
+        text: "สวัสดีคุณ {{caregiverName}}\n{{patientName}} ยกเลิกสิทธิ์การเข้าถึงข้อมูลสุขภาพของเขาแล้ว\nหากคุณสงสัย โปรดติดต่อเขาโดยตรง\n\nขอแสดงความนับถือ\nทีมงาน Polaris Health",
+      },
+      caregiver_manage_access_approved: {
+        subject: "{{patientName}} อนุมัติคำขอสิทธิ์การจัดการของคุณแล้ว",
+        html: '<div><p>สวัสดีคุณ {{caregiverName}}</p><p>{{patientName}} อนุมัติคำขอสิทธิ์การจัดการของคุณแล้ว ขณะนี้คุณสามารถจัดการเอกสาร ข้อความ และงานได้</p><p><a href="{{supportWorkspaceUrl}}">เปิดพื้นที่ทำงานทีมสนับสนุน</a></p><p>ขอแสดงความนับถือ<br/>ทีมงาน Polaris Health</p></div>',
+        text: "สวัสดีคุณ {{caregiverName}}\n{{patientName}} อนุมัติคำขอสิทธิ์การจัดการของคุณแล้ว ขณะนี้คุณสามารถจัดการเอกสาร ข้อความ และงานได้\nเปิดพื้นที่ทำงาน: {{supportWorkspaceUrl}}\n\nขอแสดงความนับถือ\nทีมงาน Polaris Health",
+      },
+      caregiver_manage_access_denied: {
+        subject: "{{patientName}} ปฏิเสธคำขอสิทธิ์การจัดการของคุณ",
+        html: '<div><p>สวัสดีคุณ {{caregiverName}}</p><p>{{patientName}} ปฏิเสธคำขอสิทธิ์การจัดการของคุณ คุณยังคงมีสิทธิ์การดูข้อมูลเท่านั้น</p><p><a href="{{supportWorkspaceUrl}}">เปิดพื้นที่ทำงานทีมสนับสนุน</a></p><p>ขอแสดงความนับถือ<br/>ทีมงาน Polaris Health</p></div>',
+        text: "สวัสดีคุณ {{caregiverName}}\n{{patientName}} ปฏิเสธคำขอสิทธิ์การจัดการของคุณ คุณยังคงมีสิทธิ์การดูข้อมูลเท่านั้น\nเปิดพื้นที่ทำงาน: {{supportWorkspaceUrl}}\n\nขอแสดงความนับถือ\nทีมงาน Polaris Health",
+      },
+      manage_access_request_patient: {
+        subject: "{{caregiverName}} ขอสิทธิ์การจัดการ",
+        html: '<div><p>สวัสดีคุณ {{patientName}}</p><p>{{caregiverName}} ({{caregiverEmail}}) ขอสิทธิ์การเข้าถึงระดับจัดการเพื่อช่วยคัดกรองเอกสารและงาน</p><p><a href="{{dashboardUrl}}">ตรวจสอบคำขอ</a></p><p>หากคุณตอบรับแล้ว โปรดเพิกเฉยต่ออีเมลนี้</p><p>ขอแสดงความนับถือ<br/>ทีมงาน Polaris Health</p></div>',
+        text: "สวัสดีคุณ {{patientName}}\n{{caregiverName}} ({{caregiverEmail}}) ขอสิทธิ์การเข้าถึงระดับจัดการเพื่อช่วยคัดกรองเอกสารและงาน\nตรวจสอบคำขอ: {{dashboardUrl}}\nหากคุณตอบรับแล้ว โปรดเพิกเฉยต่ออีเมลนี้\n\nขอแสดงความนับถือ\nทีมงาน Polaris Health",
+      },
+      manage_access_request_decision: {
+        subject: "คำขอสิทธิ์การจัดการของคุณได้รับการ {{decision}} แล้ว",
+        html: '<div><p>สวัสดีคุณ {{caregiverName}}</p><p>คำขอสิทธิ์การจัดการของคุณสำหรับ {{patientName}} ได้รับการ {{decision}} แล้ว</p><p><a href="{{dashboardUrl}}">เปิดพื้นที่ทำงาน</a></p><p>ขอแสดงความนับถือ<br/>ทีมงาน Polaris Health</p></div>',
+        text: "สวัสดีคุณ {{caregiverName}}\nคำขอสิทธิ์การจัดการของคุณสำหรับ {{patientName}} ได้รับการ {{decision}} แล้ว\nเปิดพื้นที่ทำงาน: {{dashboardUrl}}\n\nขอแสดงความนับถือ\nทีมงาน Polaris Health",
+      },
+    },
+  },
   auth: {
     common: {
       emailLabel: "อีเมล",

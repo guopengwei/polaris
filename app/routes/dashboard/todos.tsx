@@ -32,10 +32,12 @@ import {
   user,
 } from "~/lib/database/schema";
 import { env as appEnv } from "~/lib/env.server";
+import { DEFAULT_LANGUAGE } from "~/lib/i18n/config";
 import { useTranslations } from "~/lib/i18n/context";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries";
 import { getMetaDictionary } from "~/lib/i18n/meta";
 import { resolveRequestLanguage } from "~/lib/i18n/server";
+import { getPatientLanguage } from "~/lib/services/patient-language.server";
 import { formatDate, parseTodoDueDate } from "~/lib/utils";
 import { todoSchema } from "~/lib/validations/todo";
 import { requireUser } from "~/middlewares/auth-guard";
@@ -138,15 +140,17 @@ export async function action({ request, context: _context }: Route.ActionArgs) {
       }
       ensurePatientAccess(patientAccessMap, patientId, errorsT.accessDenied);
 
+      const dueDateValue = submission.value.dueDate
+        ? new Date(submission.value.dueDate)
+        : null;
+
       await db.insert(todo).values({
         id: todoId,
         title: submission.value.title,
         userId: patientId,
         patientId,
         createdBy: currentUser.id,
-        dueDate: submission.value.dueDate
-          ? new Date(submission.value.dueDate)
-          : null,
+        dueDate: dueDateValue,
         priority: submission.value.priority || "normal",
         category: submission.value.category || "other",
         notes: submission.value.notes || null,
@@ -170,14 +174,18 @@ export async function action({ request, context: _context }: Route.ActionArgs) {
           urgent: "#dc2626",
         };
 
+        const language =
+          (await getPatientLanguage(patientId)) ?? DEFAULT_LANGUAGE;
+
         const emailData = {
+          language,
           firstName: patient[0].name || "there",
           title: submission.value.title,
-          dueDate: submission.value.dueDate
-            ? new Date(submission.value.dueDate).toLocaleString("en-US", {
+          dueDate: dueDateValue
+            ? new Intl.DateTimeFormat(language, {
                 dateStyle: "full",
                 timeStyle: "short",
-              })
+              }).format(dueDateValue)
             : undefined,
           priority: submission.value.priority || "normal",
           priorityColor:
