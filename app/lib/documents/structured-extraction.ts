@@ -1,4 +1,4 @@
-import { GoogleGenAI } from "@google/genai";
+import { GoogleGenAI, ThinkingLevel } from "@google/genai";
 
 import { normalizeBiomarkerName } from "~/lib/clinical/biomarkers";
 import {
@@ -111,9 +111,11 @@ export async function extractStructuredInsights(
     model: MODEL_NAME,
     contents: [{ role: "user", parts: [{ text: prompt }] }],
     config: {
-      temperature: 0.1,
       maxOutputTokens: 16000,
       responseMimeType: "application/json",
+      thinkingConfig: {
+        thinkingLevel: ThinkingLevel.HIGH,
+      },
     },
   });
 

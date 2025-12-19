@@ -1,4 +1,8 @@
-import type { GoogleGenAI, ToolListUnion } from "@google/genai";
+import {
+  type GoogleGenAI,
+  ThinkingLevel,
+  type ToolListUnion,
+} from "@google/genai";
 import { getWorkerDb } from "@workers/shared/database";
 import { HttpError } from "@workers/shared/errors";
 import {
@@ -629,9 +633,11 @@ Generate your second opinion now, following the 5-step reasoning framework above
     model: SECOND_OPINION_MODEL,
     contents: [{ role: "user", parts: [{ text: prompt }] }],
     config: {
-      temperature: 0.2,
       maxOutputTokens: 65536,
       tools,
+      thinkingConfig: {
+        thinkingLevel: ThinkingLevel.HIGH,
+      },
     },
   });
 

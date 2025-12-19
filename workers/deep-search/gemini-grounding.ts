@@ -1,7 +1,8 @@
-import type {
-  GenerateContentResponse,
-  GoogleGenAI,
-  ToolListUnion,
+import {
+  type GenerateContentResponse,
+  type GoogleGenAI,
+  ThinkingLevel,
+  type ToolListUnion,
 } from "@google/genai";
 
 import {
@@ -149,7 +150,6 @@ export async function runDeepSearchRound(
   const tools: ToolListUnion = [GOOGLE_SEARCH_TOOL];
   const raw = await callGeminiGroundedRound(prompt, {
     google: client.google,
-    temperature: determineTemperature(input.intent),
     maxTokens: 65536,
     tools,
   });
@@ -194,9 +194,11 @@ export async function generateDeepSearchReport(
       model: FINAL_REPORT_MODEL,
       contents: [{ role: "user", parts: [{ text: prompt }] }],
       config: {
-        temperature: 0.35,
         topP: 0.95,
         maxOutputTokens: 65536,
+        thinkingConfig: {
+          thinkingLevel: ThinkingLevel.HIGH,
+        },
       },
     });
   } catch (error) {
@@ -325,7 +327,6 @@ async function callGeminiGroundedRound(
   prompt: unknown,
   options: {
     google: GoogleGenAI;
-    temperature: number;
     maxTokens: number;
     tools: ToolListUnion;
   },
@@ -343,11 +344,13 @@ async function callGeminiGroundedRound(
       model: ROUND_MODEL,
       contents: prompt as never,
       config: {
-        temperature: options.temperature,
         topP: 0.9,
         topK: 40,
         maxOutputTokens: options.maxTokens,
         tools: options.tools,
+        thinkingConfig: {
+          thinkingLevel: ThinkingLevel.HIGH,
+        },
       },
     });
   } catch (error) {
@@ -407,12 +410,6 @@ function buildReportPrompt(input: DeepSearchReportInput): string {
   ];
 
   return sections.join("\n");
-}
-
-function determineTemperature(intent: RoundIntent): number {
-  if (intent === "validation") return 0.25;
-  if (intent === "deep_dive") return 0.35;
-  return 0.45;
 }
 
 export function getRoundObjective(intent: RoundIntent) {

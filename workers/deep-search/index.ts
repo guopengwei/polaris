@@ -1,4 +1,4 @@
-import { GoogleGenAI } from "@google/genai";
+import { GoogleGenAI, ThinkingLevel } from "@google/genai";
 import {
   createWorkerContext,
   type WorkerContext,
@@ -585,9 +585,11 @@ async function translateMarkdownReport(
     model: DEEP_SEARCH_FINAL_REPORT_MODEL,
     contents: [{ role: "user", parts: [{ text: prompt }] }],
     config: {
-      temperature: 0.2,
       topP: 0.95,
       maxOutputTokens: 65536,
+      thinkingConfig: {
+        thinkingLevel: ThinkingLevel.HIGH,
+      },
     },
   });
 

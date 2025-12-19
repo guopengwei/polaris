@@ -1,4 +1,4 @@
-import { GoogleGenAI } from "@google/genai";
+import { GoogleGenAI, ThinkingLevel } from "@google/genai";
 import { getWorkerDb } from "@workers/shared/database";
 import { HttpError } from "@workers/shared/errors";
 import { normalizeQueueLanguage } from "@workers/shared/queues";
@@ -346,9 +346,11 @@ Return ONLY the JSON object, no additional text.`;
     model: MODEL_NAME,
     contents: [{ role: "user", parts: [{ text: prompt }] }],
     config: {
-      temperature: 0.2,
       maxOutputTokens: 65536,
       responseMimeType: "application/json",
+      thinkingConfig: {
+        thinkingLevel: ThinkingLevel.HIGH,
+      },
     },
   });
 

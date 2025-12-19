@@ -1,5 +1,5 @@
 import { Buffer } from "node:buffer";
-import { GoogleGenAI } from "@google/genai";
+import { GoogleGenAI, ThinkingLevel } from "@google/genai";
 import type { GenaiProviderMode } from "@workers/lib/genai/config";
 import { createKaopuClient } from "@workers/lib/kaopu/client";
 import OpenAI from "openai";
@@ -199,7 +199,6 @@ async function generateWithKaopuImage(
         ],
       },
     ],
-    temperature: 0,
     max_tokens: 4096,
   });
 
@@ -501,7 +500,6 @@ async function generatePdfMarkdownWithOpenAi(
                 ],
               },
             ],
-            temperature: 0.35,
             max_tokens: 4096,
           },
           { signal, timeout: OPENAI_COMPLETION_TIMEOUT_MS },
@@ -578,7 +576,6 @@ async function generateImageMarkdownWithOpenAi(
               ],
             },
           ],
-          temperature: 0.35,
           max_tokens: 2048,
         },
         { signal, timeout: OPENAI_COMPLETION_TIMEOUT_MS },
@@ -845,6 +842,9 @@ async function generateWithRetry(
         config: {
           responseMimeType: "text/plain",
           maxOutputTokens: 64000,
+          thinkingConfig: {
+            thinkingLevel: ThinkingLevel.HIGH,
+          },
         },
       });
     } catch (error) {

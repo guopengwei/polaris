@@ -2,6 +2,7 @@ import {
   type GenerateContentResponse,
   GoogleGenAI,
   type Part,
+  ThinkingLevel,
 } from "@google/genai";
 import { resolveGenaiConfig } from "@workers/lib/genai/config";
 import {
@@ -46,7 +47,6 @@ export interface GeminiPromptConfig {
   readonly language?: string; // Target language for response (e.g., "en", "es", "fr")
   readonly metadata?: Record<string, unknown>;
   readonly ttlSeconds?: number;
-  readonly temperature?: number;
   readonly maxOutputTokens?: number;
   readonly model?: string;
 }
@@ -395,8 +395,10 @@ export class GeminiAdapter {
             },
           }),
           config: {
-            temperature: config.temperature ?? 0.35,
             maxOutputTokens: config.maxOutputTokens ?? 768,
+            thinkingConfig: {
+              thinkingLevel: ThinkingLevel.HIGH,
+            },
           },
         });
 
@@ -530,7 +532,6 @@ export class GeminiAdapter {
             content: prompt.enhancedPrompt,
           },
         ],
-        temperature: config.temperature ?? 0.35,
         max_tokens: config.maxOutputTokens ?? 768,
       });
 
@@ -608,7 +609,6 @@ export class GeminiAdapter {
             content: safePrompt,
           },
         ],
-        temperature: config.temperature ?? 0.35,
         max_tokens: Math.min(config.maxOutputTokens ?? 8000, 8000),
       });
 
