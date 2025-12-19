@@ -17,6 +17,7 @@ import { isCaregiverRole } from "~/lib/constants/roles";
 import { useTranslations } from "~/lib/i18n/context";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries";
 import { resolveRequestLanguage } from "~/lib/i18n/server";
+import type { TranslationDictionary } from "~/lib/i18n/types";
 import { logWorkspaceView } from "~/lib/services/audit-log.server";
 import type {
   CaregiverAccessLevel,
@@ -97,7 +98,7 @@ export async function action({ request, params, context }: ActionFunctionArgs) {
 
 export default function SupportPatientAccessRoute() {
   const summary = useLoaderData<typeof loader>();
-  const { supportWorkspace } = useTranslations();
+  const { common, supportWorkspace } = useTranslations();
   const t = supportWorkspace.access;
   const resourceTypes = useMemo(() => {
     const unique = new Set(
@@ -126,6 +127,7 @@ export default function SupportPatientAccessRoute() {
         timeframe={auditTimeframe}
         onTimeframeChange={setAuditTimeframe}
         t={t}
+        common={common}
       />
     </div>
   );
@@ -308,6 +310,7 @@ function AuditTimeline({
   timeframe,
   onTimeframeChange,
   t,
+  common,
 }: {
   entries: SupportPatientAccessSummary["auditEntries"];
   filter: string;
@@ -316,6 +319,7 @@ function AuditTimeline({
   timeframe: string;
   onTimeframeChange: (value: string) => void;
   t: AccessTranslations;
+  common: TranslationDictionary["common"];
 }) {
   const now = Date.now();
   const timeframeThreshold =
@@ -382,7 +386,7 @@ function AuditTimeline({
                   <SelectItem value="all">{t.audit.filters.all}</SelectItem>
                   {resourceTypes.map((type) => (
                     <SelectItem key={type} value={type}>
-                      {formatResourceType(type, t)}
+                      {formatResourceType(type, t, common)}
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -403,8 +407,8 @@ function AuditTimeline({
               className="border-muted-foreground/40 border-l-2 pl-4"
             >
               <p className="font-medium">
-                {formatActionLabel(entry.action, t)} ·{" "}
-                {formatResourceType(entry.resourceType, t)}
+                {formatActionLabel(entry.action, t, common)} ·{" "}
+                {formatResourceType(entry.resourceType, t, common)}
               </p>
               <p className="text-muted-foreground text-xs">
                 {entry.actorName ?? t.audit.actorFallback} •{" "}
@@ -458,15 +462,31 @@ function formatReadable(value: string) {
     .join(" ");
 }
 
-function formatActionLabel(action: string, t: AccessTranslations) {
+function formatActionLabel(
+  action: string,
+  t: AccessTranslations,
+  common: TranslationDictionary["common"],
+) {
   const actionMap = t.audit.actions as Record<string, string | undefined>;
+  // Try to find in common status first if it's a status-like action
+  if (common.status[action as keyof typeof common.status]) {
+    return common.status[action as keyof typeof common.status];
+  }
   return actionMap?.[action] ?? formatReadable(action);
 }
 
-function formatResourceType(resourceType: string, t: AccessTranslations) {
+function formatResourceType(
+  resourceType: string,
+  t: AccessTranslations,
+  common: TranslationDictionary["common"],
+) {
   const resourceMap = t.audit.resourceTypes as Record<
     string,
     string | undefined
   >;
+  // Special case for caregiver_access
+  if (resourceType === "caregiver_access") {
+    return common.roles.caregiver_support;
+  }
   return resourceMap?.[resourceType] ?? formatReadable(resourceType);
 }
