@@ -3517,6 +3517,290 @@ export const ja: TranslationDictionaryOverride = {
         actions: "アクション",
         candid: "率直な意見",
       },
+      report: {
+        badges: {
+          severity: {
+            critical: "緊急",
+            high: "高",
+            moderate: "中",
+          },
+          priority: {
+            critical: "最優先",
+            important: "重要",
+            helpful: "有用",
+          },
+          urgency: {
+            immediate: "即時",
+            high: "高",
+            moderate: "中",
+            routine: "定期",
+          },
+          confidence: {
+            high: "高い信頼度",
+            moderate: "中程度の信頼度",
+            low: "低い信頼度",
+          },
+        },
+        likelihood: {
+          unknown: "不明",
+        },
+        executiveSummary: {
+          headerTitle: "独立したセカンドオピニオン",
+          labels: {
+            overallConfidence: "全体の信頼度:",
+            diagnosticCertainty: "診断の確実性:",
+          },
+          sections: {
+            executiveSummaryTitle: "エグゼクティブサマリー",
+            keyTakeawaysTitle: "主なポイント",
+            reportContainsTitle: "本レポートの内容",
+            diagnosticReviewTitle: "診断レビュー",
+            treatmentOptionsTitle: "治療オプション",
+            criticalIssuesTitle: "重要な課題",
+            actionableGuidanceTitle: "実行可能なガイダンス",
+          },
+          stats: {
+            diagnosticTemplate:
+              "{differentials} 件の鑑別診断、{tests} 件の推奨検査",
+            treatmentTemplate:
+              "{alternatives} 件の代替治療、{trials} 件の臨床試験マッチング",
+            criticalTemplate:
+              "{redFlags} 件のレッドフラグ、{gaps} 件のケアのギャップ",
+            actionableTemplate:
+              "{questions} 件の医師への質問、{actions} 件の患者アクション",
+          },
+          disclaimer: {
+            title: "📋 これは独立したセカンドオピニオンです",
+            description:
+              "この分析は、あなたのケースに対して新しい独立した臨床的視点を提供するものです。腫瘍専門医のチームとより良い質問を行い、より多くの情報に基づいて決定を下すのに役立つよう設計されています。治療を変更する前に、必ず本レポートの内容を医師と相談してください。",
+          },
+        },
+        diagnosticReview: {
+          assessment: {
+            high: "確実性が高い",
+            moderate: "確実性が中程度",
+            needsVerification: "検証が必要",
+            unavailable: "評価不能",
+          },
+          titles: {
+            certaintyAssessment: "診断の確実性評価",
+            differentialDiagnoses: "鑑別診断",
+            recommendedTests: "推奨される追加検査",
+            summary: "診断評価サマリー",
+          },
+          labels: {
+            assessment: "評価:",
+            confidence: "信頼レベル:",
+            explanation: "説明:",
+            diagnosticDataQuality: "診断データの質:",
+          },
+          differentialDiagnoses: {
+            calloutTitle: "鑑別診断について:",
+            calloutDescription:
+              "これらは、あなたの症状や所見を説明できる可能性のある他の疾患です。確率は、利用可能なデータに基づいて各代替案がどれほど妥当かを示しています。懸念がある場合は、腫瘍専門医と相談してください。",
+            empty: "代替診断は特定されませんでした",
+            columns: {
+              condition: "疾患名",
+              clinicalReasoning: "臨床的推論",
+            },
+          },
+          recommendedTests: {
+            calloutTitle: "追加検査が重要な理由:",
+            calloutDescription:
+              "これらの検査は、診断の確実性を高めたり、治療の選択を導いたり、他の診断を排除したりするのに役立ちます。検査は緊急度順に並べられています。どの検査が適切か、医師と相談してください。",
+            empty: "現時点で推奨される追加検査はありません",
+            columns: {
+              test: "検査名",
+              whyItHelps: "目的・理由",
+            },
+          },
+          summary: {
+            goodTitle: "✓ 診断基盤は強固です",
+            goodDescription:
+              "利用可能なデータに基づくと、診断は高い確実性を持って確立されているようです。重大な代替診断や追加検査の欠落は見当たりませんでした。",
+          },
+        },
+        treatmentOptions: {
+          titles: {
+            currentApproachAssessment: "現在の治療アプローチの評価",
+            alternativeOptions: "代替治療オプション",
+            clinicalTrials: "臨床試験の機会",
+            emergingTherapies: "新興療法",
+            summary: "治療評価サマリー",
+          },
+          labels: {
+            assessment: "評価:",
+            alignmentWithStandards: "標準治療との整合性:",
+            evidence: "エビデンス:",
+            rationale: "根拠:",
+            tradeoffs: "トレードオフ:",
+            relevantBiomarkers: "関連バイオマーカー:",
+            searchKeywords: "ClinicalTrials.gov 検索キーワード:",
+          },
+          alternativeOptions: {
+            calloutTitle: "代替治療について:",
+            calloutDescription:
+              "これらはあなたのケースに基づいて検討に値するエビデンスに基づいた治療の選択肢です。それぞれにエビデンスレベル（データの強さ）と、該当する場合はNCCNカテゴリーが含まれています。これらが適切かどうか医師と相談してください。",
+          },
+          clinicalTrials: {
+            calloutTitle: "関連する試験の見つけ方:",
+            calloutBeforeLink: "提供されたキーワードを使用して",
+            calloutAfterLink:
+              "を検索するか、あなたのバイオマーカープロファイルに一致する試験について医師と相談してください。臨床試験は、まだ広く利用できない最先端の治療へのアクセスを提供します。",
+          },
+          emergingTherapies: {
+            calloutTitle: "新興療法について:",
+            calloutDescription:
+              "これらは現在開発中の、あなたの病状に対して有望な新しい治療法です。まだ標準治療ではありませんが、臨床試験や人道的利用プログラムを通じて利用可能になる可能性があります。これらが関連するかどうか医師と相談してください。",
+          },
+          summary: {
+            goodTitle: "✓ 現在のアプローチが最適と思われます",
+            goodDescription:
+              "現在のエビデンスとあなたのケースに基づくと、現在のアプローチを明らかに改善するような重大な代替治療や臨床試験の機会は見つかりませんでした。これは治療計画がベストプラクティスとよく一致していることを示唆しています。",
+          },
+        },
+        actionPlan: {
+          toasts: {
+            copiedTitle: "クリップボードにコピーしました",
+            questionCopiedDescription: "質問をコピーしました",
+            allCopiedDescription: "すべての質問をコピーしました",
+          },
+          clipboard: {
+            headerTitle: "医師への質問（セカンドオピニオンレポートより）",
+            contextLabel: "背景:",
+            priorityLabels: {
+              critical: "【緊急】",
+              important: "【重要】",
+              helpful: "【参考】",
+            },
+          },
+          questions: {
+            title: "主治医への質問",
+            calloutTitle: "質問の使い方:",
+            calloutDescription:
+              "これらの質問はあなたの状況に合わせて作成され、臨床的重要度順に並べられています。「緊急」の質問は治療の決定に即座に影響する可能性があり、「重要」な質問は戦略を明確にし、「参考」となる質問は理解を深めるのに役立ちます。個別の質問またはリスト全体をコピーして、次の診察にお持ちください。",
+            copyAll: "すべての質問をコピー",
+            whyThisMatters: "この質問が重要な理由:",
+            copyQuestion: "質問をコピー",
+          },
+          patientActions: {
+            title: "推奨される患者アクション",
+            calloutTitle: "アクションを起こす:",
+            calloutDescription:
+              "これらはケアを最適化するためにあなたが取ることのできる具体的なステップです。アクションは緊急度順に並べられています（即時 = 数日以内、高 = 1〜2週間以内、中 = 次回の診察時、定期 = 長期的）。完了したらチェックを入れてください。",
+          },
+          prep: {
+            title: "次回の診察に向けて",
+            tipsTitle: "効果的に話し合うためのヒント:",
+            items: {
+              shareTitle: "レポートの共有:",
+              shareDescription:
+                "診察前または診察中に、このセカンドオピニオンレポートのコピー（またはデジタル版）を医師に渡してください。",
+              startTitle: "緊急の質問から始める:",
+              startDescription:
+                "時間が足りなくなった場合に備えて、優先度の高い質問から先に対処してください。",
+              notesTitle: "メモを取る:",
+              notesDescription:
+                "後で確認できるように、医師の回答をメモ（または許可を得て録音）してください。",
+              clarifyTitle: "説明を求める:",
+              clarifyDescription:
+                "回答が不明確な場合は、より簡単な言葉で説明してもらうか、追加のリソースを求めてください。",
+              timeTitle: "決定のための時間を求める:",
+              timeDescription:
+                "重大な治療の変更が議論された場合、じっくり考えたり他の意見を求めたりする時間を取っても構いません。",
+            },
+          },
+          whyLabel: "理由: ",
+        },
+        criticalIssues: {
+          noIssues: {
+            title: "ケア評価",
+            goodTitle: "✓ 重要な課題は見つかりませんでした",
+            goodDescription:
+              "現在のケアにおいて重大なレッドフラグやケアのギャップは見つかりませんでした。これは、ケアが適切に管理されていることを示唆しています。",
+          },
+          redFlags: {
+            title: "レッドフラグ",
+            calloutTitle: "レッドフラグについて:",
+            calloutDescription:
+              "これらは即時の注意を要する懸念事項です。レッドフラグは深刻度順（緊急 → 高 → 中）に並べられています。これらの発見について、できるだけ早く主治医と相談してください。",
+          },
+          gaps: {
+            title: "ケアのギャップ",
+            calloutTitle: "ケアのギャップについて:",
+            calloutDescription:
+              "これらは利用可能な情報に基づき、標準的なケアにおいて欠けている、あるいは不十分と思われる要素です。ギャップは緊急度順（即時 → 高 → 中 → 定期）に並べられています。これらを解消することで、結果やケアの質が向上する可能性があります。",
+            potentialImpactLabel: "潜在的な影響:",
+          },
+          guidance: {
+            title: "課題への対処方法",
+            recommendedNextSteps: "推奨される次のステップ:",
+            steps: {
+              reviewTitle: "主治医と確認する:",
+              reviewDescription:
+                "このセカンドオピニオンレポートをケアチームと共有してください。特定された各レッドフラグやギャップへの対処を求めてください。",
+              prioritizeTitle: "深刻度・緊急度順に優先順位をつける:",
+              prioritizeDescription:
+                "まず緊急・即時の課題に集中し、その後優先度の高い項目に取り組んでください。",
+              documentTitle: "回答を記録する:",
+              documentDescription:
+                "主治医が各懸念にどのように対処したかメモを取ってください。説明が不明確な場合は、明確化を求めてください。",
+              considerTitle: "対面でのセカンドオピニオンを検討する:",
+              considerDescription:
+                "課題への対処方法に不安がある場合は、別の腫瘍専門医に対面で相談することを検討してください。",
+            },
+          },
+        },
+        candidAssessment: {
+          title: "率直な評価",
+          calloutTitle: "このセクションで提供されるもの:",
+          calloutDescription:
+            "これは、あなたがこのセカンドオピニオンを提供している腫瘍専門医の家族であるかのような、直接的で正直な評価です。すべての発見を統合し、現在の計画の強みと懸念事項について、具体的かつ率直なガイダンスを提供します。",
+          quickReference: {
+            title: "クイックリファレンス: どこに注目すべきか",
+            items: {
+              onlyOne: {
+                title: "1つのセクションしか見る時間がない場合:",
+                prefix: "まずは",
+                suffix:
+                  "タブを確認し、即時の注意が必要なレッドフラグやギャップがないか特定してください。",
+              },
+              doctorVisit: {
+                title: "診察の準備をしている場合:",
+                prefix: "優先順位のついた質問と準備に便利なコピー機能がある",
+                suffix: "タブに集中してください。",
+              },
+              treatmentOptions: {
+                title: "治療の選択肢を検討したい場合:",
+                prefix: "エビデンスに基づいた代替案や臨床試験が掲載されている",
+                suffix: "タブを確認してください。",
+              },
+              diagnosisConcerns: {
+                title: "診断に不安がある場合:",
+                prefix: "診断の確実性や推奨される追加検査が記載されている",
+                suffix: "タブを確認してください。",
+              },
+            },
+          },
+          reminders: {
+            title: "重要なリマインダー",
+            disclaimerTitle:
+              "これはケアチームに代わるものではなく、セカンドオピニオンです",
+            disclaimerDescription:
+              "この分析は、利用可能な文書と標準的な臨床ガイドラインに基づいています。主治医は、治療の決定に影響を与える、あなたのケースに関する追加のコンテキスト（全身状態、併存疾患、個人的な好みなど）を持っています。本レポートは決定的な医学的アドバイスとしてではなく、議論のためのツールとして使用してください。",
+            nextSteps: "次のステップ:",
+            items: {
+              share: "このレポートを主治医やケアチームと共有する",
+              discuss: "この評価と現在の計画の間の相違点について話し合う",
+              ask: "特定された具体的な懸念やギャップに対処するよう医師に求める",
+              consider:
+                "それでも不安が残る場合は、別の専門医への対面でのセカンドオピニオンを検討する",
+              remember:
+                "忘れないでください：自分の治療を理解し、質問をすることはあなたの権利です",
+            },
+          },
+        },
+      },
       credits: {
         reserveError:
           "続行するにはクレジットを追加してください。このリクエストのクレジットを予約できませんでした。",

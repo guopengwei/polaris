@@ -3408,6 +3408,298 @@ export const ms: TranslationDictionaryOverride = {
         actions: "Tindakan",
         candid: "Telus",
       },
+      report: {
+        badges: {
+          severity: {
+            critical: "Kritikal",
+            high: "Tinggi",
+            moderate: "Sederhana",
+          },
+          priority: {
+            critical: "Kritikal",
+            important: "Penting",
+            helpful: "Membantu",
+          },
+          urgency: {
+            immediate: "Segera",
+            high: "Tinggi",
+            moderate: "Sederhana",
+            routine: "Rutin",
+          },
+          confidence: {
+            high: "Keyakinan Tinggi",
+            moderate: "Keyakinan Sederhana",
+            low: "Keyakinan Rendah",
+          },
+        },
+        likelihood: {
+          unknown: "Tidak Diketahui",
+        },
+        executiveSummary: {
+          headerTitle: "Pendapat Kedua Bebas",
+          labels: {
+            overallConfidence: "Keyakinan Keseluruhan:",
+            diagnosticCertainty: "Kepastian Diagnostik:",
+          },
+          sections: {
+            executiveSummaryTitle: "Ringkasan Eksekutif",
+            keyTakeawaysTitle: "Rumusan Penting",
+            reportContainsTitle: "Kandungan Laporan Ini",
+            diagnosticReviewTitle: "Semakan Diagnostik",
+            treatmentOptionsTitle: "Pilihan Rawatan",
+            criticalIssuesTitle: "Isu Kritikal",
+            actionableGuidanceTitle: "Panduan Tindakan",
+          },
+          stats: {
+            diagnosticTemplate:
+              "{differentials} diagnosis perbezaan, {tests} ujian disyorkan",
+            treatmentTemplate:
+              "{alternatives} rawatan alternatif, {trials} padanan ujian klinikal",
+            criticalTemplate:
+              "{redFlags} tanda amaran dikenal pasti, {gaps} jurang penjagaan dicatatkan",
+            actionableTemplate:
+              "{questions} soalan untuk pakar onkologi, {actions} tindakan pesakit",
+          },
+          disclaimer: {
+            title: "📋 Ini adalah Pendapat Kedua Bebas",
+            description:
+              "Analisis ini memberikan perspektif klinikal yang baharu dan bebas mengenai kes anda. Ia direka untuk membantu anda bertanya soalan yang lebih baik dan membuat keputusan yang lebih termaklum bersama pasukan onkologi anda. Sentiasa bincangkan kandungan laporan ini dengan doktor anda sebelum membuat perubahan rawatan.",
+          },
+        },
+        diagnosticReview: {
+          assessment: {
+            high: "Kepastian Tinggi",
+            moderate: "Kepastian Sederhana",
+            needsVerification: "Memerlukan Pengesahan",
+            unavailable: "Penilaian tidak tersedia",
+          },
+          titles: {
+            certaintyAssessment: "Penilaian Kepastian Diagnostik",
+            differentialDiagnoses: "Diagnosis Perbezaan",
+            recommendedTests: "Ujian Tambahan Disyorkan",
+            summary: "Ringkasan Penilaian Diagnostik",
+          },
+          labels: {
+            assessment: "Penilaian:",
+            confidence: "Tahap Keyakinan:",
+            explanation: "Penjelasan:",
+            diagnosticDataQuality: "Kualiti Data Diagnostik:",
+          },
+          differentialDiagnoses: {
+            calloutTitle: "Memahami Diagnosis Perbezaan:",
+            calloutDescription:
+              "Ini adalah keadaan alternatif yang berpotensi menjelaskan simptom atau penemuan anda. Kebarangkalian menunjukkan sejauh mana setiap alternatif itu mungkin berdasarkan data yang ada. Bincangkan perkara ini dengan pakar onkologi anda jika anda mempunyai kebimbangan.",
+            empty: "Tiada diagnosis alternatif dikenal pasti",
+            columns: {
+              condition: "Keadaan",
+              clinicalReasoning: "Penaakulan klinikal",
+            },
+          },
+          recommendedTests: {
+            calloutTitle: "Mengapa Ujian Tambahan Penting:",
+            calloutDescription:
+              "Ujian ini dapat memberikan kepastian diagnostik tambahan, membimbing pemilihan rawatan, atau menolak diagnosis alternatif. Ujian diutamakan mengikut kesegeraan. Bincangkan dengan pakar onkologi anda ujian mana yang sesuai untuk situasi anda.",
+            empty: "Tiada ujian tambahan disyorkan pada masa ini",
+            columns: {
+              test: "Ujian",
+              whyItHelps: "Mengapa ia membantu",
+            },
+          },
+          summary: {
+            goodTitle: "✓ Asas Diagnostik yang Kukuh",
+            goodDescription:
+              "Diagnosis nampaknya mantap dengan kepastian yang tinggi berdasarkan data yang ada. Tiada diagnosis alternatif yang ketara atau jurang ujian tambahan dikenal pasti.",
+          },
+        },
+        treatmentOptions: {
+          titles: {
+            currentApproachAssessment: "Penilaian Pendekatan Rawatan Semasa",
+            alternativeOptions: "Pilihan Rawatan Alternatif",
+            clinicalTrials: "Peluang Ujian Klinikal",
+            emergingTherapies: "Terapi Baharu",
+            summary: "Ringkasan Penilaian Rawatan",
+          },
+          labels: {
+            assessment: "Penilaian:",
+            alignmentWithStandards: "Penyelarasan dengan Standard:",
+            evidence: "Bukti:",
+            rationale: "Rasional:",
+            tradeoffs: "Pertimbangan (Tradeoffs):",
+            relevantBiomarkers: "Biomarker Berkaitan:",
+            searchKeywords: "Kata Kunci Carian untuk ClinicalTrials.gov:",
+          },
+          alternativeOptions: {
+            calloutTitle: "Memahami Alternatif Rawatan:",
+            calloutDescription:
+              "Ini adalah pilihan rawatan berasaskan bukti yang layak dipertimbangkan berdasarkan kes khusus anda. Setiap satu merangkumi tahap bukti (kekuatan data sokongan) dan kategori NCCN jika berkenaan. Bincangkan alternatif ini dengan pakar onkologi anda untuk memahami mana yang mungkin sesuai untuk anda.",
+          },
+          clinicalTrials: {
+            calloutTitle: "Cara Mencari Ujian Klinikal yang Berkaitan:",
+            calloutBeforeLink:
+              "Gunakan kata kunci yang disediakan untuk mencari di",
+            calloutAfterLink:
+              "atau bincangkan dengan pakar onkologi anda tentang ujian yang sepadan dengan profil biomarker anda. Ujian klinikal boleh memberikan akses kepada rawatan terkini yang belum tersedia secara meluas.",
+          },
+          emergingTherapies: {
+            calloutTitle: "Mengenai Terapi Baharu:",
+            calloutDescription:
+              "Ini adalah rawatan baharu yang sedang dibangunkan dan menunjukkan harapan untuk keadaan anda. Walaupun belum menjadi standard penjagaan, ia mungkin tersedia melalui ujian klinikal atau program penggunaan belas kasihan. Bincangkan dengan pakar onkologi anda sama ada ini mungkin relevan dengan situasi anda.",
+          },
+          summary: {
+            goodTitle: "✓ Pendekatan Semasa Kelihatan Optimum",
+            goodDescription:
+              "Berdasarkan bukti semasa dan kes khusus anda, tiada pilihan rawatan alternatif yang ketara atau peluang ujian klinikal dikenal pasti yang akan menambah baik pendekatan semasa secara jelas. Ini menunjukkan bahawa pelan rawatan selaras dengan amalan terbaik.",
+          },
+        },
+        actionPlan: {
+          toasts: {
+            copiedTitle: "Disalin ke papan keratan",
+            questionCopiedDescription: "Soalan disalin",
+            allCopiedDescription: "Semua soalan disalin",
+          },
+          clipboard: {
+            headerTitle:
+              "Soalan untuk Pakar Onkologi Saya (daripada Laporan Pendapat Kedua)",
+            contextLabel: "Konteks:",
+            priorityLabels: {
+              critical: "KRITIKAL",
+              important: "PENTING",
+              helpful: "MEMBANTU",
+            },
+          },
+          questions: {
+            title: "Soalan untuk Pakar Onkologi Anda",
+            calloutTitle: "Cara Menggunakan Soalan-soalan Ini:",
+            calloutDescription:
+              "Soalan-soalan ini disesuaikan dengan situasi khusus anda dan diutamakan mengikut kepentingan klinikal. Soalan kritikal boleh menjejaskan keputusan rawatan dengan segera, manakala soalan penting menjelaskan strategi dan soalan yang membantu meningkatkan pemahaman. Salin soalan individu atau senarai penuh untuk dibawa ke janji temu anda yang seterusnya.",
+            copyAll: "Salin Semua Soalan",
+            whyThisMatters: "Mengapa ini penting:",
+            copyQuestion: "Salin Soalan",
+          },
+          patientActions: {
+            title: "Tindakan Pesakit Disyorkan",
+            calloutTitle: "Mengambil Tindakan:",
+            calloutDescription:
+              "Ini adalah langkah konkrit yang boleh anda ambil untuk mengoptimumkan penjagaan anda. Tindakan diutamakan mengikut kesegeraan (Segera = dalam beberapa hari, Tinggi = dalam 1-2 minggu, Sederhana = janji temu seterusnya, Rutin = jangka panjang). Tandakan tindakan apabila anda menyelesaikannya.",
+          },
+          prep: {
+            title: "Menyediakan Diri untuk Janji Temu Seterusnya",
+            tipsTitle: "Petua untuk Perbincangan yang Produktif:",
+            items: {
+              shareTitle: "Kongsi laporan ini:",
+              shareDescription:
+                "Bawa salinan pendapat kedua ini (atau kongsi secara digital) dengan pakar onkologi anda sebelum atau semasa janji temu.",
+              startTitle: "Mulakan dengan soalan kritikal:",
+              startDescription:
+                "Tangani soalan keutamaan tinggi terlebih dahulu jika masa suntuk.",
+              notesTitle: "Ambil nota:",
+              notesDescription:
+                "Tulis (atau rakam dengan kebenaran) respons doktor anda untuk disemak kemudian.",
+              clarifyTitle: "Minta penjelasan:",
+              clarifyDescription:
+                "Jika jawapan tidak jelas, minta doktor anda menjelaskan dalam istilah yang lebih mudah atau berikan sumber tambahan.",
+              timeTitle: "Minta masa untuk membuat keputusan:",
+              timeDescription:
+                "Jika perubahan rawatan utama dibincangkan, tidak mengapa untuk meminta masa untuk berfikir atau mendapatkan input tambahan.",
+            },
+          },
+          whyLabel: "Mengapa: ",
+        },
+        criticalIssues: {
+          noIssues: {
+            title: "Penilaian Penjagaan",
+            goodTitle: "✓ Tiada Isu Kritikal Dikenal Pasti",
+            goodDescription:
+              "Tiada tanda amaran yang ketara atau jurang kritikal dikenal pasti dalam pendekatan penjagaan semasa. Ini menunjukkan bahawa penjagaan sedang diuruskan dengan sewajarnya berdasarkan maklumat yang ada.",
+          },
+          redFlags: {
+            title: "Tanda Amaran (Red Flags)",
+            calloutTitle: "Memahami Tanda Amaran:",
+            calloutDescription:
+              "Ini adalah corak atau isu yang membimbangkan yang memerlukan perhatian segera. Tanda amaran diutamakan mengikut tahap keterukan (Kritikal → Tinggi → Sederhana). Bincangkan penemuan ini dengan pakar onkologi anda secepat mungkin.",
+          },
+          gaps: {
+            title: "Jurang dalam Penjagaan",
+            calloutTitle: "Mengenai Jurang Penjagaan:",
+            calloutDescription:
+              "Ini adalah elemen penjagaan standard yang nampaknya hilang atau tidak lengkap berdasarkan maklumat yang ada. Jurang diutamakan mengikut kesegeraan (Segera → Tinggi → Sederhana → Rutin). Menangani jurang ini boleh meningkatkan hasil atau kualiti penjagaan.",
+            potentialImpactLabel: "Kesan Berpotensi:",
+          },
+          guidance: {
+            title: "Cara Menangani Isu-isu Ini",
+            recommendedNextSteps: "Langkah Seterusnya yang Disyorkan:",
+            steps: {
+              reviewTitle: "Semak dengan Pakar Onkologi Anda:",
+              reviewDescription:
+                "Kongsi laporan pendapat kedua ini dengan pasukan penjagaan anda. Minta mereka menangani setiap tanda amaran dan jurang yang dikenal pasti.",
+              prioritizeTitle: "Utamakan mengikut Tahap Keterukan/Kesegeraan:",
+              prioritizeDescription:
+                "Fokus dahulu pada isu kritikal/segera, kemudian selesaikan item keutamaan tinggi.",
+              documentTitle: "Dokumenkan Respons:",
+              documentDescription:
+                "Simpan nota tentang cara pakar onkologi anda menangani setiap kebimbangan. Jika penjelasan tidak jelas, minta penjelasan lanjut.",
+              considerTitle: "Pertimbangkan Pendapat Perubatan Kedua:",
+              considerDescription:
+                "Jika anda mempunyai kebimbangan tentang cara isu ditangani, anda mungkin ingin berunding dengan pakar onkologi lain secara bersemuka.",
+            },
+          },
+        },
+        candidAssessment: {
+          title: "Penilaian Telus",
+          calloutTitle: "Apa yang Disediakan oleh Bahagian Ini:",
+          calloutDescription:
+            "Ini adalah penilaian langsung dan jujur tentang situasi anda seolah-olah anda adalah ahli keluarga pakar onkologi yang memberikan pendapat kedua ini. Ia menyatukan semua penemuan menjadi panduan praktikal dan jelas tentang kekuatan dalam pendekatan semasa anda dan bidang yang membimbangkan.",
+          quickReference: {
+            title: "Rujukan Pantas: Di Mana Perlu Fokus",
+            items: {
+              onlyOne: {
+                title:
+                  "Jika anda hanya mempunyai masa untuk menyemak satu bahagian:",
+                prefix: "Mulakan dengan tab",
+                suffix:
+                  "untuk mengenal pasti sebarang tanda amaran atau jurang yang memerlukan perhatian segera.",
+              },
+              doctorVisit: {
+                title: "Jika anda sedang bersedia untuk lawatan doktor:",
+                prefix: "Fokus pada tab",
+                suffix:
+                  ", yang mengandungi soalan yang diutamakan dan ciri salin ke papan keratan untuk persediaan mudah.",
+              },
+              treatmentOptions: {
+                title: "Jika anda ingin meneroka pilihan rawatan:",
+                prefix: "Semak tab",
+                suffix:
+                  "untuk alternatif berasaskan bukti, ujian klinikal, dan terapi baharu yang relevan dengan kes anda.",
+              },
+              diagnosisConcerns: {
+                title: "Jika anda mempunyai kebimbangan tentang diagnosis:",
+                prefix: "Semak tab",
+                suffix:
+                  "untuk penilaian kepastian diagnostik, diagnosis perbezaan, dan ujian tambahan yang disyorkan.",
+              },
+            },
+          },
+          reminders: {
+            title: "Peringatan Penting",
+            disclaimerTitle:
+              "Ini adalah pendapat kedua, bukan pengganti pasukan penjagaan anda",
+            disclaimerDescription:
+              "Analisis ini berdasarkan dokumentasi yang ada dan garis panduan klinikal standard. Pakar onkologi anda mempunyai konteks tambahan tentang kes anda (status prestasi, komorbiditi, pilihan peribadi, faktor logistik) yang mempengaruhi keputusan rawatan. Gunakan laporan ini sebagai alat untuk perbincangan, bukan sebagai nasihat perubatan muktamad.",
+            nextSteps: "Langkah Seterusnya:",
+            items: {
+              share:
+                "Kongsi laporan ini dengan pakar onkologi dan pasukan penjagaan anda",
+              discuss:
+                "Bincangkan sebarang percanggahan antara penilaian ini dan pelan semasa anda",
+              ask: "Minta doktor anda menangani kebimbangan atau jurang khusus yang dikenal pasti",
+              consider:
+                "Jika anda tetap tidak pasti, pertimbangkan pendapat kedua secara bersemuka dengan pakar onkologi lain",
+              remember:
+                "Ingat: Hak anda untuk memahami rawatan anda dan bertanya soalan",
+            },
+          },
+        },
+      },
       credits: {
         reserveError:
           "Sila tambah kredit untuk meneruskan. Kami tidak dapat menempah kredit untuk permintaan ini.",
