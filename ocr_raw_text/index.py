@@ -453,7 +453,6 @@ def _invoke_hunyuan_ocr(*, image_bytes: bytes, page_number: int) -> Dict[str, An
       completion = client.chat.completions.create(
         model=model,
         messages=messages,
-        temperature=0,
         max_tokens=4096,
       )
       choice = completion.choices[0]
@@ -774,7 +773,6 @@ def _summarize_document(markdown_text: Optional[str], plain_text: str) -> Dict[s
       completion = client.chat.completions.create(
         model=primary_model,
         messages=messages,
-        temperature=0.1,
       )
       if completion.choices:
         content = _extract_message_text(completion.choices[0].message.content)

@@ -1,4 +1,4 @@
-import type { GoogleGenAI } from "@google/genai";
+import { type GoogleGenAI, ThinkingLevel } from "@google/genai";
 import { DEFAULT_KAOPU_MEDGEMMA_MODEL } from "@workers/lib/kaopu/client";
 import type { WorkerLogger } from "@workers/shared/logger";
 import type { RateLimiter } from "@workers/shared/rate-limit";
@@ -509,7 +509,6 @@ Return ONLY a JSON object with:
 
     try {
       const raw = await this.callModelWithFallback(prompt, {
-        temperature: 0.1,
         maxTokens: 65536,
         responseMimeType: "application/json",
       });
@@ -951,7 +950,6 @@ Return ONLY a JSON object:
 
     try {
       const raw = await this.callModelWithFallback(prompt, {
-        temperature: 0.3,
         maxTokens: 65536,
         responseMimeType: "application/json",
       });
@@ -1062,7 +1060,6 @@ Return ONLY a JSON object:
 
       try {
         const raw = await this.callModelWithFallback(prompt, {
-          temperature: 0.3,
           maxTokens: 65536,
           responseMimeType: "application/json",
         });
@@ -1703,7 +1700,6 @@ Return ONLY a JSON object:
   private async callModelWithFallback(
     prompt: string,
     config: {
-      temperature: number;
       maxTokens: number;
       responseMimeType?: string;
     },
@@ -1714,7 +1710,6 @@ Return ONLY a JSON object:
         const response = await this.kaopuClient.chat.completions.create({
           model: MEDGEMMA_MODEL,
           messages: [{ role: "user", content: prompt }],
-          temperature: config.temperature,
           max_tokens: Math.min(config.maxTokens, MEDGEMMA_MAX_OUTPUT),
         });
         const text = extractKaopuText(response);
@@ -1738,11 +1733,13 @@ Return ONLY a JSON object:
         model: SEARCH_MODEL,
         contents: [{ role: "user", parts: [{ text: prompt }] }],
         config: {
-          temperature: config.temperature,
           maxOutputTokens: config.maxTokens,
           ...(config.responseMimeType
             ? { responseMimeType: config.responseMimeType }
             : {}),
+          thinkingConfig: {
+            thinkingLevel: ThinkingLevel.HIGH,
+          },
         },
       });
       const raw = getResponseText(response);
@@ -1763,7 +1760,6 @@ Return ONLY a JSON object:
       const response = await this.openAiClient.chat.completions.create({
         model: this.openAiModel ?? "gemini-3-flash-preview",
         messages: [{ role: "user", content: prompt }],
-        temperature: config.temperature,
         max_tokens: Math.min(config.maxTokens, 8000),
       });
       const text = extractKaopuText(response);

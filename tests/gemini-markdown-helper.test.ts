@@ -26,6 +26,10 @@ vi.mock("@google/genai", () => {
 
   return {
     GoogleGenAI: MockGoogleGenAI,
+    ThinkingLevel: {
+      LOW: "LOW",
+      HIGH: "HIGH",
+    },
   };
 });
 
