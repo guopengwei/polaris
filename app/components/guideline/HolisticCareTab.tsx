@@ -22,6 +22,8 @@ import { InfoCallout, SectionCard } from "./utils";
 export function HolisticCareTab({ holistic }: { holistic: HolisticSection }) {
   const t = useTranslations().dashboard.guidelines.components.holistic;
 
+  const common = useTranslations().common;
+
   const familialPatternLabels = {
     likely_familial: t.patterns.likelyFamilial,
     possibly_familial: t.patterns.possiblyFamilial,
@@ -38,6 +40,12 @@ export function HolisticCareTab({ holistic }: { holistic: HolisticSection }) {
     avoid: <XCircle className="size-4 text-destructive" />,
     use_with_caution: <AlertCircle className="size-4 text-amber-600" />,
     acceptable: <CheckCircle className="size-4 text-emerald-600" />,
+  };
+
+  const supplementRecommendationLabels: Record<string, string> = {
+    avoid: common.recommendations.avoid,
+    use_with_caution: common.recommendations.use_with_caution,
+    acceptable: common.recommendations.acceptable,
   };
 
   return (
@@ -125,10 +133,13 @@ export function HolisticCareTab({ holistic }: { holistic: HolisticSection }) {
                                   ]
                                 }
                                 <span className="break-words text-sm capitalize">
-                                  {interaction.recommendation.replace(
-                                    /_/g,
-                                    " ",
-                                  )}
+                                  {supplementRecommendationLabels[
+                                    interaction.recommendation
+                                  ] ??
+                                    interaction.recommendation.replace(
+                                      /_/g,
+                                      " ",
+                                    )}
                                 </span>
                               </div>
                             </TableCell>

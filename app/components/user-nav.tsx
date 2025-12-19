@@ -15,7 +15,7 @@ import {
   DropdownMenuTrigger,
 } from "~/components/ui/dropdown-menu";
 import { useAuthUser } from "~/hooks/use-auth-user";
-import { getRoleDisplayName, isValidUserRole } from "~/lib/constants/roles";
+import { isValidUserRole } from "~/lib/constants/roles";
 import { useScrollToTopOnOpen } from "~/lib/hooks/use-scroll-to-top-on-open";
 import { useTranslations } from "~/lib/i18n/context";
 import { getAvatarUrl } from "~/lib/utils";
@@ -23,6 +23,7 @@ import { Button } from "./ui/button";
 
 export function UserNav() {
   const { userNav: t } = useTranslations();
+  const common = useTranslations().common;
   const { user } = useAuthUser();
   const navigate = useNavigate();
   const submit = useSubmit();
@@ -32,7 +33,7 @@ export function UserNav() {
   const alt = user?.name ?? t.avatarAlt;
   const avatar = avatarUrl || placeholderUrl;
   const roleLabel = isValidUserRole(user.role)
-    ? getRoleDisplayName(user.role)
+    ? common.roles[user.role as keyof typeof common.roles]
     : undefined;
 
   return (

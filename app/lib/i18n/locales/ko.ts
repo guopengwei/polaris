@@ -7,7 +7,19 @@ export const ko: TranslationDictionaryOverride = {
     home: "홈",
     labels: {
       patient: "환자",
-      you: "나",
+      you: "귀하",
+    },
+    roles: {
+      patient: "환자 또는 가족 구성원",
+      caregiver_support: "지원팀",
+      caregiver_family_doctor: "가정의",
+      caregiver_oncologist: "종양 전문의",
+      admin: "관리자",
+    },
+    recommendations: {
+      avoid: "피함",
+      use_with_caution: "주의해서 사용",
+      acceptable: "허용 가능",
     },
     actions: {
       signIn: "로그인",
@@ -90,6 +102,22 @@ export const ko: TranslationDictionaryOverride = {
       error: "오류",
       warning: "경고",
       info: "정보",
+      pending: "대기 중",
+      ready: "준비됨",
+      failed: "실패함",
+      archived: "보관됨",
+      open: "열림",
+      snoozed: "다시 알림",
+      cleared: "삭제됨",
+    },
+    priorities: {
+      low: "낮음",
+      normal: "보통",
+      standard: "표준",
+      medium: "중간",
+      high: "높음",
+      urgent: "긴급",
+      critical: "치명적",
     },
     messages: {
       pleaseTryAgain: "다시 시도해 주세요",

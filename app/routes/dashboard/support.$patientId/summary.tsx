@@ -78,6 +78,8 @@ function SummaryTab({ summary }: { summary: SupportPatientSummary }) {
     ? extractSecondOpinionSummary(secondOpinionSummary.report)
     : t.insights.secondOpinion.empty;
 
+  const common = useTranslations().common;
+
   return (
     <div className="space-y-6">
       <Card>
@@ -151,7 +153,12 @@ function SummaryTab({ summary }: { summary: SupportPatientSummary }) {
                   <span className="font-medium">{doc.title}</span>
                   <span className="text-muted-foreground text-xs">
                     {t.documents.metaTemplate
-                      .replace("{status}", formatReadable(doc.status))
+                      .replace(
+                        "{status}",
+                        common.status[
+                          doc.status as keyof typeof common.status
+                        ] ?? doc.status,
+                      )
                       .replace("{relative}", formatRelative(doc.uploadedAt, t))}
                   </span>
                 </div>
@@ -190,7 +197,9 @@ function SummaryTab({ summary }: { summary: SupportPatientSummary }) {
                     </span>
                   </div>
                   <span className="text-muted-foreground text-xs uppercase">
-                    {formatReadable(task.priority)}
+                    {common.priorities[
+                      task.priority as keyof typeof common.priorities
+                    ] ?? task.priority}
                   </span>
                 </div>
               ))
@@ -312,13 +321,6 @@ function formatRelative(
   } catch {
     return t.relativeFallbacks.recently;
   }
-}
-
-function formatReadable(value: string) {
-  return value
-    .split("_")
-    .map((segment) => segment.charAt(0).toUpperCase() + segment.slice(1))
-    .join(" ");
 }
 
 function extractSecondOpinionSummary(raw: string): string {
