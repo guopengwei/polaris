@@ -495,6 +495,138 @@ export const vi: TranslationDictionaryOverride = {
   legal: {
     documents: legalDocuments.vi,
   },
+  emails: {
+    footerCopyright: "© 2024 Polaris Health. Bảo lưu mọi quyền.",
+    verification: {
+      subject: "Xác minh tài khoản Polaris Health của bạn",
+      heroTitle: "Chào mừng bạn đến với Polaris Health",
+      heroSubtitle: "Hành trình chăm sóc sức khỏe của bạn bắt đầu tại đây",
+      heading: "Xác minh địa chỉ email của bạn",
+      greeting: "Xin chào {name},",
+      intro:
+        "Cảm ơn bạn đã đăng ký Polaris Health! Để hoàn tất đăng ký và bắt đầu quản lý thông tin sức khỏe của mình, vui lòng xác minh địa chỉ email của bạn bằng cách nhấp vào nút bên dưới.",
+      action: "Xác minh địa chỉ email",
+      copyInstruction:
+        "Hoặc sao chép và dán liên kết này vào trình duyệt của bạn:",
+      expiryLabel: "Quan trọng:",
+      expiryDetail:
+        "Liên kết xác minh này sẽ hết hạn sau 24 giờ vì lý do bảo mật.",
+      ignore:
+        "Nếu bạn không tạo tài khoản với Polaris Health, vui lòng bỏ qua email này.",
+    },
+    passwordReset: {
+      subject: "Đặt lại mật khẩu Polaris Health của bạn",
+      heroTitle: "Đặt lại mật khẩu",
+      heroSubtitle: "Bảo mật tài khoản của bạn",
+      heading: "Đặt lại mật khẩu của bạn",
+      greeting: "Xin chào {name},",
+      intro:
+        "Chúng tôi đã nhận được yêu cầu đặt lại mật khẩu tài khoản Polaris Health của bạn. Nếu bạn thực hiện yêu cầu này, vui lòng nhấp vào nút bên dưới để tạo mật khẩu mới.",
+      action: "Đặt lại mật khẩu",
+      copyInstruction:
+        "Hoặc sao chép và dán liên kết này vào trình duyệt của bạn:",
+      expiryLabel: "Thông báo bảo mật:",
+      expiryDetail:
+        "Liên kết đặt lại mật khẩu này sẽ hết hạn sau 1 giờ để bảo vệ bạn.",
+      ignore:
+        "Nếu bạn không yêu cầu đặt lại mật khẩu, vui lòng bỏ qua email này. Tài khoản của bạn vẫn được an toàn.",
+      supportNote:
+        "Nếu bạn cần hỗ trợ thêm, vui lòng liên hệ với nhóm hỗ trợ của chúng tôi.",
+    },
+    taskReminder: {
+      common: {
+        greeting: "Xin chào {name},",
+        labels: {
+          task: "Công việc",
+          due: "Hạn chót",
+          priority: "Ưu tiên",
+          category: "Danh mục",
+          notes: "Ghi chú",
+          createdBy: "Người tạo",
+        },
+        cta: "Xem công việc",
+        signature: "Trân trọng,\nNhóm Polaris Health",
+      },
+      created: {
+        subject: "Công việc mới: {title}",
+        heading: "Đã thêm công việc mới",
+        intro: "Một công việc mới đã được thêm vào:",
+        introWithCreator: "Một công việc mới đã được thêm bởi {creator}:",
+        closing: "Bạn có thể xem và quản lý công việc này bất cứ lúc nào.",
+      },
+      dueSoon: {
+        subject: "Nhắc nhở: {title} sẽ hết hạn sau 24 giờ",
+        heading: "Công việc sắp đến hạn",
+        intro: "Đây là lời nhắc rằng công việc sau đây sẽ hết hạn sau 24 giờ:",
+        closing: "Đừng quên hoàn thành công việc này trước thời hạn!",
+      },
+      dueUrgent: {
+        subject: "Khẩn cấp: {title} sẽ hết hạn sau 1 giờ",
+        heading: "Nhắc nhở công việc khẩn cấp",
+        intro: "Công việc này sẽ hết hạn sau 1 giờ:",
+        closing: "Vui lòng hoàn thành công việc này càng sớm càng tốt!",
+      },
+    },
+    templates: {
+      message_received: {
+        subject: "Tin nhắn mới từ {{senderName}}",
+        html: '<div><p>Xin chào {{firstName}},</p><p>Bạn có tin nhắn mới từ {{senderName}}.</p><p><strong>Đã gửi:</strong> {{sentTime}}</p><p>{{message}}</p><p><a href="{{messageUrl}}">Xem tin nhắn</a></p><p>Trân trọng,<br/>Nhóm Polaris Health</p></div>',
+        text: "Xin chào {{firstName}},\nBạn có tin nhắn mới từ {{senderName}} (đã gửi {{sentTime}}):\n{{message}}\nXem: {{messageUrl}}\n\nTrân trọng,\nNhóm Polaris Health",
+      },
+      caregiver_invitation_sent: {
+        subject: "{{patientName}} đã mời bạn tham gia nhóm hỗ trợ của họ",
+        html: '<div><p>Xin chào {{caregiverName}},</p><p>{{patientName}} đã mời bạn tham gia nhóm hỗ trợ của họ trên Polaris Health.</p><p>Vai trò: {{relationship}}</p><p>Lời mời hết hạn: {{expirationDate}}</p><p><a href="{{acceptInvitationUrl}}">Chấp nhận lời mời</a></p><p>Trân trọng,<br/>Nhóm Polaris Health</p></div>',
+        text: "Xin chào {{caregiverName}},\n{{patientName}} đã mời bạn tham gia nhóm hỗ trợ của họ.\nVai trò: {{relationship}}\nLời mời hết hạn: {{expirationDate}}\nChấp nhận: {{acceptInvitationUrl}}\n\nTrân trọng,\nNhóm Polaris Health",
+      },
+      caregiver_invitation_accepted: {
+        subject: "{{caregiverName}} đã chấp nhận lời mời của bạn",
+        html: '<div><p>Xin chào {{patientName}},</p><p>{{caregiverName}} đã chấp nhận lời mời của bạn.</p><p>Email: {{caregiverEmail}}</p><p>Mối quan hệ: {{relationship}}</p><p><a href="{{caregiversUrl}}">Quản lý nhóm hỗ trợ</a></p><p>Trân trọng,<br/>Nhóm Polaris Health</p></div>',
+        text: "Xin chào {{patientName}},\n{{caregiverName}} đã chấp nhận lời mời của bạn.\nEmail: {{caregiverEmail}}\nMối quan hệ: {{relationship}}\nQuản lý: {{caregiversUrl}}\n\nTrân trọng,\nNhóm Polaris Health",
+      },
+      caregiver_invitation_cancelled: {
+        subject: "{{patientName}} đã hủy lời mời của bạn",
+        html: "<div><p>Xin chào {{caregiverName}},</p><p>{{patientName}} đã hủy lời mời tham gia nhóm hỗ trợ của họ dành cho bạn.</p><p>Nếu điều này có vẻ bất ngờ, vui lòng liên hệ trực tiếp với họ.</p><p>Trân trọng,<br/>Nhóm Polaris Health</p></div>",
+        text: "Xin chào {{caregiverName}},\n{{patientName}} đã hủy lời mời tham gia nhóm hỗ trợ của họ dành cho bạn.\nNếu điều này có vẻ bất ngờ, vui lòng liên hệ trực tiếp với họ.\n\nTrân trọng,\nNhóm Polaris Health",
+      },
+      caregiver_invitation_resent: {
+        subject:
+          "Nhắc nhở: {{patientName}} đã mời bạn tham gia nhóm hỗ trợ của họ",
+        html: '<div><p>Xin chào {{caregiverName}},</p><p>Đây là lời nhắc rằng {{patientName}} đã mời bạn tham gia nhóm hỗ trợ của họ.</p><p>Vai trò: {{relationship}}</p><p>Lời mời hết hạn: {{newExpirationDate}}</p><p><a href="{{acceptInvitationUrl}}">Chấp nhận lời mời</a></p><p>Trân trọng,<br/>Nhóm Polaris Health</p></div>',
+        text: "Xin chào {{caregiverName}},\nNhắc nhở: {{patientName}} đã mời bạn tham gia nhóm hỗ trợ của họ.\nVai trò: {{relationship}}\nLời mời hết hạn: {{newExpirationDate}}\nChấp nhận: {{acceptInvitationUrl}}\n\nTrân trọng,\nNhóm Polaris Health",
+      },
+      caregiver_permission_updated: {
+        subject: "Quyền của bạn đối với {{patientName}} đã được cập nhật",
+        html: '<div><p>Xin chào {{caregiverName}},</p><p>{{patientName}} đã cập nhật quyền của bạn.</p><p>Trước đó: {{previousPermission}}</p><p>Mới: {{newPermission}}</p><p><a href="{{supportWorkspaceUrl}}">Mở không gian làm việc hỗ trợ</a></p><p>Trân trọng,<br/>Nhóm Polaris Health</p></div>',
+        text: "Xin chào {{caregiverName}},\n{{patientName}} đã cập nhật quyền của bạn.\nTrước đó: {{previousPermission}}\nMới: {{newPermission}}\nMở không gian làm việc: {{supportWorkspaceUrl}}\n\nTrân trọng,\nNhóm Polaris Health",
+      },
+      caregiver_access_revoked: {
+        subject: "Quyền truy cập của bạn đối với {{patientName}} đã bị thu hồi",
+        html: "<div><p>Xin chào {{caregiverName}},</p><p>{{patientName}} đã thu hồi quyền truy cập của bạn vào thông tin sức khỏe của họ.</p><p>Nếu điều này là bất ngờ, vui lòng liên hệ trực tiếp với họ.</p><p>Trân trọng,<br/>Nhóm Polaris Health</p></div>",
+        text: "Xin chào {{caregiverName}},\n{{patientName}} đã thu hồi quyền truy cập của bạn vào thông tin sức khỏe của họ.\nNếu điều này là bất ngờ, vui lòng liên hệ trực tiếp với họ.\n\nTrân trọng,\nNhóm Polaris Health",
+      },
+      caregiver_manage_access_approved: {
+        subject:
+          "{{patientName}} đã phê duyệt yêu cầu truy cập quản lý của bạn",
+        html: '<div><p>Xin chào {{caregiverName}},</p><p>{{patientName}} đã phê duyệt yêu cầu truy cập quản lý của bạn. Bây giờ bạn có thể quản lý tài liệu, tin nhắn và công việc.</p><p><a href="{{supportWorkspaceUrl}}">Mở không gian làm việc hỗ trợ</a></p><p>Trân trọng,<br/>Nhóm Polaris Health</p></div>',
+        text: "Xin chào {{caregiverName}},\n{{patientName}} đã phê duyệt yêu cầu truy cập quản lý của bạn. Bây giờ bạn có thể quản lý tài liệu, tin nhắn và công việc.\nMở không gian làm việc: {{supportWorkspaceUrl}}\n\nTrân trọng,\nNhóm Polaris Health",
+      },
+      caregiver_manage_access_denied: {
+        subject: "{{patientName}} đã từ chối yêu cầu truy cập quản lý của bạn",
+        html: '<div><p>Xin chào {{caregiverName}},</p><p>{{patientName}} đã từ chối yêu cầu truy cập quản lý của bạn. Bạn vẫn có quyền truy cập chỉ xem.</p><p><a href="{{supportWorkspaceUrl}}">Mở không gian làm việc hỗ trợ</a></p><p>Trân trọng,<br/>Nhóm Polaris Health</p></div>',
+        text: "Xin chào {{caregiverName}},\n{{patientName}} đã từ chối yêu cầu truy cập quản lý của bạn. Bạn vẫn có quyền truy cập chỉ xem.\nMở không gian làm việc: {{supportWorkspaceUrl}}\n\nTrân trọng,\nNhóm Polaris Health",
+      },
+      manage_access_request_patient: {
+        subject: "{{caregiverName}} đã yêu cầu truy cập quản lý",
+        html: '<div><p>Xin chào {{patientName}},</p><p>{{caregiverName}} ({{caregiverEmail}}) đã yêu cầu quyền truy cập cấp quản lý để giúp phân loại tài liệu và công việc.</p><p><a href="{{dashboardUrl}}">Xem xét yêu cầu</a></p><p>Nếu bạn đã phản hồi, bạn có thể bỏ qua email này.</p><p>Trân trọng,<br/>Nhóm Polaris Health</p></div>',
+        text: "Xin chào {{patientName}},\n{{caregiverName}} ({{caregiverEmail}}) đã yêu cầu quyền truy cập cấp quản lý để giúp phân loại tài liệu và công việc.\nXem xét yêu cầu: {{dashboardUrl}}\nNếu bạn đã phản hồi, bạn có thể bỏ qua email này.\n\nTrân trọng,\nNhóm Polaris Health",
+      },
+      manage_access_request_decision: {
+        subject: "Yêu cầu truy cập quản lý của bạn đã được {{decision}}",
+        html: '<div><p>Xin chào {{caregiverName}},</p><p>Yêu cầu truy cập quản lý của bạn dành cho {{patientName}} đã được {{decision}}.</p><p><a href="{{dashboardUrl}}">Mở không gian làm việc</a></p><p>Trân trọng,<br/>Nhóm Polaris Health</p></div>',
+        text: "Xin chào {{caregiverName}},\nYêu cầu truy cập quản lý của bạn dành cho {{patientName}} đã được {{decision}}.\nMở không gian làm việc: {{dashboardUrl}}\n\nTrân trọng,\nNhóm Polaris Health",
+      },
+    },
+  },
   auth: {
     common: {
       emailLabel: "Email",

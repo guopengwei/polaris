@@ -392,6 +392,138 @@ export const id: TranslationDictionaryOverride = {
   legal: {
     documents: legalDocuments.id,
   },
+  emails: {
+    footerCopyright: "© 2024 Polaris Health. Hak Cipta Dilindungi.",
+    verification: {
+      subject: "Verifikasi akun Polaris Health Anda",
+      heroTitle: "Selamat Datang di Polaris Health",
+      heroSubtitle: "Perjalanan kesehatan Anda dimulai di sini",
+      heading: "Verifikasi Alamat Email Anda",
+      greeting: "Halo {name},",
+      intro:
+        "Terima kasih telah mendaftar di Polaris Health! Untuk menyelesaikan pendaftaran dan mulai mengelola informasi kesehatan Anda, silakan verifikasi alamat email Anda dengan mengeklik tombol di bawah ini.",
+      action: "Verifikasi Alamat Email",
+      copyInstruction: "Atau salin dan tempel tautan ini ke browser Anda:",
+      expiryLabel: "Penting:",
+      expiryDetail:
+        "Tautan verifikasi ini akan kedaluwarsa dalam 24 jam demi keamanan Anda.",
+      ignore:
+        "Jika Anda tidak membuat akun di Polaris Health, harap abaikan email ini.",
+    },
+    passwordReset: {
+      subject: "Reset kata sandi Polaris Health Anda",
+      heroTitle: "Reset Kata Sandi",
+      heroSubtitle: "Amankan akun Anda",
+      heading: "Reset Kata Sandi Anda",
+      greeting: "Halo {name},",
+      intro:
+        "Kami menerima permintaan untuk mereset kata sandi akun Polaris Health Anda. Jika Anda membuat permintaan ini, silakan klik tombol di bawah ini untuk membuat kata sandi baru.",
+      action: "Reset Kata Sandi",
+      copyInstruction: "Atau salin dan tempel tautan ini ke browser Anda:",
+      expiryLabel: "Pemberitahuan Keamanan:",
+      expiryDetail:
+        "Tautan reset kata sandi ini akan kedaluwarsa dalam 1 jam demi perlindungan Anda.",
+      ignore:
+        "Jika Anda tidak meminta reset kata sandi, harap abaikan email ini. Akun Anda tetap aman.",
+      supportNote:
+        "Jika Anda memerlukan bantuan lebih lanjut, silakan hubungi tim dukungan kami.",
+    },
+    taskReminder: {
+      common: {
+        greeting: "Halo {name},",
+        labels: {
+          task: "Tugas",
+          due: "Jatuh Tempo",
+          priority: "Prioritas",
+          category: "Kategori",
+          notes: "Catatan",
+          createdBy: "Dibuat oleh",
+        },
+        cta: "Lihat Tugas",
+        signature: "Salam hangat,\nTim Polaris Health",
+      },
+      created: {
+        subject: "Tugas Baru: {title}",
+        heading: "Tugas Baru Ditambahkan",
+        intro: "Tugas baru telah ditambahkan:",
+        introWithCreator: "Tugas baru telah ditambahkan oleh {creator}:",
+        closing: "Anda dapat melihat dan mengelola tugas ini kapan saja.",
+      },
+      dueSoon: {
+        subject: "Pengingat: {title} jatuh tempo dalam 24 jam",
+        heading: "Tugas Segera Jatuh Tempo",
+        intro:
+          "Ini adalah pengingat bahwa tugas berikut jatuh tempo dalam 24 jam:",
+        closing:
+          "Jangan lupa untuk menyelesaikan tugas ini sebelum batas waktu!",
+      },
+      dueUrgent: {
+        subject: "Mendesak: {title} jatuh tempo dalam 1 jam",
+        heading: "Pengingat Tugas Mendesak",
+        intro: "Tugas ini jatuh tempo dalam 1 jam:",
+        closing: "Harap selesaikan tugas ini sesegera mungkin!",
+      },
+    },
+    templates: {
+      message_received: {
+        subject: "Pesan Baru dari {{senderName}}",
+        html: '<div><p>Halo {{firstName}},</p><p>Anda memiliki pesan baru dari {{senderName}}.</p><p><strong>Dikirim:</strong> {{sentTime}}</p><p>{{message}}</p><p><a href="{{messageUrl}}">Lihat pesan</a></p><p>Salam hangat,<br/>Tim Polaris Health</p></div>',
+        text: "Halo {{firstName}},\nAnda memiliki pesan baru dari {{senderName}} (dikirim {{sentTime}}):\n{{message}}\nLihat: {{messageUrl}}\n\nSalam hangat,\nTim Polaris Health",
+      },
+      caregiver_invitation_sent: {
+        subject:
+          "{{patientName}} mengundang Anda untuk bergabung dengan tim pendukung mereka",
+        html: '<div><p>Halo {{caregiverName}},</p><p>{{patientName}} mengundang Anda untuk bergabung dengan tim pendukung mereka di Polaris Health.</p><p>Peran: {{relationship}}</p><p>Undangan kedaluwarsa: {{expirationDate}}</p><p><a href="{{acceptInvitationUrl}}">Terima undangan</a></p><p>Salam hangat,<br/>Tim Polaris Health</p></div>',
+        text: "Halo {{caregiverName}},\n{{patientName}} mengundang Anda untuk bergabung dengan tim pendukung mereka.\nPeran: {{relationship}}\nUndangan kedaluwarsa: {{expirationDate}}\nTerima: {{acceptInvitationUrl}}\n\nSalam hangat,\nTim Polaris Health",
+      },
+      caregiver_invitation_accepted: {
+        subject: "{{caregiverName}} menerima undangan Anda",
+        html: '<div><p>Halo {{patientName}},</p><p>{{caregiverName}} menerima undangan Anda.</p><p>Email: {{caregiverEmail}}</p><p>Hubungan: {{relationship}}</p><p><a href="{{caregiversUrl}}">Kelola tim pendukung</a></p><p>Salam hangat,<br/>Tim Polaris Health</p></div>',
+        text: "Halo {{patientName}},\n{{caregiverName}} menerima undangan Anda.\nEmail: {{caregiverEmail}}\nHubungan: {{relationship}}\nKelola: {{caregiversUrl}}\n\nSalam hangat,\nTim Polaris Health",
+      },
+      caregiver_invitation_cancelled: {
+        subject: "{{patientName}} membatalkan undangan Anda",
+        html: "<div><p>Halo {{caregiverName}},</p><p>{{patientName}} membatalkan undangan mereka untuk Anda bergabung dengan tim pendukung mereka.</p><p>Jika ini tampak tidak terduga, silakan hubungi mereka secara langsung.</p><p>Salam hangat,<br/>Tim Polaris Health</p></div>",
+        text: "Halo {{caregiverName}},\n{{patientName}} membatalkan undangan mereka untuk Anda bergabung dengan tim pendukung mereka.\nJika ini tampak tidak terduga, silakan hubungi mereka secara langsung.\n\nSalam hangat,\nTim Polaris Health",
+      },
+      caregiver_invitation_resent: {
+        subject:
+          "Pengingat: {{patientName}} mengundang Anda ke tim pendukung mereka",
+        html: '<div><p>Halo {{caregiverName}},</p><p>Ini adalah pengingat bahwa {{patientName}} mengundang Anda ke tim pendukung mereka.</p><p>Peran: {{relationship}}</p><p>Undangan kedaluwarsa: {{newExpirationDate}}</p><p><a href="{{acceptInvitationUrl}}">Terima undangan</a></p><p>Salam hangat,<br/>Tim Polaris Health</p></div>',
+        text: "Halo {{caregiverName}},\nPengingat: {{patientName}} mengundang Anda ke tim pendukung mereka.\nPeran: {{relationship}}\nUndangan kedaluwarsa: {{newExpirationDate}}\nTerima: {{acceptInvitationUrl}}\n\nSalam hangat,\nTim Polaris Health",
+      },
+      caregiver_permission_updated: {
+        subject: "Izin Anda untuk {{patientName}} telah diperbarui",
+        html: '<div><p>Halo {{caregiverName}},</p><p>{{patientName}} memperbarui izin Anda.</p><p>Sebelumnya: {{previousPermission}}</p><p>Baru: {{newPermission}}</p><p><a href="{{supportWorkspaceUrl}}">Buka ruang kerja dukungan</a></p><p>Salam hangat,<br/>Tim Polaris Health</p></div>',
+        text: "Halo {{caregiverName}},\n{{patientName}} memperbarui izin Anda.\nSebelumnya: {{previousPermission}}\nBaru: {{newPermission}}\nBuka ruang kerja: {{supportWorkspaceUrl}}\n\nSalam hangat,\nTim Polaris Health",
+      },
+      caregiver_access_revoked: {
+        subject: "Akses Anda ke {{patientName}} dicabut",
+        html: "<div><p>Halo {{caregiverName}},</p><p>{{patientName}} mencabut akses Anda ke informasi kesehatan mereka.</p><p>Jika ini tidak terduga, silakan hubungi mereka secara langsung.</p><p>Salam hangat,<br/>Tim Polaris Health</p></div>",
+        text: "Halo {{caregiverName}},\n{{patientName}} mencabut akses Anda ke informasi kesehatan mereka.\nJika ini tidak terduga, silakan hubungi mereka secara langsung.\n\nSalam hangat,\nTim Polaris Health",
+      },
+      caregiver_manage_access_approved: {
+        subject: "{{patientName}} menyetujui permintaan akses pengelolaan Anda",
+        html: '<div><p>Halo {{caregiverName}},</p><p>{{patientName}} menyetujui permintaan akses pengelolaan Anda. Anda sekarang dapat mengelola dokumen, pesan, dan tugas.</p><p><a href="{{supportWorkspaceUrl}}">Buka ruang kerja dukungan</a></p><p>Salam hangat,<br/>Tim Polaris Health</p></div>',
+        text: "Halo {{caregiverName}},\n{{patientName}} menyetujui permintaan akses pengelolaan Anda. Anda sekarang dapat mengelola dokumen, pesan, dan tugas.\nBuka ruang kerja: {{supportWorkspaceUrl}}\n\nSalam hangat,\nTim Polaris Health",
+      },
+      caregiver_manage_access_denied: {
+        subject: "{{patientName}} menolak permintaan akses pengelolaan Anda",
+        html: '<div><p>Halo {{caregiverName}},</p><p>{{patientName}} menolak permintaan akses pengelolaan Anda. Anda tetap memiliki akses lihat-saja.</p><p><a href="{{supportWorkspaceUrl}}">Buka ruang kerja dukungan</a></p><p>Salam hangat,<br/>Tim Polaris Health</p></div>',
+        text: "Halo {{caregiverName}},\n{{patientName}} menolak permintaan akses pengelolaan Anda. Anda tetap memiliki akses lihat-saja.\nBuka ruang kerja: {{supportWorkspaceUrl}}\n\nSalam hangat,\nTim Polaris Health",
+      },
+      manage_access_request_patient: {
+        subject: "{{caregiverName}} meminta akses pengelolaan",
+        html: '<div><p>Halo {{patientName}},</p><p>{{caregiverName}} ({{caregiverEmail}}) meminta akses tingkat pengelolaan untuk membantu memilah dokumen dan tugas.</p><p><a href="{{dashboardUrl}}">Tinjau permintaan</a></p><p>If you\'ve already responded, you can ignore this email.</p><p>Salam hangat,<br/>Tim Polaris Health</p></div>',
+        text: "Halo {{patientName}},\n{{caregiverName}} ({{caregiverEmail}}) meminta akses tingkat pengelolaan untuk membantu memilah dokumen dan tugas.\nTinjau permintaan: {{dashboardUrl}}\nIf you've already responded, you can ignore this email.\n\nSalam hangat,\nTim Polaris Health",
+      },
+      manage_access_request_decision: {
+        subject: "Permintaan akses pengelolaan Anda telah {{decision}}",
+        html: '<div><p>Halo {{caregiverName}},</p><p>Permintaan akses pengelolaan Anda untuk {{patientName}} telah {{decision}}.</p><p><a href="{{dashboardUrl}}">Buka ruang kerja</a></p><p>Salam hangat,<br/>Tim Polaris Health</p></div>',
+        text: "Halo {{caregiverName}},\nPermintaan akses pengelolaan Anda untuk {{patientName}} telah {{decision}}.\nBuka ruang kerja: {{dashboardUrl}}\n\nSalam hangat,\nTim Polaris Health",
+      },
+    },
+  },
   auth: {
     common: {
       emailLabel: "Email",

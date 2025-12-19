@@ -6,6 +6,8 @@ import { cache } from "react";
 import { PENDING_USER_ROLE, userRoleSchema } from "~/lib/constants/roles";
 import { db } from "~/lib/database/db.server";
 import { env as appEnv, isDevelopment, isProduction } from "~/lib/env.server";
+import { DEFAULT_LANGUAGE } from "~/lib/i18n/config";
+import { resolveRequestLanguage } from "~/lib/i18n/server";
 import { reportError } from "~/lib/utils/error-reporting.server";
 
 // biome-ignore lint/suspicious/noExplicitAny: Better Auth types expect a ZodType interface here
@@ -44,7 +46,7 @@ const options = {
   emailAndPassword: {
     enabled: true,
     requireEmailVerification: true,
-    sendResetPassword: async ({ user, url, token }) => {
+    sendResetPassword: async ({ user, url, token }, request) => {
       if (isDevelopment) {
         console.log("Send email to reset password");
         console.log("User", user);
@@ -56,11 +58,15 @@ const options = {
         );
 
         const firstName = user.name?.split(" ")[0] || "there";
+        const language = request
+          ? (await resolveRequestLanguage(request)).language
+          : DEFAULT_LANGUAGE;
 
         await sendPasswordResetEmail({
           to: user.email,
           firstName,
           resetUrl: url,
+          language,
         }).catch((error) => {
           reportError("Failed to send password reset email", error, {
             operation: "sendPasswordResetEmail",
@@ -74,7 +80,7 @@ const options = {
   emailVerification: {
     sendOnSignUp: true,
     autoSignInAfterVerification: true,
-    sendVerificationEmail: async ({ user, url, token }) => {
+    sendVerificationEmail: async ({ user, url, token }, request) => {
       if (isDevelopment) {
         console.log("Send email to verify email address");
         console.log(user, url, token);
@@ -84,11 +90,15 @@ const options = {
         );
 
         const firstName = user.name?.split(" ")[0] || "there";
+        const language = request
+          ? (await resolveRequestLanguage(request)).language
+          : DEFAULT_LANGUAGE;
 
         await sendVerificationEmail({
           to: user.email,
           firstName,
           verificationUrl: url,
+          language,
         }).catch((error) => {
           reportError("Failed to send verification email", error, {
             operation: "sendVerificationEmail",

@@ -8,6 +8,9 @@ import {
   notificationPreferences,
   user,
 } from "~/lib/database/schema";
+import { DEFAULT_LANGUAGE, isLanguageCode } from "~/lib/i18n/config";
+import { getMergedDictionary } from "~/lib/i18n/dictionaries";
+import type { LanguageCode } from "~/lib/i18n/types";
 
 export interface EmailNotification {
   id: string;
@@ -34,6 +37,12 @@ export interface EmailTemplate {
   category: "transactional" | "marketing" | "alert";
 }
 
+type LocalizedTemplate = {
+  subject: string;
+  html: string;
+  text?: string;
+};
+
 export interface NotificationPreference {
   userId: string;
   email: string;
@@ -49,6 +58,38 @@ export interface NotificationPreference {
   };
   frequency: "immediate" | "daily" | "weekly" | "never";
   digestTime?: string; // HH:MM format for daily/weekly digests
+}
+
+function resolveLanguage(
+  data?: Record<string, unknown>,
+  fallback?: LanguageCode,
+): LanguageCode {
+  if (data && isLanguageCode(data.language)) {
+    return data.language;
+  }
+  if (fallback && isLanguageCode(fallback)) {
+    return fallback;
+  }
+  return DEFAULT_LANGUAGE;
+}
+
+function getLocalizedTemplate(
+  templateId: string,
+  language: LanguageCode,
+): { subject: string; htmlBody: string; textBody?: string } | null {
+  const localized = (
+    getMergedDictionary(language).emails as {
+      templates?: Record<string, LocalizedTemplate>;
+    }
+  ).templates?.[templateId];
+
+  if (!localized) return null;
+
+  return {
+    subject: localized.subject,
+    htmlBody: localized.html,
+    textBody: localized.text,
+  };
 }
 
 // Email template definitions
@@ -992,20 +1033,27 @@ export class EmailNotificationService {
     options: {
       priority?: EmailNotification["priority"];
       scheduledAt?: string;
+      language?: LanguageCode;
     } = {},
   ): Promise<string> {
-    const template = emailTemplates[templateId];
+    const language = resolveLanguage(data, options.language);
+    const template =
+      getLocalizedTemplate(templateId, language) || emailTemplates[templateId];
     if (!template) {
       throw new Error(`Email template ${templateId} not found`);
     }
 
-    const subject = this.replaceTemplateVariables(template.subject, data);
+    const dataWithLanguage = { ...data, language };
+    const subject = this.replaceTemplateVariables(
+      template.subject,
+      dataWithLanguage,
+    );
 
     return this.sendNotification({
       to,
       subject,
       template: templateId,
-      data,
+      data: dataWithLanguage,
       priority: options.priority || "normal",
       scheduledAt: options.scheduledAt,
     });
@@ -1126,15 +1174,28 @@ export class EmailNotificationService {
         return;
       }
 
-      const template = emailTemplates[notification.template];
-      const htmlBody = template ? template.htmlBody : "";
+      const language = resolveLanguage(notification.data);
+      const template =
+        getLocalizedTemplate(notification.template, language) ||
+        emailTemplates[notification.template];
+      const htmlBody = template
+        ? this.replaceTemplateVariables(
+            template.htmlBody,
+            notification.data ?? {},
+          )
+        : "";
 
       // Send email using your email service (e.g., SendGrid, AWS SES, etc.)
       const success = await this.sendEmail({
         to: notification.to,
         subject: notification.subject,
         htmlBody,
-        textBody: template?.textBody || "",
+        textBody: template?.textBody
+          ? this.replaceTemplateVariables(
+              template.textBody,
+              notification.data ?? {},
+            )
+          : "",
       });
 
       if (success) {

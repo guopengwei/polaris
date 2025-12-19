@@ -483,6 +483,133 @@ export const ar: TranslationDictionaryOverride = {
   legal: {
     documents: legalDocuments.ar,
   },
+  emails: {
+    footerCopyright: "© 2024 Polaris Health. جميع الحقوق محفوظة.",
+    verification: {
+      subject: "تحقق من حسابك في Polaris Health",
+      heroTitle: "مرحبًا بك في Polaris Health",
+      heroSubtitle: "رحلتك الصحية تبدأ من هنا",
+      heading: "تحقق من عنوان بريدك الإلكتروني",
+      greeting: "مرحبًا {name}،",
+      intro:
+        "شكرًا لانضمامك إلى Polaris Health! لإكمال تسجيلك والبدء في إدارة معلوماتك الصحية، يرجى التحقق من عنوان بريدك الإلكتروني من خلال النقر على الزر أدناه.",
+      action: "تحقق من عنوان البريد الإلكتروني",
+      copyInstruction: "أو انسخ هذا الرابط وألصقه في متصفحك:",
+      expiryLabel: "هام:",
+      expiryDetail: "ستنتهي صلاحية رابط التحقق هذا خلال 24 ساعة لضمان أمانك.",
+      ignore:
+        "إذا لم تقم بإنشاء حساب في Polaris Health، يرجى تجاهل هذا البريد الإلكتروني.",
+    },
+    passwordReset: {
+      subject: "إعادة تعيين كلمة مرور Polaris Health الخاصة بك",
+      heroTitle: "إعادة تعيين كلمة المرور",
+      heroSubtitle: "تأمين حسابك",
+      heading: "إعادة تعيين كلمة المرور الخاصة بك",
+      greeting: "مرحبًا {name}،",
+      intro:
+        "تلقينا طلبًا لإعادة تعيين كلمة مرور حساب Polaris Health الخاص بك. إذا قمت بإجراء هذا الطلب، يرجى النقر على الزر أدناه لإنشاء كلمة مرور جديدة.",
+      action: "إعادة تعيين كلمة المرور",
+      copyInstruction: "أو انسخ هذا الرابط وألصقه في متصفحك:",
+      expiryLabel: "إشعار أمني:",
+      expiryDetail:
+        "ستنتهي صلاحية رابط إعادة تعيين كلمة المرور هذا خلال ساعة واحدة لحمايتك.",
+      ignore:
+        "إذا لم تطلب إعادة تعيين كلمة المرور، فيرجى تجاهل هذا البريد الإلكتروني. سيبقى حسابك آمنًا.",
+      supportNote:
+        "إذا كنت بحاجة إلى مزيد من المساعدة، يرجى الاتصال بفريق الدعم لدينا.",
+    },
+    taskReminder: {
+      common: {
+        greeting: "مرحبًا {name}،",
+        labels: {
+          task: "المهمة",
+          due: "تاريخ الاستحقاق",
+          priority: "الأولوية",
+          category: "الفئة",
+          notes: "ملاحظات",
+          createdBy: "تم الإنشاء بواسطة",
+        },
+        cta: "عرض المهام",
+        signature: "مع أطيب التحيات،\nفريق Polaris Health",
+      },
+      created: {
+        subject: "مهمة جديدة: {title}",
+        heading: "تمت إضافة مهمة جديدة",
+        intro: "تمت إضافة مهمة جديدة:",
+        introWithCreator: "تمت إضافة مهمة جديدة بواسطة {creator}:",
+        closing: "يمكنك عرض وإدارة هذه المهمة في أي وقت.",
+      },
+      dueSoon: {
+        subject: "تذكير: {title} يستحق خلال 24 ساعة",
+        heading: "مهمة تستحق قريبًا",
+        intro: "هذا تذكير بأن المهمة التالية تستحق خلال 24 ساعة:",
+        closing: "لا تنس إكمال هذه المهمة قبل الموعد النهائي!",
+      },
+      dueUrgent: {
+        subject: "عاجل: {title} يستحق خلال ساعة واحدة",
+        heading: "تذكير بمهمة عاجلة",
+        intro: "هذه المهمة تستحق خلال ساعة واحدة:",
+        closing: "يرجى إكمال هذه المهمة في أقرب وقت ممكن!",
+      },
+    },
+    templates: {
+      message_received: {
+        subject: "رسالة جديدة من {{senderName}}",
+        html: '<div><p>مرحبًا {{firstName}}،</p><p>لديك رسالة جديدة من {{senderName}}.</p><p><strong>تاريخ الإرسال:</strong> {{sentTime}}</p><p>{{message}}</p><p><a href="{{messageUrl}}">عرض الرسالة</a></p><p>مع أطيب التحيات،<br/>فريق Polaris Health</p></div>',
+        text: "مرحبًا {{firstName}}،\nلديك رسالة جديدة من {{senderName}} (أُرسلت في {{sentTime}}):\n{{message}}\nعرض: {{messageUrl}}\n\nمع أطيب التحيات،\nفريق Polaris Health",
+      },
+      caregiver_invitation_sent: {
+        subject: "دعاك {{patientName}} للانضمام إلى فريق الدعم الخاص به",
+        html: '<div><p>مرحبًا {{caregiverName}}،</p><p>دعاك {{patientName}} للانضمام إلى فريق الدعم الخاص به على Polaris Health.</p><p>الدور: {{relationship}}</p><p>تنتهي صلاحية الدعوة في: {{expirationDate}}</p><p><a href="{{acceptInvitationUrl}}">قبول الدعوة</a></p><p>مع أطيب التحيات،<br/>فريق Polaris Health</p></div>',
+        text: "مرحبًا {{caregiverName}}،\nدعاك {{patientName}} للانضمام إلى فريق الدعم الخاص به.\nالدور: {{relationship}}\nتنتهي صلاحية الدعوة في: {{expirationDate}}\nالقبول: {{acceptInvitationUrl}}\n\nمع أطيب التحيات،\nفريق Polaris Health",
+      },
+      caregiver_invitation_accepted: {
+        subject: "قبل {{caregiverName}} دعوتك",
+        html: '<div><p>مرحبًا {{patientName}}،</p><p>قبل {{caregiverName}} دعوتك.</p><p>البريد الإلكتروني: {{caregiverEmail}}</p><p>العلاقة: {{relationship}}</p><p><a href="{{caregiversUrl}}">إدارة فريق الدعم</a></p><p>مع أطيب التحيات،<br/>فريق Polaris Health</p></div>',
+        text: "مرحبًا {{patientName}}،\nقبل {{caregiverName}} دعوتك.\nالبريد الإلكتروني: {{caregiverEmail}}\nالعلاقة: {{relationship}}\nإدارة: {{caregiversUrl}}\n\nمع أطيب التحيات،\nفريق Polaris Health",
+      },
+      caregiver_invitation_cancelled: {
+        subject: "ألغى {{patientName}} دعوتك",
+        html: "<div><p>مرحبًا {{caregiverName}}،</p><p>ألغى {{patientName}} دعوته لك للانضمام إلى فريق الدعم الخاص به.</p><p>إذا كان هذا يبدو غير متوقع، يرجى التواصل معه مباشرة.</p><p>مع أطيب التحيات،<br/>فريق Polaris Health</p></div>",
+        text: "مرحبًا {{caregiverName}}،\nألغى {{patientName}} دعوته لك للانضمام إلى فريق الدعم الخاص به.\nإذا كان هذا يبدو غير متوقع، يرجى التواصل معه مباشرة.\n\nمع أطيب التحيات،\nفريق Polaris Health",
+      },
+      caregiver_invitation_resent: {
+        subject: "تذكير: دعاك {{patientName}} إلى فريق الدعم الخاص به",
+        html: '<div><p>مرحبًا {{caregiverName}}،</p><p>هذا تذكير بأن {{patientName}} دعاك إلى فريق الدعم الخاص به.</p><p>الدور: {{relationship}}</p><p>تنتهي صلاحية الدعوة في: {{newExpirationDate}}</p><p><a href="{{acceptInvitationUrl}}">قبول الدعوة</a></p><p>مع أطيب التحيات،<br/>فريق Polaris Health</p></div>',
+        text: "مرحبًا {{caregiverName}}،\nتذكير: دعاك {{patientName}} إلى فريق الدعم الخاص به.\nالدور: {{relationship}}\nتنتهي صلاحية الدعوة في: {{newExpirationDate}}\nالقبول: {{acceptInvitationUrl}}\n\nمع أطيب التحيات،\nفريق Polaris Health",
+      },
+      caregiver_permission_updated: {
+        subject: "تم تحديث أذوناتك لـ {{patientName}}",
+        html: '<div><p>مرحبًا {{caregiverName}}،</p><p>قام {{patientName}} بتحديث أذوناتك.</p><p>السابق: {{previousPermission}}</p><p>الجديد: {{newPermission}}</p><p><a href="{{supportWorkspaceUrl}}">فتح مساحة عمل الدعم</a></p><p>مع أطيب التحيات،<br/>فريق Polaris Health</p></div>',
+        text: "مرحبًا {{caregiverName}}،\nقام {{patientName}} بتحديث أذوناتك.\nالسابق: {{previousPermission}}\nالجديد: {{newPermission}}\nفتح مساحة العمل: {{supportWorkspaceUrl}}\n\nمع أطيب التحيات،\nفريق Polaris Health",
+      },
+      caregiver_access_revoked: {
+        subject: "تم إلغاء وصولك إلى {{patientName}}",
+        html: "<div><p>مرحبًا {{caregiverName}}،</p><p>قام {{patientName}} بإلغاء وصولك إلى معلوماته الصحية.</p><p>إذا كان هذا غير متوقع، يرجى الاتصال به مباشرة.</p><p>مع أطيب التحيات،<br/>فريق Polaris Health</p></div>",
+        text: "مرحبًا {{caregiverName}}،\nقام {{patientName}} بإلغاء وصولك إلى معلوماته الصحية.\nإذا كان هذا غير متوقع، يرجى الاتصال به مباشرة.\n\nمع أطيب التحيات،\nفريق Polaris Health",
+      },
+      caregiver_manage_access_approved: {
+        subject: "وافق {{patientName}} على طلب الوصول الخاص بالإدارة",
+        html: '<div><p>مرحبًا {{caregiverName}}،</p><p>وافق {{patientName}} على طلب الوصول الخاص بالإدارة. يمكنك الآن إدارة المستندات والرسائل والمهام.</p><p><a href="{{supportWorkspaceUrl}}">فتح مساحة عمل الدعم</a></p><p>مع أطيب التحيات،<br/>فريق Polaris Health</p></div>',
+        text: "مرحبًا {{caregiverName}}،\nوافق {{patientName}} على طلب الوصول الخاص بالإدارة. يمكنك الآن إدارة المستندات والرسائل والمهام.\nفتح مساحة العمل: {{supportWorkspaceUrl}}\n\nمع أطيب التحيات،\nفريق Polaris Health",
+      },
+      caregiver_manage_access_denied: {
+        subject: "رفض {{patientName}} طلب الوصول الخاص بالإدارة",
+        html: '<div><p>مرحبًا {{caregiverName}}،</p><p>رفض {{patientName}} طلب الوصول الخاص بالإدارة. لا يزال لديك وصول للعرض فقط.</p><p><a href="{{supportWorkspaceUrl}}">فتح مساحة عمل الدعم</a></p><p>مع أطيب التحيات،<br/>فريق Polaris Health</p></div>',
+        text: "مرحبًا {{caregiverName}}،\nرفض {{patientName}} طلب الوصول الخاص بالإدارة. لا يزال لديك وصول للعرض فقط.\nفتح مساحة العمل: {{supportWorkspaceUrl}}\n\nمع أطيب التحيات،\nفريق Polaris Health",
+      },
+      manage_access_request_patient: {
+        subject: "طلب {{caregiverName}} وصول الإدارة",
+        html: '<div><p>مرحبًا {{patientName}}،</p><p>طلب {{caregiverName}} ({{caregiverEmail}}) وصولاً بمستوى الإدارة للمساعدة في فرز المستندات والمهام.</p><p><a href="{{dashboardUrl}}">مراجعة الطلب</a></p><p>إذا كنت قد استجبت بالفعل، يمكنك تجاهل هذا البريد الإلكتروني.</p><p>مع أطيب التحيات،<br/>فريق Polaris Health</p></div>',
+        text: "مرحبًا {{patientName}}،\nطلب {{caregiverName}} ({{caregiverEmail}}) وصولاً بمستوى الإدارة للمساعدة في فرز المستندات والمهام.\nمراجعة الطلب: {{dashboardUrl}}\nإذا كنت قد استجبت بالفعل، يمكنك تجاهل هذا البريد الإلكتروني.\n\nمع أطيب التحيات،\nفريق Polaris Health",
+      },
+      manage_access_request_decision: {
+        subject: "كان قرار طلب وصول الإدارة الخاص بك هو {{decision}}",
+        html: '<div><p>مرحبًا {{caregiverName}}،</p><p>كان قرار طلب وصول الإدارة الخاص بك لـ {{patientName}} هو {{decision}}.</p><p><a href="{{dashboardUrl}}">فتح مساحة العمل</a></p><p>مع أطيب التحيات،<br/>فريق Polaris Health</p></div>',
+        text: "مرحبًا {{caregiverName}}،\nكان قرار طلب وصول الإدارة الخاص بك لـ {{patientName}} هو {{decision}}.\nفتح مساحة العمل: {{dashboardUrl}}\n\nمع أطيب التحيات،\nفريق Polaris Health",
+      },
+    },
+  },
   auth: {
     common: {
       emailLabel: "البريد الإلكتروني",

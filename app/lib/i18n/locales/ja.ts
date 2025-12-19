@@ -392,6 +392,137 @@ export const ja: TranslationDictionaryOverride = {
   legal: {
     documents: legalDocuments.ja,
   },
+  emails: {
+    footerCopyright: "© 2024 Polaris Health. All rights reserved.",
+    verification: {
+      subject: "Polaris Health アカウントの確認",
+      heroTitle: "Polaris Health へようこそ",
+      heroSubtitle: "あなたの健康への旅がここから始まります",
+      heading: "メールアドレスを確認してください",
+      greeting: "{name} 様、",
+      intro:
+        "Polaris Health へのご登録ありがとうございます。登録を完了し、健康情報の管理を開始するには、以下のボタンをクリックしてメールアドレスを確認してください。",
+      action: "メールアドレスを確認する",
+      copyInstruction:
+        "または、以下のリンクをブラウザにコピー＆ペーストしてください：",
+      expiryLabel: "重要：",
+      expiryDetail:
+        "セキュリティ保護のため、この確認リンクの有効期限は24時間です。",
+      ignore:
+        "Polaris Health のアカウントを作成した覚えがない場合は、このメールを破棄してください。",
+    },
+    passwordReset: {
+      subject: "Polaris Health パスワードのリセット",
+      heroTitle: "パスワードのリセット",
+      heroSubtitle: "アカウントを保護する",
+      heading: "パスワードをリセットする",
+      greeting: "{name} 様、",
+      intro:
+        "Polaris Health アカウントのパスワードリセットのリクエストを承りました。リクエストに心当たりがある場合は、以下のボタンをクリックして新しいパスワードを作成してください。",
+      action: "パスワードをリセットする",
+      copyInstruction:
+        "または、以下のリンクをブラウザにコピー＆ペーストしてください：",
+      expiryLabel: "セキュリティ通知：",
+      expiryDetail:
+        "保護のため、このパスワードリセットリンクの有効期限は1時間です。",
+      ignore:
+        "パスワードのリセットをリクエストしていない場合は、このメールを無視してください。アカウントの安全性は保たれています。",
+      supportNote:
+        "さらにサポートが必要な場合は、サポートチームまでお問い合わせください。",
+    },
+    taskReminder: {
+      common: {
+        greeting: "{name} 様、",
+        labels: {
+          task: "タスク",
+          due: "期限",
+          priority: "優先度",
+          category: "カテゴリー",
+          notes: "備考",
+          createdBy: "作成者",
+        },
+        cta: "タスクを表示",
+        signature: "敬具\nPolaris Health チーム",
+      },
+      created: {
+        subject: "新しいタスク: {title}",
+        heading: "新しいタスクが追加されました",
+        intro: "新しいタスクが追加されました：",
+        introWithCreator: "{creator} によって新しいタスクが追加されました：",
+        closing: "このタスクはいつでも表示・管理できます。",
+      },
+      dueSoon: {
+        subject: "リマインダー: {title} の期限まで24時間です",
+        heading: "期限が近づいています",
+        intro: "以下のタスクの期限まであと24時間であることをお知らせします：",
+        closing: "期限までにタスクを完了するのをお忘れなく！",
+      },
+      dueUrgent: {
+        subject: "至急: {title} の期限まで1時間です",
+        heading: "至急タスクのリマインダー",
+        intro: "このタスクの期限まであと1時間です：",
+        closing: "至急、このタスクを完了させてください！",
+      },
+    },
+    templates: {
+      message_received: {
+        subject: "{{senderName}} からの新しいメッセージ",
+        html: '<div><p>{{firstName}} 様、</p><p>{{senderName}} から新しいメッセージが届きました。</p><p><strong>送信日時：</strong> {{sentTime}}</p><p>{{message}}</p><p><a href="{{messageUrl}}">メッセージを表示</a></p><p>敬具<br/>Polaris Health チーム</p></div>',
+        text: "{{firstName}} 様、\n{{senderName}} から新しいメッセージが届きました（送信日時：{{sentTime}}）：\n{{message}}\n表示：{{messageUrl}}\n\n敬具\nPolaris Health チーム",
+      },
+      caregiver_invitation_sent: {
+        subject: "{{patientName}} 様があなたをサポートチームに招待しました",
+        html: '<div><p>{{caregiverName}} 様、</p><p>{{patientName}} 様が Polaris Health のサポートチームにあなたを招待しました。</p><p>役割：{{relationship}}</p><p>招待の有効期限：{{expirationDate}}</p><p><a href="{{acceptInvitationUrl}}">招待を承諾する</a></p><p>敬具<br/>Polaris Health チーム</p></div>',
+        text: "{{caregiverName}} 様、\n{{patientName}} 様がサポートチームにあなたを招待しました。\n役割：{{relationship}}\n招待の有効期限：{{expirationDate}}\n承諾：{{acceptInvitationUrl}}\n\n敬具\nPolaris Health チーム",
+      },
+      caregiver_invitation_accepted: {
+        subject: "{{caregiverName}} 様が招待を承諾しました",
+        html: '<div><p>{{patientName}} 様、</p><p>{{caregiverName}} 様が招待を承諾しました。</p><p>メール：{{caregiverEmail}}</p><p>関係：{{relationship}}</p><p><a href="{{caregiversUrl}}">サポートチームを管理</a></p><p>敬具<br/>Polaris Health チーム</p></div>',
+        text: "{{patientName}} 様、\n{{caregiverName}} 様が招待を承諾しました。\nメール：{{caregiverEmail}}\n関係：{{relationship}}\n管理：{{caregiversUrl}}\n\n敬具\nPolaris Health チーム",
+      },
+      caregiver_invitation_cancelled: {
+        subject: "{{patientName}} 様が招待をキャンセルしました",
+        html: "<div><p>{{caregiverName}} 様、</p><p>{{patientName}} 様がサポートチームへの招待をキャンセルしました。</p><p>心当たりがない場合は、直接本人に連絡してください。</p><p>敬具<br/>Polaris Health チーム</p></div>",
+        text: "{{caregiverName}} 様、\n{{patientName}} 様がサポートチームへの招待をキャンセルしました。\n心当たりがない場合は、直接本人に連絡してください。\n\n敬具\nPolaris Health チーム",
+      },
+      caregiver_invitation_resent: {
+        subject:
+          "リマインダー：{{patientName}} 様があなたをサポートチームに招待しました",
+        html: '<div><p>{{caregiverName}} 様、</p><p>これは、{{patientName}} 様があなたをサポートチームに招待したことのリマインダーです。</p><p>役割：{{relationship}}</p><p>招待の有効期限：{{newExpirationDate}}</p><p><a href="{{acceptInvitationUrl}}">招待を承諾する</a></p><p>敬具<br/>Polaris Health チーム</p></div>',
+        text: "{{caregiverName}} 様、\nリマインダー：{{patientName}} 様があなたをサポートチームに招待しました。\n役割：{{relationship}}\n招待の有効期限：{{newExpirationDate}}\n承諾：{{acceptInvitationUrl}}\n\n敬具\nPolaris Health チーム",
+      },
+      caregiver_permission_updated: {
+        subject: "{{patientName}} 様に関するあなたの権限が更新されました",
+        html: '<div><p>{{caregiverName}} 様、</p><p>{{patientName}} 様があなたの権限を更新しました。</p><p>以前：{{previousPermission}}</p><p>現在：{{newPermission}}</p><p><a href="{{supportWorkspaceUrl}}">サポートワークスペースを開く</a></p><p>敬具<br/>Polaris Health チーム</p></div>',
+        text: "{{caregiverName}} 様、\n{{patientName}} 様があなたの権限を更新しました。\n以前：{{previousPermission}}\n現在：{{newPermission}}\nワークスペースを開く：{{supportWorkspaceUrl}}\n\n敬具\nPolaris Health チーム",
+      },
+      caregiver_access_revoked: {
+        subject: "{{patientName}} 様へのアクセス権限が取り消されました",
+        html: "<div><p>{{caregiverName}} 様、</p><p>{{patientName}} 様があなたの健康情報へのアクセス権限を取り消しました。</p><p>心当たりがない場合は、直接本人に連絡してください。</p><p>敬具<br/>Polaris Health チーム</p></div>",
+        text: "{{caregiverName}} 様、\n{{patientName}} 様があなたの健康情報へのアクセス権限を取り消しました。\n心当たりがない場合は、直接本人に連絡してください。\n\n敬具\nPolaris Health チーム",
+      },
+      caregiver_manage_access_approved: {
+        subject: "{{patientName}} 様が管理アクセスリクエストを承認しました",
+        html: '<div><p>{{caregiverName}} 様、</p><p>{{patientName}} 様があなたの管理アクセスリクエストを承認しました。ドキュメント、メッセージ、タスクの管理ができるようになりました。</p><p><a href="{{supportWorkspaceUrl}}">サポートワークスペースを開く</a></p><p>敬具<br/>Polaris Health チーム</p></div>',
+        text: "{{caregiverName}} 様、\n{{patientName}} 様があなたの管理アクセスリクエストを承認しました。ドキュメント、メッセージ、タスクの管理ができるようになりました。\nワークスペースを開く：{{supportWorkspaceUrl}}\n\n敬具\nPolaris Health チーム",
+      },
+      caregiver_manage_access_denied: {
+        subject: "{{patientName}} 様が管理アクセスリクエストを拒否しました",
+        html: '<div><p>{{caregiverName}} 様、</p><p>{{patientName}} 様があなたの管理アクセスリクエストを拒否しました。引き続き閲覧のみのアクセスとなります。</p><p><a href="{{supportWorkspaceUrl}}">サポートワークスペースを開く</a></p><p>敬具<br/>Polaris Health チーム</p></div>',
+        text: "{{caregiverName}} 様、\n{{patientName}} 様があなたの管理アクセスリクエストを拒否しました。引き続き閲覧のみのアクセスとなります。\nワークスペースを開く：{{supportWorkspaceUrl}}\n\n敬具\nPolaris Health チーム",
+      },
+      manage_access_request_patient: {
+        subject: "{{caregiverName}} 様から管理アクセスのリクエストがありました",
+        html: '<div><p>{{patientName}} 様、</p><p>{{caregiverName}} 様（{{caregiverEmail}}）から、ドキュメントやタスクの整理を支援するための管理レベルのアクセス権限のリクエストがありました。</p><p><a href="{{dashboardUrl}}">リクエストを確認する</a></p><p>すでに対応済みの場合は、このメールを無視してください。</p><p>敬具<br/>Polaris Health チーム</p></div>',
+        text: "{{patientName}} 様、\n{{caregiverName}} 様（{{caregiverEmail}}）から、ドキュメントやタスクの整理を支援するための管理レベルのアクセス権限のリクエストがありました。\nリクエストを確認：{{dashboardUrl}}\nすでに対応済みの場合は、このメールを無視してください。\n\n敬具\nPolaris Health チーム",
+      },
+      manage_access_request_decision: {
+        subject: "管理アクセスリクエストの結果：{{decision}}",
+        html: '<div><p>{{caregiverName}} 様、</p><p>{{patientName}} 様への管理アクセスリクエストは {{decision}} されました。</p><p><a href="{{dashboardUrl}}">ワークスペースを開く</a></p><p>敬具<br/>Polaris Health チーム</p></div>',
+        text: "{{caregiverName}} 様、\n{{patientName}} 様への管理アクセスリクエストは {{decision}} されました。\nワークスペースを開く：{{dashboardUrl}}\n\n敬具\nPolaris Health チーム",
+      },
+    },
+  },
   auth: {
     common: {
       emailLabel: "メールアドレス",

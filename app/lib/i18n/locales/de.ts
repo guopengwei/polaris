@@ -439,6 +439,142 @@ export const de: TranslationDictionaryOverride = {
   legal: {
     documents: legalDocuments.de,
   },
+  emails: {
+    footerCopyright: "© 2024 Polaris Health. Alle Rechte vorbehalten.",
+    verification: {
+      subject: "Verifizieren Sie Ihr Polaris Health-Konto",
+      heroTitle: "Willkommen bei Polaris Health",
+      heroSubtitle: "Ihre Gesundheitsreise beginnt hier",
+      heading: "E-Mail-Adresse bestätigen",
+      greeting: "Hallo {name},",
+      intro:
+        "Vielen Dank für Ihre Anmeldung bei Polaris Health! Um Ihre Registrierung abzuschließen und mit der Verwaltung Ihrer Gesundheitsinformationen zu beginnen, bestätigen Sie bitte Ihre E-Mail-Adresse, indem Sie auf die Schaltfläche unten klicken.",
+      action: "E-Mail-Adresse bestätigen",
+      copyInstruction:
+        "Oder kopieren Sie diesen Link und fügen Sie ihn in Ihren Browser ein:",
+      expiryLabel: "Wichtig:",
+      expiryDetail:
+        "Dieser Bestätigungslink läuft aus Sicherheitsgründen in 24 Stunden ab.",
+      ignore:
+        "Wenn Sie kein Konto bei Polaris Health erstellt haben, ignorieren Sie bitte diese E-Mail.",
+    },
+    passwordReset: {
+      subject: "Setzen Sie Ihr Polaris Health-Passwort zurück",
+      heroTitle: "Passwort zurücksetzen",
+      heroSubtitle: "Sichern Sie Ihr Konto",
+      heading: "Ihr Passwort zurücksetzen",
+      greeting: "Hallo {name},",
+      intro:
+        "Wir haben eine Anfrage zum Zurücksetzen Ihres Polaris Health-Passworts erhalten. Wenn Sie diese Anfrage gestellt haben, klicken Sie bitte auf die Schaltfläche unten, um ein neues Passwort zu erstellen.",
+      action: "Passwort zurücksetzen",
+      copyInstruction:
+        "Oder kopieren Sie diesen Link und fügen Sie ihn in Ihren Browser ein:",
+      expiryLabel: "Sicherheitshinweis:",
+      expiryDetail:
+        "Dieser Link zum Zurücksetzen des Passworts läuft zu Ihrem Schutz in 1 Stunde ab.",
+      ignore:
+        "Wenn Sie kein Zurücksetzen des Passworts angefordert haben, ignorieren Sie bitte diese E-Mail. Ihr Konto bleibt sicher.",
+      supportNote:
+        "Wenn Sie weitere Hilfe benötigen, wenden Sie sich bitte an unser Support-Team.",
+    },
+    taskReminder: {
+      common: {
+        greeting: "Hallo {name},",
+        labels: {
+          task: "Aufgabe",
+          due: "Fällig",
+          priority: "Priorität",
+          category: "Kategorie",
+          notes: "Notizen",
+          createdBy: "Erstellt von",
+        },
+        cta: "Aufgaben anzeigen",
+        signature: "Mit freundlichen Grüßen,\nIhr Polaris Health Team",
+      },
+      created: {
+        subject: "Neue Aufgabe: {title}",
+        heading: "Neue Aufgabe hinzugefügt",
+        intro: "Eine neue Aufgabe wurde hinzugefügt:",
+        introWithCreator: "Eine neue Aufgabe wurde von {creator} hinzugefügt:",
+        closing: "Sie können diese Aufgabe jederzeit einsehen und verwalten.",
+      },
+      dueSoon: {
+        subject: "Erinnerung: {title} in 24 Stunden fällig",
+        heading: "Aufgabe bald fällig",
+        intro:
+          "Dies ist eine Erinnerung, dass die folgende Aufgabe in 24 Stunden fällig ist:",
+        closing:
+          "Vergessen Sie nicht, diese Aufgabe vor Ablauf der Frist zu erledigen!",
+      },
+      dueUrgent: {
+        subject: "Dringend: {title} in 1 Stunde fällig",
+        heading: "Dringende Aufgabenerinnerung",
+        intro: "Diese Aufgabe ist in 1 Stunde fällig:",
+        closing: "Bitte erledigen Sie diese Aufgabe so schnell wie möglich!",
+      },
+    },
+    templates: {
+      message_received: {
+        subject: "Neue Nachricht von {{senderName}}",
+        html: '<div><p>Hallo {{firstName}},</p><p>Sie haben eine neue Nachricht von {{senderName}} erhalten.</p><p><strong>Gesendet:</strong> {{sentTime}}</p><p>{{message}}</p><p><a href="{{messageUrl}}">Nachricht anzeigen</a></p><p>Mit freundlichen Grüßen,<br/>Ihr Polaris Health Team</p></div>',
+        text: "Hallo {{firstName}},\nSie haben eine neue Nachricht von {{senderName}} erhalten (gesendet {{sentTime}}):\n{{message}}\nAnzeigen: {{messageUrl}}\n\nMit freundlichen Grüßen,\nIhr Polaris Health Team",
+      },
+      caregiver_invitation_sent: {
+        subject:
+          "{{patientName}} hat Sie eingeladen, seinem Support-Team beizutreten",
+        html: '<div><p>Hallo {{caregiverName}},</p><p>{{patientName}} hat Sie eingeladen, seinem Support-Team auf Polaris Health beizutreten.</p><p>Rolle: {{relationship}}</p><p>Einladung läuft ab am: {{expirationDate}}</p><p><a href="{{acceptInvitationUrl}}">Einladung annehmen</a></p><p>Mit freundlichen Grüßen,<br/>Ihr Polaris Health Team</p></div>',
+        text: "Hallo {{caregiverName}},\n{{patientName}} hat Sie eingeladen, seinem Support-Team beizutreten.\nRolle: {{relationship}}\nEinladung läuft ab am: {{expirationDate}}\nAnnehmen: {{acceptInvitationUrl}}\n\nMit freundlichen Grüßen,\nIhr Polaris Health Team",
+      },
+      caregiver_invitation_accepted: {
+        subject: "{{caregiverName}} hat Ihre Einladung angenommen",
+        html: '<div><p>Hallo {{patientName}},</p><p>{{caregiverName}} hat Ihre Einladung angenommen.</p><p>E-Mail: {{caregiverEmail}}</p><p>Beziehung: {{relationship}}</p><p><a href="{{caregiversUrl}}">Support-Team verwalten</a></p><p>Mit freundlichen Grüßen,<br/>Ihr Polaris Health Team</p></div>',
+        text: "Hallo {{patientName}},\n{{caregiverName}} hat Ihre Einladung angenommen.\nE-Mail: {{caregiverEmail}}\nBeziehung: {{relationship}}\nVerwalten: {{caregiversUrl}}\n\nMit freundlichen Grüßen,\nIhr Polaris Health Team",
+      },
+      caregiver_invitation_cancelled: {
+        subject: "{{patientName}} hat Ihre Einladung storniert",
+        html: "<div><p>Hallo {{caregiverName}},</p><p>{{patientName}} hat seine Einladung an Sie, seinem Support-Team beizutreten, storniert.</p><p>Wenn dies unerwartet scheint, wenden Sie sich bitte direkt an die Person.</p><p>Mit freundlichen Grüßen,<br/>Ihr Polaris Health Team</p></div>",
+        text: "Hallo {{caregiverName}},\n{{patientName}} hat seine Einladung an Sie, seinem Support-Team beizutreten, storniert.\nWenn dies unerwartet scheint, wenden Sie sich bitte direkt an die Person.\n\nMit freundlichen Grüßen,\nIhr Polaris Health Team",
+      },
+      caregiver_invitation_resent: {
+        subject:
+          "Erinnerung: {{patientName}} hat Sie in sein Support-Team eingeladen",
+        html: '<div><p>Hallo {{caregiverName}},</p><p>Dies ist eine Erinnerung, dass {{patientName}} Sie in sein Support-Team eingeladen hat.</p><p>Rolle: {{relationship}}</p><p>Einladung läuft ab am: {{newExpirationDate}}</p><p><a href="{{acceptInvitationUrl}}">Einladung annehmen</a></p><p>Mit freundlichen Grüßen,<br/>Ihr Polaris Health Team</p></div>',
+        text: "Hallo {{caregiverName}},\nErinnerung: {{patientName}} hat Sie in sein Support-Team eingeladen.\nRolle: {{relationship}}\nEinladung läuft ab am: {{newExpirationDate}}\nAnnehmen: {{acceptInvitationUrl}}\n\nMit freundlichen Grüßen,\nIhr Polaris Health Team",
+      },
+      caregiver_permission_updated: {
+        subject: "Ihre Berechtigungen für {{patientName}} wurden aktualisiert",
+        html: '<div><p>Hallo {{caregiverName}},</p><p>{{patientName}} hat Ihre Berechtigungen aktualisiert.</p><p>Vorher: {{previousPermission}}</p><p>Neu: {{newPermission}}</p><p><a href="{{supportWorkspaceUrl}}">Support-Arbeitsbereich öffnen</a></p><p>Mit freundlichen Grüßen,<br/>Ihr Polaris Health Team</p></div>',
+        text: "Hallo {{caregiverName}},\n{{patientName}} hat Ihre Berechtigungen aktualisiert.\nVorher: {{previousPermission}}\nNeu: {{newPermission}}\nArbeitsbereich öffnen: {{supportWorkspaceUrl}}\n\nMit freundlichen Grüßen,\nIhr Polaris Health Team",
+      },
+      caregiver_access_revoked: {
+        subject: "Ihr Zugriff auf {{patientName}} wurde widerrufen",
+        html: "<div><p>Hallo {{caregiverName}},</p><p>{{patientName}} hat Ihren Zugriff auf seine Gesundheitsinformationen widerrufen.</p><p>Wenn dies unerwartet ist, wenden Sie sich bitte direkt an die Person.</p><p>Mit freundlichen Grüßen,<br/>Ihr Polaris Health Team</p></div>",
+        text: "Hallo {{caregiverName}},\n{{patientName}} hat Ihren Zugriff auf seine Gesundheitsinformationen widerrufen.\nWenn dies unerwartet ist, wenden Sie sich bitte direkt an die Person.\n\nMit freundlichen Grüßen,\nIhr Polaris Health Team",
+      },
+      caregiver_manage_access_approved: {
+        subject:
+          "{{patientName}} hat Ihre Anfrage für Verwaltungszugriff genehmigt",
+        html: '<div><p>Hallo {{caregiverName}},</p><p>{{patientName}} hat Ihre Anfrage für Verwaltungszugriff genehmigt. Sie können jetzt Dokumente, Nachrichten und Aufgaben verwalten.</p><p><a href="{{supportWorkspaceUrl}}">Support-Arbeitsbereich öffnen</a></p><p>Mit freundlichen Grüßen,<br/>Ihr Polaris Health Team</p></div>',
+        text: "Hallo {{caregiverName}},\n{{patientName}} hat Ihre Anfrage für Verwaltungszugriff genehmigt. Sie können jetzt Dokumente, Nachrichten und Aufgaben verwalten.\nArbeitsbereich öffnen: {{supportWorkspaceUrl}}\n\nMit freundlichen Grüßen,\nIhr Polaris Health Team",
+      },
+      caregiver_manage_access_denied: {
+        subject:
+          "{{patientName}} hat Ihre Anfrage für Verwaltungszugriff abgelehnt",
+        html: '<div><p>Hallo {{caregiverName}},</p><p>{{patientName}} hat Ihre Anfrage für Verwaltungszugriff abgelehnt. Sie haben weiterhin nur Lesezugriff.</p><p><a href="{{supportWorkspaceUrl}}">Support-Arbeitsbereich öffnen</a></p><p>Mit freundlichen Grüßen,<br/>Ihr Polaris Health Team</p></div>',
+        text: "Hallo {{caregiverName}},\n{{patientName}} hat Ihre Anfrage für Verwaltungszugriff abgelehnt. Sie haben weiterhin nur Lesezugriff.\nArbeitsbereich öffnen: {{supportWorkspaceUrl}}\n\nMit freundlichen Grüßen,\nIhr Polaris Health Team",
+      },
+      manage_access_request_patient: {
+        subject: "{{caregiverName}} hat Verwaltungszugriff angefordert",
+        html: '<div><p>Hallo {{patientName}},</p><p>{{caregiverName}} ({{caregiverEmail}}) hat Zugriff auf Verwaltungsebene angefordert, um beim Sortieren von Dokumenten und Aufgaben zu helfen.</p><p><a href="{{dashboardUrl}}">Anfrage prüfen</a></p><p>Wenn Sie bereits geantwortet haben, können Sie diese E-Mail ignorieren.</p><p>Mit freundlichen Grüßen,<br/>Ihr Polaris Health Team</p></div>',
+        text: "Hallo {{patientName}},\n{{caregiverName}} ({{caregiverEmail}}) hat Zugriff auf Verwaltungsebene angefordert, um beim Sortieren von Dokumenten und Aufgaben zu helfen.\nAnfrage prüfen: {{dashboardUrl}}\nWenn Sie bereits geantwortet haben, können Sie diese E-Mail ignorieren.\n\nMit freundlichen Grüßen,\nIhr Polaris Health Team",
+      },
+      manage_access_request_decision: {
+        subject: "Ihre Anfrage für Verwaltungszugriff wurde {{decision}}",
+        html: '<div><p>Hallo {{caregiverName}},</p><p>Ihre Anfrage für Verwaltungszugriff für {{patientName}} wurde {{decision}}.</p><p><a href="{{dashboardUrl}}">Arbeitsbereich öffnen</a></p><p>Mit freundlichen Grüßen,<br/>Ihr Polaris Health Team</p></div>',
+        text: "Hallo {{caregiverName}},\nIhre Anfrage für Verwaltungszugriff für {{patientName}} wurde {{decision}}.\nArbeitsbereich öffnen: {{dashboardUrl}}\n\nMit freundlichen Grüßen,\nIhr Polaris Health Team",
+      },
+    },
+  },
   auth: {
     common: {
       emailLabel: "E-Mail-Adresse",

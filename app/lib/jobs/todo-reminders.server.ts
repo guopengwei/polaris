@@ -11,6 +11,9 @@ import {
   user,
 } from "~/lib/database/schema";
 import { env as appEnv } from "~/lib/env.server";
+import { DEFAULT_LANGUAGE } from "~/lib/i18n/config";
+import type { LanguageCode } from "~/lib/i18n/types";
+import { getPatientLanguage } from "~/lib/services/patient-language.server";
 
 interface TodoReminderData {
   todoId: string;
@@ -134,6 +137,7 @@ async function queueTodoReminderEmail(
   recipientFirstName: string,
   todoData: TodoReminderData,
   template: "todo_created" | "todo_due_soon" | "todo_due_urgent",
+  language: LanguageCode,
   _env?: Env,
 ) {
   // Check if notifications are enabled for this user
@@ -156,12 +160,13 @@ async function queueTodoReminderEmail(
   }
 
   const emailData = {
+    language,
     firstName: recipientFirstName,
     title: todoData.title,
-    dueDate: todoData.dueDate.toLocaleString("en-US", {
+    dueDate: new Intl.DateTimeFormat(language, {
       dateStyle: "full",
       timeStyle: "short",
-    }),
+    }).format(todoData.dueDate),
     priority: todoData.priority,
     priorityColor: PRIORITY_COLORS[todoData.priority] || PRIORITY_COLORS.normal,
     category: todoData.category.replace("_", " "),
@@ -225,6 +230,8 @@ async function processDueSoonReminders(env?: Env) {
   for (const todoItem of dueSoonTodos) {
     if (!todoItem.dueDate) continue;
 
+    const language =
+      (await getPatientLanguage(todoItem.patientId)) ?? DEFAULT_LANGUAGE;
     const todoData: TodoReminderData = {
       todoId: todoItem.id,
       title: todoItem.title,
@@ -246,6 +253,7 @@ async function processDueSoonReminders(env?: Env) {
       todoData.patientFirstName,
       todoData,
       "todo_due_soon",
+      language,
       env,
     );
 
@@ -257,6 +265,7 @@ async function processDueSoonReminders(env?: Env) {
         caregiver.firstName || "there",
         todoData,
         "todo_due_soon",
+        language,
         env,
       );
     }
@@ -300,6 +309,8 @@ async function processDueUrgentReminders(env?: Env) {
   for (const todoItem of dueUrgentTodos) {
     if (!todoItem.dueDate) continue;
 
+    const language =
+      (await getPatientLanguage(todoItem.patientId)) ?? DEFAULT_LANGUAGE;
     const todoData: TodoReminderData = {
       todoId: todoItem.id,
       title: todoItem.title,
@@ -321,6 +332,7 @@ async function processDueUrgentReminders(env?: Env) {
       todoData.patientFirstName,
       todoData,
       "todo_due_urgent",
+      language,
       env,
     );
 
@@ -332,6 +344,7 @@ async function processDueUrgentReminders(env?: Env) {
         caregiver.firstName || "there",
         todoData,
         "todo_due_urgent",
+        language,
         env,
       );
     }
