@@ -1,4 +1,4 @@
-import { and, desc, eq, gte, inArray, lte } from "drizzle-orm";
+import { and, desc, eq, gte, inArray, lte, sql } from "drizzle-orm";
 import type { UserRole } from "~/lib/constants/roles";
 import { db } from "~/lib/database/db.server";
 import { supportAuditEntries, user as users } from "~/lib/database/schema";
@@ -120,11 +120,11 @@ export async function getAdminAuditEntries(
 
   // Get total count
   const countResult = await db
-    .select({ count: supportAuditEntries.id })
+    .select({ count: sql<number>`count(*)` })
     .from(supportAuditEntries)
     .where(conditions.length > 0 ? and(...conditions) : undefined);
 
-  const total = countResult.length;
+  const total = countResult[0]?.count ?? 0;
 
   // Fetch entries with joins
   const query = db
@@ -151,15 +151,22 @@ export async function getAdminAuditEntries(
   const rows = await query;
 
   // Get patient info for each entry (batch query)
-  const patientIds = [...new Set(rows.map((r) => r.patientId))];
-  const patients = await db
-    .select({
-      id: users.id,
-      name: users.name,
-      email: users.email,
-    })
-    .from(users)
-    .where(inArray(users.id, patientIds));
+  const patientIds = [...new Set(rows.map((r) => r.patientId).filter(Boolean))];
+  const patients =
+    patientIds.length === 0
+      ? []
+      : await db
+          .select({
+            id: users.id,
+            name: users.name,
+            email: users.email,
+          })
+          .from(users)
+          .where(
+            patientIds.length === 1 && patientIds[0]
+              ? eq(users.id, patientIds[0])
+              : inArray(users.id, patientIds),
+          );
 
   const patientMap = new Map(patients.map((p) => [p.id, p]));
 
@@ -346,33 +353,37 @@ export async function getAuditStats(): Promise<{
     last7dResult,
     last30dResult,
   ] = await Promise.all([
-    db.select({ count: supportAuditEntries.id }).from(supportAuditEntries),
+    db.select({ count: sql<number>`count(*)` }).from(supportAuditEntries),
     db
-      .selectDistinct({ actorId: supportAuditEntries.actorId })
+      .select({
+        count: sql<number>`count(distinct ${supportAuditEntries.actorId})`,
+      })
       .from(supportAuditEntries),
     db
-      .selectDistinct({ patientId: supportAuditEntries.patientId })
+      .select({
+        count: sql<number>`count(distinct ${supportAuditEntries.patientId})`,
+      })
       .from(supportAuditEntries),
     db
-      .select({ count: supportAuditEntries.id })
+      .select({ count: sql<number>`count(*)` })
       .from(supportAuditEntries)
       .where(gte(supportAuditEntries.createdAt, last24h)),
     db
-      .select({ count: supportAuditEntries.id })
+      .select({ count: sql<number>`count(*)` })
       .from(supportAuditEntries)
       .where(gte(supportAuditEntries.createdAt, last7d)),
     db
-      .select({ count: supportAuditEntries.id })
+      .select({ count: sql<number>`count(*)` })
       .from(supportAuditEntries)
       .where(gte(supportAuditEntries.createdAt, last30d)),
   ]);
 
   return {
-    totalEntries: totalResult.length,
-    uniqueActors: actorsResult.length,
-    uniquePatients: patientsResult.length,
-    entriesLast24h: last24hResult.length,
-    entriesLast7d: last7dResult.length,
-    entriesLast30d: last30dResult.length,
+    totalEntries: totalResult[0]?.count ?? 0,
+    uniqueActors: actorsResult[0]?.count ?? 0,
+    uniquePatients: patientsResult[0]?.count ?? 0,
+    entriesLast24h: last24hResult[0]?.count ?? 0,
+    entriesLast7d: last7dResult[0]?.count ?? 0,
+    entriesLast30d: last30dResult[0]?.count ?? 0,
   };
 }

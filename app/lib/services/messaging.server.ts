@@ -484,12 +484,22 @@ export async function getUserThreads({
   const caregiverIds = [...new Set(threadList.map((t) => t.caregiverId))];
 
   const [patients, caregivers] = await Promise.all([
-    db.query.user.findMany({
-      where: or(...patientIds.map((id) => eq(user.id, id))),
-    }),
-    db.query.user.findMany({
-      where: or(...caregiverIds.map((id) => eq(user.id, id))),
-    }),
+    patientIds.length === 0
+      ? Promise.resolve([])
+      : db.query.user.findMany({
+          where:
+            patientIds.length === 1 && patientIds[0]
+              ? eq(user.id, patientIds[0])
+              : or(...patientIds.map((id) => eq(user.id, id))),
+        }),
+    caregiverIds.length === 0
+      ? Promise.resolve([])
+      : db.query.user.findMany({
+          where:
+            caregiverIds.length === 1 && caregiverIds[0]
+              ? eq(user.id, caregiverIds[0])
+              : or(...caregiverIds.map((id) => eq(user.id, id))),
+        }),
   ]);
 
   const patientMap = new Map(patients.map((p) => [p.id, p]));

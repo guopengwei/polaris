@@ -1,4 +1,4 @@
-import { and, desc, eq, sql } from "drizzle-orm";
+import { and, desc, eq, gte, lte, sql } from "drizzle-orm";
 import { CREDITS_PER_ANALYSIS } from "~/lib/constants/credits";
 import { db } from "~/lib/database/db.server";
 import {
@@ -120,6 +120,7 @@ export async function reserveCredits(
   amount = CREDITS_PER_ANALYSIS,
 ): Promise<ReservationResult> {
   const balance = await getCreditBalance(userId);
+  const freeTrialLimit = getFreeTrialCreditsLimit();
 
   // Check free trial first
   const useFreeTrialCredits = balance.freeTrialRemaining >= amount;
@@ -133,13 +134,23 @@ export async function reserveCredits(
 
   if (useFreeTrialCredits) {
     // Use free trial
-    await db
+    const updatedFreeTrial = await db
       .update(creditBalances)
       .set({
         freeTrialUsed: sql`${creditBalances.freeTrialUsed} + ${amount}`,
         updatedAt: now,
       })
-      .where(eq(creditBalances.userId, userId));
+      .where(
+        and(
+          eq(creditBalances.userId, userId),
+          lte(creditBalances.freeTrialUsed, freeTrialLimit - amount),
+        ),
+      )
+      .returning({ freeTrialUsed: creditBalances.freeTrialUsed });
+
+    if (updatedFreeTrial.length === 0) {
+      throw new Error("Insufficient credits");
+    }
 
     // Record the transaction
     const updatedBalance = await getCreditBalance(userId);
@@ -158,14 +169,24 @@ export async function reserveCredits(
     return { transactionId, type: "free_trial" };
   }
   // Reserve from purchased credits
-  await db
+  const updatedPaid = await db
     .update(creditBalances)
     .set({
       balance: sql`${creditBalances.balance} - ${amount}`,
       reservedBalance: sql`${creditBalances.reservedBalance} + ${amount}`,
       updatedAt: now,
     })
-    .where(eq(creditBalances.userId, userId));
+    .where(
+      and(
+        eq(creditBalances.userId, userId),
+        gte(creditBalances.balance, amount),
+      ),
+    )
+    .returning({ balance: creditBalances.balance });
+
+  if (updatedPaid.length === 0) {
+    throw new Error("Insufficient credits");
+  }
 
   // Record the reservation transaction
   const updatedBalance = await getCreditBalance(userId);
