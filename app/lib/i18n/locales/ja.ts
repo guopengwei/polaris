@@ -4434,6 +4434,7 @@ export const ja: TranslationDictionaryOverride = {
     settings: {
       menu: {
         account: "アカウント",
+        credits: "クレジット",
         appearance: "外観",
         language: "言語",
         connections: "連携",
@@ -4457,6 +4458,27 @@ export const ja: TranslationDictionaryOverride = {
             descriptionTemplate:
               "この操作は元に戻せません。確認のため、メールアドレス {email} を入力してください。",
             placeholderTemplate: "確認のため {email} を入力",
+          },
+        },
+        credits: {
+          title: "クレジット",
+          description: "残高の確認、クレジット追加、最近の利用を表示します。",
+          addCredits: {
+            title: "クレジットを追加",
+            description: "{provider}で安全に決済されます。",
+            helper: "クレジットに有効期限はなく、AI分析の実行に利用できます。",
+            cta: "Stripeでクレジットを追加",
+          },
+          history: {
+            title: "最近の取引",
+            description: "直近10件のクレジット更新。",
+            empty: "まだ取引がありません。",
+            headers: {
+              date: "日付",
+              type: "種類",
+              description: "説明",
+              amount: "数量",
+            },
           },
         },
         appearance: {

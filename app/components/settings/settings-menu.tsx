@@ -1,5 +1,6 @@
 import {
   BellIcon,
+  CoinsIcon,
   GlobeIcon,
   HardDriveIcon,
   KeyIcon,
@@ -9,6 +10,8 @@ import {
   UserIcon,
 } from "lucide-react";
 import { href, NavLink } from "react-router";
+import { useAuthUser } from "~/hooks/use-auth-user";
+import { isPatientRole } from "~/lib/constants/roles";
 import { useTranslations } from "~/lib/i18n/context";
 
 import { cn } from "~/lib/utils";
@@ -21,12 +24,25 @@ interface MenuItem {
 
 function useMenuItems(): MenuItem[] {
   const t = useTranslations().dashboard.settings.menu;
-  return [
+  const { user } = useAuthUser();
+  const isPatient = isPatientRole(user.role);
+
+  const items: MenuItem[] = [
     {
       title: t.account,
       url: href("/settings/account"),
       icon: UserIcon,
     },
+    // Patient-specific credit management tab
+    ...(isPatient
+      ? ([
+          {
+            title: t.credits,
+            url: href("/settings/credits"),
+            icon: CoinsIcon,
+          },
+        ] as MenuItem[])
+      : []),
     {
       title: t.appearance,
       url: href("/settings/appearance"),
@@ -58,6 +74,8 @@ function useMenuItems(): MenuItem[] {
       icon: KeyIcon,
     },
   ];
+
+  return items;
 }
 
 export function Menu() {

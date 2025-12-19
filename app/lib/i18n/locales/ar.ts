@@ -4259,6 +4259,7 @@ export const ar: TranslationDictionaryOverride = {
     settings: {
       menu: {
         account: "الحساب الشخصي",
+        credits: "الأرصدة",
         appearance: "المظهر",
         language: "اللغة",
         connections: "حسابات مرتبطة",
@@ -4283,6 +4284,28 @@ export const ar: TranslationDictionaryOverride = {
             descriptionTemplate:
               "لا يمكن التراجع عن هذا الإجراء. للتأكيد، الرجاء إدخال عنوان البريد الإلكتروني {email}.",
             placeholderTemplate: "اكتب {email} للتأكيد",
+          },
+        },
+        credits: {
+          title: "الأرصدة",
+          description: "عرض رصيدك، إضافة أرصدة، ورؤية الاستخدام الأخير.",
+          addCredits: {
+            title: "إضافة أرصدة",
+            description: "الدفع يتم بأمان عبر {provider}.",
+            helper:
+              "الأرصدة لا تنتهي صلاحيتها ويمكن استخدامها للتحليلات بالذكاء الاصطناعي.",
+            cta: "إضافة أرصدة عبر Stripe",
+          },
+          history: {
+            title: "أحدث العمليات",
+            description: "آخر 10 تحديثات رصيد.",
+            empty: "لا توجد عمليات مسجلة بعد.",
+            headers: {
+              date: "التاريخ",
+              type: "النوع",
+              description: "الوصف",
+              amount: "القيمة",
+            },
           },
         },
         appearance: {

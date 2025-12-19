@@ -4481,6 +4481,7 @@ export const fr: TranslationDictionaryOverride = {
     settings: {
       menu: {
         account: "Compte",
+        credits: "Crédits",
         appearance: "Apparence",
         language: "Langue",
         connections: "Connexions",
@@ -4504,6 +4505,28 @@ export const fr: TranslationDictionaryOverride = {
             descriptionTemplate:
               "Cette action est irréversible. Pour confirmer, saisissez l’adresse e-mail {email}.",
             placeholderTemplate: "Saisissez {email} pour confirmer",
+          },
+        },
+        credits: {
+          title: "Crédits",
+          description:
+            "Consultez votre solde, ajoutez des crédits et suivez l’usage récent.",
+          addCredits: {
+            title: "Ajouter des crédits",
+            description: "Paiement sécurisé via {provider}.",
+            helper: "Les crédits n’expirent pas et servent aux analyses IA.",
+            cta: "Ajouter des crédits avec Stripe",
+          },
+          history: {
+            title: "Transactions récentes",
+            description: "Vos 10 dernières mises à jour de crédit.",
+            empty: "Aucune transaction enregistrée pour le moment.",
+            headers: {
+              date: "Date",
+              type: "Type",
+              description: "Description",
+              amount: "Montant",
+            },
           },
         },
         appearance: {

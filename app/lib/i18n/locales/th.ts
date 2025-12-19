@@ -4155,6 +4155,7 @@ export const th: TranslationDictionaryOverride = {
     settings: {
       menu: {
         account: "บัญชี",
+        credits: "เครดิต",
         appearance: "การแสดงผล",
         language: "ภาษา",
         connections: "การเชื่อมต่อ",
@@ -4177,6 +4178,27 @@ export const th: TranslationDictionaryOverride = {
             descriptionTemplate:
               "การดำเนินการนี้ย้อนกลับไม่ได้ เพื่อยืนยัน โปรดกรอกอีเมล {email}.",
             placeholderTemplate: "พิมพ์ {email} เพื่อยืนยัน",
+          },
+        },
+        credits: {
+          title: "เครดิต",
+          description: "ดูยอดคงเหลือ เติมเครดิต และตรวจสอบการใช้งานล่าสุด",
+          addCredits: {
+            title: "เติมเครดิต",
+            description: "ชำระเงินอย่างปลอดภัยผ่าน {provider}",
+            helper: "เครดิตไม่มีวันหมดอายุและใช้สำหรับการวิเคราะห์ด้วย AI",
+            cta: "เติมเครดิตผ่าน Stripe",
+          },
+          history: {
+            title: "ธุรกรรมล่าสุด",
+            description: "ประวัติการอัปเดตเครดิต 10 รายการล่าสุด",
+            empty: "ยังไม่มีธุรกรรม",
+            headers: {
+              date: "วันที่",
+              type: "ประเภท",
+              description: "รายละเอียด",
+              amount: "จำนวน",
+            },
           },
         },
         appearance: {
