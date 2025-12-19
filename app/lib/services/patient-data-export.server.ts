@@ -95,7 +95,7 @@ export async function generatePatientDataExport(
     );
   }
 
-  const dateShiftOffset = Math.max(1, Math.floor(Math.random() * 21));
+  const dateShiftOffset = deriveDateShiftOffset(consent.id);
   const anonymizer = new PhiAnonymizer({ dateShiftDays: dateShiftOffset });
   const payload: PatientDataExportPayload = {};
   const activeSections: ExportSection[] = [];
@@ -196,6 +196,7 @@ export async function generatePatientDataExport(
       sections: activeSections,
       recordCount,
       consentId: consent.id,
+      dateShiftOffset,
     }),
     validationReportKey: null,
     recordCount,
@@ -235,4 +236,13 @@ function shiftFlexibleDate(
   const output = new Date(baseDate);
   output.setUTCDate(output.getUTCDate() + offsetDays);
   return output.toISOString();
+}
+
+function deriveDateShiftOffset(consentId: string): number {
+  let hash = 0;
+  for (let index = 0; index < consentId.length; index++) {
+    hash = (hash * 31 + consentId.charCodeAt(index)) | 0;
+  }
+  const bounded = Math.abs(hash % 20);
+  return bounded + 1; // 1-20 day shift for determinism
 }

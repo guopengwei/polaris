@@ -11,14 +11,11 @@ import {
 const DEFAULT_FREE_TRIAL_CREDITS = 10 * CREDITS_PER_ANALYSIS;
 
 function getFreeTrialCreditsLimit(): number {
-  // Lazy import to avoid circular dependency and allow tests to run without full env
-  try {
-    // eslint-disable-next-line @typescript-eslint/no-require-imports
-    const { env } = require("~/lib/env.server");
-    return env.FREE_TRIAL_CREDITS ?? DEFAULT_FREE_TRIAL_CREDITS;
-  } catch {
-    return DEFAULT_FREE_TRIAL_CREDITS;
+  const configured = readFreeTrialCreditsFromEnv();
+  if (configured != null && Number.isFinite(configured) && configured > 0) {
+    return configured;
   }
+  return DEFAULT_FREE_TRIAL_CREDITS;
 }
 
 export type ServiceType = (typeof SERVICE_TYPE_VALUES)[number];
@@ -32,6 +29,38 @@ export type CreditBalance = {
   freeTrialUsed: number;
   freeTrialRemaining: number;
 };
+
+function readFreeTrialCreditsFromEnv(): number | null {
+  const globalEnv = (
+    globalThis as {
+      ENV?: { FREE_TRIAL_CREDITS?: number };
+    }
+  ).ENV;
+  if (globalEnv?.FREE_TRIAL_CREDITS != null) {
+    return Number(globalEnv.FREE_TRIAL_CREDITS);
+  }
+
+  const rawProcess = typeof process !== "undefined" ? process.env : undefined;
+  const processValue = rawProcess?.FREE_TRIAL_CREDITS;
+  if (processValue) {
+    const value = Number(processValue);
+    if (Number.isFinite(value)) return value;
+  }
+
+  try {
+    const runtimeEnv = (globalThis as { __CLOUDFLARE_ENV__?: unknown })
+      .__CLOUDFLARE_ENV__ as { FREE_TRIAL_CREDITS?: unknown } | undefined;
+    const runtimeValue = runtimeEnv?.FREE_TRIAL_CREDITS;
+    if (runtimeValue != null) {
+      const value = Number(runtimeValue);
+      if (Number.isFinite(value)) return value;
+    }
+  } catch {
+    // ignore and fall through to default
+  }
+
+  return null;
+}
 
 /**
  * Get or create a credit balance record for a user
