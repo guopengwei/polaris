@@ -4348,6 +4348,7 @@ export const ms: TranslationDictionaryOverride = {
     settings: {
       menu: {
         account: "Akaun",
+        credits: "Kredit",
         appearance: "Penampilan",
         language: "Bahasa",
         connections: "Sambungan",
@@ -4370,6 +4371,30 @@ export const ms: TranslationDictionaryOverride = {
             descriptionTemplate:
               "Tindakan ini tidak boleh dibatalkan. Untuk mengesahkan, masukkan alamat e-mel {email}.",
             placeholderTemplate: "Taip {email} untuk mengesahkan",
+          },
+        },
+        credits: {
+          title: "Kredit",
+          description:
+            "Semak baki anda, tambah kredit, dan lihat penggunaan terkini.",
+          addCredits: {
+            title: "Tambah kredit",
+            description:
+              "Pembayaran diproses dengan selamat melalui {provider}.",
+            helper:
+              "Kredit tidak luput dan digunakan untuk analisis berasaskan AI.",
+            cta: "Tambah kredit dengan Stripe",
+          },
+          history: {
+            title: "Transaksi terkini",
+            description: "10 kemas kini kredit terkini anda.",
+            empty: "Belum ada transaksi direkodkan.",
+            headers: {
+              date: "Tarikh",
+              type: "Jenis",
+              description: "Penerangan",
+              amount: "Jumlah",
+            },
           },
         },
         appearance: {

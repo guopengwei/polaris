@@ -98,6 +98,7 @@ export default [
     ...prefix("settings", [
       layout("routes/settings/layout.tsx", [
         route("account", "routes/settings/account.tsx"),
+        route("credits", "routes/settings/credits.tsx"),
         route("appearance", "routes/settings/appearance.tsx"),
         route("language", "routes/settings/language.tsx"),
         route("connections", "routes/settings/connections.tsx"),

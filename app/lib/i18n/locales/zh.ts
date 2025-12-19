@@ -4321,6 +4321,7 @@ export const zh: TranslationDictionaryOverride = {
     settings: {
       menu: {
         account: "账户",
+        credits: "积分",
         appearance: "外观",
         language: "语言",
         connections: "连接",
@@ -4343,6 +4344,27 @@ export const zh: TranslationDictionaryOverride = {
             descriptionTemplate:
               "此操作无法撤销。为确认，请输入邮箱地址 {email}。",
             placeholderTemplate: "输入 {email} 以确认",
+          },
+        },
+        credits: {
+          title: "积分",
+          description: "查看余额、添加积分并查看近期使用情况。",
+          addCredits: {
+            title: "添加积分",
+            description: "通过 {provider} 安全结账。",
+            helper: "积分不过期，可用于 AI 驱动的分析。",
+            cta: "通过 Stripe 添加积分",
+          },
+          history: {
+            title: "最近交易",
+            description: "最近 10 条积分更新记录。",
+            empty: "暂无交易记录。",
+            headers: {
+              date: "日期",
+              type: "类型",
+              description: "描述",
+              amount: "数量",
+            },
           },
         },
         appearance: {

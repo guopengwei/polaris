@@ -4795,6 +4795,7 @@ export const en = {
     settings: {
       menu: {
         account: "Account",
+        credits: "Credits",
         appearance: "Appearance",
         language: "Language",
         connections: "Connections",
@@ -4828,6 +4829,28 @@ export const en = {
             avatarUpdated: "Avatar updated.",
             invalidIntent: "Invalid intent.",
             unexpectedError: "An unexpected error occurred.",
+          },
+        },
+        credits: {
+          title: "Credits",
+          description: "View your balance, add credits, and see recent usage.",
+          addCredits: {
+            title: "Add credits",
+            description: "Checkout is processed securely with {provider}.",
+            helper:
+              "Credits never expire and can be used for AI-powered analyses.",
+            cta: "Add credits with Stripe",
+          },
+          history: {
+            title: "Recent transactions",
+            description: "Your last 10 credit updates.",
+            empty: "No transactions recorded yet.",
+            headers: {
+              date: "Date",
+              type: "Type",
+              description: "Description",
+              amount: "Amount",
+            },
           },
         },
         appearance: {

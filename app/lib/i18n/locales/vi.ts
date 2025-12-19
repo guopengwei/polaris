@@ -4306,6 +4306,7 @@ export const vi: TranslationDictionaryOverride = {
     settings: {
       menu: {
         account: "Tài khoản",
+        credits: "Tín dụng",
         appearance: "Giao diện",
         language: "Ngôn ngữ",
         connections: "Kết nối",
@@ -4329,6 +4330,29 @@ export const vi: TranslationDictionaryOverride = {
             descriptionTemplate:
               "Hành động này không thể hoàn tác. Để xác nhận, vui lòng nhập địa chỉ email {email}.",
             placeholderTemplate: "Nhập {email} để xác nhận",
+          },
+        },
+        credits: {
+          title: "Tín dụng",
+          description:
+            "Xem số dư, nạp thêm tín dụng và theo dõi lịch sử sử dụng gần đây.",
+          addCredits: {
+            title: "Nạp tín dụng",
+            description: "Thanh toán an toàn qua {provider}.",
+            helper:
+              "Tín dụng không hết hạn và dùng cho các phân tích hỗ trợ AI.",
+            cta: "Nạp tín dụng với Stripe",
+          },
+          history: {
+            title: "Giao dịch gần đây",
+            description: "10 lần cập nhật tín dụng gần nhất của bạn.",
+            empty: "Chưa có giao dịch nào.",
+            headers: {
+              date: "Ngày",
+              type: "Loại",
+              description: "Mô tả",
+              amount: "Số lượng",
+            },
           },
         },
         appearance: {

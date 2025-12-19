@@ -4378,6 +4378,7 @@ export const ko: TranslationDictionaryOverride = {
     settings: {
       menu: {
         account: "계정",
+        credits: "크레딧",
         appearance: "화면 설정",
         language: "언어",
         connections: "연동 관리",
@@ -4400,6 +4401,28 @@ export const ko: TranslationDictionaryOverride = {
             descriptionTemplate:
               "이 작업은 되돌릴 수 없습니다. 확인하려면 이메일 주소 {email}을(를) 입력하세요.",
             placeholderTemplate: "확인을 위해 {email} 입력",
+          },
+        },
+        credits: {
+          title: "크레딧",
+          description:
+            "잔액 확인, 크레딧 추가, 최근 사용 내역을 볼 수 있습니다.",
+          addCredits: {
+            title: "크레딧 추가",
+            description: "{provider}를 통해 안전하게 결제됩니다.",
+            helper: "크레딧은 만료되지 않으며 AI 분석 실행에 사용됩니다.",
+            cta: "Stripe로 크레딧 추가",
+          },
+          history: {
+            title: "최근 거래",
+            description: "최근 10개의 크레딧 업데이트.",
+            empty: "아직 거래 내역이 없습니다.",
+            headers: {
+              date: "날짜",
+              type: "유형",
+              description: "설명",
+              amount: "수량",
+            },
           },
         },
         appearance: {

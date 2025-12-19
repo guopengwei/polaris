@@ -4551,6 +4551,7 @@ export const de: TranslationDictionaryOverride = {
     settings: {
       menu: {
         account: "Konto",
+        credits: "Guthaben",
         appearance: "Design",
         language: "Sprache",
         connections: "Verbindungen",
@@ -4573,6 +4574,29 @@ export const de: TranslationDictionaryOverride = {
             descriptionTemplate:
               "Diese Aktion kann nicht rückgängig gemacht werden. Zur Bestätigung geben Sie bitte die E-Mail-Adresse {email} ein.",
             placeholderTemplate: "Geben Sie {email} zur Bestätigung ein",
+          },
+        },
+        credits: {
+          title: "Guthaben",
+          description:
+            "Kontostand ansehen, Guthaben hinzufügen und letzte Nutzung prüfen.",
+          addCredits: {
+            title: "Guthaben hinzufügen",
+            description: "Zahlung wird sicher über {provider} abgewickelt.",
+            helper:
+              "Guthaben verfällt nicht und kann für KI-Analysen genutzt werden.",
+            cta: "Guthaben mit Stripe hinzufügen",
+          },
+          history: {
+            title: "Letzte Transaktionen",
+            description: "Deine letzten 10 Guthaben-Updates.",
+            empty: "Noch keine Transaktionen erfasst.",
+            headers: {
+              date: "Datum",
+              type: "Typ",
+              description: "Beschreibung",
+              amount: "Betrag",
+            },
           },
         },
         appearance: {

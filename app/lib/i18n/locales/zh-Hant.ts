@@ -4238,6 +4238,7 @@ export const zh_Hant: TranslationDictionaryOverride = {
     settings: {
       menu: {
         account: "帳戶",
+        credits: "點數",
         appearance: "外觀",
         language: "語言",
         connections: "連結",
@@ -4260,6 +4261,27 @@ export const zh_Hant: TranslationDictionaryOverride = {
             descriptionTemplate:
               "此操作無法復原。為確認，請輸入電子郵件地址 {email}。",
             placeholderTemplate: "輸入 {email} 以確認",
+          },
+        },
+        credits: {
+          title: "點數",
+          description: "查看點數餘額、加值，並檢視最近的使用紀錄。",
+          addCredits: {
+            title: "加值點數",
+            description: "付款將透過 {provider} 安全處理。",
+            helper: "點數不會過期，可用於 AI 驅動的分析。",
+            cta: "使用 Stripe 加值",
+          },
+          history: {
+            title: "近期交易",
+            description: "最近 10 筆點數更新。",
+            empty: "尚無交易紀錄。",
+            headers: {
+              date: "日期",
+              type: "類型",
+              description: "描述",
+              amount: "數量",
+            },
           },
         },
         appearance: {
