@@ -1,4 +1,5 @@
 import { formatDistanceToNow } from "date-fns";
+import { and, eq, isNull } from "drizzle-orm";
 import { CopyIcon, DownloadIcon } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { ActionFunctionArgs, LoaderFunctionArgs } from "react-router";
@@ -26,6 +27,8 @@ import {
   StatusBadge,
   type StatusBadgeProps,
 } from "~/components/ui/status-badge";
+import { db } from "~/lib/database/db.server";
+import { patientConsents } from "~/lib/database/schema";
 import { useTranslations } from "~/lib/i18n/context";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries";
 import { resolveRequestLanguage } from "~/lib/i18n/server";
@@ -45,6 +48,7 @@ import {
   getMarketplaceSnapshot,
 } from "~/lib/services/data-marketplace.server";
 import { requireSupportWorkspaceUser } from "~/lib/services/support-workspace-access.server";
+import { ensureFeatureAccess } from "~/lib/services/support-workspace-features.server";
 import { usePatientWorkspaceContext } from "./_layout";
 
 type LoaderData = Awaited<ReturnType<typeof getMarketplaceSnapshot>>;
@@ -92,7 +96,13 @@ export async function action({ request, params, context }: ActionFunctionArgs) {
   const { language } = await resolveRequestLanguage(request);
   const uiCopy = getMergedDictionary(language);
 
-  const user = await requireSupportWorkspaceUser(request, patientId);
+  const featureContext = await ensureFeatureAccess({
+    request,
+    patientId,
+    feature: "data-marketplace",
+    requireManage: true,
+  });
+  const user = featureContext.user;
   const formData = await request.formData();
   const intent = formData.get("intent");
 
@@ -108,6 +118,21 @@ export async function action({ request, params, context }: ActionFunctionArgs) {
     return data<ExportActionResponse>(
       { status: "error", message: uiCopy.common.messages.invalidRequest },
       { status: 400 },
+    );
+  }
+
+  const consent = await db.query.patientConsents.findFirst({
+    where: and(
+      eq(patientConsents.patientId, patientId),
+      eq(patientConsents.campaignId, campaignId),
+      eq(patientConsents.consentGiven, true),
+      isNull(patientConsents.revokedAt),
+    ),
+  });
+  if (!consent) {
+    return data<ExportActionResponse>(
+      { status: "error", message: uiCopy.common.messages.forbidden },
+      { status: 403 },
     );
   }
 

@@ -1,5 +1,6 @@
 import type { Env } from "@workers/shared/bindings";
 import { and, count, desc, eq } from "drizzle-orm";
+import { Resend } from "resend";
 import { z } from "zod";
 
 import { db } from "~/lib/database/db.server";
@@ -11,6 +12,12 @@ import {
 import { DEFAULT_LANGUAGE, isLanguageCode } from "~/lib/i18n/config";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries";
 import type { LanguageCode } from "~/lib/i18n/types";
+
+type EmailWorkerEnv = Env & {
+  RESEND_API_KEY?: string;
+  EMAIL_SENDER_NAME?: string;
+  EMAIL_SENDER_ADDRESS?: string;
+};
 
 export interface EmailNotification {
   id: string;
@@ -1266,16 +1273,29 @@ export class EmailNotificationService {
     htmlBody: string;
     textBody: string;
   }): Promise<boolean> {
-    // This would integrate with your email service provider
-    // For now, we'll simulate the sending process
+    const runtimeEnv = this.env as EmailWorkerEnv;
+    const apiKey = runtimeEnv.RESEND_API_KEY;
+    if (!apiKey) {
+      throw new Error("RESEND_API_KEY is not configured");
+    }
 
-    console.log(`Sending email to ${email.to}: ${email.subject}`);
+    const senderName = runtimeEnv.EMAIL_SENDER_NAME ?? "Polaris Health";
+    const senderAddress = runtimeEnv.EMAIL_SENDER_ADDRESS ?? "support@dpath.ai";
 
-    // Simulate email sending delay
-    await new Promise((resolve) => setTimeout(resolve, 100));
+    const resend = new Resend(apiKey);
+    const { data, error } = await resend.emails.send({
+      from: `${senderName} <${senderAddress}>`,
+      to: email.to,
+      subject: email.subject,
+      html: email.htmlBody,
+      text: email.textBody,
+    });
 
-    // Simulate 95% success rate
-    return Math.random() > 0.05;
+    if (error) {
+      throw new Error(error.message);
+    }
+
+    return Boolean(data?.id);
   }
 
   private replaceTemplateVariables(

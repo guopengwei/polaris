@@ -189,6 +189,16 @@ async function processPaymentMessage(
     return;
   }
 
+  // Idempotency guard: if the batch is already processed/submitted, do not
+  // re-submit to the provider when the queue delivers a duplicate message.
+  if (batchData.batch.status !== "pending") {
+    logger.info("Skipping payment batch; status is not pending", {
+      batchId: message.batchId,
+      status: batchData.batch.status,
+    });
+    return;
+  }
+
   const baseMetadata = parseBatchMetadata(batchData.batch.metadata);
   const metadataWithoutLastError: Record<string, unknown> = {
     ...baseMetadata,
