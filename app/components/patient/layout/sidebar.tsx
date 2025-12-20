@@ -6,6 +6,7 @@ import {
   FlaskConicalIcon,
   LayoutDashboardIcon,
   ListTodoIcon,
+  MicroscopeIcon,
   NotebookPenIcon,
   ScaleIcon,
   SearchIcon,
@@ -80,6 +81,11 @@ function useNavItems(): NavItem[] {
       label: t.deepSearch,
       to: "/dashboard/deep-search",
       icon: SearchIcon,
+    },
+    {
+      label: t.molecularTumorBoard,
+      to: "/dashboard/molecular-tumor-board",
+      icon: MicroscopeIcon,
     },
     {
       label: t.trials,

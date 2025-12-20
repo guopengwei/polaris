@@ -1738,6 +1738,73 @@ export const ko: TranslationDictionaryOverride = {
     },
   },
   dashboard: {
+    molecularTumorBoard: {
+      breadcrumb: "분자 종양 보드",
+      pageTitle: "분자 종양 보드",
+      title: "분자 종양 보드",
+      description:
+        "현재 근거와 임상시험을 기반으로, 병리 및 유전체 보고서를 사용해 구조화된 정밀 종양학 보고서를 생성합니다.",
+      actions: {
+        generate: "보고서 생성",
+        refresh: "상태 새로고침",
+        openDocuments: "문서 열기",
+      },
+      requirements: {
+        pathology: "병리 보고서",
+        genomics: "유전/돌연변이 보고서",
+        found: "확인됨",
+        missing: "없음",
+        updatedLabel: "업데이트됨",
+        missingPathology:
+          "병리 보고서를 업로드하세요(또는 문서 유형에 “pathology”라고 표시).",
+        missingGenomics:
+          "유전체/돌연변이 보고서를 업로드하세요(또는 문서 유형에 “genomic”, “mutation”, “NGS”라고 표시).",
+        hint: "팁: 보고서를 업로드했는데 감지되지 않으면 Document Hub에서 문서 유형에 “pathology”와 “genomic”을 추가하세요.",
+      },
+      history: {
+        title: "기록",
+        description: "이전 종양 보드 보고서를 다시 엽니다.",
+        empty: "아직 종양 보드 보고서가 없습니다.",
+        runLabel: "실행",
+        reportReadyLabel: "보고서 준비 완료",
+        runNumberTemplate: "실행 #{id}",
+      },
+      viewer: {
+        title: "보고서",
+        description: "최신 Deep Research 상태를 가져오려면 새로고침하세요.",
+        empty: "상태와 결과를 보려면 실행을 선택하세요.",
+        emptyDescription:
+          "기록에서 실행을 선택하거나 새 분석을 시작해 여기에서 결과를 확인하세요.",
+        runCreated: "생성일",
+        deepResearchAgent: "Gemini Deep Research",
+        processingHint:
+          "Deep Research가 실행 중입니다. 잠시 후 새로고침하여 보고서를 가져오세요.",
+        queuedHint:
+          "대기열에 있습니다. 곧 새로고침하여 진행 상황을 확인하세요.",
+        failedHint:
+          "연구 작업이 실패했습니다. 보고서를 확인한 후 다시 실행할 수 있습니다.",
+        emptyReportHint:
+          "아직 보고서가 없습니다. 완료 여부를 확인하려면 새로고침하세요.",
+      },
+      status: {
+        queued: "대기 중",
+        processing: "연구 중",
+        completed: "완료",
+        failed: "실패",
+      },
+      errors: {
+        unknown_intent: "알 수 없는 작업입니다.",
+        missing_sources:
+          "병리 보고서와 유전체/돌연변이 보고서를 모두 업로드하세요.",
+        task_id_required: "작업 ID가 필요합니다.",
+        unknown_error: "알 수 없는 오류가 발생했습니다.",
+      },
+      toasts: {
+        started: "분자 종양 보드를 시작했습니다.",
+        refreshed: "상태가 새로고침되었습니다.",
+        failed: "문제가 발생했습니다. 다시 시도해주세요.",
+      },
+    },
     title: "대시보드",
     uploadDocument: "문서 업로드",
     reviewTimeline: "타임라인 확인",
@@ -1774,6 +1841,7 @@ export const ko: TranslationDictionaryOverride = {
         biomarkers: "바이오마커",
         guidelines: "가이드라인",
         deepSearch: "딥 서치",
+        molecularTumorBoard: "분자 종양 보드",
         trials: "임상 시험",
         assistant: "어시스턴트",
         marketplace: "R&D 기여",

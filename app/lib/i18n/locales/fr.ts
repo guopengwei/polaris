@@ -1792,6 +1792,75 @@ export const fr: TranslationDictionaryOverride = {
     },
   },
   dashboard: {
+    molecularTumorBoard: {
+      breadcrumb: "Tumor Board moléculaire",
+      pageTitle: "Tumor Board moléculaire",
+      title: "Tumor Board moléculaire",
+      description:
+        "Générez un rapport d’oncologie de précision structuré à partir de vos comptes rendus de pathologie et de génomique, appuyé sur les preuves actuelles et les essais cliniques.",
+      actions: {
+        generate: "Générer le rapport",
+        refresh: "Actualiser le statut",
+        openDocuments: "Ouvrir les documents",
+      },
+      requirements: {
+        pathology: "Compte rendu de pathologie",
+        genomics: "Compte rendu génétique / mutations",
+        found: "Trouvé",
+        missing: "Manquant",
+        updatedLabel: "Mis à jour",
+        missingPathology:
+          "Téléversez un compte rendu de pathologie (ou marquez un type de document comme « pathology »).",
+        missingGenomics:
+          "Téléversez un compte rendu génétique/de mutation (ou marquez un type de document comme « genomic », « mutation » ou « NGS »).",
+        hint: "Astuce : si les rapports sont téléversés mais non détectés, modifiez le type de document dans le Document Hub pour inclure « pathology » et « genomic ».",
+      },
+      history: {
+        title: "Historique",
+        description: "Rouvrez les rapports de tumor board précédents.",
+        empty: "Aucun rapport de tumor board pour le moment.",
+        runLabel: "Exécution",
+        reportReadyLabel: "Rapport prêt",
+        runNumberTemplate: "Exécution #{id}",
+      },
+      viewer: {
+        title: "Rapport",
+        description:
+          "Actualisez pour récupérer le dernier statut de Deep Research.",
+        empty:
+          "Sélectionnez une exécution pour voir le statut et les résultats.",
+        emptyDescription:
+          "Sélectionnez une exécution dans l’historique ou lancez une nouvelle analyse pour voir les résultats ici.",
+        runCreated: "Créé",
+        deepResearchAgent: "Gemini Deep Research",
+        processingHint:
+          "Deep Research est en cours. Actualisez dans un instant pour récupérer le rapport.",
+        queuedHint:
+          "En file d’attente. Actualisez bientôt pour suivre la progression.",
+        failedHint:
+          "La tâche de recherche a échoué. Vous pouvez relancer après avoir vérifié vos rapports.",
+        emptyReportHint:
+          "Aucun rapport disponible pour le moment. Actualisez pour vérifier s’il est terminé.",
+      },
+      status: {
+        queued: "En file d’attente",
+        processing: "Recherche en cours",
+        completed: "Terminé",
+        failed: "Échec",
+      },
+      errors: {
+        unknown_intent: "Action inconnue.",
+        missing_sources:
+          "Veuillez téléverser un compte rendu de pathologie et un compte rendu génétique/de mutation.",
+        task_id_required: "L’identifiant de tâche est requis.",
+        unknown_error: "Une erreur inconnue est survenue.",
+      },
+      toasts: {
+        started: "Tumor Board moléculaire lancé.",
+        refreshed: "Statut actualisé.",
+        failed: "Une erreur est survenue. Veuillez réessayer.",
+      },
+    },
     title: "Tableau de bord",
     uploadDocument: "Ajouter un document",
     reviewTimeline: "Voir la chronologie",
@@ -1971,6 +2040,7 @@ export const fr: TranslationDictionaryOverride = {
         biomarkers: "Biomarqueurs",
         guidelines: "Recommandations",
         deepSearch: "Recherche avancée",
+        molecularTumorBoard: "Tumor Board moléculaire",
         trials: "Essais cliniques",
         assistant: "Assistant",
         marketplace: "Contribution Recherche",

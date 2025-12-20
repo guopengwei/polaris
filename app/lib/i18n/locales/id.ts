@@ -1779,6 +1779,73 @@ export const id: TranslationDictionaryOverride = {
     },
   },
   dashboard: {
+    molecularTumorBoard: {
+      breadcrumb: "Tumor Board Molekuler",
+      pageTitle: "Tumor Board Molekuler",
+      title: "Tumor Board Molekuler",
+      description:
+        "Buat laporan onkologi presisi terstruktur menggunakan laporan patologi dan genomik Anda, berbasis bukti dan uji klinis terkini.",
+      actions: {
+        generate: "Buat laporan",
+        refresh: "Perbarui status",
+        openDocuments: "Buka dokumen",
+      },
+      requirements: {
+        pathology: "Laporan patologi",
+        genomics: "Laporan genetik / mutasi",
+        found: "Ditemukan",
+        missing: "Tidak ada",
+        updatedLabel: "Diperbarui",
+        missingPathology:
+          "Unggah laporan patologi (atau beri label jenis dokumen dengan “pathology”).",
+        missingGenomics:
+          "Unggah laporan genomik/mutasi (atau beri label jenis dokumen dengan “genomic”, “mutation”, atau “NGS”).",
+        hint: "Tips: jika laporan sudah diunggah tetapi tidak terdeteksi, edit jenis dokumen di Document Hub untuk menyertakan “pathology” dan “genomic”.",
+      },
+      history: {
+        title: "Riwayat",
+        description: "Buka kembali laporan tumor board sebelumnya.",
+        empty: "Belum ada laporan tumor board.",
+        runLabel: "Putaran",
+        reportReadyLabel: "Laporan siap",
+        runNumberTemplate: "Putaran #{id}",
+      },
+      viewer: {
+        title: "Laporan",
+        description: "Segarkan untuk mengambil status Deep Research terbaru.",
+        empty: "Pilih sebuah putaran untuk melihat status dan hasil.",
+        emptyDescription:
+          "Pilih putaran dari riwayat atau mulai analisis baru untuk melihat hasil di sini.",
+        runCreated: "Dibuat",
+        deepResearchAgent: "Gemini Deep Research",
+        processingHint:
+          "Deep Research sedang berjalan. Segarkan nanti untuk mengambil laporan.",
+        queuedHint:
+          "Dalam antrean. Segarkan sebentar lagi untuk memeriksa progres.",
+        failedHint:
+          "Tugas riset gagal. Anda dapat menjalankannya lagi setelah memeriksa laporan.",
+        emptyReportHint:
+          "Belum ada laporan. Segarkan untuk memeriksa apakah sudah selesai.",
+      },
+      status: {
+        queued: "Dalam antrean",
+        processing: "Sedang meneliti",
+        completed: "Selesai",
+        failed: "Gagal",
+      },
+      errors: {
+        unknown_intent: "Tindakan tidak dikenal.",
+        missing_sources:
+          "Harap unggah laporan patologi dan laporan genomik/mutasi.",
+        task_id_required: "ID tugas wajib diisi.",
+        unknown_error: "Terjadi kesalahan yang tidak dikenal.",
+      },
+      toasts: {
+        started: "Tumor Board Molekuler dimulai.",
+        refreshed: "Status diperbarui.",
+        failed: "Terjadi kesalahan. Silakan coba lagi.",
+      },
+    },
     title: "Dasbor",
     uploadDocument: "Unggah dokumen",
     reviewTimeline: "Tinjau linimasa",
@@ -1815,6 +1882,7 @@ export const id: TranslationDictionaryOverride = {
         biomarkers: "Biomarker",
         guidelines: "Pedoman",
         deepSearch: "Pencarian Mendalam",
+        molecularTumorBoard: "Tumor Board Molekuler",
         trials: "Uji Klinis",
         assistant: "Asisten",
         marketplace: "Kontribusi R&D",

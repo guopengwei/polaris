@@ -21,6 +21,10 @@ export default [
         route("second-opinion", "routes/dashboard/second-opinion.tsx"),
         route("data-marketplace", "routes/dashboard/data-marketplace.tsx"),
         route("deep-search", "routes/dashboard/deep-search.tsx"),
+        route(
+          "molecular-tumor-board",
+          "routes/dashboard/molecular-tumor-board.tsx",
+        ),
         route("billing", "routes/dashboard/billing.tsx"),
         route("support", "routes/dashboard/support.tsx"),
         route(

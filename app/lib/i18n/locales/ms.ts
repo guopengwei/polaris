@@ -1639,6 +1639,73 @@ export const ms: TranslationDictionaryOverride = {
     },
   },
   dashboard: {
+    molecularTumorBoard: {
+      breadcrumb: "Lembaga Tumor Molekul",
+      pageTitle: "Lembaga Tumor Molekul",
+      title: "Lembaga Tumor Molekul",
+      description:
+        "Hasilkan laporan onkologi ketepatan berstruktur menggunakan laporan patologi dan genomik anda, berasaskan bukti semasa dan ujian klinikal.",
+      actions: {
+        generate: "Jana laporan",
+        refresh: "Kemas kini status",
+        openDocuments: "Buka dokumen",
+      },
+      requirements: {
+        pathology: "Laporan patologi",
+        genomics: "Laporan genetik / mutasi",
+        found: "Ditemui",
+        missing: "Tiada",
+        updatedLabel: "Dikemas kini",
+        missingPathology:
+          "Muat naik laporan patologi (atau label jenis dokumen sebagai “pathology”).",
+        missingGenomics:
+          "Muat naik laporan genomik/mutasi (atau label jenis dokumen sebagai “genomic”, “mutation” atau “NGS”).",
+        hint: "Petua: Jika laporan sudah dimuat naik tetapi tidak dikesan, edit jenis dokumen dalam Document Hub untuk memasukkan “pathology” dan “genomic”.",
+      },
+      history: {
+        title: "Sejarah",
+        description: "Buka semula laporan lembaga tumor terdahulu.",
+        empty: "Belum ada laporan lembaga tumor.",
+        runLabel: "Larian",
+        reportReadyLabel: "Laporan sedia",
+        runNumberTemplate: "Larian #{id}",
+      },
+      viewer: {
+        title: "Laporan",
+        description: "Segarkan untuk mendapatkan status Deep Research terkini.",
+        empty: "Pilih satu larian untuk melihat status dan hasil.",
+        emptyDescription:
+          "Pilih larian daripada sejarah atau mulakan analisis baharu untuk melihat hasil di sini.",
+        runCreated: "Dicipta",
+        deepResearchAgent: "Gemini Deep Research",
+        processingHint:
+          "Deep Research sedang berjalan. Segarkan sebentar lagi untuk mendapatkan laporan.",
+        queuedHint:
+          "Dalam barisan. Segarkan sebentar lagi untuk memeriksa kemajuan.",
+        failedHint:
+          "Tugas penyelidikan gagal. Anda boleh jalankannya semula selepas mengesahkan laporan.",
+        emptyReportHint:
+          "Belum ada laporan. Segarkan untuk memeriksa jika telah siap.",
+      },
+      status: {
+        queued: "Dalam barisan",
+        processing: "Sedang menyelidik",
+        completed: "Selesai",
+        failed: "Gagal",
+      },
+      errors: {
+        unknown_intent: "Tindakan tidak diketahui.",
+        missing_sources:
+          "Sila muat naik laporan patologi dan laporan genomik/mutasi.",
+        task_id_required: "ID tugasan diperlukan.",
+        unknown_error: "Ralat tidak diketahui berlaku.",
+      },
+      toasts: {
+        started: "Lembaga Tumor Molekul dimulakan.",
+        refreshed: "Status dikemas kini.",
+        failed: "Ada ralat. Cuba lagi.",
+      },
+    },
     title: "Papan Pemuka",
     uploadDocument: "Muat naik dokumen",
     reviewTimeline: "Semak garis masa",
@@ -1675,6 +1742,7 @@ export const ms: TranslationDictionaryOverride = {
         biomarkers: "Biomarker",
         guidelines: "Garis Panduan",
         deepSearch: "Carian Mendalam",
+        molecularTumorBoard: "Lembaga Tumor Molekul",
         trials: "Ujian",
         assistant: "Pembantu",
         marketplace: "Sumbangan R&D",

@@ -1,0 +1,573 @@
+import { and, desc, eq, inArray } from "drizzle-orm";
+
+import { sha256Hex } from "~/lib/crypto/hash";
+import { db } from "~/lib/database/db.server";
+import {
+  aiTaskOutputs,
+  aiTasks,
+  documentInsights,
+  documents,
+  molecularTumorBoardReports,
+} from "~/lib/database/schema";
+import type { LanguageCode } from "~/lib/i18n/types";
+
+export const MOLECULAR_TUMOR_BOARD_TASK_TYPE = "molecular_tumor_board" as const;
+
+export const DEFAULT_DEEP_RESEARCH_AGENT =
+  "deep-research-pro-preview-12-2025" as const;
+
+const PROMPT_VERSION = 2 as const;
+
+type AiTaskStatus = "queued" | "processing" | "completed" | "failed";
+
+export type TumorBoardSourceDocument = {
+  documentId: string;
+  title: string | null;
+  documentType: string | null;
+  uploadedAt: string | null;
+  updatedAt: string | null;
+  extractedText: string;
+};
+
+export type TumorBoardSources = {
+  pathologyReport: TumorBoardSourceDocument | null;
+  genomicsReport: TumorBoardSourceDocument | null;
+};
+
+export type MolecularTumorBoardTaskSummary = {
+  taskId: string;
+  status: AiTaskStatus;
+  agent: string | null;
+  interactionId: string | null;
+  pathologyDocumentId: string | null;
+  genomicsDocumentId: string | null;
+  lastError: string | null;
+  queuedAt: string;
+  startedAt: string | null;
+  completedAt: string | null;
+  updatedAt: string;
+  reportMarkdown: string | null;
+};
+
+type MolecularTumorBoardPayload = {
+  interactionId?: string;
+  reportId?: string;
+  agent: string;
+  promptVersion: number;
+  language: LanguageCode;
+  sourceDocuments: {
+    pathologyDocumentId: string;
+    genomicsDocumentId: string;
+  };
+  inputMetrics?: {
+    pathologyChars: number;
+    genomicsChars: number;
+    totalChars: number;
+  };
+};
+
+function safeParseJson<T>(value: string | null | undefined): T | null {
+  if (!value) return null;
+  try {
+    return JSON.parse(value) as T;
+  } catch {
+    return null;
+  }
+}
+
+function toIsoString(
+  value: number | Date | string | null | undefined,
+): string | null {
+  if (value == null) return null;
+  if (value instanceof Date) return value.toISOString();
+  if (typeof value === "number") return new Date(value).toISOString();
+  if (typeof value === "string") {
+    const parsed = Date.parse(value);
+    return Number.isNaN(parsed) ? value : new Date(parsed).toISOString();
+  }
+  return null;
+}
+
+const PATHOLOGY_HINTS = [
+  "pathology",
+  "histopathology",
+  "surgical pathology",
+  "cytology",
+  "biopsy",
+  "resection",
+] as const;
+
+const GENOMICS_HINTS = [
+  "genetic",
+  "genetics",
+  "genomic",
+  "genomics",
+  "mutation",
+  "mutations",
+  "molecular",
+  "sequencing",
+  "ngs",
+  "next generation",
+  "panel",
+  "foundation",
+  "guardant",
+  "tempus",
+  "caris",
+  "signatera",
+] as const;
+
+function normalizeText(value: string | null | undefined): string {
+  return (value ?? "").trim().toLowerCase();
+}
+
+function matchesAnyHint(value: string, hints: readonly string[]): boolean {
+  if (!value) return false;
+  return hints.some((hint) => value.includes(hint));
+}
+
+function isPathologyCandidate(document: {
+  title: string | null;
+  documentType: string | null;
+}) {
+  const combined = `${document.title ?? ""} ${document.documentType ?? ""}`;
+  return matchesAnyHint(normalizeText(combined), PATHOLOGY_HINTS);
+}
+
+function isGenomicsCandidate(document: {
+  title: string | null;
+  documentType: string | null;
+}) {
+  const combined = `${document.title ?? ""} ${document.documentType ?? ""}`;
+  return matchesAnyHint(normalizeText(combined), GENOMICS_HINTS);
+}
+
+async function loadLatestDocumentInsights(
+  documentIds: readonly string[],
+): Promise<
+  Map<
+    string,
+    {
+      extractedText: string | null;
+      markdown: string | null;
+      updatedAt: number | Date | string | null;
+    }
+  >
+> {
+  if (documentIds.length === 0) return new Map();
+  const rows = await db
+    .select({
+      documentId: documentInsights.documentId,
+      extractedText: documentInsights.extractedText,
+      markdown: documentInsights.markdown,
+      updatedAt: documentInsights.updatedAt,
+    })
+    .from(documentInsights)
+    .where(inArray(documentInsights.documentId, [...documentIds]))
+    .orderBy(desc(documentInsights.updatedAt));
+
+  const latest = new Map<string, (typeof rows)[number]>();
+  for (const row of rows) {
+    if (!latest.has(row.documentId)) {
+      latest.set(row.documentId, row);
+    }
+  }
+
+  return new Map(
+    [...latest.entries()].map(([documentId, row]) => [
+      documentId,
+      {
+        extractedText: row.extractedText,
+        markdown: row.markdown,
+        updatedAt: row.updatedAt,
+      },
+    ]),
+  );
+}
+
+export async function getTumorBoardSources(
+  patientId: string,
+): Promise<TumorBoardSources> {
+  const candidateDocs = await db.query.documents.findMany({
+    where: and(
+      eq(documents.patientId, patientId),
+      eq(documents.status, "ready"),
+    ),
+    orderBy: (document, { desc: orderDesc }) => [
+      orderDesc(document.uploadedAt),
+      orderDesc(document.createdAt),
+    ],
+    limit: 80,
+  });
+
+  if (candidateDocs.length === 0) {
+    return { pathologyReport: null, genomicsReport: null };
+  }
+
+  const candidateIds = candidateDocs.map((doc) => doc.id);
+  const insights = await loadLatestDocumentInsights(candidateIds);
+
+  const resolvedDocs = candidateDocs.map((doc) => {
+    const insight = insights.get(doc.id);
+    const extractedText = insight?.markdown ?? insight?.extractedText ?? null;
+    return {
+      ...doc,
+      extractedText,
+      insightUpdatedAt: insight?.updatedAt ?? null,
+    };
+  });
+
+  const pathology = resolvedDocs.find(
+    (doc) => isPathologyCandidate(doc) && Boolean(doc.extractedText),
+  );
+  const genomics = resolvedDocs.find(
+    (doc) =>
+      doc.id !== pathology?.id &&
+      isGenomicsCandidate(doc) &&
+      Boolean(doc.extractedText),
+  );
+
+  return {
+    pathologyReport: pathology
+      ? {
+          documentId: pathology.id,
+          title: pathology.title,
+          documentType: pathology.documentType,
+          uploadedAt: toIsoString(pathology.uploadedAt),
+          updatedAt:
+            toIsoString(pathology.insightUpdatedAt) ??
+            toIsoString(pathology.updatedAt),
+          extractedText: pathology.extractedText ?? "",
+        }
+      : null,
+    genomicsReport: genomics
+      ? {
+          documentId: genomics.id,
+          title: genomics.title,
+          documentType: genomics.documentType,
+          uploadedAt: toIsoString(genomics.uploadedAt),
+          updatedAt:
+            toIsoString(genomics.insightUpdatedAt) ??
+            toIsoString(genomics.updatedAt),
+          extractedText: genomics.extractedText ?? "",
+        }
+      : null,
+  };
+}
+
+export async function listMolecularTumorBoardTasks(
+  patientId: string,
+  { limit = 20 }: { limit?: number } = {},
+): Promise<MolecularTumorBoardTaskSummary[]> {
+  const taskRows = await db
+    .select()
+    .from(aiTasks)
+    .where(
+      and(
+        eq(aiTasks.patientId, patientId),
+        eq(aiTasks.taskType, MOLECULAR_TUMOR_BOARD_TASK_TYPE),
+      ),
+    )
+    .orderBy(desc(aiTasks.queuedAt))
+    .limit(limit);
+
+  if (taskRows.length === 0) return [];
+
+  const taskIds = taskRows.map((task) => task.id);
+
+  // Also load from reports table to get complete results
+  const reportRows = await db
+    .select()
+    .from(molecularTumorBoardReports)
+    .where(inArray(molecularTumorBoardReports.id, taskIds));
+
+  const reportByTaskId = new Map<string, (typeof reportRows)[number]>();
+  for (const row of reportRows) {
+    reportByTaskId.set(row.id, row);
+  }
+
+  const outputRows = await db
+    .select()
+    .from(aiTaskOutputs)
+    .where(inArray(aiTaskOutputs.taskId, taskIds))
+    .orderBy(desc(aiTaskOutputs.updatedAt));
+
+  const outputByTask = new Map<string, (typeof outputRows)[number]>();
+  for (const row of outputRows) {
+    if (!outputByTask.has(row.taskId)) {
+      outputByTask.set(row.taskId, row);
+    }
+  }
+
+  return taskRows.map((task) => {
+    const payload = safeParseJson<MolecularTumorBoardPayload>(task.payload);
+    const output = outputByTask.get(task.id);
+    const report = reportByTaskId.get(task.id);
+
+    const outputResult = safeParseJson<{ reportMarkdown?: unknown }>(
+      output?.result,
+    );
+
+    return {
+      taskId: task.id,
+      status: task.status,
+      agent: payload?.agent ?? report?.agent ?? null,
+      interactionId: payload?.interactionId ?? null,
+      pathologyDocumentId:
+        payload?.sourceDocuments.pathologyDocumentId ??
+        report?.pathologyDocumentId ??
+        null,
+      genomicsDocumentId:
+        payload?.sourceDocuments.genomicsDocumentId ??
+        report?.genomicsDocumentId ??
+        null,
+      lastError: task.lastError ?? report?.lastError ?? null,
+      queuedAt: toIsoString(task.queuedAt) ?? new Date().toISOString(),
+      startedAt: toIsoString(task.startedAt) ?? toIsoString(report?.startedAt),
+      completedAt:
+        toIsoString(task.completedAt) ?? toIsoString(report?.completedAt),
+      updatedAt: toIsoString(task.updatedAt) ?? new Date().toISOString(),
+      reportMarkdown:
+        typeof outputResult?.reportMarkdown === "string"
+          ? outputResult.reportMarkdown
+          : (report?.reportMarkdown ?? null),
+    };
+  });
+}
+
+export async function deriveTumorBoardInputHash(input: {
+  pathologyText: string;
+  genomicsText: string;
+  agent: string;
+  language: string;
+  promptVersion: number;
+}): Promise<string> {
+  const combined = JSON.stringify({
+    pathology: input.pathologyText,
+    genomics: input.genomicsText,
+    agent: input.agent,
+    language: input.language,
+    version: input.promptVersion,
+  });
+  return sha256Hex(combined);
+}
+
+export async function startMolecularTumorBoardTask(
+  env: Env,
+  input: {
+    patientId: string;
+    sources: TumorBoardSources;
+    language: LanguageCode;
+    agent?: string;
+    force?: boolean;
+  },
+): Promise<{ taskId: string; status: AiTaskStatus; cached?: boolean }> {
+  const pathology = input.sources.pathologyReport;
+  const genomics = input.sources.genomicsReport;
+  if (!pathology || !genomics) {
+    throw new Error(
+      "Molecular Tumor Board requires both a pathology report and a genomic/mutation report.",
+    );
+  }
+
+  const agent = input.agent ?? DEFAULT_DEEP_RESEARCH_AGENT;
+  const inputHash = await deriveTumorBoardInputHash({
+    pathologyText: pathology.extractedText,
+    genomicsText: genomics.extractedText,
+    agent,
+    language: input.language,
+    promptVersion: PROMPT_VERSION,
+  });
+
+  // Check for cached completed report
+  if (!input.force) {
+    const [existing] = await db
+      .select()
+      .from(molecularTumorBoardReports)
+      .where(
+        and(
+          eq(molecularTumorBoardReports.patientId, input.patientId),
+          eq(molecularTumorBoardReports.inputHash, inputHash),
+          eq(molecularTumorBoardReports.status, "completed"),
+        ),
+      )
+      .limit(1);
+
+    if (existing) {
+      const now = new Date();
+      const cachedPayload: MolecularTumorBoardPayload = {
+        agent: existing.agent,
+        promptVersion: existing.promptVersion ?? PROMPT_VERSION,
+        language: existing.language as LanguageCode,
+        sourceDocuments: {
+          pathologyDocumentId: existing.pathologyDocumentId,
+          genomicsDocumentId: existing.genomicsDocumentId,
+        },
+      };
+
+      await db
+        .insert(aiTasks)
+        .values({
+          id: existing.id,
+          patientId: input.patientId,
+          taskType: MOLECULAR_TUMOR_BOARD_TASK_TYPE,
+          status: "completed",
+          priority: "interactive",
+          attempts: 0,
+          lastError: existing.lastError ?? null,
+          idempotencyKey: existing.inputHash,
+          payload: JSON.stringify(cachedPayload),
+          traceId: null,
+          queuedAt: now,
+          startedAt: existing.startedAt ?? existing.createdAt ?? now,
+          completedAt: existing.completedAt ?? existing.updatedAt ?? now,
+          updatedAt: now,
+        })
+        .onConflictDoNothing();
+
+      await db
+        .update(aiTasks)
+        .set({
+          status: "completed",
+          lastError: existing.lastError ?? null,
+          idempotencyKey: existing.inputHash,
+          payload: JSON.stringify(cachedPayload),
+          queuedAt: now,
+          startedAt: existing.startedAt ?? existing.createdAt ?? now,
+          completedAt: existing.completedAt ?? existing.updatedAt ?? now,
+          updatedAt: now,
+        })
+        .where(eq(aiTasks.id, existing.id));
+
+      return { taskId: existing.id, status: "completed", cached: true };
+    }
+  }
+
+  // Avoid duplicate runs while an existing task with the same inputs is active
+  const [inFlight] = await db
+    .select({
+      id: aiTasks.id,
+      status: aiTasks.status,
+    })
+    .from(aiTasks)
+    .where(
+      and(
+        eq(aiTasks.patientId, input.patientId),
+        eq(aiTasks.taskType, MOLECULAR_TUMOR_BOARD_TASK_TYPE),
+        eq(aiTasks.idempotencyKey, inputHash),
+        inArray(aiTasks.status, ["queued", "processing"]),
+      ),
+    )
+    .limit(1);
+
+  if (inFlight) {
+    return { taskId: inFlight.id, status: inFlight.status };
+  }
+
+  const now = new Date();
+  const taskId = crypto.randomUUID();
+
+  const payload: MolecularTumorBoardPayload = {
+    agent,
+    promptVersion: PROMPT_VERSION,
+    language: input.language,
+    sourceDocuments: {
+      pathologyDocumentId: pathology.documentId,
+      genomicsDocumentId: genomics.documentId,
+    },
+  };
+
+  await db.batch([
+    db.insert(aiTasks).values({
+      id: taskId,
+      patientId: input.patientId,
+      taskType: MOLECULAR_TUMOR_BOARD_TASK_TYPE,
+      status: "queued",
+      priority: "interactive",
+      attempts: 0,
+      lastError: null,
+      idempotencyKey: inputHash,
+      payload: JSON.stringify(payload),
+      traceId: null,
+      queuedAt: now,
+      updatedAt: now,
+    }),
+    db.insert(molecularTumorBoardReports).values({
+      id: taskId,
+      patientId: input.patientId,
+      pathologyDocumentId: pathology.documentId,
+      genomicsDocumentId: genomics.documentId,
+      inputHash,
+      status: "queued",
+      agent,
+      language: input.language,
+      promptVersion: PROMPT_VERSION,
+      createdAt: now,
+      updatedAt: now,
+    }),
+  ]);
+
+  // Enqueue to Worker
+  await env.MOLECULAR_TUMOR_BOARD_QUEUE.send({
+    taskId,
+    patientId: input.patientId,
+    language: input.language,
+    action: "start",
+  });
+
+  return { taskId, status: "queued" };
+}
+
+export async function refreshMolecularTumorBoardTask(
+  env: Env,
+  input: { patientId: string; taskId: string },
+): Promise<{ status: AiTaskStatus; reportMarkdown: string | null }> {
+  const [task] = await db
+    .select()
+    .from(aiTasks)
+    .where(
+      and(
+        eq(aiTasks.id, input.taskId),
+        eq(aiTasks.patientId, input.patientId),
+        eq(aiTasks.taskType, MOLECULAR_TUMOR_BOARD_TASK_TYPE),
+      ),
+    )
+    .limit(1);
+
+  if (!task) {
+    throw new Error("Tumor board analysis task not found");
+  }
+
+  // If status is not final, ensure worker checks it
+  if (task.status !== "completed" && task.status !== "failed") {
+    await env.MOLECULAR_TUMOR_BOARD_QUEUE.send({
+      taskId: input.taskId,
+      patientId: input.patientId,
+      action: "poll",
+    });
+  }
+
+  // Retrieve latest output if completed
+  let reportMarkdown: string | null = null;
+  if (task.status === "completed") {
+    const [report] = await db
+      .select({ reportMarkdown: molecularTumorBoardReports.reportMarkdown })
+      .from(molecularTumorBoardReports)
+      .where(eq(molecularTumorBoardReports.id, task.id))
+      .limit(1);
+
+    if (report?.reportMarkdown) {
+      reportMarkdown = report.reportMarkdown;
+    } else {
+      const [output] = await db
+        .select({ result: aiTaskOutputs.result })
+        .from(aiTaskOutputs)
+        .where(eq(aiTaskOutputs.taskId, task.id))
+        .limit(1);
+
+      const result = safeParseJson<{ reportMarkdown: string }>(output?.result);
+      reportMarkdown = result?.reportMarkdown ?? null;
+    }
+  }
+
+  return { status: task.status, reportMarkdown };
+}

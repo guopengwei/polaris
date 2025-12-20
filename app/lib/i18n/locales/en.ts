@@ -2025,6 +2025,7 @@ export const en = {
         biomarkers: "Biomarkers",
         guidelines: "Guidelines",
         deepSearch: "Deep Search",
+        molecularTumorBoard: "Molecular Tumor Board",
         trials: "Trials",
         assistant: "Assistant",
         marketplace: "R&D Contribution",
@@ -3591,6 +3592,72 @@ export const en = {
         viewSource: "View source",
         publishedPrefix: "Published ",
         accessedPrefix: "Accessed ",
+      },
+    },
+    molecularTumorBoard: {
+      breadcrumb: "Molecular Tumor Board",
+      pageTitle: "Molecular Tumor Board",
+      title: "Molecular Tumor Board",
+      description:
+        "Generate a structured precision-oncology report using your pathology + genomic reports, grounded in current evidence and clinical trials.",
+      actions: {
+        generate: "Generate report",
+        refresh: "Refresh status",
+        openDocuments: "Open documents",
+      },
+      requirements: {
+        pathology: "Pathology report",
+        genomics: "Genetic / mutation report",
+        found: "Found",
+        missing: "Missing",
+        updatedLabel: "Updated",
+        missingPathology:
+          "Upload a pathology report (or label a document type with “pathology”).",
+        missingGenomics:
+          "Upload a genomic/mutation report (or label a document type with “genomic”, “mutation”, or “NGS”).",
+        hint: "Tip: If the reports are uploaded but not detected, edit the document type in Document Hub to include “pathology” and “genomic”.",
+      },
+      history: {
+        title: "History",
+        description: "Reopen previous tumor board reports.",
+        empty: "No tumor board reports yet.",
+        runLabel: "Run",
+        reportReadyLabel: "Report ready",
+        runNumberTemplate: "Run #{id}",
+      },
+      viewer: {
+        title: "Report",
+        description: "Refresh to pull the latest Deep Research status.",
+        empty: "Select a run to view status and results.",
+        emptyDescription:
+          "Select a run from the history or start a new analysis to see the results here.",
+        runCreated: "Created",
+        deepResearchAgent: "Gemini Deep Research",
+        processingHint:
+          "Deep Research is running. Refresh in a bit to retrieve the report.",
+        queuedHint: "Queued. Refresh shortly to check progress.",
+        failedHint:
+          "The research task failed. You can re-run after verifying your reports.",
+        emptyReportHint:
+          "No report available yet. Refresh to check for completion.",
+      },
+      status: {
+        queued: "Queued",
+        processing: "Researching",
+        completed: "Completed",
+        failed: "Failed",
+      },
+      errors: {
+        unknown_intent: "Unknown action.",
+        missing_sources:
+          "Please upload both a pathology report and a genomic/mutation report.",
+        task_id_required: "Task ID is required.",
+        unknown_error: "Unknown error occurred.",
+      },
+      toasts: {
+        started: "Molecular Tumor Board started.",
+        refreshed: "Status refreshed.",
+        failed: "Something went wrong. Please try again.",
       },
     },
     guidelines: {

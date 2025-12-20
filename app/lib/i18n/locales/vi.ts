@@ -1787,6 +1787,71 @@ export const vi: TranslationDictionaryOverride = {
     },
   },
   dashboard: {
+    molecularTumorBoard: {
+      breadcrumb: "Hội đồng u bướu phân tử",
+      pageTitle: "Hội đồng u bướu phân tử",
+      title: "Hội đồng u bướu phân tử",
+      description:
+        "Tạo báo cáo ung thư chính xác có cấu trúc bằng các báo cáo giải phẫu bệnh và gen của bạn, dựa trên bằng chứng hiện có và các thử nghiệm lâm sàng.",
+      actions: {
+        generate: "Tạo báo cáo",
+        refresh: "Làm mới trạng thái",
+        openDocuments: "Mở tài liệu",
+      },
+      requirements: {
+        pathology: "Báo cáo giải phẫu bệnh",
+        genomics: "Báo cáo di truyền / đột biến",
+        found: "Đã tìm thấy",
+        missing: "Thiếu",
+        updatedLabel: "Đã cập nhật",
+        missingPathology:
+          "Tải lên báo cáo giải phẫu bệnh (hoặc gắn nhãn loại tài liệu là “pathology”).",
+        missingGenomics:
+          "Tải lên báo cáo gen/đột biến (hoặc gắn nhãn loại tài liệu là “genomic”, “mutation” hoặc “NGS”).",
+        hint: "Mẹo: nếu báo cáo đã tải lên nhưng không được nhận diện, hãy chỉnh sửa loại tài liệu trong Document Hub để bao gồm “pathology” và “genomic”.",
+      },
+      history: {
+        title: "Lịch sử",
+        description: "Mở lại các báo cáo hội đồng u bướu trước đây.",
+        empty: "Chưa có báo cáo hội đồng u bướu.",
+        runLabel: "Lần chạy",
+        reportReadyLabel: "Báo cáo sẵn sàng",
+        runNumberTemplate: "Lần chạy #{id}",
+      },
+      viewer: {
+        title: "Báo cáo",
+        description: "Làm mới để lấy trạng thái Deep Research mới nhất.",
+        empty: "Chọn một lần chạy để xem trạng thái và kết quả.",
+        emptyDescription:
+          "Chọn một lần chạy trong lịch sử hoặc bắt đầu phân tích mới để xem kết quả tại đây.",
+        runCreated: "Tạo lúc",
+        deepResearchAgent: "Gemini Deep Research",
+        processingHint:
+          "Deep Research đang chạy. Làm mới sau một lúc để nhận báo cáo.",
+        queuedHint: "Đang xếp hàng. Làm mới sớm để xem tiến độ.",
+        failedHint:
+          "Nhiệm vụ nghiên cứu thất bại. Bạn có thể chạy lại sau khi kiểm tra báo cáo.",
+        emptyReportHint: "Chưa có báo cáo. Làm mới để kiểm tra hoàn tất.",
+      },
+      status: {
+        queued: "Đang xếp hàng",
+        processing: "Đang nghiên cứu",
+        completed: "Hoàn thành",
+        failed: "Thất bại",
+      },
+      errors: {
+        unknown_intent: "Hành động không xác định.",
+        missing_sources:
+          "Vui lòng tải cả báo cáo giải phẫu bệnh và báo cáo gen/đột biến.",
+        task_id_required: "Cần ID tác vụ.",
+        unknown_error: "Đã xảy ra lỗi không xác định.",
+      },
+      toasts: {
+        started: "Đã bắt đầu Hội đồng u bướu phân tử.",
+        refreshed: "Đã làm mới trạng thái.",
+        failed: "Đã xảy ra lỗi. Vui lòng thử lại.",
+      },
+    },
     title: "Bảng điều khiển",
     uploadDocument: "Tải lên tài liệu",
     reviewTimeline: "Xem lại dòng thời gian",
@@ -1823,6 +1888,7 @@ export const vi: TranslationDictionaryOverride = {
         biomarkers: "Chỉ số sinh học",
         guidelines: "Hướng dẫn",
         deepSearch: "Tìm kiếm sâu",
+        molecularTumorBoard: "Hội đồng u bướu phân tử",
         trials: "Thử nghiệm",
         assistant: "Trợ lý",
         marketplace: "Đóng góp R&D",
