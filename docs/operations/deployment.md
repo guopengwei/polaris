@@ -23,6 +23,11 @@ cd workers/app
 pnpm deploy
 ```
 
+## Secrets
+
+- Push updated secrets before deploying: `pnpm env:push -- --env <staging|production>`
+- Ensure `GEMINI_API_KEY` is set; it is required by the `wrangler.molecular-tumor-board` worker for Deep Research tasks.
+
 ## Admin provisioning checklist
 
 - Add your operator IDs to `ADMIN_USER_IDS` in the target `wrangler*.jsonc`.

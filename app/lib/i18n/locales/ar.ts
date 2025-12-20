@@ -1835,6 +1835,70 @@ export const ar: TranslationDictionaryOverride = {
     },
   },
   dashboard: {
+    molecularTumorBoard: {
+      breadcrumb: "مجلس الأورام الجزيئية",
+      pageTitle: "مجلس الأورام الجزيئية",
+      title: "مجلس الأورام الجزيئية",
+      description:
+        "أنشئ تقرير أورام دقيقًا ومنظمًا باستخدام تقارير علم الأمراض والجينوم لديك، مستندًا إلى الأدلة الحالية والتجارب السريرية.",
+      actions: {
+        generate: "إنشاء تقرير",
+        refresh: "تحديث الحالة",
+        openDocuments: "فتح المستندات",
+      },
+      requirements: {
+        pathology: "تقرير علم الأمراض",
+        genomics: "تقرير جيني/طفرة",
+        found: "موجود",
+        missing: "مفقود",
+        updatedLabel: "تم التحديث",
+        missingPathology:
+          'حمّل تقرير علم الأمراض (أو سمِّ نوع المستند بـ "pathology").',
+        missingGenomics:
+          'حمّل تقرير الجينات/الطفرات (أو سمِّ نوع المستند بـ "genomic" أو "mutation" أو "NGS").',
+        hint: 'نصيحة: إذا كانت التقارير مرفوعة لكن غير مكتشفة، عدّل نوع المستند في مركز المستندات لإضافة "pathology" و"genomic".',
+      },
+      history: {
+        title: "السجل",
+        description: "إعادة فتح تقارير مجلس الأورام السابقة.",
+        empty: "لا توجد تقارير مجلس أورام بعد.",
+        runLabel: "تشغيل",
+        reportReadyLabel: "التقرير جاهز",
+        runNumberTemplate: "تشغيل #{id}",
+      },
+      viewer: {
+        title: "تقرير",
+        description: "حدّث للحصول على أحدث حالة من البحث العميق.",
+        empty: "اختر تشغيلًا لعرض الحالة والنتائج.",
+        emptyDescription:
+          "اختر تشغيلًا من السجل أو ابدأ تحليلًا جديدًا لعرض النتائج هنا.",
+        runCreated: "تم الإنشاء",
+        deepResearchAgent: "Gemini Deep Research",
+        processingHint:
+          "جارٍ تشغيل البحث العميق. حدّث بعد قليل للحصول على التقرير.",
+        queuedHint: "في قائمة الانتظار. حدّث قريبًا لعرض التقدم.",
+        failedHint:
+          "فشلت مهمة البحث. يمكنك إعادة التشغيل بعد التحقق من تقاريرك.",
+        emptyReportHint: "لا يوجد تقرير متاح بعد. حدّث للتحقق من الاكتمال.",
+      },
+      status: {
+        queued: "قيد الانتظار",
+        processing: "جارٍ البحث",
+        completed: "مكتمل",
+        failed: "فشل",
+      },
+      errors: {
+        unknown_intent: "إجراء غير معروف.",
+        missing_sources: "يرجى تحميل تقرير علم الأمراض وتقرير الجينات/الطفرات.",
+        task_id_required: "مطلوب معرف المهمة.",
+        unknown_error: "حدث خطأ غير معروف.",
+      },
+      toasts: {
+        started: "تم بدء مجلس الأورام الجزيئية.",
+        refreshed: "تم تحديث الحالة.",
+        failed: "حدث خطأ ما. يرجى المحاولة مرة أخرى.",
+      },
+    },
     title: "لوحة التحكم",
     uploadDocument: "تحميل مستند",
     reviewTimeline: "مراجعة الخط الزمني",
@@ -1871,6 +1935,7 @@ export const ar: TranslationDictionaryOverride = {
         biomarkers: "المؤشرات الحيوية",
         guidelines: "الإرشادات",
         deepSearch: "بحث عميق",
+        molecularTumorBoard: "مجلس الأورام الجزيئية",
         trials: "التجارب",
         assistant: "المساعد",
         marketplace: "مساهمة البحث والتطوير",

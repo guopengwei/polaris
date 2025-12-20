@@ -484,7 +484,7 @@ pnpm test:watch
 
 ### Environment Configuration
 - **Environment Variables**: Managed via `config/env.manifest.json` and `workers/shared/bindings.ts`
-- **Secret Management**: `.dev.vars` for local development, Wrangler secrets for production
+- **Secret Management**: `.dev.vars` for local development, Wrangler secrets for production; run `pnpm env:push -- --env <environment>` to push all secrets (including `GEMINI_API_KEY` for the molecular tumor board worker)
 - **Worker Bindings**: Auto-generated TypeScript types via `pnpm typegen`
 - **Queue Names**: Consistent naming across `wrangler.*.jsonc` files (e.g., `polaris-notifications`)
 

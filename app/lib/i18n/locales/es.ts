@@ -1835,7 +1835,74 @@ export const es: TranslationDictionaryOverride = {
     },
   },
   dashboard: {
-    title: "Mi panel",
+    molecularTumorBoard: {
+      breadcrumb: "Comité de Tumores Molecular",
+      pageTitle: "Comité de Tumores Molecular",
+      title: "Comité de Tumores Molecular",
+      description:
+        "Genera un informe estructurado de oncología de precisión usando tus informes de patología y genómica, respaldado por la evidencia y los ensayos clínicos actuales.",
+      actions: {
+        generate: "Generar informe",
+        refresh: "Actualizar estado",
+        openDocuments: "Abrir documentos",
+      },
+      requirements: {
+        pathology: "Informe de patología",
+        genomics: "Informe genético / de mutaciones",
+        found: "Encontrado",
+        missing: "Falta",
+        updatedLabel: "Actualizado",
+        missingPathology:
+          "Sube un informe de patología (o marca un tipo de documento como “pathology”).",
+        missingGenomics:
+          "Sube un informe genómico/de mutaciones (o marca un tipo de documento como “genomic”, “mutation” o “NGS”).",
+        hint: "Consejo: si los informes están subidos pero no se detectan, edita el tipo de documento en Document Hub para incluir “pathology” y “genomic”.",
+      },
+      history: {
+        title: "Historial",
+        description: "Reabrir informes anteriores del comité de tumores.",
+        empty: "Aún no hay informes del comité de tumores.",
+        runLabel: "Ejecución",
+        reportReadyLabel: "Informe listo",
+        runNumberTemplate: "Ejecución #{id}",
+      },
+      viewer: {
+        title: "Informe",
+        description:
+          "Actualiza para obtener el estado más reciente de Deep Research.",
+        empty: "Selecciona una ejecución para ver el estado y los resultados.",
+        emptyDescription:
+          "Selecciona una ejecución del historial o inicia un nuevo análisis para ver los resultados aquí.",
+        runCreated: "Creado",
+        deepResearchAgent: "Gemini Deep Research",
+        processingHint:
+          "Deep Research se está ejecutando. Actualiza en un momento para recuperar el informe.",
+        queuedHint: "En cola. Actualiza pronto para revisar el progreso.",
+        failedHint:
+          "La tarea de investigación falló. Puedes ejecutarla de nuevo después de verificar tus informes.",
+        emptyReportHint:
+          "Aún no hay informe disponible. Actualiza para comprobar si se completó.",
+      },
+      status: {
+        queued: "En cola",
+        processing: "Investigando",
+        completed: "Completado",
+        failed: "Falló",
+      },
+      errors: {
+        unknown_intent: "Acción desconocida.",
+        missing_sources:
+          "Sube tanto el informe de patología como el informe genómico/de mutaciones.",
+        task_id_required: "Se requiere el ID de la tarea.",
+        unknown_error: "Ocurrió un error desconocido.",
+      },
+      toasts: {
+        started: "Se inició el Comité de Tumores Molecular.",
+        refreshed: "Estado actualizado.",
+        failed: "Algo salió mal. Inténtalo nuevamente.",
+      },
+    },
+    title: "Panel de control",
     uploadDocument: "Subir documento",
     reviewTimeline: "Revisar línea de tiempo",
     inviteSupportTeam: "Invitar a mi equipo de apoyo",
@@ -2014,6 +2081,7 @@ export const es: TranslationDictionaryOverride = {
         biomarkers: "Biomarcadores",
         guidelines: "Guías",
         deepSearch: "Búsqueda profunda",
+        molecularTumorBoard: "Comité de Tumores Molecular",
         trials: "Ensayos",
         assistant: "Asistente",
         marketplace: "Contribución a I+D",

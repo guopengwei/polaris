@@ -1766,6 +1766,74 @@ export const ja: TranslationDictionaryOverride = {
     },
   },
   dashboard: {
+    molecularTumorBoard: {
+      breadcrumb: "分子腫瘍ボード",
+      pageTitle: "分子腫瘍ボード",
+      title: "分子腫瘍ボード",
+      description:
+        "病理レポートとゲノムレポートを基に、最新のエビデンスと臨床試験に根ざした構造化されたプレシジョン腫瘍学レポートを生成します。",
+      actions: {
+        generate: "レポートを生成",
+        refresh: "ステータスを更新",
+        openDocuments: "ドキュメントを開く",
+      },
+      requirements: {
+        pathology: "病理レポート",
+        genomics: "遺伝子/変異レポート",
+        found: "検出済み",
+        missing: "未検出",
+        updatedLabel: "更新済み",
+        missingPathology:
+          "病理レポートをアップロードする（または文書タイプに「pathology」とラベルを付ける）。",
+        missingGenomics:
+          "ゲノム/変異レポートをアップロードする（または文書タイプに「genomic」「mutation」「NGS」とラベルを付ける）。",
+        hint: "ヒント: レポートをアップロードしているのに検出されない場合は、Document Hub で文書タイプに「pathology」と「genomic」を追加してください。",
+      },
+      history: {
+        title: "履歴",
+        description: "これまでの腫瘍ボードレポートを再度開く。",
+        empty: "腫瘍ボードのレポートはまだありません。",
+        runLabel: "実行",
+        reportReadyLabel: "レポート準備完了",
+        runNumberTemplate: "実行 #{id}",
+      },
+      viewer: {
+        title: "レポート",
+        description:
+          "最新の Deep Research ステータスを取得するには更新してください。",
+        empty: "実行を選択してステータスと結果を表示してください。",
+        emptyDescription:
+          "履歴から実行を選択するか、新しい分析を開始してここで結果を確認してください。",
+        runCreated: "作成日",
+        deepResearchAgent: "Gemini Deep Research",
+        processingHint:
+          "Deep Research を実行中です。少ししてから更新するとレポートを取得できます。",
+        queuedHint:
+          "キューに登録済みです。進捗を確認するには少し後に更新してください。",
+        failedHint:
+          "リサーチタスクが失敗しました。レポートを確認したあとで再実行できます。",
+        emptyReportHint:
+          "まだレポートがありません。完了しているか更新して確認してください。",
+      },
+      status: {
+        queued: "キュー済み",
+        processing: "リサーチ中",
+        completed: "完了",
+        failed: "失敗",
+      },
+      errors: {
+        unknown_intent: "不明な操作です。",
+        missing_sources:
+          "病理レポートとゲノム/変異レポートの両方をアップロードしてください。",
+        task_id_required: "タスクIDが必要です。",
+        unknown_error: "不明なエラーが発生しました。",
+      },
+      toasts: {
+        started: "分子腫瘍ボードを開始しました。",
+        refreshed: "ステータスを更新しました。",
+        failed: "問題が発生しました。もう一度お試しください。",
+      },
+    },
     title: "ダッシュボード",
     uploadDocument: "ドキュメントをアップロード",
     reviewTimeline: "タイムラインを確認",
@@ -1802,6 +1870,7 @@ export const ja: TranslationDictionaryOverride = {
         biomarkers: "検査値の推移",
         guidelines: "ガイドライン分析",
         deepSearch: "ディープサーチ",
+        molecularTumorBoard: "分子腫瘍ボード",
         trials: "臨床試験（治験）",
         assistant: "AIアシスタント",
         marketplace: "研究協力",

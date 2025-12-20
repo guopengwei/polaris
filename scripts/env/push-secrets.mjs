@@ -236,6 +236,7 @@ const WORKER_SECRETS = {
     "GEMINI_API_KEY",
     "OPENAI_API_KEY",
   ],
+  "wrangler.molecular-tumor-board.jsonc": ["GEMINI_API_KEY"],
   "wrangler.payments.jsonc": ["PAYMENT_PROVIDER_KEY", "PAYMENT_WEBHOOK_SECRET"],
   "wrangler.notifications.jsonc": [
     "BETTER_AUTH_SECRET",

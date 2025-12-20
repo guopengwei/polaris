@@ -80,6 +80,10 @@
       {
         "queue": "polaris-campaign-exports",
         "binding": "CAMPAIGN_EXPORT_QUEUE"
+      },
+      {
+        "queue": "polaris-molecular-tumor-board",
+        "binding": "MOLECULAR_TUMOR_BOARD_QUEUE"
       }
     ]
   },

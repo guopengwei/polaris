@@ -12,6 +12,7 @@ export type MetricScope =
   | "payments"
   | "cohorts"
   | "campaign-exports"
+  | "molecular-tumor-board"
   | "analytics"
   | "unknown";
 

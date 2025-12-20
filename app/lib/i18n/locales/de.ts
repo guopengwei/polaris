@@ -1850,6 +1850,75 @@ export const de: TranslationDictionaryOverride = {
     },
   },
   dashboard: {
+    molecularTumorBoard: {
+      breadcrumb: "Molekulares Tumorboard",
+      pageTitle: "Molekulares Tumorboard",
+      title: "Molekulares Tumorboard",
+      description:
+        "Erstellen Sie einen strukturierten Präzisions-Onkologiebericht mit Ihren Pathologie- und Genomikberichten, basierend auf aktueller Evidenz und klinischen Studien.",
+      actions: {
+        generate: "Bericht erstellen",
+        refresh: "Status aktualisieren",
+        openDocuments: "Dokumente öffnen",
+      },
+      requirements: {
+        pathology: "Pathologiebericht",
+        genomics: "Genetik-/Mutationsbericht",
+        found: "Gefunden",
+        missing: "Fehlt",
+        updatedLabel: "Aktualisiert",
+        missingPathology:
+          "Laden Sie einen Pathologiebericht hoch (oder kennzeichnen Sie den Dokumenttyp mit „pathology“).",
+        missingGenomics:
+          "Laden Sie einen Genom-/Mutationsbericht hoch (oder kennzeichnen Sie den Dokumenttyp mit „genomic“, „mutation“ oder „NGS“).",
+        hint: "Tipp: Wenn die Berichte hochgeladen sind, aber nicht erkannt werden, bearbeiten Sie den Dokumenttyp im Document Hub und fügen Sie „pathology“ und „genomic“ hinzu.",
+      },
+      history: {
+        title: "Verlauf",
+        description: "Frühere Tumorboard-Berichte erneut öffnen.",
+        empty: "Noch keine Tumorboard-Berichte.",
+        runLabel: "Lauf",
+        reportReadyLabel: "Bericht bereit",
+        runNumberTemplate: "Lauf #{id}",
+      },
+      viewer: {
+        title: "Bericht",
+        description:
+          "Aktualisieren, um den aktuellen Deep-Research-Status abzurufen.",
+        empty:
+          "Wählen Sie einen Lauf aus, um Status und Ergebnisse anzuzeigen.",
+        emptyDescription:
+          "Wählen Sie einen Lauf aus dem Verlauf oder starten Sie eine neue Analyse, um die Ergebnisse hier zu sehen.",
+        runCreated: "Erstellt",
+        deepResearchAgent: "Gemini Deep Research",
+        processingHint:
+          "Deep Research läuft. Aktualisieren Sie später, um den Bericht abzurufen.",
+        queuedHint:
+          "In Warteschlange. Bald aktualisieren, um den Fortschritt zu prüfen.",
+        failedHint:
+          "Die Recherche ist fehlgeschlagen. Sie können nach Prüfung Ihrer Berichte erneut starten.",
+        emptyReportHint:
+          "Noch kein Bericht verfügbar. Aktualisieren Sie, um auf Fertigstellung zu prüfen.",
+      },
+      status: {
+        queued: "In Warteschlange",
+        processing: "In Bearbeitung",
+        completed: "Abgeschlossen",
+        failed: "Fehlgeschlagen",
+      },
+      errors: {
+        unknown_intent: "Unbekannte Aktion.",
+        missing_sources:
+          "Bitte laden Sie sowohl einen Pathologiebericht als auch einen Genom-/Mutationsbericht hoch.",
+        task_id_required: "Task-ID ist erforderlich.",
+        unknown_error: "Unbekannter Fehler ist aufgetreten.",
+      },
+      toasts: {
+        started: "Molekulares Tumorboard gestartet.",
+        refreshed: "Status aktualisiert.",
+        failed: "Etwas ist schiefgelaufen. Bitte erneut versuchen.",
+      },
+    },
     title: "Dashboard",
     uploadDocument: "Dokument hochladen",
     reviewTimeline: "Zeitstrahl prüfen",
@@ -2026,6 +2095,7 @@ export const de: TranslationDictionaryOverride = {
         biomarkers: "Biomarker",
         guidelines: "Leitlinien",
         deepSearch: "Recherche",
+        molecularTumorBoard: "Molekulares Tumorboard",
         trials: "Studien",
         assistant: "Assistent",
         marketplace: "Daten-Spende",

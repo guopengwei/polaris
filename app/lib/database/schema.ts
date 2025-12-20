@@ -2195,6 +2195,39 @@ export const jobPaymentRecords = sqliteTable(
   ],
 );
 
+export const molecularTumorBoardReports = sqliteTable(
+  "molecular_tumor_board_reports",
+  {
+    id: text("id").primaryKey(),
+    patientId: text("patient_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    pathologyDocumentId: text("pathology_document_id").notNull(),
+    genomicsDocumentId: text("genomics_document_id").notNull(),
+    inputHash: text("input_hash").notNull(),
+    status: text("status", {
+      enum: ["queued", "processing", "completed", "failed"],
+    })
+      .notNull()
+      .default("queued"),
+    agent: text("agent").notNull(),
+    language: text("language").notNull().default("en"),
+    promptVersion: integer("prompt_version").notNull().default(1),
+    reportMarkdown: text("report_markdown"),
+    lastError: text("last_error"),
+    metadata: text("metadata"),
+    startedAt: integer("started_at", { mode: "timestamp" }),
+    completedAt: integer("completed_at", { mode: "timestamp" }),
+    createdAt: integer("created_at", { mode: "timestamp" }).notNull(),
+    updatedAt: integer("updated_at", { mode: "timestamp" }).notNull(),
+  },
+  (table) => [
+    index("molecular_tumor_board_reports_patient_idx").on(table.patientId),
+    index("molecular_tumor_board_reports_status_idx").on(table.status),
+    index("molecular_tumor_board_reports_hash_idx").on(table.inputHash),
+  ],
+);
+
 // ---------------------------------------------------------------------------
 // Exported helper types
 // ---------------------------------------------------------------------------

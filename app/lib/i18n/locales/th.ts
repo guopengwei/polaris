@@ -1590,6 +1590,68 @@ export const th: TranslationDictionaryOverride = {
     },
   },
   dashboard: {
+    molecularTumorBoard: {
+      breadcrumb: "บอร์ดมะเร็งระดับโมเลกุล",
+      pageTitle: "บอร์ดมะเร็งระดับโมเลกุล",
+      title: "บอร์ดมะเร็งระดับโมเลกุล",
+      description:
+        "สร้างรายงานมะเร็งวิทยาแบบแม่นยำที่มีโครงสร้าง โดยใช้รายงานพยาธิวิทยาและจีโนมของคุณ อ้างอิงหลักฐานและการทดลองทางคลินิกปัจจุบัน.",
+      actions: {
+        generate: "สร้างรายงาน",
+        refresh: "รีเฟรชสถานะ",
+        openDocuments: "เปิดเอกสาร",
+      },
+      requirements: {
+        pathology: "รายงานพยาธิวิทยา",
+        genomics: "รายงานพันธุกรรม/การกลายพันธุ์",
+        found: "พบแล้ว",
+        missing: "ขาด",
+        updatedLabel: "อัปเดตแล้ว",
+        missingPathology:
+          "อัปโหลดรายงานพยาธิวิทยา (หรือระบุประเภทเอกสารว่า “pathology”).",
+        missingGenomics:
+          "อัปโหลดรายงานจีโนม/การกลายพันธุ์ (หรือระบุประเภทเอกสารว่า “genomic”, “mutation” หรือ “NGS”).",
+        hint: "เคล็ดลับ: หากอัปโหลดรายงานแล้วแต่ไม่ถูกตรวจพบ ให้แก้ไขประเภทเอกสารใน Document Hub เพื่อใส่คำว่า “pathology” และ “genomic”.",
+      },
+      history: {
+        title: "ประวัติ",
+        description: "เปิดรายงานบอร์ดเนื้องอกก่อนหน้าอีกครั้ง.",
+        empty: "ยังไม่มีรายงานบอร์ดเนื้องอก.",
+        runLabel: "รอบ",
+        reportReadyLabel: "รายงานพร้อมแล้ว",
+        runNumberTemplate: "รอบ #{id}",
+      },
+      viewer: {
+        title: "รายงาน",
+        description: "รีเฟรชเพื่อดึงสถานะ Deep Research ล่าสุด.",
+        empty: "เลือกรอบเพื่อดูสถานะและผลลัพธ์.",
+        emptyDescription:
+          "เลือกรอบจากประวัติหรือเริ่มการวิเคราะห์ใหม่เพื่อดูผลลัพธ์ที่นี่.",
+        runCreated: "สร้างเมื่อ",
+        deepResearchAgent: "Gemini Deep Research",
+        processingHint: "Deep Research กำลังทำงาน รีเฟรชอีกสักครู่เพื่อรับรายงาน.",
+        queuedHint: "อยู่ในคิว รีเฟรชอีกไม่นานเพื่อตรวจสอบความคืบหน้า.",
+        failedHint: "งานวิจัยล้มเหลว คุณสามารถรันใหม่หลังตรวจสอบรายงาน.",
+        emptyReportHint: "ยังไม่มีรายงาน รีเฟรชเพื่อตรวจสอบความสมบูรณ์.",
+      },
+      status: {
+        queued: "อยู่ในคิว",
+        processing: "กำลังวิจัย",
+        completed: "เสร็จสิ้น",
+        failed: "ล้มเหลว",
+      },
+      errors: {
+        unknown_intent: "การดำเนินการไม่รู้จัก.",
+        missing_sources: "โปรดอัปโหลดทั้งรายงานพยาธิวิทยาและรายงานจีโนม/การกลายพันธุ์.",
+        task_id_required: "จำเป็นต้องมีรหัสงาน.",
+        unknown_error: "เกิดข้อผิดพลาดที่ไม่ทราบสาเหตุ.",
+      },
+      toasts: {
+        started: "เริ่มบอร์ดมะเร็งระดับโมเลกุลแล้ว.",
+        refreshed: "อัปเดตสถานะแล้ว.",
+        failed: "เกิดข้อผิดพลาด โปรดลองอีกครั้ง.",
+      },
+    },
     title: "แดชบอร์ด",
     uploadDocument: "อัปโหลดเอกสาร",
     reviewTimeline: "ตรวจสอบไทม์ไลน์",
@@ -1626,6 +1688,7 @@ export const th: TranslationDictionaryOverride = {
         biomarkers: "ตัวชี้วัดทางชีวภาพ",
         guidelines: "แนวทาง",
         deepSearch: "การค้นหาลึก",
+        molecularTumorBoard: "บอร์ดมะเร็งระดับโมเลกุล",
         trials: "การทดลอง",
         assistant: "ผู้ช่วย",
         marketplace: "การสนับสนุน R&D",
