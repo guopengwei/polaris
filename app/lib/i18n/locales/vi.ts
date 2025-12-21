@@ -1797,6 +1797,8 @@ export const vi: TranslationDictionaryOverride = {
         generate: "Tạo báo cáo",
         refresh: "Làm mới trạng thái",
         openDocuments: "Mở tài liệu",
+        recheckSources: "Kiểm tra lại báo cáo",
+        creditCost: "Sử dụng {credits} tín dụng cho mỗi báo cáo.",
       },
       requirements: {
         pathology: "Báo cáo giải phẫu bệnh",
@@ -1844,12 +1846,15 @@ export const vi: TranslationDictionaryOverride = {
         missing_sources:
           "Vui lòng tải cả báo cáo giải phẫu bệnh và báo cáo gen/đột biến.",
         task_id_required: "Cần ID tác vụ.",
+        payment_required: "Thêm tín dụng để tạo báo cáo.",
         unknown_error: "Đã xảy ra lỗi không xác định.",
       },
       toasts: {
         started: "Đã bắt đầu diễn giải bệnh lý phân tử.",
         refreshed: "Đã làm mới trạng thái.",
         failed: "Đã xảy ra lỗi. Vui lòng thử lại.",
+        paymentRequired:
+          "Thêm tín dụng để tạo báo cáo. Phân tích này sử dụng {credits} tín dụng.",
       },
     },
     title: "Bảng điều khiển",
@@ -2207,6 +2212,7 @@ export const vi: TranslationDictionaryOverride = {
           second_opinion: "Ý kiến thứ hai",
           deep_search: "Tìm kiếm chuyên sâu",
           trial_matcher: "Ghép cặp thử nghiệm lâm sàng",
+          molecular_tumor_board: "Diễn giải bệnh lý phân tử",
           fallback: "{service}",
         },
       },

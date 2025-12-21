@@ -1633,6 +1633,8 @@ export const zh_Hant: TranslationDictionaryOverride = {
         generate: "生成報告",
         refresh: "更新狀態",
         openDocuments: "開啟文件",
+        recheckSources: "重新檢查報告",
+        creditCost: "每份報告需 {credits} 點數。",
       },
       requirements: {
         pathology: "病理報告",
@@ -1675,12 +1677,15 @@ export const zh_Hant: TranslationDictionaryOverride = {
         unknown_intent: "未知的操作。",
         missing_sources: "請上傳病理報告和基因/突變報告。",
         task_id_required: "需要任務 ID。",
+        payment_required: "請購買點數以產生報告。",
         unknown_error: "發生未知錯誤。",
       },
       toasts: {
         started: "已啟動分子病理解讀。",
         refreshed: "狀態已更新。",
         failed: "發生錯誤。請再試一次。",
+        paymentRequired:
+          "請購買點數以產生報告。本次分析會使用 {credits} 點數。",
       },
     },
     title: "儀表板",
@@ -2030,6 +2035,7 @@ export const zh_Hant: TranslationDictionaryOverride = {
           second_opinion: "第二診療意見",
           deep_search: "深度搜尋",
           trial_matcher: "臨床試驗配對",
+          molecular_tumor_board: "分子病理解讀",
           fallback: "{service}",
         },
       },

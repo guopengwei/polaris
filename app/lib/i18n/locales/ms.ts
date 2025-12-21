@@ -1649,6 +1649,8 @@ export const ms: TranslationDictionaryOverride = {
         generate: "Jana laporan",
         refresh: "Kemas kini status",
         openDocuments: "Buka dokumen",
+        recheckSources: "Periksa semula laporan",
+        creditCost: "Menggunakan {credits} kredit setiap laporan.",
       },
       requirements: {
         pathology: "Laporan patologi",
@@ -1698,12 +1700,15 @@ export const ms: TranslationDictionaryOverride = {
         missing_sources:
           "Sila muat naik laporan patologi dan laporan genomik/mutasi.",
         task_id_required: "ID tugasan diperlukan.",
+        payment_required: "Tambah kredit untuk menjana laporan.",
         unknown_error: "Ralat tidak diketahui berlaku.",
       },
       toasts: {
         started: "Lembaga Tumor Molekul dimulakan.",
         refreshed: "Status dikemas kini.",
         failed: "Ada ralat. Cuba lagi.",
+        paymentRequired:
+          "Tambah kredit untuk menjana laporan. Analisis ini menggunakan {credits} kredit.",
       },
     },
     title: "Papan Pemuka",
@@ -2067,6 +2072,7 @@ export const ms: TranslationDictionaryOverride = {
           second_opinion: "Pendapat kedua",
           deep_search: "Carian mendalam",
           trial_matcher: "Padanan ujian klinikal",
+          molecular_tumor_board: "Tafsiran Patologi Molekul",
           fallback: "{service}",
         },
       },

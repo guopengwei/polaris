@@ -9,10 +9,7 @@ import { Link } from "react-router";
 
 import { Alert, AlertDescription, AlertTitle } from "~/components/ui/alert";
 import { Button } from "~/components/ui/button";
-import {
-  CREDITS_PER_ANALYSIS,
-  getRunsFromCredits,
-} from "~/lib/constants/credits";
+import { CREDITS_PER_ANALYSIS } from "~/lib/constants/credits";
 import { useTranslations } from "~/lib/i18n/context";
 import { formatCountTranslation, formatTranslation } from "~/lib/i18n/format";
 import { PurchaseCreditsDialog } from "./PurchaseCreditsDialog";
@@ -22,6 +19,7 @@ interface PaymentRequiredPromptProps {
   freeTrialRemaining?: number;
   creditBalance?: number;
   serviceName?: string;
+  creditsRequired?: number;
 }
 
 export function PaymentRequiredPrompt({
@@ -29,6 +27,7 @@ export function PaymentRequiredPrompt({
   freeTrialRemaining = 0,
   creditBalance = 0,
   serviceName: serviceNameProp,
+  creditsRequired = CREDITS_PER_ANALYSIS,
 }: PaymentRequiredPromptProps) {
   const {
     dashboard: {
@@ -46,10 +45,13 @@ export function PaymentRequiredPrompt({
       ? formatTranslation(t.descriptions.expired, { serviceName })
       : formatTranslation(t.descriptions.insufficient, {
           serviceName,
-          credits: CREDITS_PER_ANALYSIS,
+          credits: creditsRequired,
         });
 
-  const freeTrialRunsRemaining = getRunsFromCredits(freeTrialRemaining);
+  const freeTrialRunsRemaining = Math.max(
+    0,
+    Math.floor(freeTrialRemaining / creditsRequired),
+  );
   const balanceCopy = formatCountTranslation(t.balanceLabel, creditBalance);
   const freeTrialCopy = formatTranslation(t.freeTrialLabel, {
     runsLabel: formatCountTranslation(

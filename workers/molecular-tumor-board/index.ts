@@ -15,6 +15,7 @@ import {
   createMetricsDispatcher,
   type MetricsDispatcher,
 } from "@workers/shared/metrics";
+import { finalizeJobPayment } from "@workers/shared/payment";
 import { normalizeQueueLanguage } from "@workers/shared/queues";
 import { and, desc, eq, inArray } from "drizzle-orm";
 
@@ -629,6 +630,13 @@ async function processTask(
         },
       });
 
+      await finalizeJobPayment(
+        db,
+        message.taskId,
+        "molecular_tumor_board",
+        true,
+      );
+
       logger.info("Deep Research task completed successfully");
       return;
     }
@@ -656,6 +664,13 @@ async function processTask(
           updatedAt: now,
         })
         .where(eq(molecularTumorBoardReports.id, message.taskId));
+
+      await finalizeJobPayment(
+        db,
+        message.taskId,
+        "molecular_tumor_board",
+        false,
+      );
 
       logger.error("Deep Research task failed", { error: lastError });
       return;
@@ -1021,6 +1036,8 @@ async function markMolecularTumorBoardFailure(
       updatedAt: timestamp,
     })
     .where(eq(molecularTumorBoardReports.id, input.taskId));
+
+  await finalizeJobPayment(db, input.taskId, "molecular_tumor_board", false);
 }
 
 function isRetryableMolecularTumorBoardError(error: Error): boolean {

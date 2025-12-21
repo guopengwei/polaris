@@ -1748,6 +1748,8 @@ export const ko: TranslationDictionaryOverride = {
         generate: "보고서 생성",
         refresh: "상태 새로고침",
         openDocuments: "문서 열기",
+        recheckSources: "보고서 다시 확인",
+        creditCost: "보고서당 {credits} 크레딧 사용.",
       },
       requirements: {
         pathology: "병리 보고서",
@@ -1797,12 +1799,15 @@ export const ko: TranslationDictionaryOverride = {
         missing_sources:
           "병리 보고서와 유전체/돌연변이 보고서를 모두 업로드하세요.",
         task_id_required: "작업 ID가 필요합니다.",
+        payment_required: "보고서를 생성하려면 크레딧을 추가하세요.",
         unknown_error: "알 수 없는 오류가 발생했습니다.",
       },
       toasts: {
         started: "분자병리 해석을 시작했습니다.",
         refreshed: "상태가 새로고침되었습니다.",
         failed: "문제가 발생했습니다. 다시 시도해주세요.",
+        paymentRequired:
+          "보고서를 생성하려면 크레딧을 추가하세요. 이번 분석에는 {credits} 크레딧이 사용됩니다.",
       },
     },
     title: "대시보드",
@@ -2158,6 +2163,7 @@ export const ko: TranslationDictionaryOverride = {
           second_opinion: "2차 소견",
           deep_search: "딥 서치",
           trial_matcher: "임상시험 매칭",
+          molecular_tumor_board: "분자병리 해석",
           fallback: "{service}",
         },
       },

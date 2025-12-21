@@ -1789,6 +1789,8 @@ export const id: TranslationDictionaryOverride = {
         generate: "Buat laporan",
         refresh: "Perbarui status",
         openDocuments: "Buka dokumen",
+        recheckSources: "Periksa ulang laporan",
+        creditCost: "Menggunakan {credits} kredit per laporan.",
       },
       requirements: {
         pathology: "Laporan patologi",
@@ -1838,12 +1840,15 @@ export const id: TranslationDictionaryOverride = {
         missing_sources:
           "Harap unggah laporan patologi dan laporan genomik/mutasi.",
         task_id_required: "ID tugas wajib diisi.",
+        payment_required: "Tambahkan kredit untuk membuat laporan.",
         unknown_error: "Terjadi kesalahan yang tidak dikenal.",
       },
       toasts: {
         started: "Tumor Board Molekuler dimulai.",
         refreshed: "Status diperbarui.",
         failed: "Terjadi kesalahan. Silakan coba lagi.",
+        paymentRequired:
+          "Tambahkan kredit untuk membuat laporan. Analisis ini memakai {credits} kredit.",
       },
     },
     title: "Dasbor",
@@ -2205,6 +2210,7 @@ export const id: TranslationDictionaryOverride = {
           second_opinion: "Second Opinion",
           deep_search: "Deep Search",
           trial_matcher: "Pencocokan Uji Klinis",
+          molecular_tumor_board: "Interpretasi Patologi Molekuler",
           fallback: "{service}",
         },
       },

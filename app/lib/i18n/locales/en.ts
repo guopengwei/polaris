@@ -2395,6 +2395,7 @@ export const en = {
           second_opinion: "Second Opinion",
           deep_search: "Deep Search",
           trial_matcher: "Clinical Trial Matching",
+          molecular_tumor_board: "Molecular Pathology Interpretations",
           fallback: "{service}",
         },
       },
@@ -3608,6 +3609,8 @@ export const en = {
         generate: "Generate report",
         refresh: "Refresh status",
         openDocuments: "Open documents",
+        recheckSources: "Recheck for reports",
+        creditCost: "Uses {credits} credits per report.",
       },
       requirements: {
         pathology: "Pathology report",
@@ -3656,12 +3659,15 @@ export const en = {
         missing_sources:
           "Please upload both a pathology report and a genomic/mutation report.",
         task_id_required: "Task ID is required.",
+        payment_required: "Add credits to generate a report.",
         unknown_error: "Unknown error occurred.",
       },
       toasts: {
         started: "Molecular Tumor Board started.",
         refreshed: "Status refreshed.",
         failed: "Something went wrong. Please try again.",
+        paymentRequired:
+          "Add credits to generate a report. This analysis uses {credits} credits.",
       },
     },
     guidelines: {

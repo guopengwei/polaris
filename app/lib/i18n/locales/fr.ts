@@ -1802,6 +1802,8 @@ export const fr: TranslationDictionaryOverride = {
         generate: "Générer le rapport",
         refresh: "Actualiser le statut",
         openDocuments: "Ouvrir les documents",
+        recheckSources: "Revérifier les rapports",
+        creditCost: "Utilise {credits} crédits par rapport.",
       },
       requirements: {
         pathology: "Compte rendu de pathologie",
@@ -1853,12 +1855,15 @@ export const fr: TranslationDictionaryOverride = {
         missing_sources:
           "Veuillez téléverser un compte rendu de pathologie et un compte rendu génétique/de mutation.",
         task_id_required: "L’identifiant de tâche est requis.",
+        payment_required: "Ajoutez des crédits pour générer un rapport.",
         unknown_error: "Une erreur inconnue est survenue.",
       },
       toasts: {
         started: "Interprétation de pathologie moléculaire lancée.",
         refreshed: "Statut actualisé.",
         failed: "Une erreur est survenue. Veuillez réessayer.",
+        paymentRequired:
+          "Ajoutez des crédits pour générer un rapport. Cette analyse utilise {credits} crédits.",
       },
     },
     title: "Tableau de bord",
@@ -2005,6 +2010,7 @@ export const fr: TranslationDictionaryOverride = {
           second_opinion: "Second avis",
           deep_search: "Recherche avancée",
           trial_matcher: "Correspondance d'essais cliniques",
+          molecular_tumor_board: "Interprétations de pathologie moléculaire",
           fallback: "{service}",
         },
       },

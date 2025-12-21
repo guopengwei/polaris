@@ -1,5 +1,6 @@
 import { and, desc, eq, inArray } from "drizzle-orm";
 
+import { MOLECULAR_TUMOR_BOARD_CREDITS } from "~/lib/constants/credits";
 import { sha256Hex } from "~/lib/crypto/hash";
 import { db } from "~/lib/database/db.server";
 import {
@@ -10,8 +11,14 @@ import {
   molecularTumorBoardReports,
 } from "~/lib/database/schema";
 import type { LanguageCode } from "~/lib/i18n/types";
+import {
+  PaymentRequiredError,
+  processJobPayment,
+  refundPaymentRecord,
+} from "~/lib/services/payment-gate.server";
 
 export const MOLECULAR_TUMOR_BOARD_TASK_TYPE = "molecular_tumor_board" as const;
+const MOLECULAR_TUMOR_BOARD_SERVICE_TYPE = "molecular_tumor_board" as const;
 
 export const DEFAULT_DEEP_RESEARCH_AGENT =
   "deep-research-pro-preview-12-2025" as const;
@@ -355,6 +362,7 @@ export async function startMolecularTumorBoardTask(
   env: Env,
   input: {
     patientId: string;
+    userRole: string;
     sources: TumorBoardSources;
     language: LanguageCode;
     agent?: string;
@@ -465,56 +473,81 @@ export async function startMolecularTumorBoardTask(
 
   const now = new Date();
   const taskId = crypto.randomUUID();
+  let paymentRecordId: string | null = null;
 
-  const payload: MolecularTumorBoardPayload = {
-    agent,
-    promptVersion: PROMPT_VERSION,
-    language: input.language,
-    sourceDocuments: {
-      pathologyDocumentId: pathology.documentId,
-      genomicsDocumentId: genomics.documentId,
-    },
-  };
+  try {
+    const paymentResult = await processJobPayment(
+      input.patientId,
+      input.userRole,
+      taskId,
+      MOLECULAR_TUMOR_BOARD_SERVICE_TYPE,
+      MOLECULAR_TUMOR_BOARD_CREDITS,
+    );
 
-  await db.batch([
-    db.insert(aiTasks).values({
-      id: taskId,
-      patientId: input.patientId,
-      taskType: MOLECULAR_TUMOR_BOARD_TASK_TYPE,
-      status: "queued",
-      priority: "interactive",
-      attempts: 0,
-      lastError: null,
-      idempotencyKey: inputHash,
-      payload: JSON.stringify(payload),
-      traceId: null,
-      queuedAt: now,
-      updatedAt: now,
-    }),
-    db.insert(molecularTumorBoardReports).values({
-      id: taskId,
-      patientId: input.patientId,
-      pathologyDocumentId: pathology.documentId,
-      genomicsDocumentId: genomics.documentId,
-      inputHash,
-      status: "queued",
+    if (!paymentResult.canProceed) {
+      throw new PaymentRequiredError(
+        paymentResult.reason,
+        paymentResult.creditBalance,
+        paymentResult.freeTrialRemaining,
+      );
+    }
+    paymentRecordId = paymentResult.paymentRecordId;
+
+    const payload: MolecularTumorBoardPayload = {
       agent,
-      language: input.language,
       promptVersion: PROMPT_VERSION,
-      createdAt: now,
-      updatedAt: now,
-    }),
-  ]);
+      language: input.language,
+      sourceDocuments: {
+        pathologyDocumentId: pathology.documentId,
+        genomicsDocumentId: genomics.documentId,
+      },
+    };
 
-  // Enqueue to Worker
-  await env.MOLECULAR_TUMOR_BOARD_QUEUE.send({
-    taskId,
-    patientId: input.patientId,
-    language: input.language,
-    action: "start",
-  });
+    await db.batch([
+      db.insert(aiTasks).values({
+        id: taskId,
+        patientId: input.patientId,
+        taskType: MOLECULAR_TUMOR_BOARD_TASK_TYPE,
+        status: "queued",
+        priority: "interactive",
+        attempts: 0,
+        lastError: null,
+        idempotencyKey: inputHash,
+        payload: JSON.stringify(payload),
+        traceId: null,
+        queuedAt: now,
+        updatedAt: now,
+      }),
+      db.insert(molecularTumorBoardReports).values({
+        id: taskId,
+        patientId: input.patientId,
+        pathologyDocumentId: pathology.documentId,
+        genomicsDocumentId: genomics.documentId,
+        inputHash,
+        status: "queued",
+        agent,
+        language: input.language,
+        promptVersion: PROMPT_VERSION,
+        createdAt: now,
+        updatedAt: now,
+      }),
+    ]);
 
-  return { taskId, status: "queued" };
+    // Enqueue to Worker
+    await env.MOLECULAR_TUMOR_BOARD_QUEUE.send({
+      taskId,
+      patientId: input.patientId,
+      language: input.language,
+      action: "start",
+    });
+
+    return { taskId, status: "queued" };
+  } catch (error) {
+    if (paymentRecordId) {
+      await refundPaymentRecord(paymentRecordId, "molecular_tumor_board_error");
+    }
+    throw error;
+  }
 }
 
 export async function refreshMolecularTumorBoardTask(

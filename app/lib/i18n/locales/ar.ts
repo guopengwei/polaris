@@ -1845,6 +1845,8 @@ export const ar: TranslationDictionaryOverride = {
         generate: "إنشاء تقرير",
         refresh: "تحديث الحالة",
         openDocuments: "فتح المستندات",
+        recheckSources: "إعادة التحقق من التقارير",
+        creditCost: "يستهلك {credits} رصيدًا لكل تقرير.",
       },
       requirements: {
         pathology: "تقرير علم الأمراض",
@@ -1891,12 +1893,15 @@ export const ar: TranslationDictionaryOverride = {
         unknown_intent: "إجراء غير معروف.",
         missing_sources: "يرجى تحميل تقرير علم الأمراض وتقرير الجينات/الطفرات.",
         task_id_required: "مطلوب معرف المهمة.",
+        payment_required: "أضف أرصدة لإنشاء تقرير.",
         unknown_error: "حدث خطأ غير معروف.",
       },
       toasts: {
         started: "تم بدء تفسير علم الأمراض الجزيئي.",
         refreshed: "تم تحديث الحالة.",
         failed: "حدث خطأ ما. يرجى المحاولة مرة أخرى.",
+        paymentRequired:
+          "أضف أرصدة لإنشاء تقرير. يستخدم هذا التحليل {credits} رصيدًا.",
       },
     },
     title: "لوحة التحكم",
@@ -2257,6 +2262,7 @@ export const ar: TranslationDictionaryOverride = {
           second_opinion: "رأي ثان",
           deep_search: "بحث متعمّق",
           trial_matcher: "مطابقة التجارب السريرية",
+          molecular_tumor_board: "تفسيرات علم الأمراض الجزيئي",
           fallback: "{service}",
         },
       },
