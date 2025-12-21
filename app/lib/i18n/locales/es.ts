@@ -1199,7 +1199,7 @@ export const es: TranslationDictionaryOverride = {
         },
         manual_review: { label: "Revisión manual" },
         pending_invite: { label: "Invitación pendiente" },
-        guideline_alert: { label: "Alerta de guías" },
+        guideline_alert: { label: "Alerta de interpretación de guías" },
         compliance_audit: { label: "Auditoría de cumplimiento" },
       },
       attentionReasons: {
@@ -1209,7 +1209,7 @@ export const es: TranslationDictionaryOverride = {
         new_document: "Nuevo documento",
         manual_review: "Revisión manual",
         pending_invite: "Invitación pendiente",
-        guideline_alert: "Alerta de guías",
+        guideline_alert: "Alerta de interpretación de guías",
         compliance_audit: "Auditoría de cumplimiento",
       },
     },
@@ -1239,11 +1239,11 @@ export const es: TranslationDictionaryOverride = {
         tasks: "Tareas",
         access: "Acceso",
         marketplace: "Marketplace",
-        guidelines: "Guías",
-        trials: "Ensayos",
+        guidelines: "Interpretaciones de guías",
+        trials: "Ensayos clínicos",
         biomarkers: "Biomarcadores",
         timeline: "Línea de tiempo",
-        assistant: "Asistente",
+        assistant: "Asistente de IA",
         "self-reports": "Auto-reportes",
         "deep-search": "Búsqueda profunda",
         "second-opinion": "Segunda opinión",
@@ -1326,23 +1326,26 @@ export const es: TranslationDictionaryOverride = {
     guidelines: {
       viewOnlyTitle: "Acceso solo lectura",
       viewOnlyDescription:
-        "Tienes acceso de solo lectura a las guías de este paciente. No puedes iniciar nuevos análisis ni seleccionar guías.",
-      cardTitle: "Análisis de guías NCCN",
+        "Tienes acceso de solo lectura a las interpretaciones de guías de este paciente. No puedes iniciar nuevos análisis ni seleccionar interpretaciones.",
+      cardTitle: "Análisis de interpretación de guías NCCN",
       cardDescription:
-        "Consulta el análisis del paciente basado en guías clínicas NCCN.",
+        "Consulta el análisis del paciente basado en interpretaciones de guías clínicas NCCN.",
       noReport: "No hay datos de informe completo disponibles.",
       toasts: {
-        analysisStarted: "Análisis de guías iniciado.",
+        analysisStarted: "Análisis de interpretación de guías iniciado.",
       },
       emptyState: {
-        noGuidelineSelected: "Aún no se ha seleccionado ninguna guía.",
-        selectGuidelineButton: "Seleccionar una guía",
-        noAnalysisYet: "Aún no hay análisis disponible para esta guía.",
+        noGuidelineSelected:
+          "Aún no se ha seleccionado ninguna interpretación de guía.",
+        selectGuidelineButton: "Seleccionar una interpretación de guía",
+        noAnalysisYet:
+          "Aún no hay análisis disponible para esta interpretación.",
         runAnalysisButton: "Ejecutar análisis",
       },
       selectorDialog: {
-        title: "Seleccionar una guía",
-        description: "Elige una guía para ejecutar el análisis.",
+        title: "Seleccionar una interpretación de guía",
+        description:
+          "Elige una interpretación de guía para ejecutar el análisis.",
       },
     },
     timeline: {
@@ -1836,11 +1839,11 @@ export const es: TranslationDictionaryOverride = {
   },
   dashboard: {
     molecularTumorBoard: {
-      breadcrumb: "Comité de Tumores Molecular",
-      pageTitle: "Comité de Tumores Molecular",
-      title: "Comité de Tumores Molecular",
+      breadcrumb: "Interpretaciones de patología molecular",
+      pageTitle: "Interpretaciones de patología molecular",
+      title: "Interpretaciones de patología molecular",
       description:
-        "Genera un informe estructurado de oncología de precisión usando tus informes de patología y genómica, respaldado por la evidencia y los ensayos clínicos actuales.",
+        "Genera un informe estructurado de oncología de precisión interpretando tus informes de patología y genómica, respaldado por la evidencia y los ensayos clínicos actuales.",
       actions: {
         generate: "Generar informe",
         refresh: "Actualizar estado",
@@ -1860,8 +1863,8 @@ export const es: TranslationDictionaryOverride = {
       },
       history: {
         title: "Historial",
-        description: "Reabrir informes anteriores del comité de tumores.",
-        empty: "Aún no hay informes del comité de tumores.",
+        description: "Reabre interpretaciones previas de patología molecular.",
+        empty: "Aún no hay interpretaciones de patología molecular.",
         runLabel: "Ejecución",
         reportReadyLabel: "Informe listo",
         runNumberTemplate: "Ejecución #{id}",
@@ -1874,7 +1877,7 @@ export const es: TranslationDictionaryOverride = {
         emptyDescription:
           "Selecciona una ejecución del historial o inicia un nuevo análisis para ver los resultados aquí.",
         runCreated: "Creado",
-        deepResearchAgent: "Gemini Deep Research",
+        deepResearchAgent: "Investigación profunda con IA",
         processingHint:
           "Deep Research se está ejecutando. Actualiza en un momento para recuperar el informe.",
         queuedHint: "En cola. Actualiza pronto para revisar el progreso.",
@@ -2041,11 +2044,11 @@ export const es: TranslationDictionaryOverride = {
           release: "Liberado",
         },
         serviceLabels: {
-          guideline_analysis: "Análisis de guías",
-          guideline_recommendation: "Recomendación",
+          guideline_analysis: "Análisis de interpretación de guías",
+          guideline_recommendation: "Recomendación de interpretación de guías",
           second_opinion: "Segunda opinión",
           deep_search: "Búsqueda profunda",
-          trial_matcher: "Ensayos clínicos",
+          trial_matcher: "Coincidencia de ensayos clínicos",
           fallback: "{service}",
         },
       },
@@ -2054,8 +2057,8 @@ export const es: TranslationDictionaryOverride = {
     greetingFallback: "¡Hola!",
     header: {
       assistant: {
-        ready: "Asistente listo",
-        inactive: "Asistente inactivo",
+        ready: "Asistente de IA listo",
+        inactive: "Asistente de IA inactivo",
         lastSessionTemplate: "Última sesión {timestamp}",
         promptsTemplate: "Preguntas {count}",
         promptsThisWeekLabel: "Preguntas de esta semana",
@@ -2079,11 +2082,11 @@ export const es: TranslationDictionaryOverride = {
         todos: "Lista de tareas",
         timeline: "Línea de tiempo",
         biomarkers: "Biomarcadores",
-        guidelines: "Guías",
+        guidelines: "Interpretaciones de guías",
         deepSearch: "Búsqueda profunda",
-        molecularTumorBoard: "Comité de Tumores Molecular",
-        trials: "Ensayos",
-        assistant: "Asistente",
+        molecularTumorBoard: "Interpretaciones de patología molecular",
+        trials: "Ensayos clínicos",
+        assistant: "Asistente de IA",
         marketplace: "Contribución a I+D",
       },
     },
@@ -2328,7 +2331,7 @@ export const es: TranslationDictionaryOverride = {
         uploaded: "Subido",
         updatedTemplate: "Actualizado {relative}",
         source: "Fuente",
-        assistantQuickTake: "Resumen rápido del asistente",
+        assistantQuickTake: "Resumen rápido del asistente de IA",
         notSummarized:
           "Este documento aún no ha sido resumido. Reintenta el procesamiento para generar una vista detallada.",
         tokensProcessed: "{count} tokens procesados",
@@ -2416,8 +2419,8 @@ export const es: TranslationDictionaryOverride = {
         extractionStrategyLabel: "Estrategia",
         extractionReviewedLabel: "Revisado",
         manualReviewLabel: "Revisión manual",
-        geminiPdfLabel: "Gemini PDF",
-        geminiImageLabel: "Gemini Imagen",
+        geminiPdfLabel: "PDF con IA",
+        geminiImageLabel: "Imagen con IA",
         downloadOriginal: "Descargar original",
         addNotePlaceholder: "Añade una nota u observación…",
         contextOptional: "Contexto (opcional)",
@@ -2486,7 +2489,7 @@ export const es: TranslationDictionaryOverride = {
         summariesGenerated:
           "Resúmenes generados a partir del contenido del documento.",
         notProcessed:
-          "Este documento aún no ha sido procesado por el asistente.",
+          "Este documento aún no ha sido procesado por el asistente de IA.",
         tokensProcessedLabel: "Tokens procesados: {count}",
         processingHistory: "Historial de procesamiento",
         queueAttempts: "Intentos de cola, reintentos e información de errores.",
@@ -3052,12 +3055,12 @@ export const es: TranslationDictionaryOverride = {
       },
     },
     trials: {
-      breadcrumb: "Ensayos",
+      breadcrumb: "Ensayos clínicos",
       pageTitle: "Descubrimiento de ensayos clínicos",
       pageDescriptionTemplate:
         "{name}, estas coincidencias unen las recomendaciones de Polaris con una investigación profunda. Revisa tu elegibilidad, aplica filtros y genera un resumen para compartir con total confianza.",
       matching: {
-        title: "Motor de búsqueda de ensayos",
+        title: "Motor de búsqueda de ensayos clínicos",
         statusLabels: {
           pending: "Pendiente",
           queued: "En cola",
@@ -3075,21 +3078,21 @@ export const es: TranslationDictionaryOverride = {
             "Estamos buscando coincidencias; esto puede tomar unos minutos.",
           queued:
             "Esperando turno para ejecutar tu solicitud de búsqueda más reciente.",
-          idle: "Inicia la búsqueda de ensayos para recibir recomendaciones personalizadas.",
+          idle: "Inicia la búsqueda de ensayos clínicos para recibir recomendaciones personalizadas.",
         },
         matches: {
-          singular: "{count} ensayo encontrado en la última búsqueda.",
-          plural: "{count} ensayos encontrados en la última búsqueda.",
-          none: "Aún no se han guardado ensayos.",
+          singular: "{count} ensayo clínico encontrado en la última búsqueda.",
+          plural: "{count} ensayos clínicos encontrados en la última búsqueda.",
+          none: "Aún no se han guardado ensayos clínicos.",
         },
         updatedLabel: "Actualizado {time}",
         assessment: {
           label: "Profundidad del análisis",
           descriptionTemplate:
-            "Analizaremos a fondo los primeros {limit} ensayos (hasta {max}). {hint}",
+            "Analizaremos a fondo los primeros {limit} ensayos clínicos (hasta {max}). {hint}",
           selectAria: "Selector de profundidad de análisis",
           placeholder: "Selecciona profundidad",
-          optionTemplate: "Primeros {count} ensayos",
+          optionTemplate: "Primeros {count} ensayos clínicos",
           hints: {
             fastest: "Análisis rápido (~15 s).",
             balanced: "Profundidad equilibrada (~30-45 s).",
@@ -3103,10 +3106,10 @@ export const es: TranslationDictionaryOverride = {
           start: "Iniciar búsqueda",
         },
         paymentRequiredToast:
-          "Añade créditos para realizar búsquedas de ensayos o evaluaciones.",
+          "Añade créditos para realizar búsquedas de ensayos clínicos o evaluaciones.",
       },
       empty: {
-        title: "Buscando tus ensayos ideales",
+        title: "Buscando tus ensayos clínicos ideales",
         description:
           "A medida que Polaris analiza tus registros, aparecerán aquí los ensayos clínicos que mejor se ajusten a tu perfil único.",
         ctaLabel: "Volver a documentos",
@@ -3120,7 +3123,7 @@ export const es: TranslationDictionaryOverride = {
         filters: {
           title: "Filtrar y seleccionar",
           description:
-            "Usa filtros como ubicación y fase del ensayo para acotar tu lista.",
+            "Usa filtros como ubicación y fase del ensayo clínico para acotar tu lista.",
         },
         share: {
           title: "Compartir resumen",
@@ -3136,7 +3139,7 @@ export const es: TranslationDictionaryOverride = {
       eligibility: {
         headerTitle: "Tus mejores opciones",
         headerDescriptionTemplate:
-          "Polaris analizó {total} ensayos y destacó estas opciones sólidas basándose en tu perfil de salud.",
+          "Polaris analizó {total} ensayos clínicos y destacó estas opciones sólidas basándose en tu perfil de salud.",
         continueToFilters: "Continuar a filtros",
         labels: {
           location: "Ubicación",
@@ -3149,7 +3152,7 @@ export const es: TranslationDictionaryOverride = {
         },
         infoTitle: "Cómo Polaris puntúa tus opciones",
         infoDescription:
-          "Nuestra puntuación tiene en cuenta tus biomarcadores, la etapa de tu condición, terapias previas y ubicación. Los ensayos con puntuación alta suelen ser muy prometedores y pueden requerir solo algunos detalles más para confirmar tu elegibilidad.",
+          "Nuestra puntuación tiene en cuenta tus biomarcadores, la etapa de tu condición, terapias previas y ubicación. Los ensayos clínicos con puntuación alta suelen ser muy prometedores y pueden requerir solo algunos detalles más para confirmar tu elegibilidad.",
         badge: {
           recommendation: "Recomendado por Polaris",
           research: "Investigación profunda",
@@ -3161,7 +3164,7 @@ export const es: TranslationDictionaryOverride = {
         decision: "Decisión",
         phase: "Fase",
         copySelected: "Copiar seleccionados ({count})",
-        showingTemplate: "{count} ensayos",
+        showingTemplate: "{count} ensayos clínicos",
         all: "Todos",
         preparing: "Preparando...",
       },
@@ -3169,8 +3172,8 @@ export const es: TranslationDictionaryOverride = {
         targeted: "Terapia dirigida",
         immunotherapy: "Inmunoterapia",
         cell: "Terapia celular",
-        other: "Otros ensayos",
-        trialCount: "{count} ensayo{s}",
+        other: "Otros ensayos clínicos",
+        trialCount: "{count} ensayo{s} clínico{s}",
       },
       card: {
         selectAria: "Seleccionar {title}",
@@ -3185,44 +3188,44 @@ export const es: TranslationDictionaryOverride = {
       },
       actions: {
         shareSummaryError:
-          "Selecciona al menos un ensayo para generar el resumen.",
+          "Selecciona al menos un ensayo clínico para generar el resumen.",
         shareSummaryMismatch:
-          "Los ensayos seleccionados ya no están disponibles. Actualiza e inténtalo de nuevo.",
+          "Los ensayos clínicos seleccionados ya no están disponibles. Actualiza e inténtalo de nuevo.",
         shareSummaryBuildError:
           "No pudimos generar tu resumen. Por favor, inténtalo de nuevo.",
         cloudflareError: "Entorno Cloudflare no disponible.",
         startMatchingError:
-          "No se pudo iniciar la búsqueda de coincidencias. Por favor, inténtalo de nuevo.",
-        trialIdRequired: "Se requiere ID del ensayo",
+          "No se pudo iniciar la búsqueda de coincidencias de ensayos clínicos. Por favor, inténtalo de nuevo.",
+        trialIdRequired: "Se requiere ID del ensayo clínico",
         nctIdRequired: "Se requiere ID NCT",
-        trialNotFound: "Ensayo no encontrado",
+        trialNotFound: "Ensayo clínico no encontrado",
         assessError:
-          "No se pudo evaluar el ensayo. Por favor, inténtalo de nuevo.",
+          "No se pudo evaluar el ensayo clínico. Por favor, inténtalo de nuevo.",
         unsupportedAction: "Acción no soportada.",
       },
       toasts: {
         assessmentStarted:
           "Evaluación iniciada. Los resultados aparecerán en breve.",
         matchingStarted:
-          "Búsqueda iniciada. Actualizaremos los resultados en cuanto estén listos.",
+          "Búsqueda de ensayos clínicos iniciada. Actualizaremos los resultados en cuanto estén listos.",
       },
       payment: {
         creditsRequiredTitle: "Créditos necesarios",
         creditsRequiredDesc:
-          "No tienes suficientes créditos para ejecutar la búsqueda. Cada análisis cuesta {credits} créditos.",
+          "No tienes suficientes créditos para ejecutar la búsqueda de ensayos clínicos. Cada análisis cuesta {credits} créditos.",
         availableCredits: "{count} crédito{s} disponible{s}",
         freeRunsLeft:
-          "Te queda{n} {runs} ejecución{es} gratis ({credits} crédito{s} de prueba)",
+          "Te queda{n} {runs} crédito{s_runs} gratis ({credits} crédito{s} disponibles)",
         purchaseButton: "Comprar créditos",
       },
       filters: {
         headerTitle: "Filtrar y seleccionar",
         subtextTemplate:
-          "Mostrando {shown} de {total} coincidencias. Selecciona los ensayos que quieres incluir en tu resumen compartible.",
+          "Mostrando {shown} de {total} coincidencias. Selecciona los ensayos clínicos que quieres incluir en tu resumen compartible.",
         recruitingFocus:
-          "Mostrando {count} ensayos que están reclutando actualmente.",
+          "Mostrando {count} ensayos clínicos que están reclutando actualmente.",
         recruitingDisabled:
-          "Mostrando todos los estados, incluidos ensayos cerrados.",
+          "Mostrando todos los estados, incluidos ensayos clínicos cerrados.",
         actions: {
           selectAllFiltered: "Seleccionar todos los filtrados",
           clearSelection: "Limpiar selección",
@@ -3235,7 +3238,7 @@ export const es: TranslationDictionaryOverride = {
           all: "Todos",
           recruiting: "Reclutando ahora",
           statusHint:
-            "El filtro de reclutamiento prioriza los ensayos que están aceptando participantes.",
+            "El filtro de reclutamiento prioriza los ensayos clínicos que están aceptando participantes.",
         },
         card: {
           sourceRecommendation: "Recomendación",
@@ -3251,12 +3254,12 @@ export const es: TranslationDictionaryOverride = {
           addToSummary: "Agregar al resumen",
         },
         empty:
-          "Ningún ensayo coincide con tus filtros. Intenta ampliar los criterios.",
+          "Ningún ensayo clínico coincide con tus filtros. Intenta ampliar los criterios.",
       },
       share: {
         headerTitle: "Resumen para compartir",
         headerDescription:
-          "Elige qué ensayos destacar y genera un resumen listo para copiar y enviar a tu médico o equipo de apoyo.",
+          "Elige qué ensayos clínicos destacar y genera un resumen listo para copiar y enviar a tu médico o equipo de apoyo.",
         actions: {
           back: "Atrás",
           preparing: "Preparando…",
@@ -3265,22 +3268,23 @@ export const es: TranslationDictionaryOverride = {
         info: {
           title: "¿Por qué compartir este resumen?",
           description:
-            "Este resumen agrupa los puntos clave, puntuaciones de elegibilidad y detalles importantes para que tu equipo médico pueda actuar con rapidez. También puedes compartirlo con el Asistente de Polaris para recibir orientación sobre los siguientes pasos.",
-          openAssistant: "Abrir espacio de trabajo del asistente",
+            "Este resumen agrupa los puntos clave, puntuaciones de elegibilidad y detalles importantes para que tu equipo médico pueda actuar con rapidez. También puedes compartirlo con el Asistente de IA de Polaris para recibir orientación sobre los siguientes pasos.",
+          openAssistant: "Abrir espacio de trabajo del asistente de IA",
         },
-        selectedTrials: "Ensayos seleccionados",
+        selectedTrials: "Ensayos clínicos seleccionados",
         adjustFilters:
-          "Ajusta los filtros para ver más ensayos que podrías incluir.",
+          "Ajusta los filtros para ver más ensayos clínicos que podrías incluir.",
         summaryPreview: "Vista previa del resumen",
         readyBadge: "Listo para compartir",
         placeholder:
-          'Selecciona ensayos y haz clic en "Copiar resumen" para generar un informe compartible.',
+          'Selecciona ensayos clínicos y haz clic en "Copiar resumen" para generar un informe compartible.',
         toasts: {
           copied: "Resumen copiado al portapapeles.",
           readyTitle: "Resumen listo",
           readyDescription:
             "Puedes copiarlo manualmente desde la vista previa.",
-          selectAtLeastOne: "Selecciona al menos un ensayo para incluir.",
+          selectAtLeastOne:
+            "Selecciona al menos un ensayo clínico para incluir.",
         },
       },
       detailModal: {
@@ -3330,9 +3334,9 @@ export const es: TranslationDictionaryOverride = {
         },
         notes: {
           safety:
-            "Estos detalles son informativos. Confirma siempre la elegibilidad y logística con tu equipo médico y el coordinador del ensayo.",
+            "Estos detalles son informativos. Confirma siempre la elegibilidad y logística con tu equipo médico y el coordinador del ensayo clínico.",
           focus:
-            "Priorizamos ensayos de terapia dirigida, inmunoterapia y terapia celular. Vuelve a buscar si tienes nuevos registros o biomarcadores.",
+            "Priorizamos ensayos clínicos de terapia dirigida, inmunoterapia y terapia celular. Vuelve a buscar si tienes nuevos registros o biomarcadores.",
         },
         fallbacks: {
           rationale:
@@ -3351,7 +3355,7 @@ export const es: TranslationDictionaryOverride = {
       breadcrumb: "Búsqueda Profunda",
       pageTitle: "Investigación con Búsqueda Profunda",
       pageDescription:
-        "Utiliza la potencia combinada de Gemini y la Búsqueda de Google para descubrir nuevas opciones de tratamiento, evidencia clínica relevante y citas adaptadas específicamente a tu perfil.",
+        "Utiliza una búsqueda con IA y la Búsqueda de Google para descubrir nuevas opciones de tratamiento, evidencia clínica relevante y citas adaptadas específicamente a tu perfil.",
       apiErrors: {
         reportIdRequired: "Se requiere el ID del informe",
         patientIdRequired: "Se requiere el ID del paciente",
@@ -3380,9 +3384,9 @@ export const es: TranslationDictionaryOverride = {
         ],
         placeholderTitle: "Inicia tu primera Búsqueda Profunda",
         placeholderDescription:
-          "Dinos qué investigar y ejecutaremos un flujo de trabajo de 3 rondas con Gemini + Búsqueda de Google para ti.",
+          "Dinos qué investigar y ejecutaremos un flujo de trabajo de 3 rondas con IA + Búsqueda de Google para ti.",
         badges: {
-          geminiWithSearch: "Gemini 3.0 + Google Search",
+          geminiWithSearch: "IA + Google Search",
           rounds: "Fases: 3",
           references: "Referencias: fuentes verificadas + citas en línea",
         },
@@ -3435,7 +3439,7 @@ export const es: TranslationDictionaryOverride = {
           "Selecciona una búsqueda anterior para ver los detalles.",
         emptyHelper:
           "Inicia una nueva búsqueda para obtener un informe personalizado con citas y referencias.",
-        headerTitle: "Búsqueda Profunda con Gemini",
+        headerTitle: "Búsqueda Profunda con IA",
         status: {
           completed: "Completada",
           failed: "Error",

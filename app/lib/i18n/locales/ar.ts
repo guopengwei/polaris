@@ -5,7 +5,7 @@ const deepSearchAr = {
   breadcrumb: "البحث المتعمّق",
   pageTitle: "بحوث متعمّقة",
   pageDescription:
-    "نقوم بتشغيل بحث متكرر وشامل عبر Gemini، مدعومًا ببحث Google، لاستخلاص أحدث خيارات العلاج والأدلة السريرية والاستشهادات التي تتناسب بدقة مع ملفك الصحي.",
+    "نقوم بتشغيل بحث متكرر وشامل بالذكاء الاصطناعي، مدعومًا ببحث Google، لاستخلاص أحدث خيارات العلاج والأدلة السريرية والاستشهادات التي تتناسب بدقة مع ملفك الصحي.",
   reportModal: {
     userQuestionLabel: "سؤال المستخدم",
   },
@@ -18,7 +18,7 @@ const deepSearchAr = {
     button: "ابدأ البحث المتعمّق",
     buttonLoading: "جارٍ بدء البحث…",
     helper:
-      "سنقوم بإجراء 3 جولات بحثية متعمقة باستخدام Gemini مع الاستعانة ببحث Google: نبدأ بنظرة شاملة، ثم نتعمّق في المسارات الواعدة، وأخيرًا نتحقق عبر دراسات الحالات والتجارب السريرية.",
+      "سنقوم بإجراء 3 جولات بحثية متعمقة باستخدام الذكاء الاصطناعي مع الاستعانة ببحث Google: نبدأ بنظرة شاملة، ثم نتعمّق في المسارات الواعدة، وأخيرًا نتحقق عبر دراسات الحالات والتجارب السريرية.",
     suggestionsLabel: "Need inspiration?",
     suggestions: [
       "What are the latest treatment options for my cancer type and stage?",
@@ -28,9 +28,9 @@ const deepSearchAr = {
     ],
     placeholderTitle: "Kick off your first Deep Search",
     placeholderDescription:
-      "Tell us what to research and we will run a 3-round Gemini + Google Search workflow for you.",
+      "Tell us what to research and we will run a 3-round AI + Google Search workflow for you.",
     badges: {
-      geminiWithSearch: "Gemini 3.0 + بحث Google",
+      geminiWithSearch: "AI + بحث Google",
       rounds: "الجولات: 3",
       references: "المراجع: استشهادات نصية + مصادر مُنتقاة",
     },
@@ -81,7 +81,7 @@ const deepSearchAr = {
     emptyTitle: "تقرير البحث المتعمّق",
     emptyDescription: "اختر عملية بحث سابقة لمراجعة نتائجها.",
     emptyHelper: "ابدأ بحثًا جديدًا للحصول على تقرير مُخصص يتضمن استشهادات موثقة.",
-    headerTitle: "Gemini للبحث المتعمّق",
+    headerTitle: "البحث المتعمّق بالذكاء الاصطناعي",
     status: {
       completed: "مكتمل",
       failed: "فشل",
@@ -1223,7 +1223,7 @@ export const ar: TranslationDictionaryOverride = {
         },
         manual_review: { label: "مراجعة يدوية" },
         pending_invite: { label: "دعوة معلّقة" },
-        guideline_alert: { label: "تنبيه إرشادات" },
+        guideline_alert: { label: "تنبيه تفسير الإرشادات" },
         compliance_audit: { label: "تدقيق امتثال" },
       },
       attentionReasons: {
@@ -1233,7 +1233,7 @@ export const ar: TranslationDictionaryOverride = {
         new_document: "مستند جديد",
         manual_review: "مراجعة يدوية",
         pending_invite: "دعوة معلّقة",
-        guideline_alert: "تنبيه إرشادات",
+        guideline_alert: "تنبيه تفسير الإرشادات",
         compliance_audit: "تدقيق امتثال",
       },
     },
@@ -1262,11 +1262,11 @@ export const ar: TranslationDictionaryOverride = {
         tasks: "المهام",
         access: "الوصول",
         marketplace: "Marketplace",
-        guidelines: "الإرشادات",
-        trials: "التجارب",
+        guidelines: "تفسيرات الإرشادات",
+        trials: "التجارب السريرية",
         biomarkers: "المؤشرات الحيوية",
         timeline: "الخط الزمني",
-        assistant: "المساعد",
+        assistant: "مساعد الذكاء الاصطناعي",
         "self-reports": "تقارير ذاتية",
         "deep-search": "بحث عميق",
         "second-opinion": "رأي ثان",
@@ -1836,9 +1836,9 @@ export const ar: TranslationDictionaryOverride = {
   },
   dashboard: {
     molecularTumorBoard: {
-      breadcrumb: "مجلس الأورام الجزيئية",
-      pageTitle: "مجلس الأورام الجزيئية",
-      title: "مجلس الأورام الجزيئية",
+      breadcrumb: "تفسيرات علم الأمراض الجزيئي",
+      pageTitle: "تفسيرات علم الأمراض الجزيئي",
+      title: "تفسيرات علم الأمراض الجزيئي",
       description:
         "أنشئ تقرير أورام دقيقًا ومنظمًا باستخدام تقارير علم الأمراض والجينوم لديك، مستندًا إلى الأدلة الحالية والتجارب السريرية.",
       actions: {
@@ -1860,8 +1860,8 @@ export const ar: TranslationDictionaryOverride = {
       },
       history: {
         title: "السجل",
-        description: "إعادة فتح تقارير مجلس الأورام السابقة.",
-        empty: "لا توجد تقارير مجلس أورام بعد.",
+        description: "أعد فتح تفسيرات علم الأمراض الجزيئي السابقة.",
+        empty: "لا توجد تفسيرات لعلم الأمراض الجزيئي بعد.",
         runLabel: "تشغيل",
         reportReadyLabel: "التقرير جاهز",
         runNumberTemplate: "تشغيل #{id}",
@@ -1873,7 +1873,7 @@ export const ar: TranslationDictionaryOverride = {
         emptyDescription:
           "اختر تشغيلًا من السجل أو ابدأ تحليلًا جديدًا لعرض النتائج هنا.",
         runCreated: "تم الإنشاء",
-        deepResearchAgent: "Gemini Deep Research",
+        deepResearchAgent: "بحث عميق بالذكاء الاصطناعي",
         processingHint:
           "جارٍ تشغيل البحث العميق. حدّث بعد قليل للحصول على التقرير.",
         queuedHint: "في قائمة الانتظار. حدّث قريبًا لعرض التقدم.",
@@ -1894,7 +1894,7 @@ export const ar: TranslationDictionaryOverride = {
         unknown_error: "حدث خطأ غير معروف.",
       },
       toasts: {
-        started: "تم بدء مجلس الأورام الجزيئية.",
+        started: "تم بدء تفسير علم الأمراض الجزيئي.",
         refreshed: "تم تحديث الحالة.",
         failed: "حدث خطأ ما. يرجى المحاولة مرة أخرى.",
       },
@@ -1933,11 +1933,11 @@ export const ar: TranslationDictionaryOverride = {
         todos: "قائمة المهام",
         timeline: "الخط الزمني",
         biomarkers: "المؤشرات الحيوية",
-        guidelines: "الإرشادات",
+        guidelines: "تفسيرات الإرشادات",
         deepSearch: "بحث عميق",
-        molecularTumorBoard: "مجلس الأورام الجزيئية",
-        trials: "التجارب",
-        assistant: "المساعد",
+        molecularTumorBoard: "تفسيرات علم الأمراض الجزيئي",
+        trials: "التجارب السريرية",
+        assistant: "مساعد الذكاء الاصطناعي",
         marketplace: "مساهمة البحث والتطوير",
       },
     },
@@ -2252,11 +2252,11 @@ export const ar: TranslationDictionaryOverride = {
           release: "مُحرَّر",
         },
         serviceLabels: {
-          guideline_analysis: "تحليل الإرشادات",
-          guideline_recommendation: "توصية الإرشادات",
+          guideline_analysis: "تحليل تفسير الإرشادات",
+          guideline_recommendation: "توصية تفسير الإرشادات",
           second_opinion: "رأي ثان",
           deep_search: "بحث متعمّق",
-          trial_matcher: "مطابقة التجارب",
+          trial_matcher: "مطابقة التجارب السريرية",
           fallback: "{service}",
         },
       },
@@ -2324,7 +2324,7 @@ export const ar: TranslationDictionaryOverride = {
           "النص المنظم غير متوفر بعد. يرجى إعادة المعالجة بمجرد اكتمال التعرف الضوئي على الحروف.",
         reviewTab: "المراجعة",
         reviewInstructions:
-          "قم بتحرير ملخص Markdown أدناه. أي تغييرات ستستبدل المخرجات التلقائية من Gemini.",
+          "قم بتحرير ملخص Markdown أدناه. أي تغييرات ستستبدل المخرجات التلقائية من الذكاء الاصطناعي.",
         reviewPlaceholder:
           "أضف نسخة Markdown منسقة وسهلة القراءة للمريض والمساعد.",
         tabs: {
@@ -2374,7 +2374,7 @@ export const ar: TranslationDictionaryOverride = {
           queued: "في الانتظار",
           steps: {
             contentIngestion: "إدخال المحتوى...",
-            geminiExtraction: "استخراج Gemini...",
+            geminiExtraction: "استخراج بالذكاء الاصطناعي...",
             structuredExtraction: "استخراج منظم...",
             entityPersistence: "حفظ الكيانات...",
             processing: "جارٍ المعالجة...",
@@ -2385,7 +2385,7 @@ export const ar: TranslationDictionaryOverride = {
         notReviewedYet: "لم تتم المراجعة بعد.",
         reviewStatusNotReviewed: "غير مُراجع",
         reviewedByCareTeam: "تمت مراجعته من الفريق الطبي",
-        reprocessWithGemini: "إعادة المعالجة باستخدام Gemini",
+        reprocessWithGemini: "إعادة المعالجة باستخدام الذكاء الاصطناعي",
         reprocessing: "جارٍ إعادة المعالجة...",
         extractionDetails: "تفاصيل الاستخراج",
         extractionModelLabel: "النموذج المستخدم",
@@ -2394,8 +2394,8 @@ export const ar: TranslationDictionaryOverride = {
         extractionStrategyLabel: "استراتيجية الاستخراج",
         extractionReviewedLabel: "حالة المراجعة",
         manualReviewLabel: "مراجعة يدوية",
-        geminiPdfLabel: "Gemini PDF",
-        geminiImageLabel: "Gemini (صور)",
+        geminiPdfLabel: "PDF بالذكاء الاصطناعي",
+        geminiImageLabel: "صور بالذكاء الاصطناعي",
         downloadOriginal: "تنزيل الملف الأصلي",
         addNotePlaceholder: "أضف ملاحظة...",
         contextOptional: "سياق إضافي (اختياري)",
@@ -2434,7 +2434,7 @@ export const ar: TranslationDictionaryOverride = {
           queued: "قيد الانتظار",
           processing: "جارٍ المعالجة...",
           contentIngestion: "جارٍ استيعاب المحتوى...",
-          geminiExtraction: "جارٍ استخراج البيانات (Gemini)...",
+          geminiExtraction: "جارٍ استخراج البيانات بالذكاء الاصطناعي...",
           structuredExtraction: "جارٍ تنظيم البيانات...",
           entityPersistence: "جارٍ حفظ الكيانات...",
         },

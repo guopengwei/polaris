@@ -1124,7 +1124,7 @@ export const ko: TranslationDictionaryOverride = {
         },
         manual_review: { label: "수동 검토" },
         pending_invite: { label: "대기 중인 초대" },
-        guideline_alert: { label: "가이드라인 알림" },
+        guideline_alert: { label: "가이드라인 해석 알림" },
         compliance_audit: { label: "컴플라이언스 감사" },
       },
       attentionReasons: {
@@ -1134,7 +1134,7 @@ export const ko: TranslationDictionaryOverride = {
         new_document: "새 문서",
         manual_review: "수동 검토",
         pending_invite: "대기 중인 초대",
-        guideline_alert: "가이드라인 알림",
+        guideline_alert: "가이드라인 해석 알림",
         compliance_audit: "컴플라이언스 감사",
       },
     },
@@ -1163,11 +1163,11 @@ export const ko: TranslationDictionaryOverride = {
         tasks: "작업",
         access: "접근 권한",
         marketplace: "마켓플레이스",
-        guidelines: "가이드라인",
+        guidelines: "가이드라인 해석",
         trials: "임상시험",
         biomarkers: "바이오마커",
         timeline: "타임라인",
-        assistant: "어시스턴트",
+        assistant: "AI 어시스턴트",
         "self-reports": "나의 기록",
         "deep-search": "딥 서치",
         "second-opinion": "2차 소견",
@@ -1739,9 +1739,9 @@ export const ko: TranslationDictionaryOverride = {
   },
   dashboard: {
     molecularTumorBoard: {
-      breadcrumb: "분자 종양 보드",
-      pageTitle: "분자 종양 보드",
-      title: "분자 종양 보드",
+      breadcrumb: "분자병리 해석",
+      pageTitle: "분자병리 해석",
+      title: "분자병리 해석",
       description:
         "현재 근거와 임상시험을 기반으로, 병리 및 유전체 보고서를 사용해 구조화된 정밀 종양학 보고서를 생성합니다.",
       actions: {
@@ -1776,7 +1776,7 @@ export const ko: TranslationDictionaryOverride = {
         emptyDescription:
           "기록에서 실행을 선택하거나 새 분석을 시작해 여기에서 결과를 확인하세요.",
         runCreated: "생성일",
-        deepResearchAgent: "Gemini Deep Research",
+        deepResearchAgent: "AI Deep Research",
         processingHint:
           "Deep Research가 실행 중입니다. 잠시 후 새로고침하여 보고서를 가져오세요.",
         queuedHint:
@@ -1800,7 +1800,7 @@ export const ko: TranslationDictionaryOverride = {
         unknown_error: "알 수 없는 오류가 발생했습니다.",
       },
       toasts: {
-        started: "분자 종양 보드를 시작했습니다.",
+        started: "분자병리 해석을 시작했습니다.",
         refreshed: "상태가 새로고침되었습니다.",
         failed: "문제가 발생했습니다. 다시 시도해주세요.",
       },
@@ -1839,11 +1839,11 @@ export const ko: TranslationDictionaryOverride = {
         todos: "할 일 목록",
         timeline: "타임라인",
         biomarkers: "바이오마커",
-        guidelines: "가이드라인",
+        guidelines: "가이드라인 해석",
         deepSearch: "딥 서치",
-        molecularTumorBoard: "분자 종양 보드",
+        molecularTumorBoard: "분자병리 해석",
         trials: "임상 시험",
-        assistant: "어시스턴트",
+        assistant: "AI 어시스턴트",
         marketplace: "R&D 기여",
       },
     },
@@ -2153,8 +2153,8 @@ export const ko: TranslationDictionaryOverride = {
           release: "해제",
         },
         serviceLabels: {
-          guideline_analysis: "가이드라인 분석",
-          guideline_recommendation: "가이드라인 추천",
+          guideline_analysis: "가이드라인 해석 분석",
+          guideline_recommendation: "가이드라인 해석 추천",
           second_opinion: "2차 소견",
           deep_search: "딥 서치",
           trial_matcher: "임상시험 매칭",
@@ -2276,7 +2276,7 @@ export const ko: TranslationDictionaryOverride = {
           queued: "대기 중",
           steps: {
             contentIngestion: "콘텐츠 수집...",
-            geminiExtraction: "Gemini 추출...",
+            geminiExtraction: "AI 추출...",
             structuredExtraction: "구조화 추출...",
             entityPersistence: "엔티티 저장...",
             processing: "처리 중...",
@@ -2287,7 +2287,7 @@ export const ko: TranslationDictionaryOverride = {
         notReviewedYet: "검토되지 않음",
         reviewStatusNotReviewed: "미검토",
         reviewedByCareTeam: "케어 팀이 검토함",
-        reprocessWithGemini: "Gemini로 다시 분석",
+        reprocessWithGemini: "AI로 다시 분석",
         reprocessing: "재처리 중...",
         extractionDetails: "추출 정보",
         extractionModelLabel: "모델",
@@ -2296,8 +2296,8 @@ export const ko: TranslationDictionaryOverride = {
         extractionStrategyLabel: "전략",
         extractionReviewedLabel: "검토됨",
         manualReviewLabel: "수동 검토 필요",
-        geminiPdfLabel: "Gemini PDF",
-        geminiImageLabel: "Gemini 이미지",
+        geminiPdfLabel: "AI PDF",
+        geminiImageLabel: "AI 이미지",
         downloadOriginal: "원본 파일 다운로드",
         addNotePlaceholder: "메모나 의견 추가...",
         contextOptional: "상황(선택 사항)",
@@ -2336,7 +2336,7 @@ export const ko: TranslationDictionaryOverride = {
           queued: "대기 중",
           processing: "처리 중...",
           contentIngestion: "콘텐츠 수집 중...",
-          geminiExtraction: "Gemini 추출 중...",
+          geminiExtraction: "AI 추출 중...",
           structuredExtraction: "구조화된 데이터 추출 중...",
           entityPersistence: "엔터티 저장 중...",
         },
@@ -4077,7 +4077,7 @@ export const ko: TranslationDictionaryOverride = {
       breadcrumb: "심층 검색",
       pageTitle: "심층 검색 연구",
       pageDescription:
-        "Gemini와 Google 검색을 연동하여 최신 치료 옵션, 임상 근거, 관련 문헌을 귀하의 프로필에 맞춰 심층적으로 조사합니다.",
+        "AI와 Google 검색을 연동하여 최신 치료 옵션, 임상 근거, 관련 문헌을 귀하의 프로필에 맞춰 심층적으로 조사합니다.",
       reportModal: {
         userQuestionLabel: "사용자 질문",
       },
@@ -4091,7 +4091,7 @@ export const ko: TranslationDictionaryOverride = {
         button: "심층 검색 시작",
         buttonLoading: "시작하는 중...",
         helper:
-          "Gemini와 Google 검색을 활용하여 3단계 심층 조사를 수행합니다. 광범위한 검색으로 시작하여, 유망한 단서를 깊이 파고들고, 사례 연구와 임상 시험으로 검증합니다.",
+          "AI와 Google 검색을 활용하여 3단계 심층 조사를 수행합니다. 광범위한 검색으로 시작하여, 유망한 단서를 깊이 파고들고, 사례 연구와 임상 시험으로 검증합니다.",
         suggestionsLabel: "Need inspiration?",
         suggestions: [
           "What are the latest treatment options for my cancer type and stage?",
@@ -4101,9 +4101,9 @@ export const ko: TranslationDictionaryOverride = {
         ],
         placeholderTitle: "Kick off your first Deep Search",
         placeholderDescription:
-          "Tell us what to research and we will run a 3-round Gemini + Google Search workflow for you.",
+          "Tell us what to research and we will run a 3-round AI + Google Search workflow for you.",
         badges: {
-          geminiWithSearch: "Gemini 3.0 + Google 검색",
+          geminiWithSearch: "AI + Google 검색",
           rounds: "3단계 조사",
           references: "참고 문헌: 인용 + 선별된 출처",
         },
@@ -4158,7 +4158,7 @@ export const ko: TranslationDictionaryOverride = {
         emptyDescription: "결과를 보려면 이전 검색을 선택하세요.",
         emptyHelper:
           "새로운 심층 검색을 시작하여 인용 문헌이 포함된 맞춤형 보고서를 받아보세요.",
-        headerTitle: "Gemini 심층 검색",
+        headerTitle: "AI 심층 검색",
         status: {
           completed: "완료",
           failed: "실패",

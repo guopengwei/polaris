@@ -1143,7 +1143,7 @@ export const ja: TranslationDictionaryOverride = {
           label: "保留中の招待",
         },
         guideline_alert: {
-          label: "ガイドラインアラート",
+          label: "ガイドライン解釈の通知",
         },
         compliance_audit: {
           label: "コンプライアンス監査",
@@ -1156,7 +1156,7 @@ export const ja: TranslationDictionaryOverride = {
         new_document: "新しいドキュメント",
         manual_review: "手動レビュー",
         pending_invite: "保留中の招待",
-        guideline_alert: "ガイドラインアラート",
+        guideline_alert: "ガイドライン解釈の通知",
         compliance_audit: "コンプライアンス監査",
       },
     },
@@ -1186,11 +1186,11 @@ export const ja: TranslationDictionaryOverride = {
         tasks: "タスク",
         access: "アクセス",
         marketplace: "マーケットプレイス",
-        guidelines: "ガイドライン",
-        trials: "治験",
+        guidelines: "ガイドライン解釈",
+        trials: "臨床試験",
         biomarkers: "バイオマーカー",
         timeline: "タイムライン",
-        assistant: "アシスタント",
+        assistant: "AIアシスタント",
         "self-reports": "体調メモ",
         "deep-search": "ディープサーチ",
         "second-opinion": "セカンドオピニオン",
@@ -1767,9 +1767,9 @@ export const ja: TranslationDictionaryOverride = {
   },
   dashboard: {
     molecularTumorBoard: {
-      breadcrumb: "分子腫瘍ボード",
-      pageTitle: "分子腫瘍ボード",
-      title: "分子腫瘍ボード",
+      breadcrumb: "分子病理の解釈",
+      pageTitle: "分子病理の解釈",
+      title: "分子病理の解釈",
       description:
         "病理レポートとゲノムレポートを基に、最新のエビデンスと臨床試験に根ざした構造化されたプレシジョン腫瘍学レポートを生成します。",
       actions: {
@@ -1805,7 +1805,7 @@ export const ja: TranslationDictionaryOverride = {
         emptyDescription:
           "履歴から実行を選択するか、新しい分析を開始してここで結果を確認してください。",
         runCreated: "作成日",
-        deepResearchAgent: "Gemini Deep Research",
+        deepResearchAgent: "AI Deep Research",
         processingHint:
           "Deep Research を実行中です。少ししてから更新するとレポートを取得できます。",
         queuedHint:
@@ -1829,7 +1829,7 @@ export const ja: TranslationDictionaryOverride = {
         unknown_error: "不明なエラーが発生しました。",
       },
       toasts: {
-        started: "分子腫瘍ボードを開始しました。",
+        started: "分子病理の解釈を開始しました。",
         refreshed: "ステータスを更新しました。",
         failed: "問題が発生しました。もう一度お試しください。",
       },
@@ -1868,9 +1868,9 @@ export const ja: TranslationDictionaryOverride = {
         todos: "タスク",
         timeline: "タイムライン",
         biomarkers: "検査値の推移",
-        guidelines: "ガイドライン分析",
+        guidelines: "ガイドライン解釈",
         deepSearch: "ディープサーチ",
-        molecularTumorBoard: "分子腫瘍ボード",
+        molecularTumorBoard: "分子病理の解釈",
         trials: "臨床試験（治験）",
         assistant: "AIアシスタント",
         marketplace: "研究協力",
@@ -2181,11 +2181,11 @@ export const ja: TranslationDictionaryOverride = {
           release: "解放",
         },
         serviceLabels: {
-          guideline_analysis: "ガイドライン分析",
-          guideline_recommendation: "ガイドライン推奨",
+          guideline_analysis: "ガイドライン解釈の分析",
+          guideline_recommendation: "ガイドライン解釈の推奨",
           second_opinion: "セカンドオピニオン",
           deep_search: "ディープサーチ",
-          trial_matcher: "治験マッチング",
+          trial_matcher: "臨床試験マッチング",
           fallback: "{service}",
         },
       },
@@ -2310,7 +2310,7 @@ export const ja: TranslationDictionaryOverride = {
           queued: "待機中",
           steps: {
             contentIngestion: "コンテンツ取り込み...",
-            geminiExtraction: "Gemini抽出...",
+            geminiExtraction: "AI抽出...",
             structuredExtraction: "構造化抽出...",
             entityPersistence: "エンティティ保存...",
             processing: "処理中...",
@@ -2330,8 +2330,8 @@ export const ja: TranslationDictionaryOverride = {
         extractionStrategyLabel: "処理方法",
         extractionReviewedLabel: "確認状況",
         manualReviewLabel: "手動確認",
-        geminiPdfLabel: "Gemini PDF",
-        geminiImageLabel: "Gemini 画像",
+        geminiPdfLabel: "AI PDF",
+        geminiImageLabel: "AI 画像",
         downloadOriginal: "原本をダウンロード",
         addNotePlaceholder: "メモや気づいた点を入力...",
         contextOptional: "コンテキスト（任意）",
@@ -4132,7 +4132,7 @@ export const ja: TranslationDictionaryOverride = {
       breadcrumb: "ディープサーチ",
       pageTitle: "ディープサーチ",
       pageDescription:
-        "GeminiとGoogle検索を組み合わせて、あなたのプロフィールに合わせた最新の治療選択肢や臨床エビデンス、引用文献を探します。",
+        "AIとGoogle検索を組み合わせて、あなたのプロフィールに合わせた最新の治療選択肢や臨床エビデンス、引用文献を探します。",
       reportModal: {
         userQuestionLabel: "ユーザーの質問",
       },
@@ -4146,7 +4146,7 @@ export const ja: TranslationDictionaryOverride = {
         button: "ディープサーチを開始",
         buttonLoading: "ディープサーチを開始中…",
         helper:
-          "Google Search Groundingを使った3ラウンドのGeminiディープサーチを実行します。まず広く調べ、次に有望な手がかりを深掘りし、最後に症例や臨床試験で検証します。",
+          "Google Search Groundingを使った3ラウンドのAIディープサーチを実行します。まず広く調べ、次に有望な手がかりを深掘りし、最後に症例や臨床試験で検証します。",
         suggestionsLabel: "Need inspiration?",
         suggestions: [
           "What are the latest treatment options for my cancer type and stage?",
@@ -4156,9 +4156,9 @@ export const ja: TranslationDictionaryOverride = {
         ],
         placeholderTitle: "Kick off your first Deep Search",
         placeholderDescription:
-          "Tell us what to research and we will run a 3-round Gemini + Google Search workflow for you.",
+          "Tell us what to research and we will run a 3-round AI + Google Search workflow for you.",
         badges: {
-          geminiWithSearch: "Gemini 3.0 + Google検索",
+          geminiWithSearch: "AI + Google検索",
           rounds: "ラウンド: 3",
           references: "参考: インライン引用 + 精選ソース",
         },
@@ -4214,7 +4214,7 @@ export const ja: TranslationDictionaryOverride = {
         emptyDescription: "過去の検索を選択すると結果を表示します。",
         emptyHelper:
           "インライン引用付きのカスタムレポートを生成するには、新しいディープサーチを開始してください。",
-        headerTitle: "Geminiディープサーチ",
+        headerTitle: "AIディープサーチ",
         status: {
           completed: "完了",
           failed: "失敗",

@@ -1215,7 +1215,7 @@ export const de: TranslationDictionaryOverride = {
         },
         manual_review: { label: "Manuelle Prüfung" },
         pending_invite: { label: "Ausstehende Einladung" },
-        guideline_alert: { label: "Leitlinien-Hinweis" },
+        guideline_alert: { label: "Hinweis zur Leitlinien-Interpretation" },
         compliance_audit: { label: "Compliance-Audit" },
       },
       attentionReasons: {
@@ -1225,7 +1225,7 @@ export const de: TranslationDictionaryOverride = {
         new_document: "Neues Dokument",
         manual_review: "Manuelle Prüfung",
         pending_invite: "Ausstehende Einladung",
-        guideline_alert: "Leitlinien-Hinweis",
+        guideline_alert: "Hinweis zur Leitlinien-Interpretation",
         compliance_audit: "Compliance-Audit",
       },
     },
@@ -1255,11 +1255,11 @@ export const de: TranslationDictionaryOverride = {
         tasks: "Aufgaben",
         access: "Zugriff",
         marketplace: "Marketplace",
-        guidelines: "Leitlinien",
-        trials: "Studien",
+        guidelines: "Leitlinien-Interpretationen",
+        trials: "Klinische Studien",
         biomarkers: "Biomarker",
         timeline: "Verlauf",
-        assistant: "Assistent",
+        assistant: "KI-Assistent",
         "self-reports": "Selbstberichte",
         "deep-search": "Recherche",
         "second-opinion": "Zweitmeinung",
@@ -1851,9 +1851,9 @@ export const de: TranslationDictionaryOverride = {
   },
   dashboard: {
     molecularTumorBoard: {
-      breadcrumb: "Molekulares Tumorboard",
-      pageTitle: "Molekulares Tumorboard",
-      title: "Molekulares Tumorboard",
+      breadcrumb: "Interpretationen der Molekularpathologie",
+      pageTitle: "Interpretationen der Molekularpathologie",
+      title: "Interpretationen der Molekularpathologie",
       description:
         "Erstellen Sie einen strukturierten Präzisions-Onkologiebericht mit Ihren Pathologie- und Genomikberichten, basierend auf aktueller Evidenz und klinischen Studien.",
       actions: {
@@ -1875,8 +1875,9 @@ export const de: TranslationDictionaryOverride = {
       },
       history: {
         title: "Verlauf",
-        description: "Frühere Tumorboard-Berichte erneut öffnen.",
-        empty: "Noch keine Tumorboard-Berichte.",
+        description:
+          "Frühere Interpretationen der Molekularpathologie erneut öffnen.",
+        empty: "Noch keine Interpretationen der Molekularpathologie.",
         runLabel: "Lauf",
         reportReadyLabel: "Bericht bereit",
         runNumberTemplate: "Lauf #{id}",
@@ -1890,7 +1891,7 @@ export const de: TranslationDictionaryOverride = {
         emptyDescription:
           "Wählen Sie einen Lauf aus dem Verlauf oder starten Sie eine neue Analyse, um die Ergebnisse hier zu sehen.",
         runCreated: "Erstellt",
-        deepResearchAgent: "Gemini Deep Research",
+        deepResearchAgent: "KI-Tiefenrecherche",
         processingHint:
           "Deep Research läuft. Aktualisieren Sie später, um den Bericht abzurufen.",
         queuedHint:
@@ -1914,7 +1915,7 @@ export const de: TranslationDictionaryOverride = {
         unknown_error: "Unbekannter Fehler ist aufgetreten.",
       },
       toasts: {
-        started: "Molekulares Tumorboard gestartet.",
+        started: "Interpretation der Molekularpathologie gestartet.",
         refreshed: "Status aktualisiert.",
         failed: "Etwas ist schiefgelaufen. Bitte erneut versuchen.",
       },
@@ -2055,11 +2056,11 @@ export const de: TranslationDictionaryOverride = {
           release: "Freigegeben",
         },
         serviceLabels: {
-          guideline_analysis: "Leitlinienanalyse",
-          guideline_recommendation: "Leitlinienempfehlung",
+          guideline_analysis: "Leitlinien-Interpretationsanalyse",
+          guideline_recommendation: "Leitlinien-Interpretationsempfehlung",
           second_opinion: "Zweitmeinung",
           deep_search: "Deep Search",
-          trial_matcher: "Studien-Matching",
+          trial_matcher: "Matching klinischer Studien",
           fallback: "{service}",
         },
       },
@@ -2068,8 +2069,8 @@ export const de: TranslationDictionaryOverride = {
     greetingFallback: "Hallo!",
     header: {
       assistant: {
-        ready: "Assistent bereit",
-        inactive: "Assistent inaktiv",
+        ready: "KI-Assistent bereit",
+        inactive: "KI-Assistent inaktiv",
         lastSessionTemplate: "Letzte Sitzung {timestamp}",
         promptsTemplate: "Fragen {count}",
         promptsThisWeekLabel: "Fragen diese Woche",
@@ -2093,11 +2094,11 @@ export const de: TranslationDictionaryOverride = {
         todos: "Aufgaben",
         timeline: "Verlauf",
         biomarkers: "Biomarker",
-        guidelines: "Leitlinien",
+        guidelines: "Leitlinien-Interpretationen",
         deepSearch: "Recherche",
-        molecularTumorBoard: "Molekulares Tumorboard",
-        trials: "Studien",
-        assistant: "Assistent",
+        molecularTumorBoard: "Interpretationen der Molekularpathologie",
+        trials: "Klinische Studien",
+        assistant: "KI-Assistent",
         marketplace: "Daten-Spende",
       },
     },
@@ -2416,7 +2417,7 @@ export const de: TranslationDictionaryOverride = {
         notReviewedYet: "Noch ungeprüft.",
         reviewStatusNotReviewed: "Ungeprüft",
         reviewedByCareTeam: "Vom Team geprüft",
-        reprocessWithGemini: "Mit Gemini neu analysieren",
+        reprocessWithGemini: "Mit KI neu analysieren",
         reprocessing: "Analyse läuft…",
         extractionDetails: "Technische Details",
         extractionModelLabel: "KI-Modell",
@@ -2425,8 +2426,8 @@ export const de: TranslationDictionaryOverride = {
         extractionStrategyLabel: "Methode",
         extractionReviewedLabel: "Status",
         manualReviewLabel: "Manuell geprüft",
-        geminiPdfLabel: "Gemini PDF-Analyse",
-        geminiImageLabel: "Gemini Bild-Analyse",
+        geminiPdfLabel: "KI-PDF-Analyse",
+        geminiImageLabel: "KI-Bild-Analyse",
         downloadOriginal: "Original laden",
         addNotePlaceholder: "Notiz oder Beobachtung hinzufügen...",
         contextOptional: "Kontext (optional)",
@@ -3049,7 +3050,7 @@ export const de: TranslationDictionaryOverride = {
       },
     },
     trials: {
-      breadcrumb: "Studien",
+      breadcrumb: "Klinische Studien",
       pageTitle: "Klinische Studien finden",
       pageDescriptionTemplate:
         "{name}, Polaris hilft Ihnen, passende Studien für Ihre Situation zu finden. Prüfen Sie die Vorschläge, filtern Sie nach Ihren Wünschen und erstellen Sie eine Übersicht für Ihr Arztgespräch.",
@@ -4247,7 +4248,7 @@ export const de: TranslationDictionaryOverride = {
       breadcrumb: "Tiefenrecherche",
       pageTitle: "Tiefenrecherche",
       pageDescription:
-        "Nutzen Sie die Kraft von Gemini und Google Suche, um fundierte Antworten auf komplexe medizinische Fragen zu finden – basierend auf Ihren Daten und aktueller Forschung.",
+        "Nutzen Sie eine KI-gestützte Recherche mit Google Suche, um fundierte Antworten auf komplexe medizinische Fragen zu finden – basierend auf Ihren Daten und aktueller Forschung.",
       reportModal: {
         userQuestionLabel: "Frage des Nutzers",
       },
@@ -4271,9 +4272,9 @@ export const de: TranslationDictionaryOverride = {
         ],
         placeholderTitle: "Starten Sie Ihre erste Tiefenrecherche",
         placeholderDescription:
-          "Sagen Sie uns, was wir recherchieren sollen, und wir starten einen 3-stufigen Prozess mit Gemini und Google Suche.",
+          "Sagen Sie uns, was wir recherchieren sollen, und wir starten einen 3-stufigen Prozess mit KI und Google Suche.",
         badges: {
-          geminiWithSearch: "Gemini 3.0 + Google Suche",
+          geminiWithSearch: "KI + Google Suche",
           rounds: "3 Runden",
           references: "Mit Quellenangaben",
         },
@@ -4332,7 +4333,7 @@ export const de: TranslationDictionaryOverride = {
         emptyDescription: "Bitte wählen Sie links eine Suche aus.",
         emptyHelper:
           "Starten Sie eine neue Suche, um einen detaillierten Bericht mit Quellenangaben zu erhalten.",
-        headerTitle: "Gemini Tiefenrecherche",
+        headerTitle: "KI-Tiefenrecherche",
         status: {
           completed: "Abgeschlossen",
           failed: "Fehlgeschlagen",
