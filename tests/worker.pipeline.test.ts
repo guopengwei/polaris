@@ -199,6 +199,8 @@ describe("worker mesh integration", () => {
       rawResponse: { id: "integration-test" },
       model: "gemini-3-flash-preview",
       latencyMs: 1200,
+      documentType: "Pathology report",
+      documentTypeSource: "inline",
     });
 
     const request = new Request("https://api.test/v1/documents", {

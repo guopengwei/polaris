@@ -1643,7 +1643,7 @@ export const zh_Hant: TranslationDictionaryOverride = {
         missingPathology: "上傳病理報告（或將文件類型標記為「pathology」）。",
         missingGenomics:
           "上傳基因/突變報告（或將文件類型標記為「genomic」、「mutation」或「NGS」）。",
-        hint: "提示：如果已上傳但未偵測到，請在文件中心編輯文件類型，加入「pathology」與「genomic」。",
+        hint: "提示：若已上傳但未偵測到，請在文件中心開啟文件詳情（操作 → 檢視詳情），將標題或「文件類型」更新為包含「pathology」與「genomic」。",
       },
       history: {
         title: "歷程",
@@ -1657,8 +1657,7 @@ export const zh_Hant: TranslationDictionaryOverride = {
         title: "報告",
         description: "重新整理以取得最新的 Deep Research 狀態。",
         empty: "選擇一次執行以查看狀態和結果。",
-        emptyDescription:
-          "從歷程中選擇一次執行或開始新的分析以在此查看結果。",
+        emptyDescription: "從歷程中選擇一次執行或開始新的分析以在此查看結果。",
         runCreated: "建立時間",
         deepResearchAgent: "Gemini Deep Research",
         processingHint: "Deep Research 執行中。稍後重新整理以取得報告。",

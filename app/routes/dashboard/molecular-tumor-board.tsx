@@ -191,7 +191,7 @@ export default function MolecularTumorBoardRoute() {
     const message =
       fetcher.data.error in t.errors
         ? t.errors[fetcher.data.error as keyof typeof t.errors]
-        : t.errors.unknown_error ?? t.toasts.failed;
+        : (t.errors.unknown_error ?? t.toasts.failed);
     toast.error(message);
   }, [fetcher.data, fetcher.state, revalidator, t]);
 

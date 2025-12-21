@@ -25,7 +25,6 @@ import { createTestContext } from "./utils/test-env";
 
 const geminiMock = vi.fn();
 const structuredExtractionMock = vi.fn();
-
 class MockGeminiError extends Error {}
 
 vi.mock("@workers/doc/gemini", () => ({
@@ -90,6 +89,8 @@ describe("document worker binary ingest", () => {
       rawResponse: { id: "mock-response" },
       model: "gemini-3-flash-preview",
       latencyMs: 845,
+      documentType: "Pathology report",
+      documentTypeSource: "inline",
     });
 
     const userRecord: typeof user.$inferInsert = {
@@ -197,6 +198,7 @@ describe("document worker binary ingest", () => {
       .limit(1);
 
     expect(updatedDocument?.status).toBe("ready");
+    expect(updatedDocument?.documentType).toBe("Pathology report");
 
     const [jobRecord] = await db
       .select()
@@ -269,6 +271,8 @@ describe("document worker binary ingest", () => {
       rawResponse: { id: "img-response" },
       model: "gemini-3-flash-preview",
       latencyMs: 632,
+      documentType: "Radiology report",
+      documentTypeSource: "inline",
     });
 
     await db.insert(user).values({

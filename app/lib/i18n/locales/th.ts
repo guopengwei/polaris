@@ -1625,8 +1625,7 @@ export const th: TranslationDictionaryOverride = {
         title: "รายงาน",
         description: "รีเฟรชเพื่อดึงสถานะ Deep Research ล่าสุด.",
         empty: "เลือกรอบเพื่อดูสถานะและผลลัพธ์.",
-        emptyDescription:
-          "เลือกรอบจากประวัติหรือเริ่มการวิเคราะห์ใหม่เพื่อดูผลลัพธ์ที่นี่.",
+        emptyDescription: "เลือกรอบจากประวัติหรือเริ่มการวิเคราะห์ใหม่เพื่อดูผลลัพธ์ที่นี่.",
         runCreated: "สร้างเมื่อ",
         deepResearchAgent: "Gemini Deep Research",
         processingHint: "Deep Research กำลังทำงาน รีเฟรชอีกสักครู่เพื่อรับรายงาน.",

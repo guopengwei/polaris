@@ -220,7 +220,7 @@ export function DocumentUploadPanel({
       const formData = new FormData();
       formData.append("file", file);
       formData.append("title", file.name);
-      formData.append("documentType", file.type);
+      formData.append("documentType", file.type || "");
       xhr.open("POST", "/api/documents");
       xhr.send(formData);
     },

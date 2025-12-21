@@ -132,8 +132,7 @@ export async function uploadPatientDocument({
   const sanitizedName = sanitizeFilename(file.name || "document");
   const resolvedTitle = resolveTitle(title, sanitizedName);
   const resolvedDocumentType =
-    documentType?.trim() ||
-    (file.type && file.type.length <= 120 ? file.type : null);
+    normalizeOptionalField(documentType ?? file.type ?? null, 120) ?? null;
   log.info("metadata_resolved", {
     sanitizedName,
     resolvedTitle,
