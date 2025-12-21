@@ -1345,7 +1345,7 @@ export const en = {
           label: "Pending invite",
         },
         guideline_alert: {
-          label: "Guideline alert",
+          label: "Guideline interpretation alert",
         },
         compliance_audit: {
           label: "Compliance audit",
@@ -1358,7 +1358,7 @@ export const en = {
         new_document: "New document",
         manual_review: "Manual review",
         pending_invite: "Pending invite",
-        guideline_alert: "Guideline alert",
+        guideline_alert: "Guideline interpretation alert",
         compliance_audit: "Compliance audit",
       },
     },
@@ -1388,11 +1388,11 @@ export const en = {
         tasks: "Tasks",
         access: "Access",
         marketplace: "Marketplace",
-        guidelines: "Guidelines",
-        trials: "Trials",
+        guidelines: "Guideline Interpretations",
+        trials: "Clinical Trials",
         biomarkers: "Biomarkers",
         timeline: "Timeline",
-        assistant: "Assistant",
+        assistant: "AI Assistant",
         "self-reports": "Self Reports",
         "deep-search": "Deep Search",
         "second-opinion": "Second Opinion",
@@ -1477,23 +1477,24 @@ export const en = {
     guidelines: {
       viewOnlyTitle: "View Only Access",
       viewOnlyDescription:
-        "You have read-only access to this patient's guidelines. You cannot trigger new analyses or select guidelines.",
-      cardTitle: "NCCN Guideline Analysis",
+        "You have read-only access to this patient's guideline interpretations. You cannot trigger new analyses or select guideline interpretations.",
+      cardTitle: "NCCN Guideline Interpretation Analysis",
       cardDescription:
-        "View the patient's guideline analysis based on NCCN clinical practice guidelines.",
+        "View the patient's guideline interpretation analysis based on NCCN clinical practice guidelines.",
       noReport: "No comprehensive report data available.",
       toasts: {
-        analysisStarted: "Guideline analysis started.",
+        analysisStarted: "Guideline interpretation analysis started.",
       },
       emptyState: {
-        noGuidelineSelected: "No guideline selected yet.",
-        selectGuidelineButton: "Select a guideline",
-        noAnalysisYet: "No analysis available yet for this guideline.",
+        noGuidelineSelected: "No guideline interpretation selected yet.",
+        selectGuidelineButton: "Select a guideline interpretation",
+        noAnalysisYet:
+          "No analysis available yet for this guideline interpretation.",
         runAnalysisButton: "Run analysis",
       },
       selectorDialog: {
-        title: "Select a guideline",
-        description: "Choose a guideline to run analysis.",
+        title: "Select a guideline interpretation",
+        description: "Choose a guideline interpretation to run analysis.",
       },
     },
     timeline: {
@@ -1787,7 +1788,7 @@ export const en = {
       },
       cardTitle: "AI Second Opinion",
       cardDescription:
-        "View AI-powered second opinion reports based on patient's guideline analyses.",
+        "View AI-powered second opinion reports based on patient's guideline interpretation analyses.",
       toasts: {
         started: "Second opinion report generation started",
         failed: "Failed to generate report",
@@ -1796,17 +1797,17 @@ export const en = {
         server_config: "Server configuration error. Please try again.",
         unexpected_error: "An unexpected error occurred.",
         unknown_intent: "Unknown request.",
-        missing_guideline: "Guideline analysis is required.",
+        missing_guideline: "Guideline interpretation analysis is required.",
         missing_analysis_context: "Analysis context is missing.",
       },
       messages: {
         noAnalyses:
-          "No guideline analyses found. Please run a guideline analysis first before requesting a second opinion.",
+          "No guideline interpretation analyses found. Please run a guideline interpretation analysis first before requesting a second opinion.",
         manageRequired:
           "You need manage permission to generate new second opinion reports.",
       },
       form: {
-        analysisLabel: "Select Guideline Analysis",
+        analysisLabel: "Select Guideline Interpretation Analysis",
         notAvailable: "N/A",
         questionLabel: "Optional Question",
         questionPlaceholder:
@@ -1917,10 +1918,10 @@ export const en = {
       },
       insights: {
         guideline: {
-          title: "Guideline insights",
+          title: "Guideline interpretation insights",
           empty:
-            "No guideline analysis has been generated yet for this patient.",
-          cta: "View guidelines",
+            "No guideline interpretation analysis has been generated yet for this patient.",
+          cta: "View guideline interpretations",
         },
         secondOpinion: {
           title: "Second opinion",
@@ -1998,8 +1999,8 @@ export const en = {
     greetingFallback: "Hi there!",
     header: {
       assistant: {
-        ready: "Assistant ready",
-        inactive: "Assistant inactive",
+        ready: "AI assistant ready",
+        inactive: "AI assistant inactive",
         lastSessionTemplate: "Last session {timestamp}",
         promptsTemplate: "Prompts {count}",
         promptsThisWeekLabel: "Prompts this week",
@@ -2023,11 +2024,11 @@ export const en = {
         todos: "To Do List",
         timeline: "Timeline",
         biomarkers: "Biomarkers",
-        guidelines: "Guidelines",
+        guidelines: "Guideline Interpretations",
         deepSearch: "Deep Search",
-        molecularTumorBoard: "Molecular Tumor Board",
-        trials: "Trials",
-        assistant: "Assistant",
+        molecularTumorBoard: "Molecular Pathology Interpretations",
+        trials: "Clinical Trials",
+        assistant: "AI Assistant",
         marketplace: "R&D Contribution",
       },
     },
@@ -2035,7 +2036,7 @@ export const en = {
       ariaLabel: "Mobile bottom navigation",
       items: {
         home: "Home",
-        assistant: "Assistant",
+        assistant: "AI Assistant",
         documents: "Documents",
         todos: "To Do",
         timeline: "Timeline",
@@ -2102,7 +2103,7 @@ export const en = {
       documents: "documents",
       upcomingEvents: "Upcoming events",
       none: "None",
-      assistantStatus: "Guideline analysis status",
+      assistantStatus: "Guideline interpretation analysis status",
       ready: "Ready",
       wakingUp: "Waking up",
       totalDocuments: "Total documents",
@@ -2278,12 +2279,12 @@ export const en = {
         },
         reservedSuffixTemplate: ", plus {count} reserved for jobs in progress",
         freeTrialRunsTemplate: {
-          singular: "1 free trial run remaining",
-          pluralTemplate: "{count} free trial runs remaining",
+          singular: "1 free credit remaining",
+          pluralTemplate: "{count} free credits remaining",
         },
         freeTrialCreditsTemplate: {
-          singular: "1 free trial credit available",
-          pluralTemplate: "{count} free trial credits available",
+          singular: "1 free credit available",
+          pluralTemplate: "{count} free credits available",
         },
         lifetimePurchased: "Lifetime purchased",
         lifetimeUsed: "Lifetime used",
@@ -2293,8 +2294,8 @@ export const en = {
           pluralTemplate: "{count} credits",
         },
         freeTrialBadge: {
-          singular: "1 free run",
-          pluralTemplate: "{count} free runs",
+          singular: "1 free credit",
+          pluralTemplate: "{count} free credits",
         },
       },
       paymentRequired: {
@@ -2389,11 +2390,11 @@ export const en = {
           release: "Released",
         },
         serviceLabels: {
-          guideline_analysis: "Guideline Analysis",
-          guideline_recommendation: "Guideline Recommendation",
+          guideline_analysis: "Guideline Interpretation Analysis",
+          guideline_recommendation: "Guideline Interpretation Recommendation",
           second_opinion: "Second Opinion",
           deep_search: "Deep Search",
-          trial_matcher: "Trial Matcher",
+          trial_matcher: "Clinical Trial Matching",
           fallback: "{service}",
         },
       },
@@ -2449,7 +2450,7 @@ export const en = {
         uploaded: "Uploaded",
         updatedTemplate: "Updated {relative}",
         source: "Source",
-        assistantQuickTake: "Assistant quick take",
+        assistantQuickTake: "AI assistant quick take",
         notSummarized:
           "This document has not been summarised yet. Retry ingestion to generate a narrative view.",
         tokensProcessed: "{count} tokens processed",
@@ -2462,7 +2463,7 @@ export const en = {
           "Structured text is not yet available for this document. Retry ingestion once OCR has completed.",
         reviewTab: "Review",
         reviewInstructions:
-          "Edit the markdown summary below. Changes will replace the Gemini output shown in the Full Text tab.",
+          "Edit the markdown summary below. Changes will replace the AI output shown in the Full Text tab.",
         reviewPlaceholder:
           "Add the cleaned-up markdown you want patients and assistants to read.",
         tabs: {
@@ -2512,7 +2513,7 @@ export const en = {
           queued: "Queued",
           steps: {
             contentIngestion: "Content Ingestion...",
-            geminiExtraction: "Gemini Extraction...",
+            geminiExtraction: "AI Extraction...",
             structuredExtraction: "Structured Extraction...",
             entityPersistence: "Entity Persistence...",
             processing: "Processing...",
@@ -2524,7 +2525,7 @@ export const en = {
         notReviewedYet: "Not reviewed yet.",
         reviewStatusNotReviewed: "Not reviewed",
         reviewedByCareTeam: "Reviewed by care team",
-        reprocessWithGemini: "Reprocess with Gemini",
+        reprocessWithGemini: "Reprocess with AI",
         reprocessing: "Reprocessing…",
         extractionDetails: "Extraction details",
         extractionModelLabel: "Model",
@@ -2533,8 +2534,8 @@ export const en = {
         extractionStrategyLabel: "Strategy",
         extractionReviewedLabel: "Reviewed",
         manualReviewLabel: "Manual review",
-        geminiPdfLabel: "Gemini PDF",
-        geminiImageLabel: "Gemini Image",
+        geminiPdfLabel: "AI PDF",
+        geminiImageLabel: "AI Image",
         downloadOriginal: "Download original",
         addNotePlaceholder: "Add a note or observation…",
         contextOptional: "Context (optional)",
@@ -2572,7 +2573,7 @@ export const en = {
           queued: "Queued",
           processing: "Processing...",
           contentIngestion: "Content Ingestion...",
-          geminiExtraction: "Gemini Extraction...",
+          geminiExtraction: "AI Extraction...",
           structuredExtraction: "Structured Extraction...",
           entityPersistence: "Entity Persistence...",
         },
@@ -2600,7 +2601,7 @@ export const en = {
         summariesGenerated:
           "Summaries generated from the enriched document contents.",
         notProcessed:
-          "This document has not been processed by the assistant yet.",
+          "This document has not been processed by the AI assistant yet.",
         tokensProcessedLabel: "Tokens processed: {count}",
         processingHistory: "Processing history",
         queueAttempts: "Queue attempts, retries, and error information.",
@@ -3159,12 +3160,12 @@ export const en = {
       },
     },
     trials: {
-      breadcrumb: "Trials",
+      breadcrumb: "Clinical Trials",
       pageTitle: "Clinical Trial Discovery",
       pageDescriptionTemplate:
         "{name}, these matches blend Polaris recommendations with deep research. Walk through eligibility, apply filters, and create a summary you can share confidently.",
       matching: {
-        title: "Trial Matching Engine",
+        title: "Clinical Trial Matching Engine",
         statusLabels: {
           pending: "Pending",
           queued: "Queued",
@@ -3181,21 +3182,21 @@ export const en = {
           processing:
             "Matching is in progress—this may take a couple of minutes.",
           queued: "Waiting for the queue to run the latest matching request.",
-          idle: "Run trial matching to generate clinical trial recommendations.",
+          idle: "Run clinical trial matching to generate recommendations.",
         },
         matches: {
-          singular: "{count} trial saved from the last run.",
-          plural: "{count} trials saved from the last run.",
-          none: "No trials saved yet.",
+          singular: "{count} clinical trial saved from the last run.",
+          plural: "{count} clinical trials saved from the last run.",
+          none: "No clinical trials saved yet.",
         },
         updatedLabel: "Updated {time}",
         assessment: {
           label: "Assessment depth",
           descriptionTemplate:
-            "We'll deeply review the first {limit} trials (up to {max}). {hint}",
+            "We'll deeply review the first {limit} clinical trials (up to {max}). {hint}",
           selectAria: "Assessment depth selector",
           placeholder: "Select depth",
-          optionTemplate: "Top {count} trials",
+          optionTemplate: "Top {count} clinical trials",
           hints: {
             fastest: "Fastest run (~15s).",
             balanced: "Balanced depth (~30-45s).",
@@ -3210,40 +3211,41 @@ export const en = {
         },
         progressLabel: "Matching progress",
         paymentRequiredToast:
-          "Add credits to run trial matching or assessments.",
+          "Add credits to run clinical trial matching or assessments.",
       },
       actions: {
         shareSummaryError:
-          "Select at least one trial to build a share summary.",
+          "Select at least one clinical trial to build a share summary.",
         shareSummaryMismatch:
-          "Your selected trials are no longer available. Refresh and try again.",
+          "Your selected clinical trials are no longer available. Refresh and try again.",
         shareSummaryBuildError:
           "We couldn't build your summary. Please try again.",
         cloudflareError: "Cloudflare environment unavailable.",
-        startMatchingError: "Unable to start trial matching. Please try again.",
-        trialIdRequired: "Trial ID is required",
+        startMatchingError:
+          "Unable to start clinical trial matching. Please try again.",
+        trialIdRequired: "Clinical trial ID is required",
         nctIdRequired: "NCT ID is required",
-        trialNotFound: "Trial not found",
-        assessError: "Unable to assess trial. Please try again.",
+        trialNotFound: "Clinical trial not found",
+        assessError: "Unable to assess clinical trial. Please try again.",
         unsupportedAction: "Unsupported action.",
       },
       toasts: {
         assessmentStarted:
           "Assessment started. The results will appear shortly.",
         matchingStarted:
-          "Trial matching started. We'll refresh results as soon as they're ready.",
+          "Clinical trial matching started. We'll refresh results as soon as they're ready.",
       },
       payment: {
         creditsRequiredTitle: "Credits Required",
         creditsRequiredDesc:
-          "You don't have enough credits to run trial matching. Each analysis costs {credits} credits.",
+          "You don't have enough credits to run clinical trial matching. Each analysis costs {credits} credits.",
         availableCredits: "{count} credit{s} available",
         freeRunsLeft:
-          "{runs} free run{s} left ({credits} free trial credit{s})",
+          "{runs} free credit{s_runs} left ({credits} free credit{s})",
         purchaseButton: "Purchase Credits",
       },
       empty: {
-        title: "Finding Your Trial Matches",
+        title: "Finding Your Clinical Trial Matches",
         description:
           "As Polaris analyzes your health records, potential clinical trials that match your unique profile will appear here.",
         ctaLabel: "Return to documents",
@@ -3257,7 +3259,7 @@ export const en = {
         filters: {
           title: "Filter & Shortlist",
           description:
-            "Use filters like location and trial phase to narrow your list.",
+            "Use filters like location and clinical trial phase to narrow your list.",
         },
         share: {
           title: "Share Summary",
@@ -3273,7 +3275,7 @@ export const en = {
       eligibility: {
         headerTitle: "Your Top Matches",
         headerDescriptionTemplate:
-          "Polaris analyzed {total} trials and highlighted these strong matches based on your unique health profile.",
+          "Polaris analyzed {total} clinical trials and highlighted these strong matches based on your unique health profile.",
         continueToFilters: "Continue to filters",
         labels: {
           location: "Location",
@@ -3286,7 +3288,7 @@ export const en = {
         },
         infoTitle: "How Polaris Scores Your Matches",
         infoDescription:
-          "Our scoring considers your biomarkers, condition stage, prior therapies, and location. Trials with a high score are often a strong fit and may require only a few more details to confirm eligibility.",
+          "Our scoring considers your biomarkers, condition stage, prior therapies, and location. Clinical trials with a high score are often a strong fit and may require only a few more details to confirm eligibility.",
         badge: {
           recommendation: "Polaris recommendation",
           research: "Deep research",
@@ -3299,15 +3301,15 @@ export const en = {
         phase: "Phase",
         copySelected: "Copy selected ({count})",
         preparing: "Preparing...",
-        showingTemplate: "{count} trials",
+        showingTemplate: "{count} clinical trials",
         all: "All",
       },
       grouping: {
         targeted: "Targeted therapy",
         immunotherapy: "Immunotherapy",
         cell: "Cell therapy",
-        other: "Other trials",
-        trialCount: "{count} trial{s}",
+        other: "Other clinical trials",
+        trialCount: "{count} clinical trial{s}",
       },
       card: {
         selectAria: "Select {title}",
@@ -3323,9 +3325,11 @@ export const en = {
       filters: {
         headerTitle: "Filter & Shortlist",
         subtextTemplate:
-          "Showing {shown} of {total} matches. Select trials you want to include in your shareable summary.",
-        recruitingFocus: "Focusing on {count} trials currently recruiting.",
-        recruitingDisabled: "Showing all statuses, including closed trials.",
+          "Showing {shown} of {total} matches. Select clinical trials you want to include in your shareable summary.",
+        recruitingFocus:
+          "Focusing on {count} clinical trials currently recruiting.",
+        recruitingDisabled:
+          "Showing all statuses, including closed clinical trials.",
         actions: {
           selectAllFiltered: "Select All Filtered",
           clearSelection: "Clear selection",
@@ -3338,7 +3342,7 @@ export const en = {
           all: "All",
           recruiting: "Recruiting now",
           statusHint:
-            "Recruiting filter shows trials actively enrolling new participants first.",
+            "Recruiting filter shows clinical trials actively enrolling new participants first.",
         },
         card: {
           sourceRecommendation: "Recommendation",
@@ -3354,12 +3358,12 @@ export const en = {
           addToSummary: "Add to summary",
         },
         empty:
-          "No trials match the current filters. Try broadening the criteria.",
+          "No clinical trials match the current filters. Try broadening the criteria.",
       },
       share: {
         headerTitle: "Shareable Summary",
         headerDescription:
-          "Select which trials to highlight and generate a clipboard-ready briefing for support team members or clinicians.",
+          "Select which clinical trials to highlight and generate a clipboard-ready briefing for support team members or clinicians.",
         actions: {
           back: "Back",
           preparing: "Preparing…",
@@ -3368,25 +3372,25 @@ export const en = {
         info: {
           title: "Why Share This Summary?",
           description:
-            "This summary bundles trial highlights, eligibility scores, and key details so your care team can act quickly. You can also give this summary to the Polaris Assistant to get help with next steps.",
-          openAssistant: "Open assistant workspace",
+            "This summary bundles clinical trial highlights, eligibility scores, and key details so your care team can act quickly. You can also give this summary to the Polaris AI Assistant to get help with next steps.",
+          openAssistant: "Open AI assistant workspace",
         },
-        selectedTrials: "Selected trials",
+        selectedTrials: "Selected clinical trials",
         adjustFilters:
-          "Adjust filters to see trials you can include in the summary.",
+          "Adjust filters to see clinical trials you can include in the summary.",
         summaryPreview: "Summary preview",
         readyBadge: "Ready to share",
         placeholder:
-          'Select trials and choose "Copy summary" to generate a shareable briefing.',
+          'Select clinical trials and choose "Copy summary" to generate a shareable briefing.',
         toasts: {
           copied: "Summary copied to clipboard.",
           readyTitle: "Summary ready",
           readyDescription: "Copy manually from the preview below.",
-          selectAtLeastOne: "Select at least one trial to include.",
+          selectAtLeastOne: "Select at least one clinical trial to include.",
         },
       },
       detailModal: {
-        title: "Trial Details",
+        title: "Clinical Trial Details",
         viewOnCtGov: "View on ClinicalTrials.gov",
         close: "Close",
         sections: {
@@ -3432,9 +3436,9 @@ export const en = {
         },
         notes: {
           safety:
-            "These details are informational. Confirm eligibility and logistics with your care team and the trial coordinator.",
+            "These details are informational. Confirm eligibility and logistics with your care team and the clinical trial coordinator.",
           focus:
-            "We focus on targeted therapy, immunotherapy, and cell therapy trials first. Re-run matching if new records or biomarkers are available.",
+            "We focus on targeted therapy, immunotherapy, and cell therapy clinical trials first. Re-run matching if new records or biomarkers are available.",
         },
         fallbacks: {
           rationale: "Eligibility summary will appear here once assessed.",
@@ -3452,7 +3456,7 @@ export const en = {
       breadcrumb: "Deep Search",
       pageTitle: "Deep Search Research",
       pageDescription:
-        "Run an iterative Gemini + Google Search workflow to surface fresh treatment options, clinical evidence, and citations tuned to your profile.",
+        "Run an iterative AI + Google Search workflow to surface fresh treatment options, clinical evidence, and citations tuned to your profile.",
       reportModal: {
         userQuestionLabel: "User question",
       },
@@ -3466,7 +3470,7 @@ export const en = {
         button: "Start Deep Search",
         buttonLoading: "Starting Deep Search…",
         helper:
-          "We'll run a 3-round Gemini deep search using Google Search grounding: start wide, dive into promising leads, then validate with case studies and trials.",
+          "We'll run a 3-round AI deep search using Google Search grounding: start wide, dive into promising leads, then validate with case studies and trials.",
         suggestionsLabel: "Need inspiration?",
         suggestions: [
           "What are the latest treatment options for my cancer type and stage?",
@@ -3476,9 +3480,9 @@ export const en = {
         ],
         placeholderTitle: "Kick off your first Deep Search",
         placeholderDescription:
-          "Tell us what to research and we will run a 3-round Gemini + Google Search workflow for you.",
+          "Tell us what to research and we will run a 3-round AI + Google Search workflow for you.",
         badges: {
-          geminiWithSearch: "Gemini 3.0 + Google Search",
+          geminiWithSearch: "AI + Google Search",
           rounds: "Rounds: 3",
           references: "References: inline citations + curated sources",
         },
@@ -3515,7 +3519,7 @@ export const en = {
           "You don't have enough credits to run a deep search. Each analysis costs {credits} credits.",
         available: "{count} credit{s} available",
         freeTrial:
-          "{runs} free run{s_runs} left ({credits} free trial credit{s_credits})",
+          "{runs} free credit{s_runs} left ({credits} free credit{s_credits})",
         purchase: "Purchase Credits",
       },
       reportViewer: {
@@ -3531,7 +3535,7 @@ export const en = {
         emptyDescription: "Select a previous search to review results.",
         emptyHelper:
           "Start a new deep search to generate a tailored research report with inline citations.",
-        headerTitle: "Gemini Deep Search",
+        headerTitle: "AI Deep Search",
         status: {
           completed: "Completed",
           failed: "Failed",
@@ -3595,11 +3599,11 @@ export const en = {
       },
     },
     molecularTumorBoard: {
-      breadcrumb: "Molecular Tumor Board",
-      pageTitle: "Molecular Tumor Board",
-      title: "Molecular Tumor Board",
+      breadcrumb: "Molecular Pathology Interpretations",
+      pageTitle: "Molecular Pathology Interpretations",
+      title: "Molecular Pathology Interpretations",
       description:
-        "Generate a structured precision-oncology report using your pathology + genomic reports, grounded in current evidence and clinical trials.",
+        "Generate a structured precision-oncology report interpreting your pathology + genomic reports, grounded in current evidence and clinical trials.",
       actions: {
         generate: "Generate report",
         refresh: "Refresh status",
@@ -3619,8 +3623,8 @@ export const en = {
       },
       history: {
         title: "History",
-        description: "Reopen previous tumor board reports.",
-        empty: "No tumor board reports yet.",
+        description: "Reopen previous molecular pathology interpretations.",
+        empty: "No molecular pathology interpretations yet.",
         runLabel: "Run",
         reportReadyLabel: "Report ready",
         runNumberTemplate: "Run #{id}",
@@ -3632,7 +3636,7 @@ export const en = {
         emptyDescription:
           "Select a run from the history or start a new analysis to see the results here.",
         runCreated: "Created",
-        deepResearchAgent: "Gemini Deep Research",
+        deepResearchAgent: "AI Deep Research",
         processingHint:
           "Deep Research is running. Refresh in a bit to retrieve the report.",
         queuedHint: "Queued. Refresh shortly to check progress.",
@@ -3916,12 +3920,12 @@ export const en = {
       common: {
         unknown: "unknown",
       },
-      breadcrumb: "Guidelines",
-      pageTitle: "Guideline Analysis",
+      breadcrumb: "Guideline Interpretations",
+      pageTitle: "Guideline Interpretation Analysis",
       pageDescription:
-        "Polaris translates established clinical guidelines (from sources like NCCN) into actionable scorecards. This helps you see how your care plan aligns and where you might need to follow up with your doctor.",
+        "Polaris translates established clinical guideline interpretations (from sources like NCCN) into actionable scorecards. This helps you see how your care plan aligns and where you might need to follow up with your doctor.",
       empty: {
-        title: "Guideline analysis in progress",
+        title: "Guideline interpretation analysis in progress",
         description:
           "We automatically compare your documented therapies against NCCN pathways as soon as new documents finish processing. Uploading additional records sharpens the scorecards.",
         cta: "Open documents",
@@ -3969,20 +3973,20 @@ export const en = {
           readyToShare: "Ready to Share",
         },
         actions: {
-          askAssistant: "Ask the assistant",
-          askAssistantToastTitle: "Assistant ready",
+          askAssistant: "Ask the AI assistant",
+          askAssistantToastTitle: "AI assistant ready",
           askAssistantToastDesc:
-            "Tell the assistant which guideline to deep dive and it will draft talking points.",
+            "Tell the AI assistant which guideline interpretation to deep dive and it will draft talking points.",
           reviewDocuments: "Review source documents",
-          restart: "Restart guideline analysis",
+          restart: "Restart guideline interpretation analysis",
           restartPending: "Restarting...",
           restartToastTitle: "Restart requested",
           restartToastDescription:
             "We're rebuilding the NCCN scorecards. Refresh this page in a bit to see updated results.",
           restartToastErrorTitle: "Restart failed",
           restartToastErrorDescription:
-            "We couldn't restart the guideline analysis. Try again in a minute or contact support.",
-          analyzeToastTitle: "Guideline analysis started",
+            "We couldn't restart the guideline interpretation analysis. Try again in a minute or contact support.",
+          analyzeToastTitle: "Guideline interpretation analysis started",
           analyzeToastDescription:
             "Rebuilding NCCN alignment now. Refresh shortly for results.",
           analyzeToastErrorTitle: "Unable to start analysis",
@@ -3990,7 +3994,7 @@ export const en = {
         },
       },
       card: {
-        alignmentLabel: "Guideline Alignment",
+        alignmentLabel: "Guideline Interpretation Alignment",
         updated: "Updated {time}",
         noSummary: "No summary available.",
         sections: {
@@ -4010,24 +4014,25 @@ export const en = {
         alignmentScore: "Alignment Score: {score} / 100",
       },
       selection: {
-        step1Title: "Step 1: Select a Guideline",
+        step1Title: "Step 1: Select a Guideline Interpretation",
         step1Description:
-          "Choose an NCCN clinical guideline to analyze your care plan against.",
+          "Choose an NCCN clinical guideline interpretation to analyze your care plan against.",
         getSuggestions: "Get AI Suggestions",
         getSuggestionsLoading: "Getting AI Suggestions...",
         dividerLabel: "or",
-        browseAllLabelTemplate: "Browse All Guidelines ({count})",
+        browseAllLabelTemplate:
+          "Browse All Guideline Interpretations ({count})",
         previousAnalysesTitle: "Previous Analyses",
         previousAnalysesAnalyzedTemplate: "Analyzed {time}",
-        selectedGuidelineTitle: "Selected Guideline",
+        selectedGuidelineTitle: "Selected Guideline Interpretation",
         changeButtonLabel: "Change",
         step2Title: "Step 2: Run Analysis",
         step2DescriptionTemplate:
-          "Analyze your care plan against the NCCN {guideline} guidelines.",
+          "Analyze your care plan against the NCCN {guideline} guideline interpretation.",
         runAnalysis: "▶ Run Analysis",
         runAnalysisLoading: "Starting Analysis...",
         dialog: {
-          title: "AI-Suggested Guidelines",
+          title: "AI-Suggested Guideline Interpretations",
           description: "Based on your medical documents and health profile",
           analyzing: "Analyzing your health data...",
           errorHint:
@@ -4035,7 +4040,7 @@ export const en = {
           confidenceLabel: "Confidence:",
           select: "Select",
           cancel: "Cancel",
-          browseAll: "Browse All Guidelines",
+          browseAll: "Browse All Guideline Interpretations",
           emptyLoading: "Generating AI suggestions...",
           emptyNoSuggestions:
             "No suggestions available. Please upload medical documents first.",
@@ -4057,13 +4062,15 @@ export const en = {
           button: "Purchase Credits",
         },
         allGuidelines: {
-          title: "All NCCN Guidelines",
-          description: "Select the guideline that best matches your condition",
+          title: "All NCCN Guideline Interpretations",
+          description:
+            "Select the guideline interpretation that best matches your condition",
         },
       },
       analysis: {
         inProgressTitle: "Analysis in Progress",
-        inProgressDescriptionFallback: "Processing your guideline analysis...",
+        inProgressDescriptionFallback:
+          "Processing your guideline interpretation analysis...",
         reportTitle: "360-Degree Strategy Report",
         reportDescriptionTemplate: "{guideline} • {time}",
         rerunButton: "🔄 Re-run Analysis",
@@ -4122,9 +4129,9 @@ export const en = {
       title: "Independent Second Opinion",
       description:
         "Request a candid, NCCN-informed second opinion that reviews diagnostic certainty, uncovers treatment gaps, and outlines precise next steps tailored to your case.",
-      emptyTitle: "No guideline analyses yet",
+      emptyTitle: "No guideline interpretation analyses yet",
       emptyDescription:
-        "Run a guideline analysis first to unlock second opinions.",
+        "Run a guideline interpretation analysis first to unlock second opinions.",
       section: {
         latestAnalysisTemplate: "Latest analysis {time}",
         generatedTemplate: "Generated {time}",
@@ -4480,7 +4487,7 @@ export const en = {
           "We couldn't reserve credits for this request. Add credits and try again.",
         availableBalance: "{balance} credit{s} available",
         freeTrialRemaining:
-          "{remaining} free run{s_runs} left ({total} free trial credit{s_credits})",
+          "{remaining} free credit{s_runs} left ({total} free credit{s_credits})",
         purchaseButton: "Purchase Credits",
       },
       form: {
@@ -4540,7 +4547,7 @@ export const en = {
         takingLonger: "This is taking longer than usual. Please wait...",
         canLeave: "Still processing. You can safely leave this page.",
         retryAttemptTemplate: "Retry attempt {current} of {max}",
-        unknownGuideline: "Guideline analysis",
+        unknownGuideline: "Guideline interpretation analysis",
         stages: {
           queued: {
             title: "Queued",
@@ -4548,7 +4555,8 @@ export const en = {
           },
           loadingAnalysis: {
             title: "Loading Analysis",
-            description: "Loading guideline analysis and patient context...",
+            description:
+              "Loading guideline interpretation analysis and patient context...",
           },
           generatingOpinion: {
             title: "Generating Opinion",

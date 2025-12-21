@@ -1099,7 +1099,7 @@ export const ms: TranslationDictionaryOverride = {
         },
         manual_review: { label: "Semakan manual" },
         pending_invite: { label: "Jemputan tertunda" },
-        guideline_alert: { label: "Amaran garis panduan" },
+        guideline_alert: { label: "Amaran tafsiran garis panduan" },
         compliance_audit: { label: "Audit pematuhan" },
       },
       attentionReasons: {
@@ -1109,7 +1109,7 @@ export const ms: TranslationDictionaryOverride = {
         new_document: "Dokumen baharu",
         manual_review: "Semakan manual",
         pending_invite: "Jemputan tertunda",
-        guideline_alert: "Amaran garis panduan",
+        guideline_alert: "Amaran tafsiran garis panduan",
         compliance_audit: "Audit pematuhan",
       },
     },
@@ -1139,11 +1139,11 @@ export const ms: TranslationDictionaryOverride = {
         tasks: "Tugasan",
         access: "Akses",
         marketplace: "Marketplace",
-        guidelines: "Garis Panduan",
-        trials: "Ujian",
+        guidelines: "Tafsiran Garis Panduan",
+        trials: "Ujian Klinikal",
         biomarkers: "Biomarker",
         timeline: "Garis Masa",
-        assistant: "Pembantu",
+        assistant: "Pembantu AI",
         "self-reports": "Laporan Kendiri",
         "deep-search": "Carian Mendalam",
         "second-opinion": "Pendapat Kedua",
@@ -1677,7 +1677,7 @@ export const ms: TranslationDictionaryOverride = {
         emptyDescription:
           "Pilih larian daripada sejarah atau mulakan analisis baharu untuk melihat hasil di sini.",
         runCreated: "Dicipta",
-        deepResearchAgent: "Gemini Deep Research",
+        deepResearchAgent: "AI Deep Research",
         processingHint:
           "Deep Research sedang berjalan. Segarkan sebentar lagi untuk mendapatkan laporan.",
         queuedHint:
@@ -1740,11 +1740,11 @@ export const ms: TranslationDictionaryOverride = {
         todos: "Senarai Tugasan",
         timeline: "Garis Masa",
         biomarkers: "Biomarker",
-        guidelines: "Garis Panduan",
+        guidelines: "Tafsiran Garis Panduan",
         deepSearch: "Carian Mendalam",
-        molecularTumorBoard: "Lembaga Tumor Molekul",
-        trials: "Ujian",
-        assistant: "Pembantu",
+        molecularTumorBoard: "Tafsiran Patologi Molekul",
+        trials: "Ujian Klinikal",
+        assistant: "Pembantu AI",
         marketplace: "Sumbangan R&D",
       },
     },
@@ -2062,11 +2062,11 @@ export const ms: TranslationDictionaryOverride = {
           release: "Dilepaskan",
         },
         serviceLabels: {
-          guideline_analysis: "Analisis garis panduan",
-          guideline_recommendation: "Cadangan garis panduan",
+          guideline_analysis: "Analisis tafsiran garis panduan",
+          guideline_recommendation: "Cadangan tafsiran garis panduan",
           second_opinion: "Pendapat kedua",
           deep_search: "Carian mendalam",
-          trial_matcher: "Padanan ujian",
+          trial_matcher: "Padanan ujian klinikal",
           fallback: "{service}",
         },
       },
@@ -2137,7 +2137,7 @@ export const ms: TranslationDictionaryOverride = {
           "Teks berstruktur belum tersedia untuk dokumen ini. Cuba proses semula selepas OCR selesai.",
         reviewTab: "Semakan",
         reviewInstructions:
-          "Sunting ringkasan Markdown di bawah. Perubahan anda akan menggantikan output Gemini pada tab Teks penuh.",
+          "Sunting ringkasan Markdown di bawah. Perubahan anda akan menggantikan output AI pada tab Teks penuh.",
         reviewPlaceholder:
           "Tambah Markdown yang telah dikemas kini supaya mudah dibaca oleh pesakit dan pembantu.",
         tabs: {
@@ -2189,7 +2189,7 @@ export const ms: TranslationDictionaryOverride = {
           queued: "Dalam barisan",
           steps: {
             contentIngestion: "Pengambilan kandungan...",
-            geminiExtraction: "Pengekstrakan Gemini...",
+            geminiExtraction: "Pengekstrakan AI...",
             structuredExtraction: "Pengekstrakan berstruktur...",
             entityPersistence: "Penyimpanan entiti...",
             processing: "Memproses...",
@@ -2200,7 +2200,7 @@ export const ms: TranslationDictionaryOverride = {
         notReviewedYet: "Belum disemak.",
         reviewStatusNotReviewed: "Belum disemak",
         reviewedByCareTeam: "Disemak oleh pasukan penjagaan",
-        reprocessWithGemini: "Proses semula dengan Gemini",
+        reprocessWithGemini: "Proses semula dengan AI",
         reprocessing: "Sedang memproses semula…",
         extractionDetails: "Butiran pengekstrakan",
         extractionModelLabel: "Model",
@@ -2209,8 +2209,8 @@ export const ms: TranslationDictionaryOverride = {
         extractionStrategyLabel: "Strategi",
         extractionReviewedLabel: "Status semakan",
         manualReviewLabel: "Semakan manual",
-        geminiPdfLabel: "Gemini PDF",
-        geminiImageLabel: "Imej Gemini",
+        geminiPdfLabel: "PDF AI",
+        geminiImageLabel: "Imej AI",
         downloadOriginal: "Muat turun fail asal",
         addNotePlaceholder: "Tambah nota atau pemerhatian...",
         contextOptional: "Konteks (pilihan)",
@@ -2250,7 +2250,7 @@ export const ms: TranslationDictionaryOverride = {
           queued: "Dalam barisan",
           processing: "Memproses...",
           contentIngestion: "Pemprosesan Kandungan...",
-          geminiExtraction: "Pengekstrakan Gemini...",
+          geminiExtraction: "Pengekstrakan AI...",
           structuredExtraction: "Pengekstrakan berstruktur...",
           entityPersistence: "Penyimpanan Entiti...",
         },
@@ -4040,7 +4040,7 @@ export const ms: TranslationDictionaryOverride = {
       breadcrumb: "Carian mendalam",
       pageTitle: "Penyelidikan carian mendalam",
       pageDescription:
-        "Jalankan aliran kerja Gemini + Google Search secara berulang untuk mencari pilihan rawatan baharu, bukti klinikal, dan petikan yang disesuaikan dengan profil anda.",
+        "Jalankan aliran kerja AI + Google Search secara berulang untuk mencari pilihan rawatan baharu, bukti klinikal, dan petikan yang disesuaikan dengan profil anda.",
       reportModal: {
         userQuestionLabel: "Soalan pengguna",
       },
@@ -4054,7 +4054,7 @@ export const ms: TranslationDictionaryOverride = {
         button: "Mulakan carian mendalam",
         buttonLoading: "Sedang memulakan carian mendalam...",
         helper:
-          "Kami akan menjalankan 3 pusingan carian mendalam menggunakan Gemini dengan Google Search Grounding: bermula luas, mendalami petunjuk berpotensi, kemudian mengesahkan dengan laporan kes dan ujian klinikal.",
+          "Kami akan menjalankan 3 pusingan carian mendalam menggunakan AI dengan Google Search Grounding: bermula luas, mendalami petunjuk berpotensi, kemudian mengesahkan dengan laporan kes dan ujian klinikal.",
         suggestionsLabel: "Need inspiration?",
         suggestions: [
           "What are the latest treatment options for my cancer type and stage?",
@@ -4064,9 +4064,9 @@ export const ms: TranslationDictionaryOverride = {
         ],
         placeholderTitle: "Kick off your first Deep Search",
         placeholderDescription:
-          "Tell us what to research and we will run a 3-round Gemini + Google Search workflow for you.",
+          "Tell us what to research and we will run a 3-round AI + Google Search workflow for you.",
         badges: {
-          geminiWithSearch: "Gemini 3.0 + Carian Google",
+          geminiWithSearch: "AI + Carian Google",
           rounds: "Pusingan: 3",
           references: "Rujukan: petikan dalam teks + sumber terpilih",
         },
@@ -4122,7 +4122,7 @@ export const ms: TranslationDictionaryOverride = {
         emptyDescription: "Pilih carian terdahulu untuk melihat hasil.",
         emptyHelper:
           "Mulakan carian mendalam baharu untuk menghasilkan laporan penyelidikan tersuai dengan petikan dalam teks.",
-        headerTitle: "Carian mendalam Gemini",
+        headerTitle: "Carian mendalam AI",
         status: {
           completed: "Selesai",
           failed: "Gagal",

@@ -5,7 +5,7 @@ const deepSearchVi = {
   breadcrumb: "Tìm kiếm chuyên sâu",
   pageTitle: "Nghiên cứu chuyên sâu",
   pageDescription:
-    "Kết hợp sức mạnh của Gemini và Google Search để khám phá các phương pháp điều trị mới, bằng chứng lâm sàng và tài liệu tham khảo được cá nhân hóa riêng cho hồ sơ y tế của bạn.",
+    "Kết hợp sức mạnh của AI và Google Search để khám phá các phương pháp điều trị mới, bằng chứng lâm sàng và tài liệu tham khảo được cá nhân hóa riêng cho hồ sơ y tế của bạn.",
   reportModal: {
     userQuestionLabel: "Câu hỏi của người dùng",
   },
@@ -29,9 +29,9 @@ const deepSearchVi = {
     ],
     placeholderTitle: "Kick off your first Deep Search",
     placeholderDescription:
-      "Tell us what to research and we will run a 3-round Gemini + Google Search workflow for you.",
+      "Tell us what to research and we will run a 3-round AI + Google Search workflow for you.",
     badges: {
-      geminiWithSearch: "Gemini 3.0 + Google Search",
+      geminiWithSearch: "AI + Google Search",
       rounds: "3 vòng nghiên cứu",
       references: "Tài liệu tham khảo: trích dẫn + nguồn tin cậy",
     },
@@ -86,7 +86,7 @@ const deepSearchVi = {
     emptyDescription: "Chọn một mục từ lịch sử tìm kiếm để xem chi tiết.",
     emptyHelper:
       "Bắt đầu tìm kiếm mới để nhận báo cáo nghiên cứu được thiết kế riêng cho bạn, kèm theo dẫn chứng đầy đủ.",
-    headerTitle: "Gemini Deep Search",
+    headerTitle: "AI Deep Search",
     status: {
       completed: "Hoàn tất",
       failed: "Thất bại",
@@ -1248,7 +1248,7 @@ export const vi: TranslationDictionaryOverride = {
         },
         manual_review: { label: "Xem xét thủ công" },
         pending_invite: { label: "Lời mời đang chờ" },
-        guideline_alert: { label: "Cảnh báo hướng dẫn" },
+        guideline_alert: { label: "Cảnh báo diễn giải hướng dẫn" },
         compliance_audit: { label: "Kiểm tra tuân thủ" },
       },
       attentionReasons: {
@@ -1258,7 +1258,7 @@ export const vi: TranslationDictionaryOverride = {
         new_document: "Tài liệu mới",
         manual_review: "Xem xét thủ công",
         pending_invite: "Lời mời đang chờ",
-        guideline_alert: "Cảnh báo hướng dẫn",
+        guideline_alert: "Cảnh báo diễn giải hướng dẫn",
         compliance_audit: "Kiểm tra tuân thủ",
       },
     },
@@ -1287,11 +1287,11 @@ export const vi: TranslationDictionaryOverride = {
         tasks: "Công việc",
         access: "Quyền truy cập",
         marketplace: "Marketplace",
-        guidelines: "Hướng dẫn",
-        trials: "Thử nghiệm",
+        guidelines: "Diễn giải hướng dẫn",
+        trials: "Thử nghiệm lâm sàng",
         biomarkers: "Chỉ số sinh học",
         timeline: "Dòng thời gian",
-        assistant: "Trợ lý",
+        assistant: "Trợ lý AI",
         "self-reports": "Tự báo cáo",
         "deep-search": "Tìm kiếm sâu",
         "second-opinion": "Ý kiến thứ hai",
@@ -1788,9 +1788,9 @@ export const vi: TranslationDictionaryOverride = {
   },
   dashboard: {
     molecularTumorBoard: {
-      breadcrumb: "Hội đồng u bướu phân tử",
-      pageTitle: "Hội đồng u bướu phân tử",
-      title: "Hội đồng u bướu phân tử",
+      breadcrumb: "Diễn giải bệnh lý phân tử",
+      pageTitle: "Diễn giải bệnh lý phân tử",
+      title: "Diễn giải bệnh lý phân tử",
       description:
         "Tạo báo cáo ung thư chính xác có cấu trúc bằng các báo cáo giải phẫu bệnh và gen của bạn, dựa trên bằng chứng hiện có và các thử nghiệm lâm sàng.",
       actions: {
@@ -1812,8 +1812,8 @@ export const vi: TranslationDictionaryOverride = {
       },
       history: {
         title: "Lịch sử",
-        description: "Mở lại các báo cáo hội đồng u bướu trước đây.",
-        empty: "Chưa có báo cáo hội đồng u bướu.",
+        description: "Mở lại các diễn giải bệnh lý phân tử trước đây.",
+        empty: "Chưa có diễn giải bệnh lý phân tử.",
         runLabel: "Lần chạy",
         reportReadyLabel: "Báo cáo sẵn sàng",
         runNumberTemplate: "Lần chạy #{id}",
@@ -1825,7 +1825,7 @@ export const vi: TranslationDictionaryOverride = {
         emptyDescription:
           "Chọn một lần chạy trong lịch sử hoặc bắt đầu phân tích mới để xem kết quả tại đây.",
         runCreated: "Tạo lúc",
-        deepResearchAgent: "Gemini Deep Research",
+        deepResearchAgent: "AI Deep Research",
         processingHint:
           "Deep Research đang chạy. Làm mới sau một lúc để nhận báo cáo.",
         queuedHint: "Đang xếp hàng. Làm mới sớm để xem tiến độ.",
@@ -1847,7 +1847,7 @@ export const vi: TranslationDictionaryOverride = {
         unknown_error: "Đã xảy ra lỗi không xác định.",
       },
       toasts: {
-        started: "Đã bắt đầu Hội đồng u bướu phân tử.",
+        started: "Đã bắt đầu diễn giải bệnh lý phân tử.",
         refreshed: "Đã làm mới trạng thái.",
         failed: "Đã xảy ra lỗi. Vui lòng thử lại.",
       },
@@ -1886,11 +1886,11 @@ export const vi: TranslationDictionaryOverride = {
         todos: "Danh sách việc cần làm",
         timeline: "Dòng thời gian",
         biomarkers: "Chỉ số sinh học",
-        guidelines: "Hướng dẫn",
+        guidelines: "Diễn giải hướng dẫn",
         deepSearch: "Tìm kiếm sâu",
-        molecularTumorBoard: "Hội đồng u bướu phân tử",
-        trials: "Thử nghiệm",
-        assistant: "Trợ lý",
+        molecularTumorBoard: "Diễn giải bệnh lý phân tử",
+        trials: "Thử nghiệm lâm sàng",
+        assistant: "Trợ lý AI",
         marketplace: "Đóng góp R&D",
       },
     },
@@ -2202,11 +2202,11 @@ export const vi: TranslationDictionaryOverride = {
           release: "Giải phóng",
         },
         serviceLabels: {
-          guideline_analysis: "Phân tích hướng dẫn",
-          guideline_recommendation: "Đề xuất hướng dẫn",
+          guideline_analysis: "Phân tích diễn giải hướng dẫn",
+          guideline_recommendation: "Đề xuất diễn giải hướng dẫn",
           second_opinion: "Ý kiến thứ hai",
           deep_search: "Tìm kiếm chuyên sâu",
-          trial_matcher: "Ghép cặp thử nghiệm",
+          trial_matcher: "Ghép cặp thử nghiệm lâm sàng",
           fallback: "{service}",
         },
       },
@@ -2284,7 +2284,7 @@ export const vi: TranslationDictionaryOverride = {
           "Văn bản có cấu trúc chưa có sẵn cho tài liệu này. Thử lại quá trình nhập liệu sau khi OCR hoàn tất.",
         reviewTab: "Xem lại",
         reviewInstructions:
-          "Chỉnh sửa bản tóm tắt Markdown bên dưới. Các thay đổi sẽ thay thế kết quả Gemini hiển thị ở tab Toàn văn.",
+          "Chỉnh sửa bản tóm tắt Markdown bên dưới. Các thay đổi sẽ thay thế kết quả AI hiển thị ở tab Toàn văn.",
         reviewPlaceholder:
           "Thêm Markdown đã tinh chỉnh để bệnh nhân và trợ lý có thể đọc.",
         tabs: {
@@ -2336,7 +2336,7 @@ export const vi: TranslationDictionaryOverride = {
           queued: "Trong hàng đợi",
           steps: {
             contentIngestion: "Nhập nội dung...",
-            geminiExtraction: "Trích xuất Gemini...",
+            geminiExtraction: "Trích xuất AI...",
             structuredExtraction: "Trích xuất có cấu trúc...",
             entityPersistence: "Lưu thực thể...",
             processing: "Đang xử lý...",
@@ -2347,7 +2347,7 @@ export const vi: TranslationDictionaryOverride = {
         notReviewedYet: "Chưa được xem lại.",
         reviewStatusNotReviewed: "Chưa xem",
         reviewedByCareTeam: "Được đội ngũ chăm sóc xem lại",
-        reprocessWithGemini: "Xử lý lại bằng Gemini",
+        reprocessWithGemini: "Xử lý lại bằng AI",
         reprocessing: "Đang xử lý lại…",
         extractionDetails: "Chi tiết trích xuất",
         extractionModelLabel: "Mô hình",
@@ -2356,8 +2356,8 @@ export const vi: TranslationDictionaryOverride = {
         extractionStrategyLabel: "Chiến lược",
         extractionReviewedLabel: "Trạng thái xem lại",
         manualReviewLabel: "Xem lại thủ công",
-        geminiPdfLabel: "Gemini PDF",
-        geminiImageLabel: "Hình ảnh Gemini",
+        geminiPdfLabel: "PDF AI",
+        geminiImageLabel: "Hình ảnh AI",
         downloadOriginal: "Tải xuống bản gốc",
         addNotePlaceholder: "Thêm ghi chú hoặc quan sát...",
         contextOptional: "Bối cảnh (tùy chọn)",
@@ -2398,7 +2398,7 @@ export const vi: TranslationDictionaryOverride = {
           queued: "Đang chờ trong hàng đợi",
           processing: "Đang xử lý...",
           contentIngestion: "Đang nhập nội dung...",
-          geminiExtraction: "Đang trích xuất Gemini...",
+          geminiExtraction: "Đang trích xuất AI...",
           structuredExtraction: "Đang trích xuất có cấu trúc...",
           entityPersistence: "Đang lưu trữ thực thể...",
         },

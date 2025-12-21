@@ -41,7 +41,7 @@ export const legalDocuments = {
           heading: "Use of Services",
           content: [
             "You agree to use Polaris solely for lawful purposes and in strict accordance with these terms. Do not upload or share health information about another person unless you have their explicit authorization. You are responsible for protecting the privacy of Protected Health Information (PHI) and respecting the rights of your care team members.",
-            "The platform uses advanced technologies, including Google Gemini AI, to process documents and surface insights. AI-generated content is provided strictly for informational purposes, may be incomplete or inaccurate, and must be reviewed and verified by you and your healthcare professionals.",
+            "The platform uses advanced technologies, including Google Gemini AI models provided by Google, to process documents and surface insights. AI-generated content is provided strictly for informational purposes, may be incomplete or inaccurate, and must be reviewed and verified by you and your healthcare professionals.",
             "You must not misuse the Service, including by attempting to access data you are not authorized to see, interfering with the platform, or reverse engineering or scraping the software, except as permitted by law.",
           ],
         },
@@ -121,7 +121,7 @@ export const legalDocuments = {
           content: [
             "We use your data to:",
             "• Provide Core Services: Storing documents, generating health timelines, and facilitating care team messaging.",
-            "• AI Processing: We utilize Google Gemini to extract structured data from your documents and provide clinical insights. Data sent to AI models is processed securely.",
+            "• AI Processing: We utilize Google Gemini AI models (provided by Google) to extract structured data from your documents and provide clinical insights. Data sent to these models is processed securely.",
             "• Improve Services: Aggregated and anonymized data helps us optimize platform performance and user experience.",
             "• Compliance: Fulfilling regulatory requirements, including HIPAA audit logging.",
           ],
@@ -215,7 +215,7 @@ export const legalDocuments = {
         {
           heading: "AI Limitations & Accuracy",
           content: [
-            "Our platform uses advanced Artificial Intelligence (Google Gemini) to process medical documents. While we strive for accuracy, AI models can make errors ('hallucinations') or misinterpret complex clinical data.",
+            "Our platform uses advanced Artificial Intelligence (AI) to process medical documents. While we strive for accuracy, AI models can make errors ('hallucinations') or misinterpret complex clinical data.",
             "You must verify all AI-generated insights, extracted biomarkers, and timeline events with your original medical records and consult your healthcare provider before making any decisions based on this data.",
           ],
         },
@@ -263,7 +263,7 @@ export const legalDocuments = {
           heading: "Uso de los Servicios",
           content: [
             "Se compromete a usar Polaris solo para fines legales y de acuerdo con estos términos. No suba ni comparta información de salud de otra persona salvo que cuente con su autorización explícita. Es responsable de proteger la privacidad de la Información de Salud Protegida (PHI) y de respetar los derechos de los miembros de su equipo de atención.",
-            "La plataforma utiliza tecnologías avanzadas, incluido Google Gemini AI, para procesar documentos y generar información. El contenido generado por IA se ofrece solo con fines informativos, puede ser incompleto o inexacto y debe ser revisado y verificado por usted y sus profesionales de la salud.",
+            "La plataforma utiliza tecnologías avanzadas, incluida la IA de Google Gemini (proporcionada por Google), para procesar documentos y generar información. El contenido generado por IA se ofrece solo con fines informativos, puede ser incompleto o inexacto y debe ser revisado y verificado por usted y sus profesionales de la salud.",
             "No debe hacer un uso indebido del Servicio, por ejemplo intentar acceder a datos para los que no está autorizado, interferir con la plataforma o realizar ingeniería inversa o extracción automatizada del software, salvo que la ley lo permita.",
           ],
         },
@@ -344,7 +344,7 @@ export const legalDocuments = {
           content: [
             "Usamos tus datos para:",
             "• Proveer servicios básicos: almacenar documentos, generar líneas de tiempo de salud y facilitar la mensajería del equipo de atención.",
-            "• Procesamiento con IA: utilizamos Google Gemini para extraer datos estructurados de tus documentos y ofrecer información clínica. Los datos enviados a los modelos de IA se procesan de forma segura.",
+            "• Procesamiento con IA: utilizamos los modelos de IA de Google Gemini (proporcionados por Google) para extraer datos estructurados de tus documentos y ofrecer información clínica. Los datos enviados a estos modelos se procesan de forma segura.",
             "• Mejorar servicios: los datos agregados y anonimizados nos ayudan a optimizar el rendimiento y la experiencia de la plataforma.",
             "• Cumplimiento: cumplir requisitos regulatorios, incluido el registro de auditoría HIPAA.",
           ],
@@ -438,7 +438,7 @@ export const legalDocuments = {
         {
           heading: "Limitaciones y precisión de la IA",
           content: [
-            "Nuestra plataforma utiliza Inteligencia Artificial avanzada (Google Gemini) para procesar documentos médicos. Aunque buscamos precisión, los modelos de IA pueden cometer errores («alucinaciones») o interpretar de forma incorrecta datos clínicos complejos.",
+            "Nuestra plataforma utiliza Inteligencia Artificial avanzada (IA) para procesar documentos médicos. Aunque buscamos precisión, los modelos de IA pueden cometer errores («alucinaciones») o interpretar de forma incorrecta datos clínicos complejos.",
             "Debes verificar todos los conocimientos generados por IA, los biomarcadores extraídos y los eventos de la línea de tiempo con tus registros médicos originales y consultar a tu profesional de la salud antes de tomar decisiones basadas en estos datos.",
           ],
         },
@@ -486,7 +486,7 @@ export const legalDocuments = {
           heading: "服务使用",
           content: [
             "您同意仅出于合法目的并依照本条款使用 Polaris。除非获得对方明确授权，否则不得上传或分享他人的健康信息。您有责任保护受保护健康信息 (PHI) 的隐私，并尊重护理团队成员的权利。",
-            "平台使用包括 Google Gemini AI 在内的先进技术来处理文档并提供洞察。AI 生成的内容仅供参考，可能不完整或存在错误，必须由您及您的医疗专业人员审阅和核实。",
+            "平台使用包括 Google Gemini 人工智能（由 Google 提供）在内的先进技术来处理文档并提供洞察。AI 生成的内容仅供参考，可能不完整或存在错误，必须由您及您的医疗专业人员审阅和核实。",
             "您不得滥用本服务，例如试图访问未获授权的数据、干扰平台运行，或对软件进行反向工程或自动化抓取（法律允许的除外）。",
           ],
         },
@@ -566,7 +566,7 @@ export const legalDocuments = {
           content: [
             "我们使用你的数据来：",
             "• 提供核心服务：存储文件、生成健康时间线并促进护理团队消息。",
-            "• AI 处理：我们使用 Google Gemini 从文档中提取结构化数据并提供临床洞察。发送到 AI 模型的数据会被安全处理。",
+            "• AI 处理：我们使用 Google Gemini 人工智能模型（由 Google 提供）从文档中提取结构化数据并提供临床洞察。发送到这些模型的数据会被安全处理。",
             "• 改进服务：汇总和匿名化数据帮助我们优化平台性能和用户体验。",
             "• 合规：履行包括 HIPAA 审计日志在内的监管要求。",
           ],
@@ -659,7 +659,7 @@ export const legalDocuments = {
         {
           heading: "AI 的限制与准确性",
           content: [
-            "我们的平台使用先进的人工智能（Google Gemini）处理医疗文档。尽管我们追求准确性，AI 模型可能会出现错误（“幻觉”）或误解复杂的临床数据。",
+            "我们的平台使用先进的人工智能（AI）处理医疗文档。尽管我们追求准确性，AI 模型可能会出现错误（“幻觉”）或误解复杂的临床数据。",
             "在根据这些数据做出任何决定前，你必须用原始病历核实所有 AI 生成的洞察、提取的生物标记和时间线事件，并咨询你的医疗服务提供者。",
           ],
         },
@@ -707,7 +707,7 @@ export const legalDocuments = {
           heading: "服務使用",
           content: [
             "您同意僅出於合法目的並依照本條款使用 Polaris。除非取得對方明確授權，不得上傳或分享他人的健康資訊。您有責任保護受保護健康資訊 (PHI) 的隱私，並尊重照護團隊成員的權利。",
-            "平台使用包括 Google Gemini AI 在內的先進技術來處理文件並提供洞察。AI 產生的內容僅供參考，可能不完整或有誤，必須由您及您的醫療專業人員審閱與核實。",
+            "平台使用包括 Google Gemini 人工智慧（由 Google 提供）在內的先進技術來處理文件並提供洞察。AI 產生的內容僅供參考，可能不完整或有誤，必須由您及您的醫療專業人員審閱與核實。",
             "您不得濫用本服務，例如嘗試存取未獲授權的資料、干擾平台運作，或對軟體進行逆向工程或自動化擷取（法律允許者除外）。",
           ],
         },
@@ -787,7 +787,7 @@ export const legalDocuments = {
           content: [
             "我們使用你的資料以：",
             "• 提供核心服務：儲存文件、建立健康時間軸並協助照護團隊通訊。",
-            "• AI 處理：我們使用 Google Gemini 從文件中擷取結構化資料並提供臨床洞察。傳送至 AI 模型的資料會被安全處理。",
+            "• AI 處理：我們使用 Google Gemini 人工智慧模型（由 Google 提供）從文件中擷取結構化資料並提供臨床洞察。傳送至這些模型的資料會被安全處理。",
             "• 改善服務：匯總與匿名化的資料能協助優化平台效能與使用體驗。",
             "• 合規：滿足包括 HIPAA 稽核記錄在內的法規要求。",
           ],
@@ -880,7 +880,7 @@ export const legalDocuments = {
         {
           heading: "AI 的限制與準確性",
           content: [
-            "平台使用先進的人工智慧（Google Gemini）處理醫療文件。儘管我們追求準確，AI 模型仍可能出現錯誤（「幻覺」）或誤判複雜臨床資料。",
+            "平台使用先進的人工智慧（AI）處理醫療文件。儘管我們追求準確，AI 模型仍可能出現錯誤（「幻覺」）或誤判複雜臨床資料。",
             "在根據這些資料採取任何行動前，你必須以原始病歷核實所有 AI 生成的洞察、生物標記與時間軸事件，並諮詢你的醫療專業人員。",
           ],
         },
@@ -928,7 +928,7 @@ export const legalDocuments = {
           heading: "Utilisation des services",
           content: [
             "Vous vous engagez à utiliser Polaris uniquement à des fins légales et conformément aux présentes conditions. N’importez ni ne partagez d’informations de santé concernant une autre personne sans son autorisation explicite. Il vous incombe de protéger la confidentialité des Informations de santé protégées (PHI) et de respecter les droits des membres de votre équipe de soins.",
-            "La plateforme utilise des technologies avancées, notamment Google Gemini AI, pour traiter les documents et générer des informations. Le contenu généré par l’IA est fourni uniquement à titre informatif, peut être incomplet ou inexact et doit être examiné et vérifié par vous et vos professionnels de santé.",
+            "La plateforme utilise des technologies avancées, notamment l’IA Google Gemini fournie par Google, pour traiter les documents et générer des informations. Le contenu généré par l’IA est fourni uniquement à titre informatif, peut être incomplet ou inexact et doit être examiné et vérifié par vous et vos professionnels de santé.",
             "Vous ne devez pas détourner l’utilisation du Service, notamment en tentant d’accéder à des données sans autorisation, en perturbant la plateforme ou en procédant à de l’ingénierie inverse ou au scraping automatisé du logiciel, sauf autorisation légale.",
           ],
         },
@@ -1008,7 +1008,7 @@ export const legalDocuments = {
           content: [
             "Nous utilisons vos données pour :",
             "• Fournir les services essentiels : stockage des documents, génération de chronologies de santé et facilitation de la messagerie d’équipe.",
-            "• Traitement par IA : nous utilisons Google Gemini pour extraire des données structurées de vos documents et fournir des informations cliniques. Les données transmises aux modèles d’IA sont traitées de manière sécurisée.",
+            "• Traitement par IA : nous utilisons l’IA Google Gemini (fournie par Google) pour extraire des données structurées de vos documents et fournir des informations cliniques. Les données transmises à ces modèles d’IA sont traitées de manière sécurisée.",
             "• Améliorer les services : les données agrégées et anonymisées nous aident à optimiser les performances et l’expérience utilisateur de la plateforme.",
             "• Conformité : satisfaire aux exigences réglementaires, y compris le journal d’audit HIPAA.",
           ],
@@ -1102,7 +1102,7 @@ export const legalDocuments = {
         {
           heading: "Limites et précision de l’IA",
           content: [
-            "Notre plateforme utilise une intelligence artificielle avancée (Google Gemini) pour traiter les documents médicaux. Malgré tous nos efforts, les modèles d’IA peuvent commettre des erreurs (« hallucinations ») ou mal interpréter des données cliniques complexes.",
+            "Notre plateforme utilise une intelligence artificielle avancée (IA) pour traiter les documents médicaux. Malgré tous nos efforts, les modèles d’IA peuvent commettre des erreurs (« hallucinations ») ou mal interpréter des données cliniques complexes.",
             "Vous devez vérifier toutes les informations générées par l’IA, les biomarqueurs extraits et les événements de la chronologie avec vos dossiers médicaux originaux et consulter votre professionnel de santé avant de prendre une décision.",
           ],
         },
@@ -1150,7 +1150,7 @@ export const legalDocuments = {
           heading: "Nutzung der Dienste",
           content: [
             "Sie verpflichten sich, Polaris nur zu rechtmäßigen Zwecken und im Einklang mit diesen Bedingungen zu nutzen. Laden Sie keine Gesundheitsinformationen über andere Personen hoch oder teilen Sie sie, sofern Sie keine ausdrückliche Genehmigung haben. Sie sind dafür verantwortlich, die Privatsphäre geschützter Gesundheitsinformationen (PHI) zu wahren und die Rechte Ihres Betreuungsteams zu respektieren.",
-            "Die Plattform nutzt fortschrittliche Technologien, einschließlich Google Gemini AI, um Dokumente zu verarbeiten und Erkenntnisse bereitzustellen. KI‑generierte Inhalte dienen ausschließlich Informationszwecken, können unvollständig oder ungenau sein und müssen von Ihnen und Ihren medizinischen Fachkräften geprüft und verifiziert werden.",
+            "Die Plattform nutzt fortschrittliche Technologien, einschließlich der Google-Gemini-KI (bereitgestellt von Google), um Dokumente zu verarbeiten und Erkenntnisse bereitzustellen. KI‑generierte Inhalte dienen ausschließlich Informationszwecken, können unvollständig oder ungenau sein und müssen von Ihnen und Ihren medizinischen Fachkräften geprüft und verifiziert werden.",
             "Sie dürfen den Service nicht missbrauchen, insbesondere nicht durch den Versuch, auf nicht autorisierte Daten zuzugreifen, die Plattform zu stören oder die Software zu reverse‑engineeren oder automatisiert auszulesen, außer soweit gesetzlich erlaubt.",
           ],
         },
@@ -1230,7 +1230,7 @@ export const legalDocuments = {
           content: [
             "Wir verwenden deine Daten, um:",
             "• Kerndienste bereitzustellen: Dokumente zu speichern, Gesundheitstimeline zu erstellen und die Kommunikation des Betreuungsteams zu unterstützen.",
-            "• KI-Verarbeitung durchzuführen: Wir nutzen Google Gemini, um strukturierte Daten aus deinen Dokumenten zu extrahieren und klinische Erkenntnisse zu liefern. An die KI gesendete Daten werden sicher verarbeitet.",
+            "• KI-Verarbeitung durchzuführen: Wir nutzen die Google-Gemini-KI (bereitgestellt von Google), um strukturierte Daten aus deinen Dokumenten zu extrahieren und klinische Erkenntnisse zu liefern. An diese Modelle gesendete Daten werden sicher verarbeitet.",
             "• Dienste zu verbessern: Aggregierte und anonymisierte Daten helfen uns, die Leistung der Plattform und das Nutzererlebnis zu optimieren.",
             "• Vorschriften einzuhalten: die Erfüllung regulatorischer Anforderungen, einschließlich HIPAA-Audit-Logs.",
           ],
@@ -1324,7 +1324,7 @@ export const legalDocuments = {
         {
           heading: "Grenzen und Genauigkeit der KI",
           content: [
-            "Unsere Plattform verwendet fortschrittliche künstliche Intelligenz (Google Gemini), um medizinische Dokumente zu verarbeiten. Trotz größter Sorgfalt können KI-Modelle Fehler („Halluzinationen“) machen oder komplexe klinische Daten falsch interpretieren.",
+            "Unsere Plattform verwendet fortschrittliche künstliche Intelligenz (KI), um medizinische Dokumente zu verarbeiten. Trotz größter Sorgfalt können KI-Modelle Fehler („Halluzinationen“) machen oder komplexe klinische Daten falsch interpretieren.",
             "Du musst alle KI-Erkenntnisse, extrahierten Biomarker und Timeline-Ereignisse anhand deiner Originalunterlagen überprüfen und vor Entscheidungen unbedingt deine medizinische Fachperson konsultieren.",
           ],
         },
@@ -1372,7 +1372,7 @@ export const legalDocuments = {
           heading: "サービスの利用",
           content: [
             "あなたは、合法的な目的のために、かつ本規約に従ってのみ Polaris を利用することに同意します。他者の明示的な許可がない限り、第三者の健康情報をアップロードまたは共有しないでください。PHI（保護対象健康情報）のプライバシーを守り、ケアチームの権利を尊重する責任はあなたにあります。",
-            "本プラットフォームは、Google Gemini AI を含む高度な技術を用いて文書を処理し、洞察を提供します。AI が生成する内容は参考情報であり、不完全または不正確である可能性があります。必ずあなた自身および医療専門家が確認・検証してください。",
+            "本プラットフォームは、Google 提供の AI モデルである Google Gemini を含む高度な技術を用いて文書を処理し、洞察を提供します。AI が生成する内容は参考情報であり、不完全または不正確である可能性があります。必ずあなた自身および医療専門家が確認・検証してください。",
             "未承認のデータへのアクセスを試みる、プラットフォームを妨害する、ソフトウェアをリバースエンジニアリングまたは自動取得するなど、サービスを不正に利用してはなりません（法令で認められる場合を除きます）。",
           ],
         },
@@ -1452,7 +1452,7 @@ export const legalDocuments = {
           content: [
             "当社は以下の目的でデータを使用します：",
             "• コアサービスの提供：文書の保存、健康タイムラインの生成、ケアチームのメッセージング支援。",
-            "• AI 処理：Google Gemini を使ってドキュメントから構造化データを抽出し、臨床的な洞察を提供します。AI へ送信されるデータは安全に処理されます。",
+            "• AI 処理：Google Gemini の AI モデル（Google 提供）を使ってドキュメントから構造化データを抽出し、臨床的な洞察を提供します。これらのモデルへ送信されるデータは安全に処理されます。",
             "• サービス改善：集計・匿名化されたデータをもとに、プラットフォームのパフォーマンスやユーザー体験を最適化します。",
             "• コンプライアンス：HIPAA 監査ログを含む法規制要件を満たします。",
           ],
@@ -1546,7 +1546,7 @@ export const legalDocuments = {
         {
           heading: "AI の限界と精度",
           content: [
-            "本プラットフォームは高度な人工知能（Google Gemini）を使用して医療文書を処理していますが、AI モデルは誤り（「ハルシネーション」）を犯したり、複雑な臨床データを誤解したりする可能性があります。",
+            "本プラットフォームは高度な人工知能（AI）を使用して医療文書を処理していますが、AI モデルは誤り（「ハルシネーション」）を犯したり、複雑な臨床データを誤解したりする可能性があります。",
             "AI が生成したインサイト、抽出されたバイオマーカー、タイムラインのイベントは、必ず原本の医療記録と照合し、意思決定の前に医療専門家へ相談してください。",
           ],
         },
@@ -1594,7 +1594,7 @@ export const legalDocuments = {
           heading: "서비스 이용",
           content: [
             "귀하는 합법적인 목적을 위해서만, 그리고 본 약관에 따라 Polaris를 사용하기로 동의합니다. 다른 사람의 명시적 허가 없이 그 사람의 건강 정보를 업로드하거나 공유하지 마십시오. 귀하는 보호 건강 정보(PHI)의 프라이버시를 보호하고 진료 팀 구성원의 권리를 존중할 책임이 있습니다.",
-            "플랫폼은 Google Gemini AI를 포함한 고급 기술을 사용하여 문서를 처리하고 인사이트를 제공합니다. AI가 생성한 콘텐츠는 참고용이며 불완전하거나 부정확할 수 있으므로 귀하와 의료 전문가가 검토하고 확인해야 합니다.",
+            "플랫폼은 Google이 제공하는 Google Gemini AI 등을 포함한 고급 기술을 사용하여 문서를 처리하고 인사이트를 제공합니다. AI가 생성한 콘텐츠는 참고용이며 불완전하거나 부정확할 수 있으므로 귀하와 의료 전문가가 검토하고 확인해야 합니다.",
             "허가되지 않은 데이터에 접근하려 하거나, 플랫폼을 방해하거나, 소프트웨어를 역공학 또는 자동으로 수집하는 등 서비스를 오용해서는 안 됩니다(법이 허용하는 경우 제외).",
           ],
         },
@@ -1674,7 +1674,7 @@ export const legalDocuments = {
           content: [
             "데이터는 다음과 같은 목적에 사용됩니다:",
             "• 핵심 서비스 제공: 문서 보관, 건강 타임라인 생성, 케어 팀 메시징 지원.",
-            "• AI 처리: Google Gemini를 사용해 문서를 구조화된 데이터로 추출하고 임상 통찰을 제공합니다. 모델에 전달된 데이터는 안전하게 처리됩니다.",
+            "• AI 처리: Google이 제공하는 Google Gemini AI 모델을 사용해 문서를 구조화된 데이터로 추출하고 임상 통찰을 제공합니다. 이러한 모델에 전달된 데이터는 안전하게 처리됩니다.",
             "• 서비스 개선: 집계·익명화된 데이터를 통해 플랫폼 성능과 사용자 경험을 최적화합니다.",
             "• 규정 준수: HIPAA 감사를 포함한 법적 요구 사항을 충족합니다.",
           ],
@@ -1768,7 +1768,7 @@ export const legalDocuments = {
         {
           heading: "AI 의 한계와 정확성",
           content: [
-            "본 플랫폼은 구글 Gemini와 같은 첨단 AI 로 의료 문서를 처리합니다. 하지만 AI 모델은 오류(“환각”)를 범하거나 복잡한 임상 데이터를 잘못 해석할 수 있습니다.",
+            "본 플랫폼은 구글 AI와 같은 첨단 AI 로 의료 문서를 처리합니다. 하지만 AI 모델은 오류(“환각”)를 범하거나 복잡한 임상 데이터를 잘못 해석할 수 있습니다.",
             "모든 AI 인사이트, 추출된 바이오마커, 타임라인 이벤트는 반드시 원본 기록과 대조하고, 의사와 상담한 후에 의사결정을 내려야 합니다.",
           ],
         },
@@ -1816,7 +1816,7 @@ export const legalDocuments = {
           heading: "Penggunaan Layanan",
           content: [
             "Anda setuju untuk menggunakan Polaris hanya untuk tujuan yang sah dan sesuai dengan ketentuan ini. Jangan unggah atau bagikan informasi kesehatan orang lain tanpa izin eksplisit dari orang tersebut. Anda bertanggung jawab melindungi privasi Protected Health Information (PHI) dan menghormati hak anggota tim perawatan Anda.",
-            "Platform ini menggunakan teknologi canggih, termasuk Google Gemini AI, untuk memproses dokumen dan memberikan wawasan. Konten yang dihasilkan AI hanya untuk tujuan informasi, dapat tidak lengkap atau tidak akurat, dan harus ditinjau serta diverifikasi oleh Anda dan tenaga kesehatan Anda.",
+            "Platform ini menggunakan teknologi canggih, termasuk model AI Google Gemini yang disediakan oleh Google, untuk memproses dokumen dan memberikan wawasan. Konten yang dihasilkan AI hanya untuk tujuan informasi, dapat tidak lengkap atau tidak akurat, dan harus ditinjau serta diverifikasi oleh Anda dan tenaga kesehatan Anda.",
             "Anda tidak boleh menyalahgunakan Layanan, termasuk dengan mencoba mengakses data yang tidak Anda izinkan, mengganggu platform, atau melakukan rekayasa balik atau pengambilan otomatis terhadap perangkat lunak, kecuali diizinkan oleh hukum.",
           ],
         },
@@ -1896,7 +1896,7 @@ export const legalDocuments = {
           content: [
             "Kami menggunakan data Anda untuk:",
             "• Menyediakan layanan inti: menyimpan dokumen, membuat linimasa kesehatan, dan memfasilitasi pesan tim perawatan.",
-            "• Pemrosesan AI: kami menggunakan Google Gemini untuk mengekstrak data terstruktur dari dokumen dan memberikan wawasan klinis. Data yang dikirim ke model AI diproses dengan aman.",
+            "• Pemrosesan AI: kami menggunakan model AI Google Gemini (disediakan oleh Google) untuk mengekstrak data terstruktur dari dokumen dan memberikan wawasan klinis. Data yang dikirim ke model ini diproses dengan aman.",
             "• Meningkatkan layanan: data yang diagregasi dan dianonimkan membantu kami mengoptimalkan kinerja platform dan pengalaman pengguna.",
             "• Kepatuhan: memenuhi persyaratan regulasi, termasuk pencatatan audit HIPAA.",
           ],
@@ -1990,7 +1990,7 @@ export const legalDocuments = {
         {
           heading: "Keterbatasan & Akurasi AI",
           content: [
-            'Platform kami menggunakan Kecerdasan Buatan tingkat lanjut (Google Gemini) untuk memproses dokumen medis. Meski kami berupaya akurat, model AI bisa saja salah ("halusinasi") atau salah menafsirkan data klinis yang kompleks.',
+            'Platform kami menggunakan Kecerdasan Buatan tingkat lanjut (AI) untuk memproses dokumen medis. Meski kami berupaya akurat, model AI bisa saja salah ("halusinasi") atau salah menafsirkan data klinis yang kompleks.',
             "Anda harus memverifikasi semua wawasan AI, biomarker yang diekstrak, dan peristiwa linimasa dengan rekam medis asli serta berkonsultasi dengan penyedia layanan kesehatan sebelum membuat keputusan apa pun.",
           ],
         },
@@ -2038,7 +2038,7 @@ export const legalDocuments = {
           heading: "Penggunaan Perkhidmatan",
           content: [
             "Anda bersetuju untuk menggunakan Polaris hanya untuk tujuan yang sah dan menurut terma ini. Jangan muat naik atau kongsi maklumat kesihatan orang lain tanpa kebenaran jelas daripada mereka. Anda bertanggungjawab melindungi privasi Protected Health Information (PHI) dan menghormati hak ahli pasukan penjagaan anda.",
-            "Platform ini menggunakan teknologi canggih, termasuk Google Gemini AI, untuk memproses dokumen dan memberikan cerapan. Kandungan yang dijana AI adalah untuk tujuan maklumat sahaja, mungkin tidak lengkap atau tidak tepat, dan mesti disemak serta disahkan oleh anda dan profesional kesihatan anda.",
+            "Platform ini menggunakan teknologi canggih, termasuk model AI Google Gemini yang disediakan oleh Google, untuk memproses dokumen dan memberikan cerapan. Kandungan yang dijana AI adalah untuk tujuan maklumat sahaja, mungkin tidak lengkap atau tidak tepat, dan mesti disemak serta disahkan oleh anda dan profesional kesihatan anda.",
             "Anda tidak boleh menyalahgunakan Perkhidmatan, termasuk cuba mengakses data tanpa kebenaran, mengganggu platform, atau melakukan kejuruteraan songsang atau pengambilan automatik perisian, kecuali dibenarkan oleh undang-undang.",
           ],
         },
@@ -2118,7 +2118,7 @@ export const legalDocuments = {
           content: [
             "Kami menggunakan data anda untuk:",
             "• Menyediakan perkhidmatan teras: menyimpan dokumen, menghasilkan garis masa kesihatan dan memudahkan pemesejan pasukan penjagaan.",
-            "• Pemprosesan AI: kami menggunakan Google Gemini untuk mengekstrak data berstruktur daripada dokumen dan menawarkan pandangan klinikal. Data yang dihantar ke model AI diproses secara selamat.",
+            "• Pemprosesan AI: kami menggunakan model AI Google Gemini (disediakan oleh Google) untuk mengekstrak data berstruktur daripada dokumen dan menawarkan pandangan klinikal. Data yang dihantar kepada model ini diproses secara selamat.",
             "• Menambah baik perkhidmatan: data yang diagregat dan dianonimkan membantu mengoptimumkan prestasi platform serta pengalaman pengguna.",
             "• Pematuhan: memenuhi keperluan peraturan, termasuk log audit HIPAA.",
           ],
@@ -2212,7 +2212,7 @@ export const legalDocuments = {
         {
           heading: "Had & Ketepatan AI",
           content: [
-            "Platform kami menggunakan Kecerdasan Buatan lanjutan (Google Gemini) untuk memproses dokumen perubatan. Walaupun kami berusaha memastikan ketepatan, model AI boleh melakukan kesilapan (“halusinasi”) atau tersalah tafsir data klinikal yang kompleks.",
+            "Platform kami menggunakan Kecerdasan Buatan lanjutan (AI) untuk memproses dokumen perubatan. Walaupun kami berusaha memastikan ketepatan, model AI boleh melakukan kesilapan (“halusinasi”) atau tersalah tafsir data klinikal yang kompleks.",
             "Anda perlu mengesahkan semua pandangan AI, biomarker yang diekstrak dan peristiwa garis masa dengan rekod perubatan asal, serta berunding dengan penyedia kesihatan sebelum membuat sebarang keputusan.",
           ],
         },
@@ -2260,7 +2260,7 @@ export const legalDocuments = {
           heading: "การใช้งานบริการ",
           content: [
             "คุณตกลงที่จะใช้ Polaris เพื่อวัตถุประสงค์ที่ถูกกฎหมายและตามข้อกำหนดนี้เท่านั้น ห้ามอัปโหลดหรือแชร์ข้อมูลสุขภาพของบุคคลอื่นหากไม่ได้รับอนุญาตอย่างชัดเจนจากบุคคลนั้น คุณมีหน้าที่ปกป้องความเป็นส่วนตัวของข้อมูลสุขภาพที่ได้รับการคุ้มครอง (PHI) และเคารพสิทธิของสมาชิกทีมดูแลของคุณ",
-            "แพลตฟอร์มใช้เทคโนโลยีขั้นสูง รวมถึง Google Gemini AI เพื่อประมวลผลเอกสารและให้ข้อมูลเชิงลึก เนื้อหาที่สร้างโดย AI มีไว้เพื่อให้ข้อมูลเท่านั้น อาจไม่ครบถ้วนหรือไม่ถูกต้อง และต้องได้รับการตรวจสอบและยืนยันโดยคุณและบุคลากรทางการแพทย์ของคุณ",
+            "แพลตฟอร์มใช้เทคโนโลยีขั้นสูง รวมถึงโมเดล AI Google Gemini จาก Google เพื่อประมวลผลเอกสารและให้ข้อมูลเชิงลึก เนื้อหาที่สร้างโดย AI มีไว้เพื่อให้ข้อมูลเท่านั้น อาจไม่ครบถ้วนหรือไม่ถูกต้อง และต้องได้รับการตรวจสอบและยืนยันโดยคุณและบุคลากรทางการแพทย์ของคุณ",
             "ห้ามใช้บริการในทางที่ผิด เช่น พยายามเข้าถึงข้อมูลที่ไม่ได้รับอนุญาต รบกวนการทำงานของแพลตฟอร์ม หรือทำวิศวกรรมย้อนกลับ/ดึงข้อมูลอัตโนมัติจากซอฟต์แวร์ เว้นแต่กฎหมายจะอนุญาต",
           ],
         },
@@ -2340,7 +2340,7 @@ export const legalDocuments = {
           content: [
             "เรานำข้อมูลของคุณไปใช้เพื่อ:",
             "• ให้บริการหลัก: จัดเก็บเอกสาร สร้างเส้นเวลาสุขภาพ และสนับสนุนการสื่อสารของทีมดูแล",
-            "• ประมวลผลด้วย AI: ใช้ Google Gemini เพื่อดึงข้อมูลเชิงโครงสร้างจากเอกสารและให้ข้อมูลทางคลินิก ข้อมูลที่ส่งไปยังโมเดล AI จะถูกประมวลผลอย่างปลอดภัย",
+            "• ประมวลผลด้วย AI: ใช้โมเดล AI Google Gemini (ให้บริการโดย Google) เพื่อดึงข้อมูลเชิงโครงสร้างจากเอกสารและให้ข้อมูลทางคลินิก ข้อมูลที่ส่งไปยังโมเดลเหล่านี้จะถูกประมวลผลอย่างปลอดภัย",
             "• ปรับปรุงบริการ: ข้อมูลที่ถูกรวมและระบุตัวตนไม่ได้ช่วยให้เราปรับปรุงประสิทธิภาพและประสบการณ์ใช้งานแพลตฟอร์ม",
             "• การปฏิบัติตามกฎระเบียบ: รักษาบันทึกตรวจสอบตามข้อกำหนด HIPAA และข้อบังคับอื่น",
           ],
@@ -2434,7 +2434,7 @@ export const legalDocuments = {
         {
           heading: "ข้อจำกัดและความแม่นยำของ AI",
           content: [
-            "แพลตฟอร์มของเราใช้ปัญญาประดิษฐ์ขั้นสูง (Google Gemini) เพื่อประมวลผลเอกสารทางการแพทย์ แม้เราจะพยายามรักษาความถูกต้อง แต่โมเดล AI อาจเกิดข้อผิดพลาด (“ภาพหลอน”) หรือแปลความข้อมูลที่ซับซ้อนได้ไม่ถูกต้อง",
+            "แพลตฟอร์มของเราใช้ปัญญาประดิษฐ์ขั้นสูง (AI) เพื่อประมวลผลเอกสารทางการแพทย์ แม้เราจะพยายามรักษาความถูกต้อง แต่โมเดล AI อาจเกิดข้อผิดพลาด (“ภาพหลอน”) หรือแปลความข้อมูลที่ซับซ้อนได้ไม่ถูกต้อง",
             "คุณต้องตรวจสอบข้อมูลเชิงลึกที่ได้จาก AI ไบโอมาร์กเกอร์ที่ถูกดึง และเหตุการณ์บนไทม์ไลน์กับเวชระเบียนต้นฉบับ และปรึกษาผู้ให้บริการด้านสุขภาพก่อนตัดสินใจใด ๆ",
           ],
         },
@@ -2482,7 +2482,7 @@ export const legalDocuments = {
           heading: "Sử dụng dịch vụ",
           content: [
             "Bạn đồng ý sử dụng Polaris chỉ cho các mục đích hợp pháp và theo các điều khoản này. Không tải lên hoặc chia sẻ thông tin sức khỏe của người khác nếu không có sự cho phép rõ ràng của họ. Bạn có trách nhiệm bảo vệ quyền riêng tư của Thông tin Sức khỏe Được Bảo vệ (PHI) và tôn trọng quyền của các thành viên trong nhóm chăm sóc của bạn.",
-            "Nền tảng sử dụng các công nghệ tiên tiến, bao gồm Google Gemini AI, để xử lý tài liệu và cung cấp thông tin chuyên sâu. Nội dung do AI tạo ra chỉ nhằm mục đích thông tin, có thể không đầy đủ hoặc không chính xác và phải được bạn và các chuyên gia y tế của bạn xem xét, xác minh.",
+            "Nền tảng sử dụng các công nghệ tiên tiến, bao gồm các mô hình AI Google Gemini do Google cung cấp, để xử lý tài liệu và cung cấp thông tin chuyên sâu. Nội dung do AI tạo ra chỉ nhằm mục đích thông tin, có thể không đầy đủ hoặc không chính xác và phải được bạn và các chuyên gia y tế của bạn xem xét, xác minh.",
             "Bạn không được lạm dụng Dịch vụ, bao gồm cố gắng truy cập dữ liệu không được phép, can thiệp vào nền tảng hoặc đảo ngược kỹ thuật/thu thập tự động phần mềm, trừ khi pháp luật cho phép.",
           ],
         },
@@ -2562,7 +2562,7 @@ export const legalDocuments = {
           content: [
             "Chúng tôi sử dụng dữ liệu của bạn để:",
             "• Cung cấp dịch vụ cốt lõi: lưu trữ tài liệu, xây dựng dòng thời gian sức khỏe và hỗ trợ nhắn tin giữa đội chăm sóc.",
-            "• Xử lý bằng AI: sử dụng Google Gemini để trích xuất dữ liệu có cấu trúc từ tài liệu và cung cấp thông tin lâm sàng. Dữ liệu gửi đến mô hình AI được xử lý an toàn.",
+            "• Xử lý bằng AI: sử dụng các mô hình AI Google Gemini (do Google cung cấp) để trích xuất dữ liệu có cấu trúc từ tài liệu và cung cấp thông tin lâm sàng. Dữ liệu gửi đến các mô hình này được xử lý an toàn.",
             "• Cải thiện dịch vụ: dữ liệu tổng hợp và ẩn danh giúp tối ưu hóa hiệu năng nền tảng và trải nghiệm người dùng.",
             "• Tuân thủ quy định: đáp ứng yêu cầu pháp lý, bao gồm nhật ký kiểm tra HIPAA.",
           ],
@@ -2656,7 +2656,7 @@ export const legalDocuments = {
         {
           heading: "Hạn chế và độ chính xác của AI",
           content: [
-            "Nền tảng sử dụng Trí tuệ Nhân tạo tiên tiến (Google Gemini) để xử lý tài liệu y tế. Dù chúng tôi nỗ lực đảm bảo độ chính xác, mô hình AI có thể mắc lỗi (“ảo giác”) hoặc diễn giải sai dữ liệu lâm sàng phức tạp.",
+            "Nền tảng sử dụng Trí tuệ Nhân tạo tiên tiến (AI) để xử lý tài liệu y tế. Dù chúng tôi nỗ lực đảm bảo độ chính xác, mô hình AI có thể mắc lỗi (“ảo giác”) hoặc diễn giải sai dữ liệu lâm sàng phức tạp.",
             "Bạn phải xác minh mọi thông tin do AI tạo ra, các chỉ số sinh học và sự kiện dòng thời gian với hồ sơ y tế gốc, đồng thời tham khảo ý kiến bác sĩ trước khi đưa ra quyết định.",
           ],
         },
@@ -2704,7 +2704,7 @@ export const legalDocuments = {
           heading: "استخدام الخدمات",
           content: [
             "توافق على استخدام بولاريس للأغراض القانونية فقط ووفقًا لهذه الشروط. لا تقم بتحميل أو مشاركة معلومات صحية عن شخص آخر ما لم تحصل على إذنه الصريح. أنت مسؤول عن حماية خصوصية المعلومات الصحية المحمية (PHI) واحترام حقوق أعضاء فريق الرعاية.",
-            "تستخدم المنصة تقنيات متقدمة، بما في ذلك Google Gemini AI، لمعالجة المستندات وتقديم رؤى. المحتوى الذي ينشئه الذكاء الاصطناعي مخصص لأغراض معلوماتية فقط، وقد يكون غير كامل أو غير دقيق، ويجب مراجعته والتحقق منه من قبلك وبواسطة مقدمي الرعاية الصحية.",
+            "تستخدم المنصة تقنيات متقدمة، بما في ذلك نماذج الذكاء الاصطناعي Google Gemini المقدمة من Google، لمعالجة المستندات وتقديم رؤى. المحتوى الذي ينشئه الذكاء الاصطناعي مخصص لأغراض معلوماتية فقط، وقد يكون غير كامل أو غير دقيق، ويجب مراجعته والتحقق منه من قبلك وبواسطة مقدمي الرعاية الصحية.",
             "يُحظر إساءة استخدام الخدمة، بما في ذلك محاولة الوصول إلى بيانات غير مصرح لك بها، أو تعطيل المنصة، أو إجراء هندسة عكسية أو جمع آلي للبرمجيات، إلا إذا سمح القانون بذلك.",
           ],
         },
@@ -2784,7 +2784,7 @@ export const legalDocuments = {
           content: [
             "نستخدم بياناتك من أجل:",
             "• تقديم الخدمات الأساسية: تخزين المستندات وإنشاء المخططات الزمنية للصحة وتسهيل مراسلات فريق الرعاية.",
-            "• المعالجة بالذكاء الاصطناعي: نستخدم Google Gemini لاستخراج بيانات منظمة من مستنداتك وتوفير رؤى سريرية، وتُعالج البيانات المرسلة إلى النماذج بأمان.",
+            "• المعالجة بالذكاء الاصطناعي: نستخدم نماذج الذكاء الاصطناعي Google Gemini (المقدمة من Google) لاستخراج بيانات منظمة من مستنداتك وتوفير رؤى سريرية، وتُعالج البيانات المرسلة إلى هذه النماذج بأمان.",
             "• تحسين الخدمات: تساعد البيانات المجمعة والمجهولة الهوية في تحسين أداء المنصة وتجربة المستخدم.",
             "• الالتزام بالمتطلبات التنظيمية: بما في ذلك سجلات التدقيق المطلوبة من HIPAA.",
           ],
@@ -2878,7 +2878,7 @@ export const legalDocuments = {
         {
           heading: "حدود ودقة الذكاء الاصطناعي",
           content: [
-            "تستخدم منصتنا ذكاءً اصطناعياً متقدماً (Google Gemini) لمعالجة المستندات الطبية، ومع ذلك قد تُخطئ النماذج أو تسئ تفسير بيانات سريرية معقدة.",
+            "تستخدم منصتنا ذكاءً اصطناعياً متقدماً (AI) لمعالجة المستندات الطبية، ومع ذلك قد تُخطئ النماذج أو تسئ تفسير بيانات سريرية معقدة.",
             "يجب عليك التحقق من كل الرؤى التي ينتجها الذكاء الاصطناعي والمؤشرات الحيوية المستخرجة وأحداث الخط الزمني بالرجوع إلى سجلاتك الأصلية، واستشارة مقدم الرعاية الصحية قبل اتخاذ أي قرارات.",
           ],
         },

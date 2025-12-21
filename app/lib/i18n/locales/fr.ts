@@ -1156,7 +1156,7 @@ export const fr: TranslationDictionaryOverride = {
         },
         manual_review: { label: "Revue manuelle" },
         pending_invite: { label: "Invitation en attente" },
-        guideline_alert: { label: "Alerte recommandations" },
+        guideline_alert: { label: "Alerte interprétation des recommandations" },
         compliance_audit: { label: "Audit de conformité" },
       },
       attentionReasons: {
@@ -1166,7 +1166,7 @@ export const fr: TranslationDictionaryOverride = {
         new_document: "Nouveau document",
         manual_review: "Revue manuelle",
         pending_invite: "Invitation en attente",
-        guideline_alert: "Alerte recommandations",
+        guideline_alert: "Alerte interprétation des recommandations",
         compliance_audit: "Audit de conformité",
       },
     },
@@ -1195,11 +1195,11 @@ export const fr: TranslationDictionaryOverride = {
         tasks: "Tâches",
         access: "Accès",
         marketplace: "Marketplace",
-        guidelines: "Recommandations",
-        trials: "Essais",
+        guidelines: "Interprétations des recommandations",
+        trials: "Essais cliniques",
         biomarkers: "Biomarqueurs",
         timeline: "Chronologie",
-        assistant: "Assistant",
+        assistant: "Assistant IA",
         "self-reports": "Auto-déclarations",
         "deep-search": "Recherche avancée",
         "second-opinion": "Second avis",
@@ -1793,9 +1793,9 @@ export const fr: TranslationDictionaryOverride = {
   },
   dashboard: {
     molecularTumorBoard: {
-      breadcrumb: "Tumor Board moléculaire",
-      pageTitle: "Tumor Board moléculaire",
-      title: "Tumor Board moléculaire",
+      breadcrumb: "Interprétations de pathologie moléculaire",
+      pageTitle: "Interprétations de pathologie moléculaire",
+      title: "Interprétations de pathologie moléculaire",
       description:
         "Générez un rapport d’oncologie de précision structuré à partir de vos comptes rendus de pathologie et de génomique, appuyé sur les preuves actuelles et les essais cliniques.",
       actions: {
@@ -1832,7 +1832,7 @@ export const fr: TranslationDictionaryOverride = {
         emptyDescription:
           "Sélectionnez une exécution dans l’historique ou lancez une nouvelle analyse pour voir les résultats ici.",
         runCreated: "Créé",
-        deepResearchAgent: "Gemini Deep Research",
+        deepResearchAgent: "Recherche approfondie IA",
         processingHint:
           "Deep Research est en cours. Actualisez dans un instant pour récupérer le rapport.",
         queuedHint:
@@ -1856,7 +1856,7 @@ export const fr: TranslationDictionaryOverride = {
         unknown_error: "Une erreur inconnue est survenue.",
       },
       toasts: {
-        started: "Tumor Board moléculaire lancé.",
+        started: "Interprétation de pathologie moléculaire lancée.",
         refreshed: "Statut actualisé.",
         failed: "Une erreur est survenue. Veuillez réessayer.",
       },
@@ -2000,11 +2000,11 @@ export const fr: TranslationDictionaryOverride = {
           release: "Libéré",
         },
         serviceLabels: {
-          guideline_analysis: "Analyse des recommandations",
-          guideline_recommendation: "Recommandation",
+          guideline_analysis: "Analyse d'interprétation des recommandations",
+          guideline_recommendation: "Recommandation d'interprétation",
           second_opinion: "Second avis",
           deep_search: "Recherche avancée",
-          trial_matcher: "Essais cliniques",
+          trial_matcher: "Correspondance d'essais cliniques",
           fallback: "{service}",
         },
       },
@@ -2013,8 +2013,8 @@ export const fr: TranslationDictionaryOverride = {
     greetingFallback: "Bonjour !",
     header: {
       assistant: {
-        ready: "Assistant prêt",
-        inactive: "Assistant inactif",
+        ready: "Assistant IA prêt",
+        inactive: "Assistant IA inactif",
         lastSessionTemplate: "Dernière session {timestamp}",
         promptsTemplate: "Prompts {count}",
         promptsThisWeekLabel: "Prompts cette semaine",
@@ -2038,11 +2038,11 @@ export const fr: TranslationDictionaryOverride = {
         todos: "Tâches",
         timeline: "Chronologie",
         biomarkers: "Biomarqueurs",
-        guidelines: "Recommandations",
+        guidelines: "Interprétations des recommandations",
         deepSearch: "Recherche avancée",
-        molecularTumorBoard: "Tumor Board moléculaire",
+        molecularTumorBoard: "Interprétations de pathologie moléculaire",
         trials: "Essais cliniques",
-        assistant: "Assistant",
+        assistant: "Assistant IA",
         marketplace: "Contribution Recherche",
       },
     },
@@ -2343,7 +2343,7 @@ export const fr: TranslationDictionaryOverride = {
           queued: "En file",
           steps: {
             contentIngestion: "Ingestion du contenu...",
-            geminiExtraction: "Extraction Gemini...",
+            geminiExtraction: "Extraction IA...",
             structuredExtraction: "Extraction structurée...",
             entityPersistence: "Enregistrement des entités...",
             processing: "Traitement...",
@@ -2354,7 +2354,7 @@ export const fr: TranslationDictionaryOverride = {
         notReviewedYet: "Non révisé.",
         reviewStatusNotReviewed: "Non révisé",
         reviewedByCareTeam: "Révisé par l'équipe",
-        reprocessWithGemini: "Relancer l'analyse Gemini",
+        reprocessWithGemini: "Relancer l'analyse IA",
         reprocessing: "Analyse en cours...",
         extractionDetails: "Détails techniques",
         extractionModelLabel: "Modèle",
@@ -2363,8 +2363,8 @@ export const fr: TranslationDictionaryOverride = {
         extractionStrategyLabel: "Stratégie",
         extractionReviewedLabel: "Révision",
         manualReviewLabel: "Manuelle",
-        geminiPdfLabel: "Gemini PDF",
-        geminiImageLabel: "Gemini Image",
+        geminiPdfLabel: "PDF IA",
+        geminiImageLabel: "Image IA",
         downloadOriginal: "Télécharger",
         addNotePlaceholder: "Ajouter une note...",
         contextOptional: "Contexte (optionnel)",
@@ -2403,7 +2403,7 @@ export const fr: TranslationDictionaryOverride = {
           queued: "En file d'attente",
           processing: "Traitement...",
           contentIngestion: "Lecture...",
-          geminiExtraction: "Analyse Gemini...",
+          geminiExtraction: "Analyse IA...",
           structuredExtraction: "Structuration...",
           entityPersistence: "Sauvegarde...",
         },
@@ -3267,7 +3267,7 @@ export const fr: TranslationDictionaryOverride = {
       breadcrumb: "Recherche Avancée",
       pageTitle: "Recherche médicale avancée",
       pageDescription:
-        "Combinez la puissance de Gemini et Google Search pour identifier de nouvelles pistes thérapeutiques et accéder aux dernières preuves cliniques pertinentes pour votre dossier.",
+        "Combinez une recherche IA et Google Search pour identifier de nouvelles pistes thérapeutiques et accéder aux dernières preuves cliniques pertinentes pour votre dossier.",
       reportModal: {
         userQuestionLabel: "Question de l’utilisateur",
       },
@@ -3291,9 +3291,9 @@ export const fr: TranslationDictionaryOverride = {
         ],
         placeholderTitle: "Lancez votre première Recherche Avancée",
         placeholderDescription:
-          "Dites-nous quoi chercher et nous lancerons une analyse en 3 étapes avec Gemini + Google Search.",
+          "Dites-nous quoi chercher et nous lancerons une analyse en 3 étapes avec IA + Google Search.",
         badges: {
-          geminiWithSearch: "Gemini 3.0 + Google Search",
+          geminiWithSearch: "IA + Google Search",
           rounds: "3 étapes d'analyse",
           references: "Sources citées & vérifiées",
         },
@@ -3349,7 +3349,7 @@ export const fr: TranslationDictionaryOverride = {
         emptyDescription: "Sélectionnez une recherche pour voir les résultats.",
         emptyHelper:
           "Lancez une nouvelle recherche pour obtenir un rapport personnalisé avec sources.",
-        headerTitle: "Rapport Gemini Deep Search",
+        headerTitle: "Rapport de recherche IA",
         status: {
           completed: "Terminé",
           failed: "Échec",
