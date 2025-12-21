@@ -74,6 +74,9 @@ type DocumentIngestionResult = {
   extractionMethod: GeminiIngestStrategy | null;
   extractionMetadata: Record<string, unknown> | null;
   needsManualReview: boolean;
+  documentType?: string | null;
+  documentTypeSource?: string | null;
+  documentTypeModel?: string | null;
   errorMessage?: string;
 };
 
@@ -199,6 +202,32 @@ function resolveNumber(
   return typeof value === "number" && Number.isFinite(value)
     ? value
     : undefined;
+}
+
+function normalizeDocumentTypeValue(
+  value: string | null | undefined,
+): string | null {
+  if (!value) return null;
+  const cleaned = value.replace(/\s+/gu, " ").trim();
+  if (!cleaned) return null;
+  return cleaned.slice(0, 80);
+}
+
+function isMimeLikeDocumentType(value: string | null | undefined): boolean {
+  if (!value) return false;
+  return /^[a-z0-9.+-]+\/[a-z0-9.+-]+$/i.test(value.trim());
+}
+
+function shouldReplaceDocumentType(
+  current: string | null | undefined,
+  contentType: string | null | undefined,
+): boolean {
+  if (!current || current.trim().length === 0) return true;
+  const currentLower = current.trim().toLowerCase();
+  const mimeLike = isMimeLikeDocumentType(current);
+  if (mimeLike) return true;
+  if (contentType && currentLower === contentType.toLowerCase()) return true;
+  return false;
 }
 
 function getErrorCauseMessage(error: unknown): string | undefined {
@@ -565,6 +594,9 @@ async function ingestDocumentContent(
     const sanitizedMarkdown = sanitizeExtractedContent(markdown, anonymizer);
     const sanitizedSummary =
       sanitizeExtractedContent(gemini.summary, anonymizer) ?? "";
+    const sanitizedDocumentType = gemini.documentType?.trim()
+      ? sanitizeExtractedContent(gemini.documentType, anonymizer)
+      : null;
     const chunkManifest = sanitizedMarkdown
       ? await createChunkManifest(message.documentId, sanitizedMarkdown)
       : [];
@@ -585,8 +617,13 @@ async function ingestDocumentContent(
         sizeBytes: message.sizeBytes,
         ingestStrategy: strategy,
         contentType: mimeType,
+        documentType: sanitizedDocumentType,
+        documentTypeSource: gemini.documentTypeSource,
       },
       needsManualReview: false,
+      documentType: sanitizedDocumentType,
+      documentTypeSource: gemini.documentTypeSource ?? null,
+      documentTypeModel: gemini.model,
     };
   } catch (error) {
     if (error instanceof GeminiExtractionError) {
@@ -770,6 +807,13 @@ async function upsertDocumentInsight(
     ingestStrategy: message.ingestStrategy,
     needsManualReview: ingestion.needsManualReview,
   };
+  if (ingestion.documentType) {
+    insightMetadata.documentType = {
+      value: ingestion.documentType,
+      source: ingestion.documentTypeSource ?? "inferred",
+      model: ingestion.documentTypeModel ?? null,
+    };
+  }
   if (structured) {
     insightMetadata.structuredExtraction = {
       diagnoses: structured.entities.diagnoses.length,
@@ -1087,7 +1131,7 @@ async function processDocumentMessage(
     }
 
     const ingestionStartedAt = Date.now();
-    const ingestion = await ingestDocumentContent(
+    let ingestion = await ingestDocumentContent(
       env,
       message,
       document.title ?? null,
@@ -1100,6 +1144,42 @@ async function processDocumentMessage(
       extractionMethod: ingestion.extractionMethod,
       textual: Boolean(ingestion.markdown),
     });
+
+    const fallbackDocumentType =
+      document.documentType && !isMimeLikeDocumentType(document.documentType)
+        ? document.documentType
+        : null;
+    const resolvedDocumentType = normalizeDocumentTypeValue(
+      ingestion.documentType ?? fallbackDocumentType,
+    );
+    const shouldUpdateDocType =
+      resolvedDocumentType &&
+      shouldReplaceDocumentType(document.documentType, document.contentType);
+
+    if (resolvedDocumentType) {
+      ingestion = {
+        ...ingestion,
+        documentType: resolvedDocumentType,
+        documentTypeSource: ingestion.documentTypeSource ?? "inline",
+        documentTypeModel: ingestion.documentTypeModel ?? null,
+        extractionMetadata: {
+          ...(ingestion.extractionMetadata ?? {}),
+          documentType: resolvedDocumentType,
+          documentTypeSource: ingestion.documentTypeSource ?? "inline",
+          documentTypeModel: ingestion.documentTypeModel ?? null,
+        },
+      };
+    }
+
+    if (shouldUpdateDocType && resolvedDocumentType) {
+      await db
+        .update(documents)
+        .set({
+          documentType: resolvedDocumentType,
+          updatedAt: new Date(),
+        })
+        .where(eq(documents.id, message.documentId));
+    }
 
     let structured: StructuredExtractionResult | null = null;
     if (!ingestion.needsManualReview) {

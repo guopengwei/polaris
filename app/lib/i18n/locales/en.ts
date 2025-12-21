@@ -3615,7 +3615,7 @@ export const en = {
           "Upload a pathology report (or label a document type with “pathology”).",
         missingGenomics:
           "Upload a genomic/mutation report (or label a document type with “genomic”, “mutation”, or “NGS”).",
-        hint: "Tip: If the reports are uploaded but not detected, edit the document type in Document Hub to include “pathology” and “genomic”.",
+        hint: "Tip: If the reports are uploaded but not detected, open the document details (Documents → Actions → View details) and update the title or document type to include “pathology” and “genomic”.",
       },
       history: {
         title: "History",

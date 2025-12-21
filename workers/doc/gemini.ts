@@ -25,6 +25,33 @@ const OPENAI_COMPLETION_BACKOFF_MS = 1_500;
 const OPENAI_PDF_TEXT_CHAR_LIMIT = 180_000;
 const MIN_TEXTUAL_PAGE_RATIO = 0.4;
 const MIN_AVERAGE_CHAR_THRESHOLD = 60;
+const DOCUMENT_TYPE_CONTEXT_LIMIT = 1_800;
+const DOCUMENT_TYPE_MAX_LENGTH = 80;
+const MIME_PATTERN = /^[a-z0-9.+-]+\/[a-z0-9.+-]+$/i;
+
+const PATHOLOGY_HINTS = [
+  "pathology",
+  "histopathology",
+  "biopsy",
+  "cytology",
+  "resection",
+  "frozen section",
+];
+
+const GENOMICS_HINTS = [
+  "genomic",
+  "genomics",
+  "genetics",
+  "mutation",
+  "mutational",
+  "sequencing",
+  "ngs",
+  "panel",
+  "molecular",
+  "variant",
+  "fusion",
+  "cfdna",
+];
 
 export type GeminiLogger = {
   info(message: string, meta?: Record<string, unknown>): void;
@@ -38,6 +65,8 @@ export type GeminiMarkdownResult = {
   rawResponse: unknown;
   model: string;
   latencyMs: number;
+  documentType?: string | null;
+  documentTypeSource?: "inline" | "heuristic" | "none";
 };
 
 type PdfTextPage = {
@@ -297,7 +326,8 @@ export async function generateGeminiMarkdown(
 
   if (options.remoteOcr && (isPdf || isWord)) {
     try {
-      return await generateWithRemoteOcr(options, options.remoteOcr);
+      const result = await generateWithRemoteOcr(options, options.remoteOcr);
+      return attachDocumentType(result);
     } catch (error) {
       options.logger.warn(
         "Remote OCR failed, falling back to Gemini-based ingestion",
@@ -308,7 +338,8 @@ export async function generateGeminiMarkdown(
 
   if (options.kaopu && options.ingestStrategy === "gemini_image") {
     try {
-      return await generateWithKaopuImage(options);
+      const result = await generateWithKaopuImage(options);
+      return attachDocumentType(result);
     } catch (error) {
       options.logger.warn("Kaopu OCR failed, falling back to Gemini", {
         error: error instanceof Error ? error.message : String(error),
@@ -318,7 +349,8 @@ export async function generateGeminiMarkdown(
 
   if (googleConfig && providerMode !== "openai") {
     try {
-      return await generateWithGoogle(googleConfig, options);
+      const result = await generateWithGoogle(googleConfig, options);
+      return attachDocumentType(result);
     } catch (error) {
       if (!openAiConfig || providerMode === "google" || !isRetryable(error)) {
         throw error;
@@ -333,12 +365,143 @@ export async function generateGeminiMarkdown(
   }
 
   if (openAiConfig && providerMode !== "google") {
-    return await generateWithOpenAi(openAiConfig, options);
+    const result = await generateWithOpenAi(openAiConfig, options);
+    return attachDocumentType(result);
   }
 
   throw new GeminiExtractionError(
     "No configured providers for document ingestion",
   );
+}
+
+function normaliseDocumentTypePrediction(value: unknown): string | null {
+  if (typeof value !== "string") return null;
+  const cleaned = value.replace(/["'`]/gu, "").replace(/\s+/gu, " ").trim();
+  if (!cleaned) return null;
+  const trimmed = cleaned.replace(/[.,;:]+$/u, "").trim();
+  const truncated = trimmed.slice(0, DOCUMENT_TYPE_MAX_LENGTH).trim();
+  if (!truncated || MIME_PATTERN.test(truncated)) return null;
+  return truncated;
+}
+
+function extractInlineDocumentType(markdown: string): {
+  cleanedMarkdown: string;
+  inlineDocumentType: string | null;
+} {
+  let detected: string | null = null;
+  const cleanedLines = markdown
+    .split(/\r?\n/u)
+    .filter((line) => {
+      const match = line.match(/^\s*document\s*type\s*:\s*(.+)$/iu);
+      if (match && !detected) {
+        detected = match[1]?.trim() ?? null;
+        return false;
+      }
+      return true;
+    })
+    .join("\n");
+
+  return { cleanedMarkdown: cleanedLines, inlineDocumentType: detected };
+}
+
+function heuristicDocumentTypeFromText(text: string): string | null {
+  const value = text.toLowerCase();
+  if (matchesAnyHint(value, PATHOLOGY_HINTS)) {
+    return "Pathology report";
+  }
+  if (matchesAnyHint(value, GENOMICS_HINTS)) {
+    return "Genomic sequencing report";
+  }
+
+  const hasPetCt =
+    /\bpet\s*[-/]?\s*ct\b/u.test(value) || /\bpet[-\s]?scan\b/u.test(value);
+  const hasCt =
+    hasPetCt ||
+    /\bct\s+(scan|angiogram|imaging)\b/u.test(value) ||
+    /\bcomputed tomography\b/u.test(value);
+  const hasMri =
+    /\bmri\b/u.test(value) || /\bmagnetic\s+resonance\b/u.test(value);
+  const hasUltrasound =
+    /\bultrasound\b/u.test(value) ||
+    /\bsono(?:gram|graphy)?\b/u.test(value) ||
+    /\busg\b/u.test(value);
+  const hasXray = /\bx-?ray\b/u.test(value);
+  const hasRadiologyCue =
+    hasPetCt ||
+    hasCt ||
+    hasMri ||
+    hasUltrasound ||
+    hasXray ||
+    /\bradiology\b/u.test(value) ||
+    /\bimaging\b/u.test(value) ||
+    /\bscan\b/u.test(value);
+
+  if (hasRadiologyCue) {
+    if (hasPetCt) return "PET/CT radiology report";
+    if (hasCt) return "CT radiology report";
+    if (hasMri) return "MRI radiology report";
+    if (hasUltrasound) return "Ultrasound report";
+    if (hasXray) return "X-ray report";
+    return "Radiology report";
+  }
+  if (/\boperative\b/u.test(value) || /\bsurger(y|ical)\b/u.test(value)) {
+    return "Operative note";
+  }
+  if (/\bdischarge summary\b/u.test(value) || /\badmission\b/u.test(value)) {
+    return "Discharge summary";
+  }
+  const clinicNotePatterns = [
+    /\bprogress note\b/u,
+    /\bclinic note\b/u,
+    /\bclinical note\b/u,
+    /\boffice visit\b/u,
+    /\bconsult(?:ation)? note\b/u,
+    /\bencounter\b/u,
+  ];
+  if (clinicNotePatterns.some((pattern) => pattern.test(value))) {
+    return "Clinic note";
+  }
+  const laboratoryPatterns = [
+    /\blab(?:s|oratory)?\b/u,
+    /\bcbc\b/u,
+    /\bcmp\b/u,
+    /\bmetabolic panel\b/u,
+    /\bhematology\b/u,
+  ];
+  if (laboratoryPatterns.some((pattern) => pattern.test(value))) {
+    return "Laboratory results";
+  }
+  return null;
+}
+
+function attachDocumentType(
+  result: GeminiMarkdownResult,
+): GeminiMarkdownResult {
+  const { cleanedMarkdown, inlineDocumentType } = extractInlineDocumentType(
+    result.markdown,
+  );
+  const inlineNormalised = normaliseDocumentTypePrediction(inlineDocumentType);
+
+  const heuristic = heuristicDocumentTypeFromText(
+    `${result.summary ?? ""}\n${cleanedMarkdown}`.slice(
+      0,
+      DOCUMENT_TYPE_CONTEXT_LIMIT,
+    ),
+  );
+
+  const documentType = inlineNormalised ?? heuristic ?? null;
+  const source: GeminiMarkdownResult["documentTypeSource"] = inlineNormalised
+    ? "inline"
+    : heuristic
+      ? "heuristic"
+      : "none";
+
+  return {
+    ...result,
+    markdown: cleanedMarkdown,
+    documentType,
+    documentTypeSource: source,
+  };
 }
 
 async function generateWithGoogle(
@@ -872,6 +1035,17 @@ function computeBackoff(attempt: number) {
   return Math.min(10_000, BACKOFF_BASE_MS * 2 ** (attempt - 1) + jitter);
 }
 
+function matchesAnyHint(value: string, hints: readonly string[]): boolean {
+  if (!value) return false;
+  return hints.some((hint) =>
+    new RegExp(`\\b${escapeRegex(hint)}\\b`, "iu").test(value),
+  );
+}
+
+function escapeRegex(value: string) {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
 function buildPrompt(title: string | null, language?: string) {
   const languageInstruction = language
     ? buildLanguageInstruction(language)
@@ -896,6 +1070,7 @@ function buildPrompt(title: string | null, language?: string) {
       "That paragraph must contain at most two sentences that capture the most critical updates for clinicians.",
       "Follow the quick take with structured markdown that calls out diagnoses, therapies, medications, labs, imaging, and follow-up actions.",
       "Use concise sentences and bullet lists for findings.",
+      'At the end of the response, add a single line exactly in the format: "Document Type: <concise clinical label>" (e.g., "Pathology report", "Genomic sequencing report", "MRI radiology report").',
     ],
   );
 
