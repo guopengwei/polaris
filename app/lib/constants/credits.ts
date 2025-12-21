@@ -1,4 +1,5 @@
 export const CREDITS_PER_ANALYSIS = 9;
+export const MOLECULAR_TUMOR_BOARD_CREDITS = 18;
 
 export function getRunsFromCredits(credits: number): number {
   if (credits <= 0) {

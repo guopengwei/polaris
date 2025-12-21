@@ -1848,6 +1848,8 @@ export const es: TranslationDictionaryOverride = {
         generate: "Generar informe",
         refresh: "Actualizar estado",
         openDocuments: "Abrir documentos",
+        recheckSources: "Volver a comprobar informes",
+        creditCost: "Usa {credits} créditos por informe.",
       },
       requirements: {
         pathology: "Informe de patología",
@@ -1897,12 +1899,15 @@ export const es: TranslationDictionaryOverride = {
         missing_sources:
           "Sube tanto el informe de patología como el informe genómico/de mutaciones.",
         task_id_required: "Se requiere el ID de la tarea.",
+        payment_required: "Añade créditos para generar un informe.",
         unknown_error: "Ocurrió un error desconocido.",
       },
       toasts: {
         started: "Se inició el Comité de Tumores Molecular.",
         refreshed: "Estado actualizado.",
         failed: "Algo salió mal. Inténtalo nuevamente.",
+        paymentRequired:
+          "Añade créditos para generar un informe. Este análisis usa {credits} créditos.",
       },
     },
     title: "Panel de control",
@@ -2049,6 +2054,7 @@ export const es: TranslationDictionaryOverride = {
           second_opinion: "Segunda opinión",
           deep_search: "Búsqueda profunda",
           trial_matcher: "Coincidencia de ensayos clínicos",
+          molecular_tumor_board: "Interpretaciones de patología molecular",
           fallback: "{service}",
         },
       },

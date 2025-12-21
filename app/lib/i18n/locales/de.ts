@@ -1860,6 +1860,8 @@ export const de: TranslationDictionaryOverride = {
         generate: "Bericht erstellen",
         refresh: "Status aktualisieren",
         openDocuments: "Dokumente öffnen",
+        recheckSources: "Berichte erneut prüfen",
+        creditCost: "Verwendet {credits} Credits pro Bericht.",
       },
       requirements: {
         pathology: "Pathologiebericht",
@@ -1912,12 +1914,16 @@ export const de: TranslationDictionaryOverride = {
         missing_sources:
           "Bitte laden Sie sowohl einen Pathologiebericht als auch einen Genom-/Mutationsbericht hoch.",
         task_id_required: "Task-ID ist erforderlich.",
+        payment_required:
+          "Fügen Sie Credits hinzu, um einen Bericht zu erstellen.",
         unknown_error: "Unbekannter Fehler ist aufgetreten.",
       },
       toasts: {
         started: "Interpretation der Molekularpathologie gestartet.",
         refreshed: "Status aktualisiert.",
         failed: "Etwas ist schiefgelaufen. Bitte erneut versuchen.",
+        paymentRequired:
+          "Fügen Sie Credits hinzu, um einen Bericht zu erstellen. Diese Analyse verwendet {credits} Credits.",
       },
     },
     title: "Dashboard",
@@ -2061,6 +2067,7 @@ export const de: TranslationDictionaryOverride = {
           second_opinion: "Zweitmeinung",
           deep_search: "Deep Search",
           trial_matcher: "Matching klinischer Studien",
+          molecular_tumor_board: "Interpretationen der Molekularpathologie",
           fallback: "{service}",
         },
       },

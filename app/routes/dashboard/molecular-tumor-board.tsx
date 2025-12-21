@@ -4,7 +4,7 @@ import {
   RefreshCwIcon,
   SparklesIcon,
 } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type {
   ActionFunctionArgs,
   LoaderFunctionArgs,
@@ -21,6 +21,7 @@ import {
 import { toast } from "sonner";
 import { Streamdown } from "streamdown";
 
+import { PaymentRequiredPrompt } from "~/components/billing";
 import { Badge } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
 import {
@@ -31,9 +32,11 @@ import {
   CardTitle,
 } from "~/components/ui/card";
 import { ScrollArea } from "~/components/ui/scroll-area";
+import { MOLECULAR_TUMOR_BOARD_CREDITS } from "~/lib/constants/credits";
 import { isPatientRole } from "~/lib/constants/roles";
 import { useTranslations } from "~/lib/i18n/context";
 import { resolveEffectiveAiLanguageResolution } from "~/lib/i18n/effective-language.server";
+import { formatTranslation } from "~/lib/i18n/format";
 import { recordAiLanguageResolution } from "~/lib/i18n/language-observability.server";
 import { getMetaDictionary } from "~/lib/i18n/meta";
 import {
@@ -42,6 +45,7 @@ import {
   refreshMolecularTumorBoardTask,
   startMolecularTumorBoardTask,
 } from "~/lib/services/molecular-tumor-board.server";
+import { PaymentRequiredError } from "~/lib/services/payment-gate.server";
 import { requireUser } from "~/middlewares/auth-guard";
 
 const MOLECULAR_TUMOR_BOARD_ROUTE = "/dashboard/molecular-tumor-board" as const;
@@ -58,6 +62,12 @@ type LoaderData = {
 type ActionResult =
   | { success: true; taskId: string }
   | { success: true; refreshed: true; taskId: string }
+  | {
+      success: false;
+      error: "payment_required";
+      creditBalance: number;
+      freeTrialRemaining: number;
+    }
   | { success: false; error: string };
 
 export const meta: MetaFunction = ({ matches }) => [
@@ -118,12 +128,28 @@ export async function action({
           { status: 400 },
         );
       }
-      const result = await startMolecularTumorBoardTask(env, {
-        patientId: user.id,
-        sources,
-        language: languageResolution.language,
-      });
-      return data<ActionResult>({ success: true, taskId: result.taskId });
+      try {
+        const result = await startMolecularTumorBoardTask(env, {
+          patientId: user.id,
+          userRole: user.role,
+          sources,
+          language: languageResolution.language,
+        });
+        return data<ActionResult>({ success: true, taskId: result.taskId });
+      } catch (error) {
+        if (error instanceof PaymentRequiredError) {
+          return data<ActionResult>(
+            {
+              success: false,
+              error: "payment_required",
+              creditBalance: error.creditBalance,
+              freeTrialRemaining: error.freeTrialRemaining,
+            },
+            { status: 402 },
+          );
+        }
+        throw error;
+      }
     }
 
     if (intent === "refresh") {
@@ -165,6 +191,8 @@ export default function MolecularTumorBoardRoute() {
   const fetcher = useFetcher<ActionResult>();
   const revalidator = useRevalidator();
   const t = useTranslations().dashboard.molecularTumorBoard;
+  const lastHandledTaskId = useRef<string | null>(null);
+  const lastHandledError = useRef<string | null>(null);
 
   const [selectedTaskId, setSelectedTaskId] = useState<string | null>(
     tasks[0]?.taskId ?? null,
@@ -176,15 +204,34 @@ export default function MolecularTumorBoardRoute() {
 
   useEffect(() => {
     if (fetcher.state !== "idle" || !fetcher.data) return;
+    if (
+      fetcher.data.success === false &&
+      fetcher.data.error === "payment_required"
+    ) {
+      const message = formatTranslation(t.toasts.paymentRequired, {
+        credits: MOLECULAR_TUMOR_BOARD_CREDITS,
+      });
+      if (message !== lastHandledError.current) {
+        toast.error(message);
+        lastHandledError.current = message;
+        lastHandledTaskId.current = null;
+      }
+      return;
+    }
     if (fetcher.data.success) {
       if ("refreshed" in fetcher.data) {
         // toast.success(t.toasts.refreshed); // Silence toast on auto-refresh
         revalidator.revalidate();
+        lastHandledError.current = null;
         return;
       }
-      toast.success(t.toasts.started);
-      setSelectedTaskId(fetcher.data.taskId);
-      revalidator.revalidate();
+      if (fetcher.data.taskId !== lastHandledTaskId.current) {
+        toast.success(t.toasts.started);
+        setSelectedTaskId(fetcher.data.taskId);
+        revalidator.revalidate();
+        lastHandledTaskId.current = fetcher.data.taskId;
+        lastHandledError.current = null;
+      }
       return;
     }
 
@@ -192,7 +239,11 @@ export default function MolecularTumorBoardRoute() {
       fetcher.data.error in t.errors
         ? t.errors[fetcher.data.error as keyof typeof t.errors]
         : (t.errors.unknown_error ?? t.toasts.failed);
-    toast.error(message);
+    if (message !== lastHandledError.current) {
+      toast.error(message);
+      lastHandledError.current = message;
+      lastHandledTaskId.current = null;
+    }
   }, [fetcher.data, fetcher.state, revalidator, t]);
 
   // Auto-poll for status updates when processing
@@ -215,10 +266,28 @@ export default function MolecularTumorBoardRoute() {
     return () => clearInterval(timer);
   }, [selectedTask, fetcher]);
 
+  const isRevalidating = revalidator.state !== "idle";
+  const hasActiveTask = tasks.some(
+    (task) => task.status === "queued" || task.status === "processing",
+  );
+  const paymentRequired =
+    fetcher.data?.success === false &&
+    fetcher.data.error === "payment_required";
+  const paymentData =
+    paymentRequired && fetcher.data && "creditBalance" in fetcher.data
+      ? {
+          creditBalance: fetcher.data.creditBalance,
+          freeTrialRemaining: fetcher.data.freeTrialRemaining,
+        }
+      : null;
   const requirementsMet = Boolean(
     sources.pathologyReport && sources.genomicsReport,
   );
-  const startDisabled = !requirementsMet || fetcher.state !== "idle";
+  const startDisabled =
+    !requirementsMet ||
+    fetcher.state !== "idle" ||
+    isRevalidating ||
+    hasActiveTask;
   const isProcessing =
     selectedTask?.status === "queued" || selectedTask?.status === "processing";
 
@@ -255,14 +324,32 @@ export default function MolecularTumorBoardRoute() {
 
               {!requirementsMet && (
                 <div className="rounded-md bg-muted/50 p-3 text-muted-foreground text-xs">
-                  {t.requirements.hint}{" "}
-                  <a
-                    href={href("/dashboard/documents")}
-                    className="underline underline-offset-4"
-                  >
-                    {t.actions.openDocuments}
-                  </a>
-                  .
+                  <div className="flex flex-wrap items-center gap-3">
+                    <div className="flex-1">
+                      {t.requirements.hint}{" "}
+                      <a
+                        href={href("/dashboard/documents")}
+                        className="underline underline-offset-4"
+                      >
+                        {t.actions.openDocuments}
+                      </a>
+                      .
+                    </div>
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="secondary"
+                      className="shrink-0"
+                      disabled={isRevalidating}
+                      onClick={() => revalidator.revalidate()}
+                    >
+                      <RefreshCwIcon
+                        className={`mr-2 size-3.5 ${isRevalidating ? "animate-spin" : ""}`}
+                        aria-hidden
+                      />
+                      {t.actions.recheckSources}
+                    </Button>
+                  </div>
                 </div>
               )}
 
@@ -277,52 +364,25 @@ export default function MolecularTumorBoardRoute() {
                   {t.actions.generate}
                 </Button>
               </fetcher.Form>
-            </CardContent>
-          </Card>
 
-          <Card className="h-fit">
-            <CardHeader>
-              <CardTitle className="text-base">{t.history.title}</CardTitle>
-              <CardDescription>{t.history.description}</CardDescription>
-            </CardHeader>
-            <CardContent className="pt-0">
-              {tasks.length === 0 ? (
-                <div className="py-4 text-center text-muted-foreground text-sm">
-                  {t.history.empty}
-                </div>
-              ) : (
-                <ScrollArea className="h-[400px] pr-2">
-                  <div className="space-y-2">
-                    {tasks.map((task) => (
-                      <Button
-                        key={task.taskId}
-                        type="button"
-                        variant={
-                          task.taskId === selectedTaskId ? "secondary" : "ghost"
-                        }
-                        className="h-auto w-full justify-start px-3 py-3"
-                        onClick={() => setSelectedTaskId(task.taskId)}
-                      >
-                        <div className="flex w-full flex-col items-start gap-1 text-left">
-                          <div className="flex w-full items-center justify-between gap-2">
-                            <span className="font-medium text-sm">
-                              {new Date(task.queuedAt).toLocaleDateString()}
-                            </span>
-                            <StatusBadge status={task.status} t={t} />
-                          </div>
-                          <span className="line-clamp-1 text-muted-foreground text-xs">
-                            {task.status === "completed"
-                              ? t.history.reportReadyLabel
-                              : t.history.runNumberTemplate.replace(
-                                  "{id}",
-                                  task.taskId.slice(0, 4),
-                                )}
-                          </span>
-                        </div>
-                      </Button>
-                    ))}
-                  </div>
-                </ScrollArea>
+              <p className="text-center text-muted-foreground text-xs">
+                {formatTranslation(t.actions.creditCost, {
+                  credits: MOLECULAR_TUMOR_BOARD_CREDITS,
+                })}
+              </p>
+
+              {paymentRequired && paymentData && (
+                <PaymentRequiredPrompt
+                  reason={
+                    paymentData.freeTrialRemaining > 0
+                      ? "insufficient_credits"
+                      : "free_trial_expired"
+                  }
+                  freeTrialRemaining={paymentData.freeTrialRemaining}
+                  creditBalance={paymentData.creditBalance}
+                  serviceName={t.title}
+                  creditsRequired={MOLECULAR_TUMOR_BOARD_CREDITS}
+                />
               )}
             </CardContent>
           </Card>
@@ -423,6 +483,53 @@ export default function MolecularTumorBoardRoute() {
               </CardContent>
             </Card>
           )}
+
+          <Card className="h-fit">
+            <CardHeader>
+              <CardTitle className="text-base">{t.history.title}</CardTitle>
+              <CardDescription>{t.history.description}</CardDescription>
+            </CardHeader>
+            <CardContent className="pt-0">
+              {tasks.length === 0 ? (
+                <div className="py-4 text-center text-muted-foreground text-sm">
+                  {t.history.empty}
+                </div>
+              ) : (
+                <ScrollArea className="h-[400px] pr-2">
+                  <div className="space-y-2">
+                    {tasks.map((task) => (
+                      <Button
+                        key={task.taskId}
+                        type="button"
+                        variant={
+                          task.taskId === selectedTaskId ? "secondary" : "ghost"
+                        }
+                        className="h-auto w-full justify-start px-3 py-3"
+                        onClick={() => setSelectedTaskId(task.taskId)}
+                      >
+                        <div className="flex w-full flex-col items-start gap-1 text-left">
+                          <div className="flex w-full items-center justify-between gap-2">
+                            <span className="font-medium text-sm">
+                              {new Date(task.queuedAt).toLocaleDateString()}
+                            </span>
+                            <StatusBadge status={task.status} t={t} />
+                          </div>
+                          <span className="line-clamp-1 text-muted-foreground text-xs">
+                            {task.status === "completed"
+                              ? t.history.reportReadyLabel
+                              : t.history.runNumberTemplate.replace(
+                                  "{id}",
+                                  task.taskId.slice(0, 4),
+                                )}
+                          </span>
+                        </div>
+                      </Button>
+                    ))}
+                  </div>
+                </ScrollArea>
+              )}
+            </CardContent>
+          </Card>
         </div>
       </div>
     </div>

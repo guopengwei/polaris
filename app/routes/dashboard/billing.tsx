@@ -154,6 +154,8 @@ function getServiceLabel(
       return labels.deep_search;
     case "trial_matcher":
       return labels.trial_matcher;
+    case "molecular_tumor_board":
+      return labels.molecular_tumor_board;
     default:
       return formatTranslation(labels.fallback, { service: serviceType });
   }

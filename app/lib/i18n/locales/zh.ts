@@ -1715,6 +1715,8 @@ export const zh: TranslationDictionaryOverride = {
         generate: "生成报告",
         refresh: "刷新状态",
         openDocuments: "打开文档",
+        recheckSources: "重新检查报告",
+        creditCost: "每份报告需 {credits} 个积分。",
       },
       requirements: {
         pathology: "病理报告",
@@ -1758,12 +1760,15 @@ export const zh: TranslationDictionaryOverride = {
         unknown_intent: "未知操作。",
         missing_sources: "请上传病理报告和基因/突变报告。",
         task_id_required: "需要任务 ID。",
+        payment_required: "请充值积分以生成报告。",
         unknown_error: "发生未知错误。",
       },
       toasts: {
         started: "已启动分子病理解读。",
         refreshed: "状态已刷新。",
         failed: "出现问题，请重试。",
+        paymentRequired:
+          "请充值积分以生成报告。本次分析将使用 {credits} 个积分。",
       },
     },
     title: "仪表盘",
@@ -1905,6 +1910,7 @@ export const zh: TranslationDictionaryOverride = {
           second_opinion: "第二意见",
           deep_search: "深度搜索",
           trial_matcher: "临床试验匹配",
+          molecular_tumor_board: "分子病理解读",
           fallback: "{service}",
         },
       },

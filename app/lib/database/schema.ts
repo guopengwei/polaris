@@ -2029,6 +2029,7 @@ export const SERVICE_TYPE_VALUES = [
   "second_opinion",
   "deep_search",
   "trial_matcher",
+  "molecular_tumor_board",
 ] as const;
 
 /**

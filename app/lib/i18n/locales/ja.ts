@@ -1776,6 +1776,8 @@ export const ja: TranslationDictionaryOverride = {
         generate: "レポートを生成",
         refresh: "ステータスを更新",
         openDocuments: "ドキュメントを開く",
+        recheckSources: "レポートを再確認",
+        creditCost: "1 レポートにつき {credits} クレジットを使用します。",
       },
       requirements: {
         pathology: "病理レポート",
@@ -1826,12 +1828,16 @@ export const ja: TranslationDictionaryOverride = {
         missing_sources:
           "病理レポートとゲノム/変異レポートの両方をアップロードしてください。",
         task_id_required: "タスクIDが必要です。",
+        payment_required:
+          "レポートを生成するにはクレジットを追加してください。",
         unknown_error: "不明なエラーが発生しました。",
       },
       toasts: {
         started: "分子病理の解釈を開始しました。",
         refreshed: "ステータスを更新しました。",
         failed: "問題が発生しました。もう一度お試しください。",
+        paymentRequired:
+          "レポートを生成するにはクレジットを追加してください。この分析では {credits} クレジットを使用します。",
       },
     },
     title: "ダッシュボード",
@@ -2186,6 +2192,7 @@ export const ja: TranslationDictionaryOverride = {
           second_opinion: "セカンドオピニオン",
           deep_search: "ディープサーチ",
           trial_matcher: "臨床試験マッチング",
+          molecular_tumor_board: "分子病理の解釈",
           fallback: "{service}",
         },
       },

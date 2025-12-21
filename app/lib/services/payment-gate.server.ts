@@ -35,6 +35,7 @@ export async function checkPaymentEligibility(
   userId: string,
   userRole: string,
   _serviceType: ServiceType,
+  creditsRequired = CREDITS_PER_ANALYSIS,
 ): Promise<PaymentEligibility> {
   // Admin users always get free access
   if (isAdminRole(userRole)) {
@@ -52,7 +53,7 @@ export async function checkPaymentEligibility(
   const balance = await getCreditBalance(userId);
 
   // Free trial credits available (need CREDITS_PER_ANALYSIS credits for one analysis)
-  if (balance.freeTrialRemaining >= CREDITS_PER_ANALYSIS) {
+  if (balance.freeTrialRemaining >= creditsRequired) {
     return {
       canProceed: true,
       reason: "free_trial",
@@ -63,7 +64,7 @@ export async function checkPaymentEligibility(
   }
 
   // Purchased credits available (need CREDITS_PER_ANALYSIS credits for one analysis)
-  if (balance.balance >= CREDITS_PER_ANALYSIS) {
+  if (balance.balance >= creditsRequired) {
     return {
       canProceed: true,
       reason: "has_credits",
@@ -104,12 +105,14 @@ export async function processJobPayment(
   userRole: string,
   jobId: string | null,
   serviceType: ServiceType,
+  creditsRequired = CREDITS_PER_ANALYSIS,
 ): Promise<PaymentResult> {
   // Check eligibility first
   const eligibility = await checkPaymentEligibility(
     userId,
     userRole,
     serviceType,
+    creditsRequired,
   );
 
   if (!eligibility.canProceed) {
@@ -157,7 +160,7 @@ export async function processJobPayment(
     userId,
     serviceType,
     provisionalJobId,
-    CREDITS_PER_ANALYSIS,
+    creditsRequired,
   );
   const updatedBalance = await getCreditBalance(userId);
 
@@ -171,7 +174,7 @@ export async function processJobPayment(
     jobId: provisionalJobId,
     paymentStatus,
     reservationTransactionId: reservation.transactionId,
-    creditsCharged: CREDITS_PER_ANALYSIS,
+    creditsCharged: creditsRequired,
     createdAt: now,
     updatedAt: now,
   });
