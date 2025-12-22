@@ -1,5 +1,7 @@
 import {
   AlertCircleIcon,
+  CheckCircle2Icon,
+  FileTextIcon,
   MicroscopeIcon,
   RefreshCwIcon,
   SparklesIcon,
@@ -312,13 +314,11 @@ export default function MolecularTumorBoardRoute() {
                   title={t.requirements.pathology}
                   source={sources.pathologyReport}
                   missingLabel={t.requirements.missingPathology}
-                  readyLabel={t.requirements.found}
                 />
                 <SourceStatus
                   title={t.requirements.genomics}
                   source={sources.genomicsReport}
                   missingLabel={t.requirements.missingGenomics}
-                  readyLabel={t.requirements.found}
                 />
               </div>
 
@@ -383,6 +383,53 @@ export default function MolecularTumorBoardRoute() {
                   serviceName={t.title}
                   creditsRequired={MOLECULAR_TUMOR_BOARD_CREDITS}
                 />
+              )}
+            </CardContent>
+          </Card>
+
+          <Card className="h-fit">
+            <CardHeader>
+              <CardTitle className="text-base">{t.history.title}</CardTitle>
+              <CardDescription>{t.history.description}</CardDescription>
+            </CardHeader>
+            <CardContent className="pt-0">
+              {tasks.length === 0 ? (
+                <div className="py-4 text-center text-muted-foreground text-sm">
+                  {t.history.empty}
+                </div>
+              ) : (
+                <ScrollArea className="h-[400px] pr-2">
+                  <div className="space-y-2">
+                    {tasks.map((task) => (
+                      <Button
+                        key={task.taskId}
+                        type="button"
+                        variant={
+                          task.taskId === selectedTaskId ? "secondary" : "ghost"
+                        }
+                        className="h-auto w-full justify-start px-3 py-3"
+                        onClick={() => setSelectedTaskId(task.taskId)}
+                      >
+                        <div className="flex w-full flex-col items-start gap-1 text-left">
+                          <div className="flex w-full items-center justify-between gap-2">
+                            <span className="font-medium text-sm">
+                              {new Date(task.queuedAt).toLocaleDateString()}
+                            </span>
+                            <StatusBadge status={task.status} t={t} />
+                          </div>
+                          <span className="line-clamp-1 text-muted-foreground text-xs">
+                            {task.status === "completed"
+                              ? t.history.reportReadyLabel
+                              : t.history.runNumberTemplate.replace(
+                                  "{id}",
+                                  task.taskId.slice(0, 4),
+                                )}
+                          </span>
+                        </div>
+                      </Button>
+                    ))}
+                  </div>
+                </ScrollArea>
               )}
             </CardContent>
           </Card>
@@ -483,53 +530,6 @@ export default function MolecularTumorBoardRoute() {
               </CardContent>
             </Card>
           )}
-
-          <Card className="h-fit">
-            <CardHeader>
-              <CardTitle className="text-base">{t.history.title}</CardTitle>
-              <CardDescription>{t.history.description}</CardDescription>
-            </CardHeader>
-            <CardContent className="pt-0">
-              {tasks.length === 0 ? (
-                <div className="py-4 text-center text-muted-foreground text-sm">
-                  {t.history.empty}
-                </div>
-              ) : (
-                <ScrollArea className="h-[400px] pr-2">
-                  <div className="space-y-2">
-                    {tasks.map((task) => (
-                      <Button
-                        key={task.taskId}
-                        type="button"
-                        variant={
-                          task.taskId === selectedTaskId ? "secondary" : "ghost"
-                        }
-                        className="h-auto w-full justify-start px-3 py-3"
-                        onClick={() => setSelectedTaskId(task.taskId)}
-                      >
-                        <div className="flex w-full flex-col items-start gap-1 text-left">
-                          <div className="flex w-full items-center justify-between gap-2">
-                            <span className="font-medium text-sm">
-                              {new Date(task.queuedAt).toLocaleDateString()}
-                            </span>
-                            <StatusBadge status={task.status} t={t} />
-                          </div>
-                          <span className="line-clamp-1 text-muted-foreground text-xs">
-                            {task.status === "completed"
-                              ? t.history.reportReadyLabel
-                              : t.history.runNumberTemplate.replace(
-                                  "{id}",
-                                  task.taskId.slice(0, 4),
-                                )}
-                          </span>
-                        </div>
-                      </Button>
-                    ))}
-                  </div>
-                </ScrollArea>
-              )}
-            </CardContent>
-          </Card>
         </div>
       </div>
     </div>
@@ -603,31 +603,41 @@ function SourceStatus({
   title,
   source,
   missingLabel,
-  readyLabel,
 }: {
   title: string;
   source: LoaderData["sources"]["pathologyReport"] | null;
   missingLabel: string;
-  readyLabel: string;
 }) {
+  const isReady = !!source;
   return (
-    <div className="flex items-center justify-between rounded-lg border bg-card p-3">
+    <div
+      className={`flex items-center justify-between rounded-lg border p-3 transition-colors ${
+        isReady
+          ? "border-green-200 bg-green-50/50 dark:border-green-900/50 dark:bg-green-900/20"
+          : "border-slate-200 bg-slate-50/50 dark:border-slate-800 dark:bg-slate-900/50"
+      }`}
+    >
       <div className="flex items-center gap-3">
         <div
-          className={`size-2 rounded-full ${source ? "bg-green-500" : "bg-slate-300"}`}
-        />
+          className={`flex size-8 items-center justify-center rounded-full border ${
+            isReady
+              ? "border-green-200 bg-green-100 text-green-600 dark:border-green-900 dark:bg-green-900/50 dark:text-green-400"
+              : "border-slate-200 bg-white text-slate-400 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-500"
+          }`}
+        >
+          {isReady ? (
+            <CheckCircle2Icon className="size-4" />
+          ) : (
+            <FileTextIcon className="size-4" />
+          )}
+        </div>
         <div className="space-y-0.5">
-          <div className="font-medium text-sm">{title}</div>
+          <div className="font-medium text-foreground text-sm">{title}</div>
           <div className="max-w-[180px] truncate text-muted-foreground text-xs">
             {source ? (source.title ?? source.documentType) : missingLabel}
           </div>
         </div>
       </div>
-      {source && (
-        <Badge variant="secondary" className="h-5 px-1.5 text-[10px]">
-          {readyLabel}
-        </Badge>
-      )}
     </div>
   );
 }
