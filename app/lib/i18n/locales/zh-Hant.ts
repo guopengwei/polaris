@@ -1635,6 +1635,8 @@ export const zh_Hant: TranslationDictionaryOverride = {
         openDocuments: "開啟文件",
         recheckSources: "重新檢查報告",
         creditCost: "每份報告需 {credits} 點數。",
+        copy: "複製報告",
+        print: "列印報告",
       },
       requirements: {
         pathology: "病理報告",
@@ -1686,6 +1688,7 @@ export const zh_Hant: TranslationDictionaryOverride = {
         failed: "發生錯誤。請再試一次。",
         paymentRequired:
           "請購買點數以產生報告。本次分析會使用 {credits} 點數。",
+        copied: "報告已複製到剪貼簿。",
       },
     },
     title: "儀表板",

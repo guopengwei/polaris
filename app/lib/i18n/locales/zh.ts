@@ -1717,6 +1717,8 @@ export const zh: TranslationDictionaryOverride = {
         openDocuments: "打开文档",
         recheckSources: "重新检查报告",
         creditCost: "每份报告需 {credits} 个积分。",
+        copy: "复制报告",
+        print: "打印报告",
       },
       requirements: {
         pathology: "病理报告",
@@ -1769,6 +1771,7 @@ export const zh: TranslationDictionaryOverride = {
         failed: "出现问题，请重试。",
         paymentRequired:
           "请充值积分以生成报告。本次分析将使用 {credits} 个积分。",
+        copied: "报告已复制到剪贴板。",
       },
     },
     title: "仪表盘",

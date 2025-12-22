@@ -3611,6 +3611,8 @@ export const en = {
         openDocuments: "Open documents",
         recheckSources: "Recheck for reports",
         creditCost: "Uses {credits} credits per report.",
+        copy: "Copy report",
+        print: "Print report",
       },
       requirements: {
         pathology: "Pathology report",
@@ -3668,6 +3670,7 @@ export const en = {
         failed: "Something went wrong. Please try again.",
         paymentRequired:
           "Add credits to generate a report. This analysis uses {credits} credits.",
+        copied: "Report copied to clipboard.",
       },
     },
     guidelines: {
