@@ -981,9 +981,9 @@ For each: trial title, NCT ID, key inclusion criteria, target alteration, phase,
 - If multiple reasonable paths exist, present options with pros/cons.
 
 ## 8) References
-- Use one numbered list (start at 1) that matches inline [n] citations.
-- Each item: concise title, source (journal/year), and a direct URL (PubMed/DOI/guideline/FDA).
-- Do NOT add a separate "Sources" section or extra link list. Avoid redirect URLs.
+- Use a single numbered list (start at 1) that matches inline [n] citations.
+- Each item: concise title, source (journal/year), and a direct URL (PubMed/DOI/guideline/FDA). Do NOT use redirect/grounding URLs.
+- Do NOT add a separate "Sources" section or extra link list. The numbered list above is the only references block.
 
 # QUALITY BAR
 Be explicit about uncertainty. Never invent results not present in the OCR. If a key element is missing, say so.
@@ -1014,6 +1014,31 @@ function formatDeepResearchError(value: unknown): string | null {
   }
 }
 
+function stripVertexGroundingRedirects(markdown: string): string {
+  const pattern =
+    /https?:\/\/vertexaisearch\.cloud\.google\.com\/grounding-api-redirect\/([A-Za-z0-9_-]+)/g;
+  return markdown.replace(pattern, (_match, token) => {
+    // Links are base64-like; if decode fails, fall back to the original match.
+    try {
+      const base64 = token.replace(/-/g, "+").replace(/_/g, "/");
+      const decoded = Buffer.from(base64, "base64").toString("utf-8");
+      // If decoded string looks like a URL, return it; otherwise keep the match.
+      if (/^https?:\/\//i.test(decoded)) {
+        return decoded;
+      }
+    } catch (_err) {
+      // ignore decode failures
+    }
+    return _match;
+  });
+}
+
+function removeTrailingSourcesList(markdown: string): string {
+  const sourcesPattern =
+    /\n\s*Sources:\s*\n((?:\s*(?:-|\*|\d+\.)\s*\[[^\]]+\]\([^)]+\)\s*\n?)+)/i;
+  return markdown.replace(sourcesPattern, "\n");
+}
+
 async function upsertTumorBoardOutput(
   db: ReturnType<typeof getWorkerDb>,
   input: {
@@ -1023,13 +1048,16 @@ async function upsertTumorBoardOutput(
   },
 ) {
   const now = new Date();
+  const cleanReport = removeTrailingSourcesList(
+    stripVertexGroundingRedirects(input.reportMarkdown),
+  );
   await db
     .insert(aiTaskOutputs)
     .values({
       taskId: input.taskId,
       artifactType: "molecular_tumor_board_report",
       artifactKey: "latest",
-      result: JSON.stringify({ reportMarkdown: input.reportMarkdown }),
+      result: JSON.stringify({ reportMarkdown: cleanReport }),
       metadata: JSON.stringify(input.metadata),
       createdAt: now,
       updatedAt: now,
@@ -1039,7 +1067,7 @@ async function upsertTumorBoardOutput(
       set: {
         artifactType: "molecular_tumor_board_report",
         artifactKey: "latest",
-        result: JSON.stringify({ reportMarkdown: input.reportMarkdown }),
+        result: JSON.stringify({ reportMarkdown: cleanReport }),
         metadata: JSON.stringify(input.metadata),
         updatedAt: now,
       },
