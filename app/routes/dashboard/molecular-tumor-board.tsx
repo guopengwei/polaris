@@ -1,8 +1,10 @@
 import {
   AlertCircleIcon,
   CheckCircle2Icon,
+  CopyIcon,
   FileTextIcon,
   MicroscopeIcon,
+  PrinterIcon,
   RefreshCwIcon,
   SparklesIcon,
 } from "lucide-react";
@@ -192,7 +194,8 @@ export default function MolecularTumorBoardRoute() {
   const { sources, tasks } = useLoaderData<typeof loader>();
   const fetcher = useFetcher<ActionResult>();
   const revalidator = useRevalidator();
-  const t = useTranslations().dashboard.molecularTumorBoard;
+  const t = useTranslations();
+  const boardT = t.dashboard.molecularTumorBoard;
   const lastHandledTaskId = useRef<string | null>(null);
   const lastHandledError = useRef<string | null>(null);
 
@@ -210,7 +213,7 @@ export default function MolecularTumorBoardRoute() {
       fetcher.data.success === false &&
       fetcher.data.error === "payment_required"
     ) {
-      const message = formatTranslation(t.toasts.paymentRequired, {
+      const message = formatTranslation(boardT.toasts.paymentRequired, {
         credits: MOLECULAR_TUMOR_BOARD_CREDITS,
       });
       if (message !== lastHandledError.current) {
@@ -222,13 +225,13 @@ export default function MolecularTumorBoardRoute() {
     }
     if (fetcher.data.success) {
       if ("refreshed" in fetcher.data) {
-        // toast.success(t.toasts.refreshed); // Silence toast on auto-refresh
+        // toast.success(boardT.toasts.refreshed); // Silence toast on auto-refresh
         revalidator.revalidate();
         lastHandledError.current = null;
         return;
       }
       if (fetcher.data.taskId !== lastHandledTaskId.current) {
-        toast.success(t.toasts.started);
+        toast.success(boardT.toasts.started);
         setSelectedTaskId(fetcher.data.taskId);
         revalidator.revalidate();
         lastHandledTaskId.current = fetcher.data.taskId;
@@ -238,15 +241,15 @@ export default function MolecularTumorBoardRoute() {
     }
 
     const message =
-      fetcher.data.error in t.errors
-        ? t.errors[fetcher.data.error as keyof typeof t.errors]
-        : (t.errors.unknown_error ?? t.toasts.failed);
+      fetcher.data.error in boardT.errors
+        ? boardT.errors[fetcher.data.error as keyof typeof boardT.errors]
+        : (boardT.errors.unknown_error ?? boardT.toasts.failed);
     if (message !== lastHandledError.current) {
       toast.error(message);
       lastHandledError.current = message;
       lastHandledTaskId.current = null;
     }
-  }, [fetcher.data, fetcher.state, revalidator, t]);
+  }, [fetcher.data, fetcher.state, revalidator, boardT]);
 
   // Auto-poll for status updates when processing
   useEffect(() => {
@@ -267,6 +270,20 @@ export default function MolecularTumorBoardRoute() {
 
     return () => clearInterval(timer);
   }, [selectedTask, fetcher]);
+
+  const handleCopyReport = async () => {
+    if (!selectedTask?.reportMarkdown) return;
+    try {
+      await navigator.clipboard.writeText(selectedTask.reportMarkdown);
+      toast.success(boardT.toasts.copied);
+    } catch (_err) {
+      toast.error(t.errors.unexpected);
+    }
+  };
+
+  const handlePrintReport = () => {
+    window.print();
+  };
 
   const isRevalidating = revalidator.state !== "idle";
   const hasActiveTask = tasks.some(
@@ -294,31 +311,37 @@ export default function MolecularTumorBoardRoute() {
     selectedTask?.status === "queued" || selectedTask?.status === "processing";
 
   return (
-    <div className="space-y-8">
-      <MolecularTumorBoardHero t={t} />
+    <div className="space-y-8 print:space-y-0">
+      <div className="print:hidden">
+        <MolecularTumorBoardHero t={boardT} />
+      </div>
 
       {isProcessing && selectedTask && (
-        <MolecularTumorBoardProgressCard task={selectedTask} t={t} />
+        <div className="print:hidden">
+          <MolecularTumorBoardProgressCard task={selectedTask} t={boardT} />
+        </div>
       )}
 
       <div className="grid gap-6 lg:grid-cols-[340px,1fr]">
-        <div className="space-y-6">
+        <div className="space-y-6 print:hidden">
           <Card>
             <CardHeader>
-              <CardTitle className="text-base">{t.actions.generate}</CardTitle>
-              <CardDescription>{t.description}</CardDescription>
+              <CardTitle className="text-base">
+                {boardT.actions.generate}
+              </CardTitle>
+              <CardDescription>{boardT.description}</CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="space-y-2">
                 <SourceStatus
-                  title={t.requirements.pathology}
+                  title={boardT.requirements.pathology}
                   source={sources.pathologyReport}
-                  missingLabel={t.requirements.missingPathology}
+                  missingLabel={boardT.requirements.missingPathology}
                 />
                 <SourceStatus
-                  title={t.requirements.genomics}
+                  title={boardT.requirements.genomics}
                   source={sources.genomicsReport}
-                  missingLabel={t.requirements.missingGenomics}
+                  missingLabel={boardT.requirements.missingGenomics}
                 />
               </div>
 
@@ -326,12 +349,12 @@ export default function MolecularTumorBoardRoute() {
                 <div className="rounded-md bg-muted/50 p-3 text-muted-foreground text-xs">
                   <div className="flex flex-wrap items-center gap-3">
                     <div className="flex-1">
-                      {t.requirements.hint}{" "}
+                      {boardT.requirements.hint}{" "}
                       <a
                         href={href("/dashboard/documents")}
                         className="underline underline-offset-4"
                       >
-                        {t.actions.openDocuments}
+                        {boardT.actions.openDocuments}
                       </a>
                       .
                     </div>
@@ -347,7 +370,7 @@ export default function MolecularTumorBoardRoute() {
                         className={`mr-2 size-3.5 ${isRevalidating ? "animate-spin" : ""}`}
                         aria-hidden
                       />
-                      {t.actions.recheckSources}
+                      {boardT.actions.recheckSources}
                     </Button>
                   </div>
                 </div>
@@ -361,12 +384,12 @@ export default function MolecularTumorBoardRoute() {
                   className="w-full"
                 >
                   <SparklesIcon className="mr-2 size-4" aria-hidden />
-                  {t.actions.generate}
+                  {boardT.actions.generate}
                 </Button>
               </fetcher.Form>
 
               <p className="text-center text-muted-foreground text-xs">
-                {formatTranslation(t.actions.creditCost, {
+                {formatTranslation(boardT.actions.creditCost, {
                   credits: MOLECULAR_TUMOR_BOARD_CREDITS,
                 })}
               </p>
@@ -380,7 +403,7 @@ export default function MolecularTumorBoardRoute() {
                   }
                   freeTrialRemaining={paymentData.freeTrialRemaining}
                   creditBalance={paymentData.creditBalance}
-                  serviceName={t.title}
+                  serviceName={boardT.title}
                   creditsRequired={MOLECULAR_TUMOR_BOARD_CREDITS}
                 />
               )}
@@ -389,13 +412,15 @@ export default function MolecularTumorBoardRoute() {
 
           <Card className="h-fit">
             <CardHeader>
-              <CardTitle className="text-base">{t.history.title}</CardTitle>
-              <CardDescription>{t.history.description}</CardDescription>
+              <CardTitle className="text-base">
+                {boardT.history.title}
+              </CardTitle>
+              <CardDescription>{boardT.history.description}</CardDescription>
             </CardHeader>
             <CardContent className="pt-0">
               {tasks.length === 0 ? (
                 <div className="py-4 text-center text-muted-foreground text-sm">
-                  {t.history.empty}
+                  {boardT.history.empty}
                 </div>
               ) : (
                 <ScrollArea className="h-[400px] pr-2">
@@ -415,12 +440,12 @@ export default function MolecularTumorBoardRoute() {
                             <span className="font-medium text-sm">
                               {new Date(task.queuedAt).toLocaleDateString()}
                             </span>
-                            <StatusBadge status={task.status} t={t} />
+                            <StatusBadge status={task.status} t={boardT} />
                           </div>
                           <span className="line-clamp-1 text-muted-foreground text-xs">
                             {task.status === "completed"
-                              ? t.history.reportReadyLabel
-                              : t.history.runNumberTemplate.replace(
+                              ? boardT.history.reportReadyLabel
+                              : boardT.history.runNumberTemplate.replace(
                                   "{id}",
                                   task.taskId.slice(0, 4),
                                 )}
@@ -435,21 +460,23 @@ export default function MolecularTumorBoardRoute() {
           </Card>
         </div>
 
-        <div className="space-y-4">
+        <div className="space-y-4 print:space-y-0">
           {!selectedTask ? (
-            <div className="flex h-[400px] flex-col items-center justify-center rounded-lg border border-dashed p-12 text-center">
+            <div className="flex h-[400px] flex-col items-center justify-center rounded-lg border border-dashed p-12 text-center print:hidden">
               <MicroscopeIcon className="mb-4 size-10 text-muted-foreground/40" />
-              <h3 className="font-semibold text-lg">{t.viewer.empty}</h3>
+              <h3 className="font-semibold text-lg">{boardT.viewer.empty}</h3>
               <p className="mt-1 max-w-sm text-muted-foreground text-sm">
-                {t.viewer.emptyDescription}
+                {boardT.viewer.emptyDescription}
               </p>
             </div>
           ) : (
-            <Card className="flex min-h-[600px] flex-col">
-              <CardHeader className="border-b bg-muted/5">
+            <Card className="flex min-h-[600px] flex-col print:min-h-0 print:border-none print:shadow-none">
+              <CardHeader className="border-b bg-muted/5 print:hidden">
                 <div className="flex flex-wrap items-center justify-between gap-4">
                   <div className="space-y-1">
-                    <CardTitle className="text-xl">{t.viewer.title}</CardTitle>
+                    <CardTitle className="text-xl">
+                      {boardT.viewer.title}
+                    </CardTitle>
                     <div className="flex items-center gap-2 text-muted-foreground text-sm">
                       <span>
                         {new Date(selectedTask.queuedAt).toLocaleString()}
@@ -459,39 +486,62 @@ export default function MolecularTumorBoardRoute() {
                           <span>•</span>
                           <span className="inline-flex items-center gap-1">
                             <SparklesIcon className="size-3" />
-                            {selectedTask.agent || t.viewer.deepResearchAgent}
+                            {selectedTask.agent ||
+                              boardT.viewer.deepResearchAgent}
                           </span>
                         </>
                       )}
                     </div>
                   </div>
-                  {selectedTask.status !== "completed" && (
-                    <fetcher.Form method="post">
-                      <input type="hidden" name="intent" value="refresh" />
-                      <input
-                        type="hidden"
-                        name="taskId"
-                        value={selectedTask.taskId}
-                      />
-                      <Button
-                        type="submit"
-                        variant="outline"
-                        size="sm"
-                        disabled={fetcher.state !== "idle"}
-                      >
-                        <RefreshCwIcon
-                          className={`mr-2 size-3.5 ${fetcher.state !== "idle" ? "animate-spin" : ""}`}
-                          aria-hidden
+                  <div className="flex items-center gap-2">
+                    {selectedTask.status === "completed" && (
+                      <>
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={handleCopyReport}
+                        >
+                          <CopyIcon className="mr-2 size-3.5" aria-hidden />
+                          {boardT.actions.copy}
+                        </Button>
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={handlePrintReport}
+                        >
+                          <PrinterIcon className="mr-2 size-3.5" aria-hidden />
+                          {boardT.actions.print}
+                        </Button>
+                      </>
+                    )}
+                    {selectedTask.status !== "completed" && (
+                      <fetcher.Form method="post">
+                        <input type="hidden" name="intent" value="refresh" />
+                        <input
+                          type="hidden"
+                          name="taskId"
+                          value={selectedTask.taskId}
                         />
-                        {t.actions.refresh}
-                      </Button>
-                    </fetcher.Form>
-                  )}
+                        <Button
+                          type="submit"
+                          variant="outline"
+                          size="sm"
+                          disabled={fetcher.state !== "idle"}
+                        >
+                          <RefreshCwIcon
+                            className={`mr-2 size-3.5 ${fetcher.state !== "idle" ? "animate-spin" : ""}`}
+                            aria-hidden
+                          />
+                          {boardT.actions.refresh}
+                        </Button>
+                      </fetcher.Form>
+                    )}
+                  </div>
                 </div>
               </CardHeader>
 
               {selectedTask.lastError && selectedTask.status === "failed" && (
-                <div className="flex items-start gap-2 border-destructive/20 border-b bg-destructive/10 p-4 text-destructive text-sm">
+                <div className="flex items-start gap-2 border-destructive/20 border-b bg-destructive/10 p-4 text-destructive text-sm print:hidden">
                   <AlertCircleIcon className="size-5 shrink-0" />
                   <p>{selectedTask.lastError}</p>
                 </div>
@@ -499,15 +549,15 @@ export default function MolecularTumorBoardRoute() {
 
               <CardContent className="flex-1 p-0">
                 {selectedTask.reportMarkdown ? (
-                  <ScrollArea className="h-[800px]">
-                    <div className="p-6 md:p-8">
+                  <ScrollArea className="h-[800px] print:h-auto">
+                    <div className="p-6 md:p-8 print:p-0">
                       <div className="prose prose-sm dark:prose-invert max-w-none prose-headings:font-semibold prose-a:text-primary hover:prose-a:underline">
                         <Streamdown>{selectedTask.reportMarkdown}</Streamdown>
                       </div>
                     </div>
                   </ScrollArea>
                 ) : (
-                  <div className="flex h-full flex-col items-center justify-center p-12 text-center text-muted-foreground">
+                  <div className="flex h-full flex-col items-center justify-center p-12 text-center text-muted-foreground print:hidden">
                     {selectedTask.status === "processing" ? (
                       <div className="space-y-3">
                         <div className="relative mx-auto flex size-12">
@@ -516,14 +566,14 @@ export default function MolecularTumorBoardRoute() {
                             <SparklesIcon className="size-6 text-sky-600 dark:text-sky-400" />
                           </span>
                         </div>
-                        <p>{t.viewer.processingHint}</p>
+                        <p>{boardT.viewer.processingHint}</p>
                       </div>
                     ) : selectedTask.status === "queued" ? (
-                      <p>{t.viewer.queuedHint}</p>
+                      <p>{boardT.viewer.queuedHint}</p>
                     ) : selectedTask.status === "failed" ? (
-                      <p>{t.viewer.failedHint}</p>
+                      <p>{boardT.viewer.failedHint}</p>
                     ) : (
-                      <p>{t.viewer.emptyReportHint}</p>
+                      <p>{boardT.viewer.emptyReportHint}</p>
                     )}
                   </div>
                 )}
