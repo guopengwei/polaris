@@ -1651,6 +1651,8 @@ export const ms: TranslationDictionaryOverride = {
         openDocuments: "Buka dokumen",
         recheckSources: "Periksa semula laporan",
         creditCost: "Menggunakan {credits} kredit setiap laporan.",
+        copy: "Copy report",
+        print: "Print report",
       },
       requirements: {
         pathology: "Laporan patologi",
@@ -1709,6 +1711,7 @@ export const ms: TranslationDictionaryOverride = {
         failed: "Ada ralat. Cuba lagi.",
         paymentRequired:
           "Tambah kredit untuk menjana laporan. Analisis ini menggunakan {credits} kredit.",
+        copied: "Report copied to clipboard.",
       },
     },
     title: "Papan Pemuka",

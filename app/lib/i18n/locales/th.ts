@@ -1602,6 +1602,8 @@ export const th: TranslationDictionaryOverride = {
         openDocuments: "เปิดเอกสาร",
         recheckSources: "ตรวจสอบรายงานอีกครั้ง",
         creditCost: "ใช้เครดิต {credits} ต่อรายงาน",
+        copy: "Copy report",
+        print: "Print report",
       },
       requirements: {
         pathology: "รายงานพยาธิวิทยา",
@@ -1653,6 +1655,7 @@ export const th: TranslationDictionaryOverride = {
         refreshed: "อัปเดตสถานะแล้ว.",
         failed: "เกิดข้อผิดพลาด โปรดลองอีกครั้ง.",
         paymentRequired: "เติมเครดิตเพื่อสร้างรายงาน การวิเคราะห์นี้ใช้ {credits} เครดิต.",
+        copied: "Report copied to clipboard.",
       },
     },
     title: "แดชบอร์ด",

@@ -1778,6 +1778,8 @@ export const ja: TranslationDictionaryOverride = {
         openDocuments: "ドキュメントを開く",
         recheckSources: "レポートを再確認",
         creditCost: "1 レポートにつき {credits} クレジットを使用します。",
+        copy: "Copy report",
+        print: "Print report",
       },
       requirements: {
         pathology: "病理レポート",
@@ -1838,6 +1840,7 @@ export const ja: TranslationDictionaryOverride = {
         failed: "問題が発生しました。もう一度お試しください。",
         paymentRequired:
           "レポートを生成するにはクレジットを追加してください。この分析では {credits} クレジットを使用します。",
+        copied: "Report copied to clipboard.",
       },
     },
     title: "ダッシュボード",

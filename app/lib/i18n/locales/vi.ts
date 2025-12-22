@@ -1799,6 +1799,8 @@ export const vi: TranslationDictionaryOverride = {
         openDocuments: "Mở tài liệu",
         recheckSources: "Kiểm tra lại báo cáo",
         creditCost: "Sử dụng {credits} tín dụng cho mỗi báo cáo.",
+        copy: "Copy report",
+        print: "Print report",
       },
       requirements: {
         pathology: "Báo cáo giải phẫu bệnh",
@@ -1855,6 +1857,7 @@ export const vi: TranslationDictionaryOverride = {
         failed: "Đã xảy ra lỗi. Vui lòng thử lại.",
         paymentRequired:
           "Thêm tín dụng để tạo báo cáo. Phân tích này sử dụng {credits} tín dụng.",
+        copied: "Report copied to clipboard.",
       },
     },
     title: "Bảng điều khiển",

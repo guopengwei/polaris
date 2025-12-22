@@ -1862,6 +1862,8 @@ export const de: TranslationDictionaryOverride = {
         openDocuments: "Dokumente öffnen",
         recheckSources: "Berichte erneut prüfen",
         creditCost: "Verwendet {credits} Credits pro Bericht.",
+        copy: "Copy report",
+        print: "Print report",
       },
       requirements: {
         pathology: "Pathologiebericht",
@@ -1924,6 +1926,7 @@ export const de: TranslationDictionaryOverride = {
         failed: "Etwas ist schiefgelaufen. Bitte erneut versuchen.",
         paymentRequired:
           "Fügen Sie Credits hinzu, um einen Bericht zu erstellen. Diese Analyse verwendet {credits} Credits.",
+        copied: "Report copied to clipboard.",
       },
     },
     title: "Dashboard",

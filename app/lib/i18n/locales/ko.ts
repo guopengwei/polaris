@@ -1750,6 +1750,8 @@ export const ko: TranslationDictionaryOverride = {
         openDocuments: "문서 열기",
         recheckSources: "보고서 다시 확인",
         creditCost: "보고서당 {credits} 크레딧 사용.",
+        copy: "Copy report",
+        print: "Print report",
       },
       requirements: {
         pathology: "병리 보고서",
@@ -1808,6 +1810,7 @@ export const ko: TranslationDictionaryOverride = {
         failed: "문제가 발생했습니다. 다시 시도해주세요.",
         paymentRequired:
           "보고서를 생성하려면 크레딧을 추가하세요. 이번 분석에는 {credits} 크레딧이 사용됩니다.",
+        copied: "Report copied to clipboard.",
       },
     },
     title: "대시보드",
