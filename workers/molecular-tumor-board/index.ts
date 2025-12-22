@@ -66,6 +66,17 @@ interface CreateDeepResearchInteractionInput {
 const GEMINI_INTERACTIONS_BASE_URL =
   "https://generativelanguage.googleapis.com/v1beta/interactions";
 
+class DeepResearchError extends Error {
+  constructor(
+    message: string,
+    public status: number,
+    public detail?: string,
+  ) {
+    super(message);
+    this.name = "DeepResearchError";
+  }
+}
+
 function requireGeminiApiKey(env: MolecularTumorBoardWorkerEnv): string {
   const apiKey = env.GEMINI_API_KEY;
   if (!apiKey) {
@@ -149,11 +160,10 @@ async function createDeepResearchInteraction(
 
   if (!response.ok) {
     const detail = await readErrorBody(response);
-    throw new Error(
-      detail
-        ? `Deep Research create failed (${response.status}): ${detail}`
-        : `Deep Research create failed (${response.status})`,
-    );
+    const message = detail
+      ? `Deep Research create failed (${response.status}): ${detail}`
+      : `Deep Research create failed (${response.status})`;
+    throw new DeepResearchError(message, response.status, detail ?? undefined);
   }
 
   return parseInteraction((await response.json()) as unknown);
@@ -171,11 +181,10 @@ async function getDeepResearchInteraction(
 
   if (!response.ok) {
     const detail = await readErrorBody(response);
-    throw new Error(
-      detail
-        ? `Deep Research fetch failed (${response.status}): ${detail}`
-        : `Deep Research fetch failed (${response.status})`,
-    );
+    const message = detail
+      ? `Deep Research fetch failed (${response.status}): ${detail}`
+      : `Deep Research fetch failed (${response.status})`;
+    throw new DeepResearchError(message, response.status, detail ?? undefined);
   }
 
   return parseInteraction((await response.json()) as unknown);
@@ -477,6 +486,29 @@ async function processTask(
   const now = new Date();
 
   // -----------------------------------------------------------------------
+  // Step 0: Recovery (Check existing interaction)
+  // -----------------------------------------------------------------------
+  let currentInteraction: DeepResearchInteraction | null = null;
+  if (payload.interactionId) {
+    try {
+      currentInteraction = await getDeepResearchInteraction(
+        context.env,
+        payload.interactionId,
+      );
+    } catch (error) {
+      if (error instanceof DeepResearchError && error.status === 409) {
+        logger.warn(
+          "Deep Research interaction conflict (409). Resetting interactionId.",
+          { interactionId: payload.interactionId },
+        );
+        payload.interactionId = undefined;
+      } else {
+        throw error;
+      }
+    }
+  }
+
+  // -----------------------------------------------------------------------
   // Step 1: Initialize Interaction (if needed)
   // -----------------------------------------------------------------------
   if (!payload.interactionId) {
@@ -573,11 +605,8 @@ async function processTask(
   // -----------------------------------------------------------------------
   // Step 2: Poll Status
   // -----------------------------------------------------------------------
-  if (payload.interactionId) {
-    const interaction = await getDeepResearchInteraction(
-      context.env,
-      payload.interactionId,
-    );
+  if (currentInteraction) {
+    const interaction = currentInteraction;
     const status = resolveAiTaskStatus(interaction.status);
 
     if (status === "completed") {
