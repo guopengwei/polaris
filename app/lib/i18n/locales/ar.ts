@@ -1847,6 +1847,8 @@ export const ar: TranslationDictionaryOverride = {
         openDocuments: "فتح المستندات",
         recheckSources: "إعادة التحقق من التقارير",
         creditCost: "يستهلك {credits} رصيدًا لكل تقرير.",
+        copy: "Copy report",
+        print: "Print report",
       },
       requirements: {
         pathology: "تقرير علم الأمراض",
@@ -1902,6 +1904,7 @@ export const ar: TranslationDictionaryOverride = {
         failed: "حدث خطأ ما. يرجى المحاولة مرة أخرى.",
         paymentRequired:
           "أضف أرصدة لإنشاء تقرير. يستخدم هذا التحليل {credits} رصيدًا.",
+        copied: "Report copied to clipboard.",
       },
     },
     title: "لوحة التحكم",

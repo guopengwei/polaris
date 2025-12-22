@@ -1804,6 +1804,8 @@ export const fr: TranslationDictionaryOverride = {
         openDocuments: "Ouvrir les documents",
         recheckSources: "Revérifier les rapports",
         creditCost: "Utilise {credits} crédits par rapport.",
+        copy: "Copy report",
+        print: "Print report",
       },
       requirements: {
         pathology: "Compte rendu de pathologie",
@@ -1864,6 +1866,7 @@ export const fr: TranslationDictionaryOverride = {
         failed: "Une erreur est survenue. Veuillez réessayer.",
         paymentRequired:
           "Ajoutez des crédits pour générer un rapport. Cette analyse utilise {credits} crédits.",
+        copied: "Report copied to clipboard.",
       },
     },
     title: "Tableau de bord",

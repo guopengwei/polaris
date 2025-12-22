@@ -1791,6 +1791,8 @@ export const id: TranslationDictionaryOverride = {
         openDocuments: "Buka dokumen",
         recheckSources: "Periksa ulang laporan",
         creditCost: "Menggunakan {credits} kredit per laporan.",
+        copy: "Copy report",
+        print: "Print report",
       },
       requirements: {
         pathology: "Laporan patologi",
@@ -1849,6 +1851,7 @@ export const id: TranslationDictionaryOverride = {
         failed: "Terjadi kesalahan. Silakan coba lagi.",
         paymentRequired:
           "Tambahkan kredit untuk membuat laporan. Analisis ini memakai {credits} kredit.",
+        copied: "Report copied to clipboard.",
       },
     },
     title: "Dasbor",
