@@ -1,0 +1,267 @@
+import { randomUUID } from "node:crypto";
+import { eq } from "drizzle-orm";
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
+
+import {
+  aiTasks,
+  documentInsights,
+  documentProcessingJobs,
+  documents,
+  molecularTumorBoardReports,
+  user,
+} from "~/lib/database/schema";
+
+import { createTestContext } from "./utils/test-env";
+
+describe("molecular tumor board service", () => {
+  let context: Awaited<ReturnType<typeof createTestContext>>;
+  let startMolecularTumorBoardTask: typeof import("~/lib/services/molecular-tumor-board.server").startMolecularTumorBoardTask;
+
+  beforeAll(async () => {
+    context = await createTestContext();
+    (
+      globalThis as typeof globalThis & { __CLOUDFLARE_ENV__?: unknown }
+    ).__CLOUDFLARE_ENV__ = context.env;
+    const module = await import("~/lib/services/molecular-tumor-board.server");
+    startMolecularTumorBoardTask = module.startMolecularTumorBoardTask;
+  });
+
+  afterAll(() => {
+    delete (globalThis as typeof globalThis & { __CLOUDFLARE_ENV__?: unknown })
+      .__CLOUDFLARE_ENV__;
+    context?.dispose();
+  });
+
+  beforeEach(async () => {
+    const { db } = context;
+    await db.delete(molecularTumorBoardReports).run();
+    await db.delete(aiTasks).run();
+    await db.delete(documentInsights).run();
+    await db.delete(documentProcessingJobs).run();
+    await db.delete(documents).run();
+    context.queues.molecularTumorBoard.drain();
+  });
+
+  async function seedPatient() {
+    const { db } = context;
+    const patientId = randomUUID();
+    const now = new Date();
+
+    await db.insert(user).values({
+      id: patientId,
+      email: `${patientId}@example.com`,
+      name: "Tumor Board Patient",
+      emailVerified: true,
+      image: null,
+      role: "patient",
+      banned: false,
+      banReason: null,
+      banExpires: null,
+      createdAt: now,
+      updatedAt: now,
+    });
+
+    return patientId;
+  }
+
+  async function seedDocuments(patientId: string) {
+    const { db } = context;
+    const now = new Date();
+
+    const pathologyId = randomUUID();
+    await db.insert(documents).values({
+      id: pathologyId,
+      patientId,
+      title: "Pathology Report",
+      documentType: "Pathology",
+      status: "ready",
+      storageKey: "pathology-key",
+      checksum: "checksum-1",
+      contentType: "application/pdf",
+      sizeBytes: 1024,
+      uploadedAt: now,
+      createdAt: now,
+      updatedAt: now,
+    });
+
+    const pathologyJobId = randomUUID();
+    await db.insert(documentProcessingJobs).values({
+      id: pathologyJobId,
+      documentId: pathologyId,
+      patientId,
+      jobType: "ingestion",
+      status: "completed",
+      queuedAt: now,
+      updatedAt: now,
+    });
+
+    await db.insert(documentInsights).values({
+      jobId: pathologyJobId,
+      documentId: pathologyId,
+      patientId,
+      extractedText: "Pathology findings: Stage II adenocarcinoma.",
+      createdAt: now,
+      updatedAt: now,
+    });
+
+    const genomicsId = randomUUID();
+    await db.insert(documents).values({
+      id: genomicsId,
+      patientId,
+      title: "Genomics Report",
+      documentType: "Genomics",
+      status: "ready",
+      storageKey: "genomics-key",
+      checksum: "checksum-2",
+      contentType: "application/pdf",
+      sizeBytes: 1024,
+      uploadedAt: now,
+      createdAt: now,
+      updatedAt: now,
+    });
+
+    const genomicsJobId = randomUUID();
+    await db.insert(documentProcessingJobs).values({
+      id: genomicsJobId,
+      documentId: genomicsId,
+      patientId,
+      jobType: "ingestion",
+      status: "completed",
+      queuedAt: now,
+      updatedAt: now,
+    });
+
+    await db.insert(documentInsights).values({
+      jobId: genomicsJobId,
+      documentId: genomicsId,
+      patientId,
+      extractedText: "Genomics findings: KRAS mutation detected.",
+      createdAt: now,
+      updatedAt: now,
+    });
+
+    return {
+      pathologyReport: {
+        documentId: pathologyId,
+        title: "Pathology Report",
+        documentType: "Pathology",
+        uploadedAt: now.toISOString(),
+        updatedAt: now.toISOString(),
+        extractedText: "Pathology findings: Stage II adenocarcinoma.",
+      },
+      genomicsReport: {
+        documentId: genomicsId,
+        title: "Genomics Report",
+        documentType: "Genomics",
+        uploadedAt: now.toISOString(),
+        updatedAt: now.toISOString(),
+        extractedText: "Genomics findings: KRAS mutation detected.",
+      },
+    };
+  }
+
+  it("starts a new task when none exists", async () => {
+    const patientId = await seedPatient();
+    const sources = await seedDocuments(patientId);
+
+    const result = await startMolecularTumorBoardTask(context.env, {
+      patientId,
+      userRole: "patient",
+      sources,
+      language: "en",
+    });
+
+    expect(result.status).toBe("queued");
+    expect(result.taskId).toBeDefined();
+
+    const queueMessages = context.queues.molecularTumorBoard.drain();
+    expect(queueMessages).toHaveLength(1);
+    expect((queueMessages[0] as { action: string }).action).toBe("start");
+  });
+
+  it("retries a failed task by reusing it instead of failing with unique constraint", async () => {
+    const patientId = await seedPatient();
+    const sources = await seedDocuments(patientId);
+
+    // 1. Start the task first time
+    const result1 = await startMolecularTumorBoardTask(context.env, {
+      patientId,
+      userRole: "patient",
+      sources,
+      language: "en",
+    });
+
+    expect(result1.status).toBe("queued");
+    context.queues.molecularTumorBoard.drain(); // clear queue
+
+    // 2. Simulate task failure
+    const { db } = context;
+    await db
+      .update(aiTasks)
+      .set({
+        status: "failed",
+        lastError: "Some random error",
+      })
+      .where(eq(aiTasks.id, result1.taskId))
+      .run();
+
+    // Check it is failed
+    const failedTask = await db.query.aiTasks.findFirst({
+      where: (tasks, { eq }) => eq(tasks.id, result1.taskId),
+    });
+    expect(failedTask?.status).toBe("failed");
+
+    // 3. Retry with same inputs
+    const result2 = await startMolecularTumorBoardTask(context.env, {
+      patientId,
+      userRole: "patient",
+      sources,
+      language: "en",
+    });
+
+    // 4. Verification
+    expect(result2.taskId).toBe(result1.taskId); // Should reuse ID
+    expect(result2.status).toBe("queued"); // Should be back to queued
+
+    const updatedTask = await db.query.aiTasks.findFirst({
+      where: (tasks, { eq }) => eq(tasks.id, result1.taskId),
+    });
+    expect(updatedTask?.status).toBe("queued");
+    expect(updatedTask?.lastError).toBeNull();
+    expect(updatedTask?.attempts).toBe(0);
+
+    const queueMessages = context.queues.molecularTumorBoard.drain();
+    expect(queueMessages).toHaveLength(1); // Should be re-enqueued
+    expect((queueMessages[0] as { taskId: string }).taskId).toBe(
+      result1.taskId,
+    );
+  });
+
+  it("returns existing task if already queued (idempotency)", async () => {
+    const patientId = await seedPatient();
+    const sources = await seedDocuments(patientId);
+
+    const result1 = await startMolecularTumorBoardTask(context.env, {
+      patientId,
+      userRole: "patient",
+      sources,
+      language: "en",
+    });
+
+    const result2 = await startMolecularTumorBoardTask(context.env, {
+      patientId,
+      userRole: "patient",
+      sources,
+      language: "en",
+    });
+
+    expect(result2.taskId).toBe(result1.taskId);
+    expect(result2.status).toBe("queued");
+
+    // Queue should have 1 message (from first call), not 2?
+    // Actually startMolecularTumorBoardTask only enqueues if it creates/updates.
+    // If it returns existing in-flight, it doesn't re-enqueue.
+    const queueMessages = context.queues.molecularTumorBoard.drain();
+    expect(queueMessages).toHaveLength(1);
+  });
+});

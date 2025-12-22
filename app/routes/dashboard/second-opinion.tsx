@@ -42,6 +42,7 @@ import {
   getRunsFromCredits,
 } from "~/lib/constants/credits";
 import { isPatientRole } from "~/lib/constants/roles";
+import { useAdaptivePolling } from "~/lib/hooks/use-adaptive-polling";
 import { useI18n, useTranslations } from "~/lib/i18n/context";
 import { getDateFnsLocale } from "~/lib/i18n/date-fns";
 import {
@@ -317,30 +318,11 @@ export default function SecondOpinionPage() {
 
   const hasPendingJobs = pendingJobs.length > 0;
 
-  useEffect(() => {
-    if (pendingJobs.length === 0) return;
-
-    // Calculate longest running job duration
-    const longestRunningJob = Math.max(
-      ...pendingJobs.map(
-        (job) => Date.now() - new Date(job.queuedAt).getTime(),
-      ),
-    );
-
-    // Adaptive polling: 2s → 4s → 8s based on job duration
-    const interval =
-      longestRunningJob < 60000
-        ? 2000
-        : longestRunningJob < 120000
-          ? 4000
-          : 8000;
-
-    const timer = setInterval(() => {
-      revalidator.revalidate();
-    }, interval);
-
-    return () => clearInterval(timer);
-  }, [pendingJobs, revalidator]);
+  useAdaptivePolling({
+    pendingItems: pendingJobs,
+    poll: () => revalidator.revalidate(),
+    isEnabled: pendingJobs.length > 0,
+  });
 
   return (
     <div className="space-y-8">
