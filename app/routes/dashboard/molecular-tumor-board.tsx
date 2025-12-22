@@ -215,11 +215,15 @@ export default function MolecularTumorBoardRoute() {
   const t = useTranslations();
   const boardT = t.dashboard.molecularTumorBoard;
   const lastHandledError = useRef<string | null>(null);
+  const lastHandledInfo = useRef<string | null>(null);
   const lastRefreshSource = useRef<"auto" | "manual" | null>(null);
 
   const selectedTask = tasks[0] ?? null;
 
   useEffect(() => {
+    if (fetcher.state === "submitting") {
+      lastHandledInfo.current = null;
+    }
     if (fetcher.state === "idle" || !fetcher.formData) return;
     const intent = fetcher.formData.get("intent");
     if (intent === "refresh") {
@@ -257,6 +261,7 @@ export default function MolecularTumorBoardRoute() {
         }
         revalidator.revalidate();
         lastHandledError.current = null;
+        lastHandledInfo.current = null;
         lastRefreshSource.current = null;
         return;
       }
@@ -264,7 +269,12 @@ export default function MolecularTumorBoardRoute() {
         "cached" in fetcher.data ? Boolean(fetcher.data.cached) : false;
       const status = "status" in fetcher.data ? fetcher.data.status : null;
       if (wasCached || status === "completed") {
-        toast.info("Latest report already matches the current inputs.");
+        const alreadyLatestMessage =
+          "Latest report already matches the current inputs.";
+        if (alreadyLatestMessage !== lastHandledInfo.current) {
+          toast.info(alreadyLatestMessage);
+          lastHandledInfo.current = alreadyLatestMessage;
+        }
         revalidator.revalidate();
         lastHandledError.current = null;
         return;
@@ -272,6 +282,7 @@ export default function MolecularTumorBoardRoute() {
       toast.success(boardT.toasts.started);
       revalidator.revalidate();
       lastHandledError.current = null;
+      lastHandledInfo.current = null;
       return;
     }
 
