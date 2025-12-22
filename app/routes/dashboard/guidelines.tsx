@@ -45,6 +45,7 @@ import { CREDITS_PER_ANALYSIS } from "~/lib/constants/credits";
 import { isPatientRole } from "~/lib/constants/roles";
 import { db } from "~/lib/database/db.server";
 import { userGuidelineSelections } from "~/lib/database/schema";
+import { useAdaptivePolling } from "~/lib/hooks/use-adaptive-polling";
 import { useTranslations } from "~/lib/i18n/context";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries";
 import { resolveEffectiveAiLanguageResolution } from "~/lib/i18n/effective-language.server";
@@ -460,30 +461,11 @@ export default function GuidelinesPage() {
     suggestionsPaymentRequired,
   ]);
 
-  useEffect(() => {
-    if (pendingJobs.length === 0) return;
-
-    // Calculate longest running job duration
-    const longestRunningJob = Math.max(
-      ...pendingJobs.map(
-        (job) => Date.now() - new Date(job.queuedAt).getTime(),
-      ),
-    );
-
-    // Adaptive polling: 2s → 4s → 8s based on job duration
-    const interval =
-      longestRunningJob < 30000
-        ? 2000
-        : longestRunningJob < 90000
-          ? 4000
-          : 8000;
-
-    const timer = setInterval(() => {
-      revalidator.revalidate();
-    }, interval);
-
-    return () => clearInterval(timer);
-  }, [pendingJobs, revalidator]);
+  useAdaptivePolling({
+    pendingItems: pendingJobs,
+    poll: () => revalidator.revalidate(),
+    isEnabled: pendingJobs.length > 0,
+  });
 
   const directRecommendations =
     suggestionsFetcher.data?.success === true &&

@@ -3612,6 +3612,7 @@ export const en = {
         recheckSources: "Recheck for reports",
         creditCost: "Uses {credits} credits per report.",
         copy: "Copy report",
+        retry: "Retry generation",
         print: "Print report",
       },
       requirements: {

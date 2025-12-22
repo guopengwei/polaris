@@ -23,7 +23,7 @@ const MOLECULAR_TUMOR_BOARD_SERVICE_TYPE = "molecular_tumor_board" as const;
 export const DEFAULT_DEEP_RESEARCH_AGENT =
   "deep-research-pro-preview-12-2025" as const;
 
-const PROMPT_VERSION = 2 as const;
+const PROMPT_VERSION = 3 as const;
 
 type AiTaskStatus = "queued" | "processing" | "completed" | "failed";
 
@@ -369,6 +369,12 @@ export async function startMolecularTumorBoardTask(
     force?: boolean;
   },
 ): Promise<{ taskId: string; status: AiTaskStatus; cached?: boolean }> {
+  if (!env.MOLECULAR_TUMOR_BOARD_QUEUE) {
+    throw new Error(
+      "Service configuration error: MOLECULAR_TUMOR_BOARD_QUEUE is not bound",
+    );
+  }
+
   const pathology = input.sources.pathologyReport;
   const genomics = input.sources.genomicsReport;
   if (!pathology || !genomics) {
@@ -450,8 +456,9 @@ export async function startMolecularTumorBoardTask(
     }
   }
 
-  // Avoid duplicate runs while an existing task with the same inputs is active
-  const [inFlight] = await db
+  // Check for any existing task with the same inputs (idempotency key)
+  // This handles in-flight tasks as well as failed tasks that are being retried
+  const [existingTask] = await db
     .select({
       id: aiTasks.id,
       status: aiTasks.status,
@@ -462,13 +469,47 @@ export async function startMolecularTumorBoardTask(
         eq(aiTasks.patientId, input.patientId),
         eq(aiTasks.taskType, MOLECULAR_TUMOR_BOARD_TASK_TYPE),
         eq(aiTasks.idempotencyKey, inputHash),
-        inArray(aiTasks.status, ["queued", "processing"]),
       ),
     )
     .limit(1);
 
-  if (inFlight) {
-    return { taskId: inFlight.id, status: inFlight.status };
+  if (existingTask) {
+    // If the task failed, we can retry it by resetting its status
+    if (existingTask.status === "failed") {
+      const now = new Date();
+      await db.batch([
+        db
+          .update(aiTasks)
+          .set({
+            status: "queued",
+            lastError: null,
+            attempts: 0,
+            queuedAt: now,
+            updatedAt: now,
+          })
+          .where(eq(aiTasks.id, existingTask.id)),
+
+        db
+          .update(molecularTumorBoardReports)
+          .set({
+            status: "queued",
+            updatedAt: now,
+          })
+          .where(eq(molecularTumorBoardReports.id, existingTask.id)),
+      ]);
+
+      await env.MOLECULAR_TUMOR_BOARD_QUEUE.send({
+        taskId: existingTask.id,
+        patientId: input.patientId,
+        language: input.language,
+        action: "start",
+      });
+
+      return { taskId: existingTask.id, status: "queued" };
+    }
+
+    // For queued, processing, or completed, return the existing status
+    return { taskId: existingTask.id, status: existingTask.status };
   }
 
   const now = new Date();
@@ -554,6 +595,12 @@ export async function refreshMolecularTumorBoardTask(
   env: Env,
   input: { patientId: string; taskId: string },
 ): Promise<{ status: AiTaskStatus; reportMarkdown: string | null }> {
+  if (!env.MOLECULAR_TUMOR_BOARD_QUEUE) {
+    throw new Error(
+      "Service configuration error: MOLECULAR_TUMOR_BOARD_QUEUE is not bound",
+    );
+  }
+
   const [task] = await db
     .select()
     .from(aiTasks)

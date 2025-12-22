@@ -34,7 +34,7 @@ import type { MolecularTumorBoardQueueMessage } from "./types";
 const MOLECULAR_TUMOR_BOARD_QUEUE_NAME = "polaris-molecular-tumor-board";
 const MOLECULAR_TUMOR_BOARD_TASK_TYPE = "molecular_tumor_board";
 const _DEFAULT_DEEP_RESEARCH_AGENT = "deep-research-pro-preview-12-2025";
-const PROMPT_VERSION = 2;
+const PROMPT_VERSION = 3;
 const MAX_QUEUE_ATTEMPTS = 5;
 const RETRY_DELAY_SECONDS = 60;
 
@@ -468,7 +468,10 @@ async function processTask(
   }
 
   if (task.status === "completed" || task.status === "failed") {
-    logger.info("Task already final", { status: task.status });
+    logger.info("Task already final", {
+      status: task.status,
+      lastError: task.status === "failed" ? task.lastError : undefined,
+    });
     return;
   }
 
@@ -528,6 +531,10 @@ async function processTask(
     if (!pathology || !genomics) {
       const error =
         "Missing required pathology or genomics report for task input.";
+      logger.error(error, {
+        hasPathology: !!pathology,
+        hasGenomics: !!genomics,
+      });
       await markMolecularTumorBoardFailure(db, {
         taskId: message.taskId,
         patientId: message.patientId,
@@ -728,6 +735,11 @@ async function enqueuePoll(
   message: MolecularTumorBoardQueueMessage,
   delaySeconds: number,
 ) {
+  if (!env.MOLECULAR_TUMOR_BOARD_QUEUE) {
+    throw new Error(
+      "MOLECULAR_TUMOR_BOARD_QUEUE is not bound in worker environment",
+    );
+  }
   // Use the queue binding to send a message
   await env.MOLECULAR_TUMOR_BOARD_QUEUE.send(
     { ...message, action: "poll" },
@@ -969,7 +981,9 @@ For each: trial title, NCT ID, key inclusion criteria, target alteration, phase,
 - If multiple reasonable paths exist, present options with pros/cons.
 
 ## 8) References
-- Numbered references with URLs (NCCN/ASCO/ESMO where available, FDA labels, pivotal trials, high-quality reviews).
+- Use one numbered list (start at 1) that matches inline [n] citations.
+- Each item: concise title, source (journal/year), and a direct URL (PubMed/DOI/guideline/FDA).
+- Do NOT add a separate "Sources" section or extra link list. Avoid redirect URLs.
 
 # QUALITY BAR
 Be explicit about uncertainty. Never invent results not present in the OCR. If a key element is missing, say so.

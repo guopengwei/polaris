@@ -8,7 +8,7 @@ import {
   RefreshCwIcon,
   SparklesIcon,
 } from "lucide-react";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useRef } from "react";
 import type {
   ActionFunctionArgs,
   LoaderFunctionArgs,
@@ -38,6 +38,7 @@ import {
 import { ScrollArea } from "~/components/ui/scroll-area";
 import { MOLECULAR_TUMOR_BOARD_CREDITS } from "~/lib/constants/credits";
 import { isPatientRole } from "~/lib/constants/roles";
+import { useAdaptivePolling } from "~/lib/hooks/use-adaptive-polling";
 import { useTranslations } from "~/lib/i18n/context";
 import { resolveEffectiveAiLanguageResolution } from "~/lib/i18n/effective-language.server";
 import { formatTranslation } from "~/lib/i18n/format";
@@ -64,8 +65,18 @@ type LoaderData = {
 };
 
 type ActionResult =
-  | { success: true; taskId: string }
-  | { success: true; refreshed: true; taskId: string }
+  | {
+      success: true;
+      taskId: string;
+      status?: LoaderData["tasks"][number]["status"];
+      cached?: boolean;
+    }
+  | {
+      success: true;
+      refreshed: true;
+      taskId: string;
+      status?: LoaderData["tasks"][number]["status"];
+    }
   | {
       success: false;
       error: "payment_required";
@@ -139,7 +150,12 @@ export async function action({
           sources,
           language: languageResolution.language,
         });
-        return data<ActionResult>({ success: true, taskId: result.taskId });
+        return data<ActionResult>({
+          success: true,
+          taskId: result.taskId,
+          status: result.status,
+          cached: result.cached ?? false,
+        });
       } catch (error) {
         if (error instanceof PaymentRequiredError) {
           return data<ActionResult>(
@@ -164,7 +180,7 @@ export async function action({
           { status: 400 },
         );
       }
-      await refreshMolecularTumorBoardTask(env, {
+      const refreshResult = await refreshMolecularTumorBoardTask(env, {
         patientId: user.id,
         taskId: taskId.trim(),
       });
@@ -172,6 +188,7 @@ export async function action({
         success: true,
         refreshed: true,
         taskId: taskId.trim(),
+        status: refreshResult.status,
       });
     }
 
@@ -180,6 +197,7 @@ export async function action({
       { status: 400 },
     );
   } catch (error) {
+    console.error("Molecular Tumor Board Action Error:", error);
     return data<ActionResult>(
       {
         success: false,
@@ -196,16 +214,26 @@ export default function MolecularTumorBoardRoute() {
   const revalidator = useRevalidator();
   const t = useTranslations();
   const boardT = t.dashboard.molecularTumorBoard;
-  const lastHandledTaskId = useRef<string | null>(null);
   const lastHandledError = useRef<string | null>(null);
+  const lastRefreshSource = useRef<"auto" | "manual" | null>(null);
 
-  const [selectedTaskId, setSelectedTaskId] = useState<string | null>(
-    tasks[0]?.taskId ?? null,
-  );
+  const selectedTask = tasks[0] ?? null;
 
-  const selectedTask = useMemo(() => {
-    return tasks.find((task) => task.taskId === selectedTaskId) ?? null;
-  }, [selectedTaskId, tasks]);
+  useEffect(() => {
+    if (fetcher.state === "idle" || !fetcher.formData) return;
+    const intent = fetcher.formData.get("intent");
+    if (intent === "refresh") {
+      const source = fetcher.formData.get("source");
+      lastRefreshSource.current =
+        source === "manual"
+          ? "manual"
+          : source === "auto"
+            ? "auto"
+            : lastRefreshSource.current;
+    } else {
+      lastRefreshSource.current = null;
+    }
+  }, [fetcher.formData, fetcher.state]);
 
   useEffect(() => {
     if (fetcher.state !== "idle" || !fetcher.data) return;
@@ -219,24 +247,31 @@ export default function MolecularTumorBoardRoute() {
       if (message !== lastHandledError.current) {
         toast.error(message);
         lastHandledError.current = message;
-        lastHandledTaskId.current = null;
       }
       return;
     }
     if (fetcher.data.success) {
       if ("refreshed" in fetcher.data) {
-        // toast.success(boardT.toasts.refreshed); // Silence toast on auto-refresh
+        if (lastRefreshSource.current === "manual") {
+          toast.success(boardT.toasts.refreshed);
+        }
+        revalidator.revalidate();
+        lastHandledError.current = null;
+        lastRefreshSource.current = null;
+        return;
+      }
+      const wasCached =
+        "cached" in fetcher.data ? Boolean(fetcher.data.cached) : false;
+      const status = "status" in fetcher.data ? fetcher.data.status : null;
+      if (wasCached || status === "completed") {
+        toast.info("Latest report already matches the current inputs.");
         revalidator.revalidate();
         lastHandledError.current = null;
         return;
       }
-      if (fetcher.data.taskId !== lastHandledTaskId.current) {
-        toast.success(boardT.toasts.started);
-        setSelectedTaskId(fetcher.data.taskId);
-        revalidator.revalidate();
-        lastHandledTaskId.current = fetcher.data.taskId;
-        lastHandledError.current = null;
-      }
+      toast.success(boardT.toasts.started);
+      revalidator.revalidate();
+      lastHandledError.current = null;
       return;
     }
 
@@ -247,29 +282,8 @@ export default function MolecularTumorBoardRoute() {
     if (message !== lastHandledError.current) {
       toast.error(message);
       lastHandledError.current = message;
-      lastHandledTaskId.current = null;
     }
   }, [fetcher.data, fetcher.state, revalidator, boardT]);
-
-  // Auto-poll for status updates when processing
-  useEffect(() => {
-    if (!selectedTask) return;
-    const isActive =
-      selectedTask.status === "queued" || selectedTask.status === "processing";
-
-    if (!isActive) return;
-
-    const timer = setInterval(() => {
-      if (fetcher.state === "idle") {
-        fetcher.submit(
-          { intent: "refresh", taskId: selectedTask.taskId },
-          { method: "post" },
-        );
-      }
-    }, 4000);
-
-    return () => clearInterval(timer);
-  }, [selectedTask, fetcher]);
 
   const handleCopyReport = async () => {
     if (!selectedTask?.reportMarkdown) return;
@@ -307,8 +321,26 @@ export default function MolecularTumorBoardRoute() {
     fetcher.state !== "idle" ||
     isRevalidating ||
     hasActiveTask;
-  const isProcessing =
-    selectedTask?.status === "queued" || selectedTask?.status === "processing";
+  const pendingTasks = tasks.filter(
+    (task) => task.status === "queued" || task.status === "processing",
+  );
+  const activePendingTaskId = pendingTasks[0]?.taskId ?? null;
+  const isProcessing = Boolean(activePendingTaskId);
+
+  const handleAutoPoll = useCallback(() => {
+    if (!activePendingTaskId) return;
+    if (fetcher.state !== "idle") return;
+    fetcher.submit(
+      { intent: "refresh", taskId: activePendingTaskId, source: "auto" },
+      { method: "post" },
+    );
+  }, [activePendingTaskId, fetcher]);
+
+  useAdaptivePolling({
+    pendingItems: pendingTasks,
+    poll: handleAutoPoll,
+    isEnabled: Boolean(activePendingTaskId),
+  });
 
   return (
     <div className="space-y-8 print:space-y-0">
@@ -409,64 +441,15 @@ export default function MolecularTumorBoardRoute() {
               )}
             </CardContent>
           </Card>
-
-          <Card className="h-fit">
-            <CardHeader>
-              <CardTitle className="text-base">
-                {boardT.history.title}
-              </CardTitle>
-              <CardDescription>{boardT.history.description}</CardDescription>
-            </CardHeader>
-            <CardContent className="pt-0">
-              {tasks.length === 0 ? (
-                <div className="py-4 text-center text-muted-foreground text-sm">
-                  {boardT.history.empty}
-                </div>
-              ) : (
-                <ScrollArea className="h-[400px] pr-2">
-                  <div className="space-y-2">
-                    {tasks.map((task) => (
-                      <Button
-                        key={task.taskId}
-                        type="button"
-                        variant={
-                          task.taskId === selectedTaskId ? "secondary" : "ghost"
-                        }
-                        className="h-auto w-full justify-start px-3 py-3"
-                        onClick={() => setSelectedTaskId(task.taskId)}
-                      >
-                        <div className="flex w-full flex-col items-start gap-1 text-left">
-                          <div className="flex w-full items-center justify-between gap-2">
-                            <span className="font-medium text-sm">
-                              {new Date(task.queuedAt).toLocaleDateString()}
-                            </span>
-                            <StatusBadge status={task.status} t={boardT} />
-                          </div>
-                          <span className="line-clamp-1 text-muted-foreground text-xs">
-                            {task.status === "completed"
-                              ? boardT.history.reportReadyLabel
-                              : boardT.history.runNumberTemplate.replace(
-                                  "{id}",
-                                  task.taskId.slice(0, 4),
-                                )}
-                          </span>
-                        </div>
-                      </Button>
-                    ))}
-                  </div>
-                </ScrollArea>
-              )}
-            </CardContent>
-          </Card>
         </div>
 
         <div className="space-y-4 print:space-y-0">
           {!selectedTask ? (
             <div className="flex h-[400px] flex-col items-center justify-center rounded-lg border border-dashed p-12 text-center print:hidden">
               <MicroscopeIcon className="mb-4 size-10 text-muted-foreground/40" />
-              <h3 className="font-semibold text-lg">{boardT.viewer.empty}</h3>
+              <h3 className="font-semibold text-lg">{boardT.history.empty}</h3>
               <p className="mt-1 max-w-sm text-muted-foreground text-sm">
-                {boardT.viewer.emptyDescription}
+                {boardT.viewer.description}
               </p>
             </div>
           ) : (
@@ -522,6 +505,7 @@ export default function MolecularTumorBoardRoute() {
                           name="taskId"
                           value={selectedTask.taskId}
                         />
+                        <input type="hidden" name="source" value="manual" />
                         <Button
                           type="submit"
                           variant="outline"
@@ -571,7 +555,22 @@ export default function MolecularTumorBoardRoute() {
                     ) : selectedTask.status === "queued" ? (
                       <p>{boardT.viewer.queuedHint}</p>
                     ) : selectedTask.status === "failed" ? (
-                      <p>{boardT.viewer.failedHint}</p>
+                      <div className="flex flex-col items-center gap-4">
+                        <p>{boardT.viewer.failedHint}</p>
+                        <fetcher.Form method="post">
+                          <input type="hidden" name="intent" value="start" />
+                          <Button
+                            type="submit"
+                            variant="secondary"
+                            disabled={fetcher.state !== "idle"}
+                          >
+                            <RefreshCwIcon
+                              className={`mr-2 size-4 ${fetcher.state !== "idle" ? "animate-spin" : ""}`}
+                            />
+                            {boardT.actions.retry}
+                          </Button>
+                        </fetcher.Form>
+                      </div>
                     ) : (
                       <p>{boardT.viewer.emptyReportHint}</p>
                     )}
@@ -690,37 +689,4 @@ function SourceStatus({
       </div>
     </div>
   );
-}
-
-function StatusBadge({
-  status,
-  t,
-}: {
-  status: LoaderData["tasks"][number]["status"];
-  t: ReturnType<typeof useTranslations>["dashboard"]["molecularTumorBoard"];
-}) {
-  const label =
-    status in t.status ? t.status[status as keyof typeof t.status] : status;
-
-  if (status === "completed") {
-    return (
-      <Badge variant="default" className="bg-emerald-600 hover:bg-emerald-700">
-        {label}
-      </Badge>
-    );
-  }
-  if (status === "failed") {
-    return <Badge variant="destructive">{label}</Badge>;
-  }
-  if (status === "processing") {
-    return (
-      <Badge
-        variant="secondary"
-        className="animate-pulse bg-sky-100 text-sky-700"
-      >
-        {label}
-      </Badge>
-    );
-  }
-  return <Badge variant="outline">{label}</Badge>;
 }
