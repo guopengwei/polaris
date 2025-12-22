@@ -16,6 +16,7 @@ Polaris is composed of multiple specialized Cloudflare Workers. Each worker hand
 - **[Deep Search Worker](./deep-search-worker.md)**: Research agent.
 - **[Guideline Worker](./guideline-worker.md)**: NCCN guideline matching.
 - **[Second Opinion Worker](./second-opinion-worker.md)**: AI diagnostic review.
+- **[Molecular Tumor Board Worker](./molecular-tumor-board-worker.md)**: Paired pathology/genomics deep research with credit gating.
 - **[Trial Matcher Worker](./trial-matcher-worker.md)**: Clinical trial matching engine.
 
 ## Business Logic

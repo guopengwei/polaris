@@ -107,6 +107,11 @@ Polaris employs a microservices architecture with specialized workers:
     - Evaluates eligibility criteria against patient records
     - Manages campaign enrollment opportunities
 
+12. **Molecular Tumor Board Worker** (`workers/molecular-tumor-board/index.ts`)
+    - Runs deep research across paired pathology and genomics reports
+    - Persists AI board reports to `molecular_tumor_board_reports` with PHI redaction
+    - Charges `MOLECULAR_TUMOR_BOARD_CREDITS` via the payment gate and emits metrics
+
 ### Data Architecture
 
 **Database Schema** (`app/lib/database/schema.ts`):
@@ -151,6 +156,12 @@ Polaris employs a microservices architecture with specialized workers:
 - **Cost Monitoring**: Token usage, API calls, and resource consumption dashboards
 
 ## Recent Updates
+
+**Clinical Decision Support & Localization (Dec 2025)**:
+- Launched the **Molecular Tumor Board** feature and worker to synthesize paired pathology and genomics documents into board-style reports.
+- Added a credit-based paywall for molecular pathology runs (`MOLECULAR_TUMOR_BOARD_CREDITS` = 18) with PaymentRequired prompts and billing integration.
+- Hardened document type inference (inline `Document Type:` parsing plus pathology/genomics/radiology heuristics) to improve pairing and ingestion accuracy.
+- Rebranded Gemini-facing UI copy to a generic "AI" label and refreshed clinical terminology (roles, recommendations, statuses, priorities) across all locales.
 
 **Privacy & Safety (Dec 2025)**:
 - **Immediate PHI Scrubbing**: OCR outputs in the document worker are now anonymized before storage or downstream processing to prevent patient identifiers from persisting in markdown, summaries, or logs.
@@ -268,6 +279,7 @@ See [REFACTOR_SUMMARY.md](./REFACTOR_SUMMARY.md) for complete implementation det
 - **Timeline Generation**: Chronological health event reconstruction from documents
 - **Biomarker Tracking**: Automated parsing and trending of lab results
 - **Guideline Matching**: NCCN protocol analysis with personalized recommendations
+- **Molecular Tumor Board**: Pairs pathology and genomics reports to generate multidisciplinary summaries and therapy considerations (paywall-gated credits)
 - **Deep Search**: Multi-step research workflows with question refinement
 - **Context Aggregation**: Patient health summaries from distributed document corpus
 - **Encrypted Caching**: AES-GCM encrypted LLM responses with 24-hour TTL
@@ -321,6 +333,7 @@ Polaris now extracts structured insights for every document as part of the doc-w
 
 1. **Ingestion (`workers/doc/index.ts`)**
    - Fetches the binary from R2, validates checksums, and stores markdown/summary chunks in `document_insights`.
+   - Infers document type using inline `Document Type:` cues and pathology/genomics/radiology heuristics to guide downstream pairing (e.g., tumor board).
    - Calls `extractStructuredInsights` to coerce the Gemini response into normalized diagnoses/treatments/biomarkers/timeline events. Results are persisted to `timeline_events`, `biomarker_results`, and `document_entities`.
    - Updates the patient context snapshot used by guideline analysis; guideline runs are initiated manually from the Guidelines page (no automatic post-ingestion analysis).
 

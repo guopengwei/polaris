@@ -4,6 +4,9 @@
 
 Polaris is a multi-worker Cloudflare application designed for healthcare patient management. It relies on edge computing for low latency and high scalability.
 
+User-facing copy refers to the generic "AI" assistant; the stack currently uses
+Gemini (with Kaopu fallback) for model execution.
+
 ## Core Components
 
 ### 1. Cloudflare Workers
@@ -11,8 +14,9 @@ The backend logic is distributed across several micro-workers:
 
 *   **`app`**: The primary entry point. Handles server-side rendering (SSR) of the React Router frontend and user-facing API routes.
 *   **`api`**: A dedicated REST API worker for external integrations.
-*   **`doc`**: Handles document ingestion. It retrieves binaries from R2, performs OCR (via Gemini/Kaopu), and extracts structured data.
+*   **`doc`**: Handles document ingestion. It retrieves binaries from R2, performs OCR (via AI providers Gemini/Kaopu), and extracts structured data.
 *   **`ai`**: Processes background AI tasks like summarization and deep search.
+*   **`molecular-tumor-board`**: Runs deep research across paired pathology and genomics reports, writes tumor board outputs, and finalizes credit-based payments.
 *   **`notification`**: Manages email delivery and push notifications.
 *   **`payments` / `payouts`**: Handles Stripe integrations and reward logic.
 
@@ -28,6 +32,7 @@ Polaris uses Cloudflare Queues to decouple heavy processing from the user reques
 *   `polaris-documents`: Triggers the `doc` worker for processing new uploads.
 *   `polaris-ai-tasks`: Offloads complex reasoning tasks.
 *   `polaris-notifications`: Ensures reliable delivery of emails.
+*   `polaris-molecular-tumor-board`: Executes tumor board runs from the dashboard action.
 
 ## Diagram
 
@@ -42,6 +47,7 @@ graph TD
     
     Queue --> DocWorker[Doc Worker]
     Queue --> AIWorker[AI Worker]
+    Queue --> TumorBoardWorker[Molecular Tumor Board Worker]
     
     DocWorker --> R2[(R2 Storage)]
     DocWorker --> D1
@@ -49,4 +55,7 @@ graph TD
     
     AIWorker --> D1
     AIWorker --> Gemini
+    
+    TumorBoardWorker --> D1
+    TumorBoardWorker --> Gemini
 ```
