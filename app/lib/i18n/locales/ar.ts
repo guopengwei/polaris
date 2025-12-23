@@ -206,7 +206,7 @@ export const ar: TranslationDictionaryOverride = {
       systemTheme: "النظام",
     },
     appLogo: {
-      tagline: "مدعوم بالمرضى",
+      tagline: "تمكين المرضى",
     },
     avatarCropper: {
       changeImage: "تغيير الصورة",
@@ -283,7 +283,7 @@ export const ar: TranslationDictionaryOverride = {
     shortcuts: {
       heading: "اختصارات لوحة المفاتيح",
       descriptions: {
-        goToDashboard: "الانتقال إلى لوحة التحكم",
+        goToDashboard: "الانتقال إلى الصفحة الرئيسية",
         goToDocuments: "الانتقال إلى المستندات",
         goToMessages: "الانتقال إلى الرسائل",
         goToSettings: "الانتقال إلى الإعدادات",
@@ -351,29 +351,29 @@ export const ar: TranslationDictionaryOverride = {
   },
   landing: {
     meta: {
-      titleTemplate: "{app} | مدعوم بالمرضى",
+      titleTemplate: "{app} | تمكين المرضى",
       description:
-        "{app} يساعد المرضى وفرق الدعم على تنظيم السجلات الطبية وتتبع المؤشرات الحيوية واستكشاف التجارب السريرية بإرشاد ذكاء اصطناعي متعاطف.",
+        "{app} يساعد المرضى وفرق الدعم على تنظيم السجلات الطبية وتتبع المؤشرات الحيوية وتحليل الإرشادات واستخلاص رؤى إضافية عبر البحث المتعمق والاطلاع على الأبحاث واستكشاف خيارات التجارب السريرية.",
     },
     hero: {
-      badge: "دليلك عبر الأبحاث والتجارب السريرية",
-      title: "واجه رحلتك الصحية بكل ثقة",
-      highlight: "رحلتك، قراراتك، ونحن معك",
+      badge: "احصل على كل ما تحتاج معرفته",
+      title: "تحليل سريري فردي مدعوم بالذكاء الاصطناعي",
+      highlight: "قراراتك المستقلة، بدعم منا.",
       description:
-        "بولاريس هنا من أجلك ومن أجل عائلتك. منظومتنا الذكية والمتعاطفة تمنحك رؤى واضحة ومخصصة، لتتخذ قراراتك الصحية بثقة تامة ومعرفة عميقة في كل خطوة.",
+        "Polaris هنا دائمًا من أجلك ومن أجل عائلتك. ذكاؤنا الاصطناعي المُدرَّب بدقة يقدّم لك رؤى واضحة وشخصية لتتخذ قرارات علاجية واعية وواثقة في كل خطوة.",
       primaryCta: "ابدأ رحلتك",
       secondaryCta: "اكتشف كيف نساعدك",
       trustBadges: [
-        "البداية مجانية دائمًا",
-        "لا نطلب بطاقة ائتمان",
-        "خصوصيتك أولويتنا القصوى",
+        "ابدأ مجانًا",
+        "رصيد مجاني عند التسجيل",
+        "خصوصية يمكنك الوثوق بها",
       ],
     },
     patients: {
       badge: "للمرضى والعائلات",
       heading: "نكتشف معًا خيارات علاج أفضل.",
       description:
-        "بين ذكاء التقنية المتقدم ودعم أحبائك، بولاريس هو شريكك الموثوق؛ من لحظة استيعاب التشخيص وحتى استكشاف تجارب سريرية تفتح أبوابًا جديدة للأمل.",
+        "يجمع Polaris بين تحليل ذكاء اصطناعي متقدم ودعم فريق متخصص؛ من فهم التشخيص وحتى استكشاف تجارب سريرية تفتح أبوابًا جديدة للأمل.",
       cta: "ابدأ رحلتك كمريض",
       features: {
         aiCompanion: {
@@ -403,7 +403,7 @@ export const ar: TranslationDictionaryOverride = {
         monitor: {
           title: "صورة واضحة عن رحلتهم",
           description:
-            "لوحة متابعة مشتركة تطلعك على حالة كل مريض تقوم بدعمه، لتبقى مطمئنًا وعلى دراية بالتطورات دون الحاجة للإزعاج بالاتصال المتكرر.",
+            "صفحة رئيسية مشتركة تطلعك على حالة كل مريض تقوم بدعمه، لتبقى مطمئنًا وعلى دراية بالتطورات دون الحاجة للإزعاج بالاتصال المتكرر.",
         },
         coordinate: {
           title: "تنسيق رعاية سلس وفعال",
@@ -461,7 +461,7 @@ export const ar: TranslationDictionaryOverride = {
         },
         jennifer: {
           quote:
-            "يوافينا بولاريس أسبوعيًا بأحدث الأبحاث المرتبطة بحالة والدي. نشعر بالقوة لأننا لا نفوت أي خيار قد يغير حياتنا. ولوحة المتابعة تجعلنا جميعًا على قلب رجل واحد.",
+            "يوافينا بولاريس أسبوعيًا بأحدث الأبحاث المرتبطة بحالة والدي. نشعر بالقوة لأننا لا نفوت أي خيار قد يغير حياتنا. والصفحة الرئيسية تجعلنا جميعًا على قلب رجل واحد.",
           author: "جينيفر ك.",
           role: "ابنة ومنسقة رعاية",
         },
@@ -512,7 +512,7 @@ export const ar: TranslationDictionaryOverride = {
     documents: legalDocuments.ar,
   },
   emails: {
-    footerCopyright: "© 2024 Polaris Health. جميع الحقوق محفوظة.",
+    footerCopyright: "© 2025 Polaris Health. جميع الحقوق محفوظة.",
     verification: {
       subject: "تحقق من حسابك في Polaris Health",
       heroTitle: "مرحبًا بك في Polaris Health",
@@ -883,7 +883,7 @@ export const ar: TranslationDictionaryOverride = {
   },
   admin: {
     nav: {
-      dashboard: "لوحة التحكم",
+      dashboard: "الصفحة الرئيسية",
       users: "المستخدمون",
       patients: "المرضى",
       systemSettings: "إعدادات النظام",
@@ -959,8 +959,8 @@ export const ar: TranslationDictionaryOverride = {
       },
     },
     dashboard: {
-      metaTitle: "لوحة التحكم",
-      breadcrumb: "لوحة التحكم",
+      metaTitle: "الصفحة الرئيسية",
+      breadcrumb: "الصفحة الرئيسية",
       greetingTemplate: "👋 أهلاً، {name}",
       description: "راقب عمليات السوق، الحملات، التصدير والمدفوعات.",
       metrics: {
@@ -1504,7 +1504,7 @@ export const ar: TranslationDictionaryOverride = {
       campaigns: {
         title: "دعوات الحملات",
         description:
-          "يمكن للمريض تبديل الموافقة من لوحة التحكم. يمكن لفريق الدعم تشغيل التصدير عند تفعيل الموافقة.",
+          "يمكن للمريض تبديل الموافقة من الصفحة الرئيسية. يمكن لفريق الدعم تشغيل التصدير عند تفعيل الموافقة.",
         empty: "لم يتم إصدار أي حملات لهذا المريض بعد.",
         headers: {
           campaign: "الحملة",
@@ -1908,7 +1908,7 @@ export const ar: TranslationDictionaryOverride = {
         copied: "Report copied to clipboard.",
       },
     },
-    title: "لوحة التحكم",
+    title: "الصفحة الرئيسية",
     uploadDocument: "تحميل مستند",
     reviewTimeline: "مراجعة الخط الزمني",
     inviteSupportTeam: "دعوة عضو فريق الدعم",
@@ -1967,7 +1967,7 @@ export const ar: TranslationDictionaryOverride = {
     },
     deepSearch: deepSearchAr,
     overview: {
-      title: "لوحة التحكم",
+      title: "صفحتك الرئيسية",
       breadcrumb: "نظرة عامة",
       welcomeBack: "أهلاً بك مجددًا",
       healthSummary: "إليك نظرة سريعة على حالتك الصحية.",
@@ -2034,7 +2034,7 @@ export const ar: TranslationDictionaryOverride = {
       sharingPatternTip:
         "هل تشارك نمطًا معينًا مع فريقك؟ ضع علامة على ملاحظتك ليتم إحاطتهم بها.",
       symptom: "العَرَض:",
-      unableToLoadDashboard: "تعذر تحميل لوحة التحكم",
+      unableToLoadDashboard: "تعذر تحميل الصفحة الرئيسية",
       unableToLoadDashboardDescription:
         "يرجى تحديث الصفحة أو المحاولة مرة أخرى بعد قليل.",
       workflowIllustrations: {
@@ -2093,8 +2093,8 @@ export const ar: TranslationDictionaryOverride = {
       },
     },
     caregiver: {
-      title: "لوحة فريق الدعم",
-      metaTitle: "لوحة فريق الدعم",
+      title: "الصفحة الرئيسية لفريق الدعم",
+      metaTitle: "الصفحة الرئيسية لفريق الدعم",
       breadcrumb: "نظرة عامة",
       nameFallback: "مقدم رعاية",
       welcomeBack: "أهلاً بك، {name}!",
@@ -4243,7 +4243,7 @@ export const ar: TranslationDictionaryOverride = {
           trackPayouts: {
             title: "تابع مستحقاتك",
             description:
-              "تتغير حالة الدفعة إلى 'تم الإرسال' عند التنفيذ. سنقوم بتنبيهك عبر المساعد.",
+              'عند وضع دفعة جديدة في قائمة الانتظار، تتغير الحالة من "قيد الانتظار" إلى "تم الإرسال". سنقوم بتنبيهك في الصفحة الرئيسية للمساعد.',
           },
           controlExports: {
             title: "التحكم في المشاركة",

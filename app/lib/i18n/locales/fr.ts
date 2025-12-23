@@ -63,7 +63,7 @@ export const fr: TranslationDictionaryOverride = {
       systemTheme: "Système",
     },
     appLogo: {
-      tagline: "Propulsé par les patients",
+      tagline: "Autonomiser les patients",
     },
     avatarCropper: {
       changeImage: "Changer l'image",
@@ -141,7 +141,7 @@ export const fr: TranslationDictionaryOverride = {
     shortcuts: {
       heading: "Raccourcis clavier",
       descriptions: {
-        goToDashboard: "Aller au tableau de bord",
+        goToDashboard: "Aller à l’accueil",
         goToDocuments: "Aller aux documents",
         goToMessages: "Aller aux messages",
         goToSettings: "Aller aux paramètres",
@@ -262,29 +262,29 @@ export const fr: TranslationDictionaryOverride = {
   },
   landing: {
     meta: {
-      titleTemplate: "{app} | Propulsé par les patients",
+      titleTemplate: "{app} | Autonomiser les patients",
       description:
-        "{app} aide les patients et les équipes de soutien à organiser les dossiers médicaux, suivre les biomarqueurs et explorer les essais cliniques grâce à une IA bienveillante.",
+        "{app} aide les patients et les équipes de soutien à organiser les dossiers médicaux, suivre les biomarqueurs, interpréter les recommandations, obtenir des insights supplémentaires via la recherche avancée et l’analyse, et explorer des options d’essais cliniques.",
     },
     hero: {
-      badge: "Conseils sur la recherche et les essais cliniques",
-      title: "Vivez votre parcours de santé en toute confiance",
-      highlight: "Votre parcours, vos choix, notre soutien",
+      badge: "Obtenez tout ce que vous devez savoir",
+      title: "Analyse clinique individualisée pilotée par l’IA",
+      highlight: "Vos décisions autonomes, soutenues par nous.",
       description:
-        "Polaris vous accompagne, vous et vos proches. Notre IA bienveillante vous apporte des éclairages clairs et personnalisés pour vous aider à prendre des décisions de santé éclairées, à chaque étape.",
+        "Polaris est toujours là pour vous et votre famille. Notre IA rigoureusement entraînée vous apporte des éclairages clairs et personnalisés pour prendre des décisions informées et confiantes à chaque étape du traitement.",
       primaryCta: "Commencer mon parcours",
       secondaryCta: "Découvrir notre aide",
       trustBadges: [
-        "Démarrage toujours gratuit",
-        "Sans carte de crédit",
-        "Confidentialité garantie",
+        "Commencer gratuitement",
+        "Crédits offerts à l’inscription",
+        "Une confidentialité fiable",
       ],
     },
     patients: {
       badge: "Pour les patients et leurs familles",
       heading: "Ensemble, découvrons de meilleures options de traitement.",
       description:
-        "En alliant une analyse IA avancée à la chaleur de votre entourage, Polaris devient votre partenaire pour mieux comprendre un diagnostic et explorer des essais cliniques porteurs d’espoir.",
+        "Polaris allie une analyse IA avancée à un soutien expert — de la compréhension d’un diagnostic à l’exploration d’essais cliniques porteurs d’espoir.",
       cta: "Commencer mon parcours patient",
       features: {
         aiCompanion: {
@@ -314,7 +314,7 @@ export const fr: TranslationDictionaryOverride = {
         monitor: {
           title: "Une vision claire du parcours",
           description:
-            "Un tableau de bord partagé vous indique l’état de chaque patient vous ayant invité. Restez informé(e) en un coup d’œil, sans multiplier les appels ou SMS.",
+            "Une page d’accueil partagée vous indique l’état de chaque patient vous ayant invité. Restez informé(e) en un coup d’œil, sans multiplier les appels ou SMS.",
         },
         coordinate: {
           title: "Coordination des soins fluide",
@@ -372,7 +372,7 @@ export const fr: TranslationDictionaryOverride = {
         },
         jennifer: {
           quote:
-            "Chaque semaine, Polaris m’apporte les dernières recherches sur la pathologie de mon père. Nous nous sentons plus forts, sûrs de ne manquer aucune option. Le tableau de bord garde toute la famille alignée.",
+            "Chaque semaine, Polaris m’apporte les dernières recherches sur la pathologie de mon père. Nous nous sentons plus forts, sûrs de ne manquer aucune option. La page d’accueil garde toute la famille alignée.",
           author: "Jennifer K.",
           role: "Fille et coordinatrice de soins",
         },
@@ -425,7 +425,7 @@ export const fr: TranslationDictionaryOverride = {
     documents: legalDocuments.fr,
   },
   emails: {
-    footerCopyright: "© 2024 Polaris Health. Tous droits réservés.",
+    footerCopyright: "© 2025 Polaris Health. Tous droits réservés.",
     verification: {
       subject: "Vérifiez votre compte Polaris Health",
       heroTitle: "Bienvenue sur Polaris Health",
@@ -810,7 +810,7 @@ export const fr: TranslationDictionaryOverride = {
   },
   admin: {
     nav: {
-      dashboard: "Tableau de bord",
+      dashboard: "Accueil",
       users: "Utilisateurs",
       patients: "Patients",
       systemSettings: "Système",
@@ -886,8 +886,8 @@ export const fr: TranslationDictionaryOverride = {
       },
     },
     dashboard: {
-      metaTitle: "Tableau de bord",
-      breadcrumb: "Tableau de bord",
+      metaTitle: "Accueil",
+      breadcrumb: "Accueil",
       greetingTemplate: "👋 Bonjour, {name}",
       description:
         "Supervisez l'activité du marketplace, les campagnes, les exports et les paiements.",
@@ -1448,7 +1448,7 @@ export const fr: TranslationDictionaryOverride = {
       campaigns: {
         title: "Invitations de campagne",
         description:
-          "Le patient gère le consentement depuis son tableau de bord. Le support peut relancer des exports quand le consentement est actif.",
+          "Le patient gère le consentement depuis son accueil. L’équipe de soutien peut relancer des exports ci-dessous quand le consentement est actif.",
         empty: "Aucune campagne n’a été émise pour ce patient.",
         headers: {
           campaign: "Campagne",
@@ -2072,7 +2072,7 @@ export const fr: TranslationDictionaryOverride = {
       },
     },
     overview: {
-      title: "Mon tableau de bord",
+      title: "Mon accueil",
       breadcrumb: "Synthèse",
       welcomeBack: "Ravi de vous revoir",
       healthSummary: "Votre point santé du moment.",
@@ -2139,7 +2139,7 @@ export const fr: TranslationDictionaryOverride = {
       sharingPatternTip:
         "Partagez un modèle avec votre équipe : taguez votre note pour l'inclure dans leur briefing.",
       symptom: "Symptôme :",
-      unableToLoadDashboard: "Erreur de chargement",
+      unableToLoadDashboard: "Impossible de charger l’accueil",
       unableToLoadDashboardDescription:
         "Veuillez rafraîchir la page ou réessayer dans un instant.",
       workflowIllustrations: {
@@ -2199,8 +2199,8 @@ export const fr: TranslationDictionaryOverride = {
       },
     },
     caregiver: {
-      title: "Tableau de bord Aidant",
-      metaTitle: "Tableau de bord Aidant",
+      title: "Accueil Aidant",
+      metaTitle: "Accueil Aidant",
       breadcrumb: "Aperçu",
       nameFallback: "Aidant",
       welcomeBack: "Ravi de vous revoir {name} !",
@@ -4470,7 +4470,7 @@ export const fr: TranslationDictionaryOverride = {
           trackPayouts: {
             title: "Suivez vos gains",
             description:
-              "Les paiements passent de 'en attente' à 'soumis' automatiquement. Nous vous notifions à chaque étape.",
+              "Lorsque le flux de paiement met un lot en file, les gains passent de « en attente » à « soumis ». Nous vous notifions sur l’accueil de l’assistant.",
           },
           controlExports: {
             title: "Contrôlez vos données",

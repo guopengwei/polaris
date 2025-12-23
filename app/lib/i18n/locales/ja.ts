@@ -63,7 +63,7 @@ export const ja: TranslationDictionaryOverride = {
       systemTheme: "システム",
     },
     appLogo: {
-      tagline: "患者主導",
+      tagline: "患者に力を",
     },
     avatarCropper: {
       changeImage: "画像を編集",
@@ -140,7 +140,7 @@ export const ja: TranslationDictionaryOverride = {
     shortcuts: {
       heading: "キーボードショートカット",
       descriptions: {
-        goToDashboard: "ダッシュボードへ移動",
+        goToDashboard: "ホームへ移動",
         goToDocuments: "ドキュメントへ移動",
         goToMessages: "メッセージへ移動",
         goToSettings: "設定へ移動",
@@ -259,29 +259,25 @@ export const ja: TranslationDictionaryOverride = {
   },
   landing: {
     meta: {
-      titleTemplate: "{app} | 患者主導",
+      titleTemplate: "{app} | 患者に力を",
       description:
-        "{app}は患者とサポートチームが医療記録を整理し、バイオマーカーを追跡し、思いやりのあるAIガイダンスで臨床試験を探索できるよう支援します。",
+        "{app}は患者とサポートチームが医療記録を整理し、バイオマーカーを追跡し、ガイドラインを解釈し、ディープサーチとリサーチで追加の洞察を得て、臨床試験の選択肢を探索できるよう支援します。",
     },
     hero: {
-      badge: "研究と臨床試験に基づく確かなガイダンス",
-      title: "健康への道のりを、\n確かな自信とともに。",
-      highlight: "あなたの人生、あなたの選択。\n私たちがそっと支えます。",
+      badge: "知りたいことを、すべて",
+      title: "AI主導の個別化された臨床分析",
+      highlight: "あなたの自律的な意思決定を、私たちが支えます。",
       description:
-        "Polarisは、あなたとご家族のそばで支えるパートナーです。私たちの「思いやりのあるAI」が、一人ひとりに合ったわかりやすい情報を届け、どんな場面でも納得して選べるようお手伝いします。",
+        "Polarisは、あなたとご家族のそばで支えるパートナーです。厳格に訓練されたAIが、明確で個別最適な洞察を届け、治療のあらゆる段階で納得のいく意思決定を支えます。",
       primaryCta: "無料で始める",
       secondaryCta: "Polarisについて知る",
-      trustBadges: [
-        "いつでも無料で始められます",
-        "クレジットカード不要",
-        "プライバシーを最優先",
-      ],
+      trustBadges: ["無料で開始", "登録で無料クレジット", "安心のプライバシー"],
     },
     patients: {
       badge: "患者様・ご家族の皆様へ",
       heading: "よりよい治療の道を、一緒に探していきましょう。",
       description:
-        "高度なAI分析と、人の温かみのあるサポートを組み合わせて。診断の理解から、希望につながる臨床試験（治験）の探索まで、Polarisがあなたを支えます。",
+        "高度なAI分析と専門的なサポートを組み合わせ、診断の理解から希望につながる臨床試験（治験）の探索まで、Polarisがあなたを支えます。",
       cta: "今すぐ始める",
       features: {
         aiCompanion: {
@@ -311,7 +307,7 @@ export const ja: TranslationDictionaryOverride = {
         monitor: {
           title: "状況をひと目で把握",
           description:
-            "共有ダッシュボードで、招待された患者様の状況をまとめて確認できます。電話やメールのやり取りを減らしながら、最新情報をすばやく把握できます。",
+            "共有ホームで、招待された患者様の状況をまとめて確認できます。電話やメールのやり取りを減らしながら、最新情報をすばやく把握できます。",
         },
         coordinate: {
           title: "スムーズな連携とコミュニケーション",
@@ -369,9 +365,9 @@ export const ja: TranslationDictionaryOverride = {
         },
         jennifer: {
           quote:
-            "毎週、父の状態に関係する最新の研究情報が届きます。「人生を変えるかもしれない選択肢を見逃していない」という安心感が、私たちの大きな支えになっています。ダッシュボードで家族みんなが同じ情報を共有できるのも心強いです。",
-          author: "ジェニファー・K 様",
-          role: "ご息女・ケアコーディネーター",
+            "毎週、父の状態に関係する最新の研究情報が届きます。「人生を変えるかもしれない選択肢を見逃していない」という安心感が、私たちの大きな支えになっています。ホーム画面で家族みんなが同じ情報を共有できるのも心強いです。",
+          author: "Jennifer K.",
+          role: "娘・ケアコーディネーター",
         },
       },
     },
@@ -421,7 +417,7 @@ export const ja: TranslationDictionaryOverride = {
     documents: legalDocuments.ja,
   },
   emails: {
-    footerCopyright: "© 2024 Polaris Health. All rights reserved.",
+    footerCopyright: "© 2025 Polaris Health. All rights reserved.",
     verification: {
       subject: "Polaris Health アカウントの確認",
       heroTitle: "Polaris Health へようこそ",
@@ -795,7 +791,7 @@ export const ja: TranslationDictionaryOverride = {
   },
   admin: {
     nav: {
-      dashboard: "ダッシュボード",
+      dashboard: "ホーム",
       users: "ユーザー",
       patients: "患者",
       systemSettings: "システム設定",
@@ -871,8 +867,8 @@ export const ja: TranslationDictionaryOverride = {
       },
     },
     dashboard: {
-      metaTitle: "ダッシュボード",
-      breadcrumb: "ダッシュボード",
+      metaTitle: "ホーム",
+      breadcrumb: "ホーム",
       greetingTemplate: "👋 こんにちは、{name}さん",
       description:
         "マーケットプレイスの稼働状況、キャンペーン、エクスポート、支払い状況を監視します。",
@@ -1428,10 +1424,10 @@ export const ja: TranslationDictionaryOverride = {
         reasonFallback: "コホート条件を満たしています",
       },
       campaigns: {
-        title: "キャンペーン招待",
+        title: "キャンペーンへの招待",
         description:
-          "同意は患者ダッシュボードで切り替えできます。同意が有効な場合、サポート側でエクスポート更新を実行できます。",
-        empty: "この患者様に発行されたキャンペーンはまだありません。",
+          "同意は患者ホームで切り替えできます。同意が有効な場合、サポート側でエクスポート更新を実行できます。",
+        empty: "この患者様にはまだキャンペーンが発行されていません。",
         headers: {
           campaign: "キャンペーン",
           organization: "組織",
@@ -1440,7 +1436,7 @@ export const ja: TranslationDictionaryOverride = {
           updated: "更新",
           actions: "操作",
         },
-        invitePending: "招待処理中",
+        invitePending: "招待中",
         independent: "独立",
       },
       consentStatus: {
@@ -1844,7 +1840,7 @@ export const ja: TranslationDictionaryOverride = {
         copied: "Report copied to clipboard.",
       },
     },
-    title: "ダッシュボード",
+    title: "ホーム",
     uploadDocument: "ドキュメントをアップロード",
     reviewTimeline: "タイムラインを確認",
     inviteSupportTeam: "サポートチームを招待",
@@ -1902,7 +1898,7 @@ export const ja: TranslationDictionaryOverride = {
       },
     },
     overview: {
-      title: "ダッシュボード",
+      title: "ホーム",
       breadcrumb: "概要",
       welcomeBack: "おかえりなさい",
       healthSummary: "健康状態のサマリー",
@@ -1966,7 +1962,7 @@ export const ja: TranslationDictionaryOverride = {
       sharingPatternTip:
         "サポートチームと共有しますか？タグ付けしておくと、更新情報が通知されます。",
       symptom: "症状：",
-      unableToLoadDashboard: "読み込みに失敗しました",
+      unableToLoadDashboard: "ホームを読み込めませんでした",
       unableToLoadDashboardDescription:
         "ページを更新するか、しばらくしてからもう一度お試しください。",
       workflowIllustrations: {
@@ -2025,8 +2021,8 @@ export const ja: TranslationDictionaryOverride = {
       },
     },
     caregiver: {
-      title: "サポーターダッシュボード",
-      metaTitle: "サポーターダッシュボード",
+      title: "サポーターホーム",
+      metaTitle: "サポーターホーム",
       breadcrumb: "概要",
       nameFallback: "サポーター",
       welcomeBack: "おかえりなさい、{name}さん",
@@ -4305,9 +4301,9 @@ export const ja: TranslationDictionaryOverride = {
       safety: {
         title: "3つの安心ポイント",
         bullets: {
-          consent: "同意ダッシュボードで、共有のたびにしっかり管理できます。",
-          payout: "報酬の状況をいつでも透明に確認できます。",
-          exports: "すべてのエクスポート履歴と監査ログを確認できます。",
+          consent: "同意管理パネルで、共有のたびにしっかり管理できます。",
+          payout: "支払い状況も透明化されています。",
+          exports: "エクスポート履歴と監査証跡も完備。",
         },
       },
       protection: {
@@ -4422,7 +4418,7 @@ export const ja: TranslationDictionaryOverride = {
           trackPayouts: {
             title: "報酬を追跡する",
             description:
-              "支払いバッチがキューに入ると、保留中の報酬は「送信済み」に変わります。更新があればアシスタント画面でお知らせします。",
+              "支払いバッチがキューに入ると、保留中の報酬は「送信済み」に変わります。更新があればアシスタントのホームでお知らせします。",
           },
           controlExports: {
             title: "共有・エクスポートを管理する",

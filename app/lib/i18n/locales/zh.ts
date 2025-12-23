@@ -63,7 +63,7 @@ export const zh: TranslationDictionaryOverride = {
       systemTheme: "系统",
     },
     appLogo: {
-      tagline: "患者赋能",
+      tagline: "赋能患者",
     },
     avatarCropper: {
       changeImage: "更改图片",
@@ -140,7 +140,7 @@ export const zh: TranslationDictionaryOverride = {
     shortcuts: {
       heading: "键盘快捷键",
       descriptions: {
-        goToDashboard: "前往仪表盘",
+        goToDashboard: "前往主页",
         goToDocuments: "前往文档",
         goToMessages: "前往消息",
         goToSettings: "前往设置",
@@ -256,25 +256,25 @@ export const zh: TranslationDictionaryOverride = {
   },
   landing: {
     meta: {
-      titleTemplate: "{app} | 患者赋能",
+      titleTemplate: "{app} | 赋能患者",
       description:
-        "{app} 帮助患者与支持团队整理医疗记录、追踪生物标志物，并借助富有同理心的 AI 引导探索临床试验。",
+        "{app} 帮助患者与支持团队整理医疗记录、追踪生物标志物，并对照指南进行分析、获取额外的见解、进行深度搜索和研究，并探索临床试验可能性。",
     },
     hero: {
-      badge: "研究与临床试验向导",
-      title: "自信从容，掌控您的健康旅程",
-      highlight: "您的旅程，您的抉择，我们的守护",
+      badge: "获取您想知道的一切",
+      title: "AI驱动的个体化诊疗分析",
+      highlight: "您的自主决策，我们来支持。",
       description:
-        "Polaris 始终陪伴在您和家人身边。我们富有同理心的 AI 将为您提供清晰、个性化的洞察，助您在康复路上的每一步，都能做出明智而自信的决定。",
+        "Polaris 始终陪伴在您和家人身边。我们经过严格训练的 AI 将为您提供清晰、个性化的洞察，助您在治疗路上的每一步，都能做出明智而自信的决定。",
       primaryCta: "开启您的旅程",
       secondaryCta: "了解我们如何协助",
-      trustBadges: ["免费开始使用", "无需信用卡", "隐私安全至上"],
+      trustBadges: ["免费开始使用", "注册免费积分", "隐私安全无忧"],
     },
     patients: {
       badge: "患者与家庭",
       heading: "携手探索更优的治疗方案。",
       description:
-        "Polaris 将先进的 AI 分析与亲友的支持温暖相融合，从解读诊断报告到探索带来新希望的临床试验，我们始终是您的贴心伙伴。",
+        "Polaris 将先进的 AI 分析与团队的专业支持相融合，从解读诊断报告到探索带来新希望的临床试验，我们始终是您的贴心伙伴。",
       cta: "开启您的康复之旅",
       features: {
         aiCompanion: {
@@ -304,7 +304,7 @@ export const zh: TranslationDictionaryOverride = {
         monitor: {
           title: "清晰掌握治疗历程",
           description:
-            "通过共享仪表板，您可以一目了然地查看受助患者的最新状态，无需频繁电话或发消息确认。",
+            "通过共享主页，您可以一目了然地查看受助患者的最新状态，无需频繁电话或发消息确认。",
         },
         coordinate: {
           title: "无缝协作护理",
@@ -411,7 +411,7 @@ export const zh: TranslationDictionaryOverride = {
     documents: legalDocuments.zh,
   },
   emails: {
-    footerCopyright: "© 2024 Polaris Health。保留所有权利。",
+    footerCopyright: "© 2025 Polaris Health。保留所有权利。",
     verification: {
       subject: "验证您的 Polaris Health 账户",
       heroTitle: "欢迎来到 Polaris Health",
@@ -766,7 +766,7 @@ export const zh: TranslationDictionaryOverride = {
   },
   admin: {
     nav: {
-      dashboard: "仪表盘",
+      dashboard: "主页",
       users: "用户",
       patients: "患者",
       systemSettings: "系统设置",
@@ -842,8 +842,8 @@ export const zh: TranslationDictionaryOverride = {
       },
     },
     dashboard: {
-      metaTitle: "仪表盘",
-      breadcrumb: "仪表盘",
+      metaTitle: "主页",
+      breadcrumb: "主页",
       greetingTemplate: "👋 你好，{name}",
       description: "监控市场运营、活动、导出与付款。",
       metrics: {
@@ -1378,7 +1378,7 @@ export const zh: TranslationDictionaryOverride = {
       campaigns: {
         title: "活动邀请",
         description:
-          "同意状态由患者在仪表盘中切换。支持团队可在同意有效时触发导出。",
+          "同意状态由患者在主页中切换。支持团队可在同意有效时触发导出。",
         empty: "该患者暂无活动邀请。",
         headers: {
           campaign: "活动",
@@ -1775,7 +1775,7 @@ export const zh: TranslationDictionaryOverride = {
         copied: "报告已复制到剪贴板。",
       },
     },
-    title: "仪表盘",
+    title: "主页",
     uploadDocument: "上传文档",
     reviewTimeline: "查看时间线",
     inviteSupportTeam: "邀请支持团队成员",
@@ -1971,7 +1971,7 @@ export const zh: TranslationDictionaryOverride = {
       },
     },
     overview: {
-      title: "您的仪表盘",
+      title: "您的主页",
       breadcrumb: "概览",
       welcomeBack: "欢迎回来",
       healthSummary: "以下是您的健康状况概览。",
@@ -2035,12 +2035,12 @@ export const zh: TranslationDictionaryOverride = {
       sharingPatternTip:
         "想与支持团队分享某种模式？标记您的笔记，他们将在摘要中收到更新。",
       symptom: "症状：",
-      unableToLoadDashboard: "无法加载仪表盘",
+      unableToLoadDashboard: "无法加载主页",
       unableToLoadDashboardDescription: "请刷新页面或稍后重试。",
       workflowIllustrations: {
         title: "您的 Polaris 之旅",
         description:
-          "只需三步，即可将原始病历转化为结构化的时间轴、生物标志物仪表盘以及清晰的临床指南解读。",
+          "只需三步，即可将原始病历转化为结构化的时间轴、生物标志物主页以及清晰的临床指南解读。",
         cta: "开始使用",
         steps: {
           uploadRecords: {
@@ -2093,8 +2093,8 @@ export const zh: TranslationDictionaryOverride = {
       },
     },
     caregiver: {
-      title: "支持团队仪表盘",
-      metaTitle: "支持团队仪表盘",
+      title: "支持团队主页",
+      metaTitle: "支持团队主页",
       breadcrumb: "概览",
       nameFallback: "照护者",
       welcomeBack: "欢迎回来，{name}！",
@@ -4305,7 +4305,7 @@ export const zh: TranslationDictionaryOverride = {
           trackPayouts: {
             title: "追踪支付",
             description:
-              "一旦支付工作流将批次排队，待处理支付即变为已提交。我们会在AI助手仪表盘中通知您。",
+              "一旦支付工作流将批次排队，待处理支付即变为已提交。我们会在AI助手主页中通知您。",
           },
           controlExports: {
             title: "掌控导出",

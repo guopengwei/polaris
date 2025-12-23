@@ -63,7 +63,7 @@ export const ko: TranslationDictionaryOverride = {
       systemTheme: "시스템",
     },
     appLogo: {
-      tagline: "환자 주도",
+      tagline: "환자 역량 강화",
     },
     avatarCropper: {
       changeImage: "이미지 변경",
@@ -140,7 +140,7 @@ export const ko: TranslationDictionaryOverride = {
     shortcuts: {
       heading: "키보드 단축키",
       descriptions: {
-        goToDashboard: "대시보드로 이동",
+        goToDashboard: "홈으로 이동",
         goToDocuments: "문서로 이동",
         goToMessages: "메시지로 이동",
         goToSettings: "설정으로 이동",
@@ -256,25 +256,29 @@ export const ko: TranslationDictionaryOverride = {
   },
   landing: {
     meta: {
-      titleTemplate: "{app} | 환자 주도",
+      titleTemplate: "{app} | 환자 역량 강화",
       description:
-        "{app}는 환자와 지원팀이 의료 기록을 정리하고, 바이오마커를 추적하며, 공감형 AI 안내로 임상시험을 탐색할 수 있도록 돕습니다.",
+        "{app}는 환자와 지원팀이 의료 기록을 정리하고, 바이오마커를 추적하며, 가이드라인을 해석하고, 딥서치와 리서치를 통해 추가 인사이트를 얻고, 임상시험 옵션을 탐색할 수 있도록 돕습니다.",
     },
     hero: {
-      badge: "최신 연구 및 임상 시험 가이드",
-      title: "확신과 함께하는 건강 여정",
-      highlight: "나의 여정, 나의 결정, 그리고 든든한 지원",
+      badge: "궁금한 것을 모두",
+      title: "AI 기반의 개인화된 임상 분석",
+      highlight: "당신의 자율적인 결정, 우리가 지원합니다.",
       description:
-        "Polaris는 환자와 가족을 위한 든든한 동반자입니다. 따뜻한 AI가 제공하는 명확하고 개인화된 분석을 통해, 치료 과정의 매 순간 확신을 가지고 올바른 결정을 내릴 수 있도록 돕습니다.",
+        "Polaris는 환자와 가족을 위한 든든한 동반자입니다. 엄격하게 훈련된 AI가 명확하고 개인화된 인사이트를 제공해 치료 과정의 매 순간, 확신을 가지고 올바른 결정을 내릴 수 있도록 돕습니다.",
       primaryCta: "시작하기",
       secondaryCta: "서비스 소개",
-      trustBadges: ["무료 시작", "신용카드 필요 없음", "철저한 개인정보 보호"],
+      trustBadges: [
+        "무료 시작",
+        "가입 시 무료 크레딧",
+        "신뢰할 수 있는 개인정보 보호",
+      ],
     },
     patients: {
       badge: "환자 및 가족",
       heading: "더 나은 치료의 길, 함께 찾습니다.",
       description:
-        "첨단 AI 분석과 따뜻한 커뮤니티 지원을 통해, 진단을 이해하는 순간부터 새로운 희망이 될 임상 시험을 찾는 과정까지 Polaris가 함께합니다.",
+        "첨단 AI 분석과 전문적인 지원을 통해, 진단을 이해하는 순간부터 새로운 희망이 될 임상시험을 찾는 과정까지 Polaris가 함께합니다.",
       cta: "환자 여정 시작하기",
       features: {
         aiCompanion: {
@@ -304,7 +308,7 @@ export const ko: TranslationDictionaryOverride = {
         monitor: {
           title: "한눈에 보는 환자 상태",
           description:
-            "공유된 대시보드를 통해 환자의 상태를 실시간으로 확인할 수 있습니다. 일일이 연락하지 않아도 환자가 어떻게 지내는지 바로 알 수 있습니다.",
+            "공유된 홈 화면을 통해 환자의 상태를 실시간으로 확인할 수 있습니다. 일일이 연락하지 않아도 환자가 어떻게 지내는지 바로 알 수 있습니다.",
         },
         coordinate: {
           title: "원활한 소통과 케어",
@@ -362,9 +366,9 @@ export const ko: TranslationDictionaryOverride = {
         },
         jennifer: {
           quote:
-            "매주 아빠의 병세와 관련된 최신 연구 자료를 받아보고 있어요. 중요한 정보를 놓치지 않고 있다는 생각에 안심이 됩니다. 대시보드 덕분에 가족 모두가 아빠의 상태를 잘 알 수 있어요.",
+            "매주 Polaris는 아버지의 상태와 관련된 최신 연구를 제공합니다. 생명을 바꿀 수도 있는 옵션을 놓치지 않고 있다는 사실을 알게 되어 훨씬 더 큰 힘을 얻습니다. 홈 화면은 우리 가족 모두를 같은 페이지로 안내합니다.",
           author: "Jennifer K.",
-          role: "딸 & 케어 코디네이터",
+          role: "Daughter and Care Coordinator",
         },
       },
     },
@@ -413,7 +417,7 @@ export const ko: TranslationDictionaryOverride = {
     documents: legalDocuments.ko,
   },
   emails: {
-    footerCopyright: "© 2024 Polaris Health. All rights reserved.",
+    footerCopyright: "© 2025 Polaris Health. All rights reserved.",
     verification: {
       subject: "Polaris Health 계정 인증",
       heroTitle: "Polaris Health에 오신 것을 환영합니다",
@@ -782,7 +786,7 @@ export const ko: TranslationDictionaryOverride = {
   },
   admin: {
     nav: {
-      dashboard: "대시보드",
+      dashboard: "홈",
       users: "사용자",
       patients: "환자",
       systemSettings: "시스템 설정",
@@ -858,8 +862,8 @@ export const ko: TranslationDictionaryOverride = {
       },
     },
     dashboard: {
-      metaTitle: "대시보드",
-      breadcrumb: "대시보드",
+      metaTitle: "홈",
+      breadcrumb: "홈",
       greetingTemplate: "👋 안녕하세요, {name}",
       description:
         "마켓플레이스 운영, 캠페인, 내보내기, 지급을 모니터링합니다.",
@@ -1407,7 +1411,7 @@ export const ko: TranslationDictionaryOverride = {
       campaigns: {
         title: "캠페인 초대",
         description:
-          "동의는 환자 대시보드에서 전환합니다. 동의가 활성화된 경우 지원팀이 내보내기를 새로 실행할 수 있습니다.",
+          "동의는 환자 홈에서 전환합니다. 동의가 활성화된 경우 지원팀이 내보내기를 새로 실행할 수 있습니다.",
         empty: "이 환자에게 발급된 캠페인이 없습니다.",
         headers: {
           campaign: "캠페인",
@@ -1814,7 +1818,7 @@ export const ko: TranslationDictionaryOverride = {
         copied: "Report copied to clipboard.",
       },
     },
-    title: "대시보드",
+    title: "홈",
     uploadDocument: "문서 업로드",
     reviewTimeline: "타임라인 확인",
     inviteSupportTeam: "지원팀 초대",
@@ -1872,7 +1876,7 @@ export const ko: TranslationDictionaryOverride = {
       },
     },
     overview: {
-      title: "대시보드",
+      title: "홈",
       breadcrumb: "개요",
       welcomeBack: "환영합니다",
       healthSummary: "나의 건강 요약",
@@ -1938,13 +1942,13 @@ export const ko: TranslationDictionaryOverride = {
       sharingPatternTip:
         "지원팀과 공유하고 있나요? 태그를 활용하여 중요 업데이트를 알릴 수 있습니다.",
       symptom: "증상:",
-      unableToLoadDashboard: "대시보드를 불러올 수 없습니다",
+      unableToLoadDashboard: "홈을 불러올 수 없습니다",
       unableToLoadDashboardDescription:
         "새로고침하거나 잠시 후 다시 시도해 주세요.",
       workflowIllustrations: {
         title: "당신의 Polaris 여정",
         description:
-          "세 단계로 원시 의료 기록을 구조화된 타임라인, 바이오마커 대시보드, 명확한 임상 가이드로 전환하세요.",
+          "세 단계로 원시 의료 기록을 구조화된 타임라인, 바이오마커 홈, 명확한 임상 가이드로 전환하세요.",
         cta: "시작하기",
         steps: {
           uploadRecords: {
@@ -1997,8 +2001,8 @@ export const ko: TranslationDictionaryOverride = {
       },
     },
     caregiver: {
-      title: "지원팀 대시보드",
-      metaTitle: "지원팀 대시보드",
+      title: "지원팀 홈",
+      metaTitle: "지원팀 홈",
       breadcrumb: "개요",
       nameFallback: "케어기버",
       welcomeBack: "환영합니다, {name}님!",
@@ -4364,7 +4368,7 @@ export const ko: TranslationDictionaryOverride = {
           trackPayouts: {
             title: "지급 추적",
             description:
-              "지급 보류 상태는 처리자가 배치를 대기열에 넣으면 제출됨으로 변경됩니다. 비서 패널에서 알림을 보내드립니다.",
+              "지급 보류 상태는 처리자가 배치를 대기열에 넣으면 제출됨으로 변경됩니다. 어시스턴트 홈에서 알림을 보내드립니다.",
           },
           controlExports: {
             title: "내보내기 제어",

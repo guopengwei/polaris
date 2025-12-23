@@ -71,7 +71,7 @@ export const en = {
       systemTheme: "System",
     },
     appLogo: {
-      tagline: "Patient Powered",
+      tagline: "Empowering Patients",
     },
     avatarCropper: {
       changeImage: "Change image",
@@ -150,7 +150,7 @@ export const en = {
     shortcuts: {
       heading: "Keyboard Shortcuts",
       descriptions: {
-        goToDashboard: "Go to Dashboard",
+        goToDashboard: "Go to Home",
         goToDocuments: "Go to Documents",
         goToMessages: "Go to Messages",
         goToSettings: "Go to Settings",
@@ -302,29 +302,29 @@ export const en = {
   },
   landing: {
     meta: {
-      titleTemplate: "{app} | Patient Powered",
+      titleTemplate: "{app} | Empowering Patients",
       description:
-        "{app} helps patients and support teams organize medical records, track biomarkers, and explore clinical trials with compassionate AI guidance.",
+        "{app} helps patients and support teams organize medical records, track biomarkers, interpret guidelines, surface additional insights through deep search and research, and explore clinical trial options.",
     },
     hero: {
-      badge: "Guidance Through Research & Clinical Trials",
-      title: "Navigate Your Health Journey with Confidence",
-      highlight: "Your Journey, Your Decisions, Our Support",
+      badge: "Get everything you need to know",
+      title: "AI-driven individualized clinical analysis",
+      highlight: "Your autonomous decisions, supported by us.",
       description:
-        "Polaris is here to support you and your loved ones. Our compassionate AI offers clear and personalized insights, empowering you to make informed and confident decisions about your health, every step of the way.",
+        "Polaris is always here for you and your family. Our rigorously trained AI delivers clear, personalized insights so you can make informed, confident decisions at every step of treatment.",
       primaryCta: "Start Your Journey",
       secondaryCta: "Learn How We Help",
       trustBadges: [
-        "Always free to start",
-        "No credit card required",
-        "Your privacy is our priority",
+        "Start free",
+        "Free credits on signup",
+        "Privacy you can trust",
       ],
     },
     patients: {
       badge: "For Patients and Families",
       heading: "Discovering better treatment options, together.",
       description:
-        "Combining advanced AI analysis with the warmth of your support network, Polaris is your companion from understanding a diagnosis to exploring clinical trials that bring new hope.",
+        "Polaris combines advanced AI analysis with expert support—from understanding a diagnosis to exploring clinical trials that bring new hope.",
       cta: "Start Your Patient Journey",
       features: {
         aiCompanion: {
@@ -354,7 +354,7 @@ export const en = {
         monitor: {
           title: "A Clear View of Their Journey",
           description:
-            "A single, shared dashboard shows you the status of each patient who has invited you, so you can stay informed at a glance without needing to call or message.",
+            "A single, shared home page shows you the status of each patient who has invited you, so you can stay informed at a glance without needing to call or message.",
         },
         coordinate: {
           title: "Seamless Care Coordination",
@@ -412,7 +412,7 @@ export const en = {
         },
         jennifer: {
           quote:
-            "Every week, Polaris provides the latest research relevant to my father's condition. We feel so much more empowered knowing we're not missing potentially life-changing options. The dashboard keeps our whole family on the same page.",
+            "Every week, Polaris provides the latest research relevant to my father's condition. We feel so much more empowered knowing we're not missing potentially life-changing options. The home page keeps our whole family on the same page.",
           author: "Jennifer K.",
           role: "Daughter and Care Coordinator",
         },
@@ -463,7 +463,7 @@ export const en = {
     documents: legalDocuments.en,
   },
   emails: {
-    footerCopyright: "© 2024 Polaris Health. All rights reserved.",
+    footerCopyright: "© 2025 Polaris Health. All rights reserved.",
     verification: {
       subject: "Verify your Polaris Health account",
       heroTitle: "Welcome to Polaris Health",
@@ -843,7 +843,7 @@ export const en = {
   },
   admin: {
     nav: {
-      dashboard: "Dashboard",
+      dashboard: "Home",
       users: "Users",
       patients: "Patients",
       systemSettings: "System Settings",
@@ -1071,8 +1071,8 @@ export const en = {
       },
     },
     dashboard: {
-      metaTitle: "Dashboard",
-      breadcrumb: "Dashboard",
+      metaTitle: "Home",
+      breadcrumb: "Home",
       greetingTemplate: "👋 Hi, {name}",
       description:
         "Monitor marketplace operations, campaigns, exports, and payouts.",
@@ -1641,7 +1641,7 @@ export const en = {
       campaigns: {
         title: "Campaign invitations",
         description:
-          "Toggle consent from the patient dashboard. Support can trigger refreshed exports below when consent is active.",
+          "Toggle consent from the patient home. Support can trigger refreshed exports below when consent is active.",
         empty: "No campaigns have been issued to this patient yet.",
         headers: {
           campaign: "Campaign",
@@ -1990,7 +1990,7 @@ export const en = {
     },
   },
   dashboard: {
-    title: "Dashboard",
+    title: "Home",
     uploadDocument: "Upload document",
     reviewTimeline: "Review timeline",
     inviteSupportTeam: "Invite support team member",
@@ -2094,7 +2094,7 @@ export const en = {
       relativeFallback: "recently",
     },
     overview: {
-      title: "Your Dashboard",
+      title: "Your Home",
       breadcrumb: "Overview",
       welcomeBack: "Welcome back",
       healthSummary: "Here's your current health summary.",
@@ -2162,13 +2162,13 @@ export const en = {
       sharingPatternTip:
         "Sharing a pattern with your support team? Tag your note so they receive the update in their briefing.",
       symptom: "Symptom:",
-      unableToLoadDashboard: "Unable to load dashboard",
+      unableToLoadDashboard: "Unable to load home",
       unableToLoadDashboardDescription:
         "Please refresh the page or try again in a few moments.",
       workflowIllustrations: {
         title: "Your Polaris Journey",
         description:
-          "Transform raw medical records into a structured timeline, biomarker dashboard, and clear clinical guidance in three steps.",
+          "Transform raw medical records into a structured timeline, biomarker home, and clear clinical guidance in three steps.",
         cta: "Get started",
         steps: {
           uploadRecords: {
@@ -2221,8 +2221,8 @@ export const en = {
       },
     },
     caregiver: {
-      title: "Support Team Dashboard",
-      metaTitle: "Caregiver Dashboard",
+      title: "Support Team Home",
+      metaTitle: "Caregiver Home",
       nameFallback: "Caregiver",
       breadcrumb: "Overview",
       welcomeBack: "Welcome back, {name}!",
@@ -4788,7 +4788,7 @@ export const en = {
           trackPayouts: {
             title: "Track payouts",
             description:
-              "Pending payouts move to submitted once the payments worker enqueues the batch. We notify you in the assistant panel.",
+              "Pending payouts move to submitted once the payments worker enqueues the batch. We notify you in the assistant home.",
           },
           controlExports: {
             title: "Control exports",

@@ -294,7 +294,7 @@ export const vi: TranslationDictionaryOverride = {
     shortcuts: {
       heading: "Phím tắt bàn phím",
       descriptions: {
-        goToDashboard: "Đi tới Bảng điều khiển",
+        goToDashboard: "Đi tới Trang chủ",
         goToDocuments: "Đi tới Tài liệu",
         goToMessages: "Đi tới Tin nhắn",
         goToSettings: "Đi tới Cài đặt",
@@ -362,30 +362,30 @@ export const vi: TranslationDictionaryOverride = {
   },
   landing: {
     meta: {
-      titleTemplate: "{app} | Bệnh nhân là trung tâm",
+      titleTemplate: "{app} | Trao quyền cho bệnh nhân",
       description:
-        "{app} giúp bệnh nhân và đội ngũ hỗ trợ sắp xếp hồ sơ y tế, theo dõi dấu ấn sinh học và khám phá thử nghiệm lâm sàng với hướng dẫn AI đầy thấu cảm.",
+        "{app} giúp bệnh nhân và nhóm hỗ trợ sắp xếp hồ sơ y tế, theo dõi các chỉ số sinh học, diễn giải các hướng dẫn, tìm kiếm thêm thông tin chi tiết thông qua tìm kiếm sâu và nghiên cứu, đồng thời khám phá các lựa chọn thử nghiệm lâm sàng.",
     },
     hero: {
-      badge: "Định hướng Nghiên cứu & Thử nghiệm Lâm sàng",
-      title: "Vững tâm làm chủ hành trình sức khỏe",
-      highlight: "Hành trình của bạn. Quyết định của bạn. Chúng tôi đồng hành.",
+      badge: "Nhận mọi thông tin bạn cần biết",
+      title: "Phân tích lâm sàng cá nhân hóa dựa trên AI",
+      highlight: "Quyết định tự chủ của bạn, với sự hỗ trợ của chúng tôi.",
       description:
-        "Polaris luôn ở bên để hỗ trợ bạn và những người thân yêu. Trí tuệ nhân tạo tận tâm của chúng tôi mang đến những thông tin rõ ràng, được cá nhân hóa, giúp bạn đưa ra những quyết định sáng suốt và tự tin trên mọi chặng đường chăm sóc sức khỏe.",
-      primaryCta: "Bắt đầu hành trình ngay",
-      secondaryCta: "Tìm hiểu thêm",
+        "Polaris luôn ở đây để hỗ trợ bạn và gia đình. AI được đào tạo nghiêm ngặt của chúng tôi cung cấp những hiểu biết rõ ràng, được cá nhân hóa để bạn có thể đưa ra những quyết định sáng suốt và tự tin ở mỗi bước điều trị.",
+      primaryCta: "Bắt đầu hành trình của bạn",
+      secondaryCta: "Tìm hiểu cách chúng tôi giúp đỡ",
       trustBadges: [
-        "Miễn phí bắt đầu",
-        "Không cần thẻ tín dụng",
-        "Ưu tiên bảo mật quyền riêng tư",
+        "Bắt đầu miễn phí",
+        "Tặng điểm khi đăng ký",
+        "Bảo mật tin cậy",
       ],
     },
     patients: {
       badge: "Dành cho Bệnh nhân & Gia đình",
-      heading: "Đồng hành tìm kiếm giải pháp điều trị tối ưu.",
+      heading: "Cùng nhau tìm kiếm các lựa chọn điều trị tốt hơn.",
       description:
-        "Kết hợp khả năng phân tích AI tiên tiến với sự ấm áp từ mạng lưới hỗ trợ của bạn, Polaris là người bạn đồng hành tin cậy, từ việc thấu hiểu chẩn đoán đến khám phá các thử nghiệm lâm sàng mang lại hy vọng mới.",
-      cta: "Bắt đầu hành trình",
+        "Polaris kết hợp phân tích AI tiên tiến với sự hỗ trợ của chuyên gia—từ việc hiểu rõ chẩn đoán đến khám phá các thử nghiệm lâm sàng mang lại hy vọng mới.",
+      cta: "Bắt đầu hành trình của bạn",
       features: {
         aiCompanion: {
           title: "Trợ lý sức khỏe AI cá nhân",
@@ -414,7 +414,7 @@ export const vi: TranslationDictionaryOverride = {
         monitor: {
           title: "Cái nhìn toàn diện về hành trình điều trị",
           description:
-            "Bảng điều khiển thống nhất giúp bạn theo dõi trạng thái của mọi bệnh nhân mà bạn hỗ trợ, nắm bắt thông tin nhanh chóng mà không cần những cuộc gọi hay tin nhắn rời rạc.",
+            "Trang chủ chung giúp bạn theo dõi trạng thái của mọi bệnh nhân mà bạn hỗ trợ, nắm bắt thông tin nhanh chóng mà không cần những cuộc gọi hay tin nhắn rời rạc.",
         },
         coordinate: {
           title: "Phối hợp chăm sóc liền mạch",
@@ -472,7 +472,7 @@ export const vi: TranslationDictionaryOverride = {
         },
         jennifer: {
           quote:
-            "Mỗi tuần, Polaris đều cập nhật những nghiên cứu mới nhất liên quan đến bệnh của bố. Chúng tôi cảm thấy chủ động hơn hẳn khi biết mình không bỏ lỡ cơ hội nào. Bảng điều khiển giúp cả nhà luôn đồng lòng và nắm bắt tình hình.",
+            "Mỗi tuần, Polaris đều cập nhật những nghiên cứu mới nhất liên quan đến bệnh của bố. Chúng tôi cảm thấy chủ động hơn hẳn khi biết mình không bỏ lỡ cơ hội nào. Trang chủ giúp cả nhà luôn đồng lòng và nắm bắt tình hình.",
           author: "Jennifer K.",
           role: "Con gái & Điều phối viên chăm sóc",
         },
@@ -525,7 +525,7 @@ export const vi: TranslationDictionaryOverride = {
     documents: legalDocuments.vi,
   },
   emails: {
-    footerCopyright: "© 2024 Polaris Health. Bảo lưu mọi quyền.",
+    footerCopyright: "© 2025 Polaris Health. Bảo lưu mọi quyền.",
     verification: {
       subject: "Xác minh tài khoản Polaris Health của bạn",
       heroTitle: "Chào mừng bạn đến với Polaris Health",
@@ -902,7 +902,7 @@ export const vi: TranslationDictionaryOverride = {
   },
   admin: {
     nav: {
-      dashboard: "Bảng điều khiển",
+      dashboard: "Trang chủ",
       users: "Người dùng",
       patients: "Bệnh nhân",
       systemSettings: "Cài đặt hệ thống",
@@ -980,8 +980,8 @@ export const vi: TranslationDictionaryOverride = {
       },
     },
     dashboard: {
-      metaTitle: "Bảng điều khiển",
-      breadcrumb: "Bảng điều khiển",
+      metaTitle: "Trang chủ",
+      breadcrumb: "Trang chủ",
       greetingTemplate: "👋 Xin chào, {name}",
       description:
         "Theo dõi hoạt động marketplace, chiến dịch, xuất dữ liệu và thanh toán.",
@@ -1861,7 +1861,7 @@ export const vi: TranslationDictionaryOverride = {
         copied: "Report copied to clipboard.",
       },
     },
-    title: "Bảng điều khiển",
+    title: "Trang chủ",
     uploadDocument: "Tải lên tài liệu",
     reviewTimeline: "Xem lại dòng thời gian",
     inviteSupportTeam: "Mời thành viên nhóm hỗ trợ",
@@ -1989,13 +1989,13 @@ export const vi: TranslationDictionaryOverride = {
       sharingPatternTip:
         "Muốn chia sẻ với nhóm hỗ trợ? Gắn thẻ ghi chú để họ nhận được cập nhật.",
       symptom: "Triệu chứng:",
-      unableToLoadDashboard: "Không thể tải bảng điều khiển",
+      unableToLoadDashboard: "Không thể tải trang chủ",
       unableToLoadDashboardDescription:
         "Vui lòng làm mới trang hoặc thử lại sau.",
       workflowIllustrations: {
         title: "Hành trình Polaris của bạn",
         description:
-          "Chuyển đổi hồ sơ y tế thành dòng thời gian có cấu trúc, bảng điều khiển chỉ số sinh học và hướng dẫn lâm sàng rõ ràng chỉ trong ba bước.",
+          "Chuyển đổi hồ sơ y tế thành dòng thời gian có cấu trúc, trang chủ chỉ số sinh học và hướng dẫn lâm sàng rõ ràng chỉ trong ba bước.",
         cta: "Bắt đầu",
         steps: {
           uploadRecords: {
@@ -2049,8 +2049,8 @@ export const vi: TranslationDictionaryOverride = {
       },
     },
     caregiver: {
-      title: "Bảng điều khiển của nhóm hỗ trợ",
-      metaTitle: "Bảng điều khiển của nhóm hỗ trợ",
+      title: "Trang chủ của nhóm hỗ trợ",
+      metaTitle: "Trang chủ của nhóm hỗ trợ",
       breadcrumb: "Tổng quan",
       nameFallback: "Người hỗ trợ",
       welcomeBack: "Chào mừng bạn quay lại, {name}!",
@@ -4290,7 +4290,7 @@ export const vi: TranslationDictionaryOverride = {
           trackPayouts: {
             title: "Theo dõi thanh toán",
             description:
-              "Các khoản thanh toán đang chờ sẽ chuyển sang trạng thái đã gửi khi hệ thống xử lý xong. Chúng tôi sẽ thông báo cho bạn.",
+              "Các khoản thanh toán đang chờ sẽ chuyển sang trạng thái đã gửi khi hệ thống xử lý xong. Chúng tôi sẽ thông báo cho bạn trong Trang chủ Trợ lý.",
           },
           controlExports: {
             title: "Kiểm soát dữ liệu",

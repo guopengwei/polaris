@@ -63,7 +63,7 @@ export const ms: TranslationDictionaryOverride = {
       systemTheme: "Sistem",
     },
     appLogo: {
-      tagline: "Didorong Pesakit",
+      tagline: "Memperkasa Pesakit",
     },
     avatarCropper: {
       changeImage: "Tukar imej",
@@ -140,7 +140,7 @@ export const ms: TranslationDictionaryOverride = {
     shortcuts: {
       heading: "Pintasan Papan Kekunci",
       descriptions: {
-        goToDashboard: "Pergi ke Papan Pemuka",
+        goToDashboard: "Pergi ke Laman Utama",
         goToDocuments: "Pergi ke Dokumen",
         goToMessages: "Pergi ke Mesej",
         goToSettings: "Pergi ke Tetapan",
@@ -208,29 +208,29 @@ export const ms: TranslationDictionaryOverride = {
   },
   landing: {
     meta: {
-      titleTemplate: "{app} | Didorong Pesakit",
+      titleTemplate: "{app} | Memperkasa Pesakit",
       description:
-        "{app} membantu pesakit dan pasukan sokongan menyusun rekod perubatan, menjejaki biomarker, dan meneroka ujian klinikal dengan bimbingan AI yang penuh empati.",
+        "{app} membantu pesakit dan pasukan sokongan menyusun rekod perubatan, menjejaki biomarker, mentafsir garis panduan, mendapatkan pandangan tambahan melalui carian mendalam dan penyelidikan, serta meneroka pilihan ujian klinikal.",
     },
     hero: {
-      badge: "Panduan Penyelidikan & Ujian Klinikal",
-      title: "Lalui perjalanan kesihatan anda dengan yakin",
-      highlight: "Perjalanan anda, keputusan anda, sokongan kami",
+      badge: "Dapatkan semua jawapan yang anda perlukan",
+      title: "Analisis klinikal individu dikuasakan AI",
+      highlight: "Keputusan autonomi anda, disokong oleh kami.",
       description:
-        "Polaris sentiasa di sisi anda dan orang tersayang. AI kami yang prihatin memberikan pandangan yang jelas dan diperibadikan, supaya anda boleh membuat keputusan kesihatan yang termaklum dan yakin—di setiap langkah.",
+        "Polaris sentiasa di sisi anda dan orang tersayang. AI kami yang dilatih secara ketat memberikan pandangan yang jelas dan diperibadikan supaya anda boleh membuat keputusan yang termaklum dan yakin pada setiap langkah rawatan.",
       primaryCta: "Mulakan perjalanan anda",
       secondaryCta: "Lihat bagaimana kami boleh membantu",
       trustBadges: [
-        "Mulakan secara percuma",
-        "Tiada kad kredit diperlukan",
-        "Privasi anda ialah keutamaan kami",
+        "Mulakan percuma",
+        "Kredit percuma semasa pendaftaran",
+        "Privasi yang boleh dipercayai",
       ],
     },
     patients: {
       badge: "Untuk Pesakit & Keluarga",
       heading: "Temui pilihan rawatan yang lebih baik, bersama-sama.",
       description:
-        "Dengan gabungan analisis AI yang canggih dan sokongan daripada orang tersayang, Polaris menemani anda daripada memahami diagnosis hingga meneroka ujian klinikal yang mungkin membuka harapan baharu.",
+        "Polaris menggabungkan analisis AI yang canggih dengan sokongan pakar—daripada memahami diagnosis hingga meneroka ujian klinikal yang mungkin membuka harapan baharu.",
       cta: "Mulakan perjalanan pesakit anda",
       features: {
         aiCompanion: {
@@ -260,7 +260,7 @@ export const ms: TranslationDictionaryOverride = {
         monitor: {
           title: "Gambaran jelas tentang perjalanan mereka",
           description:
-            "Papan pemuka bersama menunjukkan status setiap pesakit yang menjemput anda, supaya anda sentiasa tahu perkembangan mereka tanpa perlu kerap menelefon atau menghantar mesej.",
+            "Laman utama bersama menunjukkan status setiap pesakit yang menjemput anda, supaya anda sentiasa tahu perkembangan mereka tanpa perlu kerap menelefon atau menghantar mesej.",
         },
         coordinate: {
           title: "Penyelarasan penjagaan yang lancar",
@@ -318,9 +318,9 @@ export const ms: TranslationDictionaryOverride = {
         },
         jennifer: {
           quote:
-            "Setiap minggu, Polaris mengumpulkan penyelidikan terkini yang relevan dengan keadaan ayah saya. Kami rasa lebih yakin kerana tahu kami tidak terlepas pilihan yang mungkin mengubah hidup. Papan pemuka memastikan seluruh keluarga kami sentiasa sehaluan.",
+            "Setiap minggu, Polaris menyediakan penyelidikan terkini yang relevan dengan keadaan bapa saya. Kami berasa lebih berdaya kerana tahu kami tidak terlepas pilihan yang berpotensi mengubah hidup. Laman utama membolehkan seisi keluarga kami sentiasa mendapat maklumat yang sama.",
           author: "Jennifer K.",
-          role: "Anak & Penyelaras Penjagaan",
+          role: "Daughter and Care Coordinator",
         },
       },
     },
@@ -371,7 +371,7 @@ export const ms: TranslationDictionaryOverride = {
     documents: legalDocuments.ms,
   },
   emails: {
-    footerCopyright: "© 2024 Polaris Health. Hak cipta terpelihara.",
+    footerCopyright: "© 2025 Polaris Health. Hak cipta terpelihara.",
     verification: {
       subject: "Sahkan akaun Polaris Health anda",
       heroTitle: "Selamat Datang ke Polaris Health",
@@ -753,7 +753,7 @@ export const ms: TranslationDictionaryOverride = {
   },
   admin: {
     nav: {
-      dashboard: "Papan pemuka",
+      dashboard: "Laman utama",
       users: "Pengguna",
       patients: "Pesakit",
       systemSettings: "Tetapan sistem",
@@ -830,8 +830,8 @@ export const ms: TranslationDictionaryOverride = {
       },
     },
     dashboard: {
-      metaTitle: "Papan Pemuka",
-      breadcrumb: "Papan Pemuka",
+      metaTitle: "Laman Utama",
+      breadcrumb: "Laman Utama",
       greetingTemplate: "👋 Hai, {name}",
       description: "Pantau operasi pasaran, kempen, eksport dan pembayaran.",
       metrics: {
@@ -1715,7 +1715,7 @@ export const ms: TranslationDictionaryOverride = {
         copied: "Report copied to clipboard.",
       },
     },
-    title: "Papan Pemuka",
+    title: "Laman utama",
     uploadDocument: "Muat naik dokumen",
     reviewTimeline: "Semak garis masa",
     inviteSupportTeam: "Jemput ahli pasukan sokongan",
@@ -1773,7 +1773,7 @@ export const ms: TranslationDictionaryOverride = {
       },
     },
     overview: {
-      title: "Papan pemuka anda",
+      title: "Laman utama anda",
       breadcrumb: "Gambaran keseluruhan",
       welcomeBack: "Selamat kembali",
       healthSummary: "Ini ringkasan kesihatan semasa anda.",
@@ -1841,13 +1841,13 @@ export const ms: TranslationDictionaryOverride = {
       sharingPatternTip:
         "Ingin berkongsi corak dengan pasukan sokongan anda? Tandakan nota anda supaya mereka menerima kemas kini dalam taklimat mereka.",
       symptom: "Gejala:",
-      unableToLoadDashboard: "Gagal memuatkan papan pemuka",
+      unableToLoadDashboard: "Gagal memuatkan laman utama",
       unableToLoadDashboardDescription:
         "Cuba muat semula halaman atau cuba lagi sebentar lagi.",
       workflowIllustrations: {
         title: "Perjalanan Polaris anda",
         description:
-          "Tukar rekod perubatan mentah kepada garis masa berstruktur, papan pemuka biomarker dan panduan klinikal yang jelas dalam tiga langkah mudah.",
+          "Tukar rekod perubatan mentah kepada garis masa berstruktur, laman utama biomarker dan panduan klinikal yang jelas dalam tiga langkah mudah.",
         cta: "Mula sekarang",
         steps: {
           uploadRecords: {
@@ -1901,8 +1901,8 @@ export const ms: TranslationDictionaryOverride = {
       },
     },
     caregiver: {
-      title: "Papan pemuka pasukan sokongan",
-      metaTitle: "Papan pemuka pasukan sokongan",
+      title: "Laman utama pasukan sokongan",
+      metaTitle: "Laman utama pasukan sokongan",
       breadcrumb: "Gambaran keseluruhan",
       nameFallback: "Penjaga",
       welcomeBack: "Selamat kembali, {name}!",
@@ -4332,7 +4332,7 @@ export const ms: TranslationDictionaryOverride = {
           trackPayouts: {
             title: "Jejak pembayaran",
             description:
-              "Pembayaran tertunda akan bertukar kepada 'diserahkan' sebaik sahaja pekerja pembayaran memasukkan kelompok ke dalam baris gilir. Kami akan memaklumkan anda dalam panel pembantu.",
+              "Pembayaran tertunda akan bertukar kepada 'diserahkan' sebaik sahaja pekerja pembayaran memasukkan kelompok ke dalam baris gilir. Kami akan memaklumkan anda di laman utama pembantu.",
           },
           controlExports: {
             title: "Kawal eksport",
