@@ -1685,6 +1685,7 @@ export const zh_Hant: TranslationDictionaryOverride = {
       toasts: {
         started: "已啟動分子病理解讀。",
         refreshed: "狀態已更新。",
+        alreadyLatest: "Latest report already matches the current inputs.",
         failed: "發生錯誤。請再試一次。",
         paymentRequired:
           "請購買點數以產生報告。本次分析會使用 {credits} 點數。",

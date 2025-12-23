@@ -3668,6 +3668,7 @@ export const en = {
       toasts: {
         started: "Molecular Tumor Board started.",
         refreshed: "Status refreshed.",
+        alreadyLatest: "Latest report already matches the current inputs.",
         failed: "Something went wrong. Please try again.",
         paymentRequired:
           "Add credits to generate a report. This analysis uses {credits} credits.",

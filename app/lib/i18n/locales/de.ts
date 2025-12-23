@@ -1923,6 +1923,7 @@ export const de: TranslationDictionaryOverride = {
       toasts: {
         started: "Interpretation der Molekularpathologie gestartet.",
         refreshed: "Status aktualisiert.",
+        alreadyLatest: "Latest report already matches the current inputs.",
         failed: "Etwas ist schiefgelaufen. Bitte erneut versuchen.",
         paymentRequired:
           "Fügen Sie Credits hinzu, um einen Bericht zu erstellen. Diese Analyse verwendet {credits} Credits.",

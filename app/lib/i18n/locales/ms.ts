@@ -1708,6 +1708,7 @@ export const ms: TranslationDictionaryOverride = {
       toasts: {
         started: "Lembaga Tumor Molekul dimulakan.",
         refreshed: "Status dikemas kini.",
+        alreadyLatest: "Latest report already matches the current inputs.",
         failed: "Ada ralat. Cuba lagi.",
         paymentRequired:
           "Tambah kredit untuk menjana laporan. Analisis ini menggunakan {credits} kredit.",

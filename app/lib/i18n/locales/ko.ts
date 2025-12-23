@@ -1807,6 +1807,7 @@ export const ko: TranslationDictionaryOverride = {
       toasts: {
         started: "분자병리 해석을 시작했습니다.",
         refreshed: "상태가 새로고침되었습니다.",
+        alreadyLatest: "Latest report already matches the current inputs.",
         failed: "문제가 발생했습니다. 다시 시도해주세요.",
         paymentRequired:
           "보고서를 생성하려면 크레딧을 추가하세요. 이번 분석에는 {credits} 크레딧이 사용됩니다.",

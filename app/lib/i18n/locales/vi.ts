@@ -1854,6 +1854,7 @@ export const vi: TranslationDictionaryOverride = {
       toasts: {
         started: "Đã bắt đầu diễn giải bệnh lý phân tử.",
         refreshed: "Đã làm mới trạng thái.",
+        alreadyLatest: "Latest report already matches the current inputs.",
         failed: "Đã xảy ra lỗi. Vui lòng thử lại.",
         paymentRequired:
           "Thêm tín dụng để tạo báo cáo. Phân tích này sử dụng {credits} tín dụng.",

@@ -1901,6 +1901,7 @@ export const ar: TranslationDictionaryOverride = {
       toasts: {
         started: "تم بدء تفسير علم الأمراض الجزيئي.",
         refreshed: "تم تحديث الحالة.",
+        alreadyLatest: "Latest report already matches the current inputs.",
         failed: "حدث خطأ ما. يرجى المحاولة مرة أخرى.",
         paymentRequired:
           "أضف أرصدة لإنشاء تقرير. يستخدم هذا التحليل {credits} رصيدًا.",

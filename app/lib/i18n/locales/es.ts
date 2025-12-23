@@ -1907,6 +1907,7 @@ export const es: TranslationDictionaryOverride = {
       toasts: {
         started: "Se inició el Comité de Tumores Molecular.",
         refreshed: "Estado actualizado.",
+        alreadyLatest: "Latest report already matches the current inputs.",
         failed: "Algo salió mal. Inténtalo nuevamente.",
         paymentRequired:
           "Añade créditos para generar un informe. Este análisis usa {credits} créditos.",
