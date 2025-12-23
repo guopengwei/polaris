@@ -350,7 +350,7 @@ export const es: TranslationDictionaryOverride = {
       badge: "Para tu equipo de apoyo",
       heading: "Brinda apoyo a tus seres queridos con claridad y confianza.",
       description:
-        "Ya seas familiar, amigo o cuidador profesional, Polaris te ofrece las herramientas y la información que necesitas para dar el mejor apoyo posible.",
+        "Ya seas familiar, amigo o miembro profesional del equipo de apoyo, Polaris te ofrece las herramientas y la información que necesitas para dar el mejor apoyo posible.",
       cta: "Únete a un equipo de apoyo",
       features: {
         monitor: {
@@ -385,7 +385,7 @@ export const es: TranslationDictionaryOverride = {
           step: "2",
           title: "Conecta tu círculo de cuidado",
           description:
-            "Como paciente, puedes invitar a familiares o amigos a tu círculo. El equipo de apoyo solo debe aceptar la invitación para conectarse.",
+            "Como paciente, puedes invitar a familiares, amigos o miembros del equipo de apoyo a tu círculo. El equipo de apoyo solo debe aceptar la invitación para conectarse.",
         },
         manage: {
           step: "3",
@@ -903,7 +903,7 @@ export const es: TranslationDictionaryOverride = {
         joinedTemplate: "Se unió {relative}",
         lastUpdatedTemplate: "Última actualización {relative}",
         supportTeamDescription:
-          "Gestiona el acceso y las invitaciones de cuidadores.",
+          "Gestiona el acceso y las invitaciones del equipo de apoyo.",
         supportTeamEmpty: "Aún no hay miembros de apoyo.",
       },
       support: {
@@ -1227,7 +1227,7 @@ export const es: TranslationDictionaryOverride = {
       primaryDiagnosisLabel: "Diagnóstico principal",
       primaryDiagnosisFallback: "No registrado",
       contextPrompt: "¿Necesitas más contexto?",
-      manageCaregivers: "Gestionar cuidadores",
+      manageSupportTeam: "Gestionar equipo de apoyo",
       shortcuts: {
         title: "Atajos del espacio",
         description: "Accede rápido a pestañas y herramientas frecuentes.",
@@ -1482,7 +1482,7 @@ export const es: TranslationDictionaryOverride = {
       matches: {
         title: "Coincidencias de cohorte",
         description:
-          "Polaris actualiza coincidencias cada noche. Usa esta lista para guiar conversaciones antes de iniciar exportaciones.",
+          "Analizamos tu perfil cada noche para encontrar nuevas oportunidades. Revisa estas coincidencias antes de guiar las conversaciones del equipo de apoyo.",
         empty: "Aún no hay coincidencias de cohorte.",
         headers: {
           campaign: "Campaña",
@@ -1704,7 +1704,7 @@ export const es: TranslationDictionaryOverride = {
           errors: {
             "patient-id-required": "Se requiere el ID del paciente.",
             "only-caregiver":
-              "Solo cuidadores pueden solicitar acceso de gestión.",
+              "Solo los miembros del equipo de apoyo pueden solicitar acceso de gestión.",
             "request-failed": "No se pudo enviar la solicitud.",
             "unsupported-action": "Acción no compatible.",
           },
@@ -1714,7 +1714,7 @@ export const es: TranslationDictionaryOverride = {
         title: "Acceso del equipo de soporte",
         empty:
           "No hay miembros del equipo de soporte conectados a este paciente.",
-        pendingName: "Cuidador pendiente",
+        pendingName: "Miembro de apoyo pendiente",
         pendingEmail: "Esperando aceptación",
         acceptedAtTemplate: "Aceptado {relative}",
         invitedAtTemplate: "Invitado {relative}",
@@ -2253,7 +2253,7 @@ export const es: TranslationDictionaryOverride = {
       title: "Inicio del equipo de apoyo",
       metaTitle: "Inicio del equipo de apoyo",
       breadcrumb: "Resumen",
-      nameFallback: "Cuidador",
+      nameFallback: "Miembro del equipo de apoyo",
       welcomeBack: "¡Hola de nuevo, {name}!",
       supportingPatient: "Estás cuidando a {count} paciente.",
       supportingPatients: "Estás cuidando a {count} pacientes.",
@@ -2783,8 +2783,8 @@ export const es: TranslationDictionaryOverride = {
       manageRequests: {
         title: "Solicitudes de acceso",
         description:
-          "Los cuidadores pueden solicitar permisos de nivel de gestión desde el espacio de soporte. Aprueba o rechaza esas solicitudes abajo.",
-        caregiverNameFallback: "Cuidador",
+          "Los miembros del equipo de apoyo pueden solicitar permisos de nivel de gestión desde el espacio de soporte. Aprueba o rechaza esas solicitudes abajo.",
+        caregiverNameFallback: "Miembro del equipo de apoyo",
         emailPending: "Correo pendiente",
         pendingReview: "Revisión pendiente",
         requestedTemplate: "Solicitado {time}",
@@ -3669,7 +3669,7 @@ export const es: TranslationDictionaryOverride = {
             geneticCounseling: "Asesoramiento Genético Recomendado:",
             geneticCounselingDesc:
               "Basado en el análisis, usted podría beneficiarse de asesoramiento y pruebas genéticas. Esto puede ayudar a identificar síndromes de cáncer hereditarios (como el síndrome de Lynch o mutaciones BRCA) que podrían afectar las decisiones de tratamiento y las recomendaciones de detección para los miembros de la familia.",
-            caregiver: "Para Su Equipo de Apoyo / Cuidador:",
+            caregiver: "Para su equipo de apoyo:",
           },
         },
         toxicity: {
@@ -5098,7 +5098,7 @@ export const es: TranslationDictionaryOverride = {
         toPreviousColumn: "A la columna anterior",
         toNextColumn: "A la columna siguiente",
         dragHandleDescription: "Asa de arrastre",
-        caregiver: "Cuidador",
+        caregiver: "Miembro del equipo de apoyo",
         unassigned: "Sin asignar",
         noDueDate: "Sin fecha límite",
         due: "Vence {date}",
@@ -5163,7 +5163,7 @@ export const es: TranslationDictionaryOverride = {
           descriptionLabel: "Descripción",
           noDetails: "Aún no hay detalles adicionales.",
           notice:
-            "Puedes ver esta tarea, pero solo cuidadores con acceso de gestión pueden editarla.",
+            "Puedes ver esta tarea, pero solo los miembros del equipo de apoyo con acceso de gestión pueden editarla.",
         },
         errors: {
           "patient-id-required": "Se requiere el ID del paciente.",

@@ -18,12 +18,12 @@ const severityVariant: Record<
   critical: "destructive",
 };
 
-type PatientCardProps = {
+type PatientQueueCardProps = {
   item: PatientQueueItem;
   onSelect?: (patientId: string) => void;
 };
 
-export function PatientCard({ item, onSelect }: PatientCardProps) {
+export function PatientQueueCard({ item, onSelect }: PatientQueueCardProps) {
   const { patientId, displayName, diagnosis, attention, unreadCounts } = item;
   const translations = useTranslations();
   const t = translations.supportWorkspace.queue;

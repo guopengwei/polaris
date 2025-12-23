@@ -298,11 +298,11 @@ export const ja: TranslationDictionaryOverride = {
       },
     },
     caregivers: {
-      badge: "サポートチーム・ケアに携わる皆様へ",
-      heading: "大切な人を、確かな情報をもとに自信を持って支えるために。",
+      badge: "サポートチームの方へ",
+      heading: "大切な人を、確信を持ってサポートしましょう。",
       description:
-        "ご家族やご友人、医療・ケア関係者の皆さまへ。Polarisは、大切な方を支えるために必要な「ツール」と「気づき」を、わかりやすくお届けします。",
-      cta: "サポートチームに参加する",
+        "ご家族、ご友人、またはプロのサポートチームメンバーであっても、Polaris は最善のサポートを提供するために必要なツールと情報を提供します。",
+      cta: "サポートチームに参加",
       features: {
         monitor: {
           title: "状況をひと目で把握",
@@ -334,9 +334,9 @@ export const ja: TranslationDictionaryOverride = {
         },
         connect: {
           step: "2",
-          title: "ケアサークルをつくる",
+          title: "ケアサークルとつながる",
           description:
-            "患者様は、ご家族やご友人を招待できます。招待された方は、承認するだけでケアサークルに参加できます。",
+            "患者様は、ご家族、ご友人、またはサポートチームメンバーをサークルに招待できます。サポートチームメンバーは、招待を承諾するだけでつながることができます。",
         },
         manage: {
           step: "3",
@@ -839,10 +839,10 @@ export const ja: TranslationDictionaryOverride = {
         deleteFailed: "患者を削除できませんでした。",
       },
       detail: {
-        joinedTemplate: "登録 {relative}",
-        lastUpdatedTemplate: "最終更新 {relative}",
-        supportTeamDescription: "支援者のアクセスと招待を管理します。",
-        supportTeamEmpty: "支援メンバーはまだいません。",
+        joinedTemplate: "{relative}に参加",
+        lastUpdatedTemplate: "最終更新：{relative}",
+        supportTeamDescription: "サポートチームのアクセスと招待を管理します。",
+        supportTeamEmpty: "サポートメンバーはまだいません。",
       },
       support: {
         table: {
@@ -1167,10 +1167,10 @@ export const ja: TranslationDictionaryOverride = {
       preferredNameFallback: "未設定",
       signedInAsLabel: "ログイン中",
       signedInAsFallback: "サポートチーム",
-      primaryDiagnosisLabel: "主診断",
-      primaryDiagnosisFallback: "未登録",
-      contextPrompt: "追加の背景情報が必要ですか？",
-      manageCaregivers: "サポーターを管理",
+      primaryDiagnosisLabel: "主要診断",
+      primaryDiagnosisFallback: "記録なし",
+      contextPrompt: "追加のコンテキストが必要ですか？",
+      manageSupportTeam: "サポートチームを管理",
       shortcuts: {
         title: "ワークスペースのショートカット",
         description: "よく使うタブやツールにすぐ移動できます。",
@@ -1632,7 +1632,8 @@ export const ja: TranslationDictionaryOverride = {
           errorFallback: "申請を送信できませんでした。",
           errors: {
             "patient-id-required": "患者IDが必要です。",
-            "only-caregiver": "申請できるのはサポーターのみです。",
+            "only-caregiver":
+              "管理アクセスをリクエストできるのはサポートチームメンバーのみです。",
             "request-failed": "申請を送信できませんでした。",
             "unsupported-action": "未対応の操作です。",
           },
@@ -1640,8 +1641,9 @@ export const ja: TranslationDictionaryOverride = {
       },
       caregivers: {
         title: "サポートチームのアクセス",
-        empty: "現在、この患者様に接続されているサポートメンバーはいません。",
-        pendingName: "保留中のサポーター",
+        empty:
+          "現在、この患者様に接続されているサポートチームメンバーはいません。",
+        pendingName: "保留中のサポートメンバー",
         pendingEmail: "招待の承諾待ち",
         acceptedAtTemplate: "{relative}に承諾",
         invitedAtTemplate: "{relative}に招待",
@@ -2021,11 +2023,11 @@ export const ja: TranslationDictionaryOverride = {
       },
     },
     caregiver: {
-      title: "サポーターホーム",
-      metaTitle: "サポーターホーム",
+      title: "サポートチームホーム",
+      metaTitle: "サポートチームホーム",
       breadcrumb: "概要",
-      nameFallback: "サポーター",
-      welcomeBack: "おかえりなさい、{name}さん",
+      nameFallback: "サポートチームメンバー",
+      welcomeBack: "お帰りなさい、{name} 様！",
       supportingPatient: "{count}人の患者様をサポート中",
       supportingPatients: "{count}人の患者様をサポート中",
       description:
@@ -2673,10 +2675,10 @@ export const ja: TranslationDictionaryOverride = {
           "サポートチームはまだあなたのワークスペースにアクセスしていません。",
       },
       manageRequests: {
-        title: "アクセス管理リクエスト",
+        title: "管理リクエストを管理",
         description:
-          "サポーターはサポートワークスペースから管理権限を申請できます。以下で承認または却下してください。",
-        caregiverNameFallback: "サポーター",
+          "サポートチームメンバーは、サポートワークスペースから管理レベルの権限をリクエストできます。以下のリクエストを承認または拒否してください。",
+        caregiverNameFallback: "サポートチームメンバー",
         emailPending: "メール保留中",
         pendingReview: "審査待ち",
         requestedTemplate: "申請 {time}",
@@ -3381,7 +3383,7 @@ export const ja: TranslationDictionaryOverride = {
             geneticCounseling: "遺伝カウンセリング推奨:",
             geneticCounselingDesc:
               "分析の結果、遺伝カウンセリングや遺伝学的検査が有用な場合があります。これにより、治療方針や家族のスクリーニング推奨に影響し得る遺伝性がん症候群（リンチ症候群やBRCA変異など）を特定できる可能性があります。",
-            caregiver: "サポートチーム／介護者の方へ:",
+            caregiver: "サポートチームの方へ:",
           },
         },
         toxicity: {
@@ -4325,7 +4327,7 @@ export const ja: TranslationDictionaryOverride = {
       cohortMatches: {
         title: "コホート一致候補",
         description:
-          "毎晩、自動的にコホート条件と最新の記録を照合します。同意する前に、下の候補を確認してください。",
+          "Polaris の自動化により、マッチング結果が毎晩更新されます。エクスポートを開始する前に、このリストを使用してサポートチームとの対話に役立ててください。",
         empty:
           "まだ条件に合うコホートは見つかっていません。新しい記録を追加するか、次回の更新後にもう一度ご確認ください。",
         table: {
@@ -4855,7 +4857,7 @@ export const ja: TranslationDictionaryOverride = {
         toPreviousColumn: "前の列へ",
         toNextColumn: "次の列へ",
         dragHandleDescription: "ドラッグハンドル",
-        caregiver: "サポーター",
+        caregiver: "サポートチームメンバー",
         unassigned: "未割り当て",
         noDueDate: "期限なし",
         due: "{date}まで",
@@ -4919,7 +4921,7 @@ export const ja: TranslationDictionaryOverride = {
           descriptionLabel: "説明",
           noDetails: "追加の詳細はまだありません。",
           notice:
-            "このタスクは閲覧できますが、編集できるのは管理権限のあるサポーターのみです。",
+            "このタスクを表示することはできますが、管理アクセス権を持つサポートチームメンバーのみが編集できます。",
         },
         errors: {
           "patient-id-required": "患者IDが必要です。",

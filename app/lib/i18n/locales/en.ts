@@ -348,7 +348,7 @@ export const en = {
       badge: "For Your Support Team",
       heading: "Support your loved ones with clarity and confidence.",
       description:
-        "Whether you're family, a friend, or a professional caregiver, Polaris provides you with the tools and information you need to offer the best possible support.",
+        "Whether you're family, a friend, or a professional support team member, Polaris provides you with the tools and information you need to offer the best possible support.",
       cta: "Join a Support Team",
       features: {
         monitor: {
@@ -383,7 +383,7 @@ export const en = {
           step: "2",
           title: "Connect Your Care Circle",
           description:
-            "Patients can invite family, friends, or caregivers to join their circle. Support team members simply accept the invitation to connect.",
+            "Patients can invite family, friends, or support team members to join their circle. Support team members simply accept the invitation to connect.",
         },
         manage: {
           step: "3",
@@ -870,7 +870,7 @@ export const en = {
       detail: {
         joinedTemplate: "Joined {relative}",
         lastUpdatedTemplate: "Last updated {relative}",
-        supportTeamDescription: "Manage caregiver access and invitations.",
+        supportTeamDescription: "Manage support team access and invitations.",
         supportTeamEmpty: "No support members yet.",
       },
       create: {
@@ -966,7 +966,7 @@ export const en = {
           trigger: "Add support member",
           title: "Invite support team member",
           description:
-            "Connect caregivers, family members, or clinicians to this patient.",
+            "Connect support team members, family members, or clinicians to this patient.",
           fields: {
             relationship: "Relationship (optional)",
             permissions: "Permissions",
@@ -1376,7 +1376,7 @@ export const en = {
       primaryDiagnosisLabel: "Primary diagnosis",
       primaryDiagnosisFallback: "Not captured",
       contextPrompt: "Need more context?",
-      manageCaregivers: "Manage caregivers",
+      manageSupportTeam: "Manage Support Team",
       shortcuts: {
         title: "Workspace shortcuts",
         description: "Jump directly to frequent tabs and tools.",
@@ -1629,7 +1629,7 @@ export const en = {
       matches: {
         title: "Cohort matches",
         description:
-          "Polaris automation refreshes matches nightly. Use this list to guide caregiver conversations before initiating exports.",
+          "Polaris automation refreshes matches nightly. Use this list to guide support team conversations before initiating exports.",
         empty: "No cohort matches yet.",
         headers: {
           campaign: "Campaign",
@@ -1848,7 +1848,8 @@ export const en = {
           errorFallback: "Unable to submit request.",
           errors: {
             "patient-id-required": "Patient ID is required.",
-            "only-caregiver": "Only caregivers can request manage access.",
+            "only-caregiver":
+              "Only support team members can request manage access.",
             "request-failed": "Unable to submit request.",
             "unsupported-action": "Unsupported action.",
           },
@@ -1858,7 +1859,7 @@ export const en = {
         title: "Support team access",
         empty:
           "No support team members are currently connected to this patient.",
-        pendingName: "Pending caregiver",
+        pendingName: "Pending support member",
         pendingEmail: "Awaiting invite acceptance",
         acceptedAtTemplate: "Accepted {relative}",
         invitedAtTemplate: "Invited {relative}",
@@ -2222,8 +2223,8 @@ export const en = {
     },
     caregiver: {
       title: "Support Team Home",
-      metaTitle: "Caregiver Home",
-      nameFallback: "Caregiver",
+      metaTitle: "Support Team Home",
+      nameFallback: "Support Team Member",
       breadcrumb: "Overview",
       welcomeBack: "Welcome back, {name}!",
       supportingPatient: "You’re supporting {count} patient.",
@@ -2882,8 +2883,8 @@ export const en = {
       manageRequests: {
         title: "Manage access requests",
         description:
-          "Caregivers can request manage-level permissions from the Support workspace. Approve or deny those requests below.",
-        caregiverNameFallback: "Caregiver",
+          "Support team members can request manage-level permissions from the Support workspace. Approve or deny those requests below.",
+        caregiverNameFallback: "Support Team Member",
         emailPending: "Email pending",
         requestedTemplate: "Requested {time}",
         pendingReview: "Pending review",
@@ -3827,7 +3828,7 @@ export const en = {
             geneticCounseling: "Genetic Counseling Recommended:",
             geneticCounselingDesc:
               "Based on the analysis, you may benefit from genetic counseling and testing. This can help identify hereditary cancer syndromes (like Lynch syndrome or BRCA mutations) that could affect treatment decisions and screening recommendations for family members.",
-            caregiver: "For Your Support Team / Caregiver:",
+            caregiver: "For Your Support Team:",
           },
         },
         toxicity: {
@@ -5260,7 +5261,7 @@ export const en = {
         toPreviousColumn: "To previous column",
         toNextColumn: "To next column",
         dragHandleDescription: "Drag handle",
-        caregiver: "Caregiver",
+        caregiver: "Support Team Member",
         unassigned: "Unassigned",
         noDueDate: "No due date",
         due: "Due {date}",
@@ -5324,7 +5325,7 @@ export const en = {
           descriptionLabel: "Description",
           noDetails: "No additional details yet.",
           notice:
-            "You can view this task but only caregivers with manage access can edit it.",
+            "You can view this task but only support team members with manage access can edit it.",
         },
         errors: {
           "patient-id-required": "Patient ID is required.",

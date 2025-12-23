@@ -350,10 +350,10 @@ export const de: TranslationDictionaryOverride = {
     },
     caregivers: {
       badge: "Für Ihr Support-Team",
-      heading: "Helfen Sie mit Klarheit und Zuversicht.",
+      heading: "Unterstützen Sie Ihre Lieben mit Klarheit und Zuversicht.",
       description:
-        "Ob Familie, Freunde oder Pflegekräfte: Polaris gibt Ihnen die Werkzeuge und das Wissen an die Hand, um bestmöglich für Ihre Lieben da zu sein.",
-      cta: "Einem Team beitreten",
+        "Egal, ob Sie Familie, ein Freund oder ein professionelles Mitglied des Support-Teams sind, Polaris bietet Ihnen die Werkzeuge und Informationen, die Sie benötigen, um die bestmögliche Unterstützung zu bieten.",
+      cta: "Einem Support-Team beitreten",
       features: {
         monitor: {
           title: "Alles Wichtige im Blick",
@@ -385,9 +385,9 @@ export const de: TranslationDictionaryOverride = {
         },
         connect: {
           step: "2",
-          title: "Verbinden",
+          title: "Vernetzen Sie Ihren Pflegekreis",
           description:
-            "Laden Sie Vertrauenspersonen ein oder nehmen Sie eine Einladung an, um sich zu vernetzen.",
+            "Patienten können Familie, Freunde oder Mitglieder des Support-Teams einladen, ihrem Kreis beizutreten. Mitglieder des Support-Teams nehmen einfach die Einladung an, um sich zu vernetzen.",
         },
         manage: {
           step: "3",
@@ -918,7 +918,7 @@ export const de: TranslationDictionaryOverride = {
         joinedTemplate: "Beigetreten {relative}",
         lastUpdatedTemplate: "Zuletzt aktualisiert {relative}",
         supportTeamDescription:
-          "Zugriff und Einladungen für Betreuer verwalten.",
+          "Verwalten Sie den Zugriff und die Einladungen des Support-Teams.",
         supportTeamEmpty: "Noch keine Support-Mitglieder.",
       },
       support: {
@@ -1242,8 +1242,8 @@ export const de: TranslationDictionaryOverride = {
       signedInAsFallback: "Support-Team",
       primaryDiagnosisLabel: "Hauptdiagnose",
       primaryDiagnosisFallback: "Nicht erfasst",
-      contextPrompt: "Mehr Kontext nötig?",
-      manageCaregivers: "Betreuer verwalten",
+      contextPrompt: "Benötigen Sie mehr Kontext?",
+      manageSupportTeam: "Support-Team verwalten",
       shortcuts: {
         title: "Workspace-Verknüpfungen",
         description: "Schnell zu häufig genutzten Tabs und Tools springen.",
@@ -1497,7 +1497,7 @@ export const de: TranslationDictionaryOverride = {
       matches: {
         title: "Kohorten-Matches",
         description:
-          "Polaris aktualisiert Matches nachts. Nutzen Sie diese Liste für Gespräche, bevor Exporte gestartet werden.",
+          "Die Polaris-Automatisierung aktualisiert Übereinstimmungen jede Nacht. Verwenden Sie diese Liste, um Support-Team-Gespräche zu führen, bevor Sie Exporte initiieren.",
         empty: "Noch keine Kohorten-Matches.",
         headers: {
           campaign: "Kampagne",
@@ -1718,8 +1718,9 @@ export const de: TranslationDictionaryOverride = {
           errorFallback: "Anfrage konnte nicht gesendet werden.",
           errors: {
             "patient-id-required": "Patienten-ID ist erforderlich.",
-            "only-caregiver": "Nur Betreuer können Manage-Zugriff anfragen.",
-            "request-failed": "Anfrage konnte nicht gesendet werden.",
+            "only-caregiver":
+              "Nur Mitglieder des Support-Teams können Manage-Zugriff anfragen.",
+            "request-failed": "Anfrage konnte nicht übermittelt werden.",
             "unsupported-action": "Nicht unterstützte Aktion.",
           },
         },
@@ -1728,8 +1729,8 @@ export const de: TranslationDictionaryOverride = {
         title: "Support-Team-Zugriff",
         empty:
           "Derzeit sind keine Support-Team-Mitglieder mit diesem Patienten verbunden.",
-        pendingName: "Ausstehender Betreuer",
-        pendingEmail: "Warten auf Annahme",
+        pendingName: "Ausstehendes Support-Mitglied",
+        pendingEmail: "Warten auf Annahme der Einladung",
         acceptedAtTemplate: "Angenommen {relative}",
         invitedAtTemplate: "Eingeladen {relative}",
       },
@@ -2261,10 +2262,10 @@ export const de: TranslationDictionaryOverride = {
       },
     },
     caregiver: {
-      title: "Team-Startseite",
-      metaTitle: "Support-Team Startseite",
+      title: "Support-Team-Zentrale",
+      metaTitle: "Support-Team-Zentrale",
+      nameFallback: "Mitglied des Support-Teams",
       breadcrumb: "Übersicht",
-      nameFallback: "Betreuer",
       welcomeBack: "Willkommen, {name}!",
       supportingPatient: "Sie begleiten aktuell {count} Patienten.",
       supportingPatients: "Sie begleiten aktuell {count} Patienten.",
@@ -2786,10 +2787,10 @@ export const de: TranslationDictionaryOverride = {
           "Ihr Support-Team hat noch nicht auf Ihren Arbeitsbereich zugegriffen.",
       },
       manageRequests: {
-        title: "Zugriffsanfragen verwalten",
+        title: "Manage-Zugriffsanfragen",
         description:
-          "Betreuer können im Support-Arbeitsbereich Berechtigungen auf Verwaltungsebene anfordern. Genehmigen oder lehnen Sie diese Anfragen unten ab.",
-        caregiverNameFallback: "Betreuer",
+          "Mitglieder des Support-Teams können über den Support-Arbeitsbereich Berechtigungen auf Verwaltungsebene anfordern. Genehmigen Sie diese Anfragen unten oder lehnen Sie sie ab.",
+        caregiverNameFallback: "Mitglied des Support-Teams",
         emailPending: "E-Mail ausstehend",
         pendingReview: "Prüfung ausstehend",
         requestedTemplate: "Angefragt {time}",
@@ -3500,8 +3501,8 @@ export const de: TranslationDictionaryOverride = {
             heritableRisk: "Analyse des erblichen Risikos:",
             geneticCounseling: "Genetische Beratung empfohlen:",
             geneticCounselingDesc:
-              "Basierend auf der Analyse könnten Sie von genetischer Beratung und Testung profitieren. Das kann helfen, erbliche Krebssyndrome (wie Lynch-Syndrom oder BRCA-Mutationen) zu erkennen, die Therapieentscheidungen sowie Screening-Empfehlungen für Familienmitglieder beeinflussen können.",
-            caregiver: "Für Ihr Support-Team / Ihre Betreuungsperson:",
+              "Basierend auf der Analyse könnten Sie von einer genetischen Beratung und Tests profitieren. Dies kann helfen, erblich bedingte Krebssyndrome (wie das Lynch-Syndrom oder BRCA-Mutationen) zu identifizieren, die Behandlungsentscheidungen und Screening-Empfehlungen für Familienmitglieder beeinflussen könnten.",
+            caregiver: "Für Ihr Support-Team:",
           },
         },
         toxicity: {
@@ -4984,7 +4985,7 @@ export const de: TranslationDictionaryOverride = {
         toPreviousColumn: "Zur vorherigen Spalte",
         toNextColumn: "Zur nächsten Spalte",
         dragHandleDescription: "Ziehgriff",
-        caregiver: "Betreuer",
+        caregiver: "Mitglied des Support-Teams",
         unassigned: "Nicht zugewiesen",
         noDueDate: "Kein Fälligkeitsdatum",
         due: "Fällig {date}",
@@ -5047,9 +5048,9 @@ export const de: TranslationDictionaryOverride = {
         readOnly: {
           titleLabel: "Titel",
           descriptionLabel: "Beschreibung",
-          noDetails: "Noch keine zusätzlichen Details.",
+          noDetails: "Noch keine weiteren Details.",
           notice:
-            "Du kannst diese Aufgabe ansehen, aber nur Betreuer mit Manage-Zugriff können sie bearbeiten.",
+            "Sie können diese Aufgabe ansehen, aber nur Mitglieder des Support-Teams mit Manage-Zugriff können sie bearbeiten.",
         },
         errors: {
           "patient-id-required": "Patienten-ID ist erforderlich.",

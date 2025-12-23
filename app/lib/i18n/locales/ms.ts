@@ -251,11 +251,11 @@ export const ms: TranslationDictionaryOverride = {
       },
     },
     caregivers: {
-      badge: "Untuk pasukan sokongan",
-      heading: "Sokong orang tersayang dengan jelas dan yakin.",
+      badge: "Untuk Pasukan Sokongan Anda",
+      heading: "Sokong orang tersayang anda dengan kejelasan dan keyakinan.",
       description:
-        "Sama ada anda ahli keluarga, rakan atau penjaga profesional, Polaris memberi anda alat dan pandangan yang anda perlukan untuk menyokong mereka sebaik mungkin.",
-      cta: "Sertai pasukan sokongan",
+        "Sama ada anda ahli keluarga, rakan, atau ahli pasukan sokongan profesional, Polaris menyediakan anda alat dan maklumat yang anda perlukan untuk menawarkan sokongan yang terbaik.",
+      cta: "Sertai Pasukan Sokongan",
       features: {
         monitor: {
           title: "Gambaran jelas tentang perjalanan mereka",
@@ -287,9 +287,9 @@ export const ms: TranslationDictionaryOverride = {
         },
         connect: {
           step: "2",
-          title: "Sambungkan rangkaian penjagaan anda",
+          title: "Sambungkan Bulatan Penjagaan Anda",
           description:
-            "Pesakit boleh menjemput keluarga, rakan atau penjaga untuk menyertai rangkaian penjagaan mereka. Ahli pasukan sokongan hanya perlu menerima jemputan untuk mula berhubung.",
+            "Pesakit boleh menjemput keluarga, rakan, atau ahli pasukan sokongan untuk menyertai bulatan mereka. Ahli pasukan sokongan hanya perlu menerima jemputan untuk berhubung.",
         },
         manage: {
           step: "3",
@@ -778,9 +778,9 @@ export const ms: TranslationDictionaryOverride = {
         deleteFailed: "Tidak dapat memadam pesakit.",
       },
       detail: {
-        joinedTemplate: "Sertai {relative}",
-        lastUpdatedTemplate: "Dikemas kini {relative}",
-        supportTeamDescription: "Urus akses penjaga dan jemputan.",
+        joinedTemplate: "Menyertai {relative}",
+        lastUpdatedTemplate: "Terakhir dikemas kini {relative}",
+        supportTeamDescription: "Urus akses dan jemputan pasukan sokongan.",
         supportTeamEmpty: "Belum ada ahli sokongan.",
       },
       create: {
@@ -1126,8 +1126,8 @@ export const ms: TranslationDictionaryOverride = {
       signedInAsFallback: "Pasukan Sokongan",
       primaryDiagnosisLabel: "Diagnosis utama",
       primaryDiagnosisFallback: "Tidak direkodkan",
-      contextPrompt: "Perlu lebih konteks?",
-      manageCaregivers: "Urus penjaga",
+      contextPrompt: "Perlukan lebih konteks?",
+      manageSupportTeam: "Urus pasukan sokongan",
       shortcuts: {
         title: "Pintasan ruang kerja",
         description: "Pergi terus ke tab dan alat yang kerap digunakan.",
@@ -1502,16 +1502,18 @@ export const ms: TranslationDictionaryOverride = {
           errorFallback: "Tidak dapat menghantar permintaan.",
           errors: {
             "patient-id-required": "ID pesakit diperlukan.",
-            "only-caregiver": "Hanya penjaga boleh memohon akses urus.",
+            "only-caregiver":
+              "Hanya ahli pasukan sokongan boleh memohon akses urus.",
             "request-failed": "Tidak dapat menghantar permintaan.",
             "unsupported-action": "Tindakan tidak disokong.",
           },
         },
       },
       caregivers: {
-        title: "Akses pasukan sokongan",
-        empty: "Tiada ahli pasukan sokongan disambungkan kepada pesakit ini.",
-        pendingName: "Penjaga tertunda",
+        title: "Akses Pasukan Sokongan",
+        empty:
+          "Tiada ahli pasukan sokongan yang disambungkan kepada pesakit ini pada masa ini.",
+        pendingName: "Ahli sokongan tertunda",
         pendingEmail: "Menunggu penerimaan jemputan",
         acceptedAtTemplate: "Diterima {relative}",
         invitedAtTemplate: "Dijemput {relative}",
@@ -1901,10 +1903,10 @@ export const ms: TranslationDictionaryOverride = {
       },
     },
     caregiver: {
-      title: "Laman utama pasukan sokongan",
-      metaTitle: "Laman utama pasukan sokongan",
+      title: "Laman Utama Pasukan Sokongan",
+      metaTitle: "Laman Utama Pasukan Sokongan",
+      nameFallback: "Ahli Pasukan Sokongan",
       breadcrumb: "Gambaran keseluruhan",
-      nameFallback: "Penjaga",
       welcomeBack: "Selamat kembali, {name}!",
       supportingPatient: "Anda menyokong {count} pesakit.",
       supportingPatients: "Anda menyokong {count} pesakit.",
@@ -2566,9 +2568,9 @@ export const ms: TranslationDictionaryOverride = {
       manageRequests: {
         title: "Urus permintaan akses",
         description:
-          "Penjaga boleh meminta kebenaran tahap urus dari Ruang Kerja Sokongan. Luluskan atau tolak permintaan di bawah.",
-        caregiverNameFallback: "Penjaga",
-        emailPending: "E-mel menunggu",
+          "Ahli pasukan sokongan boleh meminta kebenaran tahap urus daripada ruang kerja Sokongan. Luluskan atau nafikan permintaan tersebut di bawah.",
+        caregiverNameFallback: "Ahli Pasukan Sokongan",
+        emailPending: "E-mel tertunda",
         requestedTemplate: "Diminta {time}",
         pendingReview: "Menunggu semakan",
         actions: {
@@ -3280,7 +3282,7 @@ export const ms: TranslationDictionaryOverride = {
             geneticCounseling: "Kaunseling Genetik Disyorkan:",
             geneticCounselingDesc:
               "Berdasarkan analisis, anda mungkin mendapat manfaat daripada kaunseling dan ujian genetik. Ini boleh membantu mengenal pasti sindrom kanser keturunan (seperti sindrom Lynch atau mutasi BRCA) yang boleh mempengaruhi keputusan rawatan dan cadangan saringan untuk ahli keluarga.",
-            caregiver: "Untuk Pasukan Sokongan / Penjaga Anda:",
+            caregiver: "Untuk Pasukan Sokongan Anda:",
           },
         },
         toxicity: {
@@ -4725,8 +4727,8 @@ export const ms: TranslationDictionaryOverride = {
         toPreviousColumn: "Ke lajur sebelumnya",
         toNextColumn: "Ke lajur seterusnya",
         dragHandleDescription: "Pemegang seret",
-        caregiver: "Penjaga",
-        unassigned: "Tidak ditetapkan",
+        caregiver: "Ahli Pasukan Sokongan",
+        unassigned: "Tiada tugasan",
         noDueDate: "Tiada tarikh akhir",
         due: "Perlu {date}",
         empty: {
@@ -4787,10 +4789,10 @@ export const ms: TranslationDictionaryOverride = {
         clearAssignee: "Kosongkan penugasan",
         readOnly: {
           titleLabel: "Tajuk",
-          descriptionLabel: "Keterangan",
+          descriptionLabel: "Perihalan",
           noDetails: "Belum ada butiran tambahan.",
           notice:
-            "Anda boleh melihat tugasan ini tetapi hanya penjaga dengan akses urus boleh mengeditnya.",
+            "Anda boleh melihat tugasan ini tetapi hanya ahli pasukan sokongan dengan akses urus boleh mengeditnya.",
         },
         errors: {
           "patient-id-required": "ID pesakit diperlukan.",

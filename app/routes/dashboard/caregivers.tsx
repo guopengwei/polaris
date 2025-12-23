@@ -9,11 +9,11 @@ import {
   ClockIcon,
   InfoIcon,
   MailPlusIcon,
+  ShieldAlertIcon,
   ShieldIcon,
   UserCheckIcon,
   UsersIcon,
   UserXIcon,
-  XCircleIcon,
 } from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
 import type {
@@ -30,7 +30,7 @@ import { formatTranslation } from "~/lib/i18n/format";
 import { getMetaDictionary } from "~/lib/i18n/meta";
 import { resolveRequestLanguage } from "~/lib/i18n/server";
 
-function useCaregiverTranslations() {
+function useSupportTeamTranslations() {
   const translations = useTranslations().dashboard.caregivers;
   if (!translations) {
     throw new Error("Missing dashboard.caregivers translations");
@@ -434,7 +434,7 @@ export async function action({ request, context }: ActionFunctionArgs) {
   );
 }
 
-export default function CaregiversRoute({
+export default function SupportTeamRoute({
   loaderData,
 }: {
   loaderData: LoaderData;
@@ -446,7 +446,7 @@ export default function CaregiversRoute({
     auditEntries,
     auditResourceTypes,
   } = loaderData;
-  const t = useCaregiverTranslations();
+  const t = useSupportTeamTranslations();
   const inviteFetcher = useFetcher<{
     status?: "success" | "error";
     error?: string;
@@ -642,8 +642,8 @@ export default function CaregiversRoute({
   const allPendingInvites = optimisticInvite
     ? [optimisticInvite, ...pendingInvites]
     : pendingInvites;
-  const activeCaregivers = caregivers.filter((c) => c.status === "accepted");
-  const revokedCaregivers = caregivers.filter((c) => c.status === "revoked");
+  const activeMembers = caregivers.filter((c) => c.status === "accepted");
+  const revokedMembers = caregivers.filter((c) => c.status === "revoked");
   const pendingManageRequests = manageRequests.filter(
     (request) => request.status === "pending",
   );
@@ -740,11 +740,11 @@ export default function CaregiversRoute({
           </CardContent>
         </Card>
 
-        {/* Caregivers List */}
+        {/* Support Team List */}
         <div className="flex flex-col gap-6">
-          {activeCaregivers.length === 0 &&
+          {activeMembers.length === 0 &&
           pendingInvites.length === 0 &&
-          revokedCaregivers.length === 0 ? (
+          revokedMembers.length === 0 ? (
             <WorkspaceActionCard
               title={t.empty.title}
               description={t.empty.description}
@@ -757,15 +757,15 @@ export default function CaregiversRoute({
             requestFetcher={manageRequestFetcher}
           />
 
-          {/* Active Caregivers */}
-          {activeCaregivers.length > 0 ? (
+          {/* Active Members */}
+          {activeMembers.length > 0 ? (
             <Card className="border-border/70 bg-background">
               <CardHeader className="flex flex-col gap-2">
                 <CardTitle className="flex items-center gap-2 text-lg">
                   <UserCheckIcon className="size-5 text-primary" aria-hidden />
                   {t.active.title.replace(
                     "{count}",
-                    String(activeCaregivers.length),
+                    String(activeMembers.length),
                   )}
                 </CardTitle>
                 <p className="text-muted-foreground text-sm">
@@ -773,10 +773,10 @@ export default function CaregiversRoute({
                 </p>
               </CardHeader>
               <CardContent className="space-y-4">
-                {activeCaregivers.map((caregiver) => (
-                  <CaregiverCard
-                    key={caregiver.id}
-                    caregiver={caregiver}
+                {activeMembers.map((member) => (
+                  <SupportMemberCard
+                    key={member.id}
+                    member={member}
                     fetcher={revokeFetcher}
                     accessFetcher={accessFetcher}
                     resendFetcher={resendFetcher}
@@ -802,14 +802,14 @@ export default function CaregiversRoute({
                 </p>
               </CardHeader>
               <CardContent className="space-y-4">
-                {allPendingInvites.map((caregiver) => (
-                  <CaregiverCard
-                    key={caregiver.id}
-                    caregiver={caregiver}
+                {allPendingInvites.map((member) => (
+                  <SupportMemberCard
+                    key={member.id}
+                    member={member}
                     fetcher={revokeFetcher}
                     accessFetcher={accessFetcher}
                     resendFetcher={resendFetcher}
-                    isOptimistic={caregiver.id.startsWith("temp-")}
+                    isOptimistic={member.id.startsWith("temp-")}
                   />
                 ))}
               </CardContent>
@@ -817,7 +817,7 @@ export default function CaregiversRoute({
           ) : null}
 
           {/* Revoked Access */}
-          {revokedCaregivers.length > 0 ? (
+          {revokedMembers.length > 0 ? (
             <Card className="border-border/70 bg-muted/10">
               <CardHeader className="flex flex-col gap-2">
                 <CardTitle className="flex items-center gap-2 text-lg">
@@ -827,7 +827,7 @@ export default function CaregiversRoute({
                   />
                   {t.revoked.title.replace(
                     "{count}",
-                    String(revokedCaregivers.length),
+                    String(revokedMembers.length),
                   )}
                 </CardTitle>
                 <p className="text-muted-foreground text-sm">
@@ -835,10 +835,10 @@ export default function CaregiversRoute({
                 </p>
               </CardHeader>
               <CardContent className="space-y-4">
-                {revokedCaregivers.map((caregiver) => (
-                  <CaregiverCard
-                    key={caregiver.id}
-                    caregiver={caregiver}
+                {revokedMembers.map((member) => (
+                  <SupportMemberCard
+                    key={member.id}
+                    member={member}
                     fetcher={revokeFetcher}
                     accessFetcher={accessFetcher}
                     resendFetcher={resendFetcher}
@@ -871,7 +871,7 @@ function ManageRequestsCard({
   requests: ManageAccessRequest[];
   requestFetcher: ReturnType<typeof useFetcher>;
 }) {
-  const t = useCaregiverTranslations();
+  const t = useSupportTeamTranslations();
   const manageT = t.manageRequests;
 
   if (requests.length === 0) {
@@ -1009,54 +1009,53 @@ function PermissionItem({
   );
 }
 
-function CaregiverCard({
-  caregiver,
+function SupportMemberCard({
+  member,
   fetcher,
   accessFetcher,
   resendFetcher,
   isOptimistic = false,
 }: {
-  caregiver: CaregiverRelationshipWithUsers;
+  member: CaregiverRelationshipWithUsers;
   fetcher: ReturnType<typeof useFetcher>;
   accessFetcher: ReturnType<typeof useFetcher>;
   resendFetcher: ReturnType<typeof useFetcher>;
   isOptimistic?: boolean;
 }) {
-  const t = useCaregiverTranslations();
+  const t = useSupportTeamTranslations();
   const commonT = useTranslations().common;
-  const isRevoking = fetcher.formData?.get("relationshipId") === caregiver.id;
+  const isRevoking = fetcher.formData?.get("relationshipId") === member.id;
   const isResending =
-    resendFetcher.formData?.get("relationshipId") === caregiver.id;
+    resendFetcher.formData?.get("relationshipId") === member.id;
   const accessForm = accessFetcher.formData;
-  const isUpdatingAccess = accessForm?.get("relationshipId") === caregiver.id;
+  const isUpdatingAccess = accessForm?.get("relationshipId") === member.id;
   const requestedAccess = isUpdatingAccess
     ? accessForm?.get("accessLevel")
     : null;
   const effectiveAccessLevel =
     isUpdatingAccess && isCaregiverAccessLevel(requestedAccess)
       ? requestedAccess
-      : caregiver.accessLevel;
+      : member.accessLevel;
   const canEdit = effectiveAccessLevel === "edit";
   const accessLabel = canEdit
     ? t.card.permissionsSheet.levels.manage
     : t.card.permissionsSheet.levels.view;
-  const caregiverDisplayName =
-    caregiver.caregiver.name ?? caregiver.caregiver.email;
+  const memberDisplayName = member.caregiver.name ?? member.caregiver.email;
 
   const expirationStatus = getInvitationExpirationStatus(
-    caregiver.invitationExpiresAt,
-    caregiver.status,
+    member.invitationExpiresAt,
+    member.status,
   );
 
   const handleAccessToggle = (nextLevel: CaregiverAccessLevel) => {
-    if (!isUpdatingAccess && nextLevel === caregiver.accessLevel) {
+    if (!isUpdatingAccess && nextLevel === member.accessLevel) {
       return;
     }
 
     accessFetcher.submit(
       {
         _intent: "update-access-level",
-        relationshipId: caregiver.id,
+        relationshipId: member.id,
         accessLevel: nextLevel,
       },
       { method: "post" },
@@ -1072,25 +1071,25 @@ function CaregiverCard({
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex-1">
           <p className="font-semibold text-foreground text-sm">
-            {caregiver.caregiver.name}
+            {member.caregiver.name}
           </p>
           <p className="text-muted-foreground text-xs">
-            {caregiver.caregiver.email}
+            {member.caregiver.email}
           </p>
-          {caregiver.relationship ? (
+          {member.relationship ? (
             <p className="text-muted-foreground text-xs italic">
-              {caregiver.relationship}
+              {member.relationship}
             </p>
           ) : null}
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          {caregiver.status !== "revoked" && !isOptimistic && (
+          {member.status !== "revoked" && !isOptimistic && (
             <Badge variant={canEdit ? "default" : "secondary"}>
               {accessLabel}
             </Badge>
           )}
-          <StatusBadge status={caregiver.status} pulse={isOptimistic}>
-            {t.card.status[caregiver.status] ?? caregiver.status}
+          <StatusBadge status={member.status} pulse={isOptimistic}>
+            {t.card.status[member.status] ?? member.status}
           </StatusBadge>
         </div>
       </div>
@@ -1099,9 +1098,9 @@ function CaregiverCard({
           <AlertTriangleIcon className="size-4 text-destructive" />
           <p className="font-medium text-destructive text-sm">
             {formatTranslation(t.card.invitationExpiry.expiredTemplate, {
-              time: caregiver.invitationExpiresAt
+              time: member.invitationExpiresAt
                 ? formatRelative(
-                    caregiver.invitationExpiresAt.toISOString(),
+                    member.invitationExpiresAt.toISOString(),
                     t.card.pending,
                   )
                 : t.card.pending,
@@ -1114,9 +1113,9 @@ function CaregiverCard({
           <AlertTriangleIcon className="size-4 text-amber-600 dark:text-amber-500" />
           <p className="font-medium text-amber-800 text-sm dark:text-amber-200">
             {formatTranslation(t.card.invitationExpiry.expiresTemplate, {
-              time: caregiver.invitationExpiresAt
+              time: member.invitationExpiresAt
                 ? formatRelative(
-                    caregiver.invitationExpiresAt.toISOString(),
+                    member.invitationExpiresAt.toISOString(),
                     t.card.pending,
                   )
                 : t.card.pending,
@@ -1124,7 +1123,7 @@ function CaregiverCard({
           </p>
         </div>
       )}
-      {caregiver.status !== "revoked" && !isOptimistic ? (
+      {member.status !== "revoked" && !isOptimistic ? (
         <div className="mt-3 flex flex-wrap items-center gap-3 rounded-lg border border-border/60 bg-background px-3 py-2">
           <div className="flex-1">
             <div className="flex items-center gap-2">
@@ -1153,7 +1152,7 @@ function CaregiverCard({
                       {formatTranslation(
                         t.card.permissionsSheet.descriptionTemplate,
                         {
-                          name: caregiverDisplayName,
+                          name: memberDisplayName,
                           level: accessLabel,
                         },
                       )}
@@ -1186,7 +1185,7 @@ function CaregiverCard({
                             canEdit ? (
                               <CheckCircleIcon className="size-5 text-green-600" />
                             ) : (
-                              <XCircleIcon className="size-5 text-muted-foreground" />
+                              <ShieldAlertIcon className="size-5 text-muted-foreground" />
                             )
                           }
                           label={
@@ -1219,7 +1218,7 @@ function CaregiverCard({
                             canEdit ? (
                               <CheckCircleIcon className="size-5 text-green-600" />
                             ) : (
-                              <XCircleIcon className="size-5 text-muted-foreground" />
+                              <ShieldAlertIcon className="size-5 text-muted-foreground" />
                             )
                           }
                           label={
@@ -1249,7 +1248,7 @@ function CaregiverCard({
                             canEdit ? (
                               <CheckCircleIcon className="size-5 text-green-600" />
                             ) : (
-                              <XCircleIcon className="size-5 text-muted-foreground" />
+                              <ShieldAlertIcon className="size-5 text-muted-foreground" />
                             )
                           }
                           label={
@@ -1292,11 +1291,11 @@ function CaregiverCard({
                 canEdit
                   ? t.card.access.editToggleAriaDisable.replace(
                       "{name}",
-                      caregiver.caregiver.name ?? "",
+                      member.caregiver.name ?? "",
                     )
                   : t.card.access.editToggleAriaEnable.replace(
                       "{name}",
-                      caregiver.caregiver.name ?? "",
+                      member.caregiver.name ?? "",
                     )
               }
             />
@@ -1308,35 +1307,32 @@ function CaregiverCard({
         <span>
           {t.card.meta.invited.replace(
             "{time}",
-            formatRelative(caregiver.invitedAt.toISOString(), t.card.pending),
+            formatRelative(member.invitedAt.toISOString(), t.card.pending),
           )}
         </span>
-        {caregiver.acceptedAt ? (
+        {member.acceptedAt ? (
           <span>
             {t.card.meta.accepted.replace(
               "{time}",
-              formatRelative(
-                caregiver.acceptedAt.toISOString(),
-                t.card.pending,
-              ),
+              formatRelative(member.acceptedAt.toISOString(), t.card.pending),
             )}
           </span>
         ) : null}
-        {caregiver.revokedAt ? (
+        {member.revokedAt ? (
           <span>
             {t.card.meta.revoked.replace(
               "{time}",
-              formatRelative(caregiver.revokedAt.toISOString(), t.card.pending),
+              formatRelative(member.revokedAt.toISOString(), t.card.pending),
             )}
           </span>
         ) : null}
       </div>
-      {caregiver.status !== "revoked" && !isOptimistic ? (
+      {member.status !== "revoked" && !isOptimistic ? (
         <div className="mt-3 flex flex-wrap gap-2">
-          {caregiver.status === "pending" && (
+          {member.status === "pending" && (
             <resendFetcher.Form method="post">
               <input type="hidden" name="_intent" value="resend-invitation" />
-              <input type="hidden" name="relationshipId" value={caregiver.id} />
+              <input type="hidden" name="relationshipId" value={member.id} />
               <Button
                 variant="default"
                 size="sm"
@@ -1351,7 +1347,7 @@ function CaregiverCard({
           <AlertDialog>
             <AlertDialogTrigger asChild>
               <Button variant="outline" size="sm" disabled={isRevoking}>
-                {caregiver.status === "pending"
+                {member.status === "pending"
                   ? t.card.actions.cancelInvitation
                   : t.card.revokeButton}
               </Button>
@@ -1359,25 +1355,25 @@ function CaregiverCard({
             <AlertDialogContent>
               <AlertDialogHeader>
                 <AlertDialogTitle>
-                  {caregiver.status === "pending"
+                  {member.status === "pending"
                     ? t.card.dialogs.cancelInvitation.title
                     : t.card.dialogs.revokeAccess.title}
                 </AlertDialogTitle>
                 <AlertDialogDescription>
-                  {caregiver.status === "pending"
+                  {member.status === "pending"
                     ? formatTranslation(
                         t.card.dialogs.cancelInvitation.descriptionTemplate,
-                        { name: caregiverDisplayName },
+                        { name: memberDisplayName },
                       )
                     : formatTranslation(
                         t.card.dialogs.revokeAccess.descriptionTemplate,
-                        { name: caregiverDisplayName },
+                        { name: memberDisplayName },
                       )}
                 </AlertDialogDescription>
               </AlertDialogHeader>
               <AlertDialogFooter>
                 <AlertDialogCancel>
-                  {caregiver.status === "pending"
+                  {member.status === "pending"
                     ? t.card.dialogs.cancelInvitation.cancel
                     : t.card.dialogs.revokeAccess.cancel}
                 </AlertDialogCancel>
@@ -1387,7 +1383,7 @@ function CaregiverCard({
                     <input
                       type="hidden"
                       name="relationshipId"
-                      value={caregiver.id}
+                      value={member.id}
                     />
                     <Button
                       variant="destructive"
@@ -1395,7 +1391,7 @@ function CaregiverCard({
                       type="submit"
                       loading={isRevoking}
                     >
-                      {caregiver.status === "pending"
+                      {member.status === "pending"
                         ? t.card.dialogs.cancelInvitation.confirm
                         : t.card.dialogs.revokeAccess.confirm}
                     </Button>

@@ -1,7 +1,7 @@
 import { legalDocuments } from "../legal-documents";
 import type { TranslationDictionaryOverride } from "../types";
 
-const deepSearchAr = {
+const _deepSearchAr = {
   breadcrumb: "البحث المتعمّق",
   pageTitle: "بحوث متعمّقة",
   pageDescription:
@@ -393,10 +393,10 @@ export const ar: TranslationDictionaryOverride = {
       },
     },
     caregivers: {
-      badge: "لفريق الدعم والأهل",
-      heading: "كن سندًا قويًا لمن تحب.",
+      badge: "لفريق الدعم الخاص بك",
+      heading: "ادعم أحباءك بوضوح وثقة.",
       description:
-        "سواء كنت من العائلة، صديقًا، أو مقدم رعاية، يمنحك بولاريس الأدوات والرؤى اللازمة لتقدم أفضل رعاية ودعم ممكنين بكل ثقة.",
+        "سواء كنت فرداً من العائلة، أو صديقاً، أو عضواً محترفاً في فريق الدعم، فإن Polaris يوفر لك الأدوات والمعلومات التي تحتاجها لتقديم أفضل دعم ممكن.",
       cta: "انضم إلى فريق الدعم",
       features: {
         monitor: {
@@ -429,9 +429,9 @@ export const ar: TranslationDictionaryOverride = {
         },
         connect: {
           step: "2",
-          title: "اجمع دائرة رعايتك",
+          title: "اربط دائرة الرعاية الخاصة بك",
           description:
-            "يمكن للمرضى دعوة العائلة والأصدقاء ومقدمي الرعاية. وببساطة، يقبل أعضاء الفريق الدعوة ليبقوا على اتصال.",
+            "يمكن للمرضى دعوة العائلة أو الأصدقاء أو أعضاء فريق الدعم للانضمام إلى دائرتهم. يقوم أعضاء فريق الدعم ببساطة بقبول الدعوة للاتصال.",
         },
         manage: {
           step: "3",
@@ -456,7 +456,7 @@ export const ar: TranslationDictionaryOverride = {
           quote:
             "كشف تحليل الذكاء الاصطناعي عن نهج علاجي جديد غاب عن طبيب والدتي. ناقشنا المعلومات في الموعد التالي، مما أدى لتغيير إيجابي جذري في خطة علاجها.",
           author: "ديفيد ل.",
-          role: "ابن ومقدم رعاية",
+          role: "ابن وعضو في فريق الدعم",
         },
         jennifer: {
           quote:
@@ -932,7 +932,7 @@ export const ar: TranslationDictionaryOverride = {
       detail: {
         joinedTemplate: "انضم {relative}",
         lastUpdatedTemplate: "آخر تحديث {relative}",
-        supportTeamDescription: "إدارة وصول ودعوات مقدمي الرعاية.",
+        supportTeamDescription: "إدارة الوصول والدعوات لفريق الدعم.",
         supportTeamEmpty: "لا يوجد أعضاء دعم بعد.",
       },
       support: {
@@ -1249,7 +1249,7 @@ export const ar: TranslationDictionaryOverride = {
       primaryDiagnosisLabel: "التشخيص الأساسي",
       primaryDiagnosisFallback: "غير مسجّل",
       contextPrompt: "هل تحتاج إلى سياق إضافي؟",
-      manageCaregivers: "إدارة مقدمي الرعاية",
+      manageSupportTeam: "إدارة فريق الدعم",
       shortcuts: {
         title: "اختصارات مساحة العمل",
         description: "انتقل بسرعة إلى التبويبات والأدوات الأكثر استخدامًا.",
@@ -1489,10 +1489,10 @@ export const ar: TranslationDictionaryOverride = {
         },
       },
       matches: {
-        title: "مطابقات المجموعات",
+        title: "مطابقات المجموعة",
         description:
-          "تقوم Polaris بتحديث المطابقات يوميًا. استخدم هذه القائمة لإرشاد المحادثات قبل التصدير.",
-        empty: "لا توجد مطابقات بعد.",
+          "يقوم نظام Polaris بتحديث المطابقات ليلياً. استخدم هذه القائمة لتوجيه محادثات فريق الدعم قبل بدء عمليات التصدير.",
+        empty: "لا توجد مطابقات للمجموعة بعد.",
         headers: {
           campaign: "الحملة",
           reason: "السبب",
@@ -1705,7 +1705,7 @@ export const ar: TranslationDictionaryOverride = {
           errorFallback: "تعذر إرسال الطلب.",
           errors: {
             "patient-id-required": "معرّف المريض مطلوب.",
-            "only-caregiver": "يمكن لمقدمي الرعاية فقط طلب صلاحية الإدارة.",
+            "only-caregiver": "يمكن لأعضاء فريق الدعم فقط طلب صلاحية الإدارة.",
             "request-failed": "تعذر إرسال الطلب.",
             "unsupported-action": "إجراء غير مدعوم.",
           },
@@ -1713,9 +1713,9 @@ export const ar: TranslationDictionaryOverride = {
       },
       caregivers: {
         title: "وصول فريق الدعم",
-        empty: "لا يوجد أعضاء دعم مرتبطون بهذا المريض حاليًا.",
-        pendingName: "مقدم رعاية معلّق",
-        pendingEmail: "بانتظار قبول الدعوة",
+        empty: "لا يوجد أعضاء في فريق الدعم متصلون بهذا المريض حالياً.",
+        pendingName: "عضو دعم معلق",
+        pendingEmail: "في انتظار قبول الدعوة",
         acceptedAtTemplate: "تم القبول {relative}",
         invitedAtTemplate: "تمت الدعوة {relative}",
       },
@@ -1964,7 +1964,7 @@ export const ar: TranslationDictionaryOverride = {
           "يمكنك الوصول إلى بيانات المريض والتواصل بأمان عبر المراسلة.",
       },
     },
-    deepSearch: deepSearchAr,
+    deepSearch: _deepSearchAr,
     overview: {
       title: "صفحتك الرئيسية",
       breadcrumb: "نظرة عامة",
@@ -2092,10 +2092,10 @@ export const ar: TranslationDictionaryOverride = {
       },
     },
     caregiver: {
-      title: "الصفحة الرئيسية لفريق الدعم",
-      metaTitle: "الصفحة الرئيسية لفريق الدعم",
+      title: "منزل فريق الدعم",
+      metaTitle: "منزل فريق الدعم",
+      nameFallback: "عضو فريق الدعم",
       breadcrumb: "نظرة عامة",
-      nameFallback: "مقدم رعاية",
       welcomeBack: "أهلاً بك، {name}!",
       supportingPatient: "أنت سند لـ {count} مريض.",
       supportingPatients: "أنت سند لـ {count} مريض.",
@@ -2734,11 +2734,11 @@ export const ar: TranslationDictionaryOverride = {
         emptyMessage: "لم يصل فريق الدعم الخاص بك إلى مساحة عملك بعد.",
       },
       manageRequests: {
-        title: "طلبات إدارة الوصول",
+        title: "إدارة طلبات الوصول",
         description:
-          "يمكن لمقدمي الرعاية طلب أذونات مستوى الإدارة من مساحة عمل الدعم. وافق أو ارفض هذه الطلبات أدناه.",
-        caregiverNameFallback: "مقدم رعاية",
-        emailPending: "البريد الإلكتروني قيد الانتظار",
+          "يمكن لأعضاء فريق الدعم طلب أذونات على مستوى الإدارة من مساحة عمل الدعم. وافق على هذه الطلبات أو ارفضها أدناه.",
+        caregiverNameFallback: "عضو فريق الدعم",
+        emailPending: "البريد الإلكتروني معلق",
         pendingReview: "بانتظار المراجعة",
         requestedTemplate: "تم الطلب {time}",
         actions: {
@@ -3393,7 +3393,7 @@ export const ar: TranslationDictionaryOverride = {
             geneticCounseling: "يوصى بالاستشارة الوراثية:",
             geneticCounselingDesc:
               "بناءً على التحليل، قد تستفيد من الاستشارة والفحوصات الوراثية. يساعد ذلك في تحديد متلازمات السرطان الوراثية (مثل متلازمة لينش أو طفرات BRCA) التي قد تؤثر على قرارات العلاج وتوصيات الفحص لأفراد الأسرة.",
-            caregiver: "لفريق الدعم / مقدم الرعاية:",
+            caregiver: "لفريق الدعم الخاص بك:",
           },
         },
         toxicity: {
@@ -4617,8 +4617,8 @@ export const ar: TranslationDictionaryOverride = {
         toPreviousColumn: "إلى العمود السابق",
         toNextColumn: "إلى العمود التالي",
         dragHandleDescription: "مقبض السحب",
-        caregiver: "مقدم الرعاية",
-        unassigned: "غير مُعيّن",
+        caregiver: "عضو فريق الدعم",
+        unassigned: "غير معين",
         noDueDate: "لا يوجد تاريخ استحقاق",
         due: "مستحقة {date}",
         empty: {
@@ -4681,7 +4681,7 @@ export const ar: TranslationDictionaryOverride = {
           descriptionLabel: "الوصف",
           noDetails: "لا توجد تفاصيل إضافية بعد.",
           notice:
-            "يمكنك عرض هذه المهمة، لكن يمكن لمقدمي الرعاية ذوي صلاحية الإدارة فقط تعديلها.",
+            "يمكنك عرض هذه المهمة ولكن يمكن فقط لأعضاء فريق الدعم الذين لديهم صلاحية الإدارة تعديلها.",
         },
         errors: {
           "patient-id-required": "معرّف المريض مطلوب.",

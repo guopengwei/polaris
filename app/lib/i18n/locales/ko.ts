@@ -299,11 +299,11 @@ export const ko: TranslationDictionaryOverride = {
       },
     },
     caregivers: {
-      badge: "보호자 및 지원팀",
-      heading: "사랑하는 이를 위한 더 정확하고 든든한 지원.",
+      badge: "지원팀을 위해",
+      heading: "명확함과 자신감을 가지고 사랑하는 사람을 지원하세요.",
       description:
-        "가족, 친구, 혹은 전문 간병인으로서 환자를 돕는 데 필요한 모든 도구와 정보를 제공합니다.",
-      cta: "지원팀으로 시작하기",
+        "가족, 친구 또는 전문 지원팀 멤버 중 누구라도 Polaris는 최선의 지원을 제공하는 데 필요한 도구와 정보를 제공합니다.",
+      cta: "지원팀에 참여하기",
       features: {
         monitor: {
           title: "한눈에 보는 환자 상태",
@@ -335,9 +335,9 @@ export const ko: TranslationDictionaryOverride = {
         },
         connect: {
           step: "2",
-          title: "케어 팀 연결",
+          title: "케어 서클 연결하기",
           description:
-            "환자는 가족이나 친구를 초대하고, 초대받은 사람은 수락만 하면 바로 연결됩니다.",
+            "환자는 가족, 친구 또는 지원팀 멤버를 자신의 서클에 초대할 수 있습니다. 지원팀 멤버는 초대를 수락하여 연결하면 됩니다.",
         },
         manage: {
           step: "3",
@@ -811,9 +811,9 @@ export const ko: TranslationDictionaryOverride = {
         deleteFailed: "환자를 삭제할 수 없습니다.",
       },
       detail: {
-        joinedTemplate: "{relative}에 가입",
-        lastUpdatedTemplate: "마지막 업데이트 {relative}",
-        supportTeamDescription: "케어기버 접근 및 초대를 관리합니다.",
+        joinedTemplate: "{relative} 가입",
+        lastUpdatedTemplate: "최근 업데이트 {relative}",
+        supportTeamDescription: "지원팀 액세스 및 초대를 관리합니다.",
         supportTeamEmpty: "아직 지원 멤버가 없습니다.",
       },
       create: {
@@ -1152,10 +1152,10 @@ export const ko: TranslationDictionaryOverride = {
       preferredNameFallback: "미설정",
       signedInAsLabel: "로그인 계정",
       signedInAsFallback: "지원팀",
-      primaryDiagnosisLabel: "주 진단",
-      primaryDiagnosisFallback: "기록 없음",
-      contextPrompt: "추가 맥락이 필요하신가요?",
-      manageCaregivers: "보호자 관리",
+      primaryDiagnosisLabel: "주요 진단",
+      primaryDiagnosisFallback: "기록되지 않음",
+      contextPrompt: "추가 정보가 필요하신가요?",
+      manageSupportTeam: "지원팀 관리",
       shortcuts: {
         title: "워크스페이스 단축키",
         description: "자주 사용하는 탭과 도구로 바로 이동합니다.",
@@ -1399,8 +1399,8 @@ export const ko: TranslationDictionaryOverride = {
       matches: {
         title: "코호트 매칭",
         description:
-          "Polaris가 매칭을 매일 업데이트합니다. 내보내기를 시작하기 전에 참고하세요.",
-        empty: "코호트 매칭이 없습니다.",
+          "Polaris 자동화는 매일 밤 매칭을 새로 고칩니다. 이 목록을 사용하여 내보내기를 시작하기 전에 지원팀 상담을 안내하세요.",
+        empty: "아직 코호트 매칭이 없습니다.",
         headers: {
           campaign: "캠페인",
           reason: "사유",
@@ -1613,17 +1613,17 @@ export const ko: TranslationDictionaryOverride = {
           errorFallback: "요청을 전송할 수 없습니다.",
           errors: {
             "patient-id-required": "환자 ID가 필요합니다.",
-            "only-caregiver": "보호자만 관리 권한을 요청할 수 있습니다.",
+            "only-caregiver": "지원팀 멤버만 관리 권한을 요청할 수 있습니다.",
             "request-failed": "요청을 전송할 수 없습니다.",
             "unsupported-action": "지원되지 않는 작업입니다.",
           },
         },
       },
       caregivers: {
-        title: "지원팀 접근",
-        empty: "연결된 지원팀 멤버가 없습니다.",
-        pendingName: "대기 중인 보호자",
-        pendingEmail: "초대 수락 대기",
+        title: "지원팀 액세스",
+        empty: "현재 이 환자에게 연결된 지원팀 멤버가 없습니다.",
+        pendingName: "대기 중인 지원 멤버",
+        pendingEmail: "초대 수락 대기 중",
         acceptedAtTemplate: "{relative} 수락",
         invitedAtTemplate: "{relative} 초대",
       },
@@ -2003,8 +2003,8 @@ export const ko: TranslationDictionaryOverride = {
     caregiver: {
       title: "지원팀 홈",
       metaTitle: "지원팀 홈",
+      nameFallback: "지원팀 멤버",
       breadcrumb: "개요",
-      nameFallback: "케어기버",
       welcomeBack: "환영합니다, {name}님!",
       supportingPatient: "{count}명의 환자를 지원하고 있습니다.",
       supportingPatients: "{count}명의 환자를 지원하고 있습니다.",
@@ -2642,10 +2642,10 @@ export const ko: TranslationDictionaryOverride = {
         emptyMessage: "지원팀이 아직 워크스페이스에 접근하지 않았습니다.",
       },
       manageRequests: {
-        title: "관리 권한 요청",
+        title: "관리 액세스 요청",
         description:
-          "지원 워크스페이스에서 케어기버가 관리 권한을 요청할 수 있습니다. 아래에서 승인 또는 거절하세요.",
-        caregiverNameFallback: "케어기버",
+          "지원팀 멤버는 지원 워크스페이스에서 관리 수준의 권한을 요청할 수 있습니다. 아래에서 해당 요청을 승인하거나 거부하세요.",
+        caregiverNameFallback: "지원팀 멤버",
         emailPending: "이메일 대기 중",
         requestedTemplate: "{time}에 요청",
         pendingReview: "검토 대기",
@@ -3336,7 +3336,7 @@ export const ko: TranslationDictionaryOverride = {
             geneticCounseling: "유전 상담 권장:",
             geneticCounselingDesc:
               "분석 결과에 따라 유전 상담 및 유전자 검사가 도움이 될 수 있습니다. 이는 치료 결정과 가족 구성원의 검진 권고에 영향을 줄 수 있는 유전성 암 증후군(예: 린치 증후군, BRCA 변이)을 확인하는 데 도움이 됩니다.",
-            caregiver: "지원팀 / 보호자에게:",
+            caregiver: "지원팀에게:",
           },
         },
         toxicity: {
@@ -4798,7 +4798,7 @@ export const ko: TranslationDictionaryOverride = {
         toPreviousColumn: "이전 열로",
         toNextColumn: "다음 열로",
         dragHandleDescription: "드래그 핸들",
-        caregiver: "보호자",
+        caregiver: "지원팀 멤버",
         unassigned: "미지정",
         noDueDate: "마감일 없음",
         due: "{date}까지",
@@ -4860,9 +4860,9 @@ export const ko: TranslationDictionaryOverride = {
         readOnly: {
           titleLabel: "제목",
           descriptionLabel: "설명",
-          noDetails: "추가 세부 정보가 없습니다.",
+          noDetails: "아직 추가 세부 정보가 없습니다.",
           notice:
-            "이 작업은 볼 수 있지만, 관리 권한이 있는 보호자만 수정할 수 있습니다.",
+            "이 할 일을 볼 수 있지만 관리 액세스 권한이 있는 지원팀 멤버만 편집할 수 있습니다.",
         },
         errors: {
           "patient-id-required": "환자 ID가 필요합니다.",

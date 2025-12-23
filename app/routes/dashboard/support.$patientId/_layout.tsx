@@ -216,7 +216,7 @@ export default function SupportPatientWorkspaceLayout() {
                 to="/dashboard/caregivers"
                 className="text-primary underline underline-offset-4"
               >
-                {t.manageCaregivers}
+                {t.manageSupportTeam}
               </Link>
             </CardContent>
           </Card>

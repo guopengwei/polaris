@@ -301,10 +301,10 @@ export const id: TranslationDictionaryOverride = {
       },
     },
     caregivers: {
-      badge: "Untuk Tim Pendukung",
-      heading: "Dukung orang terkasih dengan kejelasan dan keyakinan.",
+      badge: "Untuk Tim Pendukung Anda",
+      heading: "Dukung orang yang Anda cintai dengan kejelasan dan keyakinan.",
       description:
-        "Baik Anda keluarga, teman, atau pengasuh profesional, Polaris menyediakan alat dan wawasan yang Anda butuhkan untuk memberikan dukungan terbaik.",
+        "Baik Anda keluarga, teman, atau anggota tim pendukung profesional, Polaris memberi Anda alat dan informasi yang Anda butuhkan untuk menawarkan dukungan terbaik.",
       cta: "Bergabung dengan Tim Pendukung",
       features: {
         monitor: {
@@ -337,9 +337,9 @@ export const id: TranslationDictionaryOverride = {
         },
         connect: {
           step: "2",
-          title: "Hubungkan Lingkaran Perawatan",
+          title: "Hubungkan Lingkaran Perawatan Anda",
           description:
-            "Pasien dapat mengundang keluarga, teman, atau pengasuh untuk bergabung. Anggota tim pendukung cukup menerima undangan untuk terhubung.",
+            "Pasien dapat mengundang keluarga, teman, atau anggota tim pendukung untuk bergabung dalam lingkaran mereka. Anggota tim pendukung cukup menerima undangan untuk terhubung.",
         },
         manage: {
           step: "3",
@@ -850,8 +850,8 @@ export const id: TranslationDictionaryOverride = {
       detail: {
         joinedTemplate: "Bergabung {relative}",
         lastUpdatedTemplate: "Terakhir diperbarui {relative}",
-        supportTeamDescription: "Kelola akses dan undangan pendamping.",
-        supportTeamEmpty: "Belum ada anggota dukungan.",
+        supportTeamDescription: "Kelola akses dan undangan tim pendukung.",
+        supportTeamEmpty: "Belum ada anggota pendukung.",
       },
       support: {
         table: {
@@ -1179,9 +1179,9 @@ export const id: TranslationDictionaryOverride = {
       signedInAsLabel: "Masuk sebagai",
       signedInAsFallback: "Tim Dukungan",
       primaryDiagnosisLabel: "Diagnosis utama",
-      primaryDiagnosisFallback: "Belum dicatat",
-      contextPrompt: "Butuh konteks tambahan?",
-      manageCaregivers: "Kelola pengasuh",
+      primaryDiagnosisFallback: "Tidak tercatat",
+      contextPrompt: "Butuh konteks lebih lanjut?",
+      manageSupportTeam: "Kelola tim pendukung",
       shortcuts: {
         title: "Pintasan ruang kerja",
         description: "Langsung menuju tab dan alat yang sering digunakan.",
@@ -1429,7 +1429,7 @@ export const id: TranslationDictionaryOverride = {
       matches: {
         title: "Kecocokan kohort",
         description:
-          "Otomasi Polaris memperbarui kecocokan setiap malam. Gunakan daftar ini untuk memandu percakapan sebelum memulai ekspor.",
+          "Otomasi Polaris menyegarkan kecocokan setiap malam. Gunakan daftar ini untuk memandu percakapan tim pendukung sebelum memulai ekspor.",
         empty: "Belum ada kecocokan kohort.",
         headers: {
           campaign: "Kampanye",
@@ -1649,18 +1649,19 @@ export const id: TranslationDictionaryOverride = {
           errorFallback: "Tidak dapat mengirim permintaan.",
           errors: {
             "patient-id-required": "ID pasien wajib diisi.",
-            "only-caregiver": "Hanya pengasuh yang dapat meminta akses kelola.",
+            "only-caregiver":
+              "Hanya anggota tim pendukung yang dapat meminta akses kelola.",
             "request-failed": "Tidak dapat mengirim permintaan.",
             "unsupported-action": "Aksi tidak didukung.",
           },
         },
       },
       caregivers: {
-        title: "Akses tim dukungan",
+        title: "Akses Tim Pendukung",
         empty:
-          "Belum ada anggota tim dukungan yang terhubung dengan pasien ini.",
-        pendingName: "Pengasuh tertunda",
-        pendingEmail: "Menunggu undangan diterima",
+          "Saat ini tidak ada anggota tim pendukung yang terhubung dengan pasien ini.",
+        pendingName: "Anggota pendukung tertunda",
+        pendingEmail: "Menunggu penerimaan undangan",
         acceptedAtTemplate: "Diterima {relative}",
         invitedAtTemplate: "Diundang {relative}",
       },
@@ -2043,8 +2044,8 @@ export const id: TranslationDictionaryOverride = {
     caregiver: {
       title: "Beranda Tim Pendukung",
       metaTitle: "Beranda Tim Pendukung",
-      breadcrumb: "Gambaran Umum",
-      nameFallback: "Pendamping",
+      nameFallback: "Anggota Tim Pendukung",
+      breadcrumb: "Ikhtisar",
       welcomeBack: "Selamat datang kembali, {name}!",
       supportingPatient: "Anda mendampingi {count} pasien.",
       supportingPatients: "Anda mendampingi {count} pasien.",
@@ -2703,11 +2704,11 @@ export const id: TranslationDictionaryOverride = {
       manageRequests: {
         title: "Kelola permintaan akses",
         description:
-          "Pendamping dapat meminta izin tingkat kelola dari Ruang Kerja Dukungan. Setujui atau tolak permintaan tersebut di bawah.",
-        caregiverNameFallback: "Pendamping",
+          "Anggota tim pendukung dapat meminta izin tingkat kelola dari ruang kerja Dukungan. Setujui atau tolak permintaan tersebut di bawah.",
+        caregiverNameFallback: "Anggota Tim Pendukung",
         emailPending: "Email tertunda",
-        pendingReview: "Menunggu tinjauan",
         requestedTemplate: "Diminta {time}",
+        pendingReview: "Menunggu tinjauan",
         actions: {
           grant: "Berikan akses kelola",
           deny: "Tolak permintaan",
@@ -3418,7 +3419,7 @@ export const id: TranslationDictionaryOverride = {
             geneticCounseling: "Konseling Genetik Direkomendasikan:",
             geneticCounselingDesc:
               "Berdasarkan analisis, Anda mungkin mendapat manfaat dari konseling dan tes genetik. Ini dapat membantu mengidentifikasi sindrom kanker turunan (seperti sindrom Lynch atau mutasi BRCA) yang dapat memengaruhi keputusan terapi dan rekomendasi skrining bagi anggota keluarga.",
-            caregiver: "Untuk Tim Dukungan / Pengasuh Anda:",
+            caregiver: "Untuk Tim Dukungan Anda:",
           },
         },
         toxicity: {
@@ -4853,10 +4854,10 @@ export const id: TranslationDictionaryOverride = {
         moveDown: "Pindahkan ke bawah",
         toPreviousColumn: "Ke kolom sebelumnya",
         toNextColumn: "Ke kolom berikutnya",
-        dragHandleDescription: "Pegangan seret",
-        caregiver: "Pengasuh",
-        unassigned: "Belum ditetapkan",
-        noDueDate: "Tidak ada tanggal jatuh tempo",
+        dragHandleDescription: "Gagang seret",
+        caregiver: "Anggota Tim Pendukung",
+        unassigned: "Tidak ditugaskan",
+        noDueDate: "Tanpa tenggat waktu",
         due: "Jatuh tempo {date}",
         empty: {
           manage:
@@ -4919,7 +4920,7 @@ export const id: TranslationDictionaryOverride = {
           descriptionLabel: "Deskripsi",
           noDetails: "Belum ada detail tambahan.",
           notice:
-            "Anda dapat melihat tugas ini, tetapi hanya pengasuh dengan akses kelola yang dapat mengeditnya.",
+            "Anda dapat melihat tugas ini tetapi hanya anggota tim pendukung dengan akses kelola yang dapat mengeditnya.",
         },
         errors: {
           "patient-id-required": "ID pasien wajib diisi.",

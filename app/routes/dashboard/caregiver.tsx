@@ -1,5 +1,11 @@
 import { formatDistanceToNowStrict, parseISO } from "date-fns";
-import { CalendarClockIcon, CheckCircle2Icon, UsersIcon } from "lucide-react";
+import {
+  CalendarClockIcon,
+  CheckCircle2Icon,
+  LayoutDashboardIcon,
+  MessageSquareIcon,
+  type UsersIcon,
+} from "lucide-react";
 import { useMemo } from "react";
 import { data, Link } from "react-router";
 
@@ -80,7 +86,7 @@ export async function loader({ request }: Route.LoaderArgs) {
 
 // ...
 
-export default function CaregiverOverviewRoute({
+export default function SupportTeamOverviewRoute({
   loaderData,
 }: {
   loaderData: LoaderData;
@@ -97,7 +103,7 @@ export default function CaregiverOverviewRoute({
       <Card className="border-primary/40 bg-primary/10">
         <CardHeader className="space-y-2">
           <CardTitle className="flex flex-wrap items-center gap-2 text-xl">
-            <UsersIcon className="size-5 text-primary" aria-hidden />
+            <LayoutDashboardIcon className="size-5 text-primary" aria-hidden />
             {t.welcomeBack.replace("{name}", caregiver.name)}
           </CardTitle>
           <p className="text-muted-foreground text-sm leading-relaxed">
@@ -129,7 +135,7 @@ export default function CaregiverOverviewRoute({
           title={t.unreadThreads}
           value={stats.unreadThreads}
           description={t.newMessages}
-          icon={UsersIcon}
+          icon={MessageSquareIcon}
         />
       </div>
 

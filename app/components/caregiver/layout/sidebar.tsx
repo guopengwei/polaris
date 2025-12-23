@@ -77,7 +77,7 @@ function SidebarNavItem({ item }: { item: NavItem }) {
   );
 }
 
-export function CaregiverSidebar({
+export function SupportTeamSidebar({
   patientCount: _patientCount = 0,
   ...props
 }: SidebarProps & { patientCount?: number }) {
