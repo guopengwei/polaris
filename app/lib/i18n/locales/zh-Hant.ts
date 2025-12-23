@@ -63,7 +63,7 @@ export const zh_Hant: TranslationDictionaryOverride = {
       systemTheme: "系統",
     },
     appLogo: {
-      tagline: "由患者驅動",
+      tagline: "賦能患者",
     },
     avatarCropper: {
       changeImage: "更改圖片",
@@ -140,7 +140,7 @@ export const zh_Hant: TranslationDictionaryOverride = {
     shortcuts: {
       heading: "鍵盤快捷鍵",
       descriptions: {
-        goToDashboard: "前往儀表板",
+        goToDashboard: "前往主頁",
         goToDocuments: "前往文件",
         goToMessages: "前往訊息",
         goToSettings: "前往設定",
@@ -256,25 +256,25 @@ export const zh_Hant: TranslationDictionaryOverride = {
   },
   landing: {
     meta: {
-      titleTemplate: "{app} | 由患者驅動",
+      titleTemplate: "{app} | 賦能患者",
       description:
-        "{app} 幫助患者與支持團隊整理醫療記錄、追蹤生物標誌物，並以富同理心的 AI 引導探索臨床試驗。",
+        "{app} 幫助患者與支持團隊整理醫療記錄、追蹤生物標誌物，並對照指南進行分析、獲取額外洞見、進行深度搜尋與研究，並探索臨床試驗可能性。",
     },
     hero: {
-      badge: "先進研究與臨床試驗指南",
-      title: "從容駕馭您的健康旅程",
-      highlight: "您的旅程，您的抉擇，我們的支援",
+      badge: "獲取您想知道的一切",
+      title: "AI 驅動的個體化診療分析",
+      highlight: "您的自主決策，我們來支持。",
       description:
-        "Polaris 致力於為您和您的家人提供全方位的支援。我們貼心的 AI 助手能夠提供清晰、個人化的見解，助您在健康旅程的每一步都能做出明智、從容的決策。",
+        "Polaris 始終陪伴在您和家人身邊。我們經過嚴格訓練的 AI 將為您提供清晰、個人化的洞見，助您在治療路上的每一步，都能做出明智而自信的決定。",
       primaryCta: "開啟您的旅程",
       secondaryCta: "了解我們如何協助您",
-      trustBadges: ["免費起步", "無需綁定信用卡", "您的隱私是我們的首要任務"],
+      trustBadges: ["免費開始使用", "註冊免費積分", "隱私安全無憂"],
     },
     patients: {
       badge: "患者與家屬專區",
       heading: "攜手探索更佳治療方案",
       description:
-        "結合先進的 AI 分析技術與您親友團的溫暖支援，Polaris 是您從了解診斷結果到探索充滿希望的臨床試驗全過程的忠實夥伴。",
+        "Polaris 將先進的 AI 分析與團隊的專業支援相融合，從解讀診斷結果到探索帶來新希望的臨床試驗，我們始終是您的貼心夥伴。",
       cta: "開啟您的康復之旅",
       features: {
         aiCompanion: {
@@ -304,7 +304,7 @@ export const zh_Hant: TranslationDictionaryOverride = {
         monitor: {
           title: "全程掌握治療進展",
           description:
-            "透過共享儀表板，您可以一目瞭然地查看每位受護者的狀態，無需頻繁電話或簡訊確認，即可隨時掌握最新情況。",
+            "透過共享主頁，您可以一目瞭然地查看每位受護者的狀態，無需頻繁電話或簡訊確認，即可隨時掌握最新情況。",
         },
         coordinate: {
           title: "無縫協作護理",
@@ -360,7 +360,7 @@ export const zh_Hant: TranslationDictionaryOverride = {
         },
         jennifer: {
           quote:
-            "Polaris 每週都會提供與我父親病情相關的最新研究進展。知道我們沒有錯過任何可能改變命運的機會，讓我們倍感力量。儀表板也讓我們全家人都能保持資訊同步。",
+            "Polaris 每週都會提供與我父親病情相關的最新研究進展。知道我們沒有錯過任何可能改變命運的機會，讓我們倍感力量。主頁也讓我們全家人都能保持資訊同步。",
           author: "Jennifer K.",
           role: "女兒 & 護理協調員",
         },
@@ -411,7 +411,7 @@ export const zh_Hant: TranslationDictionaryOverride = {
     documents: legalDocuments["zh-Hant"],
   },
   emails: {
-    footerCopyright: "© 2024 Polaris Health。版權所有。",
+    footerCopyright: "© 2025 Polaris Health。版權所有。",
     verification: {
       subject: "驗證您的 Polaris Health 帳戶",
       heroTitle: "歡迎來到 Polaris Health",
@@ -767,7 +767,7 @@ export const zh_Hant: TranslationDictionaryOverride = {
   },
   admin: {
     nav: {
-      dashboard: "儀表板",
+      dashboard: "主頁",
       users: "使用者",
       patients: "病患",
       systemSettings: "系統設定",
@@ -843,8 +843,8 @@ export const zh_Hant: TranslationDictionaryOverride = {
       },
     },
     dashboard: {
-      metaTitle: "儀表板",
-      breadcrumb: "儀表板",
+      metaTitle: "主頁",
+      breadcrumb: "主頁",
       greetingTemplate: "👋 你好，{name}",
       description: "監控市集營運、活動、匯出與付款。",
       metrics: {
@@ -1692,7 +1692,7 @@ export const zh_Hant: TranslationDictionaryOverride = {
         copied: "報告已複製到剪貼簿。",
       },
     },
-    title: "儀表板",
+    title: "主頁",
     uploadDocument: "上傳文件",
     reviewTimeline: "查看時間軸",
     inviteSupportTeam: "邀請支援團隊成員",
@@ -1749,7 +1749,7 @@ export const zh_Hant: TranslationDictionaryOverride = {
       },
     },
     overview: {
-      title: "您的儀表板",
+      title: "您的主頁",
       breadcrumb: "概覽",
       welcomeBack: "歡迎回來",
       healthSummary: "您的當前健康摘要。",
@@ -1813,12 +1813,12 @@ export const zh_Hant: TranslationDictionaryOverride = {
       sharingPatternTip:
         "想與支援團隊共享趨勢？標記您的筆記，他們將在簡報中收到更新。",
       symptom: "症狀：",
-      unableToLoadDashboard: "無法載入儀表板",
+      unableToLoadDashboard: "無法載入主頁",
       unableToLoadDashboardDescription: "請重新整理頁面或稍後再試。",
       workflowIllustrations: {
         title: "你的 Polaris 旅程",
         description:
-          "用三個步驟把原始病歷轉換成結構化時間軸、生物標記儀表板與清晰的臨床指引。",
+          "用三個步驟把原始病歷轉換成結構化時間軸、生物標記主頁與清晰的臨床指引。",
         cta: "開始使用",
         steps: {
           uploadRecords: {
@@ -1871,8 +1871,8 @@ export const zh_Hant: TranslationDictionaryOverride = {
       },
     },
     caregiver: {
-      title: "支援團隊儀表板",
-      metaTitle: "支援團隊儀表板",
+      title: "支援團隊主頁",
+      metaTitle: "支援團隊主頁",
       breadcrumb: "概覽",
       nameFallback: "照護者",
       welcomeBack: "歡迎回來，{name}！",
@@ -4221,7 +4221,7 @@ export const zh_Hant: TranslationDictionaryOverride = {
           trackPayouts: {
             title: "追蹤報酬",
             description:
-              "一旦付款工作程序將批次加入排程，待處理報酬將變更為已提交。我們會在助手面板中通知您。",
+              "一旦付款工作程序將批次加入排程，待處理報酬將變更為已提交。我們會在助手主頁中通知您。",
           },
           controlExports: {
             title: "控制匯出",

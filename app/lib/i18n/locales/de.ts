@@ -72,7 +72,7 @@ export const de: TranslationDictionaryOverride = {
       systemTheme: "System",
     },
     appLogo: {
-      tagline: "Patientengesteuert",
+      tagline: "Patienten stärken",
     },
     avatarCropper: {
       changeImage: "Bild ändern",
@@ -151,7 +151,7 @@ export const de: TranslationDictionaryOverride = {
     shortcuts: {
       heading: "Tastenkürzel",
       descriptions: {
-        goToDashboard: "Zum Dashboard",
+        goToDashboard: "Zur Startseite",
         goToDocuments: "Zu den Dokumenten",
         goToMessages: "Zu den Nachrichten",
         goToSettings: "Zu den Einstellungen",
@@ -306,29 +306,29 @@ export const de: TranslationDictionaryOverride = {
   },
   landing: {
     meta: {
-      titleTemplate: "{app} | Patientengesteuert",
+      titleTemplate: "{app} | Patienten stärken",
       description:
-        "{app} hilft Patienten und Betreuungsteams, medizinische Unterlagen zu organisieren, Biomarker zu verfolgen und klinische Studien mit einfühlsamer KI-Unterstützung zu entdecken.",
+        "{app} hilft Patienten und Betreuungsteams, medizinische Unterlagen zu organisieren, Biomarker zu verfolgen, Leitlinien zu interpretieren, zusätzliche Erkenntnisse durch Deep Search und Recherche zu gewinnen und Optionen für klinische Studien zu erkunden.",
     },
     hero: {
-      badge: "Wegweisend durch Forschung & Studien",
-      title: "Ihre Gesundheitsreise – selbstbestimmt und sicher",
-      highlight: "Ihr Weg. Ihre Entscheidungen. Unsere Unterstützung.",
+      badge: "Erhalten Sie alle Antworten, die Sie benötigen",
+      title: "KI-gestützte individualisierte klinische Analyse",
+      highlight: "Ihre autonomen Entscheidungen – wir unterstützen Sie dabei.",
       description:
-        "Polaris ist für Sie und Ihre Angehörigen da. Unsere einfühlsame KI liefert klare, persönliche Einblicke und hilft Ihnen, bei jedem Schritt informierte und sichere Entscheidungen für Ihre Gesundheit zu treffen.",
+        "Polaris ist immer für Sie und Ihre Familie da. Unsere streng trainierte KI liefert klare, personalisierte Einblicke, damit Sie in jeder Phase Ihrer Behandlung informierte und sichere Entscheidungen treffen können.",
       primaryCta: "Jetzt Reise beginnen",
       secondaryCta: "So helfen wir Ihnen",
       trustBadges: [
         "Kostenlos starten",
-        "Keine Kreditkarte nötig",
-        "Datenschutz an erster Stelle",
+        "Gratis-Credits bei Anmeldung",
+        "Datenschutz, dem Sie vertrauen können",
       ],
     },
     patients: {
       badge: "Für Patienten & Angehörige",
       heading: "Gemeinsam die besten Wege finden.",
       description:
-        "Polaris verbindet moderne KI-Analyse mit der Fürsorge Ihres persönlichen Umfelds. Wir begleiten Sie – vom ersten Verstehen der Diagnose bis hin zum Finden neuer Hoffnung durch klinische Studien.",
+        "Polaris verbindet moderne KI-Analyse mit professioneller Unterstützung – vom Verstehen der Diagnose bis hin zur Suche nach klinischen Studien, die neue Hoffnung geben.",
       cta: "Starten Sie Ihre Reise",
       features: {
         aiCompanion: {
@@ -358,7 +358,7 @@ export const de: TranslationDictionaryOverride = {
         monitor: {
           title: "Alles Wichtige im Blick",
           description:
-            "Ein gemeinsames Dashboard zeigt Ihnen, wie es den Patienten geht, die Sie unterstützen. So bleiben Sie informiert, ohne ständig nachfragen zu müssen.",
+            "Eine gemeinsame Startseite zeigt Ihnen, wie es den Patienten geht, die Sie unterstützen. So bleiben Sie informiert, ohne ständig nachfragen zu müssen.",
         },
         coordinate: {
           title: "Einfache Abstimmung",
@@ -416,7 +416,7 @@ export const de: TranslationDictionaryOverride = {
         },
         jennifer: {
           quote:
-            "Jede Woche prüft Polaris neue Forschungsergebnisse für meinen Vater. Wir haben das gute Gefühl, nichts Wichtiges zu übersehen. Das gemeinsame Dashboard hält uns alle auf dem Laufenden.",
+            "Jede Woche prüft Polaris neue Forschungsergebnisse für meinen Vater. Wir haben das gute Gefühl, nichts Wichtiges zu übersehen. Die gemeinsame Startseite hält uns alle auf dem Laufenden.",
           author: "Jennifer K.",
           role: "Tochter & Koordinatorin",
         },
@@ -468,7 +468,7 @@ export const de: TranslationDictionaryOverride = {
     documents: legalDocuments.de,
   },
   emails: {
-    footerCopyright: "© 2024 Polaris Health. Alle Rechte vorbehalten.",
+    footerCopyright: "© 2025 Polaris Health. Alle Rechte vorbehalten.",
     verification: {
       subject: "Verifizieren Sie Ihr Polaris Health-Konto",
       heroTitle: "Willkommen bei Polaris Health",
@@ -754,7 +754,7 @@ export const de: TranslationDictionaryOverride = {
     message: "Seite nicht gefunden",
     content: "Nicht gefunden",
     detail:
-      "Die gesuchte Seite existiert leider nicht oder wurde verschoben. Lassen Sie uns gemeinsam zum Dashboard zurückkehren.",
+      "Die gesuchte Seite existiert leider nicht oder wurde verschoben. Lassen Sie uns gemeinsam zur Startseite zurückkehren.",
     pageNotFoundDetail: "Die angeforderte Seite konnte nicht gefunden werden.",
   },
   errors: {
@@ -867,7 +867,7 @@ export const de: TranslationDictionaryOverride = {
   },
   admin: {
     nav: {
-      dashboard: "Übersicht",
+      dashboard: "Startseite",
       users: "Benutzer",
       patients: "Patienten",
       systemSettings: "System",
@@ -945,8 +945,8 @@ export const de: TranslationDictionaryOverride = {
       },
     },
     dashboard: {
-      metaTitle: "Admin Dashboard",
-      breadcrumb: "Dashboard",
+      metaTitle: "Admin-Startseite",
+      breadcrumb: "Startseite",
       greetingTemplate: "👋 Hallo, {name}",
       description:
         "Verwaltung von Marketplace-Operationen, Kampagnen, Exporten und Auszahlungen.",
@@ -1509,7 +1509,7 @@ export const de: TranslationDictionaryOverride = {
       campaigns: {
         title: "Kampagnen-Einladungen",
         description:
-          "Einwilligung wird im Patientendashboard verwaltet. Support kann bei aktiver Einwilligung Exporte anstoßen.",
+          "Einwilligung wird auf der Patienten-Startseite verwaltet. Support kann bei aktiver Einwilligung Exporte anstoßen.",
         empty: "Für diesen Patienten wurden noch keine Kampagnen ausgegeben.",
         headers: {
           campaign: "Kampagne",
@@ -1930,7 +1930,7 @@ export const de: TranslationDictionaryOverride = {
         copied: "Report copied to clipboard.",
       },
     },
-    title: "Dashboard",
+    title: "Startseite",
     uploadDocument: "Dokument hochladen",
     reviewTimeline: "Zeitstrahl prüfen",
     inviteSupportTeam: "Unterstützer einladen",
@@ -2129,7 +2129,7 @@ export const de: TranslationDictionaryOverride = {
       },
     },
     overview: {
-      title: "Ihr Dashboard",
+      title: "Ihre Startseite",
       breadcrumb: "Übersicht",
       welcomeBack: "Willkommen zurück",
       healthSummary: "Ihr aktueller Gesundheitsstatus auf einen Blick.",
@@ -2198,13 +2198,13 @@ export const de: TranslationDictionaryOverride = {
       sharingPatternTip:
         "Möchten Sie Trends mit Ihrem Team teilen? Markieren Sie den Eintrag für das nächste Update.",
       symptom: "Symptom:",
-      unableToLoadDashboard: "Dashboard konnte nicht geladen werden",
+      unableToLoadDashboard: "Startseite konnte nicht geladen werden",
       unableToLoadDashboardDescription:
         "Bitte laden Sie die Seite neu oder versuchen Sie es später noch einmal.",
       workflowIllustrations: {
         title: "Ihre Reise mit Polaris",
         description:
-          "Verwandeln Sie medizinische Unterlagen in drei Schritten in einen strukturierten Verlauf, ein klares Biomarker-Cockpit und verständliche Empfehlungen.",
+          "Verwandeln Sie medizinische Unterlagen in drei Schritten in einen strukturierten Verlauf, eine Biomarker-Übersicht und verständliche Empfehlungen.",
         cta: "Loslegen",
         steps: {
           uploadRecords: {
@@ -2261,8 +2261,8 @@ export const de: TranslationDictionaryOverride = {
       },
     },
     caregiver: {
-      title: "Team-Dashboard",
-      metaTitle: "Support-Team Dashboard",
+      title: "Team-Startseite",
+      metaTitle: "Support-Team Startseite",
       breadcrumb: "Übersicht",
       nameFallback: "Betreuer",
       welcomeBack: "Willkommen, {name}!",
@@ -4540,7 +4540,7 @@ export const de: TranslationDictionaryOverride = {
           trackPayouts: {
             title: "Auszahlungen verfolgen",
             description:
-              "Offene Beträge werden gesammelt ausgezahlt. Wir informieren Sie, sobald das Geld unterwegs ist.",
+              "Sobald der Zahlungs-Workflow einen Batch einreiht, wechseln offene Auszahlungen auf „eingereicht“. Wir benachrichtigen Sie auf der Assistenten-Startseite.",
           },
           controlExports: {
             title: "Exporte kontrollieren",

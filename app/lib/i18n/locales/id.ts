@@ -63,7 +63,7 @@ export const id: TranslationDictionaryOverride = {
       systemTheme: "Sistem",
     },
     appLogo: {
-      tagline: "Didukung Pasien",
+      tagline: "Memberdayakan Pasien",
     },
     avatarCropper: {
       changeImage: "Ubah gambar",
@@ -140,7 +140,7 @@ export const id: TranslationDictionaryOverride = {
     shortcuts: {
       heading: "Pintasan Keyboard",
       descriptions: {
-        goToDashboard: "Buka Dasbor",
+        goToDashboard: "Buka Beranda",
         goToDocuments: "Buka Dokumen",
         goToMessages: "Buka Pesan",
         goToSettings: "Buka Pengaturan",
@@ -258,29 +258,29 @@ export const id: TranslationDictionaryOverride = {
   },
   landing: {
     meta: {
-      titleTemplate: "{app} | Didukung Pasien",
+      titleTemplate: "{app} | Memberdayakan Pasien",
       description:
-        "{app} membantu pasien dan tim pendukung mengatur rekam medis, melacak biomarker, dan menjelajahi uji klinis dengan panduan AI yang penuh empati.",
+        "{app} membantu pasien dan tim pendukung mengatur rekam medis, melacak biomarker, menafsirkan panduan klinis, mendapatkan wawasan tambahan lewat deep search dan riset, serta menjelajahi opsi uji klinis.",
     },
     hero: {
-      badge: "Pemandu Anda dalam Riset & Uji Klinis",
-      title: "Jalani Perjalanan Kesehatan Anda dengan Penuh Keyakinan",
-      highlight: "Perjalanan Anda, Keputusan Anda, Dukungan Kami",
+      badge: "Dapatkan semua jawaban yang Anda butuhkan",
+      title: "Analisis klinis individual bertenaga AI",
+      highlight: "Keputusan otonom Anda, didukung oleh kami.",
       description:
-        "Polaris hadir untuk mendukung Anda dan orang terkasih. AI kami yang penuh empati memberikan wawasan yang jelas dan personal, memberdayakan Anda untuk mengambil keputusan kesehatan yang tepat dan percaya diri di setiap langkah.",
+        "Polaris selalu ada untuk Anda dan keluarga. AI kami yang dilatih secara ketat memberikan wawasan yang jelas dan personal agar Anda dapat mengambil keputusan yang tepat dan percaya diri di setiap tahap perawatan.",
       primaryCta: "Mulai Perjalanan Anda",
       secondaryCta: "Pelajari Cara Kami Membantu",
       trustBadges: [
-        "Selalu gratis untuk memulai",
-        "Tidak perlu kartu kredit",
-        "Privasi Anda adalah prioritas kami",
+        "Mulai gratis",
+        "Kredit gratis saat daftar",
+        "Privasi yang bisa Anda percaya",
       ],
     },
     patients: {
       badge: "Untuk Pasien & Keluarga",
       heading: "Menemukan pilihan pengobatan yang lebih baik, bersama-sama.",
       description:
-        "Dengan memadukan analisis AI canggih dan kehangatan jaringan dukungan, Polaris menjadi mitra Anda—mulai dari memahami diagnosis hingga menelusuri uji klinis yang membawa harapan baru.",
+        "Polaris memadukan analisis AI canggih dengan dukungan ahli—mulai dari memahami diagnosis hingga menelusuri uji klinis yang membawa harapan baru.",
       cta: "Mulai Perjalanan Anda",
       features: {
         aiCompanion: {
@@ -310,7 +310,7 @@ export const id: TranslationDictionaryOverride = {
         monitor: {
           title: "Gambaran Jelas Perjalanan Mereka",
           description:
-            "Satu dasbor terpadu menampilkan status setiap pasien yang mengundang Anda, sehingga Anda tetap terinformasi sekilas tanpa perlu sering menelepon atau mengirim pesan.",
+            "Satu beranda bersama menampilkan status setiap pasien yang mengundang Anda, sehingga Anda tetap terinformasi sekilas tanpa perlu sering menelepon atau mengirim pesan.",
         },
         coordinate: {
           title: "Koordinasi Perawatan yang Mulus",
@@ -368,9 +368,9 @@ export const id: TranslationDictionaryOverride = {
         },
         jennifer: {
           quote:
-            "Setiap minggu, Polaris memberikan riset terbaru yang relevan dengan kondisi ayah saya. Kami merasa jauh lebih berdaya karena tahu kami tidak melewatkan opsi yang berpotensi mengubah hidup. Dasbor ini menyatukan pemahaman seluruh keluarga.",
+            "Setiap minggu, Polaris memberikan riset terbaru yang relevan dengan kondisi ayah saya. Kami merasa jauh lebih berdaya karena tahu bahwa kami tidak melewatkan pilihan yang berpotensi mengubah hidup. Halaman beranda membantu seluruh keluarga tetap berada di halaman yang sama.",
           author: "Jennifer K.",
-          role: "Putri & Koordinator Perawatan",
+          role: "Daughter and Care Coordinator",
         },
       },
     },
@@ -421,7 +421,7 @@ export const id: TranslationDictionaryOverride = {
     documents: legalDocuments.id,
   },
   emails: {
-    footerCopyright: "© 2024 Polaris Health. Hak Cipta Dilindungi.",
+    footerCopyright: "© 2025 Polaris Health. Hak Cipta Dilindungi.",
     verification: {
       subject: "Verifikasi akun Polaris Health Anda",
       heroTitle: "Selamat Datang di Polaris Health",
@@ -800,7 +800,7 @@ export const id: TranslationDictionaryOverride = {
   },
   admin: {
     nav: {
-      dashboard: "Dasbor",
+      dashboard: "Beranda",
       users: "Pengguna",
       patients: "Pasien",
       systemSettings: "Pengaturan Sistem",
@@ -876,8 +876,8 @@ export const id: TranslationDictionaryOverride = {
       },
     },
     dashboard: {
-      metaTitle: "Dasbor",
-      breadcrumb: "Dasbor",
+      metaTitle: "Beranda",
+      breadcrumb: "Beranda",
       greetingTemplate: "👋 Hai, {name}",
       description:
         "Pantau operasi marketplace, kampanye, ekspor, dan pembayaran.",
@@ -1441,7 +1441,7 @@ export const id: TranslationDictionaryOverride = {
       campaigns: {
         title: "Undangan kampanye",
         description:
-          "Ubah persetujuan dari dasbor pasien. Dukungan dapat memicu ekspor ulang saat persetujuan aktif.",
+          "Ubah persetujuan dari beranda pasien. Dukungan dapat memicu ekspor ulang saat persetujuan aktif.",
         empty: "Belum ada kampanye untuk pasien ini.",
         headers: {
           campaign: "Kampanye",
@@ -1855,7 +1855,7 @@ export const id: TranslationDictionaryOverride = {
         copied: "Report copied to clipboard.",
       },
     },
-    title: "Dasbor",
+    title: "Beranda",
     uploadDocument: "Unggah dokumen",
     reviewTimeline: "Tinjau linimasa",
     inviteSupportTeam: "Undang anggota tim pendukung",
@@ -1913,7 +1913,7 @@ export const id: TranslationDictionaryOverride = {
       },
     },
     overview: {
-      title: "Dasbor Anda",
+      title: "Beranda Anda",
       breadcrumb: "Gambaran Umum",
       welcomeBack: "Selamat datang kembali",
       healthSummary: "Inilah ringkasan kesehatan terkini Anda.",
@@ -1981,13 +1981,13 @@ export const id: TranslationDictionaryOverride = {
       sharingPatternTip:
         "Berbagi pola dengan tim pendukung? Tandai catatan Anda agar mereka menerima pembaruan dalam briefing mereka.",
       symptom: "Gejala:",
-      unableToLoadDashboard: "Tidak dapat memuat dasbor",
+      unableToLoadDashboard: "Tidak dapat memuat beranda",
       unableToLoadDashboardDescription:
         "Harap segarkan halaman atau coba lagi dalam beberapa saat.",
       workflowIllustrations: {
         title: "Perjalanan Polaris Anda",
         description:
-          "Ubah rekam medis mentah menjadi linimasa terstruktur, dasbor biomarker, dan panduan klinis yang jelas dalam tiga langkah.",
+          "Ubah rekam medis mentah menjadi linimasa terstruktur, beranda biomarker, dan panduan klinis yang jelas dalam tiga langkah.",
         cta: "Mulai sekarang",
         steps: {
           uploadRecords: {
@@ -2041,8 +2041,8 @@ export const id: TranslationDictionaryOverride = {
       },
     },
     caregiver: {
-      title: "Dasbor Tim Pendukung",
-      metaTitle: "Dasbor Tim Pendukung",
+      title: "Beranda Tim Pendukung",
+      metaTitle: "Beranda Tim Pendukung",
       breadcrumb: "Gambaran Umum",
       nameFallback: "Pendamping",
       welcomeBack: "Selamat datang kembali, {name}!",
@@ -4467,7 +4467,7 @@ export const id: TranslationDictionaryOverride = {
           trackPayouts: {
             title: "Pantau Pembayaran",
             description:
-              "Pembayaran tertunda berubah menjadi diajukan setelah pekerja pembayaran mengantrekan batch. Kami akan memberi tahu Anda di panel asisten.",
+              "Pembayaran tertunda berubah menjadi diajukan setelah pekerja pembayaran mengantrekan batch. Kami akan memberi tahu Anda di beranda asisten.",
           },
           controlExports: {
             title: "Kendali Ekspor",

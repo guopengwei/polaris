@@ -72,7 +72,7 @@ export const es: TranslationDictionaryOverride = {
       systemTheme: "Sistema",
     },
     appLogo: {
-      tagline: "Impulsado por el paciente",
+      tagline: "Empoderando a los pacientes",
     },
     avatarCropper: {
       changeImage: "Cambiar imagen",
@@ -150,7 +150,7 @@ export const es: TranslationDictionaryOverride = {
     shortcuts: {
       heading: "Atajos de teclado",
       descriptions: {
-        goToDashboard: "Ir al panel",
+        goToDashboard: "Ir a inicio",
         goToDocuments: "Ir a documentos",
         goToMessages: "Ir a mensajes",
         goToSettings: "Ir a ajustes",
@@ -304,29 +304,29 @@ export const es: TranslationDictionaryOverride = {
   },
   landing: {
     meta: {
-      titleTemplate: "{app} | Impulsado por el paciente",
+      titleTemplate: "{app} | Empoderando a los pacientes",
       description:
-        "{app} ayuda a pacientes y equipos de apoyo a organizar historiales médicos, hacer seguimiento de biomarcadores y explorar ensayos clínicos con orientación compasiva de IA.",
+        "{app} ayuda a pacientes y equipos de apoyo a organizar historiales médicos, hacer seguimiento de biomarcadores, interpretar guías clínicas, obtener información adicional con búsqueda profunda e investigación, y explorar opciones de ensayos clínicos.",
     },
     hero: {
-      badge: "Tu guía en investigación y ensayos clínicos",
-      title: "Navega tu salud con confianza",
-      highlight: "Tu camino, tus decisiones, nuestro apoyo",
+      badge: "Obtén todo lo que necesitas saber",
+      title: "Análisis clínico individualizado impulsado por IA",
+      highlight: "Tus decisiones autónomas, con nuestro apoyo.",
       description:
-        "Polaris está aquí para ti y los tuyos. Nuestra IA empática te brinda información clara y a tu medida, para que tomes decisiones sobre tu salud con seguridad y tranquilidad en cada paso.",
+        "Polaris siempre está aquí para ti y tu familia. Nuestra IA, entrenada rigurosamente, ofrece información clara y personalizada para que tomes decisiones informadas y seguras en cada etapa del tratamiento.",
       primaryCta: "Comienza tu camino",
       secondaryCta: "Descubre cómo ayudamos",
       trustBadges: [
-        "Empieza gratis siempre",
-        "Sin tarjeta de crédito",
-        "Tu privacidad es nuestra prioridad",
+        "Empieza gratis",
+        "Créditos gratis al registrarte",
+        "Privacidad en la que puedes confiar",
       ],
     },
     patients: {
       badge: "Para pacientes y familias",
       heading: "Juntos, descubramos mejores opciones de tratamiento.",
       description:
-        "Uniendo el análisis avanzado de IA con la calidez de tu red de apoyo, Polaris te acompaña desde el momento del diagnóstico hasta la exploración de ensayos clínicos que traen nueva esperanza.",
+        "Polaris combina análisis avanzado de IA con apoyo experto: desde entender un diagnóstico hasta explorar ensayos clínicos que traen nueva esperanza.",
       cta: "Comienza tu camino como paciente",
       features: {
         aiCompanion: {
@@ -356,7 +356,7 @@ export const es: TranslationDictionaryOverride = {
         monitor: {
           title: "Una visión clara de su situación",
           description:
-            "Un panel compartido te muestra el estado de cada paciente que te ha invitado, manteniéndote informado de un vistazo sin necesidad de llamadas o mensajes constantes.",
+            "Una página de inicio compartida te muestra el estado de cada paciente que te ha invitado, manteniéndote informado de un vistazo sin necesidad de llamadas o mensajes constantes.",
         },
         coordinate: {
           title: "Coordinación de cuidados fluida",
@@ -414,7 +414,7 @@ export const es: TranslationDictionaryOverride = {
         },
         jennifer: {
           quote:
-            "Cada semana, Polaris me entrega la última investigación relevante para la condición de mi padre. Nos sentimos mucho más capaces sabiendo que no pasamos por alto opciones vitales. El panel mantiene a toda la familia alineada.",
+            "Cada semana, Polaris me entrega la última investigación relevante para la condición de mi padre. Nos sentimos mucho más capaces sabiendo que no pasamos por alto opciones vitales. La página de inicio mantiene a toda la familia alineada.",
           author: "Jennifer K.",
           role: "Hija y coordinadora de cuidados",
         },
@@ -466,7 +466,7 @@ export const es: TranslationDictionaryOverride = {
     documents: legalDocuments.es,
   },
   emails: {
-    footerCopyright: "© 2024 Polaris Health. Todos los derechos reservados.",
+    footerCopyright: "© 2025 Polaris Health. Todos los derechos reservados.",
     verification: {
       subject: "Verifica tu cuenta de Polaris Health",
       heroTitle: "Bienvenido a Polaris Health",
@@ -852,7 +852,7 @@ export const es: TranslationDictionaryOverride = {
   },
   admin: {
     nav: {
-      dashboard: "Panel de control",
+      dashboard: "Inicio",
       users: "Usuarios",
       patients: "Pacientes",
       systemSettings: "Configuración del sistema",
@@ -929,8 +929,8 @@ export const es: TranslationDictionaryOverride = {
       },
     },
     dashboard: {
-      metaTitle: "Panel de control",
-      breadcrumb: "Panel de control",
+      metaTitle: "Inicio",
+      breadcrumb: "Inicio",
       greetingTemplate: "👋 Hola, {name}",
       description: "Supervisa operaciones, campañas, exportaciones y pagos.",
       metrics: {
@@ -1494,7 +1494,7 @@ export const es: TranslationDictionaryOverride = {
       campaigns: {
         title: "Invitaciones a campañas",
         description:
-          "El paciente gestiona el consentimiento desde su panel. Soporte puede activar exportaciones cuando el consentimiento está activo.",
+          "El paciente gestiona el consentimiento desde su inicio. El equipo de apoyo puede activar exportaciones actualizadas abajo cuando el consentimiento está activo.",
         empty: "Aún no se han emitido campañas para este paciente.",
         headers: {
           campaign: "Campaña",
@@ -1914,7 +1914,7 @@ export const es: TranslationDictionaryOverride = {
         copied: "Report copied to clipboard.",
       },
     },
-    title: "Panel de control",
+    title: "Inicio",
     uploadDocument: "Subir documento",
     reviewTimeline: "Revisar línea de tiempo",
     inviteSupportTeam: "Invitar a mi equipo de apoyo",
@@ -2116,7 +2116,7 @@ export const es: TranslationDictionaryOverride = {
       },
     },
     overview: {
-      title: "Tu panel de control",
+      title: "Tu inicio",
       breadcrumb: "Resumen",
       welcomeBack: "¡Qué alegría verte!",
       healthSummary: "Este es tu resumen de salud al día de hoy.",
@@ -2184,13 +2184,13 @@ export const es: TranslationDictionaryOverride = {
       sharingPatternTip:
         "¿Compartes un patrón con tu equipo? Etiqueta tu nota para que reciban la actualización en su resumen.",
       symptom: "Síntoma:",
-      unableToLoadDashboard: "No se pudo cargar el panel de control",
+      unableToLoadDashboard: "No se pudo cargar el inicio",
       unableToLoadDashboardDescription:
         "Por favor, actualiza la página o inténtalo de nuevo en unos momentos.",
       workflowIllustrations: {
         title: "Tu experiencia con Polaris",
         description:
-          "Transforma tus registros médicos en una línea de tiempo estructurada, un panel de biomarcadores y una guía clínica clara en tres pasos.",
+          "Transforma tus registros médicos en una línea de tiempo estructurada, un inicio de biomarcadores y una guía clínica clara en tres pasos.",
         cta: "Comenzar",
         steps: {
           uploadRecords: {
@@ -2250,8 +2250,8 @@ export const es: TranslationDictionaryOverride = {
       },
     },
     caregiver: {
-      title: "Panel del equipo de apoyo",
-      metaTitle: "Panel del equipo de apoyo",
+      title: "Inicio del equipo de apoyo",
+      metaTitle: "Inicio del equipo de apoyo",
       breadcrumb: "Resumen",
       nameFallback: "Cuidador",
       welcomeBack: "¡Hola de nuevo, {name}!",
@@ -4649,7 +4649,7 @@ export const es: TranslationDictionaryOverride = {
           trackPayouts: {
             title: "Sigue tus pagos",
             description:
-              "Te notificaremos cuando un pago pase de pendiente a enviado.",
+              "Una vez que el flujo de pagos encole el lote, los pagos pendientes pasan a enviados. Te avisaremos en el inicio del asistente.",
           },
           controlExports: {
             title: "Control total",
