@@ -1653,6 +1653,7 @@ export const th: TranslationDictionaryOverride = {
       toasts: {
         started: "เริ่มการตีความพยาธิวิทยาระดับโมเลกุลแล้ว.",
         refreshed: "อัปเดตสถานะแล้ว.",
+        alreadyLatest: "Latest report already matches the current inputs.",
         failed: "เกิดข้อผิดพลาด โปรดลองอีกครั้ง.",
         paymentRequired: "เติมเครดิตเพื่อสร้างรายงาน การวิเคราะห์นี้ใช้ {credits} เครดิต.",
         copied: "Report copied to clipboard.",

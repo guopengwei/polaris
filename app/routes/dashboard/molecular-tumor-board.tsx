@@ -269,8 +269,7 @@ export default function MolecularTumorBoardRoute() {
         "cached" in fetcher.data ? Boolean(fetcher.data.cached) : false;
       const status = "status" in fetcher.data ? fetcher.data.status : null;
       if (wasCached || status === "completed") {
-        const alreadyLatestMessage =
-          "Latest report already matches the current inputs.";
+        const alreadyLatestMessage = boardT.toasts.alreadyLatest;
         if (alreadyLatestMessage !== lastHandledInfo.current) {
           toast.info(alreadyLatestMessage);
           lastHandledInfo.current = alreadyLatestMessage;

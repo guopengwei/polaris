@@ -1848,6 +1848,7 @@ export const id: TranslationDictionaryOverride = {
       toasts: {
         started: "Tumor Board Molekuler dimulai.",
         refreshed: "Status diperbarui.",
+        alreadyLatest: "Latest report already matches the current inputs.",
         failed: "Terjadi kesalahan. Silakan coba lagi.",
         paymentRequired:
           "Tambahkan kredit untuk membuat laporan. Analisis ini memakai {credits} kredit.",

@@ -1837,6 +1837,7 @@ export const ja: TranslationDictionaryOverride = {
       toasts: {
         started: "分子病理の解釈を開始しました。",
         refreshed: "ステータスを更新しました。",
+        alreadyLatest: "Latest report already matches the current inputs.",
         failed: "問題が発生しました。もう一度お試しください。",
         paymentRequired:
           "レポートを生成するにはクレジットを追加してください。この分析では {credits} クレジットを使用します。",
