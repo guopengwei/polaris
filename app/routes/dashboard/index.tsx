@@ -42,6 +42,7 @@ import { Skeleton } from "~/components/ui/skeleton";
 import { useIsMobile } from "~/hooks/use-mobile";
 import { isPatientRole } from "~/lib/constants/roles";
 import { useI18n, useTranslations } from "~/lib/i18n/context";
+import { getDateFnsLocale } from "~/lib/i18n/date-fns";
 import { formatTranslation } from "~/lib/i18n/format";
 import { getMetaDictionary } from "~/lib/i18n/meta";
 import { FadeIn, MotionListItem, StaggerGrid } from "~/lib/motion";
@@ -566,6 +567,7 @@ function RecentDocumentsPanel({
   documents: PatientOverviewData["recentDocuments"];
 }) {
   const t = useTranslations().dashboard.overview;
+  const { language } = useI18n();
   return (
     <Card className="h-full">
       <CardHeader>
@@ -602,6 +604,7 @@ function RecentDocumentsPanel({
                     {t.uploaded}{" "}
                     {formatDistanceToNowStrict(parseISO(doc.uploadedAt), {
                       addSuffix: true,
+                      locale: getDateFnsLocale(language),
                     })}
                   </p>
                   {doc.insight?.summary && (
@@ -676,6 +679,7 @@ function TimelinePanel({
 
 function TodoPanel({ todos }: { todos: PatientOverviewData["todos"] }) {
   const { todos: todosT } = useTranslations();
+  const { language } = useI18n();
   const pendingTodos = todos.filter((t) => !t.completed);
   const overdueTodos = pendingTodos.filter(
     (t) => t.dueDate && isPast(parseISO(t.dueDate)),
@@ -748,13 +752,16 @@ function TodoPanel({ todos }: { todos: PatientOverviewData["todos"] }) {
                       >
                         {isOverdue
                           ? formatTranslation(todosT.item.overdueByTemplate, {
-                              distance: formatDistanceToNowStrict(dueDate),
+                              distance: formatDistanceToNowStrict(dueDate, {
+                                locale: getDateFnsLocale(language),
+                              }),
                             })
                           : isDueToday
                             ? todosT.item.dueToday
                             : formatTranslation(todosT.item.dueTemplate, {
                                 distance: formatDistanceToNowStrict(dueDate, {
                                   addSuffix: true,
+                                  locale: getDateFnsLocale(language),
                                 }),
                               })}
                       </p>

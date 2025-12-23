@@ -14,7 +14,8 @@ import {
   CollapsibleContent,
   CollapsibleTrigger,
 } from "~/components/ui/collapsible";
-import { useTranslations } from "~/lib/i18n/context";
+import { useI18n, useTranslations } from "~/lib/i18n/context";
+import { getIntlLocaleTag } from "~/lib/i18n/intl";
 import type { DeepSearchRoundDetails } from "~/lib/services/deep-search-worker.server";
 import { cn } from "~/lib/utils";
 
@@ -27,6 +28,7 @@ export function RoundBreakdown({ round, defaultOpen }: RoundBreakdownProps) {
   const [open, setOpen] = useState(Boolean(defaultOpen));
   const t = useTranslations().dashboard.deepSearch;
   const tv = t.reportViewer;
+  const { language } = useI18n();
 
   return (
     <Card className="border-border/60">
@@ -41,7 +43,9 @@ export function RoundBreakdown({ round, defaultOpen }: RoundBreakdownProps) {
             </Badge>
             <span className="text-muted-foreground text-xs">
               {round.completedAt
-                ? new Date(round.completedAt).toLocaleString()
+                ? new Date(round.completedAt).toLocaleString(
+                    getIntlLocaleTag(language),
+                  )
                 : tv.rounds.inProgress}
             </span>
           </div>

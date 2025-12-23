@@ -4154,16 +4154,16 @@ export const ja: TranslationDictionaryOverride = {
         buttonLoading: "ディープサーチを開始中…",
         helper:
           "Google Search Groundingを使った3ラウンドのAIディープサーチを実行します。まず広く調べ、次に有望な手がかりを深掘りし、最後に症例や臨床試験で検証します。",
-        suggestionsLabel: "Need inspiration?",
+        suggestionsLabel: "ヒントが必要ですか？",
         suggestions: [
-          "What are the latest treatment options for my cancer type and stage?",
-          "Compare side effects and effectiveness of my current treatment alternatives.",
-          "What do my biomarker results mean for my treatment options?",
-          "Explore immunotherapy options available for my condition.",
+          "私の癌の種類とステージにおける最新の治療選択肢は何ですか？",
+          "現在の治療の代替案について、副作用と効果を比較してください。",
+          "私のバイオマーカーの結果は、治療選択肢にとって何を意味しますか？",
+          "私の状態に対して利用可能な免疫療法の選択肢を探してください。",
         ],
-        placeholderTitle: "Kick off your first Deep Search",
+        placeholderTitle: "最初のディープサーチを開始",
         placeholderDescription:
-          "Tell us what to research and we will run a 3-round AI + Google Search workflow for you.",
+          "調査したい内容を教えてください。AIとGoogle検索を使用して3ラウンドのワークフローを実行します。",
         badges: {
           geminiWithSearch: "AI + Google検索",
           rounds: "ラウンド: 3",
@@ -4181,18 +4181,18 @@ export const ja: TranslationDictionaryOverride = {
         description:
           "レポートを選択して、結果の全文・ラウンド別の内訳・参考文献を表示します。",
         empty: "まだ検索がありません。まずはディープサーチを開始してください。",
-        filterPlaceholder: "Filter by diagnosis, biomarker, or treatment",
-        clearFilter: "Clear",
-        noMatches: "No searches match your filter.",
-        placeholderTitle: "Select a report to view results",
+        filterPlaceholder: "診断、バイオマーカー、または治療法でフィルタリング",
+        clearFilter: "クリア",
+        noMatches: "条件に一致する検索はありません。",
+        placeholderTitle: "レポートを選択して結果を表示",
         placeholderDescription:
-          "Use the panel on the left to reopen a report or create a fresh query.",
-        viewLatest: "View latest report",
+          "左側のパネルを使用してレポートを再度開くか、新しいクエリを作成してください。",
+        viewLatest: "最新のレポートを表示",
       },
       errors: {
-        queryTooShort: "Tell us what to research (at least 8 characters).",
-        unknownAction: "Unknown action",
-        roundSummaryFallback: "Unable to generate summary for this round.",
+        queryTooShort: "調査したい内容を教えてください（8文字以上）。",
+        unknownAction: "不明なアクション",
+        roundSummaryFallback: "このラウンドの要約を生成できません。",
       },
       apiErrors: {
         reportIdRequired: "レポートIDが必要です",
@@ -4200,13 +4200,13 @@ export const ja: TranslationDictionaryOverride = {
         reportNotFound: "レポートが見つかりません",
       },
       credits: {
-        title: "Credits Required",
+        title: "クレジットが必要です",
         description:
-          "You don't have enough credits to run a deep search. Each analysis costs {credits} credits.",
-        available: "{count} credit{s} available",
+          "ディープサーチを実行するのに十分なクレジットがありません。各分析には {credits} クレジットが必要です。",
+        available: "{count} クレジット利用可能",
         freeTrial:
-          "{runs} free run{s_runs} left ({credits} free trial credit{s_credits})",
-        purchase: "Purchase Credits",
+          "無料試行が残り {runs} 回 ({credits} 無料トライアルクレジット)",
+        purchase: "クレジットを購入",
       },
       reportViewer: {
         disclaimer:

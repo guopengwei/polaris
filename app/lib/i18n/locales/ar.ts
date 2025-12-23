@@ -19,16 +19,16 @@ const deepSearchAr = {
     buttonLoading: "جارٍ بدء البحث…",
     helper:
       "سنقوم بإجراء 3 جولات بحثية متعمقة باستخدام الذكاء الاصطناعي مع الاستعانة ببحث Google: نبدأ بنظرة شاملة، ثم نتعمّق في المسارات الواعدة، وأخيرًا نتحقق عبر دراسات الحالات والتجارب السريرية.",
-    suggestionsLabel: "Need inspiration?",
+    suggestionsLabel: "هل تحتاج إلى إلهام؟",
     suggestions: [
-      "What are the latest treatment options for my cancer type and stage?",
-      "Compare side effects and effectiveness of my current treatment alternatives.",
-      "What do my biomarker results mean for my treatment options?",
-      "Explore immunotherapy options available for my condition.",
+      "ما هي أحدث خيارات العلاج لنوع السرطان ومرحلته لدي؟",
+      "قارن بين الآثار الجانبية وفعالية بدائل علاجي الحالي.",
+      "ماذا تعني نتائج المؤشرات الحيوية الخاصة بي لخيارات علاجي؟",
+      "استكشف خيارات العلاج المناعي المتاحة لحالتي.",
     ],
-    placeholderTitle: "Kick off your first Deep Search",
+    placeholderTitle: "ابدأ أول بحث عميق لك",
     placeholderDescription:
-      "Tell us what to research and we will run a 3-round AI + Google Search workflow for you.",
+      "أخبرنا بما تريد البحث عنه وسنقوم بتشغيل سير عمل AI + Google Search المكون من 3 جولات من أجلك.",
     badges: {
       geminiWithSearch: "AI + بحث Google",
       rounds: "الجولات: 3",
@@ -43,18 +43,18 @@ const deepSearchAr = {
     description:
       "اختر تقريرًا للاطلاع على النتائج الكاملة وتفاصيل الجولات والمراجع.",
     empty: "لا توجد عمليات بحث سابقة. ابدأ أول بحث متعمّق لك من الأعلى.",
-    filterPlaceholder: "Filter by diagnosis, biomarker, or treatment",
-    clearFilter: "Clear",
-    noMatches: "No searches match your filter.",
-    placeholderTitle: "Select a report to view results",
+    filterPlaceholder: "تصفية حسب التشخيص أو المؤشر الحيوي أو العلاج",
+    clearFilter: "مسح",
+    noMatches: "لا توجد عمليات بحث تطابق الفلتر الخاص بك.",
+    placeholderTitle: "حدد تقريراً لعرض النتائج",
     placeholderDescription:
-      "Use the panel on the left to reopen a report or create a fresh query.",
-    viewLatest: "View latest report",
+      "استخدم اللوحة الموجودة على اليسار لإعادة فتح تقرير أو إنشاء استعلام جديد.",
+    viewLatest: "عرض أحدث تقرير",
   },
   errors: {
-    queryTooShort: "Tell us what to research (at least 8 characters).",
-    unknownAction: "Unknown action",
-    roundSummaryFallback: "Unable to generate summary for this round.",
+    queryTooShort: "أخبرنا بما يجب البحث عنه (8 أحرف على الأقل).",
+    unknownAction: "إجراء غير معروف",
+    roundSummaryFallback: "تعذر إنشاء ملخص لهذه الجولة.",
   },
   apiErrors: {
     reportIdRequired: "معرّف التقرير مطلوب",
@@ -62,13 +62,12 @@ const deepSearchAr = {
     reportNotFound: "لم يتم العثور على التقرير",
   },
   credits: {
-    title: "Credits Required",
+    title: "الرصيد مطلوب",
     description:
-      "You don't have enough credits to run a deep search. Each analysis costs {credits} credits.",
-    available: "{count} credit{s} available",
-    freeTrial:
-      "{runs} free run{s_runs} left ({credits} free trial credit{s_credits})",
-    purchase: "Purchase Credits",
+      "ليس لديك رصيد كافٍ لإجراء بحث عميق. تكلف كل عملية تحليل {credits} رصيد.",
+    available: "{count} رصيد متاح",
+    freeTrial: "تبقى {runs} عمليات تشغيل مجانية ({credits} رصيد تجريبي مجاني)",
+    purchase: "شراء رصيد",
   },
   reportViewer: {
     disclaimer:

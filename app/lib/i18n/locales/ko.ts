@@ -4106,16 +4106,16 @@ export const ko: TranslationDictionaryOverride = {
         buttonLoading: "시작하는 중...",
         helper:
           "AI와 Google 검색을 활용하여 3단계 심층 조사를 수행합니다. 광범위한 검색으로 시작하여, 유망한 단서를 깊이 파고들고, 사례 연구와 임상 시험으로 검증합니다.",
-        suggestionsLabel: "Need inspiration?",
+        suggestionsLabel: "영감이 필요하신가요?",
         suggestions: [
-          "What are the latest treatment options for my cancer type and stage?",
-          "Compare side effects and effectiveness of my current treatment alternatives.",
-          "What do my biomarker results mean for my treatment options?",
-          "Explore immunotherapy options available for my condition.",
+          "제 암 유형과 단계에 대한 최신 치료 옵션은 무엇인가요?",
+          "현재 치료 대안의 부작용과 효과를 비교해 주세요.",
+          "제 바이오마커 결과가 치료 옵션에 어떤 의미가 있나요?",
+          "제 상태에서 가능한 면역 요법 옵션을 찾아주세요.",
         ],
-        placeholderTitle: "Kick off your first Deep Search",
+        placeholderTitle: "첫 번째 딥 서치 시작하기",
         placeholderDescription:
-          "Tell us what to research and we will run a 3-round AI + Google Search workflow for you.",
+          "연구하고 싶은 내용을 알려주시면 AI와 Google 검색을 이용한 3단계 워크플로우를 실행해 드립니다.",
         badges: {
           geminiWithSearch: "AI + Google 검색",
           rounds: "3단계 조사",
@@ -4132,18 +4132,18 @@ export const ko: TranslationDictionaryOverride = {
           "보고서를 선택하여 전체 결과, 단계별 상세 내용, 참고 문헌을 확인하세요.",
         empty:
           "검색 기록이 없습니다. 위에서 첫 번째 심층 검색을 시작해 보세요.",
-        filterPlaceholder: "Filter by diagnosis, biomarker, or treatment",
-        clearFilter: "Clear",
-        noMatches: "No searches match your filter.",
-        placeholderTitle: "Select a report to view results",
+        filterPlaceholder: "진단명, 바이오마커 또는 치료법으로 필터링",
+        clearFilter: "지우기",
+        noMatches: "필터와 일치하는 검색 결과가 없습니다.",
+        placeholderTitle: "결과를 보려면 보고서를 선택하세요",
         placeholderDescription:
-          "Use the panel on the left to reopen a report or create a fresh query.",
-        viewLatest: "View latest report",
+          "왼쪽 패널을 사용하여 보고서를 다시 열거나 새 쿼리를 작성하세요.",
+        viewLatest: "최신 보고서 보기",
       },
       errors: {
-        queryTooShort: "Tell us what to research (at least 8 characters).",
-        unknownAction: "Unknown action",
-        roundSummaryFallback: "Unable to generate summary for this round.",
+        queryTooShort: "연구하고 싶은 내용을 알려주세요(최소 8자).",
+        unknownAction: "알 수 없는 작업",
+        roundSummaryFallback: "이 라운드의 요약을 생성할 수 없습니다.",
       },
       apiErrors: {
         reportIdRequired: "보고서 ID가 필요합니다",
@@ -4151,13 +4151,12 @@ export const ko: TranslationDictionaryOverride = {
         reportNotFound: "보고서를 찾을 수 없습니다",
       },
       credits: {
-        title: "Credits Required",
+        title: "크레딧 필요",
         description:
-          "You don't have enough credits to run a deep search. Each analysis costs {credits} credits.",
-        available: "{count} credit{s} available",
-        freeTrial:
-          "{runs} free run{s_runs} left ({credits} free trial credit{s_credits})",
-        purchase: "Purchase Credits",
+          "딥 서치를 실행할 크레딧이 부족합니다. 분석 1회당 {credits} 크레딧이 소요됩니다.",
+        available: "{count} 크레딧 사용 가능",
+        freeTrial: "무료 체험 {runs}회 남음 ({credits} 무료 체험 크레딧)",
+        purchase: "크레딧 구매",
       },
       reportViewer: {
         disclaimer:
