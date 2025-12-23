@@ -1,159 +1,6 @@
 import { legalDocuments } from "../legal-documents";
 import type { TranslationDictionaryOverride } from "../types";
 
-const deepSearchVi = {
-  breadcrumb: "Tìm kiếm chuyên sâu",
-  pageTitle: "Nghiên cứu chuyên sâu",
-  pageDescription:
-    "Kết hợp sức mạnh của AI và Google Search để khám phá các phương pháp điều trị mới, bằng chứng lâm sàng và tài liệu tham khảo được cá nhân hóa riêng cho hồ sơ y tế của bạn.",
-  reportModal: {
-    userQuestionLabel: "Câu hỏi của người dùng",
-  },
-  newSearch: {
-    label: "Bạn đang băn khoăn điều gì?",
-    title: "Bắt đầu tìm kiếm mới",
-    description:
-      "Hãy chia sẻ câu hỏi lâm sàng hoặc quyết định điều trị mà bạn đang cân nhắc.",
-    placeholder:
-      "Ví dụ: Tôi muốn tìm hiểu về các liệu pháp nhắm trúng đích cho ung thư vú di căn ER+/HER2- khi bệnh tiến triển sau khi dùng thuốc ức chế CDK4/6.",
-    button: "Bắt đầu tìm kiếm chuyên sâu",
-    buttonLoading: "Đang khởi tạo...",
-    helper:
-      "Hệ thống sẽ thực hiện 3 vòng tìm kiếm chuyên sâu: bắt đầu từ phạm vi rộng, đi sâu vào các hướng tiềm năng, và cuối cùng kiểm chứng bằng các báo cáo ca lâm sàng cùng thử nghiệm thực tế.",
-    suggestionsLabel: "Need inspiration?",
-    suggestions: [
-      "What are the latest treatment options for my cancer type and stage?",
-      "Compare side effects and effectiveness of my current treatment alternatives.",
-      "What do my biomarker results mean for my treatment options?",
-      "Explore immunotherapy options available for my condition.",
-    ],
-    placeholderTitle: "Kick off your first Deep Search",
-    placeholderDescription:
-      "Tell us what to research and we will run a 3-round AI + Google Search workflow for you.",
-    badges: {
-      geminiWithSearch: "AI + Google Search",
-      rounds: "3 vòng nghiên cứu",
-      references: "Tài liệu tham khảo: trích dẫn + nguồn tin cậy",
-    },
-    toastSuccess:
-      "Đã thêm vào hàng đợi. Chúng tôi sẽ thông báo ngay khi có kết quả.",
-    toastError: "Không thể bắt đầu tìm kiếm. Vui lòng thử lại sau.",
-    paymentRequiredToast:
-      "Vui lòng nạp thêm tín dụng để sử dụng tính năng tìm kiếm chuyên sâu.",
-  },
-  previousSearches: {
-    title: "Lịch sử tìm kiếm",
-    description:
-      "Xem lại các báo cáo trước đây để nắm bắt chi tiết từng vòng nghiên cứu và các tài liệu tham khảo liên quan.",
-    empty:
-      "Bạn chưa có lịch sử tìm kiếm nào. Hãy thử bắt đầu một tìm kiếm mới ở trên.",
-    filterPlaceholder: "Filter by diagnosis, biomarker, or treatment",
-    clearFilter: "Clear",
-    noMatches: "No searches match your filter.",
-    placeholderTitle: "Select a report to view results",
-    placeholderDescription:
-      "Use the panel on the left to reopen a report or create a fresh query.",
-    viewLatest: "View latest report",
-  },
-  errors: {
-    queryTooShort: "Tell us what to research (at least 8 characters).",
-    unknownAction: "Unknown action",
-    roundSummaryFallback: "Unable to generate summary for this round.",
-  },
-  apiErrors: {
-    reportIdRequired: "Cần có ID báo cáo",
-    patientIdRequired: "Cần có ID bệnh nhân",
-    reportNotFound: "Không tìm thấy báo cáo",
-  },
-  credits: {
-    title: "Credits Required",
-    description:
-      "You don't have enough credits to run a deep search. Each analysis costs {credits} credits.",
-    available: "{count} credit{s} available",
-    freeTrial:
-      "{runs} free run{s_runs} left ({credits} free trial credit{s_credits})",
-    purchase: "Purchase Credits",
-  },
-  reportViewer: {
-    disclaimer:
-      "Deep Search tự động thực hiện ba vòng nghiên cứu. Kết quả này chỉ mang tính tham khảo và hỗ trợ thông tin, không thay thế cho lời khuyên y tế chuyên nghiệp.",
-    helpers: {
-      queued: "Deep Search của bạn đang ở hàng đợi và sẽ bắt đầu sớm...",
-      processing: "Đang nghiên cứu và phân tích nguồn. Có thể mất vài phút...",
-      failed: "Đã xảy ra lỗi trong quá trình tìm kiếm. Vui lòng thử lại.",
-    },
-    emptyTitle: "Báo cáo tìm kiếm chuyên sâu",
-    emptyDescription: "Chọn một mục từ lịch sử tìm kiếm để xem chi tiết.",
-    emptyHelper:
-      "Bắt đầu tìm kiếm mới để nhận báo cáo nghiên cứu được thiết kế riêng cho bạn, kèm theo dẫn chứng đầy đủ.",
-    headerTitle: "AI Deep Search",
-    status: {
-      completed: "Hoàn tất",
-      failed: "Thất bại",
-      researching: "Đang nghiên cứu",
-      queued: "Đang chờ xử lý",
-      round1: "Vòng 1: Rà soát tổng quan (Phạm vi rộng)",
-      round2: "Vòng 2: Phân tích chuyên sâu",
-      round3: "Vòng 3: Kiểm chứng & Xác thực",
-      generating: "Đang tổng hợp báo cáo...",
-    },
-    progressLabel: "Tiến độ",
-    patientContext: {
-      title: "Ngữ cảnh bệnh nhân",
-      description:
-        "Tóm tắt bệnh sử và các chỉ số sức khỏe quan trọng được sử dụng làm cơ sở cho quá trình nghiên cứu.",
-      contextTitle: "Thông tin ngữ cảnh",
-      contextEmpty: "Chưa có thông tin ngữ cảnh.",
-      biomarkerTitle: "Tóm tắt chỉ số sức khỏe",
-      biomarkerEmpty: "Chưa có dữ liệu chỉ số sức khỏe.",
-    },
-    rounds: {
-      title: "Tiến trình nghiên cứu",
-      description:
-        "Mỗi vòng nghiên cứu sẽ mở rộng dựa trên kết quả của vòng trước đó nhằm tìm kiếm những bằng chứng có độ tin cậy cao nhất.",
-      awaitingFirst: "Đang chờ kết quả vòng đầu tiên...",
-      queuedTemplate: "Còn {count} vòng đang chờ xử lý.",
-      badgeTemplate: "Vòng {n}",
-      inProgress: "Đang thực hiện",
-      toggleDetails: "Hiện/ẩn chi tiết",
-      queryPrefix: "Truy vấn:",
-      keyFindings: "Phát hiện chính",
-      recommendationsTitle: "Đề xuất bước tiếp theo",
-    },
-    mainReport: {
-      title: "Báo cáo tổng hợp",
-      description:
-        "Bản báo cáo chi tiết được đúc kết sau khi hoàn tất cả 3 vòng nghiên cứu, bao gồm đầy đủ trích dẫn tài liệu.",
-      pending:
-        "Báo cáo cuối cùng sẽ hiển thị sau khi tất cả các vòng nghiên cứu hoàn tất.",
-    },
-    references: {
-      title: "Tài liệu tham khảo",
-      description:
-        "Các trích dẫn trong bài tương ứng với danh sách nguồn tin cậy bên dưới.",
-    },
-  },
-  reportCard: {
-    status: {
-      queued: "Đang chờ",
-      processing: "Đang xử lý",
-      completed: "Hoàn tất",
-      failed: "Thất bại",
-    },
-    inProgress: "Đang thực hiện",
-    citationsLabel: "trích dẫn",
-    readyLabel: "Báo cáo sẵn sàng",
-    roundProgressTemplate: "Tiến độ: {done} / {total} vòng",
-  },
-  citations: {
-    empty:
-      "Trích dẫn sẽ xuất hiện tại đây khi có ít nhất một vòng nghiên cứu hoàn tất.",
-    viewSource: "Xem nguồn",
-    publishedPrefix: "Xuất bản: ",
-    accessedPrefix: "Truy cập: ",
-  },
-};
-
 export const vi: TranslationDictionaryOverride = {
   languageName: "Tiếng Việt",
   common: {
@@ -1918,7 +1765,6 @@ export const vi: TranslationDictionaryOverride = {
           "Bạn có thể truy cập dữ liệu sức khỏe của bệnh nhân và trao đổi an toàn qua tin nhắn.",
       },
     },
-    deepSearch: deepSearchVi,
     overview: {
       title: "Tổng quan",
       breadcrumb: "Tổng quan",
@@ -4405,6 +4251,160 @@ export const vi: TranslationDictionaryOverride = {
         descriptionTemplate: "Chi tiết {count} lần đo gần nhất",
         empty: "Chưa có dữ liệu lịch sử",
         close: "Đóng lại",
+      },
+    },
+
+    deepSearch: {
+      breadcrumb: "Tìm kiếm chuyên sâu",
+      pageTitle: "Nghiên cứu Tìm kiếm chuyên sâu",
+      pageDescription:
+        "Chạy quy trình làm việc lặp lại AI + Google Search để tìm ra các lựa chọn điều trị mới, bằng chứng lâm sàng và trích dẫn phù hợp với hồ sơ của bạn.",
+      reportModal: {
+        userQuestionLabel: "Câu hỏi của người dùng",
+      },
+      newSearch: {
+        label: "Chúng ta nên nghiên cứu gì?",
+        title: "Bắt đầu tìm kiếm mới",
+        description:
+          "Mô tả câu hỏi lâm sàng hoặc quyết định điều trị mà bạn đang khám phá.",
+        placeholder:
+          "Ví dụ: Điều tra các liệu pháp nhắm mục tiêu và chiến lược kết hợp cho ung thư vú di căn ER+/HER2- sau khi tiến triển với CDK4/6.",
+        button: "Bắt đầu Tìm kiếm chuyên sâu",
+        buttonLoading: "Đang bắt đầu...",
+        helper:
+          "Chúng tôi sẽ chạy tìm kiếm sâu AI 3 vòng sử dụng Google Search grounding: bắt đầu rộng, đi sâu vào các manh mối hứa hẹn, sau đó xác thực bằng các nghiên cứu điển hình và thử nghiệm.",
+        suggestionsLabel: "Cần cảm hứng?",
+        suggestions: [
+          "Các lựa chọn điều trị mới nhất cho loại ung thư và giai đoạn của tôi là gì?",
+          "So sánh tác dụng phụ và hiệu quả của các lựa chọn điều trị hiện tại của tôi.",
+          "Kết quả dấu ấn sinh học của tôi có ý nghĩa gì đối với các lựa chọn điều trị?",
+          "Khám phá các lựa chọn liệu pháp miễn dịch có sẵn cho tình trạng của tôi.",
+        ],
+        placeholderTitle: "Bắt đầu Tìm kiếm chuyên sâu đầu tiên của bạn",
+        placeholderDescription:
+          "Hãy cho chúng tôi biết bạn muốn nghiên cứu gì và chúng tôi sẽ chạy quy trình làm việc 3 vòng AI + Google Search cho bạn.",
+        badges: {
+          geminiWithSearch: "AI + Google Search",
+          rounds: "Vòng: 3",
+          references: "Tham khảo: trích dẫn nội tuyến + nguồn được chọn lọc",
+        },
+        toastSuccess:
+          "Tìm kiếm chuyên sâu đã được xếp hàng. Chúng tôi sẽ thông báo khi hoàn tất.",
+        toastError: "Không thể bắt đầu tìm kiếm. Vui lòng thử lại.",
+        paymentRequiredToast: "Thêm tín dụng để bắt đầu tìm kiếm chuyên sâu.",
+      },
+      previousSearches: {
+        title: "Tìm kiếm trước đây",
+        description:
+          "Chọn một báo cáo để xem kết quả đầy đủ, phân tích từng vòng và tài liệu tham khảo.",
+        empty:
+          "Chưa có tìm kiếm nào. Bắt đầu Tìm kiếm chuyên sâu đầu tiên của bạn ở trên.",
+        filterPlaceholder: "Lọc theo chẩn đoán, dấu ấn sinh học hoặc điều trị",
+        clearFilter: "Xóa",
+        noMatches: "Không có tìm kiếm nào khớp với bộ lọc của bạn.",
+        placeholderTitle: "Chọn một báo cáo để xem kết quả",
+        placeholderDescription:
+          "Sử dụng bảng điều khiển bên trái để mở lại báo cáo hoặc tạo truy vấn mới.",
+        viewLatest: "Xem báo cáo mới nhất",
+      },
+      errors: {
+        queryTooShort:
+          "Hãy cho chúng tôi biết bạn muốn nghiên cứu gì (ít nhất 8 ký tự).",
+        unknownAction: "Hành động không xác định",
+        roundSummaryFallback: "Không thể tạo tóm tắt cho vòng này.",
+      },
+      apiErrors: {
+        reportIdRequired: "Yêu cầu ID báo cáo",
+        patientIdRequired: "Yêu cầu ID bệnh nhân",
+        reportNotFound: "Không tìm thấy báo cáo",
+      },
+      credits: {
+        title: "Yêu cầu tín dụng",
+        description:
+          "Bạn không có đủ tín dụng để chạy tìm kiếm sâu. Mỗi phân tích tốn {credits} tín dụng.",
+        available: "{count} tín dụng khả dụng",
+        freeTrial:
+          "Còn lại {runs} lần chạy miễn phí ({credits} tín dụng dùng thử miễn phí)",
+        purchase: "Mua tín dụng",
+      },
+      reportViewer: {
+        disclaimer:
+          "Tìm kiếm chuyên sâu hiện chạy ba vòng nghiên cứu tự động. Kết quả không thay thế cho lời khuyên y tế.",
+        helpers: {
+          queued: "Tìm kiếm chuyên sâu của bạn đang chờ và sẽ bắt đầu ngay...",
+          processing:
+            "Đang nghiên cứu và phân tích nguồn. Quá trình này có thể mất vài phút...",
+          failed: "Đã xảy ra lỗi trong quá trình tìm kiếm. Vui lòng thử lại.",
+        },
+        emptyTitle: "Báo cáo Tìm kiếm chuyên sâu",
+        emptyDescription: "Chọn một tìm kiếm trước đó để xem kết quả.",
+        emptyHelper:
+          "Bắt đầu một tìm kiếm chuyên sâu mới để tạo báo cáo nghiên cứu tùy chỉnh với các trích dẫn nội tuyến.",
+        headerTitle: "AI Deep Search",
+        status: {
+          completed: "Hoàn tất",
+          failed: "Thất bại",
+          researching: "Đang nghiên cứu",
+          queued: "Đang chờ",
+          round1: "Vòng 1: Quét toàn cảnh (Rộng)",
+          round2: "Vòng 2: Đi sâu",
+          round3: "Vòng 3: Xác thực",
+          generating: "Đang tạo báo cáo cuối cùng...",
+        },
+        progressLabel: "Tiến độ vòng",
+        patientContext: {
+          title: "Bối cảnh bệnh nhân",
+          description:
+            "Ảnh chụp nhanh + dấu ấn sinh học được chia sẻ với trình nghiên cứu.",
+          contextTitle: "Ảnh chụp bối cảnh",
+          contextEmpty: "Không có ảnh chụp bối cảnh.",
+          biomarkerTitle: "Tóm tắt dấu ấn sinh học",
+          biomarkerEmpty: "Không có dữ liệu dấu ấn sinh học.",
+        },
+        rounds: {
+          title: "Các vòng nghiên cứu",
+          description:
+            "Mỗi vòng xây dựng dựa trên vòng trước để đưa ra bằng chứng chất lượng cao hơn.",
+          awaitingFirst: "Đang chờ kết quả vòng đầu tiên...",
+          queuedTemplate: "{count} vòng vẫn đang chờ.",
+          badgeTemplate: "Vòng {n}",
+          inProgress: "Đang tiến hành",
+          toggleDetails: "Chuyển đổi chi tiết vòng",
+          queryPrefix: "Truy vấn:",
+          keyFindings: "Phát hiện chính",
+          recommendationsTitle: "Các bước tiếp theo được đề xuất",
+        },
+        mainReport: {
+          title: "Báo cáo chính",
+          description:
+            "Xuất Markdown được tạo sau khi tất cả các vòng kết thúc. Bao gồm trích dẫn nội tuyến.",
+          pending:
+            "Báo cáo cuối cùng sẽ xuất hiện sau khi tất cả các vòng hoàn tất.",
+        },
+        references: {
+          title: "Tài liệu tham khảo",
+          description:
+            "Các trích dẫn nội tuyến ánh xạ đến danh sách nguồn bên dưới.",
+        },
+      },
+      reportCard: {
+        status: {
+          queued: "Đang chờ",
+          processing: "Đang xử lý",
+          completed: "Hoàn tất",
+          failed: "Thất bại",
+        },
+        inProgress: "Đang tiến hành",
+        citationsLabel: "trích dẫn",
+        readyLabel: "Báo cáo sẵn sàng",
+        roundProgressTemplate: "Tiến độ vòng {done} / {total}",
+      },
+      citations: {
+        empty:
+          "Trích dẫn sẽ xuất hiện ở đây sau khi ít nhất một vòng hoàn tất.",
+        viewSource: "Xem nguồn",
+        publishedPrefix: "Đã xuất bản ",
+        accessedPrefix: "Đã truy cập ",
       },
     },
 

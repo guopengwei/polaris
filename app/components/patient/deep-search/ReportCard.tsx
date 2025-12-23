@@ -5,7 +5,8 @@ import {
   type StatusBadgeProps,
 } from "~/components/ui/status-badge";
 import { DEFAULT_DEEP_SEARCH_ROUNDS } from "~/lib/constants/deep-search";
-import { useTranslations } from "~/lib/i18n/context";
+import { useI18n, useTranslations } from "~/lib/i18n/context";
+import { getDateFnsLocale } from "~/lib/i18n/date-fns";
 import type { DeepSearchReportSummary } from "~/lib/services/deep-search-worker.server";
 import { cn } from "~/lib/utils";
 
@@ -23,11 +24,13 @@ export function DeepSearchReportCard({
   onSelect,
 }: ReportCardProps) {
   const { common, dashboard } = useTranslations();
+  const { language } = useI18n();
   const t = dashboard.deepSearch;
   const statusLabels = t.reportCard.status;
   const completedLabel = report.completedAt
     ? formatDistanceToNowStrict(new Date(report.completedAt), {
         addSuffix: true,
+        locale: getDateFnsLocale(language),
       })
     : t.reportCard.inProgress;
   const statusLabel =

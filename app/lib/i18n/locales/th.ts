@@ -3886,16 +3886,16 @@ export const th: TranslationDictionaryOverride = {
         buttonLoading: "กำลังเริ่ม Deep Search...",
         helper:
           "เราจะทำการค้นหาเชิงลึก 3 รอบโดยใช้ Google Search Grounding: เริ่มจากภาพกว้าง เจาะลึกในส่วนที่น่าสนใจ และตรวจสอบความถูกต้องด้วยกรณีศึกษาและการทดลองทางคลินิก",
-        suggestionsLabel: "Need inspiration?",
+        suggestionsLabel: "ต้องการแรงบันดาลใจไหม?",
         suggestions: [
-          "What are the latest treatment options for my cancer type and stage?",
-          "Compare side effects and effectiveness of my current treatment alternatives.",
-          "What do my biomarker results mean for my treatment options?",
-          "Explore immunotherapy options available for my condition.",
+          "ตัวเลือกการรักษาล่าสุดสำหรับมะเร็งชนิดและระยะของฉันคืออะไร?",
+          "เปรียบเทียบผลข้างเคียงและประสิทธิภาพของทางเลือกการรักษาปัจจุบันของฉัน",
+          "ผลตรวจไบโอมาร์คเกอร์ของฉันมีความหมายต่อตัวเลือกการรักษาอย่างไร?",
+          "สำรวจตัวเลือกการรักษาด้วยภูมิคุ้มกันบำบัดที่มีให้สำหรับอาการของฉัน",
         ],
-        placeholderTitle: "Kick off your first Deep Search",
+        placeholderTitle: "เริ่มการค้นหาเชิงลึกครั้งแรกของคุณ",
         placeholderDescription:
-          "Tell us what to research and we will run a 3-round AI + Google Search workflow for you.",
+          "บอกเราว่าคุณต้องการให้เราวิจัยเรื่องอะไร แล้วเราจะรันกระบวนการทำงาน AI + Google Search 3 รอบให้คุณ",
         badges: {
           geminiWithSearch: "AI + Google Search",
           rounds: "จำนวนรอบ: 3",
@@ -3910,27 +3910,26 @@ export const th: TranslationDictionaryOverride = {
         description:
           "เลือกรายงานเพื่อดูผลลัพธ์ฉบับเต็ม รายละเอียดแต่ละรอบ และเอกสารอ้างอิง",
         empty: "ยังไม่มีการค้นหา เริ่มการค้นหาเชิงลึกครั้งแรกได้ที่ด้านบน",
-        filterPlaceholder: "Filter by diagnosis, biomarker, or treatment",
-        clearFilter: "Clear",
-        noMatches: "No searches match your filter.",
-        placeholderTitle: "Select a report to view results",
+        filterPlaceholder: "กรองตามการวินิจฉัย ไบโอมาร์คเกอร์ หรือการรักษา",
+        clearFilter: "ล้าง",
+        noMatches: "ไม่พบการค้นหาที่ตรงกับตัวกรองของคุณ",
+        placeholderTitle: "เลือกรายงานเพื่อดูผลลัพธ์",
         placeholderDescription:
-          "Use the panel on the left to reopen a report or create a fresh query.",
-        viewLatest: "View latest report",
+          "ใช้แผงควบคุมด้านซ้ายเพื่อเปิดรายงานอีกครั้งหรือสร้างคำถามใหม่",
+        viewLatest: "ดูรายงานล่าสุด",
       },
       errors: {
-        queryTooShort: "Tell us what to research (at least 8 characters).",
-        unknownAction: "Unknown action",
-        roundSummaryFallback: "Unable to generate summary for this round.",
+        queryTooShort: "บอกเราว่าคุณต้องการให้วิจัยเรื่องอะไร (อย่างน้อย 8 ตัวอักษร)",
+        unknownAction: "การดำเนินการที่ไม่รู้จัก",
+        roundSummaryFallback: "ไม่สามารถสร้างสรุปสำหรับรอบนี้ได้",
       },
       credits: {
-        title: "Credits Required",
+        title: "ต้องใช้เครดิต",
         description:
-          "You don't have enough credits to run a deep search. Each analysis costs {credits} credits.",
-        available: "{count} credit{s} available",
-        freeTrial:
-          "{runs} free run{s_runs} left ({credits} free trial credit{s_credits})",
-        purchase: "Purchase Credits",
+          "คุณมีเครดิตไม่เพียงพอที่จะรันการค้นหาเชิงลึก การวิเคราะห์แต่ละครั้งต้องใช้ {credits} เครดิต",
+        available: "มี {count} เเครดิต",
+        freeTrial: "เหลือสิทธิ์รันฟรี {runs} ครั้ง ({credits} เครดิตทดลองใช้ฟรี)",
+        purchase: "ซื้อเครดิต",
       },
       reportViewer: {
         disclaimer:

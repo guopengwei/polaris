@@ -4065,16 +4065,16 @@ export const ms: TranslationDictionaryOverride = {
         buttonLoading: "Sedang memulakan carian mendalam...",
         helper:
           "Kami akan menjalankan 3 pusingan carian mendalam menggunakan AI dengan Google Search Grounding: bermula luas, mendalami petunjuk berpotensi, kemudian mengesahkan dengan laporan kes dan ujian klinikal.",
-        suggestionsLabel: "Need inspiration?",
+        suggestionsLabel: "Perlukan inspirasi?",
         suggestions: [
-          "What are the latest treatment options for my cancer type and stage?",
-          "Compare side effects and effectiveness of my current treatment alternatives.",
-          "What do my biomarker results mean for my treatment options?",
-          "Explore immunotherapy options available for my condition.",
+          "Apakah pilihan rawatan terkini untuk jenis dan tahap kanser saya?",
+          "Bandingkan kesan sampingan dan keberkesanan alternatif rawatan saya sekarang.",
+          "Apakah maksud keputusan biomarker saya untuk pilihan rawatan saya?",
+          "Teroka pilihan imunoterapi yang tersedia untuk keadaan saya.",
         ],
-        placeholderTitle: "Kick off your first Deep Search",
+        placeholderTitle: "Mulakan Carian Mendalam pertama anda",
         placeholderDescription:
-          "Tell us what to research and we will run a 3-round AI + Google Search workflow for you.",
+          "Beritahu kami perkara yang ingin anda selidiki dan kami akan menjalankan aliran kerja AI + Google Search 3 pusingan untuk anda.",
         badges: {
           geminiWithSearch: "AI + Carian Google",
           rounds: "Pusingan: 3",
@@ -4091,18 +4091,20 @@ export const ms: TranslationDictionaryOverride = {
           "Pilih laporan untuk melihat hasil penuh, butiran pusingan, dan rujukan.",
         empty:
           "Tiada carian lagi. Mulakan carian mendalam pertama anda di atas.",
-        filterPlaceholder: "Filter by diagnosis, biomarker, or treatment",
-        clearFilter: "Clear",
-        noMatches: "No searches match your filter.",
-        placeholderTitle: "Select a report to view results",
+        filterPlaceholder: "Tapis mengikut diagnosis, biomarker, atau rawatan",
+        clearFilter: "Kosongkan",
+        noMatches: "Tiada carian yang sepadan dengan penapis anda.",
+        placeholderTitle: "Pilih laporan untuk melihat hasil",
         placeholderDescription:
-          "Use the panel on the left to reopen a report or create a fresh query.",
-        viewLatest: "View latest report",
+          "Gunakan panel di sebelah kiri untuk membuka semula laporan atau membuat pertanyaan baru.",
+        viewLatest: "Lihat laporan terbaru",
       },
       errors: {
-        queryTooShort: "Tell us what to research (at least 8 characters).",
-        unknownAction: "Unknown action",
-        roundSummaryFallback: "Unable to generate summary for this round.",
+        queryTooShort:
+          "Beritahu kami perkara yang perlu diselidiki (sekurang-kurangnya 8 aksara).",
+        unknownAction: "Tindakan tidak diketahui",
+        roundSummaryFallback:
+          "Gagal menghasilkan ringkasan untuk pusingan ini.",
       },
       apiErrors: {
         reportIdRequired: "ID laporan diperlukan",
@@ -4110,13 +4112,13 @@ export const ms: TranslationDictionaryOverride = {
         reportNotFound: "Laporan tidak ditemui",
       },
       credits: {
-        title: "Credits Required",
+        title: "Kredit Diperlukan",
         description:
-          "You don't have enough credits to run a deep search. Each analysis costs {credits} credits.",
-        available: "{count} credit{s} available",
+          "Anda tidak mempunyai kredit yang mencukupi untuk menjalankan carian mendalam. Setiap analisis memerlukan {credits} kredit.",
+        available: "{count} kredit tersedia",
         freeTrial:
-          "{runs} free run{s_runs} left ({credits} free trial credit{s_credits})",
-        purchase: "Purchase Credits",
+          "Tinggal {runs} larian percuma ({credits} kredit percubaan percuma)",
+        purchase: "Beli Kredit",
       },
       reportViewer: {
         disclaimer:

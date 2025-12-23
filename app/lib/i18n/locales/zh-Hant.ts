@@ -3917,16 +3917,16 @@ export const zh_Hant: TranslationDictionaryOverride = {
         buttonLoading: "正在啟動深度搜尋…",
         helper:
           "我們將執行 3 輪基於 Google 搜尋的 AI 深度搜尋：首先進行廣泛檢索，隨後深入挖掘有前景的線索，最後透過病例報告與臨床試驗進行驗證。",
-        suggestionsLabel: "Need inspiration?",
+        suggestionsLabel: "需要靈感？",
         suggestions: [
-          "What are the latest treatment options for my cancer type and stage?",
-          "Compare side effects and effectiveness of my current treatment alternatives.",
-          "What do my biomarker results mean for my treatment options?",
-          "Explore immunotherapy options available for my condition.",
+          "對於我的癌症類型和分期，最新的治療方案有哪些？",
+          "比較我當前治療方案替代選擇的副作用和療效。",
+          "我的生物標誌物結果對我的治療方案意味著什麼？",
+          "探索適用於我病情的免疫療法選項。",
         ],
-        placeholderTitle: "Kick off your first Deep Search",
+        placeholderTitle: "開啟您的第一次深度搜尋",
         placeholderDescription:
-          "Tell us what to research and we will run a 3-round AI + Google Search workflow for you.",
+          "告訴我們要研究什麼，我們將為您運行 3 輪 AI + Google 搜尋工作流。",
         badges: {
           geminiWithSearch: "AI + Google 搜尋",
           rounds: "輪次：3",
@@ -3940,18 +3940,17 @@ export const zh_Hant: TranslationDictionaryOverride = {
         title: "歷史搜尋",
         description: "選擇報告查看完整結果、輪次明細與參考文獻。",
         empty: "暫無搜尋。請先發起一次深度搜尋。",
-        filterPlaceholder: "Filter by diagnosis, biomarker, or treatment",
-        clearFilter: "Clear",
-        noMatches: "No searches match your filter.",
-        placeholderTitle: "Select a report to view results",
-        placeholderDescription:
-          "Use the panel on the left to reopen a report or create a fresh query.",
-        viewLatest: "View latest report",
+        filterPlaceholder: "按診斷、生物標誌物或治療篩選",
+        clearFilter: "清除",
+        noMatches: "沒有符合篩選條件的搜尋。",
+        placeholderTitle: "選擇一份報告以查看結果",
+        placeholderDescription: "使用左側面板重新打開報告或創建新查詢。",
+        viewLatest: "查看最新報告",
       },
       errors: {
-        queryTooShort: "Tell us what to research (at least 8 characters).",
-        unknownAction: "Unknown action",
-        roundSummaryFallback: "Unable to generate summary for this round.",
+        queryTooShort: "告訴我們要研究什麼（至少 8 個字符）。",
+        unknownAction: "未知操作",
+        roundSummaryFallback: "無法生成此輪摘要。",
       },
       apiErrors: {
         reportIdRequired: "需要報告 ID",
@@ -3959,13 +3958,12 @@ export const zh_Hant: TranslationDictionaryOverride = {
         reportNotFound: "找不到報告",
       },
       credits: {
-        title: "Credits Required",
+        title: "需要點數",
         description:
-          "You don't have enough credits to run a deep search. Each analysis costs {credits} credits.",
-        available: "{count} credit{s} available",
-        freeTrial:
-          "{runs} free run{s_runs} left ({credits} free trial credit{s_credits})",
-        purchase: "Purchase Credits",
+          "您的點數不足以運行深度搜尋。每次分析消耗 {credits} 點數。",
+        available: "可用 {count} 點數",
+        freeTrial: "剩餘 {runs} 次免費試用 ({credits} 免費試用點數)",
+        purchase: "購買點數",
       },
       reportViewer: {
         disclaimer:

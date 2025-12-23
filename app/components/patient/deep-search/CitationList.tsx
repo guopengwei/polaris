@@ -1,5 +1,6 @@
 import { ExternalLinkIcon } from "lucide-react";
-import { useTranslations } from "~/lib/i18n/context";
+import { useI18n, useTranslations } from "~/lib/i18n/context";
+import { getIntlLocaleTag } from "~/lib/i18n/intl";
 import type { DeepSearchCitationDetails } from "~/lib/services/deep-search-worker.server";
 import { cn } from "~/lib/utils";
 
@@ -18,6 +19,8 @@ export function DeepSearchCitationList({
   className,
 }: CitationListProps) {
   const t = useTranslations().dashboard.deepSearch;
+  const { language } = useI18n();
+
   if (citations.length === 0) {
     return (
       <p className={cn("text-muted-foreground", "text-sm", className)}>
@@ -63,7 +66,7 @@ export function DeepSearchCitationList({
                 {citation.accessedAt &&
                   `${t.citations.accessedPrefix}${new Date(
                     citation.accessedAt,
-                  ).toLocaleDateString()}`}
+                  ).toLocaleDateString(getIntlLocaleTag(language))}`}
               </p>
             )}
           </div>

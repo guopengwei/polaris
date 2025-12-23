@@ -86,7 +86,8 @@ import type { Route } from "./+types/documents.$documentId";
 type DocumentDetail = Awaited<ReturnType<typeof getPatientDocumentDetail>>;
 type DocumentDetailData = Exclude<DocumentDetail, null>;
 
-import { useTranslations } from "~/lib/i18n/context";
+import { useI18n, useTranslations } from "~/lib/i18n/context";
+import { getDateFnsLocale } from "~/lib/i18n/date-fns";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries";
 import { getMetaDictionary } from "~/lib/i18n/meta";
 import { resolveRequestLanguage } from "~/lib/i18n/server";
@@ -308,6 +309,7 @@ export default function DocumentDetailRoute({
   loaderData: DocumentDetailData;
 }) {
   const translations = useTranslations();
+  const { language } = useI18n();
   const t = translations.dashboard.documents;
   const common = translations.common;
   const { document, jobs, insight, auditTrail, entities, annotations } =
@@ -506,7 +508,7 @@ export default function DocumentDetailRoute({
     : common.messages.unknown;
   const lastTouched = formatDistanceToNowStrict(
     parseISO(document.updatedAt ?? new Date().toISOString()),
-    { addSuffix: true },
+    { addSuffix: true, locale: getDateFnsLocale(language) },
   );
   const documentTitle =
     document.title || document.documentType || t.untitledDocument;
@@ -705,6 +707,7 @@ function DocumentPreviewPanel({
   downloadUrl: string;
 }) {
   const { detail: t } = useTranslations().dashboard.documents;
+  const { language } = useI18n();
   const [tabValue, setTabValue] = useState("quick-take");
   const [note, setNote] = useState("");
   const [excerptInput, setExcerptInput] = useState("");
@@ -777,6 +780,7 @@ function DocumentPreviewPanel({
     if (!reviewedAt) return t.status.notReviewed;
     const distance = formatDistanceToNowStrict(parseISO(reviewedAt), {
       addSuffix: true,
+      locale: getDateFnsLocale(language),
     });
     const reviewer =
       reviewedBy && reviewedBy !== currentUserId
@@ -785,7 +789,7 @@ function DocumentPreviewPanel({
     return t.status.reviewedTemplate
       .replace("{relative}", distance)
       .replace("{reviewer}", reviewer);
-  }, [t.status, reviewedAt, reviewedBy, currentUserId]);
+  }, [t.status, reviewedAt, reviewedBy, currentUserId, language]);
 
   return (
     <Card className="h-full overflow-hidden">
@@ -1069,6 +1073,7 @@ function DocumentSummaryPanel({
   isReprocessing: boolean;
 }) {
   const { detail: t } = useTranslations().dashboard.documents;
+  const { language } = useI18n();
   const archivedDisplay = document.archivedAt
     ? format(parseISO(document.archivedAt), "PPP p")
     : null;
@@ -1109,11 +1114,13 @@ function DocumentSummaryPanel({
   const extractionUpdated = insight?.updatedAt
     ? formatDistanceToNowStrict(parseISO(insight.updatedAt), {
         addSuffix: true,
+        locale: getDateFnsLocale(language),
       })
     : null;
   const reviewedDistance = insight?.reviewedAt
     ? formatDistanceToNowStrict(parseISO(insight.reviewedAt), {
         addSuffix: true,
+        locale: getDateFnsLocale(language),
       })
     : null;
   const [titleValue, setTitleValue] = useState(document.title ?? "");
@@ -1509,6 +1516,7 @@ function InsightCard({ insight }: { insight: DocumentDetailData["insight"] }) {
 
 function JobHistory({ jobs }: { jobs: DocumentDetailData["jobs"] }) {
   const { detail: t } = useTranslations().dashboard.documents;
+  const { language } = useI18n();
 
   const formatJobStatus = (
     status: string,
@@ -1571,6 +1579,7 @@ function JobHistory({ jobs }: { jobs: DocumentDetailData["jobs"] }) {
                     {job.completedAt
                       ? formatDistanceToNowStrict(parseISO(job.completedAt), {
                           addSuffix: true,
+                          locale: getDateFnsLocale(language),
                         })
                       : "—"}
                   </TableCell>

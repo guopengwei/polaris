@@ -4198,16 +4198,16 @@ export const id: TranslationDictionaryOverride = {
         buttonLoading: "Memulai pencarian mendalam...",
         helper:
           "Kami akan menjalankan 3 putaran pencarian mendalam berbasis AI dengan Google Search Grounding: Mulai luas → Dalami jalur potensial → Validasi dengan kasus dan uji klinis.",
-        suggestionsLabel: "Need inspiration?",
+        suggestionsLabel: "Butuh inspirasi?",
         suggestions: [
-          "What are the latest treatment options for my cancer type and stage?",
-          "Compare side effects and effectiveness of my current treatment alternatives.",
-          "What do my biomarker results mean for my treatment options?",
-          "Explore immunotherapy options available for my condition.",
+          "Apa pilihan pengobatan terbaru untuk jenis dan stadium kanker saya?",
+          "Bandingkan efek samping dan efektivitas alternatif pengobatan saya saat ini.",
+          "Apa arti hasil biomarker saya bagi pilihan pengobatan saya?",
+          "Jelajahi opsi imunoterapi yang tersedia untuk kondisi saya.",
         ],
-        placeholderTitle: "Kick off your first Deep Search",
+        placeholderTitle: "Mulai Pencarian Mendalam pertama Anda",
         placeholderDescription:
-          "Tell us what to research and we will run a 3-round AI + Google Search workflow for you.",
+          "Beri tahu kami apa yang ingin Anda teliti dan kami akan menjalankan alur kerja AI + Google Search 3 putaran untuk Anda.",
         badges: {
           geminiWithSearch: "AI + Google Search",
           rounds: "Putaran: 3",
@@ -4226,18 +4226,20 @@ export const id: TranslationDictionaryOverride = {
           "Pilih laporan untuk melihat hasil lengkap, detail setiap putaran, dan referensi.",
         empty:
           "Belum ada pencarian. Mulai pencarian mendalam pertama Anda di atas.",
-        filterPlaceholder: "Filter by diagnosis, biomarker, or treatment",
-        clearFilter: "Clear",
-        noMatches: "No searches match your filter.",
-        placeholderTitle: "Select a report to view results",
+        filterPlaceholder:
+          "Filter berdasarkan diagnosis, biomarker, atau pengobatan",
+        clearFilter: "Bersihkan",
+        noMatches: "Tidak ada pencarian yang cocok dengan filter Anda.",
+        placeholderTitle: "Pilih laporan untuk melihat hasil",
         placeholderDescription:
-          "Use the panel on the left to reopen a report or create a fresh query.",
-        viewLatest: "View latest report",
+          "Gunakan panel di sebelah kiri untuk membuka kembali laporan atau membuat kueri baru.",
+        viewLatest: "Lihat laporan terbaru",
       },
       errors: {
-        queryTooShort: "Tell us what to research (at least 8 characters).",
-        unknownAction: "Unknown action",
-        roundSummaryFallback: "Unable to generate summary for this round.",
+        queryTooShort:
+          "Beri tahu kami apa yang harus diteliti (minimal 8 karakter).",
+        unknownAction: "Tindakan tidak dikenal",
+        roundSummaryFallback: "Gagal membuat ringkasan untuk putaran ini.",
       },
       apiErrors: {
         reportIdRequired: "ID laporan wajib diisi",
@@ -4245,13 +4247,13 @@ export const id: TranslationDictionaryOverride = {
         reportNotFound: "Laporan tidak ditemukan",
       },
       credits: {
-        title: "Credits Required",
+        title: "Kredit Diperlukan",
         description:
-          "You don't have enough credits to run a deep search. Each analysis costs {credits} credits.",
-        available: "{count} credit{s} available",
+          "Anda tidak memiliki cukup kredit untuk menjalankan pencarian mendalam. Setiap analisis memerlukan {credits} kredit.",
+        available: "{count} kredit tersedia",
         freeTrial:
-          "{runs} free run{s_runs} left ({credits} free trial credit{s_credits})",
-        purchase: "Purchase Credits",
+          "Tersisa {runs} kali gratis ({credits} kredit uji coba gratis)",
+        purchase: "Beli Kredit",
       },
       reportViewer: {
         disclaimer:
