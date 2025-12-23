@@ -295,10 +295,10 @@ export const zh: TranslationDictionaryOverride = {
       },
     },
     caregivers: {
-      badge: "您的支持团队",
-      heading: "以清晰和信心支持您的挚爱。",
+      badge: "致支持团队",
+      heading: "以清晰的视角和充分的信心支持您的至亲。",
       description:
-        "无论您是家人、朋友还是专业照护者，Polaris 都为您提供所需的工具和信息，助您给予最好的支持。",
+        "无论您是家属、朋友还是专业的支持团队成员，Polaris 都能为您提供提供最佳支持所需的工具和信息。",
       cta: "加入支持团队",
       features: {
         monitor: {
@@ -332,7 +332,7 @@ export const zh: TranslationDictionaryOverride = {
           step: "2",
           title: "连接您的护理圈",
           description:
-            "患者可以邀请家人、朋友或照护者加入他们的圈子。支持团队成员只需接受邀请即可连接。",
+            "患者可以邀请家属、朋友或支持团队成员加入他们的圈子。支持团队成员只需接受邀请即可建立连接。",
         },
         manage: {
           step: "3",
@@ -791,9 +791,9 @@ export const zh: TranslationDictionaryOverride = {
         deleteFailed: "无法删除患者。",
       },
       detail: {
-        joinedTemplate: "加入于 {relative}",
-        lastUpdatedTemplate: "最后更新 {relative}",
-        supportTeamDescription: "管理照护者访问与邀请。",
+        joinedTemplate: "已加入 {relative}",
+        lastUpdatedTemplate: "最后更新于 {relative}",
+        supportTeamDescription: "管理支持团队访问权限和邀请。",
         supportTeamEmpty: "暂无支持成员。",
       },
       create: {
@@ -1130,9 +1130,9 @@ export const zh: TranslationDictionaryOverride = {
       signedInAsLabel: "当前账号",
       signedInAsFallback: "支持团队",
       primaryDiagnosisLabel: "主要诊断",
-      primaryDiagnosisFallback: "未记录",
-      contextPrompt: "需要更多背景？",
-      manageCaregivers: "管理照护者",
+      primaryDiagnosisFallback: "未捕获",
+      contextPrompt: "需要更多背景信息吗？",
+      manageSupportTeam: "管理支持团队",
       shortcuts: {
         title: "工作区快捷入口",
         description: "快速跳转到常用标签页与工具。",
@@ -1364,10 +1364,10 @@ export const zh: TranslationDictionaryOverride = {
         },
       },
       matches: {
-        title: "队列匹配",
+        title: "入组匹配",
         description:
-          "Polaris 会定期刷新匹配结果。可用此列表在发起导出前与照护者沟通。",
-        empty: "暂无匹配结果。",
+          "Polaris 自动化系统每晚刷新匹配项。在启动导出前，请使用此列表指导支持团队沟通。",
+        empty: "暂无入组匹配。",
         headers: {
           campaign: "活动",
           reason: "原因",
@@ -1576,16 +1576,16 @@ export const zh: TranslationDictionaryOverride = {
           errorFallback: "无法提交申请。",
           errors: {
             "patient-id-required": "需要患者 ID。",
-            "only-caregiver": "只有照护者可以申请管理权限。",
+            "only-caregiver": "只有支持团队成员可以申请管理权限。",
             "request-failed": "无法提交申请。",
             "unsupported-action": "不支持的操作。",
           },
         },
       },
       caregivers: {
-        title: "支持团队访问",
-        empty: "暂无支持团队成员与该患者关联。",
-        pendingName: "待处理成员",
+        title: "支持团队访问权限",
+        empty: "目前没有支持团队成员连接到此患者。",
+        pendingName: "待处理的支持成员",
         pendingEmail: "等待接受邀请",
         acceptedAtTemplate: "{relative} 已接受",
         invitedAtTemplate: "{relative} 已邀请",
@@ -2093,10 +2093,10 @@ export const zh: TranslationDictionaryOverride = {
       },
     },
     caregiver: {
-      title: "支持团队主页",
-      metaTitle: "支持团队主页",
+      title: "支持团队中心",
+      metaTitle: "支持团队中心",
       breadcrumb: "概览",
-      nameFallback: "照护者",
+      nameFallback: "支持团队成员",
       welcomeBack: "欢迎回来，{name}！",
       supportingPatient: "您正在支持 {count} 位患者。",
       supportingPatients: "您正在支持 {count} 位患者。",
@@ -2580,8 +2580,9 @@ export const zh: TranslationDictionaryOverride = {
       },
       manageRequests: {
         title: "管理访问请求",
-        description: "照护者可从支持工作区请求管理级权限。请在下方批准或拒绝。",
-        caregiverNameFallback: "照护者",
+        description:
+          "支持团队成员可以从支持工作区申请管理级权限。请在下方批准或拒绝这些请求。",
+        caregiverNameFallback: "支持团队成员",
         emailPending: "邮箱待定",
         requestedTemplate: "{time} 请求",
         pendingReview: "待审核",
@@ -3410,7 +3411,7 @@ export const zh: TranslationDictionaryOverride = {
             geneticCounseling: "建议进行遗传咨询：",
             geneticCounselingDesc:
               "根据分析结果，您可能会从遗传咨询与检测中获益。这有助于识别可能影响治疗决策与家属筛查建议的遗传性癌症综合征（如 Lynch 综合征或 BRCA 突变）。",
-            caregiver: "给支持团队/照护者：",
+            caregiver: "致您的支持团队：",
           },
         },
         toxicity: {
@@ -4731,9 +4732,9 @@ export const zh: TranslationDictionaryOverride = {
         moveUp: "上移",
         moveDown: "下移",
         toPreviousColumn: "移到上一列",
-        toNextColumn: "移到下一列",
-        dragHandleDescription: "拖拽手柄",
-        caregiver: "照护者",
+        toNextColumn: "移至下一列",
+        dragHandleDescription: "拖动手柄",
+        caregiver: "支持团队成员",
         unassigned: "未分配",
         noDueDate: "无截止日期",
         due: "截止 {date}",
@@ -4795,7 +4796,8 @@ export const zh: TranslationDictionaryOverride = {
           titleLabel: "标题",
           descriptionLabel: "描述",
           noDetails: "暂无更多详情。",
-          notice: "您可以查看该任务，但只有具备管理权限的照护者才能编辑。",
+          notice:
+            "您可以查看此任务，但只有具有管理权限的支持团队成员可以编辑它。",
         },
         errors: {
           "patient-id-required": "需要患者 ID。",

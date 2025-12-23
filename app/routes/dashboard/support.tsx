@@ -11,7 +11,7 @@ import {
   useRevalidator,
 } from "react-router";
 import { WorkspaceActionCard } from "~/components/patient/workspace/workspace-action-card";
-import { PatientCard } from "~/components/support/patient-card";
+import { PatientQueueCard } from "~/components/support/patient-queue-card";
 import { Button } from "~/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "~/components/ui/card";
 import { Input } from "~/components/ui/input";
@@ -429,7 +429,7 @@ export default function SupportQueueRoute() {
         <>
           <div className="grid gap-4 md:grid-cols-2">
             {sortedQueue.map((patient) => (
-              <PatientCard
+              <PatientQueueCard
                 key={patient.patientId}
                 item={patient}
                 onSelect={handleSelect}

@@ -3,7 +3,7 @@ import { Breadcrumbs } from "~/components/admin/layout/breadcrumbs";
 import { Separator } from "~/components/ui/separator";
 import { SidebarTrigger } from "~/components/ui/sidebar";
 
-export const CaregiverHeader = memo(function CaregiverHeader() {
+export const SupportTeamHeader = memo(function SupportTeamHeader() {
   return (
     <header className="border-border/60 border-b bg-background/60 px-4 py-3 backdrop-blur supports-[backdrop-filter]:bg-background/75 sm:px-6">
       <div className="flex flex-wrap items-center justify-between gap-3">

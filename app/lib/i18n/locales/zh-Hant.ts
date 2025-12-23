@@ -295,10 +295,10 @@ export const zh_Hant: TranslationDictionaryOverride = {
       },
     },
     caregivers: {
-      badge: "支援團隊專區",
-      heading: "為您所愛之人提供清晰堅定的支援",
+      badge: "致支援團隊",
+      heading: "以清晰的視角和充分的信心支持您的至親。",
       description:
-        "無論您是家屬、朋友還是專業護理人員，Polaris 都能為您提供所需的工具和見解，助您提供最優質的支援。",
+        "無論您是家屬、朋友還是專業的支援團隊成員，Polaris 都能為您提供提供最佳支持所需的工具和資訊。",
       cta: "加入支援團隊",
       features: {
         monitor: {
@@ -330,9 +330,9 @@ export const zh_Hant: TranslationDictionaryOverride = {
         },
         connect: {
           step: "2",
-          title: "連結您的關愛圈",
+          title: "連接您的護理圈",
           description:
-            "患者可以邀請家人、朋友或護理人員加入他們的圈子。支援團隊成員只需接受邀請即可建立連結。",
+            "患者可以邀請家屬、朋友或支援團隊成員加入他們的圈子。支援團隊成員只需接受邀請即可建立連接。",
         },
         manage: {
           step: "3",
@@ -792,10 +792,10 @@ export const zh_Hant: TranslationDictionaryOverride = {
         deleteFailed: "無法刪除患者。",
       },
       detail: {
-        joinedTemplate: "加入於 {relative}",
-        lastUpdatedTemplate: "最後更新 {relative}",
-        supportTeamDescription: "管理照護者存取與邀請。",
-        supportTeamEmpty: "尚無支持成員。",
+        joinedTemplate: "已加入 {relative}",
+        lastUpdatedTemplate: "最後更新於 {relative}",
+        supportTeamDescription: "管理支援團隊訪問權限和邀請。",
+        supportTeamEmpty: "暫無支援成員。",
       },
       create: {
         title: "新患者",
@@ -1133,7 +1133,7 @@ export const zh_Hant: TranslationDictionaryOverride = {
       primaryDiagnosisLabel: "主要診斷",
       primaryDiagnosisFallback: "尚未記錄",
       contextPrompt: "需要更多背景嗎？",
-      manageCaregivers: "管理照護者",
+      manageSupportTeam: "管理支援團隊",
       shortcuts: {
         title: "工作空間快捷鍵",
         description: "快速前往常用的分頁與工具。",
@@ -1488,16 +1488,16 @@ export const zh_Hant: TranslationDictionaryOverride = {
           errorFallback: "無法送出申請。",
           errors: {
             "patient-id-required": "需要患者 ID。",
-            "only-caregiver": "只有照護者可以申請可管理權限。",
+            "only-caregiver": "只有支援團隊成員可以申請可管理權限。",
             "request-failed": "無法送出申請。",
             "unsupported-action": "不支援的操作。",
           },
         },
       },
       caregivers: {
-        title: "支援團隊權限",
-        empty: "目前沒有支援團隊成員連結到此患者。",
-        pendingName: "待處理照護者",
+        title: "支援團隊訪問權限",
+        empty: "目前沒有支援團隊成員連接到此患者。",
+        pendingName: "待處理的支援成員",
         pendingEmail: "等待接受邀請",
         acceptedAtTemplate: "{relative} 已接受",
         invitedAtTemplate: "{relative} 已邀請",
@@ -1871,10 +1871,10 @@ export const zh_Hant: TranslationDictionaryOverride = {
       },
     },
     caregiver: {
-      title: "支援團隊主頁",
-      metaTitle: "支援團隊主頁",
+      title: "支援團隊中心",
+      metaTitle: "支援團隊中心",
       breadcrumb: "概覽",
-      nameFallback: "照護者",
+      nameFallback: "支援團隊成員",
       welcomeBack: "歡迎回來，{name}！",
       supportingPatient: "您正在支援 {count} 位患者。",
       supportingPatients: "您正在支援 {count} 位患者。",
@@ -2496,9 +2496,10 @@ export const zh_Hant: TranslationDictionaryOverride = {
         emptyMessage: "您的支援團隊尚未存取過您的工作區。",
       },
       manageRequests: {
-        title: "管理存取請求",
-        description: "照護者可從支援工作區請求管理級權限。請在下方核准或拒絕。",
-        caregiverNameFallback: "照護者",
+        title: "管理訪問請求",
+        description:
+          "支援團隊成員可以從支援工作區申請管理級權限。請在下方批准或拒絕這些請求。",
+        caregiverNameFallback: "支援團隊成員",
         emailPending: "電子郵件待定",
         requestedTemplate: "於 {time} 申請",
         pendingReview: "待審核",
@@ -3172,7 +3173,7 @@ export const zh_Hant: TranslationDictionaryOverride = {
             geneticCounseling: "建議遺傳諮詢：",
             geneticCounselingDesc:
               "根據分析結果，您可能會從遺傳諮詢與檢測中受益。這有助於識別可能影響治療決策與家屬篩檢建議的遺傳性癌症症候群（如 Lynch 症候群或 BRCA 變異）。",
-            caregiver: "給支持團隊／照護者：",
+            caregiver: "給支持團隊：",
           },
         },
         toxicity: {
@@ -4096,7 +4097,7 @@ export const zh_Hant: TranslationDictionaryOverride = {
       cohortMatches: {
         title: "群組配對",
         description:
-          "自動化系統每晚會比對群組篩選條件與您的最新記錄。請在授權同意前查看下方的配對結果。",
+          "Polaris 自動化系統每晚刷新匹配項。在啟動匯出前，請使用此列表指導支援團隊溝通。",
         empty: "暫無群組配對。請上傳新記錄或在下次更新後回來查看。",
         table: {
           campaign: "專案",
@@ -4641,11 +4642,11 @@ export const zh_Hant: TranslationDictionaryOverride = {
         moveUp: "上移",
         moveDown: "下移",
         toPreviousColumn: "到前一欄",
-        toNextColumn: "到下一欄",
-        dragHandleDescription: "拖曳把手",
-        caregiver: "照護者",
-        unassigned: "未指派",
-        noDueDate: "無到期日",
+        toNextColumn: "移至下一列",
+        dragHandleDescription: "拖動手柄",
+        caregiver: "支援團隊成員",
+        unassigned: "未分配",
+        noDueDate: "無截止日期",
         due: "到期 {date}",
         empty: {
           manage: "尚無任務。新增一個以讓工作更清晰。",
@@ -4705,7 +4706,8 @@ export const zh_Hant: TranslationDictionaryOverride = {
           titleLabel: "標題",
           descriptionLabel: "描述",
           noDetails: "尚無更多細節。",
-          notice: "你可以查看此任務，但只有具備管理權限的照護者可以編輯。",
+          notice:
+            "您可以查看此任務，但只有具有管理權限的支援團隊成員可以編輯它。",
         },
         errors: {
           "patient-id-required": "需要患者 ID。",

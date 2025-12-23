@@ -126,9 +126,9 @@ describe("assistant role awareness", () => {
     it("returns caregiver template", () => {
       const template = getPromptTemplate(DEFAULT_CAREGIVER_ROLE);
 
-      expect(template.systemPrompt).toContain("caregiver");
+      expect(template.systemPrompt).toContain("support team");
       expect(template.systemPrompt).toContain("monitoring");
-      expect(template.welcomeMessage).toContain("caregiver role");
+      expect(template.welcomeMessage).toContain("support team role");
     });
 
     it("returns admin template", () => {
@@ -148,7 +148,7 @@ describe("assistant role awareness", () => {
 
       expect(message).toContain("Hi there");
       expect(message).toContain("Jan 15, 2025");
-      expect(message).not.toContain("caregiver");
+      expect(message).not.toContain("support team");
     });
 
     it("generates caregiver welcome message with patient name", () => {
@@ -160,7 +160,7 @@ describe("assistant role awareness", () => {
       );
 
       expect(message).toContain("Hello");
-      expect(message).toContain("caregiver role");
+      expect(message).toContain("support team role");
       expect(message).toContain("John Doe");
       expect(message).toContain("Jan 15, 2025");
     });
@@ -181,7 +181,7 @@ describe("assistant role awareness", () => {
         "Spouse",
       );
 
-      expect(prompt).toContain("caregiver");
+      expect(prompt).toContain("support team");
       expect(prompt).toContain("John Doe");
       expect(prompt).toContain("Spouse");
       expect(prompt).toContain("granted access");
@@ -299,7 +299,7 @@ describe("assistant role awareness", () => {
       });
 
       expect(welcomeMessage?.content).toContain("John Doe");
-      expect(welcomeMessage?.content).toContain("caregiver");
+      expect(welcomeMessage?.content).toContain("support team");
 
       const metadata = welcomeMessage?.metadata
         ? JSON.parse(welcomeMessage.metadata)

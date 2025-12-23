@@ -252,10 +252,11 @@ export const vi: TranslationDictionaryOverride = {
       },
     },
     caregivers: {
-      badge: "Dành cho Nhóm hỗ trợ",
-      heading: "Trao gửi yêu thương với sự an tâm và thấu hiểu.",
+      badge: "Dành cho Nhóm hỗ trợ của bạn",
+      heading:
+        "Hỗ trợ những người thân yêu của bạn một cách rõ ràng và tự tin.",
       description:
-        "Dù bạn là người thân, bạn bè hay người chăm sóc chuyên nghiệp, Polaris cung cấp các công cụ và thông tin sâu sắc giúp bạn mang lại sự hỗ trợ tốt nhất cho người mình thương yêu.",
+        "Dù bạn là gia đình, bạn bè hay thành viên nhóm hỗ trợ chuyên nghiệp, Polaris đều cung cấp cho bạn các công cụ và thông tin cần thiết để đưa ra sự hỗ trợ tốt nhất có thể.",
       cta: "Tham gia Nhóm hỗ trợ",
       features: {
         monitor: {
@@ -288,9 +289,9 @@ export const vi: TranslationDictionaryOverride = {
         },
         connect: {
           step: "2",
-          title: "Kết nối mạng lưới yêu thương",
+          title: "Kết nối vòng tròn chăm sóc của bạn",
           description:
-            "Bệnh nhân mời gia đình, bạn bè tham gia. Thành viên nhóm hỗ trợ chỉ cần chấp nhận lời mời để bắt đầu kết nối.",
+            "Bệnh nhân có thể mời gia đình, bạn bè hoặc thành viên nhóm hỗ trợ tham gia vòng tròn của họ. Thành viên nhóm hỗ trợ chỉ cần chấp nhận lời mời để kết nối.",
         },
         manage: {
           step: "3",
@@ -797,11 +798,11 @@ export const vi: TranslationDictionaryOverride = {
         deleteFailed: "Không thể xóa bệnh nhân.",
       },
       detail: {
-        joinedTemplate: "Tham gia {relative}",
+        joinedTemplate: "Đã tham gia {relative}",
         lastUpdatedTemplate: "Cập nhật lần cuối {relative}",
         supportTeamDescription:
-          "Quản lý quyền truy cập và lời mời của người chăm sóc.",
-        supportTeamEmpty: "Chưa có thành viên hỗ trợ.",
+          "Quản lý quyền truy cập và lời mời của nhóm hỗ trợ.",
+        supportTeamEmpty: "Chưa có thành viên hỗ trợ nào.",
       },
       support: {
         table: {
@@ -1120,9 +1121,9 @@ export const vi: TranslationDictionaryOverride = {
       signedInAsLabel: "Đang đăng nhập với",
       signedInAsFallback: "Đội hỗ trợ",
       primaryDiagnosisLabel: "Chẩn đoán chính",
-      primaryDiagnosisFallback: "Chưa ghi nhận",
+      primaryDiagnosisFallback: "Không được ghi lại",
       contextPrompt: "Cần thêm ngữ cảnh?",
-      manageCaregivers: "Quản lý người hỗ trợ",
+      manageSupportTeam: "Quản lý nhóm hỗ trợ",
       shortcuts: {
         title: "Phím tắt không gian làm việc",
         description: "Đi nhanh tới các tab và công cụ thường dùng.",
@@ -1504,17 +1505,17 @@ export const vi: TranslationDictionaryOverride = {
           errors: {
             "patient-id-required": "Cần có ID bệnh nhân.",
             "only-caregiver":
-              "Chỉ người hỗ trợ mới có thể yêu cầu quyền quản lý.",
+              "Chỉ thành viên nhóm hỗ trợ mới có thể yêu cầu quyền quản lý.",
             "request-failed": "Không thể gửi yêu cầu.",
             "unsupported-action": "Hành động không được hỗ trợ.",
           },
         },
       },
       caregivers: {
-        title: "Quyền truy cập đội hỗ trợ",
+        title: "Quyền truy cập của Nhóm hỗ trợ",
         empty:
-          "Chưa có thành viên đội hỗ trợ nào được kết nối với bệnh nhân này.",
-        pendingName: "Người hỗ trợ đang chờ",
+          "Hiện tại không có thành viên nhóm hỗ trợ nào được kết nối với bệnh nhân này.",
+        pendingName: "Thành viên hỗ trợ đang chờ xử lý",
         pendingEmail: "Đang chờ chấp nhận lời mời",
         acceptedAtTemplate: "Đã chấp nhận {relative}",
         invitedAtTemplate: "Đã mời {relative}",
@@ -1895,10 +1896,10 @@ export const vi: TranslationDictionaryOverride = {
       },
     },
     caregiver: {
-      title: "Trang chủ của nhóm hỗ trợ",
-      metaTitle: "Trang chủ của nhóm hỗ trợ",
+      title: "Trang chủ Nhóm hỗ trợ",
+      metaTitle: "Trang chủ Nhóm hỗ trợ",
+      nameFallback: "Thành viên Nhóm hỗ trợ",
       breadcrumb: "Tổng quan",
-      nameFallback: "Người hỗ trợ",
       welcomeBack: "Chào mừng bạn quay lại, {name}!",
       supportingPatient: "Bạn đang đồng hành cùng {count} bệnh nhân.",
       supportingPatients: "Bạn đang đồng hành cùng {count} bệnh nhân.",
@@ -2561,10 +2562,10 @@ export const vi: TranslationDictionaryOverride = {
           "Nhóm hỗ trợ của bạn chưa truy cập không gian làm việc của bạn.",
       },
       manageRequests: {
-        title: "Yêu cầu quyền quản lý",
+        title: "Quản lý yêu cầu truy cập",
         description:
-          "Người hỗ trợ có thể yêu cầu quyền quản lý từ Không gian hỗ trợ. Phê duyệt hoặc từ chối các yêu cầu bên dưới.",
-        caregiverNameFallback: "Người hỗ trợ",
+          "Thành viên nhóm hỗ trợ có thể yêu cầu quyền ở cấp độ quản lý từ không gian làm việc Hỗ trợ. Phê duyệt hoặc từ chối các yêu cầu đó bên dưới.",
+        caregiverNameFallback: "Thành viên Nhóm hỗ trợ",
         emailPending: "Email đang chờ",
         requestedTemplate: "Đã yêu cầu {time}",
         pendingReview: "Đang chờ xét duyệt",
@@ -3268,7 +3269,7 @@ export const vi: TranslationDictionaryOverride = {
             geneticCounseling: "Khuyến nghị tư vấn di truyền:",
             geneticCounselingDesc:
               "Dựa trên phân tích, bạn có thể hưởng lợi từ tư vấn và xét nghiệm di truyền. Điều này giúp xác định các hội chứng ung thư di truyền (như Lynch hoặc đột biến BRCA) có thể ảnh hưởng đến quyết định điều trị và khuyến nghị tầm soát cho người thân.",
-            caregiver: "Dành cho đội hỗ trợ / người chăm sóc:",
+            caregiver: "Dành cho Nhóm hỗ trợ của bạn:",
           },
         },
         toxicity: {
@@ -4674,7 +4675,7 @@ export const vi: TranslationDictionaryOverride = {
         toPreviousColumn: "Sang cột trước",
         toNextColumn: "Sang cột sau",
         dragHandleDescription: "Tay cầm kéo",
-        caregiver: "Người hỗ trợ",
+        caregiver: "Thành viên Nhóm hỗ trợ",
         unassigned: "Chưa phân công",
         noDueDate: "Không có hạn",
         due: "Hạn {date}",
@@ -4738,7 +4739,7 @@ export const vi: TranslationDictionaryOverride = {
           descriptionLabel: "Mô tả",
           noDetails: "Chưa có thêm chi tiết.",
           notice:
-            "Bạn có thể xem công việc này nhưng chỉ người hỗ trợ có quyền quản lý mới có thể chỉnh sửa.",
+            "Bạn có thể xem công việc này nhưng chỉ thành viên nhóm hỗ trợ có quyền quản lý mới có thể chỉnh sửa nó.",
         },
         errors: {
           "patient-id-required": "Cần có ID bệnh nhân.",

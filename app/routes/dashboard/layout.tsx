@@ -9,8 +9,8 @@ import type { CSSProperties } from "react";
 import { useMemo } from "react";
 import { data, href, Outlet } from "react-router";
 
-import { CaregiverHeader } from "~/components/caregiver/layout/header";
-import { CaregiverSidebar } from "~/components/caregiver/layout/sidebar";
+import { SupportTeamHeader } from "~/components/caregiver/layout/header";
+import { SupportTeamSidebar } from "~/components/caregiver/layout/sidebar";
 import { PatientHeader } from "~/components/patient/layout/header";
 import { PatientSidebar } from "~/components/patient/layout/sidebar";
 import { BottomNavigation } from "~/components/ui/bottom-navigation";
@@ -41,7 +41,7 @@ export const handle = {
 export async function loader({ request }: Route.LoaderArgs) {
   const { user } = await requireUser(request.headers);
 
-  // If user is a caregiver, load caregiver-specific data
+  // If user is a support team member, load support-team-specific data
   if (isCaregiverRole(user.role)) {
     const patientCount = await db.query.patientCaregivers.findMany({
       where: eq(patientCaregivers.caregiverId, user.id),
@@ -153,7 +153,7 @@ export default function DashboardLayout({ loaderData }: Route.ComponentProps) {
     [t],
   );
 
-  // Caregiver layout
+  // Support team layout
   if ("userRole" in loaderData && loaderData.userRole === "caregiver") {
     return (
       <SidebarProvider
@@ -165,13 +165,13 @@ export default function DashboardLayout({ loaderData }: Route.ComponentProps) {
           } as CSSProperties
         }
       >
-        <CaregiverSidebar
+        <SupportTeamSidebar
           patientCount={
             "patientCount" in loaderData ? loaderData.patientCount : 0
           }
         />
         <SidebarInset>
-          <CaregiverHeader />
+          <SupportTeamHeader />
           <div className="flex flex-1 flex-col bg-muted/10">
             <div className="flex w-full flex-1 flex-col gap-8 py-8">
               <Outlet />

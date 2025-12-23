@@ -37,7 +37,7 @@ import { requireUser } from "~/middlewares/auth-guard";
 
 type LoaderData = {
   patients: CaregiverRelationshipWithUsers[];
-  caregiver: {
+  supportTeam: {
     name: string | null;
   };
 };
@@ -58,7 +58,7 @@ export const handle = {
 export async function loader({ request }: LoaderFunctionArgs) {
   const { user } = await requireUser(request.headers);
 
-  // Only caregivers can access this route
+  // Only support team members can access this route
   if (!isCaregiverRole(user.role)) {
     const { language } = await resolveRequestLanguage(request);
     throw new Response(getMergedDictionary(language).notFound.title, {
@@ -70,7 +70,7 @@ export async function loader({ request }: LoaderFunctionArgs) {
 
   return data<LoaderData>({
     patients,
-    caregiver: {
+    supportTeam: {
       name: user.name ?? null,
     },
   });
@@ -81,7 +81,7 @@ export default function PatientsRoute({
 }: {
   loaderData: LoaderData;
 }) {
-  const { patients, caregiver } = loaderData;
+  const { patients, supportTeam } = loaderData;
   const t = usePatientTranslations();
 
   const acceptedPatients = patients.filter((p) => p.status === "accepted");
@@ -96,7 +96,10 @@ export default function PatientsRoute({
             {t.pageTitle}
           </CardTitle>
           <p className="text-muted-foreground text-sm leading-relaxed">
-            {t.pageDescriptionTemplate.replace("{name}", caregiver.name ?? "")}
+            {t.pageDescriptionTemplate.replace(
+              "{name}",
+              supportTeam.name ?? "",
+            )}
           </p>
         </CardHeader>
       </Card>

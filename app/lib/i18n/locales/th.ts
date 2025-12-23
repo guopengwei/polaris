@@ -247,11 +247,11 @@ export const th: TranslationDictionaryOverride = {
       },
     },
     caregivers: {
-      badge: "สำหรับทีมผู้ดูแล",
-      heading: "ดูแลคนที่คุณรักได้อย่างชัดเจนและมั่นใจ",
+      badge: "สำหรับทีมสนับสนุนของคุณ",
+      heading: "ดูแลคนที่คุณรักด้วยความชัดเจนและมั่นใจ",
       description:
-        "ไม่ว่าคุณจะเป็นคนในครอบครัว เพื่อน หรือผู้ดูแลมืออาชีพ Polaris มีเครื่องมือและข้อมูลที่จะช่วยให้คุณดูแลและสนับสนุนพวกเขาได้อย่างเต็มที่",
-      cta: "เข้าร่วมเป็นทีมสนับสนุน",
+        "ไม่ว่าคุณจะเป็นครอบครัว เพื่อน หรือสมาชิกทีมสนับสนุนมืออาชีพ Polaris มอบเครื่องมือและข้อมูลที่คุณต้องการเพื่อมอบการสนับสนุนที่ดีที่สุด",
+      cta: "เข้าร่วมทีมสนับสนุน",
       features: {
         monitor: {
           title: "เห็นภาพเส้นทางการรักษาอย่างชัดเจน",
@@ -283,9 +283,9 @@ export const th: TranslationDictionaryOverride = {
         },
         connect: {
           step: "2",
-          title: "เชื่อมต่อทีมดูแลของคุณ",
+          title: "เชื่อมต่อเครือข่ายการดูแลของคุณ",
           description:
-            "ผู้ป่วยสามารถเชิญครอบครัว เพื่อน หรือผู้ดูแลมาร่วมทีม สมาชิกทีมสนับสนุนเพียงกดรับคำเชิญก็เชื่อมต่อถึงกันได้ทันที",
+            "ผู้ป่วยสามารถเชิญครอบครัว เพื่อน หรือสมาชิกทีมสนับสนุนให้เข้าร่วมเครือข่าย สมาชิกทีมสนับสนุนเพียงแค่ตอบรับคำเชิญเพื่อเชื่อมต่อ",
         },
         manage: {
           step: "3",
@@ -748,7 +748,7 @@ export const th: TranslationDictionaryOverride = {
       detail: {
         joinedTemplate: "เข้าร่วม {relative}",
         lastUpdatedTemplate: "อัปเดตล่าสุด {relative}",
-        supportTeamDescription: "จัดการการเข้าถึงของผู้ดูแลและคำเชิญ",
+        supportTeamDescription: "จัดการการเข้าถึงและคำเชิญของทีมสนับสนุน",
         supportTeamEmpty: "ยังไม่มีสมาชิกทีมสนับสนุน",
       },
       create: {
@@ -1086,9 +1086,9 @@ export const th: TranslationDictionaryOverride = {
       signedInAsLabel: "เข้าสู่ระบบในนาม",
       signedInAsFallback: "ทีมสนับสนุน",
       primaryDiagnosisLabel: "การวินิจฉัยหลัก",
-      primaryDiagnosisFallback: "ยังไม่บันทึก",
-      contextPrompt: "ต้องการบริบทเพิ่มเติมไหม?",
-      manageCaregivers: "จัดการผู้ดูแล",
+      primaryDiagnosisFallback: "ไม่ได้บันทึก",
+      contextPrompt: "ต้องการข้อมูลเพิ่มเติมหรือไม่?",
+      manageSupportTeam: "จัดการทีมสนับสนุน",
       shortcuts: {
         title: "คีย์ลัดพื้นที่ทำงาน",
         description: "ไปยังแท็บและเครื่องมือที่ใช้บ่อยได้อย่างรวดเร็ว",
@@ -1450,7 +1450,7 @@ export const th: TranslationDictionaryOverride = {
           errorFallback: "ส่งคำขอไม่สำเร็จ",
           errors: {
             "patient-id-required": "ต้องระบุรหัสผู้ป่วย",
-            "only-caregiver": "เฉพาะผู้ดูแลเท่านั้นที่ขอสิทธิ์จัดการได้",
+            "only-caregiver": "เฉพาะสมาชิกทีมสนับสนุนเท่านั้นที่ขอสิทธิ์จัดการได้",
             "request-failed": "ส่งคำขอไม่สำเร็จ",
             "unsupported-action": "ไม่รองรับการดำเนินการนี้",
           },
@@ -1458,9 +1458,9 @@ export const th: TranslationDictionaryOverride = {
       },
       caregivers: {
         title: "การเข้าถึงของทีมสนับสนุน",
-        empty: "ยังไม่มีสมาชิกทีมสนับสนุนที่เชื่อมต่อกับผู้ป่วยรายนี้",
-        pendingName: "ผู้ดูแลที่รอดำเนินการ",
-        pendingEmail: "รอการยอมรับคำเชิญ",
+        empty: "ขณะนี้ยังไม่มีสมาชิกทีมสนับสนุนที่เชื่อมต่อกับผู้ป่วยรายนี้",
+        pendingName: "สมาชิกทีมสนับสนุนที่รอการตอบรับ",
+        pendingEmail: "กำลังรอการตอบรับคำเชิญ",
         acceptedAtTemplate: "ยอมรับเมื่อ {relative}",
         invitedAtTemplate: "เชิญเมื่อ {relative}",
       },
@@ -1840,8 +1840,8 @@ export const th: TranslationDictionaryOverride = {
     caregiver: {
       title: "หน้าแรกทีมสนับสนุน",
       metaTitle: "หน้าแรกทีมสนับสนุน",
+      nameFallback: "สมาชิกทีมสนับสนุน",
       breadcrumb: "ภาพรวม",
-      nameFallback: "ผู้ดูแล",
       welcomeBack: "ยินดีต้อนรับกลับ, {name}!",
       supportingPatient: "คุณกำลังสนับสนุนผู้ป่วย {count} คน",
       supportingPatients: "คุณกำลังสนับสนุนผู้ป่วย {count} คน",
@@ -2471,11 +2471,11 @@ export const th: TranslationDictionaryOverride = {
         emptyMessage: "ทีมสนับสนุนของคุณยังไม่ได้เข้าถึงพื้นที่ทำงานของคุณ",
       },
       manageRequests: {
-        title: "คำขอสิทธิ์จัดการการเข้าถึง",
+        title: "จัดการคำขอสิทธิ์การเข้าถึง",
         description:
-          "ผู้ดูแลสามารถขอสิทธิ์ระดับจัดการจากพื้นที่ทำงานทีมสนับสนุนได้ อนุมัติหรือปฏิเสธคำขอด้านล่าง",
-        caregiverNameFallback: "ผู้ดูแล",
-        emailPending: "อีเมลรอดำเนินการ",
+          "สมาชิกทีมสนับสนุนสามารถขอสิทธิ์ระดับจัดการได้จากพื้นที่ทำงานทีมสนับสนุน อนุมัติหรือปฏิเสธคำขอด้านล่าง",
+        caregiverNameFallback: "สมาชิกทีมสนับสนุน",
+        emailPending: "รอระบุอีเมล",
         pendingReview: "รอการตรวจสอบ",
         requestedTemplate: "ขอเมื่อ {time}",
         actions: {
@@ -3127,7 +3127,7 @@ export const th: TranslationDictionaryOverride = {
             geneticCounseling: "แนะนำให้ปรึกษาพันธุศาสตร์:",
             geneticCounselingDesc:
               "จากผลการวิเคราะห์ คุณอาจได้รับประโยชน์จากการปรึกษาและการตรวจทางพันธุกรรม ซึ่งช่วยระบุภาวะมะเร็งที่ถ่ายทอดทางพันธุกรรม (เช่น Lynch syndrome หรือการกลายพันธุ์ BRCA) ที่อาจส่งผลต่อการตัดสินใจรักษาและคำแนะนำการคัดกรองสำหรับสมาชิกในครอบครัว",
-            caregiver: "สำหรับทีมสนับสนุน/ผู้ดูแลของคุณ:",
+            caregiver: "สำหรับทีมสนับสนุนของคุณ:",
           },
         },
         toxicity: {
@@ -4042,7 +4042,7 @@ export const th: TranslationDictionaryOverride = {
       cohortMatches: {
         title: "กลุ่มการวิจัยที่อาจเหมาะสม",
         description:
-          "ระบบจะเปรียบเทียบข้อมูลของคุณกับเงื่อนไขของแต่ละกลุ่มการวิจัยทุกคืน กรุณาตรวจสอบรายการด้านล่างก่อนให้ความยินยอม",
+          "ระบบ Polaris จะอัปเดตการจับคู่ทุกคืน ใช้รายการนี้เพื่อแนะนำการสนทนากับทีมสนับสนุนก่อนเริ่มการส่งออกข้อมูล",
         empty:
           "ยังไม่มีกลุ่มการวิจัยที่ตรงเงื่อนไข อัปโหลดข้อมูลเพิ่มเติมหรือกลับมาตรวจสอบใหม่ภายหลัง",
         table: {
@@ -4499,10 +4499,10 @@ export const th: TranslationDictionaryOverride = {
         moveUp: "เลื่อนขึ้น",
         moveDown: "เลื่อนลง",
         toPreviousColumn: "ไปคอลัมน์ก่อนหน้า",
-        toNextColumn: "ไปคอลัมน์ถัดไป",
-        dragHandleDescription: "ที่จับลาก",
-        caregiver: "ผู้ดูแล",
-        unassigned: "ยังไม่มอบหมาย",
+        toNextColumn: "ไปยังคอลัมน์ถัดไป",
+        dragHandleDescription: "ปุ่มสำหรับลาก",
+        caregiver: "สมาชิกทีมสนับสนุน",
+        unassigned: "ยังไม่ได้มอบหมาย",
         noDueDate: "ไม่มีกำหนดส่ง",
         due: "ครบกำหนด {date}",
         empty: {
@@ -4560,10 +4560,11 @@ export const th: TranslationDictionaryOverride = {
         assignSelf: "มอบหมายให้ฉัน",
         clearAssignee: "ล้างผู้รับผิดชอบ",
         readOnly: {
-          titleLabel: "ชื่อ",
+          titleLabel: "ชื่อเรื่อง",
           descriptionLabel: "คำอธิบาย",
           noDetails: "ยังไม่มีรายละเอียดเพิ่มเติม",
-          notice: "คุณสามารถดูงานนี้ได้ แต่เฉพาะผู้ดูแลที่มีสิทธิ์จัดการเท่านั้นที่แก้ไขได้",
+          notice:
+            "คุณสามารถดูงานนี้ได้ แต่เฉพาะสมาชิกทีมสนับสนุนที่มีสิทธิ์ระดับจัดการเท่านั้นที่สามารถแก้ไขได้",
         },
         errors: {
           "patient-id-required": "ต้องระบุรหัสผู้ป่วย",

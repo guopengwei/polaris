@@ -306,9 +306,9 @@ export const fr: TranslationDictionaryOverride = {
     },
     caregivers: {
       badge: "Pour votre équipe de soutien",
-      heading: "Soutenez vos proches avec clarté et assurance.",
+      heading: "Soutenez vos proches avec clarté et confiance.",
       description:
-        "Famille, ami ou aidant professionnel : Polaris vous donne les outils et les informations nécessaires pour offrir le meilleur accompagnement possible.",
+        "Que vous soyez un membre de la famille, un ami ou un membre professionnel de l'équipe de soutien, Polaris vous offre les outils et les informations dont vous avez besoin pour offrir le meilleur soutien possible.",
       cta: "Rejoindre une équipe de soutien",
       features: {
         monitor: {
@@ -343,7 +343,7 @@ export const fr: TranslationDictionaryOverride = {
           step: "2",
           title: "Connectez votre cercle de soins",
           description:
-            "Les patients invitent famille, amis ou soignants. Les membres de l’équipe de soutien n’ont qu’à accepter l’invitation pour se connecter.",
+            "Les patients peuvent inviter leur famille, leurs amis ou des membres de l'équipe de soutien à rejoindre leur cercle. Les membres de l'équipe de soutien acceptent simplement l'invitation pour se connecter.",
         },
         manage: {
           step: "3",
@@ -1183,7 +1183,7 @@ export const fr: TranslationDictionaryOverride = {
       primaryDiagnosisLabel: "Diagnostic principal",
       primaryDiagnosisFallback: "Non renseigné",
       contextPrompt: "Besoin de plus de contexte ?",
-      manageCaregivers: "Gérer les aidants",
+      manageSupportTeam: "Gérer l'équipe de soutien",
       shortcuts: {
         title: "Raccourcis de l’espace",
         description: "Accéder rapidement aux onglets et outils fréquents.",
@@ -1434,9 +1434,9 @@ export const fr: TranslationDictionaryOverride = {
         },
       },
       matches: {
-        title: "Correspondances de cohorte",
+        title: "Correspondances de cohortes",
         description:
-          "L’automatisation Polaris actualise les correspondances chaque nuit. Utilisez cette liste pour préparer les échanges avant de lancer des exports.",
+          "L'automatisation de Polaris actualise les correspondances chaque nuit. Utilisez cette liste pour guider les conversations de l'équipe de soutien avant de lancer les exportations.",
         empty: "Aucune correspondance de cohorte pour le moment.",
         headers: {
           campaign: "Campagne",
@@ -1656,20 +1656,20 @@ export const fr: TranslationDictionaryOverride = {
           success: "Demande envoyée. Le patient sera notifié pour l’examiner.",
           errorFallback: "Impossible d’envoyer la demande.",
           errors: {
-            "patient-id-required": "L’identifiant patient est requis.",
+            "patient-id-required": "L'ID du patient est requis.",
             "only-caregiver":
-              "Seuls les aidants peuvent demander un accès de gestion.",
-            "request-failed": "Impossible d’envoyer la demande.",
-            "unsupported-action": "Action non prise en charge.",
+              "Seuls les membres de l'équipe de soutien peuvent demander un accès à la gestion.",
+            "request-failed": "Impossible de soumettre la demande.",
+            "unsupported-action": "Action non supportée.",
           },
         },
       },
       caregivers: {
-        title: "Accès de l’équipe de soutien",
+        title: "Accès de l'équipe de soutien",
         empty:
-          "Aucun membre de l’équipe de soutien n’est connecté à ce patient.",
-        pendingName: "Aidant en attente",
-        pendingEmail: "En attente d’acceptation",
+          "Aucun membre de l'équipe de soutien n'est actuellement connecté à ce patient.",
+        pendingName: "Membre de soutien en attente",
+        pendingEmail: "En attente d'acceptation",
         acceptedAtTemplate: "Accepté {relative}",
         invitedAtTemplate: "Invité {relative}",
       },
@@ -2199,11 +2199,11 @@ export const fr: TranslationDictionaryOverride = {
       },
     },
     caregiver: {
-      title: "Accueil Aidant",
-      metaTitle: "Accueil Aidant",
+      title: "Accueil de l'équipe de soutien",
+      metaTitle: "Accueil de l'équipe de soutien",
       breadcrumb: "Aperçu",
-      nameFallback: "Aidant",
-      welcomeBack: "Ravi de vous revoir {name} !",
+      nameFallback: "Membre de l'équipe de soutien",
+      welcomeBack: "Bon retour, {name} !",
       supportingPatient: "Vous accompagnez {count} patient.",
       supportingPatients: "Vous accompagnez {count} patients.",
       description:
@@ -2716,15 +2716,15 @@ export const fr: TranslationDictionaryOverride = {
           "Votre équipe de soutien n’a pas encore accédé à votre espace de travail.",
       },
       manageRequests: {
-        title: "Gérer les demandes d’accès",
+        title: "Demandes d'accès à la gestion",
         description:
-          "Les aidants peuvent demander des permissions de niveau gestion depuis l’espace de soutien. Approuvez ou refusez ces demandes ci-dessous.",
-        caregiverNameFallback: "Aidant",
+          "Les membres de l'équipe de soutien peuvent demander des autorisations de niveau gestion à partir de l'espace de soutien. Approuvez ou refusez ces demandes ci-dessous.",
+        caregiverNameFallback: "Membre de l'équipe de soutien",
         emailPending: "E-mail en attente",
-        pendingReview: "En attente d’examen",
         requestedTemplate: "Demandé {time}",
+        pendingReview: "En attente",
         actions: {
-          grant: "Accorder l’accès gestion",
+          grant: "Accorder l'accès gestion",
           deny: "Refuser la demande",
         },
       },
@@ -3575,8 +3575,8 @@ export const fr: TranslationDictionaryOverride = {
             heritableRisk: "Analyse du risque héréditaire :",
             geneticCounseling: "Conseil génétique recommandé :",
             geneticCounselingDesc:
-              "Sur la base de l’analyse, vous pourriez bénéficier d’un conseil génétique et de tests. Cela peut aider à identifier des syndromes de cancer héréditaires (comme le syndrome de Lynch ou des mutations BRCA) susceptibles d’influencer les décisions de traitement et les recommandations de dépistage pour les membres de la famille.",
-            caregiver: "Pour votre équipe de soutien / aidant :",
+              "D'après l'analyse, vous pourriez bénéficier d'un conseil et de tests génétiques. Cela peut aider à identifier les syndromes de cancer héréditaires (comme le syndrome de Lynch ou les mutations BRCA) qui pourraient influencer les décisions de traitement et les recommandations de dépistage pour les membres de la famille.",
+            caregiver: "Pour votre équipe de soutien :",
           },
         },
         toxicity: {
@@ -4911,7 +4911,7 @@ export const fr: TranslationDictionaryOverride = {
         toPreviousColumn: "Vers la colonne précédente",
         toNextColumn: "Vers la colonne suivante",
         dragHandleDescription: "Poignée de déplacement",
-        caregiver: "Aidant",
+        caregiver: "Membre de l'équipe de soutien",
         unassigned: "Non assigné",
         noDueDate: "Aucune échéance",
         due: "Échéance {date}",
@@ -4976,7 +4976,7 @@ export const fr: TranslationDictionaryOverride = {
           descriptionLabel: "Description",
           noDetails: "Aucun détail supplémentaire pour le moment.",
           notice:
-            "Vous pouvez consulter cette tâche, mais seuls les aidants avec accès de gestion peuvent la modifier.",
+            "Vous pouvez consulter cette tâche, mais seuls les membres de l'équipe de soutien disposant d'un accès de gestion peuvent la modifier.",
         },
         errors: {
           "patient-id-required": "L’identifiant patient est requis.",
