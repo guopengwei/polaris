@@ -15,7 +15,6 @@ import { clinicalTrialMatches } from "~/lib/database/schema";
 import { parseGeminiJson } from "~/lib/gemini/parse-json";
 import { getResponseText } from "~/lib/gemini/response";
 import { getLanguageName } from "~/lib/i18n/language-names";
-import { clampTrialAssessmentLimit } from "~/lib/services/trial-matching/constants";
 
 const SEARCH_MODEL = "gemini-3-flash-preview";
 const MEDGEMMA_MODEL = DEFAULT_KAOPU_MEDGEMMA_MODEL;
@@ -27,7 +26,7 @@ const MAX_CRITERIA_CHARS = 25_000;
 const MAX_EXTENDED_RESULTS = MAX_STORED_TRIALS * 2;
 const MAX_PAGINATED_PAGES = 2;
 const CTGOV_BATCH_SIZE = 5;
-const MAX_BATCHED_ASSESSMENTS = 10;
+const MAX_BATCHED_ASSESSMENTS = 40;
 const MAX_QUERY_PLANS = 12;
 const DECISION_SCORE_WEIGHT = 0.7;
 const FIT_SCORE_WEIGHT = 0.3;
@@ -119,6 +118,7 @@ export interface TrialSearchTerms {
   cancerSubtype?: string;
   negativeKeywords: string[];
   staging?: string;
+  treatmentStatus?: string;
   demographics: {
     sex?: "male" | "female" | "other";
     minAge?: number;
@@ -131,6 +131,7 @@ interface TrialAssessment {
   rationale: string;
   matched_criteria: string[];
   missing_information: string[];
+  relevanceScore?: number;
 }
 
 export interface ClinicalTrial {
@@ -154,7 +155,6 @@ export type MatchTrialsInput = {
   patientId: string;
   contextSummary: string;
   contextHash?: string;
-  assessmentLimit: number;
   language?: string;
   searchOverrides?: Partial<TrialSearchTerms> & {
     therapyFocus?: "targeted" | "immunotherapy" | "cell" | "any";
@@ -196,6 +196,8 @@ type BatchAssessmentResponseItem = Partial<TrialAssessment> & {
   nctId?: string;
   matchedCriteria?: string[];
   missingInformation?: string[];
+  relevance_score?: number;
+  relevanceScore?: number;
 };
 
 export class TrialMatcherEngine {
@@ -260,7 +262,6 @@ export class TrialMatcherEngine {
 
   async matchTrials(input: MatchTrialsInput): Promise<number> {
     const contextHash = input.contextHash ?? DEFAULT_CONTEXT_HASH;
-    const assessmentLimit = clampTrialAssessmentLimit(input.assessmentLimit);
     const searchCacheKey = this.buildSearchTermsCacheKey(
       contextHash,
       input.language,
@@ -309,14 +310,14 @@ export class TrialMatcherEngine {
       );
       preAssessmentReasons.set(index, preAssessment.reasons);
 
-      if (preAssessment.allowAssessment && assessedCount < assessmentLimit) {
+      if (preAssessment.allowAssessment) {
         const trialKey = `${trial.nct_id || "unknown"}-${index}`;
         pendingAssessments.push({ index, trial, trialKey });
         assessedCount += 1;
       } else {
         if (preAssessment.reasons.length === 0) {
           this.incrementDeferredReasonCounts(deferredReasonCounts, [
-            "Outside assessment window",
+            "Manual review required",
           ]);
         } else {
           this.incrementDeferredReasonCounts(
@@ -330,7 +331,7 @@ export class TrialMatcherEngine {
             trial,
             preAssessment.reasons.length > 0
               ? preAssessment.reasons
-              : ["Trial not in top assessed trials"],
+              : ["Trial does not meet top match criteria"],
           ),
         );
       }
@@ -346,6 +347,7 @@ export class TrialMatcherEngine {
         const rankingScore = this.computeRankingScore(
           deferred.decision,
           trial.fitScore,
+          deferred.relevanceScore,
         );
         return this.createTrialMatchRecord({
           patientId: input.patientId,
@@ -398,6 +400,7 @@ export class TrialMatcherEngine {
       const rankingScore = this.computeRankingScore(
         enriched.decision,
         trial.fitScore,
+        enriched.relevanceScore,
       );
 
       pendingRecords.push(
@@ -482,6 +485,7 @@ export class TrialMatcherEngine {
     const rankingScore = this.computeRankingScore(
       enriched.decision,
       scoredTrial.fitScore,
+      enriched.relevanceScore,
     );
 
     this.logger.info("Single trial assessment complete", {
@@ -593,6 +597,7 @@ Return ONLY a JSON object with:
   "cancerSubtype": "specific subtype (e.g. Intrahepatic vs Extrahepatic) or null",
   "negativeKeywords": ["terms that should NOT be in the trial title", "Intrahepatic", "Hepatocellular"],
   "staging": "TNM or stage (e.g., Stage III)",
+  "treatmentStatus": "e.g. 'treatment naive', 'refractory', 'progression on first-line', 'second-line'",
   "demographics": {
     "sex": "male" | "female" | "other" | null,
     "minAge": number | null,
@@ -1096,13 +1101,19 @@ Task:
    - "Potential Fit": Meets condition but some criteria are unclear/missing in patient summary.
    - "More Information Needed": Critical criteria (like biomarkers or prior lines of therapy) are missing.
    - "Likely Ineligible": Clearly fails an inclusion criterion OR meets an exclusion criterion.
+4. Calculate Relevance Score (0-100):
+   - 90-100: Perfect fit (Exact condition, exact biomarker, correct line of therapy).
+   - 70-89: Good fit (Matches condition & main criteria, minor unknowns).
+   - 50-69: Potential fit (Matches condition, but some criteria are ambiguous).
+   - <50: Poor fit or Ineligible.
 
 Return ONLY a JSON object:
 {
   "decision": "Likely Eligible" | "Potential Fit" | "More Information Needed" | "Likely Ineligible",
   "rationale": "Concise reasoning based on inclusion/exclusion analysis",
   "matched_criteria": ["criterion1", "criterion2"],
-  "missing_information": ["specific info needed to confirm eligibility"]
+  "missing_information": ["specific info needed to confirm eligibility"],
+  "relevance_score": 0-100
 }`;
 
     try {
@@ -1128,6 +1139,8 @@ Return ONLY a JSON object:
       type AssessmentResponse = Partial<TrialAssessment> & {
         matchedCriteria?: string[];
         missingInformation?: string[];
+        relevance_score?: number;
+        relevanceScore?: number;
       };
       const parsed = parseGeminiJson<AssessmentResponse>(raw);
 
@@ -1146,11 +1159,19 @@ Return ONLY a JSON object:
           parsed.missing_information ?? parsed.missingInformation,
         );
 
+        const relevanceScore =
+          typeof parsed.relevance_score === "number"
+            ? parsed.relevance_score
+            : typeof parsed.relevanceScore === "number"
+              ? parsed.relevanceScore
+              : undefined;
+
         return {
           decision,
           rationale,
           matched_criteria: matchedCriteria,
           missing_information: missing,
+          relevanceScore,
         };
       }
     } catch (error) {
@@ -1179,7 +1200,7 @@ Return ONLY a JSON object:
       return results;
     }
 
-    const targetChunkChars = 12000; // heuristic cap to keep prompts manageable
+    const targetChunkChars = 100000; // Large chunk to allow single-shot assessment of up to 40 trials
     const safeContext = this.truncateWithWarning(
       patientContext,
       MAX_CONTEXT_CHARS,
@@ -1252,7 +1273,7 @@ Return ONLY a JSON object:
         searchSignalText +
         "\n\nTrials:\n" +
         trialsSection +
-        "\n\nReturn ONLY a JSON array. Each entry must include trialKey, nctId, decision, rationale, matched_criteria, and missing_information.";
+        "\n\nReturn ONLY a JSON array. Each entry must include trialKey, nctId, decision, rationale, matched_criteria, missing_information, and relevance_score (0-100).";
 
       try {
         const raw = await this.callModelWithFallback(
@@ -1304,12 +1325,19 @@ Return ONLY a JSON object:
           const missing = this.toStringArray(
             entry.missing_information ?? entry.missingInformation,
           );
+          const relevanceScore =
+            typeof entry.relevance_score === "number"
+              ? entry.relevance_score
+              : typeof entry.relevanceScore === "number"
+                ? entry.relevanceScore
+                : undefined;
 
           results.set(trialKeyValue, {
             decision,
             rationale,
             matched_criteria: matchedCriteria,
             missing_information: missing,
+            relevanceScore,
           });
         }
       } catch (error) {
@@ -1349,8 +1377,24 @@ Return ONLY a JSON object:
   private computeRankingScore(
     decision: keyof typeof DECISION_ORDER,
     fitScore?: number,
+    relevanceScore?: number,
   ): number {
+    // If the LLM provides a specific relevance score (0-100), prefer that as the base signal.
+    if (typeof relevanceScore === "number" && Number.isFinite(relevanceScore)) {
+      // Still penalize "Likely Ineligible" heavily even if relevance score is high (unlikely, but safe).
+      if (decision === "Likely Ineligible") {
+        return Math.round(relevanceScore * 0.1);
+      }
+      return Math.round(relevanceScore);
+    }
+
     const decisionScore = DECISION_ORDER[decision] ?? DECISION_ORDER.Unknown;
+
+    // HEAVY PENALTY for Likely Ineligible to bury them.
+    if (decision === "Likely Ineligible") {
+      return 0;
+    }
+
     const normalizedDecision =
       MAX_DECISION_ORDER_VALUE === 0
         ? 1
@@ -1473,6 +1517,7 @@ Return ONLY a JSON object:
       cancerSubtype,
       negativeKeywords,
       staging: parsed.staging ?? undefined,
+      treatmentStatus: parsed.treatmentStatus ?? undefined,
       demographics,
     };
   }
@@ -1548,6 +1593,12 @@ Return ONLY a JSON object:
         ? overrides.cancerSubtype.trim()
         : base.cancerSubtype;
 
+    const treatmentStatus =
+      typeof overrides.treatmentStatus === "string" &&
+      overrides.treatmentStatus.trim()
+        ? overrides.treatmentStatus.trim()
+        : base.treatmentStatus;
+
     const location =
       typeof overrides.location === "string" && overrides.location.trim()
         ? overrides.location.trim()
@@ -1566,6 +1617,7 @@ Return ONLY a JSON object:
       keywords,
       negativeKeywords,
       cancerSubtype,
+      treatmentStatus,
       location,
     };
   }
@@ -1953,6 +2005,8 @@ Return ONLY a JSON object:
         : "None specified";
 
     const stagingText = searchSignals.staging || "Not specified";
+    const treatmentStatusText =
+      searchSignals.treatmentStatus || "Not specified";
 
     const demographicsParts: string[] = [];
     if (searchSignals.demographics.sex) {
@@ -1983,6 +2037,7 @@ Return ONLY a JSON object:
       `Additional keywords: ${keywordsText}`,
       `Negative keywords: ${negativeKeywordsText}`,
       `Staging: ${stagingText}`,
+      `Treatment status: ${treatmentStatusText}`,
       `Location preference: ${searchSignals.location}`,
       `Patient demographics: ${demographicsText}`,
     ].join("\n");
