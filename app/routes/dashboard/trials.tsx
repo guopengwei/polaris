@@ -3,8 +3,8 @@ import {
   Activity,
   AlertCircleIcon,
   BeakerIcon,
+  Check,
   ClipboardIcon,
-  CompassIcon,
   Dna,
   Loader2Icon,
   MapPin,
@@ -1339,171 +1339,163 @@ function TrialCard({
   return (
     <Card
       className={cn(
-        "cursor-pointer transition hover:border-primary/40 hover:shadow-md",
+        "group relative flex flex-col overflow-hidden transition-all hover:border-primary/50 hover:shadow-md",
         isSelected && "border-primary ring-1 ring-primary/20",
       )}
     >
-      <CardHeader className="pb-2">
-        <div className="flex items-start gap-3">
-          {/* biome-ignore lint/a11y/noStaticElementInteractions: hit area extender */}
-          {/* biome-ignore lint/a11y/useKeyWithClickEvents: hit area extender */}
-          <div
-            className="-ml-2 -mt-2 p-3"
-            onClick={(e) => {
-              e.stopPropagation();
-              onToggle();
-            }}
-          >
-            {" "}
-            <Checkbox
-              checked={isSelected}
-              onCheckedChange={onToggle}
-              aria-label={formatTemplate(t.card.selectAria, {
-                title: trial.title,
-              })}
-            />
-          </div>
-          <button
-            type="button"
-            className="flex-1 text-left"
-            onClick={onViewDetails}
-          >
-            <CardTitle className="line-clamp-2 text-base leading-tight">
+      <div className="absolute top-3 left-3 z-20">
+        <Checkbox
+          checked={isSelected}
+          onCheckedChange={() => onToggle()}
+          aria-label={formatTemplate(t.card.selectAria, {
+            title: trial.title,
+          })}
+          className="border-muted-foreground/40 bg-white/80 backdrop-blur-sm transition-colors data-[state=checked]:bg-primary data-[state=checked]:text-primary-foreground dark:bg-slate-950/80"
+        />
+      </div>
+
+      <button
+        onClick={onViewDetails}
+        type="button"
+        className="flex flex-1 cursor-pointer flex-col bg-transparent text-left outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+      >
+        <CardHeader className="space-y-2 pt-4 pb-3 pl-12">
+          <div className="space-y-1">
+            <div className="flex flex-wrap items-center gap-2 pb-1">
+              <Badge
+                variant="secondary"
+                className="h-5 px-1.5 font-medium text-[10px] uppercase tracking-wider"
+              >
+                {trial.decision}
+              </Badge>
+              <Badge
+                variant="outline"
+                className="h-5 gap-1 border-indigo-200 bg-indigo-50 px-1.5 font-medium text-[10px] text-indigo-700 dark:border-indigo-800 dark:bg-indigo-950/50 dark:text-indigo-300"
+              >
+                <SparklesIcon className="size-2.5" />
+                {Math.round(trial.rankingScore)}%
+              </Badge>
+              {isJobRunning && needsAssessment && (
+                <Badge variant="outline" className="h-5 gap-1 text-[10px]">
+                  <Loader2Icon className="size-2.5 animate-spin" aria-hidden />
+                  {t.matching.progressLabel}
+                </Badge>
+              )}
+            </div>
+            <CardTitle className="line-clamp-2 font-semibold text-base text-foreground leading-tight tracking-tight transition-colors group-hover:text-primary">
               {trial.title}
             </CardTitle>
-            <p className="mt-1 text-muted-foreground text-sm">
-              {t.card.nctPrefix} {trial.nctId}
-              {phaseLabel ? ` · ${phaseLabel}` : ""}
-            </p>
-          </button>
-        </div>
-      </CardHeader>
-
-      <CardContent className="space-y-3 pt-0">
-        <button
-          type="button"
-          className="w-full overflow-hidden text-left"
-          onClick={onViewDetails}
-        >
-          {/* Badges row: Decision, Score, Status */}
-          <div className="flex flex-wrap gap-2">
-            <Badge variant="secondary" className="capitalize">
-              {trial.decision}
-            </Badge>
-            <Badge variant="outline">
-              {t.card.score.replace(
-                "{score}",
-                String(Math.round(trial.rankingScore)),
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-muted-foreground text-xs">
+              <span className="font-medium font-mono text-slate-500 dark:text-slate-400">
+                {trial.nctId}
+              </span>
+              {phaseLabel && (
+                <>
+                  <span className="text-slate-300 dark:text-slate-700">•</span>
+                  <span>{phaseLabel}</span>
+                </>
               )}
-            </Badge>
-            <Badge variant="default" className="bg-emerald-600 text-emerald-50">
-              {trial.status ?? t.card.recruiting}
-            </Badge>
-            {isJobRunning && needsAssessment && (
-              <Badge variant="outline" className="gap-1 text-xs">
-                <Loader2Icon className="size-3 animate-spin" aria-hidden />
-                {t.matching.progressLabel}
-              </Badge>
+              {trial.location && (
+                <>
+                  <span className="text-slate-300 dark:text-slate-700">•</span>
+                  <span className="flex items-center gap-1">
+                    <MapPin className="size-3" />
+                    {extractCountry(trial.location) || trial.location}
+                  </span>
+                </>
+              )}
+            </div>
+          </div>
+        </CardHeader>
+
+        <Separator className="opacity-50" />
+
+        <CardContent className="flex flex-1 flex-col gap-4 p-4">
+          {trial.rationale && (
+            <div className="rounded-md bg-muted/50 p-3 text-muted-foreground text-sm leading-relaxed">
+              <div className="mb-1 flex items-center gap-1.5 font-medium text-foreground text-xs">
+                <ClipboardIcon className="size-3.5 opacity-70" />
+                Analysis
+              </div>
+              {trial.rationale}
+            </div>
+          )}
+
+          <div className="grid gap-4 sm:grid-cols-2">
+            {trial.matchedCriteria.length > 0 && (
+              <div className="space-y-2">
+                <p className="flex items-center gap-1.5 font-bold text-[10px] text-emerald-600 uppercase tracking-wider dark:text-emerald-500">
+                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+                  {t.card.matchedCriteria}
+                </p>
+                <ul className="space-y-1.5">
+                  {trial.matchedCriteria.slice(0, 4).map((criterion) => (
+                    <li
+                      key={criterion}
+                      className="flex items-start gap-2 text-muted-foreground text-xs"
+                    >
+                      <Check className="mt-0.5 size-3 shrink-0 text-emerald-500" />
+                      <span className="line-clamp-2">{criterion}</span>
+                    </li>
+                  ))}
+                  {trial.matchedCriteria.length > 4 && (
+                    <li className="pl-5 font-medium text-muted-foreground text-xs">
+                      +{trial.matchedCriteria.length - 4} more
+                    </li>
+                  )}
+                </ul>
+              </div>
+            )}
+
+            {trial.missingInformation.length > 0 && (
+              <div className="space-y-2">
+                <p className="flex items-center gap-1.5 font-bold text-[10px] text-amber-600 uppercase tracking-wider dark:text-amber-500">
+                  <span className="h-1.5 w-1.5 rounded-full bg-amber-500" />
+                  {t.card.missingInfo}
+                </p>
+                <ul className="space-y-1.5">
+                  {trial.missingInformation.slice(0, 3).map((info) => (
+                    <li
+                      key={info}
+                      className="flex items-start gap-2 text-muted-foreground text-xs"
+                    >
+                      <AlertCircleIcon className="mt-0.5 size-3 shrink-0 text-amber-500" />
+                      <span className="line-clamp-2">{info}</span>
+                    </li>
+                  ))}
+                  {trial.missingInformation.length > 3 && (
+                    <li className="pl-5 font-medium text-muted-foreground text-xs">
+                      +{trial.missingInformation.length - 3} more
+                    </li>
+                  )}
+                </ul>
+              </div>
             )}
           </div>
+        </CardContent>
+      </button>
 
-          {/* Location */}
-          {trial.location && (
-            <p className="flex items-center gap-1.5 text-muted-foreground text-sm">
-              <CompassIcon className="size-3.5" aria-hidden />
-              {trial.location}
-            </p>
-          )}
-
-          {/* Rationale (eligibility reasoning) - Full display */}
-          {trial.rationale && (
-            <p className="text-muted-foreground text-sm leading-relaxed">
-              {trial.rationale}
-            </p>
-          )}
-
-          {/* Matched Criteria Badges */}
-          {trial.matchedCriteria.length > 0 && (
-            <div className="space-y-1.5">
-              <p className="font-medium text-muted-foreground text-xs uppercase tracking-wide">
-                {t.card.matchedCriteria}
-              </p>
-              <div className="flex flex-wrap gap-1.5 overflow-hidden">
-                {trial.matchedCriteria.slice(0, 5).map((criterion) => (
-                  <Badge
-                    key={criterion}
-                    variant="outline"
-                    className="h-auto whitespace-normal text-xs"
-                  >
-                    {criterion}
-                  </Badge>
-                ))}
-                {trial.matchedCriteria.length > 5 && (
-                  <Badge variant="outline" className="text-xs">
-                    {t.card.moreTemplate.replace(
-                      "{count}",
-                      String(trial.matchedCriteria.length - 5),
-                    )}
-                  </Badge>
-                )}
-              </div>
-            </div>
-          )}
-
-          {/* Missing Information Badges - Different styling */}
-          {trial.missingInformation.length > 0 && (
-            <div className="space-y-1.5">
-              <p className="font-medium text-amber-700 text-xs uppercase tracking-wide dark:text-amber-400">
-                {t.card.missingInfo}
-              </p>
-              <div className="flex flex-wrap gap-1.5 overflow-hidden">
-                {trial.missingInformation.slice(0, 4).map((info) => (
-                  <Badge
-                    key={info}
-                    variant="outline"
-                    className="h-auto whitespace-normal border-amber-200 bg-amber-50 text-amber-800 text-xs dark:border-amber-800 dark:bg-amber-950 dark:text-amber-200"
-                  >
-                    {info}
-                  </Badge>
-                ))}
-                {trial.missingInformation.length > 4 && (
-                  <Badge
-                    variant="outline"
-                    className="border-amber-200 bg-amber-50 text-amber-800 text-xs dark:bg-amber-950"
-                  >
-                    {t.card.moreTemplate.replace(
-                      "{count}",
-                      String(trial.missingInformation.length - 4),
-                    )}
-                  </Badge>
-                )}
-              </div>
-            </div>
-          )}
-        </button>
-
-        {/* Assess Now button - only shown for non-assessed trials */}
-        {needsAssessment && (
-          <div className="pt-2">
-            <Button
-              variant="outline"
-              disabled={isAssessing}
-              onClick={(e) => {
-                e.stopPropagation();
-                onAssess();
-              }}
-              className="gap-2"
-            >
-              {isAssessing ? (
-                <Loader2Icon className="size-3.5 animate-spin" aria-hidden />
-              ) : (
-                <SparklesIcon className="size-3.5" aria-hidden />
-              )}
-              {isAssessing ? t.card.assessing : t.card.assessNow}
-            </Button>
-          </div>
-        )}
-      </CardContent>
+      {needsAssessment && (
+        <div className="mt-auto border-t bg-muted/20 p-3">
+          <Button
+            variant="default"
+            size="sm"
+            disabled={isAssessing}
+            onClick={(e) => {
+              e.stopPropagation();
+              onAssess();
+            }}
+            className="w-full gap-2 bg-indigo-600 hover:bg-indigo-700 dark:bg-indigo-500 dark:hover:bg-indigo-600"
+          >
+            {isAssessing ? (
+              <Loader2Icon className="size-3.5 animate-spin" aria-hidden />
+            ) : (
+              <SparklesIcon className="size-3.5" aria-hidden />
+            )}
+            {isAssessing ? t.card.assessing : t.card.assessNow}
+          </Button>
+        </div>
+      )}
     </Card>
   );
 }

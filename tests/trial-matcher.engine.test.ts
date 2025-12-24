@@ -1,6 +1,5 @@
 import type { GoogleGenAI } from "@google/genai";
 import { eq } from "drizzle-orm";
-import type OpenAI from "openai";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { EncryptedLlmCache } from "~/../workers/shared/llm-cache";
 import type { WorkerLogger } from "~/../workers/shared/logger";
@@ -1128,9 +1127,6 @@ describe("TrialMatcherEngine", () => {
       context.db,
       mockLogger,
       undefined,
-      undefined,
-      undefined,
-      undefined,
       cache,
     );
 
@@ -1161,92 +1157,6 @@ describe("TrialMatcherEngine", () => {
 
     expect(cache.read).toHaveBeenCalled();
     expect(cache.write).toHaveBeenCalled();
-  });
-
-  it("stops calling Kaopu after a 403 response", async () => {
-    const patientId = "patient-kaopu-disabled";
-
-    await context.db.insert(user).values({
-      id: patientId,
-      email: "kaopu-disabled@example.com",
-      name: "Kaopu Disabled",
-      emailVerified: true,
-      createdAt: new Date(),
-      updatedAt: new Date(),
-      role: "patient",
-    });
-
-    const kaopuCreate = vi.fn(async () => {
-      const error = Object.assign(new Error("403 error code: 1003"), {
-        status: 403,
-      });
-      throw error;
-    });
-    const kaopuClient = {
-      chat: { completions: { create: kaopuCreate } },
-    } as unknown as OpenAI;
-
-    const engineWithKaopu = new TrialMatcherEngine(
-      mockClient,
-      context.db,
-      mockLogger,
-      undefined,
-      kaopuClient,
-    );
-
-    mockGenerateContent
-      .mockResolvedValueOnce({
-        text: JSON.stringify({
-          condition: "Lung Cancer",
-          conditionKeywords: [],
-          biomarkers: [],
-          location: "United States",
-          keywords: [],
-          mutationKeywords: [],
-          demographics: {},
-        }),
-      })
-      .mockResolvedValueOnce({
-        text: JSON.stringify([
-          {
-            trialKey: "NCTKAOPU-0",
-            nctId: "NCTKAOPU",
-            decision: "Potential Fit",
-            rationale: "Fallback succeeded",
-            matched_criteria: [],
-            missing_information: [],
-            relevance_score: 80,
-          },
-        ]),
-      });
-
-    (global.fetch as ReturnType<typeof vi.fn>).mockResolvedValue({
-      ok: true,
-      json: async () => ({
-        studies: [
-          {
-            protocolSection: {
-              identificationModule: {
-                nctId: "NCTKAOPU",
-                officialTitle: "Kaopu Failure Trial",
-              },
-              statusModule: { overallStatus: "RECRUITING" },
-              eligibilityModule: { eligibilityCriteria: "Criteria" },
-              conditionsModule: { conditions: ["Lung Cancer"] },
-            },
-          },
-        ],
-      }),
-    });
-
-    await engineWithKaopu.matchTrials({
-      patientId,
-      contextSummary: "Patient has lung cancer.",
-      language: "en",
-      assessmentLimit: 1,
-    });
-
-    expect(kaopuCreate).toHaveBeenCalledTimes(1);
   });
 
   it("replaces large match sets without exceeding SQLite variable limits", async () => {
