@@ -484,4 +484,68 @@ describe("TrialMatcherEngine", () => {
 
     expect(mockGenerateContent).toHaveBeenCalledTimes(2);
   });
+
+  it("replaces large match sets without exceeding SQLite variable limits", async () => {
+    const patientId = "patient-bulk-replace";
+    const now = new Date();
+    type InsertClinicalTrialMatch = typeof clinicalTrialMatches.$inferInsert;
+
+    await context.db.insert(user).values({
+      id: patientId,
+      email: "bulk@example.com",
+      name: "Bulk User",
+      emailVerified: true,
+      createdAt: now,
+      updatedAt: now,
+      role: "patient",
+    });
+
+    const buildRecord = (
+      id: string,
+      title: string,
+    ): InsertClinicalTrialMatch => ({
+      id,
+      patientId,
+      nctId: `${id}-nct`,
+      trialTitle: title,
+      trialStatus: "Recruiting",
+      location: "United States",
+      decision: "Not Assessed",
+      rankingScore: 0,
+      rationale: "rationale",
+      matchedCriteria: "[]",
+      missingInformation: "[]",
+      contextHash: "ctx",
+      matchedAt: now,
+      createdAt: now,
+    });
+
+    const existingRecords = Array.from({ length: 120 }, (_, index) =>
+      buildRecord(`old-${index}`, `Old Trial ${index}`),
+    );
+    await context.db.insert(clinicalTrialMatches).values(existingRecords);
+
+    const newRecords = Array.from({ length: 100 }, (_, index) =>
+      buildRecord(`new-${index}`, `New Trial ${index}`),
+    );
+
+    const replaceMatches = (
+      engine as unknown as {
+        replaceTrialMatches: (
+          patientId: string,
+          records: InsertClinicalTrialMatch[],
+        ) => Promise<void>;
+      }
+    ).replaceTrialMatches;
+
+    await replaceMatches.call(engine, patientId, newRecords);
+
+    const matches = await context.db
+      .select({ id: clinicalTrialMatches.id })
+      .from(clinicalTrialMatches)
+      .where(eq(clinicalTrialMatches.patientId, patientId));
+
+    expect(matches).toHaveLength(newRecords.length);
+    expect(matches.every((match) => match.id.startsWith("new-"))).toBe(true);
+  });
 });
