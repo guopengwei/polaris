@@ -72,6 +72,10 @@ function parseEnv(content) {
   return map;
 }
 
+function toPlaceholder(name) {
+  return `replace-with-${name.toLowerCase().replace(/_/g, "-")}`;
+}
+
 async function loadManifest() {
   const raw = await readFile(manifestPath, "utf8");
   return JSON.parse(raw);
@@ -235,9 +239,9 @@ const WORKER_SECRETS = {
     "API_AUTH_TOKEN",
     "GEMINI_API_KEY",
     "OPENAI_API_KEY",
+    "RESEND_API_KEY",
   ],
   "wrangler.molecular-tumor-board.jsonc": ["GEMINI_API_KEY"],
-  "wrangler.payments.jsonc": ["PAYMENT_PROVIDER_KEY", "PAYMENT_WEBHOOK_SECRET"],
   "wrangler.notifications.jsonc": [
     "BETTER_AUTH_SECRET",
     "GOOGLE_CLIENT_ID",
@@ -247,27 +251,27 @@ const WORKER_SECRETS = {
     "LLM_CACHE_ENCRYPTION_KEYS",
     "RESEND_API_KEY",
   ],
-  "wrangler.analytics-cost.jsonc": [
-    "ANALYTICS_API_TOKEN",
-    "ALERTS_WEBHOOK_URL",
-  ],
-  "wrangler.analytics-stream.jsonc": [
-    "ANALYTICS_API_TOKEN",
-    "ALERTS_WEBHOOK_URL",
-  ],
+  "wrangler.payments.jsonc": ["RESEND_API_KEY", "PAYMENT_PROVIDER_API_KEY"],
+  "wrangler.payouts.jsonc": ["RESEND_API_KEY"],
+  "wrangler.exports.jsonc": ["RESEND_API_KEY"],
+  "wrangler.cohorts.jsonc": ["RESEND_API_KEY"],
+  "wrangler.analytics-cost.jsonc": ["ANALYTICS_API_TOKEN", "RESEND_API_KEY"],
+  "wrangler.analytics-stream.jsonc": ["ANALYTICS_API_TOKEN", "RESEND_API_KEY"],
   "wrangler.analytics-doc-ingestion.jsonc": [
     "ANALYTICS_API_TOKEN",
-    "ALERTS_WEBHOOK_URL",
+    "RESEND_API_KEY",
   ],
   "wrangler.second-opinion.jsonc": [
     "API_AUTH_TOKEN",
     "GEMINI_API_KEY",
     "OPENAI_API_KEY",
+    "RESEND_API_KEY",
   ],
   "wrangler.trials.jsonc": [
     "GEMINI_API_KEY",
     "OPENAI_API_KEY",
     "KAOPU_API_KEY",
+    "LLM_CACHE_ENCRYPTION_KEYS",
   ],
 };
 
@@ -318,6 +322,11 @@ async function main() {
       if (!value) {
         console.warn(`   ⚠️  Skipping ${secretName} (not found in .dev.vars)`);
         continue;
+      }
+      if (value === toPlaceholder(secretName)) {
+        throw new Error(
+          `Secret ${secretName} still has a placeholder value in .dev.vars. Update it before pushing.`,
+        );
       }
       await pushSecret(secretName, value, env, config, dryRun);
       totalPushed++;

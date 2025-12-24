@@ -32,8 +32,15 @@ export type TrialMatcherWorkerEnv = WorkerEnv & {
 };
 
 const THERAPY_FOCUS_NOTE =
-  "Trial matcher scope: Only consider targeted therapy, immunotherapy, or cell therapy trials.\n" +
-  "Ignore other modalities unless combined with these therapies.";
+  "Trial matcher scope:\n" +
+  "- Include only INTERVENTIONAL trials with primary purpose TREATMENT.\n" +
+  "- Exclude observational studies, registries, and natural history studies.\n" +
+  "- Exclude diagnostic/screening/prevention studies.\n" +
+  "- Focus on targeted therapy, immunotherapy, or cell therapy.\n" +
+  "- Ignore other modalities unless combined with these therapies.\n" +
+  "- Prefer trials matching the patient's cancer type.\n" +
+  "- Treat basket 'solid tumor' trials as relevant only when a matching " +
+  "biomarker/target is present.";
 
 export default {
   async fetch(request: Request) {

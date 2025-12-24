@@ -104,9 +104,11 @@ describe("payments worker", () => {
 
   it("processes a payment batch and records metrics", async () => {
     env.PAYMENT_PROVIDER_BASE_URL = "https://payments.example";
-    env.PAYMENT_PROVIDER_KEY = "provider-key";
+    env.PAYMENT_PROVIDER_API_KEY = "test-provider-token";
 
-    const fetchMock = vi.fn(async () => {
+    const fetchMock = vi.fn<
+      (endpoint: string, options?: RequestInit) => Promise<Response>
+    >(async (_endpoint, _options) => {
       return new Response(
         JSON.stringify({ status: "submitted", reference: "ref-001" }),
         {
@@ -143,11 +145,45 @@ describe("payments worker", () => {
 
     const metrics = context.metrics.drain();
     expect(metrics.length).toBeGreaterThan(0);
+
+    const call = fetchMock.mock.calls[0];
+    expect(call).toBeDefined();
+    if (!call) {
+      throw new Error("fetch mock was not called");
+    }
+    const [endpoint, options] = call;
+    expect(endpoint).toBe("https://payments.example/batches");
+    expect((options?.headers as Record<string, string>)?.Authorization).toBe(
+      "Bearer test-provider-token",
+    );
+    expect((options?.headers as Record<string, string>)?.["content-type"]).toBe(
+      "application/json",
+    );
   });
 
   it("acknowledges non-retryable failures without provider config", async () => {
     env.PAYMENT_PROVIDER_BASE_URL = "";
-    env.PAYMENT_PROVIDER_KEY = "";
+
+    const queueMessage = createPaymentQueueMessage({
+      batchId: "batch_001",
+      processor: "tango-card",
+      submittedBy: ADMIN_ID,
+    });
+    const batch = createMessageBatch([queueMessage]);
+    const execution = createExecutionContext();
+
+    await paymentModule.queue(batch, env, execution);
+    await execution.flush();
+
+    const [message] = batch.messages;
+    expect(message).toBeDefined();
+    expect(message?.ack).toHaveBeenCalledTimes(1);
+    expect(message?.retry).not.toHaveBeenCalled();
+  });
+
+  it("acknowledges non-retryable failures without provider API key", async () => {
+    env.PAYMENT_PROVIDER_BASE_URL = "https://payments.example";
+    env.PAYMENT_PROVIDER_API_KEY = "";
 
     const queueMessage = createPaymentQueueMessage({
       batchId: "batch_001",
