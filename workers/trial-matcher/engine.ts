@@ -7,7 +7,7 @@ import {
 import type { WorkerLogger } from "@workers/shared/logger";
 import { normalizeQueueLanguage } from "@workers/shared/queues";
 import type { RateLimiter } from "@workers/shared/rate-limit";
-import { and, eq, notInArray } from "drizzle-orm";
+import { and, eq, inArray } from "drizzle-orm";
 import type { DrizzleD1Database } from "drizzle-orm/d1";
 import type OpenAI from "openai";
 import type * as schema from "~/lib/database/schema";
@@ -1527,23 +1527,35 @@ Return ONLY a JSON object:
     records: InsertClinicalTrialMatch[],
   ): Promise<void> {
     const D1_BATCH_SIZE = 5;
+    const DELETE_BATCH_SIZE = 5;
 
     if (records.length > 0) {
-      const idsToKeep = records.map((record) => record.id);
+      const idsToKeep = new Set(records.map((record) => record.id));
+      const existingIds = await this.db
+        .select({ id: clinicalTrialMatches.id })
+        .from(clinicalTrialMatches)
+        .where(eq(clinicalTrialMatches.patientId, patientId));
 
       for (let i = 0; i < records.length; i += D1_BATCH_SIZE) {
         const batch = records.slice(i, i + D1_BATCH_SIZE);
         await this.db.insert(clinicalTrialMatches).values(batch);
       }
 
-      await this.db
-        .delete(clinicalTrialMatches)
-        .where(
-          and(
-            eq(clinicalTrialMatches.patientId, patientId),
-            notInArray(clinicalTrialMatches.id, idsToKeep),
-          ),
-        );
+      const idsToDelete = existingIds
+        .map((record) => record.id)
+        .filter((id) => !idsToKeep.has(id));
+
+      for (let i = 0; i < idsToDelete.length; i += DELETE_BATCH_SIZE) {
+        const deleteBatch = idsToDelete.slice(i, i + DELETE_BATCH_SIZE);
+        await this.db
+          .delete(clinicalTrialMatches)
+          .where(
+            and(
+              eq(clinicalTrialMatches.patientId, patientId),
+              inArray(clinicalTrialMatches.id, deleteBatch),
+            ),
+          );
+      }
     } else {
       await this.db
         .delete(clinicalTrialMatches)
