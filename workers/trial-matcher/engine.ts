@@ -76,9 +76,67 @@ const STATUS_SCORE_MAP = new Map<string, number>([
 ]);
 
 const MIN_POSITIVE_FIT_SCORE = 4;
+const INTERVENTIONAL_STUDY_TYPE = "INTERVENTIONAL";
+const TREATMENT_PRIMARY_PURPOSE = "TREATMENT";
+const BASKET_TRIAL_DISEASE_MATCH_FACTOR = 0.7;
+const SUBTYPE_MISSING_MATCH_FACTOR = 0.92;
+const BROAD_CONDITION_TERMS = new Set(
+  [
+    "cancer",
+    "cancers",
+    "carcinoma",
+    "carcinomas",
+    "tumor",
+    "tumors",
+    "tumour",
+    "tumours",
+    "neoplasm",
+    "neoplasms",
+    "malignancy",
+    "malignancies",
+    "metastatic cancer",
+    "advanced cancer",
+    "metastatic carcinoma",
+    "advanced malignancy",
+    "advanced malignancies",
+    "solid tumor",
+    "solid tumors",
+    "solid tumour",
+    "solid tumours",
+    "advanced solid tumor",
+    "advanced solid tumors",
+    "advanced solid tumour",
+    "advanced solid tumours",
+    "advanced solid cancer",
+    "advanced solid cancers",
+    "advanced solid malignancy",
+    "advanced solid malignancies",
+  ].map((term) => term.toLowerCase()),
+);
+
+const BASKET_TRIAL_TERMS = [
+  "solid tumor",
+  "solid tumour",
+  "solid tumors",
+  "solid tumours",
+  "advanced solid tumor",
+  "advanced solid tumour",
+  "advanced solid tumors",
+  "advanced solid tumours",
+  "advanced solid cancers",
+  "advanced solid malignancy",
+  "advanced solid malignancies",
+  "advanced malignancy",
+  "advanced malignancies",
+  "advanced cancer",
+  "advanced cancers",
+  "metastatic solid tumor",
+  "metastatic solid tumour",
+] as const;
 
 const WEIGHTS = {
-  condition: 6,
+  condition: 40,
+  subtype: 30,
   biomarker: 12,
   mutation: 18,
   related: 3,
@@ -149,6 +207,10 @@ export interface ClinicalTrial {
   location: string;
   eligibility_criteria: string;
   conditions?: string[];
+  studyType?: string;
+  primaryPurpose?: string;
+  interventionTypes?: string[];
+  diseaseMatchFactor?: number;
   sex?: "male" | "female" | "all" | "unknown";
   minAge?: number | null;
   maxAge?: number | null;
@@ -173,6 +235,10 @@ export type MatchTrialsInput = {
 type InsertClinicalTrialMatch = typeof clinicalTrialMatches.$inferInsert;
 type PreAssessmentOutcome = {
   allowAssessment: boolean;
+  reasons: string[];
+};
+type TrialInclusionOutcome = {
+  include: boolean;
   reasons: string[];
 };
 
@@ -213,6 +279,7 @@ export class TrialMatcherEngine {
   private readonly searchTermsCacheLimit = 32;
   private readonly maxRetries = 3;
   private readonly requestTimeout = 30000;
+  private kaopuDisabled = false;
 
   constructor(
     private readonly client: GoogleGenAI,
@@ -364,6 +431,7 @@ export class TrialMatcherEngine {
           deferred.decision,
           trial.fitScore,
           deferred.relevanceScore,
+          trial.diseaseMatchFactor,
         );
         return this.createTrialMatchRecord({
           patientId: input.patientId,
@@ -417,6 +485,7 @@ export class TrialMatcherEngine {
         enriched.decision,
         trial.fitScore,
         enriched.relevanceScore,
+        trial.diseaseMatchFactor,
       );
 
       pendingRecords.push(
@@ -480,6 +549,7 @@ export class TrialMatcherEngine {
     const scoredTrial = {
       ...trial,
       fitScore: scored.fitScore,
+      diseaseMatchFactor: scored.diseaseMatchFactor,
       matchSignals: scored.matchSignals,
       warningSignals: scored.warningSignals,
     };
@@ -502,6 +572,7 @@ export class TrialMatcherEngine {
       enriched.decision,
       scoredTrial.fitScore,
       enriched.relevanceScore,
+      scoredTrial.diseaseMatchFactor,
     );
 
     this.logger.info("Single trial assessment complete", {
@@ -531,6 +602,8 @@ export class TrialMatcherEngine {
       [
         "protocolSection.identificationModule",
         "protocolSection.statusModule",
+        "protocolSection.designModule",
+        "protocolSection.armsInterventionsModule",
         "protocolSection.eligibilityModule",
         "protocolSection.contactsLocationsModule",
         "protocolSection.conditionsModule",
@@ -769,15 +842,39 @@ Return ONLY a JSON object with:
 
         const data = (await response.json()) as ClinicalTrialsApiResponse;
         const trials: ClinicalTrial[] = [];
+        const filterCounts = new Map<string, number>();
+        const conditionMatchers = this.buildConditionMatchers(searchTerms);
+        const highSpecificityTerms =
+          this.buildHighSpecificityTerms(searchTerms);
         for (const study of data.studies ?? []) {
           const trial = this.mapStudyToTrial(study, options?.originTag);
           if (!trial) continue;
-          const scored = this.scoreTrial(trial, searchTerms);
+          const inclusion = this.evaluateTrialInclusion(
+            trial,
+            conditionMatchers,
+            highSpecificityTerms,
+          );
+          if (!inclusion.include) {
+            this.incrementDeferredReasonCounts(filterCounts, inclusion.reasons);
+            continue;
+          }
+          const scored = this.scoreTrial(trial, searchTerms, {
+            conditionMatchers,
+            highSpecificityTerms,
+          });
           trials.push({
             ...trial,
             fitScore: scored.fitScore,
+            diseaseMatchFactor: scored.diseaseMatchFactor,
             matchSignals: scored.matchSignals,
             warningSignals: scored.warningSignals,
+          });
+        }
+        if (filterCounts.size > 0) {
+          this.logger.debug("Filtered ClinicalTrials.gov results", {
+            originTag: options?.originTag,
+            filtered: Object.fromEntries(filterCounts),
+            kept: trials.length,
           });
         }
         return { trials, nextPageToken: data.nextPageToken };
@@ -793,10 +890,15 @@ Return ONLY a JSON object with:
   private scoreTrial(
     trial: ClinicalTrial,
     searchTerms: TrialSearchTerms,
+    options?: {
+      conditionMatchers?: string[];
+      highSpecificityTerms?: string[];
+    },
   ): {
     fitScore: number;
     matchSignals: string[];
     warningSignals: string[];
+    diseaseMatchFactor: number;
   } {
     let score = 0;
     const matches = new Set<string>();
@@ -805,6 +907,18 @@ Return ONLY a JSON object with:
     const title = trial.title.toLowerCase();
     const criteria = trial.eligibility_criteria.toLowerCase();
     const combinedText = `${title}\n${criteria}`;
+
+    const conditionMatchers =
+      options?.conditionMatchers ?? this.buildConditionMatchers(searchTerms);
+    const highSpecificityTerms =
+      options?.highSpecificityTerms ??
+      this.buildHighSpecificityTerms(searchTerms);
+    const diseaseMatchFactor = this.computeDiseaseMatchFactor(
+      trial,
+      searchTerms,
+      conditionMatchers,
+      highSpecificityTerms,
+    );
 
     const variantTokenPattern = /\b([A-Z][0-9]{1,4}[A-Z])\b/gu;
     const patientVariantTokens = new Set<string>();
@@ -830,21 +944,15 @@ Return ONLY a JSON object with:
       }
     }
 
-    if (
-      combinedText.includes(searchTerms.condition.toLowerCase()) ||
-      trial.conditions?.some((cond) =>
-        cond.toLowerCase().includes(searchTerms.condition.toLowerCase()),
-      )
-    ) {
+    if (this.trialMatchesCondition(trial, conditionMatchers)) {
       score += WEIGHTS.condition;
-      matches.add(`Matches condition ${searchTerms.condition}`);
+      matches.add(`Matches cancer type: ${searchTerms.condition}`);
     }
 
     if (searchTerms.cancerSubtype) {
-      const normalizedSubtype = searchTerms.cancerSubtype.toLowerCase();
-      if (combinedText.includes(normalizedSubtype)) {
-        score += WEIGHTS.condition;
-        matches.add(`Matches subtype ${searchTerms.cancerSubtype}`);
+      if (this.trialMatchesSubtype(trial, searchTerms.cancerSubtype)) {
+        score += WEIGHTS.subtype;
+        matches.add(`Matches cancer subtype: ${searchTerms.cancerSubtype}`);
       }
     }
 
@@ -956,6 +1064,7 @@ Return ONLY a JSON object with:
       fitScore: Math.max(score, 0),
       matchSignals: Array.from(matches),
       warningSignals: Array.from(warnings),
+      diseaseMatchFactor,
     };
   }
 
@@ -1069,6 +1178,250 @@ Return ONLY a JSON object with:
       const key = reason || "unspecified";
       counts.set(key, (counts.get(key) ?? 0) + 1);
     }
+  }
+
+  private normalizeCtgovKey(value: string | null | undefined): string | null {
+    if (!value || typeof value !== "string") {
+      return null;
+    }
+    const normalized = value
+      .replace(/[_-]+/g, " ")
+      .replace(/\s+/g, " ")
+      .trim()
+      .toUpperCase()
+      .replace(/\s+/g, "_");
+    return normalized.length > 0 ? normalized : null;
+  }
+
+  private isBroadConditionTerm(value: string): boolean {
+    const normalized = value
+      .replace(/[_-]+/g, " ")
+      .replace(/\s+/g, " ")
+      .trim()
+      .toLowerCase();
+    if (!normalized) {
+      return true;
+    }
+    if (BROAD_CONDITION_TERMS.has(normalized)) {
+      return true;
+    }
+    return (
+      normalized.includes("solid tumor") ||
+      normalized.includes("solid tumour") ||
+      normalized === "cancer" ||
+      normalized === "tumor" ||
+      normalized === "tumour" ||
+      normalized === "carcinoma" ||
+      normalized === "neoplasm" ||
+      normalized === "malignancy"
+    );
+  }
+
+  private buildConditionMatchers(searchTerms: TrialSearchTerms): string[] {
+    const matchers = new Set<string>();
+    const candidates = [
+      searchTerms.condition,
+      ...(searchTerms.conditionKeywords ?? []),
+      searchTerms.cancerSubtype,
+    ].filter((term): term is string => typeof term === "string");
+
+    for (const candidate of candidates) {
+      const normalized = candidate.trim().toLowerCase();
+      if (!normalized) continue;
+      matchers.add(normalized);
+    }
+
+    const conditionLower = searchTerms.condition.toLowerCase();
+    const looksLikeCholangio =
+      conditionLower.includes("cholangiocarcinoma") ||
+      conditionLower.includes("bile duct") ||
+      conditionLower.includes("biliary");
+
+    if (looksLikeCholangio) {
+      for (const synonym of [
+        "cholangiocarcinoma",
+        "bile duct cancer",
+        "biliary tract cancer",
+        "biliary tract carcinoma",
+        "bile duct carcinoma",
+        "intrahepatic cholangiocarcinoma",
+        "extrahepatic cholangiocarcinoma",
+      ]) {
+        matchers.add(synonym);
+      }
+    }
+
+    return Array.from(matchers).filter(
+      (matcher) => !this.isBroadConditionTerm(matcher),
+    );
+  }
+
+  private trialMatchesCondition(
+    trial: ClinicalTrial,
+    matchers: string[],
+  ): boolean {
+    if (matchers.length === 0) {
+      return false;
+    }
+
+    const conditionsText = (trial.conditions ?? []).join(" | ").toLowerCase();
+    const titleText = trial.title.toLowerCase();
+    const criteriaText = trial.eligibility_criteria.toLowerCase();
+    const combined = `${titleText}\n${conditionsText}\n${criteriaText}`;
+
+    for (const matcher of matchers) {
+      if (matcher && combined.includes(matcher)) {
+        return true;
+      }
+    }
+
+    return false;
+  }
+
+  private trialMatchesSubtype(trial: ClinicalTrial, subtype: string): boolean {
+    const normalizedSubtype = subtype.trim().toLowerCase();
+    if (!normalizedSubtype) {
+      return false;
+    }
+
+    const conditionsText = (trial.conditions ?? []).join(" | ").toLowerCase();
+    const combined =
+      `${trial.title}\n${conditionsText}\n${trial.eligibility_criteria}`.toLowerCase();
+    return combined.includes(normalizedSubtype);
+  }
+
+  private computeDiseaseMatchFactor(
+    trial: ClinicalTrial,
+    searchTerms: TrialSearchTerms,
+    conditionMatchers: string[],
+    highSpecificityTerms: string[],
+  ): number {
+    const matchersAvailable = conditionMatchers.length > 0;
+    const matchesCondition = matchersAvailable
+      ? this.trialMatchesCondition(trial, conditionMatchers)
+      : false;
+
+    const subtype = searchTerms.cancerSubtype?.trim();
+    const matchesSubtype = subtype
+      ? this.trialMatchesSubtype(trial, subtype)
+      : false;
+    const isBasket = this.isBasketTrial(trial);
+    const hasBiomarkerOverlap = this.hasBiomarkerOverlap(
+      trial,
+      highSpecificityTerms,
+    );
+
+    if (matchesCondition) {
+      if (subtype) {
+        return matchesSubtype ? 1 : SUBTYPE_MISSING_MATCH_FACTOR;
+      }
+      return 1;
+    }
+
+    if (!matchersAvailable) {
+      return 1;
+    }
+
+    if (isBasket) {
+      if (hasBiomarkerOverlap) {
+        return BASKET_TRIAL_DISEASE_MATCH_FACTOR;
+      }
+      // Allow broad basket trials to surface even with weak/no biomarker
+      // overlap, but downweight them to avoid outranking disease-specific fits.
+      return BASKET_TRIAL_DISEASE_MATCH_FACTOR * 0.5;
+    }
+
+    return 0;
+  }
+
+  private isBasketTrial(trial: ClinicalTrial): boolean {
+    const conditionsText = (trial.conditions ?? []).join(" | ").toLowerCase();
+    const combined =
+      `${trial.title}\n${conditionsText}\n${trial.eligibility_criteria}`.toLowerCase();
+    return BASKET_TRIAL_TERMS.some((term) => combined.includes(term));
+  }
+
+  private buildHighSpecificityTerms(searchTerms: TrialSearchTerms): string[] {
+    return Array.from(
+      new Set(
+        [...searchTerms.biomarkers, ...searchTerms.mutationKeywords]
+          .map((term) => term.trim())
+          .filter(Boolean),
+      ),
+    );
+  }
+
+  private normalizeTextForOverlap(text: string): string {
+    return text.toLowerCase().replace(/[^a-z0-9]+/g, " ");
+  }
+
+  private computeBiomarkerOverlapCount(
+    trial: ClinicalTrial,
+    highSpecificityTerms: string[],
+  ): number {
+    if (highSpecificityTerms.length === 0) {
+      return 0;
+    }
+
+    const combined = this.normalizeTextForOverlap(
+      `${trial.title}\n${trial.eligibility_criteria}`,
+    );
+
+    let overlap = 0;
+
+    for (const term of highSpecificityTerms) {
+      const normalizedTerm = this.normalizeTextForOverlap(term).trim();
+      if (normalizedTerm.length < 3) {
+        continue;
+      }
+      if (combined.includes(normalizedTerm)) {
+        overlap += 1;
+      }
+    }
+
+    return overlap;
+  }
+
+  private hasBiomarkerOverlap(
+    trial: ClinicalTrial,
+    highSpecificityTerms: string[],
+  ): boolean {
+    return this.computeBiomarkerOverlapCount(trial, highSpecificityTerms) > 0;
+  }
+
+  private evaluateTrialInclusion(
+    trial: ClinicalTrial,
+    conditionMatchers: string[],
+    _highSpecificityTerms: string[],
+  ): TrialInclusionOutcome {
+    const reasons: string[] = [];
+
+    const studyTypeKey = this.normalizeCtgovKey(trial.studyType);
+    if (studyTypeKey && studyTypeKey !== INTERVENTIONAL_STUDY_TYPE) {
+      reasons.push(`Study type ${studyTypeKey}`);
+    }
+
+    const primaryPurposeKey = this.normalizeCtgovKey(trial.primaryPurpose);
+    if (primaryPurposeKey && primaryPurposeKey !== TREATMENT_PRIMARY_PURPOSE) {
+      reasons.push(`Primary purpose ${primaryPurposeKey}`);
+    }
+
+    const matchersAvailable = conditionMatchers.length > 0;
+    const matchesCondition = matchersAvailable
+      ? this.trialMatchesCondition(trial, conditionMatchers)
+      : false;
+    const isBasket = this.isBasketTrial(trial);
+
+    if (!matchesCondition && !isBasket) {
+      if (matchersAvailable) {
+        reasons.push("Condition mismatch");
+      }
+    }
+
+    return {
+      include: reasons.length === 0,
+      reasons,
+    };
   }
 
   private async assessEligibility(
@@ -1388,10 +1741,11 @@ Return ONLY a JSON object:
         }
 
         const mapped: TrialAssessment = {
-          decision:
+          decision: this.normalizeDecision(
             typeof entry.decision === "string" && entry.decision
               ? entry.decision
               : "More Information Needed",
+          ),
           rationale:
             typeof entry.rationale === "string" && entry.rationale
               ? entry.rationale
@@ -1459,14 +1813,21 @@ Return ONLY a JSON object:
     decision: keyof typeof DECISION_ORDER,
     fitScore?: number,
     relevanceScore?: number,
+    diseaseMatchFactor?: number,
   ): number {
+    const diseaseFactor =
+      typeof diseaseMatchFactor === "number" &&
+      Number.isFinite(diseaseMatchFactor)
+        ? Math.min(Math.max(diseaseMatchFactor, 0), 1)
+        : 1;
+
     // If the LLM provides a specific relevance score (0-100), prefer that as the base signal.
     if (typeof relevanceScore === "number" && Number.isFinite(relevanceScore)) {
       // Still penalize "Likely Ineligible" heavily even if relevance score is high (unlikely, but safe).
       if (decision === "Likely Ineligible") {
-        return Math.round(relevanceScore * 0.1);
+        return Math.round(relevanceScore * 0.1 * diseaseFactor);
       }
-      return Math.round(relevanceScore);
+      return Math.round(Math.round(relevanceScore) * diseaseFactor);
     }
 
     const decisionScore = DECISION_ORDER[decision] ?? DECISION_ORDER.Unknown;
@@ -1487,7 +1848,7 @@ Return ONLY a JSON object:
     const compositeScore =
       normalizedDecision * DECISION_SCORE_WEIGHT +
       normalizedFit * FIT_SCORE_WEIGHT;
-    return Math.round(compositeScore * 100);
+    return Math.round(compositeScore * 100 * diseaseFactor);
   }
 
   private createTrialMatchRecord({
@@ -1573,7 +1934,9 @@ Return ONLY a JSON object:
       "Cancer";
 
     const biomarkers = this.normalizeKeywords(parsed.biomarkers);
-    const keywords = this.normalizeKeywords(parsed.keywords);
+    const keywords = this.normalizeKeywords(parsed.keywords).filter(
+      (keyword) => !this.isBroadConditionTerm(keyword),
+    );
     const mutationKeywords = this.normalizeKeywords(parsed.mutationKeywords);
     const negativeKeywords = this.normalizeKeywords(parsed.negativeKeywords);
     const cancerSubtype =
@@ -1597,14 +1960,40 @@ Return ONLY a JSON object:
       this.deriveLocationFromContext(patientContext) ||
       DEFAULT_LOCATION_FALLBACK;
 
+    const rawConditionKeywords =
+      parsed.conditionKeywords && parsed.conditionKeywords.length > 0
+        ? this.normalizeKeywords(parsed.conditionKeywords)
+        : [];
+    const conditionKeywordSet = new Set<string>();
+    conditionKeywordSet.add(condition);
+    for (const keyword of rawConditionKeywords) {
+      if (!keyword) continue;
+      if (this.isBroadConditionTerm(keyword)) continue;
+      if (keyword.toLowerCase() === condition.toLowerCase()) continue;
+      conditionKeywordSet.add(keyword);
+    }
+
+    const conditionLower = condition.toLowerCase();
+    const looksLikeCholangio =
+      conditionLower.includes("cholangiocarcinoma") ||
+      conditionLower.includes("bile duct") ||
+      conditionLower.includes("biliary");
+    if (looksLikeCholangio) {
+      for (const synonym of [
+        "bile duct cancer",
+        "biliary tract cancer",
+        "intrahepatic cholangiocarcinoma",
+        "extrahepatic cholangiocarcinoma",
+      ]) {
+        conditionKeywordSet.add(this.cleanCondition(synonym));
+      }
+    }
+
     return {
       condition,
       biomarkers,
       location,
-      conditionKeywords:
-        parsed.conditionKeywords && parsed.conditionKeywords.length > 0
-          ? this.normalizeKeywords(parsed.conditionKeywords)
-          : [condition],
+      conditionKeywords: Array.from(conditionKeywordSet),
       keywords: keywords.length > 0 ? keywords : [condition],
       mutationKeywords,
       cancerSubtype,
@@ -1717,6 +2106,12 @@ Return ONLY a JSON object:
 
   private deriveConditionFromContext(context: string): string | null {
     const normalized = context.toLowerCase();
+    if (
+      normalized.includes("cholangiocarcinoma") ||
+      normalized.includes("bile duct")
+    ) {
+      return "Cholangiocarcinoma";
+    }
     if (normalized.includes("colorectal")) return "Colorectal Cancer";
     if (normalized.includes("lung cancer")) return "Lung Cancer";
     if (normalized.includes("breast cancer")) return "Breast Cancer";
@@ -1882,6 +2277,8 @@ Return ONLY a JSON object:
       [
         "protocolSection.identificationModule",
         "protocolSection.statusModule",
+        "protocolSection.designModule",
+        "protocolSection.armsInterventionsModule",
         "protocolSection.eligibilityModule",
         "protocolSection.contactsLocationsModule",
         "protocolSection.conditionsModule",
@@ -2002,6 +2399,8 @@ Return ONLY a JSON object:
     const protocol = study.protocolSection;
     const identification = protocol?.identificationModule;
     const status = protocol?.statusModule;
+    const design = protocol?.designModule;
+    const armsInterventions = protocol?.armsInterventionsModule;
     const eligibility = protocol?.eligibilityModule;
     const locations = protocol?.contactsLocationsModule?.locations;
     const conditions = protocol?.conditionsModule?.conditions;
@@ -2019,6 +2418,22 @@ Return ONLY a JSON object:
     const location = this.formatLocation(locations);
     const normalizedStatus = this.normalizeStatusKey(status?.overallStatus);
 
+    const studyType =
+      typeof design?.studyType === "string" ? design.studyType.trim() : null;
+    const primaryPurpose =
+      typeof design?.designInfo?.primaryPurpose === "string"
+        ? design.designInfo.primaryPurpose.trim()
+        : null;
+    const interventionTypes = Array.isArray(armsInterventions?.interventions)
+      ? armsInterventions.interventions
+          .map((entry: unknown) => {
+            if (!entry || typeof entry !== "object") return "";
+            const record = entry as { type?: unknown };
+            return typeof record.type === "string" ? record.type.trim() : "";
+          })
+          .filter(Boolean)
+      : null;
+
     return {
       nct_id: nctId,
       title,
@@ -2028,6 +2443,12 @@ Return ONLY a JSON object:
       eligibility_criteria:
         eligibility?.eligibilityCriteria ?? "No eligibility criteria provided.",
       conditions: Array.isArray(conditions) ? conditions : [],
+      studyType: studyType || undefined,
+      primaryPurpose: primaryPurpose || undefined,
+      interventionTypes:
+        interventionTypes && interventionTypes.length > 0
+          ? interventionTypes
+          : undefined,
       sex: this.normalizeTrialSex(eligibility?.sex),
       minAge: this.parseCtgovAge(eligibility?.minimumAge),
       maxAge: this.parseCtgovAge(eligibility?.maximumAge),
@@ -2041,7 +2462,14 @@ Return ONLY a JSON object:
       if (!trial.nct_id) continue;
       const key = trial.nct_id.toUpperCase();
       const existing = map.get(key);
-      if (!existing || (trial.fitScore ?? 0) > (existing.fitScore ?? 0)) {
+      const trialDisease = trial.diseaseMatchFactor ?? 1;
+      const existingDisease = existing?.diseaseMatchFactor ?? 1;
+      if (
+        !existing ||
+        trialDisease > existingDisease ||
+        (trialDisease === existingDisease &&
+          (trial.fitScore ?? 0) > (existing.fitScore ?? 0))
+      ) {
         map.set(key, trial);
       }
     }
@@ -2053,6 +2481,11 @@ Return ONLY a JSON object:
       this.getStatusPriority(a.statusKey) - this.getStatusPriority(b.statusKey);
     if (statusPriority !== 0) {
       return statusPriority;
+    }
+    const diseasePriority =
+      (b.diseaseMatchFactor ?? 1) - (a.diseaseMatchFactor ?? 1);
+    if (diseasePriority !== 0) {
+      return diseasePriority;
     }
     return (b.fitScore ?? 0) - (a.fitScore ?? 0);
   }
@@ -2180,18 +2613,25 @@ Return ONLY a JSON object:
       : null;
 
     if (cacheOptions && this.cache && fingerprint) {
-      const hit = await this.cache.read(cacheOptions.namespace, fingerprint);
-      if (hit?.response) {
-        this.logger.debug("LLM cache hit", {
+      try {
+        const hit = await this.cache.read(cacheOptions.namespace, fingerprint);
+        if (hit?.response) {
+          this.logger.debug("LLM cache hit", {
+            namespace: cacheOptions.namespace,
+            cacheKey: hit.cacheKey,
+          });
+          return hit.response;
+        }
+      } catch (error) {
+        this.logger.warn("LLM cache read failed, proceeding without cache", {
           namespace: cacheOptions.namespace,
-          cacheKey: hit.cacheKey,
+          error: error instanceof Error ? error.message : String(error),
         });
-        return hit.response;
       }
     }
 
     // 1) Try Kaopu/medgemma
-    if (this.kaopuClient) {
+    if (this.kaopuClient && !this.kaopuDisabled) {
       try {
         const response = await this.kaopuClient.chat.completions.create({
           model: MEDGEMMA_MODEL,
@@ -2201,21 +2641,35 @@ Return ONLY a JSON object:
         const text = extractKaopuText(response);
         if (text) {
           if (cacheOptions && this.cache && fingerprint) {
-            await this.cache.write({
-              namespace: cacheOptions.namespace,
-              fingerprint,
-              response: text,
-              ttlSeconds: cacheOptions.ttlSeconds,
-            });
+            try {
+              await this.cache.write({
+                namespace: cacheOptions.namespace,
+                fingerprint,
+                response: text,
+                ttlSeconds: cacheOptions.ttlSeconds,
+              });
+            } catch (error) {
+              this.logger.warn(
+                "LLM cache write failed, continuing without cache",
+                {
+                  namespace: cacheOptions.namespace,
+                  error: error instanceof Error ? error.message : String(error),
+                },
+              );
+            }
           }
           return text;
         }
         this.logger.warn("Kaopu response empty, falling back to Gemini");
       } catch (error) {
+        if (this.shouldDisableKaopu(error)) {
+          this.kaopuDisabled = true;
+        }
         this.logger.warn(
           "Kaopu medgemma request failed, using Gemini fallback",
           {
             error: error instanceof Error ? error.message : String(error),
+            kaopuDisabled: this.kaopuDisabled,
           },
         );
       }
@@ -2239,12 +2693,22 @@ Return ONLY a JSON object:
       const raw = getResponseText(response);
       if (raw && raw.trim().length > 0) {
         if (cacheOptions && this.cache && fingerprint) {
-          await this.cache.write({
-            namespace: cacheOptions.namespace,
-            fingerprint,
-            response: raw,
-            ttlSeconds: cacheOptions.ttlSeconds,
-          });
+          try {
+            await this.cache.write({
+              namespace: cacheOptions.namespace,
+              fingerprint,
+              response: raw,
+              ttlSeconds: cacheOptions.ttlSeconds,
+            });
+          } catch (error) {
+            this.logger.warn(
+              "LLM cache write failed, continuing without cache",
+              {
+                namespace: cacheOptions.namespace,
+                error: error instanceof Error ? error.message : String(error),
+              },
+            );
+          }
         }
         return raw;
       }
@@ -2267,18 +2731,42 @@ Return ONLY a JSON object:
       const text = extractKaopuText(response);
       if (text && text.trim().length > 0) {
         if (cacheOptions && this.cache && fingerprint) {
-          await this.cache.write({
-            namespace: cacheOptions.namespace,
-            fingerprint,
-            response: text,
-            ttlSeconds: cacheOptions.ttlSeconds,
-          });
+          try {
+            await this.cache.write({
+              namespace: cacheOptions.namespace,
+              fingerprint,
+              response: text,
+              ttlSeconds: cacheOptions.ttlSeconds,
+            });
+          } catch (error) {
+            this.logger.warn(
+              "LLM cache write failed, continuing without cache",
+              {
+                namespace: cacheOptions.namespace,
+                error: error instanceof Error ? error.message : String(error),
+              },
+            );
+          }
         }
         return text;
       }
     }
 
     throw new Error("LLM response was empty");
+  }
+
+  private shouldDisableKaopu(error: unknown): boolean {
+    if (!error) return false;
+
+    if (typeof error === "object" && error) {
+      const status = (error as { status?: unknown }).status;
+      if (typeof status === "number") {
+        return status === 401 || status === 403;
+      }
+    }
+
+    const message = error instanceof Error ? error.message : String(error);
+    return message.includes("401") || message.includes("403");
   }
 }
 

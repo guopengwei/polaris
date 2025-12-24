@@ -18,17 +18,11 @@ GEMINI_API_KEY="replace-with-gemini-api-key"
 # Comma-separated list of versioned base64 envelope keys (e.g. v1:base64key,v2:base64key).
 LLM_CACHE_ENCRYPTION_KEYS="replace-with-llm-cache-encryption-keys"
 
-# Webhook endpoint for observability alerts (e.g. Slack, Teams).
-ALERTS_WEBHOOK_URL="replace-with-alerts-webhook-url"
-
 # API token granting access to the Analytics Engine query API.
 ANALYTICS_API_TOKEN="replace-with-analytics-api-token"
 
 # API key used to submit payment batches to the external rewards provider.
-PAYMENT_PROVIDER_KEY="replace-with-payment-provider-key"
-
-# Shared secret for validating inbound payment provider webhook callbacks.
-PAYMENT_WEBHOOK_SECRET="replace-with-payment-webhook-secret"
+PAYMENT_PROVIDER_API_KEY="replace-with-payment-provider-api-key"
 
 # Encryption key identifier or secret used when encrypting export bundles.
 CAMPAIGN_EXPORT_ENCRYPTION_KEY="replace-with-campaign-export-encryption-key"

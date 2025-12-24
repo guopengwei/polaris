@@ -20,7 +20,7 @@ import {
 
 export type PaymentWorkerEnv = Env & {
   PAYMENT_PROVIDER_BASE_URL?: string;
-  PAYMENT_PROVIDER_KEY?: string;
+  PAYMENT_PROVIDER_API_KEY?: string;
 };
 
 const PAYMENT_QUEUE_NAME = "polaris-payments";
@@ -73,12 +73,16 @@ function resolveProviderBaseUrl(env: PaymentWorkerEnv): string {
   return baseUrl.replace(/\/+$/u, "");
 }
 
-function resolveProviderKey(env: PaymentWorkerEnv): string {
-  const key = (env as unknown as Record<string, unknown>).PAYMENT_PROVIDER_KEY;
-  if (typeof key !== "string" || key.length === 0) {
-    throw new PaymentProviderError("PAYMENT_PROVIDER_KEY is not set", false);
+function resolveProviderApiKey(env: PaymentWorkerEnv): string {
+  const apiKey = (env as unknown as Record<string, unknown>)
+    .PAYMENT_PROVIDER_API_KEY;
+  if (typeof apiKey !== "string" || apiKey.length === 0) {
+    throw new PaymentProviderError(
+      "PAYMENT_PROVIDER_API_KEY is not set",
+      false,
+    );
   }
-  return key;
+  return apiKey;
 }
 
 async function fetchPaymentBatch(env: PaymentWorkerEnv, batchId: string) {
@@ -120,13 +124,13 @@ async function submitPaymentBatch(
   message: PaymentQueueMessage,
 ) {
   const baseUrl = resolveProviderBaseUrl(env);
-  const apiKey = resolveProviderKey(env);
+  const apiKey = resolveProviderApiKey(env);
   const endpoint = `${baseUrl}/batches`;
   const response = await fetch(endpoint, {
     method: "POST",
     headers: {
       "content-type": "application/json",
-      authorization: `Bearer ${apiKey}`,
+      Authorization: `Bearer ${apiKey}`,
     },
     body: JSON.stringify({
       batchId: message.batchId,

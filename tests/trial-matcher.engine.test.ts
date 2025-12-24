@@ -1,6 +1,8 @@
 import type { GoogleGenAI } from "@google/genai";
 import { eq } from "drizzle-orm";
+import type OpenAI from "openai";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import type { EncryptedLlmCache } from "~/../workers/shared/llm-cache";
 import type { WorkerLogger } from "~/../workers/shared/logger";
 import { TrialMatcherEngine } from "~/../workers/trial-matcher/engine";
 import { clinicalTrialMatches, user } from "~/lib/database/schema";
@@ -107,6 +109,620 @@ describe("TrialMatcherEngine", () => {
     expect(urls.some((u: string) => u.includes("query.cond=GBM"))).toBe(true);
     expect(urls.some((u: string) => u.includes("query.cond=Astrocytoma"))).toBe(
       true,
+    );
+  });
+
+  it("filters out observational trials even when condition matches", async () => {
+    const patientId = "patient-filter-observational";
+
+    await context.db.insert(user).values({
+      id: patientId,
+      email: "filter-observational@example.com",
+      name: "Filter Observational",
+      emailVerified: true,
+      createdAt: new Date(),
+      updatedAt: new Date(),
+      role: "patient",
+    });
+
+    mockGenerateContent.mockResolvedValueOnce({
+      text: JSON.stringify({
+        condition: "Cholangiocarcinoma",
+        conditionKeywords: [],
+        biomarkers: [],
+        location: "United States",
+        keywords: [],
+        mutationKeywords: [],
+        demographics: {},
+      }),
+    });
+
+    (global.fetch as ReturnType<typeof vi.fn>).mockResolvedValue({
+      ok: true,
+      json: async () => ({
+        studies: [
+          {
+            protocolSection: {
+              identificationModule: {
+                nctId: "NCTOBS",
+                officialTitle: "Observational registry in Cholangiocarcinoma",
+              },
+              statusModule: { overallStatus: "RECRUITING" },
+              designModule: { studyType: "OBSERVATIONAL" },
+              eligibilityModule: {
+                eligibilityCriteria: "Criteria",
+                sex: "ALL",
+              },
+              conditionsModule: { conditions: ["Cholangiocarcinoma"] },
+              contactsLocationsModule: {
+                locations: [{ country: "United States" }],
+              },
+            },
+          },
+          {
+            protocolSection: {
+              identificationModule: {
+                nctId: "NCTTREAT",
+                officialTitle: "Targeted therapy in Cholangiocarcinoma",
+              },
+              statusModule: { overallStatus: "RECRUITING" },
+              designModule: {
+                studyType: "INTERVENTIONAL",
+                designInfo: { primaryPurpose: "TREATMENT" },
+              },
+              eligibilityModule: {
+                eligibilityCriteria: "Criteria",
+                sex: "ALL",
+              },
+              conditionsModule: { conditions: ["Cholangiocarcinoma"] },
+              contactsLocationsModule: {
+                locations: [{ country: "United States" }],
+              },
+            },
+          },
+        ],
+      }),
+    });
+
+    mockGenerateContent.mockResolvedValueOnce({
+      text: "[]",
+    });
+
+    await engine.matchTrials({
+      patientId,
+      contextSummary: "Patient has cholangiocarcinoma.",
+      language: "en",
+      assessmentLimit: 10,
+    });
+
+    const matches = await context.db
+      .select()
+      .from(clinicalTrialMatches)
+      .where(eq(clinicalTrialMatches.patientId, patientId));
+
+    expect(matches.some((match) => match.nctId === "NCTOBS")).toBe(false);
+    expect(matches.some((match) => match.nctId === "NCTTREAT")).toBe(true);
+  });
+
+  it("filters out interventional non-treatment primary purpose trials", async () => {
+    const patientId = "patient-filter-primary-purpose";
+
+    await context.db.insert(user).values({
+      id: patientId,
+      email: "filter-primary-purpose@example.com",
+      name: "Filter Primary Purpose",
+      emailVerified: true,
+      createdAt: new Date(),
+      updatedAt: new Date(),
+      role: "patient",
+    });
+
+    mockGenerateContent.mockResolvedValueOnce({
+      text: JSON.stringify({
+        condition: "Cholangiocarcinoma",
+        conditionKeywords: [],
+        biomarkers: [],
+        location: "United States",
+        keywords: [],
+        mutationKeywords: [],
+        demographics: {},
+      }),
+    });
+
+    (global.fetch as ReturnType<typeof vi.fn>).mockResolvedValue({
+      ok: true,
+      json: async () => ({
+        studies: [
+          {
+            protocolSection: {
+              identificationModule: {
+                nctId: "NCTDIAG",
+                officialTitle: "Diagnostic imaging in Cholangiocarcinoma",
+              },
+              statusModule: { overallStatus: "RECRUITING" },
+              designModule: {
+                studyType: "INTERVENTIONAL",
+                designInfo: { primaryPurpose: "DIAGNOSTIC" },
+              },
+              eligibilityModule: {
+                eligibilityCriteria: "Criteria",
+                sex: "ALL",
+              },
+              conditionsModule: { conditions: ["Cholangiocarcinoma"] },
+              contactsLocationsModule: {
+                locations: [{ country: "United States" }],
+              },
+            },
+          },
+          {
+            protocolSection: {
+              identificationModule: {
+                nctId: "NCTTREAT2",
+                officialTitle: "Immunotherapy in Cholangiocarcinoma",
+              },
+              statusModule: { overallStatus: "RECRUITING" },
+              designModule: {
+                studyType: "INTERVENTIONAL",
+                designInfo: { primaryPurpose: "TREATMENT" },
+              },
+              eligibilityModule: {
+                eligibilityCriteria: "Criteria",
+                sex: "ALL",
+              },
+              conditionsModule: { conditions: ["Cholangiocarcinoma"] },
+              contactsLocationsModule: {
+                locations: [{ country: "United States" }],
+              },
+            },
+          },
+        ],
+      }),
+    });
+
+    mockGenerateContent.mockResolvedValueOnce({
+      text: "[]",
+    });
+
+    await engine.matchTrials({
+      patientId,
+      contextSummary: "Patient has cholangiocarcinoma.",
+      language: "en",
+      assessmentLimit: 10,
+    });
+
+    const matches = await context.db
+      .select()
+      .from(clinicalTrialMatches)
+      .where(eq(clinicalTrialMatches.patientId, patientId));
+
+    expect(matches.some((match) => match.nctId === "NCTDIAG")).toBe(false);
+    expect(matches.some((match) => match.nctId === "NCTTREAT2")).toBe(true);
+  });
+
+  it("does not expand condition searches using broad umbrella terms", async () => {
+    const patientId = "patient-filter-broad-condition-keywords";
+
+    await context.db.insert(user).values({
+      id: patientId,
+      email: "filter-broad-keywords@example.com",
+      name: "Filter Broad Condition Keywords",
+      emailVerified: true,
+      createdAt: new Date(),
+      updatedAt: new Date(),
+      role: "patient",
+    });
+
+    mockGenerateContent.mockResolvedValueOnce({
+      text: JSON.stringify({
+        condition: "Cholangiocarcinoma",
+        conditionKeywords: [
+          "Bile Duct Cancer",
+          "Solid Tumor",
+          "Advanced Solid Tumor",
+        ],
+        biomarkers: [],
+        location: "United States",
+        keywords: [],
+        mutationKeywords: [],
+        demographics: {},
+      }),
+    });
+
+    (global.fetch as ReturnType<typeof vi.fn>).mockResolvedValue({
+      ok: true,
+      json: async () => ({ studies: [] }),
+    });
+
+    await engine.matchTrials({
+      patientId,
+      contextSummary: "Patient summary",
+      language: "en",
+      assessmentLimit: 5,
+    });
+
+    const fetchCalls = (global.fetch as ReturnType<typeof vi.fn>).mock.calls;
+    const urls = fetchCalls.map((call: unknown[]) => String(call[0]));
+
+    expect(
+      urls.some((u: string) => u.includes("query.cond=Bile+Duct+Cancer")),
+    ).toBe(true);
+    expect(urls.some((u: string) => u.includes("query.cond=Solid+Tumor"))).toBe(
+      false,
+    );
+    expect(
+      urls.some((u: string) => u.includes("query.cond=Advanced+Solid+Tumor")),
+    ).toBe(false);
+  });
+
+  it("includes basket solid tumor trials even without biomarker overlap but favors overlaps", async () => {
+    const patientId = "patient-filter-basket-trials";
+
+    await context.db.insert(user).values({
+      id: patientId,
+      email: "filter-basket@example.com",
+      name: "Filter Basket Trials",
+      emailVerified: true,
+      createdAt: new Date(),
+      updatedAt: new Date(),
+      role: "patient",
+    });
+
+    mockGenerateContent.mockResolvedValueOnce({
+      text: JSON.stringify({
+        condition: "Cholangiocarcinoma",
+        conditionKeywords: [],
+        biomarkers: ["IDH1"],
+        location: "United States",
+        keywords: [],
+        mutationKeywords: [],
+        demographics: {},
+      }),
+    });
+
+    (global.fetch as ReturnType<typeof vi.fn>).mockResolvedValue({
+      ok: true,
+      json: async () => ({
+        studies: [
+          {
+            protocolSection: {
+              identificationModule: {
+                nctId: "NCTBASKETMATCH",
+                officialTitle: "IDH1 inhibitor in advanced solid tumors",
+              },
+              statusModule: { overallStatus: "RECRUITING" },
+              designModule: {
+                studyType: "INTERVENTIONAL",
+                designInfo: { primaryPurpose: "TREATMENT" },
+              },
+              eligibilityModule: {
+                eligibilityCriteria: "Inclusion: IDH1 mutation.",
+                sex: "ALL",
+              },
+              conditionsModule: { conditions: ["Advanced Solid Tumors"] },
+              contactsLocationsModule: {
+                locations: [{ country: "United States" }],
+              },
+            },
+          },
+          {
+            protocolSection: {
+              identificationModule: {
+                nctId: "NCTBASKETNOMATCH",
+                officialTitle:
+                  "HER2 therapy in advanced solid tumors and breast cancer",
+              },
+              statusModule: { overallStatus: "RECRUITING" },
+              designModule: {
+                studyType: "INTERVENTIONAL",
+                designInfo: { primaryPurpose: "TREATMENT" },
+              },
+              eligibilityModule: {
+                eligibilityCriteria: "Inclusion: HER2 expression.",
+                sex: "ALL",
+              },
+              conditionsModule: {
+                conditions: ["Advanced Solid Tumors", "Breast Cancer"],
+              },
+              contactsLocationsModule: {
+                locations: [{ country: "United States" }],
+              },
+            },
+          },
+        ],
+      }),
+    });
+
+    mockGenerateContent.mockResolvedValueOnce({
+      text: "[]",
+    });
+
+    const storedCount = await engine.matchTrials({
+      patientId,
+      contextSummary: "Patient has cholangiocarcinoma with an IDH1 mutation.",
+      language: "en",
+      assessmentLimit: 10,
+    });
+
+    const matches = await context.db
+      .select()
+      .from(clinicalTrialMatches)
+      .where(eq(clinicalTrialMatches.patientId, patientId));
+
+    const storedLog = mockLoggerInfo.mock.calls.find(
+      (call) => call[0] === "Stored trial matches",
+    );
+
+    expect(storedCount).toBe(2);
+    expect(storedLog?.[1]?.stored).toBe(2);
+    const withOverlap = matches.find(
+      (match) => match.nctId === "NCTBASKETMATCH",
+    );
+    const withoutOverlap = matches.find(
+      (match) => match.nctId === "NCTBASKETNOMATCH",
+    );
+
+    expect(withOverlap).toBeDefined();
+    expect(withoutOverlap).toBeDefined();
+    expect(withOverlap?.rankingScore).toBeGreaterThan(
+      withoutOverlap?.rankingScore ?? 0,
+    );
+  });
+
+  it("weights cancer type higher than basket trial relevance", async () => {
+    const patientId = "patient-weight-cancer-over-basket";
+
+    await context.db.insert(user).values({
+      id: patientId,
+      email: "weight-cancer@example.com",
+      name: "Weight Cancer",
+      emailVerified: true,
+      createdAt: new Date(),
+      updatedAt: new Date(),
+      role: "patient",
+    });
+
+    mockGenerateContent.mockResolvedValueOnce({
+      text: JSON.stringify({
+        condition: "Lung Cancer",
+        conditionKeywords: [],
+        biomarkers: ["EGFR"],
+        location: "United States",
+        keywords: [],
+        mutationKeywords: [],
+        demographics: {},
+      }),
+    });
+
+    (global.fetch as ReturnType<typeof vi.fn>).mockResolvedValue({
+      ok: true,
+      json: async () => ({
+        studies: [
+          {
+            protocolSection: {
+              identificationModule: {
+                nctId: "NCTDISEASE",
+                officialTitle: "Lung cancer trial without EGFR requirement",
+              },
+              statusModule: { overallStatus: "RECRUITING" },
+              designModule: {
+                studyType: "INTERVENTIONAL",
+                designInfo: { primaryPurpose: "TREATMENT" },
+              },
+              eligibilityModule: {
+                eligibilityCriteria: "Inclusion: Lung cancer.",
+                sex: "ALL",
+              },
+              conditionsModule: { conditions: ["Lung Cancer"] },
+              contactsLocationsModule: {
+                locations: [{ country: "United States" }],
+              },
+            },
+          },
+          {
+            protocolSection: {
+              identificationModule: {
+                nctId: "NCTBASKETEGFR",
+                officialTitle: "EGFR inhibitor in advanced solid tumors",
+              },
+              statusModule: { overallStatus: "RECRUITING" },
+              designModule: {
+                studyType: "INTERVENTIONAL",
+                designInfo: { primaryPurpose: "TREATMENT" },
+              },
+              eligibilityModule: {
+                eligibilityCriteria:
+                  "Inclusion: EGFR alteration in solid tumors.",
+                sex: "ALL",
+              },
+              conditionsModule: { conditions: ["Advanced Solid Tumors"] },
+              contactsLocationsModule: {
+                locations: [{ country: "United States" }],
+              },
+            },
+          },
+        ],
+      }),
+    });
+
+    mockGenerateContent.mockImplementationOnce((args) => {
+      const callArgs = args as {
+        contents: { parts: { text: string }[] }[];
+      };
+      const prompt = callArgs.contents[0]?.parts[0]?.text ?? "";
+      const keys = Array.from(prompt.matchAll(/Trial Key: ([^\n]+)/g)).map(
+        (match) => match[1] ?? "",
+      );
+      return {
+        text: JSON.stringify(
+          keys.filter(Boolean).map((key) => ({
+            trialKey: key,
+            decision: "Potential Fit",
+            rationale: "Test rationale",
+            matched_criteria: [],
+            missing_information: [],
+            relevance_score: 80,
+          })),
+        ),
+      };
+    });
+
+    await engine.matchTrials({
+      patientId,
+      contextSummary: "Patient has lung cancer.",
+      language: "en",
+      assessmentLimit: 10,
+    });
+
+    const matches = await context.db
+      .select()
+      .from(clinicalTrialMatches)
+      .where(eq(clinicalTrialMatches.patientId, patientId));
+
+    const diseaseMatch = matches.find((match) => match.nctId === "NCTDISEASE");
+    const basketMatch = matches.find(
+      (match) => match.nctId === "NCTBASKETEGFR",
+    );
+
+    expect(diseaseMatch?.rankingScore).toBeDefined();
+    expect(basketMatch?.rankingScore).toBeDefined();
+    expect(diseaseMatch?.rankingScore).toBeGreaterThan(
+      basketMatch?.rankingScore ?? 0,
+    );
+  });
+
+  it("prioritizes cancer subtype matches when subtype is known", async () => {
+    const patientId = "patient-weight-subtype";
+
+    await context.db.insert(user).values({
+      id: patientId,
+      email: "weight-subtype@example.com",
+      name: "Weight Subtype",
+      emailVerified: true,
+      createdAt: new Date(),
+      updatedAt: new Date(),
+      role: "patient",
+    });
+
+    mockGenerateContent.mockResolvedValueOnce({
+      text: JSON.stringify({
+        condition: "Cholangiocarcinoma",
+        conditionKeywords: [],
+        biomarkers: [],
+        location: "United States",
+        keywords: [],
+        mutationKeywords: [],
+        cancerSubtype: "Intrahepatic Cholangiocarcinoma",
+        demographics: {},
+      }),
+    });
+
+    (global.fetch as ReturnType<typeof vi.fn>).mockResolvedValue({
+      ok: true,
+      json: async () => ({
+        studies: [
+          {
+            protocolSection: {
+              identificationModule: {
+                nctId: "NCTSUBTYPEMATCH",
+                officialTitle: "Study in Intrahepatic Cholangiocarcinoma",
+              },
+              statusModule: { overallStatus: "RECRUITING" },
+              designModule: {
+                studyType: "INTERVENTIONAL",
+                designInfo: { primaryPurpose: "TREATMENT" },
+              },
+              eligibilityModule: {
+                eligibilityCriteria:
+                  "Inclusion: intrahepatic cholangiocarcinoma.",
+                sex: "ALL",
+              },
+              conditionsModule: {
+                conditions: [
+                  "Cholangiocarcinoma",
+                  "Intrahepatic Cholangiocarcinoma",
+                ],
+              },
+              contactsLocationsModule: {
+                locations: [{ country: "United States" }],
+              },
+            },
+          },
+          {
+            protocolSection: {
+              identificationModule: {
+                nctId: "NCTSUBTYPEMISS",
+                officialTitle: "Study in Extrahepatic Cholangiocarcinoma",
+              },
+              statusModule: { overallStatus: "RECRUITING" },
+              designModule: {
+                studyType: "INTERVENTIONAL",
+                designInfo: { primaryPurpose: "TREATMENT" },
+              },
+              eligibilityModule: {
+                eligibilityCriteria:
+                  "Inclusion: extrahepatic cholangiocarcinoma.",
+                sex: "ALL",
+              },
+              conditionsModule: {
+                conditions: [
+                  "Cholangiocarcinoma",
+                  "Extrahepatic Cholangiocarcinoma",
+                ],
+              },
+              contactsLocationsModule: {
+                locations: [{ country: "United States" }],
+              },
+            },
+          },
+        ],
+      }),
+    });
+
+    mockGenerateContent.mockImplementationOnce((args) => {
+      const callArgs = args as {
+        contents: { parts: { text: string }[] }[];
+      };
+      const prompt = callArgs.contents[0]?.parts[0]?.text ?? "";
+      const keys = Array.from(prompt.matchAll(/Trial Key: ([^\n]+)/g)).map(
+        (match) => match[1] ?? "",
+      );
+      return {
+        text: JSON.stringify(
+          keys.filter(Boolean).map((key) => ({
+            trialKey: key,
+            decision: "Potential Fit",
+            rationale: "Test rationale",
+            matched_criteria: [],
+            missing_information: [],
+            relevance_score: 80,
+          })),
+        ),
+      };
+    });
+
+    await engine.matchTrials({
+      patientId,
+      contextSummary: "Patient has intrahepatic cholangiocarcinoma.",
+      language: "en",
+      assessmentLimit: 10,
+    });
+
+    const matches = await context.db
+      .select()
+      .from(clinicalTrialMatches)
+      .where(eq(clinicalTrialMatches.patientId, patientId));
+
+    const subtypeMatch = matches.find(
+      (match) => match.nctId === "NCTSUBTYPEMATCH",
+    );
+    const subtypeMiss = matches.find(
+      (match) => match.nctId === "NCTSUBTYPEMISS",
+    );
+
+    expect(subtypeMatch?.rankingScore).toBeDefined();
+    expect(subtypeMiss?.rankingScore).toBeDefined();
+    expect(subtypeMatch?.rankingScore).toBeGreaterThan(
+      subtypeMiss?.rankingScore ?? 0,
     );
   });
 
@@ -483,6 +1099,154 @@ describe("TrialMatcherEngine", () => {
     });
 
     expect(mockGenerateContent).toHaveBeenCalledTimes(2);
+  });
+
+  it("continues when the LLM cache fails", async () => {
+    const patientId = "patient-cache-failure";
+
+    await context.db.insert(user).values({
+      id: patientId,
+      email: "cache-failure@example.com",
+      name: "Cache Failure User",
+      emailVerified: true,
+      createdAt: new Date(),
+      updatedAt: new Date(),
+      role: "patient",
+    });
+
+    const cache = {
+      read: vi.fn(async () => {
+        throw new Error("cache read failure");
+      }),
+      write: vi.fn(async () => {
+        throw new Error("cache write failure");
+      }),
+    } as unknown as EncryptedLlmCache;
+
+    const engineWithCache = new TrialMatcherEngine(
+      mockClient,
+      context.db,
+      mockLogger,
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      cache,
+    );
+
+    mockGenerateContent.mockResolvedValue({
+      text: JSON.stringify({
+        condition: "Lung Cancer",
+        conditionKeywords: [],
+        biomarkers: [],
+        location: "United States",
+        keywords: [],
+        mutationKeywords: [],
+        demographics: {},
+      }),
+    });
+
+    (global.fetch as ReturnType<typeof vi.fn>).mockResolvedValue({
+      ok: true,
+      json: async () => ({ studies: [] }),
+    });
+
+    await expect(
+      engineWithCache.matchTrials({
+        patientId,
+        contextSummary: "Patient summary",
+        language: "en",
+      }),
+    ).resolves.toBe(0);
+
+    expect(cache.read).toHaveBeenCalled();
+    expect(cache.write).toHaveBeenCalled();
+  });
+
+  it("stops calling Kaopu after a 403 response", async () => {
+    const patientId = "patient-kaopu-disabled";
+
+    await context.db.insert(user).values({
+      id: patientId,
+      email: "kaopu-disabled@example.com",
+      name: "Kaopu Disabled",
+      emailVerified: true,
+      createdAt: new Date(),
+      updatedAt: new Date(),
+      role: "patient",
+    });
+
+    const kaopuCreate = vi.fn(async () => {
+      const error = Object.assign(new Error("403 error code: 1003"), {
+        status: 403,
+      });
+      throw error;
+    });
+    const kaopuClient = {
+      chat: { completions: { create: kaopuCreate } },
+    } as unknown as OpenAI;
+
+    const engineWithKaopu = new TrialMatcherEngine(
+      mockClient,
+      context.db,
+      mockLogger,
+      undefined,
+      kaopuClient,
+    );
+
+    mockGenerateContent
+      .mockResolvedValueOnce({
+        text: JSON.stringify({
+          condition: "Lung Cancer",
+          conditionKeywords: [],
+          biomarkers: [],
+          location: "United States",
+          keywords: [],
+          mutationKeywords: [],
+          demographics: {},
+        }),
+      })
+      .mockResolvedValueOnce({
+        text: JSON.stringify([
+          {
+            trialKey: "NCTKAOPU-0",
+            nctId: "NCTKAOPU",
+            decision: "Potential Fit",
+            rationale: "Fallback succeeded",
+            matched_criteria: [],
+            missing_information: [],
+            relevance_score: 80,
+          },
+        ]),
+      });
+
+    (global.fetch as ReturnType<typeof vi.fn>).mockResolvedValue({
+      ok: true,
+      json: async () => ({
+        studies: [
+          {
+            protocolSection: {
+              identificationModule: {
+                nctId: "NCTKAOPU",
+                officialTitle: "Kaopu Failure Trial",
+              },
+              statusModule: { overallStatus: "RECRUITING" },
+              eligibilityModule: { eligibilityCriteria: "Criteria" },
+              conditionsModule: { conditions: ["Lung Cancer"] },
+            },
+          },
+        ],
+      }),
+    });
+
+    await engineWithKaopu.matchTrials({
+      patientId,
+      contextSummary: "Patient has lung cancer.",
+      language: "en",
+      assessmentLimit: 1,
+    });
+
+    expect(kaopuCreate).toHaveBeenCalledTimes(1);
   });
 
   it("replaces large match sets without exceeding SQLite variable limits", async () => {
