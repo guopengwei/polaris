@@ -195,6 +195,15 @@ async function processTrialMatchingJob(
                   .map((entry) => (typeof entry === "string" ? entry : ""))
                   .filter(Boolean)
               : undefined,
+            negativeKeywords: Array.isArray(searchOverrides.negativeKeywords)
+              ? searchOverrides.negativeKeywords
+                  .map((entry) => (typeof entry === "string" ? entry : ""))
+                  .filter(Boolean)
+              : undefined,
+            cancerSubtype:
+              typeof searchOverrides.cancerSubtype === "string"
+                ? searchOverrides.cancerSubtype
+                : undefined,
             location:
               typeof searchOverrides.location === "string"
                 ? searchOverrides.location
