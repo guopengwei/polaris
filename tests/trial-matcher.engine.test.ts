@@ -221,6 +221,105 @@ describe("TrialMatcherEngine", () => {
     expect(matchA?.rankingScore).toBeGreaterThan(matchB?.rankingScore ?? 0);
   });
 
+  it("applies exact variant bonus when variant token matches trial text", async () => {
+    const patientId = "patient-variant-bonus-test";
+
+    await context.db.insert(user).values({
+      id: patientId,
+      email: "variant@example.com",
+      name: "Variant User",
+      emailVerified: true,
+      createdAt: new Date(),
+      updatedAt: new Date(),
+      role: "patient",
+    });
+
+    mockGenerateContent.mockResolvedValueOnce({
+      text: JSON.stringify({
+        condition: "Melanoma",
+        conditionKeywords: [],
+        biomarkers: [],
+        location: "United States",
+        keywords: [],
+        mutationKeywords: ["BRAF", "BRAF-V600E"],
+        demographics: {},
+      }),
+    });
+
+    const mockTrialsResponse = {
+      studies: [
+        {
+          protocolSection: {
+            identificationModule: {
+              nctId: "NCTVARIANT",
+              officialTitle: "Melanoma Study for BRAF V600E",
+            },
+            statusModule: { overallStatus: "RECRUITING" },
+            eligibilityModule: {
+              eligibilityCriteria: "Inclusion: Melanoma with BRAF V600E.",
+            },
+            conditionsModule: { conditions: ["Melanoma"] },
+            contactsLocationsModule: {
+              locations: [{ country: "United States" }],
+            },
+          },
+        },
+        {
+          protocolSection: {
+            identificationModule: {
+              nctId: "NCTGENERIC",
+              officialTitle: "Melanoma Study for BRAF mutation",
+            },
+            statusModule: { overallStatus: "RECRUITING" },
+            eligibilityModule: {
+              eligibilityCriteria: "Inclusion: Melanoma with BRAF mutation.",
+            },
+            conditionsModule: { conditions: ["Melanoma"] },
+            contactsLocationsModule: {
+              locations: [{ country: "United States" }],
+            },
+          },
+        },
+      ],
+    };
+
+    (global.fetch as ReturnType<typeof vi.fn>).mockResolvedValue({
+      ok: true,
+      json: async () => mockTrialsResponse,
+    });
+
+    mockGenerateContent.mockResolvedValueOnce({
+      text: "{}",
+    });
+
+    await engine.matchTrials({
+      patientId,
+      contextSummary: "Patient has melanoma with BRAF V600E mutation.",
+      assessmentLimit: 1,
+      language: "en",
+    });
+
+    const matches = await context.db
+      .select()
+      .from(clinicalTrialMatches)
+      .where(eq(clinicalTrialMatches.patientId, patientId));
+
+    const variantMatch = matches.find((match) => match.nctId === "NCTVARIANT");
+    const genericMatch = matches.find((match) => match.nctId === "NCTGENERIC");
+
+    expect(variantMatch).toBeDefined();
+    expect(genericMatch).toBeDefined();
+
+    const variantCriteria = JSON.parse(variantMatch?.matchedCriteria ?? "[]");
+    const genericCriteria = JSON.parse(genericMatch?.matchedCriteria ?? "[]");
+
+    expect(variantCriteria).toContain("Variant: V600E");
+    expect(genericCriteria).not.toContain("Variant: V600E");
+    expect(variantMatch?.rankingScore).toBeGreaterThan(
+      genericMatch?.rankingScore ?? 0,
+    );
+  });
+
   it("passes moderate-length context without truncation", async () => {
     // Verifies that context under MAX_CONTEXT_CHARS (50k) is passed in full
     const patientId = "patient-context-test";
@@ -270,5 +369,125 @@ describe("TrialMatcherEngine", () => {
 
     expect(sentPrompt).toContain(longContext);
     expect(sentPrompt.length).toBeGreaterThan(5000);
+  });
+
+  it("respects location overrides even without the strict toggle", async () => {
+    const patientId = "patient-location-filter";
+
+    await context.db.insert(user).values({
+      id: patientId,
+      email: "location@example.com",
+      name: "Location User",
+      emailVerified: true,
+      createdAt: new Date(),
+      updatedAt: new Date(),
+      role: "patient",
+    });
+
+    mockGenerateContent.mockResolvedValue({
+      text: JSON.stringify({
+        condition: "Lung Cancer",
+        conditionKeywords: [],
+        biomarkers: [],
+        location: "United States",
+        keywords: [],
+        mutationKeywords: [],
+        demographics: {},
+      }),
+    });
+
+    (global.fetch as ReturnType<typeof vi.fn>).mockResolvedValue({
+      ok: true,
+      json: async () => ({
+        studies: [
+          {
+            protocolSection: {
+              identificationModule: {
+                nctId: "NCTLOCATION",
+                officialTitle: "Trial in California",
+              },
+              statusModule: { overallStatus: "RECRUITING" },
+              eligibilityModule: { eligibilityCriteria: "Criteria" },
+              conditionsModule: { conditions: ["Lung Cancer"] },
+              contactsLocationsModule: {
+                locations: [{ city: "Los Angeles", state: "California" }],
+              },
+            },
+          },
+        ],
+      }),
+    });
+
+    await engine.matchTrials({
+      patientId,
+      contextSummary: "Patient prefers New York",
+      assessmentLimit: 1,
+      language: "en",
+      searchOverrides: { location: "New York" },
+    });
+
+    const matches = await context.db
+      .select()
+      .from(clinicalTrialMatches)
+      .where(eq(clinicalTrialMatches.patientId, patientId));
+
+    expect(matches).toHaveLength(1);
+    const missingInformation = JSON.parse(
+      matches[0]?.missingInformation ?? "[]",
+    );
+    expect(missingInformation).toContain("Location preference: New York");
+  });
+
+  it("caches search terms per override combination", async () => {
+    const patientId = "patient-override-cache";
+
+    await context.db.insert(user).values({
+      id: patientId,
+      email: "override@example.com",
+      name: "Override User",
+      emailVerified: true,
+      createdAt: new Date(),
+      updatedAt: new Date(),
+      role: "patient",
+    });
+
+    mockGenerateContent.mockResolvedValue({
+      text: JSON.stringify({
+        condition: "Glioblastoma",
+        conditionKeywords: [],
+        biomarkers: [],
+        location: "Chicago",
+        keywords: [],
+        mutationKeywords: [],
+        demographics: {},
+      }),
+    });
+
+    (global.fetch as ReturnType<typeof vi.fn>).mockResolvedValue({
+      ok: true,
+      json: async () => ({ studies: [] }),
+    });
+
+    const baseInput = {
+      patientId,
+      contextSummary: "Patient summary",
+      assessmentLimit: 1,
+      language: "en",
+    } as const;
+
+    await engine.matchTrials({
+      ...baseInput,
+      searchOverrides: { location: "Boston" },
+    });
+    await engine.matchTrials({
+      ...baseInput,
+      searchOverrides: { location: "Boston" },
+    });
+    await engine.matchTrials({
+      ...baseInput,
+      searchOverrides: { location: "Seattle" },
+    });
+
+    expect(mockGenerateContent).toHaveBeenCalledTimes(2);
   });
 });

@@ -154,7 +154,24 @@ export const trialMatchingQueueMessageSchema = z.object({
   language: z.string().optional().default("en"),
   traceId: z.string().min(8),
   queuedAt: z.number().int().nonnegative(),
-  metadata: z.record(z.unknown()).optional(),
+  metadata: z
+    .object({
+      strictLocation: z.boolean().optional(),
+      searchOverrides: z
+        .object({
+          condition: z.string().optional(),
+          biomarkers: z.array(z.string()).optional(),
+          mutationKeywords: z.array(z.string()).optional(),
+          keywords: z.array(z.string()).optional(),
+          location: z.string().optional(),
+          therapyFocus: z
+            .enum(["targeted", "immunotherapy", "cell", "any"])
+            .optional(),
+        })
+        .optional(),
+    })
+    .passthrough()
+    .optional(),
 });
 
 export type TrialMatchingQueueMessage = z.infer<

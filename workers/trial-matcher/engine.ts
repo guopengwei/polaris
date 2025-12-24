@@ -1,6 +1,11 @@
 import { type GoogleGenAI, ThinkingLevel } from "@google/genai";
 import { DEFAULT_KAOPU_MEDGEMMA_MODEL } from "@workers/lib/kaopu/client";
+import {
+  type EncryptedLlmCache,
+  hashFingerprint,
+} from "@workers/shared/llm-cache";
 import type { WorkerLogger } from "@workers/shared/logger";
+import { normalizeQueueLanguage } from "@workers/shared/queues";
 import type { RateLimiter } from "@workers/shared/rate-limit";
 import { and, eq, notInArray } from "drizzle-orm";
 import type { DrizzleD1Database } from "drizzle-orm/d1";
@@ -21,7 +26,7 @@ const MAX_CONTEXT_CHARS = 50_000;
 const MAX_CRITERIA_CHARS = 25_000;
 const MAX_EXTENDED_RESULTS = MAX_STORED_TRIALS * 2;
 const MAX_PAGINATED_PAGES = 2;
-const CTGOV_BATCH_SIZE = 3;
+const CTGOV_BATCH_SIZE = 5;
 const MAX_BATCHED_ASSESSMENTS = 10;
 const MAX_QUERY_PLANS = 12;
 const DECISION_SCORE_WEIGHT = 0.7;
@@ -68,8 +73,8 @@ const MIN_POSITIVE_FIT_SCORE = 4;
 
 const WEIGHTS = {
   condition: 6,
-  biomarker: 10,
-  mutation: 15,
+  biomarker: 12,
+  mutation: 18,
   related: 3,
   location: 4,
   status: 5,
@@ -149,6 +154,10 @@ export type MatchTrialsInput = {
   contextHash?: string;
   assessmentLimit: number;
   language?: string;
+  searchOverrides?: Partial<TrialSearchTerms> & {
+    therapyFocus?: "targeted" | "immunotherapy" | "cell" | "any";
+  };
+  strictLocation?: boolean;
 };
 
 type InsertClinicalTrialMatch = typeof clinicalTrialMatches.$inferInsert;
@@ -188,6 +197,8 @@ type BatchAssessmentResponseItem = Partial<TrialAssessment> & {
 };
 
 export class TrialMatcherEngine {
+  private readonly searchTermsCache = new Map<string, TrialSearchTerms>();
+  private readonly searchTermsCacheLimit = 32;
   private readonly maxRetries = 3;
   private readonly requestTimeout = 30000;
 
@@ -199,7 +210,36 @@ export class TrialMatcherEngine {
     private readonly kaopuClient?: OpenAI,
     private readonly openAiClient?: OpenAI,
     private readonly openAiModel?: string,
+    private readonly cache?: EncryptedLlmCache,
   ) {}
+
+  private buildSearchTermsCacheKey(
+    contextHash: string,
+    language?: string,
+    overrides?: MatchTrialsInput["searchOverrides"],
+  ): string {
+    const normalizedLanguage = normalizeQueueLanguage(language);
+    const overrideSignature =
+      overrides && Object.keys(overrides).length > 0
+        ? JSON.stringify({
+            condition: overrides.condition,
+            biomarkers: overrides.biomarkers,
+            mutationKeywords: overrides.mutationKeywords,
+            keywords: overrides.keywords,
+            location: overrides.location,
+            therapyFocus: overrides.therapyFocus,
+          })
+        : "";
+
+    return `${contextHash}:${normalizedLanguage}:${overrideSignature}`;
+  }
+
+  private setSearchTermsCache(key: string, terms: TrialSearchTerms): void {
+    if (this.searchTermsCache.size >= this.searchTermsCacheLimit) {
+      this.searchTermsCache.clear();
+    }
+    this.searchTermsCache.set(key, terms);
+  }
 
   private truncateWithWarning(
     text: string,
@@ -219,11 +259,25 @@ export class TrialMatcherEngine {
   async matchTrials(input: MatchTrialsInput): Promise<number> {
     const contextHash = input.contextHash ?? DEFAULT_CONTEXT_HASH;
     const assessmentLimit = clampTrialAssessmentLimit(input.assessmentLimit);
-    const searchTerms = await this.extractSearchTerms(
-      input.contextSummary,
+    const searchCacheKey = this.buildSearchTermsCacheKey(
+      contextHash,
       input.language,
+      input.searchOverrides,
     );
-    const trials = await this.searchClinicalTrials(searchTerms);
+    const cachedTerms = this.searchTermsCache.get(searchCacheKey);
+    const searchTerms =
+      cachedTerms ??
+      this.applySearchOverrides(
+        await this.extractSearchTerms(input.contextSummary, input.language),
+        input.searchOverrides,
+      );
+    if (!cachedTerms) {
+      this.setSearchTermsCache(searchCacheKey, searchTerms);
+    }
+    const trials = await this.searchClinicalTrials(
+      searchTerms,
+      input.searchOverrides?.therapyFocus,
+    );
     if (trials.length === 0) {
       await this.replaceTrialMatches(input.patientId, []);
       this.logger.warn("Trial search returned no studies", {
@@ -246,7 +300,11 @@ export class TrialMatcherEngine {
         continue;
       }
 
-      const preAssessment = this.evaluatePreAssessment(trial, searchTerms);
+      const preAssessment = this.evaluatePreAssessment(
+        trial,
+        searchTerms,
+        Boolean(input.strictLocation),
+      );
       preAssessmentReasons.set(index, preAssessment.reasons);
 
       if (preAssessment.allowAssessment && assessedCount < assessmentLimit) {
@@ -274,6 +332,30 @@ export class TrialMatcherEngine {
           ),
         );
       }
+    }
+
+    // Store provisional heuristic matches quickly before LLM assessment
+    const provisionalRecords: InsertClinicalTrialMatch[] = limitedTrials.map(
+      (trial, index) => {
+        const deferred = this.createDeferredAssessment(
+          trial,
+          preAssessmentReasons.get(index) ?? [],
+        );
+        const rankingScore = this.computeRankingScore(
+          deferred.decision,
+          trial.fitScore,
+        );
+        return this.createTrialMatchRecord({
+          patientId: input.patientId,
+          trial,
+          assessment: deferred,
+          rankingScore,
+          contextHash,
+        });
+      },
+    );
+    if (provisionalRecords.length > 0) {
+      await this.replaceTrialMatches(input.patientId, provisionalRecords);
     }
 
     if (pendingAssessments.length > 0) {
@@ -488,6 +570,11 @@ export class TrialMatcherEngine {
 
     const prompt = `${languageNote}Extract clinical trial search terms from this patient's medical summary.
 
+Rules:
+- Prefer precise biomarkers and gene variants when present (e.g. "BRAF V600E", "KRAS G12C", "EGFR exon 19 deletion", "ALK fusion").
+- If you find a specific variant, include both the gene symbol (e.g. "BRAF") and the variant token (e.g. "V600E") in mutationKeywords when possible.
+- Avoid generic, low-signal terms like "mutation", "positive", "abnormal", or drug names unless they are central eligibility markers.
+
 Patient Summary:
 ${safeContext}
 
@@ -498,7 +585,7 @@ Return ONLY a JSON object with:
   "biomarkers": ["biomarker1", "biomarker2"],
   "location": "city or state for proximity",
   "keywords": ["additional disease keywords", "specific symptoms", "comorbidities"],
-  "mutationKeywords": ["KRAS", "EGFR", "genetic variants"],
+  "mutationKeywords": ["KRAS", "EGFR", "BRAF", "V600E", "gene variants"],
   "staging": "TNM or stage (e.g., Stage III)",
   "demographics": {
     "sex": "male" | "female" | "other" | null,
@@ -508,10 +595,18 @@ Return ONLY a JSON object with:
 }`;
 
     try {
-      const raw = await this.callModelWithFallback(prompt, {
-        maxTokens: 65536,
-        responseMimeType: "application/json",
-      });
+      const raw = await this.callModelWithFallback(
+        prompt,
+        {
+          maxTokens: 65536,
+          responseMimeType: "application/json",
+        },
+        {
+          namespace: "trial-matcher:extract-terms",
+          fingerprintParts: [patientContext, language ?? "en"],
+          ttlSeconds: 60 * 60 * 6, // 6h
+        },
+      );
       const parsed = parseGeminiJson<Partial<TrialSearchTerms>>(raw);
       this.logger.info("Extracted trial search terms", {
         condition: parsed?.condition,
@@ -529,8 +624,9 @@ Return ONLY a JSON object with:
 
   private async searchClinicalTrials(
     searchTerms: TrialSearchTerms,
+    therapyFocus?: "targeted" | "immunotherapy" | "cell" | "any",
   ): Promise<ClinicalTrial[]> {
-    const basePlans = this.buildSearchQueries(searchTerms);
+    const basePlans = this.buildSearchQueries(searchTerms, therapyFocus);
     const aggregate: ClinicalTrial[] = [];
     const queue: (QueryPlan & { pageToken?: string; pageDepth: number })[] =
       basePlans.map((plan) => ({ ...plan, pageDepth: 0 }));
@@ -683,6 +779,21 @@ Return ONLY a JSON object with:
     const criteria = trial.eligibility_criteria.toLowerCase();
     const combinedText = `${title}\n${criteria}`;
 
+    const variantTokenPattern = /\b([A-Z][0-9]{1,4}[A-Z])\b/gu;
+    const patientVariantTokens = new Set<string>();
+    for (const term of [
+      ...(searchTerms.biomarkers ?? []),
+      ...(searchTerms.mutationKeywords ?? []),
+    ]) {
+      const normalizedTerm = term.toUpperCase().replace(/[^A-Z0-9]+/g, " ");
+      for (const match of normalizedTerm.matchAll(variantTokenPattern)) {
+        const token = match[1];
+        if (token) {
+          patientVariantTokens.add(token);
+        }
+      }
+    }
+
     for (const theme of THERAPY_THEMES) {
       if (
         theme.terms.some((term) => combinedText.includes(term.toLowerCase()))
@@ -713,6 +824,14 @@ Return ONLY a JSON object with:
       if (combinedText.includes(mutation.toLowerCase())) {
         score += WEIGHTS.mutation;
         matches.add(`Mutation: ${mutation}`);
+      }
+    }
+
+    for (const variantToken of patientVariantTokens) {
+      if (!variantToken) continue;
+      if (combinedText.includes(variantToken.toLowerCase())) {
+        score += WEIGHTS.exactVariantBonus;
+        matches.add(`Variant: ${variantToken}`);
       }
     }
 
@@ -799,6 +918,7 @@ Return ONLY a JSON object with:
   private evaluatePreAssessment(
     trial: ClinicalTrial,
     searchTerms: TrialSearchTerms,
+    strictLocation: boolean,
   ): PreAssessmentOutcome {
     const reasons: string[] = [];
 
@@ -838,13 +958,27 @@ Return ONLY a JSON object with:
     }
 
     const preferredLocation = searchTerms.location?.trim();
-    if (
-      preferredLocation &&
-      preferredLocation.toLowerCase() !== DEFAULT_LOCATION_KEY
-    ) {
-      const normalized = preferredLocation.toLowerCase();
-      if (!trial.location.toLowerCase().includes(normalized)) {
+    const normalizedLocation = preferredLocation?.toLowerCase();
+    const hasLocationPreference =
+      normalizedLocation && normalizedLocation !== DEFAULT_LOCATION_KEY;
+
+    if (hasLocationPreference) {
+      const matchesPreferred = trial.location
+        .toLowerCase()
+        .includes(normalizedLocation);
+      if (!matchesPreferred) {
         reasons.push(`Location preference: ${preferredLocation}`);
+      }
+    } else if (strictLocation && normalizedLocation) {
+      const matchesFallback = trial.location
+        .toLowerCase()
+        .includes(normalizedLocation);
+      if (!matchesFallback) {
+        reasons.push(
+          `Location preference: ${
+            preferredLocation ?? DEFAULT_LOCATION_FALLBACK
+          }`,
+        );
       }
     }
 
@@ -949,10 +1083,25 @@ Return ONLY a JSON object:
 }`;
 
     try {
-      const raw = await this.callModelWithFallback(prompt, {
-        maxTokens: 65536,
-        responseMimeType: "application/json",
-      });
+      const raw = await this.callModelWithFallback(
+        prompt,
+        {
+          maxTokens: 65536,
+          responseMimeType: "application/json",
+        },
+        {
+          namespace: "trial-matcher:eligibility",
+          fingerprintParts: [
+            patientContext,
+            eligibilityCriteria,
+            trialTitle,
+            nctId,
+            JSON.stringify(searchSignals),
+            language ?? "en",
+          ],
+          ttlSeconds: 60 * 60 * 12, // 12h
+        },
+      );
       type AssessmentResponse = Partial<TrialAssessment> & {
         matchedCriteria?: string[];
         missingInformation?: string[];
@@ -1007,6 +1156,7 @@ Return ONLY a JSON object:
       return results;
     }
 
+    const targetChunkChars = 12000; // heuristic cap to keep prompts manageable
     const safeContext = this.truncateWithWarning(
       patientContext,
       MAX_CONTEXT_CHARS,
@@ -1020,12 +1170,35 @@ Return ONLY a JSON object:
           ". Keep medical terminology and trial criteria in English for clinical accuracy.\n\n"
         : "";
 
-    for (
-      let offset = 0;
-      offset < trials.length;
-      offset += MAX_BATCHED_ASSESSMENTS
-    ) {
-      const chunk = trials.slice(offset, offset + MAX_BATCHED_ASSESSMENTS);
+    let offset = 0;
+    while (offset < trials.length) {
+      const chunk: TrialAssessmentRequest[] = [];
+      let accumulatedChars = safeContext.length + searchSignalText.length;
+      while (offset < trials.length && chunk.length < MAX_BATCHED_ASSESSMENTS) {
+        const trial = trials[offset];
+        if (!trial) {
+          offset += 1;
+          continue;
+        }
+        const estimatedChars = (trial?.eligibilityCriteria?.length ?? 0) + 500; // overhead buffer
+        if (
+          chunk.length > 0 &&
+          accumulatedChars + estimatedChars > targetChunkChars
+        ) {
+          break;
+        }
+        chunk.push(trial);
+        accumulatedChars += estimatedChars;
+        offset += 1;
+      }
+      if (chunk.length === 0) {
+        // Fallback to avoid infinite loop when a single trial has very large criteria
+        const fallbackTrial = trials[offset];
+        if (fallbackTrial) {
+          chunk.push(fallbackTrial);
+        }
+        offset += 1;
+      }
       const prepared: PreparedTrialAssessment[] = chunk.map((trial) => ({
         ...trial,
         safeCriteria: this.truncateWithWarning(
@@ -1059,10 +1232,23 @@ Return ONLY a JSON object:
         "\n\nReturn ONLY a JSON array. Each entry must include trialKey, nctId, decision, rationale, matched_criteria, and missing_information.";
 
       try {
-        const raw = await this.callModelWithFallback(prompt, {
-          maxTokens: 65536,
-          responseMimeType: "application/json",
-        });
+        const raw = await this.callModelWithFallback(
+          prompt,
+          {
+            maxTokens: 65536,
+            responseMimeType: "application/json",
+          },
+          {
+            namespace: "trial-matcher:eligibility-batch",
+            fingerprintParts: [
+              safeContext,
+              trialsSection,
+              JSON.stringify(searchSignals),
+              language ?? "en",
+            ],
+            ttlSeconds: 60 * 60 * 6, // 6h
+          },
+        );
         const parsed = parseGeminiJson<
           BatchAssessmentResponseItem | BatchAssessmentResponseItem[]
         >(raw);
@@ -1192,7 +1378,7 @@ Return ONLY a JSON object:
     patientId: string,
     records: InsertClinicalTrialMatch[],
   ): Promise<void> {
-    const D1_BATCH_SIZE = 2;
+    const D1_BATCH_SIZE = 5;
 
     if (records.length > 0) {
       const idsToKeep = records.map((record) => record.id);
@@ -1296,6 +1482,51 @@ Return ONLY a JSON object:
     );
   }
 
+  private applySearchOverrides(
+    base: TrialSearchTerms,
+    overrides?: MatchTrialsInput["searchOverrides"],
+  ): TrialSearchTerms {
+    if (!overrides) return base;
+    const condition =
+      typeof overrides.condition === "string" && overrides.condition.trim()
+        ? this.cleanCondition(overrides.condition)
+        : base.condition;
+
+    const biomarkers =
+      overrides.biomarkers && overrides.biomarkers.length > 0
+        ? this.normalizeKeywords(overrides.biomarkers)
+        : base.biomarkers;
+
+    const mutationKeywords =
+      overrides.mutationKeywords && overrides.mutationKeywords.length > 0
+        ? this.normalizeKeywords(overrides.mutationKeywords)
+        : base.mutationKeywords;
+
+    const keywords =
+      overrides.keywords && overrides.keywords.length > 0
+        ? this.normalizeKeywords(overrides.keywords)
+        : base.keywords;
+
+    const location =
+      typeof overrides.location === "string" && overrides.location.trim()
+        ? overrides.location.trim()
+        : base.location;
+
+    const conditionKeywords = base.conditionKeywords.includes(condition)
+      ? base.conditionKeywords
+      : [condition, ...base.conditionKeywords];
+
+    return {
+      ...base,
+      condition,
+      conditionKeywords: Array.from(new Set(conditionKeywords)),
+      biomarkers,
+      mutationKeywords,
+      keywords,
+      location,
+    };
+  }
+
   private deriveConditionFromContext(context: string): string | null {
     const normalized = context.toLowerCase();
     if (normalized.includes("colorectal")) return "Colorectal Cancer";
@@ -1311,7 +1542,10 @@ Return ONLY a JSON object:
     return match ? match[0] : null;
   }
 
-  private buildSearchQueries(searchTerms: TrialSearchTerms): QueryPlan[] {
+  private buildSearchQueries(
+    searchTerms: TrialSearchTerms,
+    therapyFocus?: "targeted" | "immunotherapy" | "cell" | "any",
+  ): QueryPlan[] {
     const plans: QueryPlan[] = [];
     const seen = new Set<string>();
     const addPlan = (url: string, originTag: string) => {
@@ -1322,40 +1556,27 @@ Return ONLY a JSON object:
       plans.push({ url, originTag });
     };
 
-    addPlan(
-      this.buildCtgovUrl({
-        cond: searchTerms.condition,
-        pageSize: 25,
-      }),
-      "condition",
+    const highSpecificityTerms = new Set(
+      [...searchTerms.biomarkers, ...searchTerms.mutationKeywords]
+        .map((term) => term.trim())
+        .filter(Boolean),
     );
-
-    // Use condition synonyms as primary search conditions (e.g. "GBM" instead of "Glioblastoma")
-    for (const synonym of (searchTerms.conditionKeywords ?? []).slice(0, 3)) {
-      if (
-        !synonym ||
-        synonym.toLowerCase() === searchTerms.condition.toLowerCase()
-      )
-        continue;
-      addPlan(
-        this.buildCtgovUrl({
-          cond: synonym,
-          pageSize: 25,
-        }),
-        `condition_synonym:${synonym}`,
-      );
+    let maxKeywordPlans = 3;
+    if (highSpecificityTerms.size >= 4) {
+      maxKeywordPlans = 0;
+    } else if (highSpecificityTerms.size >= 2) {
+      maxKeywordPlans = 1;
     }
 
-    // Use keywords to refine the primary condition search
-    for (const term of searchTerms.keywords.slice(0, 3)) {
-      if (!term) continue;
+    // Prioritize high-specificity plans first (condition + biomarker/mutation).
+    for (const mutation of searchTerms.mutationKeywords.slice(0, 4)) {
       addPlan(
         this.buildCtgovUrl({
           cond: searchTerms.condition,
-          term,
+          term: mutation,
           pageSize: 25,
         }),
-        `keyword:${term}`,
+        `mutation:${mutation}`,
       );
     }
 
@@ -1370,17 +1591,6 @@ Return ONLY a JSON object:
       );
     }
 
-    for (const mutation of searchTerms.mutationKeywords.slice(0, 4)) {
-      addPlan(
-        this.buildCtgovUrl({
-          cond: searchTerms.condition,
-          term: mutation,
-          pageSize: 25,
-        }),
-        `mutation:${mutation}`,
-      );
-    }
-
     if (searchTerms.staging) {
       addPlan(
         this.buildCtgovUrl({
@@ -1392,18 +1602,76 @@ Return ONLY a JSON object:
       );
     }
 
-    // Therapy-focused expansions to boost targeted/immuno/cell trial recall
-    for (const theme of THERAPY_THEMES) {
-      for (const term of theme.terms.slice(0, 2)) {
-        addPlan(
-          this.buildCtgovUrl({
-            cond: searchTerms.condition,
-            term,
-            pageSize: 25,
-          }),
-          `${theme.label}:${term}`,
-        );
+    const allowedThemes =
+      therapyFocus && therapyFocus !== "any"
+        ? THERAPY_THEMES.filter((theme) => theme.key === therapyFocus)
+        : THERAPY_THEMES;
+
+    // Therapy-focused expansions to boost targeted/immuno/cell trial recall.
+    for (const theme of allowedThemes) {
+      const term = theme.terms.at(0);
+      if (!term) continue;
+      addPlan(
+        this.buildCtgovUrl({
+          cond: searchTerms.condition,
+          term,
+          pageSize: 25,
+        }),
+        `${theme.label}:${term}`,
+      );
+    }
+    for (const theme of allowedThemes) {
+      const term = theme.terms.at(1);
+      if (!term) continue;
+      addPlan(
+        this.buildCtgovUrl({
+          cond: searchTerms.condition,
+          term,
+          pageSize: 25,
+        }),
+        `${theme.label}:${term}`,
+      );
+    }
+
+    // Use condition synonyms as primary search conditions (e.g. "GBM" instead of
+    // "Glioblastoma").
+    for (const synonym of (searchTerms.conditionKeywords ?? []).slice(0, 3)) {
+      if (
+        !synonym ||
+        synonym.toLowerCase() === searchTerms.condition.toLowerCase()
+      ) {
+        continue;
       }
+      addPlan(
+        this.buildCtgovUrl({
+          cond: synonym,
+          pageSize: 25,
+        }),
+        `condition_synonym:${synonym}`,
+      );
+    }
+
+    // Broad condition fallback.
+    addPlan(
+      this.buildCtgovUrl({
+        cond: searchTerms.condition,
+        pageSize: 25,
+      }),
+      "condition",
+    );
+
+    // Lower-signal keyword refinements (only if we don't already have plenty of
+    // precision queries).
+    for (const term of searchTerms.keywords.slice(0, maxKeywordPlans)) {
+      if (!term) continue;
+      addPlan(
+        this.buildCtgovUrl({
+          cond: searchTerms.condition,
+          term,
+          pageSize: 25,
+        }),
+        `keyword:${term}`,
+      );
     }
 
     return plans;
@@ -1703,7 +1971,27 @@ Return ONLY a JSON object:
       maxTokens: number;
       responseMimeType?: string;
     },
+    cacheOptions?: {
+      namespace: string;
+      fingerprintParts: (string | Record<string, unknown>)[];
+      ttlSeconds?: number;
+    },
   ): Promise<string> {
+    const fingerprint = cacheOptions
+      ? await hashFingerprint(cacheOptions.fingerprintParts)
+      : null;
+
+    if (cacheOptions && this.cache && fingerprint) {
+      const hit = await this.cache.read(cacheOptions.namespace, fingerprint);
+      if (hit?.response) {
+        this.logger.debug("LLM cache hit", {
+          namespace: cacheOptions.namespace,
+          cacheKey: hit.cacheKey,
+        });
+        return hit.response;
+      }
+    }
+
     // 1) Try Kaopu/medgemma
     if (this.kaopuClient) {
       try {
@@ -1714,6 +2002,14 @@ Return ONLY a JSON object:
         });
         const text = extractKaopuText(response);
         if (text) {
+          if (cacheOptions && this.cache && fingerprint) {
+            await this.cache.write({
+              namespace: cacheOptions.namespace,
+              fingerprint,
+              response: text,
+              ttlSeconds: cacheOptions.ttlSeconds,
+            });
+          }
           return text;
         }
         this.logger.warn("Kaopu response empty, falling back to Gemini");
@@ -1744,6 +2040,14 @@ Return ONLY a JSON object:
       });
       const raw = getResponseText(response);
       if (raw && raw.trim().length > 0) {
+        if (cacheOptions && this.cache && fingerprint) {
+          await this.cache.write({
+            namespace: cacheOptions.namespace,
+            fingerprint,
+            response: raw,
+            ttlSeconds: cacheOptions.ttlSeconds,
+          });
+        }
         return raw;
       }
     } catch (error) {
@@ -1764,6 +2068,14 @@ Return ONLY a JSON object:
       });
       const text = extractKaopuText(response);
       if (text && text.trim().length > 0) {
+        if (cacheOptions && this.cache && fingerprint) {
+          await this.cache.write({
+            namespace: cacheOptions.namespace,
+            fingerprint,
+            response: text,
+            ttlSeconds: cacheOptions.ttlSeconds,
+          });
+        }
         return text;
       }
     }

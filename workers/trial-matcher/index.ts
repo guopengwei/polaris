@@ -5,6 +5,7 @@ import {
   type WorkerContext,
 } from "@workers/shared/context";
 import { getWorkerDb } from "@workers/shared/database";
+import { EncryptedLlmCache } from "@workers/shared/llm-cache";
 import { finalizeJobPayment } from "@workers/shared/payment";
 import {
   assertSingleTrialAssessmentMessage,
@@ -126,11 +127,17 @@ async function processTrialMatchingJob(
     })
     .where(eq(trialMatchingJobs.id, message.jobId));
 
-  await db
-    .delete(clinicalTrialMatches)
-    .where(eq(clinicalTrialMatches.patientId, message.patientId));
-
   const client = createGeminiClient(context.env);
+  const cache = await (async () => {
+    try {
+      return await EncryptedLlmCache.fromEnv(context.env);
+    } catch (error) {
+      context.logger.warn("LLM cache unavailable, proceeding without cache", {
+        error: error instanceof Error ? error.message : String(error),
+      });
+      return undefined;
+    }
+  })();
   const globalRateLimiter = new GlobalApiRateLimiter(
     context.env.DB,
     logger.child({ scope: "ctgov-rate-limit" }),
@@ -148,16 +155,60 @@ async function processTrialMatchingJob(
     client.kaopu,
     client.openAi?.client,
     client.openAi?.model,
+    cache,
   );
   try {
     const focusedSummary = applyTherapyFocus(snapshot.summary);
     const language = normalizeQueueLanguage(message.language);
+    const searchOverrides =
+      message.metadata && "searchOverrides" in message.metadata
+        ? (message.metadata.searchOverrides as Record<string, unknown>)
+        : undefined;
+    const strictLocation =
+      typeof message.metadata?.strictLocation === "boolean"
+        ? message.metadata.strictLocation
+        : false;
     const matchCount = await engine.matchTrials({
       patientId: message.patientId,
       contextSummary: focusedSummary,
       contextHash: message.contextHash,
       assessmentLimit: message.assessmentLimit,
       language,
+      searchOverrides: searchOverrides
+        ? {
+            condition:
+              typeof searchOverrides.condition === "string"
+                ? searchOverrides.condition
+                : undefined,
+            biomarkers: Array.isArray(searchOverrides.biomarkers)
+              ? searchOverrides.biomarkers
+                  .map((entry) => (typeof entry === "string" ? entry : ""))
+                  .filter(Boolean)
+              : undefined,
+            mutationKeywords: Array.isArray(searchOverrides.mutationKeywords)
+              ? searchOverrides.mutationKeywords
+                  .map((entry) => (typeof entry === "string" ? entry : ""))
+                  .filter(Boolean)
+              : undefined,
+            keywords: Array.isArray(searchOverrides.keywords)
+              ? searchOverrides.keywords
+                  .map((entry) => (typeof entry === "string" ? entry : ""))
+                  .filter(Boolean)
+              : undefined,
+            location:
+              typeof searchOverrides.location === "string"
+                ? searchOverrides.location
+                : undefined,
+            therapyFocus:
+              searchOverrides.therapyFocus === "targeted" ||
+              searchOverrides.therapyFocus === "immunotherapy" ||
+              searchOverrides.therapyFocus === "cell" ||
+              searchOverrides.therapyFocus === "any"
+                ? searchOverrides.therapyFocus
+                : undefined,
+          }
+        : undefined,
+      strictLocation,
     });
 
     const completedAt = new Date();
