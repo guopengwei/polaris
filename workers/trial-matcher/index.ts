@@ -221,6 +221,7 @@ async function processTrialMatchingJob(
           }
         : undefined,
       strictLocation,
+      assessmentLimit: message.assessmentLimit,
     });
 
     const completedAt = new Date();
