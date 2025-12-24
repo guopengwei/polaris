@@ -1,5 +1,5 @@
-export const DEFAULT_TRIAL_ASSESSMENT_LIMIT = 5;
-export const MAX_TRIAL_ASSESSMENT_LIMIT = 25;
+export const DEFAULT_TRIAL_ASSESSMENT_LIMIT = 100;
+export const MAX_TRIAL_ASSESSMENT_LIMIT = 100;
 
 export function clampTrialAssessmentLimit(value?: number): number {
   if (typeof value !== "number" || Number.isNaN(value)) {

@@ -150,7 +150,7 @@ export const trialMatchingQueueMessageSchema = z.object({
   requestedBy: z.string().min(8),
   contextHash: z.string().min(8),
   snapshotId: z.string().min(8).optional(),
-  assessmentLimit: z.number().int().positive().max(25).default(5),
+  assessmentLimit: z.number().int().positive().max(100).default(100),
   language: z.string().optional().default("en"),
   traceId: z.string().min(8),
   queuedAt: z.number().int().nonnegative(),

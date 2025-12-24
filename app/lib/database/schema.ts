@@ -1191,7 +1191,7 @@ export const trialMatchingJobs = sqliteTable(
       { onDelete: "set null" },
     ),
     contextHash: text("context_hash").notNull(),
-    assessmentLimit: integer("assessment_limit").notNull().default(5),
+    assessmentLimit: integer("assessment_limit").notNull().default(100),
     matchCount: integer("match_count").notNull().default(0),
     status: text("status", {
       enum: ["pending", "queued", "processing", "completed", "failed"],

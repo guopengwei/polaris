@@ -70,10 +70,7 @@ import {
   type TrialMatch,
 } from "~/lib/services/clinical-trials.server";
 import { PaymentRequiredError } from "~/lib/services/payment-gate.server";
-import {
-  clampTrialAssessmentLimit,
-  MAX_TRIAL_ASSESSMENT_LIMIT,
-} from "~/lib/services/trial-matching/constants";
+import { DEFAULT_TRIAL_ASSESSMENT_LIMIT } from "~/lib/services/trial-matching/constants";
 import {
   getLatestTrialMatchingJob,
   type TrialMatchingJobSummary,
@@ -111,17 +108,8 @@ type PaymentGateErrorResponse = {
 };
 
 const TRIALS_ROUTE = "/dashboard/trials" as const;
-const ASSESSMENT_LIMIT_OPTIONS = [1, 2, 3, 5, 8, 10, 15, 20, 25] as const;
-const ASSESSMENT_SPEED_HINTS = [
-  { max: 2, key: "fastest" },
-  { max: 5, key: "balanced" },
-  { max: 10, key: "deeper" },
-  { max: Number.POSITIVE_INFINITY, key: "thorough" },
-] as const;
-type AssessmentHintKey = (typeof ASSESSMENT_SPEED_HINTS)[number]["key"];
-type AssessmentCopy = ReturnType<
-  typeof useTrialsTranslations
->["matching"]["assessment"];
+const ASSESSMENT_LIMIT = DEFAULT_TRIAL_ASSESSMENT_LIMIT;
+const SURFACE_TRIAL_LIMIT = 30;
 type ButtonCopy = ReturnType<
   typeof useTrialsTranslations
 >["matching"]["buttons"];
@@ -145,7 +133,8 @@ export async function loader({ request }: LoaderFunctionArgs) {
   const allTrials = await getPatientTrialMatches(user.id);
 
   // HARD FILTER: Only show recruiting trials
-  const trials = allTrials.filter((trial) => trial.isRecruiting);
+  const recruitingTrials = allTrials.filter((trial) => trial.isRecruiting);
+  const trials = recruitingTrials.slice(0, SURFACE_TRIAL_LIMIT);
 
   // Extract countries from locations
   const countries = Array.from(
@@ -261,10 +250,6 @@ export async function action({
       );
     }
 
-    const assessmentLimitRaw = Number(formData.get("assessmentLimit"));
-    const assessmentLimit = Number.isFinite(assessmentLimitRaw)
-      ? assessmentLimitRaw
-      : undefined;
     const overrideCondition = stringOrNull(formData.get("overrideCondition"));
     const overrideBiomarkers = parseList(formData.get("overrideBiomarkers"));
     const overrideMutations = parseList(formData.get("overrideMutations"));
@@ -285,7 +270,6 @@ export async function action({
         ? therapyFocusRaw
         : undefined;
     const strictLocation = formData.get("strictLocation") === "on";
-
     const searchOverrides =
       overrideCondition ||
       overrideBiomarkers.length ||
@@ -312,10 +296,10 @@ export async function action({
         patientId: user.id,
         requestedBy: user.id,
         userRole: user.role,
-        assessmentLimit,
         language,
         searchOverrides,
         strictLocation,
+        assessmentLimit: ASSESSMENT_LIMIT,
       });
       return data({ success: true, jobId });
     } catch (error) {
@@ -416,18 +400,12 @@ export default function TrialsRoute({
   const statusLabels = matchingCopy.statusLabels;
   const descriptionCopy = matchingCopy.descriptions;
   const matchesCopy = matchingCopy.matches;
-  const assessmentCopy = matchingCopy.assessment;
-  const assessmentHints: Record<AssessmentHintKey, string> =
-    matchingCopy.assessment.hints;
   const buttonCopy = matchingCopy.buttons;
   const updatedLabelTemplate = matchingCopy.updatedLabel;
 
   const [countryFilter, setCountryFilter] = useState<string>("all");
   const [decisionFilter, setDecisionFilter] = useState<string>("all");
   const [phaseFilter, setPhaseFilter] = useState<string>("all");
-  const [assessmentLimit, setAssessmentLimit] = useState<number>(() =>
-    clampTrialAssessmentLimit(job?.assessmentLimit),
-  );
   const [showAdvanced, setShowAdvanced] = useState(false);
   const [selectedTrialIds, setSelectedTrialIds] = useState<Set<string>>(() => {
     const top = trials.at(0);
@@ -567,14 +545,6 @@ export default function TrialsRoute({
       action: TRIALS_ROUTE,
     });
   }, [selectedTrialIds, shareFetcher, t]);
-
-  const handleAssessmentLimitChange = useCallback((value: string) => {
-    const parsed = Number(value);
-    if (Number.isNaN(parsed)) {
-      return;
-    }
-    setAssessmentLimit(clampTrialAssessmentLimit(parsed));
-  }, []);
 
   const handleViewTrialDetails = useCallback(
     (trial: TrialMatch) => {
@@ -796,14 +766,6 @@ export default function TrialsRoute({
         )
       : matchesCopy.none;
   const matchingButtonDisabled = isMatchSubmitting || isJobRunning;
-  const assessmentDescription = formatTemplate(
-    assessmentCopy.descriptionTemplate,
-    {
-      limit: String(assessmentLimit),
-      max: String(MAX_TRIAL_ASSESSMENT_LIMIT),
-      hint: getAssessmentHint(assessmentLimit, assessmentHints),
-    },
-  );
 
   if (trials.length === 0) {
     return (
@@ -819,10 +781,6 @@ export default function TrialsRoute({
             updatedLabelTemplate={updatedLabelTemplate}
             showJobProgress={showJobProgress}
             jobProgress={jobProgress}
-            assessmentCopy={assessmentCopy}
-            assessmentDescription={assessmentDescription}
-            assessmentLimit={assessmentLimit}
-            handleAssessmentLimitChange={handleAssessmentLimitChange}
             matchingButtonDisabled={matchingButtonDisabled}
             isJobRunning={isJobRunning}
             isMatchSubmitting={isMatchSubmitting}
@@ -830,7 +788,6 @@ export default function TrialsRoute({
             showAdvanced={showAdvanced}
             onToggleAdvanced={() => setShowAdvanced((prev) => !prev)}
             language={language}
-            ASSESSMENT_LIMIT_OPTIONS={ASSESSMENT_LIMIT_OPTIONS}
             matchFetcher={matchFetcher}
           />
           {paymentAlert}
@@ -865,10 +822,6 @@ export default function TrialsRoute({
           updatedLabelTemplate={updatedLabelTemplate}
           showJobProgress={showJobProgress}
           jobProgress={jobProgress}
-          assessmentCopy={assessmentCopy}
-          assessmentDescription={assessmentDescription}
-          assessmentLimit={assessmentLimit}
-          handleAssessmentLimitChange={handleAssessmentLimitChange}
           matchingButtonDisabled={matchingButtonDisabled}
           isJobRunning={isJobRunning}
           isMatchSubmitting={isMatchSubmitting}
@@ -876,7 +829,6 @@ export default function TrialsRoute({
           showAdvanced={showAdvanced}
           onToggleAdvanced={() => setShowAdvanced((prev) => !prev)}
           language={language}
-          ASSESSMENT_LIMIT_OPTIONS={ASSESSMENT_LIMIT_OPTIONS}
           matchFetcher={matchFetcher}
         />
 
@@ -931,10 +883,6 @@ function TrialsHero({
   updatedLabelTemplate,
   showJobProgress,
   jobProgress,
-  assessmentCopy,
-  assessmentDescription,
-  assessmentLimit,
-  handleAssessmentLimitChange,
   matchingButtonDisabled,
   isJobRunning,
   isMatchSubmitting,
@@ -942,7 +890,6 @@ function TrialsHero({
   showAdvanced,
   onToggleAdvanced,
   language,
-  ASSESSMENT_LIMIT_OPTIONS,
   matchFetcher,
 }: {
   t: ReturnType<typeof useTrialsTranslations>;
@@ -954,10 +901,6 @@ function TrialsHero({
   updatedLabelTemplate: string;
   showJobProgress: boolean;
   jobProgress: number | null;
-  assessmentCopy: AssessmentCopy;
-  assessmentDescription: string;
-  assessmentLimit: number;
-  handleAssessmentLimitChange: (value: string) => void;
   matchingButtonDisabled: boolean;
   isJobRunning: boolean;
   isMatchSubmitting: boolean;
@@ -965,7 +908,6 @@ function TrialsHero({
   showAdvanced: boolean;
   onToggleAdvanced: () => void;
   language: string;
-  ASSESSMENT_LIMIT_OPTIONS: readonly number[];
   matchFetcher: ReturnType<typeof useFetcher>;
 }) {
   const [therapyFocusValue, setTherapyFocusValue] = useState<string>("");
@@ -1025,67 +967,28 @@ function TrialsHero({
           </div>
         </div>
 
-        <div className="space-y-4 rounded-xl border border-white/60 bg-white/90 p-5 shadow-sm backdrop-blur lg:min-w-[400px] dark:border-slate-800 dark:bg-slate-900/90">
+        <div className="space-y-4 rounded-xl border border-white/60 bg-white/90 p-4 shadow-sm backdrop-blur sm:p-5 lg:min-w-[400px] dark:border-slate-800 dark:bg-slate-900/90">
           <div className="flex flex-col gap-4">
-            <div className="space-y-2">
-              <div className="flex items-center justify-between gap-2">
-                <label
-                  htmlFor="assessment-limit"
-                  className="font-semibold text-foreground text-sm"
-                >
-                  {assessmentCopy.label}
-                </label>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={onToggleAdvanced}
-                  className="h-6 gap-1 px-2 text-xs hover:bg-indigo-50 hover:text-indigo-600 dark:hover:bg-slate-800"
-                >
-                  <Settings2 className="size-3.5" />
-                  {showAdvanced ? "Simple" : "Advanced"}
-                </Button>
-              </div>
-              <div className="flex gap-2">
-                <Select
-                  value={String(assessmentLimit)}
-                  onValueChange={handleAssessmentLimitChange}
-                  disabled={matchingButtonDisabled}
-                >
-                  <SelectTrigger
-                    id="assessment-limit"
-                    className="w-full"
-                    aria-label={assessmentCopy.selectAria}
-                  >
-                    <SelectValue placeholder={assessmentCopy.placeholder} />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {ASSESSMENT_LIMIT_OPTIONS.map((option) => (
-                      <SelectItem key={option} value={String(option)}>
-                        {formatTemplate(assessmentCopy.optionTemplate, {
-                          count: String(option),
-                        })}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-              <p className="text-muted-foreground text-xs">
-                {assessmentDescription}
-              </p>
-            </div>
-
             <matchFetcher.Form method="post" className="w-full space-y-4">
               <input
                 type="hidden"
                 name="_intent"
                 value="start-trial-matching"
               />
-              <input
-                type="hidden"
-                name="assessmentLimit"
-                value={assessmentLimit}
-              />
               <input type="hidden" name="language" value={language} />
+
+              <div className="flex items-center justify-between">
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  type="button"
+                  onClick={onToggleAdvanced}
+                  className="h-8 gap-1.5 px-3 font-medium text-indigo-700 text-xs hover:bg-indigo-50 hover:text-indigo-800 dark:text-indigo-300 dark:hover:bg-indigo-950/50"
+                >
+                  <Settings2 className="size-3.5" />
+                  {showAdvanced ? "Simple" : "Advanced"}
+                </Button>
+              </div>
 
               {showAdvanced && (
                 <div className="fade-in slide-in-from-top-2 animate-in space-y-4 rounded-lg border border-indigo-100 bg-indigo-50/50 p-4 dark:border-indigo-900/50 dark:bg-indigo-950/20">
@@ -1107,7 +1010,7 @@ function TrialsHero({
                         id="overrideCondition"
                         name="overrideCondition"
                         placeholder="e.g. Metastatic melanoma"
-                        className="h-8 bg-white dark:bg-slate-950"
+                        className="h-9 bg-white dark:bg-slate-950"
                       />
                     </div>
                     <div className="space-y-1.5">
@@ -1122,7 +1025,7 @@ function TrialsHero({
                         id="overrideLocation"
                         name="overrideLocation"
                         placeholder="City/State/Country"
-                        className="h-8 bg-white dark:bg-slate-950"
+                        className="h-9 bg-white dark:bg-slate-950"
                       />
                     </div>
 
@@ -1195,7 +1098,7 @@ function TrialsHero({
                       >
                         <SelectTrigger
                           id="therapyFocus"
-                          className="h-8 w-[180px] bg-white dark:bg-slate-950"
+                          className="h-9 w-[180px] bg-white dark:bg-slate-950"
                         >
                           <SelectValue placeholder="Auto" />
                         </SelectTrigger>
@@ -1246,7 +1149,7 @@ function TrialsHero({
                 type="submit"
                 disabled={matchingButtonDisabled}
                 aria-busy={isMatchSubmitting}
-                className="w-full"
+                className="h-10 w-full shadow-sm sm:h-9"
               >
                 {isJobRunning
                   ? buttonCopy.running
@@ -1297,9 +1200,9 @@ function TrialsFilterBar({
 
       <Separator orientation="vertical" className="hidden h-6 sm:block" />
 
-      <div className="grid grid-cols-1 gap-3 sm:flex sm:flex-wrap sm:items-center">
-        {/* Country Select - Most important filter */}
-        <div className="flex flex-col gap-1.5 sm:flex-row sm:items-center sm:gap-2">
+      <div className="grid grid-cols-2 gap-3 sm:flex sm:flex-wrap sm:items-center">
+        {/* Country Select - Full width on mobile, auto on desktop */}
+        <div className="col-span-2 flex flex-col gap-1.5 sm:col-span-1 sm:flex-row sm:items-center sm:gap-2">
           <Label className="font-medium text-muted-foreground text-sm">
             {t.filterBar.country}
           </Label>
@@ -1321,7 +1224,7 @@ function TrialsFilterBar({
           </Select>
         </div>
 
-        {/* Decision Select */}
+        {/* Decision Select - Half width on mobile */}
         <div className="flex flex-col gap-1.5 sm:flex-row sm:items-center sm:gap-2">
           <Label className="font-medium text-muted-foreground text-sm">
             {t.filterBar.decision}
@@ -1344,7 +1247,7 @@ function TrialsFilterBar({
           </Select>
         </div>
 
-        {/* Phase Select */}
+        {/* Phase Select - Half width on mobile */}
         <div className="flex flex-col gap-1.5 sm:flex-row sm:items-center sm:gap-2">
           <Label className="font-medium text-muted-foreground text-sm">
             {t.filterBar.phase}
@@ -1853,17 +1756,6 @@ function formatRelative(input: string) {
   } catch {
     return input;
   }
-}
-
-function getAssessmentHint(
-  limit: number,
-  hints: Record<AssessmentHintKey, string>,
-): string {
-  const hint = ASSESSMENT_SPEED_HINTS.find(({ max }) => limit <= max);
-  if (!hint) {
-    return "";
-  }
-  return hints[hint.key] ?? "";
 }
 
 function parseList(value: FormDataEntryValue | null): string[] {
