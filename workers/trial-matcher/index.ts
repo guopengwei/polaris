@@ -172,7 +172,6 @@ async function processTrialMatchingJob(
       patientId: message.patientId,
       contextSummary: focusedSummary,
       contextHash: message.contextHash,
-      assessmentLimit: message.assessmentLimit,
       language,
       searchOverrides: searchOverrides
         ? {
@@ -203,6 +202,10 @@ async function processTrialMatchingJob(
             cancerSubtype:
               typeof searchOverrides.cancerSubtype === "string"
                 ? searchOverrides.cancerSubtype
+                : undefined,
+            treatmentStatus:
+              typeof searchOverrides.treatmentStatus === "string"
+                ? searchOverrides.treatmentStatus
                 : undefined,
             location:
               typeof searchOverrides.location === "string"

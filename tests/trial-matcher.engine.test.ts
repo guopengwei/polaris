@@ -91,7 +91,6 @@ describe("TrialMatcherEngine", () => {
     await engine.matchTrials({
       patientId,
       contextSummary: "Patient has Glioblastoma.",
-      assessmentLimit: 1,
       language: "en",
     });
 
@@ -199,7 +198,6 @@ describe("TrialMatcherEngine", () => {
     await engine.matchTrials({
       patientId,
       contextSummary: "Patient context",
-      assessmentLimit: 5,
       language: "en",
     });
 
@@ -295,7 +293,6 @@ describe("TrialMatcherEngine", () => {
     await engine.matchTrials({
       patientId,
       contextSummary: "Patient has melanoma with BRAF V600E mutation.",
-      assessmentLimit: 1,
       language: "en",
     });
 
@@ -358,7 +355,6 @@ describe("TrialMatcherEngine", () => {
     await engine.matchTrials({
       patientId,
       contextSummary: longContext,
-      assessmentLimit: 1,
     });
 
     // Verify the first call to generateContent (extractSearchTerms) contained the full text
@@ -421,7 +417,6 @@ describe("TrialMatcherEngine", () => {
     await engine.matchTrials({
       patientId,
       contextSummary: "Patient prefers New York",
-      assessmentLimit: 1,
       language: "en",
       searchOverrides: { location: "New York" },
     });
@@ -471,7 +466,6 @@ describe("TrialMatcherEngine", () => {
     const baseInput = {
       patientId,
       contextSummary: "Patient summary",
-      assessmentLimit: 1,
       language: "en",
     } as const;
 
