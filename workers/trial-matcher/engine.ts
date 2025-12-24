@@ -116,6 +116,8 @@ export interface TrialSearchTerms {
   conditionKeywords: string[];
   keywords: string[];
   mutationKeywords: string[];
+  cancerSubtype?: string;
+  negativeKeywords: string[];
   staging?: string;
   demographics: {
     sex?: "male" | "female" | "other";
@@ -574,6 +576,8 @@ Rules:
 - Prefer precise biomarkers and gene variants when present (e.g. "BRAF V600E", "KRAS G12C", "EGFR exon 19 deletion", "ALK fusion").
 - If you find a specific variant, include both the gene symbol (e.g. "BRAF") and the variant token (e.g. "V600E") in mutationKeywords when possible.
 - Avoid generic, low-signal terms like "mutation", "positive", "abnormal", or drug names unless they are central eligibility markers.
+- DISTINGUISH SUBTYPES: If the patient has a specific cancer subtype (e.g., "Extrahepatic Cholangiocarcinoma" vs "Intrahepatic"), extract it in "cancerSubtype".
+- EXCLUSION TERMS: Identify terms that would make a trial irrelevant. For example, if patient has "Extrahepatic", "Intrahepatic" is a negative keyword. If patient has "High Bilirubin", "Normal Organ Function" might be a conflict, but focus on clear keyword mismatches like wrong subtype.
 
 Patient Summary:
 ${safeContext}
@@ -586,6 +590,8 @@ Return ONLY a JSON object with:
   "location": "city or state for proximity",
   "keywords": ["additional disease keywords", "specific symptoms", "comorbidities"],
   "mutationKeywords": ["KRAS", "EGFR", "BRAF", "V600E", "gene variants"],
+  "cancerSubtype": "specific subtype (e.g. Intrahepatic vs Extrahepatic) or null",
+  "negativeKeywords": ["terms that should NOT be in the trial title", "Intrahepatic", "Hepatocellular"],
   "staging": "TNM or stage (e.g., Stage III)",
   "demographics": {
     "sex": "male" | "female" | "other" | null,
@@ -811,6 +817,23 @@ Return ONLY a JSON object with:
     ) {
       score += WEIGHTS.condition;
       matches.add(`Matches condition ${searchTerms.condition}`);
+    }
+
+    if (searchTerms.cancerSubtype) {
+      const normalizedSubtype = searchTerms.cancerSubtype.toLowerCase();
+      if (combinedText.includes(normalizedSubtype)) {
+        score += WEIGHTS.condition;
+        matches.add(`Matches subtype ${searchTerms.cancerSubtype}`);
+      }
+    }
+
+    if (searchTerms.negativeKeywords) {
+      for (const neg of searchTerms.negativeKeywords) {
+        if (combinedText.includes(neg.toLowerCase())) {
+          score -= 50;
+          warnings.add(`Possible exclusion: ${neg}`);
+        }
+      }
     }
 
     for (const biomarker of searchTerms.biomarkers) {
@@ -1415,6 +1438,11 @@ Return ONLY a JSON object:
     const biomarkers = this.normalizeKeywords(parsed.biomarkers);
     const keywords = this.normalizeKeywords(parsed.keywords);
     const mutationKeywords = this.normalizeKeywords(parsed.mutationKeywords);
+    const negativeKeywords = this.normalizeKeywords(parsed.negativeKeywords);
+    const cancerSubtype =
+      typeof parsed.cancerSubtype === "string"
+        ? parsed.cancerSubtype.trim()
+        : undefined;
 
     const demographics = {
       sex:
@@ -1442,6 +1470,8 @@ Return ONLY a JSON object:
           : [condition],
       keywords: keywords.length > 0 ? keywords : [condition],
       mutationKeywords,
+      cancerSubtype,
+      negativeKeywords,
       staging: parsed.staging ?? undefined,
       demographics,
     };
@@ -1507,6 +1537,17 @@ Return ONLY a JSON object:
         ? this.normalizeKeywords(overrides.keywords)
         : base.keywords;
 
+    const negativeKeywords =
+      overrides.negativeKeywords && overrides.negativeKeywords.length > 0
+        ? this.normalizeKeywords(overrides.negativeKeywords)
+        : base.negativeKeywords;
+
+    const cancerSubtype =
+      typeof overrides.cancerSubtype === "string" &&
+      overrides.cancerSubtype.trim()
+        ? overrides.cancerSubtype.trim()
+        : base.cancerSubtype;
+
     const location =
       typeof overrides.location === "string" && overrides.location.trim()
         ? overrides.location.trim()
@@ -1523,6 +1564,8 @@ Return ONLY a JSON object:
       biomarkers,
       mutationKeywords,
       keywords,
+      negativeKeywords,
+      cancerSubtype,
       location,
     };
   }
@@ -1904,6 +1947,11 @@ Return ONLY a JSON object:
         ? searchSignals.keywords.join(", ")
         : "None specified";
 
+    const negativeKeywordsText =
+      searchSignals.negativeKeywords.length > 0
+        ? searchSignals.negativeKeywords.join(", ")
+        : "None specified";
+
     const stagingText = searchSignals.staging || "Not specified";
 
     const demographicsParts: string[] = [];
@@ -1929,9 +1977,11 @@ Return ONLY a JSON object:
 
     return [
       `Condition focus: ${searchSignals.condition}`,
+      `Subtype focus: ${searchSignals.cancerSubtype || "None specified"}`,
       `Biomarkers of interest: ${biomarkerText}`,
       `Mutation keywords: ${mutationText}`,
       `Additional keywords: ${keywordsText}`,
+      `Negative keywords: ${negativeKeywordsText}`,
       `Staging: ${stagingText}`,
       `Location preference: ${searchSignals.location}`,
       `Patient demographics: ${demographicsText}`,
