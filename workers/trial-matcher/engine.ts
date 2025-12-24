@@ -1,5 +1,4 @@
 import { type GoogleGenAI, ThinkingLevel } from "@google/genai";
-import { DEFAULT_KAOPU_MEDGEMMA_MODEL } from "@workers/lib/kaopu/client";
 import {
   type EncryptedLlmCache,
   hashFingerprint,
@@ -9,7 +8,6 @@ import { normalizeQueueLanguage } from "@workers/shared/queues";
 import type { RateLimiter } from "@workers/shared/rate-limit";
 import { and, eq, inArray } from "drizzle-orm";
 import type { DrizzleD1Database } from "drizzle-orm/d1";
-import type OpenAI from "openai";
 import type * as schema from "~/lib/database/schema";
 import { clinicalTrialMatches } from "~/lib/database/schema";
 import { parseGeminiJson } from "~/lib/gemini/parse-json";
@@ -22,8 +20,6 @@ import {
 } from "~/lib/services/trial-matching/constants";
 
 const SEARCH_MODEL = "gemini-3-flash-preview";
-const MEDGEMMA_MODEL = DEFAULT_KAOPU_MEDGEMMA_MODEL;
-const MEDGEMMA_MAX_OUTPUT = 8000;
 const DEFAULT_CONTEXT_HASH = "unknown";
 const MAX_STORED_TRIALS = MAX_TRIAL_ASSESSMENT_LIMIT;
 const MAX_CONTEXT_CHARS = 50_000;
@@ -279,16 +275,12 @@ export class TrialMatcherEngine {
   private readonly searchTermsCacheLimit = 32;
   private readonly maxRetries = 3;
   private readonly requestTimeout = 30000;
-  private kaopuDisabled = false;
 
   constructor(
     private readonly client: GoogleGenAI,
     private readonly db: DrizzleD1Database<typeof schema>,
     private readonly logger: WorkerLogger,
     private readonly globalRateLimiter?: RateLimiter,
-    private readonly kaopuClient?: OpenAI,
-    private readonly openAiClient?: OpenAI,
-    private readonly openAiModel?: string,
     private readonly cache?: EncryptedLlmCache,
   ) {}
 
@@ -376,6 +368,7 @@ export class TrialMatcherEngine {
     const limitedTrials = trials.slice(0, assessmentLimit);
     const deferredReasonCounts = new Map<string, number>();
     let assessedCount = 0;
+    let fallbackAssessments = 0;
     const assessmentsByIndex = new Map<number, TrialAssessment>();
     const preAssessmentReasons = new Map<number, string[]>();
     const pendingAssessments: PendingTrialAssessment[] = [];
@@ -464,7 +457,20 @@ export class TrialMatcherEngine {
       for (const pending of pendingAssessments) {
         const assessment =
           batchResults.get(pending.trialKey) ?? this.createAssessmentFallback();
+        if (!batchResults.has(pending.trialKey)) {
+          fallbackAssessments += 1;
+        }
         assessmentsByIndex.set(pending.index, assessment);
+      }
+      if (fallbackAssessments > 0) {
+        this.logger.warn(
+          "Some trials fell back to manual review; LLM results were missing",
+          {
+            patientId: input.patientId,
+            missingAssessments: fallbackAssessments,
+            requestedAssessments: pendingAssessments.length,
+          },
+        );
       }
     }
 
@@ -652,6 +658,7 @@ export class TrialMatcherEngine {
     patientContext: string,
     language?: string,
   ): Promise<TrialSearchTerms> {
+    let raw: string | null = null;
     const languageNote =
       language && language !== "en"
         ? `Note: The patient summary may be in ${getLanguageName(language)}, but extract all medical terms in English.\n\n`
@@ -695,7 +702,7 @@ Return ONLY a JSON object with:
 }`;
 
     try {
-      const raw = await this.callModelWithFallback(
+      raw = await this.callModelWithFallback(
         prompt,
         {
           maxTokens: 65536,
@@ -1432,6 +1439,7 @@ Return ONLY a JSON object with:
     searchSignals: TrialSearchTerms,
     language?: string,
   ): Promise<TrialAssessment> {
+    let raw: string | null = null;
     const languageInstruction =
       language && language !== "en"
         ? `LANGUAGE: Provide the rationale in ${getLanguageName(language)}. Keep medical terminology and trial criteria in English for clinical accuracy.\n\n`
@@ -1486,7 +1494,7 @@ Return ONLY a JSON object:
 }`;
 
     try {
-      const raw = await this.callModelWithFallback(
+      raw = await this.callModelWithFallback(
         prompt,
         {
           maxTokens: 65536,
@@ -1543,6 +1551,11 @@ Return ONLY a JSON object:
           relevanceScore,
         };
       }
+
+      this.logger.warn("Eligibility assessment returned no parseable JSON", {
+        trial: nctId,
+        rawLength: raw?.length ?? 0,
+      });
     } catch (error) {
       this.logger.warn("Eligibility assessment failed", {
         trial: nctId,
@@ -1686,6 +1699,10 @@ Return ONLY a JSON object:
     language?: string,
   ): Promise<Map<string, TrialAssessment>> {
     const results = new Map<string, TrialAssessment>();
+    const skippedReasons: { notObject: number; missingTrialKey: number } = {
+      notObject: 0,
+      missingTrialKey: 0,
+    };
     const trialsSection = batch
       .map((trial) =>
         [
@@ -1728,6 +1745,7 @@ Return ONLY a JSON object:
       const entries = Array.isArray(parsed) ? parsed : parsed ? [parsed] : [];
       for (const entry of entries) {
         if (!entry || typeof entry !== "object") {
+          skippedReasons.notObject += 1;
           continue;
         }
         const trialKeyValue =
@@ -1737,6 +1755,7 @@ Return ONLY a JSON object:
               ? entry.key.trim()
               : undefined;
         if (!trialKeyValue) {
+          skippedReasons.missingTrialKey += 1;
           continue;
         }
 
@@ -1781,6 +1800,22 @@ Return ONLY a JSON object:
       this.logger.error("Failed to assess trial batch with LLM", {
         error: error instanceof Error ? error.message : String(error),
       });
+    }
+
+    const missingEntries = batch.length - results.size;
+    if (missingEntries > 0) {
+      const filteredSkipped = Object.fromEntries(
+        Object.entries(skippedReasons).filter(([, count]) => count > 0),
+      );
+      this.logger.warn(
+        "Assessment batch returned fewer results than requested",
+        {
+          requested: batch.length,
+          received: results.size,
+          missingEntries,
+          skipped: filteredSkipped,
+        },
+      );
     }
 
     return results;
@@ -2630,52 +2665,6 @@ Return ONLY a JSON object:
       }
     }
 
-    // 1) Try Kaopu/medgemma
-    if (this.kaopuClient && !this.kaopuDisabled) {
-      try {
-        const response = await this.kaopuClient.chat.completions.create({
-          model: MEDGEMMA_MODEL,
-          messages: [{ role: "user", content: prompt }],
-          max_tokens: Math.min(config.maxTokens, MEDGEMMA_MAX_OUTPUT),
-        });
-        const text = extractKaopuText(response);
-        if (text) {
-          if (cacheOptions && this.cache && fingerprint) {
-            try {
-              await this.cache.write({
-                namespace: cacheOptions.namespace,
-                fingerprint,
-                response: text,
-                ttlSeconds: cacheOptions.ttlSeconds,
-              });
-            } catch (error) {
-              this.logger.warn(
-                "LLM cache write failed, continuing without cache",
-                {
-                  namespace: cacheOptions.namespace,
-                  error: error instanceof Error ? error.message : String(error),
-                },
-              );
-            }
-          }
-          return text;
-        }
-        this.logger.warn("Kaopu response empty, falling back to Gemini");
-      } catch (error) {
-        if (this.shouldDisableKaopu(error)) {
-          this.kaopuDisabled = true;
-        }
-        this.logger.warn(
-          "Kaopu medgemma request failed, using Gemini fallback",
-          {
-            error: error instanceof Error ? error.message : String(error),
-            kaopuDisabled: this.kaopuDisabled,
-          },
-        );
-      }
-    }
-
-    // 2) Gemini via GoogleGenAI
     try {
       const response = await this.client.models.generateContent({
         model: SEARCH_MODEL,
@@ -2713,82 +2702,11 @@ Return ONLY a JSON object:
         return raw;
       }
     } catch (error) {
-      this.logger.warn(
-        "Gemini (GenAI) request failed, using OpenRouter fallback",
-        {
-          error: error instanceof Error ? error.message : String(error),
-        },
-      );
-    }
-
-    // 3) OpenAI-compatible (OpenRouter) fallback
-    if (this.openAiClient) {
-      const response = await this.openAiClient.chat.completions.create({
-        model: this.openAiModel ?? "gemini-3-flash-preview",
-        messages: [{ role: "user", content: prompt }],
-        max_tokens: Math.min(config.maxTokens, 8000),
+      this.logger.warn("Gemini (GenAI) request failed", {
+        error: error instanceof Error ? error.message : String(error),
       });
-      const text = extractKaopuText(response);
-      if (text && text.trim().length > 0) {
-        if (cacheOptions && this.cache && fingerprint) {
-          try {
-            await this.cache.write({
-              namespace: cacheOptions.namespace,
-              fingerprint,
-              response: text,
-              ttlSeconds: cacheOptions.ttlSeconds,
-            });
-          } catch (error) {
-            this.logger.warn(
-              "LLM cache write failed, continuing without cache",
-              {
-                namespace: cacheOptions.namespace,
-                error: error instanceof Error ? error.message : String(error),
-              },
-            );
-          }
-        }
-        return text;
-      }
     }
 
     throw new Error("LLM response was empty");
   }
-
-  private shouldDisableKaopu(error: unknown): boolean {
-    if (!error) return false;
-
-    if (typeof error === "object" && error) {
-      const status = (error as { status?: unknown }).status;
-      if (typeof status === "number") {
-        return status === 401 || status === 403;
-      }
-    }
-
-    const message = error instanceof Error ? error.message : String(error);
-    return message.includes("401") || message.includes("403");
-  }
-}
-
-function extractKaopuText(
-  response: OpenAI.Chat.Completions.ChatCompletion,
-): string | null {
-  const choice = response.choices?.[0];
-  const content = choice?.message?.content as unknown;
-  if (typeof content === "string") return content.trim() || null;
-  if (Array.isArray(content)) {
-    const text = (content as Array<unknown>)
-      .map((part: unknown) => {
-        if (typeof part === "string") return part;
-        if (part && typeof part === "object" && "text" in part) {
-          const value = (part as { text?: unknown }).text;
-          return typeof value === "string" ? value : "";
-        }
-        return "";
-      })
-      .join("")
-      .trim();
-    return text || null;
-  }
-  return null;
 }
