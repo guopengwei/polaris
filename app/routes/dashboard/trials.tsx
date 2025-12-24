@@ -1062,7 +1062,7 @@ function TrialsFilterBar({
 }) {
   const allLabel = t.filterBar.all;
   return (
-    <div className="flex flex-wrap items-center gap-4 rounded-lg border border-border/60 bg-muted/20 p-4">
+    <div className="flex flex-col gap-4 rounded-lg border border-border/60 bg-muted/20 p-4 sm:flex-row sm:items-center">
       {/* Trial count indicator */}
       <p className="font-medium text-sm">
         {t.filterBar.showingTemplate.replace("{count}", String(filteredCount))}
@@ -1070,9 +1070,9 @@ function TrialsFilterBar({
 
       <Separator orientation="vertical" className="hidden h-6 sm:block" />
 
-      <div className="flex flex-wrap items-center gap-3">
+      <div className="grid grid-cols-1 gap-3 sm:flex sm:flex-wrap sm:items-center">
         {/* Country Select - Most important filter */}
-        <div className="flex items-center gap-2">
+        <div className="flex flex-col gap-1.5 sm:flex-row sm:items-center sm:gap-2">
           <Label className="font-medium text-muted-foreground text-sm">
             {t.filterBar.country}
           </Label>
@@ -1080,7 +1080,7 @@ function TrialsFilterBar({
             value={activeFilters.country}
             onValueChange={(v) => onFilterChange({ country: v })}
           >
-            <SelectTrigger className="w-[160px]">
+            <SelectTrigger className="w-full sm:w-[160px]">
               <SelectValue placeholder={allLabel} />
             </SelectTrigger>
             <SelectContent>
@@ -1095,7 +1095,7 @@ function TrialsFilterBar({
         </div>
 
         {/* Decision Select */}
-        <div className="flex items-center gap-2">
+        <div className="flex flex-col gap-1.5 sm:flex-row sm:items-center sm:gap-2">
           <Label className="font-medium text-muted-foreground text-sm">
             {t.filterBar.decision}
           </Label>
@@ -1103,7 +1103,7 @@ function TrialsFilterBar({
             value={activeFilters.decision}
             onValueChange={(v) => onFilterChange({ decision: v })}
           >
-            <SelectTrigger className="w-[140px]">
+            <SelectTrigger className="w-full sm:w-[140px]">
               <SelectValue placeholder={allLabel} />
             </SelectTrigger>
             <SelectContent>
@@ -1118,7 +1118,7 @@ function TrialsFilterBar({
         </div>
 
         {/* Phase Select */}
-        <div className="flex items-center gap-2">
+        <div className="flex flex-col gap-1.5 sm:flex-row sm:items-center sm:gap-2">
           <Label className="font-medium text-muted-foreground text-sm">
             {t.filterBar.phase}
           </Label>
@@ -1126,7 +1126,7 @@ function TrialsFilterBar({
             value={activeFilters.phase}
             onValueChange={(v) => onFilterChange({ phase: v })}
           >
-            <SelectTrigger className="w-[130px]">
+            <SelectTrigger className="w-full sm:w-[130px]">
               <SelectValue placeholder={allLabel} />
             </SelectTrigger>
             <SelectContent>
@@ -1149,7 +1149,7 @@ function TrialsFilterBar({
         size="sm"
         onClick={onCopySelected}
         disabled={selectedCount === 0 || isCopying}
-        className="gap-2"
+        className="w-full gap-2 sm:w-auto"
       >
         <ClipboardIcon className="size-4" aria-hidden />
         {isCopying
@@ -1213,15 +1213,24 @@ function TrialCard({
     >
       <CardHeader className="pb-2">
         <div className="flex items-start gap-3">
-          <Checkbox
-            checked={isSelected}
-            onCheckedChange={onToggle}
-            onClick={(e) => e.stopPropagation()}
-            className="mt-1"
-            aria-label={formatTemplate(t.card.selectAria, {
-              title: trial.title,
-            })}
-          />
+          {/* biome-ignore lint/a11y/noStaticElementInteractions: hit area extender */}
+          {/* biome-ignore lint/a11y/useKeyWithClickEvents: hit area extender */}
+          <div
+            className="-ml-2 -mt-2 p-3"
+            onClick={(e) => {
+              e.stopPropagation();
+              onToggle();
+            }}
+          >
+            {" "}
+            <Checkbox
+              checked={isSelected}
+              onCheckedChange={onToggle}
+              aria-label={formatTemplate(t.card.selectAria, {
+                title: trial.title,
+              })}
+            />
+          </div>
           <button
             type="button"
             className="flex-1 text-left"
@@ -1339,7 +1348,6 @@ function TrialCard({
         {needsAssessment && (
           <div className="pt-2">
             <Button
-              size="sm"
               variant="outline"
               disabled={isAssessing}
               onClick={(e) => {

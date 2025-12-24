@@ -8,7 +8,7 @@ interface SettingRowProps {
 
 export function SettingRow({ title, description, action }: SettingRowProps) {
   return (
-    <div className="flex items-center gap-4 py-6 sm:gap-16">
+    <div className="flex flex-col items-start gap-4 py-6 sm:flex-row sm:items-center sm:gap-16">
       <div className="flex-1">
         <div className="font-medium text-sm leading-none">{title}</div>
         <div className="mt-1.5 text-muted-foreground text-sm">
@@ -16,8 +16,8 @@ export function SettingRow({ title, description, action }: SettingRowProps) {
         </div>
       </div>
       {action && (
-        <div className="w-40 justify-items-end md:w-48">
-          <div className="flex justify-end">{action}</div>
+        <div className="w-full justify-items-end sm:w-40 md:w-48">
+          <div className="flex w-full justify-end">{action}</div>
         </div>
       )}
     </div>
