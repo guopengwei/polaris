@@ -71,6 +71,15 @@ export async function triggerTrialMatchingJob(
     userRole: string;
     assessmentLimit?: number;
     language?: string;
+    searchOverrides?: {
+      condition?: string;
+      biomarkers?: string[];
+      mutationKeywords?: string[];
+      keywords?: string[];
+      location?: string;
+      therapyFocus?: "targeted" | "immunotherapy" | "cell" | "any";
+    };
+    strictLocation?: boolean;
   },
 ): Promise<TrialMatchingJobResult> {
   const queue = env.TRIAL_MATCHING_QUEUE;
@@ -137,6 +146,8 @@ export async function triggerTrialMatchingJob(
       metadata: {
         assessmentLimit: limit,
         snapshotGeneratedAt: snapshot.generatedAt,
+        searchOverrides: input.searchOverrides,
+        strictLocation: input.strictLocation,
       },
     });
 

@@ -1,10 +1,15 @@
 import { formatDistance, parseISO } from "date-fns";
 import {
+  Activity,
   AlertCircleIcon,
   BeakerIcon,
   ClipboardIcon,
   CompassIcon,
+  Dna,
   Loader2Icon,
+  MapPin,
+  Search,
+  Settings2,
   SparklesIcon,
 } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -35,6 +40,7 @@ import {
   CardTitle,
 } from "~/components/ui/card";
 import { Checkbox } from "~/components/ui/checkbox";
+import { Input } from "~/components/ui/input";
 import { Label } from "~/components/ui/label";
 import { Progress } from "~/components/ui/progress";
 import {
@@ -45,6 +51,7 @@ import {
   SelectValue,
 } from "~/components/ui/select";
 import { Separator } from "~/components/ui/separator";
+import { Textarea } from "~/components/ui/textarea";
 import {
   CREDITS_PER_ANALYSIS,
   getRunsFromCredits,
@@ -258,6 +265,47 @@ export async function action({
     const assessmentLimit = Number.isFinite(assessmentLimitRaw)
       ? assessmentLimitRaw
       : undefined;
+    const overrideCondition = stringOrNull(formData.get("overrideCondition"));
+    const overrideBiomarkers = parseList(formData.get("overrideBiomarkers"));
+    const overrideMutations = parseList(formData.get("overrideMutations"));
+    const overrideKeywords = parseList(formData.get("overrideKeywords"));
+    const overrideLocation = stringOrNull(formData.get("overrideLocation"));
+    type TherapyFocus =
+      | "targeted"
+      | "immunotherapy"
+      | "cell"
+      | "any"
+      | undefined;
+    const therapyFocusRaw = stringOrNull(formData.get("therapyFocus"));
+    const therapyFocus: TherapyFocus =
+      therapyFocusRaw === "targeted" ||
+      therapyFocusRaw === "immunotherapy" ||
+      therapyFocusRaw === "cell" ||
+      therapyFocusRaw === "any"
+        ? therapyFocusRaw
+        : undefined;
+    const strictLocation = formData.get("strictLocation") === "on";
+
+    const searchOverrides =
+      overrideCondition ||
+      overrideBiomarkers.length ||
+      overrideMutations.length ||
+      overrideKeywords.length ||
+      overrideLocation ||
+      therapyFocus
+        ? {
+            condition: overrideCondition ?? undefined,
+            biomarkers: overrideBiomarkers.length
+              ? overrideBiomarkers
+              : undefined,
+            mutationKeywords: overrideMutations.length
+              ? overrideMutations
+              : undefined,
+            keywords: overrideKeywords.length ? overrideKeywords : undefined,
+            location: overrideLocation ?? undefined,
+            therapyFocus,
+          }
+        : undefined;
 
     try {
       const { jobId } = await triggerTrialMatchingJob(env, {
@@ -266,6 +314,8 @@ export async function action({
         userRole: user.role,
         assessmentLimit,
         language,
+        searchOverrides,
+        strictLocation,
       });
       return data({ success: true, jobId });
     } catch (error) {
@@ -378,6 +428,7 @@ export default function TrialsRoute({
   const [assessmentLimit, setAssessmentLimit] = useState<number>(() =>
     clampTrialAssessmentLimit(job?.assessmentLimit),
   );
+  const [showAdvanced, setShowAdvanced] = useState(false);
   const [selectedTrialIds, setSelectedTrialIds] = useState<Set<string>>(() => {
     const top = trials.at(0);
     return new Set(top ? [top.id] : []);
@@ -776,6 +827,8 @@ export default function TrialsRoute({
             isJobRunning={isJobRunning}
             isMatchSubmitting={isMatchSubmitting}
             buttonCopy={buttonCopy}
+            showAdvanced={showAdvanced}
+            onToggleAdvanced={() => setShowAdvanced((prev) => !prev)}
             language={language}
             ASSESSMENT_LIMIT_OPTIONS={ASSESSMENT_LIMIT_OPTIONS}
             matchFetcher={matchFetcher}
@@ -820,6 +873,8 @@ export default function TrialsRoute({
           isJobRunning={isJobRunning}
           isMatchSubmitting={isMatchSubmitting}
           buttonCopy={buttonCopy}
+          showAdvanced={showAdvanced}
+          onToggleAdvanced={() => setShowAdvanced((prev) => !prev)}
           language={language}
           ASSESSMENT_LIMIT_OPTIONS={ASSESSMENT_LIMIT_OPTIONS}
           matchFetcher={matchFetcher}
@@ -852,6 +907,7 @@ export default function TrialsRoute({
             onViewDetails={handleViewTrialDetails}
             onAssessTrial={handleAssessTrial}
             assessingTrialId={assessingTrialId}
+            isJobRunning={isJobRunning}
             t={t}
           />
         )}
@@ -883,6 +939,8 @@ function TrialsHero({
   isJobRunning,
   isMatchSubmitting,
   buttonCopy,
+  showAdvanced,
+  onToggleAdvanced,
   language,
   ASSESSMENT_LIMIT_OPTIONS,
   matchFetcher,
@@ -904,10 +962,14 @@ function TrialsHero({
   isJobRunning: boolean;
   isMatchSubmitting: boolean;
   buttonCopy: ButtonCopy;
+  showAdvanced: boolean;
+  onToggleAdvanced: () => void;
   language: string;
   ASSESSMENT_LIMIT_OPTIONS: readonly number[];
   matchFetcher: ReturnType<typeof useFetcher>;
 }) {
+  const [therapyFocusValue, setTherapyFocusValue] = useState<string>("");
+  const [strictLocation, setStrictLocation] = useState<boolean>(false);
   return (
     <Card className="overflow-hidden border-slate-200 bg-gradient-to-br from-indigo-50 via-white to-sky-50 shadow-sm dark:border-slate-800 dark:from-slate-900 dark:via-slate-950 dark:to-slate-900">
       <CardHeader className="pb-4">
@@ -973,6 +1035,15 @@ function TrialsHero({
                 >
                   {assessmentCopy.label}
                 </label>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={onToggleAdvanced}
+                  className="h-6 gap-1 px-2 text-xs hover:bg-indigo-50 hover:text-indigo-600 dark:hover:bg-slate-800"
+                >
+                  <Settings2 className="size-3.5" />
+                  {showAdvanced ? "Simple" : "Advanced"}
+                </Button>
               </div>
               <div className="flex gap-2">
                 <Select
@@ -1003,7 +1074,7 @@ function TrialsHero({
               </p>
             </div>
 
-            <matchFetcher.Form method="post" className="w-full">
+            <matchFetcher.Form method="post" className="w-full space-y-4">
               <input
                 type="hidden"
                 name="_intent"
@@ -1015,6 +1086,162 @@ function TrialsHero({
                 value={assessmentLimit}
               />
               <input type="hidden" name="language" value={language} />
+
+              {showAdvanced && (
+                <div className="fade-in slide-in-from-top-2 animate-in space-y-4 rounded-lg border border-indigo-100 bg-indigo-50/50 p-4 dark:border-indigo-900/50 dark:bg-indigo-950/20">
+                  <div className="flex items-center gap-2 text-indigo-900 dark:text-indigo-100">
+                    <Settings2 className="size-4" />
+                    <p className="font-semibold text-sm">Advanced Search</p>
+                  </div>
+
+                  <div className="grid gap-4 md:grid-cols-2">
+                    <div className="space-y-1.5">
+                      <Label
+                        htmlFor="overrideCondition"
+                        className="flex items-center gap-1.5 text-xs"
+                      >
+                        <Activity className="size-3.5 text-muted-foreground" />
+                        Condition
+                      </Label>
+                      <Input
+                        id="overrideCondition"
+                        name="overrideCondition"
+                        placeholder="e.g. Metastatic melanoma"
+                        className="h-8 bg-white dark:bg-slate-950"
+                      />
+                    </div>
+                    <div className="space-y-1.5">
+                      <Label
+                        htmlFor="overrideLocation"
+                        className="flex items-center gap-1.5 text-xs"
+                      >
+                        <MapPin className="size-3.5 text-muted-foreground" />
+                        Location
+                      </Label>
+                      <Input
+                        id="overrideLocation"
+                        name="overrideLocation"
+                        placeholder="City/State/Country"
+                        className="h-8 bg-white dark:bg-slate-950"
+                      />
+                    </div>
+
+                    <div className="space-y-1.5 md:col-span-2">
+                      <Label
+                        htmlFor="overrideBiomarkers"
+                        className="flex items-center gap-1.5 text-xs"
+                      >
+                        <Dna className="size-3.5 text-muted-foreground" />
+                        Biomarkers
+                      </Label>
+                      <Textarea
+                        id="overrideBiomarkers"
+                        name="overrideBiomarkers"
+                        placeholder="e.g. PD-L1 positive, TMB-high, MSI-H"
+                        rows={2}
+                        className="min-h-[60px] resize-none bg-white text-sm dark:bg-slate-950"
+                      />
+                      <p className="text-[10px] text-muted-foreground">
+                        Comma-separated values
+                      </p>
+                    </div>
+
+                    <div className="space-y-1.5 md:col-span-2">
+                      <Label
+                        htmlFor="overrideMutations"
+                        className="flex items-center gap-1.5 text-xs"
+                      >
+                        <Dna className="size-3.5 text-muted-foreground" />
+                        Mutations
+                      </Label>
+                      <Textarea
+                        id="overrideMutations"
+                        name="overrideMutations"
+                        placeholder="e.g. KRAS G12C, BRAF V600E"
+                        rows={2}
+                        className="min-h-[60px] resize-none bg-white text-sm dark:bg-slate-950"
+                      />
+                      <p className="text-[10px] text-muted-foreground">
+                        Comma-separated values
+                      </p>
+                    </div>
+
+                    <div className="space-y-1.5 md:col-span-2">
+                      <Label
+                        htmlFor="overrideKeywords"
+                        className="flex items-center gap-1.5 text-xs"
+                      >
+                        <Search className="size-3.5 text-muted-foreground" />
+                        Keywords
+                      </Label>
+                      <Textarea
+                        id="overrideKeywords"
+                        name="overrideKeywords"
+                        placeholder="Additional terms, synonyms, staging info..."
+                        rows={2}
+                        className="min-h-[60px] resize-none bg-white text-sm dark:bg-slate-950"
+                      />
+                    </div>
+                  </div>
+
+                  <div className="flex flex-wrap gap-4 pt-2">
+                    <div className="space-y-1.5">
+                      <Label htmlFor="therapyFocus" className="text-xs">
+                        Therapy Focus
+                      </Label>
+                      <Select
+                        value={therapyFocusValue}
+                        onValueChange={setTherapyFocusValue}
+                      >
+                        <SelectTrigger
+                          id="therapyFocus"
+                          className="h-8 w-[180px] bg-white dark:bg-slate-950"
+                        >
+                          <SelectValue placeholder="Auto" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="">Auto (Recommended)</SelectItem>
+                          <SelectItem value="targeted">
+                            Targeted Therapy
+                          </SelectItem>
+                          <SelectItem value="immunotherapy">
+                            Immunotherapy
+                          </SelectItem>
+                          <SelectItem value="cell">Cell Therapy</SelectItem>
+                        </SelectContent>
+                      </Select>
+                      <input
+                        type="hidden"
+                        name="therapyFocus"
+                        value={therapyFocusValue}
+                      />
+                    </div>
+
+                    <div className="flex items-center gap-2 pt-6">
+                      <Checkbox
+                        id="strictLocation"
+                        checked={strictLocation}
+                        onCheckedChange={(value) =>
+                          setStrictLocation(Boolean(value))
+                        }
+                        aria-label="Strict location"
+                      />
+                      <input
+                        type="hidden"
+                        name="strictLocation"
+                        value={strictLocation ? "on" : ""}
+                      />
+                      <Label
+                        htmlFor="strictLocation"
+                        className="cursor-pointer font-medium text-sm"
+                      >
+                        Strict location matching
+                      </Label>
+                    </div>
+                  </div>
+                </div>
+              )}
+
               <Button
                 type="submit"
                 disabled={matchingButtonDisabled}
@@ -1188,6 +1415,7 @@ function TrialCard({
   onViewDetails,
   onAssess,
   isAssessing,
+  isJobRunning,
   t,
 }: {
   trial: TrialMatch;
@@ -1196,6 +1424,7 @@ function TrialCard({
   onViewDetails: () => void;
   onAssess: () => void;
   isAssessing: boolean;
+  isJobRunning: boolean;
   t: ReturnType<typeof useTrialsTranslations>;
 }) {
   const needsAssessment = trial.needsAssessment;
@@ -1267,6 +1496,12 @@ function TrialCard({
             <Badge variant="default" className="bg-emerald-600 text-emerald-50">
               {trial.status ?? t.card.recruiting}
             </Badge>
+            {isJobRunning && needsAssessment && (
+              <Badge variant="outline" className="gap-1 text-xs">
+                <Loader2Icon className="size-3 animate-spin" aria-hidden />
+                {t.matching.progressLabel}
+              </Badge>
+            )}
           </div>
 
           {/* Location */}
@@ -1377,6 +1612,7 @@ function TrialCardsGrid({
   onViewDetails,
   onAssessTrial,
   assessingTrialId,
+  isJobRunning,
   t,
 }: {
   trials: TrialMatch[];
@@ -1385,6 +1621,7 @@ function TrialCardsGrid({
   onViewDetails: (trial: TrialMatch) => void;
   onAssessTrial: (trial: TrialMatch) => void;
   assessingTrialId: string | null;
+  isJobRunning: boolean;
   t: ReturnType<typeof useTrialsTranslations>;
 }) {
   if (trials.length === 0) {
@@ -1406,6 +1643,7 @@ function TrialCardsGrid({
           onViewDetails={() => onViewDetails(trial)}
           onAssess={() => onAssessTrial(trial)}
           isAssessing={assessingTrialId === trial.id}
+          isJobRunning={isJobRunning}
           t={t}
         />
       ))}
@@ -1420,6 +1658,7 @@ function TrialsGroupedGrid({
   onViewDetails,
   onAssessTrial,
   assessingTrialId,
+  isJobRunning,
   t,
 }: {
   groupedTrials: Record<
@@ -1431,6 +1670,7 @@ function TrialsGroupedGrid({
   onViewDetails: (trial: TrialMatch) => void;
   onAssessTrial: (trial: TrialMatch) => void;
   assessingTrialId: string | null;
+  isJobRunning: boolean;
   t: ReturnType<typeof useTrialsTranslations>;
 }) {
   const groups = [
@@ -1458,6 +1698,7 @@ function TrialsGroupedGrid({
         onViewDetails={onViewDetails}
         onAssessTrial={onAssessTrial}
         assessingTrialId={assessingTrialId}
+        isJobRunning={isJobRunning}
         t={t}
       />
     );
@@ -1485,6 +1726,7 @@ function TrialsGroupedGrid({
               onViewDetails={onViewDetails}
               onAssessTrial={onAssessTrial}
               assessingTrialId={assessingTrialId}
+              isJobRunning={isJobRunning}
               t={t}
             />
           </section>
@@ -1622,6 +1864,20 @@ function getAssessmentHint(
     return "";
   }
   return hints[hint.key] ?? "";
+}
+
+function parseList(value: FormDataEntryValue | null): string[] {
+  if (!value || typeof value !== "string") return [];
+  return value
+    .split(/[\n,]+/)
+    .map((entry) => entry.trim())
+    .filter(Boolean);
+}
+
+function stringOrNull(value: FormDataEntryValue | null): string | null {
+  if (typeof value !== "string") return null;
+  const trimmed = value.trim();
+  return trimmed.length > 0 ? trimmed : null;
 }
 
 function formatTemplate(
