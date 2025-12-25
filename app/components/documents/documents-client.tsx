@@ -67,11 +67,13 @@ function isDocumentStatus(
 interface DocumentsClientProps {
   patientId: string;
   initialStatus?: string;
+  onPaymentRequired?: () => void;
 }
 
 export function DocumentsClient({
   patientId,
   initialStatus,
+  onPaymentRequired,
 }: DocumentsClientProps) {
   const listStrings = useTranslations().dashboard.documents.list;
 
@@ -146,7 +148,10 @@ export function DocumentsClient({
 
   return (
     <div className="space-y-6">
-      <DocumentUploadPanel onUploadComplete={handleDocumentsChanged} />
+      <DocumentUploadPanel
+        onUploadComplete={handleDocumentsChanged}
+        onPaymentRequired={onPaymentRequired}
+      />
       {/* Status Filters */}
       <DocumentStatusFilters
         currentStatus={status || "all"}

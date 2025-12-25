@@ -21,6 +21,7 @@ import {
   createRequestMetricsMiddleware,
   type Handler,
 } from "@workers/shared/middleware";
+import { finalizeJobPayment } from "@workers/shared/payment";
 import {
   assertDocumentMessage,
   createAiQueueMessage,
@@ -897,6 +898,8 @@ async function completeJob(
       updatedAt: now,
     })
     .where(eq(documentProcessingJobs.id, message.jobId));
+
+  await finalizeJobPayment(db, message.jobId, "document_ingestion", true);
 }
 
 async function enqueueAiFollowUp(
@@ -1076,6 +1079,42 @@ async function processDocumentMessage(
     queuedAt: message.queuedAt,
   });
 
+  const [existingJob] = await db
+    .select({
+      status: documentProcessingJobs.status,
+      currentStage: documentProcessingJobs.currentStage,
+    })
+    .from(documentProcessingJobs)
+    .where(eq(documentProcessingJobs.id, message.jobId))
+    .limit(1);
+
+  if (existingJob?.status === "completed") {
+    const superseded = existingJob.currentStage === "superseded";
+    await finalizeJobPayment(
+      db,
+      message.jobId,
+      "document_ingestion",
+      !superseded,
+    );
+    jobLogger.info("Skipping already-completed document job", {
+      currentStage: existingJob.currentStage,
+      superseded,
+    });
+    return;
+  }
+
+  if (existingJob?.status === "needs_manual_review") {
+    await finalizeJobPayment(db, message.jobId, "document_ingestion", true);
+    jobLogger.info("Skipping document job already marked for manual review");
+    return;
+  }
+
+  if (existingJob?.status === "canceled") {
+    await finalizeJobPayment(db, message.jobId, "document_ingestion", false);
+    jobLogger.info("Skipping canceled document job");
+    return;
+  }
+
   await db
     .update(documentProcessingJobs)
     .set({
@@ -1127,6 +1166,7 @@ async function processDocumentMessage(
         documentId: message.documentId,
       });
       await markJobSuperseded(env, message, latestJob.id);
+      await finalizeJobPayment(db, message.jobId, "document_ingestion", false);
       return;
     }
 
@@ -1288,6 +1328,7 @@ async function processDocumentMessage(
         message,
         ingestion.errorMessage ?? "Gemini extraction failed",
       );
+      await finalizeJobPayment(db, message.jobId, "document_ingestion", true);
       jobLogger.warn("Document marked for manual review", {
         reason: ingestion.errorMessage,
       });
@@ -1301,6 +1342,7 @@ async function processDocumentMessage(
         error: manualReviewReason,
       });
       await markJobNeedsManualReview(env, message, manualReviewReason);
+      await finalizeJobPayment(db, message.jobId, "document_ingestion", true);
       jobLogger.warn("Document marked for manual review", {
         reason: manualReviewReason,
       });
@@ -1448,20 +1490,61 @@ async function handleQueue(
         const httpStatus = isHttpError(failure) ? failure.status : undefined;
         const deterministic =
           httpStatus !== undefined && httpStatus >= 400 && httpStatus < 500;
-        if (deterministic) {
+
+        const db = getWorkerDb(env);
+        const [job] = await db
+          .select({
+            attempts: documentProcessingJobs.attempts,
+            maxAttempts: documentProcessingJobs.maxAttempts,
+          })
+          .from(documentProcessingJobs)
+          .where(eq(documentProcessingJobs.id, payload.jobId))
+          .limit(1);
+
+        const reachedMaxAttempts = job
+          ? job.attempts >= job.maxAttempts
+          : msg.attempts >= 5;
+
+        if (deterministic || reachedMaxAttempts) {
+          try {
+            await finalizeJobPayment(
+              db,
+              payload.jobId,
+              "document_ingestion",
+              false,
+            );
+          } catch (finalizeError) {
+            const finalizeFailure =
+              finalizeError instanceof Error
+                ? finalizeError
+                : new Error(String(finalizeError));
+            logger.error("Failed to finalize document job payment", {
+              error: finalizeFailure.message,
+              jobId: payload.jobId,
+            });
+          }
+
           msg.ack();
-          logger.warn("Dropping document job after non-retryable error", {
-            error: failure.message,
-            jobId: payload.jobId,
-            status: httpStatus,
-          });
-        } else {
-          msg.retry({ delaySeconds: 30 });
-          logger.error("Retrying document job after error", {
-            error: failure.message,
-            jobId: payload.jobId,
-          });
+          logger.warn(
+            reachedMaxAttempts
+              ? "Dropping document job after reaching max attempts"
+              : "Dropping document job after non-retryable error",
+            {
+              error: failure.message,
+              jobId: payload.jobId,
+              status: httpStatus,
+              attempts: job?.attempts ?? msg.attempts,
+              maxAttempts: job?.maxAttempts ?? 5,
+            },
+          );
+          return;
         }
+
+        msg.retry({ delaySeconds: 30 });
+        logger.error("Retrying document job after error", {
+          error: failure.message,
+          jobId: payload.jobId,
+        });
       }
     },
   );

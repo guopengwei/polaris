@@ -4,6 +4,7 @@ import {
   enqueueDocumentMessage,
 } from "@workers/shared/queues";
 import { and, eq, like } from "drizzle-orm";
+import { CREDITS_PER_DOCUMENT_UPLOAD } from "~/lib/constants/credits";
 import { db } from "~/lib/database/db.server";
 import {
   documentAuditEntries,
@@ -15,6 +16,12 @@ import {
   resolveGeminiIngestStrategy,
   SUPPORTED_DOCUMENT_MIME_SET,
 } from "~/lib/documents/ingest-strategy";
+import {
+  checkPaymentEligibility,
+  PaymentRequiredError,
+  processJobPayment,
+  refundPaymentRecord,
+} from "~/lib/services/payment-gate.server";
 import { reportError, reportWarning } from "~/lib/utils/error-reporting.server";
 
 const MAX_DOCUMENT_SIZE_BYTES = 50 * 1024 * 1024; // 50MB
@@ -47,6 +54,7 @@ export class DocumentStorageError extends Error {
 export type UploadPatientDocumentOptions = {
   patientId: string;
   actorId: string;
+  userRole?: string;
   file: File;
   env: Env;
   title?: string | null;
@@ -63,6 +71,7 @@ export type UploadPatientDocumentResult = {
 export async function uploadPatientDocument({
   patientId,
   actorId,
+  userRole,
   file,
   env,
   title,
@@ -121,6 +130,27 @@ export async function uploadPatientDocument({
     log.warn("signature_warning", { warning: magicCheck.warning });
   }
 
+  const resolvedUserRole =
+    typeof userRole === "string" && userRole.trim()
+      ? userRole.trim()
+      : "patient";
+  const serviceType = "document_ingestion" as const;
+  const creditsRequired = CREDITS_PER_DOCUMENT_UPLOAD;
+
+  const paymentEligibility = await checkPaymentEligibility(
+    patientId,
+    resolvedUserRole,
+    serviceType,
+    creditsRequired,
+  );
+  if (!paymentEligibility.canProceed) {
+    throw new PaymentRequiredError(
+      paymentEligibility.reason,
+      paymentEligibility.creditBalance,
+      paymentEligibility.freeTrialRemaining,
+    );
+  }
+
   const fileBuffer = await readFileBuffer(file);
   log.info("file_buffer_loaded", { byteLength: fileBuffer.byteLength });
   const checksum = await hashSha256Hex(fileBuffer);
@@ -153,162 +183,209 @@ export async function uploadPatientDocument({
     );
   }
 
-  await env.R2.put(storageKey, fileBuffer, {
-    httpMetadata: {
-      contentType: file.type || "application/octet-stream",
-      contentDisposition: buildContentDisposition(sanitizedName),
-    },
-    customMetadata: {
-      filename: sanitizedName,
-      uploadedBy: patientId,
-    },
-  });
-  log.info("binary_persisted", { storageKey, sizeBytes: file.size });
-
-  const cleanupBinary = async (reason: string) => {
-    try {
-      await env.R2.delete(storageKey);
-      log.warn("binary_cleaned_up", { storageKey, reason });
-    } catch (cleanupError) {
-      reportWarning("Failed to cleanup orphaned document binary", {
-        storageKey,
-        reason,
-        error:
-          cleanupError instanceof Error
-            ? cleanupError.message
-            : String(cleanupError),
-      });
-    }
-  };
-
-  // Use D1 batch API instead of transactions (D1 doesn't support SQL BEGIN/COMMIT)
   try {
-    await db.batch([
-      db.insert(documents).values({
-        id: documentId,
-        patientId,
-        title: resolvedTitle,
-        documentType: resolvedDocumentType,
-        sourceType: "upload",
-        storageKey,
-        checksum,
-        contentType: file.type || "application/octet-stream",
-        sizeBytes: file.size,
-        language: resolvedLanguage,
-        status: "pending",
-        priority: "standard",
-        version: 1,
-        uploadedBy: actorId,
-        uploadedAt: now,
-        archivedAt: null,
-        metadata: JSON.stringify({
-          originalFileName: file.name,
-          sanitizedFileName: sanitizedName,
-          warnings: warnings.length ? warnings : undefined,
-        }),
-        createdAt: now,
-        updatedAt: now,
-      }),
-      db.insert(documentProcessingJobs).values({
-        id: jobId,
-        documentId,
-        patientId,
-        jobType: "ingest",
-        status: "queued",
-        priority: "standard",
-        attempts: 0,
-        maxAttempts: 5,
-        lastError: null,
-        traceId: resolvedTraceId,
-        payload: JSON.stringify({
-          checksum,
-          contentType: file.type || "application/octet-stream",
-          ingestStrategy,
-        }),
-        queuedAt: now,
-        startedAt: null,
-        completedAt: null,
-        updatedAt: now,
-      }),
-      db.insert(documentAuditEntries).values({
-        id: crypto.randomUUID(),
-        documentId,
-        action: "upload",
-        actorId,
-        notes: `Uploaded ${sanitizedName}`,
-        createdAt: now,
-      }),
-    ]);
-  } catch (error) {
-    if (isDuplicateDocumentError(error)) {
-      await cleanupBinary("duplicate_detected");
-      throw new DocumentStorageError(
-        "This file has already been uploaded. Check your document list.",
-        409,
+    const paymentResult = await processJobPayment(
+      patientId,
+      resolvedUserRole,
+      jobId,
+      serviceType,
+      creditsRequired,
+    );
+
+    if (!paymentResult.canProceed) {
+      throw new PaymentRequiredError(
+        paymentResult.reason,
+        paymentResult.creditBalance,
+        paymentResult.freeTrialRemaining,
       );
     }
-    await cleanupBinary("db_error");
+
+    // Anything after payment reservation must refund on error.
+    const paymentRecordId = paymentResult.paymentRecordId;
+
+    try {
+      await env.R2.put(storageKey, fileBuffer, {
+        httpMetadata: {
+          contentType: file.type || "application/octet-stream",
+          contentDisposition: buildContentDisposition(sanitizedName),
+        },
+        customMetadata: {
+          filename: sanitizedName,
+          uploadedBy: patientId,
+        },
+      });
+      log.info("binary_persisted", { storageKey, sizeBytes: file.size });
+
+      const cleanupBinary = async (reason: string) => {
+        try {
+          await env.R2.delete(storageKey);
+          log.warn("binary_cleaned_up", { storageKey, reason });
+        } catch (cleanupError) {
+          reportWarning("Failed to cleanup orphaned document binary", {
+            storageKey,
+            reason,
+            error:
+              cleanupError instanceof Error
+                ? cleanupError.message
+                : String(cleanupError),
+          });
+        }
+      };
+
+      // Use D1 batch API instead of transactions (D1 doesn't support SQL BEGIN/COMMIT)
+      try {
+        await db.batch([
+          db.insert(documents).values({
+            id: documentId,
+            patientId,
+            title: resolvedTitle,
+            documentType: resolvedDocumentType,
+            sourceType: "upload",
+            storageKey,
+            checksum,
+            contentType: file.type || "application/octet-stream",
+            sizeBytes: file.size,
+            language: resolvedLanguage,
+            status: "pending",
+            priority: "standard",
+            version: 1,
+            uploadedBy: actorId,
+            uploadedAt: now,
+            archivedAt: null,
+            metadata: JSON.stringify({
+              originalFileName: file.name,
+              sanitizedFileName: sanitizedName,
+              warnings: warnings.length ? warnings : undefined,
+            }),
+            createdAt: now,
+            updatedAt: now,
+          }),
+          db.insert(documentProcessingJobs).values({
+            id: jobId,
+            documentId,
+            patientId,
+            jobType: "ingest",
+            status: "queued",
+            priority: "standard",
+            attempts: 0,
+            maxAttempts: 5,
+            lastError: null,
+            traceId: resolvedTraceId,
+            payload: JSON.stringify({
+              checksum,
+              contentType: file.type || "application/octet-stream",
+              ingestStrategy,
+            }),
+            queuedAt: now,
+            startedAt: null,
+            completedAt: null,
+            updatedAt: now,
+          }),
+          db.insert(documentAuditEntries).values({
+            id: crypto.randomUUID(),
+            documentId,
+            action: "upload",
+            actorId,
+            notes: `Uploaded ${sanitizedName}`,
+            createdAt: now,
+          }),
+        ]);
+      } catch (error) {
+        if (isDuplicateDocumentError(error)) {
+          await cleanupBinary("duplicate_detected");
+          throw new DocumentStorageError(
+            "This file has already been uploaded. Check your document list.",
+            409,
+          );
+        }
+        await cleanupBinary("db_error");
+        throw error;
+      }
+
+      log.info("document_record_created", { documentId });
+      log.info("processing_job_created", { jobId, documentId });
+      log.info("audit_entry_recorded", { documentId });
+
+      const queueMessage = createDocumentQueueMessage({
+        jobId,
+        documentId,
+        patientId,
+        storageKey,
+        checksum,
+        checksumAlgorithm: "sha256",
+        contentType: file.type || "application/octet-stream",
+        sizeBytes: file.size,
+        ingestStrategy,
+        priority: "standard",
+        language: resolvedLanguage,
+        traceId: resolvedTraceId,
+        metadata: {
+          title: resolvedTitle,
+          documentType: resolvedDocumentType,
+          uploadedBy: actorId,
+        },
+      });
+
+      log.info("queue_enqueue_attempt", {
+        jobId,
+        documentId,
+        messageTraceId: queueMessage.traceId,
+      });
+
+      try {
+        await enqueueDocumentMessage(queue, queueMessage);
+        log.info("queue_enqueue_succeeded", {
+          jobId,
+          documentId,
+          messageTraceId: queueMessage.traceId,
+        });
+      } catch (error) {
+        const failure =
+          error instanceof Error ? error : new Error(String(error));
+        log.error("queue_enqueue_failed", {
+          jobId,
+          documentId,
+          messageTraceId: queueMessage.traceId,
+          message: failure.message,
+        });
+        await markDocumentAsFailed(documentId, jobId, failure.message);
+        await cleanupBinary("queue_enqueue_failed");
+        throw new DocumentStorageError(
+          "Failed to enqueue document. Please try again shortly.",
+          503,
+        );
+      }
+
+      log.info("upload_completed", {
+        documentId,
+        warnings: warnings.length,
+      });
+      return { documentId, warnings };
+    } catch (error) {
+      if (paymentRecordId) {
+        await refundPaymentRecord(
+          paymentRecordId,
+          "document_ingestion_upload_failed",
+        );
+      }
+      throw error;
+    }
+  } catch (error) {
+    if (error instanceof Error && error.message === "Insufficient credits") {
+      const latestEligibility = await checkPaymentEligibility(
+        patientId,
+        resolvedUserRole,
+        serviceType,
+        creditsRequired,
+      );
+      throw new PaymentRequiredError(
+        latestEligibility.reason,
+        latestEligibility.creditBalance,
+        latestEligibility.freeTrialRemaining,
+      );
+    }
     throw error;
   }
-
-  log.info("document_record_created", { documentId });
-  log.info("processing_job_created", { jobId, documentId });
-  log.info("audit_entry_recorded", { documentId });
-
-  const queueMessage = createDocumentQueueMessage({
-    jobId,
-    documentId,
-    patientId,
-    storageKey,
-    checksum,
-    checksumAlgorithm: "sha256",
-    contentType: file.type || "application/octet-stream",
-    sizeBytes: file.size,
-    ingestStrategy,
-    priority: "standard",
-    language: resolvedLanguage,
-    traceId: resolvedTraceId,
-    metadata: {
-      title: resolvedTitle,
-      documentType: resolvedDocumentType,
-      uploadedBy: actorId,
-    },
-  });
-
-  log.info("queue_enqueue_attempt", {
-    jobId,
-    documentId,
-    messageTraceId: queueMessage.traceId,
-  });
-
-  try {
-    await enqueueDocumentMessage(queue, queueMessage);
-    log.info("queue_enqueue_succeeded", {
-      jobId,
-      documentId,
-      messageTraceId: queueMessage.traceId,
-    });
-  } catch (error) {
-    const failure = error instanceof Error ? error : new Error(String(error));
-    log.error("queue_enqueue_failed", {
-      jobId,
-      documentId,
-      messageTraceId: queueMessage.traceId,
-      message: failure.message,
-    });
-    await markDocumentAsFailed(documentId, jobId, failure.message);
-    await cleanupBinary("queue_enqueue_failed");
-    throw new DocumentStorageError(
-      "Failed to enqueue document. Please try again shortly.",
-      503,
-    );
-  }
-
-  log.info("upload_completed", {
-    documentId,
-    warnings: warnings.length,
-  });
-  return { documentId, warnings };
 }
 
 export type UpdatePatientDocumentOptions = {

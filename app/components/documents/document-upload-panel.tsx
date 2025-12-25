@@ -41,10 +41,12 @@ const MAX_FILE_SIZE_MB = 50;
 
 type DocumentUploadPanelProps = {
   onUploadComplete?: () => void;
+  onPaymentRequired?: () => void;
 };
 
 export function DocumentUploadPanel({
   onUploadComplete,
+  onPaymentRequired,
 }: DocumentUploadPanelProps) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [uploads, setUploads] = useState<Map<string, UploadEntry>>(new Map());
@@ -163,6 +165,28 @@ export function DocumentUploadPanel({
           return;
         }
 
+        if (xhr.status === 402) {
+          const paymentMessage =
+            response?.message || messages.paymentRequiredToast;
+          setUploads((prev) => {
+            const entry = prev.get(id);
+            const newEntry: UploadEntry = {
+              id,
+              fileName: file.name,
+              size: file.size,
+              progress: 100,
+              status: "error",
+              error: paymentMessage,
+            };
+            if (!entry) return new Map(prev).set(id, newEntry);
+            return new Map(prev).set(id, { ...entry, ...newEntry });
+          });
+          toast.error(`${file.name}: ${paymentMessage}`);
+          onPaymentRequired?.();
+          scheduleRemoval(id, 6000);
+          return;
+        }
+
         const traceSuffix = response?.traceId
           ? ` (trace ${response.traceId})`
           : "";
@@ -224,7 +248,13 @@ export function DocumentUploadPanel({
       xhr.open("POST", "/api/documents");
       xhr.send(formData);
     },
-    [mutateUpload, onUploadComplete, scheduleRemoval, tu.messages],
+    [
+      mutateUpload,
+      onPaymentRequired,
+      onUploadComplete,
+      scheduleRemoval,
+      tu.messages,
+    ],
   );
 
   const queueFiles = useCallback(

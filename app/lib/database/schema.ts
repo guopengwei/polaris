@@ -2024,6 +2024,7 @@ export const taskActivityLog = sqliteTable(
  * Service types that require payment
  */
 export const SERVICE_TYPE_VALUES = [
+  "document_ingestion",
   "guideline_analysis",
   "guideline_recommendation",
   "second_opinion",
