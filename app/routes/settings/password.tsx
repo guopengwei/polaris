@@ -8,9 +8,11 @@ import { buttonVariants } from "~/components/ui/button";
 import { serverAuth } from "~/lib/auth/auth.server";
 import { AppInfo } from "~/lib/config";
 import { useTranslations } from "~/lib/i18n/context";
+import { getMergedDictionary } from "~/lib/i18n/dictionaries";
 import { getMetaDictionary } from "~/lib/i18n/meta";
+import { resolveRequestLanguage } from "~/lib/i18n/server";
 import { cn } from "~/lib/utils";
-import { changePasswordSchema } from "~/lib/validations/auth";
+import { createChangePasswordSchema } from "~/lib/validations/auth";
 import { requireUser } from "~/middlewares/auth-guard";
 import type { Route } from "./+types/password";
 
@@ -28,8 +30,12 @@ type ChangePasswordActionData = {
 export async function action({ request, context: _context }: Route.ActionArgs) {
   await requireUser(request);
 
+  const { language } = await resolveRequestLanguage(request);
+  const dictionary = getMergedDictionary(language);
   const formData = await request.formData();
-  const submission = parseWithZod(formData, { schema: changePasswordSchema });
+  const submission = parseWithZod(formData, {
+    schema: createChangePasswordSchema(dictionary),
+  });
 
   if (submission.status !== "success") {
     return data<ChangePasswordActionData>({ status: "error" }, { status: 400 });

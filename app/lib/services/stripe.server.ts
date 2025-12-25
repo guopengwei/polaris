@@ -1,8 +1,12 @@
 import { eq } from "drizzle-orm";
 import Stripe from "stripe";
+import { CREDITS_PER_ANALYSIS } from "~/lib/constants/credits";
 import { db } from "~/lib/database/db.server";
 import { stripeCheckoutSessions, stripeCustomers } from "~/lib/database/schema";
 import { env } from "~/lib/env.server";
+import { getMergedDictionary } from "~/lib/i18n/dictionaries";
+import { formatTranslation } from "~/lib/i18n/format";
+import type { LanguageCode } from "~/lib/i18n/types";
 
 let stripeClient: Stripe | null = null;
 
@@ -89,6 +93,7 @@ export type CreateCheckoutSessionOptions = {
   email: string;
   name?: string;
   credits: number;
+  language?: LanguageCode;
   successUrl: string;
   cancelUrl: string;
 };
@@ -104,7 +109,8 @@ export type CheckoutSessionResult = {
 export async function createCheckoutSession(
   options: CreateCheckoutSessionOptions,
 ): Promise<CheckoutSessionResult> {
-  const { userId, email, name, credits, successUrl, cancelUrl } = options;
+  const { userId, email, name, credits, successUrl, cancelUrl, language } =
+    options;
 
   if (credits < 1) {
     throw new Error("Must purchase at least 1 credit");
@@ -112,6 +118,15 @@ export async function createCheckoutSession(
 
   const stripe = getStripeClient();
   const customerId = await getOrCreateStripeCustomer(userId, email, name);
+
+  const uiCopy = getMergedDictionary(language ?? "en");
+  const stripeProductT = uiCopy.dashboard.billing.stripeProduct;
+  const productDescription = formatTranslation(
+    stripeProductT.descriptionTemplate,
+    {
+      creditsPerAnalysis: CREDITS_PER_ANALYSIS,
+    },
+  );
 
   // $1 per credit, quantity = number of credits
   const unitPriceCents = env.CREDIT_PRICE_CENTS;
@@ -131,9 +146,8 @@ export async function createCheckoutSession(
             ? { product: env.STRIPE_PRODUCT_ID }
             : {
                 product_data: {
-                  name: "Analysis Credits",
-                  description:
-                    "Credits for AI-powered analysis services. 9 credits = 1 analysis.",
+                  name: stripeProductT.name,
+                  description: productDescription,
                 },
               }),
           unit_amount: unitPriceCents,

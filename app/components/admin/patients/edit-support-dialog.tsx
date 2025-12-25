@@ -1,6 +1,6 @@
 import { getFormProps, getInputProps, useForm } from "@conform-to/react";
 import { getZodConstraint, parseWithZod } from "@conform-to/zod";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useFetcher } from "react-router";
 import { toast } from "sonner";
 import { ErrorList } from "~/components/forms";
@@ -25,7 +25,7 @@ import {
 } from "~/components/ui/select";
 import { useTranslations } from "~/lib/i18n/context";
 import type { AdminSupportConnection } from "~/lib/services/admin-patients.server";
-import { adminSupportUpdateSchema } from "~/lib/validations/admin-patients";
+import { createAdminPatientSchemas } from "~/lib/validations/admin-patients";
 import type { AdminPatientActionResponse } from "~/types/admin-patients";
 
 type EditSupportDialogProps = {
@@ -45,6 +45,9 @@ export function EditSupportDialog({
   const translations = useTranslations();
   const t = translations.admin.patients.support.edit;
   const common = translations.common;
+  const adminSupportUpdateSchema = useMemo(() => {
+    return createAdminPatientSchemas(translations).adminSupportUpdateSchema;
+  }, [translations]);
   const [open, setOpen] = useState(false);
   const fetcher = useFetcher<AdminPatientActionResponse>({
     key: `support-update-${connection.id}`,

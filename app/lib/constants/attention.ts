@@ -1,3 +1,6 @@
+import { fallbackDictionary } from "~/lib/i18n/dictionaries";
+import type { TranslationDictionary } from "~/lib/i18n/types";
+
 export const ATTENTION_SEVERITIES = [
   "low",
   "medium",
@@ -30,68 +33,51 @@ export type AttentionReasonConfig = {
   slaMinutes: number;
 };
 
-export const attentionReasonConfig: Record<
+type AttentionReasonBaseConfig = Omit<
+  AttentionReasonConfig,
+  "label" | "description"
+>;
+
+const attentionReasonBaseConfig: Record<
   AttentionReason,
-  AttentionReasonConfig
+  AttentionReasonBaseConfig
 > = {
   unread_message: {
-    label: "Unread message",
-    description:
-      "A patient or caregiver sent a new message that has not been acknowledged.",
     defaultSeverity: "high",
     icon: "MessageSquare",
     slaMinutes: 30,
   },
   overdue_todo: {
-    label: "Overdue task",
-    description:
-      "A support task assigned to this patient is past its due date.",
     defaultSeverity: "high",
     icon: "AlertTriangle",
     slaMinutes: 60,
   },
   due_soon_todo: {
-    label: "Task due soon",
-    description: "A task is approaching its due date within 48 hours.",
     defaultSeverity: "medium",
     icon: "Clock",
     slaMinutes: 120,
   },
   new_document: {
-    label: "New document",
-    description:
-      "A recently uploaded document requires review or extraction approval.",
     defaultSeverity: "medium",
     icon: "FileStack",
     slaMinutes: 180,
   },
   manual_review: {
-    label: "Manual review",
-    description:
-      "An administrator or automated process flagged this patient for manual review.",
     defaultSeverity: "critical",
     icon: "FlagTriangleRight",
     slaMinutes: 15,
   },
   pending_invite: {
-    label: "Pending invite",
-    description:
-      "An invitation has not been accepted and is approaching expiration.",
     defaultSeverity: "low",
     icon: "UserPlus",
     slaMinutes: 1440,
   },
   guideline_alert: {
-    label: "Guideline alert",
-    description: "Guideline or second opinion findings need attention.",
     defaultSeverity: "medium",
     icon: "Stethoscope",
     slaMinutes: 240,
   },
   compliance_audit: {
-    label: "Compliance audit",
-    description:
-      "Compliance or security flagged unusual activity that must be investigated.",
     defaultSeverity: "critical",
     icon: "ShieldAlert",
     slaMinutes: 10,
@@ -117,6 +103,24 @@ export function isAttentionReason(value: unknown): value is AttentionReason {
 
 export function getAttentionConfig(
   reason: AttentionReason,
+  dictionary: TranslationDictionary = fallbackDictionary,
 ): AttentionReasonConfig {
-  return attentionReasonConfig[reason];
+  const labels = dictionary.supportWorkspace.queue.attentionReasons;
+  const descriptions =
+    dictionary.supportWorkspace.queue.attentionReasonDescriptions;
+  return {
+    ...attentionReasonBaseConfig[reason],
+    label: labels[reason],
+    description: descriptions[reason],
+  };
 }
+
+export const attentionReasonConfig: Record<
+  AttentionReason,
+  AttentionReasonConfig
+> = Object.fromEntries(
+  ATTENTION_REASONS.map((reason) => [
+    reason,
+    getAttentionConfig(reason, fallbackDictionary),
+  ]),
+) as Record<AttentionReason, AttentionReasonConfig>;

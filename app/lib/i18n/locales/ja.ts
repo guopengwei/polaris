@@ -9,6 +9,10 @@ export const ja: TranslationDictionaryOverride = {
       patient: "患者",
       you: "あなた",
     },
+    sources: {
+      clinicalTrialsGov: "ClinicalTrials.gov",
+      nccn: "NCCN",
+    },
     roles: {
       patient: "患者または家族",
       caregiver_support: "サポートチーム",
@@ -715,6 +719,60 @@ export const ja: TranslationDictionaryOverride = {
       minLength: "名前は2文字以上である必要があります。",
       maxLength: "名前は120文字以内である必要があります。",
     },
+    email: {
+      required: "メールアドレスは必須です。",
+      tooLong: "メールアドレスは190文字以内で入力してください。",
+      invalid: "メールアドレスが無効です。",
+    },
+    token: {
+      required: "トークンは必須です。",
+    },
+    agreement: {
+      required: "利用規約に同意する必要があります。",
+    },
+    auth: {
+      invalidProvider: "無効なサインインプロバイダーが指定されました。",
+      passwordConfirmationMismatch:
+        "新しいパスワードと確認用パスワードが一致しません。",
+    },
+    todos: {
+      titleRequired: "タスクのタイトルは必須です。",
+      titleMinLength: "タスクのタイトルは10文字以上である必要があります。",
+      titleMaxLength: "タスクのタイトルは255文字未満である必要があります。",
+      patientIdRequired: "有効な患者IDが必要です。",
+      dueDateFuture: "期限日は未来である必要があります。",
+    },
+    patientInsights: {
+      numberInvalid: "有効な数値を入力してください。",
+      valueRequired: "値は必須です。",
+      observationDateRequired: "観測日は必須です。",
+      dateInvalid: "有効な日付を入力してください。",
+      biomarkerNameRequired: "バイオマーカー名を入力してください。",
+      biomarkerNameTooLong: "バイオマーカー名が長すぎます。",
+      unitTooLong: "単位は24文字以内である必要があります。",
+      minCannotExceedMax: "最小値は最大値を超えられません。",
+      categoryRequired: "カテゴリを選択してください。",
+      categoryTooLong: "カテゴリが長すぎます。",
+      symptomTooLong: "症状名を短くしてください。",
+      severityInvalid: "重症度を選択してください。",
+      noteTooLong: "メモは2000文字以内にしてください。",
+      noteOrSymptomRequired: "記録するにはメモまたは症状を入力してください。",
+    },
+    adminPatients: {
+      patientNameRequired: "患者名は必須です。",
+      patientRequired: "患者は必須です。",
+      patientIdRequired: "患者IDは必須です。",
+      supportConnectionRequired: "サポート接続は必須です。",
+      relationshipIdRequired: "関係IDは必須です。",
+      keepUnder190: "190文字以内にしてください。",
+      languageTooLong: "言語は80文字以内である必要があります。",
+      dateFormatYyyyMmDd: "YYYY-MM-DD 形式を使用してください。",
+      permissionLevelRequired: "権限レベルを選択してください。",
+      relationshipTooLong: "関係は120文字以内である必要があります。",
+    },
+    file: {
+      required: "ファイルは必須です。",
+    },
   },
   todos: {
     title: "タスク",
@@ -1154,6 +1212,23 @@ export const ja: TranslationDictionaryOverride = {
         pending_invite: "保留中の招待",
         guideline_alert: "ガイドライン解釈の通知",
         compliance_audit: "コンプライアンス監査",
+      },
+      attentionReasonDescriptions: {
+        unread_message:
+          "患者またはサポートメンバーから新しいメッセージが届いています（未確認）。",
+        overdue_todo:
+          "この患者に割り当てられたサポートタスクの期限が過ぎています。",
+        due_soon_todo: "タスクの期限が48時間以内に迫っています。",
+        new_document:
+          "最近アップロードされた文書の確認または抽出承認が必要です。",
+        manual_review:
+          "管理者または自動処理により、この患者が手動レビュー対象としてフラグされました。",
+        pending_invite:
+          "招待がまだ承認されておらず、期限切れが近づいています。",
+        guideline_alert:
+          "ガイドラインまたはセカンドオピニオンの所見に対応が必要です。",
+        compliance_audit:
+          "コンプライアンス／セキュリティが調査すべき異常な活動を検知しました。",
       },
     },
     layout: {
@@ -1762,6 +1837,189 @@ export const ja: TranslationDictionaryOverride = {
         description: "最初の{limit}件を深掘りしてレビューします。",
       },
     },
+    patientExperience: {
+      landingContent: {
+        hero: {
+          title: "がんの旅路に、穏やかな伴走者を。",
+          subtitle:
+            "Polaris は記録をまとめ、注意が必要な点を見つけ、サポートチームの足並みを揃えて、焦らず根拠ある意思決定を支えます。",
+          primaryCta: { label: "サインイン" },
+          secondaryCta: { label: "旅をたどる" },
+          reassurance:
+            "患者さんが所有するデータ • HIPAA 準拠 • 腫瘍科医の知見とともに開発",
+        },
+        promises: [
+          {
+            title: "すべての書類を理解する",
+            body: "退院サマリー、病理レポート、検査結果を、わかりやすい言葉と臨床的文脈で「次に取れる行動」へ変換します。",
+          },
+          {
+            title: "みんなで先回りする",
+            body: "次の予定、タスク、バイオマーカーの変化をひと目で把握し、支えてくれる人へブリーフィングを共有できます。",
+          },
+          {
+            title: "自信を持って質問する",
+            body: "Polaris アシスタントが結果を説明し、話すポイントを下書きし、これまでの会話も覚えているのでゼロから始める必要がありません。",
+          },
+        ],
+        journey: {
+          heading: "Polaris が寄り添う道のり",
+          lead: "最初のアップロードからその後のフォローまで、ノイズを減らして呼吸できる余白を作ります。",
+          steps: [
+            {
+              stage: "01",
+              title: "集めて整理する",
+              description:
+                "PDF、スキャン、メールの画像をアップロード。Polaris は原本を安全に保管し、構造化された記録を自動で作成します。",
+              helper:
+                "すでにあるものをそのまま持ってきてください。手入力は不要です。",
+            },
+            {
+              stage: "02",
+              title: "重要点を見える化",
+              description:
+                "主要な検査値、治療の節目、AI サマリーを並べて表示し、常に最新の状況を把握できます。",
+              helper:
+                "タイムライン、バイオマーカーの推移、ドキュメントがあなたと医療チームのために同期されます。",
+            },
+            {
+              stage: "03",
+              title: "受診に備える",
+              description:
+                "質問リスト、伝えるべき変化、NCCN に沿った確認項目を含む受診ブリーフィングを生成します。",
+              helper:
+                "同席者にも安全に共有できるよう、ダウンロードや共有が可能です。",
+            },
+            {
+              stage: "04",
+              title: "共有して一緒に決める",
+              description:
+                "管理されたワークスペースにサポートメンバーを招待したり、条件に合わせて匿名化データを研究に提供したりできます。",
+              helper:
+                "誰に何を見せるかはあなた次第。同意は細かく設定でき、いつでも撤回でき、記録されます。",
+            },
+          ],
+        },
+        careNetwork: {
+          heading: "チームのためのサポートも",
+          lead: "がんは一人だけの出来事ではありません。Polaris はあなたの負担を増やさずに、みんなの足並みを揃えます。",
+          points: [
+            {
+              title: "共有ブリーフィング",
+              body: "家族や友人へ合わせた要約を送って、情報を揃えたうえで支え合えるようにします。",
+            },
+            {
+              title: "プライベートノート",
+              body: "気持ちの記録や質問、医師からの助言を残せます。サポートメンバーが見られるのはあなたが共有した分だけです。",
+            },
+            {
+              title: "緊急時の明確さ",
+              body: "救急受診や新しい専門医の受診に備え、1ページの治療概要を印刷・エクスポートできます。",
+            },
+          ],
+          note: "患者モードとサポートチームモードをいつでも切り替えられます。Polaris は役割に合わせて言葉遣い、提案、アラートを最適化します。",
+        },
+        metrics: [
+          { label: "受診前に節約できた時間（分）", value: "36" },
+          { label: "わかりやすい言葉に翻訳された書類", value: "1,200+" },
+          {
+            label: "Polaris のワークスペースに招待された支援メンバー",
+            value: "900+",
+          },
+        ],
+        trust: {
+          heading: "信頼のために設計",
+          lead: "最新の AI と臨床的な安全策を組み合わせ、洞察の根拠が常にわかるようにします。",
+          badges: [
+            {
+              label: "データはあなたのもの",
+              body: "患者さんが所有するストレージと明確な同意管理。保存時も通信時も暗号化されます。",
+            },
+            {
+              label: "説明可能な AI",
+              body: "あらゆる推奨は、根拠となる文書、NCCN ガイダンス、または治験基準を引用します。",
+            },
+            {
+              label: "専門家と整合",
+              body: "腫瘍学の専門家とともに開発し、NCCN 標準に合わせて、会話がエビデンスに基づくように設計しています。",
+            },
+          ],
+        },
+        dataTransparency: {
+          heading: "データは、あなたの管理下に",
+          description:
+            "Polaris は、情報がどのように使われているかを明確にし、いつでも方針を変えられるように設計しています。",
+          points: [
+            {
+              title: "同意を一元管理",
+              body: "研究依頼を確認し、アクセスを即時に取り消し、支払い状況もリアルタイムで確認できます。",
+            },
+            {
+              title: "監査に耐える履歴",
+              body: "ドキュメントのダウンロード、AI 実行、サポート共有の履歴が記録され、後で参照・エクスポートできます。",
+            },
+            {
+              title: "AI コストの透明性",
+              body: "トークン使用量や処理の詳細を表示し、自動化の効果とコストを理解できるようにします。",
+            },
+          ],
+        },
+        testimonial: {
+          quote:
+            "Polaris はファイルの山を、私の治療の「わかる物語」に変えてくれました。姉妹で、毎回の受診に自信を持って臨めるようになりました。",
+          attribution: "Maya と Lina（ステージII乳がんの治療をともに歩む）",
+        },
+        outro: {
+          heading: "この先を、もう少し落ち着いて迎えませんか？",
+          body: "安全なワークスペースを作成し、支えてくれる人を招待して、整理は Polaris に任せましょう。",
+          primaryCta: { label: "アカウントを作成" },
+          secondaryCta: { label: "サインイン" },
+          note: "支払いは不要です。手元にある記録をそのままお持ちください。",
+        },
+      },
+      dashboardContent: {
+        todaysBriefTitle: "今日の Polaris 概要",
+        todaysBriefLead:
+          "書類、予定、健康シグナルの最新状況です。必要なものだけ受け取って、いつでも戻ってきてください。",
+        assistantTagline:
+          "Polaris アシスタントは、書類の要約、検査値の変化の説明、次回受診のための話題メモ作成を支援します。",
+        metricLabels: {
+          pendingDocuments: "確認待ちの項目",
+          upcomingEvents: "予定されている受診",
+          assistantStatus: "ガイドライン解析状況",
+          totalDocuments: "整理された書類",
+          careTeam: "ケアチームの人数",
+          biomarkers: "追跡中の健康シグナル",
+          assistantResponses: "今週の AI 回答",
+        },
+        aiSummaryCallToActions: [
+          "最近の書類を確認する",
+          "健康シグナルを確認する",
+          "体調を記録する",
+        ],
+        encouragement:
+          "進歩は一直線ではありません。Polaris が整理を担うことで、必要なときに休むことに集中できます。",
+      },
+      reminderContent: {
+        title: "やさしくペースを保つ",
+        description:
+          "支えになる頻度とチャネルを設定できます。メール要約、SMS の軽い通知、アプリ内チェックインなど。",
+        cadenceLabels: {
+          daily: "毎日のチェックイン",
+          weekly: "週次まとめ",
+          monthly: "月次概要",
+        },
+        channelDescriptions: {
+          email:
+            "メールのリマインダーでは、新しい書類、近い予定、検査のハイライトをまとめてお知らせします。",
+          sms: "SMS 通知は、PC から離れているときにやさしく届きます。",
+          push: "プッシュ通知は Web アプリにサインインしているときに表示されます。",
+        },
+        previewHeading: "リマインダー例",
+        previewBody:
+          "おはようございます！新しい検査結果が1件、確認できる状態です。明日 14:30：North Clinic にて腫瘍科フォローアップ。タップして Polaris で書類を開きます。",
+      },
+    },
   },
   dashboard: {
     molecularTumorBoard: {
@@ -2062,6 +2320,12 @@ export const ja: TranslationDictionaryOverride = {
       breadcrumb: "請求",
       pageTitle: "請求とクレジット",
       pageDescription: "クレジットの管理と取引履歴の確認",
+      stripeProduct: {
+        name: "解析クレジット",
+        descriptionTemplate:
+          "AIによる解析サービスのためのクレジットです。" +
+          "{creditsPerAnalysis}クレジット = 1回の解析。",
+      },
       apiErrors: {
         paymentNotConfigured: "決済が設定されていません",
         invalidJsonBody: "無効なJSONボディ",
@@ -3101,6 +3365,7 @@ export const ja: TranslationDictionaryOverride = {
         nctPrefix: "NCT",
         score: "スコア {score}",
         recruiting: "募集中",
+        analysis: "分析",
         assessNow: "今すぐ評価",
         assessing: "評価中...",
         matchedCriteria: "一致した条件",
@@ -4931,6 +5196,11 @@ export const ja: TranslationDictionaryOverride = {
           review: "レビュー",
           done: "完了",
           notSet: "未設定",
+        },
+        laneDescriptions: {
+          todo: "新規または未割り当てのサポート作業。",
+          inProgress: "ケアチームがこれらのタスクに取り組んでいます。",
+          done: "最近完了した作業とフォローアップ。",
         },
         summary: {
           lane: "レーン",

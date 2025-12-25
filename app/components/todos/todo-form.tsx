@@ -1,6 +1,7 @@
 import type { SubmissionResult } from "@conform-to/react";
 import { getFormProps, getInputProps, useForm } from "@conform-to/react";
 import { getZodConstraint, parseWithZod } from "@conform-to/zod";
+import { useMemo } from "react";
 import { Form, useNavigation } from "react-router";
 import { LoadingButton } from "~/components/forms";
 import { Input } from "~/components/ui/input";
@@ -14,7 +15,7 @@ import {
 } from "~/components/ui/select";
 import { Textarea } from "~/components/ui/textarea";
 import { useTranslations } from "~/lib/i18n/context";
-import { todoSchema } from "~/lib/validations/todo";
+import { createTodoSchema } from "~/lib/validations/todo";
 
 interface PatientOption {
   id: string;
@@ -34,9 +35,11 @@ export function TodoForm({
   isPatient,
   actionData,
 }: TodoFormProps) {
+  const dictionary = useTranslations();
   const {
     todos: { form: t, filters },
-  } = useTranslations();
+  } = dictionary;
+  const todoSchema = useMemo(() => createTodoSchema(dictionary), [dictionary]);
   const [form, fields] = useForm({
     onValidate({ formData }) {
       return parseWithZod(formData, { schema: todoSchema });

@@ -5,12 +5,14 @@ import { SupportTaskBoardView } from "~/components/support/task-board";
 import { isCaregiverRole } from "~/lib/constants/roles";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries";
 import { resolveRequestLanguage } from "~/lib/i18n/server";
+import type { TranslationDictionary } from "~/lib/i18n/types";
 import { logWorkspaceView } from "~/lib/services/audit-log.server";
 import { canManageSupportPatient } from "~/lib/services/support-patient-access.server";
 import {
   createSupportTask,
   getSupportPatientTasks,
   moveSupportTask,
+  type SupportTaskItemsByColumn,
   updateSupportTaskMetadata,
 } from "~/lib/services/support-patient-tasks.server";
 import { requireSupportWorkspaceUser } from "~/lib/services/support-workspace-access.server";
@@ -29,8 +31,8 @@ type LoaderData = {
 
 export async function loader({ request, params }: LoaderFunctionArgs) {
   const patientId = params.patientId;
+  const { language } = await resolveRequestLanguage(request);
   if (!patientId) {
-    const { language } = await resolveRequestLanguage(request);
     throw new Response(
       getMergedDictionary(language).supportWorkspace.messages.errors[
         "patient-id-required"
@@ -50,7 +52,9 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
       | "caregiver_family_doctor"
       | "caregiver_oncologist",
   });
-  const board = await getSupportPatientTasks(patientId);
+  const taskBoardT = getMergedDictionary(language).dashboard.support.taskBoard;
+  const tasksByColumn = await getSupportPatientTasks(patientId);
+  const board = buildSupportTaskBoard(taskBoardT, tasksByColumn);
 
   // Log workspace view
   await logWorkspaceView({
@@ -63,6 +67,28 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
     board,
     canManage,
   });
+}
+
+function buildSupportTaskBoard(
+  taskBoardT: TranslationDictionary["dashboard"]["support"]["taskBoard"],
+  tasksByColumn: SupportTaskItemsByColumn,
+): SupportTaskBoardData {
+  return SUPPORT_TASK_COLUMNS.map((columnId) => ({
+    id: columnId,
+    title:
+      columnId === "todo"
+        ? taskBoardT.lanes.todo
+        : columnId === "in_progress"
+          ? taskBoardT.lanes.inProgress
+          : taskBoardT.lanes.done,
+    description:
+      columnId === "todo"
+        ? taskBoardT.laneDescriptions.todo
+        : columnId === "in_progress"
+          ? taskBoardT.laneDescriptions.inProgress
+          : taskBoardT.laneDescriptions.done,
+    tasks: tasksByColumn[columnId] ?? [],
+  }));
 }
 
 export default function SupportPatientTasksRoute() {

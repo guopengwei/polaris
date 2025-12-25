@@ -9,6 +9,10 @@ export const zh: TranslationDictionaryOverride = {
       patient: "患者",
       you: "您",
     },
+    sources: {
+      clinicalTrialsGov: "ClinicalTrials.gov",
+      nccn: "NCCN",
+    },
     roles: {
       patient: "患者或家庭成员",
       caregiver_support: "支持团队",
@@ -690,6 +694,59 @@ export const zh: TranslationDictionaryOverride = {
       minLength: "姓名至少需要 2 个字符。",
       maxLength: "姓名长度需小于 120 个字符。",
     },
+    email: {
+      required: "需要填写邮箱。",
+      tooLong: "邮箱地址长度必须少于 190 个字符。",
+      invalid: "邮箱地址无效。",
+    },
+    token: {
+      required: "需要填写令牌。",
+    },
+    agreement: {
+      required: "你必须同意条款和条件。",
+    },
+    auth: {
+      invalidProvider: "指定的登录提供方无效。",
+      passwordConfirmationMismatch: "新密码与确认密码不一致。",
+    },
+    todos: {
+      titleRequired: "待办标题为必填。",
+      titleMinLength: "待办标题至少需要 10 个字符。",
+      titleMaxLength: "待办标题必须少于 255 个字符。",
+      patientIdRequired: "需要有效的患者 ID。",
+      dueDateFuture: "截止日期必须在未来。",
+    },
+    patientInsights: {
+      numberInvalid: "请输入有效数字。",
+      valueRequired: "数值为必填。",
+      observationDateRequired: "观察日期为必填。",
+      dateInvalid: "请输入有效日期。",
+      biomarkerNameRequired: "请输入生物标志物名称。",
+      biomarkerNameTooLong: "生物标志物名称过长。",
+      unitTooLong: "单位长度不能超过 24 个字符。",
+      minCannotExceedMax: "最小值不能大于最大值。",
+      categoryRequired: "请选择类别。",
+      categoryTooLong: "类别过长。",
+      symptomTooLong: "症状名称请尽量简短。",
+      severityInvalid: "请选择严重程度。",
+      noteTooLong: "备注请控制在 2000 个字符以内。",
+      noteOrSymptomRequired: "请填写备注或症状以便记录。",
+    },
+    adminPatients: {
+      patientNameRequired: "患者姓名为必填。",
+      patientRequired: "患者为必填。",
+      patientIdRequired: "患者 ID 为必填。",
+      supportConnectionRequired: "支持关系为必填。",
+      relationshipIdRequired: "关系 ID 为必填。",
+      keepUnder190: "请控制在 190 个字符以内。",
+      languageTooLong: "语言不得超过 80 个字符。",
+      dateFormatYyyyMmDd: "请使用 YYYY-MM-DD 格式。",
+      permissionLevelRequired: "请选择权限级别。",
+      relationshipTooLong: "关系不得超过 120 个字符。",
+    },
+    file: {
+      required: "需要文件。",
+    },
   },
   todos: {
     title: "任务",
@@ -1117,6 +1174,16 @@ export const zh: TranslationDictionaryOverride = {
         pending_invite: "待处理邀请",
         guideline_alert: "指南解读提醒",
         compliance_audit: "合规审计",
+      },
+      attentionReasonDescriptions: {
+        unread_message: "患者或照护者发送了尚未确认的新消息。",
+        overdue_todo: "分配给该患者的支持任务已逾期。",
+        due_soon_todo: "任务将在48小时内到期。",
+        new_document: "最近上传的文档需要审核或批准提取。",
+        manual_review: "管理员或自动流程将该患者标记为需要人工审核。",
+        pending_invite: "邀请尚未接受且即将到期。",
+        guideline_alert: "指南或第二意见的结果需要关注。",
+        compliance_audit: "合规或安全部门标记了需要调查的异常活动。",
       },
     },
     layout: {
@@ -1703,6 +1770,180 @@ export const zh: TranslationDictionaryOverride = {
         description: "我们将深入评估前 {limit} 个临床试验。",
       },
     },
+    patientExperience: {
+      landingContent: {
+        hero: {
+          title: "每段癌症旅程的温柔陪伴。",
+          subtitle:
+            "Polaris 汇集你的资料，标出需要关注的要点，并让你的支持团队保持一致，让决策更踏实——不再仓促。",
+          primaryCta: { label: "登录" },
+          secondaryCta: { label: "探索旅程" },
+          reassurance: "数据归患者所有 • 符合 HIPAA • 在肿瘤科医生指导下打造",
+        },
+        promises: [
+          {
+            title: "读懂每一份文档",
+            body: "用通俗易懂的解读与临床背景，把出院小结、病理报告和化验单变成你可以采取的下一步。",
+          },
+          {
+            title: "一起提前一步",
+            body: "一眼看到即将到来的预约、任务与生物标志物变化，然后把简报分享给支持你的人。",
+          },
+          {
+            title: "自信提问",
+            body: "Polaris 助手解释结果、起草沟通要点，并记住团队讨论内容，让你不必从零开始。",
+          },
+        ],
+        journey: {
+          heading: "Polaris 如何陪你同行",
+          lead: "从第一次上传到每一次随访，我们为你降低噪音，让你更从容地呼吸。",
+          steps: [
+            {
+              stage: "01",
+              title: "收集与整理",
+              description:
+                "上传 PDF、扫描件或邮件截图。Polaris 安全保存原件，并自动构建结构化档案。",
+              helper: "把你已有的资料带来即可——无需手动录入。",
+            },
+            {
+              stage: "02",
+              title: "看见重点",
+              description:
+                "关键化验值、治疗里程碑与 AI 摘要并排呈现，让你始终掌握最新进展。",
+              helper: "时间线、生物标志物趋势与文档会为你和医疗团队保持同步。",
+            },
+            {
+              stage: "03",
+              title: "为就诊做准备",
+              description:
+                "生成就诊简报，包含要问的问题、需要提及的变化，以及可参考的 NCCN 对齐指南。",
+              helper: "可安全下载或分享给将参加就诊的任何人。",
+            },
+            {
+              stage: "04",
+              title: "共享并共同决策",
+              description:
+                "邀请支持团队进入受控工作区，或按你的意愿向研究贡献匿名数据。",
+              helper: "你决定谁能看到什么——同意可细分、可撤回，并会记录在案。",
+            },
+          ],
+        },
+        careNetwork: {
+          heading: "也为你的团队提供支持",
+          lead: "癌症并不只发生在一个人身上。Polaris 让每个人保持同步，而不增加你的负担。",
+          points: [
+            {
+              title: "共享简报",
+              body: "把定制化摘要发送给家人或朋友，让他们带着信息来、带着准备去帮忙。",
+            },
+            {
+              title: "私密笔记",
+              body: "记录感受、添加问题或记录医生建议——支持团队只会看到你分享的部分。",
+            },
+            {
+              title: "紧急时刻更清晰",
+              body: "为急诊或新专科就诊打印或导出一页式治疗概览。",
+            },
+          ],
+          note: "随时在患者模式与支持团队模式之间切换。Polaris 会根据你的角色调整语言、建议与提醒。",
+        },
+        metrics: [
+          { label: "就诊前节省的分钟数", value: "36" },
+          { label: "已转为通俗语言的文档", value: "1,200+" },
+          { label: "受邀加入 Polaris 工作区的支持团队成员", value: "900+" },
+        ],
+        trust: {
+          heading: "为赢得信任而打造",
+          lead: "我们将现代 AI 与临床防护结合，让你始终知道洞察来自哪里。",
+          badges: [
+            {
+              label: "数据仍归你所有",
+              body: "患者自有存储，具备明确的同意控制；静态与传输全程加密。",
+            },
+            {
+              label: "可解释的 AI",
+              body: "每条建议都会引用来源文档、NCCN 指南或试验标准作为依据。",
+            },
+            {
+              label: "专家对齐",
+              body: "与肿瘤学专家共同开发，并与 NCCN 标准对齐，让交流始终基于证据。",
+            },
+          ],
+        },
+        dataTransparency: {
+          heading: "你的数据，由你掌控",
+          description:
+            "我们设计 Polaris 让你清晰看到信息如何被使用，并可随时改变决定。",
+          points: [
+            {
+              title: "一个同意控制台",
+              body: "查看每一次研究请求、即时撤回访问，并实时查看付款状态。",
+            },
+            {
+              title: "审计就绪的历史记录",
+              body: "每次文档下载、AI 运行与支持团队共享都会记录，便于你日后查看或导出。",
+            },
+            {
+              title: "透明的 AI 成本",
+              body: "我们展示 token 使用与处理细节，帮助你理解自动化带来的价值与成本。",
+            },
+          ],
+        },
+        testimonial: {
+          quote:
+            "Polaris 把一整文件夹的资料变成了清晰的就医故事。我和妹妹终于能更有准备地走进每一次复诊。",
+          attribution: "Maya 与 Lina：共同面对 II 期乳腺癌",
+        },
+        outro: {
+          heading: "准备好更从容地面对接下来了吗？",
+          body: "创建安全的工作区，邀请支持你的人，让 Polaris 帮你把一切整理好。",
+          primaryCta: { label: "创建账号" },
+          secondaryCta: { label: "登录" },
+          note: "无需付款。带上你已有的资料——我们从那里开始。",
+        },
+      },
+      dashboardContent: {
+        todaysBriefTitle: "今日 Polaris 概览",
+        todaysBriefLead:
+          "这是关于你的文档、预约与健康信号的最新情况。拿走你需要的部分，随时回来查看。",
+        assistantTagline:
+          "Polaris 助手可以总结文档、解释化验变化，并为下次就诊起草沟通要点。",
+        metricLabels: {
+          pendingDocuments: "待审核项目",
+          upcomingEvents: "已安排的预约",
+          assistantStatus: "指南分析状态",
+          totalDocuments: "已整理的文档",
+          careTeam: "护理圈成员",
+          biomarkers: "追踪的健康信号",
+          assistantResponses: "本周 AI 回复",
+        },
+        aiSummaryCallToActions: [
+          "查看近期文档",
+          "检查健康信号",
+          "记录你的感受",
+        ],
+        encouragement:
+          "进展并非一条直线。Polaris 帮你把事情整理好，让你在需要时专注于休息。",
+      },
+      reminderContent: {
+        title: "温柔地保持节奏",
+        description:
+          "设置让你感到被支持的频率与渠道——邮件摘要、短信提醒或应用内打卡。",
+        cadenceLabels: {
+          daily: "每日打卡",
+          weekly: "每周回顾",
+          monthly: "每月概览",
+        },
+        channelDescriptions: {
+          email: "邮件提醒会汇总新文档、即将到来的预约与化验亮点。",
+          sms: "短信提醒会在你离开电脑时轻柔送达。",
+          push: "当你登录网页应用时会出现推送通知。",
+        },
+        previewHeading: "提醒示例",
+        previewBody:
+          "早上好！一份新的化验结果已可查看。明天 14:30：North Clinic 肿瘤科复诊。点按即可在 Polaris 打开你的文档。",
+      },
+    },
   },
   dashboard: {
     molecularTumorBoard: {
@@ -1784,6 +2025,12 @@ export const zh: TranslationDictionaryOverride = {
       breadcrumb: "账单",
       pageTitle: "账单与积分",
       pageDescription: "管理积分并查看交易记录",
+      stripeProduct: {
+        name: "分析积分",
+        descriptionTemplate:
+          "用于 AI 驱动的分析服务的积分。" +
+          "{creditsPerAnalysis} 积分 = 1 次分析。",
+      },
       apiErrors: {
         paymentNotConfigured: "未配置支付处理",
         invalidJsonBody: "JSON 请求体无效",
@@ -3005,6 +3252,7 @@ export const zh: TranslationDictionaryOverride = {
         nctPrefix: "NCT",
         score: "评分 {score}",
         recruiting: "正在招募",
+        analysis: "分析",
         assessNow: "立即评估",
         assessing: "评估中...",
         matchedCriteria: "匹配标准",
@@ -4807,6 +5055,11 @@ export const zh: TranslationDictionaryOverride = {
           review: "复核",
           done: "完成",
           notSet: "未设置",
+        },
+        laneDescriptions: {
+          todo: "新的或未分配的支持工作。",
+          inProgress: "护理团队成员正在积极处理这些任务。",
+          done: "最近完成的工作和跟进。",
         },
         summary: {
           lane: "列",

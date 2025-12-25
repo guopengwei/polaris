@@ -1,5 +1,6 @@
 import { getFormProps, getInputProps, useForm } from "@conform-to/react";
 import { getZodConstraint, parseWithZod } from "@conform-to/zod";
+import { useMemo } from "react";
 import {
   Form,
   href,
@@ -20,7 +21,7 @@ import { resolveClientLanguage } from "~/lib/i18n/client";
 import { useTranslations } from "~/lib/i18n/context";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries";
 import { getMetaDictionary } from "~/lib/i18n/meta";
-import { signInSchema } from "~/lib/validations/auth";
+import { createSignInSchema } from "~/lib/validations/auth";
 import type { Route } from "./+types/sign-in";
 
 export const meta: Route.MetaFunction = ({ matches }) => {
@@ -63,10 +64,12 @@ export async function action({ request }: Route.ActionArgs) {
 }
 
 export async function clientAction({ request }: Route.ClientActionArgs) {
-  const authErrors = getMergedDictionary(resolveClientLanguage(request)).auth
-    .errors;
+  const dictionary = getMergedDictionary(resolveClientLanguage(request));
+  const authErrors = dictionary.auth.errors;
   const formData = await request.clone().formData();
-  const submission = parseWithZod(formData, { schema: signInSchema });
+  const submission = parseWithZod(formData, {
+    schema: createSignInSchema(dictionary),
+  });
 
   if (submission.status !== "success") {
     return toast.error(authErrors.invalidFormData);
@@ -135,9 +138,14 @@ export async function clientAction({ request }: Route.ClientActionArgs) {
 }
 
 export default function SignInRoute() {
+  const dictionary = useTranslations();
   const {
     auth: { common: authCommon, signIn },
-  } = useTranslations();
+  } = dictionary;
+  const signInSchema = useMemo(
+    () => createSignInSchema(dictionary),
+    [dictionary],
+  );
   const [form, fields] = useForm({
     onValidate({ formData }) {
       return parseWithZod(formData, { schema: signInSchema });

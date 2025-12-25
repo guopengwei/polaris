@@ -73,7 +73,7 @@ import {
   ensureFeatureAccess,
   withAuditLog,
 } from "~/lib/services/support-workspace-features.server";
-import { biomarkerEntrySchema } from "~/lib/validations/patient-insights";
+import { createBiomarkerEntrySchema } from "~/lib/validations/patient-insights";
 
 type BiomarkerSubmissionResult = SubmissionResult<string[]>;
 
@@ -141,9 +141,11 @@ export async function action({ request, params }: ActionFunctionArgs) {
 
   const formData = await request.formData();
   const { language } = await resolveRequestLanguage(request);
-  const biomarkerToasts =
-    getMergedDictionary(language).dashboard.biomarkers.toasts;
-  const submission = parseWithZod(formData, { schema: biomarkerEntrySchema });
+  const dictionary = getMergedDictionary(language);
+  const biomarkerToasts = dictionary.dashboard.biomarkers.toasts;
+  const submission = parseWithZod(formData, {
+    schema: createBiomarkerEntrySchema(dictionary),
+  });
 
   if (submission.status !== "success") {
     return data<BiomarkerActionResponse>(
@@ -446,9 +448,14 @@ function BiomarkerEntryDialog() {
   const [open, setOpen] = useState(false);
   const fetcher = useFetcher<BiomarkerActionResponse>();
   const revalidator = useRevalidator();
-  const { dashboard } = useTranslations();
+  const dictionary = useTranslations();
+  const { dashboard } = dictionary;
   const dialogCopy = dashboard.biomarkers.dialog;
   const toasts = dashboard.biomarkers.toasts;
+  const biomarkerEntrySchema = useMemo(
+    () => createBiomarkerEntrySchema(dictionary),
+    [dictionary],
+  );
 
   const [form, fields] = useForm({
     constraint: getZodConstraint(biomarkerEntrySchema),

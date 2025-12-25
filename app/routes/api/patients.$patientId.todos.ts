@@ -8,7 +8,7 @@ import { getMergedDictionary } from "~/lib/i18n/dictionaries";
 import { resolveRequestLanguage } from "~/lib/i18n/server";
 import { assertPatientAccess } from "~/lib/services/patient-access.server";
 import { getPatientLanguage } from "~/lib/services/patient-language.server";
-import { todoSchema } from "~/lib/validations/todo";
+import { createTodoSchema } from "~/lib/validations/todo";
 import { requireUser } from "~/middlewares/auth-guard";
 import type { Route } from "./+types/patients.$patientId.todos";
 
@@ -136,6 +136,7 @@ async function handleCreate(
   uiCopy: ReturnType<typeof getMergedDictionary>,
 ) {
   const formData = (await request.json()) as Record<string, unknown>;
+  const todoSchema = createTodoSchema(uiCopy);
 
   const validation = todoSchema.safeParse({
     intent: "create",
@@ -250,6 +251,7 @@ async function handleUpdate(
   uiCopy: ReturnType<typeof getMergedDictionary>,
 ) {
   const formData = (await request.json()) as Record<string, unknown>;
+  const todoSchema = createTodoSchema(uiCopy);
 
   const validation = todoSchema.safeParse({
     intent: "update",

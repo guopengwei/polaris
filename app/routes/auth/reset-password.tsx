@@ -1,5 +1,6 @@
 import { getFormProps, getInputProps, useForm } from "@conform-to/react";
 import { getZodConstraint, parseWithZod } from "@conform-to/zod";
+import { useMemo } from "react";
 import { data, Form, Link, redirect } from "react-router";
 import { toast } from "sonner";
 
@@ -12,7 +13,7 @@ import { resolveClientLanguage } from "~/lib/i18n/client";
 import { useTranslations } from "~/lib/i18n/context";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries";
 import { getMetaDictionary } from "~/lib/i18n/meta";
-import { resetPasswordSchema } from "~/lib/validations/auth";
+import { createResetPasswordSchema } from "~/lib/validations/auth";
 import type { Route } from "./+types/reset-password";
 
 export const meta: Route.MetaFunction = ({ matches }) => {
@@ -28,7 +29,9 @@ export async function loader({ request }: Route.LoaderArgs) {
 }
 
 export async function clientAction({ request }: Route.ClientActionArgs) {
-  const dictionary = getMergedDictionary(resolveClientLanguage(request)).auth;
+  const dictionary = getMergedDictionary(resolveClientLanguage(request));
+  const authCopy = dictionary.auth;
+  const resetPasswordSchema = createResetPasswordSchema(dictionary);
   const formData = await request.formData();
   const submission = parseWithZod(formData, { schema: resetPasswordSchema });
 
@@ -42,19 +45,23 @@ export async function clientAction({ request }: Route.ClientActionArgs) {
   });
 
   if (error) {
-    return toast.error(error.message || dictionary.errors.unexpectedError);
+    return toast.error(error.message || authCopy.errors.unexpectedError);
   }
 
-  toast.success(dictionary.resetPassword.successToast);
+  toast.success(authCopy.resetPassword.successToast);
   return redirect("/auth/sign-in");
 }
 
 export default function ResetPasswordRoute({
   loaderData: { token },
 }: Route.ComponentProps) {
+  const dictionary = useTranslations();
   const {
     auth: { common: authCommon, resetPassword },
-  } = useTranslations();
+  } = dictionary;
+  const resetPasswordSchema = useMemo(() => {
+    return createResetPasswordSchema(dictionary);
+  }, [dictionary]);
   const [form, fields] = useForm({
     onValidate({ formData }) {
       return parseWithZod(formData, { schema: resetPasswordSchema });

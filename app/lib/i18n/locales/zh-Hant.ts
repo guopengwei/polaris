@@ -9,6 +9,10 @@ export const zh_Hant: TranslationDictionaryOverride = {
       patient: "患者",
       you: "您",
     },
+    sources: {
+      clinicalTrialsGov: "ClinicalTrials.gov",
+      nccn: "NCCN",
+    },
     roles: {
       patient: "患者或家庭成員",
       caregiver_support: "支援團隊",
@@ -691,6 +695,59 @@ export const zh_Hant: TranslationDictionaryOverride = {
       minLength: "姓名至少需要 2 個字元。",
       maxLength: "姓名長度需小於 120 個字元。",
     },
+    email: {
+      required: "需要填寫電子郵件。",
+      tooLong: "電子郵件地址長度必須少於 190 個字元。",
+      invalid: "電子郵件地址無效。",
+    },
+    token: {
+      required: "需要填寫權杖。",
+    },
+    agreement: {
+      required: "你必須同意條款與條件。",
+    },
+    auth: {
+      invalidProvider: "指定的登入提供者無效。",
+      passwordConfirmationMismatch: "新密碼與確認密碼不一致。",
+    },
+    todos: {
+      titleRequired: "待辦標題為必填。",
+      titleMinLength: "待辦標題至少需要 10 個字元。",
+      titleMaxLength: "待辦標題必須少於 255 個字元。",
+      patientIdRequired: "需要有效的病患 ID。",
+      dueDateFuture: "到期日必須在未來。",
+    },
+    patientInsights: {
+      numberInvalid: "請輸入有效數字。",
+      valueRequired: "數值為必填。",
+      observationDateRequired: "觀察日期為必填。",
+      dateInvalid: "請輸入有效日期。",
+      biomarkerNameRequired: "請輸入生物標記名稱。",
+      biomarkerNameTooLong: "生物標記名稱過長。",
+      unitTooLong: "單位長度不能超過 24 個字元。",
+      minCannotExceedMax: "最小值不能大於最大值。",
+      categoryRequired: "請選擇類別。",
+      categoryTooLong: "類別過長。",
+      symptomTooLong: "症狀名稱請盡量簡短。",
+      severityInvalid: "請選擇嚴重程度。",
+      noteTooLong: "備註請控制在 2000 個字元以內。",
+      noteOrSymptomRequired: "請填寫備註或症狀以便記錄。",
+    },
+    adminPatients: {
+      patientNameRequired: "病患姓名為必填。",
+      patientRequired: "病患為必填。",
+      patientIdRequired: "病患 ID 為必填。",
+      supportConnectionRequired: "支援關係為必填。",
+      relationshipIdRequired: "關係 ID 為必填。",
+      keepUnder190: "請控制在 190 個字元以內。",
+      languageTooLong: "語言不得超過 80 個字元。",
+      dateFormatYyyyMmDd: "請使用 YYYY-MM-DD 格式。",
+      permissionLevelRequired: "請選擇權限等級。",
+      relationshipTooLong: "關係不得超過 120 個字元。",
+    },
+    file: {
+      required: "需要檔案。",
+    },
   },
   todos: {
     title: "任務",
@@ -1118,6 +1175,16 @@ export const zh_Hant: TranslationDictionaryOverride = {
         pending_invite: "待處理邀請",
         guideline_alert: "指南解讀警示",
         compliance_audit: "合規稽核",
+      },
+      attentionReasonDescriptions: {
+        unread_message: "病患或照護者傳送了尚未確認的新訊息。",
+        overdue_todo: "指派給該病患的支援任務已逾期。",
+        due_soon_todo: "任務將在 48 小時內到期。",
+        new_document: "最近上傳的文件需要審查或核准擷取。",
+        manual_review: "管理員或自動流程將此病患標記為需要人工審查。",
+        pending_invite: "邀請尚未接受且即將到期。",
+        guideline_alert: "指南或第二意見的結果需要關注。",
+        compliance_audit: "合規或安全部門標記了需要調查的異常活動。",
       },
     },
     layout: {
@@ -1614,6 +1681,180 @@ export const zh_Hant: TranslationDictionaryOverride = {
         description: "我們將深入評估前 {limit} 項臨床試驗。",
       },
     },
+    patientExperience: {
+      landingContent: {
+        hero: {
+          title: "每段癌症旅程的溫柔陪伴。",
+          subtitle:
+            "Polaris 彙整你的資料，標示需要關注的重點，並讓你的支援團隊保持一致，讓決策更踏實——不再倉促。",
+          primaryCta: { label: "登入" },
+          secondaryCta: { label: "探索旅程" },
+          reassurance: "資料歸病患所有 • 符合 HIPAA • 在腫瘤科醫師指導下打造",
+        },
+        promises: [
+          {
+            title: "讀懂每一份文件",
+            body: "用淺白易懂的解讀與臨床背景，把出院小結、病理報告與化驗單變成你可以採取的下一步。",
+          },
+          {
+            title: "一起提前一步",
+            body: "一眼看到即將到來的預約、任務與生物標記變化，並把簡報分享給支持你的人。",
+          },
+          {
+            title: "自信提問",
+            body: "Polaris 助手解釋結果、起草溝通要點，並記住團隊討論內容，讓你不必從零開始。",
+          },
+        ],
+        journey: {
+          heading: "Polaris 如何陪你同行",
+          lead: "從第一次上傳到每一次追蹤，我們為你降低噪音，讓你更從容地呼吸。",
+          steps: [
+            {
+              stage: "01",
+              title: "收集與整理",
+              description:
+                "上傳 PDF、掃描件或郵件截圖。Polaris 安全保存原件，並自動建立結構化檔案。",
+              helper: "把你已有的資料帶來即可——無需手動輸入。",
+            },
+            {
+              stage: "02",
+              title: "看見重點",
+              description:
+                "關鍵化驗值、治療里程碑與 AI 摘要並排呈現，讓你始終掌握最新進展。",
+              helper: "時間線、生物標記趨勢與文件會為你和醫療團隊保持同步。",
+            },
+            {
+              stage: "03",
+              title: "為就診做準備",
+              description:
+                "生成就診簡報，包含要問的問題、需要提及的變化，以及可參考的 NCCN 對齊指引。",
+              helper: "可安全下載或分享給將參加就診的任何人。",
+            },
+            {
+              stage: "04",
+              title: "共享並共同決策",
+              description:
+                "邀請支援團隊進入受控工作區，或依你的意願向研究貢獻匿名資料。",
+              helper: "你決定誰能看到什麼——同意可細分、可撤回，並會記錄在案。",
+            },
+          ],
+        },
+        careNetwork: {
+          heading: "也為你的團隊提供支援",
+          lead: "癌症並不只發生在一個人身上。Polaris 讓每個人保持同步，而不增加你的負擔。",
+          points: [
+            {
+              title: "共享簡報",
+              body: "把客製化摘要發送給家人或朋友，讓他們帶著資訊來、帶著準備去幫忙。",
+            },
+            {
+              title: "私密筆記",
+              body: "記錄感受、加入問題或記下醫師建議——支援團隊只會看到你分享的部分。",
+            },
+            {
+              title: "緊急時刻更清晰",
+              body: "為急診或新專科就診列印或匯出一頁式治療概覽。",
+            },
+          ],
+          note: "隨時在病患模式與支援團隊模式之間切換。Polaris 會依你的角色調整語言、建議與提醒。",
+        },
+        metrics: [
+          { label: "就診前節省的分鐘數", value: "36" },
+          { label: "已轉為淺白語言的文件", value: "1,200+" },
+          { label: "受邀加入 Polaris 工作區的支援團隊成員", value: "900+" },
+        ],
+        trust: {
+          heading: "為贏得信任而打造",
+          lead: "我們將現代 AI 與臨床防護結合，讓你始終知道洞察來自哪裡。",
+          badges: [
+            {
+              label: "資料仍歸你所有",
+              body: "病患自有儲存，具備明確的同意控制；靜態與傳輸全程加密。",
+            },
+            {
+              label: "可解釋的 AI",
+              body: "每條建議都會引用來源文件、NCCN 指引或試驗標準作為依據。",
+            },
+            {
+              label: "專家對齊",
+              body: "與腫瘤學專家共同開發，並與 NCCN 標準對齊，讓交流始終基於證據。",
+            },
+          ],
+        },
+        dataTransparency: {
+          heading: "你的資料，由你掌控",
+          description:
+            "我們設計 Polaris 讓你清楚看到資訊如何被使用，並可隨時改變決定。",
+          points: [
+            {
+              title: "一個同意控制台",
+              body: "查看每一次研究請求、即時撤回存取，並即時查看付款狀態。",
+            },
+            {
+              title: "審計就緒的歷史記錄",
+              body: "每次文件下載、AI 執行與支援團隊共享都會記錄，方便你日後查看或匯出。",
+            },
+            {
+              title: "透明的 AI 成本",
+              body: "我們展示 token 使用與處理細節，協助你理解自動化帶來的價值與成本。",
+            },
+          ],
+        },
+        testimonial: {
+          quote:
+            "Polaris 把一整資料夾的文件變成了清晰的就醫故事。我和妹妹終於能更有準備地走進每一次回診。",
+          attribution: "Maya 與 Lina：共同面對 II 期乳癌",
+        },
+        outro: {
+          heading: "準備好更從容地面對接下來了嗎？",
+          body: "建立安全的工作區，邀請支持你的人，讓 Polaris 幫你把一切整理好。",
+          primaryCta: { label: "建立帳號" },
+          secondaryCta: { label: "登入" },
+          note: "無需付款。帶上你已有的資料——我們從那裡開始。",
+        },
+      },
+      dashboardContent: {
+        todaysBriefTitle: "今日 Polaris 概覽",
+        todaysBriefLead:
+          "這是關於你的文件、預約與健康訊號的最新情況。拿走你需要的部分，隨時回來查看。",
+        assistantTagline:
+          "Polaris 助手可以總結文件、解釋化驗變化，並為下次就診起草溝通要點。",
+        metricLabels: {
+          pendingDocuments: "待審核項目",
+          upcomingEvents: "已安排的預約",
+          assistantStatus: "指引分析狀態",
+          totalDocuments: "已整理的文件",
+          careTeam: "照護圈成員",
+          biomarkers: "追蹤的健康訊號",
+          assistantResponses: "本週 AI 回覆",
+        },
+        aiSummaryCallToActions: [
+          "查看近期文件",
+          "檢查健康訊號",
+          "記錄你的感受",
+        ],
+        encouragement:
+          "進展並非一條直線。Polaris 幫你把事情整理好，讓你在需要時專注於休息。",
+      },
+      reminderContent: {
+        title: "溫柔地保持節奏",
+        description:
+          "設定讓你感到被支持的頻率與渠道——電子郵件摘要、簡訊提醒或應用內打卡。",
+        cadenceLabels: {
+          daily: "每日打卡",
+          weekly: "每週回顧",
+          monthly: "每月概覽",
+        },
+        channelDescriptions: {
+          email: "電子郵件提醒會彙整新文件、即將到來的預約與化驗亮點。",
+          sms: "簡訊提醒會在你離開電腦時輕柔送達。",
+          push: "當你登入網頁應用時會出現推送通知。",
+        },
+        previewHeading: "提醒示例",
+        previewBody:
+          "早安！一份新的化驗結果已可查看。明天 14:30：North Clinic 腫瘤科回診。點按即可在 Polaris 開啟你的文件。",
+      },
+    },
     marketplace: {
       consentStatus: {
         pending: "待處理",
@@ -1909,6 +2150,12 @@ export const zh_Hant: TranslationDictionaryOverride = {
       breadcrumb: "帳務",
       pageTitle: "帳務與點數",
       pageDescription: "管理點數並查看交易紀錄",
+      stripeProduct: {
+        name: "分析點數",
+        descriptionTemplate:
+          "用於 AI 驅動的分析服務的點數。" +
+          "{creditsPerAnalysis} 點數 = 1 次分析。",
+      },
       apiErrors: {
         paymentNotConfigured: "尚未設定付款處理",
         invalidJsonBody: "無效的 JSON 請求本文",
@@ -2906,6 +3153,7 @@ export const zh_Hant: TranslationDictionaryOverride = {
         nctPrefix: "NCT",
         score: "評分 {score}",
         recruiting: "招募中",
+        analysis: "分析",
         assessNow: "立即評估",
         assessing: "評估中...",
         matchedCriteria: "符合條件",
@@ -4717,6 +4965,11 @@ export const zh_Hant: TranslationDictionaryOverride = {
           review: "審核",
           done: "完成",
           notSet: "未設定",
+        },
+        laneDescriptions: {
+          todo: "新的或未指派的支援工作。",
+          inProgress: "照護團隊成員正在積極處理這些任務。",
+          done: "最近完成的工作與後續追蹤。",
         },
         summary: {
           lane: "泳道",

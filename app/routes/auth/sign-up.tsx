@@ -1,6 +1,6 @@
 import { getFormProps, getInputProps, useForm } from "@conform-to/react";
 import { getZodConstraint, parseWithZod } from "@conform-to/zod";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { Form, Link, redirect } from "react-router";
 import { toast } from "sonner";
 
@@ -15,13 +15,13 @@ import { LegalModal } from "~/components/legal/legal-modal";
 import { useIsPending } from "~/hooks/use-is-pending";
 import { authClient } from "~/lib/auth/auth.client";
 import { AppInfo } from "~/lib/config";
-import { SIGN_UP_ROLE_OPTIONS } from "~/lib/constants/roles";
+import { SIGN_UP_ROLE_VALUES } from "~/lib/constants/roles";
 import { resolveClientLanguage } from "~/lib/i18n/client";
 import { useTranslations } from "~/lib/i18n/context";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries";
 import { getMetaDictionary } from "~/lib/i18n/meta";
 import type { LegalDocumentKey } from "~/lib/legal/documents";
-import { signUpSchema } from "~/lib/validations/auth";
+import { createSignUpSchema } from "~/lib/validations/auth";
 import type { Route } from "./+types/sign-up";
 
 export const meta: Route.MetaFunction = ({ matches }) => {
@@ -30,10 +30,12 @@ export const meta: Route.MetaFunction = ({ matches }) => {
 };
 
 export async function clientAction({ request }: Route.ClientActionArgs) {
-  const authErrors = getMergedDictionary(resolveClientLanguage(request)).auth
-    .errors;
+  const dictionary = getMergedDictionary(resolveClientLanguage(request));
+  const authErrors = dictionary.auth.errors;
   const formData = await request.formData();
-  const submission = parseWithZod(formData, { schema: signUpSchema });
+  const submission = parseWithZod(formData, {
+    schema: createSignUpSchema(dictionary),
+  });
 
   if (submission.status !== "success") {
     return submission.reply();
@@ -61,11 +63,16 @@ export async function clientAction({ request }: Route.ClientActionArgs) {
 }
 
 export default function SignUpRoute() {
+  const dictionary = useTranslations();
   const {
     auth: { common: authCommon, signUp },
-  } = useTranslations();
+  } = dictionary;
   const [activeLegalDoc, setActiveLegalDoc] = useState<LegalDocumentKey | null>(
     null,
+  );
+  const signUpSchema = useMemo(
+    () => createSignUpSchema(dictionary),
+    [dictionary],
   );
   const [form, fields] = useForm({
     onValidate({ formData }) {
@@ -89,17 +96,17 @@ export default function SignUpRoute() {
             {signUp.roleHelper}
           </p>
           <div className="grid gap-2 md:grid-cols-2">
-            {SIGN_UP_ROLE_OPTIONS.map((option) => {
+            {SIGN_UP_ROLE_VALUES.map((role) => {
               const inputProps = getInputProps(fields.role, {
                 type: "radio",
-                value: option.value,
+                value: role,
               });
-              const id = `${inputProps.id}-${option.value}`;
-              const copy = signUp.roles[option.value];
+              const id = `${inputProps.id}-${role}`;
+              const copy = signUp.roles[role];
 
               return (
                 <label
-                  key={option.value}
+                  key={role}
                   htmlFor={id}
                   className="group relative flex cursor-pointer items-start gap-3 rounded-md border border-border/70 bg-card px-4 py-3 text-left transition-colors focus-within:border-primary/80 focus-within:ring-2 focus-within:ring-primary/20 hover:border-primary/70 hover:bg-primary/5"
                 >

@@ -186,7 +186,7 @@ export async function getSupportQueue({
           displayName:
             relationship.patient.name ??
             relationship.patient.email ??
-            "Patient",
+            fallbackDictionary.supportWorkspace.layout.fallbackPatientName,
           diagnosis:
             profileMap.get(relationship.patient.id)?.primaryDiagnosis ?? null,
           attention: {

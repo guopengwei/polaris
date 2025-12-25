@@ -9,6 +9,10 @@ export const id: TranslationDictionaryOverride = {
       patient: "Pasien",
       you: "Anda",
     },
+    sources: {
+      clinicalTrialsGov: "ClinicalTrials.gov",
+      nccn: "NCCN",
+    },
     roles: {
       patient: "Pasien atau Anggota Keluarga",
       caregiver_support: "Tim Pendukung",
@@ -721,6 +725,60 @@ export const id: TranslationDictionaryOverride = {
       minLength: "Nama harus minimal 2 karakter.",
       maxLength: "Nama harus kurang dari 120 karakter.",
     },
+    email: {
+      required: "Email wajib diisi.",
+      tooLong: "Email harus kurang dari 190 karakter.",
+      invalid: "Alamat email tidak valid.",
+    },
+    token: {
+      required: "Token wajib diisi.",
+    },
+    agreement: {
+      required: "Anda harus menyetujui syarat dan ketentuan.",
+    },
+    auth: {
+      invalidProvider: "Penyedia login yang ditentukan tidak valid.",
+      passwordConfirmationMismatch:
+        "Kata sandi baru dan konfirmasi kata sandi tidak cocok.",
+    },
+    todos: {
+      titleRequired: "Judul tugas wajib diisi.",
+      titleMinLength: "Judul tugas harus minimal 10 karakter.",
+      titleMaxLength: "Judul tugas harus kurang dari 255 karakter.",
+      patientIdRequired: "ID pasien yang valid diperlukan.",
+      dueDateFuture: "Tanggal jatuh tempo harus di masa depan.",
+    },
+    patientInsights: {
+      numberInvalid: "Masukkan angka yang valid.",
+      valueRequired: "Nilai wajib diisi.",
+      observationDateRequired: "Tanggal observasi wajib diisi.",
+      dateInvalid: "Masukkan tanggal yang valid.",
+      biomarkerNameRequired: "Masukkan nama biomarker.",
+      biomarkerNameTooLong: "Nama biomarker terlalu panjang.",
+      unitTooLong: "Satuan harus 24 karakter atau kurang.",
+      minCannotExceedMax: "Minimum tidak boleh melebihi maksimum.",
+      categoryRequired: "Pilih kategori.",
+      categoryTooLong: "Kategori terlalu panjang.",
+      symptomTooLong: "Jaga nama gejala tetap singkat.",
+      severityInvalid: "Pilih tingkat keparahan.",
+      noteTooLong: "Jaga catatan di bawah 2000 karakter.",
+      noteOrSymptomRequired: "Tambahkan catatan atau gejala untuk dicatat.",
+    },
+    adminPatients: {
+      patientNameRequired: "Nama pasien wajib diisi.",
+      patientRequired: "Pasien wajib diisi.",
+      patientIdRequired: "ID pasien wajib diisi.",
+      supportConnectionRequired: "Koneksi dukungan wajib diisi.",
+      relationshipIdRequired: "ID hubungan wajib diisi.",
+      keepUnder190: "Jaga ini di bawah 190 karakter.",
+      languageTooLong: "Bahasa harus kurang dari 80 karakter.",
+      dateFormatYyyyMmDd: "Gunakan format YYYY-MM-DD.",
+      permissionLevelRequired: "Pilih tingkat izin.",
+      relationshipTooLong: "Hubungan harus kurang dari 120 karakter.",
+    },
+    file: {
+      required: "File wajib diisi.",
+    },
   },
   todos: {
     title: "Daftar Tugas",
@@ -1165,6 +1223,23 @@ export const id: TranslationDictionaryOverride = {
         pending_invite: "Undangan tertunda",
         guideline_alert: "Peringatan interpretasi pedoman",
         compliance_audit: "Audit kepatuhan",
+      },
+      attentionReasonDescriptions: {
+        unread_message:
+          "Pasien atau caregiver mengirim pesan baru yang belum ditinjau.",
+        overdue_todo:
+          "Tugas dukungan yang ditetapkan untuk pasien ini sudah melewati tenggat.",
+        due_soon_todo: "Tenggat tugas akan jatuh tempo dalam 48 jam.",
+        new_document:
+          "Dokumen yang baru diunggah memerlukan peninjauan atau persetujuan ekstraksi.",
+        manual_review:
+          "Administrator atau proses otomatis menandai pasien ini untuk peninjauan manual.",
+        pending_invite:
+          "Undangan belum diterima dan mendekati masa kedaluwarsa.",
+        guideline_alert:
+          "Temuan panduan atau opini kedua memerlukan perhatian.",
+        compliance_audit:
+          "Kepatuhan atau keamanan menandai aktivitas tidak biasa yang harus diselidiki.",
       },
     },
     layout: {
@@ -1778,6 +1853,193 @@ export const id: TranslationDictionaryOverride = {
         description: "Kami akan meninjau mendalam {limit} uji klinis pertama.",
       },
     },
+    patientExperience: {
+      landingContent: {
+        hero: {
+          title: "Pendamping yang lebih tenang untuk setiap perjalanan kanker.",
+          subtitle:
+            "Polaris mengumpulkan catatan Anda, menyorot hal yang perlu perhatian, dan menyelaraskan tim dukungan Anda agar keputusan terasa mantap—bukan tergesa-gesa.",
+          primaryCta: { label: "Masuk" },
+          secondaryCta: { label: "Jelajahi perjalanan" },
+          reassurance:
+            "Data milik pasien • Selaras HIPAA • Dibangun dengan panduan onkolog",
+        },
+        promises: [
+          {
+            title: "Pahami setiap dokumen",
+            body: "Insight berbahasa sederhana dan konteks klinis mengubah catatan pulang, laporan patologi, dan hasil lab menjadi langkah berikutnya yang bisa Anda lakukan.",
+          },
+          {
+            title: "Tetap selangkah di depan bersama",
+            body: "Lihat janji temu, tugas, dan perubahan biomarker sekilas—lalu bagikan briefing kepada orang-orang yang mendukung Anda.",
+          },
+          {
+            title: "Bertanya dengan percaya diri",
+            body: "Asisten Polaris menjelaskan hasil, menyusun poin pembicaraan, dan mengingat diskusi tim Anda agar Anda tidak perlu mulai dari nol.",
+          },
+        ],
+        journey: {
+          heading: "Bagaimana Polaris menemani Anda",
+          lead: "Dari unggahan pertama hingga setiap tindak lanjut, kami mengurangi kebisingan agar Anda bisa bernapas.",
+          steps: [
+            {
+              stage: "01",
+              title: "Kumpulkan & rapikan",
+              description:
+                "Unggah PDF, hasil scan, atau foto dari email. Polaris menjaga file asli tetap aman dan membangun rekam terstruktur secara otomatis.",
+              helper:
+                "Bawa semua yang sudah Anda miliki—tanpa perlu input data manual.",
+            },
+            {
+              stage: "02",
+              title: "Lihat yang penting",
+              description:
+                "Nilai lab utama, tonggak perawatan, dan ringkasan AI tampil berdampingan agar Anda selalu tahu yang terbaru.",
+              helper:
+                "Linimasa, tren biomarker, dan dokumen tetap tersinkron untuk Anda dan tim perawatan.",
+            },
+            {
+              stage: "03",
+              title: "Siapkan kunjungan",
+              description:
+                "Buat briefing kunjungan dengan pertanyaan yang perlu diajukan, perubahan yang perlu disebutkan, dan panduan selaras NCCN untuk ditinjau.",
+              helper:
+                "Unduh atau bagikan briefing secara aman dengan siapa pun yang hadir di janji temu.",
+            },
+            {
+              stage: "04",
+              title: "Berbagi & putuskan bersama",
+              description:
+                "Undang anggota tim dukungan ke workspace terkontrol, atau kontribusikan data anonim untuk riset sesuai ketentuan Anda.",
+              helper:
+                "Anda yang menentukan siapa melihat apa—persetujuan granular, bisa dicabut, dan tercatat.",
+            },
+          ],
+        },
+        careNetwork: {
+          heading: "Dukungan untuk tim Anda juga",
+          lead: "Kanker tidak terjadi pada satu orang saja. Polaris membuat semua orang selaras tanpa menambah pekerjaan Anda.",
+          points: [
+            {
+              title: "Briefing bersama",
+              body: "Kirim ringkasan yang disesuaikan ke keluarga atau teman agar mereka datang dengan informasi dan siap membantu.",
+            },
+            {
+              title: "Catatan pribadi",
+              body: "Catat perasaan Anda, tambahkan pertanyaan, atau rekam arahan dokter—tim dukungan hanya melihat apa yang Anda bagikan.",
+            },
+            {
+              title: "Kejelasan saat darurat",
+              body: "Cetak atau ekspor ringkasan perawatan satu halaman untuk kunjungan darurat atau spesialis baru.",
+            },
+          ],
+          note: "Beralih antara mode pasien dan mode tim dukungan kapan saja. Polaris menyesuaikan bahasa, saran, dan peringatan sesuai peran Anda.",
+        },
+        metrics: [
+          { label: "Menit yang dihemat sebelum janji temu", value: "36" },
+          {
+            label: "Dokumen diterjemahkan ke bahasa sederhana",
+            value: "1,200+",
+          },
+          {
+            label: "Anggota tim dukungan yang diundang ke workspace Polaris",
+            value: "900+",
+          },
+        ],
+        trust: {
+          heading: "Dibangun untuk mendapatkan kepercayaan Anda",
+          lead: "Kami menggabungkan AI modern dengan pengaman klinis agar Anda selalu tahu dari mana insight berasal.",
+          badges: [
+            {
+              label: "Data tetap milik Anda",
+              body: "Penyimpanan milik pasien dengan kontrol persetujuan yang jelas, terenkripsi saat tersimpan dan saat ditransmisikan.",
+            },
+            {
+              label: "AI yang dapat dijelaskan",
+              body: "Setiap rekomendasi mencantumkan dokumen sumber, panduan NCCN, atau kriteria uji coba yang menjadi dasarnya.",
+            },
+            {
+              label: "Selaras dengan ahli",
+              body: "Dikembangkan bersama ahli onkologi dan selaras dengan standar NCCN agar percakapan tetap berbasis bukti.",
+            },
+          ],
+        },
+        dataTransparency: {
+          heading: "Data Anda, dalam kendali Anda",
+          description:
+            "Kami merancang Polaris agar Anda dapat melihat persis bagaimana informasi Anda digunakan dan mengubah keputusan kapan saja.",
+          points: [
+            {
+              title: "Pusat persetujuan",
+              body: "Tinjau setiap permintaan riset, cabut akses seketika, dan lihat status pembayaran secara real time.",
+            },
+            {
+              title: "Riwayat siap audit",
+              body: "Setiap unduhan dokumen, eksekusi AI, dan berbagi ke tim dukungan dicatat agar Anda dapat merujuknya atau mengekspornya nanti.",
+            },
+            {
+              title: "Biaya AI yang transparan",
+              body: "Kami menampilkan penggunaan token dan detail pemrosesan agar Anda memahami di mana otomatisasi membantu dan biayanya.",
+            },
+          ],
+        },
+        testimonial: {
+          quote:
+            "Polaris mengubah setumpuk file menjadi cerita perawatan yang jelas. Saya dan saudara perempuan saya akhirnya merasa siap setiap kali masuk ke janji temu.",
+          attribution:
+            "Maya & Lina, menjalani kanker payudara Stadium II bersama",
+        },
+        outro: {
+          heading: "Siap merasa lebih tenang menghadapi langkah berikutnya?",
+          body: "Buat workspace aman Anda, undang orang-orang yang mendukung Anda, dan biarkan Polaris menangani organisasinya.",
+          primaryCta: { label: "Buat akun" },
+          secondaryCta: { label: "Masuk" },
+          note: "Tidak perlu pembayaran. Bawa catatan yang sudah Anda miliki—kami akan mulai dari sana.",
+        },
+      },
+      dashboardContent: {
+        todaysBriefTitle: "Ringkasan Polaris hari ini",
+        todaysBriefLead:
+          "Berikut kabar terbaru tentang dokumen, janji temu, dan sinyal kesehatan Anda. Ambil yang Anda butuhkan dan kembali kapan saja.",
+        assistantTagline:
+          "Asisten Polaris dapat merangkum dokumen, menjelaskan perubahan lab, dan menyusun poin pembicaraan untuk kunjungan berikutnya.",
+        metricLabels: {
+          pendingDocuments: "Item menunggu peninjauan",
+          upcomingEvents: "Janji temu terjadwal",
+          assistantStatus: "Status analisis pedoman",
+          totalDocuments: "Dokumen terorganisir",
+          careTeam: "Orang di lingkar perawatan Anda",
+          biomarkers: "Sinyal kesehatan yang dilacak",
+          assistantResponses: "Jawaban AI minggu ini",
+        },
+        aiSummaryCallToActions: [
+          "Tinjau dokumen terbaru",
+          "Periksa sinyal kesehatan Anda",
+          "Catat perasaan Anda",
+        ],
+        encouragement:
+          "Kemajuan tidak selalu lurus. Polaris menjaga semuanya teratur agar Anda bisa fokus beristirahat saat dibutuhkan.",
+      },
+      reminderContent: {
+        title: "Tetap pelan-pelan di jalur",
+        description:
+          "Atur ritme dan kanal yang terasa mendukung—ringkasan email, pengingat SMS, atau check-in di aplikasi.",
+        cadenceLabels: {
+          daily: "Check-in harian",
+          weekly: "Rangkuman mingguan",
+          monthly: "Ringkasan bulanan",
+        },
+        channelDescriptions: {
+          email:
+            "Pengingat email merangkum dokumen baru, janji temu mendatang, dan sorotan hasil lab.",
+          sms: "Pengingat SMS datang lembut saat Anda jauh dari komputer.",
+          push: "Notifikasi push muncul saat Anda masuk di web app.",
+        },
+        previewHeading: "Contoh pengingat",
+        previewBody:
+          "Selamat pagi! Satu hasil lab baru siap ditinjau. Besok pukul 14:30: kontrol onkologi di North Clinic. Ketuk untuk membuka dokumen Anda di Polaris.",
+      },
+    },
   },
   dashboard: {
     molecularTumorBoard: {
@@ -2082,6 +2344,12 @@ export const id: TranslationDictionaryOverride = {
       breadcrumb: "Penagihan",
       pageTitle: "Penagihan & Kredit",
       pageDescription: "Kelola kredit Anda dan lihat riwayat transaksi",
+      stripeProduct: {
+        name: "Kredit Analisis",
+        descriptionTemplate:
+          "Kredit untuk layanan analisis berbasis AI. " +
+          "{creditsPerAnalysis} kredit = 1 analisis.",
+      },
       apiErrors: {
         paymentNotConfigured: "Pemrosesan pembayaran tidak dikonfigurasi",
         invalidJsonBody: "Body JSON tidak valid",
@@ -3130,6 +3398,7 @@ export const id: TranslationDictionaryOverride = {
         nctPrefix: "NCT",
         score: "Skor {score}",
         recruiting: "Merekrut",
+        analysis: "Analisis",
         assessNow: "Nilai Sekarang",
         assessing: "Menilai...",
         matchedCriteria: "Kriteria Cocok",
@@ -4931,6 +5200,12 @@ export const id: TranslationDictionaryOverride = {
           review: "Tinjauan",
           done: "Selesai",
           notSet: "Belum diatur",
+        },
+        laneDescriptions: {
+          todo: "Pekerjaan dukungan baru atau belum ditugaskan.",
+          inProgress:
+            "Anggota tim perawatan sedang mengerjakan tugas-tugas ini.",
+          done: "Upaya dan tindak lanjut yang baru saja selesai.",
         },
         summary: {
           lane: "Jalur",

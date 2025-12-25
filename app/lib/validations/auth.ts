@@ -1,99 +1,156 @@
 import { z } from "zod";
 
 import { signUpRoleSchema } from "~/lib/constants/roles";
-
-type passwordSchemaType = z.infer<typeof passwordSchema>;
+import { fallbackDictionary } from "~/lib/i18n/dictionaries";
+import type { TranslationDictionary } from "~/lib/i18n/types";
 
 interface PasswordConfirmationInput {
-  newPassword: passwordSchemaType;
-  confirmPassword: passwordSchemaType;
+  newPassword: string;
+  confirmPassword: string;
 }
 
-const passwordConfirmationRefinement = (
-  { confirmPassword, newPassword }: PasswordConfirmationInput,
-  ctx: z.RefinementCtx,
-) => {
-  if (confirmPassword !== newPassword) {
-    ctx.addIssue({
-      path: ["confirmPassword"],
-      code: z.ZodIssueCode.custom,
-      message: "New password and confirm password do not match.",
-    });
-  }
-};
+function createPasswordConfirmationRefinement(
+  messages: TranslationDictionary["validation"]["auth"],
+) {
+  return (
+    { confirmPassword, newPassword }: PasswordConfirmationInput,
+    ctx: z.RefinementCtx,
+  ) => {
+    if (confirmPassword !== newPassword) {
+      ctx.addIssue({
+        path: ["confirmPassword"],
+        code: z.ZodIssueCode.custom,
+        message: messages.passwordConfirmationMismatch,
+      });
+    }
+  };
+}
 
-const customSignInErrorMap: z.ZodErrorMap = (issue, ctx) => {
-  if (issue.code === z.ZodIssueCode.invalid_union_discriminator) {
-    return { message: "Invalid sign-in provider specified." };
-  }
-  return { message: ctx.defaultError };
-};
+function createCustomSignInErrorMap(
+  messages: TranslationDictionary["validation"]["auth"],
+): z.ZodErrorMap {
+  return (issue, ctx) => {
+    if (issue.code === z.ZodIssueCode.invalid_union_discriminator) {
+      return { message: messages.invalidProvider };
+    }
+    return { message: ctx.defaultError };
+  };
+}
 
-export const emailSchema = z
-  .string({ message: "Email is required." })
-  .email({ message: "Invalid email address." })
-  .toLowerCase()
-  .trim();
+export function createEmailSchema(dictionary: TranslationDictionary) {
+  const messages = dictionary.validation.email;
+  return z
+    .string({ message: messages.required })
+    .email({ message: messages.invalid })
+    .toLowerCase()
+    .trim();
+}
 
-export const passwordSchema = z
-  .string({ message: "Password is required." })
-  .min(8, "Password must be at least 8 characters long.")
-  .max(32, "Password must be less than 32 characters long.");
+export function createPasswordSchema(dictionary: TranslationDictionary) {
+  const messages = dictionary.validation.password;
+  return z
+    .string({ message: messages.required })
+    .min(8, messages.minLength)
+    .max(32, messages.maxLength);
+}
 
-export const tokenSchema = z.string().min(1, "Token is required.");
+export function createTokenSchema(dictionary: TranslationDictionary) {
+  return z.string().min(1, dictionary.validation.token.required);
+}
 
-export const signInSchema = z.discriminatedUnion(
-  "provider",
-  [
-    z.object({
-      email: emailSchema,
-      password: passwordSchema,
-      provider: z.literal("sign-in"),
-      redirectTo: z.string().optional(),
-    }),
-    z.object({
-      provider: z.literal("google"),
-      redirectTo: z.string().optional(),
-    }),
-  ],
-  { errorMap: customSignInErrorMap },
-);
+export function createSignInSchema(dictionary: TranslationDictionary) {
+  const emailSchema = createEmailSchema(dictionary);
+  const passwordSchema = createPasswordSchema(dictionary);
 
-export const signUpSchema = z.object({
-  email: emailSchema,
-  password: passwordSchema,
-  name: z
-    .string({ message: "Name is required." })
-    .min(3, "Name must be at least 3 characters long.")
-    .trim(),
-  role: signUpRoleSchema,
-  agreement: z.preprocess(
-    (value) =>
-      value === true || value === "true" || value === "on" ? true : value,
-    z.literal(true, {
-      errorMap: () => ({
-        message: "You must agree to the terms and conditions.",
+  return z.discriminatedUnion(
+    "provider",
+    [
+      z.object({
+        email: emailSchema,
+        password: passwordSchema,
+        provider: z.literal("sign-in"),
+        redirectTo: z.string().optional(),
       }),
-    }),
-  ),
-});
+      z.object({
+        provider: z.literal("google"),
+        redirectTo: z.string().optional(),
+      }),
+    ],
+    { errorMap: createCustomSignInErrorMap(dictionary.validation.auth) },
+  );
+}
 
-export const forgetPasswordSchema = z.object({
-  email: emailSchema,
-});
+export function createSignUpSchema(dictionary: TranslationDictionary) {
+  const emailSchema = createEmailSchema(dictionary);
+  const passwordSchema = createPasswordSchema(dictionary);
+  const agreementMessage = dictionary.validation.agreement.required;
+  const nameMessages = dictionary.validation.name;
 
-export const resetPasswordSchema = z
-  .object({
-    token: tokenSchema,
-    newPassword: passwordSchema,
-    confirmPassword: passwordSchema,
-  })
-  .superRefine(passwordConfirmationRefinement);
+  return z.object({
+    email: emailSchema,
+    password: passwordSchema,
+    name: z
+      .string({ message: nameMessages.required })
+      .min(3, nameMessages.minLength)
+      .trim(),
+    role: signUpRoleSchema,
+    agreement: z.preprocess(
+      (value) =>
+        value === true || value === "true" || value === "on" ? true : value,
+      z.literal(true, {
+        errorMap: () => ({
+          message: agreementMessage,
+        }),
+      }),
+    ),
+  });
+}
 
-export const changePasswordSchema = z
-  .object({
-    currentPassword: passwordSchema,
-    newPassword: passwordSchema,
-    confirmPassword: passwordSchema,
-  })
-  .superRefine(passwordConfirmationRefinement);
+export function createForgetPasswordSchema(dictionary: TranslationDictionary) {
+  return z.object({
+    email: createEmailSchema(dictionary),
+  });
+}
+
+export function createResetPasswordSchema(dictionary: TranslationDictionary) {
+  const tokenSchema = createTokenSchema(dictionary);
+  const passwordSchema = createPasswordSchema(dictionary);
+  const passwordConfirmationRefinement = createPasswordConfirmationRefinement(
+    dictionary.validation.auth,
+  );
+
+  return z
+    .object({
+      token: tokenSchema,
+      newPassword: passwordSchema,
+      confirmPassword: passwordSchema,
+    })
+    .superRefine(passwordConfirmationRefinement);
+}
+
+export function createChangePasswordSchema(dictionary: TranslationDictionary) {
+  const passwordSchema = createPasswordSchema(dictionary);
+  const passwordConfirmationRefinement = createPasswordConfirmationRefinement(
+    dictionary.validation.auth,
+  );
+
+  return z
+    .object({
+      currentPassword: passwordSchema,
+      newPassword: passwordSchema,
+      confirmPassword: passwordSchema,
+    })
+    .superRefine(passwordConfirmationRefinement);
+}
+
+export const emailSchema = createEmailSchema(fallbackDictionary);
+export const passwordSchema = createPasswordSchema(fallbackDictionary);
+export const tokenSchema = createTokenSchema(fallbackDictionary);
+export const signInSchema = createSignInSchema(fallbackDictionary);
+export const signUpSchema = createSignUpSchema(fallbackDictionary);
+export const forgetPasswordSchema =
+  createForgetPasswordSchema(fallbackDictionary);
+export const resetPasswordSchema =
+  createResetPasswordSchema(fallbackDictionary);
+export const changePasswordSchema =
+  createChangePasswordSchema(fallbackDictionary);

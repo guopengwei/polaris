@@ -66,8 +66,8 @@ import {
   withAuditLog,
 } from "~/lib/services/support-workspace-features.server";
 import {
+  createSelfReportEntrySchema,
   SELF_REPORT_SEVERITY_OPTIONS,
-  selfReportEntrySchema,
 } from "~/lib/validations/patient-insights";
 
 type SelfReportSubmissionResult = SubmissionResult<string[]>;
@@ -143,7 +143,9 @@ export async function action({ request, params }: ActionFunctionArgs) {
   });
 
   const formData = await request.formData();
-  const submission = parseWithZod(formData, { schema: selfReportEntrySchema });
+  const submission = parseWithZod(formData, {
+    schema: createSelfReportEntrySchema(uiCopy),
+  });
 
   if (submission.status !== "success") {
     return data<SelfReportActionResponse>(
@@ -340,9 +342,14 @@ function SelfReportEntryDialog() {
   const [open, setOpen] = useState(false);
   const fetcher = useFetcher<SelfReportActionResponse>();
   const revalidator = useRevalidator();
-  const { supportWorkspace } = useTranslations();
+  const dictionary = useTranslations();
+  const { supportWorkspace } = dictionary;
   const t = supportWorkspace.selfReports.addReport;
   const toasts = supportWorkspace.selfReports.toasts;
+  const selfReportEntrySchema = useMemo(
+    () => createSelfReportEntrySchema(dictionary),
+    [dictionary],
+  );
 
   const [form, fields] = useForm({
     constraint: getZodConstraint(selfReportEntrySchema),

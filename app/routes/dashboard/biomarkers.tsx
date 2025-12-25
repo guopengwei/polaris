@@ -95,7 +95,7 @@ import {
 import {
   type BiomarkerEntryInput,
   type BiomarkerEntrySubmission,
-  biomarkerEntrySchema,
+  createBiomarkerEntrySchema,
 } from "~/lib/validations/patient-insights";
 import { requireUser } from "~/middlewares/auth-guard";
 import type { Route } from "./+types/biomarkers";
@@ -151,8 +151,13 @@ export async function action({ request, context: _context }: Route.ActionArgs) {
   if (!isPatientRole(user.role)) {
     throw redirect("/dashboard/caregiver");
   }
+
+  const language = await resolveEffectiveAiLanguage({ request, user });
+  const dictionary = getMergedDictionary(language);
   const formData = await request.formData();
-  const submission = parseWithZod(formData, { schema: biomarkerEntrySchema });
+  const submission = parseWithZod(formData, {
+    schema: createBiomarkerEntrySchema(dictionary),
+  });
 
   if (submission.status !== "success") {
     return data<BiomarkerActionResponse>(
@@ -744,6 +749,11 @@ function BiomarkerEntryDialog() {
   const [open, setOpen] = useState(false);
   const [liveMessage, setLiveMessage] = useState<string | null>(null);
   const isSubmitting = fetcher.state !== "idle";
+  const dictionary = useTranslations();
+  const biomarkerEntrySchema = useMemo(
+    () => createBiomarkerEntrySchema(dictionary),
+    [dictionary],
+  );
 
   const [form, fields] = useForm<BiomarkerEntryInput, BiomarkerEntrySubmission>(
     {
