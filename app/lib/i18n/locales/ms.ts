@@ -2886,6 +2886,37 @@ export const ms: TranslationDictionaryOverride = {
           rerun: "Jalankan semula padanan",
           start: "Mulakan padanan",
         },
+        advancedSearch: {
+          toggleSimple: "Ringkas",
+          toggleAdvanced: "Lanjutan",
+          title: "Carian lanjutan",
+          fields: {
+            conditionLabel: "Keadaan",
+            conditionPlaceholder: "cth. melanoma metastatik",
+            locationLabel: "Lokasi",
+            locationPlaceholder: "Bandar/Negeri/Negara",
+            biomarkersLabel: "Biomarker",
+            biomarkersPlaceholder: "cth. PD-L1 positif, TMB tinggi, MSI-H",
+            mutationsLabel: "Mutasi",
+            mutationsPlaceholder: "cth. KRAS G12C, BRAF V600E",
+            keywordsLabel: "Kata kunci",
+            keywordsPlaceholder:
+              "Istilah tambahan, sinonim, maklumat peringkat...",
+            commaSeparatedHint: "Nilai dipisahkan koma",
+          },
+          therapyFocus: {
+            label: "Fokus terapi",
+            placeholder: "Auto",
+            autoRecommended: "Auto (Disyorkan)",
+            targeted: "Terapi sasaran",
+            immunotherapy: "Imunoterapi",
+            cell: "Terapi sel",
+          },
+          strictLocation: {
+            ariaLabel: "Lokasi ketat",
+            label: "Padanan lokasi ketat",
+          },
+        },
         paymentRequiredToast:
           "Tambah kredit untuk menjalankan padanan percubaan atau penilaian.",
       },

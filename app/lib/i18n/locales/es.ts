@@ -3115,6 +3115,37 @@ export const es: TranslationDictionaryOverride = {
           rerun: "Volver a buscar",
           start: "Iniciar búsqueda",
         },
+        advancedSearch: {
+          toggleSimple: "Simple",
+          toggleAdvanced: "Avanzado",
+          title: "Búsqueda avanzada",
+          fields: {
+            conditionLabel: "Condición",
+            conditionPlaceholder: "p. ej., melanoma metastásico",
+            locationLabel: "Ubicación",
+            locationPlaceholder: "Ciudad/Estado/País",
+            biomarkersLabel: "Biomarcadores",
+            biomarkersPlaceholder: "p. ej., PD-L1 positivo, TMB alto, MSI-H",
+            mutationsLabel: "Mutaciones",
+            mutationsPlaceholder: "p. ej., KRAS G12C, BRAF V600E",
+            keywordsLabel: "Palabras clave",
+            keywordsPlaceholder:
+              "Términos adicionales, sinónimos, información de estadio...",
+            commaSeparatedHint: "Valores separados por comas",
+          },
+          therapyFocus: {
+            label: "Enfoque terapéutico",
+            placeholder: "Auto",
+            autoRecommended: "Auto (recomendado)",
+            targeted: "Terapia dirigida",
+            immunotherapy: "Inmunoterapia",
+            cell: "Terapia celular",
+          },
+          strictLocation: {
+            ariaLabel: "Ubicación estricta",
+            label: "Coincidencia estricta de ubicación",
+          },
+        },
         paymentRequiredToast:
           "Añade créditos para realizar búsquedas de ensayos clínicos o evaluaciones.",
       },

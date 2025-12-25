@@ -2877,6 +2877,37 @@ export const vi: TranslationDictionaryOverride = {
           rerun: "Tìm kiếm lại",
           start: "Bắt đầu tìm kiếm",
         },
+        advancedSearch: {
+          toggleSimple: "Đơn giản",
+          toggleAdvanced: "Nâng cao",
+          title: "Tìm kiếm nâng cao",
+          fields: {
+            conditionLabel: "Tình trạng",
+            conditionPlaceholder: "vd: u hắc tố di căn",
+            locationLabel: "Địa điểm",
+            locationPlaceholder: "Thành phố/Tỉnh/Quốc gia",
+            biomarkersLabel: "Dấu ấn sinh học",
+            biomarkersPlaceholder: "vd: PD-L1 dương tính, TMB cao, MSI-H",
+            mutationsLabel: "Đột biến",
+            mutationsPlaceholder: "vd: KRAS G12C, BRAF V600E",
+            keywordsLabel: "Từ khóa",
+            keywordsPlaceholder:
+              "Thuật ngữ bổ sung, từ đồng nghĩa, thông tin giai đoạn...",
+            commaSeparatedHint: "Giá trị ngăn cách bằng dấu phẩy",
+          },
+          therapyFocus: {
+            label: "Trọng tâm điều trị",
+            placeholder: "Tự động",
+            autoRecommended: "Tự động (Khuyến nghị)",
+            targeted: "Liệu pháp nhắm trúng đích",
+            immunotherapy: "Liệu pháp miễn dịch",
+            cell: "Liệu pháp tế bào",
+          },
+          strictLocation: {
+            ariaLabel: "Địa điểm nghiêm ngặt",
+            label: "Khớp địa điểm nghiêm ngặt",
+          },
+        },
         paymentRequiredToast:
           "Vui lòng nạp thêm tín dụng để thực hiện tìm kiếm và đánh giá thử nghiệm.",
       },

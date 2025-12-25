@@ -912,6 +912,7 @@ function TrialsHero({
 }) {
   const [therapyFocusValue, setTherapyFocusValue] = useState<string>("");
   const [strictLocation, setStrictLocation] = useState<boolean>(false);
+  const advancedT = t.matching.advancedSearch;
   return (
     <Card className="overflow-hidden border-slate-200 bg-gradient-to-br from-indigo-50 via-white to-sky-50 shadow-sm dark:border-slate-800 dark:from-slate-900 dark:via-slate-950 dark:to-slate-900">
       <CardHeader className="pb-4">
@@ -986,7 +987,9 @@ function TrialsHero({
                   className="h-8 gap-1.5 px-3 font-medium text-indigo-700 text-xs hover:bg-indigo-50 hover:text-indigo-800 dark:text-indigo-300 dark:hover:bg-indigo-950/50"
                 >
                   <Settings2 className="size-3.5" />
-                  {showAdvanced ? "Simple" : "Advanced"}
+                  {showAdvanced
+                    ? advancedT.toggleSimple
+                    : advancedT.toggleAdvanced}
                 </Button>
               </div>
 
@@ -994,7 +997,7 @@ function TrialsHero({
                 <div className="fade-in slide-in-from-top-2 animate-in space-y-4 rounded-lg border border-indigo-100 bg-indigo-50/50 p-4 dark:border-indigo-900/50 dark:bg-indigo-950/20">
                   <div className="flex items-center gap-2 text-indigo-900 dark:text-indigo-100">
                     <Settings2 className="size-4" />
-                    <p className="font-semibold text-sm">Advanced Search</p>
+                    <p className="font-semibold text-sm">{advancedT.title}</p>
                   </div>
 
                   <div className="grid gap-4 md:grid-cols-2">
@@ -1004,12 +1007,12 @@ function TrialsHero({
                         className="flex items-center gap-1.5 text-xs"
                       >
                         <Activity className="size-3.5 text-muted-foreground" />
-                        Condition
+                        {advancedT.fields.conditionLabel}
                       </Label>
                       <Input
                         id="overrideCondition"
                         name="overrideCondition"
-                        placeholder="e.g. Metastatic melanoma"
+                        placeholder={advancedT.fields.conditionPlaceholder}
                         className="h-9 bg-white dark:bg-slate-950"
                       />
                     </div>
@@ -1019,12 +1022,12 @@ function TrialsHero({
                         className="flex items-center gap-1.5 text-xs"
                       >
                         <MapPin className="size-3.5 text-muted-foreground" />
-                        Location
+                        {advancedT.fields.locationLabel}
                       </Label>
                       <Input
                         id="overrideLocation"
                         name="overrideLocation"
-                        placeholder="City/State/Country"
+                        placeholder={advancedT.fields.locationPlaceholder}
                         className="h-9 bg-white dark:bg-slate-950"
                       />
                     </div>
@@ -1035,17 +1038,17 @@ function TrialsHero({
                         className="flex items-center gap-1.5 text-xs"
                       >
                         <Dna className="size-3.5 text-muted-foreground" />
-                        Biomarkers
+                        {advancedT.fields.biomarkersLabel}
                       </Label>
                       <Textarea
                         id="overrideBiomarkers"
                         name="overrideBiomarkers"
-                        placeholder="e.g. PD-L1 positive, TMB-high, MSI-H"
+                        placeholder={advancedT.fields.biomarkersPlaceholder}
                         rows={2}
                         className="min-h-[60px] resize-none bg-white text-sm dark:bg-slate-950"
                       />
                       <p className="text-[10px] text-muted-foreground">
-                        Comma-separated values
+                        {advancedT.fields.commaSeparatedHint}
                       </p>
                     </div>
 
@@ -1055,17 +1058,17 @@ function TrialsHero({
                         className="flex items-center gap-1.5 text-xs"
                       >
                         <Dna className="size-3.5 text-muted-foreground" />
-                        Mutations
+                        {advancedT.fields.mutationsLabel}
                       </Label>
                       <Textarea
                         id="overrideMutations"
                         name="overrideMutations"
-                        placeholder="e.g. KRAS G12C, BRAF V600E"
+                        placeholder={advancedT.fields.mutationsPlaceholder}
                         rows={2}
                         className="min-h-[60px] resize-none bg-white text-sm dark:bg-slate-950"
                       />
                       <p className="text-[10px] text-muted-foreground">
-                        Comma-separated values
+                        {advancedT.fields.commaSeparatedHint}
                       </p>
                     </div>
 
@@ -1075,12 +1078,12 @@ function TrialsHero({
                         className="flex items-center gap-1.5 text-xs"
                       >
                         <Search className="size-3.5 text-muted-foreground" />
-                        Keywords
+                        {advancedT.fields.keywordsLabel}
                       </Label>
                       <Textarea
                         id="overrideKeywords"
                         name="overrideKeywords"
-                        placeholder="Additional terms, synonyms, staging info..."
+                        placeholder={advancedT.fields.keywordsPlaceholder}
                         rows={2}
                         className="min-h-[60px] resize-none bg-white text-sm dark:bg-slate-950"
                       />
@@ -1090,7 +1093,7 @@ function TrialsHero({
                   <div className="flex flex-wrap gap-4 pt-2">
                     <div className="space-y-1.5">
                       <Label htmlFor="therapyFocus" className="text-xs">
-                        Therapy Focus
+                        {advancedT.therapyFocus.label}
                       </Label>
                       <Select
                         value={therapyFocusValue}
@@ -1100,17 +1103,23 @@ function TrialsHero({
                           id="therapyFocus"
                           className="h-9 w-[180px] bg-white dark:bg-slate-950"
                         >
-                          <SelectValue placeholder="Auto" />
+                          <SelectValue
+                            placeholder={advancedT.therapyFocus.placeholder}
+                          />
                         </SelectTrigger>
                         <SelectContent>
-                          <SelectItem value="">Auto (Recommended)</SelectItem>
+                          <SelectItem value="">
+                            {advancedT.therapyFocus.autoRecommended}
+                          </SelectItem>
                           <SelectItem value="targeted">
-                            Targeted Therapy
+                            {advancedT.therapyFocus.targeted}
                           </SelectItem>
                           <SelectItem value="immunotherapy">
-                            Immunotherapy
+                            {advancedT.therapyFocus.immunotherapy}
                           </SelectItem>
-                          <SelectItem value="cell">Cell Therapy</SelectItem>
+                          <SelectItem value="cell">
+                            {advancedT.therapyFocus.cell}
+                          </SelectItem>
                         </SelectContent>
                       </Select>
                       <input
@@ -1127,7 +1136,7 @@ function TrialsHero({
                         onCheckedChange={(value) =>
                           setStrictLocation(Boolean(value))
                         }
-                        aria-label="Strict location"
+                        aria-label={advancedT.strictLocation.ariaLabel}
                       />
                       <input
                         type="hidden"
@@ -1138,7 +1147,7 @@ function TrialsHero({
                         htmlFor="strictLocation"
                         className="cursor-pointer font-medium text-sm"
                       >
-                        Strict location matching
+                        {advancedT.strictLocation.label}
                       </Label>
                     </div>
                   </div>
