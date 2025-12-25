@@ -9,6 +9,7 @@ import {
   DocumentStorageError,
   uploadPatientDocument,
 } from "~/lib/services/document-storage.server";
+import { PaymentRequiredError } from "~/lib/services/payment-gate.server";
 import { requireUser } from "~/middlewares/auth-guard";
 import type { DocumentMutationResponse } from "~/types/documents";
 import type { Route } from "./+types/documents";
@@ -64,6 +65,7 @@ export async function action({ request, context }: Route.ActionArgs) {
     const result = await uploadPatientDocument({
       patientId: user.id,
       actorId: user.id,
+      userRole: user.role,
       env: context.cloudflare.env,
       file: fileEntry,
       title: typeof title === "string" ? title : undefined,
@@ -88,6 +90,23 @@ export async function action({ request, context }: Route.ActionArgs) {
       { status: 201, headers },
     );
   } catch (error) {
+    if (error instanceof PaymentRequiredError) {
+      const headers =
+        typeof languageResolution.setCookie === "string"
+          ? { "Set-Cookie": languageResolution.setCookie }
+          : undefined;
+      return data<DocumentMutationResponse>(
+        {
+          status: "error",
+          errorCode: "payment_required",
+          message: uploadMessages.paymentRequiredToast,
+          creditBalance: error.creditBalance,
+          freeTrialRemaining: error.freeTrialRemaining,
+          traceId,
+        },
+        { status: 402, headers },
+      );
+    }
     if (error instanceof DocumentStorageError) {
       return data<DocumentMutationResponse>(
         {

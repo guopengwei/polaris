@@ -2391,6 +2391,7 @@ export const en = {
           release: "Released",
         },
         serviceLabels: {
+          document_ingestion: "Document upload & processing",
           guideline_analysis: "Guideline Interpretation Analysis",
           guideline_recommendation: "Guideline Interpretation Recommendation",
           second_opinion: "Second Opinion",
@@ -2430,6 +2431,7 @@ export const en = {
           successTemplate: "{file} uploaded successfully.",
           unexpectedResponse: "Unexpected server response.",
           uploadFailed: "Upload failed. Please try again.",
+          paymentRequiredToast: "Add credits to upload and process documents.",
           onlyPatientsCanUploadDocuments: "Only patients can upload documents.",
           documentFileRequired: "Document file is required.",
           processingStarted: "Document uploaded. Processing has started.",
