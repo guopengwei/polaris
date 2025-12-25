@@ -29,6 +29,7 @@ import {
 } from "~/lib/database/schema";
 import { getLanguageName } from "~/lib/i18n/language-names";
 import type { LanguageCode } from "~/lib/i18n/types";
+import { cleanMolecularTumorBoardReportMarkdown } from "~/lib/services/molecular-tumor-board-report-cleanup";
 import type { MolecularTumorBoardQueueMessage } from "./types";
 
 const MOLECULAR_TUMOR_BOARD_QUEUE_NAME = "polaris-molecular-tumor-board";
@@ -634,6 +635,7 @@ async function processTask(
         metrics,
         context.requestId,
       );
+      reportMarkdown = cleanMolecularTumorBoardReportMarkdown(reportMarkdown);
 
       await db
         .update(aiTasks)
@@ -1014,31 +1016,6 @@ function formatDeepResearchError(value: unknown): string | null {
   }
 }
 
-function stripVertexGroundingRedirects(markdown: string): string {
-  const pattern =
-    /https?:\/\/vertexaisearch\.cloud\.google\.com\/grounding-api-redirect\/([A-Za-z0-9_-]+)/g;
-  return markdown.replace(pattern, (_match, token) => {
-    // Links are base64-like; if decode fails, fall back to the original match.
-    try {
-      const base64 = token.replace(/-/g, "+").replace(/_/g, "/");
-      const decoded = Buffer.from(base64, "base64").toString("utf-8");
-      // If decoded string looks like a URL, return it; otherwise keep the match.
-      if (/^https?:\/\//i.test(decoded)) {
-        return decoded;
-      }
-    } catch (_err) {
-      // ignore decode failures
-    }
-    return _match;
-  });
-}
-
-function removeTrailingSourcesList(markdown: string): string {
-  const sourcesPattern =
-    /\n\s*Sources:\s*\n((?:\s*(?:-|\*|\d+\.)\s*\[[^\]]+\]\([^)]+\)\s*\n?)+)/i;
-  return markdown.replace(sourcesPattern, "\n");
-}
-
 async function upsertTumorBoardOutput(
   db: ReturnType<typeof getWorkerDb>,
   input: {
@@ -1048,8 +1025,8 @@ async function upsertTumorBoardOutput(
   },
 ) {
   const now = new Date();
-  const cleanReport = removeTrailingSourcesList(
-    stripVertexGroundingRedirects(input.reportMarkdown),
+  const cleanReport = cleanMolecularTumorBoardReportMarkdown(
+    input.reportMarkdown,
   );
   await db
     .insert(aiTaskOutputs)

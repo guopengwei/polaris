@@ -211,6 +211,7 @@ export async function action({
 export default function MolecularTumorBoardRoute() {
   const { sources, tasks } = useLoaderData<typeof loader>();
   const fetcher = useFetcher<ActionResult>();
+  const previousFetcherState = useRef(fetcher.state);
   const revalidator = useRevalidator();
   const t = useTranslations();
   const boardT = t.dashboard.molecularTumorBoard;
@@ -240,7 +241,16 @@ export default function MolecularTumorBoardRoute() {
   }, [fetcher.formData, fetcher.state]);
 
   useEffect(() => {
-    if (fetcher.state !== "idle" || !fetcher.data) return;
+    const previousState = previousFetcherState.current;
+
+    if (fetcher.state !== "idle") {
+      previousFetcherState.current = fetcher.state;
+      return;
+    }
+
+    if (!fetcher.data) return;
+    if (previousState === "idle") return;
+    previousFetcherState.current = fetcher.state;
     if (
       fetcher.data.success === false &&
       fetcher.data.error === "payment_required"

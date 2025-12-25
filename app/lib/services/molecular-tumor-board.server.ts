@@ -11,6 +11,7 @@ import {
   molecularTumorBoardReports,
 } from "~/lib/database/schema";
 import type { LanguageCode } from "~/lib/i18n/types";
+import { cleanMolecularTumorBoardReportMarkdown } from "~/lib/services/molecular-tumor-board-report-cleanup";
 import {
   PaymentRequiredError,
   processJobPayment,
@@ -314,6 +315,11 @@ export async function listMolecularTumorBoardTasks(
       output?.result,
     );
 
+    const rawReportMarkdown =
+      typeof outputResult?.reportMarkdown === "string"
+        ? outputResult.reportMarkdown
+        : (report?.reportMarkdown ?? null);
+
     return {
       taskId: task.id,
       status: task.status,
@@ -333,10 +339,9 @@ export async function listMolecularTumorBoardTasks(
       completedAt:
         toIsoString(task.completedAt) ?? toIsoString(report?.completedAt),
       updatedAt: toIsoString(task.updatedAt) ?? new Date().toISOString(),
-      reportMarkdown:
-        typeof outputResult?.reportMarkdown === "string"
-          ? outputResult.reportMarkdown
-          : (report?.reportMarkdown ?? null),
+      reportMarkdown: rawReportMarkdown
+        ? cleanMolecularTumorBoardReportMarkdown(rawReportMarkdown)
+        : null,
     };
   });
 }
