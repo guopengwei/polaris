@@ -3038,6 +3038,37 @@ export const fr: TranslationDictionaryOverride = {
           rerun: "Relancer la recherche",
           start: "Lancer la recherche",
         },
+        advancedSearch: {
+          toggleSimple: "Simple",
+          toggleAdvanced: "Avancé",
+          title: "Recherche avancée",
+          fields: {
+            conditionLabel: "Affection",
+            conditionPlaceholder: "p. ex. mélanome métastatique",
+            locationLabel: "Lieu",
+            locationPlaceholder: "Ville/Région/Pays",
+            biomarkersLabel: "Biomarqueurs",
+            biomarkersPlaceholder: "p. ex. PD-L1 positif, TMB élevé, MSI-H",
+            mutationsLabel: "Mutations",
+            mutationsPlaceholder: "p. ex. KRAS G12C, BRAF V600E",
+            keywordsLabel: "Mots-clés",
+            keywordsPlaceholder:
+              "Termes supplémentaires, synonymes, informations de stade...",
+            commaSeparatedHint: "Valeurs séparées par des virgules",
+          },
+          therapyFocus: {
+            label: "Type de thérapie",
+            placeholder: "Auto",
+            autoRecommended: "Auto (recommandé)",
+            targeted: "Thérapie ciblée",
+            immunotherapy: "Immunothérapie",
+            cell: "Thérapie cellulaire",
+          },
+          strictLocation: {
+            ariaLabel: "Lieu strict",
+            label: "Correspondance stricte du lieu",
+          },
+        },
         paymentRequiredToast: "Crédits insuffisants pour lancer la recherche.",
       },
       empty: {

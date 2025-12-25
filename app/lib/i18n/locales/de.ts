@@ -3110,6 +3110,37 @@ export const de: TranslationDictionaryOverride = {
           rerun: "Suche neu starten",
           start: "Suche starten",
         },
+        advancedSearch: {
+          toggleSimple: "Einfach",
+          toggleAdvanced: "Erweitert",
+          title: "Erweiterte Suche",
+          fields: {
+            conditionLabel: "Erkrankung",
+            conditionPlaceholder: "z. B. metastasiertes Melanom",
+            locationLabel: "Ort",
+            locationPlaceholder: "Stadt/Bundesland/Land",
+            biomarkersLabel: "Biomarker",
+            biomarkersPlaceholder: "z. B. PD-L1-positiv, TMB-hoch, MSI-H",
+            mutationsLabel: "Mutationen",
+            mutationsPlaceholder: "z. B. KRAS G12C, BRAF V600E",
+            keywordsLabel: "Schlüsselwörter",
+            keywordsPlaceholder:
+              "Zusätzliche Begriffe, Synonyme, Stadium-Infos...",
+            commaSeparatedHint: "Kommagetrennte Werte",
+          },
+          therapyFocus: {
+            label: "Therapieschwerpunkt",
+            placeholder: "Auto",
+            autoRecommended: "Auto (Empfohlen)",
+            targeted: "Zielgerichtete Therapie",
+            immunotherapy: "Immuntherapie",
+            cell: "Zelltherapie",
+          },
+          strictLocation: {
+            ariaLabel: "Strenger Standort",
+            label: "Strenger Standortabgleich",
+          },
+        },
         paymentRequiredToast:
           "Bitte laden Sie Ihr Guthaben auf, um die Suche zu nutzen.",
       },

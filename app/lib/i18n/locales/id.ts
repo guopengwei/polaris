@@ -3024,6 +3024,37 @@ export const id: TranslationDictionaryOverride = {
           rerun: "Jalankan Ulang Pencocokan",
           start: "Mulai Pencocokan",
         },
+        advancedSearch: {
+          toggleSimple: "Sederhana",
+          toggleAdvanced: "Lanjutan",
+          title: "Pencarian lanjutan",
+          fields: {
+            conditionLabel: "Kondisi",
+            conditionPlaceholder: "mis. melanoma metastatik",
+            locationLabel: "Lokasi",
+            locationPlaceholder: "Kota/Provinsi/Negara",
+            biomarkersLabel: "Biomarker",
+            biomarkersPlaceholder: "mis. PD-L1 positif, TMB tinggi, MSI-H",
+            mutationsLabel: "Mutasi",
+            mutationsPlaceholder: "mis. KRAS G12C, BRAF V600E",
+            keywordsLabel: "Kata kunci",
+            keywordsPlaceholder:
+              "Istilah tambahan, sinonim, informasi stadium...",
+            commaSeparatedHint: "Nilai dipisahkan koma",
+          },
+          therapyFocus: {
+            label: "Fokus terapi",
+            placeholder: "Otomatis",
+            autoRecommended: "Otomatis (Direkomendasikan)",
+            targeted: "Terapi bertarget",
+            immunotherapy: "Imunoterapi",
+            cell: "Terapi sel",
+          },
+          strictLocation: {
+            ariaLabel: "Lokasi ketat",
+            label: "Pencocokan lokasi ketat",
+          },
+        },
         paymentRequiredToast:
           "Tambahkan kredit untuk menjalankan pencocokan uji klinis atau penilaian.",
       },
