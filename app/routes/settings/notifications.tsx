@@ -58,7 +58,7 @@ export const meta: Route.MetaFunction = ({ matches }) => {
 };
 
 export async function loader({ request }: Route.LoaderArgs) {
-  const { user } = await requireUser(request.headers);
+  const { user } = await requireUser(request);
   const reminders = await getReminderState(user.id);
   return data({ reminders });
 }
@@ -84,7 +84,7 @@ function minutesToTimeString(minutes: number): string {
 }
 
 export async function action({ request, context: _context }: Route.ActionArgs) {
-  const { user } = await requireUser(request.headers);
+  const { user } = await requireUser(request);
   const { language } = await resolveRequestLanguage(request);
   const notificationsT =
     getMergedDictionary(language).dashboard.settings.pages.notifications;

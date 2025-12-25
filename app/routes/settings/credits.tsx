@@ -44,7 +44,7 @@ export const meta: MetaFunction = ({ matches }) => {
 };
 
 export async function loader({ request }: LoaderFunctionArgs) {
-  const { user } = await requireUser(request.headers);
+  const { user } = await requireUser(request);
   if (!isPatientRole(user.role)) {
     throw redirect("/settings/account");
   }

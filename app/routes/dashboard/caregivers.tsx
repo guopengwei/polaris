@@ -125,7 +125,7 @@ export const handle = {
 };
 
 export async function loader({ request }: LoaderFunctionArgs) {
-  const { user } = await requireUser(request.headers);
+  const { user } = await requireUser(request);
 
   // Only patients can manage their caregivers via this route
   if (!isPatientRole(user.role)) {
@@ -162,7 +162,7 @@ export async function loader({ request }: LoaderFunctionArgs) {
 }
 
 export async function action({ request, context }: ActionFunctionArgs) {
-  const { user } = await requireUser(request.headers);
+  const { user } = await requireUser(request);
   const env = context.cloudflare?.env;
 
   const formData = await request.formData();

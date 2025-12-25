@@ -39,7 +39,7 @@ export const handle = {
 };
 
 export async function loader({ request }: Route.LoaderArgs) {
-  const { user } = await requireUser(request.headers);
+  const { user } = await requireUser(request);
 
   // If user is a support team member, load support-team-specific data
   if (isCaregiverRole(user.role)) {

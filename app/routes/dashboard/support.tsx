@@ -50,7 +50,7 @@ export const meta: MetaFunction = ({ matches }) => [
 ];
 
 export async function loader({ request }: LoaderFunctionArgs) {
-  const { user } = await requireUser(request.headers);
+  const { user } = await requireUser(request);
 
   if (!isCaregiverRole(user.role) && user.role !== "admin") {
     const { language } = await resolveRequestLanguage(request);

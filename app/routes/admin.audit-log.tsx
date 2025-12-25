@@ -58,7 +58,7 @@ export const handle = {
 };
 
 export async function loader({ request }: LoaderFunctionArgs) {
-  const { user } = await requireUser(request.headers);
+  const { user } = await requireUser(request);
 
   // Only admins can access this route
   if (user.role !== "admin") {
@@ -102,7 +102,7 @@ export async function loader({ request }: LoaderFunctionArgs) {
 }
 
 export async function action({ request }: ActionFunctionArgs) {
-  const { user } = await requireUser(request.headers);
+  const { user } = await requireUser(request);
 
   if (user.role !== "admin") {
     return data({ error: "unauthorized" }, { status: 403 });

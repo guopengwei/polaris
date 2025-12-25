@@ -194,7 +194,7 @@ function resolveStatusBadge(status: string): StatusVariant {
 }
 
 export async function loader({ request }: LoaderFunctionArgs) {
-  const { user } = await requireUser(request.headers);
+  const { user } = await requireUser(request);
   if (!isPatientRole(user.role)) {
     throw redirect("/dashboard/caregiver");
   }
@@ -209,7 +209,7 @@ export async function loader({ request }: LoaderFunctionArgs) {
 }
 
 export async function action({ request, context }: ActionFunctionArgs) {
-  const { user } = await requireUser(request.headers);
+  const { user } = await requireUser(request);
   if (!isPatientRole(user.role)) {
     throw redirect("/dashboard/caregiver");
   }

@@ -5,6 +5,6 @@ import { requireUser } from "~/middlewares/auth-guard";
 import type { Route } from "./+types/notifications.templates";
 
 export async function loader({ request }: Route.LoaderArgs) {
-  await requireUser(request.headers);
+  await requireUser(request);
   return data(listEmailTemplates());
 }

@@ -14,7 +14,7 @@ import type { DocumentMutationResponse } from "~/types/documents";
 import type { Route } from "./+types/documents";
 
 export async function action({ request, context }: Route.ActionArgs) {
-  const { user } = await requireUser(request.headers);
+  const { user } = await requireUser(request);
   const languageResolution = await resolveRequestLanguage(request);
   const uiCopy = getMergedDictionary(languageResolution.language);
   const uploadMessages = uiCopy.dashboard.documents.upload.messages;

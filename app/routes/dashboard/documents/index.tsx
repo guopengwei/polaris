@@ -26,7 +26,7 @@ export const handle = {
 };
 
 export async function loader({ request, context: _context }: Route.LoaderArgs) {
-  const session = await requireUser(request.headers);
+  const session = await requireUser(request);
   if (!session.user || !isPatientRole(session.user.role)) {
     throw redirect("/dashboard/caregiver");
   }

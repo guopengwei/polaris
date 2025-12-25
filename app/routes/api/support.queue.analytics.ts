@@ -9,7 +9,7 @@ import {
 import { requireUser } from "~/middlewares/auth-guard";
 
 export async function action({ request }: ActionFunctionArgs) {
-  const { user } = await requireUser(request.headers);
+  const { user } = await requireUser(request);
   if (request.method !== "POST") {
     return data({ error: "method_not_allowed" }, { status: 405 });
   }

@@ -10,7 +10,7 @@ export async function requireSupportWorkspaceUser(
     throw new Response("Patient ID is required", { status: 400 });
   }
 
-  const { user } = await requireUser(request.headers);
+  const { user } = await requireUser(request);
 
   if (!isCaregiverRole(user.role) && user.role !== "admin") {
     throw new Response("Not Found", { status: 404 });

@@ -17,7 +17,7 @@ export async function loader({
   request,
   context: _context,
 }: Route.LoaderArgs) {
-  const { user: currentUser } = await requireUser(request.headers);
+  const { user: currentUser } = await requireUser(request);
   const { language } = await resolveRequestLanguage(request);
   const uiCopy = getMergedDictionary(language);
   const patientId = params.patientId;
@@ -97,7 +97,7 @@ export async function action({
   request,
   context: _context,
 }: Route.ActionArgs) {
-  const { user: currentUser } = await requireUser(request.headers);
+  const { user: currentUser } = await requireUser(request);
   const { language } = await resolveRequestLanguage(request);
   const uiCopy = getMergedDictionary(language);
   const patientId = params.patientId;

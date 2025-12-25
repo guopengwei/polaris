@@ -56,7 +56,7 @@ export const handle = {
 };
 
 export async function loader({ request }: LoaderFunctionArgs) {
-  const { user } = await requireUser(request.headers);
+  const { user } = await requireUser(request);
 
   // Only support team members can access this route
   if (!isCaregiverRole(user.role)) {

@@ -71,7 +71,7 @@ export const handle = {
 };
 
 export async function loader({ request }: Route.LoaderArgs) {
-  const { user } = await requireUser(request.headers);
+  const { user } = await requireUser(request);
   if (user?.role !== "admin") {
     throw data(null, { status: 403 });
   }

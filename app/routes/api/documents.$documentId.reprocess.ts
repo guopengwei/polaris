@@ -34,7 +34,7 @@ export async function action({
     );
   }
 
-  const { user } = await requireUser(request.headers);
+  const { user } = await requireUser(request);
   if (!isPatientRole(user.role)) {
     return data<DocumentMutationResponse>(
       { status: "error", message: messages.onlyPatientsCanReprocessDocuments },

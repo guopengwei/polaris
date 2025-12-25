@@ -11,7 +11,7 @@ const NOTIFICATION_STATUSES = [
 ] as const;
 
 export async function loader({ request, context: _context }: Route.LoaderArgs) {
-  const { user } = await requireUser(request.headers);
+  const { user } = await requireUser(request);
   const url = new URL(request.url);
   const status = url.searchParams.get("status");
   const validatedStatus = isValidStatus(status);

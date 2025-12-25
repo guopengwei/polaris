@@ -6,6 +6,22 @@ import { env as appEnv } from "~/lib/env.server";
 
 export const authContext = createContext<AuthServerSession>();
 
+function isReactRouterDataRequest(url: string | null) {
+  if (!url) return false;
+  try {
+    return new URL(url).pathname.endsWith(".data");
+  } catch {
+    return false;
+  }
+}
+
+function getAuthRequestInfo(input: Request | Headers) {
+  if (input instanceof Request) {
+    return { headers: input.headers, url: input.url };
+  }
+  return { headers: input, url: null };
+}
+
 // Get current session explicitly from request headers
 export async function getCurrentSession(
   headers: Headers,
@@ -27,22 +43,23 @@ export async function getCurrentUser(headers: Headers) {
 
 // Require authenticated user - throws error if not found
 export async function requireUser(
-  headers: Headers,
+  requestOrHeaders: Request | Headers,
 ): Promise<NonNullable<AuthServerSession>> {
+  const { headers, url } = getAuthRequestInfo(requestOrHeaders);
   const session = await getCurrentSession(headers);
   const accept = headers.get("accept") || "";
+  const shouldRedirect =
+    /\btext\/html\b/.test(accept) || isReactRouterDataRequest(url);
 
   if (!session) {
-    // Heuristic: if the client expects HTML, assume a navigation and
-    // redirect to the sign-in page; otherwise signal API-style 401.
-    if (/\btext\/html\b/.test(accept)) {
+    if (shouldRedirect) {
       throw redirect(href("/auth/sign-in"));
     }
     throw data({ error: "Unauthorized" }, { status: 401 });
   }
 
   if (!session.user || !isValidUserRole(session.user.role)) {
-    if (/\btext\/html\b/.test(accept)) {
+    if (shouldRedirect) {
       throw redirect(`${href("/auth/complete-profile")}?reason=role_required`);
     }
     throw data({ error: "Profile incomplete" }, { status: 403 });
@@ -75,7 +92,7 @@ function toEpochMillis(value: unknown) {
 export async function ensureFreshSession(
   request: Request,
 ): Promise<NonNullable<AuthServerSession>> {
-  const session = await requireUser(request.headers);
+  const session = await requireUser(request);
   const freshnessWindowMs = appEnv.SESSION_FRESH_AGE_SECONDS * 1000;
 
   if (freshnessWindowMs <= 0) {

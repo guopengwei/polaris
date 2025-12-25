@@ -33,7 +33,7 @@ type IntentResponse =
     };
 
 export async function action({ request, context }: ActionFunctionArgs) {
-  const { user } = await requireUser(request.headers);
+  const { user } = await requireUser(request);
   const { language } = await resolveRequestLanguage(request);
   const uiCopy = getMergedDictionary(language);
   const errorsT = uiCopy.admin.dashboard.apiErrors;

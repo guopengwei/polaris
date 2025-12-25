@@ -27,7 +27,7 @@ export const meta: Route.MetaFunction = ({ matches }) => {
 };
 
 export async function loader({ request }: Route.LoaderArgs) {
-  const { user } = await requireUser(request.headers);
+  const { user } = await requireUser(request);
 
   if (!isPatientRole(user.role)) {
     const { language } = await resolveRequestLanguage(request);
@@ -39,7 +39,7 @@ export async function loader({ request }: Route.LoaderArgs) {
 }
 
 export async function action({ request }: Route.ActionArgs) {
-  const { user } = await requireUser(request.headers);
+  const { user } = await requireUser(request);
   const { language: currentLanguage } = await resolveRequestLanguage(request);
   const toasts =
     getMergedDictionary(currentLanguage).dashboard.settings.pages.language

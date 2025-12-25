@@ -25,7 +25,7 @@ export async function action({
   request,
   context: _context,
 }: ActionFunctionArgs) {
-  const { user } = await requireUser(request.headers);
+  const { user } = await requireUser(request);
   const { language } = await resolveRequestLanguage(request);
   const uiCopy = getMergedDictionary(language);
   const { actions: actionsT, apiErrors: errorsT } = uiCopy.dashboard.caregivers;
@@ -118,7 +118,7 @@ export async function action({
 }
 
 export async function loader({ request }: LoaderFunctionArgs) {
-  const { user } = await requireUser(request.headers);
+  const { user } = await requireUser(request);
 
   if (isPatientRole(user.role)) {
     // Return list of caregivers for this patient

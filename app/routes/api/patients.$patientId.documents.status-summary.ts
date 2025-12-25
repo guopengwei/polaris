@@ -7,7 +7,7 @@ import { requireUser } from "~/middlewares/auth-guard";
 import type { Route } from "./+types/patients.$patientId.documents.status-summary";
 
 export async function loader({ params, request }: Route.LoaderArgs) {
-  const { user } = await requireUser(request.headers);
+  const { user } = await requireUser(request);
   const { language } = await resolveRequestLanguage(request);
   const uiCopy = getMergedDictionary(language);
   const patientId = params.patientId;

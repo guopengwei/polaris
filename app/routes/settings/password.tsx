@@ -26,7 +26,7 @@ type ChangePasswordActionData = {
 };
 
 export async function action({ request, context: _context }: Route.ActionArgs) {
-  await requireUser(request.headers);
+  await requireUser(request);
 
   const formData = await request.formData();
   const submission = parseWithZod(formData, { schema: changePasswordSchema });

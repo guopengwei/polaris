@@ -74,7 +74,7 @@ export async function loader({
   request,
   context: _context,
 }: LoaderFunctionArgs) {
-  const { user } = await requireUser(request.headers);
+  const { user } = await requireUser(request);
   const url = new URL(request.url);
   const relationshipId = url.searchParams.get("relationshipId");
   const threadId = url.searchParams.get("threadId");
@@ -146,7 +146,7 @@ export async function action({
   request,
   context: _context,
 }: ActionFunctionArgs) {
-  const { user } = await requireUser(request.headers);
+  const { user } = await requireUser(request);
   const { language } = await resolveRequestLanguage(request);
   const uiCopy = getMergedDictionary(language);
 

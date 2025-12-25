@@ -140,7 +140,7 @@ export const handle = {
 };
 
 export async function loader({ params, request }: Route.LoaderArgs) {
-  const { user } = await requireUser(request.headers);
+  const { user } = await requireUser(request);
   if (!isPatientRole(user.role)) {
     throw redirect("/dashboard/caregiver");
   }
@@ -189,7 +189,7 @@ type DocumentActionResponse = {
 type DocumentActionFetcher = FetcherWithComponents<DocumentActionResponse>;
 
 export async function action({ request, params, context }: Route.ActionArgs) {
-  const { user } = await requireUser(request.headers);
+  const { user } = await requireUser(request);
 
   if (!isPatientRole(user.role)) {
     throw redirect("/dashboard/caregiver");
