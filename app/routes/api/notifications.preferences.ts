@@ -11,7 +11,7 @@ import { requireUser } from "~/middlewares/auth-guard";
 import type { Route } from "./+types/notifications.preferences";
 
 export async function loader({ request }: Route.LoaderArgs) {
-  const { user } = await requireUser(request.headers);
+  const { user } = await requireUser(request);
   const preferences = await getNotificationPreferencesForUser(user.id);
   return data(preferences);
 }
@@ -20,7 +20,7 @@ export async function action({
   request,
   context: _context,
 }: ActionFunctionArgs) {
-  const { user } = await requireUser(request.headers);
+  const { user } = await requireUser(request);
   const { language } = await resolveRequestLanguage(request);
   const uiCopy = getMergedDictionary(language);
 

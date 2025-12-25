@@ -8,7 +8,7 @@ export const loader = async ({
   request,
   context,
 }: Route.LoaderArgs) => {
-  const { user } = await requireUser(request.headers);
+  const { user } = await requireUser(request);
   const key = params["*"];
   if (!key || key.includes("..") || key.startsWith("/") || key === "") {
     return new Response(null, { status: 400 });

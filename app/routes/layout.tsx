@@ -16,7 +16,7 @@ import { requireUser } from "~/middlewares/auth-guard";
 import type { Route } from "./+types/layout";
 
 export async function loader({ request }: Route.LoaderArgs) {
-  const session = await requireUser(request.headers);
+  const session = await requireUser(request);
   const { user } = session;
 
   if (!isValidUserRole(user.role)) {

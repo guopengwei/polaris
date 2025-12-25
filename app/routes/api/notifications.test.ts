@@ -38,7 +38,7 @@ export async function action({
     );
   }
 
-  const { user } = await requireUser(request.headers);
+  const { user } = await requireUser(request);
   try {
     await queueTestEmailForUser(user.id, {
       template: payload.template,

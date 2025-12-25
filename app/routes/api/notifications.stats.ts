@@ -5,7 +5,7 @@ import { requireUser } from "~/middlewares/auth-guard";
 import type { Route } from "./+types/notifications.stats";
 
 export async function loader({ request }: Route.LoaderArgs) {
-  const { user } = await requireUser(request.headers);
+  const { user } = await requireUser(request);
   const stats = await getNotificationStatsForUser(user.id);
   return data(stats);
 }

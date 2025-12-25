@@ -32,7 +32,7 @@ export const meta: Route.MetaFunction = ({ matches }) => {
 };
 
 export async function loader({ request }: Route.LoaderArgs) {
-  const { user } = await requireUser(request.headers);
+  const { user } = await requireUser(request);
   const preferences = await getNotificationPreferencesForUser(user.id);
   return data({ preferences });
 }

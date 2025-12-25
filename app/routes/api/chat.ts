@@ -34,7 +34,7 @@ type ChatRequestBody = {
 };
 
 export async function action({ request, context }: ActionFunctionArgs) {
-  const { user } = await requireUser(request.headers);
+  const { user } = await requireUser(request);
   const { language: uiLanguage } = await resolveRequestLanguage(request);
   const uiCopy = getMergedDictionary(uiLanguage);
   const errorsT = uiCopy.dashboard.assistant.apiErrors;

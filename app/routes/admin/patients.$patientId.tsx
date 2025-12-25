@@ -76,7 +76,7 @@ export const handle = {
 };
 
 export async function loader({ request, params }: Route.LoaderArgs) {
-  const { user } = await requireUser(request.headers);
+  const { user } = await requireUser(request);
   if (user.role !== "admin") {
     throw data({ error: "forbidden" }, { status: 403 });
   }
@@ -95,7 +95,7 @@ export async function loader({ request, params }: Route.LoaderArgs) {
 }
 
 export async function action({ request }: Route.ActionArgs) {
-  const { user } = await requireUser(request.headers);
+  const { user } = await requireUser(request);
   if (user.role !== "admin") {
     throw data({ error: "forbidden" }, { status: 403 });
   }

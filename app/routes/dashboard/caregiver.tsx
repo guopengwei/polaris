@@ -54,7 +54,7 @@ export const handle = {
 };
 
 export async function loader({ request }: Route.LoaderArgs) {
-  const { user } = await requireUser(request.headers);
+  const { user } = await requireUser(request);
 
   if (!isCaregiverRole(user.role)) {
     throw new Response(null, { status: 404 });

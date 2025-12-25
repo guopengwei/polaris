@@ -6,7 +6,7 @@ import { requireUser } from "~/middlewares/auth-guard";
 import type { Route } from "./+types/layout";
 
 export async function loader({ request }: Route.LoaderArgs) {
-  const user = await requireUser(request.headers);
+  const user = await requireUser(request);
   if (user.user.role !== "admin") throw redirect(href("/dashboard"));
   return data(user);
 }

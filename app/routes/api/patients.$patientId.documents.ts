@@ -21,7 +21,7 @@ export async function loader({
   request,
   context: _context,
 }: Route.LoaderArgs) {
-  const { user } = await requireUser(request.headers);
+  const { user } = await requireUser(request);
   const { language } = await resolveRequestLanguage(request);
   const uiCopy = getMergedDictionary(language);
   const patientId = params.patientId;

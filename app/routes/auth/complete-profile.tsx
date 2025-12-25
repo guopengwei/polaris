@@ -98,12 +98,15 @@ export async function action({ request }: ActionFunctionArgs) {
     return data(submission.reply(), { status: 400 });
   }
 
+  let updatedSessionHeaders: Headers | null = null;
   try {
-    await serverAuth.api.updateUser({
+    const updateResult = await serverAuth.api.updateUser({
       body: { role: submission.value.role },
       headers: request.headers,
       asResponse: false,
+      returnHeaders: true,
     });
+    updatedSessionHeaders = updateResult.headers;
   } catch (error) {
     console.error("Failed to update role", error);
     return data(
@@ -117,14 +120,10 @@ export async function action({ request }: ActionFunctionArgs) {
   const url = new URL(request.url);
   const next = url.searchParams.get("next");
   const safeRedirect = next?.startsWith("/") ? next : "/dashboard";
-  const refreshedSession = await serverAuth.api.getSession({
-    headers: request.headers,
-    returnHeaders: true,
-  });
 
   const response = redirect(safeRedirect);
-  if (refreshedSession && "headers" in refreshedSession) {
-    refreshedSession.headers.forEach((value, key) => {
+  if (updatedSessionHeaders) {
+    updatedSessionHeaders.forEach((value, key) => {
       if (key.toLowerCase() === "set-cookie") {
         response.headers.append(key, value);
       }

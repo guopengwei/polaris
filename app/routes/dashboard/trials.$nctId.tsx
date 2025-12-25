@@ -78,7 +78,7 @@ export const handle = {
 };
 
 export async function loader({ params, request }: Route.LoaderArgs) {
-  const { user } = await requireUser(request.headers);
+  const { user } = await requireUser(request);
   if (!isPatientRole(user.role)) {
     throw redirect("/dashboard/caregiver");
   }
@@ -101,7 +101,7 @@ export async function action({
   params,
   context,
 }: Route.ActionArgs & { context: { cloudflare: { env: Env } } }) {
-  const { user } = await requireUser(request.headers);
+  const { user } = await requireUser(request);
   if (!isPatientRole(user.role)) {
     throw redirect("/dashboard/caregiver");
   }

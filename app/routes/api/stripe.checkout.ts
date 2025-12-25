@@ -26,7 +26,7 @@ import { requireUser } from "~/middlewares/auth-guard";
  * Returns: { sessionId: string, url: string }
  */
 export async function action({ request }: ActionFunctionArgs) {
-  const { user } = await requireUser(request.headers);
+  const { user } = await requireUser(request);
   const { language } = await resolveRequestLanguage(request);
   const uiCopy = getMergedDictionary(language);
   const apiErrors = uiCopy.dashboard.billing.apiErrors;
@@ -89,7 +89,7 @@ export async function action({ request }: ActionFunctionArgs) {
  * Get current credit balance and pricing info
  */
 export async function loader({ request }: LoaderFunctionArgs) {
-  const { user } = await requireUser(request.headers);
+  const { user } = await requireUser(request);
 
   const balance = await getCreditBalance(user.id);
 

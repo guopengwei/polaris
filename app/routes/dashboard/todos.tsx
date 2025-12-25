@@ -52,7 +52,7 @@ export const meta: Route.MetaFunction = ({ matches }) => {
 };
 
 export async function loader({ request }: Route.LoaderArgs) {
-  const { user: currentUser } = await requireUser(request.headers);
+  const { user: currentUser } = await requireUser(request);
   const { language } = await resolveRequestLanguage(request);
   const uiCopy = getMergedDictionary(language);
   const patientFallbackName = uiCopy.common.labels.patient;
@@ -103,7 +103,7 @@ export async function loader({ request }: Route.LoaderArgs) {
 }
 
 export async function action({ request, context: _context }: Route.ActionArgs) {
-  const { user: currentUser } = await requireUser(request.headers);
+  const { user: currentUser } = await requireUser(request);
   const { language } = await resolveRequestLanguage(request);
   const uiCopy = getMergedDictionary(language);
   const errorsT = uiCopy.todos.errors;

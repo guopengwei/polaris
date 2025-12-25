@@ -11,7 +11,7 @@ export async function loader({
   request,
   context: _context,
 }: LoaderFunctionArgs) {
-  const { user } = await requireUser(request.headers);
+  const { user } = await requireUser(request);
   const { language } = await resolveRequestLanguage(request);
   const uiCopy = getMergedDictionary(language);
   const messages = uiCopy.dashboard.documents.detail.actionMessages;

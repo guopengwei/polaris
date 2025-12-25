@@ -6,7 +6,7 @@ import { requireUser } from "~/middlewares/auth-guard";
 import type { Route } from "./+types/documents.$documentId.download";
 
 export async function loader({ params, request, context }: Route.LoaderArgs) {
-  const { user } = await requireUser(request.headers);
+  const { user } = await requireUser(request);
   const { language } = await resolveRequestLanguage(request);
   const uiCopy = getMergedDictionary(language);
   const messages = uiCopy.dashboard.documents.detail.actionMessages;

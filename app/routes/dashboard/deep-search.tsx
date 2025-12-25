@@ -147,7 +147,7 @@ export const handle = {
 };
 
 export async function loader({ request }: LoaderFunctionArgs) {
-  const { user } = await requireUser(request.headers);
+  const { user } = await requireUser(request);
   if (!isPatientRole(user.role)) {
     throw redirect("/dashboard/caregiver");
   }
@@ -246,7 +246,7 @@ export async function action({
   request,
   context,
 }: ActionFunctionArgs & { context: RouteContext }) {
-  const { user } = await requireUser(request.headers);
+  const { user } = await requireUser(request);
   if (!isPatientRole(user.role)) {
     throw redirect("/dashboard/caregiver");
   }

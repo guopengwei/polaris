@@ -57,7 +57,7 @@ export const handle = {
 };
 
 export async function loader({ request }: LoaderFunctionArgs) {
-  const { user } = await requireUser(request.headers);
+  const { user } = await requireUser(request);
 
   const [balance, transactions] = await Promise.all([
     getCreditBalance(user.id),

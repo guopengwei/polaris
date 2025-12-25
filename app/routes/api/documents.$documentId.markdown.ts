@@ -22,7 +22,7 @@ export async function action({ request, params }: ActionFunctionArgs) {
     );
   }
 
-  const { user } = await requireUser(request.headers);
+  const { user } = await requireUser(request);
   if (!isPatientRole(user.role)) {
     return data<DocumentMutationResponse>(
       { status: "error", message: messages.onlyPatientsCanEditDocuments },
