@@ -238,8 +238,8 @@ export function TreatmentOptionCard({
 }: {
   treatment: AlternativeTreatment;
 }) {
-  const t =
-    useTranslations().dashboard.secondOpinionPage.report.treatmentOptions;
+  const { dashboard, common } = useTranslations();
+  const t = dashboard.secondOpinionPage.report.treatmentOptions;
   return (
     <div className="space-y-3 rounded-lg border bg-card p-4">
       <div className="flex items-center justify-between">
@@ -255,7 +255,7 @@ export function TreatmentOptionCard({
           <span className="break-words">{treatment.evidenceLevel}</span>
           {treatment.nccnCategory && (
             <Badge variant="outline" className="ml-2">
-              NCCN {treatment.nccnCategory}
+              {common.sources.nccn} {treatment.nccnCategory}
             </Badge>
           )}
         </div>

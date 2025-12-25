@@ -4,33 +4,17 @@ import { db } from "~/lib/database/db.server";
 import { todo, user as users } from "~/lib/database/schema";
 import { logTaskActivity } from "~/lib/services/task-activity.server";
 import type {
-  SupportTaskBoard,
   SupportTaskColumnValue,
   SupportTaskItem,
 } from "~/lib/types/support";
-import { SUPPORT_TASK_COLUMNS } from "~/lib/types/support";
-
-const COLUMN_CONFIG: Record<
+export type SupportTaskItemsByColumn = Record<
   SupportTaskColumnValue,
-  { title: string; description: string }
-> = {
-  todo: {
-    title: "To Do",
-    description: "New or unassigned support work.",
-  },
-  in_progress: {
-    title: "In Progress",
-    description: "Care team members are actively working on these tasks.",
-  },
-  done: {
-    title: "Done",
-    description: "Recently completed efforts and follow-ups.",
-  },
-};
+  SupportTaskItem[]
+>;
 
 export async function getSupportPatientTasks(
   patientId: string,
-): Promise<SupportTaskBoard> {
+): Promise<SupportTaskItemsByColumn> {
   const rows = await db
     .select({
       id: todo.id,
@@ -53,11 +37,14 @@ export async function getSupportPatientTasks(
       asc(todo.createdAt),
     );
 
-  const grouped = new Map<SupportTaskColumnValue, SupportTaskItem[]>();
+  const grouped: SupportTaskItemsByColumn = {
+    todo: [],
+    in_progress: [],
+    done: [],
+  };
   for (const row of rows) {
     const column = normalizeColumn(row.column);
-    const bucket = grouped.get(column) ?? [];
-    bucket.push({
+    grouped[column].push({
       id: row.id,
       title: row.title,
       description: row.description ?? null,
@@ -67,19 +54,13 @@ export async function getSupportPatientTasks(
       assignee: row.assigneeId
         ? {
             id: row.assigneeId,
-            name: row.assigneeName ?? "Caregiver",
+            name: row.assigneeName ?? null,
           }
         : null,
     });
-    grouped.set(column, bucket);
   }
 
-  return SUPPORT_TASK_COLUMNS.map((column) => ({
-    id: column,
-    title: COLUMN_CONFIG[column].title,
-    description: COLUMN_CONFIG[column].description,
-    tasks: grouped.get(column) ?? [],
-  }));
+  return grouped;
 }
 
 export async function createSupportTask({

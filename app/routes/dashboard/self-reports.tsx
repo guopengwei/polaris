@@ -61,6 +61,8 @@ import {
 } from "~/components/ui/select";
 import { Skeleton } from "~/components/ui/skeleton";
 import { isPatientRole } from "~/lib/constants/roles";
+import { getMergedDictionary } from "~/lib/i18n/dictionaries";
+import { resolveRequestLanguage } from "~/lib/i18n/server";
 import {
   capitalize,
   composeSelfReportSummary,
@@ -72,10 +74,10 @@ import {
   type PatientSelfReport,
 } from "~/lib/services/patient-dashboard.server";
 import {
+  createSelfReportEntrySchema,
   SELF_REPORT_SEVERITY_OPTIONS,
   type SelfReportEntryInput,
   type SelfReportEntrySubmission,
-  selfReportEntrySchema,
 } from "~/lib/validations/patient-insights";
 import { requireUser } from "~/middlewares/auth-guard";
 import type { Route } from "./+types/self-reports";
@@ -135,8 +137,13 @@ export async function action({ request, context: _context }: Route.ActionArgs) {
   if (!isPatientRole(user.role)) {
     throw redirect("/dashboard/caregiver");
   }
+
+  const { language } = await resolveRequestLanguage(request);
+  const dictionary = getMergedDictionary(language);
   const formData = await request.formData();
-  const submission = parseWithZod(formData, { schema: selfReportEntrySchema });
+  const submission = parseWithZod(formData, {
+    schema: createSelfReportEntrySchema(dictionary),
+  });
 
   if (submission.status !== "success") {
     return data<SelfReportActionResponse>(
@@ -378,6 +385,11 @@ function SelfReportEntryDialog() {
   const fetcher = useFetcher<SelfReportActionResponse>({
     key: "self-report-entry",
   });
+  const dictionary = useTranslations();
+  const selfReportEntrySchema = useMemo(
+    () => createSelfReportEntrySchema(dictionary),
+    [dictionary],
+  );
   const t = useSelfReportTranslations();
   const revalidator = useRevalidator();
   const [open, setOpen] = useState(false);

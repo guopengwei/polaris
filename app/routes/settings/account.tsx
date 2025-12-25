@@ -13,7 +13,7 @@ import { getMergedDictionary } from "~/lib/i18n/dictionaries";
 import { getMetaDictionary } from "~/lib/i18n/meta";
 import { resolveRequestLanguage } from "~/lib/i18n/server";
 import { getAvatarUrl } from "~/lib/utils";
-import { accountSchema } from "~/lib/validations/settings";
+import { createAccountSchema } from "~/lib/validations/settings";
 import { requireUser } from "~/middlewares/auth-guard";
 import type { Route } from "./+types/account";
 
@@ -26,8 +26,9 @@ export const meta: Route.MetaFunction = ({ matches }) => {
 export async function action({ request, context }: Route.ActionArgs) {
   const { user } = await requireUser(request);
   const { language } = await resolveRequestLanguage(request);
-  const errors =
-    getMergedDictionary(language).dashboard.settings.pages.account.errors;
+  const dictionary = getMergedDictionary(language);
+  const errors = dictionary.dashboard.settings.pages.account.errors;
+  const accountSchema = createAccountSchema(dictionary);
 
   try {
     const formData = await request.clone().formData();

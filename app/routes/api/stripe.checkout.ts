@@ -72,6 +72,7 @@ export async function action({ request }: ActionFunctionArgs) {
       email: user.email,
       name: user.name,
       credits,
+      language,
       successUrl: `${baseUrl}/dashboard/billing?success=true&session_id={CHECKOUT_SESSION_ID}`,
       cancelUrl: `${baseUrl}/dashboard/billing?canceled=true`,
     });
@@ -79,9 +80,7 @@ export async function action({ request }: ActionFunctionArgs) {
     return data({ sessionId, url: checkoutUrl });
   } catch (error) {
     console.error("Failed to create checkout session:", error);
-    const message =
-      error instanceof Error ? error.message : apiErrors.checkoutFailed;
-    return data({ error: message }, { status: 500 });
+    return data({ error: apiErrors.checkoutFailed }, { status: 500 });
   }
 }
 

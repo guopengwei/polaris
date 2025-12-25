@@ -2,6 +2,7 @@ import { format } from "date-fns";
 import { and, asc, eq, inArray, isNull, sql } from "drizzle-orm";
 import {
   buildRoleAwareWelcomeMessage,
+  getMultilingualPrompts,
   getRoleAwarePromptSuggestions,
 } from "~/lib/assistant/prompts";
 import { estimateTokenCount } from "~/lib/assistant/token-estimator";
@@ -49,6 +50,14 @@ export type AssistantPromptSuggestion = {
 export type AssistantWorkspaceContext = {
   summary: string | null;
 };
+
+function fillTemplate(template: string, values: Record<string, string>) {
+  let output = template;
+  for (const [key, value] of Object.entries(values)) {
+    output = output.replaceAll(`{${key}}`, value);
+  }
+  return output;
+}
 
 export async function listAssistantThreads(
   patientId: string,
@@ -342,6 +351,8 @@ export function generatePromptSuggestions(
   userRole?: UserRole,
   language: LanguageCode = "en",
 ): AssistantPromptSuggestion[] {
+  const dynamicSuggestions =
+    getMultilingualPrompts(language).dynamicSuggestions;
   const baseSuggestions = getRoleAwarePromptSuggestions(
     userRole ?? "patient",
     language,
@@ -353,8 +364,16 @@ export function generatePromptSuggestions(
     suggestions.unshift({
       id: `biomarker-${slugifyId(flaggedPrimary.biomarker)}`,
       category: "treatment",
-      title: `${flaggedPrimary.biomarker} is flagged`,
-      prompt: `Explain why my ${flaggedPrimary.biomarker} reading appears flagged and how I should follow up.`,
+      title: dynamicSuggestions
+        ? fillTemplate(dynamicSuggestions.biomarkerFlaggedTitleTemplate, {
+            biomarker: flaggedPrimary.biomarker,
+          })
+        : `${flaggedPrimary.biomarker} is flagged`,
+      prompt: dynamicSuggestions
+        ? fillTemplate(dynamicSuggestions.biomarkerFlaggedPromptTemplate, {
+            biomarker: flaggedPrimary.biomarker,
+          })
+        : `Explain why my ${flaggedPrimary.biomarker} reading appears flagged and how I should follow up.`,
     });
   }
 
@@ -363,8 +382,13 @@ export function generatePromptSuggestions(
     suggestions.push({
       id: `timeline-${slugifyId(upcomingEvent.title)}`,
       category: "care",
-      title: "Upcoming milestone",
-      prompt: `Help me get ready for the upcoming ${upcomingEvent.title} on ${formatDisplayDate(upcomingEvent.eventDate)}.`,
+      title: dynamicSuggestions?.upcomingMilestoneTitle ?? "Upcoming milestone",
+      prompt: dynamicSuggestions
+        ? fillTemplate(dynamicSuggestions.upcomingMilestonePromptTemplate, {
+            eventTitle: upcomingEvent.title,
+            date: formatDisplayDate(upcomingEvent.eventDate),
+          })
+        : `Help me get ready for the upcoming ${upcomingEvent.title} on ${formatDisplayDate(upcomingEvent.eventDate)}.`,
     });
   }
 

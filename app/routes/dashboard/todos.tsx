@@ -39,7 +39,7 @@ import { getMetaDictionary } from "~/lib/i18n/meta";
 import { resolveRequestLanguage } from "~/lib/i18n/server";
 import { getPatientLanguage } from "~/lib/services/patient-language.server";
 import { formatDate, parseTodoDueDate } from "~/lib/utils";
-import { todoSchema } from "~/lib/validations/todo";
+import { createTodoSchema } from "~/lib/validations/todo";
 import { requireUser } from "~/middlewares/auth-guard";
 import type { Route } from "./+types/todos";
 
@@ -115,7 +115,9 @@ export async function action({ request, context: _context }: Route.ActionArgs) {
   });
 
   const formData = await request.formData();
-  const submission = parseWithZod(formData, { schema: todoSchema });
+  const submission = parseWithZod(formData, {
+    schema: createTodoSchema(uiCopy),
+  });
 
   if (submission.status !== "success") {
     return data(submission.reply(), { status: 400 });

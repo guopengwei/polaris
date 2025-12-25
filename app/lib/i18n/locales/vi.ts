@@ -9,6 +9,10 @@ export const vi: TranslationDictionaryOverride = {
       patient: "Bệnh nhân",
       you: "Bạn",
     },
+    sources: {
+      clinicalTrialsGov: "ClinicalTrials.gov",
+      nccn: "NCCN",
+    },
     roles: {
       patient: "Bệnh nhân hoặc Người thân",
       caregiver_support: "Nhóm hỗ trợ",
@@ -673,6 +677,60 @@ export const vi: TranslationDictionaryOverride = {
       minLength: "Tên phải có ít nhất 2 ký tự.",
       maxLength: "Tên phải ít hơn 120 ký tự.",
     },
+    email: {
+      required: "Email là bắt buộc.",
+      tooLong: "Email phải dưới 190 ký tự.",
+      invalid: "Địa chỉ email không hợp lệ.",
+    },
+    token: {
+      required: "Token là bắt buộc.",
+    },
+    agreement: {
+      required: "Bạn phải đồng ý với điều khoản và điều kiện.",
+    },
+    auth: {
+      invalidProvider: "Nhà cung cấp đăng nhập không hợp lệ.",
+      passwordConfirmationMismatch:
+        "Mật khẩu mới và xác nhận mật khẩu không khớp.",
+    },
+    todos: {
+      titleRequired: "Tiêu đề công việc là bắt buộc.",
+      titleMinLength: "Tiêu đề công việc phải có ít nhất 10 ký tự.",
+      titleMaxLength: "Tiêu đề công việc phải ít hơn 255 ký tự.",
+      patientIdRequired: "Cần có ID bệnh nhân hợp lệ.",
+      dueDateFuture: "Ngày đến hạn phải ở trong tương lai.",
+    },
+    patientInsights: {
+      numberInvalid: "Vui lòng nhập số hợp lệ.",
+      valueRequired: "Giá trị là bắt buộc.",
+      observationDateRequired: "Ngày quan sát là bắt buộc.",
+      dateInvalid: "Vui lòng nhập ngày hợp lệ.",
+      biomarkerNameRequired: "Vui lòng nhập tên dấu ấn sinh học.",
+      biomarkerNameTooLong: "Tên dấu ấn sinh học quá dài.",
+      unitTooLong: "Đơn vị phải có tối đa 24 ký tự.",
+      minCannotExceedMax: "Giá trị tối thiểu không thể vượt quá tối đa.",
+      categoryRequired: "Vui lòng chọn danh mục.",
+      categoryTooLong: "Danh mục quá dài.",
+      symptomTooLong: "Vui lòng giữ tên triệu chứng ngắn gọn.",
+      severityInvalid: "Vui lòng chọn mức độ.",
+      noteTooLong: "Vui lòng giữ ghi chú dưới 2000 ký tự.",
+      noteOrSymptomRequired: "Hãy thêm ghi chú hoặc triệu chứng để ghi nhận.",
+    },
+    adminPatients: {
+      patientNameRequired: "Tên bệnh nhân là bắt buộc.",
+      patientRequired: "Bệnh nhân là bắt buộc.",
+      patientIdRequired: "ID bệnh nhân là bắt buộc.",
+      supportConnectionRequired: "Kết nối hỗ trợ là bắt buộc.",
+      relationshipIdRequired: "ID quan hệ là bắt buộc.",
+      keepUnder190: "Vui lòng giữ dưới 190 ký tự.",
+      languageTooLong: "Ngôn ngữ phải ít hơn 80 ký tự.",
+      dateFormatYyyyMmDd: "Hãy dùng định dạng YYYY-MM-DD.",
+      permissionLevelRequired: "Vui lòng chọn mức quyền.",
+      relationshipTooLong: "Quan hệ phải ít hơn 120 ký tự.",
+    },
+    file: {
+      required: "Tệp là bắt buộc.",
+    },
   },
   todos: {
     title: "Việc cần làm",
@@ -1108,6 +1166,21 @@ export const vi: TranslationDictionaryOverride = {
         pending_invite: "Lời mời đang chờ",
         guideline_alert: "Cảnh báo diễn giải hướng dẫn",
         compliance_audit: "Kiểm tra tuân thủ",
+      },
+      attentionReasonDescriptions: {
+        unread_message:
+          "Một bệnh nhân hoặc người hỗ trợ đã gửi tin nhắn mới chưa được xác nhận.",
+        overdue_todo: "Một nhiệm vụ hỗ trợ cho bệnh nhân này đã quá hạn.",
+        due_soon_todo: "Một nhiệm vụ sắp đến hạn trong vòng 48 giờ.",
+        new_document:
+          "Một tài liệu vừa được tải lên cần được xem xét hoặc phê duyệt trích xuất.",
+        manual_review:
+          "Quản trị viên hoặc quy trình tự động đã gắn cờ bệnh nhân này để xem xét thủ công.",
+        pending_invite: "Lời mời chưa được chấp nhận và sắp hết hạn.",
+        guideline_alert:
+          "Các phát hiện từ hướng dẫn hoặc ý kiến thứ hai cần được chú ý.",
+        compliance_audit:
+          "Bộ phận tuân thủ hoặc bảo mật đã gắn cờ hoạt động bất thường cần điều tra.",
       },
     },
     layout: {
@@ -1633,6 +1706,194 @@ export const vi: TranslationDictionaryOverride = {
         description: "Chúng tôi sẽ đánh giá sâu {limit} thử nghiệm đầu tiên.",
       },
     },
+    patientExperience: {
+      landingContent: {
+        hero: {
+          title:
+            "Một người bạn đồng hành nhẹ nhàng hơn cho mỗi hành trình ung thư.",
+          subtitle:
+            "Polaris tập hợp hồ sơ của bạn, làm nổi bật điều cần chú ý và giúp đội ngũ hỗ trợ của bạn đồng bộ để quyết định trở nên vững vàng—không vội vã.",
+          primaryCta: { label: "Đăng nhập" },
+          secondaryCta: { label: "Khám phá hành trình" },
+          reassurance:
+            "Dữ liệu thuộc về bệnh nhân • Phù hợp HIPAA • Xây dựng cùng hướng dẫn của bác sĩ ung bướu",
+        },
+        promises: [
+          {
+            title: "Hiểu mọi tài liệu",
+            body: "Insight ngôn ngữ dễ hiểu và bối cảnh lâm sàng biến ghi chú xuất viện, báo cáo bệnh lý và phiếu xét nghiệm thành những bước tiếp theo bạn có thể thực hiện.",
+          },
+          {
+            title: "Đi trước cùng nhau",
+            body: "Xem nhanh lịch hẹn, công việc và thay đổi biomarker—sau đó chia sẻ bản tóm tắt với những người đang hỗ trợ bạn.",
+          },
+          {
+            title: "Hỏi với sự tự tin",
+            body: "Trợ lý Polaris giải thích kết quả, soạn điểm cần trao đổi và ghi nhớ những gì nhóm của bạn đã thảo luận để bạn không phải bắt đầu lại từ đầu.",
+          },
+        ],
+        journey: {
+          heading: "Polaris đồng hành cùng bạn như thế nào",
+          lead: "Từ lần tải lên đầu tiên đến mọi lần tái khám, chúng tôi giảm nhiễu để bạn có thể thở nhẹ hơn.",
+          steps: [
+            {
+              stage: "01",
+              title: "Thu thập & sắp xếp",
+              description:
+                "Tải lên PDF, bản scan hoặc ảnh từ email. Polaris giữ bản gốc an toàn và tự động xây dựng hồ sơ có cấu trúc.",
+              helper:
+                "Mang tất cả những gì bạn đã có—không cần nhập dữ liệu thủ công.",
+            },
+            {
+              stage: "02",
+              title: "Nhìn thấy điều quan trọng",
+              description:
+                "Chỉ số xét nghiệm chính, cột mốc điều trị và tóm tắt AI nằm cạnh nhau để bạn luôn nắm được cập nhật mới nhất.",
+              helper:
+                "Dòng thời gian, xu hướng biomarker và tài liệu được đồng bộ cho bạn và đội ngũ chăm sóc.",
+            },
+            {
+              stage: "03",
+              title: "Chuẩn bị cho buổi khám",
+              description:
+                "Tạo bản tóm tắt buổi khám với câu hỏi cần hỏi, thay đổi cần nhắc và hướng dẫn phù hợp NCCN để xem lại.",
+              helper:
+                "Tải xuống hoặc chia sẻ bản tóm tắt an toàn với bất kỳ ai tham gia buổi hẹn.",
+            },
+            {
+              stage: "04",
+              title: "Chia sẻ & quyết định cùng nhau",
+              description:
+                "Mời thành viên đội hỗ trợ vào workspace kiểm soát hoặc đóng góp dữ liệu ẩn danh cho nghiên cứu theo điều kiện của bạn.",
+              helper:
+                "Bạn quyết định ai thấy gì—đồng ý chi tiết, có thể thu hồi và được ghi lại.",
+            },
+          ],
+        },
+        careNetwork: {
+          heading: "Hỗ trợ cho cả đội của bạn",
+          lead: "Ung thư không chỉ xảy ra với một người. Polaris giúp mọi người đồng bộ mà không tạo thêm việc cho bạn.",
+          points: [
+            {
+              title: "Bản tóm tắt chia sẻ",
+              body: "Gửi tóm tắt phù hợp cho gia đình hoặc bạn bè để họ đến với thông tin đầy đủ và sẵn sàng giúp đỡ.",
+            },
+            {
+              title: "Ghi chú riêng tư",
+              body: "Ghi lại cảm giác, thêm câu hỏi hoặc lưu lời dặn của bác sĩ—đội hỗ trợ chỉ thấy những gì bạn chia sẻ.",
+            },
+            {
+              title: "Rõ ràng khi khẩn cấp",
+              body: "In hoặc xuất bản tổng quan điều trị một trang cho lần khám khẩn hoặc bác sĩ chuyên khoa mới.",
+            },
+          ],
+          note: "Chuyển giữa chế độ bệnh nhân và đội hỗ trợ bất cứ lúc nào. Polaris điều chỉnh ngôn ngữ, gợi ý và cảnh báo theo vai trò bạn đang dùng.",
+        },
+        metrics: [
+          { label: "Số phút tiết kiệm trước buổi hẹn", value: "36" },
+          {
+            label: "Tài liệu được chuyển sang ngôn ngữ dễ hiểu",
+            value: "1,200+",
+          },
+          {
+            label: "Thành viên đội hỗ trợ được mời vào workspace Polaris",
+            value: "900+",
+          },
+        ],
+        trust: {
+          heading: "Được xây dựng để xứng đáng với niềm tin của bạn",
+          lead: "Chúng tôi kết hợp AI hiện đại với các biện pháp bảo vệ lâm sàng để bạn luôn biết insight đến từ đâu.",
+          badges: [
+            {
+              label: "Dữ liệu vẫn là của bạn",
+              body: "Lưu trữ do bệnh nhân sở hữu với kiểm soát đồng ý rõ ràng, mã hóa khi lưu trữ và khi truyền tải.",
+            },
+            {
+              label: "AI có thể giải thích",
+              body: "Mỗi khuyến nghị đều trích dẫn tài liệu nguồn, hướng dẫn NCCN hoặc tiêu chí thử nghiệm liên quan.",
+            },
+            {
+              label: "Đồng bộ với chuyên gia",
+              body: "Phát triển cùng chuyên gia ung bướu và phù hợp tiêu chuẩn NCCN để cuộc trao đổi luôn dựa trên bằng chứng.",
+            },
+          ],
+        },
+        dataTransparency: {
+          heading: "Dữ liệu của bạn, dưới sự kiểm soát của bạn",
+          description:
+            "Chúng tôi thiết kế Polaris để bạn thấy rõ cách thông tin của mình được dùng và có thể đổi ý bất cứ lúc nào.",
+          points: [
+            {
+              title: "Bảng điều khiển đồng ý",
+              body: "Xem mọi yêu cầu nghiên cứu, thu hồi quyền truy cập ngay lập tức và theo dõi trạng thái thanh toán theo thời gian thực.",
+            },
+            {
+              title: "Lịch sử sẵn sàng kiểm toán",
+              body: "Mọi lượt tải tài liệu, chạy AI và chia sẻ với đội hỗ trợ đều được ghi lại để bạn có thể xem lại hoặc xuất ra sau.",
+            },
+            {
+              title: "Chi phí AI minh bạch",
+              body: "Chúng tôi hiển thị mức dùng token và chi tiết xử lý để bạn hiểu tự động hóa giúp gì và tốn bao nhiêu.",
+            },
+          ],
+        },
+        testimonial: {
+          quote:
+            "Polaris đã biến một thư mục đầy tệp thành một câu chuyện rõ ràng về quá trình điều trị của tôi. Tôi và em gái cuối cùng cũng cảm thấy sẵn sàng mỗi lần bước vào buổi khám.",
+          attribution:
+            "Maya & Lina, cùng đồng hành với ung thư vú giai đoạn II",
+        },
+        outro: {
+          heading: "Sẵn sàng cảm thấy bình tĩnh hơn về những gì sắp tới?",
+          body: "Tạo workspace an toàn, mời những người hỗ trợ bạn và để Polaris lo phần sắp xếp.",
+          primaryCta: { label: "Tạo tài khoản" },
+          secondaryCta: { label: "Đăng nhập" },
+          note: "Không cần thanh toán. Mang những hồ sơ bạn đã có—chúng tôi sẽ bắt đầu từ đó.",
+        },
+      },
+      dashboardContent: {
+        todaysBriefTitle: "Tổng quan Polaris hôm nay",
+        todaysBriefLead:
+          "Đây là cập nhật mới nhất về giấy tờ, lịch hẹn và tín hiệu sức khỏe của bạn. Lấy những gì bạn cần và quay lại bất cứ lúc nào.",
+        assistantTagline:
+          "Trợ lý Polaris có thể tóm tắt tài liệu, giải thích thay đổi xét nghiệm và soạn điểm cần trao đổi cho buổi khám tiếp theo.",
+        metricLabels: {
+          pendingDocuments: "Mục đang chờ xem xét",
+          upcomingEvents: "Lịch hẹn đã lên",
+          assistantStatus: "Trạng thái phân tích hướng dẫn",
+          totalDocuments: "Tài liệu đã sắp xếp",
+          careTeam: "Người trong vòng hỗ trợ của bạn",
+          biomarkers: "Tín hiệu sức khỏe được theo dõi",
+          assistantResponses: "Câu trả lời AI tuần này",
+        },
+        aiSummaryCallToActions: [
+          "Xem lại tài liệu gần đây",
+          "Kiểm tra tín hiệu sức khỏe",
+          "Ghi lại cảm giác của bạn",
+        ],
+        encouragement:
+          "Tiến bộ không phải lúc nào cũng thẳng. Polaris giúp mọi thứ ngăn nắp để bạn có thể tập trung nghỉ ngơi khi cần.",
+      },
+      reminderContent: {
+        title: "Nhẹ nhàng bám sát nhịp",
+        description:
+          "Chọn nhịp và kênh phù hợp—tóm tắt email, nhắc SMS, hoặc check-in trong ứng dụng.",
+        cadenceLabels: {
+          daily: "Check-in hằng ngày",
+          weekly: "Tóm tắt hằng tuần",
+          monthly: "Tổng quan hằng tháng",
+        },
+        channelDescriptions: {
+          email:
+            "Nhắc qua email gom tài liệu mới, lịch hẹn sắp tới và điểm nổi bật xét nghiệm.",
+          sms: "Nhắc SMS đến nhẹ nhàng khi bạn rời máy tính.",
+          push: "Thông báo push hiển thị khi bạn đăng nhập trên web.",
+        },
+        previewHeading: "Mẫu nhắc",
+        previewBody:
+          "Chào buổi sáng! Có một kết quả xét nghiệm mới sẵn sàng để xem. Ngày mai 14:30: tái khám ung bướu tại North Clinic. Chạm để mở tài liệu của bạn trong Polaris.",
+      },
+    },
   },
   dashboard: {
     molecularTumorBoard: {
@@ -1937,6 +2198,12 @@ export const vi: TranslationDictionaryOverride = {
       breadcrumb: "Thanh toán",
       pageTitle: "Thanh toán & Tín dụng",
       pageDescription: "Quản lý tín dụng và xem lịch sử giao dịch",
+      stripeProduct: {
+        name: "Tín dụng phân tích",
+        descriptionTemplate:
+          "Tín dụng cho dịch vụ phân tích bằng AI. " +
+          "{creditsPerAnalysis} tín dụng = 1 lần phân tích.",
+      },
       balance: {
         title: "Số dư tín dụng",
         subtitle: "Dùng tín dụng để chạy các phân tích AI",
@@ -2983,6 +3250,7 @@ export const vi: TranslationDictionaryOverride = {
         nctPrefix: "NCT",
         score: "Điểm {score}",
         recruiting: "Đang tuyển",
+        analysis: "Phân tích",
         assessNow: "Đánh giá ngay",
         assessing: "Đang đánh giá...",
         matchedCriteria: "Tiêu chí phù hợp",
@@ -4750,6 +5018,12 @@ export const vi: TranslationDictionaryOverride = {
           review: "Xem lại",
           done: "Hoàn tất",
           notSet: "Chưa đặt",
+        },
+        laneDescriptions: {
+          todo: "Công việc hỗ trợ mới hoặc chưa được phân công.",
+          inProgress:
+            "Các thành viên đội chăm sóc đang tích cực xử lý các công việc này.",
+          done: "Các công việc và theo dõi vừa được hoàn thành.",
         },
         summary: {
           lane: "Làn",

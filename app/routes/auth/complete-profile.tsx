@@ -17,7 +17,7 @@ import { serverAuth } from "~/lib/auth/auth.server";
 import {
   isSignUpRole,
   isValidUserRole,
-  SIGN_UP_ROLE_OPTIONS,
+  SIGN_UP_ROLE_VALUES,
   type SignUpRole,
   signUpRoleSchema,
 } from "~/lib/constants/roles";
@@ -178,17 +178,17 @@ export default function CompleteProfileRoute({
             {completeProfile.roleHelper}
           </p>
           <div className="grid gap-2 md:grid-cols-2">
-            {SIGN_UP_ROLE_OPTIONS.map((option) => {
+            {SIGN_UP_ROLE_VALUES.map((role) => {
               const inputProps = getInputProps(fields.role, {
                 type: "radio",
-                value: option.value,
+                value: role,
               });
-              const id = `${inputProps.id}-${option.value}`;
-              const copy = signUp.roles[option.value];
+              const id = `${inputProps.id}-${role}`;
+              const copy = signUp.roles[role];
 
               return (
                 <label
-                  key={option.value}
+                  key={role}
                   htmlFor={id}
                   className="group relative flex cursor-pointer items-start gap-3 rounded-md border border-border/70 bg-card px-4 py-3 text-left transition-colors focus-within:border-primary/80 focus-within:ring-2 focus-within:ring-primary/20 hover:border-primary/70 hover:bg-primary/5"
                 >

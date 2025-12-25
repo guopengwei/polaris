@@ -20,8 +20,8 @@ export function TreatmentOptionsTab({
 }: {
   report: SecondOpinionPayload;
 }) {
-  const t =
-    useTranslations().dashboard.secondOpinionPage.report.treatmentOptions;
+  const { dashboard, common } = useTranslations();
+  const t = dashboard.secondOpinionPage.report.treatmentOptions;
   return (
     <div className="w-full min-w-0 space-y-6 py-4">
       {/* Current Approach Assessment */}
@@ -98,7 +98,7 @@ export function TreatmentOptionsTab({
                 rel="noopener noreferrer"
                 className="font-medium text-primary underline"
               >
-                ClinicalTrials.gov
+                {common.sources.clinicalTrialsGov}
               </a>{" "}
               {t.clinicalTrials.calloutAfterLink}
             </p>

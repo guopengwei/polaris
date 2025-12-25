@@ -9,6 +9,10 @@ export const ms: TranslationDictionaryOverride = {
       patient: "Pesakit",
       you: "Anda",
     },
+    sources: {
+      clinicalTrialsGov: "ClinicalTrials.gov",
+      nccn: "NCCN",
+    },
     roles: {
       patient: "Pesakit atau Ahli Keluarga",
       caregiver_support: "Pasukan Sokongan",
@@ -675,6 +679,60 @@ export const ms: TranslationDictionaryOverride = {
       minLength: "Nama mesti sekurang-kurangnya 2 aksara.",
       maxLength: "Nama mesti kurang daripada 120 aksara.",
     },
+    email: {
+      required: "E-mel diperlukan.",
+      tooLong: "E-mel mestilah kurang daripada 190 aksara.",
+      invalid: "Alamat e-mel tidak sah.",
+    },
+    token: {
+      required: "Token diperlukan.",
+    },
+    agreement: {
+      required: "Anda mesti bersetuju dengan terma dan syarat.",
+    },
+    auth: {
+      invalidProvider: "Penyedia log masuk yang dinyatakan tidak sah.",
+      passwordConfirmationMismatch:
+        "Kata laluan baharu dan pengesahan kata laluan tidak sepadan.",
+    },
+    todos: {
+      titleRequired: "Tajuk tugasan diperlukan.",
+      titleMinLength: "Tajuk tugasan mesti sekurang-kurangnya 10 aksara.",
+      titleMaxLength: "Tajuk tugasan mesti kurang daripada 255 aksara.",
+      patientIdRequired: "ID pesakit yang sah diperlukan.",
+      dueDateFuture: "Tarikh akhir mesti pada masa hadapan.",
+    },
+    patientInsights: {
+      numberInvalid: "Masukkan nombor yang sah.",
+      valueRequired: "Nilai diperlukan.",
+      observationDateRequired: "Tarikh pemerhatian diperlukan.",
+      dateInvalid: "Masukkan tarikh yang sah.",
+      biomarkerNameRequired: "Masukkan nama biomarker.",
+      biomarkerNameTooLong: "Nama biomarker terlalu panjang.",
+      unitTooLong: "Unit mesti 24 aksara atau kurang.",
+      minCannotExceedMax: "Minimum tidak boleh melebihi maksimum.",
+      categoryRequired: "Pilih kategori.",
+      categoryTooLong: "Kategori terlalu panjang.",
+      symptomTooLong: "Pastikan nama simptom ringkas.",
+      severityInvalid: "Pilih tahap keterukan.",
+      noteTooLong: "Pastikan nota di bawah 2000 aksara.",
+      noteOrSymptomRequired: "Sertakan nota atau simptom untuk direkodkan.",
+    },
+    adminPatients: {
+      patientNameRequired: "Nama pesakit diperlukan.",
+      patientRequired: "Pesakit diperlukan.",
+      patientIdRequired: "ID pesakit diperlukan.",
+      supportConnectionRequired: "Sambungan sokongan diperlukan.",
+      relationshipIdRequired: "ID hubungan diperlukan.",
+      keepUnder190: "Pastikan ini di bawah 190 aksara.",
+      languageTooLong: "Bahasa mesti kurang daripada 80 aksara.",
+      dateFormatYyyyMmDd: "Gunakan format YYYY-MM-DD.",
+      permissionLevelRequired: "Pilih tahap kebenaran.",
+      relationshipTooLong: "Hubungan mesti kurang daripada 120 aksara.",
+    },
+    file: {
+      required: "Fail diperlukan.",
+    },
   },
   todos: {
     title: "Tugasan",
@@ -1111,6 +1169,22 @@ export const ms: TranslationDictionaryOverride = {
         pending_invite: "Jemputan tertunda",
         guideline_alert: "Amaran tafsiran garis panduan",
         compliance_audit: "Audit pematuhan",
+      },
+      attentionReasonDescriptions: {
+        unread_message:
+          "Pesakit atau penjaga menghantar mesej baharu yang belum disahkan.",
+        overdue_todo:
+          "Tugasan sokongan yang ditugaskan kepada pesakit ini telah melepasi tarikh akhir.",
+        due_soon_todo: "Tarikh akhir tugasan akan tiba dalam 48 jam.",
+        new_document:
+          "Dokumen yang baru dimuat naik memerlukan semakan atau kelulusan pengekstrakan.",
+        manual_review:
+          "Pentadbir atau proses automatik menandai pesakit ini untuk semakan manual.",
+        pending_invite: "Jemputan belum diterima dan hampir tamat tempoh.",
+        guideline_alert:
+          "Dapatan garis panduan atau pendapat kedua memerlukan perhatian.",
+        compliance_audit:
+          "Pematuhan atau keselamatan menandai aktiviti luar biasa yang perlu disiasat.",
       },
     },
     layout: {
@@ -1632,6 +1706,190 @@ export const ms: TranslationDictionaryOverride = {
           "Kami akan menyemak secara mendalam {limit} ujian pertama.",
       },
     },
+    patientExperience: {
+      landingContent: {
+        hero: {
+          title: "Teman yang lebih tenang untuk setiap perjalanan kanser.",
+          subtitle:
+            "Polaris mengumpulkan rekod anda, menonjolkan perkara yang perlu diberi perhatian, dan menyelaraskan pasukan sokongan anda supaya keputusan terasa kukuh—bukan tergesa-gesa.",
+          primaryCta: { label: "Log masuk" },
+          secondaryCta: { label: "Terokai perjalanan" },
+          reassurance:
+            "Data milik pesakit • Selaras HIPAA • Dibina dengan panduan pakar onkologi",
+        },
+        promises: [
+          {
+            title: "Fahami setiap dokumen",
+            body: "Insight berbahasa mudah dan konteks klinikal menukar nota discaj, laporan patologi, dan keputusan makmal kepada langkah seterusnya yang boleh anda ambil.",
+          },
+          {
+            title: "Kekal mendahului bersama",
+            body: "Lihat janji temu, tugasan, dan perubahan biomarker sepintas lalu—kemudian kongsi ringkasan dengan orang yang menyokong anda.",
+          },
+          {
+            title: "Bertanya dengan yakin",
+            body: "Pembantu Polaris menerangkan keputusan, menyediakan poin perbincangan, dan mengingati apa yang dibincangkan pasukan anda supaya anda tidak perlu bermula dari awal.",
+          },
+        ],
+        journey: {
+          heading: "Bagaimana Polaris berjalan bersama anda",
+          lead: "Dari muat naik pertama hingga setiap susulan, kami mengurangkan gangguan supaya anda boleh bernafas.",
+          steps: [
+            {
+              stage: "01",
+              title: "Kumpul & susun",
+              description:
+                "Muat naik PDF, imbasan, atau gambar dari e-mel. Polaris menyimpan yang asal dengan selamat dan membina rekod berstruktur secara automatik.",
+              helper:
+                "Bawa semua yang anda sudah ada—tiada kemasukan data manual diperlukan.",
+            },
+            {
+              stage: "02",
+              title: "Lihat yang penting",
+              description:
+                "Nilai makmal utama, pencapaian rawatan, dan ringkasan AI dipaparkan sebelah-menyebelah supaya anda sentiasa tahu yang terkini.",
+              helper:
+                "Garis masa, trend biomarker, dan dokumen kekal segerak untuk anda dan pasukan penjagaan.",
+            },
+            {
+              stage: "03",
+              title: "Bersedia untuk janji temu",
+              description:
+                "Jana ringkasan lawatan dengan soalan untuk ditanya, perubahan untuk disebut, dan panduan selaras NCCN untuk disemak.",
+              helper:
+                "Muat turun atau kongsi ringkasan dengan selamat dengan sesiapa yang hadir.",
+            },
+            {
+              stage: "04",
+              title: "Kongsi & putuskan bersama",
+              description:
+                "Jemput ahli pasukan sokongan ke ruang kerja terkawal, atau sumbang data tanpa nama kepada penyelidikan mengikut syarat anda.",
+              helper:
+                "Anda memilih siapa melihat apa—persetujuan adalah terperinci, boleh ditarik balik, dan direkodkan.",
+            },
+          ],
+        },
+        careNetwork: {
+          heading: "Sokongan untuk pasukan anda juga",
+          lead: "Kanser tidak berlaku kepada seorang sahaja. Polaris memastikan semua selaras tanpa menambah kerja untuk anda.",
+          points: [
+            {
+              title: "Ringkasan dikongsi",
+              body: "Hantar ringkasan yang disesuaikan kepada keluarga atau rakan supaya mereka tiba dengan maklumat dan bersedia membantu.",
+            },
+            {
+              title: "Nota peribadi",
+              body: "Catat perasaan anda, tambah soalan, atau rekod nasihat doktor—ahli sokongan hanya melihat apa yang anda kongsi.",
+            },
+            {
+              title: "Kejelasan semasa kecemasan",
+              body: "Cetak atau eksport gambaran rawatan satu halaman untuk lawatan kecemasan atau pakar baharu.",
+            },
+          ],
+          note: "Tukar antara mod pesakit dan mod pasukan sokongan bila-bila masa. Polaris menyesuaikan bahasa, cadangan, dan amaran mengikut peranan anda.",
+        },
+        metrics: [
+          { label: "Minit dijimatkan sebelum janji temu", value: "36" },
+          { label: "Dokumen diterjemah ke bahasa mudah", value: "1,200+" },
+          {
+            label: "Ahli pasukan sokongan dijemput ke ruang kerja Polaris",
+            value: "900+",
+          },
+        ],
+        trust: {
+          heading: "Dibina untuk mendapat kepercayaan anda",
+          lead: "Kami menggabungkan AI moden dengan perlindungan klinikal supaya anda sentiasa tahu dari mana insight datang.",
+          badges: [
+            {
+              label: "Data kekal milik anda",
+              body: "Storan milik pesakit dengan kawalan persetujuan yang jelas, disulitkan semasa disimpan dan ketika dihantar.",
+            },
+            {
+              label: "AI yang boleh dijelaskan",
+              body: "Setiap cadangan menyertakan rujukan dokumen sumber, panduan NCCN, atau kriteria ujian yang menjadi asasnya.",
+            },
+            {
+              label: "Selaras dengan pakar",
+              body: "Dibangunkan bersama pakar onkologi dan selaras dengan standard NCCN supaya perbualan kekal berasaskan bukti.",
+            },
+          ],
+        },
+        dataTransparency: {
+          heading: "Data anda, di bawah kawalan anda",
+          description:
+            "Kami mereka Polaris supaya anda boleh melihat dengan jelas bagaimana maklumat anda digunakan dan mengubah fikiran pada bila-bila masa.",
+          points: [
+            {
+              title: "Kokpit persetujuan",
+              body: "Semak setiap permintaan penyelidikan, tarik balik akses serta-merta, dan lihat status pembayaran secara masa nyata.",
+            },
+            {
+              title: "Sejarah sedia audit",
+              body: "Setiap muat turun dokumen, larian AI, dan perkongsian pasukan sokongan direkodkan untuk rujukan atau eksport kemudian.",
+            },
+            {
+              title: "Kos AI yang telus",
+              body: "Kami memaparkan penggunaan token dan butiran pemprosesan supaya anda memahami di mana automasi membantu dan kosnya.",
+            },
+          ],
+        },
+        testimonial: {
+          quote:
+            "Polaris menukar folder penuh fail menjadi cerita penjagaan yang jelas. Saya dan adik perempuan saya akhirnya rasa bersedia setiap kali ke janji temu.",
+          attribution: "Maya & Lina, menempuh kanser payudara Tahap II bersama",
+        },
+        outro: {
+          heading:
+            "Bersedia untuk rasa lebih tenang tentang apa yang seterusnya?",
+          body: "Cipta ruang kerja selamat anda, jemput orang yang menyokong anda, dan biar Polaris uruskan penyusunan.",
+          primaryCta: { label: "Cipta akaun" },
+          secondaryCta: { label: "Log masuk" },
+          note: "Tiada bayaran diperlukan. Bawa rekod yang anda sudah ada—kami akan bermula di situ.",
+        },
+      },
+      dashboardContent: {
+        todaysBriefTitle: "Gambaran Polaris hari ini",
+        todaysBriefLead:
+          "Inilah yang terkini tentang dokumen, janji temu, dan isyarat kesihatan anda. Ambil yang anda perlukan dan kembali bila-bila masa.",
+        assistantTagline:
+          "Pembantu Polaris boleh merumus dokumen, menerangkan perubahan makmal, dan merangka poin perbincangan untuk lawatan seterusnya.",
+        metricLabels: {
+          pendingDocuments: "Item menunggu semakan",
+          upcomingEvents: "Janji temu dijadualkan",
+          assistantStatus: "Status analisis garis panduan",
+          totalDocuments: "Dokumen disusun",
+          careTeam: "Orang dalam bulatan penjagaan anda",
+          biomarkers: "Isyarat kesihatan dipantau",
+          assistantResponses: "Jawapan AI minggu ini",
+        },
+        aiSummaryCallToActions: [
+          "Semak dokumen terkini",
+          "Semak isyarat kesihatan anda",
+          "Catat bagaimana anda rasa",
+        ],
+        encouragement:
+          "Kemajuan bukan garis lurus. Polaris memastikan semuanya tersusun supaya anda boleh fokus untuk berehat apabila perlu.",
+      },
+      reminderContent: {
+        title: "Kekal lembut di landasan",
+        description:
+          "Tetapkan kekerapan dan saluran yang terasa menyokong—ringkasan e-mel, peringatan SMS, atau semakan dalam aplikasi.",
+        cadenceLabels: {
+          daily: "Semakan harian",
+          weekly: "Rekap mingguan",
+          monthly: "Gambaran bulanan",
+        },
+        channelDescriptions: {
+          email:
+            "Peringatan e-mel mengumpulkan dokumen baharu, janji temu akan datang, dan sorotan makmal.",
+          sms: "Peringatan SMS tiba dengan lembut apabila anda jauh dari komputer.",
+          push: "Notifikasi push muncul apabila anda log masuk di web app.",
+        },
+        previewHeading: "Contoh peringatan",
+        previewBody:
+          "Selamat pagi! Satu keputusan makmal baharu sedia untuk disemak. Esok 2:30 PTG: susulan onkologi di North Clinic. Ketik untuk membuka dokumen anda di Polaris.",
+      },
+    },
     marketplace: {
       consentStatus: {
         pending: "Menunggu",
@@ -1944,6 +2202,12 @@ export const ms: TranslationDictionaryOverride = {
       breadcrumb: "Bil",
       pageTitle: "Bil & Kredit",
       pageDescription: "Urus kredit anda dan lihat sejarah transaksi",
+      stripeProduct: {
+        name: "Kredit Analisis",
+        descriptionTemplate:
+          "Kredit untuk perkhidmatan analisis berkuasa AI. " +
+          "{creditsPerAnalysis} kredit = 1 analisis.",
+      },
       apiErrors: {
         paymentNotConfigured: "Pemprosesan pembayaran tidak dikonfigurasi",
         invalidJsonBody: "Badan JSON tidak sah",
@@ -2992,6 +3256,7 @@ export const ms: TranslationDictionaryOverride = {
         nctPrefix: "NCT",
         score: "Skor {score}",
         recruiting: "Merekrut",
+        analysis: "Analisis",
         assessNow: "Nilai Sekarang",
         assessing: "Menilai...",
         matchedCriteria: "Kriteria Sepadan",
@@ -4803,6 +5068,11 @@ export const ms: TranslationDictionaryOverride = {
           review: "Semakan",
           done: "Selesai",
           notSet: "Tidak ditetapkan",
+        },
+        laneDescriptions: {
+          todo: "Kerja sokongan baharu atau belum ditugaskan.",
+          inProgress: "Ahli pasukan penjagaan sedang mengusahakan tugasan ini.",
+          done: "Usaha dan susulan yang baru sahaja diselesaikan.",
         },
         summary: {
           lane: "Lorong",

@@ -9,6 +9,10 @@ export const es: TranslationDictionaryOverride = {
       patient: "Paciente",
       you: "Tú",
     },
+    sources: {
+      clinicalTrialsGov: "ClinicalTrials.gov",
+      nccn: "NCCN",
+    },
     roles: {
       patient: "Paciente o familiar",
       caregiver_support: "Equipo de apoyo",
@@ -774,6 +778,63 @@ export const es: TranslationDictionaryOverride = {
       minLength: "El nombre debe tener al menos 2 caracteres.",
       maxLength: "El nombre debe tener menos de 120 caracteres.",
     },
+    email: {
+      required: "Se requiere correo electrónico.",
+      tooLong: "El correo electrónico debe tener menos de 190 caracteres.",
+      invalid: "Dirección de correo electrónico no válida.",
+    },
+    token: {
+      required: "Se requiere token.",
+    },
+    agreement: {
+      required: "Debes aceptar los términos y condiciones.",
+    },
+    auth: {
+      invalidProvider:
+        "Se especificó un proveedor de inicio de sesión no válido.",
+      passwordConfirmationMismatch:
+        "La nueva contraseña y la confirmación no coinciden.",
+    },
+    todos: {
+      titleRequired: "El título de la tarea es obligatorio.",
+      titleMinLength:
+        "El título de la tarea debe tener al menos 10 caracteres.",
+      titleMaxLength:
+        "El título de la tarea debe tener menos de 255 caracteres.",
+      patientIdRequired: "Se requiere un ID de paciente válido.",
+      dueDateFuture: "La fecha de vencimiento debe ser en el futuro.",
+    },
+    patientInsights: {
+      numberInvalid: "Introduce un número válido.",
+      valueRequired: "El valor es obligatorio.",
+      observationDateRequired: "La fecha de observación es obligatoria.",
+      dateInvalid: "Introduce una fecha válida.",
+      biomarkerNameRequired: "Introduce un nombre de biomarcador.",
+      biomarkerNameTooLong: "El nombre del biomarcador es demasiado largo.",
+      unitTooLong: "La unidad debe tener 24 caracteres o menos.",
+      minCannotExceedMax: "El mínimo no puede superar el máximo.",
+      categoryRequired: "Elige una categoría.",
+      categoryTooLong: "La categoría es demasiado larga.",
+      symptomTooLong: "Mantén corto el nombre del síntoma.",
+      severityInvalid: "Selecciona un nivel de severidad.",
+      noteTooLong: "Mantén la nota por debajo de 2000 caracteres.",
+      noteOrSymptomRequired: "Incluye una nota o un síntoma para registrar.",
+    },
+    adminPatients: {
+      patientNameRequired: "El nombre del paciente es obligatorio.",
+      patientRequired: "El paciente es obligatorio.",
+      patientIdRequired: "El ID del paciente es obligatorio.",
+      supportConnectionRequired: "La conexión de soporte es obligatoria.",
+      relationshipIdRequired: "El ID de relación es obligatorio.",
+      keepUnder190: "Mantén esto por debajo de 190 caracteres.",
+      languageTooLong: "El idioma debe tener menos de 80 caracteres.",
+      dateFormatYyyyMmDd: "Usa el formato AAAA-MM-DD.",
+      permissionLevelRequired: "Elige un nivel de permiso.",
+      relationshipTooLong: "La relación debe tener menos de 120 caracteres.",
+    },
+    file: {
+      required: "El archivo es obligatorio.",
+    },
   },
   todos: {
     title: "Mis tareas",
@@ -1211,6 +1272,24 @@ export const es: TranslationDictionaryOverride = {
         pending_invite: "Invitación pendiente",
         guideline_alert: "Alerta de interpretación de guías",
         compliance_audit: "Auditoría de cumplimiento",
+      },
+      attentionReasonDescriptions: {
+        unread_message:
+          "Un paciente o cuidador envió un mensaje nuevo que aún no se ha reconocido.",
+        overdue_todo:
+          "Una tarea de apoyo asignada a este paciente está vencida.",
+        due_soon_todo:
+          "Una tarea se acerca a su fecha de vencimiento en las próximas 48 horas.",
+        new_document:
+          "Un documento subido recientemente requiere revisión o aprobación de extracción.",
+        manual_review:
+          "Un administrador o un proceso automatizado marcó a este paciente para revisión manual.",
+        pending_invite:
+          "Una invitación no ha sido aceptada y está por caducar.",
+        guideline_alert:
+          "Los hallazgos de guías o de una segunda opinión requieren atención.",
+        compliance_audit:
+          "Cumplimiento o seguridad detectó actividad inusual que debe investigarse.",
       },
     },
     layout: {
@@ -1836,6 +1915,194 @@ export const es: TranslationDictionaryOverride = {
         description: "Revisaremos en detalle los primeros {limit} ensayos.",
       },
     },
+    patientExperience: {
+      landingContent: {
+        hero: {
+          title: "Un compañero más sereno para cada viaje contra el cáncer.",
+          subtitle:
+            "Polaris reúne tus registros, resalta lo que requiere atención y mantiene alineado a tu equipo de apoyo para que las decisiones se sientan fundamentadas, no apresuradas.",
+          primaryCta: { label: "Iniciar sesión" },
+          secondaryCta: { label: "Explorar el recorrido" },
+          reassurance:
+            "Datos propiedad del paciente • Alineado con HIPAA • Creado con guía de oncólogos",
+        },
+        promises: [
+          {
+            title: "Entiende cada documento",
+            body: "Información en lenguaje claro y contexto clínico convierten notas de alta, informes de patología y resultados de laboratorio en próximos pasos que puedes tomar.",
+          },
+          {
+            title: "Mantente al día en equipo",
+            body: "Ve próximas citas, tareas y cambios en biomarcadores de un vistazo; luego comparte un resumen con quienes te acompañan.",
+          },
+          {
+            title: "Pregunta con confianza",
+            body: "El asistente de Polaris explica resultados, redacta puntos de conversación y recuerda lo que tu equipo habló para que nunca empieces de cero.",
+          },
+        ],
+        journey: {
+          heading: "Cómo Polaris camina a tu lado",
+          lead: "Desde la primera carga hasta cada seguimiento, reducimos el ruido para que puedas respirar.",
+          steps: [
+            {
+              stage: "01",
+              title: "Reúne y organiza",
+              description:
+                "Sube PDFs, escaneos o fotos desde el correo. Polaris mantiene los originales seguros y crea un registro estructurado automáticamente.",
+              helper:
+                "Trae todo lo que ya tienes: no se requiere ingresar datos manualmente.",
+            },
+            {
+              stage: "02",
+              title: "Ve lo importante",
+              description:
+                "Valores clave de laboratorio, hitos de tratamiento y resúmenes de IA aparecen lado a lado para que siempre sepas lo más reciente.",
+              helper:
+                "La línea de tiempo, las tendencias de biomarcadores y los documentos se mantienen sincronizados para ti y tu equipo de atención.",
+            },
+            {
+              stage: "03",
+              title: "Prepárate para las consultas",
+              description:
+                "Genera resúmenes de visita con preguntas para hacer, cambios para mencionar y guía alineada con NCCN para revisar.",
+              helper:
+                "Descarga o comparte el resumen de forma segura con quien asista a la cita.",
+            },
+            {
+              stage: "04",
+              title: "Comparte y decide en conjunto",
+              description:
+                "Invita a miembros del equipo de apoyo a un espacio de trabajo controlado, o contribuye datos anonimizados a la investigación según tus condiciones.",
+              helper:
+                "Tú eliges quién ve qué: el consentimiento es granular, revocable y queda registrado.",
+            },
+          ],
+        },
+        careNetwork: {
+          heading: "Apoyo también para tu equipo",
+          lead: "El cáncer no le sucede a una sola persona. Polaris mantiene a todos alineados sin crearte más trabajo.",
+          points: [
+            {
+              title: "Resúmenes compartidos",
+              body: "Envía un resumen personalizado a familiares o amigos para que lleguen informados y listos para ayudar.",
+            },
+            {
+              title: "Notas privadas",
+              body: "Registra cómo te sientes, añade preguntas o anota consejos del médico; el equipo de apoyo solo ve lo que compartes.",
+            },
+            {
+              title: "Claridad en emergencias",
+              body: "Imprime o exporta un resumen de tratamiento de una página para visitas urgentes o nuevos especialistas.",
+            },
+          ],
+          note: "Cambia entre modo paciente y modo equipo de apoyo en cualquier momento. Polaris adapta el lenguaje, las sugerencias y las alertas al rol en el que estés.",
+        },
+        metrics: [
+          { label: "Minutos ahorrados antes de las citas", value: "36" },
+          {
+            label: "Documentos traducidos a lenguaje claro",
+            value: "1,200+",
+          },
+          {
+            label:
+              "Miembros del equipo de apoyo invitados a espacios de trabajo de Polaris",
+            value: "900+",
+          },
+        ],
+        trust: {
+          heading: "Creado para ganarse tu confianza",
+          lead: "Combinamos IA moderna con salvaguardas clínicas para que siempre sepas de dónde provienen los hallazgos.",
+          badges: [
+            {
+              label: "Tus datos se mantienen tuyos",
+              body: "Almacenamiento propiedad del paciente con controles de consentimiento explícitos, cifrado en reposo y en tránsito.",
+            },
+            {
+              label: "IA explicable",
+              body: "Cada recomendación cita el documento fuente, la guía NCCN o los criterios de ensayos que la informaron.",
+            },
+            {
+              label: "Alineado con expertos",
+              body: "Desarrollado con expertos en oncología y alineado con los estándares NCCN para que las conversaciones se mantengan basadas en evidencia.",
+            },
+          ],
+        },
+        dataTransparency: {
+          heading: "Tus datos, bajo tu control",
+          description:
+            "Diseñamos Polaris para que puedas ver exactamente cómo se usa tu información y cambiar de opinión en cualquier momento.",
+          points: [
+            {
+              title: "Una cabina de consentimiento",
+              body: "Revisa cada solicitud de investigación, revoca el acceso al instante y consulta el estado de pago en tiempo real.",
+            },
+            {
+              title: "Historial listo para auditoría",
+              body: "Cada descarga de documentos, ejecución de IA y compartición con el equipo de apoyo queda registrada para que puedas consultarla o exportarla después.",
+            },
+            {
+              title: "Costos de IA transparentes",
+              body: "Mostramos el uso de tokens y detalles de procesamiento para que entiendas dónde ayuda la automatización y cuánto cuesta.",
+            },
+          ],
+        },
+        testimonial: {
+          quote:
+            "Polaris convirtió una carpeta llena de archivos en una historia clara de mi atención. Mi hermana y yo por fin nos sentimos preparadas al entrar a cada consulta.",
+          attribution:
+            "Maya y Lina, navegando juntas un cáncer de mama en estadio II",
+        },
+        outro: {
+          heading: "¿Listo para sentir más calma sobre lo que viene?",
+          body: "Crea tu espacio de trabajo seguro, invita a quienes te apoyan y deja que Polaris se encargue de la organización.",
+          primaryCta: { label: "Crear una cuenta" },
+          secondaryCta: { label: "Iniciar sesión" },
+          note: "No se requiere pago. Trae los registros que ya tienes: te encontraremos ahí.",
+        },
+      },
+      dashboardContent: {
+        todaysBriefTitle: "Resumen de Polaris de hoy",
+        todaysBriefLead:
+          "Esto es lo último sobre tu papeleo, citas y señales de salud. Toma lo que necesites y vuelve cuando quieras.",
+        assistantTagline:
+          "El asistente de Polaris puede resumir documentos, explicar cambios en laboratorios y redactar puntos de conversación para tu próxima consulta.",
+        metricLabels: {
+          pendingDocuments: "Elementos pendientes de revisión",
+          upcomingEvents: "Citas programadas",
+          assistantStatus: "Estado del análisis de guías",
+          totalDocuments: "Documentos organizados",
+          careTeam: "Personas en tu círculo de cuidado",
+          biomarkers: "Señales de salud rastreadas",
+          assistantResponses: "Respuestas de IA esta semana",
+        },
+        aiSummaryCallToActions: [
+          "Revisar documentos recientes",
+          "Revisar tus señales de salud",
+          "Registrar cómo te sientes",
+        ],
+        encouragement:
+          "El progreso no es una línea recta. Polaris mantiene todo organizado para que puedas enfocarte en descansar cuando lo necesites.",
+      },
+      reminderContent: {
+        title: "Mantente suavemente al día",
+        description:
+          "Define la cadencia y los canales que se sientan de apoyo: resúmenes por email, recordatorios por SMS o check-ins en la app.",
+        cadenceLabels: {
+          daily: "Check-in diario",
+          weekly: "Recap semanal",
+          monthly: "Resumen mensual",
+        },
+        channelDescriptions: {
+          email:
+            "Los recordatorios por email reúnen nuevos documentos, próximas citas y aspectos destacados de laboratorio.",
+          sms: "Los recordatorios por SMS llegan con suavidad cuando estás lejos de tu computadora.",
+          push: "Las notificaciones push aparecen cuando has iniciado sesión en la web.",
+        },
+        previewHeading: "Ejemplo de recordatorio",
+        previewBody:
+          "¡Buenos días! Un nuevo resultado de laboratorio está listo para revisar. Mañana a las 2:30 p. m.: control de oncología en North Clinic. Toca para abrir tus documentos en Polaris.",
+      },
+    },
   },
   dashboard: {
     molecularTumorBoard: {
@@ -1924,6 +2191,12 @@ export const es: TranslationDictionaryOverride = {
       pageTitle: "Facturación y créditos",
       pageDescription:
         "Gestiona tus créditos y consulta el historial de transacciones",
+      stripeProduct: {
+        name: "Créditos de análisis",
+        descriptionTemplate:
+          "Créditos para servicios de análisis impulsados por IA. " +
+          "{creditsPerAnalysis} créditos = 1 análisis.",
+      },
       apiErrors: {
         paymentNotConfigured: "El procesamiento de pagos no está configurado",
         invalidJsonBody: "Cuerpo JSON no válido",
@@ -3221,6 +3494,7 @@ export const es: TranslationDictionaryOverride = {
         nctPrefix: "NCT",
         score: "Puntuación {score}",
         recruiting: "Reclutando",
+        analysis: "Análisis",
         assessNow: "Evaluar ahora",
         assessing: "Evaluando...",
         matchedCriteria: "Criterios coincidentes",
@@ -5174,6 +5448,12 @@ export const es: TranslationDictionaryOverride = {
           review: "Revisión",
           done: "Hecho",
           notSet: "Sin definir",
+        },
+        laneDescriptions: {
+          todo: "Trabajo de apoyo nuevo o sin asignar.",
+          inProgress:
+            "Los miembros del equipo de atención están trabajando activamente en estas tareas.",
+          done: "Esfuerzos y seguimientos completados recientemente.",
         },
         summary: {
           lane: "Columna",

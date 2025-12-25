@@ -1,127 +1,164 @@
 import { z } from "zod";
 
-const nameField = z
-  .string({ required_error: "Patient name is required." })
-  .trim()
-  .min(2, "Name must be at least 2 characters.")
-  .max(120, "Name must be under 120 characters.");
+import { fallbackDictionary } from "~/lib/i18n/dictionaries";
+import type { TranslationDictionary } from "~/lib/i18n/types";
 
-const emailField = z
-  .string({ required_error: "Email is required." })
-  .trim()
-  .min(3, "Email is required.")
-  .max(190, "Email is too long.")
-  .email("Enter a valid email address.");
+export function createAdminPatientSchemas(dictionary: TranslationDictionary) {
+  const adminPatients = dictionary.validation.adminPatients;
+  const email = dictionary.validation.email;
+  const adminName = dictionary.validation.adminName;
 
-const patientIdField = z
-  .string({ required_error: "Patient is required." })
-  .trim()
-  .min(8, "Patient ID is required.");
+  const nameField = z
+    .string({ required_error: adminPatients.patientNameRequired })
+    .trim()
+    .min(2, adminName.minLength)
+    .max(120, adminName.maxLength);
 
-const relationshipIdField = z
-  .string({ required_error: "Support connection is required." })
-  .trim()
-  .min(8, "Relationship ID is required.");
+  const emailField = z
+    .string({ required_error: email.required })
+    .trim()
+    .min(3, email.required)
+    .max(190, email.tooLong)
+    .email(email.invalid);
 
-const shortTextField = z
-  .string()
-  .trim()
-  .max(190, "Keep this under 190 characters.")
-  .optional()
-  .transform((value) => (value && value.length > 0 ? value : null));
+  const patientIdField = z
+    .string({ required_error: adminPatients.patientRequired })
+    .trim()
+    .min(8, adminPatients.patientIdRequired);
 
-const languageField = z
-  .string()
-  .trim()
-  .max(80, "Language must be under 80 characters.")
-  .optional()
-  .transform((value) => (value && value.length > 0 ? value : null));
+  const relationshipIdField = z
+    .string({ required_error: adminPatients.supportConnectionRequired })
+    .trim()
+    .min(8, adminPatients.relationshipIdRequired);
 
-const dateField = z
-  .string()
-  .trim()
-  .optional()
-  .refine(
-    (value) => !value || /^\d{4}-\d{2}-\d{2}$/.test(value),
-    "Use YYYY-MM-DD format.",
-  )
-  .transform((value) => (value && value.length > 0 ? value : null));
+  const shortTextField = z
+    .string()
+    .trim()
+    .max(190, adminPatients.keepUnder190)
+    .optional()
+    .transform((value) => (value && value.length > 0 ? value : null));
 
-const accessLevelField = z.enum(["view", "edit"], {
-  required_error: "Choose a permission level.",
-});
+  const languageField = z
+    .string()
+    .trim()
+    .max(80, adminPatients.languageTooLong)
+    .optional()
+    .transform((value) => (value && value.length > 0 ? value : null));
 
-const statusField = z.enum(["pending", "accepted", "revoked"]);
+  const dateField = z
+    .string()
+    .trim()
+    .optional()
+    .refine(
+      (value) => !value || /^\d{4}-\d{2}-\d{2}$/.test(value),
+      adminPatients.dateFormatYyyyMmDd,
+    )
+    .transform((value) => (value && value.length > 0 ? value : null));
 
-const relationshipField = z
-  .string()
-  .trim()
-  .max(120, "Relationship must be under 120 characters.")
-  .optional()
-  .transform((value) => (value && value.length > 0 ? value : null));
+  const accessLevelField = z.enum(["view", "edit"], {
+    required_error: adminPatients.permissionLevelRequired,
+  });
 
-const profileFields = {
-  preferredName: shortTextField,
-  preferredLanguage: languageField,
-  dateOfBirth: dateField,
-  primaryDiagnosis: shortTextField,
-  diagnosisStage: shortTextField,
-  careFacility: shortTextField,
-  oncologyLead: shortTextField,
-};
+  const statusField = z.enum(["pending", "accepted", "revoked"]);
 
-export const adminPatientCreateSchema = z.object({
-  intent: z.literal("admin:patient:create"),
-  name: nameField,
-  email: emailField,
-  ...profileFields,
-});
+  const relationshipField = z
+    .string()
+    .trim()
+    .max(120, adminPatients.relationshipTooLong)
+    .optional()
+    .transform((value) => (value && value.length > 0 ? value : null));
 
-export const adminPatientUpdateSchema = z.object({
-  intent: z.literal("admin:patient:update"),
-  patientId: patientIdField,
-  name: nameField.optional(),
-  email: emailField.optional(),
-  ...profileFields,
-});
+  const profileFields = {
+    preferredName: shortTextField,
+    preferredLanguage: languageField,
+    dateOfBirth: dateField,
+    primaryDiagnosis: shortTextField,
+    diagnosisStage: shortTextField,
+    careFacility: shortTextField,
+    oncologyLead: shortTextField,
+  };
 
-export const adminPatientDeleteSchema = z.object({
-  intent: z.literal("admin:patient:delete"),
-  patientId: patientIdField,
-});
+  const adminPatientCreateSchema = z.object({
+    intent: z.literal("admin:patient:create"),
+    name: nameField,
+    email: emailField,
+    ...profileFields,
+  });
 
-export const adminSupportAddSchema = z.object({
-  intent: z.literal("admin:patient.support:add"),
-  patientId: patientIdField,
-  caregiverEmail: emailField,
-  relationship: relationshipField,
-  accessLevel: accessLevelField,
-  status: statusField.optional(),
-});
+  const adminPatientUpdateSchema = z.object({
+    intent: z.literal("admin:patient:update"),
+    patientId: patientIdField,
+    name: nameField.optional(),
+    email: emailField.optional(),
+    ...profileFields,
+  });
 
-export const adminSupportUpdateSchema = z.object({
-  intent: z.literal("admin:patient.support:update"),
-  patientId: patientIdField,
-  relationshipId: relationshipIdField,
-  relationship: relationshipField,
-  accessLevel: accessLevelField.optional(),
-  status: statusField.optional(),
-});
+  const adminPatientDeleteSchema = z.object({
+    intent: z.literal("admin:patient:delete"),
+    patientId: patientIdField,
+  });
 
-export const adminSupportRemoveSchema = z.object({
-  intent: z.literal("admin:patient.support:remove"),
-  patientId: patientIdField,
-  relationshipId: relationshipIdField,
-});
+  const adminSupportAddSchema = z.object({
+    intent: z.literal("admin:patient.support:add"),
+    patientId: patientIdField,
+    caregiverEmail: emailField,
+    relationship: relationshipField,
+    accessLevel: accessLevelField,
+    status: statusField.optional(),
+  });
 
-export const adminPatientMutationSchema = z.discriminatedUnion("intent", [
-  adminPatientCreateSchema,
-  adminPatientUpdateSchema,
-  adminPatientDeleteSchema,
-  adminSupportAddSchema,
-  adminSupportUpdateSchema,
-  adminSupportRemoveSchema,
-]);
+  const adminSupportUpdateSchema = z.object({
+    intent: z.literal("admin:patient.support:update"),
+    patientId: patientIdField,
+    relationshipId: relationshipIdField,
+    relationship: relationshipField,
+    accessLevel: accessLevelField.optional(),
+    status: statusField.optional(),
+  });
+
+  const adminSupportRemoveSchema = z.object({
+    intent: z.literal("admin:patient.support:remove"),
+    patientId: patientIdField,
+    relationshipId: relationshipIdField,
+  });
+
+  const adminPatientMutationSchema = z.discriminatedUnion("intent", [
+    adminPatientCreateSchema,
+    adminPatientUpdateSchema,
+    adminPatientDeleteSchema,
+    adminSupportAddSchema,
+    adminSupportUpdateSchema,
+    adminSupportRemoveSchema,
+  ]);
+
+  return {
+    adminPatientCreateSchema,
+    adminPatientUpdateSchema,
+    adminPatientDeleteSchema,
+    adminSupportAddSchema,
+    adminSupportUpdateSchema,
+    adminSupportRemoveSchema,
+    adminPatientMutationSchema,
+  } as const;
+}
+
+export type AdminPatientSchemas = ReturnType<typeof createAdminPatientSchemas>;
+
+const fallbackSchemas = createAdminPatientSchemas(fallbackDictionary);
+
+export const adminPatientCreateSchema =
+  fallbackSchemas.adminPatientCreateSchema;
+export const adminPatientUpdateSchema =
+  fallbackSchemas.adminPatientUpdateSchema;
+export const adminPatientDeleteSchema =
+  fallbackSchemas.adminPatientDeleteSchema;
+export const adminSupportAddSchema = fallbackSchemas.adminSupportAddSchema;
+export const adminSupportUpdateSchema =
+  fallbackSchemas.adminSupportUpdateSchema;
+export const adminSupportRemoveSchema =
+  fallbackSchemas.adminSupportRemoveSchema;
+export const adminPatientMutationSchema =
+  fallbackSchemas.adminPatientMutationSchema;
 
 export type AdminPatientActionInput = z.input<
   typeof adminPatientMutationSchema

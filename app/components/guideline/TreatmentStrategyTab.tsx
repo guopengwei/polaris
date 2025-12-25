@@ -19,7 +19,8 @@ export function TreatmentStrategyTab({
 }: {
   strategy: TreatmentStrategySection;
 }) {
-  const t = useTranslations().dashboard.guidelines.components.treatmentStrategy;
+  const { dashboard, common } = useTranslations();
+  const t = dashboard.guidelines.components.treatmentStrategy;
 
   return (
     <div className="w-full min-w-0 space-y-6 py-4">
@@ -92,7 +93,7 @@ export function TreatmentStrategyTab({
                 rel="noopener noreferrer"
                 className="font-medium text-primary underline"
               >
-                ClinicalTrials.gov
+                {common.sources.clinicalTrialsGov}
               </a>{" "}
               {t.trials.howToFindDescSuffix}
             </p>

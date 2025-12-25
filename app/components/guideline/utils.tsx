@@ -294,13 +294,15 @@ export function TreatmentTimeline({ phases }: { phases: TimelinePhase[] }) {
 // ============================================================================
 
 export function TreatmentPathCard({ path }: { path: TreatmentPath }) {
-  const t =
-    useTranslations().dashboard.guidelines.components.utils.treatmentPath;
+  const { dashboard, common } = useTranslations();
+  const t = dashboard.guidelines.components.utils.treatmentPath;
   return (
     <div className="space-y-3 rounded-lg border p-4">
       <div className="flex items-start justify-between gap-2">
         <h4 className="break-words font-semibold">{path.pathName}</h4>
-        <Badge variant="outline">NCCN {path.nccnCategory}</Badge>
+        <Badge variant="outline">
+          {common.sources.nccn} {path.nccnCategory}
+        </Badge>
       </div>
 
       <div className="space-y-2">

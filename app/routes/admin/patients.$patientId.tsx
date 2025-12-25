@@ -36,8 +36,10 @@ import {
   TableRow,
 } from "~/components/ui/table";
 import { useTranslations } from "~/lib/i18n/context";
+import { getMergedDictionary } from "~/lib/i18n/dictionaries";
 import { formatTranslation } from "~/lib/i18n/format";
 import { getMetaDictionary } from "~/lib/i18n/meta";
+import { resolveRequestLanguage } from "~/lib/i18n/server";
 import {
   type AdminPatientDetail,
   type AdminSupportConnection,
@@ -48,7 +50,7 @@ import {
   updateAdminPatient,
   updateSupportConnection,
 } from "~/lib/services/admin-patients.server";
-import { adminPatientMutationSchema } from "~/lib/validations/admin-patients";
+import { createAdminPatientSchemas } from "~/lib/validations/admin-patients";
 import { requireUser } from "~/middlewares/auth-guard";
 import type { AdminPatientActionResponse } from "~/types/admin-patients";
 import type { Route } from "./+types/patients.\$patientId";
@@ -99,6 +101,11 @@ export async function action({ request }: Route.ActionArgs) {
   if (user.role !== "admin") {
     throw data({ error: "forbidden" }, { status: 403 });
   }
+
+  const { language } = await resolveRequestLanguage(request);
+  const uiCopy = getMergedDictionary(language);
+  const adminPatientMutationSchema =
+    createAdminPatientSchemas(uiCopy).adminPatientMutationSchema;
 
   const formData = await request.formData();
   const submission = parseWithZod(formData, {

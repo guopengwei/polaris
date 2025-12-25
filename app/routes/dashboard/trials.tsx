@@ -1424,7 +1424,7 @@ function TrialCard({
             <div className="rounded-md bg-muted/50 p-3 text-muted-foreground text-sm leading-relaxed">
               <div className="mb-1 flex items-center gap-1.5 font-medium text-foreground text-xs">
                 <ClipboardIcon className="size-3.5 opacity-70" />
-                Analysis
+                {t.card.analysis}
               </div>
               {trial.rationale}
             </div>
@@ -1449,7 +1449,10 @@ function TrialCard({
                   ))}
                   {trial.matchedCriteria.length > 4 && (
                     <li className="pl-5 font-medium text-muted-foreground text-xs">
-                      +{trial.matchedCriteria.length - 4} more
+                      {t.card.moreTemplate.replace(
+                        "{count}",
+                        String(trial.matchedCriteria.length - 4),
+                      )}
                     </li>
                   )}
                 </ul>
@@ -1474,7 +1477,10 @@ function TrialCard({
                   ))}
                   {trial.missingInformation.length > 3 && (
                     <li className="pl-5 font-medium text-muted-foreground text-xs">
-                      +{trial.missingInformation.length - 3} more
+                      {t.card.moreTemplate.replace(
+                        "{count}",
+                        String(trial.missingInformation.length - 3),
+                      )}
                     </li>
                   )}
                 </ul>

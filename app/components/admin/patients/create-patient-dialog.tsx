@@ -1,6 +1,6 @@
 import { getFormProps, getInputProps, useForm } from "@conform-to/react";
 import { getZodConstraint, parseWithZod } from "@conform-to/zod";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import type { FetcherWithComponents } from "react-router";
 import { toast } from "sonner";
 import { ErrorList } from "~/components/forms";
@@ -17,7 +17,7 @@ import {
   ResponsiveDialogTrigger,
 } from "~/components/ui/responsive-dialog";
 import { useTranslations } from "~/lib/i18n/context";
-import { adminPatientCreateSchema } from "~/lib/validations/admin-patients";
+import { createAdminPatientSchemas } from "~/lib/validations/admin-patients";
 import type { AdminPatientActionResponse } from "~/types/admin-patients";
 
 type CreatePatientDialogProps = {
@@ -33,6 +33,9 @@ export function CreatePatientDialog({
   const isSubmitting = fetcher.state !== "idle";
   const t = useTranslations();
   const patientT = t.admin.patients.create;
+  const adminPatientCreateSchema = useMemo(() => {
+    return createAdminPatientSchemas(t).adminPatientCreateSchema;
+  }, [t]);
 
   const [form, fields] = useForm({
     id: "admin-patient-create",

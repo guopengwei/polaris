@@ -6,8 +6,6 @@ import { GoogleIcon } from "~/components/icons";
  */
 export const AppInfo = {
   name: "Polaris",
-  description:
-    "Polaris unifies AI-assisted care navigation, patient collaboration, and clinical research workflows on Cloudflare Workers.",
 } as const;
 
 /**

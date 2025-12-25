@@ -1,6 +1,6 @@
 import { getFormProps, getInputProps, useForm } from "@conform-to/react";
 import { getZodConstraint, parseWithZod } from "@conform-to/zod";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useFetcher } from "react-router";
 import { toast } from "sonner";
 
@@ -16,7 +16,7 @@ import {
   ResponsiveDialogTrigger,
 } from "~/components/ui/responsive-dialog";
 import { useTranslations } from "~/lib/i18n/context";
-import { changePasswordSchema } from "~/lib/validations/auth";
+import { createChangePasswordSchema } from "~/lib/validations/auth";
 import type { action as changePasswordAction } from "~/routes/settings/password";
 import { LoadingButton, PasswordField } from "../forms";
 
@@ -24,6 +24,9 @@ export function ChangePassword() {
   const translations = useTranslations();
   const { common } = translations;
   const t = translations.dashboard.settings.pages.password.dialog;
+  const changePasswordSchema = useMemo(() => {
+    return createChangePasswordSchema(translations);
+  }, [translations]);
   const fetcher = useFetcher<typeof changePasswordAction>({
     key: "change-password",
   });

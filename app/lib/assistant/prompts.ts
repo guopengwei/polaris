@@ -33,6 +33,12 @@ type MultilingualPrompts = {
     pleaseRespondIn: string;
     educationalDisclaimer: string;
     consultProviderDisclaimer: string;
+    dynamicSuggestions?: {
+      biomarkerFlaggedTitleTemplate: string;
+      biomarkerFlaggedPromptTemplate: string;
+      upcomingMilestoneTitle: string;
+      upcomingMilestonePromptTemplate: string;
+    };
     welcomeMessagePatient?: string;
     welcomeMessageCaregiver?: string;
     welcomeMessageAdmin?: string;
@@ -53,6 +59,14 @@ const MULTILINGUAL_PROMPTS: MultilingualPrompts = {
       "This information is for educational purposes only and doesn't replace professional medical advice.",
     consultProviderDisclaimer:
       "Always consult your healthcare provider for medical decisions.",
+    dynamicSuggestions: {
+      biomarkerFlaggedTitleTemplate: "{biomarker} is flagged",
+      biomarkerFlaggedPromptTemplate:
+        "Explain why my {biomarker} reading appears flagged and how I should follow up.",
+      upcomingMilestoneTitle: "Upcoming milestone",
+      upcomingMilestonePromptTemplate:
+        "Help me get ready for the upcoming {eventTitle} on {date}.",
+    },
   },
   es: {
     languageInstruction: "Por favor responde en español.",
@@ -61,6 +75,14 @@ const MULTILINGUAL_PROMPTS: MultilingualPrompts = {
       "Esta información es solo para fines educativos y no reemplaza el consejo médico profesional.",
     consultProviderDisclaimer:
       "Siempre consulte a su proveedor de atención médica para decisiones médicas.",
+    dynamicSuggestions: {
+      biomarkerFlaggedTitleTemplate: "{biomarker} está marcado",
+      biomarkerFlaggedPromptTemplate:
+        "Explica por qué mi resultado de {biomarker} aparece marcado y cómo debo hacer el seguimiento.",
+      upcomingMilestoneTitle: "Próximo hito",
+      upcomingMilestonePromptTemplate:
+        "Ayúdame a prepararme para el próximo {eventTitle} el {date}.",
+    },
     welcomeMessagePatient: `¡Hola! Soy tu asistente de Polaris.
 
 Puedo resumir documentos, prepararte para tus citas y mantener al día a tu equipo de atención médica.
@@ -141,6 +163,14 @@ Puedo ayudar con las operaciones del sistema, la gestión de usuarios y el anál
       "Ces informations sont à des fins éducatives uniquement et ne remplacent pas les conseils médicaux professionnels.",
     consultProviderDisclaimer:
       "Consultez toujours votre professionnel de santé pour les décisions médicales.",
+    dynamicSuggestions: {
+      biomarkerFlaggedTitleTemplate: "{biomarker} est signalé",
+      biomarkerFlaggedPromptTemplate:
+        "Expliquez pourquoi ma valeur de {biomarker} semble signalée et comment je devrais assurer le suivi.",
+      upcomingMilestoneTitle: "Prochain jalon",
+      upcomingMilestonePromptTemplate:
+        "Aidez-moi à me préparer pour le prochain {eventTitle} le {date}.",
+    },
     welcomeMessagePatient: `Bonjour ! Je suis votre assistant Polaris.
 
 Je peux résumer des documents, vous préparer à vos rendez-vous et tenir votre équipe de soins informée.
@@ -221,6 +251,14 @@ Que souhaitez-vous examiner ? (dernière mise à jour le {date})`,
       "Diese Informationen dienen nur Bildungszwecken und ersetzen keine professionellen medizinischen Ratschläge.",
     consultProviderDisclaimer:
       "Konsultieren Sie immer Ihren Gesundheitsdienstleister für medizinische Entscheidungen.",
+    dynamicSuggestions: {
+      biomarkerFlaggedTitleTemplate: "{biomarker} ist auffällig",
+      biomarkerFlaggedPromptTemplate:
+        "Erkläre, warum mein {biomarker}-Wert als auffällig markiert ist und wie ich nachfassen sollte.",
+      upcomingMilestoneTitle: "Bevorstehender Meilenstein",
+      upcomingMilestonePromptTemplate:
+        "Hilf mir, mich auf den bevorstehenden {eventTitle} am {date} vorzubereiten.",
+    },
     welcomeMessagePatient: `Hallo! Ich bin Ihr Polaris-Assistent.
 
 Ich kann Dokumente zusammenfassen, Sie auf Termine vorbereiten und Ihr Pflegeteam auf dem Laufenden halten.
@@ -299,6 +337,14 @@ Was möchten Sie überprüfen? (zuletzt aktualisiert am {date})`,
     pleaseRespondIn: "请用中文回复。",
     educationalDisclaimer: "此信息仅供教育目的，不能替代专业医疗建议。",
     consultProviderDisclaimer: "在做医疗决定时，请务必咨询您的医疗服务提供者。",
+    dynamicSuggestions: {
+      biomarkerFlaggedTitleTemplate: "{biomarker} 被标记",
+      biomarkerFlaggedPromptTemplate:
+        "请解释为什么我的 {biomarker} 结果似乎被标记，以及我应该如何跟进。",
+      upcomingMilestoneTitle: "即将到来的里程碑",
+      upcomingMilestonePromptTemplate:
+        "请帮助我为 {date} 的即将到来的 {eventTitle} 做准备。",
+    },
     welcomeMessagePatient: `你好！我是你的 Polaris 助手。
 
 我可以总结文档、为你做就诊准备，并让你的护理团队随时了解最新情况。
@@ -369,6 +415,14 @@ Was möchten Sie überprüfen? (zuletzt aktualisiert am {date})`,
     pleaseRespondIn: "請用中文回覆。",
     educationalDisclaimer: "此資訊僅供教育目的，不能替代專業醫療建議。",
     consultProviderDisclaimer: "在做醫療決定時，請務必諮詢您的醫療服務提供者。",
+    dynamicSuggestions: {
+      biomarkerFlaggedTitleTemplate: "{biomarker} 被標記",
+      biomarkerFlaggedPromptTemplate:
+        "請解釋為什麼我的 {biomarker} 結果似乎被標記，以及我應該如何跟進。",
+      upcomingMilestoneTitle: "即將到來的里程碑",
+      upcomingMilestonePromptTemplate:
+        "請幫助我為 {date} 的即將到來的 {eventTitle} 做準備。",
+    },
     welcomeMessagePatient: `你好！我是你的 Polaris 助手。
 
 我可以總結文檔、為你做就診準備，並讓你的護理團隊隨時了解最新情況。
@@ -441,6 +495,14 @@ Was möchten Sie überprüfen? (zuletzt aktualisiert am {date})`,
       "この情報は教育目的のみであり、専門的な医学的アドバイスに代わるものではありません。",
     consultProviderDisclaimer:
       "医療上の決定については、必ず医療提供者にご相談ください。",
+    dynamicSuggestions: {
+      biomarkerFlaggedTitleTemplate: "{biomarker} が異常として検出されました",
+      biomarkerFlaggedPromptTemplate:
+        "{biomarker} の値が異常として表示されている理由と、どのようにフォローアップすべきかを説明してください。",
+      upcomingMilestoneTitle: "今後のマイルストーン",
+      upcomingMilestonePromptTemplate:
+        "{date} の {eventTitle} に向けて準備するのを手伝ってください。",
+    },
     welcomeMessagePatient: `こんにちは！私はあなたのPolarisアシスタントです。
 
 ドキュメントの要約、診察の準備、ケアチームへの最新情報の共有をお手伝いします。
@@ -520,6 +582,14 @@ Was möchten Sie überprüfen? (zuletzt aktualisiert am {date})`,
       "이 정보는 교육 목적일 뿐이며 전문적인 의료 조언을 대체할 수 없습니다.",
     consultProviderDisclaimer:
       "의료 결정에 대해서는 항상 의료 서비스 제공자와 상담하십시오.",
+    dynamicSuggestions: {
+      biomarkerFlaggedTitleTemplate: "{biomarker} 수치가 이상으로 표시됨",
+      biomarkerFlaggedPromptTemplate:
+        "{biomarker} 수치가 이상으로 표시되는 이유와 어떻게 후속 조치를 해야 하는지 설명해 주세요.",
+      upcomingMilestoneTitle: "다가오는 마일스톤",
+      upcomingMilestonePromptTemplate:
+        "{date}에 예정된 {eventTitle}를 준비할 수 있도록 도와주세요.",
+    },
     welcomeMessagePatient: `안녕하세요! 저는 당신의 Polaris 어시스턴트입니다.
 
 문서 요약, 진료 준비, 케어 팀과의 정보 공유를 도와드릴 수 있습니다.
@@ -599,6 +669,14 @@ Was möchten Sie überprüfen? (zuletzt aktualisiert am {date})`,
       "Informasi ini hanya untuk tujuan pendidikan dan tidak menggantikan saran medis profesional.",
     consultProviderDisclaimer:
       "Selalu berkonsultasi dengan penyedia layanan kesehatan Anda untuk keputusan medis.",
+    dynamicSuggestions: {
+      biomarkerFlaggedTitleTemplate: "{biomarker} ditandai",
+      biomarkerFlaggedPromptTemplate:
+        "Jelaskan mengapa hasil {biomarker} saya tampak ditandai dan bagaimana saya harus menindaklanjuti.",
+      upcomingMilestoneTitle: "Tonggak berikutnya",
+      upcomingMilestonePromptTemplate:
+        "Bantu saya bersiap untuk {eventTitle} yang akan datang pada {date}.",
+    },
     welcomeMessagePatient: `Halo! Saya asisten Polaris Anda.
 
 Saya dapat merangkum dokumen, membantu persiapan janji temu, dan menjaga tim perawatan Anda tetap terinformasi.
@@ -679,6 +757,14 @@ Apa yang ingin Anda tinjau? (terakhir diperbarui pada {date})`,
       "Maklumat ini hanya untuk tujuan pendidikan dan tidak menggantikan nasihat perubatan profesional.",
     consultProviderDisclaimer:
       "Sentiasa berunding dengan penyedia penjagaan kesihatan anda untuk keputusan perubatan.",
+    dynamicSuggestions: {
+      biomarkerFlaggedTitleTemplate: "{biomarker} ditandakan",
+      biomarkerFlaggedPromptTemplate:
+        "Terangkan mengapa bacaan {biomarker} saya kelihatan ditandakan dan bagaimana saya perlu membuat susulan.",
+      upcomingMilestoneTitle: "Pencapaian akan datang",
+      upcomingMilestonePromptTemplate:
+        "Bantu saya bersedia untuk {eventTitle} yang akan datang pada {date}.",
+    },
     welcomeMessagePatient: `Hai! Saya pembantu Polaris anda.
 
 Saya boleh meringkaskan dokumen, membantu persediaan janji temu, dan memastikan pasukan penjagaan anda mendapat maklumat terkini.
@@ -759,6 +845,14 @@ Apakah yang ingin anda semak? (terakhir dikemas kini pada {date})`,
       "ข้อมูลนี้มีไว้เพื่อการศึกษาเท่านั้นและไม่สามารถแทนที่คำแนะนำทางการแพทย์แบบมืออาชีพได้",
     consultProviderDisclaimer:
       "ปรึกษาผู้ให้บริการด้านสุขภาพของคุณเสมอสำหรับการตัดสินใจทางการแพทย์",
+    dynamicSuggestions: {
+      biomarkerFlaggedTitleTemplate: "{biomarker} ถูกทำเครื่องหมาย",
+      biomarkerFlaggedPromptTemplate:
+        "อธิบายว่าทำไมค่าของ {biomarker} ของฉันจึงถูกทำเครื่องหมาย และฉันควรติดตามอย่างไร",
+      upcomingMilestoneTitle: "เหตุการณ์สำคัญที่กำลังจะมาถึง",
+      upcomingMilestonePromptTemplate:
+        "ช่วยฉันเตรียมตัวสำหรับ {eventTitle} ที่กำลังจะมาถึงในวันที่ {date}.",
+    },
     welcomeMessagePatient: `สวัสดีครับ/ค่ะ! ผม/ดิฉันเป็นผู้ช่วย Polaris ของคุณ
 
 ผม/ดิฉันสามารถสรุปเอกสาร เตรียมความพร้อมสำหรับการนัดหมาย และคอยแจ้งข้อมูลล่าสุดให้ทีมดูแลของคุณทราบ
@@ -831,6 +925,14 @@ Apakah yang ingin anda semak? (terakhir dikemas kini pada {date})`,
       "Thông tin này chỉ dành cho mục đích giáo dục và không thay thế lời khuyên y tế chuyên nghiệp.",
     consultProviderDisclaimer:
       "Luôn tham khảo nhà cung cấp dịch vụ chăm sóc sức khỏe của bạn để đưa ra quyết định y tế.",
+    dynamicSuggestions: {
+      biomarkerFlaggedTitleTemplate: "{biomarker} bị gắn cờ",
+      biomarkerFlaggedPromptTemplate:
+        "Giải thích vì sao chỉ số {biomarker} của tôi có vẻ bị gắn cờ và tôi nên theo dõi như thế nào.",
+      upcomingMilestoneTitle: "Cột mốc sắp tới",
+      upcomingMilestonePromptTemplate:
+        "Giúp tôi chuẩn bị cho {eventTitle} sắp tới vào {date}.",
+    },
     welcomeMessagePatient: `Xin chào! Tôi là trợ lý Polaris của bạn.
 
 Tôi có thể tóm tắt tài liệu, giúp bạn chuẩn bị cho các cuộc hẹn và cập nhật thông tin cho đội ngũ chăm sóc của bạn.
@@ -911,6 +1013,14 @@ Bạn muốn xem xét nội dung nào? (cập nhật lần cuối vào {date})`,
       "هذه المعلومات لأغراض تعليمية فقط ولا تحل محل المشورة الطبية المهنية.",
     consultProviderDisclaimer:
       "استشر دائماً مقدم الرعاية الصحية الخاص بك لاتخاذ القرارات الطبية.",
+    dynamicSuggestions: {
+      biomarkerFlaggedTitleTemplate: "تم وضع علامة على {biomarker}",
+      biomarkerFlaggedPromptTemplate:
+        "اشرح لماذا تبدو قراءة {biomarker} لديّ مُعلَّمة وكيف ينبغي أن أتابع الأمر.",
+      upcomingMilestoneTitle: "محطة قادمة",
+      upcomingMilestonePromptTemplate:
+        "ساعدني على الاستعداد لـ {eventTitle} القادم في {date}.",
+    },
     welcomeMessagePatient: `مرحباً! أنا مساعد Polaris الخاص بك.
 
 يمكنني تلخيص المستندات، وتجهيزك للمواعيد، وإبقاء فريق الرعاية الخاص بك على اطلاع دائم.

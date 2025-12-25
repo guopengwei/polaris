@@ -1,5 +1,8 @@
 import { z } from "zod";
 
+import { fallbackDictionary } from "~/lib/i18n/dictionaries";
+import type { TranslationDictionary } from "~/lib/i18n/types";
+
 export const PENDING_USER_ROLE = "pending" as const;
 
 export const USER_ROLE_VALUES = [
@@ -41,26 +44,6 @@ export const ROLE_PERSONA_MAP: Record<ActiveUserRole, RolePersona> = {
   admin: "admin",
 };
 
-export const ROLE_LABELS: Record<SignUpRole, string> = {
-  patient: "Patient or Family",
-  caregiver_support: "Support Team",
-};
-
-export const ROLE_DESCRIPTIONS: Record<SignUpRole, string> = {
-  patient:
-    "I’m living with cancer or helping my family manage our treatment journey.",
-  caregiver_support:
-    "I’m part of the patient’s support network — family, friends, or care professionals.",
-};
-
-export const ROLE_DISPLAY_LABELS: Record<ActiveUserRole, string> = {
-  patient: "Patient or Family Member",
-  caregiver_support: "Support Team",
-  caregiver_family_doctor: "Family Doctor",
-  caregiver_oncologist: "Oncologist",
-  admin: "Administrator",
-};
-
 export const userRoleSchema = z.enum(ALL_USER_ROLE_VALUES);
 export const signUpRoleSchema = z.enum(SIGN_UP_ROLE_VALUES);
 
@@ -90,13 +73,6 @@ export function isAdminRole(role: unknown): role is "admin" {
   return role === "admin";
 }
 
-export const SIGN_UP_ROLE_OPTIONS = SIGN_UP_ROLE_VALUES.map((value) => ({
-  value,
-  label: ROLE_LABELS[value],
-  description: ROLE_DESCRIPTIONS[value],
-  persona: ROLE_PERSONA_MAP[value],
-}));
-
 export function isValidUserRole(role: unknown): role is ActiveUserRole {
   return (
     typeof role === "string" &&
@@ -120,11 +96,15 @@ export function toCareRole(role: unknown): "patient" | "caregiver" {
   return isCaregiverRole(role) ? "caregiver" : "patient";
 }
 
-export function getRoleDisplayName(role: UserRole): string {
+export function getRoleDisplayName(
+  role: UserRole,
+  dictionary: TranslationDictionary = fallbackDictionary,
+): string {
+  const roles = dictionary.common.roles;
   if (isValidUserRole(role)) {
-    return ROLE_DISPLAY_LABELS[role];
+    return roles[role];
   }
-  return ROLE_DISPLAY_LABELS.patient;
+  return roles.patient;
 }
 
 export function mapCarePersonaToUserRole(
@@ -139,8 +119,6 @@ export type CaregiverPermissionRole =
 export type CaregiverPermissionRoleInput = CaregiverPermissionRole | "edit";
 
 export type CaregiverPermissionConfig = {
-  label: string;
-  description: string;
   capabilities: {
     documents: "read" | "write";
     messages: "read" | "write";
@@ -154,9 +132,6 @@ export const caregiverPermissionConfig: Record<
   CaregiverPermissionConfig
 > = {
   view: {
-    label: "View Only",
-    description:
-      "Can review documents, tasks, and messages but cannot make changes.",
     capabilities: {
       documents: "read",
       messages: "read",
@@ -165,9 +140,6 @@ export const caregiverPermissionConfig: Record<
     },
   },
   manage: {
-    label: "Can Manage",
-    description:
-      "Full access to send messages, update tasks, upload documents, and manage permissions.",
     capabilities: {
       documents: "write",
       messages: "write",

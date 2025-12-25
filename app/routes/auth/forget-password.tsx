@@ -1,5 +1,6 @@
 import { getFormProps, getInputProps, useForm } from "@conform-to/react";
 import { getZodConstraint, parseWithZod } from "@conform-to/zod";
+import { useMemo } from "react";
 import { Form, Link } from "react-router";
 import { toast } from "sonner";
 
@@ -12,7 +13,7 @@ import { resolveClientLanguage } from "~/lib/i18n/client";
 import { useTranslations } from "~/lib/i18n/context";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries";
 import { getMetaDictionary } from "~/lib/i18n/meta";
-import { forgetPasswordSchema } from "~/lib/validations/auth";
+import { createForgetPasswordSchema } from "~/lib/validations/auth";
 import type { Route } from "./+types/forget-password";
 
 export const meta: Route.MetaFunction = ({ matches }) => {
@@ -21,7 +22,9 @@ export const meta: Route.MetaFunction = ({ matches }) => {
 };
 
 export async function clientAction({ request }: Route.ClientActionArgs) {
-  const dictionary = getMergedDictionary(resolveClientLanguage(request)).auth;
+  const dictionary = getMergedDictionary(resolveClientLanguage(request));
+  const authCopy = dictionary.auth;
+  const forgetPasswordSchema = createForgetPasswordSchema(dictionary);
   const formData = await request.formData();
   const submission = parseWithZod(formData, { schema: forgetPasswordSchema });
 
@@ -35,14 +38,18 @@ export async function clientAction({ request }: Route.ClientActionArgs) {
   });
 
   return error
-    ? toast.error(error.message || dictionary.errors.unexpectedError)
-    : toast.success(dictionary.forgotPassword.successToast);
+    ? toast.error(error.message || authCopy.errors.unexpectedError)
+    : toast.success(authCopy.forgotPassword.successToast);
 }
 
 export default function ForgetPasswordRoute() {
+  const dictionary = useTranslations();
   const {
     auth: { common: authCommon, forgotPassword },
-  } = useTranslations();
+  } = dictionary;
+  const forgetPasswordSchema = useMemo(() => {
+    return createForgetPasswordSchema(dictionary);
+  }, [dictionary]);
   const [form, fields] = useForm({
     onValidate({ formData }) {
       return parseWithZod(formData, { schema: forgetPasswordSchema });

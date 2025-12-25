@@ -14,6 +14,7 @@ import {
   CollapsibleContent,
   CollapsibleTrigger,
 } from "~/components/ui/collapsible";
+import { DEEP_SEARCH_FALLBACK_ROUND_SUMMARY } from "~/lib/constants/deep-search";
 import { useI18n, useTranslations } from "~/lib/i18n/context";
 import { getIntlLocaleTag } from "~/lib/i18n/intl";
 import type { DeepSearchRoundDetails } from "~/lib/services/deep-search-worker.server";
@@ -29,6 +30,10 @@ export function RoundBreakdown({ round, defaultOpen }: RoundBreakdownProps) {
   const t = useTranslations().dashboard.deepSearch;
   const tv = t.reportViewer;
   const { language } = useI18n();
+  const summary =
+    round.summary?.trim() === DEEP_SEARCH_FALLBACK_ROUND_SUMMARY
+      ? t.errors.roundSummaryFallback
+      : round.summary;
 
   return (
     <Card className="border-border/60">
@@ -50,9 +55,7 @@ export function RoundBreakdown({ round, defaultOpen }: RoundBreakdownProps) {
             </span>
           </div>
           <div className="flex items-center justify-between gap-4">
-            <CardTitle className="text-base leading-tight">
-              {round.summary}
-            </CardTitle>
+            <CardTitle className="text-base leading-tight">{summary}</CardTitle>
             <CollapsibleTrigger asChild>
               <button
                 type="button"
