@@ -2,7 +2,8 @@ import { type ChangeEvent, useEffect, useRef, useState } from "react";
 import { useFetcher } from "react-router";
 import { toast } from "sonner";
 import { formatBytes } from "~/hooks/use-file-upload";
-import { useTranslations } from "~/lib/i18n/context";
+import { useI18n, useTranslations } from "~/lib/i18n/context";
+import { getIntlLocaleTag } from "~/lib/i18n/intl";
 import {
   ACCEPTED_IMAGE_TYPES,
   MAX_FILE_SIZE,
@@ -17,6 +18,7 @@ export function AvatarSelector({
   placeholderUrl: string;
 }) {
   const dictionary = useTranslations();
+  const { language } = useI18n();
   const { avatarSelector: t } = dictionary.common;
 
   const [previewUrl, setPreviewUrl] = useState<string | null>(avatarUrl);
@@ -32,7 +34,10 @@ export function AvatarSelector({
 
     if (file.size > MAX_FILE_SIZE) {
       toast.error(
-        t.fileSizeError.replace("{maxSize}", formatBytes(MAX_FILE_SIZE)),
+        t.fileSizeError.replace(
+          "{maxSize}",
+          formatBytes(MAX_FILE_SIZE, { locale: getIntlLocaleTag(language) }),
+        ),
       );
       return;
     }

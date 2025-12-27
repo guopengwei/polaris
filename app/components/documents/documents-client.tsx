@@ -19,7 +19,6 @@ import {
   VirtualCardView,
   VirtualTable,
 } from "~/components/ui/virtual-table";
-import { getDocumentStatusLabel } from "~/lib/documents/status";
 import {
   useDocumentStatusSummary,
   useInfiniteDocuments,
@@ -274,7 +273,7 @@ function DocumentsTable({
         render: (_value, doc) => {
           return (
             <StatusBadge status={doc.status}>
-              {getDocumentStatusLabel(doc.status)}
+              {listStrings.filters[doc.status]}
             </StatusBadge>
           );
         },
@@ -383,7 +382,7 @@ function DocumentsTable({
           </div>
           <div className="flex flex-col items-end gap-1">
             <StatusBadge status={doc.status}>
-              {getDocumentStatusLabel(doc.status)}
+              {listStrings.filters[doc.status]}
             </StatusBadge>
           </div>
         </div>

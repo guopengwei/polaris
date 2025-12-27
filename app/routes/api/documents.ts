@@ -72,6 +72,7 @@ export async function action({ request, context }: Route.ActionArgs) {
       documentType: typeof documentType === "string" ? documentType : undefined,
       traceId,
       language: effectiveLanguage.language,
+      uiLanguage: languageResolution.language,
     });
 
     const headers =

@@ -136,13 +136,20 @@ export async function action({ request, params }: ActionFunctionArgs) {
     if (!isTaskColumn(column)) {
       return data({ error: "invalid-column" }, { status: 400 });
     }
-    await createSupportTask({
-      patientId,
-      column,
-      title,
-      createdBy: user.id,
-      assigneeId: isCaregiverRole(user.role) ? user.id : null,
-    });
+    try {
+      await createSupportTask({
+        patientId,
+        column,
+        title,
+        createdBy: user.id,
+        assigneeId: isCaregiverRole(user.role) ? user.id : null,
+      });
+    } catch (error) {
+      if (error instanceof Error && error.message === "title-required") {
+        return data({ error: error.message }, { status: 400 });
+      }
+      throw error;
+    }
     return data({ status: "success" });
   }
 
@@ -166,13 +173,20 @@ export async function action({ request, params }: ActionFunctionArgs) {
     if (beforeTaskId === taskId) {
       return data({ status: "noop" });
     }
-    await moveSupportTask({
-      patientId,
-      taskId,
-      column,
-      beforeTaskId,
-      actorId: user.id,
-    });
+    try {
+      await moveSupportTask({
+        patientId,
+        taskId,
+        column,
+        beforeTaskId,
+        actorId: user.id,
+      });
+    } catch (error) {
+      if (error instanceof Error && error.message === "task-not-found") {
+        return data({ error: error.message }, { status: 404 });
+      }
+      throw error;
+    }
     return data({ status: "success" });
   }
 
@@ -251,16 +265,23 @@ export async function action({ request, params }: ActionFunctionArgs) {
       return data({ error: "no-changes" }, { status: 400 });
     }
 
-    await updateSupportTaskMetadata({
-      patientId,
-      taskId,
-      dueDate,
-      assigneeId,
-      title,
-      description,
-      priority,
-      actorId: user.id,
-    });
+    try {
+      await updateSupportTaskMetadata({
+        patientId,
+        taskId,
+        dueDate,
+        assigneeId,
+        title,
+        description,
+        priority,
+        actorId: user.id,
+      });
+    } catch (error) {
+      if (error instanceof Error && error.message === "task-not-found") {
+        return data({ error: error.message }, { status: 404 });
+      }
+      throw error;
+    }
     return data({ status: "success" });
   }
 

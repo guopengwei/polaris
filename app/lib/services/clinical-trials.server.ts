@@ -6,6 +6,7 @@ import {
   deepResearchRequests,
   deepResearchTrials,
 } from "~/lib/database/schema";
+import { en } from "~/lib/i18n/locales/en";
 
 type ClinicalTrialMatchRecord = typeof clinicalTrialMatches.$inferSelect;
 type DeepResearchTrialRecord = typeof deepResearchTrials.$inferSelect;
@@ -143,58 +144,94 @@ export function computeTrialEligibilityStats(
 
 export function buildTrialShareSummary({
   patientName,
+  patientNameFallback = en.common.labels.patient,
+  copy = DEFAULT_TRIAL_SHARE_SUMMARY_COPY,
   trials,
   selectedIds,
 }: {
   patientName?: string | null;
+  patientNameFallback?: string;
+  copy?: TrialShareSummaryCopy;
   trials: TrialMatch[];
   selectedIds: string[];
 }): string {
   const selectedSet = new Set(selectedIds);
+
+  if (selectedIds.length === 0) {
+    throw new Error("trial-selection-required");
+  }
+
   const selectedTrials = trials.filter((trial) => selectedSet.has(trial.id));
 
   if (selectedTrials.length === 0) {
-    throw new Error("At least one trial must be selected to build a summary.");
+    throw new Error("trial-selection-mismatch");
   }
 
-  const introName = patientName ? `${patientName}'s` : "Patient";
-  const lines: string[] = [`${introName} clinical trial shortlist`, ""];
+  const name =
+    patientName && patientName.trim().length > 0
+      ? patientName.trim()
+      : patientNameFallback;
+  const lines: string[] = [formatTemplate(copy.titleTemplate, { name }), ""];
 
   for (const trial of selectedTrials) {
-    const criteriaText = trial.matchedCriteria.length
-      ? `Matched: ${trial.matchedCriteria.join(", ")}.`
-      : null;
-    const missingText = trial.missingInformation.length
-      ? `Missing: ${trial.missingInformation.join(", ")}.`
-      : null;
-    const locationText = trial.location ? `Location: ${trial.location}.` : null;
-    const sponsorText = trial.sponsor ? `Sponsor: ${trial.sponsor}.` : null;
-    const scoreText =
-      typeof trial.rankingScore === "number"
-        ? `Score ${trial.rankingScore}/100`
-        : null;
-
     const summaryParts = [
-      scoreText,
-      trial.status ? `Status: ${trial.status}` : null,
-      locationText,
-      sponsorText,
-      criteriaText,
-      missingText,
+      formatTemplate(copy.scoreTemplate, { score: String(trial.rankingScore) }),
+      trial.status
+        ? formatTemplate(copy.statusTemplate, { status: trial.status })
+        : null,
+      trial.location
+        ? formatTemplate(copy.locationTemplate, { location: trial.location })
+        : null,
+      trial.sponsor
+        ? formatTemplate(copy.sponsorTemplate, { sponsor: trial.sponsor })
+        : null,
+      trial.matchedCriteria.length
+        ? formatTemplate(copy.matchedTemplate, {
+            criteria: trial.matchedCriteria.join(", "),
+          })
+        : null,
+      trial.missingInformation.length
+        ? formatTemplate(copy.missingTemplate, {
+            items: trial.missingInformation.join(", "),
+          })
+        : null,
       trial.rationale ?? null,
-    ].filter(Boolean);
+    ].filter((entry): entry is string => Boolean(entry));
 
     lines.push(
-      `• ${trial.title} (NCT ${trial.nctId}) — ${summaryParts.join(" ")}`,
+      formatTemplate(copy.trialLineTemplate, {
+        title: trial.title,
+        nctId: trial.nctId,
+        details: summaryParts.join(" "),
+      }),
     );
   }
 
-  lines.push(
-    "",
-    "Prepared via Polaris trial wizard. Reach out if you need expanded eligibility details or next steps.",
-  );
+  lines.push("", copy.footer);
 
   return lines.join("\n");
+}
+
+export type TrialShareSummaryCopy = {
+  titleTemplate: string;
+  trialLineTemplate: string;
+  scoreTemplate: string;
+  statusTemplate: string;
+  locationTemplate: string;
+  sponsorTemplate: string;
+  matchedTemplate: string;
+  missingTemplate: string;
+  footer: string;
+};
+
+const DEFAULT_TRIAL_SHARE_SUMMARY_COPY: TrialShareSummaryCopy =
+  en.dashboard.trials.shareSummary;
+
+function formatTemplate(template: string, values: Record<string, string>) {
+  return Object.entries(values).reduce(
+    (result, [key, value]) => result.replaceAll(`{${key}}`, value),
+    template,
+  );
 }
 
 async function fetchDeepResearchTrials(patientId: string) {

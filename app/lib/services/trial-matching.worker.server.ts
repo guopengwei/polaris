@@ -11,6 +11,9 @@ import {
   patientContextSnapshots,
   trialMatchingJobs,
 } from "~/lib/database/schema";
+import { DEFAULT_LANGUAGE, isLanguageCode } from "~/lib/i18n/config";
+import { getMergedDictionary } from "~/lib/i18n/dictionaries";
+import type { LanguageCode } from "~/lib/i18n/types";
 import { updatePatientContextSnapshot } from "~/lib/services/patient-context.server";
 import { clampTrialAssessmentLimit } from "~/lib/services/trial-matching/constants";
 import {
@@ -82,6 +85,12 @@ export async function triggerTrialMatchingJob(
     strictLocation?: boolean;
   },
 ): Promise<TrialMatchingJobResult> {
+  const resolvedUiLanguage: LanguageCode = isLanguageCode(input.language)
+    ? input.language
+    : DEFAULT_LANGUAGE;
+  const uiCopy = getMergedDictionary(resolvedUiLanguage);
+  const actionsT = uiCopy.dashboard.trials.actions;
+
   const queue = env.TRIAL_MATCHING_QUEUE;
   if (!queue) {
     throw new Error("TRIAL_MATCHING_QUEUE binding is not configured");
@@ -90,9 +99,7 @@ export async function triggerTrialMatchingJob(
   const limit = clampTrialAssessmentLimit(input.assessmentLimit);
   const snapshot = await resolveSnapshot(input.patientId);
   if (!snapshot) {
-    throw new Error(
-      "We need at least one document or self-report to run trial matching.",
-    );
+    throw new Error(actionsT.insufficientData);
   }
 
   const now = new Date();
@@ -180,6 +187,12 @@ export async function triggerSingleTrialAssessment(
     language?: string;
   },
 ): Promise<TrialMatchingJobResult> {
+  const resolvedUiLanguage: LanguageCode = isLanguageCode(input.language)
+    ? input.language
+    : DEFAULT_LANGUAGE;
+  const uiCopy = getMergedDictionary(resolvedUiLanguage);
+  const actionsT = uiCopy.dashboard.trials.actions;
+
   const queue = env.TRIAL_MATCHING_QUEUE;
   if (!queue) {
     throw new Error("TRIAL_MATCHING_QUEUE binding is not configured");
@@ -195,15 +208,13 @@ export async function triggerSingleTrialAssessment(
   const normalizedMatchNctId = match?.nctId?.trim().toUpperCase();
 
   if (!match || normalizedMatchNctId !== normalizedRequestedNctId) {
-    throw new Error("Trial not found or access denied.");
+    throw new Error(actionsT.trialNotFound);
   }
   const validatedNctId = match.nctId;
 
   const snapshot = await resolveSnapshot(input.patientId);
   if (!snapshot) {
-    throw new Error(
-      "We need at least one document or self-report to assess a trial.",
-    );
+    throw new Error(actionsT.insufficientData);
   }
 
   const jobId = crypto.randomUUID();

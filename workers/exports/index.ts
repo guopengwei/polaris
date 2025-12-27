@@ -201,23 +201,20 @@ async function processCampaignExportMessage(
     const exportError =
       error instanceof DataExportError
         ? error
-        : new DataExportError("Unexpected export failure.", 500);
+        : new DataExportError("unexpected_error", 500);
 
     await db
       .update(campaignExportJobs)
       .set({
         status: "failed",
-        errorCode:
-          exportError instanceof DataExportError
-            ? "DATA_EXPORT_ERROR"
-            : "ERROR",
-        errorMessage: exportError.message,
+        errorCode: exportError.code,
+        errorMessage: null,
         completedAt: new Date(),
       })
       .where(eq(campaignExportJobs.id, message.jobId));
 
     const retryable = !(error instanceof DataExportError);
-    throw new CampaignExportWorkerError(exportError.message, retryable);
+    throw new CampaignExportWorkerError(exportError.code, retryable);
   }
 }
 

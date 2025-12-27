@@ -28,6 +28,7 @@ import { logWorkspaceView } from "~/lib/services/audit-log.server";
 import {
   type DeepSearchReportSummary,
   type DeepSearchReportView,
+  DeepSearchTriggerError,
   listDeepSearchReports,
   triggerDeepSearch,
 } from "~/lib/services/deep-search-worker.server";
@@ -147,6 +148,12 @@ export async function action({ request, params }: ActionFunctionArgs) {
 
     return data<ActionResult>({ success: true, reportId });
   } catch (error) {
+    if (error instanceof DeepSearchTriggerError) {
+      return data<ActionResult>(
+        { success: false, error: "insufficient-data", message: error.message },
+        { status: error.statusCode },
+      );
+    }
     console.error("Deep search action error:", error);
     return data<ActionResult>(
       {

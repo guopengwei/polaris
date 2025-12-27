@@ -876,7 +876,10 @@ function SecondOpinionDisplay({
     );
   }
 
-  const report = normalizeSecondOpinionReport(opinion.report);
+  const report = normalizeSecondOpinionReport(
+    opinion.report,
+    t.report.fallback,
+  );
 
   return (
     <Card>

@@ -78,7 +78,7 @@ export async function createSupportTask({
 }) {
   const trimmedTitle = title.trim();
   if (!trimmedTitle) {
-    throw new Error("Task title is required.");
+    throw new Error("title-required");
   }
   const now = new Date();
   const position = await getNextPosition(patientId, column);
@@ -129,7 +129,7 @@ export async function moveSupportTask({
     where: and(eq(todo.id, taskId), eq(todo.patientId, patientId)),
   });
   if (!existingTask) {
-    throw new Error("Task not found.");
+    throw new Error("task-not-found");
   }
 
   const now = new Date();
@@ -193,7 +193,7 @@ export async function updateSupportTaskMetadata({
   });
 
   if (!currentTask) {
-    throw new Error("Task not found.");
+    throw new Error("task-not-found");
   }
 
   const updates: Partial<typeof todo.$inferInsert> = {

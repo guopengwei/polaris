@@ -105,11 +105,15 @@ export function createRateLimitKey(
 /**
  * Rate limit middleware for Remix loaders/actions
  */
-export function requireRateLimit(key: string, config: RateLimitConfig): void {
+export function requireRateLimit(
+  key: string,
+  config: RateLimitConfig,
+  message: string,
+): void {
   const result = checkRateLimit(key, config);
 
   if (!result.allowed) {
-    throw new Response("Too Many Requests", {
+    throw new Response(message, {
       status: 429,
       headers: {
         "Retry-After": String(result.retryAfter ?? 60),

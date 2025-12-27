@@ -23,7 +23,12 @@ export async function loader({ params, request, context }: Route.LoaderArgs) {
     return new Response(messages.documentNotFound, { status: 404 });
   }
 
-  await assertPatientAccess(user.id, user.role, record.patientId);
+  await assertPatientAccess(
+    user.id,
+    user.role,
+    record.patientId,
+    uiCopy.common.messages.forbidden,
+  );
 
   const object = await context.cloudflare.env.R2.get(record.storageKey);
   if (!object) {

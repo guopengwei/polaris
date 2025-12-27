@@ -10,10 +10,16 @@ import {
   documentProcessingJobs,
   documents,
   patientContextSnapshots,
+  patientProfiles,
   patientSelfReports,
   timelineEvents,
   todo,
 } from "~/lib/database/schema";
+import { DEFAULT_LANGUAGE, isLanguageCode } from "~/lib/i18n/config";
+import { getMergedDictionary } from "~/lib/i18n/dictionaries";
+import { formatTranslation } from "~/lib/i18n/format";
+import { en } from "~/lib/i18n/locales/en";
+import type { LanguageCode } from "~/lib/i18n/types";
 
 type PolarisDb = DrizzleD1Database<typeof schema>;
 
@@ -81,11 +87,12 @@ export async function updatePatientContextSnapshot(
       info?: (message: string, meta?: Record<string, unknown>) => void;
       warn?: (message: string, meta?: Record<string, unknown>) => void;
     };
+    language?: LanguageCode;
   },
 ): Promise<{ hash: string; updated: boolean }> {
   const logger = options?.logger;
 
-  const context = await buildPatientContext(db, patientId, logger);
+  const context = await buildPatientContext(db, patientId, options);
   if (!context) {
     logger?.info?.(
       "Skipping context snapshot update; no patient data available",
@@ -142,12 +149,13 @@ export async function ensureLatestSnapshot(
       info?: (message: string, meta?: Record<string, unknown>) => void;
       warn?: (message: string, meta?: Record<string, unknown>) => void;
     };
+    language?: LanguageCode;
   },
 ): Promise<typeof patientContextSnapshots.$inferSelect | null> {
   const logger = options?.logger;
 
   // Build current context (includes all data types)
-  const context = await buildPatientContext(db, patientId, logger);
+  const context = await buildPatientContext(db, patientId, options);
   if (!context) {
     logger?.info?.("No patient data available for snapshot", { patientId });
     return null;
@@ -240,11 +248,15 @@ export async function ensureLatestSnapshot(
 async function buildPatientContext(
   db: PolarisDb,
   patientId: string,
-  logger?: {
-    info?: (message: string, meta?: Record<string, unknown>) => void;
-    warn?: (message: string, meta?: Record<string, unknown>) => void;
+  options?: {
+    logger?: {
+      info?: (message: string, meta?: Record<string, unknown>) => void;
+      warn?: (message: string, meta?: Record<string, unknown>) => void;
+    };
+    language?: LanguageCode;
   },
 ): Promise<ContextSnapshot | null> {
+  const logger = options?.logger;
   const [
     insights,
     reports,
@@ -272,7 +284,14 @@ async function buildPatientContext(
     }
   })();
 
-  const summarySections: string[] = ["# Patient Context Snapshot", ""];
+  const language = await resolveSnapshotLanguage(
+    db,
+    patientId,
+    options?.language,
+  );
+  const copy = getMergedDictionary(language).common.patientContextSnapshot;
+
+  const summarySections: string[] = [copy.headings.snapshot, ""];
   const documentIds: string[] = [];
   let hasContent = false;
 
@@ -284,11 +303,11 @@ async function buildPatientContext(
   };
 
   const uniqueInsights = dedupeInsightsByDocument(insights, 25);
-  appendSection(buildDocumentSummarySection(uniqueInsights, documentIds));
-  appendSection(buildSelfReportSection(reports));
-  appendSection(buildBiomarkerSection(biomarkers));
-  appendSection(buildTimelineSection(events));
-  appendSection(buildTodoSection(todos));
+  appendSection(buildDocumentSummarySection(uniqueInsights, documentIds, copy));
+  appendSection(buildSelfReportSection(reports, copy));
+  appendSection(buildBiomarkerSection(biomarkers, copy));
+  appendSection(buildTimelineSection(events, copy));
+  appendSection(buildTodoSection(todos, copy));
 
   const allQueries = [
     ...chatQueries.map((q) => ({
@@ -309,7 +328,7 @@ async function buildPatientContext(
     })
     .slice(0, 20);
 
-  appendSection(buildQuestionSection(allQueries));
+  appendSection(buildQuestionSection(allQueries, copy));
 
   if (!hasContent) {
     return null;
@@ -321,6 +340,30 @@ async function buildPatientContext(
     JSON.stringify({ summary: rawSummary, documentIds }),
   );
   return { summary, documentIds, hash };
+}
+
+type PatientContextSnapshotCopy = typeof en.common.patientContextSnapshot;
+
+async function resolveSnapshotLanguage(
+  db: PolarisDb,
+  patientId: string,
+  overrideLanguage?: LanguageCode,
+): Promise<LanguageCode> {
+  if (overrideLanguage) {
+    return overrideLanguage;
+  }
+
+  const profile = await db.query.patientProfiles.findFirst({
+    where: eq(patientProfiles.patientId, patientId),
+    columns: { preferredLanguage: true },
+  });
+
+  const storedLanguage = profile?.preferredLanguage;
+  if (storedLanguage && isLanguageCode(storedLanguage)) {
+    return storedLanguage;
+  }
+
+  return DEFAULT_LANGUAGE;
 }
 
 async function fetchPatientContextData(
@@ -506,9 +549,10 @@ async function upsertContextSnapshot(
 
 function describeBiomarkerValue(
   row: typeof biomarkerResults.$inferSelect,
+  notReported: string,
 ): string {
   if (row.resultType === "qualitative") {
-    return row.stringValue?.trim() || "Not reported";
+    return row.stringValue?.trim() || notReported;
   }
   if (typeof row.value === "number" && Number.isFinite(row.value)) {
     const unit = row.unit?.trim() ? ` ${row.unit.trim()}` : "";
@@ -517,12 +561,12 @@ function describeBiomarkerValue(
   if (row.stringValue?.trim()) {
     return row.stringValue.trim();
   }
-  return "Not reported";
+  return notReported;
 }
 
-function formatObservedDate(value: string | null): string {
+function formatObservedDate(value: string | null, unknownDate: string): string {
   if (!value) {
-    return "an unknown date";
+    return unknownDate;
   }
   const parsed = Date.parse(value);
   if (Number.isNaN(parsed)) {
@@ -590,26 +634,31 @@ function buildDocumentSummarySection(
     updatedAt: Date | string | number | null;
   }>,
   documentIds: string[],
+  copy: PatientContextSnapshotCopy,
 ): string[] | null {
   const lines: string[] = [];
   insights.forEach((insight, index) => {
     const baseSummary =
       insight.summary && insight.summary.trim().length > 0
         ? insight.summary
-        : `Summary not available yet for document ${insight.documentId.slice(0, 8)}`;
+        : formatTranslation(copy.documentSummaryUnavailableTemplate, {
+            id: insight.documentId.slice(0, 8),
+          });
     const normalizedSummary = truncateForSnapshot(
       sanitizeMarkdownText(baseSummary),
       600,
     );
     const updatedAt = formatSnapshotDate(insight.updatedAt);
-    const metadata = updatedAt ? ` _(updated ${updatedAt})_` : "";
+    const metadata = updatedAt
+      ? formatTranslation(copy.updatedTemplate, { date: updatedAt })
+      : "";
     lines.push(`${index + 1}. ${normalizedSummary}${metadata}`);
     documentIds.push(insight.documentId);
   });
   if (lines.length === 0) {
     return null;
   }
-  return ["## Document Summaries", ...lines, ""];
+  return [copy.headings.documentSummaries, ...lines, ""];
 }
 
 function buildSelfReportSection(
@@ -620,22 +669,30 @@ function buildSelfReportSection(
     severity: string | null;
     notes: string | null;
   }>,
+  copy: PatientContextSnapshotCopy,
 ): string[] | null {
   if (reports.length === 0) {
     return null;
   }
   const rows = reports.map((report) => [
-    formatSnapshotDate(report.recordedAt) ?? "unknown",
-    sanitizeMarkdownText(report.category ?? "symptom"),
+    formatSnapshotDate(report.recordedAt) ?? copy.defaults.unknown,
+    sanitizeMarkdownText(report.category ?? copy.defaults.symptomCategory),
     sanitizeMarkdownText(report.symptom),
     sanitizeMarkdownText(report.severity),
     truncateForSnapshot(sanitizeMarkdownText(report.notes)),
   ]);
   return [
-    "## Self Reports",
+    copy.headings.selfReports,
     ...buildMarkdownTable(
-      ["Date", "Category", "Symptom", "Severity", "Notes"],
+      [
+        copy.tables.selfReports.headers.date,
+        copy.tables.selfReports.headers.category,
+        copy.tables.selfReports.headers.symptom,
+        copy.tables.selfReports.headers.severity,
+        copy.tables.selfReports.headers.notes,
+      ],
       rows,
+      { emptyCellFallback: copy.defaults.dash },
     ),
     "",
   ];
@@ -643,19 +700,31 @@ function buildSelfReportSection(
 
 function buildBiomarkerSection(
   biomarkers: (typeof biomarkerResults.$inferSelect)[],
+  copy: PatientContextSnapshotCopy,
 ): string[] | null {
   if (biomarkers.length === 0) {
     return null;
   }
   const rows = biomarkers.map((biomarker) => [
-    sanitizeMarkdownText(biomarker.biomarker ?? "Unknown biomarker"),
-    sanitizeMarkdownText(describeBiomarkerValue(biomarker)),
-    biomarker.isFlagged ? "yes" : "no",
-    formatObservedDate(biomarker.observedAt),
+    sanitizeMarkdownText(biomarker.biomarker ?? copy.defaults.unknownBiomarker),
+    sanitizeMarkdownText(
+      describeBiomarkerValue(biomarker, copy.defaults.notReported),
+    ),
+    biomarker.isFlagged ? copy.defaults.yes : copy.defaults.no,
+    formatObservedDate(biomarker.observedAt, copy.defaults.unknownDate),
   ]);
   return [
-    "## Biomarkers",
-    ...buildMarkdownTable(["Biomarker", "Value", "Flagged", "Observed"], rows),
+    copy.headings.biomarkers,
+    ...buildMarkdownTable(
+      [
+        copy.tables.biomarkers.headers.biomarker,
+        copy.tables.biomarkers.headers.value,
+        copy.tables.biomarkers.headers.flagged,
+        copy.tables.biomarkers.headers.observed,
+      ],
+      rows,
+      { emptyCellFallback: copy.defaults.dash },
+    ),
     "",
   ];
 }
@@ -667,19 +736,29 @@ function buildTimelineSection(
     title: string | null;
     description: string | null;
   }>,
+  copy: PatientContextSnapshotCopy,
 ): string[] | null {
   if (events.length === 0) {
     return null;
   }
   const rows = events.map((event) => [
-    formatSnapshotDate(event.eventDate) ?? "unknown",
-    sanitizeMarkdownText(event.eventType ?? "event"),
-    sanitizeMarkdownText(event.title ?? "Untitled event"),
+    formatSnapshotDate(event.eventDate) ?? copy.defaults.unknown,
+    sanitizeMarkdownText(event.eventType ?? copy.defaults.eventType),
+    sanitizeMarkdownText(event.title ?? copy.defaults.untitledEvent),
     truncateForSnapshot(sanitizeMarkdownText(event.description)),
   ]);
   return [
-    "## Timeline",
-    ...buildMarkdownTable(["Date", "Type", "Title", "Description"], rows),
+    copy.headings.timeline,
+    ...buildMarkdownTable(
+      [
+        copy.tables.timeline.headers.date,
+        copy.tables.timeline.headers.type,
+        copy.tables.timeline.headers.title,
+        copy.tables.timeline.headers.description,
+      ],
+      rows,
+      { emptyCellFallback: copy.defaults.dash },
+    ),
     "",
   ];
 }
@@ -692,22 +771,30 @@ function buildTodoSection(
     dueDate: Date | string | null;
     completed: number | boolean | null;
   }>,
+  copy: PatientContextSnapshotCopy,
 ): string[] | null {
   if (todos.length === 0) {
     return null;
   }
   const rows = todos.map((task) => [
-    task.completed ? "done" : "open",
-    sanitizeMarkdownText(task.category ?? "other"),
-    sanitizeMarkdownText(task.priority ?? "normal"),
-    sanitizeMarkdownText(task.title ?? "Untitled task"),
-    formatSnapshotDate(task.dueDate) ?? "—",
+    task.completed ? copy.defaults.done : copy.defaults.open,
+    sanitizeMarkdownText(task.category ?? copy.defaults.other),
+    sanitizeMarkdownText(task.priority ?? copy.defaults.normalPriority),
+    sanitizeMarkdownText(task.title ?? copy.defaults.untitledTask),
+    formatSnapshotDate(task.dueDate) ?? copy.defaults.dash,
   ]);
   return [
-    "## Care Tasks",
+    copy.headings.careTasks,
     ...buildMarkdownTable(
-      ["Status", "Category", "Priority", "Title", "Due"],
+      [
+        copy.tables.careTasks.headers.status,
+        copy.tables.careTasks.headers.category,
+        copy.tables.careTasks.headers.priority,
+        copy.tables.careTasks.headers.title,
+        copy.tables.careTasks.headers.due,
+      ],
       rows,
+      { emptyCellFallback: copy.defaults.dash },
     ),
     "",
   ];
@@ -719,14 +806,18 @@ function buildQuestionSection(
     date: Date | string | null;
     source: "chat" | "search";
   }>,
+  copy: PatientContextSnapshotCopy,
 ): string[] | null {
   if (entries.length === 0) {
     return null;
   }
-  const lines = ["## Patient Questions"];
+  const lines = [copy.headings.patientQuestions];
   entries.forEach((entry) => {
-    const when = formatSnapshotDate(entry.date) ?? "recent";
-    const label = entry.source === "chat" ? "assistant-chat" : "deep-search";
+    const when = formatSnapshotDate(entry.date) ?? copy.defaults.recent;
+    const label =
+      entry.source === "chat"
+        ? copy.defaults.sourceChat
+        : copy.defaults.sourceDeepSearch;
     lines.push(
       `- **${label}** (${when}): ${truncateForSnapshot(entry.query, 200)}`,
     );
@@ -735,10 +826,17 @@ function buildQuestionSection(
   return lines;
 }
 
-function buildMarkdownTable(headers: string[], rows: string[][]): string[] {
+function buildMarkdownTable(
+  headers: string[],
+  rows: string[][],
+  options?: { emptyCellFallback?: string },
+): string[] {
   if (rows.length === 0) {
     return [];
   }
+  const emptyCellFallback =
+    options?.emptyCellFallback ??
+    en.common.patientContextSnapshot.defaults.dash;
   const normalizedHeaders = headers.map((header) =>
     sanitizeMarkdownText(header),
   );
@@ -748,7 +846,7 @@ function buildMarkdownTable(headers: string[], rows: string[][]): string[] {
   ];
   rows.forEach((row) => {
     const normalizedRow = row.map(
-      (cell) => sanitizeMarkdownText(cell ?? "") || "—",
+      (cell) => sanitizeMarkdownText(cell ?? "") || emptyCellFallback,
     );
     tableLines.push(`| ${normalizedRow.join(" | ")} |`);
   });

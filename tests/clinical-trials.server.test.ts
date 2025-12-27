@@ -172,7 +172,7 @@ describe("clinical trials service", () => {
       selectedIds: ["trial-1", "trial-2"],
     });
 
-    expect(summary).toContain("Taylor's clinical trial shortlist");
+    expect(summary).toContain("Clinical trial shortlist for Taylor");
     expect(summary).toContain("Targeted Trial");
     expect(summary).toContain("Supportive Study");
     expect(summary).toContain("Score 90/100");
@@ -185,6 +185,6 @@ describe("clinical trials service", () => {
         trials: [],
         selectedIds: [],
       }),
-    ).toThrow(/At least one trial/);
+    ).toThrow("trial-selection-required");
   });
 });

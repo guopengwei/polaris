@@ -90,6 +90,16 @@ export const ms: TranslationDictionaryOverride = {
       deleteAvatar: "Padam avatar",
       addAvatar: "Tambah avatar",
     },
+    fileUpload: {
+      errors: {
+        invalidTypeTemplate: 'Fail "{file}" bukan jenis fail yang diterima.',
+        maxFilesTemplate:
+          "Anda hanya boleh memuat naik maksimum {maxFiles} fail.",
+        someFilesTooLargeTemplate:
+          "Sesetengah fail melebihi saiz maksimum {maxSize}.",
+        fileTooLargeTemplateSingle: "Fail melebihi saiz maksimum {maxSize}.",
+      },
+    },
     aiTipBadge: {
       label: "Tip Polaris",
     },
@@ -130,6 +140,8 @@ export const ms: TranslationDictionaryOverride = {
       unknown: "Tidak diketahui",
       unauthorized: "Tidak dibenarkan",
       forbidden: "Dilarang",
+      profileIncomplete: "Profil tidak lengkap",
+      tooManyRequests: "Terlalu banyak permintaan",
       internalServerError: "Ralat pelayan dalaman",
       methodNotAllowed: "Kaedah tidak dibenarkan",
       invalidJsonPayload: "Muatan JSON tidak sah",
@@ -140,6 +152,135 @@ export const ms: TranslationDictionaryOverride = {
       invalidIntent: "Niat tidak sah",
       invalidAction: "Tindakan tidak sah.",
       invalidColorScheme: "Skema warna tidak sah",
+    },
+    auditLog: {
+      descriptions: {
+        viewedWorkspace: "Melihat ruang kerja pesakit",
+        viewedSummary: "Melihat ringkasan pesakit",
+        viewedDocumentsTab: "Melihat tab dokumen",
+        viewedMessagesTab: "Melihat tab mesej",
+        viewedTasksTab: "Melihat tab tugasan",
+        viewedAccessTab: "Melihat tab akses",
+        viewedDocument: "Melihat dokumen",
+        viewedDocumentWithTitle: "Melihat dokumen: {title}",
+        uploadedDocument: "Memuat naik dokumen",
+        uploadedDocumentWithTitle: "Memuat naik dokumen: {title}",
+        approvedExtraction: "Meluluskan pengekstrakan AI",
+        approvedExtractionWithTitle:
+          "Meluluskan pengekstrakan AI untuk: {title}",
+        sentMessage: "Menghantar mesej",
+        markedMessagesRead: "Menandakan mesej sebagai dibaca",
+        markedMessagesReadWithCount: "Menandakan {count} mesej sebagai dibaca",
+        createdTask: "Mencipta tugasan",
+        createdTaskWithTitle: "Mencipta tugasan: {title}",
+        updatedTask: "Mengemas kini tugasan",
+        updatedTaskWithTitle: "Mengemas kini tugasan: {title}",
+        updatedTaskFieldWithTitle:
+          "Mengemas kini {field} untuk tugasan: {title}",
+        movedTask: "Memindahkan tugasan",
+        movedTaskWithDetails:
+          'Memindahkan tugasan "{title}" dari {from} ke {to}',
+        changedAccessWithLevels:
+          "Menukar akses daripada {prev} kepada {newLevel}",
+        updatedPermissions: "Mengemas kini kebenaran",
+        requestedManageAccess: "Meminta akses urus",
+        approvedManageAccessRequest: "Meluluskan permintaan akses urus",
+        deniedManageAccessRequest: "Menolak permintaan akses urus",
+      },
+      csvHeaders: {
+        id: "ID",
+        timestamp: "Cap masa",
+        actorName: "Nama pelaku",
+        actorEmail: "Emel pelaku",
+        actorRole: "Peranan pelaku",
+        patientName: "Nama pesakit",
+        patientEmail: "Emel pesakit",
+        action: "Tindakan",
+        resourceType: "Jenis sumber",
+        resourceId: "ID sumber",
+        description: "Perihalan",
+      },
+    },
+    patientContextSnapshot: {
+      headings: {
+        snapshot: "# Snapshot konteks pesakit",
+        documentSummaries: "## Ringkasan dokumen",
+        selfReports: "## Laporan kendiri",
+        biomarkers: "## Biomarker",
+        timeline: "## Garis masa",
+        careTasks: "## Tugasan penjagaan",
+        patientQuestions: "## Soalan pesakit",
+      },
+      tables: {
+        selfReports: {
+          headers: {
+            date: "Tarikh",
+            category: "Kategori",
+            symptom: "Gejala",
+            severity: "Tahap",
+            notes: "Nota",
+          },
+        },
+        biomarkers: {
+          headers: {
+            biomarker: "Biomarker",
+            value: "Nilai",
+            flagged: "Ditanda",
+            observed: "Diperhatikan",
+          },
+        },
+        timeline: {
+          headers: {
+            date: "Tarikh",
+            type: "Jenis",
+            title: "Tajuk",
+            description: "Perihalan",
+          },
+        },
+        careTasks: {
+          headers: {
+            status: "Status",
+            category: "Kategori",
+            priority: "Keutamaan",
+            title: "Tajuk",
+            due: "Tarikh akhir",
+          },
+        },
+      },
+      defaults: {
+        notReported: "Tidak dilaporkan",
+        unknown: "tidak diketahui",
+        unknownDate: "tarikh tidak diketahui",
+        symptomCategory: "gejala",
+        unknownBiomarker: "Biomarker tidak diketahui",
+        yes: "ya",
+        no: "tidak",
+        eventType: "peristiwa",
+        untitledEvent: "Peristiwa tanpa tajuk",
+        done: "selesai",
+        open: "terbuka",
+        other: "lain-lain",
+        normalPriority: "normal",
+        untitledTask: "Tugasan tanpa tajuk",
+        dash: "—",
+        recent: "baru-baru ini",
+        sourceChat: "chat pembantu",
+        sourceDeepSearch: "carian mendalam",
+      },
+      documentSummaryUnavailableTemplate:
+        "Ringkasan belum tersedia untuk dokumen {id}",
+      updatedTemplate: " _(dikemas kini {date})_",
+    },
+    tables: {
+      defaults: {
+        notReported: "Tidak dilaporkan",
+        untitledSource: "Sumber tanpa tajuk",
+      },
+      biomarkers: {
+        headers: {
+          observed: "Diperhatikan",
+        },
+      },
     },
     shortcuts: {
       heading: "Pintasan Papan Kekunci",
@@ -219,7 +360,7 @@ export const ms: TranslationDictionaryOverride = {
     hero: {
       badge: "Dapatkan semua jawapan yang anda perlukan",
       title: "Analisis klinikal individu dikuasakan AI",
-      highlight: "Keputusan autonomi anda, disokong oleh kami.",
+      highlight: "Keputusan anda, diperkasakan oleh sokongan kami.",
       description:
         "Polaris sentiasa di sisi anda dan orang tersayang. AI kami yang dilatih secara ketat memberikan pandangan yang jelas dan diperibadikan supaya anda boleh membuat keputusan yang termaklum dan yakin pada setiap langkah rawatan.",
       primaryCta: "Mulakan perjalanan anda",
@@ -324,7 +465,7 @@ export const ms: TranslationDictionaryOverride = {
           quote:
             "Setiap minggu, Polaris menyediakan penyelidikan terkini yang relevan dengan keadaan bapa saya. Kami berasa lebih berdaya kerana tahu kami tidak terlepas pilihan yang berpotensi mengubah hidup. Laman utama membolehkan seisi keluarga kami sentiasa mendapat maklumat yang sama.",
           author: "Jennifer K.",
-          role: "Daughter and Care Coordinator",
+          role: "Anak Perempuan dan Penyelaras Penjagaan",
         },
       },
     },
@@ -499,8 +640,8 @@ export const ms: TranslationDictionaryOverride = {
       },
       manage_access_request_patient: {
         subject: "{{caregiverName}} meminta akses pengurusan",
-        html: '<div><p>Hai {{patientName}},</p><p>{{caregiverName}} ({{caregiverEmail}}) meminta akses tahap pengurusan untuk membantu mengasingkan dokumen dan tugasan.</p><p><a href="{{dashboardUrl}}">Semak permintaan</a></p><p>If you\'ve already responded, you can ignore this email.</p><p>Salam hormat,<br/>Pasukan Polaris Health</p></div>',
-        text: "Hai {{patientName}},\n{{caregiverName}} ({{caregiverEmail}}) meminta akses tahap pengurusan untuk membantu mengasingkan dokumen dan tugasan.\nSemak permintaan: {{dashboardUrl}}\nIf you've already responded, you can ignore this email.\n\nSalam hormat,\nPasukan Polaris Health",
+        html: '<div><p>Hai {{patientName}},</p><p>{{caregiverName}} ({{caregiverEmail}}) meminta akses tahap pengurusan untuk membantu mengasingkan dokumen dan tugasan.</p><p><a href="{{dashboardUrl}}">Semak permintaan</a></p><p>Jika anda sudah maklum balas, anda boleh abaikan e-mel ini.</p><p>Salam hormat,<br/>Pasukan Polaris Health</p></div>',
+        text: "Hai {{patientName}},\n{{caregiverName}} ({{caregiverEmail}}) meminta akses tahap pengurusan untuk membantu mengasingkan dokumen dan tugasan.\nSemak permintaan: {{dashboardUrl}}\nJika anda sudah maklum balas, anda boleh abaikan e-mel ini.\n\nSalam hormat,\nPasukan Polaris Health",
       },
       manage_access_request_decision: {
         subject: "Permintaan akses pengurusan anda telah {{decision}}",
@@ -835,6 +976,24 @@ export const ms: TranslationDictionaryOverride = {
         deleted: "Pesakit dibuang.",
         deleteFailed: "Tidak dapat memadam pesakit.",
       },
+      apiErrors: {
+        "email-already-exists": "Pengguna dengan e-mel tersebut sudah wujud.",
+        "email-already-in-use":
+          "Pengguna lain sudah menggunakan e-mel tersebut.",
+        "patient-load-failed":
+          "Tidak dapat memuatkan butiran pesakit. Sila cuba lagi.",
+        "patient-not-found": "Pesakit tidak ditemui.",
+        "support-email-required": "E-mel pasukan sokongan diperlukan.",
+        "support-email-not-caregiver":
+          "E-mel tersebut milik akaun bukan penjaga.",
+        "support-member-create-failed":
+          "Tidak dapat mencipta ahli pasukan sokongan.",
+        "support-connection-already-exists":
+          "Ahli pasukan sokongan ini sudah mempunyai sambungan.",
+        "support-connection-load-failed":
+          "Tidak dapat memuatkan sambungan sokongan.",
+        "support-connection-not-found": "Sambungan sokongan tidak ditemui.",
+      },
       detail: {
         joinedTemplate: "Menyertai {relative}",
         lastUpdatedTemplate: "Terakhir dikemas kini {relative}",
@@ -971,6 +1130,13 @@ export const ms: TranslationDictionaryOverride = {
         created: "Dicipta",
         completed: "Selesai",
         notAvailable: "—",
+        errors: {
+          export_section_required:
+            "Sekurang-kurangnya satu bahagian eksport mesti dipilih.",
+          consent_required:
+            "Persetujuan pesakit diperlukan sebelum mengeksport data kempen.",
+          unexpected_error: "Ralat tidak dijangka.",
+        },
       },
       paymentBatches: {
         title: "Kumpulan pembayaran",
@@ -994,8 +1160,13 @@ export const ms: TranslationDictionaryOverride = {
         forbidden: "Dilarang",
         missingIntent: "Intent tiada.",
         campaignReferenceMissing: "Rujukan kempen tiada.",
+        invalidCampaignStatus: "Status kempen tidak sah.",
+        campaignNotFound: "Kempen tidak ditemui.",
         statusRequired: "Status diperlukan.",
         patientReferenceMissing: "Rujukan pesakit tiada.",
+        patientConsentRequired:
+          "Pesakit tidak mempunyai persetujuan aktif untuk kempen ini.",
+        noPendingRewards: "Tiada ganjaran tertunda tersedia untuk kempen ini.",
         unsupportedIntent: "Intent marketplace admin tidak disokong.",
         internalServerError: "Ralat pelayan dalaman.",
       },
@@ -1259,6 +1430,8 @@ export const ms: TranslationDictionaryOverride = {
         "content-required": "Mesej tidak boleh kosong",
         "send-failed": "Gagal menghantar mesej",
         "invalid-action": "Tindakan tidak sah",
+        "manage-required":
+          "Kebenaran tidak mencukupi. Akses pengurusan diperlukan.",
       },
       selectThreadPrompt: "Pilih perbualan untuk melihat mesej",
       quickRepliesLabel: "Balasan pantas:",
@@ -1330,6 +1503,50 @@ export const ms: TranslationDictionaryOverride = {
         viewLabel: "Paparan",
       },
       empty: "Tiada peristiwa garis masa ditemui untuk pesakit ini.",
+      mockEvents: {
+        initialConsultation: {
+          title: "Konsultasi awal",
+          description:
+            "Temu janji pertama untuk membincangkan simptom dan sejarah perubatan",
+        },
+        bloodWorkResults: {
+          title: "Keputusan ujian darah",
+          description:
+            "Kiraan darah lengkap dan panel metabolik telah disiapkan",
+        },
+        mriScan: {
+          title: "Imbasan MRI",
+          description: "MRI dilakukan untuk menilai kerosakan sendi",
+        },
+        treatmentPlanStarted: {
+          title: "Pelan rawatan dimulakan",
+          description: "Fisioterapi dan rejimen ubat dimulakan",
+        },
+        progressReview: {
+          title: "Semakan kemajuan",
+          description: "Pemeriksaan bulanan untuk memantau kemajuan rawatan",
+        },
+        biomarkerUpdate: {
+          title: "Kemas kini biomarker",
+          description: "Penanda keradangan menunjukkan peningkatan",
+        },
+        medicalDocumentUpload: {
+          title: "Muat naik dokumen perubatan",
+          description: "Laporan rujukan pakar dimuat naik",
+        },
+        medicationInteractionAlert: {
+          title: "Amaran: interaksi ubat",
+          description: "Interaksi berpotensi dikesan antara ubat semasa",
+        },
+        followUpAppointment: {
+          title: "Temu janji susulan",
+          description: "Semakan suku tahunan dengan doktor penjagaan primer",
+        },
+        newPrescription: {
+          title: "Preskripsi baharu",
+          description: "Preskripsi ubat dikemas kini",
+        },
+      },
     },
     biomarkers: {
       cardTitle: "Biomarker Pesakit",
@@ -1578,6 +1795,10 @@ export const ms: TranslationDictionaryOverride = {
             "patient-id-required": "ID pesakit diperlukan.",
             "only-caregiver":
               "Hanya ahli pasukan sokongan boleh memohon akses urus.",
+            "relationship-not-found": "Hubungan penjaga tidak ditemui.",
+            "caregiver-not-active":
+              "Hanya penjaga yang aktif boleh memohon akses urus.",
+            "already-has-manage-access": "Anda sudah mempunyai akses urus.",
             "request-failed": "Tidak dapat menghantar permintaan.",
             "unsupported-action": "Tindakan tidak disokong.",
           },
@@ -1911,8 +2132,8 @@ export const ms: TranslationDictionaryOverride = {
         openDocuments: "Buka dokumen",
         recheckSources: "Periksa semula laporan",
         creditCost: "Menggunakan {credits} kredit setiap laporan.",
-        copy: "Copy report",
-        print: "Print report",
+        copy: "Salin laporan",
+        print: "Cetak laporan",
       },
       requirements: {
         pathology: "Laporan patologi",
@@ -1968,11 +2189,11 @@ export const ms: TranslationDictionaryOverride = {
       toasts: {
         started: "Lembaga Tumor Molekul dimulakan.",
         refreshed: "Status dikemas kini.",
-        alreadyLatest: "Latest report already matches the current inputs.",
+        alreadyLatest: "Laporan terkini sudah sepadan dengan input semasa.",
         failed: "Ada ralat. Cuba lagi.",
         paymentRequired:
           "Tambah kredit untuk menjana laporan. Analisis ini menggunakan {credits} kredit.",
-        copied: "Report copied to clipboard.",
+        copied: "Laporan disalin ke papan keratan.",
       },
     },
     title: "Laman utama",
@@ -2376,6 +2597,11 @@ export const ms: TranslationDictionaryOverride = {
           tooLargeTemplate: "{file} melebihi had {size}MB.",
           successTemplate: "{file} berjaya dimuat naik.",
           unexpectedResponse: "Respons pelayan tidak dijangka.",
+          unsupportedFileSignature: "Tandatangan fail tidak disokong.",
+          signatureNotRecognised:
+            "Tandatangan fail tidak dikenali. Muat naik fail PDF, JPEG atau PNG.",
+          mimeMismatchWarningTemplate:
+            "Kandungan {detectedMime} dikesan walaupun fail diisytiharkan sebagai {declaredMime}.",
           uploadFailed: "Gagal memuat naik fail. Sila cuba lagi.",
           onlyPatientsCanUploadDocuments:
             "Hanya pesakit boleh memuat naik dokumen.",
@@ -2433,8 +2659,11 @@ export const ms: TranslationDictionaryOverride = {
           retryQueued: "Cuba semula telah diletakkan dalam giliran.",
           invalidPriority: "Keutamaan tidak sah.",
           priorityUpdatedTemplate: "Keutamaan dikemas kini kepada {priority}.",
+          priorityAlreadySetTemplate:
+            "Dokumen sudah ditetapkan kepada keutamaan {priority}.",
           noteRequired: "Nota diperlukan.",
           annotationAdded: "Nota ditambah.",
+          invalidAnnotationPayload: "Muatan anotasi tidak sah.",
           unsupportedAction: "Tindakan tidak disokong.",
           requestFailed: "Permintaan gagal. Sila cuba lagi.",
           onlyPatientsCanManageDocuments:
@@ -2449,6 +2678,15 @@ export const ms: TranslationDictionaryOverride = {
           documentReprocessingRequested: "Pemprosesan semula dokumen diminta.",
           documentNotFound: "Dokumen tidak ditemui.",
           documentDataUnavailable: "Data dokumen tidak tersedia.",
+          documentQueueNotConfigured:
+            "Barisan dokumen belum dikonfigurasikan. Sila hubungi sokongan.",
+          documentTypeCannotBeReprocessedAutomatically:
+            "Jenis dokumen ini tidak boleh diproses semula secara automatik.",
+          noMetadataChangesDetected: "Tiada perubahan metadata dikesan.",
+          documentNotProcessedYet:
+            "Dokumen belum diproses lagi. Sila cuba semula kemudian.",
+          structuredDataUpdateFailed:
+            "Markdown anda telah disimpan, tetapi kami tidak dapat mengemas kini data berstruktur. Sila cuba lagi.",
           unsupportedExportFormat: "Format eksport tidak disokong.",
         },
         status: {
@@ -2635,6 +2873,8 @@ export const ms: TranslationDictionaryOverride = {
     },
     assistant: {
       metaTitle: "Ruang Kerja Pembantu",
+      threadFallbackTitle: "Perbualan tanpa tajuk",
+      sessionFromTemplate: "Sesi dari {started}",
       actions: {
         missingSessionId: "ID sesi hilang",
         unsupportedAction: "Tindakan tidak disokong",
@@ -2743,6 +2983,8 @@ export const ms: TranslationDictionaryOverride = {
         failedToGetMessages: "Gagal mendapatkan mesej.",
         failedToGetThreads: "Gagal mendapatkan utas.",
         threadIdAndContentRequired: "ID utas dan kandungan diperlukan.",
+        contentRequired: "Mesej tidak boleh kosong.",
+        contentTooLong: "Mesej terlalu panjang (maksimum 10,000 aksara).",
         threadIdRequired: "ID utas diperlukan.",
         messageIdRequired: "ID mesej diperlukan.",
         invalidAction: "Tindakan tidak sah.",
@@ -3038,6 +3280,50 @@ export const ms: TranslationDictionaryOverride = {
           status: "Status",
         },
       },
+      mockEvents: {
+        initialConsultation: {
+          title: "Konsultasi awal",
+          description:
+            "Temu janji pertama untuk membincangkan simptom dan sejarah perubatan",
+        },
+        bloodWorkResults: {
+          title: "Keputusan ujian darah",
+          description:
+            "Kiraan darah lengkap dan panel metabolik telah disiapkan",
+        },
+        mriScan: {
+          title: "Imbasan MRI",
+          description: "MRI dilakukan untuk menilai kerosakan sendi",
+        },
+        treatmentPlanStarted: {
+          title: "Pelan rawatan dimulakan",
+          description: "Fisioterapi dan rejimen ubat dimulakan",
+        },
+        progressReview: {
+          title: "Semakan kemajuan",
+          description: "Pemeriksaan bulanan untuk memantau kemajuan rawatan",
+        },
+        biomarkerUpdate: {
+          title: "Kemas kini biomarker",
+          description: "Penanda keradangan menunjukkan peningkatan",
+        },
+        medicalDocumentUpload: {
+          title: "Muat naik dokumen perubatan",
+          description: "Laporan rujukan pakar dimuat naik",
+        },
+        medicationInteractionAlert: {
+          title: "Amaran: interaksi ubat",
+          description: "Interaksi berpotensi dikesan antara ubat semasa",
+        },
+        followUpAppointment: {
+          title: "Temu janji susulan",
+          description: "Semakan suku tahunan dengan doktor penjagaan primer",
+        },
+        newPrescription: {
+          title: "Preskripsi baharu",
+          description: "Preskripsi ubat dikemas kini",
+        },
+      },
     },
     selfReports: {
       breadcrumb: "Laporan kendiri",
@@ -3270,6 +3556,8 @@ export const ms: TranslationDictionaryOverride = {
           "Ujian yang anda pilih tidak lagi tersedia. Muat semula dan cuba lagi.",
         shareSummaryBuildError:
           "Kami tidak dapat membina ringkasan anda. Sila cuba lagi.",
+        insufficientData:
+          "Kami perlukan sekurang-kurangnya satu dokumen atau laporan kendiri untuk menjalankan padanan ujian klinikal.",
         cloudflareError: "Persekitaran Cloudflare tidak tersedia.",
         startMatchingError:
           "Tidak dapat memulakan padanan ujian. Sila cuba lagi.",
@@ -3278,6 +3566,18 @@ export const ms: TranslationDictionaryOverride = {
         trialNotFound: "Ujian tidak ditemui",
         assessError: "Tidak dapat menilai ujian. Sila cuba lagi.",
         unsupportedAction: "Tindakan tidak disokong.",
+      },
+      shareSummary: {
+        titleTemplate: "Senarai pendek ujian klinikal untuk {name}",
+        trialLineTemplate: "• {title} (NCT {nctId}) — {details}",
+        scoreTemplate: "Skor {score}/100",
+        statusTemplate: "Status: {status}.",
+        locationTemplate: "Lokasi: {location}.",
+        sponsorTemplate: "Penaja: {sponsor}.",
+        matchedTemplate: "Sepadan: {criteria}.",
+        missingTemplate: "Tiada: {items}.",
+        footer:
+          "Disediakan melalui wizard ujian Polaris. Hubungi kami jika anda memerlukan butiran kelayakan yang lebih terperinci atau langkah seterusnya.",
       },
       toasts: {
         assessmentStarted:
@@ -3387,6 +3687,7 @@ export const ms: TranslationDictionaryOverride = {
           rationale: "Rasional",
           matchLevel: "Tahap Padanan",
           score: "Skor",
+          scoreValueTemplate: "{score}/100",
           matchedOn: "Dipadankan pada",
           source: "Sumber",
           origin: "Dipadankan melalui",
@@ -3806,22 +4107,23 @@ export const ms: TranslationDictionaryOverride = {
             "Anda memerlukan kredit untuk mendapatkan cadangan AI.",
 
           snapshotMissingError:
-            "We couldn't find any processed documents yet. Please upload a medical record and wait for it to finish processing.",
-          genericError: "Failed to get AI suggestions. Please try again.",
+            "Kami belum menjumpai sebarang dokumen yang diproses. Sila muat naik rekod perubatan dan tunggu sehingga pemprosesan selesai.",
+          genericError: "Gagal mendapatkan cadangan AI. Sila cuba lagi.",
         },
         toasts: {
           guidelineSelectedTemplate: "Dipilih: {guideline}",
         },
 
         creditsRequired: {
-          title: "Credits Required",
+          title: "Kredit Diperlukan",
           descriptionTemplate:
-            "You don't have enough credits to run this analysis. Each analysis costs {credits} credits.",
-          button: "Purchase Credits",
+            "Anda tidak mempunyai kredit yang mencukupi untuk menjalankan analisis ini. Setiap analisis memerlukan {credits} kredit.",
+          button: "Beli Kredit",
         },
         allGuidelines: {
-          title: "All NCCN Guidelines",
-          description: "Select the guideline that best matches your condition",
+          title: "Semua Garis Panduan NCCN",
+          description:
+            "Pilih garis panduan yang paling sesuai dengan keadaan anda",
         },
       },
       analysis: {
@@ -3847,6 +4149,7 @@ export const ms: TranslationDictionaryOverride = {
       progress: {
         title: "Analisis garis panduan",
         stageLabel: "Kemajuan peringkat",
+        stageCounterTemplate: "{current}/{total}",
         estimatedTime: "Biasanya mengambil masa 30–60 saat.",
         takingLonger:
           "Ini mengambil masa lebih lama daripada biasa. Sila tunggu...",
@@ -3948,6 +4251,18 @@ export const ms: TranslationDictionaryOverride = {
         candid: "Telus",
       },
       report: {
+        fallback: {
+          executiveSummary:
+            "Pendapat kedua ini tidak dapat memuatkan butiran lengkap. Sila jalankan semula analisis jika anda memerlukan pandangan yang dikemas kini.",
+          diagnosticCertaintyExplanation:
+            "Butiran kepastian diagnosis tidak tersedia dalam laporan ini.",
+          diagnosticQuality: "Tiada nota kualiti diagnostik disediakan.",
+          treatmentAssessment:
+            "Butiran penilaian rawatan tiada dalam laporan ini.",
+          alignmentWithStandards:
+            "Penjajaran dengan piawaian tidak disediakan.",
+          candidAssessment: "Penilaian jujur tidak tersedia.",
+        },
         badges: {
           severity: {
             critical: "Kritikal",
@@ -4306,6 +4621,7 @@ export const ms: TranslationDictionaryOverride = {
       progress: {
         title: "Analisis pendapat kedua",
         stageLabel: "Kemajuan peringkat",
+        stageCounterTemplate: "{current}/{total}",
         estimatedTime: "Biasanya mengambil masa 1–2 minit.",
         takingLonger:
           "Ini mengambil masa lebih lama daripada biasa. Sila tunggu...",
@@ -4400,6 +4716,8 @@ export const ms: TranslationDictionaryOverride = {
       errors: {
         queryTooShort:
           "Beritahu kami perkara yang perlu diselidiki (sekurang-kurangnya 8 aksara).",
+        insufficientData:
+          "Kami memerlukan sekurang-kurangnya satu dokumen atau laporan kendiri untuk menjalankan Deep Search.",
         unknownAction: "Tindakan tidak diketahui",
         roundSummaryFallback:
           "Gagal menghasilkan ringkasan untuk pusingan ini.",
@@ -4618,7 +4936,18 @@ export const ms: TranslationDictionaryOverride = {
           queuedDescriptionFallback:
             "Kerja eksport dibariskan. Pantau di bawah untuk status.",
           failedTitle: "Gagal mengeksport data",
+          queueNotConfigured: "Barisan eksport tidak dikonfigurasi.",
+          sectionRequired: "Pilih sekurang-kurangnya satu bahagian eksport.",
+          startFailed:
+            "Kami tidak dapat memulakan eksport tersebut. Sila cuba lagi sebentar lagi.",
         },
+      },
+      apiErrors: {
+        campaignNotFound: "Kempen tidak ditemui.",
+        campaignNotAcceptingResponses:
+          "Kempen ini tidak menerima respons buat masa ini.",
+        consentChangeNotConfirmed:
+          "Tidak dapat mengesahkan perubahan persetujuan.",
       },
       tips: {
         title: "Petua pasaran",

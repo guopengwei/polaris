@@ -57,6 +57,7 @@ export async function action({ request, params }: ActionFunctionArgs) {
       actorId: user.id,
       markdown,
       summary,
+      uiLanguage: language,
     });
 
     return data<DocumentMutationResponse>({

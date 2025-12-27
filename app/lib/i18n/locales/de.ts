@@ -100,6 +100,16 @@ export const de: TranslationDictionaryOverride = {
       deleteAvatar: "Avatar löschen",
       addAvatar: "Avatar hinzufügen",
     },
+    fileUpload: {
+      errors: {
+        invalidTypeTemplate: 'Die Datei "{file}" ist kein zulässiger Dateityp.',
+        maxFilesTemplate: "Sie können höchstens {maxFiles} Dateien hochladen.",
+        someFilesTooLargeTemplate:
+          "Einige Dateien überschreiten die maximale Größe von {maxSize}.",
+        fileTooLargeTemplateSingle:
+          "Die Datei überschreitet die maximale Größe von {maxSize}.",
+      },
+    },
     aiTipBadge: {
       label: "Polaris-Tipp",
     },
@@ -141,6 +151,8 @@ export const de: TranslationDictionaryOverride = {
       unknown: "Unbekannt",
       unauthorized: "Nicht autorisiert",
       forbidden: "Zugriff verweigert",
+      profileIncomplete: "Profil unvollständig",
+      tooManyRequests: "Zu viele Anfragen",
       internalServerError: "Interner Serverfehler",
       methodNotAllowed: "Methode nicht erlaubt",
       invalidJsonPayload: "Ungültige JSON-Nutzlast",
@@ -151,6 +163,132 @@ export const de: TranslationDictionaryOverride = {
       invalidIntent: "Ungültiger Intent",
       invalidAction: "Ungültige Aktion.",
       invalidColorScheme: "Ungültiges Farbschema",
+    },
+    auditLog: {
+      descriptions: {
+        viewedWorkspace: "Patienten-Arbeitsbereich angesehen",
+        viewedSummary: "Patientenzusammenfassung angesehen",
+        viewedDocumentsTab: "Dokumente-Tab angesehen",
+        viewedMessagesTab: "Nachrichten-Tab angesehen",
+        viewedTasksTab: "Aufgaben-Tab angesehen",
+        viewedAccessTab: "Zugriff-Tab angesehen",
+        viewedDocument: "Dokument angesehen",
+        viewedDocumentWithTitle: "Dokument angesehen: {title}",
+        uploadedDocument: "Dokument hochgeladen",
+        uploadedDocumentWithTitle: "Dokument hochgeladen: {title}",
+        approvedExtraction: "KI-Extraktion genehmigt",
+        approvedExtractionWithTitle: "KI-Extraktion genehmigt für: {title}",
+        sentMessage: "Nachricht gesendet",
+        markedMessagesRead: "Nachrichten als gelesen markiert",
+        markedMessagesReadWithCount: "{count} Nachrichten als gelesen markiert",
+        createdTask: "Aufgabe erstellt",
+        createdTaskWithTitle: "Aufgabe erstellt: {title}",
+        updatedTask: "Aufgabe aktualisiert",
+        updatedTaskWithTitle: "Aufgabe aktualisiert: {title}",
+        updatedTaskFieldWithTitle: "{field} für Aufgabe aktualisiert: {title}",
+        movedTask: "Aufgabe verschoben",
+        movedTaskWithDetails:
+          'Aufgabe "{title}" von {from} nach {to} verschoben',
+        changedAccessWithLevels: "Zugriff von {prev} auf {newLevel} geändert",
+        updatedPermissions: "Berechtigungen aktualisiert",
+        requestedManageAccess: "Verwaltungszugriff angefordert",
+        approvedManageAccessRequest: "Verwaltungszugriffsanfrage genehmigt",
+        deniedManageAccessRequest: "Verwaltungszugriffsanfrage abgelehnt",
+      },
+      csvHeaders: {
+        id: "ID",
+        timestamp: "Zeitstempel",
+        actorName: "Name des Akteurs",
+        actorEmail: "E-Mail des Akteurs",
+        actorRole: "Rolle des Akteurs",
+        patientName: "Name des Patienten",
+        patientEmail: "E-Mail des Patienten",
+        action: "Aktion",
+        resourceType: "Ressourcentyp",
+        resourceId: "Ressourcen-ID",
+        description: "Beschreibung",
+      },
+    },
+    patientContextSnapshot: {
+      headings: {
+        snapshot: "# Patientenkontext-Snapshot",
+        documentSummaries: "## Dokumentzusammenfassungen",
+        selfReports: "## Selbstberichte",
+        biomarkers: "## Biomarker",
+        timeline: "## Verlauf",
+        careTasks: "## Aufgaben",
+        patientQuestions: "## Patientenfragen",
+      },
+      tables: {
+        selfReports: {
+          headers: {
+            date: "Datum",
+            category: "Kategorie",
+            symptom: "Symptom",
+            severity: "Schweregrad",
+            notes: "Notizen",
+          },
+        },
+        biomarkers: {
+          headers: {
+            biomarker: "Biomarker",
+            value: "Wert",
+            flagged: "Markiert",
+            observed: "Beobachtet",
+          },
+        },
+        timeline: {
+          headers: {
+            date: "Datum",
+            type: "Typ",
+            title: "Titel",
+            description: "Beschreibung",
+          },
+        },
+        careTasks: {
+          headers: {
+            status: "Status",
+            category: "Kategorie",
+            priority: "Priorität",
+            title: "Titel",
+            due: "Fällig",
+          },
+        },
+      },
+      defaults: {
+        notReported: "Nicht angegeben",
+        unknown: "unbekannt",
+        unknownDate: "ein unbekanntes Datum",
+        symptomCategory: "Symptom",
+        unknownBiomarker: "Unbekannter Biomarker",
+        yes: "ja",
+        no: "nein",
+        eventType: "Ereignis",
+        untitledEvent: "Unbenanntes Ereignis",
+        done: "erledigt",
+        open: "offen",
+        other: "andere",
+        normalPriority: "normal",
+        untitledTask: "Unbenannte Aufgabe",
+        dash: "—",
+        recent: "kürzlich",
+        sourceChat: "Assistent-Chat",
+        sourceDeepSearch: "Deep Search",
+      },
+      documentSummaryUnavailableTemplate:
+        "Zusammenfassung für Dokument {id} ist noch nicht verfügbar",
+      updatedTemplate: " _(aktualisiert {date})_",
+    },
+    tables: {
+      defaults: {
+        notReported: "Nicht angegeben",
+        untitledSource: "Unbenannte Quelle",
+      },
+      biomarkers: {
+        headers: {
+          observed: "Beobachtet",
+        },
+      },
     },
     shortcuts: {
       heading: "Tastenkürzel",
@@ -317,7 +455,7 @@ export const de: TranslationDictionaryOverride = {
     hero: {
       badge: "Erhalten Sie alle Antworten, die Sie benötigen",
       title: "KI-gestützte individualisierte klinische Analyse",
-      highlight: "Ihre autonomen Entscheidungen – wir unterstützen Sie dabei.",
+      highlight: "Ihre Entscheidungen, gestärkt durch unsere Unterstützung.",
       description:
         "Polaris ist immer für Sie und Ihre Familie da. Unsere streng trainierte KI liefert klare, personalisierte Einblicke, damit Sie in jeder Phase Ihrer Behandlung informierte und sichere Entscheidungen treffen können.",
       primaryCta: "Jetzt Reise beginnen",
@@ -974,6 +1112,26 @@ export const de: TranslationDictionaryOverride = {
         deleted: "Patient entfernt.",
         deleteFailed: "Patient konnte nicht gelöscht werden.",
       },
+      apiErrors: {
+        "email-already-exists":
+          "Es gibt bereits einen Benutzer mit dieser E-Mail-Adresse.",
+        "email-already-in-use":
+          "Ein anderer Benutzer verwendet diese E-Mail-Adresse bereits.",
+        "patient-load-failed":
+          "Patientendaten konnten nicht geladen werden. Bitte versuchen Sie es erneut.",
+        "patient-not-found": "Patient nicht gefunden.",
+        "support-email-required":
+          "E-Mail-Adresse des Support-Teams ist erforderlich.",
+        "support-email-not-caregiver":
+          "Diese E-Mail-Adresse gehört zu keinem Betreuerkonto.",
+        "support-member-create-failed":
+          "Support-Team-Mitglied konnte nicht erstellt werden.",
+        "support-connection-already-exists":
+          "Dieses Support-Team-Mitglied hat bereits eine Verbindung.",
+        "support-connection-load-failed":
+          "Support-Verbindung konnte nicht geladen werden.",
+        "support-connection-not-found": "Support-Verbindung nicht gefunden.",
+      },
       detail: {
         joinedTemplate: "Beigetreten {relative}",
         lastUpdatedTemplate: "Zuletzt aktualisiert {relative}",
@@ -1088,6 +1246,13 @@ export const de: TranslationDictionaryOverride = {
         created: "Erstellt",
         completed: "Fertig",
         notAvailable: "—",
+        errors: {
+          export_section_required:
+            "Es muss mindestens ein Exportbereich ausgewählt werden.",
+          consent_required:
+            "Vor dem Exportieren von Kampagnendaten ist die Einwilligung des Patienten erforderlich.",
+          unexpected_error: "Unerwarteter Fehler.",
+        },
       },
       paymentBatches: {
         title: "Zahlungsläufe",
@@ -1111,8 +1276,14 @@ export const de: TranslationDictionaryOverride = {
         forbidden: "Zugriff verweigert",
         missingIntent: "Intent fehlt.",
         campaignReferenceMissing: "Kampagnenreferenz fehlt.",
+        invalidCampaignStatus: "Ungültiger Kampagnenstatus.",
+        campaignNotFound: "Kampagne nicht gefunden.",
         statusRequired: "Status ist erforderlich.",
         patientReferenceMissing: "Patientenreferenz fehlt.",
+        patientConsentRequired:
+          "Für diese Kampagne liegt keine aktive Einwilligung des Patienten vor.",
+        noPendingRewards:
+          "Für diese Kampagne sind keine ausstehenden Prämien verfügbar.",
         unsupportedIntent: "Nicht unterstützter Admin-Marketplace-Intent.",
         internalServerError: "Interner Serverfehler.",
       },
@@ -1381,6 +1552,8 @@ export const de: TranslationDictionaryOverride = {
         "content-required": "Nachricht darf nicht leer sein",
         "send-failed": "Nachricht konnte nicht gesendet werden",
         "invalid-action": "Ungültige Aktion",
+        "manage-required":
+          "Unzureichende Berechtigungen. Verwaltungszugriff erforderlich.",
       },
       selectThreadPrompt: "Bitte wählen Sie eine Konversation aus",
       quickRepliesLabel: "Schnellantworten:",
@@ -1453,6 +1626,50 @@ export const de: TranslationDictionaryOverride = {
         viewLabel: "Ansicht",
       },
       empty: "Keine Verlaufseinträge für diesen Patienten gefunden.",
+      mockEvents: {
+        initialConsultation: {
+          title: "Erstberatung",
+          description:
+            "Erstes Gespräch zur Besprechung von Symptomen und Krankengeschichte",
+        },
+        bloodWorkResults: {
+          title: "Blutuntersuchungsergebnisse",
+          description: "Großes Blutbild und Stoffwechselpanel abgeschlossen",
+        },
+        mriScan: {
+          title: "MRT-Untersuchung",
+          description: "MRT zur Beurteilung von Gelenkschäden durchgeführt",
+        },
+        treatmentPlanStarted: {
+          title: "Behandlungsplan gestartet",
+          description: "Physiotherapie und Medikamentenplan begonnen",
+        },
+        progressReview: {
+          title: "Verlaufskontrolle",
+          description: "Monatlicher Check-up zur Überwachung des Fortschritts",
+        },
+        biomarkerUpdate: {
+          title: "Biomarker-Update",
+          description: "Entzündungsmarker zeigen Verbesserung",
+        },
+        medicalDocumentUpload: {
+          title: "Medizinisches Dokument hochgeladen",
+          description: "Überweisungsbericht eines Facharztes hochgeladen",
+        },
+        medicationInteractionAlert: {
+          title: "Warnung: Arzneimittelinteraktion",
+          description:
+            "Mögliche Wechselwirkung zwischen aktuellen Medikamenten erkannt",
+        },
+        followUpAppointment: {
+          title: "Nachsorgetermin",
+          description: "Quartalsweise Kontrolle beim Hausarzt",
+        },
+        newPrescription: {
+          title: "Neues Rezept",
+          description: "Aktualisiertes Medikamentenrezept",
+        },
+      },
     },
     biomarkers: {
       cardTitle: "Biomarker des Patienten",
@@ -1798,6 +2015,10 @@ export const de: TranslationDictionaryOverride = {
             "patient-id-required": "Patienten-ID ist erforderlich.",
             "only-caregiver":
               "Nur Mitglieder des Support-Teams können Manage-Zugriff anfragen.",
+            "relationship-not-found": "Beziehung zum Betreuer nicht gefunden.",
+            "caregiver-not-active":
+              "Nur aktive Betreuer können Manage-Zugriff anfragen.",
+            "already-has-manage-access": "Sie haben bereits Manage-Zugriff.",
             "request-failed": "Anfrage konnte nicht übermittelt werden.",
             "unsupported-action": "Nicht unterstützte Aktion.",
           },
@@ -2124,8 +2345,9 @@ export const de: TranslationDictionaryOverride = {
         openDocuments: "Dokumente öffnen",
         recheckSources: "Berichte erneut prüfen",
         creditCost: "Verwendet {credits} Credits pro Bericht.",
-        copy: "Copy report",
-        print: "Print report",
+        copy: "Bericht kopieren",
+        retry: "Generierung wiederholen",
+        print: "Bericht drucken",
       },
       requirements: {
         pathology: "Pathologiebericht",
@@ -2185,11 +2407,11 @@ export const de: TranslationDictionaryOverride = {
       toasts: {
         started: "Interpretation der Molekularpathologie gestartet.",
         refreshed: "Status aktualisiert.",
-        alreadyLatest: "Latest report already matches the current inputs.",
+        alreadyLatest: "Der aktuelle Bericht entspricht bereits den Eingaben.",
         failed: "Etwas ist schiefgelaufen. Bitte erneut versuchen.",
         paymentRequired:
           "Fügen Sie Credits hinzu, um einen Bericht zu erstellen. Diese Analyse verwendet {credits} Credits.",
-        copied: "Report copied to clipboard.",
+        copied: "Bericht in die Zwischenablage kopiert.",
       },
     },
     title: "Startseite",
@@ -2594,6 +2816,11 @@ export const de: TranslationDictionaryOverride = {
           tooLargeTemplate: "{file} ist größer als das Limit von {size} MB.",
           successTemplate: "{file} erfolgreich hochgeladen.",
           unexpectedResponse: "Unerwartete Antwort vom Server.",
+          unsupportedFileSignature: "Nicht unterstützte Dateisignatur.",
+          signatureNotRecognised:
+            "Dateisignatur nicht erkannt. Laden Sie eine PDF-, JPEG- oder PNG-Datei hoch.",
+          mimeMismatchWarningTemplate:
+            "Es wurde Inhalt vom Typ {detectedMime} erkannt, obwohl die Datei als {declaredMime} angegeben war.",
           uploadFailed: "Upload fehlgeschlagen. Bitte versuchen Sie es erneut.",
           onlyPatientsCanUploadDocuments:
             "Nur Patienten können Dokumente hochladen.",
@@ -2658,8 +2885,11 @@ export const de: TranslationDictionaryOverride = {
           retryQueued: "Erneuter Versuch eingereiht.",
           invalidPriority: "Ungültige Priorität.",
           priorityUpdatedTemplate: "Priorität auf {priority} gesetzt.",
+          priorityAlreadySetTemplate:
+            "Das Dokument ist bereits auf Priorität {priority} gesetzt.",
           noteRequired: "Notiz ist erforderlich.",
           annotationAdded: "Notiz hinzugefügt.",
+          invalidAnnotationPayload: "Ungültige Anmerkungsdaten.",
           unsupportedAction: "Aktion nicht unterstützt.",
           requestFailed: "Anfrage fehlgeschlagen. Bitte erneut versuchen.",
           onlyPatientsCanManageDocuments:
@@ -2675,6 +2905,16 @@ export const de: TranslationDictionaryOverride = {
           documentReprocessingRequested: "Erneute Verarbeitung angefordert.",
           documentNotFound: "Dokument nicht gefunden.",
           documentDataUnavailable: "Dokumentdaten nicht verfügbar.",
+          documentQueueNotConfigured:
+            "Die Dokumentenwarteschlange ist nicht konfiguriert. Bitte wenden Sie sich an den Support.",
+          documentTypeCannotBeReprocessedAutomatically:
+            "Dieser Dokumenttyp kann nicht automatisch erneut verarbeitet werden.",
+          noMetadataChangesDetected:
+            "Keine Änderungen an den Metadaten erkannt.",
+          documentNotProcessedYet:
+            "Das Dokument wurde noch nicht verarbeitet. Bitte versuchen Sie es später erneut.",
+          structuredDataUpdateFailed:
+            "Wir haben Ihr Markdown gespeichert, konnten aber die strukturierten Daten nicht aktualisieren. Bitte versuchen Sie es erneut.",
           unsupportedExportFormat: "Nicht unterstütztes Exportformat.",
         },
         processing: {
@@ -2854,6 +3094,8 @@ export const de: TranslationDictionaryOverride = {
     },
     assistant: {
       metaTitle: "Assistenten-Bereich",
+      threadFallbackTitle: "Unterhaltung ohne Titel",
+      sessionFromTemplate: "Sitzung vom {started}",
       actions: {
         missingSessionId: "Sitzungs-ID fehlt",
         unsupportedAction: "Aktion nicht unterstützt",
@@ -2965,6 +3207,8 @@ export const de: TranslationDictionaryOverride = {
         failedToGetMessages: "Nachrichten konnten nicht geladen werden.",
         failedToGetThreads: "Threads konnten nicht geladen werden.",
         threadIdAndContentRequired: "Thread-ID und Inhalt sind erforderlich.",
+        contentRequired: "Nachricht darf nicht leer sein.",
+        contentTooLong: "Nachricht ist zu lang (max. 10.000 Zeichen).",
         threadIdRequired: "Thread-ID ist erforderlich.",
         messageIdRequired: "Nachrichten-ID ist erforderlich.",
         invalidAction: "Ungültige Aktion.",
@@ -3263,6 +3507,50 @@ export const de: TranslationDictionaryOverride = {
           status: "Status",
         },
       },
+      mockEvents: {
+        initialConsultation: {
+          title: "Erstberatung",
+          description:
+            "Erstes Gespräch zur Besprechung von Symptomen und Krankengeschichte",
+        },
+        bloodWorkResults: {
+          title: "Blutuntersuchungsergebnisse",
+          description: "Großes Blutbild und Stoffwechselpanel abgeschlossen",
+        },
+        mriScan: {
+          title: "MRT-Untersuchung",
+          description: "MRT zur Beurteilung von Gelenkschäden durchgeführt",
+        },
+        treatmentPlanStarted: {
+          title: "Behandlungsplan gestartet",
+          description: "Physiotherapie und Medikamentenplan begonnen",
+        },
+        progressReview: {
+          title: "Verlaufskontrolle",
+          description: "Monatlicher Check-up zur Überwachung des Fortschritts",
+        },
+        biomarkerUpdate: {
+          title: "Biomarker-Update",
+          description: "Entzündungsmarker zeigen Verbesserung",
+        },
+        medicalDocumentUpload: {
+          title: "Medizinisches Dokument hochgeladen",
+          description: "Überweisungsbericht eines Facharztes hochgeladen",
+        },
+        medicationInteractionAlert: {
+          title: "Warnung: Arzneimittelinteraktion",
+          description:
+            "Mögliche Wechselwirkung zwischen aktuellen Medikamenten erkannt",
+        },
+        followUpAppointment: {
+          title: "Nachsorgetermin",
+          description: "Quartalsweise Kontrolle beim Hausarzt",
+        },
+        newPrescription: {
+          title: "Neues Rezept",
+          description: "Aktualisiertes Medikamentenrezept",
+        },
+      },
     },
     selfReports: {
       breadcrumb: "Tagebuch",
@@ -3497,6 +3785,8 @@ export const de: TranslationDictionaryOverride = {
           "Die ausgewählten Studien sind nicht mehr verfügbar. Bitte aktualisieren Sie die Seite und versuchen Sie es erneut.",
         shareSummaryBuildError:
           "Die Zusammenfassung konnte nicht erstellt werden. Bitte versuchen Sie es erneut.",
+        insufficientData:
+          "Wir benötigen mindestens ein Dokument oder einen Selbstbericht, um das Trial-Matching auszuführen.",
         cloudflareError: "Cloudflare-Umgebung nicht verfügbar.",
         startMatchingError:
           "Der Abgleich konnte nicht gestartet werden. Bitte versuchen Sie es erneut.",
@@ -3506,6 +3796,18 @@ export const de: TranslationDictionaryOverride = {
         assessError:
           "Studie konnte nicht bewertet werden. Bitte versuchen Sie es erneut.",
         unsupportedAction: "Aktion nicht unterstützt.",
+      },
+      shareSummary: {
+        titleTemplate: "Klinische Studienauswahl für {name}",
+        trialLineTemplate: "• {title} (NCT {nctId}) — {details}",
+        scoreTemplate: "Score {score}/100",
+        statusTemplate: "Status: {status}.",
+        locationTemplate: "Ort: {location}.",
+        sponsorTemplate: "Sponsor: {sponsor}.",
+        matchedTemplate: "Passend: {criteria}.",
+        missingTemplate: "Fehlt: {items}.",
+        footer:
+          "Erstellt mit dem Polaris Studien-Assistenten. Melden Sie sich, wenn Sie detailliertere Eignungsinformationen oder nächste Schritte benötigen.",
       },
       toasts: {
         assessmentStarted:
@@ -3609,6 +3911,7 @@ export const de: TranslationDictionaryOverride = {
           rationale: "Begründung",
           matchLevel: "Übereinstimmung",
           score: "Score",
+          scoreValueTemplate: "{score}/100",
           matchedOn: "Gefunden am",
           source: "Quelle",
           origin: "Via",
@@ -4032,22 +4335,24 @@ export const de: TranslationDictionaryOverride = {
           paymentRequiredMessage: "Für diese Funktion benötigen Sie Guthaben.",
 
           snapshotMissingError:
-            "We couldn't find any processed documents yet. Please upload a medical record and wait for it to finish processing.",
-          genericError: "Failed to get AI suggestions. Please try again.",
+            "Wir konnten noch keine verarbeiteten Dokumente finden. Bitte laden Sie ein medizinisches Dokument hoch und warten Sie, bis die Verarbeitung abgeschlossen ist.",
+          genericError:
+            "Abrufen der KI-Vorschläge fehlgeschlagen. Bitte versuchen Sie es erneut.",
         },
         toasts: {
           guidelineSelectedTemplate: "Ausgewählt: {guideline}",
         },
 
         creditsRequired: {
-          title: "Credits Required",
+          title: "Guthaben erforderlich",
           descriptionTemplate:
-            "You don't have enough credits to run this analysis. Each analysis costs {credits} credits.",
-          button: "Purchase Credits",
+            "Sie haben nicht genügend Guthaben, um diese Analyse durchzuführen. Jede Analyse kostet {credits} Credits.",
+          button: "Guthaben kaufen",
         },
         allGuidelines: {
-          title: "All NCCN Guidelines",
-          description: "Select the guideline that best matches your condition",
+          title: "Alle NCCN-Leitlinien",
+          description:
+            "Wählen Sie die Leitlinie, die am besten zu Ihrer Erkrankung passt.",
         },
       },
       analysis: {
@@ -4072,6 +4377,7 @@ export const de: TranslationDictionaryOverride = {
       progress: {
         title: "Fortschritt",
         stageLabel: "Status",
+        stageCounterTemplate: "{current}/{total}",
         estimatedTime: "Dauert ca. 30–60 Sekunden.",
         takingLonger: "Dauert etwas länger, bitte warten...",
         canLeave:
@@ -4166,6 +4472,19 @@ export const de: TranslationDictionaryOverride = {
         candid: "Offen",
       },
       report: {
+        fallback: {
+          executiveSummary:
+            "Diese Zweitmeinung konnte nicht vollständig geladen werden. Bitte führen Sie die Analyse erneut aus, wenn Sie aktualisierte Erkenntnisse benötigen.",
+          diagnosticCertaintyExplanation:
+            "Details zur diagnostischen Sicherheit waren in diesem Bericht nicht verfügbar.",
+          diagnosticQuality:
+            "Es wurden keine Hinweise zur diagnostischen Qualität bereitgestellt.",
+          treatmentAssessment:
+            "Details zur Behandlungsbewertung fehlten in diesem Bericht.",
+          alignmentWithStandards:
+            "Eine Ausrichtung an Standards wurde nicht angegeben.",
+          candidAssessment: "Offene Einschätzung nicht verfügbar.",
+        },
         badges: {
           severity: {
             critical: "Kritisch",
@@ -4522,6 +4841,7 @@ export const de: TranslationDictionaryOverride = {
       progress: {
         title: "Fortschritt",
         stageLabel: "Status",
+        stageCounterTemplate: "{current}/{total}",
         estimatedTime: "Dauert ca. 1–2 Minuten.",
         takingLonger: "Dauert etwas länger...",
         canLeave: "Läuft im Hintergrund weiter.",
@@ -4611,6 +4931,8 @@ export const de: TranslationDictionaryOverride = {
       errors: {
         queryTooShort:
           "Bitte beschreiben Sie genauer, was wir recherchieren sollen (mind. 8 Zeichen).",
+        insufficientData:
+          "Für eine Deep Search benötigen wir mindestens ein Dokument oder einen Selbstbericht.",
         unknownAction: "Unbekannte Aktion",
         roundSummaryFallback:
           "Für diese Runde konnte keine Zusammenfassung erstellt werden.",
@@ -4826,7 +5148,19 @@ export const de: TranslationDictionaryOverride = {
           queuedDescriptionFallback:
             "Exportauftrag in die Warteschlange gestellt. Unten den Fortschritt verfolgen.",
           failedTitle: "Datenexport fehlgeschlagen",
+          queueNotConfigured:
+            "Die Export-Warteschlange ist nicht konfiguriert.",
+          sectionRequired: "Wählen Sie mindestens einen Exportbereich aus.",
+          startFailed:
+            "Wir konnten den Export nicht starten. Bitte versuchen Sie es in Kürze erneut.",
         },
+      },
+      apiErrors: {
+        campaignNotFound: "Kampagne nicht gefunden.",
+        campaignNotAcceptingResponses:
+          "Diese Kampagne akzeptiert derzeit keine Antworten.",
+        consentChangeNotConfirmed:
+          "Änderung der Einwilligung konnte nicht bestätigt werden.",
       },
       tips: {
         title: "Wichtig zu wissen",
@@ -4984,6 +5318,16 @@ export const de: TranslationDictionaryOverride = {
             descriptionTemplate:
               "Diese Aktion kann nicht rückgängig gemacht werden. Zur Bestätigung geben Sie bitte die E-Mail-Adresse {email} ein.",
             placeholderTemplate: "Geben Sie {email} zur Bestätigung ein",
+          },
+          errors: {
+            invalidFormData: "Ungültige Formulardaten.",
+            adminAccountCannotDelete: "Admin-Konto kann nicht gelöscht werden.",
+            accountDeleted: "Konto gelöscht.",
+            noAvatarToDelete: "Kein Avatar zum Löschen vorhanden.",
+            avatarDeleted: "Avatar gelöscht.",
+            avatarUpdated: "Avatar aktualisiert.",
+            invalidIntent: "Ungültige Aktion.",
+            unexpectedError: "Ein unerwarteter Fehler ist aufgetreten.",
           },
         },
         credits: {
@@ -5243,6 +5587,26 @@ export const de: TranslationDictionaryOverride = {
           resetDescription:
             "Falls Sie Ihr Passwort vergessen haben oder sich über einen Drittanbieter angemeldet haben, können Sie hier ein neues Passwort setzen.",
           resetCta: "Zum Reset-Formular ↗",
+          dialog: {
+            trigger: "Passwort ändern",
+            title: "Passwort ändern",
+            description:
+              "Ändern Sie hier Ihr Passwort. Sie können Ihr aktuelles Passwort ändern und ein neues festlegen.",
+            fields: {
+              currentPassword: "Aktuelles Passwort",
+              newPassword: "Neues Passwort",
+              confirmNewPassword: "Neues Passwort bestätigen",
+            },
+            actions: {
+              save: "Änderungen speichern",
+              saving: "Speichert...",
+            },
+            toasts: {
+              success:
+                "Passwort erfolgreich geändert! Andere Sitzungen wurden abgemeldet.",
+              error: "Ein unerwarteter Fehler ist aufgetreten.",
+            },
+          },
         },
         sessions: {
           title: "Sitzungen",

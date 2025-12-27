@@ -90,6 +90,16 @@ export const ko: TranslationDictionaryOverride = {
       deleteAvatar: "아바타 삭제",
       addAvatar: "아바타 추가",
     },
+    fileUpload: {
+      errors: {
+        invalidTypeTemplate:
+          '파일 "{file}"은(는) 허용되지 않는 파일 형식입니다.',
+        maxFilesTemplate: "최대 {maxFiles}개의 파일만 업로드할 수 있습니다.",
+        someFilesTooLargeTemplate:
+          "일부 파일이 최대 크기({maxSize})를 초과합니다.",
+        fileTooLargeTemplateSingle: "파일이 최대 크기({maxSize})를 초과합니다.",
+      },
+    },
     aiTipBadge: {
       label: "Polaris 팁",
     },
@@ -130,6 +140,8 @@ export const ko: TranslationDictionaryOverride = {
       unknown: "알 수 없음",
       unauthorized: "인증되지 않음",
       forbidden: "접근 금지",
+      profileIncomplete: "프로필이 완전하지 않습니다",
+      tooManyRequests: "요청이 너무 많습니다",
       internalServerError: "내부 서버 오류",
       methodNotAllowed: "허용되지 않는 메서드",
       invalidJsonPayload: "잘못된 JSON 페이로드",
@@ -140,6 +152,131 @@ export const ko: TranslationDictionaryOverride = {
       invalidIntent: "잘못된 intent입니다",
       invalidAction: "잘못된 작업입니다.",
       invalidColorScheme: "잘못된 색상 테마",
+    },
+    auditLog: {
+      descriptions: {
+        viewedWorkspace: "환자 작업공간 조회",
+        viewedSummary: "환자 요약 조회",
+        viewedDocumentsTab: "문서 탭 조회",
+        viewedMessagesTab: "메시지 탭 조회",
+        viewedTasksTab: "작업 탭 조회",
+        viewedAccessTab: "접근 권한 탭 조회",
+        viewedDocument: "문서 조회",
+        viewedDocumentWithTitle: "문서 조회: {title}",
+        uploadedDocument: "문서 업로드",
+        uploadedDocumentWithTitle: "문서 업로드: {title}",
+        approvedExtraction: "AI 추출 승인",
+        approvedExtractionWithTitle: "AI 추출 승인: {title}",
+        sentMessage: "메시지 전송",
+        markedMessagesRead: "메시지를 읽음으로 표시",
+        markedMessagesReadWithCount: "{count}개의 메시지를 읽음으로 표시",
+        createdTask: "작업 생성",
+        createdTaskWithTitle: "작업 생성: {title}",
+        updatedTask: "작업 업데이트",
+        updatedTaskWithTitle: "작업 업데이트: {title}",
+        updatedTaskFieldWithTitle: '작업 "{title}"의 {field} 업데이트',
+        movedTask: "작업 이동",
+        movedTaskWithDetails: '작업 "{title}"을(를) {from}에서 {to}(으)로 이동',
+        changedAccessWithLevels: "접근 권한을 {prev}에서 {newLevel}(으)로 변경",
+        updatedPermissions: "권한 업데이트",
+        requestedManageAccess: "관리 접근 권한 요청",
+        approvedManageAccessRequest: "관리 접근 권한 요청 승인",
+        deniedManageAccessRequest: "관리 접근 권한 요청 거부",
+      },
+      csvHeaders: {
+        id: "ID",
+        timestamp: "타임스탬프",
+        actorName: "행위자 이름",
+        actorEmail: "행위자 이메일",
+        actorRole: "행위자 역할",
+        patientName: "환자 이름",
+        patientEmail: "환자 이메일",
+        action: "액션",
+        resourceType: "리소스 유형",
+        resourceId: "리소스 ID",
+        description: "설명",
+      },
+    },
+    patientContextSnapshot: {
+      headings: {
+        snapshot: "# 환자 컨텍스트 스냅샷",
+        documentSummaries: "## 문서 요약",
+        selfReports: "## 자가 보고",
+        biomarkers: "## 바이오마커",
+        timeline: "## 타임라인",
+        careTasks: "## 케어 작업",
+        patientQuestions: "## 환자 질문",
+      },
+      tables: {
+        selfReports: {
+          headers: {
+            date: "날짜",
+            category: "카테고리",
+            symptom: "증상",
+            severity: "중증도",
+            notes: "메모",
+          },
+        },
+        biomarkers: {
+          headers: {
+            biomarker: "바이오마커",
+            value: "값",
+            flagged: "표시됨",
+            observed: "관측",
+          },
+        },
+        timeline: {
+          headers: {
+            date: "날짜",
+            type: "유형",
+            title: "제목",
+            description: "설명",
+          },
+        },
+        careTasks: {
+          headers: {
+            status: "상태",
+            category: "카테고리",
+            priority: "우선순위",
+            title: "제목",
+            due: "기한",
+          },
+        },
+      },
+      defaults: {
+        notReported: "보고되지 않음",
+        unknown: "알 수 없음",
+        unknownDate: "알 수 없는 날짜",
+        symptomCategory: "증상",
+        unknownBiomarker: "알 수 없는 바이오마커",
+        yes: "예",
+        no: "아니오",
+        eventType: "이벤트",
+        untitledEvent: "제목 없는 이벤트",
+        done: "완료",
+        open: "미완료",
+        other: "기타",
+        normalPriority: "보통",
+        untitledTask: "제목 없는 작업",
+        dash: "—",
+        recent: "최근",
+        sourceChat: "어시스턴트 채팅",
+        sourceDeepSearch: "딥 서치",
+      },
+      documentSummaryUnavailableTemplate:
+        "문서 {id}의 요약을 아직 사용할 수 없습니다",
+      updatedTemplate: " _(업데이트 {date})_",
+    },
+    tables: {
+      defaults: {
+        notReported: "보고되지 않음",
+        untitledSource: "제목 없는 출처",
+      },
+      biomarkers: {
+        headers: {
+          observed: "관측",
+        },
+      },
     },
     shortcuts: {
       heading: "키보드 단축키",
@@ -267,7 +404,7 @@ export const ko: TranslationDictionaryOverride = {
     hero: {
       badge: "궁금한 것을 모두",
       title: "AI 기반의 개인화된 임상 분석",
-      highlight: "당신의 자율적인 결정, 우리가 지원합니다.",
+      highlight: "당신의 결정, 우리의 지원으로 힘을 얻습니다.",
       description:
         "Polaris는 환자와 가족을 위한 든든한 동반자입니다. 엄격하게 훈련된 AI가 명확하고 개인화된 인사이트를 제공해 치료 과정의 매 순간, 확신을 가지고 올바른 결정을 내릴 수 있도록 돕습니다.",
       primaryCta: "시작하기",
@@ -868,6 +1005,21 @@ export const ko: TranslationDictionaryOverride = {
         deleted: "환자가 제거되었습니다.",
         deleteFailed: "환자를 삭제할 수 없습니다.",
       },
+      apiErrors: {
+        "email-already-exists": "해당 이메일의 사용자가 이미 존재합니다.",
+        "email-already-in-use":
+          "다른 사용자가 이미 해당 이메일을 사용하고 있습니다.",
+        "patient-load-failed":
+          "환자 정보를 불러올 수 없습니다. 다시 시도해 주세요.",
+        "patient-not-found": "환자를 찾을 수 없습니다.",
+        "support-email-required": "지원팀 이메일이 필요합니다.",
+        "support-email-not-caregiver": "해당 이메일은 지원팀 계정이 아닙니다.",
+        "support-member-create-failed": "지원팀 멤버를 생성할 수 없습니다.",
+        "support-connection-already-exists":
+          "이 지원팀 멤버는 이미 연결되어 있습니다.",
+        "support-connection-load-failed": "지원 연결을 불러올 수 없습니다.",
+        "support-connection-not-found": "지원 연결을 찾을 수 없습니다.",
+      },
       detail: {
         joinedTemplate: "{relative} 가입",
         lastUpdatedTemplate: "최근 업데이트 {relative}",
@@ -1002,6 +1154,12 @@ export const ko: TranslationDictionaryOverride = {
         created: "생성",
         completed: "완료",
         notAvailable: "—",
+        errors: {
+          export_section_required: "내보낼 섹션을 하나 이상 선택해야 합니다.",
+          consent_required:
+            "캠페인 데이터를 내보내기 전에 환자의 동의가 필요합니다.",
+          unexpected_error: "예기치 않은 오류가 발생했습니다.",
+        },
       },
       paymentBatches: {
         title: "지급 배치",
@@ -1025,8 +1183,13 @@ export const ko: TranslationDictionaryOverride = {
         forbidden: "접근 금지",
         missingIntent: "intent가 없습니다.",
         campaignReferenceMissing: "캠페인 참조가 없습니다.",
+        invalidCampaignStatus: "잘못된 캠페인 상태입니다.",
+        campaignNotFound: "캠페인을 찾을 수 없습니다.",
         statusRequired: "상태가 필요합니다.",
         patientReferenceMissing: "환자 참조가 없습니다.",
+        patientConsentRequired: "이 캠페인에 대해 환자의 활성 동의가 없습니다.",
+        noPendingRewards:
+          "이 캠페인에 사용할 수 있는 대기 중인 보상이 없습니다.",
         unsupportedIntent: "지원되지 않는 관리자 마켓플레이스 intent입니다.",
         internalServerError: "내부 서버 오류입니다.",
       },
@@ -1285,6 +1448,7 @@ export const ko: TranslationDictionaryOverride = {
         "content-required": "메시지는 비워둘 수 없습니다",
         "send-failed": "메시지 전송에 실패했습니다",
         "invalid-action": "잘못된 작업입니다",
+        "manage-required": "권한이 부족합니다. 관리 권한이 필요합니다.",
       },
       selectThreadPrompt: "메시지를 보려면 대화를 선택하세요",
       quickRepliesLabel: "빠른 답장:",
@@ -1355,6 +1519,48 @@ export const ko: TranslationDictionaryOverride = {
         viewLabel: "보기",
       },
       empty: "이 환자의 타임라인 이벤트가 없습니다.",
+      mockEvents: {
+        initialConsultation: {
+          title: "초기 진료",
+          description: "증상과 병력을 논의하기 위한 첫 상담",
+        },
+        bloodWorkResults: {
+          title: "혈액 검사 결과",
+          description: "전체 혈구 검사와 대사 패널 검사를 완료",
+        },
+        mriScan: {
+          title: "MRI 검사",
+          description: "관절 손상을 평가하기 위한 MRI 시행",
+        },
+        treatmentPlanStarted: {
+          title: "치료 계획 시작",
+          description: "물리치료와 약물 치료 계획을 시작",
+        },
+        progressReview: {
+          title: "경과 점검",
+          description: "치료 진행 상황을 모니터링하기 위한 월간 검진",
+        },
+        biomarkerUpdate: {
+          title: "바이오마커 업데이트",
+          description: "염증 지표가 호전되고 있음",
+        },
+        medicalDocumentUpload: {
+          title: "의료 문서 업로드",
+          description: "전문의 의뢰서 보고서를 업로드",
+        },
+        medicationInteractionAlert: {
+          title: "알림: 약물 상호작용",
+          description: "현재 복용 중인 약물 간 잠재적 상호작용이 감지됨",
+        },
+        followUpAppointment: {
+          title: "추적 진료 예약",
+          description: "1차 진료 의사와의 분기별 검토",
+        },
+        newPrescription: {
+          title: "새 처방",
+          description: "업데이트된 약 처방",
+        },
+      },
     },
     biomarkers: {
       cardTitle: "환자 바이오마커",
@@ -1641,8 +1847,7 @@ export const ko: TranslationDictionaryOverride = {
         missing_analysis_context: "분석 컨텍스트가 없습니다.",
       },
       messages: {
-        noAnalyses:
-          "가이드라인 분석이 없습니다. 먼저 가이드라인 분석을 실행해 주세요.",
+        noAnalyses: "아직 생성된 2차 소견 보고서가 없습니다.",
         manageRequired: "2차 소견을 생성하려면 관리 권한이 필요합니다.",
       },
       form: {
@@ -1686,6 +1891,10 @@ export const ko: TranslationDictionaryOverride = {
           errors: {
             "patient-id-required": "환자 ID가 필요합니다.",
             "only-caregiver": "지원팀 멤버만 관리 권한을 요청할 수 있습니다.",
+            "relationship-not-found": "지원팀 관계를 찾을 수 없습니다.",
+            "caregiver-not-active":
+              "활성 지원팀 멤버만 관리 권한을 요청할 수 있습니다.",
+            "already-has-manage-access": "이미 관리 권한이 있습니다.",
             "request-failed": "요청을 전송할 수 없습니다.",
             "unsupported-action": "지원되지 않는 작업입니다.",
           },
@@ -2008,8 +2217,8 @@ export const ko: TranslationDictionaryOverride = {
         openDocuments: "문서 열기",
         recheckSources: "보고서 다시 확인",
         creditCost: "보고서당 {credits} 크레딧 사용.",
-        copy: "Copy report",
-        print: "Print report",
+        copy: "보고서 복사",
+        print: "보고서 인쇄",
       },
       requirements: {
         pathology: "병리 보고서",
@@ -2065,11 +2274,11 @@ export const ko: TranslationDictionaryOverride = {
       toasts: {
         started: "분자병리 해석을 시작했습니다.",
         refreshed: "상태가 새로고침되었습니다.",
-        alreadyLatest: "Latest report already matches the current inputs.",
+        alreadyLatest: "최신 보고서가 이미 현재 입력 내용과 일치합니다.",
         failed: "문제가 발생했습니다. 다시 시도해주세요.",
         paymentRequired:
           "보고서를 생성하려면 크레딧을 추가하세요. 이번 분석에는 {credits} 크레딧이 사용됩니다.",
-        copied: "Report copied to clipboard.",
+        copied: "보고서가 클립보드에 복사되었습니다.",
       },
     },
     title: "홈",
@@ -2463,6 +2672,11 @@ export const ko: TranslationDictionaryOverride = {
           tooLargeTemplate: "{file} 은(는) {size}MB 용량 제한을 초과했습니다.",
           successTemplate: "{file} 업로드가 완료되었습니다.",
           unexpectedResponse: "서버에서 예기치 않은 응답을 반환했습니다.",
+          unsupportedFileSignature: "지원되지 않는 파일 시그니처입니다.",
+          signatureNotRecognised:
+            "파일 시그니처를 인식할 수 없습니다. PDF, JPEG 또는 PNG 파일을 업로드하세요.",
+          mimeMismatchWarningTemplate:
+            "파일은 {declaredMime}(으)로 선언되었지만 {detectedMime} 콘텐츠가 감지되었습니다.",
           uploadFailed: "업로드에 실패했습니다. 다시 시도해 주세요.",
           onlyPatientsCanUploadDocuments: "환자만 문서를 업로드할 수 있습니다.",
           documentFileRequired: "문서 파일이 필요합니다.",
@@ -2519,8 +2733,11 @@ export const ko: TranslationDictionaryOverride = {
           invalidPriority: "잘못된 우선순위입니다.",
           priorityUpdatedTemplate:
             "우선순위가 {priority}(으)로 업데이트되었습니다.",
+          priorityAlreadySetTemplate:
+            "문서는 이미 {priority} 우선순위로 설정되어 있습니다.",
           noteRequired: "메모가 필요합니다.",
           annotationAdded: "메모가 추가되었습니다.",
+          invalidAnnotationPayload: "주석 페이로드가 유효하지 않습니다.",
           unsupportedAction: "지원되지 않는 작업입니다.",
           requestFailed: "요청에 실패했습니다. 다시 시도해 주세요.",
           onlyPatientsCanManageDocuments: "환자만 문서를 관리할 수 있습니다.",
@@ -2534,6 +2751,16 @@ export const ko: TranslationDictionaryOverride = {
           documentReprocessingRequested: "문서 재처리를 요청했습니다.",
           documentNotFound: "문서를 찾을 수 없습니다.",
           documentDataUnavailable: "문서 데이터를 사용할 수 없습니다.",
+          documentQueueNotConfigured:
+            "문서 큐가 구성되어 있지 않습니다. 지원팀에 문의하세요.",
+          documentTypeCannotBeReprocessedAutomatically:
+            "이 문서 유형은 자동으로 재처리할 수 없습니다.",
+          noMetadataChangesDetected:
+            "메타데이터 변경 사항이 감지되지 않았습니다.",
+          documentNotProcessedYet:
+            "문서가 아직 처리되지 않았습니다. 잠시 후 다시 시도하세요.",
+          structuredDataUpdateFailed:
+            "Markdown을 저장했지만 구조화된 데이터를 업데이트할 수 없습니다. 다시 시도하세요.",
           unsupportedExportFormat: "지원되지 않는 내보내기 형식입니다.",
         },
         status: {
@@ -2716,6 +2943,8 @@ export const ko: TranslationDictionaryOverride = {
     },
     assistant: {
       metaTitle: "어시스턴트 작업 공간",
+      threadFallbackTitle: "제목 없는 대화",
+      sessionFromTemplate: "세션({started})",
       actions: {
         missingSessionId: "세션 ID가 없습니다",
         unsupportedAction: "지원되지 않는 작업",
@@ -2821,6 +3050,8 @@ export const ko: TranslationDictionaryOverride = {
         failedToGetMessages: "메시지를 가져오지 못했습니다.",
         failedToGetThreads: "대화 목록을 가져오지 못했습니다.",
         threadIdAndContentRequired: "스레드 ID와 내용이 필요합니다.",
+        contentRequired: "메시지는 비어 있을 수 없습니다.",
+        contentTooLong: "메시지가 너무 깁니다(최대 10,000자).",
         threadIdRequired: "스레드 ID가 필요합니다.",
         messageIdRequired: "메시지 ID가 필요합니다.",
         invalidAction: "잘못된 작업입니다.",
@@ -3103,6 +3334,48 @@ export const ko: TranslationDictionaryOverride = {
           status: "상태",
         },
       },
+      mockEvents: {
+        initialConsultation: {
+          title: "초기 진료",
+          description: "증상과 병력을 논의하기 위한 첫 상담",
+        },
+        bloodWorkResults: {
+          title: "혈액 검사 결과",
+          description: "전체 혈구 검사와 대사 패널 검사를 완료",
+        },
+        mriScan: {
+          title: "MRI 검사",
+          description: "관절 손상을 평가하기 위한 MRI 시행",
+        },
+        treatmentPlanStarted: {
+          title: "치료 계획 시작",
+          description: "물리치료와 약물 치료 계획을 시작",
+        },
+        progressReview: {
+          title: "경과 점검",
+          description: "치료 진행 상황을 모니터링하기 위한 월간 검진",
+        },
+        biomarkerUpdate: {
+          title: "바이오마커 업데이트",
+          description: "염증 지표가 호전되고 있음",
+        },
+        medicalDocumentUpload: {
+          title: "의료 문서 업로드",
+          description: "전문의 의뢰서 보고서를 업로드",
+        },
+        medicationInteractionAlert: {
+          title: "알림: 약물 상호작용",
+          description: "현재 복용 중인 약물 간 잠재적 상호작용이 감지됨",
+        },
+        followUpAppointment: {
+          title: "추적 진료 예약",
+          description: "1차 진료 의사와의 분기별 검토",
+        },
+        newPrescription: {
+          title: "새 처방",
+          description: "업데이트된 약 처방",
+        },
+      },
     },
     selfReports: {
       breadcrumb: "자가 보고",
@@ -3330,6 +3603,8 @@ export const ko: TranslationDictionaryOverride = {
           "선택한 임상 시험을 더 이상 사용할 수 없습니다. 새로고침 후 다시 시도해 주세요.",
         shareSummaryBuildError:
           "요약본을 생성할 수 없습니다. 다시 시도해 주세요.",
+        insufficientData:
+          "임상시험 매칭을 실행하려면 문서 또는 자가 보고가 최소 1개 필요합니다.",
         cloudflareError: "Cloudflare 환경을 사용할 수 없습니다.",
         startMatchingError:
           "임상 시험 매칭을 시작할 수 없습니다. 다시 시도해 주세요.",
@@ -3338,6 +3613,18 @@ export const ko: TranslationDictionaryOverride = {
         trialNotFound: "임상 시험을 찾을 수 없습니다",
         assessError: "임상 시험을 평가할 수 없습니다. 다시 시도해 주세요.",
         unsupportedAction: "지원되지 않는 작업입니다.",
+      },
+      shareSummary: {
+        titleTemplate: "{name}용 임상시험 후보 목록",
+        trialLineTemplate: "• {title} (NCT {nctId}) — {details}",
+        scoreTemplate: "점수 {score}/100",
+        statusTemplate: "상태: {status}.",
+        locationTemplate: "위치: {location}.",
+        sponsorTemplate: "후원자: {sponsor}.",
+        matchedTemplate: "일치: {criteria}.",
+        missingTemplate: "누락: {items}.",
+        footer:
+          "Polaris 임상시험 마법사로 작성됨. 더 자세한 적격성 정보나 다음 단계가 필요하면 문의해 주세요.",
       },
       toasts: {
         assessmentStarted: "평가가 시작되었습니다. 결과는 곧 표시됩니다.",
@@ -3442,6 +3729,7 @@ export const ko: TranslationDictionaryOverride = {
           rationale: "근거",
           matchLevel: "일치 수준",
           score: "점수",
+          scoreValueTemplate: "{score}/100",
           matchedOn: "매칭 일시",
           source: "출처",
           origin: "매칭 경로",
@@ -3860,22 +4148,22 @@ export const ko: TranslationDictionaryOverride = {
           paymentRequiredMessage: "AI 제안을 받으려면 크레딧이 필요합니다.",
 
           snapshotMissingError:
-            "We couldn't find any processed documents yet. Please upload a medical record and wait for it to finish processing.",
-          genericError: "Failed to get AI suggestions. Please try again.",
+            "아직 처리된 문서를 찾을 수 없습니다. 의료 기록을 업로드하고 처리가 완료될 때까지 기다려 주세요.",
+          genericError: "AI 제안을 가져오지 못했습니다. 다시 시도해 주세요.",
         },
         toasts: {
           guidelineSelectedTemplate: "선택됨: {guideline}",
         },
 
         creditsRequired: {
-          title: "Credits Required",
+          title: "크레딧 필요",
           descriptionTemplate:
-            "You don't have enough credits to run this analysis. Each analysis costs {credits} credits.",
-          button: "Purchase Credits",
+            "이 분석을 실행할 크레딧이 부족합니다. 분석 1회당 {credits} 크레딧이 소요됩니다.",
+          button: "크레딧 구매",
         },
         allGuidelines: {
-          title: "All NCCN Guidelines",
-          description: "Select the guideline that best matches your condition",
+          title: "모든 NCCN 가이드라인",
+          description: "상태와 가장 잘 일치하는 가이드라인을 선택하세요",
         },
       },
       analysis: {
@@ -3900,6 +4188,7 @@ export const ko: TranslationDictionaryOverride = {
       progress: {
         title: "가이드라인 분석",
         stageLabel: "단계 진행률",
+        stageCounterTemplate: "{current}/{total}",
         estimatedTime: "일반적으로 30-60초가 소요됩니다.",
         takingLonger: "평소보다 오래 걸리고 있습니다. 기다려 주세요...",
         canLeave: "아직 처리 중입니다. 이 페이지를 안전하게 나가셔도 됩니다.",
@@ -3938,9 +4227,9 @@ export const ko: TranslationDictionaryOverride = {
       title: "독립적인 2차 소견",
       description:
         "NCCN 가이드라인을 기반으로 진단의 확실성을 검토하고, 치료의 빈틈을 찾아내며, 사례에 맞는 다음 단계까지 제시하는 솔직한 2차 소견을 요청할 수 있습니다.",
-      emptyTitle: "가이드라인 분석이 아직 없습니다",
+      emptyTitle: "아직 생성된 2차 소견이 없습니다",
       emptyDescription:
-        "먼저 가이드라인 분석을 실행하면 2차 소견 기능을 사용할 수 있습니다.",
+        "최신 의료 기록을 바탕으로 독립적인 2차 소견 보고서를 생성해 보세요.",
       section: {
         latestAnalysisTemplate: "최근 분석 {time}",
         generatedTemplate: "{time} 생성됨",
@@ -3996,6 +4285,16 @@ export const ko: TranslationDictionaryOverride = {
         candid: "솔직한평가",
       },
       report: {
+        fallback: {
+          executiveSummary:
+            "이 2차 의견은 전체 세부 정보를 불러올 수 없습니다. 최신 인사이트가 필요하면 분석을 다시 실행해 주세요.",
+          diagnosticCertaintyExplanation:
+            "진단 확실성에 대한 세부 정보는 이 보고서에서 사용할 수 없습니다.",
+          diagnosticQuality: "진단 품질에 대한 메모가 제공되지 않았습니다.",
+          treatmentAssessment: "치료 평가 세부 정보가 이 보고서에 없습니다.",
+          alignmentWithStandards: "표준과의 일치 여부가 제공되지 않았습니다.",
+          candidAssessment: "솔직한 평가는 사용할 수 없습니다.",
+        },
         badges: {
           severity: {
             critical: "심각",
@@ -4344,6 +4643,7 @@ export const ko: TranslationDictionaryOverride = {
       progress: {
         title: "2차 소견 분석",
         stageLabel: "단계 진행률",
+        stageCounterTemplate: "{current}/{total}",
         estimatedTime: "일반적으로 1~2분 정도 소요됩니다.",
         takingLonger: "예상보다 오래 걸리고 있습니다. 잠시만 기다려주세요...",
         canLeave: "처리 중입니다. 이 페이지를 안전하게 나갈 수 있습니다.",
@@ -4433,6 +4733,8 @@ export const ko: TranslationDictionaryOverride = {
       },
       errors: {
         queryTooShort: "연구하고 싶은 내용을 알려주세요(최소 8자).",
+        insufficientData:
+          "Deep Search를 실행하려면 문서 또는 자가 보고가 하나 이상 필요합니다.",
         unknownAction: "알 수 없는 작업",
         roundSummaryFallback: "이 라운드의 요약을 생성할 수 없습니다.",
       },
@@ -4644,7 +4946,16 @@ export const ko: TranslationDictionaryOverride = {
           queuedDescriptionFallback:
             "내보내기 작업이 대기열에 추가되었습니다. 아래에서 완료 여부를 확인하세요.",
           failedTitle: "데이터 내보내기에 실패했습니다",
+          queueNotConfigured: "내보내기 큐가 구성되어 있지 않습니다.",
+          sectionRequired: "내보낼 섹션을 하나 이상 선택하세요.",
+          startFailed:
+            "내보내기를 시작할 수 없습니다. 잠시 후 다시 시도해 주세요.",
         },
+      },
+      apiErrors: {
+        campaignNotFound: "캠페인을 찾을 수 없습니다.",
+        campaignNotAcceptingResponses: "이 캠페인은 현재 응답을 받지 않습니다.",
+        consentChangeNotConfirmed: "동의 변경을 확인할 수 없습니다.",
       },
       tips: {
         title: "마켓플레이스 팁",

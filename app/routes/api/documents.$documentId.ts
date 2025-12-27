@@ -44,6 +44,7 @@ export async function action({ request, params, context }: Route.ActionArgs) {
           typeof payload.documentType === "string"
             ? payload.documentType
             : undefined,
+        uiLanguage: language,
       });
 
       return data<DocumentMutationResponse>({
@@ -58,6 +59,7 @@ export async function action({ request, params, context }: Route.ActionArgs) {
         patientId: user.id,
         documentId: params.documentId,
         env: context.cloudflare.env,
+        uiLanguage: language,
       });
       return data<DocumentMutationResponse>({
         status: "success",

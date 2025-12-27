@@ -87,8 +87,14 @@ export async function action({ request, params, context }: ActionFunctionArgs) {
         env,
       });
     } catch (error) {
-      const message = error instanceof Error ? error.message : "request-failed";
-      return data({ error: "request-failed", message }, { status: 400 });
+      const code = error instanceof Error ? error.message : null;
+      const errorKey =
+        code === "relationship-not-found" ||
+        code === "caregiver-not-active" ||
+        code === "already-has-manage-access"
+          ? code
+          : "request-failed";
+      return data({ error: errorKey }, { status: 400 });
     }
     return data({ status: "success" });
   }

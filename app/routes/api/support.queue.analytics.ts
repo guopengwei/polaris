@@ -1,5 +1,7 @@
 import type { ActionFunctionArgs } from "react-router";
 import { data } from "react-router";
+import { getMergedDictionary } from "~/lib/i18n/dictionaries";
+import { resolveRequestLanguage } from "~/lib/i18n/server";
 import { recordSupportQueueEvent } from "~/lib/services/support-queue-analytics.server";
 import { reportError } from "~/lib/utils/error-reporting.server";
 import {
@@ -10,15 +12,21 @@ import { requireUser } from "~/middlewares/auth-guard";
 
 export async function action({ request }: ActionFunctionArgs) {
   const { user } = await requireUser(request);
+  const { language } = await resolveRequestLanguage(request);
+  const uiCopy = getMergedDictionary(language);
   if (request.method !== "POST") {
     return data({ error: "method_not_allowed" }, { status: 405 });
   }
 
   try {
-    requireRateLimit(createRateLimitKey(user.id, "queue_analytics"), {
-      windowMs: 60_000,
-      maxRequests: 100,
-    });
+    requireRateLimit(
+      createRateLimitKey(user.id, "queue_analytics"),
+      {
+        windowMs: 60_000,
+        maxRequests: 100,
+      },
+      uiCopy.common.messages.tooManyRequests,
+    );
 
     let body: unknown;
     try {

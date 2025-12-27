@@ -16,6 +16,7 @@ import {
   patientContextSnapshots,
 } from "~/lib/database/schema";
 import { DEFAULT_LANGUAGE, isLanguageCode } from "~/lib/i18n/config";
+import { getMergedDictionary } from "~/lib/i18n/dictionaries";
 import type { LanguageCode } from "~/lib/i18n/types";
 import { ensureLatestSnapshot } from "./patient-context.server";
 import {
@@ -92,6 +93,17 @@ export type DeepSearchContext = {
   biomarkerContext: string;
 };
 
+export class DeepSearchTriggerError extends Error {
+  constructor(
+    public readonly code: "insufficient_data",
+    message: string,
+    public readonly statusCode = 400,
+  ) {
+    super(message);
+    this.name = "DeepSearchTriggerError";
+  }
+}
+
 export async function listDeepSearchReports(
   patientId: string,
   { limit = 25 }: { limit?: number } = {},
@@ -120,7 +132,9 @@ export async function listDeepSearchReports(
 export async function getDeepSearchReport(
   patientId: string,
   reportId: string,
+  uiLanguage?: LanguageCode,
 ): Promise<DeepSearchReportView | null> {
+  const uiCopy = getMergedDictionary(uiLanguage ?? DEFAULT_LANGUAGE);
   const report = await db.query.deepSearchReports.findFirst({
     where: and(
       eq(deepSearchReports.id, reportId),
@@ -186,7 +200,8 @@ export async function getDeepSearchReport(
     citations: citationRows.map((citation) => ({
       id: citation.id,
       citationKey: citation.citationKey,
-      title: citation.sourceTitle ?? "Untitled source",
+      title:
+        citation.sourceTitle ?? uiCopy.common.tables.defaults.untitledSource,
       url: citation.sourceUrl,
       authors: parseAuthors(citation.authors),
       publicationDate: citation.publicationDate,
@@ -219,9 +234,15 @@ export async function triggerDeepSearch(
 
   // Build or refresh snapshot before charging credits
   const snapshot = await ensureLatestSnapshot(db, input.patientId);
+  const resolvedLanguage: LanguageCode = isLanguageCode(input.language)
+    ? input.language
+    : DEFAULT_LANGUAGE;
+  const uiCopy = getMergedDictionary(resolvedLanguage);
   if (!snapshot || !snapshot.summary) {
-    throw new Error(
-      "We need at least one document or self-report to run a deep search.",
+    throw new DeepSearchTriggerError(
+      "insufficient_data",
+      uiCopy.dashboard.deepSearch.errors.insufficientData,
+      400,
     );
   }
 
@@ -229,12 +250,12 @@ export async function triggerDeepSearch(
   let paymentRecordId: string | null = null;
   const context =
     input.context ??
-    (await buildDeepSearchContext(input.patientId, { snapshot }));
+    (await buildDeepSearchContext(input.patientId, {
+      snapshot,
+      uiLanguage: resolvedLanguage,
+    }));
   const totalRounds = clampDeepSearchRounds(input.totalRounds);
   const now = new Date();
-  const resolvedLanguage: LanguageCode = isLanguageCode(input.language)
-    ? input.language
-    : DEFAULT_LANGUAGE;
 
   try {
     // Payment gate: Check and process payment only after confirming data exists
@@ -307,11 +328,14 @@ export async function buildDeepSearchContext(
   {
     biomarkerLimit = 6,
     snapshot,
+    uiLanguage,
   }: {
     biomarkerLimit?: number;
     snapshot?: typeof patientContextSnapshots.$inferSelect | null;
+    uiLanguage?: LanguageCode;
   } = {},
 ): Promise<DeepSearchContext> {
+  const uiCopy = getMergedDictionary(uiLanguage ?? DEFAULT_LANGUAGE);
   const resolvedSnapshot =
     snapshot ??
     (await ensureLatestSnapshot(db, patientId)) ??
@@ -336,16 +360,21 @@ export async function buildDeepSearchContext(
     snapshotId: resolvedSnapshot?.id ?? null,
     contextSummary:
       resolvedSnapshot?.summary ??
-      "No longitudinal patient summary captured. Include key history manually.",
+      uiCopy.dashboard.deepSearch.reportViewer.patientContext.contextEmpty,
     biomarkerContext:
       biomarkers.length > 0
-        ? formatBiomarkerSummary(biomarkers)
-        : "Recent biomarkers unavailable.",
+        ? formatBiomarkerSummary(biomarkers, {
+            notReported: uiCopy.common.tables.defaults.notReported,
+            observedLabel: uiCopy.common.tables.biomarkers.headers.observed,
+          })
+        : uiCopy.dashboard.deepSearch.reportViewer.patientContext
+            .biomarkerEmpty,
   };
 }
 
 function formatBiomarkerSummary(
   rows: (typeof biomarkerResults.$inferSelect)[],
+  copy: { notReported: string; observedLabel: string },
 ): string {
   return rows
     .map((row) => {
@@ -353,15 +382,15 @@ function formatBiomarkerSummary(
       const flag = row.isFlagged ? " ⚠️" : "";
       let value: string;
       if (row.resultType === "qualitative") {
-        value = row.stringValue?.trim() || "Not reported";
+        value = row.stringValue?.trim() || copy.notReported;
       } else if (typeof row.value === "number" && Number.isFinite(row.value)) {
         value = `${row.value}${unit}`;
       } else if (row.stringValue) {
         value = row.stringValue.trim();
       } else {
-        value = "Not reported";
+        value = copy.notReported;
       }
-      return `${row.biomarker}: ${value}${flag} (observed ${row.observedAt})`;
+      return `${row.biomarker}: ${value}${flag} (${copy.observedLabel} ${row.observedAt})`;
     })
     .join("\n");
 }

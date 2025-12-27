@@ -374,6 +374,7 @@ function SecondOpinionContent({
   ) {
     const normalizedReport = normalizeSecondOpinionReport(
       relevantJob.result as SecondOpinionPayload | null,
+      translations.dashboard.secondOpinionPage.report.fallback,
     );
     return (
       <SecondOpinionReport

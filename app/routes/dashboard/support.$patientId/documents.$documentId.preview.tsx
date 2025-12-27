@@ -89,6 +89,7 @@ export async function action({ request, params }: ActionFunctionArgs) {
     );
   }
 
+  const { language } = await resolveRequestLanguage(request);
   const user = await requireSupportWorkspaceUser(request, patientId);
   const canManage = await canManageSupportPatient({
     patientId,
@@ -125,6 +126,7 @@ export async function action({ request, params }: ActionFunctionArgs) {
         authorId: user.id,
         body,
         excerpt: typeof excerpt === "string" ? excerpt : undefined,
+        uiLanguage: language,
       });
 
       // Log note addition

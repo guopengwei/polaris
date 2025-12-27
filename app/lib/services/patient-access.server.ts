@@ -7,6 +7,7 @@ export async function assertPatientAccess(
   userId: string,
   role: string | null | undefined,
   patientId: string,
+  forbiddenMessage?: string,
 ) {
   if (userId === patientId) {
     return;
@@ -26,5 +27,5 @@ export async function assertPatientAccess(
     }
   }
 
-  throw data({ error: "Forbidden" }, { status: 403 });
+  throw data({ error: forbiddenMessage ?? "forbidden" }, { status: 403 });
 }

@@ -27,7 +27,7 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
     requireManage: false,
   });
 
-  const report = await getDeepSearchReport(patientId, reportId);
+  const report = await getDeepSearchReport(patientId, reportId, language);
   if (!report) {
     throw new Response(errorsT.reportNotFound, { status: 404 });
   }

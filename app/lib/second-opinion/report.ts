@@ -1,9 +1,19 @@
 import type { SecondOpinionPayload } from "@workers/second-opinion/types";
 
+export type SecondOpinionFallbackCopy = {
+  executiveSummary: string;
+  diagnosticCertaintyExplanation: string;
+  diagnosticQuality: string;
+  treatmentAssessment: string;
+  alignmentWithStandards: string;
+  candidAssessment: string;
+};
+
 export function normalizeSecondOpinionReport(
   report: SecondOpinionPayload | null | undefined,
+  fallbackCopy: SecondOpinionFallbackCopy,
 ): SecondOpinionPayload {
-  const fallback = createFallbackSecondOpinionReport();
+  const fallback = createFallbackSecondOpinionReport(fallbackCopy);
   if (!report) {
     return fallback;
   }
@@ -49,24 +59,23 @@ export function normalizeSecondOpinionReport(
   };
 }
 
-export function createFallbackSecondOpinionReport(): SecondOpinionPayload {
+export function createFallbackSecondOpinionReport(
+  copy: SecondOpinionFallbackCopy,
+): SecondOpinionPayload {
   return {
-    executiveSummary:
-      "This second opinion could not load complete details. Please re-run the analysis if you need refreshed insights.",
+    executiveSummary: copy.executiveSummary,
     overallConfidence: "moderate",
     diagnosticCertainty: {
       assessment: "needs_verification",
       confidence: "moderate",
-      explanation:
-        "Diagnostic certainty details were unavailable in this report.",
+      explanation: copy.diagnosticCertaintyExplanation,
       differentialDiagnoses: [],
       recommendedTests: [],
-      diagnosticQuality: "No diagnostic quality notes were provided.",
+      diagnosticQuality: copy.diagnosticQuality,
     },
     treatmentReview: {
-      currentApproachAssessment:
-        "Treatment assessment details were missing from this report.",
-      alignmentWithStandards: "Alignment with standards was not provided.",
+      currentApproachAssessment: copy.treatmentAssessment,
+      alignmentWithStandards: copy.alignmentWithStandards,
       alternativeOptions: [],
       clinicalTrialMatching: [],
       emergingTherapies: [],
@@ -75,7 +84,7 @@ export function createFallbackSecondOpinionReport(): SecondOpinionPayload {
     redFlags: [],
     questionsForOncologist: [],
     patientActions: [],
-    candidAssessment: "Candid assessment not available.",
+    candidAssessment: copy.candidAssessment,
     keyTakeaways: [],
   };
 }

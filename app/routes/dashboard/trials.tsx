@@ -186,7 +186,9 @@ export async function action({
   }
 
   const { language: uiLanguage } = await resolveRequestLanguage(request);
-  const actionsT = getMergedDictionary(uiLanguage).dashboard.trials.actions;
+  const uiCopy = getMergedDictionary(uiLanguage);
+  const actionsT = uiCopy.dashboard.trials.actions;
+  const shareSummaryCopy = uiCopy.dashboard.trials.shareSummary;
 
   const formData = await request.formData();
   const intent = formData.get("_intent");
@@ -219,22 +221,29 @@ export async function action({
     try {
       const summary = buildTrialShareSummary({
         patientName: user.name,
+        patientNameFallback: uiCopy.common.labels.patient,
+        copy: shareSummaryCopy,
         trials,
         selectedIds,
       });
       return data({ summary });
     } catch (error) {
-      console.error("Trial summary generation error", error);
-      const selectionMismatch =
-        error instanceof Error &&
-        /At least one trial must be selected/.test(error.message);
-      const message = selectionMismatch
-        ? actionsT.shareSummaryMismatch
-        : actionsT.shareSummaryBuildError;
-      return data(
-        { error: message },
-        { status: selectionMismatch ? 400 : 500 },
-      );
+      const code = error instanceof Error ? error.message : null;
+      const message =
+        code === "trial-selection-required"
+          ? actionsT.shareSummaryError
+          : code === "trial-selection-mismatch"
+            ? actionsT.shareSummaryMismatch
+            : actionsT.shareSummaryBuildError;
+      const status =
+        code === "trial-selection-required" ||
+        code === "trial-selection-mismatch"
+          ? 400
+          : 500;
+      if (status === 500) {
+        console.error("Trial summary generation error", error);
+      }
+      return data({ error: message }, { status });
     }
   }
 

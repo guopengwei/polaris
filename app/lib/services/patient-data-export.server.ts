@@ -75,10 +75,7 @@ export async function generatePatientDataExport(
   } = request;
 
   if (!includeDocuments && !includeBiomarkers && !includeTimeline) {
-    throw new DataExportError(
-      "At least one export section must be selected.",
-      400,
-    );
+    throw new DataExportError("export_section_required", 400);
   }
 
   const consent = await database.query.patientConsents.findFirst({
@@ -89,10 +86,7 @@ export async function generatePatientDataExport(
   });
 
   if (!consent || !consent.consentGiven) {
-    throw new DataExportError(
-      "The patient has not granted consent for this campaign.",
-      409,
-    );
+    throw new DataExportError("consent_required", 409);
   }
 
   const dateShiftOffset = deriveDateShiftOffset(consent.id);

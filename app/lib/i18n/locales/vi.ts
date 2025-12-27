@@ -44,6 +44,7 @@ export const vi: TranslationDictionaryOverride = {
       addFilter: "Thêm bộ lọc",
       export: "Xuất",
       remove: "Gỡ",
+      clear: "Xóa sạch",
       more: "Thêm",
       close: "Đóng",
       confirm: "Xác nhận",
@@ -51,6 +52,9 @@ export const vi: TranslationDictionaryOverride = {
       continue: "Tiếp tục",
       back: "Quay lại",
       backToHome: "Quay lại trang chủ",
+      goHome: "Về trang chủ",
+      reloadPage: "Tải lại trang",
+      scrollToTop: "Cuộn lên đầu",
     },
     languageSwitcher: {
       label: "Ngôn ngữ",
@@ -90,6 +94,16 @@ export const vi: TranslationDictionaryOverride = {
       deleteAvatar: "Xóa ảnh đại diện",
       addAvatar: "Thêm ảnh đại diện",
     },
+    fileUpload: {
+      errors: {
+        invalidTypeTemplate:
+          'Tệp "{file}" không phải là loại tệp được chấp nhận.',
+        maxFilesTemplate: "Bạn chỉ có thể tải lên tối đa {maxFiles} tệp.",
+        someFilesTooLargeTemplate:
+          "Một số tệp vượt quá kích thước tối đa {maxSize}.",
+        fileTooLargeTemplateSingle: "Tệp vượt quá kích thước tối đa {maxSize}.",
+      },
+    },
     aiTipBadge: {
       label: "Mẹo Polaris",
     },
@@ -128,9 +142,12 @@ export const vi: TranslationDictionaryOverride = {
       pleaseTryAgain: "Vui lòng thử lại",
       noResultsFound: "Không tìm thấy kết quả",
       invalidRequest: "Yêu cầu không hợp lệ",
+      failedToLoadImage: "Tải hình ảnh thất bại",
       unknown: "Không xác định",
       unauthorized: "Không được phép",
       forbidden: "Không có quyền",
+      profileIncomplete: "Hồ sơ chưa hoàn chỉnh",
+      tooManyRequests: "Quá nhiều yêu cầu",
       internalServerError: "Lỗi máy chủ nội bộ",
       methodNotAllowed: "Phương thức không được phép",
       invalidJsonPayload: "Dữ liệu JSON không hợp lệ",
@@ -141,6 +158,132 @@ export const vi: TranslationDictionaryOverride = {
       invalidIntent: "Ý định không hợp lệ",
       invalidAction: "Hành động không hợp lệ.",
       invalidColorScheme: "Chủ đề màu không hợp lệ",
+    },
+    auditLog: {
+      descriptions: {
+        viewedWorkspace: "Đã xem không gian làm việc của bệnh nhân",
+        viewedSummary: "Đã xem tóm tắt bệnh nhân",
+        viewedDocumentsTab: "Đã xem tab tài liệu",
+        viewedMessagesTab: "Đã xem tab tin nhắn",
+        viewedTasksTab: "Đã xem tab công việc",
+        viewedAccessTab: "Đã xem tab quyền truy cập",
+        viewedDocument: "Đã xem tài liệu",
+        viewedDocumentWithTitle: "Đã xem tài liệu: {title}",
+        uploadedDocument: "Đã tải lên tài liệu",
+        uploadedDocumentWithTitle: "Đã tải lên tài liệu: {title}",
+        approvedExtraction: "Đã phê duyệt trích xuất AI",
+        approvedExtractionWithTitle: "Đã phê duyệt trích xuất AI cho: {title}",
+        sentMessage: "Đã gửi tin nhắn",
+        markedMessagesRead: "Đã đánh dấu tin nhắn là đã đọc",
+        markedMessagesReadWithCount: "Đã đánh dấu {count} tin nhắn là đã đọc",
+        createdTask: "Đã tạo công việc",
+        createdTaskWithTitle: "Đã tạo công việc: {title}",
+        updatedTask: "Đã cập nhật công việc",
+        updatedTaskWithTitle: "Đã cập nhật công việc: {title}",
+        updatedTaskFieldWithTitle: "Đã cập nhật {field} cho công việc: {title}",
+        movedTask: "Đã di chuyển công việc",
+        movedTaskWithDetails:
+          'Đã di chuyển công việc "{title}" từ {from} đến {to}',
+        changedAccessWithLevels:
+          "Đã thay đổi quyền truy cập từ {prev} sang {newLevel}",
+        updatedPermissions: "Đã cập nhật quyền",
+        requestedManageAccess: "Đã yêu cầu quyền quản lý",
+        approvedManageAccessRequest: "Đã phê duyệt yêu cầu quyền quản lý",
+        deniedManageAccessRequest: "Đã từ chối yêu cầu quyền quản lý",
+      },
+      csvHeaders: {
+        id: "ID",
+        timestamp: "Dấu thời gian",
+        actorName: "Tên người thực hiện",
+        actorEmail: "Email người thực hiện",
+        actorRole: "Vai trò người thực hiện",
+        patientName: "Tên bệnh nhân",
+        patientEmail: "Email bệnh nhân",
+        action: "Hành động",
+        resourceType: "Loại tài nguyên",
+        resourceId: "ID tài nguyên",
+        description: "Mô tả",
+      },
+    },
+    patientContextSnapshot: {
+      headings: {
+        snapshot: "# Ảnh chụp bối cảnh bệnh nhân",
+        documentSummaries: "## Tóm tắt tài liệu",
+        selfReports: "## Tự báo cáo",
+        biomarkers: "## Biomarker",
+        timeline: "## Dòng thời gian",
+        careTasks: "## Công việc chăm sóc",
+        patientQuestions: "## Câu hỏi của bệnh nhân",
+      },
+      tables: {
+        selfReports: {
+          headers: {
+            date: "Ngày",
+            category: "Danh mục",
+            symptom: "Triệu chứng",
+            severity: "Mức độ",
+            notes: "Ghi chú",
+          },
+        },
+        biomarkers: {
+          headers: {
+            biomarker: "Biomarker",
+            value: "Giá trị",
+            flagged: "Đánh dấu",
+            observed: "Ngày quan sát",
+          },
+        },
+        timeline: {
+          headers: {
+            date: "Ngày",
+            type: "Loại",
+            title: "Tiêu đề",
+            description: "Mô tả",
+          },
+        },
+        careTasks: {
+          headers: {
+            status: "Trạng thái",
+            category: "Danh mục",
+            priority: "Ưu tiên",
+            title: "Tiêu đề",
+            due: "Hạn",
+          },
+        },
+      },
+      defaults: {
+        notReported: "Chưa báo cáo",
+        unknown: "không rõ",
+        unknownDate: "một ngày không rõ",
+        symptomCategory: "triệu chứng",
+        unknownBiomarker: "Biomarker không rõ",
+        yes: "có",
+        no: "không",
+        eventType: "sự kiện",
+        untitledEvent: "Sự kiện không có tiêu đề",
+        done: "đã xong",
+        open: "chưa xong",
+        other: "khác",
+        normalPriority: "bình thường",
+        untitledTask: "Công việc không có tiêu đề",
+        dash: "—",
+        recent: "gần đây",
+        sourceChat: "trò chuyện trợ lý",
+        sourceDeepSearch: "tìm kiếm chuyên sâu",
+      },
+      documentSummaryUnavailableTemplate: "Chưa có tóm tắt cho tài liệu {id}",
+      updatedTemplate: " _(cập nhật {date})_",
+    },
+    tables: {
+      defaults: {
+        notReported: "Chưa báo cáo",
+        untitledSource: "Nguồn không có tiêu đề",
+      },
+      biomarkers: {
+        headers: {
+          observed: "Ngày quan sát",
+        },
+      },
     },
     shortcuts: {
       heading: "Phím tắt bàn phím",
@@ -167,6 +310,8 @@ export const vi: TranslationDictionaryOverride = {
       },
     },
     pagination: {
+      ariaLabel: "Phân trang",
+      pageOfTemplate: "Trang {page} trên {total}",
       previous: "Trước",
       next: "Sau",
       goToPrevious: "Tới trang trước",
@@ -184,11 +329,86 @@ export const vi: TranslationDictionaryOverride = {
       title: "Bảng lệnh",
       description: "Tìm lệnh để chạy...",
     },
+    a11y: {
+      breadcrumb: "Đường dẫn điều hướng",
+      analysisProgress: "Tiến độ phân tích",
+      secondOpinionAnalysisProgress: "Tiến độ phân tích ý kiến thứ hai",
+    },
+    sidebar: {
+      title: "Thanh bên",
+      mobileDescription: "Hiển thị thanh bên trên di động.",
+      toggleLabel: "Chuyển đổi thanh bên",
+    },
+    workspace: {
+      viewModeLegend: "Chế độ xem không gian làm việc",
+    },
+    brand: {
+      polarisIconAlt: "Biểu tượng Polaris",
+      polarisWordmarkAlt: "Logo chữ Polaris",
+      google: "Google",
+      github: "GitHub",
+    },
+    search: {
+      quickPlaceholder: "Tìm kiếm nhanh...",
+      recent: "Gần đây",
+    },
     assistant: {
+      breadcrumb: "Trợ lý",
+      heroTitle: "Không gian làm việc Trợ lý AI",
+      heroDescription:
+        "Tiếp tục cuộc trò chuyện, nhấn vào gợi ý nhanh và nhận phản hồi AI thời gian thực với nhận thức ngữ cảnh thông minh.",
+      sidebar: {
+        title: "Hội thoại",
+        description: "Quay lại chủ đề trước hoặc bắt đầu mới.",
+        newChatAria: "Bắt đầu trò chuyện mới",
+        empty:
+          "Chưa có cuộc hội thoại nào. Hãy bắt đầu trò chuyện để khởi đầu hành trình cùng người bạn đồng hành AI.",
+      },
+      header: {
+        newConversation: "Cuộc hội thoại mới",
+        updatedAgo: "Cập nhật {distance}",
+        readyFirstMessage: "Sẵn sàng hỗ trợ bạn",
+        messagesCount: "{count} tin nhắn",
+      },
       conversation: {
         emptyState: {
           title: "Chưa có tin nhắn",
           description: "Bắt đầu cuộc trò chuyện để xem tin nhắn ở đây",
+        },
+      },
+      input: {
+        placeholder:
+          "Hãy hỏi tôi về tóm tắt hồ sơ, gợi ý bước tiếp theo, hoặc bất kỳ thắc mắc nào...",
+        placeholderGeneric: "Bạn muốn biết gì?",
+      },
+      toasts: {
+        sendFailed: "Không thể gửi tin nhắn. Vui lòng thử lại.",
+        selectConversation:
+          "Vui lòng chọn một cuộc hội thoại trước khi bắt đầu.",
+        waitStreaming: "Vui lòng đợi phản hồi hiện tại hoàn tất.",
+      },
+      stats: {
+        online: "Trực tuyến & Sẵn sàng",
+        idle: "Đang chờ",
+        prompts: "Câu hỏi",
+        responses: "Phản hồi",
+        thisWeek: "tuần này",
+        flagged: "Đã đánh dấu",
+        biomarkers: "chỉ số",
+        latestDoc: "Tài liệu mới:",
+        untitled: "Chưa có tiêu đề",
+        nextEvent: "Sự kiện tiếp theo:",
+        onDate: "vào ngày",
+      },
+      empty: {
+        title: "Bắt đầu cuộc trò chuyện",
+        description:
+          "Bạn có thể hỏi về tài liệu y tế, chuẩn bị cho buổi khám sắp tới, hoặc yêu cầu tóm tắt thông tin cho người thân. Trợ lý AI luôn sẵn sàng hỗ trợ bạn từng bước một.",
+        features: {
+          documentAnalysis: "Phân tích tài liệu chuyên sâu",
+          visitPreparation: "Chuẩn bị kỹ lưỡng cho buổi khám",
+          healthSummaries: "Tóm tắt tình trạng sức khỏe",
+          biomarkerInsights: "Phân tích xu hướng chỉ số sinh học",
         },
       },
       summaryCard: {
@@ -205,9 +425,22 @@ export const vi: TranslationDictionaryOverride = {
         thoughtDuration: "Suy nghĩ trong {seconds} giây",
         usedSourcesTemplate: "Đã sử dụng {count} nguồn",
         send: "Gửi tin nhắn",
+        previousBranch: "Nhánh trước",
+        nextBranch: "Nhánh sau",
+        branchPageTemplate: "{current} trên {total}",
       },
       attachments: {
         addPhotosOrFiles: "Thêm ảnh hoặc tệp",
+        uploadFiles: "Tải tệp lên",
+        imageLabel: "Hình ảnh",
+        fileLabel: "Đính kèm",
+        altFallback: "đính kèm",
+        removeAttachmentAria: "Xóa đính kèm",
+        errors: {
+          accept: "Không có tệp nào khớp loại được chấp nhận.",
+          maxFileSize: "Tất cả tệp vượt quá kích thước tối đa.",
+          maxFiles: "Quá nhiều tệp. Một số không được thêm.",
+        },
       },
     },
   },
@@ -220,7 +453,8 @@ export const vi: TranslationDictionaryOverride = {
     hero: {
       badge: "Nhận mọi thông tin bạn cần biết",
       title: "Phân tích lâm sàng cá nhân hóa dựa trên AI",
-      highlight: "Quyết định tự chủ của bạn, với sự hỗ trợ của chúng tôi.",
+      highlight:
+        "Quyết định của bạn, được tiếp sức bởi sự hỗ trợ của chúng tôi.",
       description:
         "Polaris luôn ở đây để hỗ trợ bạn và gia đình. AI được đào tạo nghiêm ngặt của chúng tôi cung cấp những hiểu biết rõ ràng, được cá nhân hóa để bạn có thể đưa ra những quyết định sáng suốt và tự tin ở mỗi bước điều trị.",
       primaryCta: "Bắt đầu hành trình của bạn",
@@ -855,6 +1089,21 @@ export const vi: TranslationDictionaryOverride = {
         deleted: "Đã xóa bệnh nhân.",
         deleteFailed: "Không thể xóa bệnh nhân.",
       },
+      apiErrors: {
+        "email-already-exists": "Đã tồn tại người dùng với email đó.",
+        "email-already-in-use": "Một người dùng khác đã sử dụng email đó.",
+        "patient-load-failed":
+          "Không thể tải thông tin bệnh nhân. Vui lòng thử lại.",
+        "patient-not-found": "Không tìm thấy bệnh nhân.",
+        "support-email-required": "Cần có email của nhóm hỗ trợ.",
+        "support-email-not-caregiver":
+          "Email đó thuộc tài khoản không phải người chăm sóc.",
+        "support-member-create-failed": "Không thể tạo thành viên nhóm hỗ trợ.",
+        "support-connection-already-exists":
+          "Thành viên nhóm hỗ trợ này đã có kết nối.",
+        "support-connection-load-failed": "Không thể tải kết nối hỗ trợ.",
+        "support-connection-not-found": "Không tìm thấy kết nối hỗ trợ.",
+      },
       detail: {
         joinedTemplate: "Đã tham gia {relative}",
         lastUpdatedTemplate: "Cập nhật lần cuối {relative}",
@@ -882,6 +1131,46 @@ export const vi: TranslationDictionaryOverride = {
         toasts: {
           removed: "Đã xóa thành viên hỗ trợ.",
           removeFailed: "Không thể xóa thành viên.",
+        },
+      },
+    },
+    users: {
+      table: {
+        emptyMessage: "Không tìm thấy người dùng.",
+        selection: {
+          selectAllAria: "Chọn tất cả",
+          selectRowAria: "Chọn hàng",
+        },
+        search: {
+          placeholder: "Tìm theo tên",
+          ariaLabel: "Tìm theo tên",
+          clearFilterAriaLabel: "Xóa bộ lọc",
+        },
+        columns: {
+          user: "Người dùng",
+          id: "ID",
+          role: "Vai trò",
+          status: "Trạng thái",
+          emailVerified: "Đã xác minh Email",
+          createdAt: "Ngày tạo",
+        },
+        roles: {
+          admin: "Quản trị viên",
+          user: "Người dùng",
+        },
+        status: {
+          active: "Hoạt động",
+          banned: "Đã cấm",
+        },
+        emailVerified: {
+          verified: "Đã xác minh",
+          notVerified: "Chưa xác minh",
+        },
+        deleteDialog: {
+          title: "Bạn có chắc chắn không?",
+          descriptionTemplate:
+            "Hành động này không thể hoàn tác. Sẽ xóa vĩnh viễn {count} người dùng đã chọn{suffix}.",
+          suffixPlural: "",
         },
       },
     },
@@ -970,6 +1259,12 @@ export const vi: TranslationDictionaryOverride = {
         created: "Tạo",
         completed: "Hoàn thành",
         notAvailable: "—",
+        errors: {
+          export_section_required: "Cần chọn ít nhất một phần để xuất dữ liệu.",
+          consent_required:
+            "Cần có sự đồng ý của bệnh nhân trước khi xuất dữ liệu chiến dịch.",
+          unexpected_error: "Lỗi không mong muốn.",
+        },
       },
       paymentBatches: {
         title: "Lô thanh toán",
@@ -993,8 +1288,14 @@ export const vi: TranslationDictionaryOverride = {
         forbidden: "Không có quyền",
         missingIntent: "Thiếu intent.",
         campaignReferenceMissing: "Thiếu tham chiếu chiến dịch.",
+        invalidCampaignStatus: "Trạng thái chiến dịch không hợp lệ.",
+        campaignNotFound: "Không tìm thấy chiến dịch.",
         statusRequired: "Trạng thái là bắt buộc.",
         patientReferenceMissing: "Thiếu tham chiếu bệnh nhân.",
+        patientConsentRequired:
+          "Bệnh nhân không có sự đồng ý đang hoạt động cho chiến dịch này.",
+        noPendingRewards:
+          "Không có phần thưởng đang chờ xử lý cho chiến dịch này.",
         unsupportedIntent: "Intent marketplace quản trị không được hỗ trợ.",
         internalServerError: "Lỗi máy chủ nội bộ.",
       },
@@ -1254,6 +1555,7 @@ export const vi: TranslationDictionaryOverride = {
         "content-required": "Tin nhắn không được để trống",
         "send-failed": "Gửi tin nhắn thất bại",
         "invalid-action": "Hành động không hợp lệ",
+        "manage-required": "Không đủ quyền. Cần quyền quản lý.",
       },
       selectThreadPrompt: "Chọn hội thoại để xem tin nhắn",
       quickRepliesLabel: "Trả lời nhanh:",
@@ -1325,6 +1627,49 @@ export const vi: TranslationDictionaryOverride = {
         viewLabel: "Chế độ xem",
       },
       empty: "Không tìm thấy sự kiện dòng thời gian cho bệnh nhân này.",
+      mockEvents: {
+        initialConsultation: {
+          title: "Khám ban đầu",
+          description:
+            "Buổi hẹn đầu tiên để trao đổi về triệu chứng và tiền sử bệnh",
+        },
+        bloodWorkResults: {
+          title: "Kết quả xét nghiệm máu",
+          description: "Đã hoàn thành công thức máu và bảng chuyển hóa",
+        },
+        mriScan: {
+          title: "Chụp MRI",
+          description: "Thực hiện MRI để đánh giá tổn thương khớp",
+        },
+        treatmentPlanStarted: {
+          title: "Bắt đầu kế hoạch điều trị",
+          description: "Đã bắt đầu vật lý trị liệu và phác đồ dùng thuốc",
+        },
+        progressReview: {
+          title: "Đánh giá tiến triển",
+          description: "Tái khám hàng tháng để theo dõi tiến triển điều trị",
+        },
+        biomarkerUpdate: {
+          title: "Cập nhật biomarker",
+          description: "Các chỉ dấu viêm cho thấy cải thiện",
+        },
+        medicalDocumentUpload: {
+          title: "Tải lên tài liệu y tế",
+          description: "Đã tải lên báo cáo giới thiệu của bác sĩ chuyên khoa",
+        },
+        medicationInteractionAlert: {
+          title: "Cảnh báo: tương tác thuốc",
+          description: "Phát hiện tương tác tiềm ẩn giữa các thuốc đang dùng",
+        },
+        followUpAppointment: {
+          title: "Lịch hẹn tái khám",
+          description: "Đánh giá hàng quý với bác sĩ chăm sóc ban đầu",
+        },
+        newPrescription: {
+          title: "Đơn thuốc mới",
+          description: "Đơn thuốc đã được cập nhật",
+        },
+      },
     },
     biomarkers: {
       cardTitle: "Chỉ số sinh học của bệnh nhân",
@@ -1427,10 +1772,96 @@ export const vi: TranslationDictionaryOverride = {
       },
     },
     marketplace: {
+      overview: {
+        title: "Giám sát đóng góp dữ liệu",
+        descriptionTemplate:
+          "Xem xét lời mời chiến dịch, trạng thái đồng ý và lịch sử xuất cho {name}.",
+        stats: {
+          eligibleCampaigns: "Chiến dịch đủ điều kiện",
+          eligibleHint: "Dựa trên bộ lọc nhóm",
+          activeConsents: "Đồng ý đang hoạt động",
+          activeHint: "Đã loại trừ chờ hoặc thu hồi",
+          exportsRecorded: "Đã ghi nhận xuất",
+          exportsHint: "Bao gồm đang xếp hàng và hoàn tất",
+        },
+      },
+      matches: {
+        title: "Khớp nhóm",
+        description:
+          "Tự động hóa Polaris làm mới các kết quả khớp hàng đêm. Sử dụng danh sách này để hướng dẫn cuộc trò chuyện với đội hỗ trợ trước khi bắt đầu xuất.",
+        empty: "Chưa có kết quả khớp nhóm.",
+        headers: {
+          campaign: "Chiến dịch",
+          reason: "Lý do",
+          matched: "Đã khớp",
+        },
+        reasonFallback: "Đáp ứng bộ lọc nhóm",
+      },
+      campaigns: {
+        title: "Lời mời chiến dịch",
+        description:
+          "Chuyển đổi đồng ý từ trang chủ bệnh nhân. Đội hỗ trợ có thể kích hoạt xuất làm mới bên dưới khi đồng ý đang hoạt động.",
+        empty: "Chưa có chiến dịch nào được phát hành cho bệnh nhân này.",
+        headers: {
+          campaign: "Chiến dịch",
+          organization: "Tổ chức",
+          consent: "Đồng ý",
+          reward: "Phần thưởng",
+          updated: "Cập nhật",
+          actions: "Hành động",
+        },
+        invitePending: "Lời mời đang tiến hành",
+        independent: "Độc lập",
+      },
       consentStatus: {
         pending: "Đang chờ",
         active: "Đang hiệu lực",
         revoked: "Đã thu hồi",
+      },
+      exports: {
+        title: "Nhật ký xuất",
+        description:
+          "Theo dõi xuất ẩn danh và trạng thái thanh toán cho từng chiến dịch.",
+        empty: "Chưa có xuất nào được tạo.",
+        headers: {
+          campaign: "Chiến dịch",
+          exported: "Đã xuất",
+          sections: "Phần",
+          records: "Bản ghi",
+          payment: "Thanh toán",
+          reference: "Tham chiếu",
+          download: "Tải xuống",
+        },
+        paymentStatus: {
+          pending: "Đang chờ",
+          processing: "Đang xử lý",
+          paid: "Đã trả",
+          failed: "Thất bại",
+        },
+        copyReference: "Sao chép tham chiếu thanh toán",
+        copied: "Đã sao chép",
+        download: "Tải xuống",
+        expiresLabel: "Hết hạn {datetime}",
+        linkExpired: "Liên kết hết hạn",
+      },
+      actions: {
+        export: "Tạo xuất",
+        exporting: "Đang xuất…",
+      },
+      toasts: {
+        exportCreated: "Đã tạo xuất",
+        exportQueued:
+          "Công việc xuất đã xếp hàng. Theo dõi bên dưới để hoàn tất.",
+        exportQueuedWithCount:
+          "Đã xếp hàng {count} bản ghi để gửi. Theo dõi bên dưới để hoàn tất.",
+        exportFailed: "Xuất dữ liệu thất bại",
+        referenceCopied: "Đã sao chép tham chiếu",
+        referenceCopyFailed: "Không thể sao chép tham chiếu",
+        clipboardUnavailable: "Không thể truy cập bộ nhớ tạm",
+      },
+      common: {
+        na: "N/A",
+        notAvailable: "Không có sẵn",
       },
     },
     documentsPreview: {
@@ -1579,6 +2010,11 @@ export const vi: TranslationDictionaryOverride = {
             "patient-id-required": "Cần có ID bệnh nhân.",
             "only-caregiver":
               "Chỉ thành viên nhóm hỗ trợ mới có thể yêu cầu quyền quản lý.",
+            "relationship-not-found":
+              "Không tìm thấy mối quan hệ người chăm sóc.",
+            "caregiver-not-active":
+              "Chỉ người chăm sóc đang hoạt động mới có thể yêu cầu quyền quản lý.",
+            "already-has-manage-access": "Bạn đã có quyền quản lý.",
             "request-failed": "Không thể gửi yêu cầu.",
             "unsupported-action": "Hành động không được hỗ trợ.",
           },
@@ -1908,8 +2344,8 @@ export const vi: TranslationDictionaryOverride = {
         openDocuments: "Mở tài liệu",
         recheckSources: "Kiểm tra lại báo cáo",
         creditCost: "Sử dụng {credits} tín dụng cho mỗi báo cáo.",
-        copy: "Copy report",
-        print: "Print report",
+        copy: "Sao chép báo cáo",
+        print: "In báo cáo",
       },
       requirements: {
         pathology: "Báo cáo giải phẫu bệnh",
@@ -1963,11 +2399,11 @@ export const vi: TranslationDictionaryOverride = {
       toasts: {
         started: "Đã bắt đầu diễn giải bệnh lý phân tử.",
         refreshed: "Đã làm mới trạng thái.",
-        alreadyLatest: "Latest report already matches the current inputs.",
+        alreadyLatest: "Báo cáo mới nhất đã khớp với dữ liệu đầu vào hiện tại.",
         failed: "Đã xảy ra lỗi. Vui lòng thử lại.",
         paymentRequired:
           "Thêm tín dụng để tạo báo cáo. Phân tích này sử dụng {credits} tín dụng.",
-        copied: "Report copied to clipboard.",
+        copied: "Đã sao chép báo cáo vào bộ nhớ tạm.",
       },
     },
     title: "Trang chủ",
@@ -2012,6 +2448,17 @@ export const vi: TranslationDictionaryOverride = {
         marketplace: "Đóng góp R&D",
       },
     },
+    bottomNav: {
+      ariaLabel: "Điều hướng dưới cùng di động",
+      items: {
+        home: "Trang chủ",
+        assistant: "Trợ lý AI",
+        documents: "Tài liệu",
+        todos: "Việc cần làm",
+        timeline: "Dòng thời gian",
+        health: "Sức khỏe",
+      },
+    },
     sidebarCaregiver: {
       supportHub: "Trung tâm đội hỗ trợ",
       patientsCountTemplate: "Bệnh nhân ({count})",
@@ -2026,6 +2473,41 @@ export const vi: TranslationDictionaryOverride = {
         description:
           "Bạn có thể truy cập dữ liệu sức khỏe của bệnh nhân và trao đổi an toàn qua tin nhắn.",
       },
+    },
+    access: {
+      audit: {
+        title: "Hoạt động gần đây",
+        timeframeLabel: "Khoảng thời gian",
+        timeframePlaceholder: "Khoảng thời gian",
+        filterLabel: "Bộ lọc",
+        filterPlaceholder: "Tất cả hoạt động",
+        timeframes: {
+          all: "Tất cả thời gian",
+          "24h": "24 giờ qua",
+          "7d": "7 ngày qua",
+          "30d": "30 ngày qua",
+        },
+        filters: {
+          all: "Tất cả hoạt động",
+        },
+        empty: {
+          none: "Chưa có hoạt động không gian làm việc nào được ghi lại.",
+          filtered: "Không có hoạt động nào khớp với bộ lọc của bạn.",
+        },
+        actorFallback: "Hệ thống",
+        actions: {
+          showMore: "Xem thêm",
+          showLess: "Xem ít hơn",
+        },
+        roles: {
+          admin: "Quản trị viên",
+          patient: "Bệnh nhân",
+          supportTeam: "Đội hỗ trợ",
+          unknown: "Không xác định",
+        },
+        resourceTypes: {},
+      },
+      relativeFallback: "gần đây",
     },
     overview: {
       title: "Tổng quan",
@@ -2325,6 +2807,7 @@ export const vi: TranslationDictionaryOverride = {
           release: "Giải phóng",
         },
         serviceLabels: {
+          document_ingestion: "Tải lên & xử lý tài liệu",
           guideline_analysis: "Phân tích diễn giải hướng dẫn",
           guideline_recommendation: "Đề xuất diễn giải hướng dẫn",
           second_opinion: "Ý kiến thứ hai",
@@ -2371,7 +2854,14 @@ export const vi: TranslationDictionaryOverride = {
           tooLargeTemplate: "Tệp {file} vượt quá giới hạn cho phép {size}MB.",
           successTemplate: "Đã tải lên {file} thành công.",
           unexpectedResponse: "Máy chủ phản hồi không mong đợi.",
+          unsupportedFileSignature: "Chữ ký tệp không được hỗ trợ.",
+          signatureNotRecognised:
+            "Không nhận diện được chữ ký tệp. Vui lòng tải lên tệp PDF, JPEG hoặc PNG.",
+          mimeMismatchWarningTemplate:
+            "Phát hiện nội dung {detectedMime} mặc dù tệp được khai báo là {declaredMime}.",
           uploadFailed: "Tải lên thất bại. Vui lòng thử lại.",
+          paymentRequiredToast:
+            "Nạp thêm tín dụng để tải lên và xử lý tài liệu.",
           onlyPatientsCanUploadDocuments:
             "Chỉ bệnh nhân mới có thể tải lên tài liệu.",
           documentFileRequired: "Bắt buộc có tệp tài liệu.",
@@ -2427,8 +2917,11 @@ export const vi: TranslationDictionaryOverride = {
           retryQueued: "Đã đưa vào hàng đợi thử lại.",
           invalidPriority: "Mức ưu tiên không hợp lệ.",
           priorityUpdatedTemplate: "Đã cập nhật mức ưu tiên thành {priority}.",
+          priorityAlreadySetTemplate:
+            "Tài liệu đã được đặt ở mức ưu tiên {priority}.",
           noteRequired: "Bắt buộc nhập ghi chú.",
           annotationAdded: "Đã thêm ghi chú.",
+          invalidAnnotationPayload: "Dữ liệu chú thích không hợp lệ.",
           unsupportedAction: "Hành động không được hỗ trợ.",
           requestFailed: "Yêu cầu thất bại. Vui lòng thử lại.",
           onlyPatientsCanManageDocuments:
@@ -2444,6 +2937,15 @@ export const vi: TranslationDictionaryOverride = {
           documentReprocessingRequested: "Đã yêu cầu xử lý lại tài liệu.",
           documentNotFound: "Không tìm thấy tài liệu.",
           documentDataUnavailable: "Dữ liệu tài liệu không khả dụng.",
+          documentQueueNotConfigured:
+            "Hàng đợi tài liệu chưa được cấu hình. Vui lòng liên hệ bộ phận hỗ trợ.",
+          documentTypeCannotBeReprocessedAutomatically:
+            "Loại tài liệu này không thể được xử lý lại tự động.",
+          noMetadataChangesDetected: "Không phát hiện thay đổi siêu dữ liệu.",
+          documentNotProcessedYet:
+            "Tài liệu chưa được xử lý. Vui lòng thử lại sau.",
+          structuredDataUpdateFailed:
+            "Chúng tôi đã lưu markdown của bạn, nhưng không thể cập nhật dữ liệu có cấu trúc. Vui lòng thử lại.",
           unsupportedExportFormat: "Định dạng xuất không được hỗ trợ.",
         },
         status: {
@@ -2632,6 +3134,8 @@ export const vi: TranslationDictionaryOverride = {
     },
     assistant: {
       metaTitle: "Không gian làm việc Trợ lý",
+      threadFallbackTitle: "Hội thoại không có tiêu đề",
+      sessionFromTemplate: "Phiên từ {started}",
       actions: {
         missingSessionId: "Thiếu ID phiên",
         unsupportedAction: "Hành động không được hỗ trợ",
@@ -2715,6 +3219,13 @@ export const vi: TranslationDictionaryOverride = {
         descriptionCaregiver:
           "Khi bệnh nhân mời bạn tham gia nhóm hỗ trợ, cuộc trò chuyện sẽ xuất hiện tại đây.",
       },
+      statusLabels: {
+        sending: "Đang gửi",
+        sent: "Đã gửi",
+        delivered: "Đã chuyển",
+        read: "Đã đọc",
+      },
+      statusAriaTemplate: "Tin nhắn {status}",
       selectThread: {
         title: "Chọn cuộc hội thoại",
         description: "Chọn một người từ danh sách để bắt đầu nhắn tin.",
@@ -2742,6 +3253,8 @@ export const vi: TranslationDictionaryOverride = {
         failedToGetMessages: "Không thể tải tin nhắn.",
         failedToGetThreads: "Không thể tải danh sách hội thoại.",
         threadIdAndContentRequired: "Cần có ID hội thoại và nội dung.",
+        contentRequired: "Tin nhắn không được để trống.",
+        contentTooLong: "Tin nhắn quá dài (tối đa 10.000 ký tự).",
         threadIdRequired: "Cần có ID hội thoại.",
         messageIdRequired: "Cần có ID tin nhắn.",
         invalidAction: "Hành động không hợp lệ.",
@@ -3031,10 +3544,68 @@ export const vi: TranslationDictionaryOverride = {
           title: "Tiêu đề",
           description: "Chi tiết",
           documentId: "Mã tài liệu",
+          status: "Trạng thái",
+        },
+      },
+      mockEvents: {
+        initialConsultation: {
+          title: "Khám ban đầu",
+          description:
+            "Buổi hẹn đầu tiên để trao đổi về triệu chứng và tiền sử bệnh",
+        },
+        bloodWorkResults: {
+          title: "Kết quả xét nghiệm máu",
+          description: "Đã hoàn thành công thức máu và bảng chuyển hóa",
+        },
+        mriScan: {
+          title: "Chụp MRI",
+          description: "Thực hiện MRI để đánh giá tổn thương khớp",
+        },
+        treatmentPlanStarted: {
+          title: "Bắt đầu kế hoạch điều trị",
+          description: "Đã bắt đầu vật lý trị liệu và phác đồ dùng thuốc",
+        },
+        progressReview: {
+          title: "Đánh giá tiến triển",
+          description: "Tái khám hàng tháng để theo dõi tiến triển điều trị",
+        },
+        biomarkerUpdate: {
+          title: "Cập nhật biomarker",
+          description: "Các chỉ dấu viêm cho thấy cải thiện",
+        },
+        medicalDocumentUpload: {
+          title: "Tải lên tài liệu y tế",
+          description: "Đã tải lên báo cáo giới thiệu của bác sĩ chuyên khoa",
+        },
+        medicationInteractionAlert: {
+          title: "Cảnh báo: tương tác thuốc",
+          description: "Phát hiện tương tác tiềm ẩn giữa các thuốc đang dùng",
+        },
+        followUpAppointment: {
+          title: "Lịch hẹn tái khám",
+          description: "Đánh giá hàng quý với bác sĩ chăm sóc ban đầu",
+        },
+        newPrescription: {
+          title: "Đơn thuốc mới",
+          description: "Đơn thuốc đã được cập nhật",
         },
       },
     },
     selfReports: {
+      page: {
+        cardTitle: "Tự báo cáo của bệnh nhân",
+        cardDescription:
+          "Xem các triệu chứng, tâm trạng và trải nghiệm do bệnh nhân báo cáo.",
+        viewOnlyTitle: "Quyền chỉ xem",
+        viewOnlyDescription:
+          "Bạn chỉ có quyền xem các tự báo cáo của bệnh nhân này. Bạn không thể thêm mục mới.",
+        filterLabel: "Danh mục:",
+        filterPlaceholder: "Lọc theo danh mục",
+        filterAll: "Tất cả danh mục",
+        countTemplate: "Tìm thấy {count} báo cáo",
+        fallbackTitle: "Tự báo cáo",
+        severityLabel: "Mức độ {value}",
+      },
       breadcrumb: "Nhật ký sức khỏe",
       pageTitle: "Ghi chú cá nhân",
       pageDescription:
@@ -3175,6 +3746,7 @@ export const vi: TranslationDictionaryOverride = {
             label: "Khớp địa điểm nghiêm ngặt",
           },
         },
+        progressLabel: "Tiến độ ghép cặp",
         paymentRequiredToast:
           "Vui lòng nạp thêm tín dụng để thực hiện tìm kiếm và đánh giá thử nghiệm.",
       },
@@ -3263,6 +3835,8 @@ export const vi: TranslationDictionaryOverride = {
         shareSummaryMismatch:
           "Các thử nghiệm đã chọn không còn khả dụng. Vui lòng làm mới trang và thử lại.",
         shareSummaryBuildError: "Không thể tạo bản tóm tắt. Vui lòng thử lại.",
+        insufficientData:
+          "Cần có ít nhất một tài liệu hoặc tự báo cáo để chạy đối sánh thử nghiệm lâm sàng.",
         cloudflareError: "Môi trường Cloudflare không khả dụng.",
         startMatchingError:
           "Không thể bắt đầu tìm kiếm thử nghiệm. Vui lòng thử lại.",
@@ -3271,6 +3845,18 @@ export const vi: TranslationDictionaryOverride = {
         trialNotFound: "Không tìm thấy thử nghiệm",
         assessError: "Không thể đánh giá thử nghiệm. Vui lòng thử lại.",
         unsupportedAction: "Hành động không được hỗ trợ.",
+      },
+      shareSummary: {
+        titleTemplate: "Danh sách rút gọn thử nghiệm lâm sàng cho {name}",
+        trialLineTemplate: "• {title} (NCT {nctId}) — {details}",
+        scoreTemplate: "Điểm {score}/100",
+        statusTemplate: "Trạng thái: {status}.",
+        locationTemplate: "Địa điểm: {location}.",
+        sponsorTemplate: "Nhà tài trợ: {sponsor}.",
+        matchedTemplate: "Khớp: {criteria}.",
+        missingTemplate: "Thiếu: {items}.",
+        footer:
+          "Được chuẩn bị qua trình hướng dẫn thử nghiệm của Polaris. Liên hệ nếu bạn cần chi tiết đủ điều kiện mở rộng hoặc bước tiếp theo.",
       },
       toasts: {
         assessmentStarted: "Đã bắt đầu đánh giá. Kết quả sẽ sớm xuất hiện.",
@@ -3378,6 +3964,7 @@ export const vi: TranslationDictionaryOverride = {
           rationale: "Phân tích",
           matchLevel: "Mức độ phù hợp",
           score: "Điểm số",
+          scoreValueTemplate: "{score}/100",
           matchedOn: "Khớp lúc",
           source: "Nguồn",
           origin: "Cơ sở ghép",
@@ -3769,22 +4356,22 @@ export const vi: TranslationDictionaryOverride = {
           paymentRequiredMessage: "Bạn cần có tín dụng để nhận gợi ý AI.",
 
           snapshotMissingError:
-            "We couldn't find any processed documents yet. Please upload a medical record and wait for it to finish processing.",
-          genericError: "Failed to get AI suggestions. Please try again.",
+            "Chúng tôi chưa tìm thấy tài liệu nào đã được xử lý. Vui lòng tải lên hồ sơ y tế và đợi hoàn tất xử lý.",
+          genericError: "Không thể lấy gợi ý từ AI. Vui lòng thử lại.",
         },
         toasts: {
           guidelineSelectedTemplate: "Đã chọn: {guideline}",
         },
 
         creditsRequired: {
-          title: "Credits Required",
+          title: "Yêu cầu tín dụng",
           descriptionTemplate:
-            "You don't have enough credits to run this analysis. Each analysis costs {credits} credits.",
-          button: "Purchase Credits",
+            "Bạn không đủ tín dụng để chạy phân tích này. Mỗi lần phân tích tốn {credits} tín dụng.",
+          button: "Mua tín dụng",
         },
         allGuidelines: {
-          title: "All NCCN Guidelines",
-          description: "Select the guideline that best matches your condition",
+          title: "Tất cả phác đồ NCCN",
+          description: "Chọn phác đồ phù hợp nhất với tình trạng của bạn",
         },
       },
       analysis: {
@@ -3810,6 +4397,7 @@ export const vi: TranslationDictionaryOverride = {
       progress: {
         title: "Phân tích hướng dẫn",
         stageLabel: "Tiến độ giai đoạn",
+        stageCounterTemplate: "{current}/{total}",
         estimatedTime: "Thường mất khoảng 30-60 giây.",
         takingLonger:
           "Việc này đang mất nhiều thời gian hơn bình thường. Vui lòng đợi...",
@@ -3910,6 +4498,18 @@ export const vi: TranslationDictionaryOverride = {
         candid: "Thẳng thắn",
       },
       report: {
+        fallback: {
+          executiveSummary:
+            "Không thể tải đầy đủ chi tiết của ý kiến thứ hai này. Vui lòng chạy lại phân tích nếu bạn cần thông tin cập nhật.",
+          diagnosticCertaintyExplanation:
+            "Thông tin về mức độ chắc chắn chẩn đoán không có trong báo cáo này.",
+          diagnosticQuality: "Không có ghi chú về chất lượng chẩn đoán.",
+          treatmentAssessment:
+            "Thiếu thông tin đánh giá điều trị trong báo cáo này.",
+          alignmentWithStandards:
+            "Không có thông tin về mức độ phù hợp với các tiêu chuẩn.",
+          candidAssessment: "Không có đánh giá thẳng thắn.",
+        },
         badges: {
           severity: {
             critical: "Nguy cấp",
@@ -4265,6 +4865,7 @@ export const vi: TranslationDictionaryOverride = {
       progress: {
         title: "Đang phân tích",
         stageLabel: "Tiến độ",
+        stageCounterTemplate: "{current}/{total}",
         estimatedTime: "Quá trình này thường mất 1–2 phút.",
         takingLonger:
           "Hệ thống đang xử lý kỹ hơn dự kiến. Vui lòng đợi thêm chút...",
@@ -4422,7 +5023,16 @@ export const vi: TranslationDictionaryOverride = {
           queuedDescriptionFallback:
             "Tác vụ xuất dữ liệu đã được xếp hàng. Theo dõi bên dưới để hoàn tất.",
           failedTitle: "Xuất dữ liệu thất bại",
+          queueNotConfigured: "Hàng đợi xuất dữ liệu chưa được cấu hình.",
+          sectionRequired: "Chọn ít nhất một phần để xuất dữ liệu.",
+          startFailed: "Không thể bắt đầu xuất dữ liệu. Vui lòng thử lại sau.",
         },
+      },
+      apiErrors: {
+        campaignNotFound: "Không tìm thấy chiến dịch.",
+        campaignNotAcceptingResponses:
+          "Chiến dịch này hiện không nhận phản hồi.",
+        consentChangeNotConfirmed: "Không thể xác nhận thay đổi sự đồng ý.",
       },
       tips: {
         title: "Mẹo nhỏ cho bạn",
@@ -4610,6 +5220,8 @@ export const vi: TranslationDictionaryOverride = {
       errors: {
         queryTooShort:
           "Hãy cho chúng tôi biết bạn muốn nghiên cứu gì (ít nhất 8 ký tự).",
+        insufficientData:
+          "Cần ít nhất một tài liệu hoặc tự báo cáo để chạy Deep Search.",
         unknownAction: "Hành động không xác định",
         roundSummaryFallback: "Không thể tạo tóm tắt cho vòng này.",
       },

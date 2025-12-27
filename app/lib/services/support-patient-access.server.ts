@@ -351,15 +351,15 @@ export async function requestSupportAccessElevation({
   });
 
   if (!relationship) {
-    throw new Error("Caregiver relationship not found.");
+    throw new Error("relationship-not-found");
   }
 
   if (relationship.status !== "accepted") {
-    throw new Error("Only active caregivers can request manage access.");
+    throw new Error("caregiver-not-active");
   }
 
   if (relationship.accessLevel === "edit") {
-    throw new Error("You already have manage access.");
+    throw new Error("already-has-manage-access");
   }
 
   await db.insert(supportAuditEntries).values({
@@ -575,11 +575,11 @@ async function assertPendingManageAccessRequest({
   });
 
   if (!relationship || relationship.patientId !== patientId) {
-    throw new Error("Caregiver relationship not found.");
+    throw new Error("relationship-not-found");
   }
 
   if (relationship.status !== "accepted") {
-    throw new Error("Only active caregivers can request manage access.");
+    throw new Error("caregiver-not-active");
   }
 
   const latestRequest = await db.query.supportAuditEntries.findFirst({
@@ -592,7 +592,7 @@ async function assertPendingManageAccessRequest({
   });
 
   if (!latestRequest) {
-    throw new Error("No manage access request found for this caregiver.");
+    throw new Error("manage-access-request-not-found");
   }
 
   const latestDecision = await db.query.supportAuditEntries.findFirst({
@@ -612,7 +612,7 @@ async function assertPendingManageAccessRequest({
     latestRequest.createdAt &&
     latestDecision.createdAt > latestRequest.createdAt
   ) {
-    throw new Error("This manage access request has already been resolved.");
+    throw new Error("manage-access-request-resolved");
   }
 
   return { relationship, request: latestRequest };

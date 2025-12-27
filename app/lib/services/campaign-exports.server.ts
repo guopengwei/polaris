@@ -7,6 +7,7 @@ import { nanoid } from "nanoid";
 
 import { db } from "~/lib/database/db.server";
 import { campaignExportJobs } from "~/lib/database/schema";
+import { en } from "~/lib/i18n/locales/en";
 
 export type CampaignExportQueueEnv = {
   CAMPAIGN_EXPORT_QUEUE?: Queue;
@@ -33,15 +34,22 @@ export class CampaignExportScheduleError extends Error {
   }
 }
 
+export type CampaignExportScheduleMessages = {
+  queueNotConfigured: string;
+  sectionRequired: string;
+  startFailed: string;
+};
+
+const DEFAULT_SCHEDULE_MESSAGES: CampaignExportScheduleMessages =
+  en.dashboard.marketplace.toasts.exports;
+
 export async function scheduleCampaignExport(
   env: CampaignExportQueueEnv,
   options: ScheduleCampaignExportOptions,
+  messages: CampaignExportScheduleMessages = DEFAULT_SCHEDULE_MESSAGES,
 ) {
   if (!env.CAMPAIGN_EXPORT_QUEUE) {
-    throw new CampaignExportScheduleError(
-      "Campaign export queue is not configured.",
-      500,
-    );
+    throw new CampaignExportScheduleError(messages.queueNotConfigured, 500);
   }
 
   const includeDocuments = options.includeDocuments ?? true;
@@ -49,9 +57,7 @@ export async function scheduleCampaignExport(
   const includeTimeline = options.includeTimeline ?? true;
 
   if (!includeDocuments && !includeBiomarkers && !includeTimeline) {
-    throw new CampaignExportScheduleError(
-      "Select at least one export section.",
-    );
+    throw new CampaignExportScheduleError(messages.sectionRequired);
   }
 
   const jobId = nanoid();
@@ -92,10 +98,7 @@ export async function scheduleCampaignExport(
       })
       .where(eq(campaignExportJobs.id, jobId));
 
-    throw new CampaignExportScheduleError(
-      "We couldn't start that export. Please try again shortly.",
-      503,
-    );
+    throw new CampaignExportScheduleError(messages.startFailed, 503);
   }
 
   return { jobId };

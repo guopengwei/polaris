@@ -203,7 +203,7 @@ describe("campaign export worker", () => {
   it("records a dead letter when exports fail with DataExportError", async () => {
     const { jobId, campaignId, patientId, requesterId } = await seedJob();
     vi.mocked(generatePatientDataExport).mockRejectedValue(
-      new DataExportError("failed export", 422),
+      new DataExportError("export_section_required", 422),
     );
 
     const message = createCampaignExportQueueMessage({
@@ -225,7 +225,7 @@ describe("campaign export worker", () => {
       where: eq(campaignExportJobs.id, jobId),
     });
     expect(updatedJob?.status).toBe("failed");
-    expect(updatedJob?.errorCode).toBe("DATA_EXPORT_ERROR");
+    expect(updatedJob?.errorCode).toBe("export_section_required");
     expect(updatedJob?.completedAt).not.toBeNull();
 
     const deadLetters = await context.db.select().from(integrationDeadLetters);

@@ -43,8 +43,11 @@ export async function loader({
       });
       return data({ thread });
     } catch (error) {
-      const message =
-        error instanceof Error ? error.message : errorsT.failedToGetThread;
+      const message = resolveMessagingErrorMessage(
+        error,
+        uiCopy,
+        errorsT.failedToGetThread,
+      );
       return data({ error: message }, { status: 400 });
     }
   }
@@ -63,8 +66,11 @@ export async function loader({
       });
       return data({ messages: threadMessages });
     } catch (error) {
-      const message =
-        error instanceof Error ? error.message : errorsT.failedToGetMessages;
+      const message = resolveMessagingErrorMessage(
+        error,
+        uiCopy,
+        errorsT.failedToGetMessages,
+      );
       return data({ error: message }, { status: 400 });
     }
   }
@@ -81,8 +87,11 @@ export async function loader({
     });
     return data({ threads });
   } catch (error) {
-    const message =
-      error instanceof Error ? error.message : errorsT.failedToGetThreads;
+    const message = resolveMessagingErrorMessage(
+      error,
+      uiCopy,
+      errorsT.failedToGetThreads,
+    );
     return data({ error: message }, { status: 400 });
   }
 }
@@ -124,9 +133,16 @@ export async function action({
       });
       return data({ success: true, message });
     } catch (error) {
-      const errorMessage =
-        error instanceof Error ? error.message : errorsT.failedToSendMessage;
-      return data({ error: errorMessage }, { status: 400 });
+      return data(
+        {
+          error: resolveMessagingErrorMessage(
+            error,
+            uiCopy,
+            errorsT.failedToSendMessage,
+          ),
+        },
+        { status: 400 },
+      );
     }
   }
 
@@ -147,8 +163,11 @@ export async function action({
       });
       return data({ success: true });
     } catch (error) {
-      const message =
-        error instanceof Error ? error.message : errorsT.failedToMarkRead;
+      const message = resolveMessagingErrorMessage(
+        error,
+        uiCopy,
+        errorsT.failedToMarkRead,
+      );
       return data({ error: message }, { status: 400 });
     }
   }
@@ -172,8 +191,11 @@ export async function action({
       });
       return data({ success: true });
     } catch (error) {
-      const message =
-        error instanceof Error ? error.message : errorsT.failedToArchiveThread;
+      const message = resolveMessagingErrorMessage(
+        error,
+        uiCopy,
+        errorsT.failedToArchiveThread,
+      );
       return data({ error: message }, { status: 400 });
     }
   }
@@ -192,11 +214,40 @@ export async function action({
       });
       return data({ success: true });
     } catch (error) {
-      const message =
-        error instanceof Error ? error.message : errorsT.failedToDeleteMessage;
+      const message = resolveMessagingErrorMessage(
+        error,
+        uiCopy,
+        errorsT.failedToDeleteMessage,
+      );
       return data({ error: message }, { status: 400 });
     }
   }
 
   return data({ error: errorsT.invalidAction }, { status: 400 });
+}
+
+function resolveMessagingErrorMessage(
+  error: unknown,
+  uiCopy: ReturnType<typeof getMergedDictionary>,
+  fallback: string,
+) {
+  if (!(error instanceof Error)) return fallback;
+
+  if (
+    error.message === "relationship-access-denied" ||
+    error.message === "thread-access-denied" ||
+    error.message === "message-delete-forbidden"
+  ) {
+    return uiCopy.common.messages.forbidden;
+  }
+
+  if (error.message === "content-required") {
+    return uiCopy.dashboard.messages.apiErrors.contentRequired;
+  }
+
+  if (error.message === "content-too-long") {
+    return uiCopy.dashboard.messages.apiErrors.contentTooLong;
+  }
+
+  return fallback;
 }

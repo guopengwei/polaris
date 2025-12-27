@@ -29,7 +29,12 @@ export async function loader({
     );
   }
 
-  await assertPatientAccess(currentUser.id, currentUser.role, patientId);
+  await assertPatientAccess(
+    currentUser.id,
+    currentUser.role,
+    patientId,
+    uiCopy.common.messages.forbidden,
+  );
 
   // Get query parameters for filtering
   const url = new URL(request.url);
@@ -109,7 +114,12 @@ export async function action({
     );
   }
 
-  await assertPatientAccess(currentUser.id, currentUser.role, patientId);
+  await assertPatientAccess(
+    currentUser.id,
+    currentUser.role,
+    patientId,
+    uiCopy.common.messages.forbidden,
+  );
 
   const method = request.method;
 

@@ -3,6 +3,8 @@ import { createContext, data, href, redirect } from "react-router";
 import { type AuthServerSession, serverAuth } from "~/lib/auth/auth.server";
 import { isValidUserRole } from "~/lib/constants/roles";
 import { env as appEnv } from "~/lib/env.server";
+import { getMergedDictionary } from "~/lib/i18n/dictionaries";
+import { resolveRequestLanguage } from "~/lib/i18n/server";
 
 export const authContext = createContext<AuthServerSession>();
 
@@ -55,14 +57,29 @@ export async function requireUser(
     if (shouldRedirect) {
       throw redirect(href("/auth/sign-in"));
     }
-    throw data({ error: "Unauthorized" }, { status: 401 });
+    const languageRequest =
+      requestOrHeaders instanceof Request
+        ? requestOrHeaders
+        : new Request("http://localhost", { headers });
+    const { language } = await resolveRequestLanguage(languageRequest);
+    const uiCopy = getMergedDictionary(language);
+    throw data({ error: uiCopy.common.messages.unauthorized }, { status: 401 });
   }
 
   if (!session.user || !isValidUserRole(session.user.role)) {
     if (shouldRedirect) {
       throw redirect(`${href("/auth/complete-profile")}?reason=role_required`);
     }
-    throw data({ error: "Profile incomplete" }, { status: 403 });
+    const languageRequest =
+      requestOrHeaders instanceof Request
+        ? requestOrHeaders
+        : new Request("http://localhost", { headers });
+    const { language } = await resolveRequestLanguage(languageRequest);
+    const uiCopy = getMergedDictionary(language);
+    throw data(
+      { error: uiCopy.common.messages.profileIncomplete },
+      { status: 403 },
+    );
   }
 
   return session;

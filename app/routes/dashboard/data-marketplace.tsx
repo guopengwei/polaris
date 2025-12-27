@@ -198,7 +198,12 @@ export async function loader({ request }: LoaderFunctionArgs) {
   if (!isPatientRole(user.role)) {
     throw redirect("/dashboard/caregiver");
   }
-  const snapshot = await getMarketplaceSnapshot(user.id);
+  const { language } = await resolveRequestLanguage(request);
+  const uiCopy = getMergedDictionary(language);
+  const snapshot = await getMarketplaceSnapshot(user.id, {
+    campaignTitleFallback:
+      uiCopy.dashboard.marketplace.cohortMatches.unknownCampaign,
+  });
 
   return data<LoaderData>({
     ...snapshot,
@@ -282,6 +287,7 @@ export async function action({ request, context }: ActionFunctionArgs) {
         actorId: user.id,
         campaignId,
         consentGiven,
+        messages: uiCopy.dashboard.marketplace.apiErrors,
         revokeReason:
           typeof revokeReason === "string" && revokeReason.length > 0
             ? revokeReason
@@ -329,14 +335,18 @@ export async function action({ request, context }: ActionFunctionArgs) {
 
   try {
     const queueEnv = (context.cloudflare?.env ?? {}) as CampaignExportQueueEnv;
-    const result = await scheduleCampaignExport(queueEnv, {
-      patientId: user.id,
-      campaignId,
-      requestedBy: user.id,
-      includeDocuments,
-      includeBiomarkers,
-      includeTimeline,
-    });
+    const result = await scheduleCampaignExport(
+      queueEnv,
+      {
+        patientId: user.id,
+        campaignId,
+        requestedBy: user.id,
+        includeDocuments,
+        includeBiomarkers,
+        includeTimeline,
+      },
+      uiCopy.dashboard.marketplace.toasts.exports,
+    );
 
     await createAuditEntry({
       actorId: user.id,

@@ -288,7 +288,10 @@ export default function TrialDetailRoute({
                 {trial.decision}
               </Badge>
               <Badge variant="outline">
-                {detailT.labels.score} {Math.round(trial.rankingScore)}/100
+                {detailT.labels.score}{" "}
+                {formatTranslation(detailT.labels.scoreValueTemplate, {
+                  score: Math.round(trial.rankingScore),
+                })}
               </Badge>
               <Badge variant="outline">
                 {matchedDistance
@@ -462,7 +465,9 @@ export default function TrialDetailRoute({
             <DetailRow label={detailT.labels.status} value={statusLabel} />
             <DetailRow
               label={detailT.labels.score}
-              value={`${Math.round(trial.rankingScore)}/100`}
+              value={formatTranslation(detailT.labels.scoreValueTemplate, {
+                score: Math.round(trial.rankingScore),
+              })}
             />
             <DetailRow
               label={detailT.labels.location}

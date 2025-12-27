@@ -90,6 +90,18 @@ export const ja: TranslationDictionaryOverride = {
       deleteAvatar: "アバターを削除",
       addAvatar: "アバターを追加",
     },
+    fileUpload: {
+      errors: {
+        invalidTypeTemplate:
+          "ファイル「{file}」は許可されていないファイル形式です。",
+        maxFilesTemplate:
+          "アップロードできるファイルは最大{maxFiles}件までです。",
+        someFilesTooLargeTemplate:
+          "一部のファイルが最大サイズ（{maxSize}）を超えています。",
+        fileTooLargeTemplateSingle:
+          "ファイルが最大サイズ（{maxSize}）を超えています。",
+      },
+    },
     aiTipBadge: {
       label: "Polarisのヒント",
     },
@@ -130,6 +142,8 @@ export const ja: TranslationDictionaryOverride = {
       unknown: "不明",
       unauthorized: "未認証",
       forbidden: "アクセス拒否",
+      profileIncomplete: "プロフィールが不完全です",
+      tooManyRequests: "リクエストが多すぎます",
       internalServerError: "サーバー内部エラー",
       methodNotAllowed: "許可されていないメソッド",
       invalidJsonPayload: "無効なJSONペイロード",
@@ -140,6 +154,131 @@ export const ja: TranslationDictionaryOverride = {
       invalidIntent: "無効なIntent",
       invalidAction: "無効なアクション。",
       invalidColorScheme: "無効な配色",
+    },
+    auditLog: {
+      descriptions: {
+        viewedWorkspace: "患者ワークスペースを閲覧",
+        viewedSummary: "患者サマリーを閲覧",
+        viewedDocumentsTab: "ドキュメントタブを閲覧",
+        viewedMessagesTab: "メッセージタブを閲覧",
+        viewedTasksTab: "タスクタブを閲覧",
+        viewedAccessTab: "アクセス権タブを閲覧",
+        viewedDocument: "ドキュメントを閲覧",
+        viewedDocumentWithTitle: "ドキュメントを閲覧: {title}",
+        uploadedDocument: "ドキュメントをアップロード",
+        uploadedDocumentWithTitle: "ドキュメントをアップロード: {title}",
+        approvedExtraction: "AI抽出を承認",
+        approvedExtractionWithTitle: "AI抽出を承認: {title}",
+        sentMessage: "メッセージを送信",
+        markedMessagesRead: "メッセージを既読にしました",
+        markedMessagesReadWithCount: "{count} 件のメッセージを既読にしました",
+        createdTask: "タスクを作成",
+        createdTaskWithTitle: "タスクを作成: {title}",
+        updatedTask: "タスクを更新",
+        updatedTaskWithTitle: "タスクを更新: {title}",
+        updatedTaskFieldWithTitle: "タスク「{title}」の{field}を更新",
+        movedTask: "タスクを移動",
+        movedTaskWithDetails: "タスク「{title}」を{from}から{to}へ移動",
+        changedAccessWithLevels: "アクセス権を{prev}から{newLevel}に変更",
+        updatedPermissions: "権限を更新",
+        requestedManageAccess: "管理アクセスをリクエスト",
+        approvedManageAccessRequest: "管理アクセスのリクエストを承認",
+        deniedManageAccessRequest: "管理アクセスのリクエストを却下",
+      },
+      csvHeaders: {
+        id: "ID",
+        timestamp: "タイムスタンプ",
+        actorName: "実行者名",
+        actorEmail: "実行者メール",
+        actorRole: "実行者ロール",
+        patientName: "患者名",
+        patientEmail: "患者メール",
+        action: "アクション",
+        resourceType: "リソース種別",
+        resourceId: "リソースID",
+        description: "説明",
+      },
+    },
+    patientContextSnapshot: {
+      headings: {
+        snapshot: "# 患者コンテキストスナップショット",
+        documentSummaries: "## 文書の要約",
+        selfReports: "## 自己申告",
+        biomarkers: "## バイオマーカー",
+        timeline: "## タイムライン",
+        careTasks: "## ケアタスク",
+        patientQuestions: "## 患者の質問",
+      },
+      tables: {
+        selfReports: {
+          headers: {
+            date: "日付",
+            category: "カテゴリ",
+            symptom: "症状",
+            severity: "重症度",
+            notes: "メモ",
+          },
+        },
+        biomarkers: {
+          headers: {
+            biomarker: "バイオマーカー",
+            value: "値",
+            flagged: "フラグ",
+            observed: "観測日",
+          },
+        },
+        timeline: {
+          headers: {
+            date: "日付",
+            type: "種類",
+            title: "タイトル",
+            description: "説明",
+          },
+        },
+        careTasks: {
+          headers: {
+            status: "状態",
+            category: "カテゴリ",
+            priority: "優先度",
+            title: "タイトル",
+            due: "期限",
+          },
+        },
+      },
+      defaults: {
+        notReported: "未報告",
+        unknown: "不明",
+        unknownDate: "不明な日付",
+        symptomCategory: "症状",
+        unknownBiomarker: "不明なバイオマーカー",
+        yes: "はい",
+        no: "いいえ",
+        eventType: "イベント",
+        untitledEvent: "無題のイベント",
+        done: "完了",
+        open: "未完了",
+        other: "その他",
+        normalPriority: "通常",
+        untitledTask: "無題のタスク",
+        dash: "—",
+        recent: "最近",
+        sourceChat: "アシスタントチャット",
+        sourceDeepSearch: "ディープサーチ",
+      },
+      documentSummaryUnavailableTemplate:
+        "文書 {id} の要約はまだ利用できません",
+      updatedTemplate: " _(更新 {date})_",
+    },
+    tables: {
+      defaults: {
+        notReported: "未報告",
+        untitledSource: "無題のソース",
+      },
+      biomarkers: {
+        headers: {
+          observed: "観測日",
+        },
+      },
     },
     shortcuts: {
       heading: "キーボードショートカット",
@@ -270,7 +409,7 @@ export const ja: TranslationDictionaryOverride = {
     hero: {
       badge: "知りたいことを、すべて",
       title: "AI主導の個別化された臨床分析",
-      highlight: "あなたの自律的な意思決定を、私たちが支えます。",
+      highlight: "あなたの決断を、私たちのサポートが後押しします。",
       description:
         "Polarisは、あなたとご家族のそばで支えるパートナーです。厳格に訓練されたAIが、明確で個別最適な洞察を届け、治療のあらゆる段階で納得のいく意思決定を支えます。",
       primaryCta: "無料で始める",
@@ -319,7 +458,7 @@ export const ja: TranslationDictionaryOverride = {
             "患者様と安全にメッセージをやり取りできます。症状やお薬、予約状況などの更新もリアルタイムで受け取れます。",
         },
         assistant: {
-          title: "ケアチームのためのAIサポート",
+          title: "サポートチームのためのAIサポート",
           description:
             "データに基づく分析や傾向を確認し、診察に向けた準備に役立てましょう。「何を質問するとよいか」「どう支えるとよいか」が見えてくるので、安心してケアに向き合えます。",
         },
@@ -338,7 +477,7 @@ export const ja: TranslationDictionaryOverride = {
         },
         connect: {
           step: "2",
-          title: "ケアサークルとつながる",
+          title: "サポートサークルとつながる",
           description:
             "患者様は、ご家族、ご友人、またはサポートチームメンバーをサークルに招待できます。サポートチームメンバーは、招待を承諾するだけでつながることができます。",
         },
@@ -896,6 +1035,26 @@ export const ja: TranslationDictionaryOverride = {
         deleted: "患者を削除しました。",
         deleteFailed: "患者を削除できませんでした。",
       },
+      apiErrors: {
+        "email-already-exists":
+          "そのメールアドレスのユーザーはすでに存在します。",
+        "email-already-in-use":
+          "そのメールアドレスは別のユーザーが使用しています。",
+        "patient-load-failed":
+          "患者情報を読み込めませんでした。もう一度お試しください。",
+        "patient-not-found": "患者が見つかりません。",
+        "support-email-required":
+          "サポートメンバーのメールアドレスが必要です。",
+        "support-email-not-caregiver":
+          "そのメールアドレスはサポートチームアカウントではありません。",
+        "support-member-create-failed":
+          "サポートメンバーを作成できませんでした。",
+        "support-connection-already-exists":
+          "このサポートメンバーはすでに接続されています。",
+        "support-connection-load-failed":
+          "サポート接続を読み込めませんでした。",
+        "support-connection-not-found": "サポート接続が見つかりません。",
+      },
       detail: {
         joinedTemplate: "{relative}に参加",
         lastUpdatedTemplate: "最終更新：{relative}",
@@ -1008,6 +1167,13 @@ export const ja: TranslationDictionaryOverride = {
         created: "作成",
         completed: "完了",
         notAvailable: "—",
+        errors: {
+          export_section_required:
+            "少なくとも1つのエクスポート項目を選択してください。",
+          consent_required:
+            "キャンペーンデータをエクスポートする前に患者の同意が必要です。",
+          unexpected_error: "予期しないエラーが発生しました。",
+        },
       },
       paymentBatches: {
         title: "支払いバッチ",
@@ -1031,8 +1197,14 @@ export const ja: TranslationDictionaryOverride = {
         forbidden: "アクセス拒否",
         missingIntent: "Intentがありません。",
         campaignReferenceMissing: "キャンペーン参照がありません。",
+        invalidCampaignStatus: "キャンペーンのステータスが無効です。",
+        campaignNotFound: "キャンペーンが見つかりません。",
         statusRequired: "ステータスが必要です。",
         patientReferenceMissing: "患者参照がありません。",
+        patientConsentRequired:
+          "このキャンペーンに対する患者の有効な同意がありません。",
+        noPendingRewards:
+          "このキャンペーンに利用可能な保留中の報酬はありません。",
         unsupportedIntent: "サポートされていない管理者Marketplace Intentです。",
         internalServerError: "サーバー内部エラー。",
       },
@@ -1302,6 +1474,7 @@ export const ja: TranslationDictionaryOverride = {
         "content-required": "メッセージは空にできません",
         "send-failed": "メッセージの送信に失敗しました",
         "invalid-action": "無効な操作です",
+        "manage-required": "権限が不足しています。管理アクセスが必要です。",
       },
       selectThreadPrompt: "会話を選択してメッセージを表示",
       quickRepliesLabel: "定型文:",
@@ -1372,6 +1545,48 @@ export const ja: TranslationDictionaryOverride = {
         viewLabel: "表示",
       },
       empty: "この患者様のタイムラインイベントは見つかりませんでした。",
+      mockEvents: {
+        initialConsultation: {
+          title: "初回相談",
+          description: "症状と病歴について話し合う最初の面談",
+        },
+        bloodWorkResults: {
+          title: "血液検査結果",
+          description: "全血球計算と代謝パネルの検査を実施",
+        },
+        mriScan: {
+          title: "MRI検査",
+          description: "関節損傷を評価するためにMRIを実施",
+        },
+        treatmentPlanStarted: {
+          title: "治療計画開始",
+          description: "理学療法と投薬計画を開始",
+        },
+        progressReview: {
+          title: "経過確認",
+          description: "治療経過を確認するための月次チェック",
+        },
+        biomarkerUpdate: {
+          title: "バイオマーカー更新",
+          description: "炎症マーカーが改善傾向",
+        },
+        medicalDocumentUpload: {
+          title: "医療文書のアップロード",
+          description: "専門医紹介状レポートをアップロード",
+        },
+        medicationInteractionAlert: {
+          title: "警告: 薬物相互作用",
+          description: "現在の薬の間で潜在的な相互作用を検出",
+        },
+        followUpAppointment: {
+          title: "フォローアップ予約",
+          description: "かかりつけ医との四半期レビュー",
+        },
+        newPrescription: {
+          title: "新しい処方",
+          description: "更新された薬の処方",
+        },
+      },
     },
     biomarkers: {
       cardTitle: "患者様のバイオマーカー",
@@ -1709,6 +1924,11 @@ export const ja: TranslationDictionaryOverride = {
             "patient-id-required": "患者IDが必要です。",
             "only-caregiver":
               "管理アクセスをリクエストできるのはサポートチームメンバーのみです。",
+            "relationship-not-found":
+              "サポートチームとの関係が見つかりません。",
+            "caregiver-not-active":
+              "有効なサポートチームメンバーのみが管理権限を申請できます。",
+            "already-has-manage-access": "すでに管理権限があります。",
             "request-failed": "申請を送信できませんでした。",
             "unsupported-action": "未対応の操作です。",
           },
@@ -1988,7 +2208,7 @@ export const ja: TranslationDictionaryOverride = {
           upcomingEvents: "予定されている受診",
           assistantStatus: "ガイドライン解析状況",
           totalDocuments: "整理された書類",
-          careTeam: "ケアチームの人数",
+          careTeam: "サポートチームの人数",
           biomarkers: "追跡中の健康シグナル",
           assistantResponses: "今週の AI 回答",
         },
@@ -2034,8 +2254,8 @@ export const ja: TranslationDictionaryOverride = {
         openDocuments: "ドキュメントを開く",
         recheckSources: "レポートを再確認",
         creditCost: "1 レポートにつき {credits} クレジットを使用します。",
-        copy: "Copy report",
-        print: "Print report",
+        copy: "レポートをコピー",
+        print: "レポートを印刷",
       },
       requirements: {
         pathology: "病理レポート",
@@ -2093,11 +2313,11 @@ export const ja: TranslationDictionaryOverride = {
       toasts: {
         started: "分子病理の解釈を開始しました。",
         refreshed: "ステータスを更新しました。",
-        alreadyLatest: "Latest report already matches the current inputs.",
+        alreadyLatest: "最新のレポートは現在の入力内容と一致しています。",
         failed: "問題が発生しました。もう一度お試しください。",
         paymentRequired:
           "レポートを生成するにはクレジットを追加してください。この分析では {credits} クレジットを使用します。",
-        copied: "Report copied to clipboard.",
+        copied: "レポートをクリップボードにコピーしました。",
       },
     },
     title: "ホーム",
@@ -2143,7 +2363,7 @@ export const ja: TranslationDictionaryOverride = {
       },
     },
     sidebarCaregiver: {
-      supportHub: "サポーターホーム",
+      supportHub: "サポートチームホーム",
       patientsCountTemplate: "患者様（{count}）",
       items: {
         overview: "概要",
@@ -2217,7 +2437,7 @@ export const ja: TranslationDictionaryOverride = {
       highSeverityNotes: "重要なメモ",
       captureHowYouFeel: "今の体調を記録",
       captureHowYouFeelDescription:
-        "日々の簡単なメモが、ケアチームにとって貴重な情報になります。",
+        "日々の簡単なメモが、サポートチームにとって貴重な情報になります。",
       addSelfReport: "メモを追加",
       sharingPatternTip:
         "サポートチームと共有しますか？タグ付けしておくと、更新情報が通知されます。",
@@ -2492,6 +2712,11 @@ export const ja: TranslationDictionaryOverride = {
           successTemplate: "{file}のアップロードが完了しました。",
           unexpectedResponse:
             "予期しないエラーが発生しました。お手数ですが、もう一度お試しください。",
+          unsupportedFileSignature: "対応していないファイル署名です。",
+          signatureNotRecognised:
+            "ファイル署名を認識できませんでした。PDF、JPEG、または PNG ファイルをアップロードしてください。",
+          mimeMismatchWarningTemplate:
+            "{declaredMime} として宣言されていますが、{detectedMime} の内容が検出されました。",
           uploadFailed: "アップロードに失敗しました。もう一度お試しください。",
           onlyPatientsCanUploadDocuments:
             "患者のみがドキュメントをアップロードできます。",
@@ -2548,7 +2773,7 @@ export const ja: TranslationDictionaryOverride = {
         status: {
           saving: "保存中…",
           notReviewed: "未確認",
-          reviewedByCareTeam: " · ケアチーム確認済み",
+          reviewedByCareTeam: " · サポートチーム確認済み",
           reviewedTemplate: "レビュー済み {relative}{reviewer}",
         },
         actionMessages: {
@@ -2556,8 +2781,11 @@ export const ja: TranslationDictionaryOverride = {
           retryQueued: "再試行をキューに追加しました。",
           invalidPriority: "無効な優先度です。",
           priorityUpdatedTemplate: "優先度を {priority} に更新しました。",
+          priorityAlreadySetTemplate:
+            "このドキュメントはすでに{priority}優先度に設定されています。",
           noteRequired: "メモが必要です。",
           annotationAdded: "メモを追加しました。",
+          invalidAnnotationPayload: "注釈のペイロードが無効です。",
           unsupportedAction: "サポートされていない操作です。",
           requestFailed: "リクエストに失敗しました。もう一度お試しください。",
           onlyPatientsCanManageDocuments:
@@ -2573,6 +2801,15 @@ export const ja: TranslationDictionaryOverride = {
           documentReprocessingRequested: "ドキュメントの再処理を依頼しました。",
           documentNotFound: "ドキュメントが見つかりません。",
           documentDataUnavailable: "ドキュメントデータを利用できません。",
+          documentQueueNotConfigured:
+            "ドキュメントキューが設定されていません。サポートに連絡してください。",
+          documentTypeCannotBeReprocessedAutomatically:
+            "この種類のドキュメントは自動で再処理できません。",
+          noMetadataChangesDetected: "メタデータの変更は検出されませんでした。",
+          documentNotProcessedYet:
+            "ドキュメントはまだ処理されていません。後でもう一度お試しください。",
+          structuredDataUpdateFailed:
+            "Markdown は保存しましたが、構造化データを更新できませんでした。もう一度お試しください。",
           unsupportedExportFormat: "サポートされていないエクスポート形式です。",
         },
         processing: {
@@ -2593,7 +2830,7 @@ export const ja: TranslationDictionaryOverride = {
         reviewOptionalLabel: "任意",
         notReviewedYet: "未確認",
         reviewStatusNotReviewed: "未確認",
-        reviewedByCareTeam: "ケアチーム確認済み",
+        reviewedByCareTeam: "サポートチーム確認済み",
         reprocessWithGemini: "AIで再処理",
         reprocessing: "処理中...",
         extractionDetails: "抽出データの詳細",
@@ -2616,7 +2853,7 @@ export const ja: TranslationDictionaryOverride = {
         saveNote: "メモを保存",
         notesAndHighlights: "メモとハイライト",
         noAnnotations:
-          "まだメモはありません。気になった点や質問を記録して、ケアチームと共有しましょう。",
+          "まだメモはありません。気になった点や質問を記録して、サポートチームと共有しましょう。",
         added: "追加",
         documentMetadata: "メタデータ",
         operationalDetails: "システム情報",
@@ -2746,6 +2983,8 @@ export const ja: TranslationDictionaryOverride = {
     },
     assistant: {
       metaTitle: "アシスタントワークスペース",
+      threadFallbackTitle: "無題の会話",
+      sessionFromTemplate: "セッション（{started}）",
       actions: {
         missingSessionId: "セッションIDがありません",
         unsupportedAction: "サポートされていないアクション",
@@ -2826,7 +3065,7 @@ export const ja: TranslationDictionaryOverride = {
       emptyThreads: {
         title: "まだ会話がありません",
         descriptionPatient:
-          "まずはサポートメンバーをケアサークルに招待しましょう。",
+          "まずはサポートメンバーをサポートサークルに招待しましょう。",
         descriptionCaregiver: "患者様からの招待をお待ちください。",
       },
       selectThread: {
@@ -2856,6 +3095,8 @@ export const ja: TranslationDictionaryOverride = {
         failedToGetMessages: "メッセージの取得に失敗しました。",
         failedToGetThreads: "スレッド一覧の取得に失敗しました。",
         threadIdAndContentRequired: "スレッドIDと内容が必要です。",
+        contentRequired: "メッセージを空にすることはできません。",
+        contentTooLong: "メッセージが長すぎます（最大10,000文字）。",
         threadIdRequired: "スレッドIDが必要です。",
         messageIdRequired: "メッセージIDが必要です。",
         invalidAction: "無効なアクション。",
@@ -2904,7 +3145,7 @@ export const ja: TranslationDictionaryOverride = {
       invite: {
         title: "メンバーを招待",
         description:
-          "メールで招待状を送ります。相手が承諾すると、あなたのケアサークルに加わります。",
+          "メールで招待状を送ります。相手が承諾すると、あなたのサポートサークルに加わります。",
         form: {
           emailLabel: "メールアドレス",
           emailPlaceholder: "support@example.com",
@@ -3147,12 +3388,54 @@ export const ja: TranslationDictionaryOverride = {
           status: "ステータス",
         },
       },
+      mockEvents: {
+        initialConsultation: {
+          title: "初回相談",
+          description: "症状と病歴について話し合う最初の面談",
+        },
+        bloodWorkResults: {
+          title: "血液検査結果",
+          description: "全血球計算と代謝パネルの検査を実施",
+        },
+        mriScan: {
+          title: "MRI検査",
+          description: "関節損傷を評価するためにMRIを実施",
+        },
+        treatmentPlanStarted: {
+          title: "治療計画開始",
+          description: "理学療法と投薬計画を開始",
+        },
+        progressReview: {
+          title: "経過確認",
+          description: "治療経過を確認するための月次チェック",
+        },
+        biomarkerUpdate: {
+          title: "バイオマーカー更新",
+          description: "炎症マーカーが改善傾向",
+        },
+        medicalDocumentUpload: {
+          title: "医療文書のアップロード",
+          description: "専門医紹介状レポートをアップロード",
+        },
+        medicationInteractionAlert: {
+          title: "警告: 薬物相互作用",
+          description: "現在の薬の間で潜在的な相互作用を検出",
+        },
+        followUpAppointment: {
+          title: "フォローアップ予約",
+          description: "かかりつけ医との四半期レビュー",
+        },
+        newPrescription: {
+          title: "新しい処方",
+          description: "更新された薬の処方",
+        },
+      },
     },
     selfReports: {
       breadcrumb: "体調メモ",
       pageTitle: "体調メモ",
       pageDescription:
-        "日々の体調や気分の変化を記録し、ケアチームと共有できます。",
+        "日々の体調や気分の変化を記録し、サポートチームと共有できます。",
       assistantSummary: {
         empty:
           "まだ体調メモはありません。短いメモを追加すると、アシスタントが傾向を把握しやすくなります。",
@@ -3379,6 +3662,8 @@ export const ja: TranslationDictionaryOverride = {
           "選択された試験は利用できなくなりました。更新してもう一度お試しください。",
         shareSummaryBuildError:
           "サマリーを作成できませんでした。もう一度お試しください。",
+        insufficientData:
+          "治験マッチングを実行するには、少なくとも1つの文書または自己報告が必要です。",
         cloudflareError: "Cloudflare環境が利用できません。",
         startMatchingError:
           "治験マッチングを開始できませんでした。もう一度お試しください。",
@@ -3387,6 +3672,18 @@ export const ja: TranslationDictionaryOverride = {
         trialNotFound: "治験が見つかりません",
         assessError: "治験を評価できませんでした。もう一度お試しください。",
         unsupportedAction: "サポートされていない操作です。",
+      },
+      shareSummary: {
+        titleTemplate: "{name} の臨床試験候補リスト",
+        trialLineTemplate: "• {title} (NCT {nctId}) — {details}",
+        scoreTemplate: "スコア {score}/100",
+        statusTemplate: "ステータス: {status}.",
+        locationTemplate: "場所: {location}.",
+        sponsorTemplate: "スポンサー: {sponsor}.",
+        matchedTemplate: "一致: {criteria}.",
+        missingTemplate: "不足: {items}.",
+        footer:
+          "Polaris の臨床試験ウィザードで作成。より詳細な適格性情報や次のステップが必要な場合はご連絡ください。",
       },
       toasts: {
         assessmentStarted: "評価を開始しました。結果はまもなく表示されます。",
@@ -3450,7 +3747,7 @@ export const ja: TranslationDictionaryOverride = {
         info: {
           title: "なぜこのサマリーを共有するの？",
           description:
-            "このサマリーには、試験のハイライト、適格性スコア、重要なポイントがまとまっています。ケアチームが素早く状況を把握でき、Polarisアシスタントに貼り付けて次のステップの相談をすることもできます。",
+            "このサマリーには、試験のハイライト、適格性スコア、重要なポイントがまとまっています。サポートチームが素早く状況を把握でき、Polarisアシスタントに貼り付けて次のステップの相談をすることもできます。",
           openAssistant: "アシスタントワークスペースを開く",
         },
         selectedTrials: "選択した試験",
@@ -3492,6 +3789,7 @@ export const ja: TranslationDictionaryOverride = {
           rationale: "理由",
           matchLevel: "適合レベル",
           score: "スコア",
+          scoreValueTemplate: "{score}/100",
           matchedOn: "マッチ日時",
           source: "情報源",
           origin: "照合方法",
@@ -3506,7 +3804,7 @@ export const ja: TranslationDictionaryOverride = {
         },
         summary: {
           title: "サマリー",
-          description: "ケアチームや医師と共有したい重要ポイントです。",
+          description: "サポートチームや医師と共有したい重要ポイントです。",
         },
         buttons: {
           rerun: "再評価を実行",
@@ -3953,6 +4251,7 @@ export const ja: TranslationDictionaryOverride = {
       progress: {
         title: "ガイドライン分析",
         stageLabel: "段階の進捗",
+        stageCounterTemplate: "{current}/{total}",
         estimatedTime: "通常は30〜60秒ほどかかります。",
         takingLonger: "通常より時間がかかっています。お待ちください...",
         canLeave: "処理は続いています。このページを閉じても大丈夫です。",
@@ -4050,6 +4349,17 @@ export const ja: TranslationDictionaryOverride = {
         candid: "率直な意見",
       },
       report: {
+        fallback: {
+          executiveSummary:
+            "このセカンドオピニオンは詳細を完全に読み込めませんでした。最新の内容が必要な場合は、分析を再実行してください。",
+          diagnosticCertaintyExplanation:
+            "診断の確実性に関する詳細は、このレポートでは利用できませんでした。",
+          diagnosticQuality: "診断品質に関する注記は提供されていません。",
+          treatmentAssessment:
+            "治療評価の詳細がこのレポートにありませんでした。",
+          alignmentWithStandards: "標準への整合性は提供されていません。",
+          candidAssessment: "率直な評価は利用できません。",
+        },
         badges: {
           severity: {
             critical: "緊急",
@@ -4270,7 +4580,7 @@ export const ja: TranslationDictionaryOverride = {
             steps: {
               reviewTitle: "主治医と確認する:",
               reviewDescription:
-                "このセカンドオピニオンレポートをケアチームと共有してください。特定された各レッドフラグやギャップへの対処を求めてください。",
+                "このセカンドオピニオンレポートをサポートチームと共有してください。特定された各レッドフラグやギャップへの対処を求めてください。",
               prioritizeTitle: "深刻度・緊急度順に優先順位をつける:",
               prioritizeDescription:
                 "まず緊急・即時の課題に集中し、その後優先度の高い項目に取り組んでください。",
@@ -4317,12 +4627,12 @@ export const ja: TranslationDictionaryOverride = {
           reminders: {
             title: "重要なリマインダー",
             disclaimerTitle:
-              "これはケアチームに代わるものではなく、セカンドオピニオンです",
+              "これはサポートチームに代わるものではなく、セカンドオピニオンです",
             disclaimerDescription:
               "この分析は、利用可能な文書と標準的な臨床ガイドラインに基づいています。主治医は、治療の決定に影響を与える、あなたのケースに関する追加のコンテキスト（全身状態、併存疾患、個人的な好みなど）を持っています。本レポートは決定的な医学的アドバイスとしてではなく、議論のためのツールとして使用してください。",
             nextSteps: "次のステップ:",
             items: {
-              share: "このレポートを主治医やケアチームと共有する",
+              share: "このレポートを主治医やサポートチームと共有する",
               discuss: "この評価と現在の計画の間の相違点について話し合う",
               ask: "特定された具体的な懸念やギャップに対処するよう医師に求める",
               consider:
@@ -4398,6 +4708,7 @@ export const ja: TranslationDictionaryOverride = {
       progress: {
         title: "セカンドオピニオン分析",
         stageLabel: "ステージの進行状況",
+        stageCounterTemplate: "{current}/{total}",
         estimatedTime: "通常は1〜2分ほどかかります。",
         takingLonger: "いつもより時間がかかっています。お待ちください...",
         canLeave: "処理は続いています。このページを閉じても大丈夫です。",
@@ -4488,6 +4799,8 @@ export const ja: TranslationDictionaryOverride = {
       },
       errors: {
         queryTooShort: "調査したい内容を教えてください（8文字以上）。",
+        insufficientData:
+          "Deep Search を実行するには、少なくとも1つのドキュメントまたは自己報告が必要です。",
         unknownAction: "不明なアクション",
         roundSummaryFallback: "このラウンドの要約を生成できません。",
       },
@@ -4701,7 +5014,18 @@ export const ja: TranslationDictionaryOverride = {
           queuedDescriptionFallback:
             "エクスポートをキューに追加しました。完了まで下で確認してください。",
           failedTitle: "データのエクスポートに失敗しました",
+          queueNotConfigured: "エクスポートキューが設定されていません。",
+          sectionRequired:
+            "少なくとも1つのエクスポート項目を選択してください。",
+          startFailed:
+            "そのエクスポートを開始できませんでした。しばらくしてからもう一度お試しください。",
         },
+      },
+      apiErrors: {
+        campaignNotFound: "キャンペーンが見つかりません。",
+        campaignNotAcceptingResponses:
+          "このキャンペーンは現在回答を受け付けていません。",
+        consentChangeNotConfirmed: "同意の変更を確認できませんでした。",
       },
       tips: {
         title: "マーケットプレイスのヒント",
@@ -5081,7 +5405,7 @@ export const ja: TranslationDictionaryOverride = {
             messages: {
               name: "メッセージ",
               description:
-                "ケアチームから新しいメッセージが届いたときにお知らせします。",
+                "サポートチームから新しいメッセージが届いたときにお知らせします。",
             },
             biomarkers: {
               name: "バイオマーカー",
@@ -5199,7 +5523,7 @@ export const ja: TranslationDictionaryOverride = {
         },
         laneDescriptions: {
           todo: "新規または未割り当てのサポート作業。",
-          inProgress: "ケアチームがこれらのタスクに取り組んでいます。",
+          inProgress: "サポートチームがこれらのタスクに取り組んでいます。",
           done: "最近完了した作業とフォローアップ。",
         },
         summary: {

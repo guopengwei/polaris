@@ -167,7 +167,13 @@ export async function loader({
     language,
   });
   const [threads, snapshot] = await Promise.all([
-    listAssistantThreads(user.id),
+    listAssistantThreads(user.id, {
+      language,
+      copy: {
+        threadFallbackTitle: t.threadFallbackTitle,
+        sessionFromTemplate: t.sessionFromTemplate,
+      },
+    }),
     ensureLatestSnapshot(db, user.id),
   ]);
 

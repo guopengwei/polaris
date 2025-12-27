@@ -51,9 +51,11 @@ import { useI18n, useTranslations } from "~/lib/i18n/context";
 import { resolveEffectiveAiLanguageResolution } from "~/lib/i18n/effective-language.server";
 import { recordAiLanguageResolution } from "~/lib/i18n/language-observability.server";
 import { getMetaDictionary } from "~/lib/i18n/meta";
+import { resolveRequestLanguage } from "~/lib/i18n/server";
 import {
   type DeepSearchReportSummary,
   type DeepSearchReportView,
+  DeepSearchTriggerError,
   getDeepSearchReport,
   listDeepSearchReports,
   triggerDeepSearch,
@@ -151,6 +153,7 @@ export async function loader({ request }: LoaderFunctionArgs) {
   if (!isPatientRole(user.role)) {
     throw redirect("/dashboard/caregiver");
   }
+  const { language: uiLanguage } = await resolveRequestLanguage(request);
 
   const url = new URL(request.url);
   const startNewSearch =
@@ -202,7 +205,7 @@ export async function loader({ request }: LoaderFunctionArgs) {
     fallbackId,
   });
   const activeReport = fallbackId
-    ? await getDeepSearchReport(user.id, fallbackId)
+    ? await getDeepSearchReport(user.id, fallbackId, uiLanguage)
     : null;
 
   if (activeReport) {
@@ -318,7 +321,23 @@ export async function action({
           freeTrialRemaining: error.freeTrialRemaining,
         });
       }
-      throw error;
+      if (error instanceof DeepSearchTriggerError) {
+        return data<ActionResult>(
+          {
+            success: false,
+            error: error.code,
+          },
+          { status: error.statusCode },
+        );
+      }
+      console.error("Failed to queue deep search job", error);
+      return data<ActionResult>(
+        {
+          success: false,
+          error: "start_failed",
+        },
+        { status: 500 },
+      );
     }
   }
 
