@@ -58,7 +58,7 @@ export async function inviteCaregiver({
 }): Promise<{ relationshipId: string; isNewCaregiver: boolean }> {
   const trimmedEmail = caregiverEmail.trim().toLowerCase();
   if (!trimmedEmail) {
-    throw new Error("Support team member email is required.");
+    throw new Error("email-required");
   }
 
   // Check if caregiver user exists
@@ -75,7 +75,7 @@ export async function inviteCaregiver({
     await db.insert(user).values({
       id: caregiverId,
       email: trimmedEmail,
-      name: trimmedEmail.split("@")[0] ?? "Support Team Member",
+      name: trimmedEmail.split("@")[0] ?? trimmedEmail,
       emailVerified: false,
       role: "caregiver_support",
       banned: false,
@@ -90,7 +90,7 @@ export async function inviteCaregiver({
     });
 
     if (!caregiver) {
-      throw new Error("Failed to create caregiver user.");
+      throw new Error("caregiver-create-failed");
     }
   }
 
@@ -125,9 +125,7 @@ export async function inviteCaregiver({
       return { relationshipId: existing.id, isNewCaregiver };
     }
 
-    throw new Error(
-      "This caregiver already has an active or pending invitation.",
-    );
+    throw new Error("already-invited");
   }
 
   // Create new relationship
@@ -168,15 +166,15 @@ export async function resendInvitation({
   });
 
   if (!relationship) {
-    throw new Error("Invitation not found.");
+    throw new Error("invitation-not-found");
   }
 
   if (relationship.patientId !== patientId) {
-    throw new Error("You are not authorized to resend this invitation.");
+    throw new Error("forbidden");
   }
 
   if (relationship.status !== "pending") {
-    throw new Error("Only pending invitations can be resent.");
+    throw new Error("invitation-not-pending");
   }
 
   const now = new Date();
@@ -208,15 +206,15 @@ export async function acceptInvitation({
   });
 
   if (!relationship) {
-    throw new Error("Invitation not found.");
+    throw new Error("invitation-not-found");
   }
 
   if (relationship.caregiverId !== caregiverId) {
-    throw new Error("You are not authorized to accept this invitation.");
+    throw new Error("forbidden");
   }
 
   if (relationship.status !== "pending") {
-    throw new Error("This invitation is no longer pending.");
+    throw new Error("invitation-not-pending");
   }
 
   const now = new Date();
@@ -246,7 +244,7 @@ export async function revokeAccess({
   });
 
   if (!relationship) {
-    throw new Error("Relationship not found.");
+    throw new Error("relationship-not-found");
   }
 
   // Only the patient or the caregiver can revoke
@@ -254,11 +252,11 @@ export async function revokeAccess({
     relationship.patientId !== actorId &&
     relationship.caregiverId !== actorId
   ) {
-    throw new Error("You are not authorized to revoke this access.");
+    throw new Error("forbidden");
   }
 
   if (relationship.status === "revoked") {
-    throw new Error("This access has already been revoked.");
+    throw new Error("already-revoked");
   }
 
   const now = new Date();
@@ -454,11 +452,11 @@ export async function updateCaregiverAccessLevel({
   });
 
   if (!relationship) {
-    throw new Error("Relationship not found.");
+    throw new Error("relationship-not-found");
   }
 
   if (relationship.patientId !== actorId) {
-    throw new Error("Only the patient can update support team permissions.");
+    throw new Error("forbidden");
   }
 
   if (relationship.accessLevel === accessLevel) {

@@ -8,6 +8,9 @@ import {
   useState,
 } from "react";
 
+import { useI18n, useTranslations } from "~/lib/i18n/context";
+import { getIntlLocaleTag } from "~/lib/i18n/intl";
+
 export type FileMetadata = {
   name: string;
   size: number;
@@ -69,6 +72,10 @@ export const useFileUpload = (
     onFilesAdded,
   } = options;
 
+  const { language } = useI18n();
+  const fileUploadErrors = useTranslations().common.fileUpload.errors;
+  const localeTag = getIntlLocaleTag(language);
+
   const [state, setState] = useState<FileUploadState>({
     files: initialFiles.map((file) => ({
       file,
@@ -83,16 +90,6 @@ export const useFileUpload = (
 
   const validateFile = useCallback(
     (file: File | FileMetadata): string | null => {
-      if (file instanceof File) {
-        if (file.size > maxSize) {
-          return `File "${file.name}" exceeds the maximum size of ${formatBytes(maxSize)}.`;
-        }
-      } else {
-        if (file.size > maxSize) {
-          return `File "${file.name}" exceeds the maximum size of ${formatBytes(maxSize)}.`;
-        }
-      }
-
       if (accept !== "*") {
         const acceptedTypes = accept.split(",").map((type) => type.trim());
         const fileType = file instanceof File ? file.type || "" : file.type;
@@ -110,13 +107,16 @@ export const useFileUpload = (
         });
 
         if (!isAccepted) {
-          return `File "${file instanceof File ? file.name : file.name}" is not an accepted file type.`;
+          return fileUploadErrors.invalidTypeTemplate.replace(
+            "{file}",
+            file.name,
+          );
         }
       }
 
       return null;
     },
-    [accept, maxSize],
+    [accept, fileUploadErrors.invalidTypeTemplate],
   );
 
   const createPreview = useCallback(
@@ -186,7 +186,12 @@ export const useFileUpload = (
         maxFiles !== Number.POSITIVE_INFINITY &&
         state.files.length + newFilesArray.length > maxFiles
       ) {
-        errors.push(`You can only upload a maximum of ${maxFiles} files.`);
+        errors.push(
+          fileUploadErrors.maxFilesTemplate.replace(
+            "{maxFiles}",
+            String(maxFiles),
+          ),
+        );
         setState((prev) => ({ ...prev, errors }));
         return;
       }
@@ -210,10 +215,17 @@ export const useFileUpload = (
 
         // Check file size
         if (file.size > maxSize) {
+          const formattedMaxSize = formatBytes(maxSize, { locale: localeTag });
           errors.push(
             multiple
-              ? `Some files exceed the maximum size of ${formatBytes(maxSize)}.`
-              : `File exceeds the maximum size of ${formatBytes(maxSize)}.`,
+              ? fileUploadErrors.someFilesTooLargeTemplate.replace(
+                  "{maxSize}",
+                  formattedMaxSize,
+                )
+              : fileUploadErrors.fileTooLargeTemplateSingle.replace(
+                  "{maxSize}",
+                  formattedMaxSize,
+                ),
           );
           return;
         }
@@ -269,6 +281,10 @@ export const useFileUpload = (
       clearFiles,
       onFilesChange,
       onFilesAdded,
+      fileUploadErrors.fileTooLargeTemplateSingle,
+      fileUploadErrors.maxFilesTemplate,
+      fileUploadErrors.someFilesTooLargeTemplate,
+      localeTag,
     ],
   );
 
@@ -397,17 +413,48 @@ export const useFileUpload = (
   ];
 };
 
-// Helper function to format bytes to human-readable format
-export const formatBytes = (bytes: number, decimals = 2): string => {
-  if (bytes === 0) return "0 Bytes";
+export type FormatBytesOptions = {
+  locale?: string;
+  maximumFractionDigits?: number;
+};
 
-  const k = 1024;
-  const dm = decimals < 0 ? 0 : decimals;
-  const sizes = ["Bytes", "KB", "MB", "GB", "TB", "PB", "EB", "ZB", "YB"];
+const BYTE_UNITS = [
+  { unit: "byte", factor: 1 },
+  { unit: "kilobyte", factor: 1024 },
+  { unit: "megabyte", factor: 1024 ** 2 },
+  { unit: "gigabyte", factor: 1024 ** 3 },
+  { unit: "terabyte", factor: 1024 ** 4 },
+  { unit: "petabyte", factor: 1024 ** 5 },
+] as const satisfies Array<{
+  unit: Intl.NumberFormatOptions["unit"];
+  factor: number;
+}>;
 
-  const i = Math.floor(Math.log(bytes) / Math.log(k));
+export const formatBytes = (
+  bytes: number,
+  options: FormatBytesOptions = {},
+): string => {
+  if (!Number.isFinite(bytes)) {
+    return String(bytes);
+  }
 
-  return (
-    Number.parseFloat((bytes / k ** i).toFixed(dm)) + (sizes[i] ? sizes[i] : "")
-  );
+  const safeBytes = Math.max(0, bytes);
+  const unit =
+    [...BYTE_UNITS].reverse().find((entry) => safeBytes >= entry.factor) ??
+    BYTE_UNITS[0];
+  const value =
+    unit.unit === "byte" ? Math.round(safeBytes) : safeBytes / unit.factor;
+  const maximumFractionDigits =
+    typeof options.maximumFractionDigits === "number"
+      ? Math.max(0, options.maximumFractionDigits)
+      : unit.unit === "byte"
+        ? 0
+        : 2;
+
+  return new Intl.NumberFormat(options.locale, {
+    style: "unit",
+    unit: unit.unit,
+    unitDisplay: "narrow",
+    maximumFractionDigits,
+  }).format(value);
 };

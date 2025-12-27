@@ -98,6 +98,16 @@ export const en = {
       deleteAvatar: "Delete avatar",
       addAvatar: "Add avatar",
     },
+    fileUpload: {
+      errors: {
+        invalidTypeTemplate: 'File "{file}" is not an accepted file type.',
+        maxFilesTemplate: "You can only upload a maximum of {maxFiles} files.",
+        someFilesTooLargeTemplate:
+          "Some files exceed the maximum size of {maxSize}.",
+        fileTooLargeTemplateSingle:
+          "File exceeds the maximum size of {maxSize}.",
+      },
+    },
     aiTipBadge: {
       label: "Polaris tip",
     },
@@ -140,6 +150,8 @@ export const en = {
       unknown: "Unknown",
       unauthorized: "Unauthorized",
       forbidden: "Forbidden",
+      profileIncomplete: "Profile incomplete",
+      tooManyRequests: "Too many requests",
       internalServerError: "Internal server error",
       methodNotAllowed: "Method not allowed",
       invalidJsonPayload: "Invalid JSON payload",
@@ -150,6 +162,131 @@ export const en = {
       invalidIntent: "Invalid intent",
       invalidAction: "Invalid action.",
       invalidColorScheme: "Invalid color scheme",
+    },
+    auditLog: {
+      descriptions: {
+        viewedWorkspace: "Viewed patient workspace",
+        viewedSummary: "Viewed patient summary",
+        viewedDocumentsTab: "Viewed documents tab",
+        viewedMessagesTab: "Viewed messages tab",
+        viewedTasksTab: "Viewed tasks tab",
+        viewedAccessTab: "Viewed access tab",
+        viewedDocument: "Viewed document",
+        viewedDocumentWithTitle: "Viewed document: {title}",
+        uploadedDocument: "Uploaded document",
+        uploadedDocumentWithTitle: "Uploaded document: {title}",
+        approvedExtraction: "Approved AI extraction",
+        approvedExtractionWithTitle: "Approved AI extraction for: {title}",
+        sentMessage: "Sent message",
+        markedMessagesRead: "Marked messages read",
+        markedMessagesReadWithCount: "Marked {count} messages as read",
+        createdTask: "Created task",
+        createdTaskWithTitle: "Created task: {title}",
+        updatedTask: "Updated task",
+        updatedTaskWithTitle: "Updated task: {title}",
+        updatedTaskFieldWithTitle: "Updated {field} for task: {title}",
+        movedTask: "Moved task",
+        movedTaskWithDetails: 'Moved task "{title}" from {from} to {to}',
+        changedAccessWithLevels: "Changed access from {prev} to {newLevel}",
+        updatedPermissions: "Updated permissions",
+        requestedManageAccess: "Requested manage access",
+        approvedManageAccessRequest: "Approved manage access request",
+        deniedManageAccessRequest: "Denied manage access request",
+      },
+      csvHeaders: {
+        id: "ID",
+        timestamp: "Timestamp",
+        actorName: "Actor Name",
+        actorEmail: "Actor Email",
+        actorRole: "Actor Role",
+        patientName: "Patient Name",
+        patientEmail: "Patient Email",
+        action: "Action",
+        resourceType: "Resource Type",
+        resourceId: "Resource ID",
+        description: "Description",
+      },
+    },
+    patientContextSnapshot: {
+      headings: {
+        snapshot: "# Patient Context Snapshot",
+        documentSummaries: "## Document Summaries",
+        selfReports: "## Self Reports",
+        biomarkers: "## Biomarkers",
+        timeline: "## Timeline",
+        careTasks: "## Care Tasks",
+        patientQuestions: "## Patient Questions",
+      },
+      tables: {
+        selfReports: {
+          headers: {
+            date: "Date",
+            category: "Category",
+            symptom: "Symptom",
+            severity: "Severity",
+            notes: "Notes",
+          },
+        },
+        biomarkers: {
+          headers: {
+            biomarker: "Biomarker",
+            value: "Value",
+            flagged: "Flagged",
+            observed: "Observed",
+          },
+        },
+        timeline: {
+          headers: {
+            date: "Date",
+            type: "Type",
+            title: "Title",
+            description: "Description",
+          },
+        },
+        careTasks: {
+          headers: {
+            status: "Status",
+            category: "Category",
+            priority: "Priority",
+            title: "Title",
+            due: "Due",
+          },
+        },
+      },
+      defaults: {
+        notReported: "Not reported",
+        unknown: "unknown",
+        unknownDate: "an unknown date",
+        symptomCategory: "symptom",
+        unknownBiomarker: "Unknown biomarker",
+        yes: "yes",
+        no: "no",
+        eventType: "event",
+        untitledEvent: "Untitled event",
+        done: "done",
+        open: "open",
+        other: "other",
+        normalPriority: "normal",
+        untitledTask: "Untitled task",
+        dash: "—",
+        recent: "recent",
+        sourceChat: "assistant-chat",
+        sourceDeepSearch: "deep-search",
+      },
+      documentSummaryUnavailableTemplate:
+        "Summary not available yet for document {id}",
+      updatedTemplate: " _(updated {date})_",
+    },
+    tables: {
+      defaults: {
+        notReported: "Not reported",
+        untitledSource: "Untitled source",
+      },
+      biomarkers: {
+        headers: {
+          observed: "Observed",
+        },
+      },
     },
     shortcuts: {
       heading: "Keyboard Shortcuts",
@@ -313,7 +450,7 @@ export const en = {
     hero: {
       badge: "Get everything you need to know",
       title: "AI-driven individualized clinical analysis",
-      highlight: "Your autonomous decisions, supported by us.",
+      highlight: "Your decisions, empowered by our support.",
       description:
         "Polaris is always here for you and your family. Our rigorously trained AI delivers clear, personalized insights so you can make informed, confident decisions at every step of treatment.",
       primaryCta: "Start Your Journey",
@@ -925,6 +1062,23 @@ export const en = {
         deleted: "Patient removed.",
         deleteFailed: "Unable to delete patient.",
       },
+      apiErrors: {
+        "email-already-exists": "A user with that email already exists.",
+        "email-already-in-use": "Another user already uses that email.",
+        "patient-load-failed":
+          "Unable to load patient details. Please try again.",
+        "patient-not-found": "Patient not found.",
+        "support-email-required": "Support team email is required.",
+        "support-email-not-caregiver":
+          "That email belongs to a non-support team account.",
+        "support-member-create-failed":
+          "Unable to create the support team member.",
+        "support-connection-already-exists":
+          "This support team member already has a connection.",
+        "support-connection-load-failed":
+          "Unable to load the support connection.",
+        "support-connection-not-found": "Support connection not found.",
+      },
       detail: {
         joinedTemplate: "Joined {relative}",
         lastUpdatedTemplate: "Last updated {relative}",
@@ -1212,6 +1366,13 @@ export const en = {
         created: "Created",
         completed: "Completed",
         notAvailable: "—",
+        errors: {
+          export_section_required:
+            "At least one export section must be selected.",
+          consent_required:
+            "Patient consent is required before exporting campaign data.",
+          unexpected_error: "Unexpected error.",
+        },
       },
       paymentBatches: {
         title: "Payment batches",
@@ -1235,8 +1396,13 @@ export const en = {
         forbidden: "Forbidden",
         missingIntent: "Missing intent.",
         campaignReferenceMissing: "Campaign reference missing.",
+        invalidCampaignStatus: "Invalid campaign status.",
+        campaignNotFound: "Campaign not found.",
         statusRequired: "Status is required.",
         patientReferenceMissing: "Patient reference missing.",
+        patientConsentRequired:
+          "Patient does not have an active consent for this campaign.",
+        noPendingRewards: "No pending rewards available for this campaign.",
         unsupportedIntent: "Unsupported admin marketplace intent.",
         internalServerError: "Internal server error.",
       },
@@ -1421,7 +1587,7 @@ export const en = {
       },
       attentionReasonDescriptions: {
         unread_message:
-          "A patient or caregiver sent a new message that has not been acknowledged.",
+          "A patient or support team member sent a new message that has not been acknowledged.",
         overdue_todo:
           "A support task assigned to this patient is past its due date.",
         due_soon_todo: "A task is approaching its due date within 48 hours.",
@@ -1512,6 +1678,7 @@ export const en = {
         "content-required": "Message cannot be empty",
         "send-failed": "Failed to send message",
         "invalid-action": "Invalid action",
+        "manage-required": "Insufficient permissions. Manage access required.",
       },
       selectThreadPrompt: "Select a conversation to view messages",
       quickRepliesLabel: "Quick replies:",
@@ -1585,6 +1752,49 @@ export const en = {
         viewLabel: "View",
       },
       empty: "No timeline events found for this patient.",
+      mockEvents: {
+        initialConsultation: {
+          title: "Initial Consultation",
+          description: "First meeting to discuss symptoms and medical history",
+        },
+        bloodWorkResults: {
+          title: "Blood Work Results",
+          description: "Complete blood count and metabolic panel completed",
+        },
+        mriScan: {
+          title: "MRI Scan",
+          description: "MRI performed to assess joint damage",
+        },
+        treatmentPlanStarted: {
+          title: "Treatment Plan Started",
+          description: "Physical therapy and medication regimen initiated",
+        },
+        progressReview: {
+          title: "Progress Review",
+          description: "Monthly check-up to monitor treatment progress",
+        },
+        biomarkerUpdate: {
+          title: "Biomarker Update",
+          description: "Inflammation markers showing improvement",
+        },
+        medicalDocumentUpload: {
+          title: "Medical Document Upload",
+          description: "Specialist referral report uploaded",
+        },
+        medicationInteractionAlert: {
+          title: "Alert: Medication Interaction",
+          description:
+            "Potential interaction detected between current medications",
+        },
+        followUpAppointment: {
+          title: "Follow-up Appointment",
+          description: "Quarterly review with primary care physician",
+        },
+        newPrescription: {
+          title: "New Prescription",
+          description: "Updated medication prescription",
+        },
+      },
     },
     biomarkers: {
       cardTitle: "Patient Biomarkers",
@@ -1924,6 +2134,10 @@ export const en = {
             "patient-id-required": "Patient ID is required.",
             "only-caregiver":
               "Only support team members can request manage access.",
+            "relationship-not-found": "Support relationship not found.",
+            "caregiver-not-active":
+              "Only active support team members can request manage access.",
+            "already-has-manage-access": "You already have manage access.",
             "request-failed": "Unable to submit request.",
             "unsupported-action": "Unsupported action.",
           },
@@ -2703,6 +2917,11 @@ export const en = {
           tooLargeTemplate: "{file} exceeds the {size}MB limit.",
           successTemplate: "{file} uploaded successfully.",
           unexpectedResponse: "Unexpected server response.",
+          unsupportedFileSignature: "Unsupported file signature.",
+          signatureNotRecognised:
+            "File signature not recognised. Upload a PDF, JPEG, or PNG file.",
+          mimeMismatchWarningTemplate:
+            "Detected {detectedMime} content although the file was declared as {declaredMime}.",
           uploadFailed: "Upload failed. Please try again.",
           paymentRequiredToast: "Add credits to upload and process documents.",
           onlyPatientsCanUploadDocuments: "Only patients can upload documents.",
@@ -2759,8 +2978,11 @@ export const en = {
           retryQueued: "Retry queued.",
           invalidPriority: "Invalid priority.",
           priorityUpdatedTemplate: "Priority updated to {priority}.",
+          priorityAlreadySetTemplate:
+            "Document is already set to {priority} priority.",
           noteRequired: "Note is required.",
           annotationAdded: "Note added.",
+          invalidAnnotationPayload: "Invalid annotation payload.",
           unsupportedAction: "Unsupported action.",
           requestFailed: "Request failed. Please try again.",
           onlyPatientsCanManageDocuments: "Only patients can manage documents.",
@@ -2774,12 +2996,21 @@ export const en = {
           documentReprocessingRequested: "Document reprocessing requested.",
           documentNotFound: "Document not found.",
           documentDataUnavailable: "Document data unavailable.",
+          documentQueueNotConfigured:
+            "Document queue is not configured. Please contact support.",
+          documentTypeCannotBeReprocessedAutomatically:
+            "This document type cannot be reprocessed automatically.",
+          noMetadataChangesDetected: "No metadata changes detected.",
+          documentNotProcessedYet:
+            "Document has not been processed yet. Please retry later.",
+          structuredDataUpdateFailed:
+            "We saved your markdown, but couldn't update structured data. Please try again.",
           unsupportedExportFormat: "Unsupported export format.",
         },
         status: {
           saving: "Saving…",
           notReviewed: "Not reviewed",
-          reviewedByCareTeam: " · Reviewed by care team",
+          reviewedByCareTeam: " · Reviewed by support team",
           reviewedTemplate: "Reviewed {relative}{reviewer}",
         },
         processing: {
@@ -2801,7 +3032,7 @@ export const en = {
         reviewOptionalLabel: "Optional step",
         notReviewedYet: "Not reviewed yet.",
         reviewStatusNotReviewed: "Not reviewed",
-        reviewedByCareTeam: "Reviewed by care team",
+        reviewedByCareTeam: "Reviewed by support team",
         reprocessWithGemini: "Reprocess with AI",
         reprocessing: "Reprocessing…",
         extractionDetails: "Extraction details",
@@ -2958,6 +3189,8 @@ export const en = {
     },
     assistant: {
       metaTitle: "Assistant Workspace",
+      threadFallbackTitle: "Untitled conversation",
+      sessionFromTemplate: "Session from {started}",
       actions: {
         missingSessionId: "Missing session id",
         unsupportedAction: "Unsupported action",
@@ -3072,6 +3305,8 @@ export const en = {
         failedToGetMessages: "Failed to get messages.",
         failedToGetThreads: "Failed to get threads.",
         threadIdAndContentRequired: "Thread ID and content are required.",
+        contentRequired: "Message cannot be empty.",
+        contentTooLong: "Message is too long (max 10,000 characters).",
         threadIdRequired: "Thread ID is required.",
         messageIdRequired: "Message ID is required.",
         invalidAction: "Invalid action.",
@@ -3361,6 +3596,49 @@ export const en = {
           status: "Status",
         },
       },
+      mockEvents: {
+        initialConsultation: {
+          title: "Initial Consultation",
+          description: "First meeting to discuss symptoms and medical history",
+        },
+        bloodWorkResults: {
+          title: "Blood Work Results",
+          description: "Complete blood count and metabolic panel completed",
+        },
+        mriScan: {
+          title: "MRI Scan",
+          description: "MRI performed to assess joint damage",
+        },
+        treatmentPlanStarted: {
+          title: "Treatment Plan Started",
+          description: "Physical therapy and medication regimen initiated",
+        },
+        progressReview: {
+          title: "Progress Review",
+          description: "Monthly check-up to monitor treatment progress",
+        },
+        biomarkerUpdate: {
+          title: "Biomarker Update",
+          description: "Inflammation markers showing improvement",
+        },
+        medicalDocumentUpload: {
+          title: "Medical Document Upload",
+          description: "Specialist referral report uploaded",
+        },
+        medicationInteractionAlert: {
+          title: "Alert: Medication Interaction",
+          description:
+            "Potential interaction detected between current medications",
+        },
+        followUpAppointment: {
+          title: "Follow-up Appointment",
+          description: "Quarterly review with primary care physician",
+        },
+        newPrescription: {
+          title: "New Prescription",
+          description: "Updated medication prescription",
+        },
+      },
     },
     selfReports: {
       page: {
@@ -3527,6 +3805,8 @@ export const en = {
           "Your selected clinical trials are no longer available. Refresh and try again.",
         shareSummaryBuildError:
           "We couldn't build your summary. Please try again.",
+        insufficientData:
+          "We need at least one document or self-report to run trial matching.",
         cloudflareError: "Cloudflare environment unavailable.",
         startMatchingError:
           "Unable to start clinical trial matching. Please try again.",
@@ -3535,6 +3815,18 @@ export const en = {
         trialNotFound: "Clinical trial not found",
         assessError: "Unable to assess clinical trial. Please try again.",
         unsupportedAction: "Unsupported action.",
+      },
+      shareSummary: {
+        titleTemplate: "Clinical trial shortlist for {name}",
+        trialLineTemplate: "• {title} (NCT {nctId}) — {details}",
+        scoreTemplate: "Score {score}/100",
+        statusTemplate: "Status: {status}.",
+        locationTemplate: "Location: {location}.",
+        sponsorTemplate: "Sponsor: {sponsor}.",
+        matchedTemplate: "Matched: {criteria}.",
+        missingTemplate: "Missing: {items}.",
+        footer:
+          "Prepared via Polaris trial wizard. Reach out if you need expanded eligibility details or next steps.",
       },
       toasts: {
         assessmentStarted:
@@ -3722,6 +4014,7 @@ export const en = {
           rationale: "Rationale",
           matchLevel: "Match Level",
           score: "Score",
+          scoreValueTemplate: "{score}/100",
           matchedOn: "Matched on",
           source: "Source",
           origin: "Matched via",
@@ -3736,7 +4029,8 @@ export const en = {
         },
         summary: {
           title: "Summary",
-          description: "Key facts to share with caregivers or clinicians.",
+          description:
+            "Key facts to share with your support team or clinicians.",
         },
         buttons: {
           rerun: "Re-run assessment",
@@ -3813,6 +4107,8 @@ export const en = {
       },
       errors: {
         queryTooShort: "Tell us what to research (at least 8 characters).",
+        insufficientData:
+          "We need at least one document or self-report to run a deep search.",
         unknownAction: "Unknown action",
         roundSummaryFallback: "Unable to generate summary for this round.",
       },
@@ -3973,7 +4269,7 @@ export const en = {
         unknown_error: "Unknown error occurred.",
       },
       toasts: {
-        started: "Molecular Tumor Board started.",
+        started: "Molecular Pathology Interpretation started.",
         refreshed: "Status refreshed.",
         alreadyLatest: "Latest report already matches the current inputs.",
         failed: "Something went wrong. Please try again.",
@@ -4408,6 +4704,7 @@ export const en = {
       progress: {
         title: "Guideline Analysis",
         stageLabel: "Stage progress",
+        stageCounterTemplate: "{current}/{total}",
         progressAriaLabel: "Analysis progress",
         estimatedTime: "This typically takes 30-60 seconds.",
         takingLonger: "This is taking longer than usual. Please wait...",
@@ -4507,6 +4804,17 @@ export const en = {
         candid: "Candid",
       },
       report: {
+        fallback: {
+          executiveSummary:
+            "This second opinion could not load complete details. Please re-run the analysis if you need refreshed insights.",
+          diagnosticCertaintyExplanation:
+            "Diagnostic certainty details were unavailable in this report.",
+          diagnosticQuality: "No diagnostic quality notes were provided.",
+          treatmentAssessment:
+            "Treatment assessment details were missing from this report.",
+          alignmentWithStandards: "Alignment with standards was not provided.",
+          candidAssessment: "Candid assessment not available.",
+        },
         badges: {
           severity: {
             critical: "Critical",
@@ -4860,6 +5168,7 @@ export const en = {
       progress: {
         title: "Second Opinion Analysis",
         stageLabel: "Stage progress",
+        stageCounterTemplate: "{current}/{total}",
         progressAriaLabel: "Second opinion analysis progress",
         estimatedTime: "This typically takes 1-2 minutes.",
         takingLonger: "This is taking longer than usual. Please wait...",
@@ -5081,7 +5390,17 @@ export const en = {
           queuedDescriptionFallback:
             "Export job queued. Monitor below for completion.",
           failedTitle: "Failed to export data",
+          queueNotConfigured: "Export queue is not configured.",
+          sectionRequired: "Select at least one export section.",
+          startFailed:
+            "We couldn't start that export. Please try again shortly.",
         },
+      },
+      apiErrors: {
+        campaignNotFound: "Campaign not found.",
+        campaignNotAcceptingResponses:
+          "This campaign is not currently accepting responses.",
+        consentChangeNotConfirmed: "Unable to confirm consent change.",
       },
       tips: {
         title: "Marketplace tips",

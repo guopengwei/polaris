@@ -1,6 +1,8 @@
 import type { UserRole } from "~/lib/constants/roles";
 import { db } from "~/lib/database/db.server";
 import { supportAuditEntries } from "~/lib/database/schema";
+import { formatTranslation } from "~/lib/i18n/format";
+import { en } from "~/lib/i18n/locales/en";
 
 /**
  * Audit event actions that can be logged
@@ -99,6 +101,9 @@ export type AuditMetadata = {
   // Additional context
   [key: string]: unknown;
 };
+
+export type AuditLogDescriptionCopy = typeof en.common.auditLog.descriptions;
+export type AuditLogCsvHeadersCopy = typeof en.common.auditLog.csvHeaders;
 
 /**
  * Parameters for creating an audit entry
@@ -473,92 +478,122 @@ export function getAuditDescription(
   action: string,
   _resourceType: string,
   metadata: AuditMetadata | null,
+  copy: AuditLogDescriptionCopy = en.common.auditLog.descriptions,
 ): string {
+  const t = copy;
+
   // Workspace views
   if (action === AUDIT_ACTIONS.VIEWED_WORKSPACE) {
-    return "Viewed patient workspace";
+    return t.viewedWorkspace;
   }
   if (action === AUDIT_ACTIONS.VIEWED_SUMMARY) {
-    return "Viewed patient summary";
+    return t.viewedSummary;
   }
   if (action === AUDIT_ACTIONS.VIEWED_DOCUMENTS) {
-    return "Viewed documents tab";
+    return t.viewedDocumentsTab;
   }
   if (action === AUDIT_ACTIONS.VIEWED_MESSAGES) {
-    return "Viewed messages tab";
+    return t.viewedMessagesTab;
   }
   if (action === AUDIT_ACTIONS.VIEWED_TASKS) {
-    return "Viewed tasks tab";
+    return t.viewedTasksTab;
   }
   if (action === AUDIT_ACTIONS.VIEWED_ACCESS) {
-    return "Viewed access tab";
+    return t.viewedAccessTab;
   }
 
   // Document actions
   if (action === AUDIT_ACTIONS.VIEWED_DOCUMENT) {
     const title = metadata?.documentTitle;
-    return title ? `Viewed document: ${title}` : "Viewed document";
+    return typeof title === "string" && title.trim().length > 0
+      ? formatTranslation(t.viewedDocumentWithTitle, { title })
+      : t.viewedDocument;
   }
   if (action === AUDIT_ACTIONS.UPLOADED_DOCUMENT) {
     const title = metadata?.documentTitle;
-    return title ? `Uploaded document: ${title}` : "Uploaded document";
+    return typeof title === "string" && title.trim().length > 0
+      ? formatTranslation(t.uploadedDocumentWithTitle, { title })
+      : t.uploadedDocument;
   }
   if (action === AUDIT_ACTIONS.APPROVED_EXTRACTION) {
     const title = metadata?.documentTitle;
-    return title
-      ? `Approved AI extraction for: ${title}`
-      : "Approved AI extraction";
+    return typeof title === "string" && title.trim().length > 0
+      ? formatTranslation(t.approvedExtractionWithTitle, { title })
+      : t.approvedExtraction;
   }
 
   // Message actions
   if (action === AUDIT_ACTIONS.SENT_MESSAGE) {
-    return "Sent message";
+    return t.sentMessage;
   }
   if (action === AUDIT_ACTIONS.MARKED_MESSAGES_READ) {
     const count = metadata?.messageCount;
-    return count ? `Marked ${count} messages as read` : "Marked messages read";
+    return typeof count === "number" && Number.isFinite(count) && count > 0
+      ? formatTranslation(t.markedMessagesReadWithCount, { count })
+      : t.markedMessagesRead;
   }
 
   // Task actions
   if (action === AUDIT_ACTIONS.CREATED_TASK) {
     const title = metadata?.taskTitle;
-    return title ? `Created task: ${title}` : "Created task";
+    return typeof title === "string" && title.trim().length > 0
+      ? formatTranslation(t.createdTaskWithTitle, { title })
+      : t.createdTask;
   }
   if (action === AUDIT_ACTIONS.UPDATED_TASK) {
     const title = metadata?.taskTitle;
     const field = metadata?.fieldChanged;
-    if (title && field) {
-      return `Updated ${field} for task: ${title}`;
+    if (
+      typeof title === "string" &&
+      title.trim().length > 0 &&
+      typeof field === "string" &&
+      field.trim().length > 0
+    ) {
+      return formatTranslation(t.updatedTaskFieldWithTitle, { field, title });
     }
-    return title ? `Updated task: ${title}` : "Updated task";
+    return typeof title === "string" && title.trim().length > 0
+      ? formatTranslation(t.updatedTaskWithTitle, { title })
+      : t.updatedTask;
   }
   if (action === AUDIT_ACTIONS.MOVED_TASK) {
     const title = metadata?.taskTitle;
     const from = metadata?.fromColumn;
     const to = metadata?.toColumn;
-    if (title && from && to) {
-      return `Moved task "${title}" from ${from} to ${to}`;
+    if (
+      typeof title === "string" &&
+      title.trim().length > 0 &&
+      typeof from === "string" &&
+      from.trim().length > 0 &&
+      typeof to === "string" &&
+      to.trim().length > 0
+    ) {
+      return formatTranslation(t.movedTaskWithDetails, { title, from, to });
     }
-    return "Moved task";
+    return t.movedTask;
   }
 
   // Permission actions
   if (action === AUDIT_ACTIONS.UPDATED_PERMISSIONS) {
     const prev = metadata?.previousLevel;
     const newLevel = metadata?.newLevel;
-    if (prev && newLevel) {
-      return `Changed access from ${prev} to ${newLevel}`;
+    if (
+      typeof prev === "string" &&
+      prev.trim().length > 0 &&
+      typeof newLevel === "string" &&
+      newLevel.trim().length > 0
+    ) {
+      return formatTranslation(t.changedAccessWithLevels, { prev, newLevel });
     }
-    return "Updated permissions";
+    return t.updatedPermissions;
   }
   if (action === AUDIT_ACTIONS.REQUEST_MANAGE_ACCESS) {
-    return "Requested manage access";
+    return t.requestedManageAccess;
   }
   if (action === AUDIT_ACTIONS.APPROVE_MANAGE_ACCESS) {
-    return "Approved manage access request";
+    return t.approvedManageAccessRequest;
   }
   if (action === AUDIT_ACTIONS.DENY_MANAGE_ACCESS) {
-    return "Denied manage access request";
+    return t.deniedManageAccessRequest;
   }
 
   // Default fallback

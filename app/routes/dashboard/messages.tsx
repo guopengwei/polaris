@@ -175,11 +175,11 @@ export async function action({
       });
       return data({ status: "success" });
     } catch (error) {
-      const message =
-        error instanceof Error
-          ? error.message
-          : uiCopy.dashboard.messages.toasts.sendFailed;
-      return data({ status: "error", error: message }, { status: 400 });
+      console.error("Failed to send message:", error);
+      return data(
+        { status: "error", error: uiCopy.dashboard.messages.toasts.sendFailed },
+        { status: 400 },
+      );
     }
   }
 

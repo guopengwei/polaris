@@ -78,7 +78,12 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
   }
 
   await requireSupportWorkspaceUser(request, patientId);
-  const snapshot = await getMarketplaceSnapshot(patientId);
+  const { language } = await resolveRequestLanguage(request);
+  const uiCopy = getMergedDictionary(language);
+  const snapshot = await getMarketplaceSnapshot(patientId, {
+    campaignTitleFallback:
+      uiCopy.dashboard.marketplace.cohortMatches.unknownCampaign,
+  });
   return data<LoaderData>(snapshot);
 }
 
@@ -145,14 +150,22 @@ export async function action({ request, params, context }: ActionFunctionArgs) {
 
   try {
     const queueEnv = (context.cloudflare?.env ?? {}) as CampaignExportQueueEnv;
-    const result = await scheduleCampaignExport(queueEnv, {
-      patientId,
-      campaignId,
-      requestedBy: user.id,
-      includeDocuments,
-      includeBiomarkers,
-      includeTimeline,
-    });
+    const result = await scheduleCampaignExport(
+      queueEnv,
+      {
+        patientId,
+        campaignId,
+        requestedBy: user.id,
+        includeDocuments,
+        includeBiomarkers,
+        includeTimeline,
+      },
+      {
+        queueNotConfigured: uiCopy.errors.boundary.unexpectedDetail,
+        sectionRequired: uiCopy.common.messages.invalidRequest,
+        startFailed: uiCopy.common.messages.pleaseTryAgain,
+      },
+    );
 
     await createAuditEntry({
       actorId: user.id,

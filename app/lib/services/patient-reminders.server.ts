@@ -3,6 +3,7 @@ import { z } from "zod";
 
 import { db } from "~/lib/database/db.server";
 import { reminderDeliveries, reminderSchedules } from "~/lib/database/schema";
+import { en } from "~/lib/i18n/locales/en";
 
 import {
   calculateNextRun,
@@ -24,23 +25,39 @@ const DEFAULT_TIMEZONE = "UTC";
 const cadenceEnum = z.enum(REMINDER_CADENCES);
 const channelEnum = z.enum(REMINDER_CHANNELS);
 
-export const reminderSettingsSchema = z
-  .object({
-    enabled: z.coerce.boolean(),
-    cadence: cadenceEnum,
-    sendMinutes: z.coerce.number().int().min(0).max(1439),
-    timezone: z.string().min(2).max(64).default(DEFAULT_TIMEZONE),
-    channels: z.array(channelEnum),
-  })
-  .superRefine((value, ctx) => {
-    if (value.enabled && value.channels.length === 0) {
-      ctx.addIssue({
-        code: z.ZodIssueCode.custom,
-        path: ["channels"],
-        message: "Select at least one delivery channel.",
-      });
-    }
-  });
+type ReminderSettingsSchemaOptions = {
+  channelsRequiredMessage?: string;
+};
+
+const DEFAULT_CHANNELS_REQUIRED_MESSAGE =
+  en.dashboard.settings.pages.notifications.toasts.channelsRequired;
+
+export const createReminderSettingsSchema = (
+  options: ReminderSettingsSchemaOptions = {},
+) => {
+  const channelsRequiredMessage =
+    options.channelsRequiredMessage ?? DEFAULT_CHANNELS_REQUIRED_MESSAGE;
+
+  return z
+    .object({
+      enabled: z.coerce.boolean(),
+      cadence: cadenceEnum,
+      sendMinutes: z.coerce.number().int().min(0).max(1439),
+      timezone: z.string().min(2).max(64).default(DEFAULT_TIMEZONE),
+      channels: z.array(channelEnum),
+    })
+    .superRefine((value, ctx) => {
+      if (value.enabled && value.channels.length === 0) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ["channels"],
+          message: channelsRequiredMessage,
+        });
+      }
+    });
+};
+
+export const reminderSettingsSchema = createReminderSettingsSchema();
 
 export type ReminderSettingsInput = z.infer<typeof reminderSettingsSchema>;
 

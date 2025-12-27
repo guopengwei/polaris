@@ -24,7 +24,9 @@ import { ScrollArea } from "~/components/ui/scroll-area";
 import { Separator } from "~/components/ui/separator";
 import { useI18n, useTranslations } from "~/lib/i18n/context";
 import { getDateFnsLocale } from "~/lib/i18n/date-fns";
+import { getMergedDictionary } from "~/lib/i18n/dictionaries";
 import { formatTranslation } from "~/lib/i18n/format";
+import { resolveRequestLanguage } from "~/lib/i18n/server";
 import {
   type AssistantThreadSummary,
   getAssistantThreadMessages,
@@ -68,7 +70,15 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
     tab: "assistant",
   });
 
-  const threads = await listAssistantThreads(patientId);
+  const { language } = await resolveRequestLanguage(request);
+  const assistantCopy = getMergedDictionary(language).dashboard.assistant;
+  const threads = await listAssistantThreads(patientId, {
+    language,
+    copy: {
+      threadFallbackTitle: assistantCopy.threadFallbackTitle,
+      sessionFromTemplate: assistantCopy.sessionFromTemplate,
+    },
+  });
 
   // Get selected thread from URL search params
   const url = new URL(request.url);

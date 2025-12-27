@@ -12,6 +12,8 @@ import {
 } from "~/lib/database/schema";
 import { resolveGeminiIngestStrategy } from "~/lib/documents/ingest-strategy";
 import { DEFAULT_LANGUAGE, isLanguageCode } from "~/lib/i18n/config";
+import { getMergedDictionary } from "~/lib/i18n/dictionaries";
+import { formatTranslation } from "~/lib/i18n/format";
 import type { LanguageCode } from "~/lib/i18n/types";
 
 type DocumentPriority = (typeof documents.$inferSelect)["priority"];
@@ -36,7 +38,11 @@ export class DocumentActionError extends Error {
   }
 }
 
-async function getDocumentOrThrow(patientId: string, documentId: string) {
+async function getDocumentOrThrow(
+  patientId: string,
+  documentId: string,
+  notFoundMessage: string,
+) {
   const record = await db.query.documents.findFirst({
     where: and(
       eq(documents.id, documentId),
@@ -45,7 +51,7 @@ async function getDocumentOrThrow(patientId: string, documentId: string) {
   });
 
   if (!record) {
-    throw new DocumentActionError("Document not found.", 404);
+    throw new DocumentActionError(notFoundMessage, 404);
   }
 
   return record;
@@ -56,13 +62,26 @@ export async function updateDocumentPriority(
   documentId: string,
   priority: DocumentPriority,
   actorId: string,
+  uiLanguage: LanguageCode = DEFAULT_LANGUAGE,
 ) {
+  const uiCopy = getMergedDictionary(uiLanguage);
+  const messages = uiCopy.dashboard.documents.detail.actionMessages;
+  const priorityLabel =
+    uiCopy.common.priorities[
+      priority as keyof typeof uiCopy.common.priorities
+    ] ?? priority;
   const now = new Date();
-  const document = await getDocumentOrThrow(patientId, documentId);
+  const document = await getDocumentOrThrow(
+    patientId,
+    documentId,
+    messages.documentNotFound,
+  );
 
   if (document.priority === priority) {
     throw new DocumentActionError(
-      `Document is already set to ${priority} priority.`,
+      formatTranslation(messages.priorityAlreadySetTemplate, {
+        priority: priorityLabel,
+      }),
       400,
     );
   }
@@ -99,7 +118,9 @@ export async function updateDocumentPriority(
       documentId,
       action: "priority_update",
       actorId,
-      notes: `Priority changed to ${priority}`,
+      notes: formatTranslation(messages.priorityUpdatedTemplate, {
+        priority: priorityLabel,
+      }),
       createdAt: now,
     });
   });
@@ -111,6 +132,7 @@ type RetryOptions = {
   readonly actorId: string;
   readonly env: DocumentQueueEnv;
   readonly languageOverride?: LanguageCode;
+  readonly uiLanguage?: LanguageCode;
 };
 
 export async function enqueueDocumentRetry({
@@ -119,7 +141,10 @@ export async function enqueueDocumentRetry({
   actorId,
   env,
   languageOverride,
+  uiLanguage,
 }: RetryOptions) {
+  const uiCopy = getMergedDictionary(uiLanguage ?? DEFAULT_LANGUAGE);
+  const messages = uiCopy.dashboard.documents.detail.actionMessages;
   const traceId = crypto.randomUUID();
   const log = createDocumentRetryLogger(traceId, {
     patientId,
@@ -129,13 +154,14 @@ export async function enqueueDocumentRetry({
   const queue = env.DOCUMENT_QUEUE;
   if (!queue) {
     log.error("queue_missing", { binding: "DOCUMENT_QUEUE" });
-    throw new DocumentActionError(
-      "Document queue is not configured. Please contact support.",
-      503,
-    );
+    throw new DocumentActionError(messages.documentQueueNotConfigured, 503);
   }
 
-  const document = await getDocumentOrThrow(patientId, documentId);
+  const document = await getDocumentOrThrow(
+    patientId,
+    documentId,
+    messages.documentNotFound,
+  );
   const retryLanguage =
     languageOverride ??
     (isLanguageCode(document.language) ? document.language : DEFAULT_LANGUAGE);
@@ -152,7 +178,7 @@ export async function enqueueDocumentRetry({
   );
   if (!ingestStrategy) {
     throw new DocumentActionError(
-      "This document type cannot be reprocessed automatically.",
+      messages.documentTypeCannotBeReprocessedAutomatically,
       400,
     );
   }
@@ -248,10 +274,7 @@ export async function enqueueDocumentRetry({
       messageTraceId: message.traceId,
       error: failure.message,
     });
-    throw new DocumentActionError(
-      "Failed to enqueue document. Please try again shortly.",
-      502,
-    );
+    throw new DocumentActionError(messages.requestFailed, 502);
   }
 }
 

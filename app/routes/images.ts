@@ -38,7 +38,12 @@ export const loader = async ({
     return new Response(null, { status: 404 });
   }
 
-  await assertPatientAccess(user.id, user.role, record.patientId);
+  try {
+    await assertPatientAccess(user.id, user.role, record.patientId);
+  } catch {
+    // Do not leak whether a key exists when access is denied.
+    return new Response(null, { status: 404 });
+  }
 
   const object = await context.cloudflare.env.R2.get(record.storageKey);
   if (!object) {

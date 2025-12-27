@@ -370,7 +370,7 @@ function summarizeAttention(events: QueueEvent[]) {
   });
   const primary = sorted[0];
   if (!primary) {
-    throw new Error("summarizeAttention requires at least one event.");
+    throw new Error("attention_events_required");
   }
   const summaries = sorted
     .map((event) => buildSummaryEntry(event))
@@ -452,7 +452,7 @@ function resolveFilter(
   const match = QUICK_FILTERS.find((entry) => entry.value === value);
   const fallback = QUICK_FILTERS[0];
   if (!fallback) {
-    throw new Error("No quick filters configured");
+    throw new Error("quick_filters_unconfigured");
   }
   return match ?? fallback;
 }

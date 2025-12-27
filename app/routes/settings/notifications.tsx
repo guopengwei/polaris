@@ -34,9 +34,9 @@ import {
   REMINDER_CHANNELS,
 } from "~/lib/services/patient-reminders";
 import {
+  createReminderSettingsSchema,
   getReminderState,
   type ReminderState,
-  reminderSettingsSchema,
   updateReminderSettings,
 } from "~/lib/services/patient-reminders.server";
 import { requireUser } from "~/middlewares/auth-guard";
@@ -101,7 +101,9 @@ export async function action({ request, context: _context }: Route.ActionArgs) {
   const sendMinutes = parseTimeToMinutes(String(formData.get("sendTime")));
   const channels = formData.getAll("channels").map((value) => String(value));
 
-  const result = reminderSettingsSchema.safeParse({
+  const result = createReminderSettingsSchema({
+    channelsRequiredMessage: notificationsT.toasts.channelsRequired,
+  }).safeParse({
     enabled,
     cadence,
     sendMinutes,

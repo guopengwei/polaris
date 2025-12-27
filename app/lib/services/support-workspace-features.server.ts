@@ -1,6 +1,8 @@
 import type { UserRole } from "~/lib/constants/roles";
 import { db } from "~/lib/database/db.server";
 import { supportAuditEntries } from "~/lib/database/schema";
+import { getMergedDictionary } from "~/lib/i18n/dictionaries";
+import { resolveRequestLanguage } from "~/lib/i18n/server";
 import { canManageSupportPatient } from "~/lib/services/support-patient-access.server";
 import { requireSupportWorkspaceUser } from "~/lib/services/support-workspace-access.server";
 
@@ -46,9 +48,14 @@ export async function ensureFeatureAccess({
 
   // If manage permission is required but user only has view access, deny
   if (requireManage && !canManage) {
-    throw new Response("Insufficient permissions. Manage access required.", {
-      status: 403,
-    });
+    const { language } = await resolveRequestLanguage(request);
+    const uiCopy = getMergedDictionary(language);
+    throw new Response(
+      uiCopy.supportWorkspace.messages.errors["manage-required"],
+      {
+        status: 403,
+      },
+    );
   }
 
   return {

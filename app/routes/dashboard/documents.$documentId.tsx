@@ -64,7 +64,6 @@ import {
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "~/components/ui/tabs";
 import { Textarea } from "~/components/ui/textarea";
 import { isPatientRole } from "~/lib/constants/roles";
-import { getDocumentStatusLabel } from "~/lib/documents/status";
 import { resolveEffectiveAiLanguageResolution } from "~/lib/i18n/effective-language.server";
 import { recordAiLanguageResolution } from "~/lib/i18n/language-observability.server";
 import {
@@ -229,6 +228,7 @@ export async function action({ request, params, context }: Route.ActionArgs) {
           actorId: user.id,
           env: context.cloudflare.env as DocumentQueueEnv,
           languageOverride,
+          uiLanguage: language,
         });
         return data<DocumentActionResponse>({
           status: "success",
@@ -240,12 +240,22 @@ export async function action({ request, params, context }: Route.ActionArgs) {
         if (priority !== "standard" && priority !== "high") {
           throw new DocumentActionError(messages.invalidPriority, 400);
         }
-        await updateDocumentPriority(user.id, documentId, priority, user.id);
+        await updateDocumentPriority(
+          user.id,
+          documentId,
+          priority,
+          user.id,
+          language,
+        );
+        const priorityLabel =
+          uiCopy.common.priorities[
+            priority as keyof typeof uiCopy.common.priorities
+          ] ?? priority;
         return data<DocumentActionResponse>({
           status: "success",
           message: messages.priorityUpdatedTemplate.replace(
             "{priority}",
-            priority,
+            priorityLabel,
           ),
         });
       }
@@ -264,6 +274,7 @@ export async function action({ request, params, context }: Route.ActionArgs) {
           authorId: user.id,
           body,
           excerpt: typeof excerpt === "string" ? excerpt : undefined,
+          uiLanguage: language,
         });
         return data<DocumentActionResponse>({
           status: "success",
@@ -1723,6 +1734,7 @@ function DocumentStatusBadge({
   status: DocumentDetailData["document"]["status"];
   needsManualReview?: boolean;
 }) {
+  const statusLabels = useTranslations().dashboard.documents.list.filters;
   const styles: Record<string, string> = {
     pending: "bg-amber-100 text-amber-900",
     processing: "bg-sky-100 text-sky-900",
@@ -1735,7 +1747,7 @@ function DocumentStatusBadge({
   const resolvedStatus = (
     isManualReview ? "manual_review" : status
   ) as DocumentDetailData["document"]["status"];
-  const label = getDocumentStatusLabel(resolvedStatus);
+  const label = statusLabels[resolvedStatus] ?? resolvedStatus;
   const tone = styles[resolvedStatus];
   return (
     <span

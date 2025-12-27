@@ -525,9 +525,14 @@ export default function AdminIndexRoute({
                     </dd>
                   </div>
                 </dl>
-                {job.errorMessage && (
+                {(job.errorMessage || job.errorCode) && (
                   <p className="mt-2 text-destructive text-xs">
-                    {job.errorMessage}
+                    {(job.errorCode &&
+                      exportJobsCopy.errors?.[
+                        job.errorCode as keyof typeof exportJobsCopy.errors
+                      ]) ||
+                      job.errorMessage ||
+                      job.errorCode}
                   </p>
                 )}
               </div>

@@ -10,6 +10,7 @@ import {
 } from "~/components/ui/card";
 import { Progress } from "~/components/ui/progress";
 import { useTranslations } from "~/lib/i18n/context";
+import { formatTranslation } from "~/lib/i18n/format";
 import type { GuidelineJobView } from "~/lib/queries/guidelines.server";
 
 export type GuidelineAnalysisProgressCardProps = {
@@ -243,7 +244,12 @@ export function GuidelineAnalysisProgressCard({
         {/* Stage indicator */}
         <div className="flex items-center justify-between text-sm">
           <span className="text-muted-foreground">{t.stageLabel}</span>
-          <span className="font-medium">{currentStage}/3</span>
+          <span className="font-medium">
+            {formatTranslation(t.stageCounterTemplate, {
+              current: currentStage,
+              total: STAGE_ORDER.length,
+            })}
+          </span>
         </div>
 
         {/* Progress bar with accessibility */}

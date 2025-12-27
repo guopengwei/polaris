@@ -14,6 +14,41 @@ import type {
 
 const SUPPORT_INVITE_DAYS = 14;
 
+export type AdminPatientErrorCode =
+  | "email-already-exists"
+  | "email-already-in-use"
+  | "patient-load-failed"
+  | "patient-not-found"
+  | "support-connection-already-exists"
+  | "support-connection-load-failed"
+  | "support-connection-not-found"
+  | "support-email-not-caregiver"
+  | "support-email-required"
+  | "support-member-create-failed";
+
+const ADMIN_PATIENT_ERROR_STATUS: Record<AdminPatientErrorCode, number> = {
+  "email-already-exists": 409,
+  "email-already-in-use": 409,
+  "patient-load-failed": 500,
+  "patient-not-found": 404,
+  "support-connection-already-exists": 409,
+  "support-connection-load-failed": 500,
+  "support-connection-not-found": 404,
+  "support-email-not-caregiver": 400,
+  "support-email-required": 400,
+  "support-member-create-failed": 500,
+};
+
+export function isAdminPatientErrorCode(
+  value: string,
+): value is AdminPatientErrorCode {
+  return value in ADMIN_PATIENT_ERROR_STATUS;
+}
+
+export function getAdminPatientErrorStatus(code: AdminPatientErrorCode) {
+  return ADMIN_PATIENT_ERROR_STATUS[code];
+}
+
 export type AdminPatientProfile = {
   preferredName: string | null;
   preferredLanguage: string | null;
@@ -175,7 +210,7 @@ export async function createAdminPatient(
     where: eq(user.email, email),
   });
   if (existing) {
-    throw new Error("A user with that email already exists.");
+    throw new Error("email-already-exists");
   }
 
   const now = new Date();
@@ -211,7 +246,7 @@ export async function createAdminPatient(
 
   const detail = await getAdminPatient(patientId);
   if (!detail) {
-    throw new Error("Unable to load the newly created patient.");
+    throw new Error("patient-load-failed");
   }
   return detail;
 }
@@ -221,7 +256,7 @@ export async function updateAdminPatient(
 ): Promise<AdminPatientDetail> {
   const row = await fetchPatientRow(input.patientId);
   if (!row) {
-    throw new Error("Patient not found.");
+    throw new Error("patient-not-found");
   }
 
   const now = new Date();
@@ -237,7 +272,7 @@ export async function updateAdminPatient(
       where: eq(user.email, email),
     });
     if (duplicate && duplicate.id !== input.patientId) {
-      throw new Error("Another user already uses that email.");
+      throw new Error("email-already-in-use");
     }
     userUpdates.email = email;
   }
@@ -298,7 +333,7 @@ export async function updateAdminPatient(
 
   const detail = await getAdminPatient(input.patientId);
   if (!detail) {
-    throw new Error("Unable to load the updated patient.");
+    throw new Error("patient-load-failed");
   }
   return detail;
 }
@@ -306,7 +341,7 @@ export async function updateAdminPatient(
 export async function deleteAdminPatient(patientId: string): Promise<void> {
   const row = await fetchPatientRow(patientId);
   if (!row) {
-    throw new Error("Patient not found.");
+    throw new Error("patient-not-found");
   }
 
   await db.delete(user).where(eq(user.id, patientId));
@@ -317,12 +352,12 @@ export async function addSupportConnection(
 ): Promise<AdminSupportConnection> {
   const patient = await fetchPatientRow(input.patientId);
   if (!patient) {
-    throw new Error("Patient not found.");
+    throw new Error("patient-not-found");
   }
 
   const caregiverEmail = normalizeEmail(input.caregiverEmail);
   if (!caregiverEmail) {
-    throw new Error("Support team email is required.");
+    throw new Error("support-email-required");
   }
 
   let caregiver = await db.query.user.findFirst({
@@ -330,7 +365,7 @@ export async function addSupportConnection(
   });
 
   if (caregiver && !isCaregiverRole(caregiver.role)) {
-    throw new Error("That email belongs to a non-caregiver account.");
+    throw new Error("support-email-not-caregiver");
   }
 
   if (!caregiver) {
@@ -355,7 +390,7 @@ export async function addSupportConnection(
     });
 
     if (!caregiver) {
-      throw new Error("Unable to create the support team member.");
+      throw new Error("support-member-create-failed");
     }
   }
 
@@ -368,7 +403,7 @@ export async function addSupportConnection(
   });
 
   if (existingRelationship) {
-    throw new Error("This support team member already has a connection.");
+    throw new Error("support-connection-already-exists");
   }
 
   const now = new Date();
@@ -396,7 +431,7 @@ export async function addSupportConnection(
   const connection = await listSupportConnections(input.patientId);
   const latest = connection.find((item) => item.caregiverId === caregiver?.id);
   if (!latest) {
-    throw new Error("Unable to load the support connection that was created.");
+    throw new Error("support-connection-load-failed");
   }
   return latest;
 }
@@ -409,7 +444,7 @@ export async function updateSupportConnection(
   });
 
   if (!relationship || relationship.patientId !== input.patientId) {
-    throw new Error("Support connection not found.");
+    throw new Error("support-connection-not-found");
   }
 
   const now = new Date();
@@ -452,7 +487,7 @@ export async function updateSupportConnection(
   const connection = await listSupportConnections(input.patientId);
   const updated = connection.find((item) => item.id === input.relationshipId);
   if (!updated) {
-    throw new Error("Unable to load the updated connection.");
+    throw new Error("support-connection-load-failed");
   }
   return updated;
 }
@@ -465,7 +500,7 @@ export async function removeSupportConnection(
   });
 
   if (!relationship || relationship.patientId !== input.patientId) {
-    throw new Error("Support connection not found.");
+    throw new Error("support-connection-not-found");
   }
 
   const now = new Date();
@@ -644,15 +679,15 @@ function mapAccessLevelToRole(
 
 function deriveNameFromEmail(email: string) {
   const [localPart] = email.split("@");
-  if (!localPart) return "Support Team Member";
-  return (
-    localPart
-      .split(/[._-]/)
-      .filter(Boolean)
-      .map(
-        (chunk) => chunk.charAt(0).toUpperCase() + chunk.slice(1).toLowerCase(),
-      )
-      .join(" ")
-      .slice(0, 80) || "Support Team Member"
-  );
+  const raw = localPart?.trim() ? localPart : email;
+  const derived = raw
+    .split(/[._-]/)
+    .filter(Boolean)
+    .map(
+      (chunk) => chunk.charAt(0).toUpperCase() + chunk.slice(1).toLowerCase(),
+    )
+    .join(" ")
+    .slice(0, 80);
+
+  return derived || email.slice(0, 80);
 }

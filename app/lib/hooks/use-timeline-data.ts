@@ -1,111 +1,100 @@
 import { useMemo } from "react";
 import type { TimelineEvent } from "~/components/ui/timeline-visualization";
+import { useI18n, useTranslations } from "~/lib/i18n/context";
 import { useSmartQuery } from "./use-query";
-
-// Mock data service - in real implementation, this would connect to your backend
-const mockTimelineEvents: TimelineEvent[] = [
-  {
-    id: "1",
-    date: "2024-01-15T10:00:00Z",
-    title: "Initial Consultation",
-    description:
-      "First meeting with Dr. Smith to discuss symptoms and medical history",
-    type: "milestone",
-    status: "completed",
-  },
-  {
-    id: "2",
-    date: "2024-01-20T14:30:00Z",
-    title: "Blood Work Results",
-    description: "Complete blood count and metabolic panel completed",
-    type: "biomarker",
-    status: "completed",
-    metadata: {
-      value: "Normal",
-      trend: "stable",
-    },
-  },
-  {
-    id: "3",
-    date: "2024-02-01T09:00:00Z",
-    title: "MRI Scan",
-    description: "Knee MRI to assess joint damage",
-    type: "milestone",
-    status: "completed",
-  },
-  {
-    id: "4",
-    date: "2024-02-05T16:00:00Z",
-    title: "Treatment Plan Started",
-    description: "Physical therapy and medication regimen initiated",
-    type: "treatment",
-    status: "completed",
-  },
-  {
-    id: "5",
-    date: "2024-02-15T11:00:00Z",
-    title: "Progress Review",
-    description: "Monthly check-up to monitor treatment progress",
-    type: "appointment",
-    status: "completed",
-  },
-  {
-    id: "6",
-    date: "2024-03-01T13:30:00Z",
-    title: "Biomarker Update",
-    description: "Inflammation markers showing improvement",
-    type: "biomarker",
-    status: "completed",
-    metadata: {
-      value: "Decreased",
-      unit: "CRP",
-      trend: "down",
-    },
-  },
-  {
-    id: "7",
-    date: "2024-03-15T10:00:00Z",
-    title: "Medical Document Upload",
-    description: "Specialist referral report uploaded",
-    type: "document",
-    status: "completed",
-    metadata: {
-      documentId: "doc_123",
-    },
-  },
-  {
-    id: "8",
-    date: "2024-03-20T14:00:00Z",
-    title: "Alert: Medication Interaction",
-    description: "Potential interaction detected between current medications",
-    type: "alert",
-    status: "completed",
-    metadata: {
-      severity: "medium",
-    },
-  },
-  {
-    id: "9",
-    date: "2024-04-01T09:30:00Z",
-    title: "Follow-up Appointment",
-    description: "Quarterly review with primary care physician",
-    type: "appointment",
-    status: "upcoming",
-  },
-  {
-    id: "10",
-    date: "2024-04-15T00:00:00Z",
-    title: "New Prescription",
-    description: "Updated medication prescription",
-    type: "medication",
-    status: "pending",
-  },
-];
 
 // Hook for fetching timeline data
 export function useTimelineData(patientId: string) {
+  const { language } = useI18n();
+  const mockT = useTranslations().dashboard.timeline.mockEvents;
+  const mockTimelineEvents = useMemo<TimelineEvent[]>(
+    () => [
+      {
+        id: "1",
+        date: "2024-01-15T10:00:00Z",
+        title: mockT.initialConsultation.title,
+        description: mockT.initialConsultation.description,
+        type: "milestone",
+        status: "completed",
+      },
+      {
+        id: "2",
+        date: "2024-01-20T14:30:00Z",
+        title: mockT.bloodWorkResults.title,
+        description: mockT.bloodWorkResults.description,
+        type: "biomarker",
+        status: "completed",
+      },
+      {
+        id: "3",
+        date: "2024-02-01T09:00:00Z",
+        title: mockT.mriScan.title,
+        description: mockT.mriScan.description,
+        type: "milestone",
+        status: "completed",
+      },
+      {
+        id: "4",
+        date: "2024-02-05T16:00:00Z",
+        title: mockT.treatmentPlanStarted.title,
+        description: mockT.treatmentPlanStarted.description,
+        type: "treatment",
+        status: "completed",
+      },
+      {
+        id: "5",
+        date: "2024-02-15T11:00:00Z",
+        title: mockT.progressReview.title,
+        description: mockT.progressReview.description,
+        type: "appointment",
+        status: "completed",
+      },
+      {
+        id: "6",
+        date: "2024-03-01T13:30:00Z",
+        title: mockT.biomarkerUpdate.title,
+        description: mockT.biomarkerUpdate.description,
+        type: "biomarker",
+        status: "completed",
+      },
+      {
+        id: "7",
+        date: "2024-03-15T10:00:00Z",
+        title: mockT.medicalDocumentUpload.title,
+        description: mockT.medicalDocumentUpload.description,
+        type: "document",
+        status: "completed",
+      },
+      {
+        id: "8",
+        date: "2024-03-20T14:00:00Z",
+        title: mockT.medicationInteractionAlert.title,
+        description: mockT.medicationInteractionAlert.description,
+        type: "alert",
+        status: "completed",
+      },
+      {
+        id: "9",
+        date: "2024-04-01T09:30:00Z",
+        title: mockT.followUpAppointment.title,
+        description: mockT.followUpAppointment.description,
+        type: "appointment",
+        status: "upcoming",
+      },
+      {
+        id: "10",
+        date: "2024-04-15T00:00:00Z",
+        title: mockT.newPrescription.title,
+        description: mockT.newPrescription.description,
+        type: "medication",
+        status: "pending",
+      },
+    ],
+    [mockT],
+  );
+
   return useSmartQuery<TimelineEvent[]>({
-    key: ["timeline", patientId],
+    key: ["timeline", patientId, language],
     fetcher: async () => {
       // Simulate API call
       await new Promise((resolve) => setTimeout(resolve, 1000));

@@ -3,6 +3,7 @@ import type { UserRole } from "~/lib/constants/roles";
 import { db } from "~/lib/database/db.server";
 import { supportAuditEntries, user as users } from "~/lib/database/schema";
 import {
+  type AuditLogDescriptionCopy,
   getAuditDescription,
   parseAuditMetadata,
 } from "~/lib/services/audit-log.server";
@@ -37,6 +38,7 @@ export type PatientAuditFilters = {
 export async function getPatientAuditEntries(
   patientId: string,
   filters?: PatientAuditFilters,
+  options?: { descriptionCopy?: AuditLogDescriptionCopy },
 ): Promise<PatientAuditEntry[]> {
   const limit = filters?.limit ?? 50;
   const timeframe = filters?.timeframe ?? "all";
@@ -90,6 +92,7 @@ export async function getPatientAuditEntries(
       entry.action,
       entry.resourceType,
       metadata,
+      options?.descriptionCopy,
     );
 
     return {

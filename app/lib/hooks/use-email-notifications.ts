@@ -12,7 +12,9 @@ export function useNotificationPreferences() {
     key: ["notification-preferences"],
     fetcher: async () => {
       const response = await fetch("/api/notifications/preferences");
-      if (!response.ok) throw new Error("Failed to fetch preferences");
+      if (!response.ok) {
+        throw new Error(response.statusText || String(response.status));
+      }
       return response.json();
     },
     staleTime: 10 * 60 * 1000, // 10 minutes
@@ -29,7 +31,9 @@ export function useNotificationPreferences() {
         body: JSON.stringify(newPreferences),
       });
 
-      if (!response.ok) throw new Error("Failed to update preferences");
+      if (!response.ok) {
+        throw new Error(response.statusText || String(response.status));
+      }
       return response.json();
     },
     onSuccess: () => {
@@ -64,7 +68,9 @@ export function useEmailNotifications(options?: {
     key: ["email-notifications", queryParams.toString()],
     fetcher: async () => {
       const response = await fetch(`/api/notifications?${queryParams}`);
-      if (!response.ok) throw new Error("Failed to fetch notifications");
+      if (!response.ok) {
+        throw new Error(response.statusText || String(response.status));
+      }
       return response.json();
     },
     staleTime: 2 * 60 * 1000, // 2 minutes
@@ -87,7 +93,9 @@ export function useTestEmail() {
         body: JSON.stringify({ template, data }),
       });
 
-      if (!response.ok) throw new Error("Failed to send test email");
+      if (!response.ok) {
+        throw new Error(response.statusText || String(response.status));
+      }
     },
   });
 }
@@ -123,7 +131,9 @@ export function useEmailTemplates() {
     key: ["email-templates"],
     fetcher: async () => {
       const response = await fetch("/api/notifications/templates");
-      if (!response.ok) throw new Error("Failed to fetch templates");
+      if (!response.ok) {
+        throw new Error(response.statusText || String(response.status));
+      }
       return response.json();
     },
     staleTime: 30 * 60 * 1000, // 30 minutes
@@ -147,7 +157,9 @@ export function useNotificationStats() {
     key: ["notification-stats"],
     fetcher: async () => {
       const response = await fetch("/api/notifications/stats");
-      if (!response.ok) throw new Error("Failed to fetch stats");
+      if (!response.ok) {
+        throw new Error(response.statusText || String(response.status));
+      }
       return response.json();
     },
     staleTime: 5 * 60 * 1000, // 5 minutes

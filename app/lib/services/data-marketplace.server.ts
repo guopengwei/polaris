@@ -11,6 +11,7 @@ import {
   paymentBatchItems,
   rewardLedgerEntries,
 } from "~/lib/database/schema";
+import { en } from "~/lib/i18n/locales/en";
 import {
   AUDIT_ACTIONS,
   AUDIT_RESOURCE_TYPES,
@@ -96,6 +97,7 @@ type ToggleConsentInput = {
   actorId: string;
   campaignId: string;
   consentGiven: boolean;
+  messages?: MarketplaceConsentErrorMessages;
   payloadHash?: string | null;
   metadata?: Record<string, unknown> | null;
   revokeReason?: string | null;
@@ -103,9 +105,24 @@ type ToggleConsentInput = {
   userAgent?: string | null;
 };
 
+export type MarketplaceConsentErrorMessages = {
+  campaignNotFound: string;
+  campaignNotAcceptingResponses: string;
+  consentChangeNotConfirmed: string;
+};
+
+const DEFAULT_CONSENT_ERROR_MESSAGES: MarketplaceConsentErrorMessages =
+  en.dashboard.marketplace.apiErrors;
+
 export async function getMarketplaceSnapshot(
   patientId: string,
+  options: {
+    campaignTitleFallback?: string;
+  } = {},
 ): Promise<MarketplaceSnapshot> {
+  const campaignTitleFallback =
+    options.campaignTitleFallback ??
+    en.dashboard.marketplace.cohortMatches.unknownCampaign;
   const [campaigns, consents, rewards, exports, matches, batches] =
     await Promise.all([
       db.query.dataCampaigns.findMany({
@@ -149,7 +166,9 @@ export async function getMarketplaceSnapshot(
     itemsByBatchId.set(item.batchId, list);
   }
 
-  const normalizedCampaigns = campaigns.map(normalizeCampaign);
+  const normalizedCampaigns = campaigns.map((campaign) =>
+    normalizeCampaign(campaign, { titleFallback: campaignTitleFallback }),
+  );
   const consentMap = consents.map(normalizeConsent);
   const rewardEntries = rewards.map(normalizeRewardEntry);
   const exportEntries = exports.map(normalizeExportEntry);
@@ -181,6 +200,7 @@ export async function toggleCampaignConsent({
   actorId,
   campaignId,
   consentGiven,
+  messages = DEFAULT_CONSENT_ERROR_MESSAGES,
   payloadHash,
   metadata,
   revokeReason,
@@ -195,11 +215,11 @@ export async function toggleCampaignConsent({
       where: eq(dataCampaigns.id, campaignId),
     });
     if (!campaign) {
-      throw new MarketplaceActionError("Campaign not found.", 404);
+      throw new MarketplaceActionError(messages.campaignNotFound, 404);
     }
     if (campaign.status !== "active") {
       throw new MarketplaceActionError(
-        "This campaign is not currently accepting responses.",
+        messages.campaignNotAcceptingResponses,
         409,
       );
     }
@@ -270,10 +290,7 @@ export async function toggleCampaignConsent({
     });
 
     if (!updatedConsent) {
-      throw new MarketplaceActionError(
-        "Unable to confirm consent change.",
-        500,
-      );
+      throw new MarketplaceActionError(messages.consentChangeNotConfirmed, 500);
     }
 
     const normalizedConsent = normalizeConsent(updatedConsent);
@@ -299,7 +316,11 @@ export async function toggleCampaignConsent({
   });
 }
 
-function normalizeCampaign(campaign: CampaignRecord): DataCampaign {
+function normalizeCampaign(
+  campaign: CampaignRecord,
+  copy: { titleFallback: string },
+): DataCampaign {
+  const titleFallback = copy.titleFallback;
   const metadata =
     (campaign.metadata
       ? safeParseJson<Record<string, unknown>>(campaign.metadata)
@@ -315,7 +336,7 @@ function normalizeCampaign(campaign: CampaignRecord): DataCampaign {
 
   return {
     id: campaign.id,
-    title: campaign.title ?? "Untitled campaign",
+    title: campaign.title ?? titleFallback,
     description: campaign.description ?? null,
     rewardType: campaign.rewardType,
     rewardValue,

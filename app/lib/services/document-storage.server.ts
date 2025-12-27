@@ -16,6 +16,10 @@ import {
   resolveGeminiIngestStrategy,
   SUPPORTED_DOCUMENT_MIME_SET,
 } from "~/lib/documents/ingest-strategy";
+import { DEFAULT_LANGUAGE, isLanguageCode } from "~/lib/i18n/config";
+import { getMergedDictionary } from "~/lib/i18n/dictionaries";
+import { formatTranslation } from "~/lib/i18n/format";
+import type { LanguageCode } from "~/lib/i18n/types";
 import {
   checkPaymentEligibility,
   PaymentRequiredError,
@@ -60,7 +64,8 @@ export type UploadPatientDocumentOptions = {
   title?: string | null;
   documentType?: string | null;
   traceId?: string;
-  language?: string;
+  language?: LanguageCode;
+  uiLanguage?: LanguageCode;
 };
 
 export type UploadPatientDocumentResult = {
@@ -78,8 +83,16 @@ export async function uploadPatientDocument({
   documentType,
   traceId,
   language,
+  uiLanguage,
 }: UploadPatientDocumentOptions): Promise<UploadPatientDocumentResult> {
   const resolvedTraceId = traceId ?? crypto.randomUUID();
+  const resolvedLanguage: LanguageCode = isLanguageCode(language?.trim() ?? "")
+    ? (language?.trim() as LanguageCode)
+    : DEFAULT_LANGUAGE;
+  const resolvedUiLanguage: LanguageCode = uiLanguage ?? resolvedLanguage;
+  const uiCopy = getMergedDictionary(resolvedUiLanguage);
+  const uploadMessages = uiCopy.dashboard.documents.upload.messages;
+  const actionMessages = uiCopy.dashboard.documents.detail.actionMessages;
   const log = createDocumentUploadLogger(resolvedTraceId);
   log.info("begin_upload", {
     patientId,
@@ -91,9 +104,7 @@ export async function uploadPatientDocument({
     documentType,
   });
 
-  validateFileBasics(file);
-  const resolvedLanguage =
-    typeof language === "string" && language.trim() ? language.trim() : "en";
+  validateFileBasics(file, uploadMessages);
   const ingestStrategy = resolveGeminiIngestStrategy(file.type || "");
   if (!ingestStrategy) {
     log.error("ingest_strategy_unresolvable", {
@@ -101,7 +112,9 @@ export async function uploadPatientDocument({
       fileName: file.name,
     });
     throw new DocumentStorageError(
-      "This file type cannot be processed automatically.",
+      formatTranslation(uploadMessages.invalidTypeTemplate, {
+        file: file.name,
+      }),
       400,
     );
   }
@@ -112,7 +125,7 @@ export async function uploadPatientDocument({
   });
 
   const warnings: string[] = [];
-  const magicCheck = await validateFileSignature(file);
+  const magicCheck = await validateFileSignature(file, uploadMessages);
   log.info("signature_check_completed", {
     valid: magicCheck.valid,
     warning: magicCheck.warning,
@@ -121,7 +134,7 @@ export async function uploadPatientDocument({
   if (!magicCheck.valid) {
     log.warn("signature_invalid", { error: magicCheck.error });
     throw new DocumentStorageError(
-      magicCheck.error ?? "Unsupported file signature",
+      magicCheck.error ?? uploadMessages.unsupportedFileSignature,
       400,
     );
   }
@@ -156,11 +169,15 @@ export async function uploadPatientDocument({
   const checksum = await hashSha256Hex(fileBuffer);
   log.info("checksum_computed", { checksum });
 
-  await assertNoDuplicate(patientId, checksum);
+  await assertNoDuplicate(patientId, checksum, uploadMessages);
   log.info("duplicate_check_passed", { patientId, checksum });
 
   const sanitizedName = sanitizeFilename(file.name || "document");
-  const resolvedTitle = resolveTitle(title, sanitizedName);
+  const resolvedTitle = resolveTitle(
+    title,
+    sanitizedName,
+    uiCopy.dashboard.documents.untitledDocument,
+  );
   const resolvedDocumentType =
     normalizeOptionalField(documentType ?? file.type ?? null, 120) ?? null;
   log.info("metadata_resolved", {
@@ -178,7 +195,7 @@ export async function uploadPatientDocument({
   if (!queue) {
     log.error("queue_missing", { binding: "DOCUMENT_QUEUE" });
     throw new DocumentStorageError(
-      "Document queue is not configured. Contact support.",
+      actionMessages.documentQueueNotConfigured,
       503,
     );
   }
@@ -294,7 +311,7 @@ export async function uploadPatientDocument({
         if (isDuplicateDocumentError(error)) {
           await cleanupBinary("duplicate_detected");
           throw new DocumentStorageError(
-            "This file has already been uploaded. Check your document list.",
+            uploadMessages.duplicate.alreadyUploadedToast,
             409,
           );
         }
@@ -350,10 +367,7 @@ export async function uploadPatientDocument({
         });
         await markDocumentAsFailed(documentId, jobId, failure.message);
         await cleanupBinary("queue_enqueue_failed");
-        throw new DocumentStorageError(
-          "Failed to enqueue document. Please try again shortly.",
-          503,
-        );
+        throw new DocumentStorageError(uploadMessages.uploadFailed, 503);
       }
 
       log.info("upload_completed", {
@@ -371,7 +385,7 @@ export async function uploadPatientDocument({
       throw error;
     }
   } catch (error) {
-    if (error instanceof Error && error.message === "Insufficient credits") {
+    if (error instanceof Error && error.message === "insufficient_credits") {
       const latestEligibility = await checkPaymentEligibility(
         patientId,
         resolvedUserRole,
@@ -394,6 +408,7 @@ export type UpdatePatientDocumentOptions = {
   actorId: string;
   title?: string | null;
   documentType?: string | null;
+  uiLanguage?: LanguageCode;
 };
 
 export async function updatePatientDocumentMetadata({
@@ -402,14 +417,17 @@ export async function updatePatientDocumentMetadata({
   actorId,
   title,
   documentType,
+  uiLanguage,
 }: UpdatePatientDocumentOptions) {
+  const uiCopy = getMergedDictionary(uiLanguage ?? DEFAULT_LANGUAGE);
+  const messages = uiCopy.dashboard.documents.detail.actionMessages;
   const normalizedTitle = normalizeOptionalField(title, 200);
   const normalizedType = normalizeOptionalField(documentType, 120);
   if (
     typeof normalizedTitle === "undefined" &&
     typeof normalizedType === "undefined"
   ) {
-    throw new DocumentStorageError("No metadata changes detected.", 400);
+    throw new DocumentStorageError(messages.noMetadataChangesDetected, 400);
   }
 
   const now = new Date();
@@ -433,7 +451,7 @@ export async function updatePatientDocumentMetadata({
 
   const updatedRecord = result.at(0);
   if (!updatedRecord) {
-    throw new DocumentStorageError("Document not found.", 404);
+    throw new DocumentStorageError(messages.documentNotFound, 404);
   }
 
   const changeSummary = [
@@ -463,13 +481,17 @@ export type DeletePatientDocumentOptions = {
   patientId: string;
   documentId: string;
   env: Env;
+  uiLanguage?: LanguageCode;
 };
 
 export async function deletePatientDocument({
   patientId,
   documentId,
   env,
+  uiLanguage,
 }: DeletePatientDocumentOptions) {
+  const uiCopy = getMergedDictionary(uiLanguage ?? DEFAULT_LANGUAGE);
+  const messages = uiCopy.dashboard.documents.detail.actionMessages;
   const record = await db.query.documents.findFirst({
     where: and(
       eq(documents.id, documentId),
@@ -478,7 +500,7 @@ export async function deletePatientDocument({
   });
 
   if (!record) {
-    throw new DocumentStorageError("Document not found.", 404);
+    throw new DocumentStorageError(messages.documentNotFound, 404);
   }
 
   await env.R2.delete(record.storageKey).catch((error) => {
@@ -555,19 +577,28 @@ function emitDocumentUploadLog(
   );
 }
 
-function validateFileBasics(file: File) {
+function validateFileBasics(
+  file: File,
+  messages: ReturnType<
+    typeof getMergedDictionary
+  >["dashboard"]["documents"]["upload"]["messages"],
+) {
   if (!file || file.size === 0) {
-    throw new DocumentStorageError("File is required.", 400);
+    throw new DocumentStorageError(messages.documentFileRequired, 400);
   }
   if (file.size > MAX_DOCUMENT_SIZE_BYTES) {
+    const maxSizeMb = Math.floor(MAX_DOCUMENT_SIZE_BYTES / (1024 * 1024));
     throw new DocumentStorageError(
-      `File exceeds ${Math.floor(MAX_DOCUMENT_SIZE_BYTES / (1024 * 1024))}MB limit.`,
+      formatTranslation(messages.tooLargeTemplate, {
+        file: file.name,
+        size: maxSizeMb,
+      }),
       400,
     );
   }
   if (!SUPPORTED_DOCUMENT_MIME_SET.has(file.type)) {
     throw new DocumentStorageError(
-      "Unsupported file type. Upload PDF, JPEG, or PNG files.",
+      formatTranslation(messages.invalidTypeTemplate, { file: file.name }),
       400,
     );
   }
@@ -575,6 +606,9 @@ function validateFileBasics(file: File) {
 
 async function validateFileSignature(
   file: File,
+  messages: ReturnType<
+    typeof getMergedDictionary
+  >["dashboard"]["documents"]["upload"]["messages"],
 ): Promise<{ valid: boolean; warning?: string; error?: string }> {
   const maxLength = Math.max(
     ...FILE_SIGNATURES.map((sig) => sig.signature.length),
@@ -597,17 +631,26 @@ async function validateFileSignature(
       }
       return {
         valid: true,
-        warning: `Detected ${sig.mime} content although the file was declared as ${file.type}.`,
+        warning: formatTranslation(messages.mimeMismatchWarningTemplate, {
+          detectedMime: sig.mime,
+          declaredMime: file.type,
+        }),
       };
     }
   }
   return {
     valid: false,
-    error: "File signature not recognised. Upload a PDF, JPEG, or PNG file.",
+    error: messages.signatureNotRecognised,
   };
 }
 
-async function assertNoDuplicate(patientId: string, checksum: string) {
+async function assertNoDuplicate(
+  patientId: string,
+  checksum: string,
+  messages: ReturnType<
+    typeof getMergedDictionary
+  >["dashboard"]["documents"]["upload"]["messages"],
+) {
   const existing = await db.query.documents.findFirst({
     where: and(
       eq(documents.patientId, patientId),
@@ -617,7 +660,7 @@ async function assertNoDuplicate(patientId: string, checksum: string) {
   });
   if (existing) {
     throw new DocumentStorageError(
-      "This file has already been uploaded. Check your document list.",
+      messages.duplicate.alreadyUploadedToast,
       409,
       { existingDocumentId: existing.id },
     );
@@ -666,14 +709,18 @@ function sanitizeFilename(filename: string) {
     .substring(0, 255);
 }
 
-function resolveTitle(title: string | null | undefined, fallback: string) {
+function resolveTitle(
+  title: string | null | undefined,
+  fallback: string,
+  untitledFallback: string,
+) {
   const candidate = title ?? "";
   const trimmed = candidate.trim();
   if (trimmed.length > 0) {
     return trimmed.slice(0, 200);
   }
   const withoutExtension = fallback.replace(/\.[^/.]+$/, "");
-  return withoutExtension || "Untitled document";
+  return withoutExtension || untitledFallback;
 }
 
 function buildStorageKey(

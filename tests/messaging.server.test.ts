@@ -410,7 +410,7 @@ describe("messaging service", () => {
         senderRole: "patient",
         content: "   ",
       }),
-    ).rejects.toThrow("empty");
+    ).rejects.toThrow("content-required");
 
     // Too long message
     const longContent = "a".repeat(10001);
@@ -421,7 +421,7 @@ describe("messaging service", () => {
         senderRole: "patient",
         content: longContent,
       }),
-    ).rejects.toThrow("too long");
+    ).rejects.toThrow("content-too-long");
   });
 
   it("prevents unauthorized users from accessing thread", async () => {
@@ -433,7 +433,7 @@ describe("messaging service", () => {
         relationshipId,
         userId: unauthorizedId,
       }),
-    ).rejects.toThrow("not part of this relationship");
+    ).rejects.toThrow("relationship-access-denied");
   });
 });
 const DEFAULT_CAREGIVER_ROLE = CAREGIVER_ROLE_VALUES[0];

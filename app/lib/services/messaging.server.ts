@@ -75,7 +75,7 @@ export async function getOrCreateThread({
   });
 
   if (!relationship) {
-    throw new Error("Relationship not found or not accepted.");
+    throw new Error("relationship-not-found");
   }
 
   // Verify user is part of this relationship
@@ -83,7 +83,7 @@ export async function getOrCreateThread({
     relationship.patientId !== userId &&
     relationship.caregiverId !== userId
   ) {
-    throw new Error("You are not part of this relationship.");
+    throw new Error("relationship-access-denied");
   }
 
   // Check if thread already exists
@@ -116,7 +116,7 @@ export async function getOrCreateThread({
     });
 
     if (!thread) {
-      throw new Error("Failed to create message thread.");
+      throw new Error("thread-create-failed");
     }
   }
 
@@ -127,7 +127,7 @@ export async function getOrCreateThread({
   ]);
 
   if (!patient || !caregiver) {
-    throw new Error("Thread participants not found.");
+    throw new Error("thread-participants-not-found");
   }
 
   return {
@@ -178,28 +178,28 @@ export async function sendMessage({
   });
 
   if (!thread) {
-    throw new Error("Thread not found.");
+    throw new Error("thread-not-found");
   }
 
   // Verify sender is part of the thread
   if (thread.patientId !== senderId && thread.caregiverId !== senderId) {
-    throw new Error("You are not a participant in this thread.");
+    throw new Error("thread-access-denied");
   }
 
   // Verify sender role matches
   const expectedRole = thread.patientId === senderId ? "patient" : "caregiver";
   if (senderRole !== expectedRole) {
-    throw new Error("Sender role mismatch.");
+    throw new Error("sender-role-mismatch");
   }
 
   // Sanitize content
   const sanitizedContent = content.trim();
   if (!sanitizedContent) {
-    throw new Error("Message content cannot be empty.");
+    throw new Error("content-required");
   }
 
   if (sanitizedContent.length > 10000) {
-    throw new Error("Message content is too long (max 10000 characters).");
+    throw new Error("content-too-long");
   }
 
   const now = new Date();
@@ -252,7 +252,7 @@ export async function sendMessage({
   });
 
   if (!message) {
-    throw new Error("Failed to create message.");
+    throw new Error("message-create-failed");
   }
 
   return {
@@ -294,11 +294,11 @@ export async function getThreadMessages({
   });
 
   if (!thread) {
-    throw new Error("Thread not found.");
+    throw new Error("thread-not-found");
   }
 
   if (thread.patientId !== userId && thread.caregiverId !== userId) {
-    throw new Error("You do not have access to this thread.");
+    throw new Error("thread-access-denied");
   }
 
   // Fetch messages
@@ -360,11 +360,11 @@ export async function markMessagesAsRead({
   });
 
   if (!thread) {
-    throw new Error("Thread not found.");
+    throw new Error("thread-not-found");
   }
 
   if (thread.patientId !== userId && thread.caregiverId !== userId) {
-    throw new Error("You do not have access to this thread.");
+    throw new Error("thread-access-denied");
   }
 
   const now = new Date();
@@ -510,7 +510,7 @@ export async function getUserThreads({
     const caregiver = caregiverMap.get(thread.caregiverId);
 
     if (!patient || !caregiver) {
-      throw new Error("Thread participant not found");
+      throw new Error("thread-participants-not-found");
     }
 
     return {
@@ -560,11 +560,11 @@ export async function toggleThreadArchive({
   });
 
   if (!thread) {
-    throw new Error("Thread not found.");
+    throw new Error("thread-not-found");
   }
 
   if (thread.patientId !== userId && thread.caregiverId !== userId) {
-    throw new Error("You do not have access to this thread.");
+    throw new Error("thread-access-denied");
   }
 
   const now = new Date();
@@ -603,12 +603,12 @@ export async function deleteMessage({
   });
 
   if (!message) {
-    throw new Error("Message not found.");
+    throw new Error("message-not-found");
   }
 
   // Only the sender can delete their message
   if (message.senderId !== userId) {
-    throw new Error("You can only delete your own messages.");
+    throw new Error("message-delete-forbidden");
   }
 
   const now = new Date();

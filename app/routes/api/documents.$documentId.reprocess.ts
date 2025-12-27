@@ -68,6 +68,7 @@ export async function action({
       actorId: user.id,
       env: context.cloudflare.env,
       languageOverride,
+      uiLanguage: language,
     });
 
     return data<DocumentMutationResponse>({

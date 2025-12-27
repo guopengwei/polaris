@@ -81,13 +81,14 @@ describe("Rate Limiting", () => {
     it("should throw 429 error when limit exceeded", () => {
       const key = "test-user:require";
       const config = { windowMs: 60000, maxRequests: 1 };
+      const message = "too_many_requests";
 
       // First request - allowed
-      expect(() => requireRateLimit(key, config)).not.toThrow();
+      expect(() => requireRateLimit(key, config, message)).not.toThrow();
 
       // Second request - should throw
       try {
-        requireRateLimit(key, config);
+        requireRateLimit(key, config, message);
         expect.fail("Should have thrown 429 error");
       } catch (error) {
         expect(error).toBeInstanceOf(Response);

@@ -2,7 +2,6 @@ import type { ActionFunctionArgs, LoaderFunctionArgs } from "react-router";
 import { data } from "react-router";
 
 import { isCaregiverRole, isPatientRole } from "~/lib/constants/roles";
-import { assertPatient } from "~/lib/guards/caregiver-guards.server";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries";
 import { resolveRequestLanguage } from "~/lib/i18n/server";
 import {
@@ -35,7 +34,9 @@ export async function action({
 
   if (actionType === "invite") {
     // Only patients can invite caregivers
-    assertPatient(user);
+    if (!isPatientRole(user.role)) {
+      return data({ error: actionsT.inviteErrorRole }, { status: 403 });
+    }
 
     const caregiverEmail = formData.get("caregiverEmail");
     const relationship = formData.get("relationship");
@@ -61,8 +62,11 @@ export async function action({
         isNewCaregiver: result.isNewCaregiver,
       });
     } catch (error) {
-      const message =
-        error instanceof Error ? error.message : actionsT.inviteErrorGeneric;
+      const message = resolveCaregiverActionErrorMessage(
+        error,
+        uiCopy,
+        actionsT.inviteErrorGeneric,
+      );
       return data({ error: message }, { status: 400 });
     }
   }
@@ -87,8 +91,11 @@ export async function action({
 
       return data({ success: true });
     } catch (error) {
-      const message =
-        error instanceof Error ? error.message : errorsT.acceptFailed;
+      const message = resolveCaregiverActionErrorMessage(
+        error,
+        uiCopy,
+        errorsT.acceptFailed,
+      );
       return data({ error: message }, { status: 400 });
     }
   }
@@ -108,8 +115,11 @@ export async function action({
 
       return data({ success: true });
     } catch (error) {
-      const message =
-        error instanceof Error ? error.message : errorsT.revokeFailed;
+      const message = resolveCaregiverActionErrorMessage(
+        error,
+        uiCopy,
+        errorsT.revokeFailed,
+      );
       return data({ error: message }, { status: 400 });
     }
   }
@@ -134,4 +144,26 @@ export async function loader({ request }: LoaderFunctionArgs) {
 
   // Admins get an empty list for now
   return data({ caregivers: [], patients: [] });
+}
+
+function resolveCaregiverActionErrorMessage(
+  error: unknown,
+  uiCopy: ReturnType<typeof getMergedDictionary>,
+  fallback: string,
+) {
+  if (!(error instanceof Error)) return fallback;
+
+  if (error.message === "forbidden") {
+    return uiCopy.common.messages.forbidden;
+  }
+
+  if (error.message === "email-required") {
+    return uiCopy.dashboard.caregivers.actions.emailRequired;
+  }
+
+  if (error.message === "already-invited") {
+    return uiCopy.dashboard.caregivers.invite.validation.alreadyInvited;
+  }
+
+  return fallback;
 }

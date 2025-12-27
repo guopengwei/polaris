@@ -5,7 +5,11 @@ import {
   documentAuditEntries,
   documentInsights,
   documents,
+  patientProfiles,
 } from "~/lib/database/schema";
+import { DEFAULT_LANGUAGE, isLanguageCode } from "~/lib/i18n/config";
+import { getMergedDictionary } from "~/lib/i18n/dictionaries";
+import type { LanguageCode } from "~/lib/i18n/types";
 import type { DocumentAnnotationRecord } from "~/lib/services/document-annotations.server";
 import { createDocumentAnnotation } from "~/lib/services/document-annotations.server";
 import type { PatientDocumentSummary } from "~/lib/services/patient-dashboard.server";
@@ -38,12 +42,14 @@ export async function addSupportDocumentAnnotation({
   authorId,
   body,
   excerpt,
+  uiLanguage,
 }: {
   patientId: string;
   documentId: string;
   authorId: string;
   body: string;
   excerpt?: string | null;
+  uiLanguage?: LanguageCode;
 }): Promise<DocumentAnnotationRecord> {
   return createDocumentAnnotation({
     patientId,
@@ -51,6 +57,7 @@ export async function addSupportDocumentAnnotation({
     authorId,
     body,
     excerpt,
+    uiLanguage,
   });
 }
 
@@ -77,13 +84,16 @@ export async function updateSupportDocumentStatus({
   });
 
   if (!document) {
-    throw new Error("Document not found.");
+    throw new Error("document_not_found");
   }
 
   if (document.status === status) {
     return;
   }
 
+  const uiLanguage = await resolvePatientUiLanguage(patientId);
+  const uiCopy = getMergedDictionary(uiLanguage);
+  const previewSuccess = uiCopy.supportWorkspace.documentsPreview.success;
   const now = new Date();
   await db.transaction(async (tx) => {
     await tx
@@ -99,8 +109,8 @@ export async function updateSupportDocumentStatus({
       actorId,
       notes:
         status === "ready"
-          ? "Support caregiver marked this document as ready."
-          : "Support caregiver flagged this document for follow-up.",
+          ? previewSuccess["status-ready"]
+          : previewSuccess["status-flagged"],
       createdAt: now,
     });
   });
@@ -126,7 +136,7 @@ export async function approveSupportDocumentExtraction({
   });
 
   if (!insight) {
-    throw new Error("Document extraction not found.");
+    throw new Error("document_extraction_not_found");
   }
 
   if (insight.reviewedAt) {
@@ -134,6 +144,9 @@ export async function approveSupportDocumentExtraction({
   }
 
   const now = new Date();
+  const uiLanguage = await resolvePatientUiLanguage(patientId);
+  const uiCopy = getMergedDictionary(uiLanguage);
+  const previewSuccess = uiCopy.supportWorkspace.documentsPreview.success;
   await db.transaction(async (tx) => {
     await tx
       .update(documentInsights)
@@ -145,8 +158,22 @@ export async function approveSupportDocumentExtraction({
       documentId,
       action: "extraction_approved",
       actorId: reviewerId,
-      notes: "AI extraction approved by support team member.",
+      notes: previewSuccess["extraction-approved"],
       createdAt: now,
     });
   });
+}
+
+async function resolvePatientUiLanguage(
+  patientId: string,
+): Promise<LanguageCode> {
+  const profile = await db.query.patientProfiles.findFirst({
+    where: eq(patientProfiles.patientId, patientId),
+    columns: {
+      preferredLanguage: true,
+    },
+  });
+
+  const preferred = profile?.preferredLanguage?.trim() ?? "";
+  return isLanguageCode(preferred) ? preferred : DEFAULT_LANGUAGE;
 }

@@ -46,6 +46,8 @@ import {
   addSupportConnection,
   deleteAdminPatient,
   getAdminPatient,
+  getAdminPatientErrorStatus,
+  isAdminPatientErrorCode,
   removeSupportConnection,
   updateAdminPatient,
   updateSupportConnection,
@@ -171,11 +173,22 @@ export async function action({ request }: Route.ActionArgs) {
         );
     }
   } catch (error) {
+    if (error instanceof Error && isAdminPatientErrorCode(error.message)) {
+      const code = error.message;
+      return data<AdminPatientActionResponse>(
+        {
+          status: "error",
+          message: uiCopy.admin.patients.apiErrors[code],
+          submission: submission.reply(),
+        },
+        { status: getAdminPatientErrorStatus(code) },
+      );
+    }
+
     console.error("Admin patient detail action error", error);
     return data<AdminPatientActionResponse>(
       {
         status: "error",
-        message: error instanceof Error ? error.message : undefined,
         submission: submission.reply(),
       },
       { status: 500 },

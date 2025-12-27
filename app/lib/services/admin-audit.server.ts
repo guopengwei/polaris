@@ -2,7 +2,10 @@ import { and, desc, eq, gte, inArray, lte, sql } from "drizzle-orm";
 import type { UserRole } from "~/lib/constants/roles";
 import { db } from "~/lib/database/db.server";
 import { supportAuditEntries, user as users } from "~/lib/database/schema";
+import { en } from "~/lib/i18n/locales/en";
 import {
+  type AuditLogCsvHeadersCopy,
+  type AuditLogDescriptionCopy,
   type AuditMetadata,
   getAuditDescription,
   parseAuditMetadata,
@@ -75,6 +78,7 @@ export type AdminAuditResult = {
  */
 export async function getAdminAuditEntries(
   filters: AdminAuditFilters = {},
+  options?: { descriptionCopy?: AuditLogDescriptionCopy },
 ): Promise<AdminAuditResult> {
   const limit = filters.limit ?? 50;
   const offset = filters.offset ?? 0;
@@ -177,6 +181,7 @@ export async function getAdminAuditEntries(
       row.action,
       row.resourceType,
       metadata,
+      options?.descriptionCopy,
     );
     const patient = patientMap.get(row.patientId);
 
@@ -212,19 +217,22 @@ export async function getAdminAuditEntries(
 /**
  * Export audit entries to CSV format
  */
-export function exportAuditToCSV(entries: AdminAuditEntry[]): string {
+export function exportAuditToCSV(
+  entries: AdminAuditEntry[],
+  headersCopy: AuditLogCsvHeadersCopy = en.common.auditLog.csvHeaders,
+): string {
   const headers = [
-    "ID",
-    "Timestamp",
-    "Actor Name",
-    "Actor Email",
-    "Actor Role",
-    "Patient Name",
-    "Patient Email",
-    "Action",
-    "Resource Type",
-    "Resource ID",
-    "Description",
+    headersCopy.id,
+    headersCopy.timestamp,
+    headersCopy.actorName,
+    headersCopy.actorEmail,
+    headersCopy.actorRole,
+    headersCopy.patientName,
+    headersCopy.patientEmail,
+    headersCopy.action,
+    headersCopy.resourceType,
+    headersCopy.resourceId,
+    headersCopy.description,
   ];
 
   const rows = entries.map((entry) => [

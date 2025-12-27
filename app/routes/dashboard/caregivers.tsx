@@ -126,11 +126,11 @@ export const handle = {
 
 export async function loader({ request }: LoaderFunctionArgs) {
   const { user } = await requireUser(request);
+  const { language: uiLanguage } = await resolveRequestLanguage(request);
+  const uiCopy = getMergedDictionary(uiLanguage);
 
   // Only patients can manage their caregivers via this route
   if (!isPatientRole(user.role)) {
-    const { language } = await resolveRequestLanguage(request);
-    const uiCopy = getMergedDictionary(language);
     throw new Response(uiCopy.notFound.pageNotFoundDetail, {
       status: 404,
       statusText: uiCopy.errors.boundary.notFoundTitle,
@@ -141,7 +141,11 @@ export async function loader({ request }: LoaderFunctionArgs) {
     await Promise.all([
       getPatientCaregivers(user.id),
       getManageAccessRequests(user.id),
-      getPatientAuditEntries(user.id, { limit: 20 }),
+      getPatientAuditEntries(
+        user.id,
+        { limit: 20 },
+        { descriptionCopy: uiCopy.common.auditLog.descriptions },
+      ),
       getPatientAuditResourceTypes(user.id),
     ]);
 
@@ -168,7 +172,8 @@ export async function action({ request, context }: ActionFunctionArgs) {
   const formData = await request.formData();
   const intent = formData.get("_intent");
   const language = await resolveEffectiveAiLanguage({ request, user });
-  const t = getMergedDictionary(language).dashboard.caregivers;
+  const uiCopy = getMergedDictionary(language);
+  const t = uiCopy.dashboard.caregivers;
   const actionsT = t.actions;
 
   if (intent === "invite-caregiver") {
@@ -239,8 +244,11 @@ export async function action({ request, context }: ActionFunctionArgs) {
 
       return data({ status: "success" });
     } catch (error) {
-      const message =
-        error instanceof Error ? error.message : actionsT.inviteErrorGeneric;
+      const message = resolveCaregiverServiceError(
+        error,
+        uiCopy,
+        actionsT.inviteErrorGeneric,
+      );
       return data({ status: "error", error: message }, { status: 400 });
     }
   }
@@ -290,8 +298,11 @@ export async function action({ request, context }: ActionFunctionArgs) {
 
       return data({ status: "success" });
     } catch (error) {
-      const message =
-        error instanceof Error ? error.message : actionsT.updateError;
+      const message = resolveCaregiverServiceError(
+        error,
+        uiCopy,
+        actionsT.updateError,
+      );
       return data({ status: "error", error: message }, { status: 400 });
     }
   }
@@ -331,8 +342,11 @@ export async function action({ request, context }: ActionFunctionArgs) {
 
       return data({ status: "success" });
     } catch (error) {
-      const message =
-        error instanceof Error ? error.message : actionsT.revokeError;
+      const message = resolveCaregiverServiceError(
+        error,
+        uiCopy,
+        actionsT.revokeError,
+      );
       return data({ status: "error", error: message }, { status: 400 });
     }
   }
@@ -372,8 +386,11 @@ export async function action({ request, context }: ActionFunctionArgs) {
       }
       return data({ status: "success" });
     } catch (error) {
-      const message =
-        error instanceof Error ? error.message : actionsT.respondErrorGeneric;
+      const message = resolveCaregiverServiceError(
+        error,
+        uiCopy,
+        actionsT.respondErrorGeneric,
+      );
       return data({ status: "error", error: message }, { status: 400 });
     }
   }
@@ -420,8 +437,11 @@ export async function action({ request, context }: ActionFunctionArgs) {
 
       return data({ status: "success" });
     } catch (error) {
-      const message =
-        error instanceof Error ? error.message : actionsT.resendErrorGeneric;
+      const message = resolveCaregiverServiceError(
+        error,
+        uiCopy,
+        actionsT.resendErrorGeneric,
+      );
       return data({ status: "error", error: message }, { status: 400 });
     }
   }
@@ -432,6 +452,38 @@ export async function action({ request, context }: ActionFunctionArgs) {
     },
     { status: 400 },
   );
+}
+
+function resolveCaregiverServiceError(
+  error: unknown,
+  uiCopy: ReturnType<typeof getMergedDictionary>,
+  fallback: string,
+) {
+  if (!(error instanceof Error)) return fallback;
+  const t = uiCopy.dashboard.caregivers;
+
+  if (error.message === "email-required") {
+    return t.actions.emailRequired;
+  }
+
+  if (error.message === "already-invited") {
+    return t.invite.validation.alreadyInvited;
+  }
+
+  if (
+    error.message === "invitation-not-found" ||
+    error.message === "invitation-not-pending" ||
+    error.message === "relationship-not-found" ||
+    error.message === "already-revoked"
+  ) {
+    return t.actions.invalidRequest;
+  }
+
+  if (error.message === "forbidden") {
+    return uiCopy.common.messages.forbidden;
+  }
+
+  return fallback;
 }
 
 export default function SupportTeamRoute({

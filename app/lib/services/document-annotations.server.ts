@@ -7,6 +7,9 @@ import {
   documentAuditEntries,
   documents,
 } from "~/lib/database/schema";
+import { DEFAULT_LANGUAGE } from "~/lib/i18n/config";
+import { getMergedDictionary } from "~/lib/i18n/dictionaries";
+import type { LanguageCode } from "~/lib/i18n/types";
 
 export type DocumentAnnotationRecord = {
   id: string;
@@ -18,7 +21,7 @@ export type DocumentAnnotationRecord = {
 };
 
 const annotationSchema = z.object({
-  body: z.string().trim().min(1, "Note cannot be empty").max(2000),
+  body: z.string().trim().min(1).max(2000),
   excerpt: z
     .string()
     .trim()
@@ -43,19 +46,25 @@ export async function createDocumentAnnotation({
   authorId,
   body,
   excerpt,
+  uiLanguage,
 }: {
   patientId: string;
   documentId: string;
   authorId: string;
   body: string;
   excerpt?: string | null;
+  uiLanguage?: LanguageCode;
 }): Promise<DocumentAnnotationRecord> {
+  const uiCopy = getMergedDictionary(uiLanguage ?? DEFAULT_LANGUAGE);
+  const messages = uiCopy.dashboard.documents.detail.actionMessages;
   const parsed = annotationSchema.safeParse({ body, excerpt });
   if (!parsed.success) {
-    throw new DocumentAnnotationError(
-      parsed.error.issues.at(0)?.message ?? "Invalid annotation payload.",
-      400,
-    );
+    const issue = parsed.error.issues.at(0);
+    const issueKey = issue?.path.at(0);
+    if (issueKey === "body" && issue?.code === "too_small") {
+      throw new DocumentAnnotationError(messages.noteRequired, 400);
+    }
+    throw new DocumentAnnotationError(messages.invalidAnnotationPayload, 400);
   }
 
   const document = await db.query.documents.findFirst({
@@ -66,7 +75,7 @@ export async function createDocumentAnnotation({
   });
 
   if (!document) {
-    throw new DocumentAnnotationError("Document not found.", 404);
+    throw new DocumentAnnotationError(messages.documentNotFound, 404);
   }
 
   const now = new Date();

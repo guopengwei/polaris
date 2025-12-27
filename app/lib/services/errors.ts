@@ -10,10 +10,11 @@ export class MarketplaceActionError extends Error {
 
 export class DataExportError extends Error {
   constructor(
-    message: string,
+    public readonly code: string,
     public statusCode = 400,
+    message?: string,
   ) {
-    super(message);
+    super(message ?? code);
     this.name = "DataExportError";
   }
 }

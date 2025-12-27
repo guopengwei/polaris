@@ -13,6 +13,9 @@ import {
 import { createChunkManifest, normaliseText } from "~/lib/documents/chunking";
 import { extractStructuredInsights } from "~/lib/documents/structured-extraction";
 import { env } from "~/lib/env.server";
+import { DEFAULT_LANGUAGE } from "~/lib/i18n/config";
+import { getMergedDictionary } from "~/lib/i18n/dictionaries";
+import type { LanguageCode } from "~/lib/i18n/types";
 import {
   persistStructuredData,
   StructuredPersistenceError,
@@ -35,6 +38,7 @@ type UpdateDocumentMarkdownOptions = {
   actorId: string;
   markdown: string;
   summary?: string;
+  uiLanguage?: LanguageCode;
 };
 
 export async function updateDocumentMarkdown({
@@ -43,10 +47,13 @@ export async function updateDocumentMarkdown({
   actorId,
   markdown,
   summary,
+  uiLanguage,
 }: UpdateDocumentMarkdownOptions) {
+  const uiCopy = getMergedDictionary(uiLanguage ?? DEFAULT_LANGUAGE);
+  const messages = uiCopy.dashboard.documents.detail.actionMessages;
   const trimmedMarkdown = normaliseText(markdown);
   if (!trimmedMarkdown) {
-    throw new DocumentInsightError("Markdown content cannot be empty.", 422);
+    throw new DocumentInsightError(messages.markdownContentRequired, 422);
   }
 
   const document = await db.query.documents.findFirst({
@@ -57,7 +64,7 @@ export async function updateDocumentMarkdown({
   });
 
   if (!document) {
-    throw new DocumentInsightError("Document not found.", 404);
+    throw new DocumentInsightError(messages.documentNotFound, 404);
   }
 
   const insight = await db.query.documentInsights.findFirst({
@@ -66,10 +73,7 @@ export async function updateDocumentMarkdown({
   });
 
   if (!insight) {
-    throw new DocumentInsightError(
-      "Document has not been processed yet. Please retry later.",
-      409,
-    );
+    throw new DocumentInsightError(messages.documentNotProcessedYet, 409);
   }
 
   const structured = await rebuildStructuredDataFromManualReview({
@@ -79,6 +83,7 @@ export async function updateDocumentMarkdown({
     markdown: trimmedMarkdown,
     documentTitle: document.title ?? null,
     language: document.language ?? "en",
+    structuredDataUpdateFailedMessage: messages.structuredDataUpdateFailed,
   });
 
   // If we couldn't rebuild structured data (e.g., Gemini unavailable), clear any
@@ -158,6 +163,7 @@ async function rebuildStructuredDataFromManualReview({
   markdown,
   documentTitle,
   language,
+  structuredDataUpdateFailedMessage,
 }: {
   documentId: string;
   patientId: string;
@@ -165,6 +171,7 @@ async function rebuildStructuredDataFromManualReview({
   markdown: string;
   documentTitle: string | null;
   language: string;
+  structuredDataUpdateFailedMessage: string;
 }) {
   const apiKey = env.GEMINI_API_KEY;
   if (!apiKey) {
@@ -216,7 +223,7 @@ async function rebuildStructuredDataFromManualReview({
         error: error.message,
       });
       throw new DocumentInsightError(
-        "We saved your markdown, but couldn't update structured data. Please try again.",
+        structuredDataUpdateFailedMessage,
         error.status ?? 500,
       );
     }

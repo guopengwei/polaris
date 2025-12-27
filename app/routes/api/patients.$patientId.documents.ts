@@ -32,7 +32,12 @@ export async function loader({
     );
   }
 
-  await assertPatientAccess(user.id, user.role, patientId);
+  await assertPatientAccess(
+    user.id,
+    user.role,
+    patientId,
+    uiCopy.common.messages.forbidden,
+  );
 
   const url = new URL(request.url);
   const statusParam = url.searchParams.get("status");

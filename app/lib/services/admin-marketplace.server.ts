@@ -15,6 +15,7 @@ import {
   rewardLedgerEntries,
   user,
 } from "~/lib/database/schema";
+import { en } from "~/lib/i18n/locales/en";
 import type { AdminAuditEntry } from "~/lib/services/admin-audit.server";
 import { getAdminAuditEntries } from "~/lib/services/admin-audit.server";
 import {
@@ -132,6 +133,16 @@ export class AdminMarketplaceActionError extends Error {
     this.statusCode = statusCode;
   }
 }
+
+type AdminMarketplaceErrorMessages = {
+  invalidCampaignStatus: string;
+  campaignNotFound: string;
+  patientConsentRequired: string;
+  noPendingRewards: string;
+};
+
+const DEFAULT_ADMIN_MARKETPLACE_MESSAGES: AdminMarketplaceErrorMessages =
+  en.admin.dashboard.apiErrors;
 
 const DEFAULT_CAMPAIGN_LIMIT = 8;
 const DEFAULT_CONSENT_LIMIT = 8;
@@ -296,9 +307,11 @@ export async function updateCampaignStatus(options: {
   status: AdminCampaignStatus;
   actorId: string;
   notes?: string | null;
+  messages?: AdminMarketplaceErrorMessages;
 }) {
+  const messages = options.messages ?? DEFAULT_ADMIN_MARKETPLACE_MESSAGES;
   if (!ADMIN_CAMPAIGN_STATUSES.includes(options.status)) {
-    throw new AdminMarketplaceActionError("Invalid campaign status.");
+    throw new AdminMarketplaceActionError(messages.invalidCampaignStatus);
   }
 
   const now = new Date();
@@ -309,7 +322,7 @@ export async function updateCampaignStatus(options: {
     .returning({ id: dataCampaigns.id, title: dataCampaigns.title });
 
   if (updated.length === 0) {
-    throw new AdminMarketplaceActionError("Campaign not found.", 404);
+    throw new AdminMarketplaceActionError(messages.campaignNotFound, 404);
   }
 
   await createAuditEntry({
@@ -336,7 +349,10 @@ export async function requestAdminCampaignExport(options: {
   includeDocuments?: boolean;
   includeBiomarkers?: boolean;
   includeTimeline?: boolean;
+  messages?: AdminMarketplaceErrorMessages;
+  scheduleMessages?: Parameters<typeof scheduleCampaignExport>[2];
 }) {
+  const messages = options.messages ?? DEFAULT_ADMIN_MARKETPLACE_MESSAGES;
   const consent = await db.query.patientConsents.findFirst({
     where: and(
       eq(patientConsents.patientId, options.patientId),
@@ -345,24 +361,26 @@ export async function requestAdminCampaignExport(options: {
   });
 
   if (!consent || !consent.consentGiven) {
-    throw new AdminMarketplaceActionError(
-      "Patient does not have an active consent for this campaign.",
-    );
+    throw new AdminMarketplaceActionError(messages.patientConsentRequired);
   }
 
   const includeDocuments = options.includeDocuments ?? true;
   const includeBiomarkers = options.includeBiomarkers ?? true;
   const includeTimeline = options.includeTimeline ?? true;
 
-  const result = await scheduleCampaignExport(options.env, {
-    patientId: options.patientId,
-    campaignId: options.campaignId,
-    requestedBy: options.actorId,
-    includeDocuments,
-    includeBiomarkers,
-    includeTimeline,
-    metadata: { initiatedBy: "admin", actorId: options.actorId },
-  });
+  const result = await scheduleCampaignExport(
+    options.env,
+    {
+      patientId: options.patientId,
+      campaignId: options.campaignId,
+      requestedBy: options.actorId,
+      includeDocuments,
+      includeBiomarkers,
+      includeTimeline,
+      metadata: { initiatedBy: "admin", actorId: options.actorId },
+    },
+    options.scheduleMessages,
+  );
 
   await createAuditEntry({
     actorId: options.actorId,
@@ -387,7 +405,9 @@ export async function queueCampaignPayout(options: {
   actorId: string;
   processor?: string;
   queue?: Queue;
+  messages?: AdminMarketplaceErrorMessages;
 }) {
+  const messages = options.messages ?? DEFAULT_ADMIN_MARKETPLACE_MESSAGES;
   const result = await createPaymentBatchForCampaign({
     campaignId: options.campaignId,
     submittedBy: options.actorId,
@@ -396,9 +416,7 @@ export async function queueCampaignPayout(options: {
   });
 
   if (result.status === "noop" || !result.batchId) {
-    throw new AdminMarketplaceActionError(
-      "No pending rewards available for this campaign.",
-    );
+    throw new AdminMarketplaceActionError(messages.noPendingRewards);
   }
 
   const payments = await db

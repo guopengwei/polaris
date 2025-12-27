@@ -79,6 +79,12 @@ export async function action({ request, context }: ActionFunctionArgs) {
         status: normalizedStatus,
         actorId: user.id,
         notes: typeof notes === "string" ? notes : null,
+        messages: {
+          invalidCampaignStatus: errorsT.invalidCampaignStatus,
+          campaignNotFound: errorsT.campaignNotFound,
+          patientConsentRequired: errorsT.patientConsentRequired,
+          noPendingRewards: errorsT.noPendingRewards,
+        },
       });
 
       return data<IntentResponse>(
@@ -117,6 +123,17 @@ export async function action({ request, context }: ActionFunctionArgs) {
         includeDocuments,
         includeBiomarkers,
         includeTimeline,
+        messages: {
+          invalidCampaignStatus: errorsT.invalidCampaignStatus,
+          campaignNotFound: errorsT.campaignNotFound,
+          patientConsentRequired: errorsT.patientConsentRequired,
+          noPendingRewards: errorsT.noPendingRewards,
+        },
+        scheduleMessages: {
+          queueNotConfigured: errorsT.internalServerError,
+          sectionRequired: uiCopy.common.messages.invalidRequest,
+          startFailed: uiCopy.common.messages.pleaseTryAgain,
+        },
       });
 
       return data<IntentResponse>(
@@ -149,6 +166,12 @@ export async function action({ request, context }: ActionFunctionArgs) {
             ? processor
             : undefined,
         queue,
+        messages: {
+          invalidCampaignStatus: errorsT.invalidCampaignStatus,
+          campaignNotFound: errorsT.campaignNotFound,
+          patientConsentRequired: errorsT.patientConsentRequired,
+          noPendingRewards: errorsT.noPendingRewards,
+        },
       });
 
       return data<IntentResponse>(

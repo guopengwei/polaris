@@ -18,7 +18,12 @@ export async function loader({ params, request }: Route.LoaderArgs) {
     );
   }
 
-  await assertPatientAccess(user.id, user.role, patientId);
+  await assertPatientAccess(
+    user.id,
+    user.role,
+    patientId,
+    uiCopy.common.messages.forbidden,
+  );
   const summary = await getDocumentStatusSummary(patientId);
   return data(summary);
 }

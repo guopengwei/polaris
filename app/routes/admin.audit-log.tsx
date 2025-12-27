@@ -23,8 +23,10 @@ import {
   SelectValue,
 } from "~/components/ui/select";
 import { useTranslations } from "~/lib/i18n/context";
+import { getMergedDictionary } from "~/lib/i18n/dictionaries";
 import { formatTranslation } from "~/lib/i18n/format";
 import { getMetaDictionary } from "~/lib/i18n/meta";
+import { resolveRequestLanguage } from "~/lib/i18n/server";
 import {
   type AdminAuditResult,
   exportAuditToCSV,
@@ -59,6 +61,8 @@ export const handle = {
 
 export async function loader({ request }: LoaderFunctionArgs) {
   const { user } = await requireUser(request);
+  const { language } = await resolveRequestLanguage(request);
+  const uiCopy = getMergedDictionary(language);
 
   // Only admins can access this route
   if (user.role !== "admin") {
@@ -76,16 +80,19 @@ export async function loader({ request }: LoaderFunctionArgs) {
   const endDate = url.searchParams.get("endDate");
 
   const [result, stats, actors, actions, resourceTypes] = await Promise.all([
-    getAdminAuditEntries({
-      limit,
-      offset,
-      action,
-      resourceType,
-      actorId,
-      patientId,
-      startDate: startDate ? new Date(startDate) : undefined,
-      endDate: endDate ? new Date(endDate) : undefined,
-    }),
+    getAdminAuditEntries(
+      {
+        limit,
+        offset,
+        action,
+        resourceType,
+        actorId,
+        patientId,
+        startDate: startDate ? new Date(startDate) : undefined,
+        endDate: endDate ? new Date(endDate) : undefined,
+      },
+      { descriptionCopy: uiCopy.common.auditLog.descriptions },
+    ),
     getAuditStats(),
     getAuditActors(),
     getAuditActions(),
@@ -103,6 +110,8 @@ export async function loader({ request }: LoaderFunctionArgs) {
 
 export async function action({ request }: ActionFunctionArgs) {
   const { user } = await requireUser(request);
+  const { language } = await resolveRequestLanguage(request);
+  const uiCopy = getMergedDictionary(language);
 
   if (user.role !== "admin") {
     return data({ error: "unauthorized" }, { status: 403 });
@@ -122,15 +131,18 @@ export async function action({ request }: ActionFunctionArgs) {
     const endDate = formData.get("endDate") as string | null;
 
     // Fetch all matching entries (no limit for export)
-    const result = await getAdminAuditEntries({
-      action: action || undefined,
-      resourceType: resourceType || undefined,
-      actorId: actorId || undefined,
-      patientId: patientId || undefined,
-      startDate: startDate ? new Date(startDate) : undefined,
-      endDate: endDate ? new Date(endDate) : undefined,
-      limit: 10000, // Max export limit
-    });
+    const result = await getAdminAuditEntries(
+      {
+        action: action || undefined,
+        resourceType: resourceType || undefined,
+        actorId: actorId || undefined,
+        patientId: patientId || undefined,
+        startDate: startDate ? new Date(startDate) : undefined,
+        endDate: endDate ? new Date(endDate) : undefined,
+        limit: 10000, // Max export limit
+      },
+      { descriptionCopy: uiCopy.common.auditLog.descriptions },
+    );
 
     // Generate export
     let content: string;
@@ -138,7 +150,10 @@ export async function action({ request }: ActionFunctionArgs) {
     let filename: string;
 
     if (format === "csv") {
-      content = exportAuditToCSV(result.entries);
+      content = exportAuditToCSV(
+        result.entries,
+        uiCopy.common.auditLog.csvHeaders,
+      );
       contentType = "text/csv";
       filename = `audit-log-${new Date().toISOString().split("T")[0]}.csv`;
     } else {

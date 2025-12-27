@@ -1,4 +1,3 @@
-import { format } from "date-fns";
 import { and, asc, eq, inArray, isNull, sql } from "drizzle-orm";
 import {
   buildRoleAwareWelcomeMessage,
@@ -15,6 +14,8 @@ import {
   patientCaregivers,
   user,
 } from "~/lib/database/schema";
+import { getIntlLocaleTag } from "~/lib/i18n/intl";
+import { en } from "~/lib/i18n/locales/en";
 import type { LanguageCode } from "~/lib/i18n/types";
 
 type AssistantSessionRecord = typeof assistantSessions.$inferSelect;
@@ -51,6 +52,16 @@ export type AssistantWorkspaceContext = {
   summary: string | null;
 };
 
+export type AssistantThreadTitleCopy = {
+  threadFallbackTitle: string;
+  sessionFromTemplate: string;
+};
+
+const DEFAULT_THREAD_COPY: AssistantThreadTitleCopy = {
+  threadFallbackTitle: en.dashboard.assistant.threadFallbackTitle,
+  sessionFromTemplate: en.dashboard.assistant.sessionFromTemplate,
+};
+
 function fillTemplate(template: string, values: Record<string, string>) {
   let output = template;
   for (const [key, value] of Object.entries(values)) {
@@ -61,7 +72,10 @@ function fillTemplate(template: string, values: Record<string, string>) {
 
 export async function listAssistantThreads(
   patientId: string,
+  options?: { language?: LanguageCode; copy?: AssistantThreadTitleCopy },
 ): Promise<AssistantThreadSummary[]> {
+  const copy = options?.copy ?? DEFAULT_THREAD_COPY;
+  const language = options?.language;
   const sessions = await db.query.assistantSessions.findMany({
     where: eq(assistantSessions.patientId, patientId),
     orderBy: (session, { desc: orderDesc }) => [
@@ -106,7 +120,10 @@ export async function listAssistantThreads(
     previewMap.set(sessionId, message.content);
     lastMessageAtMap.set(sessionId, message.createdAt);
     if (!titleMap.has(sessionId) && message.role === "user") {
-      titleMap.set(sessionId, deriveTitleFromPrompt(message.content));
+      titleMap.set(
+        sessionId,
+        deriveTitleFromPrompt(message.content, copy.threadFallbackTitle),
+      );
     }
   }
 
@@ -116,7 +133,9 @@ export async function listAssistantThreads(
 
   return sessions.map((session) => {
     const preview = previewMap.get(session.id) ?? null;
-    const title = titleMap.get(session.id) ?? buildFallbackTitle(session);
+    const title =
+      titleMap.get(session.id) ??
+      buildFallbackTitle(session, { copy, language });
     const count = messageCountMap.get(session.id) ?? 0;
 
     const lastActivity =
@@ -476,10 +495,10 @@ export async function updateUsageCounters(
   });
 }
 
-function deriveTitleFromPrompt(prompt: string) {
+function deriveTitleFromPrompt(prompt: string, fallbackTitle: string) {
   const cleaned = prompt.trim();
   if (cleaned.length === 0) {
-    return "Untitled conversation";
+    return fallbackTitle;
   }
   if (cleaned.length <= 54) {
     return cleaned;
@@ -487,9 +506,12 @@ function deriveTitleFromPrompt(prompt: string) {
   return `${cleaned.slice(0, 54)}…`;
 }
 
-function buildFallbackTitle(session: AssistantSessionRecord) {
-  const started = formatDisplayDate(session.startedAt);
-  return `Session from ${started}`;
+function buildFallbackTitle(
+  session: AssistantSessionRecord,
+  options: { copy: AssistantThreadTitleCopy; language?: LanguageCode },
+) {
+  const started = formatDisplayDate(session.startedAt, options.language);
+  return fillTemplate(options.copy.sessionFromTemplate, { started });
 }
 
 function toIsoString(value: Date | string | number | null) {
@@ -499,10 +521,14 @@ function toIsoString(value: Date | string | number | null) {
   return new Date(value).toISOString();
 }
 
-function formatDisplayDate(input: Date | string) {
+function formatDisplayDate(input: Date | string, language?: LanguageCode) {
   const value = input instanceof Date ? input : new Date(input);
   try {
-    return format(value, "MMM d, yyyy");
+    return new Intl.DateTimeFormat(getIntlLocaleTag(language), {
+      year: "numeric",
+      month: "short",
+      day: "numeric",
+    }).format(value);
   } catch {
     return value.toISOString().slice(0, 10);
   }

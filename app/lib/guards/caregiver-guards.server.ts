@@ -19,7 +19,7 @@ export function assertPatient(user: {
   role: "patient";
 } {
   if (!isPatientRole(user.role)) {
-    throw new Error("This action is only available to patients.");
+    throw new Error("patients_only");
   }
 }
 
@@ -32,7 +32,7 @@ export function assertCaregiver(user: {
   role: unknown;
 }): asserts user is { id: string; role: CaregiverRole } {
   if (!isCaregiverRole(user.role)) {
-    throw new Error("This action is only available to caregivers.");
+    throw new Error("caregivers_only");
   }
 }
 
@@ -45,7 +45,7 @@ export function assertAdmin(user: {
   role: string;
 }): asserts user is { id: string; role: "admin" } {
   if (user.role !== "admin") {
-    throw new Error("This action requires administrator privileges.");
+    throw new Error("admin_only");
   }
 }
 
@@ -62,7 +62,7 @@ export async function assertCaregiverWithAccess({
 }): Promise<void> {
   const hasAccess = await hasCaregiverAccess({ patientId, caregiverId });
   if (!hasAccess) {
-    throw new Error("You do not have access to this patient's data.");
+    throw new Error("patient_data_access_required");
   }
 }
 
@@ -107,7 +107,7 @@ export async function assertPatientDataAccess({
     }
   }
 
-  throw new Error("You do not have permission to access this patient's data.");
+  throw new Error("patient_data_access_denied");
 }
 
 /**

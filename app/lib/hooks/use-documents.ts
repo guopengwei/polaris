@@ -64,7 +64,7 @@ async function safeErrorMessage(response: Response): Promise<string> {
   } catch (_error) {
     // ignore JSON parsing issues and fall back to status text
   }
-  return response.statusText || "Request failed";
+  return response.statusText || String(response.status);
 }
 
 function buildDocumentsUrl(

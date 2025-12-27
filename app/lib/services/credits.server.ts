@@ -89,7 +89,7 @@ export async function getCreditBalance(userId: string): Promise<CreditBalance> {
     });
 
     if (!record) {
-      throw new Error("Failed to create credit balance record");
+      throw new Error("credit_balance_create_failed");
     }
   }
 
@@ -155,7 +155,7 @@ export async function reserveCredits(
   const useFreeTrialCredits = balance.freeTrialRemaining >= amount;
 
   if (!useFreeTrialCredits && balance.balance < amount) {
-    throw new Error("Insufficient credits");
+    throw new Error("insufficient_credits");
   }
 
   const now = new Date();
@@ -178,7 +178,7 @@ export async function reserveCredits(
       .returning({ freeTrialUsed: creditBalances.freeTrialUsed });
 
     if (updatedFreeTrial.length === 0) {
-      throw new Error("Insufficient credits");
+      throw new Error("insufficient_credits");
     }
 
     // Record the transaction
@@ -214,7 +214,7 @@ export async function reserveCredits(
     .returning({ balance: creditBalances.balance });
 
   if (updatedPaid.length === 0) {
-    throw new Error("Insufficient credits");
+    throw new Error("insufficient_credits");
   }
 
   // Record the reservation transaction

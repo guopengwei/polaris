@@ -9,7 +9,10 @@ import { isCaregiverRole } from "~/lib/constants/roles";
 import { useTranslations } from "~/lib/i18n/context";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries";
 import { resolveRequestLanguage } from "~/lib/i18n/server";
-import { normalizeSecondOpinionReport } from "~/lib/second-opinion/report";
+import {
+  normalizeSecondOpinionReport,
+  type SecondOpinionFallbackCopy,
+} from "~/lib/second-opinion/report";
 import { logWorkspaceView } from "~/lib/services/audit-log.server";
 import {
   getSupportPatientSummary,
@@ -61,9 +64,9 @@ export default function SupportPatientSummaryRoute() {
 }
 
 function SummaryTab({ summary }: { summary: SupportPatientSummary }) {
-  const { supportWorkspace } = useTranslations();
-  const t = supportWorkspace.summary;
-  const messagesT = supportWorkspace.messages;
+  const translations = useTranslations();
+  const t = translations.supportWorkspace.summary;
+  const messagesT = translations.supportWorkspace.messages;
   const {
     patient,
     guidelineSummary,
@@ -74,11 +77,16 @@ function SummaryTab({ summary }: { summary: SupportPatientSummary }) {
     recentMessages,
   } = summary;
   const supportBase = `/dashboard/support/${patient.id}`;
+  const secondOpinionFallbackCopy =
+    translations.dashboard.secondOpinionPage.report.fallback;
   const secondOpinionDescription = secondOpinionSummary?.report
-    ? extractSecondOpinionSummary(secondOpinionSummary.report)
+    ? extractSecondOpinionSummary(
+        secondOpinionSummary.report,
+        secondOpinionFallbackCopy,
+      )
     : t.insights.secondOpinion.empty;
 
-  const common = useTranslations().common;
+  const common = translations.common;
 
   return (
     <div className="space-y-6">
@@ -323,10 +331,13 @@ function formatRelative(
   }
 }
 
-function extractSecondOpinionSummary(raw: string): string {
+function extractSecondOpinionSummary(
+  raw: string,
+  fallbackCopy: SecondOpinionFallbackCopy,
+): string {
   try {
     const parsed = JSON.parse(raw) as SecondOpinionPayload | null;
-    return normalizeSecondOpinionReport(parsed).executiveSummary;
+    return normalizeSecondOpinionReport(parsed, fallbackCopy).executiveSummary;
   } catch {
     return raw;
   }

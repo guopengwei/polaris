@@ -13,6 +13,8 @@ import {
   type AdminPatientSummary,
   createAdminPatient,
   deleteAdminPatient,
+  getAdminPatientErrorStatus,
+  isAdminPatientErrorCode,
   listAdminPatients,
 } from "~/lib/services/admin-patients.server";
 import { createAdminPatientSchemas } from "~/lib/validations/admin-patients";
@@ -97,11 +99,22 @@ export async function action({ request }: Route.ActionArgs) {
         );
     }
   } catch (error) {
+    if (error instanceof Error && isAdminPatientErrorCode(error.message)) {
+      const code = error.message;
+      return data<AdminPatientActionResponse>(
+        {
+          status: "error",
+          message: uiCopy.admin.patients.apiErrors[code],
+          submission: submission.reply(),
+        },
+        { status: getAdminPatientErrorStatus(code) },
+      );
+    }
+
     console.error("Admin patient action error", error);
     return data<AdminPatientActionResponse>(
       {
         status: "error",
-        message: error instanceof Error ? error.message : undefined,
         submission: submission.reply(),
       },
       { status: 500 },

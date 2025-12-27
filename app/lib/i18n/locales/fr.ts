@@ -91,6 +91,18 @@ export const fr: TranslationDictionaryOverride = {
       deleteAvatar: "Supprimer l'avatar",
       addAvatar: "Ajouter un avatar",
     },
+    fileUpload: {
+      errors: {
+        invalidTypeTemplate:
+          'Le fichier "{file}" n\'est pas un type de fichier accepté.',
+        maxFilesTemplate:
+          "Vous ne pouvez téléverser qu’un maximum de {maxFiles} fichiers.",
+        someFilesTooLargeTemplate:
+          "Certains fichiers dépassent la taille maximale de {maxSize}.",
+        fileTooLargeTemplateSingle:
+          "Le fichier dépasse la taille maximale de {maxSize}.",
+      },
+    },
     aiTipBadge: {
       label: "Astuce Polaris",
     },
@@ -131,6 +143,8 @@ export const fr: TranslationDictionaryOverride = {
       unknown: "Inconnu",
       unauthorized: "Non autorisé",
       forbidden: "Accès interdit",
+      profileIncomplete: "Profil incomplet",
+      tooManyRequests: "Trop de requêtes",
       internalServerError: "Erreur interne du serveur",
       methodNotAllowed: "Méthode non autorisée",
       invalidJsonPayload: "Charge utile JSON invalide",
@@ -141,6 +155,133 @@ export const fr: TranslationDictionaryOverride = {
       invalidIntent: "Intent invalide",
       invalidAction: "Action invalide.",
       invalidColorScheme: "Thème de couleur invalide",
+    },
+    auditLog: {
+      descriptions: {
+        viewedWorkspace: "A consulté l’espace de travail du patient",
+        viewedSummary: "A consulté le résumé du patient",
+        viewedDocumentsTab: "A consulté l’onglet Documents",
+        viewedMessagesTab: "A consulté l’onglet Messages",
+        viewedTasksTab: "A consulté l’onglet Tâches",
+        viewedAccessTab: "A consulté l’onglet Accès",
+        viewedDocument: "A consulté le document",
+        viewedDocumentWithTitle: "A consulté le document : {title}",
+        uploadedDocument: "A téléversé un document",
+        uploadedDocumentWithTitle: "A téléversé un document : {title}",
+        approvedExtraction: "A approuvé l’extraction par IA",
+        approvedExtractionWithTitle:
+          "A approuvé l’extraction par IA pour : {title}",
+        sentMessage: "A envoyé un message",
+        markedMessagesRead: "A marqué les messages comme lus",
+        markedMessagesReadWithCount: "A marqué {count} messages comme lus",
+        createdTask: "A créé une tâche",
+        createdTaskWithTitle: "A créé une tâche : {title}",
+        updatedTask: "A mis à jour la tâche",
+        updatedTaskWithTitle: "A mis à jour la tâche : {title}",
+        updatedTaskFieldWithTitle:
+          "A mis à jour {field} pour la tâche : {title}",
+        movedTask: "A déplacé une tâche",
+        movedTaskWithDetails: "A déplacé la tâche « {title} » de {from} à {to}",
+        changedAccessWithLevels: "A changé l’accès de {prev} à {newLevel}",
+        updatedPermissions: "A mis à jour les autorisations",
+        requestedManageAccess: "A demandé un accès de gestion",
+        approvedManageAccessRequest: "A approuvé la demande d’accès de gestion",
+        deniedManageAccessRequest: "A refusé la demande d’accès de gestion",
+      },
+      csvHeaders: {
+        id: "ID",
+        timestamp: "Horodatage",
+        actorName: "Nom de l'acteur",
+        actorEmail: "E-mail de l'acteur",
+        actorRole: "Rôle de l'acteur",
+        patientName: "Nom du patient",
+        patientEmail: "E-mail du patient",
+        action: "Action",
+        resourceType: "Type de ressource",
+        resourceId: "ID de ressource",
+        description: "Description",
+      },
+    },
+    patientContextSnapshot: {
+      headings: {
+        snapshot: "# Instantané du contexte patient",
+        documentSummaries: "## Résumés de documents",
+        selfReports: "## Auto-déclarations",
+        biomarkers: "## Biomarqueurs",
+        timeline: "## Chronologie",
+        careTasks: "## Tâches de soins",
+        patientQuestions: "## Questions du patient",
+      },
+      tables: {
+        selfReports: {
+          headers: {
+            date: "Date",
+            category: "Catégorie",
+            symptom: "Symptôme",
+            severity: "Sévérité",
+            notes: "Notes",
+          },
+        },
+        biomarkers: {
+          headers: {
+            biomarker: "Biomarqueur",
+            value: "Valeur",
+            flagged: "Signalé",
+            observed: "Observé",
+          },
+        },
+        timeline: {
+          headers: {
+            date: "Date",
+            type: "Type",
+            title: "Titre",
+            description: "Description",
+          },
+        },
+        careTasks: {
+          headers: {
+            status: "Statut",
+            category: "Catégorie",
+            priority: "Priorité",
+            title: "Titre",
+            due: "Échéance",
+          },
+        },
+      },
+      defaults: {
+        notReported: "Non signalé",
+        unknown: "inconnu",
+        unknownDate: "une date inconnue",
+        symptomCategory: "symptôme",
+        unknownBiomarker: "Biomarqueur inconnu",
+        yes: "oui",
+        no: "non",
+        eventType: "événement",
+        untitledEvent: "Événement sans titre",
+        done: "terminé",
+        open: "ouvert",
+        other: "autre",
+        normalPriority: "normal",
+        untitledTask: "Tâche sans titre",
+        dash: "—",
+        recent: "récent",
+        sourceChat: "chat assistant",
+        sourceDeepSearch: "recherche approfondie",
+      },
+      documentSummaryUnavailableTemplate:
+        "Résumé non disponible pour le document {id}",
+      updatedTemplate: " _(mis à jour {date})_",
+    },
+    tables: {
+      defaults: {
+        notReported: "Non signalé",
+        untitledSource: "Source sans titre",
+      },
+      biomarkers: {
+        headers: {
+          observed: "Observé",
+        },
+      },
     },
     shortcuts: {
       heading: "Raccourcis clavier",
@@ -273,7 +414,7 @@ export const fr: TranslationDictionaryOverride = {
     hero: {
       badge: "Obtenez tout ce que vous devez savoir",
       title: "Analyse clinique individualisée pilotée par l’IA",
-      highlight: "Vos décisions autonomes, soutenues par nous.",
+      highlight: "Vos décisions, renforcées par notre soutien.",
       description:
         "Polaris est toujours là pour vous et votre famille. Notre IA rigoureusement entraînée vous apporte des éclairages clairs et personnalisés pour prendre des décisions informées et confiantes à chaque étape du traitement.",
       primaryCta: "Commencer mon parcours",
@@ -917,6 +1058,23 @@ export const fr: TranslationDictionaryOverride = {
         deleted: "Patient retiré.",
         deleteFailed: "Impossible de supprimer le patient.",
       },
+      apiErrors: {
+        "email-already-exists": "Un utilisateur avec cet e-mail existe déjà.",
+        "email-already-in-use": "Un autre utilisateur utilise déjà cet e-mail.",
+        "patient-load-failed":
+          "Impossible de charger les informations du patient. Veuillez réessayer.",
+        "patient-not-found": "Patient introuvable.",
+        "support-email-required": "L'e-mail du membre de soutien est requis.",
+        "support-email-not-caregiver":
+          "Cet e-mail appartient à un compte qui n'est pas un aidant.",
+        "support-member-create-failed":
+          "Impossible de créer le membre de soutien.",
+        "support-connection-already-exists":
+          "Ce membre de soutien a déjà une connexion.",
+        "support-connection-load-failed":
+          "Impossible de charger la connexion de soutien.",
+        "support-connection-not-found": "Connexion de soutien introuvable.",
+      },
       detail: {
         joinedTemplate: "Inscrit {relative}",
         lastUpdatedTemplate: "Dernière mise à jour {relative}",
@@ -1029,6 +1187,13 @@ export const fr: TranslationDictionaryOverride = {
         created: "Créé",
         completed: "Terminé",
         notAvailable: "—",
+        errors: {
+          export_section_required:
+            "Au moins une section d'exportation doit être sélectionnée.",
+          consent_required:
+            "Le consentement du patient est requis avant d'exporter les données de la campagne.",
+          unexpected_error: "Erreur inattendue.",
+        },
       },
       paymentBatches: {
         title: "Lots de paiement",
@@ -1052,8 +1217,14 @@ export const fr: TranslationDictionaryOverride = {
         forbidden: "Accès interdit",
         missingIntent: "Intent manquant.",
         campaignReferenceMissing: "Référence de campagne manquante.",
+        invalidCampaignStatus: "Statut de campagne invalide.",
+        campaignNotFound: "Campagne introuvable.",
         statusRequired: "Le statut est requis.",
         patientReferenceMissing: "Référence patient manquante.",
+        patientConsentRequired:
+          "Le patient n'a pas de consentement actif pour cette campagne.",
+        noPendingRewards:
+          "Aucune récompense en attente n'est disponible pour cette campagne.",
         unsupportedIntent: "Intent admin marketplace non pris en charge.",
         internalServerError: "Erreur interne du serveur.",
       },
@@ -1320,6 +1491,8 @@ export const fr: TranslationDictionaryOverride = {
         "content-required": "Le message ne peut pas être vide",
         "send-failed": "Échec de l’envoi du message",
         "invalid-action": "Action invalide",
+        "manage-required":
+          "Autorisations insuffisantes. Accès de gestion requis.",
       },
       selectThreadPrompt: "Choisissez une conversation",
       quickRepliesLabel: "Réponses rapides :",
@@ -1393,6 +1566,50 @@ export const fr: TranslationDictionaryOverride = {
         viewLabel: "Vue",
       },
       empty: "Aucun événement de chronologie trouvé pour ce patient.",
+      mockEvents: {
+        initialConsultation: {
+          title: "Consultation initiale",
+          description:
+            "Premier rendez-vous pour discuter des symptômes et des antécédents médicaux",
+        },
+        bloodWorkResults: {
+          title: "Résultats d’analyses sanguines",
+          description: "Hémogramme complet et bilan métabolique effectués",
+        },
+        mriScan: {
+          title: "IRM",
+          description: "IRM réalisée pour évaluer les lésions articulaires",
+        },
+        treatmentPlanStarted: {
+          title: "Début du plan de traitement",
+          description: "Physiothérapie et traitement médicamenteux commencés",
+        },
+        progressReview: {
+          title: "Revue de progression",
+          description: "Contrôle mensuel pour suivre l’évolution du traitement",
+        },
+        biomarkerUpdate: {
+          title: "Mise à jour des biomarqueurs",
+          description: "Les marqueurs d’inflammation montrent une amélioration",
+        },
+        medicalDocumentUpload: {
+          title: "Téléversement de document médical",
+          description: "Rapport de référence du spécialiste téléversé",
+        },
+        medicationInteractionAlert: {
+          title: "Alerte : interaction médicamenteuse",
+          description:
+            "Interaction potentielle détectée entre les médicaments actuels",
+        },
+        followUpAppointment: {
+          title: "Rendez-vous de suivi",
+          description: "Revue trimestrielle avec le médecin traitant",
+        },
+        newPrescription: {
+          title: "Nouvelle ordonnance",
+          description: "Ordonnance de médicament mise à jour",
+        },
+      },
     },
     biomarkers: {
       cardTitle: "Biomarqueurs du patient",
@@ -1737,6 +1954,10 @@ export const fr: TranslationDictionaryOverride = {
             "patient-id-required": "L'ID du patient est requis.",
             "only-caregiver":
               "Seuls les membres de l'équipe de soutien peuvent demander un accès à la gestion.",
+            "relationship-not-found": "Relation avec l’aidant introuvable.",
+            "caregiver-not-active":
+              "Seuls les aidants actifs peuvent demander un accès gestion.",
+            "already-has-manage-access": "Vous avez déjà un accès gestion.",
             "request-failed": "Impossible de soumettre la demande.",
             "unsupported-action": "Action non supportée.",
           },
@@ -2067,8 +2288,8 @@ export const fr: TranslationDictionaryOverride = {
         openDocuments: "Ouvrir les documents",
         recheckSources: "Revérifier les rapports",
         creditCost: "Utilise {credits} crédits par rapport.",
-        copy: "Copy report",
-        print: "Print report",
+        copy: "Copier le rapport",
+        print: "Imprimer le rapport",
       },
       requirements: {
         pathology: "Compte rendu de pathologie",
@@ -2093,7 +2314,7 @@ export const fr: TranslationDictionaryOverride = {
       viewer: {
         title: "Rapport",
         description:
-          "Actualisez pour récupérer le dernier statut de Deep Research.",
+          "Actualisez pour récupérer le dernier statut de la recherche approfondie.",
         empty:
           "Sélectionnez une exécution pour voir le statut et les résultats.",
         emptyDescription:
@@ -2101,7 +2322,7 @@ export const fr: TranslationDictionaryOverride = {
         runCreated: "Créé",
         deepResearchAgent: "Recherche approfondie IA",
         processingHint:
-          "Deep Research est en cours. Actualisez dans un instant pour récupérer le rapport.",
+          "La recherche approfondie est en cours. Actualisez dans un instant pour récupérer le rapport.",
         queuedHint:
           "En file d’attente. Actualisez bientôt pour suivre la progression.",
         failedHint:
@@ -2126,11 +2347,12 @@ export const fr: TranslationDictionaryOverride = {
       toasts: {
         started: "Interprétation de pathologie moléculaire lancée.",
         refreshed: "Statut actualisé.",
-        alreadyLatest: "Latest report already matches the current inputs.",
+        alreadyLatest:
+          "Le dernier rapport correspond déjà aux données actuelles.",
         failed: "Une erreur est survenue. Veuillez réessayer.",
         paymentRequired:
           "Ajoutez des crédits pour générer un rapport. Cette analyse utilise {credits} crédits.",
-        copied: "Report copied to clipboard.",
+        copied: "Rapport copié dans le presse-papiers.",
       },
     },
     title: "Tableau de bord",
@@ -2326,7 +2548,7 @@ export const fr: TranslationDictionaryOverride = {
       },
     },
     sidebarCaregiver: {
-      supportHub: "Espace Aidant",
+      supportHub: "Espace de soutien",
       patientsCountTemplate: "Patients ({count})",
       items: {
         overview: "Synthèse",
@@ -2335,7 +2557,7 @@ export const fr: TranslationDictionaryOverride = {
         messages: "Messages",
       },
       roleCard: {
-        title: "Rôle Aidant",
+        title: "Rôle de soutien",
         description:
           "Accédez aux données de santé et communiquez en toute sécurité.",
       },
@@ -2532,6 +2754,11 @@ export const fr: TranslationDictionaryOverride = {
           tooLargeTemplate: "Fichier trop volumineux ({file} > {size} Mo).",
           successTemplate: "{file} ajouté avec succès.",
           unexpectedResponse: "Erreur serveur inattendue.",
+          unsupportedFileSignature: "Signature de fichier non prise en charge.",
+          signatureNotRecognised:
+            "Signature de fichier non reconnue. Téléversez un fichier PDF, JPEG ou PNG.",
+          mimeMismatchWarningTemplate:
+            "Contenu {detectedMime} détecté alors que le fichier était déclaré comme {declaredMime}.",
           uploadFailed: "Échec de l'envoi. Veuillez réessayer.",
           onlyPatientsCanUploadDocuments:
             "Seuls les patients peuvent téléverser des documents.",
@@ -2595,8 +2822,11 @@ export const fr: TranslationDictionaryOverride = {
           retryQueued: "Nouvel essai mis en file d’attente.",
           invalidPriority: "Priorité invalide.",
           priorityUpdatedTemplate: "Priorité mise à jour : {priority}.",
+          priorityAlreadySetTemplate:
+            "Le document est déjà défini sur la priorité {priority}.",
           noteRequired: "Une note est requise.",
           annotationAdded: "Note ajoutée.",
+          invalidAnnotationPayload: "Charge utile d'annotation invalide.",
           unsupportedAction: "Action non prise en charge.",
           requestFailed: "Échec de la requête. Veuillez réessayer.",
           onlyPatientsCanManageDocuments:
@@ -2612,6 +2842,16 @@ export const fr: TranslationDictionaryOverride = {
           documentReprocessingRequested: "Relance du traitement demandée.",
           documentNotFound: "Document introuvable.",
           documentDataUnavailable: "Données du document indisponibles.",
+          documentQueueNotConfigured:
+            "La file de documents n'est pas configurée. Veuillez contacter le support.",
+          documentTypeCannotBeReprocessedAutomatically:
+            "Ce type de document ne peut pas être retraité automatiquement.",
+          noMetadataChangesDetected:
+            "Aucune modification des métadonnées détectée.",
+          documentNotProcessedYet:
+            "Le document n'a pas encore été traité. Veuillez réessayer plus tard.",
+          structuredDataUpdateFailed:
+            "Nous avons enregistré votre markdown, mais nous n'avons pas pu mettre à jour les données structurées. Veuillez réessayer.",
           unsupportedExportFormat: "Format d’export non pris en charge.",
         },
         processing: {
@@ -2785,6 +3025,8 @@ export const fr: TranslationDictionaryOverride = {
     },
     assistant: {
       metaTitle: "Espace Assistant",
+      threadFallbackTitle: "Conversation sans titre",
+      sessionFromTemplate: "Session du {started}",
       actions: {
         missingSessionId: "ID de session manquant",
         unsupportedAction: "Action non supportée",
@@ -2894,6 +3136,8 @@ export const fr: TranslationDictionaryOverride = {
         failedToGetMessages: "Impossible de récupérer les messages.",
         failedToGetThreads: "Impossible de récupérer les conversations.",
         threadIdAndContentRequired: "L’ID du fil et le contenu sont requis.",
+        contentRequired: "Le message ne peut pas être vide.",
+        contentTooLong: "Le message est trop long (max. 10 000 caractères).",
         threadIdRequired: "L’ID du fil est requis.",
         messageIdRequired: "L’ID du message est requis.",
         invalidAction: "Action invalide.",
@@ -3193,6 +3437,50 @@ export const fr: TranslationDictionaryOverride = {
           status: "Statut",
         },
       },
+      mockEvents: {
+        initialConsultation: {
+          title: "Consultation initiale",
+          description:
+            "Premier rendez-vous pour discuter des symptômes et des antécédents médicaux",
+        },
+        bloodWorkResults: {
+          title: "Résultats d’analyses sanguines",
+          description: "Hémogramme complet et bilan métabolique effectués",
+        },
+        mriScan: {
+          title: "IRM",
+          description: "IRM réalisée pour évaluer les lésions articulaires",
+        },
+        treatmentPlanStarted: {
+          title: "Début du plan de traitement",
+          description: "Physiothérapie et traitement médicamenteux commencés",
+        },
+        progressReview: {
+          title: "Revue de progression",
+          description: "Contrôle mensuel pour suivre l’évolution du traitement",
+        },
+        biomarkerUpdate: {
+          title: "Mise à jour des biomarqueurs",
+          description: "Les marqueurs d’inflammation montrent une amélioration",
+        },
+        medicalDocumentUpload: {
+          title: "Téléversement de document médical",
+          description: "Rapport de référence du spécialiste téléversé",
+        },
+        medicationInteractionAlert: {
+          title: "Alerte : interaction médicamenteuse",
+          description:
+            "Interaction potentielle détectée entre les médicaments actuels",
+        },
+        followUpAppointment: {
+          title: "Rendez-vous de suivi",
+          description: "Revue trimestrielle avec le médecin traitant",
+        },
+        newPrescription: {
+          title: "Nouvelle ordonnance",
+          description: "Ordonnance de médicament mise à jour",
+        },
+      },
     },
     selfReports: {
       breadcrumb: "Mon suivi",
@@ -3424,6 +3712,8 @@ export const fr: TranslationDictionaryOverride = {
           "Les essais sélectionnés ne sont plus disponibles. Veuillez actualiser et réessayer.",
         shareSummaryBuildError:
           "Impossible de générer le résumé. Veuillez réessayer.",
+        insufficientData:
+          "Nous avons besoin d'au moins un document ou d'un auto‑rapport pour lancer la mise en correspondance des essais cliniques.",
         cloudflareError: "Environnement Cloudflare indisponible.",
         startMatchingError:
           "Impossible de lancer la recherche. Veuillez réessayer.",
@@ -3432,6 +3722,18 @@ export const fr: TranslationDictionaryOverride = {
         trialNotFound: "Essai non trouvé",
         assessError: "Impossible d'évaluer l'essai. Veuillez réessayer.",
         unsupportedAction: "Action non supportée.",
+      },
+      shareSummary: {
+        titleTemplate: "Liste d’essais cliniques pour {name}",
+        trialLineTemplate: "• {title} (NCT {nctId}) — {details}",
+        scoreTemplate: "Score {score}/100",
+        statusTemplate: "Statut : {status}.",
+        locationTemplate: "Lieu : {location}.",
+        sponsorTemplate: "Promoteur : {sponsor}.",
+        matchedTemplate: "Correspondances : {criteria}.",
+        missingTemplate: "Manque : {items}.",
+        footer:
+          "Préparé via l’assistant d’essais cliniques Polaris. Contactez-nous si vous avez besoin de détails d’éligibilité ou des prochaines étapes.",
       },
       toasts: {
         assessmentStarted:
@@ -3535,6 +3837,7 @@ export const fr: TranslationDictionaryOverride = {
           rationale: "Analyse",
           matchLevel: "Niveau de correspondance",
           score: "Score",
+          scoreValueTemplate: "{score}/100",
           matchedOn: "Identifié le",
           source: "Source",
           origin: "Via",
@@ -3627,6 +3930,8 @@ export const fr: TranslationDictionaryOverride = {
       },
       errors: {
         queryTooShort: "Dites-nous quoi chercher (au moins 8 caractères).",
+        insufficientData:
+          "Nous avons besoin d’au moins un document ou d’une auto-déclaration pour lancer une recherche approfondie.",
         unknownAction: "Action inconnue",
         roundSummaryFallback:
           "Impossible de générer un résumé pour cette étape.",
@@ -4108,22 +4413,24 @@ export const fr: TranslationDictionaryOverride = {
             "Crédits nécessaires pour les suggestions IA.",
 
           snapshotMissingError:
-            "We couldn't find any processed documents yet. Please upload a medical record and wait for it to finish processing.",
-          genericError: "Failed to get AI suggestions. Please try again.",
+            "Aucun document traité trouvé. Veuillez téléverser un dossier médical et attendre la fin du traitement.",
+          genericError:
+            "Impossible d'obtenir les suggestions IA. Veuillez réessayer.",
         },
         toasts: {
           guidelineSelectedTemplate: "Sélection : {guideline}",
         },
 
         creditsRequired: {
-          title: "Credits Required",
+          title: "Crédits requis",
           descriptionTemplate:
-            "You don't have enough credits to run this analysis. Each analysis costs {credits} credits.",
-          button: "Purchase Credits",
+            "Vous n'avez pas assez de crédits pour lancer cette analyse. Chaque analyse coûte {credits} crédits.",
+          button: "Acheter des crédits",
         },
         allGuidelines: {
-          title: "All NCCN Guidelines",
-          description: "Select the guideline that best matches your condition",
+          title: "Toutes les recommandations NCCN",
+          description:
+            "Sélectionnez la recommandation correspondant le mieux à votre pathologie",
         },
       },
       analysis: {
@@ -4149,6 +4456,7 @@ export const fr: TranslationDictionaryOverride = {
       progress: {
         title: "Analyse en cours",
         stageLabel: "Étape",
+        stageCounterTemplate: "{current}/{total}",
         estimatedTime: "~30-60 secondes.",
         takingLonger: "Un peu plus long que prévu...",
         canLeave: "Vous pouvez quitter la page, le traitement continue.",
@@ -4246,6 +4554,19 @@ export const fr: TranslationDictionaryOverride = {
         candid: "Franco",
       },
       report: {
+        fallback: {
+          executiveSummary:
+            "Cette seconde opinion n’a pas pu charger tous les détails. Veuillez relancer l’analyse si vous avez besoin d’informations à jour.",
+          diagnosticCertaintyExplanation:
+            "Les détails concernant la certitude diagnostique n’étaient pas disponibles dans ce rapport.",
+          diagnosticQuality:
+            "Aucune note sur la qualité diagnostique n’a été fournie.",
+          treatmentAssessment:
+            "Les détails de l’évaluation du traitement étaient manquants dans ce rapport.",
+          alignmentWithStandards:
+            "L’alignement sur les standards n’a pas été fourni.",
+          candidAssessment: "Évaluation franche non disponible.",
+        },
         badges: {
           severity: {
             critical: "Critique",
@@ -4606,6 +4927,7 @@ export const fr: TranslationDictionaryOverride = {
       progress: {
         title: "Analyse en cours",
         stageLabel: "Progression",
+        stageCounterTemplate: "{current}/{total}",
         estimatedTime: "Temps estimé : 1-2 minutes.",
         takingLonger: "Un peu plus long que prévu...",
         canLeave: "Vous pouvez quitter la page, le travail continue en fond.",
@@ -4757,7 +5079,18 @@ export const fr: TranslationDictionaryOverride = {
           queuedDescriptionFallback:
             "Export mis en file d’attente. Suivez l’avancement ci-dessous.",
           failedTitle: "Échec de l’export des données",
+          queueNotConfigured: "La file d’exportation n’est pas configurée.",
+          sectionRequired: "Sélectionnez au moins une section d’exportation.",
+          startFailed:
+            "Nous n’avons pas pu démarrer cet export. Veuillez réessayer bientôt.",
         },
+      },
+      apiErrors: {
+        campaignNotFound: "Campagne introuvable.",
+        campaignNotAcceptingResponses:
+          "Cette campagne n’accepte pas de réponses pour le moment.",
+        consentChangeNotConfirmed:
+          "Impossible de confirmer le changement de consentement.",
       },
       tips: {
         title: "Bon à savoir",

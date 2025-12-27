@@ -1,6 +1,7 @@
 import { format, type Locale, parseISO } from "date-fns";
 
 import { normalizeBiomarkerName } from "~/lib/clinical/biomarkers";
+import { en } from "~/lib/i18n/locales/en";
 
 import type {
   PatientBiomarkerReading,
@@ -45,33 +46,11 @@ export type SelfReportSummaryCopy = {
   summaryManyTemplate: string;
 };
 
-const defaultBiomarkerSummaryCopy: BiomarkerSummaryCopy = {
-  emptyNoNumeric:
-    "No numeric biomarker trends to display. Add a lab value with a number to see trends.",
-  emptyNoReadings:
-    "No biomarker readings captured yet. Add your first lab value so the assistant can surface trends and alerts.",
-  dateLabelTemplate: " on {date}",
-  flaggedOneTemplate:
-    "Polaris flagged 1 biomarker. {biomarker} measured {value}{unit}{dateLabel}.",
-  flaggedManyTemplate:
-    "Polaris flagged {count} biomarkers. {biomarker} measured {value}{unit}{dateLabel}.",
-  inRangeOneTemplate:
-    "This biomarker is trending within range. Latest {biomarker} recorded {value}{unit}{dateLabel}.",
-  inRangeManyTemplate:
-    "All {count} numeric biomarkers are trending within range. Latest {biomarker} recorded {value}{unit}{dateLabel}.",
-};
+const defaultBiomarkerSummaryCopy: BiomarkerSummaryCopy =
+  en.dashboard.biomarkers.assistantSummary;
 
-const defaultSelfReportSummaryCopy: SelfReportSummaryCopy = {
-  empty:
-    "No self reports captured yet. Share a quick note so the assistant can surface patterns for your care team.",
-  severityLabelTemplate: " ({severity})",
-  symptomLabelTemplate: " about {symptom}",
-  dateLabelTemplate: " recorded {date}",
-  summaryOneTemplate:
-    "Latest {category}{severityLabel}{symptomLabel}{dateLabel}. 1 note logged overall.",
-  summaryManyTemplate:
-    "Latest {category}{severityLabel}{symptomLabel}{dateLabel}. {count} notes logged overall.",
-};
+const defaultSelfReportSummaryCopy: SelfReportSummaryCopy =
+  en.dashboard.selfReports.assistantSummary;
 
 export function composeBiomarkerSummary(
   readings: PatientBiomarkerReading[],

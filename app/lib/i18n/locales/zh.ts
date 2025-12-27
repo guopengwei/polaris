@@ -90,6 +90,14 @@ export const zh: TranslationDictionaryOverride = {
       deleteAvatar: "删除头像",
       addAvatar: "添加头像",
     },
+    fileUpload: {
+      errors: {
+        invalidTypeTemplate: "文件“{file}”不是可接受的文件类型。",
+        maxFilesTemplate: "最多只能上传 {maxFiles} 个文件。",
+        someFilesTooLargeTemplate: "部分文件超过了最大大小 {maxSize}。",
+        fileTooLargeTemplateSingle: "文件超过了最大大小 {maxSize}。",
+      },
+    },
     aiTipBadge: {
       label: "Polaris 小贴士",
     },
@@ -130,6 +138,8 @@ export const zh: TranslationDictionaryOverride = {
       unknown: "未知",
       unauthorized: "未授权",
       forbidden: "禁止访问",
+      profileIncomplete: "个人资料未完善",
+      tooManyRequests: "请求过多",
       internalServerError: "服务器内部错误",
       methodNotAllowed: "方法不允许",
       invalidJsonPayload: "JSON 负载无效",
@@ -140,6 +150,130 @@ export const zh: TranslationDictionaryOverride = {
       invalidIntent: "意图无效",
       invalidAction: "操作无效。",
       invalidColorScheme: "配色方案无效",
+    },
+    auditLog: {
+      descriptions: {
+        viewedWorkspace: "查看了患者工作区",
+        viewedSummary: "查看了患者摘要",
+        viewedDocumentsTab: "查看了文档标签页",
+        viewedMessagesTab: "查看了消息标签页",
+        viewedTasksTab: "查看了任务标签页",
+        viewedAccessTab: "查看了访问权限标签页",
+        viewedDocument: "查看了文档",
+        viewedDocumentWithTitle: "查看了文档：{title}",
+        uploadedDocument: "上传了文档",
+        uploadedDocumentWithTitle: "上传了文档：{title}",
+        approvedExtraction: "批准了 AI 提取",
+        approvedExtractionWithTitle: "批准了 AI 提取：{title}",
+        sentMessage: "发送了消息",
+        markedMessagesRead: "将消息标记为已读",
+        markedMessagesReadWithCount: "将 {count} 条消息标记为已读",
+        createdTask: "创建了任务",
+        createdTaskWithTitle: "创建了任务：{title}",
+        updatedTask: "更新了任务",
+        updatedTaskWithTitle: "更新了任务：{title}",
+        updatedTaskFieldWithTitle: "更新了任务“{title}”的{field}",
+        movedTask: "移动了任务",
+        movedTaskWithDetails: "将任务“{title}”从 {from} 移动到 {to}",
+        changedAccessWithLevels: "将访问权限从 {prev} 更改为 {newLevel}",
+        updatedPermissions: "更新了权限",
+        requestedManageAccess: "请求了管理权限",
+        approvedManageAccessRequest: "批准了管理权限请求",
+        deniedManageAccessRequest: "拒绝了管理权限请求",
+      },
+      csvHeaders: {
+        id: "ID",
+        timestamp: "时间戳",
+        actorName: "操作者姓名",
+        actorEmail: "操作者邮箱",
+        actorRole: "操作者角色",
+        patientName: "患者姓名",
+        patientEmail: "患者邮箱",
+        action: "操作",
+        resourceType: "资源类型",
+        resourceId: "资源ID",
+        description: "描述",
+      },
+    },
+    patientContextSnapshot: {
+      headings: {
+        snapshot: "# 患者上下文快照",
+        documentSummaries: "## 文档摘要",
+        selfReports: "## 自主报告",
+        biomarkers: "## 生物标志物",
+        timeline: "## 时间线",
+        careTasks: "## 护理任务",
+        patientQuestions: "## 患者问题",
+      },
+      tables: {
+        selfReports: {
+          headers: {
+            date: "日期",
+            category: "类别",
+            symptom: "症状",
+            severity: "严重程度",
+            notes: "备注",
+          },
+        },
+        biomarkers: {
+          headers: {
+            biomarker: "生物标志物",
+            value: "数值",
+            flagged: "标记",
+            observed: "观察日期",
+          },
+        },
+        timeline: {
+          headers: {
+            date: "日期",
+            type: "类型",
+            title: "标题",
+            description: "描述",
+          },
+        },
+        careTasks: {
+          headers: {
+            status: "状态",
+            category: "类别",
+            priority: "优先级",
+            title: "标题",
+            due: "截止日期",
+          },
+        },
+      },
+      defaults: {
+        notReported: "未报告",
+        unknown: "未知",
+        unknownDate: "未知日期",
+        symptomCategory: "症状",
+        unknownBiomarker: "未知生物标志物",
+        yes: "是",
+        no: "否",
+        eventType: "事件",
+        untitledEvent: "无标题事件",
+        done: "已完成",
+        open: "未完成",
+        other: "其他",
+        normalPriority: "普通",
+        untitledTask: "无标题任务",
+        dash: "—",
+        recent: "最近",
+        sourceChat: "助手聊天",
+        sourceDeepSearch: "深度搜索",
+      },
+      documentSummaryUnavailableTemplate: "文档 {id} 的摘要尚不可用",
+      updatedTemplate: " _(更新于 {date})_",
+    },
+    tables: {
+      defaults: {
+        notReported: "未报告",
+        untitledSource: "未命名来源",
+      },
+      biomarkers: {
+        headers: {
+          observed: "观察日期",
+        },
+      },
     },
     shortcuts: {
       heading: "键盘快捷键",
@@ -267,7 +401,7 @@ export const zh: TranslationDictionaryOverride = {
     hero: {
       badge: "获取您想知道的一切",
       title: "AI驱动的个体化诊疗分析",
-      highlight: "您的自主决策，我们来支持。",
+      highlight: "您的决策，由我们赋能。",
       description:
         "Polaris 始终陪伴在您和家人身边。我们经过严格训练的 AI 将为您提供清晰、个性化的洞察，助您在治疗路上的每一步，都能做出明智而自信的决定。",
       primaryCta: "开启您的旅程",
@@ -847,6 +981,18 @@ export const zh: TranslationDictionaryOverride = {
         deleted: "患者已移除。",
         deleteFailed: "无法删除患者。",
       },
+      apiErrors: {
+        "email-already-exists": "使用该邮箱的用户已存在。",
+        "email-already-in-use": "该邮箱已被其他用户使用。",
+        "patient-load-failed": "无法加载患者详情。请重试。",
+        "patient-not-found": "未找到患者。",
+        "support-email-required": "需要支持团队邮箱。",
+        "support-email-not-caregiver": "该邮箱属于非支持团队成员账号。",
+        "support-member-create-failed": "无法创建支持团队成员。",
+        "support-connection-already-exists": "该支持团队成员已存在连接。",
+        "support-connection-load-failed": "无法加载支持连接。",
+        "support-connection-not-found": "未找到支持连接。",
+      },
       detail: {
         joinedTemplate: "已加入 {relative}",
         lastUpdatedTemplate: "最后更新于 {relative}",
@@ -980,6 +1126,11 @@ export const zh: TranslationDictionaryOverride = {
         created: "创建时间",
         completed: "完成时间",
         notAvailable: "—",
+        errors: {
+          export_section_required: "必须选择至少一个导出部分。",
+          consent_required: "导出活动数据前需要患者同意。",
+          unexpected_error: "发生意外错误。",
+        },
       },
       paymentBatches: {
         title: "付款批次",
@@ -1003,8 +1154,12 @@ export const zh: TranslationDictionaryOverride = {
         forbidden: "禁止访问",
         missingIntent: "缺少意图。",
         campaignReferenceMissing: "缺少活动引用。",
+        invalidCampaignStatus: "活动状态无效。",
+        campaignNotFound: "未找到活动。",
         statusRequired: "需要状态。",
         patientReferenceMissing: "缺少患者引用。",
+        patientConsentRequired: "该活动没有患者的有效同意。",
+        noPendingRewards: "该活动没有待处理的奖励。",
         unsupportedIntent: "不支持的管理端 Marketplace 意图。",
         internalServerError: "服务器内部错误。",
       },
@@ -1176,7 +1331,7 @@ export const zh: TranslationDictionaryOverride = {
         compliance_audit: "合规审计",
       },
       attentionReasonDescriptions: {
-        unread_message: "患者或照护者发送了尚未确认的新消息。",
+        unread_message: "患者或支持团队成员发送了尚未确认的新消息。",
         overdue_todo: "分配给该患者的支持任务已逾期。",
         due_soon_todo: "任务将在48小时内到期。",
         new_document: "最近上传的文档需要审核或批准提取。",
@@ -1210,7 +1365,7 @@ export const zh: TranslationDictionaryOverride = {
         messages: "消息",
         tasks: "任务",
         access: "访问",
-        marketplace: "Marketplace",
+        marketplace: "数据市场",
         guidelines: "指南解读",
         trials: "临床试验",
         biomarkers: "生物标志物",
@@ -1255,6 +1410,7 @@ export const zh: TranslationDictionaryOverride = {
         "content-required": "消息内容不能为空",
         "send-failed": "发送消息失败",
         "invalid-action": "操作无效",
+        "manage-required": "权限不足。需要管理权限。",
       },
       selectThreadPrompt: "选择会话查看消息",
       quickRepliesLabel: "快捷回复：",
@@ -1320,6 +1476,48 @@ export const zh: TranslationDictionaryOverride = {
         viewLabel: "视图",
       },
       empty: "未找到该患者的时间线事件。",
+      mockEvents: {
+        initialConsultation: {
+          title: "初次就诊",
+          description: "首次会面讨论症状和病史",
+        },
+        bloodWorkResults: {
+          title: "血液检查结果",
+          description: "已完成全血细胞计数和代谢面板检查",
+        },
+        mriScan: {
+          title: "MRI 扫描",
+          description: "进行 MRI 以评估关节损伤",
+        },
+        treatmentPlanStarted: {
+          title: "开始治疗计划",
+          description: "已启动物理治疗和用药方案",
+        },
+        progressReview: {
+          title: "进展复查",
+          description: "每月复查以监测治疗进展",
+        },
+        biomarkerUpdate: {
+          title: "生物标志物更新",
+          description: "炎症指标显示改善",
+        },
+        medicalDocumentUpload: {
+          title: "上传医疗文件",
+          description: "已上传专科转诊报告",
+        },
+        medicationInteractionAlert: {
+          title: "警报：药物相互作用",
+          description: "检测到当前用药之间可能存在相互作用",
+        },
+        followUpAppointment: {
+          title: "复诊预约",
+          description: "与初级保健医生进行季度复查",
+        },
+        newPrescription: {
+          title: "新处方",
+          description: "已更新药物处方",
+        },
+      },
     },
     biomarkers: {
       cardTitle: "患者生物标志物",
@@ -1644,6 +1842,10 @@ export const zh: TranslationDictionaryOverride = {
           errors: {
             "patient-id-required": "需要患者 ID。",
             "only-caregiver": "只有支持团队成员可以申请管理权限。",
+            "relationship-not-found": "未找到支持团队关系。",
+            "caregiver-not-active":
+              "只有处于有效状态的支持团队成员才能申请管理权限。",
+            "already-has-manage-access": "你已拥有管理权限。",
             "request-failed": "无法提交申请。",
             "unsupported-action": "不支持的操作。",
           },
@@ -1982,13 +2184,13 @@ export const zh: TranslationDictionaryOverride = {
       },
       viewer: {
         title: "报告",
-        description: "刷新以获取最新的 Deep Research 状态。",
+        description: "刷新以获取最新的深度研究状态。",
         empty: "选择一次运行以查看状态和结果。",
         emptyDescription:
           "从历史记录中选择一次运行，或开始新的分析以在此查看结果。",
         runCreated: "创建时间",
         deepResearchAgent: "AI 深度研究",
-        processingHint: "Deep Research 正在运行。稍后刷新获取报告。",
+        processingHint: "深度研究正在运行。稍后刷新获取报告。",
         queuedHint: "已排队。稍后刷新查看进度。",
         failedHint: "研究任务失败。验证报告后可重新运行。",
         emptyReportHint: "尚无报告。刷新以查看是否完成。",
@@ -2009,7 +2211,7 @@ export const zh: TranslationDictionaryOverride = {
       toasts: {
         started: "已启动分子病理解读。",
         refreshed: "状态已刷新。",
-        alreadyLatest: "Latest report already matches the current inputs.",
+        alreadyLatest: "最新报告已与当前输入匹配。",
         failed: "出现问题，请重试。",
         paymentRequired:
           "请充值积分以生成报告。本次分析将使用 {credits} 个积分。",
@@ -2277,7 +2479,7 @@ export const zh: TranslationDictionaryOverride = {
       highSeverityNotes: "高严重性笔记",
       captureHowYouFeel: "记录今日感受",
       captureHowYouFeelDescription:
-        "简短的每日笔记有助于您的护理团队了解什么有效。从症状、情绪或药物反应开始记录。",
+        "简短的每日笔记有助于您的支持团队了解什么有效。从症状、情绪或药物反应开始记录。",
       addSelfReport: "添加自主报告",
       sharingPatternTip:
         "想与支持团队分享某种模式？标记您的笔记，他们将在摘要中收到更新。",
@@ -2358,7 +2560,7 @@ export const zh: TranslationDictionaryOverride = {
       secureAccessDescription: "您拥有以下患者数据的安全访问权限。",
       readyToSupport: "准备好提供支持",
       readyToSupportDescription:
-        "一旦患者接受您加入其护理团队的邀请，他们就会出现在这里。",
+        "一旦患者接受您加入其支持团队的邀请，他们就会出现在这里。",
       pendingInvitationsCount: "待处理邀请（{count}）",
       acceptInvitations: "接受邀请，开始协作支持他们的健康旅程。",
       allCaughtUp: "全部处理完毕",
@@ -2401,6 +2603,11 @@ export const zh: TranslationDictionaryOverride = {
           tooLargeTemplate: "{file} 大小超过 {size}MB 限制。",
           successTemplate: "{file} 上传成功。",
           unexpectedResponse: "服务器响应异常。",
+          unsupportedFileSignature: "不支持的文件签名。",
+          signatureNotRecognised:
+            "无法识别文件签名。请上传 PDF、JPEG 或 PNG 文件。",
+          mimeMismatchWarningTemplate:
+            "检测到 {detectedMime} 内容，但文件声明为 {declaredMime}。",
           uploadFailed: "上传失败，请重试。",
           onlyPatientsCanUploadDocuments: "仅患者可以上传文档。",
           documentFileRequired: "需要上传文档文件。",
@@ -2453,8 +2660,10 @@ export const zh: TranslationDictionaryOverride = {
           retryQueued: "已排队重试。",
           invalidPriority: "优先级无效。",
           priorityUpdatedTemplate: "优先级已更新为 {priority}。",
+          priorityAlreadySetTemplate: "该文档已设置为 {priority} 优先级。",
           noteRequired: "请填写备注。",
           annotationAdded: "备注已添加。",
+          invalidAnnotationPayload: "注释数据无效。",
           unsupportedAction: "不支持的操作。",
           requestFailed: "请求失败，请重试。",
           onlyPatientsCanManageDocuments: "仅患者可以管理文档。",
@@ -2467,12 +2676,19 @@ export const zh: TranslationDictionaryOverride = {
           documentReprocessingRequested: "已发起文档重新处理。",
           documentNotFound: "未找到文档。",
           documentDataUnavailable: "文档数据不可用。",
+          documentQueueNotConfigured: "文档队列未配置。请联系支持。",
+          documentTypeCannotBeReprocessedAutomatically:
+            "此类文档无法自动重新处理。",
+          noMetadataChangesDetected: "未检测到元数据更改。",
+          documentNotProcessedYet: "文档尚未处理完成。请稍后重试。",
+          structuredDataUpdateFailed:
+            "已保存你的 Markdown，但无法更新结构化数据。请重试。",
           unsupportedExportFormat: "不支持的导出格式。",
         },
         status: {
           saving: "保存中…",
           notReviewed: "未审核",
-          reviewedByCareTeam: " · 已由护理团队审核",
+          reviewedByCareTeam: " · 已由支持团队审核",
           reviewedTemplate: "已审核 {relative}{reviewer}",
         },
         processing: {
@@ -2493,7 +2709,7 @@ export const zh: TranslationDictionaryOverride = {
         reviewOptionalLabel: "可选步骤",
         notReviewedYet: "尚未审核。",
         reviewStatusNotReviewed: "未审核",
-        reviewedByCareTeam: "已由护理团队审核",
+        reviewedByCareTeam: "已由支持团队审核",
         reprocessWithGemini: "使用 AI 重新处理",
         reprocessing: "正在重新处理...",
         extractionDetails: "提取详情",
@@ -2514,7 +2730,7 @@ export const zh: TranslationDictionaryOverride = {
         saving: "正在保存...",
         saveNote: "保存笔记",
         notesAndHighlights: "笔记与高亮",
-        noAnnotations: "暂无注释。您可以记录结论或问题，以便与护理团队讨论。",
+        noAnnotations: "暂无注释。您可以记录结论或问题，以便与支持团队讨论。",
         added: "已添加",
         documentMetadata: "文档元数据",
         operationalDetails: "操作详情与追踪。",
@@ -2643,6 +2859,8 @@ export const zh: TranslationDictionaryOverride = {
     },
     assistant: {
       metaTitle: "AI助手工作区",
+      threadFallbackTitle: "未命名对话",
+      sessionFromTemplate: "会话（{started}）",
       actions: {
         missingSessionId: "缺少会话 ID",
         unsupportedAction: "不支持的操作",
@@ -2746,6 +2964,8 @@ export const zh: TranslationDictionaryOverride = {
         failedToGetMessages: "无法获取消息。",
         failedToGetThreads: "无法获取对话列表。",
         threadIdAndContentRequired: "需要对话 ID 和内容。",
+        contentRequired: "消息不能为空。",
+        contentTooLong: "消息过长（最多 10,000 个字符）。",
         threadIdRequired: "需要对话 ID。",
         messageIdRequired: "需要消息 ID。",
         invalidAction: "操作无效。",
@@ -3040,6 +3260,48 @@ export const zh: TranslationDictionaryOverride = {
           status: "状态",
         },
       },
+      mockEvents: {
+        initialConsultation: {
+          title: "初次就诊",
+          description: "首次会面讨论症状和病史",
+        },
+        bloodWorkResults: {
+          title: "血液检查结果",
+          description: "已完成全血细胞计数和代谢面板检查",
+        },
+        mriScan: {
+          title: "MRI 扫描",
+          description: "进行 MRI 以评估关节损伤",
+        },
+        treatmentPlanStarted: {
+          title: "开始治疗计划",
+          description: "已启动物理治疗和用药方案",
+        },
+        progressReview: {
+          title: "进展复查",
+          description: "每月复查以监测治疗进展",
+        },
+        biomarkerUpdate: {
+          title: "生物标志物更新",
+          description: "炎症指标显示改善",
+        },
+        medicalDocumentUpload: {
+          title: "上传医疗文件",
+          description: "已上传专科转诊报告",
+        },
+        medicationInteractionAlert: {
+          title: "警报：药物相互作用",
+          description: "检测到当前用药之间可能存在相互作用",
+        },
+        followUpAppointment: {
+          title: "复诊预约",
+          description: "与初级保健医生进行季度复查",
+        },
+        newPrescription: {
+          title: "新处方",
+          description: "已更新药物处方",
+        },
+      },
     },
     selfReports: {
       breadcrumb: "自主报告",
@@ -3047,7 +3309,7 @@ export const zh: TranslationDictionaryOverride = {
       pageDescription: "记录每日症状、健康状况更新以及个人笔记。",
       assistantSummary: {
         empty:
-          "还没有记录自主报告。写一条简短备注，AI助手就能为您的照护团队发现模式。",
+          "还没有记录自主报告。写一条简短备注，AI助手就能为您的支持团队发现模式。",
         severityLabelTemplate: "（{severity}）",
         symptomLabelTemplate: "，症状：{symptom}",
         dateLabelTemplate: "，记录于{date}",
@@ -3071,7 +3333,7 @@ export const zh: TranslationDictionaryOverride = {
         trigger: "添加笔记",
         title: "添加自主报告",
         description:
-          "记录即时状况，帮助AI助手和您的护理团队监控就诊间隔期间的病情趋势。",
+          "记录即时状况，帮助AI助手和您的支持团队监控就诊间隔期间的病情趋势。",
         form: {
           categoryLabel: "类别",
           categoryPlaceholder: "例如：症状、情绪",
@@ -3263,6 +3525,7 @@ export const zh: TranslationDictionaryOverride = {
         shareSummaryError: "请至少选择一项临床试验以生成摘要。",
         shareSummaryMismatch: "所选临床试验已不再可用。请刷新并重试。",
         shareSummaryBuildError: "无法生成摘要。请重试。",
+        insufficientData: "运行临床试验匹配需要至少一份文档或自我报告。",
         cloudflareError: "Cloudflare 环境不可用。",
         startMatchingError: "无法启动临床试验匹配。请重试。",
         trialIdRequired: "需要临床试验 ID",
@@ -3270,6 +3533,18 @@ export const zh: TranslationDictionaryOverride = {
         trialNotFound: "未找到临床试验",
         assessError: "无法评估临床试验。请重试。",
         unsupportedAction: "不支持的操作。",
+      },
+      shareSummary: {
+        titleTemplate: "{name} 的临床试验候选清单",
+        trialLineTemplate: "• {title} (NCT {nctId}) — {details}",
+        scoreTemplate: "评分 {score}/100",
+        statusTemplate: "状态：{status}。",
+        locationTemplate: "地点：{location}。",
+        sponsorTemplate: "赞助方：{sponsor}。",
+        matchedTemplate: "匹配：{criteria}。",
+        missingTemplate: "缺失：{items}。",
+        footer:
+          "由 Polaris 临床试验助手整理生成。如需更完整的入组资格细节或下一步建议，请联系。",
       },
       toasts: {
         assessmentStarted: "评估已开始。结果将很快显示。",
@@ -3329,7 +3604,7 @@ export const zh: TranslationDictionaryOverride = {
         info: {
           title: "为什么要分享此摘要？",
           description:
-            "此摘要汇总了临床试验亮点、资格评分和关键细节，方便您的护理团队快速采取行动。您也可以将此摘要发送给 Polaris AI助手，以获取后续步骤的建议。",
+            "此摘要汇总了临床试验亮点、资格评分和关键细节，方便您的支持团队快速采取行动。您也可以将此摘要发送给 Polaris AI助手，以获取后续步骤的建议。",
           openAssistant: "打开AI助手工作区",
         },
         selectedTrials: "已选临床试验",
@@ -3369,6 +3644,7 @@ export const zh: TranslationDictionaryOverride = {
           rationale: "理由",
           matchLevel: "匹配等级",
           score: "评分",
+          scoreValueTemplate: "{score}/100",
           matchedOn: "匹配时间",
           source: "来源",
           origin: "匹配来源",
@@ -3456,6 +3732,7 @@ export const zh: TranslationDictionaryOverride = {
       },
       errors: {
         queryTooShort: "告诉我们要研究什么（至少 8 个字符）。",
+        insufficientData: "运行深度检索需要至少一份文档或自我报告。",
         unknownAction: "未知操作",
         roundSummaryFallback: "无法生成此轮摘要。",
       },
@@ -3891,22 +4168,22 @@ export const zh: TranslationDictionaryOverride = {
           paymentRequiredMessage: "您需要点数才能获取 AI 建议。",
 
           snapshotMissingError:
-            "We couldn't find any processed documents yet. Please upload a medical record and wait for it to finish processing.",
-          genericError: "Failed to get AI suggestions. Please try again.",
+            "尚未找到已处理的文档。请上传医疗记录并等待处理完成。",
+          genericError: "获取 AI 建议失败。请重试。",
         },
         toasts: {
           guidelineSelectedTemplate: "已选择：{guideline}",
         },
 
         creditsRequired: {
-          title: "Credits Required",
+          title: "积分不足",
           descriptionTemplate:
-            "You don't have enough credits to run this analysis. Each analysis costs {credits} credits.",
-          button: "Purchase Credits",
+            "您的积分不足以运行此分析。每次分析需消耗 {credits} 积分。",
+          button: "购买积分",
         },
         allGuidelines: {
-          title: "All NCCN Guidelines",
-          description: "Select the guideline that best matches your condition",
+          title: "所有 NCCN 指南",
+          description: "选择最符合您病情的指南",
         },
       },
       analysis: {
@@ -3931,6 +4208,7 @@ export const zh: TranslationDictionaryOverride = {
       progress: {
         title: "指南分析",
         stageLabel: "阶段进度",
+        stageCounterTemplate: "{current}/{total}",
         estimatedTime: "通常需要 30-60 秒。",
         takingLonger: "处理时间较长，请耐心等待...",
         canLeave: "仍在处理中。您可以安全离开此页面。",
@@ -4021,6 +4299,16 @@ export const zh: TranslationDictionaryOverride = {
         candid: "坦诚意见",
       },
       report: {
+        fallback: {
+          executiveSummary:
+            "此第二意见无法加载完整细节。如需更新的洞见，请重新运行分析。",
+          diagnosticCertaintyExplanation:
+            "本报告中缺少关于诊断确定性的详细信息。",
+          diagnosticQuality: "未提供诊断质量说明。",
+          treatmentAssessment: "本报告中缺少治疗评估的详细信息。",
+          alignmentWithStandards: "未提供与标准的一致性说明。",
+          candidAssessment: "未提供坦率评估。",
+        },
         badges: {
           severity: {
             critical: "紧急",
@@ -4360,6 +4648,7 @@ export const zh: TranslationDictionaryOverride = {
       progress: {
         title: "第二诊疗分析",
         stageLabel: "阶段进度",
+        stageCounterTemplate: "{current}/{total}",
         estimatedTime: "通常需要 1-2 分钟。",
         takingLonger: "耗时比预期稍长。请耐心等待...",
         canLeave: "仍在处理中。您可以安全地离开此页面。",
@@ -4568,7 +4857,15 @@ export const zh: TranslationDictionaryOverride = {
           queuedDescriptionTemplate: "已将 {count} 条记录加入导出队列。",
           queuedDescriptionFallback: "导出任务已排队。请在下方查看完成情况。",
           failedTitle: "导出数据失败",
+          queueNotConfigured: "导出队列未配置。",
+          sectionRequired: "请至少选择一个导出部分。",
+          startFailed: "无法开始导出。请稍后再试。",
         },
+      },
+      apiErrors: {
+        campaignNotFound: "未找到活动。",
+        campaignNotAcceptingResponses: "该活动当前不接受回应。",
+        consentChangeNotConfirmed: "无法确认同意变更。",
       },
       tips: {
         title: "市场小贴士",
@@ -4942,7 +5239,7 @@ export const zh: TranslationDictionaryOverride = {
             },
             messages: {
               name: "消息",
-              description: "来自护理团队的新消息提醒",
+              description: "来自支持团队的新消息提醒",
             },
             biomarkers: {
               name: "生物标志物",
@@ -5058,7 +5355,7 @@ export const zh: TranslationDictionaryOverride = {
         },
         laneDescriptions: {
           todo: "新的或未分配的支持工作。",
-          inProgress: "护理团队成员正在积极处理这些任务。",
+          inProgress: "支持团队成员正在积极处理这些任务。",
           done: "最近完成的工作和跟进。",
         },
         summary: {
