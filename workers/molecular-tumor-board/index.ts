@@ -515,13 +515,24 @@ async function processTask(
         );
         payload.interactionId = undefined;
         currentInteraction = null;
-      } else if (error.status === 499 && message.action === "start") {
+      } else if (error.status === 499) {
         logger.warn(
-          "Deep Research interaction cancelled (499). Restarting interaction.",
-          { interactionId: payload.interactionId },
+          "Deep Research interaction fetch cancelled (499). Re-enqueueing poll.",
+          { interactionId: payload.interactionId, action: message.action },
         );
-        payload.interactionId = undefined;
-        currentInteraction = null;
+
+        await db
+          .update(aiTasks)
+          .set({ updatedAt: now })
+          .where(eq(aiTasks.id, message.taskId));
+
+        await db
+          .update(molecularTumorBoardReports)
+          .set({ updatedAt: now })
+          .where(eq(molecularTumorBoardReports.id, message.taskId));
+
+        await enqueuePoll(context.env, message, RETRY_DELAY_SECONDS);
+        return;
       } else {
         throw error;
       }
@@ -614,9 +625,11 @@ async function processTask(
       .update(aiTasks)
       .set({
         status: resolveAiTaskStatus(interaction.status),
+        lastError: null,
         traceId: interaction.id,
         payload: JSON.stringify(payload),
         startedAt: now,
+        completedAt: null,
         updatedAt: now,
       })
       .where(eq(aiTasks.id, message.taskId));
@@ -625,7 +638,9 @@ async function processTask(
       .update(molecularTumorBoardReports)
       .set({
         status: resolveAiTaskStatus(interaction.status),
+        lastError: null,
         startedAt: now,
+        completedAt: null,
         updatedAt: now,
       })
       .where(eq(molecularTumorBoardReports.id, message.taskId));
@@ -670,6 +685,7 @@ async function processTask(
         .update(aiTasks)
         .set({
           status: "completed",
+          lastError: null,
           completedAt: now,
           updatedAt: now,
         })
@@ -680,6 +696,7 @@ async function processTask(
         .set({
           status: "completed",
           reportMarkdown,
+          lastError: null,
           completedAt: now,
           updatedAt: now,
         })

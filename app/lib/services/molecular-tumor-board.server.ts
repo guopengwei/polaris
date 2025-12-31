@@ -490,6 +490,7 @@ export async function startMolecularTumorBoardTask(
             lastError: null,
             attempts: 0,
             queuedAt: now,
+            completedAt: null,
             updatedAt: now,
           })
           .where(eq(aiTasks.id, existingTask.id)),
@@ -498,6 +499,8 @@ export async function startMolecularTumorBoardTask(
           .update(molecularTumorBoardReports)
           .set({
             status: "queued",
+            lastError: null,
+            completedAt: null,
             updatedAt: now,
           })
           .where(eq(molecularTumorBoardReports.id, existingTask.id)),

@@ -196,13 +196,26 @@ describe("molecular tumor board service", () => {
 
     // 2. Simulate task failure
     const { db } = context;
+    const failureTimestamp = new Date();
     await db
       .update(aiTasks)
       .set({
         status: "failed",
         lastError: "Some random error",
+        completedAt: failureTimestamp,
       })
       .where(eq(aiTasks.id, result1.taskId))
+      .run();
+
+    await db
+      .update(molecularTumorBoardReports)
+      .set({
+        status: "failed",
+        lastError: "Some random error",
+        completedAt: failureTimestamp,
+        updatedAt: failureTimestamp,
+      })
+      .where(eq(molecularTumorBoardReports.id, result1.taskId))
       .run();
 
     // Check it is failed
@@ -210,6 +223,12 @@ describe("molecular tumor board service", () => {
       where: (tasks, { eq }) => eq(tasks.id, result1.taskId),
     });
     expect(failedTask?.status).toBe("failed");
+
+    const failedReport = await db.query.molecularTumorBoardReports.findFirst({
+      where: (reports, { eq }) => eq(reports.id, result1.taskId),
+    });
+    expect(failedReport?.status).toBe("failed");
+    expect(failedReport?.lastError).toBe("Some random error");
 
     // 3. Retry with same inputs
     const result2 = await startMolecularTumorBoardTask(context.env, {
@@ -229,6 +248,14 @@ describe("molecular tumor board service", () => {
     expect(updatedTask?.status).toBe("queued");
     expect(updatedTask?.lastError).toBeNull();
     expect(updatedTask?.attempts).toBe(0);
+    expect(updatedTask?.completedAt).toBeNull();
+
+    const updatedReport = await db.query.molecularTumorBoardReports.findFirst({
+      where: (reports, { eq }) => eq(reports.id, result1.taskId),
+    });
+    expect(updatedReport?.status).toBe("queued");
+    expect(updatedReport?.lastError).toBeNull();
+    expect(updatedReport?.completedAt).toBeNull();
 
     const queueMessages = context.queues.molecularTumorBoard.drain();
     expect(queueMessages).toHaveLength(1); // Should be re-enqueued
