@@ -23,9 +23,9 @@ import {
   useRevalidator,
 } from "react-router";
 import { toast } from "sonner";
-import { Streamdown } from "streamdown";
 
 import { PaymentRequiredPrompt } from "~/components/billing";
+import { PageHeader } from "~/components/layout/page-header";
 import { Badge } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
 import {
@@ -35,6 +35,7 @@ import {
   CardHeader,
   CardTitle,
 } from "~/components/ui/card";
+import { Markdown } from "~/components/ui/markdown";
 import { ScrollArea } from "~/components/ui/scroll-area";
 import { MOLECULAR_TUMOR_BOARD_CREDITS } from "~/lib/constants/credits";
 import { isPatientRole } from "~/lib/constants/roles";
@@ -419,7 +420,7 @@ export default function MolecularTumorBoardRoute() {
                       onClick={() => revalidator.revalidate()}
                     >
                       <RefreshCwIcon
-                        className={`mr-2 size-3.5 ${isRevalidating ? "animate-spin" : ""}`}
+                        className={`mr-2 size-3.5 ${isRevalidating ? "animate-spin motion-reduce:animate-none" : ""}`}
                         aria-hidden
                       />
                       {boardT.actions.recheckSources}
@@ -465,7 +466,7 @@ export default function MolecularTumorBoardRoute() {
 
         <div className="space-y-4 print:space-y-0">
           {!selectedTask ? (
-            <div className="flex h-[400px] flex-col items-center justify-center rounded-lg border border-dashed p-12 text-center print:hidden">
+            <div className="flex min-h-[min(60svh,25rem)] flex-col items-center justify-center rounded-lg border border-dashed p-12 text-center print:hidden">
               <MicroscopeIcon className="mb-4 size-10 text-muted-foreground/40" />
               <h3 className="font-semibold text-lg">{boardT.history.empty}</h3>
               <p className="mt-1 max-w-sm text-muted-foreground text-sm">
@@ -473,7 +474,7 @@ export default function MolecularTumorBoardRoute() {
               </p>
             </div>
           ) : (
-            <Card className="flex min-h-[600px] flex-col print:min-h-0 print:border-none print:shadow-none">
+            <Card className="flex min-h-0 flex-col lg:h-[70svh] print:h-auto print:min-h-0 print:border-none print:shadow-none">
               <CardHeader className="border-b bg-muted/5 print:hidden">
                 <div className="flex flex-wrap items-center justify-between gap-4">
                   <div className="space-y-1">
@@ -533,7 +534,7 @@ export default function MolecularTumorBoardRoute() {
                           disabled={fetcher.state !== "idle"}
                         >
                           <RefreshCwIcon
-                            className={`mr-2 size-3.5 ${fetcher.state !== "idle" ? "animate-spin" : ""}`}
+                            className={`mr-2 size-3.5 ${fetcher.state !== "idle" ? "animate-spin motion-reduce:animate-none" : ""}`}
                             aria-hidden
                           />
                           {boardT.actions.refresh}
@@ -551,13 +552,13 @@ export default function MolecularTumorBoardRoute() {
                 </div>
               )}
 
-              <CardContent className="flex-1 p-0">
+              <CardContent className="flex min-h-0 flex-1 flex-col p-0">
                 {selectedTask.reportMarkdown ? (
-                  <ScrollArea className="h-[800px] print:h-auto">
+                  <ScrollArea className="min-h-0 flex-1 print:h-auto">
                     <div className="p-6 md:p-8 print:p-0">
-                      <div className="prose prose-sm dark:prose-invert max-w-none prose-headings:font-semibold prose-a:text-primary hover:prose-a:underline">
-                        <Streamdown>{selectedTask.reportMarkdown}</Streamdown>
-                      </div>
+                      <Markdown className="[&>*]:overflow-wrap-anywhere text-sm">
+                        {selectedTask.reportMarkdown}
+                      </Markdown>
                     </div>
                   </ScrollArea>
                 ) : (
@@ -565,7 +566,7 @@ export default function MolecularTumorBoardRoute() {
                     {selectedTask.status === "processing" ? (
                       <div className="space-y-3">
                         <div className="relative mx-auto flex size-12">
-                          <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-sky-400 opacity-75" />
+                          <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-sky-400 opacity-75 motion-reduce:hidden" />
                           <span className="relative inline-flex size-12 items-center justify-center rounded-full border border-sky-500/20 bg-sky-500/10">
                             <SparklesIcon className="size-6 text-sky-600 dark:text-sky-400" />
                           </span>
@@ -585,7 +586,7 @@ export default function MolecularTumorBoardRoute() {
                             disabled={fetcher.state !== "idle"}
                           >
                             <RefreshCwIcon
-                              className={`mr-2 size-4 ${fetcher.state !== "idle" ? "animate-spin" : ""}`}
+                              className={`mr-2 size-4 ${fetcher.state !== "idle" ? "animate-spin motion-reduce:animate-none" : ""}`}
                             />
                             {boardT.actions.retry}
                           </Button>
@@ -613,19 +614,19 @@ function MolecularTumorBoardHero({
   return (
     <Card className="overflow-hidden border-slate-200 bg-gradient-to-br from-indigo-50 via-white to-purple-50 shadow-sm dark:border-slate-800 dark:from-slate-900 dark:via-slate-950 dark:to-slate-900">
       <CardHeader className="pb-4">
-        <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
-          <div className="space-y-3">
-            <div className="inline-flex items-center gap-2 rounded-full bg-white/70 px-3 py-1 font-semibold text-indigo-800 text-xs shadow-sm ring-1 ring-indigo-100 dark:bg-slate-800/70 dark:text-indigo-100 dark:ring-slate-700">
-              <MicroscopeIcon className="h-4 w-4" />
-              {t.breadcrumb}
-            </div>
-            <CardTitle className="text-2xl sm:text-3xl">
-              {t.pageTitle}
-            </CardTitle>
-            <CardDescription className="max-w-3xl text-base text-slate-800 leading-relaxed dark:text-slate-200">
-              {t.description}
-            </CardDescription>
+        <div className="space-y-3">
+          <div className="inline-flex items-center gap-2 rounded-full bg-white/70 px-3 py-1 font-semibold text-indigo-800 text-xs shadow-sm ring-1 ring-indigo-100 dark:bg-slate-800/70 dark:text-indigo-100 dark:ring-slate-700">
+            <MicroscopeIcon className="h-4 w-4" />
+            {t.breadcrumb}
           </div>
+          <PageHeader
+            size="lg"
+            title={t.pageTitle}
+            description={t.description}
+            className="sm:flex-col lg:flex-row"
+            titleClassName="text-2xl leading-none sm:text-3xl"
+            descriptionClassName="max-w-3xl text-base text-slate-800 leading-relaxed dark:text-slate-200"
+          />
         </div>
       </CardHeader>
     </Card>
@@ -644,7 +645,7 @@ function MolecularTumorBoardProgressCard({
       <CardContent className="flex items-center justify-between p-6">
         <div className="flex items-center gap-4">
           <div className="relative flex size-10 items-center justify-center">
-            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-sky-400 opacity-75" />
+            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-sky-400 opacity-75 motion-reduce:hidden" />
             <span className="relative inline-flex size-10 items-center justify-center rounded-full bg-sky-500 text-white shadow-sm">
               <SparklesIcon className="size-5" />
             </span>

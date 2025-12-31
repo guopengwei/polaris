@@ -9,7 +9,7 @@ Welcome to the Polaris engineering documentation. This directory contains all te
 - **[Operations](./operations/README.md)**: Runbooks, deployment guides, and troubleshooting.
 - **[API Reference](./api/README.md)**: API specifications and integration guides.
 
-## contributing
+## Contributing
 
 To add a new piece of documentation:
 

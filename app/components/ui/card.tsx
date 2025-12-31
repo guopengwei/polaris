@@ -1,5 +1,6 @@
 import type * as React from "react";
 
+import { Slot } from "@radix-ui/react-slot";
 import { cn } from "~/lib/utils";
 
 function Card({ className, ...props }: React.ComponentProps<"div">) {
@@ -28,9 +29,15 @@ function CardHeader({ className, ...props }: React.ComponentProps<"div">) {
   );
 }
 
-function CardTitle({ className, ...props }: React.ComponentProps<"div">) {
+type CardTitleProps = React.ComponentProps<"div"> & {
+  asChild?: boolean;
+};
+
+function CardTitle({ className, asChild, ...props }: CardTitleProps) {
+  const Comp = asChild ? Slot : "div";
+
   return (
-    <div
+    <Comp
       data-slot="card-title"
       className={cn("font-semibold leading-none", className)}
       {...props}
@@ -38,9 +45,19 @@ function CardTitle({ className, ...props }: React.ComponentProps<"div">) {
   );
 }
 
-function CardDescription({ className, ...props }: React.ComponentProps<"div">) {
+type CardDescriptionProps = React.ComponentProps<"div"> & {
+  asChild?: boolean;
+};
+
+function CardDescription({
+  className,
+  asChild,
+  ...props
+}: CardDescriptionProps) {
+  const Comp = asChild ? Slot : "div";
+
   return (
-    <div
+    <Comp
       data-slot="card-description"
       className={cn("text-muted-foreground text-sm", className)}
       {...props}

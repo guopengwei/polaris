@@ -1,4 +1,3 @@
-import { formatDistanceToNowStrict, parseISO } from "date-fns";
 import { ClockIcon, GripVerticalIcon, PlusIcon } from "lucide-react";
 import type { KeyboardEvent } from "react";
 import { useEffect, useId, useMemo, useState } from "react";
@@ -25,6 +24,7 @@ import {
   SheetTitle,
 } from "~/components/ui/sheet";
 import { Textarea } from "~/components/ui/textarea";
+import { useRelativeTimeFormatter } from "~/hooks/use-relative-time";
 import { useTranslations } from "~/lib/i18n/context";
 import type { TranslationDictionary } from "~/lib/i18n/types";
 import type {
@@ -204,6 +204,8 @@ function TaskColumn({
               variant="ghost"
               disabled={!canManage || isSubmitting}
               title={canManage ? t.addTask : t.addTaskDisabled}
+              aria-label={canManage ? t.addTask : t.addTaskDisabled}
+              aria-pressed={isAdding}
               onClick={() => setIsAdding((value) => !value)}
             >
               <PlusIcon className="size-4" />
@@ -334,8 +336,17 @@ function TaskCard({
   const updateFetcher = useFetcher<{ status?: string; error?: string }>();
   const isUpdating = updateFetcher.state !== "idle";
   const [keyboardHandleActive, setKeyboardHandleActive] = useState(false);
+  const formatRelativeTime = useRelativeTimeFormatter();
   const dragHandleId = useId();
   const handleInstructionsId = `${dragHandleId}-instructions`;
+
+  const formatRelative = (value: string) => {
+    const timestamp = Date.parse(value);
+    if (Number.isNaN(timestamp)) {
+      return t.relativeFallback;
+    }
+    return formatRelativeTime(value);
+  };
   const titleId = `${dragHandleId}-title`;
   const moveDownTargetId = afterNextTaskId ?? null;
   const previousColumnFirstTaskId = previousColumnId
@@ -493,9 +504,7 @@ function TaskCard({
       ) : null}
       <div className="mt-3 flex flex-wrap items-center gap-3 text-muted-foreground text-xs">
         {task.dueDate ? (
-          <span>
-            {t.due.replace("{date}", formatRelative(task.dueDate, t))}
-          </span>
+          <span>{t.due.replace("{date}", formatRelative(task.dueDate))}</span>
         ) : (
           <span>{t.noDueDate}</span>
         )}
@@ -675,6 +684,15 @@ function TaskDetailSheet({
   const task = detail?.task ?? null;
   const isOpen = Boolean(task);
   const isSaving = fetcher.state !== "idle";
+  const formatRelativeTime = useRelativeTimeFormatter();
+
+  const formatRelative = (value: string) => {
+    const timestamp = Date.parse(value);
+    if (Number.isNaN(timestamp)) {
+      return t.relativeFallback;
+    }
+    return formatRelativeTime(value);
+  };
 
   // Load activity when task changes
   useEffect(() => {
@@ -709,7 +727,7 @@ function TaskDetailSheet({
       <div className="mt-2 flex items-center justify-between">
         <span className="text-muted-foreground">{t.summary.dueDate}</span>
         <span className="font-medium">
-          {task.dueDate ? formatRelative(task.dueDate, t) : t.summary.notSet}
+          {task.dueDate ? formatRelative(task.dueDate) : t.summary.notSet}
         </span>
       </div>
       <div className="mt-2 flex items-center justify-between">
@@ -839,7 +857,6 @@ function TaskDetailSheet({
                                   activity.createdAt instanceof Date
                                     ? activity.createdAt.toISOString()
                                     : String(activity.createdAt),
-                                  t,
                                 )}
                               </p>
                             </div>
@@ -911,7 +928,6 @@ function TaskDetailSheet({
                                   activity.createdAt instanceof Date
                                     ? activity.createdAt.toISOString()
                                     : String(activity.createdAt),
-                                  t,
                                 )}
                               </p>
                             </div>
@@ -947,21 +963,24 @@ const priorityVariant: Record<
   urgent: "destructive",
 };
 
-function formatRelative(value: string, t: TaskBoardTranslations) {
-  try {
-    return formatDistanceToNowStrict(parseISO(value), { addSuffix: true });
-  } catch {
-    return t.relativeFallback;
-  }
-}
-
 function toDateInputValue(value: string | null) {
   if (!value) return "";
-  try {
-    return parseISO(value).toISOString().slice(0, 10);
-  } catch {
+
+  const match = /^([0-9]{4})-([0-9]{2})-([0-9]{2})$/.exec(value);
+  if (match) {
+    return value;
+  }
+
+  const timestamp = Date.parse(value);
+  if (Number.isNaN(timestamp)) {
     return "";
   }
+
+  const date = new Date(timestamp);
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
 }
 
 function translateError(

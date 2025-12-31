@@ -21,6 +21,7 @@ import {
 } from "react-router";
 import { toast } from "sonner";
 import { PurchaseCreditsDialog } from "~/components/billing";
+import { PageHeader } from "~/components/layout/page-header";
 import { DeepSearchProgressCard } from "~/components/patient/deep-search/ProgressCard";
 import { DeepSearchReportCard } from "~/components/patient/deep-search/ReportCard";
 import { DeepSearchReportModal } from "~/components/patient/deep-search/ReportModal";
@@ -37,12 +38,12 @@ import {
 import { Input } from "~/components/ui/input";
 import { ScrollArea } from "~/components/ui/scroll-area";
 import { Separator } from "~/components/ui/separator";
+import { useReducedMotion } from "~/hooks/use-reduced-motion";
 import {
   CREDITS_PER_ANALYSIS,
   getRunsFromCredits,
 } from "~/lib/constants/credits";
 import {
-  DEEP_SEARCH_FALLBACK_ROUND_SUMMARY,
   DEEP_SEARCH_NEW_SEARCH_QUERY_PARAM,
   DEEP_SEARCH_NEW_SEARCH_QUERY_VALUE,
 } from "~/lib/constants/deep-search";
@@ -64,53 +65,6 @@ import { PaymentRequiredError } from "~/lib/services/payment-gate.server";
 import { requireUser } from "~/middlewares/auth-guard";
 
 const DEEP_SEARCH_ROUTE = "/dashboard/deep-search" as const;
-const ROUTE_LOG_SCOPE = "dashboard:deep-search" as const;
-
-type RouteLogLevel = "debug" | "info" | "warn" | "error";
-
-function logRouteEvent(
-  level: RouteLogLevel,
-  message: string,
-  meta?: Record<string, unknown>,
-) {
-  const payload = meta
-    ? { scope: ROUTE_LOG_SCOPE, ...meta }
-    : { scope: ROUTE_LOG_SCOPE };
-  switch (level) {
-    case "debug":
-      console.debug(message, payload);
-      break;
-    case "info":
-      console.info(message, payload);
-      break;
-    case "warn":
-      console.warn(message, payload);
-      break;
-    case "error":
-      console.error(message, payload);
-      break;
-    default:
-      console.log(message, payload);
-  }
-}
-
-function previewForLog(value: string | null | undefined, length = 160) {
-  if (!value) {
-    return null;
-  }
-  const trimmed = value.trim();
-  if (trimmed.length <= length) {
-    return trimmed;
-  }
-  return `${trimmed.slice(0, length)}...`;
-}
-
-function isFallbackRoundSummary(summary: string | null | undefined) {
-  if (!summary) {
-    return true;
-  }
-  return summary.trim() === DEEP_SEARCH_FALLBACK_ROUND_SUMMARY;
-}
 
 type RouteContext = {
   cloudflare: {
@@ -162,11 +116,6 @@ export async function loader({ request }: LoaderFunctionArgs) {
   const requestedReportId = startNewSearch
     ? null
     : url.searchParams.get("reportId");
-  logRouteEvent("info", "Loading deep search dashboard", {
-    patientId: user.id,
-    requestedReportId,
-    startNewSearch,
-  });
 
   const reports = await listDeepSearchReports(user.id);
   const pendingReportId =
@@ -178,65 +127,20 @@ export async function loader({ request }: LoaderFunctionArgs) {
   if (!startNewSearch && requestedReportId) {
     if (reports.some((report) => report.id === requestedReportId)) {
       fallbackId = requestedReportId;
-    } else {
-      logRouteEvent("warn", "Requested deep search report not found", {
-        patientId: user.id,
-        requestedReportId,
-      });
     }
   }
 
   if (!fallbackId && pendingReportId) {
     fallbackId = pendingReportId;
-    logRouteEvent("info", "Auto-selected pending deep search report", {
-      patientId: user.id,
-      pendingReportId,
-      startNewSearch,
-    });
   }
 
   if (!fallbackId && !startNewSearch) {
     fallbackId = reports.at(0)?.id ?? null;
   }
 
-  logRouteEvent("debug", "Resolved deep search report list", {
-    patientId: user.id,
-    reportCount: reports.length,
-    fallbackId,
-  });
   const activeReport = fallbackId
     ? await getDeepSearchReport(user.id, fallbackId, uiLanguage)
     : null;
-
-  if (activeReport) {
-    logRouteEvent("info", "Active deep search report loaded", {
-      patientId: user.id,
-      reportId: activeReport.report.id,
-      status: activeReport.report.status,
-      totalRounds: activeReport.report.totalRounds,
-      currentRound: activeReport.report.currentRound,
-      roundCount: activeReport.rounds.length,
-    });
-    const fallbackRounds = activeReport.rounds
-      .filter((round) => isFallbackRoundSummary(round.summary))
-      .map((round) => round.roundNumber);
-    if (fallbackRounds.length > 0) {
-      logRouteEvent(
-        "warn",
-        "Active deep search report has fallback summaries",
-        {
-          patientId: user.id,
-          reportId: activeReport.report.id,
-          fallbackRounds,
-        },
-      );
-    }
-  } else {
-    logRouteEvent("debug", "No active deep search report available", {
-      patientId: user.id,
-      fallbackId,
-    });
-  }
 
   return data<LoaderData>({
     reports,
@@ -267,24 +171,10 @@ export async function action({
     resolution: languageResolution,
   });
   const resolvedLanguage = languageResolution.language;
-  logRouteEvent("info", "Processing deep search action", {
-    patientId: user.id,
-    intent: typeof intent === "string" ? intent : null,
-    language: resolvedLanguage,
-  });
 
   if (intent === "start-deep-search") {
     const userQuery = formData.get("userQuery");
     if (typeof userQuery !== "string" || userQuery.trim().length < 8) {
-      logRouteEvent(
-        "warn",
-        "Rejected deep search request due to invalid query",
-        {
-          patientId: user.id,
-          queryLength:
-            typeof userQuery === "string" ? userQuery.trim().length : null,
-        },
-      );
       return data<ActionResult>(
         {
           success: false,
@@ -294,11 +184,6 @@ export async function action({
       );
     }
     const trimmedQuery = userQuery.trim();
-    logRouteEvent("info", "Queueing deep search request", {
-      patientId: user.id,
-      queryPreview: previewForLog(trimmedQuery),
-      queryLength: trimmedQuery.length,
-    });
     try {
       const { reportId } = await triggerDeepSearch(env, {
         patientId: user.id,
@@ -306,10 +191,6 @@ export async function action({
         userRole: user.role,
         userQuery: trimmedQuery,
         language: resolvedLanguage,
-      });
-      logRouteEvent("info", "Deep search request enqueued", {
-        patientId: user.id,
-        reportId,
       });
       return data<ActionResult>({ success: true, reportId });
     } catch (error) {
@@ -341,10 +222,6 @@ export async function action({
     }
   }
 
-  logRouteEvent("warn", "Unknown deep search action intent", {
-    patientId: user.id,
-    intent: typeof intent === "string" ? intent : null,
-  });
   return data<ActionResult>(
     { success: false, error: "unknown_action" },
     { status: 400 },
@@ -360,6 +237,7 @@ export default function DeepSearchDashboardPage() {
   const revalidator = useRevalidator();
   const { language } = useI18n();
   const t = useTranslations().dashboard.deepSearch;
+  const prefersReducedMotion = useReducedMotion();
   const wasSubmitting = useRef(false);
   const searchPanelRef = useRef<HTMLDivElement | null>(null);
   const [historyFilter, setHistoryFilter] = useState("");
@@ -430,11 +308,11 @@ export default function DeepSearchDashboardPage() {
   useEffect(() => {
     if (startNewSearch && searchPanelRef.current) {
       searchPanelRef.current.scrollIntoView({
-        behavior: "smooth",
+        behavior: prefersReducedMotion ? "auto" : "smooth",
         block: "start",
       });
     }
-  }, [startNewSearch]);
+  }, [prefersReducedMotion, startNewSearch]);
 
   useEffect(() => {
     if (!paymentRequired) return;
@@ -515,11 +393,6 @@ export default function DeepSearchDashboardPage() {
 
   return (
     <div className="space-y-8">
-      <div className="sr-only">
-        <h1>{t.pageTitle}</h1>
-        <p>{t.pageDescription}</p>
-      </div>
-
       <DeepSearchHero t={t} />
 
       {isProgressView && activeReport && (
@@ -672,7 +545,7 @@ export default function DeepSearchDashboardPage() {
                   {previousSearchesCopy.noMatches}
                 </div>
               ) : (
-                <ScrollArea className="h-[360px] pr-2">
+                <ScrollArea className="pr-2 lg:max-h-[min(60svh,28rem)]">
                   <div className="space-y-3">
                     {filteredReports.map((report) => (
                       <DeepSearchReportCard
@@ -758,19 +631,18 @@ function DeepSearchHero({
   return (
     <Card className="overflow-hidden border-slate-200 bg-gradient-to-br from-violet-50 via-white to-fuchsia-50 shadow-sm dark:border-slate-800 dark:from-slate-900 dark:via-slate-950 dark:to-slate-900">
       <CardHeader className="pb-4">
-        <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
-          <div className="space-y-3">
-            <div className="inline-flex items-center gap-2 rounded-full bg-white/70 px-3 py-1 font-semibold text-violet-800 text-xs shadow-sm ring-1 ring-violet-100 dark:bg-slate-800/70 dark:text-violet-100 dark:ring-slate-700">
-              <SparklesIcon className="h-4 w-4" />
-              {t.pageTitle}
-            </div>
-            <CardTitle className="text-2xl sm:text-3xl">
-              {t.pageTitle}
-            </CardTitle>
-            <CardDescription className="max-w-3xl text-base text-slate-800 leading-relaxed dark:text-slate-200">
-              {t.pageDescription}
-            </CardDescription>
+        <div className="space-y-3">
+          <div className="inline-flex items-center gap-2 rounded-full bg-white/70 px-3 py-1 font-semibold text-violet-800 text-xs shadow-sm ring-1 ring-violet-100 dark:bg-slate-800/70 dark:text-violet-100 dark:ring-slate-700">
+            <SparklesIcon className="h-4 w-4" />
+            {t.pageTitle}
           </div>
+          <PageHeader
+            size="lg"
+            title={t.pageTitle}
+            description={t.pageDescription}
+            titleClassName="text-2xl leading-none sm:text-3xl"
+            descriptionClassName="max-w-3xl text-base text-slate-800 leading-relaxed dark:text-slate-200"
+          />
         </div>
       </CardHeader>
     </Card>

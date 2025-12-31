@@ -1,7 +1,7 @@
-import { formatDistanceToNowStrict, parseISO } from "date-fns";
-import { useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import type { ActionFunctionArgs, LoaderFunctionArgs } from "react-router";
 import { data, useFetcher, useLoaderData } from "react-router";
+import { PageHeader } from "~/components/layout/page-header";
 import { Badge } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "~/components/ui/card";
@@ -13,6 +13,7 @@ import {
   SelectValue,
 } from "~/components/ui/select";
 import { Separator } from "~/components/ui/separator";
+import { useRelativeTimeFormatter } from "~/hooks/use-relative-time";
 import { isCaregiverRole } from "~/lib/constants/roles";
 import { useTranslations } from "~/lib/i18n/context";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries";
@@ -106,6 +107,7 @@ export default function SupportPatientAccessRoute() {
   const summary = useLoaderData<typeof loader>();
   const { common, supportWorkspace } = useTranslations();
   const t = supportWorkspace.access;
+  const pageTitle = supportWorkspace.layout.tabs.access;
   const resourceTypes = useMemo(() => {
     const unique = new Set(
       summary.auditEntries.map((entry) => entry.resourceType),
@@ -123,6 +125,7 @@ export default function SupportPatientAccessRoute() {
 
   return (
     <div className="space-y-6">
+      <PageHeader as="h2" size="md" title={pageTitle} />
       <PermissionCard viewer={summary.viewer} t={t} />
       <CaregiverList caregivers={summary.caregivers} t={t} />
       <AuditTimeline
@@ -177,6 +180,7 @@ function PermissionCard({
     : viewer.role === "admin"
       ? t.permission.status.fullAccess
       : t.permission.status.waiting;
+  const formatRelative = useRelativeTimeLabel(t.relativeFallback);
 
   return (
     <Card>
@@ -194,7 +198,7 @@ function PermissionCard({
           <p className="text-muted-foreground text-xs">
             {t.caregivers.acceptedAtTemplate.replace(
               "{relative}",
-              formatRelative(viewer.caregiverAccess.acceptedAt, t),
+              formatRelative(viewer.caregiverAccess.acceptedAt),
             )}
           </p>
         ) : null}
@@ -253,6 +257,7 @@ function CaregiverList({
   caregivers: SupportPatientAccessSummary["caregivers"];
   t: AccessTranslations;
 }) {
+  const formatRelative = useRelativeTimeLabel(t.relativeFallback);
   return (
     <Card>
       <CardHeader>
@@ -293,11 +298,11 @@ function CaregiverList({
                 {caregiver.acceptedAt
                   ? t.caregivers.acceptedAtTemplate.replace(
                       "{relative}",
-                      formatRelative(caregiver.acceptedAt, t),
+                      formatRelative(caregiver.acceptedAt),
                     )
                   : t.caregivers.invitedAtTemplate.replace(
                       "{relative}",
-                      formatRelative(caregiver.invitedAt, t),
+                      formatRelative(caregiver.invitedAt),
                     )}
               </div>
             </div>
@@ -328,6 +333,7 @@ function AuditTimeline({
   common: TranslationDictionary["common"];
 }) {
   const now = Date.now();
+  const formatRelative = useRelativeTimeLabel(t.relativeFallback);
   const timeframeThreshold =
     timeframe === "all"
       ? null
@@ -418,7 +424,7 @@ function AuditTimeline({
               </p>
               <p className="text-muted-foreground text-xs">
                 {entry.actorName ?? t.audit.actorFallback} •{" "}
-                {formatRelative(entry.createdAt, t)}
+                {formatRelative(entry.createdAt)}
               </p>
               {entry.resourceId ? (
                 <p className="text-muted-foreground text-xs">
@@ -436,16 +442,19 @@ function AuditTimeline({
   );
 }
 
-function formatRelative(
-  value: string | null | undefined,
-  t: AccessTranslations,
-) {
-  if (!value) return t.relativeFallback;
-  try {
-    return formatDistanceToNowStrict(parseISO(value), { addSuffix: true });
-  } catch {
-    return t.relativeFallback;
-  }
+function useRelativeTimeLabel(fallback: string) {
+  const formatRelativeTime = useRelativeTimeFormatter({ numeric: "always" });
+  return useCallback(
+    (value: string | null | undefined) => {
+      if (!value) {
+        return fallback;
+      }
+
+      const formatted = formatRelativeTime(value);
+      return formatted === value ? fallback : formatted;
+    },
+    [fallback, formatRelativeTime],
+  );
 }
 
 function formatAccessLevel(level: CaregiverAccessLevel, t: AccessTranslations) {

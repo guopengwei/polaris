@@ -19,15 +19,15 @@ export function TypingIndicator({ name, className }: TypingIndicatorProps) {
     >
       <div className="flex gap-1">
         <span
-          className="size-2 animate-bounce rounded-full bg-current"
+          className="size-2 animate-bounce rounded-full bg-current motion-reduce:animate-none"
           style={{ animationDelay: "0ms" }}
         />
         <span
-          className="size-2 animate-bounce rounded-full bg-current"
+          className="size-2 animate-bounce rounded-full bg-current motion-reduce:animate-none"
           style={{ animationDelay: "150ms" }}
         />
         <span
-          className="size-2 animate-bounce rounded-full bg-current"
+          className="size-2 animate-bounce rounded-full bg-current motion-reduce:animate-none"
           style={{ animationDelay: "300ms" }}
         />
       </div>

@@ -1,4 +1,3 @@
-import { formatDistanceToNowStrict, parseISO } from "date-fns";
 import { useState } from "react";
 
 import { Badge } from "~/components/ui/badge";
@@ -11,6 +10,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "~/components/ui/select";
+import { useRelativeTimeFormatter } from "~/hooks/use-relative-time";
 import { useTranslations } from "~/lib/i18n/context";
 import type { PatientAuditEntry } from "~/lib/services/patient-audit.server";
 
@@ -32,6 +32,7 @@ export function RecentActivity({
   const translations = useTranslations();
   const t = translations.dashboard.access.audit;
   const accessT = translations.dashboard.access;
+  const formatRelativeTime = useRelativeTimeFormatter();
 
   const [timeframe, setTimeframe] = useState("all");
   const [resourceTypeFilter, setResourceTypeFilter] = useState("all");
@@ -77,6 +78,17 @@ export function RecentActivity({
       ? filteredEntries
       : filteredEntries.slice(0, initialLimit);
   const canToggle = hasLimit && filteredEntries.length > initialLimit;
+
+  const formatEntryTime = (value: string | null | undefined) => {
+    if (!value) {
+      return accessT.relativeFallback;
+    }
+    const timestamp = Date.parse(value);
+    if (Number.isNaN(timestamp)) {
+      return accessT.relativeFallback;
+    }
+    return formatRelativeTime(value);
+  };
 
   return (
     <Card>
@@ -138,9 +150,7 @@ export function RecentActivity({
               <div className="mt-1 flex flex-wrap items-center gap-2 text-muted-foreground text-xs">
                 <span>{entry.actorName ?? t.actorFallback}</span>
                 <span>•</span>
-                <span>
-                  {formatRelative(entry.createdAt, accessT.relativeFallback)}
-                </span>
+                <span>{formatEntryTime(entry.createdAt)}</span>
                 {entry.actorRole ? (
                   <>
                     <span>•</span>
@@ -167,15 +177,6 @@ export function RecentActivity({
       </CardContent>
     </Card>
   );
-}
-
-function formatRelative(value: string | null | undefined, fallback: string) {
-  if (!value) return fallback;
-  try {
-    return formatDistanceToNowStrict(parseISO(value), { addSuffix: true });
-  } catch {
-    return fallback;
-  }
 }
 
 function formatResourceType(

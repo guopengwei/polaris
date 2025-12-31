@@ -1,10 +1,11 @@
 import type { SecondOpinionPayload } from "@workers/second-opinion/types";
-import { formatDistanceToNowStrict, parseISO } from "date-fns";
+import { useCallback } from "react";
 import type { LoaderFunctionArgs } from "react-router";
 import { data, Link, useLoaderData } from "react-router";
-import { Streamdown } from "streamdown";
+import { PageHeader } from "~/components/layout/page-header";
 import { Button } from "~/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "~/components/ui/card";
+import { useRelativeTimeFormatter } from "~/hooks/use-relative-time";
 import { isCaregiverRole } from "~/lib/constants/roles";
 import { useTranslations } from "~/lib/i18n/context";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries";
@@ -67,6 +68,7 @@ function SummaryTab({ summary }: { summary: SupportPatientSummary }) {
   const translations = useTranslations();
   const t = translations.supportWorkspace.summary;
   const messagesT = translations.supportWorkspace.messages;
+  const pageTitle = translations.supportWorkspace.layout.tabs.summary;
   const {
     patient,
     guidelineSummary,
@@ -87,28 +89,28 @@ function SummaryTab({ summary }: { summary: SupportPatientSummary }) {
     : t.insights.secondOpinion.empty;
 
   const common = translations.common;
+  const formatRelativeTime = useRelativeTimeFormatter({ numeric: "always" });
+  const formatRelative = useCallback(
+    (value: string | null | undefined) => {
+      if (!value) return t.relativeFallbacks.unknown;
+      const formatted = formatRelativeTime(value);
+      return formatted === value ? t.relativeFallbacks.recently : formatted;
+    },
+    [
+      formatRelativeTime,
+      t.relativeFallbacks.unknown,
+      t.relativeFallbacks.recently,
+    ],
+  );
 
   return (
     <div className="space-y-6">
-      <Card>
-        <CardHeader className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <p className="text-muted-foreground text-xs uppercase">
-              {t.overview.label}
-            </p>
-            <h2 className="font-semibold text-2xl">
-              {patient.preferredName ?? patient.name}
-            </h2>
-            {patient.diagnosis ? (
-              <p className="text-muted-foreground text-sm">
-                {t.overview.diagnosisLabel.replace(
-                  "{diagnosis}",
-                  patient.diagnosis,
-                )}
-              </p>
-            ) : null}
-          </div>
-          <div className="flex flex-wrap gap-2">
+      <PageHeader
+        as="h2"
+        size="md"
+        title={pageTitle}
+        actions={
+          <div className="flex flex-wrap justify-start gap-2 sm:justify-end">
             <Button asChild size="sm" variant="secondary">
               <Link to={`${supportBase}/documents`}>
                 {t.overview.buttons.documents}
@@ -125,6 +127,26 @@ function SummaryTab({ summary }: { summary: SupportPatientSummary }) {
               </Link>
             </Button>
           </div>
+        }
+      />
+      <Card>
+        <CardHeader className="space-y-2">
+          <div className="space-y-1">
+            <p className="text-muted-foreground text-xs uppercase">
+              {t.overview.label}
+            </p>
+            <h3 className="font-semibold text-2xl">
+              {patient.preferredName ?? patient.name}
+            </h3>
+            {patient.diagnosis ? (
+              <p className="text-muted-foreground text-sm">
+                {t.overview.diagnosisLabel.replace(
+                  "{diagnosis}",
+                  patient.diagnosis,
+                )}
+              </p>
+            ) : null}
+          </div>
         </CardHeader>
       </Card>
 
@@ -136,6 +158,7 @@ function SummaryTab({ summary }: { summary: SupportPatientSummary }) {
           ctaLabel={t.insights.guideline.cta}
           ctaHref={`${supportBase}/guidelines`}
           t={t}
+          formatRelative={formatRelative}
         />
         <InsightCard
           title={t.insights.secondOpinion.title}
@@ -144,6 +167,7 @@ function SummaryTab({ summary }: { summary: SupportPatientSummary }) {
           ctaLabel={t.insights.secondOpinion.cta}
           ctaHref={`${supportBase}/second-opinion`}
           t={t}
+          formatRelative={formatRelative}
         />
       </div>
 
@@ -167,7 +191,7 @@ function SummaryTab({ summary }: { summary: SupportPatientSummary }) {
                           doc.status as keyof typeof common.status
                         ] ?? doc.status,
                       )
-                      .replace("{relative}", formatRelative(doc.uploadedAt, t))}
+                      .replace("{relative}", formatRelative(doc.uploadedAt))}
                   </span>
                 </div>
               ))
@@ -199,7 +223,7 @@ function SummaryTab({ summary }: { summary: SupportPatientSummary }) {
                       {task.dueDate
                         ? t.tasks.dueTemplate.replace(
                             "{relative}",
-                            formatRelative(task.dueDate, t),
+                            formatRelative(task.dueDate),
                           )
                         : t.tasks.noDueDate}
                     </span>
@@ -259,7 +283,7 @@ function SummaryTab({ summary }: { summary: SupportPatientSummary }) {
                   {message.content}
                 </p>
                 <p className="text-muted-foreground text-xs">
-                  {formatRelative(message.createdAt, t)}
+                  {formatRelative(message.createdAt)}
                 </p>
               </div>
             ))
@@ -281,6 +305,7 @@ function InsightCard({
   ctaHref,
   ctaLabel,
   t,
+  formatRelative,
 }: {
   title: string;
   description: string;
@@ -288,6 +313,7 @@ function InsightCard({
   ctaHref: string;
   ctaLabel: string;
   t: SummaryTranslations;
+  formatRelative: (value: string | null | undefined) => string;
 }) {
   return (
     <Card>
@@ -295,15 +321,15 @@ function InsightCard({
         <CardTitle className="text-lg">{title}</CardTitle>
       </CardHeader>
       <CardContent className="space-y-3 text-sm">
-        <div className="line-clamp-8 break-words text-muted-foreground leading-relaxed [p]:mb-0">
-          <Streamdown>{description}</Streamdown>
-        </div>
+        <p className="line-clamp-8 whitespace-pre-line break-words text-muted-foreground leading-relaxed">
+          {description}
+        </p>
         <div className="flex items-center justify-between text-muted-foreground text-xs">
           <span>
             {timestamp
               ? t.insightCard.updatedTemplate.replace(
                   "{relative}",
-                  formatRelative(timestamp, t),
+                  formatRelative(timestamp),
                 )
               : t.insightCard.noActivity}
           </span>
@@ -317,18 +343,6 @@ function InsightCard({
       </CardContent>
     </Card>
   );
-}
-
-function formatRelative(
-  value: string | null | undefined,
-  t: SummaryTranslations,
-) {
-  if (!value) return t.relativeFallbacks.unknown;
-  try {
-    return formatDistanceToNowStrict(parseISO(value), { addSuffix: true });
-  } catch {
-    return t.relativeFallbacks.recently;
-  }
 }
 
 function extractSecondOpinionSummary(

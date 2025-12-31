@@ -7,3 +7,5 @@ This directory contains guides for deploying, monitoring, and maintaining Polari
 *   **[Deployment](./deployment.md)**: How to deploy to staging and production.
 *   **[Local Development](./local-development.md)**: Setting up your environment.
 *   **[Monitoring](./monitoring.md)**: Understanding metrics and alerts.
+*   **[Admin Manual](./admin-manual.md)**: Creating and operating admin accounts.
+*   **[Load Test](./load-test.md)**: Stress testing the ingestion pipeline.

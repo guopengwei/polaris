@@ -4,19 +4,14 @@ import { useEffect, useMemo, useState } from "react";
 import type { ActionFunctionArgs, LoaderFunctionArgs } from "react-router";
 import { data, useFetcher, useLoaderData, useRevalidator } from "react-router";
 import { toast } from "sonner";
+import { PageHeader } from "~/components/layout/page-header";
 import { DeepSearchProgressCard } from "~/components/patient/deep-search/ProgressCard";
 import { DeepSearchReportCard } from "~/components/patient/deep-search/ReportCard";
 import { DeepSearchReportModal } from "~/components/patient/deep-search/ReportModal";
 import { DeepSearchSearchForm } from "~/components/patient/deep-search/SearchForm";
 import { Alert, AlertDescription, AlertTitle } from "~/components/ui/alert";
 import { Button } from "~/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "~/components/ui/card";
+import { Card, CardContent } from "~/components/ui/card";
 import { ScrollArea } from "~/components/ui/scroll-area";
 import { Separator } from "~/components/ui/separator";
 import { useI18n, useTranslations } from "~/lib/i18n/context";
@@ -222,23 +217,26 @@ export default function SupportPatientDeepSearchRoute() {
         </Alert>
       )}
 
+      <PageHeader
+        as="h2"
+        size="md"
+        title={
+          <span className="inline-flex items-center gap-2">
+            <SearchIcon className="size-5" aria-hidden />
+            {t.cardTitle}
+          </span>
+        }
+        description={t.cardDescription}
+        actions={
+          canManage ? (
+            <Button onClick={handleNewSearch} disabled={showNewSearch}>
+              {t.actions.newSearch}
+            </Button>
+          ) : null
+        }
+      />
+
       <Card>
-        <CardHeader>
-          <div className="flex items-start justify-between gap-4">
-            <div>
-              <CardTitle className="flex items-center gap-2">
-                <SearchIcon className="size-5" />
-                {t.cardTitle}
-              </CardTitle>
-              <CardDescription>{t.cardDescription}</CardDescription>
-            </div>
-            {canManage && (
-              <Button onClick={handleNewSearch} disabled={showNewSearch}>
-                {t.actions.newSearch}
-              </Button>
-            )}
-          </div>
-        </CardHeader>
         <CardContent>
           <div className="flex gap-6">
             {/* Sidebar */}

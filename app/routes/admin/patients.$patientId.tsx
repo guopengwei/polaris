@@ -1,11 +1,11 @@
 import { parseWithZod } from "@conform-to/zod";
-import { formatDistanceToNowStrict } from "date-fns";
 import { useEffect } from "react";
 import { data, href, useFetcher, useRevalidator } from "react-router";
 import { toast } from "sonner";
 import { AddSupportDialog } from "~/components/admin/patients/add-support-dialog";
 import { EditPatientDialog } from "~/components/admin/patients/edit-patient-dialog";
 import { EditSupportDialog } from "~/components/admin/patients/edit-support-dialog";
+import { PageHeader } from "~/components/layout/page-header";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -35,6 +35,7 @@ import {
   TableHeader,
   TableRow,
 } from "~/components/ui/table";
+import { useRelativeTimeFormatter } from "~/hooks/use-relative-time";
 import { useTranslations } from "~/lib/i18n/context";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries";
 import { formatTranslation } from "~/lib/i18n/format";
@@ -204,9 +205,15 @@ export default function AdminPatientDetailRoute({
   const commonT = t.common;
   const { patient } = loaderData;
   const revalidator = useRevalidator();
+  const formatRelativeTime = useRelativeTimeFormatter({ numeric: "always" });
   const deleteFetcher = useFetcher<AdminPatientActionResponse>({
     key: `patient-delete-${patient.id}`,
   });
+
+  const joinedRelative =
+    formatRelativeTime(patient.createdAt) || patientsT.table.notAvailable;
+  const updatedRelative =
+    formatRelativeTime(patient.updatedAt) || patientsT.table.notAvailable;
 
   useEffect(() => {
     if (deleteFetcher.state !== "idle" || !deleteFetcher.data) {
@@ -228,58 +235,61 @@ export default function AdminPatientDetailRoute({
   return (
     <div className="space-y-6">
       <Card>
-        <CardHeader className="flex flex-wrap items-start justify-between gap-4">
-          <div>
-            <CardTitle className="text-2xl">{patient.name}</CardTitle>
-            <CardDescription>{patient.email}</CardDescription>
-          </div>
-          <div className="flex items-center gap-2">
-            <Badge variant="outline">
-              {formatTranslation(patientsT.detail.joinedTemplate, {
-                relative: formatRelative(
-                  patient.createdAt,
-                  patientsT.table.notAvailable,
-                ),
-              })}
-            </Badge>
-            <EditPatientDialog
-              patient={patient}
-              onSuccess={() => revalidator.revalidate()}
-            />
-            <AlertDialog>
-              <AlertDialogTrigger
-                className={buttonVariants({ variant: "ghost", size: "sm" })}
-              >
-                {commonT.actions.delete}
-              </AlertDialogTrigger>
-              <AlertDialogContent>
-                <AlertDialogHeader>
-                  <AlertDialogTitle>
-                    {patientsT.table.deleteDialog.title}
-                  </AlertDialogTitle>
-                  <AlertDialogDescription>
-                    {patientsT.table.deleteDialog.description}
-                  </AlertDialogDescription>
-                </AlertDialogHeader>
-                <AlertDialogFooter>
-                  <AlertDialogCancel>
-                    {patientsT.table.deleteDialog.cancel}
-                  </AlertDialogCancel>
-                  <AlertDialogAction
-                    className={buttonVariants({ variant: "destructive" })}
-                    onClick={() => {
-                      const formData = new FormData();
-                      formData.append("intent", "admin:patient:delete");
-                      formData.append("patientId", patient.id);
-                      deleteFetcher.submit(formData, { method: "post" });
-                    }}
+        <CardHeader>
+          <PageHeader
+            size="lg"
+            title={patient.name}
+            description={patient.email}
+            actions={
+              <>
+                <Badge variant="outline">
+                  {formatTranslation(patientsT.detail.joinedTemplate, {
+                    relative: joinedRelative,
+                  })}
+                </Badge>
+                <EditPatientDialog
+                  patient={patient}
+                  onSuccess={() => revalidator.revalidate()}
+                />
+                <AlertDialog>
+                  <AlertDialogTrigger
+                    className={buttonVariants({
+                      variant: "ghost",
+                      size: "sm",
+                    })}
                   >
-                    {patientsT.table.deleteDialog.confirm}
-                  </AlertDialogAction>
-                </AlertDialogFooter>
-              </AlertDialogContent>
-            </AlertDialog>
-          </div>
+                    {commonT.actions.delete}
+                  </AlertDialogTrigger>
+                  <AlertDialogContent>
+                    <AlertDialogHeader>
+                      <AlertDialogTitle>
+                        {patientsT.table.deleteDialog.title}
+                      </AlertDialogTitle>
+                      <AlertDialogDescription>
+                        {patientsT.table.deleteDialog.description}
+                      </AlertDialogDescription>
+                    </AlertDialogHeader>
+                    <AlertDialogFooter>
+                      <AlertDialogCancel>
+                        {patientsT.table.deleteDialog.cancel}
+                      </AlertDialogCancel>
+                      <AlertDialogAction
+                        className={buttonVariants({ variant: "destructive" })}
+                        onClick={() => {
+                          const formData = new FormData();
+                          formData.append("intent", "admin:patient:delete");
+                          formData.append("patientId", patient.id);
+                          deleteFetcher.submit(formData, { method: "post" });
+                        }}
+                      >
+                        {patientsT.table.deleteDialog.confirm}
+                      </AlertDialogAction>
+                    </AlertDialogFooter>
+                  </AlertDialogContent>
+                </AlertDialog>
+              </>
+            }
+          />
         </CardHeader>
         <CardContent className="grid gap-4 md:grid-cols-2">
           <ProfileField
@@ -317,10 +327,7 @@ export default function AdminPatientDetailRoute({
         <CardFooter>
           <div className="text-muted-foreground text-sm">
             {formatTranslation(patientsT.detail.lastUpdatedTemplate, {
-              relative: formatRelative(
-                patient.updatedAt,
-                patientsT.table.notAvailable,
-              ),
+              relative: updatedRelative,
             })}
           </div>
         </CardFooter>
@@ -405,6 +412,7 @@ function SupportConnectionsTable({
   const translations = useTranslations();
   const t = translations.admin.patients;
   const commonT = translations.common;
+  const formatRelativeTime = useRelativeTimeFormatter({ numeric: "always" });
   const removeFetcher = useFetcher<AdminPatientActionResponse>();
 
   useEffect(() => {
@@ -482,9 +490,7 @@ function SupportConnectionsTable({
               </Badge>
             </TableCell>
             <TableCell className="text-muted-foreground text-sm">
-              {connection.invitedAt
-                ? formatRelative(connection.invitedAt, t.table.notAvailable)
-                : t.table.notAvailable}
+              {formatRelativeTime(connection.invitedAt) || t.table.notAvailable}
             </TableCell>
             <TableCell>
               <div className="flex justify-end gap-2">
@@ -540,12 +546,4 @@ function SupportConnectionsTable({
       </TableBody>
     </Table>
   );
-}
-
-function formatRelative(value: Date, fallback: string) {
-  try {
-    return formatDistanceToNowStrict(value, { addSuffix: true });
-  } catch {
-    return fallback;
-  }
 }

@@ -1,5 +1,4 @@
 import { getRuntimeEnv } from "@workers/shared/bindings";
-import { formatDistanceToNowStrict, parseISO } from "date-fns";
 import { eq } from "drizzle-orm";
 import { AlertCircleIcon, BookOpenCheckIcon, SparklesIcon } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -23,6 +22,7 @@ import { ExecutiveSummaryTab } from "~/components/guideline/ExecutiveSummaryTab"
 import { HolisticCareTab } from "~/components/guideline/HolisticCareTab";
 import { ToxicityTab } from "~/components/guideline/ToxicityTab";
 import { TreatmentStrategyTab } from "~/components/guideline/TreatmentStrategyTab";
+import { PageHeader } from "~/components/layout/page-header";
 import { GuidelineAnalysisProgressCard } from "~/components/patient/guideline/GuidelineAnalysisProgressCard";
 import { Alert, AlertDescription, AlertTitle } from "~/components/ui/alert";
 import { Button } from "~/components/ui/button";
@@ -41,6 +41,7 @@ import {
   ResponsiveDialogTitle,
 } from "~/components/ui/responsive-dialog";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "~/components/ui/tabs";
+import { useRelativeTimeFormatter } from "~/hooks/use-relative-time";
 import { CREDITS_PER_ANALYSIS } from "~/lib/constants/credits";
 import { isPatientRole } from "~/lib/constants/roles";
 import { db } from "~/lib/database/db.server";
@@ -65,14 +66,13 @@ import {
 import { PaymentRequiredError } from "~/lib/services/payment-gate.server";
 import { requireUser } from "~/middlewares/auth-guard";
 
-import nccnGuidelines from "../../../config/nccn.json";
-
 type LoaderData = {
   patient: { name: string | null };
   selectedGuidelineId: string | null;
   currentAnalysis: GuidelineAnalysisView | null;
   allAnalyses: GuidelineAnalysisView[];
   jobs: GuidelineJobView[];
+  guidelineIds: string[];
 };
 
 type ActionData =
@@ -144,6 +144,9 @@ export async function loader({ request }: LoaderFunctionArgs) {
     throw redirect("/dashboard/caregiver");
   }
 
+  const { getNccnGuidelineIds } = await import("~/lib/guidelines/nccn.server");
+  const guidelineIds = getNccnGuidelineIds();
+
   // Get user's selected guideline
   const selection = await db
     .select()
@@ -168,6 +171,7 @@ export async function loader({ request }: LoaderFunctionArgs) {
     currentAnalysis,
     allAnalyses,
     jobs,
+    guidelineIds,
   });
 }
 
@@ -376,10 +380,16 @@ export async function action({
 
 export default function GuidelinesPage() {
   const loaderData = useLoaderData<typeof loader>();
-  const { selectedGuidelineId, currentAnalysis, allAnalyses, jobs } =
-    loaderData;
+  const {
+    selectedGuidelineId,
+    currentAnalysis,
+    allAnalyses,
+    jobs,
+    guidelineIds,
+  } = loaderData;
   const t = useTranslations().dashboard.guidelines;
   const selection = t.selection;
+  const formatRelative = useRelativeTimeLabel(t.common.unknown);
   const suggestionsFetcher = useFetcher<ActionData>();
   const selectionFetcher = useFetcher<ActionData>();
   const analysisFetcher = useFetcher<ActionData>();
@@ -572,7 +582,7 @@ export default function GuidelinesPage() {
               >
                 <BookOpenCheckIcon className="mr-2 size-4" />
                 {(() => {
-                  const count = Object.keys(nccnGuidelines).length;
+                  const count = guidelineIds.length;
                   const template = selection.browseAllLabelTemplate;
                   return template.replace("{count}", String(count));
                 })()}
@@ -600,10 +610,7 @@ export default function GuidelinesPage() {
                       </p>
                       <p className="text-muted-foreground text-xs">
                         {(() => {
-                          const time = formatRelative(
-                            analysis.generatedAt,
-                            t.common.unknown,
-                          );
+                          const time = formatRelative(analysis.generatedAt);
                           const template =
                             selection.previousAnalysesAnalyzedTemplate;
                           return template.replace("{time}", time);
@@ -729,7 +736,7 @@ export default function GuidelinesPage() {
         open={showSuggestionsDialog}
         onOpenChange={setShowSuggestionsDialog}
       >
-        <ResponsiveDialogContent className="max-h-[80vh] max-w-2xl overflow-y-auto">
+        <ResponsiveDialogContent className="max-h-[80svh] max-w-2xl overflow-y-auto">
           <ResponsiveDialogHeader>
             <ResponsiveDialogTitle>
               {selection.dialog.title}
@@ -817,7 +824,7 @@ export default function GuidelinesPage() {
         open={showAllGuidelines}
         onOpenChange={setShowAllGuidelines}
       >
-        <ResponsiveDialogContent className="max-h-[80vh] max-w-2xl overflow-y-auto">
+        <ResponsiveDialogContent className="max-h-[80svh] max-w-2xl overflow-y-auto">
           <ResponsiveDialogHeader>
             <ResponsiveDialogTitle>
               {selection.allGuidelines.title}
@@ -828,19 +835,17 @@ export default function GuidelinesPage() {
           </ResponsiveDialogHeader>
 
           <div className="space-y-2">
-            {Object.keys(nccnGuidelines)
-              .sort()
-              .map((guidelineId) => (
-                <button
-                  key={guidelineId}
-                  type="button"
-                  onClick={() => handleSelectGuideline(guidelineId)}
-                  disabled={isSelectingGuideline}
-                  className="w-full rounded-lg border p-3 text-left transition-colors hover:bg-accent"
-                >
-                  <p className="font-medium">{guidelineId}</p>
-                </button>
-              ))}
+            {guidelineIds.map((guidelineId) => (
+              <button
+                key={guidelineId}
+                type="button"
+                onClick={() => handleSelectGuideline(guidelineId)}
+                disabled={isSelectingGuideline}
+                className="w-full rounded-lg border p-3 text-left transition-colors hover:bg-accent"
+              >
+                <p className="font-medium">{guidelineId}</p>
+              </button>
+            ))}
           </div>
         </ResponsiveDialogContent>
       </ResponsiveDialog>
@@ -859,6 +864,7 @@ function GuidelineAnalysisCard({
 }) {
   const t = useTranslations().dashboard.guidelines;
   const analysisCopy = t.analysis;
+  const formatRelative = useRelativeTimeLabel(t.common.unknown);
   const [activeTab, setActiveTab] = useState("overview");
   const analysisJob = useMemo(
     () =>
@@ -891,10 +897,7 @@ function GuidelineAnalysisCard({
               <CardTitle>{analysisCopy.reportTitle}</CardTitle>
               <CardDescription>
                 {(() => {
-                  const time = formatRelative(
-                    analysis.generatedAt,
-                    t.common.unknown,
-                  );
+                  const time = formatRelative(analysis.generatedAt);
                   const template = analysisCopy.reportDescriptionTemplate;
                   return template
                     .replace("{guideline}", analysis.guidelineId)
@@ -1039,6 +1042,21 @@ function GuidelineAnalysisCard({
   );
 }
 
+function useRelativeTimeLabel(fallback: string) {
+  const formatRelativeTime = useRelativeTimeFormatter({ numeric: "always" });
+  return useCallback(
+    (value: string | null | undefined) => {
+      if (!value) {
+        return fallback;
+      }
+
+      const formatted = formatRelativeTime(value);
+      return formatted === value ? fallback : formatted;
+    },
+    [fallback, formatRelativeTime],
+  );
+}
+
 function parseString(value: FormDataEntryValue | null): string | null {
   return typeof value === "string" && value.trim() ? value.trim() : null;
 }
@@ -1075,41 +1093,20 @@ function GuidelinesHero({
   return (
     <Card className="overflow-hidden border-slate-200 bg-gradient-to-br from-emerald-50 via-white to-teal-50 shadow-sm dark:border-slate-800 dark:from-slate-900 dark:via-slate-950 dark:to-slate-900">
       <CardHeader className="pb-4">
-        <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
-          <div className="space-y-3">
-            <div className="inline-flex items-center gap-2 rounded-full bg-white/70 px-3 py-1 font-semibold text-emerald-800 text-xs shadow-sm ring-1 ring-emerald-100 dark:bg-slate-800/70 dark:text-emerald-100 dark:ring-slate-700">
-              <BookOpenCheckIcon className="h-4 w-4" />
-              {t.breadcrumb}
-            </div>
-            <CardTitle className="text-2xl sm:text-3xl">
-              {t.pageTitle}
-            </CardTitle>
-            <CardDescription className="max-w-3xl text-base text-slate-800 leading-relaxed dark:text-slate-200">
-              {t.pageDescription}
-            </CardDescription>
+        <div className="space-y-3">
+          <div className="inline-flex items-center gap-2 rounded-full bg-white/70 px-3 py-1 font-semibold text-emerald-800 text-xs shadow-sm ring-1 ring-emerald-100 dark:bg-slate-800/70 dark:text-emerald-100 dark:ring-slate-700">
+            <BookOpenCheckIcon className="h-4 w-4" />
+            {t.breadcrumb}
           </div>
+          <PageHeader
+            size="lg"
+            title={t.pageTitle}
+            description={t.pageDescription}
+            titleClassName="text-2xl leading-none sm:text-3xl"
+            descriptionClassName="max-w-3xl text-base text-slate-800 leading-relaxed dark:text-slate-200"
+          />
         </div>
       </CardHeader>
     </Card>
   );
-}
-
-function formatRelative(
-  date: string | Date | number | null | undefined,
-  unknownLabel: string,
-) {
-  if (!date) {
-    return unknownLabel;
-  }
-  try {
-    const parsed =
-      typeof date === "string"
-        ? parseISO(date)
-        : date instanceof Date
-          ? date
-          : new Date(date);
-    return formatDistanceToNowStrict(parsed, { addSuffix: true });
-  } catch {
-    return unknownLabel;
-  }
 }

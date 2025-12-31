@@ -2,13 +2,7 @@ import { useCallback, useState } from "react";
 import { data, href, redirect } from "react-router";
 import { PurchaseCreditsDialog } from "~/components/billing/PurchaseCreditsDialog";
 import { DocumentsClient } from "~/components/documents/documents-client";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "~/components/ui/card";
+import { PageHeader } from "~/components/layout/page-header";
 import { ScrollToTop } from "~/components/ui/scroll-to-top";
 import { isPatientRole } from "~/lib/constants/roles";
 import { useTranslations } from "~/lib/i18n/context";
@@ -51,21 +45,16 @@ export default function DocumentsRoute({
   }, []);
   return (
     <div className="space-y-6">
-      <Card>
-        <CardHeader>
-          <div>
-            <CardTitle className="text-xl">{t.pageTitle}</CardTitle>
-            <CardDescription>{t.pageDescription}</CardDescription>
-          </div>
-        </CardHeader>
-        <CardContent>
-          <DocumentsClient
-            patientId={patientId}
-            initialStatus={initialStatus}
-            onPaymentRequired={handlePaymentRequired}
-          />
-        </CardContent>
-      </Card>
+      <PageHeader
+        size="lg"
+        title={t.pageTitle}
+        description={t.pageDescription}
+      />
+      <DocumentsClient
+        patientId={patientId}
+        initialStatus={initialStatus}
+        onPaymentRequired={handlePaymentRequired}
+      />
       <ScrollToTop />
       <PurchaseCreditsDialog
         open={showPurchaseDialog}

@@ -1,8 +1,11 @@
-import { CircleFadingPlusIcon, CoinsIcon, GiftIcon } from "lucide-react";
-import { href, Link, Outlet, redirect } from "react-router";
+import { CircleFadingPlusIcon } from "lucide-react";
+import { type CSSProperties, useEffect, useRef } from "react";
+import { href, Link, Outlet, redirect, useLocation } from "react-router";
 import { AppLogo } from "~/components/app-logo";
 import { ColorSchemeToggle } from "~/components/color-scheme-toggle";
 import { LanguageSwitcher } from "~/components/language-switcher";
+import { Container } from "~/components/layout/container";
+import { CreditBalanceBadge } from "~/components/layout/credit-balance-badge";
 import { QueryClientProviderWrapper } from "~/components/providers/query-client-provider";
 import { Button } from "~/components/ui/button";
 import { PageTransition } from "~/components/ui/page-transition";
@@ -10,7 +13,6 @@ import { ToastProvider } from "~/components/ui/toast";
 import { UserNav } from "~/components/user-nav";
 import { isPatientRole, isValidUserRole } from "~/lib/constants/roles";
 import { useTranslations } from "~/lib/i18n/context";
-import { formatCountTranslation } from "~/lib/i18n/format";
 import { getCreditBalance } from "~/lib/services/credits.server";
 import { requireUser } from "~/middlewares/auth-guard";
 import type { Route } from "./+types/layout";
@@ -41,70 +43,122 @@ export async function loader({ request }: Route.LoaderArgs) {
 export default function AuthenticatedLayout({
   loaderData,
 }: Route.ComponentProps) {
+  const { dashboard: dashboardT } = useTranslations();
+  const location = useLocation();
+  const isDashboardRoute = location.pathname.startsWith("/dashboard");
+  const isAdminRoute = location.pathname.startsWith("/admin");
+  const isFullShellRoute = isDashboardRoute || isAdminRoute;
   const userRole = loaderData.user.role;
   const showCreditBalance =
     isPatientRole(userRole) && loaderData.creditSummary !== null;
   const paidCredits = loaderData.creditSummary?.balance ?? 0;
   const freeTrialCredits = loaderData.creditSummary?.freeTrialRemaining ?? 0;
+  const layoutRef = useRef<HTMLDivElement | null>(null);
+  const headerRef = useRef<HTMLElement | null>(null);
+  const defaultHeaderHeight = isFullShellRoute
+    ? "env(safe-area-inset-top)"
+    : "calc(env(safe-area-inset-top) + 4rem)";
+
+  useEffect(() => {
+    const layoutRoot = layoutRef.current;
+    if (!layoutRoot) return;
+
+    if (isFullShellRoute) {
+      layoutRoot.style.setProperty(
+        "--app-header-height",
+        "env(safe-area-inset-top)",
+      );
+      return;
+    }
+
+    const header = headerRef.current;
+    if (!header) return;
+
+    const updateHeaderHeight = () => {
+      layoutRoot.style.setProperty(
+        "--app-header-height",
+        `${header.getBoundingClientRect().height}px`,
+      );
+    };
+
+    updateHeaderHeight();
+
+    if (typeof ResizeObserver === "undefined") {
+      window.addEventListener("resize", updateHeaderHeight, { passive: true });
+      return () => {
+        window.removeEventListener("resize", updateHeaderHeight);
+      };
+    }
+
+    const observer = new ResizeObserver(updateHeaderHeight);
+    observer.observe(header);
+    return () => {
+      observer.disconnect();
+    };
+  }, [isFullShellRoute]);
+
+  const todosLabel = dashboardT.bottomNav.items.todos;
 
   return (
     <QueryClientProviderWrapper>
       <ToastProvider>
-        <header className="sticky top-0 z-40 bg-background/80 backdrop-blur-md">
-          <div className="flex w-full items-center justify-between p-4 sm:px-10">
-            <Link to={href("/dashboard")} className="flex items-center gap-2">
-              <AppLogo />
-            </Link>
-            <div className="flex items-center gap-4">
-              {showCreditBalance ? (
-                <CreditBalanceBadge
-                  balance={paidCredits}
-                  freeTrialCredits={freeTrialCredits}
-                />
-              ) : null}
-              <Button variant="ghost" size="icon" asChild>
-                <Link to="/dashboard/todos">
-                  <CircleFadingPlusIcon />
+        <div
+          ref={layoutRef}
+          style={
+            {
+              "--app-header-height": defaultHeaderHeight,
+            } as CSSProperties
+          }
+        >
+          {isFullShellRoute ? null : (
+            <header
+              ref={headerRef}
+              className="sticky top-0 z-app-header bg-background/80 pt-safe backdrop-blur-md"
+            >
+              <Container
+                maxWidth="120rem"
+                className="flex items-center justify-between py-4"
+              >
+                <Link
+                  to={href("/dashboard")}
+                  className="flex items-center gap-2"
+                >
+                  <AppLogo />
                 </Link>
-              </Button>
-              <ColorSchemeToggle />
-              <LanguageSwitcher size="sm" />
-              <UserNav />
-            </div>
-          </div>
-        </header>
-        <main className="mx-auto w-full max-w-[120rem] px-4 pb-8 sm:px-10 lg:px-12">
-          <PageTransition type="fade" duration={250}>
-            <Outlet />
-          </PageTransition>
-        </main>
+                <div className="flex items-center gap-4">
+                  {showCreditBalance ? (
+                    <CreditBalanceBadge
+                      balance={paidCredits}
+                      freeTrialCredits={freeTrialCredits}
+                    />
+                  ) : null}
+                  <Button variant="ghost" size="icon" asChild>
+                    <Link to="/dashboard/todos" aria-label={todosLabel}>
+                      <CircleFadingPlusIcon />
+                    </Link>
+                  </Button>
+                  <ColorSchemeToggle />
+                  <LanguageSwitcher size="sm" />
+                  <UserNav />
+                </div>
+              </Container>
+            </header>
+          )}
+          <main className="w-full">
+            {isFullShellRoute ? (
+              <PageTransition type="fade" duration={250}>
+                <Outlet />
+              </PageTransition>
+            ) : (
+              <Container maxWidth="120rem" className="pb-8">
+                <PageTransition type="fade" duration={250}>
+                  <Outlet />
+                </PageTransition>
+              </Container>
+            )}
+          </main>
+        </div>
       </ToastProvider>
     </QueryClientProviderWrapper>
-  );
-}
-
-function CreditBalanceBadge({
-  balance,
-  freeTrialCredits,
-}: {
-  balance: number;
-  freeTrialCredits: number;
-}) {
-  const t = useTranslations();
-  const billingT = t.dashboard.billing.balance;
-
-  return (
-    <div className="inline-flex items-center gap-2 rounded-full border border-amber-200 bg-amber-50 px-3 py-1.5 font-medium text-amber-800 text-xs dark:border-amber-800 dark:bg-amber-950 dark:text-amber-200">
-      <span className="inline-flex items-center gap-1">
-        <CoinsIcon className="h-3.5 w-3.5" aria-hidden />
-        {formatCountTranslation(billingT.compactLabel, balance)}
-      </span>
-      {freeTrialCredits > 0 && (
-        <span className="inline-flex items-center gap-1 text-amber-600 dark:text-amber-300">
-          <GiftIcon className="h-3.5 w-3.5" aria-hidden />
-          {formatCountTranslation(billingT.freeTrialBadge, freeTrialCredits)}
-        </span>
-      )}
-    </div>
   );
 }

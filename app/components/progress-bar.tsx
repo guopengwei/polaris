@@ -38,7 +38,7 @@ function ProgressBar({ showSpinner = false }: ProgressBarProps) {
     <div
       aria-hidden={delayedPending ? undefined : true}
       aria-valuetext={delayedPending ? status.loading : undefined}
-      className="fixed inset-x-0 top-0 left-0 z-[99999] h-[2.5px] animate-pulse"
+      className="fixed inset-x-0 top-[env(safe-area-inset-top)] left-0 z-app-progress h-[2.5px] animate-pulse motion-reduce:animate-none"
     >
       <div
         ref={ref}

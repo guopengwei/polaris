@@ -32,7 +32,7 @@ export function LegalModal({
     <ResponsiveDialog open={open} onOpenChange={onOpenChange}>
       <ResponsiveDialogContent className="sm:max-w-3xl">
         {document ? (
-          <div className="flex max-h-[70vh] flex-col gap-4">
+          <div className="flex max-h-[70svh] flex-col gap-4">
             <ResponsiveDialogHeader>
               <ResponsiveDialogTitle>{document.title}</ResponsiveDialogTitle>
               <ResponsiveDialogDescription>

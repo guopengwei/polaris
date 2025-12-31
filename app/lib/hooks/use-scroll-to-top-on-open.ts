@@ -1,19 +1,28 @@
 import { useCallback } from "react";
+import { useReducedMotion } from "~/hooks/use-reduced-motion";
 
 export function useScrollToTopOnOpen() {
-  return useCallback((open: boolean) => {
-    if (!open) {
-      return;
-    }
+  const prefersReducedMotion = useReducedMotion();
 
-    if (typeof window === "undefined") {
-      return;
-    }
+  return useCallback(
+    (open: boolean) => {
+      if (!open) {
+        return;
+      }
 
-    if (window.scrollY === 0) {
-      return;
-    }
+      if (typeof window === "undefined") {
+        return;
+      }
 
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  }, []);
+      if (window.scrollY === 0) {
+        return;
+      }
+
+      window.scrollTo({
+        top: 0,
+        behavior: prefersReducedMotion ? "auto" : "smooth",
+      });
+    },
+    [prefersReducedMotion],
+  );
 }

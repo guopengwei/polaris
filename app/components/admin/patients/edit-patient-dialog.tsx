@@ -1,6 +1,6 @@
 import { getFormProps, getInputProps, useForm } from "@conform-to/react";
 import { getZodConstraint, parseWithZod } from "@conform-to/zod";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useFetcher } from "react-router";
 import { toast } from "sonner";
 import { ErrorList } from "~/components/forms";
@@ -18,7 +18,7 @@ import {
 } from "~/components/ui/responsive-dialog";
 import { useTranslations } from "~/lib/i18n/context";
 import type { AdminPatientDetail } from "~/lib/services/admin-patients.server";
-import { adminPatientUpdateSchema } from "~/lib/validations/admin-patients";
+import { createAdminPatientSchemas } from "~/lib/validations/admin-patients";
 import type { AdminPatientActionResponse } from "~/types/admin-patients";
 
 type EditPatientDialogProps = {
@@ -31,7 +31,12 @@ export function EditPatientDialog({
   onSuccess,
 }: EditPatientDialogProps) {
   const [open, setOpen] = useState(false);
-  const t = useTranslations().admin.patients;
+  const dictionary = useTranslations();
+  const t = dictionary.admin.patients;
+  const adminPatientUpdateSchema = useMemo(
+    () => createAdminPatientSchemas(dictionary).adminPatientUpdateSchema,
+    [dictionary],
+  );
   const fetcher = useFetcher<AdminPatientActionResponse>({
     key: `edit-patient-${patient.id}`,
   });

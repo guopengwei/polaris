@@ -72,7 +72,10 @@ export function DeepSearchSearchForm({
       >
         {isSubmitting ? (
           <>
-            <Loader2Icon className="mr-2 size-4 animate-spin" aria-hidden />
+            <Loader2Icon
+              className="mr-2 size-4 animate-spin motion-reduce:animate-none"
+              aria-hidden
+            />
             {t.newSearch.buttonLoading}
           </>
         ) : (

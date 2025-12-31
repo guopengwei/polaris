@@ -1,18 +1,6 @@
-import { format, parseISO } from "date-fns";
-import {
-  CartesianGrid,
-  type DotProps,
-  Line,
-  LineChart,
-  ReferenceArea,
-  ReferenceLine,
-  ResponsiveContainer,
-  Tooltip,
-  XAxis,
-  YAxis,
-} from "recharts";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { getBiomarkerReferenceRange } from "~/lib/clinical/biomarkers";
-import { useTranslations } from "~/lib/i18n/context";
+import { useI18n, useTranslations } from "~/lib/i18n/context";
 import type { PatientBiomarkerReading } from "~/lib/services/patient-dashboard.server";
 
 interface BiomarkerHistoryChartProps {
@@ -22,6 +10,22 @@ interface BiomarkerHistoryChartProps {
   referenceMax?: number | null;
 }
 
+function formatAxisNumber(value: number) {
+  return Math.abs(value) >= 100
+    ? Math.round(value).toString()
+    : value.toFixed(1);
+}
+
+function clamp(value: number, min: number, max: number) {
+  return Math.min(max, Math.max(min, value));
+}
+
+function parseObservedAt(value: string) {
+  const normalized = value.includes("T") ? value : `${value}T00:00:00Z`;
+  const timestamp = Date.parse(normalized);
+  return Number.isNaN(timestamp) ? new Date(normalized) : new Date(timestamp);
+}
+
 export function BiomarkerHistoryChart({
   data,
   unit,
@@ -29,13 +33,182 @@ export function BiomarkerHistoryChart({
   referenceMax,
 }: BiomarkerHistoryChartProps) {
   const dictionary = useTranslations();
+  const { language } = useI18n();
+  const containerRef = useRef<HTMLDivElement | null>(null);
+  const [containerSize, setContainerSize] = useState({
+    width: 0,
+    height: 0,
+  });
+  const [activeIndex, setActiveIndex] = useState<number | null>(null);
 
-  const numericData = data.filter(
-    (reading) =>
-      typeof reading.value === "number" && Number.isFinite(reading.value),
-  );
+  const dateFormatter = useMemo(() => {
+    try {
+      return new Intl.DateTimeFormat(language, {
+        month: "short",
+        day: "numeric",
+        year: "numeric",
+      });
+    } catch {
+      return new Intl.DateTimeFormat("en", {
+        month: "short",
+        day: "numeric",
+        year: "numeric",
+      });
+    }
+  }, [language]);
 
-  if (numericData.length === 0) {
+  const axisDateFormatter = useMemo(() => {
+    try {
+      return new Intl.DateTimeFormat(language, {
+        month: "short",
+        day: "numeric",
+      });
+    } catch {
+      return new Intl.DateTimeFormat("en", {
+        month: "short",
+        day: "numeric",
+      });
+    }
+  }, [language]);
+
+  const computed = useMemo(() => {
+    const numericData = data.filter(
+      (reading) =>
+        typeof reading.value === "number" && Number.isFinite(reading.value),
+    );
+
+    if (numericData.length === 0) {
+      return {
+        chartData: [] as Array<
+          PatientBiomarkerReading & {
+            date: number;
+            displayDate: string;
+            isAbnormal: boolean;
+          }
+        >,
+        resolvedReferenceRange: null as {
+          min: number | null;
+          max: number | null;
+        } | null,
+        domainMin: 0,
+        domainMax: 1,
+        padding: 1,
+      };
+    }
+
+    const sortedData = [...numericData].sort(
+      (a, b) =>
+        parseObservedAt(a.observedAt).getTime() -
+        parseObservedAt(b.observedAt).getTime(),
+    );
+
+    const resolvedReferenceRange = (() => {
+      if (referenceMin != null || referenceMax != null) {
+        return {
+          min: referenceMin ?? null,
+          max: referenceMax ?? null,
+        };
+      }
+
+      const readingWithRange = sortedData.find(
+        (reading) =>
+          reading.referenceMin != null || reading.referenceMax != null,
+      );
+      if (readingWithRange) {
+        return {
+          min: readingWithRange.referenceMin ?? null,
+          max: readingWithRange.referenceMax ?? null,
+        };
+      }
+
+      const biomarkerName = sortedData[0]?.biomarker;
+      if (biomarkerName) {
+        const fallbackRange = getBiomarkerReferenceRange(biomarkerName);
+        if (fallbackRange) {
+          return {
+            min: fallbackRange.min,
+            max: fallbackRange.max,
+          };
+        }
+      }
+
+      return null;
+    })();
+
+    const chartData = sortedData.map((reading) => {
+      const effectiveReferenceMin =
+        reading.referenceMin ?? resolvedReferenceRange?.min ?? null;
+      const effectiveReferenceMax =
+        reading.referenceMax ?? resolvedReferenceRange?.max ?? null;
+
+      const isAbnormal =
+        reading.isFlagged ||
+        (reading.value !== null &&
+          ((effectiveReferenceMin != null &&
+            reading.value < effectiveReferenceMin) ||
+            (effectiveReferenceMax != null &&
+              reading.value > effectiveReferenceMax)));
+
+      const parsedDate = parseObservedAt(reading.observedAt);
+      return {
+        ...reading,
+        referenceMin: effectiveReferenceMin,
+        referenceMax: effectiveReferenceMax,
+        date: parsedDate.getTime(),
+        displayDate: dateFormatter.format(parsedDate),
+        isAbnormal,
+      };
+    });
+
+    const values = chartData
+      .map((d) => d.value)
+      .filter((v): v is number => v !== null);
+    const referenceValues = chartData
+      .flatMap((d) => [d.referenceMin, d.referenceMax])
+      .filter((v): v is number => v !== null);
+    const domainCandidates =
+      values.length || referenceValues.length
+        ? [...values, ...referenceValues]
+        : [0, 1];
+    const domainMin = Math.min(...domainCandidates);
+    const domainMax = Math.max(...domainCandidates);
+    const padding = (domainMax - domainMin) * 0.1 || 10;
+
+    return {
+      chartData,
+      resolvedReferenceRange,
+      domainMin,
+      domainMax,
+      padding,
+    };
+  }, [data, dateFormatter, referenceMin, referenceMax]);
+
+  useEffect(() => {
+    const element = containerRef.current;
+    if (!element) return;
+
+    if (typeof ResizeObserver === "undefined") {
+      setContainerSize({
+        width: element.clientWidth || 0,
+        height: element.clientHeight || 0,
+      });
+      return;
+    }
+
+    const observer = new ResizeObserver((entries) => {
+      const entry = entries[0];
+      if (!entry) return;
+      setContainerSize({
+        width: entry.contentRect.width,
+        height: entry.contentRect.height,
+      });
+    });
+
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, []);
+
+  if (computed.chartData.length === 0) {
     return (
       <div className="flex h-[300px] items-center justify-center text-muted-foreground text-sm">
         {dictionary.dashboard.biomarkers.assistantSummary.emptyNoNumeric}
@@ -43,220 +216,247 @@ export function BiomarkerHistoryChart({
     );
   }
 
-  const parseObservedAt = (value: string) => {
-    const normalized = value.includes("T") ? value : `${value}T00:00:00Z`;
-    const parsed = parseISO(normalized);
-    return Number.isNaN(parsed.getTime()) ? new Date(normalized) : parsed;
-  };
-
-  // Sort data by date ascending
-  const sortedData = [...numericData].sort(
-    (a, b) =>
-      parseObservedAt(a.observedAt).getTime() -
-      parseObservedAt(b.observedAt).getTime(),
+  const hasAbnormalValues = computed.chartData.some(
+    (point) => point.isAbnormal,
   );
+  const lineClassName = hasAbnormalValues ? "text-destructive" : "text-primary";
 
-  const resolvedReferenceRange = (() => {
-    if (referenceMin != null || referenceMax != null) {
-      return {
-        min: referenceMin ?? null,
-        max: referenceMax ?? null,
-      };
-    }
+  const width = containerSize.width;
+  const height = containerSize.height;
+  const paddingLeft = 48;
+  const paddingRight = 24;
+  const paddingTop = 16;
+  const paddingBottom = 32;
+  const plotWidth = Math.max(1, width - paddingLeft - paddingRight);
+  const plotHeight = Math.max(1, height - paddingTop - paddingBottom);
 
-    const readingWithRange = sortedData.find(
-      (reading) => reading.referenceMin != null || reading.referenceMax != null,
-    );
-    if (readingWithRange) {
-      return {
-        min: readingWithRange.referenceMin ?? null,
-        max: readingWithRange.referenceMax ?? null,
-      };
-    }
+  const xMin = computed.chartData[0]?.date ?? 0;
+  const xMax = computed.chartData[computed.chartData.length - 1]?.date ?? xMin;
+  const xRange = xMax - xMin || 1;
 
-    const biomarkerName = sortedData[0]?.biomarker;
-    if (biomarkerName) {
-      const fallbackRange = getBiomarkerReferenceRange(biomarkerName);
-      if (fallbackRange) {
-        return {
-          min: fallbackRange.min,
-          max: fallbackRange.max,
-        };
-      }
-    }
+  const yMin = computed.domainMin - computed.padding;
+  const yMax = computed.domainMax + computed.padding;
+  const yRange = yMax - yMin || 1;
 
-    return null;
-  })();
+  const scaleX = (value: number) =>
+    paddingLeft + ((value - xMin) / xRange) * plotWidth;
+  const scaleY = (value: number) =>
+    paddingTop + (1 - (value - yMin) / yRange) * plotHeight;
 
-  // Format dates for display and mark abnormal values
-  const chartData = sortedData.map((reading) => {
-    const effectiveReferenceMin =
-      reading.referenceMin ?? resolvedReferenceRange?.min ?? null;
-    const effectiveReferenceMax =
-      reading.referenceMax ?? resolvedReferenceRange?.max ?? null;
-
-    const isAbnormal =
-      reading.isFlagged ||
-      (reading.value !== null &&
-        ((effectiveReferenceMin != null &&
-          reading.value < effectiveReferenceMin) ||
-          (effectiveReferenceMax != null &&
-            reading.value > effectiveReferenceMax)));
-
-    const parsedDate = parseObservedAt(reading.observedAt);
+  const points = computed.chartData.map((point) => {
+    const value = point.value ?? 0;
     return {
-      ...reading,
-      referenceMin: effectiveReferenceMin,
-      referenceMax: effectiveReferenceMax,
-      date: parsedDate.getTime(),
-      displayDate: format(parsedDate, "MMM d, yyyy"),
-      isAbnormal,
+      ...point,
+      value,
+      x: scaleX(point.date),
+      y: scaleY(value),
     };
   });
 
-  // Calculate domain for Y-axis to add some padding
-  const values = chartData
-    .map((d) => d.value)
-    .filter((v): v is number => v !== null);
-  const referenceValues = chartData
-    .flatMap((d) => [d.referenceMin, d.referenceMax])
-    .filter((v): v is number => v !== null);
-  const domainCandidates =
-    values.length || referenceValues.length
-      ? [...values, ...referenceValues]
-      : [0, 1];
-  const domainMin = Math.min(...domainCandidates);
-  const domainMax = Math.max(...domainCandidates);
+  const polylinePoints = points
+    .map((point) => `${point.x},${point.y}`)
+    .join(" ");
 
-  const padding = (domainMax - domainMin) * 0.1 || 10; // 10% padding or default 10
+  const referenceMinY =
+    computed.resolvedReferenceRange?.min != null
+      ? scaleY(computed.resolvedReferenceRange.min)
+      : null;
+  const referenceMaxY =
+    computed.resolvedReferenceRange?.max != null
+      ? scaleY(computed.resolvedReferenceRange.max)
+      : null;
 
-  // Custom dot renderer to show red dots for abnormal values
-  const renderDot = (props: DotProps) => {
-    const { cx, cy } = props;
-    const payload = props as unknown as { isAbnormal?: boolean };
-    const isAbnormal = payload.isAbnormal;
-    const className = isAbnormal ? "text-destructive" : "text-primary";
+  const referenceAreaY =
+    referenceMinY != null && referenceMaxY != null
+      ? Math.min(referenceMinY, referenceMaxY)
+      : null;
+  const referenceAreaHeight =
+    referenceMinY != null && referenceMaxY != null
+      ? Math.abs(referenceMinY - referenceMaxY)
+      : null;
 
-    return (
-      <circle
-        cx={cx}
-        cy={cy}
-        r={4}
-        className={className}
-        stroke="currentColor"
-        strokeWidth={2}
-        fill={isAbnormal ? "currentColor" : "transparent"}
-      />
-    );
-  };
-
-  // Determine if any values are abnormal to change line color
-  const hasAbnormalValues = chartData.some((d) => d.isAbnormal);
-
-  const lineClassName = hasAbnormalValues ? "text-destructive" : "text-primary";
+  const activePoint = activeIndex != null ? points[activeIndex] : null;
+  const displayUnit = unit ?? activePoint?.unit ?? "";
 
   return (
-    <div className="h-[300px] w-full">
-      <ResponsiveContainer width="100%" height="100%">
-        <LineChart
-          data={chartData}
-          margin={{ top: 10, right: 30, left: 0, bottom: 0 }}
-        >
-          <CartesianGrid strokeDasharray="3 3" vertical={false} />
-          <XAxis
-            dataKey="date"
-            type="number"
-            domain={["dataMin", "dataMax"]}
-            tickFormatter={(tick) => format(new Date(tick), "MMM d")}
-            tick={{ fontSize: 12, fill: "var(--muted-foreground)" }}
-            tickMargin={10}
-          />
-          <YAxis
-            domain={[domainMin - padding, domainMax + padding]}
-            tick={{ fontSize: 12, fill: "var(--muted-foreground)" }}
-            tickFormatter={(val) =>
-              Math.abs(val) >= 100 ? Math.round(val).toString() : val.toFixed(1)
-            }
-            width={40}
-          />
-          <Tooltip
-            content={({ active, payload }) => {
-              if (active && payload && payload.length) {
-                const data = payload[0].payload;
-                const displayUnit = unit ?? data.unit ?? "";
-                return (
-                  <div className="rounded-lg border bg-background p-3 shadow-sm">
-                    <div className="mb-1 font-medium text-sm">
-                      {data.displayDate}
-                    </div>
-                    <div
-                      className={`font-bold ${
-                        data.isAbnormal ? "text-destructive" : "text-primary"
-                      }`}
-                    >
-                      {data.value} {displayUnit}
-                    </div>
-                    {data.referenceMin != null && data.referenceMax != null && (
-                      <div className="text-muted-foreground text-xs">
-                        {dictionary.dashboard.biomarkers.table.referenceRange}:{" "}
-                        {data.referenceMin} - {data.referenceMax}
-                      </div>
-                    )}
-                  </div>
-                );
-              }
-              return null;
-            }}
-          />
-          {resolvedReferenceRange?.min != null &&
-            resolvedReferenceRange?.max != null && (
-              <ReferenceArea
-                y1={resolvedReferenceRange.min}
-                y2={resolvedReferenceRange.max}
-                fill="currentColor"
-                fillOpacity={0.2}
-                strokeOpacity={0}
-                className="text-muted-foreground"
-                label={{
-                  value: dictionary.dashboard.biomarkers.table.referenceRange,
-                  position: "insideLeft",
-                  fontSize: 10,
-                }}
+    <div ref={containerRef} className="relative h-[300px] w-full">
+      {width > 0 && height > 0 ? (
+        <>
+          <svg
+            viewBox={`0 0 ${width} ${height}`}
+            className="h-full w-full"
+            role="img"
+            aria-label={dictionary.dashboard.biomarkers.pageTitle}
+          >
+            <rect
+              x={0}
+              y={0}
+              width={width}
+              height={height}
+              fill="transparent"
+            />
+
+            {referenceAreaY != null && referenceAreaHeight != null ? (
+              <rect
+                x={paddingLeft}
+                y={referenceAreaY}
+                width={plotWidth}
+                height={referenceAreaHeight}
+                className="fill-muted-foreground/15"
               />
-            )}
-          {resolvedReferenceRange?.min != null && (
-            <ReferenceLine
-              y={resolvedReferenceRange.min}
+            ) : null}
+
+            {referenceMinY != null ? (
+              <line
+                x1={paddingLeft}
+                x2={paddingLeft + plotWidth}
+                y1={referenceMinY}
+                y2={referenceMinY}
+                className="stroke-muted-foreground/60"
+                strokeDasharray="4 3"
+                strokeWidth={1}
+              />
+            ) : null}
+
+            {referenceMaxY != null ? (
+              <line
+                x1={paddingLeft}
+                x2={paddingLeft + plotWidth}
+                y1={referenceMaxY}
+                y2={referenceMaxY}
+                className="stroke-muted-foreground/60"
+                strokeDasharray="4 3"
+                strokeWidth={1}
+              />
+            ) : null}
+
+            <polyline
+              fill="none"
               stroke="currentColor"
-              strokeDasharray="3 3"
-              className="text-muted-foreground"
+              strokeWidth={2}
+              points={polylinePoints}
+              className={lineClassName}
             />
-          )}
-          {resolvedReferenceRange?.max != null && (
-            <ReferenceLine
-              y={resolvedReferenceRange.max}
-              stroke="currentColor"
-              strokeDasharray="3 3"
-              className="text-muted-foreground"
-            />
-          )}
-          <Line
-            type="monotone"
-            dataKey="value"
-            stroke="currentColor"
-            strokeWidth={2}
-            className={lineClassName}
-            connectNulls
-            dot={renderDot as never}
-            activeDot={{
-              r: 6,
-              className: lineClassName,
-              stroke: "currentColor",
-              fill: "currentColor",
-            }}
-          />
-        </LineChart>
-      </ResponsiveContainer>
+
+            {points.map((point, index) => {
+              const isActive = index === activeIndex;
+              const dotClassName = point.isAbnormal
+                ? "text-destructive"
+                : "text-primary";
+
+              return (
+                <circle
+                  key={point.id}
+                  cx={point.x}
+                  cy={point.y}
+                  r={isActive ? 6 : 4}
+                  className={dotClassName}
+                  stroke="currentColor"
+                  strokeWidth={2}
+                  fill={
+                    isActive || point.isAbnormal
+                      ? "currentColor"
+                      : "transparent"
+                  }
+                />
+              );
+            })}
+
+            <text
+              x={paddingLeft}
+              y={height - 12}
+              textAnchor="start"
+              className="fill-muted-foreground text-xs"
+            >
+              {axisDateFormatter.format(new Date(xMin))}
+            </text>
+            <text
+              x={paddingLeft + plotWidth}
+              y={height - 12}
+              textAnchor="end"
+              className="fill-muted-foreground text-xs"
+            >
+              {axisDateFormatter.format(new Date(xMax))}
+            </text>
+            <text
+              x={8}
+              y={paddingTop + 4}
+              textAnchor="start"
+              className="fill-muted-foreground text-xs"
+            >
+              {formatAxisNumber(yMax)}
+            </text>
+            <text
+              x={8}
+              y={paddingTop + plotHeight}
+              textAnchor="start"
+              className="fill-muted-foreground text-xs"
+            >
+              {formatAxisNumber(yMin)}
+            </text>
+          </svg>
+
+          <div className="absolute inset-0">
+            {points.map((point, index) => {
+              const dotAriaLabel = `${point.displayDate}: ${point.value} ${unit ?? point.unit ?? ""}`;
+
+              return (
+                <button
+                  key={point.id}
+                  type="button"
+                  className="-translate-x-1/2 -translate-y-1/2 absolute size-6 rounded-full bg-transparent outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+                  style={{ left: point.x, top: point.y }}
+                  aria-label={dotAriaLabel}
+                  onMouseEnter={() => setActiveIndex(index)}
+                  onMouseLeave={() => setActiveIndex(null)}
+                  onFocus={() => setActiveIndex(index)}
+                  onBlur={() => setActiveIndex(null)}
+                  onClick={() =>
+                    setActiveIndex((current) =>
+                      current === index ? null : index,
+                    )
+                  }
+                />
+              );
+            })}
+          </div>
+
+          {activePoint ? (
+            <div
+              className="-translate-x-1/2 -translate-y-full pointer-events-none absolute z-app-overlay w-max max-w-[90vw] sm:max-w-[18rem]"
+              style={{
+                left: clamp(activePoint.x, 48, width - 48),
+                top: clamp(activePoint.y, 0, height),
+              }}
+            >
+              <div className="rounded-lg border bg-background p-3 shadow-sm">
+                <div className="mb-1 font-medium text-sm">
+                  {activePoint.displayDate}
+                </div>
+                <div
+                  className={`font-bold ${
+                    activePoint.isAbnormal ? "text-destructive" : "text-primary"
+                  }`}
+                >
+                  {activePoint.value} {displayUnit}
+                </div>
+                {activePoint.referenceMin != null &&
+                activePoint.referenceMax != null ? (
+                  <div className="text-muted-foreground text-xs">
+                    {dictionary.dashboard.biomarkers.table.referenceRange}:{" "}
+                    {activePoint.referenceMin} - {activePoint.referenceMax}
+                  </div>
+                ) : null}
+              </div>
+            </div>
+          ) : null}
+        </>
+      ) : (
+        <div
+          className="h-full w-full rounded-md bg-muted/20"
+          aria-hidden="true"
+        />
+      )}
     </div>
   );
 }

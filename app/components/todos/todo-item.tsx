@@ -1,4 +1,3 @@
-import { formatDistanceToNow, isPast, isToday } from "date-fns";
 import { ChevronDown, ChevronUp, Clock, TrashIcon } from "lucide-react";
 import { useState } from "react";
 import { useFetcher } from "react-router";
@@ -7,16 +6,31 @@ import { TodoPriorityBadge } from "~/components/todos/todo-priority-badge";
 import { Badge } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
 import { Checkbox } from "~/components/ui/checkbox";
+import {
+  useRelativeTimeDistanceFormatter,
+  useRelativeTimeFormatter,
+} from "~/hooks/use-relative-time";
 import type { SelectTodo } from "~/lib/database/schema";
 import { useTranslations } from "~/lib/i18n/context";
 import { cn, parseTodoDueDate } from "~/lib/utils";
 
 type TodoWithPatient = SelectTodo & { patientName?: string };
 
+function isSameLocalDay(left: Date, right: Date) {
+  return (
+    left.getFullYear() === right.getFullYear() &&
+    left.getMonth() === right.getMonth() &&
+    left.getDate() === right.getDate()
+  );
+}
+
 export function TodoItem({ todo }: { todo: TodoWithPatient }) {
   const {
+    common,
     todos: { item: t },
   } = useTranslations();
+  const formatRelativeTime = useRelativeTimeFormatter();
+  const formatRelativeTimeDistance = useRelativeTimeDistanceFormatter();
   const fetcher = useFetcher();
   const [isChecked, setIsChecked] = useState(Boolean(todo.completed));
   const [isExpanded, setIsExpanded] = useState(false);
@@ -25,10 +39,13 @@ export function TodoItem({ todo }: { todo: TodoWithPatient }) {
 
   // Parse due date if it exists
   const dueDate = parseTodoDueDate(todo.dueDate);
-  const isOverdue = dueDate && isPast(dueDate) && !isChecked;
-  const isDueToday = dueDate && isToday(dueDate);
+  const now = new Date();
+  const isOverdue = dueDate && dueDate.getTime() < now.getTime() && !isChecked;
+  const isDueToday = dueDate && isSameLocalDay(dueDate, now);
+  const dueDateIsoString = dueDate ? dueDate.toISOString() : "";
 
   const hasNotes = todo.notes && todo.notes.trim().length > 0;
+  const notesId = `${id}-notes`;
 
   return (
     <li key={todo.id} className="p-4 hover:bg-accent">
@@ -75,6 +92,11 @@ export function TodoItem({ todo }: { todo: TodoWithPatient }) {
                   variant="ghost"
                   className="size-6 text-muted-foreground"
                   onClick={() => setIsExpanded(!isExpanded)}
+                  aria-expanded={isExpanded}
+                  aria-controls={notesId}
+                  aria-label={
+                    isExpanded ? common.actions.close : common.actions.more
+                  }
                 >
                   {isExpanded ? (
                     <ChevronUp className="size-4" />
@@ -84,11 +106,12 @@ export function TodoItem({ todo }: { todo: TodoWithPatient }) {
                 </Button>
               )}
               <Button
-                type="submit"
+                type="button"
                 className="size-6 text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
                 size="icon"
                 variant="ghost"
                 disabled={isSubmitting}
+                aria-label={common.actions.delete}
                 onClick={() => {
                   fetcher.submit(
                     {
@@ -133,16 +156,17 @@ export function TodoItem({ todo }: { todo: TodoWithPatient }) {
               >
                 <Clock className="h-3 w-3" />
                 {isOverdue
-                  ? `${t.overdueBy} ${formatDistanceToNow(dueDate)}`
-                  : `${t.due} ${formatDistanceToNow(dueDate, {
-                      addSuffix: true,
-                    })}`}
+                  ? `${t.overdueBy} ${formatRelativeTimeDistance(dueDateIsoString)}`
+                  : `${t.due} ${formatRelativeTime(dueDateIsoString)}`}
               </span>
             )}
           </div>
 
           {isExpanded && hasNotes && (
-            <div className="rounded-md bg-muted/50 p-3 text-muted-foreground text-sm">
+            <div
+              id={notesId}
+              className="rounded-md bg-muted/50 p-3 text-muted-foreground text-sm"
+            >
               {todo.notes}
             </div>
           )}

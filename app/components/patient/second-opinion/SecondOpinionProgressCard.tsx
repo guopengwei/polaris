@@ -181,7 +181,11 @@ export function SecondOpinionProgressCard({
           <CardTitle className="text-base">{t.title}</CardTitle>
           <Badge
             variant={getBadgeVariant(job.status)}
-            className={job.status === "processing" ? "animate-pulse" : ""}
+            className={
+              job.status === "processing"
+                ? "animate-pulse motion-reduce:animate-none"
+                : ""
+            }
           >
             {statusMessage}
           </Badge>

@@ -38,7 +38,7 @@ export function ErrorDisplay({
 }) {
   const translations = useTranslations();
   return (
-    <main className="flex h-screen items-center justify-center p-6">
+    <main className="flex min-h-svh items-center justify-center p-6">
       <div className="mx-auto flex max-w-sm flex-col items-center gap-4 text-center">
         <div className="rounded-full bg-muted p-3">
           <MehIcon className="size-6" />

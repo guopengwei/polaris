@@ -440,8 +440,8 @@ All auth functions accept `request.headers` to ensure explicit, testable authent
 1. Install prerequisites (Node ≥ 18.19, pnpm ≥ 9, Wrangler CLI ≥ 4.42).
 2. `pnpm install --frozen-lockfile`
 3. Generate env artifacts: `pnpm env:generate && cp .dev.vars.example .dev.vars && pnpm env:check`.
-4. Copy worker bindings and regenerate types: `cp wrangler.jsonc.example wrangler.jsonc && pnpm typegen`.
-5. Apply database migrations: `pnpm db:push` (includes caregiver/support team and messaging tables).
+4. Ensure Wrangler configs exist (`wrangler.jsonc`, `wrangler.*.jsonc`) and regenerate types: `pnpm typegen`.
+5. Apply database migrations: `pnpm db:apply` (includes support team and messaging tables).
 6. Start local dev with `pnpm dev` (React Router dev server + Workers dev).
 
 ## Key Scripts
@@ -505,11 +505,10 @@ pnpm test:watch
 ```bash
 # Environment setup
 pnpm env:generate && cp .dev.vars.example .dev.vars
-cp wrangler.jsonc.example wrangler.jsonc
 pnpm typegen
 
 # Database setup
-pnpm db:push  # Apply migrations
+pnpm db:apply  # Apply migrations (local)
 
 # Development
 pnpm dev  # Local development with hot reload
@@ -548,6 +547,7 @@ pnpm deploy
 - **Code Style**: Biome configuration with 2-space indentation and double quotes
 - **File Naming**: kebab-case for route files, PascalCase for components
 - **Import Paths**: Use `~/*` for app modules and `@workers/*` for worker utilities
+- **Localization**: Use `useTranslations()` for copy and pass `useI18n().language` into `formatDate(...)` for user-facing dates (see `docs/architecture/localization.md`)
 - **Type Safety**: All functions must have proper TypeScript annotations
 - **Error Handling**: Use `reportError` utility for production error monitoring
 

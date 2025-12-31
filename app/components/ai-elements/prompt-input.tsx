@@ -1030,7 +1030,9 @@ export const PromptInputSubmit = ({
   let Icon = <CornerDownLeftIcon className="size-4" />;
 
   if (status === "submitted") {
-    Icon = <Loader2Icon className="size-4 animate-spin" />;
+    Icon = (
+      <Loader2Icon className="size-4 animate-spin motion-reduce:animate-none" />
+    );
   } else if (status === "streaming") {
     Icon = <SquareIcon className="size-4" />;
   } else if (status === "error") {
@@ -1199,7 +1201,8 @@ export const PromptInputSpeechButton = ({
     <PromptInputButton
       className={cn(
         "relative transition-all duration-200",
-        isListening && "animate-pulse bg-accent text-accent-foreground",
+        isListening &&
+          "animate-pulse bg-accent text-accent-foreground motion-reduce:animate-none",
         className,
       )}
       disabled={!recognition}

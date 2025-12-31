@@ -5,7 +5,7 @@ admin console at `/admin`.
 
 ## Account setup
 
-- Prerequisites: run database migrations (`pnpm db:push`) so the auth tables
+- Prerequisites: run database migrations (`pnpm db:apply`) so the auth tables
   exist and ensure the D1 binding is available (`DB` in Wrangler configs).
 - Create or reset an admin in the current environment:
   - Quick start (local): `pnpm db:create-admin`

@@ -9,10 +9,9 @@ import { InputField, LoadingButton } from "~/components/forms";
 import { useIsPending } from "~/hooks/use-is-pending";
 import { authClient } from "~/lib/auth/auth.client";
 import { AppInfo } from "~/lib/config";
-import { resolveClientLanguage } from "~/lib/i18n/client";
 import { useTranslations } from "~/lib/i18n/context";
-import { getMergedDictionary } from "~/lib/i18n/dictionaries";
 import { getMetaDictionary } from "~/lib/i18n/meta";
+import { getRuntimeDictionary } from "~/lib/i18n/runtime.client";
 import { createForgetPasswordSchema } from "~/lib/validations/auth";
 import type { Route } from "./+types/forget-password";
 
@@ -22,7 +21,7 @@ export const meta: Route.MetaFunction = ({ matches }) => {
 };
 
 export async function clientAction({ request }: Route.ClientActionArgs) {
-  const dictionary = getMergedDictionary(resolveClientLanguage(request));
+  const dictionary = getRuntimeDictionary();
   const authCopy = dictionary.auth;
   const forgetPasswordSchema = createForgetPasswordSchema(dictionary);
   const formData = await request.formData();

@@ -1,5 +1,9 @@
 @import "tailwindcss";
 
+@source "../../node_modules/streamdown/dist/index.js";
+
+@import "./fonts.css";
+
 @plugin "tailwindcss-animate";
 
 @custom-variant dark (&:is(.dark *));
@@ -11,6 +15,14 @@
   --font-mono: "Geist Mono", ui-monospace, monospace;
 
   --radius: 0.725rem;
+  --app-header-height: env(safe-area-inset-top);
+
+  --z-sidebar: 20;
+  --z-header: 40;
+  --z-bottom-nav: 50;
+  --z-progress: 55;
+  --z-overlay: 60;
+  --z-toast: 70;
   --background: oklch(1 0 0);
   --foreground: oklch(0.141 0.005 285.823);
   --card: oklch(1 0 0);
@@ -156,7 +168,7 @@
     @apply border-border outline-ring/50;
   }
   body {
-    @apply bg-background text-foreground text-sm antialiased;
+    @apply bg-background text-foreground text-sm antialiased font-sans;
   }
   button,
   [role="button"] {
@@ -165,15 +177,6 @@
   button:disabled,
   [role="button"]:disabled {
     cursor: default;
-  }
-}
-
-@layer base {
-  * {
-    @apply border-border outline-ring/50;
-  }
-  body {
-    @apply bg-background text-foreground;
   }
 }
 
@@ -198,6 +201,26 @@
     margin-top: env(safe-area-inset-top);
   }
 
+  /* App z-index tokens */
+  .z-app-sidebar {
+    z-index: var(--z-sidebar);
+  }
+  .z-app-header {
+    z-index: var(--z-header);
+  }
+  .z-app-bottom-nav {
+    z-index: var(--z-bottom-nav);
+  }
+  .z-app-progress {
+    z-index: var(--z-progress);
+  }
+  .z-app-overlay {
+    z-index: var(--z-overlay);
+  }
+  .z-app-toast {
+    z-index: var(--z-toast);
+  }
+
   /* Touch target utilities (44px minimum per Apple/Android HIG) */
   .min-h-touch {
     min-height: 44px;
@@ -208,6 +231,20 @@
   .touch-target {
     min-height: 44px;
     min-width: 44px;
+  }
+
+  /* Animation utilities */
+  @keyframes text-shimmer {
+    from {
+      background-position: 100% center;
+    }
+    to {
+      background-position: 0% center;
+    }
+  }
+
+  .animate-text-shimmer {
+    animation: text-shimmer var(--shimmer-duration, 2s) linear infinite;
   }
 
   /* Scroll utilities */

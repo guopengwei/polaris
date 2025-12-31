@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import { en } from "~/lib/i18n/locales/en";
 import {
   composeBiomarkerSummary,
   composeSelfReportSummary,
@@ -9,7 +10,9 @@ import type {
   PatientBiomarkerReading,
   PatientSelfReport,
 } from "~/lib/services/patient-dashboard.server";
-import { selfReportEntrySchema } from "~/lib/validations/patient-insights";
+import { createSelfReportEntrySchema } from "~/lib/validations/patient-insights";
+
+const selfReportEntrySchema = createSelfReportEntrySchema(en);
 
 describe("patient insights summaries", () => {
   describe("composeBiomarkerSummary", () => {

@@ -1,4 +1,3 @@
-import { formatDistanceToNowStrict, parseISO } from "date-fns";
 import { DownloadIcon } from "lucide-react";
 import { useState } from "react";
 import type { ActionFunctionArgs, LoaderFunctionArgs } from "react-router";
@@ -9,7 +8,7 @@ import {
   useLoaderData,
   useSearchParams,
 } from "react-router";
-
+import { PageHeader } from "~/components/layout/page-header";
 import { Badge } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "~/components/ui/card";
@@ -22,6 +21,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "~/components/ui/select";
+import { useRelativeTimeFormatter } from "~/hooks/use-relative-time";
 import { useTranslations } from "~/lib/i18n/context";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries";
 import { formatTranslation } from "~/lib/i18n/format";
@@ -178,6 +178,7 @@ export default function AdminAuditLogRoute() {
   const t = translations.admin.auditLog;
   const commonT = translations.common;
   const paginationT = translations.common.pagination;
+  const formatRelativeTime = useRelativeTimeFormatter({ numeric: "always" });
   const { result, stats, actors, actions, resourceTypes } =
     useLoaderData<typeof loader>();
   const [searchParams, setSearchParams] = useSearchParams();
@@ -204,20 +205,21 @@ export default function AdminAuditLogRoute() {
   };
 
   return (
-    <div className="container mx-auto space-y-6 py-8">
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="font-bold text-3xl">{t.title}</h1>
-          <p className="text-muted-foreground">{t.description}</p>
-        </div>
-        <Button
-          onClick={() => setShowExportForm(!showExportForm)}
-          variant="outline"
-        >
-          <DownloadIcon className="mr-2 h-4 w-4" />
-          {commonT.actions.export}
-        </Button>
-      </div>
+    <div className="space-y-6">
+      <PageHeader
+        size="lg"
+        title={t.title}
+        description={t.description}
+        actions={
+          <Button
+            onClick={() => setShowExportForm(!showExportForm)}
+            variant="outline"
+          >
+            <DownloadIcon className="mr-2 h-4 w-4" />
+            {commonT.actions.export}
+          </Button>
+        }
+      />
 
       {/* Stats Cards */}
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
@@ -514,7 +516,8 @@ export default function AdminAuditLogRoute() {
                         </Badge>
                         <span>•</span>
                         <span>
-                          {formatRelative(entry.createdAt, t.relativeFallback)}
+                          {formatRelativeTime(entry.createdAt) ||
+                            t.relativeFallback}
                         </span>
                       </div>
                       <div className="mt-1 text-muted-foreground text-xs">
@@ -571,13 +574,4 @@ export default function AdminAuditLogRoute() {
       </Card>
     </div>
   );
-}
-
-function formatRelative(value: string | null | undefined, fallback: string) {
-  if (!value) return fallback;
-  try {
-    return formatDistanceToNowStrict(parseISO(value), { addSuffix: true });
-  } catch {
-    return fallback;
-  }
 }

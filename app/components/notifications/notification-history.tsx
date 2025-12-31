@@ -1,4 +1,3 @@
-import { parseISO } from "date-fns";
 import {
   AlertCircleIcon,
   CheckCircleIcon,
@@ -170,7 +169,7 @@ export function NotificationHistory({
             ].map((key) => (
               <div
                 key={key}
-                className="h-20 w-full animate-pulse rounded bg-muted"
+                className="h-20 w-full animate-pulse rounded bg-muted motion-reduce:animate-none"
               />
             ))}
           </div>
@@ -237,13 +236,17 @@ function NotificationItem({
 
   const formatDate = (dateString: string) => {
     try {
+      const timestamp = Date.parse(dateString);
+      if (Number.isNaN(timestamp)) {
+        return dateString;
+      }
       return new Intl.DateTimeFormat(localeTag, {
         year: "numeric",
         month: "short",
         day: "numeric",
         hour: "numeric",
         minute: "2-digit",
-      }).format(parseISO(dateString));
+      }).format(timestamp);
     } catch {
       return dateString;
     }

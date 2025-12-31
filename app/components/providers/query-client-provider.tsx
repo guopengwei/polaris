@@ -1,6 +1,5 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { ReactQueryDevtools } from "@tanstack/react-query-devtools";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 interface QueryClientProviderProps {
   children: React.ReactNode;
@@ -11,6 +10,9 @@ export function QueryClientProviderWrapper({
   children,
   enableDevtools = process.env.NODE_ENV === "development",
 }: QueryClientProviderProps) {
+  const [Devtools, setDevtools] = useState<
+    typeof import("@tanstack/react-query-devtools").ReactQueryDevtools | null
+  >(null);
   const [queryClient] = useState(
     () =>
       new QueryClient({
@@ -36,16 +38,36 @@ export function QueryClientProviderWrapper({
       }),
   );
 
+  useEffect(() => {
+    if (!enableDevtools) {
+      return;
+    }
+
+    let cancelled = false;
+
+    void import("@tanstack/react-query-devtools").then(
+      ({ ReactQueryDevtools }) => {
+        if (cancelled) return;
+        setDevtools(() => ReactQueryDevtools);
+      },
+    );
+
+    return () => {
+      cancelled = true;
+    };
+  }, [enableDevtools]);
+
   return (
     <QueryClientProvider client={queryClient}>
       {children}
-      {enableDevtools && (
-        <ReactQueryDevtools
-          initialIsOpen={false}
-          buttonPosition="bottom-left"
-          position="bottom"
-        />
-      )}
+      {enableDevtools &&
+        (Devtools ? (
+          <Devtools
+            initialIsOpen={false}
+            buttonPosition="bottom-left"
+            position="bottom"
+          />
+        ) : null)}
     </QueryClientProvider>
   );
 }

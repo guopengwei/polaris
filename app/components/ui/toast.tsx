@@ -109,7 +109,7 @@ function ToastContainer() {
   const { toasts, removeToast } = useToast();
 
   return (
-    <div className="fixed bottom-4 right-4 z-50 space-y-2">
+    <div className="fixed bottom-[calc(env(safe-area-inset-bottom)+1rem)] right-[calc(env(safe-area-inset-right)+1rem)] z-app-toast space-y-2">
       {toasts.map(toast => (
         <ToastComponent key={toast.id} toast={toast} onRemove={removeToast} />
       ))}
@@ -119,6 +119,7 @@ function ToastContainer() {
 
 function ToastComponent({ toast, onRemove }: { toast: Toast; onRemove: (id: string) => void }) {
   const [isVisible, setIsVisible] = useState(false);
+  const { common } = useTranslations();
 
   useEffect(() => {
     // Trigger enter animation
@@ -176,6 +177,7 @@ function ToastComponent({ toast, onRemove }: { toast: Toast; onRemove: (id: stri
         size="icon"
         className="h-6 w-6 flex-shrink-0"
         onClick={handleClose}
+        aria-label={common.actions.close}
       >
         <X className="h-4 w-4" />
       </Button>
@@ -255,16 +257,21 @@ interface ToastPositionProps {
 
 export function ToastWithPosition({ position = "bottom-right", children }: ToastPositionProps) {
   const positionClasses = {
-    "top-right": "top-4 right-4",
-    "top-left": "top-4 left-4",
-    "bottom-right": "bottom-4 right-4",
-    "bottom-left": "bottom-4 left-4",
-    "top-center": "top-4 left-1/2 -translate-x-1/2",
-    "bottom-center": "bottom-4 left-1/2 -translate-x-1/2",
+    "top-right":
+      "top-[calc(env(safe-area-inset-top)+1rem)] right-[calc(env(safe-area-inset-right)+1rem)]",
+    "top-left":
+      "top-[calc(env(safe-area-inset-top)+1rem)] left-[calc(env(safe-area-inset-left)+1rem)]",
+    "bottom-right":
+      "bottom-[calc(env(safe-area-inset-bottom)+1rem)] right-[calc(env(safe-area-inset-right)+1rem)]",
+    "bottom-left":
+      "bottom-[calc(env(safe-area-inset-bottom)+1rem)] left-[calc(env(safe-area-inset-left)+1rem)]",
+    "top-center": "top-[calc(env(safe-area-inset-top)+1rem)] left-1/2 -translate-x-1/2",
+    "bottom-center":
+      "bottom-[calc(env(safe-area-inset-bottom)+1rem)] left-1/2 -translate-x-1/2",
   };
 
   return (
-    <div className={cn("fixed z-50 space-y-2", positionClasses[position])}>
+    <div className={cn("fixed z-app-toast space-y-2", positionClasses[position])}>
       {children}
     </div>
   );

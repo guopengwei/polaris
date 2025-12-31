@@ -1,5 +1,4 @@
 import { parseWithZod } from "@conform-to/zod";
-import { endOfWeek, isPast, isToday } from "date-fns";
 import { and, desc, eq, inArray, isNull, sql } from "drizzle-orm";
 import { Plus } from "lucide-react";
 import { useState } from "react";
@@ -9,6 +8,7 @@ import {
   useLoaderData,
   useSearchParams,
 } from "react-router";
+import { PageHeader } from "~/components/layout/page-header";
 import { TodoFilters } from "~/components/todos/todo-filters";
 import { TodoForm } from "~/components/todos/todo-form";
 import { TodoItem } from "~/components/todos/todo-item";
@@ -33,7 +33,7 @@ import {
 } from "~/lib/database/schema";
 import { env as appEnv } from "~/lib/env.server";
 import { DEFAULT_LANGUAGE } from "~/lib/i18n/config";
-import { useTranslations } from "~/lib/i18n/context";
+import { useI18n, useTranslations } from "~/lib/i18n/context";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries";
 import { getMetaDictionary } from "~/lib/i18n/meta";
 import { resolveRequestLanguage } from "~/lib/i18n/server";
@@ -45,6 +45,22 @@ import type { Route } from "./+types/todos";
 
 type DashboardTodo = SelectTodo & { patientName?: string };
 type PatientOption = { id: string; name: string };
+
+function isSameLocalDay(left: Date, right: Date) {
+  return (
+    left.getFullYear() === right.getFullYear() &&
+    left.getMonth() === right.getMonth() &&
+    left.getDate() === right.getDate()
+  );
+}
+
+function endOfCurrentWeek(date: Date) {
+  const weekEnd = new Date(date);
+  const daysUntilSaturday = (6 - weekEnd.getDay() + 7) % 7;
+  weekEnd.setDate(weekEnd.getDate() + daysUntilSaturday);
+  weekEnd.setHours(23, 59, 59, 999);
+  return weekEnd;
+}
 
 export const meta: Route.MetaFunction = ({ matches }) => {
   const title = getMetaDictionary(matches).todos.title;
@@ -282,6 +298,7 @@ export default function TodosRoute() {
   const { todos, currentUserId, isPatient, patientOptions } =
     useLoaderData<typeof loader>();
   const actionData = useActionData<typeof action>();
+  const { language } = useI18n();
   const { todos: t } = useTranslations();
   const [searchParams, setSearchParams] = useSearchParams();
   const [isDialogOpen, setIsDialogOpen] = useState(false);
@@ -319,13 +336,13 @@ export default function TodosRoute() {
       }
       switch (filter) {
         case "overdue":
-          if (!isPast(dueDate)) return false;
+          if (dueDate.getTime() >= Date.now()) return false;
           break;
         case "today":
-          if (!isToday(dueDate)) return false;
+          if (!isSameLocalDay(dueDate, new Date())) return false;
           break;
         case "week": {
-          const weekEnd = endOfWeek(new Date());
+          const weekEnd = endOfCurrentWeek(new Date());
           if (dueDate > weekEnd) return false;
           break;
         }
@@ -349,37 +366,37 @@ export default function TodosRoute() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="font-semibold text-base">{t.title}</h1>
-          <p className="text-muted-foreground text-sm">
-            {formatDate(new Date(), "MMMM d, yyyy")}
-          </p>
-        </div>
-
-        <ResponsiveDialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
-          <ResponsiveDialogTrigger asChild>
-            <Button size="sm" disabled={!canCreateTask}>
-              <Plus className="mr-2 h-4 w-4" />
-              {t.addTask}
-            </Button>
-          </ResponsiveDialogTrigger>
-          <ResponsiveDialogContent className="sm:max-w-[500px]">
-            <ResponsiveDialogHeader>
-              <ResponsiveDialogTitle>{t.createTaskTitle}</ResponsiveDialogTitle>
-              <ResponsiveDialogDescription>
-                {t.createTaskDescription}
-              </ResponsiveDialogDescription>
-            </ResponsiveDialogHeader>
-            <TodoForm
-              patientId={currentUserId}
-              patientOptions={patientOptions}
-              isPatient={isPatient}
-              actionData={actionData}
-            />
-          </ResponsiveDialogContent>
-        </ResponsiveDialog>
-      </div>
+      <PageHeader
+        size="lg"
+        title={t.title}
+        description={formatDate(new Date(), "MMMM d, yyyy", language)}
+        actions={
+          <ResponsiveDialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
+            <ResponsiveDialogTrigger asChild>
+              <Button size="sm" disabled={!canCreateTask}>
+                <Plus className="mr-2 h-4 w-4" />
+                {t.addTask}
+              </Button>
+            </ResponsiveDialogTrigger>
+            <ResponsiveDialogContent className="sm:max-w-[500px]">
+              <ResponsiveDialogHeader>
+                <ResponsiveDialogTitle>
+                  {t.createTaskTitle}
+                </ResponsiveDialogTitle>
+                <ResponsiveDialogDescription>
+                  {t.createTaskDescription}
+                </ResponsiveDialogDescription>
+              </ResponsiveDialogHeader>
+              <TodoForm
+                patientId={currentUserId}
+                patientOptions={patientOptions}
+                isPatient={isPatient}
+                actionData={actionData}
+              />
+            </ResponsiveDialogContent>
+          </ResponsiveDialog>
+        }
+      />
 
       {!canCreateTask ? (
         <p className="text-muted-foreground text-xs">

@@ -1,4 +1,3 @@
-import { formatDistanceToNowStrict, parseISO } from "date-fns";
 import {
   CalendarClockIcon,
   CheckCircle2Icon,
@@ -9,10 +8,12 @@ import {
 import { useMemo } from "react";
 import { data, Link } from "react-router";
 
+import { PageHeader } from "~/components/layout/page-header";
 import { Badge } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "~/components/ui/card";
 import { Separator } from "~/components/ui/separator";
+import { useRelativeTimeFormatter } from "~/hooks/use-relative-time";
 import { isCaregiverRole } from "~/lib/constants/roles";
 import { useTranslations } from "~/lib/i18n/context";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries";
@@ -97,26 +98,24 @@ export default function SupportTeamOverviewRoute({
     () => deriveCaregiverStats(patients, threads),
     [patients, threads],
   );
+  const supportingLabel =
+    stats.activeCount === 1
+      ? t.supportingPatient.replace("{count}", "1")
+      : t.supportingPatients.replace("{count}", stats.activeCount.toString());
+  const overviewDescription = `${supportingLabel} ${t.description}`;
 
   return (
     <div className="space-y-6">
-      <Card className="border-primary/40 bg-primary/10">
-        <CardHeader className="space-y-2">
-          <CardTitle className="flex flex-wrap items-center gap-2 text-xl">
+      <PageHeader
+        size="lg"
+        title={
+          <span className="inline-flex flex-wrap items-center gap-2">
             <LayoutDashboardIcon className="size-5 text-primary" aria-hidden />
             {t.welcomeBack.replace("{name}", caregiver.name)}
-          </CardTitle>
-          <p className="text-muted-foreground text-sm leading-relaxed">
-            {stats.activeCount === 1
-              ? t.supportingPatient.replace("{count}", "1")
-              : t.supportingPatients.replace(
-                  "{count}",
-                  stats.activeCount.toString(),
-                )}{" "}
-            {t.description}
-          </p>
-        </CardHeader>
-      </Card>
+          </span>
+        }
+        description={overviewDescription}
+      />
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         <MetricCard
@@ -254,6 +253,7 @@ function PatientRow({
   unreadThreads: Set<string>;
 }) {
   const { caregiver: t } = useTranslations().dashboard;
+  const formatRelativeTime = useRelativeTimeFormatter({ numeric: "always" });
   const hasUnread = unreadThreads.has(relationship.id);
 
   return (
@@ -278,12 +278,12 @@ function PatientRow({
       <div className="flex flex-wrap items-center gap-3 text-muted-foreground text-xs">
         <span>
           {t.joined}{" "}
-          {formatRelativeDate(
+          {formatRelativeTime(
             relationship.acceptedAt ?? relationship.updatedAt,
-          )}
+          ) || t.justNow}
         </span>
         <span>
-          {t.invited} {formatRelativeDate(relationship.invitedAt)}
+          {t.invited} {formatRelativeTime(relationship.invitedAt) || t.justNow}
         </span>
       </div>
       <div className="mt-4 flex flex-wrap gap-2">
@@ -311,6 +311,7 @@ function PendingRow({
   relationship: CaregiverRelationshipWithUsers;
 }) {
   const { caregiver: t } = useTranslations().dashboard;
+  const formatRelativeTime = useRelativeTimeFormatter({ numeric: "always" });
   return (
     <div className="rounded-lg border border-border/60 border-dashed bg-muted/10 p-4">
       <div className="flex flex-wrap items-start justify-between gap-3">
@@ -329,7 +330,7 @@ function PendingRow({
       </div>
       <Separator className="my-3" />
       <p className="text-muted-foreground text-xs">
-        {t.invited} {formatRelativeDate(relationship.invitedAt)}
+        {t.invited} {formatRelativeTime(relationship.invitedAt) || t.justNow}
       </p>
       <div className="mt-4 flex flex-wrap gap-2">
         <Button variant="default" size="sm" asChild>
@@ -377,20 +378,4 @@ function deriveCaregiverStats(
     accepted,
     pending,
   };
-}
-
-function formatRelativeDate(input: Date | string | number | null | undefined) {
-  const { caregiver: t } = useTranslations().dashboard;
-  if (!input) {
-    return t.justNow;
-  }
-  let date: Date;
-  if (input instanceof Date) {
-    date = input;
-  } else if (typeof input === "string") {
-    date = parseISO(input);
-  } else {
-    date = new Date(input);
-  }
-  return formatDistanceToNowStrict(date, { addSuffix: true });
 }

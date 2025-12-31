@@ -132,6 +132,11 @@ async function hasTasksNotificationsEnabled(
 /**
  * Queue an email notification for a todo reminder
  */
+type QueueTodoReminderEmailResult =
+  | "queued"
+  | "skipped_notifications_disabled"
+  | "skipped_already_sent";
+
 async function queueTodoReminderEmail(
   recipientEmail: string,
   recipientFirstName: string,
@@ -139,24 +144,18 @@ async function queueTodoReminderEmail(
   template: "todo_created" | "todo_due_soon" | "todo_due_urgent",
   language: LanguageCode,
   _env?: Env,
-) {
+): Promise<QueueTodoReminderEmailResult> {
   // Check if notifications are enabled for this user
   const hasNotificationsEnabled =
     await hasTasksNotificationsEnabled(recipientEmail);
   if (!hasNotificationsEnabled) {
-    console.log(
-      `Skipping todo reminder for ${recipientEmail} - notifications disabled`,
-    );
-    return;
+    return "skipped_notifications_disabled";
   }
 
   // Check if reminder was already sent
   const alreadySent = await wasReminderSent(todoData.todoId, template);
   if (alreadySent) {
-    console.log(
-      `Skipping todo reminder for ${todoData.todoId} - already sent ${template}`,
-    );
-    return;
+    return "skipped_already_sent";
   }
 
   const emailData = {
@@ -188,9 +187,7 @@ async function queueTodoReminderEmail(
     createdAt: new Date(),
   });
 
-  console.log(
-    `Queued ${template} email for ${recipientEmail} - Todo: ${todoData.title}`,
-  );
+  return "queued";
 }
 
 /**
@@ -227,6 +224,10 @@ async function processDueSoonReminders(env?: Env) {
 
   console.log(`Found ${dueSoonTodos.length} todos due in 24 hours`);
 
+  let queued = 0;
+  let skippedNotificationsDisabled = 0;
+  let skippedAlreadySent = 0;
+
   for (const todoItem of dueSoonTodos) {
     if (!todoItem.dueDate) continue;
 
@@ -248,7 +249,7 @@ async function processDueSoonReminders(env?: Env) {
     };
 
     // Send reminder to patient
-    await queueTodoReminderEmail(
+    const patientResult = await queueTodoReminderEmail(
       todoData.patientEmail,
       todoData.patientFirstName,
       todoData,
@@ -256,11 +257,15 @@ async function processDueSoonReminders(env?: Env) {
       language,
       env,
     );
+    if (patientResult === "queued") queued++;
+    if (patientResult === "skipped_notifications_disabled")
+      skippedNotificationsDisabled++;
+    if (patientResult === "skipped_already_sent") skippedAlreadySent++;
 
     // Send reminder to caregivers/support team
     const caregivers = await getPatientCaregivers(todoData.patientId);
     for (const caregiver of caregivers) {
-      await queueTodoReminderEmail(
+      const caregiverResult = await queueTodoReminderEmail(
         caregiver.email,
         caregiver.firstName || "there",
         todoData,
@@ -268,8 +273,16 @@ async function processDueSoonReminders(env?: Env) {
         language,
         env,
       );
+      if (caregiverResult === "queued") queued++;
+      if (caregiverResult === "skipped_notifications_disabled")
+        skippedNotificationsDisabled++;
+      if (caregiverResult === "skipped_already_sent") skippedAlreadySent++;
     }
   }
+
+  console.log(
+    `[Todo Reminders] Due soon reminders queued=${queued} skipped_notifications_disabled=${skippedNotificationsDisabled} skipped_already_sent=${skippedAlreadySent}`,
+  );
 }
 
 /**
@@ -306,6 +319,10 @@ async function processDueUrgentReminders(env?: Env) {
 
   console.log(`Found ${dueUrgentTodos.length} todos due in 1 hour`);
 
+  let queued = 0;
+  let skippedNotificationsDisabled = 0;
+  let skippedAlreadySent = 0;
+
   for (const todoItem of dueUrgentTodos) {
     if (!todoItem.dueDate) continue;
 
@@ -327,7 +344,7 @@ async function processDueUrgentReminders(env?: Env) {
     };
 
     // Send urgent reminder to patient
-    await queueTodoReminderEmail(
+    const patientResult = await queueTodoReminderEmail(
       todoData.patientEmail,
       todoData.patientFirstName,
       todoData,
@@ -335,11 +352,15 @@ async function processDueUrgentReminders(env?: Env) {
       language,
       env,
     );
+    if (patientResult === "queued") queued++;
+    if (patientResult === "skipped_notifications_disabled")
+      skippedNotificationsDisabled++;
+    if (patientResult === "skipped_already_sent") skippedAlreadySent++;
 
     // Send urgent reminder to caregivers/support team
     const caregivers = await getPatientCaregivers(todoData.patientId);
     for (const caregiver of caregivers) {
-      await queueTodoReminderEmail(
+      const caregiverResult = await queueTodoReminderEmail(
         caregiver.email,
         caregiver.firstName || "there",
         todoData,
@@ -347,8 +368,16 @@ async function processDueUrgentReminders(env?: Env) {
         language,
         env,
       );
+      if (caregiverResult === "queued") queued++;
+      if (caregiverResult === "skipped_notifications_disabled")
+        skippedNotificationsDisabled++;
+      if (caregiverResult === "skipped_already_sent") skippedAlreadySent++;
     }
   }
+
+  console.log(
+    `[Todo Reminders] Due urgent reminders queued=${queued} skipped_notifications_disabled=${skippedNotificationsDisabled} skipped_already_sent=${skippedAlreadySent}`,
+  );
 }
 
 /**

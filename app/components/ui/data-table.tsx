@@ -1,7 +1,5 @@
 import { type ReactNode } from "react";
-import { motion } from "framer-motion";
 import { cn } from "~/lib/utils";
-import { staggerItem } from "~/lib/motion/patterns";
 
 interface DataTableProps {
   children: ReactNode;
@@ -159,24 +157,19 @@ export function AnimatedDataTableRow({
   children,
   className,
   onClick,
-  index = 0
+  index: _index = 0,
 }: AnimatedDataTableRowProps) {
   return (
-    <motion.tr
-      variants={staggerItem}
-      initial="hidden"
-      animate="show"
-      custom={index}
+    <tr
       className={cn(
         "transition-colors",
         onClick && "cursor-pointer hover:bg-muted/50",
         className
       )}
       onClick={onClick}
-      whileHover={onClick ? { backgroundColor: "rgba(0,0,0,0.02)" } : undefined}
     >
       {children}
-    </motion.tr>
+    </tr>
   );
 }
 
@@ -188,17 +181,10 @@ export function AnimatedResponsiveCard({
   children,
   className,
   onClick,
-  index = 0
+  index: _index = 0,
 }: AnimatedResponsiveCardProps) {
   return (
-    <motion.div
-      variants={staggerItem}
-      initial="hidden"
-      animate="show"
-      custom={index}
-      whileHover={onClick ? { y: -2, boxShadow: "0 4px 6px -1px rgba(0, 0, 0, 0.1)" } : undefined}
-      whileTap={onClick ? { scale: 0.98 } : undefined}
-      transition={{ type: "spring", stiffness: 300, damping: 24 }}
+    <div
       className={cn(
         "sm:hidden rounded-lg border bg-card p-4 mb-4 space-y-3 transition-colors overflow-hidden",
         onClick && "cursor-pointer hover:bg-muted/50",
@@ -207,6 +193,6 @@ export function AnimatedResponsiveCard({
       onClick={onClick}
     >
       {children}
-    </motion.div>
+    </div>
   );
 }

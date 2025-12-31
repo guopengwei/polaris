@@ -1,6 +1,6 @@
 import type { SecondOpinionPayload } from "@workers/second-opinion/types";
 import { BeakerIcon, ClipboardCheckIcon, FlaskConicalIcon } from "lucide-react";
-import { Streamdown } from "streamdown";
+import { Markdown } from "~/components/ui/markdown";
 import { useTranslations } from "~/lib/i18n/context";
 import {
   ConfidenceBadge,
@@ -63,20 +63,18 @@ export function DiagnosticReviewTab({
           <p className="break-words font-medium text-sm">
             {t.labels.explanation}
           </p>
-          <div className="[&>*]:overflow-wrap-anywhere break-words text-muted-foreground text-sm leading-relaxed [&>*]:break-words">
-            <Streamdown>{report.diagnosticCertainty.explanation}</Streamdown>
-          </div>
+          <Markdown className="text-muted-foreground">
+            {report.diagnosticCertainty.explanation}
+          </Markdown>
         </div>
 
         <div className="space-y-2">
           <p className="break-words font-medium text-sm">
             {t.labels.diagnosticDataQuality}
           </p>
-          <div className="[&>*]:overflow-wrap-anywhere break-words text-muted-foreground text-sm [&>*]:break-words">
-            <Streamdown>
-              {report.diagnosticCertainty.diagnosticQuality}
-            </Streamdown>
-          </div>
+          <Markdown className="text-muted-foreground">
+            {report.diagnosticCertainty.diagnosticQuality}
+          </Markdown>
         </div>
       </SectionCard>
 

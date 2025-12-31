@@ -16,10 +16,9 @@ import { useIsPending } from "~/hooks/use-is-pending";
 import { authClient } from "~/lib/auth/auth.client";
 import { AppInfo } from "~/lib/config";
 import { SIGN_UP_ROLE_VALUES } from "~/lib/constants/roles";
-import { resolveClientLanguage } from "~/lib/i18n/client";
 import { useTranslations } from "~/lib/i18n/context";
-import { getMergedDictionary } from "~/lib/i18n/dictionaries";
 import { getMetaDictionary } from "~/lib/i18n/meta";
+import { getRuntimeDictionary } from "~/lib/i18n/runtime.client";
 import type { LegalDocumentKey } from "~/lib/legal/documents";
 import { createSignUpSchema } from "~/lib/validations/auth";
 import type { Route } from "./+types/sign-up";
@@ -30,7 +29,7 @@ export const meta: Route.MetaFunction = ({ matches }) => {
 };
 
 export async function clientAction({ request }: Route.ClientActionArgs) {
-  const dictionary = getMergedDictionary(resolveClientLanguage(request));
+  const dictionary = getRuntimeDictionary();
   const authErrors = dictionary.auth.errors;
   const formData = await request.formData();
   const submission = parseWithZod(formData, {

@@ -4,6 +4,7 @@
 
 import { data, href } from "react-router";
 import { UsersTable } from "~/components/admin/users/users-table";
+import { PageHeader } from "~/components/layout/page-header";
 import { db } from "~/lib/database/db.server";
 import { useTranslations } from "~/lib/i18n/context";
 import { getMetaDictionary } from "~/lib/i18n/meta";
@@ -35,12 +36,15 @@ export default function UsersPage({
 
   return (
     <>
-      <header className="flex items-center justify-between gap-4">
-        <h1 className="font-semibold text-xl">
-          {t.nav.users}
-          <span className="ml-2 text-muted-foreground">({users.length})</span>
-        </h1>
-      </header>
+      <PageHeader
+        size="lg"
+        title={
+          <>
+            {t.nav.users}
+            <span className="ml-2 text-muted-foreground">({users.length})</span>
+          </>
+        }
+      />
       <UsersTable data={users} />
     </>
   );

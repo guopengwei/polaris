@@ -1,5 +1,3 @@
-import type { Locale } from "date-fns";
-import { formatDistanceToNowStrict, parseISO } from "date-fns";
 import { MessageSquareIcon, SparklesIcon } from "lucide-react";
 import { useMemo } from "react";
 import type { LoaderFunctionArgs } from "react-router";
@@ -11,19 +9,15 @@ import {
 } from "react-router";
 
 import { Message, MessageContent } from "~/components/ai-elements/message";
+import { PageHeader } from "~/components/layout/page-header";
 import { Alert, AlertDescription, AlertTitle } from "~/components/ui/alert";
 import { Button } from "~/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "~/components/ui/card";
+import { Card, CardContent } from "~/components/ui/card";
+import { Markdown } from "~/components/ui/markdown";
 import { ScrollArea } from "~/components/ui/scroll-area";
 import { Separator } from "~/components/ui/separator";
-import { useI18n, useTranslations } from "~/lib/i18n/context";
-import { getDateFnsLocale } from "~/lib/i18n/date-fns";
+import { useRelativeTimeFormatter } from "~/hooks/use-relative-time";
+import { useTranslations } from "~/lib/i18n/context";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries";
 import { formatTranslation } from "~/lib/i18n/format";
 import { resolveRequestLanguage } from "~/lib/i18n/server";
@@ -109,10 +103,9 @@ export default function SupportPatientAssistantRoute() {
   const { threads, selectedThreadId, messages } =
     useLoaderData<typeof loader>();
   const t = useTranslations().supportWorkspace.assistant;
-  const { language } = useI18n();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
-  const dateFnsLocale = useMemo(() => getDateFnsLocale(language), [language]);
+  const formatRelativeTime = useRelativeTimeFormatter();
 
   const selectedThread = useMemo(
     () => threads.find((t) => t.id === selectedThreadId) ?? null,
@@ -135,24 +128,29 @@ export default function SupportPatientAssistantRoute() {
         <AlertDescription>{t.bannerDescription}</AlertDescription>
       </Alert>
 
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <SparklesIcon className="size-5" />
+      <PageHeader
+        as="h2"
+        size="md"
+        title={
+          <span className="inline-flex items-center gap-2">
+            <SparklesIcon className="size-5" aria-hidden />
             {t.cardTitle}
-          </CardTitle>
-          <CardDescription>{t.cardDescription}</CardDescription>
-        </CardHeader>
+          </span>
+        }
+        description={t.cardDescription}
+      />
+
+      <Card>
         <CardContent>
           {threads.length === 0 ? (
             <div className="text-center text-muted-foreground">{t.empty}</div>
           ) : (
-            <div className="flex gap-6">
+            <div className="flex flex-col gap-6 lg:h-[70svh] lg:flex-row lg:items-stretch">
               {/* Thread List Sidebar */}
-              <div className="w-64 shrink-0">
-                <div className="space-y-2">
+              <div className="w-full shrink-0 lg:w-64">
+                <div className="flex min-h-0 flex-col gap-2">
                   <h3 className="font-semibold text-sm">{t.sidebarTitle}</h3>
-                  <ScrollArea className="h-96">
+                  <ScrollArea className="h-56 min-h-0 flex-1">
                     <div className="space-y-2">
                       {threads.map((thread) => (
                         <Button
@@ -170,10 +168,7 @@ export default function SupportPatientAssistantRoute() {
                               {thread.title || t.threadFallbackTitle}
                             </div>
                             <div className="text-muted-foreground text-xs">
-                              {formatDistanceToNowStrict(
-                                parseISO(thread.startedAt),
-                                { addSuffix: true, locale: dateFnsLocale },
-                              )}
+                              {formatRelativeTime(thread.startedAt)}
                             </div>
                           </div>
                         </Button>
@@ -183,15 +178,19 @@ export default function SupportPatientAssistantRoute() {
                 </div>
               </div>
 
-              <Separator orientation="vertical" className="h-auto" />
+              <Separator orientation="horizontal" className="lg:hidden" />
+              <Separator
+                orientation="vertical"
+                className="hidden h-auto lg:block"
+              />
 
               {/* Thread Messages */}
-              <div className="flex-1">
+              <div className="flex min-h-0 flex-1 flex-col">
                 {selectedThread ? (
                   <ThreadView
                     thread={selectedThread}
                     messages={messages}
-                    locale={dateFnsLocale}
+                    formatRelativeTime={formatRelativeTime}
                   />
                 ) : (
                   <div className="text-center text-muted-foreground">
@@ -210,11 +209,11 @@ export default function SupportPatientAssistantRoute() {
 function ThreadView({
   thread,
   messages,
-  locale,
+  formatRelativeTime,
 }: {
   thread: AssistantThreadSummary;
   messages: ThreadMessage[];
-  locale: Locale;
+  formatRelativeTime: (isoString: string) => string;
 }) {
   const t = useTranslations().supportWorkspace.assistant;
   if (messages.length === 0) {
@@ -223,16 +222,10 @@ function ThreadView({
     );
   }
 
-  const startedDistance = formatDistanceToNowStrict(
-    parseISO(thread.startedAt),
-    {
-      addSuffix: true,
-      locale,
-    },
-  );
+  const startedDistance = formatRelativeTime(thread.startedAt);
 
   return (
-    <div className="space-y-4">
+    <div className="flex min-h-0 flex-col gap-4">
       <div>
         <h3 className="font-semibold text-lg">
           {thread.title || t.threadFallbackTitle}
@@ -242,14 +235,12 @@ function ThreadView({
         </p>
       </div>
 
-      <ScrollArea className="h-[600px] pr-4">
+      <ScrollArea className="flex-1 pr-4">
         <div className="space-y-6">
           {messages.map((message) => (
             <Message key={message.id} from={message.role}>
               <MessageContent>
-                <div className="prose prose-sm dark:prose-invert max-w-none whitespace-pre-wrap">
-                  {message.content}
-                </div>
+                <Markdown>{message.content}</Markdown>
               </MessageContent>
             </Message>
           ))}

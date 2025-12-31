@@ -1,6 +1,5 @@
 import { z } from "zod";
 
-import { fallbackDictionary } from "~/lib/i18n/dictionaries";
 import type { TranslationDictionary } from "~/lib/i18n/types";
 
 export const todoIdSchema = z.string().uuid();
@@ -83,5 +82,3 @@ export function createTodoSchema(dictionary: TranslationDictionary) {
     }),
   ]);
 }
-
-export const todoSchema = createTodoSchema(fallbackDictionary);

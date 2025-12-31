@@ -216,6 +216,7 @@ export function AdvancedSearch<T extends Record<string, any>>({
             size="icon"
             className="absolute right-0 top-0 h-full w-10"
             onClick={clearAll}
+            aria-label={common.actions.clear}
           >
             <XIcon className="h-4 w-4" />
           </Button>
@@ -244,8 +245,10 @@ export function AdvancedSearch<T extends Record<string, any>>({
             <Badge key={index} variant="secondary" className="gap-1">
               {getFilterLabel(filter)}
               <button
+                type="button"
                 onClick={() => removeFilter(index)}
                 className="ml-1 hover:bg-muted-foreground/20 rounded-sm"
+                aria-label={common.actions.remove}
               >
                 <XIcon className="h-3 w-3" />
               </button>

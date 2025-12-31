@@ -5,14 +5,8 @@ import {
   useForm,
 } from "@conform-to/react";
 import { getZodConstraint, parseWithZod } from "@conform-to/zod";
-import {
-  format,
-  formatDistanceToNowStrict,
-  type Locale,
-  parseISO,
-} from "date-fns";
 import { ActivityIcon, AlertTriangleIcon, PlusIcon } from "lucide-react";
-import { Fragment, Suspense, useEffect, useMemo, useState } from "react";
+import { Fragment, lazy, Suspense, useEffect, useMemo, useState } from "react";
 import {
   Await,
   data,
@@ -23,33 +17,13 @@ import {
   useRouteLoaderData,
 } from "react-router";
 import { toast } from "sonner";
-import { useI18n, useTranslations } from "~/lib/i18n/context";
-import { getDateFnsLocale } from "~/lib/i18n/date-fns";
-import { getMergedDictionary } from "~/lib/i18n/dictionaries";
-import { resolveEffectiveAiLanguage } from "~/lib/i18n/effective-language.server";
-import { getMetaDictionary } from "~/lib/i18n/meta";
-
-function useBiomarkerTranslations() {
-  const translations = useTranslations().dashboard.biomarkers;
-  if (!translations) {
-    throw new Error("Missing dashboard.biomarkers translations");
-  }
-  return translations;
-}
-
-import { BiomarkerHistoryChart } from "~/components/charts/biomarker-history-chart";
 import { Sparkline } from "~/components/charts/sparkline";
 import { ErrorList, LoadingButton } from "~/components/forms";
+import { PageHeader } from "~/components/layout/page-header";
 import { AssistantSummaryCard } from "~/components/patient/assistant-summary-card";
 import { Badge } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "~/components/ui/card";
+import { Card, CardContent } from "~/components/ui/card";
 import { CardField, ResponsiveCard } from "~/components/ui/data-table";
 import {
   HoverCard,
@@ -79,6 +53,7 @@ import {
   TableHeader,
   TableRow,
 } from "~/components/ui/table";
+import { useRelativeTimeFormatter } from "~/hooks/use-relative-time";
 import {
   getBiomarkerDescription,
   getBiomarkerReferenceRange,
@@ -86,6 +61,10 @@ import {
   normalizeBiomarkerName,
 } from "~/lib/clinical/biomarkers";
 import { isPatientRole } from "~/lib/constants/roles";
+import { useI18n, useTranslations } from "~/lib/i18n/context";
+import { getMergedDictionary } from "~/lib/i18n/dictionaries";
+import { resolveEffectiveAiLanguage } from "~/lib/i18n/effective-language.server";
+import { getMetaDictionary } from "~/lib/i18n/meta";
 import { composeBiomarkerSummary } from "~/lib/patient-insights/summaries";
 import {
   createBiomarkerReading,
@@ -99,6 +78,19 @@ import {
 } from "~/lib/validations/patient-insights";
 import { requireUser } from "~/middlewares/auth-guard";
 import type { Route } from "./+types/biomarkers";
+
+const BiomarkerHistoryChart = lazy(async () => {
+  const mod = await import("~/components/charts/biomarker-history-chart");
+  return { default: mod.BiomarkerHistoryChart };
+});
+
+function useBiomarkerTranslations() {
+  const translations = useTranslations().dashboard.biomarkers;
+  if (!translations) {
+    throw new Error("Missing dashboard.biomarkers translations");
+  }
+  return translations;
+}
 
 type BiomarkerSubmissionResult = SubmissionResult<string[]>;
 
@@ -209,29 +201,31 @@ export default function BiomarkersRoute({
   const t = useBiomarkerTranslations();
   return (
     <PullToRefresh>
-      <Card>
-        <CardHeader>
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between sm:gap-6">
-            <div className="space-y-2">
-              <CardTitle className="flex items-center gap-2 text-xl">
-                <ActivityIcon className="size-5" /> {t.pageTitle}
-              </CardTitle>
-              <CardDescription>{t.pageDescription}</CardDescription>
-            </div>
-            <BiomarkerEntryDialog />
-          </div>
-        </CardHeader>
-        <CardContent>
-          <Suspense fallback={<BiomarkerSkeleton />}>
-            <Await resolve={biomarkersPromise}>
-              {(readings: PatientBiomarkerReading[]) => (
-                <BiomarkersView readings={readings} />
-              )}
-            </Await>
-          </Suspense>
-        </CardContent>
-      </Card>
-      <ScrollToTop />
+      <div className="space-y-6">
+        <PageHeader
+          size="lg"
+          title={
+            <span className="inline-flex items-center gap-2">
+              <ActivityIcon className="size-5" aria-hidden />
+              {t.pageTitle}
+            </span>
+          }
+          description={t.pageDescription}
+          actions={<BiomarkerEntryDialog />}
+        />
+        <Card>
+          <CardContent>
+            <Suspense fallback={<BiomarkerSkeleton />}>
+              <Await resolve={biomarkersPromise}>
+                {(readings: PatientBiomarkerReading[]) => (
+                  <BiomarkersView readings={readings} />
+                )}
+              </Await>
+            </Suspense>
+          </CardContent>
+        </Card>
+        <ScrollToTop />
+      </div>
     </PullToRefresh>
   );
 }
@@ -243,7 +237,14 @@ function BiomarkersView({ readings }: { readings: PatientBiomarkerReading[] }) {
     useRouteLoaderData<DashboardLayoutLoaderData>("routes/dashboard/layout") ??
     null;
   const assistant = layoutData?.assistant ?? null;
-  const dateFnsLocale = useMemo(() => getDateFnsLocale(language), [language]);
+  const formatRelativeTime = useRelativeTimeFormatter();
+  const dateFormatter = useMemo(() => {
+    try {
+      return new Intl.DateTimeFormat(language, { dateStyle: "medium" });
+    } catch {
+      return new Intl.DateTimeFormat("en", { dateStyle: "medium" });
+    }
+  }, [language]);
 
   const normalizedReadings = useMemo(
     () =>
@@ -258,9 +259,9 @@ function BiomarkersView({ readings }: { readings: PatientBiomarkerReading[] }) {
     () =>
       composeBiomarkerSummary(normalizedReadings, {
         copy: td.biomarkers.assistantSummary,
-        locale: dateFnsLocale,
+        language,
       }),
-    [dateFnsLocale, normalizedReadings, td.biomarkers.assistantSummary],
+    [language, normalizedReadings, td.biomarkers.assistantSummary],
   );
 
   const meta = useMemo(() => {
@@ -310,7 +311,8 @@ function BiomarkersView({ readings }: { readings: PatientBiomarkerReading[] }) {
       />
       <BiomarkersTable
         readings={normalizedReadings}
-        dateFnsLocale={dateFnsLocale}
+        dateFormatter={dateFormatter}
+        formatRelativeTime={formatRelativeTime}
       />
     </div>
   );
@@ -318,10 +320,12 @@ function BiomarkersView({ readings }: { readings: PatientBiomarkerReading[] }) {
 
 function BiomarkersTable({
   readings,
-  dateFnsLocale,
+  dateFormatter,
+  formatRelativeTime,
 }: {
   readings: PatientBiomarkerReading[];
-  dateFnsLocale: Locale;
+  dateFormatter: Intl.DateTimeFormat;
+  formatRelativeTime: (isoString: string) => string;
 }) {
   const t = useBiomarkerTranslations();
   const [showFlaggedOnly, setShowFlaggedOnly] = useState(false);
@@ -419,7 +423,8 @@ function BiomarkersTable({
                         key={key}
                         biomarker={key}
                         history={history}
-                        dateFnsLocale={dateFnsLocale}
+                        dateFormatter={dateFormatter}
+                        formatRelativeTime={formatRelativeTime}
                         onSelect={() => setSelectedBiomarker(key)}
                       />
                     );
@@ -470,7 +475,8 @@ function BiomarkersTable({
                         key={key}
                         biomarker={key}
                         history={history}
-                        dateFnsLocale={dateFnsLocale}
+                        dateFormatter={dateFormatter}
+                        formatRelativeTime={formatRelativeTime}
                         onSelect={() => setSelectedBiomarker(key)}
                       />
                     );
@@ -497,12 +503,14 @@ function BiomarkersTable({
 function BiomarkerCardView({
   biomarker,
   history,
-  dateFnsLocale,
+  dateFormatter,
+  formatRelativeTime,
   onSelect,
 }: {
   biomarker: string;
   history: PatientBiomarkerReading[];
-  dateFnsLocale: Locale;
+  dateFormatter: Intl.DateTimeFormat;
+  formatRelativeTime: (isoString: string) => string;
   onSelect: () => void;
 }) {
   const t = useBiomarkerTranslations();
@@ -514,11 +522,9 @@ function BiomarkerCardView({
     return null;
   }
 
+  const observedAtIso = `${latest.observedAt}T00:00:00Z`;
   const observedDate = parseObservedAt(latest.observedAt);
-  const relativeObserved = formatDistanceToNowStrict(observedDate, {
-    addSuffix: true,
-    locale: dateFnsLocale,
-  });
+  const relativeObserved = formatRelativeTime(observedAtIso);
   const status = resolveThresholdStatus(
     biomarker,
     latest.value,
@@ -605,7 +611,7 @@ function BiomarkerCardView({
         label={t.card.date}
         value={
           <div className="text-right">
-            <div>{format(observedDate, "PPP", { locale: dateFnsLocale })}</div>
+            <div>{dateFormatter.format(observedDate)}</div>
             <div className="text-muted-foreground text-xs">
               {relativeObserved}
             </div>
@@ -624,12 +630,14 @@ function BiomarkerCardView({
 function BiomarkerRow({
   biomarker,
   history,
-  dateFnsLocale,
+  dateFormatter,
+  formatRelativeTime,
   onSelect,
 }: {
   biomarker: string;
   history: PatientBiomarkerReading[];
-  dateFnsLocale: Locale;
+  dateFormatter: Intl.DateTimeFormat;
+  formatRelativeTime: (isoString: string) => string;
   onSelect: () => void;
 }) {
   const t = useBiomarkerTranslations();
@@ -641,11 +649,9 @@ function BiomarkerRow({
     return null;
   }
 
+  const observedAtIso = `${latest.observedAt}T00:00:00Z`;
   const observedDate = parseObservedAt(latest.observedAt);
-  const relativeObserved = formatDistanceToNowStrict(observedDate, {
-    addSuffix: true,
-    locale: dateFnsLocale,
-  });
+  const relativeObserved = formatRelativeTime(observedAtIso);
   const status = resolveThresholdStatus(
     biomarker,
     latest.value,
@@ -723,7 +729,7 @@ function BiomarkerRow({
       </TableCell>
       <TableCell className="text-muted-foreground text-xs">
         <div className="flex flex-col gap-0.5">
-          <span>{format(observedDate, "PPP", { locale: dateFnsLocale })}</span>
+          <span>{dateFormatter.format(observedDate)}</span>
           <span className="text-muted-foreground/80">{relativeObserved}</span>
         </div>
       </TableCell>
@@ -1011,8 +1017,8 @@ function renderRange(
 }
 
 function parseObservedAt(value: string) {
-  const parsed = parseISO(`${value}T00:00:00Z`);
-  return Number.isNaN(parsed.getTime()) ? new Date() : parsed;
+  const timestamp = Date.parse(`${value}T00:00:00Z`);
+  return Number.isNaN(timestamp) ? new Date() : new Date(timestamp);
 }
 
 type ThresholdStatus = {
@@ -1144,12 +1150,14 @@ function BiomarkerHistoryDialog({
         </ResponsiveDialogHeader>
         <div className="py-6">
           {latest ? (
-            <BiomarkerHistoryChart
-              data={history}
-              unit={latest.unit}
-              referenceMin={latest.referenceMin}
-              referenceMax={latest.referenceMax}
-            />
+            <Suspense fallback={<Skeleton className="h-[300px] w-full" />}>
+              <BiomarkerHistoryChart
+                data={history}
+                unit={latest.unit}
+                referenceMin={latest.referenceMin}
+                referenceMax={latest.referenceMax}
+              />
+            </Suspense>
           ) : (
             <div className="flex h-[300px] items-center justify-center text-muted-foreground">
               {historyCopy.empty}

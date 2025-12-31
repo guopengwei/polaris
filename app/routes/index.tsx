@@ -1,4 +1,3 @@
-import { motion } from "framer-motion";
 import {
   ArrowRightIcon,
   BrainCircuitIcon,
@@ -14,19 +13,18 @@ import { href, Link } from "react-router";
 import { AppLogo } from "~/components/app-logo";
 import { ColorSchemeToggle } from "~/components/color-scheme-toggle";
 import { LanguageSwitcher } from "~/components/language-switcher";
+import { Container } from "~/components/layout/container";
 import { Badge } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
-import { AppInfo } from "~/lib/config";
-import { useI18n, useTranslations } from "~/lib/i18n/context";
-import { getMetaDictionary } from "~/lib/i18n/meta";
 import {
   FadeIn,
-  MotionListItem,
   ScaleIn,
   ScrollReveal,
   StaggerGrid,
-} from "~/lib/motion";
-import { fadeInUp, hoverLift } from "~/lib/motion/patterns";
+} from "~/components/ui/reveal";
+import { AppInfo } from "~/lib/config";
+import { useI18n, useTranslations } from "~/lib/i18n/context";
+import { getMetaDictionary } from "~/lib/i18n/meta";
 import type { Route } from "./+types";
 
 type PatientFeatureKey = "aiCompanion" | "supportTeam" | "documentHub";
@@ -86,10 +84,13 @@ export default function LandingRoute() {
     .replace("{app}", AppInfo.name);
 
   return (
-    <div className="relative flex min-h-dvh flex-col bg-gradient-to-b from-background via-background to-muted/20">
+    <div className="relative flex min-h-svh flex-col bg-gradient-to-b from-background via-background to-muted/20">
       {/* Header */}
-      <header className="sticky top-0 z-50 border-border/40 border-b bg-background/80 backdrop-blur-sm">
-        <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-4 sm:px-6 lg:px-8">
+      <header className="sticky top-0 z-app-header border-border/40 border-b bg-background/80 pt-safe backdrop-blur-sm">
+        <Container
+          maxWidth="7xl"
+          className="flex items-center justify-between py-4"
+        >
           <Link to="/">
             <AppLogo />
           </Link>
@@ -105,14 +106,14 @@ export default function LandingRoute() {
               </Link>
             </Button>
           </div>
-        </div>
+        </Container>
       </header>
 
       <main className="flex-1">
         {/* Hero Section */}
-        <section className="relative overflow-hidden px-4 pt-20 pb-28 sm:px-6 lg:px-8">
+        <section className="relative overflow-hidden pt-20 pb-28">
           <div className="-z-10 absolute inset-0 bg-[radial-gradient(45rem_50rem_at_top,theme(colors.primary.100),transparent)] opacity-20 dark:opacity-10" />
-          <div className="mx-auto max-w-7xl">
+          <Container maxWidth="7xl">
             <div className="mx-auto max-w-3xl text-center">
               <FadeIn delay={0.1}>
                 <Badge
@@ -122,67 +123,64 @@ export default function LandingRoute() {
                   {hero.badge}
                 </Badge>
               </FadeIn>
-              <motion.h1
-                {...fadeInUp({ delay: 0.2 })}
-                className="mb-6 font-bold text-4xl leading-tight tracking-tight sm:text-5xl lg:text-6xl"
-              >
-                {hero.title}
-                <br />
-                <span className="bg-gradient-to-r from-primary to-primary/60 bg-clip-text text-transparent">
-                  {hero.highlight}
-                </span>
-              </motion.h1>
-              <motion.p
-                {...fadeInUp({ delay: 0.3 })}
-                className="mb-8 text-lg text-muted-foreground leading-relaxed sm:text-xl"
-              >
-                {hero.description}
-              </motion.p>
-              <motion.div
-                {...fadeInUp({ delay: 0.4 })}
-                className="flex flex-col items-center justify-center gap-4 sm:flex-row"
-              >
-                <motion.div {...hoverLift} className="w-full sm:w-auto">
-                  <Button size="lg" asChild className="w-full">
-                    <Link to={href("/auth/sign-up")}>
-                      {hero.primaryCta}
-                      <ArrowRightIcon className="ml-2 size-5" />
-                    </Link>
-                  </Button>
-                </motion.div>
-                <motion.div {...hoverLift} className="w-full sm:w-auto">
-                  <Button
-                    size="lg"
-                    variant="outline"
-                    asChild
-                    className="w-full"
-                  >
-                    <Link to={`#${howItWorksId}`}>{hero.secondaryCta}</Link>
-                  </Button>
-                </motion.div>
-              </motion.div>
-              <motion.div
-                {...fadeInUp({ delay: 0.5 })}
-                className="mt-8 flex flex-wrap items-center justify-center gap-6 text-muted-foreground text-sm"
-              >
+              <ScrollReveal delay={0.2}>
+                <h1 className="mb-6 font-bold text-4xl leading-tight tracking-tight sm:text-5xl lg:text-6xl">
+                  {hero.title}
+                  <br />
+                  <span className="bg-gradient-to-r from-primary to-primary/60 bg-clip-text text-transparent">
+                    {hero.highlight}
+                  </span>
+                </h1>
+              </ScrollReveal>
+              <ScrollReveal delay={0.3}>
+                <p className="mb-8 text-lg text-muted-foreground leading-relaxed sm:text-xl">
+                  {hero.description}
+                </p>
+              </ScrollReveal>
+              <ScrollReveal delay={0.4}>
+                <div className="flex flex-col items-center justify-center gap-4 sm:flex-row">
+                  <div className="hover:-translate-y-0.5 w-full transition-transform duration-200 sm:w-auto">
+                    <Button size="lg" asChild className="w-full">
+                      <Link to={href("/auth/sign-up")}>
+                        {hero.primaryCta}
+                        <ArrowRightIcon className="ml-2 size-5" />
+                      </Link>
+                    </Button>
+                  </div>
+                  <div className="hover:-translate-y-0.5 w-full transition-transform duration-200 sm:w-auto">
+                    <Button
+                      size="lg"
+                      variant="outline"
+                      asChild
+                      className="w-full"
+                    >
+                      <Link to={`#${howItWorksId}`}>{hero.secondaryCta}</Link>
+                    </Button>
+                  </div>
+                </div>
+              </ScrollReveal>
+              <div className="mt-8 flex flex-wrap items-center justify-center gap-6 text-muted-foreground text-sm">
                 {hero.trustBadges.map((badge: string, index: number) => (
-                  <motion.div
+                  <ScrollReveal
                     key={badge}
-                    {...fadeInUp({ delay: 0.6 + index * 0.1 })}
+                    delay={0.5 + index * 0.1}
                     className="flex items-center gap-2"
                   >
-                    <CheckCircleIcon className="size-5 text-primary" />
+                    <CheckCircleIcon
+                      className="size-5 text-primary"
+                      aria-hidden
+                    />
                     <span>{badge}</span>
-                  </motion.div>
+                  </ScrollReveal>
                 ))}
-              </motion.div>
+              </div>
             </div>
-          </div>
+          </Container>
         </section>
 
         {/* For Patients Section */}
-        <section className="bg-muted/30 px-4 py-20 sm:px-6 lg:px-8">
-          <div className="mx-auto max-w-7xl">
+        <section className="bg-muted/30 py-20">
+          <Container maxWidth="7xl">
             <ScrollReveal className="mb-12 text-center">
               <Badge variant="outline" className="mb-4">
                 {patients.badge}
@@ -203,41 +201,39 @@ export default function LandingRoute() {
                 const copy = patients.features[feature.key];
                 const Icon = feature.icon;
                 return (
-                  <MotionListItem key={feature.key}>
-                    <motion.div
-                      {...hoverLift}
-                      className="flex h-full flex-col gap-4 rounded-2xl border border-border/60 bg-background p-6 shadow-sm"
-                    >
-                      <div className="flex size-12 items-center justify-center rounded-xl bg-primary/10">
-                        <Icon className="size-6 text-primary" />
-                      </div>
-                      <h3 className="font-semibold text-foreground text-lg">
-                        {copy.title}
-                      </h3>
-                      <p className="text-muted-foreground text-sm leading-relaxed">
-                        {copy.description}
-                      </p>
-                    </motion.div>
-                  </MotionListItem>
+                  <div
+                    key={feature.key}
+                    className="hover:-translate-y-0.5 flex h-full flex-col gap-4 rounded-2xl border border-border/60 bg-background p-6 shadow-sm transition-transform duration-200 hover:shadow-md"
+                  >
+                    <div className="flex size-12 items-center justify-center rounded-xl bg-primary/10">
+                      <Icon className="size-6 text-primary" />
+                    </div>
+                    <h3 className="font-semibold text-foreground text-lg">
+                      {copy.title}
+                    </h3>
+                    <p className="text-muted-foreground text-sm leading-relaxed">
+                      {copy.description}
+                    </p>
+                  </div>
                 );
               })}
             </StaggerGrid>
             <ScrollReveal delay={0.3} className="mt-12 text-center">
-              <motion.div {...hoverLift} className="inline-block">
+              <div className="hover:-translate-y-0.5 inline-block transition-transform duration-200">
                 <Button size="lg" asChild>
                   <Link to={href("/auth/sign-up")}>
                     {patients.cta}
                     <ArrowRightIcon className="ml-2 size-4" />
                   </Link>
                 </Button>
-              </motion.div>
+              </div>
             </ScrollReveal>
-          </div>
+          </Container>
         </section>
 
         {/* For Support Teams Section */}
-        <section className="px-4 py-20 sm:px-6 lg:px-8">
-          <div className="mx-auto max-w-7xl">
+        <section className="py-20">
+          <Container maxWidth="7xl">
             <ScrollReveal className="mb-12 text-center">
               <Badge variant="outline" className="mb-4">
                 {caregivers.badge}
@@ -258,44 +254,39 @@ export default function LandingRoute() {
                 const copy = caregivers.features[feature.key];
                 const Icon = feature.icon;
                 return (
-                  <MotionListItem key={feature.key}>
-                    <motion.div
-                      {...hoverLift}
-                      className="flex h-full flex-col gap-4 rounded-2xl border border-border/60 bg-background p-6 shadow-sm"
-                    >
-                      <div className="flex size-12 items-center justify-center rounded-xl bg-primary/10">
-                        <Icon className="size-6 text-primary" />
-                      </div>
-                      <h3 className="font-semibold text-foreground text-lg">
-                        {copy.title}
-                      </h3>
-                      <p className="text-muted-foreground text-sm leading-relaxed">
-                        {copy.description}
-                      </p>
-                    </motion.div>
-                  </MotionListItem>
+                  <div
+                    key={feature.key}
+                    className="hover:-translate-y-0.5 flex h-full flex-col gap-4 rounded-2xl border border-border/60 bg-background p-6 shadow-sm transition-transform duration-200 hover:shadow-md"
+                  >
+                    <div className="flex size-12 items-center justify-center rounded-xl bg-primary/10">
+                      <Icon className="size-6 text-primary" />
+                    </div>
+                    <h3 className="font-semibold text-foreground text-lg">
+                      {copy.title}
+                    </h3>
+                    <p className="text-muted-foreground text-sm leading-relaxed">
+                      {copy.description}
+                    </p>
+                  </div>
                 );
               })}
             </StaggerGrid>
             <ScrollReveal delay={0.3} className="mt-12 text-center">
-              <motion.div {...hoverLift} className="inline-block">
+              <div className="hover:-translate-y-0.5 inline-block transition-transform duration-200">
                 <Button size="lg" variant="outline" asChild>
                   <Link to={href("/auth/sign-up")}>
                     {caregivers.cta}
                     <ArrowRightIcon className="ml-2 size-4" />
                   </Link>
                 </Button>
-              </motion.div>
+              </div>
             </ScrollReveal>
-          </div>
+          </Container>
         </section>
 
         {/* How It Works */}
-        <section
-          id={howItWorksId}
-          className="bg-muted/30 px-4 py-20 sm:px-6 lg:px-8"
-        >
-          <div className="mx-auto max-w-7xl">
+        <section id={howItWorksId} className="bg-muted/30 py-20">
+          <Container maxWidth="7xl">
             <ScrollReveal className="mb-16 text-center">
               <h2 className="mb-4 font-bold text-3xl sm:text-4xl">
                 {howItWorks.heading}
@@ -312,7 +303,7 @@ export default function LandingRoute() {
               {HOW_IT_WORKS_STEPS.map((stepKey, index) => {
                 const copy = howItWorks.steps[stepKey];
                 return (
-                  <MotionListItem key={stepKey} className="relative">
+                  <div key={stepKey} className="relative">
                     <div className="flex flex-col items-center text-center">
                       <ScaleIn delay={0.2 * index}>
                         <div className="mb-6 flex size-16 items-center justify-center rounded-full border-4 border-primary/20 bg-primary font-bold text-3xl text-primary-foreground">
@@ -329,16 +320,16 @@ export default function LandingRoute() {
                     {index < HOW_IT_WORKS_STEPS.length - 1 && (
                       <div className="-right-4 absolute top-8 hidden h-0.5 w-8 bg-primary/20 lg:block" />
                     )}
-                  </MotionListItem>
+                  </div>
                 );
               })}
             </StaggerGrid>
-          </div>
+          </Container>
         </section>
 
         {/* Testimonials */}
-        <section className="px-4 py-20 sm:px-6 lg:px-8">
-          <div className="mx-auto max-w-7xl">
+        <section className="py-20">
+          <Container maxWidth="7xl">
             <ScrollReveal className="mb-16 text-center">
               <h2 className="mb-4 font-bold text-3xl sm:text-4xl">
                 {testimonials.heading}
@@ -355,86 +346,87 @@ export default function LandingRoute() {
               {TESTIMONIALS.map((key) => {
                 const copy = testimonials.list[key];
                 return (
-                  <MotionListItem key={key}>
-                    <motion.div
-                      {...hoverLift}
-                      className="flex h-full flex-col gap-4 rounded-2xl border border-border/60 bg-background p-6 shadow-sm"
-                    >
-                      <div className="flex gap-1">
-                        {[0, 1, 2, 3, 4].map((star) => (
-                          <span
-                            key={`star-${key}-${star}`}
-                            className="text-lg text-primary"
-                          >
-                            ★
-                          </span>
-                        ))}
-                      </div>
-                      <p className="text-foreground leading-relaxed">
-                        “{copy.quote}”
+                  <div
+                    key={key}
+                    className="hover:-translate-y-0.5 flex h-full flex-col gap-4 rounded-2xl border border-border/60 bg-background p-6 shadow-sm transition-transform duration-200 hover:shadow-md"
+                  >
+                    <div className="flex gap-1">
+                      {[0, 1, 2, 3, 4].map((star) => (
+                        <span
+                          key={`star-${key}-${star}`}
+                          className="text-lg text-primary"
+                        >
+                          ★
+                        </span>
+                      ))}
+                    </div>
+                    <p className="text-foreground leading-relaxed">
+                      “{copy.quote}”
+                    </p>
+                    <div className="mt-auto border-border/60 border-t pt-4">
+                      <p className="font-semibold text-foreground text-sm">
+                        {copy.author}
                       </p>
-                      <div className="mt-auto border-border/60 border-t pt-4">
-                        <p className="font-semibold text-foreground text-sm">
-                          {copy.author}
-                        </p>
-                        <p className="text-muted-foreground text-xs">
-                          {copy.role}
-                        </p>
-                      </div>
-                    </motion.div>
-                  </MotionListItem>
+                      <p className="text-muted-foreground text-xs">
+                        {copy.role}
+                      </p>
+                    </div>
+                  </div>
                 );
               })}
             </StaggerGrid>
-          </div>
+          </Container>
         </section>
 
         {/* CTA Section */}
-        <section className="bg-gradient-to-r from-primary/10 via-primary/5 to-primary/10 px-4 py-20 sm:px-6 lg:px-8">
-          <ScrollReveal className="mx-auto max-w-4xl text-center">
-            <motion.h2
-              {...fadeInUp({ delay: 0.1 })}
-              className="mb-6 font-bold text-3xl sm:text-4xl lg:text-5xl"
-            >
-              {cta.heading}
-            </motion.h2>
-            <motion.p
-              {...fadeInUp({ delay: 0.2 })}
-              className="mb-8 text-lg text-muted-foreground sm:text-xl"
-            >
-              {cta.description}
-            </motion.p>
-            <motion.div
-              {...fadeInUp({ delay: 0.3 })}
-              className="flex flex-col items-center justify-center gap-4 sm:flex-row"
-            >
-              <motion.div {...hoverLift} className="w-full sm:w-auto">
-                <Button size="lg" asChild className="w-full">
-                  <Link to={href("/auth/sign-up")}>
-                    {cta.primaryCta}
-                    <ArrowRightIcon className="ml-2 size-5" />
-                  </Link>
-                </Button>
-              </motion.div>
-              <motion.div {...hoverLift} className="w-full sm:w-auto">
-                <Button size="lg" variant="outline" asChild className="w-full">
-                  <Link to={href("/auth/sign-in")}>{cta.secondaryCta}</Link>
-                </Button>
-              </motion.div>
-            </motion.div>
-            <motion.p
-              {...fadeInUp({ delay: 0.4 })}
-              className="mt-6 text-muted-foreground text-sm"
-            >
-              {cta.footnote}
-            </motion.p>
-          </ScrollReveal>
+        <section className="bg-gradient-to-r from-primary/10 via-primary/5 to-primary/10 py-20">
+          <Container maxWidth="7xl">
+            <div className="mx-auto max-w-4xl text-center">
+              <ScrollReveal delay={0.1}>
+                <h2 className="mb-6 font-bold text-3xl sm:text-4xl lg:text-5xl">
+                  {cta.heading}
+                </h2>
+              </ScrollReveal>
+              <ScrollReveal delay={0.2}>
+                <p className="mb-8 text-lg text-muted-foreground sm:text-xl">
+                  {cta.description}
+                </p>
+              </ScrollReveal>
+              <ScrollReveal delay={0.3}>
+                <div className="flex flex-col items-center justify-center gap-4 sm:flex-row">
+                  <div className="hover:-translate-y-0.5 w-full transition-transform duration-200 sm:w-auto">
+                    <Button size="lg" asChild className="w-full">
+                      <Link to={href("/auth/sign-up")}>
+                        {cta.primaryCta}
+                        <ArrowRightIcon className="ml-2 size-5" />
+                      </Link>
+                    </Button>
+                  </div>
+                  <div className="hover:-translate-y-0.5 w-full transition-transform duration-200 sm:w-auto">
+                    <Button
+                      size="lg"
+                      variant="outline"
+                      asChild
+                      className="w-full"
+                    >
+                      <Link to={href("/auth/sign-in")}>{cta.secondaryCta}</Link>
+                    </Button>
+                  </div>
+                </div>
+              </ScrollReveal>
+              <ScrollReveal delay={0.4}>
+                <p className="mt-6 text-muted-foreground text-sm">
+                  {cta.footnote}
+                </p>
+              </ScrollReveal>
+            </div>
+          </Container>
         </section>
       </main>
 
       {/* Footer */}
-      <footer className="border-border/40 border-t bg-background/80 px-4 py-12 sm:px-6 lg:px-8">
-        <div className="mx-auto max-w-7xl">
+      <footer className="border-border/40 border-t bg-background/80 py-12">
+        <Container maxWidth="7xl">
           <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
             <div>
               <div className="mb-4">
@@ -528,7 +520,7 @@ export default function LandingRoute() {
           <div className="mt-12 border-border/60 border-t pt-8 text-center text-muted-foreground text-sm">
             <p>{legalText}</p>
           </div>
-        </div>
+        </Container>
       </footer>
     </div>
   );

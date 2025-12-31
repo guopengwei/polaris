@@ -151,7 +151,7 @@ export function PatientSidebar({
       className="group-data-[side=left]:border-border/40"
       {...props}
     >
-      <SidebarContent className="space-y-6 overflow-y-auto px-2 py-4 pt-20">
+      <SidebarContent className="space-y-6 overflow-y-auto px-2 py-4">
         <SidebarMenu className="space-y-1">
           {navItems.map((item) => (
             <SidebarNavItem key={item.to} item={item} />

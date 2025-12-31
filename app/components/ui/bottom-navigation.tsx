@@ -60,17 +60,23 @@ export function BottomNavigation() {
   const location = useLocation();
   const t = useTranslations().dashboard.bottomNav;
 
+  const isPathMatch = (pathname: string, match: string) =>
+    pathname === match || pathname.startsWith(`${match}/`);
+
   const isActive = (item: NavItem): boolean => {
     const matches = Array.isArray(item.match) ? item.match : [item.match];
-    return matches.some((match) => location.pathname === match);
+    if (Array.isArray(item.match)) {
+      return matches.some((match) => location.pathname === match);
+    }
+    return matches.some((match) => isPathMatch(location.pathname, match));
   };
 
   return (
     <nav
-      className="fixed inset-x-0 bottom-0 z-50 border-border/60 border-t bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/80 md:hidden"
+      className="fixed inset-x-0 bottom-0 z-app-bottom-nav border-border/60 border-t bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/80 md:hidden"
       aria-label={t.ariaLabel}
     >
-      <div className="mx-auto flex max-w-md items-center justify-around px-2 py-2 safe-area-inset-bottom">
+      <div className="mx-auto flex max-w-md items-center justify-around px-2 pt-2 pb-[calc(env(safe-area-inset-bottom)+0.5rem)]">
         {NAV_ITEMS.map((item) => {
           const active = isActive(item);
           const Icon = item.icon;

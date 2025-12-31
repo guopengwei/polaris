@@ -1,6 +1,7 @@
 import { data, href, Outlet, redirect } from "react-router";
 import { AppHeader } from "~/components/admin/layout/header";
 import { AppSidebar } from "~/components/admin/layout/sidebar";
+import { Container } from "~/components/layout/container";
 import { SidebarInset, SidebarProvider } from "~/components/ui/sidebar";
 import { requireUser } from "~/middlewares/auth-guard";
 import type { Route } from "./+types/layout";
@@ -24,8 +25,10 @@ export default function AuthenticatedLayout(_: Route.ComponentProps) {
       <AppSidebar variant="inset" />
       <SidebarInset>
         <AppHeader />
-        <div className="flex flex-1 flex-col space-y-4 p-4 sm:px-8 sm:py-6">
-          <Outlet />
+        <div className="flex flex-1 flex-col bg-muted/10">
+          <Container className="flex flex-1 flex-col gap-4 py-6">
+            <Outlet />
+          </Container>
         </div>
       </SidebarInset>
     </SidebarProvider>

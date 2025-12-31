@@ -1,7 +1,7 @@
 import { MonitorIcon, SmartphoneIcon } from "lucide-react";
 
 import type { authClient } from "~/lib/auth/auth.client";
-import { useTranslations } from "~/lib/i18n/context";
+import { useI18n, useTranslations } from "~/lib/i18n/context";
 import { formatTranslation } from "~/lib/i18n/format";
 import { formatDate, parseUserAgent } from "~/lib/utils";
 
@@ -12,13 +12,14 @@ export function SessionItem({
   session: typeof authClient.$Infer.Session.session;
   currentSessionToken: string;
 }) {
+  const { language } = useI18n();
   const { dashboard } = useTranslations();
   const t = dashboard.settings.pages.sessions;
   const { system, browser, isMobile } = parseUserAgent(session.userAgent || "");
   const isCurrentSession = session.token === currentSessionToken;
   const ipAddress = session.ipAddress ?? t.labels.unknownIp;
   const lastActive = formatTranslation(t.labels.lastActive, {
-    timestamp: formatDate(session.createdAt, "MMM d, yyyy hh:mm a"),
+    timestamp: formatDate(session.createdAt, "MMM d, yyyy hh:mm a", language),
   });
 
   return (

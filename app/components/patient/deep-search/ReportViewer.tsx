@@ -1,5 +1,3 @@
-import { Streamdown } from "streamdown";
-
 import {
   Card,
   CardContent,
@@ -7,6 +5,7 @@ import {
   CardHeader,
   CardTitle,
 } from "~/components/ui/card";
+import { Markdown } from "~/components/ui/markdown";
 import { Skeleton } from "~/components/ui/skeleton";
 import { useTranslations } from "~/lib/i18n/context";
 import type {
@@ -63,9 +62,9 @@ export function DeepSearchReportViewer({
               </p>
             </div>
           ) : (
-            <div className="prose prose-sm dark:prose-invert max-w-none">
-              <Streamdown>{report.fullReport ?? ""}</Streamdown>
-            </div>
+            <Markdown className="[&>*]:overflow-wrap-anywhere">
+              {report.fullReport ?? ""}
+            </Markdown>
           )}
         </CardContent>
       </Card>

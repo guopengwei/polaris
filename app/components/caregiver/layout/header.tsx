@@ -1,18 +1,6 @@
 import { memo } from "react";
-import { Breadcrumbs } from "~/components/admin/layout/breadcrumbs";
-import { Separator } from "~/components/ui/separator";
-import { SidebarTrigger } from "~/components/ui/sidebar";
+import { DashboardTopBar } from "~/components/layout/dashboard-top-bar";
 
 export const SupportTeamHeader = memo(function SupportTeamHeader() {
-  return (
-    <header className="border-border/60 border-b bg-background/60 px-4 py-3 backdrop-blur supports-[backdrop-filter]:bg-background/75 sm:px-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-3 text-sm">
-          <SidebarTrigger className="-ml-1.5 sm:-ml-0" />
-          <Separator orientation="vertical" className="hidden h-5 sm:block" />
-          <Breadcrumbs />
-        </div>
-      </div>
-    </header>
-  );
+  return <DashboardTopBar />;
 });
