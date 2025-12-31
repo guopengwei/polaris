@@ -9,8 +9,8 @@ The Document Worker is an asynchronous processor responsible for ingesting, anal
 1.  **Trigger:** Receives a message from the queue containing a `documentId` and `fileKey`.
 2.  **Download:** Fetches the binary file from R2.
 3.  **Validation:** Verifies MD5/SHA-256 checksums.
-4.  **OCR & Extraction:** Uses Google Gemini (or Kaopu fallback) to extract text and structured data (biomarkers, timeline events) and infers document type from inline `Document Type:` cues plus pathology/genomics/radiology heuristics.
-5.  **Persistence:** Saves extracted text to `ocr_raw_text` (R2) and structured data to D1.
+4.  **OCR & Extraction:** Uses Google Gemini (`gemini-3-flash-preview`) to extract text and structured data (biomarkers, timeline events) and infers document type from inline `Document Type:` cues plus pathology/genomics/radiology heuristics.
+5.  **Persistence:** Saves extracted markdown/summary (and derived structured insights) to D1.
 6.  **Context Update:** Refreshes the patient's "context snapshot" for downstream AI tasks.
 
 ## Queues
@@ -19,7 +19,7 @@ The Document Worker is an asynchronous processor responsible for ingesting, anal
 ## Key Bindings
 - `R2`: Document storage.
 - `DB`: Metadata and structured data storage.
-- `AI_MODEL`: Gemini 2.5 Flash for extraction.
+- `GEMINI_MODEL`: `gemini-3-flash-preview` for extraction.
 
 ## Notes
 - Document type predictions (value, source, model) are stored in

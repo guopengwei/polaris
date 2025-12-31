@@ -46,7 +46,6 @@
   "vars": {
     "ENVIRONMENT": "production",
     "GENAI_PROVIDER_MODE": "auto",
-    "OPENAI_BASE_URL": "https://openrouter.ai/api/v1",
-    "KAOPU_BASE_URL": "http://157.148.21.100:9000/v1"
+    "OPENAI_BASE_URL": "https://openrouter.ai/api/v1"
   }
 }

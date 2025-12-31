@@ -218,23 +218,13 @@ const WORKER_SECRETS = {
     "GOOGLE_CLIENT_SECRET",
     "API_AUTH_TOKEN",
   ],
-  "wrangler.doc.jsonc": [
-    "GEMINI_API_KEY",
-    "OPENAI_API_KEY",
-    "OPENAI_OCR_API_KEY",
-    "KAOPU_API_KEY",
-  ],
+  "wrangler.doc.jsonc": ["GEMINI_API_KEY", "OPENAI_API_KEY"],
   "wrangler.ai.jsonc": [
     "GEMINI_API_KEY",
     "OPENAI_API_KEY",
     "LLM_CACHE_ENCRYPTION_KEYS",
-    "KAOPU_API_KEY",
   ],
-  "wrangler.deep-search.jsonc": [
-    "GEMINI_API_KEY",
-    "OPENAI_API_KEY",
-    "KAOPU_API_KEY",
-  ],
+  "wrangler.deep-search.jsonc": ["GEMINI_API_KEY", "OPENAI_API_KEY"],
   "wrangler.guideline.jsonc": [
     "API_AUTH_TOKEN",
     "GEMINI_API_KEY",
@@ -270,7 +260,6 @@ const WORKER_SECRETS = {
   "wrangler.trials.jsonc": [
     "GEMINI_API_KEY",
     "OPENAI_API_KEY",
-    "KAOPU_API_KEY",
     "LLM_CACHE_ENCRYPTION_KEYS",
   ],
 };

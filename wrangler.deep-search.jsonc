@@ -46,7 +46,7 @@
   // Configure GEMINI_API_KEY via `wrangler secret put GEMINI_API_KEY`
   "vars": {
     "ENVIRONMENT": "production",
-    // Deep search uses grounded Gemini only; no OpenAI/Kaopu fallback.
+    // Deep search uses grounded Gemini only; no OpenAI-compatible fallback.
     "GENAI_PROVIDER_MODE": "google"
   }
 }

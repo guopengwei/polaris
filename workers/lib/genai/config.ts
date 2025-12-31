@@ -6,8 +6,6 @@ export type OpenAiGenaiConfig = {
   apiKey: string;
   baseUrl: string;
   defaultHeaders?: Record<string, string>;
-  ocrEndpoint?: string;
-  ocrApiKey?: string;
 } | null;
 
 export type GenaiConfig = {
@@ -15,12 +13,6 @@ export type GenaiConfig = {
   readonly googleApiKey?: string;
   readonly openAi: OpenAiGenaiConfig;
   readonly openAiModel?: string;
-  readonly kaopu?: {
-    baseUrl: string;
-    apiKey: string;
-    ocrModel?: string;
-    medgemmaModel?: string;
-  } | null;
 };
 
 const DEFAULT_OPENAI_BASE_URL = "https://openrouter.ai/api/v1";
@@ -32,14 +24,12 @@ export function resolveGenaiConfig(env: Env): GenaiConfig {
   const googleApiKey = resolveOptionalGeminiApiKey(env);
   const openAi = resolveOpenAiConfig(env);
   const openAiModel = resolveOpenAiModel(env);
-  const kaopu = resolveKaopuConfig(env);
 
   return {
     mode,
     googleApiKey,
     openAi,
     openAiModel,
-    kaopu,
   };
 }
 
@@ -61,40 +51,13 @@ function resolveOpenAiConfig(env: Env): OpenAiGenaiConfig {
       ? base
       : DEFAULT_OPENAI_BASE_URL;
   const defaultHeaders = resolveOpenAiDefaultHeaders(env, baseUrl);
-  const ocrEndpoint = resolveOpenAiOcrEndpoint(env);
-  const ocrApiKey = resolveOpenAiOcrApiKey(env);
-  return { apiKey, baseUrl, defaultHeaders, ocrEndpoint, ocrApiKey };
+  return { apiKey, baseUrl, defaultHeaders };
 }
 
 function resolveOpenAiModel(env: Env): string | undefined {
   const record = env as unknown as Record<string, unknown>;
   const model = record.OPENAI_MODEL;
   return typeof model === "string" && model.length > 0 ? model : undefined;
-}
-
-function resolveKaopuConfig(env: Env) {
-  const record = env as unknown as Record<string, unknown>;
-  const apiKey = record.KAOPU_API_KEY;
-  if (typeof apiKey !== "string" || apiKey.length === 0) {
-    return null;
-  }
-  const baseUrlRaw = record.KAOPU_BASE_URL;
-  const baseUrl =
-    typeof baseUrlRaw === "string" && baseUrlRaw.length > 0
-      ? baseUrlRaw
-      : "http://157.148.21.100:9000/v1";
-  const ocrModel =
-    typeof record.KAOPU_OCR_MODEL === "string" &&
-    record.KAOPU_OCR_MODEL.length > 0
-      ? record.KAOPU_OCR_MODEL
-      : undefined;
-  const medgemmaModel =
-    typeof record.KAOPU_MEDGEMMA_MODEL === "string" &&
-    record.KAOPU_MEDGEMMA_MODEL.length > 0
-      ? record.KAOPU_MEDGEMMA_MODEL
-      : undefined;
-
-  return { baseUrl, apiKey, ocrModel, medgemmaModel };
 }
 
 function resolveProviderMode(env: Env): GenaiProviderMode {
@@ -110,22 +73,6 @@ function resolveProviderMode(env: Env): GenaiProviderMode {
     }
   }
   return "auto";
-}
-
-function resolveOpenAiOcrEndpoint(env: Env): string | undefined {
-  const record = env as unknown as Record<string, unknown>;
-  const value = record.OPENAI_OCR_ENDPOINT;
-  if (typeof value !== "string") return undefined;
-  const trimmed = value.trim();
-  return trimmed.length > 0 ? trimmed : undefined;
-}
-
-function resolveOpenAiOcrApiKey(env: Env): string | undefined {
-  const record = env as unknown as Record<string, unknown>;
-  const value = record.OPENAI_OCR_API_KEY;
-  if (typeof value !== "string") return undefined;
-  const trimmed = value.trim();
-  return trimmed.length > 0 ? trimmed : undefined;
 }
 
 function resolveOpenAiDefaultHeaders(
