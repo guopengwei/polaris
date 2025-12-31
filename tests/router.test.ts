@@ -64,7 +64,7 @@ const baseEnv = {
   DOCUMENT_QUEUE: queueStub,
   AI_QUEUE: queueStub,
   PAYMENT_QUEUE: queueStub,
-} as Env;
+} as unknown as Env;
 
 const bindingStub: BindingRegistry = Object.freeze({
   kv: baseEnv.APP_KV,

@@ -25,8 +25,8 @@ export function createTodoSchema(dictionary: TranslationDictionary) {
     .max(255, { message: messages.titleMaxLength });
 
   const patientIdField = z
-    .string()
-    .uuid({ message: messages.patientIdRequired });
+    .string({ message: messages.patientIdRequired })
+    .min(1, { message: messages.patientIdRequired });
 
   const dueDateField = z
     .string()
