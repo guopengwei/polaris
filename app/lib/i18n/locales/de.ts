@@ -5002,8 +5002,7 @@ export const de: TranslationDictionaryOverride = {
         },
         mainReport: {
           title: "Abschlussbericht",
-          description:
-            "Zusammenfassung aller Erkenntnisse mit Quellenverweisen.",
+          description: "",
           pending:
             "Der Bericht wird erstellt, sobald alle Runden abgeschlossen sind.",
         },

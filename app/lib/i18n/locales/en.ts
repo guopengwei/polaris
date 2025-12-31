@@ -4175,8 +4175,7 @@ export const en = {
         },
         mainReport: {
           title: "Main report",
-          description:
-            "Markdown export generated after all rounds finish. Includes inline citations.",
+          description: "",
           pending: "Final report will appear once all rounds are complete.",
         },
         references: {

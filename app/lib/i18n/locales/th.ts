@@ -4552,7 +4552,7 @@ export const th: TranslationDictionaryOverride = {
         },
         mainReport: {
           title: "รายงานหลัก",
-          description: "รายงาน Markdown ที่สร้างขึ้นเมื่อครบทุกรอบ พร้อมการอ้างอิงในเนื้อหา",
+          description: "",
           pending: "รายงานฉบับสมบูรณ์จะแสดงเมื่อการค้นหาครบทุกรอบ",
         },
         references: {

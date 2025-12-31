@@ -116,8 +116,7 @@ const _deepSearchAr = {
     },
     mainReport: {
       title: "التقرير الرئيسي",
-      description:
-        "تقرير بصيغة Markdown يتم إنشاؤه بعد اكتمال جميع الجولات، مدعومًا باستشهادات نصية.",
+      description: "",
       pending: "سيظهر التقرير النهائي هنا بمجرد اكتمال جميع الجولات.",
     },
     references: {

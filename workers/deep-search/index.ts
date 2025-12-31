@@ -394,6 +394,7 @@ async function processDeepSearchTask(
       metrics,
       context.requestId,
     );
+    finalReport = stripDeepSearchFinalReportPreamble(finalReport);
 
     const completedAt = new Date();
     await db
@@ -771,6 +772,16 @@ function sanitizeReportMetadata(
   delete metadata.failedAt;
   delete metadata.lastFailedTraceId;
   return metadata;
+}
+
+function stripDeepSearchFinalReportPreamble(report: string): string {
+  const trimmed = report.trimStart();
+  const expectedStart = "## Executive Summary";
+  const markerIndex = trimmed.indexOf(expectedStart);
+  if (markerIndex > 0) {
+    return trimmed.slice(markerIndex).trimStart();
+  }
+  return trimmed;
 }
 
 function truncateForLog(value: string | null | undefined, maxLength = 240) {

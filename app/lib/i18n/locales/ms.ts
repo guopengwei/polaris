@@ -4786,8 +4786,7 @@ export const ms: TranslationDictionaryOverride = {
         },
         mainReport: {
           title: "Laporan utama",
-          description:
-            "Eksport Markdown dijana selepas semua pusingan selesai. Termasuk petikan dalam teks.",
+          description: "",
           pending: "Laporan akhir akan muncul apabila semua pusingan selesai.",
         },
         references: {

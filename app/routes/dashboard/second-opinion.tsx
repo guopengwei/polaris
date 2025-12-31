@@ -658,7 +658,9 @@ function SecondOpinionHero({
                 className="w-full sm:w-auto"
               >
                 <SparklesIcon className="mr-2 h-4 w-4" />
-                {pendingJob ? t.form.submitQueuedLabel : t.form.submitLabel}
+                {pendingJob
+                  ? formatGuidelineJobStatus(pendingJob, t.statuses)
+                  : t.form.submitLabel}
               </Button>
               {pendingJob && (
                 <p className="text-muted-foreground text-xs" aria-live="polite">
@@ -975,6 +977,15 @@ function isGuidelineJobPending(job: GuidelineJobView | null | undefined) {
   return job.status === "queued" || job.status === "processing";
 }
 
+function resolveGuidelineJobDisplayStatus(
+  job: GuidelineJobView,
+): GuidelineJobView["status"] {
+  if (job.status !== "queued") return job.status;
+  if (job.completedAt) return "completed";
+  if (job.startedAt || job.currentStage) return "processing";
+  return "queued";
+}
+
 function getLatestSecondOpinion(
   analysis: GuidelineAnalysisView,
   language: string,
@@ -991,11 +1002,12 @@ function formatGuidelineJobStatus(
     typeof useTranslations
   >["dashboard"]["secondOpinionPage"]["statuses"],
 ) {
-  if (job.status === "completed") return t.completed;
-  if (job.status === "failed") return t.failed;
-  if (job.status === "processing") return t.processing;
-  if (job.status === "queued") return t.queued;
-  return job.status;
+  const status = resolveGuidelineJobDisplayStatus(job);
+  if (status === "completed") return t.completed;
+  if (status === "failed") return t.failed;
+  if (status === "processing") return t.processing;
+  if (status === "queued") return t.queued;
+  return status;
 }
 
 function formatRelative(

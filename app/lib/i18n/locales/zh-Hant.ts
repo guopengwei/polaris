@@ -4578,7 +4578,7 @@ export const zh_Hant: TranslationDictionaryOverride = {
         },
         mainReport: {
           title: "主報告",
-          description: "所有輪次完成後生成的 Markdown 匯出，包含內嵌引文。",
+          description: "",
           pending: "所有輪次完成後將顯示最終報告。",
         },
         references: {
