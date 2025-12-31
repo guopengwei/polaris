@@ -6,11 +6,13 @@ import {
   UsersIcon,
 } from "lucide-react";
 import type { ComponentProps } from "react";
-import { NavLink, useMatch } from "react-router";
+import { Link, NavLink, useMatch } from "react-router";
 
+import { AppLogo } from "~/components/app-logo";
 import {
   Sidebar,
   SidebarContent,
+  SidebarHeader,
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
@@ -88,7 +90,21 @@ export function SupportTeamSidebar({
       className="group-data-[side=left]:border-border/40"
       {...props}
     >
-      <SidebarContent className="space-y-6 overflow-y-auto px-2 py-4">
+      <SidebarHeader>
+        <SidebarMenu>
+          <SidebarMenuItem>
+            <SidebarMenuButton
+              asChild
+              className="data-[slot=sidebar-menu-button]:!p-1.5"
+            >
+              <Link to="/dashboard" prefetch="intent">
+                <AppLogo />
+              </Link>
+            </SidebarMenuButton>
+          </SidebarMenuItem>
+        </SidebarMenu>
+      </SidebarHeader>
+      <SidebarContent className="space-y-6 overflow-y-auto px-2 pb-4">
         <SidebarMenu className="space-y-1">
           {navItems.map((item) => (
             <SidebarNavItem key={item.to} item={item} />
