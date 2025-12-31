@@ -470,8 +470,8 @@ async function processTask(
 
   if (task.status === "completed" || task.status === "failed") {
     logger.info("Task already final", {
-      status: task.status,
-      lastError: task.status === "failed" ? task.lastError : undefined,
+      taskStatus: task.status,
+      taskLastError: task.status === "failed" ? task.lastError : undefined,
     });
     return;
   }
@@ -500,16 +500,45 @@ async function processTask(
         payload.interactionId,
       );
     } catch (error) {
-      if (error instanceof DeepResearchError && error.status === 409) {
+      if (!(error instanceof DeepResearchError)) {
+        throw error;
+      }
+
+      if (
+        error.status === 409 ||
+        error.status === 404 ||
+        error.status === 410
+      ) {
         logger.warn(
-          "Deep Research interaction conflict (409). Resetting interactionId.",
+          "Deep Research interaction unavailable. Resetting interactionId.",
+          { interactionId: payload.interactionId, httpStatus: error.status },
+        );
+        payload.interactionId = undefined;
+        currentInteraction = null;
+      } else if (error.status === 499 && message.action === "start") {
+        logger.warn(
+          "Deep Research interaction cancelled (499). Restarting interaction.",
           { interactionId: payload.interactionId },
         );
         payload.interactionId = undefined;
+        currentInteraction = null;
       } else {
         throw error;
       }
     }
+  }
+
+  if (
+    currentInteraction &&
+    message.action === "start" &&
+    resolveAiTaskStatus(currentInteraction.status) === "failed"
+  ) {
+    logger.warn(
+      "Deep Research interaction already failed. Restarting interaction.",
+      { interactionId: currentInteraction.id },
+    );
+    payload.interactionId = undefined;
+    currentInteraction = null;
   }
 
   // -----------------------------------------------------------------------
@@ -1089,8 +1118,11 @@ async function markMolecularTumorBoardFailure(
 }
 
 function isRetryableMolecularTumorBoardError(error: Error): boolean {
+  const isRetryableStatus = (status: number) =>
+    status >= 500 || status === 429 || status === 408 || status === 499;
+
   if (isHttpError(error)) {
-    return error.status >= 500 || error.status === 429;
+    return isRetryableStatus(error.status);
   }
 
   if (error instanceof TypeError) {
@@ -1098,8 +1130,8 @@ function isRetryableMolecularTumorBoardError(error: Error): boolean {
   }
 
   const status = parseStatusCodeFromError(error.message);
-  if (status) {
-    return status >= 500 || status === 429;
+  if (typeof status === "number") {
+    return isRetryableStatus(status);
   }
 
   return false;

@@ -221,6 +221,10 @@ export default function MolecularTumorBoardRoute() {
   const lastRefreshSource = useRef<"auto" | "manual" | null>(null);
 
   const selectedTask = tasks[0] ?? null;
+  const displayLastError =
+    selectedTask?.status === "failed" && selectedTask.lastError
+      ? resolveMolecularTumorBoardLastError(selectedTask.lastError, boardT)
+      : null;
 
   useEffect(() => {
     if (fetcher.state === "submitting") {
@@ -545,10 +549,10 @@ export default function MolecularTumorBoardRoute() {
                 </div>
               </CardHeader>
 
-              {selectedTask.lastError && selectedTask.status === "failed" && (
+              {displayLastError && (
                 <div className="flex items-start gap-2 border-destructive/20 border-b bg-destructive/10 p-4 text-destructive text-sm print:hidden">
                   <AlertCircleIcon className="size-5 shrink-0" />
-                  <p>{selectedTask.lastError}</p>
+                  <p>{displayLastError}</p>
                 </div>
               )}
 
@@ -604,6 +608,16 @@ export default function MolecularTumorBoardRoute() {
       </div>
     </div>
   );
+}
+
+function resolveMolecularTumorBoardLastError(
+  lastError: string,
+  t: ReturnType<typeof useTranslations>["dashboard"]["molecularTumorBoard"],
+) {
+  if (lastError.toLowerCase().includes("deep research fetch failed (499)")) {
+    return t.viewer.failedHint;
+  }
+  return lastError;
 }
 
 function MolecularTumorBoardHero({
