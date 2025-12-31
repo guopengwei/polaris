@@ -4000,7 +4000,7 @@ export const fr: TranslationDictionaryOverride = {
         },
         mainReport: {
           title: "Rapport final",
-          description: "Synthèse complète avec citations et références.",
+          description: "",
           pending: "Le rapport s'affichera ici une fois l'analyse terminée.",
         },
         references: {

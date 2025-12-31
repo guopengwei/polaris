@@ -5289,8 +5289,7 @@ export const vi: TranslationDictionaryOverride = {
         },
         mainReport: {
           title: "Báo cáo chính",
-          description:
-            "Xuất Markdown được tạo sau khi tất cả các vòng kết thúc. Bao gồm trích dẫn nội tuyến.",
+          description: "",
           pending:
             "Báo cáo cuối cùng sẽ xuất hiện sau khi tất cả các vòng hoàn tất.",
         },

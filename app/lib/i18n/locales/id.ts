@@ -4923,8 +4923,7 @@ export const id: TranslationDictionaryOverride = {
         },
         mainReport: {
           title: "Laporan Utama",
-          description:
-            "File Markdown akan dibuat setelah semua putaran selesai, termasuk kutipan inline.",
+          description: "",
           pending: "Laporan akhir akan muncul setelah semua putaran selesai.",
         },
         references: {

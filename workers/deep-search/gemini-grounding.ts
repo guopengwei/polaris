@@ -397,7 +397,7 @@ function buildReportPrompt(input: DeepSearchReportInput): string {
     formatCitationDirectory(input.citations),
     "",
     "Requirements:",
-    "1. Output Markdown with EXACTLY these H2 sections in order: `## Executive Summary`, `## Treatment Options`, `## Clinical Evidence`, `## Case Studies & Trials`, `## Recommendations`.",
+    "1. Output Markdown only, starting immediately with `## Executive Summary` (no preamble text). Use EXACTLY these H2 sections in order: `## Executive Summary`, `## Treatment Options`, `## Clinical Evidence`, `## Case Studies & Trials`, `## Recommendations`.",
     "2. Within `Executive Summary`, write for a patient audience. Include two paragraphs: the first acknowledging their specific situation, and the second summarizing the research findings in plain language. Follow this with a bullet list titled `Key Takeaways` (3 bullets max) summarizing actionable insights.",
     "3. In `Treatment Options`, present 2-4 numbered subheadings (###) for the most relevant regimens. Under each, include a paragraph explaining *what* the treatment is and *how* it works in simple terms. Follow with a bullet list that references citations (e.g., [1]) and explicitly states biomarker eligibility, line-of-therapy fit, and safety considerations.",
     "4. In `Clinical Evidence`, synthesize trial outcomes and guideline data. Provide at least three bullet points that cite sources. When mentioning metrics (ORR, PFS, OS), briefly explain what they mean (e.g., 'Overall Response Rate - how many patients saw their tumor shrink').",

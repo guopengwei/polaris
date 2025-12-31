@@ -3794,7 +3794,7 @@ export const zh: TranslationDictionaryOverride = {
         },
         mainReport: {
           title: "主报告",
-          description: "所有轮次完成后生成的 Markdown 导出报告，包含内联引用。",
+          description: "",
           pending: "最终报告将在所有轮次完成后显示。",
         },
         references: {

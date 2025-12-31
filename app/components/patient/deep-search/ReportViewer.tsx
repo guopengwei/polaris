@@ -40,16 +40,12 @@ export function DeepSearchReportViewer({
 
   const awaitingFinalReport =
     report.status !== "completed" || !report.fullReport;
-  const mainReportDescription = t.reportViewer.mainReport.description;
 
   return (
     <div className="space-y-6">
       <Card>
         <CardHeader>
           <CardTitle>{t.reportViewer.mainReport.title}</CardTitle>
-          {mainReportDescription ? (
-            <CardDescription>{mainReportDescription}</CardDescription>
-          ) : null}
         </CardHeader>
         <CardContent>
           {awaitingFinalReport ? (

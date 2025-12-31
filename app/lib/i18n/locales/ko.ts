@@ -4799,8 +4799,7 @@ export const ko: TranslationDictionaryOverride = {
         },
         mainReport: {
           title: "메인 보고서",
-          description:
-            "모든 단계가 완료된 후 생성되는 최종 Markdown 보고서입니다. 인용 문헌이 포함됩니다.",
+          description: "",
           pending: "모든 단계가 완료되면 최종 보고서가 여기에 표시됩니다.",
         },
         references: {

@@ -30,7 +30,7 @@ export function createTodoSchema(dictionary: TranslationDictionary) {
 
   const dueDateField = z
     .string()
-    .datetime({ offset: false })
+    .datetime({ offset: false, local: true })
     .optional()
     .refine(
       (date) => {
@@ -42,7 +42,7 @@ export function createTodoSchema(dictionary: TranslationDictionary) {
 
   const dueDateNullableField = z
     .string()
-    .datetime({ offset: false })
+    .datetime({ offset: false, local: true })
     .optional()
     .nullable()
     .refine(

@@ -39,6 +39,15 @@ function calculateProgress(stage: string | null, status: string): number {
   }
 }
 
+function resolveEffectiveStatus(
+  job: GuidelineJobView,
+): GuidelineJobView["status"] {
+  if (job.status !== "queued") return job.status;
+  if (job.completedAt) return "completed";
+  if (job.startedAt || job.currentStage) return "processing";
+  return "queued";
+}
+
 /**
  * Get current stage number (1, 2, or 3)
  */
@@ -165,14 +174,20 @@ export function SecondOpinionProgressCard({
   const translations = useTranslations();
   const t = translations.dashboard.secondOpinionPage.progress;
   const elapsed = Date.now() - new Date(job.queuedAt).getTime();
+  const effectiveStatus = resolveEffectiveStatus(job);
 
-  const percentage = calculateProgress(job.currentStage, job.status);
-  const currentStage = getCurrentStageNumber(job.currentStage, job.status);
-  const statusMessage = getStatusMessage(job.currentStage, job.status, t);
-  const helperText = getHelperText(job.currentStage, job.status, elapsed, t);
+  const percentage = calculateProgress(job.currentStage, effectiveStatus);
+  const currentStage = getCurrentStageNumber(job.currentStage, effectiveStatus);
+  const statusMessage = getStatusMessage(job.currentStage, effectiveStatus, t);
+  const helperText = getHelperText(
+    job.currentStage,
+    effectiveStatus,
+    elapsed,
+    t,
+  );
 
   // Only show retry info after failures (not preemptively)
-  const showRetryInfo = job.attempts > 1 && job.status === "failed";
+  const showRetryInfo = job.attempts > 1 && effectiveStatus === "failed";
 
   return (
     <Card className="border-blue-200 bg-blue-50 dark:border-blue-900 dark:bg-blue-950">
@@ -180,9 +195,9 @@ export function SecondOpinionProgressCard({
         <div className="flex items-center justify-between">
           <CardTitle className="text-base">{t.title}</CardTitle>
           <Badge
-            variant={getBadgeVariant(job.status)}
+            variant={getBadgeVariant(effectiveStatus)}
             className={
-              job.status === "processing"
+              effectiveStatus === "processing"
                 ? "animate-pulse motion-reduce:animate-none"
                 : ""
             }
@@ -232,7 +247,7 @@ export function SecondOpinionProgressCard({
         </div>
 
         {/* Show estimated time for processing jobs */}
-        {job.status === "processing" && elapsed < 120000 && (
+        {effectiveStatus === "processing" && elapsed < 120000 && (
           <p className="text-muted-foreground text-xs">{t.estimatedTime}</p>
         )}
       </CardContent>

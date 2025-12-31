@@ -4867,8 +4867,7 @@ export const ja: TranslationDictionaryOverride = {
         },
         mainReport: {
           title: "メインレポート",
-          description:
-            "すべてのラウンド完了後に生成されるMarkdownレポートです。インライン引用を含みます。",
+          description: "",
           pending: "すべてのラウンドが完了すると最終レポートが表示されます。",
         },
         references: {

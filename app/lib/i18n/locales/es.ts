@@ -4098,8 +4098,7 @@ export const es: TranslationDictionaryOverride = {
         },
         mainReport: {
           title: "Informe final",
-          description:
-            "Informe completo generado tras finalizar todas las fases. Incluye citas y fuentes.",
+          description: "",
           pending:
             "El informe final estará disponible cuando terminen todas las fases.",
         },
