@@ -8,9 +8,9 @@ import {
   MessageCircleQuestionIcon,
   PillIcon,
 } from "lucide-react";
-import { Streamdown } from "streamdown";
 import { Badge } from "~/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "~/components/ui/card";
+import { Markdown } from "~/components/ui/markdown";
 import { Progress } from "~/components/ui/progress";
 import { useTranslations } from "~/lib/i18n/context";
 
@@ -92,9 +92,9 @@ export function ExecutiveSummaryTab({
           <CardTitle>{t.summary.title}</CardTitle>
         </CardHeader>
         <CardContent>
-          <div className="[&>*]:overflow-wrap-anywhere break-words text-base leading-relaxed [&>*]:break-words">
-            <Streamdown>{report.executiveSummary}</Streamdown>
-          </div>
+          <Markdown className="[&>*]:overflow-wrap-anywhere text-base leading-relaxed">
+            {report.executiveSummary}
+          </Markdown>
         </CardContent>
       </Card>
 

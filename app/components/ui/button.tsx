@@ -63,7 +63,7 @@ function Button({
     if (childCount !== 1) {
       console.error(
         "Button with asChild expects exactly one child element.",
-        { childCount, children },
+        { childCount },
       );
     }
   }
@@ -89,16 +89,17 @@ function Button({
       disabled={disabled || loading}
       {...props}
     >
-      {loading && (
-          <>
-            <Loader2 className="animate-spin" aria-hidden="true" />
-            <span className="sr-only">
-              {common.status.loadingIndicator}
-            </span>
-          </>
-        )}
-        {children}
-      </Comp>
+      {loading ? (
+        <>
+          <Loader2
+            className="animate-spin motion-reduce:animate-none"
+            aria-hidden
+          />
+          <span className="sr-only">{common.status.loadingIndicator}</span>
+        </>
+      ) : null}
+      {children}
+    </Comp>
   );
 }
 

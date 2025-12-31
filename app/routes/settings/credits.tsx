@@ -1,4 +1,3 @@
-import { format } from "date-fns";
 import { ArrowDownIcon, ArrowUpIcon, ClockIcon, CoinsIcon } from "lucide-react";
 import { useMemo, useState } from "react";
 import {
@@ -27,7 +26,7 @@ import {
   TableRow,
 } from "~/components/ui/table";
 import { isPatientRole } from "~/lib/constants/roles";
-import { useTranslations } from "~/lib/i18n/context";
+import { useI18n, useTranslations } from "~/lib/i18n/context";
 import { formatTranslation } from "~/lib/i18n/format";
 import { getMetaDictionary } from "~/lib/i18n/meta";
 import {
@@ -73,11 +72,38 @@ function getTransactionIcon(type: string) {
 export default function CreditSettingsRoute() {
   const { balance, transactions } = useLoaderData<typeof loader>();
   const [purchaseDialogOpen, setPurchaseDialogOpen] = useState(false);
+  const { language } = useI18n();
   const t = useTranslations();
   const settingsT = t.dashboard.settings.pages.credits;
   const transactionT = t.dashboard.billing.transactions;
   const badgeLabels = transactionT.badgeLabels;
   const historyHeaders = settingsT.history.headers;
+
+  const dateFormatter = useMemo(() => {
+    try {
+      return new Intl.DateTimeFormat(language, {
+        year: "numeric",
+        month: "short",
+        day: "numeric",
+      });
+    } catch {
+      return new Intl.DateTimeFormat("en", {
+        year: "numeric",
+        month: "short",
+        day: "numeric",
+      });
+    }
+  }, [language]);
+
+  const formatTransactionDate = useMemo(() => {
+    return (value: unknown) => {
+      if (!value) return "—";
+      const date = value instanceof Date ? value : new Date(String(value));
+      return Number.isNaN(date.getTime())
+        ? String(value)
+        : dateFormatter.format(date);
+    };
+  }, [dateFormatter]);
 
   const badgeCopy = useMemo(
     () => ({
@@ -154,7 +180,7 @@ export default function CreditSettingsRoute() {
                   {transactions.map((tx: TransactionHistoryEntry) => (
                     <TableRow key={tx.id}>
                       <TableCell className="text-muted-foreground text-sm">
-                        {format(new Date(tx.createdAt), "MMM d, yyyy")}
+                        {formatTransactionDate(tx.createdAt)}
                       </TableCell>
                       <TableCell>
                         <div className="flex items-center gap-2">

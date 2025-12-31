@@ -1,10 +1,8 @@
 import * as AlertDialogPrimitive from "@radix-ui/react-alert-dialog";
-import { motion } from "framer-motion";
 import type * as React from "react";
 
 import { buttonVariants } from "~/components/ui/button";
 import { cn } from "~/lib/utils";
-import { modalBackdrop, modalScale } from "~/lib/motion/patterns";
 
 function AlertDialog({
   ...props
@@ -33,15 +31,14 @@ function AlertDialogOverlay({
   ...props
 }: React.ComponentProps<typeof AlertDialogPrimitive.Overlay>) {
   return (
-    <AlertDialogPrimitive.Overlay data-slot="alert-dialog-overlay" {...props}>
-      <motion.div
-        className={cn("fixed inset-0 z-50 bg-black/50", className)}
-        variants={modalBackdrop}
-        initial="hidden"
-        animate="show"
-        exit="exit"
-      />
-    </AlertDialogPrimitive.Overlay>
+    <AlertDialogPrimitive.Overlay
+      data-slot="alert-dialog-overlay"
+      className={cn(
+        "fixed inset-0 z-app-overlay bg-black/50 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 motion-reduce:animate-none",
+        className,
+      )}
+      {...props}
+    />
   );
 }
 
@@ -50,34 +47,20 @@ function AlertDialogContent({
   children,
   ...props
 }: React.ComponentProps<typeof AlertDialogPrimitive.Content>) {
-  // Filter out event handlers that conflict between HTML and Framer Motion
-  const {
-    onDrag: _onDrag,
-    onDragStart: _onDragStart,
-    onDragEnd: _onDragEnd,
-    onAnimationStart: _onAnimationStart,
-    onAnimationIteration: _onAnimationIteration,
-    onAnimationEnd: _onAnimationEnd,
-    ...contentProps
-  } = props;
-
   return (
     <AlertDialogPortal>
       <AlertDialogOverlay />
-      <AlertDialogPrimitive.Content {...contentProps}>
-        <motion.div
-          data-slot="alert-dialog-content"
-          className={cn(
-            "fixed top-[50%] left-[50%] z-50 grid w-full max-w-[calc(100%-2rem)] translate-x-[-50%] translate-y-[-50%] gap-4 rounded-lg border bg-background p-6 shadow-lg sm:max-w-lg",
-            className,
-          )}
-          variants={modalScale}
-          initial="hidden"
-          animate="show"
-          exit="exit"
-        >
-          {children}
-        </motion.div>
+      <AlertDialogPrimitive.Content
+        data-slot="alert-dialog-content"
+        className={cn(
+          "fixed top-[50%] left-[50%] z-app-overlay grid w-full max-w-[calc(100%-2rem)] translate-x-[-50%] translate-y-[-50%] gap-4 rounded-lg border bg-background p-6 shadow-lg outline-hidden",
+          "data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 data-[state=closed]:slide-out-to-left-1/2 data-[state=closed]:slide-out-to-top-[48%] data-[state=open]:slide-in-from-left-1/2 data-[state=open]:slide-in-from-top-[48%] motion-reduce:animate-none",
+          "sm:max-w-lg",
+          className,
+        )}
+        {...props}
+      >
+        {children}
       </AlertDialogPrimitive.Content>
     </AlertDialogPortal>
   );

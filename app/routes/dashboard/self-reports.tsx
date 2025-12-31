@@ -17,28 +17,12 @@ import {
   useRouteLoaderData,
 } from "react-router";
 import { toast } from "sonner";
-import { useI18n, useTranslations } from "~/lib/i18n/context";
-import { getDateFnsLocale } from "~/lib/i18n/date-fns";
-import { getMetaDictionary } from "~/lib/i18n/meta";
-
-function useSelfReportTranslations() {
-  const translations = useTranslations().dashboard.selfReports;
-  if (!translations) {
-    throw new Error("Missing dashboard.selfReports translations");
-  }
-  return translations;
-}
 
 import { ErrorList, LoadingButton } from "~/components/forms";
+import { PageHeader } from "~/components/layout/page-header";
 import { AssistantSummaryCard } from "~/components/patient/assistant-summary-card";
 import { Button } from "~/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "~/components/ui/card";
+import { Card, CardContent } from "~/components/ui/card";
 import { Input } from "~/components/ui/input";
 import { Label } from "~/components/ui/label";
 import {
@@ -61,7 +45,9 @@ import {
 } from "~/components/ui/select";
 import { Skeleton } from "~/components/ui/skeleton";
 import { isPatientRole } from "~/lib/constants/roles";
+import { useI18n, useTranslations } from "~/lib/i18n/context";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries";
+import { getMetaDictionary } from "~/lib/i18n/meta";
 import { resolveRequestLanguage } from "~/lib/i18n/server";
 import {
   capitalize,
@@ -81,6 +67,14 @@ import {
 } from "~/lib/validations/patient-insights";
 import { requireUser } from "~/middlewares/auth-guard";
 import type { Route } from "./+types/self-reports";
+
+function useSelfReportTranslations() {
+  const translations = useTranslations().dashboard.selfReports;
+  if (!translations) {
+    throw new Error("Missing dashboard.selfReports translations");
+  }
+  return translations;
+}
 
 type SelfReportSubmissionResult = SubmissionResult<string[]>;
 
@@ -195,29 +189,31 @@ export default function SelfReportsRoute({
   const t = useTranslations().dashboard.selfReports;
   if (!t) throw new Error("Self-reports translations not found");
   return (
-    <Card>
-      <CardHeader>
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between sm:gap-6">
-          <div className="space-y-2">
-            <CardTitle className="flex items-center gap-2 text-xl">
-              <NotebookPenIcon className="size-5" /> {t.pageTitle}
-            </CardTitle>
-            <CardDescription>{t.pageDescription}</CardDescription>
-          </div>
-          <SelfReportEntryDialog />
-        </div>
-      </CardHeader>
-      <CardContent>
-        <Suspense fallback={<ReportsSkeleton />}>
-          <Await resolve={reportsPromise}>
-            {(reports: PatientSelfReport[]) => (
-              <SelfReportsView reports={reports} />
-            )}
-          </Await>
-        </Suspense>
-      </CardContent>
+    <div className="space-y-6">
+      <PageHeader
+        size="lg"
+        title={
+          <span className="inline-flex items-center gap-2">
+            <NotebookPenIcon className="size-5" aria-hidden />
+            {t.pageTitle}
+          </span>
+        }
+        description={t.pageDescription}
+        actions={<SelfReportEntryDialog />}
+      />
+      <Card>
+        <CardContent>
+          <Suspense fallback={<ReportsSkeleton />}>
+            <Await resolve={reportsPromise}>
+              {(reports: PatientSelfReport[]) => (
+                <SelfReportsView reports={reports} />
+              )}
+            </Await>
+          </Suspense>
+        </CardContent>
+      </Card>
       <ScrollToTop />
-    </Card>
+    </div>
   );
 }
 
@@ -228,14 +224,13 @@ function SelfReportsView({ reports }: { reports: PatientSelfReport[] }) {
     useRouteLoaderData<DashboardLayoutLoaderData>("routes/dashboard/layout") ??
     null;
   const assistant = layoutData?.assistant ?? null;
-  const dateFnsLocale = useMemo(() => getDateFnsLocale(language), [language]);
   const summary = useMemo(
     () =>
       composeSelfReportSummary(reports, {
         copy: td.selfReports.assistantSummary,
-        locale: dateFnsLocale,
+        language,
       }),
-    [dateFnsLocale, reports, td.selfReports.assistantSummary],
+    [language, reports, td.selfReports.assistantSummary],
   );
 
   const meta = useMemo(() => {
@@ -288,19 +283,14 @@ function SelfReportsView({ reports }: { reports: PatientSelfReport[] }) {
         assistantActive={assistant?.active ?? false}
         meta={meta}
       />
-      <ReportsList reports={reports} dateFnsLocale={dateFnsLocale} />
+      <ReportsList reports={reports} />
     </div>
   );
 }
 
-function ReportsList({
-  reports,
-  dateFnsLocale,
-}: {
-  reports: PatientSelfReport[];
-  dateFnsLocale: ReturnType<typeof getDateFnsLocale>;
-}) {
+function ReportsList({ reports }: { reports: PatientSelfReport[] }) {
   const t = useSelfReportTranslations();
+  const { language } = useI18n();
   const selectId = useId();
   const [category, setCategory] = useState<string>("all");
   const categories = useMemo(() => {
@@ -364,7 +354,7 @@ function ReportsList({
                 </div>
                 <time className="text-muted-foreground text-xs">
                   {formatSelfReportRecordedDate(report.recordedAt, {
-                    locale: dateFnsLocale,
+                    language,
                   })}
                 </time>
               </div>

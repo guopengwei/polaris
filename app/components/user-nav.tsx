@@ -39,7 +39,12 @@ export function UserNav() {
   return (
     <DropdownMenu onOpenChange={scrollToTopOnOpen}>
       <DropdownMenuTrigger asChild>
-        <Button variant="ghost" size="icon" className="size-8 rounded-full">
+        <Button
+          variant="ghost"
+          size="icon"
+          className="size-8 rounded-full"
+          aria-label={t.avatarAlt}
+        >
           <Avatar className="size-8">
             <AvatarImage src={avatar} alt={alt} />
             <AvatarFallback className="font-bold text-xs uppercase">

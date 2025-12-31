@@ -1,7 +1,5 @@
 import { SECOND_OPINION_BASELINE_GUIDELINE_ID } from "@workers/second-opinion/types";
 import { getRuntimeEnv } from "@workers/shared/bindings";
-import type { Locale } from "date-fns";
-import { formatDistanceToNowStrict, parseISO } from "date-fns";
 import { AlertCircleIcon, SparklesIcon } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type {
@@ -18,6 +16,7 @@ import {
 } from "react-router";
 import { toast } from "sonner";
 import { PurchaseCreditsDialog } from "~/components/billing";
+import { PageHeader } from "~/components/layout/page-header";
 import { SecondOpinionProgressCard } from "~/components/patient/second-opinion/SecondOpinionProgressCard";
 import { ActionPlanTab } from "~/components/second-opinion/ActionPlanTab";
 import { CandidAssessmentTab } from "~/components/second-opinion/CandidAssessmentTab";
@@ -37,6 +36,7 @@ import {
 } from "~/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "~/components/ui/tabs";
 import { Textarea } from "~/components/ui/textarea";
+import { useRelativeTimeFormatter } from "~/hooks/use-relative-time";
 import {
   CREDITS_PER_ANALYSIS,
   getRunsFromCredits,
@@ -44,13 +44,10 @@ import {
 import { isPatientRole } from "~/lib/constants/roles";
 import { useAdaptivePolling } from "~/lib/hooks/use-adaptive-polling";
 import { useI18n, useTranslations } from "~/lib/i18n/context";
-import { getDateFnsLocale } from "~/lib/i18n/date-fns";
-import {
-  fallbackDictionary,
-  getMergedDictionary,
-} from "~/lib/i18n/dictionaries";
+import { getMergedDictionary } from "~/lib/i18n/dictionaries";
 import { resolveEffectiveAiLanguageResolution } from "~/lib/i18n/effective-language.server";
 import { recordAiLanguageResolution } from "~/lib/i18n/language-observability.server";
+import { getMetaDictionary } from "~/lib/i18n/meta";
 import { resolveRequestLanguage } from "~/lib/i18n/server";
 import {
   fetchGuidelineAnalyses,
@@ -122,11 +119,11 @@ const CURRENT_PLAN_PLACEHOLDER: GuidelineAnalysisView = {
   secondOpinions: [],
 };
 
-export const meta: MetaFunction<typeof loader> = ({ data }) => [
+export const meta: MetaFunction<typeof loader> = ({ data, matches }) => [
   {
     title:
       data?.metaTitle ??
-      fallbackDictionary.dashboard.secondOpinionPage.metaTitle,
+      getMetaDictionary(matches).dashboard.secondOpinionPage.metaTitle,
   },
 ];
 
@@ -326,11 +323,6 @@ export default function SecondOpinionPage() {
 
   return (
     <div className="space-y-8">
-      <header className="sr-only">
-        <h1>{t.title}</h1>
-        <p>{t.description}</p>
-      </header>
-
       <SecondOpinionHero
         analysis={primaryAnalysis}
         jobs={secondOpinionJobs}
@@ -371,7 +363,7 @@ function SecondOpinionHero({
 }) {
   const t = useTranslations().dashboard.secondOpinionPage;
   const { language: uiLanguage } = useI18n();
-  const dateLocale = useMemo(() => getDateFnsLocale(uiLanguage), [uiLanguage]);
+  const formatRelativeTime = useRelativeTimeFormatter();
   const opinionFetcher = useFetcher<ActionData>();
   const [question, setQuestion] = useState("");
   const [showPurchaseDialog, setShowPurchaseDialog] = useState(false);
@@ -474,25 +466,30 @@ function SecondOpinionHero({
   return (
     <Card className="overflow-hidden border-slate-200 bg-gradient-to-br from-sky-50 via-white to-indigo-50 shadow-sm dark:border-slate-800 dark:from-slate-900 dark:via-slate-950 dark:to-slate-900">
       <CardHeader className="pb-4">
-        <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
-          <div className="space-y-3">
-            <div className="inline-flex items-center gap-2 rounded-full bg-white/70 px-3 py-1 font-semibold text-sky-800 text-xs shadow-sm ring-1 ring-sky-100 dark:bg-slate-800/70 dark:text-sky-100 dark:ring-slate-700">
-              <SparklesIcon className="h-4 w-4" />
-              {t.title}
-            </div>
-            <CardTitle className="text-2xl sm:text-3xl">{t.title}</CardTitle>
-            <CardDescription className="max-w-3xl text-base text-slate-800 leading-relaxed dark:text-slate-200">
-              {t.description}
-            </CardDescription>
-            <p className="font-medium text-slate-600 text-xs dark:text-slate-300">
-              {t.section.currentPlanDescription}
-            </p>
+        <div className="space-y-3">
+          <div className="inline-flex items-center gap-2 rounded-full bg-white/70 px-3 py-1 font-semibold text-sky-800 text-xs shadow-sm ring-1 ring-sky-100 dark:bg-slate-800/70 dark:text-sky-100 dark:ring-slate-700">
+            <SparklesIcon className="h-4 w-4" />
+            {t.title}
           </div>
-          {pendingJob && (
-            <Badge variant="outline" className="self-start text-xs">
-              {formatGuidelineJobStatus(pendingJob, t.statuses)}
-            </Badge>
-          )}
+          <PageHeader
+            size="lg"
+            title={t.title}
+            description={t.description}
+            actions={
+              pendingJob ? (
+                <Badge variant="outline" className="text-xs">
+                  {formatGuidelineJobStatus(pendingJob, t.statuses)}
+                </Badge>
+              ) : undefined
+            }
+            className="sm:flex-col lg:flex-row"
+            titleClassName="text-2xl leading-none sm:text-3xl"
+            descriptionClassName="max-w-3xl text-base text-slate-800 leading-relaxed dark:text-slate-200"
+            actionsClassName="self-start lg:self-auto"
+          />
+          <p className="font-medium text-slate-600 text-xs dark:text-slate-300">
+            {t.section.currentPlanDescription}
+          </p>
         </div>
       </CardHeader>
       <CardContent className="grid gap-6 lg:grid-cols-[1.1fr_0.9fr]">
@@ -583,7 +580,7 @@ function SecondOpinionHero({
                     formatRelative(
                       latestAnalysisTimestamp,
                       t.section.unknownTime,
-                      dateLocale,
+                      formatRelativeTime,
                     ),
                   )
                 : t.section.latestRecordsTitle}
@@ -774,7 +771,7 @@ function SecondOpinionSection({
 }) {
   const t = useTranslations().dashboard.secondOpinionPage;
   const { language: uiLanguage } = useI18n();
-  const dateLocale = useMemo(() => getDateFnsLocale(uiLanguage), [uiLanguage]);
+  const formatRelativeTime = useRelativeTimeFormatter();
   const latestOpinion = useMemo(
     () => getLatestSecondOpinion(analysis, uiLanguage),
     [analysis, uiLanguage],
@@ -824,7 +821,7 @@ function SecondOpinionSection({
                     formatRelative(
                       latestAnalysisTimestamp,
                       t.section.unknownTime,
-                      dateLocale,
+                      formatRelativeTime,
                     ),
                   )
                 : t.section.latestRecordsTitle}
@@ -862,8 +859,7 @@ function SecondOpinionDisplay({
 }) {
   const [activeTab, setActiveTab] = useState("overview");
   const t = useTranslations().dashboard.secondOpinionPage;
-  const { language: uiLanguage } = useI18n();
-  const dateLocale = useMemo(() => getDateFnsLocale(uiLanguage), [uiLanguage]);
+  const formatRelativeTime = useRelativeTimeFormatter();
 
   if (!opinion.report) {
     return (
@@ -891,7 +887,7 @@ function SecondOpinionDisplay({
             formatRelative(
               opinion.generatedAt,
               t.section.unknownTime,
-              dateLocale,
+              formatRelativeTime,
             ),
           )}
         </CardDescription>
@@ -1005,19 +1001,19 @@ function formatGuidelineJobStatus(
 function formatRelative(
   date: string | Date | number | null | undefined,
   unknownLabel: string,
-  locale?: Locale,
+  formatRelativeTime: (isoString: string) => string,
 ) {
   if (!date) {
     return unknownLabel;
   }
   try {
-    const parsed =
-      typeof date === "string"
-        ? parseISO(date)
+    const dateString =
+      typeof date === "number"
+        ? new Date(date).toISOString()
         : date instanceof Date
-          ? date
-          : new Date(date);
-    return formatDistanceToNowStrict(parsed, { addSuffix: true, locale });
+          ? date.toISOString()
+          : date;
+    return formatRelativeTime(dateString);
   } catch {
     return unknownLabel;
   }

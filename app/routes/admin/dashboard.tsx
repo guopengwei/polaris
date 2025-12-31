@@ -1,4 +1,3 @@
-import { formatDistanceToNow } from "date-fns";
 import {
   ActivityIcon,
   BadgeDollarSignIcon,
@@ -22,7 +21,7 @@ import {
   useRevalidator,
 } from "react-router";
 import { toast } from "sonner";
-
+import { PageHeader } from "~/components/layout/page-header";
 import { Badge } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
 import {
@@ -49,6 +48,7 @@ import {
   TableRow,
 } from "~/components/ui/table";
 import { useAuthAdmin } from "~/hooks/use-auth-user";
+import { useRelativeTimeFormatter } from "~/hooks/use-relative-time";
 import { ADMIN_CAMPAIGN_STATUSES } from "~/lib/constants/admin";
 import { useI18n, useTranslations } from "~/lib/i18n/context";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries";
@@ -106,6 +106,9 @@ export default function AdminIndexRoute({
   const payoutFetcher = useFetcher<IntentResponse>();
   const exportFetcher = useFetcher<IntentResponse>();
   const toastCopy = t.toasts;
+  const formatRelativeTime = useRelativeTimeFormatter({ numeric: "always" });
+  const formatRelative = (value: string | null) =>
+    formatRelativeTime(value) || "—";
   const [pendingStatusCampaignId, setPendingStatusCampaignId] = useState<
     string | null
   >(null);
@@ -167,10 +170,7 @@ export default function AdminIndexRoute({
 
   return (
     <div className="space-y-8">
-      <header>
-        <h1 className="font-semibold text-2xl">{greeting}</h1>
-        <p className="text-muted-foreground">{pageDescription}</p>
-      </header>
+      <PageHeader size="lg" title={greeting} description={pageDescription} />
 
       <section>
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
@@ -646,15 +646,6 @@ function formatCurrency(value: number, currency = "USD", locale = "en-US") {
     currency,
     maximumFractionDigits: 0,
   }).format(value / 100);
-}
-
-function formatRelative(value: string | null) {
-  if (!value) return "—";
-  try {
-    return formatDistanceToNow(new Date(value), { addSuffix: true });
-  } catch {
-    return value;
-  }
 }
 
 function useFetcherResult(

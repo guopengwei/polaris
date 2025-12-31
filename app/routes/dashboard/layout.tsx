@@ -11,6 +11,7 @@ import { data, href, Outlet } from "react-router";
 
 import { SupportTeamHeader } from "~/components/caregiver/layout/header";
 import { SupportTeamSidebar } from "~/components/caregiver/layout/sidebar";
+import { Container } from "~/components/layout/container";
 import { PatientHeader } from "~/components/patient/layout/header";
 import { PatientSidebar } from "~/components/patient/layout/sidebar";
 import { BottomNavigation } from "~/components/ui/bottom-navigation";
@@ -173,9 +174,13 @@ export default function DashboardLayout({ loaderData }: Route.ComponentProps) {
         <SidebarInset>
           <SupportTeamHeader />
           <div className="flex flex-1 flex-col bg-muted/10">
-            <div className="flex w-full flex-1 flex-col gap-8 py-8">
+            <Container
+              maxWidth="120rem"
+              align="start"
+              className="flex flex-1 flex-col gap-8 py-8"
+            >
               <Outlet />
-            </div>
+            </Container>
           </div>
         </SidebarInset>
       </SidebarProvider>
@@ -214,9 +219,13 @@ export default function DashboardLayout({ loaderData }: Route.ComponentProps) {
           quickActions={quickActions}
         />
         <div className="flex flex-1 flex-col bg-muted/10">
-          <div className="flex w-full flex-1 flex-col gap-8 py-8 pb-20 md:pb-8">
+          <Container
+            maxWidth="120rem"
+            align="start"
+            className="flex flex-1 flex-col gap-8 py-8 pb-20 md:pb-8"
+          >
             <Outlet />
-          </div>
+          </Container>
         </div>
         <BottomNavigation />
       </SidebarInset>

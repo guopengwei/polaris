@@ -1,4 +1,5 @@
 import { eq } from "drizzle-orm";
+import { ChevronDownIcon } from "lucide-react";
 import { useCallback } from "react";
 import type { LoaderFunctionArgs, MetaFunction } from "react-router";
 import {
@@ -14,6 +15,12 @@ import {
 import { Badge } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "~/components/ui/card";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "~/components/ui/dropdown-menu";
 import { MobileBackButton } from "~/components/ui/mobile-back-button";
 import { Separator } from "~/components/ui/separator";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "~/components/ui/tabs";
@@ -26,6 +33,7 @@ import { getMetaDictionary } from "~/lib/i18n/meta";
 import { resolveRequestLanguage } from "~/lib/i18n/server";
 import { requireSupportWorkspaceUser } from "~/lib/services/support-workspace-access.server";
 import type { PatientWorkspaceTab } from "~/lib/types/support";
+import { cn } from "~/lib/utils";
 
 type LoaderData = {
   patient: {
@@ -59,6 +67,14 @@ const TAB_SEGMENTS: Record<PatientWorkspaceTab, string | null> = {
   "deep-search": "deep-search",
   "second-opinion": "second-opinion",
 };
+
+const PRIMARY_TABS: PatientWorkspaceTab[] = [
+  "summary",
+  "timeline",
+  "documents",
+  "messages",
+  "tasks",
+];
 
 export const meta: MetaFunction<typeof loader> = ({ data, matches }) => {
   const t = getMetaDictionary(matches).supportWorkspace.layout;
@@ -137,6 +153,13 @@ export default function SupportPatientWorkspaceLayout() {
 
   const currentTab = resolveTabFromPath(location.pathname);
   const displayName = patient.preferredName ?? patient.name;
+  const primaryTabs = PRIMARY_TABS.filter((tab) => tabs.includes(tab));
+  const overflowTabs = tabs.filter((tab) => !primaryTabs.includes(tab));
+  const overflowActive = overflowTabs.includes(currentTab);
+  const moreLabel = translations.common.actions.more;
+  const overflowTriggerLabel = overflowActive
+    ? tabLabels[currentTab]
+    : moreLabel;
 
   const handleTabChange = useCallback(
     (nextTab: string) => {
@@ -149,8 +172,8 @@ export default function SupportPatientWorkspaceLayout() {
   const context: PatientWorkspaceContext = loaderData;
 
   return (
-    <div className="flex flex-col gap-6">
-      <div className="flex flex-col gap-4 lg:flex-row lg:items-stretch lg:justify-between">
+    <div className="flex min-h-0 flex-1 flex-col gap-6">
+      <div className="flex shrink-0 flex-col gap-4 lg:flex-row lg:items-stretch lg:justify-between">
         <div className="flex-1 space-y-4">
           <MobileBackButton
             fallbackPath="/dashboard/support"
@@ -161,8 +184,8 @@ export default function SupportPatientWorkspaceLayout() {
             <CardHeader className="space-y-4">
               <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
                 <div className="space-y-1">
-                  <CardTitle className="font-semibold text-2xl">
-                    {displayName}
+                  <CardTitle asChild className="font-semibold text-2xl">
+                    <h1>{displayName}</h1>
                   </CardTitle>
                   <p className="text-muted-foreground text-sm">
                     {t.overviewDescription}
@@ -259,17 +282,79 @@ export default function SupportPatientWorkspaceLayout() {
         </Card>
       </div>
 
-      <Tabs value={currentTab} onValueChange={handleTabChange}>
+      <Tabs
+        value={currentTab}
+        onValueChange={handleTabChange}
+        className="flex min-h-0 flex-1 flex-col"
+      >
         <div className="overflow-x-auto">
-          <TabsList className="w-full flex-wrap justify-start gap-2">
-            {tabs.map((tab) => (
-              <TabsTrigger key={tab} value={tab} className="capitalize">
-                {tabLabels[tab]}
-              </TabsTrigger>
-            ))}
-          </TabsList>
+          <div className="inline-flex h-11 w-full items-center gap-2 rounded-md bg-muted p-1 text-muted-foreground md:h-10">
+            <TabsList className="h-auto flex-nowrap justify-start gap-2 bg-transparent p-0 text-inherit">
+              {primaryTabs.map((tab) => (
+                <TabsTrigger
+                  key={tab}
+                  value={tab}
+                  className="shrink-0 whitespace-nowrap capitalize"
+                >
+                  {tabLabels[tab]}
+                </TabsTrigger>
+              ))}
+              {overflowTabs.map((tab) => (
+                <TabsTrigger
+                  key={tab}
+                  value={tab}
+                  className="hidden shrink-0 whitespace-nowrap capitalize xl:inline-flex"
+                >
+                  {tabLabels[tab]}
+                </TabsTrigger>
+              ))}
+            </TabsList>
+            {overflowTabs.length > 0 ? (
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <button
+                    type="button"
+                    className={cn(
+                      "inline-flex shrink-0 items-center justify-center whitespace-nowrap rounded-sm px-4 py-2 font-medium text-base ring-offset-background transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 md:px-3 md:py-1.5 md:text-sm xl:hidden",
+                      overflowActive
+                        ? "bg-background text-foreground shadow-sm"
+                        : "text-muted-foreground hover:text-foreground",
+                    )}
+                    aria-label={moreLabel}
+                  >
+                    <span className="max-w-[10rem] truncate">
+                      {overflowTriggerLabel}
+                    </span>
+                    <ChevronDownIcon className="ml-2 size-4" aria-hidden />
+                  </button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end" className="min-w-[12rem]">
+                  {overflowTabs.map((tab) => (
+                    <DropdownMenuItem
+                      key={tab}
+                      asChild
+                      className={cn(
+                        tab === currentTab &&
+                          "bg-accent text-accent-foreground",
+                      )}
+                    >
+                      <Link
+                        to={buildTabPath(patient.id, tab)}
+                        prefetch="intent"
+                      >
+                        {tabLabels[tab]}
+                      </Link>
+                    </DropdownMenuItem>
+                  ))}
+                </DropdownMenuContent>
+              </DropdownMenu>
+            ) : null}
+          </div>
         </div>
-        <TabsContent value={currentTab} className="mt-4">
+        <TabsContent
+          value={currentTab}
+          className="mt-4 flex min-h-0 flex-1 flex-col"
+        >
           <Outlet context={context} />
         </TabsContent>
       </Tabs>

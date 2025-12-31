@@ -5,8 +5,8 @@ import {
   PillIcon,
   SparklesIcon,
 } from "lucide-react";
-import { Streamdown } from "streamdown";
 import { Badge } from "~/components/ui/badge";
+import { Markdown } from "~/components/ui/markdown";
 import { useTranslations } from "~/lib/i18n/context";
 import {
   ClinicalTrialCard,
@@ -34,22 +34,18 @@ export function TreatmentOptionsTab({
             <p className="mb-2 break-words font-medium text-sm">
               {t.labels.assessment}
             </p>
-            <div className="[&>*]:overflow-wrap-anywhere break-words text-muted-foreground text-sm leading-relaxed [&>*]:break-words">
-              <Streamdown>
-                {report.treatmentReview.currentApproachAssessment}
-              </Streamdown>
-            </div>
+            <Markdown className="text-muted-foreground">
+              {report.treatmentReview.currentApproachAssessment}
+            </Markdown>
           </div>
 
           <div>
             <p className="mb-2 break-words font-medium text-sm">
               {t.labels.alignmentWithStandards}
             </p>
-            <div className="[&>*]:overflow-wrap-anywhere break-words text-muted-foreground text-sm leading-relaxed [&>*]:break-words">
-              <Streamdown>
-                {report.treatmentReview.alignmentWithStandards}
-              </Streamdown>
-            </div>
+            <Markdown className="text-muted-foreground">
+              {report.treatmentReview.alignmentWithStandards}
+            </Markdown>
           </div>
         </div>
       </SectionCard>

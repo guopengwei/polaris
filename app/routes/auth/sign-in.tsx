@@ -17,10 +17,9 @@ import { Button } from "~/components/ui/button";
 import { authClient } from "~/lib/auth/auth.client";
 import { serverAuth } from "~/lib/auth/auth.server";
 import { AppInfo, SOCIAL_PROVIDER_CONFIGS } from "~/lib/config";
-import { resolveClientLanguage } from "~/lib/i18n/client";
 import { useTranslations } from "~/lib/i18n/context";
-import { getMergedDictionary } from "~/lib/i18n/dictionaries";
 import { getMetaDictionary } from "~/lib/i18n/meta";
+import { getRuntimeDictionary } from "~/lib/i18n/runtime.client";
 import { createSignInSchema } from "~/lib/validations/auth";
 import type { Route } from "./+types/sign-in";
 
@@ -64,7 +63,7 @@ export async function action({ request }: Route.ActionArgs) {
 }
 
 export async function clientAction({ request }: Route.ClientActionArgs) {
-  const dictionary = getMergedDictionary(resolveClientLanguage(request));
+  const dictionary = getRuntimeDictionary();
   const authErrors = dictionary.auth.errors;
   const formData = await request.clone().formData();
   const submission = parseWithZod(formData, {

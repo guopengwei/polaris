@@ -1,5 +1,4 @@
 import type { ColumnDef } from "@tanstack/react-table";
-import { formatDistanceToNowStrict } from "date-fns";
 import { Link } from "react-router";
 import {
   AlertDialog,
@@ -21,19 +20,13 @@ import { cn } from "~/lib/utils";
 type ColumnOptions = {
   onDelete: (patient: AdminPatientSummary) => void;
   t: TranslationDictionary["admin"]["patients"]["table"];
+  formatCreatedAt: (value: Date) => string;
 };
-
-function formatDate(value: Date, fallback: string) {
-  try {
-    return formatDistanceToNowStrict(value, { addSuffix: true });
-  } catch {
-    return fallback;
-  }
-}
 
 export function getPatientColumns({
   onDelete,
   t,
+  formatCreatedAt,
 }: ColumnOptions): ColumnDef<AdminPatientSummary>[] {
   return [
     {
@@ -100,7 +93,7 @@ export function getPatientColumns({
       size: 160,
       cell: ({ row }) => (
         <div className="text-muted-foreground text-sm">
-          {formatDate(row.original.createdAt, t.notAvailable)}
+          {formatCreatedAt(row.original.createdAt)}
         </div>
       ),
     },

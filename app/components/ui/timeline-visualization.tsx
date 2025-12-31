@@ -1,6 +1,4 @@
-import { useState, useMemo } from "react";
-import { format, parseISO, isWithinInterval, differenceInDays } from "date-fns";
-import { motion } from "framer-motion";
+import { useMemo, useState } from "react";
 import {
   CalendarIcon,
   FileTextIcon,
@@ -28,7 +26,45 @@ import {
 import { cn } from "~/lib/utils";
 import { useI18n, useTranslations } from "~/lib/i18n/context";
 import { getIntlLocaleTag } from "~/lib/i18n/intl";
-import { staggerContainer, staggerItem } from "~/lib/motion/patterns";
+
+function parseEventDate(value: string) {
+  const match = /^([0-9]{4})-([0-9]{2})-([0-9]{2})$/.exec(value);
+  if (match) {
+    const year = Number(match[1]);
+    const month = Number(match[2]) - 1;
+    const day = Number(match[3]);
+    const date = new Date(year, month, day);
+    return Number.isNaN(date.getTime()) ? null : date;
+  }
+
+  const timestamp = Date.parse(value);
+  return Number.isNaN(timestamp) ? null : new Date(timestamp);
+}
+
+function formatLocalDateYYYYMMDD(value: Date) {
+  const year = value.getFullYear();
+  const month = String(value.getMonth() + 1).padStart(2, "0");
+  const day = String(value.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
+}
+
+function formatEventDateForCsv(value: string) {
+  if (/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(value)) {
+    return value;
+  }
+  const date = parseEventDate(value);
+  return date ? formatLocalDateYYYYMMDD(date) : value;
+}
+
+function differenceInCalendarDays(left: Date, right: Date) {
+  const leftDay = Date.UTC(left.getFullYear(), left.getMonth(), left.getDate());
+  const rightDay = Date.UTC(
+    right.getFullYear(),
+    right.getMonth(),
+    right.getDate(),
+  );
+  return Math.round((leftDay - rightDay) / 86_400_000);
+}
 
 export interface TimelineEvent {
   id: string;
@@ -163,12 +199,21 @@ export function TimelineVisualization({
   const { language } = useI18n();
   const localeTag = getIntlLocaleTag(language);
 
-  const formatDateShort = (date: Date) =>
-    new Intl.DateTimeFormat(localeTag, {
-      year: "numeric",
-      month: "short",
-      day: "numeric",
-    }).format(date);
+  const dateShortFormatter = useMemo(() => {
+    try {
+      return new Intl.DateTimeFormat(localeTag, {
+        year: "numeric",
+        month: "short",
+        day: "numeric",
+      });
+    } catch {
+      return new Intl.DateTimeFormat("en", {
+        year: "numeric",
+        month: "short",
+        day: "numeric",
+      });
+    }
+  }, [localeTag]);
 
   // Filter events based on selected types and date range
   const filteredEvents = useMemo(() => {
@@ -196,14 +241,25 @@ export function TimelineVisualization({
           break;
       }
 
-      filtered = filtered.filter(event => {
-        const eventDate = parseISO(event.date);
-        return isWithinInterval(eventDate, { start: startDate, end: now });
+      const startTimestamp = startDate.getTime();
+      const endTimestamp = now.getTime();
+
+      filtered = filtered.filter((event) => {
+        const eventDate = parseEventDate(event.date);
+        if (!eventDate) {
+          return false;
+        }
+        const timestamp = eventDate.getTime();
+        return timestamp >= startTimestamp && timestamp <= endTimestamp;
       });
     }
 
-    // Sort by date (newest first)
-    return filtered.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+    // Sort by date (newest first) without mutating props
+    return [...filtered].sort((a, b) => {
+      const left = parseEventDate(a.date)?.getTime() ?? 0;
+      const right = parseEventDate(b.date)?.getTime() ?? 0;
+      return right - left;
+    });
   }, [events, selectedTypes, dateRange]);
 
   // Get available event types from data
@@ -223,20 +279,22 @@ export function TimelineVisualization({
     ];
     const csvContent = [
       headers,
-      ...filteredEvents.map(event => [
-        format(parseISO(event.date), "yyyy-MM-dd"),
+      ...filteredEvents.map((event) => [
+        formatEventDateForCsv(event.date),
         event.type,
         event.title,
         event.description || "",
         event.status || "",
       ]),
-    ].map(row => row.join(",")).join("\n");
+    ]
+      .map((row) => row.join(","))
+      .join("\n");
 
     const blob = new Blob([csvContent], { type: "text/csv" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = `patient-timeline-${format(new Date(), "yyyy-MM-dd")}.csv`;
+    a.download = `patient-timeline-${formatLocalDateYYYYMMDD(new Date())}.csv`;
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
@@ -247,15 +305,13 @@ export function TimelineVisualization({
     <Card className={className}>
       <CardHeader>
         <div className="flex items-center justify-between">
-          <CardTitle>
-            {tTimeline.pageTitle}
-          </CardTitle>
+          <CardTitle>{tTimeline.pageTitle}</CardTitle>
           <div className="flex items-center gap-2">
             {showFilters && (
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
                   <Button variant="outline" size="sm" className="gap-2">
-                    <FilterIcon className="h-4 w-4" />
+                    <FilterIcon className="h-4 w-4" aria-hidden />
                     {tTimeline.filters.label}
                   </Button>
                 </DropdownMenuTrigger>
@@ -266,18 +322,23 @@ export function TimelineVisualization({
                       onClick={() => {
                         setSelectedTypes((prev) =>
                           prev.includes(type)
-                            ? prev.filter(t => t !== type)
-                            : [...prev, type]
+                            ? prev.filter((t) => t !== type)
+                            : [...prev, type],
                         );
                       }}
                       className="gap-2"
                     >
-                      <div className={cn(
-                        "w-4 h-4 rounded",
-                        selectedTypes.includes(type) ? "bg-primary" : "bg-muted"
-                      )} />
-                      {tTimeline.eventTypes[type as keyof typeof tTimeline.eventTypes] ??
-                        type.charAt(0).toUpperCase() + type.slice(1)}
+                      <div
+                        className={cn(
+                          "h-4 w-4 rounded",
+                          selectedTypes.includes(type)
+                            ? "bg-primary"
+                            : "bg-muted",
+                        )}
+                      />
+                      {tTimeline.eventTypes[
+                        type as keyof typeof tTimeline.eventTypes
+                      ] ?? type.charAt(0).toUpperCase() + type.slice(1)}
                     </DropdownMenuItem>
                   ))}
                 </DropdownMenuContent>
@@ -313,8 +374,13 @@ export function TimelineVisualization({
             </DropdownMenu>
 
             {exportable && (
-              <Button variant="outline" size="sm" onClick={exportTimeline} className="gap-2">
-                <DownloadIcon className="h-4 w-4" />
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={exportTimeline}
+                className="gap-2"
+              >
+                <DownloadIcon className="h-4 w-4" aria-hidden />
                 {tTimeline.actions.exportCsv}
               </Button>
             )}
@@ -324,132 +390,142 @@ export function TimelineVisualization({
 
       <CardContent>
         {filteredEvents.length === 0 ? (
-          <div className="text-center py-12 text-muted-foreground">
-            <CalendarIcon className="h-12 w-12 mx-auto mb-4 opacity-50" />
-            <p>
-              {tTimeline.empty}
-            </p>
+          <div className="py-12 text-center text-muted-foreground">
+            <CalendarIcon className="mx-auto mb-4 h-12 w-12 opacity-50" />
+            <p>{tTimeline.empty}</p>
           </div>
         ) : (
           <div className="relative">
-            {/* Timeline line - animated */}
-            <motion.div
-              className="absolute left-6 top-0 bottom-0 w-0.5 bg-border"
-              initial={{ scaleY: 0 }}
-              animate={{ scaleY: 1 }}
-              transition={{ duration: 0.5, ease: "easeOut" }}
-              style={{ transformOrigin: "top" }}
+            <div
+              aria-hidden
+              className="absolute bottom-0 left-6 top-0 w-0.5 bg-border"
             />
 
-            {/* Timeline events */}
-            <motion.div
-              key={language}
-              className="space-y-6"
-              variants={staggerContainer({ staggerChildren: 0.1, delayChildren: 0.3 })}
-              initial="hidden"
-              animate="show"
-            >
-              {filteredEvents.map((event, index) => {
+            <div key={language} className="space-y-6">
+              {filteredEvents.map((event) => {
                 const eventConfig = getEventStyle(event.type);
                 const Icon = eventConfig.icon;
-                const eventDate = parseISO(event.date);
-                const daysAgo = differenceInDays(new Date(), eventDate);
+                const eventDate = parseEventDate(event.date);
+                const daysAgo = eventDate
+                  ? differenceInCalendarDays(new Date(), eventDate)
+                  : null;
+                const dateLabel = eventDate
+                  ? dateShortFormatter.format(eventDate)
+                  : event.date;
 
                 return (
-                  <motion.div
+                  <div
                     key={event.id}
-                    className="relative flex items-start gap-4 group"
-                    variants={staggerItem}
+                    className="group relative flex items-start gap-4"
                   >
-                    {/* Timeline dot - animated */}
-                    <motion.div
+                    <div
                       className={cn(
-                        "relative z-10 flex items-center justify-center w-12 h-12 rounded-full border-2 bg-background transition-colors",
-                        eventConfig.badgeClass
+                        "relative z-10 flex h-12 w-12 items-center justify-center rounded-full border-2 bg-background transition-transform duration-200 ease-out group-hover:scale-110",
+                        eventConfig.badgeClass,
                       )}
-                      whileHover={{ scale: 1.1 }}
-                      transition={{ type: "spring", stiffness: 300, damping: 20 }}
                     >
-                      <Icon className="h-5 w-5" />
-                    </motion.div>
+                      <Icon className="h-5 w-5" aria-hidden />
+                    </div>
 
-                    {/* Event content */}
                     <div className="flex-1 min-w-0 pb-6">
-                      <motion.div
+                      <button
+                        type="button"
                         className={cn(
-                          "flex items-start justify-between p-4 rounded-lg border transition-colors cursor-pointer",
-                          "hover:bg-muted/50",
+                          "flex w-full items-start justify-between rounded-lg border p-4 text-left transition",
+                          "focus:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+                          "hover:-translate-y-1 hover:bg-muted/50 hover:shadow-md active:scale-[0.99]",
                           event.status === "cancelled" && "opacity-60",
-                          event.status === "upcoming" && "border-dashed"
+                          event.status === "upcoming" && "border-dashed",
                         )}
                         onClick={() => onEventClick?.(event)}
-                        whileHover={{
-                          y: -4,
-                          boxShadow: "0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06)"
-                        }}
-                        whileTap={{ scale: 0.98 }}
-                        transition={{ type: "spring", stiffness: 300, damping: 24 }}
                       >
-                      <div className="flex-1 min-w-0">
-                        <div className="flex items-center gap-2 mb-2">
-                          <h3 className="font-semibold truncate">{event.title}</h3>
-                          {event.status && (
-                            <Badge variant={event.status === "completed" ? "default" : "secondary"}>
-                              {tTimeline.status[event.status] ?? event.status}
-                            </Badge>
+                        <div className="min-w-0 flex-1">
+                          <div className="mb-2 flex items-center gap-2">
+                            <h3 className="truncate font-semibold">
+                              {event.title}
+                            </h3>
+                            {event.status && (
+                              <Badge
+                                variant={
+                                  event.status === "completed"
+                                    ? "default"
+                                    : "secondary"
+                                }
+                              >
+                                {tTimeline.status[event.status] ?? event.status}
+                              </Badge>
+                            )}
+                          </div>
+
+                          {event.description && (
+                            <p className="mb-2 line-clamp-2 text-muted-foreground text-sm">
+                              {event.description}
+                            </p>
                           )}
-                        </div>
 
-                        {event.description && (
-                          <p className="text-sm text-muted-foreground mb-2 line-clamp-2">
-                            {event.description}
-                          </p>
-                        )}
-
-                        <div className="flex items-center gap-4 text-xs text-muted-foreground">
-                          <span className="flex items-center gap-1">
-                            <CalendarIcon className="h-3 w-3" />
-                            {formatDateShort(eventDate)}
-                          </span>
-                          <span>
-                            {daysAgo === 0
-                              ? tTimeline.dateAgo.today
-                              : tTimeline.dateAgo.daysAgoTemplate.replace(
-                                  "{count}",
-                                  String(daysAgo),
-                                )}
-                          </span>
-
-                          {event.metadata?.value && (
+                          <div className="flex items-center gap-4 text-muted-foreground text-xs">
                             <span className="flex items-center gap-1">
-                              <ActivityIcon className="h-3 w-3" />
-                              {event.metadata.value} {event.metadata.unit}
-                              {event.metadata.trend && (
-                                <span className={cn(
-                                  "ml-1",
-                                  event.metadata.trend === "up" && "text-green-600",
-                                  event.metadata.trend === "down" && "text-red-600"
-                                )}>
-                                  {event.metadata.trend === "up" ? "↑" : event.metadata.trend === "down" ? "↓" : "→"}
-                                </span>
-                              )}
+                              <CalendarIcon className="h-3 w-3" aria-hidden />
+                              {dateLabel}
                             </span>
-                          )}
+                            {typeof daysAgo === "number" ? (
+                              <span>
+                                {daysAgo === 0
+                                  ? tTimeline.dateAgo.today
+                                  : tTimeline.dateAgo.daysAgoTemplate.replace(
+                                      "{count}",
+                                      String(daysAgo),
+                                    )}
+                              </span>
+                            ) : null}
 
-                          {event.metadata?.severity && (
-                            <Badge variant={event.metadata.severity === "high" ? "destructive" : "secondary"} className="text-xs">
-                              {tTimeline.severity[event.metadata.severity] ??
-                                event.metadata.severity}
-                            </Badge>
-                          )}
+                            {event.metadata?.value && (
+                              <span className="flex items-center gap-1">
+                                <ActivityIcon className="h-3 w-3" aria-hidden />
+                                {event.metadata.value} {event.metadata.unit}
+                                {event.metadata.trend && (
+                                  <span
+                                    className={cn(
+                                      "ml-1",
+                                      event.metadata.trend === "up" &&
+                                        "text-green-600",
+                                      event.metadata.trend === "down" &&
+                                        "text-red-600",
+                                    )}
+                                  >
+                                    {event.metadata.trend === "up"
+                                      ? "↑"
+                                      : event.metadata.trend === "down"
+                                        ? "↓"
+                                        : "→"}
+                                  </span>
+                                )}
+                              </span>
+                            )}
+
+                            {event.metadata?.severity && (
+                              <Badge
+                                variant={
+                                  event.metadata.severity === "high"
+                                    ? "destructive"
+                                    : "secondary"
+                                }
+                                className="text-xs"
+                              >
+                                {tTimeline.severity[
+                                  event.metadata
+                                    .severity as keyof typeof tTimeline.severity
+                                ] ?? event.metadata.severity}
+                              </Badge>
+                            )}
+                          </div>
                         </div>
-                      </div>
-                    </motion.div>
+                      </button>
                     </div>
-                  </motion.div>
+                  </div>
                 );
               })}
-            </motion.div>
+            </div>
           </div>
         )}
       </CardContent>
@@ -464,10 +540,37 @@ interface CompactTimelineProps {
   className?: string;
 }
 
-export function CompactTimeline({ events, maxItems = 5, className }: CompactTimelineProps) {
+export function CompactTimeline({
+  events,
+  maxItems = 5,
+  className,
+}: CompactTimelineProps) {
   const tTimeline = useTranslations().dashboard.timeline;
-  const sortedEvents = events
-    .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())
+  const { language } = useI18n();
+  const localeTag = getIntlLocaleTag(language);
+
+  const dateFormatter = useMemo(() => {
+    try {
+      return new Intl.DateTimeFormat(localeTag, {
+        month: "short",
+        day: "numeric",
+        year: "numeric",
+      });
+    } catch {
+      return new Intl.DateTimeFormat("en", {
+        month: "short",
+        day: "numeric",
+        year: "numeric",
+      });
+    }
+  }, [localeTag]);
+
+  const sortedEvents = [...events]
+    .sort((a, b) => {
+      const left = parseEventDate(a.date)?.getTime() ?? 0;
+      const right = parseEventDate(b.date)?.getTime() ?? 0;
+      return right - left;
+    })
     .slice(0, maxItems);
 
   return (
@@ -475,23 +578,29 @@ export function CompactTimeline({ events, maxItems = 5, className }: CompactTime
       {sortedEvents.map((event) => {
         const eventConfig = getEventStyle(event.type);
         const Icon = eventConfig.icon;
-        const eventDate = parseISO(event.date);
+        const eventDate = parseEventDate(event.date);
+        const formattedDate = eventDate
+          ? dateFormatter.format(eventDate)
+          : event.date;
 
         return (
           <div key={event.id} className="flex items-start gap-3">
-            <Icon className={cn("h-4 w-4 mt-0.5 flex-shrink-0", eventConfig.iconClass)} />
-            <div className="flex-1 min-w-0">
-              <p className="text-sm font-medium truncate">{event.title}</p>
-              <p className="text-xs text-muted-foreground">
-                {format(eventDate, "MMM d, yyyy")}
-              </p>
+            <Icon
+              className={cn(
+                "mt-0.5 h-4 w-4 flex-shrink-0",
+                eventConfig.iconClass,
+              )}
+            />
+            <div className="min-w-0 flex-1">
+              <p className="truncate font-medium text-sm">{event.title}</p>
+              <p className="text-muted-foreground text-xs">{formattedDate}</p>
             </div>
           </div>
         );
       })}
 
       {events.length > maxItems && (
-        <p className="text-xs text-muted-foreground text-center pt-2">
+        <p className="pt-2 text-center text-muted-foreground text-xs">
           {tTimeline.moreEventsTemplate.replace(
             "{count}",
             String(events.length - maxItems),

@@ -411,9 +411,6 @@ export async function processEmailNotifications(_env?: Env) {
           })
           .where(eq(emailNotifications.id, notification.id));
         sent++;
-        console.log(
-          `[Email Processor] Sent email to ${notification.to}: ${subject}`,
-        );
       } else {
         // Mark as failed and increment retry count
         await db
@@ -454,7 +451,6 @@ export async function processEmailNotifications(_env?: Env) {
       reportError("Email notification processing error", error, {
         notificationId: notification.id,
         template: notification.template,
-        to: notification.to,
       });
     }
   }

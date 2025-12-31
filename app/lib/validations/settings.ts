@@ -1,6 +1,5 @@
 import { z } from "zod";
 
-import { fallbackDictionary } from "~/lib/i18n/dictionaries";
 import type { TranslationDictionary } from "~/lib/i18n/types";
 
 export const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5MB
@@ -40,5 +39,3 @@ export function createAccountSchema(dictionary: TranslationDictionary) {
     }),
   ]);
 }
-
-export const accountSchema = createAccountSchema(fallbackDictionary);

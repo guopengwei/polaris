@@ -57,7 +57,7 @@ export function DocumentRowActions({
         <DropdownMenuTrigger asChild>
           <Button variant="ghost" size="icon" aria-label={t.ariaLabel}>
             {isDeleting ? (
-              <Loader2 className="size-4 animate-spin" />
+              <Loader2 className="size-4 animate-spin motion-reduce:animate-none" />
             ) : (
               <MoreHorizontal className="size-4" />
             )}
@@ -120,7 +120,7 @@ export function DocumentRowActions({
             >
               {isDeleting ? (
                 <span className="flex items-center">
-                  <Loader2 className="mr-2 size-4 animate-spin" />
+                  <Loader2 className="mr-2 size-4 animate-spin motion-reduce:animate-none" />
                   {t.confirmDeleting}
                 </span>
               ) : (

@@ -1,13 +1,12 @@
-import type { Locale } from "date-fns";
-import { formatDistanceToNowStrict, parseISO } from "date-fns";
 import { SendIcon } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { ActionFunctionArgs, LoaderFunctionArgs } from "react-router";
 import { data, useFetcher, useLoaderData } from "react-router";
 
+import { PageHeader } from "~/components/layout/page-header";
 import { Badge } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "~/components/ui/card";
+import { Card, CardContent, CardHeader } from "~/components/ui/card";
 import {
   Select,
   SelectContent,
@@ -17,9 +16,10 @@ import {
 } from "~/components/ui/select";
 import { Separator } from "~/components/ui/separator";
 import { Textarea } from "~/components/ui/textarea";
+import { useReducedMotion } from "~/hooks/use-reduced-motion";
+import { useRelativeTimeFormatter } from "~/hooks/use-relative-time";
 import { toCareRole } from "~/lib/constants/roles";
-import { useI18n, useTranslations } from "~/lib/i18n/context";
-import { getDateFnsLocale } from "~/lib/i18n/date-fns";
+import { useTranslations } from "~/lib/i18n/context";
 import { formatTranslation } from "~/lib/i18n/format";
 import {
   logMessageSent,
@@ -172,8 +172,8 @@ export async function action({ request, params }: ActionFunctionArgs) {
 export default function SupportPatientMessagesRoute() {
   const { currentThread, messages, userId, userRole } =
     useLoaderData<typeof loader>();
-  const { language } = useI18n();
   const t = useTranslations().supportWorkspace.messages;
+  const formatRelativeTime = useRelativeTimeFormatter();
   const sendFetcher = useFetcher<{ status?: string; error?: string }>();
   const [messageContent, setMessageContent] = useState("");
   const [selectedCanned, setSelectedCanned] = useState("");
@@ -186,12 +186,17 @@ export default function SupportPatientMessagesRoute() {
       t.cannedResponses.thankYou,
     ];
   }, [t.cannedResponses]);
-  const dateFnsLocale = useMemo(() => getDateFnsLocale(language), [language]);
+  const prefersReducedMotion = useReducedMotion();
 
   // Auto-scroll to bottom when messages change
   useEffect(() => {
-    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, []);
+    if (messages.length === 0) {
+      return;
+    }
+    messagesEndRef.current?.scrollIntoView({
+      behavior: prefersReducedMotion ? "auto" : "smooth",
+    });
+  }, [messages.length, prefersReducedMotion]);
 
   // Clear form on successful send
   useEffect(() => {
@@ -217,11 +222,13 @@ export default function SupportPatientMessagesRoute() {
     return (
       <Card>
         <CardHeader>
-          <CardTitle className="text-lg">{t.noThreadTitle}</CardTitle>
+          <PageHeader
+            as="h2"
+            size="md"
+            title={t.noThreadTitle}
+            description={t.noThreadDescription}
+          />
         </CardHeader>
-        <CardContent className="space-y-4 text-sm">
-          <p className="text-muted-foreground">{t.noThreadDescription}</p>
-        </CardContent>
       </Card>
     );
   }
@@ -239,23 +246,25 @@ export default function SupportPatientMessagesRoute() {
   const emptyMessagesText = t.emptyState;
 
   return (
-    <div className="flex flex-col gap-4">
-      <Card>
+    <div className="flex min-h-0 flex-1 flex-col gap-4">
+      <Card className="flex min-h-0 flex-1 flex-col">
         <CardHeader>
-          <div className="flex items-center justify-between">
-            <div>
-              <CardTitle className="text-lg">{conversationTitle}</CardTitle>
-              <p className="text-muted-foreground text-sm">
-                {currentThread.caregiver.name}
-              </p>
-            </div>
-            {unreadCount > 0 && <Badge variant="default">{unreadLabel}</Badge>}
-          </div>
+          <PageHeader
+            as="h2"
+            size="md"
+            title={conversationTitle}
+            description={currentThread.caregiver.name}
+            actions={
+              unreadCount > 0 ? (
+                <Badge variant="default">{unreadLabel}</Badge>
+              ) : null
+            }
+          />
         </CardHeader>
         <Separator />
-        <CardContent className="p-0">
+        <CardContent className="flex min-h-0 flex-1 flex-col p-0">
           {/* Messages list */}
-          <div className="max-h-96 space-y-3 overflow-y-auto p-4">
+          <div className="flex min-h-0 flex-1 flex-col space-y-3 overflow-y-auto p-4">
             {messages.length === 0 ? (
               <p className="text-center text-muted-foreground text-sm">
                 {emptyMessagesText}
@@ -295,7 +304,7 @@ export default function SupportPatientMessagesRoute() {
                         {formatRelative(
                           message.createdAt,
                           t.formatRelativeFallbacks,
-                          dateFnsLocale,
+                          formatRelativeTime,
                         )}
                       </span>
                       {isCurrentUser && (
@@ -379,12 +388,13 @@ export default function SupportPatientMessagesRoute() {
 function formatRelative(
   value: Date | string | null | undefined,
   fallbacks: { unknown: string; recently: string },
-  locale?: Locale,
+  formatRelativeTime: (isoString: string) => string,
 ) {
   if (!value) return fallbacks.unknown;
   try {
-    const date = value instanceof Date ? value : parseISO(value.toString());
-    return formatDistanceToNowStrict(date, { addSuffix: true, locale });
+    const dateString =
+      value instanceof Date ? value.toISOString() : value.toString();
+    return formatRelativeTime(dateString);
   } catch {
     return fallbacks.recently;
   }

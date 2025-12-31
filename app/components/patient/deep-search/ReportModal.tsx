@@ -29,7 +29,7 @@ export function DeepSearchReportModal({
   const t = useTranslations().dashboard.deepSearch;
   return (
     <ResponsiveDialog open={open} onOpenChange={onOpenChange}>
-      <ResponsiveDialogContent className="flex max-h-[90vh] w-[95vw] max-w-[1800px] flex-col p-0 sm:max-w-[1800px]">
+      <ResponsiveDialogContent className="flex max-h-[90svh] w-[95vw] max-w-[1800px] flex-col p-0 sm:max-w-[1800px]">
         <ResponsiveDialogHeader className="shrink-0 border-b px-6 py-4">
           <div className="space-y-1">
             <p className="text-muted-foreground text-xs uppercase tracking-wide">

@@ -1,14 +1,12 @@
-import { format, parseISO } from "date-fns";
 import { CalendarCheck2Icon, SparklesIcon, UsersIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import { memo, useMemo } from "react";
 import { Link } from "react-router";
-import { Breadcrumbs } from "~/components/admin/layout/breadcrumbs";
+import { CreditBalanceBadge } from "~/components/layout/credit-balance-badge";
+import { DashboardTopBar } from "~/components/layout/dashboard-top-bar";
 import { Button } from "~/components/ui/button";
-import { Separator } from "~/components/ui/separator";
-import { SidebarTrigger } from "~/components/ui/sidebar";
+import { useAuthUser } from "~/hooks/use-auth-user";
 import { useI18n, useTranslations } from "~/lib/i18n/context";
-import { getDateFnsLocale } from "~/lib/i18n/date-fns";
 import { cn } from "~/lib/utils";
 
 type PatientHeaderProps = {
@@ -36,39 +34,44 @@ export const PatientHeader = memo(function PatientHeader({
   careTeamSummary,
   quickActions = [],
 }: PatientHeaderProps) {
+  const auth = useAuthUser();
+  const creditSummary = auth.creditSummary;
+  const paidCredits = creditSummary?.balance ?? 0;
+  const freeTrialCredits = creditSummary?.freeTrialRemaining ?? 0;
+  const showCreditBalance = creditSummary !== null;
+
   return (
-    <header className="border-border/60 border-b bg-background/60 px-4 py-3 backdrop-blur supports-[backdrop-filter]:bg-background/75 sm:px-6">
-      <div className="flex flex-col gap-3">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-3 text-sm">
-            <SidebarTrigger className="-ml-1.5 sm:-ml-0" />
-            <Separator orientation="vertical" className="hidden h-5 sm:block" />
-            <Breadcrumbs />
-          </div>
-          <div className="flex items-center gap-2">
-            <AssistantGlance
-              assistantActive={assistantActive}
-              lastAssistantSession={lastAssistantSession}
-              assistantPrompts={assistantPrompts}
-              assistantResponses={assistantResponses}
-            />
-          </div>
+    <DashboardTopBar
+      beforeActions={
+        <div className="hidden md:block">
+          <AssistantGlance
+            assistantActive={assistantActive}
+            lastAssistantSession={lastAssistantSession}
+            assistantPrompts={assistantPrompts}
+            assistantResponses={assistantResponses}
+          />
         </div>
-
-        <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-          <div className="text-sm">
-            <span className="font-medium text-muted-foreground">
-              {greeting}
-            </span>
-          </div>
+      }
+    >
+      <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+        <div className="text-sm">
+          <span className="font-medium text-muted-foreground">{greeting}</span>
+        </div>
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-end">
           <CareTeamSummaryPill summary={careTeamSummary} />
+          {showCreditBalance ? (
+            <CreditBalanceBadge
+              balance={paidCredits}
+              freeTrialCredits={freeTrialCredits}
+            />
+          ) : null}
         </div>
-
-        {quickActions.length > 0 ? (
-          <QuickActionsRow actions={quickActions} />
-        ) : null}
       </div>
-    </header>
+
+      {quickActions.length > 0 ? (
+        <QuickActionsRow actions={quickActions} />
+      ) : null}
+    </DashboardTopBar>
   );
 });
 
@@ -85,20 +88,32 @@ function AssistantGlance({
 }) {
   const t = useTranslations().dashboard.header;
   const { language } = useI18n();
-  const dateFnsLocale = useMemo(() => getDateFnsLocale(language), [language]);
   const label = assistantActive ? t.assistant.ready : t.assistant.inactive;
+  const dateFormatter = useMemo(() => {
+    try {
+      return new Intl.DateTimeFormat(language, {
+        dateStyle: "medium",
+        timeStyle: "short",
+      });
+    } catch {
+      return new Intl.DateTimeFormat("en", {
+        dateStyle: "medium",
+        timeStyle: "short",
+      });
+    }
+  }, [language]);
   const timestamp = useMemo(() => {
     if (!lastAssistantSession) {
       return null;
     }
-    try {
-      return format(parseISO(lastAssistantSession), "PP p", {
-        locale: dateFnsLocale,
-      });
-    } catch {
+
+    const parsed = new Date(lastAssistantSession);
+    if (Number.isNaN(parsed.getTime())) {
       return lastAssistantSession;
     }
-  }, [dateFnsLocale, lastAssistantSession]);
+
+    return dateFormatter.format(parsed);
+  }, [dateFormatter, lastAssistantSession]);
 
   return (
     <span

@@ -1,6 +1,5 @@
 import { z } from "zod";
 
-import { fallbackDictionary } from "~/lib/i18n/dictionaries";
 import type { TranslationDictionary } from "~/lib/i18n/types";
 
 function createOptionalNumericField(
@@ -87,12 +86,9 @@ export function createBiomarkerEntrySchema(dictionary: TranslationDictionary) {
       },
     );
 }
-
-export const biomarkerEntrySchema =
-  createBiomarkerEntrySchema(fallbackDictionary);
-
-export type BiomarkerEntrySubmission = z.infer<typeof biomarkerEntrySchema>;
-export type BiomarkerEntryInput = z.input<typeof biomarkerEntrySchema>;
+type BiomarkerEntrySchema = ReturnType<typeof createBiomarkerEntrySchema>;
+export type BiomarkerEntrySubmission = z.infer<BiomarkerEntrySchema>;
+export type BiomarkerEntryInput = z.input<BiomarkerEntrySchema>;
 
 export const SELF_REPORT_SEVERITY_OPTIONS = [
   "none",
@@ -150,9 +146,6 @@ export function createSelfReportEntrySchema(dictionary: TranslationDictionary) {
       path: ["notes"],
     });
 }
-
-export const selfReportEntrySchema =
-  createSelfReportEntrySchema(fallbackDictionary);
-
-export type SelfReportEntrySubmission = z.infer<typeof selfReportEntrySchema>;
-export type SelfReportEntryInput = z.input<typeof selfReportEntrySchema>;
+type SelfReportEntrySchema = ReturnType<typeof createSelfReportEntrySchema>;
+export type SelfReportEntrySubmission = z.infer<SelfReportEntrySchema>;
+export type SelfReportEntryInput = z.input<SelfReportEntrySchema>;

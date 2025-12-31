@@ -18,6 +18,7 @@ import {
 import { toast } from "sonner";
 
 import { ErrorList, LoadingButton } from "~/components/forms";
+import { PageHeader } from "~/components/layout/page-header";
 import { Alert, AlertDescription, AlertTitle } from "~/components/ui/alert";
 import { Button } from "~/components/ui/button";
 import {
@@ -209,19 +210,20 @@ export default function SupportPatientSelfReportsRoute() {
   const tPage = useTranslations().dashboard.selfReports.page;
 
   return (
-    <>
+    <div className="space-y-6">
+      <PageHeader
+        as="h2"
+        size="md"
+        title={
+          <span className="inline-flex items-center gap-2">
+            <NotebookPenIcon className="size-5" aria-hidden />
+            {tPage.cardTitle}
+          </span>
+        }
+        description={tPage.cardDescription}
+        actions={canManage ? <SelfReportEntryDialog /> : null}
+      />
       <Card>
-        <CardHeader>
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between sm:gap-6">
-            <div className="space-y-2">
-              <CardTitle className="flex items-center gap-2 text-xl">
-                <NotebookPenIcon className="size-5" /> {tPage.cardTitle}
-              </CardTitle>
-              <CardDescription>{tPage.cardDescription}</CardDescription>
-            </div>
-            {canManage && <SelfReportEntryDialog />}
-          </div>
-        </CardHeader>
         <CardContent className="space-y-4">
           {!canManage && (
             <Alert>
@@ -239,7 +241,7 @@ export default function SupportPatientSelfReportsRoute() {
         </CardContent>
       </Card>
       <ScrollToTop />
-    </>
+    </div>
   );
 }
 

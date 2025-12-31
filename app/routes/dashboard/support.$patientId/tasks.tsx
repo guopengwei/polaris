@@ -1,8 +1,10 @@
 import type { ActionFunctionArgs, LoaderFunctionArgs } from "react-router";
 import { data, useLoaderData, useParams } from "react-router";
 
+import { PageHeader } from "~/components/layout/page-header";
 import { SupportTaskBoardView } from "~/components/support/task-board";
 import { isCaregiverRole } from "~/lib/constants/roles";
+import { useTranslations } from "~/lib/i18n/context";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries";
 import { resolveRequestLanguage } from "~/lib/i18n/server";
 import type { TranslationDictionary } from "~/lib/i18n/types";
@@ -94,13 +96,17 @@ function buildSupportTaskBoard(
 export default function SupportPatientTasksRoute() {
   const { board, canManage } = useLoaderData<typeof loader>();
   const params = useParams();
+  const pageTitle = useTranslations().supportWorkspace.layout.tabs.tasks;
 
   return (
-    <SupportTaskBoardView
-      columns={board}
-      canManage={canManage}
-      patientId={params.patientId}
-    />
+    <div className="space-y-6">
+      <PageHeader as="h2" size="md" title={pageTitle} />
+      <SupportTaskBoardView
+        columns={board}
+        canManage={canManage}
+        patientId={params.patientId}
+      />
+    </div>
   );
 }
 

@@ -27,6 +27,7 @@ import {
   refundPaymentRecord,
 } from "~/lib/services/payment-gate.server";
 import { reportError, reportWarning } from "~/lib/utils/error-reporting.server";
+import { logger } from "~/lib/utils/logger.server";
 
 const MAX_DOCUMENT_SIZE_BYTES = 50 * 1024 * 1024; // 50MB
 
@@ -95,21 +96,17 @@ export async function uploadPatientDocument({
   const actionMessages = uiCopy.dashboard.documents.detail.actionMessages;
   const log = createDocumentUploadLogger(resolvedTraceId);
   log.info("begin_upload", {
-    patientId,
-    actorId,
-    fileName: file.name,
     sizeBytes: file.size,
     mimeType: file.type,
-    title,
-    documentType,
+    hasTitle: Boolean(title?.trim()),
+    hasDocumentType: Boolean(documentType?.trim()),
   });
 
   validateFileBasics(file, uploadMessages);
   const ingestStrategy = resolveGeminiIngestStrategy(file.type || "");
   if (!ingestStrategy) {
     log.error("ingest_strategy_unresolvable", {
-      fileType: file.type,
-      fileName: file.name,
+      mimeType: file.type,
     });
     throw new DocumentStorageError(
       formatTranslation(uploadMessages.invalidTypeTemplate, {
@@ -128,11 +125,11 @@ export async function uploadPatientDocument({
   const magicCheck = await validateFileSignature(file, uploadMessages);
   log.info("signature_check_completed", {
     valid: magicCheck.valid,
-    warning: magicCheck.warning,
-    error: magicCheck.error,
+    hasWarning: Boolean(magicCheck.warning),
+    hasError: Boolean(magicCheck.error),
   });
   if (!magicCheck.valid) {
-    log.warn("signature_invalid", { error: magicCheck.error });
+    log.warn("signature_invalid");
     throw new DocumentStorageError(
       magicCheck.error ?? uploadMessages.unsupportedFileSignature,
       400,
@@ -140,7 +137,7 @@ export async function uploadPatientDocument({
   }
   if (magicCheck.warning) {
     warnings.push(magicCheck.warning);
-    log.warn("signature_warning", { warning: magicCheck.warning });
+    log.warn("signature_warning");
   }
 
   const resolvedUserRole =
@@ -167,10 +164,10 @@ export async function uploadPatientDocument({
   const fileBuffer = await readFileBuffer(file);
   log.info("file_buffer_loaded", { byteLength: fileBuffer.byteLength });
   const checksum = await hashSha256Hex(fileBuffer);
-  log.info("checksum_computed", { checksum });
+  log.info("checksum_computed");
 
   await assertNoDuplicate(patientId, checksum, uploadMessages);
-  log.info("duplicate_check_passed", { patientId, checksum });
+  log.info("duplicate_check_passed");
 
   const sanitizedName = sanitizeFilename(file.name || "document");
   const resolvedTitle = resolveTitle(
@@ -181,9 +178,8 @@ export async function uploadPatientDocument({
   const resolvedDocumentType =
     normalizeOptionalField(documentType ?? file.type ?? null, 120) ?? null;
   log.info("metadata_resolved", {
-    sanitizedName,
-    resolvedTitle,
-    resolvedDocumentType,
+    titleProvided: Boolean(title?.trim()),
+    documentTypeResolved: resolvedDocumentType,
   });
 
   const documentId = crypto.randomUUID();
@@ -231,15 +227,18 @@ export async function uploadPatientDocument({
           uploadedBy: patientId,
         },
       });
-      log.info("binary_persisted", { storageKey, sizeBytes: file.size });
+      log.info("binary_persisted", {
+        sizeBytes: file.size,
+        mimeType: file.type,
+      });
 
       const cleanupBinary = async (reason: string) => {
         try {
           await env.R2.delete(storageKey);
-          log.warn("binary_cleaned_up", { storageKey, reason });
+          log.warn("binary_cleaned_up", { reason });
         } catch (cleanupError) {
           reportWarning("Failed to cleanup orphaned document binary", {
-            storageKey,
+            traceId: resolvedTraceId,
             reason,
             error:
               cleanupError instanceof Error
@@ -319,9 +318,9 @@ export async function uploadPatientDocument({
         throw error;
       }
 
-      log.info("document_record_created", { documentId });
-      log.info("processing_job_created", { jobId, documentId });
-      log.info("audit_entry_recorded", { documentId });
+      log.info("document_record_created");
+      log.info("processing_job_created", { jobId });
+      log.info("audit_entry_recorded");
 
       const queueMessage = createDocumentQueueMessage({
         jobId,
@@ -345,7 +344,6 @@ export async function uploadPatientDocument({
 
       log.info("queue_enqueue_attempt", {
         jobId,
-        documentId,
         messageTraceId: queueMessage.traceId,
       });
 
@@ -353,7 +351,6 @@ export async function uploadPatientDocument({
         await enqueueDocumentMessage(queue, queueMessage);
         log.info("queue_enqueue_succeeded", {
           jobId,
-          documentId,
           messageTraceId: queueMessage.traceId,
         });
       } catch (error) {
@@ -361,7 +358,6 @@ export async function uploadPatientDocument({
           error instanceof Error ? error : new Error(String(error));
         log.error("queue_enqueue_failed", {
           jobId,
-          documentId,
           messageTraceId: queueMessage.traceId,
           message: failure.message,
         });
@@ -371,7 +367,6 @@ export async function uploadPatientDocument({
       }
 
       log.info("upload_completed", {
-        documentId,
         warnings: warnings.length,
       });
       return { documentId, warnings };
@@ -505,8 +500,7 @@ export async function deletePatientDocument({
 
   await env.R2.delete(record.storageKey).catch((error) => {
     reportWarning("Failed to delete document binary from R2", {
-      documentId,
-      storageKey: record.storageKey,
+      operation: "deletePatientDocument",
       error: error instanceof Error ? error.message : String(error),
     });
   });
@@ -568,13 +562,7 @@ function emitDocumentUploadLog(
     return;
   }
 
-  // For info level, use console in structured format
-  // TODO: Replace with proper info-level logger when available
-  const logContext = { operation: scope, ...(details ?? {}) };
-  console.log(
-    `[INFO] ${scope}:`,
-    JSON.stringify({ event: eventName, ...logContext }),
-  );
+  logger.info(`${scope}: ${eventName}`, context);
 }
 
 function validateFileBasics(

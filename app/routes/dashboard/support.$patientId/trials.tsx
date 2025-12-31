@@ -1,5 +1,4 @@
 import { getRuntimeEnv } from "@workers/shared/bindings";
-import { formatDistance, parseISO } from "date-fns";
 import {
   BeakerIcon,
   CompassIcon,
@@ -10,7 +9,7 @@ import { useEffect, useMemo, useState } from "react";
 import type { ActionFunctionArgs, LoaderFunctionArgs } from "react-router";
 import { data, useFetcher, useLoaderData, useRevalidator } from "react-router";
 import { toast } from "sonner";
-
+import { PageHeader } from "~/components/layout/page-header";
 import { Alert, AlertDescription, AlertTitle } from "~/components/ui/alert";
 import { Badge } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
@@ -24,6 +23,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "~/components/ui/select";
+import { useRelativeTimeFormatter } from "~/hooks/use-relative-time";
 import { useI18n, useTranslations } from "~/lib/i18n/context";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries";
 import { resolveEffectiveAiLanguageResolution } from "~/lib/i18n/effective-language.server";
@@ -207,13 +207,18 @@ export default function SupportPatientTrialsRoute() {
         </Alert>
       )}
 
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <BeakerIcon className="size-5" />
+      <PageHeader
+        as="h2"
+        size="md"
+        title={
+          <span className="inline-flex items-center gap-2">
+            <BeakerIcon className="size-5" aria-hidden />
             {t.cardTitle}
-          </CardTitle>
-        </CardHeader>
+          </span>
+        }
+      />
+
+      <Card>
         <CardContent>
           <TrialMatchingSection
             job={job}
@@ -242,6 +247,7 @@ function TrialMatchingSection({
   const { language } = useI18n();
   const { supportWorkspace } = useTranslations();
   const t = supportWorkspace.trials;
+  const formatRelativeTime = useRelativeTimeFormatter({ numeric: "always" });
   const dashboardTrials = useTranslations().dashboard.trials;
   const matchingButtons = dashboardTrials.matching.buttons;
   const statusLabels = dashboardTrials.matching.statusLabels;
@@ -292,9 +298,7 @@ function TrialMatchingSection({
                   job.updatedAt &&
                   t.status.completedTemplate.replace(
                     "{distance}",
-                    formatDistance(parseISO(job.updatedAt), new Date(), {
-                      addSuffix: true,
-                    }),
+                    formatRelativeTime(job.updatedAt),
                   )}
                 {job.status === "failed" && t.status.failed}
                 {isRunning && t.status.processing}
@@ -360,7 +364,7 @@ function TrialMatchingSection({
           >
             {isRunning ? (
               <>
-                <Loader2Icon className="mr-2 size-4 animate-spin" />
+                <Loader2Icon className="mr-2 size-4 animate-spin motion-reduce:animate-none" />
                 {matchingButtons.running}
               </>
             ) : (

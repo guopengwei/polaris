@@ -3,6 +3,8 @@
  * This can be integrated with external monitoring services (Sentry, Datadog, etc.)
  */
 
+import { redactForLogging } from "~/lib/utils/redaction.server";
+
 export interface ErrorContext {
   userId?: string;
   email?: string;
@@ -30,7 +32,7 @@ export function reportError(
             stack: error.stack,
           }
         : String(error),
-    context,
+    context: context ? redactForLogging(context) : undefined,
     timestamp: new Date().toISOString(),
   };
 
@@ -46,7 +48,7 @@ export function reportError(
 export function reportWarning(message: string, details?: ErrorContext): void {
   const warningDetails = {
     message,
-    details,
+    details: details ? redactForLogging(details) : undefined,
     timestamp: new Date().toISOString(),
   };
 

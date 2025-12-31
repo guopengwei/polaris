@@ -54,7 +54,7 @@ function BreadcrumbLink({
     if (childCount !== 1) {
       console.error(
         "BreadcrumbLink with asChild expects exactly one child element.",
-        { childCount, children: props.children },
+        { childCount },
       );
     }
   }

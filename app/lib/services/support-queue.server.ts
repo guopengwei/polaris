@@ -412,7 +412,10 @@ function formatSummaryEntries(
   const attentionLabels =
     fallbackDictionary.supportWorkspace.queue.attentionReasons;
   if (entries.length === 0) {
-    const fallbackConfig = getAttentionConfig(fallbackReason);
+    const fallbackConfig = getAttentionConfig(
+      fallbackReason,
+      fallbackDictionary,
+    );
     return fallbackConfig.description;
   }
   const formatted = entries.map((entry) => {
@@ -432,7 +435,7 @@ function formatSummaryEntries(
     return (
       translation?.label ??
       attentionLabels[entry.reason] ??
-      getAttentionConfig(entry.reason).label
+      getAttentionConfig(entry.reason, fallbackDictionary).label
     );
   });
   return formatted.join(" • ");

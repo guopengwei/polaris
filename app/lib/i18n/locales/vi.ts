@@ -55,6 +55,7 @@ export const vi: TranslationDictionaryOverride = {
       goHome: "Về trang chủ",
       reloadPage: "Tải lại trang",
       scrollToTop: "Cuộn lên đầu",
+      scrollToBottom: "Cuộn xuống cuối",
     },
     languageSwitcher: {
       label: "Ngôn ngữ",

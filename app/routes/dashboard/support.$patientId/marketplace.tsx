@@ -1,4 +1,3 @@
-import { formatDistanceToNow } from "date-fns";
 import { and, eq, isNull } from "drizzle-orm";
 import { CopyIcon, DownloadIcon } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
@@ -6,6 +5,7 @@ import type { ActionFunctionArgs, LoaderFunctionArgs } from "react-router";
 import { data, useFetcher, useLoaderData, useRevalidator } from "react-router";
 import { toast } from "sonner";
 
+import { PageHeader } from "~/components/layout/page-header";
 import { Badge } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
 import {
@@ -27,6 +27,7 @@ import {
   StatusBadge,
   type StatusBadgeProps,
 } from "~/components/ui/status-badge";
+import { useRelativeTimeFormatter } from "~/hooks/use-relative-time";
 import { db } from "~/lib/database/db.server";
 import { patientConsents } from "~/lib/database/schema";
 import { useTranslations } from "~/lib/i18n/context";
@@ -210,6 +211,7 @@ export default function SupportMarketplaceRoute() {
   const { patient } = usePatientWorkspaceContext();
   const { supportWorkspace } = useTranslations();
   const t = supportWorkspace.marketplace;
+  const formatRelativeTime = useRelativeTimeFormatter({ numeric: "always" });
   const exportFetcher = useFetcher<ExportActionResponse>();
   const revalidator = useRevalidator();
   const [copiedReferenceId, setCopiedReferenceId] = useState<string | null>(
@@ -304,13 +306,16 @@ export default function SupportMarketplaceRoute() {
   return (
     <div className="flex flex-col gap-6">
       <Card className="border-border/70 bg-background">
-        <CardHeader className="space-y-1">
-          <CardTitle className="font-semibold text-xl">
-            {t.overview.title}
-          </CardTitle>
-          <CardDescription>
-            {t.overview.descriptionTemplate.replace("{name}", patient.name)}
-          </CardDescription>
+        <CardHeader>
+          <PageHeader
+            as="h2"
+            size="md"
+            title={t.overview.title}
+            description={t.overview.descriptionTemplate.replace(
+              "{name}",
+              patient.name,
+            )}
+          />
         </CardHeader>
         <CardContent className="grid gap-4 md:grid-cols-3">
           <SnapshotStat
@@ -424,9 +429,7 @@ export default function SupportMarketplaceRoute() {
                           : t.common.na}
                       </DataTableCell>
                       <DataTableCell>
-                        {formatDistanceToNow(new Date(campaign.createdAt), {
-                          addSuffix: true,
-                        })}
+                        {formatRelativeTime(campaign.createdAt)}
                       </DataTableCell>
                       <DataTableCell className="text-right">
                         <Button

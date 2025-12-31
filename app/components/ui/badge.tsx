@@ -40,7 +40,7 @@ function Badge({
     if (childCount !== 1) {
       console.error(
         "Badge with asChild expects exactly one child element.",
-        { childCount, children: props.children },
+        { childCount },
       );
     }
   }

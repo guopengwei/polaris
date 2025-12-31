@@ -1,7 +1,6 @@
 import { z } from "zod";
 
 import { signUpRoleSchema } from "~/lib/constants/roles";
-import { fallbackDictionary } from "~/lib/i18n/dictionaries";
 import type { TranslationDictionary } from "~/lib/i18n/types";
 
 interface PasswordConfirmationInput {
@@ -142,15 +141,3 @@ export function createChangePasswordSchema(dictionary: TranslationDictionary) {
     })
     .superRefine(passwordConfirmationRefinement);
 }
-
-export const emailSchema = createEmailSchema(fallbackDictionary);
-export const passwordSchema = createPasswordSchema(fallbackDictionary);
-export const tokenSchema = createTokenSchema(fallbackDictionary);
-export const signInSchema = createSignInSchema(fallbackDictionary);
-export const signUpSchema = createSignUpSchema(fallbackDictionary);
-export const forgetPasswordSchema =
-  createForgetPasswordSchema(fallbackDictionary);
-export const resetPasswordSchema =
-  createResetPasswordSchema(fallbackDictionary);
-export const changePasswordSchema =
-  createChangePasswordSchema(fallbackDictionary);

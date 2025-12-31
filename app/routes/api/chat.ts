@@ -209,10 +209,9 @@ export async function action({ request, context }: ActionFunctionArgs) {
       },
     });
 
-    return result.toUIMessageStreamResponse({
-      sendSources: false,
-      sendReasoning: false,
-    });
+    // Return a plain text stream (deltas only) so the client can consume the
+    // response without bundling the AI SDK UI stream helpers.
+    return result.toTextStreamResponse();
   } catch (error) {
     if (error instanceof AssistantRateLimitError) {
       return data({ error: error.message }, { status: 429 });

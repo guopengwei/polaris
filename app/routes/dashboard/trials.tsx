@@ -1,4 +1,3 @@
-import { formatDistance, parseISO } from "date-fns";
 import {
   Activity,
   AlertCircleIcon,
@@ -27,18 +26,12 @@ import {
 } from "react-router";
 import { toast } from "sonner";
 import { PurchaseCreditsDialog } from "~/components/billing";
-
+import { PageHeader } from "~/components/layout/page-header";
 import { WorkspaceActionCard } from "~/components/patient/workspace/workspace-action-card";
 import { Alert, AlertDescription, AlertTitle } from "~/components/ui/alert";
 import { Badge } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "~/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "~/components/ui/card";
 import { Checkbox } from "~/components/ui/checkbox";
 import { Input } from "~/components/ui/input";
 import { Label } from "~/components/ui/label";
@@ -52,6 +45,7 @@ import {
 } from "~/components/ui/select";
 import { Separator } from "~/components/ui/separator";
 import { Textarea } from "~/components/ui/textarea";
+import { useRelativeTimeFormatter } from "~/hooks/use-relative-time";
 import {
   CREDITS_PER_ANALYSIS,
   getRunsFromCredits,
@@ -448,6 +442,7 @@ export default function TrialsRoute({
       }
   >();
   const revalidator = useRevalidator();
+  const formatRelativeTime = useRelativeTimeFormatter({ numeric: "always" });
   const isMatchSubmitting = matchFetcher.state !== "idle";
   const wasMatchSubmitting = useRef(false);
   const [assessingTrialId, setAssessingTrialId] = useState<string | null>(null);
@@ -751,7 +746,9 @@ export default function TrialsRoute({
   const jobStatusLabel = job ? statusLabels[job.status] : statusLabels.idle;
   const jobTimingSource =
     job?.completedAt ?? job?.updatedAt ?? job?.createdAt ?? null;
-  const jobTiming = jobTimingSource ? formatRelative(jobTimingSource) : null;
+  const jobTiming = jobTimingSource
+    ? formatRelativeTime(jobTimingSource)
+    : null;
   const relativeTime = jobTiming ?? descriptionCopy.recently;
   const jobDescription = job
     ? job.status === "completed"
@@ -862,6 +859,7 @@ export default function TrialsRoute({
 
         {trials.length > 0 && (
           <TrialsGroupedGrid
+            key={`${countryFilter}|${decisionFilter}|${phaseFilter}|${filteredTrials.length}`}
             groupedTrials={groupedTrials}
             selectedTrialIds={selectedTrialIds}
             onToggleTrial={handleToggleTrial}
@@ -925,22 +923,25 @@ function TrialsHero({
   return (
     <Card className="overflow-hidden border-slate-200 bg-gradient-to-br from-indigo-50 via-white to-sky-50 shadow-sm dark:border-slate-800 dark:from-slate-900 dark:via-slate-950 dark:to-slate-900">
       <CardHeader className="pb-4">
-        <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
-          <div className="space-y-3">
-            <div className="inline-flex items-center gap-2 rounded-full bg-white/70 px-3 py-1 font-semibold text-indigo-800 text-xs shadow-sm ring-1 ring-indigo-100 dark:bg-slate-800/70 dark:text-indigo-100 dark:ring-slate-700">
-              <SparklesIcon className="h-4 w-4" />
-              {t.matching.title}
-            </div>
-            <CardTitle className="text-2xl sm:text-3xl">
-              {t.pageTitle}
-            </CardTitle>
-            <CardDescription className="max-w-3xl text-base text-slate-800 leading-relaxed dark:text-slate-200">
-              {jobDescription}
-            </CardDescription>
+        <div className="space-y-3">
+          <div className="inline-flex items-center gap-2 rounded-full bg-white/70 px-3 py-1 font-semibold text-indigo-800 text-xs shadow-sm ring-1 ring-indigo-100 dark:bg-slate-800/70 dark:text-indigo-100 dark:ring-slate-700">
+            <SparklesIcon className="h-4 w-4" />
+            {t.matching.title}
           </div>
-          <Badge variant="outline" className="self-start text-xs capitalize">
-            {jobStatusLabel}
-          </Badge>
+          <PageHeader
+            size="lg"
+            title={t.pageTitle}
+            description={jobDescription}
+            actions={
+              <Badge variant="outline" className="text-xs capitalize">
+                {jobStatusLabel}
+              </Badge>
+            }
+            className="sm:flex-col lg:flex-row"
+            titleClassName="text-2xl leading-none sm:text-3xl"
+            descriptionClassName="max-w-3xl text-base text-slate-800 leading-relaxed dark:text-slate-200"
+            actionsClassName="self-start lg:self-auto"
+          />
         </div>
       </CardHeader>
       <CardContent className="grid gap-6 lg:grid-cols-[1fr_auto]">
@@ -1395,7 +1396,10 @@ function TrialCard({
               </Badge>
               {isJobRunning && needsAssessment && (
                 <Badge variant="outline" className="h-5 gap-1 text-[10px]">
-                  <Loader2Icon className="size-2.5 animate-spin" aria-hidden />
+                  <Loader2Icon
+                    className="size-2.5 animate-spin motion-reduce:animate-none"
+                    aria-hidden
+                  />
                   {t.matching.progressLabel}
                 </Badge>
               )}
@@ -1512,7 +1516,10 @@ function TrialCard({
             className="w-full gap-2 bg-indigo-600 hover:bg-indigo-700 dark:bg-indigo-500 dark:hover:bg-indigo-600"
           >
             {isAssessing ? (
-              <Loader2Icon className="size-3.5 animate-spin" aria-hidden />
+              <Loader2Icon
+                className="size-3.5 animate-spin motion-reduce:animate-none"
+                aria-hidden
+              />
             ) : (
               <SparklesIcon className="size-3.5" aria-hidden />
             )}
@@ -1592,6 +1599,19 @@ function TrialsGroupedGrid({
   isJobRunning: boolean;
   t: ReturnType<typeof useTrialsTranslations>;
 }) {
+  type TrialGroupKey = keyof typeof groupedTrials;
+  const initialVisiblePerGroup = 6;
+  const revealStep = 6;
+
+  const [visibleCounts, setVisibleCounts] = useState<
+    Record<TrialGroupKey, number>
+  >({
+    targeted: initialVisiblePerGroup,
+    immunotherapy: initialVisiblePerGroup,
+    cell: initialVisiblePerGroup,
+    other: initialVisiblePerGroup,
+  });
+
   const groups = [
     {
       key: "targeted",
@@ -1628,6 +1648,17 @@ function TrialsGroupedGrid({
       {groups.map((group) => {
         const bucket = groupedTrials[group.key];
         if (!bucket || bucket.length === 0) return null;
+
+        const configuredVisible =
+          visibleCounts[group.key] ?? initialVisiblePerGroup;
+        const visibleCount = Math.max(
+          0,
+          Math.min(bucket.length, configuredVisible),
+        );
+        const remainingCount = bucket.length - visibleCount;
+        const visibleTrials =
+          remainingCount > 0 ? bucket.slice(0, visibleCount) : bucket;
+
         return (
           <section key={group.key} className="space-y-3">
             <div className="flex items-center justify-between gap-2">
@@ -1639,7 +1670,7 @@ function TrialsGroupedGrid({
               </Badge>
             </div>
             <TrialCardsGrid
-              trials={bucket}
+              trials={visibleTrials}
               selectedTrialIds={selectedTrialIds}
               onToggleTrial={onToggleTrial}
               onViewDetails={onViewDetails}
@@ -1648,6 +1679,29 @@ function TrialsGroupedGrid({
               isJobRunning={isJobRunning}
               t={t}
             />
+            {remainingCount > 0 ? (
+              <div className="flex justify-center">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => {
+                    setVisibleCounts((prev) => ({
+                      ...prev,
+                      [group.key]: Math.min(
+                        bucket.length,
+                        (prev[group.key] ?? initialVisiblePerGroup) +
+                          revealStep,
+                      ),
+                    }));
+                  }}
+                >
+                  {t.card.moreTemplate.replace(
+                    "{count}",
+                    String(remainingCount),
+                  )}
+                </Button>
+              </div>
+            ) : null}
           </section>
         );
       })}
@@ -1764,14 +1818,6 @@ function areSetsEqual<T>(a: Set<T>, b: Set<T>) {
     }
   }
   return true;
-}
-
-function formatRelative(input: string) {
-  try {
-    return formatDistance(parseISO(input), new Date(), { addSuffix: true });
-  } catch {
-    return input;
-  }
 }
 
 function parseList(value: FormDataEntryValue | null): string[] {

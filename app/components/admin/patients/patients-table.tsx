@@ -10,9 +10,10 @@ import {
   getSortedRowModel,
   useReactTable,
 } from "@tanstack/react-table";
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { DataTable } from "~/components/admin/data-table";
 import { DataTablePagination } from "~/components/admin/data-table-pagination";
+import { useRelativeTimeFormatter } from "~/hooks/use-relative-time";
 import { useTranslations } from "~/lib/i18n/context";
 import type { AdminPatientSummary } from "~/lib/services/admin-patients.server";
 import { getPatientColumns } from "./patients-table-columns";
@@ -27,6 +28,7 @@ type PatientsTableProps = {
 
 export function PatientsTable({ data, onDelete }: PatientsTableProps) {
   const t = useTranslations().admin.patients.table;
+  const formatRelativeTime = useRelativeTimeFormatter({ numeric: "always" });
   const [tableData, setTableData] = useState<PatientTableData>(data);
   const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([]);
   const [sorting, setSorting] = useState<SortingState>([
@@ -41,13 +43,22 @@ export function PatientsTable({ data, onDelete }: PatientsTableProps) {
     setTableData(data);
   }, [data]);
 
+  const formatCreatedAt = useCallback(
+    (value: Date) => {
+      const formatted = formatRelativeTime(value);
+      return formatted || t.notAvailable;
+    },
+    [formatRelativeTime, t.notAvailable],
+  );
+
   const columns = useMemo(
     () =>
       getPatientColumns({
         onDelete,
         t,
+        formatCreatedAt,
       }),
-    [onDelete, t],
+    [formatCreatedAt, onDelete, t],
   );
 
   const table = useReactTable({

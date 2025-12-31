@@ -19,6 +19,7 @@ import {
   timelineEvents,
   todo,
 } from "~/lib/database/schema";
+import type { DocumentAnnotationRecord } from "~/lib/services/document-annotations.server";
 
 type DocumentJobStatus = (typeof documentProcessingJobs.$inferSelect)["status"];
 type DocumentPriority = (typeof documents.$inferSelect)["priority"];
@@ -348,8 +349,6 @@ export async function getPatientDocuments(
   }));
 }
 
-import type { DocumentAnnotationRecord } from "~/lib/services/document-annotations.server";
-
 export type DocumentAnnotation = DocumentAnnotationRecord;
 
 export async function getPatientDocumentDetail(
@@ -364,30 +363,6 @@ export async function getPatientDocumentDetail(
   });
 
   if (!document) {
-    console.log("[getPatientDocumentDetail] No document found", {
-      documentId,
-      patientId,
-    });
-
-    // Check if document exists with different patientId (diagnostic)
-    const anyDocument = await db.query.documents.findFirst({
-      where: eq(documents.id, documentId),
-      columns: { id: true, patientId: true, uploadedBy: true, status: true },
-    });
-
-    if (anyDocument) {
-      console.log(
-        "[getPatientDocumentDetail] Document exists but patientId mismatch",
-        {
-          documentId,
-          requestedPatientId: patientId,
-          actualPatientId: anyDocument.patientId,
-          uploadedBy: anyDocument.uploadedBy,
-          status: anyDocument.status,
-        },
-      );
-    }
-
     return null;
   }
 

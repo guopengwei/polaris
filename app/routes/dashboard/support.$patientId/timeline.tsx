@@ -1,8 +1,9 @@
-import { format, parseISO } from "date-fns";
 import { CalendarIcon, DownloadIcon, PrinterIcon } from "lucide-react";
 import { Suspense, useId, useMemo, useState } from "react";
 import type { LoaderFunctionArgs } from "react-router";
 import { Await, data, useLoaderData } from "react-router";
+
+import { PageHeader } from "~/components/layout/page-header";
 import { Alert, AlertDescription, AlertTitle } from "~/components/ui/alert";
 import { Button } from "~/components/ui/button";
 import {
@@ -26,7 +27,7 @@ import {
   type TimelineEvent,
   TimelineVisualization,
 } from "~/components/ui/timeline-visualization";
-import { useTranslations } from "~/lib/i18n/context";
+import { useI18n, useTranslations } from "~/lib/i18n/context";
 import { logWorkspaceView } from "~/lib/services/audit-log.server";
 import {
   getPatientTimeline,
@@ -72,29 +73,36 @@ export default function SupportPatientTimelineRoute() {
 
   return (
     <PullToRefresh>
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2 text-xl">
-            <CalendarIcon className="size-5" /> {t.cardTitle}
-          </CardTitle>
-          <CardDescription>{t.cardDescription}</CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          {!canManage && (
-            <Alert>
-              <AlertTitle>{t.viewOnly.title}</AlertTitle>
-              <AlertDescription>{t.viewOnly.description}</AlertDescription>
-            </Alert>
-          )}
-          <Suspense fallback={<TimelineSkeleton />}>
-            <Await resolve={timelinePromise}>
-              {(events: PatientTimelineEvent[]) => (
-                <TimelineView events={events} />
-              )}
-            </Await>
-          </Suspense>
-        </CardContent>
-      </Card>
+      <div className="space-y-6">
+        <PageHeader
+          as="h2"
+          size="md"
+          title={
+            <span className="inline-flex items-center gap-2">
+              <CalendarIcon className="size-5" aria-hidden />
+              {t.cardTitle}
+            </span>
+          }
+          description={t.cardDescription}
+        />
+        <Card>
+          <CardContent className="space-y-4">
+            {!canManage && (
+              <Alert>
+                <AlertTitle>{t.viewOnly.title}</AlertTitle>
+                <AlertDescription>{t.viewOnly.description}</AlertDescription>
+              </Alert>
+            )}
+            <Suspense fallback={<TimelineSkeleton />}>
+              <Await resolve={timelinePromise}>
+                {(events: PatientTimelineEvent[]) => (
+                  <TimelineView events={events} />
+                )}
+              </Await>
+            </Suspense>
+          </CardContent>
+        </Card>
+      </div>
     </PullToRefresh>
   );
 }
@@ -143,6 +151,7 @@ function convertToTimelineEvent(event: PatientTimelineEvent): TimelineEvent {
 
 function TimelineView({ events }: { events: PatientTimelineEvent[] }) {
   const translations = useTranslations();
+  const { language } = useI18n();
   const { supportWorkspace, dashboard } = translations;
   const common = translations.common;
   const t = supportWorkspace.timeline;
@@ -161,10 +170,51 @@ function TimelineView({ events }: { events: PatientTimelineEvent[] }) {
     return events.filter((event) => event.eventType === eventType);
   }, [eventType, events]);
 
+  const eventDateFormatter = useMemo(() => {
+    try {
+      return new Intl.DateTimeFormat(language, {
+        year: "numeric",
+        month: "short",
+        day: "numeric",
+      });
+    } catch {
+      return new Intl.DateTimeFormat("en", {
+        year: "numeric",
+        month: "short",
+        day: "numeric",
+      });
+    }
+  }, [language]);
+
+  const monthYearFormatter = useMemo(() => {
+    try {
+      return new Intl.DateTimeFormat(language, {
+        month: "long",
+        year: "numeric",
+      });
+    } catch {
+      return new Intl.DateTimeFormat("en", {
+        month: "long",
+        year: "numeric",
+      });
+    }
+  }, [language]);
+
+  const formatEventDate = useMemo(() => {
+    return (value: string) => {
+      const parsed = parseTimelineDate(value);
+      return parsed ? eventDateFormatter.format(parsed) : value;
+    };
+  }, [eventDateFormatter]);
+
   const groupedEvents = useMemo(
     () =>
-      groupTimelineEvents(filteredEvents, timelineT.group.unscheduled ?? ""),
-    [filteredEvents, timelineT.group.unscheduled],
+      groupTimelineEvents(
+        filteredEvents,
+        timelineT.group.unscheduled ?? "",
+        monthYearFormatter,
+      ),
+    [filteredEvents, timelineT.group.unscheduled, monthYearFormatter],
   );
 
   const eventTypeLabels = timelineT.eventTypes;
@@ -287,7 +337,7 @@ function TimelineView({ events }: { events: PatientTimelineEvent[] }) {
                           {event.title}
                         </CardTitle>
                         <time className="text-muted-foreground text-xs">
-                          {format(parseISO(event.eventDate), "MMM d, yyyy")}
+                          {formatEventDate(event.eventDate)}
                         </time>
                       </div>
                       {event.description && (
@@ -331,21 +381,18 @@ type GroupedTimelineEvent = {
 function groupTimelineEvents(
   events: PatientTimelineEvent[],
   unscheduledLabel: string,
+  monthYearFormatter: Intl.DateTimeFormat,
 ): GroupedTimelineEvent[] {
   const groupedMap = new Map<string, PatientTimelineEvent[]>();
 
   for (const event of events) {
-    try {
-      const date = parseISO(event.eventDate);
-      const period = format(date, "MMMM yyyy");
-      const existing = groupedMap.get(period) || [];
-      existing.push(event);
-      groupedMap.set(period, existing);
-    } catch {
-      const existing = groupedMap.get(unscheduledLabel) || [];
-      existing.push(event);
-      groupedMap.set(unscheduledLabel, existing);
-    }
+    const parsed = parseTimelineDate(event.eventDate);
+    const period = parsed
+      ? monthYearFormatter.format(parsed)
+      : unscheduledLabel;
+    const existing = groupedMap.get(period) || [];
+    existing.push(event);
+    groupedMap.set(period, existing);
   }
 
   const grouped: GroupedTimelineEvent[] = [];
@@ -357,19 +404,30 @@ function groupTimelineEvents(
   grouped.sort((a, b) => {
     if (a.period === unscheduledLabel) return 1;
     if (b.period === unscheduledLabel) return -1;
-    try {
-      const firstA = a.events[0];
-      const firstB = b.events[0];
-      if (!firstA || !firstB) return 0;
-      const dateA = parseISO(firstA.eventDate);
-      const dateB = parseISO(firstB.eventDate);
-      return dateB.getTime() - dateA.getTime();
-    } catch {
-      return 0;
-    }
+    const firstA = a.events[0];
+    const firstB = b.events[0];
+    if (!firstA || !firstB) return 0;
+    const dateA = parseTimelineDate(firstA.eventDate);
+    const dateB = parseTimelineDate(firstB.eventDate);
+    if (!dateA || !dateB) return 0;
+    return dateB.getTime() - dateA.getTime();
   });
 
   return grouped;
+}
+
+function parseTimelineDate(value: string) {
+  const match = /^([0-9]{4})-([0-9]{2})-([0-9]{2})$/.exec(value);
+  if (match) {
+    const year = Number(match[1]);
+    const month = Number(match[2]) - 1;
+    const day = Number(match[3]);
+    const date = new Date(year, month, day);
+    return Number.isNaN(date.getTime()) ? null : date;
+  }
+
+  const timestamp = Date.parse(value);
+  return Number.isNaN(timestamp) ? null : new Date(timestamp);
 }
 
 function sanitizeCsvCell(value: string | null | undefined): string {

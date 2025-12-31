@@ -250,7 +250,7 @@ export function PurchaseCreditsDialog({
           >
             {isSubmitting ? (
               <>
-                <LoaderIcon className="mr-2 h-4 w-4 animate-spin" />
+                <LoaderIcon className="mr-2 h-4 w-4 animate-spin motion-reduce:animate-none" />
                 {t.submit.processing}
               </>
             ) : (

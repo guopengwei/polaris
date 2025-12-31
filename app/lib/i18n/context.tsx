@@ -1,7 +1,6 @@
 import { createContext, useContext, useMemo } from "react";
 import { DEFAULT_LANGUAGE, getLanguageMetadata } from "./config";
-import { dictionaries, fallbackDictionary } from "./dictionaries";
-import { mergeDictionaries } from "./merge";
+import { en as fallbackDictionary } from "./locales/en";
 import type {
   LanguageCode,
   LanguageDirection,
@@ -14,23 +13,26 @@ export type I18nContextValue = {
   dictionary: TranslationDictionary;
 };
 
-const I18nContext = createContext<I18nContextValue>({
-  language: DEFAULT_LANGUAGE,
-  direction: getLanguageMetadata(DEFAULT_LANGUAGE).direction,
+const fallbackLanguage = DEFAULT_LANGUAGE;
+const fallbackDirection = getLanguageMetadata(fallbackLanguage).direction;
+
+const fallbackI18nContextValue: I18nContextValue = {
+  language: fallbackLanguage,
+  direction: fallbackDirection,
   dictionary: fallbackDictionary,
-});
+};
+
+const I18nContext = createContext<I18nContextValue>(fallbackI18nContextValue);
 
 export function I18nProvider({
   language,
+  dictionary,
   children,
 }: {
   language: LanguageCode;
+  dictionary: TranslationDictionary;
   children: React.ReactNode;
 }) {
-  const dictionary = useMemo<TranslationDictionary>(() => {
-    const selected = dictionaries[language] ?? fallbackDictionary;
-    return mergeDictionaries(fallbackDictionary, selected);
-  }, [language]);
   const direction = getLanguageMetadata(language).direction;
 
   const value = useMemo<I18nContextValue>(
@@ -42,11 +44,7 @@ export function I18nProvider({
 }
 
 export function useI18n() {
-  const context = useContext(I18nContext);
-  if (!context) {
-    throw new Error("useI18n must be used within I18nProvider");
-  }
-  return context;
+  return useContext(I18nContext);
 }
 
 export function useTranslations() {

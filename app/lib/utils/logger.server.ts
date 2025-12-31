@@ -3,6 +3,8 @@
  * Provides consistent, JSON-formatted logs with severity levels
  */
 
+import { redactForLogging } from "~/lib/utils/redaction.server";
+
 export type LogLevel = "debug" | "info" | "warn" | "error" | "critical";
 
 export type LogContext = {
@@ -25,11 +27,15 @@ type LogEntry = {
  * Log a message with structured context
  */
 function log(level: LogLevel, message: string, context?: LogContext): void {
+  const safeContext =
+    context && Object.keys(context).length > 0
+      ? (redactForLogging(context) as LogContext)
+      : undefined;
   const entry: LogEntry = {
     level,
     message,
     timestamp: new Date().toISOString(),
-    ...(context && Object.keys(context).length > 0 && { context }),
+    ...(safeContext && { context: safeContext }),
   };
 
   // In production, send to logging service (e.g., Axiom, Datadog, Sentry)
@@ -57,11 +63,15 @@ function log(level: LogLevel, message: string, context?: LogContext): void {
  * Log an error with structured context
  */
 function logError(message: string, error: unknown, context?: LogContext): void {
+  const safeContext =
+    context && Object.keys(context).length > 0
+      ? (redactForLogging(context) as LogContext)
+      : undefined;
   const entry: LogEntry = {
     level: "error",
     message,
     timestamp: new Date().toISOString(),
-    ...(context && Object.keys(context).length > 0 && { context }),
+    ...(safeContext && { context: safeContext }),
     error: normalizeError(error),
   };
 

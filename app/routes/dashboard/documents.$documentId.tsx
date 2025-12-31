@@ -1,4 +1,3 @@
-import { format, formatDistanceToNowStrict, parseISO } from "date-fns";
 import {
   ArrowLeftIcon,
   CalendarClockIcon,
@@ -30,7 +29,7 @@ import {
 } from "react-router";
 import { toast } from "sonner";
 
-import { Streamdown } from "streamdown";
+import { PageHeader } from "~/components/layout/page-header";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -53,6 +52,7 @@ import {
 } from "~/components/ui/card";
 import { Input } from "~/components/ui/input";
 import { Label } from "~/components/ui/label";
+import { Markdown } from "~/components/ui/markdown";
 import {
   Table,
   TableBody,
@@ -85,8 +85,8 @@ import type { Route } from "./+types/documents.$documentId";
 type DocumentDetail = Awaited<ReturnType<typeof getPatientDocumentDetail>>;
 type DocumentDetailData = Exclude<DocumentDetail, null>;
 
+import { useRelativeTimeFormatter } from "~/hooks/use-relative-time";
 import { useI18n, useTranslations } from "~/lib/i18n/context";
-import { getDateFnsLocale } from "~/lib/i18n/date-fns";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries";
 import { getMetaDictionary } from "~/lib/i18n/meta";
 import { resolveRequestLanguage } from "~/lib/i18n/server";
@@ -153,11 +153,6 @@ export async function loader({ params, request }: Route.LoaderArgs) {
 
   const detail = await getPatientDocumentDetail(user.id, documentId);
   if (!detail) {
-    console.log("[documents.$documentId] Document not found", {
-      documentId,
-      userId: user.id,
-      userRole: user.role,
-    });
     throw new Response(uiCopy.notFound.pageNotFoundDetail, { status: 404 });
   }
 
@@ -186,6 +181,46 @@ type DocumentActionResponse = {
 };
 
 type DocumentActionFetcher = FetcherWithComponents<DocumentActionResponse>;
+
+function parseIsoDateTime(value: string) {
+  const dateOnlyMatch = /^([0-9]{4})-([0-9]{2})-([0-9]{2})$/.exec(value);
+  if (dateOnlyMatch) {
+    const year = Number(dateOnlyMatch[1]);
+    const month = Number(dateOnlyMatch[2]) - 1;
+    const day = Number(dateOnlyMatch[3]);
+    const date = new Date(year, month, day);
+    return Number.isNaN(date.getTime()) ? null : date;
+  }
+
+  const timestamp = Date.parse(value);
+  return Number.isNaN(timestamp) ? null : new Date(timestamp);
+}
+
+function useDateTimeFormatter() {
+  const { language } = useI18n();
+
+  const formatter = useMemo(() => {
+    try {
+      return new Intl.DateTimeFormat(language, {
+        dateStyle: "medium",
+        timeStyle: "short",
+      });
+    } catch {
+      return new Intl.DateTimeFormat("en", {
+        dateStyle: "medium",
+        timeStyle: "short",
+      });
+    }
+  }, [language]);
+
+  return useCallback(
+    (value: string) => {
+      const parsed = parseIsoDateTime(value);
+      return parsed ? formatter.format(parsed) : value;
+    },
+    [formatter],
+  );
+}
 
 export async function action({ request, params, context }: Route.ActionArgs) {
   const { user } = await requireUser(request);
@@ -320,7 +355,7 @@ export default function DocumentDetailRoute({
   loaderData: DocumentDetailData;
 }) {
   const translations = useTranslations();
-  const { language } = useI18n();
+  const formatRelativeTime = useRelativeTimeFormatter();
   const t = translations.dashboard.documents;
   const common = translations.common;
   const { document, jobs, insight, auditTrail, entities, annotations } =
@@ -514,12 +549,12 @@ export default function DocumentDetailRoute({
     [],
   );
 
+  const formatDateTime = useDateTimeFormatter();
   const uploadedAt = document.uploadedAt
-    ? format(parseISO(document.uploadedAt), "PPP p")
+    ? formatDateTime(document.uploadedAt)
     : common.messages.unknown;
-  const lastTouched = formatDistanceToNowStrict(
-    parseISO(document.updatedAt ?? new Date().toISOString()),
-    { addSuffix: true, locale: getDateFnsLocale(language) },
+  const lastTouched = formatRelativeTime(
+    document.updatedAt ?? new Date().toISOString(),
   );
   const documentTitle =
     document.title || document.documentType || t.untitledDocument;
@@ -718,7 +753,7 @@ function DocumentPreviewPanel({
   downloadUrl: string;
 }) {
   const { detail: t } = useTranslations().dashboard.documents;
-  const { language } = useI18n();
+  const formatRelativeTime = useRelativeTimeFormatter();
   const [tabValue, setTabValue] = useState("quick-take");
   const [note, setNote] = useState("");
   const [excerptInput, setExcerptInput] = useState("");
@@ -789,10 +824,7 @@ function DocumentPreviewPanel({
 
   const reviewedLabel = useMemo(() => {
     if (!reviewedAt) return t.status.notReviewed;
-    const distance = formatDistanceToNowStrict(parseISO(reviewedAt), {
-      addSuffix: true,
-      locale: getDateFnsLocale(language),
-    });
+    const distance = formatRelativeTime(reviewedAt);
     const reviewer =
       reviewedBy && reviewedBy !== currentUserId
         ? t.status.reviewedByCareTeam
@@ -800,18 +832,21 @@ function DocumentPreviewPanel({
     return t.status.reviewedTemplate
       .replace("{relative}", distance)
       .replace("{reviewer}", reviewer);
-  }, [t.status, reviewedAt, reviewedBy, currentUserId, language]);
+  }, [t.status, reviewedAt, reviewedBy, currentUserId, formatRelativeTime]);
 
   return (
     <Card className="h-full overflow-hidden">
       <CardHeader>
-        <CardTitle className="flex items-center gap-2 text-xl">
-          <FileTextIcon className="size-5" />
-          {documentTitle}
-        </CardTitle>
-        <CardDescription>
-          {t.uploaded} {uploadedAt} · {t.source} {sourceType}
-        </CardDescription>
+        <PageHeader
+          size="md"
+          title={
+            <span className="inline-flex items-center gap-2">
+              <FileTextIcon className="size-5" aria-hidden />
+              {documentTitle}
+            </span>
+          }
+          description={`${t.uploaded} ${uploadedAt} · ${t.source} ${sourceType}`}
+        />
       </CardHeader>
       <CardContent className="space-y-4">
         <Tabs value={tabValue} onValueChange={setTabValue}>
@@ -840,9 +875,9 @@ function DocumentPreviewPanel({
                 {t.assistantQuickTake}
               </div>
               {insightSummary ? (
-                <div className="prose prose-sm mt-2 max-w-none text-primary/90">
-                  <Streamdown>{insightSummary}</Streamdown>
-                </div>
+                <Markdown className="mt-2 text-primary/90">
+                  {insightSummary}
+                </Markdown>
               ) : (
                 <p className="mt-2 text-primary/80">{t.notSummarized}</p>
               )}
@@ -872,18 +907,18 @@ function DocumentPreviewPanel({
                 <p className="font-semibold text-foreground text-sm">
                   {t.clinicalNotes}
                 </p>
-                <div className="prose mt-2 max-w-none text-muted-foreground text-sm">
-                  <Streamdown>{clinicalImplications}</Streamdown>
-                </div>
+                <Markdown className="mt-2 text-muted-foreground">
+                  {clinicalImplications}
+                </Markdown>
               </div>
             ) : null}
           </TabsContent>
           <TabsContent value="full-text">
             <div className="rounded-lg border border-border/70 bg-muted/20 p-4">
               {markdown || extractedText ? (
-                <div className="prose max-w-none text-foreground text-sm">
-                  <Streamdown>{markdown ?? extractedText ?? ""}</Streamdown>
-                </div>
+                <Markdown className="text-foreground">
+                  {markdown ?? extractedText ?? ""}
+                </Markdown>
               ) : (
                 <p className="text-muted-foreground text-sm">
                   {t.structuredTextNotAvailable}
@@ -1037,13 +1072,7 @@ function DocumentPreviewPanel({
                     ) : null}
                     <p className="mt-2 text-foreground">{annotation.body}</p>
                     <p className="mt-2 text-muted-foreground text-xs">
-                      {t.added}{" "}
-                      {formatDistanceToNowStrict(
-                        parseISO(annotation.createdAt),
-                        {
-                          addSuffix: true,
-                        },
-                      )}
+                      {t.added} {formatRelativeTime(annotation.createdAt)}
                     </p>
                   </li>
                 ))}
@@ -1084,9 +1113,10 @@ function DocumentSummaryPanel({
   isReprocessing: boolean;
 }) {
   const { detail: t } = useTranslations().dashboard.documents;
-  const { language } = useI18n();
+  const formatRelativeTime = useRelativeTimeFormatter();
+  const formatDateTime = useDateTimeFormatter();
   const archivedDisplay = document.archivedAt
-    ? format(parseISO(document.archivedAt), "PPP p")
+    ? formatDateTime(document.archivedAt)
     : null;
   const nextPriority = document.priority === "high" ? "standard" : "high";
   const priorityLabel =
@@ -1123,16 +1153,10 @@ function DocumentSummaryPanel({
       ? extractionInfo.ingestStrategy
       : null;
   const extractionUpdated = insight?.updatedAt
-    ? formatDistanceToNowStrict(parseISO(insight.updatedAt), {
-        addSuffix: true,
-        locale: getDateFnsLocale(language),
-      })
+    ? formatRelativeTime(insight.updatedAt)
     : null;
   const reviewedDistance = insight?.reviewedAt
-    ? formatDistanceToNowStrict(parseISO(insight.reviewedAt), {
-        addSuffix: true,
-        locale: getDateFnsLocale(language),
-      })
+    ? formatRelativeTime(insight.reviewedAt)
     : null;
   const [titleValue, setTitleValue] = useState(document.title ?? "");
   const [typeValue, setTypeValue] = useState(document.documentType ?? "");
@@ -1500,11 +1524,7 @@ function InsightCard({ insight }: { insight: DocumentDetailData["insight"] }) {
           <p className="text-muted-foreground">{t.notProcessed}</p>
         ) : (
           <>
-            {insight.summary && (
-              <div className="prose prose-sm max-w-none">
-                <Streamdown>{insight.summary}</Streamdown>
-              </div>
-            )}
+            {insight.summary && <Markdown>{insight.summary}</Markdown>}
             {highlightItems.length ? (
               <ul className="list-disc space-y-1 pl-5 text-muted-foreground text-sm">
                 {highlightItems.map((item) => (
@@ -1527,7 +1547,8 @@ function InsightCard({ insight }: { insight: DocumentDetailData["insight"] }) {
 
 function JobHistory({ jobs }: { jobs: DocumentDetailData["jobs"] }) {
   const { detail: t } = useTranslations().dashboard.documents;
-  const { language } = useI18n();
+  const formatRelativeTime = useRelativeTimeFormatter();
+  const formatDateTime = useDateTimeFormatter();
 
   const formatJobStatus = (
     status: string,
@@ -1578,9 +1599,7 @@ function JobHistory({ jobs }: { jobs: DocumentDetailData["jobs"] }) {
               {jobs.map((job) => (
                 <TableRow key={job.id}>
                   <TableCell className="text-muted-foreground text-xs">
-                    {job.queuedAt
-                      ? format(parseISO(job.queuedAt), "PPP p")
-                      : "–"}
+                    {job.queuedAt ? formatDateTime(job.queuedAt) : "–"}
                   </TableCell>
                   <TableCell className="font-medium text-xs">
                     {formatJobStatus(job.status, job.currentStage)}
@@ -1588,10 +1607,7 @@ function JobHistory({ jobs }: { jobs: DocumentDetailData["jobs"] }) {
                   <TableCell className="text-xs">{job.attempts}</TableCell>
                   <TableCell className="text-muted-foreground text-xs">
                     {job.completedAt
-                      ? formatDistanceToNowStrict(parseISO(job.completedAt), {
-                          addSuffix: true,
-                          locale: getDateFnsLocale(language),
-                        })
+                      ? formatRelativeTime(job.completedAt)
                       : "—"}
                   </TableCell>
                   <TableCell className="max-w-[180px] truncate text-destructive/80 text-xs">
@@ -1676,6 +1692,7 @@ function RevisionHistoryCard({
   documentId: string;
 }) {
   const { detail: t } = useTranslations().dashboard.documents;
+  const formatDateTime = useDateTimeFormatter();
   return (
     <Card className="h-full">
       <CardHeader>
@@ -1713,9 +1730,7 @@ function RevisionHistoryCard({
                   ) : null}
                   <span className="inline-flex items-center gap-1 text-muted-foreground text-xs">
                     <CalendarClockIcon className="size-3" aria-hidden />
-                    {entry.createdAt
-                      ? format(parseISO(entry.createdAt), "PPP p")
-                      : "—"}
+                    {entry.createdAt ? formatDateTime(entry.createdAt) : "—"}
                   </span>
                 </div>
               </li>

@@ -1,4 +1,3 @@
-import { fallbackDictionary } from "~/lib/i18n/dictionaries";
 import type { TranslationDictionary } from "~/lib/i18n/types";
 
 export const ATTENTION_SEVERITIES = [
@@ -103,7 +102,7 @@ export function isAttentionReason(value: unknown): value is AttentionReason {
 
 export function getAttentionConfig(
   reason: AttentionReason,
-  dictionary: TranslationDictionary = fallbackDictionary,
+  dictionary: TranslationDictionary,
 ): AttentionReasonConfig {
   const labels = dictionary.supportWorkspace.queue.attentionReasons;
   const descriptions =
@@ -114,13 +113,3 @@ export function getAttentionConfig(
     description: descriptions[reason],
   };
 }
-
-export const attentionReasonConfig: Record<
-  AttentionReason,
-  AttentionReasonConfig
-> = Object.fromEntries(
-  ATTENTION_REASONS.map((reason) => [
-    reason,
-    getAttentionConfig(reason, fallbackDictionary),
-  ]),
-) as Record<AttentionReason, AttentionReasonConfig>;

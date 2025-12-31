@@ -54,6 +54,7 @@ function useMarketplaceTranslations(): NonNullable<
   return translations;
 }
 
+import { PageHeader } from "~/components/layout/page-header";
 import { WorkspaceActionCard } from "~/components/patient/workspace/workspace-action-card";
 import {
   AlertDialog,
@@ -823,23 +824,29 @@ export default function DataMarketplaceRoute({
     <>
       <div className="flex flex-col gap-6">
         <Card className="border-primary/40 bg-primary/5">
-          <CardHeader className="flex flex-col gap-2 lg:flex-row lg:items-start lg:justify-between">
-            <div className="space-y-2">
-              <CardTitle className="flex items-center gap-2 text-xl">
-                <CoinsIcon className="size-5 text-primary" aria-hidden />
-                {t.pageTitle}
-              </CardTitle>
-              <p className="text-muted-foreground text-sm leading-relaxed">
-                {t.pageDescriptionTemplate.replace("{name}", preferredName)}
-              </p>
-            </div>
-            <Badge
-              variant="secondary"
-              className="flex items-center gap-1 text-xs"
-            >
-              <ShieldCheckIcon className="size-4" aria-hidden />
-              {t.header.matches.replace("{count}", String(matchCount))}
-            </Badge>
+          <CardHeader className="pb-4">
+            <PageHeader
+              size="lg"
+              title={
+                <span className="inline-flex items-center gap-2">
+                  <CoinsIcon className="size-5 text-primary" aria-hidden />
+                  {t.pageTitle}
+                </span>
+              }
+              description={t.pageDescriptionTemplate.replace(
+                "{name}",
+                preferredName,
+              )}
+              actions={
+                <Badge
+                  variant="secondary"
+                  className="flex items-center gap-1 text-xs"
+                >
+                  <ShieldCheckIcon className="size-4" aria-hidden />
+                  {t.header.matches.replace("{count}", String(matchCount))}
+                </Badge>
+              }
+            />
           </CardHeader>
           <CardContent className="grid gap-4 md:grid-cols-[220px,1fr]">
             <div className="flex flex-col items-center gap-3 rounded-xl border border-border/60 bg-muted/30 p-4 text-center">
@@ -1238,7 +1245,7 @@ export default function DataMarketplaceRoute({
                       >
                         {isExportPendingForSelection &&
                         exportFetcher.state !== "idle" ? (
-                          <Loader2Icon className="mr-1 size-4 animate-spin" />
+                          <Loader2Icon className="mr-1 size-4 animate-spin motion-reduce:animate-none" />
                         ) : null}
                         {isExportPendingForSelection &&
                         exportFetcher.state !== "idle"

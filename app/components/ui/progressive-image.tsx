@@ -116,7 +116,7 @@ export function ProgressiveImage({
     >
       {/* Loading skeleton */}
       {imageState === "loading" && (
-        <div className="absolute inset-0 animate-pulse bg-muted" />
+        <div className="absolute inset-0 animate-pulse motion-reduce:animate-none bg-muted" />
       )}
 
       {/* Error fallback */}
@@ -233,14 +233,15 @@ export function OptimizedAvatar({
       )}
     >
       {imageState === "loading" && (
-        <div className="absolute inset-0 animate-pulse bg-muted" />
+        <div className="absolute inset-0 animate-pulse motion-reduce:animate-none bg-muted" />
       )}
       <img
         src={src}
         alt={alt}
         className={cn(
           "h-full w-full object-cover",
-          imageState === "loaded" && "animate-in fade-in duration-300"
+          imageState === "loaded" &&
+            "animate-in fade-in duration-300 motion-reduce:animate-none"
         )}
         loading="lazy"
       />

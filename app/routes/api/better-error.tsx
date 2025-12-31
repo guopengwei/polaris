@@ -6,6 +6,7 @@ import {
   useSearchParams,
 } from "react-router";
 
+import { Container } from "~/components/layout/container";
 import { Button } from "~/components/ui/button";
 import { serverAuth } from "~/lib/auth/auth.server";
 import { useTranslations } from "~/lib/i18n/context";
@@ -28,7 +29,7 @@ export default function BetterError() {
   const error_description = searchParams.get("error_description");
 
   return (
-    <div className="container mx-auto flex min-h-screen items-center px-6 py-12">
+    <Container className="flex min-h-svh items-center py-12">
       <div className="mx-auto flex max-w-sm flex-col items-center text-center">
         <p className="rounded-full bg-muted p-3 font-medium">
           <ShieldAlert className="h-6 w-6" />
@@ -57,6 +58,6 @@ export default function BetterError() {
           {formatTranslation(t.errorCodeTemplate, { code: error ?? "" })}
         </p>
       </div>
-    </div>
+    </Container>
   );
 }

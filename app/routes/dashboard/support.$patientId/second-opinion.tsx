@@ -1,11 +1,11 @@
 import type { SecondOpinionPayload } from "@workers/second-opinion/types";
 import { getRuntimeEnv } from "@workers/shared/bindings";
-import { format, parseISO } from "date-fns";
 import { BookOpenCheckIcon } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import type { ActionFunctionArgs, LoaderFunctionArgs } from "react-router";
 import { data, useFetcher, useLoaderData, useRevalidator } from "react-router";
 import { toast } from "sonner";
+import { PageHeader } from "~/components/layout/page-header";
 import { SecondOpinionProgressCard } from "~/components/patient/second-opinion/SecondOpinionProgressCard";
 import { ActionPlanTab } from "~/components/second-opinion/ActionPlanTab";
 import { CandidAssessmentTab } from "~/components/second-opinion/CandidAssessmentTab";
@@ -16,16 +16,10 @@ import { TreatmentOptionsTab } from "~/components/second-opinion/TreatmentOption
 import { Alert, AlertDescription, AlertTitle } from "~/components/ui/alert";
 import { Badge } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "~/components/ui/card";
+import { Card, CardContent } from "~/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "~/components/ui/tabs";
 import { Textarea } from "~/components/ui/textarea";
-import { useTranslations } from "~/lib/i18n/context";
+import { useI18n, useTranslations } from "~/lib/i18n/context";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries";
 import { resolveEffectiveAiLanguageResolution } from "~/lib/i18n/effective-language.server";
 import { recordAiLanguageResolution } from "~/lib/i18n/language-observability.server";
@@ -102,6 +96,20 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
     jobs,
     canManage: context.canManage,
   });
+}
+
+function parseIsoDateTime(value: string) {
+  const dateOnlyMatch = /^([0-9]{4})-([0-9]{2})-([0-9]{2})$/.exec(value);
+  if (dateOnlyMatch) {
+    const year = Number(dateOnlyMatch[1]);
+    const month = Number(dateOnlyMatch[2]) - 1;
+    const day = Number(dateOnlyMatch[3]);
+    const date = new Date(year, month, day);
+    return Number.isNaN(date.getTime()) ? null : date;
+  }
+
+  const timestamp = Date.parse(value);
+  return Number.isNaN(timestamp) ? null : new Date(timestamp);
 }
 
 export async function action({ request, params }: ActionFunctionArgs) {
@@ -257,14 +265,19 @@ export default function SupportPatientSecondOpinionRoute() {
         </Alert>
       )}
 
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <BookOpenCheckIcon className="size-5" />
+      <PageHeader
+        as="h2"
+        size="md"
+        title={
+          <span className="inline-flex items-center gap-2">
+            <BookOpenCheckIcon className="size-5" aria-hidden />
             {t.cardTitle}
-          </CardTitle>
-          <CardDescription>{t.cardDescription}</CardDescription>
-        </CardHeader>
+          </span>
+        }
+        description={t.cardDescription}
+      />
+
+      <Card>
         <CardContent>
           <SecondOpinionContent
             analyses={analyses}
@@ -288,12 +301,28 @@ function SecondOpinionContent({
 }) {
   const fetcher = useFetcher<ActionData>();
   const revalidator = useRevalidator();
+  const { language } = useI18n();
   const translations = useTranslations();
   const t = translations.supportWorkspace.secondOpinion;
   const [selectedAnalysisId, setSelectedAnalysisId] = useState<string | null>(
     analyses[0]?.id ?? null,
   );
   const [question, setQuestion] = useState("");
+  const analysisDateFormatter = useMemo(() => {
+    try {
+      return new Intl.DateTimeFormat(language, {
+        year: "numeric",
+        month: "short",
+        day: "numeric",
+      });
+    } catch {
+      return new Intl.DateTimeFormat("en", {
+        year: "numeric",
+        month: "short",
+        day: "numeric",
+      });
+    }
+  }, [language]);
 
   const selectedAnalysis = useMemo(
     () => analyses.find((a) => a.id === selectedAnalysisId) ?? null,
@@ -405,7 +434,12 @@ function SecondOpinionContent({
               <option key={analysis.id} value={analysis.id}>
                 {analysis.guidelineId} -{" "}
                 {analysis.generatedAt
-                  ? format(parseISO(analysis.generatedAt), "MMM d, yyyy")
+                  ? (() => {
+                      const parsed = parseIsoDateTime(analysis.generatedAt);
+                      return parsed
+                        ? analysisDateFormatter.format(parsed)
+                        : analysis.generatedAt;
+                    })()
                   : t.form.notAvailable}
               </option>
             ))}

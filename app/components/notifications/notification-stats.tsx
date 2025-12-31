@@ -144,7 +144,7 @@ export function NotificationStats({
         </CardHeader>
         <CardContent>
           {isLoading ? (
-            <div className="h-64 w-full animate-pulse rounded bg-muted" />
+            <div className="h-64 w-full animate-pulse rounded bg-muted motion-reduce:animate-none" />
           ) : stats?.recentActivity && stats.recentActivity.length > 0 ? (
             <div className="space-y-4">
               <div className="flex items-center justify-between text-sm">

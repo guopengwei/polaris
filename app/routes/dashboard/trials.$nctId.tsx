@@ -1,4 +1,3 @@
-import { formatDistanceToNowStrict, parseISO } from "date-fns";
 import {
   ArrowLeftIcon,
   BeakerIcon,
@@ -20,6 +19,7 @@ import {
 } from "react-router";
 import { toast } from "sonner";
 
+import { PageHeader } from "~/components/layout/page-header";
 import { Badge } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
 import {
@@ -31,6 +31,7 @@ import {
 } from "~/components/ui/card";
 import { Progress } from "~/components/ui/progress";
 import { Separator } from "~/components/ui/separator";
+import { useRelativeTimeFormatter } from "~/hooks/use-relative-time";
 import { isPatientRole } from "~/lib/constants/roles";
 import { useI18n, useTranslations } from "~/lib/i18n/context";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries";
@@ -180,6 +181,7 @@ export default function TrialDetailRoute({
   const t = translations.dashboard.trials;
   const commonT = translations.common;
   const { language } = useI18n();
+  const formatRelativeTime = useRelativeTimeFormatter({ numeric: "always" });
   const detailT = t.detailModal;
   const ctgovUrl = `https://clinicaltrials.gov/study/${trial.nctId}`;
 
@@ -214,7 +216,7 @@ export default function TrialDetailRoute({
 
   const therapyCategory = deriveTherapyCategory(trial);
   const matchedDistance = trial.matchedAt
-    ? formatDistanceToNowStrict(parseISO(trial.matchedAt), { addSuffix: true })
+    ? formatRelativeTime(trial.matchedAt)
     : null;
   const notProvided = detailT.labels.notSpecified;
   const statusLabel = trial.status ?? notProvided;
@@ -257,13 +259,16 @@ export default function TrialDetailRoute({
       <div className="grid gap-6 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
         <Card className="h-full">
           <CardHeader className="space-y-3">
-            <div className="flex items-start justify-between gap-3">
-              <div className="space-y-1">
-                <CardTitle className="flex items-center gap-2 text-2xl">
-                  <BeakerIcon className="size-5" />
+            <PageHeader
+              size="lg"
+              title={
+                <span className="inline-flex items-center gap-2">
+                  <BeakerIcon className="size-5" aria-hidden />
                   {trial.title}
-                </CardTitle>
-                <CardDescription className="flex flex-wrap items-center gap-2">
+                </span>
+              }
+              description={
+                <span className="flex flex-wrap items-center gap-2">
                   <a
                     href={ctgovUrl}
                     target="_blank"
@@ -273,16 +278,18 @@ export default function TrialDetailRoute({
                     {t.card.nctPrefix} {trial.nctId}
                     <ExternalLinkIcon className="size-3" aria-hidden />
                   </a>
-                  <span>·</span>
+                  <span aria-hidden>·</span>
                   <span>{phaseLabel}</span>
-                </CardDescription>
-              </div>
-              {groupLabel ? (
-                <Badge variant="outline" className="capitalize">
-                  {groupLabel}
-                </Badge>
-              ) : null}
-            </div>
+                </span>
+              }
+              actions={
+                groupLabel ? (
+                  <Badge variant="outline" className="capitalize">
+                    {groupLabel}
+                  </Badge>
+                ) : null
+              }
+            />
             <div className="flex flex-wrap gap-2">
               <Badge variant="secondary" className="capitalize">
                 {trial.decision}
@@ -410,7 +417,7 @@ export default function TrialDetailRoute({
                       >
                         {isAssessing ? (
                           <Loader2Icon
-                            className="size-4 animate-spin"
+                            className="size-4 animate-spin motion-reduce:animate-none"
                             aria-hidden
                           />
                         ) : (

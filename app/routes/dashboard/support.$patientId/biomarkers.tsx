@@ -5,9 +5,8 @@ import {
   useForm,
 } from "@conform-to/react";
 import { getZodConstraint, parseWithZod } from "@conform-to/zod";
-import { formatDistanceToNowStrict, parseISO } from "date-fns";
 import { ActivityIcon, AlertTriangleIcon, PlusIcon } from "lucide-react";
-import { Suspense, useEffect, useMemo, useState } from "react";
+import { lazy, Suspense, useEffect, useMemo, useState } from "react";
 import type { ActionFunctionArgs, LoaderFunctionArgs } from "react-router";
 import {
   Await,
@@ -18,8 +17,9 @@ import {
 } from "react-router";
 import { toast } from "sonner";
 
-import { BiomarkerHistoryChart } from "~/components/charts/biomarker-history-chart";
+import { Sparkline } from "~/components/charts/sparkline";
 import { ErrorList, LoadingButton } from "~/components/forms";
+import { PageHeader } from "~/components/layout/page-header";
 import { Alert, AlertDescription, AlertTitle } from "~/components/ui/alert";
 import { Badge } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
@@ -54,6 +54,7 @@ import {
   TableHeader,
   TableRow,
 } from "~/components/ui/table";
+import { useRelativeTimeFormatter } from "~/hooks/use-relative-time";
 import {
   getBiomarkerDescription,
   isTrendableBiomarker,
@@ -74,6 +75,11 @@ import {
   withAuditLog,
 } from "~/lib/services/support-workspace-features.server";
 import { createBiomarkerEntrySchema } from "~/lib/validations/patient-insights";
+
+const BiomarkerHistoryChart = lazy(async () => {
+  const mod = await import("~/components/charts/biomarker-history-chart");
+  return { default: mod.BiomarkerHistoryChart };
+});
 
 type BiomarkerSubmissionResult = SubmissionResult<string[]>;
 
@@ -209,35 +215,38 @@ export default function SupportPatientBiomarkersRoute() {
 
   return (
     <PullToRefresh>
-      <Card>
-        <CardHeader>
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between sm:gap-6">
-            <div className="space-y-2">
-              <CardTitle className="flex items-center gap-2 text-xl">
-                <ActivityIcon className="size-5" /> {t.cardTitle}
-              </CardTitle>
-              <CardDescription>{t.cardDescription}</CardDescription>
-            </div>
-            {canManage && <BiomarkerEntryDialog />}
-          </div>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          {!canManage && (
-            <Alert>
-              <AlertTitle>{t.viewOnlyTitle}</AlertTitle>
-              <AlertDescription>{t.viewOnlyDescription}</AlertDescription>
-            </Alert>
-          )}
-          <Suspense fallback={<BiomarkerSkeleton />}>
-            <Await resolve={biomarkersPromise}>
-              {(readings: PatientBiomarkerReading[]) => (
-                <BiomarkersView readings={readings} />
-              )}
-            </Await>
-          </Suspense>
-        </CardContent>
-      </Card>
-      <ScrollToTop />
+      <div className="space-y-6">
+        <PageHeader
+          as="h2"
+          size="md"
+          title={
+            <span className="inline-flex items-center gap-2">
+              <ActivityIcon className="size-5" aria-hidden />
+              {t.cardTitle}
+            </span>
+          }
+          description={t.cardDescription}
+          actions={canManage ? <BiomarkerEntryDialog /> : null}
+        />
+        <Card>
+          <CardContent className="space-y-4">
+            {!canManage && (
+              <Alert>
+                <AlertTitle>{t.viewOnlyTitle}</AlertTitle>
+                <AlertDescription>{t.viewOnlyDescription}</AlertDescription>
+              </Alert>
+            )}
+            <Suspense fallback={<BiomarkerSkeleton />}>
+              <Await resolve={biomarkersPromise}>
+                {(readings: PatientBiomarkerReading[]) => (
+                  <BiomarkersView readings={readings} />
+                )}
+              </Await>
+            </Suspense>
+          </CardContent>
+        </Card>
+        <ScrollToTop />
+      </div>
     </PullToRefresh>
   );
 }
@@ -313,6 +322,7 @@ function BiomarkerReadingsTable({
 }) {
   const { supportWorkspace } = useTranslations();
   const t = supportWorkspace.biomarkers.table;
+  const formatRelativeTime = useRelativeTimeFormatter({ numeric: "always" });
   if (readings.length === 0) {
     return <div className="text-muted-foreground">{t.empty}</div>;
   }
@@ -356,9 +366,7 @@ function BiomarkerReadingsTable({
                     : t.referenceRangeNa}
                 </TableCell>
                 <TableCell className="text-muted-foreground text-sm">
-                  {formatDistanceToNowStrict(parseISO(reading.observedAt), {
-                    addSuffix: true,
-                  })}
+                  {formatRelativeTime(reading.observedAt)}
                 </TableCell>
                 <TableCell>
                   {isFlagged ? (
@@ -384,8 +392,14 @@ function BiomarkerTrendsGrid({
 }: {
   readings: PatientBiomarkerReading[];
 }) {
-  const { supportWorkspace } = useTranslations();
-  const trendsCopy = supportWorkspace.biomarkers.trendsPanel;
+  const dictionary = useTranslations();
+  const trendsCopy = dictionary.supportWorkspace.biomarkers.trendsPanel;
+  const historyCopy = dictionary.dashboard.biomarkers.historyDialog;
+  const viewLabel = dictionary.common.actions.view;
+  const [selectedTrend, setSelectedTrend] = useState<{
+    biomarker: string;
+    readings: PatientBiomarkerReading[];
+  } | null>(null);
 
   // Group readings by biomarker
   const grouped = useMemo(() => {
@@ -409,11 +423,13 @@ function BiomarkerTrendsGrid({
       if (isTrendableBiomarker(biomarker) && biomarkerReadings.length > 1) {
         result.push({
           biomarker,
-          readings: biomarkerReadings.sort(
-            (a, b) =>
-              new Date(a.observedAt).getTime() -
-              new Date(b.observedAt).getTime(),
-          ),
+          readings: biomarkerReadings
+            .slice()
+            .sort(
+              (a, b) =>
+                new Date(a.observedAt).getTime() -
+                new Date(b.observedAt).getTime(),
+            ),
         });
       }
     }
@@ -425,22 +441,130 @@ function BiomarkerTrendsGrid({
   }
 
   return (
-    <div className="grid gap-4 md:grid-cols-2">
-      {trendable.map(({ biomarker, readings: biomarkerReadings }) => (
-        <Card key={biomarker}>
-          <CardHeader className="pb-3">
-            <CardTitle className="text-base">{biomarker}</CardTitle>
-            <CardDescription className="text-xs">
-              {getBiomarkerDescription(biomarker) ||
-                trendsCopy.descriptionFallback}
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <BiomarkerHistoryChart data={biomarkerReadings} />
-          </CardContent>
-        </Card>
-      ))}
-    </div>
+    <>
+      <div className="grid gap-4 md:grid-cols-2">
+        {trendable.map(({ biomarker, readings: biomarkerReadings }) => {
+          const numericValues = biomarkerReadings
+            .map((reading) => reading.value)
+            .filter(
+              (value): value is number =>
+                typeof value === "number" && Number.isFinite(value),
+            );
+          const trendAriaLabel =
+            dictionary.dashboard.biomarkers.card.trendAria.replace(
+              "{biomarker}",
+              biomarker,
+            );
+          const historyAriaLabel = historyCopy.titleTemplate.replace(
+            "{biomarker}",
+            biomarker,
+          );
+
+          return (
+            <Card key={biomarker}>
+              <CardHeader className="pb-3">
+                <CardTitle className="text-base">{biomarker}</CardTitle>
+                <CardDescription className="text-xs">
+                  {getBiomarkerDescription(biomarker) ||
+                    trendsCopy.descriptionFallback}
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-3">
+                <div className="h-12">
+                  {numericValues.length > 1 ? (
+                    <button
+                      type="button"
+                      className="h-full w-full cursor-pointer transition-opacity hover:opacity-80"
+                      onClick={() =>
+                        setSelectedTrend({
+                          biomarker,
+                          readings: biomarkerReadings,
+                        })
+                      }
+                      aria-label={historyAriaLabel}
+                    >
+                      <Sparkline
+                        values={numericValues}
+                        ariaLabel={trendAriaLabel}
+                      />
+                    </button>
+                  ) : (
+                    <div className="flex h-full items-center justify-center rounded-md bg-muted/20 text-muted-foreground text-xs">
+                      {historyCopy.empty}
+                    </div>
+                  )}
+                </div>
+
+                <div className="flex justify-end">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={() =>
+                      setSelectedTrend({
+                        biomarker,
+                        readings: biomarkerReadings,
+                      })
+                    }
+                    aria-label={historyAriaLabel}
+                  >
+                    {viewLabel}
+                  </Button>
+                </div>
+              </CardContent>
+            </Card>
+          );
+        })}
+      </div>
+
+      <ResponsiveDialog
+        open={Boolean(selectedTrend)}
+        onOpenChange={(open) => {
+          if (!open) {
+            setSelectedTrend(null);
+          }
+        }}
+      >
+        <ResponsiveDialogContent className="sm:max-w-3xl">
+          <ResponsiveDialogHeader>
+            <ResponsiveDialogTitle>
+              {selectedTrend
+                ? historyCopy.titleTemplate.replace(
+                    "{biomarker}",
+                    selectedTrend.biomarker,
+                  )
+                : null}
+            </ResponsiveDialogTitle>
+            <ResponsiveDialogDescription>
+              {selectedTrend
+                ? historyCopy.descriptionTemplate.replace(
+                    "{count}",
+                    String(selectedTrend.readings.length),
+                  )
+                : null}
+            </ResponsiveDialogDescription>
+          </ResponsiveDialogHeader>
+          <div className="py-6">
+            {selectedTrend ? (
+              <Suspense fallback={<Skeleton className="h-[300px] w-full" />}>
+                <BiomarkerHistoryChart data={selectedTrend.readings} />
+              </Suspense>
+            ) : (
+              <div className="flex h-[300px] items-center justify-center text-muted-foreground text-sm">
+                {historyCopy.empty}
+              </div>
+            )}
+          </div>
+          <ResponsiveDialogFooter>
+            <ResponsiveDialogClose asChild>
+              <Button type="button" variant="outline">
+                {historyCopy.close}
+              </Button>
+            </ResponsiveDialogClose>
+          </ResponsiveDialogFooter>
+        </ResponsiveDialogContent>
+      </ResponsiveDialog>
+    </>
   );
 }
 

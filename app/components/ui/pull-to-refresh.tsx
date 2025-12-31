@@ -31,7 +31,7 @@ export function PullToRefresh({
       {/* Pull-to-refresh indicator */}
       <div
         className={cn(
-          "pointer-events-none fixed inset-x-0 top-0 z-50 flex items-center justify-center transition-opacity md:hidden",
+          "pointer-events-none fixed inset-x-0 top-[env(safe-area-inset-top)] z-app-overlay flex items-center justify-center transition-opacity md:hidden",
           showIndicator ? "opacity-100" : "opacity-0",
         )}
         style={{
@@ -42,7 +42,7 @@ export function PullToRefresh({
         <div
           className={cn(
             "flex size-10 items-center justify-center rounded-full bg-primary/90 text-primary-foreground shadow-lg transition-transform",
-            isRefreshing && "animate-spin",
+            isRefreshing && "animate-spin motion-reduce:animate-none",
           )}
           style={{
             transform: isRefreshing

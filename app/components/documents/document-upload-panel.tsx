@@ -201,7 +201,6 @@ export function DocumentUploadPanel({
         if (response?.traceId) {
           console.error("[documents.upload]", {
             traceId: response.traceId,
-            fileName: file.name,
             status: xhr.status,
           });
         }
@@ -370,8 +369,12 @@ export function DocumentUploadPanel({
 function UploadRow({ entry }: { entry: UploadEntry }) {
   const t = useTranslations().dashboard.documents.upload.messages.duplicate;
   const statusIcon = {
-    uploading: <Loader2 className="size-4 animate-spin text-primary" />,
-    pending: <Loader2 className="size-4 animate-spin text-primary" />,
+    uploading: (
+      <Loader2 className="size-4 animate-spin text-primary motion-reduce:animate-none" />
+    ),
+    pending: (
+      <Loader2 className="size-4 animate-spin text-primary motion-reduce:animate-none" />
+    ),
     success: <CheckCircle className="size-4 text-emerald-500" />,
     error: <XCircle className="size-4 text-destructive" />,
     duplicate: <AlertTriangle className="size-4 text-amber-500" />,

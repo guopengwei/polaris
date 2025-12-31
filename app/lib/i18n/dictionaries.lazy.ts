@@ -1,0 +1,1 @@
+export { getMergedDictionary } from "./dictionaries";

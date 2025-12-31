@@ -13,3 +13,13 @@ Polaris uses Cloudflare Analytics Engine and Logs for observability.
 Alerts are configured to trigger on:
 *   Queue processing failures > 10%
 *   Worker exceptions (captured via `reportError`)
+
+## Error reporting
+
+Application code reports critical exceptions with `reportError(message, error, context?)`.
+
+- Source: `app/lib/utils/error-reporting.server.ts`
+- Context is scrubbed via `redactForLogging` before it is logged (avoid adding PHI).
+- Operational hint: when debugging best-effort flows (email sends, i18n dictionary loads),
+  search logs for `operation` values like `sendVerificationEmail`,
+  `sendPasswordResetEmail`, or `loadI18nDictionary`.

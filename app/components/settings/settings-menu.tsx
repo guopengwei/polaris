@@ -81,27 +81,29 @@ function useMenuItems(): MenuItem[] {
 export function Menu() {
   const menuItems = useMenuItems();
   return (
-    <div className="pb-12">
-      <div className="relative flex gap-6 overflow-x-auto sm:gap-8">
-        {menuItems.map((item) => (
-          <NavLink
-            key={item.title}
-            to={item.url}
-            className={({ isActive }) =>
-              cn(
-                "relative flex items-center justify-start gap-1.5 py-4 text-muted-foreground",
-                {
-                  "font-medium text-foreground after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 after:bg-foreground after:content-['']":
-                    isActive,
-                },
-              )
-            }
-          >
-            <item.icon className="size-4" />
-            <span>{item.title}</span>
-          </NavLink>
-        ))}
-        <div className="-z-10 absolute inset-x-0 bottom-0 h-0.5 bg-muted" />
+    <div className="-mx-4 sm:-mx-6 lg:-mx-8 sticky top-[var(--app-header-height)] z-app-header mb-8 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/75">
+      <div className="px-4 sm:px-6 lg:px-8">
+        <div className="relative flex gap-6 overflow-x-auto sm:gap-8">
+          {menuItems.map((item) => (
+            <NavLink
+              key={item.title}
+              to={item.url}
+              className={({ isActive }) =>
+                cn(
+                  "relative flex items-center justify-start gap-1.5 py-4 text-muted-foreground",
+                  {
+                    "font-medium text-foreground after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 after:bg-foreground after:content-['']":
+                      isActive,
+                  },
+                )
+              }
+            >
+              <item.icon className="size-4" />
+              <span>{item.title}</span>
+            </NavLink>
+          ))}
+          <div className="-z-10 absolute inset-x-0 bottom-0 h-0.5 bg-muted" />
+        </div>
       </div>
     </div>
   );

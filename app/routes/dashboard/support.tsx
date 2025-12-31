@@ -10,6 +10,7 @@ import {
   useNavigate,
   useRevalidator,
 } from "react-router";
+import { PageHeader } from "~/components/layout/page-header";
 import { WorkspaceActionCard } from "~/components/patient/workspace/workspace-action-card";
 import { PatientQueueCard } from "~/components/support/patient-queue-card";
 import { Button } from "~/components/ui/button";
@@ -283,14 +284,13 @@ export default function SupportQueueRoute() {
     <div className="flex flex-col gap-6">
       <Card className="border-primary/40 bg-primary/5">
         <CardHeader className="space-y-4">
-          <div className="space-y-2">
-            <CardTitle className="text-xl">
-              {formatTranslation(t.welcomeTemplate, {
-                name: caregiver.name ?? t.welcomeFallbackName,
-              })}
-            </CardTitle>
-            <p className="text-muted-foreground text-sm">{subtitle}</p>
-          </div>
+          <PageHeader
+            size="lg"
+            title={formatTranslation(t.welcomeTemplate, {
+              name: caregiver.name ?? t.welcomeFallbackName,
+            })}
+            description={subtitle}
+          />
           <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
             <QueueStat
               label={t.stats.patientsInView.label}

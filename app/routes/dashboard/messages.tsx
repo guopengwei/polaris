@@ -1,4 +1,3 @@
-import { formatDistanceToNowStrict, parseISO } from "date-fns";
 import { MessageSquareIcon, SendIcon, UserIcon, UsersIcon } from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
 import type {
@@ -13,19 +12,8 @@ import {
   useSearchParams,
 } from "react-router";
 import { toast } from "sonner";
-import { useTranslations } from "~/lib/i18n/context";
-import { getMergedDictionary } from "~/lib/i18n/dictionaries";
-import { getMetaDictionary } from "~/lib/i18n/meta";
-import { resolveRequestLanguage } from "~/lib/i18n/server";
 
-function useMessagesTranslations() {
-  const translations = useTranslations().dashboard.messages;
-  if (!translations) {
-    throw new Error("Missing dashboard.messages translations");
-  }
-  return translations;
-}
-
+import { PageHeader } from "~/components/layout/page-header";
 import { WorkspaceActionCard } from "~/components/patient/workspace/workspace-action-card";
 import { MessageStatus } from "~/components/shared/message-status";
 import { TypingIndicator } from "~/components/shared/typing-indicator";
@@ -35,7 +23,13 @@ import { Card, CardContent, CardHeader, CardTitle } from "~/components/ui/card";
 import { RouteErrorBoundary } from "~/components/ui/error-boundary";
 import { Separator } from "~/components/ui/separator";
 import { Textarea } from "~/components/ui/textarea";
+import { useReducedMotion } from "~/hooks/use-reduced-motion";
+import { useRelativeTimeFormatter } from "~/hooks/use-relative-time";
 import { toCareRole } from "~/lib/constants/roles";
+import { useTranslations } from "~/lib/i18n/context";
+import { getMergedDictionary } from "~/lib/i18n/dictionaries";
+import { getMetaDictionary } from "~/lib/i18n/meta";
+import { resolveRequestLanguage } from "~/lib/i18n/server";
 import type {
   Message,
   MessageThreadWithParticipants,
@@ -49,6 +43,14 @@ import {
 } from "~/lib/services/messaging.server";
 import { requireUser } from "~/middlewares/auth-guard";
 
+function useMessagesTranslations() {
+  const translations = useTranslations().dashboard.messages;
+  if (!translations) {
+    throw new Error("Missing dashboard.messages translations");
+  }
+  return translations;
+}
+
 type LoaderData = {
   threads: MessageThreadWithParticipants[];
   currentThread?: MessageThreadWithParticipants;
@@ -58,6 +60,10 @@ type LoaderData = {
 };
 
 const MESSAGES_ROUTE = "/dashboard/messages" as const;
+
+function toIsoString(value: Date | string) {
+  return value instanceof Date ? value.toISOString() : value;
+}
 
 export const meta: MetaFunction = ({ matches }) => [
   { title: getMetaDictionary(matches).dashboard.messages.breadcrumb },
@@ -208,6 +214,7 @@ export default function MessagesRoute({
     error?: string;
   }>();
   const revalidator = useRevalidator();
+  const prefersReducedMotion = useReducedMotion();
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const [liveMessage, setLiveMessage] = useState<string | null>(null);
 
@@ -231,8 +238,10 @@ export default function MessagesRoute({
   ]);
 
   useEffect(() => {
-    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, []);
+    messagesEndRef.current?.scrollIntoView({
+      behavior: prefersReducedMotion ? "auto" : "smooth",
+    });
+  }, [prefersReducedMotion]);
 
   const handleThreadSelect = (threadId: string) => {
     setSearchParams({ threadId });
@@ -244,19 +253,20 @@ export default function MessagesRoute({
         {liveMessage}
       </div>
 
-      <Card className="border-primary/40 bg-primary/5">
-        <CardHeader className="space-y-2">
-          <CardTitle className="flex items-center gap-2 text-xl">
+      <PageHeader
+        size="lg"
+        title={
+          <span className="inline-flex items-center gap-2">
             <MessageSquareIcon className="size-5 text-primary" aria-hidden />
             {t.pageTitle}
-          </CardTitle>
-          <p className="text-muted-foreground text-sm leading-relaxed">
-            {userRole === "patient"
-              ? t.pageDescriptionPatient
-              : t.pageDescriptionCaregiver}
-          </p>
-        </CardHeader>
-      </Card>
+          </span>
+        }
+        description={
+          userRole === "patient"
+            ? t.pageDescriptionPatient
+            : t.pageDescriptionCaregiver
+        }
+      />
 
       {threads.length === 0 ? (
         <WorkspaceActionCard
@@ -269,13 +279,13 @@ export default function MessagesRoute({
           icon={<UsersIcon className="size-5" aria-hidden />}
         />
       ) : (
-        <div className="grid gap-6 lg:grid-cols-[320px,1fr]">
+        <div className="grid gap-6 lg:h-[70svh] lg:grid-cols-[320px,1fr]">
           {/* Thread List */}
-          <Card className="border-border/70 bg-background">
+          <Card className="flex min-h-0 flex-col border-border/70 bg-background">
             <CardHeader>
               <CardTitle className="text-base">{t.threadsTitle}</CardTitle>
             </CardHeader>
-            <CardContent className="space-y-2">
+            <CardContent className="min-h-0 flex-1 space-y-2 overflow-y-auto">
               {threads.map((thread) => (
                 <ThreadListItem
                   key={thread.id}
@@ -299,8 +309,8 @@ export default function MessagesRoute({
               messagesEndRef={messagesEndRef}
             />
           ) : (
-            <Card className="border-border/70 bg-background">
-              <CardContent className="flex min-h-[400px] items-center justify-center">
+            <Card className="flex min-h-0 flex-col border-border/70 bg-background">
+              <CardContent className="flex min-h-0 flex-1 items-center justify-center">
                 <WorkspaceActionCard
                   title={t.selectThread.title}
                   description={t.selectThread.description}
@@ -327,6 +337,7 @@ function ThreadListItem({
   onClick: () => void;
 }) {
   const t = useMessagesTranslations();
+  const formatRelativeTime = useRelativeTimeFormatter();
   const otherUser = userRole === "patient" ? thread.caregiver : thread.patient;
   const unreadCount =
     userRole === "patient"
@@ -364,9 +375,7 @@ function ThreadListItem({
       </div>
       {thread.lastMessageAt ? (
         <p className="mt-2 text-muted-foreground text-xs">
-          {formatDistanceToNowStrict(thread.lastMessageAt, {
-            addSuffix: true,
-          })}
+          {formatRelativeTime(toIsoString(thread.lastMessageAt))}
         </p>
       ) : null}
     </button>
@@ -393,6 +402,7 @@ function MessageThread({
   const messageInputId = useId();
   const [isTyping, setIsTyping] = useState(false);
   const t = useMessagesTranslations();
+  const prefersReducedMotion = useReducedMotion();
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -443,11 +453,18 @@ function MessageThread({
       return;
     }
 
-    node?.scrollIntoView({ behavior: "smooth" });
-  }, [messagesEndRef, messages.length, optimisticMessage]);
+    node?.scrollIntoView({
+      behavior: prefersReducedMotion ? "auto" : "smooth",
+    });
+  }, [
+    messagesEndRef,
+    messages.length,
+    optimisticMessage,
+    prefersReducedMotion,
+  ]);
 
   return (
-    <Card className="flex flex-col border-border/70 bg-background">
+    <Card className="flex min-h-0 flex-col border-border/70 bg-background">
       <CardHeader className="border-b">
         <div className="flex items-center gap-3">
           <div className="flex size-10 items-center justify-center rounded-full bg-primary/10">
@@ -460,7 +477,7 @@ function MessageThread({
         </div>
       </CardHeader>
 
-      <CardContent className="max-h-[600px] min-h-[400px] flex-1 space-y-4 overflow-y-auto p-4">
+      <CardContent className="min-h-0 flex-1 space-y-4 overflow-y-auto p-4">
         {messages.length === 0 && !optimisticMessage ? (
           <div className="flex h-full items-center justify-center">
             <WorkspaceActionCard
@@ -549,6 +566,8 @@ function MessageBubble({
   userRole: "patient" | "caregiver";
   isOptimistic?: boolean;
 }) {
+  const formatRelativeTime = useRelativeTimeFormatter();
+
   // Determine message status for own messages
   let messageStatus: "sending" | "sent" | "delivered" | "read" = "sent";
   if (isOptimistic) {
@@ -581,12 +600,7 @@ function MessageBubble({
           }`}
         >
           <time dateTime={message.createdAt.toISOString()}>
-            {formatDistanceToNowStrict(
-              parseISO(message.createdAt.toISOString()),
-              {
-                addSuffix: true,
-              },
-            )}
+            {formatRelativeTime(message.createdAt.toISOString())}
           </time>
           {isOwn && <MessageStatus status={messageStatus} />}
         </div>

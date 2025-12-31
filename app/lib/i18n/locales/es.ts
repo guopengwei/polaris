@@ -55,6 +55,7 @@ export const es: TranslationDictionaryOverride = {
       goHome: "Ir al inicio",
       reloadPage: "Recargar página",
       scrollToTop: "Ir arriba",
+      scrollToBottom: "Ir abajo",
     },
     a11y: {
       breadcrumb: "Ruta de navegación",

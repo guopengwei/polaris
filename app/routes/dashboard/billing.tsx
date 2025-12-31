@@ -1,4 +1,3 @@
-import { format } from "date-fns";
 import {
   ArrowDownIcon,
   ArrowUpIcon,
@@ -10,11 +9,13 @@ import {
   RefreshCwIcon,
   SparklesIcon,
 } from "lucide-react";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import type { LoaderFunctionArgs, MetaFunction } from "react-router";
 import { data, useLoaderData, useRouteLoaderData } from "react-router";
 
 import { CreditBalance, PurchaseCreditsDialog } from "~/components/billing";
+import { Container } from "~/components/layout/container";
+import { PageHeader } from "~/components/layout/page-header";
 import { Badge } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
 import {
@@ -33,7 +34,7 @@ import {
   TableRow,
 } from "~/components/ui/table";
 import { CREDITS_PER_ANALYSIS } from "~/lib/constants/credits";
-import { useTranslations } from "~/lib/i18n/context";
+import { useI18n, useTranslations } from "~/lib/i18n/context";
 import type { TranslationDictionary } from "~/lib/i18n/dictionaries";
 import { formatTranslation } from "~/lib/i18n/format";
 import { getMetaDictionary } from "~/lib/i18n/meta";
@@ -185,6 +186,7 @@ export default function BillingPage() {
   const { balance, transactions } = useLoaderData<LoaderData>();
   const rootData = useRouteLoaderData("root") as RootEnvData | undefined;
   const [purchaseDialogOpen, setPurchaseDialogOpen] = useState(false);
+  const { language } = useI18n();
   const basePriceCents = rootData?.ENV?.CREDIT_PRICE_CENTS ?? 100;
   const pricePerCreditDisplay = formatPrice(basePriceCents);
   const pricePerAnalysisDisplay = formatPrice(
@@ -195,12 +197,39 @@ export default function BillingPage() {
   const badgeLabels = t.transactions.badgeLabels;
   const serviceLabels = t.transactions.serviceLabels;
 
+  const dateFormatter = useMemo(() => {
+    try {
+      return new Intl.DateTimeFormat(language, {
+        year: "numeric",
+        month: "short",
+        day: "numeric",
+      });
+    } catch {
+      return new Intl.DateTimeFormat("en", {
+        year: "numeric",
+        month: "short",
+        day: "numeric",
+      });
+    }
+  }, [language]);
+
+  const formatTransactionDate = useMemo(() => {
+    return (value: unknown) => {
+      if (!value) return "—";
+      const date = value instanceof Date ? value : new Date(String(value));
+      return Number.isNaN(date.getTime())
+        ? String(value)
+        : dateFormatter.format(date);
+    };
+  }, [dateFormatter]);
+
   return (
-    <div className="container max-w-4xl space-y-6 py-6">
-      <div>
-        <h1 className="font-bold text-2xl tracking-tight">{t.pageTitle}</h1>
-        <p className="text-muted-foreground">{t.pageDescription}</p>
-      </div>
+    <Container maxWidth="7xl" padding="none" className="space-y-6">
+      <PageHeader
+        size="lg"
+        title={t.pageTitle}
+        description={t.pageDescription}
+      />
 
       <div className="grid gap-6 md:grid-cols-2">
         <CreditBalance
@@ -291,7 +320,7 @@ export default function BillingPage() {
                 {transactions.map((tx: TransactionHistoryEntry) => (
                   <TableRow key={tx.id}>
                     <TableCell className="text-muted-foreground">
-                      {format(new Date(tx.createdAt), "MMM d, yyyy")}
+                      {formatTransactionDate(tx.createdAt)}
                     </TableCell>
                     <TableCell>
                       <div className="flex items-center gap-2">
@@ -331,6 +360,6 @@ export default function BillingPage() {
         open={purchaseDialogOpen}
         onOpenChange={setPurchaseDialogOpen}
       />
-    </div>
+    </Container>
   );
 }

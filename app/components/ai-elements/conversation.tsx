@@ -82,6 +82,7 @@ export const ConversationScrollButton = ({
   className,
   ...props
 }: ConversationScrollButtonProps) => {
+  const { common } = useTranslations();
   const { isAtBottom, scrollToBottom } = useStickToBottomContext();
 
   const handleScrollToBottom = useCallback(() => {
@@ -96,12 +97,13 @@ export const ConversationScrollButton = ({
           className,
         )}
         onClick={handleScrollToBottom}
+        aria-label={common.actions.scrollToBottom}
         size="icon"
         type="button"
         variant="outline"
         {...props}
       >
-        <ArrowDownIcon className="size-4" />
+        <ArrowDownIcon className="size-4" aria-hidden="true" />
       </Button>
     )
   );

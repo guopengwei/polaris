@@ -1,8 +1,6 @@
-import { formatDistanceToNowStrict, parseISO } from "date-fns";
 import { ArrowUpRightIcon } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef } from "react";
 import { href, Link } from "react-router";
-import { Streamdown } from "streamdown";
 
 import { DocumentRowActions } from "~/components/documents/document-row-actions";
 import { DocumentUploadPanel } from "~/components/documents/document-upload-panel";
@@ -19,6 +17,7 @@ import {
   VirtualCardView,
   VirtualTable,
 } from "~/components/ui/virtual-table";
+import { useRelativeTimeFormatter } from "~/hooks/use-relative-time";
 import {
   useDocumentStatusSummary,
   useInfiniteDocuments,
@@ -180,7 +179,9 @@ function DocumentStatusFilters({
   const listStrings = useTranslations().dashboard.documents.list;
 
   if (!statusSummary)
-    return <div className="h-12 animate-pulse rounded bg-muted" />;
+    return (
+      <div className="h-12 animate-pulse rounded bg-muted motion-reduce:animate-none" />
+    );
 
   return (
     <div className="flex flex-wrap gap-2">
@@ -235,6 +236,7 @@ function DocumentsTable({
   isLoadingMore: boolean;
 }) {
   const listStrings = useTranslations().dashboard.documents.list;
+  const formatRelativeTime = useRelativeTimeFormatter();
 
   // Define columns for virtual table
   const columns = useMemo<Column<PatientDocumentSummary>[]>(
@@ -290,9 +292,7 @@ function DocumentsTable({
         width: "120px",
         render: (value) => (
           <span className="text-muted-foreground text-xs">
-            {formatDistanceToNowStrict(parseISO(value as string), {
-              addSuffix: true,
-            })}
+            {formatRelativeTime(value as string)}
           </span>
         ),
       },
@@ -318,14 +318,14 @@ function DocumentsTable({
                       className="w-full cursor-help text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
                       aria-label={ariaLabel}
                     >
-                      <Streamdown className="line-clamp-2 text-foreground text-xs [&>*:first-child]:mt-0 [&>*:last-child]:mb-0">
+                      <span className="line-clamp-2 whitespace-pre-line break-words text-foreground text-xs">
                         {doc.insight.summary}
-                      </Streamdown>
+                      </span>
                     </button>
                   </HoverCardTrigger>
                   <HoverCardContent className="w-80 sm:w-96">
-                    <div className="prose dark:prose-invert max-h-80 overflow-y-auto text-xs">
-                      <Streamdown>{doc.insight.summary}</Streamdown>
+                    <div className="max-h-80 overflow-y-auto whitespace-pre-wrap break-words text-xs">
+                      {doc.insight.summary}
                     </div>
                   </HoverCardContent>
                 </HoverCard>
@@ -352,7 +352,7 @@ function DocumentsTable({
         ),
       },
     ],
-    [listStrings, onDocumentDeleted],
+    [formatRelativeTime, listStrings, onDocumentDeleted],
   );
 
   const emptyState = (
@@ -393,9 +393,7 @@ function DocumentsTable({
         />
         <CardField
           label={listStrings.table.uploaded}
-          value={formatDistanceToNowStrict(parseISO(doc.uploadedAt), {
-            addSuffix: true,
-          })}
+          value={formatRelativeTime(doc.uploadedAt)}
         />
         {doc.latestJob && (
           <CardField
@@ -408,10 +406,7 @@ function DocumentsTable({
                     const notAvailable =
                       listStrings.table.queueStatusNotAvailable;
                     const queueText = doc.latestJob?.queuedAt
-                      ? formatDistanceToNowStrict(
-                          parseISO(doc.latestJob.queuedAt),
-                          { addSuffix: true },
-                        )
+                      ? formatRelativeTime(doc.latestJob.queuedAt)
                       : notAvailable;
                     return listStrings.table.queueStatusWaitingTemplate.replace(
                       "{time}",
@@ -428,9 +423,9 @@ function DocumentsTable({
             <p className="mb-1 text-muted-foreground text-xs">
               {listStrings.table.aiInsight}
             </p>
-            <Streamdown className="prose prose-sm line-clamp-3 max-w-none text-foreground text-sm [&>*:first-child]:mt-0 [&>*:last-child]:mb-0">
+            <p className="line-clamp-3 whitespace-pre-line break-words text-foreground text-sm">
               {doc.insight.summary}
-            </Streamdown>
+            </p>
           </div>
         )}
         <div className="mt-3 flex gap-2">
@@ -468,7 +463,7 @@ function DocumentsTable({
           data={documents}
           renderItem={renderMobileCard}
           itemHeight={200}
-          height="600px"
+          height="min(70svh, 38rem)"
           emptyState={emptyState}
           loading={isLoading}
         />
@@ -486,7 +481,7 @@ function DocumentsTable({
           data={documents}
           columns={columns}
           itemHeight={80}
-          height="600px"
+          height="min(70svh, 38rem)"
           emptyState={emptyState}
           loading={isLoading}
         />
@@ -538,12 +533,18 @@ function DocumentsSkeleton() {
     <div className="space-y-6">
       <div className="flex flex-wrap gap-2">
         {STATUS_SKELETON_KEYS.map((key) => (
-          <div key={key} className="h-8 w-20 animate-pulse rounded bg-muted" />
+          <div
+            key={key}
+            className="h-8 w-20 animate-pulse rounded bg-muted motion-reduce:animate-none"
+          />
         ))}
       </div>
       <div className="space-y-3">
         {DOCUMENT_SKELETON_KEYS.map((key) => (
-          <div key={key} className="h-32 animate-pulse rounded bg-muted" />
+          <div
+            key={key}
+            className="h-32 animate-pulse rounded bg-muted motion-reduce:animate-none"
+          />
         ))}
       </div>
     </div>

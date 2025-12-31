@@ -1,5 +1,6 @@
 import { type ReactNode, useEffect, useState } from "react";
 import { useLocation } from "react-router";
+import { useReducedMotion } from "~/hooks/use-reduced-motion";
 import { cn } from "~/lib/utils";
 
 interface PageTransitionProps {
@@ -15,12 +16,20 @@ export function PageTransition({
   duration = 300,
   type = "fade",
 }: PageTransitionProps) {
+  const prefersReducedMotion = useReducedMotion();
   const location = useLocation();
   const [isTransitioning, setIsTransitioning] = useState(false);
   const [displayChildren, setDisplayChildren] = useState(children);
   const [currentKey, setCurrentKey] = useState(location.key);
 
   useEffect(() => {
+    if (prefersReducedMotion) {
+      setDisplayChildren(children);
+      setCurrentKey(location.key);
+      setIsTransitioning(false);
+      return;
+    }
+
     if (location.key !== currentKey) {
       setIsTransitioning(true);
 
@@ -34,7 +43,11 @@ export function PageTransition({
     } else {
       setDisplayChildren(children);
     }
-  }, [children, location.key, currentKey, duration]);
+  }, [children, location.key, currentKey, duration, prefersReducedMotion]);
+
+  if (prefersReducedMotion) {
+    return <div className={className}>{children}</div>;
+  }
 
   const getTransitionClasses = () => {
     switch (type) {
@@ -94,12 +107,22 @@ export function StaggerTransition({
   initialDelay = 0,
   type = "fade",
 }: StaggerTransitionProps) {
+  const prefersReducedMotion = useReducedMotion();
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
+    if (prefersReducedMotion) {
+      setMounted(true);
+      return;
+    }
+
     const timer = setTimeout(() => setMounted(true), initialDelay);
     return () => clearTimeout(timer);
-  }, [initialDelay]);
+  }, [initialDelay, prefersReducedMotion]);
+
+  if (prefersReducedMotion) {
+    return <div className={className}>{children}</div>;
+  }
 
   const getItemClasses = (index: number) => {
     const delay = index * staggerDelay;
@@ -159,12 +182,22 @@ export function AnimatedContainer({
   delay = 0,
   type = "fade",
 }: AnimatedContainerProps) {
+  const prefersReducedMotion = useReducedMotion();
   const [visible, setVisible] = useState(false);
 
   useEffect(() => {
+    if (prefersReducedMotion) {
+      setVisible(true);
+      return;
+    }
+
     const timer = setTimeout(() => setVisible(true), delay);
     return () => clearTimeout(timer);
-  }, [delay]);
+  }, [delay, prefersReducedMotion]);
+
+  if (prefersReducedMotion) {
+    return <div className={className}>{children}</div>;
+  }
 
   const getAnimationClasses = () => {
     switch (type) {
@@ -218,6 +251,12 @@ export function LayoutTransition({ children, className }: LayoutTransitionProps)
       <style>{`
         .layout-transition {
           animation: layoutEnter 0.3s ease-out;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+          .layout-transition {
+            animation: none;
+          }
         }
 
         @keyframes layoutEnter {

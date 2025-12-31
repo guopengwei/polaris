@@ -1,9 +1,6 @@
-import { useChat } from "@ai-sdk/react";
-import { DefaultChatTransport } from "ai";
-import { formatDistanceToNowStrict, parseISO } from "date-fns";
 import { and, eq } from "drizzle-orm";
 import { MessageSquareIcon, PlusIcon, SparklesIcon } from "lucide-react";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type {
   ActionFunctionArgs,
   LoaderFunctionArgs,
@@ -26,6 +23,7 @@ import {
 import { Message, MessageContent } from "~/components/ai-elements/message";
 import { MessageResponse } from "~/components/ai-elements/response";
 import { Suggestion, Suggestions } from "~/components/ai-elements/suggestion";
+import { PageHeader } from "~/components/layout/page-header";
 import { Button } from "~/components/ui/button";
 import {
   Card,
@@ -34,11 +32,11 @@ import {
   CardHeader,
   CardTitle,
 } from "~/components/ui/card";
+import { useRelativeTimeFormatter } from "~/hooks/use-relative-time";
 import { isPatientRole } from "~/lib/constants/roles";
 import { db } from "~/lib/database/db.server";
 import { documents } from "~/lib/database/schema";
-import { useI18n, useTranslations } from "~/lib/i18n/context";
-import { getDateFnsLocale } from "~/lib/i18n/date-fns";
+import { useTranslations } from "~/lib/i18n/context";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries";
 import { resolveEffectiveAiLanguage } from "~/lib/i18n/effective-language.server";
 import { getMetaDictionary } from "~/lib/i18n/meta";
@@ -104,31 +102,6 @@ type LoaderData = {
 type SnapshotRecord = Awaited<ReturnType<typeof ensureLatestSnapshot>>;
 
 const ASSISTANT_ROUTE = "/dashboard/assistant" as const;
-
-function useRelativeTimeFormatter() {
-  const { language } = useI18n();
-
-  const locale = useMemo(() => {
-    return getDateFnsLocale(language);
-  }, [language]);
-
-  return useCallback(
-    (isoString: string) => {
-      if (!isoString) {
-        return "";
-      }
-      try {
-        return formatDistanceToNowStrict(parseISO(isoString), {
-          addSuffix: true,
-          locale,
-        });
-      } catch {
-        return isoString;
-      }
-    },
-    [locale],
-  );
-}
 
 function getAssistantSessionPath(sessionId?: string | null) {
   if (!sessionId) return ASSISTANT_ROUTE;
@@ -293,8 +266,16 @@ export default function AssistantWorkspaceRoute({
   const activeThread =
     threads.find((thread) => thread.id === activeSessionId) ?? null;
 
-  // Convert initial messages to AI SDK format (filter out system messages)
-  const convertedInitialMessages = useMemo(() => {
+  type ChatMessage = {
+    id: string;
+    role: "user" | "assistant";
+    parts: Array<{ type: "text"; text: string }>;
+  };
+
+  type ChatStatus = "idle" | "submitted" | "streaming";
+
+  // Convert initial messages (filter out system messages)
+  const convertedInitialMessages: ChatMessage[] = useMemo(() => {
     return initialMessages
       .filter((msg) => msg.role !== "system")
       .map((msg) => ({
@@ -307,24 +288,19 @@ export default function AssistantWorkspaceRoute({
   // Manage input state locally
   const [input, setInput] = useState("");
 
-  // Create transport with API configuration
-  const transport = useMemo(
-    () =>
-      new DefaultChatTransport({
-        api: "/api/chat",
-        body: {
-          sessionId: activeSessionId,
-        },
-      }),
-    [activeSessionId],
+  const [messages, setMessages] = useState<ChatMessage[]>(
+    convertedInitialMessages,
   );
+  const [status, setStatus] = useState<ChatStatus>("idle");
+  const abortControllerRef = useRef<AbortController | null>(null);
 
-  // Use AI SDK's useChat hook
-  const { messages, sendMessage, status, error } = useChat({
-    id: activeSessionId ?? "assistant",
-    messages: convertedInitialMessages,
-    transport,
-  });
+  useEffect(() => {
+    abortControllerRef.current?.abort();
+    abortControllerRef.current = null;
+    setStatus("idle");
+    setMessages(convertedInitialMessages);
+    setInput("");
+  }, [convertedInitialMessages]);
 
   // Ensure input has a default value to prevent undefined errors
   const safeInput = input ?? "";
@@ -340,14 +316,9 @@ export default function AssistantWorkspaceRoute({
     }
   }, [activeThread, navigate, threads]);
 
-  useEffect(() => {
-    if (error) {
-      toast.error(t.toasts.sendFailed);
-    }
-  }, [error, t.toasts.sendFailed]);
-
   const assistantStats = layoutData?.assistant ?? null;
   const isStreaming = status === "streaming";
+  const isBusy = status !== "idle";
   const streamingAssistantMessageId = useMemo(() => {
     if (!isStreaming) {
       return null;
@@ -363,8 +334,8 @@ export default function AssistantWorkspaceRoute({
     return null;
   }, [isStreaming, messages]);
 
-  const handleSuggestion = useCallback(
-    (prompt: string) => {
+  const sendPrompt = useCallback(
+    async (prompt: string) => {
       const trimmed = prompt.trim();
       if (!trimmed) {
         return;
@@ -375,46 +346,209 @@ export default function AssistantWorkspaceRoute({
         return;
       }
 
-      if (isStreaming) {
+      if (status !== "idle") {
         toast.info(t.toasts.waitStreaming);
         return;
       }
 
-      // Use AI SDK's sendMessage function
-      sendMessage({ text: trimmed });
+      const makeId = () => {
+        if (typeof crypto !== "undefined" && "randomUUID" in crypto) {
+          return crypto.randomUUID();
+        }
+        return `${Date.now()}-${Math.random().toString(16).slice(2)}`;
+      };
+
+      const userMessageId = makeId();
+      setMessages((previous) => [
+        ...previous,
+        {
+          id: userMessageId,
+          role: "user",
+          parts: [{ type: "text" as const, text: trimmed }],
+        },
+      ]);
+      setStatus("submitted");
+
+      const controller = new AbortController();
+      abortControllerRef.current = controller;
+
+      try {
+        const response = await fetch("/api/chat", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            sessionId: activeSessionId,
+            messages: [
+              {
+                id: userMessageId,
+                role: "user",
+                parts: [{ type: "text", text: trimmed }],
+              },
+            ],
+          }),
+          signal: controller.signal,
+        });
+
+        if (!response.ok) {
+          let errorMessage = t.toasts.sendFailed;
+          try {
+            const payload = (await response.json()) as {
+              error?: string;
+            } | null;
+            if (payload?.error) {
+              errorMessage = payload.error;
+            }
+          } catch {
+            // Fall back to the default error copy.
+          }
+          toast.error(errorMessage);
+          return;
+        }
+
+        if (!response.body) {
+          toast.error(t.toasts.sendFailed);
+          return;
+        }
+
+        const reader = response.body.getReader();
+        const decoder = new TextDecoder();
+        let assistantMessageId: string | null = null;
+        let assistantText = "";
+        let flushScheduled = false;
+
+        const flushAssistant = () => {
+          if (!assistantMessageId) {
+            return;
+          }
+
+          setMessages((previous) => {
+            const index = previous.findIndex(
+              (message) => message.id === assistantMessageId,
+            );
+            if (index === -1) {
+              return previous;
+            }
+
+            const next = [...previous];
+            const message = next[index];
+            if (!message) {
+              return previous;
+            }
+            next[index] = {
+              ...message,
+              parts: [{ type: "text" as const, text: assistantText }],
+            };
+            return next;
+          });
+        };
+
+        const scheduleFlush = () => {
+          if (flushScheduled) {
+            return;
+          }
+
+          flushScheduled = true;
+          requestAnimationFrame(() => {
+            flushScheduled = false;
+            flushAssistant();
+          });
+        };
+
+        while (true) {
+          const { value, done } = await reader.read();
+          if (done) {
+            break;
+          }
+
+          const chunk = decoder.decode(value, { stream: true });
+          if (!chunk) {
+            continue;
+          }
+
+          if (!assistantMessageId) {
+            const newAssistantId = makeId();
+            assistantMessageId = newAssistantId;
+            assistantText = chunk;
+            setMessages((previous) => [
+              ...previous,
+              {
+                id: newAssistantId,
+                role: "assistant",
+                parts: [{ type: "text" as const, text: assistantText }],
+              },
+            ]);
+            setStatus("streaming");
+            continue;
+          }
+
+          assistantText += chunk;
+          scheduleFlush();
+        }
+
+        const tail = decoder.decode();
+        if (tail) {
+          if (!assistantMessageId) {
+            const newAssistantId = makeId();
+            assistantMessageId = newAssistantId;
+            assistantText = tail;
+            setMessages((previous) => [
+              ...previous,
+              {
+                id: newAssistantId,
+                role: "assistant",
+                parts: [{ type: "text" as const, text: assistantText }],
+              },
+            ]);
+          } else {
+            assistantText += tail;
+          }
+        }
+
+        flushAssistant();
+      } catch (error) {
+        const errorName =
+          error && typeof error === "object" && "name" in error
+            ? String(error.name)
+            : "";
+        if (errorName === "AbortError") {
+          return;
+        }
+        toast.error(t.toasts.sendFailed);
+      } finally {
+        abortControllerRef.current = null;
+        setStatus("idle");
+      }
     },
     [
       activeSessionId,
-      isStreaming,
-      sendMessage,
+      status,
       t.toasts.selectConversation,
+      t.toasts.sendFailed,
       t.toasts.waitStreaming,
     ],
+  );
+
+  const handleSuggestion = useCallback(
+    (prompt: string) => {
+      void sendPrompt(prompt);
+    },
+    [sendPrompt],
   );
 
   const handleSubmit = useCallback(
     (e: React.FormEvent) => {
       e.preventDefault();
       const trimmed = safeInput.trim();
-      if (!trimmed || isStreaming) {
+      if (!trimmed || isBusy) {
         return;
       }
 
-      if (!activeSessionId) {
-        toast.error(t.toasts.selectConversation);
-        return;
-      }
-
-      sendMessage({ text: trimmed });
+      void sendPrompt(trimmed);
       setInput("");
     },
-    [
-      safeInput,
-      isStreaming,
-      activeSessionId,
-      sendMessage,
-      t.toasts.selectConversation,
-    ],
+    [isBusy, safeInput, sendPrompt],
   );
 
   const topSuggestions = useMemo(() => suggestions.slice(0, 8), [suggestions]);
@@ -425,27 +559,35 @@ export default function AssistantWorkspaceRoute({
       {/* Hero Header with Gradient */}
       <Card className="relative overflow-hidden border-sky-200/60 bg-gradient-to-br from-sky-50 via-white to-indigo-50 dark:border-sky-500/30 dark:from-sky-950/40 dark:via-slate-900 dark:to-indigo-950/40">
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(56,189,248,0.1),transparent_50%)]" />
-        <CardHeader className="relative flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-          <div className="space-y-2">
-            <CardTitle className="flex items-center gap-2 text-xl">
-              <div className="flex size-8 items-center justify-center rounded-lg bg-gradient-to-br from-sky-400 to-indigo-500 shadow-lg">
-                <SparklesIcon className="size-4 text-white" aria-hidden />
-              </div>
-              <span className="bg-gradient-to-r from-sky-600 to-indigo-600 bg-clip-text text-transparent dark:from-sky-400 dark:to-indigo-400">
-                {t.heroTitle}
-              </span>
-            </CardTitle>
-            <CardDescription className="text-slate-600 dark:text-slate-400">
-              {t.heroDescription}
-            </CardDescription>
-          </div>
-          <AssistantStats assistant={assistantStats} insights={insights} />
+        <CardHeader className="relative">
+          <PageHeader
+            size="md"
+            title={
+              <>
+                <span
+                  aria-hidden="true"
+                  className="flex size-8 items-center justify-center rounded-lg bg-gradient-to-br from-sky-400 to-indigo-500 shadow-lg"
+                >
+                  <SparklesIcon className="size-4 text-white" aria-hidden />
+                </span>
+                <span className="bg-gradient-to-r from-sky-600 to-indigo-600 bg-clip-text text-transparent dark:from-sky-400 dark:to-indigo-400">
+                  {t.heroTitle}
+                </span>
+              </>
+            }
+            description={t.heroDescription}
+            actions={
+              <AssistantStats assistant={assistantStats} insights={insights} />
+            }
+            titleClassName="flex items-center gap-2 text-xl"
+            descriptionClassName="text-slate-600 dark:text-slate-400"
+          />
         </CardHeader>
       </Card>
 
-      <div className="grid gap-6 lg:grid-cols-[minmax(16rem,22rem)_minmax(0,1fr)]">
+      <div className="grid gap-6 lg:h-[70svh] lg:grid-cols-[minmax(16rem,22rem)_minmax(0,1fr)]">
         {/* Sidebar - Conversations */}
-        <Card className="order-2 self-start border-slate-200 shadow-sm lg:sticky lg:top-24 lg:order-1 dark:border-slate-800">
+        <Card className="order-2 flex min-h-0 flex-col border-slate-200 shadow-sm lg:order-1 dark:border-slate-800">
           <CardHeader className="flex flex-row items-center justify-between gap-3 border-slate-100 border-b pb-4 dark:border-slate-800">
             <div>
               <CardTitle className="font-semibold text-base">
@@ -467,7 +609,7 @@ export default function AssistantWorkspaceRoute({
               </Button>
             </Form>
           </CardHeader>
-          <CardContent className="flex flex-col gap-2 p-3 lg:max-h-[calc(100vh-20rem)] lg:overflow-y-auto lg:pr-1">
+          <CardContent className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto p-3 pr-1">
             {threads.length === 0 ? (
               <div className="flex flex-col items-center justify-center gap-3 py-8 text-center">
                 <div className="flex size-12 items-center justify-center rounded-full bg-sky-100 dark:bg-sky-950/50">
@@ -492,7 +634,7 @@ export default function AssistantWorkspaceRoute({
         </Card>
 
         {/* Main Chat Area */}
-        <section className="order-1 flex min-h-[55vh] flex-col rounded-2xl border border-slate-200 bg-white shadow-lg lg:order-2 lg:h-[calc(100vh-12rem)] dark:border-slate-800 dark:bg-slate-900">
+        <section className="order-1 flex min-h-[55svh] flex-col rounded-2xl border border-slate-200 bg-white shadow-lg lg:order-2 lg:min-h-0 dark:border-slate-800 dark:bg-slate-900">
           {/* Chat Header */}
           <header className="flex flex-wrap items-center justify-between gap-4 border-slate-100 border-b bg-gradient-to-r from-slate-50 to-white px-6 py-4 dark:border-slate-800 dark:from-slate-900 dark:to-slate-900/50">
             <div className="flex items-center gap-3">
@@ -593,9 +735,9 @@ export default function AssistantWorkspaceRoute({
                         <MessageContent className="rounded-2xl bg-white px-5 py-3.5 shadow-sm ring-1 ring-slate-200 dark:bg-slate-800 dark:ring-slate-700">
                           <div className="flex items-center gap-2 text-slate-600 dark:text-slate-400">
                             <div className="flex gap-1">
-                              <span className="size-2 animate-bounce rounded-full bg-sky-500 [animation-delay:-0.3s]" />
-                              <span className="size-2 animate-bounce rounded-full bg-sky-500 [animation-delay:-0.15s]" />
-                              <span className="size-2 animate-bounce rounded-full bg-sky-500" />
+                              <span className="size-2 animate-bounce rounded-full bg-sky-500 [animation-delay:-0.3s] motion-reduce:animate-none" />
+                              <span className="size-2 animate-bounce rounded-full bg-sky-500 [animation-delay:-0.15s] motion-reduce:animate-none" />
+                              <span className="size-2 animate-bounce rounded-full bg-sky-500 motion-reduce:animate-none" />
                             </div>
                             <span className="font-medium text-sm">
                               {thinkingLabel}
@@ -622,7 +764,7 @@ export default function AssistantWorkspaceRoute({
                 {topSuggestions.map((suggestion) => (
                   <Suggestion
                     className="min-w-[11rem] max-w-[16rem] truncate rounded-xl border-slate-200 bg-white px-4 py-2.5 text-left text-slate-700 shadow-sm transition-all hover:scale-105 hover:border-sky-300 hover:bg-gradient-to-r hover:from-sky-50 hover:to-indigo-50 hover:shadow-md dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:border-sky-600"
-                    disabled={isStreaming}
+                    disabled={isBusy}
                     key={suggestion.id}
                     onClick={() => handleSuggestion(suggestion.prompt)}
                     suggestion={suggestion.prompt}
@@ -648,12 +790,12 @@ export default function AssistantWorkspaceRoute({
                 value={safeInput}
                 onChange={(e) => setInput(e.target.value)}
                 placeholder={t.input.placeholder}
-                disabled={isStreaming}
+                disabled={isBusy}
                 className="max-h-40 min-h-[3.25rem] w-full min-w-0 flex-1 resize-none border-0 bg-transparent px-0 py-0 text-base text-slate-900 leading-relaxed placeholder:text-slate-500 focus-visible:outline-none focus-visible:ring-0 sm:pr-4 dark:text-white dark:placeholder:text-slate-400"
                 onKeyDown={(e) => {
                   if (e.key === "Enter" && !e.shiftKey) {
                     e.preventDefault();
-                    if (safeInput.trim() && !isStreaming) {
+                    if (safeInput.trim() && !isBusy) {
                       e.currentTarget.form?.requestSubmit();
                     }
                   }
@@ -661,7 +803,7 @@ export default function AssistantWorkspaceRoute({
               />
               <button
                 type="submit"
-                disabled={!safeInput.trim() || isStreaming}
+                disabled={!safeInput.trim() || isBusy}
                 className="h-14 w-14 shrink-0 rounded-2xl bg-gradient-to-br from-sky-500 to-indigo-600 text-white shadow-md transition-all hover:scale-105 hover:shadow-lg disabled:opacity-50 disabled:hover:scale-100"
               >
                 <span className="sr-only">{sendLabel}</span>
@@ -731,7 +873,9 @@ function AssistantStats({
         <div
           className={cn(
             "size-2 rounded-full shadow-sm",
-            isActive ? "animate-pulse bg-green-500" : "bg-slate-400",
+            isActive
+              ? "animate-pulse bg-green-500 motion-reduce:animate-none"
+              : "bg-slate-400",
           )}
         />
         <span className="font-semibold text-slate-700 text-xs uppercase tracking-wide dark:text-slate-300">
@@ -979,10 +1123,10 @@ function EmptyState() {
     <div className="flex flex-1 flex-col items-center justify-center gap-6 px-6 py-12 text-center">
       {/* Animated Icon */}
       <div className="relative">
-        <div className="absolute inset-0 animate-ping rounded-full bg-sky-400 opacity-20" />
+        <div className="absolute inset-0 animate-ping rounded-full bg-sky-400 opacity-20 motion-reduce:hidden" />
         <div className="relative flex size-20 items-center justify-center rounded-2xl bg-gradient-to-br from-sky-400 via-indigo-500 to-purple-600 shadow-2xl">
           <SparklesIcon
-            className="size-10 animate-pulse text-white"
+            className="size-10 animate-pulse text-white motion-reduce:animate-none"
             aria-hidden
           />
         </div>

@@ -1,4 +1,3 @@
-import { formatDistanceToNowStrict, parseISO } from "date-fns";
 import {
   CheckCircle2Icon,
   FolderOpenIcon,
@@ -10,6 +9,7 @@ import { useEffect } from "react";
 import type { LoaderFunctionArgs, MetaFunction } from "react-router";
 import { data, Link, useFetcher, useRevalidator } from "react-router";
 import { toast } from "sonner";
+import { useRelativeTimeFormatter } from "~/hooks/use-relative-time";
 import { useTranslations } from "~/lib/i18n/context";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries";
 import { getMetaDictionary } from "~/lib/i18n/meta";
@@ -23,6 +23,7 @@ function usePatientTranslations() {
   return translations;
 }
 
+import { PageHeader } from "~/components/layout/page-header";
 import { WorkspaceActionCard } from "~/components/patient/workspace/workspace-action-card";
 import { Badge } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
@@ -89,20 +90,19 @@ export default function PatientsRoute({
 
   return (
     <div className="flex flex-col gap-6">
-      <Card className="border-primary/40 bg-primary/5">
-        <CardHeader className="space-y-2">
-          <CardTitle className="flex items-center gap-2 text-xl">
+      <PageHeader
+        size="lg"
+        title={
+          <span className="inline-flex items-center gap-2">
             <HeartHandshakeIcon className="size-5 text-primary" aria-hidden />
             {t.pageTitle}
-          </CardTitle>
-          <p className="text-muted-foreground text-sm leading-relaxed">
-            {t.pageDescriptionTemplate.replace(
-              "{name}",
-              supportTeam.name ?? "",
-            )}
-          </p>
-        </CardHeader>
-      </Card>
+          </span>
+        }
+        description={t.pageDescriptionTemplate.replace(
+          "{name}",
+          supportTeam.name ?? "",
+        )}
+      />
 
       {acceptedPatients.length === 0 && pendingInvites.length === 0 ? (
         <WorkspaceActionCard
@@ -166,6 +166,7 @@ function PatientCard({
   relationship: CaregiverRelationshipWithUsers;
 }) {
   const t = usePatientTranslations();
+  const formatRelativeTime = useRelativeTimeFormatter({ numeric: "always" });
   const fetcher = useFetcher<{ success?: boolean; error?: string }>();
   const revalidator = useRevalidator();
   const statusVariant = {
@@ -219,20 +220,14 @@ function PatientCard({
         <span>
           {t.card.meta.invited.replace(
             "{time}",
-            formatRelative(
-              relationship.invitedAt.toISOString(),
-              t.card.pending,
-            ),
+            formatRelativeTime(relationship.invitedAt.toISOString()),
           )}
         </span>
         {relationship.acceptedAt ? (
           <span>
             {t.card.meta.accepted.replace(
               "{time}",
-              formatRelative(
-                relationship.acceptedAt.toISOString(),
-                t.card.pending,
-              ),
+              formatRelativeTime(relationship.acceptedAt.toISOString()),
             )}
           </span>
         ) : null}
@@ -281,15 +276,6 @@ function PatientCard({
       ) : null}
     </div>
   );
-}
-
-function formatRelative(date: string | null, fallback: string) {
-  if (!date) return fallback;
-  try {
-    return formatDistanceToNowStrict(parseISO(date), { addSuffix: true });
-  } catch {
-    return fallback;
-  }
 }
 
 export { RouteErrorBoundary as ErrorBoundary } from "~/components/ui/error-boundary";

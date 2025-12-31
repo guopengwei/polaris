@@ -20,7 +20,7 @@ cp .dev.vars.example .dev.vars
 Apply migrations to the local D1 instance:
 
 ```bash
-pnpm db:push
+pnpm db:apply
 ```
 
 ## 4. Start Server

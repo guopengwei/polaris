@@ -11,16 +11,11 @@ import { ExecutiveSummaryTab } from "~/components/guideline/ExecutiveSummaryTab"
 import { HolisticCareTab } from "~/components/guideline/HolisticCareTab";
 import { ToxicityTab } from "~/components/guideline/ToxicityTab";
 import { TreatmentStrategyTab } from "~/components/guideline/TreatmentStrategyTab";
+import { PageHeader } from "~/components/layout/page-header";
 import { GuidelineAnalysisProgressCard } from "~/components/patient/guideline/GuidelineAnalysisProgressCard";
 import { Alert, AlertDescription, AlertTitle } from "~/components/ui/alert";
 import { Button } from "~/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "~/components/ui/card";
+import { Card, CardContent } from "~/components/ui/card";
 import {
   ResponsiveDialog,
   ResponsiveDialogContent,
@@ -51,7 +46,6 @@ import {
   ensureFeatureAccess,
   withAuditLog,
 } from "~/lib/services/support-workspace-features.server";
-import nccnGuidelines from "../../../../config/nccn.json";
 
 type LoaderData = {
   patientId: string;
@@ -60,6 +54,7 @@ type LoaderData = {
   allAnalyses: GuidelineAnalysisView[];
   jobs: GuidelineJobView[];
   canManage: boolean;
+  guidelineIds: string[];
 };
 
 type ActionData =
@@ -138,6 +133,9 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
     ? (allAnalyses.find((a) => a.guidelineId === selectedGuidelineId) ?? null)
     : null;
 
+  const { getNccnGuidelineIds } = await import("~/lib/guidelines/nccn.server");
+  const guidelineIds = getNccnGuidelineIds();
+
   return data<LoaderData>({
     patientId,
     selectedGuidelineId,
@@ -145,6 +143,7 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
     allAnalyses,
     jobs,
     canManage: context.canManage,
+    guidelineIds,
   });
 }
 
@@ -384,8 +383,13 @@ export async function action({ request, params }: ActionFunctionArgs) {
 }
 
 export default function SupportPatientGuidelinesRoute() {
-  const { selectedGuidelineId, currentAnalysis, jobs, canManage } =
-    useLoaderData<typeof loader>();
+  const {
+    selectedGuidelineId,
+    currentAnalysis,
+    jobs,
+    canManage,
+    guidelineIds,
+  } = useLoaderData<typeof loader>();
   const { supportWorkspace } = useTranslations();
   const t = supportWorkspace.guidelines;
 
@@ -398,20 +402,26 @@ export default function SupportPatientGuidelinesRoute() {
         </Alert>
       )}
 
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <BookOpenCheckIcon className="size-5" />
+      <PageHeader
+        as="h2"
+        size="md"
+        title={
+          <span className="inline-flex items-center gap-2">
+            <BookOpenCheckIcon className="size-5" aria-hidden />
             {t.cardTitle}
-          </CardTitle>
-          <CardDescription>{t.cardDescription}</CardDescription>
-        </CardHeader>
+          </span>
+        }
+        description={t.cardDescription}
+      />
+
+      <Card>
         <CardContent>
           <GuidelinesContent
             selectedGuidelineId={selectedGuidelineId}
             currentAnalysis={currentAnalysis}
             jobs={jobs}
             canManage={canManage}
+            guidelineIds={guidelineIds}
           />
         </CardContent>
       </Card>
@@ -424,11 +434,13 @@ function GuidelinesContent({
   currentAnalysis,
   jobs,
   canManage,
+  guidelineIds,
 }: {
   selectedGuidelineId: string | null;
   currentAnalysis: GuidelineAnalysisView | null;
   jobs: GuidelineJobView[];
   canManage: boolean;
+  guidelineIds: string[];
 }) {
   const [showGuidelineSelector, setShowGuidelineSelector] = useState(false);
   const fetcher = useFetcher<ActionData>();
@@ -483,6 +495,7 @@ function GuidelinesContent({
           open={showGuidelineSelector}
           onOpenChange={setShowGuidelineSelector}
           canManage={canManage}
+          guidelineIds={guidelineIds}
         />
       </div>
     );
@@ -580,10 +593,12 @@ function GuidelineSelectorDialog({
   open,
   onOpenChange,
   canManage,
+  guidelineIds,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   canManage: boolean;
+  guidelineIds: string[];
 }) {
   const fetcher = useFetcher<ActionData>();
   const t = useTranslations().supportWorkspace.guidelines;
@@ -608,19 +623,17 @@ function GuidelineSelectorDialog({
           </ResponsiveDialogDescription>
         </ResponsiveDialogHeader>
         <div className="max-h-96 space-y-2 overflow-y-auto">
-          {Object.keys(nccnGuidelines)
-            .sort()
-            .map((guidelineId) => (
-              <Button
-                key={guidelineId}
-                variant="outline"
-                className="w-full justify-start text-left"
-                onClick={() => handleSelect(guidelineId)}
-                disabled={!canManage || fetcher.state !== "idle"}
-              >
-                {guidelineId}
-              </Button>
-            ))}
+          {guidelineIds.map((guidelineId) => (
+            <Button
+              key={guidelineId}
+              variant="outline"
+              className="w-full justify-start text-left"
+              onClick={() => handleSelect(guidelineId)}
+              disabled={!canManage || fetcher.state !== "idle"}
+            >
+              {guidelineId}
+            </Button>
+          ))}
         </div>
       </ResponsiveDialogContent>
     </ResponsiveDialog>

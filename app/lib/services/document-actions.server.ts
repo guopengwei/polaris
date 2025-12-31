@@ -146,11 +146,7 @@ export async function enqueueDocumentRetry({
   const uiCopy = getMergedDictionary(uiLanguage ?? DEFAULT_LANGUAGE);
   const messages = uiCopy.dashboard.documents.detail.actionMessages;
   const traceId = crypto.randomUUID();
-  const log = createDocumentRetryLogger(traceId, {
-    patientId,
-    documentId,
-    actorId,
-  });
+  const log = createDocumentRetryLogger(traceId);
   const queue = env.DOCUMENT_QUEUE;
   if (!queue) {
     log.error("queue_missing", { binding: "DOCUMENT_QUEUE" });
@@ -280,20 +276,17 @@ export async function enqueueDocumentRetry({
 
 export type { DocumentQueueEnv };
 
-function createDocumentRetryLogger(
-  traceId: string,
-  context: { patientId: string; documentId: string; actorId: string },
-) {
+function createDocumentRetryLogger(traceId: string) {
   const scope = "[documents.retry]";
   return {
     info(event: string, details?: Record<string, unknown>) {
-      emitDocumentRetryLog("info", scope, traceId, context, event, details);
+      emitDocumentRetryLog("info", scope, traceId, event, details);
     },
     warn(event: string, details?: Record<string, unknown>) {
-      emitDocumentRetryLog("warn", scope, traceId, context, event, details);
+      emitDocumentRetryLog("warn", scope, traceId, event, details);
     },
     error(event: string, details?: Record<string, unknown>) {
-      emitDocumentRetryLog("error", scope, traceId, context, event, details);
+      emitDocumentRetryLog("error", scope, traceId, event, details);
     },
   };
 }
@@ -302,11 +295,10 @@ function emitDocumentRetryLog(
   level: "info" | "warn" | "error",
   scope: string,
   traceId: string,
-  context: { patientId: string; documentId: string; actorId: string },
   event: string,
   details?: Record<string, unknown>,
 ) {
-  const payload = { traceId, event, ...context, ...(details ?? {}) };
+  const payload = { traceId, event, ...(details ?? {}) };
   if (level === "warn") {
     console.warn(scope, payload);
     return;

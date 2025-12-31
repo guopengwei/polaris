@@ -18,13 +18,18 @@ export function AuthLayout({
   const { common } = useTranslations();
 
   return (
-    <div className="flex h-screen w-full items-center justify-center px-4">
-      <Button variant="ghost" size="sm" className="fixed top-4 left-4" asChild>
+    <div className="flex min-h-svh w-full items-center justify-center px-4">
+      <Button
+        variant="ghost"
+        size="sm"
+        className="fixed top-[calc(env(safe-area-inset-top)+1rem)] left-4"
+        asChild
+      >
         <Link to="/">
           <ArrowLeftIcon className="size-4" /> {common.home}
         </Link>
       </Button>
-      <div className="fixed top-4 right-4 flex items-center gap-2">
+      <div className="fixed top-[calc(env(safe-area-inset-top)+1rem)] right-4 flex items-center gap-2">
         <ColorSchemeToggle />
         <LanguageSwitcher size="sm" />
       </div>

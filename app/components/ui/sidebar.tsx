@@ -228,7 +228,7 @@ function Sidebar({
       <div
         data-slot="sidebar-container"
         className={cn(
-          "fixed inset-y-0 z-10 hidden h-svh w-(--sidebar-width) transition-[left,right,width] duration-200 ease-linear md:flex",
+          "fixed bottom-0 top-[var(--app-header-height)] z-app-sidebar hidden w-(--sidebar-width) transition-[left,right,width] duration-200 ease-linear md:flex",
           side === "left"
             ? "left-0 group-data-[collapsible=offcanvas]:left-[calc(var(--sidebar-width)*-1)]"
             : "right-0 group-data-[collapsible=offcanvas]:right-[calc(var(--sidebar-width)*-1)]",
@@ -406,7 +406,7 @@ function SidebarGroupLabel({
     if (childCount !== 1) {
       console.error(
         "SidebarGroupLabel with asChild expects exactly one child element.",
-        { childCount, children: props.children },
+        { childCount },
       );
     }
   }
@@ -437,7 +437,7 @@ function SidebarGroupAction({
     if (childCount !== 1) {
       console.error(
         "SidebarGroupAction with asChild expects exactly one child element.",
-        { childCount, children: props.children },
+        { childCount },
       );
     }
   }
@@ -537,7 +537,7 @@ function SidebarMenuButton({
     if (childCount !== 1) {
       console.error(
         "SidebarMenuButton with asChild expects exactly one child element.",
-        { childCount, children: props.children },
+        { childCount },
       );
     }
   }
@@ -592,7 +592,7 @@ function SidebarMenuAction({
     if (childCount !== 1) {
       console.error(
         "SidebarMenuAction with asChild expects exactly one child element.",
-        { childCount, children: props.children },
+        { childCount },
       );
     }
   }
@@ -725,7 +725,7 @@ function SidebarMenuSubButton({
     if (childCount !== 1) {
       console.error(
         "SidebarMenuSubButton with asChild expects exactly one child element.",
-        { childCount, children: props.children },
+        { childCount },
       );
     }
   }

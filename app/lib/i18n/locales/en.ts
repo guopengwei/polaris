@@ -54,6 +54,7 @@ export const en = {
       goHome: "Go home",
       reloadPage: "Reload page",
       scrollToTop: "Scroll to top",
+      scrollToBottom: "Scroll to bottom",
     },
     a11y: {
       breadcrumb: "Breadcrumb",

@@ -1,6 +1,5 @@
 import { z } from "zod";
 
-import { fallbackDictionary } from "~/lib/i18n/dictionaries";
 import type { TranslationDictionary } from "~/lib/i18n/types";
 
 export const PENDING_USER_ROLE = "pending" as const;
@@ -98,13 +97,14 @@ export function toCareRole(role: unknown): "patient" | "caregiver" {
 
 export function getRoleDisplayName(
   role: UserRole,
-  dictionary: TranslationDictionary = fallbackDictionary,
+  dictionary?: TranslationDictionary,
 ): string {
-  const roles = dictionary.common.roles;
-  if (isValidUserRole(role)) {
-    return roles[role];
+  if (!dictionary) {
+    return isValidUserRole(role) ? role : "patient";
   }
-  return roles.patient;
+
+  const roles = dictionary.common.roles;
+  return isValidUserRole(role) ? roles[role] : roles.patient;
 }
 
 export function mapCarePersonaToUserRole(

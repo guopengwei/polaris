@@ -41,7 +41,7 @@ export function StatusBadge({ className, status, pulse, children, ...props }: St
     >
       {pulse && (
         <span className="relative flex h-2 w-2">
-          <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-current opacity-75" />
+          <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-current opacity-75 motion-reduce:hidden" />
           <span className="relative inline-flex rounded-full h-2 w-2 bg-current" />
         </span>
       )}

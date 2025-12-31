@@ -1,9 +1,4 @@
 import {
-  differenceInDays,
-  formatDistanceToNowStrict,
-  parseISO,
-} from "date-fns";
-import {
   AlertTriangleIcon,
   CheckCircleIcon,
   ClockIcon,
@@ -15,7 +10,7 @@ import {
   UsersIcon,
   UserXIcon,
 } from "lucide-react";
-import { useEffect, useId, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useRef, useState } from "react";
 import type {
   ActionFunctionArgs,
   LoaderFunctionArgs,
@@ -23,6 +18,7 @@ import type {
 } from "react-router";
 import { data, useFetcher, useRevalidator } from "react-router";
 import { toast } from "sonner";
+import { useRelativeTimeFormatter } from "~/hooks/use-relative-time";
 import { useTranslations } from "~/lib/i18n/context";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries";
 import { resolveEffectiveAiLanguage } from "~/lib/i18n/effective-language.server";
@@ -38,6 +34,7 @@ function useSupportTeamTranslations() {
   return translations;
 }
 
+import { PageHeader } from "~/components/layout/page-header";
 import { RecentActivity } from "~/components/patient/recent-activity";
 import { WorkspaceActionCard } from "~/components/patient/workspace/workspace-action-card";
 import {
@@ -720,17 +717,19 @@ export default function SupportTeamRoute({
         {liveMessage}
       </div>
 
-      <Card className="border-primary/40 bg-primary/5">
-        <CardHeader className="space-y-2">
-          <CardTitle className="flex items-center gap-2 text-xl">
+      <PageHeader
+        size="lg"
+        title={
+          <span className="inline-flex items-center gap-2">
             <UsersIcon className="size-5 text-primary" aria-hidden />
             {t.pageTitle}
-          </CardTitle>
-          <p className="text-muted-foreground text-sm leading-relaxed">
-            {t.pageDescriptionTemplate.replace("{name}", patient.name ?? "")}
-          </p>
-        </CardHeader>
-      </Card>
+          </span>
+        }
+        description={t.pageDescriptionTemplate.replace(
+          "{name}",
+          patient.name ?? "",
+        )}
+      />
 
       <div className="grid gap-6 lg:grid-cols-[400px,1fr]">
         {/* Invite Form */}
@@ -925,6 +924,7 @@ function ManageRequestsCard({
 }) {
   const t = useSupportTeamTranslations();
   const manageT = t.manageRequests;
+  const formatRelative = useRelativeTimeLabel(t.card.pending);
 
   if (requests.length === 0) {
     return null;
@@ -964,7 +964,7 @@ function ManageRequestsCard({
                   </p>
                   <p className="text-muted-foreground text-xs">
                     {formatTranslation(manageT.requestedTemplate, {
-                      time: formatRelative(request.requestedAt, t.card.pending),
+                      time: formatRelative(request.requestedAt),
                     })}
                   </p>
                 </div>
@@ -1029,11 +1029,9 @@ function getInvitationExpirationStatus(
 ): "expired" | "expiring-soon" | "active" | null {
   if (!expiresAt || status !== "pending") return null;
 
-  const now = new Date();
-  const daysUntilExpiry = differenceInDays(expiresAt, now);
-
-  if (daysUntilExpiry < 0) return "expired";
-  if (daysUntilExpiry <= 3) return "expiring-soon";
+  const msUntilExpiry = expiresAt.getTime() - Date.now();
+  if (msUntilExpiry <= 0) return "expired";
+  if (msUntilExpiry <= 3 * 24 * 60 * 60 * 1000) return "expiring-soon";
   return "active";
 }
 
@@ -1076,6 +1074,7 @@ function SupportMemberCard({
 }) {
   const t = useSupportTeamTranslations();
   const commonT = useTranslations().common;
+  const formatRelative = useRelativeTimeLabel(t.card.pending);
   const isRevoking = fetcher.formData?.get("relationshipId") === member.id;
   const isResending =
     resendFetcher.formData?.get("relationshipId") === member.id;
@@ -1151,10 +1150,7 @@ function SupportMemberCard({
           <p className="font-medium text-destructive text-sm">
             {formatTranslation(t.card.invitationExpiry.expiredTemplate, {
               time: member.invitationExpiresAt
-                ? formatRelative(
-                    member.invitationExpiresAt.toISOString(),
-                    t.card.pending,
-                  )
+                ? formatRelative(member.invitationExpiresAt)
                 : t.card.pending,
             })}
           </p>
@@ -1166,10 +1162,7 @@ function SupportMemberCard({
           <p className="font-medium text-amber-800 text-sm dark:text-amber-200">
             {formatTranslation(t.card.invitationExpiry.expiresTemplate, {
               time: member.invitationExpiresAt
-                ? formatRelative(
-                    member.invitationExpiresAt.toISOString(),
-                    t.card.pending,
-                  )
+                ? formatRelative(member.invitationExpiresAt)
                 : t.card.pending,
             })}
           </p>
@@ -1359,14 +1352,14 @@ function SupportMemberCard({
         <span>
           {t.card.meta.invited.replace(
             "{time}",
-            formatRelative(member.invitedAt.toISOString(), t.card.pending),
+            formatRelative(member.invitedAt),
           )}
         </span>
         {member.acceptedAt ? (
           <span>
             {t.card.meta.accepted.replace(
               "{time}",
-              formatRelative(member.acceptedAt.toISOString(), t.card.pending),
+              formatRelative(member.acceptedAt),
             )}
           </span>
         ) : null}
@@ -1374,7 +1367,7 @@ function SupportMemberCard({
           <span>
             {t.card.meta.revoked.replace(
               "{time}",
-              formatRelative(member.revokedAt.toISOString(), t.card.pending),
+              formatRelative(member.revokedAt),
             )}
           </span>
         ) : null}
@@ -1463,13 +1456,20 @@ function SupportMemberCard({
   );
 }
 
-function formatRelative(date: string | null, fallback: string) {
-  if (!date) return fallback;
-  try {
-    return formatDistanceToNowStrict(parseISO(date), { addSuffix: true });
-  } catch {
-    return fallback;
-  }
+function useRelativeTimeLabel(fallback: string) {
+  const formatRelativeTime = useRelativeTimeFormatter({ numeric: "always" });
+
+  return useCallback(
+    (value: string | Date | number | null | undefined) => {
+      if (!value) return fallback;
+
+      const formatted = formatRelativeTime(value);
+      if (!formatted) return fallback;
+      if (typeof value === "string" && formatted === value) return fallback;
+      return formatted;
+    },
+    [fallback, formatRelativeTime],
+  );
 }
 
 export { RouteErrorBoundary as ErrorBoundary } from "~/components/ui/error-boundary";

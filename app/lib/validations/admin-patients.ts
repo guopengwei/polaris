@@ -1,6 +1,5 @@
 import { z } from "zod";
 
-import { fallbackDictionary } from "~/lib/i18n/dictionaries";
 import type { TranslationDictionary } from "~/lib/i18n/types";
 
 export function createAdminPatientSchemas(dictionary: TranslationDictionary) {
@@ -143,26 +142,8 @@ export function createAdminPatientSchemas(dictionary: TranslationDictionary) {
 }
 
 export type AdminPatientSchemas = ReturnType<typeof createAdminPatientSchemas>;
+type AdminPatientMutationSchema =
+  AdminPatientSchemas["adminPatientMutationSchema"];
 
-const fallbackSchemas = createAdminPatientSchemas(fallbackDictionary);
-
-export const adminPatientCreateSchema =
-  fallbackSchemas.adminPatientCreateSchema;
-export const adminPatientUpdateSchema =
-  fallbackSchemas.adminPatientUpdateSchema;
-export const adminPatientDeleteSchema =
-  fallbackSchemas.adminPatientDeleteSchema;
-export const adminSupportAddSchema = fallbackSchemas.adminSupportAddSchema;
-export const adminSupportUpdateSchema =
-  fallbackSchemas.adminSupportUpdateSchema;
-export const adminSupportRemoveSchema =
-  fallbackSchemas.adminSupportRemoveSchema;
-export const adminPatientMutationSchema =
-  fallbackSchemas.adminPatientMutationSchema;
-
-export type AdminPatientActionInput = z.input<
-  typeof adminPatientMutationSchema
->;
-export type AdminPatientActionSubmission = z.infer<
-  typeof adminPatientMutationSchema
->;
+export type AdminPatientActionInput = z.input<AdminPatientMutationSchema>;
+export type AdminPatientActionSubmission = z.infer<AdminPatientMutationSchema>;

@@ -1,10 +1,10 @@
-import { formatDistanceToNowStrict, parseISO } from "date-fns";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import type { LoaderFunctionArgs } from "react-router";
 import { data, Link, useFetcher, useLoaderData, useParams } from "react-router";
+import { PageHeader } from "~/components/layout/page-header";
 import { Badge } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "~/components/ui/card";
+import { Card, CardContent } from "~/components/ui/card";
 import {
   Sheet,
   SheetContent,
@@ -13,6 +13,7 @@ import {
   SheetTitle,
 } from "~/components/ui/sheet";
 import { Textarea } from "~/components/ui/textarea";
+import { useRelativeTimeFormatter } from "~/hooks/use-relative-time";
 import { useTranslations } from "~/lib/i18n/context";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries";
 import { resolveRequestLanguage } from "~/lib/i18n/server";
@@ -81,6 +82,7 @@ function DocumentsTab({
   const translations = useTranslations();
   const t = translations.supportWorkspace.documents;
   const previewMessages = translations.supportWorkspace.documentsPreview;
+  const formatRelative = useSupportDocumentsRelativeTime();
   const [selected, setSelected] = useState<PatientDocumentSummary | null>(null);
   const params = useParams();
   const patientId = params.patientId ?? null;
@@ -108,47 +110,47 @@ function DocumentsTab({
 
   return (
     <>
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-lg">{t.title}</CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-3 text-sm">
-          {documents.length === 0 ? (
-            <p className="text-muted-foreground">{t.empty}</p>
-          ) : (
-            documents.map((doc) => (
-              <button
-                key={doc.id}
-                type="button"
-                onClick={() => setSelected(doc)}
-                className="w-full rounded-lg border border-border/60 bg-muted/10 px-3 py-2 text-left transition hover:border-border"
-              >
-                <div className="flex items-center justify-between gap-3">
-                  <div>
-                    <p className="font-medium">{doc.title ?? t.untitled}</p>
-                    <div className="mt-1 flex flex-wrap gap-2 text-muted-foreground text-xs">
-                      <span>
-                        {doc.documentType ?? t.metadata.uncategorized}
-                      </span>
-                      <span>•</span>
-                      <span>{formatRelative(doc.uploadedAt)}</span>
+      <div className="space-y-6">
+        <PageHeader as="h2" size="md" title={t.title} />
+        <Card>
+          <CardContent className="space-y-3 text-sm">
+            {documents.length === 0 ? (
+              <p className="text-muted-foreground">{t.empty}</p>
+            ) : (
+              documents.map((doc) => (
+                <button
+                  key={doc.id}
+                  type="button"
+                  onClick={() => setSelected(doc)}
+                  className="w-full rounded-lg border border-border/60 bg-muted/10 px-3 py-2 text-left transition hover:border-border"
+                >
+                  <div className="flex items-center justify-between gap-3">
+                    <div>
+                      <p className="font-medium">{doc.title ?? t.untitled}</p>
+                      <div className="mt-1 flex flex-wrap gap-2 text-muted-foreground text-xs">
+                        <span>
+                          {doc.documentType ?? t.metadata.uncategorized}
+                        </span>
+                        <span>•</span>
+                        <span>{formatRelative(doc.uploadedAt)}</span>
+                      </div>
                     </div>
+                    <Badge variant="outline" className="uppercase">
+                      {doc.status}
+                    </Badge>
                   </div>
-                  <Badge variant="outline" className="uppercase">
-                    {doc.status}
-                  </Badge>
-                </div>
-              </button>
-            ))
-          )}
-          <Link
-            to="/dashboard/documents"
-            className="text-primary text-sm underline underline-offset-4"
-          >
-            {t.goToWorkspace}
-          </Link>
-        </CardContent>
-      </Card>
+                </button>
+              ))
+            )}
+            <Link
+              to="/dashboard/documents"
+              className="text-primary text-sm underline underline-offset-4"
+            >
+              {t.goToWorkspace}
+            </Link>
+          </CardContent>
+        </Card>
+      </div>
       <DocumentPreviewSheet
         document={selected}
         open={selected !== null}
@@ -204,6 +206,7 @@ function DocumentPreviewSheet({
   const annotations = detail?.annotations ?? [];
   const insight = detail?.insight;
   const latestJob = detail?.jobs?.[0] ?? null;
+  const formatRelative = useSupportDocumentsRelativeTime();
   const [noteDraft, setNoteDraft] = useState("");
 
   useEffect(() => {
@@ -529,13 +532,16 @@ function MetadataRow({ label, value }: { label: string; value: string }) {
   );
 }
 
-function formatRelative(value: string | null | undefined) {
-  if (!value) return "unknown";
-  try {
-    return formatDistanceToNowStrict(parseISO(value), { addSuffix: true });
-  } catch {
-    return "recently";
-  }
+function useSupportDocumentsRelativeTime() {
+  const formatRelativeTime = useRelativeTimeFormatter({ numeric: "always" });
+  return useCallback(
+    (value: string | null | undefined) => {
+      if (!value) return "unknown";
+      const formatted = formatRelativeTime(value);
+      return formatted === value ? "recently" : formatted;
+    },
+    [formatRelativeTime],
+  );
 }
 
 function translateActionMessage(

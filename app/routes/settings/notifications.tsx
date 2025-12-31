@@ -1,6 +1,5 @@
-import { format, formatDistanceToNowStrict, parseISO } from "date-fns";
 import { BellIcon } from "lucide-react";
-import { useId } from "react";
+import { useId, useMemo } from "react";
 import { data, Form, useLoaderData, useNavigation } from "react-router";
 import { dataWithError, dataWithSuccess } from "remix-toast";
 import { SettingsLayout } from "~/components/settings/settings-layout";
@@ -24,7 +23,8 @@ import {
   TableHeader,
   TableRow,
 } from "~/components/ui/table";
-import { useTranslations } from "~/lib/i18n/context";
+import { useRelativeTimeFormatter } from "~/hooks/use-relative-time";
+import { useI18n, useTranslations } from "~/lib/i18n/context";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries";
 import { getMetaDictionary } from "~/lib/i18n/meta";
 import { resolveRequestLanguage } from "~/lib/i18n/server";
@@ -61,6 +61,20 @@ export async function loader({ request }: Route.LoaderArgs) {
   const { user } = await requireUser(request);
   const reminders = await getReminderState(user.id);
   return data({ reminders });
+}
+
+function parseIsoDateTime(value: string) {
+  const dateOnlyMatch = /^([0-9]{4})-([0-9]{2})-([0-9]{2})$/.exec(value);
+  if (dateOnlyMatch) {
+    const year = Number(dateOnlyMatch[1]);
+    const month = Number(dateOnlyMatch[2]) - 1;
+    const day = Number(dateOnlyMatch[3]);
+    const date = new Date(year, month, day);
+    return Number.isNaN(date.getTime()) ? null : date;
+  }
+
+  const timestamp = Date.parse(value);
+  return Number.isNaN(timestamp) ? null : new Date(timestamp);
 }
 
 function parseTimeToMinutes(value: string | null): number {
@@ -128,6 +142,8 @@ export default function NotificationSettingsRoute() {
   const { reminders } = useLoaderData<typeof loader>();
   const navigation = useNavigation();
   const isSubmitting = navigation.state !== "idle";
+  const { language } = useI18n();
+  const formatRelativeTime = useRelativeTimeFormatter({ numeric: "always" });
   const t = useTranslations().dashboard.settings.pages.notifications;
   const cadenceId = useId();
   const sendTimeId = useId();
@@ -135,6 +151,27 @@ export default function NotificationSettingsRoute() {
 
   const { settings, deliveries } = reminders as ReminderState;
   const defaultTime = minutesToTimeString(settings.sendMinutes);
+
+  const dateTimeFormatter = useMemo(() => {
+    try {
+      return new Intl.DateTimeFormat(language, {
+        dateStyle: "medium",
+        timeStyle: "short",
+      });
+    } catch {
+      return new Intl.DateTimeFormat("en", {
+        dateStyle: "medium",
+        timeStyle: "short",
+      });
+    }
+  }, [language]);
+
+  const formatDateTime = useMemo(() => {
+    return (value: string) => {
+      const date = parseIsoDateTime(value);
+      return date ? dateTimeFormatter.format(date) : value;
+    };
+  }, [dateTimeFormatter]);
 
   return (
     <SettingsLayout title={t.title} description={t.description}>
@@ -246,10 +283,8 @@ export default function NotificationSettingsRoute() {
               <p className="font-medium">{t.upcoming.nextReminder}</p>
               {settings.nextRunAt ? (
                 <p className="text-muted-foreground text-sm">
-                  {format(parseISO(settings.nextRunAt), "PPP p")} ·{" "}
-                  {formatDistanceToNowStrict(parseISO(settings.nextRunAt), {
-                    addSuffix: true,
-                  })}
+                  {formatDateTime(settings.nextRunAt)} ·{" "}
+                  {formatRelativeTime(settings.nextRunAt)}
                 </p>
               ) : (
                 <p className="text-muted-foreground text-sm">
@@ -280,7 +315,7 @@ export default function NotificationSettingsRoute() {
                     {deliveries.map((delivery) => (
                       <TableRow key={delivery.id}>
                         <TableCell className="text-muted-foreground text-xs">
-                          {format(parseISO(delivery.scheduledFor), "PPP p")}
+                          {formatDateTime(delivery.scheduledFor)}
                         </TableCell>
                         <TableCell className="text-xs capitalize">
                           {delivery.channel === "email"
@@ -310,7 +345,7 @@ export default function NotificationSettingsRoute() {
                         </TableCell>
                         <TableCell className="text-muted-foreground text-xs">
                           {delivery.sentAt
-                            ? format(parseISO(delivery.sentAt), "PPP p")
+                            ? formatDateTime(delivery.sentAt)
                             : t.upcoming.table.notAvailable}
                         </TableCell>
                       </TableRow>

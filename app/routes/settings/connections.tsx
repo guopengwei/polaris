@@ -4,7 +4,7 @@ import { ConnectionItem } from "~/components/settings/connection-item";
 import { SettingsLayout } from "~/components/settings/settings-layout";
 import { serverAuth } from "~/lib/auth/auth.server";
 import { AppInfo, SOCIAL_PROVIDER_CONFIGS } from "~/lib/config";
-import { useTranslations } from "~/lib/i18n/context";
+import { useI18n, useTranslations } from "~/lib/i18n/context";
 import { getMetaDictionary } from "~/lib/i18n/meta";
 import { formatDate } from "~/lib/utils";
 import type { Route } from "./+types/connections";
@@ -25,6 +25,7 @@ export async function loader({ request }: Route.LoaderArgs) {
 export default function ConnectionsRoute({
   loaderData: { accounts },
 }: Route.ComponentProps) {
+  const { language } = useI18n();
   const t = useTranslations().dashboard.settings.pages.connections;
   const connections = SOCIAL_PROVIDER_CONFIGS.map((config) => {
     const account = accounts.find((acc) => acc.providerId === config.id);
@@ -34,7 +35,7 @@ export default function ConnectionsRoute({
       icon: config.icon,
       isConnected: !!account,
       createdAt: account?.createdAt
-        ? formatDate(account.createdAt, "MMM d, yyyy hh:mm a")
+        ? formatDate(account.createdAt, "MMM d, yyyy hh:mm a", language)
         : null,
     };
   });

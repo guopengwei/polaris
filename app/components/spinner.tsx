@@ -5,7 +5,7 @@ export function Spinner({ className }: { className?: string }) {
   const dictionary = useTranslations();
   return (
     <svg
-      className={cn("animate-spin", className)}
+      className={cn("animate-spin motion-reduce:animate-none", className)}
       viewBox="0 0 24 24"
       xmlns="http://www.w3.org/2000/svg"
       aria-label={dictionary.common.status.loadingIndicator}

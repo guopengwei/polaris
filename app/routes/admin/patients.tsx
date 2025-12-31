@@ -4,6 +4,7 @@ import { data, href, useFetcher, useRevalidator } from "react-router";
 import { toast } from "sonner";
 import { CreatePatientDialog } from "~/components/admin/patients/create-patient-dialog";
 import { PatientsTable } from "~/components/admin/patients/patients-table";
+import { PageHeader } from "~/components/layout/page-header";
 import { useTranslations } from "~/lib/i18n/context";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries";
 import { formatCountTranslation } from "~/lib/i18n/format";
@@ -162,18 +163,20 @@ export default function AdminPatientsRoute({
 
   return (
     <div className="space-y-6">
-      <header className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h1 className="font-semibold text-2xl">{t.pageTitle}</h1>
-          <p className="text-muted-foreground text-sm">
-            {formatCountTranslation(t.activeRecordsTemplate, patients.length)}
-          </p>
-        </div>
-        <CreatePatientDialog
-          fetcher={createFetcher}
-          onSuccess={() => revalidator.revalidate()}
-        />
-      </header>
+      <PageHeader
+        size="lg"
+        title={t.pageTitle}
+        description={formatCountTranslation(
+          t.activeRecordsTemplate,
+          patients.length,
+        )}
+        actions={
+          <CreatePatientDialog
+            fetcher={createFetcher}
+            onSuccess={() => revalidator.revalidate()}
+          />
+        }
+      />
       <PatientsTable data={patients} onDelete={handleDelete} />
     </div>
   );

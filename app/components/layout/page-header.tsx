@@ -1,0 +1,67 @@
+import type * as React from "react";
+import { cn } from "~/lib/utils";
+
+type PageHeaderHeadingTag = "h1" | "h2" | "h3" | "h4" | "h5" | "h6";
+
+export function PageHeader({
+  title,
+  description,
+  actions,
+  as = "h1",
+  size = "sm",
+  className,
+  titleClassName,
+  descriptionClassName,
+  actionsClassName,
+}: {
+  title: React.ReactNode;
+  description?: React.ReactNode;
+  actions?: React.ReactNode;
+  as?: PageHeaderHeadingTag;
+  size?: "sm" | "md" | "lg";
+  className?: string;
+  titleClassName?: string;
+  descriptionClassName?: string;
+  actionsClassName?: string;
+}) {
+  const headerGapClass = size === "sm" ? "gap-2" : "gap-3";
+  const titleSizeClass = {
+    sm: "text-base",
+    md: "text-xl",
+    lg: "text-2xl",
+  }[size];
+  const Title = as;
+
+  return (
+    <header
+      className={cn(
+        "flex flex-col sm:flex-row sm:items-start sm:justify-between",
+        headerGapClass,
+        className,
+      )}
+    >
+      <div className="space-y-2">
+        <Title className={cn("font-semibold", titleSizeClass, titleClassName)}>
+          {title}
+        </Title>
+        {description ? (
+          <p
+            className={cn(
+              "text-muted-foreground text-sm",
+              descriptionClassName,
+            )}
+          >
+            {description}
+          </p>
+        ) : null}
+      </div>
+      {actions ? (
+        <div
+          className={cn("flex shrink-0 items-center gap-2", actionsClassName)}
+        >
+          {actions}
+        </div>
+      ) : null}
+    </header>
+  );
+}

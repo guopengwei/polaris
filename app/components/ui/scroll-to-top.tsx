@@ -1,10 +1,10 @@
 import * as React from "react";
 import { ChevronUp } from "lucide-react";
-import { AnimatePresence, motion } from "framer-motion";
 
 import { cn } from "~/lib/utils";
 import { Button } from "~/components/ui/button";
 import { useIsMobile } from "~/hooks/use-mobile";
+import { useReducedMotion } from "~/hooks/use-reduced-motion";
 import { useTranslations } from "~/lib/i18n/context";
 
 interface ScrollToTopProps {
@@ -26,6 +26,7 @@ export function ScrollToTop({
   const { common } = useTranslations();
   const [isVisible, setIsVisible] = React.useState(false);
   const isMobile = useIsMobile();
+  const prefersReducedMotion = useReducedMotion();
 
   React.useEffect(() => {
     const handleScroll = () => {
@@ -42,7 +43,7 @@ export function ScrollToTop({
   const scrollToTop = () => {
     window.scrollTo({
       top: 0,
-      behavior: "smooth",
+      behavior: prefersReducedMotion ? "auto" : "smooth",
     });
   };
 
@@ -51,30 +52,26 @@ export function ScrollToTop({
     return null;
   }
 
+  if (!isVisible) {
+    return null;
+  }
+
   return (
-    <AnimatePresence>
-      {isVisible && (
-        <motion.div
-          initial={{ opacity: 0, y: 20, scale: 0.8 }}
-          animate={{ opacity: 1, y: 0, scale: 1 }}
-          exit={{ opacity: 0, y: 20, scale: 0.8 }}
-          transition={{ type: "spring", stiffness: 300, damping: 25 }}
-          className={cn(
-            "fixed bottom-24 right-4 z-40 md:bottom-8",
-            className,
-          )}
-        >
-          <Button
-            variant="secondary"
-            size="icon-lg"
-            onClick={scrollToTop}
-            className="rounded-full shadow-lg"
-            aria-label={common.actions.scrollToTop}
-          >
-            <ChevronUp className="size-5" />
-          </Button>
-        </motion.div>
+    <div
+      className={cn(
+        "fixed bottom-[calc(env(safe-area-inset-bottom)+6rem)] right-4 z-app-overlay md:bottom-8",
+        className,
       )}
-    </AnimatePresence>
+    >
+      <Button
+        variant="secondary"
+        size="icon-lg"
+        onClick={scrollToTop}
+        className="rounded-full shadow-lg"
+        aria-label={common.actions.scrollToTop}
+      >
+        <ChevronUp className="size-5" />
+      </Button>
+    </div>
   );
 }

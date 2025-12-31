@@ -23,24 +23,25 @@ import { getPublicEnv } from "./lib/env.server";
 import { requestMiddleware } from "./lib/http.server";
 import { DEFAULT_LANGUAGE, getLanguageMetadata } from "./lib/i18n/config";
 import { I18nProvider } from "./lib/i18n/context";
+import { en as fallbackDictionary } from "./lib/i18n/locales/en";
 import { resolveRequestLanguage } from "./lib/i18n/server";
 import type { LanguageCode } from "./lib/i18n/types";
 import stylesheet from "./styles/app.css?url";
 
 export const links: Route.LinksFunction = () => [
-  { rel: "preconnect", href: "https://fonts.googleapis.com" },
   {
-    rel: "preconnect",
-    href: "https://fonts.gstatic.com",
+    rel: "preload",
+    as: "font",
+    href: "/fonts/Geist/Geist-VariableFont_wght.woff2",
+    type: "font/woff2",
     crossOrigin: "anonymous",
   },
   {
-    rel: "stylesheet",
-    href: "https://fonts.googleapis.com/css2?family=Geist:wght@100..900&display=swap",
-  },
-  {
-    rel: "stylesheet",
-    href: "https://fonts.googleapis.com/css2?family=Geist+Mono:wght@100..900&display=swap",
+    rel: "preload",
+    as: "font",
+    href: "/fonts/Geist_Mono/GeistMono-VariableFont_wght.woff2",
+    type: "font/woff2",
+    crossOrigin: "anonymous",
   },
 ];
 
@@ -48,7 +49,29 @@ export async function loader({ request }: Route.LoaderArgs) {
   await requestMiddleware(request);
   const colorScheme = await parseColorScheme(request);
   const { toast, headers } = await getToast(request);
-  const { language, setCookie } = await resolveRequestLanguage(request);
+  const { language: requestLanguage, setCookie } =
+    await resolveRequestLanguage(request);
+
+  let language = requestLanguage;
+  let dictionary = fallbackDictionary;
+
+  try {
+    const { getMergedDictionary } = await import(
+      "./lib/i18n/dictionaries.lazy"
+    );
+    dictionary = getMergedDictionary(requestLanguage);
+  } catch (error) {
+    language = DEFAULT_LANGUAGE;
+    try {
+      const { reportError } = await import(
+        "./lib/utils/error-reporting.server"
+      );
+      reportError("Failed to load i18n dictionary", error, {
+        operation: "loadI18nDictionary",
+        language: requestLanguage,
+      });
+    } catch {}
+  }
 
   const responseHeaders = new Headers(headers);
   if (setCookie) {
@@ -56,7 +79,7 @@ export async function loader({ request }: Route.LoaderArgs) {
   }
 
   return data(
-    { ENV: getPublicEnv(), colorScheme, toast, language },
+    { ENV: getPublicEnv(), colorScheme, toast, language, dictionary },
     { headers: responseHeaders },
   );
 }
@@ -74,6 +97,7 @@ export function Layout({
   const colorScheme = useColorScheme();
   const language = data?.language ?? DEFAULT_LANGUAGE;
   const languageMetadata = getLanguageMetadata(language);
+  const dictionary = data?.dictionary;
 
   return (
     <html
@@ -86,7 +110,7 @@ export function Layout({
         <meta charSet="utf-8" />
         <meta
           name="viewport"
-          content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
+          content="width=device-width, initial-scale=1, viewport-fit=cover"
         />
         <Meta />
         <Links />
@@ -94,7 +118,10 @@ export function Layout({
         <link rel="stylesheet" href={stylesheet} precedence="high" />
       </head>
       <body>
-        <I18nProviderWithSync initialLanguage={language}>
+        <I18nProviderWithSync
+          initialLanguage={language}
+          initialDictionary={dictionary}
+        >
           <ProgressBar />
           {children}
           <ScrollRestoration nonce={nonce} />
@@ -139,13 +166,22 @@ export function ErrorBoundary() {
 
 function I18nProviderWithSync({
   initialLanguage,
+  initialDictionary,
   children,
 }: {
   initialLanguage?: LanguageCode;
+  initialDictionary?: LoaderData["dictionary"];
   children: React.ReactNode;
 }) {
   const rootData = useRouteLoaderData<typeof loader>("root");
-  const language = rootData?.language ?? initialLanguage ?? DEFAULT_LANGUAGE;
+  let language = rootData?.language ?? initialLanguage ?? DEFAULT_LANGUAGE;
+  let dictionary = rootData?.dictionary ?? initialDictionary;
+
+  if (!dictionary) {
+    language = DEFAULT_LANGUAGE;
+    dictionary = fallbackDictionary;
+  }
+
   const languageMetadata = getLanguageMetadata(language);
 
   useEffect(() => {
@@ -153,5 +189,17 @@ function I18nProviderWithSync({
     document.documentElement.dir = languageMetadata.direction;
   }, [language, languageMetadata.direction]);
 
-  return <I18nProvider language={language}>{children}</I18nProvider>;
+  if (typeof window !== "undefined") {
+    (window as unknown as { __POLARIS_I18N__?: unknown }).__POLARIS_I18N__ = {
+      language,
+      direction: languageMetadata.direction,
+      dictionary,
+    };
+  }
+
+  return (
+    <I18nProvider language={language} dictionary={dictionary}>
+      {children}
+    </I18nProvider>
+  );
 }
