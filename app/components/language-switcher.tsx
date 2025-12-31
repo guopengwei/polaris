@@ -115,9 +115,6 @@ export function LanguageSwitcher({
           {SUPPORTED_LANGUAGES.map((lang) => (
             <SelectItem key={lang.code} value={lang.code}>
               <span className="font-medium">{lang.nativeName}</span>
-              <span className="text-muted-foreground text-xs">
-                {lang.label}
-              </span>
             </SelectItem>
           ))}
         </SelectContent>

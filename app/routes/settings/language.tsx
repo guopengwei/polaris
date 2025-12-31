@@ -95,9 +95,6 @@ export default function LanguageSettingsRoute() {
               >
                 <div className="flex flex-1 flex-col gap-0.5">
                   <span className="font-medium text-sm">{lang.nativeName}</span>
-                  <span className="text-muted-foreground text-xs">
-                    {lang.label}
-                  </span>
                 </div>
                 <CheckIcon
                   size={16}
