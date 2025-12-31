@@ -15,7 +15,7 @@
     "start": "WRANGLER_LOG_PATH=.wrangler/logs wrangler dev --test-scheduled",
     "typecheck": "tsc",
     "typecheck:watch": "tsc --watch",
-    "typegen": "WRANGLER_LOG_PATH=.wrangler/logs wrangler types && WRANGLER_LOG_PATH=.wrangler/logs react-router typegen",
+    "typegen": "WRANGLER_LOG_PATH=.wrangler/logs wrangler types --strict-vars=false && WRANGLER_LOG_PATH=.wrangler/logs react-router typegen",
     "check": "biome check .",
     "check:fix": "biome check --fix .",
     "format": "biome format --write .",

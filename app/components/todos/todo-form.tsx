@@ -3,7 +3,7 @@ import { getFormProps, getInputProps, useForm } from "@conform-to/react";
 import { getZodConstraint, parseWithZod } from "@conform-to/zod";
 import { useMemo } from "react";
 import { Form, useNavigation } from "react-router";
-import { LoadingButton } from "~/components/forms";
+import { ErrorList, LoadingButton } from "~/components/forms";
 import { Input } from "~/components/ui/input";
 import { Label } from "~/components/ui/label";
 import {
@@ -67,6 +67,7 @@ export function TodoForm({
 
   return (
     <Form method="POST" className="space-y-4" {...getFormProps(form)}>
+      <ErrorList errors={form.errors} />
       <input
         {...getInputProps(intent, { type: "hidden" })}
         defaultValue="create"

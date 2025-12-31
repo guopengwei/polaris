@@ -1,7 +1,7 @@
 import { parseWithZod } from "@conform-to/zod";
 import { and, desc, eq, inArray, isNull, sql } from "drizzle-orm";
 import { Plus } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   data,
   useActionData,
@@ -303,6 +303,12 @@ export default function TodosRoute() {
   const [searchParams, setSearchParams] = useSearchParams();
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const canCreateTask = isPatient || patientOptions.length > 0;
+
+  useEffect(() => {
+    if (actionData?.status === "success") {
+      setIsDialogOpen(false);
+    }
+  }, [actionData?.status]);
 
   const filter =
     (searchParams.get("filter") as
