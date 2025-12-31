@@ -30,7 +30,7 @@ The platform leverages a multi-worker edge architecture for scalability, with qu
 - **Language**: TypeScript with strict mode enabled
 - **Validation**: Zod schemas for all inputs and API boundaries
 - **Authentication**: Better Auth with Google OAuth, email/password, and session management
-- **AI/ML**: Google Gemini 2.5 Flash, Kaopu (MedGemma 27B, HunyuanOCR) for specialized medical reasoning and document extraction
+- **AI/ML**: Google Gemini (`gemini-3-flash-preview`) via `@google/genai` for document processing and reasoning
 - **Payment Integration**: Stripe for service billing; external provider API for Amazon gift card rewards
 - **Development & Quality**: Biome linting, Vitest testing, GitHub Actions CI/CD
 
@@ -170,21 +170,20 @@ Polaris employs a microservices architecture with specialized workers:
 - **Operational Note**: `pnpm typegen` may require a writable Wrangler config directory and permission to bind `127.0.0.1`; run outside sandboxes or set `HOME/XDG_CONFIG_HOME` appropriately if it fails locally.
 
 **System Optimizations (Dec 2025)**:
-- **Kaopu AI Provider**: Integrated Kaopu (MedGemma/HunyuanOCR) as a high-performance alternative AI provider with OpenAI-compatible endpoints. This enables specialized medical model usage and robust fallback strategies for Deep Search, Trial Matching, and Document Intelligence.
-- **Remote OCR Integration**: Added support for a specialized remote OCR service to handle complex PDF and Word documents, improving text extraction accuracy when local or standard Gemini extraction falls short.
+- **Gemini Model Unification**: Consolidated document OCR/extraction and summarization on Google Gemini (`gemini-3-flash-preview`) without remote OCR dependencies.
 - **Payment Safety**: Implemented automatic refunds for failed jobs (Deep Search, Guidelines, Trial Matcher) and cached results to ensure accurate credit consumption.
 - **Storage Hygiene**: Added automatic cleanup of orphaned R2 binaries if database persistence fails during upload.
 - **Biomarker Visualization**: Enhanced chart robustness for partial dates and non-numeric values.
 - **Biomarker Normalization**: Implemented automatic stripping of specimen qualifiers (e.g., "Serum", "Plasma") to unify biomarker tracking and trending across different data sources.
 - **Multi-Provider AI Gateway**: Implemented an abstraction layer to support OpenAI-compatible endpoints (e.g., OpenRouter) as a fallback or primary AI provider. This enhances system resilience by allowing failover from Google Gemini to alternative providers when quotas are exceeded or services are unavailable.
-- **Model Consolidation**: Standardized high-reasoning tasks (Guidelines, Second Opinion) on Gemini 2.5 Pro, retiring the Gemini 3 preview model for greater stability.
+- **Model Consolidation**: Standardized high-reasoning tasks (Guidelines, Second Opinion) on Google Gemini (`gemini-3-flash-preview`).
 - **Document Processing Reliability**: Implemented concurrency limits and exponential backoff retries for Gemini extraction to prevent rate limiting. Failed extractions now transition to a `manual_review` status instead of failing outright, allowing for human intervention.
 - **Race Condition Handling**: Added "superseded" status for document jobs to prevent stale processing tasks from overwriting newer data. Enforced strict job ordering to ensure the latest document version always wins.
 - **Structured Data Integrity**: Enhanced transactional safety during structured data persistence with fallback mechanisms and robust error handling.
 - **Biomarker Visualization**: Improved date parsing logic and reference range visualization in biomarker history charts.
 - **AI Configuration**: Optimized output token limits (64k) across Deep Search, Guideline, and Second Opinion workers for better latency and cost efficiency.
 - **Transactional Integrity**: Structured data persistence now uses database transactions to ensure atomicity when saving timeline events, biomarkers, and entities.
-- **AI Model Upgrade**: Migrated core cognitive services to Google Gemini 2.5 Flash for improved reasoning and reduced latency.
+- **AI Model Upgrade**: Migrated core cognitive services to Google Gemini (`gemini-3-flash-preview`) for improved reasoning and reduced latency.
 - **Trial Matcher**: Enhanced matching engine with batch processing and chain-of-thought assessment for higher precision
 - **Strict Output Validation**: Hardened JSON generation across Deep Search, Guideline, and Second Opinion workers
 - **Second Opinion 2.0**: Major upgrade to the second opinion workflow. Now automatically generates insights based on the latest patient context (no prior guideline run needed), features a new 'Hero' UI for clear status tracking, and allows users to submit specific focus questions alongside standard clinical checks.

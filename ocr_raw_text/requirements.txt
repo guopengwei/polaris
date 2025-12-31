@@ -1,4 +1,0 @@
-markitdown==0.0.9
-Pillow==10.4.0
-openai==1.47.0
-pypdfium2==4.30.0

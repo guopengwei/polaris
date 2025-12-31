@@ -10,13 +10,9 @@ type WorkerEnv = Cloudflare.Env & {
   OPENAI_API_KEY?: string;
   OPENAI_BASE_URL?: string;
   OPENAI_MODEL?: string;
-  OPENAI_OCR_ENDPOINT?: string;
-  OPENAI_OCR_API_KEY?: string;
   GENAI_PROVIDER_MODE?: string;
   OPENAI_HTTP_REFERER?: string;
   OPENAI_HTTP_TITLE?: string;
-  KAOPU_API_KEY?: string;
-  KAOPU_BASE_URL?: string;
   RESEND_API_KEY?: string;
   METRICS?: AnalyticsEngineDataset;
   DOCUMENT_QUEUE?: Queue;

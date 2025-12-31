@@ -5,7 +5,7 @@
 Polaris is a multi-worker Cloudflare application designed for healthcare patient management. It relies on edge computing for low latency and high scalability.
 
 User-facing copy refers to the generic "AI" assistant; the stack currently uses
-Gemini (with Kaopu fallback) for model execution.
+Google Gemini (via `@google/genai`) for model execution.
 
 ## Core Components
 
@@ -14,7 +14,7 @@ The backend logic is distributed across several micro-workers:
 
 *   **`app`**: The primary entry point. Handles server-side rendering (SSR) of the React Router frontend and user-facing API routes.
 *   **`api`**: A dedicated REST API worker for external integrations.
-*   **`doc`**: Handles document ingestion. It retrieves binaries from R2, performs OCR (via AI providers Gemini/Kaopu), and extracts structured data.
+*   **`doc`**: Handles document ingestion. It retrieves binaries from R2, performs OCR via Gemini, and extracts structured data.
 *   **`ai`**: Processes background AI tasks like summarization and deep search.
 *   **`molecular-tumor-board`**: Runs deep research across paired pathology and genomics reports, writes tumor board outputs, and finalizes credit-based payments.
 *   **`notification`**: Manages email delivery and push notifications.
@@ -51,7 +51,7 @@ graph TD
     
     DocWorker --> R2[(R2 Storage)]
     DocWorker --> D1
-    DocWorker --> Gemini[Gemini 2.5 / Kaopu]
+    DocWorker --> Gemini[Gemini (gemini-3-flash-preview)]
     
     AIWorker --> D1
     AIWorker --> Gemini

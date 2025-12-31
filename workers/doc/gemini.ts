@@ -1,7 +1,6 @@
 import { Buffer } from "node:buffer";
 import { GoogleGenAI, ThinkingLevel } from "@google/genai";
 import type { GenaiProviderMode } from "@workers/lib/genai/config";
-import { createKaopuClient } from "@workers/lib/kaopu/client";
 import OpenAI from "openai";
 import { getDocument } from "pdfjs-dist/legacy/build/pdf.mjs";
 import type {
@@ -16,9 +15,6 @@ const MAX_GENERATE_ATTEMPTS = 3;
 const BACKOFF_BASE_MS = 750;
 const UPLOAD_POLL_INTERVAL_MS = 1_000;
 const UPLOAD_TIMEOUT_MS = 120_000;
-const REMOTE_OCR_TIMEOUT_MS = 30_000;
-const REMOTE_OCR_MAX_ATTEMPTS = 2;
-const REMOTE_OCR_BACKOFF_BASE_MS = 1_000;
 const OPENAI_COMPLETION_TIMEOUT_MS = 45_000;
 const OPENAI_COMPLETION_MAX_ATTEMPTS = 2;
 const OPENAI_COMPLETION_BACKOFF_MS = 1_500;
@@ -101,25 +97,12 @@ type GenerateOptions = {
     apiKey: string;
     client?: GoogleGenAI;
   };
-  kaopu?: {
-    apiKey: string;
-    baseUrl: string;
-    ocrModel?: string;
-    client?: OpenAI;
-  };
   openAi?: {
     apiKey: string;
     baseUrl: string;
     client?: OpenAI;
     model?: string;
     defaultHeaders?: Record<string, string>;
-    ocrEndpoint?: string;
-    ocrApiKey?: string;
-  };
-  remoteOcr?: {
-    endpoint: string;
-    apiKey?: string;
-    fileName?: string;
   };
   providerMode?: GenaiProviderMode;
 };
@@ -140,160 +123,6 @@ type GeminiContent = {
   role: "user";
   parts: GeminiPart[];
 };
-
-type RemoteOcrOptions = NonNullable<GenerateOptions["remoteOcr"]>;
-
-async function generateWithRemoteOcr(
-  options: GenerateOptions,
-  remote: RemoteOcrOptions,
-): Promise<GeminiMarkdownResult> {
-  const startedAt = Date.now();
-  const endpoint = remote.endpoint?.trim();
-  if (!endpoint) {
-    throw new GeminiExtractionError("Remote OCR endpoint is not configured");
-  }
-
-  const fileName = remote.fileName ?? buildRemoteFileName(options.mimeType);
-  const fileBase64 = Buffer.from(options.buffer).toString("base64");
-  const response = await fetch(endpoint, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      ...(remote.apiKey ? { "x-api-key": remote.apiKey } : {}),
-    },
-    body: JSON.stringify({
-      filename: fileName,
-      file_base64: fileBase64,
-      is_bundle_subdocument: false,
-    }),
-  });
-
-  if (!response.ok) {
-    throw new GeminiExtractionError(
-      `Remote OCR request failed with status ${response.status}`,
-    );
-  }
-
-  const payload = (await response.json()) as Record<string, unknown>;
-  const rawText =
-    typeof payload.raw_text === "string" ? payload.raw_text.trim() : "";
-  if (!rawText) {
-    throw new GeminiExtractionError("Remote OCR returned empty text output");
-  }
-
-  const summaryText = extractSummaryText(payload.summary);
-  const latencyMs = Date.now() - startedAt;
-
-  return {
-    markdown: rawText,
-    summary: summaryText || rawText.slice(0, 500),
-    rawResponse: payload,
-    model: "remote_ocr",
-    latencyMs,
-  };
-}
-
-async function generateWithKaopuImage(
-  options: GenerateOptions,
-): Promise<GeminiMarkdownResult> {
-  if (!options.kaopu) {
-    throw new GeminiExtractionError("Kaopu OCR configuration missing");
-  }
-  const startedAt = Date.now();
-  const client =
-    options.kaopu.client ??
-    createKaopuClient({
-      apiKey: options.kaopu.apiKey,
-      baseUrl: options.kaopu.baseUrl,
-    });
-
-  const model = options.kaopu.ocrModel ?? "hunyuanocr";
-  const encoded = Buffer.from(options.buffer).toString("base64");
-  const response = await client.chat.completions.create({
-    model,
-    messages: [
-      {
-        role: "user",
-        content: [
-          {
-            type: "text",
-            text: "Extract all legible text from this image. Preserve line breaks and section order. Do not summarize.",
-          },
-          {
-            type: "image_url",
-            image_url: {
-              url: `data:${options.mimeType};base64,${encoded}`,
-            },
-          },
-        ],
-      },
-    ],
-    max_tokens: 4096,
-  });
-
-  const text = extractChatMessage(response);
-  if (!text) {
-    throw new GeminiExtractionError("Kaopu OCR returned empty text");
-  }
-
-  const latencyMs = Date.now() - startedAt;
-  return {
-    markdown: text,
-    summary: text.slice(0, 500),
-    rawResponse: response,
-    model,
-    latencyMs,
-  };
-}
-
-function extractChatMessage(response: OpenAI.Chat.Completions.ChatCompletion) {
-  const choice = response.choices?.[0];
-  const content = choice?.message?.content as unknown;
-  if (typeof content === "string") {
-    return content.trim();
-  }
-  if (Array.isArray(content)) {
-    return (content as Array<unknown>)
-      .map((part: unknown) => {
-        if (typeof part === "string") return part;
-        if (part && typeof part === "object" && "text" in part) {
-          const value = (part as { text?: unknown }).text;
-          return typeof value === "string" ? value : "";
-        }
-        return "";
-      })
-      .join("")
-      .trim();
-  }
-  return "";
-}
-
-function extractSummaryText(summary: unknown): string {
-  if (!summary) return "";
-  if (typeof summary === "string") return summary.trim();
-  if (typeof summary === "object") {
-    const maybe = summary as Record<string, unknown>;
-    const findings = maybe.key_findings;
-    if (Array.isArray(findings)) {
-      const joined = findings
-        .map((item) => (typeof item === "string" ? item.trim() : ""))
-        .filter(Boolean)
-        .join("\n");
-      if (joined) return joined;
-    }
-    const documentType =
-      typeof maybe.document_type === "string" ? maybe.document_type : "";
-    if (documentType) return documentType;
-  }
-  return "";
-}
-
-function buildRemoteFileName(mimeType: string): string {
-  const normalised = mimeType.toLowerCase();
-  if (normalised.includes("pdf")) return "document.pdf";
-  if (normalised.includes("word")) return "document.docx";
-  return "document.bin";
-}
 
 function resolveOpenAiModel(model?: string): string {
   const trimmed = model?.trim();
@@ -316,36 +145,6 @@ export async function generateGeminiMarkdown(
   const providerMode = options.providerMode ?? "auto";
   const googleConfig = options.google;
   const openAiConfig = options.openAi;
-  const isPdf =
-    options.mimeType === "application/pdf" ||
-    options.mimeType === "application/octet-stream";
-  const isWord =
-    options.mimeType ===
-      "application/vnd.openxmlformats-officedocument.wordprocessingml.document" ||
-    options.mimeType === "application/msword";
-
-  if (options.remoteOcr && (isPdf || isWord)) {
-    try {
-      const result = await generateWithRemoteOcr(options, options.remoteOcr);
-      return attachDocumentType(result);
-    } catch (error) {
-      options.logger.warn(
-        "Remote OCR failed, falling back to Gemini-based ingestion",
-        { error: error instanceof Error ? error.message : String(error) },
-      );
-    }
-  }
-
-  if (options.kaopu && options.ingestStrategy === "gemini_image") {
-    try {
-      const result = await generateWithKaopuImage(options);
-      return attachDocumentType(result);
-    } catch (error) {
-      options.logger.warn("Kaopu OCR failed, falling back to Gemini", {
-        error: error instanceof Error ? error.message : String(error),
-      });
-    }
-  }
 
   if (googleConfig && providerMode !== "openai") {
     try {
@@ -586,49 +385,25 @@ async function generatePdfMarkdownWithOpenAi(
     const isScanned =
       textualRatio < MIN_TEXTUAL_PAGE_RATIO ||
       averageChars < MIN_AVERAGE_CHAR_THRESHOLD;
-    const remoteOcrEndpoint = options.openAi?.ocrEndpoint?.trim();
-    const remoteOcrApiKey = options.openAi?.ocrApiKey?.trim();
-    const canUseRemoteOcr = Boolean(isScanned && remoteOcrEndpoint);
-    let usedRemoteOcr = false;
 
     if (isScanned) {
-      if (remoteOcrEndpoint) {
-        options.logger.info("PDF appears scanned; using remote OCR endpoint.", {
-          endpoint: remoteOcrEndpoint,
-          textualRatio,
-          averageChars,
-          apiKeyPresent: Boolean(remoteOcrApiKey),
-        });
-      } else {
-        options.logger.warn(
-          "PDF appears scanned but no OCR endpoint is configured; falling back to raw text placeholders.",
-          { textualRatio, averageChars },
-        );
-      }
+      options.logger.warn(
+        "PDF appears scanned; OpenAI-compatible fallback does not perform OCR in this runtime.",
+        { textualRatio, averageChars },
+      );
     }
 
-    let sourceText: string;
-    if (canUseRemoteOcr && remoteOcrEndpoint) {
-      usedRemoteOcr = true;
-      sourceText = await performRemoteOcrForPdf(
-        options.buffer,
-        remoteOcrEndpoint,
-        options.logger,
-        remoteOcrApiKey,
-      );
-    } else {
-      sourceText = pages
-        .map((page) => {
-          const hasText = page.text.trim().length > 0;
-          const fallbackMessage = isScanned
-            ? "(image-only page; OCR unavailable in this runtime)"
-            : "(no visible text)";
-          return `Page ${page.pageNumber}:\n${
-            hasText ? page.text : fallbackMessage
-          }`;
-        })
-        .join("\n\n");
-    }
+    const sourceText = pages
+      .map((page) => {
+        const hasText = page.text.trim().length > 0;
+        const fallbackMessage = isScanned
+          ? "(image-only page; OCR unavailable in this runtime)"
+          : "(no visible text)";
+        return `Page ${page.pageNumber}:\n${
+          hasText ? page.text : fallbackMessage
+        }`;
+      })
+      .join("\n\n");
 
     if (!sourceText.trim()) {
       throw new GeminiExtractionError(
@@ -690,8 +465,6 @@ async function generatePdfMarkdownWithOpenAi(
           averageChars,
           textualRatio,
           isScanned,
-          ocrSkipped: isScanned && !usedRemoteOcr,
-          remoteOcr: usedRemoteOcr,
         },
       }),
       model: response.model ?? modelOverride,
@@ -785,100 +558,18 @@ async function extractPdfText(pdf: PDFDocumentProxy) {
   return { pages, totalChars, textualPages };
 }
 
-async function performRemoteOcrForPdf(
-  buffer: ArrayBuffer,
-  endpoint: string,
-  logger: GeminiLogger,
-  apiKey?: string,
-) {
-  let lastError: unknown;
-
-  for (let attempt = 1; attempt <= REMOTE_OCR_MAX_ATTEMPTS; attempt += 1) {
-    const { controller, cancel } = createAbortController(REMOTE_OCR_TIMEOUT_MS);
-    try {
-      const response = await fetch(endpoint, {
-        method: "POST",
-        headers: {
-          "content-type": "application/pdf",
-          accept: "application/json,text/plain",
-          ...(apiKey ? { "x-api-key": apiKey } : {}),
-        },
-        body: buffer,
-        signal: controller.signal,
-      });
-      cancel();
-
-      if (!response.ok) {
-        const retryable =
-          response.status === 408 ||
-          response.status === 429 ||
-          response.status >= 500;
-        if (retryable && attempt < REMOTE_OCR_MAX_ATTEMPTS) {
-          logger.warn("Remote OCR service returned retryable status", {
-            attempt,
-            status: response.status,
-          });
-          await delay(
-            computeRetryDelay(REMOTE_OCR_BACKOFF_BASE_MS, attempt, 15_000),
-          );
-          continue;
-        }
-        const errorBody = await readErrorBody(response);
-        throw new GeminiExtractionError(
-          `Remote OCR service returned ${response.status}`,
-          {
-            status: response.status,
-            cause: errorBody,
-          },
-        );
-      }
-
-      const text = await parseRemoteOcrResponse(response);
-      logger.info("Remote OCR service succeeded", {
-        endpoint,
-        responseBytes: text.length,
-        attempt,
-      });
-      return text;
-    } catch (error) {
-      cancel();
-      lastError = error;
-      const retryable =
-        isAbortError(error) ||
-        isRetryable(error) ||
-        extractStatus(error) === 503;
-      logger.warn("Remote OCR service request failed", {
-        attempt,
-        retryable,
-        error: error instanceof Error ? error.message : String(error),
-      });
-      if (!retryable || attempt === REMOTE_OCR_MAX_ATTEMPTS) {
-        throw new GeminiExtractionError("Remote OCR service request failed", {
-          cause: error,
-        });
-      }
-      await delay(
-        computeRetryDelay(REMOTE_OCR_BACKOFF_BASE_MS, attempt, 15_000),
-      );
-    }
-  }
-
-  throw new GeminiExtractionError("Remote OCR service request failed", {
-    cause: lastError,
-  });
-}
-
 async function buildContents(
   client: GoogleGenAI,
   options: GenerateOptions,
 ): Promise<{ contents: GeminiContent[]; uploadedFileName: string | null }> {
   const prompt = buildPrompt(options.documentTitle, options.language);
+  const mimeType = resolveIngestMimeType(options);
 
   if (options.ingestStrategy === "gemini_pdf") {
     const file = await uploadDocumentFile(
       client,
       options.buffer,
-      options.mimeType,
+      mimeType,
       options.documentTitle,
       options.logger,
     );
@@ -898,7 +589,7 @@ async function buildContents(
             { text: prompt },
             {
               fileData: {
-                mimeType: options.mimeType,
+                mimeType,
                 fileUri,
               },
             },
@@ -917,7 +608,7 @@ async function buildContents(
           { text: prompt },
           {
             inlineData: {
-              mimeType: options.mimeType,
+              mimeType,
               data: bufferToBase64(options.buffer),
             },
           },
@@ -1230,6 +921,31 @@ function bufferToBase64(buffer: ArrayBuffer): string {
   return btoa(binary);
 }
 
+function resolveIngestMimeType(options: GenerateOptions): string {
+  const mimeType = options.mimeType.trim().toLowerCase();
+  if (options.ingestStrategy === "gemini_pdf") {
+    if (
+      (mimeType === "application/octet-stream" || mimeType.length === 0) &&
+      isPdfHeader(options.buffer)
+    ) {
+      return "application/pdf";
+    }
+  }
+  return options.mimeType;
+}
+
+function isPdfHeader(buffer: ArrayBuffer): boolean {
+  const view = new Uint8Array(buffer.slice(0, 5));
+  return (
+    view.length === 5 &&
+    view[0] === 0x25 &&
+    view[1] === 0x50 &&
+    view[2] === 0x44 &&
+    view[3] === 0x46 &&
+    view[4] === 0x2d
+  );
+}
+
 function createDisplayName(title: string | null) {
   const fallback = "patient-document.pdf";
   const base = title?.trim() || fallback;
@@ -1304,45 +1020,6 @@ function isAbortError(error: unknown): boolean {
     return (error as { name?: unknown }).name === "AbortError";
   }
   return false;
-}
-
-async function readErrorBody(response: Response) {
-  const contentType = response.headers.get("content-type") ?? "";
-  if (contentType.includes("application/json")) {
-    return response.json().catch(() => undefined);
-  }
-  return response.text().catch(() => undefined);
-}
-
-async function parseRemoteOcrResponse(response: Response): Promise<string> {
-  const contentType = response.headers.get("content-type") ?? "";
-  let text: string | undefined;
-  if (contentType.includes("application/json")) {
-    const payload = (await response.json().catch(() => null)) as Record<
-      string,
-      unknown
-    > | null;
-    if (payload) {
-      text =
-        typeof payload.text === "string"
-          ? payload.text
-          : typeof payload.markdown === "string"
-            ? payload.markdown
-            : typeof payload.raw_text === "string"
-              ? payload.raw_text
-              : undefined;
-    }
-  } else {
-    text = await response.text();
-  }
-
-  if (!text || !text.trim()) {
-    throw new GeminiExtractionError(
-      "Remote OCR service returned an empty response",
-      { status: response.status },
-    );
-  }
-  return text;
 }
 
 async function callOpenAiWithRetry<T>(

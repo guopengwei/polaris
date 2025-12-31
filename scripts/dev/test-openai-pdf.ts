@@ -58,8 +58,6 @@ async function main() {
   }
   const baseUrl = process.env.OPENAI_BASE_URL ?? "https://openrouter.ai/api/v1";
   const openAiModel = process.env.OPENAI_MODEL;
-  const ocrEndpoint = process.env.OPENAI_OCR_ENDPOINT;
-  const ocrApiKey = process.env.OPENAI_OCR_API_KEY;
   const providerMode =
     (process.env.GENAI_PROVIDER_MODE as "auto" | "google" | "openai") ??
     "openai";
@@ -97,8 +95,6 @@ async function main() {
       baseUrl,
       model: openAiModel,
       defaultHeaders,
-      ocrEndpoint,
-      ocrApiKey,
     },
   });
 
