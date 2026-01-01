@@ -105,7 +105,7 @@ export function LanguageSwitcher({
       >
         <SelectTrigger
           size={size}
-          className="min-w-32 justify-between"
+          className="min-w-0 max-w-36 justify-between sm:min-w-32 sm:max-w-none"
           aria-label={common.languageSwitcher.label}
         >
           <GlobeIcon className="size-4 text-muted-foreground" />
