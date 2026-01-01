@@ -89,29 +89,31 @@ export default function LandingRoute() {
       <header className="sticky top-0 z-app-header border-border/40 border-b bg-background/80 pt-safe backdrop-blur-sm">
         <Container
           maxWidth="7xl"
-          className="flex items-center justify-between py-4"
+          className="flex flex-wrap items-center justify-between gap-3 py-3 sm:py-4"
         >
           <Link to="/">
-            <AppLogo />
+            <AppLogo compact />
           </Link>
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center justify-end gap-2 sm:gap-3">
             <ColorSchemeToggle />
             <LanguageSwitcher size="sm" />
-            <Button asChild variant="ghost">
+            <Button asChild size="sm" variant="ghost">
               <Link to={href("/auth/sign-in")}>{common.actions.signIn}</Link>
             </Button>
-            <Button asChild size="sm">
-              <Link to={href("/auth/sign-up")}>
-                {common.actions.getStarted}
-              </Link>
-            </Button>
+            <div className="flex basis-full justify-end sm:basis-auto">
+              <Button asChild size="sm">
+                <Link to={href("/auth/sign-up")}>
+                  {common.actions.getStarted}
+                </Link>
+              </Button>
+            </div>
           </div>
         </Container>
       </header>
 
       <main className="flex-1">
         {/* Hero Section */}
-        <section className="relative overflow-hidden pt-20 pb-28">
+        <section className="relative overflow-hidden pt-12 pb-20 sm:pt-20 sm:pb-28">
           <div className="-z-10 absolute inset-0 bg-[radial-gradient(45rem_50rem_at_top,theme(colors.primary.100),transparent)] opacity-20 dark:opacity-10" />
           <Container maxWidth="7xl">
             <div className="mx-auto max-w-3xl text-center">
