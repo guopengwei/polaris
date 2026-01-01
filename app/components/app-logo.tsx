@@ -12,12 +12,17 @@ export function AppLogo({ compact = false }: AppLogoProps) {
 
   return (
     <div className={cn("flex items-center gap-3", compact && "gap-2")}>
-      <PolarisWordmark
-        className={cn("block h-8 dark:hidden", compact && "h-7 sm:h-8")}
-      />
+      {compact ? (
+        <>
+          <PolarisIcon className="block h-7 w-7 sm:hidden dark:hidden" />
+          <PolarisWordmark className="hidden h-8 sm:block dark:hidden" />
+        </>
+      ) : (
+        <PolarisWordmark className="block h-8 dark:hidden" />
+      )}
       <div className="hidden items-center gap-2 dark:flex">
         <PolarisIcon className="h-8 w-8" />
-        <div className="leading-tight">
+        <div className={cn("leading-tight", compact && "hidden sm:block")}>
           <span
             className={cn(
               "block font-semibold text-base text-sidebar-foreground",
