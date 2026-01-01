@@ -19,7 +19,9 @@ export function ExecutiveSummaryTab({
 }: {
   report: GuidelineAnalysisPayload;
 }) {
-  const t = useTranslations().dashboard.guidelines.components.executiveSummary;
+  const translations = useTranslations();
+  const t = translations.dashboard.guidelines.components.executiveSummary;
+  const common = translations.common;
 
   const assessmentVariants = {
     compliant: {
@@ -40,7 +42,10 @@ export function ExecutiveSummaryTab({
     },
   };
 
-  const assessmentConfig = assessmentVariants[report.overallAssessment];
+  const assessmentConfig = assessmentVariants[report.overallAssessment] ?? {
+    variant: "outline" as const,
+    label: common.messages.unknown,
+  };
 
   return (
     <div className="w-full min-w-0 space-y-6 py-4">

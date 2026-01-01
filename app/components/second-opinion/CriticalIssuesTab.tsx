@@ -13,8 +13,10 @@ export function CriticalIssuesTab({
 }: {
   report: SecondOpinionPayload;
 }) {
-  const t = useTranslations().dashboard.secondOpinionPage.report.criticalIssues;
-  const badgesT = useTranslations().dashboard.secondOpinionPage.report.badges;
+  const translations = useTranslations();
+  const t = translations.dashboard.secondOpinionPage.report.criticalIssues;
+  const badgesT = translations.dashboard.secondOpinionPage.report.badges;
+  const common = translations.common;
   // Sort red flags by severity
   const sortedRedFlags = [...report.redFlags].sort((a, b) => {
     const severityOrder = { critical: 0, high: 1, moderate: 2 };
@@ -27,7 +29,7 @@ export function CriticalIssuesTab({
     return urgencyOrder[a.urgency] - urgencyOrder[b.urgency];
   });
 
-  const getSeverityConfig = (severity: "critical" | "high" | "moderate") => {
+  const getSeverityConfig = (severity: string) => {
     const configs = {
       critical: {
         variant: "destructive" as const,
@@ -45,7 +47,13 @@ export function CriticalIssuesTab({
         label: badgesT.severity.moderate,
       },
     };
-    return configs[severity];
+    return (
+      configs[severity as keyof typeof configs] ?? {
+        variant: "outline" as const,
+        className: "",
+        label: common.messages.unknown,
+      }
+    );
   };
 
   const hasIssues =

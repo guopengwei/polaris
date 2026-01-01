@@ -36,12 +36,13 @@ import {
 } from "~/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "~/components/ui/tabs";
 import { Textarea } from "~/components/ui/textarea";
+import { useAuthUser } from "~/hooks/use-auth-user";
 import { useRelativeTimeFormatter } from "~/hooks/use-relative-time";
 import {
   CREDITS_PER_ANALYSIS,
   getRunsFromCredits,
 } from "~/lib/constants/credits";
-import { isPatientRole } from "~/lib/constants/roles";
+import { isCaregiverRole, isPatientRole } from "~/lib/constants/roles";
 import { useAdaptivePolling } from "~/lib/hooks/use-adaptive-polling";
 import { useI18n, useTranslations } from "~/lib/i18n/context";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries";
@@ -144,6 +145,52 @@ export async function loader({ request }: LoaderFunctionArgs) {
     fetchGuidelineAnalyses(user.id),
     fetchGuidelineJobs(user.id),
   ]);
+  const redactedAnalyses = analyses.map((analysis) => ({
+    ...analysis,
+    secondOpinions: analysis.secondOpinions.map((opinion) => ({
+      ...opinion,
+      report: opinion.report
+        ? ({
+            ...opinion.report,
+            candidAssessment: undefined,
+          } as unknown as NonNullable<typeof opinion.report>)
+        : opinion.report,
+    })),
+  }));
+  const redactedJobs = jobs.map((job) => {
+    if (job.type !== "second-opinion") {
+      return job;
+    }
+
+    if (!job.result || typeof job.result !== "object") {
+      return job;
+    }
+
+    if (Array.isArray(job.result)) {
+      return job;
+    }
+
+    const result = job.result as Record<string, unknown>;
+    if ("candidAssessment" in result) {
+      const { candidAssessment: _candidAssessment, ...rest } = result;
+      return { ...job, result: rest };
+    }
+
+    if (
+      "report" in result &&
+      result.report &&
+      typeof result.report === "object" &&
+      !Array.isArray(result.report)
+    ) {
+      const report = result.report as Record<string, unknown>;
+      if ("candidAssessment" in report) {
+        const { candidAssessment: _candidAssessment, ...rest } = report;
+        return { ...job, result: { ...result, report: rest } };
+      }
+    }
+
+    return job;
+  });
 
   const { language } = await resolveRequestLanguage(request);
   const metaTitle =
@@ -151,8 +198,8 @@ export async function loader({ request }: LoaderFunctionArgs) {
 
   return data<LoaderData>({
     patient: { name: user.name ?? null },
-    analyses,
-    jobs,
+    analyses: redactedAnalyses,
+    jobs: redactedJobs,
     metaTitle,
   });
 }
@@ -860,8 +907,10 @@ function SecondOpinionDisplay({
   opinion: GuidelineAnalysisView["secondOpinions"][number];
 }) {
   const [activeTab, setActiveTab] = useState("overview");
+  const { user } = useAuthUser();
   const t = useTranslations().dashboard.secondOpinionPage;
   const formatRelativeTime = useRelativeTimeFormatter();
+  const canViewCandid = isCaregiverRole(user.role) || user.role === "admin";
 
   if (!opinion.report) {
     return (
@@ -931,12 +980,14 @@ function SecondOpinionDisplay({
             >
               {t.tabs.actions}
             </TabsTrigger>
-            <TabsTrigger
-              value="candid"
-              className="min-w-[140px] whitespace-normal text-xs sm:text-sm"
-            >
-              {t.tabs.candid}
-            </TabsTrigger>
+            {canViewCandid ? (
+              <TabsTrigger
+                value="candid"
+                className="min-w-[140px] whitespace-normal text-xs sm:text-sm"
+              >
+                {t.tabs.candid}
+              </TabsTrigger>
+            ) : null}
           </TabsList>
 
           <TabsContent value="overview">
@@ -959,9 +1010,11 @@ function SecondOpinionDisplay({
             <ActionPlanTab report={report} />
           </TabsContent>
 
-          <TabsContent value="candid">
-            <CandidAssessmentTab report={report} />
-          </TabsContent>
+          {canViewCandid ? (
+            <TabsContent value="candid">
+              <CandidAssessmentTab report={report} />
+            </TabsContent>
+          ) : null}
         </Tabs>
       </CardContent>
     </Card>

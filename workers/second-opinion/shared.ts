@@ -36,6 +36,7 @@ import {
   type DifferentialDiagnosis,
   type DoctorQuestion,
   type IdentifiedGap,
+  type NCCNCategory,
   type PatientAction,
   type Priority,
   type RecommendedTest,
@@ -607,6 +608,7 @@ Respond ONLY in valid JSON format with this EXACT structure:
 - All top-level keys shown above are required. Every nested array must be present even if empty; when empty, the surrounding narrative (explanation/rationale) must state why no entries were provided.
 - Trim every string and write in sentence case or markdown lists. Do not output placeholders such as "N/A" or "TBD".
 - Enforce enumerations exactly as defined (e.g., urgency ∈ {"immediate","high","moderate","routine"}). Never invent new enum values.
+- Enum values are CASE-SENSITIVE. Use exact tokens only (e.g., "moderate" not "medium", "important" not "high", "needs_verification" not "needs verification").
 - Deduplicate entries (no repeated questions, actions, gaps, or keywords). Each bullet/question/action must reference a unique patient insight.
 - Every rationale/context/explanation must cite a concrete fact from the patient summary or analysis (diagnosis, biomarker, treatment line, comorbidity, timing, lab value, etc.).
 - For \`alternativeOptions\`, \`recommendedTests\`, \`gapsIdentified\`, \`patientActions\`, and \`questionsForOncologist\`, ensure counts respect the min/max listed above. If clinical reality prevents meeting the minimum, return the closest feasible count and clearly justify the shortfall in the related narrative field.
@@ -681,11 +683,19 @@ Generate your second opinion now, following the 5-step reasoning framework above
 
   return {
     executiveSummary: parsed.executiveSummary ?? "",
-    overallConfidence: parsed.overallConfidence ?? "moderate",
+    overallConfidence: normaliseConfidence(
+      parsed.overallConfidence,
+      "moderate",
+    ),
     diagnosticCertainty: {
-      assessment:
-        parsed.diagnosticCertainty?.assessment ?? "needs_verification",
-      confidence: parsed.diagnosticCertainty?.confidence ?? "moderate",
+      assessment: normaliseDiagnosticCertaintyAssessment(
+        parsed.diagnosticCertainty?.assessment,
+        "needs_verification",
+      ),
+      confidence: normaliseConfidence(
+        parsed.diagnosticCertainty?.confidence,
+        "moderate",
+      ),
       explanation: parsed.diagnosticCertainty?.explanation ?? "",
       differentialDiagnoses: Array.isArray(
         parsed.diagnosticCertainty?.differentialDiagnoses,
@@ -701,7 +711,7 @@ Generate your second opinion now, following the 5-step reasoning framework above
       )
         ? parsed.diagnosticCertainty.recommendedTests.map((test) => ({
             test: test?.test ?? "",
-            urgency: test?.urgency ?? "routine",
+            urgency: normaliseUrgency(test?.urgency, "routine"),
             rationale: test?.rationale ?? "",
           }))
         : [],
@@ -719,9 +729,9 @@ Generate your second opinion now, following the 5-step reasoning framework above
             name: option?.name ?? "",
             rationale: option?.rationale ?? "",
             evidenceLevel: option?.evidenceLevel ?? "",
-            nccnCategory: option?.nccnCategory ?? undefined,
+            nccnCategory: normaliseNccnCategory(option?.nccnCategory),
             tradeoffs: option?.tradeoffs ?? "",
-            confidence: option?.confidence ?? "moderate",
+            confidence: normaliseConfidence(option?.confidence, "moderate"),
           }))
         : [],
       clinicalTrialMatching: Array.isArray(
@@ -748,28 +758,28 @@ Generate your second opinion now, following the 5-step reasoning framework above
     gapsIdentified: Array.isArray(parsed.gapsIdentified)
       ? parsed.gapsIdentified.map((gap) => ({
           gap: gap?.gap ?? "",
-          urgency: gap?.urgency ?? "routine",
+          urgency: normaliseUrgency(gap?.urgency, "routine"),
           impact: gap?.impact ?? "",
         }))
       : [],
     redFlags: Array.isArray(parsed.redFlags)
       ? parsed.redFlags.map((flag) => ({
           flag: flag?.flag ?? "",
-          severity: flag?.severity ?? "moderate",
+          severity: normaliseRedFlagSeverity(flag?.severity, "moderate"),
           reasoning: flag?.reasoning ?? "",
         }))
       : [],
     questionsForOncologist: Array.isArray(parsed.questionsForOncologist)
       ? parsed.questionsForOncologist.map((q) => ({
           question: q?.question ?? "",
-          priority: q?.priority ?? "helpful",
+          priority: normalisePriority(q?.priority, "helpful"),
           context: q?.context ?? "",
         }))
       : [],
     patientActions: Array.isArray(parsed.patientActions)
       ? parsed.patientActions.map((action) => ({
           action: action?.action ?? "",
-          urgency: action?.urgency ?? "routine",
+          urgency: normaliseUrgency(action?.urgency, "routine"),
           rationale: action?.rationale ?? "",
         }))
       : [],
@@ -946,6 +956,136 @@ export async function updateSecondOpinionStage(
       updatedAt: now,
     });
   }
+}
+
+function normaliseEnumInput(value: unknown): string {
+  if (typeof value !== "string") return "";
+  return value
+    .trim()
+    .toLowerCase()
+    .replace(/[\s-]+/g, "_");
+}
+
+function normaliseConfidence(
+  value: unknown,
+  fallback: Confidence = "moderate",
+): Confidence {
+  const normalized = normaliseEnumInput(value);
+  if (normalized === "high") return "high";
+  if (
+    normalized === "moderate" ||
+    normalized === "medium" ||
+    normalized === "mid"
+  ) {
+    return "moderate";
+  }
+  if (normalized === "low") return "low";
+  if (normalized.includes("moderate") || normalized.includes("medium")) {
+    return "moderate";
+  }
+  if (normalized.includes("high")) return "high";
+  if (normalized.includes("low")) return "low";
+  return fallback;
+}
+
+type DiagnosticCertaintyAssessment =
+  SecondOpinionPayload["diagnosticCertainty"]["assessment"];
+
+function normaliseDiagnosticCertaintyAssessment(
+  value: unknown,
+  fallback: DiagnosticCertaintyAssessment = "needs_verification",
+): DiagnosticCertaintyAssessment {
+  const normalized = normaliseEnumInput(value);
+  if (normalized === "high") return "high";
+  if (normalized === "moderate" || normalized === "medium") return "moderate";
+  if (
+    normalized === "needs_verification" ||
+    normalized === "needsverify" ||
+    normalized.includes("verify") ||
+    normalized.includes("uncertain")
+  ) {
+    return "needs_verification";
+  }
+  return fallback;
+}
+
+function normaliseUrgency(
+  value: unknown,
+  fallback: Urgency = "routine",
+): Urgency {
+  const normalized = normaliseEnumInput(value);
+  if (normalized === "immediate") return "immediate";
+  if (normalized === "high") return "high";
+  if (normalized === "moderate" || normalized === "medium") return "moderate";
+  if (normalized === "routine" || normalized === "low") return "routine";
+  if (
+    normalized === "urgent" ||
+    normalized === "asap" ||
+    normalized.includes("immed")
+  ) {
+    return "immediate";
+  }
+  if (normalized.includes("high")) return "high";
+  if (normalized.includes("moderate") || normalized.includes("medium")) {
+    return "moderate";
+  }
+  if (normalized.includes("routine") || normalized.includes("low")) {
+    return "routine";
+  }
+  return fallback;
+}
+
+function normalisePriority(
+  value: unknown,
+  fallback: Priority = "helpful",
+): Priority {
+  const normalized = normaliseEnumInput(value);
+  if (normalized === "critical") return "critical";
+  if (normalized === "important") return "important";
+  if (normalized === "helpful") return "helpful";
+  if (normalized === "urgent" || normalized === "asap") return "critical";
+  if (normalized === "high") return "important";
+  if (normalized === "medium") return "important";
+  if (normalized === "low") return "helpful";
+  if (normalized.includes("crit")) return "critical";
+  if (normalized.includes("import")) return "important";
+  if (normalized.includes("help")) return "helpful";
+  return fallback;
+}
+
+type RedFlagSeverity = RedFlag["severity"];
+
+function normaliseRedFlagSeverity(
+  value: unknown,
+  fallback: RedFlagSeverity = "moderate",
+): RedFlagSeverity {
+  const normalized = normaliseEnumInput(value);
+  if (normalized === "critical") return "critical";
+  if (normalized === "high") return "high";
+  if (normalized === "moderate" || normalized === "medium") return "moderate";
+  if (normalized.includes("crit")) return "critical";
+  if (normalized.includes("high") || normalized.includes("severe"))
+    return "high";
+  return fallback;
+}
+
+function normaliseNccnCategory(value: unknown): NCCNCategory | undefined {
+  if (value == null) return undefined;
+  if (typeof value !== "string") return undefined;
+  const normalized = value.trim().toUpperCase().replace(/\s+/g, "");
+  if (
+    !normalized ||
+    normalized === "N/A" ||
+    normalized === "NA" ||
+    normalized === "NONE"
+  ) {
+    return undefined;
+  }
+  if (normalized === "1") return "1";
+  if (normalized === "2A") return "2A";
+  if (normalized === "2B") return "2B";
+  if (normalized === "3") return "3";
+  return undefined;
 }
 
 function normaliseStringArray(value: string[] | undefined): string[] {

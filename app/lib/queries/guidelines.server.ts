@@ -8,6 +8,7 @@ import {
   guidelineJobs,
   secondOpinionReports,
 } from "~/lib/database/schema";
+import { normalizeGuidelineAnalysisPayload } from "~/lib/guideline/report";
 
 // Legacy format (for backward compatibility)
 export type GuidelineSections = {
@@ -90,8 +91,8 @@ export async function fetchGuidelineAnalyses(
 
   return runs.map((run) => {
     // Parse the comprehensive report from the 'analysis' field
-    const comprehensiveReport = safeParseJson<GuidelineAnalysisPayload>(
-      run.analysis,
+    const comprehensiveReport = normalizeGuidelineAnalysisPayload(
+      safeParseJson(run.analysis),
     );
 
     const relatedOpinions = opinions.filter(
