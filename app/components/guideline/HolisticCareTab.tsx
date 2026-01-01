@@ -20,9 +20,9 @@ import { useTranslations } from "~/lib/i18n/context";
 import { InfoCallout, SectionCard } from "./utils";
 
 export function HolisticCareTab({ holistic }: { holistic: HolisticSection }) {
-  const t = useTranslations().dashboard.guidelines.components.holistic;
-
-  const common = useTranslations().common;
+  const translations = useTranslations();
+  const t = translations.dashboard.guidelines.components.holistic;
+  const common = translations.common;
 
   const familialPatternLabels = {
     likely_familial: t.patterns.likelyFamilial,
@@ -173,10 +173,13 @@ export function HolisticCareTab({ holistic }: { holistic: HolisticSection }) {
               </h4>
               <Badge
                 variant={
-                  familialPatternVariants[holistic.psychosocial.familialPattern]
+                  familialPatternVariants[
+                    holistic.psychosocial.familialPattern
+                  ] ?? "secondary"
                 }
               >
-                {familialPatternLabels[holistic.psychosocial.familialPattern]}
+                {familialPatternLabels[holistic.psychosocial.familialPattern] ??
+                  common.messages.unknown}
               </Badge>
             </div>
 

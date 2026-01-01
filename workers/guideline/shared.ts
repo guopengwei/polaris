@@ -10,6 +10,7 @@ import {
 } from "~/lib/database/schema";
 import { parseGeminiJson } from "~/lib/gemini/parse-json";
 import { getResponseText } from "~/lib/gemini/response";
+import { normalizeGuidelineAnalysisPayload } from "~/lib/guideline/report";
 import { getLanguageName } from "~/lib/i18n/language-names";
 import { ensureLatestSnapshot } from "~/lib/services/patient-context.server";
 import nccnGuidelines from "../../config/nccn.json";
@@ -323,6 +324,7 @@ Return a comprehensive JSON object with the following structure:
 - Provide **at least 3** entries in \`clinicalTrialKeywords\` and ensure each entry contains a minimum of 3 distinct keywords tailored to the patient's tumor biology.
 - Ensure every string value is trimmed (no leading/trailing whitespace) and uses sentence case where appropriate.
 - Enforce the allowed enumerations exactly as specified (e.g., \`markerType\` ∈ {"prognostic","predictive","both"}, \`urgency\` ∈ {"immediate","high","moderate"}). Do not invent new enum values.
+- Enum values are CASE-SENSITIVE. Use exact tokens only (e.g., "moderate" not "medium", "partially_compliant" not "partial compliance").
 - \`protocol\` arrays must contain 1-6 concrete steps (drug names, doses, or procedures). Do not return empty arrays for protocols.
 
 # TONE & STYLE
@@ -355,9 +357,10 @@ Return ONLY the JSON object, no additional text.`;
   });
 
   const raw = getResponseText(response);
-  const parsed = parseGeminiJson<GuidelineAnalysisPayload>(raw);
+  const parsed = parseGeminiJson<unknown>(raw);
+  const normalized = normalizeGuidelineAnalysisPayload(parsed);
 
-  if (!parsed || !parsed.diagnosis || !parsed.executiveSummary) {
+  if (!normalized) {
     logger.warn("Guideline analysis returned empty/invalid JSON", {
       reason: "parse_failure",
       summaryLength: patientSummary.length,
@@ -403,52 +406,7 @@ Return ONLY the JSON object, no additional text.`;
     };
   }
 
-  // Validate and normalize the parsed response
-  return {
-    diagnosis: {
-      oneLineSummary: parsed.diagnosis.oneLineSummary ?? "",
-      tnmStaging: parsed.diagnosis.tnmStaging ?? null,
-      molecularProfile: parsed.diagnosis.molecularProfile ?? [],
-      criticalDataGaps: parsed.diagnosis.criticalDataGaps ?? [],
-    },
-    treatmentStrategy: {
-      decisionTree: parsed.treatmentStrategy?.decisionTree ?? [],
-      visualTimeline: parsed.treatmentStrategy?.visualTimeline ?? [],
-      clinicalTrialKeywords:
-        parsed.treatmentStrategy?.clinicalTrialKeywords ?? [],
-    },
-    toxicityManagement: {
-      sideEffectMatrix: parsed.toxicityManagement?.sideEffectMatrix ?? [],
-      prehabilitationPlan: parsed.toxicityManagement?.prehabilitationPlan ?? [],
-    },
-    holisticCare: {
-      nutritionalStrategy: {
-        dietaryApproach:
-          parsed.holisticCare?.nutritionalStrategy?.dietaryApproach ?? "",
-        specificRecommendations:
-          parsed.holisticCare?.nutritionalStrategy?.specificRecommendations ??
-          [],
-        supplementInteractions:
-          parsed.holisticCare?.nutritionalStrategy?.supplementInteractions ??
-          [],
-      },
-      psychosocial: {
-        heritableRiskAnalysis:
-          parsed.holisticCare?.psychosocial?.heritableRiskAnalysis ?? "",
-        familialPattern:
-          parsed.holisticCare?.psychosocial?.familialPattern ??
-          "likely_sporadic",
-        caregiverGuidance:
-          parsed.holisticCare?.psychosocial?.caregiverGuidance ?? "",
-      },
-    },
-    questionsForDoctor: parsed.questionsForDoctor ?? [],
-    overallAssessment: parsed.overallAssessment ?? "needs_optimization",
-    complianceScore: Number.isFinite(parsed.complianceScore)
-      ? parsed.complianceScore
-      : 0,
-    executiveSummary: parsed.executiveSummary ?? "",
-  };
+  return normalized;
 }
 
 export async function upsertAnalysisRun(

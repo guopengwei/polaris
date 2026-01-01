@@ -30,7 +30,10 @@ export function PriorityBadge({ priority }: { priority: Priority }) {
     },
   };
 
-  const config = variants[priority];
+  const config = variants[priority] ?? {
+    variant: "outline" as const,
+    label: t.likelihood.unknown,
+  };
   return <Badge variant={config.variant}>{config.label}</Badge>;
 }
 
@@ -60,7 +63,11 @@ export function UrgencyBadge({ urgency }: { urgency: Urgency }) {
     },
   };
 
-  const config = variants[urgency];
+  const config = variants[urgency] ?? {
+    variant: "outline" as const,
+    className: "",
+    label: t.likelihood.unknown,
+  };
   return (
     <Badge variant={config.variant} className={config.className}>
       {config.label}
@@ -89,7 +96,11 @@ export function ConfidenceBadge({ confidence }: { confidence: Confidence }) {
     },
   };
 
-  const config = variants[confidence];
+  const config = variants[confidence] ?? {
+    variant: "outline" as const,
+    className: "",
+    label: t.likelihood.unknown,
+  };
   return (
     <Badge variant={config.variant} className={config.className}>
       {config.label}

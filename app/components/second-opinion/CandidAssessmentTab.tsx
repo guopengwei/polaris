@@ -1,6 +1,8 @@
 import type { SecondOpinionPayload } from "@workers/second-opinion/types";
 import { HeartPulseIcon } from "lucide-react";
 import { Markdown } from "~/components/ui/markdown";
+import { useAuthUser } from "~/hooks/use-auth-user";
+import { isCaregiverRole } from "~/lib/constants/roles";
 import { useTranslations } from "~/lib/i18n/context";
 import { InfoCallout, SectionCard } from "./utils";
 
@@ -9,9 +11,16 @@ export function CandidAssessmentTab({
 }: {
   report: SecondOpinionPayload;
 }) {
+  const { user } = useAuthUser();
   const translations = useTranslations();
   const t = translations.dashboard.secondOpinionPage.report.candidAssessment;
   const tabs = translations.dashboard.secondOpinionPage.tabs;
+  const canViewCandid = isCaregiverRole(user.role) || user.role === "admin";
+
+  if (!canViewCandid) {
+    return null;
+  }
+
   return (
     <div className="w-full min-w-0 space-y-6 py-4">
       <SectionCard
