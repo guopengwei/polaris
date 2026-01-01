@@ -94,19 +94,17 @@ export default function LandingRoute() {
           <Link to="/">
             <AppLogo compact />
           </Link>
-          <div className="flex flex-wrap items-center justify-end gap-2 sm:gap-3">
+          <div className="flex items-center justify-end gap-2 sm:gap-3">
             <ColorSchemeToggle />
             <LanguageSwitcher size="sm" />
             <Button asChild size="sm" variant="ghost">
               <Link to={href("/auth/sign-in")}>{common.actions.signIn}</Link>
             </Button>
-            <div className="flex basis-full justify-end sm:basis-auto">
-              <Button asChild size="sm">
-                <Link to={href("/auth/sign-up")}>
-                  {common.actions.getStarted}
-                </Link>
-              </Button>
-            </div>
+            <Button asChild size="sm">
+              <Link to={href("/auth/sign-up")}>
+                {common.actions.getStarted}
+              </Link>
+            </Button>
           </div>
         </Container>
       </header>
