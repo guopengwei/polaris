@@ -5,7 +5,7 @@
     "build": "WRANGLER_LOG_PATH=.wrangler/logs react-router build",
     "dev": "WRANGLER_LOG_PATH=.wrangler/logs react-router dev",
     "preview": "npm run build && vite preview",
-    "deploy": "WRANGLER_LOG_PATH=.wrangler/logs react-router build && NODE_ENV=production WRANGLER_LOG_PATH=.wrangler/logs wrangler deploy",
+    "deploy": "node scripts/deploy.mjs",
     "deploy:all": "node ./scripts/deploy-all-workers.mjs",
     "deploy:all:staging": "node ./scripts/deploy-all-workers.mjs --env staging",
     "deploy:all:production": "node ./scripts/deploy-all-workers.mjs --env production",

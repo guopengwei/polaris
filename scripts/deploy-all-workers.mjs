@@ -8,6 +8,13 @@ import { fileURLToPath } from "node:url";
 const __filename = fileURLToPath(import.meta.url);
 const projectRoot = dirname(dirname(__filename));
 
+const MAX_RETRIES = 5;
+const RETRY_DELAY = 5000;
+
+function sleep(ms) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
 /**
  * Find all wrangler config files in the project root
  * Workers are deployed in a specific order to respect service bindings:
@@ -146,7 +153,38 @@ async function deployWorker(configPath, envName, dryRun) {
     return;
   }
 
-  await execCommand("pnpm", args);
+  let success = false;
+  let lastError;
+
+  for (let i = 1; i <= MAX_RETRIES; i++) {
+    try {
+      if (i > 1) {
+        console.log(
+          `\n🔄 Retry attempt ${i}/${MAX_RETRIES} for ${configPath}...`,
+        );
+      }
+      await execCommand("pnpm", args);
+      success = true;
+      break;
+    } catch (error) {
+      lastError = error;
+      console.error(
+        `\n⚠️  Deployment failed (attempt ${i}/${MAX_RETRIES}): ${error.message}`,
+      );
+
+      if (i < MAX_RETRIES) {
+        console.log(`⏳ Waiting ${RETRY_DELAY / 1000}s before retrying...`);
+        await sleep(RETRY_DELAY);
+      }
+    }
+  }
+
+  if (!success) {
+    throw (
+      lastError ||
+      new Error(`Failed to deploy ${configPath} after ${MAX_RETRIES} attempts`)
+    );
+  }
 }
 
 /**
