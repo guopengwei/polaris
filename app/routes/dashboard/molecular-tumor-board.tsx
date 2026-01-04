@@ -614,7 +614,12 @@ function resolveMolecularTumorBoardLastError(
   lastError: string,
   t: ReturnType<typeof useTranslations>["dashboard"]["molecularTumorBoard"],
 ) {
-  if (lastError.toLowerCase().includes("deep research fetch failed (499)")) {
+  const normalized = lastError.toLowerCase();
+  if (
+    normalized.includes("deep research fetch failed (499)") ||
+    normalized.includes("gemini failed") ||
+    normalized.includes("gemini did not return")
+  ) {
     return t.viewer.failedHint;
   }
   return lastError;
@@ -676,7 +681,7 @@ function MolecularTumorBoardProgressCard({
           </div>
         </div>
         <Badge variant="outline" className="bg-white/50 dark:bg-black/20">
-          {t.viewer.deepResearchAgent}
+          {task.agent || t.viewer.deepResearchAgent}
         </Badge>
       </CardContent>
     </Card>

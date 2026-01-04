@@ -10,7 +10,7 @@ documents via Gemini Deep Research, with PHI anonymization and credit gating.
 1.  **Source detection:** Loads the latest ready pathology and genomics documents
     for the patient (document type inference uses inline `Document Type:` cues
     plus pathology/genomics heuristics).
-2.  **Payment gating:** Charges `MOLECULAR_TUMOR_BOARD_CREDITS` (18) through the
+2.  **Payment gating:** Charges `MOLECULAR_TUMOR_BOARD_CREDITS` (9) through the
     payment gate; the app surfaces 402 responses as `PaymentRequired` prompts.
 3.  **Task enqueue:** Writes an `ai_tasks` row (`taskType: molecular_tumor_board`)
     and a `molecular_tumor_board_reports` record, then enqueues
