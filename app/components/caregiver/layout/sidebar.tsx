@@ -90,7 +90,7 @@ export function SupportTeamSidebar({
       className="group-data-[side=left]:border-border/40"
       {...props}
     >
-      <SidebarHeader>
+      <SidebarHeader className="pb-4">
         <SidebarMenu>
           <SidebarMenuItem>
             <SidebarMenuButton

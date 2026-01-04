@@ -21,8 +21,8 @@ import {
 export const MOLECULAR_TUMOR_BOARD_TASK_TYPE = "molecular_tumor_board" as const;
 const MOLECULAR_TUMOR_BOARD_SERVICE_TYPE = "molecular_tumor_board" as const;
 
-export const DEFAULT_DEEP_RESEARCH_AGENT =
-  "deep-research-pro-preview-12-2025" as const;
+export const DEFAULT_MOLECULAR_TUMOR_BOARD_MODEL =
+  "gemini-3-pro-preview" as const;
 
 const PROMPT_VERSION = 3 as const;
 
@@ -388,7 +388,7 @@ export async function startMolecularTumorBoardTask(
     );
   }
 
-  const agent = input.agent ?? DEFAULT_DEEP_RESEARCH_AGENT;
+  const agent = input.agent ?? DEFAULT_MOLECULAR_TUMOR_BOARD_MODEL;
   const inputHash = await deriveTumorBoardInputHash({
     pathologyText: pathology.extractedText,
     genomicsText: genomics.extractedText,

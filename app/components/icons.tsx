@@ -9,13 +9,13 @@ interface IconProps {
 export function PolarisIcon({ className }: IconProps) {
   const { common } = useTranslations();
   return (
-    <>
+    <div className={cn("relative", className)}>
       <img
         src="/polaris-icon.svg"
         alt={common.brand.polarisIconAlt}
         width={48}
         height={48}
-        className={cn("block dark:hidden", className)}
+        className="block h-full w-full dark:hidden"
         loading="lazy"
       />
       <img
@@ -23,24 +23,34 @@ export function PolarisIcon({ className }: IconProps) {
         alt={common.brand.polarisIconAlt}
         width={48}
         height={48}
-        className={cn("hidden dark:block", className)}
+        className="hidden h-full w-full dark:block"
         loading="lazy"
       />
-    </>
+    </div>
   );
 }
 
 export function PolarisWordmark({ className }: IconProps) {
   const { common } = useTranslations();
   return (
-    <img
-      src="/polaris-logo.svg"
-      alt={common.brand.polarisWordmarkAlt}
-      width={200}
-      height={48}
-      className={cn("h-8 w-auto", className)}
-      loading="lazy"
-    />
+    <div className={cn("relative h-8 w-auto", className)}>
+      <img
+        src="/polaris-logo.svg"
+        alt={common.brand.polarisWordmarkAlt}
+        width={200}
+        height={48}
+        className="block h-full w-auto dark:hidden"
+        loading="lazy"
+      />
+      <img
+        src="/polaris-logo-white.svg"
+        alt={common.brand.polarisWordmarkAlt}
+        width={200}
+        height={48}
+        className="hidden h-full w-auto dark:block"
+        loading="lazy"
+      />
+    </div>
   );
 }
 

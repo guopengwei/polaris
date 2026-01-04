@@ -1,14 +1,16 @@
 import {
+  ApiError,
   type GenerateContentResponse,
   GoogleGenAI,
   ThinkingLevel,
+  type ToolListUnion,
 } from "@google/genai";
 import {
   createWorkerContext,
   type WorkerContext,
 } from "@workers/shared/context";
 import { getWorkerDb } from "@workers/shared/database";
-import { isHttpError } from "@workers/shared/errors";
+import { HttpError, isHttpError } from "@workers/shared/errors";
 import { jsonResponse } from "@workers/shared/http";
 import { shouldApplyLanguageGuardrail } from "@workers/shared/language-guardrail";
 import {
@@ -34,171 +36,19 @@ import type { MolecularTumorBoardQueueMessage } from "./types";
 
 const MOLECULAR_TUMOR_BOARD_QUEUE_NAME = "polaris-molecular-tumor-board";
 const MOLECULAR_TUMOR_BOARD_TASK_TYPE = "molecular_tumor_board";
-const _DEFAULT_DEEP_RESEARCH_AGENT = "deep-research-pro-preview-12-2025";
+const MOLECULAR_TUMOR_BOARD_MODEL = "gemini-3-pro-preview" as const;
+const GOOGLE_SEARCH_TOOL = { googleSearch: {} } as const;
 const PROMPT_VERSION = 3;
 const MAX_QUEUE_ATTEMPTS = 5;
 const RETRY_DELAY_SECONDS = 60;
+const DEFAULT_MAX_PROCESSING_SECONDS = 45 * 60;
+const DEFAULT_MAX_TOTAL_SECONDS = 6 * 60 * 60;
 
 export type MolecularTumorBoardWorkerEnv = Env & {
   GEMINI_API_KEY?: string;
+  MTB_MAX_PROCESSING_SECONDS?: string;
+  MTB_MAX_TOTAL_SECONDS?: string;
 };
-
-// ---------------------------------------------------------------------------
-// Deep Research API Helpers (Copied to avoid server dependencies)
-// ---------------------------------------------------------------------------
-
-type InteractionStatus = "queued" | "processing" | "completed" | "failed";
-
-interface DeepResearchInteraction {
-  id: string;
-  status: InteractionStatus;
-  outputs?: Array<{ text?: string; [key: string]: unknown }>;
-  error?: unknown;
-  [key: string]: unknown;
-}
-
-interface CreateDeepResearchInteractionInput {
-  input: string;
-  agent: string;
-  background?: boolean;
-  previousInteractionId?: string;
-}
-
-const GEMINI_INTERACTIONS_BASE_URL =
-  "https://generativelanguage.googleapis.com/v1beta/interactions";
-
-class DeepResearchError extends Error {
-  constructor(
-    message: string,
-    public status: number,
-    public detail?: string,
-  ) {
-    super(message);
-    this.name = "DeepResearchError";
-  }
-}
-
-function requireGeminiApiKey(env: MolecularTumorBoardWorkerEnv): string {
-  const apiKey = env.GEMINI_API_KEY;
-  if (!apiKey) {
-    throw new Error("GEMINI_API_KEY is not configured");
-  }
-  return apiKey;
-}
-
-async function readErrorBody(response: Response): Promise<string | null> {
-  try {
-    const body = (await response.json()) as unknown;
-    if (body && typeof body === "object" && "error" in body) {
-      const error = (body as { error?: unknown }).error;
-      if (typeof error === "string") return error;
-      if (error && typeof error === "object" && "message" in error) {
-        const message = (error as { message?: unknown }).message;
-        if (typeof message === "string") return message;
-      }
-      return JSON.stringify(error);
-    }
-    return JSON.stringify(body);
-  } catch {
-    try {
-      return await response.text();
-    } catch {
-      return null;
-    }
-  }
-}
-
-async function geminiInteractionsFetch(
-  env: MolecularTumorBoardWorkerEnv,
-  url: string,
-  init?: RequestInit,
-) {
-  const apiKey = requireGeminiApiKey(env);
-  const headers = new Headers(init?.headers);
-  headers.set("x-goog-api-key", apiKey);
-
-  return await fetch(url, {
-    ...init,
-    headers,
-  });
-}
-
-function parseInteraction(payload: unknown): DeepResearchInteraction {
-  if (!payload || typeof payload !== "object") {
-    throw new Error("Unexpected Deep Research interaction response");
-  }
-  const maybe = payload as Record<string, unknown>;
-  const id = typeof maybe.id === "string" ? maybe.id : null;
-  const status = typeof maybe.status === "string" ? maybe.status : null;
-  if (!id || !status) {
-    throw new Error("Deep Research interaction response missing id/status");
-  }
-  return maybe as unknown as DeepResearchInteraction;
-}
-
-async function createDeepResearchInteraction(
-  env: MolecularTumorBoardWorkerEnv,
-  input: CreateDeepResearchInteractionInput,
-): Promise<DeepResearchInteraction> {
-  const body = {
-    input: input.input,
-    agent: input.agent,
-    background: input.background ?? true,
-    ...(input.previousInteractionId
-      ? { previous_interaction_id: input.previousInteractionId }
-      : null),
-  };
-
-  const response = await geminiInteractionsFetch(
-    env,
-    GEMINI_INTERACTIONS_BASE_URL,
-    {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(body),
-    },
-  );
-
-  if (!response.ok) {
-    const detail = await readErrorBody(response);
-    const message = detail
-      ? `Deep Research create failed (${response.status}): ${detail}`
-      : `Deep Research create failed (${response.status})`;
-    throw new DeepResearchError(message, response.status, detail ?? undefined);
-  }
-
-  return parseInteraction((await response.json()) as unknown);
-}
-
-async function getDeepResearchInteraction(
-  env: MolecularTumorBoardWorkerEnv,
-  interactionId: string,
-): Promise<DeepResearchInteraction> {
-  const response = await geminiInteractionsFetch(
-    env,
-    `${GEMINI_INTERACTIONS_BASE_URL}/${encodeURIComponent(interactionId)}`,
-    { method: "GET" },
-  );
-
-  if (!response.ok) {
-    const detail = await readErrorBody(response);
-    const message = detail
-      ? `Deep Research fetch failed (${response.status}): ${detail}`
-      : `Deep Research fetch failed (${response.status})`;
-    throw new DeepResearchError(message, response.status, detail ?? undefined);
-  }
-
-  return parseInteraction((await response.json()) as unknown);
-}
-
-function getDeepResearchOutputText(
-  interaction: DeepResearchInteraction,
-): string | null {
-  const outputs = Array.isArray(interaction.outputs) ? interaction.outputs : [];
-  const last = outputs.at(-1);
-  const text = last && typeof last.text === "string" ? last.text : null;
-  return text && text.trim().length > 0 ? text : null;
-}
 
 function createGeminiClient(env: MolecularTumorBoardWorkerEnv): {
   google: GoogleGenAI;
@@ -219,6 +69,68 @@ function getResponseText(response: GenerateContentResponse): string | null {
   } catch {
     return null;
   }
+}
+
+function resolveTumorBoardModel(agent: unknown): string {
+  if (typeof agent === "string" && agent.startsWith("gemini-")) {
+    return agent;
+  }
+  return MOLECULAR_TUMOR_BOARD_MODEL;
+}
+
+async function generateMolecularTumorBoardReport(
+  client: { google: GoogleGenAI },
+  input: { prompt: string; model: string },
+): Promise<string> {
+  const tools: ToolListUnion = [GOOGLE_SEARCH_TOOL];
+
+  let response: GenerateContentResponse;
+  try {
+    response = await client.google.models.generateContent({
+      model: input.model,
+      contents: [{ role: "user", parts: [{ text: input.prompt }] }],
+      config: {
+        topP: 0.95,
+        maxOutputTokens: 65536,
+        tools,
+        thinkingConfig: {
+          thinkingLevel: ThinkingLevel.HIGH,
+        },
+      },
+    });
+  } catch (error) {
+    if (error instanceof HttpError) {
+      throw new HttpError(
+        error.status,
+        `Gemini failed to generate molecular tumor board report (status ${error.status}): ${error.message}`,
+        { cause: error },
+      );
+    }
+    if (error instanceof ApiError) {
+      throw new HttpError(
+        error.status,
+        `Gemini failed to generate molecular tumor board report (status ${error.status}): ${error.message}`,
+        { cause: error },
+      );
+    }
+    const message = error instanceof Error ? error.message : "Unknown error";
+    throw new Error(
+      `Gemini failed to generate molecular tumor board report: ${message}`,
+      { cause: error },
+    );
+  }
+
+  const firstCandidate = response.candidates?.[0];
+  if (firstCandidate?.finishReason === "MAX_TOKENS") {
+    console.warn("Gemini molecular tumor board report truncated (MAX_TOKENS)");
+  }
+
+  const text = getResponseText(response);
+  if (text) {
+    return text.trim();
+  }
+
+  throw new Error("Gemini did not return a molecular tumor board report");
 }
 
 async function applyLanguageGuardrail(
@@ -400,6 +312,41 @@ export default {
           error: failure.message,
         });
         if (retryable) {
+          const db = getWorkerDb(env);
+          const now = new Date();
+          await db
+            .update(aiTasks)
+            .set({
+              status: "queued",
+              lastError: null,
+              startedAt: null,
+              updatedAt: now,
+            })
+            .where(
+              and(
+                eq(aiTasks.id, payload.taskId),
+                eq(aiTasks.patientId, payload.patientId),
+                inArray(aiTasks.status, ["queued", "processing"]),
+              ),
+            );
+          await db
+            .update(molecularTumorBoardReports)
+            .set({
+              status: "queued",
+              lastError: null,
+              startedAt: null,
+              updatedAt: now,
+            })
+            .where(
+              and(
+                eq(molecularTumorBoardReports.id, payload.taskId),
+                eq(molecularTumorBoardReports.patientId, payload.patientId),
+                inArray(molecularTumorBoardReports.status, [
+                  "queued",
+                  "processing",
+                ]),
+              ),
+            );
           msg.retry({ delaySeconds: RETRY_DELAY_SECONDS });
           context.logger.warn(
             "Retrying Molecular Tumor Board task after failure",
@@ -488,93 +435,29 @@ async function processTask(
     message.language || payload.language,
   );
   const now = new Date();
+  const nowMs = now.getTime();
 
-  // -----------------------------------------------------------------------
-  // Step 0: Recovery (Check existing interaction)
-  // -----------------------------------------------------------------------
-  let currentInteraction: DeepResearchInteraction | null = null;
-  if (payload.interactionId) {
-    try {
-      currentInteraction = await getDeepResearchInteraction(
-        context.env,
-        payload.interactionId,
-      );
-    } catch (error) {
-      if (!(error instanceof DeepResearchError)) {
-        throw error;
-      }
+  const maxProcessingSeconds =
+    parsePositiveInt(context.env.MTB_MAX_PROCESSING_SECONDS) ??
+    DEFAULT_MAX_PROCESSING_SECONDS;
+  const maxTotalSeconds =
+    parsePositiveInt(context.env.MTB_MAX_TOTAL_SECONDS) ??
+    DEFAULT_MAX_TOTAL_SECONDS;
 
-      if (
-        error.status === 409 ||
-        error.status === 404 ||
-        error.status === 410
-      ) {
-        logger.warn(
-          "Deep Research interaction unavailable. Resetting interactionId.",
-          { interactionId: payload.interactionId, httpStatus: error.status },
-        );
-        payload.interactionId = undefined;
-        currentInteraction = null;
-      } else if (error.status === 499) {
-        logger.warn(
-          "Deep Research interaction fetch cancelled (499). Re-enqueueing poll.",
-          { interactionId: payload.interactionId, action: message.action },
-        );
+  if (task.status === "processing") {
+    const queuedAtMs = toEpochMs(task.queuedAt) ?? nowMs;
+    const startedAtMs = toEpochMs(task.startedAt);
+    const totalAgeMs = nowMs - queuedAtMs;
+    const processingAgeMs = startedAtMs ? nowMs - startedAtMs : null;
 
-        await db
-          .update(aiTasks)
-          .set({ updatedAt: now })
-          .where(eq(aiTasks.id, message.taskId));
-
-        await db
-          .update(molecularTumorBoardReports)
-          .set({ updatedAt: now })
-          .where(eq(molecularTumorBoardReports.id, message.taskId));
-
-        await enqueuePoll(context.env, message, RETRY_DELAY_SECONDS);
-        return;
-      } else {
-        throw error;
-      }
-    }
-  }
-
-  if (
-    currentInteraction &&
-    message.action === "start" &&
-    resolveAiTaskStatus(currentInteraction.status) === "failed"
-  ) {
-    logger.warn(
-      "Deep Research interaction already failed. Restarting interaction.",
-      { interactionId: currentInteraction.id },
-    );
-    payload.interactionId = undefined;
-    currentInteraction = null;
-  }
-
-  // -----------------------------------------------------------------------
-  // Step 1: Initialize Interaction (if needed)
-  // -----------------------------------------------------------------------
-  if (!payload.interactionId) {
-    logger.info("Initializing Deep Research interaction", {
-      language: jobLanguage,
-    });
-
-    // Load source documents
-    const sources = await getTumorBoardSourcesById(
-      db,
-      message.patientId,
-      payload.sourceDocuments,
-    );
-    const pathology = sources.pathologyReport;
-    const genomics = sources.genomicsReport;
-
-    if (!pathology || !genomics) {
-      const error =
-        "Missing required pathology or genomics report for task input.";
-      logger.error(error, {
-        hasPathology: !!pathology,
-        hasGenomics: !!genomics,
+    if (processingAgeMs && processingAgeMs > maxProcessingSeconds * 1000) {
+      const minutes = Math.round(maxProcessingSeconds / 60);
+      const error = `Molecular tumor board generation timed out after ${minutes}m.`;
+      logger.error("Molecular Tumor Board task timed out", {
+        taskId: message.taskId,
+        reason: "processing_timeout",
+        maxProcessingSeconds,
+        processingAgeSeconds: Math.round(processingAgeMs / 1000),
       });
       await markMolecularTumorBoardFailure(db, {
         taskId: message.taskId,
@@ -585,214 +468,184 @@ async function processTask(
       return;
     }
 
-    // Anonymize
-    const anonymizer = new PhiAnonymizer();
-    const anonymizedPathology = anonymizeTumorBoardDocument(
-      pathology,
-      anonymizer,
-    );
-    const anonymizedGenomics = anonymizeTumorBoardDocument(
-      genomics,
-      anonymizer,
-    );
+    if (totalAgeMs > maxTotalSeconds * 1000) {
+      const hours = Math.round(maxTotalSeconds / 3600);
+      const error = `Molecular tumor board task exceeded max age (${hours}h).`;
+      logger.error("Molecular Tumor Board task timed out", {
+        taskId: message.taskId,
+        reason: "total_timeout",
+        maxTotalSeconds,
+        totalAgeSeconds: Math.round(totalAgeMs / 1000),
+      });
+      await markMolecularTumorBoardFailure(db, {
+        taskId: message.taskId,
+        patientId: message.patientId,
+        error,
+        completedAt: now,
+      });
+      return;
+    }
+  }
 
-    // Build Prompt
-    const prompt = buildMolecularTumorBoardPrompt({
-      language: jobLanguage,
-      pathologyReport: anonymizedPathology,
-      genomicsReport: anonymizedGenomics,
-    });
-
-    // Create Interaction
-    const interaction = await createDeepResearchInteraction(context.env, {
-      input: prompt,
-      agent: payload.agent,
-      background: true,
-    });
-
-    // Update Task
-    payload = {
-      ...payload,
-      interactionId: interaction.id,
-      inputMetrics: {
-        pathologyChars: anonymizedPathology.extractedText.length,
-        genomicsChars: anonymizedGenomics.extractedText.length,
-        totalChars: prompt.length,
-      },
-    };
-
+  if (message.action === "poll") {
     await db
       .update(aiTasks)
-      .set({
-        status: resolveAiTaskStatus(interaction.status),
-        lastError: null,
-        traceId: interaction.id,
-        payload: JSON.stringify(payload),
-        startedAt: now,
-        completedAt: null,
-        updatedAt: now,
-      })
+      .set({ updatedAt: now })
       .where(eq(aiTasks.id, message.taskId));
-
     await db
       .update(molecularTumorBoardReports)
-      .set({
-        status: resolveAiTaskStatus(interaction.status),
-        lastError: null,
-        startedAt: now,
-        completedAt: null,
-        updatedAt: now,
-      })
+      .set({ updatedAt: now })
       .where(eq(molecularTumorBoardReports.id, message.taskId));
-
-    logger.info("Deep Research interaction started", {
-      interactionId: interaction.id,
-    });
-
-    // Schedule Poll
-    await enqueuePoll(context.env, message, 10);
+    logger.info("Molecular Tumor Board poll received", { status: task.status });
     return;
   }
 
-  // -----------------------------------------------------------------------
-  // Step 2: Poll Status
-  // -----------------------------------------------------------------------
-  if (currentInteraction) {
-    const interaction = currentInteraction;
-    const status = resolveAiTaskStatus(interaction.status);
+  const model = resolveTumorBoardModel(payload.agent);
+  const client = createGeminiClient(context.env);
+  const traceId =
+    typeof task.traceId === "string" && task.traceId.trim().length > 0
+      ? task.traceId
+      : crypto.randomUUID();
 
-    if (status === "completed") {
-      let reportMarkdown = getDeepResearchOutputText(interaction);
-      if (!reportMarkdown) {
-        throw new Error("Deep Research completed but output is empty");
-      }
+  logger.info("Generating Molecular Tumor Board report", {
+    language: jobLanguage,
+    model,
+  });
 
-      const client = createGeminiClient(context.env);
-      reportMarkdown = await applyLanguageGuardrail(
-        client,
-        {
-          taskId: message.taskId,
-          expectedLanguage: jobLanguage,
-        },
-        reportMarkdown,
-        logger,
-        metrics,
-        context.requestId,
-      );
-      reportMarkdown = cleanMolecularTumorBoardReportMarkdown(reportMarkdown);
-
-      await db
-        .update(aiTasks)
-        .set({
-          status: "completed",
-          lastError: null,
-          completedAt: now,
-          updatedAt: now,
-        })
-        .where(eq(aiTasks.id, message.taskId));
-
-      await db
-        .update(molecularTumorBoardReports)
-        .set({
-          status: "completed",
-          reportMarkdown,
-          lastError: null,
-          completedAt: now,
-          updatedAt: now,
-        })
-        .where(eq(molecularTumorBoardReports.id, message.taskId));
-
-      await upsertTumorBoardOutput(db, {
-        taskId: message.taskId,
-        reportMarkdown,
-        metadata: {
-          interactionId: interaction.id,
-          agent: payload.agent,
-          language: jobLanguage,
-          generatedAt: now.toISOString(),
-          promptVersion: PROMPT_VERSION,
-        },
-      });
-
-      await finalizeJobPayment(
-        db,
-        message.taskId,
-        "molecular_tumor_board",
-        true,
-      );
-
-      logger.info("Deep Research task completed successfully");
-      return;
-    }
-
-    if (status === "failed") {
-      const lastError =
-        formatDeepResearchError(interaction.error) ?? "Research failed.";
-
-      await db
-        .update(aiTasks)
-        .set({
-          status: "failed",
-          lastError,
-          completedAt: now,
-          updatedAt: now,
-        })
-        .where(eq(aiTasks.id, message.taskId));
-
-      await db
-        .update(molecularTumorBoardReports)
-        .set({
-          status: "failed",
-          lastError,
-          completedAt: now,
-          updatedAt: now,
-        })
-        .where(eq(molecularTumorBoardReports.id, message.taskId));
-
-      await finalizeJobPayment(
-        db,
-        message.taskId,
-        "molecular_tumor_board",
-        false,
-      );
-
-      logger.error("Deep Research task failed", { error: lastError });
-      return;
-    }
-
-    // Still processing
-    // Update heartbeat
-    await db
-      .update(aiTasks)
-      .set({ updatedAt: now })
-      .where(eq(aiTasks.id, message.taskId));
-
-    await db
-      .update(molecularTumorBoardReports)
-      .set({ updatedAt: now })
-      .where(eq(molecularTumorBoardReports.id, message.taskId));
-
-    logger.info("Deep Research task still processing", { status });
-    // Re-enqueue poll with delay (e.g., 30s)
-    await enqueuePoll(context.env, message, 30);
-  }
-}
-
-async function enqueuePoll(
-  env: MolecularTumorBoardWorkerEnv,
-  message: MolecularTumorBoardQueueMessage,
-  delaySeconds: number,
-) {
-  if (!env.MOLECULAR_TUMOR_BOARD_QUEUE) {
-    throw new Error(
-      "MOLECULAR_TUMOR_BOARD_QUEUE is not bound in worker environment",
-    );
-  }
-  // Use the queue binding to send a message
-  await env.MOLECULAR_TUMOR_BOARD_QUEUE.send(
-    { ...message, action: "poll" },
-    { delaySeconds },
+  const sources = await getTumorBoardSourcesById(
+    db,
+    message.patientId,
+    payload.sourceDocuments,
   );
+  const pathology = sources.pathologyReport;
+  const genomics = sources.genomicsReport;
+
+  if (!pathology || !genomics) {
+    const error =
+      "Missing required pathology or genomics report for task input.";
+    logger.error(error, {
+      hasPathology: !!pathology,
+      hasGenomics: !!genomics,
+    });
+    await markMolecularTumorBoardFailure(db, {
+      taskId: message.taskId,
+      patientId: message.patientId,
+      error,
+      completedAt: now,
+    });
+    return;
+  }
+
+  const anonymizer = new PhiAnonymizer();
+  const anonymizedPathology = anonymizeTumorBoardDocument(
+    pathology,
+    anonymizer,
+  );
+  const anonymizedGenomics = anonymizeTumorBoardDocument(genomics, anonymizer);
+
+  const prompt = buildMolecularTumorBoardPrompt({
+    language: jobLanguage,
+    pathologyReport: anonymizedPathology,
+    genomicsReport: anonymizedGenomics,
+  });
+
+  payload = {
+    ...payload,
+    agent: model,
+    language: jobLanguage,
+    inputMetrics: {
+      pathologyChars: anonymizedPathology.extractedText.length,
+      genomicsChars: anonymizedGenomics.extractedText.length,
+      totalChars: prompt.length,
+    },
+  };
+
+  await db
+    .update(aiTasks)
+    .set({
+      status: "processing",
+      lastError: null,
+      traceId,
+      payload: JSON.stringify(payload),
+      startedAt: now,
+      completedAt: null,
+      updatedAt: now,
+    })
+    .where(eq(aiTasks.id, message.taskId));
+
+  await db
+    .update(molecularTumorBoardReports)
+    .set({
+      status: "processing",
+      lastError: null,
+      agent: model,
+      language: jobLanguage,
+      promptVersion: PROMPT_VERSION,
+      startedAt: now,
+      completedAt: null,
+      updatedAt: now,
+    })
+    .where(eq(molecularTumorBoardReports.id, message.taskId));
+
+  let reportMarkdown = await generateMolecularTumorBoardReport(client, {
+    prompt,
+    model,
+  });
+
+  reportMarkdown = await applyLanguageGuardrail(
+    client,
+    {
+      taskId: message.taskId,
+      expectedLanguage: jobLanguage,
+    },
+    reportMarkdown,
+    logger,
+    metrics,
+    context.requestId,
+  );
+
+  reportMarkdown = cleanMolecularTumorBoardReportMarkdown(reportMarkdown);
+
+  const completedAt = new Date();
+
+  await db
+    .update(aiTasks)
+    .set({
+      status: "completed",
+      lastError: null,
+      completedAt,
+      updatedAt: completedAt,
+    })
+    .where(eq(aiTasks.id, message.taskId));
+
+  await db
+    .update(molecularTumorBoardReports)
+    .set({
+      status: "completed",
+      reportMarkdown,
+      lastError: null,
+      completedAt,
+      updatedAt: completedAt,
+    })
+    .where(eq(molecularTumorBoardReports.id, message.taskId));
+
+  await upsertTumorBoardOutput(db, {
+    taskId: message.taskId,
+    reportMarkdown,
+    metadata: {
+      model,
+      language: jobLanguage,
+      generatedAt: completedAt.toISOString(),
+      promptVersion: PROMPT_VERSION,
+      searchTool: "googleSearch",
+    },
+  });
+
+  await finalizeJobPayment(db, message.taskId, "molecular_tumor_board", true);
+
+  logger.info("Molecular Tumor Board report completed successfully", {
+    model,
+  });
 }
 
 // ---------------------------------------------------------------------------
@@ -980,58 +833,47 @@ ${input.genomicsReport.extractedText}
 </GENOMICS_REPORT>
 
 # OBJECTIVE
-Produce a comprehensive **Molecular Tumor Board Analysis Report** that an oncologist could use to guide discussion and next steps.
+Produce a highly detailed and comprehensive **Molecular Tumor Board Analysis Report** that an oncologist could use to guide discussion and next steps. Prioritize depth of analysis and completeness over brevity.
+
+# EVIDENCE GATHERING (GOOGLE SEARCH)
+Use Google Search grounding to find reputable, up-to-date evidence for key clinical claims:
+- Guidelines (NCCN/ESMO/ASCO), drug labels (FDA/EMA), PubMed-indexed trials, and ClinicalTrials.gov.
+- Prefer sources published within the last 36 months when possible.
 
 # OUTPUT REQUIREMENTS (MARKDOWN)
-Use clear markdown headings. Include tables where helpful. Prefer concise bullets over long paragraphs. Include **citations with URLs** for key claims (guidelines, pivotal trials, resistance mechanisms, drug indications, biomarkers, trial eligibility).
+Use clear markdown headings. Include tables where helpful.
+**CRITICAL:** This must be an extensive, deep-dive clinical analysis. Do not summarize for brevity.
+- Provide comprehensive, detailed explanations for every finding.
+- Explore biological mechanisms and resistance pathways in depth.
+- Include **citations with URLs** for key claims (guidelines, pivotal trials, resistance mechanisms, drug indications, biomarkers, trial eligibility).
 
 # REPORT STRUCTURE
-## 1) Case Summary (1–2 paragraphs)
-- Tumor type, primary site, stage (if stated), specimen type, relevant dates.
-- Current/most recent treatment status (if present).
-- One-line “tumor board question” (e.g., “What are actionable alterations and best therapy/trial options?”).
 
-## 2) Pathology Summary
-- Histology/subtype, grade, stage details (TNM if present), margins, lymph nodes.
-- Key IHC/ISH (ER/PR/HER2, PD-L1, MSI/MMR, ALK/ROS1, etc.) if present.
-- Notes on specimen adequacy for molecular testing.
-- Any discordant/uncertain items that need clarification.
+## 1. Executive Clinical Summary
+A 3-4 sentence high-level overview of the tumor's molecular profile and tumor characteristics analysis on a genetic basis.
 
-## 3) Genomic Findings (Raw → Interpreted)
-Provide a table with columns:
-- Gene / Alteration (HGVS if present)
-- Alteration Type (SNV/indel/CNV/fusion/amp/del)
-- VAF / Copy number / Tumor fraction (if provided)
-- Tier/Classification (AMP/ASCO/CAP tiers if possible)
-- Predicted Functional Effect / Pathway
-- Clinical Significance (oncogenic, likely oncogenic, VUS, benign)
+## 2. Variant Analysis & Biological Significance
+For each pathogenic variant, provide a concise paragraph explaining its biological function and role in tumorigenesis.
+**Crucial:** Discuss potential resistance mechanisms if relevant (e.g., if an EGFR T790M mutation is present alongside an activating mutation).
 
-## 4) Actionability Assessment
-Organize by alteration and include:
-- **On-label therapies** (tumor-type specific indications)
-- **Tumor-agnostic biomarkers** (e.g., MSI-H, TMB-high, NTRK fusions)
-- **Off-label/compassionate** options with rationale
-- **Resistance** biomarkers and implications
-For each therapy: mechanism, evidence level, typical line of therapy, and major safety considerations.
+## 3. Therapeutic Implications
+- **FDA-Approved Therapies (On-Label):** Drugs approved for this specific tumor type with this specific mutation.
+- **Off-Label Therapies:** Drugs approved for other tumor types that target these mutations (with evidence level).
+- **Potential Resistance:** Drugs that are likely ineffective due to specific mutations (e.g., KRAS mutations conferring resistance to anti-EGFR antibodies in CRC).
 
-## 5) Suggested Additional Testing / Data Gaps
-- Missing biomarkers that would materially change management.
-- Recommended confirmatory tests for uncertain OCR items.
-- Germline vs somatic considerations (if relevant).
+## 4. Immunotherapy Assessment
+Analyze the likelihood of response to Immune Checkpoint Inhibitors (ICIs) based on the provided MSI, TMB, and PD-L1 data, combined with specific gene signatures (e.g., STK11/KEAP1 status vs. POLE mutations).
 
-## 6) Clinical Trial Options (Prioritized)
-Provide 5–12 options prioritized by evidence + feasibility.
-For each: trial title, NCT ID, key inclusion criteria, target alteration, phase, geography notes (if available), and why it matches.
+## 5. Cell therapy Assessment
+Analyze the likelihood of response to CAR-T, CAR-NK, TCR-T therapies based on the provided NGS and IHC data.
 
-## 7) Practical Recommendations & Next Steps
-- A short, ordered action plan (next 2 weeks / next 2–8 weeks).
-- Questions to ask the oncologist.
-- If multiple reasonable paths exist, present options with pros/cons.
+## 6. Hereditary Cancer Risk
+Flag any variants that suspect Germline origin (e.g., BRCA1/2 with high VAF, TP53, Lynch Syndrome genes) and recommend if Genetic Counseling is indicated.
 
-## 8) References
+## 7. References
+Cite the key guidelines or landmark trials (e.g., KEYNOTE, AURA3) used to make these decisions.
 - Use a single numbered list (start at 1) that matches inline [n] citations.
 - Each item: concise title, source (journal/year), and a direct URL (PubMed/DOI/guideline/FDA). Do NOT use redirect/grounding URLs.
-- Do NOT add a separate "Sources" section or extra link list. The numbered list above is the only references block.
 
 # QUALITY BAR
 Be explicit about uncertainty. Never invent results not present in the OCR. If a key element is missing, say so.
@@ -1040,26 +882,6 @@ Be explicit about uncertainty. Never invent results not present in the OCR. If a
 
 function escapeAttribute(value: string): string {
   return value.replaceAll('"', "&quot;").replaceAll("\n", " ").trim();
-}
-
-function resolveAiTaskStatus(
-  value: unknown,
-): "queued" | "processing" | "completed" | "failed" {
-  if (value === "queued") return "queued";
-  if (value === "processing") return "processing";
-  if (value === "completed") return "completed";
-  if (value === "failed") return "failed";
-  return "processing";
-}
-
-function formatDeepResearchError(value: unknown): string | null {
-  if (!value) return null;
-  if (typeof value === "string") return value;
-  try {
-    return JSON.stringify(value);
-  } catch {
-    return String(value);
-  }
 }
 
 async function upsertTumorBoardOutput(
@@ -1169,6 +991,30 @@ function safeParseJson<T>(value: string | null | undefined): T | null {
   } catch {
     return null;
   }
+}
+
+function parsePositiveInt(value: string | undefined): number | null {
+  if (!value) return null;
+  const parsed = Number.parseInt(value, 10);
+  if (!Number.isFinite(parsed) || parsed <= 0) return null;
+  return parsed;
+}
+
+function toEpochMs(
+  value: Date | number | string | null | undefined,
+): number | null {
+  if (value == null) return null;
+  if (value instanceof Date) return value.getTime();
+  if (typeof value === "number") {
+    return value < 10_000_000_000 ? value * 1000 : value;
+  }
+
+  const parsed = Date.parse(value);
+  if (!Number.isNaN(parsed)) return parsed;
+
+  const asNumber = Number.parseInt(value, 10);
+  if (Number.isNaN(asNumber)) return null;
+  return asNumber < 10_000_000_000 ? asNumber * 1000 : asNumber;
 }
 
 function toIsoString(

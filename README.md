@@ -159,7 +159,7 @@ Polaris employs a microservices architecture with specialized workers:
 
 **Clinical Decision Support & Localization (Dec 2025)**:
 - Launched the **Molecular Tumor Board** feature and worker to synthesize paired pathology and genomics documents into board-style reports.
-- Added a credit-based paywall for molecular pathology runs (`MOLECULAR_TUMOR_BOARD_CREDITS` = 18) with PaymentRequired prompts and billing integration.
+- Added a credit-based paywall for molecular pathology runs (`MOLECULAR_TUMOR_BOARD_CREDITS` = 9) with PaymentRequired prompts and billing integration.
 - Hardened document type inference (inline `Document Type:` parsing plus pathology/genomics/radiology heuristics) to improve pairing and ingestion accuracy.
 - Rebranded Gemini-facing UI copy to a generic "AI" label and refreshed clinical terminology (roles, recommendations, statuses, priorities) across all locales.
 
