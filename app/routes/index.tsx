@@ -89,29 +89,42 @@ export default function LandingRoute() {
       <header className="sticky top-0 z-app-header border-border/40 border-b bg-background/80 pt-safe backdrop-blur-sm">
         <Container
           maxWidth="7xl"
-          className="flex flex-wrap items-center justify-between gap-3 py-3 sm:py-4"
+          className="grid grid-cols-2 items-center gap-x-3 gap-y-2 py-3 sm:flex sm:justify-between sm:gap-3 sm:py-4"
         >
           <Link to="/">
             <AppLogo compact />
           </Link>
-          <div className="flex items-center justify-end gap-2 sm:gap-3">
-            <ColorSchemeToggle />
-            <LanguageSwitcher size="sm" />
-            <Button asChild size="sm" variant="ghost">
-              <Link to={href("/auth/sign-in")}>{common.actions.signIn}</Link>
-            </Button>
+          <div className="justify-self-end sm:hidden">
             <Button asChild size="sm">
               <Link to={href("/auth/sign-up")}>
                 {common.actions.getStarted}
               </Link>
             </Button>
           </div>
+          <div className="col-span-2 flex items-center justify-between gap-2 sm:col-span-1 sm:justify-end sm:gap-3">
+            <div className="flex items-center gap-2">
+              <ColorSchemeToggle />
+              <LanguageSwitcher size="sm" />
+            </div>
+            <div className="flex items-center gap-2">
+              <Button asChild size="sm" variant="ghost">
+                <Link to={href("/auth/sign-in")}>{common.actions.signIn}</Link>
+              </Button>
+              <div className="hidden sm:block">
+                <Button asChild size="sm">
+                  <Link to={href("/auth/sign-up")}>
+                    {common.actions.getStarted}
+                  </Link>
+                </Button>
+              </div>
+            </div>
+          </div>
         </Container>
       </header>
 
       <main className="flex-1">
         {/* Hero Section */}
-        <section className="relative overflow-hidden pt-12 pb-20 sm:pt-20 sm:pb-28">
+        <section className="relative overflow-hidden pt-10 pb-20 sm:pt-20 sm:pb-28">
           <div className="-z-10 absolute inset-0 bg-[radial-gradient(45rem_50rem_at_top,theme(colors.primary.100),transparent)] opacity-20 dark:opacity-10" />
           <Container maxWidth="7xl">
             <div className="mx-auto max-w-3xl text-center">
@@ -124,7 +137,7 @@ export default function LandingRoute() {
                 </Badge>
               </FadeIn>
               <ScrollReveal delay={0.2}>
-                <h1 className="mb-6 font-bold text-4xl leading-tight tracking-tight sm:text-5xl lg:text-6xl">
+                <h1 className="mb-6 font-bold text-3xl leading-tight tracking-tight sm:text-5xl lg:text-6xl">
                   {hero.title}
                   <br />
                   <span className="bg-gradient-to-r from-primary to-primary/60 bg-clip-text text-transparent">
@@ -133,7 +146,7 @@ export default function LandingRoute() {
                 </h1>
               </ScrollReveal>
               <ScrollReveal delay={0.3}>
-                <p className="mb-8 text-lg text-muted-foreground leading-relaxed sm:text-xl">
+                <p className="mb-8 text-base text-muted-foreground leading-relaxed sm:text-xl">
                   {hero.description}
                 </p>
               </ScrollReveal>

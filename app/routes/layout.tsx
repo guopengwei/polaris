@@ -113,19 +113,40 @@ export default function AuthenticatedLayout({
           {isFullShellRoute ? null : (
             <header
               ref={headerRef}
-              className="sticky top-0 z-app-header bg-background/80 pt-safe backdrop-blur-md"
+              className="sticky top-0 z-app-header border-border/40 border-b bg-background/80 pt-safe backdrop-blur-md"
             >
               <Container
                 maxWidth="120rem"
-                className="flex items-center justify-between py-4"
+                className="grid grid-cols-2 items-center gap-x-3 gap-y-2 py-3 sm:flex sm:justify-between sm:gap-3 sm:py-4"
               >
                 <Link
                   to={href("/dashboard")}
                   className="flex items-center gap-2"
                 >
-                  <AppLogo />
+                  <AppLogo compact />
                 </Link>
-                <div className="flex items-center gap-4">
+                <div className="flex items-center justify-end gap-2 sm:hidden">
+                  <Button variant="ghost" size="icon" asChild>
+                    <Link to="/dashboard/todos" aria-label={todosLabel}>
+                      <CircleFadingPlusIcon />
+                    </Link>
+                  </Button>
+                  <UserNav />
+                </div>
+                <div className="col-span-2 flex flex-wrap items-center gap-2 sm:hidden">
+                  {showCreditBalance ? (
+                    <CreditBalanceBadge
+                      balance={paidCredits}
+                      freeTrialCredits={freeTrialCredits}
+                      className="max-w-full flex-wrap gap-x-2 gap-y-1"
+                    />
+                  ) : null}
+                  <div className="ml-auto flex items-center gap-2">
+                    <ColorSchemeToggle />
+                    <LanguageSwitcher size="sm" />
+                  </div>
+                </div>
+                <div className="hidden items-center gap-4 sm:flex">
                   {showCreditBalance ? (
                     <CreditBalanceBadge
                       balance={paidCredits}
