@@ -961,85 +961,178 @@ function mapMolecularTumorBoardPromptSections(
     parseSectionNumber(section.title),
   );
 
+  const numericSectionNumbers = sectionNumbers.filter(
+    (sectionNumber): sectionNumber is number => sectionNumber != null,
+  );
+  const usesPromptV4Numbering =
+    numericSectionNumbers.length > 0 && Math.max(...numericSectionNumbers) >= 8;
+
   const promptSections: Array<{
     value: PromptSectionTab["value"];
     fallbackLabel: string;
     patterns: string[];
     sectionNumber: number;
-  }> = [
-    {
-      value: "executive",
-      fallbackLabel: "Executive Clinical Summary",
-      patterns: [
-        "executive clinical summary",
-        "executive summary",
-        "clinical summary",
-      ],
-      sectionNumber: 1,
-    },
-    {
-      value: "variants",
-      fallbackLabel: "Variant Analysis & Biological Significance",
-      patterns: [
-        "variant analysis",
-        "biological significance",
-        "variant",
-        "mutation",
-      ],
-      sectionNumber: 2,
-    },
-    {
-      value: "therapeutic",
-      fallbackLabel: "Therapeutic Implications",
-      patterns: [
-        "therapeutic implications",
-        "therapeutic",
-        "therapy",
-        "treatment",
-      ],
-      sectionNumber: 3,
-    },
-    {
-      value: "immunotherapy",
-      fallbackLabel: "Immunotherapy Assessment",
-      patterns: [
-        "immunotherapy assessment",
-        "immunotherapy",
-        "immune checkpoint",
-        "ici",
-      ],
-      sectionNumber: 4,
-    },
-    {
-      value: "cell-therapy",
-      fallbackLabel: "Cell therapy Assessment",
-      patterns: [
-        "cell therapy assessment",
-        "cell therapy",
-        "car-t",
-        "car-nk",
-        "tcr-t",
-      ],
-      sectionNumber: 5,
-    },
-    {
-      value: "hereditary",
-      fallbackLabel: "Hereditary Cancer Risk",
-      patterns: [
-        "hereditary cancer risk",
-        "hereditary",
-        "germline",
-        "genetic counseling",
-      ],
-      sectionNumber: 6,
-    },
-    {
-      value: "references",
-      fallbackLabel: "References",
-      patterns: ["references", "reference", "citations", "sources"],
-      sectionNumber: 7,
-    },
-  ];
+  }> = usesPromptV4Numbering
+    ? [
+        {
+          value: "executive",
+          fallbackLabel: "Executive Clinical Summary",
+          patterns: [
+            "executive clinical summary",
+            "executive summary",
+            "clinical summary",
+          ],
+          sectionNumber: 1,
+        },
+        {
+          value: "variants",
+          fallbackLabel: "Variant Analysis & Biological Significance",
+          patterns: [
+            "variant analysis",
+            "biological significance",
+            "variant",
+            "mutation",
+          ],
+          sectionNumber: 2,
+        },
+        {
+          value: "pathway-analysis",
+          fallbackLabel: "Pathway Analysis",
+          patterns: ["pathway analysis", "pathway", "oncogenic pathway"],
+          sectionNumber: 3,
+        },
+        {
+          value: "therapeutic",
+          fallbackLabel: "Therapeutic Implications",
+          patterns: [
+            "therapeutic implications",
+            "therapeutic",
+            "therapy",
+            "treatment",
+          ],
+          sectionNumber: 4,
+        },
+        {
+          value: "immunotherapy",
+          fallbackLabel: "Immunotherapy Assessment",
+          patterns: [
+            "immunotherapy assessment",
+            "immunotherapy",
+            "immune checkpoint",
+            "ici",
+          ],
+          sectionNumber: 5,
+        },
+        {
+          value: "cell-therapy",
+          fallbackLabel: "Cell therapy Assessment",
+          patterns: [
+            "cell therapy assessment",
+            "cell therapy",
+            "car-t",
+            "car-nk",
+            "tcr-t",
+          ],
+          sectionNumber: 6,
+        },
+        {
+          value: "hereditary",
+          fallbackLabel: "Hereditary Cancer Risk",
+          patterns: [
+            "hereditary cancer risk",
+            "hereditary",
+            "germline",
+            "genetic counseling",
+          ],
+          sectionNumber: 7,
+        },
+        {
+          value: "references",
+          fallbackLabel: "References",
+          patterns: ["references", "reference", "citations", "sources"],
+          sectionNumber: 8,
+        },
+      ]
+    : [
+        {
+          value: "executive",
+          fallbackLabel: "Executive Clinical Summary",
+          patterns: [
+            "executive clinical summary",
+            "executive summary",
+            "clinical summary",
+          ],
+          sectionNumber: 1,
+        },
+        {
+          value: "variants",
+          fallbackLabel: "Variant Analysis & Biological Significance",
+          patterns: [
+            "variant analysis",
+            "biological significance",
+            "variant",
+            "mutation",
+          ],
+          sectionNumber: 2,
+        },
+        {
+          value: "pathway-analysis",
+          fallbackLabel: "Pathway Analysis",
+          patterns: ["pathway analysis", "pathway", "oncogenic pathway"],
+          sectionNumber: 0,
+        },
+        {
+          value: "therapeutic",
+          fallbackLabel: "Therapeutic Implications",
+          patterns: [
+            "therapeutic implications",
+            "therapeutic",
+            "therapy",
+            "treatment",
+          ],
+          sectionNumber: 3,
+        },
+        {
+          value: "immunotherapy",
+          fallbackLabel: "Immunotherapy Assessment",
+          patterns: [
+            "immunotherapy assessment",
+            "immunotherapy",
+            "immune checkpoint",
+            "ici",
+          ],
+          sectionNumber: 4,
+        },
+        {
+          value: "cell-therapy",
+          fallbackLabel: "Cell therapy Assessment",
+          patterns: [
+            "cell therapy assessment",
+            "cell therapy",
+            "car-t",
+            "car-nk",
+            "tcr-t",
+          ],
+          sectionNumber: 5,
+        },
+        {
+          value: "hereditary",
+          fallbackLabel: "Hereditary Cancer Risk",
+          patterns: [
+            "hereditary cancer risk",
+            "hereditary",
+            "germline",
+            "genetic counseling",
+          ],
+          sectionNumber: 6,
+        },
+        {
+          value: "references",
+          fallbackLabel: "References",
+          patterns: ["references", "reference", "citations", "sources"],
+          sectionNumber: 7,
+        },
+      ];
 
   const chosenIndexes = new Set<number>();
   const ordered: PromptSectionTab[] = [];

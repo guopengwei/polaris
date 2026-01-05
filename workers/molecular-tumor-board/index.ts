@@ -38,7 +38,7 @@ const MOLECULAR_TUMOR_BOARD_QUEUE_NAME = "polaris-molecular-tumor-board";
 const MOLECULAR_TUMOR_BOARD_TASK_TYPE = "molecular_tumor_board";
 const MOLECULAR_TUMOR_BOARD_MODEL = "gemini-3-pro-preview" as const;
 const GOOGLE_SEARCH_TOOL = { googleSearch: {} } as const;
-const PROMPT_VERSION = 3;
+const PROMPT_VERSION = 4;
 const MAX_QUEUE_ATTEMPTS = 5;
 const RETRY_DELAY_SECONDS = 60;
 const DEFAULT_MAX_PROCESSING_SECONDS = 45 * 60;
@@ -856,21 +856,26 @@ A 3-4 sentence high-level overview of the tumor's molecular profile and tumor ch
 For each pathogenic variant, provide a concise paragraph explaining its biological function and role in tumorigenesis.
 **Crucial:** Discuss potential resistance mechanisms if relevant (e.g., if an EGFR T790M mutation is present alongside an activating mutation).
 
-## 3. Therapeutic Implications
+## 3. Pathway Analysis
+Map reported alterations to key oncogenic pathways (e.g., RTK/RAS/MAPK, PI3K/AKT/mTOR, DNA damage response, cell cycle, WNT/β-catenin, p53, epigenetic modifiers). Include:
+- A short narrative explaining which pathways appear activated/inactivated and how they relate to the tumor phenotype.
+- A table linking genes/variants → pathway(s) → functional effect (activation/loss) → therapeutic opportunities and resistance implications.
+
+## 4. Therapeutic Implications
 - **FDA-Approved Therapies (On-Label):** Drugs approved for this specific tumor type with this specific mutation.
 - **Off-Label Therapies:** Drugs approved for other tumor types that target these mutations (with evidence level).
 - **Potential Resistance:** Drugs that are likely ineffective due to specific mutations (e.g., KRAS mutations conferring resistance to anti-EGFR antibodies in CRC).
 
-## 4. Immunotherapy Assessment
+## 5. Immunotherapy Assessment
 Analyze the likelihood of response to Immune Checkpoint Inhibitors (ICIs) based on the provided MSI, TMB, and PD-L1 data, combined with specific gene signatures (e.g., STK11/KEAP1 status vs. POLE mutations).
 
-## 5. Cell therapy Assessment
+## 6. Cell therapy Assessment
 Analyze the likelihood of response to CAR-T, CAR-NK, TCR-T therapies based on the provided NGS and IHC data.
 
-## 6. Hereditary Cancer Risk
+## 7. Hereditary Cancer Risk
 Flag any variants that suspect Germline origin (e.g., BRCA1/2 with high VAF, TP53, Lynch Syndrome genes) and recommend if Genetic Counseling is indicated.
 
-## 7. References
+## 8. References
 Cite the key guidelines or landmark trials (e.g., KEYNOTE, AURA3) used to make these decisions.
 - Use a single numbered list (start at 1) that matches inline [n] citations.
 - Each item: concise title, source (journal/year), and a direct URL (PubMed/DOI/guideline/FDA). Do NOT use redirect/grounding URLs.
