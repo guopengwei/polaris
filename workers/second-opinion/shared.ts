@@ -320,6 +320,7 @@ export async function performSecondOpinion(
   patientSummary: string,
   analysisJson: string,
   guidelineId: string,
+  guidelineContent: string | null,
   language?: string,
   options?: { strictLanguage?: boolean },
 ): Promise<SecondOpinionPayload> {
@@ -356,6 +357,12 @@ ${analysisJson}
 
 ## Condition Tag
 ${guidelineId}
+
+## Selected NCCN Guideline Excerpt (user-confirmed; may be truncated)
+Use this excerpt as an on-hand reference for standard-of-care regimens/tests for this condition.
+Do NOT summarize the guideline; use it only to assess alignment, gaps, and evidence-based alternatives.
+If the excerpt is incomplete or unclear, use the Google Search tool to verify details.
+${guidelineContent ?? "(No local NCCN excerpt found for this guidelineId.)"}
 
 ---
 
