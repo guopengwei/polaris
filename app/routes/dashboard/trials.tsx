@@ -35,6 +35,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "~/components/ui/card";
 import { Checkbox } from "~/components/ui/checkbox";
 import { Input } from "~/components/ui/input";
 import { Label } from "~/components/ui/label";
+import { Markdown } from "~/components/ui/markdown";
 import { Progress } from "~/components/ui/progress";
 import {
   Select,
@@ -1439,7 +1440,9 @@ function TrialCard({
                 <ClipboardIcon className="size-3.5 opacity-70" />
                 {t.card.analysis}
               </div>
-              {trial.rationale}
+              <Markdown className="[&>*]:overflow-wrap-anywhere">
+                {trial.rationale}
+              </Markdown>
             </div>
           )}
 

@@ -10,6 +10,7 @@ import type {
 import { InfoIcon } from "lucide-react";
 import { Badge } from "~/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "~/components/ui/card";
+import { Markdown } from "~/components/ui/markdown";
 import { useTranslations } from "~/lib/i18n/context";
 
 // Priority badge component
@@ -189,9 +190,9 @@ export function DifferentialDiagnosisTable({
             <p className="font-medium text-muted-foreground text-xs uppercase">
               {t.differentialDiagnoses.columns.clinicalReasoning}
             </p>
-            <p className="break-words text-muted-foreground leading-relaxed">
+            <Markdown className="[&>*]:overflow-wrap-anywhere text-muted-foreground">
               {diagnosis.rationale}
-            </p>
+            </Markdown>
           </div>
         </article>
       ))}
@@ -233,9 +234,9 @@ export function RecommendedTestsTable({ tests }: { tests: RecommendedTest[] }) {
             <p className="font-medium text-muted-foreground text-xs uppercase">
               {t.recommendedTests.columns.whyItHelps}
             </p>
-            <p className="break-words text-muted-foreground leading-relaxed">
+            <Markdown className="[&>*]:overflow-wrap-anywhere text-muted-foreground">
               {test.rationale}
-            </p>
+            </Markdown>
           </div>
         </article>
       ))}
@@ -275,14 +276,18 @@ export function TreatmentOptionCard({
           <span className="break-words font-medium text-muted-foreground">
             {t.labels.rationale}{" "}
           </span>
-          <span className="break-words">{treatment.rationale}</span>
+          <Markdown className="[&>*]:overflow-wrap-anywhere inline">
+            {treatment.rationale}
+          </Markdown>
         </div>
 
         <div>
           <span className="break-words font-medium text-muted-foreground">
             {t.labels.tradeoffs}{" "}
           </span>
-          <span className="break-words">{treatment.tradeoffs}</span>
+          <Markdown className="[&>*]:overflow-wrap-anywhere inline">
+            {treatment.tradeoffs}
+          </Markdown>
         </div>
       </div>
     </div>

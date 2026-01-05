@@ -5,6 +5,7 @@ import {
   ShieldAlertIcon,
 } from "lucide-react";
 import { Badge } from "~/components/ui/badge";
+import { Markdown } from "~/components/ui/markdown";
 import { useTranslations } from "~/lib/i18n/context";
 import { InfoCallout, SectionCard, UrgencyBadge } from "./utils";
 
@@ -111,9 +112,9 @@ export function CriticalIssuesTab({
                           {severityConfig.label}
                         </Badge>
                       </div>
-                      <p className="mt-2 break-words text-red-800 text-sm dark:text-red-200">
+                      <Markdown className="[&>*]:overflow-wrap-anywhere mt-2 text-red-800 text-sm dark:text-red-200">
                         {flag.reasoning}
-                      </p>
+                      </Markdown>
                     </div>
                   );
                 })}
@@ -149,9 +150,9 @@ export function CriticalIssuesTab({
                         <span className="break-words font-medium text-muted-foreground">
                           {t.gaps.potentialImpactLabel}{" "}
                         </span>
-                        <span className="break-words text-muted-foreground">
+                        <Markdown className="[&>*]:overflow-wrap-anywhere inline text-muted-foreground">
                           {gap.impact}
-                        </span>
+                        </Markdown>
                       </div>
                     </div>
                   </div>

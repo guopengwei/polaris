@@ -21,6 +21,7 @@ import { Badge } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "~/components/ui/card";
 import { RouteErrorBoundary } from "~/components/ui/error-boundary";
+import { Markdown } from "~/components/ui/markdown";
 import { Separator } from "~/components/ui/separator";
 import { Textarea } from "~/components/ui/textarea";
 import { useReducedMotion } from "~/hooks/use-reduced-motion";
@@ -41,6 +42,7 @@ import {
   markMessagesAsRead,
   sendMessage,
 } from "~/lib/services/messaging.server";
+import { cn } from "~/lib/utils";
 import { requireUser } from "~/middlewares/auth-guard";
 
 function useMessagesTranslations() {
@@ -591,9 +593,14 @@ function MessageBubble({
             : "border border-border bg-muted"
         }`}
       >
-        <p className="whitespace-pre-wrap break-words text-sm">
+        <Markdown
+          className={cn(
+            "[&>*]:overflow-wrap-anywhere text-sm",
+            isOwn ? "text-primary-foreground" : "text-foreground",
+          )}
+        >
           {message.content}
-        </p>
+        </Markdown>
         <div
           className={`mt-2 flex items-center gap-2 text-xs ${
             isOwn ? "text-primary-foreground/70" : "text-muted-foreground"

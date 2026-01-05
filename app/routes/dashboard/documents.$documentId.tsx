@@ -897,7 +897,11 @@ function DocumentPreviewPanel({
                 </p>
                 <ul className="mt-2 list-disc space-y-1 pl-5 text-muted-foreground text-sm">
                   {highlightItems.map((item) => (
-                    <li key={item.key}>{item.value}</li>
+                    <li key={item.key}>
+                      <Markdown className="[&>*]:overflow-wrap-anywhere inline">
+                        {item.value}
+                      </Markdown>
+                    </li>
                   ))}
                 </ul>
               </div>
@@ -1070,7 +1074,9 @@ function DocumentPreviewPanel({
                         “{annotation.excerpt}”
                       </blockquote>
                     ) : null}
-                    <p className="mt-2 text-foreground">{annotation.body}</p>
+                    <Markdown className="[&>*]:overflow-wrap-anywhere mt-2 text-foreground">
+                      {annotation.body}
+                    </Markdown>
                     <p className="mt-2 text-muted-foreground text-xs">
                       {t.added} {formatRelativeTime(annotation.createdAt)}
                     </p>
@@ -1528,7 +1534,11 @@ function InsightCard({ insight }: { insight: DocumentDetailData["insight"] }) {
             {highlightItems.length ? (
               <ul className="list-disc space-y-1 pl-5 text-muted-foreground text-sm">
                 {highlightItems.map((item) => (
-                  <li key={item.key}>{item.value}</li>
+                  <li key={item.key}>
+                    <Markdown className="[&>*]:overflow-wrap-anywhere inline">
+                      {item.value}
+                    </Markdown>
+                  </li>
                 ))}
               </ul>
             ) : null}

@@ -25,6 +25,7 @@ import { Button } from "~/components/ui/button";
 import { Card, CardContent } from "~/components/ui/card";
 import { Input } from "~/components/ui/input";
 import { Label } from "~/components/ui/label";
+import { Markdown } from "~/components/ui/markdown";
 import {
   ResponsiveDialog,
   ResponsiveDialogClose,
@@ -359,9 +360,9 @@ function ReportsList({ reports }: { reports: PatientSelfReport[] }) {
                 </time>
               </div>
               {report.notes && (
-                <p className="mt-3 text-foreground text-sm leading-relaxed">
+                <Markdown className="[&>*]:overflow-wrap-anywhere mt-3 text-foreground text-sm leading-relaxed">
                   {report.notes}
-                </p>
+                </Markdown>
               )}
             </li>
           ))}

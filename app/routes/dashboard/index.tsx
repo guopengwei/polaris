@@ -29,6 +29,7 @@ import {
   CardHeader,
   CardTitle,
 } from "~/components/ui/card";
+import { Markdown } from "~/components/ui/markdown";
 import { PullToRefresh } from "~/components/ui/pull-to-refresh";
 import { Skeleton } from "~/components/ui/skeleton";
 import {
@@ -535,9 +536,9 @@ function RecentDocumentsPanel({
                     {t.uploaded} {formatRelativeTime(doc.uploadedAt)}
                   </p>
                   {doc.insight?.summary && (
-                    <p className="mt-2 line-clamp-2 text-muted-foreground text-xs">
+                    <Markdown className="[&>*]:overflow-wrap-anywhere mt-2 line-clamp-2 text-muted-foreground text-xs">
                       {doc.insight.summary}
-                    </p>
+                    </Markdown>
                   )}
                 </div>
                 <StatusBadge status={doc.status} />
@@ -604,9 +605,9 @@ function TimelinePanel({
                 >
                   <p className="font-medium text-sm">{event.title}</p>
                   <p className="text-muted-foreground text-xs">{dateLabel}</p>
-                  <p className="mt-2 line-clamp-3 text-muted-foreground text-sm">
+                  <Markdown className="[&>*]:overflow-wrap-anywhere mt-2 line-clamp-3 text-muted-foreground text-sm">
                     {event.description}
-                  </p>
+                  </Markdown>
                 </li>
               );
             })}
@@ -863,7 +864,9 @@ function SelfReportPanel({
                 )}
 
                 {report.notes && (
-                  <p className="mt-2 text-sm leading-relaxed">{report.notes}</p>
+                  <Markdown className="[&>*]:overflow-wrap-anywhere mt-2 text-sm leading-relaxed">
+                    {report.notes}
+                  </Markdown>
                 )}
               </li>
             ))}

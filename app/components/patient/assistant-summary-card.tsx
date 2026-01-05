@@ -1,5 +1,6 @@
 import { SparklesIcon } from "lucide-react";
 import type { ReactNode } from "react";
+import { Markdown } from "~/components/ui/markdown";
 import { useRelativeTimeFormatter } from "~/hooks/use-relative-time";
 import { useTranslations } from "~/lib/i18n/context";
 import { cn } from "~/lib/utils";
@@ -85,7 +86,9 @@ export function AssistantSummaryCard({
             </span>
           </div>
 
-          <p className="leading-relaxed">{summary}</p>
+          <Markdown className="[&>*]:overflow-wrap-anywhere leading-relaxed">
+            {summary}
+          </Markdown>
         </div>
       </div>
 

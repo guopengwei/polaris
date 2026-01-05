@@ -14,6 +14,7 @@ import { PageHeader } from "~/components/layout/page-header";
 import { Button } from "~/components/ui/button";
 import { Card, CardContent } from "~/components/ui/card";
 import { Label } from "~/components/ui/label";
+import { Markdown } from "~/components/ui/markdown";
 import { PullToRefresh } from "~/components/ui/pull-to-refresh";
 import {
   Select,
@@ -391,9 +392,9 @@ function TimelineEventItem({
             {formattedDate}
           </time>
         </div>
-        <p className="mt-2 text-muted-foreground text-sm leading-relaxed md:mt-3">
+        <Markdown className="[&>*]:overflow-wrap-anywhere mt-2 text-muted-foreground text-sm leading-relaxed md:mt-3">
           {event.description}
-        </p>
+        </Markdown>
         {event.documentId && (
           <p className="mt-3 text-xs">
             <Link
