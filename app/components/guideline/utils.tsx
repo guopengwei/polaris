@@ -309,13 +309,13 @@ export function TreatmentPathCard({ path }: { path: TreatmentPath }) {
       <div className="space-y-2">
         <div>
           <p className="break-words font-medium text-sm">{t.protocol}</p>
-          <ul className="mt-1 list-inside list-disc space-y-1">
-            {path.protocol.map((drug) => (
-              <li key={drug} className="break-words text-sm">
-                {drug}
-              </li>
-            ))}
-          </ul>
+          <Markdown className="[&>*]:overflow-wrap-anywhere space-y-2 [&_ul]:mt-1 [&_ul]:ml-0 [&_ul]:list-inside [&_ul]:list-disc [&_ul]:space-y-1">
+            {path.protocol
+              .map((step) => step.trim().replace(/^[•*-]\s+/, ""))
+              .filter(Boolean)
+              .map((step) => `- ${step}`)
+              .join("\n")}
+          </Markdown>
         </div>
 
         <div>
@@ -382,25 +382,31 @@ export function SideEffectMatrix({
             <TableRow key={`${profile.drug}-${idx}`}>
               <TableCell className="font-medium">{profile.drug}</TableCell>
               <TableCell>
-                <ul className="space-y-1 text-sm">
-                  {profile.acute.map((effect, eIdx) => (
-                    <li key={`${effect.slice(0, 20)}-${eIdx}`}>• {effect}</li>
-                  ))}
-                </ul>
+                <Markdown className="[&>*]:overflow-wrap-anywhere space-y-2 [&_ul]:ml-0 [&_ul]:list-inside [&_ul]:list-disc [&_ul]:space-y-1">
+                  {profile.acute
+                    .map((effect) => effect.trim().replace(/^[•*-]\s+/, ""))
+                    .filter(Boolean)
+                    .map((effect) => `- ${effect}`)
+                    .join("\n")}
+                </Markdown>
               </TableCell>
               <TableCell>
-                <ul className="space-y-1 text-sm">
-                  {profile.cumulative.map((effect, eIdx) => (
-                    <li key={`${effect.slice(0, 20)}-${eIdx}`}>• {effect}</li>
-                  ))}
-                </ul>
+                <Markdown className="[&>*]:overflow-wrap-anywhere space-y-2 [&_ul]:ml-0 [&_ul]:list-inside [&_ul]:list-disc [&_ul]:space-y-1">
+                  {profile.cumulative
+                    .map((effect) => effect.trim().replace(/^[•*-]\s+/, ""))
+                    .filter(Boolean)
+                    .map((effect) => `- ${effect}`)
+                    .join("\n")}
+                </Markdown>
               </TableCell>
               <TableCell>
-                <ul className="space-y-1 text-sm">
-                  {profile.longTerm.map((effect, eIdx) => (
-                    <li key={`${effect.slice(0, 20)}-${eIdx}`}>• {effect}</li>
-                  ))}
-                </ul>
+                <Markdown className="[&>*]:overflow-wrap-anywhere space-y-2 [&_ul]:ml-0 [&_ul]:list-inside [&_ul]:list-disc [&_ul]:space-y-1">
+                  {profile.longTerm
+                    .map((effect) => effect.trim().replace(/^[•*-]\s+/, ""))
+                    .filter(Boolean)
+                    .map((effect) => `- ${effect}`)
+                    .join("\n")}
+                </Markdown>
               </TableCell>
             </TableRow>
           ))}
