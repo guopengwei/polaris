@@ -24,7 +24,7 @@ const MOLECULAR_TUMOR_BOARD_SERVICE_TYPE = "molecular_tumor_board" as const;
 export const DEFAULT_MOLECULAR_TUMOR_BOARD_MODEL =
   "gemini-3-pro-preview" as const;
 
-const PROMPT_VERSION = 3 as const;
+const PROMPT_VERSION = 4 as const;
 
 type AiTaskStatus = "queued" | "processing" | "completed" | "failed";
 
