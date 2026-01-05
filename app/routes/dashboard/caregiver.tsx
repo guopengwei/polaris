@@ -1,4 +1,5 @@
 import {
+  ArrowRightIcon,
   CalendarClockIcon,
   CheckCircle2Icon,
   LayoutDashboardIcon,
@@ -13,6 +14,7 @@ import { Badge } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "~/components/ui/card";
 import { Separator } from "~/components/ui/separator";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "~/components/ui/tabs";
 import { useRelativeTimeFormatter } from "~/hooks/use-relative-time";
 import { isCaregiverRole } from "~/lib/constants/roles";
 import { useTranslations } from "~/lib/i18n/context";
@@ -115,6 +117,14 @@ export default function SupportTeamOverviewRoute({
           </span>
         }
         description={overviewDescription}
+        actions={
+          <Button asChild>
+            <Link to="/dashboard/support">
+              {t.goToQueue}
+              <ArrowRightIcon className="ml-2 size-4" />
+            </Link>
+          </Button>
+        }
       />
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -186,62 +196,75 @@ function PatientSections({
   unreadThreads: Set<string>;
 }) {
   const { caregiver: t } = useTranslations().dashboard;
-  return (
-    <div className="grid gap-6 lg:grid-cols-2">
-      <Card className="border-border/70 bg-background">
-        <CardHeader className="flex flex-col gap-2">
-          <CardTitle className="flex items-center gap-2 font-semibold text-lg">
-            {t.activePatientsCount.replace(
-              "{count}",
-              accepted.length.toString(),
-            )}
-          </CardTitle>
-          <p className="text-muted-foreground text-sm">
-            {t.secureAccessDescription}
-          </p>
-        </CardHeader>
-        <CardContent className="grid gap-4">
-          {accepted.length === 0 ? (
-            <EmptyState
-              title={t.readyToSupport}
-              description={t.readyToSupportDescription}
-            />
-          ) : (
-            accepted.map((relationship) => (
-              <PatientRow
-                key={relationship.id}
-                relationship={relationship}
-                unreadThreads={unreadThreads}
-              />
-            ))
-          )}
-        </CardContent>
-      </Card>
 
-      <Card className="border-border/70 bg-background">
-        <CardHeader className="flex flex-col gap-2">
-          <CardTitle className="flex items-center gap-2 font-semibold text-lg">
-            {t.pendingInvitationsCount.replace(
-              "{count}",
-              pending.length.toString(),
-            )}
-          </CardTitle>
-          <p className="text-muted-foreground text-sm">{t.acceptInvitations}</p>
-        </CardHeader>
-        <CardContent className="grid gap-4">
-          {pending.length === 0 ? (
-            <EmptyState
-              title={t.allCaughtUp}
-              description={t.noPendingInvitations}
-            />
-          ) : (
-            pending.map((relationship) => (
-              <PendingRow key={relationship.id} relationship={relationship} />
-            ))
+  return (
+    <Tabs defaultValue="active" className="w-full">
+      <TabsList className="grid w-full grid-cols-2 lg:w-[400px]">
+        <TabsTrigger value="active">
+          {t.activePatientsCount.replace("{count}", accepted.length.toString())}
+        </TabsTrigger>
+        <TabsTrigger value="pending">
+          {t.pendingInvitationsCount.replace(
+            "{count}",
+            pending.length.toString(),
           )}
-        </CardContent>
-      </Card>
-    </div>
+        </TabsTrigger>
+      </TabsList>
+
+      <TabsContent value="active" className="mt-6">
+        <Card className="border-border/70 bg-background">
+          <CardHeader className="flex flex-col gap-2">
+            <CardTitle className="flex items-center gap-2 font-semibold text-lg">
+              {t.activePatients}
+            </CardTitle>
+            <p className="text-muted-foreground text-sm">
+              {t.secureAccessDescription}
+            </p>
+          </CardHeader>
+          <CardContent className="grid gap-4">
+            {accepted.length === 0 ? (
+              <EmptyState
+                title={t.readyToSupport}
+                description={t.readyToSupportDescription}
+              />
+            ) : (
+              accepted.map((relationship) => (
+                <PatientRow
+                  key={relationship.id}
+                  relationship={relationship}
+                  unreadThreads={unreadThreads}
+                />
+              ))
+            )}
+          </CardContent>
+        </Card>
+      </TabsContent>
+
+      <TabsContent value="pending" className="mt-6">
+        <Card className="border-border/70 bg-background">
+          <CardHeader className="flex flex-col gap-2">
+            <CardTitle className="flex items-center gap-2 font-semibold text-lg">
+              {t.pendingInvitations}
+            </CardTitle>
+            <p className="text-muted-foreground text-sm">
+              {t.acceptInvitations}
+            </p>
+          </CardHeader>
+          <CardContent className="grid gap-4">
+            {pending.length === 0 ? (
+              <EmptyState
+                title={t.allCaughtUp}
+                description={t.noPendingInvitations}
+              />
+            ) : (
+              pending.map((relationship) => (
+                <PendingRow key={relationship.id} relationship={relationship} />
+              ))
+            )}
+          </CardContent>
+        </Card>
+      </TabsContent>
+    </Tabs>
   );
 }
 

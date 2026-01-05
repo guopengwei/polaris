@@ -14,7 +14,7 @@ import { PageHeader } from "~/components/layout/page-header";
 import { WorkspaceActionCard } from "~/components/patient/workspace/workspace-action-card";
 import { PatientQueueCard } from "~/components/support/patient-queue-card";
 import { Button } from "~/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "~/components/ui/card";
+import { Card, CardHeader } from "~/components/ui/card";
 import { Input } from "~/components/ui/input";
 import {
   Select,
@@ -23,7 +23,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from "~/components/ui/select";
-import { Separator } from "~/components/ui/separator";
 import { isCaregiverRole } from "~/lib/constants/roles";
 import { useTranslations } from "~/lib/i18n/context";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries";
@@ -316,50 +315,45 @@ export default function SupportQueueRoute() {
         </CardHeader>
       </Card>
 
-      <Card>
-        <CardHeader className="space-y-2">
-          <CardTitle className="text-lg">{t.controls.title}</CardTitle>
-          <p className="text-muted-foreground text-sm">
-            {t.controls.description}
-          </p>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          <div className="flex flex-wrap gap-2">
-            {quickFilters.map((filter) => {
-              const isActive = activeFilter === filter.value;
-              const label = t.filters.labels[filter.value] ?? filter.label;
-              const description =
-                t.filters.descriptions[filter.value] ?? filter.description;
-              return (
-                <Button
-                  key={filter.value}
-                  asChild
-                  variant={isActive ? "default" : "outline"}
-                  size="sm"
-                  type="button"
-                  onClick={() => handleFilterClick(filter.value)}
+      <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
+        <div className="flex flex-wrap gap-2">
+          {quickFilters.map((filter) => {
+            const isActive = activeFilter === filter.value;
+            const label = t.filters.labels[filter.value] ?? filter.label;
+            const description =
+              t.filters.descriptions[filter.value] ?? filter.description;
+            return (
+              <Button
+                key={filter.value}
+                asChild
+                variant={isActive ? "default" : "outline"}
+                size="sm"
+                type="button"
+                className="rounded-full"
+                onClick={() => handleFilterClick(filter.value)}
+              >
+                <Link
+                  to={buildFilterLink(filter.value)}
+                  prefetch="intent"
+                  aria-label={description}
                 >
-                  <Link
-                    to={buildFilterLink(filter.value)}
-                    prefetch="intent"
-                    aria-label={description}
-                  >
-                    {label}
-                  </Link>
-                </Button>
-              );
-            })}
-          </div>
-          <Separator />
-          <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-            <Form
-              method="get"
-              className="flex w-full flex-1 gap-2"
-              role="search"
-            >
-              {activeFilter !== "all" ? (
-                <input type="hidden" name="filter" value={activeFilter} />
-              ) : null}
+                  {label}
+                </Link>
+              </Button>
+            );
+          })}
+        </div>
+
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+          <Form
+            method="get"
+            className="flex w-full flex-1 items-center gap-2 sm:w-auto"
+            role="search"
+          >
+            {activeFilter !== "all" ? (
+              <input type="hidden" name="filter" value={activeFilter} />
+            ) : null}
+            <div className="relative flex-1 sm:w-[250px]">
               <Input
                 type="search"
                 name="q"
@@ -370,55 +364,62 @@ export default function SupportQueueRoute() {
                   setSearchValue(value);
                   persistPreferences(activeFilter, value);
                 }}
+                className="h-9"
                 aria-label={t.controls.searchAriaLabel}
               />
-              <Button type="submit" variant="secondary">
-                {t.controls.searchButton}
-              </Button>
-            </Form>
-            <div className="flex flex-wrap items-center gap-2">
-              <Select
-                value={sortBy}
-                onValueChange={(value) => setSortBy(value as QueueSortOption)}
-              >
-                <SelectTrigger
-                  className="w-[180px]"
-                  aria-label={t.controls.sortAriaLabel}
-                >
-                  <SelectValue placeholder={t.controls.sortPlaceholder} />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="attention">
-                    {t.controls.sortOptions.attention}
-                  </SelectItem>
-                  <SelectItem value="severity">
-                    {t.controls.sortOptions.severity}
-                  </SelectItem>
-                  <SelectItem value="unread">
-                    {t.controls.sortOptions.unread}
-                  </SelectItem>
-                  <SelectItem value="name">
-                    {t.controls.sortOptions.name}
-                  </SelectItem>
-                </SelectContent>
-              </Select>
-              <Button variant="secondary" size="sm" onClick={handleRefresh}>
-                {isRefreshing || isRevalidating
-                  ? t.controls.refreshing
-                  : t.controls.refresh}
-              </Button>
-              <Button
-                variant="ghost"
-                size="sm"
-                type="button"
-                onClick={handleConfigureAlerts}
-              >
-                {t.controls.configureAlerts}
-              </Button>
             </div>
+            <Button type="submit" variant="ghost" size="sm" className="sr-only">
+              {t.controls.searchButton}
+            </Button>
+          </Form>
+          <div className="flex items-center gap-2">
+            <Select
+              value={sortBy}
+              onValueChange={(value) => setSortBy(value as QueueSortOption)}
+            >
+              <SelectTrigger
+                className="h-9 w-[160px]"
+                aria-label={t.controls.sortAriaLabel}
+              >
+                <SelectValue placeholder={t.controls.sortPlaceholder} />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="attention">
+                  {t.controls.sortOptions.attention}
+                </SelectItem>
+                <SelectItem value="severity">
+                  {t.controls.sortOptions.severity}
+                </SelectItem>
+                <SelectItem value="unread">
+                  {t.controls.sortOptions.unread}
+                </SelectItem>
+                <SelectItem value="name">
+                  {t.controls.sortOptions.name}
+                </SelectItem>
+              </SelectContent>
+            </Select>
+            <Button
+              variant="secondary"
+              size="sm"
+              className="h-9"
+              onClick={handleRefresh}
+            >
+              {isRefreshing || isRevalidating
+                ? t.controls.refreshing
+                : t.controls.refresh}
+            </Button>
+            <Button
+              variant="ghost"
+              size="sm"
+              className="h-9"
+              type="button"
+              onClick={handleConfigureAlerts}
+            >
+              {t.controls.configureAlerts}
+            </Button>
           </div>
-        </CardContent>
-      </Card>
+        </div>
+      </div>
 
       {queue.length === 0 ? (
         <WorkspaceActionCard
