@@ -427,13 +427,23 @@ export async function adjustCredits(
   // Ensure credit balance record exists
   await getCreditBalance(userId);
 
-  await db
+  const updateConditions = [eq(creditBalances.userId, userId)];
+  if (amount < 0) {
+    updateConditions.push(gte(creditBalances.balance, Math.abs(amount)));
+  }
+
+  const updatedRows = await db
     .update(creditBalances)
     .set({
       balance: sql`${creditBalances.balance} + ${amount}`,
       updatedAt: now,
     })
-    .where(eq(creditBalances.userId, userId));
+    .where(and(...updateConditions))
+    .returning({ balance: creditBalances.balance });
+
+  if (updatedRows.length === 0) {
+    throw new Error("insufficient_balance");
+  }
 
   // Record the adjustment
   const updatedBalance = await getCreditBalance(userId);

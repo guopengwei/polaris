@@ -119,9 +119,16 @@ const authRoutes = prefix("auth", [
 const adminRoutes = prefix("admin", [
   layout("routes/admin/layout.tsx", [
     index("routes/admin/dashboard.tsx"),
+    route("audit-log", "routes/admin.audit-log.tsx"),
     route("users", "routes/admin/users/index.tsx"),
+    route("cache", "routes/admin/cache.tsx"),
     route("patients", "routes/admin/patients.tsx"),
     route("patients/:patientId", "routes/admin/patients.$patientId.tsx"),
+    route("caregivers", "routes/admin/caregivers.tsx"),
+    route(
+      "caregivers/:caregiverId",
+      "routes/admin/caregivers.$caregiverId.tsx",
+    ),
   ]),
 ]);
 

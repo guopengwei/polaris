@@ -1,0 +1,128 @@
+import type { ColumnDef } from "@tanstack/react-table";
+import { Link } from "react-router";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "~/components/ui/alert-dialog";
+import { Badge } from "~/components/ui/badge";
+import { Button, buttonVariants } from "~/components/ui/button";
+import type { TranslationDictionary } from "~/lib/i18n/dictionaries";
+import type { AdminCaregiverSummary } from "~/lib/services/admin-caregivers.server";
+import { cn } from "~/lib/utils";
+
+type ColumnOptions = {
+  onDelete: (caregiver: AdminCaregiverSummary) => void;
+  t: TranslationDictionary["admin"]["caregivers"]["table"];
+  roles: TranslationDictionary["common"]["roles"];
+  formatCreatedAt: (value: Date) => string;
+};
+
+export function getCaregiverColumns({
+  onDelete,
+  t,
+  roles,
+  formatCreatedAt,
+}: ColumnOptions): ColumnDef<AdminCaregiverSummary>[] {
+  return [
+    {
+      header: t.columns.caregiver,
+      accessorKey: "name",
+      size: 280,
+      cell: ({ row }) => (
+        <div className="flex flex-col gap-1">
+          <div className="font-semibold text-sm">{row.original.name}</div>
+          <div className="text-muted-foreground text-xs">
+            {row.original.email}
+          </div>
+          <div>
+            <Badge variant="secondary" className="w-fit text-xs">
+              {roles[row.original.role]}
+            </Badge>
+          </div>
+        </div>
+      ),
+    },
+    {
+      header: t.columns.patients,
+      accessorKey: "patients",
+      size: 200,
+      cell: ({ row }) => {
+        const { active, pending } = row.original.patients;
+        return (
+          <div className="flex flex-wrap gap-2 text-xs">
+            <Badge
+              variant="outline"
+              className="border-emerald-200 text-emerald-700"
+            >
+              {t.patients.activeTemplate.replace("{count}", String(active))}
+            </Badge>
+            <Badge
+              variant="outline"
+              className="border-amber-200 text-amber-700"
+            >
+              {t.patients.pendingTemplate.replace("{count}", String(pending))}
+            </Badge>
+          </div>
+        );
+      },
+    },
+    {
+      header: t.columns.createdAt,
+      accessorKey: "createdAt",
+      size: 160,
+      cell: ({ row }) => (
+        <div className="text-muted-foreground text-sm">
+          {formatCreatedAt(row.original.createdAt)}
+        </div>
+      ),
+    },
+    {
+      id: "actions",
+      header: "",
+      size: 220,
+      cell: ({ row }) => (
+        <div className="flex justify-end gap-2">
+          <Button variant="outline" size="sm" asChild>
+            <Link to={`/admin/caregivers/${row.original.id}`}>
+              {t.actions.open}
+            </Link>
+          </Button>
+          <AlertDialog>
+            <AlertDialogTrigger
+              className={cn(
+                buttonVariants({ variant: "ghost", size: "sm" }),
+                "text-destructive hover:text-destructive",
+              )}
+            >
+              {t.actions.remove}
+            </AlertDialogTrigger>
+            <AlertDialogContent>
+              <AlertDialogHeader>
+                <AlertDialogTitle>{t.deleteDialog.title}</AlertDialogTitle>
+                <AlertDialogDescription>
+                  {t.deleteDialog.description}
+                </AlertDialogDescription>
+              </AlertDialogHeader>
+              <AlertDialogFooter>
+                <AlertDialogCancel>{t.deleteDialog.cancel}</AlertDialogCancel>
+                <AlertDialogAction
+                  className={cn(buttonVariants({ variant: "destructive" }))}
+                  onClick={() => onDelete(row.original)}
+                >
+                  {t.deleteDialog.confirm}
+                </AlertDialogAction>
+              </AlertDialogFooter>
+            </AlertDialogContent>
+          </AlertDialog>
+        </div>
+      ),
+    },
+  ];
+}

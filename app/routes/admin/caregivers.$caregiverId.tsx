@@ -1,0 +1,575 @@
+import { parseWithZod } from "@conform-to/zod";
+import {
+  ActivityIcon,
+  MailIcon,
+  ShieldCheckIcon,
+  Trash2Icon,
+  UserIcon,
+  UsersIcon,
+} from "lucide-react";
+import { type ComponentType, useEffect } from "react";
+import type {
+  ActionFunctionArgs,
+  LoaderFunctionArgs,
+  MetaFunction,
+} from "react-router";
+import {
+  data,
+  Link,
+  useFetcher,
+  useLoaderData,
+  useRevalidator,
+} from "react-router";
+import { toast } from "sonner";
+import { AddPatientDialog } from "~/components/admin/caregivers/add-patient-dialog";
+import { EditCaregiverDialog } from "~/components/admin/caregivers/edit-caregiver-dialog";
+import { EditPatientConnectionDialog } from "~/components/admin/caregivers/edit-patient-connection-dialog";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "~/components/ui/alert-dialog";
+import { Badge } from "~/components/ui/badge";
+import { Button, buttonVariants } from "~/components/ui/button";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from "~/components/ui/card";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "~/components/ui/table";
+import { useRelativeTimeFormatter } from "~/hooks/use-relative-time";
+import { useTranslations } from "~/lib/i18n/context";
+import { getMergedDictionary } from "~/lib/i18n/dictionaries";
+import { formatTranslation } from "~/lib/i18n/format";
+import { getMetaDictionary } from "~/lib/i18n/meta";
+import { resolveRequestLanguage } from "~/lib/i18n/server";
+import {
+  type AdminCaregiverConnection,
+  type AdminCaregiverDetail,
+  addCaregiverConnection,
+  deleteAdminCaregiver,
+  getAdminCaregiver,
+  getAdminCaregiverErrorStatus,
+  isAdminCaregiverErrorCode,
+  removeCaregiverConnection,
+  updateAdminCaregiver,
+  updateCaregiverConnection,
+} from "~/lib/services/admin-caregivers.server";
+import { createAdminCaregiverSchemas } from "~/lib/validations/admin-caregivers";
+import { requireUser } from "~/middlewares/auth-guard";
+import type { AdminCaregiverActionResponse } from "~/types/admin-caregivers";
+
+type LoaderData = {
+  caregiver: AdminCaregiverDetail;
+};
+
+export const meta: MetaFunction<typeof loader> = ({ data, matches }) => {
+  const caregiver = data?.caregiver;
+  const dictionary = getMetaDictionary(matches);
+  const caregiversLabel = dictionary.admin.nav.caregivers;
+  if (!caregiver) {
+    return [{ title: caregiversLabel }];
+  }
+  return [{ title: `${caregiver.name} · ${caregiversLabel}` }];
+};
+
+export const handle = {
+  breadcrumb: (t: (key: string) => string, data?: LoaderData) => [
+    { label: t("admin.nav.caregivers"), to: "/admin/caregivers" },
+    {
+      label:
+        data?.caregiver?.name ?? t("admin.caregivers.table.columns.caregiver"),
+    },
+  ],
+};
+
+export async function loader({ request, params }: LoaderFunctionArgs) {
+  const { user } = await requireUser(request);
+  if (user.role !== "admin") {
+    throw data({ error: "forbidden" }, { status: 403 });
+  }
+
+  const caregiverId = params.caregiverId;
+  if (!caregiverId) {
+    throw data({ error: "missing-caregiver-id" }, { status: 400 });
+  }
+
+  const caregiver = await getAdminCaregiver(caregiverId);
+  if (!caregiver) {
+    throw data({ error: "caregiver-not-found" }, { status: 404 });
+  }
+
+  return data<LoaderData>({ caregiver });
+}
+
+export async function action({ request }: ActionFunctionArgs) {
+  const { user } = await requireUser(request);
+  if (user.role !== "admin") {
+    throw data({ error: "forbidden" }, { status: 403 });
+  }
+
+  const { language } = await resolveRequestLanguage(request);
+  const uiCopy = getMergedDictionary(language);
+  const schema =
+    createAdminCaregiverSchemas(uiCopy).adminCaregiverMutationSchema;
+
+  const formData = await request.formData();
+  const submission = parseWithZod(formData, { schema });
+
+  if (submission.status !== "success") {
+    return data<AdminCaregiverActionResponse>(
+      { status: "error", submission: submission.reply() },
+      { status: 400 },
+    );
+  }
+
+  const payload = submission.value;
+
+  try {
+    switch (payload.intent) {
+      case "admin:caregiver:update": {
+        await updateAdminCaregiver(payload);
+        return data<AdminCaregiverActionResponse>({
+          status: "success",
+          submission: submission.reply(),
+        });
+      }
+      case "admin:caregiver.patient:add": {
+        await addCaregiverConnection({ ...payload, actorId: user.id });
+        return data<AdminCaregiverActionResponse>({
+          status: "success",
+          submission: submission.reply({ resetForm: true }),
+        });
+      }
+      case "admin:caregiver.patient:update": {
+        await updateCaregiverConnection(payload);
+        return data<AdminCaregiverActionResponse>({
+          status: "success",
+          submission: submission.reply(),
+        });
+      }
+      case "admin:caregiver.patient:remove": {
+        await removeCaregiverConnection(payload);
+        return data<AdminCaregiverActionResponse>({
+          status: "success",
+          submission: submission.reply(),
+        });
+      }
+      case "admin:caregiver:delete": {
+        await deleteAdminCaregiver(payload.caregiverId);
+        return data<AdminCaregiverActionResponse>({
+          status: "success",
+          submission: submission.reply(),
+        });
+      }
+      default:
+        return data<AdminCaregiverActionResponse>(
+          { status: "error", submission: submission.reply() },
+          { status: 400 },
+        );
+    }
+  } catch (error) {
+    if (error instanceof Error && isAdminCaregiverErrorCode(error.message)) {
+      const code = error.message;
+      return data<AdminCaregiverActionResponse>(
+        {
+          status: "error",
+          message: uiCopy.admin.caregivers.apiErrors[code],
+          submission: submission.reply(),
+        },
+        { status: getAdminCaregiverErrorStatus(code) },
+      );
+    }
+
+    console.error("Admin caregiver detail action error", error);
+    return data<AdminCaregiverActionResponse>(
+      { status: "error", submission: submission.reply() },
+      { status: 500 },
+    );
+  }
+}
+
+export default function AdminCaregiverDetailRoute() {
+  const { caregiver } = useLoaderData<LoaderData>();
+  const translations = useTranslations();
+  const t = translations.admin.caregivers;
+  const revalidator = useRevalidator();
+  const formatRelativeTime = useRelativeTimeFormatter({ numeric: "always" });
+
+  const deleteFetcher = useFetcher<AdminCaregiverActionResponse>({
+    key: `caregiver-delete-${caregiver.id}`,
+  });
+
+  const joinedRelative =
+    formatRelativeTime(caregiver.createdAt) || t.table.notAvailable;
+  const updatedRelative =
+    formatRelativeTime(caregiver.updatedAt) || t.table.notAvailable;
+
+  useEffect(() => {
+    if (deleteFetcher.state !== "idle" || !deleteFetcher.data) {
+      return;
+    }
+    if (deleteFetcher.data.status === "success") {
+      toast.success(deleteFetcher.data.message ?? t.toasts.deleted);
+      window.location.assign("/admin/caregivers");
+    } else if (deleteFetcher.data.status === "error") {
+      toast.error(deleteFetcher.data.message ?? t.toasts.deleteFailed);
+    }
+  }, [
+    deleteFetcher.state,
+    deleteFetcher.data,
+    t.toasts.deleted,
+    t.toasts.deleteFailed,
+  ]);
+
+  return (
+    <div className="space-y-6">
+      <div className="flex flex-col gap-6 lg:flex-row lg:items-start">
+        <Card className="lg:w-1/3">
+          <CardHeader>
+            <div className="flex flex-col items-center gap-4 text-center">
+              <div className="flex h-20 w-20 items-center justify-center rounded-full bg-primary/10">
+                <UserIcon className="h-10 w-10 text-primary" />
+              </div>
+              <div>
+                <CardTitle className="text-2xl">{caregiver.name}</CardTitle>
+                <CardDescription className="flex items-center justify-center gap-1">
+                  <MailIcon className="h-3 w-3" />
+                  {caregiver.email}
+                </CardDescription>
+              </div>
+              <div className="flex flex-wrap justify-center gap-2">
+                <Badge variant="outline">Joined {joinedRelative}</Badge>
+                <EditCaregiverDialog
+                  caregiver={caregiver}
+                  onSuccess={() => revalidator.revalidate()}
+                />
+              </div>
+            </div>
+          </CardHeader>
+          <CardContent className="space-y-4 border-t pt-4">
+            <ProfileField
+              label={t.detail.roleLabel}
+              value={translations.common.roles[caregiver.role]}
+              icon={ShieldCheckIcon}
+            />
+            <ProfileField
+              label={t.detail.statusLabel}
+              value={
+                caregiver.banned ? t.detail.statusBanned : t.detail.statusActive
+              }
+              icon={ActivityIcon}
+              statusVariant={caregiver.banned ? "destructive" : "success"}
+            />
+            <div className="pt-4">
+              <AlertDialog>
+                <AlertDialogTrigger asChild>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="w-full text-destructive hover:text-destructive"
+                  >
+                    <Trash2Icon className="mr-2 h-4 w-4" />
+                    Delete Caregiver Account
+                  </Button>
+                </AlertDialogTrigger>
+                <AlertDialogContent>
+                  <AlertDialogHeader>
+                    <AlertDialogTitle>
+                      {t.table.deleteDialog.title}
+                    </AlertDialogTitle>
+                    <AlertDialogDescription>
+                      {t.table.deleteDialog.description}
+                    </AlertDialogDescription>
+                  </AlertDialogHeader>
+                  <AlertDialogFooter>
+                    <AlertDialogCancel>
+                      {t.table.deleteDialog.cancel}
+                    </AlertDialogCancel>
+                    <AlertDialogAction
+                      className={buttonVariants({ variant: "destructive" })}
+                      onClick={() => {
+                        const formData = new FormData();
+                        formData.append("intent", "admin:caregiver:delete");
+                        formData.append("caregiverId", caregiver.id);
+                        deleteFetcher.submit(formData, { method: "post" });
+                      }}
+                    >
+                      {t.table.deleteDialog.confirm}
+                    </AlertDialogAction>
+                  </AlertDialogFooter>
+                </AlertDialogContent>
+              </AlertDialog>
+            </div>
+          </CardContent>
+          <CardFooter className="justify-center border-t pt-4">
+            <div className="text-muted-foreground text-xs italic">
+              {formatTranslation(t.detail.lastUpdatedTemplate, {
+                relative: updatedRelative,
+              })}
+            </div>
+          </CardFooter>
+        </Card>
+
+        <div className="flex-1 space-y-6">
+          <Card>
+            <CardHeader className="flex flex-row items-center justify-between pb-2">
+              <div className="space-y-1">
+                <CardTitle className="flex items-center gap-2">
+                  <UsersIcon className="h-5 w-5 text-muted-foreground" />
+                  {t.table.columns.patients}
+                </CardTitle>
+                <CardDescription>
+                  {t.detail.patientsDescription}
+                </CardDescription>
+              </div>
+              <AddPatientDialog
+                caregiverId={caregiver.id}
+                onSuccess={() => revalidator.revalidate()}
+              />
+            </CardHeader>
+            <CardContent>
+              <div className="mb-4 flex flex-wrap gap-2">
+                <Badge variant="secondary" className="font-normal">
+                  {formatTranslation(t.table.patients.activeTemplate, {
+                    count: caregiver.patients.active,
+                  })}
+                </Badge>
+                <Badge variant="outline" className="font-normal">
+                  {formatTranslation(t.table.patients.pendingTemplate, {
+                    count: caregiver.patients.pending,
+                  })}
+                </Badge>
+              </div>
+              {caregiver.connections.length === 0 ? (
+                <div className="flex flex-col items-center justify-center py-10 text-center">
+                  <UsersIcon className="h-10 w-10 text-muted-foreground/20" />
+                  <p className="mt-2 text-muted-foreground text-sm">
+                    {t.detail.patientsEmpty}
+                  </p>
+                </div>
+              ) : (
+                <div className="rounded-md border">
+                  <PatientConnectionsTable
+                    caregiverId={caregiver.id}
+                    connections={caregiver.connections}
+                    onChange={() => revalidator.revalidate()}
+                  />
+                </div>
+              )}
+            </CardContent>
+          </Card>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function ProfileField({
+  label,
+  value,
+  icon: Icon,
+  statusVariant,
+}: {
+  label: string;
+  value: string | null;
+  icon?: ComponentType<{ className?: string }>;
+  statusVariant?: "success" | "destructive";
+}) {
+  const notAvailableLabel =
+    useTranslations().admin.caregivers.table.notAvailable;
+  return (
+    <div className="space-y-1">
+      <div className="flex items-center gap-2 text-muted-foreground">
+        {Icon && <Icon className="h-3.5 w-3.5" />}
+        <p className="font-bold text-[10px] uppercase tracking-wider">
+          {label}
+        </p>
+      </div>
+      <div className="pl-5.5 font-medium text-sm">
+        {statusVariant ? (
+          <Badge
+            variant={statusVariant === "success" ? "secondary" : "destructive"}
+            className="h-5 px-1.5 text-[10px]"
+          >
+            {value || notAvailableLabel}
+          </Badge>
+        ) : (
+          value || notAvailableLabel
+        )}
+      </div>
+    </div>
+  );
+}
+
+function PatientConnectionsTable({
+  caregiverId,
+  connections,
+  onChange,
+}: {
+  caregiverId: string;
+  connections: AdminCaregiverConnection[];
+  onChange: () => void;
+}) {
+  const translations = useTranslations();
+  const t = translations.admin.caregivers;
+  const commonT = translations.common;
+  const formatRelativeTime = useRelativeTimeFormatter({ numeric: "always" });
+  const removeFetcher = useFetcher<AdminCaregiverActionResponse>();
+
+  useEffect(() => {
+    if (removeFetcher.state !== "idle" || !removeFetcher.data) {
+      return;
+    }
+    if (removeFetcher.data.status === "success") {
+      toast.success(removeFetcher.data.message ?? t.patients.toasts.removed);
+      onChange();
+    } else if (removeFetcher.data.status === "error") {
+      toast.error(removeFetcher.data.message ?? t.patients.toasts.removeFailed);
+    }
+  }, [
+    removeFetcher.state,
+    removeFetcher.data,
+    onChange,
+    t.patients.toasts.removed,
+    t.patients.toasts.removeFailed,
+  ]);
+
+  return (
+    <Table>
+      <TableHeader>
+        <TableRow>
+          <TableHead>{t.patients.table.headers.patient}</TableHead>
+          <TableHead>{t.patients.table.headers.relationship}</TableHead>
+          <TableHead>{t.patients.table.headers.permissions}</TableHead>
+          <TableHead>{t.patients.table.headers.status}</TableHead>
+          <TableHead className="text-right">
+            {t.patients.table.headers.actions}
+          </TableHead>
+        </TableRow>
+      </TableHeader>
+      <TableBody>
+        {connections.map((connection) => (
+          <TableRow key={connection.id}>
+            <TableCell>
+              <div className="flex flex-col">
+                <span className="font-medium text-sm">
+                  {connection.patientName}
+                </span>
+                <span className="text-muted-foreground text-xs">
+                  {connection.patientEmail}
+                </span>
+                <span className="mt-1 text-[10px] text-muted-foreground">
+                  Invited{" "}
+                  {formatRelativeTime(connection.invitedAt) ||
+                    t.table.notAvailable}
+                </span>
+              </div>
+            </TableCell>
+            <TableCell className="text-sm">
+              {connection.relationship ?? t.table.notAvailable}
+            </TableCell>
+            <TableCell>
+              <Badge variant="secondary" className="text-[10px] capitalize">
+                {connection.accessLevel === "edit"
+                  ? t.patients.add.accessLevels.edit
+                  : t.patients.add.accessLevels.view}
+              </Badge>
+            </TableCell>
+            <TableCell>
+              <Badge
+                variant={
+                  connection.status === "accepted"
+                    ? "secondary"
+                    : connection.status === "pending"
+                      ? "outline"
+                      : "destructive"
+                }
+                className="text-[10px] capitalize"
+              >
+                {connection.status === "accepted"
+                  ? t.patients.add.statuses.accepted
+                  : connection.status === "pending"
+                    ? t.patients.add.statuses.pending
+                    : t.patients.add.statuses.revoked}
+              </Badge>
+            </TableCell>
+            <TableCell>
+              <div className="flex justify-end gap-1">
+                <Button variant="ghost" size="icon" className="h-8 w-8" asChild>
+                  <Link to={`/admin/patients/${connection.patientId}`}>
+                    <UserIcon className="h-4 w-4" />
+                    <span className="sr-only">{t.table.actions.open}</span>
+                  </Link>
+                </Button>
+                <EditPatientConnectionDialog
+                  caregiverId={caregiverId}
+                  connection={connection}
+                  onSuccess={onChange}
+                />
+                <AlertDialog>
+                  <AlertDialogTrigger asChild>
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      className="h-8 w-8 text-destructive"
+                    >
+                      <Trash2Icon className="h-4 w-4" />
+                      <span className="sr-only">{commonT.actions.remove}</span>
+                    </Button>
+                  </AlertDialogTrigger>
+                  <AlertDialogContent>
+                    <AlertDialogHeader>
+                      <AlertDialogTitle>
+                        {t.patients.removeDialog.title}
+                      </AlertDialogTitle>
+                      <AlertDialogDescription>
+                        {t.patients.removeDialog.description}
+                      </AlertDialogDescription>
+                    </AlertDialogHeader>
+                    <AlertDialogFooter>
+                      <AlertDialogCancel>
+                        {commonT.actions.cancel}
+                      </AlertDialogCancel>
+                      <AlertDialogAction
+                        className={buttonVariants({ variant: "destructive" })}
+                        onClick={() => {
+                          const formData = new FormData();
+                          formData.append(
+                            "intent",
+                            "admin:caregiver.patient:remove",
+                          );
+                          formData.append("caregiverId", caregiverId);
+                          formData.append("relationshipId", connection.id);
+                          removeFetcher.submit(formData, { method: "post" });
+                        }}
+                      >
+                        {commonT.actions.remove}
+                      </AlertDialogAction>
+                    </AlertDialogFooter>
+                  </AlertDialogContent>
+                </AlertDialog>
+              </div>
+            </TableCell>
+          </TableRow>
+        ))}
+      </TableBody>
+    </Table>
+  );
+}

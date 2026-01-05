@@ -55,6 +55,7 @@ export const AUDIT_ACTIONS = {
   REQUESTED_CAMPAIGN_EXPORT: "requested_campaign_export",
   UPDATED_CAMPAIGN_STATUS: "updated_campaign_status",
   QUEUED_PAYMENT_BATCH: "queued_payment_batch",
+  ADJUSTED_CREDITS: "adjusted_credits",
 } as const;
 
 export type AuditAction = (typeof AUDIT_ACTIONS)[keyof typeof AUDIT_ACTIONS];
@@ -71,6 +72,7 @@ export const AUDIT_RESOURCE_TYPES = {
   CAREGIVER_ACCESS: "caregiver_access",
   AUDIT_LOG: "audit_log",
   DATA_CAMPAIGN: "data_campaign",
+  CREDITS: "credits",
 } as const;
 
 export type AuditResourceType =
@@ -594,6 +596,16 @@ export function getAuditDescription(
   }
   if (action === AUDIT_ACTIONS.DENY_MANAGE_ACCESS) {
     return t.deniedManageAccessRequest;
+  }
+
+  if (action === AUDIT_ACTIONS.ADJUSTED_CREDITS) {
+    const amount = metadata?.amount;
+    if (typeof amount === "number" && Number.isFinite(amount) && amount !== 0) {
+      const value = amount > 0 ? `+${amount}` : String(amount);
+      return formatTranslation(t.adjustedCreditsWithAmount, { amount: value });
+    }
+
+    return t.adjustedCredits;
   }
 
   // Default fallback

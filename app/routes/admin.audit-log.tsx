@@ -1,4 +1,4 @@
-import { DownloadIcon } from "lucide-react";
+import { DownloadIcon, XIcon } from "lucide-react";
 import { useState } from "react";
 import type { ActionFunctionArgs, LoaderFunctionArgs } from "react-router";
 import {
@@ -12,6 +12,12 @@ import { PageHeader } from "~/components/layout/page-header";
 import { Badge } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "~/components/ui/card";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from "~/components/ui/dialog";
 import { Input } from "~/components/ui/input";
 import { Label } from "~/components/ui/label";
 import {
@@ -21,6 +27,14 @@ import {
   SelectTrigger,
   SelectValue,
 } from "~/components/ui/select";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "~/components/ui/table";
 import { useRelativeTimeFormatter } from "~/hooks/use-relative-time";
 import { useTranslations } from "~/lib/i18n/context";
 import { getMergedDictionary } from "~/lib/i18n/dictionaries";
@@ -182,10 +196,16 @@ export default function AdminAuditLogRoute() {
   const { result, stats, actors, actions, resourceTypes } =
     useLoaderData<typeof loader>();
   const [searchParams, setSearchParams] = useSearchParams();
-  const [showExportForm, setShowExportForm] = useState(false);
+  const [showExportDialog, setShowExportDialog] = useState(false);
 
   const currentPage = Math.floor(result.offset / result.limit) + 1;
   const totalPages = Math.ceil(result.total / result.limit);
+
+  const hasActiveFilters =
+    searchParams.has("action") ||
+    searchParams.has("resourceType") ||
+    searchParams.has("actorId") ||
+    searchParams.has("patientId");
 
   const handleFilterChange = (key: string, value: string) => {
     const newParams = new URLSearchParams(searchParams);
@@ -196,6 +216,10 @@ export default function AdminAuditLogRoute() {
     }
     newParams.set("offset", "0"); // Reset to first page
     setSearchParams(newParams);
+  };
+
+  const clearFilters = () => {
+    setSearchParams(new URLSearchParams());
   };
 
   const handlePageChange = (newOffset: number) => {
@@ -211,10 +235,7 @@ export default function AdminAuditLogRoute() {
         title={t.title}
         description={t.description}
         actions={
-          <Button
-            onClick={() => setShowExportForm(!showExportForm)}
-            variant="outline"
-          >
+          <Button onClick={() => setShowExportDialog(true)} variant="outline">
             <DownloadIcon className="mr-2 h-4 w-4" />
             {commonT.actions.export}
           </Button>
@@ -273,145 +294,154 @@ export default function AdminAuditLogRoute() {
         </Card>
       </div>
 
-      {/* Export Form */}
-      {showExportForm && (
-        <Card>
-          <CardHeader>
-            <CardTitle>{t.export.title}</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <Form method="post" className="space-y-4">
-              <input type="hidden" name="_intent" value="export" />
+      {/* Export Dialog */}
+      <Dialog open={showExportDialog} onOpenChange={setShowExportDialog}>
+        <DialogContent className="sm:max-w-2xl">
+          <DialogHeader>
+            <DialogTitle>{t.export.title}</DialogTitle>
+          </DialogHeader>
+          <Form
+            method="post"
+            className="space-y-4"
+            onSubmit={() => setShowExportDialog(false)}
+          >
+            <input type="hidden" name="_intent" value="export" />
 
-              <div className="grid gap-4 md:grid-cols-2">
-                <div>
-                  <Label htmlFor="export-format">
-                    {t.export.fields.format}
-                  </Label>
-                  <Select name="format" defaultValue="csv">
-                    <SelectTrigger id="export-format">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="csv">
-                        {t.export.formats.csv}
-                      </SelectItem>
-                      <SelectItem value="json">
-                        {t.export.formats.json}
-                      </SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
-
-                <div>
-                  <Label htmlFor="export-actor">{t.export.fields.actor}</Label>
-                  <Select name="actorId" defaultValue="">
-                    <SelectTrigger id="export-actor">
-                      <SelectValue placeholder={t.common.allActors} />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="">{t.common.allActors}</SelectItem>
-                      {actors.map((actor) => (
-                        <SelectItem key={actor.id} value={actor.id}>
-                          {actor.name ?? actor.email ?? actor.id}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </div>
-
-                <div>
-                  <Label htmlFor="export-action">
-                    {t.export.fields.action}
-                  </Label>
-                  <Select name="action" defaultValue="">
-                    <SelectTrigger id="export-action">
-                      <SelectValue placeholder={t.common.allActions} />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="">{t.common.allActions}</SelectItem>
-                      {actions.map((action) => (
-                        <SelectItem key={action} value={action}>
-                          {action}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </div>
-
-                <div>
-                  <Label htmlFor="export-resource">
-                    {t.export.fields.resourceType}
-                  </Label>
-                  <Select name="resourceType" defaultValue="">
-                    <SelectTrigger id="export-resource">
-                      <SelectValue placeholder={t.common.allResourceTypes} />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="">
-                        {t.common.allResourceTypes}
-                      </SelectItem>
-                      {resourceTypes.map((type) => (
-                        <SelectItem key={type} value={type}>
-                          {type}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </div>
-
-                <div>
-                  <Label htmlFor="export-start">
-                    {t.export.fields.startDate}
-                  </Label>
-                  <Input
-                    type="date"
-                    id="export-start"
-                    name="startDate"
-                    className="w-full"
-                  />
-                </div>
-
-                <div>
-                  <Label htmlFor="export-end">{t.export.fields.endDate}</Label>
-                  <Input
-                    type="date"
-                    id="export-end"
-                    name="endDate"
-                    className="w-full"
-                  />
-                </div>
+            <div className="grid gap-4 md:grid-cols-2">
+              <div>
+                <Label htmlFor="export-format">{t.export.fields.format}</Label>
+                <Select name="format" defaultValue="csv">
+                  <SelectTrigger id="export-format">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="csv">{t.export.formats.csv}</SelectItem>
+                    <SelectItem value="json">
+                      {t.export.formats.json}
+                    </SelectItem>
+                  </SelectContent>
+                </Select>
               </div>
 
-              <div className="flex gap-2">
-                <Button type="submit">{t.export.download}</Button>
-                <Button
-                  type="button"
-                  variant="outline"
-                  onClick={() => setShowExportForm(false)}
-                >
-                  {commonT.actions.cancel}
-                </Button>
+              <div>
+                <Label htmlFor="export-actor">{t.export.fields.actor}</Label>
+                <Select name="actorId" defaultValue="">
+                  <SelectTrigger id="export-actor">
+                    <SelectValue placeholder={t.common.allActors} />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="">{t.common.allActors}</SelectItem>
+                    {actors.map((actor) => (
+                      <SelectItem key={actor.id} value={actor.id}>
+                        {actor.name ?? actor.email ?? actor.id}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
               </div>
-            </Form>
-          </CardContent>
-        </Card>
-      )}
+
+              <div>
+                <Label htmlFor="export-action">{t.export.fields.action}</Label>
+                <Select name="action" defaultValue="">
+                  <SelectTrigger id="export-action">
+                    <SelectValue placeholder={t.common.allActions} />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="">{t.common.allActions}</SelectItem>
+                    {actions.map((action) => (
+                      <SelectItem key={action} value={action}>
+                        {action}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <div>
+                <Label htmlFor="export-resource">
+                  {t.export.fields.resourceType}
+                </Label>
+                <Select name="resourceType" defaultValue="">
+                  <SelectTrigger id="export-resource">
+                    <SelectValue placeholder={t.common.allResourceTypes} />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="">
+                      {t.common.allResourceTypes}
+                    </SelectItem>
+                    {resourceTypes.map((type) => (
+                      <SelectItem key={type} value={type}>
+                        {type}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <div>
+                <Label htmlFor="export-start">
+                  {t.export.fields.startDate}
+                </Label>
+                <Input
+                  type="date"
+                  id="export-start"
+                  name="startDate"
+                  className="w-full"
+                />
+              </div>
+
+              <div>
+                <Label htmlFor="export-end">{t.export.fields.endDate}</Label>
+                <Input
+                  type="date"
+                  id="export-end"
+                  name="endDate"
+                  className="w-full"
+                />
+              </div>
+            </div>
+
+            <div className="flex justify-end gap-2">
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => setShowExportDialog(false)}
+              >
+                {commonT.actions.cancel}
+              </Button>
+              <Button type="submit">{t.export.download}</Button>
+            </div>
+          </Form>
+        </DialogContent>
+      </Dialog>
 
       {/* Filters */}
       <Card>
-        <CardHeader>
-          <CardTitle>{t.filters.title}</CardTitle>
+        <CardHeader className="flex flex-row items-center justify-between pb-4">
+          <CardTitle className="text-base">{t.filters.title}</CardTitle>
+          {hasActiveFilters && (
+            <Button
+              variant="ghost"
+              size="sm"
+              className="h-8 px-2 lg:px-3"
+              onClick={clearFilters}
+            >
+              <XIcon className="mr-2 h-4 w-4" />
+              {t.filters.clear}
+            </Button>
+          )}
         </CardHeader>
         <CardContent>
           <div className="grid gap-4 md:grid-cols-4">
-            <div>
-              <Label htmlFor="filter-actor">{t.filters.actor}</Label>
+            <div className="space-y-2">
+              <Label htmlFor="filter-actor" className="text-xs">
+                {t.filters.actor}
+              </Label>
               <Select
                 value={searchParams.get("actorId") || ""}
                 onValueChange={(value) => handleFilterChange("actorId", value)}
               >
-                <SelectTrigger id="filter-actor">
+                <SelectTrigger id="filter-actor" className="h-9">
                   <SelectValue placeholder={t.common.allActors} />
                 </SelectTrigger>
                 <SelectContent>
@@ -425,13 +455,15 @@ export default function AdminAuditLogRoute() {
               </Select>
             </div>
 
-            <div>
-              <Label htmlFor="filter-action">{t.filters.action}</Label>
+            <div className="space-y-2">
+              <Label htmlFor="filter-action" className="text-xs">
+                {t.filters.action}
+              </Label>
               <Select
                 value={searchParams.get("action") || ""}
                 onValueChange={(value) => handleFilterChange("action", value)}
               >
-                <SelectTrigger id="filter-action">
+                <SelectTrigger id="filter-action" className="h-9">
                   <SelectValue placeholder={t.common.allActions} />
                 </SelectTrigger>
                 <SelectContent>
@@ -445,15 +477,17 @@ export default function AdminAuditLogRoute() {
               </Select>
             </div>
 
-            <div>
-              <Label htmlFor="filter-resource">{t.filters.resourceType}</Label>
+            <div className="space-y-2">
+              <Label htmlFor="filter-resource" className="text-xs">
+                {t.filters.resourceType}
+              </Label>
               <Select
                 value={searchParams.get("resourceType") || ""}
                 onValueChange={(value) =>
                   handleFilterChange("resourceType", value)
                 }
               >
-                <SelectTrigger id="filter-resource">
+                <SelectTrigger id="filter-resource" className="h-9">
                   <SelectValue placeholder={t.common.allResourceTypes} />
                 </SelectTrigger>
                 <SelectContent>
@@ -467,8 +501,10 @@ export default function AdminAuditLogRoute() {
               </Select>
             </div>
 
-            <div>
-              <Label htmlFor="filter-patient">{t.filters.patientId}</Label>
+            <div className="space-y-2">
+              <Label htmlFor="filter-patient" className="text-xs">
+                {t.filters.patientId}
+              </Label>
               <Input
                 type="text"
                 id="filter-patient"
@@ -477,6 +513,7 @@ export default function AdminAuditLogRoute() {
                 onChange={(e) =>
                   handleFilterChange("patientId", e.target.value)
                 }
+                className="h-9"
               />
             </div>
           </div>
@@ -493,57 +530,93 @@ export default function AdminAuditLogRoute() {
           </CardTitle>
         </CardHeader>
         <CardContent>
-          <div className="space-y-4">
-            {result.entries.length === 0 ? (
-              <p className="text-center text-muted-foreground">
-                {t.entries.empty}
-              </p>
-            ) : (
-              result.entries.map((entry) => (
-                <div
-                  key={entry.id}
-                  className="rounded-lg border border-border p-4"
-                >
-                  <div className="flex items-start justify-between">
-                    <div className="flex-1">
-                      <p className="font-medium">{entry.description}</p>
-                      <div className="mt-2 flex flex-wrap items-center gap-2 text-muted-foreground text-xs">
-                        <span>{entry.actorName ?? t.entries.actorSystem}</span>
-                        <span>({entry.actorEmail})</span>
-                        <span>•</span>
-                        <Badge variant="outline" className="text-xs">
-                          {entry.actorRole}
-                        </Badge>
-                        <span>•</span>
-                        <span>
-                          {formatRelativeTime(entry.createdAt) ||
-                            t.relativeFallback}
-                        </span>
-                      </div>
-                      <div className="mt-1 text-muted-foreground text-xs">
-                        {formatTranslation(t.entries.patientTemplate, {
-                          name: entry.patientName ?? "",
-                          email: entry.patientEmail ?? "",
-                        })}
-                      </div>
-                      {entry.resourceId && (
-                        <div className="mt-1 text-muted-foreground text-xs">
-                          {formatTranslation(t.entries.resourceTemplate, {
-                            resourceId: entry.resourceId,
-                          })}
+          <div className="rounded-md border">
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>{t.entries.headers.action || "Action"}</TableHead>
+                  <TableHead>{t.entries.headers.actor || "Actor"}</TableHead>
+                  <TableHead>
+                    {t.entries.headers.patient || "Patient"}
+                  </TableHead>
+                  <TableHead>
+                    {t.entries.headers.resource || "Resource"}
+                  </TableHead>
+                  <TableHead className="text-right">
+                    {t.entries.headers.date || "Date"}
+                  </TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {result.entries.length === 0 ? (
+                  <TableRow>
+                    <TableCell colSpan={5} className="h-24 text-center">
+                      {t.entries.empty}
+                    </TableCell>
+                  </TableRow>
+                ) : (
+                  result.entries.map((entry) => (
+                    <TableRow key={entry.id}>
+                      <TableCell className="font-medium">
+                        {entry.description}
+                      </TableCell>
+                      <TableCell>
+                        <div className="flex flex-col">
+                          <span className="font-medium text-sm">
+                            {entry.actorName ?? t.entries.actorSystem}
+                          </span>
+                          <span className="text-muted-foreground text-xs">
+                            {entry.actorEmail}
+                          </span>
+                          <Badge
+                            variant="outline"
+                            className="mt-1 h-5 w-fit text-[10px]"
+                          >
+                            {entry.actorRole}
+                          </Badge>
                         </div>
-                      )}
-                    </div>
-                    <Badge variant="secondary">{entry.resourceType}</Badge>
-                  </div>
-                </div>
-              ))
-            )}
+                      </TableCell>
+                      <TableCell>
+                        {entry.patientName || entry.patientEmail ? (
+                          <div className="flex flex-col">
+                            <span className="text-sm">{entry.patientName}</span>
+                            <span className="text-muted-foreground text-xs">
+                              {entry.patientEmail}
+                            </span>
+                          </div>
+                        ) : (
+                          <span className="text-muted-foreground">-</span>
+                        )}
+                      </TableCell>
+                      <TableCell>
+                        <div className="flex flex-col gap-1">
+                          <Badge variant="secondary" className="w-fit">
+                            {entry.resourceType}
+                          </Badge>
+                          {entry.resourceId && (
+                            <span
+                              className="max-w-[150px] truncate font-mono text-muted-foreground text-xs"
+                              title={entry.resourceId}
+                            >
+                              {entry.resourceId}
+                            </span>
+                          )}
+                        </div>
+                      </TableCell>
+                      <TableCell className="whitespace-nowrap text-right">
+                        {formatRelativeTime(entry.createdAt) ||
+                          t.relativeFallback}
+                      </TableCell>
+                    </TableRow>
+                  ))
+                )}
+              </TableBody>
+            </Table>
           </div>
 
           {/* Pagination */}
           {totalPages > 1 && (
-            <div className="mt-6 flex items-center justify-between">
+            <div className="mt-4 flex items-center justify-between">
               <p className="text-muted-foreground text-sm">
                 {formatTranslation(paginationT.pageOfTemplate, {
                   page: currentPage,
