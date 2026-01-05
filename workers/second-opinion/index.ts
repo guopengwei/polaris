@@ -23,7 +23,11 @@ import { Router } from "@workers/shared/router";
 import { eq } from "drizzle-orm";
 import { sha256Hex } from "~/lib/crypto/hash";
 import { guidelineJobs, integrationDeadLetters } from "~/lib/database/schema";
-import { loadLatestSnapshot, loadSnapshotByHash } from "../guideline/shared";
+import {
+  loadLatestSnapshot,
+  loadSnapshotByHash,
+  resolveGuidelineContent,
+} from "../guideline/shared";
 import {
   createSecondOpinionClient,
   createSecondOpinionJobImpl,
@@ -139,11 +143,13 @@ async function handleRunSecondOpinion(context: SecondOpinionRouteContext) {
   });
   const gemini = createSecondOpinionClient(context);
   const startedAt = Date.now();
+  const guidelineContent = resolveGuidelineContent(guidelineId);
   const payload = await performSecondOpinion(
     gemini,
     snapshot.summary ?? "",
     resolveAnalysisPayload(analysis, snapshot.summary ?? ""),
     guidelineId,
+    guidelineContent,
     resolvedLanguage,
   );
   const latencyMs = Date.now() - startedAt;
@@ -466,6 +472,7 @@ async function runSecondOpinionJob(
   const jobLanguage = normaliseSecondOpinionLanguage(
     payload.language ?? job.language,
   );
+  const guidelineContent = resolveGuidelineContent(guidelineId);
 
   // Load snapshot first (needed for analysis)
   const snapshot = await loadSnapshotByHash(
@@ -516,6 +523,7 @@ async function runSecondOpinionJob(
     snapshot.summary ?? "",
     resolveAnalysisPayload(analysis, snapshot.summary ?? ""),
     guidelineId,
+    guidelineContent,
     jobLanguage,
   );
   const guardrailText = [
@@ -549,6 +557,7 @@ async function runSecondOpinionJob(
       snapshot.summary ?? "",
       resolveAnalysisPayload(analysis, snapshot.summary ?? ""),
       guidelineId,
+      guidelineContent,
       jobLanguage,
       { strictLanguage: true },
     );
