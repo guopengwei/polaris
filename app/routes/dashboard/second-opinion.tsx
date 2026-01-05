@@ -35,7 +35,6 @@ import {
   CardTitle,
 } from "~/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "~/components/ui/tabs";
-import { Textarea } from "~/components/ui/textarea";
 import { useAuthUser } from "~/hooks/use-auth-user";
 import { useRelativeTimeFormatter } from "~/hooks/use-relative-time";
 import {
@@ -264,16 +263,12 @@ export async function action({
 
     const contextHash = parseString(formData.get("contextHash"));
 
-    const question = parseString(formData.get("question"));
-    const questions = question ? [question] : undefined;
-
     const job = await scheduleSecondOpinionJob(env, {
       patientId: user.id,
       guidelineId,
       userId: user.id,
       userRole: user.role,
       contextHash: contextHash ?? undefined,
-      questions,
       force: formData.get("force") === "1",
       language: requestLanguage,
     });
@@ -412,7 +407,6 @@ function SecondOpinionHero({
   const { language: uiLanguage } = useI18n();
   const formatRelativeTime = useRelativeTimeFormatter();
   const opinionFetcher = useFetcher<ActionData>();
-  const [question, setQuestion] = useState("");
   const [showPurchaseDialog, setShowPurchaseDialog] = useState(false);
   const guidelineLabel = t.section.carePlanLabel;
   const latestOpinion = useMemo(
@@ -480,7 +474,6 @@ function SecondOpinionHero({
         const template = t.toasts.queuedDescriptionTemplate;
         const description = template.replace("{guideline}", guidelineLabel);
         toast.success(toastTitle, { description });
-        setQuestion("");
       }
     } else if (result?.success === false && opinionFetcher.state === "idle") {
       if (!shouldPromptForPayment) {
@@ -542,9 +535,6 @@ function SecondOpinionHero({
       <CardContent className="grid gap-6 lg:grid-cols-[1.1fr_0.9fr]">
         <div className="space-y-4 rounded-xl border border-white/60 bg-white/70 p-5 shadow-sm backdrop-blur dark:border-slate-800 dark:bg-slate-900/70">
           <div>
-            <h3 className="mb-2 flex items-center gap-2 font-semibold text-slate-900 text-sm dark:text-slate-100">
-              {t.section.defaultQuestionsHeading}
-            </h3>
             <p className="text-muted-foreground text-xs">
               {t.section.defaultQuestionsIntro}
             </p>
@@ -650,44 +640,6 @@ function SecondOpinionHero({
                 value={analysis.contextHash}
               />
             ) : null}
-
-            <div className="space-y-2">
-              <div className="flex items-center justify-between gap-2">
-                <label
-                  className="font-semibold text-foreground text-sm"
-                  htmlFor="focus-question"
-                >
-                  {t.form.summaryToggleLabel}
-                </label>
-                <span
-                  id="focus-question-counter"
-                  className="text-muted-foreground text-xs"
-                >
-                  {t.form.counterTemplate.replace(
-                    "{count}",
-                    String(question.length),
-                  )}
-                </span>
-              </div>
-              <Textarea
-                id="focus-question"
-                name="question"
-                value={question}
-                onChange={(event) =>
-                  setQuestion(event.target.value.slice(0, 500))
-                }
-                placeholder={t.form.placeholder}
-                rows={3}
-                aria-describedby="focus-question-helper focus-question-counter"
-                className="resize-none"
-              />
-              <p
-                id="focus-question-helper"
-                className="text-muted-foreground text-xs"
-              >
-                {t.form.helper}
-              </p>
-            </div>
 
             {pendingJob && (
               <div
