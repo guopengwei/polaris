@@ -1,6 +1,7 @@
 import type { ComprehensiveDiagnosisSection } from "@workers/guideline/types";
 import { ActivityIcon } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "~/components/ui/card";
+import { Markdown } from "~/components/ui/markdown";
 import { Separator } from "~/components/ui/separator";
 import { useTranslations } from "~/lib/i18n/context";
 
@@ -29,9 +30,9 @@ export function DiagnosisTab({
           </CardTitle>
         </CardHeader>
         <CardContent>
-          <p className="overflow-wrap-anywhere break-words font-medium text-lg leading-relaxed">
+          <Markdown className="[&>*]:overflow-wrap-anywhere text-base leading-relaxed">
             {diagnosis.oneLineSummary}
-          </p>
+          </Markdown>
         </CardContent>
       </Card>
 
@@ -43,17 +44,17 @@ export function DiagnosisTab({
             <div className="space-y-2">
               <h4 className="font-semibold text-sm">{t.tnm.tumor}</h4>
               <div className="space-y-2 rounded-lg border bg-card p-4">
-                <p className="overflow-wrap-anywhere break-words text-sm">
+                <Markdown className="[&>*]:overflow-wrap-anywhere space-y-2">
                   {diagnosis.tnmStaging.tumor.description}
-                </p>
+                </Markdown>
                 <Separator />
                 <div>
                   <p className="font-medium text-xs">
                     {t.tnm.visualImplication}
                   </p>
-                  <p className="overflow-wrap-anywhere break-words text-muted-foreground text-sm">
+                  <Markdown className="[&>*]:overflow-wrap-anywhere space-y-2 text-muted-foreground">
                     {diagnosis.tnmStaging.tumor.visualImplication}
-                  </p>
+                  </Markdown>
                 </div>
               </div>
             </div>
@@ -62,17 +63,17 @@ export function DiagnosisTab({
             <div className="space-y-2">
               <h4 className="font-semibold text-sm">{t.tnm.nodes}</h4>
               <div className="space-y-2 rounded-lg border bg-card p-4">
-                <p className="overflow-wrap-anywhere break-words text-sm">
+                <Markdown className="[&>*]:overflow-wrap-anywhere space-y-2">
                   {diagnosis.tnmStaging.nodes.description}
-                </p>
+                </Markdown>
                 <Separator />
                 <div>
                   <p className="font-medium text-xs">
                     {t.tnm.prognosticImplication}
                   </p>
-                  <p className="overflow-wrap-anywhere break-words text-muted-foreground text-sm">
+                  <Markdown className="[&>*]:overflow-wrap-anywhere space-y-2 text-muted-foreground">
                     {diagnosis.tnmStaging.nodes.prognosticImplication}
-                  </p>
+                  </Markdown>
                 </div>
               </div>
             </div>
@@ -81,9 +82,9 @@ export function DiagnosisTab({
             <div className="space-y-2">
               <h4 className="font-semibold text-sm">{t.tnm.metastasis}</h4>
               <div className="rounded-lg border bg-card p-4">
-                <p className="overflow-wrap-anywhere break-words text-sm">
+                <Markdown className="[&>*]:overflow-wrap-anywhere space-y-2">
                   {diagnosis.tnmStaging.metastasis.description}
-                </p>
+                </Markdown>
               </div>
             </div>
 
@@ -95,9 +96,9 @@ export function DiagnosisTab({
                   {diagnosis.tnmStaging.clinicalStage}
                 </p>
                 <Separator />
-                <p className="overflow-wrap-anywhere break-words text-muted-foreground text-sm">
+                <Markdown className="[&>*]:overflow-wrap-anywhere space-y-2 text-muted-foreground">
                   {diagnosis.tnmStaging.stageExplanation}
-                </p>
+                </Markdown>
               </div>
             </div>
           </div>

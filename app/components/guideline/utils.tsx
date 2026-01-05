@@ -9,6 +9,7 @@ import type {
 import { AlertCircle, CheckCircle2, InfoIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import { Badge } from "~/components/ui/badge";
+import { Markdown } from "~/components/ui/markdown";
 import {
   Table,
   TableBody,
@@ -204,9 +205,9 @@ export function BiomarkerTable({ markers }: { markers: MolecularMarker[] }) {
               <p className="font-semibold text-muted-foreground text-xs uppercase">
                 {t.significance}
               </p>
-              <p className="break-words text-muted-foreground text-sm">
+              <Markdown className="[&>*]:overflow-wrap-anywhere space-y-2 text-muted-foreground">
                 {marker.significance}
-              </p>
+              </Markdown>
             </div>
           </div>
         </div>
@@ -237,9 +238,9 @@ export function DataGapsAlert({ gaps }: { gaps: DataGap[] }) {
               </p>
               <UrgencyBadge urgency={gap.urgency} />
             </div>
-            <p className="break-words text-muted-foreground text-sm">
+            <Markdown className="[&>*]:overflow-wrap-anywhere space-y-2 text-muted-foreground">
               {gap.rationale}
-            </p>
+            </Markdown>
           </div>
         </div>
       ))}
@@ -279,9 +280,9 @@ export function TreatmentTimeline({ phases }: { phases: TimelinePhase[] }) {
               <p className="break-words font-semibold">{phase.phase}</p>
               <Badge variant="outline">{phase.estimatedDuration}</Badge>
             </div>
-            <p className="break-words text-muted-foreground text-sm">
+            <Markdown className="[&>*]:overflow-wrap-anywhere space-y-2 text-muted-foreground">
               {phase.description}
-            </p>
+            </Markdown>
           </div>
         </div>
       ))}
@@ -319,16 +320,16 @@ export function TreatmentPathCard({ path }: { path: TreatmentPath }) {
 
         <div>
           <p className="break-words font-medium text-sm">{t.mechanism}</p>
-          <p className="break-words text-muted-foreground text-sm">
+          <Markdown className="[&>*]:overflow-wrap-anywhere space-y-2 text-muted-foreground">
             {path.mechanism}
-          </p>
+          </Markdown>
         </div>
 
         <div>
           <p className="break-words font-medium text-sm">{t.evidence}</p>
-          <p className="break-words text-muted-foreground text-sm">
+          <Markdown className="[&>*]:overflow-wrap-anywhere space-y-2 text-muted-foreground">
             {path.evidenceLevel}
-          </p>
+          </Markdown>
         </div>
 
         {path.contraindicationWarnings.length > 0 && (
@@ -337,16 +338,12 @@ export function TreatmentPathCard({ path }: { path: TreatmentPath }) {
               <AlertCircle className="size-4" />
               {t.contraindications}
             </p>
-            <ul className="space-y-1">
-              {path.contraindicationWarnings.map((warning, idx) => (
-                <li
-                  key={`${warning.slice(0, 30)}-${idx}`}
-                  className="break-words text-destructive/90 text-sm"
-                >
-                  • {warning}
-                </li>
-              ))}
-            </ul>
+            <Markdown className="[&>*]:overflow-wrap-anywhere space-y-2 text-destructive/90">
+              {path.contraindicationWarnings
+                .map((warning) => warning.trim().replace(/^[•*-]\s+/, ""))
+                .map((warning) => `- ${warning}`)
+                .join("\n")}
+            </Markdown>
           </div>
         )}
       </div>
@@ -433,9 +430,9 @@ export function PrehabChecklist({ actions }: { actions: PrehabAction[] }) {
           <CheckCircle2 className="mt-0.5 size-5 shrink-0 text-emerald-600" />
           <div className="flex-1 space-y-1">
             <p className="break-words font-semibold text-sm">{action.action}</p>
-            <p className="break-words text-muted-foreground text-sm">
+            <Markdown className="[&>*]:overflow-wrap-anywhere space-y-2 text-muted-foreground">
               {action.rationale}
-            </p>
+            </Markdown>
             <p className="break-words text-muted-foreground text-xs">
               <span className="font-medium">{t.timing}</span> {action.timing}
             </p>
