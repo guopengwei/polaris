@@ -7,6 +7,7 @@ import {
 import { useState } from "react";
 import { toast } from "sonner";
 import { Button } from "~/components/ui/button";
+import { Markdown } from "~/components/ui/markdown";
 import { useTranslations } from "~/lib/i18n/context";
 import { InfoCallout, PriorityBadge, SectionCard, UrgencyBadge } from "./utils";
 
@@ -90,7 +91,9 @@ export function ActionPlanTab({ report }: { report: SecondOpinionPayload }) {
                   <span className="break-words font-medium">
                     {t.questions.whyThisMatters}{" "}
                   </span>
-                  <span className="break-words">{q.context}</span>
+                  <Markdown className="[&>*]:overflow-wrap-anywhere inline">
+                    {q.context}
+                  </Markdown>
                 </div>
 
                 <Button
@@ -210,10 +213,12 @@ function ActionChecklistItem({
             </p>
             <UrgencyBadge urgency={urgency} />
           </div>
-          <p className="text-muted-foreground text-sm">
+          <div className="text-muted-foreground text-sm">
             <span className="break-words font-medium">{t.whyLabel}</span>
-            <span className="break-words">{rationale}</span>
-          </p>
+            <Markdown className="[&>*]:overflow-wrap-anywhere inline">
+              {rationale}
+            </Markdown>
+          </div>
         </div>
       </div>
     </div>
