@@ -2708,6 +2708,7 @@ export const en = {
       metaTitle: "Support Team Home",
       nameFallback: "Support Team Member",
       breadcrumb: "Overview",
+      goToQueue: "Go to Queue",
       welcomeBack: "Welcome back, {name}!",
       supportingPatient: "You’re supporting {count} patient.",
       supportingPatients: "You’re supporting {count} patients.",
