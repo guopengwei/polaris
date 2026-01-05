@@ -22,14 +22,32 @@ export async function getLlmCacheStats(now = new Date()): Promise<{
   namespaces: LlmCacheNamespaceStats[];
   totals: LlmCacheTotals;
 }> {
+  const nowParam = sql.param(now, llmCacheEntries.expiresAt);
+
   const namespaces = await db
     .select({
       namespace: llmCacheEntries.namespace,
       entryCount: sql<number>`count(*)`,
-      expiredCount: sql<number>`sum(CASE WHEN ${llmCacheEntries.expiresAt} IS NOT NULL AND ${llmCacheEntries.expiresAt} <= ${now} THEN 1 ELSE 0 END)`,
+      expiredCount: sql<number>`sum(
+        CASE
+          WHEN ${llmCacheEntries.expiresAt} IS NOT NULL
+            AND ${llmCacheEntries.expiresAt} <= ${nowParam}
+          THEN 1
+          ELSE 0
+        END
+      )`,
       totalBytes: sql<number>`sum(length(${llmCacheEntries.payload}))`,
-      lastUpdatedAt: sql<Date | null>`MAX(${llmCacheEntries.updatedAt})`,
-      nextExpiryAt: sql<Date | null>`MIN(CASE WHEN ${llmCacheEntries.expiresAt} IS NOT NULL AND ${llmCacheEntries.expiresAt} > ${now} THEN ${llmCacheEntries.expiresAt} END)`,
+      lastUpdatedAt:
+        sql<Date | null>`MAX(${llmCacheEntries.updatedAt})`.mapWith(
+          llmCacheEntries.updatedAt,
+        ),
+      nextExpiryAt: sql<Date | null>`MIN(
+        CASE
+          WHEN ${llmCacheEntries.expiresAt} IS NOT NULL
+            AND ${llmCacheEntries.expiresAt} > ${nowParam}
+          THEN ${llmCacheEntries.expiresAt}
+        END
+      )`.mapWith(llmCacheEntries.expiresAt),
     })
     .from(llmCacheEntries)
     .groupBy(llmCacheEntries.namespace)
@@ -38,7 +56,14 @@ export async function getLlmCacheStats(now = new Date()): Promise<{
   const totalsRow = await db
     .select({
       entryCount: sql<number>`count(*)`,
-      expiredCount: sql<number>`sum(CASE WHEN ${llmCacheEntries.expiresAt} IS NOT NULL AND ${llmCacheEntries.expiresAt} <= ${now} THEN 1 ELSE 0 END)`,
+      expiredCount: sql<number>`sum(
+        CASE
+          WHEN ${llmCacheEntries.expiresAt} IS NOT NULL
+            AND ${llmCacheEntries.expiresAt} <= ${nowParam}
+          THEN 1
+          ELSE 0
+        END
+      )`,
       totalBytes: sql<number>`sum(length(${llmCacheEntries.payload}))`,
     })
     .from(llmCacheEntries);
