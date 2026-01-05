@@ -4,7 +4,8 @@
 
 ## Overview
 Generates tumor board-style reports by combining pathology and genomics
-documents via Gemini Deep Research, with PHI anonymization and credit gating.
+documents via Gemini 3 Pro with Google Search grounding, with PHI anonymization
+and credit gating.
 
 ## Workflow
 1.  **Source detection:** Loads the latest ready pathology and genomics documents
@@ -15,12 +16,12 @@ documents via Gemini Deep Research, with PHI anonymization and credit gating.
 3.  **Task enqueue:** Writes an `ai_tasks` row (`taskType: molecular_tumor_board`)
     and a `molecular_tumor_board_reports` record, then enqueues
     `polaris-molecular-tumor-board`.
-4.  **Deep Research run:** Polls the Gemini Deep Research API using the selected
-    agent and language guardrails. The prompt now includes a dedicated **Pathway Analysis**
-    section that maps reported alterations to oncogenic pathways (e.g., MAPK, PI3K)
-    with functional effect tables and narrative explanations.
+4.  **Analysis Execution:** Invokes `gemini-3-pro-preview` with the `googleSearch` tool
+    enabled. The prompt includes a dedicated **Pathway Analysis** section that maps
+    reported alterations to oncogenic pathways (e.g., MAPK, PI3K) with functional
+    effect tables and narrative explanations.
     - Anonymizes PHI before sending.
-    - Streams Markdown back into the report row.
+    - Waits for the full generation (high reasoning effort) and saves the result.
 5.  **Finalization:** Marks the task/report as completed or failed, finalizes the
     payment record, emits metrics, and caches the run by input hash to avoid
     double billing on identical inputs.
@@ -31,7 +32,7 @@ documents via Gemini Deep Research, with PHI anonymization and credit gating.
 ## Key Bindings
 - `DB`: Reads document sources and persists `ai_tasks` /
   `molecular_tumor_board_reports`.
-- `GEMINI_API_KEY`: Required for Gemini Deep Research.
+- `GEMINI_API_KEY`: Required for Gemini API (Pro model + Search tool).
 - Metrics: Uses the shared metrics dispatcher for run timing and errors.
 
 ## Notes
